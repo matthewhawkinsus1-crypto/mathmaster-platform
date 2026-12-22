@@ -2,6 +2,34 @@
 
 Branch `claude/lane-build-balance`, cut from main `3c11bfcefb1f3108f362378d71496c258b475c64`. Newest first. Nothing here is merged or deployed, and nothing is written to production data.
 
+## Where it stands (22 December 2026)
+
+The whole tool is built and working **in scratch only**, on main `3c11bfcef`. On this branch there is a draft patch of the new files that need no go-ahead (`slice-patches/README.md`). The two grading files and the lines in existing files wait for the integrator's word.
+
+**It ships with no timer.** The timer is a later patch of its own. Its place is kept: the grader and View Student Work already read a break whose reason is time.
+
+What ran in scratch:
+
+| Check | Result |
+| --- | --- |
+| The tool's own tests | 39 pass, 0 fail |
+| Mutations: one behaviour broken at a time | 33 broken, each turned a test red. One earlier mutation survived and showed code that did nothing; that code was removed |
+| The real `ingestStudentSubmissions` on the Firestore emulator | 6 pass: right by two routes, wrong, forged verdict and equation ignored, illegal move refused, held while off, nothing stored or sent back says what x is |
+| Browser check, Chromium, 1366 by 768, the question engine inside a copy of the lesson's bars | 9 of 9: keyboard alone, mouse alone, breaking, words, motion and sound, and fit in light, dark, high contrast and forced colours |
+| Off build against main's | no difference under `diff -r`, 783 files |
+| First load, off, names held still | 0 bytes on all three paths |
+| First load, with the switch on (never shipped) | sign-in +14, student +235, teacher +246 bytes |
+| Switch ledger | 45 hunks, all box b |
+| Lint, writing standard, theme colours | pass |
+
+The full tools and platform suites are still running.
+
+**One correction to the plan.** "No moves spends no try" is true on the screen, which stops a blank Submit. An empty list sent straight to the server is marked wrong and uses a try, as for Plane Space, until the blank-submit lane's patch lands. The declaration already carries the rule that patch reads.
+
+**A choice worth knowing.** The tip shows only that one pan was changed. It never shows how heavy x is, because that would hint at the answer.
+
+**Not checked:** a real Chromebook, a real screen reader, the signed-in app, a phone or touch screen, the teacher's screens in a browser, and the rules suite.
+
 ## Step 1: the plan (22 December 2026, before any product file)
 
 **What it is.** The student solves a linear equation on a scale: they pick an operation and an amount and put it on one pan, the beam starts to tip, and the same thing on the other pan levels it. Anything else and the scale breaks, the weights spill, and that step is taken back; negative amounts are balloons that pull up. (Design: concept 3. It names TEKS A1.5A, with 6.10A, 7.11A and 8.8C; the codes are not confirmed.)
@@ -67,7 +95,13 @@ The first patches have no timer at all. The timer patch adds it only where the t
 
 ## Verdicts and rulings received
 
-None yet.
+**Lanes lead, 22 December 2026, 21:43 UTC, in full:** "plan received and posted on my board for the integrator's go-ahead by file. Answers. A: I RULE the existing pattern is allowed, one ruling for both tools: the device may run the shared grader for instant feedback in an ordinary lesson, on three conditions: no answer key is sent to the browser (prove it with a test that searches everything sent), the recorded mark is only ever the server's, and the tool is not offered in Exit Tickets, Quizzes or Tests until the owner says so. The integrator may overrule; write the ruling in your status file. B: asked: gradingManifest.mjs, toolGraders.mjs, submissionIngestion.mjs, your two new grading files, and the CI patch as a separate last one; grading files stay in scratch until the word comes. C: yes as you recommend: cut on main with your own separate lines in the shared files; whichever of you, Gate Rider and the integrator's Plane Space lands second is re-cut; but touch no existing file until the go-ahead arrives. D: NO timer in the first cut: QuestionEngine.jsx is crowded (three lanes) and the owner's Q211 has the timer off by default anyway; it comes later as its own patch. Leave a clean seam for it and say in the note that the tool ships with no timer. Your owner question (keep The Balance out of Exit Tickets, Quizzes and Tests for now; recommended yes) is with the integrator to number. Build and test the new non-grading files now."
+
+The three conditions of A, and what holds each:
+
+- **No key sent.** `balanceScaleRegistration.test.mjs` searches the whole compiled lesson for the solution. The emulator suite searches the stored questions, the receipt and the grade record.
+- **Only the server's mark is recorded.** The emulator suite forges a verdict and it is ignored.
+- **Not in Exit Tickets, Quizzes or Tests.** Pre-Flight refuses it in every section that gives one try, and on a secure test.
 
 ## Questions for the owner
 
@@ -75,4 +109,9 @@ None yet.
 
 ## Polish notes
 
-None yet.
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Any tool question in a lesson, 1366 by 768, scrolled down to work | The tool's title and "Open Work View" show faintly behind the fixed task card, cut off by it | yes | student, visitor | not traced | the browser check's question inside a copy of the lesson's bars |
+| The Balance, an equation in another letter, such as 3n + 5 = 20 | Pre-Flight refuses it: the scale reads x only | no | teacher | `balanceScaleMath.mjs`, not landed | none |
+| The Balance, equations with brackets or fractions | Refused: whole weights, one x term and one number on each side | no | teacher | `balanceScaleMath.mjs`, not landed | none |
+| The Balance, a student whose profile names Spanish | The tool's own words are in English | no | student | `BalanceScale.jsx`, not landed | none |

@@ -1,0 +1,2359 @@
+diff --git a/docs/plans/switch-ledger/notes/balance-scale.md b/docs/plans/switch-ledger/notes/balance-scale.md
+new file mode 100644
+index 000000000..66fa22b8d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/balance-scale.md
+@@ -0,0 +1,19 @@
++# The Balance That Breaks: why each hunk is in its box
++
++Design: `docs/plans/2026-12-22-tools-reimagined.md`, concept 3. The switch is `BALANCE_THAT_BREAKS` in `functions/shared/balanceScaleSwitch.mjs`, **off as shipped**. The build defines `globalThis.__BALANCE_THAT_BREAKS__` from it (`vite.config.js`).
++
++Every hunk is box **b**: behind that switch, or a new file that only switched code loads.
++
++- One switched line or block in each registry: `toolCatalog.js`, `toolRegistry.js`, `toolCapabilities.js`, `toolSchemas.js` (the id, and the question check), `toolStatePersistence.js`, `workViewInventory.js`, `mobileToolProfiles.js`, `MathToolsLab.jsx` (a sample question), `questionValue.mjs`, `gradingManifest.mjs`, `toolGraders.mjs`. Each imports the constant and what only the switched branch calls; the build drops both.
++- `submissionIngestion.mjs`: while the switch is off, a submitted Balance item is held for the teacher (`balance-scale-off`). No question of today's is one: the tool schema refuses the id while off.
++- `authoringIntentV5Core.js`: a question's `balanceScale` block is read only with the switch on. `assignmentV5PreflightModel.js`: the Balance check joins Pre-Flight. `responseInspectorView.mjs`: View Student Work reads the moves as equations.
++- New files, reached only through those lines: `toolMath/balanceScale/`, `serverGrading/declarations/balanceScale.mjs`, `serverGrading/tools/balanceScale.mjs`, `src/tools/balanceScale/`, `balanceScalePreflight.js`.
++
++**The tool ships with no timer.** The owner's answer (Q211) has the timer off by default, and off in tests and for a student with extra time. A tool is not told today whether a student has extra time, so the timer is a later patch of its own. Its place is kept: a break can carry the reason `time`, which the grader and View Student Work already read.
++
++**It is kept out of Exit Tickets, Quizzes and Tests** by Pre-Flight: a broken scale tells the student that the step was wrong.
++
++## How "off changes nothing" was checked
++
++1. `tests/platform/balanceScaleSwitch.test.mjs`.
++2. Two builds with the same fixed stamp, one of `main` and one of `main` plus this change, in checkouts set up alike: `diff -r` of the two folders prints nothing (783 files).
+diff --git a/functions/shared/balanceScaleSwitch.mjs b/functions/shared/balanceScaleSwitch.mjs
+new file mode 100644
+index 000000000..67afdac22
+--- /dev/null
++++ b/functions/shared/balanceScaleSwitch.mjs
+@@ -0,0 +1,24 @@
++/*
++ * THE BALANCE THAT BREAKS: ITS SWITCH, READ BY THE SERVER AND BY THE BUILD.
++ *
++ * The `balanceScale` registry tool (docs/plans/2026-12-22-tools-reimagined.md,
++ * concept 3). OFF as shipped. The server imports this constant; the build
++ * defines globalThis.__BALANCE_THAT_BREAKS__ from it (vite.config.js); every
++ * registration asks `(globalThis.__BALANCE_THAT_BREAKS__ ?? BALANCE_THAT_BREAKS)`.
++ *
++ * Off, the tool is registered nowhere and is in no file of the build, an item
++ * naming it is refused by the tool schema as an unknown tool, and the server
++ * holds any submission of one for the teacher ('balance-scale-off').
++ */
++export const BALANCE_THAT_BREAKS = false;
++
++/** For server code and tests (never folded by a build): is the tool on? */
++export const balanceScaleOn = () => (globalThis.__BALANCE_THAT_BREAKS__ ?? BALANCE_THAT_BREAKS) === true;
++
++export const BALANCE_SCALE_TOOL = 'balanceScale';
++
++/** Is this question a Balance item, by its tool id or its type? */
++export const isBalanceScaleItem = (question) => Boolean(question) && typeof question === 'object' && (
++  question.toolId === BALANCE_SCALE_TOOL
++  || question.type === BALANCE_SCALE_TOOL
++);
+diff --git a/functions/shared/toolMath/balanceScale/balanceScaleMath.mjs b/functions/shared/toolMath/balanceScale/balanceScaleMath.mjs
+new file mode 100644
+index 000000000..af3aa4f1c
+--- /dev/null
++++ b/functions/shared/toolMath/balanceScale/balanceScaleMath.mjs
+@@ -0,0 +1,234 @@
++/*
++ * THE BALANCE THAT BREAKS: ITS ARITHMETIC
++ * (docs/plans/2026-12-22-tools-reimagined.md, concept 3).
++ *
++ * One linear equation on a scale. Each pan holds some x's and some ones, both
++ * whole numbers: 5x − 3 is { x: 5, ones: -3 }. A move does one thing to BOTH
++ * pans. The screen and the server read this same file: the screen to draw the
++ * student's own moves, the server to replay them and mark where they end.
++ *
++ * NOTHING HERE HOLDS OR SENDS THE VALUE OF x. The scale is level when both
++ * pans were treated alike, whatever x is. `findBalanceRoute` works a way
++ * through, for Pre-Flight only; the grader and the screen never call it.
++ *
++ * Pure, whole numbers only. Every table is marked pure so that a build with
++ * the switch off drops the file.
++ */
++const MINUS = '\u2212';
++
++export const BALANCE_LIMITS = /* @__PURE__ */ Object.freeze({
++  // What a question may start with, on either pan.
++  startX: 12,
++  startOnes: 60,
++  // What a pan can hold as the student works.
++  panX: 24,
++  panOnes: 120,
++  // The largest amount of one move, and of one multiplier or divisor.
++  amount: 20,
++  factor: 12,
++  moves: 30,
++  breaks: 20,
++});
++
++export const BALANCE_SIDES = /* @__PURE__ */ Object.freeze(['left', 'right']);
++export const BALANCE_OPS = /* @__PURE__ */ Object.freeze(['add', 'subtract', 'multiply', 'divide']);
++
++export const otherSide = (side) => (side === 'left' ? 'right' : 'left');
++const isScaling = (op) => op === 'multiply' || op === 'divide';
++const shown = (value) => String(value).replace('-', MINUS);
++// Never −0: it would print as 0 but compare unequal.
++const whole = (value) => value + 0 || 0;
++
++/** One pan in words: "5x − 3", "−x", "0". */
++export const sideText = ({ x, ones }) => {
++  const xPart = x === 0 ? '' : x === 1 ? 'x' : x === -1 ? `${MINUS}x` : `${shown(x)}x`;
++  if (!xPart) return shown(ones);
++  return ones === 0 ? xPart : `${xPart} ${ones < 0 ? MINUS : '+'} ${Math.abs(ones)}`;
++};
++export const equationText = ({ left, right }) => `${sideText(left)} = ${sideText(right)}`;
++
++const TERM = /^([+-]?)(?:(\d*)x|(\d+))$/;
++const parseSide = (text) => {
++  const terms = text.replace(/(?!^)([+-])/g, ' $1').split(' ').filter(Boolean);
++  if (!terms.length || terms.length > 2) return null;
++  const side = { x: 0, ones: 0 };
++  const seen = new Set();
++  for (const term of terms) {
++    const match = TERM.exec(term);
++    if (!match) return null;
++    const sign = match[1] === '-' ? -1 : 1;
++    const kind = match[3] === undefined ? 'x' : 'ones';
++    if (seen.has(kind)) return null;
++    seen.add(kind);
++    side[kind] = whole(sign * (kind === 'x' ? (match[2] === '' ? 1 : Number(match[2])) : Number(match[3])));
++  }
++  return side;
++};
++
++/** "5x - 3 = 2x + 9" as two pans, or null when it is not one x term and one number at most on each side. */
++export const parseBalanceEquation = (value) => {
++  if (typeof value !== 'string' || value.length > 60) return null;
++  const sides = value.replace(/[\u2212\u2013]/g, '-').replace(/\s+/g, '').split('=');
++  if (sides.length !== 2) return null;
++  const [left, right] = sides.map(parseSide);
++  return left && right ? { left, right } : null;
++};
++
++/** The equation a question puts on the scale, or null. */
++export const balanceEquationOf = (question) => parseBalanceEquation(question?.equation);
++
++const xAlone = (one, other) => one.x === 1 && one.ones === 0 && other.x === 0;
++/** x alone on one pan, a number on the other. */
++export const isSolvedForm = ({ left, right }) => xAlone(left, right) || xAlone(right, left);
++
++/** Is this one of the moves the controls make? */
++export const isBalanceMove = (move) => {
++  if (!move || typeof move !== 'object' || !BALANCE_OPS.includes(move.op) || !Number.isInteger(move.n)) return false;
++  if (isScaling(move.op)) return Math.abs(move.n) <= BALANCE_LIMITS.factor && move.n !== 0 && move.n !== 1;
++  return move.n >= 1 && move.n <= BALANCE_LIMITS.amount && (move.of === 'ones' || move.of === 'x');
++};
++
++/** The same move, with nothing on it but what makes it that move. */
++export const plainMove = (move) => (isScaling(move.op) ? { op: move.op, n: move.n } : { op: move.op, n: move.n, of: move.of });
++export const sameMove = (a, b) => a.op === b.op && a.n === b.n && (isScaling(a.op) || a.of === b.of);
++
++/** "subtract 5", "add 2x", "divide by −3". */
++export const moveText = ({ op, n, of }) => {
++  if (isScaling(op)) return `${op} by ${shown(n)}`;
++  return `${op} ${of === 'x' ? (n === 1 ? 'x' : `${n}x`) : n}`;
++};
++
++/** One pan after a move: { ok, side } or { ok: false, reason }. */
++export const applyToSide = (side, move) => {
++  if (!isBalanceMove(move)) return { ok: false, reason: 'not-a-move' };
++  let { x, ones } = side;
++  if (move.op === 'multiply') { x *= move.n; ones *= move.n; }
++  else if (move.op === 'divide') {
++    if (x % move.n !== 0 || ones % move.n !== 0) return { ok: false, reason: 'uneven' };
++    x /= move.n; ones /= move.n;
++  } else {
++    const change = move.op === 'add' ? move.n : -move.n;
++    if (move.of === 'x') x += change; else ones += change;
++  }
++  if (Math.abs(x) > BALANCE_LIMITS.panX || Math.abs(ones) > BALANCE_LIMITS.panOnes) return { ok: false, reason: 'too-heavy' };
++  return { ok: true, side: { x: whole(x), ones: whole(ones) } };
++};
++
++/** Both pans after a move. */
++export const applyMove = (pans, move) => {
++  const left = applyToSide(pans.left, move);
++  if (!left.ok) return left;
++  const right = applyToSide(pans.right, move);
++  return right.ok ? { ok: true, pans: { left: left.side, right: right.side } } : right;
++};
++
++/**
++ * Does `second`, put on the pan that is waiting, level the scale? Judged by
++ * what it does there, not by its name: on a pan holding 10, "add 10" and
++ * "multiply by 2" come to the same thing.
++ */
++export const levelsScale = (pans, { side, move }, second) => {
++  const waiting = pans[otherSide(side)];
++  const owed = applyToSide(waiting, move);
++  const given = applyToSide(waiting, second);
++  return owed.ok && given.ok && owed.side.x === given.side.x && owed.side.ones === given.side.ones;
++};
++
++export const refusalWords = (reason) => ({
++  'not-a-move': 'it is not a move this scale makes',
++  uneven: 'it does not come out in whole weights',
++  'too-heavy': 'it is more than the pans can hold',
++  'too-many': `it is more than ${BALANCE_LIMITS.moves} moves`,
++}[reason] || 'it is not a legal move');
++
++/**
++ * The moves, one at a time, on the question's own equation. Stops at the
++ * first that is not legal. `forms` holds the pans after each legal move.
++ */
++export const replayMoves = (equation, moves) => {
++  const list = Array.isArray(moves) ? moves : [];
++  let pans = equation;
++  const forms = [];
++  if (list.length > BALANCE_LIMITS.moves) return { pans, forms, applied: 0, legal: false, refusedAt: BALANCE_LIMITS.moves + 1, reason: 'too-many' };
++  for (let index = 0; index < list.length; index += 1) {
++    const done = applyMove(pans, list[index]);
++    if (!done.ok) return { pans, forms, applied: index, legal: false, refusedAt: index + 1, reason: done.reason };
++    pans = done.pans;
++    forms.push(pans);
++  }
++  return { pans, forms, applied: list.length, legal: true, refusedAt: null, reason: null };
++};
++
++/*
++ * THE TIMES THE SCALE BROKE. Sent with the work for the teacher to read, and
++ * never marked. It is the browser's own account, so each one is read back
++ * field by field and anything unreadable is dropped.
++ *
++ *   after   how many moves stood when it broke
++ *   side    the pan that was changed first
++ *   first   what was done to it
++ *   second  what was done next, or null when time ran out
++ *   why     'different' (the other pan got something else), 'twice' (the same
++ *           pan was changed again) or 'time'
++ */
++export const readBreaks = (value) => (Array.isArray(value) ? value : []).slice(0, BALANCE_LIMITS.breaks).flatMap((entry) => {
++  if (!entry || typeof entry !== 'object' || !BALANCE_SIDES.includes(entry.side) || !isBalanceMove(entry.first)) return [];
++  if (!Number.isInteger(entry.after) || entry.after < 0 || entry.after > BALANCE_LIMITS.moves) return [];
++  const base = { after: entry.after, side: entry.side, first: plainMove(entry.first) };
++  if (entry.why === 'time') return [{ ...base, second: null, why: 'time' }];
++  if ((entry.why !== 'different' && entry.why !== 'twice') || !isBalanceMove(entry.second)) return [];
++  if (entry.why === 'different' && sameMove(entry.first, entry.second)) return [];
++  return [{ ...base, second: plainMove(entry.second), why: entry.why }];
++});
++
++/** One break in words, without saying "you" or "the student". */
++export const breakText = ({ side, first, second, why }) => {
++  if (why === 'time') return `the ${side} pan got "${moveText(first)}" and the ${otherSide(side)} pan got nothing in time`;
++  if (why === 'twice') return `the ${side} pan was changed twice ("${moveText(first)}", then "${moveText(second)}") and the ${otherSide(side)} pan not at all`;
++  return `the ${side} pan got "${moveText(first)}" and the ${otherSide(side)} pan got "${moveText(second)}"`;
++};
++
++// An amount too large for one move, as several.
++const inSteps = (total, of) => {
++  const moves = [];
++  for (let left = Math.abs(total); left > 0; left -= BALANCE_LIMITS.amount) moves.push({ op: total > 0 ? 'subtract' : 'add', n: Math.min(left, BALANCE_LIMITS.amount), of });
++  return moves;
++};
++// Dividing by an amount too large for one move, as two; null when it cannot be.
++const dividing = (count) => {
++  if (count === 1) return [];
++  if (Math.abs(count) <= BALANCE_LIMITS.factor) return [{ op: 'divide', n: count }];
++  for (let first = BALANCE_LIMITS.factor; first >= 2; first -= 1) {
++    if (count % first === 0 && Math.abs(count / first) <= BALANCE_LIMITS.factor) return [{ op: 'divide', n: first }, { op: 'divide', n: count / first }];
++  }
++  return null;
++};
++/** A way to finish that the controls allow, or null. For Pre-Flight only. */
++export const findBalanceRoute = (equation) => {
++  for (const keep of BALANCE_SIDES) {
++    const near = equation[keep];
++    const far = equation[otherSide(keep)];
++    const xs = inSteps(far.x, 'x');
++    const ones = inSteps(near.ones, 'ones');
++    const last = dividing(near.x - far.x);
++    if (!last) continue;
++    for (const moves of [[...xs, ...ones, ...last], [...ones, ...xs, ...last]]) {
++      const replay = replayMoves(equation, moves);
++      if (replay.legal && isSolvedForm(replay.pans)) return moves;
++    }
++  }
++  return null;
++};
++
++/** What stops a question from being put on the scale, in words a teacher can act on. Empty when nothing does. */
++export const balanceQuestionProblems = (question) => {
++  const equation = balanceEquationOf(question);
++  if (!equation) return ['The Balance needs an equation such as "5x - 3 = 2x + 9": on each side, at most one x term and one whole number.'];
++  const pans = [equation.left, equation.right];
++  if (pans.some((pan) => Math.abs(pan.x) > BALANCE_LIMITS.startX)) return [`The Balance holds at most ${BALANCE_LIMITS.startX} x's on a pan at the start.`];
++  if (pans.some((pan) => Math.abs(pan.ones) > BALANCE_LIMITS.startOnes)) return [`The Balance holds numbers up to ${BALANCE_LIMITS.startOnes} on a pan at the start.`];
++  if (equation.left.x === equation.right.x) return ['The Balance needs an equation with exactly one solution. This one has the same number of x\'s on both sides.'];
++  if (isSolvedForm(equation)) return ['This equation is already solved, so there is nothing to do on the scale.'];
++  if (!findBalanceRoute(equation)) return [`The Balance uses whole weights only. This equation cannot be finished in whole numbers with moves of up to ${BALANCE_LIMITS.amount} and dividing by up to ${BALANCE_LIMITS.factor}.`];
++  return [];
++};
+diff --git a/functions/shared/toolMath/balanceScale/balanceScaleView.mjs b/functions/shared/toolMath/balanceScale/balanceScaleView.mjs
+new file mode 100644
+index 000000000..a7ef25b69
+--- /dev/null
++++ b/functions/shared/toolMath/balanceScale/balanceScaleView.mjs
+@@ -0,0 +1,20 @@
++/*
++ * THE BALANCE IN VIEW STUDENT WORK: the moves and the equation each one made,
++ * and where the scale broke, as label and value rows. Worked out here from the
++ * question's own equation, never from anything the browser said about it.
++ */
++import { balanceEquationOf, breakText, equationText, moveText, readBreaks, refusalWords, replayMoves } from './balanceScaleMath.mjs';
++
++export const balanceScaleWorkFacts = (question, work) => {
++  const equation = balanceEquationOf(question);
++  if (!equation || !Array.isArray(work?.moves)) return null;
++  const { moves } = work;
++  const replay = replayMoves(equation, moves);
++  const facts = [{ label: 'Started from', value: equationText(equation) }];
++  replay.forms.forEach((pans, index) => facts.push({ label: `Move ${index + 1}`, value: `${moveText(moves[index])} on both pans: ${equationText(pans)}` }));
++  if (!replay.legal) facts.push({ label: `Move ${replay.refusedAt}`, value: `Refused: ${refusalWords(replay.reason)}. Nothing after it was done.` });
++  facts.push({ label: 'Ended on', value: moves.length ? equationText(replay.pans) : 'No move was made.' });
++  const breaks = readBreaks(work.breaks);
++  breaks.forEach((entry, index) => facts.push({ label: `Scale broke (${index + 1} of ${breaks.length})`, value: `After ${entry.after} ${entry.after === 1 ? 'move' : 'moves'}: ${breakText(entry)}.` }));
++  return facts;
++};
+diff --git a/src/platform/preflight/balanceScalePreflight.js b/src/platform/preflight/balanceScalePreflight.js
+new file mode 100644
+index 000000000..ff7293a46
+--- /dev/null
++++ b/src/platform/preflight/balanceScalePreflight.js
+@@ -0,0 +1,54 @@
++/*
++ * BALANCE ITEMS IN PRE-FLIGHT: BLOCKING
++ * (docs/plans/2026-12-22-tools-reimagined.md, concept 3).
++ *
++ * Wired into assignmentV5PreflightModel.js only when the tool's switch is on
++ * (functions/shared/balanceScaleSwitch.mjs). While it is off a Balance item
++ * never gets this far: the tool schema refuses it as an unknown tool.
++ *
++ * A Balance item is ready to give only when:
++ *   - its equation can be put on the scale and finished in whole numbers
++ *     (balanceQuestionProblems);
++ *   - it is not in a section whose role gives one try (an Exit Ticket, a Quiz
++ *     or a Test), nor on a Test Cycle, nor carries an assessment context. The
++ *     scale breaks when a step is wrong, which tells the student so, and a
++ *     graded check with one try must not. The same
++ *     rule as Plane Space's (Q226). The number of tries is read from the role's own policy.
++ *
++ * Nothing here needs an answer key, because the item has none. Pure.
++ */
++import { BALANCE_SCALE_TOOL, isBalanceScaleItem } from '../../../functions/shared/balanceScaleSwitch.mjs';
++import { balanceQuestionProblems } from '../../../functions/shared/toolMath/balanceScale/balanceScaleMath.mjs';
++import { isTestCycleAssignment } from '../../../functions/shared/testCyclePolicy.mjs';
++import { ACTIVITY_POLICIES, normalizeActivityRole } from '../../../functions/shared/activityPolicies.mjs';
++
++const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
++const SECTION_WORDS = /* @__PURE__ */ Object.freeze({ dol: 'an Exit Ticket', quiz: 'a Quiz', test: 'a Test' });
++
++/** What stops one Balance item from being given, in words a teacher can act on. */
++export const balanceScaleQuestionErrors = (question = {}, { assignment = {}, questionNumber = 1 } = {}) => {
++  const label = `Question ${questionNumber}`;
++  const problems = balanceQuestionProblems(question);
++  if (problems.length) return problems.map((problem) => `${label}: ${problem}`);
++  const role = normalizeActivityRole(question.activityRole ?? question.role);
++  if (isTestCycleAssignment(assignment) || isObject(question.assessmentContext)) {
++    return [`${label} is a Balance item on a secure test. The Balance is never on a secure test.`];
++  }
++  if (ACTIVITY_POLICIES[role]?.attempts === 1) {
++    return [`${label} is a Balance item in ${SECTION_WORDS[role] || `a ${ACTIVITY_POLICIES[role].name}`} section, where a student has one try. The scale breaks when a step is wrong, so The Balance is given on Warm-Up, Classwork and Practice sections only. Move the question, or ask it another way.`];
++  }
++  return [];
++};
++
++/** { errors, findings } for the delivered Balance items of an assignment. */
++export const auditAssignmentBalanceScale = (assignment = {}, questions = [], { deliveredOnly = true } = {}) => {
++  const findings = [];
++  (Array.isArray(questions) ? questions : []).forEach((question, index) => {
++    if (!isBalanceScaleItem(question) || (deliveredOnly && question.teacherExcluded === true)) return;
++    const errors = balanceScaleQuestionErrors(question, { assignment, questionNumber: index + 1 });
++    if (errors.length) findings.push({ questionNumber: index + 1, questionId: question.questionId ?? null, errors });
++  });
++  return { errors: findings.flatMap((finding) => finding.errors), findings };
++};
++
++export { BALANCE_SCALE_TOOL };
+diff --git a/src/tools/balanceScale/BalanceScale.jsx b/src/tools/balanceScale/BalanceScale.jsx
+new file mode 100644
+index 000000000..6fcadc375
+--- /dev/null
++++ b/src/tools/balanceScale/BalanceScale.jsx
+@@ -0,0 +1,287 @@
++import React, { useEffect, useRef, useState } from 'react';
++import ToolShell, { ResultPill, TaskCard } from '../shared/ToolShell';
++import usePersistentToolState from '../shared/usePersistentToolState.js';
++import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
++import useToolSubmission from '../shared/useToolSubmission';
++import useReportToolWork from '../shared/useReportToolWork.js';
++import { gradeToolCheck } from '../shared/sharedToolGrading.js';
++import { SubmitText, useTeacherView, useToolRuntimeContext } from '../shared/ToolRuntimeContext';
++import { balanceScaleGrader } from '../../../functions/shared/serverGrading/tools/balanceScale.mjs';
++import {
++  BALANCE_LIMITS,
++  applyMove,
++  applyToSide,
++  balanceEquationOf,
++  breakText,
++  equationText,
++  levelsScale,
++  moveText,
++  otherSide,
++  readBreaks,
++  replayMoves,
++  sideText,
++} from '../../../functions/shared/toolMath/balanceScale/balanceScaleMath.mjs';
++import BalanceScalePicture from './BalanceScalePicture.jsx';
++import { createBalanceSound } from './balanceScaleSound.js';
++import './balanceScale.css';
++
++/*
++ * THE BALANCE THAT BREAKS (docs/plans/2026-12-22-tools-reimagined.md, concept 3).
++ *
++ * An equation on a scale. The student picks a move and puts it on one pan; the
++ * scale tips. The same thing on the other pan levels it, and the step becomes
++ * a move. Anything else and the scale breaks and the step is taken back. A
++ * break costs nothing: it is kept for the teacher to read, never marked.
++ *
++ * The work is the list of moves. The server replays them on its own copy of
++ * the equation. There is no answer here to compare against, and the scale
++ * never uses the value of x: it is level when both pans were treated alike.
++ *
++ * Every action is a real button beside the picture. Pressing a pan with the
++ * mouse does what its button does. Each step is said in a live region. There
++ * is no timer. Sound is off unless the student turns it on.
++ */
++const MINUS = '\u2212';
++const OPS = [['add', '+', 'Add'], ['subtract', MINUS, 'Subtract'], ['multiply', '×', 'Multiply'], ['divide', '÷', 'Divide']];
++const BROKEN_MS = 1500;
++const START_WORDS = 'The scale is level. Choose a move, then put it on both pans, one after the other.';
++const TASK = 'Get one x alone on a pan. Whatever you do to one pan, do to the other.';
++const STEPS = [
++  'Choose what to do and how much.',
++  'Put it on one pan: press its button, or press the pan. The scale tips.',
++  'Put the same thing on the other pan to level it. Anything else breaks the scale, and that step is taken back.',
++  'A balloon is a negative amount: it pulls up.',
++];
++const sentence = (words) => `${words[0].toUpperCase()}${words.slice(1)}`;
++const shown = (value) => String(value).replace('-', MINUS);
++
++/** The next amount the stepper reaches: never 0, and never "times 1". */
++const steppedAmount = (scaling, amount, delta) => {
++  if (!scaling) return Math.max(1, Math.min(BALANCE_LIMITS.amount, amount + delta));
++  let next = Math.max(-BALANCE_LIMITS.factor, Math.min(BALANCE_LIMITS.factor, amount + delta));
++  if (next === 0 || next === 1) next = delta > 0 ? 2 : -1;
++  return next;
++};
++
++// A saved list of moves comes back as far as its moves are legal ones on this question's equation.
++const restoreMoves = (equation) => (value) => {
++  if (!equation) return { value: [], issues: [] };
++  const list = Array.isArray(value) ? value : [];
++  const replay = replayMoves(equation, list);
++  if (Array.isArray(value) && replay.legal) return { value, issues: [] };
++  return { value: list.slice(0, replay.applied), issues: ['moves-repaired'] };
++};
++const restoreBreaks = (value) => ({ value: readBreaks(value), issues: Array.isArray(value) ? [] : ['unreadable-breaks'] });
++
++export default function BalanceScale({ questionData = {}, onAction }) {
++  const equation = balanceEquationOf(questionData);
++  const { questionTerminal } = useToolRuntimeContext();
++  const teacherView = useTeacherView();
++  const { feedback, submit, clearFeedback } = useToolSubmission(onAction);
++  const [moves, setMoves] = usePersistentToolState('moves', [], { normalize: restoreMoves(equation) });
++  const [breaks, setBreaks] = usePersistentToolState('breaks', [], { normalize: restoreBreaks });
++  const [op, setOp] = useState('add');
++  const [amounts, setAmounts] = useState({ plain: 1, scaling: 2 });
++  const [of, setOf] = useState('ones');
++  const [pending, setPending] = useState(null);
++  const [broken, setBroken] = useState(null);
++  const [said, setSaid] = useState(START_WORDS);
++  const [note, setNote] = useState('');
++  const [soundOn, setSoundOn] = useState(false);
++  const soundRef = useRef(null);
++  useEffect(() => () => soundRef.current?.close(), []);
++  const play = (which) => {
++    if (!soundOn) return;
++    if (!soundRef.current) soundRef.current = createBalanceSound();
++    soundRef.current[which]();
++  };
++  useEffect(() => {
++    if (!broken) return undefined;
++    const timer = window.setTimeout(() => setBroken(null), BROKEN_MS);
++    return () => window.clearTimeout(timer);
++  }, [broken]);
++
++  const undo = useFieldUndoHistory({
++    questionData,
++    fields: { moves: [moves, setMoves] },
++    onRestore: (restored) => {
++      clearFeedback();
++      setPending(null);
++      setBroken(null);
++      setNote('');
++      const back = equation ? replayMoves(equation, restored?.moves ?? []).pans : null;
++      setSaid(back ? `A move was taken back. The scale is level: ${equationText(back)}.` : 'A move was taken back.');
++    },
++  });
++
++  const work = { moves, breaks };
++  useReportToolWork(work);
++  const locked = questionTerminal === true;
++
++  if (!equation) {
++    return (
++      <ToolShell title="The Balance" subtitle="An equation on a scale." badge="Solve it">
++        <p role="alert" data-balance-state="no-equation">This activity cannot be shown. Tell your teacher.</p>
++      </ToolShell>
++    );
++  }
++
++  const pans = replayMoves(equation, moves).pans;
++  const scaling = op === 'multiply' || op === 'divide';
++  const amount = scaling ? amounts.scaling : amounts.plain;
++  const move = scaling ? { op, n: amount } : { op, n: amount, of };
++  // While a step is half done, the changed pan shows what it now holds.
++  const half = broken || pending;
++  const drawn = half ? { ...pans, [half.side]: applyToSide(pans[half.side], half.move).side } : pans;
++
++  const stepAmount = (delta) => setAmounts({ ...amounts, [scaling ? 'scaling' : 'plain']: steppedAmount(scaling, amount, delta) });
++  const amountKey = (event) => {
++    const change = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 5, PageDown: -5, Home: -99, End: 99 }[event.key];
++    if (!change || locked) return;
++    event.preventDefault();
++    stepAmount(change);
++  };
++
++  const breakScale = (entry, words) => {
++    setBreaks([...breaks, entry].slice(-BALANCE_LIMITS.breaks));
++    setPending(null);
++    setBroken({ side: pending.side, move: pending.move });
++    setSaid(`The scale broke. ${words} That step was taken back.`);
++    play('broke');
++  };
++
++  const put = (side) => {
++    if (locked) return;
++    clearFeedback();
++    setBroken(null);
++    setNote('');
++    if (!pending) {
++      if (moves.length >= BALANCE_LIMITS.moves) { setNote(`That is ${BALANCE_LIMITS.moves} moves, the most one answer can hold. Undo some, or start over.`); return; }
++      // Both pans must be able to take it, or the step could never be finished.
++      const done = applyMove(pans, move);
++      if (!done.ok) {
++        setNote(done.reason === 'uneven'
++          ? `You may divide both sides by ${shown(amount)}, but some weights would be cut into pieces. This scale holds whole weights only. Try another move first.`
++          : 'That is more than the pans can hold. Try a smaller move.');
++        return;
++      }
++      setPending({ side, move });
++      setSaid(`${sentence(moveText(move))} on the ${side} pan: it now holds ${sideText(applyToSide(pans[side], move).side)}. The scale is tipping. Do the same to the ${otherSide(side)} pan.`);
++      play('tick');
++      return;
++    }
++    if (side === pending.side) {
++      const entry = { after: moves.length, side, first: pending.move, second: move, why: 'twice' };
++      breakScale(entry, `The ${side} pan was changed twice and the ${otherSide(side)} pan not at all.`);
++      return;
++    }
++    if (!levelsScale(pans, pending, move)) {
++      const entry = { after: moves.length, side: pending.side, first: pending.move, second: move, why: 'different' };
++      breakScale(entry, `${sentence(breakText(entry))}, so nothing says the sides are still equal.`);
++      return;
++    }
++    const next = applyMove(pans, pending.move).pans;
++    setMoves([...moves, pending.move]);
++    setPending(null);
++    setSaid(`${sentence(moveText(pending.move))} on both pans. The scale is level: ${equationText(next)}.`);
++    play('level');
++  };
++
++  const takeBack = () => {
++    if (!pending) { undo.undo(); return; }
++    setPending(null);
++    setNote('');
++    setSaid(`Taken off the ${pending.side} pan. The scale is level: ${equationText(pans)}.`);
++  };
++  const startOver = () => {
++    clearFeedback();
++    setPending(null);
++    setBroken(null);
++    setNote('');
++    setMoves([]);
++    setSaid(`Back to the start. The scale is level: ${equationText(equation)}.`);
++  };
++  const check = () => {
++    if (pending) { setNote(`Finish the step first: the ${otherSide(pending.side)} pan is waiting. Or press Undo to take it off.`); return; }
++    const result = gradeToolCheck(balanceScaleGrader(), questionData, work);
++    if (!result.graded) { setNote('This activity cannot be marked right now. Tell your teacher.'); return; }
++    if (!result.isComplete) { setNote('No move has been made yet. Make a move first.'); return; }
++    setNote('');
++    submit({ isCorrect: result.isCorrect, score: result.score }, work, { mode: 'solve', parts: result.parts });
++  };
++
++  const picture = `A balance scale. Left pan: ${sideText(drawn.left)}. Right pan: ${sideText(drawn.right)}. ${broken ? 'The scale is broken.' : pending ? `Tipping: only the ${pending.side} pan was changed.` : 'Level.'}`;
++
++  return (
++    <ToolShell title="The Balance" subtitle="An equation on a scale. Keep it level, and get x alone." badge="Solve it" widthProfile="wide">
++      <TaskCard question={questionData} task={TASK} steps={STEPS} stepsAreControls />
++      <div className="mm-balance-scale" data-balance-equation={equationText(pans)} data-balance-moves={moves.length} data-balance-breaks={breaks.length} data-balance-pending={pending?.side}>
++        <BalanceScalePicture pans={drawn} pending={pending} broken={broken} canPress={!locked} onPress={put} label={picture} />
++        <div className="bs-controls">
++          <div className="bs-head">
++            <p className="bs-equation" data-balance-shown="">{equationText(pans)}</p>
++            <button type="button" className="bs-sound" data-balance-sound="" aria-pressed={soundOn} onClick={() => setSoundOn((on) => !on)}>Sound: {soundOn ? 'on' : 'off'}</button>
++          </div>
++          <fieldset disabled={locked}>
++            <legend>Your move</legend>
++            <div className="bs-row">
++              <div className="bs-row" role="group" aria-label="What to do">
++                {OPS.map(([id, sign, name]) => <button key={id} type="button" className="bs-op" data-balance-op={id} aria-label={name} title={name} aria-pressed={op === id} onClick={() => setOp(id)}>{sign}</button>)}
++              </div>
++              <div className="bs-row" role="group" aria-label="How much">
++                <button type="button" data-balance-amount="down" aria-label="1 less" onClick={() => stepAmount(-1)}>{MINUS}</button>
++                <span
++                  className="bs-amount"
++                  role="spinbutton"
++                  tabIndex={locked ? -1 : 0}
++                  aria-label="Amount"
++                  aria-valuenow={amount}
++                  aria-valuemin={scaling ? -BALANCE_LIMITS.factor : 1}
++                  aria-valuemax={scaling ? BALANCE_LIMITS.factor : BALANCE_LIMITS.amount}
++                  aria-disabled={locked || undefined}
++                  data-balance-amount="value"
++                  onKeyDown={amountKey}
++                >
++                  {shown(amount)}
++                </span>
++                <button type="button" data-balance-amount="up" aria-label="1 more" onClick={() => stepAmount(1)}>+</button>
++              </div>
++              {scaling ? <span className="bs-whole">the whole pan</span> : (
++                <div className="bs-row" role="group" aria-label="Of what">
++                  <button type="button" data-balance-of="ones" aria-pressed={of === 'ones'} onClick={() => setOf('ones')}>ones</button>
++                  <button type="button" data-balance-of="x" aria-pressed={of === 'x'} aria-label="x's" onClick={() => setOf('x')}><i>x</i>’s</button>
++                </div>
++              )}
++            </div>
++            <p className="bs-move" aria-live="polite" data-balance-move="">{moveText(move)}</p>
++            <div className="bs-put">
++              {['left', 'right'].map((side) => <button key={side} type="button" data-balance-put={side} onClick={() => put(side)}>Put on the {side} pan</button>)}
++            </div>
++          </fieldset>
++          <p className="bs-said" role="status" aria-live="polite" data-balance-said="">{said}</p>
++          <p className="bs-log" data-balance-log="" tabIndex={moves.length > 5 ? 0 : undefined} role="group" aria-label={`Your moves: ${moves.length} of ${BALANCE_LIMITS.moves}`}>
++            <strong>Moves ({moves.length}): </strong>
++            {moves.length ? moves.map((made, index) => `${index + 1}. ${moveText(made)}`).join('; ') : 'none yet.'}
++          </p>
++          <div className="bs-row">
++            <button type="button" className="bs-submit" data-mm-enter-action="submit" data-balance-submit="" disabled={locked} onClick={check}><SubmitText>Submit</SubmitText></button>
++            <button type="button" data-balance-undo="" disabled={locked || (!pending && !undo.canUndo)} onClick={takeBack}>Undo</button>
++            <button type="button" data-balance-reset="" disabled={locked || (!pending && moves.length === 0)} onClick={startOver}>Start over</button>
++          </div>
++          <p className="bs-note" role="alert" data-balance-note="">{note}</p>
++          {teacherView ? (
++            <p className="bs-teacher" data-balance-teacher-note="">
++              <strong>For the teacher. </strong>
++              This item has no answer key: any route that leaves x alone is right. The server replays the student&apos;s moves on this equation. A broken scale costs nothing. View Student Work lists every move and where the scale broke. The tip only shows that one pan was changed, never how heavy x is.
++            </p>
++          ) : null}
++          {feedback ? (
++            <div data-balance-result="">
++              <ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? `x is alone: ${equationText(pans)}.` : 'x is not alone on a pan yet.'}</ResultPill>
++            </div>
++          ) : null}
++        </div>
++      </div>
++    </ToolShell>
++  );
++}
+diff --git a/src/tools/balanceScale/BalanceScalePicture.jsx b/src/tools/balanceScale/BalanceScalePicture.jsx
+new file mode 100644
+index 000000000..50d32bc31
+--- /dev/null
++++ b/src/tools/balanceScale/BalanceScalePicture.jsx
+@@ -0,0 +1,74 @@
++import React from 'react';
++import { sideText } from '../../../functions/shared/toolMath/balanceScale/balanceScaleMath.mjs';
++import { SCENE, beamAngle, endDrop, layoutPan, pieceLabel } from './balanceScaleScene.js';
++
++/*
++ * THE BALANCE: THE PICTURE.
++ *
++ * Holds no answer and decides nothing. A pan can be pressed with the mouse,
++ * which does what its button beside the picture does (the keyboard's route).
++ *
++ *   pans      { left, right } as they stand (one of them already changed while a step is half done)
++ *   pending   { side, move } while one pan has been changed and the other has not
++ *   broken    { side, move } while the scale is shown broken
++ *   canPress  whether pressing a pan does anything
++ *   label     the picture in words, for a screen reader
++ */
++const Piece = ({ piece, index }) => {
++  const { kind, x, y, w, h } = piece;
++  const middle = x + w / 2;
++  const balloon = kind.endsWith('-balloon');
++  // Each piece falls its own way when the scale breaks (balanceScale.css).
++  const style = { '--bs-spin': `${((index * 47) % 90) - 45}deg`, '--bs-slide': `${((index * 31) % 60) - 30}px` };
++  return (
++    <g className={`bs-piece ${balloon ? 'is-balloon' : 'is-weight'}`} data-of={piece.of} data-worth={piece.worth} style={style}>
++      {balloon ? (
++        <ellipse className="bs-shape" cx={middle} cy={y + h / 2} rx={w / 2 - 1} ry={h / 2 - 1} />
++      ) : piece.of === 'x' ? (
++        <path className="bs-shape" d={`M${x + w * 0.32} ${y + 1}h${w * 0.36}l${w * -0.04} ${h * 0.18}q${w * 0.36} ${h * 0.14} ${w * 0.32} ${h * 0.5}q${w * -0.02} ${h * 0.29} ${w * -0.22} ${h * 0.29}h${w * -0.48}q${w * -0.2} 0 ${w * -0.22} ${h * -0.29}q${w * -0.04} ${h * -0.36} ${w * 0.32} ${h * -0.5}z`} />
++      ) : (
++        <rect className="bs-shape" x={x} y={y} width={w} height={h - 1} rx="4" />
++      )}
++      <text className="bs-worth" x={middle} y={y + h * (balloon ? 0.5 : piece.of === 'x' ? 0.62 : 0.5)} dy="0.35em" textAnchor="middle" fontSize={Math.max(9, h * (piece.of === 'x' ? 0.42 : 0.52))}>{pieceLabel(piece)}</text>
++    </g>
++  );
++};
++
++/** The balloons' strings, drawn first so that no weight or balloon is crossed by one. */
++const Strings = ({ pieces }) => <path className="bs-string bs-ties" d={pieces.filter((piece) => piece.worth < 0).map((piece) => `M${piece.x + piece.w / 2} ${piece.y + piece.h}V0`).join('')} />;
++
++const Pan = ({ name, side, x, drop, changed, canPress, onPress }) => (
++  <g className={`bs-pan${canPress ? ' can-press' : ''}`} style={{ transform: `translate(${x}px, ${SCENE.pivotY + drop}px)` }} onClick={canPress ? () => onPress(name) : undefined} data-balance-pan={name}>
++    <rect className="bs-press" x={-SCENE.panWidth / 2 - 10} y={0} width={SCENE.panWidth + 20} height={SCENE.drop + 52} rx="10" />
++    <path className="bs-string" d={`M${-SCENE.panWidth / 2} ${SCENE.drop}L0 0L${SCENE.panWidth / 2} ${SCENE.drop}`} />
++    <rect className="bs-plate" x={-SCENE.panWidth / 2 - 6} y={SCENE.drop} width={SCENE.panWidth + 12} height="9" rx="4.5" />
++    <g transform={`translate(0 ${SCENE.drop})`}>
++      <Strings pieces={layoutPan(side)} />
++      {layoutPan(side).map((piece, index) => <Piece key={`${piece.kind}-${index}`} piece={piece} index={index} />)}
++    </g>
++    <text className={`bs-side${changed ? ' is-changed' : ''}`} x="0" y={SCENE.drop + 36} textAnchor="middle">{sideText(side)}</text>
++  </g>
++);
++
++export default function BalanceScalePicture({ pans, pending = null, broken = null, canPress = false, onPress = null, label }) {
++  const angle = beamAngle(broken || pending);
++  const drops = endDrop(angle);
++  const { pivotX, pivotY, arm } = SCENE;
++  return (
++    <div className="bs-picture" data-balance-tilt={angle} data-balance-broken={broken ? 'true' : undefined}>
++      <svg className={broken ? 'is-broken' : undefined} viewBox={`0 0 ${SCENE.width} ${SCENE.height}`} role="img" aria-label={label} data-mm-drawing="">
++        <path className="bs-post" d={`M${pivotX - 5} ${pivotY}h10v322h54v10h-118v-10h54z`} />
++        <Pan name="left" side={pans.left} x={pivotX - arm} drop={drops.left} changed={pending?.side === 'left'} canPress={canPress} onPress={onPress} />
++        <Pan name="right" side={pans.right} x={pivotX + arm} drop={drops.right} changed={pending?.side === 'right'} canPress={canPress} onPress={onPress} />
++        <g className="bs-beam" style={{ transform: `rotate(${angle}deg)`, transformOrigin: `${pivotX}px ${pivotY}px` }}>
++          {broken
++            ? <path className="bs-bar" d={`M${pivotX - arm} ${pivotY}L${pivotX - 14} ${pivotY + 9}M${pivotX + 14} ${pivotY + 9}L${pivotX + arm} ${pivotY}`} />
++            : <path className="bs-bar" d={`M${pivotX - arm} ${pivotY}H${pivotX + arm}`} />}
++        </g>
++        <circle className="bs-pivot" cx={pivotX} cy={pivotY} r="9" />
++        <circle className="bs-plaque" cx={pivotX} cy={pivotY + SCENE.drop + 28} r="19" />
++        <text className="bs-equals" x={pivotX} y={pivotY + SCENE.drop + 36} textAnchor="middle">{broken || pending ? '?' : '='}</text>
++      </svg>
++    </div>
++  );
++}
+diff --git a/src/tools/balanceScale/balanceScale.css b/src/tools/balanceScale/balanceScale.css
+new file mode 100644
+index 000000000..76b87161b
+--- /dev/null
++++ b/src/tools/balanceScale/balanceScale.css
+@@ -0,0 +1,130 @@
++/*
++ * THE BALANCE THAT BREAKS. A bag is always x and a block is always ones, and
++ * each carries its worth in writing; a balloon is always negative. Colour is
++ * never the only way to tell two of them apart.
++ */
++.mm-balance-scale {
++  --bs-bag: #0072b2;
++  --bs-on-bag: #ffffff;
++  --bs-block: #f0b040;
++  --bs-on-block: #1a1a1a;
++  --bs-balloon: #fbe3ee;
++  --bs-balloon-edge: #a52a80;
++  --bs-on-balloon: #1a1a1a;
++  --bs-iron: #46536e;
++  /*
++   * As tall as the window allows once the app's own bars and the task are
++   * counted, so the whole tool, Submit included, is on screen at 1366 by 768.
++   */
++  --bs-height: clamp(260px, calc(100dvh - 388px), 520px);
++  display: grid;
++  grid-template-columns: minmax(300px, 1.12fr) minmax(320px, 1fr);
++  gap: 14px;
++  align-items: start;
++  text-align: left;
++}
++:root[data-theme='dark'] .mm-balance-scale {
++  --bs-bag: #56b4e9;
++  --bs-on-bag: #10151d;
++  --bs-block: #e6a532;
++  --bs-on-block: #10151d;
++  --bs-balloon: #4a2140;
++  --bs-balloon-edge: #f0a3dc;
++  --bs-on-balloon: #ffffff;
++  --bs-iron: #a8b3c9;
++}
++@media (forced-colors: active) {
++  .mm-balance-scale {
++    --mm-graph-bg: Canvas;
++    --bs-bag: Canvas;
++    --bs-on-bag: CanvasText;
++    --bs-block: Canvas;
++    --bs-on-block: CanvasText;
++    --bs-balloon: Canvas;
++    --bs-balloon-edge: CanvasText;
++    --bs-on-balloon: CanvasText;
++    --bs-iron: CanvasText;
++  }
++}
++@media (max-width: 760px) {
++  .mm-balance-scale { grid-template-columns: 1fr; }
++}
++
++.mm-balance-scale p { margin: 0 0 8px; }
++.mm-balance-scale .bs-picture {
++  min-width: 0;
++  height: var(--bs-height);
++  border: 1px solid var(--mm-border);
++  border-radius: 12px;
++  background: var(--mm-graph-bg);
++  overflow: hidden;
++}
++.mm-balance-scale svg { display: block; width: 100%; height: 100%; }
++.mm-balance-scale .bs-post,
++.mm-balance-scale .bs-plate,
++.mm-balance-scale .bs-pivot { fill: var(--bs-iron); }
++.mm-balance-scale .bs-bar { fill: none; stroke: var(--bs-iron); stroke-width: 9; stroke-linecap: round; }
++.mm-balance-scale .bs-string { fill: none; stroke: var(--bs-iron); stroke-width: 1.5; }
++.mm-balance-scale .is-broken .bs-ties { stroke: none; }
++.mm-balance-scale .bs-plaque { fill: var(--mm-graph-bg); stroke: var(--bs-iron); stroke-width: 2; }
++.mm-balance-scale .bs-press { fill: transparent; stroke: none; }
++.mm-balance-scale .can-press { cursor: pointer; }
++.mm-balance-scale .can-press:hover .bs-press { stroke: var(--mm-primary); stroke-width: 2; stroke-dasharray: 6 4; }
++.mm-balance-scale .bs-side,
++.mm-balance-scale .bs-equals { font-size: 24px; font-weight: 800; fill: var(--mm-text-strong); font-variant-numeric: tabular-nums; }
++.mm-balance-scale .bs-side.is-changed { text-decoration: underline; }
++.mm-balance-scale .bs-worth { font-weight: 800; }
++.mm-balance-scale [data-of='x'] .bs-shape { fill: var(--bs-bag); stroke: var(--bs-iron); }
++.mm-balance-scale [data-of='x'] .bs-worth { fill: var(--bs-on-bag); font-style: italic; }
++.mm-balance-scale [data-of='ones'] .bs-shape { fill: var(--bs-block); stroke: var(--bs-iron); }
++.mm-balance-scale [data-of='ones'] .bs-worth { fill: var(--bs-on-block); }
++.mm-balance-scale .is-balloon .bs-shape { fill: var(--bs-balloon); stroke: var(--bs-balloon-edge); stroke-width: 2; }
++.mm-balance-scale .is-balloon .bs-worth { fill: var(--bs-on-balloon); }
++
++.mm-balance-scale .bs-pan,
++.mm-balance-scale .bs-beam { transition: transform 0.45s ease-out; }
++@keyframes bs-fall { to { transform: translate(var(--bs-slide), 170px) rotate(var(--bs-spin)); opacity: 0; } }
++@keyframes bs-rise { to { transform: translate(var(--bs-slide), -230px); opacity: 0; } }
++.mm-balance-scale .bs-piece { transform-box: fill-box; transform-origin: center; }
++.mm-balance-scale .is-broken .is-weight { animation: bs-fall 0.9s ease-in forwards; }
++.mm-balance-scale .is-broken .is-balloon { animation: bs-rise 0.9s ease-in forwards; }
++@media (prefers-reduced-motion: reduce) {
++  .mm-balance-scale .bs-pan,
++  .mm-balance-scale .bs-beam { transition: none; }
++  .mm-balance-scale .is-broken .bs-piece { animation: none; }
++}
++
++.mm-balance-scale .bs-equation { font-size: calc(24 * var(--mm-px)); font-weight: 800; color: var(--mm-text-strong); font-variant-numeric: tabular-nums; }
++.mm-balance-scale .bs-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
++.mm-balance-scale fieldset { border: 1px solid var(--mm-border); border-radius: 10px; margin: 0 0 8px; padding: 4px 10px 8px; min-width: 0; }
++.mm-balance-scale fieldset > .bs-row { gap: 6px 12px; }
++.mm-balance-scale legend { font-weight: 800; font-size: calc(13 * var(--mm-px)); padding: 0 4px; color: var(--mm-text-strong); }
++.mm-balance-scale button {
++  min-height: 36px;
++  min-width: 36px;
++  padding: 4px 10px;
++  border: 1px solid var(--mm-border);
++  border-radius: 8px;
++  background: var(--mm-surface-control);
++  color: var(--mm-text-strong);
++  font: inherit;
++  font-weight: 700;
++  cursor: pointer;
++}
++.mm-balance-scale button:disabled { opacity: 0.45; cursor: not-allowed; }
++.mm-balance-scale button:focus-visible,
++.mm-balance-scale .bs-amount:focus-visible,
++.mm-balance-scale .bs-log:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
++.mm-balance-scale button[aria-pressed='true'] { background: var(--mm-primary-subtle); border-color: var(--mm-primary); box-shadow: inset 0 0 0 1px var(--mm-primary); }
++.mm-balance-scale .bs-amount { min-width: 2.4em; padding: 4px 2px; border-radius: 6px; text-align: center; font-weight: 800; font-size: calc(18 * var(--mm-px)); font-variant-numeric: tabular-nums; color: var(--mm-text-strong); }
++.mm-balance-scale .bs-whole { font-size: calc(13 * var(--mm-px)); color: var(--mm-text-muted); }
++.mm-balance-scale .bs-move { margin: 4px 0; text-align: center; font-weight: 800; color: var(--mm-text-strong); }
++.mm-balance-scale .bs-put { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
++.mm-balance-scale .bs-said { padding: 6px 10px; border-radius: 10px; background: var(--mm-surface-sunken); color: var(--mm-text); font-size: calc(14 * var(--mm-px)); line-height: 1.4; min-height: 5.2em; }
++.mm-balance-scale .bs-log { font-size: calc(13 * var(--mm-px)); line-height: 1.45; color: var(--mm-text); max-height: 3em; overflow: auto; }
++.mm-balance-scale .bs-submit { background: var(--mm-primary); color: var(--mm-on-primary); border-color: var(--mm-primary); font-weight: 800; padding: 8px 16px; }
++.mm-balance-scale .bs-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 6px; }
++.mm-balance-scale .bs-head .bs-equation { margin: 0; }
++.mm-balance-scale .bs-sound { font-size: calc(13 * var(--mm-px)); }
++.mm-balance-scale .bs-note { margin: 4px 0; min-height: 1.4em; font-size: calc(13 * var(--mm-px)); color: var(--mm-text-strong); }
++.mm-balance-scale .bs-teacher { margin: 8px 0 0; padding: 8px 10px; border: 1px dashed var(--mm-border); border-radius: 10px; font-size: calc(13 * var(--mm-px)); line-height: 1.45; color: var(--mm-text); background: var(--mm-surface-sunken); }
+diff --git a/src/tools/balanceScale/balanceScalePersistence.js b/src/tools/balanceScale/balanceScalePersistence.js
+new file mode 100644
+index 000000000..c9ff24a96
+--- /dev/null
++++ b/src/tools/balanceScale/balanceScalePersistence.js
+@@ -0,0 +1,18 @@
++/*
++ * What The Balance keeps across a reload, and what it does not
++ * (src/tools/toolStatePersistence.js spreads this in, only while the switch is
++ * on). `entry` is that file's own builder.
++ */
++export const balanceScalePersistence = (entry) => ({
++  // The moves (the whole answer) and the times the scale broke are draft-backed.
++  balanceScale: entry(['balanceScale/BalanceScale.jsx', 'balanceScale/BalanceScalePicture.jsx'], {
++    op: 'The operation picked for the next move. A choice being made, not a move.',
++    amounts: 'The amount picked for the next move, one for add and subtract and one for multiply and divide. A choice being made, not a move.',
++    of: "Whether the next move is of ones or of x's. A choice being made, not a move.",
++    pending: 'One pan changed and the other not yet: half a step, which is not a move. A reload takes it back off, as Undo does.',
++    broken: 'The scale shown broken for a moment. Presentation only; the break itself is draft-backed.',
++    said: 'The sentence the live region says about the last step. Regenerated by the next one.',
++    note: 'Transient line under the buttons, regenerated from the action that raised it.',
++    soundOn: 'Whether the sounds are on. A setting for this sitting, off by default; not an answer.',
++  }),
++});
+diff --git a/src/tools/balanceScale/balanceScaleScene.js b/src/tools/balanceScale/balanceScaleScene.js
+new file mode 100644
+index 000000000..78e5be88a
+--- /dev/null
++++ b/src/tools/balanceScale/balanceScaleScene.js
+@@ -0,0 +1,79 @@
++/*
++ * THE BALANCE: WHERE EVERYTHING IN THE PICTURE GOES. Plain numbers, no React.
++ *
++ * The box is 600 by 400. The beam turns about its middle; each pan hangs from
++ * one end. A pan's weights sit on it in rows; what is negative is a balloon
++ * tied to the pan, above the weights. Ten of a kind are drawn as one piece
++ * marked with its worth, so the most a pan can hold still fits.
++ *
++ * The tilt is a picture of "only one pan was changed". It never uses, or
++ * hints at, the value of x: the changed pan drops when something was added or
++ * multiplied and lifts when something was taken off or divided, always.
++ */
++export const SCENE = Object.freeze({ width: 600, height: 400, pivotX: 300, pivotY: 40, arm: 166, drop: 256, panWidth: 232, tilt: 8 });
++
++const SIZES = Object.freeze({
++  x: { w: 30, h: 32 }, x10: { w: 44, h: 32 }, ones: { w: 22, h: 22 }, ones10: { w: 36, h: 22 },
++  'x-balloon': { w: 32, h: 36 }, 'x10-balloon': { w: 46, h: 36 }, 'ones-balloon': { w: 26, h: 30 }, 'ones10-balloon': { w: 38, h: 30 },
++});
++
++/** A pan's amounts as pieces: tens first, then singles. */
++export const panPieces = ({ x, ones }) => [['x', x], ['ones', ones]].flatMap(([of, amount]) => {
++  const size = Math.abs(amount);
++  const sign = amount < 0 ? -1 : 1;
++  const piece = (worth) => ({ of, worth: worth * sign, kind: `${of}${worth === 10 ? '10' : ''}${sign < 0 ? '-balloon' : ''}` });
++  return [...Array.from({ length: Math.floor(size / 10) }, () => piece(10)), ...Array.from({ length: size % 10 }, () => piece(1))];
++});
++
++export const pieceLabel = ({ of, worth }) => {
++  const size = Math.abs(worth);
++  const text = of === 'x' ? (size === 1 ? 'x' : `${size}x`) : String(size);
++  return worth < 0 ? `\u2212${text}` : text;
++};
++
++const GAP = 3;
++const rowsOf = (pieces) => {
++  const rows = [];
++  let row = null;
++  pieces.forEach((piece) => {
++    const { w, h } = SIZES[piece.kind];
++    if (!row || row.of !== piece.of || row.width + GAP + w > SCENE.panWidth - 8) { row = { of: piece.of, width: -GAP, height: 0, items: [] }; rows.push(row); }
++    row.items.push({ ...piece, w, h, offset: row.width + GAP });
++    row.width += GAP + w;
++    row.height = Math.max(row.height, h);
++  });
++  return rows;
++};
++
++/**
++ * Where a pan's pieces sit, measured from the middle of the pan's top edge
++ * (y is negative upward): [{ of, worth, kind, x, y, w, h }]. The most a pan
++ * can hold (BALANCE_LIMITS) fits under the beam; the scene's test holds that.
++ */
++export const layoutPan = (side) => {
++  const pieces = panPieces(side);
++  const placed = [];
++  let y = 0;
++  const put = (row) => {
++    row.items.forEach(({ offset, ...item }) => placed.push({ ...item, x: offset - row.width / 2, y: y - item.h }));
++    y -= row.height + GAP;
++  };
++  rowsOf(pieces.filter((piece) => piece.worth > 0)).forEach(put);
++  // Balloons float clear of the weights, so their strings can be seen.
++  y -= 16;
++  rowsOf(pieces.filter((piece) => piece.worth < 0)).forEach(put);
++  return placed;
++};
++
++/** The beam's angle in degrees: positive lowers the right end. 0 unless one pan alone was changed. */
++export const beamAngle = (pending) => {
++  if (!pending) return 0;
++  const drops = pending.move.op === 'add' || pending.move.op === 'multiply';
++  return SCENE.tilt * ((pending.side === 'right') === drops ? 1 : -1);
++};
++
++/** How far each beam end moves down at an angle. */
++export const endDrop = (angle) => {
++  const drop = SCENE.arm * Math.sin((angle * Math.PI) / 180);
++  return { left: drop === 0 ? 0 : -drop, right: drop };
++};
+diff --git a/src/tools/balanceScale/balanceScaleSound.js b/src/tools/balanceScale/balanceScaleSound.js
+new file mode 100644
+index 000000000..612629005
+--- /dev/null
++++ b/src/tools/balanceScale/balanceScaleSound.js
+@@ -0,0 +1,38 @@
++/*
++ * THE BALANCE: ITS SOUNDS. Off unless the student turns them on.
++ *
++ * Short tones made in the browser (no file is downloaded): a tick when one pan
++ * is changed, a rising pair when the scale levels, a low falling pair when it
++ * breaks. Nothing is made, not even the audio device's context, until the
++ * first sound is asked for, and a browser with no audio stays silent.
++ */
++export const createBalanceSound = () => {
++  let context = null;
++  const tone = (frequency, seconds, delay = 0, type = 'sine') => {
++    try {
++      const Audio = globalThis.AudioContext || globalThis.webkitAudioContext;
++      if (!Audio) return;
++      if (!context) context = new Audio();
++      const start = context.currentTime + delay;
++      const oscillator = context.createOscillator();
++      const gain = context.createGain();
++      oscillator.type = type;
++      oscillator.frequency.value = frequency;
++      gain.gain.setValueAtTime(0.0001, start);
++      gain.gain.exponentialRampToValueAtTime(0.12, start + 0.01);
++      gain.gain.exponentialRampToValueAtTime(0.0001, start + seconds);
++      oscillator.connect(gain);
++      gain.connect(context.destination);
++      oscillator.start(start);
++      oscillator.stop(start + seconds + 0.02);
++    } catch {
++      // No sound is never an error for the student.
++    }
++  };
++  return {
++    tick() { tone(660, 0.06); },
++    level() { tone(523, 0.09); tone(784, 0.12, 0.08); },
++    broke() { tone(196, 0.16, 0, 'triangle'); tone(131, 0.26, 0.12, 'triangle'); },
++    close() { try { context?.close?.(); } catch { /* already closed */ } context = null; },
++  };
++};
+diff --git a/src/tools/balanceScale/balanceScaleToolLoader.js b/src/tools/balanceScale/balanceScaleToolLoader.js
+new file mode 100644
+index 000000000..3d949373f
+--- /dev/null
++++ b/src/tools/balanceScale/balanceScaleToolLoader.js
+@@ -0,0 +1,17 @@
++/*
++ * The Balance's loader, kept out of toolRegistry.js, which calls it only when
++ * the switch is on (functions/shared/balanceScaleSwitch.mjs). While it is off
++ * the build folds the call away and no file of the build holds the tool.
++ */
++export const balanceScaleLoaders = () => ({
++  balanceScale: () => import('./BalanceScale.jsx'),
++});
++
++/** The question the Math Tools Lab opens the tool on (a teacher's bench; never a student's). */
++export const balanceScaleLabSample = () => ({
++  questionId: 'preview-balance-scale',
++  type: 'balanceScale',
++  toolId: 'balanceScale',
++  equation: '5x - 3 = 2x + 9',
++  prompt: 'Solve 5x − 3 = 2x + 9 on the scale. Get one x alone on a pan.',
++});
+diff --git a/tests/browser/balanceScale.html b/tests/browser/balanceScale.html
+new file mode 100644
+index 000000000..d0f6e5efe
+--- /dev/null
++++ b/tests/browser/balanceScale.html
+@@ -0,0 +1,8 @@
++<!doctype html>
++<html>
++  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Balance item</title></head>
++  <body>
++    <div id="root"></div>
++    <script type="module" src="/tests/browser/balanceScaleMain.jsx"></script>
++  </body>
++</html>
+diff --git a/tests/browser/balanceScale.mjs b/tests/browser/balanceScale.mjs
+new file mode 100644
+index 000000000..84fea3276
+--- /dev/null
++++ b/tests/browser/balanceScale.mjs
+@@ -0,0 +1,324 @@
++/*
++ * THE BALANCE ON A SCHOOL CHROMEBOOK'S SCREEN: 1366x768, MOUSE AND KEYBOARD,
++ * THE APP'S OWN BARS AROUND IT. Real Chromium, the item mounted through
++ * QuestionEngine (balanceScale.html?shell=app) on a dev server whose build
++ * constant turns the switch on:
++ *
++ *   npx vite --config tests/browser/balanceScaleOn.vite.config.mjs --host 127.0.0.1 --port 5197 --strictPort &
++ *   node tests/browser/balanceScale.mjs            (SHOTS=<folder> to write the pictures)
++ *
++ *   KEYBOARD  solved with Tab, Enter and the arrow keys alone; every control
++ *             is reached, shows its focus and is not under a bar.
++ *   MOUSE     solved by pressing the pans.
++ *   BREAK     two different changes break the scale; the step is taken back,
++ *             the words say why, no try is spent, and the break is sent along.
++ *   FIT       the picture and every control are on screen at once, at the
++ *             fullest the tool gets, in the light, dark and high-contrast themes.
++ *   THEMES    what is written on a weight reads on it; forced colours.
++ *   MOTION    no animation with reduced motion. SOUND silent until turned on.
++ *   WORDS     the picture in words, the live region, every button named.
++ */
++import assert from 'node:assert/strict';
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const origin = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5197';
++const shots = process.env.SHOTS || null;
++if (shots) mkdirSync(shots, { recursive: true });
++const executablePath = process.env.CHROMIUM_PATH || (process.env.PLAYWRIGHT_MODULE ? undefined : '/opt/pw-browsers/chromium');
++const browser = await chromium.launch(executablePath ? { executablePath } : {});
++const VIEWPORT = { width: 1366, height: 768 };
++const ROOT = '.mm-balance-scale';
++
++const open = async (query, { media = {}, init = null } = {}) => {
++  const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: shots ? 2 : 1, ...media });
++  const page = await context.newPage();
++  const errors = [];
++  page.on('pageerror', (error) => errors.push(error.message));
++  if (init) await page.addInitScript(init);
++  await page.goto(`${origin}/tests/browser/balanceScale.html?${query}`, { waitUntil: 'networkidle' });
++  await page.locator(ROOT).waitFor();
++  return { page, close: async () => { assert.deepEqual(errors, [], query); await context.close(); } };
++};
++const shot = async (page, name) => { if (shots) await page.screenshot({ path: path.join(shots, `${name}.png`) }); };
++const state = (page) => page.locator(ROOT).evaluate((tool) => ({
++  equation: tool.dataset.balanceEquation, moves: Number(tool.dataset.balanceMoves), breaks: Number(tool.dataset.balanceBreaks), pending: tool.dataset.balancePending || null,
++  tilt: Number(tool.querySelector('.bs-picture').dataset.balanceTilt), broken: tool.querySelector('.bs-picture').dataset.balanceBroken === 'true',
++  said: tool.querySelector('[data-balance-said]').textContent, note: tool.querySelector('[data-balance-note]').textContent, picture: tool.querySelector('svg').getAttribute('aria-label'),
++}));
++const graded = (page) => page.evaluate(() => window.__mmGraded);
++/** Scroll the tool up under the sticky navigator and task, as a student does to work on it. */
++const bringToolUp = (page) => page.evaluate(async (root) => {
++  const tool = document.querySelector(root);
++  window.scrollTo(0, tool.getBoundingClientRect().top + window.scrollY - 300);
++  await new Promise((resolve) => setTimeout(resolve, 250));
++  const under = Math.max(...['.mathmaster-desktop-question-anchor', '.mathmaster-assignment-unified-nav'].map((selector) => document.querySelector(selector)?.getBoundingClientRect().bottom || 0));
++  window.scrollBy(0, tool.getBoundingClientRect().top - under - 6);
++  await new Promise((resolve) => setTimeout(resolve, 250));
++}, ROOT);
++/** Pick a move with the mouse. */
++const pick = async (page, { op, n, of }) => {
++  await page.click(`[data-balance-op="${op}"]`);
++  if (of) await page.click(`[data-balance-of="${of}"]`);
++  for (let guard = 0; guard < 40; guard += 1) {
++    const now = Number(await page.locator('[role="spinbutton"]').getAttribute('aria-valuenow'));
++    if (now === n) return;
++    await page.click(`[data-balance-amount="${now < n ? 'up' : 'down'}"]`);
++  }
++  assert.fail(`the amount never reached ${n}`);
++};
++const put = (page, side) => page.click(`[data-balance-put="${side}"]`);
++const both = async (page, move) => { await pick(page, move); await put(page, 'left'); await put(page, 'right'); };
++
++const checks = {
++  async keyboard() {
++    const { page, close } = await open('item=bothSides&shell=app');
++    await bringToolUp(page);
++    await page.evaluate((root) => { const before = document.createElement('button'); before.id = 'before'; document.querySelector(root).before(before); before.focus(); }, ROOT);
++    // Tab once through everything: each control is reached, seen, and not covered.
++    const reached = [];
++    for (let press = 0; press < 40; press += 1) {
++      await page.keyboard.press('Tab');
++      const at = await page.evaluate((root) => {
++        const element = document.activeElement;
++        if (!element?.closest(root)) return null;
++        const box = element.getBoundingClientRect();
++        const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
++        return { name: element.getAttribute('aria-label') || element.textContent, covered: !(top === element || element.contains(top)), outline: getComputedStyle(element).outlineStyle !== 'none' };
++      }, ROOT);
++      if (!at) break;
++      assert.equal(at.covered, false, `"${at.name}" is under a bar`);
++      assert.equal(at.outline, true, `"${at.name}" shows its focus`);
++      reached.push(at.name);
++    }
++    const enabled = await page.evaluate((root) => [...document.querySelectorAll(`${root} button, ${root} [role="spinbutton"]`)].filter((element) => !element.disabled).length, ROOT);
++    assert.equal(reached.length, enabled, `Tab reaches every control: ${reached.join(' | ')}`);
++    // Then solve it with no mouse at all. `go` Tabs (or Shift+Tabs) to a control, as a student does.
++    const go = async (selector) => {
++      const back = await page.evaluate((wanted) => Boolean(document.activeElement.compareDocumentPosition(document.querySelector(wanted)) & Node.DOCUMENT_POSITION_PRECEDING), selector);
++      for (let press = 0; press < 30; press += 1) {
++        if (await page.evaluate((wanted) => document.activeElement?.matches(wanted), selector)) return;
++        await page.keyboard.press(back ? 'Shift+Tab' : 'Tab');
++      }
++      assert.fail(`the keyboard never reached ${selector}`);
++    };
++    const press = async (selector) => { await go(selector); await page.keyboard.press('Enter'); };
++    const move = async (op, presses, of) => {
++      await press(`[data-balance-op="${op}"]`);
++      await go('[role="spinbutton"]');
++      for (const key of presses) await page.keyboard.press(key);
++      if (of) await press(`[data-balance-of="${of}"]`);
++      await press('[data-balance-put="left"]');
++      await press('[data-balance-put="right"]');
++    };
++    await page.focus('#before');
++    await page.keyboard.press('Tab');
++    await move('subtract', ['ArrowUp'], 'x');
++    assert.equal((await state(page)).equation, '3x − 3 = 9');
++    await move('add', ['ArrowUp'], 'ones');
++    assert.equal((await state(page)).equation, '3x = 12');
++    await move('divide', ['ArrowUp'], null);
++    assert.equal((await state(page)).equation, 'x = 4');
++    await press('[data-balance-submit]');
++    await page.locator('[data-balance-result]').waitFor();
++    const [result] = await graded(page);
++    assert.equal(result.isCorrect, true);
++    await shot(page, 'keyboard-solved');
++    await close();
++  },
++
++  async mouse() {
++    const { page, close } = await open('item=balloons&shell=app');
++    await bringToolUp(page);
++    const pan = (side) => page.locator(`[data-balance-pan="${side}"] .bs-plate`).click();
++    for (const move of [{ op: 'subtract', n: 4, of: 'ones' }, { op: 'divide', n: -2 }]) {
++      await pick(page, move);
++      await pan('left');
++      assert.equal((await state(page)).pending, 'left');
++      assert.notEqual((await state(page)).tilt, 0, 'the scale tips');
++      await page.waitForTimeout(500);
++      if (move.op === 'subtract') await shot(page, 'tipping');
++      await pan('right');
++      assert.deepEqual([(await state(page)).pending, (await state(page)).tilt], [null, 0], 'and levels');
++    }
++    assert.equal((await state(page)).equation, 'x = −3');
++    // Undo takes back one move; a wrong Submit is marked wrong; then finish.
++    await page.click('[data-balance-undo]');
++    assert.equal((await state(page)).equation, '−2x = 6');
++    await page.click('[data-balance-submit]');
++    await page.locator('[data-balance-result]').waitFor();
++    assert.equal((await graded(page))[0].isCorrect, false);
++    await both(page, { op: 'divide', n: -2 });
++    await page.click('[data-balance-submit]');
++    await page.waitForFunction(() => window.__mmGraded.length === 2);
++    assert.equal((await graded(page))[1].isCorrect, true);
++    await close();
++  },
++
++  async breaking() {
++    const { page, close } = await open('item=twoSteps&shell=app');
++    await bringToolUp(page);
++    await page.click('[data-balance-submit]');
++    assert.match((await state(page)).note, /No move has been made yet/);
++    await pick(page, { op: 'subtract', n: 5, of: 'ones' });
++    await put(page, 'left');
++    assert.match((await state(page)).said, /^Subtract 5 on the left pan: it now holds 3x\. The scale is tipping\. Do the same to the right pan\.$/);
++    await page.click('[data-balance-submit]');
++    assert.match((await state(page)).note, /the right pan is waiting/);
++    await pick(page, { op: 'subtract', n: 4, of: 'ones' });
++    await put(page, 'right');
++    const broke = await state(page);
++    assert.deepEqual([broke.broken, broke.breaks, broke.moves, broke.equation], [true, 1, 0, '3x + 5 = 20']);
++    assert.match(broke.said, /^The scale broke\. The left pan got "subtract 5" and the right pan got "subtract 4", so nothing says the sides are still equal\. That step was taken back\.$/);
++    await page.waitForTimeout(350);
++    await shot(page, 'broke');
++    await page.waitForFunction((root) => !document.querySelector(`${root} .bs-picture`).dataset.balanceBroken, ROOT);
++    assert.equal((await state(page)).tilt, 0, 'level again');
++    // The same pan twice breaks it too; Undo on a half step only takes it off.
++    await put(page, 'right');
++    await put(page, 'right');
++    assert.equal((await state(page)).breaks, 2);
++    await put(page, 'right');
++    await page.click('[data-balance-undo]');
++    assert.deepEqual([(await state(page)).pending, (await state(page)).breaks], [null, 2]);
++    // Dividing into pieces is refused in words, and is not a break.
++    await pick(page, { op: 'divide', n: 3 });
++    await put(page, 'left');
++    assert.match((await state(page)).note, /You may divide both sides by 3, but some weights would be cut into pieces/);
++    assert.equal((await state(page)).breaks, 2);
++    assert.deepEqual(await graded(page), [], 'nothing so far has spent a try');
++    // No timer: a step left half done stays half done.
++    await pick(page, { op: 'subtract', n: 5, of: 'ones' });
++    await put(page, 'left');
++    await page.waitForTimeout(4000);
++    assert.deepEqual([(await state(page)).pending, (await state(page)).breaks], ['left', 2]);
++    // The finished moves and the breaks outlive a reload; the half step does not.
++    await put(page, 'right');
++    await put(page, 'left');
++    await page.reload({ waitUntil: 'networkidle' });
++    await page.locator(ROOT).waitFor();
++    const back = await state(page);
++    assert.deepEqual([back.equation, back.moves, back.breaks, back.pending], ['3x = 15', 1, 2, null]);
++    await both(page, { op: 'divide', n: 3 });
++    await page.click('[data-balance-submit]');
++    await page.waitForFunction(() => window.__mmGraded.length === 1);
++    const [result] = await graded(page);
++    assert.equal(result.isCorrect, true);
++    assert.match(JSON.stringify(result.parts), /subtract 4/, 'the teacher is sent what broke it');
++    await close();
++  },
++
++  async words() {
++    const { page, close } = await open('item=bothSides');
++    const svg = page.locator(`${ROOT} svg`);
++    assert.equal(await svg.getAttribute('role'), 'img');
++    assert.equal((await state(page)).picture, 'A balance scale. Left pan: 5x − 3. Right pan: 2x + 9. Level.');
++    const region = page.locator('[data-balance-said]');
++    assert.deepEqual([await region.getAttribute('role'), await region.getAttribute('aria-live')], ['status', 'polite']);
++    await put(page, 'left');
++    assert.equal((await state(page)).picture, 'A balance scale. Left pan: 5x − 2. Right pan: 2x + 9. Tipping: only the left pan was changed.');
++    const unnamed = await page.evaluate((root) => [...document.querySelectorAll(`${root} button`)].filter((button) => !button.getAttribute('aria-label') && !/[a-z]{3}/i.test(button.textContent)).map((button) => button.outerHTML), ROOT);
++    assert.deepEqual(unnamed, []);
++    // Nothing the page holds says what x is.
++    assert.doesNotMatch(await page.evaluate(() => JSON.stringify(window.__mmQuestion)), /answer|solution|expected|"4"/i);
++    assert.equal(await page.locator('[data-balance-teacher-note]').count(), 0, 'a student never sees the teacher\'s note');
++    await close();
++    const teacher = await open('item=bothSides&view=teacher');
++    assert.match(await teacher.page.locator('[data-balance-teacher-note]').innerText(), /^For the teacher\. This item has no answer key/);
++    await teacher.close();
++  },
++
++  async motionAndSound() {
++    const init = () => {
++      window.__mmTones = 0;
++      const Real = window.AudioContext;
++      window.AudioContext = class extends Real { createOscillator() { window.__mmTones += 1; return super.createOscillator(); } };
++    };
++    for (const reducedMotion of ['no-preference', 'reduce']) {
++      const { page, close } = await open('item=twoSteps', { media: { reducedMotion }, init });
++      const moving = () => page.evaluate((root) => document.querySelector(root).getAnimations({ subtree: true }).length, ROOT);
++      const tones = () => page.evaluate(() => window.__mmTones);
++      await put(page, 'left');
++      const tipping = await moving();
++      await put(page, 'left');
++      const breaking = await moving();
++      if (reducedMotion === 'reduce') assert.deepEqual([tipping, breaking], [0, 0], 'reduced motion: nothing moves');
++      else assert.ok(tipping > 0 && breaking > 0, 'the scale tips and spills');
++      assert.equal((await state(page)).broken, true);
++      assert.equal(await tones(), 0, 'silent until the student turns sound on');
++      await page.click('[data-balance-sound]');
++      await put(page, 'left');
++      assert.ok(await tones() > 0, 'and then it is heard');
++      await close();
++    }
++  },
++};
++
++/** Every reading and control of the tool is between the app's bars, whole. */
++const assertFits = async (page, label) => {
++  await bringToolUp(page);
++  const found = await page.evaluate((root) => {
++    const box = (selector) => document.querySelector(selector)?.getBoundingClientRect();
++    const top = Math.max(box('.mathmaster-assignment-unified-nav').bottom, box('.mathmaster-desktop-question-anchor')?.bottom || 0);
++    const bottom = box('.mathmaster-desktop-action-bar').top;
++    const pieces = [...document.querySelectorAll(`${root} .bs-picture, ${root} button, ${root} [role="spinbutton"], ${root} p`)].filter((element) => element.textContent.trim() || element.matches('.bs-picture'));
++    return { top, bottom, sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth, pieces: pieces.map((element) => { const at = element.getBoundingClientRect(); return { name: element.className || element.textContent, top: at.top, bottom: at.bottom, left: at.left, right: at.right, cut: element.scrollWidth > element.clientWidth + 1 && element.clientWidth > 0 }; }) };
++  }, ROOT);
++  assert.ok(found.pieces.length >= 14, label);
++  assert.ok(found.sideways <= 0, `${label}: nothing scrolls sideways`);
++  for (const piece of found.pieces) {
++    assert.ok(piece.top >= found.top - 1 && piece.bottom <= found.bottom + 1, `${label}: "${piece.name}" is at ${Math.round(piece.top)} to ${Math.round(piece.bottom)}, outside ${Math.round(found.top)} to ${Math.round(found.bottom)}`);
++    assert.ok(piece.left >= 0 && piece.right <= VIEWPORT.width && !piece.cut, `${label}: "${piece.name}" is cut short`);
++  }
++};
++const luminance = ([r, g, b]) => { const f = (v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
++const contrast = (a, b) => { const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (high + 0.05) / (low + 0.05); };
++const paints = (page) => page.evaluate((root) => {
++  const rgb = (value) => value.match(/[\d.]+/g).slice(0, 3).map(Number);
++  const seen = new Map();
++  document.querySelectorAll(`${root} .bs-piece`).forEach((piece) => seen.set(`${piece.dataset.of}${piece.classList.contains('is-balloon') ? ' balloon' : ''}`, [rgb(getComputedStyle(piece.querySelector('.bs-worth')).fill), rgb(getComputedStyle(piece.querySelector('.bs-shape')).fill)]));
++  const board = rgb(getComputedStyle(document.querySelector(`${root} .bs-picture`)).backgroundColor);
++  seen.set('beam', [rgb(getComputedStyle(document.querySelector(`${root} .bs-bar`)).stroke), board]);
++  seen.set('pan words', [rgb(getComputedStyle(document.querySelector(`${root} .bs-side`)).fill), board]);
++  return [...seen];
++}, ROOT);
++for (const [theme, query, media] of [['light', '', {}], ['dark', '&theme=dark', {}], ['high contrast', '&contrast=high', {}], ['forced colours', '', { forcedColors: 'active' }]]) {
++  checks[`fit and colours: ${theme}`] = async () => {
++    const { page, close } = await open(`item=heavy&shell=app${query}`, { media });
++    await assertFits(page, `${theme}, at the start`);
++    const kinds = [];
++    for (const [name, [ink, paper]] of await paints(page)) {
++      kinds.push(name);
++      assert.ok(contrast(ink, paper) >= (name === 'beam' ? 3 : 4.5), `${theme}: ${name} reads (${contrast(ink, paper).toFixed(2)} to 1)`);
++    }
++    assert.ok(['x', 'ones', 'ones balloon', 'beam', 'pan words'].every((name) => kinds.includes(name)), kinds.join(', '));
++    await shot(page, `fit-${theme.replace(' ', '-')}`);
++    // Its fullest: a log of six moves, then the longest message.
++    for (const move of [{ op: 'add', n: 12, of: 'ones' }, { op: 'subtract', n: 12, of: 'x' }, { op: 'add', n: 12, of: 'x' }, { op: 'subtract', n: 12, of: 'ones' }, { op: 'multiply', n: -1 }, { op: 'divide', n: -1 }]) await both(page, move);
++    await pick(page, { op: 'multiply', n: 2 });
++    await put(page, 'right');
++    await pick(page, { op: 'subtract', n: 12, of: 'x' });
++    await put(page, 'left');
++    await assertFits(page, `${theme}, broken after six moves`);
++    await pick(page, { op: 'divide', n: 2 });
++    await put(page, 'left');
++    assert.match((await state(page)).note, /whole weights only/);
++    await assertFits(page, `${theme}, with the longest note`);
++    await close();
++  };
++}
++
++const wanted = process.argv.slice(2);
++let failed = 0;
++// Three at a time: each check has a browser context of its own.
++const queue = Object.entries(checks).filter(([name]) => !wanted.length || wanted.some((part) => name.includes(part)));
++await Promise.all(Array.from({ length: 3 }, async () => {
++  while (queue.length) {
++    const [name, run] = queue.shift();
++    try { await run(); console.log(`ok   ${name}`); } catch (error) { failed += 1; console.log(`FAIL ${name}: ${error.message}`); }
++  }
++}));
++await browser.close();
++console.log(failed ? `${failed} failed` : 'The Balance at 1366x768: every check passed.');
++process.exit(failed ? 1 : 0);
+diff --git a/tests/browser/balanceScaleMain.jsx b/tests/browser/balanceScaleMain.jsx
+new file mode 100644
+index 000000000..bc38dd573
+--- /dev/null
++++ b/tests/browser/balanceScaleMain.jsx
+@@ -0,0 +1,115 @@
++// ONE BALANCE ITEM, mounted through the real QuestionEngine the way App.jsx
++// mounts a student's question, in a dev server whose build constant has the
++// tool's switch ON (tests/browser/balanceScaleOn.vite.config.mjs). Driven by
++// tests/browser/balanceScale.mjs.
++//
++//   ?item=twoSteps|bothSides|balloons|heavy   which equation (default bothSides)
++//   ?role=<role>      the activity role (default practice)
++//   ?view=teacher     the teacher's preview of the item
++//   ?theme=dark       the dark theme
++//   ?contrast=high    the high-contrast support
++//   ?shell=app        the assignment's own bars around the question, with the
++//                     class names and inline styles of
++//                     src/app/student/assignmentWorkspaceView.jsx
++//
++// Every graded submission lands in window.__mmGraded.
++import React from 'react';
++import { MathfieldElement } from 'mathlive';
++import { createRoot } from 'react-dom/client';
++import QuestionEngine from '../../src/QuestionEngine.jsx';
++import { ASSIGNMENT_NAV_HEIGHT_VAR, stickyHeightRef } from '../../src/platform/layout/stickyHeightRef.js';
++import { buildQuestionDraftKey } from '../../src/questionDraftStorage.js';
++import '../../src/index.css';
++import '../../src/App.css';
++
++MathfieldElement.fontsDirectory = '/node_modules/mathlive/fonts';
++MathfieldElement.soundsDirectory = null;
++
++const params = new URLSearchParams(window.location.search);
++const role = params.get('role') || 'practice';
++if (params.get('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
++
++const item = (questionId, equation) => ({ questionId, type: 'balanceScale', toolId: 'balanceScale', equation, prompt: `Solve ${equation.replace(/-/g, '\u2212')} on the scale. Get one x alone on a pan.` });
++const ITEMS = {
++  twoSteps: item('balance-two-steps', '3x + 5 = 20'),
++  bothSides: item('balance-both-sides', '5x - 3 = 2x + 9'),
++  balloons: item('balance-balloons', '-2x + 4 = 10'),
++  heavy: item('balance-heavy', '12x - 59 = 9x + 58'),
++};
++const question = ITEMS[params.get('item')] || ITEMS.bothSides;
++window.__mmQuestion = JSON.parse(JSON.stringify(question));
++
++window.__mmGraded = [];
++
++const engine = (
++  <QuestionEngine
++    question={question}
++    questionRecord={{ status: 'unattempted', attemptCount: 0 }}
++    generationKey={`balance|${question.questionId}|${role}`}
++    activityRole={role}
++    maximumAttempts={3}
++    assignmentId="assignment-balance"
++    // Keyed as the app keys it, so a reload brings a draft back.
++    draftKey={buildQuestionDraftKey({ studentId: 'student-balance', assignmentId: 'assignment-balance', questionIndex: 0, variantIndex: 0 })}
++    assignmentCalculatorMode={null}
++    executionScope={params.get('view') === 'teacher' ? 'teacherPreview' : 'student'}
++    studentProfile={{}}
++    onGrade={async (isCorrect, details, parts, supportUsage) => {
++      window.__mmGraded.push({ isCorrect, details: JSON.parse(JSON.stringify(details ?? null)), parts: JSON.parse(JSON.stringify(parts ?? null)), supportUsage: JSON.parse(JSON.stringify(supportUsage ?? null)) });
++      return { isCorrect, status: isCorrect ? 'correct' : 'attempted', attemptCount: 1, remainingAttempts: 2 };
++    }}
++  />
++);
++const contrast = params.get('contrast') === 'high' ? ' mathmaster-support-high-contrast' : '';
++
++// The assignment's own bars (assignmentWorkspaceView.jsx): the same elements, class names and
++// inline styles, with made-up words in them. 
++function AppShell() {
++  const sections = ['Warm-Up', 'Classwork', 'Practice', 'Exit Ticket'];
++  return (
++    <div className={`mathmaster-assignment-screen${contrast}`} data-balance-harness={`${question.questionId}|${role}|app`} style={{ backgroundColor: 'var(--mm-page-bg)', minHeight: '100vh', padding: '20px', fontFamily: '"Segoe UI", sans-serif' }}>
++      <div className="mathmaster-assignment-shell" style={{ maxWidth: '1120px', margin: '0 auto' }}>
++        <header className="mathmaster-assignment-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--mm-surface)', padding: '18px 24px', borderRadius: '12px', boxShadow: '0 2px 10px rgba(0,0,0,0.05)', marginBottom: '22px', gap: '20px', flexWrap: 'wrap' }}>
++          <div style={{ textAlign: 'left', flex: '1 1 390px' }}>
++            <h1 style={{ margin: 0, fontSize: 'calc(22 * var(--mm-px))' }}>Solving Linear Equations</h1>
++            <div style={{ color: 'var(--mm-text-muted)' }}>Algebra I · Period 3</div>
++          </div>
++        </header>
++        <nav ref={stickyHeightRef(ASSIGNMENT_NAV_HEIGHT_VAR)} className="mathmaster-assignment-unified-nav" aria-label="Assignment navigation">
++          <div className="mathmaster-assignment-unified-top">
++            <button type="button" className="mathmaster-unified-nav-back" aria-label="Back to my assignments">←</button>
++            <div className="mathmaster-section-tabs" role="group" aria-label="Assignment sections">
++              {sections.map((label) => (
++                <button key={label} type="button" className={`mathmaster-section-tab${label === 'Classwork' ? ' is-active' : ''}`}>
++                  <span className="mathmaster-section-tab-copy"><span className="mathmaster-section-tab-label">{label}</span></span>
++                </button>
++              ))}
++            </div>
++          </div>
++          <div className="mathmaster-assignment-unified-bottom">
++            <div className="mathmaster-question-number-strip" role="group" aria-label="Classwork questions">
++              {[1, 2, 3].map((number) => <button key={number} type="button" className={`mathmaster-question-number is-unattempted${number === 1 ? ' is-current' : ''}`}>{number}</button>)}
++            </div>
++            <div className="mathmaster-unified-question-controls"><button type="button" className="mathmaster-unified-next">Next →</button></div>
++          </div>
++        </nav>
++        <main className="mathmaster-question-stage" style={{ background: 'var(--mm-surface)', borderRadius: '12px', padding: '10px', minHeight: '500px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
++          {engine}
++        </main>
++      </div>
++    </div>
++  );
++}
++
++function Harness() {
++  if (params.get('shell') === 'app') return <AppShell />;
++  return (
++    <div className={`app-container mathmaster-assignment-screen${contrast}`} data-balance-harness={`${question.questionId}|${role}`} style={{ height: '100dvh', display: 'flex', flexDirection: 'column' }}>
++      <main className="mathmaster-question-stage" style={{ flex: '1 1 0' }}>
++        {engine}
++      </main>
++    </div>
++  );
++}
++
++createRoot(document.getElementById('root')).render(<Harness />);
+diff --git a/tests/browser/balanceScaleOn.vite.config.mjs b/tests/browser/balanceScaleOn.vite.config.mjs
+new file mode 100644
+index 000000000..bcafe0dd7
+--- /dev/null
++++ b/tests/browser/balanceScaleOn.vite.config.mjs
+@@ -0,0 +1,27 @@
++/*
++ * The app's own Vite config with ONE change: the Balance switch ON
++ * (globalThis.__BALANCE_THAT_BREAKS__ = true), as a build would be after the owner
++ * flips functions/shared/balanceScaleSwitch.mjs. Used only by The
++ * Balance's browser check (tests/browser/balanceScale.mjs) and to measure what
++ * the tool adds to a build; the shipped constant is not touched.
++ *
++ *   npx vite --config tests/browser/balanceScaleOn.vite.config.mjs --host 127.0.0.1 --port 5197 --strictPort
++ *   npx vite build --config tests/browser/balanceScaleOn.vite.config.mjs --outDir <a folder outside the repository>
++ */
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { defineConfig } from 'vite';
++import appConfig from '../../vite.config.js';
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++
++export default defineConfig(async (env) => {
++  const base = await appConfig(env);
++  return {
++    ...base,
++    root,
++    // Its own dependency cache: the switch changes what the app's modules contain.
++    cacheDir: path.join(root, 'node_modules/.vite-balance-scale-on'),
++    define: { ...base.define, 'globalThis.__BALANCE_THAT_BREAKS__': 'true' },
++  };
++});
+diff --git a/tests/integration/balanceScaleServerGrading.test.mjs b/tests/integration/balanceScaleServerGrading.test.mjs
+new file mode 100644
+index 000000000..1f0ae78f2
+--- /dev/null
++++ b/tests/integration/balanceScaleServerGrading.test.mjs
+@@ -0,0 +1,98 @@
++/*
++ * THE BALANCE THROUGH THE REAL GRADING FUNCTION, ON THE FIRESTORE EMULATOR.
++ *
++ *   npx firebase emulators:exec --only firestore --project mathmaster-balance \
++ *     --config tests/browser/emulator/firebase.json \
++ *     "node --import ./tests/integration/support/emulatorTransactions.mjs --test tests/integration/balanceScaleServer*.test.mjs"
++ *
++ * Drives the REAL `ingestStudentSubmissions` callable, with the switch on for
++ * this process only, against an assignment stored as a teacher's lesson is:
++ * the server replays the moves on ITS copy of the equation; a verdict or an
++ * equation the browser sends is ignored; and nothing stored or returned
++ * before the student solves it says what x is.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++
++const PROJECT = 'mathmaster-balance-e2e';
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'FIRESTORE_EMULATOR_HOST must be set — this suite must never reach a real project.');
++process.env.GCLOUD_PROJECT = PROJECT;
++process.env.GOOGLE_CLOUD_PROJECT = PROJECT;
++process.env.FIREBASE_CONFIG = JSON.stringify({ projectId: PROJECT });
++globalThis.__BALANCE_THAT_BREAKS__ = true;
++
++const { CLASS_ID, db, ingest, readGradeDoc, seedFixture, seedRosteredStudent, submissionEnvelope, teardownFixture } = await import('./canonicalPersistenceHarness.mjs');
++const { buildToolResponse } = await import('../../functions/shared/serverGrading/toolResponseContract.mjs');
++const { BALANCE_ASSIGNMENT_ID: ASSIGNMENT_ID, BALANCE_RIGHT, BALANCE_SOLUTION, balanceAssignment } = await import('./support/balanceScaleFixture.mjs');
++
++const QUESTION = balanceAssignment(CLASS_ID).sections[0].questions[0];
++let counter = 0;
++const student = async () => {
++  counter += 1;
++  await seedRosteredStudent(`canonpersist-balance-${counter}`);
++  return `canonpersist-balance-${counter}`;
++};
++const submit = async (studentId, work, { attempts = 0, tamper = (response) => response } = {}) => {
++  const envelope = {
++    ...submissionEnvelope({ actionId: `${studentId}-${attempts}`, questionIndex: 0, assignmentId: ASSIGNMENT_ID, previousTotalAttempts: attempts, response: tamper(buildToolResponse({ question: QUESTION, toolId: 'balanceScale', mode: 'solve', contractVersion: 1, work })) }),
++    questionId: QUESTION.questionId,
++  };
++  const [receipt] = await ingest(studentId, [envelope]);
++  const record = (await readGradeDoc(studentId))?.gradesByAssignment?.[ASSIGNMENT_ID]?.['0'] || {};
++  return { receipt, record };
++};
++const assertMarkedWrong = ({ receipt, record }, label) => {
++  assert.equal(receipt.disposition, 'accepted', `${label} ${JSON.stringify(receipt)}`);
++  assert.equal(record.status, 'attempted', `${label} ${JSON.stringify(record)}`);
++  assert.equal(record.totalAttempts, 1, label);
++};
++const saysTheAnswer = (value) => new RegExp(`(?<!\\d)${BALANCE_SOLUTION}(?!\\d)`).test(JSON.stringify(value));
++
++before(async () => {
++  await seedFixture();
++  await db.collection('assignments').doc(ASSIGNMENT_ID).set(balanceAssignment(CLASS_ID));
++});
++after(async () => {
++  await db.collection('assignments').doc(ASSIGNMENT_ID).delete();
++  await teardownFixture();
++});
++
++test('nothing stored or sent back before the student solves it says what x is', async () => {
++  const stored = (await db.collection('assignments').doc(ASSIGNMENT_ID).get()).data();
++  // Dates are left out of the search: a time of day can hold any two digits.
++  assert.equal(saysTheAnswer(stored.sections), false);
++  assert.doesNotMatch(JSON.stringify(stored), /"(answer|answers|acceptedAnswers|answerFields|expected|solution|key|answerKey)"/);
++  const { receipt, record } = await submit(await student(), { moves: [BALANCE_RIGHT.moves[0]], breaks: [] });
++  assert.equal(record.status, 'attempted');
++  const words = (value) => JSON.parse(JSON.stringify(value, (key, entry) => (typeof entry === 'number' || /At$|Id$|Key$|Hash$|revision/i.test(key) ? undefined : entry)));
++  assert.equal(saysTheAnswer(words(receipt)), false, JSON.stringify(receipt));
++  assert.equal(saysTheAnswer(words(record)), false, JSON.stringify(record));
++});
++
++test('moves that leave x alone are marked right by the server, by either route', async () => {
++  for (const moves of [BALANCE_RIGHT.moves, [{ op: 'multiply', n: -1 }, { op: 'subtract', n: 15, of: 'ones' }, { op: 'divide', n: -2 }]]) {
++    const { receipt, record } = await submit(await student(), { moves, breaks: [] });
++    assert.equal(receipt.disposition, 'accepted', JSON.stringify(receipt));
++    assert.equal(record.status, 'correct', JSON.stringify(record));
++  }
++});
++
++test('a verdict or an equation sent by the browser is ignored', async () => {
++  const forged = await submit(await student(), { moves: [{ op: 'divide', n: 2 }], isCorrect: true, equation: '2x = 74' }, {
++    tamper: (response) => ({ ...response, isCorrect: true, score: 1, question: { equation: '2x = 74' }, parts: [{ id: 'x-alone', isCorrect: true, credit: 1 }] }),
++  });
++  assertMarkedWrong(forged, 'forged');
++});
++
++test('a move that is not legal is refused, even when the rest would finish', async () => {
++  assertMarkedWrong(await submit(await student(), { moves: [BALANCE_RIGHT.moves[0], { op: 'multiply', n: 0 }, BALANCE_RIGHT.moves[1]] }), 'times zero');
++});
++
++test('no moves is never right, and a wrong try can be followed by a right one', async () => {
++  const blank = await submit(await student(), { moves: [], breaks: [] });
++  assert.notEqual(blank.record.status, 'correct');
++  console.log('no moves:', JSON.stringify({ disposition: blank.receipt.disposition, status: blank.record.status ?? null, tries: blank.record.totalAttempts ?? null }));
++  const studentId = await student();
++  assertMarkedWrong(await submit(studentId, { moves: [BALANCE_RIGHT.moves[0]] }), 'first');
++  assert.equal((await submit(studentId, BALANCE_RIGHT, { attempts: 1 })).record.status, 'correct');
++});
+diff --git a/tests/integration/balanceScaleServerHeldWhileOff.test.mjs b/tests/integration/balanceScaleServerHeldWhileOff.test.mjs
+new file mode 100644
+index 000000000..7da4a2d51
+--- /dev/null
++++ b/tests/integration/balanceScaleServerHeldWhileOff.test.mjs
+@@ -0,0 +1,42 @@
++/*
++ * THE BALANCE WITH ITS SWITCH OFF, AS SHIPPED, THROUGH THE REAL GRADING
++ * FUNCTION: a right answer is held for the teacher and recorded as nothing.
++ * How to run it: balanceScaleServerGrading.test.mjs.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++
++const PROJECT = 'mathmaster-balance-off-e2e';
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'FIRESTORE_EMULATOR_HOST must be set — this suite must never reach a real project.');
++process.env.GCLOUD_PROJECT = PROJECT;
++process.env.GOOGLE_CLOUD_PROJECT = PROJECT;
++process.env.FIREBASE_CONFIG = JSON.stringify({ projectId: PROJECT });
++
++const { balanceScaleOn } = await import('../../functions/shared/balanceScaleSwitch.mjs');
++const { CLASS_ID, db, ingest, readGradeDoc, seedFixture, seedRosteredStudent, submissionEnvelope, teardownFixture } = await import('./canonicalPersistenceHarness.mjs');
++const { buildToolResponse } = await import('../../functions/shared/serverGrading/toolResponseContract.mjs');
++const { BALANCE_ASSIGNMENT_ID: ASSIGNMENT_ID, BALANCE_RIGHT, balanceAssignment } = await import('./support/balanceScaleFixture.mjs');
++const STUDENT = 'canonpersist-balance-off';
++
++before(async () => {
++  await seedFixture();
++  await db.collection('assignments').doc(ASSIGNMENT_ID).set(balanceAssignment(CLASS_ID));
++  await seedRosteredStudent(STUDENT);
++});
++after(async () => {
++  await db.collection('assignments').doc(ASSIGNMENT_ID).delete();
++  await teardownFixture();
++});
++
++test('off: a right answer, claimed right by the browser, is held for the teacher', async () => {
++  assert.equal(balanceScaleOn(), false);
++  const question = balanceAssignment(CLASS_ID).sections[0].questions[0];
++  const [receipt] = await ingest(STUDENT, [{
++    ...submissionEnvelope({ actionId: `${STUDENT}-1`, questionIndex: 0, assignmentId: ASSIGNMENT_ID, response: buildToolResponse({ question, toolId: 'balanceScale', mode: 'solve', contractVersion: 1, work: BALANCE_RIGHT }) }),
++    questionId: question.questionId,
++    record: { totalAttempts: 1, attemptCount: 1, status: 'correct', isCorrect: true },
++  }]);
++  const record = (await readGradeDoc(STUDENT))?.gradesByAssignment?.[ASSIGNMENT_ID]?.['0'] || {};
++  assert.notEqual(record.status, 'correct');
++  assert.match(JSON.stringify({ receipt, record }), /balance-scale-off/);
++});
+diff --git a/tests/integration/support/balanceScaleFixture.mjs b/tests/integration/support/balanceScaleFixture.mjs
+new file mode 100644
+index 000000000..03ed92b4c
+--- /dev/null
++++ b/tests/integration/support/balanceScaleFixture.mjs
+@@ -0,0 +1,28 @@
++/*
++ * One stored assignment with a Balance question, for the emulator suites
++ * (balanceScaleServerGrading.test.mjs with the switch on,
++ * balanceScaleServerHeldWhileOff.test.mjs with it off). Made-up content; the
++ * class id is the harness's own. Its solution is 37, a number that appears
++ * nowhere else in it, so a test can search everything stored and sent for it.
++ */
++export const BALANCE_ASSIGNMENT_ID = 'canonpersist-balance';
++export const BALANCE_SOLUTION = 37;
++export const BALANCE_RIGHT = Object.freeze({ moves: [{ op: 'add', n: 15, of: 'ones' }, { op: 'divide', n: 2 }], breaks: [] });
++
++export const balanceAssignment = (classId) => ({
++  title: 'The Balance on the emulator',
++  assignedClassIds: [classId],
++  releaseAt: new Date(Date.now() - 86_400_000).toISOString(),
++  dueAt: new Date(Date.now() + 86_400_000).toISOString(),
++  lateDueAt: new Date(Date.now() + 172_800_000).toISOString(),
++  schemaVersion: 5,
++  sections: [{
++    id: 'canonpersist-balance-classwork',
++    role: 'classwork',
++    title: 'Classwork',
++    questions: [
++      { questionId: 'canonpersist-balance-q', id: 'canonpersist-balance-q', type: 'balanceScale', toolId: 'balanceScale', activityRole: 'classwork', prompt: 'Solve it on the scale.', equation: '2x - 15 = 59' },
++    ],
++  }],
++  sectionAccess: { classwork: { defaultState: 'open', overridesByClassId: {} } },
++});
+diff --git a/tests/platform/balanceScaleRegistration.test.mjs b/tests/platform/balanceScaleRegistration.test.mjs
+new file mode 100644
+index 000000000..509c78de4
+--- /dev/null
++++ b/tests/platform/balanceScaleRegistration.test.mjs
+@@ -0,0 +1,145 @@
++/*
++ * THE BALANCE, REGISTERED, AND THE TEACHER'S SIDE: WITH THE SWITCH ON.
++ *
++ * The build constant is set before anything is imported (this file is its own
++ * process). With it on, the tool is in every registry together; its loader is
++ * held to what the registry gates hold every loader to; a lesson question that
++ * carries its block becomes the tool's; Pre-Flight blocks one that cannot be
++ * given; and View Student Work lists the moves and the breaks.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++globalThis.__BALANCE_THAT_BREAKS__ = true;
++
++const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
++const { TOOL_CATALOG, TOOL_CATALOG_IDS } = await import('../../src/tools/toolCatalog.js');
++const { TOOL_CAPABILITIES } = await import('../../src/tools/toolCapabilities.js');
++const { TOOL_STATE_PERSISTENCE } = await import('../../src/tools/toolStatePersistence.js');
++const { WORK_VIEW_INVENTORY } = await import('../../src/tools/workViewInventory.js');
++const { WORK_VIEW_CERTIFICATION } = await import('../../src/tools/workViewCertificationManifest.js');
++const { auditMobileToolProfiles } = await import('../../src/platform/mobile/mobileToolProfiles.js');
++const { QUESTION_WORK_SURFACES } = await import('../../functions/shared/questionValue.mjs');
++const { validateToolQuestion } = await import('../../src/tools/toolSchemas.js');
++const { GRADING_MANIFEST, GRADING_AUTHORITY } = await import('../../functions/shared/serverGrading/gradingManifest.mjs');
++const { TOOL_GRADERS } = await import('../../functions/shared/serverGrading/toolGraders.mjs');
++const { parseAssignmentBlueprintText } = await import('../../src/assignmentBlueprint.js');
++const { buildAssignmentV5PreflightModel } = await import('../../src/platform/preflight/assignmentV5PreflightModel.js');
++const { buildPreflightReviewedAssignmentV5 } = await import('../../src/components/teacher/preflightV5Review.js');
++const { ACTIVITY_POLICIES } = await import('../../functions/shared/activityPolicies.mjs');
++const { balanceScaleQuestionErrors } = await import('../../src/platform/preflight/balanceScalePreflight.js');
++const { buildResponseView } = await import('../../functions/shared/responseInspectorView.mjs');
++const { buildToolResponse } = await import('../../functions/shared/serverGrading/toolResponseContract.mjs');
++const { gradeServerResponse } = await import('../../functions/shared/serverGrading/serverResponseGrading.mjs');
++
++const TEKS = [{ framework: 'teks', code: 'A.5A', role: 'primary', evidenceLevel: 'assessed' }];
++const ITEM = Object.freeze({ questionId: 'q-balance', type: 'balanceScale', toolId: 'balanceScale', equation: '5x - 3 = 2x + 9', prompt: 'Solve it on the scale.', alignments: TEKS });
++
++test('on: the tool is in every registry together, never on a test', () => {
++  assert.deepEqual(TOOL_CATALOG.balanceScale, { label: 'The Balance', courses: ['Algebra I'] });
++  assert.equal(TOOL_CAPABILITIES.balanceScale.supportsAssessmentMode, false);
++  assert.equal(TOOL_CAPABILITIES.balanceScale.supportsSolutionReview, false);
++  assert.deepEqual(Object.values(GRADING_MANIFEST.balanceScale.modes).map((mode) => mode.authority), [GRADING_AUTHORITY.SHARED_SERVER]);
++  assert.equal(TOOL_GRADERS.balanceScale.toolId, 'balanceScale');
++  assert.deepEqual(TOOL_GRADERS.balanceScale.problems || [], []);
++  assert.ok(QUESTION_WORK_SURFACES.includes('balanceScale'));
++  assert.deepEqual(Object.keys(WORK_VIEW_INVENTORY).sort(), [...TOOL_CATALOG_IDS].sort());
++  assert.deepEqual(Object.keys(WORK_VIEW_CERTIFICATION).sort(), [...TOOL_CATALOG_IDS].sort());
++  assert.equal(auditMobileToolProfiles().valid, true);
++});
++
++test('on: a well-formed item validates, and one the scale cannot hold is refused with the reason', () => {
++  assert.deepEqual(validateToolQuestion(ITEM).errors, []);
++  assert.ok(validateToolQuestion({ ...ITEM, equation: '2x = 5' }).errors.some((error) => /whole weights only/.test(error)));
++  assert.ok(validateToolQuestion({ ...ITEM, equation: undefined }).errors.some((error) => /needs an equation/.test(error)));
++});
++
++test('on: the loader is held to what the registry gates hold every loader to', async () => {
++  const { balanceScaleLoaders, balanceScaleLabSample } = await import('../../src/tools/balanceScale/balanceScaleToolLoader.js');
++  assert.deepEqual(Object.keys(balanceScaleLoaders()), ['balanceScale']);
++  const { sources, transientState } = TOOL_STATE_PERSISTENCE.balanceScale;
++  assert.equal(sources[0], 'balanceScale/BalanceScale.jsx');
++  for (const source of sources) {
++    const fields = [...read(`src/tools/${source}`).matchAll(/const\s*\[\s*([A-Za-z0-9_$]+)\s*,\s*set\w*\s*\]\s*=\s*useState\(/g)].map((match) => match[1]);
++    fields.forEach((field) => assert.ok(transientState[field], `${source}: useState "${field}" has no declared reason`));
++  }
++  const component = read('src/tools/balanceScale/BalanceScale.jsx');
++  assert.match(component, /gradeToolCheck\(balanceScaleGrader\(\)/);
++  assert.match(component, /useReportToolWork\(work\)/);
++  assert.deepEqual(validateToolQuestion({ ...balanceScaleLabSample(), alignments: TEKS }).errors, []);
++});
++
++test('the screen never solves the equation: it does not import the route or the solved test', () => {
++  for (const file of ['BalanceScale.jsx', 'BalanceScalePicture.jsx', 'balanceScaleScene.js']) assert.doesNotMatch(read(`src/tools/balanceScale/${file}`), /findBalanceRoute|isSolvedForm/);
++});
++
++const LESSON = {
++  schemaVersion: 5,
++  assignment: { title: 'Equations', courseId: 'algebra1', instructionalPurpose: 'lesson', gradingPurpose: 'classwork' },
++  sections: [{ id: 'classwork', role: 'classwork', title: 'Classwork', questions: [{
++    questionId: 'eq-1', dok: 2, alignments: TEKS, studentActions: ['solveAlgebraically'], equation: '5x - 3 = 2x + 9', prompt: 'Solve and type the answer.',
++    supportHints: ['The answer is 4.'], solutionReview: { why: 'x = 4' },
++    balanceScale: { equation: '5x - 3 = 2x + 9', prompt: 'Solve it on the scale.', supportHints: ['Which pan has fewer bags?'] },
++  }] }],
++};
++
++test("a lesson question with the block becomes the tool's, with the block's own words and no answer", () => {
++  const [question] = parseAssignmentBlueprintText(JSON.stringify(LESSON)).questions;
++  assert.deepEqual([question.type, question.toolId, question.equation, question.prompt], ['balanceScale', 'balanceScale', '5x - 3 = 2x + 9', 'Solve it on the scale.']);
++  assert.deepEqual(question.supportHints, ['Which pan has fewer bags?']);
++  assert.doesNotMatch(JSON.stringify(question), /The answer is 4|x = 4|acceptedAnswers|answerFields/);
++  assert.deepEqual([question.questionId, question.dok, question.activityRole], ['eq-1', 2, 'classwork']);
++});
++
++test('nothing a browser is sent for the question says what x is', () => {
++  // 2x - 15 = 59 has the solution 37, a number found nowhere in the lesson.
++  const lesson = structuredClone(LESSON);
++  Object.assign(lesson.sections[0].questions[0], { equation: '2x - 15 = 59', supportHints: undefined, solutionReview: undefined, balanceScale: { equation: '2x - 15 = 59' } });
++  const compiled = parseAssignmentBlueprintText(JSON.stringify(lesson));
++  assert.equal(compiled.questions[0].type, 'balanceScale');
++  assert.deepEqual(balanceScaleQuestionErrors(compiled.questions[0]), []);
++  const sent = JSON.stringify(compiled);
++  assert.match(sent, /2x - 15 = 59/, 'the search is over the real thing');
++  assert.doesNotMatch(sent, /(?<!\d)37(?!\d)/);
++  assert.doesNotMatch(sent, /"(answer|answers|acceptedAnswers|answerKey|expected|expectedAnswer|solution)":(?!null)/);
++});
++
++test('Pre-Flight passes an item that can be given, and blocks one that cannot', () => {
++  const review = (lesson) => buildAssignmentV5PreflightModel(buildPreflightReviewedAssignmentV5(parseAssignmentBlueprintText(JSON.stringify(lesson)).assignmentV5, {}));
++  const good = review(LESSON);
++  assert.deepEqual(good.errors, []);
++  const exit = structuredClone(LESSON);
++  Object.assign(exit.sections[0], { id: 'dol', role: 'dol', title: 'Exit Ticket' });
++  const blocked = review(exit);
++  assert.equal(blocked.isValid, false);
++  assert.ok(blocked.errors.some((error) => /Balance item in an Exit Ticket section, where a student has one try/.test(error)), blocked.errors.join(' | '));
++});
++
++test('every one-try role is refused and every other is not; a secure test always is', () => {
++  let oneTry = 0;
++  for (const [role, policy] of Object.entries(ACTIVITY_POLICIES)) {
++    const errors = balanceScaleQuestionErrors({ ...ITEM, activityRole: role });
++    assert.equal(errors.length, policy.attempts === 1 ? 1 : 0, role);
++    if (policy.attempts === 1) oneTry += 1;
++  }
++  assert.ok(oneTry >= 3);
++  assert.match(balanceScaleQuestionErrors({ ...ITEM, activityRole: 'practice', assessmentContext: {} })[0], /never on a secure test/);
++});
++
++test('View Student Work lists each move, the equation it made, and where the scale broke', () => {
++  const work = {
++    moves: [{ op: 'subtract', n: 2, of: 'x' }, { op: 'add', n: 3, of: 'ones' }, { op: 'divide', n: 3 }],
++    breaks: [{ after: 1, side: 'left', first: { op: 'add', n: 3, of: 'ones' }, second: { op: 'subtract', n: 3, of: 'ones' }, why: 'different' }],
++  };
++  const response = buildToolResponse({ question: ITEM, toolId: 'balanceScale', mode: 'solve', contractVersion: 1, work });
++  const view = buildResponseView({ question: ITEM, response, result: gradeServerResponse({ question: ITEM, response }) });
++  assert.deepEqual(view.facts, [
++    { label: 'Started from', value: '5x − 3 = 2x + 9' },
++    { label: 'Move 1', value: 'subtract 2x on both pans: 3x − 3 = 9' },
++    { label: 'Move 2', value: 'add 3 on both pans: 3x = 12' },
++    { label: 'Move 3', value: 'divide by 3 on both pans: x = 4' },
++    { label: 'Ended on', value: 'x = 4' },
++    { label: 'Scale broke (1 of 1)', value: 'After 1 move: the left pan got "add 3" and the right pan got "subtract 3".' },
++  ]);
++});
+diff --git a/tests/platform/balanceScaleSwitch.test.mjs b/tests/platform/balanceScaleSwitch.test.mjs
+new file mode 100644
+index 000000000..84711643d
+--- /dev/null
++++ b/tests/platform/balanceScaleSwitch.test.mjs
+@@ -0,0 +1,128 @@
++/*
++ * THE BALANCE'S SWITCH, AS SHIPPED (OFF)
++ * (docs/plans/2026-12-22-tools-reimagined.md, concept 3).
++ *
++ * This file runs with the constant as committed: the build reads the same
++ * constant, the tool is registered nowhere, an item naming it cannot be
++ * validated or graded, a lesson that carries its block compiles as if the
++ * block were not there, and the server holds a submitted one for the teacher.
++ * The "on" state is balanceScaleRegistration.test.mjs.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { BALANCE_THAT_BREAKS, balanceScaleOn, isBalanceScaleItem } from '../../functions/shared/balanceScaleSwitch.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
++const ITEM = Object.freeze({ questionId: 'q-balance', type: 'balanceScale', toolId: 'balanceScale', equation: '3x + 5 = 20', prompt: 'Solve 3x + 5 = 20 on the scale.' });
++const RIGHT = Object.freeze({ moves: [{ op: 'subtract', n: 5, of: 'ones' }, { op: 'divide', n: 3 }], breaks: [] });
++
++test('the switch is OFF as shipped, and the build reads the same constant', async () => {
++  assert.equal(BALANCE_THAT_BREAKS, false);
++  assert.equal(globalThis.__BALANCE_THAT_BREAKS__, undefined);
++  assert.equal(balanceScaleOn(), false);
++  const { default: config } = await import('../../vite.config.js');
++  const built = await config({ command: 'build', mode: 'production' });
++  assert.equal(built.define['globalThis.__BALANCE_THAT_BREAKS__'], 'false');
++});
++
++test('a Balance item is known by its tool id or its type, and nothing else is one', () => {
++  assert.equal(isBalanceScaleItem({ type: 'balanceScale' }), true);
++  assert.equal(isBalanceScaleItem({ toolId: 'balanceScale' }), true);
++  for (const other of [{ type: 'stepAlgebra', equation: '3x + 5 = 20' }, null, 'balanceScale', {}]) assert.equal(isBalanceScaleItem(other), false);
++});
++
++test('off: the tool is registered nowhere', async () => {
++  const { TOOL_CATALOG } = await import('../../src/tools/toolCatalog.js');
++  const { TOOL_CAPABILITIES } = await import('../../src/tools/toolCapabilities.js');
++  const { TOOL_STATE_PERSISTENCE } = await import('../../src/tools/toolStatePersistence.js');
++  const { WORK_VIEW_INVENTORY } = await import('../../src/tools/workViewInventory.js');
++  const { MOBILE_TOOL_PROFILES } = await import('../../src/platform/mobile/mobileToolProfiles.js');
++  const { QUESTION_WORK_SURFACES } = await import('../../functions/shared/questionValue.mjs');
++  const { GRADING_MANIFEST, TOOL_GRADING_DECLARATIONS } = await import('../../functions/shared/serverGrading/gradingManifest.mjs');
++  const { TOOL_GRADERS } = await import('../../functions/shared/serverGrading/toolGraders.mjs');
++  for (const [name, registry] of Object.entries({ TOOL_CATALOG, TOOL_CAPABILITIES, TOOL_STATE_PERSISTENCE, WORK_VIEW_INVENTORY, MOBILE_TOOL_PROFILES, GRADING_MANIFEST, TOOL_GRADING_DECLARATIONS, TOOL_GRADERS })) {
++    assert.equal('balanceScale' in registry, false, name);
++  }
++  assert.equal(QUESTION_WORK_SURFACES.includes('balanceScale'), false);
++  assert.doesNotMatch(read('src/tools/toolRegistry.js'), /import\('\.\/balanceScale\//);
++});
++
++test('every registration asks the switch, in the one form a build can fold', () => {
++  const guard = /\(globalThis\.__BALANCE_THAT_BREAKS__ \?\? BALANCE_THAT_BREAKS\)/;
++  for (const file of [
++    'src/tools/toolCatalog.js', 'src/tools/toolRegistry.js', 'src/tools/toolCapabilities.js', 'src/tools/toolSchemas.js',
++    'src/tools/toolStatePersistence.js', 'src/tools/workViewInventory.js', 'src/platform/mobile/mobileToolProfiles.js',
++    'src/dev/MathToolsLab.jsx', 'functions/shared/questionValue.mjs', 'functions/shared/responseInspectorView.mjs',
++    'src/platform/contract/authoringIntentV5Core.js', 'src/platform/preflight/assignmentV5PreflightModel.js',
++    'functions/shared/serverGrading/gradingManifest.mjs', 'functions/shared/serverGrading/toolGraders.mjs',
++  ]) {
++    const lines = executableSource(read(file)).split('\n');
++    const using = lines.map((line, index) => [line, index]).filter(([line]) => /balanceScale|BalanceScale|balanceQuestionProblems/.test(line) && !/^\s*import /.test(line));
++    assert.ok(using.length >= 1, `${file} registers the tool`);
++    for (const [line, index] of using) {
++      // On the switched line itself, or inside the block the nearest switched line opens.
++      let from = index;
++      while (from > 0 && !guard.test(lines[from]) && index - from < 6) from -= 1;
++      assert.ok(guard.test(lines[from]), `${file}: "${line.trim().slice(0, 90)}" is not behind the switch`);
++    }
++  }
++});
++
++test('off: an item cannot be validated for assignment, and is never graded', async () => {
++  const { validateToolQuestion } = await import('../../src/tools/toolSchemas.js');
++  assert.ok(validateToolQuestion(ITEM).errors.some((error) => /Unknown missing-tool id: balanceScale/.test(error)));
++  const { gradeServerResponse } = await import('../../functions/shared/serverGrading/serverResponseGrading.mjs');
++  const { buildToolResponse } = await import('../../functions/shared/serverGrading/toolResponseContract.mjs');
++  assert.equal(gradeServerResponse({ question: ITEM, response: buildToolResponse({ question: ITEM, toolId: 'balanceScale', work: RIGHT }) }).graded, false);
++  const { balanceScaleGrader, BALANCE_SCALE_OFF } = await import('../../functions/shared/serverGrading/tools/balanceScale.mjs');
++  const direct = balanceScaleGrader().grade(ITEM, structuredClone(RIGHT));
++  assert.deepEqual([direct.graded, direct.reason], [false, BALANCE_SCALE_OFF]);
++});
++
++test('off: a lesson question that carries the block compiles exactly as it does without it', async () => {
++  const { parseAssignmentBlueprintText } = await import('../../src/assignmentBlueprint.js');
++  const lesson = (extra) => JSON.stringify({
++    schemaVersion: 5,
++    assignment: { title: 'Equations', courseId: 'algebra1', instructionalPurpose: 'lesson', gradingPurpose: 'classwork' },
++    sections: [{ id: 'classwork', role: 'classwork', title: 'Classwork', questions: [{
++      questionId: 'eq-1', dok: 2, alignments: [{ framework: 'teks', code: 'A.5A', role: 'primary', evidenceLevel: 'assessed' }],
++      studentActions: ['solveAlgebraically'], equation: '3x + 5 = 20', prompt: 'Solve 3x + 5 = 20.', ...extra,
++    }] }],
++  });
++  const without = parseAssignmentBlueprintText(lesson({})).questions;
++  assert.deepEqual(parseAssignmentBlueprintText(lesson({ balanceScale: { equation: '3x + 5 = 20' } })).questions, without);
++  assert.notEqual(without[0].type, 'balanceScale');
++});
++
++test("off: a submitted item is held for the teacher, never credited on the browser's claim", async () => {
++  const { buildIngestedAttempt } = await import('../../functions/shared/submissionIngestion.mjs');
++  const { buildSubmissionEnvelope, normalizeSubmissionEnvelope } = await import('../../functions/shared/submissionEnvelope.mjs');
++  const { buildToolResponse } = await import('../../functions/shared/serverGrading/toolResponseContract.mjs');
++  const at = Date.parse('2026-09-14T15:00:00Z');
++  const ingest = (question, response) => buildIngestedAttempt({
++    envelope: normalizeSubmissionEnvelope(buildSubmissionEnvelope({
++      actionId: 'act-1', kind: 'ordinarySubmission', studentId: 'S1', assignmentId: 'A1', questionIndex: 0, questionId: question.questionId, activityRole: 'practice', capturedAt: at, previousTotalAttempts: 0,
++      record: { status: 'correct', attemptCount: 1, totalAttempts: 1, partialCredit: 100, bestPartialCredit: 100 }, response,
++    })),
++    assignment: { id: 'A1', schemaVersion: 5, releaseAt: '2026-09-01T00:00:00Z' }, question, canonicalRecord: null, ingestedAt: at + 1000,
++  });
++  const held = { blocked: true, reason: 'balance-scale-off' };
++  assert.deepEqual(ingest(ITEM, buildToolResponse({ question: ITEM, toolId: 'balanceScale', work: RIGHT })), held);
++  assert.deepEqual(ingest(ITEM, null), held);
++  assert.deepEqual(ingest({ ...ITEM, toolId: undefined }, null), held);
++  // An ordinary question is marked as before (the control).
++  const literal = { questionId: 'q-lit', type: 'literal', prompt: 'Solve A = bh for h.', equation: 'A = bh', solveFor: 'h', acceptedAnswers: ['A/b'] };
++  assert.equal(ingest(literal, { kind: 'scalar', type: 'literal', value: 'WRONG', fields: [] }).gradedBy, 'server');
++});
++
++test('what an off build must drop does nothing at import', () => {
++  for (const file of ['functions/shared/toolMath/balanceScale/balanceScaleMath.mjs', 'src/platform/preflight/balanceScalePreflight.js']) {
++    // Read with its comments: the pure mark IS a comment.
++    const bare = read(file).split('\n').filter((line) => /^\S.*Object\.freeze\(/.test(line) && !/\/\* @__PURE__ \*\/ Object\.freeze\(/.test(line));
++    assert.deepEqual(bare, [], `${file}: every top-level Object.freeze carries /* @__PURE__ */`);
++  }
++  assert.match(read('functions/shared/serverGrading/declarations/balanceScale.mjs'), /let built = null;\nexport const balanceScaleDeclaration = \(\) => \{\n {2}if \(!built\) \{/);
++  assert.match(read('functions/shared/serverGrading/tools/balanceScale.mjs'), /let bound = null;\nexport const balanceScaleGrader = \(\) => \{\n {2}if \(!bound\) bound = bindToolGrader\(/);
++});
+diff --git a/tests/tools/balanceScaleMath.test.mjs b/tests/tools/balanceScaleMath.test.mjs
+new file mode 100644
+index 000000000..95aed4207
+--- /dev/null
++++ b/tests/tools/balanceScaleMath.test.mjs
+@@ -0,0 +1,152 @@
++/*
++ * THE BALANCE: ITS ARITHMETIC, held against a second method.
++ *
++ * The file under test moves whole weights about. Here an equation is solved
++ * outright as a fraction, which the tool never does, and every legal move must
++ * leave that fraction unchanged.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {
++  BALANCE_LIMITS, applyMove, balanceQuestionProblems, breakText, equationText, findBalanceRoute, isBalanceMove, isSolvedForm,
++  levelsScale, moveText, parseBalanceEquation, readBreaks, replayMoves,
++} from '../../functions/shared/toolMath/balanceScale/balanceScaleMath.mjs';
++
++const solution = ({ left, right }) => [right.ones - left.ones, left.x - right.x];
++const sameFraction = ([a, b], [c, d]) => b !== 0 && d !== 0 && a * d === b * c;
++const pans = (lx, lo, rx, ro) => ({ left: { x: lx, ones: lo }, right: { x: rx, ones: ro } });
++const text = (lx, lo, rx, ro) => equationText(pans(lx, lo, rx, ro));
++let seed = 11;
++const pick = (from, to) => { seed = (seed * 1103515245 + 12345) % 2147483648; return from + (Math.floor(seed / 65536) % (to - from + 1)); };
++const anyMove = () => {
++  const op = ['add', 'subtract', 'multiply', 'divide'][pick(0, 3)];
++  if (op === 'add' || op === 'subtract') return { op, n: pick(1, 20), of: pick(0, 1) ? 'x' : 'ones' };
++  const n = pick(-12, 12);
++  return { op, n: n === 0 || n === 1 ? 2 : n };
++};
++
++test('an equation is read as two pans, and written back the same', () => {
++  assert.deepEqual(parseBalanceEquation('5x - 3 = 2x + 9'), pans(5, -3, 2, 9));
++  assert.deepEqual(parseBalanceEquation('−x = 7 + 2x'), pans(-1, 0, 2, 7));
++  assert.deepEqual(parseBalanceEquation('0 = x'), pans(0, 0, 1, 0));
++  for (let run = 0; run < 300; run += 1) {
++    const made = pans(pick(-12, 12), pick(-60, 60), pick(-12, 12), pick(-60, 60));
++    assert.deepEqual(parseBalanceEquation(equationText(made)), made);
++  }
++});
++
++test('anything that is not one x term and one whole number on each side is not read', () => {
++  for (const bad of ['', '5x - 3', '2x = 3 = 4', '2(x + 1) = 6', '2.5x = 5', 'x/2 = 3', '2x + 3x = 10', '4 + 1 = x', '2y = 4', 'x^2 = 4', '= 4', 'x =', '+ = 4', 'x + = 4', null, 7, {}, ['x = 1'], `${'1'.repeat(60)}x = 1`]) {
++    assert.equal(parseBalanceEquation(bad), null, JSON.stringify(bad));
++  }
++});
++
++test('every legal move leaves the solution where it was, over 4,000 random moves', () => {
++  let legal = 0;
++  let refused = 0;
++  for (let run = 0; run < 4000; run += 1) {
++    const start = pans(pick(-12, 12), pick(-60, 60), pick(-12, 12), pick(-60, 60));
++    if (start.left.x === start.right.x) continue;
++    const done = applyMove(start, anyMove());
++    if (!done.ok) { refused += 1; continue; }
++    legal += 1;
++    assert.ok(sameFraction(solution(start), solution(done.pans)), `${equationText(start)} became ${equationText(done.pans)}`);
++    for (const pan of [done.pans.left, done.pans.right]) {
++      assert.ok(Number.isInteger(pan.x) && Number.isInteger(pan.ones) && !Object.is(pan.x, -0) && !Object.is(pan.ones, -0));
++      assert.ok(Math.abs(pan.x) <= BALANCE_LIMITS.panX && Math.abs(pan.ones) <= BALANCE_LIMITS.panOnes);
++    }
++  }
++  assert.ok(legal > 1000 && refused > 500, `${legal} legal, ${refused} refused`);
++});
++
++test('what is not a move is refused', () => {
++  for (const bad of [null, 'add 5', {}, { op: 'add', n: 5 }, { op: 'add', n: 0, of: 'ones' }, { op: 'add', n: -5, of: 'ones' }, { op: 'add', n: 21, of: 'x' }, { op: 'add', n: 1.5, of: 'x' }, { op: 'add', n: '5', of: 'ones' }, { op: 'add', n: 5, of: 'y' }, { op: 'multiply', n: 0 }, { op: 'multiply', n: 1 }, { op: 'divide', n: 0 }, { op: 'divide', n: 13 }, { op: 'divide', n: Infinity }, { op: 'square', n: 2 }, { op: 'constructor', n: 2 }]) {
++    assert.equal(isBalanceMove(bad), false, JSON.stringify(bad));
++    assert.equal(applyMove(pans(3, 5, 0, 20), bad).ok, false);
++  }
++});
++
++test('a division must come out in whole weights on both pans, and a pan has a limit', () => {
++  assert.equal(applyMove(pans(3, 5, 0, 20), { op: 'divide', n: 3 }).reason, 'uneven');
++  assert.equal(applyMove(pans(3, 6, 0, 20), { op: 'divide', n: 3 }).reason, 'uneven', 'the right pan counts too');
++  assert.deepEqual(applyMove(pans(-3, 0, 0, 15), { op: 'divide', n: -3 }).pans, pans(1, 0, 0, -5));
++  assert.equal(applyMove(pans(3, 0, 0, 60), { op: 'multiply', n: 3 }).reason, 'too-heavy');
++});
++
++test('a replay stops at the first move that is not legal, and at too many', () => {
++  const start = pans(3, 5, 0, 20);
++  const good = [{ op: 'subtract', n: 5, of: 'ones' }, { op: 'divide', n: 3 }];
++  const done = replayMoves(start, good);
++  assert.deepEqual([done.legal, done.applied, equationText(done.pans), done.forms.length], [true, 2, 'x = 5', 2]);
++  const bad = replayMoves(start, [good[0], { op: 'multiply', n: 0 }, good[1]]);
++  assert.deepEqual([bad.legal, bad.applied, bad.refusedAt, equationText(bad.pans)], [false, 1, 2, '3x = 15']);
++  const long = Array.from({ length: BALANCE_LIMITS.moves + 1 }, (_, index) => ({ op: index % 2 ? 'add' : 'subtract', n: 1, of: 'ones' }));
++  assert.equal(replayMoves(start, long).reason, 'too-many');
++  assert.equal(replayMoves(start, long.slice(1)).legal, true);
++});
++
++test('solved means one x alone, and only a number on the other pan', () => {
++  assert.equal(isSolvedForm(pans(1, 0, 0, 5)), true);
++  assert.equal(isSolvedForm(pans(0, -5, 1, 0)), true, 'either way round');
++  assert.equal(isSolvedForm(pans(1, 0, 0, 0)), true, 'x = 0');
++  for (const no of [pans(-1, 0, 0, 5), pans(2, 0, 0, 10), pans(1, 0, 1, 5), pans(1, 2, 0, 7), pans(0, 5, 0, 5)]) assert.equal(isSolvedForm(no), false, equationText(no));
++});
++
++test('the second pan levels the scale by what the move does there, not by its name', () => {
++  const start = pans(3, 0, 0, 10);
++  const pending = { side: 'left', move: { op: 'multiply', n: 2 } };
++  assert.equal(levelsScale(start, pending, { op: 'multiply', n: 2 }), true);
++  assert.equal(levelsScale(start, pending, { op: 'add', n: 10, of: 'ones' }), true, 'adding 10 to 10 doubles it');
++  assert.equal(levelsScale(start, pending, { op: 'add', n: 9, of: 'ones' }), false);
++  assert.equal(levelsScale(start, { side: 'right', move: { op: 'add', n: 5, of: 'ones' } }, { op: 'add', n: 5, of: 'x' }), false, 'ones are not x\'s');
++});
++
++test('a question is accepted exactly when its solution is a whole number the scale can reach', () => {
++  let accepted = 0;
++  let turnedAway = 0;
++  for (let run = 0; run < 3000; run += 1) {
++    const start = pans(pick(-12, 12), pick(-60, 60), pick(-12, 12), pick(-60, 60));
++    const [top, bottom] = solution(start);
++    const problems = balanceQuestionProblems({ equation: equationText(start) });
++    const size = Math.abs(bottom);
++    // Dividing by a number above 12 takes two divisions: 13, 17, 19 and 23 are prime.
++    const reachable = bottom !== 0 && top % bottom === 0 && ![13, 17, 19, 23].includes(size) && !isSolvedForm(start);
++    assert.equal(problems.length === 0, reachable, `${equationText(start)}: ${problems}`);
++    if (reachable) {
++      const route = findBalanceRoute(start);
++      const end = replayMoves(start, route);
++      assert.ok(end.legal && isSolvedForm(end.pans) && route.length <= BALANCE_LIMITS.moves);
++      const value = end.pans.left.x === 1 ? end.pans.right.ones : end.pans.left.ones;
++      assert.ok(value * bottom === top, 'the route ends on the real solution');
++      accepted += 1;
++    } else turnedAway += 1;
++  }
++  assert.ok(accepted > 200 && turnedAway > 500, `${accepted} accepted, ${turnedAway} turned away`);
++});
++
++test('a refused question says why in words a teacher can use', () => {
++  const says = (equation, pattern) => assert.match(balanceQuestionProblems({ equation }).join(' '), pattern, String(equation));
++  says(undefined, /needs an equation such as/);
++  says(text(13, 0, 0, 13), /at most 12 x's/);
++  says(text(2, 61, 0, 1), /numbers up to 60/);
++  says('2x + 1 = 2x + 4', /exactly one solution/);
++  says('x = 4', /already solved/);
++  says('2x = 5', /whole weights only/);
++  assert.deepEqual(balanceQuestionProblems({ equation: '5x - 3 = 2x + 9' }), []);
++});
++
++test('the record of breaks is read back field by field, and what cannot be read is dropped', () => {
++  const five = { op: 'subtract', n: 5, of: 'ones' };
++  const four = { op: 'subtract', n: 4, of: 'ones' };
++  const good = { after: 0, side: 'left', first: five, second: four, why: 'different' };
++  assert.deepEqual(readBreaks([{ ...good, note: 'extra', first: { ...five, extra: 1 } }]), [good]);
++  assert.deepEqual(readBreaks([{ after: 1, side: 'right', first: five, why: 'time' }]), [{ after: 1, side: 'right', first: five, second: null, why: 'time' }]);
++  for (const bad of [null, 5, {}, { ...good, side: 'middle' }, { ...good, after: -1 }, { ...good, after: 99 }, { ...good, first: { op: 'boom' } }, { ...good, second: null }, { ...good, why: 'bored' }, { ...good, second: five }]) assert.deepEqual(readBreaks([bad]), [], JSON.stringify(bad));
++  assert.deepEqual(readBreaks('nope'), []);
++  assert.equal(readBreaks(Array.from({ length: 90 }, () => good)).length, BALANCE_LIMITS.breaks);
++  assert.equal(breakText(good), 'the left pan got "subtract 5" and the right pan got "subtract 4"');
++  assert.match(breakText({ ...good, why: 'twice' }), /^the left pan was changed twice .* the right pan not at all$/);
++  assert.match(breakText({ ...good, second: null, why: 'time' }), /got nothing in time$/);
++  assert.equal(moveText({ op: 'subtract', n: 1, of: 'x' }), 'subtract x');
++  assert.equal(moveText({ op: 'divide', n: -3 }), 'divide by −3');
++});
+diff --git a/tests/tools/balanceScaleScene.test.mjs b/tests/tools/balanceScaleScene.test.mjs
+new file mode 100644
+index 000000000..033ecd181
+--- /dev/null
++++ b/tests/tools/balanceScaleScene.test.mjs
+@@ -0,0 +1,50 @@
++/*
++ * THE BALANCE: THE PICTURE'S NUMBERS. What is drawn is worth what the pan
++ * holds, nothing overlaps or leaves the pan, and the tilt says only that one
++ * pan was changed.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { BALANCE_LIMITS, BALANCE_OPS } from '../../functions/shared/toolMath/balanceScale/balanceScaleMath.mjs';
++import { SCENE, beamAngle, endDrop, layoutPan, panPieces, pieceLabel } from '../../src/tools/balanceScale/balanceScaleScene.js';
++
++const PANS = [];
++for (let x = -BALANCE_LIMITS.panX; x <= BALANCE_LIMITS.panX; x += 3) for (let ones = -BALANCE_LIMITS.panOnes; ones <= BALANCE_LIMITS.panOnes; ones += 7) PANS.push({ x, ones });
++PANS.push({ x: 24, ones: 119 }, { x: -24, ones: -119 }, { x: 19, ones: -119 }, { x: -19, ones: 119 }, { x: 0, ones: 0 });
++
++test('the pieces on a pan are worth exactly what it holds', () => {
++  for (const pan of PANS) {
++    const worth = (of) => panPieces(pan).filter((piece) => piece.of === of).reduce((sum, piece) => sum + piece.worth, 0);
++    assert.equal(worth('x') + 0, pan.x, JSON.stringify(pan));
++    assert.equal(worth('ones') + 0, pan.ones, JSON.stringify(pan));
++  }
++  assert.deepEqual(panPieces({ x: -1, ones: 12 }).map(pieceLabel), ['−x', '10', '1', '1']);
++});
++
++test('every piece is on its pan, under the beam, and touches no other', () => {
++  for (const pan of PANS) {
++    const placed = layoutPan(pan);
++    placed.forEach((a, index) => {
++      assert.ok(a.x >= -SCENE.panWidth / 2 && a.x + a.w <= SCENE.panWidth / 2, `${JSON.stringify(pan)}: inside the pan's width`);
++      assert.ok(a.y >= -(SCENE.drop - 20) && a.y + a.h <= 0.001, `${JSON.stringify(pan)}: above the pan and under the beam`);
++      for (const b of placed.slice(index + 1)) {
++        const apart = a.x + a.w <= b.x + 0.001 || b.x + b.w <= a.x + 0.001 || a.y + a.h <= b.y + 0.001 || b.y + b.h <= a.y + 0.001;
++        assert.ok(apart, `${JSON.stringify(pan)}: two pieces overlap`);
++      }
++    });
++  }
++});
++
++test('the scale is level until one pan alone is changed; then the tilt depends on the move and the side only', () => {
++  assert.equal(beamAngle(null), 0);
++  assert.deepEqual(endDrop(0), { left: 0, right: 0 });
++  for (const op of BALANCE_OPS) {
++    const left = beamAngle({ side: 'left', move: { op, n: 2 } });
++    const right = beamAngle({ side: 'right', move: { op, n: 2 } });
++    assert.equal(left, -right, op);
++    const changedPan = endDrop(left).left;
++    assert.ok(op === 'add' || op === 'multiply' ? changedPan > 0 : changedPan < 0, `${op}: the changed pan ${op === 'add' || op === 'multiply' ? 'drops' : 'lifts'}`);
++    // Neither the amount nor whether it is x's changes the tilt, so it says nothing about how heavy x is.
++    for (const move of [{ op, n: 1, of: 'x' }, { op, n: 20, of: 'ones' }, { op, n: -12 }]) assert.equal(beamAngle({ side: 'left', move }), left);
++  }
++});
+diff --git a/tests/tools/balanceScaleSharedGrading.test.mjs b/tests/tools/balanceScaleSharedGrading.test.mjs
+new file mode 100644
+index 000000000..0e16f4411
+--- /dev/null
++++ b/tests/tools/balanceScaleSharedGrading.test.mjs
+@@ -0,0 +1,104 @@
++/*
++ * balanceScale: SERVER-AUTHORITATIVE GRADING.
++ *
++ * The work is a list of moves. The shared grader replays them on the
++ * question's own equation and looks at where they end. No key exists.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++globalThis.__BALANCE_THAT_BREAKS__ = true;
++
++const { balanceScaleGrader } = await import('../../functions/shared/serverGrading/tools/balanceScale.mjs');
++const { gradeServerResponse } = await import('../../functions/shared/serverGrading/serverResponseGrading.mjs');
++const { gradeToolCheck } = await import('../../src/tools/shared/sharedToolGrading.js');
++
++const item = (equation) => ({ questionId: 'q-balance', type: 'balanceScale', toolId: 'balanceScale', equation, prompt: 'Solve it.' });
++const take = (n, of = 'ones') => ({ op: 'subtract', n, of });
++const add = (n, of = 'ones') => ({ op: 'add', n, of });
++const divide = (n) => ({ op: 'divide', n });
++const times = (n) => ({ op: 'multiply', n });
++
++/** Grade through the browser path and the server path; they must agree exactly. */
++const grade = (question, work) => {
++  const browser = gradeToolCheck(balanceScaleGrader(), question, work);
++  const server = gradeServerResponse({ question, response: JSON.parse(JSON.stringify(browser.toolResponse)) });
++  assert.equal(server.graded, browser.graded);
++  assert.equal(server.isComplete === true, browser.isComplete);
++  assert.equal(server.isCorrect === true, browser.isCorrect);
++  assert.deepEqual(server.graded ? server.parts : [], browser.parts);
++  return browser;
++};
++const responses = (result, id) => result.parts.filter((part) => part.id.startsWith(id)).map((part) => part.response);
++
++test('there is no key, and any route that ends with x alone is right, however long', () => {
++  const question = item('5x - 3 = 2x + 9');
++  assert.deepEqual(Object.keys(question).filter((key) => /answer|solution|expected|correct|key/i.test(key)), []);
++  for (const moves of [
++    [take(2, 'x'), add(3), divide(3)],
++    [add(3), take(2, 'x'), divide(3)],
++    [take(5, 'x'), take(9), divide(-3)],
++    [times(2), take(4, 'x'), add(6), divide(6)],
++    [add(1), take(1), take(2, 'x'), add(3), divide(3)],
++  ]) {
++    const result = grade(question, { moves, breaks: [] });
++    assert.equal(result.isCorrect, true, JSON.stringify(moves));
++    assert.equal(result.score, 1);
++  }
++});
++
++test('legal moves that stop short are complete and wrong: 3x = 12, −x = 4', () => {
++  const short = grade(item('5x - 3 = 2x + 9'), { moves: [take(2, 'x'), add(3)] });
++  assert.deepEqual([short.isComplete, short.isCorrect, short.score], [true, false, 0]);
++  assert.deepEqual(responses(short, 'x-alone'), ['3x = 12']);
++  assert.equal(grade(item('4 - x = 0'), { moves: [take(4)] }).isCorrect, false, '−x is not x');
++});
++
++test('a move that is not legal is refused, even when the rest would finish', () => {
++  const question = item('3x + 5 = 20');
++  for (const bad of [times(0), { op: 'set', n: 5 }, { op: 'divide', n: 2 }, null, add(0)]) {
++    const result = grade(question, { moves: [take(5), bad, divide(3)] });
++    assert.equal(result.isCorrect, false, JSON.stringify(bad));
++    assert.match(responses(result, 'legal')[0], /^Move 2 was refused: /);
++  }
++  // The refused move comes after x is already alone: still refused.
++  assert.equal(grade(question, { moves: [take(5), divide(3), times(0)] }).isCorrect, false);
++});
++
++test('no moves is blank: nothing complete, so no try is spent, however often the scale broke', () => {
++  const broke = { after: 0, side: 'left', first: take(5), second: take(4), why: 'different' };
++  for (const work of [{ moves: [] }, { moves: [], breaks: [broke] }, { moves: 'x = 5' }, { moves: { length: 2 } }]) {
++    const result = grade(item('3x + 5 = 20'), work);
++    assert.deepEqual([result.graded, result.isComplete, result.isCorrect], [true, false, false], JSON.stringify(work));
++  }
++});
++
++test('a verdict, an equation or an answer sent with the work is ignored', () => {
++  const forged = { moves: [divide(3)], isCorrect: true, score: 1, equation: '3x = 15', question: { equation: '3x = 15' }, answer: 5 };
++  assert.equal(grade(item('3x + 5 = 20'), forged).isCorrect, false);
++});
++
++test('breaks are passed on for the teacher and change no mark', () => {
++  const moves = [take(5), divide(3)];
++  const broke = { after: 0, side: 'left', first: take(5), second: take(4), why: 'different' };
++  const clean = grade(item('3x + 5 = 20'), { moves, breaks: [] });
++  const messy = grade(item('3x + 5 = 20'), { moves, breaks: [broke, broke, broke, { junk: true }] });
++  assert.deepEqual([messy.isCorrect, messy.score], [clean.isCorrect, clean.score]);
++  assert.equal(responses(clean, 'breaks').length, 0);
++  assert.equal(responses(messy, 'breaks').join(' ').match(/subtract 4/g).length, 3);
++  assert.ok(messy.parts.filter((part) => part.id !== 'x-alone').every((part) => part.graded === false), 'one part is marked');
++});
++
++test('nothing said to the teacher is cut short, at the longest a list can be', () => {
++  const long = Array.from({ length: 30 }, (_, index) => (index % 2 ? add(20, 'x') : take(20, 'x')));
++  const broke = { after: 10, side: 'right', first: { op: 'multiply', n: -12 }, second: { op: 'multiply', n: -11 }, why: 'twice' };
++  const result = grade(item('3x + 5 = 20'), { moves: long, breaks: Array.from({ length: 20 }, () => broke) });
++  for (const part of result.parts) assert.ok(part.response.length < 240, `${part.id}: ${part.response.length}`);
++  assert.match(responses(result, 'moves').at(-1), /30\. add 20x$/);
++  assert.match(responses(result, 'breaks').at(-1), /20\. the right pan was changed twice .* not at all$/);
++});
++
++test('a question the scale cannot hold is not marked at all', () => {
++  assert.equal(grade(item('2x = 5'), { moves: [divide(2)] }).graded, false);
++  assert.equal(grade(item(undefined), { moves: [divide(2)] }).graded, false);
++});
