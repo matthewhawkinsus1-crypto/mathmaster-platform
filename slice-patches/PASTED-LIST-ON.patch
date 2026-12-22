@@ -1,28 +1,21 @@
-From d381a697ebff768636c1455e7e922797e30f1d07 Mon Sep 17 00:00:00 2001
+From 172f8e4569f2093d81d3da0b704f9e3efe413a59 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Mon, 21 Dec 2026 21:55:54 +0000
-Subject: [PATCH 1/2] Turn the pasted-list rostering screen on (owner's Q108)
-MIME-Version: 1.0
-Content-Type: text/plain; charset=UTF-8
-Content-Transfer-Encoding: 8bit
-
-PASTED_LIST_ROSTERING is true. Sign-in Access draws "Paste a list…" in the
-Create student account section, for whoever the single form is drawn for (the
-root administrator only). No server, rules or index change.
-
-The pins say the new truth: the switch is on as shipped; the button is drawn
-for the root administrator and for no one else; switched off (a stand-in, the
-way back) no button is drawn. The switch's row says "on".
+Date: Tue, 22 Dec 2026 03:54:11 +0000
+Subject: [PATCH] Turn on pasted-list rostering (PASTED_LIST_ROSTERING)
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjGLqwjdHMUss5pRjX
 ---
  ...2-11-what-changes-with-every-switch-off.md |  2 +-
+ .../notes/pasted-list-switch-on.md            | 17 ++++++++++
+ .../platform/admin/pastedRosterSwitch.js.json |  4 +++
  src/platform/admin/pastedRosterSwitch.js      | 11 ++++---
  tests/platform/helpers/pastedRosterLoader.mjs |  8 ++---
  .../helpers/pastedRosterSwitchOff.mjs         |  3 ++
  .../platform/helpers/pastedRosterSwitchOn.mjs |  3 --
  tests/platform/pastedRosterSwitch.test.mjs    | 33 ++++++++++---------
- 6 files changed, 31 insertions(+), 29 deletions(-)
+ 8 files changed, 52 insertions(+), 29 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/pasted-list-switch-on.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/admin/pastedRosterSwitch.js.json
  create mode 100644 tests/platform/helpers/pastedRosterSwitchOff.mjs
  delete mode 100644 tests/platform/helpers/pastedRosterSwitchOn.mjs
 
@@ -39,6 +32,39 @@ index aa6908b27..36a2eecfd 100644
  | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
  | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
  | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
+diff --git a/docs/plans/switch-ledger/notes/pasted-list-switch-on.md b/docs/plans/switch-ledger/notes/pasted-list-switch-on.md
+new file mode 100644
+index 000000000..48cda87d8
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/pasted-list-switch-on.md
+@@ -0,0 +1,17 @@
++# Pasted-list rostering switched on: why each box
++
++Lane `claude/lane-pasted-list-switch-on`, cut on `main` at `8edb98547`. One constant: `PASTED_LIST_ROSTERING` in
++`src/platform/admin/pastedRosterSwitch.js` is `true` (the owner's yes to **Q108**, 2026-12-21, "build only"; recorded in
++`docs/commercial/owner-decisions.md` on `claude/district-platform-phase2`). It is meant to go out with release R2.
++No file under `functions/`, no rules, no index and no screen code changes.
++
++Boxes: (a) 1, (c) 1. None (b), none (d), none (e).
++
++- **(a) owner-approved visible change (Q108):** the constant. The root administrator sees "Paste a list…" in Sign-in
++  Access's Create student account section. Nobody else sees anything new. Held by
++  `tests/platform/pastedRosterSwitch.test.mjs`: the switch is on as shipped; the button is drawn for the root
++  administrator, and not for a teacher or for an administrator without root authority; switched off (a stand-in,
++  `helpers/pastedRosterSwitchOff.mjs`), no button.
++- **(c) no behaviour change:** the switch file's header comment.
++
++The records of the screen itself (pull request #808) stay as they were written, under `on-main/pr808.json`.
+diff --git a/docs/plans/switch-ledger/src/platform/admin/pastedRosterSwitch.js.json b/docs/plans/switch-ledger/src/platform/admin/pastedRosterSwitch.js.json
+new file mode 100644
+index 000000000..4f6acdcf8
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/admin/pastedRosterSwitch.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"6db5d579e52aa618","at":"+4,5","box":"c","what":"comment only: the switch file's header now says it ships on and what off would do; no code in the hunk; pastedRosterSwitch.test.mjs"},
++{"key":"db7cd6d211a3ffad","at":"+11","box":"a","what":"PASTED_LIST_ROSTERING is true (the owner's yes to Q108, 2026-12-21): Sign-in Access draws \"Paste a list…\" for the root administrator only, the same people the single form is drawn for; pastedRosterSwitch.test.mjs"}
++]
 diff --git a/src/platform/admin/pastedRosterSwitch.js b/src/platform/admin/pastedRosterSwitch.js
 index 81e824a13..dc0c20ed9 100644
 --- a/src/platform/admin/pastedRosterSwitch.js
@@ -190,57 +216,6 @@ index 661c9231e..9ca2ba79a 100644
    assert.match(access, /^const PastedRosterDialog = PASTED_LIST_ROSTERING \? lazy\(\(\) => import\('\.\/components\/admin\/PastedRosterDialog\.jsx'\)\) : null;$/m);
    const walk = (dir) => readdirSync(dir).flatMap((name) => {
      const full = path.join(dir, name);
--- 
-2.43.0
-
-
-From c20f563bcb6a293b32fae8bea3a204ed1bb1e641 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Mon, 21 Dec 2026 21:56:18 +0000
-Subject: [PATCH 2/2] Switch ledger: box the two hunks of the pasted-list
- switch-on
-
-Claude-Session: https://claude.ai/code/session_01CM3eFjGLqwjdHMUss5pRjX
----
- .../notes/pasted-list-switch-on.md              | 17 +++++++++++++++++
- .../platform/admin/pastedRosterSwitch.js.json   |  4 ++++
- 2 files changed, 21 insertions(+)
- create mode 100644 docs/plans/switch-ledger/notes/pasted-list-switch-on.md
- create mode 100644 docs/plans/switch-ledger/src/platform/admin/pastedRosterSwitch.js.json
-
-diff --git a/docs/plans/switch-ledger/notes/pasted-list-switch-on.md b/docs/plans/switch-ledger/notes/pasted-list-switch-on.md
-new file mode 100644
-index 000000000..48cda87d8
---- /dev/null
-+++ b/docs/plans/switch-ledger/notes/pasted-list-switch-on.md
-@@ -0,0 +1,17 @@
-+# Pasted-list rostering switched on: why each box
-+
-+Lane `claude/lane-pasted-list-switch-on`, cut on `main` at `8edb98547`. One constant: `PASTED_LIST_ROSTERING` in
-+`src/platform/admin/pastedRosterSwitch.js` is `true` (the owner's yes to **Q108**, 2026-12-21, "build only"; recorded in
-+`docs/commercial/owner-decisions.md` on `claude/district-platform-phase2`). It is meant to go out with release R2.
-+No file under `functions/`, no rules, no index and no screen code changes.
-+
-+Boxes: (a) 1, (c) 1. None (b), none (d), none (e).
-+
-+- **(a) owner-approved visible change (Q108):** the constant. The root administrator sees "Paste a list…" in Sign-in
-+  Access's Create student account section. Nobody else sees anything new. Held by
-+  `tests/platform/pastedRosterSwitch.test.mjs`: the switch is on as shipped; the button is drawn for the root
-+  administrator, and not for a teacher or for an administrator without root authority; switched off (a stand-in,
-+  `helpers/pastedRosterSwitchOff.mjs`), no button.
-+- **(c) no behaviour change:** the switch file's header comment.
-+
-+The records of the screen itself (pull request #808) stay as they were written, under `on-main/pr808.json`.
-diff --git a/docs/plans/switch-ledger/src/platform/admin/pastedRosterSwitch.js.json b/docs/plans/switch-ledger/src/platform/admin/pastedRosterSwitch.js.json
-new file mode 100644
-index 000000000..4f6acdcf8
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/platform/admin/pastedRosterSwitch.js.json
-@@ -0,0 +1,4 @@
-+[
-+{"key":"6db5d579e52aa618","at":"+4,5","box":"c","what":"comment only: the switch file's header now says it ships on and what off would do; no code in the hunk; pastedRosterSwitch.test.mjs"},
-+{"key":"db7cd6d211a3ffad","at":"+11","box":"a","what":"PASTED_LIST_ROSTERING is true (the owner's yes to Q108, 2026-12-21): Sign-in Access draws \"Paste a list…\" for the root administrator only, the same people the single form is drawn for; pastedRosterSwitch.test.mjs"}
-+]
 -- 
 2.43.0
 

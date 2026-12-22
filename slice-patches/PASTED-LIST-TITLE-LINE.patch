@@ -1,19 +1,42 @@
-From 50da8e1b4b13e5fe0057008a9bbae78ba19609a8 Mon Sep 17 00:00:00 2001
+From 8299cd39845b363a6ae4011f7e20710bf6109988 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 00:24:05 +0000
-Subject: [PATCH 1/2] Pasted list: a misordered header refuses the paste
- wherever it sits
-
-A title line above the header hid it: the rows under it previewed with first
-and last names swapped. Every line that reads as headings must now name the
-columns in the screen's order. "Stu" is read like "student". (Audit four.)
+Date: Tue, 22 Dec 2026 03:54:14 +0000
+Subject: [PATCH] Pasted list: a title line above the header hides nothing
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjGLqwjdHMUss5pRjX
 ---
- src/platform/admin/pastedRosterModel.js   | 18 +++++++++++-------
- tests/platform/pastedRosterParse.test.mjs | 19 +++++++++++++++++--
- 2 files changed, 28 insertions(+), 9 deletions(-)
+ .../notes/pasted-list-parser-fixes.md         |  4 ++++
+ .../platform/admin/pastedRosterModel.js.json  |  6 +++---
+ src/platform/admin/pastedRosterModel.js       | 18 +++++++++++-------
+ tests/platform/pastedRosterParse.test.mjs     | 19 +++++++++++++++++--
+ 4 files changed, 35 insertions(+), 12 deletions(-)
 
+diff --git a/docs/plans/switch-ledger/notes/pasted-list-parser-fixes.md b/docs/plans/switch-ledger/notes/pasted-list-parser-fixes.md
+index f511d12ad..c5e2e7cc1 100644
+--- a/docs/plans/switch-ledger/notes/pasted-list-parser-fixes.md
++++ b/docs/plans/switch-ledger/notes/pasted-list-parser-fixes.md
+@@ -12,3 +12,7 @@ header say the new rule. No file under `functions/` changes.
+ A limit, not closed: headings the screen does not know, in a row that names no ID column (for example another
+ language), are shown as a bad row, and the rows under it are read in the screen's column order. The preview heads the
+ columns "First name" and "Last name".
++
++**A title above the header (audit four, the same day).** Only the first line was checked, so a title line hid a
++misordered header. Every line that reads as headings is now checked, wherever it sits, and "stu" is read like
++"student". A title above a header in the right order is as before: both are bad rows and the students are ready.
+diff --git a/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json b/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
+index 2c5487cd5..3bb5799cc 100644
+--- a/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
+@@ -1,6 +1,6 @@
+ [
+-{"key":"3642dbc92553636a","at":"+96,3","box":"d","what":"a header naming the columns in another order refuses the whole paste, so swapped names are never previewed as ready; pastedRosterParse.test.mjs, pastedRosterRun.test.mjs"},
++{"key":"17e97a5e285cf82d","at":"+55,18","box":"d","what":"the column headings recognised (\"stu\" read like \"student\"), and when a row reads as headings; pastedRosterParse.test.mjs"},
++{"key":"1a0b92d838f26cbf","at":"+97,6","box":"d","what":"any line that reads as headings in another order refuses the whole paste, so a title above the header cannot hide it; pastedRosterParse.test.mjs, pastedRosterRun.test.mjs"},
+ {"key":"6a5197fe2dd5c81b","at":"+90","box":"d","what":"a first row is a header only when it reads as headings, so a student with a blank or wrong ID is never dropped; pastedRosterParse.test.mjs"},
+-{"key":"6e20de26ddd5ceb4","at":"+55,18","box":"d","what":"the column headings recognised, and when a row reads as headings; pastedRosterParse.test.mjs"},
+-{"key":"c989aec034a0513c","at":"+74,5","box":"c","what":"comment only: what the parser does with a first row"}
++{"key":"82290073731f7525","at":"+74,6","box":"c","what":"comment only: what the parser does with a header and a first row"}
+ ]
 diff --git a/src/platform/admin/pastedRosterModel.js b/src/platform/admin/pastedRosterModel.js
 index ede68bdef..f4cf68ef7 100644
 --- a/src/platform/admin/pastedRosterModel.js
@@ -107,47 +130,6 @@ index 33c6724f9..1e01bcfa1 100644
  test('a first row with a blank or wrong ID that carries names is a bad row, counted and listed as not created', () => {
    for (const id of ['', 'N/A', 'n/a', 'TBD', 'none', 'pending', '-', 'new student']) {
      const text = `${id}\tJordan\tWilliams\n1500124\tAvery\tLee`;
--- 
-2.43.0
-
-
-From 8da37e0fa14286d2ddffae78e26da7a8571a5dcf Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 00:24:15 +0000
-Subject: [PATCH 2/2] Switch ledger: box the title-line fix
-
-Claude-Session: https://claude.ai/code/session_01CM3eFjGLqwjdHMUss5pRjX
----
- docs/plans/switch-ledger/notes/pasted-list-parser-fixes.md  | 4 ++++
- .../src/platform/admin/pastedRosterModel.js.json            | 6 +++---
- 2 files changed, 7 insertions(+), 3 deletions(-)
-
-diff --git a/docs/plans/switch-ledger/notes/pasted-list-parser-fixes.md b/docs/plans/switch-ledger/notes/pasted-list-parser-fixes.md
-index f511d12ad..c5e2e7cc1 100644
---- a/docs/plans/switch-ledger/notes/pasted-list-parser-fixes.md
-+++ b/docs/plans/switch-ledger/notes/pasted-list-parser-fixes.md
-@@ -12,3 +12,7 @@ header say the new rule. No file under `functions/` changes.
- A limit, not closed: headings the screen does not know, in a row that names no ID column (for example another
- language), are shown as a bad row, and the rows under it are read in the screen's column order. The preview heads the
- columns "First name" and "Last name".
-+
-+**A title above the header (audit four, the same day).** Only the first line was checked, so a title line hid a
-+misordered header. Every line that reads as headings is now checked, wherever it sits, and "stu" is read like
-+"student". A title above a header in the right order is as before: both are bad rows and the students are ready.
-diff --git a/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json b/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
-index 2c5487cd5..3bb5799cc 100644
---- a/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
-+++ b/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
-@@ -1,6 +1,6 @@
- [
--{"key":"3642dbc92553636a","at":"+96,3","box":"d","what":"a header naming the columns in another order refuses the whole paste, so swapped names are never previewed as ready; pastedRosterParse.test.mjs, pastedRosterRun.test.mjs"},
-+{"key":"17e97a5e285cf82d","at":"+55,18","box":"d","what":"the column headings recognised (\"stu\" read like \"student\"), and when a row reads as headings; pastedRosterParse.test.mjs"},
-+{"key":"1a0b92d838f26cbf","at":"+97,6","box":"d","what":"any line that reads as headings in another order refuses the whole paste, so a title above the header cannot hide it; pastedRosterParse.test.mjs, pastedRosterRun.test.mjs"},
- {"key":"6a5197fe2dd5c81b","at":"+90","box":"d","what":"a first row is a header only when it reads as headings, so a student with a blank or wrong ID is never dropped; pastedRosterParse.test.mjs"},
--{"key":"6e20de26ddd5ceb4","at":"+55,18","box":"d","what":"the column headings recognised, and when a row reads as headings; pastedRosterParse.test.mjs"},
--{"key":"c989aec034a0513c","at":"+74,5","box":"c","what":"comment only: what the parser does with a first row"}
-+{"key":"82290073731f7525","at":"+74,6","box":"c","what":"comment only: what the parser does with a header and a first row"}
- ]
 -- 
 2.43.0
 

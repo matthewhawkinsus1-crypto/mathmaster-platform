@@ -1,9 +1,0 @@
-[
-{"key":"678d5143f2c5193c","at":"+511,23","box":"d","what":"RAMP_JOINS_BAND_ROUNDS and rampSequence: a structure in the set adds no ramp rounds and takes its turn in its own band's rounds (solver-race-fixes, SOLVER-RACE-DEPTH audit; recut on main 32db7857, where bandRotation is on main)"},
-{"key":"7cee1cff153791e8","at":"+203,6","box":"d","what":"literal: the letter form or one of the structure's numbered forms, each equally likely (solver-race-fixes, SOLVER-RACE-DEPTH)"},
-{"key":"9194f9fc0fd4db10","at":"+161,32","box":"d","what":"LITERAL_NUMBERED: each literal structure also dealt with one parameter a whole number 2..9 (one Challenge form with two numbers) (solver-race-fixes, SOLVER-RACE-DEPTH)"},
-{"key":"ab74d43d7b87e57a","at":"+211,2","box":"d","what":"literal: the dealt equation, answer and worked solution from the chosen form (solver-race-fixes, SOLVER-RACE-DEPTH)"},
-{"key":"b50308b850003028","at":"+548","box":"d","what":"single-family race: the ramp from rampSequence, the band sequence it had before (solver-race-fixes, SOLVER-RACE-DEPTH audit; recut on main 32db7857)"},
-{"key":"e7599131f6e95918","at":"+71","box":"d","what":"catalogue: distributed_flip, a second Challenge linear inequality (A.5B) (solver-race-fixes, SOLVER-RACE-DEPTH)"},
-{"key":"f026c90402c527da","at":"+324,11","box":"d","what":"distributed_flip: a(x-h)+b op cx+d with c > a, built from x, so one ray after the flip (solver-race-fixes, SOLVER-RACE-DEPTH)"}
-]

@@ -7,6 +7,7 @@ import TypedEntryNotice from '../common/TypedEntryNotice.jsx';
 import { liveChallengeEntryProblem, liveChallengeResponseComplete } from '../../platform/liveChallenge/liveChallengeEntry.js';
 import { withFollowThroughLabels } from '../../../functions/shared/followThroughNames.mjs';
 import { useFollowThroughRules } from '../../platform/interaction/useFollowThroughRules.js';
+import { useAnswerFormRules } from '../../platform/interaction/useAnswerFormRules.js';
 
 const CHOICE_PROFILES = new Set([
   'choice', 'multiplechoice', 'multiple-choice', 'singlechoice', 'single-choice', 'select',
@@ -167,7 +168,7 @@ function MathField({ field, value, disabled, onChange, onSubmit }) {
           maxWidth={820}
         />
       </div>
-      <TypedEntryNotice message={disabled ? '' : liveChallengeEntryProblem('math', value)} entry={value ?? ''} />
+      <TypedEntryNotice message={disabled ? '' : liveChallengeEntryProblem('math', value, field)} entry={value ?? ''} />
     </div>
   );
 }
@@ -213,6 +214,9 @@ function LiveChallengeFieldQuestionView({ question, disabled, onSubmit }) {
   // that read the value load only for such a question; the round's server
   // grades the answer.
   const followThrough = useFollowThroughRules(authoredFields);
+  // The form a box asks for (answerForm, Q51/Q52), loaded only when such a box
+  // is on screen; until it is in, those boxes hold their entry (useAnswerFormRules.js).
+  useAnswerFormRules(authoredFields);
   const fields = useMemo(
     () => withFollowThroughLabels(authoredFields, responses, { value: followThrough.rules?.followThroughValue }),
     [authoredFields, responses, followThrough.rules],
@@ -246,7 +250,7 @@ function LiveChallengeFieldQuestionView({ question, disabled, onSubmit }) {
   // over-long entry cannot be locked in, and its box says why
   // (liveChallengeEntry.js; #557, #558).
   const complete = readiness.eligible
-    && liveChallengeResponseComplete(fields.map((field) => ({ id: field.id, kind: fieldKind(field) })), responses);
+    && liveChallengeResponseComplete(fields.map((field) => ({ id: field.id, kind: fieldKind(field), answerForm: field.answerForm })), responses);
 
   const submit = async () => {
     if (!complete || disabled || busy) return;

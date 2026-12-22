@@ -1,22 +1,23 @@
-From e30db2098eef525a7c2b0bfd1ac3fc2125c32607 Mon Sep 17 00:00:00 2001
+From 2ccdcf6773ffbb8f9c2e6b6a27a6dc68e055fa7f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Mon, 21 Dec 2026 23:41:44 +0000
-Subject: [PATCH 1/2] Pasted list: read the header row, and never drop a
- student as one
-
-A header naming the columns in another order refuses the whole paste, so
-swapped names are never previewed as ready. A first row is a header only when
-its cells read as column headings; a blank or wrong ID there is a bad row,
-shown, counted and listed. (Audit four, on the integrator's ruling.)
+Date: Tue, 22 Dec 2026 03:54:12 +0000
+Subject: [PATCH] Pasted list: a misordered header is refused, and a first-row
+ student is never dropped
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjGLqwjdHMUss5pRjX
 ---
  ...2026-12-17-pasted-list-rostering-design.md |  7 ++--
+ .../notes/pasted-list-parser-fixes.md         | 14 ++++++++
+ .../admin/PastedRosterDialog.jsx.json         |  4 +++
+ .../platform/admin/pastedRosterModel.js.json  |  6 ++++
  src/components/admin/PastedRosterDialog.jsx   |  4 +--
  src/platform/admin/pastedRosterModel.js       | 30 +++++++++++++++--
  tests/platform/pastedRosterParse.test.mjs     | 32 ++++++++++++++++++-
  tests/platform/pastedRosterRun.test.mjs       | 13 ++++++++
- 5 files changed, 78 insertions(+), 8 deletions(-)
+ 8 files changed, 102 insertions(+), 8 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/pasted-list-parser-fixes.md
+ create mode 100644 docs/plans/switch-ledger/src/components/admin/PastedRosterDialog.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
 
 diff --git a/docs/plans/2026-12-17-pasted-list-rostering-design.md b/docs/plans/2026-12-17-pasted-list-rostering-design.md
 index c185bf2a8..245f887f8 100644
@@ -36,6 +37,48 @@ index c185bf2a8..245f887f8 100644
  - **The class is chosen once** for the whole list, from the same active-class
    list the single form offers (`activeClasses`, from the `listSignInAccess`
    result `SignInAccess` already holds; no new read).
+diff --git a/docs/plans/switch-ledger/notes/pasted-list-parser-fixes.md b/docs/plans/switch-ledger/notes/pasted-list-parser-fixes.md
+new file mode 100644
+index 000000000..f511d12ad
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/pasted-list-parser-fixes.md
+@@ -0,0 +1,14 @@
++# Pasted list: the header row, and a first row that is a student
++
++Lane `claude/lane-pasted-list-switch-on`, on `main` at `d65260fb4` with the switch-on patch. Audit four's two findings,
++fixed on the integrator's ruling of 2026-12-21. Both are in `parsePastedRoster`; the dialog's two sentences about the
++header say the new rule. No file under `functions/` changes.
++
++- **(d)** A header naming the columns in another order refuses the whole paste (refused rather than remapped: the
++  smaller change, and no names are moved by a guess). A first row is a header only when it reads as headings; a blank
++  or wrong ID there is a bad row. Held by `pastedRosterParse.test.mjs` and `pastedRosterRun.test.mjs`.
++- **(c)** The parser's comment.
++
++A limit, not closed: headings the screen does not know, in a row that names no ID column (for example another
++language), are shown as a bad row, and the rows under it are read in the screen's column order. The preview heads the
++columns "First name" and "Last name".
+diff --git a/docs/plans/switch-ledger/src/components/admin/PastedRosterDialog.jsx.json b/docs/plans/switch-ledger/src/components/admin/PastedRosterDialog.jsx.json
+new file mode 100644
+index 000000000..9c51fe6b8
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/admin/PastedRosterDialog.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"5082110bc0483ba7","at":"+205","box":"d","what":"the line above the table says 'Header row (line n), not sent'; audit four, the integrator's ruling; pastedRosterRun.test.mjs (the screen with a header in another order)"},
++{"key":"d57559a49b6e8dcd","at":"+184","box":"d","what":"the paste step's sentence now says what a header must say; audit four, the integrator's ruling"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json b/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
+new file mode 100644
+index 000000000..2c5487cd5
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
+@@ -0,0 +1,6 @@
++[
++{"key":"3642dbc92553636a","at":"+96,3","box":"d","what":"a header naming the columns in another order refuses the whole paste, so swapped names are never previewed as ready; pastedRosterParse.test.mjs, pastedRosterRun.test.mjs"},
++{"key":"6a5197fe2dd5c81b","at":"+90","box":"d","what":"a first row is a header only when it reads as headings, so a student with a blank or wrong ID is never dropped; pastedRosterParse.test.mjs"},
++{"key":"6e20de26ddd5ceb4","at":"+55,18","box":"d","what":"the column headings recognised, and when a row reads as headings; pastedRosterParse.test.mjs"},
++{"key":"c989aec034a0513c","at":"+74,5","box":"c","what":"comment only: what the parser does with a first row"}
++]
 diff --git a/src/components/admin/PastedRosterDialog.jsx b/src/components/admin/PastedRosterDialog.jsx
 index c009e4aaf..b1cc5f790 100644
 --- a/src/components/admin/PastedRosterDialog.jsx
@@ -195,67 +238,6 @@ index 0bf31ebce..5d1e573d1 100644
  test('a paste with no ready row cannot be confirmed', () => {
    const view = open('1500001\tJordan\n15-002\tAvery\tLee');
    assert.equal(action(view, 'review').props.disabled, true);
--- 
-2.43.0
-
-
-From 4ef58a3643d3731f312e21dc37a2ee7bfe81aeeb Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Mon, 21 Dec 2026 23:42:51 +0000
-Subject: [PATCH 2/2] Switch ledger: box the pasted-list parser fixes
-
-Claude-Session: https://claude.ai/code/session_01CM3eFjGLqwjdHMUss5pRjX
----
- .../notes/pasted-list-parser-fixes.md              | 14 ++++++++++++++
- .../components/admin/PastedRosterDialog.jsx.json   |  4 ++++
- .../src/platform/admin/pastedRosterModel.js.json   |  6 ++++++
- 3 files changed, 24 insertions(+)
- create mode 100644 docs/plans/switch-ledger/notes/pasted-list-parser-fixes.md
- create mode 100644 docs/plans/switch-ledger/src/components/admin/PastedRosterDialog.jsx.json
- create mode 100644 docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
-
-diff --git a/docs/plans/switch-ledger/notes/pasted-list-parser-fixes.md b/docs/plans/switch-ledger/notes/pasted-list-parser-fixes.md
-new file mode 100644
-index 000000000..f511d12ad
---- /dev/null
-+++ b/docs/plans/switch-ledger/notes/pasted-list-parser-fixes.md
-@@ -0,0 +1,14 @@
-+# Pasted list: the header row, and a first row that is a student
-+
-+Lane `claude/lane-pasted-list-switch-on`, on `main` at `d65260fb4` with the switch-on patch. Audit four's two findings,
-+fixed on the integrator's ruling of 2026-12-21. Both are in `parsePastedRoster`; the dialog's two sentences about the
-+header say the new rule. No file under `functions/` changes.
-+
-+- **(d)** A header naming the columns in another order refuses the whole paste (refused rather than remapped: the
-+  smaller change, and no names are moved by a guess). A first row is a header only when it reads as headings; a blank
-+  or wrong ID there is a bad row. Held by `pastedRosterParse.test.mjs` and `pastedRosterRun.test.mjs`.
-+- **(c)** The parser's comment.
-+
-+A limit, not closed: headings the screen does not know, in a row that names no ID column (for example another
-+language), are shown as a bad row, and the rows under it are read in the screen's column order. The preview heads the
-+columns "First name" and "Last name".
-diff --git a/docs/plans/switch-ledger/src/components/admin/PastedRosterDialog.jsx.json b/docs/plans/switch-ledger/src/components/admin/PastedRosterDialog.jsx.json
-new file mode 100644
-index 000000000..9c51fe6b8
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/components/admin/PastedRosterDialog.jsx.json
-@@ -0,0 +1,4 @@
-+[
-+{"key":"5082110bc0483ba7","at":"+205","box":"d","what":"the line above the table says 'Header row (line n), not sent'; audit four, the integrator's ruling; pastedRosterRun.test.mjs (the screen with a header in another order)"},
-+{"key":"d57559a49b6e8dcd","at":"+184","box":"d","what":"the paste step's sentence now says what a header must say; audit four, the integrator's ruling"}
-+]
-diff --git a/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json b/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
-new file mode 100644
-index 000000000..2c5487cd5
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
-@@ -0,0 +1,6 @@
-+[
-+{"key":"3642dbc92553636a","at":"+96,3","box":"d","what":"a header naming the columns in another order refuses the whole paste, so swapped names are never previewed as ready; pastedRosterParse.test.mjs, pastedRosterRun.test.mjs"},
-+{"key":"6a5197fe2dd5c81b","at":"+90","box":"d","what":"a first row is a header only when it reads as headings, so a student with a blank or wrong ID is never dropped; pastedRosterParse.test.mjs"},
-+{"key":"6e20de26ddd5ceb4","at":"+55,18","box":"d","what":"the column headings recognised, and when a row reads as headings; pastedRosterParse.test.mjs"},
-+{"key":"c989aec034a0513c","at":"+74,5","box":"c","what":"comment only: what the parser does with a first row"}
-+]
 -- 
 2.43.0
 

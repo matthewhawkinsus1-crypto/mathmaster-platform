@@ -1,29 +1,74 @@
-From 9b2308d4e33e92654392ceabd3bb523c2453f1ff Mon Sep 17 00:00:00 2001
+From 2963e06552cad17208ec36eda19ed9cf03de34f7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 00:49:22 +0000
-Subject: [PATCH 1/8] Pasted list: a row is Ready only when the screen is sure
- of its ID and names
-
-On audit five and the integrator's ruling:
-- a bare "#", "No." or "Number" heading is a row-number column, not the ID:
-  the paste is refused and says so;
-- headings the screen does not know are refused, not guessed;
-- "Student Surname" keeps its s; "Perm ID" is an ID heading;
-- the rows not created go back exactly as pasted, and the CSV keeps the line;
-- quotation marks that cannot be read for sure block the row.
+Date: Tue, 22 Dec 2026 03:54:15 +0000
+Subject: [PATCH] Pasted list: a row is Ready only when the screen is sure of
+ its ID and names
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjGLqwjdHMUss5pRjX
 ---
- src/platform/admin/pastedRosterModel.js   | 100 +++++++++++++++++-----
- tests/platform/pastedRosterParse.test.mjs |  76 ++++++++++++++--
- tests/platform/pastedRosterRun.test.mjs   |   2 +-
- 3 files changed, 150 insertions(+), 28 deletions(-)
+ .../notes/pasted-list-sure-cells.md           |  23 ++++
+ .../platform/admin/pastedRosterModel.js.json  |  13 ++-
+ src/platform/admin/pastedRosterModel.js       | 102 +++++++++++++----
+ tests/platform/pastedRosterParse.test.mjs     | 103 +++++++++++++++++-
+ tests/platform/pastedRosterRun.test.mjs       |   7 +-
+ 5 files changed, 217 insertions(+), 31 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/pasted-list-sure-cells.md
 
+diff --git a/docs/plans/switch-ledger/notes/pasted-list-sure-cells.md b/docs/plans/switch-ledger/notes/pasted-list-sure-cells.md
+new file mode 100644
+index 000000000..251fa1dd0
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/pasted-list-sure-cells.md
+@@ -0,0 +1,23 @@
++# Pasted list: a row is Ready only when the screen is sure of the ID and the names
++
++Lane `claude/lane-pasted-list-switch-on`, on top of the switch-on, parser fixes and title-line patches. Audit five's
++four findings, fixed on the integrator's ruling. All in `pastedRosterModel.js`; no file under `functions/` changes.
++
++- **(d)** A bare "#", "No." or "Number" heading is a row-number column: the paste is refused and says so.
++- **(d)** Headings the screen does not know are refused, not guessed. The known ones are English ("Student ...",
++  "Surname", "Perm ID" and the like). "Student Surname" keeps its s. A state ID is not the District/SIS ID: "State ID"
++  and the like are refused, and the refusal does not suggest deleting the header.
++- **(d)** The rows not created go back exactly as pasted, so a blocked row is blocked again for the same reason. The
++  CSV keeps the line in "As pasted" and leaves the names blank when the screen is unsure of them.
++- **(d)** Quotation marks that cannot be read for sure (a line break or a quote inside a cell) block the row.
++
++Held by `pastedRosterParse.test.mjs` and `pastedRosterRun.test.mjs`. This replaces the limit in
++`pasted-list-parser-fixes.md` about headings in another language: those are now refused.
++
++Limits, not closed:
++- With no header row, names pasted last-name-first cannot be told apart. Only the preview's column headings show it.
++- Unknown words below the first numbered row are shown as bad rows, not as a refusal.
++- A first row whose ID cell is a word the screen does not know as "no ID" refuses the whole paste.
++- A header whose ID cell is blank or "N/A" over unknown words reads as a student with no ID, so last-name-first rows
++  under it are Ready.
++- "Student #" over row numbers 1, 2, 3, or a numbered list with no header, is Ready with those numbers as IDs.
+diff --git a/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json b/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
+index 3bb5799cc..56ae07e92 100644
+--- a/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
+@@ -1,6 +1,13 @@
+ [
+-{"key":"17e97a5e285cf82d","at":"+55,18","box":"d","what":"the column headings recognised (\"stu\" read like \"student\"), and when a row reads as headings; pastedRosterParse.test.mjs"},
+-{"key":"1a0b92d838f26cbf","at":"+97,6","box":"d","what":"any line that reads as headings in another order refuses the whole paste, so a title above the header cannot hide it; pastedRosterParse.test.mjs, pastedRosterRun.test.mjs"},
++{"key":"026ccf1479ee0a45","at":"+51,20","box":"d","what":"quotation marks that cannot be read for sure block the row; pastedRosterParse.test.mjs"},
++{"key":"0e8daf4991ab48b9","at":"+75,56","box":"d","what":"which headings are known: English only, a state ID and a bare number column are not the ID, unknown headings refuse the paste; pastedRosterParse.test.mjs"},
++{"key":"41759785cc549c23","at":"+208","box":"d","what":"the row carries its line as pasted; pastedRosterRun.test.mjs"},
++{"key":"4a9859cfa7acf0d4","at":"+156,2","box":"d","what":"the heading refusal, over every line; pastedRosterParse.test.mjs"},
++{"key":"53e32e1bce8e5f6b","at":"+315,2","box":"d","what":"rows not created go back exactly as pasted; pastedRosterRun.test.mjs"},
+ {"key":"6a5197fe2dd5c81b","at":"+90","box":"d","what":"a first row is a header only when it reads as headings, so a student with a blank or wrong ID is never dropped; pastedRosterParse.test.mjs"},
+-{"key":"82290073731f7525","at":"+74,6","box":"c","what":"comment only: what the parser does with a header and a first row"}
++{"key":"78320c0f5cf27c5f","at":"+153,2","box":"d","what":"each row keeps its line as pasted and any quotation problem; pastedRosterParse.test.mjs"},
++{"key":"82290073731f7525","at":"+74,6","box":"c","what":"comment only: what the parser does with a header and a first row"},
++{"key":"9029662a2eb6a09e","at":"+330,5","box":"d","what":"the CSV gains the As pasted column; pastedRosterRun.test.mjs"},
++{"key":"c0542921fa681f6d","at":"+325,4","box":"d","what":"the CSV of rows not created keeps the line, and leaves names blank when unsure; pastedRosterRun.test.mjs"},
++{"key":"fe9a88494f0c069f","at":"+210","box":"d","what":"a row with unreadable quotation marks is blocked; pastedRosterParse.test.mjs"}
+ ]
 diff --git a/src/platform/admin/pastedRosterModel.js b/src/platform/admin/pastedRosterModel.js
-index f4cf68ef7..35dcc25ed 100644
+index f4cf68ef7..610c7f2c2 100644
 --- a/src/platform/admin/pastedRosterModel.js
 +++ b/src/platform/admin/pastedRosterModel.js
-@@ -48,28 +48,84 @@ const splitCommaLine = (line) => {
+@@ -48,28 +48,86 @@ const splitCommaLine = (line) => {
    return cells;
  };
  
@@ -59,7 +104,7 @@ index f4cf68ef7..35dcc25ed 100644
 +// list as often as an ID column, so it is not the ID.
  const HEADINGS = [
 -  ['id', /^(district|sis|local)*(id|idnumber|number|no|num|#)$/],
-+  ['id', /^(district|sis|local|perm|state)*(id|id#|idnumber|number|no|num|#)$/],
++  ['id', /^(district|sis|local|perm)*(id|id#|idnumber|number|no|num|#)$/],
    ['first', /^(first|firstname|fname|given|givenname|forename)$/],
    ['last', /^(last|lastname|lname|surname|family|familyname)$/],
    ['name', /^name$/],
@@ -101,6 +146,8 @@ index f4cf68ef7..35dcc25ed 100644
 +      if (cells.map(headingOf).join() === COLUMN_ORDER) continue;
 +      const number = cells.find((cell) => headingOf(cell) === 'number');
 +      if (number !== undefined) return `The header row${where} reads ${read}. The column headed "${number}" looks like row numbers, not student IDs. Delete that column, or head it "Student ID" if it holds the IDs, then paste again.`;
++      // Never "delete the header" here: the numbers under it may be another agency's.
++      if (cells[0] && cells.map(headingOf).join() === ',first,last') return `The header row${where} reads ${read}. The screen does not know "${cells[0]}" as a heading for the District/SIS student ID. If that column holds another number, such as a state ID, replace it with the District/SIS IDs, head it "Student ID", and paste again.`;
 +      return `The header row${where} reads ${read}. The columns must be ${want}. Put the columns in that order and paste again, or delete the header row if the rows are already in it.`;
 +    }
 +    if (beforeFirstId && mayBeUnknownHeadings(line)) {
@@ -114,7 +161,7 @@ index f4cf68ef7..35dcc25ed 100644
  /**
   * The paste as rows. Blank lines are skipped. A first line that reads as
   * column headings is a header (`header` holds it). A line that reads as
-@@ -92,14 +148,11 @@ export const parsePastedRoster = (text) => {
+@@ -92,14 +150,11 @@ export const parsePastedRoster = (text) => {
        header = { line: index + 1, cells };
        return;
      }
@@ -133,7 +180,7 @@ index f4cf68ef7..35dcc25ed 100644
    if (!rows.length) return { rows: [], header, error: 'Paste at least one row: District/SIS student ID, first name, last name.' };
    if (rows.length > PASTED_ROSTER_MAX_ROWS) {
      return { rows: [], header, error: `Paste at most ${PASTED_ROSTER_MAX_ROWS} rows at a time (this paste has ${rows.length}). Each row is checked against the whole roster on the server, so a long list is sent in parts.` };
-@@ -150,8 +203,9 @@ export const previewPastedRoster = ({ rows = [], classId = '', classes = [], stu
+@@ -150,8 +205,9 @@ export const previewPastedRoster = ({ rows = [], classId = '', classes = [], stu
  
    return rows.map((row) => {
      const [studentId = '', firstName = '', lastName = ''] = row.cells;
@@ -144,7 +191,7 @@ index f4cf68ef7..35dcc25ed 100644
      if (row.cells.length !== PASTED_ROSTER_COLUMNS.length) {
        return blocked(`Expected ${PASTED_ROSTER_COLUMNS.length} columns (${PASTED_ROSTER_COLUMNS.join(', ')}), found ${row.cells.length}.`);
      }
-@@ -256,10 +310,8 @@ export const rowsNotCreated = (rows = [], results = {}, describe = (error) => St
+@@ -256,10 +312,8 @@ export const rowsNotCreated = (rows = [], results = {}, describe = (error) => St
            : '',
    }));
  
@@ -157,7 +204,7 @@ index f4cf68ef7..35dcc25ed 100644
  
  // A cell a spreadsheet would read as a formula is written as text.
  const csvCell = (value) => {
-@@ -268,8 +320,14 @@ const csvCell = (value) => {
+@@ -268,8 +322,14 @@ const csvCell = (value) => {
    return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
  };
  
@@ -176,7 +223,7 @@ index f4cf68ef7..35dcc25ed 100644
 +  }),
  ].map((cells) => cells.map(csvCell).join(',')).join('\r\n');
 diff --git a/tests/platform/pastedRosterParse.test.mjs b/tests/platform/pastedRosterParse.test.mjs
-index 1e01bcfa1..132c08929 100644
+index 1e01bcfa1..0129c0b35 100644
 --- a/tests/platform/pastedRosterParse.test.mjs
 +++ b/tests/platform/pastedRosterParse.test.mjs
 @@ -12,6 +12,7 @@ import {
@@ -187,7 +234,7 @@ index 1e01bcfa1..132c08929 100644
    splitPastedLine,
    summarizePastedRoster,
  } from '../../src/platform/admin/pastedRosterModel.js';
-@@ -85,6 +86,68 @@ test('a header in another order refuses the paste wherever it sits: a title line
+@@ -85,6 +86,95 @@ test('a header in another order refuses the paste wherever it sits: a title line
    assert.deepEqual(preview('Period 2 roster\nStudent ID\tFirst name\tLast name\n1500123\tJordan\tWilliams').map((row) => row.status), ['blocked', 'blocked', 'ready']);
  });
  
@@ -214,286 +261,6 @@ index 1e01bcfa1..132c08929 100644
 +  assert.equal(byLine(preview('1500123\tJordan\tWilliams\nExchange\tAvery\tLee'))[2].status, 'blocked');
 +});
 +
-+test('a bare number heading is called what it is: row numbers, not student IDs', () => {
-+  const parsed = parsePastedRoster('#\tFirst name\tLast name\n1\tJordan\tWilliams');
-+  assert.equal(parsed.error, 'The header row reads "# · First name · Last name". The column headed "#" looks like row numbers, not student IDs. Delete that column, or head it "Student ID" if it holds the IDs, then paste again.');
-+  assert.match(parsePastedRoster('No.\tStudent ID\tFirst\tLast\n1\t1500123\tJordan\tWilliams').error, /The column headed "No\." looks like row numbers/);
-+});
-+
-+test('a row without exactly three cells goes back as it was pasted, so it is blocked again for the same reason', () => {
-+  const rows = preview('1500123,Mary,Ann,Smith\n1500124,Avery,Lee\n1500125,"Lee, Jr.",Sam,x');
-+  const leftover = rowsNotCreated(rows, { 'line-2': { state: 'created' } });
-+  const back = rowsToPasteBack(leftover);
-+  assert.equal(back, '1500123,Mary,Ann,Smith\n1500125,"Lee, Jr.",Sam,x');
-+  assert.deepEqual(preview(back).map((row) => [row.status, row.reason]), [rows[0], rows[2]].map((row) => [row.status, row.reason]));
-+  const [, first] = rowsNotCreatedCsv(leftover).split('\r\n');
-+  assert.match(first, /^1500123,,,Not sent \(preview\),"Expected 3 columns.*","1500123,Mary,Ann,Smith"$/, 'no first or last name is guessed');
-+});
-+
-+test('quotation marks that cannot be read for sure block the row: never a cut-off or quoted name', () => {
-+  for (const text of ['1500123\tJordan\t"Williams\nJr."', '1500123,Jordan,"Williams\nJr."', '1500123,Jordan,"Williams', '1500123\t"Jordan ""JJ"""\tWilliams', '1500123\tJordan "JJ"\tWilliams', '1500123,Jordan "JJ",Williams', '1500123,"Lee" Jr,Sam']) {
-+    const rows = preview(text);
-+    assert.ok(rows.every((row) => row.status === 'blocked'), text);
-+    assert.match(rows[0].reason, /quotation marks that cannot be read for sure/, text);
-+    assert.equal(preview(rowsToPasteBack(rowsNotCreated(rows)))[0].status, 'blocked', `still blocked when pasted back: ${text}`);
-+  }
-+  const long = `1500123,${'a , '.repeat(40)}"`;
-+  const before = Date.now();
-+  assert.equal(preview(long)[0].status, 'blocked');
-+  assert.ok(Date.now() - before < 1000, 'a long line with a stray quote is answered at once');
-+  // A comma-separated cell quoted by the CSV rules is read, as before.
-+  assert.deepEqual(preview('1500125,"Lee, Jr.",Avery\n"1500126", "O""Neil" ,Sam').map((row) => [row.status, row.firstName]), [['ready', 'Lee, Jr.'], ['ready', 'O"Neil']]);
-+});
-+
-+test('"Student Surname" keeps its s, in order and swapped', () => {
-+  assert.equal(parsePastedRoster('Student ID\tStudent First Name\tStudent Surname\n1500123\tJordan\tWilliams').error, null);
-+  assert.equal(parsePastedRoster("Student ID\tStudent's First Name\tStudent's Surname\n1500123\tJordan\tWilliams").error, null);
-+  const swapped = parsePastedRoster('Perm ID\tStudent Surname\tStudent First Name\n1500123\tWilliams\tJordan');
-+  assert.deepEqual(swapped.rows, []);
-+  assert.match(swapped.error, /The header row reads /);
-+});
-+
- test('a first row with a blank or wrong ID that carries names is a bad row, counted and listed as not created', () => {
-   for (const id of ['', 'N/A', 'n/a', 'TBD', 'none', 'pending', '-', 'new student']) {
-     const text = `${id}\tJordan\tWilliams\n1500124\tAvery\tLee`;
-@@ -180,17 +243,18 @@ test('a failure is "outcome unknown" for exactly the five no-answer codes and an
- 
- test('the failures CSV writes a cell a spreadsheet would run as a formula as text', () => {
-   const leftover = [
--    { studentId: '1500001', firstName: '=HYPERLINK("http://x","y")', lastName: 'Lee', result: 'Refused', reason: '=1+1' },
-+    { studentId: '1500001', firstName: '=HYPERLINK("http://x","y")', lastName: 'Lee', result: 'Refused', reason: '=1+1', pasted: '=cmd' },
-     { studentId: '1500002', firstName: '+Avery', lastName: '-Lee', result: 'Outcome unknown', reason: '' },
-     { studentId: '1500003', firstName: '@Sam', lastName: 'Park', result: 'Refused', reason: '@SUM(A1)' },
-     { studentId: '1500004', firstName: 'Ana', lastName: 'Ruiz', result: 'Refused', reason: 'Plain, with a comma' },
-   ];
-   const lines = rowsNotCreatedCsv(leftover).split('\r\n');
--  assert.equal(lines[0], 'District/SIS student ID,First name,Last name,Result,Reason');
--  assert.equal(lines[1], `1500001,"'=HYPERLINK(""http://x"",""y"")",Lee,Refused,'=1+1`);
--  assert.equal(lines[2], "1500002,'+Avery,'-Lee,Outcome unknown,");
--  assert.equal(lines[3], "1500003,'@Sam,Park,Refused,'@SUM(A1)");
--  assert.equal(lines[4], '1500004,Ana,Ruiz,Refused,"Plain, with a comma"', 'an ordinary cell is left as it is');
-+  assert.equal(lines[0], 'District/SIS student ID,First name,Last name,Result,Reason,As pasted');
-+  // The last column is the line as pasted (added with it): escaped like any other cell.
-+  assert.equal(lines[1], `1500001,"'=HYPERLINK(""http://x"",""y"")",Lee,Refused,'=1+1,'=cmd`);
-+  assert.equal(lines[2], "1500002,'+Avery,'-Lee,Outcome unknown,,");
-+  assert.equal(lines[3], "1500003,'@Sam,Park,Refused,'@SUM(A1),");
-+  assert.equal(lines[4], '1500004,Ana,Ruiz,Refused,"Plain, with a comma",', 'an ordinary cell is left as it is');
-   // Through the model: an unknown row carries the "may exist" wording.
-   const rows = previewPastedRoster({ rows: parsePastedRoster('1500005\tAvery\tLee').rows, classId: CLASS.classId, classes: [CLASS], students: [], checkNewStudentAccount });
-   assert.equal(rowsNotCreated(rows, { 'line-1': { state: 'unknown' } })[0].reason, UNKNOWN_OUTCOME_WORDING);
-diff --git a/tests/platform/pastedRosterRun.test.mjs b/tests/platform/pastedRosterRun.test.mjs
-index 5d1e573d1..c22a3eb48 100644
---- a/tests/platform/pastedRosterRun.test.mjs
-+++ b/tests/platform/pastedRosterRun.test.mjs
-@@ -168,7 +168,7 @@ test('mixed: a refusal and an unknown outcome in the middle; later rows are stil
-   );
-   const csv = model.rowsNotCreatedCsv(leftover);
-   assert.equal(csv.split('\r\n').length, 3, 'a header and the two failures');
--  assert.match(csv, /^District\/SIS student ID,First name,Last name,Result,Reason\r\n1500002,Avery,Lee,Refused,That student ID already exists in MathMaster\.\r\n1500003,Sam,Park,Outcome unknown,/);
-+  assert.match(csv, /^District\/SIS student ID,First name,Last name,Result,Reason,As pasted\r\n1500002,Avery,Lee,Refused,That student ID already exists in MathMaster\.,1500002\tAvery\tLee\r\n1500003,Sam,Park,Outcome unknown,.*,1500003\tSam\tPark$/);
-   assert.doesNotMatch(csv, /PIN|passcode|password|token|signInSetupRequired|teacher/i, 'no secret and no field the screen does not show');
-   assert.ok(action(view, 'copy') && action(view, 'download'), 'copy and download are offered');
- });
--- 
-2.43.0
-
-
-From 9cae4ec4ef5c20bb0db84f972a858c48c5ed9eda Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 00:50:18 +0000
-Subject: [PATCH 2/8] Test: a tab line wrapped whole in quotation marks is
- blocked
-
-Claude-Session: https://claude.ai/code/session_01CM3eFjGLqwjdHMUss5pRjX
----
- tests/platform/pastedRosterParse.test.mjs | 2 ++
- 1 file changed, 2 insertions(+)
-
-diff --git a/tests/platform/pastedRosterParse.test.mjs b/tests/platform/pastedRosterParse.test.mjs
-index 132c08929..01b02ccd1 100644
---- a/tests/platform/pastedRosterParse.test.mjs
-+++ b/tests/platform/pastedRosterParse.test.mjs
-@@ -132,6 +132,8 @@ test('quotation marks that cannot be read for sure block the row: never a cut-of
-     assert.match(rows[0].reason, /quotation marks that cannot be read for sure/, text);
-     assert.equal(preview(rowsToPasteBack(rowsNotCreated(rows)))[0].status, 'blocked', `still blocked when pasted back: ${text}`);
-   }
-+  // A whole tab line wrapped in quotation marks is not a quoted cell.
-+  assert.ok(preview('"1500123\tJordan\tWilliams"').every((row) => row.status === 'blocked'));
-   const long = `1500123,${'a , '.repeat(40)}"`;
-   const before = Date.now();
-   assert.equal(preview(long)[0].status, 'blocked');
--- 
-2.43.0
-
-
-From b964df0c43a5945c75c9b507b2d5d5e4341c946b Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 00:50:28 +0000
-Subject: [PATCH 3/8] Test: quotation marks in a tab line block the row
-
-Claude-Session: https://claude.ai/code/session_01CM3eFjGLqwjdHMUss5pRjX
----
- tests/platform/pastedRosterParse.test.mjs | 4 ++--
- 1 file changed, 2 insertions(+), 2 deletions(-)
-
-diff --git a/tests/platform/pastedRosterParse.test.mjs b/tests/platform/pastedRosterParse.test.mjs
-index 01b02ccd1..93436e383 100644
---- a/tests/platform/pastedRosterParse.test.mjs
-+++ b/tests/platform/pastedRosterParse.test.mjs
-@@ -132,8 +132,8 @@ test('quotation marks that cannot be read for sure block the row: never a cut-of
-     assert.match(rows[0].reason, /quotation marks that cannot be read for sure/, text);
-     assert.equal(preview(rowsToPasteBack(rowsNotCreated(rows)))[0].status, 'blocked', `still blocked when pasted back: ${text}`);
-   }
--  // A whole tab line wrapped in quotation marks is not a quoted cell.
--  assert.ok(preview('"1500123\tJordan\tWilliams"').every((row) => row.status === 'blocked'));
-+  // A tab line is not comma-quoted, however its commas and quotes fall.
-+  assert.equal(preview('1500123\tJordan\tLee,"Williams"')[0].status, 'blocked');
-   const long = `1500123,${'a , '.repeat(40)}"`;
-   const before = Date.now();
-   assert.equal(preview(long)[0].status, 'blocked');
--- 
-2.43.0
-
-
-From f11988ede9e5bef80ef6130292ffb3a40431ebd3 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 00:50:51 +0000
-Subject: [PATCH 4/8] Ledger: box the pasted-list sure-cells hunks, and state
- the limits
-
-Claude-Session: https://claude.ai/code/session_01CM3eFjGLqwjdHMUss5pRjX
----
- .../notes/pasted-list-sure-cells.md           | 19 +++++++++++++++++++
- .../platform/admin/pastedRosterModel.js.json  | 13 ++++++++++---
- 2 files changed, 29 insertions(+), 3 deletions(-)
- create mode 100644 docs/plans/switch-ledger/notes/pasted-list-sure-cells.md
-
-diff --git a/docs/plans/switch-ledger/notes/pasted-list-sure-cells.md b/docs/plans/switch-ledger/notes/pasted-list-sure-cells.md
-new file mode 100644
-index 000000000..74a84e291
---- /dev/null
-+++ b/docs/plans/switch-ledger/notes/pasted-list-sure-cells.md
-@@ -0,0 +1,19 @@
-+# Pasted list: a row is Ready only when the screen is sure of the ID and the names
-+
-+Lane `claude/lane-pasted-list-switch-on`, on top of the switch-on, parser fixes and title-line patches. Audit five's
-+four findings, fixed on the integrator's ruling. All in `pastedRosterModel.js`; no file under `functions/` changes.
-+
-+- **(d)** A bare "#", "No." or "Number" heading is a row-number column: the paste is refused and says so.
-+- **(d)** Headings the screen does not know are refused, not guessed. The known ones are English ("Student ...",
-+  "Surname", "Perm ID" and the like). "Student Surname" keeps its s.
-+- **(d)** The rows not created go back exactly as pasted, so a blocked row is blocked again for the same reason. The
-+  CSV keeps the line in "As pasted" and leaves the names blank when the screen is unsure of them.
-+- **(d)** Quotation marks that cannot be read for sure (a line break or a quote inside a cell) block the row.
-+
-+Held by `pastedRosterParse.test.mjs` and `pastedRosterRun.test.mjs`. This replaces the limit in
-+`pasted-list-parser-fixes.md` about headings in another language: those are now refused.
-+
-+Limits, not closed:
-+- With no header row, names pasted last-name-first cannot be told apart. Only the preview's column headings show it.
-+- Unknown words below the first numbered row are shown as bad rows, not as a refusal.
-+- A first row whose ID cell is a word the screen does not know as "no ID" refuses the whole paste.
-diff --git a/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json b/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
-index 3bb5799cc..251cd2ca7 100644
---- a/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
-+++ b/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
-@@ -1,6 +1,13 @@
- [
--{"key":"17e97a5e285cf82d","at":"+55,18","box":"d","what":"the column headings recognised (\"stu\" read like \"student\"), and when a row reads as headings; pastedRosterParse.test.mjs"},
--{"key":"1a0b92d838f26cbf","at":"+97,6","box":"d","what":"any line that reads as headings in another order refuses the whole paste, so a title above the header cannot hide it; pastedRosterParse.test.mjs, pastedRosterRun.test.mjs"},
-+{"key":"026ccf1479ee0a45","at":"+51,20","box":"d","what":"quotation marks that cannot be read for sure block the row; pastedRosterParse.test.mjs"},
-+{"key":"41759785cc549c23","at":"+206","box":"d","what":"the row carries its line as pasted; pastedRosterRun.test.mjs"},
-+{"key":"4a9859cfa7acf0d4","at":"+154,2","box":"d","what":"the heading refusal, over every line; pastedRosterParse.test.mjs"},
-+{"key":"53e32e1bce8e5f6b","at":"+313,2","box":"d","what":"rows not created go back exactly as pasted; pastedRosterRun.test.mjs"},
- {"key":"6a5197fe2dd5c81b","at":"+90","box":"d","what":"a first row is a header only when it reads as headings, so a student with a blank or wrong ID is never dropped; pastedRosterParse.test.mjs"},
--{"key":"82290073731f7525","at":"+74,6","box":"c","what":"comment only: what the parser does with a header and a first row"}
-+{"key":"78320c0f5cf27c5f","at":"+151,2","box":"d","what":"each row keeps its line as pasted and any quotation problem; pastedRosterParse.test.mjs"},
-+{"key":"82290073731f7525","at":"+74,6","box":"c","what":"comment only: what the parser does with a header and a first row"},
-+{"key":"9029662a2eb6a09e","at":"+328,5","box":"d","what":"the CSV gains the As pasted column; pastedRosterRun.test.mjs"},
-+{"key":"c0542921fa681f6d","at":"+323,4","box":"d","what":"the CSV of rows not created keeps the line, and leaves names blank when unsure; pastedRosterRun.test.mjs"},
-+{"key":"ebe2f53b33de0a95","at":"+75,54","box":"d","what":"which headings are known: English only, a bare number column is not the ID, unknown headings refuse the paste; pastedRosterParse.test.mjs"},
-+{"key":"fe9a88494f0c069f","at":"+208","box":"d","what":"a row with unreadable quotation marks is blocked; pastedRosterParse.test.mjs"}
- ]
--- 
-2.43.0
-
-
-From ec0c560ce9549aca9c77056af4df955686654bab Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 00:52:27 +0000
-Subject: [PATCH 5/8] Test: the screen shows the header row it leaves out
-
-Claude-Session: https://claude.ai/code/session_01CM3eFjGLqwjdHMUss5pRjX
----
- tests/platform/pastedRosterRun.test.mjs | 5 +++++
- 1 file changed, 5 insertions(+)
-
-diff --git a/tests/platform/pastedRosterRun.test.mjs b/tests/platform/pastedRosterRun.test.mjs
-index c22a3eb48..075140e55 100644
---- a/tests/platform/pastedRosterRun.test.mjs
-+++ b/tests/platform/pastedRosterRun.test.mjs
-@@ -223,6 +223,11 @@ test('a header in another order: the screen says so, shows no row and offers no
-   assert.equal(action(view, 'review')?.props.disabled, true);
- });
- 
-+test('a header row that is left out is shown on the screen with its line number', () => {
-+  const view = open('Student ID\tFirst name\tLast name\n1500001\tJordan\tWilliams');
-+  assert.match(textOf(view.output), /Header row \(line 1\), not sent: Student ID · First name · Last name/);
-+});
-+
- test('with no header row, the preview heads its columns with what each is read as', () => {
-   const view = open('1500001\tWilliams\tJordan');
-   const headings = all(view.output, (node) => node.type === 'th').map(textOf);
--- 
-2.43.0
-
-
-From 6982e6eb1c1b89ac476d4ba560871043f2630645 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 00:56:39 +0000
-Subject: [PATCH 6/8] Pasted list: a state ID heading is refused, not read as
- the District/SIS ID
-
-Found by audit five: "state" among the ID headings let state numbers make
-accounts. The refusal does not suggest deleting such a header. Three tests
-audit five found owed.
-
-Claude-Session: https://claude.ai/code/session_01CM3eFjGLqwjdHMUss5pRjX
----
- src/platform/admin/pastedRosterModel.js   |  4 +++-
- tests/platform/pastedRosterParse.test.mjs | 25 +++++++++++++++++++++++
- 2 files changed, 28 insertions(+), 1 deletion(-)
-
-diff --git a/src/platform/admin/pastedRosterModel.js b/src/platform/admin/pastedRosterModel.js
-index 35dcc25ed..610c7f2c2 100644
---- a/src/platform/admin/pastedRosterModel.js
-+++ b/src/platform/admin/pastedRosterModel.js
-@@ -78,7 +78,7 @@ export const splitPastedLine = (line) => (String(line).includes('\t') ? String(l
- // "number" is a bare "#", "No.", "Num" or "Number": it heads a numbered class
- // list as often as an ID column, so it is not the ID.
- const HEADINGS = [
--  ['id', /^(district|sis|local|perm|state)*(id|id#|idnumber|number|no|num|#)$/],
-+  ['id', /^(district|sis|local|perm)*(id|id#|idnumber|number|no|num|#)$/],
-   ['first', /^(first|firstname|fname|given|givenname|forename)$/],
-   ['last', /^(last|lastname|lname|surname|family|familyname)$/],
-   ['name', /^name$/],
-@@ -116,6 +116,8 @@ const headingRefusal = (header, lines) => {
-       if (cells.map(headingOf).join() === COLUMN_ORDER) continue;
-       const number = cells.find((cell) => headingOf(cell) === 'number');
-       if (number !== undefined) return `The header row${where} reads ${read}. The column headed "${number}" looks like row numbers, not student IDs. Delete that column, or head it "Student ID" if it holds the IDs, then paste again.`;
-+      // Never "delete the header" here: the numbers under it may be another agency's.
-+      if (cells[0] && cells.map(headingOf).join() === ',first,last') return `The header row${where} reads ${read}. The screen does not know "${cells[0]}" as a heading for the District/SIS student ID. If that column holds another number, such as a state ID, replace it with the District/SIS IDs, head it "Student ID", and paste again.`;
-       return `The header row${where} reads ${read}. The columns must be ${want}. Put the columns in that order and paste again, or delete the header row if the rows are already in it.`;
-     }
-     if (beforeFirstId && mayBeUnknownHeadings(line)) {
-diff --git a/tests/platform/pastedRosterParse.test.mjs b/tests/platform/pastedRosterParse.test.mjs
-index 93436e383..0129c0b35 100644
---- a/tests/platform/pastedRosterParse.test.mjs
-+++ b/tests/platform/pastedRosterParse.test.mjs
-@@ -109,6 +109,31 @@ test('headings the screen does not know are refused, never guessed: no row is pr
-   assert.equal(byLine(preview('1500123\tJordan\tWilliams\nExchange\tAvery\tLee'))[2].status, 'blocked');
- });
- 
 +test('a state or other agency number is not the District/SIS ID: its heading is refused', () => {
 +  for (const head of ['State ID', 'State Student ID', 'State Number', 'State #', 'Unique ID', 'TSDS ID']) {
 +    const parsed = parsePastedRoster(`${head}\tFirst name\tLast name\n1500123\tJordan\tWilliams`);
@@ -519,77 +286,100 @@ index 93436e383..0129c0b35 100644
 +  assert.match(first, /^1500123,,,Not sent \(preview\),/);
 +});
 +
- test('a bare number heading is called what it is: row numbers, not student IDs', () => {
-   const parsed = parsePastedRoster('#\tFirst name\tLast name\n1\tJordan\tWilliams');
-   assert.equal(parsed.error, 'The header row reads "# · First name · Last name". The column headed "#" looks like row numbers, not student IDs. Delete that column, or head it "Student ID" if it holds the IDs, then paste again.');
--- 
-2.43.0
-
-
-From ac91cd6f44c2fa0f005b5c9a308f2f443bb51301 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 00:56:46 +0000
-Subject: [PATCH 7/8] Note: the state ID ruling-out and the limits audit five
- added
-
-Claude-Session: https://claude.ai/code/session_01CM3eFjGLqwjdHMUss5pRjX
----
- docs/plans/switch-ledger/notes/pasted-list-sure-cells.md | 6 +++++-
- 1 file changed, 5 insertions(+), 1 deletion(-)
-
-diff --git a/docs/plans/switch-ledger/notes/pasted-list-sure-cells.md b/docs/plans/switch-ledger/notes/pasted-list-sure-cells.md
-index 74a84e291..251fa1dd0 100644
---- a/docs/plans/switch-ledger/notes/pasted-list-sure-cells.md
-+++ b/docs/plans/switch-ledger/notes/pasted-list-sure-cells.md
-@@ -5,7 +5,8 @@ four findings, fixed on the integrator's ruling. All in `pastedRosterModel.js`;
++test('a bare number heading is called what it is: row numbers, not student IDs', () => {
++  const parsed = parsePastedRoster('#\tFirst name\tLast name\n1\tJordan\tWilliams');
++  assert.equal(parsed.error, 'The header row reads "# · First name · Last name". The column headed "#" looks like row numbers, not student IDs. Delete that column, or head it "Student ID" if it holds the IDs, then paste again.');
++  assert.match(parsePastedRoster('No.\tStudent ID\tFirst\tLast\n1\t1500123\tJordan\tWilliams').error, /The column headed "No\." looks like row numbers/);
++});
++
++test('a row without exactly three cells goes back as it was pasted, so it is blocked again for the same reason', () => {
++  const rows = preview('1500123,Mary,Ann,Smith\n1500124,Avery,Lee\n1500125,"Lee, Jr.",Sam,x');
++  const leftover = rowsNotCreated(rows, { 'line-2': { state: 'created' } });
++  const back = rowsToPasteBack(leftover);
++  assert.equal(back, '1500123,Mary,Ann,Smith\n1500125,"Lee, Jr.",Sam,x');
++  assert.deepEqual(preview(back).map((row) => [row.status, row.reason]), [rows[0], rows[2]].map((row) => [row.status, row.reason]));
++  const [, first] = rowsNotCreatedCsv(leftover).split('\r\n');
++  assert.match(first, /^1500123,,,Not sent \(preview\),"Expected 3 columns.*","1500123,Mary,Ann,Smith"$/, 'no first or last name is guessed');
++});
++
++test('quotation marks that cannot be read for sure block the row: never a cut-off or quoted name', () => {
++  for (const text of ['1500123\tJordan\t"Williams\nJr."', '1500123,Jordan,"Williams\nJr."', '1500123,Jordan,"Williams', '1500123\t"Jordan ""JJ"""\tWilliams', '1500123\tJordan "JJ"\tWilliams', '1500123,Jordan "JJ",Williams', '1500123,"Lee" Jr,Sam']) {
++    const rows = preview(text);
++    assert.ok(rows.every((row) => row.status === 'blocked'), text);
++    assert.match(rows[0].reason, /quotation marks that cannot be read for sure/, text);
++    assert.equal(preview(rowsToPasteBack(rowsNotCreated(rows)))[0].status, 'blocked', `still blocked when pasted back: ${text}`);
++  }
++  // A tab line is not comma-quoted, however its commas and quotes fall.
++  assert.equal(preview('1500123\tJordan\tLee,"Williams"')[0].status, 'blocked');
++  const long = `1500123,${'a , '.repeat(40)}"`;
++  const before = Date.now();
++  assert.equal(preview(long)[0].status, 'blocked');
++  assert.ok(Date.now() - before < 1000, 'a long line with a stray quote is answered at once');
++  // A comma-separated cell quoted by the CSV rules is read, as before.
++  assert.deepEqual(preview('1500125,"Lee, Jr.",Avery\n"1500126", "O""Neil" ,Sam').map((row) => [row.status, row.firstName]), [['ready', 'Lee, Jr.'], ['ready', 'O"Neil']]);
++});
++
++test('"Student Surname" keeps its s, in order and swapped', () => {
++  assert.equal(parsePastedRoster('Student ID\tStudent First Name\tStudent Surname\n1500123\tJordan\tWilliams').error, null);
++  assert.equal(parsePastedRoster("Student ID\tStudent's First Name\tStudent's Surname\n1500123\tJordan\tWilliams").error, null);
++  const swapped = parsePastedRoster('Perm ID\tStudent Surname\tStudent First Name\n1500123\tWilliams\tJordan');
++  assert.deepEqual(swapped.rows, []);
++  assert.match(swapped.error, /The header row reads /);
++});
++
+ test('a first row with a blank or wrong ID that carries names is a bad row, counted and listed as not created', () => {
+   for (const id of ['', 'N/A', 'n/a', 'TBD', 'none', 'pending', '-', 'new student']) {
+     const text = `${id}\tJordan\tWilliams\n1500124\tAvery\tLee`;
+@@ -180,17 +270,18 @@ test('a failure is "outcome unknown" for exactly the five no-answer codes and an
  
- - **(d)** A bare "#", "No." or "Number" heading is a row-number column: the paste is refused and says so.
- - **(d)** Headings the screen does not know are refused, not guessed. The known ones are English ("Student ...",
--  "Surname", "Perm ID" and the like). "Student Surname" keeps its s.
-+  "Surname", "Perm ID" and the like). "Student Surname" keeps its s. A state ID is not the District/SIS ID: "State ID"
-+  and the like are refused, and the refusal does not suggest deleting the header.
- - **(d)** The rows not created go back exactly as pasted, so a blocked row is blocked again for the same reason. The
-   CSV keeps the line in "As pasted" and leaves the names blank when the screen is unsure of them.
- - **(d)** Quotation marks that cannot be read for sure (a line break or a quote inside a cell) block the row.
-@@ -17,3 +18,6 @@ Limits, not closed:
- - With no header row, names pasted last-name-first cannot be told apart. Only the preview's column headings show it.
- - Unknown words below the first numbered row are shown as bad rows, not as a refusal.
- - A first row whose ID cell is a word the screen does not know as "no ID" refuses the whole paste.
-+- A header whose ID cell is blank or "N/A" over unknown words reads as a student with no ID, so last-name-first rows
-+  under it are Ready.
-+- "Student #" over row numbers 1, 2, 3, or a numbered list with no header, is Ready with those numbers as IDs.
--- 
-2.43.0
-
-
-From 9e5d675f93aec942baf00acc825e655376eb9bf2 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 00:56:47 +0000
-Subject: [PATCH 8/8] Switch ledger: box the state-ID hunks
-
-Claude-Session: https://claude.ai/code/session_01CM3eFjGLqwjdHMUss5pRjX
----
- .../switch-ledger/src/platform/admin/pastedRosterModel.js.json  | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
-
-diff --git a/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json b/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
-index 251cd2ca7..a59eb47a3 100644
---- a/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
-+++ b/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
-@@ -1,5 +1,6 @@
- [
- {"key":"026ccf1479ee0a45","at":"+51,20","box":"d","what":"quotation marks that cannot be read for sure block the row; pastedRosterParse.test.mjs"},
-+{"key":"0e8daf4991ab48b9","at":"+75,56","box":"d","what":"which headings are known: English only, a state ID and a bare number column are not the ID, unknown headings refuse the paste; pastedRosterParse.test.mjs"},
- {"key":"41759785cc549c23","at":"+206","box":"d","what":"the row carries its line as pasted; pastedRosterRun.test.mjs"},
- {"key":"4a9859cfa7acf0d4","at":"+154,2","box":"d","what":"the heading refusal, over every line; pastedRosterParse.test.mjs"},
- {"key":"53e32e1bce8e5f6b","at":"+313,2","box":"d","what":"rows not created go back exactly as pasted; pastedRosterRun.test.mjs"},
-@@ -8,6 +9,5 @@
- {"key":"82290073731f7525","at":"+74,6","box":"c","what":"comment only: what the parser does with a header and a first row"},
- {"key":"9029662a2eb6a09e","at":"+328,5","box":"d","what":"the CSV gains the As pasted column; pastedRosterRun.test.mjs"},
- {"key":"c0542921fa681f6d","at":"+323,4","box":"d","what":"the CSV of rows not created keeps the line, and leaves names blank when unsure; pastedRosterRun.test.mjs"},
--{"key":"ebe2f53b33de0a95","at":"+75,54","box":"d","what":"which headings are known: English only, a bare number column is not the ID, unknown headings refuse the paste; pastedRosterParse.test.mjs"},
- {"key":"fe9a88494f0c069f","at":"+208","box":"d","what":"a row with unreadable quotation marks is blocked; pastedRosterParse.test.mjs"}
- ]
+ test('the failures CSV writes a cell a spreadsheet would run as a formula as text', () => {
+   const leftover = [
+-    { studentId: '1500001', firstName: '=HYPERLINK("http://x","y")', lastName: 'Lee', result: 'Refused', reason: '=1+1' },
++    { studentId: '1500001', firstName: '=HYPERLINK("http://x","y")', lastName: 'Lee', result: 'Refused', reason: '=1+1', pasted: '=cmd' },
+     { studentId: '1500002', firstName: '+Avery', lastName: '-Lee', result: 'Outcome unknown', reason: '' },
+     { studentId: '1500003', firstName: '@Sam', lastName: 'Park', result: 'Refused', reason: '@SUM(A1)' },
+     { studentId: '1500004', firstName: 'Ana', lastName: 'Ruiz', result: 'Refused', reason: 'Plain, with a comma' },
+   ];
+   const lines = rowsNotCreatedCsv(leftover).split('\r\n');
+-  assert.equal(lines[0], 'District/SIS student ID,First name,Last name,Result,Reason');
+-  assert.equal(lines[1], `1500001,"'=HYPERLINK(""http://x"",""y"")",Lee,Refused,'=1+1`);
+-  assert.equal(lines[2], "1500002,'+Avery,'-Lee,Outcome unknown,");
+-  assert.equal(lines[3], "1500003,'@Sam,Park,Refused,'@SUM(A1)");
+-  assert.equal(lines[4], '1500004,Ana,Ruiz,Refused,"Plain, with a comma"', 'an ordinary cell is left as it is');
++  assert.equal(lines[0], 'District/SIS student ID,First name,Last name,Result,Reason,As pasted');
++  // The last column is the line as pasted (added with it): escaped like any other cell.
++  assert.equal(lines[1], `1500001,"'=HYPERLINK(""http://x"",""y"")",Lee,Refused,'=1+1,'=cmd`);
++  assert.equal(lines[2], "1500002,'+Avery,'-Lee,Outcome unknown,,");
++  assert.equal(lines[3], "1500003,'@Sam,Park,Refused,'@SUM(A1),");
++  assert.equal(lines[4], '1500004,Ana,Ruiz,Refused,"Plain, with a comma",', 'an ordinary cell is left as it is');
+   // Through the model: an unknown row carries the "may exist" wording.
+   const rows = previewPastedRoster({ rows: parsePastedRoster('1500005\tAvery\tLee').rows, classId: CLASS.classId, classes: [CLASS], students: [], checkNewStudentAccount });
+   assert.equal(rowsNotCreated(rows, { 'line-1': { state: 'unknown' } })[0].reason, UNKNOWN_OUTCOME_WORDING);
+diff --git a/tests/platform/pastedRosterRun.test.mjs b/tests/platform/pastedRosterRun.test.mjs
+index 5d1e573d1..075140e55 100644
+--- a/tests/platform/pastedRosterRun.test.mjs
++++ b/tests/platform/pastedRosterRun.test.mjs
+@@ -168,7 +168,7 @@ test('mixed: a refusal and an unknown outcome in the middle; later rows are stil
+   );
+   const csv = model.rowsNotCreatedCsv(leftover);
+   assert.equal(csv.split('\r\n').length, 3, 'a header and the two failures');
+-  assert.match(csv, /^District\/SIS student ID,First name,Last name,Result,Reason\r\n1500002,Avery,Lee,Refused,That student ID already exists in MathMaster\.\r\n1500003,Sam,Park,Outcome unknown,/);
++  assert.match(csv, /^District\/SIS student ID,First name,Last name,Result,Reason,As pasted\r\n1500002,Avery,Lee,Refused,That student ID already exists in MathMaster\.,1500002\tAvery\tLee\r\n1500003,Sam,Park,Outcome unknown,.*,1500003\tSam\tPark$/);
+   assert.doesNotMatch(csv, /PIN|passcode|password|token|signInSetupRequired|teacher/i, 'no secret and no field the screen does not show');
+   assert.ok(action(view, 'copy') && action(view, 'download'), 'copy and download are offered');
+ });
+@@ -223,6 +223,11 @@ test('a header in another order: the screen says so, shows no row and offers no
+   assert.equal(action(view, 'review')?.props.disabled, true);
+ });
+ 
++test('a header row that is left out is shown on the screen with its line number', () => {
++  const view = open('Student ID\tFirst name\tLast name\n1500001\tJordan\tWilliams');
++  assert.match(textOf(view.output), /Header row \(line 1\), not sent: Student ID · First name · Last name/);
++});
++
+ test('with no header row, the preview heads its columns with what each is read as', () => {
+   const view = open('1500001\tWilliams\tJordan');
+   const headings = all(view.output, (node) => node.type === 'th').map(textOf);
 -- 
 2.43.0
 

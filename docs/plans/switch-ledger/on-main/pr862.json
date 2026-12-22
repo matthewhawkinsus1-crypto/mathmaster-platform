@@ -1,0 +1,316 @@
+{
+ "about": "ON MAIN SINCE 2026-12-21. The box of every hunk pull request #862 changed (merged as 09b0271d9, its head 8d22f427c), against the main it was merged into (ce4c0e42b): its 44 entries still in the live records on main at 68a1347a1, moved here byte for byte on 2026-12-22. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "8d22f427c",
+ "base": "ce4c0e42b",
+ "files": {
+  "functions/authoringFunctions.js": [
+   {
+    "key": "27fe16c3236cda44",
+    "at": "+346,0",
+    "box": "a",
+    "what": "the audit record (assignmentAiAudit) no longer carries the teacher's email, only the account id; the owner's yes of 2026-12-19 (the proposal's 0.1 finding 2); nothing reads the field; assignmentAiMetering.test.mjs, districtWrappedEntry.test.mjs"
+   },
+   {
+    "key": "730e77468265ec01",
+    "at": "+294,2",
+    "box": "a",
+    "what": "Metering of the existing AI callables against the district's budget (lib/aiSpend.js): the platform kill switch is read first (absent: allowed), the most a request can cost is reserved and settled to the provider's usage with one ledger line; a district with no budget document is metered and never refused, so today's district sees no change; a budget the owner sets is kept; the owner's yes of 2026-12-19; assignmentAiMetering.test.mjs"
+   },
+   {
+    "key": "8ce859cd8c857bf2",
+    "at": "+10",
+    "box": "c",
+    "what": "an import line: the spend helper for the metering, or one name fewer (callerEmail is no longer used here); the names only"
+   },
+   {
+    "key": "93bdde64f7d6a6f9",
+    "at": "+336,4",
+    "box": "a",
+    "what": "Metering of the existing AI callables against the district's budget (lib/aiSpend.js): the platform kill switch is read first (absent: allowed), the most a request can cost is reserved and settled to the provider's usage with one ledger line; a district with no budget document is metered and never refused, so today's district sees no change; a budget the owner sets is kept; the owner's yes of 2026-12-19; assignmentAiMetering.test.mjs"
+   },
+   {
+    "key": "9671af0e114b657a",
+    "at": "+318,0",
+    "box": "a",
+    "what": "the audit record (assignmentAiAudit) no longer carries the teacher's email, only the account id; the owner's yes of 2026-12-19 (the proposal's 0.1 finding 2); nothing reads the field; assignmentAiMetering.test.mjs, districtWrappedEntry.test.mjs"
+   },
+   {
+    "key": "c89bfc24129f6690",
+    "at": "+297,9",
+    "box": "a",
+    "what": "Metering of the existing AI callables against the district's budget (lib/aiSpend.js): the platform kill switch is read first (absent: allowed), the most a request can cost is reserved and settled to the provider's usage with one ledger line; a district with no budget document is metered and never refused, so today's district sees no change; a budget the owner sets is kept; the owner's yes of 2026-12-19; assignmentAiMetering.test.mjs"
+   },
+   {
+    "key": "ce135e4eee3e10b0",
+    "at": "+325,5",
+    "box": "a",
+    "what": "Metering of the existing AI callables against the district's budget (lib/aiSpend.js): the platform kill switch is read first (absent: allowed), the most a request can cost is reserved and settled to the provider's usage the moment it answers (tried twice) with one ledger line; a district with no budget document is metered and never refused, so today's district sees no change; a budget the owner sets is kept; the owner's yes of 2026-12-19; assignmentAiMetering.test.mjs"
+   },
+   {
+    "key": "ea3174a980e05e00",
+    "at": "+242,36",
+    "box": "a",
+    "what": "Metering of the existing AI callables against the district's budget (lib/aiSpend.js): the platform kill switch is read first (absent: allowed), the most a request can cost is reserved and settled to the provider's usage the moment it answers (tried twice) with one ledger line; a district with no budget document is metered and never refused, so today's district sees no change; a budget the owner sets is kept; the owner's yes of 2026-12-19; assignmentAiMetering.test.mjs"
+   }
+  ],
+  "functions/entry.js": [
+   {
+    "key": "0ef91f36f393206d",
+    "at": "+309,0",
+    "box": "a",
+    "what": "the audit record (assignmentAiAudit) no longer carries the teacher's email, only the account id; the owner's yes of 2026-12-19 (the proposal's 0.1 finding 2); nothing reads the field; assignmentAiMetering.test.mjs, districtWrappedEntry.test.mjs"
+   },
+   {
+    "key": "11c84b651ebd1038",
+    "at": "+205,0",
+    "box": "a",
+    "what": "the audit record (assignmentAiAudit) no longer carries the teacher's email, only the account id; the owner's yes of 2026-12-19 (the proposal's 0.1 finding 2); nothing reads the field; assignmentAiMetering.test.mjs, districtWrappedEntry.test.mjs"
+   },
+   {
+    "key": "c247c5e4ca93af8c",
+    "at": "+182",
+    "box": "c",
+    "what": "an import line: the spend helper for the metering, or one name fewer (callerEmail is no longer used here); the names only"
+   },
+   {
+    "key": "e493edf244d70a2c",
+    "at": "+249,0",
+    "box": "a",
+    "what": "the audit record (assignmentAiAudit) no longer carries the teacher's email, only the account id; the owner's yes of 2026-12-19 (the proposal's 0.1 finding 2); nothing reads the field; assignmentAiMetering.test.mjs, districtWrappedEntry.test.mjs"
+   }
+  ],
+  "functions/index.js": [
+   {
+    "key": "90d42611ad83e751",
+    "at": "+82",
+    "box": "c",
+    "what": "loads the new domain module lessonImportFunctions: three functions that exist for every district; with aiLessonImport off (as shipped) startLessonImport refuses before reading, discardLessonImport finds nothing (no import can exist), the daily purge reads an empty collection and writes nothing; no other function's load changes"
+   }
+  ],
+  "functions/lessonImportFunctions.js": [
+   {
+    "key": "4ae73ae747bd595a",
+    "at": "+1,114 (added)",
+    "box": "c",
+    "what": "Create from my lesson, patches A and B: startLessonImport and draftAssignmentFromLesson (behind aiLessonImport, off for every district; the draft may run 540 s, one request at a time per instance because its PDF read can use 384 MB), discardLessonImport and purgeExpiredLessonImports (deliberately not behind it: a district must be able to delete what it holds); off, nothing is read or written but one empty query a day per district"
+   }
+  ],
+  "functions/lib/aiSpend.js": [
+   {
+    "key": "b852cff2633b6d56",
+    "at": "+1,153 (added)",
+    "box": "c",
+    "what": "the district's budget may be metered without being enforced (enforce whenSet), for the existing AI callables; Create from my lesson still enforces the default; the kill switch, the budget reads and reserve-then-settle as before; assignmentAiMetering.test.mjs, lessonImportFunctions.test.mjs"
+   }
+  ],
+  "functions/lib/assignmentAi.js": [
+   {
+    "key": "e21cacc5fcf03fef",
+    "at": "+603",
+    "box": "c",
+    "what": "exports requestOpenAi, the provider call it already made, so the lesson draft's client can use it; nothing in the existing functions changes"
+   }
+  ],
+  "functions/lib/lessonDraftRun.js": [
+   {
+    "key": "5d3b0f8ebedf0110",
+    "at": "+1,166 (added)",
+    "box": "b",
+    "what": "the one pass that makes a draft from an uploaded lesson, including taking again a claim whose process died and giving back what it held: reached only by draftAssignmentFromLesson, behind aiLessonImport (off for every district); nothing calls it as shipped; tests/platform/lessonDraftFunction.test.mjs, tests/integration/lessonImport"
+   }
+  ],
+  "functions/lib/lessonImportFiles.js": [
+   {
+    "key": "a2700625bb2f9672",
+    "at": "+1,48 (added)",
+    "box": "b",
+    "what": "the Cloud Storage operations a lesson import needs (sign an upload URL, ask a size, read and delete one object); the storage SDK is loaded only when one runs, so no other function's load changes"
+   }
+  ],
+  "functions/lib/lessonImportStore.js": [
+   {
+    "key": "46fbb04a590075d7",
+    "at": "+1,136 (added)",
+    "box": "b",
+    "what": "a lesson import's records: start (behind aiLessonImport), discard and purge (found nothing while the switch has always been off); lessonImportFunctions.test.mjs, tests/integration/lessonImport"
+   }
+  ],
+  "functions/lib/lessonModelClient.js": [
+   {
+    "key": "c2c91ed6ff5aff07",
+    "at": "+1,59 (added)",
+    "box": "b",
+    "what": "the one injected function through which the model is asked (the default calls today's provider with today's key, each request cut off at the policy's time); reached only by draftAssignmentFromLesson, behind aiLessonImport (off for every district); nothing calls it as shipped; every test stands it in"
+   }
+  ],
+  "functions/lib/lessonPdfText.js": [
+   {
+    "key": "b32112bd00fdd3dd",
+    "at": "+1,267 (added)",
+    "box": "b",
+    "what": "reads a teacher's PDF on the server, in two layers: every stream is decided before anything is loaded (read the way the library reads it; a single FlateDecode inflated under a limit; chains and other expanding filters refused), then the read itself runs in a child process killed at a memory ceiling (384 MB) and a time limit, so a file that gets past the first layer still cannot take the function down; pdfjs-dist is loaded only in the child; reached only by draftAssignmentFromLesson, behind aiLessonImport (off for every district); tests/platform/lessonPdfText.test.mjs"
+   }
+  ],
+  "functions/lib/lessonPdfWorker.js": [
+   {
+    "key": "8abe7df2f3c7585a",
+    "at": "+1,26 (added)",
+    "box": "b",
+    "what": "the child process that reads a lesson PDF: bytes in on its standard input, one marked line of JSON out, started with a bare environment; started only by lib/lessonPdfText.js for a draft; reached only by draftAssignmentFromLesson, behind aiLessonImport (off for every district); tests/platform/lessonPdfText.test.mjs"
+   }
+  ],
+  "functions/package-lock.json": [
+   {
+    "key": "4cf2195a2bbfb531",
+    "at": "+12,2",
+    "box": "b",
+    "what": "pdfjs-dist 4.10.38 (Apache-2.0) and its dependencies, added for lessonPdfText.js alone; no other module imports them"
+   },
+   {
+    "key": "7f6255301af483ad",
+    "at": "+2425,12",
+    "box": "b",
+    "what": "pdfjs-dist 4.10.38 (Apache-2.0) and its dependencies, added for lessonPdfText.js alone; no other module imports them"
+   },
+   {
+    "key": "fb479651b4e24880",
+    "at": "+259,250",
+    "box": "b",
+    "what": "pdfjs-dist 4.10.38 (Apache-2.0) and its dependencies, added for lessonPdfText.js alone; no other module imports them"
+   }
+  ],
+  "functions/package.json": [
+   {
+    "key": "e821871350c3e93f",
+    "at": "+20,2",
+    "box": "b",
+    "what": "the dependency pdfjs-dist, pinned to the exact version 4.10.38, used only by lib/lessonPdfText.js"
+   }
+  ],
+  "functions/shared/aiLessonImportPolicy.mjs": [
+   {
+    "key": "96eadda67903e2b9",
+    "at": "+1,122 (added)",
+    "box": "b",
+    "what": "the limits, checks, prices and times of Create from my lesson as data; used only by the code behind aiLessonImport"
+   }
+  ],
+  "functions/shared/districtFeatureGate.mjs": [
+   {
+    "key": "346abb1b376d3025",
+    "at": "+81,3",
+    "box": "c",
+    "what": "the gate reads a server-only switch (aiLessonImport) as on only when a profile says true; every switch in the browser's table is read exactly as before; draftAssignmentFromLesson joins startLessonImport under it (districtFeatureGate.test.mjs, tx-desoto is off for it)"
+   },
+   {
+    "key": "364f75c77f14d69f",
+    "at": "+154",
+    "box": "c",
+    "what": "the gate reads a server-only switch (aiLessonImport) as on only when a profile says true; every switch in the browser's table is read exactly as before (districtFeatureGate.test.mjs, tx-desoto is off for it)"
+   },
+   {
+    "key": "9b7cb06c3484578b",
+    "at": "+32",
+    "box": "c",
+    "what": "the gate reads a server-only switch (aiLessonImport) as on only when a profile says true; every switch in the browser's table is read exactly as before (districtFeatureGate.test.mjs, tx-desoto is off for it)"
+   },
+   {
+    "key": "ba74aa36a7fa610e",
+    "at": "+89,2",
+    "box": "c",
+    "what": "the gate reads a server-only switch (aiLessonImport) as on only when a profile says true; every switch in the browser's table is read exactly as before (districtFeatureGate.test.mjs, tx-desoto is off for it)"
+   },
+   {
+    "key": "d1ca66e05caa0dd2",
+    "at": "+139,4",
+    "box": "c",
+    "what": "the gate reads a server-only switch (aiLessonImport) as on only when a profile says true; every switch in the browser's table is read exactly as before (districtFeatureGate.test.mjs, tx-desoto is off for it)"
+   }
+  ],
+  "functions/shared/districtProfile.mjs": [
+   {
+    "key": "06cb33bff6061ace",
+    "at": "+120,2",
+    "box": "c",
+    "what": "a profile accepts and defaults off the server-only switches; a stored record that names none stays valid and reads them off (districtProfile.test.mjs); every existing switch unchanged"
+   },
+   {
+    "key": "1c0c4ba764877ebc",
+    "at": "+365",
+    "box": "c",
+    "what": "a profile accepts and defaults off the server-only switches; a stored record that names none stays valid and reads them off (districtProfile.test.mjs); every existing switch unchanged"
+   },
+   {
+    "key": "22cf2ab0d4c5217a",
+    "at": "+294,4",
+    "box": "c",
+    "what": "a profile accepts and defaults off the server-only switches; a stored record that names none stays valid and reads them off (districtProfile.test.mjs); every existing switch unchanged"
+   },
+   {
+    "key": "f58f733702d03bc8",
+    "at": "+31",
+    "box": "c",
+    "what": "a profile accepts and defaults off the server-only switches; a stored record that names none stays valid and reads them off (districtProfile.test.mjs); every existing switch unchanged"
+   }
+  ],
+  "functions/shared/districtRecord.mjs": [
+   {
+    "key": "03438f22017b8ecc",
+    "at": "+105,7",
+    "box": "c",
+    "what": "a record writes a server-only switch only when it is on; with none on (every district today) the record is the same keys as before"
+   },
+   {
+    "key": "6384712c81fdf7aa",
+    "at": "+35,2",
+    "box": "c",
+    "what": "imports the server-only switch ids so a record may carry them"
+   },
+   {
+    "key": "72fa7e1cc4c1bb79",
+    "at": "+158",
+    "box": "c",
+    "what": "a record accepts a server-only switch id as a known feature; an unknown id is still refused (districtRecord.test.mjs)"
+   },
+   {
+    "key": "a9ef7a63547c7212",
+    "at": "+162",
+    "box": "c",
+    "what": "a stored server-only switch must be true or false, as every other; one the record leaves out reads off (districtRecord.test.mjs)"
+   }
+  ],
+  "functions/shared/districtServerFeatures.mjs": [
+   {
+    "key": "2209a6d973615fd8",
+    "at": "+1,20 (added)",
+    "box": "c",
+    "what": "declares aiLessonImport, a switch only the server reads (so nothing is added to the browser's first load), off for every district"
+   }
+  ],
+  "functions/shared/lessonDraft.mjs": [
+   {
+    "key": "1e651b6e376b091f",
+    "at": "+1,130 (added)",
+    "box": "b",
+    "what": "the draft's instructions, strict schema, request and checks; reached only by draftAssignmentFromLesson, behind aiLessonImport (off for every district); nothing calls it as shipped"
+   }
+  ],
+  "functions/shared/lessonKeyChecks.mjs": [
+   {
+    "key": "ea6db6ced09a1aa1",
+    "at": "+1,143 (added)",
+    "box": "b",
+    "what": "the math engine's check of a drafted key for solve-an-equation and solve-a-linear-system, through the hardened mathjs instance; reached only by draftAssignmentFromLesson, behind aiLessonImport (off for every district); nothing calls it as shipped"
+   }
+  ],
+  "functions/shared/lessonRedaction.mjs": [
+   {
+    "key": "e9b8698557e08970",
+    "at": "+1,39 (added)",
+    "box": "b",
+    "what": "what is taken out of a lesson's text before any of it leaves MathMaster; reached only by draftAssignmentFromLesson, behind aiLessonImport (off for every district); nothing calls it as shipped"
+   }
+  ]
+ }
+}
