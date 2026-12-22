@@ -6,6 +6,7 @@ Each patch is cut alone on `main`, except FORM-RULES, PATH-SHAPE-GUARD and the t
 
 | Patch | Base | Commit (work branch head) | Tree | sha256 of the patch |
 | --- | --- | --- | --- | --- |
+| `LIVE-CHALLENGE-LEVEL-NOT-ASKED.patch`: a round's seed chooses the version, not always the easiest. **NOT READY, full suite to run. Needs the owner's yes: it is visible in Live Challenge** | main `d542afea7` | `7b1606666` | `1cd827190` | `a579eceb17d2455edac6c0fc6de73810f9696f5c331855f347457d0909905597` |
 | `SIMILAR-PROBLEM-AVOIDS-ANSWER-FRACTION.patch`: **NOT READY, full suite running.** The guard that picks a worked example also avoids an answer's simplest fraction; goes before the regression patch | main `d542afea7` | `2eb03b5d8` | `8c313e82f` | `11dff8c75780bd90503bed1f8415ece108da3dd95375a5dbde25126acf7b1a6b` |
 | `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch`: the unit test takes 9(1 + √3)/2 beside (9 + 9√3)/2, only over a denominator. **The only cut** (owner, Q152 and Q161); every gate finished | main `0bf98dfbd` | `46a426893` | `b6855dd67`; `1fae16845` on `c874fbe1d` | `ddd53469213270466bf09906bbabb8481cb795f3d6fb38364f12f5f6654f0a63` |
 | ~~`SECURE-TEST-FACTORED-FORM-ACCEPTED.with-no-denominator.patch`~~ | **WITHDRAWN.** The owner answered no (Q161): 2(1 + √3) stays refused. Do not take | | | |
@@ -63,6 +64,30 @@ Both are data only: `scripts/content/algebra2HonorsPolyRadicalsTest/radicalFamil
 ## The December 22 patches together
 
 Keys, then stacked regression, then the default secure-test cut apply unchanged: tree `4a7a4b749` on main `30508f5c2`, `6cdcd3e69` on `dd63511ff`. Trees on `30508f5c2`: keys `c990f9764`; regression alone `9b8be1f04`; keys then stacked regression `0d9831339`.
+
+## Tool questions that show and grade a built-in sample (the integrator's finding, 22 December)
+
+A tool question whose numbers sit under a field the platform does not read shows, and grades, the tool's sample problem. I issued every tool question in the Path banks and the secure tests through the server, with and without its data: **164 versions in 123 families, none falls back on a sample.** In six, the tool's data is the same in every draw; I read all six, and the prompt states exactly that data. What each patch touches:
+
+| Patch | Tool questions touched |
+| --- | --- |
+| Keys | 0 |
+| Regression tolerance | 4 families (Data Modeling Lab), all carry their data under the field the tool reads |
+| Secure test, factored form | 0 |
+| Similar problem | 0, no question changes |
+| Live Challenge | 0 changed. More versions can now be drawn; those in the scan all carry their data |
+
+Lesson files were not scanned for it.
+
+## LIVE-CHALLENGE-LEVEL-NOT-ASKED.patch
+
+The patch's own page has the owner's part, the two questions left out of rounds, and the operator's check before the deploy: `docs/plans/switch-ledger/notes/live-challenge-level-not-asked.md`.
+
+- **Files:** `functions/shared/pathQuestionGeneration.mjs` (the level fix), `functions/shared/liveChallengeDraw.mjs` (new), `functions/liveChallengeFunctions.js` (its four draws share one function) and `functions/testCycleFunctions.js` (the exam simulation names the lowest level). No callable is added or renamed.
+- **Changed from the plan:** a version a round cannot present is taken out *before* the seed chooses, not swapped after. The seed alone still decides, and no family without such a version draws differently because of it.
+- **Tests:** `tests/platform/liveChallengeVersionDraw.test.mjs` (7) and, through the four callables on the emulator, `tests/integration/liveChallengeVersionDraw.test.mjs` (4). On main's code the first test of each is red. Seven mutations, all caught.
+- **My Math Path:** 600 draws with a level are pinned to main's by hash. "With no level" does not arise there: a test shows it always names one.
+- **Gates so far:** ledger exit 0 (9 hunks: 2 box (a), 1 (c), 6 (d)); the Live Challenge emulator suites 198 of 198. Lint, build, first load and the full suite are still to run.
 
 ## The two Path bank patches (the lanes lead's order, 2026-12-22 11:46 UTC)
 

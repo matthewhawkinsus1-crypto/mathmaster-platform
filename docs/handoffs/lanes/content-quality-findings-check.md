@@ -260,3 +260,7 @@ Found while drawing the banks (`variant-choice.mjs`, exit 0). When no level is a
 - **180 of the 187 families with two or more versions always give the same one**, and it always has the lowest difficulty: 89 of 90 in Algebra I, 91 of 97 in Algebra II.
 - The callers with no level are Live Challenge's four (`functions/liveChallengeFunctions.js:665`, `:1443`, `:3803`, `:4093`) and the exam simulation (`functions/testCycleFunctions.js:644`). The exam banks have no such families, so only Live Challenge is affected.
 - **Code, one line:** read null and undefined as "no preference". I have changed nothing.
+
+## Tool questions that show a built-in sample (checked 22 December)
+
+The integrator's side found that a tool question whose numbers sit under a field the platform does not read is shown and graded as the tool's sample problem. I checked every tool question in the Path banks and secure tests on main `d542afea7` with the bank patches on: 164 versions in 123 families, **no ids to list**. Lesson files were not checked for it.

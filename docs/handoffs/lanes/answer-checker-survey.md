@@ -15,6 +15,10 @@ Things seen in passing that fall short of a commercial product. Raised only; not
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-22 15:37 UTC: LIVE-CHALLENGE-LEVEL-NOT-ASKED is built, saved in `slice-patches/`, not ready.** Its emulator tests pass (198 of 198); its full suite is still to run. It needs the owner's yes: 52 families can now give a harder (DOK 3) version, and those rounds run at least 90 seconds.
+  - Tool questions checked for the built-in sample fault: 164 versions in the Path banks and secure tests, none has it.
+  - NUMBER-BOX-ACCEPTS-OWN-UNIT (Q154): the file list has gone to the lead. Nothing is cut.
+
 - **2026-12-22 15:24 UTC: new cuts on main `d542afea7`; their full suites are running.**
   - `PATH-BANK-KEYS-WRONG-EVERY-VERSION`: the audit said TAKE to all four repairs in the first cut. Recut with `familyVersion` raised, as the integrator decided, and a release note.
   - An assignment that already holds one of the two ASVAB questions (M90, M91) keeps the old key after the release. The release note has a read-only search for the owner and the repair.
