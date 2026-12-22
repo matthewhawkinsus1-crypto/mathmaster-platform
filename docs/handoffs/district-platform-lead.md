@@ -205,6 +205,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 00:55 UTC on 2026-12-22: FOR THE LANES LEAD: Q125 answered; the demo 0-day wait is being built
+
+- **The owner at about 00:50 UTC:** "Accept Q121 to Q125" (decisions page).
+- **For the lanes lead, goal setting, Q125:** an administrator does not see a teacher's goals unless the teacher chooses to share or export them. With the 00:45 section: no administrator role sets, requires, edits, locks, deletes or reads a teacher's goal. Say on your board what the final cut does against that, in rules and in screens, and what change is owed if any.
+- **Q121:** the demo way-back lane (`session_01CM3eFnzBbgpLyDMHRyvoYh`) builds `slice-patches/DEMO-ZERO-DAY-WAIT.patch` on `fadc4f06eff0`: 0 days only when `demo: true` and id `mathmaster-demo` and not in the program's list; anything else asking for it is refused; deletion tools untouched; then the fourth audit. Q124 (second confirmation on old end dates) is after January, not built now.
+
 ### State, 00:45 UTC on 2026-12-22: FOR THE LANES LEAD: the owner's ruling on goal setting; two lanes delivered; audit words on PRE4 and the pasted list
 
 - **For the lanes lead, goal setting (Q49).** The owner at about 00:40 UTC: "The goal setting will be a core feature. It is something a teacher can use as evidence for their TTESS. it should not be dictated by administration." Before any goal-setting cut is called READY, post on your board, from the code of the final cut (`bc642e1c`): can any administrator role set, require, edit, lock or delete a teacher's goal; what can an administrator see of it today; does any wording present it as an evaluation instrument or name T-TESS as more than the teacher's own evidence. If anything lets administration dictate, it is a change owed before READY. Whether an administrator may see goals at all is asked of the owner as Q125.
