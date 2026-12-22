@@ -42,7 +42,7 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 **FOUND: E2 already draws that box, with no sentence beside it,** neither the old one nor this. `src/components/student/goals/MyGoalPanel.jsx:248`, step 3, "Why this matters to me (you can leave this empty)". The design asked for a line there; E2 left it out and its record does not say so.
 No student can meet it: the box needs goals on and also `studentGoalOwnWords`, which is off until the data agreement (Q128).
 
-**So it belongs to the January restack of E2, not to S2** (this lane's reading; the lanes lead rules). A fifth thing for that list:
+**So it belongs to the January restack of E2, not to S2** (ruled by the lanes lead, 22:46 UTC; no patch before then). A fifth thing for that list:
 - The sentence, word for word, beside the box and tied to it for a screen reader (`aria-describedby`).
 - A test that pins it, and that no box is ever drawn without it.
 - The same sentence wherever S2 or anything later asks a student to type.
