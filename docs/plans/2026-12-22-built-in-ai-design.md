@@ -1,7 +1,7 @@
 # Built-in AI: a design in three parts
 
 **Design only. Nothing here is built, switched on, merged or released.** Written 22 December 2026 on `main` `d542afea7b2f`.
-The owner approves by number (part A, B or C, and the questions AI-1 to AI-14). Nothing is built before that.
+The owner approves by number (part A, B or C, and the questions AI-3 to AI-14). Nothing is built before that.
 
 This page adds to `docs/plans/2026-12-17-platform-ai-proposal.md` on the district branch (`claude/district-platform-phase2`). Below it is called "the 17 December design". The owner approved its first slices on 19 December. This page does not reopen that approval. It fills the gaps that design left. What exists today is mapped in `docs/handoffs/lanes/built-in-ai-audit.md` (branch `claude/lane-built-in-ai-audit`), called "the audit" below.
 
@@ -17,7 +17,11 @@ If a lesson gives a question's numbers under a name the platform does not know, 
 
 Preflight shows no warning. The same happened with a logarithm question and a parabola question. Lessons pasted in from outside take the same path, so this is not only an AI fault. Nobody has checked whether a lesson already given to students has it: that needs a read of real data, and the owner's yes.
 
-**We recommend fixing this before anything else on this page.** It is slice A1, and question AI-1.
+**This comes before anything else on this page, and another lane is already building it:** `claude/lane-tool-sample-never-graded`. It builds the fix and a read-only tool that counts affected questions. That lane reports 17 of the 93 actions grading a fixed sample, and about 26 more filling in one missing number. Its page is the place to read about this fault. (The branch was not on GitHub yet when this was written.)
+
+This page keeps one general rule, "nothing lost", which that fix should satisfy:
+
+> **Every number and field that the author or the AI wrote is read by the tool that shows it. If one is not read, or one that the tool needs is missing, the lesson is refused with a plain reason. A tool never fills in a value of its own without saying so.**
 
 ## The short answer to your two questions
 
@@ -219,7 +223,7 @@ Small: a few files. Medium: up to about 15 files. Large: more, or touches gradin
 
 | Slice | What it does | Size | Needs |
 | --- | --- | --- | --- |
-| **A1** | **Stop the sample problems.** A question whose numbers are missing or misnamed is refused, in plain words, for AI lessons and pasted lessons alike. With it, a read-only tool that lists affected questions in a lesson file. | Medium | AI-1. Not tied to any AI switch. |
+| **A1** | **Stop the sample problems.** Not designed here. See the lane `claude/lane-tool-sample-never-graded`. Its fix should satisfy the "nothing lost" rule above. | That lane's | Being built there |
 | **A2** | The two alarms that need no new cards: names that no longer exist, and features missing from a list. It starts with a written list of today's gaps. The list may only get shorter. | Small | Approval of A |
 | **A3** | Cards for every action, with examples that are built and graded. Instructions built from cards. Behind `AUTHORING_CARDS`. | Large; can be split by course | A1, A2 |
 | **A4** | Cards for hints, worked examples, Tips, Classwork Notes, moving explanations and the calculator rule. | Medium | A3, and those features on `main` |
@@ -228,12 +232,11 @@ Small: a few files. Medium: up to about 15 files. Large: more, or touches gradin
 
 A1 and A5 are useful even if the AI is never used. They also check the lessons that teachers bring from outside.
 
-**A1 needs care.** A lesson already given to students may hold such a question. Refusing it at the import does not change that lesson. Changing how it is graded would change real grades, so A1 does not do that.
+**One caution for A1.** A lesson already given to students may hold such a question. Changing how it is graded would change real grades, so that is a separate yes from the owner.
 
 ### A9. Questions only the owner can answer
 
-- **AI-1. May slice A1 (stop the sample problems) be built now, ahead of the rest?** *Recommend: yes.* Waits on it: A1, and through it A3 and A5.
-- **AI-2. May someone check, read-only, whether lessons already given to students have this fault?** *Recommend: yes, once A1's tool is ready. You see the list first. Any grade change is a separate yes.* Waits on it: knowing whether any student was marked wrong.
+- **AI-1 and AI-2. Moved.** They asked about fixing the sample problems and looking for lessons already affected. Both are now with the lane `claude/lane-tool-sample-never-graded`. The numbers are kept so that the others do not change. A3 and A5 wait on that fix.
 - **AI-3. Do you approve the rest of part A?** *Recommend: yes. Start with A2.* Waits on it: A2 to A6.
 - **AI-4. May a teacher publish a question we could not check, by pressing "The answer is right"?** *Recommend: yes, one press for each question.* Teachers know the math, and many good questions cannot be solved by an engine. Waits on it: the result screen in A5.
 
@@ -546,26 +549,25 @@ Failed requests cost money too. Today some are recorded as free (the audit, sect
 6. The company named in each district's agreement.
 
 **Questions only the owner can answer**
-- **AI-12. May we turn off the Honors builder now, until it moves to the one company?** *Recommend: yes.* The research calls stopping Google's AI its most urgent finding: high confidence on the words, medium that they cover our account. This builder also skips the "pause all AI" control and the spending meter. Teachers can still build Honors depth by hand or by copy and paste. Waits on it: a small change, which can go before everything except A1.
+- **AI-12. May we turn off the Honors builder now, until it moves to the one company?** *Recommend: yes.* The research calls stopping Google's AI its most urgent finding: high confidence on the words, medium that they cover our account. This builder also skips the "pause all AI" control and the spending meter. Teachers can still build Honors depth by hand or by copy and paste. Waits on it: a small change, which can go before the rest of this page.
 - **AI-13. Is the company account with Anthropic open, and who are the two people?** *Recommend: open it, and tell us only that it exists.* Waits on it: the move to one company, then A6 and B4.
 - **AI-14. What is the most the company will spend on AI in a month?** *Recommend: start with $25 for each district. That is the figure already in the code for the lesson import.* Waits on it: turning any new AI switch on.
 
 ---
 
-## All fourteen questions, in the order that helps most
+## The twelve open questions, in the order that helps most
 
 | First | Then | Can wait |
 | --- | --- | --- |
-| **AI-1** stop the sample problems | **AI-3** the rest of part A | **AI-4** publish an unchecked question |
-| **AI-2** look for lessons already affected | **AI-5** guides first | **AI-6** who checks guides |
-| **AI-12** turn off the Honors builder | **AI-8** student help written ahead only | **AI-7** typed help questions |
-| **AI-13** the company account | **AI-10** by-hand limits | **AI-9**, **AI-11**, **AI-14** |
+| **AI-12** turn off the Honors builder | **AI-5** guides first | **AI-4** publish an unchecked question |
+| **AI-3** part A | **AI-8** student help written ahead only | **AI-6** who checks guides |
+| **AI-13** the company account | **AI-10** by-hand limits | **AI-7**, **AI-9**, **AI-11**, **AI-14** |
 
 ## Polish notes
 
 Things we passed that fall short of a product a district pays for. Raised only. Nothing was changed.
 
-1. **A right answer marked wrong**, by a hidden sample problem (top of this page). This is a fault, not polish.
+1. **A right answer marked wrong**, by a hidden sample problem (top of this page). This is a fault, not polish. It is being fixed in its own lane.
 2. **The Honors builder ignores "pause all AI"** and the spending meter.
 3. **A teacher can be shown** "Set OPENAI_API_KEY in Firebase Secret Manager and redeploy authorAssignmentWithAI." A teacher can do nothing with that.
 4. **When our AI fails, the message sends the teacher to an outside AI.** We cannot see or limit what they paste there.

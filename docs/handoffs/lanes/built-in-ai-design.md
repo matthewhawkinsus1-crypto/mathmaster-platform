@@ -5,13 +5,13 @@ Design only. No product code was changed. Nothing was merged, deployed, switched
 
 ## What this lane made
 
-`docs/plans/2026-12-22-built-in-ai-design.md`: A, the AI stays current by itself; B, a help assistant for teachers; C, help for students; one page on the company account; fourteen numbered questions (AI-1 to AI-14); polish notes.
+`docs/plans/2026-12-22-built-in-ai-design.md`: A, the AI stays current by itself; B, a help assistant for teachers; C, help for students; one page on the company account; twelve open questions (AI-3 to AI-14; AI-1 and AI-2 moved to the lane below); polish notes.
 
 It builds on `docs/plans/2026-12-17-platform-ai-proposal.md` (district branch), whose first slices the owner approved on 2026-12-19. It does not reopen that approval. The map of today's AI is the audit lane's page, `docs/handoffs/lanes/built-in-ai-audit.md` on `claude/lane-built-in-ai-audit`. It is not repeated here.
 
 ## What the next person must know
 
-- **The most important item is a fault, not a design:** some tools fall back to a built-in sample problem when their data is missing or misnamed, and grade that. The audit lane found it; this lane ran its `wrong-problem.mjs` again and got the same three wrong grades (factoring, logarithm, parabola). Slice A1, question AI-1.
+- **The most important item is a fault, not a design:** some tools fall back to a built-in sample problem when their data is missing or misnamed, and grade that. The audit lane found it; this lane ran its `wrong-problem.mjs` again and got the same three wrong grades (factoring, logarithm, parabola). **The lane `claude/lane-tool-sample-never-graded` is building the fix and the read-only count.** Do not design it here. This page keeps only the general rule, "nothing lost", for that fix to satisfy.
 - **An answer-key check cannot see that fault.** It would read the sample's key and pass it. A3 therefore has a separate step, "Nothing lost", which must come first.
 - The lead's answer ("do not train; feed it the current lists") holds, with four corrections written on the page.
 - Do not demand that every question type is named in the contract. `aiAuthoringTextCurrency.test.mjs` forbids that on purpose. Ask whether each type is reached by an action.
@@ -42,4 +42,4 @@ The repository's document tests (171 files that name `docs/handoffs` or `docs/pl
 
 ## Waiting on the owner
 
-AI-1, AI-2 and AI-12 first. No slice may start before the question named beside it is answered.
+AI-12, AI-3 and AI-13 first. No slice may start before the question named beside it is answered.
