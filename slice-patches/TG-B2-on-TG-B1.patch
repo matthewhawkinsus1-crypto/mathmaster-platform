@@ -1,14 +1,25 @@
-From cc5657052bc4368a7fcb4c9b7f3b69d80a246092 Mon Sep 17 00:00:00 2001
+From 798842ced192faf3af2f98be4c0d4dba202c6855 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 16:11:00 +0000
-Subject: [PATCH 1/3] Teacher guides B2: the help button, its panel, a search
- with no AI, and guides in Find, behind the same switch
+Date: Tue, 22 Dec 2026 16:39:21 +0000
+Subject: [PATCH] Teacher guides B2: the help button, its panel, a search with
+ no AI, and guides in Find, behind the same switch
 
 Claude-Session: https://claude.ai/code/session_01CM3eFk4uYHp6hsu1wYKnym
 ---
+ .../switch-ledger/notes/teacher-guides.md     |  17 ++
+ .../teacher/TeacherQuickSearch.jsx.json       |   8 +
+ .../teacher/guides/TeacherHelp.jsx.json       |   3 +
+ .../teacher/guides/TeacherHelpPanel.jsx.json  |   3 +
+ .../teacher/guides/guidePictures.js.json      |   3 +
+ .../teacher/guides/openHelp.js.json           |   3 +
+ .../teacher/guides/teacherHelp.css.json       |   3 +
+ .../teacher/guides/useGuidesInFind.js.json    |   3 +
+ .../teacher/next/TeacherTopBar.jsx.json       |   6 +
+ .../teacher/guides/guideSearch.js.json        |   3 +
+ .../teacher/guides/teacherWords.js.json       |   3 +
  src/components/teacher/TeacherQuickSearch.jsx |  16 +-
  src/components/teacher/guides/TeacherHelp.jsx |  64 ++++++++
- .../teacher/guides/TeacherHelpPanel.jsx       | 115 +++++++++++++
+ .../teacher/guides/TeacherHelpPanel.jsx       | 114 +++++++++++++
  .../teacher/guides/guidePictures.js           |   8 +
  src/components/teacher/guides/openHelp.js     |   7 +
  src/components/teacher/guides/teacherHelp.css |  50 ++++++
@@ -18,9 +29,19 @@ Claude-Session: https://claude.ai/code/session_01CM3eFk4uYHp6hsu1wYKnym
  src/platform/teacher/guides/teacherWords.js   |  81 ++++++++++
  tests/browser/teacherGuides/panel.mjs         | 145 +++++++++++++++++
  .../fixtures/teacherGuideQuestions.json       | 152 ++++++++++++++++++
- tests/platform/teacherGuideSearch.test.mjs    |  95 +++++++++++
- tests/platform/teacherGuides.test.mjs         |  30 +++-
- 14 files changed, 923 insertions(+), 7 deletions(-)
+ tests/platform/teacherGuideSearch.test.mjs    | 100 ++++++++++++
+ tests/platform/teacherGuides.test.mjs         |  34 +++-
+ 25 files changed, 986 insertions(+), 7 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/TeacherQuickSearch.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/guides/TeacherHelp.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/guides/TeacherHelpPanel.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/guides/guidePictures.js.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/guides/openHelp.js.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/guides/teacherHelp.css.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/guides/useGuidesInFind.js.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/guides/guideSearch.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/guides/teacherWords.js.json
  create mode 100644 src/components/teacher/guides/TeacherHelp.jsx
  create mode 100644 src/components/teacher/guides/TeacherHelpPanel.jsx
  create mode 100644 src/components/teacher/guides/guidePictures.js
@@ -33,6 +54,129 @@ Claude-Session: https://claude.ai/code/session_01CM3eFk4uYHp6hsu1wYKnym
  create mode 100644 tests/platform/fixtures/teacherGuideQuestions.json
  create mode 100644 tests/platform/teacherGuideSearch.test.mjs
 
+diff --git a/docs/plans/switch-ledger/notes/teacher-guides.md b/docs/plans/switch-ledger/notes/teacher-guides.md
+index 085a151ed..e97f86abe 100644
+--- a/docs/plans/switch-ledger/notes/teacher-guides.md
++++ b/docs/plans/switch-ledger/notes/teacher-guides.md
+@@ -20,3 +20,20 @@ difference in any of 783 files.
+ 
+ New files only: the guides, their names, the owner's check, the switch and 52
+ pictures. Nothing in the app imports any of them yet.
++
++## Slice B2: every hunk is (b)
++
++- **`src/components/teacher/next/TeacherTopBar.jsx`**: `return (` becomes
++  `const bar = (`, and the one folded return after it. Off, the expression folds
++  to `bar`. A folded `&&` among the bar's children leaves its `false` in the
++  build: tried, do not.
++- **`src/components/teacher/TeacherQuickSearch.jsx`**: a folded statement for the
++  guides' label, the folded results, and two folded tests on a guide result.
++- **New files** under `src/components/teacher/guides/` and
++  `src/platform/teacher/guides/`: reached only from those folds. Off, none is in
++  the build.
++
++`tests/platform/teacherGuides.test.mjs` holds every one of these shapes.
++Switched on, nothing of the guides is fetched until help is opened or something
++is typed in Find (`tests/browser/teacherGuides/panel.mjs`). What is typed goes
++to no address and into no storage (`teacherGuideSearch.test.mjs`, `panel.mjs`).
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TeacherQuickSearch.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeacherQuickSearch.jsx.json
+new file mode 100644
+index 000000000..c3ad0c281
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/TeacherQuickSearch.jsx.json
+@@ -0,0 +1,8 @@
++[
++{"key":"01ed4e8fa74dbbb4","at":"+35,4","box":"b","what":"The teacher help's fold: globalThis.__TEACHER_GUIDES__ is false, so the build keeps only today's branch (two exact builds against main d542afea7, diff -r: no difference). The fold's shape is held by tests/platform/teacherGuides.test.mjs"},
++{"key":"7753df79d55ab5a1","at":"+169","box":"b","what":"The teacher help's fold: globalThis.__TEACHER_GUIDES__ is false, so the build keeps only today's branch (two exact builds against main d542afea7, diff -r: no difference). The fold's shape is held by tests/platform/teacherGuides.test.mjs"},
++{"key":"8ec5345620e49dbe","at":"+89,2","box":"b","what":"The teacher help's fold: globalThis.__TEACHER_GUIDES__ is false, so the build keeps only today's branch (two exact builds against main d542afea7, diff -r: no difference). The fold's shape is held by tests/platform/teacherGuides.test.mjs"},
++{"key":"98fe17d7bf27fe37","at":"+56","box":"b","what":"The teacher help's fold: globalThis.__TEACHER_GUIDES__ is false, so the build keeps only today's branch (two exact builds against main d542afea7, diff -r: no difference). The fold's shape is held by tests/platform/teacherGuides.test.mjs"},
++{"key":"9afd2c3fddeb3d0a","at":"+70,4","box":"b","what":"The teacher help's fold: globalThis.__TEACHER_GUIDES__ is false, so the build keeps only today's branch (two exact builds against main d542afea7, diff -r: no difference). The fold's shape is held by tests/platform/teacherGuides.test.mjs"},
++{"key":"e7d3c1bbd6d9f6ea","at":"+7","box":"b","what":"The teacher help's fold: globalThis.__TEACHER_GUIDES__ is false, so the build keeps only today's branch (two exact builds against main d542afea7, diff -r: no difference). The fold's shape is held by tests/platform/teacherGuides.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/guides/TeacherHelp.jsx.json b/docs/plans/switch-ledger/src/components/teacher/guides/TeacherHelp.jsx.json
+new file mode 100644
+index 000000000..30fc7db9a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/guides/TeacherHelp.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"aff00c8c3c064458","at":"+1,64 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/guides/TeacherHelpPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/guides/TeacherHelpPanel.jsx.json
+new file mode 100644
+index 000000000..a53ca9b4f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/guides/TeacherHelpPanel.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"146d9e8ee144006e","at":"+1,114 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/guides/guidePictures.js.json b/docs/plans/switch-ledger/src/components/teacher/guides/guidePictures.js.json
+new file mode 100644
+index 000000000..93b1f8fbf
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/guides/guidePictures.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d80529fc2b9778eb","at":"+1,8 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/guides/openHelp.js.json b/docs/plans/switch-ledger/src/components/teacher/guides/openHelp.js.json
+new file mode 100644
+index 000000000..5d532ae4b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/guides/openHelp.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c74bc514bc4fe031","at":"+1,7 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/guides/teacherHelp.css.json b/docs/plans/switch-ledger/src/components/teacher/guides/teacherHelp.css.json
+new file mode 100644
+index 000000000..e9b249084
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/guides/teacherHelp.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"6a047fbbea3b8f0b","at":"+1,50 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/guides/useGuidesInFind.js.json b/docs/plans/switch-ledger/src/components/teacher/guides/useGuidesInFind.js.json
+new file mode 100644
+index 000000000..6b16681a5
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/guides/useGuidesInFind.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"491f81d0e005053d","at":"+1,38 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
+new file mode 100644
+index 000000000..86c4a82bf
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"3472682bf4998c8f","at":"+122,5","box":"b","what":"The teacher help's fold: globalThis.__TEACHER_GUIDES__ is false, so the build keeps only today's branch (two exact builds against main d542afea7, diff -r: no difference). The fold's shape is held by tests/platform/teacherGuides.test.mjs"},
++{"key":"503c9e5389cfc469","at":"+15","box":"b","what":"The teacher help's fold: globalThis.__TEACHER_GUIDES__ is false, so the build keeps only today's branch (two exact builds against main d542afea7, diff -r: no difference). The fold's shape is held by tests/platform/teacherGuides.test.mjs"},
++{"key":"5520a2be2260e09e","at":"+22,5","box":"b","what":"The teacher help's fold: globalThis.__TEACHER_GUIDES__ is false, so the build keeps only today's branch (two exact builds against main d542afea7, diff -r: no difference). The fold's shape is held by tests/platform/teacherGuides.test.mjs"},
++{"key":"ccd636cc8f3f424d","at":"+67","box":"b","what":"The teacher help's fold: globalThis.__TEACHER_GUIDES__ is false, so the build keeps only today's branch (two exact builds against main d542afea7, diff -r: no difference). The fold's shape is held by tests/platform/teacherGuides.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/guides/guideSearch.js.json b/docs/plans/switch-ledger/src/platform/teacher/guides/guideSearch.js.json
+new file mode 100644
+index 000000000..db485fbed
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/guides/guideSearch.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"53ab2a2c36d7b8e5","at":"+1,115 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/guides/teacherWords.js.json b/docs/plans/switch-ledger/src/platform/teacher/guides/teacherWords.js.json
+new file mode 100644
+index 000000000..4bdaf32fe
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/guides/teacherWords.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"1c02364a0a11d4f0","at":"+1,81 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"}
++]
 diff --git a/src/components/teacher/TeacherQuickSearch.jsx b/src/components/teacher/TeacherQuickSearch.jsx
 index f33167c93..a99aca993 100644
 --- a/src/components/teacher/TeacherQuickSearch.jsx
@@ -167,10 +311,10 @@ index 000000000..3795c90e7
 +}
 diff --git a/src/components/teacher/guides/TeacherHelpPanel.jsx b/src/components/teacher/guides/TeacherHelpPanel.jsx
 new file mode 100644
-index 000000000..7dcfd38ac
+index 000000000..c6cf2a911
 --- /dev/null
 +++ b/src/components/teacher/guides/TeacherHelpPanel.jsx
-@@ -0,0 +1,115 @@
+@@ -0,0 +1,114 @@
 +/*
 + * HELP: the guides and a plain search over them. No AI, and nothing typed here
 + * leaves the computer (platform/teacher/guides/guideSearch.js).
@@ -285,7 +429,6 @@ index 000000000..7dcfd38ac
 +    </aside>
 +  );
 +}
-+
 diff --git a/src/components/teacher/guides/guidePictures.js b/src/components/teacher/guides/guidePictures.js
 new file mode 100644
 index 000000000..644a80322
@@ -579,7 +722,7 @@ index 000000000..ed77d958b
 +};
 diff --git a/src/platform/teacher/guides/teacherWords.js b/src/platform/teacher/guides/teacherWords.js
 new file mode 100644
-index 000000000..517324e52
+index 000000000..a92bac762
 --- /dev/null
 +++ b/src/platform/teacher/guides/teacherWords.js
 @@ -0,0 +1,81 @@
@@ -623,7 +766,7 @@ index 000000000..517324e52
 +    not: ['already', 'print', 'saved', 'up a test', 'make up', 'excuse', 'library', 'grades', 'parent', 'last year'],
 +  },
 +  'dol-open-close': {
-+    sure: ['open dol', 'dol open', 'reopen', 'open back up', 'open again', 'open it again', 'start dol', 'start the dol', 'close dol', 'stop dol', 'end dol', 'unlock', 'dol early', 'let them do the dol', 'do the dol', 'dol now', 'dol locked', 'dol closed', 'dol close', 'dol another day', 'dol tomorrow', 'dol later', 'move dol', 'push dol', 'dol to friday', 'dol yesterday', 'did not get to the dol', 'ran out of time', 'more minutes', 'add minutes', 'timer', 'fire drill', 'dol time', 'more time on the dol', 'finish the dol', 'missed the dol', 'dol end', 'cancel dol', 'skip dol', 'no time for the dol', 'dol before', 'dol restart', 'lockdown', 'shut off', 'shut it off', 'turn off', 'lock dol', 'lock it', 'done with dol', 'stop working', 'changing answers', 'end it', 'cut it off'],
++    sure: ['take the dol', 'needs to take the dol', 'open dol', 'dol open', 'reopen', 'open back up', 'open again', 'open it again', 'start dol', 'start the dol', 'close dol', 'stop dol', 'end dol', 'unlock', 'dol early', 'let them do the dol', 'do the dol', 'dol now', 'dol locked', 'dol closed', 'dol close', 'dol another day', 'dol tomorrow', 'dol later', 'move dol', 'push dol', 'dol to friday', 'dol yesterday', 'did not get to the dol', 'ran out of time', 'more minutes', 'add minutes', 'timer', 'fire drill', 'dol time', 'more time on the dol', 'finish the dol', 'missed the dol', 'dol end', 'cancel dol', 'skip dol', 'no time for the dol', 'dol before', 'dol restart', 'lockdown', 'shut off', 'shut it off', 'turn off', 'lock dol', 'lock it', 'done with dol', 'stop working', 'changing answers', 'end it', 'cut it off'],
 +    maybe: ['dol', 'open', 'close', 'before the bell', 'early', 'ended', 'minutes', 'today'],
 +    not: ['print', 'attempt', 'shot', 'chance', 'never opens', 'by itself', 'schedule', 'retake', 'redo', 'try', 'grade', 'weakest', 'report', 'late work', 'paper'],
 +  },
@@ -660,7 +803,7 @@ index 000000000..517324e52
 +  'print', 'printer', 'printed', 'excuse', 'excused', 'exempt', 'exempted', 'drop the grade', 'not count',
 +  'fix the grade', 'fix her grade', 'fix his grade', 'change a grade', 'change the grade', 'override', 'marked wrong', 'marked her answer wrong', 'marked his answer wrong', 'answer wrong', 'curve', 'regrade',
 +  'weakest', 'which teks', 'mastery', 'standards report', 'teks report',
-+  'add a student', 'student to my roster', 'not on my roster', 'is not on there', 'remove a student', 'delete a student', 'moved from', 'switched class', 'change class', 'switch him', 'switch her', 'transfer student', 'new class',
++  'add a student', 'student to my roster', 'not on my roster', 'is not on there', 'remove a student', 'delete a student', 'moved from', 'move a student', 'move him to', 'move her to', 'student to another period', 'switched class', 'change class', 'switch him', 'switch her', 'transfer student', 'new class',
 +  'dark mode', 'font', 'my own password', 'my password', 'my account', 'my teacher account', 'log in myself', 'google classroom', 'live challenge', 'play a game', 'review game', 'leaderboard', 'cheating', 'copied', 'tardy', 'dress code', 'discipline', 'referral', 'phone out',
 +  'take attendance', 'mark absent', 'faculty', 'staar practice', 'staar results', 'staar review', 'staar scores', 'tsia', 'sat test', 'act test', 'sat practice', 'act practice', 'retest on the test', 'test retest', 'retest day', 'test corrections', 'seating chart', 'substitute login', 'co teacher', 'delete an assignment', 'delete a lesson', 'archive', 'spanish', 'translate', 'weekly path', 'my math path', 'marking period', 'see what students see', 'student view', 'weather', 'lunch menu', 'parent portal', 'parent account', 'parent login',
 +]);
@@ -975,10 +1118,10 @@ index 000000000..4e89fb121
 +]
 diff --git a/tests/platform/teacherGuideSearch.test.mjs b/tests/platform/teacherGuideSearch.test.mjs
 new file mode 100644
-index 000000000..ee624b045
+index 000000000..9cde6a966
 --- /dev/null
 +++ b/tests/platform/teacherGuideSearch.test.mjs
-@@ -0,0 +1,95 @@
+@@ -0,0 +1,100 @@
 +// THE HELP SEARCH: NO AI, NOTHING LEAVES THE COMPUTER, AND ITS SCORE
 +// (docs/plans/2026-12-22-built-in-ai-design.md, B3; decision AI-7).
 +//
@@ -1025,6 +1168,11 @@ index 000000000..ee624b045
 +  }
 +  assert.ok(searchGuides('print the exit ticket on paper').near.length > 0);
 +  for (const empty of ['', ' ', 'a', null, undefined, '???', '🙂']) assert.deepEqual(searchGuides(empty), { asked: false, found: [], near: [] });
++});
++
++test('what the audit asked and the search missed', () => {
++  assert.equal(first('absent yesterday needs to take the exit ticket'), 'dol-open-close');
++  assert.equal(first('move a student to another period'), null);
 +});
 +
 +test('it finds only the guides it is given: an unchecked guide is not found and not offered', () => {
@@ -1075,7 +1223,7 @@ index 000000000..ee624b045
 +  assert.deepEqual(found.map((href) => href.slice(root.href.length)), []);
 +});
 diff --git a/tests/platform/teacherGuides.test.mjs b/tests/platform/teacherGuides.test.mjs
-index c63d9b89e..68b388daf 100644
+index 892a7c399..80b871edf 100644
 --- a/tests/platform/teacherGuides.test.mjs
 +++ b/tests/platform/teacherGuides.test.mjs
 @@ -1,8 +1,10 @@
@@ -1100,7 +1248,7 @@ index c63d9b89e..68b388daf 100644
  
  // 'preview' shows unchecked guides, so it is for the owner's own machine; true needs every guide checked.
  const mayShip = (value, checks) => value === false || (value === true && Object.values(checks).every(Boolean));
-@@ -40,6 +44,28 @@ test('the owner\'s check has one line for each guide: a date or null', () => {
+@@ -40,6 +44,32 @@ test('the owner\'s check has one line for each guide: a date or null', () => {
    });
  });
  
@@ -1126,179 +1274,13 @@ index c63d9b89e..68b388daf 100644
 +  assert.deepEqual(others, [], 'nothing else in the app reaches the help');
 +});
 +
++test('a guide the owner has not checked says so, first thing', () => {
++  assert.match(squash(raw('src/components/teacher/guides/TeacherHelpPanel.jsx')), /<article className="tg-guide" data-guide=\{guide\.id\}> \{!checked && <p className="tg-mark">Draft\. /);
++});
++
  test('every guide has what a teacher in a hurry needs, in short sentences', () => {
    assert.equal(new Set(GUIDES.map((guide) => guide.id)).size, GUIDES.length);
    GUIDES.forEach((guide) => {
--- 
-2.43.0
-
-
-From 27e9ce237028980d5c3357aef569cddd1927190b Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 16:11:01 +0000
-Subject: [PATCH 2/3] Teacher guides B2: its record in the switch ledger
-
-Claude-Session: https://claude.ai/code/session_01CM3eFk4uYHp6hsu1wYKnym
----
- .../plans/switch-ledger/notes/teacher-guides.md | 17 +++++++++++++++++
- 1 file changed, 17 insertions(+)
-
-diff --git a/docs/plans/switch-ledger/notes/teacher-guides.md b/docs/plans/switch-ledger/notes/teacher-guides.md
-index 085a151ed..e97f86abe 100644
---- a/docs/plans/switch-ledger/notes/teacher-guides.md
-+++ b/docs/plans/switch-ledger/notes/teacher-guides.md
-@@ -20,3 +20,20 @@ difference in any of 783 files.
- 
- New files only: the guides, their names, the owner's check, the switch and 52
- pictures. Nothing in the app imports any of them yet.
-+
-+## Slice B2: every hunk is (b)
-+
-+- **`src/components/teacher/next/TeacherTopBar.jsx`**: `return (` becomes
-+  `const bar = (`, and the one folded return after it. Off, the expression folds
-+  to `bar`. A folded `&&` among the bar's children leaves its `false` in the
-+  build: tried, do not.
-+- **`src/components/teacher/TeacherQuickSearch.jsx`**: a folded statement for the
-+  guides' label, the folded results, and two folded tests on a guide result.
-+- **New files** under `src/components/teacher/guides/` and
-+  `src/platform/teacher/guides/`: reached only from those folds. Off, none is in
-+  the build.
-+
-+`tests/platform/teacherGuides.test.mjs` holds every one of these shapes.
-+Switched on, nothing of the guides is fetched until help is opened or something
-+is typed in Find (`tests/browser/teacherGuides/panel.mjs`). What is typed goes
-+to no address and into no storage (`teacherGuideSearch.test.mjs`, `panel.mjs`).
--- 
-2.43.0
-
-
-From cbfa269e599d54ccc1099e6a09afe28fdfa1789f Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 16:11:08 +0000
-Subject: [PATCH 3/3] Teacher guides B2: the ledger's box for each hunk
-
-Claude-Session: https://claude.ai/code/session_01CM3eFk4uYHp6hsu1wYKnym
----
- .../src/components/teacher/TeacherQuickSearch.jsx.json    | 8 ++++++++
- .../src/components/teacher/guides/TeacherHelp.jsx.json    | 3 +++
- .../components/teacher/guides/TeacherHelpPanel.jsx.json   | 3 +++
- .../src/components/teacher/guides/guidePictures.js.json   | 3 +++
- .../src/components/teacher/guides/openHelp.js.json        | 3 +++
- .../src/components/teacher/guides/teacherHelp.css.json    | 3 +++
- .../src/components/teacher/guides/useGuidesInFind.js.json | 3 +++
- .../src/components/teacher/next/TeacherTopBar.jsx.json    | 6 ++++++
- .../src/platform/teacher/guides/guideSearch.js.json       | 3 +++
- .../src/platform/teacher/guides/teacherWords.js.json      | 3 +++
- 10 files changed, 38 insertions(+)
- create mode 100644 docs/plans/switch-ledger/src/components/teacher/TeacherQuickSearch.jsx.json
- create mode 100644 docs/plans/switch-ledger/src/components/teacher/guides/TeacherHelp.jsx.json
- create mode 100644 docs/plans/switch-ledger/src/components/teacher/guides/TeacherHelpPanel.jsx.json
- create mode 100644 docs/plans/switch-ledger/src/components/teacher/guides/guidePictures.js.json
- create mode 100644 docs/plans/switch-ledger/src/components/teacher/guides/openHelp.js.json
- create mode 100644 docs/plans/switch-ledger/src/components/teacher/guides/teacherHelp.css.json
- create mode 100644 docs/plans/switch-ledger/src/components/teacher/guides/useGuidesInFind.js.json
- create mode 100644 docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
- create mode 100644 docs/plans/switch-ledger/src/platform/teacher/guides/guideSearch.js.json
- create mode 100644 docs/plans/switch-ledger/src/platform/teacher/guides/teacherWords.js.json
-
-diff --git a/docs/plans/switch-ledger/src/components/teacher/TeacherQuickSearch.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeacherQuickSearch.jsx.json
-new file mode 100644
-index 000000000..c3ad0c281
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/components/teacher/TeacherQuickSearch.jsx.json
-@@ -0,0 +1,8 @@
-+[
-+{"key":"01ed4e8fa74dbbb4","at":"+35,4","box":"b","what":"The teacher help's fold: globalThis.__TEACHER_GUIDES__ is false, so the build keeps only today's branch (two exact builds against main d542afea7, diff -r: no difference). The fold's shape is held by tests/platform/teacherGuides.test.mjs"},
-+{"key":"7753df79d55ab5a1","at":"+169","box":"b","what":"The teacher help's fold: globalThis.__TEACHER_GUIDES__ is false, so the build keeps only today's branch (two exact builds against main d542afea7, diff -r: no difference). The fold's shape is held by tests/platform/teacherGuides.test.mjs"},
-+{"key":"8ec5345620e49dbe","at":"+89,2","box":"b","what":"The teacher help's fold: globalThis.__TEACHER_GUIDES__ is false, so the build keeps only today's branch (two exact builds against main d542afea7, diff -r: no difference). The fold's shape is held by tests/platform/teacherGuides.test.mjs"},
-+{"key":"98fe17d7bf27fe37","at":"+56","box":"b","what":"The teacher help's fold: globalThis.__TEACHER_GUIDES__ is false, so the build keeps only today's branch (two exact builds against main d542afea7, diff -r: no difference). The fold's shape is held by tests/platform/teacherGuides.test.mjs"},
-+{"key":"9afd2c3fddeb3d0a","at":"+70,4","box":"b","what":"The teacher help's fold: globalThis.__TEACHER_GUIDES__ is false, so the build keeps only today's branch (two exact builds against main d542afea7, diff -r: no difference). The fold's shape is held by tests/platform/teacherGuides.test.mjs"},
-+{"key":"e7d3c1bbd6d9f6ea","at":"+7","box":"b","what":"The teacher help's fold: globalThis.__TEACHER_GUIDES__ is false, so the build keeps only today's branch (two exact builds against main d542afea7, diff -r: no difference). The fold's shape is held by tests/platform/teacherGuides.test.mjs"}
-+]
-diff --git a/docs/plans/switch-ledger/src/components/teacher/guides/TeacherHelp.jsx.json b/docs/plans/switch-ledger/src/components/teacher/guides/TeacherHelp.jsx.json
-new file mode 100644
-index 000000000..30fc7db9a
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/components/teacher/guides/TeacherHelp.jsx.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"aff00c8c3c064458","at":"+1,64 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"}
-+]
-diff --git a/docs/plans/switch-ledger/src/components/teacher/guides/TeacherHelpPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/guides/TeacherHelpPanel.jsx.json
-new file mode 100644
-index 000000000..015d893cc
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/components/teacher/guides/TeacherHelpPanel.jsx.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"2a6baad58316dfe6","at":"+1,115 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"}
-+]
-diff --git a/docs/plans/switch-ledger/src/components/teacher/guides/guidePictures.js.json b/docs/plans/switch-ledger/src/components/teacher/guides/guidePictures.js.json
-new file mode 100644
-index 000000000..93b1f8fbf
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/components/teacher/guides/guidePictures.js.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"d80529fc2b9778eb","at":"+1,8 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"}
-+]
-diff --git a/docs/plans/switch-ledger/src/components/teacher/guides/openHelp.js.json b/docs/plans/switch-ledger/src/components/teacher/guides/openHelp.js.json
-new file mode 100644
-index 000000000..5d532ae4b
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/components/teacher/guides/openHelp.js.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"c74bc514bc4fe031","at":"+1,7 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"}
-+]
-diff --git a/docs/plans/switch-ledger/src/components/teacher/guides/teacherHelp.css.json b/docs/plans/switch-ledger/src/components/teacher/guides/teacherHelp.css.json
-new file mode 100644
-index 000000000..e9b249084
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/components/teacher/guides/teacherHelp.css.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"6a047fbbea3b8f0b","at":"+1,50 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"}
-+]
-diff --git a/docs/plans/switch-ledger/src/components/teacher/guides/useGuidesInFind.js.json b/docs/plans/switch-ledger/src/components/teacher/guides/useGuidesInFind.js.json
-new file mode 100644
-index 000000000..6b16681a5
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/components/teacher/guides/useGuidesInFind.js.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"491f81d0e005053d","at":"+1,38 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"}
-+]
-diff --git a/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
-new file mode 100644
-index 000000000..86c4a82bf
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
-@@ -0,0 +1,6 @@
-+[
-+{"key":"3472682bf4998c8f","at":"+122,5","box":"b","what":"The teacher help's fold: globalThis.__TEACHER_GUIDES__ is false, so the build keeps only today's branch (two exact builds against main d542afea7, diff -r: no difference). The fold's shape is held by tests/platform/teacherGuides.test.mjs"},
-+{"key":"503c9e5389cfc469","at":"+15","box":"b","what":"The teacher help's fold: globalThis.__TEACHER_GUIDES__ is false, so the build keeps only today's branch (two exact builds against main d542afea7, diff -r: no difference). The fold's shape is held by tests/platform/teacherGuides.test.mjs"},
-+{"key":"5520a2be2260e09e","at":"+22,5","box":"b","what":"The teacher help's fold: globalThis.__TEACHER_GUIDES__ is false, so the build keeps only today's branch (two exact builds against main d542afea7, diff -r: no difference). The fold's shape is held by tests/platform/teacherGuides.test.mjs"},
-+{"key":"ccd636cc8f3f424d","at":"+67","box":"b","what":"The teacher help's fold: globalThis.__TEACHER_GUIDES__ is false, so the build keeps only today's branch (two exact builds against main d542afea7, diff -r: no difference). The fold's shape is held by tests/platform/teacherGuides.test.mjs"}
-+]
-diff --git a/docs/plans/switch-ledger/src/platform/teacher/guides/guideSearch.js.json b/docs/plans/switch-ledger/src/platform/teacher/guides/guideSearch.js.json
-new file mode 100644
-index 000000000..db485fbed
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/platform/teacher/guides/guideSearch.js.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"53ab2a2c36d7b8e5","at":"+1,115 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"}
-+]
-diff --git a/docs/plans/switch-ledger/src/platform/teacher/guides/teacherWords.js.json b/docs/plans/switch-ledger/src/platform/teacher/guides/teacherWords.js.json
-new file mode 100644
-index 000000000..fc2d47592
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/platform/teacher/guides/teacherWords.js.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"6d14d0f7e5dfb5ac","at":"+1,81 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"}
-+]
 -- 
 2.43.0
 
