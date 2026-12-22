@@ -42,17 +42,19 @@ Every sha256 and tree matches. All four apply in that order on main `d542afea7b2
 - **Ran, all four together on main `d542afea7b2f`:** ledger, lint (no errors), build, first load (within its baseline), 20 tests in the changed platform files, callable boundaries 101 of 101, callable isolation 5 of 5, Test Cycle certification with 1b's own file 53 of 53. All pass.
   The full rules suite 467 of 467. **Running:** the whole functions emulator suite and the teacher browser journeys (so far colleagueClassJourneys C1 to C12, journeys and studentNameJourneys pass). **Not run yet:** the platform suite; I will run it on the next cut.
 
-## Content patches (`claude/lane-content-fixes` at `065593844c70`): lesson marking TAKE once my full suite passes; Path marking TAKE WITH CHANGES
+## Content patches (`claude/lane-content-fixes`): TAKE all three, 1, 2 and 1B together, once my full suite passes (running)
 
 | # | Patch | sha256 | Tree on `4d3a1e29f206` | Tree on main `32a5b9bb41f4` | Verdict |
 | --- | --- | --- | --- | --- | --- |
 | 1 | CONTENT-FIXES-1-LESSON-MARKING | `5631867f97b1` | `511a8a15c7d4` | `20fc6c1f5285` | **TAKE** once the full suite passes (running) |
-| 2 | CONTENT-FIXES-1-PATH-MARKING | `6be120570aec` | `3474189723b8` | `fed1b6f546a5` | **TAKE WITH CHANGES** (one, below) |
+| 2 | CONTENT-FIXES-1-PATH-MARKING | `6be120570aec` | `3474189723b8` | `fed1b6f546a5` | **TAKE** with 1B on top, once the full suite passes; not alone |
+| 1B | CONTENT-FIXES-1B-GRAPH-ESTIMATES | `35f5ed536444` | not built | `aa4be1d1b0e5` | **TAKE**, on top of 2 |
 
-Every sha256 and tree matches. Both apply on current main, 2 after 1. Ledger, lint, writing check, build and first load pass; every build script gives back the committed files.
+Every sha256 matches, and the trees of 1 and 2; the lane's tree for 1B is on a base I do not have, so I did not compare it. They apply on current main in the order 1, 2, 1B. Ledger, lint, writing check, build and first load pass; every build script gives back the committed files.
 
-- **Owed, 2: a graph reading 0.2 away is right in some versions and wrong in others.** On the four A.3G estimates, 1.5 typed as 1.7 is right and 2.5 typed as 2.7 is wrong: the limit is exactly 0.2 and decimals do not land on it exactly.
+- **Was owed on 2, done in 1B: a graph reading 0.2 away is right in some versions and wrong in others.** On the four A.3G estimates, 1.5 typed as 1.7 is right and 2.5 typed as 2.7 is wrong: the limit is exactly 0.2 and decimals do not land on it exactly.
   Of 300 draws, an x that is 0.2 off was right in 93. The patch's test tries one draw and passes. A limit of 0.2001 cures it (I tried it); the test should try several draws, x and y, both ways. Nobody is worse off than today, when 0.2 off is always wrong.
+  **1B, my own run:** 0.2 off is right and 0.21 off is wrong on all 500 draws, both versions of the savings question included. Its limit and test are its only changes. Put back to 0.2, its test goes red. Ledger, lint and release rebuild pass, and so do all 1,154 tests in the files that read the Path banks.
 - **1, tried on every typed box of the 38 changed lesson files** (86,537 answers, both graders): every key and accepted form is right; no other spelling of a right answer that was right before is refused now; page and server agree. Test pins that moved got tighter or name the new form.
 - **1 reaches students only when a teacher imports a lesson from these files;** the site does not read them itself. What happens to a lesson already assigned I did not test.
 - **2, by hand:** all 141 changed families read with a drawn instance and worked: the keys are correct. **By script:** 19,300 draws, 59,000 typed keys and accepted forms, 1,682 graph and tool answers, all right. The accepted forms I could compute equal the key, but for the budget question, where `0<=h<=10` is meant to pass beside `h<=10`. No choice list offers the same words twice; the right choice, and only it, is right.
@@ -60,7 +62,7 @@ Every sha256 and tree matches. Both apply on current main, 2 after 1. Ledger, li
 - **2 changes nothing for a student until a Path release is published.** Student sessions read the published bank in the database, and I found no Path question in the built site.
   One other door, not on the lane's page: after an ordinary functions deploy, "Refresh course Path bank" (admin page, under Deprecated) installs the new questions without a release. Do not press it.
 - **Planted faults, four, all red:** a wrong key in 8.10C, a graph limit of 0.6, the old regression limit in DOL 3, and `b>=420` accepted. The new tests: 56 of 56 and 61 of 61; without the patches 54 and 61 of them fail.
-- **Browser drivers, running:** every question renders, math entry, and the two that type every Path key.
+- **Browser drivers:** every question renders (508 questions, no finding) and math entry pass. Still running: the two that type every Path key.
 
 **There before these patches, for the content lane:**
 - `mm_A2_7F_v2_quotient-restriction-error-full-repair`, version 2, asks for every restriction of a quotient it never shows. No student can answer it.
