@@ -20,3 +20,20 @@ difference in any of 783 files.
 
 New files only: the guides, their names, the owner's check, the switch and 52
 pictures. Nothing in the app imports any of them yet.
+
+## Slice B2: every hunk is (b)
+
+- **`src/components/teacher/next/TeacherTopBar.jsx`**: `return (` becomes
+  `const bar = (`, and the one folded return after it. Off, the expression folds
+  to `bar`. A folded `&&` among the bar's children leaves its `false` in the
+  build: tried, do not.
+- **`src/components/teacher/TeacherQuickSearch.jsx`**: a folded statement for the
+  guides' label, the folded results, and two folded tests on a guide result.
+- **New files** under `src/components/teacher/guides/` and
+  `src/platform/teacher/guides/`: reached only from those folds. Off, none is in
+  the build.
+
+`tests/platform/teacherGuides.test.mjs` holds every one of these shapes.
+Switched on, nothing of the guides is fetched until help is opened or something
+is typed in Find (`tests/browser/teacherGuides/panel.mjs`). What is typed goes
+to no address and into no storage (`teacherGuideSearch.test.mjs`, `panel.mjs`).
