@@ -38,6 +38,10 @@ E2's red. Browser check 72 of 72, by hand. **The emulator suites are running on 
 
 ## E3
 
+**For the owner, the rule about students on a printed copy:** a copy without students never names a skill that fewer than 3 students chose; a copy with
+initials or names, which the teacher picks each time, shows every student's goals and every skill. (Accepted provisionally by the lanes lead; the audit is asked
+whether a small group on a copy without names can point to a student.)
+
 The teacher's goal evidence page, from the Standards dashboard. **No server function is new or changed;** it asks E1's `getGoalEvidenceReport` and
 nothing else, and stores nothing. Off. No rules, no index. The class lists of other screens are not touched: it takes the classes that
 screen already has.

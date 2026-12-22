@@ -11,7 +11,19 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-22 14:57 UTC: E3 with the audit; the owner's one-page sheet written
+
+**Rulings on E3** (lanes lead, 14:58 UTC): the page taking the dashboard's place, accepted; the copy rule below, accepted provisionally; the two wordings about
+unpublished assignments, accepted. E3's tree was rebuilt there and matches. **E3 is not takeable until the integrator answers on `vite.config.js`,** its own file.
+**The owner's sheet:** `docs/plans/2026-12-22-goal-setting-owner-sheet.md`, and the same page as a PDF beside it. It says one thing the plans say only in part: goals need
+three switches, not one (`studentGoals`, `stampNewWrites`, `issueDistrictClaim`), and the class's own record must carry its district.
+**S2 does not start.** Nothing else is running in this lane.
+
 ## 2026-12-22 14:55 UTC: E3 delivered (`slice-patches/evidence/E3.patch`), ready for the audit
+
+**For the owner, the rule about students on a printed copy:** a copy without students never names a skill that fewer than 3 students chose; a copy with
+initials or names, which the teacher picks each time, shows every student's goals and every skill. (Accepted provisionally by the lanes lead; the audit is asked
+whether a small group on a copy without names can point to a student.)
 
 The teacher's goal evidence page, from the Standards dashboard. **No server function is new or changed;** it asks E1's `getGoalEvidenceReport` and
 nothing else, and stores nothing. Off. No rules, no index. The class lists of other screens are not touched: it takes the classes that
