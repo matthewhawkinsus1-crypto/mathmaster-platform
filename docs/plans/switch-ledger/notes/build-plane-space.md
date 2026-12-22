@@ -57,3 +57,9 @@ Every hunk of this lane is box **b**: behind that switch, or a new file that onl
 - `functions/shared/serverGrading/declarations/planeSpace.mjs` gains the `blank` rule and the few lines that read a question's opening planes. The declaration is still built on first use and called only inside the switched registration, so an off build drops all of it. Checked again by the two-build comparison.
 - The rest of the patch is tests (the emulator suites and `tests/tools/planeSpaceBlank.test.mjs`).
 - Recorded against PLANE-SPACE-5-TEACHER's tree. The lesson commits that sit between them on the branch change no file under `src/` or `functions/`.
+
+## PLANE-SPACE-5-TEACHER, cut again: the block's own words, and no Plane Space where there is one try
+
+- `authoringIntentV5Core.js`: inside the same switched block, the compiled item takes its hints, reviews and translations from the `planeSpace` block only.
+- `planeSpacePreflight.js`: a Plane Space item is refused in any section whose role gives one try (the owner's decision, Q226). The file is still reached only through the switched line in `assignmentV5PreflightModel.js`.
+- The patch is put together in delivery order from the branch's commits, and its records are keyed against PLANE-SPACE-4-FIT, the tree it lands on. The records on the branch are those.

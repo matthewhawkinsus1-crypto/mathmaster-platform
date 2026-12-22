@@ -13,6 +13,8 @@ No answer key exists in the browser for either. The picture is a plain 2D canvas
 
 The design and the prototype it grew from are `docs/plans/2026-12-22-tools-reimagined.md` (concept 1) and `prototypes/tools-reimagined/` on the branch `claude/lane-tools-think-tank`. The new files' headers cite that plan; it is not on main at this base.
 
+**Where it may be given (the owner, Q226, 22 December).** Warm-Up, Classwork and Practice. It is kept out of exit tickets, and any other graded check with one try, until its screen-reader words describe the picture without saying how the planes meet. Pre-Flight refuses a Plane Space item in any section whose role gives one try (Exit Ticket, Quiz, Test), reading the number of tries from the role's own policy, and tells the teacher to move the question or use the written one. Reworking the words for graded use is a later patch, to go to audit eleven before the tool is offered there. It is not in these seven.
+
 The owner's decisions of 22 December that this follows: the meeting point is a dot with no numbers, and is never shown in a test; "many right answers" is accepted, and View Student Work shows what the student built; sound yes, off by default; school Chromebooks have no touch screens, so everything works by mouse and by keyboard.
 
 ## The patches
@@ -103,6 +105,7 @@ All four pass on the final tree.
 - **A screen reader.** The names, roles, the live region and the picture's text alternative were checked as the browser exposes them. Nobody listened to it with ChromeVox, NVDA or VoiceOver.
 - **The real signed-in app.** The browser checks mount the question through the app's question engine, with a copy of the assignment screen's bars built from the app's own class names. They do not sign in, load an assignment from the database, or call a deployed function.
 - **The grading function as deployed.** The real function was run in the test process against the Firestore emulator (patch 6). It was not deployed, and not called over the network from a browser.
+- **The server does not itself refuse a Plane Space answer from a one-try section.** The refusal is in Pre-Flight, where the tool is offered. A lesson cannot be given with the tool in an exit ticket, but if one were stored some other way the server would mark it.
 - **The teacher's screens in a browser.** Pre-Flight and View Student Work were tested as the data those screens draw. The screens themselves were not opened with a Plane Space item.
 - **Firestore rules tests** (`npm run test:rules`). Not run. No rules file is changed.
 - **Printing** a Plane Space question, a phone or a touch screen, and any browser other than Chromium.
@@ -121,7 +124,7 @@ Things passed by that a person would notice. None stops the tool working.
 | Either activity, on a 1366 by 768 screen | The picture is a 378-pixel square beside the controls. | It is sized so that nothing is ever cut off and Submit stays on screen. On a larger screen it grows to 560, but on a Chromebook it is smaller than the prototype's. | Students |
 | Turn the planes, after Submit | The three result lines appear under the buttons, and the page needs a small scroll to read the last one. | Before Submit everything fits; the result does not. | Students |
 | Either activity, press Sound, go to the next question | Sound is off again. | The choice is not remembered from one question to the next. | Students who want sound |
-| Build it, in an exit ticket | The words under the equations say "All three meet in one point" as soon as they do. | Where verdicts are held back the dot is hidden, but the live description still says how the planes meet. It is the screen-reader route to the picture, so hiding it would shut those students out. A decision for the owner: accept it, or keep Build it out of exit tickets. | Students, in an exit ticket |
+| A teacher who puts a Plane Space question in an Exit Ticket | Pre-Flight refuses it and says to move the question or use the written one. | The tool cannot be used for a graded check yet. The words under the equations say how the planes meet ("All three meet in one point"), which is the screen-reader route to the picture and also gives the answer away. Reworking them is the later patch the owner asked for. | Teachers |
 | Turn the planes, a student who wants 13 times an equation | The dial stops at 12. | The student has to find another route (there always is one, and Start over is there). Nothing explains why the dial stops. | Students on harder systems |
 | Turn the planes, Rename | Only "× (−1)", "× 2", "× 3" and one divide button. | To multiply by 5 a student has to go another way. The server accepts any whole multiplier to 12; the screen offers three. | Students |
 | Teacher's preview of the item | The note "For the teacher" adds about 80 pixels under the buttons, so on a 1366 by 768 screen the whole tool may no longer be on screen at once. | The fit was held for the student's screen only. | Teachers |

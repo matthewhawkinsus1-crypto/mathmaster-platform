@@ -12,9 +12,9 @@ Patches 1 to 4 are runs of commits on the branch as they stand. Patches 5, 6 and
 | `PLANE-SPACE-2-BUILD.patch` | `PLANE-SPACE-1-SWITCH` | `44bf2ffac..c23c7e352` | `759a6b7b08844056306cff9c38cda65683e100f9` | `4d8992aab572d67fefe8591ec0f70c0c54583bba680c541bfe323bc5362b875b` | 3 | not run yet |
 | `PLANE-SPACE-3-TURN.patch` | `PLANE-SPACE-2-BUILD` | `c23c7e352..e16b6aee6` | `c486077da8f794a530622f881471ec7cdf927b6b` | `87732ed492aa0fbe60af17a8ed09d5231f3ea37aa7d2bd24ec2346dd5085c3fa` | 2 | not run yet |
 | `PLANE-SPACE-4-FIT.patch` | `PLANE-SPACE-3-TURN` | `e16b6aee6..eee58c04d` | `511fc23b76fcc9c8681ded07ce6d6d2dbff5797f` | `f94f27a7e0a46aec00ab2d0c25bf101a3e6a92ed058c912483889a7acea1d272` | 3 | not run yet |
-| `PLANE-SPACE-5-TEACHER.patch` | `PLANE-SPACE-4-FIT` | `eee58c04d..daba40ced`, `316eb9972`, `e669e537a`, and the ledger record re-keyed | `73eff71243ce02299f971c2620f432b0c5525eb5` | `5d3124e7ae4169fe07ce36289a7876acd395f71fe3b13cc4220f05bb9059f8e2` | 5 | not run yet |
-| `PLANE-SPACE-6-SERVER.patch` | `PLANE-SPACE-5-TEACHER` | `62513438b..73d75c1fd` | `4514d8d3327b4dd9c3e0fedfe34c8003a25f2b26` | `ac36707ce5d53abe0c689770eb3f65b090f7d02d637684bfccd89d3bc19ade05` | 2 | not run yet |
-| `PLANE-SPACE-7-LESSON.patch` | `PLANE-SPACE-6-SERVER`, then the content fixes lane's `SYSTEMS-3X3-LESSON.patch` (sha256 `968f4b89dca55ff7c1371e2fb6d2e2e3de7e9bd57d43cc376578953981a27d70`) | the lesson's changes between `daba40ced` and `b973e444f`, as one commit | `350778bf1c30c30c4f69ec9d5733876a52864ddb` | `6c2d984302c359d72bd6a59e5d7838e554e88fe88a5e5e0b9d6c8bed2196927f` | 1 | not run yet |
+| `PLANE-SPACE-5-TEACHER.patch` | `PLANE-SPACE-4-FIT` | `eee58c04d..daba40ced`, `316eb9972`, `8b26c224a`, and the ledger records keyed against patch 4 | `e59343d70e877da29fb21a9a796aa66fddab13f1` | `054207acbb4a20b38760ca0d7a8a4901403bad9ffd74af58e9ae918cb3753f08` | 5 | not run yet |
+| `PLANE-SPACE-6-SERVER.patch` | `PLANE-SPACE-5-TEACHER` | `62513438b..73d75c1fd` | `c06e98bb262745032fde56d2d35f851859ca02c8` | `473d4feb0dd43384450aa1f0011ace7e10781d8196085507f251b481d86c8327` | 3 | not run yet |
+| `PLANE-SPACE-7-LESSON.patch` | `PLANE-SPACE-6-SERVER`, then the content fixes lane's `SYSTEMS-3X3-LESSON.patch` (sha256 `968f4b89dca55ff7c1371e2fb6d2e2e3de7e9bd57d43cc376578953981a27d70`) | the lesson's changes between `daba40ced` and `b973e444f`, as one commit | `622f38f11b4334b1261e0ca0b5e1cc93535dcde3` | `30e6a04540d256c76d2ec334260a784fbd38b9aa79c5b7758e368e1a5f8cf5cf` | 1 | not run yet |
 
 What each one is:
 
