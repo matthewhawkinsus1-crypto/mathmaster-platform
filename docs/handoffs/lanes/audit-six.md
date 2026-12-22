@@ -6,6 +6,19 @@ Product code and tests are never changed here; what is owed is listed for the la
 Queue: 1. teacher-boundary fixes (1c, 1a, 1b, 2), not delivered yet; 2. the twelve fixes of `claude/lane-review-rules-reads`, not delivered yet;
 3. the operations fix wave, below; 4. LIVE-CHALLENGE-SOUND, being read; 5. the moving-explanations and guided-notes slices: the first is below.
 
+## LIVE-CHALLENGE-SOUND (`claude/lane-live-challenge-sound` at `84018c3a4`): IN PROGRESS, nothing against it so far
+
+sha256 `2c4d0b4245a7`, tree `861d0fa00c97` on main `dd63511ff`: both match.
+**No verdict yet:** the browser drivers, the build and the first-load check are queued. What reading and the small tests show:
+
+- **The teacher's screens are silent.** The one place that makes a host sound returns nothing with `LIVE_CHALLENGE_HOST_SOUND` off, the audio controls are gone from the console and the projector, and the practice and dry-run screens pass no sound.
+  The classroom teaching timer's beep is separate and stays.
+- **A student hears only the countdown and their own answers.** Every call to `playSound` on the student screen takes the clock, the student's own grading, or this device's own round feedback. The sound comes with the result on screen, so it gives nothing away early.
+- **Stored settings** are as the lane describes: the teacher's old sliders stay stored and do nothing; a student's choice is kept per browser profile.
+- **Planted faults:** six went red (host sound on; the host gate removed; a practice that sounds; GO after a cut-short countdown; part credit sounding wrong; reduced motion ignored).
+  One stayed green: a sound on every leaderboard change in `LiveChallengeStudent.jsx`. The test looks for a few words on the same line as `playSound(`. Holding the exact list of `playSound` calls would close it. Small, and the code is right today.
+- **For the owner,** as the lane says: a wrong answer makes a sound neighbours can hear, and sound starts on unless the device asks for reduced motion.
+
 ## WRITING-STANDARD (`claude/lane-design-moving-explanations` at `dadd94cb6`): TAKE WITH CHANGES
 
 sha256 `862f4c410b3e`, tree `fadd36cdeae6` on `73f7c5aeb75b`: both match. Applies on main `30508f5c2ae3` as it is (tree `792a1caa9e7a`).
