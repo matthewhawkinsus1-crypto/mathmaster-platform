@@ -12,6 +12,7 @@ Last refreshed: 08:25 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
+| Q202 | Integrator | Merge #920 (the purge tool also removes the purged district's Google sign-in accounts; an operator tool, nothing runs by merging) when green? | Yes. | The purge rehearsal commit; the live purge stays Q3. |
 
 ## Waiting on you, with no recommendation (yours alone)
 
