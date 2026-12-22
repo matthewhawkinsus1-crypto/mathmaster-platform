@@ -5,7 +5,7 @@ Branch `claude/lane-student-view-screens`, from `main` `c874fbe1d87f`. Everythin
 | Slice | What | State |
 | --- | --- | --- |
 | 3 | Assignments list, assignment page | Gated; with audit seven. Notes: `slice-patches/SV-3-delivery.md` |
-| 4 | Home | Patches cut; full suite still running. Notes: `slice-patches/SV-4-delivery.md` |
+| 4 | Home | Gated; with audit seven. Notes: `slice-patches/SV-4-delivery.md` |
 
 ## Settled by the integrator (22 December)
 

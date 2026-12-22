@@ -30,7 +30,7 @@ On `main` `53cb8403c` (#894, #895) all five patches apply in order, each with th
 
 - `npm run lint`: exit 0. Ledger against `c874fbe1d87f`: **exit 0**.
 - **Off build against main's exact build: identical, 783 files** (`diff -r`).
-- `npm run test:platform`: **still running**; this line will be filled in with its real result.
+- `npm run test:platform`: **22,120 pass, 0 fail, 2 skipped** of 22,122 (exit 0). The two skipped are in `tests/platform/retroactiveAccommodationEmulator.test.mjs`, which this patch does not touch: they need a Firestore emulator.
 - `tests/browser/newStudentViewScreens.mjs`: exit 0, **69 checks** (Home added to the nine cases, Home by keyboard, and its later read). The accessibility audit finds nothing.
 - Mutations: 16 of 16 caught. Two got through at first (a countdown on a second open Warm-Up; leaving Home before its read) and showed loose tests, since tightened.
 - Forced colours: looked at, laptop and phone, Home, the list and the page.
