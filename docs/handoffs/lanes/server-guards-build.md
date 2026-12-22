@@ -163,7 +163,7 @@ Server functions whose behaviour changes: `ingestStudentSubmissions`, `applyWork
   - the role: the rule reads an unknown role word the way the student's screen does, not as Classwork;
   - repairs and content upgrades of a live copy: the check at Submit and at the bell covers them once the first two hold.
   - The integrator's blank-submit lane (Q235) is in `functions/authoringFunctions.js`. A check of mine there goes on the line after its call; the second patch is cut on the first.
-- **Open with the owner, Q237:** does Section Recovery count as one try for this rule? Either answer will be one line.
+- **Q237, the owner's yes** (about 23:24 UTC on 2026-12-22, on the integrator's decisions page): Section Recovery counts as a one-try section for this rule. Drafted in scratch: Recovery never deals such a question. It needs one file cleared, `functions/shared/sectionRecoveryReadiness.mjs`.
 
 ## Polish notes
 
