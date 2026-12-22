@@ -1,9 +1,9 @@
 diff --git a/docs/plans/switch-ledger/notes/gradebook-after-final-deadline.md b/docs/plans/switch-ledger/notes/gradebook-after-final-deadline.md
 new file mode 100644
-index 000000000..010d2edc4
+index 000000000..b640976d7
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/gradebook-after-final-deadline.md
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,15 @@
 +# The gradebook after the final deadline
 +
 +Finding 30 of the teacher first-hour review. After the final deadline the gradebook still said "In progress" and "missing evidence, not wrong evidence" beside a grade that counts every blank as 0. It now says "Closed", and that blanks count as 0.
@@ -14,6 +14,11 @@ index 000000000..010d2edc4
 +- No grade is computed or changed.
 +- **Box (a): the words need the owner's yes, which is not given yet.**
 +- Test: `tests/platform/gradebookClosedWords.test.mjs`. This cut goes on top of the question-rows cut (they share a ledger record).
++
++## Limits
++
++- **A student's own extension arrives after the lesson.** It is a separate record the teacher's page loads. Until it arrives, a student with an extension can read "Closed ... count as 0" though still open: a moment in the ordinary case, and for as long as the page is open if that record cannot be read and the lesson holds no copy of it. The grade is not affected.
++- **It can be held back.** `src/App.jsx` already knows whether those records are loading, ready or unreadable (`useTeacherClassControls`, `status`). With that passed to the gradebook, the page would keep today's words until they are ready. It costs no extra read: one value handed from `App.jsx` through the teacher workspace, a few bytes in the first load, and one test. Those two files are not in this cut, so it is not done here.
 diff --git a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
 index 411325d16..67100807b 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
@@ -157,10 +162,10 @@ index 000000000..6ed6952f3
 +};
 diff --git a/tests/platform/gradebookClosedWords.test.mjs b/tests/platform/gradebookClosedWords.test.mjs
 new file mode 100644
-index 000000000..b66a6c814
+index 000000000..cc5be5bbe
 --- /dev/null
 +++ b/tests/platform/gradebookClosedWords.test.mjs
-@@ -0,0 +1,78 @@
+@@ -0,0 +1,92 @@
 +// THE GRADEBOOK AFTER THE FINAL DEADLINE.
 +//
 +// It went on saying "In progress" and "missing evidence, not wrong evidence"
@@ -174,6 +179,7 @@ index 000000000..b66a6c814
 +import { closedForEveryone, closedForStudent, gradeSentence } from '../../src/platform/teacher/gradebookClosedWords.js';
 +import { explainGrade, splitGrade } from '../../src/platform/teacher/gradeEvidence.js';
 +import { classGradeProgress } from '../../src/platform/teacher/assignmentProgress.js';
++import { buildSupportProjection } from '../../functions/shared/supportProfileModel.mjs';
 +import { executableSource } from './helpers/sourceContract.mjs';
 +
 +const DUE = '2026-12-22T21:00:00.000Z';
@@ -216,6 +222,19 @@ index 000000000..b66a6c814
 +  assert.equal(closedForStudent({ assignment: extended, student: student('s'), nowValue: AFTER }), true);
 +  assert.equal(closedForStudent({ assignment: extended, student: student('late'), nowValue: AFTER }), false, 'an extension keeps this student open');
 +  assert.equal(closedForStudent({ assignment: lesson({ dueAt: null, lateDueAt: null }), student: student('s'), nowValue: AFTER }), false, 'no deadline never closes');
++});
++
++test('a student whose plan gives extra time is open until their own later date', () => {
++  const profile = buildSupportProjection({
++    revisions: [{
++      id: 'r1', revisionId: 'r1', revision: 1, status: 'active', effectiveStart: '2026-08-17', effectiveEnd: null, inclusionStatus: false, modifications: [],
++      accommodations: [{ id: 'extra-time', params: { dueDateExtension: { mode: 'hours', value: 24 } }, appliesTo: [] }],
++    }],
++    todayKey: '2026-12-22',
++  });
++  const withPlan = student('plan', 1, { profile });
++  assert.equal(closedForStudent({ assignment: lesson(), student: withPlan, nowValue: AFTER }), false);
++  assert.equal(closedForStudent({ assignment: lesson(), student: withPlan, nowValue: Date.parse(DUE) + 25 * 3_600_000 }), true);
 +});
 +
 +test('the class summary closes only when nobody unfinished can still work', () => {

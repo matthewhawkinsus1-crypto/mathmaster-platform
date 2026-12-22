@@ -1,9 +1,9 @@
 diff --git a/docs/plans/switch-ledger/notes/home-not-in-a-lesson.md b/docs/plans/switch-ledger/notes/home-not-in-a-lesson.md
 new file mode 100644
-index 000000000..8954ba3c7
+index 000000000..ddfee998d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/home-not-in-a-lesson.md
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,11 @@
 +# Home: "Not in a lesson now"
 +
 +Finding 28 of the teacher first-hour review. A student's live record is deleted when they leave a lesson, and Home does not hold saved answers, so a student who finished read "Not started" and "No activity recorded". The words now say only what Home knows, and point to Grades.
@@ -14,6 +14,7 @@ index 000000000..8954ba3c7
 +- In `livePresence.js` a helper lost an argument no caller passed, with the same numbers coming out. That is what keeps the first load from growing.
 +- **Box (a): the words need the owner's yes, which is not given yet.**
 +- Tests: `tests/platform/livePresence.test.mjs`, `tests/platform/liveCoaching.test.mjs`.
++- **Two wordings are before the owner.** At the start of class this tile stands for every student who has not opened the lesson yet, and "They may have finished" is then the least likely reading. The other wording: headline "No lesson open", then "They may have finished, or not opened it yet." and the same second line. This cut carries the first; the second is a change of words and of the tests that hold them. The lane recommends the second.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
 index 5dab8658d..a61278553 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json

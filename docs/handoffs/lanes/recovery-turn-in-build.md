@@ -2,6 +2,53 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-22, 23:40 UTC: cut 1 re-cut on main `870b3d781`, every run green; cuts 3 and 4 have new hashes
+
+**The owner's yes on the words of all four cuts is still not given.**
+
+| Cut | Patch, in `slice-patches/` | sha256 | Base | Tree after |
+|---|---|---|---|---|
+| **1, new** | `cut-1-recovery-turns-in-saved-answers.patch` | `16d8884d9849ab7cdbb9167fdff0fce747769ffb385963a803b7f5b14ff51270` | `870b3d781` | `4783d6c89798a846109d3ca870ed4e74e6d9ce6c` |
+| 2, unchanged | `cut-2-gradebook-recovery-rows.patch` | `1b680cc396524a794c7796fae9b64d8246b358adc95f6258e03ccea596ec668b` | `3c11bfcef` | `73732f8a64225aa8cc1ed2485b2a5a1dd3a287f5` |
+| 3, note only | `cut-3-home-not-in-a-lesson.patch` | `fa5aaa71a3b92a5603e377093693bede868cf5b7a82329569dda54c3ad58dffb` | `3c11bfcef` | `f449554a071ba5b34d8839744a635267516ea580` |
+| 4, note and one test, **on top of cut 2** | `cut-4-gradebook-after-final-deadline-ON-TOP-OF-CUT-2.patch` | `93ee4b57fe062a768c239b062016efab4468d0ae8a6fc6fd00b8d9dd290e85b4` | `3c11bfcef` | `7d5a7822baa9558c0b32e7248811b27bba7cc7ca` |
+
+All four also apply together on `870b3d781`. Cuts 2 to 4 still wait for A11Y-D-GRADEBOOK's hash.
+
+**What ran on cut 1, on `870b3d781`:**
+
+| Check | Exit | Result |
+|---|---|---|
+| Full platform suite, 4 shards | 0, 0, 0, 0 | 5,567, 5,476, 5,608 and 5,470 pass; 2 skipped |
+| 12 emulator test files that touch grading, its own 20 tests included | 0 | 148 pass |
+| `test:district-jobs:emulator` | 0 | 15 pass |
+| `test:rules` | 0 | 449 pass |
+| `callable-isolation`, `warmup-reopen`, `callable-boundaries` emulator suites | 0, 0, 0 | 5, 1 and 101 pass |
+| Lint, build, first-load budget, switch ledger | 0, 0, 0, 0 | |
+| Mutations | | 31 of 31 red |
+
+**First load, cut 1** (raw / gzip, names held still): signIn -39 / -7, studentHome -68 / -305, teacherHome -99 / -302.
+
+**The audit of cuts 2 to 4** (lanes lead, 22:19 UTC): 2 and 4, take once the owner says yes to their words; 3, take with one question on its words.
+- **Cut 4, the limit.** A student's own extension is a separate record that the teacher's page loads after the lesson. Until it arrives, that student can read "Closed ... count as 0" though still open. The page **can** keep today's words until it has loaded: `src/App.jsx` already knows whether those records are loading, ready or unreadable. It costs no extra read: one value handed through the teacher workspace, a few bytes of first load, and one test. Those files are not in my list, so it is not done. The note says this.
+- **Cut 4, the test.** One added: a student whose plan gives extra time is open until their own later date. Red when the profile is ignored. The file: 7 pass. Nothing else was run again for it.
+- **Cut 3, the question,** is the first one below.
+
+### For the owner: which words on the Home tile?
+
+The tile is the same at the start of class, before a student has opened the lesson, and at the end, after they have finished and left. Home cannot tell which.
+
+| | Headline and label | Advice |
+|---|---|---|
+| **A**, in the cut now | "Not in a lesson now", label "Not in a lesson" | "They may have finished" / "Check Grades, then the device and the sign-in." |
+| **B**, from the audit | "No lesson open", both | "They may have finished, or not opened it yet." / the same second line |
+
+**I recommend B.** At the start of class A gives every student who has not opened the lesson the least likely reading. B is true at both moments, and its headline is shorter. A yes to B changes these words and the tests that hold them, and nothing else.
+
+Pictures: `home-wording-mine-...` is A, `home-wording-audit-...` is B, each at `start` (one minute into the period) and `end` (48 minutes in), laptop and phone, normal and large text, `-opens` and `-scrolled`. The school's one invented class was seeded with its period that far along; the students pictured have no lesson open, and I did not walk one through finishing a lesson for the `end` pictures.
+
+**New words in cut 1**, `recovery-not-turned-in-after`: "Time is up. Your saved answers were not turned in, so your original score stands for now." The page shows them from five minutes after the close. For the picture the page was open with one answer saved, and the lesson's date was then set to six minutes earlier, with the minute job not run.
+
 ## 2026-12-22, 22:48 UTC: audit of cut 1 said NOT YET; the fault is fixed and the re-cut is in its final runs
 
 **The lanes lead's audit** (22:18 UTC, of patch `f0a43d26...`, tree `3784a447d27f`): the grading is right; one fault, one question for the owner, missing tests. Do not use that patch.
@@ -52,7 +99,7 @@ Cut 1 does not depend on the answer.
 
 ## 2026-12-22, 21:58 UTC: all four cuts delivered on main `3c11bfcef`
 
-**Base of every patch: `3c11bfcef` (tree `ea6e56bc51e6`).** Checked by applying each patch file to that commit. **The owner's yes on the words is not given.** Every visible change is in ledger box (a), marked as asked for.
+**Replaced by the entry at the top: cuts 1, 3 and 4 have new hashes.** Base of every patch here: `3c11bfcef` (tree `ea6e56bc51e6`). Checked by applying each patch file to that commit. **The owner's yes on the words is not given.** Every visible change is in ledger box (a), marked as asked for.
 
 | Cut | Patch, in `slice-patches/` | sha256 | Tree after |
 |---|---|---|---|
@@ -91,7 +138,7 @@ All on base `3c11bfcef`.
 
 | Check | On | Exit | Result |
 |---|---|---|---|
-| Full platform suite, 4 shards | all four cuts | running | no result yet on this base |
+| Full platform suite, 4 shards | all four cuts | 0, **1**, 0, 0 | one failure: my time-limit test replaced the clock, which `integrationClockFakes` forbids; fixed in the re-cut above |
 | 12 emulator test files that touch grading, cut 1's own included | cut 1 | 0 | 139 pass |
 | `test:district-jobs:emulator` | cut 1 | 0 | 15 pass |
 | `test:rules`, with the new test that a student cannot change the row | cut 1 | 0 | 442 pass |
