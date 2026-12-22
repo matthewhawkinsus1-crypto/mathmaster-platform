@@ -10,19 +10,71 @@ Queue, by what an evaluator from another district meets first (the owner's order
 
 ## Verdicts
 
-Every patch below: sha256 and resulting tree match the lane's note on base `d542afea7b2f`; `switch-ledger.mjs` exits 0; lint exits 0. My own full platform run on the teacher guides, both patches together (tree `e53366898928`), is clean: exit 0, 22,103 tests, 22,101 pass, 0 fail, 2 skipped. The same on the three polish fixes together (tree `15b2407337cd`): exit 0, 22,085 tests, 22,083 pass, 0 fail, 2 skipped. **My full runs on the other patches are not finished**, so each of those verdicts stands only if its run passes. Main itself: 22,081 tests, 22,079 pass, 0 fail, 2 skipped.
+Every patch below: sha256 and resulting tree match the lane's note on base `d542afea7b2f`; `switch-ledger.mjs` exits 0; lint exits 0. My own full platform run on the teacher guides, both patches together (tree `e53366898928`), is clean: exit 0, 22,103 tests, 22,101 pass, 0 fail, 2 skipped. The same on the three polish fixes together (tree `15b2407337cd`): exit 0, 22,085 tests, 22,083 pass, 0 fail, 2 skipped. The same on Shapes on the plane, second cut (tree `e39ec778a138`): exit 0, 22,099 tests, 22,097 pass, 0 fail, 2 skipped. **My full runs on grades 6 to 8 and on the second batch of polish fixes are not finished**, so each of those verdicts stands only if its run passes. The second batch is on base `4d3a1e29f`. Main itself: 22,081 tests, 22,079 pass, 0 fail, 2 skipped.
 
 | Patch | Verdict | What is owed |
 | --- | --- | --- |
 | CALC-KEYS-IN-ORDER (`2706968ae162`, no switch) | TAKE, with the owner's yes | Nothing. |
-| OPEN-FULL-STUDENT-RECORD (`44cb712cd22a`, no switch) | TAKE, with the owner's yes | Nothing. |
+| OPEN-FULL-STUDENT-RECORD, first cut (`44cb712cd22a`) | VOID | Replaced by `649f843370f2`, in the table below. |
 | SAMPLE-NAME-IN-CREATE-ACCOUNT (`64285ae0e681`, no switch) | TAKE, with the owner's yes | Nothing. |
 | Teacher guides TG-B1, second cut (`8a024a9b4795`) | TAKE | Nothing. The first cut (`ff213afbceb0`) was TAKE WITH CHANGES. |
 | Teacher guides TG-B2, second cut (`00ee5dbe5f63`) | TAKE | Nothing. |
 | Grades 6 to 8, patch 1, third cut (`73b72c77764e`; 25 questions) | TAKE, once a full run is clean | Nothing. The first cut was TAKE WITH CHANGES. Audit ten took its grading and answer keys. |
 | Grades 6 to 8, patch 2, third cut (`8583b5fcb494`; data displays, off) | TAKE, once a full run is clean | Nothing. The first cut was TAKE WITH CHANGES. Audit ten took everything under `functions/`. |
-| Grades 6 to 8, patch 3, fifth cut (`dc8d84458352`; place a point, off) | TAKE, once a full run is clean | Nothing. The fourth cut was TAKE WITH CHANGES. Rebase needed: see "Together". Audit ten took everything under `functions/`. |
-| Shapes on the plane, second cut (`744a37b42413`, off) | TAKE, once a full run is clean | Nothing. The first cut (`5f031622f093`) was TAKE WITH CHANGES, then on hold. Its marking under `functions/shared` is audit six's. |
+| Grades 6 to 8, patch 3, sixth cut (`7798778fda40`; place a point, off) | TAKE, once a full run is clean | Nothing. The fifth cut (`dc8d84458352`) is void. The fourth cut was TAKE WITH CHANGES. Rebase needed: see "Together". Audit ten took everything under `functions/`. |
+| Shapes on the plane, second cut (`744a37b42413`, off) | TAKE | Nothing. The first cut (`5f031622f093`) was TAKE WITH CHANGES, then on hold. Its marking under `functions/shared` is audit six's. |
+
+### Second batch of polish fixes (no switch)
+
+Thirteen patches on base `4d3a1e29f`, and one file with those thirteen plus the calculator keys and the sample names. Every patch needs the owner's own yes. **Each TAKE below stands only if my full run on the combined tree is clean; it is going now.**
+
+| Patch | Verdict | What is owed |
+| --- | --- | --- |
+| OPEN-FULL-STUDENT-RECORD, second cut (`649f843370f2`) | TAKE, once a full run is clean | Nothing. |
+| SUPPORT-REPORT-PRINTS (`d4486cd230b2`) | TAKE, once a full run is clean | Nothing. |
+| STAAR-QUESTION-MENU (`44728bc401b2`) | TAKE, once a full run is clean | Nothing. |
+| TIMED-NOTICES-CLOSE (`8aa705ab16f3`) | TAKE, once a full run is clean | Nothing. |
+| DIFFERENT-VERSIONS-SAID (`c92d52d3bf86`) | TAKE, once a full run is clean | Nothing. |
+| WARMUP-BAND-COVERS-NOTHING (`934aead72d7d`) | TAKE, once a full run is clean | Nothing. |
+| PINNED-BARS-CLEAN-EDGES (`26cca1babb41`) | TAKE, once a full run is clean | Nothing. |
+| START-TEST-CALM (`a2151dfda1f3`) | TAKE, once a full run is clean | Nothing. |
+| ACCOUNT-ERROR-TITLE (`34be0e5cd299`) | TAKE, once a full run is clean | Nothing. |
+| CREATE-AND-ASSIGN-PLAIN-WORDS (`a7e5c411207d`) | TAKE WITH CHANGES | A finished assignment with curly quotes is called ordinary writing. See below. |
+| TEST-TOOL-DIRECTIONS-NAMED (`ffff51ce74b3`) | TAKE, once a full run is clean | Nothing. |
+| CLASSROOM-STEPS-IN-ORDER (`85f34bfe8d4b`) | TAKE, once a full run is clean | Nothing. |
+| GRADE-EXPORT-WITHOUT-TEAMS (`fbcb7b50a0db`) | TAKE, once a full run is clean | Nothing. |
+| COMBINED-FIFTEEN (`17890b38f21e`) | TAKE WITH CHANGES | The same one change, inside it. |
+
+**Owed in CREATE-AND-ASSIGN-PLAIN-WORDS.** Word, some phones and some chat apps turn straight quotes into curly ones. A finished assignment with curly quotes has no `"` before a colon, so `acceptJson` (`src/AssignmentIntakeBase.jsx`) takes it for a lesson's words. I uploaded one in the real app: "This is ordinary writing, not an assignment an AI has built", and the teacher is told to paste it into the topic box. Main refuses the same file too, but gives the line and column of the fault. Call text ordinary writing only when it cannot be an attempt at an assignment, for example when it has no `{` either, with a check for curly quotes.
+
+What I ran:
+
+- **All fourteen:** sha256 and tree match, ledger 0, lint 0, every product hunk read. Each applies alone on `4d3a1e29f` and on main `32a5b9bb4`. The combined file is line for line the thirteen plus the other two. It also takes both guides patches after it, and the guides' tests pass there, 22 of 22.
+- **Builds:** 783 files each. With file-name hashes evened out, these differ from main, besides Vite's manifest:
+
+| Patch | Built files that differ |
+| --- | --- |
+| Full student record | `TeacherWorkspace`, `StudentsRoster`; `App`, which students download, no longer changes |
+| Support report prints | the stylesheet `studentScreenPrefetch` |
+| STAAR question menu | the stylesheet `StaarSection` |
+| Timed notices | `App` |
+| Different versions | `LessonPreflightModal` |
+| Warm-Up band | `App`, script and stylesheet |
+| Pinned bars | the stylesheets `App` and `index` |
+| Create and Assign | `assignmentsTabView`, `AssignmentIntake` |
+| Test tool directions | `QuestionEngine`, `assignedTestCyclesModel` |
+| Classroom steps | `ClassroomManagerV2` |
+| Grade export | `TeacherWorkspace` |
+
+- **The lane's browser checks, all on the combined tree:** every one passes, with two notes. The Warm-Up set needs a second test server for its last part; with it, the whole set passes. In the secure test set, 589 pass and 2 fail: "backtrackJourney", at both sizes, because the test browser refuses to change its window size here. The same 2 fail the same way on plain main.
+- **My own drives, old against new, in dark and light:** in Classwork with the Warm-Up open, scrolled, at 1366, 1180 and 820 wide, six controls of the question bar were covered on main and none is now. At 390 the band is still hidden. Nothing scrolls sideways and there are no page errors. The full student record opens by keyboard at 390 in both teacher views, with the keyboard on the student's name; on main it does not open.
+- **Planted faults:** 18 of my own, at least one for each of the thirteen, all red.
+- **Tests changed on purpose:** none is loosened. The Classroom page's test still names every heading in order, with the last one now by its words instead of "8.". The high contrast test gains the new lock and loses nothing.
+- **Grades and secure tests:** no file under `functions/` changes and no marking code. In a secure test only looks and one button's name change: Start Test is blue, "Secure" has a lock, and Notes is called "How to use this tool".
+
+One side effect to know: opening the record of a student in another class also changes the class bar to that class.
+
+Not run: a printer (the report was checked as a PDF); a screen reader; a real Google Classroom or TEAMS; first-load sizes with the lane's own measure (compressed, `App` grows by 165 bytes and `index` shrinks by 9 in the combined build).
 
 ### Three polish fixes (no switch)
 
@@ -65,6 +117,8 @@ The lane's own full runs failed three standing tests, so it recut all three. Eve
 
 - **Patch 3, corrected after audit ten's full run on an earlier cut:** that run had four failures from these patches. On the latest cut I ran all four files: `specialCaseEquationPreflight`, `workViewHelpAndMethod` and `forcedColorsStylesheet` pass; `toolDraftRestoreSweep` still fails (3 of 4). I had not run it before, so my earlier TAKE missed it. On my own copy I added one scene and the `PLACE_A_POINT` line in `toolDraftRender.mjs`: 4 of 4, so the tool brings saved points back safely and only the scene is owed.
 - **Patch 3, fifth cut:** three test files differ from the fourth, no product code. The scene is in, and a new test reads the points back off the line after a reload. Those four files and the two place-a-point files: 72 of 72. Ledger 0, lint 0. With the restore broken on purpose, the new test goes red.
+- **Patch 3, sixth cut:** six added lines in one test file, nothing else. Ledger 0, lint 0, build still patch 1's, 783 of 783. Its tests and the saved-work sweep, 36 of 36.
+- The lane's own full run on patch 1: 22,111 pass, 0 fail, 2 skipped. Mine is still to come.
 
 Not run: my own full suite, held until the lane sends its results. The next section is about the cuts before.
 
@@ -108,7 +162,7 @@ Every changed hunk read. Ledger 0, lint 0, off build 783 of 783 identical to mai
 
 - **The three changes I asked for are in.** 15 typed numbers and 17 typed rules of my own: `1 1/2` is one and a half, `3 4` is refused. The only two read wrongly are mixed numbers in LaTeX, which these plain text boxes do not produce. A stray press moves nothing and says what to do. Pre-Flight stops the tool on a DOL, quiz or test.
 - **Given to a class in the real app, switch on, which my first audit did not do.** The lane's ten questions imported, and Pre-Flight let them through. I assigned them to a class, opened them as a student at 1366 and at 390, and answered question 1 by keyboard alone: marked correct both times, no sideways scroll, no page errors. The same file as a DOL cannot be saved: "4 things still to fix".
-- The lane's keyboard run passes at both sizes, all three kinds of question. My 8 planted faults: all red. Its tests, 18 of 18.
+- The lane's keyboard run passes at both sizes, all three kinds of question. My 8 planted faults: all red. Its tests, 18 of 18. My full run: 22,097 pass, 0 fail, 2 skipped.
 - It applies on main `53cb8403c` after the polish fixes and both guides patches, and grades 6 to 8 patch 1 applies after it.
 
 Known limits, stated by the lane: the moves can be read in the browser's copy of the question, and it cannot be done without sight.
