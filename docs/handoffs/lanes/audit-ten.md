@@ -11,10 +11,10 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | HONORS-BUILDER-OFF | **TAKE**; full run clean |
 | GRADER-FUNCTION-NAME-FORMS | **TAKE**; full run clean |
 | GRADER-READER-KNOWS-FUNCTIONS (on top of it) | **TAKE WITH CHANGES**: five small tests. Marks go from right to wrong, so the owner's yes |
-| GRADES-6-8-1-first-batch | **TAKE WITH CHANGES**: breaks two older tests |
-| GRADES-6-8-2-data-displays, server half | **TAKE WITH CHANGES**: breaks one older test, and the gap is real |
-| GRADES-6-8-3-place-a-point, server half, recut `93b2cbad996e…` | **TAKE WITH CHANGES**: breaks one older test |
-| PROVIDER-MOVE, third cut `b856c2273b04…` | **TAKE WITH CHANGES**: breaks one older test; Anthropic is missing from the page of companies that receive data |
+| GRADES-6-8-1-first-batch, recut `73b72c77764e…` | **TAKE** once a full run is clean; both tests pass |
+| GRADES-6-8-2-data-displays, server half, recut `8583b5fcb494…` | **TAKE** once a full run is clean; its test passes |
+| GRADES-6-8-3-place-a-point, server half, recut `87451e9e1c57…` | **TAKE WITH CHANGES**: `toolDraftRestoreSweep` still fails |
+| PROVIDER-MOVE, fourth cut `a6dcc6c6edbc…` | **TAKE** once a full run is clean. The owner should read the new wording on Anthropic |
 | LESSON-LINKS, recut `ef30aef980a4…` | **TAKE** |
 | INSTRUCTION-ALARMS, TEST-NETWORK-GUARD | **TAKE** |
 | GEOMETRY-A-SHAPES-ON-THE-PLANE, server grader | **TAKE WITH CHANGES**: one small test; my full run is going |
@@ -51,6 +51,14 @@ Raised only; none of these holds a patch unless its row says so.
 | `toolDraftRestoreSweep`: every kept field is drawn by a scene | GRADES-6-8-3 | The placed point has no scene, so nothing checks that it comes back after a reload |
 
   All five pass on `53cb8403cfd7` and fail again with only that lane's patches applied.
+
+**After the recuts of 22 December, 19:00.** Four of the five now pass. I read every line that changed.
+
+- **PROVIDER-MOVE `a6dcc6c6edbc…`:** only the list of companies and the page `docs/commercial/subprocessors-and-data-flows.md` changed. The page says Anthropic is built, switched off by two locks and sent nothing, and what would be sent if it were on. That agrees with what I traced in the code. Raised: the page still calls Google Gemini in use for the Honors repair; once HONORS-BUILDER-OFF is released, it is not.
+- **GRADES-6-8-1 `73b72c77764e…`:** the old question `subtract-equation` is exactly main's again. The new question `ticket-coupon` is the one I audited, with a new name.
+- **GRADES-6-8-2 `8583b5fcb494…`:** names on the drawing's parts, for contrast themes. No grading changed.
+- **GRADES-6-8-3 `87451e9e1c57…`:** still red. It was cut before the lane had my note.
+- The ten patches as they stand now apply on the newest main, `32a5b9bb4`, with no conflict: tree `485cc0fcac44`, ledger 0, lint 0. A full run there waits for GRADES-6-8-3.
 - **With the lanes still to be cut** (grades 6 to 8 patches 2 and 3, tool samples at `f40ac9822`, blank submit at `b369e071d`): the code merges. The only conflicts are in seven switch ledger record files, where both sides add rows; keep both. 178 tests in six of their test files pass on the merged tree.
 
 ## HONORS-BUILDER-OFF (sha256 `45ff731ac6a2…`): TAKE
