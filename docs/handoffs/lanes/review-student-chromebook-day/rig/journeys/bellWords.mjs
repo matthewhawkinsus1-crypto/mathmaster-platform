@@ -9,7 +9,7 @@ const lines = async (p) => (await text(p)).split(' | ').filter((l) => /time ends
 const upTo = async (p) => { for (let i = 0; i < 160; i += 1) { if (/no new submission is allowed|is closed|not open right now|Time is up/i.test(await text(p))) return true; await p.waitForTimeout(1000); } return false; };
 await Promise.all([
   quick('910005', async (p, c) => { // submitted offline, before the close; back online after it
-    log('open:', JSON.stringify(await lines(p))); await p.locator('text=/When time ends, your latest/').first().scrollIntoViewIfNeeded().catch(() => {}); await p.waitForTimeout(300); await shot(p, `words-${role}-open`);
+    log('open:', JSON.stringify(await lines(p))); await p.locator('text=/When time ends, your latest/').first().scrollIntoViewIfNeeded().catch(() => {}); await p.waitForTimeout(300); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(300); await shot(p, `words-${role}-open`);
     await c.setOffline(true); await type(p, '5'); await p.keyboard.press('Enter'); await p.waitForTimeout(500); if (role === 'dol') await p.keyboard.press('Enter'); await p.waitForTimeout(1000); log('submitted offline', ((Date.now() - mark) / 1000).toFixed(0), await said(p));
     await upTo(p); await p.waitForTimeout(Math.max(8000, mark + 128000 - Date.now())); await c.setOffline(false); await p.waitForTimeout(12000); const t = await truth('910005'); const k = role === 'dol' ? '5' : '0'; log('SUBMITTED OFFLINE, after the close:', t.raw[k]?.status, t.raw[k]?.attemptCount, t.receipts); }),
   quick('910007', async (p, c) => { // typed, not submitted, offline through the close
