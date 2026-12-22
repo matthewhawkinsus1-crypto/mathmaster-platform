@@ -3,13 +3,14 @@
 **Date:** 2026-12-22. **For:** the owner. **Status:** design only. No code exists, and none is written until you say yes by number (section 7).
 **Read from:** `main` at `3c11bfcef`. Statements about "today" were checked in that code. Nothing was checked on the live system, so "today" means what the code does, not what is deployed or switched on.
 **The legal parts are research, not legal advice.** Section 5 lists what an attorney must check.
+**Changed later on 2026-12-22,** after the research on the Texas parent-login law (`docs/commercial/legal-research/17-parent-login-26-006.md` on `claude/lane-legal-research` at `94760c7a058a`). Sections 6 and 7 are rewritten. The short answer and a few lines in sections 2, 3 and 5 are corrected to match.
 
 ## The short answer
 
-1. **Start with a one-page family report that a teacher makes and prints.** No parent account, no parent email address, no new kind of record. It shows what the student's own Grades page shows, and leaves out everything sensitive. About 5 to 7 build days, behind a switch, off.
+1. **The one-page family report is still worth building first, because it is quick and useful. It does not meet the Texas parent-login law.** A teacher makes it and prints it: no parent account, no new kind of record, about 5 to 7 build days, behind a switch, off.
 2. **The district says who a parent is. Not the teacher, not the student, not us.** The school already holds the court orders and the contact list. We should never have to judge them.
-3. **A parent account comes later,** once the rules that keep districts apart are on and a district can send us its parent list.
-4. **One Texas law may change that order.** Current Texas law says a district that uses "any online learning portal" to give students instructional material must give **each parent login credentials** to it (Texas Education Code §26.006(e)). If that covers MathMaster, a printed report does not satisfy it, and other districts may ask for parent logins before they sign. **Ask an attorney this first.**
+3. **Parent logins should move up.** The first login should open the **lessons and practice the child is given**, to look at only. Grades can follow. My earlier plan had this backwards: its login showed only the report.
+4. **Why: Texas Education Code §26.006(e).** A district using "any online learning portal" to give students instructional materials must give each parent login credentials to it. The research says to plan as if this covers MathMaster (medium confidence; nobody was found to have decided it). The duty is the district's, but a district cannot hand out a login that does not exist. **Whether logins move up now is question Q236, and it is yours.**
 5. **"The product does not show it" is never "a parent cannot have it."** A parent can ask the school for nearly every record about their own child. We must not tell a teacher or a student otherwise.
 
 ## What a parent gets today
@@ -53,10 +54,10 @@ Nothing directly: MathMaster has no parent account, role or screen.
 
 | Way in | What a district must have | Build days | Risk | When |
 | --- | --- | --- | --- | --- |
-| **1. No account: a report the teacher prints or saves** | Nothing | **5 to 7** | Low: paper can be lost, or handed to the wrong person, as a report card can | **First** |
+| **1. No account: a report the teacher prints or saves** | Nothing | **5 to 7** | Low: paper can be lost, or handed to the wrong person, as a report card can | **First**, but not as the answer to the parent-login law |
 | **2. A signed link** (a web address that opens one report) | A trusted address for each parent, so its email or messaging system | 8 to 12 | **High: a link can be forwarded.** Whoever holds it sees a child's grades. Needs a short life, a way to cancel, and a second check. | Not recommended alone |
 | **3. A code** (link plus a code sent another way) | The same, plus a second contact such as a phone | 12 to 16 | Medium | Only if a district needs it before accounts |
-| **4. A full account** | Its parent list from the student information system, one email per parent, and someone to handle "I can't get in" | 25 to 35, including the list | Medium to build, lowest to run: named, can be turned off, leaves a record | **Second**, after district separation is enforced |
+| **4. A full account** | Its parent list from the student information system, one email per parent, and someone to handle "I can't get in" | 25 to 35, including the list | Medium to build, lowest to run: named, can be turned off, leaves a record | **Planned now if you say yes to Q236.** No parent signs in before district separation is enforced. |
 
 The days are planning estimates for one builder, with tests and review. They are not measured, and leave out the district's own time and an attorney's.
 
@@ -90,6 +91,7 @@ The days are planning estimates for one builder, with tests and review. They are
 | **A note the teacher writes for the family** | **Yes** | Yes, one optional box | Written for the family on purpose. Not saved unless the teacher records the contact. |
 | **Teacher's private notes** | **No on screen** | No | Written for staff, and may name another child. Parents ask the school. |
 | **Test results** | **Yes, after release** | Yes, the score | Never before the student has it. |
+| **Lessons and practice the child is given** | **Yes**, to look at only, without answer keys | No, first login | This is what the Texas parent-login law is about. |
 | **Test questions and answers** | **No on screen** | No | Would expose a test still in use. Texas parents may review a test in person after it is given (§26.006), so the school needs a way to do that. |
 | **Supports and accommodations** | **District decides.** Off to start | **Never on the report** | See below. |
 | **Conduct, attendance, integrity actions** | **No on screen** | No | The school's own systems and processes carry these. A grade set by a teacher shows as "Grade set by your teacher," without the reason. |
@@ -99,10 +101,10 @@ The days are planning estimates for one builder, with tests and review. They are
 
 You settled that a goal is the student's, and that the teacher uses it as evidence of their own practice.
 
-- **The goal belongs to the student,** so it goes home only when the district allows it, and the student is told first. We suggest the student's screen say: *"Your teacher can see your goal. Your parent can ask to see it too."*
+- **The goal belongs to the student,** so it goes home only when the district allows it, and the student is told first. You have settled the words beside the box where a student types (Q232): *"Your teacher can read this. Your parent or your school can ask to see it too."*
 - **It is never a grade or a promise.** A parent would see the skill, the target and the dates. Never "failed."
 - **The teacher's evidence page is never shown to a parent.** It is about the teacher.
-- **But we never call a goal private.** A goal is a school record about the child. The goal design proposes the line "Only you and your teacher can read this," which would not be true if a parent asks the school. It should change before goals are switched on.
+- **But we never call a goal private.** A goal is a school record about the child. The goal design's older line said only the teacher could read it; Q232 replaces that before goals are switched on.
 
 ### Why supports are sensitive
 
@@ -155,7 +157,7 @@ If a record names two children, the law gives each parent only the part about th
 
 For the printed report, one line in the description of the service should be enough: *"A teacher can print a progress page for a student's family."*
 
-**What an attorney must check**
+**What an attorney must check** (the parent-login research covers item 1 in depth, but is not a lawyer's answer)
 
 1. **Does §26.006(e) cover MathMaster, and does a view-only parent login satisfy it?** "Instructional material" includes software and online services in the chapter it points to (§31.002). Who must provide the login, and by when?
 2. Who may be refused, on what paper, and how fast access must end.
@@ -164,7 +166,22 @@ For the printed report, one line in the description of the service should be eno
 5. Whether giving parents accounts brings new duties to us, including consent, notices, language access and accessibility.
 6. The agreement wording above.
 
-## 6. The smallest first slice: the family report
+## 6. What to build first
+
+### What changed in my recommendation
+
+| | Before | Now |
+| --- | --- | --- |
+| **The printed report** | The first slice, and perhaps enough for a while | Still the first thing to **build**. **Not** an answer to the Texas law: paper is not a login. We never tell a district it is. |
+| **The first parent login** | Later, showing the same report on a screen | Moves up if you say yes to Q236. It opens **lessons and practice**. A login with only grades probably would not meet the law. |
+| **Grades for parents online** | Part of the first login | Added after it. Grades fall under a different right, which the school answers. |
+| **Order** | Report, better report, accounts | Report, **lessons-and-practice login**, then grades |
+
+The two do not depend on each other. The report can be built while the login is designed.
+
+**Nothing on parent logins is built from this page.** It describes the shape so that you can decide.
+
+### Slice 1: the family report
 
 **What it is.** On a student's page, the teacher of record presses **Family report**, sees one page, may add a note, and prints it or saves it as a PDF.
 
@@ -175,6 +192,8 @@ For the printed report, one line in the description of the service should be eno
 > *These are MathMaster scores. The official grade is in the school's gradebook. Questions, or a correction? Contact the school.*
 
 (Every name is made up.)
+
+**What we may say about it:** "A teacher can print a progress page for a family." **What we may not say:** that it gives parents access under Texas law.
 
 **Safe by how it is built**
 
@@ -208,37 +227,81 @@ The switch hides a screen. It guards no data, because the report reads only what
 
 **What it adds to the data map: no new collection and no new kind of data.** A saved contact is an existing `parentContactLogs` record. The family privacy page gains one line saying a teacher may print a progress page.
 
-### What comes after, each with its own yes
+### Slice 2: a parent login that opens lessons and practice (design only, waits for Q236)
 
-| Slice | Adds | Touches | New in the data map |
+**What a parent gets:** their own login, which opens the lessons and practice assigned to their child, to look at only. They cannot answer, submit or write to anyone.
+
+**What it does not show:** the child's name, answers or scores; other students; answer keys; class games; or any test. A parent can review a test at school after it is given, so the school needs a way to do that.
+
+**Who hands it out:** the district. One login for **each** parent, including parents in two homes. The district can end one without touching the other, and can show who was given a login and when.
+
+| Way to do it | For | Against | Verdict |
 | --- | --- | --- | --- |
-| **2. Better report** (4 to 6 days) | Skills in plain words; Spanish, reviewed by a person | Same files | Nothing |
-| **3. Parent accounts, view only** (25 to 35 days) | The same report on a screen, for parents on the district's list | **Rules:** every "signed in" read narrowed; deny-all blocks for the new collections. **Callables:** import and end ties, parent sign-in, one read-only report. A parent **never** reads the student's record directly, because it also holds supports. **Also:** account creation, the roster reader, student deletion and account merge, district export and purge, a parent screen | `parentAccounts` (name, email), `parentStudentLinks` (who, which child, yes or no, dates), `parentAccessLog` (who looked, when). All are the district's. |
-| **4. District choices** (5 to 8 days) | The "district decides" rows, each off | District settings | The settings only |
+| **A login for each parent** | Can be ended for one person; shows who was given access; grades can be added later | Needs the district's parent list | **Recommended** |
+| **One code for a whole class** | Quick, and holds almost no private data | Can be passed around. Cannot be ended for one parent. The research is less confident that it meets the law. | No |
+| **The student's own ID and PIN** | Nothing to build | The parent becomes the student, and nobody can tell who did the work. The district cannot look the PIN up. | **Never** |
+| **Single sign-on from the district's own parent portal** | Easiest for families | Different for each district | Later |
 
-Slice 3 waits for district separation to be enforced, a district ready to send its list, and an attorney's answers.
+**What it would touch: the list for the integrator** (nothing has been touched)
+
+| Kind | Change |
+| --- | --- |
+| **Firestore rules** | Every read open to "anyone signed in" is narrowed **before** any parent signs in. Deny-all blocks for the new collections. |
+| **Callables** | New: load and end parent logins from the district's list; parent sign-in; one read-only answer that returns the child's assigned lessons with keys removed. A parent never reads a lesson record or a student record directly. |
+| **Existing server work** | Account creation, the roster reader, student deletion, account merge, district export and purge |
+| **Screens** | A parent sign-in and a read-only lesson view, both new; a district screen to load and end logins |
+| **Switch** | Its own, off, with the server refusing when it is off |
+| **Data map** | `parentAccounts` (name, email), `parentStudentLinks` (which child, yes or no, dates), `parentAccessLog` (login given, used, ended). All are the district's. |
+
+**Size:** roughly 25 to 35 build days. This is a planning estimate, not measured. The least certain part is showing interactive questions so that they can be seen but not answered.
+
+**It must wait for:** your yes to Q236; district separation being enforced; and a district ready to send its parent list.
+
+**To settle in its own design:**
+
+- **My Math Path** gives each child different questions. Does a parent see the skill with an example, or the child's own questions?
+- **Exit tickets and quizzes** are one try. I would hide them until they close for the class.
+- **How long it stays open.** The law gives no dates for a login. The section's rule for reviewing materials runs from 30 days before the school year to 30 days after it, so covering that is safer.
+
+### After that, each with its own yes
+
+| Slice | Adds | Size | New in the data map |
+| --- | --- | --- | --- |
+| **3. Grades for parents online** | The report's contents, on the parent's screen | 6 to 10 days | Nothing new |
+| **4. Better words** | Skills in plain language; Spanish, checked by a person | 4 to 6 days | Nothing |
+| **5. District choices** | The "district decides" rows, each off | 5 to 8 days | The settings only |
 
 ## 7. Questions for you
 
-Reply **"yes to all"**, or name the numbers you would change.
+**Answered already:** you said yes to the legal research (**Q231**, which was PA7) and to the words beside the student's goal box (**Q232**).
+
+**With you now: Q236. Should parent logins move up?**
+**I recommend yes: design the lessons-and-practice login now, together with district separation.** A district cannot meet this law for MathMaster without one, and the question may come up before any Texas district signs. Saying yes approves a design, not a build.
+
+The rest, updated. The numbers have not changed.
 
 | # | Question | My recommendation |
 | --- | --- | --- |
-| **PA1** | Should the first step be a one-page report the teacher prints, with no parent login? | **Yes.** It helps every district and needs nothing from them. |
-| **PA2** | When logins come, should only the **district** decide who is a parent? | **Yes.** Never a teacher alone, and never a code alone. |
-| **PA3** | Should a parent never see more, or sooner, than their child can see on screen? | **Yes.** One simple rule that everyone can understand. |
+| **PA1** | Should the printed family report still be the first thing built? *(changed)* | **Yes,** because it is quick and useful. We never call it an answer to the parent-login law. |
+| **PA2** | Should only the **district** decide who is a parent? | **Yes.** Never a teacher alone, and never a code alone. |
+| **PA3** | Should a parent never see more, or sooner, than their child can see on screen? | **Yes.** |
 | **PA4** | Should supports and accommodations stay off the report completely? | **Yes.** The IEP or 504 process is the right place. |
-| **PA5** | Should a student's goal stay off for parents until a district turns it on, and should the student be told a parent can ask? | **Yes to both.** Never tell a student it is private. |
+| **PA5** | Should a student's goal stay off for parents until a district turns it on? *(the wording half is settled by Q232)* | **Yes.** |
 | **PA6** | Should the report leave out an overall average and point to the gradebook? | **Yes.** Two averages would cause arguments. |
-| **PA7** | Should an attorney be asked about the Texas parent-login law (§26.006(e)) **before the next district conversation**? | **Yes.** It is the one answer that could move logins to the front. |
-| **PA8** | Should parent logins wait until district separation is enforced? | **Yes,** unless PA7 comes back "required." Then we plan them together. |
-| **PA9** | May the report be **built** now, as a patch behind a switch that is off? Turning it on would be a separate yes. | **Yes.** |
+| **PA8** | Must district separation be enforced before any parent signs in? *(changed: designing no longer waits, only signing in does)* | **Yes.** |
+| **PA9** | May the **printed report** be built now, as a patch behind a switch that is off? | **Yes.** Turning it on is a separate yes. |
+| **PA10** | Should the first login show lessons and practice only, with grades added later? *(new)* | **Yes.** It fits the law and holds the least private data. |
+| **PA11** | Should each parent have their own login, and never the student's ID and PIN or a shared class code? *(new)* | **Yes.** |
+| **PA12** | If a district asks before logins exist, may we say: "MathMaster has no parent login today. Your attorney should decide what your district needs"? *(new)* | **Yes.** Add "we are planning one" only after a yes to Q236. |
 
-One decision is yours alone and can wait: whether parent accounts are included for every district or a paid option. The printed report should be included.
+**For an attorney, still worth asking:** is MathMaster a "learning management system or any online learning portal" under §26.006(e), and is a view-only login that opens lessons and practice enough? The research notes that a district can also put this to its own attorney or to the state agency.
+
+One decision is yours alone: whether parent logins are included for every district or a paid option. **I would include them,** because Texas districts may need them to follow the law. The printed report should be included too.
 
 ## What was not checked
 
 - The live system: which switches are on, what is deployed, and whether TEAMS's parent view looks as the code comment says.
 - Any district's parent list, or what a student information system would actually send.
-- Court decisions, agency guidance or federal language-access rules on these points. Only the text of the laws was read.
+- For the parent-login law, I relied on the research page and did not repeat its reading. It found no ruling that settles the question, and could not open the state's decisions database.
+- For the other laws, court decisions, agency guidance and federal language-access rules. Only their text was read.
 - How the student's Grades page prints today.

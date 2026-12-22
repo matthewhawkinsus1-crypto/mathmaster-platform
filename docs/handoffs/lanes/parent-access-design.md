@@ -2,6 +2,25 @@
 
 Branch `claude/lane-parent-access-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 2026-12-22, later: sections 6 and 7 rewritten for the parent-login research
+
+- **Read whole:** `docs/commercial/legal-research/17-parent-login-26-006.md` on `claude/lane-legal-research` at `94760c7a058a`.
+- **What changed in the recommendation:** the printed report is still the first thing to build, but it does **not** meet Texas Education Code §26.006(e). The first parent login should open the child's lessons and practice, to look at only. Grades follow. My earlier login showed only the report.
+- **Also corrected, so the page agrees with itself:** the short answer, and lines in sections 2, 3 and 5.
+- **Not run:** nothing. Documents only. The research's reading of the law was not repeated.
+
+## Change owed on another lane: the goal box sentence (Q232, the owner's yes)
+
+That lane is finished, so I did not touch its branch. The lanes lead carries this into the goal build. Both files are on `claude/lane-goal-setting-design` at `ea39f43672a3`:
+
+| File | Line | Replace |
+| --- | --- | --- |
+| `docs/plans/2026-12-20-student-goal-setting-design.md` | 335 | the quoted sentence |
+| `docs/plans/2026-12-20-student-goal-setting-design/01-student-laptop.html` | 40 | the text of the note |
+
+- **Old:** "Only you and your teacher can read this. If something is worrying you, talk to your teacher or school counselor; this box is not watched all the time."
+- **New:** "Your teacher can read this. Your parent or your school can ask to see it too. If something is worrying you, talk to your teacher or school counselor; this box is not watched all the time."
+
 ## 2026-12-22: the design page is whole
 
 - **Done:** `docs/plans/2026-12-22-parent-access-design.md`. Documents only: no code, no patch, no rules, nothing deployed.
@@ -9,11 +28,18 @@ Branch `claude/lane-parent-access-design`, from `main` at `3c11bfcef`. Reports t
 - **Checked:** statements about today's product, by reading `main` at `3c11bfcef`. Federal rules at ecfr.gov and Texas statutes on the Legislature's server, read 2026-12-22. Research, not legal advice.
 - **Not run:** no tests, build, emulator or browser (documents only). The live system was not looked at. Build days are estimates.
 
-### Raise with the owner early
+### Raised with the owner early (answered: Q231, below)
 
 Texas Education Code §26.006(e) says a district using "any online learning portal" to give students instructional materials must provide login credentials to each student's parent. Whether that covers MathMaster is for an attorney. If it does, parent logins move ahead of the report. This is PA7.
 
 ## Verdicts and rulings received
+
+**2026-12-22, about 22:45 UTC, the lanes lead, relaying the owner's answers.** Checked against `docs/commercial/owner-decisions.md` on `claude/district-platform-phase2`. The owner, about 22:20 UTC: "Accept 231-235", to "Accept my recommendations on Q231 to Q235?". For this lane:
+
+- **Q231:** the legal research on §26.006(e); "if the answer is yes, parent logins move to the front". Done; it says plan as if covered, medium confidence.
+- **Q232:** the goal box sentence above, before goals are switched on.
+- **Q236, open with the owner:** whether parent logins move up now.
+- **This lane:** change sections 6 and 7 to fit the research; build nothing on parent logins; keep security matters out of every pushed page.
 
 **2026-12-22, about 21:43 UTC, the lanes lead** (on commit `16cace768`):
 
@@ -26,7 +52,7 @@ Texas Education Code §26.006(e) says a district using "any online learning port
 
 ## Questions for the owner
 
-PA1 to PA9, each with a recommendation, are in section 7 of the design. The short form is "yes to all".
+In section 7 of the design, each with a recommendation. **Q236** is with the owner. Still open: PA1 to PA6, PA8 and PA9, with PA1 and PA8 changed, and new PA10 to PA12. PA7 became Q231. The wording half of PA5 is settled by Q232.
 
 ## Needed from the integrator, only if PA9 is a yes
 
@@ -40,7 +66,7 @@ Found by reading the code and the design. No screen was opened, so no made-up da
 | --- | --- | --- | --- | --- | --- |
 | Parent Contact, "Record contact", choose a student, press "Generate progress brief" | The brief has a "Copy brief" button and nothing says it is for staff only, yet it can include integrity actions, support history and earlier contact notes | yes | teacher | `src/components/teacher/ParentContactCenter.jsx:98`, `src/platform/teacher/parentContactCenter.js:138` | none (read in code) |
 | The same brief | It always prints "Neutral class context: not shown (fewer than 5 values or insufficient data)", because the screen never passes it the class's grades | yes | teacher | `src/platform/teacher/parentContactCenter.js:148` | none (read in code) |
-| Student goal setting, the box for a student's own words (design and mock-up only, not built) | "Only you and your teacher can read this", which is not true if a parent asks the school | no, not on a screen yet | student | `docs/plans/2026-12-20-student-goal-setting-design.md:335` on `claude/lane-goal-setting-design` | none (read in the design) |
+| Student goal setting, the box for a student's own words (design and mock-up only, not built) | "Only you and your teacher can read this", which is not true if a parent asks the school. New words settled (Q232) | no, not on a screen yet | student | `docs/plans/2026-12-20-student-goal-setting-design.md:335` on `claude/lane-goal-setting-design` | none (read in the design) |
 
 ## Document correction (not a screen)
 
