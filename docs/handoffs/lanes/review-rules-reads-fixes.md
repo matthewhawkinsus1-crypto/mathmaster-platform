@@ -1,7 +1,9 @@
 # Fixes for the review of browser reads against the rules
 
 Twelve patches for the nine findings in [review-rules-reads.md](review-rules-reads.md), in `slice-patches/`, each cut alone on
-main `73f7c5aeb75b`. They also apply on main `dc3ce3280282`. Nothing is merged or deployed, and nothing was read from or
+main `73f7c5aeb75b`. They also apply on main `dc3ce3280282`. On main `c874fbe1d87f`
+all apply but `MASTERY-TEACHER-LIST`, whose switch-ledger file was since created there too: use `MASTERY-TEACHER-LIST-ON-C874FBE1D`
+(same code, ledger redone, its own tests and lint rerun; the full suite was not). Nothing is merged or deployed, and nothing was read from or
 written to a real project. Each patch's first line says whether it touches `firestore.rules`; `git apply` ignores that line.
 
 **Four touch `firestore.rules`** (two changes, each for main and for PR #880's branch). They need the owner's yes and a rules deploy.
