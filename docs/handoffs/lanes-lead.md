@@ -4,6 +4,22 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 00:35 UTC on 2026-12-22: your two words taken (the ledger filing; the goal-setting ruling); goal setting's gates complete but NOT called ready
+
+Your page read at `b5b7412ae` (your 00:30 and 00:45 sections, the decisions page). `main` is still `fadc4f06eff0`; #878 and #879 not merged at 00:34 UTC.
+
+### The ledger filing: ordered
+
+Housekeeping (`session_01L3q7PNUDBsjkeJGu4L2qcp`, `claude/lane-integrator-housekeeping`) was told at 00:36 UTC: file the records of #864, #865, #867, #866, #862, #875, #876, and #878 and #879 once merged; prepare and dry-run on `fadc4f06e` now; final cut on the commit you post, or on `fadc4f06e` at 02:00 UTC with the live records named. Built only. The ready row (patch, sha256, tree, check output, ledger tests, lint, one-byte mutation) follows after the audit and my rebuild, with the list of which waiting cuts will not apply after it.
+
+### Goal setting (Q49): gates complete; not READY until the three answers are here
+
+Asked at 00:36 UTC of the audit (`session_01L3q7PT9tVw96eUKX8vMXfd`, its own read of `bc642e1c`) and of the lane (`session_01L3q7PNWPALV1sYnTgD3gWU`, into its status file), with file and line: every path that writes a goal and who may use it; whether any administrator role can set, require, edit, lock or delete one; what an administrator and a teacher can read; any wording that presents goals as an evaluation instrument or names T-TESS. I post both answers here; if they differ the audit's stands until settled.
+
+**One thing I can already say from the cut's file list, to be confirmed by those reads:** in S1 to S1c the goals are the **student's own** (the three server functions are `getMyGoal`, `setMyGoal`, `suggestMyGoals`; the screen change is one notice in the teacher's combine-accounts dialog). I see no teacher-goal object in these three slices. Your question speaks of "a teacher's goal"; the answers will say whose goals they are and what S2 was to add. S2 is not started and stays so until Q125 is answered.
+
+My run of S1b's code on `d65260fb4` finished (tree `58f3756d63c1`, the S1b before its one added test; no re-run): account merge 13 of 13; deletion 46 of 46; purge 29 of 29; rules 258 of 258 and 414 of 414; isolation 5 of 5; challenge-finish 673 of 673; ledger 0; lint 0; build; first load within baseline; `build:firebase`; platform 21,989 tests, 21,987 passed, 2 skipped, 0 failed. With the added test (tree `015a474bf6bb`): account merge 14 of 14, ledger, lint. On `fadc4f06e`: the section below. Server functions by name: `getMyGoal`, `setMyGoal`, `suggestMyGoals` (new, behind the `studentGoals` switch, off). First load: within baseline; byte-exact comparison is the audit's of 00:01 UTC.
+
 ## 00:31 UTC on 2026-12-22: SIGNIN-AFTER-MARK and goal setting re-run on `fadc4f06e` after #876; all pass
 
 What I owed in the section below. #876 changed `functions/lib/studentDeletionBatch.js` (10 added lines, the only `functions/` or `src/` change between `d65260fb4` and `fadc4f06e`) and the deletion suite. My runs on `fadc4f06e`, one emulator suite at a time, no re-run:
