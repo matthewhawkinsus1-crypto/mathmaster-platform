@@ -45,7 +45,7 @@ For audit ten. Questions, and the words the Graphing tool shows with seven of th
 - **No calculator in grades 6 and 7.** The same test holds the numbers small: whole numbers only, and one of any two numbers multiplied is 12 or less.
 - **Planted faults:** 14 of 14 turned a test red, and 4 of 4 for the story hints and directions.
 - **Writing.** The same test holds hints, feedback and sentences to the owner's word limits.
-- **Suite:** `npm run -s test:platform`: running; the result will be added here.
+- **Suite:** `npm run -s test:platform`: 22,111 pass, 0 fail, 2 skipped.
 - **Lint** exits 0. **Ledger:** `node scripts/switch-ledger.mjs --base d542afea7 --head HEAD` exits 0.
 
 Earlier full runs failed, and each failure was a fault of mine. Four choice questions broke the bank's rules for keys. Two rewrites lowered the Step Algebra count. The snap note had moved out of the wording a test reads (`workViewHelpAndMethod.test.mjs`). All are fixed in later commits of this patch; no test was changed to pass. Audit ten found that the Step Algebra count was still low: a file the release build writes, which git ignores, had hidden it from my run. The runs above start without that file.

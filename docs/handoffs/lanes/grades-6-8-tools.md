@@ -28,7 +28,7 @@ The two are separate. Do one or both. I tried these steps in a scratch copy with
 ## With other lanes
 
 - **Shapes on the plane (8.10C):** the new courses lane builds the tool. This lane builds no second one.
-- **Blank submit:** after that lane lands, place a point needs its "nothing entered" line: no points placed. Its button should then use `SubmitText`, not `useSubmitLabel`, or it says "enter an answer first" while it still works.
+- **Blank submit:** after that lane lands, place a point needs its "nothing entered" line: no points placed. Its button should then use `SubmitText`, not `useSubmitLabel`, or it says "enter an answer first" while it still works. Its mode also needs an opening question in `tests/platform/fixtures/blankOpeningScenes.mjs` (on `claude/lane-blank-submit`), so that the test there checks it is blank when untouched.
 - **Live Challenge:** each design has a round played on the screen. This lane builds nothing in the challenge server.
 
 ## What the audits asked for
@@ -67,3 +67,4 @@ Things I passed that fall short of a commercial product. I changed none of them.
 8. **Titles are cut short.** The names of 6.2C, 6.6C and 6.13A end in "…" at the top of the question.
 9. **6.7A is titled "Order of operations"** even when the question is about prime factors.
 10. **An unfinished answer uses up a try.** In place a point, "Submit" with a point missing says "Place every point first" and still counts. Other tools do the same. The blank-submit lane is fixing this for every tool.
+11. **Number Line and Intervals can praise a graph no one asked for.** When a question asks only for the notation or the inequality, a wrong answer still says "The graph is right but…" (`IntervalNumberLine.jsx`, `message`). The blank-submit lane found this.
