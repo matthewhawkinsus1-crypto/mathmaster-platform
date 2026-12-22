@@ -48,6 +48,8 @@ const open = async (context, query, ready) => {
   return page;
 };
 const look = async (page, name) => {
+  await page.getByText(/^Loading/).first().waitFor({ state: 'hidden', timeout: 30000 });
+  await settle(page, 600);
   await page.screenshot({ path: path.join(shots, `${name}.jpg`), type: 'jpeg', quality: 80 });
   const { sideways, text } = await page.evaluate(() => ({ sideways: document.documentElement.scrollWidth > window.innerWidth, text: document.body.innerText }));
   if (sideways) failures.push(`${name}: the page scrolls sideways`);
@@ -110,6 +112,14 @@ await Promise.all(others.concat(SIZES.flatMap(([size, options]) => PREVIEW_STUDE
   await place(page, 'Assignments');
   await settle(page, 1200);
   await look(page, `${who}-2-assignments`);
+  if (student.id === '910029') {
+    await page.getByRole('tab', { name: /^Can reopen/ }).or(page.getByRole('button', { name: /^Can reopen/ })).first().click();
+    await settle(page, 600);
+    await look(page, `${who}-2b-can-reopen`);
+    await page.goto(`${ORIGIN}/assignments/${STATES_ASSIGNMENTS.late}${studentQuery(student.id, 'new')}`);
+    await settle(page, 1500);
+    await look(page, `${who}-2c-one-assignment`);
+  }
   // Straight to the question by its address: where Home and the list lead changes as the new screens arrive.
   await page.goto(student.id === '910029' ? direct(DEMO_ASSIGNMENTS.balance, 'classwork/1', student.id) : direct('a-today', 'classwork/1', student.id));
   await page.locator('[data-question-layout]').first().waitFor({ state: 'attached', timeout: 25000 });

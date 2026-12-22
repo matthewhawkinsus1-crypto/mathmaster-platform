@@ -1,6 +1,6 @@
 # Try the new student view
 
-**This is a preview, for looking at and trying.** It is not finished and has not been audited. It is never merged and never put on the real MathMaster. Everyone in it is made up, it runs only inside your own Cloud Shell and browser, and it cannot reach any MathMaster project.
+**This is a preview, for looking at and trying.** It is not finished, and **the new screens in it have not been audited yet**: expect rough edges. It is never merged and never put on the real MathMaster. Everyone in it is made up, it runs only inside your own Cloud Shell and browser, and it cannot reach any MathMaster project.
 
 ## Start it
 
@@ -45,32 +45,40 @@ Web Preview's address starts `https://8080-` and ends `cloudshell.dev`. Put one 
 
 | Who | Address ending |
 | --- | --- |
-| Teacher, school started fresh | `/tests/browser/teacherWorkflow/index.html?reset=1&fullClass=1&demo=1&questions=systems` |
-| Teacher, keeping what students did | `/tests/browser/teacherWorkflow/index.html?fullClass=1&demo=1&questions=systems` |
-| Devon Hale, new view | `/tests/browser/teacherWorkflow/index.html?fullClass=1&demo=1&questions=systems&as=student&studentId=910029&studentView=new` |
-| Devon Hale, today's view | `/tests/browser/teacherWorkflow/index.html?fullClass=1&demo=1&questions=systems&as=student&studentId=910029&classic=1` |
-| Oakley Garza, new view | `/tests/browser/teacherWorkflow/index.html?fullClass=1&demo=1&questions=systems&as=student&studentId=910002&studentView=new` |
-| Oakley Garza, today's view | `/tests/browser/teacherWorkflow/index.html?fullClass=1&demo=1&questions=systems&as=student&studentId=910002&classic=1` |
+| Teacher, school started fresh | `/tests/browser/teacherWorkflow/index.html?reset=1&fullClass=1&demo=1&questions=systems&states=1` |
+| Teacher, keeping what students did | `/tests/browser/teacherWorkflow/index.html?fullClass=1&demo=1&questions=systems&states=1` |
+| Devon Hale, new view | `/tests/browser/teacherWorkflow/index.html?fullClass=1&demo=1&questions=systems&states=1&as=student&studentId=910029&studentView=new` |
+| Devon Hale, today's view | `/tests/browser/teacherWorkflow/index.html?fullClass=1&demo=1&questions=systems&states=1&as=student&studentId=910029&classic=1` |
+| Oakley Garza, new view | `/tests/browser/teacherWorkflow/index.html?fullClass=1&demo=1&questions=systems&states=1&as=student&studentId=910002&studentView=new` |
+| Oakley Garza, today's view | `/tests/browser/teacherWorkflow/index.html?fullClass=1&demo=1&questions=systems&states=1&as=student&studentId=910002&classic=1` |
 
 ## What you can try now
 
-- **The new frame.** On a laptop, the places are down the left side: Home, Assignments, Grades, My Path, Rewards, Tests. On a phone, four of them are along the bottom.
-- **Do a question as Devon.** Click **Start assignment**. The balance opens on 4x + 7 = 31. Solve it and submit it. Then open **Teacher** → **Students** → search **Hale** → **Two-Step Equations on the Balance** → **Work**: Question 2 says "Correct".
-- **Tools.** Inside a question: Calculator, Scratchpad, Notes, Hint, Undo.
-- **Do a graphing question as Oakley.** Click **Continue**.
+Start as **Devon Hale**, who has work in every state. Oakley Garza has extra time as a support, so Oakley's due dates are later and some of the work that is closed for Devon is still open for Oakley.
+
+1. **The new Home.** What to do next, the week's work in one table, the grade, and My Math Path.
+2. **The new Assignments list** (left side, or the bottom bar on a phone). Four tabs:
+   - **To do**: "Solving for a Variable" is late but still open. "Two-Step Equations on the Balance" and "Every Kind of Question" are waiting.
+   - **Upcoming**: "Solving Inequalities" opens in two days.
+   - **Can reopen**: "Variables on Both Sides" is closed and part done.
+   - **Done**: "One-Step Equations", and "Quiz: Slope", whose grade the teacher has not released.
+3. **One assignment's own page.** Click the **›** at the end of a row: its dates, its sections, and what each is worth.
+4. **Use a Late Pass.** Can reopen → Variables on Both Sides → **Use a Late Pass**. Devon has two. The work opens again for 24 hours.
+5. **The new question page.** On a laptop, the task is on the left, the work in the middle and the tools on the right. On a phone, the tools are behind the **Tools** button. **Full screen** is at the top right (in Tools on a phone).
+6. **Every Kind of Question.** Nine questions, one of each way to answer: typed, pick one, pick two, a drop-down, tiles in boxes, a table, graph a line, solve step by step, and a longer one in steps. Then one Practice question on the STAAR screen.
+7. **See it as the teacher.** As Devon, solve 4x + 7 = 31 in "Two-Step Equations on the Balance" (Classwork 1) and submit. Then open **Teacher** → **Students** → search **Hale** → **Two-Step Equations on the Balance** → **Work**: Question 2 says "Correct".
 
 ## What is not built yet
 
-- **The screens inside the frame are still today's screens.** That is why Home shows two menus: the new one at the side and today's row of colored buttons.
-- The new Home, Assignments list and assignment page.
-- The new question page with its tools sheet.
-- The new Grades and Late Pass screens, full screen, the phone's More menu, the notice row and the live class marker.
+- The new Grades and Late Pass screens (Grades, Rewards, My Path and Tests still show today's screens).
+- The phone's More menu, the notice row and the live class marker.
 
 These are being built now. This page changes as each one arrives.
 
 ## Seen while trying it
 
 - On a phone, the pop-up "Warm-Up is active" slides partly under the blue name bar.
+- On a laptop, the calculator opens on top of the tools and the right edge of the work. Close it with its ✕, or drag it by its top.
 
 ## Pictures
 
@@ -80,17 +88,32 @@ Laptop is 1366 × 768, the size of the school Chromebooks.
 | --- | --- | --- |
 | Devon: Home | ![](laptop-devon-1-home.jpg) | ![](phone-devon-1-home.jpg) |
 | Devon: Assignments | ![](laptop-devon-2-assignments.jpg) | ![](phone-devon-2-assignments.jpg) |
+| Devon: Can reopen | ![](laptop-devon-2b-can-reopen.jpg) | ![](phone-devon-2b-can-reopen.jpg) |
+| Devon: one assignment | ![](laptop-devon-2c-one-assignment.jpg) | ![](phone-devon-2c-one-assignment.jpg) |
 | Devon: a question | ![](laptop-devon-3-question.jpg) | ![](phone-devon-3-question.jpg) |
 | Devon: the calculator | ![](laptop-devon-4-calculator.jpg) | ![](phone-devon-4-calculator.jpg) |
+| Devon: graph a line | ![](laptop-devon-9-every-kind-of-question.jpg) | ![](phone-devon-9-every-kind-of-question.jpg) |
 | Oakley: Home | ![](laptop-oakley-1-home.jpg) | ![](phone-oakley-1-home.jpg) |
 | Oakley: Assignments | ![](laptop-oakley-2-assignments.jpg) | ![](phone-oakley-2-assignments.jpg) |
 | Oakley: a question | ![](laptop-oakley-3-question.jpg) | ![](phone-oakley-3-question.jpg) |
 | Oakley: the calculator | ![](laptop-oakley-4-calculator.jpg) | ![](phone-oakley-4-calculator.jpg) |
 
+The phone's tools: ![](phone-oakley-3b-tools.jpg)
+
 Devon after solving: ![](laptop-devon-5-solved.jpg)
 
 The teacher sees it: ![](laptop-teacher-sees-devon.jpg)
 
+Closed work, and the same work after a Late Pass: ![](laptop-devon-7-closed-work.jpg) ![](laptop-devon-8-reopened.jpg)
+
 Devon's Home in today's view, to compare: ![](laptop-devon-6-home-in-todays-view.jpg)
+
+## What is in it
+
+| Part | From | Audited |
+| --- | --- | --- |
+| Assignments list and assignment page | screens lane, SV-3 | no |
+| Home | screens lane, SV-4 | no |
+| Question page and tools | question frame lane, 05-A and 05-C | no |
 
 (For whoever updates this: `node scripts/preview-new-student-view-drive.mjs`, with the school running, tries all of the above and retakes the pictures.)
