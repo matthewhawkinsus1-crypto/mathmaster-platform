@@ -17,7 +17,7 @@ A grade hidden once is hidden on Home, Assignments and the assignment page too, 
 
 - Lint 0. Ledger exit 0 against `main` `53cb8403c`.
 - **Off build: identical to 2b's own.** 2b's is not identical to main's: slice 2a moves an existing part, as the frame lane's page says. This join adds nothing to that.
-- `npm run test:platform`: **still running**; 2b itself is not gated yet either.
+- `npm run test:platform`: **22,172 pass, 2 fail, 2 skipped**, exit 1. Neither failure comes from this patch: `staarShell.test.mjs` ("the workspace hands only a STAAR section to the screen") and `workViewOpenerCover.test.mjs` ("the sweep fails a phone question left without room") pass on slice 4 and fail from `05-A` on, with or without this. Both look for source text that `05-A` changed; the question frame lane has been told. **Not sent to the audit until this is green.**
 - `tests/browser/newStudentViewScreens.mjs`: exit 0, **73 checks**. New: hidden with the keyboard on a phone's Home, then gone on Assignments and on an assignment's page, and Grades knows.
 - Mutations: 4 of 4 caught (each screen not reading the choice; the button doing nothing).
 - No new read. The choice is kept for the visit and by student; a reload shows grades again (the frame lane's file says why).
