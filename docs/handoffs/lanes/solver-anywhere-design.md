@@ -33,7 +33,7 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 - 0 needs `districtFeatureGate.mjs.json` re-made and, with S1 under it, real joins in the gate, `districtReadiness.test.mjs` and the switch table.
 - **1b's closing test is red on today's main:** #879 made the answer screen read `answerForm` on a field. List it as unable to carry work (it can only name one of two set forms; the words shown are the platform's own), one line with its reason in the note.
 
-**What was owed, now done** (gates running from 05:05):
+**What was owed, now done** (gates EVERY ONE GREEN, 05:05 to 08:18 UTC; detail after item 3):
 1. **SOLVER-SUPPORT-3B-DELTA** on 3b's head `8e5a99f9`: 2 commits, head `8fc3771f`, tree `1bfa81eb2268`, sha256 `55fd7c38e4f0c90eaaef44ea81a64deaf5370aa2c65666e3fbd21d3cb663dc35`.
    - The admission reads the role from the stored question first.
    - Four pins: builder role; emulator technique hold, with nothing logged, for an admitted and a malformed flag; builder finished record; emulator DOL claimed as Classwork.
@@ -43,6 +43,18 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 3. **1b re-stacked, with its one change** (an invisible character read as a space, never removed; the three labels pinned, red without the fix; the row re-keyed `101b7a7f` → `3194d840`): 21 commits, head `9bb03d4a`, tree `07f4b1580d9b`, sha256 `3a7f9f4b8866b8939ee33dc1cc70a2cba7a5b52f8bfcb697730977a69f90c624`.
    - 50 of 50 tests pass; the count is unchanged (19 / 11).
    - Ledger `--check --base 949cf903` exit 0.
+
+**Gates on the changed cuts** (each in its own checkout; first load compared against its parent's build):
+- **3B-DELTA:**
+  - lint exit 0; platform 22,033 tests, 22,030 pass, 0 fail; build exit 0; budget within baseline; manifest vs `d65260fb` 277 = 277, every definition identical;
+  - first load vs 3b: +0 raw, +0 gzip, 0 files differ, on all three;
+  - emulators one at a time: rules 414/414, challenge-finish 673/673, callable-boundaries 80/80, callable-isolation 5/5.
+- **4:**
+  - lint exit 0; platform 22,042 tests, 22,039 pass, 0 fail; build, budget and manifest as above;
+  - first load vs the delta: +0 raw, 0 files differ, gzip +1 / +18 / +46 (renamed chunk hashes; byte-for-byte what cut 4 had on the old chain).
+- **1b:**
+  - lint exit 0; platform 22,072 tests, 22,069 pass, 0 fail; build, budget and manifest as above;
+  - first load vs 4: +0 raw, +0 gzip, 0 files differ, on all three.
 
 The patches are in `slice-patches/final-d65260fb/` (`FINAL-ROWS.txt` lists the corrected chain). 0, 1, 2, 3a and 3b are unchanged.
 
@@ -922,6 +934,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-22 08:25 UTC: the corrected chain on `d65260fb` is published (0, 1, 2, 3a, 3b unchanged; 3B-DELTA; 4; 1b) and every gate on the changed cuts is green (section at the top). Reported to the lead per cut. Slice 5 is parked; q13 is OPEN. HOLDING: next is the re-stack on the goal-setting S1 base, when the lead sends it.
 - 2026-12-22 05:06 UTC: the audit's 3B-DELTA built and 1b's one change made, with 4 and 1b re-stacked (section above); their gates are running from 05:05. Slice 5 is parked.
 - 2026-12-22 04:58 UTC: the plan work after the recut is done (all four items; section above). Slice 5 is parked; nothing is opened. HOLDING for the lead's and the integrator's rulings.
 - 2026-12-22 04:46 UTC: the FINAL recut on main `d65260fb` has every gate green on all seven cuts (section above). Slice 5 is parked. Next: the plan work, per the lead's 17:02 rulings.
