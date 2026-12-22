@@ -1,0 +1,718 @@
+From cd74c6c54ec2fe5cc3ead1da1fa8d523f52a2845 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 14:30:56 +0000
+Subject: [PATCH] New teacher view: what Classic shows and it had lost
+ (sessions to review, students on no roster, completed actions, the build)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
+---
+ .../notes/teacher-view-standard.md            |  25 ++++
+ .../teacher/next/NewTeacherHome.jsx.json      |   6 +
+ .../teacher/next/TeacherTopBar.jsx.json       |   5 +
+ .../components/teacher/next/ToReview.jsx.json |  14 +++
+ .../teacher/next/teacherNext.css.json         |   3 +
+ .../next/useClassSessionSummaries.js.json     |   3 +
+ .../teacher/nextView/homeModel.js.json        |   7 ++
+ .../teacher/nextView/toReviewModel.js.json    |   3 +
+ .../teacher/next/NewTeacherHome.jsx           |  10 +-
+ src/components/teacher/next/TeacherTopBar.jsx |   4 +
+ src/components/teacher/next/ToReview.jsx      |  53 ++++++--
+ src/components/teacher/next/teacherNext.css   |   1 +
+ .../teacher/next/useClassSessionSummaries.js  |  40 ++++++
+ src/platform/teacher/nextView/homeModel.js    |  23 +++-
+ .../teacher/nextView/toReviewModel.js         |  11 ++
+ tests/browser/teacherWorkflow/fixture.js      |  22 ++++
+ .../newTeacherViewParityJourneys.mjs          | 117 ++++++++++++++++++
+ tests/platform/newTeacherViewGrading.test.mjs |  61 ++++++++-
+ 18 files changed, 392 insertions(+), 16 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/teacher-view-standard.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/next/ToReview.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/next/useClassSessionSummaries.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/nextView/toReviewModel.js.json
+ create mode 100644 src/components/teacher/next/useClassSessionSummaries.js
+ create mode 100644 tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-view-standard.md b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+new file mode 100644
+index 000000000..ed04c2458
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+@@ -0,0 +1,25 @@
++# The new teacher view as the standard: why each hunk has its box
++
++Lane `claude/lane-teacher-view-standard`. The list of what Classic has that the
++new view lacked is `docs/handoffs/lanes/teacher-view-standard.md` on that
++branch.
++
++The switch is the teacher's own: `mathmaster:newTeacherView:<uid>` in this
++browser, off until they press "Try the new teacher view". With it off, nothing
++under `components/teacher/next/`, `platform/teacher/nextView/` or
++`app/teacher/newViewScreens.jsx` is fetched
++(`tests/platform/newTeacherView.test.mjs`, "finding A" and "fetched on
++demand"), so Classic cannot change. The first load is the same bytes, before
++and after compression with the file hashes set aside.
++
++Teachers who already have it on do see each change, so every hunk is (a), and
++**(a) here is asked, not given**: each `what` begins "NEEDS THE OWNER'S YES".
++
++## Patch 1: parity
++
++Four things Classic shows and the new view did not. The productivity review on
++To review was the worst: it said "No recent session meets the
++productivity-review threshold" about sessions the tab never read. It now asks
++the server for one class's sessions, and only when a teacher opens that fold.
++Tests: `newTeacherViewGrading.test.mjs` ("parity: ..."), and in the browser
++`tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+new file mode 100644
+index 000000000..312896565
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"23279efe2b241b66","at":"+85,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button"},
++{"key":"4d1638597f5a9b9d","at":"+118","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button"},
++{"key":"5b0926d692ff75dc","at":"+54,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button"},
++{"key":"6c0900521a343b61","at":"+300","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
+new file mode 100644
+index 000000000..23dcadf6e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"2b2085ab17fbfc33","at":"+16","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
++{"key":"9f0e779ab390d022","at":"+28","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
++{"key":"bb10cae5321757f1","at":"+114,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/ToReview.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/ToReview.jsx.json
+new file mode 100644
+index 000000000..d1803e125
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/next/ToReview.jsx.json
+@@ -0,0 +1,14 @@
++[
++{"key":"2d83ea72ff503ced","at":"+17,4","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
++{"key":"4846ac249ec787ae","at":"+70,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
++{"key":"50bf50e2ee4da4d6","at":"+51,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
++{"key":"5cf5b722eafd0998","at":"+200,5","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
++{"key":"6bc7f977139f0f80","at":"+46","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
++{"key":"83a6abe4e394775b","at":"+198","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
++{"key":"97299f6cd477f2ec","at":"+210","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
++{"key":"a8697378b63a41d8","at":"+41,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
++{"key":"acd90ea18b3bdfb6","at":"+217","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
++{"key":"cb6653ba94cbb5cf","at":"+35,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
++{"key":"cbd79b9124efecc7","at":"+220,24","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
++{"key":"d7a541c5bbe9920a","at":"+23","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+new file mode 100644
+index 000000000..0212fdd91
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/useClassSessionSummaries.js.json b/docs/plans/switch-ledger/src/components/teacher/next/useClassSessionSummaries.js.json
+new file mode 100644
+index 000000000..a181b23d7
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/next/useClassSessionSummaries.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ceed4176c58382b9","at":"+1,40 (added)","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the read behind the productivity review on To review, one class, only while the fold is open"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
+new file mode 100644
+index 000000000..6567124d7
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
+@@ -0,0 +1,7 @@
++[
++{"key":"18b381ff0999ca07","at":"+160","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
++{"key":"610d6df1d6eb7922","at":"+153","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
++{"key":"a38624256910ef1a","at":"+170","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
++{"key":"bbc6314216643c1e","at":"+23","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
++{"key":"deb3f99d94ac1eca","at":"+203,16","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/toReviewModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/toReviewModel.js.json
+new file mode 100644
+index 000000000..61573c378
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/toReviewModel.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"6aba2973ca9f6f9a","at":"+136,11","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the completed actions To review lists"}
++]
+diff --git a/src/components/teacher/next/NewTeacherHome.jsx b/src/components/teacher/next/NewTeacherHome.jsx
+index dbf268a49..b4e005299 100644
+--- a/src/components/teacher/next/NewTeacherHome.jsx
++++ b/src/components/teacher/next/NewTeacherHome.jsx
+@@ -51,8 +51,8 @@ const NEEDS_YOU_SHOWN = 5;
+ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork }) {
+   const {
+     allStudents = [], assignments = [], classes = [], classSchedule, nowValue = Date.now(), presenceById = {},
+-    needsAttention = [], needsAttentionAcademicCoverage = false, studentSupportEvents = [], activeClassId = null, teacherEmail = '', liveFocus = null,
+-    onOpenStudent, onOpenAssignment, onSelectClass,
++    needsAttention = [], needsAttentionAcademicCoverage = false, studentSupportEvents = [], activeClassId = null, teacherEmail = '', isRootAdmin = false, liveFocus = null,
++    onOpenStudent, onOpenAssignment, onSelectClass, onOpenAdministration,
+     onToggleWarmup, onToggleSectionAccess, onUnlockDOL, onGrantDOLAttempt, onDolControl,
+     warmupControlBusyKey, sectionAccessBusyKey, dolUnlockBusyKey, dolAttemptGrantBusyKey, dolControlBusyKey,
+   } = homeProps;
+@@ -82,8 +82,8 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+   // integrity review and every family follow-up owed, of any age. The live support history is laid over it.
+   const waiting = useWaitingRead({ teacherEmail, liveEvents: studentSupportEvents, withQuestions: true });
+   const needsYou = useMemo(
+-    () => buildNeedsYou({ supportEvents: waiting.events, parentContacts: waiting.contacts, needsAttention, students: allStudents, classes }),
+-    [waiting.events, waiting.contacts, needsAttention, allStudents, classes],
++    () => buildNeedsYou({ supportEvents: waiting.events, parentContacts: waiting.contacts, needsAttention, students: allStudents, classes, isRootAdmin }),
++    [waiting.events, waiting.contacts, needsAttention, allStudents, classes, isRootAdmin],
+   );
+   // The questions panel below holds the live list; it tells the Grading card how many wait, once the
+   // server has confirmed the count (a first answer from the device's cache is not one).
+@@ -115,6 +115,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+ 
+   const follow = (target) => {
+     if (!target) return;
++    if (target.administration) { if (onOpenAdministration) onOpenAdministration(); return; }
+     if (target.live) { if (target.classId && onSelectClass) onSelectClass({ classId: target.classId, classPeriod: target.classPeriod || null }); setRoom(true); return; }
+     if (target.assignmentId && target.studentId && onOpenStudentWork) { onOpenStudentWork(target.classId, target.assignmentId, target.studentId); return; }
+     if (target.tab) {
+@@ -296,6 +297,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+               <span className="tn-needs__what">
+                 <strong>{row.title}</strong>
+                 {row.studentId && <span> · {nameOf(row.studentId)}</span>}
++                {row.studentIds && <span>: {row.studentIds.slice(0, NEEDS_YOU_SHOWN).map(nameOf).join('; ')}{row.studentIds.length > NEEDS_YOU_SHOWN ? ` and ${row.studentIds.length - NEEDS_YOU_SHOWN} more` : ''}</span>}
+                 {row.detail && <span className="tw-muted"> · {row.detail}</span>}
+               </span>
+               <button type="button" className="tw-btn tw-btn--sm" onClick={() => follow(row.target)}>{row.action}</button>
+diff --git a/src/components/teacher/next/TeacherTopBar.jsx b/src/components/teacher/next/TeacherTopBar.jsx
+index 44bdf2020..990da3ffe 100644
+--- a/src/components/teacher/next/TeacherTopBar.jsx
++++ b/src/components/teacher/next/TeacherTopBar.jsx
+@@ -13,6 +13,7 @@
+  * `allowAllClasses`), as the classic class bar.
+  */
+ import { useEffect, useRef } from 'react';
++import { formatBuildStamp } from '../../../platform/runtime/buildInfo.js';
+ import { classToOpenOn, orderClassesForChooser, placeForTab } from '../../../platform/teacher/nextView/teacherPlaces.js';
+ import '../teacherWorkspace.css';
+ import './teacherNext.css';
+@@ -24,6 +25,7 @@ export default function TeacherTopBar({
+   userLabel = '', onClassicView, onAdministration = null, onLogout,
+ }) {
+   const place = placeForTab(activeTab);
++  const buildStamp = formatBuildStamp();
+   const ordered = orderClassesForChooser(classes);
+   const menuRef = useRef(null);
+   const option = (entry) => (
+@@ -109,6 +111,8 @@ export default function TeacherTopBar({
+             <button type="button" className="tn-menu__item" onClick={run(onClassicView)}>Classic view</button>
+             {onAdministration && <button type="button" className="tn-menu__item" onClick={run(onAdministration)}>Administration</button>}
+             <button type="button" className="tn-menu__item tn-menu__item--danger" onClick={run(onLogout)}>Log out</button>
++            {/* Which build this browser is running: what support asks for first (classic: the foot of the sidebar). */}
++            <div className="tn-menu__build" data-mathmaster-build={buildStamp.shortSha} title={buildStamp.detail}>{buildStamp.label}</div>
+           </div>
+         </details>
+       </div>
+diff --git a/src/components/teacher/next/ToReview.jsx b/src/components/teacher/next/ToReview.jsx
+index 86fa55d0c..89624b047 100644
+--- a/src/components/teacher/next/ToReview.jsx
++++ b/src/components/teacher/next/ToReview.jsx
+@@ -14,9 +14,13 @@
+  *                       only while a class is in session).
+  *   Productivity, notes the classic Student Support panel for one class,
+  *                       folded: its own review and note tools, unchanged.
++ *                       Opening it reads that class's session summaries
++ *                       (useClassSessionSummaries.js), which the workspace
++ *                       does not stream here.
++ *   Completed           the Action Center's completed rows, folded.
+  *   Restore work        the classic Submission recovery tool, folded.
+  *
+- * It reads what Home reads (the same props) and asks for nothing new.
++ * Everything else is what Home reads (the same props).
+  */
+ import { useMemo, useState } from 'react';
+ // Through the classic Home's module, as the new Home takes it (see NewTeacherHome.jsx).
+@@ -28,19 +32,24 @@ import { classIdsForTeacher, studentsInClass } from '../../../../functions/share
+ import { STUDENT_NAME_UNAVAILABLE, buildStudentIdentityIndex, formatStudentName } from '../../../platform/studentName.js';
+ import { rosterStudentNameForStorage } from '../../../platform/teacher/teacherRosterSummary.js';
+ import { buildHomeDay, classInSession, gradingWaiting } from '../../../platform/teacher/nextView/homeModel.js';
+-import { actionQueue, closeReviewRecord, integrityQueue, markedOn } from '../../../platform/teacher/nextView/toReviewModel.js';
++import { actionQueue, closeReviewRecord, completedActions, integrityQueue, markedOn } from '../../../platform/teacher/nextView/toReviewModel.js';
++import useClassSessionSummaries from './useClassSessionSummaries.js';
+ import useWaitingRead from './useWaitingRead.js';
+ import '../teacherWorkspace.css';
+ import './teacherNext.css';
+ 
++const COMPLETED_SHOWN = 25;
++
+ export default function ToReview({ homeProps, onOpenStudentWork, actionItems = [], actionItemsLoading = false, onOpenAction, onOpenTab }) {
+   const {
+     allStudents = [], assignments = [], classes = [], classSchedule, nowValue = Date.now(), activeClassId = null,
+-    studentSupportEvents = [], studentSessionSummaries = [], needsAttention = [], learningProfilesByStudentId = {},
++    studentSupportEvents = [], needsAttention = [], learningProfilesByStudentId = {},
+     teacherEmail = '', isRootAdmin = false, onOpenStudent, onRecordStudentSupportEvent,
+   } = homeProps;
+   const [reported, setQuestions] = useState(null);
+   const [closing, setClosing] = useState('');
++  const [toolsOpen, setToolsOpen] = useState(false);
++  const [allCompleted, setAllCompleted] = useState(false);
+   const [recoveryClassId, setRecoveryClassId] = useState(activeClassId || '');
+   const [recoveryAssignmentId, setRecoveryAssignmentId] = useState('');
+ 
+@@ -58,6 +67,8 @@ export default function ToReview({ homeProps, onOpenStudentWork, actionItems = [
+   const reviews = source.status;
+   const waiting = gradingWaiting({ needsYou: queue.map(() => ({ kind: 'integrity' })), questions, reviews, reviewsComplete: source.eventsComplete });
+   const actions = useMemo(() => actionQueue({ items: actionItems, classId: activeClassId }), [actionItems, activeClassId]);
++  const completed = useMemo(() => completedActions({ items: actionItems, classId: activeClassId }), [actionItems, activeClassId]);
++  const sessions = useClassSessionSummaries({ teacherEmail, classId: classRecord?.classId || null, open: toolsOpen });
+   const nameOf = (studentId) => {
+     const student = allStudents.find((entry) => entry.id === studentId);
+     return (student && formatStudentName(student)) || STUDENT_NAME_UNAVAILABLE;
+@@ -184,24 +195,52 @@ export default function ToReview({ homeProps, onOpenStudentWork, actionItems = [
+         </section>
+       )}
+ 
+-      <details className="tn-fold">
++      <details className="tn-fold" onToggle={(event) => setToolsOpen(event.currentTarget.open)}>
+         <summary>Productivity review and notes <span className="tw-small tw-muted tn-fold__rule">{classRecord ? classRecord.name : 'choose a class in the top bar'}</span></summary>
+-        {classRecord ? (
++        {/* Not drawn before the sessions are read: its "No recent session meets the threshold" is a claim about them. */}
++        {classRecord && (sessions.status === 'idle' || sessions.status === 'loading') && <p role="status" className="tn-empty">Reading recent sessions…</p>}
++        {classRecord && sessions.status === 'failed' && <p role="alert" className="tn-empty">Recent sessions could not be read, so the productivity review below is not complete. <button type="button" className="tw-link" onClick={sessions.reload}>Try again</button></p>}
++        {!classRecord && <p className="tn-empty">These tools work on one class. Choose a class in the top bar.</p>}
++        {classRecord && (sessions.status === 'ready' || sessions.status === 'failed') && (
+           <StudentSupportDashboard
+             students={classRoster}
+             profilesByStudentId={learningProfilesByStudentId}
+             needsAttention={needsAttention}
+             supportEvents={studentSupportEvents}
+-            sessionSummaries={studentSessionSummaries}
++            sessionSummaries={sessions.summaries}
+             classId={classRecord.classId}
+             classPeriod={classRecord.period || null}
+             nowValue={nowValue}
+             onOpenStudent={onOpenStudent}
+             onRecordEvent={onRecordStudentSupportEvent}
+           />
+-        ) : <p className="tn-empty">These tools work on one class. Choose a class in the top bar.</p>}
++        )}
+       </details>
+ 
++      {(completed.rows.length > 0 || completed.bookkeeping > 0) && (
++        <details className="tn-fold">
++          <summary>Completed <span className="tw-small tw-muted tn-fold__rule">{completed.rows.length}</span></summary>
++          <ul className="tn-needs__list">
++            {(allCompleted ? completed.rows : completed.rows.slice(0, COMPLETED_SHOWN)).map((item) => (
++              <li key={item.id} className="tn-needs__row">
++                <span className="tn-needs__what">
++                  <strong>{item.studentId ? nameOf(item.studentId) : item.studentName || item.title}</strong>
++                  <span>{item.studentId || item.studentName ? ` · ${item.title}` : ''}</span>
++                  <span className="tw-muted">{item.classLabel ? ` · ${item.classLabel}` : ''}{item.summary ? ` · ${item.summary}` : ''}</span>
++                </span>
++                <button type="button" className="tw-btn tw-btn--sm" onClick={() => onOpenAction(item)}>Open</button>
++              </li>
++            ))}
++          </ul>
++          {completed.rows.length > COMPLETED_SHOWN && (
++            <button type="button" className="tw-link" onClick={() => setAllCompleted((value) => !value)}>
++              {allCompleted ? 'Show fewer' : `Show all ${completed.rows.length}`}
++            </button>
++          )}
++          {completed.bookkeeping > 0 && <p className="tn-empty">{completed.bookkeeping} grade-export record{completed.bookkeeping === 1 ? ' was' : 's were'} marked uploaded.</p>}
++        </details>
++      )}
++
+       <details className="tn-fold">
+         <summary>Restore a student&apos;s saved work <span className="tw-small tw-muted tn-fold__rule">a tool, for when work went missing</span></summary>
+         <div className="tw-row" style={{ alignItems: 'end' }}>
+diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
+index d05cd1071..20b71cfba 100644
+--- a/src/components/teacher/next/teacherNext.css
++++ b/src/components/teacher/next/teacherNext.css
+@@ -120,6 +120,7 @@ html[data-teacher-view='new'] { scroll-padding-top: 80px; }
+ .tn-menu__item:hover { background: var(--mm-surface-hover); }
+ .tn-menu__item:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: -2px; }
+ .tn-menu__item--danger { color: var(--mm-danger-text); }
++.tn-menu__build { padding: 8px 10px 4px; border-top: 1px solid var(--mm-divider); font-size: calc(12 * var(--mm-px)); color: var(--mm-text-muted); user-select: text; }
+ 
+ /* ------------------------------------------------------------ Home */
+ .tn-home { text-align: left; display: grid; gap: 14px; }
+diff --git a/src/components/teacher/next/useClassSessionSummaries.js b/src/components/teacher/next/useClassSessionSummaries.js
+new file mode 100644
+index 000000000..5044bef5c
+--- /dev/null
++++ b/src/components/teacher/next/useClassSessionSummaries.js
+@@ -0,0 +1,40 @@
++/*
++ * ONE CLASS'S SESSION SUMMARIES, FOR GRADING → TO REVIEW.
++ *
++ * The Productivity Review inside To review is drawn from session summaries,
++ * and the workspace streams those only on Home, the Class page and Families
++ * (app/screenScopes.js TEACHER_SESSION_SUMMARY_TABS). On this tab the list
++ * was therefore always empty, and the panel said "No recent session meets
++ * the productivity-review threshold" about sessions nobody had read.
++ *
++ * So the screen reads them itself: the same listener, for the one class the
++ * tools work on, and only while the fold that holds them is open.
++ *
++ * `subscribe`: the listener; a test passes its own.
++ * Returns { status: 'idle' | 'loading' | 'ready' | 'failed', summaries, reload }.
++ */
++import { useEffect, useState } from 'react';
++import { db } from '../../../firebase.js';
++import { subscribeStudentSessionSummaries } from '../../../platform/teacher/studentSupportStore.js';
++
++const NONE = Object.freeze([]);
++const IDLE = Object.freeze({ status: 'idle', summaries: NONE });
++
++export default function useClassSessionSummaries({ teacherEmail = '', classId = null, open = false, subscribe = subscribeStudentSessionSummaries } = {}) {
++  const [state, setState] = useState(IDLE);
++  const [asked, setAsked] = useState(0);
++  useEffect(() => {
++    if (!open || !classId) { setState(IDLE); return undefined; }
++    // No teacher e-mail: the listener would never answer. That is a failure, not "none".
++    if (!teacherEmail) { setState({ status: 'failed', summaries: NONE }); return undefined; }
++    setState({ status: 'loading', summaries: NONE });
++    return subscribe({
++      db,
++      teacherEmail,
++      classIds: [classId],
++      onChange: (summaries) => setState({ status: 'ready', summaries }),
++      onError: () => setState({ status: 'failed', summaries: NONE }),
++    });
++  }, [teacherEmail, classId, open, asked, subscribe]);
++  return { ...state, reload: () => setAsked((value) => value + 1) };
++}
+diff --git a/src/platform/teacher/nextView/homeModel.js b/src/platform/teacher/nextView/homeModel.js
+index d49c46dcb..b5c6ec33d 100644
+--- a/src/platform/teacher/nextView/homeModel.js
++++ b/src/platform/teacher/nextView/homeModel.js
+@@ -20,7 +20,7 @@
+  */
+ import { LIVE_FLAGS, LIVE_SEVERITY, summarizeLiveClass } from '../../../livePresence.js';
+ import { getPeriodWindow } from '../../../assignmentLifecycle.js';
+-import { studentsInClass } from '../../../../functions/shared/classModel.mjs';
++import { studentsInClass, unplaceableStudents } from '../../../../functions/shared/classModel.mjs';
+ import { attendanceByStudentForDay, attendanceIsAbsent } from '../liveAttendance.js';
+ import { openIntegrityReviewList } from '../openIntegrityReviewList.js';
+ import { openFollowUps, waitingWord } from './waitingModel.js';
+@@ -150,13 +150,14 @@ export const roomRowsFor = (room, filter) => {
+  *   { tab }                       open that screen
+  *   { tab, classId }              ... on that class
+  *   { studentId }                 open that student
++ *   { administration }            open Administration (a root administrator's), where classes are given
+  *   { assignmentId, classId, studentId }   open that student's work
+  *
+  * Counted from what Home already holds. Grade-export bookkeeping is not here
+  * (audit finding 3: 149 of 152 Action Center rows were that).
+  */
+ export const NEEDS_YOU_KIND = Object.freeze({
+-  INTEGRITY: 'integrity', FAMILY: 'family', RETURN: 'return', ATTENTION: 'attention',
++  INTEGRITY: 'integrity', FAMILY: 'family', RETURN: 'return', ATTENTION: 'attention', ROSTER: 'roster',
+ });
+ 
+ /*
+@@ -166,7 +167,7 @@ export const NEEDS_YOU_KIND = Object.freeze({
+  * (the newest 750 events of every kind) is not what is counted here: an older
+  * open review or follow-up was in neither the count nor the rows.
+  */
+-export const buildNeedsYou = ({ supportEvents = [], parentContacts = [], needsAttention = [], students = [], classes = [] } = {}) => {
++export const buildNeedsYou = ({ supportEvents = [], parentContacts = [], needsAttention = [], students = [], classes = [], isRootAdmin = false } = {}) => {
+   const events = list(supportEvents);
+   const classIdOf = (studentId) => list(students).find((student) => student?.id === studentId)?.classId || null;
+   const classNameOf = (classId) => list(classes).find((entry) => entry?.classId === classId)?.name || '';
+@@ -199,6 +200,22 @@ export const buildNeedsYou = ({ supportEvents = [], parentContacts = [], needsAt
+     });
+   });
+ 
++  // Students on no roster (their period belongs to two classes): no screen lists them, so this row is the only word of them.
++  const unplacedIds = unplaceableStudents({ students, classes }).map((student) => student.id);
++  const unplaced = unplacedIds.length;
++  if (unplaced) {
++    rows.push({
++      key: 'roster',
++      kind: NEEDS_YOU_KIND.ROSTER,
++      title: `${unplaced} student${unplaced === 1 ? ' is' : 's are'} not on any class roster`,
++      studentId: null,
++      studentIds: unplacedIds,
++      detail: `Two classes share their period. ${isRootAdmin ? 'Give them a class in Administration' : 'An administrator can give them a class'} and they will appear again`,
++      // Only a root administrator has Administration; for anyone else the button would do nothing.
++      ...(isRootAdmin ? { action: 'Administration', target: { administration: true } } : { action: 'Open Students', target: { tab: 'students', allClasses: true } }),
++    });
++  }
++
+   const attention = list(needsAttention);
+   if (attention.length) {
+     rows.push({
+diff --git a/src/platform/teacher/nextView/toReviewModel.js b/src/platform/teacher/nextView/toReviewModel.js
+index 32f832051..d7c838b07 100644
+--- a/src/platform/teacher/nextView/toReviewModel.js
++++ b/src/platform/teacher/nextView/toReviewModel.js
+@@ -133,6 +133,17 @@ export const actionQueue = ({ items = [], classId = null } = {}) => {
+   };
+ };
+ 
++/**
++ * The Action Center's completed rows (its Status: Completed), newest first;
++ * the grade-export chores as a count, as the open ones are.
++ */
++export const completedActions = ({ items = [], classId = null } = {}) => {
++  const done = list(items).filter((item) => item && item.status === 'completed' && (!classId || item.classId === classId));
++  const when = (item) => Date.parse(text(item.dueAt || item.createdAt)) || 0;
++  const rows = done.filter((item) => item.kind !== TEACHER_ACTION_KIND.GRADE_UPLOAD).sort((a, b) => when(b) - when(a));
++  return { rows, bookkeeping: done.length - rows.length };
++};
++
+ /**
+  * The Retest and Recovery follow-ups, by the one rule this screen lists them
+  * with (the Action Center's open rows, actionQueue's `retests`). Home's
+diff --git a/tests/browser/teacherWorkflow/fixture.js b/tests/browser/teacherWorkflow/fixture.js
+index d57b26c50..45a9a62e4 100644
+--- a/tests/browser/teacherWorkflow/fixture.js
++++ b/tests/browser/teacherWorkflow/fixture.js
+@@ -589,6 +589,28 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
+       };
+     });
+   }
++  // Opt-in (`&parity=1`, newTeacherViewParityJourneys.mjs): what the classic view shows that the new view had
++  // lost. A quiet session beside three working ones on the same lesson (the Productivity Review's own rule), a
++  // student whose period two classes share and who has no class of their own, and a family follow-up already done.
++  if (params?.get?.('parity') === '1') {
++    const sharers = students.filter((entry) => entry.classId === 'c-alg2-p3').slice(0, 4);
++    const endedAt = now - DAY;
++    sharers.forEach((student, index) => {
++      fixture[`studentSessionSummaries/parity-${index}`] = {
++        studentId: student.id, classId: 'c-alg2-p3', assignmentId: 'a-yesterday', assignmentTitle: 'Systems of Equations — Lesson 2: Substitution',
++        activityRole: 'classwork', sessionKey: `parity-session-${index}`, startedAt: endedAt - 40 * 60_000, endedAt,
++        activeSeconds: index === 0 ? 240 : 1800, answered: index === 0 ? 1 : 9, focusLossCount: index === 0 ? 4 : 0,
++        authorizedTeacherEmails: [TEACHER_EMAIL], createdAt: new Date(endedAt).toISOString(),
++      };
++    });
++    fixture['grades/910990'] = {
++      firstName: 'Quill', lastName: 'Unplaced', displayName: 'Quill Unplaced', classId: null, classPeriod: 'Period 3',
++      assignedTeacherEmail: TEACHER_EMAIL, status: 'active', profile: {}, gradesByAssignment: {}, assignmentActivity: {},
++    };
++    const done = { classId: 'c-alg2-p3', classPeriod: 'Period 3', studentId: sharers[1].id, studentName: null, source: 'supportDashboard', teacherEmail: TEACHER_EMAIL, authorizedTeacherEmails: [TEACHER_EMAIL] };
++    fixture['studentSupportEvents/parity-follow-up'] = { ...done, kind: 'parentFollowUp', stage: 'teacherConfirmed', summary: 'Parent follow-up is due.', dueAt: new Date(now - 2 * DAY).toISOString(), createdAt: new Date(now - 6 * DAY).toISOString() };
++    fixture['studentSupportEvents/parity-follow-up-done'] = { ...done, kind: 'resolved', stage: 'resolved', resolvesEventId: 'parity-follow-up', summary: 'Called home.', createdAt: new Date(now - DAY).toISOString() };
++  }
+   return fixture;
+ };
+ 
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+new file mode 100644
+index 000000000..37fdfd6c6
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -0,0 +1,117 @@
++// THE NEW TEACHER VIEW HAS WHAT CLASSIC HAS (docs/handoffs/lanes/teacher-view-standard.md).
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN=<origin> if not http://127.0.0.1:5188;
++//    VIEWPORTS=1366x768,390x844; SCHEMES=light,dark; ONLY=<journey id>.)
++//
++// The real App.jsx on the in-memory fakes, the new view on. Each journey is
++// something the classic view shows and the new view had lost, done as a
++// teacher does it. On every screen a journey ends on: no sideways scroll, no
++// axe-core WCAG A/AA violation, no page error. Screenshots in
++// tests/browser/artifacts/newTeacherViewParity/ (git-ignored) or SHOTS_DIR.
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { auditAccessibility, settleForAudit } from '../accessibilityAudit.mjs';
++import { watchUnimplementedCallables } from './journeyChecks.mjs';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const here = path.dirname(fileURLToPath(import.meta.url));
++const ARTIFACTS = process.env.SHOTS_DIR || path.resolve(here, '../artifacts/newTeacherViewParity');
++const BASE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html?reset=1&parity=1&p3Over=1`;
++const VIEWPORTS = (process.env.VIEWPORTS || '1366x768,390x844').split(',').map((entry) => entry.split('x').map(Number)).map(([width, height]) => ({ width, height }));
++const SCHEMES = (process.env.SCHEMES || 'light,dark').split(',');
++const SWITCH_KEY = 'mathmaster:newTeacherView:harness-teacher-uid';
++mkdirSync(ARTIFACTS, { recursive: true });
++
++const findings = [];
++const passed = [];
++const WAIT = 20_000;
++
++const place = (page, id) => page.locator(`nav[aria-label="Teacher places"] button[data-place="${id}"]`).first().evaluate((button) => button.click());
++const tab = (page, name) => page.locator('.tn-tabs').getByRole('button', { name, exact: true }).click();
++const chooseClass = (page, classId) => page.locator('.tn-class__select').selectOption(classId);
++
++// Each: [id, what it proves, run]. `run` throws when the teacher could not do it.
++const JOURNEYS = [
++  ['roster', 'Home names the students who are on no class roster, and one press shows who (this teacher is not an administrator)', async (page, done) => {
++    const row = page.locator('.tn-needs__row', { hasText: 'not on any class roster' });
++    await row.waitFor({ timeout: WAIT });
++    if (!/1 student is not on any class roster: (Quill Unplaced|Unplaced, Quill)/.test(await row.innerText())) throw new Error(`the row says: ${await row.innerText()}`);
++    await row.scrollIntoViewIfNeeded();
++    await done('home');
++    if (await row.getByRole('button', { name: 'Administration' }).count()) throw new Error('offers Administration to a teacher who has none');
++    await row.getByRole('button', { name: 'Open Students' }).click();
++    await page.getByRole('main').getByText(/Quill Unplaced|Unplaced, Quill/).first().waitFor({ timeout: WAIT });
++    await done('students');
++  }],
++  ['build', 'the account menu says which build this browser runs', async (page, done) => {
++    await page.locator('.tn-menu > summary').click();
++    await page.locator('.tn-menu [data-mathmaster-build]').filter({ hasText: /^Build \w+/ }).waitFor({ timeout: WAIT });
++    await done('menu');
++  }],
++  ['productivity', 'To review reads the class\'s sessions: the quiet one is listed, and Dismiss settles it', async (page, done) => {
++    await place(page, 'grading');
++    await tab(page, 'To review');
++    await chooseClass(page, 'c-alg2-p3');
++    await page.locator('summary', { hasText: 'Productivity review and notes' }).click();
++    const dismiss = page.getByRole('button', { name: 'Dismiss / legitimate' });
++    await dismiss.waitFor({ timeout: WAIT });
++    if (await dismiss.count() !== 1) throw new Error(`${await dismiss.count()} sessions to review; one is quiet`);
++    if (!await page.getByText(/4 active min of 40 elapsed · 1 answered/).isVisible()) throw new Error('the session\'s own numbers are not shown');
++    await dismiss.scrollIntoViewIfNeeded();
++    await done('productivity');
++    await dismiss.click();
++    await page.getByText('No recent session meets the productivity-review threshold.').waitFor({ timeout: WAIT });
++  }],
++  ['completed', 'To review lists what is completed, folded', async (page, done) => {
++    await place(page, 'grading');
++    await tab(page, 'To review');
++    const fold = page.locator('details.tn-fold', { has: page.locator('summary', { hasText: 'Completed' }) });
++    await fold.locator('summary').click();
++    await fold.locator('.tn-needs__row', { hasText: 'Parent follow-up' }).waitFor({ timeout: WAIT });
++    await fold.scrollIntoViewIfNeeded();
++    await done('completed');
++  }],
++];
++
++const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
++const runOne = async ([id, says, run], viewport, scheme) => {
++  const at = `${id} ${viewport.width} ${scheme}`;
++  const context = await newSchoolContext(browser, { viewport, colorScheme: scheme, deviceScaleFactor: 2, hasTouch: viewport.width < 600 });
++  await context.addInitScript((key) => { try { window.localStorage.setItem(key, 'on'); } catch { /* the choice is only not remembered */ } }, SWITCH_KEY);
++  const page = await context.newPage();
++  page.on('pageerror', (error) => findings.push(`${at}: page error: ${error.message}`));
++  const unimplemented = watchUnimplementedCallables(page);
++  const done = async (name) => {
++    await settleForAudit(page);
++    if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) findings.push(`${at}: ${name} scrolls sideways`);
++    const audit = await auditAccessibility(page, { name, viewport: String(viewport.width) });
++Object.values(audit.details).forEach((entry) => findings.push(`${at}: ${name}: axe ${entry.ruleId}: ${entry.help} ${JSON.stringify(entry.examples.slice(0, 2).map((node) => node.html))}`));
++    await page.screenshot({ path: path.join(ARTIFACTS, `${name}-${viewport.width}-${scheme}.png`) });
++  };
++  try {
++    await page.goto(BASE, { waitUntil: 'load' });
++    await page.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/ }).waitFor({ timeout: 60_000 });
++    await run(page, done);
++    passed.push(`${at}: ${says}`);
++  } catch (error) {
++    findings.push(`${at}: ${says}: ${String(error.message).split('\n')[0]}`);
++    await page.screenshot({ path: path.join(ARTIFACTS, `failed-${id}-${viewport.width}-${scheme}.png`) }).catch(() => {});
++  }
++  unimplemented().forEach((name) => findings.push(`${at}: reached a callable the harness cannot vouch for: ${name}`));
++  await context.close();
++};
++const jobs = VIEWPORTS.flatMap((viewport) => SCHEMES.flatMap((scheme) => JOURNEYS
++  .filter(([id]) => !process.env.ONLY || process.env.ONLY.split(',').includes(id)).map((journey) => [journey, viewport, scheme])));
++await Promise.all(Array.from({ length: 2 }, async () => { while (jobs.length) await runOne(...jobs.shift()); }));
++await browser.close();
++
++passed.forEach((line) => console.log(`ok   ${line}`));
++findings.forEach((line) => console.log(`FAIL ${line}`));
++console.log(`\n${passed.length} journeys passed, ${findings.length} findings.`);
++process.exit(findings.length ? 1 : 0);
+diff --git a/tests/platform/newTeacherViewGrading.test.mjs b/tests/platform/newTeacherViewGrading.test.mjs
+index 66917facd..df21d3ea4 100644
+--- a/tests/platform/newTeacherViewGrading.test.mjs
++++ b/tests/platform/newTeacherViewGrading.test.mjs
+@@ -16,7 +16,7 @@ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+ import { executableSource, region } from './helpers/sourceContract.mjs';
+-import { actionQueue, classByStudentId, closeReviewRecord, integrityQueue, markedOn } from '../../src/platform/teacher/nextView/toReviewModel.js';
++import { actionQueue, classByStudentId, closeReviewRecord, completedActions, integrityQueue, markedOn } from '../../src/platform/teacher/nextView/toReviewModel.js';
+ import { HAND_OFF_VIEWS, handOffsInto, keepsScope } from '../../src/app/teacher/useNewTeacherView.js';
+ import { WAITING_EVENT_KINDS, readWaiting } from '../../src/platform/teacher/nextView/waitingReads.js';
+ import { waitingSources } from '../../src/platform/teacher/nextView/waitingModel.js';
+@@ -26,7 +26,7 @@ import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
+ import { INTEGRITY_REVIEW_EVENT_KINDS } from '../../functions/shared/integrityReviewHolds.mjs';
+ import { studentsInClass } from '../../functions/shared/classModel.mjs';
+ import { GRID_TONE, buildGradebookGrid, gridCellLabel, gridKeyTarget } from '../../src/platform/teacher/nextView/gradebookGridModel.js';
+-import { buildHomeJobs } from '../../src/platform/teacher/nextView/homeModel.js';
++import { NEEDS_YOU_KIND, buildHomeJobs, buildNeedsYou } from '../../src/platform/teacher/nextView/homeModel.js';
+ import { NEW_VIEW_TABS, TEACHER_PLACES, findScreens, landingTabFor, landingViewFor, placeForTab, rememberTab, screenKey } from '../../src/platform/teacher/nextView/teacherPlaces.js';
+ import { openIntegrityReviewList } from '../../src/platform/teacher/openIntegrityReviewList.js';
+ import { SUPPORT_EVENT_KIND, SUPPORT_EVENT_STAGE } from '../../src/platform/teacher/supportEventKinds.js';
+@@ -446,3 +446,60 @@ test('re-review 2: Home\'s Grading card counts the Retest and Recovery follow-up
+   assert.deepEqual(await readRetestRecoveryActions({ assignments: [{ id: 'plain' }], list: async (input) => { asked.push(input); return { rows: [] }; }, project: projectTestCycleTeacherActions }), []);
+   assert.deepEqual(asked, []);
+ });
++
++// Parity with the classic view (docs/handoffs/lanes/teacher-view-standard.md, rows 1, 3 and 5).
++test('parity: To review reads the class\'s session summaries itself, only while the tools are open, and says when it could not', async (t) => {
++  const loader = await startAppModuleLoader({ components: true });
++  t.after(() => loader.close());
++  const useClassSessionSummaries = (await loader.ssrLoadModule('/src/components/teacher/next/useClassSessionSummaries.js')).default;
++  const { mount } = await loader.ssrLoadModule('/tests/platform/helpers/rerenderingHookShim.mjs');
++  const asked = [];
++  const subscribe = (options) => { asked.push(options); return () => { options.stopped = true; }; };
++  const props = { teacherEmail: 't@school.example', classId: 'c3', open: false, subscribe };
++  const view = mount((given) => useClassSessionSummaries(given), props);
++  assert.equal(view.output.status, 'idle');
++  assert.equal(asked.length, 0, 'closed: nothing is read');
++  view.update({ ...props, open: true });
++  assert.deepEqual(asked.map((entry) => entry.classIds), [['c3']], 'the one class, once');
++  assert.equal(asked[0].teacherEmail, 't@school.example');
++  assert.equal(view.output.status, 'loading', 'until the answer, not "none"');
++  asked[0].onChange([{ id: 'x' }]);
++  assert.deepEqual([view.output.status, view.output.summaries], ['ready', [{ id: 'x' }]]);
++  view.update({ ...props, open: true, classId: 'c8' });
++  assert.equal(asked[0].stopped, true, 'the last class\'s listener is closed');
++  assert.deepEqual([view.output.status, view.output.summaries], ['loading', []], 'one class\'s sessions never show under another');
++  asked[1].onError(new Error('denied'));
++  assert.equal(view.output.status, 'failed');
++  view.output.reload();
++  assert.equal(asked.length, 3, 'Try again asks again');
++  asked[2].onChange([]);
++  assert.equal(view.output.status, 'ready');
++  view.update({ ...props, open: true, teacherEmail: '' });
++  assert.equal(view.output.status, 'failed', 'with no e-mail the listener would never answer');
++});
++
++test('parity: the Action Center\'s completed rows are in To review: newest first, one class or all, chores as a count', () => {
++  const row = (id, kind, status, dueAt, classId = 'c3') => ({ id, kind, status, dueAt, classId });
++  const items = [
++    row('old', TEACHER_ACTION_KIND.PARENT_FOLLOW_UP, 'completed', '2026-12-01'),
++    row('open', TEACHER_ACTION_KIND.PARENT_FOLLOW_UP, 'open', '2026-12-09'),
++    row('new', TEACHER_ACTION_KIND.RETEST_RECOVERY, 'completed', '2026-12-05', 'c8'),
++    row('chore', TEACHER_ACTION_KIND.GRADE_UPLOAD, 'completed', '2026-12-06'),
++  ];
++  assert.deepEqual(completedActions({ items }).rows.map((entry) => entry.id), ['new', 'old']);
++  assert.equal(completedActions({ items }).bookkeeping, 1);
++  assert.deepEqual(completedActions({ items, classId: 'c3' }).rows.map((entry) => entry.id), ['old']);
++  assert.deepEqual(completedActions(), { rows: [], bookkeeping: 0 });
++});
++
++test('parity: Home says who is on no class roster, and offers Administration only to an administrator', () => {
++  const classes = [{ classId: 'a', period: 'Period 3' }, { classId: 'b', period: 'Period 3' }, { classId: 'c', period: 'Period 5' }];
++  const students = [{ id: '1', classId: 'a' }, { id: '2', classPeriod: 'Period 3' }, { id: '3', classPeriod: 'Period 3' }, { id: '4', classPeriod: 'Period 5' }];
++  const rowFor = (extra) => buildNeedsYou({ students, classes, ...extra }).find((row) => row.kind === NEEDS_YOU_KIND.ROSTER);
++  assert.equal(rowFor().title, '2 students are not on any class roster', 'a period one class has places its student');
++  assert.deepEqual(rowFor().studentIds, ['2', '3'], 'named on Home: no roster lists them');
++  assert.deepEqual(rowFor().target, { tab: 'students', allClasses: true });
++  assert.deepEqual(rowFor({ isRootAdmin: true }).target, { administration: true });
++  assert.equal(rowFor({ students: students.slice(0, 2) }).title, '1 student is not on any class roster');
++  assert.equal(rowFor({ students: [students[0], students[3]] }), undefined);
++});
+-- 
+2.43.0
+

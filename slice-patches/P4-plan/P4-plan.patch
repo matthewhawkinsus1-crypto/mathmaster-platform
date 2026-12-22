@@ -1,0 +1,720 @@
+From b54165623640b2794368a67694074af79dab5489 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 15:02:29 +0000
+Subject: [PATCH] New teacher view: Assignments and Library share one filter
+ (patch 4)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
+---
+ .../notes/teacher-view-standard.md            |   7 ++
+ .../src/AssignmentLibrary.jsx.json            |   7 ++
+ .../src/AssignmentLibraryBase.jsx.json        |  12 ++
+ .../src/app/teacher/TeacherWorkspace.jsx.json |  13 ++-
+ .../app/teacher/assignmentsTabView.jsx.json   |  10 ++
+ .../src/app/teacher/newViewPart.jsx.json      |   3 +
+ .../src/app/teacher/newViewScreens.jsx.json   |   6 +-
+ .../teacher/next/AssignmentFilters.jsx.json   |   3 +
+ .../teacher/next/teacherNext.css.json         |   2 +-
+ src/AssignmentLibrary.jsx                     |   9 +-
+ src/AssignmentLibraryBase.jsx                 |  29 +++--
+ src/app/teacher/TeacherWorkspace.jsx          |  14 ++-
+ src/app/teacher/assignmentsTabView.jsx        |  18 ++-
+ src/app/teacher/newViewPart.jsx               |  16 +++
+ src/app/teacher/newViewScreens.jsx            |   3 +
+ .../teacher/next/AssignmentFilters.jsx        |  48 ++++++++
+ src/components/teacher/next/teacherNext.css   |  10 ++
+ .../newTeacherViewParityJourneys.mjs          |  21 ++++
+ tests/platform/newTeacherViewPlan.test.mjs    | 109 ++++++++++++++++++
+ 19 files changed, 307 insertions(+), 33 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/AssignmentLibrary.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/newViewPart.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/next/AssignmentFilters.jsx.json
+ create mode 100644 src/app/teacher/newViewPart.jsx
+ create mode 100644 src/components/teacher/next/AssignmentFilters.jsx
+ create mode 100644 tests/platform/newTeacherViewPlan.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-view-standard.md b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+index 368f2dc42..d7695d3c2 100644
+--- a/docs/plans/switch-ledger/notes/teacher-view-standard.md
++++ b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+@@ -51,3 +51,10 @@ the gradebook sync or a learning platform is not shown their settings, and a
+ row that needs one class hands that class on as it opens the screen. The list
+ reads and saves nothing. One condition in `TeacherWorkspace.jsx` is new: the
+ classic Schedule stands aside for this view of the new view.
++
++## Patch 4: Plan → Assignments and Library
++
++Both screens keep their code and handlers. With `nv` (null in Classic) they
++read and set the one filter the workspace already kept (`libraryNavigation`),
++the Repair Center is a button, and internal labels are words. Test:
++`newTeacherViewPlan.test.mjs`, which draws each screen both ways.
+diff --git a/docs/plans/switch-ledger/src/AssignmentLibrary.jsx.json b/docs/plans/switch-ledger/src/AssignmentLibrary.jsx.json
+new file mode 100644
+index 000000000..952de0e6c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/AssignmentLibrary.jsx.json
+@@ -0,0 +1,7 @@
++[
++{"key":"46abb4f51f5c2975","at":"+154","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Repair Center is a button; nv is null in the classic view, where it is the first panel as before"},
++{"key":"7056a8656b633faf","at":"+152","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Repair Center is a button; nv is null in the classic view, where it is the first panel as before"},
++{"key":"8c2897fc6cf766d3","at":"+109","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Repair Center is a button; nv is null in the classic view, where it is the first panel as before"},
++{"key":"9f18fb25dc8efdb4","at":"+41","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Repair Center is a button; nv is null in the classic view, where it is the first panel as before"},
++{"key":"a59d96de2e9efb24","at":"+26,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Repair Center is a button; nv is null in the classic view, where it is the first panel as before"}
++]
+diff --git a/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
+new file mode 100644
+index 000000000..6d0d962f7
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
+@@ -0,0 +1,12 @@
++[
++{"key":"0c9d546257d4f5a5","at":"+434","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
++{"key":"2d5b02ccd7e6c539","at":"+17","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
++{"key":"311700ae13d836d9","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
++{"key":"59089effa6539e69","at":"+153,3","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
++{"key":"a330c0af5034ab6e","at":"+283,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
++{"key":"ab08e0da46a6e74e","at":"+290,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
++{"key":"c08e7d44464a5750","at":"+420,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
++{"key":"cc1d7cd4c599a8d8","at":"+418","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
++{"key":"cd397275125d6c01","at":"+157,4","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
++{"key":"f7322c1a9a5b5099","at":"+280,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index 79d2c4c70..46a3adb79 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -1,13 +1,17 @@
+ [
+ {"key":"0613b7ac11b82930","at":"+319","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"0688b4d196a6343c","at":"+1648","box":"c","what":"The same setter, passed as it is instead of inside a function: no behaviour change, and it pays for the line above in the first load"},
+-{"key":"0dd684ef5647ec6b","at":"+1599","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"17c74352607cdd40","at":"+735","box":"c","what":"The same setter, passed as it is instead of inside a function: no behaviour change, and it pays for the line above in the first load"},
+ {"key":"259688f494c67742","at":"+1436","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+-{"key":"6304f1417e99cfdb","at":"+743","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
++{"key":"5294f7a9a0865d0e","at":"+985","box":"c","what":"The same view, read from the object already made: no behaviour change"},
+ {"key":"7996c8fd1c381ad6","at":"+880","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
++{"key":"79fc4ec7faa5de58","at":"+883","box":"c","what":"A handler passed as it is, where a function only passed its arguments on: no behaviour change, and it pays for the new prop in the first load"},
++{"key":"7e7cd094349ab93f","at":"+742,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
++{"key":"839cd8332a2d9c04","at":"+1601,2","box":"c","what":"A handler passed as it is, where a function only passed its arguments on: no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"8a4a5a8c5cba2aad","at":"+704","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"9069a360d57176ff","at":"+1346","box":"a","what":"NEEDS THE OWNER'S YES. Tells Attendance the new view is on (null with it off, which draws the classic screen)"},
++{"key":"9069a360d57176ff#2","at":"+1349","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
++{"key":"a04b3cf120b3aa6f","at":"+746,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"aa435f26f303d55a","at":"+1309","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"b4f6e459e6652be4","at":"+1031","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"c965fc614a7a385a","at":"+1316","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+@@ -16,6 +20,7 @@
+ {"key":"e7d62d926a78a2b9","at":"+1470","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"e7d62d926a78a2b9#2","at":"+1475","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"e7d62d926a78a2b9#3","at":"+1480","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+-{"key":"e8e9515635753b4b","at":"+747","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+-{"key":"f26f5bfdb7fd0046","at":"+1486","box":"a","what":"NEEDS THE OWNER'S YES. The classic Schedule stands aside for the new view's Class settings; nv is null in the classic view, which draws it always"}
++{"key":"f26f5bfdb7fd0046","at":"+1486","box":"a","what":"NEEDS THE OWNER'S YES. The classic Schedule stands aside for the new view's Class settings; nv is null in the classic view, which draws it always"},
++{"key":"f7d278250a2963f2","at":"+1024","box":"c","what":"The same view, read from the object already made: no behaviour change"},
++{"key":"f9c4bbcb0ea0c188","at":"+1266","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+new file mode 100644
+index 000000000..a81946e22
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+@@ -0,0 +1,10 @@
++[
++{"key":"1145f569c042b182","at":"+283","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
++{"key":"2c7843a5c6d73a00","at":"+255","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
++{"key":"4a8740e4ba0e4153","at":"+27","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
++{"key":"4edb3e874d94b588","at":"+239,3","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
++{"key":"586a36377cbc7aed","at":"+180","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
++{"key":"95c9b416ebd0bdb1","at":"+245","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
++{"key":"c03d9008a4f2b142","at":"+72","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
++{"key":"d860a607c523aada","at":"+138,3","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/newViewPart.jsx.json b/docs/plans/switch-ledger/src/app/teacher/newViewPart.jsx.json
+new file mode 100644
+index 000000000..8dadf44e6
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/newViewPart.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"e15674e106bf938b","at":"+1,16 (added)","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws one piece of it inside a classic screen's code; nothing, and no fetch, with the switch off"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/newViewScreens.jsx.json b/docs/plans/switch-ledger/src/app/teacher/newViewScreens.jsx.json
+index e8ee972d7..01110c004 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/newViewScreens.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/newViewScreens.jsx.json
+@@ -1,12 +1,12 @@
+ [
++{"key":"101f8e9e6ebdfcb9","at":"+46,12","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws the Assignments filter"},
+ {"key":"29c3803b19f0edae","at":"+200,13","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws Setup, Class settings"},
+ {"key":"4d6266573b62d6be","at":"+138","box":"c","what":"The same Late Pass panels and class record, found by the screen that draws them instead of handed over by the workspace"},
+ {"key":"56f65c3429527990","at":"+163","box":"c","what":"The same Late Pass panels and class record, found by the screen that draws them instead of handed over by the workspace"},
+-{"key":"5e4ca0e30c1b4cdf","at":"+98","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws Class, Attendance"},
++{"key":"655f40cabc68c5d3","at":"+32,4","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws the Assignments filter"},
+ {"key":"8e0d224d292d79a4","at":"+96","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws Class, Attendance"},
+ {"key":"9b8291be5cdbad7e","at":"+23","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws Setup, Class settings"},
+-{"key":"adc8c48ea7b208db","at":"+45,11","box":"c","what":"The same Late Pass panels, fetched by the screen that draws them instead of handed over by the workspace"},
+-{"key":"bf0fbf91fa7229af","at":"+31,3","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws Class, Attendance"},
++{"key":"a8e06923a9288940","at":"+112,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws the Assignments filter"},
+ {"key":"e83cfef0132132ed","at":"+37","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws Setup, Class settings"},
+ {"key":"f8e39bc84f3f2fe3","at":"+68","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws Setup, Class settings"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/AssignmentFilters.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/AssignmentFilters.jsx.json
+new file mode 100644
+index 000000000..21a616c49
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/next/AssignmentFilters.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9362641758565621","at":"+1,48 (added)","box":"a","what":"NEEDS THE OWNER'S YES. New view only: Assignments' folder and kind filter, shared with the Library, and the Repair Center's lesson"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+index 2b3da73ea..011a42068 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+@@ -1,4 +1,4 @@
+ [
+-{"key":"265acd091a696d66","at":"+302,43","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn-att classes): the Attendance screen"},
++{"key":"20abce77a2587bd2","at":"+302,53","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn-filters classes)"},
+ {"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"}
+ ]
+diff --git a/src/AssignmentLibrary.jsx b/src/AssignmentLibrary.jsx
+index 2469b3202..4b22d3867 100644
+--- a/src/AssignmentLibrary.jsx
++++ b/src/AssignmentLibrary.jsx
+@@ -23,6 +23,8 @@ const clean = (value) => String(value ?? '').trim();
+  */
+ export default function AssignmentLibrary(props) {
+   const {
++    // The new teacher view (null in the classic view): the Repair Center is a button, not the first panel.
++    nv = null,
+     assignments = [],
+     onNavigateToAssignments,
+   } = props;
+@@ -36,6 +38,7 @@ export default function AssignmentLibrary(props) {
+   ), [assignments]);
+   const [selectedRepairId, setSelectedRepairId] = useState('');
+   const [message, setMessage] = useState('');
++  const [repairOpen, setRepairOpen] = useState(!nv);
+ 
+   // Teacher Library is the narrow automatic persistence shell. Processing is
+   // sequential to avoid a burst of writes when an older library contains more
+@@ -103,7 +106,7 @@ export default function AssignmentLibrary(props) {
+ 
+   return (
+     <>
+-      <section
++      {repairOpen && <section
+         aria-label="Library Repair Center launcher"
+         style={{
+           marginBottom: 14,
+@@ -146,9 +149,9 @@ export default function AssignmentLibrary(props) {
+           </div>
+         </div>
+         {message && <div role="status" style={{ marginTop: 9, color: 'var(--mm-text)', fontSize: 'calc(12 * var(--mm-px))' }}>{message}</div>}
+-      </section>
++      </section>}
+ 
+-      <AssignmentLibraryBase {...props} />
++      <AssignmentLibraryBase {...props} extraAction={nv ? <button type="button" className="tw-btn" aria-expanded={repairOpen} onClick={() => setRepairOpen((open) => !open)}>Repair Center</button> : null} />
+     </>
+   );
+ }
+\ No newline at end of file
+diff --git a/src/AssignmentLibraryBase.jsx b/src/AssignmentLibraryBase.jsx
+index 483d4fc1e..0b6a8bbd9 100644
+--- a/src/AssignmentLibraryBase.jsx
++++ b/src/AssignmentLibraryBase.jsx
+@@ -1,4 +1,4 @@
+-import { useId, useMemo, useState } from 'react';
++import { useEffect, useId, useMemo, useState } from 'react';
+ import Dialog from './ui/Dialog.jsx';
+ import { useEscapeThatAsks } from './ui/escapeAsksFirst.js';
+ import {
+@@ -14,6 +14,7 @@ import { getAssignmentLifecycle } from './assignmentLifecycle';
+ import { isAssignmentEligibleForNormalLibrary } from './platform/preflight/assignmentAuthoringState.js';
+ import {
+   contentVersionLabel,
++  contentVersionOf,
+   groupCurrentLibraryReleases,
+   normalizeContentLineage,
+ } from './platform/assignments/assignmentContentVersion.js';
+@@ -149,9 +150,14 @@ export default function AssignmentLibrary({
+   nowValue = Date.now(),
+   classSchedule,
+   classes = [],
++  // The new teacher view (null in the classic view): the filter is the Assignments screen's own, both ways.
++  nv = null,
++  extraAction = null,
+ }) {
+-  const [selectedFolder, setSelectedFolder] = useState('');
+-  const [smartView, setSmartView] = useState('');
++  const [selectedFolder, setSelectedFolder] = useState(nv?.libraryNavigation?.folder || '');
++  const [smartView, setSmartView] = useState(nv?.libraryNavigation?.smartView || '');
++  const keepFilter = nv?.setLibraryNavigation;
++  useEffect(() => { keepFilter?.(selectedFolder || smartView ? { folder: selectedFolder, smartView } : null); }, [keepFilter, selectedFolder, smartView]);
+   const [searchQuery, setSearchQuery] = useState('');
+   const [draggedAssignmentId, setDraggedAssignmentId] = useState(null);
+   const [dragOverFolder, setDragOverFolder] = useState(null);
+@@ -271,15 +277,18 @@ export default function AssignmentLibrary({
+   });
+ 
+   return (
+-    <div style={{ textAlign: 'left' }}>
++    // A chosen chip or folder is the theme's text blue in the new view: the plain blue on its tint is under the contrast minimum.
++    <div style={{ textAlign: 'left', ...(nv && { '--mm-primary': 'var(--mm-primary-text)' }) }}>
+       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
+-        <h2 style={{ margin: 0 }}>Library</h2>
++        <h2 style={{ margin: 0, ...(nv && { marginRight: 'auto' }) }}>Library{nv && <span className="tw-small tw-muted" style={{ marginLeft: 10 }}>{filteredAssignments.length} lesson{filteredAssignments.length === 1 ? '' : 's'}</span>}</h2>
++        {extraAction}
+         <button
+           type="button"
+           onClick={() => onNavigateToAssignments({ folder: selectedFolder, smartView })}
+           style={{ padding: '9px 16px', background: '#1a73e8', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' }}
+         >
+-          View {filteredAssignments.length} in Assignments &rarr;
++          {/* The new view gives no number here: Assignments counts the top bar's class, and every version. */}
++          {nv ? 'Show in Assignments' : `View ${filteredAssignments.length} in Assignments`} &rarr;
+         </button>
+       </div>
+ 
+@@ -406,10 +415,10 @@ export default function AssignmentLibrary({
+                     </button>
+                   </div>
+                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginTop: 4 }}>
+-                    <span style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 800, padding: '2px 6px', borderRadius: 999, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)' }}>
++                    {!nv && <span style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 800, padding: '2px 6px', borderRadius: 999, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)' }}>
+                       {contentVersionLabel(assignment)}
+-                    </span>
+-                    {lineage.familyId && <span style={{ fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900, padding: '2px 6px', borderRadius: 999, background: lineage.releaseStatus === 'superseded' ? 'var(--mm-surface-control)' : 'var(--mm-success-bg)', color: lineage.releaseStatus === 'superseded' ? 'var(--mm-text-muted)' : 'var(--mm-success-text)' }}>
++                    </span>}
++                    {!nv && lineage.familyId && <span style={{ fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900, padding: '2px 6px', borderRadius: 999, background: lineage.releaseStatus === 'superseded' ? 'var(--mm-surface-control)' : 'var(--mm-success-bg)', color: lineage.releaseStatus === 'superseded' ? 'var(--mm-text-muted)' : 'var(--mm-success-text)' }}>
+                       {lineage.releaseStatus === 'superseded' ? 'SUPERSEDED' : 'CURRENT'}
+                     </span>}
+                     {hasVersionHistory && <button
+@@ -422,7 +431,7 @@ export default function AssignmentLibrary({
+                     </button>}
+                   </div>
+                   <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', marginTop: 3 }}>
+-                    {normalizeFolderPath(assignment.folder) || 'Uncategorized'} &middot; {assignment.archived ? 'archived' : lifecycle.status}
++                    {normalizeFolderPath(assignment.folder) || 'Uncategorized'} &middot; {assignment.archived ? 'archived' : lifecycle.status}{nv && hasVersionHistory && ` · version ${contentVersionOf(assignment)}${lineage.releaseStatus === 'superseded' ? ', replaced by a newer one' : ''}`}
+                   </div>
+                 </div>
+                 {isUnassigned && typeof onAssignAssignment === 'function' && (
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 4558ba2f0..d31bde8a4 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -739,11 +739,11 @@ export default function TeacherWorkspace({
+   // WHAT THE NEW VIEW'S SCREENS READ, by the workspace's own names (null with the switch off). Which
+   // screen is drawn, and what each is given, is ./newViewScreens.jsx's, fetched with the switch.
+   const nv = newView.on ? {
+-    teacherTab, view: newView.viewOf(teacherTab), home: classicHome?.props, handOff, selectTeacherTab, setActiveClass, activeClass,
++    view: newView.viewOf(teacherTab), teacherTab, home: classicHome?.props, handOff, selectTeacherTab, setActiveClass, activeClass,
+     classes, allStudents, assignments, user, now, studentsInActiveClass, gradingPeriodSettings, teacherStudentDataMode,
+     gradebookHasPracticePass, setProfileDrawerStudentId, openAssignmentHub, beginEditAssignmentSetup, teacherActionItems,
+     actionGradeScope, openActionWorkflow, studentSupportEvents, parentContacts, setParentContactSourceAction, completeParentFollowUp,
+-    profileDrawerStudent, profileDrawerSupportEvents, setGradeExportScope,
++    profileDrawerStudent, profileDrawerSupportEvents, setGradeExportScope, libraryNavigation, setLibraryNavigation,
+     parts: { ClassRewardRequestsPanel, ClassRewardCatalogEditor, PracticePassLimitSetting },
+   } : null;
+   // The new view: every student name opens the student's profile as one page, with the family, conduct and
+@@ -880,7 +880,7 @@ export default function TeacherWorkspace({
+         onOpenStudentWork={handOff.openGradebookFor}
+         onOpenLive={(classContext, assignmentId) => openLiveFor(classContext, assignmentId)}
+         onOpenExport={(scope) => handOff.openGradeExport(scope)}
+-        onOpenStudent={(studentId) => { setProfileDrawerStudentId(studentId); }}
++        onOpenStudent={setProfileDrawerStudentId}
+         onOpenClass={(classContext) => { setAssignmentHubTarget(null); handleGoToClassFromHome(classContext); }}
+         onPreview={(assignment) => { setAssignmentHubTarget(null); startTeacherPreview(assignment.id); }}
+         onOpenTestCycleResults={(assignment) => { setAssignmentHubTarget(null); setFocusedTestCycleAssignmentId(assignment.id); setTeacherTab('exams'); }}
+@@ -982,7 +982,7 @@ export default function TeacherWorkspace({
+ 
+       <div className="mm-dashboard-shell" style={{ maxWidth: '1360px', margin: '0 auto', background: 'var(--mm-surface)', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', display: 'flex', alignItems: 'stretch' }}>
+         {newView.on ? (
+-          <TeacherRail activeTab={teacherTab} activeView={newView.viewOf(teacherTab)} onSelectTab={selectTeacherTab} classes={classes} activeClassId={activeClass.classId} onSelectClass={setActiveClass} />
++          <TeacherRail activeTab={teacherTab} activeView={nv.view} onSelectTab={selectTeacherTab} classes={classes} activeClassId={activeClass.classId} onSelectClass={setActiveClass} />
+         ) : (
+         <TeacherSidebar
+           activeTab={teacherTab}
+@@ -1021,7 +1021,7 @@ export default function TeacherWorkspace({
+         {newView.on && (
+             <TeacherTopBar
+               activeTab={teacherTab}
+-              activeView={newView.viewOf(teacherTab)}
++              activeView={nv.view}
+               onSelectTab={selectTeacherTab}
+               classes={classes}
+               activeClassId={activeClass.classId}
+@@ -1211,6 +1211,7 @@ export default function TeacherWorkspace({
+ 
+           {teacherTab === 'library' && (
+             <AssignmentLibrary
++              nv={nv}
+               assignments={assignments}
+               folderPaths={assignmentFolderPaths}
+               onCreateFolder={handleCreateFolder}
+@@ -1262,6 +1263,7 @@ export default function TeacherWorkspace({
+             movingFolderAssignmentId,
+             movingFolderValue,
+             now,
++            nv,
+             openAssignmentHub,
+             openDeleteDialog,
+             openGradebookFor: handOff.openGradebookFor,
+@@ -1597,7 +1599,7 @@ export default function TeacherWorkspace({
+               gradingPeriodSettings={gradingPeriodSettings}
+               initialScope={gradeExportScope}
+               onOpenGrades={handOff.openGradebookFor}
+-              onOpenAssignment={(assignmentId, classId) => openAssignmentHub(assignmentId, classId)}
++              onOpenAssignment={openAssignmentHub}
+             />
+           )}
+ 
+diff --git a/src/app/teacher/assignmentsTabView.jsx b/src/app/teacher/assignmentsTabView.jsx
+index f2d2260d6..1a66b8208 100644
+--- a/src/app/teacher/assignmentsTabView.jsx
++++ b/src/app/teacher/assignmentsTabView.jsx
+@@ -24,6 +24,7 @@ import { getStoredAssignmentQuestions, getStoredAssignmentTypeProjection, getSto
+ import { contentVersionOf, contentVersionLabel, latestCurrentLibraryRelease } from '../../platform/assignments/assignmentContentVersion.js';
+ import { formatDueDate, formatLateDueDate } from '../student/assignmentRuntimeHelpers.js';
+ import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
++import NewViewPart from './newViewPart.jsx';
+ import AssignmentCardMenu from '../../AssignmentCardMenu';
+ import { groupAssignmentList } from '../../platform/teacher/assignmentListGroups.js';
+ import { EmptyState, SearchField } from '../../ui/primitives';
+@@ -68,6 +69,7 @@ export function renderAssignmentsTab(scope) {
+     movingFolderAssignmentId,
+     movingFolderValue,
+     now,
++    nv,
+     openAssignmentHub,
+     openDeleteDialog,
+     openGradebookFor,
+@@ -133,6 +135,9 @@ export function renderAssignmentsTab(scope) {
+                 />
+               </div>
+ 
++              {/* The new view: the Library's filter, chosen here too (null in the classic view, which shows it as a line below). */}
++              <NewViewPart nv={nv} part="assignmentFilters" given={{ folderPaths: assignmentFolderPaths, onRepair: openQuestionEditor }} />
++
+               {selectedAssignmentIds.size > 0 && (
+                 <div className="mm-bulkbar">
+                   <span className="mm-bulkbar__count">{selectedAssignmentIds.size} selected</span>
+@@ -172,7 +177,7 @@ export function renderAssignmentsTab(scope) {
+                 </label>
+               )}
+ 
+-              {libraryNavigation && (libraryNavigation.folder || libraryNavigation.smartView) && (
++              {!nv && libraryNavigation && (libraryNavigation.folder || libraryNavigation.smartView) && (
+                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', padding: '10px 14px', marginBottom: '14px', background: 'var(--mm-primary-soft)', border: '1px solid var(--mm-primary-border)', borderRadius: '8px', color: 'var(--mm-primary-text)', fontWeight: 'bold', fontSize: 'calc(13 * var(--mm-px))' }}>
+                   <span>Filtered from Library{libraryNavigation.folder ? ` · ${libraryNavigation.folder}` : ''}{libraryNavigation.smartView ? ` · ${SMART_VIEWS.find((view) => view.id === libraryNavigation.smartView)?.label || libraryNavigation.smartView}` : ''}</span>
+                   <button type="button" onClick={() => setLibraryNavigation(null)} style={{ padding: '6px 10px', border: '1px solid #1a73e8', borderRadius: '6px', background: 'var(--mm-surface)', color: 'var(--mm-primary)', fontWeight: 'bold', cursor: 'pointer' }}>Clear filter</button>
+@@ -231,12 +236,13 @@ export function renderAssignmentsTab(scope) {
+                           {/* The title opens the assignment's world: its classes,
+                               live room, controls, grades and export. */}
+                           <button type="button" className="tw-link" style={{ fontSize: 'calc(18 * var(--mm-px))' }} onClick={() => openAssignmentHub(assignment.id)}>{assignment.title}</button>
+-                          <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)' }}>{contentVersionLabel(assignment)}</span>
+-                          {hasContentUpgrade && <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)' }}>V{contentVersionOf(contentUpgradeTarget)} AVAILABLE</span>}
++                          {/* Internal labels are not badges in the new view: its last line says them in words. */}
++                          {!nv && <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)' }}>{contentVersionLabel(assignment)}</span>}
++                          {hasContentUpgrade && <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)' }}>{nv ? 'NEWER VERSION AVAILABLE' : `V${contentVersionOf(contentUpgradeTarget)} AVAILABLE`}</span>}
+                           {recoveryCanBeAdded && <button type="button" data-recovery-can-be-added={assignment.id} onClick={() => openAssignmentHub(assignment.id)} title="Open the assignment details to review and approve Recovery versions for its Warm-Up and DOL." style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', border: '1px solid var(--mm-info-border)', cursor: 'pointer' }}>RECOVERY CAN BE ADDED</button>}
+                           <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: lifecycle.isPracticeOnly ? 'var(--mm-surface-control)' : lifecycle.isLate ? 'var(--mm-warning-soft)' : 'var(--mm-success-bg)', color: lifecycle.isPracticeOnly ? 'var(--mm-text)' : lifecycle.isLate ? 'var(--mm-warning-text)' : 'var(--mm-success-text)' }}>{lifecycle.isPracticeOnly ? 'PRACTICE ONLY' : lifecycle.status.toUpperCase()}</span>
+                           <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)' }}>{assignmentType === 'notesClasswork' ? 'NOTES / CLASSWORK' : assignmentType.toUpperCase()}</span>
+-                          {hasSectionVersions ? <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-accent-soft)', color: 'var(--mm-accent-text)' }}>SECTION VERSIONS</span> : assignmentVariantMode === 'shared' && <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' }}>SHARED VERSION</span>}
++                          {!nv && (hasSectionVersions ? <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-accent-soft)', color: 'var(--mm-accent-text)' }}>SECTION VERSIONS</span> : assignmentVariantMode === 'shared' && <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' }}>SHARED VERSION</span>)}
+                           {assignment.archived && <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-surface-control)', color: 'var(--mm-text-muted)' }}>ARCHIVED</span>}
+                           {assignment.unpublished && !assignment.archived && <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)' }}>PAUSED · HIDDEN FROM STUDENTS</span>}
+                           {isTestCycleAssignment(assignment) && <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-accent-soft)', color: 'var(--mm-accent-text)' }}>TEST CYCLE</span>}
+@@ -246,7 +252,7 @@ export function renderAssignmentsTab(scope) {
+                         </div>
+                         <div style={{ marginTop: '7px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55 }}>{includedQuestionIndices.length} included question{includedQuestionIndices.length === 1 ? '' : 's'}{canonicalQuestions.length !== includedQuestionIndices.length ? ` · ${canonicalQuestions.length - includedQuestionIndices.length} excluded` : ''} · {isLibraryAssignment(assignment) ? 'Not assigned to a class' : `Classes: ${(assignment.assignedClassIds || []).map((classId) => classesById[classId]?.name || classesById[classId]?.period).filter(Boolean).join(', ') || (assignment.assignedClassPeriods || []).join(', ')}`}<br />{isLibraryAssignment(assignment) ? 'No due date yet' : `Due ${formatDueDate(assignment)} · Late close ${formatLateDueDate(assignment)}`} · {affectedStudents === null
+                           ? 'progress, grades and live activity in its details'
+-                          : `${affectedStudents} student record${affectedStudents === 1 ? '' : 's'}`}</div>
++                          : `${affectedStudents} student record${affectedStudents === 1 ? '' : 's'}`}{nv && contentVersionOf(assignment) > 1 && ` · version ${contentVersionOf(assignment)}`}{nv && hasSectionVersions && ' · different by class level'}</div>
+                       </div>
+                       <AssignmentCardMenu
+                         ariaLabel={`More actions for ${assignment.title}`}
+@@ -274,7 +280,7 @@ export function renderAssignmentsTab(scope) {
+                           }] : []),
+                           ...(hasContentUpgrade ? [{
+                             key: 'upgrade-content-version',
+-                            label: `Upgrade to Content V${contentVersionOf(contentUpgradeTarget)}`,
++                            label: nv ? 'Update to the newer version…' : `Upgrade to Content V${contentVersionOf(contentUpgradeTarget)}`,
+                             onClick: () => setContentUpgradeRequest({ assignment, targetAssignment: contentUpgradeTarget }),
+                           }] : []),
+                           ...(!isLibraryAssignment(assignment) && DISTRICT_HAS_LMS ? [{
+diff --git a/src/app/teacher/newViewPart.jsx b/src/app/teacher/newViewPart.jsx
+new file mode 100644
+index 000000000..81509f402
+--- /dev/null
++++ b/src/app/teacher/newViewPart.jsx
+@@ -0,0 +1,16 @@
++/*
++ * ONE PIECE OF THE NEW TEACHER VIEW INSIDE A CLASSIC SCREEN'S OWN CODE.
++ *
++ * `nv` is what the workspace hands the new view's screens (null with the
++ * switch off: nothing is drawn and nothing is fetched). `part` names the
++ * piece (./newViewScreens.jsx), `given` is what it is drawn from. The code
++ * comes from the list the new view's screens always come from, so it is
++ * inside their error boundary. For screens fetched on demand only.
++ */
++import { Suspense, lazy } from 'react';
++
++const Screens = lazy(() => import('./nextViewPanels.js').then((panels) => panels.NewViewScreens()));
++
++export default function NewViewPart({ nv = null, part, given }) {
++  return nv ? <Suspense fallback={null}><Screens w={nv} part={part} given={given} /></Suspense> : null;
++}
+diff --git a/src/app/teacher/newViewScreens.jsx b/src/app/teacher/newViewScreens.jsx
+index 82812fff0..23f149e9e 100644
+--- a/src/app/teacher/newViewScreens.jsx
++++ b/src/app/teacher/newViewScreens.jsx
+@@ -32,6 +32,7 @@
+  *
+  * `part` 'attendance': Class → Attendance, drawn by the classic Attendance
+  * History in its own place, with what that screen is given (`given`).
++ * `part` 'assignmentFilters': the one filter of Plan → Assignments and Library.
+  */
+ import { Suspense, lazy } from 'react';
+ import { classToOpenOn, hasScreen } from '../../platform/teacher/nextView/teacherPlaces.js';
+@@ -43,6 +44,7 @@ const PointsAndPasses = lazy(() => import('../../components/teacher/next/PointsA
+ const FamiliesContact = lazy(() => import('../../components/teacher/next/FamiliesContact.jsx'));
+ const FamiliesFailureNotices = lazy(() => import('../../components/teacher/next/FamiliesFailureNotices.jsx'));
+ const ClassSettingsList = lazy(() => import('../../components/teacher/next/ClassSettingsList.jsx'));
++const AssignmentFilters = lazy(() => import('../../components/teacher/next/AssignmentFilters.jsx'));
+ const ClassAttendance = lazy(() => import('../../components/teacher/next/ClassAttendance.jsx'));
+ // The Late Pass panels Points & passes draws; each arrives in its own place. The workspace hands over the others.
+ const inItsPlace = (load) => {
+@@ -108,6 +110,7 @@ function StudentPagePart({ w, part }) {
+ export default function NewViewScreens({ w, part = null, given = null }) {
+   const { teacherTab, view, handOff, selectTeacherTab, setActiveClass, activeClass, classes, user, now } = w;
+   if (part === 'attendance') return <Suspense fallback={null}><ClassAttendance {...given} nv={w} /></Suspense>;
++  if (part === 'assignmentFilters') return <Suspense fallback={null}><AssignmentFilters {...given} filter={w.libraryNavigation} onFilter={w.setLibraryNavigation} assignments={w.assignments} /></Suspense>;
+   if (part) return <Suspense fallback={null}><StudentPagePart w={w} part={part} /></Suspense>;
+   const screen = newViewScreenFor(teacherTab, view);
+   const openStudentWork = (classId, assignmentId, studentId) => handOff.openGradebookFor(classId, assignmentId, studentId);
+diff --git a/src/components/teacher/next/AssignmentFilters.jsx b/src/components/teacher/next/AssignmentFilters.jsx
+new file mode 100644
+index 000000000..6063e1c40
+--- /dev/null
++++ b/src/components/teacher/next/AssignmentFilters.jsx
+@@ -0,0 +1,48 @@
++/*
++ * PLAN → ASSIGNMENTS AND PLAN → LIBRARY: ONE FILTER (plan section 2,
++ * "Planning and setup"). The folder and the kind of assignment are chosen
++ * here or in the Library, and the other shows the same choice: both read and
++ * set the one filter the workspace already keeps (`filter`).
++ *
++ * After the Library's Repair Center button: the lesson it named, with the
++ * press that opens it. The workspace's own opener decides what is protected
++ * (a lesson with student work), as it does from the lesson's menu.
++ */
++import { UNCATEGORIZED } from '../../../assignmentFolders';
++import { SMART_VIEWS } from '../../../assignmentSmartViews';
++import './teacherNext.css';
++
++/** The filter with one part changed; null when nothing is left of it, which is how the workspace says "no filter". */
++export const filterWith = (filter, change) => {
++  const next = { folder: filter?.folder || '', smartView: filter?.smartView || '', ...change };
++  return next.folder || next.smartView ? next : null;
++};
++
++export default function AssignmentFilters({ filter = null, onFilter, folderPaths = [], assignments = [], onRepair }) {
++  const repair = filter?.requestedAction === 'repairCenter' ? assignments.find((assignment) => assignment.id === filter.assignmentId) : null;
++  return (
++    <div className="tn-filters">
++      <label>Folder
++        <select className="tw-input" value={filter?.folder || ''} onChange={(event) => onFilter(filterWith(filter, { folder: event.target.value }))}>
++          <option value="">All folders</option>
++          <option value={UNCATEGORIZED}>Uncategorized</option>
++          {folderPaths.map((path) => <option key={path} value={path}>{path}</option>)}
++        </select>
++      </label>
++      <label>Show
++        <select className="tw-input" value={filter?.smartView || ''} onChange={(event) => onFilter(filterWith(filter, { smartView: event.target.value }))}>
++          <option value="">Everything</option>
++          {SMART_VIEWS.map((view) => <option key={view.id} value={view.id}>{view.label}</option>)}
++        </select>
++      </label>
++      {(filter?.folder || filter?.smartView) && <button type="button" className="tw-btn tw-btn--sm" onClick={() => onFilter(null)}>Clear filter</button>}
++      {repair && (
++        <p className="tn-filters__repair" role="status">
++          <span>Repair Center: <strong>{repair.title}</strong></span>
++          <button type="button" className="tw-btn tw-btn--sm tw-btn--primary" onClick={() => onRepair(repair)}>Open the questions</button>
++          <button type="button" className="tw-btn tw-btn--sm" onClick={() => onFilter(filterWith(filter, {}))}>Not now</button>
++        </p>
++      )}
++    </div>
++  );
++}
+diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
+index cd396520e..5114e0364 100644
+--- a/src/components/teacher/next/teacherNext.css
++++ b/src/components/teacher/next/teacherNext.css
+@@ -342,3 +342,13 @@ html[data-teacher-view='new'] [data-teams-focus] .tw-card { gap: 6px; }
+   .tn-att__more > summary { padding: 11px 0; }
+   .tn-att__date .tw-input { min-height: 44px; }
+ }
++
++/* ------------------------------------------------------------ Plan: one filter for Assignments and Library (phase 6) */
++.tn-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px; margin: 0 0 14px; text-align: left; }
++.tn-filters label { display: grid; gap: 4px; min-width: 0; font-size: calc(13 * var(--mm-px)); font-weight: 700; color: var(--mm-text); }
++.tn-filters select { min-height: 36px; min-width: 180px; max-width: 100%; }
++.tn-filters__repair { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; padding: 10px 12px; border: 1px solid var(--mm-primary-border); border-radius: 10px; background: var(--mm-primary-soft); color: var(--mm-text-strong); font-size: calc(14 * var(--mm-px)); }
++@media (max-width: 760px) {
++  .tn-filters label { flex: 1 1 100%; }
++  .tn-filters select { min-height: 44px; width: 100%; }
++}
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index bccd96927..11f9662ce 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -108,6 +108,27 @@ const JOURNEYS = [
+     await page.getByRole('button', { name: /^Late Pass settings: open/ }).click();
+     await page.getByRole('heading', { name: /Points & passes/ }).first().waitFor({ timeout: WAIT });
+   }],
++  ['plan', 'Assignments and Library share one filter, and the Repair Center is one press from the Library', async (page, done) => {
++    await place(page, 'plan');
++    const show = page.locator('.tn-filters').getByLabel('Show');
++    await show.waitFor({ timeout: WAIT });
++    await show.selectOption('closed');
++    await page.locator('[data-assignment-card]').first().waitFor({ timeout: WAIT });
++    if (/CONTENT V\d|SECTION VERSIONS|SHARED VERSION/i.test(await page.locator('main').innerText())) throw new Error('an internal label is a badge');
++    await done('assignments');
++    await tab(page, 'Library');
++    await page.getByRole('heading', { name: /^Library/ }).waitFor({ timeout: WAIT });
++    if (await page.getByLabel('Library Repair Center launcher').count()) throw new Error('the Repair Center is open before it is asked for');
++    await done('library');
++    await page.getByRole('button', { name: 'Upcoming', exact: true }).click();
++    await page.getByRole('button', { name: 'Repair Center', exact: true }).first().click();
++    const launcher = page.getByLabel('Library Repair Center launcher');
++    await launcher.getByRole('button', { name: 'Repair Center' }).click();
++    await page.getByRole('button', { name: 'Open the questions' }).click();
++    // The made-up lessons have no TEKS record, so the editor's own opener refuses them, here and from a lesson's menu in
++    // the classic view: its answer shows the press reached it. (A lesson it takes: newTeacherViewPlan.test.mjs.)
++    await page.getByText('Could not open the question editor').first().waitFor({ timeout: WAIT });
++  }],
+ ];
+ 
+ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
+diff --git a/tests/platform/newTeacherViewPlan.test.mjs b/tests/platform/newTeacherViewPlan.test.mjs
+new file mode 100644
+index 000000000..cec48a2dd
+--- /dev/null
++++ b/tests/platform/newTeacherViewPlan.test.mjs
+@@ -0,0 +1,109 @@
++// THE NEW TEACHER VIEW, PHASE 6: PLAN → ASSIGNMENTS AND LIBRARY
++// (docs/plans/2026-12-07-teacher-view-redesign.md, section 2 "Planning and
++// setup", 3.4 "Internal labels").
++//
++//   one filter      a folder or a kind chosen on either screen is on the other
++//   Repair Center   a button, and the lesson it names opens in one press
++//   plain words     no "Content V2" or "SECTION VERSIONS" badge; the classic
++//                   view keeps its own
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
++import { RERENDERING_SHIM, findElement } from './helpers/rerenderingComponent.mjs';
++
++const text = (node) => (node === null || node === undefined || typeof node === 'boolean' ? '' : Array.isArray(node) ? node.map(text).join('') : typeof node === 'object' ? text(node.props?.children) : String(node));
++const button = (output, name) => findElement(output, (node) => node.type === 'button' && text(node).trim().startsWith(name));
++const LESSON = { id: 'a1', title: 'Lesson 4.2', schemaVersion: 5, folder: 'Unit 4', assignedClassIds: ['c3'], contentLineage: { version: 2 }, sections: {} };
++
++const open = async (t) => {
++  const loader = await startAppModuleLoader({ components: true });
++  t.after(() => loader.close());
++  return { load: (file) => loader.ssrLoadModule(file), mount: (await loader.ssrLoadModule(RERENDERING_SHIM)).mount };
++};
++
++test('the filter: one part changes, the other stays, and nothing left is no filter', async (t) => {
++  const { load } = await open(t);
++  const { filterWith } = await load('/src/components/teacher/next/AssignmentFilters.jsx');
++  assert.deepEqual(filterWith(null, { folder: 'Unit 4' }), { folder: 'Unit 4', smartView: '' });
++  assert.deepEqual(filterWith({ folder: 'Unit 4', smartView: 'active' }, { folder: '' }), { folder: '', smartView: 'active' });
++  assert.equal(filterWith({ folder: 'Unit 4' }, { folder: '' }), null);
++});
++
++test('Assignments shows the filter and changes it; the Repair Center\'s lesson opens in one press', async (t) => {
++  const { load, mount } = await open(t);
++  const Filters = (await load('/src/components/teacher/next/AssignmentFilters.jsx')).default;
++  const set = [];
++  const repaired = [];
++  const props = { filter: { folder: 'Unit 4', smartView: '' }, onFilter: (next) => set.push(next), folderPaths: ['Unit 4', 'Unit 5'], assignments: [LESSON], onRepair: (assignment) => repaired.push(assignment.id) };
++  const view = mount(Filters, props);
++  const select = (label) => findElement(view.output, (node) => node.type === 'select' && node === findElement(findElement(view.output, (outer) => outer.type === 'label' && text(outer).startsWith(label)), (inner) => inner.type === 'select'));
++  assert.equal(select('Folder').props.value, 'Unit 4');
++  select('Show').props.onChange({ target: { value: 'active' } });
++  assert.deepEqual(set.pop(), { folder: 'Unit 4', smartView: 'active' });
++  button(view.output, 'Clear filter').props.onClick();
++  assert.equal(set.pop(), null);
++  assert.equal(button(view.output, 'Open the questions'), null, 'no lesson named, no line');
++
++  view.update({ ...props, filter: { ...props.filter, requestedAction: 'repairCenter', assignmentId: 'a1' } });
++  button(view.output, 'Open the questions').props.onClick();
++  assert.deepEqual(repaired, ['a1']);
++  button(view.output, 'Not now').props.onClick();
++  assert.deepEqual(set.pop(), { folder: 'Unit 4', smartView: '' }, 'the line goes, the folder stays');
++});
++
++test('the Library: its choice is the Assignments filter, both ways; the classic Library keeps its own', async (t) => {
++  const { load, mount } = await open(t);
++  const Base = (await load('/src/AssignmentLibraryBase.jsx')).default;
++  const set = [];
++  const given = { assignments: [LESSON], folderPaths: ['Unit 4'], onNavigateToAssignments: () => {}, nowValue: 0, classes: [] };
++  const view = mount(Base, { ...given, nv: { libraryNavigation: { folder: 'Unit 4', smartView: '' }, setLibraryNavigation: (next) => set.push(next) } });
++  assert.deepEqual(set.at(-1), { folder: 'Unit 4', smartView: '' }, 'opens on the folder Assignments was showing');
++  button(view.output, 'All (').props.onClick();
++  assert.equal(set.at(-1), null);
++  assert.match(text(view.output), /Library1 lessonShow/);
++  assert.doesNotMatch(text(view.output), /Content V|CURRENT|View \d/);
++
++  const classic = mount(Base, given);
++  assert.match(text(classic.output), /View 1 in Assignments/);
++  assert.match(text(classic.output), /Content V/);
++});
++
++test('the Repair Center is a button in the new view, and the first panel in the classic one', async (t) => {
++  const { load, mount } = await open(t);
++  const Library = (await load('/src/AssignmentLibrary.jsx')).default;
++  const panel = (view) => findElement(view.output, (node) => node.props?.['aria-label'] === 'Library Repair Center launcher');
++  const extra = (view) => findElement(view.output, (node) => node.props && 'extraAction' in node.props).props.extraAction;
++  const view = mount(Library, { assignments: [], nv: {} });
++  assert.equal(panel(view), null);
++  extra(view).props.onClick();
++  assert.ok(panel(view), 'one press opens it');
++  extra(view).props.onClick();
++  assert.equal(panel(view), null);
++  const classic = mount(Library, { assignments: [] });
++  assert.ok(panel(classic));
++  assert.equal(extra(classic), null);
++});
++
++test('an assignment\'s card: internal labels are words in the new view, and the classic card is unchanged', async (t) => {
++  const { load } = await open(t);
++  const { renderAssignmentsTab } = await load('/src/app/teacher/assignmentsTabView.jsx');
++  const draw = (nv) => {
++    const scope = {
++      nv, assignments: [LESSON], visibleAssignments: [LESSON], visibleAssignmentIds: ['a1'], assignmentFolderPaths: [], assignmentGroupOpen: {}, assignmentSearch: '',
++      assignmentListIsFiltered: true, libraryNavigation: { folder: 'Unit 4', smartView: '' }, selectedAssignmentIds: new Set(), allStudents: [], classes: [], classesById: { c3: { name: 'Algebra II' } },
++      activeClass: {}, now: 0, teacherStudentDataMode: 'live', AssignmentIntake: () => null,
++      assignmentListKit: { inspectLibraryContentRepair: () => ({ source: null, questionIds: [] }), recoveryPreparationAvailable: () => false },
++    };
++    return renderAssignmentsTab(scope);
++  };
++  const next = draw({ view: null });
++  assert.doesNotMatch(text(next), /Content V|SHARED VERSION|SECTION VERSIONS|Filtered from Library/);
++  assert.match(text(next), /· version 2/);
++  const given = (tree) => findElement(tree, (node) => node.props?.part === 'assignmentFilters').props.nv;
++  assert.ok(given(next));
++  const classic = draw(null);
++  assert.match(text(classic), /Content V2/);
++  assert.match(text(classic), /Filtered from Library · Unit 4/);
++  assert.doesNotMatch(text(classic), /· version/);
++  assert.equal(given(classic), null, 'nothing is drawn there');
++});
+-- 
+2.43.0
+

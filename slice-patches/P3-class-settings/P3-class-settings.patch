@@ -1,0 +1,404 @@
+From 4a1f5d922b34b3a9630864dbd6494ec2c06fd713 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 14:58:22 +0000
+Subject: [PATCH] New teacher view: Setup lists every class setting (patch 3)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
+---
+ .../notes/teacher-view-standard.md            |  8 ++
+ .../src/app/teacher/TeacherWorkspace.jsx.json |  3 +-
+ .../src/app/teacher/newViewScreens.jsx.json   |  6 +-
+ .../teacher/next/ClassSettingsList.jsx.json   |  3 +
+ .../nextView/classSettingsModel.js.json       |  3 +
+ .../teacher/nextView/teacherPlaces.js.json    |  3 +
+ src/app/teacher/TeacherWorkspace.jsx          |  2 +-
+ src/app/teacher/newViewScreens.jsx            | 18 +++-
+ .../teacher/next/ClassSettingsList.jsx        | 43 +++++++++
+ .../teacher/nextView/classSettingsModel.js    | 49 +++++++++++
+ .../teacher/nextView/teacherPlaces.js         |  2 +
+ .../newTeacherViewParityJourneys.mjs          |  9 ++
+ tests/platform/newTeacherViewSetup.test.mjs   | 87 +++++++++++++++++++
+ 13 files changed, 232 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/next/ClassSettingsList.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/nextView/classSettingsModel.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json
+ create mode 100644 src/components/teacher/next/ClassSettingsList.jsx
+ create mode 100644 src/platform/teacher/nextView/classSettingsModel.js
+ create mode 100644 tests/platform/newTeacherViewSetup.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-view-standard.md b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+index fe2c6cc3d..368f2dc42 100644
+--- a/docs/plans/switch-ledger/notes/teacher-view-standard.md
++++ b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+@@ -43,3 +43,11 @@ as they are where a function only passed its arguments on, the two Late Pass
+ panels Points & passes draws fetched by the new view's own screens file, and
+ the name in the top bar's menu worked out there from `user`. No module gained
+ an export or moved to another file of the first load.
++
++## Patch 3: Setup → Class settings
++
++Re-cut from the earlier phase 6 branch, with two changes: a district without
++the gradebook sync or a learning platform is not shown their settings, and a
++row that needs one class hands that class on as it opens the screen. The list
++reads and saves nothing. One condition in `TeacherWorkspace.jsx` is new: the
++classic Schedule stands aside for this view of the new view.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index dcafddc3f..79d2c4c70 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -16,5 +16,6 @@
+ {"key":"e7d62d926a78a2b9","at":"+1470","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"e7d62d926a78a2b9#2","at":"+1475","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"e7d62d926a78a2b9#3","at":"+1480","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+-{"key":"e8e9515635753b4b","at":"+747","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"}
++{"key":"e8e9515635753b4b","at":"+747","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
++{"key":"f26f5bfdb7fd0046","at":"+1486","box":"a","what":"NEEDS THE OWNER'S YES. The classic Schedule stands aside for the new view's Class settings; nv is null in the classic view, which draws it always"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/newViewScreens.jsx.json b/docs/plans/switch-ledger/src/app/teacher/newViewScreens.jsx.json
+index 548dca259..e8ee972d7 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/newViewScreens.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/newViewScreens.jsx.json
+@@ -1,8 +1,12 @@
+ [
++{"key":"29c3803b19f0edae","at":"+200,13","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws Setup, Class settings"},
+ {"key":"4d6266573b62d6be","at":"+138","box":"c","what":"The same Late Pass panels and class record, found by the screen that draws them instead of handed over by the workspace"},
+ {"key":"56f65c3429527990","at":"+163","box":"c","what":"The same Late Pass panels and class record, found by the screen that draws them instead of handed over by the workspace"},
+ {"key":"5e4ca0e30c1b4cdf","at":"+98","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws Class, Attendance"},
+ {"key":"8e0d224d292d79a4","at":"+96","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws Class, Attendance"},
++{"key":"9b8291be5cdbad7e","at":"+23","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws Setup, Class settings"},
++{"key":"adc8c48ea7b208db","at":"+45,11","box":"c","what":"The same Late Pass panels, fetched by the screen that draws them instead of handed over by the workspace"},
+ {"key":"bf0fbf91fa7229af","at":"+31,3","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws Class, Attendance"},
+-{"key":"cc43155ca0ce4b83","at":"+44,10","box":"c","what":"The same Late Pass panels and class record, found by the screen that draws them instead of handed over by the workspace"}
++{"key":"e83cfef0132132ed","at":"+37","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws Setup, Class settings"},
++{"key":"f8e39bc84f3f2fe3","at":"+68","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws Setup, Class settings"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/ClassSettingsList.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/ClassSettingsList.jsx.json
+new file mode 100644
+index 000000000..a92914ba7
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/next/ClassSettingsList.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9bd0945c5c3351d2","at":"+1,43 (added)","box":"a","what":"NEEDS THE OWNER'S YES. New view only: Setup, Class settings, a list that opens each setting's own screen"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/classSettingsModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/classSettingsModel.js.json
+new file mode 100644
+index 000000000..80e7e40ba
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/classSettingsModel.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"8803ddfd031034b0","at":"+1,49 (added)","box":"a","what":"NEEDS THE OWNER'S YES. New view only: which setting is on which screen, for the screens the district has"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json
+new file mode 100644
+index 000000000..ef4f20eca
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ba6280116a5fae92","at":"+108,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: one more tab in Setup, Class settings"}
++]
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 19049de48..4558ba2f0 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -1483,7 +1483,7 @@ export default function TeacherWorkspace({
+           )}
+ 
+ 
+-          {teacherTab === 'classes' && (
++          {teacherTab === 'classes' && !nv?.view && (
+             <div>
+               <h2 style={{ marginTop: 0 }}>Class & Bell Schedule Settings</h2>
+               <ClassCourseSettings classPeriods={CLASS_PERIODS} courseProfiles={courseProfiles} assignments={assignments} onChange={handleUpdateCourseProfile} onSave={handleSaveCourseProfiles} saving={courseProfilesSaving} />
+diff --git a/src/app/teacher/newViewScreens.jsx b/src/app/teacher/newViewScreens.jsx
+index de5480a86..82812fff0 100644
+--- a/src/app/teacher/newViewScreens.jsx
++++ b/src/app/teacher/newViewScreens.jsx
+@@ -20,6 +20,7 @@
+  *   actionCenter         Grading → To review
+  *   grades (view grid)   Grading → Class grid
+  *   rewards              Families → Points & passes
++ *   classes (view classSettings)   Setup → Class settings (phase 6)
+  *   parentContacts       Families → the contact to-do, above the classic
+  *                        Parent Contact screen (the workspace draws that);
+  *                        view failureNotices: Failure notices
+@@ -33,7 +34,7 @@
+  * History in its own place, with what that screen is given (`given`).
+  */
+ import { Suspense, lazy } from 'react';
+-import { hasScreen } from '../../platform/teacher/nextView/teacherPlaces.js';
++import { classToOpenOn, hasScreen } from '../../platform/teacher/nextView/teacherPlaces.js';
+ 
+ const NewTeacherHome = lazy(() => import('../../components/teacher/next/NewTeacherHome.jsx'));
+ const ToReview = lazy(() => import('../../components/teacher/next/ToReview.jsx'));
+@@ -41,6 +42,7 @@ const GradebookGrid = lazy(() => import('../../components/teacher/next/Gradebook
+ const PointsAndPasses = lazy(() => import('../../components/teacher/next/PointsAndPasses.jsx'));
+ const FamiliesContact = lazy(() => import('../../components/teacher/next/FamiliesContact.jsx'));
+ const FamiliesFailureNotices = lazy(() => import('../../components/teacher/next/FamiliesFailureNotices.jsx'));
++const ClassSettingsList = lazy(() => import('../../components/teacher/next/ClassSettingsList.jsx'));
+ const ClassAttendance = lazy(() => import('../../components/teacher/next/ClassAttendance.jsx'));
+ // The Late Pass panels Points & passes draws; each arrives in its own place. The workspace hands over the others.
+ const inItsPlace = (load) => {
+@@ -63,6 +65,7 @@ export const newViewScreenFor = (teacherTab, view = null) => {
+   if (teacherTab === 'rewards') return 'rewards';
+   // Failure notices is a screen only for a district that has them; without, the view reads as Contact.
+   if (teacherTab === 'parentContacts') return view === 'failureNotices' && hasScreen('parentContacts', 'failureNotices') ? 'failureNotices' : 'contact';
++  if (teacherTab === 'classes') return view === 'classSettings' ? 'classSettings' : null;
+   return null;
+ };
+ 
+@@ -194,6 +197,19 @@ export default function NewViewScreens({ w, part = null, given = null }) {
+           onOpenTab={selectTeacherTab}
+         />
+       )}
++
++      {/* Setup → Class settings: every per-class setting in one list. A view of the Schedule's tab. */}
++      {screen === 'classSettings' && (
++        <ClassSettingsList
++          classRecord={classes.find((entry) => entry.classId === activeClass.classId) || null}
++          // As the navigation opens a screen: a one-class screen (Weekly Path, Pacing) with no class chosen opens on a real class.
++          onOpenTab={(tab, tabView = null) => {
++            const scopedClass = classToOpenOn(tab, classes, activeClass.classId);
++            if (scopedClass) setActiveClass(scopedClass);
++            selectTeacherTab(tab, tabView, scopedClass || undefined);
++          }}
++        />
++      )}
+     </Suspense>
+   );
+ }
+diff --git a/src/components/teacher/next/ClassSettingsList.jsx b/src/components/teacher/next/ClassSettingsList.jsx
+new file mode 100644
+index 000000000..f4084a73b
+--- /dev/null
++++ b/src/components/teacher/next/ClassSettingsList.jsx
+@@ -0,0 +1,43 @@
++/*
++ * SETUP → CLASS SETTINGS (plan section 2 "Planning and setup"; audit finding
++ * 18). Every per-class setting in one list, each one press from the screen
++ * that holds it, opened on the class in the top bar. Nothing is read and
++ * nothing is saved here (platform/teacher/nextView/classSettingsModel.js).
++ */
++import { classSettingGroups } from '../../../platform/teacher/nextView/classSettingsModel.js';
++import { tabLabel, placeForTab } from '../../../platform/teacher/nextView/teacherPlaces.js';
++import '../teacherWorkspace.css';
++import './teacherNext.css';
++
++export default function ClassSettingsList({ classRecord = null, onOpenTab }) {
++  return (
++    <div className="tn-home">
++      <div className="tn-home__head">
++        <h2 className="tn-home__title">Class settings</h2>
++        <span className="tw-muted tw-small">{classRecord ? classRecord.name || classRecord.period : 'Choose a class in the top bar to open each screen on it'}</span>
++      </div>
++      <details className="tn-help">
++        <summary>How this works</summary>
++        <p>Each setting is kept on the screen that uses it. This list says where, and opens it. Nothing is changed from here.</p>
++      </details>
++      {classSettingGroups().map((group) => (
++        <section key={group.id} aria-labelledby={`tn-settings-${group.id}`} className="tn-needs">
++          <h3 id={`tn-settings-${group.id}`} className="tn-needs__title">{group.title}</h3>
++          <ul className="tn-needs__list">
++            {group.rows.map((row) => (
++              <li key={row.id} className="tn-needs__row">
++                <span className="tn-needs__what">
++                  <strong>{row.label}</strong>
++                  <span className="tw-muted"> · {row.what}</span>
++                </span>
++                <button type="button" className="tw-btn tw-btn--sm" onClick={() => onOpenTab(row.tab, row.view)} aria-label={`${row.label}: open ${placeForTab(row.tab).label}, ${tabLabel(row.tab, row.view)}`}>
++                  {placeForTab(row.tab).label} → {tabLabel(row.tab, row.view)}
++                </button>
++              </li>
++            ))}
++          </ul>
++        </section>
++      ))}
++    </div>
++  );
++}
+diff --git a/src/platform/teacher/nextView/classSettingsModel.js b/src/platform/teacher/nextView/classSettingsModel.js
+new file mode 100644
+index 000000000..4399c66ae
+--- /dev/null
++++ b/src/platform/teacher/nextView/classSettingsModel.js
+@@ -0,0 +1,49 @@
++/*
++ * SETUP → CLASS SETTINGS: EVERY PER-CLASS SETTING, IN ONE LIST
++ * (docs/plans/2026-12-07-teacher-view-redesign.md, section 2 "Planning and
++ * setup"; audit finding 18: a class's settings are on nine screens, and
++ * there was no list of them).
++ *
++ * The list changes nothing and reads nothing: each row names a setting in
++ * the words its own screen uses, says where it is kept, and opens that
++ * screen on the class in the top bar. The settings stay where they are, with
++ * their own forms, checks and saves.
++ *
++ * `tab` and `view` name a screen of the new view (teacherPlaces.js); a test
++ * holds every row to a screen that exists. Pure: no React, no Firebase.
++ */
++import { DISTRICT_WORDS } from './districtWords.js';
++import { TEACHER_PLACES, hasScreen } from './teacherPlaces.js';
++
++const TEAMS = DISTRICT_WORDS.gradebookName;
++const SYNC = Object.freeze({ tab: 'gradeTransfer', view: 'routes' });
++// `feature`: another screen that must exist too. Without the sync, Grade Export's tab is still there, as the files alone.
++const row = (id, label, what, tab, view = null, feature = null) => Object.freeze({ id, label, what, tab, view, feature });
++
++export const CLASS_SETTING_GROUPS = Object.freeze([
++  Object.freeze({ id: 'class', title: 'The class itself', rows: Object.freeze([
++    row('course', 'Course and level', 'Algebra I or II, Standard or Honors, for each period', 'classes'),
++    row('bells', 'Bell schedule', 'When each period meets; decides which class is "in session"', 'classes'),
++    row('accounts', 'Sign-in and class code', 'The class code, PIN resets and each student\'s district ID', 'access'),
++    row('classroom', 'Google Classroom', 'Which Classroom course the class posts and passes grades to', 'classroom'),
++  ]) }),
++  Object.freeze({ id: 'grades', title: `Grades and ${TEAMS}`, rows: Object.freeze([
++    row('teamsSections', `${TEAMS} section(s)`, `Which ${TEAMS} section the class's grades go to`, 'gradeTransfer', null, SYNC),
++    row('teamsRoutes', 'Routes, make-ups and extra credit', `How each lesson goes to ${TEAMS}, and what a make-up replaces`, 'gradeTransfer', 'routes'),
++    row('markingPeriods', 'Marking periods', 'Which marking period is current, and each assignment\'s period', 'grades'),
++  ]) }),
++  Object.freeze({ id: 'passes', title: 'Rewards and passes', rows: Object.freeze([
++    row('latePass', 'Late Pass settings', 'Whether the class may use Late Passes, how many at once and per week', 'rewards'),
++    row('practicePass', 'Practice Pass limit', 'How many Practice Passes a student may use in a marking period', 'rewards'),
++    row('rewards', 'Rewards list', 'What students can spend Class Points on in this class', 'rewards'),
++  ]) }),
++  Object.freeze({ id: 'path', title: 'My Math Path and pacing', rows: Object.freeze([
++    row('weeklyGoal', 'Weekly Path goal', 'Sessions a week and the due day', 'weeklyPath'),
++    row('pacing', 'Pacing', 'Where the class sits in the course, when you override the automatic pacing', 'pacing'),
++  ]) }),
++]);
++
++/** The groups with the rows whose screen this district has (a district with no gradebook sync has no TEAMS section to name). */
++export const classSettingGroups = (places = TEACHER_PLACES) => CLASS_SETTING_GROUPS
++  .map((group) => ({ ...group, rows: group.rows.filter((entry) => hasScreen(entry.tab, entry.view, places) && (!entry.feature || hasScreen(entry.feature.tab, entry.feature.view, places))) }))
++  .filter((group) => group.rows.length > 0);
+diff --git a/src/platform/teacher/nextView/teacherPlaces.js b/src/platform/teacher/nextView/teacherPlaces.js
+index 4c0b74410..f16d3f74f 100644
+--- a/src/platform/teacher/nextView/teacherPlaces.js
++++ b/src/platform/teacher/nextView/teacherPlaces.js
+@@ -105,6 +105,8 @@ export const ALL_TEACHER_PLACES = Object.freeze([
+   ]) }),
+   Object.freeze({ id: 'setup', label: 'Setup', tabs: Object.freeze([
+     tab('classes', 'Schedule', 'class & bell schedule bells course rigor settings'),
++    // Phase 6: every per-class setting in one list, each one press from the screen that holds it.
++    tab('classes', 'Class settings', 'class settings per class per-class where is the setting late pass settings practice pass limit rewards list teams section weekly goal pacing marking periods class code', 'classSettings'),
+     tab('access', 'Accounts', 'student access join codes pin reset sign-in district id'),
+     needs('lmsSync', tab('classroom', 'Google Classroom', 'google classroom publish passback')),
+     tab('mathTools', 'Math Tools', 'math tools lab try a tool'),
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index 20741f640..bccd96927 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -99,6 +99,15 @@ const JOURNEYS = [
+     await page.getByRole('button', { name: 'Today', exact: true }).waitFor({ timeout: WAIT });
+     await page.locator('.tn-att__row[data-mark="absent"]').waitFor({ timeout: WAIT });
+   }],
++  ['settings', 'Class settings: one list, and a row opens the screen that holds the setting', async (page, done) => {
++    await place(page, 'setup');
++    await tab(page, 'Class settings');
++    await page.getByText('Late Pass settings').waitFor({ timeout: WAIT });
++    if (await page.getByText('Class & Bell Schedule Settings').count()) throw new Error('the classic Schedule is drawn under the list');
++    await done('settings');
++    await page.getByRole('button', { name: /^Late Pass settings: open/ }).click();
++    await page.getByRole('heading', { name: /Points & passes/ }).first().waitFor({ timeout: WAIT });
++  }],
+ ];
+ 
+ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
+diff --git a/tests/platform/newTeacherViewSetup.test.mjs b/tests/platform/newTeacherViewSetup.test.mjs
+new file mode 100644
+index 000000000..48d0238f1
+--- /dev/null
++++ b/tests/platform/newTeacherViewSetup.test.mjs
+@@ -0,0 +1,87 @@
++// THE NEW TEACHER VIEW, PHASE 6: SETUP → CLASS SETTINGS
++// (docs/plans/2026-12-07-teacher-view-redesign.md, section 2 "Planning and
++// setup"; audit finding 18: a class's settings are on nine screens, with no
++// list of them).
++//
++//   - every row opens a screen the district has, by the name the navigation uses;
++//   - it is a view of the Schedule's tab, drawn only by the new view.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import path from 'node:path';
++import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
++import { RERENDERING_SHIM, findElement } from './helpers/rerenderingComponent.mjs';
++import { firstLoadGraph, repo, teacherFirstLoadGraph } from './helpers/firstLoadGraph.mjs';
++import { CLASS_SETTING_GROUPS, classSettingGroups } from '../../src/platform/teacher/nextView/classSettingsModel.js';
++import { TEACHER_PLACES, findScreens, hasScreen, screenKey, tabLabel, teacherPlacesFor } from '../../src/platform/teacher/nextView/teacherPlaces.js';
++import { keepsScope } from '../../src/app/teacher/useNewTeacherView.js';
++
++const rowsOf = (groups) => groups.flatMap((group) => group.rows);
++const text = (node) => (node === null || node === undefined || typeof node === 'boolean' ? '' : Array.isArray(node) ? node.map(text).join('') : typeof node === 'object' ? text(node.props?.children) : String(node));
++
++test('every per-class setting is listed once, and opens a screen this district has', () => {
++  const rows = rowsOf(classSettingGroups());
++  assert.equal(rows.length, 12);
++  assert.equal(new Set(rows.map((row) => row.id)).size, rows.length, 'each setting once');
++  for (const row of rows) {
++    assert.ok(hasScreen(row.tab, row.view), `${row.label} opens ${screenKey(row.tab, row.view)}`);
++    assert.notEqual(tabLabel(row.tab, row.view), 'Home', `${row.id} names its screen`);
++  }
++  const at = Object.fromEntries(rows.map((row) => [row.id, screenKey(row.tab, row.view)]));
++  assert.deepEqual(at, {
++    course: 'classes', bells: 'classes', accounts: 'access', classroom: 'classroom',
++    teamsSections: 'gradeTransfer', teamsRoutes: 'gradeTransfer:routes', markingPeriods: 'grades',
++    latePass: 'rewards', practicePass: 'rewards', rewards: 'rewards', weeklyGoal: 'weeklyPath', pacing: 'pacing',
++  });
++});
++
++test('a district without the gradebook sync or a learning platform is not shown their settings', () => {
++  const ids = rowsOf(classSettingGroups(teacherPlacesFor({}))).map((row) => row.id);
++  assert.deepEqual(rowsOf(CLASS_SETTING_GROUPS).map((row) => row.id).filter((id) => !ids.includes(id)), ['classroom', 'teamsSections', 'teamsRoutes']);
++});
++
++test('it is a screen of Setup that Find reaches; opening the Schedule from it keeps the class', () => {
++  const setup = TEACHER_PLACES.find((place) => place.id === 'setup');
++  assert.deepEqual(setup.tabs.slice(0, 2).map((entry) => [entry.key, entry.label]), [['classes', 'Schedule'], ['classes:classSettings', 'Class settings']]);
++  assert.equal(findScreens('class settings')[0].key, 'classes:classSettings');
++  assert.equal(keepsScope({ fromTab: 'classes', fromView: 'classSettings', toTab: 'classes', toView: null }), true);
++});
++
++test('a row opens its screen; a one-class screen with no class chosen opens on a real class, never a test class', async (t) => {
++  const loader = await startAppModuleLoader({ components: true });
++  t.after(() => loader.close());
++  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
++  const { default: Screens, newViewScreenFor } = await loader.ssrLoadModule('/src/app/teacher/newViewScreens.jsx');
++  const List = (await loader.ssrLoadModule('/src/components/teacher/next/ClassSettingsList.jsx')).default;
++  assert.equal(newViewScreenFor('classes', 'classSettings'), 'classSettings');
++  assert.equal(newViewScreenFor('classes', null), null, 'the Schedule is the classic screen');
++
++  const classes = [{ classId: 'qa', name: 'QA test class', period: 'Period 1' }, { classId: 'c3', name: 'Algebra II', period: 'Period 3' }];
++  const went = [];
++  const w = { teacherTab: 'classes', view: 'classSettings', classes, activeClass: { classId: null }, user: {}, setActiveClass: (chosen) => went.push(['class', chosen.classId]), selectTeacherTab: (tab, view, onClass) => went.push([tab, view, onClass?.classId]) };
++  // The one screen drawn, and what it is given.
++  const drawn = findElement(Screens({ w }), (node) => typeof node.props?.onOpenTab === 'function');
++  const view = mount(List, drawn.props);
++  const press = (label) => findElement(view.output, (node) => node.type === 'button' && node.props['aria-label'].startsWith(`${label}: open `)).props.onClick();
++  press('Pacing');
++  assert.deepEqual(went, [['class', 'c3'], ['pacing', null, 'c3']]);
++  went.length = 0;
++  press('Routes, make-ups and extra credit');
++  assert.deepEqual(went, [['gradeTransfer', 'routes', undefined]]);
++  assert.match(text(view.output), /Choose a class in the top bar/);
++});
++
++test('the classic Schedule stands aside only for a view of the new view', () => {
++  const workspace = readFileSync(new URL('../../src/app/teacher/TeacherWorkspace.jsx', import.meta.url), 'utf8');
++  const [, shown] = /\{(teacherTab === 'classes'[^\n]*?) && \(\s*<div>\s*<h2[^>]*>Class & Bell Schedule Settings/.exec(workspace);
++  const draws = new Function('teacherTab', 'nv', `return Boolean(${shown});`);
++  assert.equal(draws('classes', null), true, 'the classic view: always');
++  assert.equal(draws('classes', { view: null }), true, 'Setup → Schedule');
++  assert.equal(draws('classes', { view: 'classSettings' }), false);
++});
++
++test('none of it is in a first load', () => {
++  for (const graph of [firstLoadGraph(), teacherFirstLoadGraph()]) {
++    for (const file of ['src/components/teacher/next/ClassSettingsList.jsx', 'src/platform/teacher/nextView/classSettingsModel.js']) assert.ok(!graph.has(path.join(repo, file)), file);
++  }
++});
+-- 
+2.43.0
+

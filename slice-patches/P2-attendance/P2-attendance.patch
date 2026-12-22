@@ -1,0 +1,1066 @@
+From bdeaa178771ff3fa2450663950a243453bef713d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 14:58:11 +0000
+Subject: [PATCH] New teacher view: Attendance on one screen, one vocabulary
+ (patch 2)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
+---
+ .../notes/teacher-view-standard.md            |  20 ++
+ .../src/app/teacher/TeacherWorkspace.jsx.json |  20 ++
+ .../src/app/teacher/newViewScreens.jsx.json   |   8 +
+ .../teacher/AttendanceHistoryPanel.jsx.json   |   7 +
+ .../teacher/next/ClassAttendance.jsx.json     |   3 +
+ .../teacher/next/TeacherTopBar.jsx.json       |   2 +
+ .../teacher/next/teacherNext.css.json         |   1 +
+ .../teacher/nextView/attendanceModel.js.json  |   3 +
+ src/app/teacher/TeacherWorkspace.jsx          |  34 +--
+ src/app/teacher/newViewScreens.jsx            |  20 +-
+ .../teacher/AttendanceHistoryPanel.jsx        |  55 +++-
+ .../teacher/next/ClassAttendance.jsx          | 251 ++++++++++++++++++
+ src/components/teacher/next/TeacherTopBar.jsx |   3 +-
+ src/components/teacher/next/teacherNext.css   |  43 +++
+ .../teacher/nextView/attendanceModel.js       |  52 ++++
+ .../browser/teacherWorkflow/fakeFunctions.js  |   7 +
+ tests/browser/teacherWorkflow/fixture.js      |  14 +
+ .../newTeacherViewParityJourneys.mjs          |  22 ++
+ .../newTeacherViewAttendance.test.mjs         | 154 +++++++++++
+ 19 files changed, 696 insertions(+), 23 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/newViewScreens.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/next/ClassAttendance.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/nextView/attendanceModel.js.json
+ create mode 100644 src/components/teacher/next/ClassAttendance.jsx
+ create mode 100644 src/platform/teacher/nextView/attendanceModel.js
+ create mode 100644 tests/platform/newTeacherViewAttendance.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-view-standard.md b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+index ed04c2458..fe2c6cc3d 100644
+--- a/docs/plans/switch-ledger/notes/teacher-view-standard.md
++++ b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+@@ -23,3 +23,23 @@ productivity-review threshold" about sessions the tab never read. It now asks
+ the server for one class's sessions, and only when a teacher opens that fold.
+ Tests: `newTeacherViewGrading.test.mjs` ("parity: ..."), and in the browser
+ `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`.
++
++## Patch 2: Class → Attendance
++
++The classic Attendance History keeps its place, its props and its handlers.
++When the workspace hands it `nv` (null in Classic) it draws the new screen
++instead; without it, `ClassicAttendanceHistory` is the old component, line for
++line. Test: `newTeacherViewAttendance.test.mjs`, "the classic view keeps its
++own Attendance History".
++
++What is stored does not change. "Absent" stores what the live room's Absent
++stores (`absent`, not said whether excused), which never costs points; Excused
++and Not excused store what the classic buttons store.
++
++`TeacherWorkspace.jsx` is in the first load, so the one new prop is paid for
++with lines that say the same thing shorter (box c): `isRootAdmin` written once,
++a class's name read from `classesById` instead of searched for, handlers passed
++as they are where a function only passed its arguments on, the two Late Pass
++panels Points & passes draws fetched by the new view's own screens file, and
++the name in the top bar's menu worked out there from `user`. No module gained
++an export or moved to another file of the first load.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+new file mode 100644
+index 000000000..dcafddc3f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -0,0 +1,20 @@
++[
++{"key":"0613b7ac11b82930","at":"+319","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
++{"key":"0688b4d196a6343c","at":"+1648","box":"c","what":"The same setter, passed as it is instead of inside a function: no behaviour change, and it pays for the line above in the first load"},
++{"key":"0dd684ef5647ec6b","at":"+1599","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
++{"key":"17c74352607cdd40","at":"+735","box":"c","what":"The same setter, passed as it is instead of inside a function: no behaviour change, and it pays for the line above in the first load"},
++{"key":"259688f494c67742","at":"+1436","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
++{"key":"6304f1417e99cfdb","at":"+743","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
++{"key":"7996c8fd1c381ad6","at":"+880","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
++{"key":"8a4a5a8c5cba2aad","at":"+704","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
++{"key":"9069a360d57176ff","at":"+1346","box":"a","what":"NEEDS THE OWNER'S YES. Tells Attendance the new view is on (null with it off, which draws the classic screen)"},
++{"key":"aa435f26f303d55a","at":"+1309","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
++{"key":"b4f6e459e6652be4","at":"+1031","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
++{"key":"c965fc614a7a385a","at":"+1316","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
++{"key":"d500c09d1f9293be","at":"+1378","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
++{"key":"d500c09d1f9293be#2","at":"+1596","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
++{"key":"e7d62d926a78a2b9","at":"+1470","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
++{"key":"e7d62d926a78a2b9#2","at":"+1475","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
++{"key":"e7d62d926a78a2b9#3","at":"+1480","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
++{"key":"e8e9515635753b4b","at":"+747","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/newViewScreens.jsx.json b/docs/plans/switch-ledger/src/app/teacher/newViewScreens.jsx.json
+new file mode 100644
+index 000000000..548dca259
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/newViewScreens.jsx.json
+@@ -0,0 +1,8 @@
++[
++{"key":"4d6266573b62d6be","at":"+138","box":"c","what":"The same Late Pass panels and class record, found by the screen that draws them instead of handed over by the workspace"},
++{"key":"56f65c3429527990","at":"+163","box":"c","what":"The same Late Pass panels and class record, found by the screen that draws them instead of handed over by the workspace"},
++{"key":"5e4ca0e30c1b4cdf","at":"+98","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws Class, Attendance"},
++{"key":"8e0d224d292d79a4","at":"+96","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws Class, Attendance"},
++{"key":"bf0fbf91fa7229af","at":"+31,3","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws Class, Attendance"},
++{"key":"cc43155ca0ce4b83","at":"+44,10","box":"c","what":"The same Late Pass panels and class record, found by the screen that draws them instead of handed over by the workspace"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json
+new file mode 100644
+index 000000000..5d27ff803
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json
+@@ -0,0 +1,7 @@
++[
++{"key":"75b7b6c9d652cbaa","at":"+76","box":"a","what":"NEEDS THE OWNER'S YES. Hands its place to the new view's Attendance when that view is on; with it off it draws the same screen from the same props"},
++{"key":"a254ba3e31ff965c","at":"+333,44","box":"a","what":"NEEDS THE OWNER'S YES. Hands its place to the new view's Attendance when that view is on; with it off it draws the same screen from the same props"},
++{"key":"c13f9bfa75e8860d","at":"+4,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands its place to the new view's Attendance when that view is on; with it off it draws the same screen from the same props"},
++{"key":"c1d630451726337f","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES. Hands its place to the new view's Attendance when that view is on; with it off it draws the same screen from the same props"},
++{"key":"f47283b6c73e83c4","at":"+15,4","box":"a","what":"NEEDS THE OWNER'S YES. Hands its place to the new view's Attendance when that view is on; with it off it draws the same screen from the same props"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/ClassAttendance.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/ClassAttendance.jsx.json
+new file mode 100644
+index 000000000..94d3529b9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/next/ClassAttendance.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ec76861f5a639ad7","at":"+1,251 (added)","box":"a","what":"NEEDS THE OWNER'S YES. New view only: Class, Attendance as one screen for today and past days, Present / Late / Absent with excused as a detail of Absent, and the return check-ins"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
+index 23dcadf6e..139aaa21b 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
+@@ -1,4 +1,6 @@
+ [
++{"key":"0e22047a9cf21e60","at":"+27","box":"c","what":"The same name in the account menu, worked out here from the user instead of in the workspace"},
++{"key":"20810ff389747018","at":"+25","box":"c","what":"The same name in the account menu, worked out here from the user instead of in the workspace"},
+ {"key":"2b2085ab17fbfc33","at":"+16","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
+ {"key":"9f0e779ab390d022","at":"+28","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
+ {"key":"bb10cae5321757f1","at":"+114,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"}
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+index 0212fdd91..2b3da73ea 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"265acd091a696d66","at":"+302,43","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn-att classes): the Attendance screen"},
+ {"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/attendanceModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/attendanceModel.js.json
+new file mode 100644
+index 000000000..a3a81780e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/attendanceModel.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"dd6db1a06ce54ec6","at":"+1,52 (added)","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the attendance words, and the stored mark each one is"}
++]
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 0b373d957..19049de48 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -316,6 +316,7 @@ export default function TeacherWorkspace({
+   // from the one account that needs to fix/deploy it.
+   const rootAdminUiEligible = user.isRootAdmin === true
+     || isRootAdminEmail(user.email);
++  const isRootAdmin = user.isRootAdmin === true;
+   // The administrator's screen (./administrationView.jsx), asked for as soon
+   // as the workspace draws for the one account that can open it.
+   const administration = useOnDemandCode(administrationView, rootAdminUiEligible);
+@@ -700,7 +701,7 @@ export default function TeacherWorkspace({
+       teacherUid={auth.session?.uid || user.uid || ''}
+       teacherEmail={user.email || ''}
+       teacherLabel={user.displayName || user.name || user.email || 'Your teacher'}
+-      isRootAdmin={user.isRootAdmin === true}
++      isRootAdmin={isRootAdmin}
+       studentSupportEvents={studentSupportEvents}
+       studentSessionSummaries={studentSessionSummaries}
+       onRecordStudentSupportEvent={handleRecordStudentSupportEvent}
+@@ -732,18 +733,18 @@ export default function TeacherWorkspace({
+       liveFocus={liveFocus}
+       // Live View opens the same Response Inspector, through the same
+       // callable and its authorization, as the gradebook below.
+-      onInspectResponse={(target) => setResponseInspectorTarget(target)}
++      onInspectResponse={setResponseInspectorTarget}
+     />
+   ) : null;
+   // WHAT THE NEW VIEW'S SCREENS READ, by the workspace's own names (null with the switch off). Which
+   // screen is drawn, and what each is given, is ./newViewScreens.jsx's, fetched with the switch.
+   const nv = newView.on ? {
+     teacherTab, view: newView.viewOf(teacherTab), home: classicHome?.props, handOff, selectTeacherTab, setActiveClass, activeClass,
+-    classes, classesById, allStudents, assignments, user, now, studentsInActiveClass, gradingPeriodSettings, teacherStudentDataMode,
++    classes, allStudents, assignments, user, now, studentsInActiveClass, gradingPeriodSettings, teacherStudentDataMode,
+     gradebookHasPracticePass, setProfileDrawerStudentId, openAssignmentHub, beginEditAssignmentSetup, teacherActionItems,
+     actionGradeScope, openActionWorkflow, studentSupportEvents, parentContacts, setParentContactSourceAction, completeParentFollowUp,
+     profileDrawerStudent, profileDrawerSupportEvents, setGradeExportScope,
+-    parts: { ClassRewardRequestsPanel, ClassRewardCatalogEditor, PracticePassLimitSetting, LatePassClassSettings, LatePassClassLine },
++    parts: { ClassRewardRequestsPanel, ClassRewardCatalogEditor, PracticePassLimitSetting },
+   } : null;
+   // The new view: every student name opens the student's profile as one page, with the family, conduct and
+   // gradebook parts it lacked (StudentProfileDrawer's `page`; two more pieces of ./newViewScreens.jsx).
+@@ -876,7 +877,7 @@ export default function TeacherWorkspace({
+         busy={{ warmup: warmupControlBusyKey, section: sectionAccessBusyKey, dolUnlock: dolUnlockBusyKey, dolGrant: dolAttemptGrantBusyKey, dolControl: dolControlBusyKey }}
+         onClose={() => setAssignmentHubTarget(null)}
+         onOpenGrades={(classId, assignmentId) => handOff.openGradebookFor(classId, assignmentId)}
+-        onOpenStudentWork={(classId, assignmentId, studentId) => handOff.openGradebookFor(classId, assignmentId, studentId)}
++        onOpenStudentWork={handOff.openGradebookFor}
+         onOpenLive={(classContext, assignmentId) => openLiveFor(classContext, assignmentId)}
+         onOpenExport={(scope) => handOff.openGradeExport(scope)}
+         onOpenStudent={(studentId) => { setProfileDrawerStudentId(studentId); }}
+@@ -1027,7 +1028,7 @@ export default function TeacherWorkspace({
+               onSelectClass={selectClassInTopBar}
+               allowAllClasses={CLASS_SCOPED_TABS[teacherTab]?.allowAllClasses !== false}
+               onFind={() => setQuickSearchOpen(true)}
+-              userLabel={user.displayName || user.name || user.email || ''}
++              user={user}
+               onClassicView={() => newView.setOn(false)}
+               onAdministration={rootAdminUiEligible ? () => setTeacherWorkspaceMode('administration') : null}
+               onLogout={handleLogout}
+@@ -1305,14 +1306,14 @@ export default function TeacherWorkspace({
+               pacingByClass={pacingByClass}
+               skillOverrides={skillOverrides}
+               onChangeClassPeriod={handleChangeClassPeriod}
+-              teacherEmail={user?.email || ''}
++              teacherEmail={user.email || ''}
+               onSupportProfileSaved={handleSupportProfileSaved}
+               onGenerateIEPReport={openIEPReport}
+               isRootAdmin={rootAdminUiEligible}
+               onOpenAdministration={() => setTeacherWorkspaceMode('administration')}
+               onOpenProfileDrawer={setProfileDrawerStudentId}
+               onOpenAssignment={openAssignmentHub}
+-              onOpenStudentWork={(classId, assignmentId, studentId) => handOff.openGradebookFor(classId, assignmentId, studentId)}
++              onOpenStudentWork={handOff.openGradebookFor}
+               gradingPeriodSettings={gradingPeriodSettings}
+             />
+           )}
+@@ -1343,6 +1344,7 @@ export default function TeacherWorkspace({
+               onKeepExtension={handleKeepAttendanceExtension}
+               onApplyShorterExtension={handleApplyShorterAttendanceExtension}
+               initialClassId={activeClass.classId}
++              nv={nv}
+             />
+           )}
+ 
+@@ -1373,7 +1375,7 @@ export default function TeacherWorkspace({
+               contacts={parentContacts}
+               teacherEmail={user.email || ''}
+               teacherName={user.displayName || user.name || ''}
+-              isRootAdmin={user.isRootAdmin === true}
++              isRootAdmin={isRootAdmin}
+               initialClassId={activeClass.classId || null}
+               onRecordContact={(contact) => parentContactStore().then((store) => store.recordParentContact({ db, teacherEmail: user.email, contact }))}
+             />
+@@ -1431,7 +1433,7 @@ export default function TeacherWorkspace({
+               onDolControl={handleDolControlForClass}
+               dolControlBusyKey={dolControlBusyKey}
+               onOpenAssignment={openAssignmentHub}
+-              onOpenLive={(classContext) => openLiveFor(classContext, null)}
++              onOpenLive={openLiveFor}
+               onOpenExport={(classId) => handOff.openGradeExport({ classIds: [classId] })}
+               gradingPeriodSettings={gradingPeriodSettings}
+               initialPeriod={homeNavigationPeriod}
+@@ -1465,17 +1467,17 @@ export default function TeacherWorkspace({
+               <ClassRewardCatalogEditor
+                 classId={activeClass.classId}
+                 ownerUid={user.uid}
+-                className={classes.find((entry) => entry.classId === activeClass.classId)?.name}
++                className={classesById[activeClass.classId]?.name}
+               />
+               {/* The Practice Pass limit applies in every class, linked to TEAMS or not (decision C on #690). */}
+               <PracticePassLimitSetting
+                 classId={activeClass.classId}
+-                className={classes.find((entry) => entry.classId === activeClass.classId)?.name}
++                className={classesById[activeClass.classId]?.name}
+               />
+               {/* Late Passes in this class: on or off, and the limits (plan phase 4). */}
+               <LatePassClassSettings
+                 classId={activeClass.classId}
+-                className={classes.find((entry) => entry.classId === activeClass.classId)?.name}
++                className={classesById[activeClass.classId]?.name}
+               />
+             </section>
+           )}
+@@ -1591,10 +1593,10 @@ export default function TeacherWorkspace({
+               students={allStudents}
+               teacherUid={auth.session?.uid || user.uid || ''}
+               teacherEmail={user.email || ''}
+-              isRootAdmin={user.isRootAdmin === true}
++              isRootAdmin={isRootAdmin}
+               gradingPeriodSettings={gradingPeriodSettings}
+               initialScope={gradeExportScope}
+-              onOpenGrades={(classId, assignmentId) => handOff.openGradebookFor(classId, assignmentId)}
++              onOpenGrades={handOff.openGradebookFor}
+               onOpenAssignment={(assignmentId, classId) => openAssignmentHub(assignmentId, classId)}
+             />
+           )}
+@@ -1644,7 +1646,7 @@ export default function TeacherWorkspace({
+               // simulations they already run on this same secure runtime.
+               testCycleAssignments={assignments.filter(isTestCycleAssignment)}
+               focusedTestCycleAssignmentId={focusedTestCycleAssignmentId}
+-              onPreviewTestCycle={(assignment) => setTestCyclePreviewAssignment(assignment)}
++              onPreviewTestCycle={setTestCyclePreviewAssignment}
+             />
+           )}
+ 
+diff --git a/src/app/teacher/newViewScreens.jsx b/src/app/teacher/newViewScreens.jsx
+index 47a867802..de5480a86 100644
+--- a/src/app/teacher/newViewScreens.jsx
++++ b/src/app/teacher/newViewScreens.jsx
+@@ -28,6 +28,9 @@
+  * student's profile (components/teacher/StudentProfileDrawer.jsx `page`):
+  * 'studentActions' (Contact family, + Points) and 'studentSections' (the
+  * gradebook average, what is open about the student, family and conduct).
++ *
++ * `part` 'attendance': Class → Attendance, drawn by the classic Attendance
++ * History in its own place, with what that screen is given (`given`).
+  */
+ import { Suspense, lazy } from 'react';
+ import { hasScreen } from '../../platform/teacher/nextView/teacherPlaces.js';
+@@ -38,6 +41,16 @@ const GradebookGrid = lazy(() => import('../../components/teacher/next/Gradebook
+ const PointsAndPasses = lazy(() => import('../../components/teacher/next/PointsAndPasses.jsx'));
+ const FamiliesContact = lazy(() => import('../../components/teacher/next/FamiliesContact.jsx'));
+ const FamiliesFailureNotices = lazy(() => import('../../components/teacher/next/FamiliesFailureNotices.jsx'));
++const ClassAttendance = lazy(() => import('../../components/teacher/next/ClassAttendance.jsx'));
++// The Late Pass panels Points & passes draws; each arrives in its own place. The workspace hands over the others.
++const inItsPlace = (load) => {
++  const Panel = lazy(load);
++  return (props) => <Suspense fallback={null}><Panel {...props} /></Suspense>;
++};
++const LATE_PASS_PARTS = {
++  LatePassClassSettings: inItsPlace(() => import('../../components/rewards/LatePassClassSettings.jsx')),
++  LatePassClassLine: inItsPlace(() => import('../../components/rewards/LatePassClassLine.jsx')),
++};
+ const studentPageParts = () => import('../../components/teacher/next/StudentPageParts.jsx');
+ const StudentPageActions = lazy(() => studentPageParts().then((module) => ({ default: module.StudentPageActions })));
+ const StudentPageSections = lazy(() => studentPageParts().then((module) => ({ default: module.StudentPageSections })));
+@@ -89,8 +102,9 @@ function StudentPagePart({ w, part }) {
+   );
+ }
+ 
+-export default function NewViewScreens({ w, part = null }) {
++export default function NewViewScreens({ w, part = null, given = null }) {
+   const { teacherTab, view, handOff, selectTeacherTab, setActiveClass, activeClass, classes, user, now } = w;
++  if (part === 'attendance') return <Suspense fallback={null}><ClassAttendance {...given} nv={w} /></Suspense>;
+   if (part) return <Suspense fallback={null}><StudentPagePart w={w} part={part} /></Suspense>;
+   const screen = newViewScreenFor(teacherTab, view);
+   const openStudentWork = (classId, assignmentId, studentId) => handOff.openGradebookFor(classId, assignmentId, studentId);
+@@ -121,7 +135,7 @@ export default function NewViewScreens({ w, part = null }) {
+       {/* Grading → Class grid: the top bar's class at a glance, read-only. A view of the gradebook's tab. */}
+       {screen === 'grid' && (
+         <GradebookGrid
+-          classRecord={w.classesById[activeClass.classId] || null}
++          classRecord={classes.find((entry) => entry.classId === activeClass.classId) || null}
+           students={w.studentsInActiveClass}
+           assignments={w.assignments}
+           gradingPeriodSettings={w.gradingPeriodSettings}
+@@ -146,7 +160,7 @@ export default function NewViewScreens({ w, part = null }) {
+           nowMs={now}
+           onOpenAssignment={w.openAssignmentHub}
+           onChangeAssignment={w.beginEditAssignmentSetup}
+-          parts={w.parts}
++          parts={{ ...w.parts, ...LATE_PASS_PARTS }}
+         />
+       )}
+ 
+diff --git a/src/components/teacher/AttendanceHistoryPanel.jsx b/src/components/teacher/AttendanceHistoryPanel.jsx
+index 1ee18ef0c..0b7ce17f3 100644
+--- a/src/components/teacher/AttendanceHistoryPanel.jsx
++++ b/src/components/teacher/AttendanceHistoryPanel.jsx
+@@ -1,7 +1,8 @@
+-import { useEffect, useMemo, useState } from 'react';
++import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+ import { STUDENT_NAME_UNAVAILABLE, formatStudentLabel, formatStudentName } from '../../platform/studentName';
+ import { studentsInClass } from '../../../functions/shared/classModel.mjs';
+-import { classifySchoolDay, localDateKeyOf, MEETING_STATUS } from '../../platform/attendance/classMeetings.js';
++import { classifySchoolDay, localDateKeyOf, MEETING_STATUS, previousActualMeetingDateKey } from '../../platform/attendance/classMeetings.js';
++import { resolveReturnCheckIns } from '../../platform/attendance/returnCheckIn.js';
+ import {
+   ATTENDANCE_HISTORY_MARK,
+   buildAttendanceHistoryEvent,
+@@ -11,6 +12,10 @@ import {
+ import { subscribeAttendanceForClassDate } from '../../platform/teacher/studentSupportStore.js';
+ import { openAttendanceCorrectionReviewsForStudent } from '../../platform/attendance/extensionReconciliation.js';
+ 
++// The new teacher view's screens, inside their error boundary, from the list they are always fetched from. Not through
++// teacherPanels.js: importing that here added a line to the student's first load (the files this screen needs).
++const NewViewScreens = lazy(() => import('../../app/teacher/nextViewPanels.js').then((panels) => panels.NewViewScreens()));
++
+ const MARK_OPTIONS = [
+   { value: ATTENDANCE_HISTORY_MARK.PRESENT, label: 'Present' },
+   { value: ATTENDANCE_HISTORY_MARK.LATE, label: 'Late' },
+@@ -68,7 +73,7 @@ function AuditTrail({ events }) {
+  * prior mark is never edited or deleted, only superseded (see
+  * src/platform/attendance/attendanceHistory.js).
+  */
+-export default function AttendanceHistoryPanel({
++function ClassicAttendanceHistory({
+   db = null,
+   classes = [],
+   allStudents = [],
+@@ -325,3 +330,47 @@ export default function AttendanceHistoryPanel({
+     </section>
+   );
+ }
++
++/*
++ * ONE CLASS'S ATTENDANCE RULES, for the new view's screen: the platform's own
++ * functions, asked of a class record. A bell schedule, a check-in, an
++ * extension and a stored mark are each asked for by the CLASS's period (never
++ * a student's), and that is answered here, beside the screen that already
++ * does it, so the new screen names no period of its own.
++ */
++export const classAttendanceRules = ({ classRecord = null, classes = [], schedule = null, nonInstructionalKeys = null } = {}) => {
++  const classId = classRecord?.classId || null;
++  const classPeriod = classRecord?.period || null;
++  const calendar = { schedule, classPeriod, nonInstructionalKeys };
++  const meets = (dateKey) => Boolean(classPeriod) && classifySchoolDay({ ...calendar, dateKey }).status === MEETING_STATUS.MEETS;
++  return {
++    meets,
++    /** The class days on either side of the one shown; `after` never past today. */
++    neighbours: ({ dateKey, todayKey }) => {
++      let after = null;
++      for (let day = new Date(`${dateKey}T12:00:00Z`); !after && day.toISOString().slice(0, 10) < todayKey;) {
++        day.setUTCDate(day.getUTCDate() + 1);
++        if (meets(day.toISOString().slice(0, 10))) after = day.toISOString().slice(0, 10);
++      }
++      return { before: previousActualMeetingDateKey({ ...calendar, fromDateKey: dateKey }), after };
++    },
++    /** Students back today after an absence, not checked in with yet (the rule the Action Center and Live Class use). */
++    returns: ({ students = [], assignments = [], supportEvents, todayKey }) => (!classId || !meets(todayKey) ? [] : resolveReturnCheckIns({
++      roster: studentsInClass({ students, classes, classId }), supportEvents, assignments, classId, ...calendar, todayDateKey: todayKey,
++    }).filter((candidate) => candidate.status === 'open').map((candidate) => ({ ...candidate, className: classRecord.name || classPeriod || '' }))),
++    /** Extensions a corrected mark would shorten, for this student: what Keep and Shorten are given. */
++    reviews: ({ student, assignments = [], supportEvents }) => {
++      const studentId = String(student?.id || student?.studentId || '');
++      if (!studentId || !classPeriod) return [];
++      return openAttendanceCorrectionReviewsForStudent({ assignments, studentId, classId, ...calendar, supportEvents })
++        .map(({ assignment, resolution }) => ({ student, assignment, resolution, classId, classPeriod, reviewKey: `${studentId}:${assignment.id}:${resolution.existing?.dateKey}` }));
++    },
++    /** The event a corrected mark adds. */
++    correction: (mark) => buildAttendanceHistoryEvent({ ...mark, classId, classPeriod }),
++  };
++};
++
++/** `nv`: what the new view's screens read (null in the classic view, which draws the screen above as it always was). */
++export default function AttendanceHistoryPanel({ nv = null, ...props }) {
++  return nv ? <Suspense fallback={null}><NewViewScreens w={nv} part="attendance" given={{ ...props, rulesFor: classAttendanceRules }} /></Suspense> : <ClassicAttendanceHistory {...props} />;
++}
+diff --git a/src/components/teacher/next/ClassAttendance.jsx b/src/components/teacher/next/ClassAttendance.jsx
+new file mode 100644
+index 000000000..68c7971cf
+--- /dev/null
++++ b/src/components/teacher/next/ClassAttendance.jsx
+@@ -0,0 +1,251 @@
++/*
++ * CLASS → ATTENDANCE (docs/plans/2026-12-07-teacher-view-redesign.md, section 2
++ * "Run class"; audit finding 10: attendance in four places, two vocabularies).
++ *
++ * One screen for today and any past day, on the top bar's class: who is
++ * present, late or absent, each correctable in one press; whether an absence
++ * is excused is asked only of an absence. Above it, what follows from
++ * attendance: students back today to check in with, and an extension a
++ * correction would shorten.
++ *
++ * It is given what the classic Attendance History is given
++ * (../AttendanceHistoryPanel.jsx, which draws this in its place when the new
++ * view is on) and records the same events through the same handlers: a
++ * correction is an added event, and nothing before it is edited or deleted.
++ */
++import { useEffect, useMemo, useState } from 'react';
++import { effectiveAttendanceForClassDay, effectiveAttendanceForStudentDay } from '../../../platform/attendance/attendanceHistory.js';
++import { localDateKeyOf } from '../../../platform/attendance/classMeetings.js';
++import { buildReturnCheckInEvent } from '../../../platform/attendance/returnCheckIn.js';
++import { subscribeAttendanceForClassDate } from '../../../platform/teacher/studentSupportStore.js';
++import { studentsInClass } from '../../../../functions/shared/classModel.mjs';
++import { STUDENT_NAME_UNAVAILABLE, formatStudentName } from '../../../platform/studentName.js';
++import { DAY_MARK, DAY_MARKS, dayCounts, dayMarkOf, storedMarkFor } from '../../../platform/teacher/nextView/attendanceModel.js';
++import { DISTRICT_WORDS } from '../../../platform/teacher/nextView/districtWords.js';
++import { districtSwitchOn } from '../../../platform/teacher/nextView/teacherPlaces.js';
++import '../teacherWorkspace.css';
++import './teacherNext.css';
++
++const idOf = (student) => String(student?.id || student?.studentId || '');
++// A day key ("2026-12-09") as a day, read in no time zone but its own.
++const dayWords = (dateKey, options = { weekday: 'long', month: 'long', day: 'numeric' }) => {
++  const [year, month, day] = String(dateKey || '').split('-').map(Number);
++  return year ? new Date(year, month - 1, day).toLocaleDateString(undefined, options) : '';
++};
++const cameFrom = (entry) => (entry?.event?.source === 'teams' ? `from ${DISTRICT_WORDS.gradebookName}` : entry?.markSource === 'liveQuickMark' ? 'marked in the live room' : 'corrected here');
++
++export default function ClassAttendance({
++  db = null, classes = [], allStudents = [], assignments = [], classSchedule = null, nonInstructionalKeys = null, teacherEmail = '',
++  nowValue = Date.now(), onRecordCorrection = null, recentSupportEvents = [], reviewBusyKey = null, onKeepExtension = null,
++  onApplyShorterExtension = null, onClassChange = null, nv,
++  // One class's calendar, check-ins, extensions and stored event (../AttendanceHistoryPanel.jsx classAttendanceRules).
++  rulesFor,
++  // The listener; a test passes its own.
++  subscribe = subscribeAttendanceForClassDate,
++}) {
++  const { activeClass, setProfileDrawerStudentId } = nv;
++  const classRecord = classes.find((entry) => entry?.classId && entry.classId === activeClass?.classId && entry.status !== 'archived') || null;
++  const classId = classRecord?.classId || null;
++  const rules = useMemo(() => rulesFor({ classRecord, classes, schedule: classSchedule, nonInstructionalKeys }), [rulesFor, classRecord, classes, classSchedule, nonInstructionalKeys]);
++  // The class on the screen, so its students' own extensions are read for it.
++  useEffect(() => {
++    if (typeof onClassChange !== 'function') return undefined;
++    onClassChange(classId);
++    return () => onClassChange(null);
++  }, [classId, onClassChange]);
++
++  const todayKey = localDateKeyOf(nowValue) || '';
++  const [chosenDay, setChosenDay] = useState(null);
++  const dateKey = chosenDay || todayKey;
++  const isToday = dateKey === todayKey;
++  const [day, setDay] = useState({ status: 'loading', events: [] });
++  const [asked, setAsked] = useState(0);
++  const [reasons, setReasons] = useState({});
++  const [busy, setBusy] = useState('');
++  const [failed, setFailed] = useState('');
++
++  const meets = useMemo(() => rules.meets(dateKey), [rules, dateKey]);
++  // One class, one day, its own query: never the teacher-wide recent feed, which a busy week outgrows.
++  useEffect(() => {
++    setDay({ status: 'loading', events: [] });
++    if (!db || !teacherEmail || !classId || !dateKey) return undefined;
++    return subscribe({
++      db, teacherEmail, classId, dateKey,
++      onChange: (events) => setDay({ status: 'ready', events }),
++      onError: () => setDay({ status: 'failed', events: [] }),
++    });
++  }, [db, teacherEmail, classId, dateKey, asked, subscribe]);
++
++  const nameOf = (student) => formatStudentName(student) || STUDENT_NAME_UNAVAILABLE;
++  // Named as the rows below are, from the roster; a check-in's own name only for a student no longer on it.
++  const returning = (candidate) => formatStudentName(allStudents.find((student) => idOf(student) === candidate.studentId)) || candidate.studentName || STUDENT_NAME_UNAVAILABLE;
++  const roster = useMemo(() => (classId ? studentsInClass({ students: allStudents, classes, classId }) : [])
++    .map((student) => ({ student, id: idOf(student), name: formatStudentName(student) || '' }))
++    .filter((entry) => entry.id)
++    .sort((a, b) => Number(!a.name) - Number(!b.name) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id)), [allStudents, classes, classId]);
++  const effective = useMemo(() => effectiveAttendanceForClassDay({ supportEvents: day.events, classId, dateKey }), [day.events, classId, dateKey]);
++  const counts = useMemo(() => dayCounts(roster.map((entry) => entry.id), effective), [roster, effective]);
++  const days = useMemo(() => rules.neighbours({ dateKey, todayKey }), [rules, dateKey, todayKey]);
++
++  // With no class chosen: every class that meets today.
++  const returns = useMemo(() => (classId ? [rules] : classes.filter((entry) => entry?.classId && entry.status !== 'archived').map((entry) => (
++    rulesFor({ classRecord: entry, classes, schedule: classSchedule, nonInstructionalKeys })
++  ))).flatMap((each) => each.returns({ students: allStudents, assignments, supportEvents: recentSupportEvents, todayKey })), [rules, rulesFor, classId, classes, allStudents, assignments, recentSupportEvents, classSchedule, nonInstructionalKeys, todayKey]);
++  const reviews = useMemo(
++    () => roster.flatMap(({ student }) => rules.reviews({ student, assignments, supportEvents: recentSupportEvents })),
++    [roster, rules, assignments, recentSupportEvents],
++  );
++
++  const record = async (key, name, event) => {
++    if (!onRecordCorrection || busy) return false;
++    setBusy(key);
++    setFailed('');
++    try {
++      await onRecordCorrection(event());
++      return true;
++    } catch (error) {
++      console.error('Could not save attendance:', error);
++      setFailed(`${name} was not saved. Check the connection and press it again.`);
++      return false;
++    } finally {
++      setBusy('');
++    }
++  };
++  const correct = async ({ student, id }, mark, excused = null) => {
++    const current = effective[id] || null;
++    const stored = storedMarkFor(mark, excused);
++    if (current?.mark === stored) return;
++    const saved = await record(id, `The mark for ${nameOf(student)}`, () => rules.correction({
++      student, mark: stored, dateKey, reason: reasons[id] || '', actorEmail: teacherEmail, nowValue,
++      priorMark: current?.mark || null, priorMarkSource: current?.markSource || null,
++    }));
++    if (saved) setReasons((held) => ({ ...held, [id]: '' }));
++  };
++  const checkIn = (candidate) => record(candidate.key, 'The check-in', () => buildReturnCheckInEvent({ candidate, actorEmail: teacherEmail, nowValue }));
++  const disabled = Boolean(busy) || !onRecordCorrection;
++
++  return (
++    <div className="tn-home tn-att">
++      <div className="tn-home__head">
++        <h2 className="tn-home__title">Attendance</h2>
++        <span className="tw-muted tw-small">{classRecord ? classRecord.name || classRecord.period : 'All classes'}</span>
++      </div>
++      {failed && <p role="alert" className="tn-att__failed">{failed}</p>}
++
++      {returns.length > 0 && (
++        <section aria-labelledby="tn-att-returns" className="tn-needs">
++          <h3 id="tn-att-returns" className="tn-needs__title">Back from an absence today <span className="tw-muted">({returns.length})</span></h3>
++          <ul className="tn-needs__list">
++            {returns.map((candidate) => (
++              <li key={candidate.key} className="tn-needs__row">
++                <span className="tn-needs__what">
++                  <button type="button" className="tw-link" onClick={() => setProfileDrawerStudentId(candidate.studentId)}><strong>{returning(candidate)}</strong></button>
++                  {!classId && <span className="tw-muted"> · {candidate.className}</span>}
++                  <span> · {candidate.meetingsMissed > 1 ? `missed ${candidate.meetingsMissed} class days` : 'missed the last class day'}</span>
++                  <span className="tw-muted">
++                    {candidate.missedWork.length ? ` · ${candidate.missedWork.map((entry) => entry.title).join(', ')}` : ' · no lesson was set that day'}
++                    {candidate.extensions[0] ? ` · extension through ${dayWords(candidate.extensions[0].dateKey, { month: 'short', day: 'numeric' })}` : ''}
++                  </span>
++                </span>
++                <button type="button" className="tw-btn tw-btn--sm tw-btn--primary" disabled={disabled} onClick={() => checkIn(candidate)} aria-label={`Checked in with ${returning(candidate)}`}>
++                  {busy === candidate.key ? 'Saving…' : 'Checked in'}
++                </button>
++              </li>
++            ))}
++          </ul>
++        </section>
++      )}
++
++      {reviews.length > 0 && (
++        <section aria-labelledby="tn-att-reviews" className="tn-needs">
++          <h3 id="tn-att-reviews" className="tn-needs__title">Extensions to decide <span className="tw-muted">({reviews.length})</span></h3>
++          <ul className="tn-needs__list">
++            {reviews.map((review) => (
++              <li key={review.reviewKey} className="tn-needs__row">
++                <span className="tn-needs__what">
++                  <strong>{nameOf(review.student)}</strong> · {review.assignment.title || 'Untitled assignment'}
++                  <span className="tw-muted"> · a corrected mark would end the extension on {dayWords(review.resolution.proposed?.dateKey, { month: 'short', day: 'numeric' })}, not {dayWords(review.resolution.existing?.dateKey, { month: 'short', day: 'numeric' })}</span>
++                </span>
++                <span className="tw-row">
++                  <button type="button" className="tw-btn tw-btn--sm tw-btn--primary" disabled={reviewBusyKey === review.reviewKey} onClick={() => onKeepExtension?.(review)}>Keep the extension</button>
++                  <button type="button" className="tw-btn tw-btn--sm" disabled={reviewBusyKey === review.reviewKey} onClick={() => onApplyShorterExtension?.(review)}>Shorten it</button>
++                </span>
++              </li>
++            ))}
++          </ul>
++        </section>
++      )}
++
++      {!classRecord ? <p className="tn-empty">Choose a class in the top bar to see its marks.</p> : (
++        <section aria-labelledby="tn-att-day" className="tn-needs">
++          <div className="tn-att__day">
++            <h3 id="tn-att-day" className="tn-needs__title">{isToday ? 'Today, ' : ''}{dayWords(dateKey)}</h3>
++            <div className="tw-row">
++              <button type="button" className="tw-btn tw-btn--sm" disabled={!days.before} onClick={() => setChosenDay(days.before)}><span aria-hidden="true">← </span>Class day before</button>
++              <button type="button" className="tw-btn tw-btn--sm" disabled={!days.after} onClick={() => setChosenDay(days.after)}>Class day after<span aria-hidden="true"> →</span></button>
++              <label className="tn-att__date"><span className="tw-sr-only">Day</span><input type="date" className="tw-input" value={dateKey} max={todayKey} onChange={(event) => setChosenDay(event.target.value || null)} /></label>
++              {!isToday && <button type="button" className="tw-btn tw-btn--sm" onClick={() => setChosenDay(null)}>Today</button>}
++            </div>
++          </div>
++          {!meets && <p className="tn-empty">This class does not meet on {dayWords(dateKey)}.</p>}
++          {meets && day.status === 'loading' && <p role="status" className="tn-empty">Reading the marks…</p>}
++          {meets && day.status === 'failed' && <p role="alert" className="tn-empty">The marks could not be read. <button type="button" className="tw-link" onClick={() => setAsked((value) => value + 1)}>Try again</button></p>}
++          {meets && day.status === 'ready' && roster.length === 0 && <p className="tn-empty">No student is on this class&apos;s roster.</p>}
++          {meets && day.status === 'ready' && roster.length > 0 && (
++            <>
++              <p className="tn-att__counts" role="status">
++                <span><strong>{counts.present}</strong> present</span><span><strong>{counts.late}</strong> late</span><span><strong>{counts.absent}</strong> absent</span><span><strong>{counts.unmarked}</strong> not marked</span>
++              </p>
++              <ul className="tn-att__list" aria-label="Students">
++                {roster.map((entry) => {
++                  const { student, id } = entry;
++                  const name = nameOf(student);
++                  const current = effective[id] || null;
++                  const said = dayMarkOf(current?.mark);
++                  return (
++                    <li key={id} className="tn-att__row" data-mark={said.mark || 'none'}>
++                      <span className="tn-att__who">
++                        <button type="button" className="tw-link tn-roster__name" onClick={() => setProfileDrawerStudentId(id)}>{name}</button>
++                        <span className="tn-att__said">{said.words}{current ? <span className="tw-muted"> · {cameFrom(current)}</span> : null}</span>
++                      </span>
++                      <span className="tn-att__marks" role="group" aria-label={`Mark for ${name}`}>
++                        {DAY_MARKS.map(([mark, label]) => (
++                          <button key={mark} type="button" className="tn-att__mark" data-mark={mark} aria-pressed={said.mark === mark} disabled={disabled} onClick={() => { if (said.mark !== mark) correct(entry, mark); }}>{label}</button>
++                        ))}
++                      </span>
++                      {said.mark === DAY_MARK.ABSENT && (
++                        <span className="tn-att__marks tn-att__excused" role="group" aria-label={`Is ${name}'s absence excused?`}>
++                          <button type="button" className="tn-att__mark" aria-pressed={said.excused === true} disabled={disabled} onClick={() => correct(entry, DAY_MARK.ABSENT, true)}>Excused</button>
++                          <button type="button" className="tn-att__mark" aria-pressed={said.excused === false} disabled={disabled} onClick={() => correct(entry, DAY_MARK.ABSENT, false)}>Not excused</button>
++                        </span>
++                      )}
++                      <details className="tn-att__more">
++                        <summary aria-label={`Reason and earlier marks for ${name}`}>Reason and earlier marks</summary>
++                        <div className="tn-att__more-body">
++                          <label className="tw-small">Reason, kept with the next mark you press <input type="text" className="tw-input" value={reasons[id] || ''} maxLength={500} onChange={(event) => setReasons((held) => ({ ...held, [id]: event.target.value }))} /></label>
++                          <EarlierMarks events={effectiveAttendanceForStudentDay({ supportEvents: day.events, studentId: id, classId, dateKey }).priorEvents} />
++                        </div>
++                      </details>
++                    </li>
++                  );
++                })}
++              </ul>
++              <p className="tw-small tw-muted">The newest mark is the one that counts, and every earlier one is kept.{districtSwitchOn('gradebookSync') ? ` A mark made here does not change ${DISTRICT_WORDS.gradebookName}.` : ''}</p>
++            </>
++          )}
++        </section>
++      )}
++    </div>
++  );
++}
++
++function EarlierMarks({ events = [] }) {
++  if (!events.length) return <p className="tw-small tw-muted">No earlier mark that day.</p>;
++  return (
++    <ul className="tn-att__trail">
++      {events.map((entry, index) => (
++        <li key={index} className="tw-small">{dayMarkOf(entry.mark).words}{entry.reason ? `: ${entry.reason}` : ''} <span className="tw-muted">· {cameFrom(entry)}</span></li>
++      ))}
++    </ul>
++  );
++}
+diff --git a/src/components/teacher/next/TeacherTopBar.jsx b/src/components/teacher/next/TeacherTopBar.jsx
+index 990da3ffe..c723b5e1f 100644
+--- a/src/components/teacher/next/TeacherTopBar.jsx
++++ b/src/components/teacher/next/TeacherTopBar.jsx
+@@ -22,8 +22,9 @@ const ALL = '__all__';
+ 
+ export default function TeacherTopBar({
+   activeTab, activeView = null, onSelectTab, classes = [], activeClassId = null, onSelectClass, onFind, allowAllClasses = true,
+-  userLabel = '', onClassicView, onAdministration = null, onLogout,
++  user = {}, onClassicView, onAdministration = null, onLogout,
+ }) {
++  const userLabel = user.displayName || user.name || user.email || '';
+   const place = placeForTab(activeTab);
+   const buildStamp = formatBuildStamp();
+   const ordered = orderClassesForChooser(classes);
+diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
+index 20b71cfba..cd396520e 100644
+--- a/src/components/teacher/next/teacherNext.css
++++ b/src/components/teacher/next/teacherNext.css
+@@ -299,3 +299,46 @@ html[data-teacher-view='new'] [data-teams-focus] .tw-card { gap: 6px; }
+ .tn-student__head { gap: 8px; }
+ .tn-student__actions { gap: 8px; margin-right: 8px; }
+ .tn-student__records { display: grid; gap: 8px; }
++
++/* ------------------------------------------------------------ Class: Attendance (phase 6) */
++.tn-att__failed { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--mm-error-subtle); color: var(--mm-error-text); font-size: calc(14 * var(--mm-px)); font-weight: 700; }
++.tn-att__day { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
++.tn-att__date .tw-input { min-height: 36px; }
++.tn-att__counts { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; font-size: calc(14 * var(--mm-px)); color: var(--mm-text); }
++.tn-att__counts strong { font-size: calc(17 * var(--mm-px)); color: var(--mm-text-strong); }
++.tn-att__list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--mm-border); border-radius: 12px; background: var(--mm-surface); text-align: left; }
++.tn-att__row {
++  display: grid; grid-template-columns: minmax(150px, 1fr) calc(205 * var(--mm-px)) calc(195 * var(--mm-px)) calc(205 * var(--mm-px)); grid-template-areas: 'who marks excused more' 'body body body body';
++  align-items: center; gap: 4px 14px; padding: 6px 12px; border-bottom: 1px solid var(--mm-divider);
++}
++.tn-att__row:last-child { border-bottom: 0; }
++.tn-att__row[data-mark='absent'] { box-shadow: inset 3px 0 0 var(--mm-danger); }
++.tn-att__row[data-mark='late'] { box-shadow: inset 3px 0 0 var(--mm-warning); }
++.tn-att__who { grid-area: who; min-width: 0; display: grid; }
++.tn-att__said { font-size: calc(13 * var(--mm-px)); color: var(--mm-text); }
++.tn-att__marks { grid-area: marks; display: inline-flex; gap: 4px; }
++.tn-att__excused { grid-area: excused; }
++.tn-att__mark {
++  min-height: 34px; padding: 0 12px; border: 1px solid var(--mm-border-strong); border-radius: 8px; background: var(--mm-surface); color: var(--mm-text);
++  font: inherit; font-size: calc(13.5 * var(--mm-px)); font-weight: 700; cursor: pointer;
++}
++.tn-att__mark:hover:not(:disabled) { background: var(--mm-surface-hover); }
++.tn-att__mark:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 1px; }
++.tn-att__mark[aria-pressed='true'] { background: var(--mm-primary-soft); border-color: var(--mm-primary-text); color: var(--mm-primary-text); box-shadow: inset 0 0 0 1px var(--mm-primary-text); }
++.tn-att__more { grid-area: more; font-size: calc(13 * var(--mm-px)); }
++.tn-att__more[open] { grid-area: body; padding-bottom: 6px; }
++.tn-att__more > summary { cursor: pointer; padding: 6px 0; color: var(--mm-primary-text); font-weight: 700; }
++.tn-att__more > summary:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; border-radius: 4px; }
++.tn-att__more-body { display: grid; gap: 8px; }
++.tn-att__more-body label { display: grid; gap: 4px; max-width: 420px; }
++.tn-att__more-body p { margin: 0; }
++.tn-att__trail { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
++@media (max-width: 1000px) {
++  .tn-att__row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'who who' 'marks marks' 'excused excused' 'more more' 'body body'; }
++}
++@media (max-width: 760px) {
++  .tn-att__marks { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
++  .tn-att__mark { min-height: 44px; }
++  .tn-att__more > summary { padding: 11px 0; }
++  .tn-att__date .tw-input { min-height: 44px; }
++}
+diff --git a/src/platform/teacher/nextView/attendanceModel.js b/src/platform/teacher/nextView/attendanceModel.js
+new file mode 100644
+index 000000000..8383a2adc
+--- /dev/null
++++ b/src/platform/teacher/nextView/attendanceModel.js
+@@ -0,0 +1,52 @@
++/*
++ * CLASS → ATTENDANCE, IN ONE VOCABULARY
++ * (docs/plans/2026-12-07-teacher-view-redesign.md, sections 2 and 3.3, and
++ * question 5: "Yes, in the new view only; stored marks do not change").
++ *
++ * A teacher says Present, Late or Absent. Whether an absence is excused is a
++ * detail of Absent, and it can be not said yet. What is stored is what the
++ * classic screens store, mark for mark:
++ *
++ *   Present                    present
++ *   Late                       late
++ *   Absent, not said           absent   (what Live Class's own Absent stores;
++ *                                       it never costs points: absencePolicy.js)
++ *   Absent, excused            excused
++ *   Absent, not excused        unexcused
++ */
++import { ATTENDANCE_HISTORY_MARK } from '../../attendance/attendanceHistory.js';
++
++export const DAY_MARK = Object.freeze({ PRESENT: 'present', LATE: 'late', ABSENT: 'absent' });
++export const DAY_MARKS = Object.freeze([[DAY_MARK.PRESENT, 'Present'], [DAY_MARK.LATE, 'Late'], [DAY_MARK.ABSENT, 'Absent']]);
++
++const ABSENCES = [ATTENDANCE_HISTORY_MARK.EXCUSED, ATTENDANCE_HISTORY_MARK.UNEXCUSED, ATTENDANCE_HISTORY_MARK.ABSENT_UNCLASSIFIED];
++const list = (value) => (Array.isArray(value) ? value : []);
++
++/** The mark in a teacher's words: { mark, excused, words }. `excused` is true, false, or null (not said, or not absent). */
++export const dayMarkOf = (storedMark) => {
++  if (ABSENCES.includes(storedMark)) {
++    const excused = storedMark === ATTENDANCE_HISTORY_MARK.EXCUSED ? true : storedMark === ATTENDANCE_HISTORY_MARK.UNEXCUSED ? false : null;
++    return { mark: DAY_MARK.ABSENT, excused, words: excused === true ? 'Absent, excused' : excused === false ? 'Absent, not excused' : 'Absent' };
++  }
++  if (storedMark === ATTENDANCE_HISTORY_MARK.LATE) return { mark: DAY_MARK.LATE, excused: null, words: 'Late' };
++  if (storedMark === ATTENDANCE_HISTORY_MARK.PRESENT) return { mark: DAY_MARK.PRESENT, excused: null, words: 'Present' };
++  return { mark: null, excused: null, words: 'Not marked' };
++};
++
++/** What is stored for a mark a teacher chose. */
++export const storedMarkFor = (mark, excused = null) => {
++  if (mark === DAY_MARK.ABSENT) {
++    if (excused === true) return ATTENDANCE_HISTORY_MARK.EXCUSED;
++    return excused === false ? ATTENDANCE_HISTORY_MARK.UNEXCUSED : ATTENDANCE_HISTORY_MARK.ABSENT_UNCLASSIFIED;
++  }
++  if (mark === DAY_MARK.LATE) return ATTENDANCE_HISTORY_MARK.LATE;
++  if (mark === DAY_MARK.PRESENT) return ATTENDANCE_HISTORY_MARK.PRESENT;
++  throw new Error(`No such attendance mark: ${mark}`);
++};
++
++/** How many of the roster are present, late, absent and not marked. */
++export const dayCounts = (studentIds = [], effectiveByStudentId = {}) => {
++  const counts = { present: 0, late: 0, absent: 0, unmarked: 0 };
++  list(studentIds).forEach((id) => { counts[dayMarkOf(effectiveByStudentId[id]?.mark).mark || 'unmarked'] += 1; });
++  return counts;
++};
+diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
+index 0e03b0fd3..c1431ea22 100644
+--- a/tests/browser/teacherWorkflow/fakeFunctions.js
++++ b/tests/browser/teacherWorkflow/fakeFunctions.js
+@@ -425,6 +425,13 @@ const handlers = {
+     };
+   },
+   resolveSignedInRole: () => ({ role: 'teacher' }),
++  // What an absence earns (the server's own checks on it are tests/platform/attendanceExtension*'s): the later cutoff, for this class's own student.
++  applyStudentAttendanceExtension: ({ classId, studentId, assignmentId, proposedLateDueAtMs } = {}) => {
++    const cls = requireClassTeacher(classId);
++    if ((harnessStore.get(`grades/${studentId}`) || {}).classId !== cls) throw rejection('failed-precondition', 'This student does not currently belong to that class.');
++    if (!harnessStore.get(`assignments/${assignmentId}`)) throw rejection('not-found', 'That assignment was not found.');
++    return { applied: Number.isFinite(proposedLateDueAtMs) };
++  },
+   setStudentAssignmentControls: async ({ assignmentId, classId, studentIds = [], change = {} } = {}) => {
+     if (controlsCallMs) await new Promise((resolve) => { setTimeout(resolve, controlsCallMs); });
+     const cls = harness.rootAdmin === true ? String(classId || '').trim() : requireClassTeacher(classId);
+diff --git a/tests/browser/teacherWorkflow/fixture.js b/tests/browser/teacherWorkflow/fixture.js
+index 45a9a62e4..41c05b8a8 100644
+--- a/tests/browser/teacherWorkflow/fixture.js
++++ b/tests/browser/teacherWorkflow/fixture.js
+@@ -603,6 +603,20 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
+         authorizedTeacherEmails: [TEACHER_EMAIL], createdAt: new Date(endedAt).toISOString(),
+       };
+     });
++    // Attendance: one student out the last two class days and here today, and marks from TEAMS and from the live room.
++    const mark = (student, daysAgo, value, extra = {}) => {
++      const dateKeyThen = dateKey(now - daysAgo * DAY);
++      const at = new Date(now - daysAgo * DAY - 60 * 60_000);
++      fixture[`studentSupportEvents/parity-attendance-${student.id}-${daysAgo}`] = {
++        kind: 'attendanceHistory', stage: 'teacherConfirmed', studentId: student.id, studentName: null, classId: 'c-alg2-p3', classPeriod: 'Period 3', dateKey: dateKeyThen,
++        source: 'attendanceHistory', summary: 'Attendance.', evidence: { dateKey: dateKeyThen, mark: value, markedAt: at.getTime() },
++        teacherEmail: TEACHER_EMAIL, authorizedTeacherEmails: [TEACHER_EMAIL], createdAt: at.toISOString(), ...extra,
++      };
++    };
++    mark(sharers[2], 1, 'absent', { source: 'teams' });
++    mark(sharers[2], 0, 'present', { source: 'teams' });
++    mark(sharers[0], 0, 'late', { source: 'teams' });
++    mark(sharers[3], 0, 'absent', { source: 'teams' });
+     fixture['grades/910990'] = {
+       firstName: 'Quill', lastName: 'Unplaced', displayName: 'Quill Unplaced', classId: null, classPeriod: 'Period 3',
+       assignedTeacherEmail: TEACHER_EMAIL, status: 'active', profile: {}, gradesByAssignment: {}, assignmentActivity: {},
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index 37fdfd6c6..20741f640 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -77,6 +77,28 @@ const JOURNEYS = [
+     await fold.scrollIntoViewIfNeeded();
+     await done('completed');
+   }],
++  ['attendance', 'Attendance: a student back today is checked in with, an absence is excused, and the day before is one press away', async (page, done) => {
++    await place(page, 'class');
++    await tab(page, 'Attendance');
++    await page.getByText('Choose a class in the top bar to see its marks.').waitFor({ timeout: WAIT });
++    const back = page.locator('.tn-needs__row', { hasText: 'missed the last class day' });
++    await back.waitFor({ timeout: WAIT });
++    await chooseClass(page, 'c-alg2-p3');
++    const absent = page.locator('.tn-att__row[data-mark="absent"]');
++    await absent.waitFor({ timeout: WAIT });
++    if (!/Absent · from TEAMS/.test(await absent.innerText())) throw new Error(`the absence says: ${await absent.innerText()}`);
++    await done('attendance');
++    await back.getByRole('button', { name: /^Checked in/ }).click();
++    await back.waitFor({ state: 'detached', timeout: WAIT });
++    await absent.getByRole('button', { name: 'Excused', exact: true }).click();
++    await absent.getByText('Absent, excused').waitFor({ timeout: WAIT });
++    await absent.locator('summary').click();
++    await absent.locator('.tn-att__trail').getByText(/Absent · from TEAMS/).waitFor({ timeout: WAIT });
++    await done('attendance-excused');
++    await page.getByRole('button', { name: 'Class day before' }).click();
++    await page.getByRole('button', { name: 'Today', exact: true }).waitFor({ timeout: WAIT });
++    await page.locator('.tn-att__row[data-mark="absent"]').waitFor({ timeout: WAIT });
++  }],
+ ];
+ 
+ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
+diff --git a/tests/platform/newTeacherViewAttendance.test.mjs b/tests/platform/newTeacherViewAttendance.test.mjs
+new file mode 100644
+index 000000000..912c0918c
+--- /dev/null
++++ b/tests/platform/newTeacherViewAttendance.test.mjs
+@@ -0,0 +1,154 @@
++// THE NEW TEACHER VIEW, PHASE 6: CLASS → ATTENDANCE
++// (docs/plans/2026-12-07-teacher-view-redesign.md, sections 2 and 3.3, question 5).
++//
++//   one vocabulary   Present, Late, Absent; excused is a detail of Absent
++//   the same record  what a press stores is an event the classic screens store
++//   what follows     students back today are checked in with here (parity row 2)
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
++import { RERENDERING_SHIM, findElement } from './helpers/rerenderingComponent.mjs';
++import { DAY_MARK, dayCounts, dayMarkOf, storedMarkFor } from '../../src/platform/teacher/nextView/attendanceModel.js';
++import { ATTENDANCE_HISTORY_MARK } from '../../src/platform/attendance/attendanceHistory.js';
++import { buildReturnCheckInEvent } from '../../src/platform/attendance/returnCheckIn.js';
++
++const TEACHER = 'teacher@school.example';
++// Every weekday is an A day; Period 3 meets on it. 2026-12-09 is a Wednesday.
++const SCHEDULE = {
++  version: 2, periods: {}, daySchedules: { A: { periods: { 'Period 3': { enabled: true, start: '10:00', end: '11:00' }, 'Period 5': { enabled: true, start: '13:00', end: '14:00' } } }, B: { periods: {} } },
++  weeklyDayTypes: { 0: null, 1: 'A', 2: 'A', 3: 'A', 4: 'A', 5: 'A', 6: null }, dayTypeOverrides: {}, modifiedSchedules: {},
++};
++const CLASSES = [{ classId: 'c3', name: 'Algebra II', period: 'Period 3' }, { classId: 'c5', name: 'Algebra I', period: 'Period 5' }];
++const STUDENTS = [
++  { id: 's1', firstName: 'Avery', lastName: 'Adler', classId: 'c3' }, { id: 's2', firstName: 'Blake', lastName: 'Byrne', classId: 'c3' },
++  { id: 's3', firstName: 'Casey', lastName: 'Cole', classId: 'c5' },
++];
++const marked = (studentId, dateKey, mark, classId = 'c3', extra = {}) => ({
++  id: `${studentId}-${dateKey}-${mark}`, kind: 'attendanceHistory', studentId, classId, dateKey, createdAt: `${dateKey}T15:00:00.000Z`,
++  evidence: { dateKey, mark, markedAt: Date.parse(`${dateKey}T15:00:00.000Z`) }, ...extra,
++});
++const TODAY = '2026-12-09';
++const NOW = new Date(2026, 11, 9, 12, 0).getTime();
++
++test('one vocabulary: every stored mark reads Present, Late or Absent, and goes back to the same stored mark', () => {
++  for (const stored of Object.values(ATTENDANCE_HISTORY_MARK)) {
++    const said = dayMarkOf(stored);
++    assert.match(said.words, /^(Present|Late|Absent)(, (not )?excused)?$/);
++    assert.equal(storedMarkFor(said.mark, said.excused), stored, 'no mark changes by being read');
++  }
++  assert.deepEqual(dayMarkOf(null), { mark: null, excused: null, words: 'Not marked' });
++  // Absent alone claims nothing about an excuse: the mark Live Class stores, which never costs points.
++  assert.equal(storedMarkFor(DAY_MARK.ABSENT), ATTENDANCE_HISTORY_MARK.ABSENT_UNCLASSIFIED);
++  assert.throws(() => storedMarkFor('tardy'));
++});
++
++test('the counts put every student in exactly one, and a student with no mark is not absent', () => {
++  assert.deepEqual(dayCounts(['a', 'b', 'c', 'd', 'e'], { a: { mark: 'present' }, b: { mark: 'late' }, c: { mark: 'excused' }, d: { mark: 'absent' } }), { present: 1, late: 1, absent: 2, unmarked: 1 });
++});
++
++const rulesWith = async (t) => {
++  const loader = await startAppModuleLoader({ components: true });
++  t.after(() => loader.close());
++  return (await loader.ssrLoadModule('/src/components/teacher/AttendanceHistoryPanel.jsx')).classAttendanceRules;
++};
++
++test('the day control moves by days the class met, and never past today', async (t) => {
++  const rules = (await rulesWith(t))({ classRecord: CLASSES[0], classes: CLASSES, schedule: SCHEDULE, nonInstructionalKeys: new Set(['2026-12-08']) });
++  const at = (dateKey) => rules.neighbours({ dateKey, todayKey: TODAY });
++  assert.deepEqual(at('2026-12-07'), { before: '2026-12-04', after: '2026-12-09' }, 'over a weekend, and over a day with no school');
++  assert.deepEqual(at(TODAY), { before: '2026-12-07', after: null });
++  assert.deepEqual([rules.meets(TODAY), rules.meets('2026-12-08'), rules.meets('2026-12-05')], [true, false, false]);
++});
++
++test('students back today: absent the last class day and here now, until checked in with', async (t) => {
++  const rulesFor = await rulesWith(t);
++  const supportEvents = [marked('s1', '2026-12-08', 'excused'), marked('s1', TODAY, 'late'), marked('s2', '2026-12-08', 'absent'), marked('s2', TODAY, 'absent'), marked('s3', '2026-12-08', 'absent', 'c5'), marked('s3', TODAY, 'present', 'c5')];
++  const back = (classRecord, events = supportEvents, nonInstructionalKeys = null) => rulesFor({ classRecord, classes: CLASSES, schedule: SCHEDULE, nonInstructionalKeys })
++    .returns({ students: STUDENTS, supportEvents: events, todayKey: TODAY });
++  assert.deepEqual(back(CLASSES[0]).map((row) => [row.studentId, row.className]), [['s1', 'Algebra II']], 's2 is still out');
++  assert.deepEqual(back(CLASSES[1]).map((row) => row.studentId), ['s3']);
++  const done = { ...buildReturnCheckInEvent({ candidate: back(CLASSES[0])[0], actorEmail: TEACHER, nowValue: NOW }), createdAt: '2026-12-09T18:00:00.000Z' };
++  assert.deepEqual(back(CLASSES[0], [...supportEvents, done]), [], 'checked in: gone');
++  assert.deepEqual(back(CLASSES[0], supportEvents, new Set([TODAY])), [], 'no class today, nobody is back');
++});
++
++const text = (node) => (node === null || node === undefined || typeof node === 'boolean' ? '' : Array.isArray(node) ? node.map(text).join('') : typeof node === 'object' ? text(node.props?.children) : String(node));
++const button = (view, label, within = () => true) => findElement(view.output, (node) => node.type === 'button' && text(node).trim() === label && within(node));
++// The buttons of one student's row.
++const inRow = (view, name, label) => {
++  const row = findElement(view.output, (node) => node.type === 'li' && node.props.className === 'tn-att__row' && text(node).includes(name));
++  return findElement(row, (node) => node.type === 'button' && text(node).trim() === label);
++};
++
++test('the screen: it follows the top bar\'s class, a press stores the classic event, and a failed save is said', async (t) => {
++  const loader = await startAppModuleLoader({ components: true });
++  t.after(() => loader.close());
++  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
++  const ClassAttendance = (await loader.ssrLoadModule('/src/components/teacher/next/ClassAttendance.jsx')).default;
++  const rulesFor = (await loader.ssrLoadModule('/src/components/teacher/AttendanceHistoryPanel.jsx')).classAttendanceRules;
++  const recorded = [];
++  const listeners = [];
++  const shown = [];
++  let refuse = false;
++  const props = {
++    rulesFor, db: {}, classes: CLASSES, allStudents: STUDENTS, classSchedule: SCHEDULE, teacherEmail: TEACHER, nowValue: NOW,
++    recentSupportEvents: [marked('s3', '2026-12-08', 'absent', 'c5'), marked('s3', TODAY, 'present', 'c5')],
++    onRecordCorrection: async (event) => { if (refuse) throw new Error('offline'); recorded.push(event); },
++    onClassChange: (classId) => shown.push(classId),
++    subscribe: (options) => { listeners.push(options); return () => { options.stopped = true; }; },
++    nv: { activeClass: { classId: null }, setProfileDrawerStudentId: () => {} },
++  };
++  const view = mount(ClassAttendance, props);
++  assert.equal(listeners.length, 0, 'no class chosen: no class is read');
++  // All classes: who is back is still listed, with their class, and one press checks in.
++  await button(view, 'Checked in').props.onClick();
++  assert.equal(recorded.at(-1).kind, 'returnFromAbsence');
++  assert.equal(recorded.at(-1).classId, 'c5');
++
++  view.update({ ...props, nv: { ...props.nv, activeClass: { classId: 'c3' } } });
++  assert.equal(shown.at(-1), 'c3', 'the students\' own extensions are read for the class shown');
++  assert.deepEqual([listeners[0].classId, listeners[0].dateKey], ['c3', TODAY]);
++  assert.match(text(view.output), /Reading the marks/, 'not "not marked" before the answer');
++  listeners[0].onChange([marked('s1', TODAY, 'absent', 'c3', { source: 'teams' })]);
++  assert.match(text(view.output), /Absent · from TEAMS/);
++  assert.equal(inRow(view, 'Byrne', 'Excused'), null, 'excused is asked only of an absence');
++
++  await inRow(view, 'Adler', 'Excused').props.onClick();
++  assert.deepEqual([recorded.at(-1).evidence.mark, recorded.at(-1).evidence.priorMark, recorded.at(-1).dateKey, recorded.at(-1).classPeriod], ['excused', 'absent', TODAY, 'Period 3']);
++  await inRow(view, 'Byrne', 'Absent').props.onClick();
++  assert.equal(recorded.at(-1).evidence.mark, 'absent', 'nothing is claimed about an excuse');
++  const before = recorded.length;
++  await inRow(view, 'Adler', 'Absent').props.onClick();
++  assert.equal(recorded.length, before, 'pressing the mark already held records nothing');
++
++  listeners[0].onChange([marked('s1', TODAY, 'excused')]);
++  await inRow(view, 'Adler', 'Excused').props.onClick();
++  assert.equal(recorded.length, before, 'nor does pressing Excused again');
++
++  refuse = true;
++  await inRow(view, 'Byrne', 'Late').props.onClick();
++  assert.match(text(findElement(view.output, (node) => node.props?.role === 'alert')), /Byrne, Blake was not saved/);
++
++  button(view, '← Class day before').props.onClick();
++  assert.equal(listeners[0].stopped, true);
++  assert.equal(listeners.at(-1).dateKey, '2026-12-08');
++  assert.match(text(view.output), /Reading the marks/, 'today\'s marks are not shown under another day');
++  listeners.at(-1).onError(new Error('denied'));
++  assert.match(text(view.output), /The marks could not be read/);
++});
++
++test('the classic view keeps its own Attendance History; the new view\'s screen is drawn only when it is given `nv`', async (t) => {
++  const loader = await startAppModuleLoader({ components: true });
++  t.after(() => loader.close());
++  const Panel = (await loader.ssrLoadModule('/src/components/teacher/AttendanceHistoryPanel.jsx')).default;
++  const classic = Panel({ classes: CLASSES, nv: null });
++  assert.equal(classic.type.name, 'ClassicAttendanceHistory');
++  assert.deepEqual(classic.props, { classes: CLASSES }, 'given exactly what it was given');
++  const next = Panel({ classes: CLASSES, nv: { activeClass: {} } }).props.children;
++  assert.notEqual(next.type.name, 'ClassicAttendanceHistory');
++  assert.equal(next.props.part, 'attendance');
++  assert.equal(next.props.given.classes, CLASSES);
++  const Screens = (await loader.ssrLoadModule('/src/app/teacher/newViewScreens.jsx')).default;
++  const drawn = Screens(next.props).props.children.props;
++  assert.deepEqual([drawn.classes, drawn.nv], [CLASSES, next.props.w], 'the new screen is given all of it, and the workspace\'s own values');
++});
+-- 
+2.43.0
+
