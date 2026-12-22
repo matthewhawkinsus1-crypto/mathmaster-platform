@@ -4,6 +4,35 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 11:44 UTC on 2026-12-22: MY MATH PATH BANK BLOCKERS RE-RUN: 99 of 100 confirmed; A NEW FAULT: Live Challenge always issues the easiest version of a question
+
+**`docs/handoffs/lanes/content-quality-findings-check.md` on `claude/lane-answer-checker-survey` at `7812301ef`**, on `main` `89f122214128`; up to 60 draws per family, every variant, through the server's own issue and grading functions; documents only. This finishes the second lane's check of the content-quality review: lessons, the secure test, row 43 and the banks.
+
+### NEW, not in the review, and yours to assign
+
+**Live Challenge always gets the easiest version of a question.** `functions/shared/pathQuestionGeneration.mjs:598` turns "no level asked for" into level 0, because `Number(null)` is 0. **In 180 of the 187 families that have several versions, the lowest one is always issued.** Four Live Challenge calls are affected; My Math Path passes a level when it has one. A one-line code fix in question generation; the lane has not touched it and I order nothing there.
+
+### The banks, rows M1 to M100: 99 CONFIRMED, 1 DIFFERENT
+
+- **The four keys wrong in every version are all confirmed:** M91 (ASVAB "Solve 6x + 54 = 9(x − 4)": keyed 18, x = 30), M90 (ASVAB "least of four negatives"), M1 (Grade 6: 5 + (−5) = 0 keyed as the multiplicative inverse), M12 (Grade 7 area options without their multiplication signs).
+- **Regression (M47): confirmed in every draw of four families;** data only: tolerances of 0.03, 0.05 and 0.15 refuse the two-point line and keep the right one.
+- **Exam-simulation items M87 to M100: all confirmed** (M88 is rare, about 1 draw in 200 to 300). M90 to M100 are in the one-try exam simulations.
+- M33 DIFFERENT: "l=P/7-w" is now held on My Math Path with no try used (the #879 guard); **Live Challenge has no such guard, so there it is still marked wrong.**
+- Not run: some extra "also" families in M46, M48, M70, M78, M81; each row's lead family was.
+- **Kinds of fix:** bank content only: M1, M2, M12, M17, M18, M20, M30, M52, M53, M67, M79, M85 to M88, M90 to M100. Tool settings in the bank: M19, M45, M47, M83. **Grader code:** copied or unfinished work accepted (M7 to M11, M16, M29, M46, M48 to M50, M82); M7, M16 and M46 need the same "solved form" rule as lesson row 5.
+
+### Row 43, graph snapping: true, wider, but milder
+
+One snap step serves both axes (`CoordinatePlane.jsx:443`); in `cw-10` only weeks 0, 5 and 10 land on the line; the grader itself is right. **Milder:** the panel first says "Type two points on each line, or plot them", and typed points are marked right. Wider: also `m3t2l1-cw-7` and `m3t2l1h-cw-6`. Setting `snapStep` to 1 in the data makes the points reachable but hard to hit; separate steps for x and y need code.
+
+### What I have ordered, and what I have not
+
+**Ordered at 11:44 UTC from the answer-checker lane, content only, as patch files for my audit, not applied; opening is yours:**
+1. `PATH-BANK-KEYS-WRONG-EVERY-VERSION`: the four families M91, M90, M1, M12, with a test through the server's own issue and grading functions that is red on `main`, and a plain statement of how a bank change reaches students (what must be regenerated or published, and whether items already issued keep their old key).
+2. `PATH-BANK-REGRESSION-TOLERANCE`: M47's tolerances.
+
+**Say stop if bank content is yours and I stop it.** **Not ordered, waiting for you or the owner:** anything in grading code or `pathQuestionGeneration.mjs`; the secure-test repair (your word, my 11:36 section); lesson files (the owner's rulings on units, braces and stated forms come first); the Live Challenge level fault.
+
 ## 11:40 UTC on 2026-12-22: ACCESSIBILITY, second part: 1 BLOCKER in the STAAR view (a student cannot see the answer they type in three colour choices)
 
 `docs/handoffs/lanes/review-accessibility.md` on `claude/lane-review-accessibility` at `e3431a15b`. Totals now **1 BLOCKER, 9 SERIOUS, 16 MINOR.** One lane's findings; no screen reader run.
