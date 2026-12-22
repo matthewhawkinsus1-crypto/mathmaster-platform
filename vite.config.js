@@ -10,7 +10,8 @@ import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
 import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
 import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
 import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
-import { CALCULATOR_TECHNIQUES, PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
+import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
+import { PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
 
 /*
  * A BUILD MUST BE ABLE TO NAME ITSELF.
