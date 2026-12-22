@@ -13,7 +13,7 @@ Branch `claude/lane-last-three-switches`, cut from `main` `e281c2f33`. Nothing h
 | R5-PRE4 | two operator tools start their writes for the district they name | **on `main`** (#882); audit four: TAKE, nothing owed. [`r5-pre4/`](r5-pre4/README.md) |
 | **R5** | `claimRequired` on, one commit | **GATED GREEN on `claude/pr-district-claims` `7d8dd99b` + R5-PRE3 + R5-PRE4.** [`r5-on-claims-tip/R5.patch`](r5-on-claims-tip/R5.patch). It goes to the owner only after R6's gate (the lead's ruling). **It can lock the root administrator out; see its operator's steps.** |
 | **R6** | `scopeJobWalks` on, one commit on R5 | **GATED GREEN on R5.** [`r6-on-claims-tip/R6.patch`](r6-on-claims-tip/R6.patch), sha256 `491adfd0…c1c0`, tree `7d350a40…`. Its Sunday 10 January step is the owner's Q145 option a. Audit four: TAKE WITH CHANGES (row `72586b2b7`), nothing that ships changes: the index check is now in its operator's steps; the two tests are R6-T |
-| R6-T | tests only, one commit on R6: the seven scoped walks' indexes are in `firestore.indexes.json`, and the answer history reduction is held scoped (audit four's two findings on R6, row `72586b2b7`) | written, six mutations red on its two unit files; **NOT YET GATED**, not yet in this folder |
+| R6-T | tests only, one commit on R6: the seven scoped walks' indexes are in `firestore.indexes.json`, and the answer history reduction is held scoped (audit four's two findings on R6, row `72586b2b7`) | written, six mutations red on its two unit files; **NOT YET GATED**, not yet in this folder. The lead's ruling (22 December, 09:16 UTC): it is not gated on this tip; it is applied once on the lead's next claims tip, between R6 and R7, and gated there |
 | R7 | `knownDistrictsFromRecords` on, one commit on R6-T | restacked; **NOT YET GATED** |
 
 `refuseInactiveDistrict` is not turned on anywhere (the owner's answer to Q88).
@@ -281,17 +281,21 @@ If any of these is NOT READY, stop. Do not release.
 
 **Before the release: the seven indexes, read by hand (audit four's item; the design's decision 7, "the indexes are built", `docs/plans/2026-12-11-jobs-walk-their-own-district.md:238-240`).** The readiness report does not look at indexes and the emulator does not enforce them, so nothing in the gate says whether they exist in the project. Seven scoped walks pair the district with a date, and each needs its composite index **built** in the project, or that job's query fails on every run:
 
-| Collection | Index (in this order) | Job |
-| --- | --- | --- |
-| `studentResponseCheckpoints` | `district`, `status`, `candidateFinalizeAt` | `finalizeStudentResponseCheckpoints` |
-| `classroomPushQueue` | `district`, `notBefore` | `drainClassroomPushQueue` |
-| `examSessions` | `district`, `autoFinalizeAt` | `finalizeAbandonedSecureExams` |
-| `liveChallengePrivate` | `district`, `serverSweepDueAt` | `closeOverdueLiveChallengeRounds` |
-| `presence` | `district`, `updatedAt` | `expireStaleStudentPresence` |
-| `liveSpotlightFrames` | `district`, `expiresAt` | `deleteExpiredStudentSpotlightFrames` |
-| `askTeacherQuestions` | `district`, `updatedAt` | `expireAskTeacherQuestions` |
+| # | `collectionGroup` | `queryScope` | `fields`, in this order | The job it serves |
+| --- | --- | --- | --- | --- |
+| 1 | `studentResponseCheckpoints` | COLLECTION | `district` ASCENDING, `status` ASCENDING, `candidateFinalizeAt` ASCENDING | `finalizeStudentResponseCheckpoints` |
+| 2 | `classroomPushQueue` | COLLECTION | `district` ASCENDING, `notBefore` ASCENDING | `drainClassroomPushQueue` |
+| 3 | `examSessions` | COLLECTION | `district` ASCENDING, `autoFinalizeAt` ASCENDING | `finalizeAbandonedSecureExams` |
+| 4 | `liveChallengePrivate` | COLLECTION | `district` ASCENDING, `serverSweepDueAt` ASCENDING | `closeOverdueLiveChallengeRounds` |
+| 5 | `presence` | COLLECTION | `district` ASCENDING, `updatedAt` ASCENDING | `expireStaleStudentPresence` |
+| 6 | `liveSpotlightFrames` | COLLECTION | `district` ASCENDING, `expiresAt` ASCENDING | `deleteExpiredStudentSpotlightFrames` |
+| 7 | `askTeacherQuestions` | COLLECTION | `district` ASCENDING, `updatedAt` ASCENDING | `expireAskTeacherQuestions` |
 
-All seven are declared in `firestore.indexes.json` on `main`. Declared is not deployed, and deployed is not built. In the console (Firestore, Indexes, Composite), read each of the seven as **Enabled**. `main` has no command of its own for this; the January order names Google's, "state READY in `gcloud firestore indexes composite list`" (`docs/plans/2026-12-14-january-switch-order.md:48`), which this lane has not run. **If any of the seven is missing or still building, stop: do not release R6.** The release tool deploys indexes before functions (`AGENTS.md:291`), but an index it has just created is still building when the functions go live, so the seven must be Enabled before the release that turns the switch on, not by it.
+The table is each index exactly as `firestore.indexes.json` on `main` `d9b7ad8b57e4` declares it, so it can be read off against the console one row at a time. `studentResponseCheckpoints` has five other composite indexes; the one that matters is the one whose first field is `district`. Each of the other six collections has this one composite and no other.
+
+**Which release first deployed each of the seven to the project: not known from the repo.** What the repo shows: all seven came into `firestore.indexes.json` in one commit, `7a5d4732` (#778, 2026-12-12); before it the file held no index on `district`. The repo keeps no record of what was released to the project and when, so it cannot say whether any release since has carried them, or whether they have finished building. That is why they are read in the console.
+
+Declared is not deployed, and deployed is not built. In the console (Firestore, Indexes, Composite), read each of the seven as **Enabled**. `main` has no command of its own for this; the January order names Google's, "state READY in `gcloud firestore indexes composite list`" (`docs/plans/2026-12-14-january-switch-order.md:48`), which this lane has not run. **If any of the seven is missing or still building, stop: do not release R6.** The release tool deploys indexes before functions (`AGENTS.md:291`), but an index it has just created is still building when the functions go live, so the seven must be Enabled before the release that turns the switch on, not by it.
 
 One more walk to confirm on the real project, from the same design (`docs/plans/2026-12-11-jobs-walk-their-own-district.md:51`: "Expected to be served without a composite. Confirm on a real project before the switch goes on"): the Classroom link walk (`classroomLinks`: `status`, `gradePassbackEnabled` and, scoped, `district`, all equalities, ordered by document id). It is expected to need no composite; the confirmation is the first run of `queueClassroomGradeCheckpoints` after the release without a FAILED_PRECONDITION line (the check afterwards, below). Nothing on `main` can confirm it before the release.
 
