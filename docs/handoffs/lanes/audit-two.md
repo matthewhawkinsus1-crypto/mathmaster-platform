@@ -10,6 +10,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 | ASSIGNMENT-MENU-EDIT-QUESTIONS `fe26a2397e74…` | **TAKE, words to the owner**; two old mentions must follow it |
 | REVIEW-FIRST-BOX-QUIET `f613ec960deb…` | **TAKE**, once the owner says yes to the look |
 | REVIEW-FIRST-BOX-WORDS `c8b54a4b7a7f…` | **TAKE, words to the owner** |
+| Design page: the parent login, section 8 (`ebf63a25ce1e`) | **Corrections, not CONFIRMED** (list below) |
 | PACING-PLAIN-WORDS, re-cut `dcaa79376df0…` | **TAKE, words to the owner** |
 | REVIEW-ASKS-FIRST `8ead3176b9b3…` | **TAKE WITH CHANGES** (one, for screen readers), then the owner's yes to the layout |
 | OLDER-LESSON-WORDS `4728af9028e4…` | **TAKE, words to the owner** |
@@ -36,6 +37,72 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## THE PARENT LOGIN DESIGN, section 8: corrections before it goes to the owner
+
+### What this covers
+
+`docs/plans/2026-12-22-parent-access-design.md` on `claude/lane-parent-access-design` at `ebf63a25ce1e` (sha256 of the page `d6450a82d93e06385e028f729601210b2642aa8cab35a55e87343e549edfc342`), read against main `870b3d781`. Documents only, so there is no tree to rebuild. I read the code, ran each callable with a made-up sign-in and no database, and put the built-in lessons through the print model. No emulator, no live system, no reading of the law.
+
+**Verdict: a sound design, with corrections.** What it says about today is nearly all true. Its safety plan can work, but three parts of it are not complete as written, and I think the days are too few. Points about how today's safety checks behave went to the lanes lead by message only.
+
+### (a) What it says about today
+
+**True, checked at the line:** the root administrator's gate on `createStudentAccount` (line 870); district administrators off (`issueRoleClaims`); the three separation switches off and the two-district rules planned as January step 6; password reset as the only email I found the platform sending; the slowed guessing; the ruling of 13 December against any file of PINs; the rule that moves a server-only switch once it has a screen; the four existing functions it would change; and the code lines cited in sections 1 to 4 that I opened.
+
+**To correct:**
+
+1. **"About 250 server functions" is about 250 that a browser can call.** I counted 252, and 4 more in `functions-path-admin/`. Scheduled jobs and triggers come on top.
+2. **The wrapper is in `functions/lib/districtRequest.js` only,** not in `functionsCommon.js`.
+3. **The wrapper's own rule is that it never refuses anyone,** with one exception behind a switch. Refusing a parent there is a change to that rule, and the integrator should be asked for it by name.
+4. **Three web addresses do not go through it** (`oauthCallback`, `resolveLaunchToken`, `resolveClassroomSectionLaunchToken`), nor do the 4 administrator functions. A test already lists every function outside the wrapper by name, so L1 can build on it (`tests/platform/districtRequestCoverage.test.mjs`).
+5. **The rules exist twice.** January step 6 releases `firestore.rules.district-draft`. Every narrowing must go into that file too, or the release would undo it. The page names only `firestore.rules`.
+6. **The student worksheet does leave the answers out, but it also leaves out some questions.** Of 1,729 built-in questions, about 94 with an interactive tool print with no picture, choice, work space or number. Most are sort boards (28 of 32), figure matches (17 of 20), matrix questions, representation bridges and table workbenches. My test is rough, so that is a first figure for L4's count, not the count.
+
+### (b) "Calls only a short list, reads nothing"
+
+**Achievable, if three things are added:**
+
+1. **A parent account must be made by the server, under its own identity.** The page says a teacher who is also a parent gets a separate account. By default the sign-in provider keeps one account for one email address, so an emailed link or Google with a teacher's address opens the teacher's own account. Writing labels on an account replaces all it had, so the two roles would overwrite each other. The server should check the link or the Google sign-in, then start a session for a parent identity of its own that carries no email.
+2. **Say who is let in, not who is kept out,** in the wrapper and the rules: teacher, student, administrator, and a parent for the listed functions only. A check that asks "is this a parent?" misses an account that has no label yet, which every parent's Google sign-in is for a moment.
+3. **The list of functions is short by some.** Nothing on it serves the My Math Path skills and "See an example", the lesson notes, or the one-time code shown at the office. Each needs a named function, or a line saying which one carries it.
+
+### (c) Could a listed function carry what the page promises never to show?
+
+| Function | Could it? | What to write in |
+| --- | --- | --- |
+| `startParentSignIn` | It could tell a stranger who is on the list: by a slower answer, or an error when the email fails, even with the same words | Answer first, send after. The same time and answer in every case |
+| `finishParentSignIn` | Only if it returns the child's record | Return yes or no and nothing else |
+| `listParentClasses` | **Yes.** A class name is free text and can say what kind of class it is, such as a lab or a support class. That tells a parent, or whoever holds their phone, something about supports | Show course, teacher and period. Do not send the class's own name |
+| `getParentLesson` | **Yes, in four ways.** (1) A stored lesson can hold individual students' controls. (2) In some questions the answer is the thing drawn, or is in the description read to a blind reader, so a field on an allowed list can still give it away. (3) If the server picks the child's own version, that shows shortened or changed work. (4) A teacher may have typed a name in a question or a note | (1) and (2): build from named fields for each question type, and test the descriptions as well as the keys. (3) one fixed version for everyone. (4) cannot be tested away; say so |
+| `loadParentAccess`, `endParentAccess` | They return names and district numbers, by design, to the administrator | State that no parent account can call them |
+
+**Exit tickets and quizzes "after they close for the class":** a classmate with extra time, an absent student or another period may still have the same questions. Write "after they close for everyone who has them", or tell the owner that this is accepted.
+
+### (d) The days
+
+The sum is right (30 to 42). For one builder with tests and review, I think it is too few. These are my judgment from the size of the code, not a measure.
+
+| Slice | Page | Mine | Why |
+| --- | --- | --- | --- |
+| L1 | 4 to 6 | 5 to 8 | Two rules files, two sets of functions, and the check written for every kind of account |
+| L2 | 6 to 8 | 8 to 12 | The matching tool with its plan and second confirmation, and five existing tools to teach about three new records |
+| L3 | 5 to 7 | 8 to 11 | A separate identity, three ways in, and a trial of the email that may fail |
+| L4 | 7 to 10 | 10 to 16 | The built-in lessons use 28 kinds of question, and the print model does not show them all |
+| L5 | 5 to 7 | 6 to 9 | A second web entry, an administrator's screen, two languages |
+| L6 | 3 to 4 | 4 to 6 | Repairs always follow a rehearsal |
+| **Total** | **30 to 42** | **41 to 62** | |
+
+**Order:** L4's count of what can be shown should come first, before the owner approves the rest. If too many questions read "can't be shown here yet", the login may not do what it is for.
+
+### (e) Fit for a public page?
+
+Answered by message only, as you asked.
+
+### Smaller things
+
+- "It adds nothing to what students and teachers download" is a promise to measure, not a fact yet: a second web entry can move shared code between files.
+- "Every page asks the list again" is right, and the strongest part of the design.
 
 ## THREE MORE FROM THE ASSIGNMENTS AND LIBRARY LANE
 
