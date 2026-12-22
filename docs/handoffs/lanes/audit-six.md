@@ -26,8 +26,8 @@ Each applies on main `c874fbe1d87f` (trees `cc0af75c9d42`, `c3623023b478`, `4f46
 
 **2, GRADE-MONITOR-OWN-CLASSES (functions): nothing found.** A disabled student of one's own stays listed. Cost: one read per student taught each time the monitor opens.
 
-**Ran, on main with 1a, 1b and 2 together:** the two new functions test files, 12 of 12; callable boundaries, 101 of 101.
-**Still running:** the full rules suite on main and on #880, planted faults in all three, callable isolation, the whole functions emulator suite. **Not run yet:** the full platform suite; `tests/tools`.
+**Ran, on main with 1a, 1b and 2 together:** the full rules suite with 1a, 448 of 448 on main and 454 of 454 on #880; the two new functions test files, 12 of 12; callable boundaries, 101 of 101; callable isolation, 5 of 5.
+**Still running:** planted faults in all three (five of 1a's so far, all red), the whole functions emulator suite, and the full platform suite with `tests/tools`.
 
 ## TIPS-RENAME (`claude/lane-design-moving-explanations` at `edbb7ffc4`): TAKE, with the owner's own yes
 
@@ -55,7 +55,9 @@ I read every diff. Nothing is wrong in what they do so far. These are my runs, o
   **One green, owed on `CLASS-GRADES-ONE-MOVED`:** with `gradebookNavigation.js` put back as it was, the hub gets a list where it now expects `{ students, notOpened }`, so a class's progress would not show, and all 211 related tests pass. One case has to hold what `loadClassGradeRecords` returns.
 - **The rules, on main:** the full rules suite passes with both rules patches in, 433 of 433. For each of the five changed lines I let any teacher in, then took the new clause out: all ten go red (2 to 7 tests each). Leaving the image on a removed scratchpad page goes red too.
 - **What the two rules patches open, for the owner's yes:** the teacher named on a student's roster row can read that student's scratchpads, mastery, retention schedule and evidence history, including work done under an earlier teacher. Read only. An earlier teacher, a teacher of another class, another student and a visitor stay refused. They need a rules deploy.
-- **Still to come:** the rules suite on #880, the full platform suite and `tests/tools`, three Live Challenge browser drivers.
+- **On #880 with both `-880` patches:** the full rules suite passes, 439 of 439, and the TEKS list works at 150 students with the district switch off and on.
+- **Browser drivers, all pass:** liveChallengeShellQa, liveChallengeTeachingQa (68 checks), liveChallengeProjectorPrivacyQa (144 checks).
+- **Still running:** the full platform suite and `tests/tools`, once, on one tree that carries these fixes, TIPS-RENAME, WRITING-STANDARD and teacher-boundary 1a, 1b and 2 on main `c874fbe1d87f` (tree `ecd949e7beb9`, ledger clean).
 
 ## WRITING-STANDARD, third cut (`claude/lane-design-moving-explanations` at `4db23babe`): nothing owed, TAKE once the full suite is green
 
