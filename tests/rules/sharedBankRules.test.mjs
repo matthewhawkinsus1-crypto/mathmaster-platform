@@ -14,8 +14,8 @@
 // it, the root administrator included.
 //
 // Measured in the Firestore emulator by every kind of person, against
-// today's firestore.rules and against the draft with its district switch off
-// and on; the isolation tables hold the same; and src/ is checked for any
+// firestore.rules with its district switch absent (today), off and on; the
+// isolation tables hold the same; and src/ is checked for any
 // write to either collection. Synthetic identities, its own projectIds.
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
@@ -95,16 +95,14 @@ const intended = () => ({
 });
 
 let todaysRules;
-let draftRules;
 const measured = {};
 
 before(async () => {
   setLogLevel('silent');
   todaysRules = await readFile(new URL('firestore.rules', ROOT), 'utf8');
-  draftRules = await readFile(new URL('firestore.rules.district-draft', ROOT), 'utf8');
   measured.today = await measure({ projectId: 'mathmaster-shared-banks-today', rulesText: todaysRules, enforced: undefined });
-  measured.draftOff = await measure({ projectId: 'mathmaster-shared-banks-draft-off', rulesText: draftRules, enforced: false });
-  measured.draftOn = await measure({ projectId: 'mathmaster-shared-banks-draft-on', rulesText: draftRules, enforced: true });
+  measured.switchOff = await measure({ projectId: 'mathmaster-shared-banks-switch-off', rulesText: todaysRules, enforced: false });
+  measured.switchOn = await measure({ projectId: 'mathmaster-shared-banks-switch-on', rulesText: todaysRules, enforced: true });
 });
 
 after(() => {});
@@ -114,16 +112,16 @@ test('today: a teacher, an administrator and the root administrator read the sha
 });
 
 test('the district administrator reads and writes both banks exactly as a teacher does', () => {
-  for (const run of ['today', 'draftOff', 'draftOn']) {
+  for (const run of ['today', 'switchOff', 'switchOn']) {
     for (const name of [PATH_BANK, EXAM_BANK]) {
       for (const op of OPERATIONS) assert.equal(measured[run][name][op].districtAdministrator, measured[run][name][op].teacher, `${run} ${name} ${op}`);
     }
   }
 });
 
-test('the draft decides the same, with its district switch off and on', () => {
-  assert.deepEqual(measured.draftOff, intended());
-  assert.deepEqual(measured.draftOn, intended());
+test('the rules decide the same, with their district switch off and on', () => {
+  assert.deepEqual(measured.switchOff, intended());
+  assert.deepEqual(measured.switchOn, intended());
 });
 
 test('the path simulator\'s read, the whole shared bank, is a teacher\'s still', async () => {

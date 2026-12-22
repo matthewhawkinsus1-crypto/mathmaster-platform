@@ -24,6 +24,7 @@ import { fileURLToPath } from 'node:url';
 
 import { executableSource, region } from './helpers/sourceContract.mjs';
 import { functionsBackendPaths } from './helpers/functionsBackendSource.mjs';
+import { ISOLATION_TABLES, decision, decisionsOf } from './helpers/isolationTables.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (file) => readFileSync(path.join(repo, file), 'utf8');
@@ -224,9 +225,19 @@ test('the assignment screen and App: one hand-off each, to the writer and to the
 test('the grade document is not a place a signal is stored, and its rules do not read one', () => {
   const rules = read('firestore.rules');
   const block = region(rules, 'match /attemptSignals/{signalId} {', 'allow delete: if false;', 'the attemptSignals rules');
-  // Slice R (the district-admin plan): wherever today's administrator was let in, a district administrator of the
-  // record's own district is let in beside it, here by adminOfParent(the roster row) (a subcollection's records carry no district); the rest of the rule is unchanged.
-  assert.match(block, /allow read: if adminOfParent\(\/databases\/\$\(database\)\/documents\/grades\/\$\(studentId\)\) \|\| teachesPresenceStudent\(studentId\);/, 'teachers only: no student reads a signal');
+  // Teachers only: no student reads a signal, their own included. Asked of the measured decisions (the isolation
+  // tables, held equal to the rules in the emulator by npm run test:rules), with the district switch off and on, not
+  // of the statement's wording: since the rules promotion every statement here is also district-checked. The teacher
+  // of the student, and (slice R) a district administrator of the roster row's own district, read it.
+  for (const [name, table] of Object.entries(ISOLATION_TABLES)) {
+    for (const op of ['get', 'list']) {
+      for (const [column, outcome] of decisionsOf(table, 'grades/attemptSignals', op, 'student')) assert.equal(outcome, 'refused', `${name}: a student's ${op} (${column})`);
+      assert.equal(decision(table, 'grades/attemptSignals', op, 'teacher'), 'allowed', `${name}: the teacher's ${op}`);
+      assert.equal(decision(table, 'grades/attemptSignals', op, 'districtAdministrator'), 'allowed', `${name}: the district administrator's ${op}`);
+    }
+  }
+  const readRule = region(block, 'allow read:', ';', 'the read statement');
+  for (const grant of ['adminOfParent(', 'teachesPresenceStudent(studentId)']) assert.ok(readRule.includes(grant), `the read names ${grant}`);
   assert.doesNotMatch(block, /ownsStudent\(studentId\)[^;]*\n?[^;]*allow read|allow read[^;]*ownsStudent/);
   // Outside its own block, its validators and the heartbeat's count, the
   // rules never name the signals: no grade rule depends on one.

@@ -10,7 +10,7 @@ import { emulatorAddress, runContext } from './helpers/districtIsolationRunner.m
 import { ISOLATION_SEEDS, WORLD } from './helpers/districtIsolationSeeds.mjs';
 
 // NO WRITE PUTS ANOTHER DISTRICT'S NAME ON A RECORD, with the draft's district
-// switch ON (firestore.rules.district-draft; the audit lane's finding, the
+// switch ON (firestore.rules; the audit lane's finding, the
 // lead, 2026-12-12).
 //
 // The isolation matrix tests district B acting on district A's records. This
@@ -52,7 +52,7 @@ const outcomeOf = async (request, where_) => {
 
 before(async () => {
   setLogLevel('silent');
-  const rulesText = await readFile(new URL('../../firestore.rules.district-draft', import.meta.url), 'utf8');
+  const rulesText = await readFile(new URL('../../firestore.rules', import.meta.url), 'utf8');
   const matrix = buildIsolationMatrix({ collections: TENANCY_COLLECTIONS, rulesText, seeds: ISOLATION_SEEDS, world: WORLD });
   assert.deepEqual(matrix.problems, []);
   const { host, port } = emulatorAddress();

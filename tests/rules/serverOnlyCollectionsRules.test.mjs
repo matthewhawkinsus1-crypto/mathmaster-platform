@@ -237,19 +237,21 @@ test("the console following a report before it is written is given it when it la
 });
 
 // Every attempt's answer (captures C1 and C2): not even the student it is about
-// reads their own record, under the deployed rules or the district draft. The
-// id names the student, which is exactly what an owner rule would key on.
-test('studentAnswerHistory: the student it is about cannot read, list or write their own record, under both rules files', async () => {
+// reads their own record, under the rules with the district switch absent or
+// on. The id names the student, which is exactly what an owner rule would key on.
+test('studentAnswerHistory: the student it is about cannot read, list or write their own record, with the district switch absent or on', async () => {
   const own = 'S_A__a1__q0__v0';
-  for (const rulesFile of ['firestore.rules', 'firestore.rules.district-draft']) {
+  for (const switchState of ['absent', 'on']) {
+    const rulesFile = `firestore.rules, switch ${switchState}`;
     const draftEnv = await initializeTestEnvironment({
-      projectId: `${PROJECT}-history-${rulesFile.includes('draft') ? 'draft' : 'live'}`,
-      firestore: { rules: await readFile(new URL(`../../${rulesFile}`, import.meta.url), 'utf8'), host: HOST, port: Number(PORT) },
+      projectId: `${PROJECT}-history-${switchState}`,
+      firestore: { rules: await readFile(new URL('../../firestore.rules', import.meta.url), 'utf8'), host: HOST, port: Number(PORT) },
     });
     try {
       await draftEnv.clearFirestore();
       await draftEnv.withSecurityRulesDisabled(async (context) => {
         await setDoc(doc(context.firestore(), `studentAnswerHistory/${own}`), { studentId: 'S_A', district: 'd1', attempts: [] });
+        if (switchState === 'on') await setDoc(doc(context.firestore(), 'platformFlags/districtTenancy'), { enforced: true });
       });
       const people = [
         ['the student', draftEnv.authenticatedContext('uid-sa', { role: 'student', studentId: 'S_A', district: 'd1' }).firestore()],
