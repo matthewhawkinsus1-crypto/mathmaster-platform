@@ -1,0 +1,159 @@
+/*
+ * The public pages (PublicPage.jsx). Loaded with the page, never in a first
+ * load. Colours are the theme's tokens (src/theme/tokens.css), so light and
+ * dark follow the device; forced colours need nothing here, because nothing
+ * is said by a background alone: the blank and the draft note have borders.
+ */
+.mm-public {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100svh;
+  padding: 20px 16px 48px;
+  text-align: start;
+  background: var(--mm-surface);
+  color: var(--mm-text);
+  font-size: calc(17 * var(--mm-px));
+  line-height: 1.6;
+}
+
+.mm-public__header,
+.mm-public__main,
+.mm-public__footer {
+  max-width: 44rem;
+  margin: 0 auto;
+}
+
+.mm-public__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--mm-border);
+}
+
+.mm-public__home {
+  font-size: calc(20 * var(--mm-px));
+  font-weight: 800;
+}
+
+.mm-public__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mm-public a {
+  display: inline-block;
+  padding: 6px 2px;
+  color: var(--mm-primary-text);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.mm-public a[aria-current='page'] {
+  color: var(--mm-text-strong);
+  text-decoration: none;
+  border-bottom: 3px solid currentColor;
+}
+
+.mm-public a:focus-visible {
+  outline: 3px solid var(--mm-focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.mm-public__main:focus {
+  outline: none;
+}
+
+.mm-public h1 {
+  margin: 28px 0 12px;
+  color: var(--mm-text-strong);
+  font-size: calc(32 * var(--mm-px));
+  line-height: 1.2;
+}
+
+.mm-public h2 {
+  margin: 30px 0 8px;
+  color: var(--mm-text-strong);
+  font-size: calc(21 * var(--mm-px));
+  line-height: 1.3;
+}
+
+.mm-public p,
+.mm-public li {
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
+
+.mm-public main ul {
+  margin: 0 0 10px;
+  padding-inline-start: 1.4em;
+}
+
+.mm-public__draft {
+  padding: 10px 14px;
+  border: 2px solid currentColor;
+  border-radius: 8px;
+  color: var(--mm-text-strong);
+  font-weight: 700;
+}
+
+.mm-public__blank {
+  padding: 1px 6px;
+  border: 2px dashed currentColor;
+  border-radius: 4px;
+  /* Each line of a blank that wraps keeps its whole border. */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  color: var(--mm-text-strong);
+  font-weight: 800;
+}
+
+.mm-public__footer {
+  margin-top: 36px;
+  padding-top: 14px;
+  border-top: 1px solid var(--mm-border);
+}
+
+@media print {
+  .mm-public {
+    min-height: 0;
+    padding: 0;
+    background: #fff;
+    color: #000;
+    font-size: 11pt;
+  }
+
+  .mm-public .mm-skip-link,
+  .mm-public__nav,
+  .mm-public__footer {
+    display: none;
+  }
+
+  .mm-public__header {
+    border-bottom: 1px solid #000;
+  }
+
+  .mm-public a,
+  .mm-public h1,
+  .mm-public h2,
+  .mm-public__draft,
+  .mm-public__blank {
+    color: #000;
+  }
+
+  .mm-public h2 {
+    break-after: avoid;
+  }
+
+  .mm-public p,
+  .mm-public li {
+    break-inside: avoid;
+  }
+}

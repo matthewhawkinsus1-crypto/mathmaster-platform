@@ -4,6 +4,8 @@ import './index.css';
 // The shell renders sign-in itself and loads App.jsx only for a signed-in
 // account (app/shell/AppShell.jsx): the first load is not the whole app.
 import AppShell from './app/shell/AppShell.jsx';
+import { PublicPageSlot } from './app/public/publicPageSlot.js';
+import { publicPageAt } from './app/public/publicPagePaths.js';
 import { AuthProvider } from './auth/AuthProvider.jsx';
 import { ToastProvider } from './ui/Toast.jsx';
 import BuildFreshnessNotice from './components/common/BuildFreshnessNotice.jsx';
@@ -51,7 +53,11 @@ createRoot(rootElement).render(
       <ToastProvider>
         <AuthProvider>
           <Suspense fallback={<main style={{ padding: 24 }}>Opening MathMaster…</main>}>
-            <AppShell />
+            {/* Privacy, Terms and Contact open at their own addresses, signed in
+                or not; off (as shipped) this is <AppShell /> and nothing else. */}
+            {globalThis.__PUBLIC_PAGES__ && publicPageAt(window.location.pathname)
+              ? <PublicPageSlot page={publicPageAt(window.location.pathname)} />
+              : <AppShell />}
           </Suspense>
           {/* Tells a long-open tab (or the retired Vercel copy) that it is not
               running the build Hosting serves. Never reloads on its own. */}

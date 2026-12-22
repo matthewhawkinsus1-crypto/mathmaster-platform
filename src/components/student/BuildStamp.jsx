@@ -1,5 +1,6 @@
 import React from 'react';
 import { formatBuildStamp } from '../../platform/runtime/buildInfo.js';
+import { publicPageIds, publicPageLabel, publicPagePath } from '../../app/public/publicPagePaths.js';
 
 // Which build is this device actually running?
 //
@@ -12,7 +13,7 @@ import { formatBuildStamp } from '../../platform/runtime/buildInfo.js';
 // not for the student, and it must never compete with the work on the page.
 export default function BuildStamp({ align = 'center', style = null }) {
   const stamp = formatBuildStamp();
-  return (
+  const today = (
     <p
       data-mathmaster-build={stamp.shortSha}
       title={stamp.detail}
@@ -24,4 +25,18 @@ export default function BuildStamp({ align = 'center', style = null }) {
       {stamp.label}
     </p>
   );
+  // With the public pages on, Privacy, Terms and Contact sit above the stamp,
+  // each opening beside the student's work. Off (as shipped) this is `today`.
+  return globalThis.__PUBLIC_PAGES__ ? (
+    <>
+      <nav aria-label="About MathMaster" data-mm-public-links="footer" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: align, gap: '0 18px', marginTop: 26, fontSize: 'calc(13 * var(--mm-px))' }}>
+        {publicPageIds().map((page) => (
+          <a key={page} href={publicPagePath(page)} target="_blank" rel="noopener" aria-label={`${publicPageLabel(page)} (opens in a new tab)`} style={{ padding: '6px 2px', color: 'var(--mm-primary-text)', fontWeight: 600, textDecoration: 'underline' }}>
+            {publicPageLabel(page)}
+          </a>
+        ))}
+      </nav>
+      {today}
+    </>
+  ) : today;
 }

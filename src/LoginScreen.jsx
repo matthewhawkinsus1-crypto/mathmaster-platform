@@ -3,6 +3,7 @@ import './LoginScreen.css';
 import { useAuth } from './auth/AuthProvider';
 import { isSetupRequired, readLoginHints, readRememberDevice, sendTeacherPasswordReset } from './auth/authService';
 import { exitTicketInSentence } from './platform/student/studentWords.js';
+import { publicPageIds, publicPageLabel, publicPagePath } from './app/public/publicPagePaths.js';
 
 const GoogleMark = () => (
   <svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
@@ -500,7 +501,15 @@ export default function LoginScreen({ launchAssignment }) {
             )}
           </div>
 
-          {linking ? renderLinkForm() : role === 'student' ? renderStudentForm() : renderTeacherForm()}
+          {/* With the public pages on, their links follow the form. The form is
+              written twice so that, off, the build keeps the second and nothing else. */}
+          {globalThis.__PUBLIC_PAGES__
+            ? <>{linking ? renderLinkForm() : role === 'student' ? renderStudentForm() : renderTeacherForm()}
+              <nav aria-label="About MathMaster" data-mm-public-links="sign-in" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0 18px', marginTop: 18 }}>
+                {publicPageIds().map((page) => <a key={page} className="mm-login__link" href={publicPagePath(page)}>{publicPageLabel(page)}</a>)}
+              </nav>
+            </>
+            : linking ? renderLinkForm() : role === 'student' ? renderStudentForm() : renderTeacherForm()}
         </div>
       </main>
     </div>

@@ -1,0 +1,184 @@
+# Public pages: Privacy, Terms and Contact
+
+**These pages are DRAFTS. The owner does his own legal review. No sentence here is approved, and nothing is published.**
+Every sentence on the three pages is in the table below with where the repository states it, marked "owner must read". A blank reads `[TO BE DECIDED BY THE OWNER]`. The lane is not a lawyer and wrote no legal text of its own.
+
+Lane `claude/lane-public-pages`, 22 December 2026, on `main` `32a5b9bb4`. Nothing here is merged or deployed. No pull request is open.
+
+## Why
+
+The product has no Privacy, Terms or Contact page, so nothing can link to one. A visiting instructional coordinator or IT director looks for them first, before any account. The polish walk asked for the links and found no page to point at.
+
+## What was built
+
+One switch, `PUBLIC_PAGES`, **off**. It is in `src/platform/publicPages/publicPagesSwitch.js`.
+
+With the switch on:
+
+- `/privacy`, `/terms` and `/contact` each open a plain page. They open signed out and signed in.
+- The page is fetched when someone opens it. It reads no account and calls no server.
+- The sign-in page shows three links under the form: Privacy, Terms, Contact.
+- The foot of a student's Home, Grades and Assignments shows the same three links above the build stamp. Each opens in a new tab, so the student's work stays open, and the link says so to a screen reader.
+- Every page shows "Draft. These words have not been approved for publication." at the top until the owner approves its words.
+
+With the switch off, which is how it ships:
+
+- No address, no link and no page exists. `/privacy` does what it does today: sign-in for a signed-out visitor, and Home with "That page is not in MathMaster" for someone signed in.
+- The built app is byte for byte `main`'s (see "Checks").
+
+The switch is turned on by changing `false` to `true` in that one file, in a release. Before that, the owner reads the table, fills the blanks, and the draft notice comes off (`status: 'draft'` in `src/app/public/publicPageWords.js`).
+
+## Every sentence, for the owner
+
+**How to read the source.** A source is a file and a line. Sources with no mark are on `main` at `32a5b9bb4`. A source marked (B) is on the branch `origin/claude/district-platform-phase2` at `4cf7b6329`, which holds the legal research and the owner's newer decisions; it is not on `main` yet.
+
+**What a source proves.** It shows that a document in this repository already says the sentence, or says it in nearly the same words. It does not show that the sentence is true on the live system, or that it is lawful to publish. Two kinds of source need more care:
+
+- `privacy-at-a-glance-draft.md` is itself a draft "for the owner and counsel to review".
+- `legal-research/…` was written by an AI assistant that is not a lawyer. It proposes wording; none of it has been applied or approved.
+
+Where the legal research says a sentence of the older draft should not be used as written, this lane used the corrected wording, or a blank.
+
+### Privacy
+
+| Id | Sentence | Source | For the owner |
+| --- | --- | --- | --- |
+| P-01 | MathMaster is a math practice and testing website that schools use. | `docs/commercial/privacy-at-a-glance-draft.md:12` | owner must read |
+| P-02 | A student's teacher assigns the work and sees the results. | `docs/commercial/privacy-at-a-glance-draft.md:12` | owner must read |
+| P-03 | Name, school ID number, class and teacher. | `docs/commercial/privacy-at-a-glance-draft.md:16` | owner must read |
+| P-04 | The math work a student does: answers, steps, handwritten or drawn scratch work, attempts, time spent on a question, scores and grades. | `docs/commercial/privacy-at-a-glance-draft.md:17`; `docs/commercial/legal-research/wording-changes.md:43-47` (B) | owner must read |
+| P-05 | If the school has entered them: learning supports the student receives on the platform, such as extra time, read-aloud or a home language. | `docs/commercial/privacy-at-a-glance-draft.md:18` | owner must read |
+| P-06 | If the student's teacher uses these features: attendance the teacher has posted in the school's gradebook, classroom conduct notes, and a record that a message was sent to the family. | `docs/commercial/privacy-at-a-glance-draft.md:19` | owner must read |
+| P-07 | If a student signs in with a school Google account: that account's email address. | `docs/commercial/privacy-at-a-glance-draft.md:20` | owner must read |
+| P-08 | If a student signs in with an ID and PIN: the PIN is stored in a scrambled form that cannot be read back. | `docs/commercial/privacy-at-a-glance-draft.md:20`; `docs/commercial/2026-12-11-site-claims-ledger.md:96` | owner must read |
+| P-09 | No home address, no photos of the student, no location, no payment details. | `docs/commercial/privacy-at-a-glance-draft.md:22`; `docs/commercial/legal-research/wording-changes.md:49-53` (B) | owner must read |
+| P-10 | MathMaster does not collect fingerprints, face scans or voice recordings. | `docs/commercial/legal-research/wording-changes.md:49-53` (B) | owner must read |
+| P-11 | During class a teacher may briefly see the question a student is working on and the student's work on it. | `docs/commercial/legal-research/wording-changes.md:55-59` (B) | owner must read |
+| P-12 | That view is not a picture or video of the student or their device, and it is removed automatically soon after it ends. | `docs/commercial/legal-research/wording-changes.md:55-59` (B) | owner must read |
+| P-13 | MathMaster shows no advertising. | `docs/commercial/privacy-at-a-glance-draft.md:27`; `docs/commercial/2026-12-11-site-claims-ledger.md:93` | owner must read |
+| P-14 | There is no advertising or tracking code in MathMaster. | `docs/commercial/2026-12-11-site-claims-ledger.md:93`; `docs/commercial/privacy-at-a-glance-draft.md:28` | owner must read |
+| P-15 | Sale of student information: [TO BE DECIDED BY THE OWNER] | No source. `docs/commercial/2026-12-11-site-claims-ledger.md:93` says the code cannot show it and it is the contract's promise to make | owner must read and decide |
+| P-16 | The student. | `docs/commercial/privacy-at-a-glance-draft.md:33` | owner must read |
+| P-17 | The student's math teacher or teachers. | `docs/commercial/privacy-at-a-glance-draft.md:34` | owner must read |
+| P-18 | The school district's MathMaster administrator. | `docs/commercial/privacy-at-a-glance-draft.md:35` | owner must read |
+| P-19 | The people who run MathMaster: [TO BE DECIDED BY THE OWNER] | No source. `docs/commercial/privacy-at-a-glance-draft.md:36` asks the owner to say who | owner must read and decide |
+| P-20 | Teachers see the work, grades, supports and history only of students in classes they teach. | `docs/commercial/2026-12-11-site-claims-ledger.md:95` | owner must read |
+| P-21 | Class lists, assignments and answer keys are shared among the platform's teachers. | `docs/commercial/2026-12-11-site-claims-ledger.md:95` | owner must read |
+| P-22 | Other students cannot see a student's grades or work. | `docs/commercial/privacy-at-a-glance-draft.md:38` | owner must read |
+| P-23 | In class games students appear under made-up game names unless the teacher chooses to show names. | `docs/commercial/legal-research/wording-changes.md:61-65` (B) | owner must read |
+| P-24 | If names are shown, classmates in the game and anyone who can see the classroom screen can read them, next to the score. | `docs/commercial/legal-research/wording-changes.md:61-65` (B) | owner must read |
+| P-25 | Student records are stored with Google. | `docs/commercial/legal-research/16-claims-test-names-and-address.md:88` (B); `docs/commercial/legal-research/wording-changes.md:12` (B) | owner must read |
+| P-26 | Where the records are stored: [TO BE DECIDED BY THE OWNER] | No source. `docs/commercial/legal-research/wording-changes.md:67-71` (B) and `docs/commercial/2026-12-11-site-claims-ledger.md:94`: the location is not recorded anywhere | owner must read and decide |
+| P-27 | Where a district turns them on, some information also goes to systems the district already uses, such as the gradebook, Google Classroom and the district's own forms. | `docs/commercial/legal-research/16-claims-test-names-and-address.md:88` (B); `docs/commercial/2026-12-11-site-claims-ledger.md:94` | owner must read |
+| P-28 | Messages to families go through the district's messaging system or the teacher's school email. | `docs/commercial/privacy-at-a-glance-draft.md:45` | owner must read |
+| P-29 | AI assistance is a district-level switch. | `docs/commercial/2026-12-11-site-claims-ledger.md:97` | owner must read |
+| P-30 | When it is on, AI helps teachers write questions. | `docs/commercial/2026-12-11-site-claims-ledger.md:98` | owner must read |
+| P-31 | MathMaster sends the AI service lesson content and adds no student names, work or grades; teachers are told not to type student information into AI directions. | `docs/commercial/2026-12-11-site-claims-ledger.md:98` | owner must read |
+| P-32 | Students do not chat with AI in MathMaster. | `docs/commercial/2026-12-11-site-claims-ledger.md:100` | owner must read |
+| P-33 | AI never grades students; it can help a teacher draft a question and its key, and the teacher reviews it. | `docs/commercial/2026-12-11-site-claims-ledger.md:99` | owner must read |
+| P-34 | The AI companies MathMaster uses: [TO BE DECIDED BY THE OWNER] | No source. `docs/commercial/2026-12-11-site-claims-ledger.md:98`: name the provider only after the planned change lands | owner must read and decide |
+| P-35 | Read-aloud uses the voice built into the student's device or browser. | `docs/commercial/privacy-at-a-glance-draft.md:50` | owner must read |
+| P-36 | Some browser voices are online, so the text being read aloud can leave the device. | `docs/commercial/2026-12-11-site-claims-ledger.md:118` | owner must read |
+| P-37 | Translations are written in advance; MathMaster does not send a student's questions to a translation service. | `docs/commercial/privacy-at-a-glance-draft.md:50`; `docs/commercial/2026-12-11-site-claims-ledger.md:106` | owner must read |
+| P-38 | How long records are kept: [TO BE DECIDED BY THE OWNER] | No source. `docs/commercial/privacy-at-a-glance-draft.md:52`: not to be published before the agreement is signed | owner must read and decide |
+| P-39 | When the district asks, MathMaster deletes a student's account and learning records; records held by the district's other systems, such as Google Classroom and the gradebook, are deleted there. | `docs/commercial/2026-12-11-site-claims-ledger.md:101` | owner must read |
+| P-40 | Some kinds of record, such as conduct reports and messages to families, stay unless the district asks for them too. | `docs/commercial/legal-research/wording-changes.md:183-187` (B); `docs/commercial/legal-research/wording-changes.md:79-83` (B); `docs/commercial/2026-12-11-site-claims-ledger.md:101` | owner must read |
+| P-41 | A student's records in MathMaster are school records. | `docs/commercial/privacy-at-a-glance-draft.md:54` | owner must read |
+| P-42 | To see them, to ask for a correction, or to ask for deletion, contact the student's school. | `docs/commercial/privacy-at-a-glance-draft.md:54` | owner must read |
+| P-43 | The district decides whether to use MathMaster and asks for a family's consent where the law requires it. | `docs/commercial/legal-research/11-children-consent-and-other-laws.md:158` (B); `docs/commercial/legal-research/wording-changes.md:85-89` (B) | owner must read |
+| P-44 | MathMaster keeps a teacher's name, school email, classes and settings, and a record of administrative actions and AI requests the teacher makes (when, and how large; not the text). | `docs/commercial/privacy-at-a-glance-draft.md:79` | owner must read |
+| P-45 | When a teacher uses AI to build or repair an assignment, MathMaster sends the plan, the question and whatever the teacher types in the note to an outside AI service. | `docs/commercial/privacy-at-a-glance-draft.md:68` | owner must read |
+| P-46 | Do not type a student's name, ID, grades, accommodations or anything about a particular student into those boxes; MathMaster does not check what is typed. | `docs/commercial/privacy-at-a-glance-draft.md:69` | owner must read |
+| P-47 | Grades go to the gradebook and to Google Classroom under the teacher's own sign-in. | `docs/commercial/privacy-at-a-glance-draft.md:74` | owner must read |
+| P-48 | For questions about this page, see the Contact page. | None needed: it points to the Contact page | owner must read |
+
+### Terms
+
+| Id | Sentence | Source | For the owner |
+| --- | --- | --- | --- |
+| T-01 | MathMaster is provided by MathMaster Learning LLC. | `docs/commercial/owner-decisions.md:199` (B) | owner must read |
+| T-02 | The agreement between a school district and the company: [TO BE DECIDED BY THE OWNER] | No source | owner must read and decide |
+| T-03 | Teachers sign in with Google, and a teacher must be on the authorized list. | `docs/commercial/2026-12-11-site-claims-ledger.md:82` | owner must read |
+| T-04 | Students sign in with a student ID and PIN, or with a Google account linked to their rostered ID. | `docs/commercial/2026-12-11-site-claims-ledger.md:82`; `docs/commercial/2026-12-11-site-claims-ledger.md:83` | owner must read |
+| T-05 | A student who forgets a PIN asks the teacher to reset it. | `src/LoginScreen.jsx:275`; `docs/commercial/2026-12-11-site-claims-ledger.md:96` | owner must read |
+| T-06 | Rules for acceptable use: [TO BE DECIDED BY THE OWNER] | No source | owner must read and decide |
+| T-07 | Teachers: treat an assignment's text as shared, and do not write a real student's name or personal details into a question. | `docs/commercial/privacy-at-a-glance-draft.md:64` | owner must read |
+| T-08 | MathMaster, including its question content, is proprietary. | `LICENSE:3` | owner must read |
+| T-09 | SAT, ACT, TSIA2, ASVAB and STAAR are the names of tests owned by other organizations. | `docs/commercial/legal-research/16-claims-test-names-and-address.md:79` (B) | owner must read |
+| T-10 | MathMaster is not affiliated with, sponsored by or approved by them. | `docs/commercial/legal-research/16-claims-test-names-and-address.md:79` (B) | owner must read |
+| T-11 | MathMaster runs in the browser on Chromebooks, laptops and phones; there is nothing for students to install. | `docs/commercial/2026-12-11-site-claims-ledger.md:86` | owner must read |
+| T-12 | It is tested in Chrome at Chromebook and phone sizes. | `docs/commercial/2026-12-11-site-claims-ledger.md:86` | owner must read |
+| T-13 | MathMaster is designed and tested against the Web Content Accessibility Guidelines (WCAG) 2.1, Level AA. | `docs/commercial/legal-research/14-accessibility-promises.md:79-81` (B); `docs/commercial/2026-12-11-site-claims-ledger.md:87` | owner must read |
+| T-14 | Automated checks cover only part of WCAG, and this is not a statement that every page conforms today. | `docs/commercial/2026-12-11-site-claims-ledger.md:87`; `docs/commercial/legal-research/14-accessibility-promises.md:79` (B) | owner must read |
+| T-15 | Fees and payment: [TO BE DECIDED BY THE OWNER] | No source | owner must read and decide |
+| T-16 | Warranties and limits of liability: [TO BE DECIDED BY THE OWNER] | No source | owner must read and decide |
+| T-17 | Ending use of MathMaster: [TO BE DECIDED BY THE OWNER] | No source | owner must read and decide |
+| T-18 | The law that governs these terms: [TO BE DECIDED BY THE OWNER] | No source | owner must read and decide |
+| T-19 | How these terms change: [TO BE DECIDED BY THE OWNER] | No source | owner must read and decide |
+| T-20 | The date these terms take effect: [TO BE DECIDED BY THE OWNER] | No source | owner must read and decide |
+
+### Contact
+
+| Id | Sentence | Source | For the owner |
+| --- | --- | --- | --- |
+| C-01 | MathMaster is provided by MathMaster Learning LLC. | `docs/commercial/owner-decisions.md:199` (B) | owner must read |
+| C-02 | Business address: [TO BE DECIDED BY THE OWNER] | No source. The owner's question Q16 | owner must read and decide |
+| C-03 | How to contact the company: [TO BE DECIDED BY THE OWNER] | No source used. The owner's question Q16; see "Left out on purpose" below | owner must read and decide |
+| C-04 | To see a student's records, to ask for a correction, or to ask for deletion, contact the student's school. | `docs/commercial/privacy-at-a-glance-draft.md:54` | owner must read |
+| C-05 | A student who forgets a PIN asks the teacher to reset it. | `src/LoginScreen.jsx:275`; `docs/commercial/2026-12-11-site-claims-ledger.md:96` | owner must read |
+| C-06 | If something looks wrong (you can see a student who is not yours, or a student reports seeing someone else's work), stop and tell your district's MathMaster administrator the same day. | `docs/commercial/privacy-at-a-glance-draft.md:81` | owner must read |
+
+### Left out on purpose
+
+| What | Why |
+| --- | --- |
+| A contact email | The brief for this lane says Contact leaves the contact method blank (Q16). `docs/commercial/owner-decisions.md:199` (B) records that the owner chose one company address on 16 December. It is not on the page. The owner or the integrator says whether it goes in. |
+| "in the United States" | `wording-changes.md:67-71` (B): the storage location is not recorded anywhere. The claims ledger (`:94`) says the code cannot show it. |
+| "We do not sell student information" | The claims ledger (`:93`) says this is a promise for a contract, not something the code shows. It is a blank (P-15). |
+| The 30-day and 60-day deletion promise | `privacy-at-a-glance-draft.md:52`: not to be published before the agreement is signed. It is a blank (P-38). |
+| Names of AI companies | The claims ledger (`:98`): name the provider only after the planned change lands. It is a blank (P-34). |
+| "Our practice is written by us and does not contain actual test questions" | `16-claims-test-names-and-address.md:82` (B) says to confirm it is true before publishing. Nobody has. |
+| "AI is off unless the district asks for it" | The claims ledger (`:97`) marks "AI is off for a new district" as not true today. Only "a district-level switch" is used (P-29). |
+| Any law by name, any date, any number of days | None was given to the lane. `publicPagesWords.test.mjs` fails if one appears. |
+| The name of any district, school or person | The brief. The company's name is used (T-01, C-01), from `owner-decisions.md:199` (B). |
+
+### Sentences the owner may want to weigh first
+
+- **P-21** says class lists, assignments and answer keys are shared among all teachers on the platform. It is true today (claims ledger `:95`) and a visitor from another district will read it.
+- **P-22** ("Other students cannot see a student's grades or work") comes from the older draft. The claims ledger (`:95`) adds that any signed-in account can list every class's name, period, course and teacher email, with no student names. The sentence does not say that.
+- **P-36** says some browser read-aloud voices are online. It is in the claims ledger (`:118`), and not in the older family draft.
+- **P-40** says some records stay after a student is deleted unless the district asks. The legal research lists six kinds; the page names two.
+- **T-09 and T-10** (test names) are the legal research's proposed line. It did not check who owns each name.
+- **T-13 and T-14** (accessibility) say "designed and tested against", never "conforms".
+- **T-08** rests on the `LICENSE` file, which names a person as copyright holder. The page does not name anyone.
+
+## What was not checked
+
+- **The live system.** No sentence was checked against production. The sources are documents and code.
+- **Whether any sentence is lawful or wise to publish.** That is the owner's review.
+- **Safari, Firefox, an iPad, a real Chromebook, a real screen reader.** Chromium only, with axe's automated rules and a keyboard walk. Nobody listened to the pages.
+- **Paper.** Print was checked by the browser's print styles and a PDF, not on a printer.
+- **Browser text size and zoom above 100 percent** on these pages.
+- **The links signed in as a teacher.** The teacher's screens have no such footer; the teacher view lane has said it will add the links to the account menu.
+- **Grades and Assignments.** The footer links were checked in a browser on a student's Home. Grades and Assignments draw the same component and were not opened.
+- **A build with the switch on, measured against the first-load budget.** On, the links add to the sign-in page's and the student's first load. See "Checks" for what was measured.
+- **CI.** Nothing was pushed as a pull request, so no CI run exists. The browser check is not wired into a CI job; it was run by hand here.
+
+## For the integrator before the switch goes on
+
+1. **Hosting's no-cache rule does not list these addresses.** `firebase.json` sends `Cache-Control: no-cache` for `/`, `/assignments`, `/grades` and the app's other addresses, by a list. `/privacy`, `/terms` and `/contact` are not on it. Off, that changes nothing. On, a browser could keep an old copy of the page's shell after a release and ask for files that are gone. The lane did not touch `firebase.json`. Add the three to that list in the release that turns the switch on.
+2. **The draft notice** comes off per page, with the owner's yes for that page.
+3. **Signed in, an address like `/privacy` used to land on Home with "That page is not in MathMaster".** On, it opens the page. Off, unchanged.
+
+## Polish notes
+
+Things seen on the way that lack commercial polish. Raised, not fixed.
+
+- The sign-in page has no link to help. A teacher who cannot sign in is told only "ask an existing teacher to add your email in Access".
+- The sign-in page's headline panel says "Algebra practice". The platform now holds Grade 6 to Algebra II.
+- The harness signs a synthetic teacher in at a plain `/`, so "Back to MathMaster" could not be checked to land on sign-in there. In production a signed-out visitor gets sign-in.
+- The build stamp at the foot of student screens is a raw commit id. Beside "Privacy, Terms, Contact" it reads as a fault to a visitor. It may want a label, or to move.
+- A blank that wraps on a phone draws its dashed box across two lines. It is clear, and it is not pretty. It goes away when the blanks are filled.
+- The teacher's screens have no footer at all, so a teacher has nowhere to find these pages after signing in until the account menu carries them.
+- The public page's header says only "MathMaster". There is no logo mark there, as there is on sign-in.
+- `LICENSE` names a person, not the company, as the copyright holder. The company exists now; the owner may want the two to agree.
