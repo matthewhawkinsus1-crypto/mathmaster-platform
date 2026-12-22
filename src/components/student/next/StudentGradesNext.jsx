@@ -230,8 +230,13 @@ function GradeList({ label, entries, open, hidden, recoveries, lateWindows, toda
 
 /* ---------------------------------------------------------------- the numbers */
 
-function HideGrade({ hidden, onToggle }) {
-  return <button type="button" className="sv-g-button" data-hide-grade="" onClick={onToggle}><span aria-hidden="true">{hidden ? '👁 ' : '🙈 '}</span>{hidden ? 'Show grade' : 'Hide grade'}</button>;
+function HideGrade({ hidden, onToggle, compact = false }) {
+  const verb = hidden ? 'Show' : 'Hide';
+  return (
+    <button type="button" className={`sv-g-button${compact ? ' sv-g-hide' : ''}`} data-hide-grade="" onClick={onToggle}>
+      <span aria-hidden="true">{hidden ? '👁 ' : '🙈 '}</span>{compact ? <span>{verb}<span className="mm-visually-hidden"> grade</span></span> : `${verb} grade`}
+    </button>
+  );
 }
 
 function Numbers({ summary, teams, gradebook, hidden, onToggleHidden, courseLine, onShowMissing, compact }) {
@@ -240,6 +245,10 @@ function Numbers({ summary, teams, gradebook, hidden, onToggleHidden, courseLine
   const math = describeGradeMath(summary);
   const warning = missingGradeWarning(summary);
   const number = (value) => (hidden ? <HiddenGradeMask /> : value);
+  const checked = gradebook?.asOfLabel && <p className="sv-g-quiet">TEAMS checked {gradebook.asOfLabel}</p>;
+  const missingWords = warning && (
+    <p className="sv-g-warn" data-missing-warning="">{warning.text}{onShowMissing && <> <button type="button" className="sv-g-link" data-show-missing="" onClick={onShowMissing}>{warning.actionLabel}</button></>}</p>
+  );
   const counts = `${summary.graded} graded · ${summary.missing} missing · ${summary.pending} pending`;
   return (
     <section className="sv-g-card sv-g-numbers" aria-labelledby={`${id}-name`} data-grade-numbers="">
@@ -250,21 +259,20 @@ function Numbers({ summary, teams, gradebook, hidden, onToggleHidden, courseLine
           {gradebook && <div data-number="teams"><dt>Report card <span className="sv-g-source">TEAMS</span></dt><dd>{gradebook.average === null ? 'No average yet' : number(gradebook.average)}</dd></div>}
           {gradebook?.projected && <div data-number="projected"><dt>Projected <span className="sv-g-source">TEAMS</span></dt><dd>{number(gradebook.projected.text)}</dd></div>}
         </dl>
-        <HideGrade hidden={hidden} onToggle={onToggleHidden} />
+        <HideGrade hidden={hidden} onToggle={onToggleHidden} compact={compact} />
       </div>
-      {/* Never a projected number without its sentence, which is the server's. */}
-      {gradebook?.projected && !hidden && <p className="sv-g-quiet" data-projected-words="">{gradebook.projected.disclaimer || 'Projected is an estimate, not your grade.'}</p>}
-      {gradebook?.asOfLabel && <p className="sv-g-quiet">TEAMS checked {gradebook.asOfLabel}</p>}
+      {/* Never a projected number without its sentence, which is the server's; a phone has it in a few words, and all of it
+          with how the numbers are figured (p06: one compact line). */}
+      {gradebook?.projected && !hidden && <p className="sv-g-quiet" data-projected-words="">{(!compact && gradebook.projected.disclaimer) || 'Projected is an estimate, not your grade.'}</p>}
+      {!compact && checked}
       {teams?.status === 'none' && teams.reason && <p className="sv-g-quiet" data-teams-grade-none="">{teams.reason}</p>}
       {teams?.status === 'error' && <p className="sv-g-quiet" role="status" data-teams-grade-error="">Your TEAMS grade did not load. <button type="button" className="sv-g-link" onClick={() => teams.reload?.()}>Try again</button></p>}
       {!compact && <p className="sv-g-quiet">MathMaster: {counts}</p>}
-      {warning && (
-        <p className="sv-g-warn" data-missing-warning="">{warning.text}{onShowMissing && <> <button type="button" className="sv-g-link" data-show-missing="" onClick={onShowMissing}>{warning.actionLabel}</button></>}</p>
-      )}
+      {!compact && missingWords}
       <button type="button" className="sv-g-link" aria-expanded={open} onClick={() => setOpen((was) => !was)}>How these are figured</button>
       {open && (
         <div className="sv-g-math" data-grade-math="">
-          {compact && <p>{counts}</p>}
+          {compact && <>{missingWords}<p>{counts}</p>{!hidden && gradebook?.projected?.disclaimer && <p>{gradebook.projected.disclaimer}</p>}{checked}</>}
           {hidden ? <p>Your grade is hidden. Press Show grade to see how it is figured.</p> : <><p><strong>{math.headline}</strong></p>{math.lines.map((line) => <p key={line}>{line}</p>)}</>}
           {gradebook && <p>The report card number is your average in TEAMS. It is the grade on your report card.</p>}
         </div>

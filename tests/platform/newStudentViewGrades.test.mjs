@@ -206,6 +206,27 @@ test('phone: three segments; Missing is a filter on All', async () => {
   });
 });
 
+test('phone: one compact line says the projected number is an estimate; how they are figured has the rest, and its number only while shown', async () => {
+  await withGrades('phone', async ({ show, container, press }) => {
+    await show();
+    const card = () => words(one(container, 'data-grade-numbers'));
+    const { disclaimer } = buildNewStudentGrades().teamsGrades.grades.classes[0].projected;
+    const figured = () => elements(container).find((element) => element.localName === 'button' && words(element) === 'How these are figured');
+    assert.match(card(), /Projected is an estimate, not your grade/);
+    assert.ok(!card().includes(disclaimer) && !one(container, 'data-missing-warning'));
+    assert.equal(words(one(container, 'data-hide-grade')).replace(/^\S+ /, ''), 'Hide grade');
+    await press(figured());
+    assert.ok(card().includes(disclaimer));
+    assert.match(card(), /1 missing.*6 graded.*TEAMS checked/);
+    await press(one(container, 'data-show-missing'));
+    assert.deepEqual(all(container, 'data-grade-status').map((row) => row.getAttribute('data-grade-status')), [GRADE_STATUS.MISSING]);
+    await press(one(container, 'data-hide-grade'));
+    assert.doesNotMatch(card(), /\d%|estimate/);
+    assert.equal(words(one(container, 'data-hide-grade')).replace(/^\S+ /, ''), 'Show grade');
+    await press(one(container, 'data-hide-grade'));
+  });
+});
+
 test('the grade that is open tells the frame, whose Up place closes it; a press goes where today\'s does', async () => {
   await withGrades('wide', async ({ show, container, press, server, React }) => {
     const { studentFrameInside } = await server.ssrLoadModule('/src/platform/student/nextView/studentFrameInside.js');

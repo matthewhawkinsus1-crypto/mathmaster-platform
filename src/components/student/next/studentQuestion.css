@@ -27,6 +27,12 @@
 html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assignment-screen :is(.mathmaster-assignment-header, .mathmaster-assignment-banner, .mathmaster-warmup-banner) { display: none !important; }
 html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assignment-screen .mathmaster-assignment-status-chip { display: block; min-height: 40px; }
 html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assignment-screen .mathmaster-assignment-status-panel { display: grid; max-height: 60dvh; overflow-y: auto; }
+/* Where the frame's own bars are not drawn, Log Out is in the strip's More (a phone, a short window, full screen). */
+.sv-q-account { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.sv-q-account > .sv-button { flex: 0 0 auto; }
+html[data-question-layout] .sv-q-account .sv-button:not(.sv-button--primary) { border: 2px solid var(--mm-border); background: var(--mm-surface); color: var(--mm-text); font-weight: 800; }
+/* Its question, asked while work is unsent, is placed in the window and over everything: the strip's blur would hold it inside the strip. */
+html[data-question-layout] .mathmaster-assignment-unified-nav:has([data-logout-confirm]) { z-index: 900; background: var(--mm-surface); backdrop-filter: none; }
 html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assignment-screen .mathmaster-narrow-support-tools { display: block; }
 /* One way out: the top bar's, which is pinned, while it has one (StudentFrameChrome.js); the strip's own otherwise. A rule and
    not a script, so it does not matter which of the two arrives first. */
@@ -123,7 +129,7 @@ html[data-question-layout='columns'] [data-graphing-calculator='docked'] .gc-wor
 html[data-question-layout='columns']:has(:is(.mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'], [data-graphing-calculator='docked'])) .mathmaster-desktop-question-content:not(.solver-workspace-active),
 html[data-question-layout='columns']:has(:is(.mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'], [data-graphing-calculator='docked'])) .mathmaster-desktop-question-content:not(.solver-workspace-active):has(> .mathmaster-desktop-question-anchor.is-collapsed) { grid-template-columns: var(--sv-q-calculator-width) minmax(0, 1fr) 190px; }
 html[data-question-layout='columns']:has(.mathmaster-calculator-panel[style*='--mm-work-view-calculator-right']) { --sv-q-calculator-width: 320px !important; }
-html[data-question-layout='columns']:has(:is(.mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'], [data-graphing-calculator='docked'])) .mathmaster-desktop-question-content:not(.solver-workspace-active) > .mathmaster-desktop-question-anchor { grid-column: 2; grid-row: auto; position: static; max-height: none; margin-bottom: 12px; }
+html[data-question-layout='columns']:has(:is(.mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'], [data-graphing-calculator='docked'])) .mathmaster-desktop-question-content:not(.solver-workspace-active) > .mathmaster-desktop-question-anchor { grid-column: 2; grid-row: auto; position: relative; top: auto; max-height: none; margin-bottom: 12px; }
 
 /* ------------------------------------------------------------ Full screen (mock-ups 05 and p05): the strip, the task, the work and the tools */
 html[data-question-full] :is(.sv-rail, .sv-top, .sv-bar, .mm-identity-bar) { display: none !important; }
@@ -134,13 +140,15 @@ html[data-question-full][data-student-view='new'] [data-student-frame-slot]:has(
    work is 280px wide and its Open Work View button is on its own title. A calculator beside the work keeps its column. */
 html[data-question-layout='columns']:has([data-reference-sheet='drawer']):not(:has(:is(.mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'], [data-graphing-calculator='docked']))) .mathmaster-desktop-question-content:not(.solver-workspace-active),
 html[data-question-layout='columns']:has([data-reference-sheet='drawer']):not(:has(:is(.mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'], [data-graphing-calculator='docked']))) .mathmaster-desktop-question-content:not(.solver-workspace-active):has(> .mathmaster-desktop-question-anchor.is-collapsed) { grid-template-columns: 0 minmax(0, 1fr) 190px; }
-html[data-question-layout='columns']:has([data-reference-sheet='drawer']) .mathmaster-desktop-question-content:not(.solver-workspace-active) > .mathmaster-desktop-question-anchor { grid-column: 2; grid-row: auto; position: static; max-height: none; margin-bottom: 12px; }
+html[data-question-layout='columns']:has([data-reference-sheet='drawer']) .mathmaster-desktop-question-content:not(.solver-workspace-active) > .mathmaster-desktop-question-anchor { grid-column: 2; grid-row: auto; position: relative; top: auto; max-height: none; margin-bottom: 12px; }
 
-/* The due time (or the last day, once that has passed) is never a press away. On a phone it has the strip's second row. */
+/* One main heading for a screen reader: the frame's own, where it draws one (StudentQuestionFrame.jsx). */
+html:is([data-question-layout='columns'], [data-question-layout='phone']) .mathmaster-assignment-name-heard { display: none; }
+/* The due time (or the last day, once that has passed) is never a press away. Off a wide laptop it has the strip's second row. */
 .sv-q-due { box-sizing: border-box; flex: 0 1 auto; min-width: 90px; font-size: calc(13 * var(--mm-px)); font-weight: 600; line-height: 1.3; color: var(--mm-text); }
-html[data-question-layout='columns'] .sv-q-due { flex: 0 0 auto; width: max-content; max-width: 175px; margin-left: auto; }
-html[data-question-layout='phone'] .mathmaster-assignment-unified-top:has(> .sv-q-due) { flex-wrap: wrap; row-gap: 0; }
-html[data-question-layout='phone'] .sv-q-due { order: 9; flex: 1 0 100%; padding: 2px 4px 0; text-align: left; }
+html[data-question-layout='columns'] .sv-q-due { flex: 0 0 auto; width: max-content; max-width: 200px; margin-left: auto; text-wrap: balance; }
+html:not([data-question-layout='columns'])[data-question-layout] .mathmaster-assignment-screen .mathmaster-assignment-unified-top:has(> .sv-q-due) { flex-wrap: wrap; row-gap: 0; }
+html:not([data-question-layout='columns'])[data-question-layout] .sv-q-due { order: 9; flex: 1 0 100%; padding: 2px 4px 0; text-align: left; }
 
 /* ------------------------------------------------------------ A short window: a laptop zoomed to 200% or more, a phone on its side */
 /* Under 500px the bars would leave the work a quarter of the window, so the places are one press away, behind the
@@ -149,12 +157,23 @@ html[data-question-layout='phone'] .sv-q-due { order: 9; flex: 1 0 100%; padding
   html[data-question-layout='stack'] :is(.sv-rail, .sv-top, .sv-bar) { display: none !important; }
   html[data-question-layout='stack'][data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) { grid-template-columns: minmax(0, 1fr); }
   html[data-question-layout='stack'][data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) > [data-authenticated-student-shell] { grid-column: 1; padding-bottom: 0; }
+  /* One row: the list beside it says which question too, so the title is for a screen reader only, and "More", the one way
+     to Log Out here, keeps its word. */
+  html[data-question-layout='stack'] .is-collapsed .mathmaster-collapsed-current-location { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  html[data-question-layout='stack'] .mathmaster-assignment-screen .mathmaster-assignment-status-chip { min-width: max(68px, calc(68 * var(--mm-px))); }
+  /* More: the dates on one line, and it scrolls where the window is shorter than it. */
+  html[data-question-layout='stack'] .mathmaster-assignment-screen .mathmaster-assignment-status-panel { max-height: calc(100dvh - 90px); overflow-y: auto; }
+  html[data-question-layout='stack'] [data-question-header-lines] { display: flex; flex-wrap: wrap; gap: 2px 16px; }
+  /* Where one row is still too wide (250%), a second line, and nothing leaves the screen. */
+  html[data-question-layout='stack'] .mathmaster-assignment-screen .mathmaster-assignment-unified-nav.is-collapsed .mathmaster-assignment-unified-top { flex-wrap: wrap; row-gap: 4px; }
 }
 /* Beside a task the strip is one row of today's buttons with no room for this one's words: its picture stays, and its
-   name for a screen reader. Where the row is still too wide (250%), it takes a second line instead of leaving the screen. */
+   name for a screen reader. */
 html[data-question-layout='stack'] .sv-q-full--strip > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* The list gives up width first, so the strip stays one row for as long as it can. */
+html[data-question-layout='stack'] .is-collapsed .mathmaster-unified-question-controls { flex: 1 1 0; min-width: min-content; grid-template-columns: max-content minmax(90px, 1fr) max-content; }
+html[data-question-layout='stack'] .is-collapsed .mathmaster-collapsed-current-location { flex: 0 0 max-content; }
 html[data-question-layout='stack'] .sv-q-full--strip { position: relative; flex: 0 0 auto; }
-@media (max-height: 20em) { html[data-question-layout='stack'] .mathmaster-assignment-screen .mathmaster-assignment-unified-nav.is-collapsed .mathmaster-assignment-unified-top { flex-wrap: wrap; row-gap: 4px; } }
 
 /* ------------------------------------------------------------ Phone (p04): the strip, the task, the work, and one dock */
 /* The places are one press away, behind the strip's way out; the question's own bar is the bottom of the screen. */

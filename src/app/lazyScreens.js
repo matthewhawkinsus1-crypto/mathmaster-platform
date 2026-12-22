@@ -64,7 +64,9 @@ export const PacingControls = lazy(() => import('../components/teacher/PacingCon
 export const MarkingPeriodSettings = lazy(() => import('../components/teacher/MarkingPeriodSettings.jsx'));
 export const WarmupChallengeGate = lazy(() => import('../components/liveChallenge/WarmupChallengeGate.jsx'));
 export const LiveChallengeTeacher = lazy(() => import('../components/liveChallenge/LiveChallengeTeacher.jsx'));
-export const LiveChallengeStudent = lazy(() => import('../components/liveChallenge/LiveChallengeStudent.jsx'));
+export const LiveChallengeStudent = globalThis.__NEW_STUDENT_VIEW__
+  ? lazy(inPlace(() => import('../components/liveChallenge/LiveChallengeStudent.jsx'), 'liveChallenge'))
+  : lazy(() => import('../components/liveChallenge/LiveChallengeStudent.jsx'));
 // Only a student opening a Test Cycle needs this, and it brings the secure
 // exam player, the calculator and all of MathLive with it — about 1 MB that a
 // static import put in front of every sign-in.

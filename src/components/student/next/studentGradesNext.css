@@ -120,6 +120,9 @@
 .sv-g-source { display: inline-block; padding: 0 5px; border: 1px solid var(--mm-border); border-radius: 5px; font-size: calc(10.5 * var(--mm-px)); font-weight: 800; }
 .sv-g-math { display: grid; gap: 6px; }
 .sv-g--phone .sv-g-numbers { padding: 10px 12px; }
+.sv-g--phone .sv-g-numbers dl { gap: 4px 12px; }
+.sv-g--phone .sv-g-numbers .sv-g-source { display: block; width: fit-content; }
+.sv-g-button.sv-g-hide { display: grid; justify-items: center; align-content: center; padding: 4px 10px; font-size: calc(13 * var(--mm-px)); }
 .sv-g--phone .sv-g-numbers__row, .sv-g--tablet .sv-g-numbers__row { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
 
 /* ------------------------------------------------------------ Ways to raise it (08, p08) */

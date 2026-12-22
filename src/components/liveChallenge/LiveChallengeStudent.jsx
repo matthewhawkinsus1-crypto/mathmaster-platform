@@ -1497,6 +1497,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
               {soundOn ? 'Sound on' : 'Sound off'}
             </button>
             <button
+              {...(globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeExit(room.title, exitLabel) : null)}
               type="button"
               onClick={onExit}
               style={{ minHeight: 44, padding: '9px 14px', border: '1px solid rgba(255,255,255,.35)', borderRadius: 8, background: 'transparent', color: '#eef1f6', fontWeight: 900, cursor: 'pointer' }}

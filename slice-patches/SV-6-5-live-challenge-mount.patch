@@ -1,0 +1,85 @@
+diff --git a/docs/plans/switch-ledger/src/app/lazyScreens.js.json b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
+index 6ef7cfd3b..47942a7c3 100644
+--- a/docs/plans/switch-ledger/src/app/lazyScreens.js.json
++++ b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
+@@ -5,5 +5,6 @@
+ {"key":"4919f8966233a8c5","at":"+13,2","box":"b","what":"the new view's screen mounts (slices 3, 4 and 6), used only in folded statements: with NEW_STUDENT_VIEW off these imports are dropped"},
+ {"key":"5f5b9bc11348d5a2","at":"+71,3","box":"b","what":"Slice 6: the Test Cycle drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
+ {"key":"8698de4e94f9daf3","at":"+163,3","box":"b","what":"Slice 6: My Rewards drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
+-{"key":"ee2286a951445e08","at":"+150,6","box":"b","what":"Home's own \"could not load\" message offers no way Home: the test folds, so with NEW_STUDENT_VIEW off the line is main's"}
++{"key":"ee2286a951445e08","at":"+150,6","box":"b","what":"Home's own \"could not load\" message offers no way Home: the test folds, so with NEW_STUDENT_VIEW off the line is main's"},
++{"key":"efe5883ae3d17d0f","at":"+67,3","box":"b","what":"Slice 6: a Live Challenge drawn in the new look's box, which hands its way out to the top bar. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+index cc0cfea63..824fd1647 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"04b31b019fad7f0a","at":"+1172,20","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"4f6e8589b37c6199","at":"+80,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound only from student computers); tests/platform/liveChallengeSoundScreens.test.mjs"},
++{"key":"5a2ca06eefc87d53","at":"+1500","box":"b","what":"Slice 6: a folded spread on today's way out, for the top bar's Up to press (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
+ {"key":"8cdcea0a2d1ef0b0","at":"+1565","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"a21d40b28d75aa7a","at":"+30,3","box":"d","what":"a fix: the imports of the final standings repair (challengeFinalRepair.js), its one server read (challengeFinalStandingsRead.js) and the app's database it reads with; owner's yes of 2026-12-21 (the lead's Q110, build only); tests/platform/liveChallengeFinalStandingsRepair.test.mjs"},
+ {"key":"a2ad42ce341f7d19","at":"+1208,14","box":"d","what":"a fix: the 2.5 s ensureLiveChallengeFinalStandings call moved into the repair unchanged, then one server read of the final 5 s after it answers, only while finalMissing; nothing in a normal finish (no timer, no read); tests/platform/liveChallengeFinalStandingsRepair.test.mjs; tests/integration/liveChallengeLaunch (a screen that never hears the final standings)"},
+diff --git a/src/app/lazyScreens.js b/src/app/lazyScreens.js
+index 0d3f6ad0f..f5cade358 100644
+--- a/src/app/lazyScreens.js
++++ b/src/app/lazyScreens.js
+@@ -64,7 +64,9 @@ export const PacingControls = lazy(() => import('../components/teacher/PacingCon
+ export const MarkingPeriodSettings = lazy(() => import('../components/teacher/MarkingPeriodSettings.jsx'));
+ export const WarmupChallengeGate = lazy(() => import('../components/liveChallenge/WarmupChallengeGate.jsx'));
+ export const LiveChallengeTeacher = lazy(() => import('../components/liveChallenge/LiveChallengeTeacher.jsx'));
+-export const LiveChallengeStudent = lazy(() => import('../components/liveChallenge/LiveChallengeStudent.jsx'));
++export const LiveChallengeStudent = globalThis.__NEW_STUDENT_VIEW__
++  ? lazy(inPlace(() => import('../components/liveChallenge/LiveChallengeStudent.jsx'), 'liveChallenge'))
++  : lazy(() => import('../components/liveChallenge/LiveChallengeStudent.jsx'));
+ // Only a student opening a Test Cycle needs this, and it brings the secure
+ // exam player, the calculator and all of MathLive with it — about 1 MB that a
+ // static import put in front of every sign-in.
+diff --git a/src/components/liveChallenge/LiveChallengeStudent.jsx b/src/components/liveChallenge/LiveChallengeStudent.jsx
+index c714799c3..dd23fe7f4 100644
+--- a/src/components/liveChallenge/LiveChallengeStudent.jsx
++++ b/src/components/liveChallenge/LiveChallengeStudent.jsx
+@@ -1497,6 +1497,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
+               {soundOn ? 'Sound on' : 'Sound off'}
+             </button>
+             <button
++              {...(globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeExit(room.title, exitLabel) : null)}
+               type="button"
+               onClick={onExit}
+               style={{ minHeight: 44, padding: '9px 14px', border: '1px solid rgba(255,255,255,.35)', borderRadius: 8, background: 'transparent', color: '#eef1f6', fontWeight: 900, cursor: 'pointer' }}
+diff --git a/tests/platform/liveChallengeStudentScreen.test.mjs b/tests/platform/liveChallengeStudentScreen.test.mjs
+index 7b5fbb894..1e4601ebb 100644
+--- a/tests/platform/liveChallengeStudentScreen.test.mjs
++++ b/tests/platform/liveChallengeStudentScreen.test.mjs
+@@ -36,7 +36,8 @@ test('no board and no rank under the question while the student is thinking', ()
+ });
+ 
+ test('the header shows the student\'s own score and never their place', () => {
+-  const code = executableSource(header);
++  // This one mark hands the exit button to the new student view's top bar ("place" there is a screen, not a rank).
++  const code = executableSource(header).replace('{...(globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeExit(room.title, exitLabel) : null)}', '');
+   assert.match(code, /Your score/);
+   assert.doesNotMatch(code, /headerPlace|standings|shortPlaceText|place/i);
+ });
+diff --git a/tests/platform/newStudentViewPlaces.test.mjs b/tests/platform/newStudentViewPlaces.test.mjs
+index c0aa2bcef..1c87c9eb0 100644
+--- a/tests/platform/newStudentViewPlaces.test.mjs
++++ b/tests/platform/newStudentViewPlaces.test.mjs
+@@ -152,6 +152,7 @@ test('each place is today\'s own screen, and with the switch off it is today\'s
+   assert.deepEqual(called, [
+     ['path', 'lazy', "() => import('../components/student/MyMathPathApp.jsx')"],
+     ['tests', 'lazy', "() => import('../components/assessment/StudentSecureExamDashboard.jsx')"],
++    ['liveChallenge', 'lazy', "() => import('../components/liveChallenge/LiveChallengeStudent.jsx')"],
+     ['testCycle', 'lazy', "() => import('../components/student/TestCycleCard.jsx')"],
+     ['recovery', 'lazy', "() => import('../components/student/SectionRecoveryRunner.jsx')"],
+     ['rewards', 'studentScreen', "() => import('../components/student/rewards/StudentRewardsCenter.jsx')"],
+@@ -192,6 +193,7 @@ const MARKED = {
+   'src/components/student/TestCycleCorrections.jsx': ['placeExit', 'placeExit'],
+   'src/components/assessment/SecureExamReview.jsx': ['placeGrade', 'placeGradeAway', 'placeGradeAway', 'placeExit', 'placeGrade', 'placeGradeAway', 'placeExit'],
+   'src/components/student/WeeklyPathGoalPanel.jsx': ['placeGrade'],
++  'src/components/liveChallenge/LiveChallengeStudent.jsx': ['placeExit'],
+ };
+ const same = (a, b) => JSON.stringify(a, (key, value) => (['start', 'end', 'range', 'loc'].includes(key) ? undefined : value)) === JSON.stringify(b, (key, value) => (['start', 'end', 'range', 'loc'].includes(key) ? undefined : value));
+ test('today\'s screens are marked in folds only: `{...(switch ? globalThis.mathmasterPlace?.mark(…) : null)}`, or `{switch ? globalThis.mathmasterPlace?.placeGrade(today) ?? today : today}`', () => {
