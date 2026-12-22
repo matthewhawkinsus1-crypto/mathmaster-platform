@@ -6,7 +6,7 @@
 
 An answered question leaves this page and goes to `owner-decisions.md` in your words, in the same push.
 
-Last refreshed: 00:10 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa1oFVoRnsQaUK`. Lanes lead's board read at `9c9acaeac`.
+Last refreshed: 00:45 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa1oFVoRnsQaUK`. Lanes lead's board read at `9c9acaeac`.
 
 ## Waiting on you now
 
@@ -24,6 +24,11 @@ Last refreshed: 00:10 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | What it is | Recommendation |
 | --- | --- | --- |
+| Q121 | **The demo district's way back, a build.** Give the demo district, and only it, a 0-day wait, written when its record is created (only when the record is marked demo, its id is `mathmaster-demo`, and it is not in the program's list of real districts). About 10 lines in the record writer; the deletion tools are untouched. Design: `docs/plans/2026-12-22-demo-district-way-back-design.md`. | Yes to building it. Opening and merging are asked by number after an audit. |
+| Q122 | **If Q121 is not in place in time:** may the demo district, and only it, be emptied by typing an end date 31 or more days back? Its record and certificate would then state a date that is not true. | Yes, for the made-up district only, and written on the certificate's note. |
+| Q123 | **For the demo district only:** may the step that deletes sign-in accounts and stored files be used when it is taken away? It removes the training teachers' sign-ins too, so a simple reset skips it. | Yes. |
+| Q124 | **A safeguard for real districts, after January:** the end-mark tool takes any past date, and the 30-day wait counts from it; a typed date 31 days back would let a real district's purge run the same day (read in `scripts/mark-district-ended.mjs` and `scripts/lib/districtPurge.mjs`; the other safeguards, the export first and the typed confirmations, still stand). Should the tool ask a second written confirmation when the date is more than a week old? | Yes, as its own small change after the January order. |
+| Q125 | **Goal setting, following your ruling:** may an administrator see a teacher's goals at all? | No, unless the teacher chooses to share or export them: that matches "not dictated by administration". |
 
 ## ACTION questions: not asked yet, each will be asked by its number when it is ready
 
