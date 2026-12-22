@@ -26,13 +26,13 @@ Your page read at `40f37b759` (the 05:00 answers and 05:02: #884 merged; Q142, Q
 
 ### The collision: mine to have caught earlier
 
-I had checked each cut against the filing and SIGNIN against goal setting, but not SERVER-KEY-FORM-CHECK against goal setting. Applying your order at 05:17 UTC shows:
+I had checked each cut against the filing and SIGNIN against goal setting, but not SERVER-KEY-FORM-CHECK against goal setting. Applying your order at 05:15 UTC shows:
 
 - **S1 and SERVER-KEY-FORM-CHECK both ADD `docs/plans/switch-ledger/functions/mathPathFunctions.js.json`.** Before the filing that record was live and each added rows to it; the filing deleted it, so each re-cut now creates it. Both edit `functions/mathPathFunctions.js`; the code merges clean; only the record collides. Whichever lands second needs the joined record.
 - **S1b and SIGNIN-AFTER-MARK both add `functions/accountsFunctions.js.json`** (known since 02:20). With SIGNIN-AFTER-MARK now ahead of goal setting in your order, it is S1b that needs the join, not SIGNIN: the "joined SIGNIN" variant (`83e898b9…4e7e`) is for the other order and is not the one you want.
 - Pairwise, everything else is clean: SERVER-KEY then SIGNIN or MEMO; SIGNIN then S1 or MEMO; MEMO then any.
 
-**Ordered at 05:20 UTC from the goal-setting lane:** S1, S1b, S1c re-cut on `d9b7ad8b57e4` + SERVER-KEY-FORM-CHECK + SIGNIN-AFTER-MARK alone (base tree `ad95bee00cb8`), with S1's `mathPathFunctions.js.json` the join of SERVER-KEY's rows and its own, and S1b's `accountsFunctions.js.json` the join of SIGNIN's five and its ten; code and tests unchanged in content. Then the audit, then my rebuild and gates, then three READY rows that fit your order. **Until then goal setting is not READY for your order**; the after-filing three stay valid only for "goal setting lands before both".
+**Ordered at 05:16 UTC from the goal-setting lane (my message to it is headed 05:20, wrongly):** S1, S1b, S1c re-cut on `d9b7ad8b57e4` + SERVER-KEY-FORM-CHECK + SIGNIN-AFTER-MARK alone (base tree `ad95bee00cb8`), with S1's `mathPathFunctions.js.json` the join of SERVER-KEY's rows and its own, and S1b's `accountsFunctions.js.json` the join of SIGNIN's five and its ten; code and tests unchanged in content. Then the audit, then my rebuild and gates, then three READY rows that fit your order. **Until then goal setting is not READY for your order**; the after-filing three stay valid only for "goal setting lands before both".
 
 If the pasted list or the district round's tip (ahead of mine in your order) add a record that any of these cuts also adds, the same thing happens again: tell me their record lists, or their trees on `main` once merged, and I check before you open.
 
