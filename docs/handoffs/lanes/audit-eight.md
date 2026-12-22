@@ -3,7 +3,10 @@
 Independent audit lane for the integrator, beside audits six and seven. Newest first. Every number below is this lane's own unless it says otherwise.
 Product code and tests are never changed here; what is owed is listed for the lane that made the patch.
 
-Queue, in the integrator's order: `claude/lane-polish-fixes`; `claude/lane-grades-6-8-tools` patch 1, then 2 and 3; `claude/lane-new-courses-geometry-precalc-calculus` (its grading patches under `functions/shared` go to audit six); `claude/lane-teacher-guides`.
+Queue, by what an evaluator from another district meets first (the owner's order of 22 December, through the integrator):
+1. Teacher-facing fixes from `claude/lane-polish-fixes`, `claude/lane-accessibility-fixes` and `claude/lane-content-fixes`, and the guides of `claude/lane-teacher-guides`.
+2. `claude/lane-grades-6-8-tools` and `claude/lane-new-courses-geometry-precalc-calculus`, in the order they arrive (the new courses' grading patches under `functions/shared` go to audit six).
+3. Fixes to today's student view.
 
 Main is `d542afea7b2f`. No patch has reached me yet, so there is no verdict on this page.
 
@@ -25,5 +28,6 @@ None yet.
 | The bottom tool bar covers the question (1366 x 768) | The bar is 900 x 133 px in a page 1,084 px wide, and answer cards lie under it. |
 | A Spotlight request is out of sight | A student scrolled into the question gets it 513 px above the top of the screen, with focus unmoved. |
 | Calculator keys (scientific) | The number keys are out of order, in rows of four. |
+| "Open full student record" (both widths) | The panel closes, no record opens, and the teacher is back in the list with focus on the student's name. The "Open" button beside the name does open the record. |
 
-Not reproduced by me yet: "Open full student record", the sample name, and the ranked list.
+Not checked on screen by me yet: the sample name (it is in the code of the create-student form) and the ranked list.
