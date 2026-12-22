@@ -58,6 +58,21 @@ account menu opened behind it, out of reach. The covered places are now hidden a
 without the layer rule, Tab's failed before the fix); lint 0; ledger 0; switch-off build identical (783 files). The check puts a plain box with the game's own position rule on the
 page, not a running game. Not run: the full suite on it.
 
+### The landing list
+
+Checked 22 December: plain `git apply --index` takes all 23 in this order, on main `32a5b9bb4` (last tree `4991319e`) and on main `3c11bfcef`
+(last tree `dbd3f7b8`).
+
+1. SV-0, TV-1, T-1 (`slice-patches/`)
+2. SV-3-1 to SV-4-2b: 01 to 07 in `slice-patches/base-under-1c/`
+3. From the question lane's branch at `09ef50021`: `05-A-on-SV-4` (`44420841`), `05-C-on-SV-4` (`45e53d65`), `SV-1c-on-05-C` (`0213e348`), 05-D (`66bbe350`), 05-E (`880a2bc7`),
+   05-F (`13363c8f`). Their SV-1c is SV-1c `d1007a09` without the sorting of two ledger records, which their new 05-A and 05-C now do.
+4. SV-2a, SV-2b, the screens lane's `SV-2b-join-hide` (`7dcd9c13`), SV-2c, SV-2d, SV-2f, T-2
+
+On that end tree on main `3c11bfcef`: ledger exit 0; 206 node tests of the new view and the ledger, none failed; the question check's frame part 130 of 130, so 05-D closes
+the two-ways-out gap. Not run on it: the full suite, the other browser checks, the exact builds. 05-D, E and F are the question lane's to report on.
+08 and 09 in `base-under-1c/` are the older 05-A and 05-C that `d1007a09` was read on.
+
 **1c: audit TAKE, 22 December, landing with 05-D.** Its own full suite on 1c: 22,181 passed, 0 failed, 2 skipped.
 
 **`T-2-frame-tests.patch`: tests only, on 2f.** sha256 `3f7b3f71cfcf16627f710baa434a9d02a5dedae7cf186f4cf25a38bf6b61a33e`, tree `4fcbe31347136c5fb8477c29059ca1dea971f6a4`. The four faults the audit
