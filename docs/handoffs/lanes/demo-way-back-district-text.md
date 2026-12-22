@@ -36,7 +36,7 @@ The writer has no undo of its own (the design, section 3). The existing tools, i
 
 The sequence 10 to 12 is rehearsed on the emulators (`demoPeopleWayBack.test.mjs`).
 
-**To use the demo district again after 12:** the end mark's undo, back to active. **It only re-opens an empty district,** and using it after a purge has **not** been rehearsed. `scripts/lib/districtEndMark.mjs` says the undo is for a mark made by mistake, before any purge, and brings nothing back; it applies here only because the purge keeps the record.
+**To use the demo district again after 12:** the end mark's undo, back to active. **It only re-opens an empty district,** and it was rehearsed on the emulators (`demoPeopleWayBack.test.mjs`, steps 6 and 7). `scripts/lib/districtEndMark.mjs` says the undo is for a mark made by mistake, before any purge, and brings nothing back; it applies here only because the purge keeps the record.
 
 ```
 node scripts/mark-district-ended.mjs --undo --receipt <private>/ended/<its receipt>.json --project <project> --district mathmaster-demo

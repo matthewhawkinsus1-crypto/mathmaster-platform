@@ -1,0 +1,113 @@
+From 259c2bbae29c658534dc9ffab6682a1ceb21e286 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 02:37:59 +0000
+Subject: [PATCH] Rehearsed: the demo district used again after its way back
+ (DEMO-WAY-BACK-REUSE)
+
+The end mark undone after both purges, the writer run again, a teacher and a trainee signing in,
+and the way back a second time. Nothing broke. The two plan sentences that said this was not
+rehearsed now say it was. Test and documents only. Applies on top of DEMO-WAY-BACK-WORDING.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnzBbgpLyDMHRyvoYh
+---
+ docs/plans/2026-12-13-demo-district-design.md |  2 +-
+ ...26-12-19-people-writer-and-its-way-back.md |  2 +-
+ .../demoPeopleWayBack.test.mjs                | 52 ++++++++++++++++++-
+ 3 files changed, 53 insertions(+), 3 deletions(-)
+
+diff --git a/docs/plans/2026-12-13-demo-district-design.md b/docs/plans/2026-12-13-demo-district-design.md
+index e597c6520..50b09781e 100644
+--- a/docs/plans/2026-12-13-demo-district-design.md
++++ b/docs/plans/2026-12-13-demo-district-design.md
+@@ -74,7 +74,7 @@ Training fills the district with junk. A reset is the district-scoped purge plus
+ 1. **The students and the teacher content** (made-up students, those a trainee made, classes, assignments, answer keys and settings): mark it ended, export, verify, `purge-district-data.mjs`.
+    - The demo record carries `retention.purgeAfterEndDays: 0` (Q121, written when the record is created), so there is no wait.
+    - Every safety the real purge has stays in place. The export of made-up data is cheap and proves the same path.
+-2. **The sign-in accounts and stored files:** `purge-district-accounts.mjs`, for the demo district only (Q123). Then the end mark's undo, back to active; it only re-opens an empty district, and using it after a purge has **not** been rehearsed.
++2. **The sign-in accounts and stored files:** `purge-district-accounts.mjs`, for the demo district only (Q123). Then the end mark's undo, back to active; it only re-opens an empty district (rehearsed on the emulators, `demoPeopleWayBack.test.mjs`, steps 6 and 7).
+ 3. **Reseed** (section 1).
+ 
+ **What is kept:** the district's record and its settings.
+diff --git a/docs/plans/2026-12-19-people-writer-and-its-way-back.md b/docs/plans/2026-12-19-people-writer-and-its-way-back.md
+index bf8b4711d..f07870706 100644
+--- a/docs/plans/2026-12-19-people-writer-and-its-way-back.md
++++ b/docs/plans/2026-12-19-people-writer-and-its-way-back.md
+@@ -99,7 +99,7 @@ node scripts/purge-district-accounts.mjs --district mathmaster-demo --export <ne
+ 
+ ## Afterwards
+ 
+-- **What is left:** `districts/mathmaster-demo` (status `ended`) and its settings. No tool deletes them, by design: the district stays known as ended. The end mark's undo is "before any purge", so bringing the demo district back after a purge has **not** been rehearsed.
++- **What is left:** `districts/mathmaster-demo` (status `ended`) and its settings. No tool deletes them, by design: the district stays known as ended. The end mark's undo is written for a mark made by mistake; after a purge it only re-opens the empty district. **Rehearsed 2026-12-22:** the undo after both purges, the writer again, a teacher and a trainee signing in, and the way back a second time (`demoPeopleWayBack.test.mjs`, steps 6 and 7).
+ - **The audit entries** that named the demo teachers' addresses and the made-up students are gone: the purge deleted them with the district.
+ - **Keep the four directories** (receipt, export, certificate, accounts certificate) with the operator's notes. Delete the export only when the owner says so.
+ 
+diff --git a/tests/integration/demoPeopleWriter/demoPeopleWayBack.test.mjs b/tests/integration/demoPeopleWriter/demoPeopleWayBack.test.mjs
+index 8fb090e40..69a5fcdcb 100644
+--- a/tests/integration/demoPeopleWriter/demoPeopleWayBack.test.mjs
++++ b/tests/integration/demoPeopleWriter/demoPeopleWayBack.test.mjs
+@@ -275,7 +275,9 @@ test('2. mark the demo district ended today: its people are refused from then on
+   const back = await recordOf(DEMO);
+   assert.deepEqual([back.status, back.endedAt ?? null, back.retention.purgeAfterEndDays], ['active', null, 0]);
+   S.endedAt = today;
+-  S.markLine = mark(today).run.stdout.trim().split('\n')[0];
++  const again = mark(today);
++  S.markOut = again.out;
++  S.markLine = again.run.stdout.trim().split('\n')[0];
+   // The record's 0 days: with today's end, neither purge's dry run refuses.
+   const exportDir = exportOf(DEMO);
+   const dry = tool('scripts/purge-district-data.mjs', ['--district', DEMO, '--export', exportDir, '--project', PROJECT]);
+@@ -386,3 +388,51 @@ test('5. after the way back: nothing of the demo district is left but its ended
+   assert.deepEqual(firstNow, S.firstBefore, 'every record of the first district is byte for byte as it was');
+   saw('5 after', { demoLeft, firstDistrictCounts: countsOf(firstNow), accountsLeft: Object.keys(accountsNow).length });
+ });
++
++test('6. the district is used again: the end mark undone AFTER the purge, the writer run again, and a teacher and a trainee use it', async () => {
++  const undone = mark(null, ['--undo', '--receipt', receiptOf(S.markOut)]);
++  assert.match(undone.run.stdout, /UNDONE/);
++  const record = await recordOf(DEMO);
++  assert.deepEqual([record.status, record.endedAt ?? null, record.demo, record.retention.purgeAfterEndDays], ['active', null, true, 0]);
++  clearDistrictRecordCache();
++  const written = await runDemoPeople({
++    db, plan: S.plan, report: report(), switches: SWITCHES, browserCarriesDistrict: true, firstDistrict: FIRST,
++    serverTime: FieldValue.serverTimestamp(), operator: 'Rehearsal Operator', tool: { name: 'rehearsal' }, outDir: newDirectory('writer'), execute: true,
++  });
++  assert.equal(written.written, true);
++  clearDistrictRecordCache();
++  const classId = S.plan.batches[0].docs.find((doc) => doc.kind === 'class').path.split('/')[1];
++  const teacher = await signedIn({ label: 'demo-teacher-again', email: `one@${DOMAIN}` });
++  assert.deepEqual([teacher.role?.role, teacher.claims[DISTRICT_FIELD]], ['teacher', DEMO], JSON.stringify(teacher.role));
++  const { code } = await teacher.call('issueClassJoinCode', { classId });
++  // The same spare id as before, with a new PIN: nothing of the old one is left to refuse it.
++  const trainee = browser('trainee-again');
++  const answer = await trainee.call('studentSignIn', { studentId: S.spare, passcode: '7351', classCode: code });
++  await signInWithCustomToken(trainee.auth, answer.token);
++  const accountsNow = await accounts();
++  S.demoAccounts = Object.keys(accountsNow).filter((uid) => !Object.hasOwn(S.accountsBefore, uid)).sort();
++  assert.equal(S.demoAccounts.length, 2, `the training teacher's account and the trainee's: ${S.demoAccounts}`);
++  const firstNow = Object.fromEntries(Object.entries(await everything()).filter(([docPath, entry]) => !isDemoDoc(docPath, entry)).map(([docPath, entry]) => [docPath, entry.text]));
++  assert.deepEqual(firstNow, S.firstBefore, 'and nothing of the first district changed');
++  saw('6 used again', { demoAccounts: S.demoAccounts.length });
++});
++
++test('7. the way back a second time: as complete as the first', async () => {
++  mark(endedAt(0));
++  const exportDir = exportOf(DEMO);
++  const purged = tool('scripts/purge-district-data.mjs', ['--district', DEMO, '--export', exportDir, '--execute', '--project', PROJECT,
++    '--i-understand-this-deletes', '--operator', 'Rehearsal Operator', '--out', newOut('certificate-again')]);
++  assert.equal(purged.status, 0, printed(purged));
++  const accountArgs = ['--district', DEMO, '--export', exportDir, '--execute', '--project', PROJECT, '--bucket', `${PROJECT}.appspot.com`,
++    '--i-understand-this-deletes', '--delete-sign-in-accounts-and-files', '--operator', 'Rehearsal Operator', '--out', newOut('accounts-again')];
++  const planning = tool('scripts/purge-district-accounts.mjs', accountArgs);
++  assert.equal(planning.status, 0, printed(planning));
++  const accountsPurged = tool('scripts/purge-district-accounts.mjs', [...accountArgs, '--plan', /--plan ([0-9a-f]{64})/.exec(planning.stdout)[1]]);
++  assert.equal(accountsPurged.status, 0, printed(accountsPurged));
++  const all = await everything();
++  assert.deepEqual(Object.keys(all).filter((docPath) => isDemoDoc(docPath, all[docPath]) && !docPath.startsWith(`districts/${DEMO}`)), []);
++  assert.deepEqual(await accounts(), S.accountsBefore, 'every sign-in account of the first district is exactly as it was, and no other is left');
++  const firstNow = Object.fromEntries(Object.entries(all).filter(([docPath, entry]) => !isDemoDoc(docPath, entry)).map(([docPath, entry]) => [docPath, entry.text]));
++  assert.deepEqual(firstNow, S.firstBefore, 'every record of the first district is byte for byte as it was');
++  saw('7 way back again', { purgeLine: purged.stdout.trim().split('\n')[0], accountsLine: accountsPurged.stdout.trim().split('\n')[0] });
++});
+-- 
+2.43.0
+

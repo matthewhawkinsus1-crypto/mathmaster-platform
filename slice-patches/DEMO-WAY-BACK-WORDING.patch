@@ -1,0 +1,179 @@
+From 8691375de8b6fc89b444e88208fe9a9b8035e80d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 02:23:23 +0000
+Subject: [PATCH] The demo district's way back, as written where main still
+ said otherwise (DEMO-WAY-BACK-WORDING)
+
+purge-students refuses the demo district, and since DEMO-ZERO-DAY-WAIT its record waits 0 days.
+The writer's header and three plan pages now say so; a test pins the way back the receipt prints.
+No behaviour change. Applies on top of DEMO-ZERO-DAY-WAIT.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnzBbgpLyDMHRyvoYh
+---
+ docs/plans/2026-12-13-demo-district-design.md | 22 +++++++------------
+ .../2026-12-17-demo-people-writer-design.md   | 12 +++++-----
+ ...26-12-19-people-writer-and-its-way-back.md | 16 +++++---------
+ scripts/write-demo-people.mjs                 |  5 +++--
+ tests/platform/demoPeopleWriter.test.mjs      |  6 +++++
+ 5 files changed, 28 insertions(+), 33 deletions(-)
+
+diff --git a/docs/plans/2026-12-13-demo-district-design.md b/docs/plans/2026-12-13-demo-district-design.md
+index c8da8c112..e597c6520 100644
+--- a/docs/plans/2026-12-13-demo-district-design.md
++++ b/docs/plans/2026-12-13-demo-district-design.md
+@@ -69,23 +69,17 @@ Two readers use it:
+ 
+ Training fills the district with junk. A reset is the district-scoped purge plus a reseed, each with its own dry run.
+ 
+-1. **The students:** `purge-students.mjs --district <demo> --delete-kept-records`.
+-   - This covers the made-up students, every student a trainee made, and every student id a trainee signed in with.
+-   - Permanent deletion removes each student's `studentCredentials` record (`functions/accountsFunctions.js:2926`). So every PIN a trainee chose is cleared with everything else, and the reseeded students again have no credential.
+-   - Their work, sign-ins and Live Challenge records (in the deletion stages) all go.
+-2. **The teacher content:** classes, assignments, answer keys and settings.
+-   - No tool today removes them short of `purge-district-data.mjs`. That tool needs the record "ended", its retention period passed, and an export.
+-   - **The design:** the demo record carries `retention.purgeAfterEndDays: 0`. The reset is then:
+-     1. mark it ended;
+-     2. export;
+-     3. purge;
+-     4. the end mark's undo, back to "setup".
++**Corrected 2026-12-22.** One run of the district's way back removes everything; `purge-students.mjs` refuses the demo district, which is not in the program's own list.
++
++1. **The students and the teacher content** (made-up students, those a trainee made, classes, assignments, answer keys and settings): mark it ended, export, verify, `purge-district-data.mjs`.
++   - The demo record carries `retention.purgeAfterEndDays: 0` (Q121, written when the record is created), so there is no wait.
+    - Every safety the real purge has stays in place. The export of made-up data is cheap and proves the same path.
++2. **The sign-in accounts and stored files:** `purge-district-accounts.mjs`, for the demo district only (Q123). Then the end mark's undo, back to active; it only re-opens an empty district, and using it after a purge has **not** been rehearsed.
+ 3. **Reseed** (section 1).
+ 
+-**What is kept:** the training teachers' sign-in accounts. `purge-district-accounts.mjs` is not run for staff.
+-- Their staff records go with the purge.
+-- The seeder writes them again from a private list of training teachers (0600, never in the repository) that the owner keeps.
++**What is kept:** the district's record and its settings.
++- **Changed with the correction:** the accounts purge takes the training teachers' accounts it can prove, with the students'; this design had kept them. Each teacher gets an account again at their next Google sign-in.
++- The seeder writes the training teachers' staff records again from a private list (0600, never in the repository) that the owner keeps.
+ - **Said plainly:** whatever a training teacher made goes at every reset.
+ 
+ **What goes:** everything else, including the students' accounts and every PIN chosen since the last reset.
+diff --git a/docs/plans/2026-12-17-demo-people-writer-design.md b/docs/plans/2026-12-17-demo-people-writer-design.md
+index 8e8f13f81..f3646150c 100644
+--- a/docs/plans/2026-12-17-demo-people-writer-design.md
++++ b/docs/plans/2026-12-17-demo-people-writer-design.md
+@@ -116,16 +116,14 @@ There is no undo of its own. That keeps the tool from having a delete path, whic
+ 
+ | What it wrote | Removed by | What that needs |
+ |---|---|---|
+-| Students' rows, aliases, and everything a trainee made as a student (work, sign-ins, the PIN they chose, Live Challenge records) | `scripts/purge-students.mjs --district <demo>`: plan, `--execute --plan <sha> --i-understand-this-deletes`, then `--verify` | `--managed-export` names an export of the project, as for any purge. For a demo reset that is a full managed export each time: **heavy**. See the question below |
+-| Staff records and classes (and everything the training teachers made: assignments, answer keys) | `scripts/mark-district-ended.mjs`, then `scripts/export-district-data.mjs`, then `scripts/purge-district-data.mjs` (`--i-understand-this-deletes`), then the end mark's undo back to active | The demo record carries `retention.purgeAfterEndDays: 0` (the demo design, section 2). **Never rehearsed as a sequence** |
++| Students' rows, aliases, and everything a trainee made as a student (work, sign-ins, the PIN they chose, Live Challenge records) | **Corrected 2026-12-22:** the district's data purge, with the staff records and classes (the next row). `scripts/purge-students.mjs` refuses `mathmaster-demo`, which is not in the program's own list | No managed export: the district's own export is the copy |
++| Staff records and classes (and everything the training teachers made: assignments, answer keys) | `scripts/mark-district-ended.mjs`, then `scripts/export-district-data.mjs`, `scripts/verify-district-export.mjs`, `scripts/purge-district-data.mjs` (`--i-understand-this-deletes`) | The demo record carries `retention.purgeAfterEndDays: 0` (Q121), so no wait. Rehearsed (`demoPeopleWayBack.test.mjs`) |
+ | Audit entries | **Corrected (W5).** Each student's entry has `target: <id>` and `details` with the first and last name. `purge-students` counts them as kept records and keeps them unless `--delete-kept-records` is typed. `purge-district-data` deletes them with everything else of the district. So before the data purge they name the made-up students, and after it they are gone. Harmless for made-up names | Nothing more |
+ | **Stopping one training teacher** (W5) | **The first district's administrator cannot.** `setTeacherAccess` stamps with `{ stored: existing }` and refuses a record of another district, and this tool is create-only. The only ways: suspend that teacher's Google account on the demo domain (whoever holds the demo domain, the owner by section 5), or purge the whole demo district. Until the district has its own administrator (the roles plan), that is the way | The demo domain's console |
+ | Writes between the end mark and the purge (W5) | With `refuseInactiveDistrict` off, "ended" does not stop the demo's teachers writing between the export and the purge, so the purge may take records the export does not hold. For made-up people that is acceptable; with `refuseInactiveDistrict` on (the page's R7, D3), it does not arise | Nothing |
+-| The training teachers' sign-in accounts | Kept (the demo design, section 2) | `purge-district-accounts.mjs` exists, but whether it is ever run is the owner's open decision |
++| The training teachers' sign-in accounts, and the trainees' | **Corrected 2026-12-22:** `scripts/purge-district-accounts.mjs`, after the data purge, allowed for the demo district only (Q123) | The operator steps: [the people writer and its way back](2026-12-19-people-writer-and-its-way-back.md) |
+ 
+-**Question for the owner (through the lead).** `purge-students.mjs` asks for a managed export before every run. For a district of made-up people, a full export of the whole database before each demo reset is cost without purpose. A demo-only exemption would be a change to an audited tool.
+-
+-**Recommended:** no change now. Until the reset is designed, purge the demo's students rarely (between training rounds, not between demos).
++**Closed 2026-12-22.** The question asked here, about the managed export `purge-students.mjs` requires, does not arise: that tool refuses the demo district.
+ 
+ ---
+ 
+@@ -161,7 +159,7 @@ There is no undo of its own. That keeps the tool from having a delete path, whic
+    - they issue a class code;
+    - a spare student signs in with the id and the code, chooses a PIN, and carries the demo district;
+    - a first-district teacher's `listClasses` does not show the demo class.
+-8. **The undo:** `purge-students.mjs --district <demo>` removes the students, and `--verify` passes. The end mark, export and data purge remove the classes and staff records. The first district is unchanged.
++8. **The undo** (corrected 2026-12-22): the end mark, export, verify and `purge-district-data.mjs` remove the students, classes and staff records, and `purge-district-accounts.mjs` removes the sign-in accounts. The first district is unchanged.
+ 9. **The receipt** contains none of the plan's emails, ids or names.
+ 
+ **Mutations, each seen red, then restored:**
+diff --git a/docs/plans/2026-12-19-people-writer-and-its-way-back.md b/docs/plans/2026-12-19-people-writer-and-its-way-back.md
+index 4032ee2d5..bf8b4711d 100644
+--- a/docs/plans/2026-12-19-people-writer-and-its-way-back.md
++++ b/docs/plans/2026-12-19-people-writer-and-its-way-back.md
+@@ -27,7 +27,7 @@ Checked red by mutation: with the accounts purge skipped, or with a demo staff r
+ - **Use the commit the deployed functions run, with a clean checkout.** The writer refuses anything else at `--execute` (its guard 16).
+ - **Every `--out` is a new, private directory outside the repository.** Keep every receipt and certificate: they are the record of what was done.
+ - **The demo district's people are refused from the moment of the end mark.** That needs `refuseInactiveDistrict` on (R7). The record is cached for about a minute per server.
+-- **The accounts purge (step 4) is the owner's open decision 4** (`docs/commercial/data-export-and-deletion.md`). For a district of made-up people it is needed, or the training accounts stay. Ask for his yes for this district before step 4.
++- **The accounts purge (step 4) is allowed for the demo district only** (the owner's answer to Q123, 2026-12-22). For a district of made-up people it is needed, or the training accounts stay. For any other district it remains his open decision 4 (`docs/commercial/data-export-and-deletion.md`).
+ 
+ `<p>` below is the project. Type it out; there is no default.
+ 
+@@ -42,12 +42,8 @@ node scripts/mark-district-ended.mjs --project <p> --district mathmaster-demo --
+ - **Dry run:** prints `status active -> ended`, `endedAt (none) -> <day>` and `PLAN FINGERPRINT: <16 hex>`. It writes nothing.
+ - **Receipt:** `<new-dir-1>/district-end-receipt.json` and `.md`.
+ - **The district's line:** `MARKED ENDED: "mathmaster-demo". status active -> ended; endedAt (none) -> <day>.`
+-- **The day matters, and it is the owner's decision.** The demo record carries the default retention, 30 days. A profile file cannot set it, and no tool shortens it: the design's 0 days cannot be reached. The purge refuses until `<day>` + 30 days. The two ways:
+-  - **(a) Wait 30 days.** Mark it with today's date, and run steps 2 to 4 on or after the day the dry run of step 3 allows. The people are refused in the meantime.
+-    `node scripts/mark-district-ended.mjs --project <p> --district mathmaster-demo --ended-at <today, YYYY-MM-DD>` (then the `--execute` form above)
+-  - **(b) An explicit earlier end day.** Mark it with a day at least 31 days back, and run steps 2 to 4 the same day. The record then states that end day, which is not the day the demo really ended; the receipt says who typed it.
+-    `node scripts/mark-district-ended.mjs --project <p> --district mathmaster-demo --ended-at <a day 31 or more days ago, YYYY-MM-DD>` (then the `--execute` form above)
+-  - The rehearsal measured (a)'s refusal, then did (b).
++- **The day:** type the day the demo really ended. The demo record carries `retention.purgeAfterEndDays: 0`, written when the record is created, for `mathmaster-demo` only; so steps 2 to 4 can run the same day. A profile file cannot set it, and every other district waits 30 days. **Changed 2026-12-22 (Q121).**
++  - **A demo record written before that change carries 30,** and no tool changes a record once written. Only for such a record: mark it with a day at least 31 days back (the owner's yes, Q122), and note on the kept certificate that the stated end day is not the true one.
+ - **Undo of a mistaken mark (before any purge only):** the same command with `--undo --receipt <new-dir-1>/district-end-receipt.json` in place of `--ended-at`; dry run, then `--execute`. Rehearsed: the record goes back to `active`, with no `endedAt`.
+ 
+ ## Step 2: export the district, then check the export
+@@ -74,14 +70,14 @@ node scripts/purge-district-data.mjs --district mathmaster-demo --export <new-di
+ ```
+ 
+ - **Dry run:** reads the export's files and, with `--project`, the district's record (one document, nothing written). It prints `Would DELETE <n> records in <m> collections`, then the two records it keeps (`districts/mathmaster-demo` and its `settings/policy`).
+-- **Always type `--project` on the dry run.** With it, the dry run checks the record exactly as `--execute` does (ended, when, retention passed) and says `AS THINGS STAND IT WOULD REFUSE` where the real run would. Measured with today's end day: the dry run said `The retention period has not passed`, and so did `--execute` (`REFUSED. Nothing was deleted.`). Without `--project` it says `THE DISTRICT'S RECORD WAS NOT READ`. (This is the first commit of the separate patch PURGE-DRY-RUN; before it, the dry run never read the record and passed where `--execute` refused.)
++- **Always type `--project` on the dry run.** With it, the dry run checks the record exactly as `--execute` does (ended, when, retention passed) and says `AS THINGS STAND IT WOULD REFUSE` where the real run would. Measured on a record that waits 30 days, with today's end day: the dry run said `The retention period has not passed`, and so did `--execute` (`REFUSED. Nothing was deleted.`). Without `--project` it says `THE DISTRICT'S RECORD WAS NOT READ`. (This is the first commit of the separate patch PURGE-DRY-RUN; before it, the dry run never read the record and passed where `--execute` refused.)
+ - **Still checked only by `--execute`:** that the database holds exactly what the export holds. A changed database is refused there.
+ - **If the database changed since the export:** export again (step 2) and purge with the new export. A cut-off run is finished by the same command with `--resume`.
+ - **Certificate:** `<new-dir-3>/deletion-certificate.md` and `.json`.
+ - **The district's line:** `Deleted <n> records of district "mathmaster-demo" from project "<p>".` In the rehearsal, 25 records.
+ - **If it says `NOT COMPLETE`, stop.** Some record of the district is still there, and the certificate lists it.
+ 
+-## Step 4: purge the district's sign-in accounts (on the owner's yes)
++## Step 4: purge the district's sign-in accounts (demo district only, Q123)
+ 
+ ```
+ node scripts/purge-district-accounts.mjs --district mathmaster-demo --export <new-dir-2> --project <p>
+@@ -90,7 +86,7 @@ node scripts/purge-district-accounts.mjs --district mathmaster-demo --export <ne
+ # review <new-dir-4>/account-purge-plan.json, then the same command with: --plan <sha256>
+ ```
+ 
+-- **Dry run:** says how many people and assignments the export proves are the district's. With `--project` it also reads the district's record (one document; no sign-in account or file, nothing written) and checks it as `--execute` does, so it says `AS THINGS STAND IT WOULD REFUSE` before the retention period has passed (measured with today's end day). Without `--project` it says `THE DISTRICT'S RECORD WAS NOT READ`. (The second commit of PURGE-DRY-RUN.)
++- **Dry run:** says how many people and assignments the export proves are the district's. With `--project` it also reads the district's record (one document; no sign-in account or file, nothing written) and checks it as `--execute` does, so it says `AS THINGS STAND IT WOULD REFUSE` before the retention period has passed (measured on a record that waits 30 days, with today's end day). Without `--project` it says `THE DISTRICT'S RECORD WAS NOT READ`. (The second commit of PURGE-DRY-RUN.)
+ - **The first `--execute` deletes nothing.** It prints `PLAN WRITTEN. Nothing was deleted.` and the sha256, and writes the exact list to `account-purge-plan.json`.
+ - **Read the list before the second run.** In the rehearsal it was exactly the training teacher's account and the trainee's (`student:<id>`), and nothing of the first district's.
+ - **The second run** deletes only that list, unchanged. A cut-off run is finished with `--resume`.
+diff --git a/scripts/write-demo-people.mjs b/scripts/write-demo-people.mjs
+index 35ee95dc9..63046c938 100644
+--- a/scripts/write-demo-people.mjs
++++ b/scripts/write-demo-people.mjs
+@@ -24,8 +24,9 @@
+  * the deployed functions run, with nothing uncommitted (the purge tool's check: guard 7 judges this checkout's switches).
+  * The input file and --out must be private and outside the repository.
+  *
+- * Its way back is the existing tools': purge-students --district mathmaster-demo for the students; the end
+- * mark, export and purge-district-data for classes and staff records. It has no undo of its own.
++ * Its way back is the existing tools': the end mark, export and purge-district-data for the students, classes and
++ * staff records, then purge-district-accounts for the sign-in accounts (not purge-students, which refuses a district
++ * outside the program's list). The demo record waits 0 days. The writer has no undo of its own.
+  */
+ import './lib/operatorLoadGuard.mjs';
+ import fs from 'node:fs';
+diff --git a/tests/platform/demoPeopleWriter.test.mjs b/tests/platform/demoPeopleWriter.test.mjs
+index 05b48b324..1bc2414d1 100644
+--- a/tests/platform/demoPeopleWriter.test.mjs
++++ b/tests/platform/demoPeopleWriter.test.mjs
+@@ -238,6 +238,12 @@ test('the receipt names nobody: no email, no id, no name (guard 14)', () => {
+   for (const name of [...DEMO_FIRST_NAMES, ...DEMO_LAST_NAMES]) assert.equal(receipt.includes(`"${name}`), false, name);
+ });
+ 
++test('the receipt\'s note names the way back that works on the demo district', () => {
++  const { note } = receiptOf({ plan: planOf(), journal: { committed: [0, 1], startedAt: 's', finishedAt: 'f' }, outcome: 'written', operator: 'O', tool: {} });
++  assert.match(note, /end mark, export and purge-district-data for the students, classes and staff records, then purge-district-accounts/);
++  assert.doesNotMatch(note, /purge-students/);
++});
++
+ test('a profile file marks a demo district only with demo: true, and every other record is unchanged by the mark', () => {
+   const file = { id: 'district-z', name: 'Z', shortName: 'Z', state: 'Texas' };
+   assert.match(readDistrictProfileFile(JSON.stringify({ ...file, demo: false })).problems.join(' '), /demo, when given, must be true/);
+-- 
+2.43.0
+
