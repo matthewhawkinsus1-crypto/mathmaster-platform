@@ -30,16 +30,21 @@ const statedValues = (question, mode, work) => (work.method === 'byEquation' ? {
   })),
 } : null);
 
+// A check prints each equation's right side; the left side is typed.
+const printedRightSides = (verification) => (verification && typeof verification === 'object' ? Object.fromEntries(
+  Object.entries(verification).map(([equation, sides]) => [equation, { right: sides?.right }]),
+) : null);
+
 export default declareTool({
   contractVersion: 1,
   // A route, a check whose right sides are printed, and counts of presses are
   // no answer; the values, points and choices beside them are.
   blank: {
     ignore: [
-      'id', 'dimension', 'method', 'verification', 'visible', 'outcomesWithheld', 'modelingSent', 'technologyUsed',
+      'id', 'dimension', 'method', 'visible', 'outcomesWithheld', 'modelingSent', 'technologyUsed',
       'boundaryAttempts', 'styleAttempts', 'shadeAttempts',
     ],
-    opening: statedValues,
+    opening: (question, mode, work) => ({ ...statedValues(question, mode, work), verification: printedRightSides(work.verification) }),
   },
   defaultMode: 'linear',
   resolveMode: (question) => resolveSystemsWorkspaceMode(question),

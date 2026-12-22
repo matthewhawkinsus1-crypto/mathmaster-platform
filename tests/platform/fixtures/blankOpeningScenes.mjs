@@ -14,6 +14,7 @@ const dataLab = (mode, points, extra = {}) => ({ id: `dataModelingLab-${mode}`, 
 const spatial = { type: 'systemsWorkspace', equations: ['x + y + z = 6', 'x - y + z = 2', '2x + y - z = 1'], variables: ['x', 'y', 'z'] };
 
 export const BLANK_OPENING_SCENES = Object.freeze([
+  { id: 'relationMapping-fields', type: 'relationMapping', pairs: [[1, 4], [2, 5]], ask: [], answerFields: [{ id: 'inputs', label: 'How many inputs?', answer: '2' }, { id: 'kind', label: 'What kind of relation?', answer: 'function' }] },
   dataLab('lineFit', LINE_DATA), dataLab('linearFit', LINE_DATA),
   dataLab('linearFitPrediction', LINE_DATA, { predictionX: 7 }),
   dataLab('quadraticFit', CURVE_DATA), dataLab('quadraticFitPrediction', CURVE_DATA, { predictionX: 5 }),

@@ -135,6 +135,66 @@ test('GENERATED: work recorded from real edits is never called blank while it ho
   assert.ok(held > 240, `${held} recorded answers were held against the rule`);
 });
 
+/*
+ * One answer at a time: each top-level key of a real answer, set alone on the
+ * untouched screen's work. The GRADER says whether that key held an answer (a
+ * part it now reads as finished, or a higher mark), so a rule that ignores a
+ * key the student fills fails here whatever its declaration claims.
+ */
+const NO_ANSWER_ALONE = Object.freeze({
+  'systemsWorkspace.technologyUsed': 'the calculator was opened; nothing it shows was entered',
+  'inverseCompositionLab.equation': 'the line moves only by a step, and the steps beside it are empty here',
+});
+test('GENERATED: each answer kept alone is still an answer', async () => {
+  const fieldsAnswered = { fieldAnswers: { inputs: '2', kind: 'function' } };
+  const records = { ...recorded, 'relationMapping-fields': [fieldsAnswered] };
+  const finished = (grading) => (grading?.parts || []).filter((part) => part.isComplete).length;
+  const wrong = [];
+  const tools = new Set();
+  const excused = new Set();
+  let kept = 0;
+  for (const scene of allScenes()) {
+    const declaration = await declarationOf(scene);
+    const untouched = (await renderer.open(scene)).works[0];
+    if (!untouched) continue;
+    const opening = gradeToolWork({ toolId: scene.type, question: scene, work: untouched });
+    for (const record of records[scene.id] || []) {
+      const work = (await renderer.open(scene, { record })).works.at(-1);
+      for (const key of Object.keys(work || {})) {
+        const alone = { ...untouched, [key]: work[key] };
+        const grading = gradeToolWork({ toolId: scene.type, question: scene, work: alone });
+        if (!grading?.graded || !(finished(grading) > finished(opening) || grading.score > (opening?.score || 0))) continue;
+        kept += 1;
+        tools.add(scene.type);
+        if (!toolWorkIsBlank(declaration, scene, alone)) continue;
+        if (NO_ANSWER_ALONE[`${scene.type}.${key}`]) excused.add(`${scene.type}.${key}`);
+        else wrong.push(`${scene.id}.${key}: ${JSON.stringify(work[key]).slice(0, 160)}`);
+      }
+    }
+  }
+  assert.deepEqual(wrong, [], 'the rule ignores a key that holds a student\'s answer');
+  assert.deepEqual([...excused].sort(), Object.keys(NO_ANSWER_ALONE).sort(), 'an exception nothing needs is removed');
+  assert.ok(kept > 150 && tools.size > 18 && tools.has('relationMapping'), `${kept} answers across ${tools.size} tools were held against the rule`);
+});
+
+test('Mapping Diagram: an analysis field is an answer, right or half right, with nothing else asked or everything else empty', () => {
+  const answerFields = [{ id: 'inputs', label: 'How many inputs?', answer: '2' }, { id: 'kind', label: 'What kind?', answer: 'function' }];
+  const empty = { plottedPoints: [], arrows: [], domainText: '', rangeText: '', domain: [], range: [], isFunction: '' };
+  const fields = (inputs, kind) => [{ id: 'inputs', value: inputs }, { id: 'kind', value: kind }];
+  for (const [extra, values, score] of [[{ ask: [] }, ['2', 'function'], 1], [{ ask: [] }, ['2', ''], 0.5], [{}, ['2', 'function'], null]]) {
+    const question = { type: 'relationMapping', questionId: 'map', prompt: 'Read the map.', pairs: [[1, 4], [2, 5]], answerFields, ...extra };
+    const response = buildToolResponse({ toolId: 'relationMapping', mode: 'default', work: { ...empty, fields: fields(...values) } });
+    const grading = gradeServerResponse({ question, response });
+    assert.equal(grading.blank, undefined);
+    if (score === null) assert.ok(grading.score > 0 && grading.score < 1); else assert.equal(grading.score, score);
+    const built = attempt(question, response);
+    assert.notEqual(built.blank, true);
+    assert.equal(built.record.totalAttempts, 1);
+    const untouched = buildToolResponse({ toolId: 'relationMapping', mode: 'default', work: { ...empty, fields: fields('', ' ') } });
+    assert.equal(attempt(question, untouched).blank, true);
+  }
+});
+
 test('a new tool cannot be declared without saying what blank means for it', () => {
   const base = { defaultMode: 'a', modes: { a: SHARED } };
   assert.throws(() => declareTool(base), /needs `blank`/);
