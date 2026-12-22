@@ -52,6 +52,18 @@ Base `c874fbe1d87fd1da27a9a654b16f88f609092950`, tree `1fb6268768d277e16d63d7d7a
 
 The full gates ran once, on the finished stack, as ordered: the cuts in between have their ledger checks only.
 
+**The five delta mutants, all re-run on this base** (the finished stack; both suites green unmutated first: 23 of 23, and 8 of 8 on the emulator; the file restored after): **5 of 5 red.**
+
+| Mutant | Red test | What it printed |
+| --- | --- | --- |
+| The role read from the envelope as sent | caller test 6 | a flag is stored: actual `true`, expected `undefined` |
+| A finished record stamped | caller test 7; record test 22 (source pin) | actual `isMathematicallyIndependent: false`, `solverSupportUsed: true`; expected `true` and no flag. Source pin: 2 stamps, expected 1 |
+| The hold carrying the ignored-flag note | emulator test 7 | "nothing is logged for a held item": one `solver-support-flag-ignored`, reason `malformed`, expected `[]` |
+| The hold skipped when the flag is present | emulator test 7 | actual `accepted`, expected `needs-review` |
+| The role check removed | emulator test 8 | actual `accepted`, expected `needs-review` |
+
+**The lead's rulings (22 Dec, 14:39 UTC):** the lead rebuilt all seven trees and they match. The stack applies unchanged over S1-GOAL-NEEDS-EVIDENCE. Slice 1's row stays in 1b. The chain stays seven cuts, 1b opening after slice 1; no single-row variant. The goal-list pin is kept.
+
 ## THE AUDIT ON THE d65260fb CHAIN, AND WHAT IT OWES (lanes lead, 22 Dec, 00:04 to 04:54 UTC; received at 04:58)
 
 **Verdicts:** slices 0, 1, 2, 3a and 4 are TAKE. 3b is TAKE WITH A DELTA. 1b is TAKE WITH ONE CHANGE.
@@ -979,6 +991,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-22 14:41 UTC: all five delta mutants re-run on `c874fbe1`, 5 of 5 red (first section). HOLDING for the lead's audit; slice 5 parked, nothing opened.
 - 2026-12-22 14:38 UTC: DELIVERED. The re-stack on `c874fbe1` has every gate green (first section) and is reported to the lead. HOLDING: slice 5 parked, nothing opened.
 - 2026-12-22 13:42 UTC: the chain is re-stacked on main `c874fbe1` and published (first section). Full gates are running on the finished stack. To resume: read the gates' results, write them in that section, report to the lead.
 - 2026-12-22 08:30 UTC: the lead's 05:15 and 05:34 items are done. (a) The note is corrected: the check against the delta's parent exits 1, and my loop had printed git's exit code. (b) #866's two rows are restored; how they were dropped is in the audit section, with the rule for the re-stack. The delta is re-cut as NOT A CUT (3 commits, `1ea12728`). The q13 graph rule is in the plan (refuses 2; count 16). HOLDING for the re-stack base.
