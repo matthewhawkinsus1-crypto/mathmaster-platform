@@ -205,6 +205,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 10:50 UTC on 2026-12-22: **`main` IS `dc3ce3280282`** (#887 merged; tree `c16a9d13e985`); #888 open (answer-key form check)
+
+- Lanes: new work is cut on `dc3ce3280282`. #887 touched only the demo and district-end operator tools, their tests and five pages.
+- Owed by me now that #887 is on `main`: the demo lane's text A and B into the spine pages, and Q138's three consequences into the emptying steps.
+- Next in line after #888: Q148 (sign-in after mark), then goal setting as three (Q149).
+
 ### State, 10:45 UTC on 2026-12-22: the first six legal research files are here; three more reviews in; the owner's answers
 
 - **Legal research, copied byte for byte** from `claude/lane-legal-research` `8fecff617` into `docs/commercial/legal-research/`: questions 1, 2, 3, 8, 11, 12, `sources-log.md`, `wording-changes.md`. By the lane's count 94 statements VERIFIED, 3 SECONDARY, 3 FROM MEMORY NOT VERIFIED; 76 block quotes matched by script; no citator reached, so later history of cases is mostly unchecked. Read by me so far: its summary and the Q138 passage in file 12 only. It is research, not legal advice. Ten questions and a README follow.
