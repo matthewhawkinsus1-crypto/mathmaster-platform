@@ -1,0 +1,377 @@
+diff --git a/functions/liveChallengeFunctions.js b/functions/liveChallengeFunctions.js
+index 1f4b0a7..af165b0 100644
+--- a/functions/liveChallengeFunctions.js
++++ b/functions/liveChallengeFunctions.js
+@@ -3654,12 +3654,26 @@ exports.ensureLiveChallengeFinalStandings = onCall(withCallerDistrict("ensureLiv
+     const invite = await db.collection(LIVE_CHALLENGE_INVITES).doc(studentId).get();
+     if (!invite.exists || invite.data()?.roomId !== roomId) throw new HttpsError("permission-denied", "This Live Challenge was not assigned to you.");
+   }
++  // One line in the log for each step of a screen's repair, so real classes
++  // can say whether a screen ever misses its final: counts, nothing about the
++  // student (shared/liveChallengeFinalRepairCount.mjs). The read is the
++  // screen's own step; its report writes nothing.
++  const repairCount = await import("./shared/liveChallengeFinalRepairCount.mjs");
++  const role = studentId ? "student" : "teacher";
++  if (repairCount.isFinalRepairReadReport(request.data)) {
++    logger.info(repairCount.FINAL_REPAIR_LOG, repairCount.finalRepairCount({ roomId, role, step: repairCount.FINAL_REPAIR_STEP.READ, applied: request.data?.applied }));
++    return { counted: true };
++  }
++  const counted = (result) => {
++    logger.info(repairCount.FINAL_REPAIR_LOG, repairCount.finalRepairCount({ roomId, role, step: repairCount.FINAL_REPAIR_STEP.ASKED, result }));
++    return result;
++  };
+   const engine = await liveChallengeEngine();
+   const { standings, playerSummary } = engine;
+   const roomSnapshot = await roomRef.get();
+   if (!roomSnapshot.exists) throw new HttpsError("not-found", "That Live Challenge no longer exists.");
+   const room = roomSnapshot.data() || {};
+-  if (!["finished", "cancelled"].includes(room.status)) return { ensured: false, reason: "not-finished" };
++  if (!["finished", "cancelled"].includes(room.status)) return counted({ ensured: false, reason: "not-finished" });
+   const ref = standingsProjectionRef(roomRef, standings);
+   const finalIsCurrent = (snapshot) => snapshot.exists
+     && snapshot.data()?.kind === standings.PROJECTION_KIND.FINAL
+@@ -3668,13 +3682,13 @@ exports.ensureLiveChallengeFinalStandings = onCall(withCallerDistrict("ensureLiv
+   const summaryRef = studentId && room.status === "finished" ? liveChallengePlayerSummaryRef(roomRef, engine, studentId) : null;
+   const summaryIsCurrent = (snapshot) => !snapshot || Boolean(playerSummary.summaryFinal(snapshot.exists ? snapshot.data() : null, { roomId }));
+   const [existing, existingSummary] = await Promise.all([ref.get(), summaryRef ? summaryRef.get() : Promise.resolve(null)]);
+-  if (finalIsCurrent(existing) && summaryIsCurrent(existingSummary)) return { ensured: true, existing: true };
++  if (finalIsCurrent(existing) && summaryIsCurrent(existingSummary)) return counted({ ensured: true, existing: true });
+   const resultSnapshot = await db.collection(LIVE_CHALLENGE_MATCH_RESULTS).doc(roomId).get();
+-  if (!resultSnapshot.exists) return { ensured: false, reason: "no-result" };
++  if (!resultSnapshot.exists) return counted({ ensured: false, reason: "no-result" });
+   const result = resultSnapshot.data() || {};
+   const resultStandings = Array.isArray(result.standings) ? result.standings : [];
+   const districtStamp = await districtStampFor(request.auth);
+-  return db.runTransaction(async (transaction) => {
++  return counted(await db.runTransaction(async (transaction) => {
+     const [latest, latestSummary] = await Promise.all([transaction.get(ref), summaryRef ? transaction.get(summaryRef) : Promise.resolve(null)]);
+     const projectionDone = finalIsCurrent(latest);
+     const summariesDone = summaryIsCurrent(latestSummary);
+@@ -3692,7 +3706,7 @@ exports.ensureLiveChallengeFinalStandings = onCall(withCallerDistrict("ensureLiv
+     // Every player's own final place, from the same standings, in one commit.
+     if (!summariesDone) writeLiveChallengeFinalSummaries(transaction, { districtStamp, engine, roomRef, standings: resultStandings, status: room.status });
+     return written ? { ensured: true, repaired: true } : { ensured: false, reason: "unbuildable" };
+-  });
++  }));
+ }));
+ 
+ /**
+diff --git a/functions/shared/liveChallengeFinalRepairCount.mjs b/functions/shared/liveChallengeFinalRepairCount.mjs
+new file mode 100644
+index 0000000..c8b98b9
+--- /dev/null
++++ b/functions/shared/liveChallengeFinalRepairCount.mjs
+@@ -0,0 +1,48 @@
++/*
++ * COUNTING THE FINAL STANDINGS REPAIR IN REAL CLASSES.
++ *
++ * A student's screen that hears a match finish and has no final standings
++ * repairs itself in two steps (src/platform/liveChallenge/challengeFinalRepair.js).
++ * Whether that ever happens outside the launch certification was not known
++ * (docs/handoffs/lanes/ci-repair.md, sections 4 and 5). Each step is one line
++ * in the Functions log, built here:
++ *
++ *   asked  the screen called ensureLiveChallengeFinalStandings. `outcome`
++ *          "existing" is the lost delivery: the server already held the final
++ *          and the screen did not. "repaired": the final was missing or old
++ *          and was rebuilt. The rest are the call's other answers.
++ *   read   the screen then read the final from the server; `applied` says
++ *          whether it got one and showed it.
++ *
++ * A COUNT, NOT A RECORD. The line holds the room, which the operations lines
++ * beside it already hold (liveChallenge.serverFinish), the step, who asked
++ * (a student's screen or the teacher's) and how it went. Nothing else: no
++ * student, no class, no name, no score, no place. Every field is built here
++ * from a fixed vocabulary, so nothing the browser sends can add one.
++ */
++
++export const FINAL_REPAIR_LOG = 'liveChallenge.finalRepair';
++export const FINAL_REPAIR_STEP = Object.freeze({ ASKED: 'asked', READ: 'read' });
++export const FINAL_REPAIR_OUTCOMES = Object.freeze(['existing', 'repaired', 'not-finished', 'no-result', 'unbuildable']);
++
++/** Whether a call to ensureLiveChallengeFinalStandings is the screen's report of its read. */
++export const isFinalRepairReadReport = (data) => data?.repairStep === FINAL_REPAIR_STEP.READ;
++
++/** The log line's fields for one step. */
++export function finalRepairCount({ roomId, role, step, result, applied } = {}) {
++  const entry = {
++    roomId: String(roomId || '').slice(0, 128),
++    step: step === FINAL_REPAIR_STEP.READ ? FINAL_REPAIR_STEP.READ : FINAL_REPAIR_STEP.ASKED,
++    role: role === 'teacher' ? 'teacher' : 'student',
++  };
++  if (entry.step === FINAL_REPAIR_STEP.READ) {
++    entry.applied = applied === true;
++  } else if (result?.existing === true) {
++    entry.outcome = 'existing';
++  } else if (result?.repaired === true) {
++    entry.outcome = 'repaired';
++  } else {
++    entry.outcome = FINAL_REPAIR_OUTCOMES.includes(result?.reason) ? result.reason : 'unknown';
++  }
++  return Object.freeze(entry);
++}
+diff --git a/src/components/liveChallenge/LiveChallengeStudent.jsx b/src/components/liveChallenge/LiveChallengeStudent.jsx
+index c714799..ba19724 100644
+--- a/src/components/liveChallenge/LiveChallengeStudent.jsx
++++ b/src/components/liveChallenge/LiveChallengeStudent.jsx
+@@ -1240,6 +1240,8 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
+       readFinal: (forRoom) => readFinalStandingsFromServer(db, forRoom),
+       // Only a final snapshot is ever handed over, and a final is the last.
+       onFinal: (_forRoom, snapshot) => setProjection(snapshot),
++      // A count for the operations log, nothing about the student (challengeFinalRepair.js).
++      report: ({ roomId: forRoom, applied }) => ensureLiveChallengeFinalStandings({ roomId: forRoom, repairStep: 'read', applied }),
+     });
+     finalRepairRef.current = repair;
+     return () => {
+diff --git a/src/platform/liveChallenge/challengeFinalRepair.js b/src/platform/liveChallenge/challengeFinalRepair.js
+index 26dd8a0..7b2c7de 100644
+--- a/src/platform/liveChallenge/challengeFinalRepair.js
++++ b/src/platform/liveChallenge/challengeFinalRepair.js
+@@ -23,6 +23,12 @@
+  * Step 1 answers "already final" and writes nothing, so nothing new arrives;
+  * without step 2 the screen says "Loading your final place…" until a reload.
+  *
++ * COUNTED, so that real classes can say whether this ever happens: step 1 is
++ * a call the server sees for itself. Step 2 is not, so once the read has
++ * answered (or failed) the screen tells the server so, once: `report` with
++ * whether a final was handed over. It carries nothing about the student, and
++ * a report that fails is dropped. A normal finish reports nothing.
++ *
+  * A screen that gets its final in the meantime (`update` with missing false)
+  * stops waiting and reads nothing. Leaving the screen (`dispose`) ends every
+  * timer, and an answer that comes back after it, or for another room, is
+@@ -35,6 +41,7 @@ export const createFinalStandingsRepair = ({
+   ensure,
+   readFinal,
+   onFinal,
++  report,
+   setTimer = (callback, milliseconds) => setTimeout(callback, milliseconds),
+   clearTimer = (timer) => clearTimeout(timer),
+ } = {}) => {
+@@ -78,9 +85,14 @@ export const createFinalStandingsRepair = ({
+       read.add(room);
+       Promise.resolve()
+         .then(() => readFinal?.(room))
++        .catch(() => null)
+         .then((snapshot) => {
+-          if (snapshot && !disposed && room === roomId) onFinal?.(room, snapshot);
+-        }, () => {});
++          if (disposed) return;
++          const applied = Boolean(snapshot) && room === roomId;
++          if (applied) onFinal?.(room, snapshot);
++          Promise.resolve().then(() => report?.({ roomId: room, step: 'read', applied })).catch(() => {});
++        })
++        .catch(() => {});
+     }, FINAL_READ_AFTER_MS);
+   };
+ 
+diff --git a/tests/integration/support/liveChallengeSimStudent.mjs b/tests/integration/support/liveChallengeSimStudent.mjs
+index a2a356b..060adca 100644
+--- a/tests/integration/support/liveChallengeSimStudent.mjs
++++ b/tests/integration/support/liveChallengeSimStudent.mjs
+@@ -818,6 +818,8 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
+         deriveStandings();
+         render();
+       },
++      // As the screen: one count for the operations log after the read.
++      report: ({ roomId: forRoom, applied }) => request('ensureLiveChallengeFinalStandings', { roomId: forRoom, repairStep: 'read', applied }),
+       setTimer: (callback, milliseconds) => later(callback, milliseconds),
+       clearTimer: (timer) => { clearTimeout(timer); device.timers.delete(timer); },
+     });
+diff --git a/tests/platform/liveChallengeFinalRepairCount.test.mjs b/tests/platform/liveChallengeFinalRepairCount.test.mjs
+new file mode 100644
+index 0000000..e0b53a0
+--- /dev/null
++++ b/tests/platform/liveChallengeFinalRepairCount.test.mjs
+@@ -0,0 +1,87 @@
++/*
++ * THE FINAL STANDINGS REPAIR IS COUNTED IN THE LOG, AND ONLY COUNTED.
++ *
++ * Whether a real class's screen ever misses its final standings was not known:
++ * the launch certification sees it on its own transport, which a browser does
++ * not use (docs/handoffs/lanes/ci-repair.md, sections 4 and 5). Each step of
++ * the screen's repair is now one line in the Functions log. These pin what a
++ * line may hold (the room, the step, who asked, how it went: no student, no
++ * class, nothing the browser can add) and that the callable writes one line
++ * for every answer it gives, and nothing to Firestore for the read's report.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource } from './helpers/sourceContract.mjs';
++import { topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
++import {
++  FINAL_REPAIR_LOG, FINAL_REPAIR_OUTCOMES, FINAL_REPAIR_STEP, finalRepairCount, isFinalRepairReadReport,
++} from '../../functions/shared/liveChallengeFinalRepairCount.mjs';
++
++const server = readFileSync(new URL('../../functions/liveChallengeFunctions.js', import.meta.url), 'utf8');
++const ensure = executableSource(topLevelDeclaration(server, 'exports.ensureLiveChallengeFinalStandings'));
++
++test('asked: each answer of the call has its outcome; "existing" is the server holding a final the screen lacks', () => {
++  const line = (result, role = 'student') => finalRepairCount({ roomId: 'room-a', role, step: FINAL_REPAIR_STEP.ASKED, result });
++  assert.deepEqual(line({ ensured: true, existing: true }), { roomId: 'room-a', step: 'asked', role: 'student', outcome: 'existing' });
++  assert.deepEqual(line({ ensured: true, repaired: true }), { roomId: 'room-a', step: 'asked', role: 'student', outcome: 'repaired' });
++  for (const reason of ['not-finished', 'no-result', 'unbuildable']) assert.equal(line({ ensured: false, reason }).outcome, reason);
++  assert.equal(line({ ensured: false, reason: 'student-7 said so' }).outcome, 'unknown', 'never a free text');
++  assert.equal(line(undefined).outcome, 'unknown');
++  assert.equal(line({ ensured: true, existing: true }, 'teacher').role, 'teacher');
++  assert.equal(line({ ensured: true, existing: true }, 'admin').role, 'student', 'two roles only');
++  assert.deepEqual(FINAL_REPAIR_OUTCOMES, ['existing', 'repaired', 'not-finished', 'no-result', 'unbuildable']);
++  assert.equal(FINAL_REPAIR_LOG, 'liveChallenge.finalRepair');
++});
++
++test('read: the room, and one yes or no', () => {
++  const line = (applied) => finalRepairCount({ roomId: 'room-a', role: 'student', step: FINAL_REPAIR_STEP.READ, applied });
++  assert.deepEqual(line(true), { roomId: 'room-a', step: 'read', role: 'student', applied: true });
++  for (const not of [false, undefined, 'true', 1, { yes: true }]) assert.equal(line(not).applied, false, JSON.stringify(not));
++  assert.equal(isFinalRepairReadReport({ roomId: 'room-a', repairStep: 'read' }), true);
++  for (const data of [{ roomId: 'room-a' }, { repairStep: 'asked' }, { repairStep: 'READ' }, null, undefined]) assert.equal(isFinalRepairReadReport(data), false);
++});
++
++test('a line can hold nothing else: no student, no class, whatever is passed in', () => {
++  const noisy = {
++    roomId: 'room-a', role: 'student', studentId: 'student-1', classId: 'class-1', name: 'A Student', email: 'a@example.org', rank: 3, score: 900,
++    result: { ensured: true, existing: true, studentId: 'student-1', standings: [{ studentId: 'student-1', rank: 3 }] },
++  };
++  for (const step of [FINAL_REPAIR_STEP.ASKED, FINAL_REPAIR_STEP.READ, 'anything']) {
++    const line = finalRepairCount({ ...noisy, step, applied: true });
++    const allowed = line.step === 'read' ? ['applied', 'role', 'roomId', 'step'] : ['outcome', 'role', 'roomId', 'step'];
++    assert.deepEqual(Object.keys(line).sort(), allowed);
++    assert.doesNotMatch(JSON.stringify(line), /student-1|class-1|A Student|example|900/);
++    assert.ok(Object.isFrozen(line));
++  }
++  assert.equal(finalRepairCount({ roomId: 'r'.repeat(500), step: 'read' }).roomId.length, 128, 'a room id, not a place to put text');
++  assert.equal(finalRepairCount().roomId, '');
++});
++
++test('the callable logs one line for every answer, after it has checked who is asking', () => {
++  // Who may ask is decided first: a teacher who owns the challenge, or a student it was assigned to.
++  const checked = ensure.indexOf('This Live Challenge was not assigned to you.');
++  const firstLog = ensure.indexOf('logger.info(repairCount.FINAL_REPAIR_LOG');
++  assert.ok(checked > 0 && firstLog > checked, 'nothing is logged for a caller who was refused');
++  // Every answer of the call itself goes through `counted`: nothing is returned around it.
++  const returns = [...ensure.matchAll(/^ {2}(?:if \([^\n]*\) )?return ([^\n]*)$/gm)].map((match) => match[1]);
++  assert.equal(returns.length, 4, returns.join(' | '));
++  assert.deepEqual(returns.filter((line) => !/^counted\(/.test(line)), []);
++  // The only other answer is the read's report, which has its own line.
++  assert.equal((ensure.match(/return \{ counted: true \};/g) || []).length, 1);
++  // The transaction's own answers (existing, repaired, unbuildable) leave through the counted call around it.
++  assert.match(ensure, /^ {2}return counted\(await db\.runTransaction\(async \(transaction\) => \{$/m);
++  assert.match(ensure, /const counted = \(result\) => \{\n {4}logger\.info\(repairCount\.FINAL_REPAIR_LOG, repairCount\.finalRepairCount\(\{ roomId, role, step: repairCount\.FINAL_REPAIR_STEP\.ASKED, result \}\)\);\n {4}return result;\n {2}\};/);
++  // The line is built by the shared function alone, from the room, the role and the answer.
++  for (const call of ensure.match(/logger\.info\([^\n]*/g)) assert.match(call, /^logger\.info\(repairCount\.FINAL_REPAIR_LOG, repairCount\.finalRepairCount\(\{ roomId, role, step: repairCount\.FINAL_REPAIR_STEP\.(ASKED, result|READ, applied: request\.data\?\.applied) \}\)\);$/);
++  assert.match(ensure, /const role = studentId \? "student" : "teacher";/);
++});
++
++test('the read\'s report writes nothing: it answers before the room is even read', () => {
++  const report = ensure.indexOf('if (repairCount.isFinalRepairReadReport(request.data)) {');
++  const answered = ensure.indexOf('return { counted: true };');
++  assert.ok(report > 0 && answered > report);
++  const before = ensure.slice(0, answered);
++  assert.doesNotMatch(before, /runTransaction|\.set\(|\.update\(|\.delete\(|writeExactStandingsProjection|writeLiveChallengeFinalSummaries/);
++  assert.doesNotMatch(ensure.slice(report, answered), /await roomRef\.get\(\)|liveChallengeEngine\(\)/, 'no read of the room, no engine');
++});
+diff --git a/tests/platform/liveChallengeFinalStandingsRepair.test.mjs b/tests/platform/liveChallengeFinalStandingsRepair.test.mjs
+index c4b25f6..fcf02b1 100644
+--- a/tests/platform/liveChallengeFinalStandingsRepair.test.mjs
++++ b/tests/platform/liveChallengeFinalStandingsRepair.test.mjs
+@@ -299,6 +299,88 @@ test('the read is a query on the room\'s standings for a final snapshot, not a r
+   assert.match(readModule, /return data\?\.kind === PROJECTION_KIND\.FINAL \? data : null;/, 'only a final is handed over');
+ });
+ 
++/* ------------------------------ the count ------------------------------ */
++
++// Whether a real class ever needs the read was not known (docs/handoffs/lanes/
++// ci-repair.md). The call is counted by the server that receives it; the read
++// is the screen's own step, so the screen reports it: once, after the read,
++// with whether a final was handed over, and nothing about the student.
++const countedRepair = ({ finalOnServer = FINAL, readFinal, report } = {}) => {
++  const clock = heldClock();
++  const calls = { read: 0, onFinal: [], report: [] };
++  const repair = createFinalStandingsRepair({
++    ensure: () => Promise.resolve({ ensured: true, existing: true }),
++    readFinal: readFinal || (() => { calls.read += 1; return Promise.resolve(finalOnServer); }),
++    onFinal: (room, snapshot) => { calls.onFinal.push([room, snapshot]); },
++    report: report || ((payload) => { calls.report.push(payload); return Promise.resolve({ counted: true }); }),
++    setTimer: clock.setTimer,
++    clearTimer: clock.clearTimer,
++  });
++  return { clock, calls, repair };
++};
++
++test('the read is reported once, after it, with whether the screen got its final; a normal finish reports nothing', async () => {
++  const got = countedRepair();
++  got.repair.update({ roomId: ROOM, missing: true });
++  await got.clock.advance(FINAL_REPAIR_ASK_MS + FINAL_READ_AFTER_MS - 1);
++  assert.deepEqual(got.calls.report, [], 'asking is the server\'s to count: the screen reports nothing for it');
++  await got.clock.advance(1);
++  assert.deepEqual(got.calls.report, [{ roomId: ROOM, step: 'read', applied: true }]);
++  assert.deepEqual(got.calls.onFinal, [[ROOM, FINAL]]);
++  for (let flip = 0; flip < 3; flip += 1) {
++    got.repair.update({ roomId: ROOM, missing: false });
++    got.repair.update({ roomId: ROOM, missing: true });
++    await got.clock.advance(60_000);
++  }
++  assert.equal(got.calls.report.length, 1, 'once per room, like the read');
++
++  const none = countedRepair({ finalOnServer: null });
++  none.repair.update({ roomId: ROOM, missing: true });
++  await none.clock.advance(FINAL_REPAIR_ASK_MS + FINAL_READ_AFTER_MS);
++  assert.deepEqual(none.calls.report, [{ roomId: ROOM, step: 'read', applied: false }], 'a read that found no final is still a read');
++
++  const failed = countedRepair({ readFinal: () => Promise.reject(new Error('offline')) });
++  failed.repair.update({ roomId: ROOM, missing: true });
++  await failed.clock.advance(FINAL_REPAIR_ASK_MS + FINAL_READ_AFTER_MS);
++  assert.deepEqual(failed.calls.report, [{ roomId: ROOM, step: 'read', applied: false }], 'a read that failed is still a read');
++  assert.deepEqual(failed.calls.onFinal, []);
++
++  const normal = countedRepair();
++  normal.repair.update({ roomId: ROOM, missing: false });
++  await normal.clock.advance(60_000);
++  const early = countedRepair();
++  early.repair.update({ roomId: ROOM, missing: true });
++  await early.clock.advance(FINAL_REPAIR_ASK_MS + 1_000);
++  early.repair.update({ roomId: ROOM, missing: false });
++  await early.clock.advance(60_000);
++  assert.deepEqual([normal.calls.report, early.calls.report, early.calls.read], [[], [], 0], 'no read, no report');
++});
++
++test('the report holds the room, the step and one yes or no, and nothing else', async () => {
++  const got = countedRepair();
++  got.repair.update({ roomId: ROOM, missing: true, studentId: 'student-1', classId: 'class-1' });
++  await got.clock.advance(FINAL_REPAIR_ASK_MS + FINAL_READ_AFTER_MS);
++  assert.deepEqual(Object.keys(got.calls.report[0]).sort(), ['applied', 'roomId', 'step']);
++});
++
++test('a report that fails, or throws, changes nothing for the screen; leaving the screen sends none', async () => {
++  for (const report of [() => Promise.reject(new Error('offline')), () => { throw new Error('boom'); }]) {
++    const got = countedRepair({ report });
++    got.repair.update({ roomId: ROOM, missing: true });
++    await got.clock.advance(FINAL_REPAIR_ASK_MS + FINAL_READ_AFTER_MS);
++    assert.deepEqual(got.calls.onFinal, [[ROOM, FINAL]], 'the screen has its final');
++  }
++  // Left while the read is on its way: nothing is handed over, and nothing is reported.
++  let answer;
++  const left = countedRepair({ readFinal: () => new Promise((resolve) => { answer = resolve; }) });
++  left.repair.update({ roomId: ROOM, missing: true });
++  await left.clock.advance(FINAL_REPAIR_ASK_MS + FINAL_READ_AFTER_MS);
++  left.repair.dispose();
++  answer(FINAL);
++  await left.clock.advance(1_000);
++  assert.deepEqual([left.calls.onFinal, left.calls.report], [[], []]);
++});
++
+ /* ------------------------------ the wiring ------------------------------ */
+ 
+ test('the screen hands the repair its state on every change, and its answer becomes the standings', () => {
+@@ -307,6 +389,10 @@ test('the screen hands the repair its state on every change, and its answer beco
+   assert.match(repairEffects, /ensure: \(payload\) => ensureLiveChallengeFinalStandings\(payload\),/);
+   assert.match(repairEffects, /readFinal: \(forRoom\) => readFinalStandingsFromServer\(db, forRoom\),/);
+   assert.match(repairEffects, /onFinal: \(_forRoom, snapshot\) => setProjection\(snapshot\),/);
++  // The count: the same callable, told it is the read's report. The room and one yes or no.
++  assert.match(repairEffects, /report: \(\{ roomId: forRoom, applied \}\) => ensureLiveChallengeFinalStandings\(\{ roomId: forRoom, repairStep: 'read', applied \}\),/);
++  // The simulated student of the launch certifications sends the same report, so they run it against the emulator.
++  assert.match(executableSource(read('tests/integration/support/liveChallengeSimStudent.mjs')), /report: \(\{ roomId: forRoom, applied \}\) => request\('ensureLiveChallengeFinalStandings', \{ roomId: forRoom, repairStep: 'read', applied \}\),/);
+   assert.match(repairEffects, /return \(\) => \{\n {6}repair\.dispose\(\);/, 'leaving the screen ends the repair');
+   // finalMissing is the condition it always was: finished, both listeners heard, and no final.
+   assert.match(executableSource(student), /const finalMissing = room\?\.status === 'finished' && projectionFresh && summaryFresh\n {4}&& \(standings\?\.kind !== PROJECTION_KIND\.FINAL \|\| \(selfRow\?\.joined === true && !ownFinal\)\);/);

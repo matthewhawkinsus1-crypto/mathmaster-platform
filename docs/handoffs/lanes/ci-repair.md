@@ -242,8 +242,9 @@ Nothing is written to the player's record: the existing launch milestones are fo
 player's own document, which is per-student, so they were not used.
 
 **First-load bytes.** The screen's change is in `challengeFinalRepair.js` and the two lines that
-wire it in `LiveChallengeStudent.jsx`. The figure is measured in the patch's page, by building
-with and without it (`npm run budget:exact`).
+wire it in `LiveChallengeStudent.jsx`. Measured by building with and without the patch
+(`npm run budget:exact`): first load 0 bytes added; the lazy challenge chunk grows 0.06 kB gzip.
+`slice-patches/final-repair-count.md` has the figures and one caveat about renamed files.
 
 **What changes for a student.** Nothing visible. A screen that needed the read makes one more
 small call afterwards; if that call fails it is dropped, and the screen is unaffected.
@@ -253,3 +254,8 @@ with what the read found, and never on a normal finish or after the screen is le
 line's fields from a pure function, with a check that no other field can appear; the callable's
 wiring read from its source; the simulated student sends the same report, so the launch
 certifications exercise it against the emulator in CI.
+
+**The patch.** `slice-patches/final-repair-count.patch`, on main `3c11bfcef`; its `.md` beside it
+has the tree after, the sha256 and the checks. Both launch certifications pass with it on the
+Firestore emulator, and the Live Challenge one prints the two new lines for the final it
+withholds. It counts nothing in real classes until Functions are deployed.
