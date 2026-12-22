@@ -43,3 +43,11 @@ Every hunk of this lane is box **b**: behind that switch, or a new file that onl
 - All of it is reached only through the switched loader. Checked again by the two-build comparison.
 - In a browser with the switch on: `tests/browser/planeSpaceFit.mjs`.
 - Recorded against PLANE-SPACE-3-TURN's last commit.
+
+## PLANE-SPACE-5-TEACHER: review before assigning, and View Student Work
+
+- Three files that are always loaded gain a switched line each: `authoringIntentV5Core.js` (a lesson question's `planeSpace` block is read, in two places), `assignmentV5PreflightModel.js` (the Plane Space check joins Pre-Flight), `responseInspectorView.mjs` (View Student Work reads the work as equations and moves). Each is inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)`, so an off build folds it away with its imports.
+- New files reached only through those lines: `planeSpacePreflight.js`, `planeSpaceView.mjs`.
+- `planeSpaceMath.mjs` reads a question's planes named A, B, C (the form Firestore can store) as well as listed; `PlaneSpace.jsx` and its CSS gain the teacher's note; the loader's sample question uses the named form. All behind the switched loader.
+- Off is proved two ways: `tests/platform/planeSpaceTeacherSideOff.test.mjs` (a lesson with the block compiles, stores and passes Pre-Flight exactly as the same lesson without it), and the two-build comparison (783 files, no difference from main).
+- Recorded against PLANE-SPACE-4-FIT's last commit.
