@@ -1,3 +1,6 @@
 [
-{"key":"c8d3b331c2e62d73","at":"+2999,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Corrections refuses a blank"}
+{"key":"2d86e50f82b45e58","at":"+977","box":"b","what":"TEST-BLANK-IS-UNANSWERED (docs/plans/switch-ledger/notes/blank-submit.md): behind TEST_BLANK_ANSWER_SWITCHES.useToolRule, off as shipped; a draft save and a recorded answer also ask savedWorkIsAnswer, true at once while the switch is off"},
+{"key":"78b8c205b2754ab0","at":"+858,2","box":"b","what":"TEST-BLANK-IS-UNANSWERED (docs/plans/switch-ledger/notes/blank-submit.md): behind TEST_BLANK_ANSWER_SWITCHES.useToolRule, off as shipped; a draft save and a recorded answer also ask savedWorkIsAnswer, true at once while the switch is off"},
+{"key":"c8d3b331c2e62d73","at":"+2999,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Corrections refuses a blank"},
+{"key":"d988e765978c99dd","at":"+878","box":"b","what":"TEST-BLANK-IS-UNANSWERED (docs/plans/switch-ledger/notes/blank-submit.md): behind TEST_BLANK_ANSWER_SWITCHES.useToolRule, off as shipped; a draft save and a recorded answer also ask savedWorkIsAnswer, true at once while the switch is off"}
 ]

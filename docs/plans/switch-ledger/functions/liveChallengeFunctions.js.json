@@ -1,4 +1,5 @@
 [
-{"key":"ec53de5a5c6f88bd","at":"+1440,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Live Challenge refuses a blank"},
-{"key":"ec53de5a5c6f88bd#2","at":"+4076,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Live Challenge refuses a blank"}
+{"key":"093e3424c7190588","at":"+1441,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/blank-submit.md): a response with nothing in it is refused and spends no try"},
+{"key":"093e3424c7190588#2","at":"+4077,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/blank-submit.md): a response with nothing in it is refused and spends no try"},
+{"key":"c49d3fd4e5582d59","at":"+17","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/blank-submit.md): a response with nothing in it is refused and spends no try"}
 ]
