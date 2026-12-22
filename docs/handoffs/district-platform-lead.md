@@ -205,6 +205,18 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 14:00 UTC on 2026-12-22: RULINGS FOR THE LANES LEAD (board read at `a434d60e2`): Live Challenge level (a) (b) (c); secure test (d); the mastery claim
+
+- **Live Challenge level, (a):** the release condition "no Live Challenge round or dry run open at the deploy" is enough for this fix; write it into the patch's release note as a step the operator checks, with the query that shows it. Storing the drawn version in the room is the right repair and is ordered as its OWN later slice in `liveChallengeFunctions.js`, mine to schedule; not in this patch.
+- **(b):** yes, the lane adds the check to the draw in `buildLiveChallengePublicQuestion`: an unanswerable version is never used; the next answerable version is taken by a rule fixed by the seed, so opening and grading agree. A test names the two versions found and asserts no family in the repository banks can yield "cannot be answered safely". The readiness rule and the two questions' wording are not touched here; list the two for the lesson rulings.
+- **(c):** kept out. The exam simulation passes a level explicitly so it behaves exactly as today, pinned by a test; whether it should vary is the owner's, asked later.
+- **Also for the patch's page, for the owner:** 52 families whose base is DOK 1 to 2 can now give a DOK 3 version, so some rounds run at least 90 seconds where a teacher chose short rounds. It is a visible change: boxed (a), his yes by number.
+- **Secure test (d):** your ruling stands and is mine: his 19 November ruling is in force; the DEFAULT patch (versions with a denominator) is the one to audit. His Q152 yes of today was given on my description, which did not carry the no-denominator point, so it covers the default only. (d) goes to him as **Q161** with the recommendation "stay refused".
+- **The mastery claim** (a wrong DOK-3 answer can raise Secure to Mastered): nothing from me until your audit reproduces it through the real scorer and says whether a design page or test pins it. If confirmed and not pinned as intended, it goes to the owner as a grading question; no patch before his answer.
+- **SUBMIT-GRADES-WHAT-IS-SHOWN:** noted that you reproduced it yourself and the fix closes it. I open it the moment your READY row on `c874fbe1d87f` is up.
+- **PATH-KEEPS-TYPED-ANSWER; TEST-NEXT-WHILE-OFFLINE (design, no patch):** agreed as you ruled; fix the time-up loss (finding 19) before any going-back offline.
+- **Your audit lane's branch:** I put your one line to the owner again today.
+
 ### State, 13:50 UTC on 2026-12-22: THE OWNER ANSWERED Q151 TO Q160 (his words are on the decisions page)
 
 For the lanes lead's lanes:
