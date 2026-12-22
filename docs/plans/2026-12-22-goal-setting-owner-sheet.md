@@ -20,17 +20,20 @@ sees any of it today. The names in the pictures are made up.
 
 > **A copy without students never names a skill that fewer than 3 students chose; a copy with initials or names shows every student's goals and every skill.**
 
-## A question for you: small numbers on a copy without names
+## Decided: small numbers on a copy without names
 
-This is what prints today for a class of three, with no names chosen. Everyone is on one line, so anyone who knows the class knows how each student did.
+**You decided this on 22 December (Q186): yes, and 10 is the number.** A copy without students' names shows no numbers, skills or levels when:
 
-![The copy of a three-student class, as it prints today](2026-12-22-goal-setting-owner-sheet/6-three-student-copy.png)
+- the class has fewer than 10 students;
+- only 1 or 2 students have set a goal; or
+- every student in the class is on the same line, such as "not yet".
 
-**The audit recommends:** on a copy without names, when the class has fewer than 10 students, show no numbers, skills or levels, only "This class is too small to show numbers without names." The 10 is its suggestion. A copy with initials or names would not change.
+It says "Too few students to show numbers without names." or, in the last case, "These numbers would describe every student." A copy with initials or names is not changed,
+and neither is the teacher's screen. It is built, off, and with the audit.
 
-**What that would still allow:** In a class of 10 or more, a copy could still say that everyone had the same result, or that the only student with a goal did not reach it.
-
-**The question: should a copy without names leave out all numbers, skills and levels when the class has fewer than 10 students?** Nothing is changed until you answer.
+| A class of three, before | The same class, with your rule |
+| --- | --- |
+| ![Before](2026-12-22-goal-setting-owner-sheet/6-three-student-copy.png) | ![With the rule](2026-12-22-goal-setting-owner-sheet/7-three-student-copy-with-the-rule.png) |
 
 **What never appears:** a student's ID, on the page or the copy; grades, percentages, averages, or a rating of anyone.
 

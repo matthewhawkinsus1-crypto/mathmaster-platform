@@ -10,6 +10,8 @@ What moved: `E3-old-to-new.diff`. Figures lower down for the earlier E3 (`673eca
 
 **`E3-HARNESS-FAKE.patch`,** tests only, after E3 and E2-NEW-VIEW-CHECK (sha256 161172293d790d48cbba41e40271054decf8dad0aa010bb45b50b60fefb66958): a made-up class for the teacher's page in a demo, and a check through the new teacher view.
 
+**`E3-SMALL-NUMBERS.patch`** (Q186), on E3: sha256 291ee72946ba43f5bf3469d53be10bd337cdb15ba7c77119c722951a18a7006b, tree `5cff323a945b38d0fe4467948487213545506fee`.
+
 ## E1 and E2, re-stacked (current)
 
 **Order:** S1c, then S1-GOAL-NEEDS-EVIDENCE (`e50fcb67…`, tree `e78c529ecc00…`), then E1, then E2. These replace the earlier cuts.

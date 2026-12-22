@@ -11,6 +11,42 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-22 17:46 UTC: E3-SMALL-NUMBERS delivered (the owner's Q186)
+
+**The owner decided** (relayed by the lanes lead): yes, and 10 is the number. Own patch on top of E3; E3's file is untouched. Off. Not for main before Friday 8 January 2027.
+
+| `slice-patches/evidence/E3-SMALL-NUMBERS.patch`, sha256 `291ee72946ba43f5bf3469d53be10bd337cdb15ba7c77119c722951a18a7006b` | Tree |
+| --- | --- |
+| On E3 (`4b040760129e`), head `2c7f22ab3c55bdfaf247219c261210c24da35f45` | `5cff323a945b38d0fe4467948487213545506fee` |
+| On main `4d3a1e29f206`, after fix, note, E1, E2, E3 (`64a9519f4a571e48927b56ef71f74e9368daa0dd`) | `885d921ec6b3695d0f49330ef398313e4f1ed780` |
+| and then E2-NEW-VIEW-CHECK and E3-HARNESS-FAKE | `e332aaa9b486186cb2c91209bc282d61700ceb5f` |
+
+The fix and its note give the lanes lead's trees on that main (`a5a653b77652`, `d06d63e71420`).
+
+**The rule,** in `printedCopy()`, the only product code changed. On a copy without students: fewer than 10 in the class, or 1 or 2 with a goal, says "Too few students to show numbers without names."; every student of the class on one line says
+"These numbers would describe every student." Then there are no numbers, skills, levels or limit lines. With initials or names, and on the screen, nothing changes.
+**Existing checks:** E3's made-up class had five students and now has ten, so what those tests asked is unchanged, but for the outcomes the rule itself changes (named in the notes).
+
+| Run | Exit | Result |
+| --- | --- | --- |
+| goal platform tests, with the ledger, profile and font-size tests | 0 | 201 of 201 (5 new) |
+| mutants of the rule | | 19, all red. One lived at first (past 500 goals); a test was added |
+| page check; journey on the emulator | 0; 0 | 28 of 28; 12 of 12 |
+| E3-HARNESS-FAKE's check on main with the stack: the class of 12 with 10 goals keeps its numbers | 0 | 28 of 28 |
+| ledger, `--base` E3; lint | 0; 0 | 6 hunks, all (b) |
+| build off and on; build:firebase; first-load budget off and on | 0 | within baseline, baseline untouched |
+| first load, off | | all 783 files identical to E3's |
+| first load, on, by content | | 0 files differ on all three pages; raw gzip +4, +18, +22, from file names only |
+
+The whole platform suite and the rules suites were not run.
+
+**For the audit, choices made and what is left:**
+1. **"Every student" is read as every student in the class,** as in the audit's earlier words. So 24 students with a goal out of 25, all "not yet", still prints "24 not yet". Counting only students with a goal would close that, but would also blank most copies in a goal's first three
+   weeks, when all are "still running". This lane's suggestion: leave "still running" out if it is widened.
+2. **One skill can still say the same thing.** In a class of 10 or more, "A.3C (3 students)", "3 Developing" gives the level of all three. The rule does not cover a skill.
+3. **The dates stay.** With no first date chosen, they start on the day the first goal was set.
+4. **The teacher is not told on the screen** that a copy without names will have no numbers; they see it when they print.
+
 ## 2026-12-22 16:14 UTC: E3-HARNESS-FAKE delivered: a demo can show the teacher's goals page
 
 Tests only, asked for by the lanes lead. **Nothing under `src/` or `functions/`:** one new file and an addition to `goalFunctions.js`, which comes from E2-NEW-VIEW-CHECK, so **that patch goes on first**.

@@ -1,0 +1,297 @@
+diff --git a/docs/plans/switch-ledger/notes/goal-setting-build.md b/docs/plans/switch-ledger/notes/goal-setting-build.md
+index 1fd08711247896a4a6f972e4940a9ec52352a30f..92d442d54213999701c0f1e1072906e3faddcbe0 100644
+--- a/docs/plans/switch-ledger/notes/goal-setting-build.md
++++ b/docs/plans/switch-ledger/notes/goal-setting-build.md
+@@ -470,3 +470,43 @@ Each mutant alone, and the tests it turned red (`goalEvidencePage.test.mjs`, `st
+ | A level no longer on record hidden | a level the history no longer keeps, and each limit, is said plainly |
+ | A combined goal has no words | with initials or names chosen, the copy has those and still never a st |
+ | The page modules not marked | built with goals off, the Standards dashboard is exactly what it is wi |
++
++
++## E3-SMALL-NUMBERS: small numbers on a printed copy without students (the owner's Q186)
++
++`printedCopy()` in `goalEvidenceModel.js` and nothing else of the product. A copy without students has no numbers, skills or levels, and one sentence
++instead, when:
++
++- the class has fewer than 10 students, or only 1 or 2 students have set a goal: "Too few students to show numbers without names.";
++- every student of the class is on the same one of the four lines, "still running" included: "These numbers would describe every student."
++
++Its limit lines go too, as each says what is missing from numbers that are not there. The title, the dates, both "not a rating" lines, the teacher's
++own notes and the T-TESS line stay. A copy with initials or names, and the screen, are as they were. A class of 10 or more where nobody set a goal
++says "0 set a goal". Past 500 goals the copy says so, as before.
++
++E3's tests and its browser check had a class of five, so their class now has ten: five more with no goal. What they asked for is the same, but for
++three things the rule changes: the copy of the check's class of two, the journey's class of one, and the page's "10 students in the class".
++
++Each mutant alone, and the tests it turned red (`goalEvidencePage.test.mjs`):
++
++| Mutant | Tests it turned red |
++| --- | --- |
++| Class floor 9 | a copy without students has no numbers, skills or levels for a class o; nor when every student of a class of 10 or more is on the same line, w |
++| Class floor 11 | on a copy without students, a skill fewer than 3 chose has no entry, l; a copy without students has no numbers, skills or levels for a class o; nor when every student of a class of 10 or more is on the same line, w; no assignment is described with "I"; a My Path recommendation of the t |
++| Class size not asked | a copy without students has no numbers, skills or levels for a class o; nor when every student of a class of 10 or more is on the same line, w |
++| Goals floor at 2 | nor when only 1 or 2 students set a goal, however large the class; 3 h |
++| Goals floor at 4 | on a copy without students, a skill fewer than 3 chose has no entry, l; nor when only 1 or 2 students set a goal, however large the class; 3 h |
++| Goals not asked | nor when only 1 or 2 students set a goal, however large the class; 3 h |
++| No goals counted as few | nor when only 1 or 2 students set a goal, however large the class; 3 h |
++| Same line not asked | nor when every student of a class of 10 or more is on the same line, w |
++| Reached left out | nor when every student of a class of 10 or more is on the same line, w |
++| Moved up left out | nor when every student of a class of 10 or more is on the same line, w |
++| Not yet left out | nor when every student of a class of 10 or more is on the same line, w |
++| Running left out | nor when every student of a class of 10 or more is on the same line, w |
++| The two sentences swapped | nor when every student of a class of 10 or more is on the same line, w |
++| Names copies ruled too | a copy with initials or names is not changed by any of the three |
++| Skills left on | a copy without students has no numbers, skills or levels for a class o; nor when only 1 or 2 students set a goal, however large the class; 3 h; nor when every student of a class of 10 or more is on the same line, w |
++| Totals left on | a copy without students has no numbers, skills or levels for a class o; nor when only 1 or 2 students set a goal, however large the class; 3 h; nor when every student of a class of 10 or more is on the same line, w |
++| Counts left on | a copy without students has no numbers, skills or levels for a class o; nor when only 1 or 2 students set a goal, however large the class; 3 h; nor when every student of a class of 10 or more is on the same line, w |
++| Limits left on | a copy without students has no numbers, skills or levels for a class o |
++| Past the 500 limit | past the 500-goal limit the copy says that, as before, and not that th |
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/goalEvidenceModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/goalEvidenceModel.js.json
+index 24a39e4726c4a508f035e1afb38c53a15c5d53e9..42edf51842cd2cc62271470421e8eb0f69e73f56 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/goalEvidenceModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/goalEvidenceModel.js.json
+@@ -1,3 +1,9 @@
+ [
+-{"key":"d22591c11afd5acb","at":"+1,126 (added)","box":"b","what":"E3's words and what a printed copy holds: imported only by the page and its fold; in no built file with the switch off"}
++{"key":"128dea8f14d73ca1","at":"+32,4","box":"b","what":"E3-SMALL-NUMBERS (the owner's Q186): what a printed copy without students leaves out for a small group; imported only by the page and its fold, in no built file with the switch off"},
++{"key":"8606e8e8b97fec41","at":"+10,2","box":"b","what":"E3-SMALL-NUMBERS (the owner's Q186): what a printed copy without students leaves out for a small group; imported only by the page and its fold, in no built file with the switch off"},
++{"key":"9829ea7addd57b99","at":"+139,2","box":"b","what":"E3-SMALL-NUMBERS (the owner's Q186): what a printed copy without students leaves out for a small group; imported only by the page and its fold, in no built file with the switch off"},
++{"key":"c25672fe38644049","at":"+132,2","box":"b","what":"E3-SMALL-NUMBERS (the owner's Q186): what a printed copy without students leaves out for a small group; imported only by the page and its fold, in no built file with the switch off"},
++{"key":"d22591c11afd5acb","at":"+1,126 (added)","box":"b","what":"E3's words and what a printed copy holds: imported only by the page and its fold; in no built file with the switch off"},
++{"key":"d4060f1af2b602cf","at":"+125,2","box":"b","what":"E3-SMALL-NUMBERS (the owner's Q186): what a printed copy without students leaves out for a small group; imported only by the page and its fold, in no built file with the switch off"},
++{"key":"fc434037b9bbf6cb","at":"+109,12","box":"b","what":"E3-SMALL-NUMBERS (the owner's Q186): what a printed copy without students leaves out for a small group; imported only by the page and its fold, in no built file with the switch off"}
+ ]
+diff --git a/src/platform/teacher/goalEvidenceModel.js b/src/platform/teacher/goalEvidenceModel.js
+index 66168ef199182b433496f422b2f4b01da9269928..c5b231f2b27ec6c6a95e4304e380e0bfb4474d37 100644
+--- a/src/platform/teacher/goalEvidenceModel.js
++++ b/src/platform/teacher/goalEvidenceModel.js
+@@ -7,7 +7,8 @@
+  *
+  * THE COPY IS BUILT, NOT HIDDEN (printedCopy). It holds only what the teacher chose for it, so there is nothing on it
+  * for a print style, or the browser's own Print, to let through: no student unless chosen, never a student's id (it can
+- * be a district number), and on a copy without students no skill fewer than three chose.
++ * be a district number), on a copy without students no skill fewer than three chose, and no numbers, skills or levels at
++ * all where they would say how each student did (copyWithoutNumbers).
+  *
+  * Fetched later, never in a first load, goals on or off (studentGoalPanelFirstLoad.test.mjs). Pure: no React, no network.
+  */
+@@ -28,6 +29,10 @@ const COPY_NOTES = Object.freeze(['Unpublished assignments are not listed.', PAG
+ export const NO_NAME = 'No name on file';
+ /** On a copy without students, a skill needs this many students to have an entry of its own (the owner's Q140, item 2). */
+ const COPY_FLOOR = 3;
++/** On a copy without students, the class needs this many before it has numbers (the owner's Q186). */
++const COPY_CLASS_FLOOR = 10;
++export const TOO_FEW_STUDENTS = 'Too few students to show numbers without names.';
++export const EVERY_STUDENT_ON_ONE_LINE = 'These numbers would describe every student.';
+ 
+ export const INCLUDE_CHOICES = Object.freeze([['no', 'No'], ['initials', 'Initials'], ['names', 'Names']]);
+ 
+@@ -101,24 +106,38 @@ export const limitLines = ({ limits = {}, undatedClassWork = false } = {}) => [
+   undatedClassWork ? 'An assignment on one of these skills has no date on record, so it is not listed.' : null,
+ ].filter(Boolean);
+ 
++/**
++ * WHY A COPY WITHOUT STUDENTS HAS NO NUMBERS, SKILLS OR LEVELS, in the words it says instead; null when it has them (the
++ * owner's Q186). A reader who knows the class would know who each number is: a class under 10, only 1 or 2 students with
++ * a goal, or every student of the class on the same one of the four lines.
++ */
++export const copyWithoutNumbers = ({ studentsInClass, totals }) => {
++  if (!totals) return null;
++  if (studentsInClass < COPY_CLASS_FLOOR || (totals.students > 0 && totals.students < COPY_FLOOR)) return TOO_FEW_STUDENTS;
++  const lines = [totals.reached, totals.movedUp, totals.notYet, totals.running];
++  return lines.includes(studentsInClass) ? EVERY_STUDENT_ON_ONE_LINE : null;
++};
++
+ /** Everything on a printed copy. `include`: 'no' (always the starting choice), 'initials' or 'names'. */
+ export const printedCopy = (report, { classLabel, include = 'no', notes = '' }) => {
+   const yearOf = report.dates.to;
+   const withStudents = include === 'initials' || include === 'names';
+-  const skills = report.skills || [];
++  const noNumbers = withStudents ? null : copyWithoutNumbers(report);
++  const skills = noNumbers ? [] : report.skills || [];
+   const shown = withStudents ? skills : skills.filter((skill) => skill.students >= COPY_FLOOR);
+   return {
+     title: `Goals: ${classLabel}`,
+     dates: datesLine(report.dates),
+     notARating: NOT_A_RATING,
+-    counts: report.totals ? countsLine(report) : null,
+-    totals: report.totals ? totalLines(report.totals) : [],
++    counts: noNumbers || (report.totals ? countsLine(report) : null),
++    totals: report.totals && !noNumbers ? totalLines(report.totals) : [],
+     skills: shown.map((skill) => skillEntry(skill, { yearOf })),
+     // The same words for one such skill or ten: a count, a code or a level could point to one child.
+     smallSkills: shown.length < skills.length ? SMALL_SKILLS : null,
+     inOrder: shown.length ? IN_ORDER : null,
+     students: withStudents ? (report.students || []).map((row) => studentRow(row, { as: include, yearOf })) : [],
+-    limits: limitLines(report),
++    // Each says what is missing from the numbers or the class work: with neither there, nothing is.
++    limits: noNumbers ? [] : limitLines(report),
+     pageNotes: COPY_NOTES,
+     notes: String(notes).trim(),
+     evidence: EVIDENCE_LINE,
+diff --git a/tests/browser/goalEvidencePage.mjs b/tests/browser/goalEvidencePage.mjs
+index c5e281f4379dce075c7dbe3cefb81b0db5127dbb..8181b7d52ee3b354e00f08bcada52ccff4e647d1 100644
+--- a/tests/browser/goalEvidencePage.mjs
++++ b/tests/browser/goalEvidencePage.mjs
+@@ -22,6 +22,8 @@ const NOW = Date.now();
+ const TEACHER = { role: 'teacher', email: 'goals@example.test' };
+ const ROOT = { role: 'teacher', email: 'root@example.test' };
+ const PEOPLE = { c1: ['Rosa Maria Lopez', 'Dev Kapoor', 'Ana Diaz', 'Lee Park', 'Sam Osei'], c2: ['Mia Chen', 'Omar Haddad'] };
++// Classmates with no goal, so the first class has ten: the fewest whose numbers may be on a copy without students.
++const classmates = Array.from({ length: 5 }, (_, index) => ({ id: `22146${index}`, displayName: `Classmate ${'VWXYZ'[index]}`, classId: 'c1' }));
+ const students = Object.entries(PEOPLE).flatMap(([classId, names]) => names.map((displayName, index) => ({ id: `22145${classId.slice(1)}${index}`, displayName, classId })));
+ const reportFor = (classId) => {
+   const roster = students.filter((student) => student.classId === classId);
+@@ -30,7 +32,7 @@ const reportFor = (classId) => {
+     return { id: `g${student.id}`, studentId: student.id, classId, standard: index < 3 ? 'A.3C' : 'A.5A', target: 'oneLevel', start: { status: 'Developing' }, startsAt, endsAt: goalEndsAt(startsAt), status: 'active' };
+   });
+   return { success: true, classId, ...buildGoalEvidence({
+-    now: NOW, students: roster, goals, teacherEmail: TEACHER.email,
++    now: NOW, students: [...roster, ...classmates.filter((student) => student.classId === classId)], goals, teacherEmail: TEACHER.email,
+     histories: Object.fromEntries(goals.map((goal, index) => [goal.studentId, { weeks: { [goalLastWeek(goal)]: { skills: { [goal.standard]: [70, MASTERY_STATUS_CODE[index ? 'Developing' : 'Secure']] } } } }])),
+     assignments: [assignmentEvidence({ id: 'a', assignment: { title: 'Slope from tables', releaseAt: new Date(NOW - 30 * DAY).toISOString(), sections: [{ questions: [{ standards: { primary: ['A.3C'] } }, {}] }] } })],
+     recommendations: [{ studentId: roster[0].id, teacherEmail: TEACHER.email, teksCode: 'A.3C', action: 'recommend', createdAt: new Date(NOW - 20 * DAY).toISOString() }],
+@@ -67,7 +69,7 @@ try {
+ 
+   await show(TEACHER, props);
+   await button.click();
+-  await page.locator('[data-goal-evidence]').getByText('5 students in the class').waitFor();
++  await page.locator('[data-goal-evidence]').getByText('10 students in the class').waitFor();
+   const screen = await page.locator('[data-goal-evidence-page]').innerText();
+   check(has(screen, PEOPLE.c1).length === 5 && !has(screen, ids).length && !/T-TESS|%/.test(screen), 'the screen shows the class\'s students, no id, no percentage, and leaves T-TESS to the copy');
+   check(screen.includes('This page is not a rating, of a student or of a teacher.'), 'the screen says it is not a rating');
+@@ -97,7 +99,7 @@ try {
+   await page.locator('[data-goal-evidence]').getByText('2 students in the class').waitFor();
+   check(!has(await page.locator('body').innerText(), PEOPLE.c1).length, 'the second class shows none of the first\'s students');
+   copy = await printed(page);
+-  check(copy.text.includes('Other skills, fewer than 3 students each') && !/A\.3C|A\.5A|Secure|Developing/.test(copy.text), 'a copy where every skill is small names no skill and no level');
++  check(copy.text.includes('Too few students to show numbers without names.') && !/students? in the class|reached|not yet|A\.3C|A\.5A|Secure|Developing/.test(copy.text), 'a copy of a class of two has no number, no skill and no level');
+   await page.getByRole('combobox').selectOption('c1');
+   await page.getByText('Loading the goals of Period 3').waitFor();
+   check(!has(await page.locator('body').textContent(), names).length, 'while a class loads, no student is on the page or its copy');
+@@ -116,7 +118,7 @@ try {
+     const at = await openScreens(browser, screens.origin, answer, { viewport, colorScheme });
+     await at.show(TEACHER, props);
+     await at.page.getByRole('button', { name: 'Goals', exact: true }).click();
+-    await at.page.locator('[data-goal-evidence]').getByText('5 students in the class').waitFor();
++    await at.page.locator('[data-goal-evidence]').getByText('10 students in the class').waitFor();
+     const seen = await fit(at.page, '[data-goal-evidence-page]');
+     check(seen.sideways <= 0 && !seen.small.length && !seen.dim.length && !at.errors.length, `${name}: fits, 44 px, readable ${JSON.stringify(seen)}`);
+     check((await at.page.evaluate(() => document.activeElement.textContent)).startsWith('Goals'), `${name}: focus is on the page's heading`);
+diff --git a/tests/browser/goalJourney.mjs b/tests/browser/goalJourney.mjs
+index 9d6bd2ec1b591af9c2e7ff29b72bbf1025d20fe7..8f47889309e502bf1e11e3f5978345b1ba4f201b 100644
+--- a/tests/browser/goalJourney.mjs
++++ b/tests/browser/goalJourney.mjs
+@@ -97,7 +97,7 @@ try {
+   check(seen.includes('Slope from tables, opened (1 of 1 question)'), 'and the class work on it, without the question the teacher excluded');
+   check(JSON.stringify((await db.collection('studentGoals').get()).docs.map((doc) => doc.data())) === before, 'opening the page changed no goal');
+   let copy = await printed(page);
+-  check(!/Rosa|Lopez|9914501|8\.5I/.test(copy.text) && copy.text.includes('T-TESS'), 'the copy: no student, no id, and one student\'s skill is not named');
++  check(!/Rosa|Lopez|9914501|8\.5I/.test(copy.text) && copy.text.includes('T-TESS') && copy.text.includes('Too few students to show numbers without names.') && !/in the class|still running/.test(copy.text), 'the copy: no student, no id, and no numbers for a class of one');
+   await page.getByLabel('Initials').check();
+   copy = await printed(page);
+   check(copy.text.includes('R. M. L.') && !/Rosa|9914501/.test(copy.text), 'with Initials: initials only');
+diff --git a/tests/platform/goalEvidencePage.test.mjs b/tests/platform/goalEvidencePage.test.mjs
+index 84d9269a74e89256f15009f7cd8334fd7452c701..8ab28c4b05f1f12a0812b73d363b7a924fb5d291 100644
+--- a/tests/platform/goalEvidencePage.test.mjs
++++ b/tests/platform/goalEvidencePage.test.mjs
+@@ -11,7 +11,7 @@ import { assignmentEvidence, buildGoalEvidence } from '../../functions/shared/go
+ import { GOAL_STATUS, goalEndsAt, goalLastWeek } from '../../functions/shared/studentGoals.mjs';
+ import { MASTERY_STATUS_CODE } from '../../functions/shared/masteryHistory.mjs';
+ import {
+-  EVIDENCE_LINE, IN_ORDER, NOT_A_RATING, NO_NAME, SMALL_SKILLS, classWorkLine, classesOfTeacher, datesLine, initialsOf, limitLines, printedCopy, studentRow,
++  EVERY_STUDENT_ON_ONE_LINE, EVIDENCE_LINE, IN_ORDER, NOT_A_RATING, NO_NAME, SMALL_SKILLS, TOO_FEW_STUDENTS, classWorkLine, classesOfTeacher, datesLine, initialsOf, limitLines, printedCopy, studentRow,
+ } from '../../src/platform/teacher/goalEvidenceModel.js';
+ 
+ const at = (iso) => Date.parse(iso);
+@@ -26,7 +26,9 @@ const historyAt = (goal, level) => ({ weeks: { [goalLastWeek(goal)]: { skills: {
+ // Ids that look like district numbers: none may reach a copy.
+ const NAMES = { 2214501: 'Rosa Maria Lopez', 2214502: 'Dev Kapoor', 2214503: 'Ana Diaz', 2214504: 'Lee Park', 2214505: null };
+ const IDS = Object.keys(NAMES);
+-const students = IDS.map((id) => ({ id, ...(NAMES[id] ? { displayName: NAMES[id] } : {}) }));
++// Five more with no goal: ten in the class, the fewest whose numbers may be on a copy without students (Q186).
++const NO_GOAL = Array.from({ length: 5 }, (_, index) => ({ id: `221451${index}`, displayName: `Classmate ${'VWXYZ'[index]}` }));
++const students = [...IDS.map((id) => ({ id, ...(NAMES[id] ? { displayName: NAMES[id] } : {}) })), ...NO_GOAL];
+ const reportOf = ({ goals, levels = {}, ...over } = {}) => buildGoalEvidence({
+   now: NOW, dates: { to: '2027-03-06' }, students, goals, teacherEmail: TEACHER,
+   histories: Object.fromEntries(goals.map((goal) => [goal.studentId, historyAt(goal, levels[goal.studentId] || 'Developing')])), ...over,
+@@ -80,6 +82,70 @@ test('on a copy without students, a skill fewer than 3 chose has no entry, level
+   assert.equal(copyOf(reportOf({ goals: [goalOf(IDS[0]), goalOf(IDS[1]), goalOf(IDS[2])] })).smallSkills, null, 'nothing said when there are none');
+ });
+ 
++/** A class of `size`, the first `levels.length` of them with a goal on 8.5I that ended at that level (null: still running). */
++const classOf = (size, levels, over = {}) => {
++  const roster = Array.from({ length: size }, (_, index) => ({ id: `n${index}`, displayName: `Pupil ${index}` }));
++  const goals = levels.map((level, index) => goalOf(`n${index}`, level ? {} : { startsAt: NOW - 3 * 86400000 }));
++  return buildGoalEvidence({
++    now: NOW, dates: { to: '2027-03-06' }, students: roster, goals, teacherEmail: TEACHER, assignments: [SLOPE],
++    histories: Object.fromEntries(goals.map((goal, index) => [goal.studentId, historyAt(goal, levels[index] || 'Developing')])), ...over,
++  });
++};
++const D = 'Developing'; const S = 'Secure';
++/** No count, skill or level of the class: only the sentence, and the lines every copy has. */
++const assertNoNumbers = (report, sentence, words) => {
++  const copy = copyOf(report, { notes: 'mine' });
++  assert.equal(copy.counts, sentence, words);
++  assert.deepEqual([copy.totals, copy.skills, copy.smallSkills, copy.inOrder, copy.students, copy.limits], [[], [], null, null, [], []], words);
++  assert.doesNotMatch(JSON.stringify({ ...copy, title: '', dates: '' }), /\d|Developing|Secure|Mastered|Slope|reached/, words);
++  assert.deepEqual([copy.title, copy.notARating, copy.evidence, copy.notes], ['Goals: Period 3, Grade 8 Math', NOT_A_RATING, EVIDENCE_LINE, 'mine'], words);
++};
++const assertNumbers = (report, words) => {
++  const copy = copyOf(report);
++  assert.match(copy.counts, /^\d+ students in the class\. \d+ set a goal/, words);
++  assert.deepEqual([copy.totals.length, copy.skills.length], [4, 1], words);
++};
++
++test('a copy without students has no numbers, skills or levels for a class of 9; a class of 10 has them', () => {
++  assert.equal(TOO_FEW_STUDENTS, 'Too few students to show numbers without names.');
++  assertNoNumbers(classOf(9, [S, S, D, D]), TOO_FEW_STUDENTS, 'nine');
++  assertNoNumbers(classOf(9, [S, S, D, D], { assignments: [{ ...SLOPE, at: null }] }), TOO_FEW_STUDENTS, 'nine, with a limit to say');
++  assertNumbers(classOf(10, [S, S, D, D]), 'ten');
++});
++
++test('nor when only 1 or 2 students set a goal, however large the class; 3 have them, and a class with no goal says 0', () => {
++  assertNoNumbers(classOf(30, [S]), TOO_FEW_STUDENTS, 'one');
++  assertNoNumbers(classOf(30, [S, D]), TOO_FEW_STUDENTS, 'two');
++  assertNumbers(classOf(30, [S, D, D]), 'three');
++  assert.equal(copyOf(classOf(30, [])).counts, '30 students in the class. 0 set a goal in these dates.');
++});
++
++test('nor when every student of a class of 10 or more is on the same line, whichever line; one on another line, and they are there', () => {
++  assert.equal(EVERY_STUDENT_ON_ONE_LINE, 'These numbers would describe every student.');
++  const ten = (level) => Array(10).fill(level);
++  const movedUp = classOf(10, ten(S));
++  assertNoNumbers(movedUp, EVERY_STUDENT_ON_ONE_LINE, 'all reached');
++  assertNoNumbers(classOf(10, ten(D)), EVERY_STUDENT_ON_ONE_LINE, 'all not yet');
++  assertNoNumbers(classOf(10, ten(null)), EVERY_STUDENT_ON_ONE_LINE, 'all still running');
++  assertNoNumbers({ ...movedUp, totals: { students: 10, reached: 0, movedUp: 10, notYet: 0, running: 0 } }, EVERY_STUDENT_ON_ONE_LINE, 'all moved up');
++  assertNumbers(classOf(10, [...ten(D).slice(1), S]), 'nine and one');
++  assertNoNumbers(classOf(9, Array(9).fill(D)), TOO_FEW_STUDENTS, 'a small class says it is small');
++});
++
++test('past the 500-goal limit the copy says that, as before, and not that the class is small', () => {
++  const past = copyOf(classOf(9, [S, S, D], { tooMany: { goals: true } }));
++  assert.deepEqual([past.counts, past.totals, past.skills], [null, [], []]);
++  assert.match(past.limits[0], /more than 500 goals/);
++});
++
++test('a copy with initials or names is not changed by any of the three', () => {
++  for (const report of [classOf(9, [S, S, D, D]), classOf(30, [S]), classOf(10, Array(10).fill(D))]) for (const include of ['initials', 'names']) {
++    const copy = copyOf(report, { include });
++    assert.match(copy.counts, /students in the class/);
++    assert.deepEqual([copy.totals.length, copy.skills.length, copy.students.length], [4, 1, report.totals.students]);
++  }
++});
++
+ test('both "not a rating" lines and the one T-TESS line are on the copy, with the teacher\'s notes; no student is in its title', () => {
+   const copy = copyOf(full(), { include: 'names', notes: '  I regrouped them after this.  ' });
+   assert.deepEqual([copy.notARating, copy.evidence, copy.notes], [NOT_A_RATING, EVIDENCE_LINE, 'I regrouped them after this.']);
+@@ -174,7 +240,7 @@ test('the page shows the report as the server gave it, says it is not a rating,
+   const page = openPage(async (request) => { asked.push(request); return full(); });
+   await settle();
+   assert.deepEqual(asked, [{ classId: 'c1', from: null, to: null }]);
+-  for (const words of ['5 students in the class. 4 set a goal in these dates.', '1 reached their goal', '3 not yet', 'Rosa Maria Lopez', '8.7C', IN_ORDER, 'Assignments you have unpublished are not listed.']) assert.ok(page.screen.includes(words), `${words} in ${page.screen}`);
++  for (const words of ['10 students in the class. 4 set a goal in these dates.', '1 reached their goal', '3 not yet', 'Rosa Maria Lopez', '8.7C', IN_ORDER, 'Assignments you have unpublished are not listed.']) assert.ok(page.screen.includes(words), `${words} in ${page.screen}`);
+   assert.equal(page.screen.includes('T-TESS'), false);
+   assert.doesNotMatch(page.screen, PERCENT);
+   for (const id of IDS) assert.equal(page.screen.includes(id), false, 'not on the screen either');
