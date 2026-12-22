@@ -2,3 +2,7 @@
 
 - **Under `functions/seeds/pathQuestionBank/`: box (a).** Q29, the owner's yes of 20 December 2026 to the first batch of grade 6 to 8 questions. 10 questions are rewritten and 15 are new. Content only: no grader, contract, tool or switch changes. Deploying it shows a student nothing: questions are read from the stored bank, which changes only when a course Path release is published. `tests/platform/gradesSixToEightFirstBatch.test.mjs` works out every answer again and gives it to the real server grader.
 - **`src/platform/path/pathReleaseManifest.generated.js`: box (c).** The Path release identity and build time, written by `npm run release:path:build` because the bank changed. Only the administrator's release panel reads it. `tests/platform/pathReleaseV2Artifact.test.mjs` holds it to the seeds.
+
+# GRADES-6-8-DATA-DISPLAYS: the boxes
+
+- **All of it: box (b), behind `PATH_DATA_DISPLAYS`, which is false.** `functions/lib/mathPath.js` refuses a question that carries a display while it is off, and serves every other question as before. In the browser the switch is written in at build time (`vite.config.js`), so the drawing file is not built at all. `tests/platform/pathDataDisplays.test.mjs` checks both sides. The 21 questions wait in `drafts/data-displays/`.
