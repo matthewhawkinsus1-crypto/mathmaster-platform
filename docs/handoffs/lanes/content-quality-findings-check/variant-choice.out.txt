@@ -1,0 +1,2 @@
+families with two or more variants, 40 draws each: {"algebra1":{"families":90,"alwaysOneVariant":89},"algebra2":{"families":97,"alwaysOneVariant":91}}
+the one variant issued has the lowest difficulty band: {"yes":180,"no":0}

@@ -1,0 +1,295 @@
+M1 prompt "For the nonzero number 3, which statement shows the multiplicative inverse property?": key is the additive inverse in 50 of 50; an option equal to 1 is offered in 0
+M2 prompt "A class records 13 students’ commute times. Which statement best explains why the results are statistical data rather than a deterministic calculation?": key is counting sides of squares (no variability) in 46 of 46
+M3 6_7D_factor-gcf | x in place of 1x: 3(x+10) (key 3(1x+10)) | 11 of 57 draws: wrong 11
+M4 6_7C_reverse-factor | factor last: (x+11)*10 (key 10(x+11)) | 43 of 43 draws: wrong 43
+M4 6_7C_reverse-factor | factor last in brackets: (x+11)(10) (key 10(x+11)) | 43 of 43 draws: wrong 43
+M4 6_7D_factor-gcf | factor last: (3x+9)*8 (key 8(3x+9)) | 57 of 57 draws: wrong 57
+M4 6_7D_factor-gcf | factor last in brackets: (3x+9)(8) (key 8(3x+9)) | 57 of 57 draws: wrong 57
+M5 6_4C_ratio-from-total | colon: 5:11 (key 5/11) | 51 of 51 draws: wrong 51
+M5 6_4C_ratio-from-total | to: 5 to 11 (key 5/11) | 51 of 51 draws: wrong 51
+M5 6_4C_part-to-part-ratio | colon: 10:9 (key 10/9) | 54 of 54 draws: wrong 54
+M5 6_4C_part-to-part-ratio | to: 10 to 9 (key 10/9) | 54 of 54 draws: wrong 54
+M6 6_8C_rectangle-equation | x = quotient: x=28/14 (key 14x=28) | 49 of 49 draws: wrong 49
+M6 6_8C_rectangle-equation | x*a=b: x*14=28 (key 14x=28) | 49 of 49 draws: right 49
+M7 6_10A_solve-inequality | question copied: x+2>-8 (key x > -10) | 57 of 57 draws: right 57
+M8 6_2E_fraction-to-quotient | question copied: 42/3 (key 14) | 50 of 50 draws: right 50
+M8 6_3D_divide-integers | question copied: 10/-5 (key -2) | 60 of 60 draws: right 60
+M8 6_3E_decimal-division | question copied: 4.4/4 (key 1.1) | 53 of 53 draws: right 53
+M9 6_4G_fraction-to-decimal | fraction for a decimal: 35/100 (key 0.35) | 46 of 46 draws: right 46
+M9 6_4E_ratio-to-decimal | fraction for a decimal: 31/100 (key 0.31) | 43 of 43 draws: right 43
+M9 6_4E_percent-to-decimal | fraction for a decimal: 58/100 (key 0.58) | 45 of 45 draws: right 45
+M9 6_5C_equal-part-count | fraction for a decimal: 33/100 (key 0.33) | 48 of 48 draws: right 48
+M10 6_4B_unit-rate | division not carried out: 18/6 (key 3) | 44 of 44 draws: right 44
+M10 6_4B_missing-time | division not carried out: 48/6 (key 8) | 47 of 47 draws: right 47
+M10 6_4C_multiplicative-comparison | division not carried out: 24/6 (key 4) | 33 of 33 draws: right 33
+M10 6_4D_distance-rate | division not carried out: 420/6 (key 70) | 42 of 42 draws: right 42
+M10 6_4D_price-rate | division not carried out: 54/6 (key 9) | 49 of 49 draws: right 49
+M10 6_4D_work-rate | division not carried out: 36/6 (key 6) | 55 of 55 draws: right 55
+M10 6_4H_hours-minutes | division not carried out: 120/6 (key 20) | 18 of 18 draws: right 18
+M10 6_6B_find-k-from-table | division not carried out: 60/6 (key 10) | 47 of 47 draws: right 47
+M10 6_10A_geometry-perimeter | division not carried out: 54/6 (key 9) | 18 of 18 draws: right 18
+M10 7_4B_cost-per-item | division not carried out: 66/6 (key 11) | 51 of 51 draws: right 51
+M10 7_4B_speed | division not carried out: 60/6 (key 10) | 50 of 50 draws: right 50
+M10 7_4B_reverse-time | division not carried out: 72/6 (key 12) | 56 of 56 draws: right 56
+M10 7_4C_context-k | division not carried out: 72/6 (key 12) | 39 of 39 draws: right 39
+M10 7_4C_point-k | division not carried out: 12/6 (key 2) | 51 of 51 draws: right 51
+M10 7_5A_scale-factor | division not carried out: 18/6 (key 3) | 43 of 43 draws: right 43
+M11 6_4F_twenty-five-percent | reduced fraction: 3/10 (key 30/100) | 10 of 10 draws: right 10
+M11 6_4E_percent-to-fraction | reduced fraction: 17/25 (key 68/100) | 27 of 43 draws: right 27
+M12 A composite figure consists of a 3 by 8 rectangle and an attached triangle with base 6 and height 5. Which exp options $38+(65)/2$ , $38-(65)/2$ , $38+65$: an option whose value is the true area in 0 of 60
+M13 7_6G_part-to-part | colon: 8:6 (key 8/6) | 55 of 55 draws: wrong 55
+M13 7_6G_part-to-part | to: 8 to 6 (key 8/6) | 55 of 55 draws: wrong 55
+M14 7_6D_spinner-favorable | exact percent: 5% (key 1/20) | 13 of 43 draws: wrong 13
+M14 7_6D_die-greater | exact percent: 25% (key 4/16) | 17 of 46 draws: wrong 17
+M14 7_6D_compound-independent | exact percent: 6.25% (key 1/16) | 10 of 36 draws: wrong 10
+M14 7_6E_simple-complement | exact percent: 62.5% (key 10/16) | 15 of 44 draws: wrong 15
+M14 7_6E_missing-event | exact percent: 50% (key 7/14) | 22 of 54 draws: wrong 22
+M14 7_6I_coin-experimental | exact percent: 20% (key 7/35) | 3 of 60 draws: wrong 3
+M14 7_6I_die-experimental | exact percent: 92% (key 23/25) | 6 of 60 draws: wrong 6
+M15 7_10A_two-step-equation | start fee moved: 12x=50-26 (key 12x+26=50) | 60 of 60 draws: wrong 60
+M15 7_10A_two-step-equation | terms swapped: 26+12x=50 (key 12x+26=50) | 60 of 60 draws: right 60
+M16 7_11A_solve-at-least | question copied: 3x+0>=-9 (key x>=-3) | 59 of 59 draws: right 59
+M16 7_11A_solve-at-most | question copied: 2x-6<=-4 (key x<=1) | 60 of 60 draws: right 60
+M17 7_2_subset-statement | whole number, n >= 0: $48$ must be a whole number. (key $48$ is rational.) | 27 of 59 draws: wrong 27
+M18 7_3A_subtracting-a-negative | answer is 0: No — the answer is $0$ (key No — subtracting a negative adds, so the answer is $ 0 $) | 3 of 60 draws: wrong 3
+M19 7_10B_greater-ray: right graph, no interval notation -> refused 60 of 60; with it -> right 60; prompt "Solve $2x+6>-8$ and graph the solution on the number line."
+M19 7_10B_at-least-ray: right graph, no interval notation -> refused 59 of 59; with it -> right 59; prompt "A requirement is modeled by $6x-5>=-5$. Solve it, then represent all qualifying values on the number line."
+M19 7_10B_less-ray: right graph, no interval notation -> refused 60 of 60; with it -> right 60; prompt "Solve $2x-6<-4$ and graph the solution."
+M19 7_10B_at-most-ray: right graph, no interval notation -> refused 59 of 59; with it -> right 59; prompt "Determine every value satisfying $2x-9<=5$, then show the closed-left solution ray on the number line."
+M20 8_10C_reverse-rule | negate: negate (key -9) | 55 of 55 draws: wrong 55
+M20 8_10C_reverse-rule | multiply by -1: multiply by -1 (key -9) | 55 of 55 draws: wrong 55
+M20 8_10C_reverse-rule | opposite: opposite (key -9) | 55 of 55 draws: wrong 55
+M20 8_10C_reverse-rule | -x: -x (key -9) | 55 of 55 draws: wrong 55
+M20 8_10C_reverse-rule | -1: -1 (key -9) | 53 of 55 draws: wrong 53
+M21 8_5I_from-words | y, t: y=11t+11 (key y=11x+11) | 60 of 60 draws: wrong 60
+M21 8_5I_from-words | V, t: V=11t+11 (key y=11x+11) | 60 of 60 draws: wrong 60
+M21 8_5I_from-words | L, m: L=11m+11 (key y=11x+11) | 60 of 60 draws: wrong 60
+M22 8_5H_reverse-nonprop | f(x)=: f(x)=3x+19 (key y=3x+19) | 52 of 52 draws: wrong 52
+M22 8_4C_reverse-equation | f(x)=: f(x)=9x+20 (key y=9x+20) | 53 of 53 draws: wrong 53
+M22 8_5B_table-equation | f(x)=: f(x)=2x+11 (key y=2x+11) | 52 of 52 draws: wrong 52
+M23 8_5A_context-equation | expression alone: 15x (key y=15x) | 19 of 19 draws: wrong 19
+M24 8_7A_sphere-volume | nearest whole: 9198 (key 9198.11) | 12 of 13 draws: wrong 12
+M24 8_7A_sphere-volume | nearest tenth: 9198.1 (key 9198.11) | 12 of 13 draws: wrong 12
+M24 8_7A_sphere-volume | three places: 9198.107 (key 9198.11) | 8 of 13 draws: wrong 8
+M24 8_7A_cone-volume | nearest whole: 523 (key 523.33) | 49 of 51 draws: wrong 49
+M24 8_7A_cone-volume | nearest tenth: 523.3 (key 523.33) | 38 of 51 draws: wrong 38
+M25 8_11B_context-mad | two places: 4.67 (key 14/3) | 25 of 56 draws: wrong 25
+M25 8_11B_mad-symmetric | two places: 5.33 (key 16/3) | 34 of 55 draws: wrong 34
+M25 8_11B_table-deviation | two places: 8.67 (key 26/3) | 8 of 13 draws: wrong 8
+M26 8_4A_ramp-context | 2 places: 0.16 (key 9/57) | 44 of 59 draws: wrong 44
+M26 8_4A_ramp-context | 4 places: 0.1579 (key 9/57) | 44 of 59 draws: wrong 44
+M27 8_10A_reverse-translation | size only, moves left: 2 (key -2) | 28 of 60 draws: wrong 28
+M28 8_2C_context-product | letter x: 6 x 10^2 (key 600) | 56 of 56 draws: wrong 56
+M28 8_2C_context-product | star: 6*10^2 (key 600) | 56 of 56 draws: right 56
+M29 8_2C_to-standard | question copied: 7\times10^4 (key 70000) | 30 of 30 draws: right 30
+M30 A_10F reverse-conjugates-to-factor v3 [answer] | really complete: 16(x-3)(x+3) (key (4x-12)(4x+12)) | 14 of 43 draws: wrong 14
+M31 A_12D nonconsecutive-terms-to-formula v0 [formula] | simplified: -6n+7 (key 1 - 6(n-1)) | 56 of 56 draws: right 56
+M31 A_12D nonconsecutive-terms-to-formula v1 [formula] | simplified: -6n+6 (key 0+(-6)*(n-1)) | 53 of 53 draws: wrong 53
+M31 A_12D nonconsecutive-terms-to-formula v2 [formula] | simplified: -6n+7 (key 1 - 6(n-1)) | 56 of 56 draws: wrong 56
+M32 A_12D geometric-table-to-formula [formula] | c·rⁿ: 1.5(2)^n (key 3*(2)^(n-1)) | 20 of 20 draws: wrong 20
+M32 A_12D geometric-decay-terms-to-formula [formula] | c·rⁿ: 128(0.5)^n (key 64*(0.5)^(n-1)) | 23 of 23 draws: wrong 23
+M32 A_12D arithmetic-table-to-formula [formula] | from the second term: 9+2(n-2) (key 7 + 2(n-1)) | 56 of 56 draws: wrong 56
+M32 A_12D arithmetic-table-to-formula [formula] | simplified: 2n+5 (key 7 + 2(n-1)) | 56 of 56 draws: right 56
+M32 A_12D error-analysis-n-minus-one [formula] | from the second term: 10+3(n-2) (key 7 + 3(n-1)) | 53 of 53 draws: wrong 53
+M32 A_12D error-analysis-n-minus-one [formula] | simplified: 3n+4 (key 7 + 3(n-1)) | 53 of 53 draws: right 53
+M33 A_12E solve-linear-literal | letter =: l=P/5-w (key P/5-w) | 8 of 8 draws: HELD wrong 8  !! review says wrong
+M33 A_12E solve-product-literal | letter =: t=d/(8r) (key d/(8r)) | 8 of 8 draws: HELD wrong 8  !! review says wrong
+M33 A_12E solve-area-height | letter =: h=A/(6b) (key A/(6b)) | 21 of 21 draws: HELD wrong 21  !! review says wrong
+M33 A_12E solve-linear-literal | one fraction: (P-5w)/5 (key P/5-w) | 8 of 8 draws: right 8
+M34 A_9C context-growth-model | 1 ± r: y=201(1+0.2)^t (key y=201(1.2)^t) | 58 of 58 draws: wrong 58
+M34 A_9C context-growth-model | fraction base: y=201(6/5)^t (key y=201(1.2)^t) | 58 of 58 draws: wrong 58
+M34 A_9C context-decay-model | 1 ± r: y=73(1-0.25)^t (key y=73(0.75)^t) | 59 of 59 draws: wrong 59
+M34 A_9C context-decay-model | fraction base: y=73(3/4)^t (key y=73(0.75)^t) | 59 of 59 draws: wrong 59
+M35 A_6C monic-from-zeros [answer] | = 0: (x- 2)(x- 5)=0 (key y=(x- 2)(x- 5)) | 35 of 35 draws: wrong 35
+M35 A_6C monic-from-zeros [answer] | f(x)=: f(x)=(x- 2)(x- 5) (key y=(x- 2)(x- 5)) | 35 of 35 draws: wrong 35
+M35 A_6C leading-coefficient-from-zeros [answer] | = 0: 1(x+ 4)(x- 1)=0 (key y=1(x+ 4)(x- 1)) | 63 of 63 draws: wrong 63
+M35 A_6C leading-coefficient-from-zeros [answer] | f(x)=: f(x)=1(x+ 4)(x- 1) (key y=1(x+ 4)(x- 1)) | 63 of 63 draws: wrong 63
+M35 A_6C error-signs-from-zeros [answer] | = 0: (x- 2)(x- 3)=0 (key y=(x- 2)(x- 3)) | 25 of 25 draws: wrong 25
+M35 A_6C error-signs-from-zeros [answer] | f(x)=: f(x)=(x- 2)(x- 3) (key y=(x- 2)(x- 3)) | 25 of 25 draws: wrong 25
+M35 A_7B missing-root-from-sum v1 [equation] | = 0: (x+ 4)(x- 3)=0 (key y=(x+ 4)(x- 3)) | 59 of 59 draws: wrong 59
+M36 A_2C table-to-equation | y ↔ f(x): f(x)=-1x- 5 (key y=-1x- 5) | 56 of 56 draws: wrong 56
+M36 A_2C points-to-equation | y ↔ f(x): f(x)=1x- 1 (key y=1x- 1) | 39 of 39 draws: wrong 39
+M36 A_2B table-to-slope-intercept [equation] | y ↔ f(x): f(x)=-5x+ 5 (key y=-5x+ 5) | 51 of 51 draws: wrong 51
+M36 A_6B write-from-vertex-a | y ↔ f(x): f(x)=3(x+ 0)^2- 2 (key y=3(x+ 0)^2- 2) | 60 of 60 draws: wrong 60
+M36 A_6B vertex-point-full-equation [answer] | y ↔ f(x): f(x)=2(x- 3)^2+ 3 (key y=2(x- 3)^2+ 3) | 107 of 107 draws: wrong 107
+M36 A_2C nonconsecutive-points-model | y ↔ f(x): y=-1x+ 9 (key f(x)=-1x+ 9) | 120 of 120 draws: wrong 120
+M37 A_6A restricted-domain-range v0 [range] | the function's own name: 4<=q(x)<=22 (key 4<=y and y<=22) | 58 of 58 draws: wrong 58
+M37 A_6A restricted-domain-range v0 [range] | y: 4<=y<=22 (key 4<=y and y<=22) | 58 of 58 draws: right 58
+M37 A_6A restricted-domain-range v1 [range] | the function's own name: 4<=q(x)<=36 (key 4<=y and y<=36) | 59 of 59 draws: wrong 59
+M37 A_6A restricted-domain-range v1 [range] | y: 4<=y<=36 (key 4<=y and y<=36) | 59 of 59 draws: right 59
+M37 A_6A graph-domain-range: f(x) for y refused 58 of 58; y right 58
+M38 A_2G vertical-equation-slope v0 [slope] | undefined slope: undefined slope (key undefined) | 57 of 57 draws: wrong 57
+M38 A_2G vertical-equation-slope v0 [slope] | no slope: no slope (key undefined) | 57 of 57 draws: wrong 57
+M38 A_2G vertical-equation-slope v0 [slope] | does not exist: does not exist (key undefined) | 57 of 57 draws: wrong 57
+M38 A_2G vertical-equation-slope v0 [slope] | not defined: not defined (key undefined) | 57 of 57 draws: wrong 57
+M38 A_2G error-vertical-zero-slope v0 [answer] | phrase: the slope is undefined (key undefined) | 58 of 58 draws: wrong 58
+M39 A_3E recover-shift | size only, moves down: 5 (key -5) | 46 of 112 draws: wrong 46
+M40 A_10E factor-perfect-square | factor twice: (x+ 3)(x+ 3) (key (x+ 3)^2) | 18 of 18 draws: wrong 18
+M41 A_5B context-capacity [solution] | with 0 <=: 0<=h<=9 (key h<=9) | 58 of 58 draws: wrong 58
+M42 A_2D context-model-and-solve v1 [equation] | p and m: p=7m (key y=7x) | 60 of 60 draws: wrong 60
+M43 A_12A error-repeated-output v3 [conflicting-outputs] | and: -7 and 2 (key -7,2) | 60 of 60 draws: wrong 60
+M43 A_12A error-repeated-output v3 [conflicting-outputs] | braces: {-7,2} (key -7,2) | 60 of 60 draws: wrong 60
+M43 A_12A error-repeated-output v3 [conflicting-outputs] | comma, space: -7, 2 (key -7,2) | 60 of 60 draws: right 60
+M44 zeros box right, of 41 draws: {"a,b":41,"x=a, x=b":0,"a and b":0,"{a,b}":0}
+M45 A_3G savings-estimate v1: solution (3.25, 13.625), tolerance 0.12; y axis -10..36; right when y is off by: {"0":50,"0.1":50,"0.2":0,"0.5":0} of 50
+M45 A_3G savings-estimate v0: solution (3.5, 16.5), tolerance 0.12; y axis -10..36; right when y is off by: {"0":53,"0.1":53,"0.2":0,"0.5":0} of 53
+M45 A_3G pricing-estimate: solution (1.5, 18.5), tolerance 0.12; y axis -10..36; right when y is off by: {"0":58,"0.1":58,"0.2":0,"0.5":0} of 58
+M45 A_3G transport-estimate: solution (2.5, 23.5), tolerance 0.12; y axis -10..36; right when y is off by: {"0":51,"0.1":51,"0.2":0,"0.5":0} of 51
+M45 A_3G error-read-intersection: solution (3.5, 18.5), tolerance 0.12; y axis -10..36; right when y is off by: {"0":58,"0.1":58,"0.2":0,"0.5":0} of 58
+M45 A_3G graph-then-verify: solution (1.5, 10), tolerance 0.15; y axis -10..36; right when y is off by: {"0":96,"0.1":96,"0.2":0,"0.5":0} of 96
+M46 A_5B distribute-inequality | question copied: 2(x- 3) <= 8 (key x<=7) | 60 of 60 draws: right 60
+M46 A_5B variables-both-sides v0 | question copied: 0x- 7 <= -4x+ 25 (key x<=8) | 60 of 60 draws: right 60
+M46 A_5B error-negative-division v0 | question copied: -2x <= 12 (key x>=-6) | 46 of 46 draws: right 46
+M46 A_5B context-capacity [solution] | the model copied: 26+3h<=53 (key h<=9) | 58 of 58 draws: right 58
+M47 A_4C linear-regression-error-two-points: the line through the first and last points is right in 17 of 17; the regression line in 17; DATA ONLY (tolerances 0.03, 0.05, 0.15): the two-point line right in 0
+M47 A_4C linear-regression-interpolation: the line through the first and last points is right in 21 of 21; the regression line in 21; DATA ONLY (tolerances 0.03, 0.05, 0.15): the two-point line right in 0
+M47 A_4C linear-regression-context-extrapolation: the line through the first and last points is right in 27 of 27; the regression line in 27; DATA ONLY (tolerances 0.03, 0.05, 0.15): the two-point line right in 0
+M47 A_4C linear-regression-noisy v0: the line through the first and last points is right in 16 of 16; the regression line in 16; DATA ONLY (tolerances 0.03, 0.05, 0.15): the two-point line right in 0
+M47 A_4C linear-regression-noisy v1: the line through the first and last points is right in 0 of 1; the regression line in 1; DATA ONLY (tolerances 0.03, 0.05, 0.15): the two-point line right in 0
+M48 A_10A add-quadratics | x² terms not combined: 5x^2+1x^2+ 3x- 7 (key 6x^2+ 3x- 7) | 60 of 60 draws: right 60
+M49 A_10A subtract-quadratics | x² terms not combined: 8x^2-1x^2- 7x+ 3 (key 7x^2- 7x+ 3) | 60 of 60 draws: right 60
+M49 A_10B binomial-product | x terms not combined: 0x^2+1x^2-3x+2 (key x^2- 3x+ 2) | 56 of 56 draws: right 56
+M49 A_10A reverse-missing-polynomial v0 [answer] | one term split in two: 5x^2+1x^2+7x-6 (key 6x^2+ 7x- 6) | 60 of 60 draws: right 60
+M49 A_10B error-analysis-missing-middle [answer] | one term split in two: 0x^2+1x^2+10x+24 (key x^2+10x+24) | 44 of 44 draws: right 44
+M49 A_10B linear-times-quadratic [answer] | one term split in two: 0x^3+1x^3-6x^2+9x-4 (key x^3- 6x^2+ 9x- 4) | 151 of 151 draws: right 151
+M49 A_10B monomial-times-quadratic [answer] | one term split in two: 11x^3+1x^3-21x^2+3x (key 12x^3- 21x^2+ 3x) | 60 of 60 draws: right 60
+M49 A_10D distribute-monomial [answer] | one term split in two: 11x^3+1x^3-6x^2-6x (key 12x^3- 6x^2- 6x) | 60 of 60 draws: right 60
+M49 A_6B vertex-to-standard-full [answer] | one term split in two: y=2x^2+1x^2+24x+52 (key y=3x^2+ 24x+ 52) | 60 of 60 draws: right 60
+M50 A_11B add-rational-exponents [answer] | exponent not reduced: x^(2/2) (key x^1) | 66 of 66 draws: right 66
+M50 A_11B error-power-of-power-rational | exponent not reduced: x^(15/5) (key x^3) | 23 of 23 draws: right 23
+M51 r = 0.381, 0.381, 0.381; right: {"weak":14} of 14
+M52 exponent 1 in 5 of 22 draws: "A student rewrites $5^1=5$ as $\log_{5}(5)=1$. Diagnose the role error, write the corrected logarithmic equation, then r" options *The exponential base and result were incorrectly swapped into the logarithm base and argument. | The exponent should become the logarithm base. | The student's rewrite is already equivalent.
+M53 v1 prompt "A student rewrites $\sqrt{16x^2}$ as 4x for all real x. Diagnose the missing absolute value and repair the expression so it is equivalent for both positive and negative x." key 4*|x|*y^2
+M53 A2_7G absolute-value-error-full-repair v1 [answer] | without y: 4*|x| (key 4*|x|*y^2) | 4 of 4 draws: wrong 4
+M54 A2_4F exact-quadratic-formula [minus-root] | simplified: 2-sqrt(2) (key (-(-4)-sqrt(8))/2) | 21 of 21 draws: wrong 21
+M54 A2_4F exact-quadratic-formula [plus-root] | simplified: 2+sqrt(2) (key (-(-4)+sqrt(8))/2) | 21 of 21 draws: wrong 21
+M55 A2_5D nonpower-exponential-log-solve [exact] | log base b: log_2(10) (key ln(10)/ln(2)) | 32 of 32 draws: wrong 32
+M55 A2_5D nonpower-exponential-log-solve [exact] | common logs: log(10)/log(2) (key ln(10)/ln(2)) | 32 of 32 draws: wrong 32
+M55 A2_5D nonpower-exponential-log-solve [exact] | the printed fraction: \frac{\ln(10)}{\ln2} (key ln(10)/ln(2)) | 32 of 32 draws: wrong 32
+M55 A2_5D nonpower-exponential-log-solve [exact] | fraction, no brackets: \frac{\ln10}{\ln2} (key ln(10)/ln(2)) | 32 of 32 draws: wrong 32
+M55 A2_5D nonpower-exponential-log-solve [exact] | fraction, both brackets: \frac{\ln(10)}{\ln(2)} (key ln(10)/ln(2)) | 32 of 32 draws: right 32
+M55 A2_5D context-noninteger-time [exact] | log base b: log_2(3) (key ln(3)/ln(2)) | 17 of 17 draws: wrong 17
+M55 A2_5D context-noninteger-time [exact] | common logs: log(3)/log(2) (key ln(3)/ln(2)) | 17 of 17 draws: wrong 17
+M55 A2_5D context-noninteger-time [exact] | the printed fraction: \frac{\ln(3)}{\ln2} (key ln(3)/ln(2)) | 17 of 17 draws: wrong 17
+M55 A2_5D context-noninteger-time [exact] | fraction, no brackets: \frac{\ln3}{\ln2} (key ln(3)/ln(2)) | 17 of 17 draws: wrong 17
+M55 A2_5D context-noninteger-time [exact] | fraction, both brackets: \frac{\ln(3)}{\ln(2)} (key ln(3)/ln(2)) | 17 of 17 draws: right 17
+M55 A2_5D exponential-error-complete-repair [exact] | log base b: log_2(6) (key ln(6)/ln(2)) | 32 of 32 draws: wrong 32
+M55 A2_5D exponential-error-complete-repair [exact] | common logs: log(6)/log(2) (key ln(6)/ln(2)) | 32 of 32 draws: wrong 32
+M55 A2_5D exponential-error-complete-repair [exact] | the printed fraction: \frac{\ln(6)}{\ln2} (key ln(6)/ln(2)) | 32 of 32 draws: wrong 32
+M55 A2_5D exponential-error-complete-repair [exact] | fraction, no brackets: \frac{\ln6}{\ln2} (key ln(6)/ln(2)) | 32 of 32 draws: wrong 32
+M55 A2_5D exponential-error-complete-repair [exact] | fraction, both brackets: \frac{\ln(6)}{\ln(2)} (key ln(6)/ln(2)) | 32 of 32 draws: right 32
+M56 A2_4C reverse-build-from-effects [equation] | 1/2 for 0.5: y=-\frac{1}{2}\sqrt{-4(x-(0))}+ 0 (key y=-0.5\sqrt{-4(x-(0))}+ 0) | 47 of 47 draws: wrong 47
+M56 A2_4C reverse-build-from-effects [equation] | .5: y=-.5\sqrt{-4(x-(0))}+ 0 (key y=-0.5\sqrt{-4(x-(0))}+ 0) | 47 of 47 draws: wrong 47
+M57 A2_4D positive-complete-square v1 [vertex-form] | halves as a fraction: f(x)=4(x-3/2)^2+(4) (key f(x)=4(x-(1.5))^2+(4)) | 49 of 49 draws: wrong 49
+M57 A2_4D positive-complete-square v1 [vertex-form] | the decimal: f(x)=4(x-1.5)^2+(4) (key f(x)=4(x-(1.5))^2+(4)) | 49 of 49 draws: right 49
+M58 A2_4D positive-complete-square [vertex-form] | y= or H=: y=4(x-(2))^2+(1) (key f(x)=4(x-(2))^2+(1)) | 106 of 106 draws: wrong 106
+M58 A2_4D positive-complete-square [vertex-form] | expression alone: 4(x-(2))^2+(1) (key f(x)=4(x-(2))^2+(1)) | 106 of 106 draws: wrong 106
+M58 A2_4D negative-maximum-range [vertex-form] | y= or H=: y=-3(x-(5))^2+(7) (key f(x)=-3(x-(5))^2+(7)) | 55 of 55 draws: wrong 55
+M58 A2_4D negative-maximum-range [vertex-form] | expression alone: -3(x-(5))^2+(7) (key f(x)=-3(x-(5))^2+(7)) | 55 of 55 draws: wrong 55
+M58 A2_4D coefficient-table-to-attributes [vertex-form] | y= or H=: y=2(x-(-2))^2+(-5) (key f(x)=2(x-(-2))^2+(-5)) | 54 of 54 draws: wrong 54
+M58 A2_4D coefficient-table-to-attributes [vertex-form] | expression alone: 2(x-(-2))^2+(-5) (key f(x)=2(x-(-2))^2+(-5)) | 54 of 54 draws: wrong 54
+M58 A2_4D context-maximum-height [vertex-form] | y= or H=: H=-2(t-(5))^2+(32) (key H(t)=-2(t-(5))^2+(32)) | 58 of 58 draws: wrong 58
+M58 A2_4D context-maximum-height [vertex-form] | expression alone: -2(t-(5))^2+(32) (key H(t)=-2(t-(5))^2+(32)) | 58 of 58 draws: wrong 58
+M58 A2_4D factoring-error-repair [vertex-form] | y= or H=: y=3(x-(-4))^2+(-4) (key f(x)=3(x-(-4))^2+(-4)) | 56 of 56 draws: wrong 56
+M58 A2_4D factoring-error-repair [vertex-form] | expression alone: 3(x-(-4))^2+(-4) (key f(x)=3(x-(-4))^2+(-4)) | 56 of 56 draws: wrong 56
+M59 A2_5B growth-explicit-and-recursive [explicit] | P(t)=: P(t)=300(1.2)^t (key P=300(1.2)^t) | 47 of 47 draws: wrong 47
+M59 A2_5B growth-explicit-and-recursive [initial] | P(0)=: P(0)=300 (key P_0=300) | 47 of 47 draws: wrong 47
+M59 A2_5B decay-explicit-and-recursive [explicit] | V(t)=: V(t)=1150(0.8)^t (key V=1150(0.8)^t) | 97 of 97 draws: wrong 97
+M59 A2_5B decay-explicit-and-recursive [initial] | V(0)=: V(0)=1150 (key V_0=1150) | 97 of 97 draws: wrong 97
+M59 A2_5B growth-factor-error-repair [explicit] | P(t)=: P(t)=120(1.15)^t (key P=120(1.15)^t) | 49 of 49 draws: wrong 49
+M59 A2_5B growth-factor-error-repair [initial] | P(0)=: P(0)=120 (key P_0=120) | 49 of 49 draws: wrong 49
+M60 A2_5B growth-explicit-and-recursive [recursive] | n+1 form: P_(n+1)=1.2P_n (key P_n=1.2P_(n-1)) | 47 of 47 draws: wrong 47
+M60 A2_5B decay-explicit-and-recursive [recursive] | n+1 form: V_(n+1)=0.8V_n (key V_n=0.8V_(n-1)) | 97 of 97 draws: wrong 97
+M60 A2_5B table-infer-ratio-models [recursive] | n+1 form: a_(n+1)=2a_n (key a_n=2a_(n-1)) | 40 of 40 draws: wrong 40
+M60 A2_5B growth-factor-error-repair [recursive] | n+1 form: P_(n+1)=1.15P_n (key P_n=1.15P_(n-1)) | 49 of 49 draws: wrong 49
+M61 A2_3A graph-linear-quadratic-system [quadratic] | expanded: y=x^2-4x+3 (key y=(x - 2)^2- 1) | 42 of 59 draws: wrong 42
+M61 A2_3A linear-quadratic-error-repair [quadratic] | expanded: y=x^2-4x+5 (key y=(x-2)^2+ 1) | 46 of 106 draws: wrong 46
+M62 A2_3C tangent-repeated-root [factor] | factor twice: (x + 4)(x + 4)=0 (key (x + 4)^2=0) | 52 of 60 draws: wrong 52
+M63 A2_4F factoring-complete-quadratic [factored] | divided by a: (x+6)(x-7)=0 (key 2(x-(-6))(x-(7))=0) | 32 of 50 draws: wrong 32
+M63 A2_4F factoring-complete-quadratic [factored] | a kept inside: (2x+12)(x-7)=0 (key 2(x-(-6))(x-(7))=0) | 32 of 50 draws: wrong 32
+M64 A2_4C combined-symbolic-effects [horizontal-scale] | three places: 0.111 (key 0.1111111111111111) | 30 of 112 draws: wrong 30
+M64 A2_4C combined-symbolic-effects [horizontal-scale] | the fraction: 1/9 (key 0.1111111111111111) | 30 of 112 draws: right 30
+M65 right, of 34: {"key":34,"restricted":0,"expanded":5}
+M66 A2_2A symmetry-family-graph v1 [symmetry]: "the origin" wrong, "origin" right, "(0,0)" right
+M66 A2_2A symmetry-family-graph v0 [symmetry]: "the y-axis" wrong, "y-axis" right, "x=0" right
+M66 A2_5A exponential-reflected-graph-attributes [behavior]: "decreases" wrong, "always decreasing" wrong, "decreasing" right
+M66 A2_5A logarithmic-scaled-graph-attributes [behavior]: "increases" wrong, "always increasing" wrong, "increasing" right
+M67 A2_5B logarithmic-ratio-scale-model [model] | reference 1: L=10log_10(I) (key L=10log_10(I/1)) | 1 of 16 draws: wrong 1
+M68 A2_6H average-speed-equation v0 [equation] | distances added: 80/40+70/35=150/v (key 80/40+70/35=(80+70)/v) | 59 of 59 draws: wrong 59
+M68 A2_6H average-speed-equation v1 [equation] | distances added: 60/40+60/45+40/30=160/v (key 60/40+60/45+40/30=(60+60+40)/v) | 60 of 60 draws: wrong 60
+M69 A2_6H dilution-equation [equation] | x first: 8/(x+25)=0.2 (key 8/(25+x)=0.2) | 31 of 31 draws: wrong 31
+M69 A2_6H dilution-equation [equation] | 0.20: 8/(25+x)=0.20 (key 8/(25+x)=0.2) | 31 of 31 draws: wrong 31
+M69 A2_6H dilution-equation [equation] | fraction: 8/(25+x)=1/5 (key 8/(25+x)=0.2) | 31 of 31 draws: wrong 31
+M69 A2_6H dilution-equation [equation] | percent: 8/(25+x)=20% (key 8/(25+x)=0.2) | 31 of 31 draws: wrong 31
+M70 A2_6H round-trip-current-equation [equation] | 5+v for v+5: 30/(v-4)+30/(4+v)=8 (key 30/(v-4)+30/(v+4)=8) | 58 of 58 draws: wrong 58
+M70 A2_6H round-trip-current-equation [equation] | terms swapped: 30/(v+4)+30/(v-4)=8 (key 30/(v-4)+30/(v+4)=8) | 58 of 58 draws: right 58
+M71 A2_6H combined-work-equation [equation] | t/a + t/b = 1: t/8+t/12=1 (key 1/8+1/12=1/t) | 44 of 44 draws: wrong 44
+M71 A2_6H opposing-rates-error-repair [equation] | t/a - t/b = 1: t/3-t/8=1 (key 1/3-1/8=1/t) | 38 of 38 draws: wrong 38
+M72 A2_6F context-linear-tolerance [model] | not yet combined: |5t-35-5|<=10 (key abs(5t- 40)<=10) | 60 of 60 draws: wrong 60
+M72 A2_6F context-linear-tolerance [model] | turned round: |40-5t|<=10 (key abs(5t- 40)<=10) | 60 of 60 draws: wrong 60
+M72 A2_6F context-linear-tolerance [model] | bars: |5t-40|<=10 (key abs(5t- 40)<=10) | 60 of 60 draws: right 60
+M73 A2_6F strict-or-two-rays v0 [isolated] | terms in the other order: |10+2x|>4 (key abs(2x+ 10)>4) | 56 of 60 draws: wrong 56
+M73 A2_6F strict-or-two-rays v1 [isolated] | terms in the other order: |8+x|>2 (key abs(x-(-8))>2) | 42 of 44 draws: wrong 42
+M73 A2_6F strict-or-two-rays v2 [isolated] | terms in the other order: |9+2x|>3 (key abs(2x-(-9))>3) | 31 of 31 draws: wrong 31
+M73 A2_6F negative-outside-and-interval [isolated] | terms in the other order: |12+2x|<=10 (key abs(2x+ 12)<=10) | 55 of 60 draws: wrong 55
+M74 A2_6B scaled-linear-radicand [isolated] | power 1/3: (2x+ 0)^(1/3)=-2 (key cbrt(2x+ 0)=-2) | 119 of 119 draws: wrong 119
+M74 A2_6B noninteger-real-cube-root [isolated] | power 1/3: (3x+ 6.125)^(1/3)=0.5 (key cbrt(3x+ 6.125)=0.5) | 51 of 51 draws: wrong 51
+M74 A2_6B context-modeled-cube-root [isolated] | power 1/3: (2t- 37)^(1/3)=-1 (key cbrt(2t- 37)=-1) | 60 of 60 draws: wrong 60
+M74 A2_6B scaled-linear-radicand [isolated] | terms in the other order: cbrt(13+2x)=1 (key cbrt(2x+ 13)=1) | 58 of 119 draws: wrong 58
+M75 A2_6K translated-reciprocal-three-notations [domain-inequality] | < or >: x<-6 or x>-6 (key x!=-6) | 91 of 91 draws: wrong 91
+M75 A2_6K squared-denominator-positive-range [domain-inequality] | < or >: x<-1 or x>-1 (key x!=-1) | 59 of 59 draws: wrong 59
+M75 A2_6K squared-denominator-negative-range [domain-inequality] | < or >: x<-3 or x>-3 (key x!=-3) | 59 of 59 draws: wrong 59
+M75 A2_6K notation-error-full-repair [domain-inequality] | < or >: x<5 or x>5 (key x!=5) | 62 of 62 draws: wrong 62
+M75 A2_7I reciprocal-domain-range-exclusions-all-notations [domain-inequality] | < or >: x<6 or x>6 (key x!=(6)) | 60 of 60 draws: wrong 60
+M76 A2_6C combined-effects [range] | the function's own name: g(x)<=0 (key y<=0) | 141 of 141 draws: wrong 141
+M76 A2_6K translated-reciprocal-three-notations [range-inequality] | the function's own name: f(x)!=7 (key y!=7) | 91 of 91 draws: wrong 91
+M76 A2_7I square-root-lower-bounded-all-notations [range-inequality] | the function's own name: f(x)>=(5) (key y>=(5)) | 60 of 60 draws: wrong 60
+M77 A2_7H no-real-two-thirds-negative [solution-set] | no real solution: no real solution (key ∅) | 46 of 46 draws: wrong 46
+M77 A2_7H no-real-two-thirds-negative [solution-set] | no solution: no solution (key ∅) | 46 of 46 draws: wrong 46
+M77 A2_7H no-real-two-thirds-negative [solution-set] | none: none (key ∅) | 46 of 46 draws: wrong 46
+M77 A2_7H no-real-two-thirds-negative [solution-set] | empty set: empty set (key ∅) | 46 of 46 draws: wrong 46
+M77 A2_7H no-real-two-thirds-negative [solution-set] | {}: {} (key ∅) | 46 of 46 draws: right 46
+M78 A2_7F sum-rational-degree-variants [restrictions] | no braces: x!=-3 and x!=-4 (key {x|x!=-3 and x!=-4}) | 180 of 180 draws: wrong 180
+M78 A2_7F sum-rational-degree-variants [restrictions] | a list: x!=-3, x!=-4 (key {x|x!=-3 and x!=-4}) | 180 of 180 draws: wrong 180
+M78 A2_7F difference-rational-degree-variants [restrictions] | no braces: x!=4 and x!=-3 (key {x|x!=4 and x!=-3}) | 180 of 180 draws: wrong 180
+M78 A2_7F difference-rational-degree-variants [restrictions] | a list: x!=4, x!=-3 (key {x|x!=4 and x!=-3}) | 180 of 180 draws: wrong 180
+M78 A2_7F product-rational-degree-variants [restrictions] | no braces: x!=6 and x!=-7 (key {x|x!=6 and x!=-7}) | 179 of 179 draws: wrong 179
+M78 A2_7F product-rational-degree-variants [restrictions] | a list: x!=6, x!=-7 (key {x|x!=6 and x!=-7}) | 179 of 179 draws: wrong 179
+M78 A2_7F quotient-rational-degree-variants [restrictions] | no braces: x!=1 and x!=8 and x!=-5 (key {x|x!=1 and x!=8 and x!=-5}) | 180 of 180 draws: wrong 180
+M78 A2_7F quotient-rational-degree-variants [restrictions] | a list: x!=1, x!=8, x!=-5 (key {x|x!=1 and x!=8 and x!=-5}) | 180 of 180 draws: wrong 180
+M79 A2_7E sum-cubes-linear-quadratic [linear-factor] | common factor taken out: x+2 (key 3*x+6) | 9 of 30 draws: wrong 9
+M79 A2_7E difference-cubes-linear-quadratic [linear-factor] | common factor taken out: x-1 (key 4*x-4) | 7 of 28 draws: wrong 7
+M79 A2_7E cubic-grouping-linear-quadratic [quadratic-factor] | common factor taken out: x^2+2 (key 3*x^2+6) | 24 of 57 draws: wrong 24
+M80 A2_6I two-denominator-quadratic [lcd] | multiplied out: x^2-3x (key x*(x-3)) | 19 of 19 draws: wrong 19
+M81 A2_7D cubic-integer-roots-synthetic [reduced-quotient] | factored: (x-1)(x-4) (key x^2+(-5)*x+(4)) | 55 of 75 draws: wrong 55
+M82 A2_5C numeric-log-to-exp [rewrite] | n = n: 64=64 (key 4^3=64) | 27 of 27 draws: right 27
+M82 A2_5C numeric-log-to-exp [rewrite] | a sum: 65-1=64 (key 4^3=64) | 27 of 27 draws: right 27
+M82 A2_5C role-error-repair-both-directions [exp-rewrite] | n = n: 16=16 (key 2^4=16) | 22 of 22 draws: right 22
+M83 A2_6J rounded-residual-tolerance [residual] | 0, where the true residual is under 0.002: 0 (key 0.0009000900090025965) | 46 of 59 draws: right 46
+M83 A2_6J rounded-residual-tolerance [left-value] | the right side, not substituted: 9 (key 9.000900090009003) | 46 of 59 draws: right 46
+M84 A2_6I combined-work-solve [cleared] | the answer, not the step: x=15 (key 10*x+30*10=30*x) | 16 of 16 draws: right 16
+M85 A2_2B table-reflection-write v1: points plotted r1,r2,r3,r4; reflections graded r1,r4; labels shown ["Reflect plotted point 1 across $y=x$.","Reflect plotted point 2 across $y=x$."]; prompt says both points: true
+M85 A2_2B table-reflection-write v0: points plotted row-left,row-zero,row-right; reflections graded row-left,row-right; labels shown ["Reflect plotted point 1 across $y=x$.","Reflect plotted point 2 across $y=x$."]; prompt says both points: true
+M85 A2_2B restricted-quadratic-inverse: points plotted vertex,q1,q2; reflections graded vertex,q2; labels shown ["Reflect plotted point 1 across $y=x$.","Reflect plotted point 2 across $y=x$."]; prompt says both points: true
+M85 A2_2B square-root-to-quadratic: points plotted root0,root1,root4; reflections graded root0,root4; labels shown ["Reflect plotted point 1 across $y=x$.","Reflect plotted point 2 across $y=x$."]; prompt says both points: true
+M85 A2_2B rational-reflection-write: points plotted left2,left1,right1,right2; reflections graded left1,right1; labels shown ["Reflect plotted point 1 across $y=x$.","Reflect plotted point 2 across $y=x$."]; prompt says both points: true
+M86 a required point below the window in 43 of 434 draws (Construct the transformed exponential graph $f(x)= lowest point -15, window bottom -14)
+M87 the two equations are one line in 33 of 296 draws: The system $y=-4x - 2$ and $4x+y=-2$ has solution $(x,y)$. What is the value of $y$? key -26
+M88 A_2I_4_table_to_system: the same system offered twice in 21 of 3998 distinct draws: $\begin{cases}y=5x + 5\\y=3x + 3\end{cases}$ ; *$\begin{cases}y=5x + 3\\y=3x + 5\end{cases}$ ; $\begin{cases}y=3x + 3\\y=5x + 5\end{cases}$ ; $\begin{cases}y=3x + 5\\y=5x + 3\end{cases}$
+M88 A_2I_6_irregular_two_tables: the same system offered twice in 13 of 4000 distinct draws: $\begin{cases}y=2x + 2\\y=-2x - 2\end{cases}$ ; $\begin{cases}y=2x - 2\\y=-2x + 2\end{cases}$ ; *$\begin{cases}y=-2x + 2\\y=2x - 2\end{cases}$ ; $\begin{cases}y=-2x - 2\\y=2x + 2\end{cases}$
+M89 prob_ch1_union-overlap | exact percent: 41.25% (key 33/80) | 3 of 60 draws: wrong 3
+M89 prob_ch1_union-overlap | decimal: 0.412 (key 33/80) | 58 of 60 draws: right 57, wrong 1  !! review says right
+M90 the keyed option is not the least in 60 of 60: $-51$, $-6$, $-65$, *$-\frac{259}{4}$
+M91 the key does not solve the equation in 59 of 59; the true answer is offered in 1: Solve $3x + 68 = 7(x - 4)$.
+M92 two proportional pairs offered in 60 of 60: *$(2, 12) \text{ and } (5, 30)$ ; $(12, 2) \text{ and } (30, 5)$ ; $(2, 17) \text{ and } (5, 35)$ ; $(2, 12) \text{ and } (5, 36)$
+M93 two proportional pairs offered in 60 of 60: $(36, 4) \text{ and } (72, 8)$ ; $(4, 36) \text{ and } (4, 45)$ ; $(4, 36) \text{ and } (8, 79)$ ; *$(4, 36) \text{ and } (8, 72)$
+M94 the opposite multiplier (then subtract) is offered and refused in 60 of 60: To eliminate $x$ from $4x + 7y = 51$ and $12x + 4y = 12$, what should the first be multiplied by?
+M95 a wider pair that also holds the crossing is offered in 47 of 47
+M96 mk_A_2C_standard_form_from_a_description: x and y swapped is offered in 60 of 60; the prompt names x or y in 0
+M96 mk_A_2I_system_from_a_count_and_a_total: x and y swapped is offered in 60 of 60; the prompt names x or y in 0
+M97 both possible answers are offered in 60 of 60: The equation $\left|x - p\right| = 36$ has $103$ as one solution. What is the other?
+M98 the second true option is offered and refused in 59 of 59: The two parallel edges should be multiplied, not added. | The slanted edges belong in the formula too. | The height should be halved rather than used whole. | *The sum of the parallel edges has to be halved.
+M99 the second true option is offered and refused in 60 of 60: Divide the left by $3$ and the right by $7$. | Cancel the brackets, since both sides have one. | *Expand both brackets, then collect the $x$ terms. | Subtract $14$ from both sides.
+M100 mk_A_2C_standard_form_with_a_discount: x and y swapped is offered in 60 of 60; the prompt names x or y in 0
+
+244 rules run; 4 differ from the review or failed

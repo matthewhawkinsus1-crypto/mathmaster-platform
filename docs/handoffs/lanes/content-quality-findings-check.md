@@ -1,10 +1,10 @@
 # Independent check of the content-quality findings (the rows marked BLOCKER)
 
 The review checked: `claude/lane-review-content-quality` @ `aefdaa488ee0`, `docs/handoffs/lanes/review-content-quality.md`.
-The product: main at `dc3ce3280`, and again at `89f122214` (after #888). The reported slips gave the same verdicts on both.
+The product: main at `dc3ce3280`, and again at `89f122214` (after #888). Row 43, T1 and the M rows were run on `89f122214`; main has since moved to `0bf98dfbd`, which touches none of the files used here. The reported slips gave the same verdicts on both.
 This is a check only. No question, grader or lesson was changed.
 
-**All 41 rows: 27 CONFIRMED, 13 DIFFERENT, 1 REFUTED (row 31).**
+**The 41 lesson rows: 27 CONFIRMED, 13 DIFFERENT, 1 REFUTED (row 31).** The secure test (T1) and graph snapping (43): both DIFFERENT. **The 100 My Math Path rows: 99 CONFIRMED, 1 DIFFERENT (M33).** One new fault, in Live Challenge, is at the end.
 
 - Rows 1 to 20: 12 confirmed, 8 different.
 - Rows 21 to 41: 15 confirmed, 5 different, 1 refuted.
@@ -31,6 +31,8 @@ I also typed the main slips, key by key, into the product's math editor in a rea
 | `rows-21-41.mjs` | rows 21 to 41, the two tool rows included | 0 |
 | `scan-rules.mjs` | how wide the rules of rows 5 to 17 go over all 57 lesson files, and trials of data-only fixes | 0 |
 | `secure-test.mjs`, `secure-test-repair.mjs` | row T1, the secure tests | 0, 0 |
+| `row-43.mjs` | row 43, every line-drawing system question | 0 |
+| `path-bank.mjs`, `variant-choice.mjs` | the My Math Path rows; the Live Challenge fault | 0, 0 |
 | `typed-in-editor.mjs`, `unit-words-in-editor.mjs` | the same entries typed in the real editor | 0, 0 |
 
 Exit 0 says the script ran to its end; the verdicts are in the `.out.txt` file beside each one. Run one with `MM_ROOT=<a checkout of main with node_modules> node <script>`. Row 12 also needs `MM_REVIEW=<the review's report>`. The two editor scripts need `npx vite --port 5199 --strictPort` running in that checkout.
@@ -192,3 +194,69 @@ Where the code ones live:
 3. **Own point (row 7), 16 questions:** full marks with that step skipped.
 4. **Reversed row pairs (row 26), 8 questions, 4 of them in DOL3 reviews:** correct work is marked wrong, and wrong signs are marked right.
 5. **Data only:** rows 6, 10, 15, 16, 27 and the five DOL5 questions of row 17.
+
+## Row 43: snapping on the line graphs
+
+**DIFFERENT: true, but there is a way round it, and it is wider.** `row-43.mjs`, exit 0, over all 24 line-drawing system questions.
+
+- **Confirmed.** One step is used for both axes (`src/tools/shared/CoordinatePlane.jsx:443-444`; the setting is read at `src/tools/systemsWorkspace/SystemsWorkspace.jsx:630`). In m3t2l1-cw-10 only x = 0, 5 and 10 land on the line, out of 11 labelled weeks. Weeks 0 and 1 land on (0, 25) and (0, 35), and the question scores 33%, as reported.
+- **The grader is right.** It takes a point within 0.08 of the line (`functions/shared/serverGrading/tools/systemsWorkspace/graphical.mjs:97`) and marks the point it is given.
+- **Milder than stated.** The panel's first words are "**Type two points on each line, or** plot them on the graph". Each point has x and y boxes, and the same points typed exactly are right in every one of these questions. The boxes also show where a pressed point landed.
+- **Wider.** All eight listed questions have it. So do m3t2l1-cw-7 and m3t2l1h-cw-6: snap 50, and `y = -0.5x + 300` at x = 50 lands on 300, not 275.
+- tg-u8-q2 and m3t2l1h-pr-6 also move some points, but only where y is a fraction on a whole-number grid, which is normal.
+
+**Data or code.** `snapStep: 1` makes every labelled point reachable, but on an axis from 0 to 160 one dollar is about 2 or 3 pixels, so it is still hard to hit with a finger. A separate step for x and for y is the proper repair, and that is code in the shared plane.
+
+## My Math Path banks: rows M1 to M100
+
+**99 CONFIRMED, 1 DIFFERENT.** `path-bank.mjs`, exit 0; output in `path-bank.out.txt`. The page has 100 BLOCKER rows in this section; with T1 and row 43 that makes its 102.
+
+Each row was run as a rule on up to 60 draws of each family, every variant on its own. Items were issued and graded by the server's own functions (`instantiateQuestion`, `buildIssuePlan`, `gradeResponse`, `gradePathToolResponse`), and the Path screen's hold was asked first.
+
+**The four said to be wrong in every version: all CONFIRMED**
+
+| Row | What I saw |
+|---|---|
+| M91 (ASVAB, `6x + 54 = 9(x - 4)`) | The key does not solve the equation in 59 of 59 draws. The true answer is offered in 1 of them. |
+| M90 (ASVAB, least of four negatives) | The keyed option is not the least in 60 of 60. |
+| M1 (Grade 6, multiplicative inverse) | The key is the additive inverse in 50 of 50, and no option shows the multiplicative one. |
+| M12 (Grade 7, area) | No option has the true area in 60 of 60, because `3 · 8` is printed `38`. |
+
+**Regression (M47): CONFIRMED.** The line through only the first and last points is right in every draw of all four families (17 of 17, 21 of 21, 27 of 27, 16 of 16). **Data only:** tolerances of 0.03, 0.05 and 0.15, which one variant already has, refuse it every time and still take the regression line.
+
+**Exam simulations (M87 to M100): all CONFIRMED**
+
+| Row | What I saw |
+|---|---|
+| M87 | The two equations are the same line in 33 of 296 draws, so any y is right. |
+| M88 | The same system is offered twice in 21 of 3,998 and 13 of 4,000 draws. Rare. |
+| M89 | An exact percent such as 50% is refused; the decimal is right. |
+| M92, M93 | Two proportional pairs in 60 of 60. |
+| M94, M97, M99 | A second defensible option in 60 of 60. |
+| M95 | A second true option in 47 of 47. |
+| M98 | A second true option in 59 of 59. |
+| M96, M100 | The equation with x and y swapped is offered in 60 of 60, and the prompt never says what x and y are. |
+
+**The one that is not as stated: M33, DIFFERENT.** On My Math Path `l=P/7-w` is not marked wrong. The screen stops it with "Write only the expression, without an equals sign", and no try is used (all 37 draws of the three families). That is the shape guard merged in #879. **Live Challenge does not have that guard** (`src/platform/liveChallenge/liveChallengeEntry.js:19`), so there the entry is sent and marked wrong, as the row says. A label "l =" would settle both.
+
+**Not run for every "also" family.** I ran the lead family of every row and most of the others. Not run: the A_10A perimeter item (M48), two of the A_5B items (M46), the quotient error item (M78), the quartic item (M81) and the opposing-rates item (M70). M88's draws are my own, so the counts differ a little from the review's.
+
+### Data or code, by group
+
+| Group | Rows | What would change |
+|---|---|---|
+| The question itself is wrong or has two right answers | M1, M2, M12, M17, M18, M20, M30, M52, M53, M67, M79, M85 to M88, M90 to M100 | **The bank only:** its text, options, or the numbers it may draw. No grader. |
+| The prompt does not say what form, sign, letter or rounding it wants | M6, M15, M21 to M28, M39, M41, M42, M51, M64, M71, M80, M81, M84 | **The bank's wording**, or more accepted answers. |
+| The tool's settings | M19 (asks for interval notation the prompt never mentions), M45, M47, M83 | **The bank's settings.** |
+| An equal answer in another form is refused | M3 to M5, M13, M14, M31, M32, M34 to M38, M40, M43, M44, M54 to M63, M65, M66, M68 to M70, M72 to M78, M89 | One by one, `accepted` answers in the bank. As a rule, code in `functions/lib/mathPath.js:801` and the comparison it calls. |
+| Copied or unfinished work is accepted | M7 to M11, M16, M29, M46, M48 to M50, M82 | **Code.** No setting covers these on My Math Path. M7, M16 and M46 need the same "solved form" rule as lesson row 5. The lesson setting for M48 and M49, `simplifiedPolynomial`, is not read by the Path grader. |
+
+My two answer-form rules cover none of these rows. The #879 shape guard covers M33 on My Math Path only.
+
+## New, not in the review: Live Challenge always gets the easiest version
+
+Found while drawing the banks (`variant-choice.mjs`, exit 0). When no level is asked for, the code means to pick a version of a family at random. It does not: `finitePreference(null)` (`functions/shared/pathQuestionGeneration.mjs:598`) returns 0, because `Number(null)` is 0. "No target" becomes "level 0", and the lowest version always wins.
+
+- **180 of the 187 families with two or more versions always give the same one**, and it always has the lowest difficulty: 89 of 90 in Algebra I, 91 of 97 in Algebra II.
+- The callers with no level are Live Challenge's four (`functions/liveChallengeFunctions.js:665`, `:1443`, `:3803`, `:4093`) and the exam simulation (`functions/testCycleFunctions.js:644`). The exam banks have no such families, so only Live Challenge is affected.
+- **Code, one line:** read null and undefined as "no preference". I have changed nothing.

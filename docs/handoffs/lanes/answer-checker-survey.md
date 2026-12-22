@@ -7,6 +7,13 @@
 
 ## Latest, newest first (UTC from the clock)
 
+### 2026-12-22T11:43Z: ROW 43 AND THE MY MATH PATH BANKS checked
+
+- **Row 43: DIFFERENT.** True, and in two more questions, but points can be typed, and typed points are marked right.
+- **Banks, M1 to M100: 99 CONFIRMED, 1 DIFFERENT** (M33: the #879 guard holds it on My Math Path; Live Challenge still marks it wrong).
+- **New fault, not in the review:** Live Challenge always issues the lowest-level version of a family (180 of 187), because "no level" is read as level 0 (`pathQuestionGeneration.mjs:598`).
+- Read-only: nothing but documents changed.
+
 ### 2026-12-22T11:35Z: SECURE UNIT TEST (row T1) checked
 
 - **DIFFERENT: true and wider.** The server refuses a whole number kept in front in 210 of 210 versions of three families; the review had 102 in two.

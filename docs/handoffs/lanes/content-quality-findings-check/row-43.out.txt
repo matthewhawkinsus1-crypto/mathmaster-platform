@@ -1,0 +1,102 @@
+Algebra1_DOL5_Review dol5-review-q12: every labelled x works (snap 1)
+Algebra1_DOL5_Review dol5-review-q25: every labelled x works (snap 1)
+Algebra1_DOL5_Review_Honors dol5-review-q12: every labelled x works (snap 1)
+Algebra1_DOL5_Review_Honors dol5-review-q25: every labelled x works (snap 1)
+Algebra1_Thanksgiving_Packet tg-u8-q1: every labelled x works (snap 1)
+Algebra1_Thanksgiving_Packet tg-u8-q2: snap 1, window x -10..10 by undefined, y -10..10 by undefined
+    line 1 y = 2x + -4: 11 of 11 labelled x-values land on the line: x = -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7
+    line 2 y = -0.5x + 1: 11 of 21 labelled x-values land on the line: x = -10, -8, -6, -4, -2, 0, 2, 4, 6, 8, 10
+    first two labelled points of each line, as they land [[[-3,-10],[-2,-8]],[[-10,6],[-9,6]]] -> wrong 75%
+    the same points exact (typed in the x and y boxes) -> right
+    two points that survive the snap -> right
+    DATA ONLY: snapStep 0.5 makes every labelled x work
+Algebra1_Thanksgiving_Packet tg-u8-q3: every labelled x works (snap 1)
+Algebra1_Thanksgiving_Packet tg-u8-q5: every labelled x works (snap 1)
+Algebra1_Thanksgiving_Packet_Honors tg-u8-q1: every labelled x works (snap 1)
+Algebra1_Thanksgiving_Packet_Honors tg-u8-q2: snap 1, window x -10..10 by undefined, y -10..10 by undefined
+    line 1 y = 2x + -4: 11 of 11 labelled x-values land on the line: x = -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7
+    line 2 y = -0.5x + 1: 11 of 21 labelled x-values land on the line: x = -10, -8, -6, -4, -2, 0, 2, 4, 6, 8, 10
+    first two labelled points of each line, as they land [[[-3,-10],[-2,-8]],[[-10,6],[-9,6]]] -> wrong 75%
+    the same points exact (typed in the x and y boxes) -> right
+    two points that survive the snap -> right
+    DATA ONLY: snapStep 0.5 makes every labelled x work
+Algebra1_Thanksgiving_Packet_Honors tg-u8-q3: every labelled x works (snap 1)
+Algebra1_Thanksgiving_Packet_Honors tg-u8-q5: every labelled x works (snap 1)
+Algebra1_Thanksgiving_Packet_Honors tg-u8-h1: every labelled x works (snap 1)
+T2_L1_Solving_Systems_by_Graphing m3t2l1-cw-7: snap 50, window x 0..700 by 50, y 0..500 by 50
+    line 1 y = -0.5x + 300: 7 of 13 labelled x-values land on the line: x = 0, 100, 200, 300, 400, 500, 600
+    line 2 y = -1x + 450: 10 of 10 labelled x-values land on the line: x = 0, 50, 100, 150, 200, 250, 300, 350, 400, 450
+    first two labelled points of each line, as they land [[[0,300],[50,300]],[[0,450],[50,400]]] -> wrong 75%
+    the same points exact (typed in the x and y boxes) -> right
+    two points that survive the snap -> right
+    DATA ONLY: snapStep 1 makes every labelled x work
+T2_L1_Solving_Systems_by_Graphing m3t2l1-cw-10: snap 5, window x 0..10 by 1, y 0..160 by 10
+    line 1 y = 10x + 25: 3 of 11 labelled x-values land on the line: x = 0, 5, 10
+    line 2 y = 10x + 40: 3 of 11 labelled x-values land on the line: x = 0, 5, 10
+    first two labelled points of each line, as they land [[[0,25],[0,35]],[[0,40],[0,50]]] -> wrong 33%
+    the same points exact (typed in the x and y boxes) -> right
+    two points that survive the snap -> right
+    DATA ONLY: snapStep 1 makes every labelled x work
+T2_L1_Solving_Systems_by_Graphing m3t2l1-cw-11: snap 5, window x 0..10 by 1, y 0..160 by 10
+    line 1 y = 4x + 40: 3 of 11 labelled x-values land on the line: x = 0, 5, 10
+    line 2 y = 10x + 40: 3 of 11 labelled x-values land on the line: x = 0, 5, 10
+    first two labelled points of each line, as they land [[[0,40],[0,45]],[[0,40],[0,50]]] -> wrong 50%
+    the same points exact (typed in the x and y boxes) -> right
+    two points that survive the snap -> right
+    DATA ONLY: snapStep 1 makes every labelled x work
+T2_L1_Solving_Systems_by_Graphing m3t2l1-cw-12: snap 5, window x 0..10 by 1, y 0..160 by 10
+    line 1 y = 10x + 40: 3 of 11 labelled x-values land on the line: x = 0, 5, 10
+    line 2 y = 10x + 40: 3 of 11 labelled x-values land on the line: x = 0, 5, 10
+    first two labelled points of each line, as they land [[[0,40],[0,50]],[[0,40],[0,50]]] -> wrong 33%
+    the same points exact (typed in the x and y boxes) -> right
+    two points that survive the snap -> right
+    DATA ONLY: snapStep 1 makes every labelled x work
+T2_L1_Solving_Systems_by_Graphing m3t2l1-pr-8: snap 2, window x 0..10 by 1, y 0..140 by 10
+    line 1 y = 8x + 24: 6 of 11 labelled x-values land on the line: x = 0, 2, 4, 6, 8, 10
+    line 2 y = 12x + 8: 6 of 11 labelled x-values land on the line: x = 0, 2, 4, 6, 8, 10
+    first two labelled points of each line, as they land [[[0,24],[2,32]],[[0,8],[2,20]]] -> wrong 50%
+    the same points exact (typed in the x and y boxes) -> right
+    two points that survive the snap -> right
+    DATA ONLY: snapStep 1 makes every labelled x work
+T2_L1_Solving_Systems_by_Graphing_Honors m3t2l1h-cw-6: snap 50, window x 0..700 by 50, y 0..500 by 50
+    line 1 y = -0.5x + 300: 7 of 13 labelled x-values land on the line: x = 0, 100, 200, 300, 400, 500, 600
+    line 2 y = -1x + 450: 10 of 10 labelled x-values land on the line: x = 0, 50, 100, 150, 200, 250, 300, 350, 400, 450
+    first two labelled points of each line, as they land [[[0,300],[50,300]],[[0,450],[50,400]]] -> wrong 75%
+    the same points exact (typed in the x and y boxes) -> right
+    two points that survive the snap -> right
+    DATA ONLY: snapStep 1 makes every labelled x work
+T2_L1_Solving_Systems_by_Graphing_Honors m3t2l1h-cw-10: snap 5, window x 0..10 by 1, y 0..160 by 10
+    line 1 y = 10x + 25: 3 of 11 labelled x-values land on the line: x = 0, 5, 10
+    line 2 y = 10x + 40: 3 of 11 labelled x-values land on the line: x = 0, 5, 10
+    first two labelled points of each line, as they land [[[0,25],[0,35]],[[0,40],[0,50]]] -> wrong 33%
+    the same points exact (typed in the x and y boxes) -> right
+    two points that survive the snap -> right
+    DATA ONLY: snapStep 1 makes every labelled x work
+T2_L1_Solving_Systems_by_Graphing_Honors m3t2l1h-cw-11: snap 5, window x 0..10 by 1, y 0..160 by 10
+    line 1 y = 4x + 40: 3 of 11 labelled x-values land on the line: x = 0, 5, 10
+    line 2 y = 10x + 40: 3 of 11 labelled x-values land on the line: x = 0, 5, 10
+    first two labelled points of each line, as they land [[[0,40],[0,45]],[[0,40],[0,50]]] -> wrong 50%
+    the same points exact (typed in the x and y boxes) -> right
+    two points that survive the snap -> right
+    DATA ONLY: snapStep 1 makes every labelled x work
+T2_L1_Solving_Systems_by_Graphing_Honors m3t2l1h-cw-12: snap 5, window x 0..10 by 1, y 0..160 by 10
+    line 1 y = 10x + 40: 3 of 11 labelled x-values land on the line: x = 0, 5, 10
+    line 2 y = 10x + 40: 3 of 11 labelled x-values land on the line: x = 0, 5, 10
+    first two labelled points of each line, as they land [[[0,40],[0,50]],[[0,40],[0,50]]] -> wrong 33%
+    the same points exact (typed in the x and y boxes) -> right
+    two points that survive the snap -> right
+    DATA ONLY: snapStep 1 makes every labelled x work
+T2_L1_Solving_Systems_by_Graphing_Honors m3t2l1h-pr-6: snap 1, window x -10..10 by 1, y -10..10 by 1
+    line 1 y = -0.6666666666666666x + 4: 7 of 20 labelled x-values land on the line: x = -9, -6, -3, 0, 3, 6, 9
+    line 2 y = 1x + -1: 20 of 20 labelled x-values land on the line: x = -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
+    first two labelled points of each line, as they land [[[-9,10],[-8,9]],[[-9,-10],[-8,-9]]] -> wrong 75%
+    the same points exact (typed in the x and y boxes) -> right
+    two points that survive the snap -> right
+    DATA ONLY: snapStep 0.1 makes every labelled x work
+T2_L1_Solving_Systems_by_Graphing_Honors m3t2l1h-pr-8: snap 5, window x 0..200 by 20, y 0..120 by 10
+    line 1 y = 0.25x + 40: 11 of 11 labelled x-values land on the line: x = 0, 20, 40, 60, 80, 100, 120, 140, 160, 180, 200
+    line 2 y = 0.4x + 25: 3 of 11 labelled x-values land on the line: x = 0, 100, 200
+    first two labelled points of each line, as they land [[[0,40],[20,45]],[[0,25],[20,35]]] -> wrong 75%
+    the same points exact (typed in the x and y boxes) -> right
+    two points that survive the snap -> right
+    DATA ONLY: snapStep 1 makes every labelled x work
