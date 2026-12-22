@@ -946,6 +946,40 @@ The full reading found more false explanations than the sample suggests: 33 SERI
 5. **A code in place of the answer** (M112, M119). One change to `answerSummary` settles 116 questions.
 
 
+## Polish notes
+
+Added 2026-12-22 15:08 UTC, on the owner's standing instruction: what falls short of a finished commercial product in look or function, from what this review already saw. Raised only; nothing was changed. "Seen" means I looked at the screen in a browser. "Text" means I read the words the app sends to the screen, not the screen itself. Counts for Path come from one draw of each version.
+
+To reach a Path row: sign in as a student, open My Math Path, and practice the standard named in the row. To reach a lesson row: import the named lesson file as a teacher and open the question.
+
+| # | Screen, and how to reach it | What a person sees | Why it reads unfinished | Who meets it |
+|---|---|---|---|---|
+| 1 | Path solution card, "How this one works", grade 7 and grade 8 choice questions (Text; rows M112, M119) | The answer line prints an internal code: "int", "right", "piSmaller", "layersOfBase" | A code word stands where the answer should be, on 116 questions | Students, after a miss |
+| 2 | Path prompts, mostly grade 8 (Text): "Give the generated whole number 125…", "at generated input x = 7" | The word "generated" in 44 prompts | It talks about how the question was made | Students |
+| 3 | Path solutions, Algebra I and II (Text; rows M126, M157) | "Harder graphical estimation can stay DOK 2 when the reasoning process is unchanged." One Algebra II prompt says "the reasoning demand remains routine DOK 2" | Notes to the question writer are printed for the student | Students, and any teacher previewing |
+| 4 | Path algebra prompts and solutions (Text): y = 1x − 1, y = 2x + 0, f(x) = (x − (−2))² − 2, f⁻¹(x) = 2/(x − (−1)) + 0 | Coefficients of 1 in about 64 question families, "+ 0" in about 50, and doubled signs in about 125 | It looks like a filled-in template, not like a textbook | Students, most often in Algebra II |
+| 5 | Path, Algebra I A.3H and A.3A, Algebra II A2.3D (Text; row M132) | Slopes such as 0.3333333333333333 and a difference of 0.039599999999999635 | Computer rounding is on the page. One prompt also tells the student to use exact rise and run | Students |
+| 6 | Path, ASVAB solutions, and grade 7 7.9C (Text) | "2 × 9 = 29"; areas "510 and 112" for 5 · 10 and 11 · 2 | The multiplication sign is missing, so a true line prints as a false one | Students; ASVAB questions also appear in the exam simulation |
+| 7 | Path, exponents of 10 or more, Algebra I A.11B and Algebra II A2.7G (Text and the display library's own output; not seen on a screen; rows M134, M159) | x^10 would print as x¹ followed by 0 | A typesetting fault in the question itself | Students, in some versions |
+| 8 | Path, single broken lines (Text; rows M107, M133, M149) | "26x=66$" as an option; "Use 0 ≤ t ≤ years"; "x = −0" | Raw markup, an unfilled blank, and minus zero | Students |
+| 9 | Path, Algebra I A.7A vertex form (Text; row M128) | A box labelled "Enter MINIMUM" that asks whether the vertex is a minimum or a maximum | The label gives the answer, in capitals | Students |
+| 10 | ASVAB Path and exam simulation (Text) | British words: "programmes", "litres", "co-interior", "factorisation" | Texas students and the real ASVAB use U.S. words. About 60 questions use them | Students; a district reviewer would see it at once |
+| 11 | ASVAB Path (Text; rows M174, M183) | A tank holding a negative amount of water; a tip bill where the seven shares do not cover the total | The story is impossible, which costs trust in the rest | Students |
+| 12 | Path feedback after a miss, about 57 ASVAB questions (Text; rows M197 and those it lists) | Every wrong option gets the same line, describing a mistake the student did not make | It feels automatic and sometimes accuses the student wrongly | Students |
+| 13 | Path hints in the SAT and ACT banks (Text) | "Use the algebraic structure…", "Use the geometric relationships and measurements in the question…", the second also on eight ACT scatterplot questions | One stock hint for many questions, sometimes on the wrong topic | Students |
+| 14 | Lesson graph question: open T2_L1_Solving_Systems_by_Graphing, classwork m3t2l1-cw-10 (Seen, 1366 wide) | The axes are named only "x" and "y", although the task says weeks and dollars. The legend and the boxes say "Equation 1" and "Equation 2", never Samuel and Diego | The picture is not connected to the story. A printed textbook would label the axes | Students and teachers projecting it |
+| 15 | The same screen, and m3t2l1h-pr-8 (Seen) | A point placed at (0, 40) covers part of the "40" on the axis | Overlapping marks look careless | Students |
+| 16 | The same screen after a wrong try (Seen, m3t2l1h-pr-8) | "50% partial credit so far · last try: 2 of 4 parts right — still to fix: Equation 1: two points on its line, Equation 2: two points on its line", centered in a large yellow pill that wraps to three lines | Everything is in one sentence, and the important part is at the end | Students, after each miss |
+| 17 | The same screen (Seen) | The keyboard instruction is printed twice, beside the graph and under it. The "How many solutions" box is a plain browser drop-down | Repeated text, and a control that does not match the rest | Students |
+| 18 | Lesson Notes tab, Step Algebra (90 questions) and sort boards (19) (Text; rows 45, 46) | "Mark only the zero pair or identity pair created by your operation."; "Create a mathematical sorting rule" on a board that already names its groups | The advice fits the tool, not the question | Students |
+| 19 | Lessons that quote the textbook: L2_Dividing_Polynomials and others (Text; rows 63, 64, 109) | "the textbook's choice A on Exercise 49", "choice F" | The screen shows no letters, shuffles the choices, and the student may not have that book | Students; any district using another book |
+| 20 | STAAR practice lessons and the District DOL 2 review (Text; rows 69, 95, 111) | "1x = 8", "fills at 1 gallons per minute", "shifted 1 units right" | Singular and plural, and a coefficient of 1, are not handled | Students |
+| 21 | Course test, District DOL 2, questions 2, 5 and 11 (Text) | "Complete the explicit rule aₙ = [coefficient]n + [constant]"; "[variable] = [value]"; boxes labelled "a2", "a3", "a4" although the prompt prints a₂, a₃, a₄ | Square-bracket placeholders read as a form nobody filled in, on a graded test | Students taking the test |
+| 22 | Course test, Algebra II Honors unit test (Text) | Four radical questions label the box only "Simplest form". The two I tried most refuse 9(1 + √3)/2 and 2(−1 + √5) (row T1) | On a paper test the form would be stated, or a teacher would accept both | Students taking the test; the teacher who gets the question afterward |
+| 23 | Number boxes in lessons (row 12) | "Write a single number", then "375 dollars" is marked wrong | The label itself says dollars. A finished product would drop the unit or ask again, not take a try | Students; the most common of these by number of boxes |
+
+**Not looked at:** the test screens, My Math Path screens, teacher screens, phone and tablet sizes, dark theme and Spanish. I pressed only three graph questions in a browser, at one width. The rest of this list is about words, so a screen-by-screen look would find more.
+
 ## How to run it again
 
 Everything is read only and lives in `scratch/review-content-quality/`. Run from the repository root after `npm ci` in the root and in `functions/`. `OUT` is any folder outside the repository.
