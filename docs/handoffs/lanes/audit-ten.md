@@ -235,7 +235,7 @@ In order: TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, BLANK-SUBMIT-SPENDS-NO-TRY, BLANK-ATT
 - **The item generator:** 5,000 items in each tier. I read each prompt's English back into moves and worked out the answer myself; all 15,000 agree. The same seed gives the same item, a corner one square off is always wrong, and none failed to be made (slowest 8 ms).
 - **Hostile responses:** null, lists, text for numbers, infinity, 300,000 moves, a million-digit number: refused or marked wrong in under 0.2 seconds. Only the long rule above is slow.
 - **Switch off:** my two builds, main `d542afea7` and the patch, are byte for byte the same (783 files). The exports of the five shared files it touches are equal.
-- **Gates here:** ledger 0 against main, lint 0, 144 of 144 in the thirteen test files nearest it and the Path contract tests.
+- **Gates here:** ledger 0 against main, lint 0, 144 of 144 in the 13 test files nearest it, the Path contract tests among them.
 - **Planted faults:** 15. 12 red. 3 green, and none can give a wrong answer credit.
 - **With the other patches:** both Geometry patches go on the ten patches with small clashes that keep both sides: two test fixtures, one import list in `pathToolContracts.mjs`, one plan page and three ledger pages. Merged so, lint 0 and 237 of 237 nearby tests pass.
 - **Not run by me:** the full suite on this patch (the lane reports 22,124 passed, 0 failed, 2 skipped), the browser test, the emulator, and the wording of the 106 standards against the state's text.
