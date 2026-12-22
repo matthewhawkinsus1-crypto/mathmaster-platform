@@ -12,6 +12,7 @@ Last refreshed: 08:25 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
+| LC-1 to LC-20 | Integrator | The Live Challenge game design's twenty proposals (`docs/plans/2026-12-22-live-challenge-game-design.md` on `claude/lane-live-challenge-game-design`, "All the questions, on one page"): accept each as the lane recommends? The first to answer is LC-19: may the clock repair and the guessing repair go to a build lane now, switched off? | Yes to all as the lane recommends: LC-7 option (b); LC-18 not now; LC-15 later. The integrator has not re-measured the lane's numbers. | Every timed Live Challenge; the first click-to-compute game (Move It); Live Challenge for grades 6 to 8. |
 | Q181 | Integrator | Should "Hide grade" in the new student view also cover My Path's "Grade so far" and Test Cycle scores? | Yes. | The student view places lane builds it into its slice. |
 | Q182 | Integrator | Merge #899 (Live Challenge sound: music and the end-of-round announcer on the teacher's computer, effects on each student's; no switch) when its checks are green? | Yes. Listen once in a real room before it is released. | Nothing else. |
 
