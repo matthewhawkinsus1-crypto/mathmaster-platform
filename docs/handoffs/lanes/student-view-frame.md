@@ -58,6 +58,12 @@ account menu opened behind it, out of reach. The covered places are now hidden a
 without the layer rule, Tab's failed before the fix); lint 0; ledger 0; switch-off build identical (783 files). The check puts a plain box with the game's own position rule on the
 page, not a running game. Not run: the full suite on it.
 
+**1c: audit TAKE, 22 December, landing with 05-D.** Its own full suite on 1c: 22,181 passed, 0 failed, 2 skipped.
+
+**`T-2-frame-tests.patch`: tests only, on 2f.** sha256 `3f7b3f71cfcf16627f710baa434a9d02a5dedae7cf186f4cf25a38bf6b61a33e`, tree `4fcbe31347136c5fb8477c29059ca1dea971f6a4`. The four faults the audit
+planted that nothing caught (a phone's save problem hidden; Log Out forgetting the full-screen choice; Log Out staying in full screen; the second
+lock on full screen in a secure exam). Each now fails a test; the two files pass, 24 of 24; lint 0; ledger 0. Not run: the full suite on it.
+
 **`SV-2e-larger-text-once.patch`: written, lands after 2f AND the accessibility lane's A11Y-M** (which waits for the owner's yes).
 sha256 `9e2d52afccb65f6935b2c98d185f52fd4c96ad808c69a2f6adeaa6a0990d1f66`. M makes larger text 120% of the page's root; the frame and Grades had sizes of their own for it, so
 the words would grow twice. This takes those rules out. Must be in before NEW_STUDENT_VIEW goes on, if M is. Checked on 2d with the

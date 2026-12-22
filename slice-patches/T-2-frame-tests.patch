@@ -1,0 +1,63 @@
+diff --git a/tests/platform/newStudentViewFrameRoutes.test.mjs b/tests/platform/newStudentViewFrameRoutes.test.mjs
+index 5e7958c780a77d2dbb969ae7f1fc5e23e45bc4d1..60e8bcd5b3516510a73709a0d193e9d9600bc755 100644
+--- a/tests/platform/newStudentViewFrameRoutes.test.mjs
++++ b/tests/platform/newStudentViewFrameRoutes.test.mjs
+@@ -381,6 +381,44 @@ test('the top bar is the frame\'s one bar (slice 1c): Up, the breadcrumb, the li
+   }, { wide: true });
+ });
+ 
++test('on a phone the top bar is silent while work is saved, and says so the moment it is not', async () => {
++  await withChrome(async ({ draw, container }) => {
++    const said = async (saveStatus) => {
++      await draw(frameWith(routesFor('save', {}), { account: account(), saveStatus }));
++      return find(container.querySelectorAll('header')[0], (element) => element.getAttribute('role') === 'status').map((element) => element.textContent);
++    };
++    assert.deepEqual(await said({ tone: 'saved', text: 'All work saved' }), []);
++    assert.deepEqual(await said({ tone: 'offline', text: 'Offline' }), ['Offline']);
++    assert.deepEqual(await said({ tone: 'attention', text: 'Not saved yet' }), ['Not saved yet']);
++  });
++});
++
++test('Log Out leaves full screen, and keeps the choice for the next time this student signs in', async () => {
++  await withChrome(async ({ draw, press, container, server }) => {
++    const React = (await import('react')).default;
++    const { useStudentFrameAccount } = await server.ssrLoadModule('/src/app/student/next/studentFrameAccount.js');
++    const { readStudentFullScreen } = await server.ssrLoadModule('/src/platform/student/nextView/studentFullScreen.js');
++    const heard = new Set();
++    const { addEventListener, removeEventListener } = document;
++    document.addEventListener = (type, fn, ...rest) => { if (type === 'fullscreenchange') heard.add(fn); else addEventListener?.call(document, type, fn, ...rest); };
++    document.removeEventListener = (type, fn, ...rest) => { if (type === 'fullscreenchange') heard.delete(fn); else removeEventListener?.call(document, type, fn, ...rest); };
++    // The browser tells the page after it has changed.
++    const change = (element) => { document.fullscreenElement = element; for (const fn of [...heard]) fn({ type: 'fullscreenchange' }); };
++    document.fullscreenEnabled = true;
++    document.fullscreenElement = null;
++    document.documentElement.requestFullscreen = async () => change(document.documentElement);
++    document.exitFullscreen = async () => change(null);
++    let told = null;
++    const Strip = () => { told = useStudentFrameAccount(); return null; };
++    const out = [];
++    await draw(frameWith(routesFor('out', {}), { account: account({ onLogout: () => out.push('logged out') }) }), React.createElement(Strip));
++    await press(find(container, (element) => element.hasAttribute('data-student-full-screen'))[0]);
++    assert.deepEqual([document.fullscreenElement !== null, readStudentFullScreen('910004')], [true, true], 'in full screen, by the button');
++    await React.act(async () => { told.onLogout(); });
++    assert.deepEqual([out, document.fullscreenElement === null, readStudentFullScreen('910004')], [['logged out'], true, true]);
++  }, { wide: true });
++});
++
+ test('a grade open inside Grades is one level down in the frame (slice 2b): Up and its crumb close it, and Grades stays the place', async () => {
+   await withVite(async ({ server }) => {
+     const React = (await import('react')).default;
+diff --git a/tests/platform/newStudentViewLiveAndFullScreen.test.mjs b/tests/platform/newStudentViewLiveAndFullScreen.test.mjs
+index 8393b044fee0f91beb4f1bab229e2e6fb81436dc..ec28d6013b74b31a433b202a8dd26ef7a930647e 100644
+--- a/tests/platform/newStudentViewLiveAndFullScreen.test.mjs
++++ b/tests/platform/newStudentViewLiveAndFullScreen.test.mjs
+@@ -157,6 +157,9 @@ test('a secure exam has its own full screen: this one asks for nothing, offers n
+     assert.equal(page.hook().offered, false);
+     await page.say('click');
+     assert.equal(page.asked(), 0);
++    // Nor for a caller that asks anyway: a button drawn before the exam began, pressed after.
++    await page.toggle();
++    assert.deepEqual([page.asked(), document.fullscreenElement === null], [0, true]);
+     // The exam's own full screen comes and goes.
+     document.fullscreenElement = document.documentElement;
+     await page.say('fullscreenchange');
