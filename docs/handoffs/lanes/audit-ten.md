@@ -20,6 +20,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | GEOMETRY-A-SHAPES-ON-THE-PLANE, server grader | **TAKE** with GEOMETRY-A-TESTS `12dd004d4d3d…`; full run clean. One thing owed before its switch goes on, see GEOMETRY-A2 |
 | GEOMETRY-A2-ISSUED-AND-STANDARDS `ec2dcc41375c…` | **TAKE**, switch off. The same thing owed before the switch goes on |
 | SYSTEMS-3X3-LESSON `968f4b89dca5…`, keys only | **TAKE**. The words are with audit eight |
+| GRAB-THE-GRAPH `b5f1e00a8a3e…`, grading half | **TAKE**, switch off. One thing owed before the switch goes on. The screen is with audit eleven |
 | TOOL-SAMPLE-NEVER-GRADED, final cut `7bee369ae`, patch `327d47645668…` | **TAKE WITH CHANGES**: a number written but unreadable (`"1/2"`) must be a gap |
 | TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE `2e0be22b9f93…` | **TAKE**; owner's yes, students see it. Full run queued |
 | BLANK-SUBMIT-SPENDS-NO-TRY `4ba689755f22…` | **TAKE WITH CHANGES**: one test it breaks, two tests it lacks. The code is right. Owner's yes, students see it |
@@ -224,6 +225,18 @@ In order: TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, BLANK-SUBMIT-SPENDS-NO-TRY, BLANK-ATT
 - **GEOMETRY-A-SHAPES-ON-THE-PLANE:** its tool has no `blank` rule, so with `NEW_COURSES` on it cannot load at all; two of its test files fail. Whichever lands second must add `blank: ANY_ENTRY` to `declarations/planeFigures.mjs`. With that line its three test files pass and all five of its screens open as blank. The lane's own "every tool" test does not notice the missing rule, because it judges any tool behind a switch by the calculator tool's rule. Suggested: use each tool's own.
 
 **Not run yet:** a full platform run of the four. It is queued, with the ten patches, on tree `4b2a4566b5bb`. The lane reports one test over its time limit in its own full run, passing alone.
+
+## GRAB-THE-GRAPH (sha256 `b5f1e00a8a3e…`, on main `32a5b9bb4`, tree `87393e2d3273`), grading half: TAKE; one thing owed before the switch goes on
+
+- **Owed before `GRAB_THE_GRAPH` is turned on: the lab's own message after Submit is gone.** The new panel takes the place of the whole old one, and the old one held the message. I opened the same question with the switch off and on, in the real question page. After a wrong answer, today's panel says "Not yet. Compare one parameter at a time. Change only a, then h, then k, and watch what each one changes." With the switch on that is missing, and only "Not quite. You have 3 tries left." stays. After a right answer, "Correct — every transformation feature matches." is missing too. The handoff does not mention it. Wanted: the same message in the new panel, with a test that fails without it. Hints still work.
+- **The grade does not change.** Nothing under `functions/` is touched, and the answer sent is a, h and k as text, as now.
+- **Every target can be reached.** I made 9,971 targets of my own on seven windows (up to 50 each way, one with half-unit edges, one not centred) and dragged both handles to each. The server marks all of them right, rounding included.
+- **Near misses:** 58,417 graphs one grid step off. 137 are marked right. In the ones I looked at, the graph is almost flat (a near 0.035), inside the 0.02 the grader has always allowed; the same numbers typed today are marked the same way.
+- **Switch off:** my two builds, main and the patch, are byte for byte the same (783 files).
+- **Work in progress:** the saved draft is the same three numbers, so a student's work opens the same way with the switch on or off. A drag still held when time runs out is not in the answer; the lane says so.
+- **Gates here:** ledger 0, lint 0, 43 of 43 in three test files, the lane's browser check 58 of 58. On the ten patches only the page of switches clashes, where both sides stay; the lane's two test files pass there.
+- **Planted faults:** 12. 7 red in the platform tests. Of the other five, the browser check catches three (a handle that does not save a, h and k swapped, no Check). No automatic run includes that check, so CI would not see those three. Two stay green everywhere I ran them: a target whose k is between grid lines is offered handles that cannot reach it, and a cancelled drag is kept. Each is worth a small test.
+- **Not run by me:** the full suite (the lane reports 22,114 passed, 0 failed, 2 skipped), touch, and anything about how the screen looks.
 
 ## SYSTEMS-3X3-LESSON (sha256 `968f4b89dca5…`, on main `32a5b9bb4`, tree `1b973d894`), keys: TAKE
 
