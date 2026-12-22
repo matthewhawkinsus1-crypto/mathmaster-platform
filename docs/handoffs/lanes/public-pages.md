@@ -152,6 +152,39 @@ Where the legal research says a sentence of the older draft should not be used a
 - **T-13 and T-14** (accessibility) say "designed and tested against", never "conforms".
 - **T-08** rests on the `LICENSE` file, which names a person as copyright holder. The page does not name anyone.
 
+## Checks
+
+The patch, its sha256, its base, the tree it gives and the full suite's exact counts are in `slice-patches/README.md`. They are kept there because this page is inside the patch.
+
+**Off means off.** `main` (`32a5b9bb4`) and this lane were each built in the same directory with the build stamp held fixed. `diff -r` of the two builds: exit 0, no line. 783 files each, and one sha256 over every file's sha256 is the same for both: `e2787d913c138676b3a051c9bf434fa3c6270a1920ce354221ce625b18fdad96`.
+
+**First load, in bytes.** As written, then downloaded (gzip).
+
+| Page | `main` | Switch off | Switch on (measured for information; it does not ship) |
+| --- | --- | --- | --- |
+| Sign in | 431,517 / 137,142 | 431,517 / 137,142 | 432,504 / 137,450 (+987 / +308) |
+| Student home | 2,173,760 / 709,021 | 2,173,760 / 709,021 | 2,175,281 / 709,573 (+1,521 / +552) |
+| Teacher home | 2,520,352 / 822,921 | 2,520,352 / 822,921 | 2,521,873 / 823,467 (+1,521 / +546) |
+
+The page itself is two files fetched only when a page is opened: 10,161 bytes of script and 2,084 of styles, as written. On, the check still reads "within baseline", but the teacher's first load has little room and this would use some. That is for whoever turns the switch on to weigh.
+
+**Tests that fail without the change.** `publicPagesFold.test.mjs` (6), `publicPagesWords.test.mjs` (7) and `publicPagesLinks.test.mjs` (3) are new; none can run on `main`. Each behaviour was broken once to see its test fail:
+
+| Broken on purpose | What failed |
+| --- | --- |
+| The switch set to `true` | the fold test, and `switchLedger.test.mjs` (the row says off) |
+| `main.jsx` asking the address without asking the switch first | the fold test |
+| The page's `lazy()` taken out of the switch test | the fold test |
+| A sentence changed without its row in the table | the words test |
+| The contact method filled with an email address | the words test (four ways) |
+| The sign-in links leaving `null` behind when off | the links test |
+| A footer link without its new tab | the links test |
+| A source line that is past the end of its file | the words test |
+
+**In a browser.** `node tests/browser/publicPagesJourneys.mjs`: 148 checks, 148 passed. Chromium, the real app with in-memory fakes and the switch forced on for the test only. At 390 and at 1366 wide, signed out: each page opens with no sign-in form; every sentence is drawn; nothing runs past the right edge; the skip link is the first Tab and lands on the page; Tab reaches every link and each shows a focus ring; axe's WCAG 2.0 and 2.1 A and AA rules find nothing; every run of text is at least 4.5 to 1 in the light and the dark theme (lowest 7.85 and 9.7); in forced colours the blank and the draft notice keep their borders; in print the navigation is gone and the words are black on white. The sign-in page shows the three links for a student and for a teacher, inside the card, and a link opens its page. Signed in as a student, the foot of Home shows the three links above the build stamp, and one opens its page in a new tab.
+
+**Other gates.** Lint: exit 0, nothing reported in a file of this lane. `npm run build` and `npm run build:firebase`: built. `npm run check:first-load`: within baseline. `node scripts/functions-manifest.mjs --compare main`: 280 functions, every definition identical. `npm run ledger:switches`: 9 files, 13 hunks, all (b), exit 0.
+
 ## What was not checked
 
 - **The live system.** No sentence was checked against production. The sources are documents and code.
