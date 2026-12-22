@@ -205,6 +205,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 04:50 UTC on 2026-12-22: the lawyer packet is on the spine; the pasted list's re-cut is in my run
+
+- **`docs/commercial/lawyer-packet.md`** copied byte for byte from `claude/lane-lawyer-packet` `2e140539222c`: 16 questions for the owner's lawyer, facts and file references only, no legal conclusions. New from the lane, to be weighed by me: the family draft says live-view "images are deleted" while the view is data, not pictures; handwriting samples used to build a reader would sit in a public repository; no legal-hold feature exists.
+- **Pasted list, audit five TAKE on `3186a7490`:** four patches tree `b4d067e84`, with NAME-WARNING-3 tree `031ff915d`, both rebuilt by me on `main` `3df8f1daf72d`; my ledger, lint and platform run on the five is going.
+- **Demo way back:** audit five still owes its final verdict; DEMO-ZERO-DAY-WAIT owes two tests; not taken.
+
 ### State, 04:35 UTC on 2026-12-22: #884 open (three test-only follow-ups); a lawyer packet lane
 
 - **#884**, `claude/pr-launch-test-followups`, head `c64facef0ea4`, tree `675d22d01304` on `main` `3df8f1daf72d`. My run on `82bd3dd7f7ff` (tree `48b0f257b02b`): ledger 0, lint 0, platform 22,024 tests, 22,022 passed, 0 failed, 2 skipped. The owner's yes to merge when green is recorded (Q141).
