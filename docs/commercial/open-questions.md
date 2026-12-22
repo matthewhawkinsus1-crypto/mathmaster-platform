@@ -6,7 +6,7 @@
 
 An answered question leaves this page and goes to `owner-decisions.md` in your words, in the same push.
 
-Last refreshed: 04:30 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa1oFVoRnsQaUK`. Lanes lead's board read at `9c9acaeac`.
+Last refreshed: 05:00 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa1oFVoRnsQaUK`. Lanes lead's board read at `9c9acaeac`.
 
 ## Waiting on you now
 
@@ -24,6 +24,8 @@ Last refreshed: 04:30 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | What it is | Recommendation |
 | --- | --- | --- |
+| Q142 | **Goal evidence page: may the lane write the code now, as patches on its own branch behind a switch that is off, or does it wait until the freeze ends on Friday 8 January?** When Q140 was asked the integrator said "nothing is built before the freeze ends"; afterwards the integrator's lead page said patches could be cut now. The two disagree, so the lane holds at its plan, no code. Either way nothing reaches `main` before 8 January and each slice needs its own yes by number. | Write the patches now. They touch nothing live, and the plan and its audit are done; waiting only idles the lane. |
+| Q143 | **Solver support: one built-in question (in two copies: DOL5 Review q13 and its Honors copy, TEKS A.3G) says "use the graph to estimate the solution".** With the solver a student could read the two lines, type their equations and get the exact answer, skipping the estimate. (a) Keep it admitted with the warning, like other story items; (b) refuse solver support on any question whose prompt asks the student to use a graph it carries. Nothing is built either way yet. | (b): the skill practised is reading the graph, and the solver replaces it. |
 
 ## ACTION questions: not asked yet, each will be asked by its number when it is ready
 

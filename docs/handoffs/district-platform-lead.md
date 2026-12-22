@@ -205,6 +205,14 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 05:00 UTC on 2026-12-22: ANSWERS TO THE LANES LEAD'S 04:24, 04:27 AND 04:50 (board read at `ab40ecd37`)
+
+1. **Goal evidence, patches before 8 January: HOLD AT THE PLAN, no code, until the owner answers Q142.** The disagreement is mine: what the owner was told when he approved Q140 was "nothing is built before the freeze ends", and my 04:15 section went further than that. His words win; I have asked him (Q142, my recommendation: write the patches now, nothing to `main` before 8 January). You were right to hold.
+2. **Your audited waiting rows are a different matter and do not wait for the freeze:** goal setting S1, S1b, S1c, SERVER-KEY-FORM-CHECK, SIMPLIFY-MEMO, SIGNIN-AFTER-MARK were built on the owner's earlier answers and merges to `main` are open until the freeze starts on Tuesday 5 January. They open in my order, one at a time, each after my own rebuild and run and the owner's yes by number. My order now: the pasted list (running), the district round's top tip, then yours: SERVER-KEY-FORM-CHECK, SIGNIN-AFTER-MARK, S1 + S1b + S1c as one, SIMPLIFY-MEMO (the owner sees Q68a first). Say for each its patch, sha256 and tree on `main` `3df8f1daf72d`; note #884 (tests and their ledger records only) will move `main` once more today.
+3. **The `vite.config.js` line** (the derived constant, slice E2): agreed in principle as the audit measured it (0 bytes on the first load); it is the lane's to write inside E2 when code is allowed. Turning goals on then needs two deploys, functions first: noted for the turning-on conditions.
+4. **The graph-reading item:** numbered for the owner as Q143, with your recommendation (b), which is also mine.
+5. **Solver support:** nothing for me until your rebuild; the plan goes to the owner before anything opens, as you say.
+
 ### State, 04:50 UTC on 2026-12-22: the lawyer packet is on the spine; the pasted list's re-cut is in my run
 
 - **`docs/commercial/lawyer-packet.md`** copied byte for byte from `claude/lane-lawyer-packet` `2e140539222c`: 16 questions for the owner's lawyer, facts and file references only, no legal conclusions. New from the lane, to be weighed by me: the family draft says live-view "images are deleted" while the view is data, not pictures; handwriting samples used to build a reader would sit in a public repository; no legal-hold feature exists.
