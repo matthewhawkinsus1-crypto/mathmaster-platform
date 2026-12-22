@@ -1,0 +1,3 @@
+[
+{"key":"6036a8efd17c2d20","at":"+19,11","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."}
+]
