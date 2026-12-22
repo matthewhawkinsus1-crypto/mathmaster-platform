@@ -7,6 +7,12 @@
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-22 14:03 UTC: HOLD both cuts of `PATH-BANK-REGRESSION-TOLERANCE`.** The full platform suite found an existing test that fails with the patch: `supportFamily_dataAndModels.test.mjs`.
+  - It is a false match, 49/10 found inside 2349/107, and main has it on other draws. The patch still cannot open with a red test.
+  - An 11-line repair in `src/` works in a scratch copy. It is outside the patch's allowed files and waits for a ruling. See HOLD in `slice-patches/README.md`.
+  - The first run stopped at its time limit with 20,526 passed and that 1 failed; a full run has started again. The stacked cut's suite never ran.
+  - The keys patch is not affected: its full suite passed. The default secure-test cut has passed lint, build, first load and four emulator suites; its full suite is running, and the alternative's gates come after it.
+
 - **2026-12-22 13:13 UTC: the secure-test patch is now two files, as the lead ruled.** They replace the one at `da1dbd167`.
   - `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch` is the default: only answers over a denominator. It fixes 52 versions; the 27 with no denominator stay refused, and a test pins that.
   - `SECURE-TEST-FACTORED-FORM-ACCEPTED.with-no-denominator.patch` fixes all 79 and needs the owner to change the ruling of 19 November for this Test.

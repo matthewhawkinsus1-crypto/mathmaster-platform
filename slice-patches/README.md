@@ -67,6 +67,13 @@ Keys, then stacked regression, then the default secure-test cut apply unchanged:
 
 Bank content only: no grader, generation code, lesson or secure-test file is touched. Not applied anywhere; the integrator decides what opens.
 
+### HOLD: the regression patch, both cuts, is not ready to open
+
+- With it, `tests/platform/supportFamily_dataAndModels.test.mjs` fails: 12 pass, 1 fails (main: 13 of 13). The stacked cut makes the same change; the suite has not been run on it.
+- **Why.** The worked example shown beside a question must not state that question's answer. One example shows b = 2349/107 where the answer is 4.9. The test looks for 49/10 and finds it inside 23**49/10**7. A student cannot read the answer there.
+- **Not new, but the patch moves it.** The settings also decide which example is picked. Over 20 draws of each item, the same match turns up 6 times on main and 19 times with the patch. The test tries only one draw, and with the patch that draw is a match.
+- **Repair tried in a scratch copy, not published:** 11 lines in `src/platform/supports/families/dataAndModels.js`, so that the guard also avoids an answer's simplest fraction. Then no draw matches (52,180 tried), and the test passes on the patch and on main, unchanged. It is outside "bank tool settings only", so it waits for a ruling.
+
 ### What changed, with the working
 
 | Row | Family | Was | Now | Working |
@@ -103,7 +110,7 @@ The working for the keys is also in the ledger note, `docs/plans/switch-ledger/n
 
 - `node scripts/switch-ledger.mjs --base 89f122214`: **exit 0** on all three. Bank content does need rows: without them it exits 1. Keys: 8 hunks box (d), 2 box (c). Regression: 4 box (d), 2 box (c).
 - Exit 0 on all three: lint, `release:path:verify`, the Algebra seed, authority, difficulty and quality checks, the ASVAB bank build check and audit, `check-family-version-bumps`, the answer-acceptance audit, `test:path-release` and the build.
-- `npm run test:platform`: **exit 0 on the keys patch, 22,057 tests, 22,055 pass, 0 fail, 2 skipped** (the patch skips nothing). That run was on `803c7fa50`; the only later change is the working added to the ledger note. The full suite on the two regression heads was still running when this was published; the status file will carry the result. The two new test files pass there.
+- `npm run test:platform`: **exit 0 on the keys patch, 22,057 tests, 22,055 pass, 0 fail, 2 skipped** (the patch skips nothing). That run was on `803c7fa50`; the only later change is the working added to the ledger note. **On the regression patch one existing test fails: see HOLD below.**
 - **First load does not change.** The banks are server-side. Compared with main's build with the name hashes taken out, one file differs in its own text: the lazy administration page `PathCoverageAudit`, which carries the release id (same size). Four more hold only the build time and commit. `check-first-load-budget`: within baseline, exit 0.
 - On main `0bf98dfbd`, all three cuts: the ledger exits 0, `release:path:verify` exits 0, and both new tests pass. With both patches on: `test:path-release:emulator` 4 of 4 and `test:my-path-journey:emulator` 12 of 12.
 - Not run: the browser jobs.
