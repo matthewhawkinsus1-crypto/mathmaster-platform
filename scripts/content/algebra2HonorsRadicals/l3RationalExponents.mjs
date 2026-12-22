@@ -92,7 +92,7 @@ const warmup = [
     prompt: tex`Negative exponents. Write $ {{b}}^{-{{n}}} $ as a fraction, and write $x^{-{{k}}}$ with a positive exponent.`,
     directionSteps: ['Write the first power as a fraction.', 'Rewrite the second power with a positive exponent.'],
     responses: [
-      number('number', '{{b}}^(−{{n}}) =', '1/{{bn}}'),
+      number('number', '{{b}}^(−{{n}}) =', '1/{{bn}}', { answerForm: 'fraction' }),
       expression('variable', 'x^(−{{k}}) =', '1/x^{{k}}'),
     ],
     hints: ['What does a negative exponent tell you to do with the positive power?', 'Evaluate the positive power first, then take its reciprocal.'],

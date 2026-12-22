@@ -65,10 +65,12 @@ const { LAUNCH_EVENTS, MAX_LAUNCH_EVENTS } = await import(path.join(repo, 'funct
 const { leaderboardOptionsFor, getScoringStrategy, SCORE_ACCUMULATION } = await import(path.join(repo, 'functions/shared/liveChallengeScoring.mjs'));
 const { CHALLENGE_STAGE } = await import(path.join(repo, 'src/platform/liveChallenge/challengeShellModel.js'));
 const { createDeviceFarm } = await import('../support/deviceFarm.mjs');
+const { closeScenario } = await import('../support/launchScenarioClose.mjs');
 const { createSimHost } = await import('../support/liveChallengeSimHost.mjs');
 const { STANDINGS_MIN_PUBLISH_INTERVAL_MS, STANDINGS_TOP_ROWS } = await import(path.join(repo, 'functions/shared/liveChallengeStandingsProjection.mjs'));
 const { classStandingsRows } = await import(path.join(repo, 'functions/shared/liveChallengePrivacy.mjs'));
 const { CURRENT_DISTRICT_ID } = await import(path.join(repo, 'functions/shared/districtProfileData.mjs'));
+const { FINAL_READ_AFTER_MS, FINAL_REPAIR_ASK_MS } = await import(path.join(repo, 'src/platform/liveChallenge/challengeFinalRepair.js'));
 const db = admin.firestore();
 
 const SIZES = (process.env.LAUNCH_CERT_SIZES || '5,15,25,35,45,64').split(',').map(Number).filter((size) => size >= 5);
@@ -95,20 +97,11 @@ const waitUntil = async (label, predicate, timeoutMs = 30_000, pollMs = 150) => 
   }
 };
 const at = (whenMs, fn) => sleep(whenMs - Date.now()).then(fn);
-// Close what a scenario opened: the host console, every device's listeners (and
-// prove they all closed), then the worker farm. The farm is closed WHATEVER
-// failed before it. Its workers are threads, and a thread left running keeps
-// the process alive, so a failing assertion above used to leave the whole
-// certification hanging instead of reporting (CI08, A2-138).
-const closeScenario = async ({ host = null, farm, label }) => {
-  try {
-    await host?.close();
-    await farm.shutdown();
-    assert.equal((await farm.listeners()).total, 0, `${label}: every listener a device opened was closed`);
-  } finally {
-    await farm.close();
-  }
-};
+// Close what a scenario opened (../support/launchScenarioClose.mjs): the host
+// console, every device's listeners (proved closed, and named when not), then
+// the worker farm, WHATEVER failed before it. A scenario that already failed
+// keeps its own failure; a close that also fails is attached to it, never put
+// in its place.
 // The screens a wait is still waiting for, in words: each one's student, the
 // room its view holds, its stage, whether its invite listener is attached, the
 // invite it last followed, what that listener has heard since it was attached
@@ -127,6 +120,20 @@ const describeScreens = (views) => views.map((view) => [
   ...(view.online === false ? ['offline'] : []),
   ...(view.errors?.length ? [`errors: ${view.errors.join(' | ')}`] : []),
 ].join(', ')).join('; ') || 'none';
+
+// A NORMAL FINISH NEEDS NO REPAIR. The finishing commit writes the room's
+// `finished` and its final standings together, so a screen that asked for
+// them (ensureLiveChallengeFinalStandings) or read them from the server (the
+// screen's repair, challengeFinalRepair.js) missed a delivery: a fault this
+// certification reports, not one the repair may hide. The scenario that keeps
+// a screen's final from it on purpose checks the repair itself.
+const repairOf = (view) => view.stats?.finalRepair || { asked: 0, read: 0, applied: 0, lostFinals: 0 };
+const assertNoFinalRepair = (views, label, { except = [] } = {}) => {
+  const repaired = [...views.values()]
+    .filter((view) => !except.includes(view.studentId) && (repairOf(view).asked > 0 || repairOf(view).read > 0))
+    .map((view) => `${view.studentId} ${JSON.stringify(repairOf(view))}`);
+  assert.deepEqual(repaired, [], `${label}: a screen needed the final standings repair after a normal finish (a lost delivery)`);
+};
 
 /* ------------------------- classes, roster, bank ------------------------- */
 
@@ -488,6 +495,7 @@ for (const size of SIZES) {
     // that fails to open must not leave them (closeScenario).
     let host = null;
     let gameStartedAt = null;
+    let failure = null;
     try {
       // The teacher's console: every row, and the pacer for the students' live standings.
       host = await openHost(entry, roomId);
@@ -531,6 +539,7 @@ for (const size of SIZES) {
       const gameMs = Date.now() - gameStartedAt;
 
       assertEveryDevicePlayed(views, roomId, label);
+      assertNoFinalRepair(views, label);
       const totals = await assertMatchIntegrity(farm, roomId, entry, views, label, privateAtLastClose);
       const standings = assertBoundedStandings(views, { label, gameMs, host, size });
       // A constant listener set per screen — room, standings snapshot, own row,
@@ -617,8 +626,11 @@ for (const size of SIZES) {
           refreshedOnScreenAfterZeroMs: seen(refreshesAfterRunning).rounds[0].at - startsAtMs,
         },
       };
+    } catch (error) {
+      failure = error;
+      throw error;
     } finally {
-      await closeScenario({ host, farm, label });
+      await closeScenario({ host, farm, label, failure });
     }
   });
 }
@@ -632,6 +644,7 @@ test('the host console stops publishing mid-game (asleep, offline, closed): ever
   const roomId = await createGame(entry);
   const farm = await createDeviceFarm({ workers: WORKERS });
   let host = null;
+  let failure = null;
   try {
     host = await openHost(entry, roomId);
     await Promise.all(entry.students.map((studentId, index) => farm.add(studentId, { deliveryJitterMs: 150, rttMs: Math.round(random() * 40), answer: index % 3 === 2 ? 'wrong' : 'correct', answerJitterMs: 1_200 })));
@@ -653,14 +666,67 @@ test('the host console stops publishing mid-game (asleep, offline, closed): ever
       return [...all.values()].every((view) => view.room?.status === 'finished' && view.standings?.kind === 'final') ? all : null;
     }, 30_000, 250);
     assertEveryDevicePlayed(views, roomId, label);
+    assertNoFinalRepair(views, label);
     await assertMatchIntegrity(farm, roomId, entry, views, label, privateAtLastClose);
     // The scenario did what it says: the console published in round 1 and
     // asked for nothing once it went quiet; only the closes and the finish
     // wrote standings after that, and every screen still ends exact (above).
     assert.ok(host.replies.some((reply) => reply.published === true && reply.sentAt < pausedAt), `${label}: the console published while it was awake (its replies: ${hostReplies(host)})`);
     assert.equal(host.requests.filter((at) => at > pausedAt).length, 0, `${label}: a quiet console still asked for live standings`);
+  } catch (error) {
+    failure = error;
+    throw error;
   } finally {
-    await closeScenario({ host, farm, label });
+    await closeScenario({ host, farm, label, failure });
+  }
+});
+
+// THE SCREEN THAT NEVER HEARS THE FINAL. One device's profile keeps every
+// final standings snapshot from its screen, as the lost delivery in the Graph
+// the Line launch did (#867: the room's finished arrived, the final never
+// did, and the server held it). The screen's repair asks the server after
+// 2.5 s (it answers "already final" and writes nothing), then reads the final
+// from the server once, 5 s after that answer, on the device's own
+// connection, through the real rules. Every other screen does nothing at all.
+test('a screen that never hears the final standings shows them from one server read, 7.5 s after the finish; no other screen asks for anything', { timeout: 120_000 }, async () => {
+  const size = 5;
+  const entry = await seedClass(classFor('lostfinal', size));
+  const label = 'a lost final';
+  const roomId = await createGame(entry);
+  const farm = await createDeviceFarm({ workers: WORKERS });
+  const lost = entry.students[0];
+  let host = null;
+  let failure = null;
+  try {
+    host = await openHost(entry, roomId);
+    await Promise.all(entry.students.map((studentId) => farm.add(studentId, {
+      deliveryJitterMs: 150, rttMs: Math.round(random() * 40), answerJitterMs: 1_200, loseFinalStandings: studentId === lost,
+    })));
+    await Promise.all(entry.students.map(async (studentId) => farm.device(studentId).open(await inviteOf(studentId))));
+    await waitUntil(`${label}: lobby`, async () => (await publicPlayers(roomId)).filter((row) => row.joined).length === size
+      && [...(await farm.views()).values()].every((view) => view.clockReady), 30_000, 250);
+    await teacherCall(entry, 'startLiveChallenge', { roomId });
+    await playRounds(entry, farm, roomId);
+    const privateAtLastClose = await privatePlayers(roomId);
+    const finishSentAt = Date.now();
+    await teacherCall(entry, 'finishLiveChallenge', { roomId });
+    const views = await waitUntil(`${label}: finished on every screen`, async () => {
+      const all = await farm.views();
+      return [...all.values()].every((view) => view.room?.status === 'finished' && view.standings?.kind === 'final') ? all : null;
+    }, 30_000, 250);
+    const shownAfterMs = Date.now() - finishSentAt;
+    assertEveryDevicePlayed(views, roomId, label);
+    await assertMatchIntegrity(farm, roomId, entry, views, label, privateAtLastClose);
+    const repair = repairOf(views.get(lost));
+    assert.ok(repair.lostFinals >= 1, `${label}: the profile kept the final from the screen (${JSON.stringify(repair)})`);
+    assert.deepEqual([repair.asked, repair.read, repair.applied], [1, 1, 1], `${label}: one call, one read, handed to the screen (${JSON.stringify(repair)})`);
+    assert.ok(shownAfterMs >= FINAL_REPAIR_ASK_MS + FINAL_READ_AFTER_MS, `${label}: the final reached the screen through the repair, ${shownAfterMs} ms after the finish`);
+    assertNoFinalRepair(views, label, { except: [lost] });
+  } catch (error) {
+    failure = error;
+    throw error;
+  } finally {
+    await closeScenario({ host, farm, label, failure });
   }
 });
 
@@ -673,6 +739,7 @@ test(`Graph Feature Rush, ${RUSH_CLASS} students: every device gets its own grap
   const lateListener = entry.students.at(-1);
   const farm = await createDeviceFarm({ workers: WORKERS });
   let host = null;
+  let failure = null;
   try {
     host = await openHost(entry, roomId);
     await Promise.all(entry.students.map((studentId) => farm.add(studentId, { deliveryJitterMs: 300, rttMs: Math.round(random() * 40) })));
@@ -711,14 +778,18 @@ test(`Graph Feature Rush, ${RUSH_CLASS} students: every device gets its own grap
       const all = await farm.views();
       return [...all.values()].every((view) => view.room?.status === 'finished' && view.standings?.kind === 'final') ? all : null;
     }, 20_000);
+    assertNoFinalRepair(finished, 'rush');
     assert.equal((await publicPlayers(roomId)).length, RUSH_CLASS, 'one player per student');
     // The rush's final standings are its match result's, on every screen.
     const result = (await db.collection('liveChallengeMatchResults').doc(roomId).get()).data();
     const ranks = new Map(result.standings.filter((row) => row.rank !== null).map((row) => [row.playerKey, row.rank]));
     for (const view of finished.values()) assert.equal(view.standings.self?.rank, ranks.get(view.invite.playerKey), `rush: ${view.studentId}'s final place is the match result's`);
     await assertDiagnosticsBounded(roomId, 'rush');
+  } catch (error) {
+    failure = error;
+    throw error;
   } finally {
-    await closeScenario({ host, farm, label: 'rush' });
+    await closeScenario({ host, farm, label: 'rush', failure });
   }
 });
 
@@ -734,6 +805,7 @@ test(`endurance: ${ENDURANCE_MATCHES} matches in a row for ${ENDURANCE_CLASS} st
   // left its listeners and its quarter-second tick running: the farm closed,
   // but the process stayed open until the CI step's limit (CI run 64).
   let host = null;
+  let failure = null;
   try {
     await Promise.all(entry.students.map((studentId, index) => farm.add(studentId, {
       deliveryJitterMs: 400, rttMs: Math.round(random() * 60), answer: index % 3 === 2 ? 'wrong' : 'correct', answerJitterMs: 1_500,
@@ -809,6 +881,7 @@ test(`endurance: ${ENDURANCE_MATCHES} matches in a row for ${ENDURANCE_CLASS} st
       await host.close();
       host = null;
       assertEveryDevicePlayed(views, roomId, label);
+      assertNoFinalRepair(views, label);
       // eslint-disable-next-line no-await-in-loop
       const totals = await assertMatchIntegrity(farm, roomId, entry, views, label, privateAtLastClose);
       answerMs.push(...totals.answerMs);
@@ -838,9 +911,12 @@ test(`endurance: ${ENDURANCE_MATCHES} matches in a row for ${ENDURANCE_CLASS} st
     const growth = heap.at(-1) - heap[Math.min(1, heap.length - 1)];
     report.endurance = { matches: ENDURANCE_MATCHES, students: ENDURANCE_CLASS, workers: farm.workers, heapMbAfterEachMatch: heap, heapGrowthMbAfterWarmup: Math.round(growth * 10) / 10, listenersAfterEachMatch: listenerSamples, answerRoundTripMs: percentiles(answerMs) };
     assert.ok(growth < 48, `heap grew ${growth} MB from match 2 to match ${ENDURANCE_MATCHES}: ${heap.join(' → ')}`);
+  } catch (error) {
+    failure = error;
+    throw error;
   } finally {
     try {
-      await closeScenario({ host, farm, label: 'endurance' });
+      await closeScenario({ host, farm, label: 'endurance', failure });
     } finally {
       const active = (await db.collection('liveChallengeTeacherActive').doc(entry.teacher).get()).data()?.roomId;
       if (active) await teacherCall(entry, 'cancelLiveChallenge', { roomId: active }).catch(() => {});

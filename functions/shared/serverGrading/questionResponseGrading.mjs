@@ -29,6 +29,8 @@ import '../formSpecificFieldGrading.mjs';
 // SP-3: the follow-through rules, handed to the ordinary grader, which marks
 // no follow-through question without them.
 import * as followThrough from '../followThrough.mjs';
+// Q51/Q52: the form a box asks for on top of its value (answerForm).
+import { withAnswerForms } from '../answerFormGrading.mjs';
 
 
 /*
@@ -76,7 +78,7 @@ export const gradeQuestionResponse = ({ question, response } = {}) => {
 
   if (declaration.kind === 'ordinary') {
     if (isToolResponse(response)) return { ...ungradedResult('response-shape-mismatch'), surfaceId, mode: null };
-    const ordinary = gradeOrdinaryResponse({ question, response, followThrough });
+    const ordinary = withAnswerForms(question, gradeOrdinaryResponse({ question, response, followThrough }));
     if (!ordinary.graded) return { ...ungradedResult(ordinary.reason), parts: ordinary.parts || [], surfaceId, mode: null };
     return {
       ...ordinary,

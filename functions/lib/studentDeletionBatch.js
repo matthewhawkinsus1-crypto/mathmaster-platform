@@ -42,6 +42,9 @@
  *   No district is taken: records are stamped through districtStampFor() as everywhere
  *   (nothing is stamped while stamping is off); run it inside the request wrapper's
  *   helper for the district named in the plan.
+ *   With claimRequired on, a run started outside that helper has no district, and is refused
+ *   (permission-denied, "This account is not assigned to a district.") before anything is read or
+ *   written, in a dry run and a real one; with it off, such a run is the current district's.
  *
  * WHAT IT GIVES: { results, totals, byCollection }, one result per student, in the order given:
  *   { studentId, status: "done", receipt, counts, keptRecords, deletedAuthUsers }
@@ -98,6 +101,7 @@
 
 const authLib = require("./auth");
 const dryRunWrites = require("./dryRunWrites");
+const { refuseUnissuedDistrict } = require("./districtStamp");
 
 /** The deletion permanentlyDeleteStudent runs, which it carries under this symbol. */
 const runner = () => require("../accountsFunctions").permanentlyDeleteStudent[Symbol.for("mathmaster.permanentDeletions")];
@@ -181,6 +185,12 @@ async function permanentlyDeleteStudents({
   if (onStudentDone !== null && typeof onStudentDone !== "function") throw new Error("onStudentDone must be a function.");
   const scope = scopeFrom(expectedScope);
   const given = studentsFrom(studentIds);
+  // A RUN STARTED FOR NO DISTRICT, ONCE claimRequired IS ON (R5-PRE3): refused here, before anything is read or
+  // written. The deletion stamps what it writes with no caller, so its district is the one its run was started
+  // for (above: "run it inside the request wrapper's helper"). Started with none, its first stamp was refused,
+  // and that stamp comes after the deletion mark: the row was left marked, with the sign-in accounts alive.
+  // With claimRequired off nothing is asked, and such a run is the current district's, as before.
+  await refuseUnissuedDistrict(null, { onlyWhenClaimRequired: true });
   // The expected scope (the connectors lane's P1b): each roster row read before anything is written, and a student
   // whose row says another district or class now is refused, with nothing written for them.
   const outOfScope = new Map();

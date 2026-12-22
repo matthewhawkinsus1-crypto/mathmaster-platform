@@ -116,6 +116,9 @@ test.before(async () => {
     'grades/readiness-student-in-a-class-with-no-teacher': { classId: 'readiness-class-3', assignedTeacherEmail: PEOPLE.teacher.email, district: CURRENT },
     // Not line 19's: a class id naming no class (the server refuses it as a class with no district first).
     'grades/readiness-student-in-a-class-not-there': { classId: 'readiness-class-not-there', district: CURRENT },
+    // The connection check's own document (functions/shared/connectionProbe.js): in the roster collection, in no class, no
+    // student. Stamped, as the backfill stamps it; line 12 must not count it.
+    'grades/test_connection': { ok: true, at: 1765400000000, district: CURRENT },
   }, { project: PROJECT });
   await auth.createUser({ uid: PEOPLE.teacher.uid, email: PEOPLE.teacher.email, displayName: PEOPLE.teacher.name });
   await auth.setCustomUserClaims(PEOPLE.teacher.uid, { role: 'teacher' });
@@ -153,6 +156,7 @@ test('1. the current district before it is ready: exit 1, and each line says exa
   assert.equal(lines['known to the server'].status, 'ready');
   // 12: of the two student records, the one in no class. Release R2 ships requestDistrictFromAccount on, so the line
   // is not ready with no --expect (before R2 it was noted, while the switch was not to go on: tests/platform holds that).
+  // The connection check is in no class too, and is not counted: it is no student.
   assert.deepEqual([lines['grades in no class'].status, lines['grades in no class'].why], ['not ready', '1 student record is in no class: it will be refused by the grade triggers (syncGradeToClassroom, syncSectionGradeToClassroom) while requestDistrictFromAccount is on, since a grade\'s district is decided by its class']);
   assert.equal(byTopic(json(['--district', CURRENT, '--project', PROJECT, '--expect', 'requestDistrictFromAccount=true']).report)['grades in no class'].status, 'not ready');
   assert.match(text.stdout, /^NOT READY 3\. backfill classes: 1 record without a district \(counted now\)$/m);

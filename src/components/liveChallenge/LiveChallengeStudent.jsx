@@ -27,6 +27,9 @@ import { timerFromRoom } from '../../../functions/shared/liveChallengeTimer.mjs'
 import LiveChallengeFieldQuestion from './LiveChallengeFieldQuestion.jsx';
 import { ChallengeCountdown, ChallengeShellStyles, Confetti, ConnectionPill } from './ChallengeShellParts.jsx';
 import { createJoinRetry, isFinalJoinRefusal } from '../../platform/liveChallenge/challengeJoinRetry.js';
+import { createFinalStandingsRepair } from '../../platform/liveChallenge/challengeFinalRepair.js';
+import { readFinalStandingsFromServer } from '../../platform/liveChallenge/challengeFinalStandingsRead.js';
+import { db } from '../../firebase.js';
 import { GrandPrixStyles, StudentFinalCard, StudentGuidance, StudentLobbyCard, StudentMatchRecap, StudentRoundResultsCard } from './ChallengeStudentShell.jsx';
 import { GP_RACE_CSS } from './grandPrixTheme.js';
 import { RoundSolutionPanel } from './ChallengeSolutionParts.jsx';
@@ -1193,19 +1196,29 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
 
   // A FINISHED ROOM WITHOUT ITS FINAL SNAPSHOT, OR WITHOUT THIS STUDENT'S OWN
   // FINAL PLACE (it finished before either existed, or its final snapshot
-  // could not be written or is of an older version): ask once for both to be
-  // rebuilt from the match result. The finishing commit writes them with the
-  // room, so a normal finish never gets here.
-  const finalRepairAskedRef = useRef(null);
+  // could not be written or is of an older version, or this screen's listener
+  // missed the final the server holds): ask once for both to be rebuilt from
+  // the match result, and if the screen still waits after that, read the final
+  // snapshot from the server once (challengeFinalRepair.js). The finishing
+  // commit writes them with the room, so a normal finish never gets here.
+  const finalRepairRef = useRef(null);
   const finalMissing = room?.status === 'finished' && projectionFresh && summaryFresh
     && (standings?.kind !== PROJECTION_KIND.FINAL || (selfRow?.joined === true && !ownFinal));
   useEffect(() => {
-    if (!finalMissing || !roomId || finalRepairAskedRef.current === roomId) return undefined;
-    const timer = window.setTimeout(() => {
-      finalRepairAskedRef.current = roomId;
-      ensureLiveChallengeFinalStandings({ roomId }).catch(() => {});
-    }, 2_500);
-    return () => window.clearTimeout(timer);
+    const repair = createFinalStandingsRepair({
+      ensure: (payload) => ensureLiveChallengeFinalStandings(payload),
+      readFinal: (forRoom) => readFinalStandingsFromServer(db, forRoom),
+      // Only a final snapshot is ever handed over, and a final is the last.
+      onFinal: (_forRoom, snapshot) => setProjection(snapshot),
+    });
+    finalRepairRef.current = repair;
+    return () => {
+      repair.dispose();
+      if (finalRepairRef.current === repair) finalRepairRef.current = null;
+    };
+  }, []);
+  useEffect(() => {
+    finalRepairRef.current?.update({ roomId, missing: finalMissing });
   }, [finalMissing, roomId]);
 
   useEffect(() => {
