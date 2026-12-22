@@ -38,6 +38,10 @@ html[data-student-frame='drawn'] .svp--path > div > main > div { max-width: 1240
 html[data-student-frame='drawn'][data-student-layout='wide'] .svp--path section > ul:has(> li > div > button) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 html[data-student-frame='drawn'][data-student-layout='wide'] .svp--path section > ul:has(> li > div > button) > li > div { box-sizing: border-box; height: 100%; align-content: start; }
 
+/* What a Start could not do is said above the week's list. It stays under the top bar while the list is scrolled, so a
+   student who pressed a button far down a phone sees the answer. */
+html[data-student-frame='drawn'] .svp--path > div > main > :is([role='status'], [role='alert']) { position: sticky; top: calc(var(--sv-stack-height, 56px) + 8px); z-index: 5; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18); }
+
 /* ------------------------------------------------------------ Recovery */
 html[data-student-frame='drawn'] .svp--recovery [data-recovery-runner] { max-width: 1240px !important; padding: 12px 20px 28px !important; gap: 12px !important; }
 html[data-student-frame='drawn'] .svp--recovery [data-recovery-runner] > header { justify-content: flex-start !important; align-items: center !important; }

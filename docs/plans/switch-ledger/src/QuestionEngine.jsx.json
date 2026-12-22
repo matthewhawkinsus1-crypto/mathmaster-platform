@@ -1,10 +1,9 @@
 [
+{"key":"0795f0fe0c927f5f","at":"+208,4","box":"b","what":"Classwork notes: +const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')"},
 {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
 {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
-{"key":"690f01650ae269d7","at":"+4343,7","box":"b","what":"CLASSWORK_NOTES (off as shipped): +          {classworkNotesOffered ? ("},
-{"key":"78f7014cab7a61db","at":"+208,6","box":"b","what":"CLASSWORK_NOTES (off as shipped): +const LazyClassworkNotesOpening = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotesOpening.jsx')"},
+{"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
+{"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
 {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
-{"key":"9b1a1884d15acc1b","at":"+4436,7","box":"b","what":"CLASSWORK_NOTES (off as shipped): -      <QuestionEngineBody key={resolutionAttempt} {...props} explicitActivityRole={activityRole ?? null} onResolutionRetry={retry} {...staa"},
-{"key":"ad1feaa4a47c7126","at":"+3068,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
 {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
 ]

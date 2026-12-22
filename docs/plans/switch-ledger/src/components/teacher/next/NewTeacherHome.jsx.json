@@ -1,10 +1,24 @@
 [
-{"key":"170c36af570b6a10","at":"+38","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
-{"key":"18edebcfd762161b","at":"+92","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
+{"key":"1f52dc29aeba56ee","at":"+100,5","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
 {"key":"23279efe2b241b66","at":"+85,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button"},
 {"key":"28ef73876f391819","at":"+120,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
+{"key":"2dcd4e07c7df5389","at":"+321","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
 {"key":"320606c761935be9","at":"+306,14","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
+{"key":"3bd69cacb70c11f9","at":"+332","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
 {"key":"3c2bd73a960c9aef","at":"+55,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
+{"key":"427885c43ce686d1","at":"+214","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
 {"key":"6c0900521a343b61","at":"+300","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button"},
-{"key":"89e8e4609dabaa24","at":"+31","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"}
+{"key":"718e158c66699602","at":"+28","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+{"key":"7761ff4518dcb214","at":"+50,9","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+{"key":"93e47bfc18de2138","at":"+380,2","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+{"key":"9d6c3907444000aa","at":"+96,3","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+{"key":"a3a95d8c1aa7a21e","at":"+111,2","box":"a","what":"The new view only: Home says it does not know the held Recoveries"},
+{"key":"b86e57c5a31b41af","at":"+23","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+{"key":"b9c9e91801546e4e","at":"+187,10","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+{"key":"c26d87e45afd9e72","at":"+218,20","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+{"key":"dacf0e3aa7f8e9b2","at":"+341","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+{"key":"df5f3c5587690247","at":"+20,0","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+{"key":"ea87e0cb1434e17b","at":"+334","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+{"key":"eb4fb4697fee6bb9","at":"+161,4","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+{"key":"ef8dd04d4b5d27af","at":"+34,2","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"}
 ]

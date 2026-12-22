@@ -18,7 +18,6 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { useModalDialog } from '../../../ui/Dialog.jsx';
-import { useStudentFullScreen } from '../../../platform/student/nextView/studentFullScreen.js';
 import { setCalculatorRoom } from './questionCalculatorPlace.js';
 import { setQuestionFrame, useQuestionFrame } from './questionFrameStore.js';
 import { COLUMNS_QUERY, PHONE_QUERY, QUESTION_LAYOUT, questionLayout, questionUp, toolPressClosesSheet } from './questionFrameModel.js';
@@ -50,32 +49,33 @@ const Icon = ({ name }) => (
  * browser that has no full screen for a page (an iPhone), or that refuses it,
  * still gives the question the whole window, and the same button leaves it: a
  * button that went away when pressed would drop the student's focus. Escape
- * leaves the browser's own, as the browser says on screen. The browser's own
- * full screen and the saved choice are the whole view's, shared with the top
- * bar (studentFullScreen.js); only the window filled without it is ours.
+ * leaves the browser's own, as the browser says on screen.
  */
-function useFullScreen(studentId) {
-  const { offered, on, toggle: ask, leave } = useStudentFullScreen({ studentId });
-  const [filled, setFilled] = useState(false);
-  // Closing the question is not the student ending full screen: their choice stays for the next one.
-  useEffect(() => () => leave({ keep: true }), [leave]);
-  const toggle = useCallback(async () => {
-    if (on || filled) {
-      setFilled(false);
-      if (on) await ask();
-      return;
-    }
-    if (offered) await ask();
-    if (!document.fullscreenElement) setFilled(true);
-  }, [offered, on, filled, ask]);
-  return { on: on || filled, toggle };
+function useFullScreen() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const follow = () => setOn(Boolean(document.fullscreenElement));
+    follow();
+    document.addEventListener('fullscreenchange', follow);
+    return () => {
+      document.removeEventListener('fullscreenchange', follow);
+      if (document.fullscreenElement === document.documentElement) document.exitFullscreen?.()?.catch?.(() => {});
+    };
+  }, []);
+  const toggle = useCallback(() => {
+    const root = document.documentElement;
+    if (document.fullscreenElement) { document.exitFullscreen?.()?.catch?.(() => {}); return; }
+    if (on || typeof root.requestFullscreen !== 'function') { setOn(!on); return; }
+    root.requestFullscreen().catch(() => setOn(true));
+  }, [on]);
+  return { on, toggle };
 }
 
 function FullScreenButton({ full, className = '', onPressed = null }) {
   if (!full) return null;
   return (
-    <button type="button" className={`sv-q-full ${className}`.trim()} data-student-full-screen="" data-question-full-screen={full.on ? 'on' : 'off'} onClick={() => { onPressed?.(); full.toggle(); }}>
-      <Icon name="full" /> {full.on ? 'Exit full screen' : 'Full screen'}
+    <button type="button" className={`sv-q-full ${className}`.trim()} data-question-full-screen={full.on ? 'on' : 'off'} onClick={() => { onPressed?.(); full.toggle(); }}>
+      <Icon name="full" /> <span>{full.on ? 'Exit full screen' : 'Full screen'}</span>
     </button>
   );
 }
@@ -171,7 +171,7 @@ export default function StudentQuestionFrame({ host }) {
   const columns = useMedia(COLUMNS_QUERY);
   const phone = useMedia(PHONE_QUERY);
   const layout = questionLayout({ columns, phone });
-  const full = useFullScreen(host.studentId);
+  const full = useFullScreen();
   const { on, toggle } = full;
   const latest = useRef(host);
   useLayoutEffect(() => { latest.current = host; });
@@ -254,6 +254,20 @@ export default function StudentQuestionFrame({ host }) {
   // The full-screen button ends the strip. The strip is the workspace's own <nav>, so the button is put in its row.
   const [strip, setStrip] = useState(null);
   useLayoutEffect(() => { setStrip(document.querySelector('.mathmaster-assignment-unified-top')); }, []);
+
+  // ONE WAY OUT IN VIEW, ALWAYS. It is the top bar's while that is on screen. The page opens scrolled to the work, and
+  // the top bar scrolls away with it, so then it is the strip's own Back, which stays.
+  useEffect(() => {
+    const top = layout === QUESTION_LAYOUT.COLUMNS ? document.querySelector('[data-student-frame-top]') : null;
+    if (!top || typeof IntersectionObserver !== 'function') return undefined;
+    const { dataset } = document.documentElement;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries[entries.length - 1].intersectionRatio >= 0.95) dataset.questionWayOut = 'top';
+      else delete dataset.questionWayOut;
+    }, { threshold: [0, 0.95, 1] });
+    observer.observe(top);
+    return () => { observer.disconnect(); delete dataset.questionWayOut; };
+  }, [layout]);
 
   return (
     <>

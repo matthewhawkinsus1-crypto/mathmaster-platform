@@ -266,6 +266,11 @@ name: Student and Teacher Journeys
 #                          started one). Ask my teacher and the
 #                          lobby's way into the game run on the accessibility
 #                          App harness, on port 5189
+#   new teacher view       (job teacher-new-view)
+#                          tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+#                          (it does what the classic view does), and
+#                          plainDistrictWalk.mjs (a district with every
+#                          optional feature off, every tab of both views)
 #
 # Pull requests that touch the app run the journeys (ci.yml calls this when a
 # file in its area changes: scripts/lib/ciAreas.mjs). The throttled runs and
@@ -1235,3 +1240,31 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
           SHOTS: tests/browser/artifacts/staarMode
         run: node tests/browser/teacherWorkflow/staarModeJourneys.mjs
+
+  # The new teacher view beside the classic one (docs/plans/2026-12-07-teacher-view-redesign.md),
+  # in a job of its own so no other journey's time limit moves: what each patch of its
+  # parity work added, on a laptop and a phone, light and dark; then a district with
+  # every optional feature off, every tab of the new view and every classic screen opened
+  # (none empty, mistitled or naming a system the district does not have).
+  teacher-new-view:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',teacher-new-view,') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+        with: { browser: "true" }
+      - name: Start the teacher harness
+        run: |
+          npx vite --config tests/browser/teacherWorkflow/vite.config.mjs >/tmp/teacher-harness.log 2>&1 &
+          for i in {1..120}; do curl -fsS http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
+          cat /tmp/teacher-harness.log; exit 1
+      - name: The new teacher view does what the classic view does
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+      - name: A district with every optional feature off, every tab
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/plainDistrictWalk.mjs

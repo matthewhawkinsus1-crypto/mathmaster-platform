@@ -205,10 +205,8 @@ export const ShowTheStepForField = ShowTheStep;
 // card is a support beside the question, and the question stays.
 const ReferenceCards = lazy(() => import('./platform/supports/referenceCards/ReferenceCards.jsx')
   .catch(() => ({ default: () => null })));
-// Classwork's fill-in-the-word notes, before its first question and behind the Notes button; not in the build with
-// the switch off (CLASSWORK_NOTES). If the opening cannot load, the question is drawn.
-const LazyClassworkNotesOpening = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotesOpening.jsx')
-  .catch(() => ({ default: ({ children }) => children }))) : null;
+// Classwork's fill-in-the-word notes, behind the Notes button (before the first question: QuestionEngineGate.jsx).
+// Not in the build with the switch off (CLASSWORK_NOTES).
 const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')
   .catch(() => ({ default: () => null }))) : null;
 const AssignmentGraphingCalculator = lazy(() => import('./components/calculator/AssignmentGraphingCalculator.jsx')
@@ -3096,6 +3094,13 @@ function QuestionEngineBody({
   // built-in card is only known once the Notes have been opened (ReferenceCards
   // onNone): the button then goes, unless there are Guided Notes to show.
   const classworkNotesOffered = globalThis.__CLASSWORK_NOTES__ && !dolMode && Boolean(classworkNotes);
+  const classworkNotesCards = classworkNotesOffered ? (
+    <QuestionSupplementBoundary stage="classwork-notes" context={failureContext} resetKey={supplementResetKey}>
+      <Suspense fallback={null}>
+        <LazyClassworkNotes key={classworkNotes.generation} lines={classworkNotes.lines} draftKey={classworkNotes.draftKey} readAloud={supportedTextReadAloud} translation={supportedTextTranslation} />
+      </Suspense>
+    </QuestionSupplementBoundary>
+  ) : null;
   const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable || classworkNotesOffered;
   // HOW THE TOOL IS WORKED IS IN THE NOTES TOO (owner decision 2026-12-03).
   // Every tool stood a "How to do this (3 steps)" fold between the task and
@@ -4370,13 +4375,7 @@ function QuestionEngineBody({
           footer={<button type="button" data-notes-done="" onClick={closeNotes} style={{ minHeight: 44, marginLeft: 'auto', padding: '9px 18px', borderRadius: 999, border: '2px solid var(--mm-accent-text)', background: 'var(--mm-accent-text)', color: 'var(--mm-on-primary)', fontWeight: 800, cursor: 'pointer' }}>{lessonNotesAvailable ? NOTES_DONE_LABEL : DIRECTIONS_DONE_LABEL}</button>}
         >
           <p ref={notesLeadRef} tabIndex={-1} data-notes-lead="" style={{ margin: 0, fontWeight: 700, lineHeight: 1.5, color: 'var(--mm-text-strong)' }}>{lessonNotesAvailable ? NOTES_WRITE_DOWN_TEXT : DIRECTIONS_LEAD_TEXT}</p>
-          {classworkNotesOffered ? (
-            <QuestionSupplementBoundary stage="classwork-notes" context={failureContext} resetKey={supplementResetKey}>
-              <Suspense fallback={null}>
-                <LazyClassworkNotes key={classworkNotes.generation} lines={classworkNotes.lines} draftKey={classworkNotes.draftKey} readAloud={supportedTextReadAloud} translation={supportedTextTranslation} />
-              </Suspense>
-            </QuestionSupplementBoundary>
-          ) : null}
+          {classworkNotesCards}
           {lessonNotesAvailable ? referenceCards : null}
           {guidedNotesAvailable ? guidedCoach : null}
           {toolDirections ? (
@@ -4463,13 +4462,7 @@ export default function QuestionEngine(props) {
       savedWorkNote={props.resolutionSavedWorkNote || ''}
       draftKey={props.draftKey || null}
     >
-      {globalThis.__CLASSWORK_NOTES__ && props.classworkNotes?.opening ? (
-        <Suspense fallback={null}>
-          <LazyClassworkNotesOpening notes={props.classworkNotes} studentProfile={props.studentProfile} skip={Boolean(props.assignmentLocked) || (Number(record.totalAttempts) || 0) > 0}>
-            <QuestionEngineBody key={resolutionAttempt} {...props} explicitActivityRole={activityRole ?? null} onResolutionRetry={retry} {...staarPresentationProps(staarHost, props)} />
-          </LazyClassworkNotesOpening>
-        </Suspense>
-      ) : <QuestionEngineBody key={resolutionAttempt} {...props} explicitActivityRole={activityRole ?? null} onResolutionRetry={retry} {...staarPresentationProps(staarHost, props)} />}
+      <QuestionEngineBody key={resolutionAttempt} {...props} explicitActivityRole={activityRole ?? null} onResolutionRetry={retry} {...staarPresentationProps(staarHost, props)} />
     </QuestionResolutionBoundary>
   );
 }

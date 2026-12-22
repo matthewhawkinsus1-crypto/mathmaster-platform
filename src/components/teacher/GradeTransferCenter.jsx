@@ -51,7 +51,7 @@ import { districtScreenOn } from '../../platform/district/districtProfile.js';
 import { teamsPanelMount } from '../../platform/gradeTransfer/teamsSyncPanelModel.js';
 import useActionBarFocusReveal from '../common/useActionBarFocusReveal.js';
 import useGradeTransferUnits from './useGradeTransferUnits.js';
-import { lessonsSynced, syncedWords, unitSynced } from '../../platform/teacher/nextView/filesModel.js';
+import { lessonsSynced, lessonsToRelabel, syncedWords } from '../../platform/teacher/nextView/filesModel.js';
 import { getTeamsSyncStateForVisit } from '../../platform/gradeTransfer/teamsVisitReads.js';
 import { sameTransferValue } from '../../platform/gradeTransfer/gradeTransferUnitsJob.js';
 import './teacherWorkspace.css';
@@ -88,6 +88,8 @@ const NO_CLASSES = Object.freeze([]);
 // The district's word for its gradebook, and (fetched when a file is made) its grade file writer
 // (gradeExportDistrict.js). For the current district: "TEAMS" and the TEAMS import file, as always.
 const EXPORT_WORDS = gradeExportWords();
+// Whether this district's gradebook takes grades by sync.
+const HAS_SYNC = districtScreenOn('teacher.gradeTransfer.sync');
 const SYNCED = syncedWords(EXPORT_WORDS.gradebook);
 const download = (bytes, fileName, type) => {
   const url = URL.createObjectURL(new Blob([bytes], { type }));
@@ -232,6 +234,8 @@ export default function GradeTransferCenter({
   // exactly those classes (platform/teacher/teacherClassControls.js).
   onClassScopeChange = null,
 }) {
+  // A district with no gradebook sync has one tab here, Files (CSV), whichever view it is opened on.
+  if (view && !HAS_SYNC) view = 'files';
   // The selection bar ("N selected · Review export…") is sticky at the foot of the screen, and Tab parked the rows,
   // chips and buttons under it as it went down the page (1 control at 1366×768, 9 on a phone: TT27, fifth slice). A
   // Tab-focused control it covers is scrolled just clear of it, as the student screens keep theirs clear of the
@@ -465,7 +469,7 @@ export default function GradeTransferCenter({
 
   // On the new view's Files tab, a lesson never exported that the sync already has in TEAMS is its own group.
   // Its class's sync state is asked for as the tab opens (an answer up to a minute old is used); one that cannot be read adds nothing.
-  const readsSync = view === 'files' && districtScreenOn('teacher.gradeTransfer.sync');
+  const readsSync = view === 'files' && HAS_SYNC;
   const [syncStates, setSyncStates] = useState(NO_CLASSES);
   useEffect(() => {
     if (!readsSync) return undefined;
@@ -475,7 +479,7 @@ export default function GradeTransferCenter({
   }, [readsSync, authorizedClassIds]);
   const synced = useMemo(() => {
     const lessons = lessonsSynced(readsSync ? syncStates : NO_CLASSES);
-    return lessons.size ? new Set(listed.filter((unit) => summaries.get(unit.key)?.status === EXPORT_STATUS.READY && unitSynced(unit, lessons)).map((unit) => unit.key)) : lessons;
+    return lessonsToRelabel({ units: listed, toExport: (unit) => summaries.get(unit.key)?.status === EXPORT_STATUS.READY, lessons });
   }, [readsSync, syncStates, listed, summaries]);
   const statusGroups = synced.size ? [...STATUS_GROUPS, SYNCED.group] : STATUS_GROUPS;
   const groupOfUnit = (unit) => (synced.has(unit.key) ? SYNCED.group.id : groupOf(summaries.get(unit.key)?.status));
@@ -892,6 +896,8 @@ export default function GradeTransferCenter({
   const listLoading = showsFiles && !listBuilt;
   // The TEAMS tab the sync cards were last shown on: where they are kept while Files (CSV) is open.
   if (view && view !== 'files') lastTeamsFocus.current = view;
+  // Its link is for "this class": with no class there is none.
+  if (!authorizedClasses.length) onOpenFailureNotices = null;
   const syncPanel = teamsPanelMount({ view, lastFocus: lastTeamsFocus.current });
   const syncPanelElement = (
     <TeamsSyncPanel classes={syncClasses} buildTargets={buildSyncTargets} targetsFor={shownTargetsFor} labelFor={personLabel} studentIdFor={studentIdForSis} makeupOptionsFor={makeupOptionsFor} ready={stateLoaded} focus={syncPanel.focus} onOpenFocus={onOpenView} />
@@ -904,14 +910,15 @@ export default function GradeTransferCenter({
     {!view && <div>
       <h2 id="grade-transfer-heading" style={{ margin: 0 }}>Grade Export</h2>
       <p className="tw-muted" style={{ margin: '4px 0 0', fontSize: 'calc(14 * var(--mm-px))' }}>
-        Final grades as Frontline TEAMS files: one folder per lesson with separate two-column CSVs for Warm-Up, Classwork, Practice and DOL.
+        {HAS_SYNC ? 'Final grades as Frontline TEAMS files' : 'Final grades as CSV files'}: one folder per lesson with separate two-column CSVs for Warm-Up, Classwork, Practice and DOL.
         Exporting never locks anything — the same grades can be exported again at any time.
       </p>
     </div>}
+    {view && view !== 'files' && !authorizedClasses.length && <p className="tn-empty">No classes yet. This screen starts once you have one. Only an administrator can create a class.</p>}
     {view === 'files' && (
       <details className="tn-help">
         <summary>How this works</summary>
-        <p>Final grades as Frontline TEAMS files: one folder per lesson with separate two-column CSVs for Warm-Up, Classwork, Practice and DOL. Exporting never locks anything: the same grades can be exported again at any time. A class that syncs to TEAMS does not need these files.</p>
+        <p>{HAS_SYNC ? 'Final grades as Frontline TEAMS files' : 'Final grades as CSV files'}: one folder per lesson with separate two-column CSVs for Warm-Up, Classwork, Practice and DOL. Exporting never locks anything: the same grades can be exported again at any time.{HAS_SYNC && ' A class that syncs to TEAMS does not need these files.'}</p>
       </details>
     )}
 

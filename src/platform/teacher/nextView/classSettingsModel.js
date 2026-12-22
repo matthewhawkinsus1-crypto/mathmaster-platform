@@ -17,6 +17,7 @@ import { TEACHER_PLACES, hasScreen } from './teacherPlaces.js';
 
 const TEAMS = DISTRICT_WORDS.gradebookName;
 const SYNC = Object.freeze({ tab: 'gradeTransfer', view: 'routes' });
+const CLASSROOM = Object.freeze({ tab: 'classroom', view: null });
 // `feature`: another screen that must exist too. Without the sync, Grade Export's tab is still there, as the files alone.
 const row = (id, label, what, tab, view = null, feature = null) => Object.freeze({ id, label, what, tab, view, feature });
 
@@ -30,6 +31,9 @@ export const CLASS_SETTING_GROUPS = Object.freeze([
   Object.freeze({ id: 'grades', title: `Grades and ${TEAMS}`, rows: Object.freeze([
     row('teamsSections', `${TEAMS} section(s)`, `Which ${TEAMS} section the class's grades go to`, 'gradeTransfer', null, SYNC),
     row('teamsRoutes', 'Routes, make-ups and extra credit', `How each lesson goes to ${TEAMS}, and what a make-up replaces`, 'gradeTransfer', 'routes'),
+    row('teamsLessons', `Lessons sent to ${TEAMS}`, 'Every lesson, or only the ones you check', 'gradeTransfer', 'gradebook'),
+    row('teamsPracticePass', `A used Practice Pass in ${TEAMS}`, `What the grade is in ${TEAMS} when a student uses one`, 'gradeTransfer', 'gradebook'),
+    row('longGame', 'Semester and year notices', 'Whether students below passing are told the year is still winnable', 'gradeTransfer', 'outlook'),
     row('markingPeriods', 'Marking periods', 'Which marking period is current, and each assignment\'s period', 'grades'),
   ]) }),
   Object.freeze({ id: 'passes', title: 'Rewards and passes', rows: Object.freeze([
@@ -39,6 +43,7 @@ export const CLASS_SETTING_GROUPS = Object.freeze([
   ]) }),
   Object.freeze({ id: 'path', title: 'My Math Path and pacing', rows: Object.freeze([
     row('weeklyGoal', 'Weekly Path goal', 'Sessions a week and the due day', 'weeklyPath'),
+    row('weeklyPublish', 'Weekly Path grades to Classroom', 'Whether each week is posted to Google Classroom by itself, under "Weekly learning path grade"', 'grades', null, CLASSROOM),
     row('pacing', 'Pacing', 'Where the class sits in the course, when you override the automatic pacing', 'pacing'),
   ]) }),
 ]);

@@ -103,6 +103,7 @@ test('the screen: it follows the top bar\'s class, a press stores the classic ev
   // All classes: who is back is still listed, with their class, and one press checks in.
   await button(view, 'Checked in').props.onClick();
   assert.equal(recorded.at(-1).kind, 'returnFromAbsence');
+  assert.equal(recorded.at(-1).stage, 'actionTaken', 'talked to, not dismissed');
   assert.equal(recorded.at(-1).classId, 'c5');
 
   view.update({ ...props, nv: { ...props.nv, activeClass: { classId: 'c3' } } });
@@ -117,6 +118,13 @@ test('the screen: it follows the top bar\'s class, a press stores the classic ev
   assert.deepEqual([recorded.at(-1).evidence.mark, recorded.at(-1).evidence.priorMark, recorded.at(-1).dateKey, recorded.at(-1).classPeriod], ['excused', 'absent', TODAY, 'Period 3']);
   await inRow(view, 'Byrne', 'Absent').props.onClick();
   assert.equal(recorded.at(-1).evidence.mark, 'absent', 'nothing is claimed about an excuse');
+  // Not excused is its own mark; the typed reason goes with the next mark pressed, then clears.
+  const reason = () => findElement(findElement(view.output, (node) => node.type === 'li' && node.props.className === 'tn-att__row' && text(node).includes('Adler')), (node) => node.type === 'input' && node.props.maxLength === 500);
+  reason().props.onChange({ target: { value: 'Note from the office' } });
+  await inRow(view, 'Adler', 'Not excused').props.onClick();
+  assert.equal(recorded.at(-1).evidence.mark, 'unexcused');
+  assert.match(JSON.stringify(recorded.at(-1)), /Note from the office/);
+  assert.equal(reason().props.value, '');
   const before = recorded.length;
   await inRow(view, 'Adler', 'Absent').props.onClick();
   assert.equal(recorded.length, before, 'pressing the mark already held records nothing');
@@ -135,6 +143,73 @@ test('the screen: it follows the top bar\'s class, a press stores the classic ev
   assert.match(text(view.output), /Reading the marks/, 'today\'s marks are not shown under another day');
   listeners.at(-1).onError(new Error('denied'));
   assert.match(text(view.output), /The marks could not be read/);
+});
+
+test('a correction on a past day is stored under that day, with the mark that day held', async (t) => {
+  const loader = await startAppModuleLoader({ components: true });
+  t.after(() => loader.close());
+  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
+  const ClassAttendance = (await loader.ssrLoadModule('/src/components/teacher/next/ClassAttendance.jsx')).default;
+  const rulesFor = (await loader.ssrLoadModule('/src/components/teacher/AttendanceHistoryPanel.jsx')).classAttendanceRules;
+  const recorded = [];
+  const listeners = [];
+  const view = mount(ClassAttendance, {
+    rulesFor, db: {}, classes: CLASSES, allStudents: STUDENTS, classSchedule: SCHEDULE, teacherEmail: TEACHER, nowValue: NOW,
+    onRecordCorrection: async (event) => { recorded.push(event); },
+    subscribe: (options) => { listeners.push(options); return () => {}; },
+    nv: { activeClass: { classId: 'c3' }, setProfileDrawerStudentId: () => {} },
+  });
+  listeners.at(-1).onChange([marked('s1', TODAY, 'late')]);
+  button(view, '← Class day before').props.onClick();
+  listeners.at(-1).onChange([marked('s1', '2026-12-08', 'absent')]);
+  await inRow(view, 'Adler', 'Present').props.onClick();
+  assert.equal(recorded.length, 1);
+  assert.deepEqual([recorded[0].dateKey, recorded[0].evidence.dateKey], ['2026-12-08', '2026-12-08'], 'not today');
+  assert.deepEqual([recorded[0].studentId, recorded[0].classId, recorded[0].evidence.mark, recorded[0].evidence.priorMark], ['s1', 'c3', 'present', 'absent']);
+});
+
+test('"Shorten it" ends the extension on the day the corrected mark earns: the review is recorded, then the shorter cutoff is sent', async (t) => {
+  const loader = await startAppModuleLoader({ components: true });
+  const sent = [];
+  const order = [];
+  globalThis.__appModuleCallables = { applyStudentAttendanceExtension: async (data) => { order.push('extension'); sent.push(data); return { data: { applied: true } }; } };
+  t.after(() => { delete globalThis.__appModuleCallables; return loader.close(); });
+  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
+  const ClassAttendance = (await loader.ssrLoadModule('/src/components/teacher/next/ClassAttendance.jsx')).default;
+  const rulesFor = (await loader.ssrLoadModule('/src/components/teacher/AttendanceHistoryPanel.jsx')).classAttendanceRules;
+  const { createAttendanceExtensionControls } = await loader.ssrLoadModule('/src/app/teacher/controls/attendanceExtensionControls.js');
+  const { buildAttendanceCorrectionReviewEvent } = await loader.ssrLoadModule('/src/platform/attendance/returnCheckIn.js');
+  const events = [];
+  const said = [];
+  const busy = [];
+  // Two absences once earned Friday; one of them is corrected, so one meeting is earned: Wednesday.
+  const existingCutoff = new Date(2026, 11, 11, 23, 59);
+  const assignment = {
+    id: 'a1', title: 'Slope', assignedClassIds: ['c3'], releaseAt: new Date(2026, 11, 7).toISOString(), dueAt: new Date(2026, 11, 8, 23, 59).toISOString(),
+    studentOverrides: { s1: { lateDueAt: existingCutoff.toISOString(), extension: { dateKey: '2026-12-11', meetingsGranted: 3 } } },
+  };
+  const [keep, shorten] = createAttendanceExtensionControls(
+    (...words) => said.push(['error', ...words]), (...words) => said.push(['success', ...words]), { role: 'teacher', email: TEACHER }, CLASSES, [assignment],
+    () => ({ buildAttendanceCorrectionReviewEvent, recordStudentSupportEvent: async ({ event }) => { order.push('review'); events.push(event); } }),
+    SCHEDULE, null, (key) => busy.push(key),
+  );
+  const view = mount(ClassAttendance, {
+    rulesFor, db: {}, classes: CLASSES, allStudents: STUDENTS, assignments: [assignment], classSchedule: SCHEDULE, teacherEmail: TEACHER, nowValue: NOW,
+    recentSupportEvents: [marked('s1', '2026-12-07', 'absent'), marked('s1', '2026-12-07', 'present', 'c3', { createdAt: '2026-12-08T15:00:00.000Z', evidence: { dateKey: '2026-12-07', mark: 'present', markedAt: Date.parse('2026-12-08T15:00:00.000Z') } }), marked('s1', '2026-12-08', 'excused')],
+    onRecordCorrection: async () => {}, onKeepExtension: keep, onApplyShorterExtension: shorten, subscribe: () => () => {},
+    nv: { activeClass: { classId: 'c3' }, setProfileDrawerStudentId: () => {} },
+  });
+  assert.match(text(view.output), /Slope · a corrected mark would end the extension on Dec 9, not Dec 11/);
+  await button(view, 'Shorten it').props.onClick();
+  assert.deepEqual(order, ['review', 'extension'], 'the server asks for the recorded decision first');
+  assert.equal(events[0].evidence.resolution, 'shortened');
+  assert.deepEqual([sent[0].studentId, sent[0].assignmentId, sent[0].classId, sent[0].allowShorten], ['s1', 'a1', 'c3', true]);
+  assert.deepEqual([sent[0].existingDateKey, sent[0].proposedDateKey, sent[0].extension.dateKey], ['2026-12-11', '2026-12-09', '2026-12-09']);
+  const cutoff = new Date(sent[0].proposedLateDueAtMs);
+  assert.deepEqual([cutoff.getMonth(), cutoff.getDate()], [11, 9]);
+  assert.ok(sent[0].proposedLateDueAtMs < existingCutoff.getTime());
+  assert.equal(said.at(-1)[0], 'success');
+  assert.equal(busy.at(-1), null);
 });
 
 test('the classic view keeps its own Attendance History; the new view\'s screen is drawn only when it is given `nv`', async (t) => {

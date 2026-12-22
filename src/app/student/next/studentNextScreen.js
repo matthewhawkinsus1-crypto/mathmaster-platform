@@ -57,3 +57,14 @@ export function withNextScreen(screen, next) {
   const { prefetch } = screen;
   return Object.assign(screen, { next, prefetch: () => Promise.all([prefetch(), frameIsDrawn() ? next.prefetch() : null]) });
 }
+
+/**
+ * Home's pair. Unlike the other screens Home is what the student is waiting
+ * for, so App asks for its code as soon as sign-in names the student, while
+ * their class and work are still being read: the one Home this device will
+ * draw, never both.
+ */
+export function withNextHome(today, next) {
+  Object.assign(next, { isHome: true });
+  return Object.assign(today, { next, isHome: true, prefetchFor: (studentId) => (studentViewOptedIn(studentId) ? next : today).prefetch() });
+}

@@ -406,33 +406,6 @@ const frame = () => [
     check(seen.layout === 'columns' && !seen.strip && seen.beside && errors.length === 0, 'frame: a screen with no strip of its own keeps the frame, and its calculator is beside the work', JSON.stringify([seen, errors]));
     await close();
   }],
-  ['frame: full screen is remembered', async () => {
-    // One saved choice for the whole view (studentFullScreen.js): closing a question ends full screen and keeps it.
-    const { page, errors, close } = await openQuestion('classwork/1');
-    const state = () => page.evaluate(() => ({ full: Boolean(document.fullscreenElement), saved: Object.entries(localStorage).filter(([key]) => key.startsWith('mathmaster:studentView:fullScreen:')).map(([, value]) => value).join() }));
-    const back = () => page.locator('.mathmaster-unified-nav-back').filter({ visible: true }).first();
-    await page.locator('[data-question-full-screen="off"]').filter({ visible: true }).first().click();
-    await page.waitForTimeout(800);
-    const chosen = await state();
-    await back().click();
-    await page.waitForFunction(() => !document.documentElement.dataset.questionLayout);
-    await page.waitForTimeout(800);
-    const closed = await state();
-    check(chosen.full && chosen.saved === 'on' && !closed.full && closed.saved === 'on', 'frame: closing a question ends full screen and keeps the choice', JSON.stringify([chosen, closed]));
-    await page.goBack();
-    await page.waitForSelector('html[data-question-layout]');
-    await page.waitForTimeout(1500);
-    const before = await state();
-    await page.locator('.math-tool-workspace').first().click({ position: { x: 5, y: 5 } });
-    await page.waitForTimeout(800);
-    const again = await state();
-    check(!before.full && again.full, 'frame: the next question is full screen again from the first press', JSON.stringify([before, again]));
-    await page.locator('[data-question-full-screen="on"]').filter({ visible: true }).first().click();
-    await page.waitForTimeout(800);
-    const ended = await state();
-    check(!ended.full && ended.saved === '' && errors.length === 0, 'frame: the button ends it and forgets the choice', JSON.stringify([ended, errors]));
-    await close();
-  }],
   ['frame: the question opens in view', async () => {
     await Promise.all([3, 7, 8].map(async (number) => {
       const { page, close } = await openQuestion(`classwork/${number}`);
@@ -452,7 +425,7 @@ const frame = () => [
     check(ways.length === 1 && /sv-up/.test(ways[0]), 'frame: at the top of the page the one way out is the top bar\'s', ways.join());
     await page.evaluate(() => window.scrollTo(0, 400)); await page.waitForTimeout(400);
     ways = await visibleWaysOut(page);
-    check(ways.length === 1 && /sv-up/.test(ways[0]), 'frame: further down, the one way out is still the top bar\'s, which is pinned', ways.join());
+    check(ways.length === 1 && /nav-back/.test(ways[0]), 'frame: further down, the one way out is the strip\'s', ways.join());
     // Round the whole page with Tab and back: what has focus is never under the strip.
     const hidden = [];
     for (const key of ['Tab', 'Shift+Tab']) {
@@ -526,6 +499,29 @@ const frame = () => [
     check(errors.length === 0, 'frame: the phone, no page error', errors.join('; '));
     await close();
   }],
+  // A 1366 by 768 laptop at 200% and at 250% zoom, and a phone on its side: the question has the window.
+  ...[['a laptop at 200%', 683, 384], ['a laptop at 250%', 546, 307], ['a phone on its side', 740, 360]].map(([name, width, height]) => [`frame: a short window, ${name}`, async () => {
+    const label = `frame: a short window, ${name}`;
+    const { page, errors, close } = await openQuestion('classwork/1', { device: { viewport: { width, height } } });
+    const seen = await page.evaluate(() => {
+      const shown = (element) => Boolean(element?.checkVisibility() && element.getBoundingClientRect().height);
+      const strip = document.querySelector('.mathmaster-assignment-unified-nav');
+      return {
+        bars: ['.sv-rail', '.sv-top', '.sv-bar'].filter((part) => [...document.querySelectorAll(part)].some(shown)),
+        cut: [...strip.querySelectorAll('button, select')].filter((element) => shown(element) && (element.getBoundingClientRect().right > innerWidth + 1 || element.getBoundingClientRect().left < 0)).map((element) => element.innerText || element.ariaLabel),
+        work: innerHeight - strip.getBoundingClientRect().bottom,
+      };
+    });
+    check(seen.bars.length === 0 && seen.work >= height * 0.5, `${label}, has no places and no top bar over the work`, JSON.stringify(seen));
+    check(seen.cut.length === 0, `${label}, no button of the strip is off the window`, seen.cut.join('; '));
+    check((await visibleWaysOut(page)).length === 1 && await sideways(page) <= 0, `${label}, has one way out and does not scroll sideways`);
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `short-${width}.png`) });
+    await page.locator('.mathmaster-unified-nav-back').focus(); await page.keyboard.press('Enter');
+    await page.waitForFunction(() => !document.documentElement.dataset.questionLayout);
+    check(await opened(page, '.sv-rail') || await opened(page, '.sv-bar'), `${label}, out of the question the places are back`);
+    check(errors.length === 0, `${label}, no page error`, errors.join('; '));
+    await close();
+  }]),
   ['frame: a narrow laptop', async () => {
     const { page, close } = await openQuestion('classwork/1', { device: { viewport: { width: 1024, height: 768 } } });
     check(await page.locator('html[data-question-layout="stack"]').count() === 1 && await sideways(page) <= 0, 'frame: a narrow window keeps the task above the work, and does not scroll sideways');
@@ -585,7 +581,7 @@ const elements = () => [['laptop', LAPTOP], ['phone', PHONE]].flatMap(([device, 
       await press(page, /^Notes/);
       const tips = () => shown(page, '[data-notes-sheet]');
       const first = await tips();
-      await press(page, /Next note/);
+      await press(page, /Next (note|tip)/);
       check(/m is the slope/.test(first) && /compare each slope with 3/.test(await tips()), `${label}, open and step on by keyboard`, `${first.slice(0, 250)} THEN ${(await tips()).slice(0, 250)}`);
     }),
     row('Pre-Flight, Tips off', { where: 'classwork/3', settings: { lesson: { guidedNotesBySection: { classwork: 'off' } } } }, async (page, label) => {

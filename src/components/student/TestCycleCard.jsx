@@ -502,7 +502,7 @@ export const TestCycleCard = ({ assignmentId, studentId = null, studentProfile =
       </div>
       {/* The screen's top heading (NAV-15): the test's name. */}
       <h1 ref={headingRef} tabIndex={-1} style={{ margin: 0, letterSpacing: '-0.24px', lineHeight: '118%', fontSize: 'clamp(calc(18 * var(--mm-px)), calc(4vw * var(--mm-text-scale, 1)), calc(23 * var(--mm-px)))', color: 'var(--mm-text-strong)', overflowWrap: 'anywhere' }}>{card.title}</h1>
-      <p style={{ margin: 0, color: 'var(--mm-text)', lineHeight: 1.55 }}>{card.detail}</p>
+      <p style={{ margin: 0, color: 'var(--mm-text)', lineHeight: 1.55 }}>{globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeGradeWords(card.detail) ?? card.detail : card.detail}</p>
 
       {availability?.reason === 'scheduled' && availability.opensAt && (
         <p role="status" style={{ margin: 0, padding: '10px 12px', borderRadius: 9, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontWeight: 800 }}>
@@ -563,7 +563,7 @@ export const TestCycleCard = ({ assignmentId, studentId = null, studentProfile =
           {card.grade.rows.map((row) => (
             <div key={row.key} style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
               <dt style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>{row.label}</dt>
-              <dd style={{ margin: 0, fontWeight: row.key === 'recordedGrade' ? 900 : 600, fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{row.value}</dd>
+              <dd style={{ margin: 0, fontWeight: row.key === 'recordedGrade' ? 900 : 600, fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeGrade(row.value) ?? row.value : row.value}</dd>
             </div>
           ))}
         </dl>

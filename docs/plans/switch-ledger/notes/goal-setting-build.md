@@ -472,3 +472,43 @@ Each mutant alone, and the tests it turned red (`goalEvidencePage.test.mjs`, `st
 | A level no longer on record hidden | a level the history no longer keeps, and each limit, is said plainly |
 | A combined goal has no words | with initials or names chosen, the copy has those and still never a st |
 | The page modules not marked | built with goals off, the Standards dashboard is exactly what it is wi |
+
+
+## E3-SMALL-NUMBERS: small numbers on a printed copy without students (the owner's Q186)
+
+`printedCopy()` in `goalEvidenceModel.js` and nothing else of the product. A copy without students has no numbers, skills or levels, and one sentence
+instead, when:
+
+- the class has fewer than 10 students, or only 1 or 2 students have set a goal: "Too few students to show numbers without names.";
+- every student of the class is on the same one of the four lines, "still running" included: "These numbers would describe every student."
+
+Its limit lines go too, as each says what is missing from numbers that are not there. The title, the dates, both "not a rating" lines, the teacher's
+own notes and the T-TESS line stay. A copy with initials or names, and the screen, are as they were. A class of 10 or more where nobody set a goal
+says "0 set a goal". Past 500 goals the copy says so, as before.
+
+E3's tests and its browser check had a class of five, so their class now has ten: five more with no goal. What they asked for is the same, but for
+three things the rule changes: the copy of the check's class of two, the journey's class of one, and the page's "10 students in the class".
+
+Each mutant alone, and the tests it turned red (`goalEvidencePage.test.mjs`):
+
+| Mutant | Tests it turned red |
+| --- | --- |
+| Class floor 9 | a copy without students has no numbers, skills or levels for a class o; nor when every student of a class of 10 or more is on the same line, w |
+| Class floor 11 | on a copy without students, a skill fewer than 3 chose has no entry, l; a copy without students has no numbers, skills or levels for a class o; nor when every student of a class of 10 or more is on the same line, w; no assignment is described with "I"; a My Path recommendation of the t |
+| Class size not asked | a copy without students has no numbers, skills or levels for a class o; nor when every student of a class of 10 or more is on the same line, w |
+| Goals floor at 2 | nor when only 1 or 2 students set a goal, however large the class; 3 h |
+| Goals floor at 4 | on a copy without students, a skill fewer than 3 chose has no entry, l; nor when only 1 or 2 students set a goal, however large the class; 3 h |
+| Goals not asked | nor when only 1 or 2 students set a goal, however large the class; 3 h |
+| No goals counted as few | nor when only 1 or 2 students set a goal, however large the class; 3 h |
+| Same line not asked | nor when every student of a class of 10 or more is on the same line, w |
+| Reached left out | nor when every student of a class of 10 or more is on the same line, w |
+| Moved up left out | nor when every student of a class of 10 or more is on the same line, w |
+| Not yet left out | nor when every student of a class of 10 or more is on the same line, w |
+| Running left out | nor when every student of a class of 10 or more is on the same line, w |
+| The two sentences swapped | nor when every student of a class of 10 or more is on the same line, w |
+| Names copies ruled too | a copy with initials or names is not changed by any of the three |
+| Skills left on | a copy without students has no numbers, skills or levels for a class o; nor when only 1 or 2 students set a goal, however large the class; 3 h; nor when every student of a class of 10 or more is on the same line, w |
+| Totals left on | a copy without students has no numbers, skills or levels for a class o; nor when only 1 or 2 students set a goal, however large the class; 3 h; nor when every student of a class of 10 or more is on the same line, w |
+| Counts left on | a copy without students has no numbers, skills or levels for a class o; nor when only 1 or 2 students set a goal, however large the class; 3 h; nor when every student of a class of 10 or more is on the same line, w |
+| Limits left on | a copy without students has no numbers, skills or levels for a class o |
+| Past the 500 limit | past the 500-goal limit the copy says that, as before, and not that th |

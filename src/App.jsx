@@ -2301,6 +2301,7 @@ function App() {
           throw new Error('Your signed-in account does not have a MathMaster student ID.');
         }
         const studentId = session.studentId;
+        if (globalThis.__NEW_STUDENT_VIEW__) StudentDashboardView.prefetchFor(studentId);
         holdSignInTarget(doc(db, 'grades', studentId));
         const studentSnapshot = await getDoc(doc(db, 'grades', studentId));
         markStartupStage('record');
@@ -4640,7 +4641,7 @@ function App() {
           pathOptions: studentPathOptionsNow(),
           onChooseSkill: handleChooseSkill,
         }}
-        {...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { draw: StudentAssignmentsCenter.drawNextHome, student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet, weeklyPath: studentWeeklyPathProgress, gradeCenter: studentGradeCenterNow(), gradingPeriodSettings, recoveryByAssignment: studentRecoveryByAssignment, ways: studentWaysToRaiseNow() } } : null)}
+        {...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet, weeklyPath: studentWeeklyPathProgress, gradeCenter: studentGradeCenterNow(), gradingPeriodSettings, recoveryByAssignment: studentRecoveryByAssignment, ways: studentWaysToRaiseNow() } } : null)}
         />
       </>,
     );

@@ -36,6 +36,7 @@ import { STUDENT_NAME_UNAVAILABLE, buildStudentIdentityIndex, formatStudentName 
 import { rosterStudentNameForStorage } from '../../../platform/teacher/teacherRosterSummary.js';
 import { buildHomeDay, classInSession, gradingWaiting } from '../../../platform/teacher/nextView/homeModel.js';
 import { actionQueue, closeReviewRecord, completedActions, heldRecoveries, integrityQueue, markedOn } from '../../../platform/teacher/nextView/toReviewModel.js';
+import { districtSwitchOn, placeForTab } from '../../../platform/teacher/nextView/teacherPlaces.js';
 import useClassSessionSummaries from './useClassSessionSummaries.js';
 import useWaitingRead from './useWaitingRead.js';
 import '../teacherWorkspace.css';
@@ -119,7 +120,7 @@ export default function ToReview({ homeProps, onOpenStudentWork, actionItems = [
         </h3>
         <details className="tn-help">
           <summary>How this works</summary>
-          <p>A review you opened and have not closed. While it is open, TEAMS does not raise that student&apos;s grade for that assignment. Open the work to decide; apply a 0 there, or close the review here with no consequence.</p>
+          <p>A review you opened and have not closed. {districtSwitchOn('gradebookSync') && 'While it is open, TEAMS does not raise that student\u2019s grade for that assignment. '}Open the work to decide; apply a 0 there, or close the review here with no consequence.</p>
         </details>
         {reviews === 'loading' && <p role="status" className="tn-empty">{source.slow ? 'Still loading…' : 'Checking reviews…'}</p>}
         {reviews === 'failed' && <p role="alert" className="tn-empty">Reviews could not be read. <button type="button" className="tw-link" onClick={source.reload}>Try again</button></p>}
@@ -215,7 +216,7 @@ export default function ToReview({ homeProps, onOpenStudentWork, actionItems = [
             {actions.bookkeeping > 0 && (
               <li className="tn-needs__row">
                 <span className="tn-needs__what tw-muted">{actions.bookkeeping} grade-export record{actions.bookkeeping === 1 ? '' : 's'} not marked uploaded (bookkeeping for the CSV files)</span>
-                <button type="button" className="tw-btn tw-btn--sm" onClick={() => onOpenTab('gradeTransfer')}>Open TEAMS</button>
+                <button type="button" className="tw-btn tw-btn--sm" onClick={() => onOpenTab('gradeTransfer')}>Open {placeForTab('gradeTransfer').label}</button>
               </li>
             )}
           </ul>

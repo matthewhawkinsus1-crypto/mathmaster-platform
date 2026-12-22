@@ -642,6 +642,10 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
     fixture['studentSupportEvents/parity-follow-up'] = { ...done, kind: 'parentFollowUp', stage: 'teacherConfirmed', summary: 'Parent follow-up is due.', dueAt: new Date(now - 2 * DAY).toISOString(), createdAt: new Date(now - 6 * DAY).toISOString() };
     fixture['studentSupportEvents/parity-follow-up-done'] = { ...done, kind: 'resolved', stage: 'resolved', resolvesEventId: 'parity-follow-up', summary: 'Called home.', createdAt: new Date(now - DAY).toISOString() };
   }
+  // `&newcomer=none`: a teacher's first sign-in, before any class exists. `&newcomer=bells`: the classes exist, their bell times do not.
+  const newcomer = params?.get?.('newcomer');
+  if (newcomer === 'none') Object.keys(fixture).filter((key) => !key.startsWith('settings/')).forEach((key) => delete fixture[key]);
+  if (newcomer) fixture['settings/classSchedule'] = { version: 2, periods: {}, daySchedules: {}, weeklyDayTypes: {}, dayTypeOverrides: {}, modifiedSchedules: {} };
   // The demo school (demoSchool.js): only lessons with questions of their own.
   if (DEMO_SCHOOL) keepOnlyTheDemoLessons(fixture, assignments.map(({ id }) => id));
   return fixture;

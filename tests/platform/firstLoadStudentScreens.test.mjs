@@ -21,6 +21,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { chainTo, firstLoadGraph, repo } from './helpers/firstLoadGraph.mjs';
 import { importsComponent } from './helpers/componentImport.mjs';
+import { asShipped } from './helpers/newStudentScreens.mjs';
 
 const graph = firstLoadGraph();
 const SCREENS = {
@@ -67,7 +68,7 @@ for (const [file, why] of [
 }
 
 test('App takes each screen from lazyScreens.js, as a student screen of its own module', () => {
-  const lazyScreens = readFileSync(path.join(repo, 'src/app/lazyScreens.js'), 'utf8');
+  const lazyScreens = asShipped(readFileSync(path.join(repo, 'src/app/lazyScreens.js'), 'utf8'));
   for (const [name, file] of Object.entries(SCREENS)) {
     assert.equal(importsComponent('src/App.jsx', name, file), 'onDemand', `App imports ${name} statically, or not at all`);
     const loaded = `../${path.posix.relative('src', file)}`.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');

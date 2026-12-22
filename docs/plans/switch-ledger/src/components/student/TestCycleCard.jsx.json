@@ -1,4 +1,6 @@
 [
 {"key":"3bd2eb22b395d3b7","at":"+366","box":"b","what":"Slice 6: a folded spread on today's way out, for the top bar's Up to press (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
-{"key":"3fe2f79e89fb182f","at":"+611","box":"b","what":"Slice 6: a folded spread on today's way out, for the top bar's Up to press (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
+{"key":"3fe2f79e89fb182f","at":"+611","box":"b","what":"Slice 6: a folded spread on today's way out, for the top bar's Up to press (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
+{"key":"7d1f9bbb26ef30cf","at":"+566","box":"b","what":"Slice 6: a student's own grade, masked while they hide grades (the owner's answer 181). The fold's off side is today's text (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
+{"key":"871404c61930282f","at":"+505","box":"b","what":"Slice 6: a student's own grade, masked while they hide grades (the owner's answer 181). The fold's off side is today's text (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
 ]

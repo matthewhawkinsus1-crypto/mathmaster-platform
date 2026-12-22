@@ -25,7 +25,7 @@ import { queryFirestore } from './helpers/queryFirestore.mjs';
 import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
 import { INTEGRITY_REVIEW_EVENT_KINDS } from '../../functions/shared/integrityReviewHolds.mjs';
 import { studentsInClass } from '../../functions/shared/classModel.mjs';
-import { GRID_TONE, buildGradebookGrid, gridCellLabel, gridKeyTarget } from '../../src/platform/teacher/nextView/gradebookGridModel.js';
+import { GRID_TONE, buildGradebookGrid, gridCellLabel, gridKeyTarget, markOpenWork } from '../../src/platform/teacher/nextView/gradebookGridModel.js';
 import { NEEDS_YOU_KIND, buildHomeJobs, buildNeedsYou } from '../../src/platform/teacher/nextView/homeModel.js';
 import { NEW_VIEW_TABS, TEACHER_PLACES, findScreens, landingTabFor, landingViewFor, placeForTab, rememberTab, screenKey } from '../../src/platform/teacher/nextView/teacherPlaces.js';
 import { openIntegrityReviewList } from '../../src/platform/teacher/openIntegrityReviewList.js';
@@ -199,6 +199,26 @@ test('the grid shows the grade it is given in every cell, computes none, and tel
   assert.equal(unknown.known, false);
   assert.ok(unknown.rows.every((row) => row.noGrade === 0 && row.cells.every((cell) => cell.known === false)));
   assert.equal(gridCellLabel({ name: 'Avery', title: 'Lesson 2', cell: unknown.rows[0].cells[0] }), 'Avery, Lesson 2: not loaded');
+});
+
+test('work not due yet shows the score so far, never marked as below passing', () => {
+  const built = buildGradebookGrid({ students: ROSTER, assignments: LESSONS, gradeOf: (student, assignment) => GRADES[student.id]?.[assignment.id] });
+  assert.equal(markOpenWork(built, []), built);
+  const grid = markOpenWork(built, ['new']);
+  const [avery, blake] = grid.rows;
+  assert.deepEqual(avery.cells.map((cell) => [cell.score, cell.tone]), [[64, GRID_TONE.OPEN], [92, GRID_TONE.OK]]);
+  assert.equal(avery.below, 0);
+  assert.equal(blake.cells[0].tone, GRID_TONE.MISSING);
+  assert.equal(gridCellLabel({ name: 'Avery', title: 'Lesson 2', cell: avery.cells[0] }), 'Avery, Lesson 2: 64% so far, not due yet');
+});
+
+test('Home does not say "Nothing waiting" of the held Recoveries it cannot see', () => {
+  const read = { needsYou: [], questions: { status: 'ready', count: 0, more: false } };
+  assert.equal(gradingWaiting(read).line, 'Nothing waiting');
+  const home = gradingWaiting({ ...read, heldKnown: false });
+  assert.deepEqual([home.line, home.nothingWaiting], ['No review, question or retest waiting', false]);
+  const card = buildHomeJobs({ day: { classes: [], inSession: [], next: null }, ...read, heldKnown: false }).find((job) => job.id === 'grading');
+  assert.equal(card.line, 'No review, question or retest waiting');
 });
 
 test('the grid is one Tab stop: arrows, Home and End move between cells and stop at the edges', () => {

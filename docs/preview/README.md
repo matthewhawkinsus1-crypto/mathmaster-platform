@@ -97,7 +97,7 @@ Start as **Devon Hale**, who has work in every state. Oakley Garza has extra tim
 8. **Answers and solutions after work closes.** Can reopen → **›** at the end of Distributing to Solve → **My answers** → **See the solutions anyway**. One is right, one wrong and one blank. It warns you first, because seeing the solutions means a Late Pass can no longer reopen that work.
 9. **The new teacher view.** Press **Teacher: new view**. New here: **Class → Attendance** in one screen, **Setup → Class settings** in one list, one filter for Assignments and Library under **Plan**, and a layout for phones. It is working, **not audited**. Attendance follows the real school calendar, so on a holiday it says the class does not meet: press **Class day before**.
 10. **See a student's work as the teacher.** As Devon, solve 4x + 7 = 31 in "Two-Step Equations on the Balance" (Classwork 1) and submit. Then open **Teacher: today's view** → **Students** → search **Hale** → **Two-Step Equations on the Balance** → **Work**: Question 2 says "Correct".
-11. **The new Grades page**, with **Hide grade**, what is missing, and Late Passes in one place. The new look also reaches **My Path**, **Rewards**, **Tests** and Recovery. On a phone, Rewards and Tests are under **More**.
+11. **The new Grades page**, with **Hide grade** (it now also hides My Path's "Grade so far" and a Test Cycle's scores), what is missing, and Late Passes in one place. The new look also reaches **My Path**, **Rewards**, **Tests** and Recovery. On a phone, Rewards and Tests are under **More**.
 
 The full list of what a student meets, and what works, is in [elements.md](elements.md).
 
@@ -110,6 +110,7 @@ The full list of what a student meets, and what works, is in [elements.md](eleme
 
 - On a laptop, opening References squeezes the work, and Open Work View covers the question's title.
 - On a phone, pop-ups can cover the question.
+- On a Test Cycle page, **Assignments** in the menu does nothing. The back button works. The lane knows.
 
 ## Pictures
 
@@ -151,12 +152,12 @@ Devon's Home in today's view, to compare: ![](laptop-devon-6-home-in-todays-view
 
 | Part | From | Audited |
 | --- | --- | --- |
-| Home, Assignments, one assignment, the question page, Grades, Late Passes, the top bar and More, My Path, Rewards, Tests, Recovery | the combined copy (places lane, `bb88739e6`), as it would merge | no |
+| Home, Assignments, one assignment, the question page, Grades, Late Passes, the top bar and More, My Path, Rewards, Tests, Recovery | the combined copy (places lane, `e7ffa87f4`), as it would merge | no |
 | Moving examples, fill-in notes, and "Tips" | moving explanations lane, with MOVING-BACK and the newest NOTES-CLOZE | no, except "Tips" |
-| My goal, and the teacher's page of goals | goal setting lane, S1 corrections, E1, E2, E3 | the lane says E1 and E2 were; not checked here |
-| The new teacher view | teacher view lane, the iPad fix (T1) and P1 to P11 | no |
+| My goal, and the teacher's page of goals | goal setting lane, S1 corrections, E1, E2, E3, small numbers | the lane says E1 and E2 were; not checked here |
+| The new teacher view | teacher view lane, the iPad fix (T1) and P1 to P21 | no |
 | Live Challenge sound (not listened to by the script) | Live Challenge sound lane | see that lane |
 
-All of it sits on `main` at `53cb8403c`. The one thing left out is the teacher lane's switch that would make the new view the default.
+All of it sits on `main` at `4d3a1e29f`. The one thing left out is the teacher lane's switch that would make the new view the default.
 
 (For whoever updates this: `node scripts/preview-new-student-view-drive.mjs`, with the school running, tries all of the above and retakes the pictures; `node scripts/preview-elements-walk.mjs` does the same for elements.md (run it again with `--phone`).)

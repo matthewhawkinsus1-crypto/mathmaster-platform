@@ -7,7 +7,8 @@
  *
  * THE COPY IS BUILT, NOT HIDDEN (printedCopy). It holds only what the teacher chose for it, so there is nothing on it
  * for a print style, or the browser's own Print, to let through: no student unless chosen, never a student's id (it can
- * be a district number), and on a copy without students no skill fewer than three chose.
+ * be a district number), on a copy without students no skill fewer than three chose, and no numbers, skills or levels at
+ * all where they would say how each student did (copyWithoutNumbers).
  *
  * Fetched later, never in a first load, goals on or off (studentGoalPanelFirstLoad.test.mjs). Pure: no React, no network.
  */
@@ -28,6 +29,10 @@ const COPY_NOTES = Object.freeze(['Unpublished assignments are not listed.', PAG
 export const NO_NAME = 'No name on file';
 /** On a copy without students, a skill needs this many students to have an entry of its own (the owner's Q140, item 2). */
 const COPY_FLOOR = 3;
+/** On a copy without students, the class needs this many before it has numbers (the owner's Q186). */
+const COPY_CLASS_FLOOR = 10;
+export const TOO_FEW_STUDENTS = 'Too few students to show numbers without names.';
+export const EVERY_STUDENT_ON_ONE_LINE = 'These numbers would describe every student.';
 
 export const INCLUDE_CHOICES = Object.freeze([['no', 'No'], ['initials', 'Initials'], ['names', 'Names']]);
 
@@ -101,24 +106,38 @@ export const limitLines = ({ limits = {}, undatedClassWork = false } = {}) => [
   undatedClassWork ? 'An assignment on one of these skills has no date on record, so it is not listed.' : null,
 ].filter(Boolean);
 
+/**
+ * WHY A COPY WITHOUT STUDENTS HAS NO NUMBERS, SKILLS OR LEVELS, in the words it says instead; null when it has them (the
+ * owner's Q186). A reader who knows the class would know who each number is: a class under 10, only 1 or 2 students with
+ * a goal, or every student of the class on the same one of the four lines.
+ */
+export const copyWithoutNumbers = ({ studentsInClass, totals }) => {
+  if (!totals) return null;
+  if (studentsInClass < COPY_CLASS_FLOOR || (totals.students > 0 && totals.students < COPY_FLOOR)) return TOO_FEW_STUDENTS;
+  const lines = [totals.reached, totals.movedUp, totals.notYet, totals.running];
+  return lines.includes(studentsInClass) ? EVERY_STUDENT_ON_ONE_LINE : null;
+};
+
 /** Everything on a printed copy. `include`: 'no' (always the starting choice), 'initials' or 'names'. */
 export const printedCopy = (report, { classLabel, include = 'no', notes = '' }) => {
   const yearOf = report.dates.to;
   const withStudents = include === 'initials' || include === 'names';
-  const skills = report.skills || [];
+  const noNumbers = withStudents ? null : copyWithoutNumbers(report);
+  const skills = noNumbers ? [] : report.skills || [];
   const shown = withStudents ? skills : skills.filter((skill) => skill.students >= COPY_FLOOR);
   return {
     title: `Goals: ${classLabel}`,
     dates: datesLine(report.dates),
     notARating: NOT_A_RATING,
-    counts: report.totals ? countsLine(report) : null,
-    totals: report.totals ? totalLines(report.totals) : [],
+    counts: noNumbers || (report.totals ? countsLine(report) : null),
+    totals: report.totals && !noNumbers ? totalLines(report.totals) : [],
     skills: shown.map((skill) => skillEntry(skill, { yearOf })),
     // The same words for one such skill or ten: a count, a code or a level could point to one child.
     smallSkills: shown.length < skills.length ? SMALL_SKILLS : null,
     inOrder: shown.length ? IN_ORDER : null,
     students: withStudents ? (report.students || []).map((row) => studentRow(row, { as: include, yearOf })) : [],
-    limits: limitLines(report),
+    // Each says what is missing from the numbers or the class work: with neither there, nothing is.
+    limits: noNumbers ? [] : limitLines(report),
     pageNotes: COPY_NOTES,
     notes: String(notes).trim(),
     evidence: EVIDENCE_LINE,

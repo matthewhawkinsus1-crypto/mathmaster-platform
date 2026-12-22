@@ -22,6 +22,8 @@ const NOW = Date.now();
 const TEACHER = { role: 'teacher', email: 'goals@example.test' };
 const ROOT = { role: 'teacher', email: 'root@example.test' };
 const PEOPLE = { c1: ['Rosa Maria Lopez', 'Dev Kapoor', 'Ana Diaz', 'Lee Park', 'Sam Osei'], c2: ['Mia Chen', 'Omar Haddad'] };
+// Classmates with no goal, so the first class has ten: the fewest whose numbers may be on a copy without students.
+const classmates = Array.from({ length: 5 }, (_, index) => ({ id: `22146${index}`, displayName: `Classmate ${'VWXYZ'[index]}`, classId: 'c1' }));
 const students = Object.entries(PEOPLE).flatMap(([classId, names]) => names.map((displayName, index) => ({ id: `22145${classId.slice(1)}${index}`, displayName, classId })));
 const reportFor = (classId) => {
   const roster = students.filter((student) => student.classId === classId);
@@ -30,7 +32,7 @@ const reportFor = (classId) => {
     return { id: `g${student.id}`, studentId: student.id, classId, standard: index < 3 ? 'A.3C' : 'A.5A', target: 'oneLevel', start: { status: 'Developing' }, startsAt, endsAt: goalEndsAt(startsAt), status: 'active' };
   });
   return { success: true, classId, ...buildGoalEvidence({
-    now: NOW, students: roster, goals, teacherEmail: TEACHER.email,
+    now: NOW, students: [...roster, ...classmates.filter((student) => student.classId === classId)], goals, teacherEmail: TEACHER.email,
     histories: Object.fromEntries(goals.map((goal, index) => [goal.studentId, { weeks: { [goalLastWeek(goal)]: { skills: { [goal.standard]: [70, MASTERY_STATUS_CODE[index ? 'Developing' : 'Secure']] } } } }])),
     assignments: [assignmentEvidence({ id: 'a', assignment: { title: 'Slope from tables', releaseAt: new Date(NOW - 30 * DAY).toISOString(), sections: [{ questions: [{ standards: { primary: ['A.3C'] } }, {}] }] } })],
     recommendations: [{ studentId: roster[0].id, teacherEmail: TEACHER.email, teksCode: 'A.3C', action: 'recommend', createdAt: new Date(NOW - 20 * DAY).toISOString() }],
@@ -67,7 +69,7 @@ try {
 
   await show(TEACHER, props);
   await button.click();
-  await page.locator('[data-goal-evidence]').getByText('5 students in the class').waitFor();
+  await page.locator('[data-goal-evidence]').getByText('10 students in the class').waitFor();
   const screen = await page.locator('[data-goal-evidence-page]').innerText();
   check(has(screen, PEOPLE.c1).length === 5 && !has(screen, ids).length && !/T-TESS|%/.test(screen), 'the screen shows the class\'s students, no id, no percentage, and leaves T-TESS to the copy');
   check(screen.includes('This page is not a rating, of a student or of a teacher.'), 'the screen says it is not a rating');
@@ -97,7 +99,7 @@ try {
   await page.locator('[data-goal-evidence]').getByText('2 students in the class').waitFor();
   check(!has(await page.locator('body').innerText(), PEOPLE.c1).length, 'the second class shows none of the first\'s students');
   copy = await printed(page);
-  check(copy.text.includes('Other skills, fewer than 3 students each') && !/A\.3C|A\.5A|Secure|Developing/.test(copy.text), 'a copy where every skill is small names no skill and no level');
+  check(copy.text.includes('Too few students to show numbers without names.') && !/students? in the class|reached|not yet|A\.3C|A\.5A|Secure|Developing/.test(copy.text), 'a copy of a class of two has no number, no skill and no level');
   await page.getByRole('combobox').selectOption('c1');
   await page.getByText('Loading the goals of Period 3').waitFor();
   check(!has(await page.locator('body').textContent(), names).length, 'while a class loads, no student is on the page or its copy');
@@ -116,7 +118,7 @@ try {
     const at = await openScreens(browser, screens.origin, answer, { viewport, colorScheme });
     await at.show(TEACHER, props);
     await at.page.getByRole('button', { name: 'Goals', exact: true }).click();
-    await at.page.locator('[data-goal-evidence]').getByText('5 students in the class').waitFor();
+    await at.page.locator('[data-goal-evidence]').getByText('10 students in the class').waitFor();
     const seen = await fit(at.page, '[data-goal-evidence-page]');
     check(seen.sideways <= 0 && !seen.small.length && !seen.dim.length && !at.errors.length, `${name}: fits, 44 px, readable ${JSON.stringify(seen)}`);
     check((await at.page.evaluate(() => document.activeElement.textContent)).startsWith('Goals'), `${name}: focus is on the page's heading`);

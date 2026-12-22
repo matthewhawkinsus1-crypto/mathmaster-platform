@@ -82,10 +82,138 @@ const JOURNEYS = [
     await fold.scrollIntoViewIfNeeded();
     await done('completed');
   }],
+  ['titles', 'A page is titled as the tab that opens it', async (page, done) => {
+    for (const [id, names] of [['class', ['Conduct']], ['grading', ['Tests', 'Readiness']], ['setup', ['Accounts']]]) {
+      await place(page, id);
+      for (const name of names) {
+        await tab(page, name);
+        await page.locator('main').getByRole('heading', { name, exact: true }).first().waitFor({ timeout: WAIT });
+      }
+    }
+    await place(page, 'grading');
+    await tab(page, 'Mastery');
+    await page.getByText(/\d+ TEKS$/).first().waitFor({ timeout: WAIT });
+    if (/course registry|expectations loaded|without inventing/i.test(await page.locator('main').innerText())) throw new Error('Mastery keeps a builder\'s words');
+    await done('titles-mastery');
+  }],
+  ['switchOpen', 'A screen left open through a switch of view takes the words, and the opening tool, of the view it is now in, both ways', async (page, done) => {
+    const heading = (name) => page.getByRole('heading', { name, exact: true }).first().waitFor({ timeout: WAIT });
+    const toClassic = async () => {
+      await page.locator('summary[aria-label="Account menu"]').click();
+      await page.getByRole('button', { name: 'Classic view', exact: true }).click();
+      await page.locator('.tn-tabs').waitFor({ state: 'detached', timeout: WAIT });
+    };
+    // By the element: a classic tool open full screen lies over the button.
+    const toNew = async () => {
+      await page.getByRole('button', { name: /Try the new teacher view/ }).first().evaluate((button) => button.click());
+      await page.locator('.tn-tabs').waitFor({ timeout: WAIT });
+    };
+    for (const [id, name, words, classicWords] of [
+      ['class', 'Conduct', () => heading('Conduct'), () => heading('Discipline Tracker')],
+      ['grading', 'Tests', () => heading('Tests'), () => heading('College & Career Simulations')],
+      ['grading', 'Readiness', () => heading('Readiness'), () => heading('Class analytics & readiness')],
+      ['grading', 'Mastery', () => page.getByText(/\d+ TEKS$/).first().waitFor({ timeout: WAIT }), () => page.getByText('Active Texas course registry').waitFor({ timeout: WAIT })],
+      ['setup', 'Accounts', () => heading('Accounts'), () => heading('Student Access')],
+      ['setup', 'Math Tools', () => page.getByText('Choose a tool from the list to try it.').waitFor({ timeout: WAIT }), () => page.locator('.mm-tools-lab-tool').waitFor({ state: 'attached', timeout: WAIT })],
+    ]) {
+      const step = (view, run) => run().catch(() => { throw new Error(`${name}, ${view}: the other view's words stay`); });
+      await place(page, id);
+      await tab(page, name);
+      await step('new', words);
+      await toClassic();
+      await step('switched to classic', classicWords);
+      await toNew();
+      await step('switched to new', words);
+    }
+    await done('switch-open');
+  }],
+  ['mathTools', 'Setup → Math Tools opens on the list of tools, the menu in sight; a tool opens once it is chosen', async (page, done) => {
+    await place(page, 'setup');
+    await tab(page, 'Math Tools');
+    await page.getByText('Choose a tool from the list to try it.').waitFor({ timeout: WAIT });
+    if (await page.getByRole('button', { name: /Close full screen/ }).count()) throw new Error('a tool covers the window before one is chosen');
+    await page.locator('.tn-tabs').getByRole('button', { name: 'Demo' }).click({ trial: true });
+    await done('math-tools');
+    await page.locator('.mm-tools-lab-list button').nth(2).click();
+    await page.locator('.mm-tools-lab-tool').waitFor({ timeout: WAIT, state: 'attached' });
+  }],
+  ['newcomer', 'Before any class exists, Home, Class grid and every TEAMS tab say so in words; nothing names a student', async (page, done) => {
+    await page.getByRole('heading', { name: 'No classes yet' }).waitFor({ timeout: WAIT });
+    const home = await page.locator('main').innerText();
+    if (/to check on|No more classes|meet today/.test(home)) throw new Error(home);
+    await done('newcomer-home');
+    await place(page, 'grading');
+    await tab(page, 'Class grid');
+    await page.getByText('No classes yet. Only an administrator can create one.').waitFor({ timeout: WAIT });
+    await place(page, 'teams');
+    for (const name of ['Sync', 'Differences', 'Routes & make-ups', 'Outlook', 'TEAMS gradebook']) {
+      await tab(page, name);
+      await page.getByRole('heading', { name, exact: true }).waitFor({ timeout: WAIT });
+      await page.getByText('No classes yet. This screen starts once you have one.').waitFor({ timeout: WAIT });
+    }
+    if (await page.getByRole('button', { name: 'Send failure notices for this class' }).count()) throw new Error('a link for a class that does not exist');
+    await done('newcomer-teams');
+  }, BASE.replace(/\?.*/, '?reset=1&newcomer=none')],
+  ['bells', 'Classes with no bell times: Home names them, opens each, and opens the bell times', async (page, done) => {
+    const card = page.getByRole('region', { name: 'Classes with no bell times' });
+    await card.getByRole('button', { name: 'Algebra I — Period 5' }).waitFor({ timeout: WAIT });
+    await done('newcomer-bells');
+    await card.getByRole('button', { name: 'Set bell times' }).click();
+    await page.getByRole('heading', { name: /Bell Schedule/ }).first().waitFor({ timeout: WAIT });
+  }, BASE.replace(/\?.*/, '?reset=1&newcomer=bells')],
+  ['firstHour', 'First clicks: with no class chosen the class is chosen on the page; Home says when it runs another class; a grid heading is whole; paper has no menus', async (page, done) => {
+    await place(page, 'grading');
+    await tab(page, 'Class grid');
+    await page.getByRole('group', { name: 'Choose a class' }).getByRole('button', { name: 'Algebra II — Period 3', exact: true }).click();
+    await page.locator('.tn-grid__head').first().waitFor({ timeout: WAIT });
+    if (!/Algebra II — Period 3/.test(await page.locator('.tn-class__select').evaluate((select) => select.selectedOptions[0].textContent))) throw new Error('the top bar kept another class');
+    const cut = await page.locator('.tn-grid__head').evaluateAll((heads) => heads.filter((head) => head.scrollHeight > head.clientHeight + 1).map((head) => head.textContent));
+    if (cut.length) throw new Error(`cut: ${cut.join('; ')}`);
+    await done('first-grid');
+    await page.locator('.tn-class__select').selectOption({ label: 'All classes' });
+    await place(page, 'class');
+    await tab(page, 'Attendance');
+    await page.getByRole('group', { name: 'Choose a class' }).getByRole('button', { name: 'Algebra I — Period 5', exact: true }).click();
+    await page.locator('.tn-att__row').first().waitFor({ timeout: WAIT });
+    await place(page, 'home');
+    const note = page.getByRole('note').filter({ hasText: 'is in session, so Home shows it' });
+    await note.waitFor({ timeout: WAIT });
+    if (!/The class at the top is Algebra I — Period 5/.test(await note.innerText())) throw new Error(await note.innerText());
+    await done('first-elsewhere');
+    await page.emulateMedia({ media: 'print' });
+    for (const menu of ['.tn-rail', '.tn-top']) if (await page.locator(menu).isVisible()) throw new Error(`${menu} is printed`);
+    await page.emulateMedia({ media: null });
+    await note.getByRole('button', { name: 'Open Algebra I — Period 5' }).click();
+    await note.waitFor({ state: 'detached', timeout: WAIT });
+  }, BASE.replace('&p3Over=1', '')],
+  ['homeFetch', 'Home does not fetch the classic Home until it draws a part of it; a question that arrives is shown, and the live room waits for the connection', async (page, done) => {
+    const asked = [];
+    page.on('request', (request) => { if (/\/src\/TeacherHome\.jsx/.test(request.url())) asked.push(request.url()); });
+    await page.reload({ waitUntil: 'load' });
+    await page.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/ }).waitFor({ timeout: 60_000 });
+    await page.getByText(/Checking (what is waiting|reviews|questions)/).first().waitFor({ state: 'detached', timeout: WAIT });
+    await page.waitForTimeout(3000);
+    if (asked.length) throw new Error('the classic Home was fetched and not drawn');
+    await page.context().setOffline(true);
+    await page.getByRole('button', { name: 'Live room' }).first().click();
+    await page.getByText('The live room opens here once it is back online.').waitFor({ timeout: WAIT });
+    await page.context().setOffline(false);
+    await page.locator('[data-live-monitor], .tn-home').getByText(/Live Class Monitor|Attention|Walkthrough/).first().waitFor({ timeout: WAIT });
+    if (!asked.length) throw new Error('the live room drew without its file');
+    await page.locator('.tn-home').getByRole('button', { name: 'Home', exact: true }).click();
+    await page.evaluate(() => {
+      const now = Date.now();
+      window.__mmHarnessStore.set('askTeacherQuestions/910020__a-p5__1', { studentId: '910020', classId: 'c-alg1-p5', teacherEmail: 'teacher@harness.example', assignmentId: 'a-p5', questionIndex: 1, questionLabel: 'Question 2', text: 'Which side do I divide by?', status: 'open', createdAt: now, updatedAt: now });
+    });
+    await page.locator('[data-student-questions]').getByText('1', { exact: true }).waitFor({ timeout: WAIT });
+    await page.locator('[data-job="grading"]', { hasText: /question/i }).waitFor({ timeout: WAIT });
+    await done('home-question');
+    // Period 3 in session: the Live room is offered.
+  }, BASE.replace('&p3Over=1', '')],
   ['attendance', 'Attendance: a student back today is checked in with, an absence is excused, and the day before is one press away', async (page, done) => {
     await place(page, 'class');
     await tab(page, 'Attendance');
-    await page.getByText('Choose a class in the top bar to see its marks.').waitFor({ timeout: WAIT });
+    await page.getByText('Choose a class to see its marks.').waitFor({ timeout: WAIT });
     const back = page.locator('.tn-needs__row', { hasText: 'missed the last class day' });
     await back.waitFor({ timeout: WAIT });
     await chooseClass(page, 'c-alg2-p3');
@@ -143,6 +271,8 @@ const JOURNEYS = [
     const mean = rows.reduce((sum, height) => sum + height, 0) / rows.length;
     if (mean > (phone ? 115 : 84)) throw new Error(`a row is ${Math.round(mean)} px high on average`);
     await settleForAudit(page);
+    // The class's live statuses arrive after the lesson: until then every student is listed as not started.
+    if (!phone) await page.waitForFunction(() => document.documentElement.scrollHeight / window.innerHeight <= 2, null, { timeout: WAIT }).catch(() => {});
     const screens = await page.evaluate(() => document.documentElement.scrollHeight / window.innerHeight);
     if (!phone && screens > 2) throw new Error(`Home is ${screens.toFixed(2)} screens`);
     await done('strip');
@@ -273,6 +403,8 @@ const JOURNEYS = [
     // The counts are the whole list's only once nothing says it is still loading.
     const settled = () => page.waitForFunction(() => !/Loading (your classes|export history)/.test(document.body.innerText) && document.querySelector('.tw-export-row'), null, { timeout: 60_000 });
     await settled();
+    // The chips count a moment after the rows are drawn: this class has lessons to export, so none yet is not an answer.
+    await page.waitForFunction(() => [...document.querySelectorAll('[aria-label="Show"] button')].some((button) => /^To export\s*[1-9]/.test(button.innerText)), null, { timeout: WAIT });
     if (await chip(/^In TEAMS/).count()) throw new Error('a class that never synced shows an In TEAMS group');
     const before = await count(/^To export/);
     const title = (await page.locator('.tw-export-row[data-export-status="ready"] .tw-export-row__title').first().innerText()).trim();
@@ -312,6 +444,8 @@ const runOne = async ([id, says, run, address = BASE], viewport, scheme) => {
   const unimplemented = watchUnimplementedCallables(page);
   const done = async (name) => {
     await settleForAudit(page);
+    // A message still fading in is measured at the colour it ends on.
+    await page.evaluate(() => Promise.allSettled(document.getAnimations().filter((entry) => Number.isFinite(entry.effect?.getComputedTiming().endTime)).map((entry) => entry.finished)));
     if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) findings.push(`${at}: ${name} scrolls sideways`);
     const audit = await auditAccessibility(page, { name, viewport: String(viewport.width) });
 Object.values(audit.details).forEach((entry) => findings.push(`${at}: ${name}: axe ${entry.ruleId}: ${entry.help} ${JSON.stringify(entry.examples.slice(0, 2).map((node) => node.html))}`));

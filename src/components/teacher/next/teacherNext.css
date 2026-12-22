@@ -274,13 +274,13 @@ html[data-teacher-view='new'] { scroll-padding-top: 80px; }
 .tn-grid__corner { left: 0; z-index: 3; padding: 8px 10px !important; text-align: left; min-width: 170px; color: var(--mm-text-muted); }
 .tn-grid__name { position: sticky; left: 0; z-index: 1; background: var(--mm-surface); text-align: left; padding: 0 10px !important; min-width: 170px; max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
 .tn-grid__head {
-  display: block; width: 76px; height: 64px; padding: 6px; border: 0; background: transparent; cursor: pointer; text-align: left;
+  width: 104px; padding: 0; margin: 6px; border: 0; background: transparent; cursor: pointer; text-align: left;
   font: inherit; font-size: calc(11.5 * var(--mm-px)); font-weight: 700; line-height: 1.25; color: var(--mm-text-strong); overflow: hidden;
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow-wrap: break-word;
 }
 .tn-grid__head:hover { color: var(--mm-primary-text); text-decoration: underline; }
 .tn-grid__score {
-  display: block; width: 76px; min-height: 36px; border: 0; background: transparent; cursor: pointer;
+  display: block; width: 100%; min-height: 36px; border: 0; background: transparent; cursor: pointer;
   font: inherit; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--mm-text-strong); text-align: center;
 }
 .tn-grid__cell[data-tone='low'] { background: var(--mm-error-bg); }
@@ -442,3 +442,28 @@ html[data-teacher-view='new'] [data-screen] input[type='number'] { border: 1px s
 html[data-teacher-view='new'] [data-screen] section p { font-size: calc(13.5 * var(--mm-px)); }
 html[data-teacher-view='new'] [data-screen] th { font-size: calc(12.5 * var(--mm-px)); }
 html[data-teacher-view='new'] [data-screen='mastery'] [aria-label='Student mastery matrix'] td { padding: 5px 10px !important; line-height: 1.35; }
+
+/* Home runs the class in session; the top bar is on another. */
+.tn-elsewhere {
+  display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin: 0 0 12px; padding: 9px 12px; text-align: left;
+  border: 1px solid var(--mm-primary-border); border-radius: 10px; background: var(--mm-primary-soft); color: var(--mm-text); font-size: calc(14 * var(--mm-px));
+}
+
+/* A screen whose code is still on its way: said only once the wait can be seen. */
+.tn-opening { margin: 0; padding: 14px 0; color: var(--mm-text-muted); font-size: calc(14 * var(--mm-px)); animation: tn-appear 0s linear 500ms backwards; }
+@keyframes tn-appear { from { visibility: hidden; } }
+
+/* On paper: the screen, without the menus around it. */
+@media print {
+  .tn-rail, .tn-top, html[data-teacher-view='new'] .mm-skip-link { display: none !important; }
+}
+
+/* Home before a class, or its bell times, exist. */
+.tn-first {
+  display: grid; gap: 8px; justify-items: start; margin: 0 0 16px; padding: 16px; text-align: left;
+  border: 1px solid var(--mm-border); border-radius: 12px; background: var(--mm-surface); color: var(--mm-text);
+}
+.tn-first > * { margin: 0; }
+
+/* Work not due yet: the score so far, not a grade to act on. */
+.tn-grid__cell[data-tone='open'] .tn-grid__score { color: var(--mm-text-muted); font-weight: 500; font-style: italic; }

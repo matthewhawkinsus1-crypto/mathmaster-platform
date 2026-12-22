@@ -115,3 +115,88 @@ classic view draws the same. Journey: `tidy`.
 
 Test data only. `&gradeExport=scale&load=full` is 8 classes, 170 students and
 110 lessons, and `teacherViewMeasure.mjs --full-load` measures both views on it.
+
+## Patch 12: a district without TEAMS
+
+Grade export opened on "Sync", which such a district does not have, so no grade
+file could be downloaded. It now opens on Files (CSV), whichever view is asked
+for. Its sentence, To review and the Class grid no longer name TEAMS there. For
+today's district every word is the same. `&district=plain` is the harness with
+every district feature off, and `plainDistrictWalk.mjs` opens every tab of the
+new view and every classic screen in it. Five sentences shared with the classic
+view still name TEAMS or Google Classroom; the walk lists them.
+
+## Patch 13: a lesson in one of two TEAMS sections
+
+Files (CSV) called a lesson "In TEAMS" when only one of a class's two linked
+TEAMS sections had it, so its file left "To export" while half the class had no
+grade in TEAMS. Every linked section must now have it. Which student sits in
+which section is not in the sync's answer, so a lesson one section can never
+need (no student of it has a grade) stays offered as a file. Also the two tests
+patch 2 owed: a past day's correction, and "Shorten it".
+
+## Patch 14: Home fetches the classic Home only when it draws a part of it
+
+The new Home imported the classic Home's file for its Live room and the
+questions panel, so every visit downloaded it. It is now fetched when the Live
+room, the alert list or the first waiting question is drawn. Home counts the
+questions live with the panel's own query. Offline, the Live room says it opens
+once the device is back online. For every teacher on the classic view the same
+screens are drawn from the same code: the integrity review rows moved into
+`studentSupportSignals.js` and the attendance panel is handed its button style,
+which keeps the first loads no larger.
+
+## Patch 16: a teacher's first clicks
+
+From the polish walks (rows 3, 6, 14, 46, 47 and 72 of the first list). With
+"All classes" chosen, Class grid, Attendance and Points & passes offer the
+classes on the page, one way everywhere, and choosing one chooses it in the top
+bar. Home follows the bell; when the class in session is not the one chosen at
+the top it says so, with a link to the chosen one. Class grid headings show the
+whole title (five lines at most). A screen still on its way says "Opening…"
+after half a second instead of staying blank. Printing leaves out the menu, the
+top bar and the skip link. A teacher with no class is told to ask the
+administrator, not "No classes meet today".
+
+## Patch 17: before there is a class
+
+From the first-hour review (rows 37, 38, 41 in part, and 44). A teacher with no
+class was told "1 student to check on" and saw five TEAMS tabs with a title and
+nothing under it. Home now says there are no classes yet, in the words approved
+for the classic alert, and gives a root administrator the button. Class grid,
+Attendance, Points & passes and the TEAMS tabs say it too. A class with no bell
+times is named on Home, with its page and the bell times one press away.
+
+## Patch 18: Math Tools opens on its list
+
+The first tool opened itself full screen over the menu (first-hour review, row
+40). In the new view the page opens on the list of tools; a tool opens once it
+is chosen. The classic view is as it was.
+
+## Patch 19: what the audit and the first-hour review were owed
+
+- Setup → Class settings lists four more: lessons sent to TEAMS, what a used
+  Practice Pass gives there, the semester and year notices, and Weekly Path
+  grades posted to Google Classroom.
+- Home cannot see a held Recovery (it holds the light roster), so its Grading
+  card no longer says "Nothing waiting"; it says what it did check.
+- "not started" counts every student whose row reads "Not started".
+- Class grid: work not due yet shows the score so far in grey italics, never red.
+- Tests for Attendance: Not excused, the typed reason, a check-in that is not a
+  dismissal. The `files` journey waits for the counts before it reads them.
+
+## Patch 20: a page is titled as its tab
+
+In the new view Conduct, Tests, Readiness and Accounts are titled so, not by
+the classic names of the screens they share. Mastery says "Course" and a count
+of TEKS, not the words of the program that holds them. The classic view keeps
+every title. Schedule still reads "Class & Bell Schedule Settings": its title
+is in TeacherWorkspace.jsx, which another lane is changing.
+
+## Patch 21: an open screen follows the switch of view
+
+The page's mark (html[data-teacher-view]) is set in the switch itself, before
+the screens draw again. It was set only after they had, so a shared screen
+left open through a switch kept the other view's title, and Math Tools in the
+classic view showed no tool. Also a test that a lesson already exported is not
+relabelled "In TEAMS"; that rule moved from the screen to filesModel.js, unchanged.

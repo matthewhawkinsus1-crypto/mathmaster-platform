@@ -21,8 +21,9 @@
 //   folded trailing argument to createStudentShellViews instead (V1) leaves
 //   `,void 0)` in App's chunk and every hash after it moves: tried, do not;
 // - the one other thing App.jsx does for the new view is hand two of its
-//   screens a `next` prop, each a folded spread of null (slice 3), and
-//   lazyScreens.js mounts them in two folded `if` statements;
+//   screens a `next` prop, each a folded spread of null (slice 3), and ask for
+//   Home's code when sign-in names the student (slice 4), and lazyScreens.js
+//   mounts them in folded `if` statements;
 // - in studentFrameSlot.js every lazy() and import() sits in the consequent of
 //   a `globalThis.__NEW_STUDENT_VIEW__ ?` test, every top-level statement is a
 //   declaration with nothing to run, and the only static imports are ones the
@@ -63,7 +64,10 @@ const APP_SCREEN_LINES = [
   '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet } } : null)}',
 ];
 // Slice 4: Home's, between the list's and the page's.
-const APP_HOME_LINE = '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { draw: StudentAssignmentsCenter.drawNextHome, student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet, weeklyPath: studentWeeklyPathProgress, gradeCenter: studentGradeCenterNow(), gradingPeriodSettings, recoveryByAssignment: studentRecoveryByAssignment, ways: studentWaysToRaiseNow() } } : null)}';
+const APP_HOME_LINE = '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet, weeklyPath: studentWeeklyPathProgress, gradeCenter: studentGradeCenterNow(), gradingPeriodSettings, recoveryByAssignment: studentRecoveryByAssignment, ways: studentWaysToRaiseNow() } } : null)}';
+
+// And Home's code is asked for when sign-in names the student (studentHomeOnDemand.test.mjs).
+const APP_HOME_AHEAD = 'if (globalThis.__NEW_STUDENT_VIEW__) StudentDashboardView.prefetchFor(studentId);';
 
 // Slices 2b and 2c: Grades', between the list's and the page's.
 const GRADES_LINE = '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet } } : null)}';
@@ -127,15 +131,17 @@ test('the fold has its one shape: renderStudentIdentityShell, today\'s shell as 
   assert.equal(squash(source.slice(last.start, last.end)), FOLDED_RETURN);
 });
 
-test('App.jsx reaches the new view in one folded statement, straight after the shell is made', () => {
+test('App.jsx reaches the new view in two folded statements: Home\'s code ahead, and the routes straight after the shell is made', () => {
   const source = raw(APP);
   const ast = parseAst(source, { lang: 'jsx', sourceType: 'module' });
   const touching = [];
   walk(ast, (node, parents) => {
     if (node.type === 'IfStatement' && isSwitch(node.test)) touching.push({ node, parents });
   });
-  assert.equal(touching.length, 1, 'one statement in App.jsx tests the switch');
-  const [{ node, parents }] = touching;
+  assert.equal(touching.length, 2, 'two statements in App.jsx test the switch');
+  const [ahead, { node, parents }] = touching;
+  assert.equal(squash(source.slice(ahead.node.start, ahead.node.end)), APP_HOME_AHEAD);
+  assert.equal(ahead.node.alternate, null, 'nothing runs with the switch off');
   assert.equal(squash(source.slice(node.start, node.end)), APP_STATEMENT);
   assert.equal(node.alternate, null, 'nothing runs with the switch off');
 
@@ -150,7 +156,7 @@ test('App.jsx reaches the new view in one folded statement, straight after the s
 
   const mentions = source.split('\n').filter((line) => /__NEW_STUDENT_VIEW__|\.routes\b|StudentFrame|studentFrame/.test(line))
     .map((line) => line.trim()).filter((line) => !line.startsWith('//'));
-  assert.deepEqual(mentions, [APP_STATEMENT, APP_SCREEN_LINES[0], GRADES_LINE, APP_HOME_LINE, APP_SCREEN_LINES[1]], 'nothing else in App.jsx names the switch, the routes or the frame');
+  assert.deepEqual(mentions, [APP_HOME_AHEAD, APP_STATEMENT, APP_SCREEN_LINES[0], GRADES_LINE, APP_HOME_LINE, APP_SCREEN_LINES[1]], 'nothing else in App.jsx names the switch, the routes or the frame');
   assert.equal(made.init.arguments.length, 36, 'createStudentShellViews is called with today\'s arguments only (V1, a folded extra argument, left `,void 0)` in the build)');
 });
 
@@ -201,7 +207,7 @@ test('lazyScreens.js mounts the new screens in folded statements only, and today
   const outside = [];
   walk(ast, (node, parents) => {
     const imports = node.type === 'ImportExpression' && node.source.value.includes('/student/next/');
-    const uses = node.type === 'Identifier' && ['StudentNextScreen', 'withNextScreen'].includes(node.name) && !parents.some((parent) => parent.type === 'ImportDeclaration');
+    const uses = node.type === 'Identifier' && ['StudentNextScreen', 'withNextHome', 'withNextScreen'].includes(node.name) && !parents.some((parent) => parent.type === 'ImportDeclaration');
     if (imports) newScreens.push(node.source.value);
     if ((imports || uses) && !inFoldedIf(parents, node)) outside.push(squash(source.slice(node.start, node.end)));
   });
@@ -217,14 +223,6 @@ test('lazyScreens.js mounts the new screens in folded statements only, and today
   }
 });
 
-test('today\'s Home has one new statement, folded away, and imports nothing of the new view (slice 4)', () => {
-  const source = raw('src/components/student/StudentDashboardView.jsx');
-  const ast = parseAst(source, { lang: 'jsx', sourceType: 'module' });
-  const imported = ast.body.filter((node) => node.type === 'ImportDeclaration').map((node) => node.source.value);
-  assert.deepEqual(imported.filter((name) => /next/i.test(name)), [], 'an import here, off, makes a shared file and moves every hash');
-  const body = ast.body.find((node) => node.type === 'ExportDefaultDeclaration').declaration.body.body;
-  const [added, last] = body.slice(-2);
-  assert.deepEqual([last.type, last.argument.type], ['ReturnStatement', 'JSXElement']);
-  assert.ok(added.type === 'IfStatement' && switchGuards(added.test) && !added.alternate);
-  assert.equal(source.split('__NEW_STUDENT_VIEW__').length - 1, 1);
+test('today\'s Home knows nothing of the new view: the choice is made above it (slice 4)', () => {
+  assert.doesNotMatch(raw('src/components/student/StudentDashboardView.jsx'), /__NEW_STUDENT_VIEW__|studentNext|student\/next|StudentNext/);
 });

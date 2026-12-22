@@ -1,12 +1,13 @@
 import { Component, Suspense, createElement, lazy, useState } from 'react';
-import { readQuestionDraft } from '../../questionDraftStorage.js';
+import { readCheckedQuestionDraft } from '../persistence/checkedQuestionDraft.js';
+import { notesRecord } from './classworkNotes.js';
 import { getStudentSupportPresentation } from '../../studentSupport.js';
 import { speechAvailable } from '../language/speechText.js';
 
 /*
  * CLASSWORK OPENS WITH ITS NOTES (docs/plans/2026-12-22-guided-notes-design.md).
  *
- * Around the first Classwork question (QuestionEngine.jsx): the note cards
+ * Around the first Classwork question (QuestionEngineGate.jsx): the note cards
  * first, then the question, unchanged. It is a door that is never locked:
  * "Go to Classwork" is there from the first card. A student who has started,
  * or who already has work on the question, goes straight to the question
@@ -35,7 +36,7 @@ export const notesSupports = (profile) => {
 };
 
 export default function ClassworkNotesOpening({ notes, studentProfile, skip, children }) {
-  const startedBefore = () => readQuestionDraft(notes.draftKey)?.started === true;
+  const startedBefore = () => readCheckedQuestionDraft(notes.draftKey, {}, { normalize: (value) => ({ value: notesRecord(value), issues: [] }), field: 'notes' }).started === true;
   const [started, setStarted] = useState(startedBefore);
   // The server's copy of the student's drafts can arrive after this is drawn.
   if (started || skip || startedBefore()) return children;

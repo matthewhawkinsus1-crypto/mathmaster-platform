@@ -12,9 +12,8 @@ and after the slice, then `diff -r`: no difference in any file.
 
 ## Every hunk is (b)
 
-- **`src/app/lazyScreens.js`**: four screens are chosen in a fold whose off side
-  is today's line, word for word, and My Rewards has one line in the folded
-  block of slice 3. `tests/platform/helpers/newStudentScreens.mjs` reads the
+- **`src/app/lazyScreens.js`**: five screens are chosen in a fold whose off side
+  is today's line, word for word. `tests/platform/helpers/newStudentScreens.mjs` reads the
   file as the build ships it, for the tests that hold those lines.
 - **`SectionRecoveryRunner.jsx`, `PathSessionPlayer.jsx`, `TestCycleCard.jsx`,
   `TestCycleCorrections.jsx`, `SecureExamReview.jsx`**: folded spread props
@@ -30,3 +29,6 @@ and after the slice, then `diff -r`: no difference in any file.
 **With the switch on**, a device opted in makes the reads, server calls and
 writes it makes today, counted place by place in
 `tests/browser/newStudentViewPlaces.mjs`.
+
+- **"Hide grade" on the places** (`WeeklyPathGoalPanel.jsx`, `TestCycleCard.jsx`, `SecureExamReview.jsx`): each number is
+  `{switch ? mathmasterPlace?.placeGrade(x) ?? x : x}`. The off side is today's `{x}`; a test holds the three copies equal.

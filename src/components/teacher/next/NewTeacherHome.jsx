@@ -18,24 +18,22 @@
  * It reads what the workspace already holds on Home and asks for nothing new.
  */
 import { useEffect, useMemo, useState } from 'react';
-// The classic Home, and the questions panel through it: imported from
-// anywhere else, the store that panel shares with a student's page moved
-// into a chunk of its own on every student's first load.
-import TeacherHome, { StudentQuestionsPanel } from '../../../TeacherHome.jsx';
 import ClassLessonControls from '../ClassLessonControls.jsx';
 import { ClassPointsAwardDialog } from '../../../app/teacher/teacherPanels.js';
+import { drawnPanel } from '../../../app/teacher/onDemandCode.js';
 import { projectClassLessons } from '../../../platform/teacher/classLessonControls.js';
 import { classIdsForTeacher, studentsInClass } from '../../../../functions/shared/classModel.mjs';
 import { STUDENT_NAME_UNAVAILABLE, formatStudentName } from '../../../platform/studentName.js';
 import {
-  ROOM_FILTER, attentionRows, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, gradingWaiting, needsYouEmptyLine, roomRowsFor,
+  ROOM_FILTER, attentionRows, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, classesWithoutBells, gradingWaiting, needsYouEmptyLine, roomRowsFor,
 } from '../../../platform/teacher/nextView/homeModel.js';
 import { teamsHomeSummary } from '../../../platform/teacher/nextView/teamsHomeModel.js';
 import { DISTRICT_WORDS } from '../../../platform/teacher/nextView/districtWords.js';
 import { districtSwitchOn, isTestClass } from '../../../platform/teacher/nextView/teacherPlaces.js';
 import useTeamsSyncStates from './useTeamsSyncStates.js';
+import { db } from '../../../firebase.js';
+import { watchWaitingQuestions } from '../../../platform/teacher/nextView/waitingReads.js';
 import useWaitingRead from './useWaitingRead.js';
-import NeedsAttentionQueue from '../NeedsAttentionQueue.jsx';
 import useRetestFollowUps from './useRetestFollowUps.js';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
@@ -48,6 +46,15 @@ const greeting = (now) => {
   return hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 };
 const NEEDS_YOU_SHOWN = 5;
+
+// The classic Home's file (the Live room; the questions panel and the alert list, taken through it): fetched
+// when one of the three is first drawn, not with this Home. The panel is taken from there because, imported
+// from anywhere else, the store it shares with a student's page moved into a chunk of its own on every
+// student's first load.
+const classicHome = () => import('../../../TeacherHome.jsx');
+const TeacherHome = drawnPanel(classicHome, 'This device is offline. The live room opens here once it is back online.');
+const NeedsAttentionQueue = drawnPanel(() => classicHome().then((module) => ({ default: module.NeedsAttentionQueue })), 'This device is offline. The students are listed here once it is back online.');
+const StudentQuestionsPanel = drawnPanel(() => classicHome().then((module) => ({ default: module.StudentQuestionsPanel })));
 
 export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork }) {
   const {
@@ -86,9 +93,14 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
     () => buildNeedsYou({ supportEvents: waiting.events, parentContacts: waiting.contacts, needsAttention, students: allStudents, classes, isRootAdmin }),
     [waiting.events, waiting.contacts, needsAttention, allStudents, classes, isRootAdmin],
   );
-  // The questions panel below holds the live list; it tells the Grading card how many wait, once the
-  // server has confirmed the count (a first answer from the device's cache is not one).
+  // How many questions students left, live, for the Grading card, once the server has confirmed the count
+  // (a first answer from the device's cache is not one). The panel below holds the questions themselves: it
+  // is drawn from the first one that waits, or when they could not be read, and stays for the visit.
   const [reported, setQuestions] = useState(null);
+  useEffect(() => { setQuestions(null); return watchWaitingQuestions({ db, teacherEmail, onReport: setQuestions }); }, [teacherEmail]);
+  const asking = reported?.count > 0 || reported?.status === 'failed';
+  const [panel, setPanel] = useState(false);
+  useEffect(() => { if (asking) setPanel(true); }, [asking]);
   const [attentionOpen, setAttentionOpen] = useState(false);
   const questions = waiting.questions(reported);
   // The Retest and Recovery follow-ups To review lists: read here too, so the card counts what that screen shows.
@@ -96,6 +108,8 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
   const said = {
     needsYou, questions, reviews: waiting.status, reviewsComplete: waiting.eventsComplete, followUpsComplete: waiting.complete,
     slow: waiting.slow, questionsSlow: waiting.questionsSlow, retests,
+    // Home holds the light roster, so a held Recovery (listed in To review) is not known here.
+    heldKnown: false,
   };
   // The gradebook sync, class by class, for the teacher's own real classes: asked once Home has
   // drawn, kept for the visit and shared with the TEAMS place, and asked again when the teacher
@@ -146,6 +160,10 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
     );
   }
 
+  const hasClass = classes.some((entry) => entry?.classId && entry.status !== 'archived');
+  // Not while a class is running: the class is what Home is for then.
+  const unbelled = current ? NO_CLASS_IDS : classesWithoutBells({ classes, classSchedule });
+  const elsewhere = (current && activeClassId && current.classId !== activeClassId && classes.find((entry) => entry.classId === activeClassId)) || null;
   const classContext = current ? { classId: current.classId, classPeriod: current.classPeriod } : null;
   const lessons = current
     ? projectClassLessons({
@@ -169,6 +187,16 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
         <span className="tw-muted tw-small">{now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</span>
       </div>
 
+      {!hasClass && (
+        <section aria-labelledby="tn-no-class" className="tn-first">
+          <h3 id="tn-no-class" className="tn-needs__title">No classes yet</h3>
+          <p>Rosters, pacing, grades and weekly goals all belong to a class. Only an administrator can create one.</p>
+          {isRootAdmin && onOpenAdministration
+            ? <button type="button" className="tw-btn tw-btn--primary" onClick={onOpenAdministration}>Open Administration</button>
+            : <p>If you should have a class, reload this page. If it is still not here, ask your administrator to give you one.</p>}
+        </section>
+      )}
+
       {day.classes.length > 0 ? (
         <nav aria-label="Today's classes" className="tn-day">
           {day.classes.map((entry) => (
@@ -186,8 +214,28 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
             </button>
           ))}
         </nav>
-      ) : (
+      ) : hasClass && unbelled.length < classes.length && (
         <p className="tw-muted tw-small" style={{ margin: '0 0 12px' }}>No classes meet today.</p>
+      )}
+
+      {unbelled.length > 0 && (
+        <section aria-label="Classes with no bell times" className="tn-first">
+          <p>{unbelled.length === 1 ? 'This class has' : 'These classes have'} no bell times yet, so Home cannot show {unbelled.length === 1 ? 'it' : 'them'} while {unbelled.length === 1 ? 'it meets' : 'they meet'}. Open a class for its students and its lessons.</p>
+          <div className="tw-row">
+            {unbelled.map((entry) => (
+              <button key={entry.classId} type="button" className="tw-chip" onClick={() => onOpenTab('classesWorkspace', { classId: entry.classId, classPeriod: entry.period || null })}>{entry.name || entry.period}</button>
+            ))}
+            <button type="button" className="tw-btn tw-btn--sm" onClick={() => onOpenTab('classes')}>Set bell times</button>
+          </div>
+        </section>
+      )}
+
+      {/* Home follows the bell, so it can run another class than the one chosen at the top: said, with the way to that one. */}
+      {elsewhere && (
+        <p className="tn-elsewhere" role="note">
+          <span><strong>{current.name}</strong> is in session, so Home shows it. The class at the top is {elsewhere.name || elsewhere.period}.</span>
+          <button type="button" className="tw-link" onClick={() => onOpenTab('classesWorkspace', { classId: elsewhere.classId, classPeriod: elsewhere.period || null })}>Open {elsewhere.name || elsewhere.period}</button>
+        </p>
       )}
 
       {current && roomModel && (
@@ -273,7 +321,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
         </section>
       )}
 
-      <section aria-label="Daily jobs" className="tn-jobs">
+      {hasClass && <section aria-label="Daily jobs" className="tn-jobs">
         {jobs.map((job) => (
           <button key={job.id} type="button" className="tn-job" data-job={job.id} onClick={() => follow(job.target)}>
             <span className="tn-job__label">
@@ -284,9 +332,9 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
             <span className="tn-job__hint">{job.hint}</span>
           </button>
         ))}
-      </section>
+      </section>}
 
-      <section aria-labelledby="tn-needs" className="tn-needs">
+      {(hasClass || needsYou.length > 0) && <section aria-labelledby="tn-needs" className="tn-needs">
         <h3 id="tn-needs" className="tn-needs__title">
           Needs you {needsYou.length > 0 && <span className="tw-muted">({needsYou.length})</span>}
         </h3>
@@ -326,15 +374,14 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
           </button>
         )}
         {/* Questions students left outside class ("Ask my teacher"): folded, and only a count while a class is in session. */}
-        <StudentQuestionsPanel
+        {panel && <StudentQuestionsPanel
           withheld={Boolean(current)}
           teacherEmail={teacherEmail}
           students={allStudents}
           assignments={assignments}
           onOpenStudent={onOpenStudent}
-          onWaiting={setQuestions}
-        />
-      </section>
+        />}
+      </section>}
 
       {awardStudent && current?.classId && (
         <ClassPointsAwardDialog

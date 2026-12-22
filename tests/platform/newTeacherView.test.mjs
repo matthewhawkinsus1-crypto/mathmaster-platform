@@ -195,7 +195,9 @@ test('the room counts who needs the teacher; at the bell "not started" is a coun
   const midClass = buildHomeRoom({ students: roster(later), classes: CLASSES, classEntry, supportEvents: absent(later), nowValue: later, dateKey: '2026-12-09' });
   assert.equal(midClass.inGrace, false);
   assert.equal(midClass.counts.needsYou, 3, 'twenty minutes in, not started needs the teacher');
-  assert.equal(midClass.counts.notStarted, 0);
+  // The box counts every row that reads "Not started", and opens to them (first-hour review, row 45).
+  assert.equal(midClass.counts.notStarted, 1);
+  assert.deepEqual(roomRowsFor(midClass, ROOM_FILTER.NOT_STARTED).map((row) => row.status), ['Not started']);
   assert.equal(buildHomeRoom({ classEntry: null }), null);
   assert.deepEqual(roomRowsFor(null, ROOM_FILTER.ALL), []);
 });
@@ -476,9 +478,10 @@ test('Home\'s Grading card counts the questions students left, and never says "N
   assert.match(store, /if \(!arrived\) noteSupportEventsReadFailed\(\);/, 'a list that never arrived is noted as failed; one already shown stays');
   assert.doesNotMatch(executableSource(read('src/app/teacher/useTeacherActionCenterData.js')), /supportEventsStatus/);
 
-  // The screen hands the panel's live count to the card, and the panel reports it.
+  // The card's count is Home's own live one (newTeacherViewWaiting.test.mjs runs it); the panel reports to any screen that asks.
   const home = executableSource(read('src/components/teacher/next/NewTeacherHome.jsx'));
-  assert.match(home, /<StudentQuestionsPanel\b[\s\S]{0,300}?onWaiting=\{setQuestions\}/);
+  assert.match(home, /watchWaitingQuestions\(\{ db, teacherEmail, onReport: setQuestions \}\)/);
+  assert.match(home, /const questions = waiting\.questions\(reported\);/);
   assert.match(home, /\{emptyLine && <p className="tn-empty">\{emptyLine\}<\/p>\}/);
   assert.doesNotMatch(home, /Nothing is waiting for you/, 'the sentence is the model\'s to say, and only from complete data');
   const panel = executableSource(read('src/components/teacher/StudentQuestionsPanel.jsx'));

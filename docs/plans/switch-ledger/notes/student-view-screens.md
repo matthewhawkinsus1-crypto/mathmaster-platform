@@ -53,3 +53,11 @@ does not read the policy: Home offers no pass. The TEAMS answer is the one
 Home, Assignments and the assignment page read the one choice in
 `studentGradeHidden.js`, and Home on a phone has a "Hide" button beside the
 grade. No hunk is in a shared file, and there is no new read.
+
+## Today's Home on demand (after slice 6): every hunk is (b)
+
+With the switch on, `vite.config.js` resolves App.jsx's import of today's Home
+to `src/app/student/next/studentHomeOnDemand.js`, so only the Home that is drawn
+is fetched, and App.jsx asks for it, folded, when sign-in names the student.
+With the switch off there is no such alias, `StudentDashboardView.jsx` is
+main's file again, and the build is main's by `diff -r`. No new read.
