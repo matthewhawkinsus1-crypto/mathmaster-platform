@@ -13,7 +13,8 @@ Deliverable: [docs/plans/2026-12-22-live-challenge-game-design.md](../../plans/2
 ## Not done, and why
 - No child was timed. "Careful seconds" are estimates (method on the page). LC-17 asks for a counts-only reading of real times.
 - Only Graph the Line Rush was timed in a browser. The other modes' fixed waits were read from the code.
-- No answer yet from the new-courses lane on whether each tool's marking can be called once per item inside a 90-second round.
+- Answered by the new-courses lane (its report, not checked here): Shapes on the plane can be marked once per item. Before a round can use it, the server must hold the item (today the moves reach the browser) and it needs an item generator with difficulty levels. The unit circle, proof builder, marked drawings, tangent and rectangles are plans only.
+- Its page now has "As a Live Challenge round" for each piece: `docs/plans/2026-12-22-geometry-precalculus-calculus.md` on `claude/lane-new-courses-geometry-precalc-calculus`. The grades 6 to 8 lane sees no clash; its sort board has one Check.
 - The simulation scripts were not committed; they lived in the session's scratch folder. The method and numbers are on the page. LC-13's test would replace them.
 
 ## Where the findings are in the code

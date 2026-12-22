@@ -213,7 +213,7 @@ Ranked by standards covered and by how it looks on a projector. "Size" is **Q** 
 
 | # | Game | Courses and standards | The action | Possible answers | Size | On a projector |
 |---|---|---|---|---|---|---|
-| 1 | **Move It** | G.3A, 3B, 3C, 6C, 7A; 8.10C, 8.3 | Place the corners of the moved shape | 289 for each corner; about 24 million for three | M, on Shapes on the plane (built, switched off) | Excellent |
+| 1 | **Move It** | G.3A, 3B, 3C, 6C, 7A; 8.10C, 8.3 | Place the corners of the moved shape | 289 for each corner; about 24 million for three | M, on Shapes on the plane (built, switched off; needs the two pieces below) | Excellent |
 | 2 | **Tile Builder** | A.2B, 2C, 6C, 10E; A2.4; 6.9A, 7.10A, 8.8A; G.2C, 12E; P.2C, 5D; AP 2, 3, 6 | Build an equation from tiles | Over 100,000 (12 tiles, 5 places) | T, small | Good |
 | 3 | **Next Step** | A.5A, 12E; A2.6; 6.10A, 7.11A, 8.8C; P.5H, 5I | Click an operation, then the term, to make the next line | About 20 a step; 8,000 for three steps | M, on Solver Race | Very good |
 | 4 | **Turn To It** | P.4A, 4B, 4C, 4E, 2P; G.12D | Turn a point round the circle, then mark its height | 24 stops, times 9 heights: 216 | M, on the unit circle (not built) | Excellent |
@@ -239,7 +239,8 @@ Ranked by standards covered and by how it looks on a projector. "Size" is **Q** 
 
 - **Marked by the server:** it works out each corner and compares. The grid snaps, so the match is exact. No tolerance.
 - **Keyboard:** Tab to the grid, arrows, Enter to place, Backspace to undo, Enter to check.
-- **Challenge version:** "Which two moves take blue to green?" The student builds the list. The server carries out *their* list, so any correct list is right.
+- **Challenge version:** "Click two points on the mirror line that takes blue to green." It is clicks only. Building a list of moves also works, and any correct list is right, but it uses menus, so it suits homework better than a race.
+- **Two pieces are missing**, says the lane that built the screen. *(1)* Today the question sends its moves to the student's browser, and the right corners can be worked out from them. The server must keep the moves and send only the drawing and the words. That lane plans this next. *(2)* Nothing makes new shapes by itself yet, or sorts them into easy, standard and challenge. A race needs both.
 
 ### 2. Tile Builder
 
@@ -286,6 +287,7 @@ These use screens we already have. They need questions only, for new kinds of fu
 > **Student.** *"Given: AB = CB, and BD bisects angle ABC. Prove: the triangles are congruent." Seven cards. Five places.*
 > **Projector.** *The drawing; each step lights up the part it talks about.*
 
+- **Its proofs come from a bank** that a teacher has checked. They cannot be made up on the spot, so the game is as big as the bank.
 - **Marked by the server:** by which step needs which. Two different good orders both count. It never says "wrong" about a true step nobody stored. It says "not in this proof".
 
 ### 9 and 14. Slide the Tangent, and Rectangles
@@ -301,7 +303,7 @@ Fill the Table, Sort It, and Show the Part follow the grades 6 to 8 designs on t
 
 - **Shade It, marked by the server:** both points on the true boundary, solid or dashed right, side right. Exact.
 
-**Question:** Is this the right order, and is **Move It** the first new game? **I recommend yes.** It covers the most Geometry, its screen is written, and it looks best from the back of a room. *Waits on it: which tool each lane finishes first.*
+**Question:** Is this the right order, and is **Move It** the first new game? **I recommend yes.** It covers the most Geometry, most of its screen is written, and it looks best from the back of a room. *Waits on it: which tool each lane finishes first. Move It itself waits on its two missing pieces.*
 
 ### LC-9. Open Live Challenge to every course
 
@@ -457,7 +459,7 @@ Everything ships switched off. "Server" means the marking code changes and needs
 | 3 | One points model, ties, words for students (LC-1, 3, 5, 6) with the game card and its test (LC-13) | Rules, server, projector |
 | 4 | Ready-made games and "How long? On what?" (LC-10, 12) | Settings and teacher view lane |
 | 5 | Grades 6 to 8 in Standard Challenge (LC-9) | Settings and server |
-| 6 | **Move It** | A game on a tool that is written |
+| 6 | **Move It** | A game on a tool that is built, after its answers stay on the server and it can make its own shapes |
 | 7 | Rise and Fall; Interval Rush | Questions only |
 | 8 | Next Step | A game on Solver Race |
 | 9 | Tile Builder | New tool |
@@ -473,7 +475,7 @@ Everything ships switched off. "Server" means the marking code changes and needs
 
 1. **Fair clocks and points** (steps 1 to 3), with the polish fixes to the podium. A visitor who is cut off at 25 seconds, or sees an empty podium, will not remember anything else.
 2. **"How long? On what?" with "Show a visitor"** (step 4). From sign-in to playing in under a minute.
-3. **Move It** (step 6). It is new, it is Geometry, nobody types, and the end-of-round replay fills the wall.
+3. **Move It** (step 6). It is new, it is Geometry, nobody types, and the end-of-round replay fills the wall. **If its two missing pieces are not ready in time, show Graph the Line, Sprint instead.** It works today, and is also clicks only when it asks for drawing.
 
 **Question:** Are these the three? **I recommend yes.** *Waits on it: which lanes are given the work.*
 
