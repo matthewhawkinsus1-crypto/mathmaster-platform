@@ -263,5 +263,5 @@ Your decision alone. My suggestion: **part of the product,** because every coord
 
 - I wrote no product code and ran no test suite, because nothing in the product changed.
 - I did not open the real site, the emulators or any real record. What the server and rules allow is read from the code, not tested.
-- I did not trace why Demand & Complexity disagrees with Item Analysis. It may be the demo's made-up data or a fault in the product.
+- I did not fix the disagreement between Demand & Complexity and Item Analysis. Traced since: it is a fault in the product, not the made-up data. The cause is on the [lane page](../handoffs/lanes/coordinator-reports-design.md).
 - I have not asked a real coordinator. The five questions come from the lanes lead's brief and the marketing and Texas adoption pages.

@@ -2,6 +2,21 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 22 December 2026: four faults traced for the lanes lead
+
+Traced in the code and in the local demo school (demo branch at `d7f7f3d51`). The files that cause them are the same on `main` at `3c11bfcef`. Nothing was fixed. Holding for the owner's answer to CR1.
+
+**Why Demand & Complexity says "Never asked of this class".** Today's lessons keep their questions inside sections. The evidence reader still looks for an older flat list, finds none, and reports no work. Item Analysis was given a copy that reads the sections (the owner's decision 69, part A). Demand & Complexity, on the same page, was not.
+
+I ran the product's own functions on the made-up Algebra II class of 30, both ways:
+
+| | DOK 1 | DOK 2 | DOK 3 | Students past "Establishing baseline" |
+| --- | --- | --- | --- | --- |
+| As the screen gets it today | 0 answers | 0 | 0 | 0 of 30 |
+| Reading the sections, as Item Analysis does | 60 answers | 638 | 133 | 21 of 30 |
+
+**What can be fixed without a decision.** Demand & Complexity could build its figures from the same copy Item Analysis uses, inside that one screen. It would change no mastery record and nothing My Math Path chooses. I have not built or tested that. Analytics and the student panels are different: they share their figures with My Math Path's recommendations, and that is decision 69 part B (`docs/plans/2026-12-12-decision-69b-assignment-work-in-mastery.md`, demo branch), which I found no answer to.
+
 ## 22 December 2026: the design page is whole
 
 **Delivered:** [the design](../../plans/2026-12-22-coordinator-reports-design.md) and 21 pictures in [`coordinator-reports-design/shots/`](coordinator-reports-design/shots/): 19 of today's screens, 2 drawings.
@@ -35,15 +50,15 @@ Raised only, nothing fixed. Seen at 1366 by 768 in the local demo school (demo b
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
-| Administration, Accounts & sign-in, "Create student account" | The grey example text in the first and last name boxes is a real person's name | yes | administrator, visitor | `src/SignInAccess.jsx`, near 327 | yes, the demo school |
-| TEKS & Mastery, Algebra II, class Period 3, Demand & Complexity | "Never asked of this class" for DOK 1, 2 and 3, while Item Analysis beside it shows about 30 students answering them. Not traced: demo data or product | yes | teacher, visitor | `src/components/teacher/CognitiveDemandView.jsx` | yes, the demo school |
-| Curriculum Pacing, a class | "2026-27 district calendar is active": it is the first district's calendar, whoever is looking | yes | teacher, visitor | `src/curriculum/calendars/` | yes, the demo school |
-| Weekly Path, a class, "This week" | Every student has 0 of 4 sessions and 0%, and reads "On Track" | yes | teacher, visitor | `src/platform/path/weeklyPathGoal.js:468` | yes, the demo school |
+| Administration, Accounts & sign-in, "Create student account" | The grey example text in the first and last name boxes is a real person's name. **Product. #921 covers exactly these two boxes** (commit SAMPLE-NAME-IN-CREATE-ACCOUNT); it is an open draft on hold, so `main` still shows the name | yes | administrator, visitor | `src/SignInAccess.jsx:326` and `:327` | yes, the demo school |
+| TEKS & Mastery, Algebra II, class Period 3, Demand & Complexity | "Never asked of this class" for DOK 1, 2 and 3, while Item Analysis beside it shows about 30 students answering them. **Product, not demo data.** Cause below | yes | teacher, visitor | `src/TexasStandardsDashboard.jsx:491`; `src/app/teacher/useTeacherLearningPaths.js:48`; `src/masteryEngine.js`, `collectStudentEvidence` | yes, the demo school |
+| Curriculum Pacing, a class | "2026-27 district calendar is active": it is the first district's calendar. **Product, not demo data:** the calendar is chosen by course alone, so every district's Algebra I and II classes get it, and students' My Math Path timing reads the same one | yes | teacher, visitor; student through My Math Path | `src/components/teacher/PacingControls.jsx:223` (words); `src/platform/path/districtUnits.js`, `DISTRICT_CALENDAR_COURSES`; `src/platform/path/studentPathOptions.js:42` | yes, the demo school |
+| Weekly Path, a class, "This week" | Every student has 0 of 4 sessions and 0%, and reads "On Track". **The zeros are the demo's; the words are the product:** this screen is never given completion, so every student always reads "On Track", whatever they did | yes | teacher, visitor | `src/platform/profile/studentLearningProfile.js:435`; `src/app/teacher/useTeacherLearningPaths.js:51` (no completion passed); `src/platform/path/weeklyPathGoal.js:468` | yes, the demo school |
 | Administration (opens first) | "Failures, last 14 days" and a "Run migration" button above the classes | yes | administrator, visitor | not known | yes, the demo school |
 | TEKS & Mastery | Opens on Algebra I although the class in session is Algebra II, so most rows say "Insufficient" | yes | teacher, visitor | `src/TexasStandardsDashboard.jsx` | yes, the demo school |
 | TEKS & Mastery, Student Matrix | Performance labels "Masters" and "Meets" are state test words | no | teacher, visitor | `src/masteryEngine.js` | yes, the demo school |
 | TEKS & Mastery, Item Analysis | Results columns cut off at the right. "guidedPractice", "multiAnswer", "developing · B2" are program words. Questions nobody reached show 0% | yes | teacher, visitor | `src/TexasStandardsDashboard.jsx` | yes, the demo school |
-| Analytics; Students, one student's panel | "Establishing baseline" and "0 skills with evidence" for students with finished, scored work | yes | teacher, visitor | not known | yes, the demo school |
+| Analytics; Students, one student's panel | "Establishing baseline" and "0 skills with evidence" for students with finished, scored work. **Product:** the same cause as Demand & Complexity | yes | teacher, visitor | `src/app/teacher/useTeacherLearningPaths.js:48` | yes, the demo school |
 | Every teacher screen, old view | "Instructor Dashboard" and a long list of features head every page and take a large part of the height | yes | teacher, visitor | not known | yes, the demo school |
 | Demo Experience, Overview | "1 students"; "Live JSON assignments" | yes | teacher, visitor | `src/components/demo/DemoExperience.jsx` | yes, the demo school |
 | Sign-in, signed out | "I'm a student" and "I'm a teacher" only: a coordinator cannot tell which to choose | no | visitor | not known | yes, the demo school |
