@@ -21,6 +21,7 @@ Texas Education Code §26.006(e) says a district using "any online learning port
 - Security findings go to the lanes lead by message only, never into these files.
 - PA1 to PA9, with PA7, go on the lead's board for the integrator to number. PA7 is marked as research from the statute's text, not legal advice, with the attorney's question stated.
 - The goal design's line "Only you and your teacher can read this" goes to the owner as a wording question before goals are switched on.
+- Standing instruction from the owner, relayed about 21:46 UTC: note anything on a screen that lacks commercial polish, one table row each, under `## Polish notes`; do not stop to fix it; made-up data only; never a security weakness.
 - "Then you are done unless PA9 is a yes; keep the lane open."
 
 ## Questions for the owner
@@ -31,9 +32,16 @@ PA1 to PA9, each with a recommendation, are in section 7 of the design. The shor
 
 By file: `functions/shared/districtFeatures.mjs`, `src/platform/district/districtProfile.js`, and the student page under `src/components/teacher/next/`. Also a ruling on the switch: `districtProfile.js` is in the teacher's first load, so an "off" switch there adds bytes. No file has been touched.
 
-## Polish notes (raised only, nothing changed)
+## Polish notes
 
-1. An account-linking check is missing; details with the lanes lead.
-2. **The student goal design's line "Only you and your teacher can read this"** (section 4.1, `claude/lane-goal-setting-design`) is not true if a parent asks the school. The legal research record (its question 4) suggests other words. Fix before goals are switched on.
-3. **The Progress brief** (`src/platform/teacher/parentContactCenter.js`) sits in Parent Contact and has a copy button, but can carry integrity actions, support history and contact notes. A line saying "for you, not for the family" would help. Its class-median line is not fed by today's screen, so it prints "not shown".
-4. **`docs/authentication.md`** says any teacher may read `grades/{studentId}`. The rules now limit it to the student's own teacher and administrators (`firestore.rules`, `match /grades/{studentId}`).
+Found by reading the code and the design. No screen was opened, so no made-up data was used.
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Parent Contact, "Record contact", choose a student, press "Generate progress brief" | The brief has a "Copy brief" button and nothing says it is for staff only, yet it can include integrity actions, support history and earlier contact notes | yes | teacher | `src/components/teacher/ParentContactCenter.jsx:98`, `src/platform/teacher/parentContactCenter.js:138` | none (read in code) |
+| The same brief | It always prints "Neutral class context: not shown (fewer than 5 values or insufficient data)", because the screen never passes it the class's grades | yes | teacher | `src/platform/teacher/parentContactCenter.js:148` | none (read in code) |
+| Student goal setting, the box for a student's own words (design and mock-up only, not built) | "Only you and your teacher can read this", which is not true if a parent asks the school | no, not on a screen yet | student | `docs/plans/2026-12-20-student-goal-setting-design.md:335` on `claude/lane-goal-setting-design` | none (read in the design) |
+
+## Document correction (not a screen)
+
+`docs/authentication.md:133` says any teacher may read `grades/{studentId}`. The rules now allow only the student, the student's own teacher and administrators.
