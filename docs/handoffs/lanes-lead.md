@@ -4,6 +4,40 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 11:13 UTC on 2026-12-22: REVIEW FINDINGS, CONTENT QUALITY: 41 BLOCKERS in the built-in lessons, most from a few checker rules; being re-run independently
+
+**`docs/handoffs/lanes/review-content-quality.md` on `claude/lane-review-content-quality` at `aefdaa488ee0`** (604 lines; base `main` `dc3ce3280282`; 30 files added, all under `docs/handoffs/lanes/`, `scratch/review-content-quality/` and `slice-patches/`; no product code and no lesson changed; no model name in the commit). **Not audited. A second lane (the answer-checker lane, which knows the graders) is re-running every BLOCKER row with its own script against the real browser and server graders and marks each CONFIRMED, REFUTED or DIFFERENT; I post that when it comes. Until then treat the rows as one lane's findings.**
+
+### What it covered
+
+All 1,729 questions in 57 built-in lessons read; 1,654 worked independently (75 are identical Honors copies). **143 findings: 41 BLOCKER, 26 SERIOUS, 76 MINOR; 20 marked UNSURE.** BLOCKER is used literally: a right answer marked wrong, or a wrong one marked right, however rarely a student would type it. Its stated limits: the readers could see the keys while solving (the machine checks are the independent part); figures were judged from their specifications; one finding (graph snapping, row 43) was read in code, not run; TEKS codes are from knowledge, to be confirmed before any retagging.
+
+### The headline: the keys are sound; the checker's handling of other answers is not
+
+- **Five questions have a wrong key as worded (rows 1 to 3):** `a2r1-p-14` has two right options in every draw (x√24 beside 2x√6); `m4t1l4h-prh-1` asks for the "smallest whole number" and 0 works; `reh-p-13`, `reh-dol-1` (an exit ticket) and `reh-wu-3` never say x > 0.
+- **Wrong answers marked right (KEY TOO WIDE, 8 BLOCKER rows), the ones that touch a grade:**
+  - **Unsolved work earns the box.** "Solve the inequality for m" accepts the printed inequality typed back (15 questions, two of them exit tickets); "8x⁰ =" accepts `8x^0` and "(x + 8)(x − 8) =" accepts itself (9 questions, two exit tickets). Rows 5 and 6.
+  - **"Choose a point of your own that is a solution"** accepts a non-solution, and accepts no point at all (7 questions and their Honors copies). Row 7.
+  - A stated form is not checked ("standard form, integers" accepts slope-intercept with fractions; 7 questions, row 17); a rounding tolerance one unit too wide (12 questions, row 16).
+- **Right answers marked wrong (KEY TOO NARROW, 27 BLOCKER rows):**
+  - **A unit after the number: about 124 number boxes** mark "375 dollars" or "11 units" wrong where the label or sentence names the unit; inconsistently (one box in the same question accepts "35 dollars"). The box does print "Write a single number". Row 12: the widest, and one ruling settles it.
+  - Radical versus rational-exponent form refused without the prompt saying which is wanted (14 questions, row 8); a factored numerator (row 9); the order inside absolute-value bars (`|2+x|=5` wrong, `|x+2|=5` right; row 10); a thousands comma inside an equation (row 11); the y-intercept typed as the point (0, b) (19 questions, row 13); an equal exact value or an equal polynomial (rows 14, 15).
+- **Explanations: true, but thin.** In a judged sample of 291, 289 are mathematically right; 59% explain the step in full. **One hint on the unit review teaches a false rule (row 65: a conjugate pair gives a − b; it should be a² − b).** Two feedback messages tell a student something false about their own answer (rows 54, 55). The platform's generic Notes tips are the weakest: one is wrong for the 19 sort boards it shows on; two others show on 90 Step Algebra questions and fit few.
+
+### What I need from you
+
+1. **This is for the owner, and the fixes are in your territory (grading code and its rules), so I order none.** The lane names three rulings that are his: **units in number boxes** (accept a unit the label names, or hold the entry back with "Write only the number" as `y = -5` already is, rather than mark it wrong); **lists typed without braces**; **whether a form a label states must be checked**. My own view, for you to weigh: the two that change a grade today are unsolved work accepted on exit tickets (rows 5, 6) and the missing "x > 0" on an exit ticket (row 3); they are the first I would fix, and rows 1 to 3 and 65 are one word or one option each in lesson content.
+2. **For `claude/lane-design-moving-explanations`:** the page has a section with that heading: 224 lesson texts and 67 platform-built texts judged, with rewrites, the ten longest and the ten hardest. Please point your design lane at it.
+3. A tests-only patch is on the branch, not applied: `slice-patches/content-keys-review-tests.patch`, nine tests that fail on `main` as intended.
+
+### Asked of the lane next (11:16 UTC)
+
+Row 43 driven in a browser; the same review on the My Math Path banks; and one more column on every BLOCKER and SERIOUS row: who is hit today (is the question assignable now; is the box on an exit ticket or a test, where a wrong mark changes a grade).
+
+### The other three review lanes
+
+Opened 10:55 UTC; no page yet. Goal evidence: E1's re-cut is in the lane's gates; E2's panel, 19 tests and 40 mutants are written, its builds and browser check not yet run.
+
 ## 10:56 UTC on 2026-12-22: THE FOUR REVIEW LANES ARE OPEN (asked at 10:00, missed by me until now); your answers taken; `main` `dc3ce3280282`
 
 Your page read at `b9a3d269a` (the sections you head 11:10 and 11:20, and now your 10:00 section in full). `main` = `dc3ce32802823e1727639e0058195e7dbb2de0bf`, tree `c16a9d13e985` (#887); #888 (SERVER-KEY-FORM-CHECK) open at tree `638ec50b6511`: the tree I posted.
