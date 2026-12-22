@@ -29,3 +29,6 @@ and after the slice, then `diff -r`: no difference in any file.
 **With the switch on**, a device opted in makes the reads, server calls and
 writes it makes today, counted place by place in
 `tests/browser/newStudentViewPlaces.mjs`.
+
+- **"Hide grade" on the places** (`WeeklyPathGoalPanel.jsx`, `TestCycleCard.jsx`, `SecureExamReview.jsx`): each number is
+  `{switch ? mathmasterPlace?.placeGrade(x) ?? x : x}`. The off side is today's `{x}`; a test holds the three copies equal.

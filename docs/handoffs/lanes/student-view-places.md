@@ -9,7 +9,7 @@ Everything is behind `NEW_STUDENT_VIEW`, off. Nothing here is deployed and nothi
 ## State, 22 December
 
 **Slice 6 is WORKING, NOT GATED: the full platform suite is running on this cut.** Cut again on `main` `4d3a1e29f`. Passed on it:
-lint; the switch ledger (exit 0); two exact builds with the switch off, where slice 6 changes no file; 714 student-view and related
+lint; the switch ledger (exit 0); two exact builds with the switch off, where slice 6 changes no file; 1,552 student-view and related
 node tests; and every part of its browser driver, at 1366 x 768 and 390 wide, light and dark, by keyboard. **Slice 7 is not built:** it waits for question 2 below.
 
 **Two faults of this lane, fixed in this cut:**
@@ -19,6 +19,16 @@ node tests; and every part of its browser driver, at 1366 x 768 and 390 wide, li
   other four. The driver checks that every place is in the new look; the old way turns that red.
 - **"Start session" on a phone looked dead** when the skill had too few questions: the reason was above the screen. The message now
   stays under the top bar. Checked at 390 wide; without the rule the check is red.
+
+**"Hide grade" now covers these places** (the owner's answer 181, as the lead passed it on). One choice, the frame lane's
+`useGradesHidden`, for every place. Masked: "Grade so far" and "This week's grade" on My Path; on a Test Cycle page the sentence
+("Your test was 52%"), every score row, and the score and its count on the Test's results, also when opened from Tests. The browser
+part `hide` presses it once on Grades and names each place, at both widths, hidden and shown again; without the marks, twelve checks are red.
+Still shown while hidden, for the owner: right and wrong on each question and the skill counts of the results, and a practice
+test's score estimate.
+
+**An older cut of this slice broke two tests** that read today's source lines (`studentOpenPaths`, `pathHorizontalViewportLock`):
+its full run was stopped before them. They now read the line as it ships, with the switch off, and pass.
 
 **One test fails on this stack before this slice, as meant:** `studentNextGradeHidden.test.mjs`, the screens lane's guard. It passes
 in the combined copy, with their `SV-2b-join-hide`.
@@ -30,8 +40,8 @@ Under `slice-patches/`, on rows 1 to 14 of the combined copy below (tree `5a3f5d
 
 | Slice | Patch | sha256 | Resulting tree |
 | --- | --- | --- | --- |
-| 6 | `SV-6-1-places.patch` | `0445f2e9812d3acc775097f086ddfb9b8172ba8e84d3660caa8ed178190179f9` | `83712552abcb285e6fd123db88992617f6c2aec1` |
-| 6 | `SV-6-2-mount.patch` | `21f333f46fd602ea149c992a429914f56a85b47465a971cbcae32f3dcc1f6eb2` | `9f93ddd34a75f3c1a42a4d9f949495d6f35dc796` |
+| 6 | `SV-6-1-places.patch` | `410d70e3942e257de006135e25a78b5aa09029569424ef586b748e630cfdb2a4` | `de0deb1565719edfddf8935f8f5c7c537c826638` |
+| 6 | `SV-6-2-mount.patch` | `81c8dc056df8e85be6ec72011a456952583e8d328b252af3a222a2e0acd61a51` | `19411b9726b8ef29cd20d7148d754b7633e8ff2e` |
 
 `SV-6-1-places.patch` is new files only, with the two lists that run its browser check. `SV-6-2-mount.patch` is every line changed
 in a file that already exists, with its ledger records. Pictures: `slice-patches/pictures/SV-6/`.
@@ -40,7 +50,7 @@ in a file that already exists, with its ledger records. Pictures: `slice-patches
 
 This branch's files, apart from `slice-patches/` and this page, are `main` `4d3a1e29f` with every student-view lane's current patch
 on it, in the integrator's landing order. Not gated, not to be merged: it is for the preview and for finding clashes early. Made
-again whenever a lane pushes. Tree without `slice-patches/` and this page: `1a6cf79dd230edfb701d0ebf6ac205d608bd4a9d`.
+again whenever a lane pushes. Tree without `slice-patches/` and this page: `9c3c9b573c895ebad1fd04e6bfc2afa9804404ff`.
 
 | # | Patch | From | sha256 | Goes on | Conflicts |
 | --- | --- | --- | --- | --- | --- |
@@ -58,11 +68,11 @@ again whenever a lane pushes. Tree without `slice-patches/` and this page: `1a6c
 | 12 | `SV-2d-hand-over-the-way-out.patch` | frame `776ada462` | `c794b803616be2ed078f2c41de49297335fdb0319801a033c1319c5e23e5acc2` | 2c | none |
 | 13 | `SV-2b-join-hide.patch` | screens `655069d95` | `20f3a7acab87270962b2c58009e14e46a2118145a4cc3969b50a0122699df6b8` | 2b (also applies after 2d) | none |
 | 14 | `05-E` | question frame `9874f3418` | `d249220d2ae838eb305246b092806b55fa1165a6089c3dee995ac0d5f34dc1c4` | 05-A | none |
-| 15 | `SV-6-1-places.patch` | this lane | `0445f2e9812d3acc775097f086ddfb9b8172ba8e84d3660caa8ed178190179f9` | 2d | none |
-| 16 | `SV-6-2-mount.patch` | this lane | `21f333f46fd602ea149c992a429914f56a85b47465a971cbcae32f3dcc1f6eb2` | the row above | none |
+| 15 | `SV-6-1-places.patch` | this lane | `410d70e3942e257de006135e25a78b5aa09029569424ef586b748e630cfdb2a4` | 2d | none |
+| 16 | `SV-6-2-mount.patch` | this lane | `81c8dc056df8e85be6ec72011a456952583e8d328b252af3a222a2e0acd61a51` | the row above | none |
 | 17 | `base-SV-4-3-on-SV-6.patch` | screens `bb9a58eb3`, cut again here | `a9377bcbe44d46565dd127b9f736e7860fbbd875b6ac376c20bf1ac672269a65` | SV-6 | Their own `SV-4-3` (`3049886f`) was cut on this lane's older Rewards line and now clashes at `src/app/lazyScreens.js` 173 and its ledger file. This is it with the old Rewards line gone, nothing else changed |
 
-**Checked on 22 December, on the whole copy:** 714 student-view and related node tests pass, 0 fail; lint; the switch ledger exits 0;
+**Checked on 22 December, on the whole copy:** 1,552 student-view and related node tests pass, 0 fail; lint; the switch ledger exits 0;
 every part of this lane's browser driver. The full platform suite is running.
 
 **With the switch off, the copy is `main` except one file.** `StudentRewardsCenter.js`, fetched on demand, is 149 bytes larger as
@@ -154,12 +164,12 @@ counts; it does not see the frame and the new Home, which are fetched after it.
 
 | Before Home draws | Today's view | New view |
 | --- | --- | --- |
-| The first load the check counts | 707,529 | 697,437 |
-| The frame (frame lane) | none | 11,094 |
-| The new Home (screens lane) | none | 27,599 |
-| **All of it** | **707,529** | **736,130: 28,601 more** |
+| The first load the check counts | 707,529 | 697,445 |
+| The frame (frame lane) | none | 11,093 |
+| The new Home (screens lane) | none | 27,607 |
+| **All of it** | **707,529** | **736,145: 28,616 more** |
 
-The check's limit is 709,627 (baseline 701,435 and 8,192). The part it counts is 12,190 under. All of it is 26,503 over.
+The check's limit is 709,627 (baseline 701,435 and 8,192). The part it counts is 12,182 under. All of it is 26,518 over.
 Today's Home left the new view's first load with the screens lane's `SV-4-3`. Slice 6 itself adds 67.
 
 **What Home does not need before it draws.** Sizes of the built files; the frame's is an estimate from its sources. None is built.
@@ -192,23 +202,23 @@ Taken on the copy before slice 6's last fix, which moved the first load by 14 by
   redrawn. There is no mock-up of them.
 - **A Path question the session draws itself, and a Corrections question,** keep their own card in place of the three columns. They
   have no task strip or tool column to lay out.
-- **"Hide grade" does not cover** "Grade so far" on My Path or the scores on a Test Cycle page. Today's does not either.
 - **Live Challenge** is unchanged inside the frame, as the design check says.
 
 ## Questions for the owner
 
-1. **Should "Hide grade" also cover My Path's "Grade so far" and the Test Cycle's scores?** Recommended: yes. A student who hides a
-   grade expects it hidden everywhere.
+1. **While grades are hidden, should a Test's results also hide the skill counts and a practice test's score estimate?** They show
+   today's words now. Recommended: hide the estimate, keep the skill counts, which a student needs to practise. ("Hide grade" on My
+   Path and the Test Cycle was answered yes, 181, and is built.)
 2. **Slice 7, the web manifest** (an icon on an iPhone's Home Screen opens MathMaster without Safari's bars). It cannot follow the
    switch: every student would get it. Recommended, as in the plan: when the new view goes on for the district, and after the
    platform's address (decision 66) is on `main`. The iPhone tip is true only with the manifest, so it waits with it.
 
 ## Raised for other lanes
 
+- **Frame lane:** on a Test Cycle page the rail's "Assignments" does nothing when pressed: it counts as the place the student is on.
 - **Frame:** Live Challenge can hand its way out to Up through 2d too. Not built here.
 - **Question frame:** drawn work as an answer is nobody's. Their page says it is a new way to answer, with its own storage and
   marking, so it is not built.
-- **First-load budget (screens lane):** today's Home on demand while the switch is on. See the section above.
 
 ## Polish notes
 

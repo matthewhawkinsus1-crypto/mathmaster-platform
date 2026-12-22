@@ -11,6 +11,7 @@ import {
 } from '../../src/platform/student/testCycleDiscovery.js';
 import { TEST_CYCLE_STAGE as S } from '../../src/platform/assessment/testCycle.js';
 import { componentSource, executableSource, region } from './helpers/sourceContract.mjs';
+import { screenAsShipped } from './helpers/newStudentScreens.mjs';
 
 /*
  * RESULTS THAT TEACH, ON THE SCREENS THAT SHOW THEM.
@@ -21,7 +22,7 @@ import { componentSource, executableSource, region } from './helpers/sourceContr
  * does the work, and the card's decisions are tested directly as helpers.
  */
 
-const reviewScreen = componentSource('src/components/assessment/SecureExamReview.jsx');
+const reviewScreen = screenAsShipped(componentSource('src/components/assessment/SecureExamReview.jsx'));
 const card = componentSource('src/components/student/TestCycleCard.jsx');
 const corrections = componentSource('src/components/student/TestCycleCorrections.jsx');
 const teacher = componentSource('src/components/assessment/TeacherSecureExamDashboard.jsx');

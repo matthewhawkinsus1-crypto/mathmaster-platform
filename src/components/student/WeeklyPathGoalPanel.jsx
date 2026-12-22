@@ -115,7 +115,7 @@ export function WeeklyGradeCard({ summary, compact = false }) {
         {summary.label}
       </span>
       <strong style={{ fontSize: compact ? 'calc(20 * var(--mm-px))' : 'calc(24 * var(--mm-px))', lineHeight: 1.1, color: good ? 'var(--mm-success-text)' : 'var(--mm-text-strong)' }}>
-        {summary.score}
+        {globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeGrade(summary.score) ?? summary.score : summary.score}
         <span style={{ fontSize: 'calc(13 * var(--mm-px))', fontWeight: 700, color: 'var(--mm-text-muted)' }}> / {summary.outOf}</span>
       </strong>
       {summary.nextStep && (

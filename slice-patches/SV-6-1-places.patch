@@ -16,10 +16,10 @@ index 853ed9cee..673d6a8dc 100644
    # round) against stubbed services. secureResults and secureExamNavigation
 diff --git a/docs/plans/switch-ledger/notes/student-view-places.md b/docs/plans/switch-ledger/notes/student-view-places.md
 new file mode 100644
-index 000000000..2046cd7af
+index 000000000..f475229f6
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/student-view-places.md
-@@ -0,0 +1,31 @@
+@@ -0,0 +1,34 @@
 +# The new student view's places: why each hunk has its box
 +
 +Lane `claude/lane-student-view-places`, slice 6: My Path, Recovery, the Test
@@ -51,6 +51,9 @@ index 000000000..2046cd7af
 +**With the switch on**, a device opted in makes the reads, server calls and
 +writes it makes today, counted place by place in
 +`tests/browser/newStudentViewPlaces.mjs`.
++
++- **"Hide grade" on the places** (`WeeklyPathGoalPanel.jsx`, `TestCycleCard.jsx`, `SecureExamReview.jsx`): each number is
++  `{switch ? mathmasterPlace?.placeGrade(x) ?? x : x}`. The off side is today's `{x}`; a test holds the three copies equal.
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
 index 59ee3933c..4a3e3d32e 100644
 --- a/scripts/lib/ciAreas.mjs
@@ -163,10 +166,10 @@ index 000000000..5235f89a4
 +}
 diff --git a/src/app/student/next/studentPlaceSlot.js b/src/app/student/next/studentPlaceSlot.js
 new file mode 100644
-index 000000000..61b322e45
+index 000000000..4f470836c
 --- /dev/null
 +++ b/src/app/student/next/studentPlaceSlot.js
-@@ -0,0 +1,53 @@
+@@ -0,0 +1,69 @@
 +/*
 + * WHERE THE NEW STUDENT VIEW MEETS TODAY'S PLACES (the build's slice 6): My
 + * Path, Recovery, the Test Cycle, Tests and Rewards, inside the new frame.
@@ -180,6 +183,8 @@ index 000000000..61b322e45
 + * - The new look is a box around it (`svp`), a stylesheet that only reaches
 + *   inside that box, and StudentPlace.jsx, drawn beside it, which tells the
 + *   frame the way out and lays out an open question.
++ * - "Hide grade", pressed on Home or Grades, hides the grades on these places too (the owner's answer 181): the screen
++ *   hands its number to `placeGrade`, and a sentence that says one to `placeGradeWords`.
 + * - While no frame is drawn (today's view, a secure Test in progress, a frame
 + *   that failed) today's screen has no box, no style and nothing beside it.
 + * - The new parts that cannot load or draw leave today's screen, with its own
@@ -191,9 +196,11 @@ index 000000000..61b322e45
 + *
 + * Plain JS (createElement, no JSX), so a node test can draw it.
 + */
-+import { createElement, useSyncExternalStore } from 'react';
++import { Fragment, createElement, useSyncExternalStore } from 'react';
 +import StudentPlace from './StudentPlace.jsx';
 +import { placeExit, placeQuestion } from '../../../platform/student/nextView/studentPlaceState.js';
++import HiddenGradeMask from '../../../components/student/HiddenGradeMask.jsx';
++import { useGradesHidden } from '../../../platform/student/nextView/studentGradeHidden.js';
 +
 +// The frame marks the page while it is drawn (StudentFrameChrome.js): not for a student on today's view, a teacher's
 +// preview, a secure Test in progress, or a frame that failed.
@@ -205,11 +212,23 @@ index 000000000..61b322e45
 +  return () => observer.disconnect();
 +};
 +
++/** A grade, or its mask while this student hides grades. `words`: a sentence, whose percents alone are masked, but for the teacher's own rule ("passing is 70%"). */
++function PlaceGrade({ studentId, value, words }) {
++  const [hidden] = useGradesHidden(studentId);
++  if (!hidden) return value;
++  if (!words) return createElement(HiddenGradeMask);
++  return String(value).split(/((?<![\d.]|passing is )\d+(?:\.\d+)?%)/).map((part, index) => createElement(Fragment, { key: index }, index % 2 ? createElement(HiddenGradeMask) : part));
++}
++const placeGrades = (studentId) => ({
++  placeGrade: (value) => createElement(PlaceGrade, { studentId, value }),
++  placeGradeWords: (value) => createElement(PlaceGrade, { studentId, value, words: true }),
++});
++
 +/** `today`: today's screen. `place`: which one it is (StudentPlace.jsx, studentPlaces.css). The rest: studentPlaceLoad.js. */
 +export function placeScreen(today, place, { StudentFrameBoundary, StudentQuestionSlot, Beside = StudentPlace }) {
 +  const Screen = (props) => {
 +    const framed = useSyncExternalStore(watchFrame, frameIsDrawn, () => false);
-+    globalThis.mathmasterPlace = { placeExit, placeQuestion };
++    globalThis.mathmasterPlace = { placeExit, placeQuestion, ...placeGrades(props.studentId) };
 +    // The same element either way, so today's screen is never drawn afresh when the frame comes or goes. With no frame it has no box.
 +    return createElement(
 +      'div',
@@ -413,10 +432,10 @@ index 000000000..a25c77fb5
 +</html>
 diff --git a/tests/browser/newStudentViewPlaces.mjs b/tests/browser/newStudentViewPlaces.mjs
 new file mode 100644
-index 000000000..e9494afb0
+index 000000000..e3aa2c5a9
 --- /dev/null
 +++ b/tests/browser/newStudentViewPlaces.mjs
-@@ -0,0 +1,381 @@
+@@ -0,0 +1,439 @@
 +/*
 + * MY PATH, RECOVERY, THE TEST CYCLE, TESTS AND REWARDS IN THE NEW STUDENT
 + * VIEW, IN A BROWSER (the student view build, slice 6).
@@ -435,12 +454,14 @@ index 000000000..e9494afb0
 + *     the Up button and coming back; a My Path answer sends what it sends today;
 + *   - grades 6 and 7 are offered no calculator in a My Path session;
 + *   - on a phone, a Start that cannot start says why on the screen;
++ *   - "Hide grade", pressed once on Grades, hides the grade on every place that shows one, each checked by name, and
++ *     "Show grade" brings every one back;
 + *   - leaving a started Test, class or practice, by the rail, the bottom bar, More, Tab, Back and a typed address: no
 + *     way out that today does not have;
 + *   - a secure practice test, once started, is today's screen: no frame, the
 + *     same words, every control in the same place.
 + *
-+ *   node tests/browser/newStudentViewPlaces.mjs [--shots=<dir>] [--part=looks,reads,recovery,path,leave,secure]
++ *   node tests/browser/newStudentViewPlaces.mjs [--shots=<dir>] [--part=looks,reads,recovery,path,hide,leave,secure]
 + *
 + * NEW_STUDENT_VIEW_HARNESS_ORIGIN names a running harness; without it one is
 + * started and stopped (support/newStudentViewHarness.mjs).
@@ -532,6 +553,61 @@ index 000000000..e9494afb0
 +  });
 +  check('My Path, 390: a Start that cannot start says why where the student is looking', from > 300 && seen.clear && seen.top >= seen.head && seen.bottom <= seen.bar, JSON.stringify([from, seen]));
 +  if (SHOTS) await page.screenshot({ path: `${SHOTS}/start-notice-phone.png` });
++  await context.close();
++};
++
++// Each place that shows a student their own grade: the words around it, and in brackets the number or its mask.
++const GRADED = [
++  { name: 'Home', place: 'Home', at: '[data-student-next="home"]', says: /(\d+%|••)[^%•]*MathMaster/ },
++  { name: 'Assignments', place: 'Assignments', at: '[data-next-grade]', says: /Zeros and Intercepts[^%•]*?(\d+%|••)/ },
++  { name: 'Grades', place: 'Grades', at: '[data-hide-grade]', says: /Zeros and Intercepts[^%•]*?(\d+%|••)/ },
++  { name: 'My Path, "Grade so far"', place: 'My Path', at: 'text=/^Grade so far$/i', says: /grade so far\s*([\d.]+|••)\s*\/ 100/i },
++  { name: 'Test Cycle, its sentence', place: 'Test Cycle', at: '[data-test-cycle-stage] dl', says: /Your test was (\d+%|••) \(passing is 70%\)/ },
++  { name: 'Test Cycle, the Test\'s score', place: 'Test Cycle', at: '[data-test-cycle-stage] dl', says: /Original Test\s*(\d+%|••)/ },
++  { name: 'Test Cycle, the recorded grade', place: 'Test Cycle', at: '[data-test-cycle-stage] dl', says: /Recorded grade\s*(\d+%|••)/ },
++  { name: 'Test Cycle, the Test\'s results', place: 'Test Cycle', at: '[data-results-score]', open: 'Review my Test', says: /Score\s*(\d+%|••)/i },
++  { name: 'Test Cycle, how the results count', place: 'Test Cycle', at: '[data-results-score]', open: 'Review my Test', says: /Score\s*[^\s]+\s*(\d+ of \d+|••)/i },
++];
++const hiddenEverywhere = async (view) => {
++  const { context, page, errors } = await openPage({ ...view, path: `/grades?${SCHOOL}` });
++  // By the page's own menu, as a student moves: a reload shows grades again, as today.
++  const menu = (words) => page.locator('.sv-rail, .sv-bar').locator('a, button').filter({ hasText: words, visible: true }).first();
++  const control = (words) => page.locator('main, [data-student-next]').locator('a, button').filter({ hasText: words, visible: true }).first();
++  const go = async (place) => {
++    if (place === 'Test Cycle') {
++      await menu(/^\W*Assignments/).click({ timeout: 15000 });
++      await control(/^\W*(Open Review|Unit 4 Test)/).click({ timeout: 15000 });
++      const card = page.locator('[data-test-cycle-stage]').first();
++      await card.or(control(/^\W*Open Review/)).first().waitFor({ timeout: 15000 });
++      if (!(await card.isVisible())) await control(/^\W*Open Review/).click({ timeout: 15000 });
++      await card.waitFor({ timeout: 15000 });
++    } else await menu(new RegExp(`^\\W*${place}`)).click({ timeout: 15000 });
++  };
++  const read = async (place) => {
++    const on = (selector) => page.locator(selector).first().isVisible();
++    if (place.place !== 'Test Cycle') await go(place.place);
++    else if (!(await on(place.at))) {
++      if (!(await on('[data-test-cycle-stage]'))) await go(place.place);
++      if (place.open) await press(page, place.open);
++    }
++    await page.locator(place.at).first().waitFor({ timeout: 20000 });
++    await page.waitForTimeout(700);
++    const text = await page.evaluate(() => (document.querySelector('[data-student-place]') || document.querySelector('main') || document.body).innerText.replace(/\s+/g, ' ').replaceAll('•• grade hidden', '••'));
++    return text.match(place.says)?.[1] || `not said: ${text.slice(0, 300)}`;
++  };
++  const all = async () => { const seen = []; for (const place of GRADED) seen.push(await read(place).catch((error) => `not opened: ${error.message.split('\n')[0]}`)); return seen; };
++  const toggle = async () => { await go('Grades'); await page.locator('[data-hide-grade]').first().click({ timeout: 30000 }); };
++  await page.locator('[data-hide-grade]').first().waitFor({ timeout: 60000 });
++  const before = await all();
++  await toggle();
++  const hidden = await all();
++  await toggle();
++  const after = await all();
++  GRADED.forEach((place, index) => {
++    check(`${place.name}, ${view.name}: "Hide grade" hides it`, /^\d/.test(before[index]) && hidden[index] === '••', JSON.stringify([before[index], hidden[index]]));
++    check(`${place.name}, ${view.name}: "Show grade" brings it back`, /^\d/.test(before[index]) && after[index] === before[index], JSON.stringify([before[index], after[index]]));
++  });
++  check(`hiding grades, ${view.name}: no error`, !errors.length, errors.join(' | '));
 +  await context.close();
 +};
 +
@@ -782,6 +858,7 @@ index 000000000..e9494afb0
 +    await startAnswers();
 +    await opensAtItsTop(VIEWS.find((entry) => entry.phone));
 +    for (const view of VIEWS.filter((entry) => !entry.dark)) { await recoveryByKeyboard(view); await cycleByKeyboard(view); } },
++  hide: async () => { for (const view of VIEWS.filter((entry) => !entry.dark)) await hiddenEverywhere(view); },
 +  path: async () => { for (const size of [LAPTOP, PHONE]) for (const kind of ['tool', 'generic']) await pathSends({ kind, size }); },
 +  'leave class': async () => { for (const size of [LAPTOP, PHONE]) await tryToLeave('class', size); },
 +  'leave practice': async () => { for (const size of [LAPTOP, PHONE]) await tryToLeave('practice', size); },
@@ -871,10 +948,10 @@ index 000000000..a34ebdc7b
 +);
 diff --git a/tests/platform/helpers/newStudentScreens.mjs b/tests/platform/helpers/newStudentScreens.mjs
 new file mode 100644
-index 000000000..28e58940f
+index 000000000..071f630da
 --- /dev/null
 +++ b/tests/platform/helpers/newStudentScreens.mjs
-@@ -0,0 +1,27 @@
+@@ -0,0 +1,43 @@
 +/*
 + * src/app/lazyScreens.js AS THE BUILD SHIPS IT, WITH NEW_STUDENT_VIEW OFF, for the tests that read its lines.
 + *
@@ -902,12 +979,28 @@ index 000000000..28e58940f
 +  assert.doesNotMatch(shipped, /^export const [A-Za-z0-9]+ = globalThis/m, 'a declaration that uses the switch has this one shape');
 +  return shipped;
 +};
++
++/*
++ * One of today's screens as it ships, with the marks slice 6 puts on it folded away (newStudentViewPlaces.test.mjs holds
++ * the marks to these two shapes): a spread of a mark goes, and a grade that can be masked is its off side, today's text.
++ * It throws when the two copies of today's text differ, or when the switch is left in any other shape.
++ */
++const MARK = /\s+\{\.\.\.\(globalThis\.__NEW_STUDENT_VIEW__ \? globalThis\.mathmasterPlace\?\.[A-Za-z]+\((?:(?!__NEW_STUDENT_VIEW__)[\s\S])*?\) : null\)\}/g;
++const GRADE = /\{globalThis\.__NEW_STUDENT_VIEW__ \? globalThis\.mathmasterPlace\?\.placeGrade(?:Words)?\(([\w.]+)\) \?\? ([\w.]+) : ([\w.]+)\}/g;
++export const screenAsShipped = (source) => {
++  const shipped = source.replace(MARK, '').replace(GRADE, (_, masked, without, today) => {
++    assert.deepEqual([masked, without], [today, today], 'a grade that can be masked is today\'s, on every side');
++    return `{${today}}`;
++  });
++  assert.doesNotMatch(shipped, /__NEW_STUDENT_VIEW__/, 'a mark has one of these two shapes');
++  return shipped;
++};
 diff --git a/tests/platform/newStudentViewPlaces.test.mjs b/tests/platform/newStudentViewPlaces.test.mjs
 new file mode 100644
-index 000000000..45aeb7d25
+index 000000000..f8ef557a2
 --- /dev/null
 +++ b/tests/platform/newStudentViewPlaces.test.mjs
-@@ -0,0 +1,223 @@
+@@ -0,0 +1,262 @@
 +// MY PATH, RECOVERY, THE TEST CYCLE, TESTS AND REWARDS IN THE NEW STUDENT VIEW
 +// (the student view build, slice 6). They stay today's screens. Held here:
 +// - placeScreen draws today's screen once, with the props it was given; alone
@@ -1042,7 +1135,7 @@ index 000000000..45aeb7d25
 +  const Place = placeScreen(Today, 'recovery', { StudentFrameBoundary, Beside });
 +  await open(Place, async ({ seen, frame }) => {
 +    assert.deepEqual(seen(), ['today', null, null]);
-+    assert.deepEqual(Object.keys(globalThis.mathmasterPlace), ['placeExit', 'placeQuestion'], 'the marks are there for the screen to use');
++    assert.deepEqual(Object.keys(globalThis.mathmasterPlace), ['placeExit', 'placeQuestion', 'placeGrade', 'placeGradeWords'], 'the marks are there for the screen to use');
 +    await frame(true);
 +    assert.deepEqual(seen(), ['beside recoverytoday', 'recovery', 'svp svp--recovery']);
 +    await frame(false);
@@ -1098,16 +1191,27 @@ index 000000000..45aeb7d25
 +const MARKED = {
 +  'src/components/student/SectionRecoveryRunner.jsx': ['placeExit', 'placeQuestion', 'placeQuestion'],
 +  'src/components/student/PathSessionPlayer.jsx': ['placeExit', 'placeQuestion'],
-+  'src/components/student/TestCycleCard.jsx': ['placeExit', 'placeExit'],
++  'src/components/student/TestCycleCard.jsx': ['placeExit', 'placeGradeWords', 'placeGrade', 'placeExit'],
 +  'src/components/student/TestCycleCorrections.jsx': ['placeExit', 'placeExit'],
-+  'src/components/assessment/SecureExamReview.jsx': ['placeExit', 'placeExit'],
++  'src/components/assessment/SecureExamReview.jsx': ['placeExit', 'placeGrade', 'placeGrade', 'placeExit'],
++  'src/components/student/WeeklyPathGoalPanel.jsx': ['placeGrade'],
 +};
-+test('today\'s screens are marked in folded props only: `{...(switch ? globalThis.mathmasterPlace?.mark(…) : null)}`', () => {
++const same = (a, b) => JSON.stringify(a, (key, value) => (['start', 'end', 'range', 'loc'].includes(key) ? undefined : value)) === JSON.stringify(b, (key, value) => (['start', 'end', 'range', 'loc'].includes(key) ? undefined : value));
++test('today\'s screens are marked in folds only: `{...(switch ? globalThis.mathmasterPlace?.mark(…) : null)}`, or `{switch ? globalThis.mathmasterPlace?.placeGrade(today) ?? today : today}`', () => {
 +  for (const [file, marks] of Object.entries(MARKED)) {
 +    const found = [];
 +    const walk = (node, parents) => {
 +      if (node.type === 'MemberExpression' && node.object?.name === 'globalThis' && ['__NEW_STUDENT_VIEW__', 'mathmasterPlace'].includes(node.property?.name)) {
 +        const spread = parents.findLast((parent) => parent.type === 'JSXSpreadAttribute');
++        const drawn = parents.findLast((parent) => parent.type === 'JSXExpressionContainer');
++        if (!spread && drawn?.expression.type === 'ConditionalExpression') {
++          // A grade: what is asked to be masked, what is drawn with no place, and the off side are one expression, today's.
++          const { test: by, consequent, alternate } = drawn.expression;
++          const call = consequent.left?.type === 'ChainExpression' ? consequent.left.expression : consequent.left;
++          assert.ok(by.property?.name === '__NEW_STUDENT_VIEW__' && consequent.operator === '??' && same(call.arguments[0], alternate) && same(consequent.right, alternate), file);
++          if (node.property.name === 'mathmasterPlace') found.push(parents.at(-1).property.name);
++          return;
++        }
 +        assert.ok(spread, `${file}: the switch or the place is read outside a spread prop`);
 +        const fold = spread.argument.type === 'ParenthesizedExpression' ? spread.argument.expression : spread.argument;
 +        assert.deepEqual([fold.type, fold.test?.property?.name, fold.alternate?.type, fold.alternate?.value], ['ConditionalExpression', '__NEW_STUDENT_VIEW__', 'Literal', null], file);
@@ -1120,6 +1224,34 @@ index 000000000..45aeb7d25
 +    assert.deepEqual(found, marks, file);
 +    assert.doesNotMatch(source, /import[^;]*(?:studentPlace|nextView)/, `${file}: an import here, off, moves the build's files`);
 +  }
++});
++
++test('a hidden grade is hidden on a place, for that student only; a sentence keeps its words; shown again, it is today\'s text', async (t) => {
++  const { createServer } = await import('vite');
++  const server = await createServer({ configFile: false, root, logLevel: 'silent', appType: 'custom', define: { 'globalThis.__NEW_STUDENT_VIEW__': 'true' }, server: { middlewareMode: true, hmr: false, ws: false, watch: null } });
++  const restore = installMinimalDom({});
++  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
++  t.after(async () => { delete globalThis.mathmasterPlace; restore?.(); await server.close(); });
++  const React = (await import('react')).default;
++  const { createRoot } = await import('react-dom/client');
++  const { StudentFrameBoundary } = await server.ssrLoadModule('/src/app/student/next/studentFrameSlot.js');
++  const { placeScreen } = await server.ssrLoadModule('/src/app/student/next/studentPlaceSlot.js');
++  const { setGradesHidden } = await server.ssrLoadModule('/src/platform/student/nextView/studentGradeHidden.js');
++  globalThis.MutationObserver = class { observe() {} disconnect() {} };
++  const Today = () => [['a', 'placeGrade', 58.5], ['b', 'placeGradeWords', 'Retest 82.5% did not beat the Test (90%, passing is 70%). 2 of 3 done.']].map(([key, mark, value]) => React.createElement('p', { key }, globalThis.mathmasterPlace[mark](value)));
++  const container = document.createElement('div');
++  document.body.appendChild(container);
++  const made = createRoot(container);
++  await React.act(async () => { made.render(React.createElement(placeScreen(Today, 'testCycle', { StudentFrameBoundary, Beside: () => null }), { studentId: 's1' })); });
++  const shown = '58.5Retest 82.5% did not beat the Test (90%, passing is 70%). 2 of 3 done.';
++  assert.equal(container.textContent, shown);
++  await React.act(async () => { setGradesHidden('s1', true); });
++  assert.equal(container.textContent.replaceAll('••grade hidden', '#'), '#Retest # did not beat the Test (#, passing is 70%). 2 of 3 done.', 'hidden at once, with the screen open');
++  await React.act(async () => { setGradesHidden('s2', true); });
++  assert.equal(container.textContent, shown, 'another student\'s choice is not this student\'s');
++  await React.act(async () => { setGradesHidden('s1', true); setGradesHidden('s1', false); });
++  assert.equal(container.textContent, shown);
++  await React.act(async () => { made.unmount(); });
 +});
 +
 +test('the screen a secure Test is taken on has no mark, and no rule of the new look reaches a page without the frame', () => {

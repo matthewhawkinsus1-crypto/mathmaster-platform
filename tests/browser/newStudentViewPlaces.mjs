@@ -16,12 +16,14 @@
  *     the Up button and coming back; a My Path answer sends what it sends today;
  *   - grades 6 and 7 are offered no calculator in a My Path session;
  *   - on a phone, a Start that cannot start says why on the screen;
+ *   - "Hide grade", pressed once on Grades, hides the grade on every place that shows one, each checked by name, and
+ *     "Show grade" brings every one back;
  *   - leaving a started Test, class or practice, by the rail, the bottom bar, More, Tab, Back and a typed address: no
  *     way out that today does not have;
  *   - a secure practice test, once started, is today's screen: no frame, the
  *     same words, every control in the same place.
  *
- *   node tests/browser/newStudentViewPlaces.mjs [--shots=<dir>] [--part=looks,reads,recovery,path,leave,secure]
+ *   node tests/browser/newStudentViewPlaces.mjs [--shots=<dir>] [--part=looks,reads,recovery,path,hide,leave,secure]
  *
  * NEW_STUDENT_VIEW_HARNESS_ORIGIN names a running harness; without it one is
  * started and stopped (support/newStudentViewHarness.mjs).
@@ -113,6 +115,61 @@ const startAnswers = async () => {
   });
   check('My Path, 390: a Start that cannot start says why where the student is looking', from > 300 && seen.clear && seen.top >= seen.head && seen.bottom <= seen.bar, JSON.stringify([from, seen]));
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/start-notice-phone.png` });
+  await context.close();
+};
+
+// Each place that shows a student their own grade: the words around it, and in brackets the number or its mask.
+const GRADED = [
+  { name: 'Home', place: 'Home', at: '[data-student-next="home"]', says: /(\d+%|••)[^%•]*MathMaster/ },
+  { name: 'Assignments', place: 'Assignments', at: '[data-next-grade]', says: /Zeros and Intercepts[^%•]*?(\d+%|••)/ },
+  { name: 'Grades', place: 'Grades', at: '[data-hide-grade]', says: /Zeros and Intercepts[^%•]*?(\d+%|••)/ },
+  { name: 'My Path, "Grade so far"', place: 'My Path', at: 'text=/^Grade so far$/i', says: /grade so far\s*([\d.]+|••)\s*\/ 100/i },
+  { name: 'Test Cycle, its sentence', place: 'Test Cycle', at: '[data-test-cycle-stage] dl', says: /Your test was (\d+%|••) \(passing is 70%\)/ },
+  { name: 'Test Cycle, the Test\'s score', place: 'Test Cycle', at: '[data-test-cycle-stage] dl', says: /Original Test\s*(\d+%|••)/ },
+  { name: 'Test Cycle, the recorded grade', place: 'Test Cycle', at: '[data-test-cycle-stage] dl', says: /Recorded grade\s*(\d+%|••)/ },
+  { name: 'Test Cycle, the Test\'s results', place: 'Test Cycle', at: '[data-results-score]', open: 'Review my Test', says: /Score\s*(\d+%|••)/i },
+  { name: 'Test Cycle, how the results count', place: 'Test Cycle', at: '[data-results-score]', open: 'Review my Test', says: /Score\s*[^\s]+\s*(\d+ of \d+|••)/i },
+];
+const hiddenEverywhere = async (view) => {
+  const { context, page, errors } = await openPage({ ...view, path: `/grades?${SCHOOL}` });
+  // By the page's own menu, as a student moves: a reload shows grades again, as today.
+  const menu = (words) => page.locator('.sv-rail, .sv-bar').locator('a, button').filter({ hasText: words, visible: true }).first();
+  const control = (words) => page.locator('main, [data-student-next]').locator('a, button').filter({ hasText: words, visible: true }).first();
+  const go = async (place) => {
+    if (place === 'Test Cycle') {
+      await menu(/^\W*Assignments/).click({ timeout: 15000 });
+      await control(/^\W*(Open Review|Unit 4 Test)/).click({ timeout: 15000 });
+      const card = page.locator('[data-test-cycle-stage]').first();
+      await card.or(control(/^\W*Open Review/)).first().waitFor({ timeout: 15000 });
+      if (!(await card.isVisible())) await control(/^\W*Open Review/).click({ timeout: 15000 });
+      await card.waitFor({ timeout: 15000 });
+    } else await menu(new RegExp(`^\\W*${place}`)).click({ timeout: 15000 });
+  };
+  const read = async (place) => {
+    const on = (selector) => page.locator(selector).first().isVisible();
+    if (place.place !== 'Test Cycle') await go(place.place);
+    else if (!(await on(place.at))) {
+      if (!(await on('[data-test-cycle-stage]'))) await go(place.place);
+      if (place.open) await press(page, place.open);
+    }
+    await page.locator(place.at).first().waitFor({ timeout: 20000 });
+    await page.waitForTimeout(700);
+    const text = await page.evaluate(() => (document.querySelector('[data-student-place]') || document.querySelector('main') || document.body).innerText.replace(/\s+/g, ' ').replaceAll('•• grade hidden', '••'));
+    return text.match(place.says)?.[1] || `not said: ${text.slice(0, 300)}`;
+  };
+  const all = async () => { const seen = []; for (const place of GRADED) seen.push(await read(place).catch((error) => `not opened: ${error.message.split('\n')[0]}`)); return seen; };
+  const toggle = async () => { await go('Grades'); await page.locator('[data-hide-grade]').first().click({ timeout: 30000 }); };
+  await page.locator('[data-hide-grade]').first().waitFor({ timeout: 60000 });
+  const before = await all();
+  await toggle();
+  const hidden = await all();
+  await toggle();
+  const after = await all();
+  GRADED.forEach((place, index) => {
+    check(`${place.name}, ${view.name}: "Hide grade" hides it`, /^\d/.test(before[index]) && hidden[index] === '••', JSON.stringify([before[index], hidden[index]]));
+    check(`${place.name}, ${view.name}: "Show grade" brings it back`, /^\d/.test(before[index]) && after[index] === before[index], JSON.stringify([before[index], after[index]]));
+  });
+  check(`hiding grades, ${view.name}: no error`, !errors.length, errors.join(' | '));
   await context.close();
 };
 
@@ -363,6 +420,7 @@ const runs = Object.entries({
     await startAnswers();
     await opensAtItsTop(VIEWS.find((entry) => entry.phone));
     for (const view of VIEWS.filter((entry) => !entry.dark)) { await recoveryByKeyboard(view); await cycleByKeyboard(view); } },
+  hide: async () => { for (const view of VIEWS.filter((entry) => !entry.dark)) await hiddenEverywhere(view); },
   path: async () => { for (const size of [LAPTOP, PHONE]) for (const kind of ['tool', 'generic']) await pathSends({ kind, size }); },
   'leave class': async () => { for (const size of [LAPTOP, PHONE]) await tryToLeave('class', size); },
   'leave practice': async () => { for (const size of [LAPTOP, PHONE]) await tryToLeave('practice', size); },

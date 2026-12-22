@@ -132,7 +132,7 @@ test('placeScreen draws today\'s screen: with no box while there is no frame, in
   const Place = placeScreen(Today, 'recovery', { StudentFrameBoundary, Beside });
   await open(Place, async ({ seen, frame }) => {
     assert.deepEqual(seen(), ['today', null, null]);
-    assert.deepEqual(Object.keys(globalThis.mathmasterPlace), ['placeExit', 'placeQuestion'], 'the marks are there for the screen to use');
+    assert.deepEqual(Object.keys(globalThis.mathmasterPlace), ['placeExit', 'placeQuestion', 'placeGrade', 'placeGradeWords'], 'the marks are there for the screen to use');
     await frame(true);
     assert.deepEqual(seen(), ['beside recoverytoday', 'recovery', 'svp svp--recovery']);
     await frame(false);
@@ -188,16 +188,27 @@ test('the box is fetched beside today\'s screen, and a box that cannot load leav
 const MARKED = {
   'src/components/student/SectionRecoveryRunner.jsx': ['placeExit', 'placeQuestion', 'placeQuestion'],
   'src/components/student/PathSessionPlayer.jsx': ['placeExit', 'placeQuestion'],
-  'src/components/student/TestCycleCard.jsx': ['placeExit', 'placeExit'],
+  'src/components/student/TestCycleCard.jsx': ['placeExit', 'placeGradeWords', 'placeGrade', 'placeExit'],
   'src/components/student/TestCycleCorrections.jsx': ['placeExit', 'placeExit'],
-  'src/components/assessment/SecureExamReview.jsx': ['placeExit', 'placeExit'],
+  'src/components/assessment/SecureExamReview.jsx': ['placeExit', 'placeGrade', 'placeGrade', 'placeExit'],
+  'src/components/student/WeeklyPathGoalPanel.jsx': ['placeGrade'],
 };
-test('today\'s screens are marked in folded props only: `{...(switch ? globalThis.mathmasterPlace?.mark(…) : null)}`', () => {
+const same = (a, b) => JSON.stringify(a, (key, value) => (['start', 'end', 'range', 'loc'].includes(key) ? undefined : value)) === JSON.stringify(b, (key, value) => (['start', 'end', 'range', 'loc'].includes(key) ? undefined : value));
+test('today\'s screens are marked in folds only: `{...(switch ? globalThis.mathmasterPlace?.mark(…) : null)}`, or `{switch ? globalThis.mathmasterPlace?.placeGrade(today) ?? today : today}`', () => {
   for (const [file, marks] of Object.entries(MARKED)) {
     const found = [];
     const walk = (node, parents) => {
       if (node.type === 'MemberExpression' && node.object?.name === 'globalThis' && ['__NEW_STUDENT_VIEW__', 'mathmasterPlace'].includes(node.property?.name)) {
         const spread = parents.findLast((parent) => parent.type === 'JSXSpreadAttribute');
+        const drawn = parents.findLast((parent) => parent.type === 'JSXExpressionContainer');
+        if (!spread && drawn?.expression.type === 'ConditionalExpression') {
+          // A grade: what is asked to be masked, what is drawn with no place, and the off side are one expression, today's.
+          const { test: by, consequent, alternate } = drawn.expression;
+          const call = consequent.left?.type === 'ChainExpression' ? consequent.left.expression : consequent.left;
+          assert.ok(by.property?.name === '__NEW_STUDENT_VIEW__' && consequent.operator === '??' && same(call.arguments[0], alternate) && same(consequent.right, alternate), file);
+          if (node.property.name === 'mathmasterPlace') found.push(parents.at(-1).property.name);
+          return;
+        }
         assert.ok(spread, `${file}: the switch or the place is read outside a spread prop`);
         const fold = spread.argument.type === 'ParenthesizedExpression' ? spread.argument.expression : spread.argument;
         assert.deepEqual([fold.type, fold.test?.property?.name, fold.alternate?.type, fold.alternate?.value], ['ConditionalExpression', '__NEW_STUDENT_VIEW__', 'Literal', null], file);
@@ -210,6 +221,34 @@ test('today\'s screens are marked in folded props only: `{...(switch ? globalThi
     assert.deepEqual(found, marks, file);
     assert.doesNotMatch(source, /import[^;]*(?:studentPlace|nextView)/, `${file}: an import here, off, moves the build's files`);
   }
+});
+
+test('a hidden grade is hidden on a place, for that student only; a sentence keeps its words; shown again, it is today\'s text', async (t) => {
+  const { createServer } = await import('vite');
+  const server = await createServer({ configFile: false, root, logLevel: 'silent', appType: 'custom', define: { 'globalThis.__NEW_STUDENT_VIEW__': 'true' }, server: { middlewareMode: true, hmr: false, ws: false, watch: null } });
+  const restore = installMinimalDom({});
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+  t.after(async () => { delete globalThis.mathmasterPlace; restore?.(); await server.close(); });
+  const React = (await import('react')).default;
+  const { createRoot } = await import('react-dom/client');
+  const { StudentFrameBoundary } = await server.ssrLoadModule('/src/app/student/next/studentFrameSlot.js');
+  const { placeScreen } = await server.ssrLoadModule('/src/app/student/next/studentPlaceSlot.js');
+  const { setGradesHidden } = await server.ssrLoadModule('/src/platform/student/nextView/studentGradeHidden.js');
+  globalThis.MutationObserver = class { observe() {} disconnect() {} };
+  const Today = () => [['a', 'placeGrade', 58.5], ['b', 'placeGradeWords', 'Retest 82.5% did not beat the Test (90%, passing is 70%). 2 of 3 done.']].map(([key, mark, value]) => React.createElement('p', { key }, globalThis.mathmasterPlace[mark](value)));
+  const container = document.createElement('div');
+  document.body.appendChild(container);
+  const made = createRoot(container);
+  await React.act(async () => { made.render(React.createElement(placeScreen(Today, 'testCycle', { StudentFrameBoundary, Beside: () => null }), { studentId: 's1' })); });
+  const shown = '58.5Retest 82.5% did not beat the Test (90%, passing is 70%). 2 of 3 done.';
+  assert.equal(container.textContent, shown);
+  await React.act(async () => { setGradesHidden('s1', true); });
+  assert.equal(container.textContent.replaceAll('••grade hidden', '#'), '#Retest # did not beat the Test (#, passing is 70%). 2 of 3 done.', 'hidden at once, with the screen open');
+  await React.act(async () => { setGradesHidden('s2', true); });
+  assert.equal(container.textContent, shown, 'another student\'s choice is not this student\'s');
+  await React.act(async () => { setGradesHidden('s1', true); setGradesHidden('s1', false); });
+  assert.equal(container.textContent, shown);
+  await React.act(async () => { made.unmount(); });
 });
 
 test('the screen a secure Test is taken on has no mark, and no rule of the new look reaches a page without the frame', () => {
