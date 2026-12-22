@@ -18,6 +18,9 @@
  *   nothing, and what the exam's full screen does changes no saved choice.
  * - A browser that has no full screen, or that refuses a press (a district's
  *   device policy), gets no button; the page still uses the whole window.
+ * - THE ONE OWNER of full screen in the new view: the top bar's button and the
+ *   question's (slice 5) both use this hook, so there is one saved choice, and
+ *   what one of them asked for the other can end.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -62,6 +65,12 @@ const isFullScreen = () => Boolean(page()?.fullscreenElement);
 // Keys that are not a press of anything: Escape means "leave", and a browser does not count the others as a press.
 const NOT_A_PRESS = new Set(['Escape', 'Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Tab']);
 
+// This file asked for the full screen the page is in, so leaving it is the student's choice to save. Kept here and not in
+// each caller: Up in the top bar must keep the choice made on the question's button.
+let ours = false;
+// A press that two callers hear asks the browser once.
+let entering = null;
+
 /**
  * { offered, on, toggle, leave }
  *
@@ -71,34 +80,37 @@ const NOT_A_PRESS = new Set(['Escape', 'Shift', 'Control', 'Alt', 'Meta', 'CapsL
 export const useStudentFullScreen = ({ studentId = null, blocked = false } = {}) => {
   const [on, setOn] = useState(isFullScreen);
   const [refused, setRefused] = useState(false);
-  // This hook asked for the full screen the page is in, so leaving it is the student's choice to save.
-  const ours = useRef(false);
   const blockedRef = useRef(blocked);
   blockedRef.current = blocked;
-  if (blocked) ours.current = false;
+  if (blocked) ours = false;
 
-  const enter = useCallback(async () => {
+  const enter = useCallback(() => {
     const doc = page();
-    if (!fullScreenOffered(doc) || blockedRef.current) return false;
-    try {
-      await doc.documentElement.requestFullscreen();
-      ours.current = !blockedRef.current;
-      return true;
-    } catch {
-      return false;
-    }
+    if (!fullScreenOffered(doc) || blockedRef.current) return Promise.resolve(false);
+    entering ??= (async () => {
+      try {
+        await doc.documentElement.requestFullscreen();
+        ours = !blockedRef.current;
+        return true;
+      } catch {
+        return false;
+      } finally {
+        entering = null;
+      }
+    })();
+    return entering;
   }, []);
 
   const leave = useCallback(({ keep = false } = {}) => {
     const doc = page();
     if (!doc?.fullscreenElement) return;
-    if (keep) ours.current = false;
+    if (keep) ours = false;
     doc.exitFullscreen?.()?.catch?.(() => { /* already left */ });
   }, []);
 
   const toggle = useCallback(async () => {
     if (isFullScreen()) {
-      ours.current = false;
+      ours = false;
       saveStudentFullScreen(studentId, false);
       leave();
       return;
@@ -113,8 +125,8 @@ export const useStudentFullScreen = ({ studentId = null, blocked = false } = {})
     const changed = () => {
       const now = isFullScreen();
       setOn(now);
-      if (now || !ours.current) return;
-      ours.current = false;
+      if (now || !ours) return;
+      ours = false;
       saveStudentFullScreen(studentId, false);
     };
     doc.addEventListener('fullscreenchange', changed);

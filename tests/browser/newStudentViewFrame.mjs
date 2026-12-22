@@ -194,6 +194,24 @@ const scenes = {
     await page.waitForTimeout(500);
     check(await shown(page, '[data-identity-notice]') === 1, 'notices, decluttered: then the pack-up line again');
     await context.close();
+    // Presenting is the same record once the student has said yes, and lasts only inside the assignment they show. It
+    // comes before a Live Challenge there too.
+    const showing = await openStudent({ studentId: SUPPORTED, params: WARM_UP_OPEN, ...LAPTOP });
+    await showing.page.locator('button[data-student-live]').click();
+    await showing.page.waitForSelector('.mathmaster-question-stage', { timeout: 60000 });
+    const PRESENTING = '[data-authenticated-student-shell] > section[role="status"]';
+    const put = (status) => showing.page.evaluate(([studentId, now, state]) => {
+      const store = window.__mmHarnessStore;
+      store.set(`liveChallengeInvites/${studentId}`, { status: 'invited', roomId: 'room-1', playerKey: 'p1' });
+      store.importDoc('liveSpotlightRequests/s1', state && { studentId, status: state, assignmentId: 'a-today', teacherLabel: 'Your teacher', requestedAt: { __ts: now }, expiresAt: { __ts: now + 100000 } });
+    }, [SUPPORTED, Date.now(), status]);
+    await put('accepted');
+    await showing.page.waitForTimeout(700);
+    check(await shown(showing.page, PRESENTING) === 1 && await shown(showing.page, ROWS) === 0, 'notices, decluttered: presenting comes before a Live Challenge', [await shown(showing.page, PRESENTING), await shown(showing.page, ROWS)]);
+    await put(null);
+    await showing.page.waitForTimeout(700);
+    check(await shown(showing.page, PRESENTING) === 0 && await shown(showing.page, '[data-live-challenge-invite]') === 1, 'notices, decluttered: then the Live Challenge, on the question');
+    await showing.context.close();
   },
   phone: async () => {
     for (const scheme of ['light', 'dark']) {

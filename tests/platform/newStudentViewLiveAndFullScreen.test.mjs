@@ -70,18 +70,22 @@ const withFullScreen = async (run, { refuse = false, offered = true, saved = {} 
   let asked = 0;
   document.fullscreenElement = null;
   document.fullscreenEnabled = offered;
-  document.documentElement.requestFullscreen = async () => { asked += 1; if (refuse) throw new Error('refused'); document.fullscreenElement = document.documentElement; };
+  document.documentElement.requestFullscreen = async () => { asked += 1; if (refuse) throw new Error('refused'); await Promise.resolve(); document.fullscreenElement = document.documentElement; };
   document.exitFullscreen = async () => { document.fullscreenElement = null; };
   let hook = null;
-  const Probe = (props) => { hook = useStudentFullScreen(props); return null; };
+  // The top bar's caller and, as on a question, a second one.
+  let other = null;
+  const Other = (props) => { other = useStudentFullScreen(props); return null; };
+  const Probe = ({ two = false, ...props }) => { hook = useStudentFullScreen(props); return two ? React.createElement(Other, props) : null; };
   // Its own root element, outside `document`: React listens there, not on the page's stand-in listeners.
   const reactRoot = createRoot(document.createElement('div'));
   const draw = async (props = {}) => { await React.act(async () => { reactRoot.render(React.createElement(Probe, { studentId: 's1', ...props })); }); };
   try {
     await draw();
     await run({
-      draw, say, hook: () => hook, asked: () => asked, saved: () => values.get(`${STUDENT_FULL_SCREEN_STORAGE_PREFIX}s1`) ?? null,
+      draw, say, hook: () => hook, other: () => other, asked: () => asked, saved: () => values.get(`${STUDENT_FULL_SCREEN_STORAGE_PREFIX}s1`) ?? null,
       toggle: async () => { await React.act(async () => { await hook.toggle(); }); await say('fullscreenchange'); },
+      toggleOther: async () => { await React.act(async () => { await other.toggle(); }); await say('fullscreenchange'); },
       leave: async (options) => { await React.act(async () => { hook.leave(options); }); await say('fullscreenchange'); },
       escape: async () => { document.fullscreenElement = null; await say('fullscreenchange'); },
     });
@@ -106,6 +110,27 @@ test('full screen is entered on a press, remembered, and forgotten when the stud
     await page.leave({ keep: true });
     assert.deepEqual([page.hook().on, page.saved()], [false, 'on'], 'Up or logging out leaves it and keeps the choice');
   });
+});
+
+test('the top bar and the question share one full screen and one saved choice', async () => {
+  await withFullScreen(async (page) => {
+    await page.draw({ two: true });
+    await page.toggleOther();
+    assert.deepEqual([page.hook().on, page.other().on, page.saved()], [true, true, 'on'], 'both buttons say so');
+    await page.leave({ keep: true });
+    assert.deepEqual([page.other().on, page.saved()], [false, 'on'], 'Up in the top bar keeps the choice made on the question');
+    await page.toggleOther();
+    await page.toggle();
+    assert.deepEqual([page.other().on, page.saved()], [false, null], 'one ends what the other began, and it is forgotten');
+    await page.toggle();
+    await page.escape();
+    assert.equal(page.saved(), null, 'Escape');
+  });
+  await withFullScreen(async (page) => {
+    await page.draw({ two: true });
+    await page.say('click');
+    assert.equal(page.asked(), 1, 'one press asks the browser once');
+  }, { saved: REMEMBERED });
 });
 
 test('a remembered choice is taken up on the first press after the page loads, once, and never without one', async () => {
