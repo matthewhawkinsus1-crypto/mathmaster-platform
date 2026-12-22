@@ -191,3 +191,26 @@ So M1 is: add `studentTask` to `copyCommon`'s list (`authoringIntentV5Core.js:24
 2. **Seed the board with the set-up check's parse:** this saves the repeat parse of the starting equation. Small: a few milliseconds at most.
 3. **Moves, not this lane's to fix:** the panel's 146 ms is the step engine's own per-move cost, already under the native 161 ms. Getting it under 100 ms is engine work shared with the native solver (#854's notes put a played example at about 200 parses). **I'd suggest the budget for moves be "no slower than the native solver"**, and 100 ms kept for Start → board.
 4. **Before any of it:** a performance trace of Start → board on the production harness to confirm where the 218 ms goes. The split above is an estimate, not a measurement.
+
+### Traced (22 Dec; the lead's ruling of 17:02: trace first, no build)
+
+**Setup:** a production build of the harness, 390 px, 4× CPU slowdown. It ran the parked slice 5 with fix 1, on the final stack head (scratch tree, nothing cut), with the same press-to-drawn-board timing as the driver.
+
+| What | Median of 7 |
+| --- | --- |
+| First Start on a page | **203 ms** (was 218 before fix 1) |
+| A second Start on the same page (close, set up another equation, Start) | **73 ms** |
+
+**So about 130 ms of the first Start is paid once per page, not per Start.**
+
+A sampled CPU profile of the first Start (the profiler itself inflates the total, to 311 ms median) puts the work at:
+- about 300 ms of script, against about 19 ms of layout and 13 ms of style recalculation;
+- **about half the script is mathjs's simplify** (the `simplifyRulesParsedOnce` chunk, about 159 ms per Start). Its own header says the default rules' trees are built "on the first simplify, never at import". The rest of that chunk's time is the first simplify calls themselves, before the engine is warm;
+- about 94 ms is React's first mount of the board (the bundle holding react-dom, plus `StepByStepAlgebraCore`);
+- about 20 ms is `stepAlgebraEquivalence`.
+
+**What it would take (design only):**
+- **Do the first-use work before Start.** When the panel opens, or when the check says `ready`, run one warm-up simplify in an idle callback. That builds the rule trees and warms the engine. Better still, mount the board hidden and let Start only reveal it.
+- The second-Start measurement says the page can then answer in about **73 ms**, under 100 ms. That is an estimate from that measurement; it has not been built.
+- The cost is a moment of work while the student types; a hidden board needs a remount if the equation changes.
+- Moves (146 ms, against the native 161 ms) are the step engine's own cost; the proposal that moves be held to "no slower than native" stays a proposal for the lead's board.
