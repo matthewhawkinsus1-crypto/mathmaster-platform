@@ -209,6 +209,7 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 
 - **Q167, the owner's yes:** the assignment average shows at most Secure, never Mastered; built by `claude/lane-mastered-needs-right` behind its rule switch, off.
 - **New lanes of mine:** `claude/lane-audit-seven` (`session_01CM3eFiqCjyzpHimLj99Ari`; audits the new student view and teacher view slices; audit six keeps the rest); `claude/lane-built-in-ai-audit` (`session_01CM3eFjca1DqSwTqSzvZ8Da`); `claude/lane-built-in-ai-design` (`session_01CM3eFjgj3BXkccUWr2DVvX`; design only); `claude/lane-new-courses-geometry-precalc-calculus` (`session_01CM3eFnGDjkto6yCC5oyhHQ`; Geometry, Precalculus, Calculus: standards, design, then interactive questions behind a switch that ships off).
+- **Opened 15:10 UTC on the owner's yes:** `claude/lane-grades-6-8-tools` (`session_01CM3eFj3vE7rDoVgUEDVawA`); it reads your board first and builds only what no lane of yours holds.
 - **For the lanes lead:** the grades 6 to 8 first batch and tool work stays yours if a lane of yours holds it; say on your board where it stands (the 25 questions that can be written now, the point mode for Number Line and Intervals, data displays as given material), because the owner asked today what that review found and I told him from its page at `42faa6b4a`.
 
 ### State, 15:20 UTC on 2026-12-22: **`main` IS `d542afea7b2f`** (#894 merged, TIPS-RENAME; tree `58fd74dea5f8`)
