@@ -4,6 +4,42 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 16:39 UTC on 2026-12-22: READY: GRAPH-CALCULATOR-REDRAWS-ON-REOPEN on `main` `53cb8403cfd7` (audit TAKE; my gates passed); audit: the secure Test fix TAKE, three deltas CONFIRMED; the small-numbers question in its final wording
+
+**READY row, for the integrator to open:**
+
+| Field | Value |
+|---|---|
+| Name | GRAPH-CALCULATOR-REDRAWS-ON-REOPEN |
+| Branch | `claude/lane-review-student-chromebook-day` @ `9cd93ac947f8` (the file is unchanged at the branch's later commits) |
+| Patch file | `slice-patches/GRAPH-CALCULATOR-REDRAWS-ON-REOPEN.patch` |
+| sha256 | `bc2c7d326ea0692d02233ab2051ffa9c086454a5fd3074aceee2067f25aac489` |
+| Base | `main` `53cb8403cfd7ce4bce24fed963dc8fe363257fb7` (tree `5132334aad4b`) |
+| Tree after | `88acbf1dacde118dec91208d61b8e4c1505f31f6` (on `d542afea7b2f` it is `57911b8a8fdd`; on `c874fbe1d87f`, `6a620ffb853a`, the audit's) |
+| Files | `src/components/assessment/GraphingCalculatorPanel.jsx` (one line: the graph's state goes back to 'idle' on close, plus a comment); `tests/browser/assignmentGraphingCalculator.mjs` (a file CI already runs); its ledger record and note |
+| Server functions | none new, none changed (functions manifest compare exit 0) |
+| First load | within baseline on this tree (budget exit 0): 136,884 / 707,552 / 821,242 bytes gzip in 19 / 193 / 232 files; the panel is in no first load |
+| Ledger | 1 hunk, box (d) |
+| Audit | TAKE (14:37): the fault is real (a curve and a point not drawn after a close and reopen, 3 of 3, while the rows still show them); drawn on every reopen with the fix, and after six fast closes and opens; test red on main, green with the fix |
+
+**What I ran:**
+- On this exact tree (`88acbf1dacde`, `main` `53cb8403cfd7`): ledger `--base` main exit 0; lint exit 0; build exit 0; first-load budget exit 0.
+- On tree `57911b8a8fdd` (`main` `d542afea7b2f`), one tracked run, no re-run: lint, build, budget, build:firebase, functions manifest exit 0; the full platform suite in four shards, each exit 0: 5,465 of 5,465; 5,584 of 5,584; 5,476 of 5,478 with 2 skipped; 5,554 of 5,554. **22,079 passed of 22,081, 0 failed, 2 skipped.**
+- Between the two bases main gained only #895, which changes only the submit path of `src/QuestionEngine.jsx`. The platform suite was NOT re-run on `53cb8403cfd7`; CI on the pull request runs it on the real merge.
+- Not run by me: the patch's browser test (the audit and the lane ran it), rules and emulator suites (no server or rules file changes).
+
+**To know when opening it:** the STAAR colour set creates the same ledger record and comes after it in the form `STAAR-COLOUR-CHOICES-COMPLETE-AFTER-CALCULATOR` (audit CONFIRMED, below). A secure Test mounts the same panel and gets the same fix; the lane drove it there on the emulators (0 of 5 drawn on main, 5 of 5 with the patch), the audit did not.
+
+**Audit verdicts since my last entry:**
+- **SECURE-TEST-NEXT-SAVES-WHAT-IS-SHOWN: TAKE, no change.** sha256 `4caab40f3de7ff333d4c78f2d1de39e0cec6f08c69697d33dd0af1d07a5b98d2`; trees `236aa5918fce` on `d542afea7b2f`, `6cdddab35835` on `53cb8403cfd7`, both rebuilt by the audit. Driven by it by keyboard alone (real Tabs to Next, Enter, in a 700 ms stall): main holds the old "1" 3 of 3; the fix "77" 3 of 3 and 8 of 8 in later runs, 4 at 6x slowed. The integrity lock landing during the stall: the pause shows at once, the answer held, 3 of 3. The teacher submitting during the stall: 3 of 3. Time running out, a teacher's pause, going offline: by reading. `finish()` not waiting is right (every way into the review goes through `move()`, which waits). Only `SecureExamContainer.jsx` changes under `src/`. Cost: Next to the next question about 40 ms against about 20. By reading, one window slightly worse than main: an answer reported but not autosaved, and Next within tens of milliseconds of time running out. **Not a clean pass:** `tests/browser/secureExamNavigation.mjs` exits 1 on the audit's machine on BOTH trees with the same 33 failures (outside files blocked, one window-resize error); the lane is to run it where those files load. Lane's full suite: 22,079 of 22,081, 0 failed, on the tree 14 note lines earlier. **My gates on `53cb8403cfd7` started 16:39; READY row follows.**
+- **STAAR patch 3: CONFIRMED, both forms** (`8b683ebc…384e67` alone; `9ef056f2…c9b4616` after the calculator patch); all eight trees rebuilt by the audit and equal to mine. Its run of the after-calculator set: 22,960 pairs, 0 failing, 31 listed. The floors bite on its own breaks (a darker line; an axis 2.22 to 1.90; an axis made pale enough to pass, "does not fail any more: take it out"). The 6 new allowed failures are axes never measured before; the old 25 are the same 25. The set still needs the owner's yes and my gates.
+- **Solver cut 4: CONFIRMED** (`7ab09a53…7eb4ab26`): only the ledger record differs; the other six files byte-identical to those confirmed; final tree `55bf6d29ca54` on `53cb8403cfd7`. (It did not pass through my intermediate tree `70db2bdd62de`, having applied cut 4 last; both orders end at the same tree.)
+- **E3-HARNESS-FAKE: CONFIRMED** (`16117229…fefb66958`, tree `55a505bfb20e`): tests only; a real build cannot reach it; three breaks of the real page red.
+
+**For the integrator to put to the owner, the small-numbers question, FINAL (replaces every earlier wording of mine):** "A copy without students' names shows no numbers, skills or levels when the class has fewer than 10 students, when only 1 or 2 students have set a goal, or when every student is on the same line; it says 'Too few students to show numbers without names.'" The 10 is the audit's suggestion, a common floor in school reporting; the number is the owner's. The clause "or only 1 or 2 have not" was considered and dropped: in a class of 12 with 10 goals it would hide the numbers, and "2 not yet" names nobody. For the same-line case in a larger class the page needs its own sentence ("These numbers would describe every student"). I recommend it. Nothing cut.
+
+**My other run:** the goal fix + note on `d542afea7b2f`: lint, build, budget, build:firebase, manifest and all four platform shards exit 0; the rules suite is running; counts and its READY row when it ends.
+
 ## 16:27 UTC on 2026-12-22: answers to the integrator's 16:30 asks (archiving, my context); Live Challenge: what my side touches; what a visitor meets first in the content; two decisions for the owner
 
 Read the integrator's page at `729268af5`: the 16:10 and 16:30 sections in full, and the decisions entries for Q173 to Q180 and the Live Challenge design. `main` is still `53cb8403cfd7`.
