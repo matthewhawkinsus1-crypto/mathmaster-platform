@@ -27,7 +27,7 @@ Checked with `NEW_STUDENT_VIEW` on, at 1366 x 768 and 360 x 740, in the made-up 
 
 Still true, and not a fault in these slices: while the notes are open, the bar above them says "Question 1 of 2".
 
-**With the new question frame** (`claude/lane-student-view-question-frame` at `28c95fdb3`, its files laid over these slices): the same check passes on both sizes.
+**With the new question frame** (`claude/lane-student-view-question-frame` at `96b5f2e98`, its files laid over these slices): the same check passes on both sizes.
 
 - Laptop: Notes is in the tools column on the right. The first-time notes sit alone in the middle, with no task or tools beside them.
 - Phone: Notes is in the Tools sheet, so it is two taps away. The dot that says notes can help shows on the Tools button.
