@@ -1093,6 +1093,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-22 18:10 UTC: the owner's page is written: `docs/plans/2026-12-22-solver-support-owner-page.md` (the integrator takes it to him). Re-base nothing until the lead sends a new main. HOLDING.
 - 2026-12-22 17:13 UTC: audit confirmed on `53cb8403`; the seven still apply on `4d3a1e29`. HOLDING.
 - 2026-12-22 17:08 UTC: DELIVERED on main `53cb8403`: every gate exit 0 on the seven patches; the draft new-student-view check passes 8 of 8 with slice 5's parked source. HOLDING for the audit of cut 4's delta and the integrator's word on slice 5.
 - 2026-12-22 16:07 UTC: the seven patches apply unchanged on `53cb8403`; full gates running there since 16:07. The section "For the student-view-places lane" is written. The owner's priority for the break: what a visiting coordinator or teacher meets first. Next: gate results, the draft driver's DOL case, one report to the lead.
