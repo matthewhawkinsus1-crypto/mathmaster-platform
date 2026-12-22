@@ -29,7 +29,7 @@
 | A | `district-google-accounts` (independent) | before that tool's first real run | `0cdb592ff899` | `5e5ae25233ab` |
 | B | `district-certificate-still-there` (on A) | before that tool's first real run | `185c5eaa6545` | `8dfdeb9f620f` |
 
-Trees are on `main` at `c874fbe1d`. Full `npm run test:platform`, 0 fail each: patch 1, 22091; patches 1 and 2, 22091; all of 1 to 5, 22092; A, 22080; A with B, 22095. The runs stopping at patch 3 and at patch 4 are in progress. Audit four: patch 1 TAKE; A TAKE. Targeted on the 1 to 5 stack: student-purge emulator 38 of 38, deletion 48 of 48, related platform files 103 pass, 0 fail, ledger and lint clean. The per-finding sections below may quote earlier cuts; this table is current.
+Trees are on `main` at `c874fbe1d`. Full `npm run test:platform`, 0 fail each: patch 1, 22091; patches 1 and 2, 22091; all of 1 to 5, 22092; A, 22080; A with B, 22095. Stopping at patch 3, 22091; stopping at patch 4, 22092; 0 fail both. Audit four: patch 1 TAKE; A TAKE. Targeted on the 1 to 5 stack: student-purge emulator 38 of 38, deletion 48 of 48, related platform files 103 pass, 0 fail, ledger and lint clean. The per-finding sections below may quote earlier cuts; this table is current.
 
 ## The table
 
