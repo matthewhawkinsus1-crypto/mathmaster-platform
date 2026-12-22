@@ -138,7 +138,7 @@ Raised only; nothing here is being fixed. "Finding" means a row in the tables ab
 | P6 | Right after assigning, Google Classroom never connected | "MathMaster assignment published; Classroom needs a mapping" (finding 15) | Success reads like a fault | Teachers without Google Classroom |
 | P7 | Classes, when the project has none | "No classes yet." above eight cards, "Period 1" to "Period 8", "0 students" (finding 19) | The page contradicts itself | The first teacher of a new district |
 | P8 | Any teacher screen on a phone | Title and header buttons fill about 310 px before the content (second pass) | More than a third of the screen is header | Teachers on a phone |
-| P9 | Paste AI Assignment, with ordinary text | "Unexpected token 'S', \"Slope less\"... is not valid JSON" (finding 10) | A programmer's error message | A teacher pasting their own lesson |
+| P9 | Paste AI Assignment, with ordinary text | "Unexpected token 'S', "Slope less"... is not valid JSON" (finding 10) | A programmer's error message | A teacher pasting their own lesson |
 | P10 | Students, Open, My Math Path, new student | A red box starting "evaluation error at L2677:22" (finding 8). Emulator wording; production's differs | A database message on screen | Every teacher of a new student |
 | P11 | Grade Export, a student who never started | "No finalized canonical grade" (finding 21) | "Canonical" means nothing to a teacher | Every teacher at export time |
 
