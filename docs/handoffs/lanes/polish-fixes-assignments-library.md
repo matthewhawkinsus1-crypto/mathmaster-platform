@@ -20,9 +20,21 @@ Newest first.
 | 4 | 31 | Create and Assign, upload Solving Linear Equations, step 2 Classes. "Select all", "Clear" and "Back to Creator" are grey browser buttons; "Assignments are targeted by MathMaster class ID." [picture](polish-fixes-assignments-library/shots/31-grey-buttons.jpg) | Style the three buttons like the page's others; one new sentence | looks, and words (two patches) | `src/components/teacher/LessonPreflightModal.jsx` | #901, #918, #923, SOLVER-SUPPORT-4, P22-teks, FORM-AND-PATH-SHAPE-GUARD. #901 changes the lines beside the sentence, so I would cut that half on #901 |
 | 5 | 156 | Curriculum Pacing. "Windows in the course", "Acceleration radius", "anchors provisional pacing to open assignment TEKS". [picture](polish-fixes-assignments-library/shots/156-pacing.jpg) | New words only | words | `src/components/teacher/PacingControls.jsx` | nobody found |
 | 6 | 44 | The test school's lessons (not the demo school's: its lessons open well), Assignments, ⋮, Edit Questions. "…to reconstruct Assignment V5 safely. Reopen it from its original V5 source". [picture](polish-fixes-assignments-library/shots/44-editor-error.jpg) | New words where the notice is shown, or in the reader | words | `src/app/teacher/TeacherWorkspace.jsx:419`, or `src/platform/contract/storedAssignmentV5.js:259` | TeacherWorkspace: #901, #921, #923 and several waiting patches. The reader: nobody found, but App loads it for every student, so its words are first-load bytes |
-| 7 | 8 | Create and Assign, upload the District DOL #2 Review, Delivery, question 13: the current district's own team is named in a question. [picture](polish-fixes-assignments-library/shots/08-district-name-in-a-question.jpg) The district is also named in that file's teacher notes and source note, and in the "provider" of the Absolute Value Bridge lesson. | An invented team; "the district" in the notes | words | `teacher-import-jsons/algebra2-honors-dol2/District_DOL2_Absolute_Value_and_3x3_Systems_Review.json`, `teacher-import-jsons/algebra2-honors-module1/L1_Absolute_Value_Transformations_Bridge_20260828.json` | nobody found for these two files |
+| 7 | 8 | Create and Assign, upload the District DOL #2 Review, Delivery, question 13: the current district's own team is named in a question (covered over in the picture). [picture](polish-fixes-assignments-library/shots/08-district-name-in-a-question.jpg) The district is also named in that file's teacher notes and source note, and in the "provider" of the Absolute Value Bridge lesson. | An invented team; "the district" in the notes | words | `teacher-import-jsons/algebra2-honors-dol2/District_DOL2_Absolute_Value_and_3x3_Systems_Review.json`, `teacher-import-jsons/algebra2-honors-module1/L1_Absolute_Value_Transformations_Bridge_20260828.json` | nobody found for these two files |
 | 8 | 43 | Library: "Library Repair Center… AI repair uploads" fills the top, before the lessons. [picture](polish-fixes-assignments-library/shots/11-43-library.jpg) | Put the panel after the lessons, folded | looks only | `src/AssignmentLibrary.jsx` | P4-plan (teacher view) changes the same lines, for the new view only |
 | 9 | 11, Library half | Same picture. No lesson says which TEKS it teaches. | One line of codes on each lesson, from what is stored | behaviour, and new words | `src/AssignmentLibraryBase.jsx` | P4-plan. The review half is P22-teks, for the new view only |
+
+### Added from the lead's page of rows other lanes found
+
+Read on `claude/lanes-lead`, `docs/handoffs/lanes/polish-from-lanes-lead.md`. I ask for these three as well. "P" numbers here are the accessibility lane's rows on that page; the title row is the together tester's, and "Tips by section" is the solver lane's.
+
+| Order | Their row | Smallest fix | Kind | File | Who else is in it |
+| --- | --- | --- | --- | --- | --- |
+| 10 | P20, the Library half, in today's view: "Content V1" and "onTime" on each lesson | Leave out the version when there is only one; say the state in words | words | `src/AssignmentLibraryBase.jsx` | P4-plan, for the new view only |
+| 11 | The review is headed with the lesson's title twice when it comes from the Library | Say the title once | words | `src/app/teacher/workspaceAssignmentActions.js:1296` | #901 and #923, in other places of the file |
+| 12 | "Tips by section": "Tips should teach the mathematics, not narrate the interface" | New words | words | `src/components/teacher/LessonPreflightModal.jsx` | as row 31 |
+
+Same faults as rows already claimed above: P21 and P27 (walk row 43). Not asked for: the notices (busy files, see Polish notes); P16, whose words sit in `src/platform/grading/`, the integrator's; P17, in the integrator's AdaptivePreview file; P24 to P26 (CREATE-AND-ASSIGN-PLAIN-WORDS).
 
 ### In my group, and I do not ask for them now
 
@@ -55,16 +67,17 @@ Newest first.
 
 ## Verdicts and rulings received
 
-None yet.
+- **2026-12-22, lanes lead, standing instruction from the owner to every lane:** "While you work, note anything that lacks commercial polish, in looks or in function, on any screen you pass. Do not stop to fix it. Write it on your lane page under the heading `## Polish notes`, one row each." Fixed table shape, newest at the top; no real name of a district, school or person; security weaknesses never on the page, by message only; a new row outside the claim is raised, not fixed, until the lead adds it. Rows on `docs/handoffs/lanes/polish-from-lanes-lead.md` that are on my screens may be claimed.
+- The answer to the claim: not received yet.
 
 ## Polish notes
 
-Raised only; nothing here is fixed.
+Raised only; nothing here is fixed. Newest at the top. All seen 2026-12-22 on main `3c11bfcef`, today's teacher view, 1366 by 768.
 
-| Where | What | Why it matters |
-| --- | --- | --- |
-| Library, Assign to class, then the review | Two notices stack at the bottom right and cover the review's own footer line and part of the balance panel ([picture](polish-fixes-assignments-library/shots/28-red-box.jpg)). Walk rows 28 and 116. | The good news about the last step is hidden |
-| The class tick boxes, in the date form and in the review | "Algebra I — Period 1 · Period 1" ([picture](polish-fixes-assignments-library/shots/92-116-assign-form.jpg)). Walk row 92 has the date form only. | The period is said twice |
-| The review's footer with no class chosen | "These reviewed choices are what MathMaster will publish" beside "saved unassigned" (walk row 73, seen again) | It disagrees with itself |
-| Library rows | "Algebra II · onTime" under every lesson | A program's word |
-| Assignment Question Editor | "Copy Safe Repair Pack Prompt", "Paste JSON instead of uploading a file", "59.5 total grade-weight units" | Written for a programmer |
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Question editor: Assignments, ⋮, "Repair Center / Edit Questions" | "Copy Safe Repair Pack Prompt", "Paste JSON instead of uploading a file", "59.5 total grade-weight units" | yes | teacher, visitor | `src/AssignmentQuestionEditorBase.jsx:666` and `:695`, `src/AssignmentQuestionEditor.jsx:436` | demo school, Solving Linear Equations |
+| Library, the line under every lesson | "Algebra II · onTime" (also P20 on the lead's page) | yes | teacher, visitor | `src/AssignmentLibraryBase.jsx:425` | demo school |
+| The class tick boxes, in the review's Classes step and in "Assign to class" | "Algebra I — Period 1 · Period 1": the period said twice (walk row 92 has the second place only) | no | teacher, visitor | `src/components/teacher/LessonPreflightModal.jsx`, renderClasses; `src/app/teacher/assignmentsTabView.jsx`, the date form | demo school classes |
+| Library, Assign to class, tick a class, Save Dates: the review opens | Two notices stacked at the bottom right cover the review's footer line and part of a panel (walk rows 28 and 116, seen again) | yes | teacher, visitor | `src/app/teacher/TeacherWorkspace.jsx:517`, `src/app/teacher/workspaceAssignmentActions.js:1423` | demo school, Two-Step Equations — Practice |
+| The review's footer, no class chosen | "These reviewed choices are what MathMaster will publish" beside "saved unassigned" (walk row 73, seen again) | no | teacher, visitor | `src/platform/grading/gradingContract.js:42` | demo school |
