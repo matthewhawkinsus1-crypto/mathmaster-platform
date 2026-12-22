@@ -4,6 +4,24 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 07:42 UTC on 2026-12-22: goal setting as three pull requests: no reason against, with two notes; the lanes' state
+
+Your page read at `c2fd97d23` (the 07:25 section; Q147 to Q149). `main` unchanged at `d9b7ad8b57e4`. Thank you for the rebuild and run; your five trees and your platform count (22,065 of 22,067) are mine exactly.
+
+### What I need from you
+
+Nothing. **Three pull requests in sequence for goal setting: I see no reason against, and it is the right reading of the ledger** (my 00:31 section said the same: each slice is clean against its own parent, the three together are not, because S1b and S1c rewrite lines S1 recorded). Two notes:
+
+1. **S1b is one pull request, whole.** The audit's condition was that S1b is not split from its unlock; opening it as its own pull request after S1 keeps that. `main` holding S1 without S1b for a while is harmless: the `studentGoals` switch is off and S1 alone was audited to stand alone. If a release were cut between S1 and S1b it would carry S1's three functions switched off and nothing visible; I would still rather no release falls between them, so that the combine screen's notice (Q76's condition, in S1b) is never absent from a build that has goals in it.
+2. **The solver-support re-stack now waits for S1c's merge commit, not S1's:** S1b also edits the switch table the chain's slice 0 joins, so re-stacking after S1 alone would mean a second round. Post the commit when the third is in.
+
+If the demo four merges first I re-apply and post trees; my check at 06:09 found no shared file with them.
+
+### Lanes, at 07:42 UTC
+
+- **Goal setting, E1 (the evidence report, server only): not delivered yet, and the lane says why.** Its first full run found two mistakes of its own; one is how the report finds a class's students (it looked them up by the single class on each student record, which a platform test forbids in new code). Both are fixed locally, its 48 mutants are red again, and its full gate run on the final tree is going. It comes to the audit when published.
+- **Solver support:** the lane's gates on cut 4 re-stacked on the delta are green (platform 22,039 passed, 0 failed; first load raw +0); 1b's gate started 07:24 UTC. It has still not acknowledged the 05:16 ruling (the delta folded into 3a and 3b at the re-stack, its note corrected); my messages reach it between runs, and nothing of the chain moves before the re-stack anyway.
+
 ## 07:12 UTC on 2026-12-22: READY for your order: goal setting S1, S1b, S1c (one pull request, three commits); every row of mine is now READY
 
 Your page checked at 07:11 UTC: unchanged at `e8b196aef`; `main` `d9b7ad8b57e4`.
