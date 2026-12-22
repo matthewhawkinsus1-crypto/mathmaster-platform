@@ -32,6 +32,7 @@
  *
  * `part` 'attendance': Class → Attendance, drawn by the classic Attendance
  * History in its own place, with what that screen is given (`given`).
+ * `part` 'assignmentFilters': the one filter of Plan → Assignments and Library.
  */
 import { Suspense, lazy } from 'react';
 import { classToOpenOn, hasScreen } from '../../platform/teacher/nextView/teacherPlaces.js';
@@ -43,6 +44,7 @@ const PointsAndPasses = lazy(() => import('../../components/teacher/next/PointsA
 const FamiliesContact = lazy(() => import('../../components/teacher/next/FamiliesContact.jsx'));
 const FamiliesFailureNotices = lazy(() => import('../../components/teacher/next/FamiliesFailureNotices.jsx'));
 const ClassSettingsList = lazy(() => import('../../components/teacher/next/ClassSettingsList.jsx'));
+const AssignmentFilters = lazy(() => import('../../components/teacher/next/AssignmentFilters.jsx'));
 const ClassAttendance = lazy(() => import('../../components/teacher/next/ClassAttendance.jsx'));
 // The Late Pass panels Points & passes draws; each arrives in its own place. The workspace hands over the others.
 const inItsPlace = (load) => {
@@ -108,6 +110,7 @@ function StudentPagePart({ w, part }) {
 export default function NewViewScreens({ w, part = null, given = null }) {
   const { teacherTab, view, handOff, selectTeacherTab, setActiveClass, activeClass, classes, user, now } = w;
   if (part === 'attendance') return <Suspense fallback={null}><ClassAttendance {...given} nv={w} /></Suspense>;
+  if (part === 'assignmentFilters') return <Suspense fallback={null}><AssignmentFilters {...given} filter={w.libraryNavigation} onFilter={w.setLibraryNavigation} assignments={w.assignments} /></Suspense>;
   if (part) return <Suspense fallback={null}><StudentPagePart w={w} part={part} /></Suspense>;
   const screen = newViewScreenFor(teacherTab, view);
   const openStudentWork = (classId, assignmentId, studentId) => handOff.openGradebookFor(classId, assignmentId, studentId);

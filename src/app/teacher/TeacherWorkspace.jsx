@@ -733,17 +733,17 @@ export default function TeacherWorkspace({
       liveFocus={liveFocus}
       // Live View opens the same Response Inspector, through the same
       // callable and its authorization, as the gradebook below.
-      onInspectResponse={setResponseInspectorTarget}
+      onInspectResponse={(target) => setResponseInspectorTarget(target)}
     />
   ) : null;
   // WHAT THE NEW VIEW'S SCREENS READ, by the workspace's own names (null with the switch off). Which
   // screen is drawn, and what each is given, is ./newViewScreens.jsx's, fetched with the switch.
   const nv = newView.on ? {
-    teacherTab, view: newView.viewOf(teacherTab), home: classicHome?.props, handOff, selectTeacherTab, setActiveClass, activeClass,
+    view: newView.viewOf(teacherTab), teacherTab, home: classicHome?.props, handOff, selectTeacherTab, setActiveClass, activeClass,
     classes, allStudents, assignments, user, now, studentsInActiveClass, gradingPeriodSettings, teacherStudentDataMode,
     gradebookHasPracticePass, setProfileDrawerStudentId, openAssignmentHub, beginEditAssignmentSetup, teacherActionItems,
     actionGradeScope, openActionWorkflow, studentSupportEvents, parentContacts, setParentContactSourceAction, completeParentFollowUp,
-    profileDrawerStudent, profileDrawerSupportEvents, setGradeExportScope,
+    profileDrawerStudent, profileDrawerSupportEvents, setGradeExportScope, libraryNavigation, setLibraryNavigation,
     parts: { ClassRewardRequestsPanel, ClassRewardCatalogEditor, PracticePassLimitSetting },
   } : null;
   // The new view: every student name opens the student's profile as one page, with the family, conduct and
@@ -880,7 +880,7 @@ export default function TeacherWorkspace({
         onOpenStudentWork={handOff.openGradebookFor}
         onOpenLive={(classContext, assignmentId) => openLiveFor(classContext, assignmentId)}
         onOpenExport={(scope) => handOff.openGradeExport(scope)}
-        onOpenStudent={(studentId) => { setProfileDrawerStudentId(studentId); }}
+        onOpenStudent={setProfileDrawerStudentId}
         onOpenClass={(classContext) => { setAssignmentHubTarget(null); handleGoToClassFromHome(classContext); }}
         onPreview={(assignment) => { setAssignmentHubTarget(null); startTeacherPreview(assignment.id); }}
         onOpenTestCycleResults={(assignment) => { setAssignmentHubTarget(null); setFocusedTestCycleAssignmentId(assignment.id); setTeacherTab('exams'); }}
@@ -982,7 +982,7 @@ export default function TeacherWorkspace({
 
       <div className="mm-dashboard-shell" style={{ maxWidth: '1360px', margin: '0 auto', background: 'var(--mm-surface)', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', display: 'flex', alignItems: 'stretch' }}>
         {newView.on ? (
-          <TeacherRail activeTab={teacherTab} activeView={newView.viewOf(teacherTab)} onSelectTab={selectTeacherTab} classes={classes} activeClassId={activeClass.classId} onSelectClass={setActiveClass} />
+          <TeacherRail activeTab={teacherTab} activeView={nv.view} onSelectTab={selectTeacherTab} classes={classes} activeClassId={activeClass.classId} onSelectClass={setActiveClass} />
         ) : (
         <TeacherSidebar
           activeTab={teacherTab}
@@ -1021,7 +1021,7 @@ export default function TeacherWorkspace({
         {newView.on && (
             <TeacherTopBar
               activeTab={teacherTab}
-              activeView={newView.viewOf(teacherTab)}
+              activeView={nv.view}
               onSelectTab={selectTeacherTab}
               classes={classes}
               activeClassId={activeClass.classId}
@@ -1211,6 +1211,7 @@ export default function TeacherWorkspace({
 
           {teacherTab === 'library' && (
             <AssignmentLibrary
+              nv={nv}
               assignments={assignments}
               folderPaths={assignmentFolderPaths}
               onCreateFolder={handleCreateFolder}
@@ -1262,6 +1263,7 @@ export default function TeacherWorkspace({
             movingFolderAssignmentId,
             movingFolderValue,
             now,
+            nv,
             openAssignmentHub,
             openDeleteDialog,
             openGradebookFor: handOff.openGradebookFor,

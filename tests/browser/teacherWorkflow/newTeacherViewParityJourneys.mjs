@@ -108,6 +108,27 @@ const JOURNEYS = [
     await page.getByRole('button', { name: /^Late Pass settings: open/ }).click();
     await page.getByRole('heading', { name: /Points & passes/ }).first().waitFor({ timeout: WAIT });
   }],
+  ['plan', 'Assignments and Library share one filter, and the Repair Center is one press from the Library', async (page, done) => {
+    await place(page, 'plan');
+    const show = page.locator('.tn-filters').getByLabel('Show');
+    await show.waitFor({ timeout: WAIT });
+    await show.selectOption('closed');
+    await page.locator('[data-assignment-card]').first().waitFor({ timeout: WAIT });
+    if (/CONTENT V\d|SECTION VERSIONS|SHARED VERSION/i.test(await page.locator('main').innerText())) throw new Error('an internal label is a badge');
+    await done('assignments');
+    await tab(page, 'Library');
+    await page.getByRole('heading', { name: /^Library/ }).waitFor({ timeout: WAIT });
+    if (await page.getByLabel('Library Repair Center launcher').count()) throw new Error('the Repair Center is open before it is asked for');
+    await done('library');
+    await page.getByRole('button', { name: 'Upcoming', exact: true }).click();
+    await page.getByRole('button', { name: 'Repair Center', exact: true }).first().click();
+    const launcher = page.getByLabel('Library Repair Center launcher');
+    await launcher.getByRole('button', { name: 'Repair Center' }).click();
+    await page.getByRole('button', { name: 'Open the questions' }).click();
+    // The made-up lessons have no TEKS record, so the editor's own opener refuses them, here and from a lesson's menu in
+    // the classic view: its answer shows the press reached it. (A lesson it takes: newTeacherViewPlan.test.mjs.)
+    await page.getByText('Could not open the question editor').first().waitFor({ timeout: WAIT });
+  }],
 ];
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });

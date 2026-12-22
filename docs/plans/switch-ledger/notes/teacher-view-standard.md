@@ -51,3 +51,10 @@ the gradebook sync or a learning platform is not shown their settings, and a
 row that needs one class hands that class on as it opens the screen. The list
 reads and saves nothing. One condition in `TeacherWorkspace.jsx` is new: the
 classic Schedule stands aside for this view of the new view.
+
+## Patch 4: Plan → Assignments and Library
+
+Both screens keep their code and handlers. With `nv` (null in Classic) they
+read and set the one filter the workspace already kept (`libraryNavigation`),
+the Repair Center is a button, and internal labels are words. Test:
+`newTeacherViewPlan.test.mjs`, which draws each screen both ways.
