@@ -16,10 +16,15 @@
  *   frame     one way out in view, before and after the page scrolls; full
  *             screen and back; the phone's dock and Tools sheet; nothing
  *             scrolls sideways; what has focus is never under the strip;
+ *   elements  what else a lesson carries is in the frame, on a laptop and a
+ *             phone: the Warm-Up's and exit ticket's time and their close, the
+ *             doors to a second try, the worked example, Notes, read aloud and
+ *             translation, tries and feedback, the dates and grades of the
+ *             lesson's header, and work that is not saved;
  *   a11y      axe-core (WCAG 2 A and AA) finds nothing on the page, in light
  *             and dark, on a laptop and a phone.
  *
- *   node tests/browser/newStudentViewQuestion.mjs [--part=answers|tools|frame|a11y] [--only=<words>] [--shots=<dir>]
+ *   node tests/browser/newStudentViewQuestion.mjs [--part=answers|tools|frame|elements|a11y] [--only=<words>] [--shots=<dir>]
  *
  * It starts its own harness on port 5290 and stops it at the end, or uses the
  * one NEW_STUDENT_VIEW_HARNESS_ORIGIN names. Exit code 1 on any finding.
@@ -28,6 +33,7 @@ import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { installDeviceStorageFault, setDeviceStorageFull } from './teacherWorkflow/deviceStorageFault.mjs';
 import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -72,13 +78,14 @@ const LAPTOP = { viewport: { width: 1366, height: 768 } };
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 
 /** A signed-in made-up student's own browser, on one question. */
-const openQuestion = async (where, { device = LAPTOP, view = 'studentView=new', theme = 'light', student = '910004', grade6 = false } = {}) => {
+const openQuestion = async (where, { device = LAPTOP, view = 'studentView=new', theme = 'light', student = '910004', grade6 = false, assignment = 'a-today', clock = 'p3StartMin=20', prepare = null, lesson = 'questions=formats&server=1' } = {}) => {
   const context = await newSchoolContext(browser, { ...device, colorScheme: theme });
   const page = await context.newPage();
+  await prepare?.(page);
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   // The class is 20 minutes in, so the Warm-Up is over and its notices are not on the screen.
-  const query = `as=student&studentId=${student}&questions=formats&server=1&p3StartMin=20&${view}`;
+  const query = `as=student&studentId=${student}&${lesson}&${clock}&${view}`;
   await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?${query}&reset=1`, { timeout: 180_000 });
   await page.locator('[data-authenticated-student-shell]').waitFor({ timeout: 60_000 });
   if (grade6) {
@@ -93,7 +100,7 @@ const openQuestion = async (where, { device = LAPTOP, view = 'studentView=new', 
       localStorage.setItem(store, JSON.stringify(records));
     });
   }
-  await page.goto(`${ORIGIN}/assignments/a-today/${where}?${query}`, { timeout: 180_000 });
+  await page.goto(`${ORIGIN}/assignments/${assignment}/${where}?${query}`, { timeout: 180_000 });
   await page.locator('.math-tool-workspace').first().waitFor({ timeout: 60_000 });
   if (view === 'studentView=new' && !where.startsWith('practice')) await page.waitForSelector('html[data-question-layout]', { timeout: 30_000 });
   await page.waitForTimeout(1800);
@@ -434,6 +441,74 @@ const frame = () => [
   }],
 ];
 
+const shown = (page, selector) => page.locator(selector).filter({ visible: true }).allInnerTexts().then((texts) => texts.join(' | ').replace(/\s+/g, ' '));
+// Inside the window, and nothing drawn over its middle.
+const inSight = (page, selector) => page.evaluate((query) => [...document.querySelectorAll(query)].some((element) => {
+  const box = element.getBoundingClientRect();
+  if (!element.checkVisibility() || box.height === 0 || box.top < 0 || box.bottom > innerHeight) return false;
+  const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+  return Boolean(top && (element.contains(top) || top.contains(element)));
+}), selector);
+const elements = () => [['laptop', LAPTOP], ['phone', PHONE]].flatMap(([device, options]) => {
+  const on = (name) => `elements: ${name}, on a ${device}`;
+  const row = (name, open, look) => [on(name), async () => {
+    const { page, close } = await openQuestion(open.where, { device: options, ...open });
+    await look(page, on(name));
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `element-${name.replace(/\W+/g, '-')}-${device}.png`) });
+    await close();
+  }];
+  return [
+    row('Warm-Up time', { where: 'warmup/1', clock: 'p3StartMin=2' }, async (page, label) => {
+      check(/\d+ min/.test(await shown(page, '.mathmaster-assignment-unified-nav')) && /When time ends/.test(await shown(page, '.mathmaster-question-stage-status')), label);
+    }),
+    row('Warm-Up open while in Classwork', { where: 'classwork/1', clock: 'p3StartMin=2' }, async (page, label) => check(/Warm-Up open/.test(await shown(page, '.mathmaster-assignment-status-chip')), label)),
+    row('exit ticket time', { where: 'dol/1', clock: 'p3StartMin=60&p3EndMin=9' }, async (page, label) => {
+      // The notice that it opened may cover it for a moment, as in today's view.
+      if (await opened(page, '.mm-toast')) { await page.locator('.mm-toast button').first().press('Enter'); await page.waitForTimeout(700); }
+      check(/Exit ticket open . \d+ min/.test(await shown(page, '.mathmaster-unified-nav-alert')) && await inSight(page, '.mathmaster-unified-nav-alert'), label);
+    }),
+    row('after class has ended', { where: 'classwork/1', clock: 'p3Over=1' }, async (page, label) => {
+      if (device === 'phone') await press(page, /Show progress/);
+      check(/Class ended/.test(await shown(page, '.mathmaster-section-tabs')) && /Time is up/.test(await shown(page, '.mathmaster-section-tabs')), label);
+    }),
+    row('the door to a second try', { where: 'practice/1', assignment: 'a-section-doors', student: '910982', clock: 'recovery=doors' }, async (page, label) => {
+      if (device === 'phone') await press(page, /Show progress/);
+      check(/Recovery ready/.test(await shown(page, '.mathmaster-section-tabs')), label);
+    }),
+    row('the worked example', { where: 'classwork/1', prepare: (page) => page.addInitScript(() => { window.__mmKeepExample = true; }) }, async (page, label) => {
+      check(await inSight(page, '[data-example-dialog]') && await page.evaluate(() => document.querySelector('[data-example-dialog]').contains(document.activeElement)), `${label}, opens over the frame with focus in it`);
+      await page.keyboard.press('Escape'); await page.waitForTimeout(500);
+      check(!await opened(page, '[data-example-dialog]') && await page.evaluate(() => document.activeElement.matches('math-field')), `${label}, closes by keyboard and the cursor is in the answer box`, await active(page));
+    }),
+    row('tries and feedback', { where: 'classwork/2' }, async (page, label) => {
+      await tabTo(page, '.math-tool-workspace [role="radio"]');
+      for (let step = 0; step < 3 && !/equally steep/.test(await active(page)); step += 1) await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Space');
+      await press(page, '.mathmaster-bar-submit');
+      await page.waitForTimeout(2500);
+      const text = await shown(page, '.mathmaster-question-stage');
+      check(/Incorrect/.test(text) && /only try/.test(text) && /worked solution/i.test(text), label, text.slice(0, 300));
+    }),
+    row('read aloud, words and translation', { where: 'classwork/1', assignment: 'a-eb', student: '910960', clock: 'eb=1' }, async (page, label) => {
+      if (device === 'phone') await press(page, '[data-question-tools]');
+      const text = await shown(page, '.mathmaster-question-stage');
+      check(/Translate/.test(text) && /Vocabulary|Glossary|Words/i.test(text) && /Read/i.test(text), label, text.slice(0, 400));
+    }),
+    row('the lesson header\'s dates and grades', { where: 'classwork/1' }, async (page, label) => {
+      await press(page, '.mathmaster-assignment-status-chip');
+      const text = await shown(page, '.mathmaster-assignment-status-panel');
+      check(/Due:/.test(text) && /Late work accepted until/.test(text) && /Daily classwork: In progress/.test(text) && /Grade so far/.test(text), label, text);
+    }),
+    row('work that is not saved', { where: 'classwork/1', lesson: 'questions=real', prepare: installDeviceStorageFault }, async (page, label) => {
+      await setDeviceStorageFull(page, true);
+      await typeIn(page, '.mathmaster-question-stage math-field', '8');
+      await page.locator('[data-save-line]').waitFor({ state: 'attached', timeout: 15_000 });
+      await page.waitForTimeout(1500);
+      check(/Not saved/.test(await shown(page, '[data-save-line]')) && await inSight(page, '[data-save-line]'), `${label}, is said in sight`, await shown(page, '[data-save-line]'));
+    }),
+  ];
+});
+
 const AXE = readFileSync(path.join(repo, 'node_modules/axe-core/axe.min.js'), 'utf8');
 const a11y = () => ['light', 'dark'].flatMap((theme) => [['laptop', LAPTOP], ['phone', PHONE]].map(([device, options]) => [`a11y: ${device}, ${theme}`, async () => {
   const { page, close } = await openQuestion('classwork/1', { device: options, theme });
@@ -451,7 +526,7 @@ const a11y = () => ['light', 'dark'].flatMap((theme) => [['laptop', LAPTOP], ['p
   await close();
 }]));
 
-const PARTS = { answers: () => [...answers(), ...staged()], tools, frame, a11y };
+const PARTS = { answers: () => [...answers(), ...staged()], tools, frame, elements, a11y };
 const wanted = PART ? [PART] : Object.keys(PARTS);
 await pool(wanted.flatMap((name) => PARTS[name]()).filter(([label]) => !ONLY || label.includes(ONLY)), 4);
 await browser.close();

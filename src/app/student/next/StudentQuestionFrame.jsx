@@ -112,7 +112,9 @@ export function QuestionDock({ children }) {
       <button type="button" className="sv-q-dock" aria-label="Previous question" disabled={!frame?.previous} onClick={() => frame?.previous?.()}><Icon name="back" /></button>
       <button type="button" className="sv-q-dock" aria-label="Next question" disabled={!frame?.next} onClick={() => frame?.next?.()}><Icon name="next" /></button>
       <div className="sv-q-scrim" hidden={!open} onClick={close} aria-hidden="true" />
-      <div ref={sheetRef} className="sv-q-sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} data-question-tools-sheet="" hidden={!open}>
+      {/* A dialog only while it is open: the question puts no cursor in an answer box while the page holds a modal
+          (answerEntryUx.js answerControlAcceptsFocus), and this one is always in the page. */}
+      <div ref={sheetRef} className="sv-q-sheet" role={open ? 'dialog' : undefined} aria-modal={open || undefined} aria-labelledby={titleId} data-question-tools-sheet="" hidden={!open}>
         <h2 id={titleId} className="sv-q-sheet__title">Tools</h2>
         {/* The handler only watches for a tool's own press; every control in here is a button of its own. */}
         <div className="sv-q-sheet__tools" onClick={(event) => { if (toolPressClosesSheet(event.target)) close(); }}>
@@ -124,6 +126,28 @@ export function QuestionDock({ children }) {
         </div>
       </div>
     </>
+  );
+}
+
+/*
+ * WHAT ONLY THE LESSON'S HEADER SAYS: its dates, the grade Google Classroom
+ * shows, and the daily classwork grade. The header is not drawn in these
+ * layouts, so they join the grade in the strip's status panel, while that is
+ * open. The words are the header's own (assignmentWorkspaceView.jsx).
+ */
+function HeaderLines({ host }) {
+  const [panel, setPanel] = useState(null);
+  useLayoutEffect(() => { setPanel(host.statusOpen ? document.getElementById('mathmaster-assignment-status-panel') : null); }, [host.statusOpen]);
+  if (!panel) return null;
+  const { dates, classroomGrade, dailyClasswork } = host;
+  return createPortal(
+    <div className="mathmaster-assignment-status-line" data-question-header-lines="">
+      {dates?.dueLine && <span>{dates.dueLine}</span>}
+      {dates?.finalLine && <span>{dates.finalLine}</span>}
+      {classroomGrade && <span>Google Classroom shows {classroomGrade.grade}%{classroomGrade.final ? ' (final)' : ' (not final yet)'}{!classroomGrade.final && !classroomGrade.current ? '. Classroom will catch up with your newer grade.' : ''}</span>}
+      {dailyClasswork && <span>Daily classwork: {dailyClasswork.score === 100 ? 'Done — 100%' : 'In progress'}</span>}
+    </div>,
+    panel,
   );
 }
 
@@ -198,6 +222,7 @@ export default function StudentQuestionFrame({ host }) {
       {layout !== QUESTION_LAYOUT.STACK && (
         <h1 className="mm-visually-hidden" data-question-heading="">{`${host.title}: ${host.sectionLabel}, question ${host.number} of ${host.count}`}</h1>
       )}
+      {(layout !== QUESTION_LAYOUT.STACK || full.on) && <HeaderLines host={host} />}
       {strip && (layout !== QUESTION_LAYOUT.PHONE || full.on) && createPortal(
         <>
           {full.on && host.saveText && <span className="sv-q-saved">{host.saveText}</span>}
