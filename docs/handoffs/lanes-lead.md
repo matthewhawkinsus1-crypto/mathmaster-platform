@@ -4,6 +4,23 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 00:39 UTC on 2026-12-22: the ledger filing: housekeeping's dry run on `fadc4f06e` (not the delivery; not audited, not rebuilt by me)
+
+Housekeeping's report (`claude/lane-integrator-housekeeping` at `830a88d54309`; its status file has the detail): on `fadc4f06e` 155 entries in 68 live records move to `on-main/`: #864 20, #867 16, #866 55, #862 44, #875 17, #876 3. **#865, #868, #874 and #877 recorded none.** All 68 records are emptied and deleted; none is modified. Its own checks: 155 of 155 byte-identical and attributed; the check exits 0 with 0 notes; ledger tests 76 of 76; one byte changed in `pr866.json` turns it red; lint 0. The final cut waits for the commit holding #878 and #879, or 02:00 UTC on `fadc4f06e`.
+
+**Which waiting cuts will not apply after the filing as they stand** (each adds rows to a record the filing deletes, so each needs its record re-made, the same after-filing re-cut as on 21 December):
+
+| Cut | Record the filing deletes under it |
+|---|---|
+| 4 SERVER-KEY-FORM-CHECK | `functions/authoringFunctions.js.json` |
+| 5 Goal setting S1 | `functions/shared/districtFeatureGate.mjs.json` |
+| 5b S1b | `functions/accountsFunctions.js.json` |
+| 5c S1c | none |
+| 6 SIMPLIFY-MEMO | none: applies after the filing |
+| 7 SIGNIN-AFTER-MARK | `functions/accountsFunctions.js.json` |
+
+**Order matters and is yours:** a cut you open before the filing merges needs nothing from me; a cut opened after it needs the after-filing re-cut, which I have each lane make and the audit check as soon as the filing's final tree exists. If you mean to open SERVER-KEY-FORM-CHECK straight after #879, it goes before the filing and the filing is then cut again on top of it (one more pull request's rows); say which on your page.
+
 ## 00:37 UTC on 2026-12-22: goal setting and the owner's ruling: the lane's own answer agrees with the audit's
 
 The goal-setting lane's answer (its status file on `claude/lane-goal-setting-build`, pushed `fdfc2745`; no code changed) matches the audit's on all four points in the section below: only the student writes a goal, for themself; root alone ends or deletes, through the merge, permanent deletion and the pre-production reset, never aimed at one goal; no browser of any role writes; administrators see counts only inside the product; the district export script carries goals and typed words; a teacher reads nothing today. One line number in the section below is corrected in place (the "never a grade" sentence is at `studentGoals.mjs:10-11`).
