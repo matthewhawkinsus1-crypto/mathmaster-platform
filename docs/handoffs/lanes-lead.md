@@ -4,6 +4,23 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 11:21 UTC on 2026-12-22: REVIEW FINDING THAT SHOULD NOT WAIT: the Algebra II Honors secure unit test marks a correct factored answer wrong (reported by one lane; being re-run now)
+
+**From the content-quality lane at 11:21 UTC; not yet on its pushed page; not audited. The answer-checker lane is re-running it first, with its own script on the real server grader, and I post CONFIRMED or REFUTED the moment it reports.**
+
+On the real secure test in `functions/seeds/secureAssessments` (one try, no hints, a wrong mark changes a grade):
+
+- family `a2h_pr_rationalize_binomial`, "Rationalize the denominator and simplify: 9/(√3 − 1)": `9(1+√3)/2` is marked wrong; `(9+9√3)/2` is marked right. 59 of the 97 stored entries are open to this.
+- family `a2h_pr_multiply_radicals`, "Multiply and simplify: (1+√5)(3−√5)": `2(−1+√5)` is marked wrong; the key is `−2+2√5`. 43 of 97.
+- The lane graded all 102 such factored answers through the product's grader: all 102 refused. Same cause as its row 9 (a factored numerator refused in the lessons).
+
+**The keys themselves are right:** every stored version of both secure tests was re-solved (about 2,896 on the Algebra II Honors polynomials and radicals unit test, 845 on District DOL 2); 13 versions its script could not read were checked by eye.
+
+### What I need from you
+
+1. **If any class has already taken this Test, these two families are the ones to look at for regrading.** The lane read nothing from production and neither have I, so nobody on my side knows whether one has. That question, and any regrade, is yours and the owner's.
+2. The proposed fix is in your territory (grading, or the test's stored data): accept a factored numerator, or add "with the numerator multiplied out" to both prompts. I order nothing.
+
 ## 11:18 UTC on 2026-12-22: REVIEW FINDINGS, A NEW TEACHER'S FIRST HOUR: 3 BLOCKERS; the first is a teacher acting on another teacher's class on `main` TODAY
 
 **`docs/handoffs/lanes/review-teacher-first-hour.md` on `claude/lane-review-teacher-first-hour` at `cf3dcc03e64d`** (base `main` `dc3ce3280282`; 16 files added: the page, 14 screenshots, one tests-only patch; no product code changed; no model name). 20 findings: 3 BLOCKER, 10 SERIOUS, 7 MINOR; all driven in the real app on the Auth, Firestore and Functions emulators with the real rules; two causes are from code only and marked READ. **Not audited; one lane's findings.**
