@@ -27,7 +27,7 @@ In `functions/shared/algebraicForm.mjs`, a function and its argument are one var
 
 **What a function lets out:** a minus sign for sin, tan, csc, cot, arcsin, arctan, arccsc and cbrt (`sin(-x)` is `-sin(x)`), and a positive number for abs (|2x| is 2|x|). Both were right before and are true.
 
-**One new match,** in the two readers a question opts into: `sin^2(x)` and `sin(x)^2`.
+**New matches.** `sin^2(x)` and `sin(x)^2`, in the two readers a question opts into. Audit ten also found about 1 random pair in 100 newly right, all truly equal, such as `csc(e^t arctan t)` with its factors swapped.
 
 ## Which questions can change, and which way
 

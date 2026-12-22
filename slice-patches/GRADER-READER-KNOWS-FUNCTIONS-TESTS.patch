@@ -1,0 +1,85 @@
+From 6c0428cd01de33638e2797509c365c9bc94fcf2d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 19:25:37 +0000
+Subject: [PATCH] The reader of function names: tests for the faults the audit
+ planted
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ tests/platform/functionNameForms.test.mjs     | 13 +++++++
+ .../readerKnowsFunctionNames.test.mjs         | 39 +++++++++++++++++++
+ 2 files changed, 52 insertions(+)
+
+diff --git a/tests/platform/functionNameForms.test.mjs b/tests/platform/functionNameForms.test.mjs
+index 864b11f49..02b101c76 100644
+--- a/tests/platform/functionNameForms.test.mjs
++++ b/tests/platform/functionNameForms.test.mjs
+@@ -94,3 +94,16 @@ test('a box that keeps the key\'s sides keeps them', () => {
+   assert.equal(sameValue('t=\\ln7', 'ln(7)=t', 1e-6, { typed: true, sidesAsKeyed: true }), false);
+   assert.equal(sameValue('\\ln7=t', 'ln(7)=t', 1e-6, { typed: true, sidesAsKeyed: true }), true);
+ });
++
++test('a power over a power on a function is refused, whichever it means', async () => {
++  await all(false, [['sin(x)^6', '\\sin^2(x)^3'], ['sin^2(x^3)', '\\sin^2(x)^3']]);
++});
++
++test('an answer that already has the letter a function is read as', async () => {
++  for (const letter of ['q', 'w', 'u', 'v', 'z']) {
++    await all(true, [[`sin(x)+${letter}`, `\\sin x+${letter}`, `${letter}+\\sin x`]]);
++    await all(false, [[`sin(x)+${letter}`, `2${letter}`, `2\\sin x`, `\\sin ${letter}+x`]]);
++    // Read as the same letter, these two would each be right.
++    await all(false, [[`sin(x)/${letter}`, `\\frac{${letter}}{\\sin x}`], ['ln(x)-ln(x)', `\\ln x-${letter}`]]);
++  }
++});
+diff --git a/tests/platform/readerKnowsFunctionNames.test.mjs b/tests/platform/readerKnowsFunctionNames.test.mjs
+index 5f2c89381..158ba1340 100644
+--- a/tests/platform/readerKnowsFunctionNames.test.mjs
++++ b/tests/platform/readerKnowsFunctionNames.test.mjs
+@@ -106,3 +106,42 @@ test('no equation with a function in it is a line', () => {
+   assert.equal(polynomialDegree(parsePolynomial('2sin(x)+1')) > 1, true);
+   assert.equal(polynomialDegree(parsePolynomial('ln(5)')) > 1, true);
+ });
++
++/* Five faults the audit planted in the reader that no test above saw. Each would have changed marks. */
++test('a letter\'s power counts in the factored form, one factor a power', () => {
++  for (const [left, right] of [['x(x+1)', 'x^2(x+1)'], ['2x', '2x^3'], ['(x)(x+1)', '(x^2)(x+1)'], ['x(x+1)', '(x^2)(x+1)'], ['2x', '2(x^3)'], ['sin(x)(x+1)', 'sin^2(x)(x+1)'], ['xsin(x)', 'x^2sin(x)'], ['sin(x)(x+1)', 'sin(x)^2(x+1)']]) {
++    assert.equal(sameFactoredPolynomialExpression(left, right), false, `${left} for ${right}`);
++    assert.equal(sameFactoredPolynomialExpression(right, left), false, `${right} for ${left}`);
++  }
++  assert.equal(sameFactoredPolynomialExpression('x*x(x+1)', 'x^2(1+x)'), true);
++  assert.equal(sameFactoredPolynomialExpression('2x*x^2', '2x^3'), true);
++});
++
++test('a function inside a function, times something, is still two factors', () => {
++  for (const [left, right] of [['ysin(cos(x))', 'sin(cos(x))y'], ['ln(sin(cos(x)))*z*y', 'y*z*ln(sin(cos(x)))'], ['cos(x)sin(ln(x))', 'sin(ln(x))cos(x)']]) {
++    assert.equal(same(left, right), true, `${left} for ${right}`);
++    assert.equal(sameFactoredPolynomialExpression(left, right), true, `${left} for ${right}, factored`);
++  }
++  assert.equal(same('y^2sin(cos(x))', 'ysin(cos(x))'), false);
++  assert.equal(same('ysin(12cos(x))', 'ysin(21cos(x))'), false);
++  assert.equal(same('ysin(cos(x)+12)', 'ysin(cos(x)+21)'), false);
++  assert.equal(same('ysin(cos(x))*y', 'y^2sin(cos(x))'), true);
++  assert.equal(same('sin(cos(x))sin(cos(x))', 'sin(cos(x))^2'), true);
++});
++
++test('close numbers inside a function are two numbers', async () => {
++  await all(false, [['sin(2.01x)', 'sin(2.02x)'], ['ln(1.0001x)', 'ln(1.0002x)']]);
++  assert.equal(same('sin(1000001x)', 'sin(1000002x)'), false);
++  assert.equal(same('sin(x/3)', 'sin(2x/6)'), true);
++});
++
++test('ln(0) and log(0) are not 0', async () => {
++  await all(false, [['0', 'ln(0)', 'log(0)'], ['x+1', 'x+1+ln(0)']]);
++  for (const name of ['ln', 'log', 'arccos', 'sec']) assert.equal(same(`${name}(0)`, '0'), false, name);
++});
++
++test('capital letters name the same function', async () => {
++  await all(true, [['2sin(x)+1', '2SIN(x)+1', '1+2Sin(x)'], ['ln(x)*3', '3LN(x)']]);
++  assert.equal(same('SIN(x)', 'sin(x)'), true);
++  assert.equal(same('SIN(2x)', '2sin(x)'), false);
++});
+
+base-commit: e7e0a42fb5ae736217ee849f01a9aae8d65fe02c
+-- 
+2.43.0
+
