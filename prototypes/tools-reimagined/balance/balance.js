@@ -264,7 +264,7 @@ cv.addEventListener('keydown', (e) => {
 $('ndn').onclick = () => stepN(-1); $('nup').onclick = () => stepN(1);
 $('putL').onclick = () => put('L'); $('putR').onclick = () => put('R');
 $('check').onclick = check; $('undo').onclick = undo; $('reset').onclick = () => load(S.level);
-$('notimer').checked = reduceMotion; $('notimer').onchange = () => { dirty = true; };
+$('notimer').checked = true; // research lane: no timer by default. Untick the box to try the timer. $('notimer').onchange = () => { dirty = true; };
 new ResizeObserver(resize).observe(cv);
 load(0); resize(); requestAnimationFrame(frame);
 window.__balance = { S };

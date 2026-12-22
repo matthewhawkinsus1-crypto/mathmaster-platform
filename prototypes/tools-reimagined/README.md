@@ -81,7 +81,7 @@ Not good:
 
 - Two clicks for every step is slower than the product's step solver. For a fluent student this is a toy; it is for the first week of equations.
 - The tilt is a cartoon. The page does not know x, so it cannot know which pan is truly heavier. Adding tips that pan down, subtracting tips it up, whatever x is. A sharp student could object.
-- The six-second timer may be wrong for many students. It is off for anyone who asks for less motion and has a "No timer" box, but the default needs a classroom to decide.
+- The six-second timer may be wrong for many students. After the research lane's finding ("no timer by default") it now starts off; untick "No timer" to try it. The capture and the tipping pictures were made with it on. Without it the urgency is gone, and the scale breaks only when the pans are treated differently.
 - It refuses a division that does not come out even. That is a prototype limit, not mathematics. The real tool must allow fractions.
 
 ## What it takes to make each a real, server-graded tool behind a switch

@@ -8,12 +8,28 @@ Written 22 December 2026 by the tools think tank lane. A plan and three prototyp
 
 - I read the product's code and the sister lanes' pages. I did not run the product. The inventory in part 1 comes from reading, not from playing each lesson.
 - I built and played the three prototypes myself in Chromium at 1366×768, by mouse and by keyboard alone. Frame rates are from a desktop Chromium with the processor slowed four times. That is not a real school Chromebook. A real one still needs trying.
-- The research lane (what the best tools elsewhere do) had not reported when this was written. Nothing here leans on it. Where its findings disagree with this page, trust the findings.
+- The research lane reported after the prototypes were built. Its findings are in "What the research lane found" below (full page: `docs/research/interactive-tools/README.md` on `claude/lane-interactive-tools-research`). I did not re-run its measurements.
 - Standards codes are from my reading of the TEKS. A curriculum person should confirm each one before it is shown to a district.
 
 **The rule every concept follows.** The browser gets the picture and the words, never the key. Most concepts below go one step further: the student *builds* something, and the server checks what was built. There are many right answers, so there is no key at all.
 
 One fact from the inventory matters here. For secure tests, My Math Path and Live Challenge, the key stays on the server today. For ordinary lessons, which is what all six demo lessons are, the server re-grades every answer from the student's raw work, but the assignment document the browser loads still carries its keys (`functions/entry.js`, the "shadow" copy of `assignmentKeys`). So "the browser never gets the key" is the rule, and not yet the whole truth for lessons. A tool graded by what was built does not have this problem.
+
+## What the research lane found, and what it changes here
+
+Its measurements are its own (Chromium, processor slowed four and six times, software graphics, not a real Chromebook).
+
+| Finding | What it means for this page |
+|---|---|
+| Up to about 100 moving marks, plain SVG or canvas is the smoothest. WebGL is for hundreds of faces, smooth surfaces and lit solids. | Agrees with the choice made here. Plane Space draws about a dozen pieces on a plain canvas. |
+| A school can switch WebGL off, and there is no automatic fallback. Every 3D tool must be answerable without it. | None of the concepts here uses WebGL, so none can be switched off this way. Slice It should stay on the same drawing kit for that reason. |
+| A 3D library costs about 134 KB compressed. | Plane Space is 15 KB with no library. |
+| Crossing planes need cutting into at most 12 pieces and painting back to front. The research lane proposed this and had not built it. | It is built and working in `prototypes/tools-reimagined/shared/space3d.js`. |
+| Today's planes tool: Submit ends at 956 px on a 768 px screen, the model cuts off its own planes in every view by up to 73 px, and nothing done to the model is graded. | Confirms the inventory's score of 2. Plane Space puts the question beside the model, fits the box by its corner-to-corner length, and grades the moves. |
+| "No timer by default" is a sourced rule. No movement the student cannot stop. | **Changes my recommendation.** The Balance That Breaks now starts with its timer off, and question 3 below is changed to match. |
+| Do not plan a separate accessible version. Build one list of real controls that mouse and keyboard both act through. | Agrees. Each prototype's panel buttons are that list; the canvas is a second way in, not the only one. |
+| The graded work must be a state in exact numbers or steps, never a picture or a camera angle. | Agrees. Every concept here sends whole numbers or a move list. |
+| G.10A (slices of solids) has no 3D tool; generated levels for planes and cube slices passed machine checks. | Supports concept 5 (Slice It) and part 4's "levels proved before anyone sees them". |
 
 ---
 
@@ -81,9 +97,9 @@ Every concept loads on demand as its own chunk, as every tool does now (`src/too
 ### 3. The Balance That Breaks
 
 - **Mathematics.** Solving linear equations by doing the same thing to both sides. TEKS A1.5A; also 6.10A, 7.11A, 8.8C. Prototype built.
-- **What the student does.** Picks an operation and a number with clicks, and puts it on one pan. The beam starts to tip. Putting the same thing on the other pan levels it. Anything else, or waiting too long, and the scale breaks, the weights spill, and the step is rewound. Negative amounts are balloons that pull up.
+- **What the student does.** Picks an operation and a number with clicks, and puts it on one pan. The beam starts to tip. Putting the same thing on the other pan levels it. Anything else (or, with the optional timer on, waiting too long) and the scale breaks, the weights spill, and the step is rewound. Negative amounts are balloons that pull up.
 - **How it is graded.** The browser sends the list of both-sides moves. The server replays them on its own copy of the equation. The beam never needs the value of x: it is level when both sides were treated alike, so the answer is never in the picture.
-- **Keyboard and screen reader.** All buttons. The timer is off for anyone who asks for less motion, and can be switched off by anyone. Status is spoken: "Left side changed. Do the same to the right."
+- **Keyboard and screen reader.** All buttons. The timer starts off and is a choice, never forced. Status is spoken: "Left side changed. Do the same to the right."
 - **Cost.** Measured on the prototype: 58 frames a second at four-times slowdown, 1.4 ms to draw a frame, 28 KB of code (9 KB compressed).
 - **Reuses.** The step solver's rules and grader (`StepByStepAlgebraCore`), and Solver Race's server replay. This is a new face on the platform's best tool, not a new engine.
 - **Weeks.** 2.
@@ -247,7 +263,7 @@ A fair one-line claim for a visit: "New levels are generated and machine-checked
 
 1. **Should Plane Space replace the four multiple-choice plane questions in the lead lesson, or sit beside them?** I recommend replace two (the first classwork question becomes "Build it", the practice one becomes "Turn the planes") and keep two as written reflection, with the right option no longer first.
 2. **Build first: Turn the Planes (3 weeks, the big thing) or Grab the Graph (under a week, certain)?** I recommend Grab the Graph first as the warm-up piece that proves the switch and the grading route, then Turn the Planes.
-3. **May a tool have a timer that punishes?** The Balance breaks if the student waits too long. I recommend yes in classwork, off in tests, off for any student with extra time, and off for anyone who asks for less motion.
+3. **May a tool have a timer that punishes?** The Balance can break if the student waits too long. The research lane's sourced rule is "no timer by default". I recommend the timer starts off; a teacher may switch it on for classwork; it is never on in tests or for a student with extra time. Without the timer the scale still breaks when the two pans are treated differently.
 4. **Should the meeting point be shown as a dot from the start in Turn the Planes?** It makes "the point never moves" visible, but a sharp student could read rough coordinates from it. I recommend show it, with no numbers on it, and never in a test.
 5. **Is "many right answers" acceptable in a gradebook?** Build-it questions have no single key, so View Student Work shows what the student built, not a match against a key. I recommend yes; it is a strength to show.
 6. **3D for Geometry: is Slice It worth 1.5 weeks before Geometry has its first lesson on main?** I recommend not yet. Build it when Shapes on the Plane is on main, so Geometry opens with two moving tools.
