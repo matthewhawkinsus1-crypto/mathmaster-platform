@@ -11,6 +11,29 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
+## THE PLAN WORK AFTER THE RECUT (the lanes lead's rulings of 17:02 UTC on 21 Dec): ALL FOUR ITEMS DONE (04:58 UTC, 22 Dec)
+
+All four are in `docs/plans/2026-12-20-solver-as-a-support-on-solving-questions/after-q91-q92-design-plan.md`.
+
+1. **Story questions.**
+   - The 8 are tabled one by one: lesson, id, prompt, what the student writes, what is drawn.
+   - Finding: **pr-16 should stay refused.** Its prompt holds the inequality, so typing it with "=" gives the answer. The old item gate refused it for that; the proposal is to keep that narrow rule in the resolver (`promptHoldsInequality`), giving 18, not 19.
+   - **q13 (both copies)** is a graph-reading item; whether to keep it is the owner's call.
+   - The fate of `solverSupportItem.js` and its tests is stated.
+2. **The smaller always-loaded part, measured in scratch:** raw ≤ 0 on all three pages with 0 new first-load files.
+   - Variant g is −22 / −22 / +0, only way D's App changing.
+   - Variant f is −15, with `testCyclePreflight` +7.
+   - QuestionEngine +2.45 KB raw; the entry chunk 21.3 KB, lazy.
+   - The scratch diff is under `slice-patches/wip/`; nothing is cut.
+3. **The marker traced:**
+   - M1's strip is `copyCommon`'s key list (`authoringIntentV5Core.js:241`).
+   - A repair that omits the key unmarks the question (`platformOwnedFields.js:43-55`).
+   - #862's lesson import rejects extra keys.
+   - M4: nothing constrains `toolPolicy`'s keys (`firestore.rules:2132-2139`).
+   - M6 is a CLIENT change (`authoringContract.js`), not a callable.
+   - No slice touches the integrator's list, except M5 if it needs a new screen id.
+4. **The 218 ms traced:** a first Start is 203 ms (after fix 1), a second Start on the same page 73 ms. About 130 ms is first use: half of it is mathjs simplify's first run, and React's first mount is another large share. A warm-up before Start is the design; not built.
+
 ## THE FINAL RECUT: ON MAIN `d65260fb4b86` (the lead's word, 22:34 UTC). Built at 22:36; EVERY GATE GREEN at 04:46 UTC on 22 Dec
 
 | Cut | Head | Tree | sha256 | test:platform | Emulator suites (one at a time) |
@@ -859,6 +882,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-22 04:58 UTC: the plan work after the recut is done (all four items; section above). Slice 5 is parked; nothing is opened. HOLDING for the lead's and the integrator's rulings.
 - 2026-12-22 04:46 UTC: the FINAL recut on main `d65260fb` has every gate green on all seven cuts (section above). Slice 5 is parked. Next: the plan work, per the lead's 17:02 rulings.
 - 2026-12-21 22:46 UTC: the FINAL recut on main `d65260fb` is built (section above); its gates are running, reported per cut. Slice 5 is parked.
 - 2026-12-21 22:31 UTC: the chain on `9899965b` has every gate green (section above). Main is now `d65260fb`, where slice 0 meets one ledger add/add. Not rebuilt; holding.
