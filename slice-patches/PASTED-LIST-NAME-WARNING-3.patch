@@ -1,0 +1,224 @@
+From 057971f9665669e2f8cbe2fafe410391d5de6791 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 00:51:42 +0000
+Subject: [PATCH] Pasted list: warn when the roster already has that name,
+ re-cut on the sure-cells fixes
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjGLqwjdHMUss5pRjX
+---
+ .../notes/pasted-list-name-warning.md         | 10 +++++++
+ .../admin/PastedRosterDialog.jsx.json         |  2 ++
+ .../platform/admin/pastedRosterModel.js.json  | 23 +++++++++------
+ src/components/admin/PastedRosterDialog.jsx   |  4 ++-
+ src/platform/admin/pastedRosterModel.js       | 29 +++++++++++++++++--
+ tests/platform/pastedRosterRun.test.mjs       | 14 +++++++++
+ .../platform/pastedRosterValidation.test.mjs  | 14 +++++++++
+ 7 files changed, 83 insertions(+), 13 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/pasted-list-name-warning.md
+
+diff --git a/docs/plans/switch-ledger/notes/pasted-list-name-warning.md b/docs/plans/switch-ledger/notes/pasted-list-name-warning.md
+new file mode 100644
+index 000000000..d7ff2c9b9
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/pasted-list-name-warning.md
+@@ -0,0 +1,10 @@
++# Pasted list: the same name already on the roster
++
++Lane `claude/lane-pasted-list-switch-on`, on top of the parser fixes. A ready row whose name is already on the roster
++under another ID stays ready, says which ID holds it, and Confirm counts such rows. Advised by audit four and added on
++the integrator's word that it is small; **the owner has not been asked**, and it is a patch of its own so it can be
++left out.
++
++- **(d)** The warning (model and dialog), held by `pastedRosterValidation.test.mjs` and `pastedRosterRun.test.mjs`. It
++  guards against a second account for one child; nothing is blocked and nothing sent differs.
++- **(c)** The model's imports and a comment.
+diff --git a/docs/plans/switch-ledger/src/components/admin/PastedRosterDialog.jsx.json b/docs/plans/switch-ledger/src/components/admin/PastedRosterDialog.jsx.json
+index 9c51fe6b8..1b6010f40 100644
+--- a/docs/plans/switch-ledger/src/components/admin/PastedRosterDialog.jsx.json
++++ b/docs/plans/switch-ledger/src/components/admin/PastedRosterDialog.jsx.json
+@@ -1,4 +1,6 @@
+ [
++{"key":"159e53b3ec6410fb","at":"+261","box":"d","what":"Confirm counts the ready rows whose name is already on the roster (advised by audit four; not an owner decision); pastedRosterRun.test.mjs"},
++{"key":"3546e053c9ab9101","at":"+238,2","box":"d","what":"a ready row shows its namesake warning (advised by audit four; not an owner decision); pastedRosterRun.test.mjs"},
+ {"key":"5082110bc0483ba7","at":"+205","box":"d","what":"the line above the table says 'Header row (line n), not sent'; audit four, the integrator's ruling; pastedRosterRun.test.mjs (the screen with a header in another order)"},
+ {"key":"d57559a49b6e8dcd","at":"+184","box":"d","what":"the paste step's sentence now says what a header must say; audit four, the integrator's ruling"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json b/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
+index 251cd2ca7..13ac83f0f 100644
+--- a/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
+@@ -1,13 +1,18 @@
+ [
+-{"key":"026ccf1479ee0a45","at":"+51,20","box":"d","what":"quotation marks that cannot be read for sure block the row; pastedRosterParse.test.mjs"},
+-{"key":"41759785cc549c23","at":"+206","box":"d","what":"the row carries its line as pasted; pastedRosterRun.test.mjs"},
+-{"key":"4a9859cfa7acf0d4","at":"+154,2","box":"d","what":"the heading refusal, over every line; pastedRosterParse.test.mjs"},
+-{"key":"53e32e1bce8e5f6b","at":"+313,2","box":"d","what":"rows not created go back exactly as pasted; pastedRosterRun.test.mjs"},
++{"key":"026ccf1479ee0a45","at":"+55,20","box":"d","what":"quotation marks that cannot be read for sure block the row; pastedRosterParse.test.mjs"},
++{"key":"41759785cc549c23","at":"+225","box":"d","what":"the row carries its line as pasted; pastedRosterRun.test.mjs"},
++{"key":"4a9859cfa7acf0d4","at":"+158,2","box":"d","what":"the heading refusal, over every line; pastedRosterParse.test.mjs"},
++{"key":"53e32e1bce8e5f6b","at":"+336,2","box":"d","what":"rows not created go back exactly as pasted; pastedRosterRun.test.mjs"},
++{"key":"6199a2aed9b3547a","at":"+17,5","box":"c","what":"imports only, from a module the file already imported"},
+ {"key":"6a5197fe2dd5c81b","at":"+90","box":"d","what":"a first row is a header only when it reads as headings, so a student with a blank or wrong ID is never dropped; pastedRosterParse.test.mjs"},
+-{"key":"78320c0f5cf27c5f","at":"+151,2","box":"d","what":"each row keeps its line as pasted and any quotation problem; pastedRosterParse.test.mjs"},
++{"key":"775ba82c51c0e0dc","at":"+155,8","box":"d","what":"the roster's names, combined records left out, for the namesake warning (advised by audit four); pastedRosterValidation.test.mjs"},
++{"key":"78320c0f5cf27c5f","at":"+155,2","box":"d","what":"each row keeps its line as pasted and any quotation problem; pastedRosterParse.test.mjs"},
+ {"key":"82290073731f7525","at":"+74,6","box":"c","what":"comment only: what the parser does with a header and a first row"},
+-{"key":"9029662a2eb6a09e","at":"+328,5","box":"d","what":"the CSV gains the As pasted column; pastedRosterRun.test.mjs"},
+-{"key":"c0542921fa681f6d","at":"+323,4","box":"d","what":"the CSV of rows not created keeps the line, and leaves names blank when unsure; pastedRosterRun.test.mjs"},
+-{"key":"ebe2f53b33de0a95","at":"+75,54","box":"d","what":"which headings are known: English only, a bare number column is not the ID, unknown headings refuse the paste; pastedRosterParse.test.mjs"},
+-{"key":"fe9a88494f0c069f","at":"+208","box":"d","what":"a row with unreadable quotation marks is blocked; pastedRosterParse.test.mjs"}
++{"key":"9029662a2eb6a09e","at":"+351,5","box":"d","what":"the CSV gains the As pasted column; pastedRosterRun.test.mjs"},
++{"key":"c0542921fa681f6d","at":"+346,4","box":"d","what":"the CSV of rows not created keeps the line, and leaves names blank when unsure; pastedRosterRun.test.mjs"},
++{"key":"dbc8da69347ed52c","at":"+191,5","box":"d","what":"a ready row with a namesake carries a warning and is still sent: it guards against a second account for one child (advised by audit four; not an owner decision); pastedRosterValidation.test.mjs"},
++{"key":"eba3bd23241fd7e0","at":"+141,3","box":"c","what":"comment only"},
++{"key":"ebe2f53b33de0a95","at":"+79,54","box":"d","what":"which headings are known: English only, a bare number column is not the ID, unknown headings refuse the paste; pastedRosterParse.test.mjs"},
++{"key":"f66c68bfd97f623e","at":"+129,5","box":"d","what":"how two names are compared for the warning; pastedRosterValidation.test.mjs"},
++{"key":"fe9a88494f0c069f","at":"+227","box":"d","what":"a row with unreadable quotation marks is blocked; pastedRosterParse.test.mjs"}
+ ]
+diff --git a/src/components/admin/PastedRosterDialog.jsx b/src/components/admin/PastedRosterDialog.jsx
+index b1cc5f790..ac4c9ff11 100644
+--- a/src/components/admin/PastedRosterDialog.jsx
++++ b/src/components/admin/PastedRosterDialog.jsx
+@@ -235,7 +235,8 @@ export default function PastedRosterDialog({ classes = [], students = [], checkN
+                         : state === 'refused' ? describeAuthError(result.error)
+                           : state === 'unknown' ? UNKNOWN_OUTCOME_WORDING
+                             : state === 'created' ? `${formatStudentLabel({ studentId: row.studentId, firstName: row.firstName, lastName: row.lastName, ...result.result }, { includeId: true })} is ready for sign-in setup.`
+-                              : '';
++                              : state === 'notSent' ? row.warning || ''
++                                : '';
+                       return (
+                         <tr key={row.key} data-row-key={row.key} data-row-state={shownState}>
+                           <td style={cell}>{row.line}</td>
+@@ -257,6 +258,7 @@ export default function PastedRosterDialog({ classes = [], students = [], checkN
+               <p role="alert" style={notice('warning')} data-pasted-roster-confirm>
+                 Create {plural(counts.ready, 'student account')} in {chosenClass ? classOptionLabel(chosenClass) : 'the chosen class'}? They are created one at a time.
+                 {counts.blocked > 0 && ` ${plural(counts.blocked, 'row')} will not be sent.`}
++                {rows.some((row) => row.warning) && ` ${plural(rows.filter((row) => row.warning).length, 'ready row has', 'ready rows have')} the name of a student already in MathMaster: check the table first.`}
+               </p>
+             )}
+ 
+diff --git a/src/platform/admin/pastedRosterModel.js b/src/platform/admin/pastedRosterModel.js
+index 35dcc25ed..5bc13946d 100644
+--- a/src/platform/admin/pastedRosterModel.js
++++ b/src/platform/admin/pastedRosterModel.js
+@@ -14,7 +14,11 @@
+  * Sign-in Access's own chunk and the build makes no new shared chunk (which
+  * would add an entry to a first-load preload list).
+  */
+-import { validateStudentNameInput } from '../../../functions/shared/studentIdentity.mjs';
++import {
++  resolveStudentIdentity,
++  studentNamePartsFromIdentity,
++  validateStudentNameInput,
++} from '../../../functions/shared/studentIdentity.mjs';
+ import {
+   canonicalDistrictStudentId,
+   districtIdMatchKeys,
+@@ -175,6 +179,11 @@ const classLabel = (classRecord) => (classRecord
+   ? [classRecord.name || classRecord.classId, classRecord.period].filter(Boolean).join(' · ')
+   : '');
+ 
++// A name as compared for the warning below: case and spacing do not count.
++const nameKey = (firstName, lastName) => [firstName, lastName]
++  .map((part) => String(part || '').trim().replace(/\s+/g, ' ').toLowerCase())
++  .join('\n');
++
+ /**
+  * Every row with its check: `ready` (it will be sent) or `blocked` with the
+  * reason (it will not be). In order: the column count; the single form's own
+@@ -182,7 +191,9 @@ const classLabel = (classRecord) => (classRecord
+  * (validateStudentNameInput: its own words); the same ID twice in the paste
+  * (every copy blocked, so the person chooses); the ID already on the roster,
+  * in this class or another. The roster check is advisory only: the server
+- * decides, and a stale list just means the server refuses the row.
++ * decides, and a stale list just means the server refuses the row. A ready row
++ * whose name is already on the roster under another ID stays ready and carries
++ * a `warning`: two students may share a name.
+  */
+ export const previewPastedRoster = ({ rows = [], classId = '', classes = [], students = [], checkNewStudentAccount } = {}) => {
+   if (typeof checkNewStudentAccount !== 'function') throw new TypeError('previewPastedRoster needs the single form\'s checkNewStudentAccount.');
+@@ -194,6 +205,14 @@ export const previewPastedRoster = ({ rows = [], classId = '', classes = [], stu
+     linesById.set(canonical, [...(linesById.get(canonical) || []), row.line]);
+   });
+   const holderById = new Map();
++  const idsByName = new Map();
++  students.forEach((student) => {
++    if (student.mergedInto) return;
++    const { firstName, lastName } = studentNamePartsFromIdentity(resolveStudentIdentity(student));
++    if (!firstName || !lastName) return;
++    const key = nameKey(firstName, lastName);
++    idsByName.set(key, [...(idsByName.get(key) || []), student.sisStudentId || student.studentId]);
++  });
+   students.forEach((student) => {
+     districtIdMatchKeys(student).forEach((key) => {
+       const canonical = canonicalDistrictStudentId(key);
+@@ -223,7 +242,11 @@ export const previewPastedRoster = ({ rows = [], classId = '', classes = [], stu
+       const known = holderClassIds.map((id) => classById.get(id)).filter(Boolean);
+       return blocked(`Already in MathMaster${known.length ? ` (${known.map(classLabel).join('; ')})` : ''}.`);
+     }
+-    return { ...base, status: 'ready', reason: '' };
++    const namesakes = idsByName.get(nameKey(firstName, lastName));
++    const warning = namesakes
++      ? `A student with this name is already in MathMaster (ID ${namesakes.join(', ')}). If it is the same child, do not create a second account.`
++      : '';
++    return { ...base, status: 'ready', reason: '', ...(warning && { warning }) };
+   });
+ };
+ 
+diff --git a/tests/platform/pastedRosterRun.test.mjs b/tests/platform/pastedRosterRun.test.mjs
+index c22a3eb48..ac53430c0 100644
+--- a/tests/platform/pastedRosterRun.test.mjs
++++ b/tests/platform/pastedRosterRun.test.mjs
+@@ -103,6 +103,7 @@ test('nothing is sent from the paste, the preview or the confirm step; Back retu
+   click(view, 'review');
+   assert.equal(phase(view), 'confirm');
+   assert.match(textOf(all(view.output, (node) => 'data-pasted-roster-confirm' in (node.props || {}))[0]), /Create 3 student accounts in Algebra I · Period 2 · t@example\.org\? They are created one at a time\./);
++  assert.doesNotMatch(textOf(view.output), /name of a student already/, 'no namesake, no warning');
+   click(view, 'back');
+   assert.equal(phase(view), 'preview');
+   await settle();
+@@ -229,6 +230,19 @@ test('with no header row, the preview heads its columns with what each is read a
+   assert.deepEqual(headings, ['Line', 'District/SIS student ID', 'First name', 'Last name', 'Result']);
+ });
+ 
++test('a namesake on the roster is shown on the row and counted before Confirm, and the row is still sent', async () => {
++  const view = open('1500900\tJordan\tWilliams', { students: [{ studentId: '1500100', sisStudentId: '1500100', firstName: 'Jordan', lastName: 'Williams' }] });
++  assert.match(rowText(view, 'line-1'), /Ready — A student with this name is already in MathMaster \(ID 1500100\)/);
++  click(view, 'review');
++  assert.match(textOf(all(view.output, (node) => 'data-pasted-roster-confirm' in (node.props || {}))[0]), /1 ready row has the name of a student already in MathMaster/);
++  click(view, 'back');
++  const run = startRun(view);
++  await answer(0, created(auth.createCalls()[0].payload));
++  await run;
++  assert.equal(rowStates(view)['line-1'], 'created');
++  assert.doesNotMatch(rowText(view, 'line-1'), /already in MathMaster/);
++});
++
+ test('a paste with no ready row cannot be confirmed', () => {
+   const view = open('1500001\tJordan\n15-002\tAvery\tLee');
+   assert.equal(action(view, 'review').props.disabled, true);
+diff --git a/tests/platform/pastedRosterValidation.test.mjs b/tests/platform/pastedRosterValidation.test.mjs
+index 2a309da0d..8242e7ad1 100644
+--- a/tests/platform/pastedRosterValidation.test.mjs
++++ b/tests/platform/pastedRosterValidation.test.mjs
+@@ -120,3 +120,17 @@ test('the roster check is advisory: with a stale list the row is ready, and the
+   const rows = previewOf('1500100\tAna\tRuiz', []);
+   assert.equal(rows[1].status, 'ready');
+ });
++
++test('a name already on the roster under another ID: the row stays ready and says which ID holds it', () => {
++  const students = [
++    { studentId: '1500100', sisStudentId: '1500100', classId: 'alg1-p2', firstName: 'Jordan', lastName: 'Williams' },
++    { studentId: '1500200', sisStudentId: '1500200', classId: 'geo-p4', displayName: 'Avery Lee' },
++    { studentId: '1500400', sisStudentId: '1500400', firstName: 'Sam', lastName: 'Park', mergedInto: '1500401' },
++  ];
++  const rows = previewOf('1500900\tjordan\tWILLIAMS\n1500901\tAvery\tLee\n1500902\tSam\tPark\n1500903\tJordan\tLee', students);
++  assert.deepEqual([rows[1].status, rows[2].status], ['ready', 'ready'], 'two students may share a name: still sent');
++  assert.match(rows[1].warning, /already in MathMaster \(ID 1500100\)/);
++  assert.match(rows[2].warning, /\(ID 1500200\)/, 'a record that holds only a display name');
++  assert.equal(rows[3].warning, undefined, 'a combined record is not a second student');
++  assert.equal(rows[4].warning, undefined, 'both parts must match');
++});
+-- 
+2.43.0
+
