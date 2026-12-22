@@ -150,10 +150,10 @@ index 6ea800cb0..8ab4a7fd4 100644
  
 diff --git a/tests/integration/gradeMonitorOwnStudents.test.mjs b/tests/integration/gradeMonitorOwnStudents.test.mjs
 new file mode 100644
-index 000000000..961e74c7d
+index 000000000..59b4f32af
 --- /dev/null
 +++ b/tests/integration/gradeMonitorOwnStudents.test.mjs
-@@ -0,0 +1,84 @@
+@@ -0,0 +1,89 @@
 +/*
 + * THE GRADE PASSBACK MONITOR SHOWS A TEACHER THEIR OWN STUDENTS.
 + *
@@ -235,6 +235,11 @@ index 000000000..961e74c7d
 +  const older = db.doc('classroomGradeSyncs/monitor-older');
 +  written.push(older.path);
 +  batch.set(older, { publicationId: 'monitor-post-a', studentId: STUDENT.a, assignmentId: LESSON, status: 'synced', updatedAt: new Date(0) });
++  // A student of theirs whose row is read after all of the crowd's: the roster rows are read 300 at a time.
++  await put('grades/MONITOR_STUDENT_LATE', { classId: CLASS.a, status: 'active' });
++  const last = db.doc('classroomGradeSyncs/monitor-zz-last');
++  written.push(last.path);
++  batch.set(last, { publicationId: 'monitor-post-a', studentId: 'MONITOR_STUDENT_LATE', assignmentId: LESSON, status: 'synced', updatedAt: new Date(0) });
 +  await batch.commit();
-+  assert.deepEqual(await students(EMAIL.a), [STUDENT.a, STUDENT.a]);
++  assert.deepEqual(await students(EMAIL.a), [STUDENT.a, STUDENT.a, 'MONITOR_STUDENT_LATE']);
 +});
