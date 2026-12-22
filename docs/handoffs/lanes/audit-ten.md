@@ -12,7 +12,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | GRADER-FUNCTION-NAME-FORMS | **TAKE** once the full run is clean |
 | GRADES-6-8-1-first-batch | **TAKE** once the full run is clean |
 | GRADES-6-8-2-data-displays, server half | **TAKE** once a full run is clean |
-| GRADES-6-8-3-place-a-point, server half | **TAKE WITH CHANGES**: one line, one test |
+| GRADES-6-8-3-place-a-point, server half | **TAKE** at the recut `93b2cbad996e…`, once a full run is clean |
 | PROVIDER-MOVE | **TAKE WITH CHANGES**: tests only |
 | LESSON-LINKS | **TAKE WITH CHANGES**: one gap in the code, and tests |
 | INSTRUCTION-ALARMS, TEST-NETWORK-GUARD | **TAKE** once the full run is clean |
@@ -35,7 +35,7 @@ Raised only; none of these holds a patch unless its row says so.
 - Every patch file matches its stated sha256, and applies on its stated base to its stated tree. The five AI patches together give `e1ca0c98b0ec` on `53cb8403cfd7`, as their README says.
 - **All seven also apply together on today's main, `4d3a1e29f`,** in this order: GRADER-FUNCTION-NAME-FORMS, HONORS-BUILDER-OFF, PROVIDER-MOVE, LESSON-LINKS, INSTRUCTION-ALARMS, TEST-NETWORK-GUARD, GRADES-6-8-1. Tree `6d7b91ca8c2c`.
 - On that tree: ledger 0, lint 0, build 0, `release:path:verify` 0. First load within baseline (sign-in 133.7 KB, student home 692.0 KB, teacher home 803.1 KB).
-- Emulator suites on that tree: `lesson-import` 6 of 6, `callable-boundaries` 101 of 101. `callable-isolation` did not finish in 400 seconds and is running again.
+- Emulator suites on that tree: `lesson-import` 6 of 6, `callable-boundaries` 101 of 101. `callable-isolation` 5 of 5.
 - **Four of these were read before their lane had finished its gates:** PROVIDER-MOVE, LESSON-LINKS, INSTRUCTION-ALARMS and TEST-NETWORK-GUARD. The lane asked for them to wait, and I read that after auditing them. Their verdicts hold only for the sha256 given here; a new cut is read again.
 - The lanes report their own full runs clean on `d542afea7b2f` for HONORS-BUILDER-OFF (22,085 passed, 2 skipped) and GRADER-FUNCTION-NAME-FORMS (22,086 passed, 2 skipped).
 - **My own full platform suite has not finished.** It is running on `53cb8403cfd7` with HONORS-BUILDER-OFF and GRADER-FUNCTION-NAME-FORMS: 8,502 tests passed and none failed at the last look. The other five patches have had their own test files run, not the full suite.
@@ -74,10 +74,12 @@ Audit eight has the screens; I have everything under `functions/`, the answer ke
 - **Planted faults:** 10, all red. Among them: the switch shipped on or ignored, an unknown field let through to the student, and the new histogram check removed.
 - Raised: a percent answer typed as a decimal (0.35 for 35) is refused; "35%" is accepted.
 
-## GRADES-6-8-3-place-a-point (sha256 `51e781b0494b…`), server half: TAKE WITH CHANGES
+## GRADES-6-8-3-place-a-point (sha256 `93b2cbad996e…`), server half: TAKE once a full run is clean
+
+**Recut:** both items owed below are closed. The code change is one line. I tried 18 kinds of blank, broken and odd key: only a number, or one written as text, is read. Marking half-placed work finished now fails a test. Ledger 0; 86 tests in six files pass; the same 8,418 server outputs are identical with the switch off. The rest of this section is the first cut, `51e781b0494b…`.
 
 - **The marking is right.** All 6 questions on 60 draws each, worked out from the prompt: right places right, in any order. One place off, the next printed number, the opposite number and swapped labels are all wrong. Nine empty, broken, oversized and old-app responses are all wrong, and the key is never sent. The same place in a classroom assignment is marked the same way.
-- **Owed:**
+- **Owed on the first cut, now closed:**
   1. A blank answer key is read as 0. `{ label: 'A', value: ' ' }`, or `[]`, passes the check and the question is marked against 0. An empty text and a missing value are refused already.
   2. A test that a half-placed answer is not finished. Marking it complete stays green, and a deadline submits finished work. (13 planted faults, 12 red.)
 - **When it meets BLANK-SUBMIT:** an answer with no point placed is correctly blank, and a point at 0 is not. The new screen's button uses `useSubmitLabel`, not `SubmitText`, so it says "enter an answer first" but does not look or act closed. The press itself records nothing. Whichever lands second should change it.
