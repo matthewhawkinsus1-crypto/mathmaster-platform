@@ -205,6 +205,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 06:25 UTC on 2026-12-22: H1 to H12 and Q49 accepted; NO LAWYER: a legal research lane instead
+
+- The owner's words are on the decisions page. **Lanes lead:** wherever a plan of yours waits "for the lawyer" (the T-TESS line, the export of goals, the agreement naming goals), it now waits for the legal research record, `docs/commercial/legal-research/` on `claude/lane-legal-research`, and the owner's reading of it. Q49 is closed in its three parts.
+- **Handwriting solver:** design approved as its table recommends; S0 and S1 may start Monday 11 January; H7 (which Chromebooks) still unanswered.
+- **#885:** one job (Live Challenge finish integration suite) timed out after 97 passing tests, none failed; green on `main` `d9b7ad8b57e4` and on #884; the diff touches no server file. Its one re-run is going.
+
 ### State, 06:10 UTC on 2026-12-22: Q145 answered (a); audits: R5 TAKE, demo four TAKE
 
 - **Q145: option (a)**, the owner's words on the decisions page. The switches lane writes R6's Sunday step as final with the two readings first.
