@@ -2,7 +2,7 @@
 
 The owner, 22 December 2026: "sound effects from all active devices seem to play
 from the teachers computer creating noise … the sound effects only need to come
-from the student computers." No decision number yet: the words above are the
+from the student computers." The integrator passed on the owner's confirmation of the announcer line (Q157 to Q160). No decision number yet: the words above are the
 approval the boxes rest on.
 
 - **(d), the fix:** the teacher's screens play no sound effect and no announcer line but "new

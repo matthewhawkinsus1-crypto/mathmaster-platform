@@ -63,16 +63,15 @@ are not Live Challenge sound and are unchanged.
 A fault found on the way and fixed: in an open Pace Race the teacher's sound treated the round as
 already over, so it could announce a leader while students were still solving.
 
-## Questions for the owner
+## The owner's answers (22 December 2026, as passed on by the integrator)
 
-1. **Is "new leader" the end-of-round announcer you meant?** It is the only line the app has ever
-   spoken when a round ends, and it speaks only when first place changes (so not after every
-   round). It follows the leaderboard. Recommendation: keep it; say the word and it goes.
-2. **Should a wrong answer make a sound?** It is on, and neighbours can hear it. Recommendation:
-   try one game; if students are bothered, turn off just the wrong sound.
-3. **Should students start with sound on?** It is on. Recommendation: keep it on.
-4. **Do you want one switch that turns all students' sound off for a game?** Not built (it needs
-   a server and database-rule change). Recommendation: only if the buttons are not enough.
+- "New leader" is the end-of-round announcer meant ("Yes that is the announcer I meant"). It speaks
+  only when first place changes, so not after every round.
+- The wrong-answer sound stays on students' devices.
+- Students start with sound on.
+- No switch to mute the whole class for now.
+
+These settle what to build; they are not approval to merge.
 
 ## What could not be checked
 
