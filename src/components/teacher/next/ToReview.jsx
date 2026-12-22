@@ -9,6 +9,9 @@
  *                       assignment, where the consequence form is (closed
  *                       until asked for). "Close review" is the classic
  *                       button: the same event Student Support records.
+ *   Held Recoveries     submitted Recoveries MathMaster could not grade: the
+ *                       grade waits, here and in TEAMS, until the teacher
+ *                       decides. Listed once the full records are here.
  *   Questions           what students left outside class ("Ask my teacher"):
  *                       the same panel as Home, with the same rule (a count
  *                       only while a class is in session).
@@ -32,7 +35,7 @@ import { classIdsForTeacher, studentsInClass } from '../../../../functions/share
 import { STUDENT_NAME_UNAVAILABLE, buildStudentIdentityIndex, formatStudentName } from '../../../platform/studentName.js';
 import { rosterStudentNameForStorage } from '../../../platform/teacher/teacherRosterSummary.js';
 import { buildHomeDay, classInSession, gradingWaiting } from '../../../platform/teacher/nextView/homeModel.js';
-import { actionQueue, closeReviewRecord, completedActions, integrityQueue, markedOn } from '../../../platform/teacher/nextView/toReviewModel.js';
+import { actionQueue, closeReviewRecord, completedActions, heldRecoveries, integrityQueue, markedOn } from '../../../platform/teacher/nextView/toReviewModel.js';
 import useClassSessionSummaries from './useClassSessionSummaries.js';
 import useWaitingRead from './useWaitingRead.js';
 import '../teacherWorkspace.css';
@@ -76,6 +79,10 @@ export default function ToReview({ homeProps, onOpenStudentWork, actionItems = [
   const classRoster = useMemo(
     () => (classRecord ? studentsInClass({ students: allStudents, classes, classId: classRecord.classId, classPeriod: classRecord.period || null }) : []),
     [classRecord, allStudents, classes],
+  );
+  const held = useMemo(
+    () => (actionItemsLoading ? [] : heldRecoveries({ students: allStudents, assignments, classes, classId: activeClassId })),
+    [actionItemsLoading, allStudents, assignments, classes, activeClassId],
   );
   const identityIndex = useMemo(() => buildStudentIdentityIndex(allStudents), [allStudents]);
 
@@ -139,6 +146,26 @@ export default function ToReview({ homeProps, onOpenStudentWork, actionItems = [
           ))}
         </ul>
       </section>
+
+      {(held.length > 0 || actionItemsLoading) && (
+        <section aria-labelledby="tn-review-held" className="tn-needs">
+          <h3 id="tn-review-held" className="tn-needs__title">Held Recoveries {!actionItemsLoading && <span className="tw-muted">({held.length})</span>}</h3>
+          {actionItemsLoading && <p role="status" className="tn-empty">Checking Recoveries…</p>}
+          {held.length > 0 && <p className="tw-small tw-muted" style={{ margin: 0 }}>The Recovery is done, but MathMaster could not grade a question in it. The first grade stands, and is not sent, until you decide.</p>}
+          <ul className="tn-needs__list">
+            {held.map((row) => (
+              <li key={row.key} className="tn-needs__row">
+                <span className="tn-needs__what">
+                  <button type="button" className="tw-link" onClick={() => onOpenStudent && onOpenStudent(row.studentId)}><strong>{nameOf(row.studentId)}</strong></button>
+                  <span> · {row.assignmentTitle} · {row.work}</span>
+                  <span className="tw-muted">{row.className ? ` · ${row.className}` : ''}</span>
+                </span>
+                <button type="button" className="tw-btn tw-btn--sm tw-btn--primary" onClick={() => onOpenStudentWork(row.classId, row.assignmentId, row.studentId)}>Open work</button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section aria-labelledby="tn-review-questions" className="tn-needs">
         <h3 id="tn-review-questions" className="tn-needs__title">Questions from students</h3>

@@ -83,3 +83,11 @@ sync tabs no longer say "Loading your classes' grades…": they list no lesson.
 The list is still built in the background there, because the sync's tools are
 drawn from it. In Grade Export (no view) nothing is read and nothing changes.
 Tests: `newTeacherViewFiles.test.mjs` and the journey `files`.
+
+## Patch 8: Grading → To review lists held Recoveries
+
+From the students' own records, once they are here, by the rule the grade
+export holds a grade with (`recoveryHoldFor`). Nothing new is read and nothing
+is saved. "Open work" is the queue's own hand-off to the gradebook, where the
+decision is made. Tests: `newTeacherViewGrading.test.mjs` and the journey
+`held`.

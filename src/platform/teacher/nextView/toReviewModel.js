@@ -15,6 +15,7 @@
  */
 import { closeIntegrityReviewEvent, openIntegrityReviewList } from '../openIntegrityReviewList.js';
 import { TEACHER_ACTION_KIND, buildTeacherActionItems } from '../teacherActionCenter.js';
+import { recoveryHoldFor } from '../../grading/canonicalGradeProjection.js';
 import { studentsInClass } from '../../../../functions/shared/classModel.mjs';
 
 const list = (value) => (Array.isArray(value) ? value : []);
@@ -65,6 +66,40 @@ export const integrityQueue = ({ supportEvents = [], students = [], classes = []
       };
     })
     .filter((row) => !classId || row.classId === classId);
+};
+
+const HELD_WORK = Object.freeze({ warmup: 'Warm-Up', dol: 'DOL' });
+
+/**
+ * Every Recovery held for the teacher: submitted, and MathMaster could not
+ * grade it well enough to score. The rule is the grade export's own
+ * (recoveryHoldFor), so a row here is a grade TEAMS is waiting for. One the
+ * teacher answered with a replacement question waits for the student, and is
+ * not listed. Needs the students' full records.
+ */
+export const heldRecoveries = ({ students = [], assignments = [], classes = [], classId = null } = {}) => {
+  const classOf = classByStudentId({ students, classes });
+  const assignmentById = new Map(list(assignments).map((assignment) => [assignment.id, assignment]));
+  return list(students).flatMap((student) => {
+    const classRecord = classOf.get(student?.id) || null;
+    const studentClassId = classRecord?.classId || text(student?.classId) || null;
+    if (classId && studentClassId !== classId) return [];
+    return Object.keys(student?.sectionRecoveryByAssignment || {}).flatMap((assignmentId) => {
+      const assignment = assignmentById.get(assignmentId);
+      const records = student.sectionRecoveryByAssignment[assignmentId];
+      const sections = (assignment ? recoveryHoldFor({ student, assignment })?.sections || [] : [])
+        .filter((section) => records[section]?.hold?.resolution?.action !== 'issueReplacement');
+      return sections.length ? [{
+        key: `${student.id}|${assignmentId}`,
+        studentId: student.id,
+        assignmentId,
+        assignmentTitle: assignment.title || 'Assignment',
+        classId: studentClassId,
+        className: classRecord?.name || '',
+        work: sections.map((section) => HELD_WORK[section]).join(' and '),
+      }] : [];
+    });
+  });
 };
 
 /*

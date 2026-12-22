@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { auditAccessibility, settleForAudit } from '../accessibilityAudit.mjs';
 import { watchUnimplementedCallables } from './journeyChecks.mjs';
 import { GRADE_EXPORT_SCALE } from './gradeExportScaleFixture.js';
+import { RECOVERY_ASSIGNMENT_TITLE } from './recoveryFixture.js';
 import { newSchoolContext } from './schoolClock.mjs';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
@@ -202,6 +203,18 @@ const JOURNEYS = [
     const routes = await page.evaluate((id) => Object.values(window.__mmHarnessStore.get(`teamsSyncClasses/${id}`).routes || {}).map((route) => route.post), classId);
     if (routes.join() !== 'none') throw new Error(`stored: ${routes.join()}`);
   }, AT_SCALE],
+  ['held', 'To review lists a Recovery held for the teacher, and one press opens that work', async (page, done) => {
+    await place(page, 'grading');
+    await tab(page, 'To review');
+    const section = page.locator('section[aria-labelledby="tn-review-held"]');
+    const row = section.locator('li', { hasText: RECOVERY_ASSIGNMENT_TITLE });
+    await row.first().waitFor({ timeout: 60_000 });
+    if (await row.count() !== 1 || !/\(1\)/.test(await section.locator('h3').innerText()) || !/DOL/.test(await row.innerText())) throw new Error(await section.innerText());
+    await done('held');
+    await row.getByRole('button', { name: 'Open work' }).click();
+    await page.locator('[data-recovery-audit-section="dol"][data-recovery-audit-status="held"]').waitFor({ timeout: 60_000 });
+    await done('held-open');
+  }, BASE.replace(/\?.*/, '?reset=1&recovery=p0&weeklyPath=ok&p3Over=1')],
   ['files', 'Files (CSV): a lesson the sync has in TEAMS says so and is counted apart; the others are still to export', async (page, done) => {
     const classId = Object.keys(GRADE_EXPORT_SCALE.teamsSections)[0];
     const [section] = GRADE_EXPORT_SCALE.teamsSections[classId];
