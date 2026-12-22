@@ -8,6 +8,9 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 
 | Patch | State |
 | --- | --- |
+| CLIENT-VERDICT-NEVER-KEPT-ON-REPLACEMENT `ce00e34aba2c…` | **TAKE**, if my full run is clean (waiting its turn). The hole is real and closed |
+| GEOMETRY-B-PROOF-BUILDER `0db07ae4ef65…`, on GEOMETRY-A2 | **TAKE**, switch off. One thing owed before the switch goes on: a blank row makes the message name the wrong line |
+| CONTENT-FIXES-2-COURSE `70b131577ec0…`, answer keys | **TAKE**. Its note lists one change that is not in the patch |
 | HONORS-BUILDER-OFF | **TAKE**; full run clean |
 | GRADER-FUNCTION-NAME-FORMS | **TAKE**; full run clean |
 | GRADER-READER-KNOWS-FUNCTIONS (on top of it) | **TAKE** with GRADER-READER-KNOWS-FUNCTIONS-TESTS `ca9dbc158258…`; full run clean. Marks go from right to wrong, so the owner's yes |
@@ -20,9 +23,9 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | GEOMETRY-A-SHAPES-ON-THE-PLANE, server grader | **TAKE** with GEOMETRY-A-TESTS `12dd004d4d3d…`; full run clean. One thing owed before its switch goes on, see GEOMETRY-A2 |
 | GEOMETRY-A2-ISSUED-AND-STANDARDS `ec2dcc41375c…` | **TAKE**, switch off. The same thing owed before the switch goes on |
 | SYSTEMS-3X3-LESSON `968f4b89dca5…`, keys only | **TAKE**. The words are with audit eight |
-| GRAB-THE-GRAPH `b5f1e00a8a3e…`, grading half | **TAKE**, switch off. One thing owed before the switch goes on. The screen is with audit eleven |
+| GRAB-THE-GRAPH `b5f1e00a8a3e…`, with patches 2 `35f2d278e973…` and 3 `2350efb2d4fc…`, grading half | **TAKE**, switch off. The one thing owed is in patch 3. The screen is with audit eleven |
 | AUTHORING-CARDS `4fa4932d6b61…`, on main `3c11bfcef` with the five AI patches | **TAKE**, switch off, if my full run is clean (running). Four things owed before the switch goes on |
-| GRADES-6-8-5-circle-graphs `ed29b266ca7d…`, on Grades 6–8 patches 1 to 3 | **TAKE** for the keys and the server half, switch off. Two things to raise before the switch goes on |
+| GRADES-6-8-5-circle-graphs, third cut `1907600ffb59…`, on Grades 6–8 patches 1 to 3 | **TAKE** for the keys and the server half, switch off. Both things I raised are in |
 | GRADES-6-8-4-shapes-8-10C-drafts, second cut `a353d51bc672…`, on GEOMETRY-A2 | **TAKE**. Drafts only: no student can get one. All three notes on the first cut are in |
 | PLANE-SPACE-1-SWITCH `ac8ac5406d41…`, grading half | **TAKE**, switch off. Nothing owed. Patches 2 to 6 not read yet |
 | TOOL-SAMPLE-NEVER-GRADED, final cut `7bee369ae`, patch `327d47645668…` | **TAKE WITH CHANGES**: a number written but unreadable (`"1/2"`) must be a gap |
@@ -229,6 +232,60 @@ In order: TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, BLANK-SUBMIT-SPENDS-NO-TRY, BLANK-ATT
 - **GEOMETRY-A-SHAPES-ON-THE-PLANE:** its tool has no `blank` rule, so with `NEW_COURSES` on it cannot load at all; two of its test files fail. Whichever lands second must add `blank: ANY_ENTRY` to `declarations/planeFigures.mjs`. With that line its three test files pass and all five of its screens open as blank. The lane's own "every tool" test does not notice the missing rule, because it judges any tool behind a switch by the calculator tool's rule. Suggested: use each tool's own.
 
 **Full platform suite of the four with the ten patches, on tree `4b2a4566b5bb`: 22,284 tests, 22,282 passed, 0 failed, 2 skipped; exit 0.** The test over its time limit in the lane's own run passed here. Item 1 above is in the emulator suite, which this run does not include, so it is still owed.
+
+## CLIENT-VERDICT-NEVER-KEPT-ON-REPLACEMENT (sha256 `ce00e34aba2c…`, on main `32a5b9bb4`, tree `a2c916d35918`): TAKE, if my full run is clean
+
+When a student asks for a new version of a question, the page sends a record with the request. On main, if the server does not agree that the old question was used up, it **stores the page's record as sent**. A hostile page can claim full marks that way, with no answer.
+
+- **The hole is real.** 1,152 requests through the real server code: eight roles, six kinds of stored record, six version numbers, four claims. On main 480 store the claimed credit, on a DOL, a quiz or a test too.
+- **The patch closes it.** None of the 1,152 does. 1,088 change nothing. The other 64 are honest resets (question used up, version moved forward), and each starts from zero tries and no credit whatever was claimed.
+- **An honest student loses nothing.** The button shows only when a question is used up. If the last try has not reached the server yet, the request waits for it (`awaiting-earlier-attempt`) and is then honoured.
+- **Raised, as on main:** a forward version number is not bounded. 99 is accepted on a used-up question.
+- **Planted faults:** 8. 7 red. 1 green: holding the request for the teacher instead of closing it.
+- **Gates here:** ledger 0, lint 0, build 0 and the same built files as main; its tests 6 of 6; callable emulator suite 104 of 104. **Still to come:** the full platform suite.
+- No stored work is regraded. Credit already claimed this way on main, if any, stays.
+
+## GEOMETRY-B-PROOF-BUILDER (sha256 `0db07ae4ef65…`, on GEOMETRY-A2 `711c12670231`, tree `43408d81afad`): TAKE, switch off
+
+Three kinds of question: write a proof, put its lines in order, link its steps. The author stores every step that counts.
+
+- **The mark:** 45,168 answers to the six example proofs, judged by my own reading of the stored steps: every order of the two ordering proofs (840), 20,328 link answers, 24,000 written proofs, half of them with one thing changed. The classroom grader, My Math Path and my judge agree on every one.
+- **The six proofs are sound.** I read each step and reason. The steps given as wrong are not provable from what is given.
+- **Broken or hostile answers:** eleven shapes, among them 5,000 lines and names like `__proto__`. None is right and none throws.
+- **The browser** is sent no steps, no author ids and no solution.
+- **Owed before the switch goes on: the message can name the wrong line.** The grader drops blank rows before it numbers the lines. With row 1 right, row 2 blank and row 3 wrong, the student is told "Look again at line 2". Number the lines by the row they are in.
+- **The stated risk stands:** a right step nobody stored is refused. In the third example, ∠A ≅ ∠C from the congruent triangles is one, though it is not needed there. The wording never calls a step false. Each proof needs a teacher's read.
+- **Raised:** partial credit counts free lines. One given written down scores 50, three lines that cost nothing score 75, though the answer is not finished. The app may stop an unfinished answer before it is sent; the server records it.
+- **Switch off:** built files are the same as main `d542afea7`, and the server says `unsupported-type`, so nothing is marked.
+- **Planted faults:** 16. 15 red. The green one changes nothing that can be seen.
+- **Gates here:** ledger 0 against main, lint 0, build 0, 125 of 125 in its tests and those beside it. **Not run by me:** the full platform suite (the lane reports 22,145 passed, 0 failed, 2 skipped) and the screens.
+
+## CONTENT-FIXES-2-COURSE (sha256 `70b131577ec0…`, tree `9a4e568d9b2a`): TAKE for the answer keys
+
+It applies on main `4d3a1e29f` with LESSON-MARKING, PATH-MARKING and 1B-GRAPH-ESTIMATES, each giving its stated tree. I read every changed line in both.
+
+- **My Math Path:** all 39 changed families, up to 120 draws of every version, issued and graded by the real server. Every key I could type is right, and every other choice and each near number is wrong. No choice appears twice and no blank is left in the words. Two families are answered with a tool (A.3D graph, A2.8B regression); only their words change, and I did not work those tools.
+- **By hand:** the fair now works (261 adults, 188 children; with $2,768 it was not a whole number). The table of f and g, the asymptote, the conjugate and the square-root question are right.
+- **`m3t2l2-cw-9`,** where `x + y = 5` used to be right for the money: now only the expression is. `4(x+y)` and `8(x+y)/2` are right, `x+y` and `20` wrong. A student who still types `4x+4y=20` is stopped by the page before a try is spent.
+- **The note is wrong in one place:** it lists `correctDomain` on seven DOL 1 questions as changed here. That came with LESSON-MARKING. This patch changes only one prompt in that file.
+- **Raised, wording:** `m3t2l2-cw-9` still asks about "the two equations" and "the money equation", which the student no longer writes. The regression question (A2.8B, version 2) now prints a, c and b with its sign changed, so it can be answered without the data.
+- **Planted faults:** 7. 6 red. 1 green: the sign in a wrong claim the question quotes; no key depends on it.
+- **Gates here:** ledger 0 on its base, lint 0, build 0. **Not run by me:** the full platform suite (the lane reports 22,267 passed, 0 failed, 2 skipped).
+
+## GRADES-6-8-5-circle-graphs, third cut (sha256 `1907600ffb59…`, tree `27b3d8623c2c`): TAKE for the keys and the server half, switch off
+
+Replaces `ed29b266ca7d` and `9b67e65d3d2f`. The verdict below carries over; I ran its checks again.
+
+- The whole is never 100 now (0 of 900 draws), and no percent on the graph is the answer.
+- 1,500 draws right, every usual mistake wrong, nothing extra sent to the browser.
+- All 15 planted faults are red; 7 were green before. Its tests 38 of 38.
+- The off build is byte for byte patch 3's. Ledger 0 against main, lint 0, build 0. The full suite ran on the first cut only.
+
+## GRAB-THE-GRAPH patches 2 and 3 (`35f2d278e973…`, `2350efb2d4fc…`, tree `be671976e976`): the owed item is closed
+
+- After Submit the student is now told what to compare, or that the graph matches, with the lab's own words. The hints are back too. No grading code changed.
+- Its browser check passes here, with the new scenes for the message and for a drag the browser cancels. Its tests 16 of 16.
+- Switch off: the built files are the same as main `32a5b9bb4`. Ledger 0, lint 0, build 0.
 
 ## AUTHORING-CARDS (sha256 `4fa4932d6b61…`, on main `3c11bfcef` after the five AI patches, tree `c7b8ac2c8d2d`): TAKE, switch off
 
