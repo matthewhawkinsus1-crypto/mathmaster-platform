@@ -2,8 +2,6 @@
 
 **Written:** 22 December 2026, by the first-release readiness lane. **For:** the integrator, for the gaps list of `docs/plans/2026-12-22-purge-and-first-releases-terminal-prompts.md` (documents lane, `02eef8a5b8e2`).
 
-**DRAFT, not yet sent to the integrator.** Gap 2's results and gap 10's counts wait for one emulator run on the final R2 tip, after the gates. Every other answer is complete.
-
 **Answers only.** No code was changed for this note. Nothing was run against a real project. Every run named here was against the emulators, on a `demo-` project.
 
 **The commits read.** These are the final merges of `main` 09b0271d92 (local; delivered as the bundle on this branch):
@@ -21,7 +19,70 @@ Line numbers are R2's unless the line says otherwise. "Read" means I read the co
 
 ## Gap 2. Readiness lines before R2 (most urgent)
 
-**To come:** what each line reads on a freshly purged and backfilled emulator, from the final R2 tip, and which lines should gate R2 and R3. Found already, by reading: line 12 counts `grades/test_connection` as a student in no class (`scripts/lib/districtReadiness.mjs` 275), although `functions/shared/connectionProbe.js` says readiness leaves it out. No commit on `main` or the five tips leaves it out.
+**Run on the final R2 tip** (`aff9383f663c`), emulators only, project `demo-rdy`. The scripts are in this lane's scratch directory and are not committed.
+
+1. Seed: the December rehearsal's made-up fall semester, the same as `docs/plans/2026-12-19-december-steps-rehearsal.md`. Six students in two classes, their records, teacher content, and the connection check `grades/test_connection`.
+2. The purge: plan, `--execute`, then `--verify`, all exit 0.
+3. The record, from R2's own tool: dry run, then `--execute`.
+4. The settings copy: dry run, then `--execute`.
+5. `--count-all`, then one labelling run for every collection with a record without a district (21 runs, each `COMPLETE`), then `--count-all` again: `COMPLETE: no record without a district in any collection.`
+6. Readiness with `--expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true`.
+
+**Which lines exist on R2.** Lines 0 to 14 and 19 to 24. **There is no line 16:** it was a patch from this lane and never reached `main`, so no release commit has it. There are no lines 15, 17 or 18 either.
+
+**What each line read at the end (step 6). Exit 1, one line NOT READY:**
+
+| Line | Read | Words |
+|---|---|---|
+| 1 record | READY | exists, valid, active |
+| 2 other records | READY | none |
+| 3 backfill | READY | all 118 collections, the nine among them |
+| 4 settings copy | READY | every document there and equal to its source |
+| 5 switches | READY ×4 | each of the four, on in this checkout as expected (and the NOTED list line) |
+| 6 accounts | NOTED | "no accounts yet", for staff and students. **See below** |
+| 7 rules flag | NOTED | does not exist |
+| 8 known to the server | READY | |
+| 9 scheduled jobs | READY | 1 active district |
+| 10 records no pass walks | NOTED | every walked record carries the active district, or none |
+| 11 records stamped in time | READY | |
+| **12 grades in no class** | **NOT READY** | `1 student record is in no class` |
+| 13 first links | READY | every class and class code carries a district |
+| 14 typed goal words | NOTED | the words are off; the emulator has no time-to-live policies |
+| 19 roster rows | READY | |
+| 20 one active district | READY | 1 record active |
+| 21 claimRequired pair | READY | claimRequired off, requestDistrictFromAccount on |
+| 22 assignments in no class | READY | none of 1 |
+| 23 root administrator's record | NOTED | no staff record (judged only once claimRequired is to go on) |
+| 24 staff records | READY | 0 accounts labelled a teacher |
+
+**Right after the purge** (step 2, before the record), from the same checkout and without `--expect`, it exits 1 with 25 lines NOT READY:
+- line 1 (no record);
+- line 4 (not copied: `classSchedule`, `gradingPeriods`, `familyMessaging`);
+- line 10 (one `liveChallengeMatchResults` record named the district before it had a record);
+- line 12;
+- 21 lines 3, one per collection still to label.
+
+What is left after the purge: 33 records in 24 collections, 24 of them without a district. `grades` holds exactly 1 record, the connection check.
+
+**Line 12 is a fault, and the only cause is the connection check.**
+- After the purge, `grades` holds only `grades/test_connection`. The labelling stamps it, as it stamps any grade.
+- Line 12 then still counts it, because the count is every `grades` document with no class (`scripts/lib/districtReadiness.mjs` 275). It does not leave the check out.
+- `functions/shared/connectionProbe.js` says readiness does leave it out, but no commit (`main`, the live build, or any of the five tips) does.
+- The check is no student. Nothing writes it, so no grade trigger ever fires on it, and line 12's warning about the triggers does not apply.
+
+**Smallest fix** (proposed, not made): at line 275, count a document only if `!isConnectionProbe('grades', doc.id)` (from `functions/shared/connectionProbe.js`), and add one test with the check in the seed. One condition and one import. It could go in R2's merge, or in one small commit on `main` before R2. Until then, **"12 READY, or NOT READY for exactly 1 student record"** is the right reading on a freshly purged platform.
+
+**Line 6 was not tested by this run:** the seed has no sign-in accounts. By reading (`readinessLines`, line 6):
+- With `--expect issueDistrictClaim=true`, any staff or student account that belongs to the district but lacks the label reads **NOT READY**.
+- On the real platform the teachers' accounts survive the purge, and by the ruling on E they get the label at their first sign-in after R2, or from the claims labelling.
+- **So before R2, line 6 reads NOT READY for staff when R2's switches are expected,** and it must not gate R2. Without that `--expect` it reads NOTED ("some lack the label, not judged").
+
+**The nine are empty after this purge**, but that is the seed. On the real platform, `teacherPreferences` and other teacher records among the nine may have records. Their lines 3 then read NOT READY until P4 labels them after R3. Line 3 gates R2 for all collections but the nine.
+
+**Which set should gate:**
+- **R2:** lines 1, 2, 3 (all but the nine), 4, 5 (the four switches expected), 8, 9, 11, 13, 19, 20, 21, 22 READY, and **12 READY or exactly one record** (until the fix). Lines 6, 7, 10, 14, 23 and 24 are information before R2.
+- **R3:** the same, run from R3's checkout, which has the same switches for these lines.
+- **After R3:** lines 3 for the nine, once P4 labels them. Then line 6, once the accounts are labelled. Line 6 READY with `--expect issueDistrictClaim=true` is the check that the claims labelling is done.
 
 ---
 
@@ -56,7 +117,7 @@ Line numbers are R2's unless the line says otherwise. "Read" means I read the co
 - **Load from triggers.** `grades` and `assignments` are the two collections with triggers. Each stamp starts two functions per `grades` record and four per `assignments` record. Every open teacher screen listening to those records is told of each change (`docs/plans/2026-12-10-district-backfill-design.md`, B9 and the cost line).
 - **Time to see a run's effect** before the next one, in normal use.
 
-**On a platform emptied by the purge, the first reason mostly goes.** `grades` holds only the connection check (gap 2). The student collections are empty. Over the break, few teacher screens are open. What is left is teacher content: classes, assignments, keys and settings. (The counts of what is left after the purge come from the same run as gap 2.)
+**On a platform emptied by the purge, the first reason mostly goes.** `grades` holds only the connection check (gap 2). The student collections are empty. Over the break, few teacher screens are open. What is left is teacher content: classes, assignments, keys and settings. On the seeded emulator (gap 2), what was left after the purge was 33 records in 24 collections, 24 of them without a district. The 21 labelling runs, one collection each, finished in seconds. That seed is small; the real platform's teacher content is larger, and `--count-all` gives its counts.
 
 The tool still takes one collection per run (`--collection`, "There is no all"), and the two triggered ones are paced slower by default (25 a batch, 10 s pause: `scripts/lib/districtBackfill.mjs`, `TRIGGERED_PACING`). **A ruling that all the collections may run in one sitting is the owner's**, as an exception to G3 for the emptied platform.
 
