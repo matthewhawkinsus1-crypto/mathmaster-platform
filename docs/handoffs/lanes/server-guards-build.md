@@ -2,7 +2,7 @@
 
 Newest first. Branch `claude/lane-server-guards-build`. Read against main `3c11bfcefb1f`. Orders: the integrator's work order of 21:35 UTC on 2026-12-22, items D3 and D4.
 
-## 2026-12-22, 23:50 UTC: GOOGLE-LINK-PIN-NEEDS-TEACHER is cut; its last full suite is running
+## 2026-12-22, 23:32 UTC: GOOGLE-LINK-PIN-NEEDS-TEACHER is cut; its last full suite is running
 
 **The rule:** linking a Google account to a student who already signs in with a PIN needs the teacher.
 
