@@ -1,0 +1,30 @@
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+index 6c348baa2..0f8fdbeed 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"9186fb2d47b20126","at":"+1,215 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"97ad000d78096af4","at":"+1,212 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
+ ]
+diff --git a/src/components/student/next/studentQuestion.css b/src/components/student/next/studentQuestion.css
+index a34671fc6..8dd51665e 100644
+--- a/src/components/student/next/studentQuestion.css
++++ b/src/components/student/next/studentQuestion.css
+@@ -107,8 +107,6 @@ html[data-question-layout='columns'] .mathmaster-desktop-question-content > .mat
+ html[data-question-layout='columns'] .mathmaster-desktop-action-bar-primary { order: -1; flex-direction: column; align-items: stretch; gap: 8px; margin: 0; }
+ html[data-question-layout='columns'] .mathmaster-desktop-action-bar-tools { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
+ html[data-question-layout='columns'] .mathmaster-desktop-action-bar-tools > button { justify-content: flex-start; border-radius: 9px !important; text-align: left; }
+-/* The large-text accommodation's 120% applies twice to these buttons, 27px, too wide for a column; here it is once. */
+-html[data-question-layout='columns'] .mathmaster-support-large-text .mathmaster-desktop-action-bar-tools > button { font-size: calc(17 * var(--mm-px)); }
+ html[data-question-layout='columns'] .mathmaster-desktop-action-bar-primary > button { width: 100%; max-width: 100%; white-space: normal; }
+ 
+ /* A calculator opens beside the work, over nothing (questionCalculatorPlace.js): it has the left column, and the task is
+@@ -167,7 +165,6 @@ html[data-question-layout='phone'] .mathmaster-assignment-unified-nav.is-collaps
+   border: 1px solid var(--mm-border); border-radius: 10px; background: var(--mm-surface); color: var(--mm-primary-text);
+   font: inherit; font-size: calc(14 * var(--mm-px)); font-weight: 850; cursor: pointer;
+ }
+-.mathmaster-support-large-text .sv-q-dock { font-size: calc(17 * var(--mm-px)); }
+ .sv-q-dock:disabled { color: var(--mm-text-subtle); background: var(--mm-surface-control); cursor: not-allowed; }
+ .sv-q-dock--tools { position: relative; }
+ /* What a tool in the closed sheet is asking for shows on Tools: a dot, and the words for a screen reader. */

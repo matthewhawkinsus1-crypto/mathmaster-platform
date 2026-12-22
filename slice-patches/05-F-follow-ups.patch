@@ -1,0 +1,164 @@
+diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+index c601efcd9..5b0f9700a 100644
+--- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+@@ -1,4 +1,4 @@
+ [
+ {"key":"1840b4ad85507a9e","at":"+55,2","box":"b","what":"Slice 5, the question frame: the two imports and the one folded branch of placeQuestionStage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentQuestionSlot …>{stage}</StudentQuestionSlot> : stage`. NEW_STUDENT_VIEW is false: the build folds it to `stage` and drops the imports (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+-{"key":"6cf7908b7485da4f","at":"+1434,17","box":"b","what":"Slice 5, the question frame: the two imports and one folded branch in the ordinary question's stage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && !staarSectionShown && studentViewOptedIn(user?.id)`, drawn before the teacher's answers and the question. NEW_STUDENT_VIEW is false: the branch folds to the answers alone and both imports drop (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs; staarShell.test.mjs and askMyTeacherAnswersBack.test.mjs pass unchanged"}
++{"key":"bed85565609cb392","at":"+1434,17","box":"b","what":"Slice 5, the question frame: the two imports and one folded branch in the ordinary question's stage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && !staarSectionShown && studentViewOptedIn(user?.id)`, drawn before the teacher's answers and the question. NEW_STUDENT_VIEW is false: the branch folds to the answers alone and both imports drop (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs; staarShell.test.mjs and askMyTeacherAnswersBack.test.mjs pass unchanged"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
+index 9530843b1..8e0ed8dfa 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"55368e16d87f6977","at":"+1,305 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"425953ce3b1bdd38","at":"+1,310 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+index 6fa2b9ed3..6c348baa2 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"00a4fd117cd87c04","at":"+1,206 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"9186fb2d47b20126","at":"+1,215 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
+ ]
+diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
+index a2f483ba8..517cbaeed 100644
+--- a/src/app/student/assignmentWorkspaceView.jsx
++++ b/src/app/student/assignmentWorkspaceView.jsx
+@@ -1440,7 +1440,7 @@ export function createAssignmentWorkspaceView(
+                 previous: () => changeQuestion(previousQuestionEntry.index), next: () => changeQuestion(nextQuestionEntry.index),
+                 collapsed: assignmentNavigationCollapsed, toggleNavigator: toggleAssignmentNavigation, saveText: studentSaveLine || '', studentId: user?.id,
+                 // What only the lesson's header says, which this layout does not draw.
+-                statusOpen: assignmentStatusOpen, dates: renderMemo('dueDateLines', [assignment, lifecycle], () => studentDueDateLines(assignment, lifecycle)),
++                statusOpen: assignmentStatusOpen, late: lifecycle.isLate, dates: renderMemo('dueDateLines', [assignment, lifecycle], () => studentDueDateLines(assignment, lifecycle)),
+                 classroomGrade: !assignmentFeedbackHeld && classroomReceipt && classroomReceiptGrade != null && classroomReceiptStudentVisible ? { grade: classroomReceiptGrade, final: classroomReceiptFinal, current: classroomReceiptCurrent } : null,
+                 dailyClasswork: assignmentHasClasswork ? classworkGradesByAssignment?.[assignment.id] || {} : null,
+               }}
+diff --git a/src/app/student/next/StudentQuestionFrame.jsx b/src/app/student/next/StudentQuestionFrame.jsx
+index 71ac101fe..3d592348a 100644
+--- a/src/app/student/next/StudentQuestionFrame.jsx
++++ b/src/app/student/next/StudentQuestionFrame.jsx
+@@ -18,6 +18,7 @@
+ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+ import { createPortal } from 'react-dom';
+ import { useModalDialog } from '../../../ui/Dialog.jsx';
++import { DUE_WORDS } from '../../../platform/student/studentWords.js';
+ import { revealBelowSticky } from '../../../platform/layout/stickyReveal.js';
+ import { useStudentFullScreen } from '../../../platform/student/nextView/studentFullScreen.js';
+ import { setCalculatorRoom } from './questionCalculatorPlace.js';
+@@ -286,6 +287,9 @@ export default function StudentQuestionFrame({ host, touched }) {
+   const [strip, setStrip] = useState(null);
+   useLayoutEffect(() => { setStrip(document.querySelector('.mathmaster-assignment-unified-top')); }, []);
+ 
++  // Due times are always kept on the screen (the owner's Q191); the rest of the header's lines are in More.
++  const due = (host.late && host.dates?.finalLine) || (host.dates?.dueLine !== DUE_WORDS.noDue && host.dates?.dueLine) || null;
++
+   return (
+     <>
+       {/* The page's heading, for a screen reader: the lesson's header, which held it, is not drawn in this layout. */}
+@@ -293,6 +297,7 @@ export default function StudentQuestionFrame({ host, touched }) {
+         <h1 className="mm-visually-hidden" data-question-heading="">{`${host.title}: ${host.sectionLabel}, question ${host.number} of ${host.count}`}</h1>
+       )}
+       {(layout !== QUESTION_LAYOUT.STACK || full.on) && <HeaderLines host={host} />}
++      {strip && due && (layout !== QUESTION_LAYOUT.STACK || full.on) && createPortal(<span className="sv-q-due" data-question-due="">{due}</span>, strip)}
+       {strip && (layout !== QUESTION_LAYOUT.PHONE || full.on) && createPortal(
+         <>
+           {full.on && host.saveText && <span className="sv-q-saved">{host.saveText}</span>}
+diff --git a/src/components/student/next/studentQuestion.css b/src/components/student/next/studentQuestion.css
+index 327bb557b..a34671fc6 100644
+--- a/src/components/student/next/studentQuestion.css
++++ b/src/components/student/next/studentQuestion.css
+@@ -84,7 +84,10 @@ html[data-question-layout='columns'] .mathmaster-desktop-question-content:not(.s
+ /* The learning goal alone gives the work the top of the column. A student whose own plan gives them language tools keeps
+    those above the work, a press nearer, as today; the page then opens scrolled past them, and the grid is that much
+    taller than the screen, so the tools beside the work do not scroll off with them. */
+-html[data-question-layout='columns'] .mathmaster-desktop-question-content { reading-flow: grid-rows; }
++/* By keyboard as today: the task, the work, then the tools beside it. */
++html[data-question-layout='columns'] .mathmaster-desktop-question-content { reading-flow: grid-columns; }
++/* A question's own heading is centred in a narrower column than today's: it stops short of Open Work View on both sides. */
++html[data-question-layout='columns'] .mathmaster-work-view-surface[data-enlarged='false'] .mathmaster-multipart-heading { padding-inline: var(--mm-work-view-opener-space, 154px); }
+ html[data-question-layout='columns'] .mathmaster-desktop-task-extras:not(:has(.mathmaster-question-support-tray)) { order: 1; margin-top: 10px; }
+ html[data-question-layout='columns'] .mathmaster-question-support-tray--after { order: 2; }
+ html[data-question-layout='columns'] .mathmaster-desktop-question-content:has(> .mathmaster-desktop-task-extras .mathmaster-question-support-tray) { min-height: calc(100dvh - var(--mm-sticky-task-top, 0px) + 72px); }
+@@ -133,6 +136,12 @@ html[data-question-layout='columns']:has([data-reference-sheet='drawer']):not(:h
+ html[data-question-layout='columns']:has([data-reference-sheet='drawer']):not(:has(:is(.mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'], [data-graphing-calculator='docked']))) .mathmaster-desktop-question-content:not(.solver-workspace-active):has(> .mathmaster-desktop-question-anchor.is-collapsed) { grid-template-columns: 0 minmax(0, 1fr) 190px; }
+ html[data-question-layout='columns']:has([data-reference-sheet='drawer']) .mathmaster-desktop-question-content:not(.solver-workspace-active) > .mathmaster-desktop-question-anchor { grid-column: 2; grid-row: auto; position: static; max-height: none; margin-bottom: 12px; }
+ 
++/* The due time (or the last day, once that has passed) is never a press away. On a phone it has the strip's second row. */
++.sv-q-due { box-sizing: border-box; flex: 0 1 auto; min-width: 90px; font-size: calc(13 * var(--mm-px)); font-weight: 600; line-height: 1.3; color: var(--mm-text); }
++html[data-question-layout='columns'] .sv-q-due { flex: 0 0 auto; width: max-content; max-width: 175px; margin-left: auto; }
++html[data-question-layout='phone'] .mathmaster-assignment-unified-top:has(> .sv-q-due) { flex-wrap: wrap; row-gap: 0; }
++html[data-question-layout='phone'] .sv-q-due { order: 9; flex: 1 0 100%; padding: 2px 4px 0; text-align: left; }
++
+ /* ------------------------------------------------------------ A short window: a laptop zoomed to 200% or more, a phone on its side */
+ /* Under 500px the bars would leave the work a quarter of the window, so the places are one press away, behind the
+    strip's way out, as on an upright phone. The other side of COLUMNS_QUERY's height (questionFrameModel.js). */
+diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
+index 409ca5f91..c1182d535 100644
+--- a/tests/browser/newStudentViewQuestion.mjs
++++ b/tests/browser/newStudentViewQuestion.mjs
+@@ -454,6 +454,59 @@ const frame = () => [
+     check(!ended.full && ended.saved === '' && errors.length === 0, 'frame: the button ends it and forgets the choice', JSON.stringify([ended, errors]));
+     await close();
+   }],
++  ['frame: Tab goes from the task to the work to the tools', async () => {
++    await Promise.all([1, 3].map(async (number) => {
++      const { page, close } = await openQuestion(`classwork/${number}`);
++      await page.evaluate(() => [...document.querySelectorAll('button')].find((button) => /^(Hide|Show) task/.test(button.innerText) && button.checkVisibility()).focus());
++      const went = [];
++      for (let press_ = 0; press_ < 14; press_ += 1) {
++        await page.keyboard.press('Tab');
++        went.push(await page.evaluate(() => (document.activeElement.closest('.math-tool-workspace') ? 'work' : document.activeElement.closest('.mathmaster-desktop-action-bar') ? 'tools' : 'other')));
++      }
++      check(went.indexOf('work') === 0 && went.indexOf('tools') > went.lastIndexOf('work'), `frame: Classwork ${number}, Tab reaches the work before the tools`, went.join(' '));
++      await close();
++    }));
++  }],
++  ['frame: the due time', async () => {
++    await Promise.all([['a laptop', LAPTOP], ['a phone', PHONE]].flatMap(([name, device]) => [true, false].map(async (set) => {
++      const { page, errors, close } = await openQuestion('classwork/1', { device, settings: { lesson: set ? { dueAt: '2027-06-01T23:59' } : { dueAt: null, lateDueAt: null }, question: {} } });
++      const seen = await page.evaluate(() => {
++        const due = document.querySelector('[data-question-due]');
++        if (!due) return null;
++        const box = due.getBoundingClientRect();
++        const over = [...due.parentElement.children].filter((part) => part !== due && part.checkVisibility()).some((part) => { const other = part.getBoundingClientRect(); return other.right > box.left + 1 && other.left < box.right - 1 && other.bottom > box.top + 1 && other.top < box.bottom - 1; });
++        return { text: due.innerText, inside: box.left >= 0 && box.right <= window.innerWidth && box.top >= 0 && box.width > 0, over, sideways: document.documentElement.scrollWidth > window.innerWidth };
++      });
++      check(set ? /Due: .*11:59/.test(seen?.text) && seen.inside && !seen.over && !seen.sideways : seen === null, `frame: ${set ? 'the due time is on the screen, outside More' : 'with no due date nothing is said'}, on ${name}`, JSON.stringify(seen));
++      check(errors.length === 0, `frame: the due time (${set ? 'set' : 'none'}) on ${name}, no page error`, errors.join('; '));
++      if (SHOTS && set) await page.screenshot({ path: path.join(SHOTS, `due-${device === PHONE ? 'phone' : 'laptop'}.png`) });
++      await close();
++    })));
++  }],
++  ['frame: the last day for late work', async () => {
++    const { page, close } = await openQuestion('classwork/1', { device: { viewport: { width: 1200, height: 700 } }, settings: { lesson: { dueAt: '2025-01-06T23:59', lateDueAt: '2027-06-01T23:59' }, question: {} } });
++    const seen = await page.evaluate(() => {
++      const due = document.querySelector('[data-question-due]');
++      const row = due?.parentElement;
++      const cut = [...row.querySelectorAll('button')].filter((button) => button.checkVisibility() && [button, ...button.querySelectorAll('*')].some((part) => part.scrollWidth > part.clientWidth + 1 && getComputedStyle(part).overflowX !== 'visible')).map((button) => button.innerText);
++      return due && { text: due.innerText, inside: due.getBoundingClientRect().right <= window.innerWidth, cut };
++    });
++    check(/Late work accepted until: .*11:59/.test(seen?.text) && seen.inside && seen.cut.length === 0, 'frame: after the due time, the last day for late work is on the screen', JSON.stringify(seen));
++    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'due-late.png') });
++    await close();
++  }],
++  ['frame: a long heading', async () => {
++    const { page, close } = await openQuestion('classwork/1');
++    const covers = await page.evaluate(() => {
++      const heading = document.querySelector('.mathmaster-multipart-heading');
++      heading.textContent = 'Find the slope and the y-intercept of the line through both points';
++      const words = document.createRange(); words.selectNodeContents(heading);
++      const button = document.querySelector('.mathmaster-work-view-opener').getBoundingClientRect();
++      return [...words.getClientRects()].some((line) => line.right > button.left && line.left < button.right && line.bottom > button.top && line.top < button.bottom);
++    });
++    check(!covers, 'frame: Open Work View does not cover a long heading');
++    await close();
++  }],
+   ['frame: the question opens in view', async () => {
+     await Promise.all([3, 7, 8].map(async (number) => {
+       const { page, close } = await openQuestion(`classwork/${number}`);

@@ -1,22 +1,21 @@
 diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-index 797c26074..50281958d 100644
+index 0853068fb..c601efcd9 100644
 --- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 @@ -1,4 +1,4 @@
  [
--{"key":"0a2b33f0c8139c25","at":"+817,17","box":"b","what":"Slice 5, the question frame: the two imports and the one folded branch of placeQuestionStage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentQuestionSlot …>{stage}</StudentQuestionSlot> : stage`. NEW_STUDENT_VIEW is false: the build folds it to `stage` and drops the imports (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
--{"key":"1840b4ad85507a9e","at":"+55,2","box":"b","what":"Slice 5, the question frame: the two imports and the one folded branch of placeQuestionStage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentQuestionSlot …>{stage}</StudentQuestionSlot> : stage`. NEW_STUDENT_VIEW is false: the build folds it to `stage` and drops the imports (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
-+{"key":"1840b4ad85507a9e","at":"+55,2","box":"b","what":"Slice 5, the question frame: the two imports and the one folded branch of placeQuestionStage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentQuestionSlot …>{stage}</StudentQuestionSlot> : stage`. NEW_STUDENT_VIEW is false: the build folds it to `stage` and drops the imports (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
-+{"key":"c7d36f0319f6e455","at":"+817,17","box":"b","what":"Slice 5, the question frame: the two imports and the one folded branch of placeQuestionStage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentQuestionSlot …>{stage}</StudentQuestionSlot> : stage`. NEW_STUDENT_VIEW is false: the build folds it to `stage` and drops the imports (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
+ {"key":"1840b4ad85507a9e","at":"+55,2","box":"b","what":"Slice 5, the question frame: the two imports and the one folded branch of placeQuestionStage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentQuestionSlot …>{stage}</StudentQuestionSlot> : stage`. NEW_STUDENT_VIEW is false: the build folds it to `stage` and drops the imports (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+-{"key":"37b23e06f32a82f5","at":"+1434,17","box":"b","what":"Slice 5, the question frame: the two imports and one folded branch in the ordinary question's stage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && !staarSectionShown && studentViewOptedIn(user?.id)`, drawn before the teacher's answers and the question. NEW_STUDENT_VIEW is false: the branch folds to the answers alone and both imports drop (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs; staarShell.test.mjs and askMyTeacherAnswersBack.test.mjs pass unchanged"}
++{"key":"6cf7908b7485da4f","at":"+1434,17","box":"b","what":"Slice 5, the question frame: the two imports and one folded branch in the ordinary question's stage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && !staarSectionShown && studentViewOptedIn(user?.id)`, drawn before the teacher's answers and the question. NEW_STUDENT_VIEW is false: the branch folds to the answers alone and both imports drop (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs; staarShell.test.mjs and askMyTeacherAnswersBack.test.mjs pass unchanged"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
-index f95a5c941..c7d529b59 100644
+index b6652786b..65202dfe0 100644
 --- a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
 @@ -1,3 +1,3 @@
  [
--{"key":"62df0ff3fe058798","at":"+1,288 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
-+{"key":"46e1a41c9b6df569","at":"+1,274 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
+-{"key":"ee20f28f7e492d35","at":"+1,319 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"bc7a049e8766578e","at":"+1,305 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
 index 824aac192..936e6445f 100644
@@ -28,31 +27,31 @@ index 824aac192..936e6445f 100644
 +{"key":"b792af1dbc929894","at":"+1,186 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
  ]
 diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
-index a3a80a1cc..2efad97af 100644
+index d72c96cab..a2f483ba8 100644
 --- a/src/app/student/assignmentWorkspaceView.jsx
 +++ b/src/app/student/assignmentWorkspaceView.jsx
-@@ -821,7 +821,7 @@ export function createAssignmentWorkspaceView(
-         title: assignment.title, sectionLabel: currentSectionMeta.label, number: currentSectionQuestionNumber, count: currentSectionQuestionCount,
-         backLabel: studentAssignmentBackLabel, leave: leaveAssignment, hasPrevious: Boolean(previousQuestionEntry), hasNext: Boolean(nextQuestionEntry),
-         previous: () => changeQuestion(previousQuestionEntry.index), next: () => changeQuestion(nextQuestionEntry.index),
--        collapsed: assignmentNavigationCollapsed, toggleNavigator: toggleAssignmentNavigation, saveText: studentSaveLine || '',
-+        collapsed: assignmentNavigationCollapsed, toggleNavigator: toggleAssignmentNavigation, saveText: studentSaveLine || '', studentId: user?.id,
-         // What only the lesson's header says, which this layout does not draw.
-         statusOpen: assignmentStatusOpen, dates: renderMemo('dueDateLines', [assignment, lifecycle], () => studentDueDateLines(assignment, lifecycle)),
-         classroomGrade: !assignmentFeedbackHeld && classroomReceipt && classroomReceiptGrade != null && classroomReceiptStudentVisible ? { grade: classroomReceiptGrade, final: classroomReceiptFinal, current: classroomReceiptCurrent } : null,
+@@ -1438,7 +1438,7 @@ export function createAssignmentWorkspaceView(
+                 title: assignment.title, sectionLabel: currentSectionMeta.label, number: currentSectionQuestionNumber, count: currentSectionQuestionCount,
+                 backLabel: studentAssignmentBackLabel, leave: leaveAssignment, hasPrevious: Boolean(previousQuestionEntry), hasNext: Boolean(nextQuestionEntry),
+                 previous: () => changeQuestion(previousQuestionEntry.index), next: () => changeQuestion(nextQuestionEntry.index),
+-                collapsed: assignmentNavigationCollapsed, toggleNavigator: toggleAssignmentNavigation, saveText: studentSaveLine || '',
++                collapsed: assignmentNavigationCollapsed, toggleNavigator: toggleAssignmentNavigation, saveText: studentSaveLine || '', studentId: user?.id,
+                 // What only the lesson's header says, which this layout does not draw.
+                 statusOpen: assignmentStatusOpen, dates: renderMemo('dueDateLines', [assignment, lifecycle], () => studentDueDateLines(assignment, lifecycle)),
+                 classroomGrade: !assignmentFeedbackHeld && classroomReceipt && classroomReceiptGrade != null && classroomReceiptStudentVisible ? { grade: classroomReceiptGrade, final: classroomReceiptFinal, current: classroomReceiptCurrent } : null,
 diff --git a/src/app/student/next/StudentQuestionFrame.jsx b/src/app/student/next/StudentQuestionFrame.jsx
-index a707b79c4..7422c4ca1 100644
+index e80668599..e05e48d08 100644
 --- a/src/app/student/next/StudentQuestionFrame.jsx
 +++ b/src/app/student/next/StudentQuestionFrame.jsx
-@@ -18,6 +18,7 @@
- import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+@@ -19,6 +19,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSy
  import { createPortal } from 'react-dom';
  import { useModalDialog } from '../../../ui/Dialog.jsx';
+ import { revealBelowSticky } from '../../../platform/layout/stickyReveal.js';
 +import { useStudentFullScreen } from '../../../platform/student/nextView/studentFullScreen.js';
  import { setCalculatorRoom } from './questionCalculatorPlace.js';
  import { setQuestionFrame, useQuestionFrame } from './questionFrameStore.js';
  import { COLUMNS_QUERY, PHONE_QUERY, QUESTION_LAYOUT, questionLayout, questionUp, toolPressClosesSheet } from './questionFrameModel.js';
-@@ -49,32 +50,31 @@ const Icon = ({ name }) => (
+@@ -50,32 +51,31 @@ const Icon = ({ name }) => (
   * browser that has no full screen for a page (an iPhone), or that refuses it,
   * still gives the question the whole window, and the same button leaves it: a
   * button that went away when pressed would drop the student's focus. Escape
@@ -104,7 +103,7 @@ index a707b79c4..7422c4ca1 100644
        <Icon name="full" /> {full.on ? 'Exit full screen' : 'Full screen'}
      </button>
    );
-@@ -171,7 +171,7 @@ export default function StudentQuestionFrame({ host }) {
+@@ -187,7 +187,7 @@ export default function StudentQuestionFrame({ host, touched }) {
    const columns = useMedia(COLUMNS_QUERY);
    const phone = useMedia(PHONE_QUERY);
    const layout = questionLayout({ columns, phone });
@@ -113,7 +112,7 @@ index a707b79c4..7422c4ca1 100644
    const { on, toggle } = full;
    const latest = useRef(host);
    useLayoutEffect(() => { latest.current = host; });
-@@ -255,20 +255,6 @@ export default function StudentQuestionFrame({ host }) {
+@@ -286,20 +286,6 @@ export default function StudentQuestionFrame({ host, touched }) {
    const [strip, setStrip] = useState(null);
    useLayoutEffect(() => { setStrip(document.querySelector('.mathmaster-assignment-unified-top')); }, []);
  
@@ -151,12 +150,12 @@ index da76b8885..563828f72 100644
  
  /* ------------------------------------------------------------ Columns (mock-up 04) */
 diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
-index 850b510f3..52e7b71e8 100644
+index 799b611e4..d0c569539 100644
 --- a/tests/browser/newStudentViewQuestion.mjs
 +++ b/tests/browser/newStudentViewQuestion.mjs
-@@ -406,6 +406,33 @@ const frame = () => [
-     check(seen.layout === 'columns' && !seen.strip && seen.beside && errors.length === 0, 'frame: a screen with no strip of its own keeps the frame, and its calculator is beside the work', JSON.stringify([seen, errors]));
-     await close();
+@@ -427,6 +427,33 @@ const frame = () => [
+       await close();
+     }));
    }],
 +  ['frame: full screen is remembered', async () => {
 +    // One saved choice for the whole view (studentFullScreen.js): closing a question ends full screen and keeps it.
@@ -188,7 +187,7 @@ index 850b510f3..52e7b71e8 100644
    ['frame: the question opens in view', async () => {
      await Promise.all([3, 7, 8].map(async (number) => {
        const { page, close } = await openQuestion(`classwork/${number}`);
-@@ -425,7 +452,7 @@ const frame = () => [
+@@ -446,7 +473,7 @@ const frame = () => [
      check(ways.length === 1 && /sv-up/.test(ways[0]), 'frame: at the top of the page the one way out is the top bar\'s', ways.join());
      await page.evaluate(() => window.scrollTo(0, 400)); await page.waitForTimeout(400);
      ways = await visibleWaysOut(page);

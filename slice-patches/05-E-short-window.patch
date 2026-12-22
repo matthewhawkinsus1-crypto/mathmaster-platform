@@ -1,39 +1,39 @@
 diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
-index f95a5c941..7b6f9c4da 100644
+index 65202dfe0..9530843b1 100644
 --- a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
 @@ -1,3 +1,3 @@
  [
--{"key":"62df0ff3fe058798","at":"+1,288 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
-+{"key":"3fb86815ab4dac97","at":"+1,288 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
+-{"key":"bc7a049e8766578e","at":"+1,305 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"55368e16d87f6977","at":"+1,305 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
-index 824aac192..640fd8534 100644
+index 936e6445f..6fa2b9ed3 100644
 --- a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
 +++ b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
 @@ -1,3 +1,3 @@
  [
--{"key":"e78b2441f373d5d7","at":"+1,185 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
-+{"key":"a050d8bd63f00e11","at":"+1,205 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
+-{"key":"b792af1dbc929894","at":"+1,186 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"00a4fd117cd87c04","at":"+1,206 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
  ]
 diff --git a/src/app/student/next/StudentQuestionFrame.jsx b/src/app/student/next/StudentQuestionFrame.jsx
-index a707b79c4..a31161879 100644
+index e05e48d08..71ac101fe 100644
 --- a/src/app/student/next/StudentQuestionFrame.jsx
 +++ b/src/app/student/next/StudentQuestionFrame.jsx
-@@ -75,7 +75,7 @@ function FullScreenButton({ full, className = '', onPressed = null }) {
+@@ -76,7 +76,7 @@ function FullScreenButton({ full, className = '', onPressed = null }) {
    if (!full) return null;
    return (
-     <button type="button" className={`sv-q-full ${className}`.trim()} data-question-full-screen={full.on ? 'on' : 'off'} onClick={() => { onPressed?.(); full.toggle(); }}>
+     <button type="button" className={`sv-q-full ${className}`.trim()} data-student-full-screen="" data-question-full-screen={full.on ? 'on' : 'off'} onClick={() => { onPressed?.(); full.toggle(); }}>
 -      <Icon name="full" /> {full.on ? 'Exit full screen' : 'Full screen'}
 +      <Icon name="full" /> <span>{full.on ? 'Exit full screen' : 'Full screen'}</span>
      </button>
    );
  }
 diff --git a/src/components/student/next/studentQuestion.css b/src/components/student/next/studentQuestion.css
-index da76b8885..3f7e2b156 100644
+index 563828f72..327bb557b 100644
 --- a/src/components/student/next/studentQuestion.css
 +++ b/src/components/student/next/studentQuestion.css
-@@ -126,6 +126,26 @@ html[data-question-full] :is(.sv-rail, .sv-top, .sv-bar, .mm-identity-bar) { dis
+@@ -127,6 +127,26 @@ html[data-question-full] :is(.sv-rail, .sv-top, .sv-bar, .mm-identity-bar) { dis
  html[data-question-full][data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) { grid-template-columns: minmax(0, 1fr); }
  html[data-question-full][data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) > [data-authenticated-student-shell] { grid-column: 1; }
  
@@ -61,10 +61,10 @@ index da76b8885..3f7e2b156 100644
  /* The places are one press away, behind the strip's way out; the question's own bar is the bottom of the screen. */
  html[data-question-layout='phone'] :is(.sv-top, .sv-bar) { display: none !important; }
 diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
-index f14b3c5cd..449bc290a 100644
+index d0c569539..409ca5f91 100644
 --- a/tests/browser/newStudentViewQuestion.mjs
 +++ b/tests/browser/newStudentViewQuestion.mjs
-@@ -499,6 +499,47 @@ const frame = () => [
+@@ -547,6 +547,47 @@ const frame = () => [
      check(errors.length === 0, 'frame: the phone, no page error', errors.join('; '));
      await close();
    }],

@@ -55,7 +55,7 @@ unless a row says otherwise. To see one, add what the last column says to the tr
 | Exit ticket time and its close | Held | yes | `dol/1` with `p3StartMin=60&p3EndMin=9`; `p3Over=1` |
 | Recovery doors | Held (the closed section's tab) | the door shows; the second try itself is its own screen | `recovery=doors`, `studentId=910982`, `a-section-doors/practice/1` |
 | Draft and save status, offline | Held; a warning that work is not saved stays at the bottom of a laptop's window (today it can be below it) | a refused save, yes; offline, no | the check sets it |
-| Due dates, Google Classroom's grade, daily classwork | Moved: in the strip's More panel | yes, but not Classroom's grade | More |
+| Due dates, Google Classroom's grade, daily classwork | Moved: in the strip's More panel; the due time also in the strip itself (05-F) | yes; Classroom's grade by a platform test only | More |
 | Late, closed, reopened and Live Challenge notices | Moved: the strip's button names the most urgent | the Warm-Up's, yes; the others, no | |
 | Drawn work as an answer | Not this lane's: a new way to answer, with its own storage and marking. The frame would hold it as it holds the nine | | |
 | Raise a hand, ask my teacher | Held (More) | no | |
@@ -94,10 +94,10 @@ unless a row says otherwise. To see one, add what the last column says to the tr
 7. **Where the keyboard starts after the worked example closes**, on work that takes no typing (Graph a line, Step by
    step). It goes to Hint, by a written rule in `yourTurnFocus.js`, in both views. *Recommendation:* the heading of the
    work instead. That file is shared, and the change would be seen today, so it is not this lane's to make.
-8. **The due time on an open question.** The mock-ups' strip has no due date, so in this layout it is in the strip's More, a
-   press away, for every student. Q191 says due times are always kept (raised by the accessibility fixes lane).
-   *Recommendation:* a short due time in the strip on a laptop and a tablet, for every student; on an upright phone it
-   stays in More. Not built: it changes the approved strip.
+8. **The due time on an open question** is in the strip, on a laptop and a phone, wherever one is set; once it has passed,
+   the last day for late work (the lead's ruling, 2026-12-22, from Q191: due times are always kept). The mock-ups' strip
+   has none, so it is a **departure for you to see**. Built as 05-F.
+   ![The due time on a laptop and a phone](student-view-question-frame-due.jpg)
 
 ## Known gaps, until 05-D
 
