@@ -1,0 +1,6 @@
+[
+{"key":"1dc8bac2efff78d5","at":"+514","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
+{"key":"24a4760115effc83","at":"+509","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
+{"key":"40da97ccd7b3d8a0","at":"+507","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
+{"key":"53d2797ef1267d34","at":"+75","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."}
+]
