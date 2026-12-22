@@ -47,10 +47,10 @@ index 000000000..6cfcd2f12
 +]
 diff --git a/docs/plans/switch-ledger/notes/number-box-accepts-own-unit.md b/docs/plans/switch-ledger/notes/number-box-accepts-own-unit.md
 new file mode 100644
-index 000000000..4a7655973
+index 000000000..2c006a564
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/number-box-accepts-own-unit.md
-@@ -0,0 +1,116 @@
+@@ -0,0 +1,118 @@
 +# Number boxes: the boxes of NUMBER-BOX-ACCEPTS-OWN-UNIT
 +
 +The owner's answer Q154 (22 December 2026): **a number box accepts the number followed by that question's own unit, that unit only.** The rule changes in `functions/shared/fieldUnits.mjs` and the new `functions/shared/fieldUnitReading.mjs`, box **(a)**. Three files only load the new one. It is grading code; the integrator gave the go-ahead in writing.
@@ -109,13 +109,15 @@ index 000000000..4a7655973
 +| Label | Main takes, and now does not | Now takes |
 +| --- | --- | --- |
 +| "Number of miles per hour", "Number of miles an hour", "Number of meters per second" | `60 miles`, `9 meters` | `60 miles per hour`, `9 meters per second` |
-+| "Number of units²", "Number of units³" | `4 units` | `4 square units`, `4 cubic units` |
-+| "Number of square feet", "Number of square units" | `4 squares` | `4 square feet`, `4 square units` |
++| A length squared or cubed, as ² or in words: "Number of units²", "Number of inches squared", "Number of meters cubed" | `4 units`, `4 inches`, `4 meters` | `4 square units`, `4 square inches`, `4 cubic meters` |
++| "Number of square feet", "Number of square units" and the other square lengths | `4 squares` | `4 square feet`, `4 square units` |
++| "Number of person hours" | `4 people` | `4 person hours` |
 +
-+I found these by reading 6,930 made-up labels both ways: 55 things to count, 6 beginnings, 21 endings. **Nothing else takes less than it did.** "Number of students per bus" still takes `30 students`, as do tickets per hour, pages per day, books per shelf, cookies per batch, points per game, seats per row and miles per gallon.
++I found these by reading 6,930 made-up labels both ways: 55 things to count, 6 beginnings, 21 endings. **Nothing else I tried takes less.** "Number of students per bus" still takes `30 students`, as do tickets per hour, pages per day, books per shelf, cookies per batch, points per game, seats per row and miles per gallon.
 +
 +## Limits
 +
++- When the label also shows the unit in brackets, main's reading stays beside it: "Number of miles per hour (mph)" still takes `60 miles`.
 +- "square yards" and the others not in the table of units take the full words only, not "sq yd".
 +- A describing word before a unit is passed over: "How many metric tons?" takes `4 tons`, "school days" takes `4 days`, "leap years" takes `4 years`.
 +- "How many mg?", "How many miles per gallon?" and "How many students per bus?" take the number alone, as on main.
@@ -534,10 +536,10 @@ index 2e6df32d3..2021a6ca8 100644
  import { buildPathRecapEntry, buildPathSessionRecap } from '../../../functions/shared/pathSessionRecap.mjs';
 diff --git a/tests/platform/numberBoxOwnUnit.test.mjs b/tests/platform/numberBoxOwnUnit.test.mjs
 new file mode 100644
-index 000000000..80fde39fe
+index 000000000..6302d2aa9
 --- /dev/null
 +++ b/tests/platform/numberBoxOwnUnit.test.mjs
-@@ -0,0 +1,252 @@
+@@ -0,0 +1,254 @@
 +/*
 + * A NUMBER BOX TAKES THE NUMBER FOLLOWED BY ITS OWN UNIT, AND NO OTHER (the
 + * owner, Q154, 2026-12-22).
@@ -784,6 +786,8 @@ index 000000000..80fde39fe
 +    await marks(box(label, 30), `31 ${unit}`, false);
 +    await marks(box(label, 30), `30 ${label.split(' ').at(-1)}`, false);
 +  }
++  // The word main reads gives way only to a longer unit that CONTAINS it.
++  for (const word of ['students', 'tickets']) await marks(box('Number of student tickets', 30), `30 ${word}`, true);
 +  for (const [label, unit, part] of [['Number of miles an hour', 'miles per hour', 'miles'], ['Number of meters per second', 'meters per second', 'meters'], ['Number of units³', 'cubic units', 'units']]) {
 +    assert.deepEqual(fieldUnits({ label }), [unit], label);
 +    await marks(box(label, 30), `30 ${unit}`, true);

@@ -87,6 +87,11 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-22 21:10 UTC: the unit patch's code is confirmed by the audit.** It read `1485c3d1…`: take it as it is.
+  - The note was wrong to say nothing else takes less than on main. Its table now has every kind the audit named: a length squared or cubed, all the square lengths, and "person hours". One test line now holds the condition that no test held.
+  - New file `e0b90910…`: the note and that test line only, no product code. This is the last cut unless a suite goes red.
+  - The full suite is running on the same product code (`1f00198e6`).
+
 - **2026-12-22 20:56 UTC: what "after slice 1b" means for Live Challenge.** Only that both change `functions/testCycleFunctions.js`, so the one that merges second re-cuts if the lines move. The record file it shares with the integrator's careful clock is `docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json`, new in both.
   - The worked-example guard patch waits for the lead's word.
 
