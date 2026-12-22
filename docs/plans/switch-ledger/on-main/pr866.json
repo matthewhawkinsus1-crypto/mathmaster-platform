@@ -1,0 +1,396 @@
+{
+ "about": "ON MAIN SINCE 2026-12-21. The box of every hunk pull request #866 changed (merged as ce4c0e42b, its head 9869dba03), against the main it was merged into (f95d1ea51): its 55 entries still in the live records on main at 68a1347a1, moved here byte for byte on 2026-12-22. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "9869dba03",
+ "base": "f95d1ea51",
+ "files": {
+  "functions/gradingFunctions.js": [
+   {
+    "key": "fd34caf1798b845b",
+    "at": "+3477,68",
+    "box": "b",
+    "what": "listClassTechniqueStages, the one new server function the owner approved for this design: it asks a signed-out caller to sign in, and with the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped) off it refuses every other caller with failed-precondition, before it reads anything (calculatorTechniqueClassStages.test.mjs; districtWrappedGrading.test.mjs, wrapped and off; the callable isolation table, refusedToAll); on, it counts per stage for the caller's class, asking rosterMembership.mjs for the class's students, and writes nothing"
+   }
+  ],
+  "functions/shared/attemptPolicy.mjs": [
+   {
+    "key": "38d97980a5b4ba53",
+    "at": "+2,2",
+    "box": "b",
+    "what": "the imports of the switch and G9's bounded keeper, used only inside the two switched lines below, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): dropped from the build while off"
+   },
+   {
+    "key": "67aaae9491020b3e",
+    "at": "+344",
+    "box": "c",
+    "what": "`return {` becomes `const normalized = {` so a switched line can follow it: the same object is returned, and the build's output is byte for byte main's"
+   },
+   {
+    "key": "6a88bbbe068eb105",
+    "at": "+400,5",
+    "box": "b",
+    "what": "G9's bounded evidence kept when a stored record is read again, only `if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES))`, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): off, the field is dropped like any field not named, and the stored attempt is byte for byte today's; calculatorTechniqueAnswerChoicesOff.test.mjs"
+   },
+   {
+    "key": "a8fc312e83407302",
+    "at": "+652,2",
+    "box": "b",
+    "what": "G9's bounded evidence kept when an attempt is recorded, only `if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) && supportUsage)`, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): off, the stored attempt is byte for byte today's, through the attempt policy and the server's ingestion; calculatorTechniqueAnswerChoicesOff.test.mjs"
+   }
+  ],
+  "functions/shared/calculatorTechniques/catalog.mjs": [
+   {
+    "key": "064b4578da504610",
+    "at": "+1,113 (added)",
+    "box": "b",
+    "what": "the technique catalog (G1 only, Algebra I), used only by technique code behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped); calculatorTechniqueGrader.test.mjs"
+   }
+  ],
+  "functions/shared/calculatorTechniques/classStageCounts.mjs": [
+   {
+    "key": "5803f69d3fbce6c8",
+    "at": "+1,93 (added)",
+    "box": "b",
+    "what": "the counting behind listClassTechniqueStages, loaded only by that function after its CALCULATOR_TECHNIQUES check (off as shipped, so never loaded): counts per stage from server-graded records, no student id, name or answer; calculatorTechniqueClassStages.test.mjs"
+   }
+  ],
+  "functions/shared/calculatorTechniques/solveByGraphingEachSide.mjs": [
+   {
+    "key": "e353484def5be280",
+    "at": "+1,232 (added)",
+    "box": "b",
+    "what": "G1's stage rules, used only by technique code behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped); calculatorTechniqueGrader.test.mjs"
+   }
+  ],
+  "functions/shared/calculatorTechniques/techniqueRecord.mjs": [
+   {
+    "key": "15fa1fe0c308b0e6",
+    "at": "+1,260 (added)",
+    "box": "b",
+    "what": "the technique record's shape and bounds (state and named actions only), used only by technique code behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): in no build while off; calculatorTechniqueRecord.test.mjs"
+   }
+  ],
+  "functions/shared/calculatorTechniques/testTheAnswerChoices.mjs": [
+   {
+    "key": "b7191f2c42c524ae",
+    "at": "+1,113 (added)",
+    "box": "b",
+    "what": "G9, test the answer choices (new, pure), loaded only by the switched lines in attemptPolicy.mjs and QuestionEngine.jsx, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): in no chunk while off; calculatorTechniqueAnswerChoices.test.mjs"
+   }
+  ],
+  "functions/shared/learningDesignSwitches.mjs": [
+   {
+    "key": "cca3aee16d8de08e",
+    "at": "+1,43 (added)",
+    "box": "b",
+    "what": "the switch itself, the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped), and isCalculatorTechniqueItem; the build's define equals it; calculatorTechniqueSwitch.test.mjs"
+   }
+  ],
+  "functions/shared/rosterMembership.mjs": [
+   {
+    "key": "8ff8243dc32c6b81",
+    "at": "+32,10",
+    "box": "b",
+    "what": "studentsOfClassFilter: how a query of the student records asks for a class's students (today classId ==, in shape B classIds array-contains), as singleClassGuard.test.mjs asks new code to; loaded by nothing but listClassTechniqueStages, after its switch check (CALCULATOR_TECHNIQUES, off as shipped). calculatorTechniqueClassStages.test.mjs"
+   }
+  ],
+  "functions/shared/serverGrading/declarations/calculatorTechnique.mjs": [
+   {
+    "key": "4c4d1d71bdabaae9",
+    "at": "+1,43 (added)",
+    "box": "b",
+    "what": "the tool's grading declaration, built on first call; called only inside the switched branch of gradingManifest.mjs, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped); calculatorTechniqueRegistration.test.mjs"
+   }
+  ],
+  "functions/shared/serverGrading/gradingManifest.mjs": [
+   {
+    "key": "3f8591b6a16239d9",
+    "at": "+100,4",
+    "box": "b",
+    "what": "registers the calculatorTechnique tool only when the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped) is on, by `(globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)`: off, the build folds it away and node and the server read the constant, so the tool is in no registry; calculatorTechniqueSwitch.test.mjs ('registered nowhere'), calculatorTechniqueRegistration.test.mjs (on)"
+   },
+   {
+    "key": "c994034a7bd557db",
+    "at": "+65,2",
+    "box": "b",
+    "what": "registers the calculatorTechnique tool only when the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped) is on, by `(globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)`: off, the build folds it away and node and the server read the constant, so the tool is in no registry; calculatorTechniqueSwitch.test.mjs ('registered nowhere'), calculatorTechniqueRegistration.test.mjs (on)"
+   }
+  ],
+  "functions/shared/serverGrading/toolGraders.mjs": [
+   {
+    "key": "a940cbbedca4e708",
+    "at": "+48,2",
+    "box": "b",
+    "what": "registers the calculatorTechnique tool only when the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped) is on, by `(globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)`: off, the build folds it away and node and the server read the constant, so the tool is in no registry; calculatorTechniqueSwitch.test.mjs ('registered nowhere'), calculatorTechniqueRegistration.test.mjs (on)"
+   },
+   {
+    "key": "f3f79cdc2d6c0b59",
+    "at": "+93,2",
+    "box": "b",
+    "what": "registers the calculatorTechnique tool only when the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped) is on, by `(globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)`: off, the build folds it away and node and the server read the constant, so the tool is in no registry; calculatorTechniqueSwitch.test.mjs ('registered nowhere'), calculatorTechniqueRegistration.test.mjs (on)"
+   }
+  ],
+  "functions/shared/serverGrading/tools/calculatorTechnique.mjs": [
+   {
+    "key": "d70cff39c7cc55a2",
+    "at": "+1,59 (added)",
+    "box": "b",
+    "what": "the tool's shared grader, built on first call, and ungraded 'calculator-techniques-off' while off; called only inside the switched branch of toolGraders.mjs, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped); calculatorTechniqueGraderOff.test.mjs, calculatorTechniqueGrader.test.mjs"
+   }
+  ],
+  "functions/shared/submissionIngestion.mjs": [
+   {
+    "key": "48600e910bb6741b",
+    "at": "+661,11",
+    "box": "b",
+    "what": "the switch's OFF state on the server, the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): a submission of a calculator technique item is held for the teacher ('calculator-techniques-off') instead of taking the browser's claim. It acts only on an item naming the technique (toolId/type calculatorTechnique, or a calculatorTechnique block): none exists on main and the tool schema refuses one while off; every other question is ingested as before. A build folds the line away. calculatorTechniqueSwitch.test.mjs ('held for the teacher', 'ingested exactly as before')"
+   },
+   {
+    "key": "5b108acc3f6e1c57",
+    "at": "+90",
+    "box": "b",
+    "what": "imports for the off-state refusal below, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped); calculatorTechniqueSwitch.test.mjs"
+   }
+  ],
+  "src/QuestionEngine.jsx": [
+   {
+    "key": "10fb74536e334ec3",
+    "at": "+170,8",
+    "box": "b",
+    "what": "G9's evidence helper and its two imports, called only inside the switched expression of attemptSupportUsage, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): the build drops the helper and the imports, and the first load is byte for byte main's (slice-patches/README.md); calculatorTechniqueAnswerChoicesOff.test.mjs"
+   },
+   {
+    "key": "8e6c9a92574741d3",
+    "at": "+1462,9",
+    "box": "b",
+    "what": "G9's evidence added to the attempt's support usage only when globalThis.__CALCULATOR_TECHNIQUES__ && calculatorUsed && graphingCalculatorOffered, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): off, the expression folds to `supportUsage` alone and the submitted envelope is today's; tests/browser/calculatorTechniqueAnswerChoices.mjs (on)"
+   }
+  ],
+  "src/app/teacher/gradebookTabView.jsx": [
+   {
+    "key": "34e8b77bb1a73793",
+    "at": "+28",
+    "box": "b",
+    "what": "the class view of calculator technique stages under the worked examples, only when globalThis.__CALCULATOR_TECHNIQUES__ (the build's CALCULATOR_TECHNIQUES, off as shipped) is on: off, the panel is null, this import is unused and dropped, and the chunk is byte for byte main's"
+   },
+   {
+    "key": "c022659c46886632",
+    "at": "+243,4",
+    "box": "b",
+    "what": "the class view of calculator technique stages under the worked examples, drawn where the student's view draws nothing (no student chosen), only when globalThis.__CALCULATOR_TECHNIQUES__ (the build's CALCULATOR_TECHNIQUES, off as shipped) is on: off, the build folds the condition to the student's view alone and the chunk is byte for byte main's"
+   },
+   {
+    "key": "ca7f46fe95245da7",
+    "at": "+39,9",
+    "box": "b",
+    "what": "the class view of calculator technique stages: the lazy panel, only when globalThis.__CALCULATOR_TECHNIQUES__ (the build's CALCULATOR_TECHNIQUES, off as shipped) is on; off it is null and the panel's code is in no chunk. Here, not in teacherPanels.js, whose every member the workspace fetches ahead"
+   }
+  ],
+  "src/components/assessment/GraphingCalculatorPanel.jsx": [
+   {
+    "key": "421a7583009d56ec",
+    "at": "+932",
+    "box": "b",
+    "what": "a technique bus call inside `if (globalThis.__CALCULATOR_TECHNIQUES__)`, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): folded out of the build, the panel's chunk byte-identical to main's (slice-patches/README.md); calculatorTechniqueObserver.test.mjs"
+   },
+   {
+    "key": "5637e4087cc426b4",
+    "at": "+949",
+    "box": "b",
+    "what": "a technique bus call inside `if (globalThis.__CALCULATOR_TECHNIQUES__)`, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): folded out of the build, the panel's chunk byte-identical to main's (slice-patches/README.md); calculatorTechniqueObserver.test.mjs"
+   },
+   {
+    "key": "581ae6c80e4337b6",
+    "at": "+861",
+    "box": "b",
+    "what": "a technique bus call inside `if (globalThis.__CALCULATOR_TECHNIQUES__)`, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): folded out of the build, the panel's chunk byte-identical to main's (slice-patches/README.md); calculatorTechniqueObserver.test.mjs"
+   },
+   {
+    "key": "58555a7bbb1f051a",
+    "at": "+27,4",
+    "box": "b",
+    "what": "a technique bus call inside `if (globalThis.__CALCULATOR_TECHNIQUES__)`, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): folded out of the build, the panel's chunk byte-identical to main's (slice-patches/README.md); calculatorTechniqueObserver.test.mjs"
+   },
+   {
+    "key": "7a6745b960e6eb2a",
+    "at": "+1647,3",
+    "box": "b",
+    "what": "a technique bus call inside `if (globalThis.__CALCULATOR_TECHNIQUES__)`, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): folded out of the build, the panel's chunk byte-identical to main's (slice-patches/README.md); calculatorTechniqueObserver.test.mjs"
+   },
+   {
+    "key": "9954e402599695d5",
+    "at": "+396,4",
+    "box": "b",
+    "what": "a technique bus call inside `if (globalThis.__CALCULATOR_TECHNIQUES__)`, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): folded out of the build, the panel's chunk byte-identical to main's (slice-patches/README.md); calculatorTechniqueObserver.test.mjs"
+   },
+   {
+    "key": "b2ea94f9710a057d",
+    "at": "+1614,2",
+    "box": "b",
+    "what": "a technique bus call inside `if (globalThis.__CALCULATOR_TECHNIQUES__)`, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): folded out of the build, the panel's chunk byte-identical to main's (slice-patches/README.md); calculatorTechniqueObserver.test.mjs"
+   },
+   {
+    "key": "bb8732a48db6b98d",
+    "at": "+840,2",
+    "box": "b",
+    "what": "a technique bus call inside `if (globalThis.__CALCULATOR_TECHNIQUES__)`, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): folded out of the build, the panel's chunk byte-identical to main's (slice-patches/README.md); calculatorTechniqueObserver.test.mjs"
+   },
+   {
+    "key": "ed5951eff9393a7a",
+    "at": "+346,3",
+    "box": "b",
+    "what": "a technique bus call inside `if (globalThis.__CALCULATOR_TECHNIQUES__)`, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): folded out of the build, the panel's chunk byte-identical to main's (slice-patches/README.md); calculatorTechniqueObserver.test.mjs"
+   }
+  ],
+  "src/components/teacher/ClassTechniqueStages.jsx": [
+   {
+    "key": "0447b9d5087f34cf",
+    "at": "+1,94 (added)",
+    "box": "b",
+    "what": "the teacher's class view of calculator technique stages (new), imported only by the switched panel in teacherPanels.js: with CALCULATOR_TECHNIQUES off (as shipped) it is in no chunk; tests/browser/classTechniqueStages.mjs on a switch-on build"
+   }
+  ],
+  "src/platform/calculatorTechnique/techniqueObserverBus.js": [
+   {
+    "key": "18b98cf3c85b2877",
+    "at": "+1,86 (added)",
+    "box": "b",
+    "what": "the calculator technique observer bus (new), loaded only by code inside `if (globalThis.__CALCULATOR_TECHNIQUES__)` (CALCULATOR_TECHNIQUES, off as shipped): in no chunk while off"
+   }
+  ],
+  "src/platform/contract/authoringIntentV5Core.js": [
+   {
+    "key": "27d973053e24ad53",
+    "at": "+2451,4",
+    "box": "b",
+    "what": "the teacher-import compiler's calculator technique destination (action solveByGraphingEachSide → the calculatorTechnique tool), only when the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped) is on, by `(globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)`: off, the build folds it away and the compiler refuses the action as before ('not enough mathematical intent'); calculatorTechniqueImportSet.test.mjs"
+   },
+   {
+    "key": "b421ef0d845b0d05",
+    "at": "+26,2",
+    "box": "b",
+    "what": "the teacher-import compiler's calculator technique destination (action solveByGraphingEachSide → the calculatorTechnique tool), only when the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped) is on, by `(globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)`: off, the build folds it away and the compiler refuses the action as before ('not enough mathematical intent'); calculatorTechniqueImportSet.test.mjs"
+   },
+   {
+    "key": "fb6d3c8f1cb1df0b",
+    "at": "+1201,3",
+    "box": "b",
+    "what": "the teacher-import compiler's calculator technique destination (action solveByGraphingEachSide → the calculatorTechnique tool), only when the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped) is on, by `(globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)`: off, the build folds it away and the compiler refuses the action as before ('not enough mathematical intent'); calculatorTechniqueImportSet.test.mjs"
+   }
+  ],
+  "src/platform/preflight/assignmentV5PreflightModel.js": [
+   {
+    "key": "981619eafb732ee0",
+    "at": "+316,3",
+    "box": "b",
+    "what": "Pre-Flight's calculator technique check, pushed only when the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped) is on (folded out of the build while off); calculatorTechniquePreflight.test.mjs"
+   },
+   {
+    "key": "bd4836b1dc3c79d2",
+    "at": "+32,3",
+    "box": "b",
+    "what": "Pre-Flight's calculator technique check, pushed only when the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped) is on (folded out of the build while off); calculatorTechniquePreflight.test.mjs"
+   }
+  ],
+  "src/platform/preflight/calculatorTechniquePreflight.js": [
+   {
+    "key": "d7621cedbc5e5d4d",
+    "at": "+1,110 (added)",
+    "box": "b",
+    "what": "the calculator technique Pre-Flight check, called only inside the switched branch of assignmentV5PreflightModel.js, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): in no build while off; calculatorTechniquePreflight.test.mjs, calculatorTechniqueImportSet.test.mjs"
+   }
+  ],
+  "src/tools/calculatorTechnique/CalculatorTechnique.jsx": [
+   {
+    "key": "11a3dc2b99e5d92c",
+    "at": "+1,136 (added)",
+    "box": "b",
+    "what": "the technique item's screen, mounted only through the switched loader, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): in no build while off; its saved record restores through restoreTechniqueRecord (the record's own bounds), swept by toolDraftRestoreSweep.test.mjs through a switched scene; tests/browser/calculatorTechnique.mjs (on), calculatorTechniqueRegistration.test.mjs"
+   }
+  ],
+  "src/tools/calculatorTechnique/techniqueToolLoader.js": [
+   {
+    "key": "ff92665e098615c1",
+    "at": "+1,14 (added)",
+    "box": "b",
+    "what": "the tool's loader, called only inside the switched branch of toolRegistry.js, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): in no build while off; calculatorTechniqueRegistration.test.mjs"
+   }
+  ],
+  "src/tools/toolCapabilities.js": [
+   {
+    "key": "27e7a9d74aecf714",
+    "at": "+15",
+    "box": "b",
+    "what": "registers the calculatorTechnique tool only when the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped) is on, by `(globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)`: off, the build folds it away and node and the server read the constant, so the tool is in no registry; calculatorTechniqueSwitch.test.mjs ('registered nowhere'), calculatorTechniqueRegistration.test.mjs (on)"
+   },
+   {
+    "key": "66d307def5e70c98",
+    "at": "+51,3",
+    "box": "b",
+    "what": "registers the calculatorTechnique tool only when the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped) is on, by `(globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)`: off, the build folds it away and node and the server read the constant, so the tool is in no registry; calculatorTechniqueSwitch.test.mjs ('registered nowhere'), calculatorTechniqueRegistration.test.mjs (on)"
+   }
+  ],
+  "src/tools/toolCatalog.js": [
+   {
+    "key": "938b96ba15ccade7",
+    "at": "+39,2",
+    "box": "b",
+    "what": "registers the calculatorTechnique tool only when the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped) is on, by `(globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)`: off, the build folds it away and node and the server read the constant, so the tool is in no registry; calculatorTechniqueSwitch.test.mjs ('registered nowhere'), calculatorTechniqueRegistration.test.mjs (on)"
+   },
+   {
+    "key": "ecaf8adf16b8fe3f",
+    "at": "+5",
+    "box": "b",
+    "what": "registers the calculatorTechnique tool only when the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped) is on, by `(globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)`: off, the build folds it away and node and the server read the constant, so the tool is in no registry; calculatorTechniqueSwitch.test.mjs ('registered nowhere'), calculatorTechniqueRegistration.test.mjs (on)"
+   }
+  ],
+  "src/tools/toolRegistry.js": [
+   {
+    "key": "70466ee669a539b0",
+    "at": "+8,2",
+    "box": "b",
+    "what": "registers the calculatorTechnique tool only when the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped) is on, by `(globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)`: off, the build folds it away and node and the server read the constant, so the tool is in no registry; calculatorTechniqueSwitch.test.mjs ('registered nowhere'), calculatorTechniqueRegistration.test.mjs (on)"
+   },
+   {
+    "key": "b1b86f341c8c58f8",
+    "at": "+43,2",
+    "box": "b",
+    "what": "registers the calculatorTechnique tool only when the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped) is on, by `(globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)`: off, the build folds it away and node and the server read the constant, so the tool is in no registry; calculatorTechniqueSwitch.test.mjs ('registered nowhere'), calculatorTechniqueRegistration.test.mjs (on)"
+   }
+  ],
+  "src/tools/toolSchemas.js": [
+   {
+    "key": "26738dad364583e7",
+    "at": "+23,2",
+    "box": "b",
+    "what": "registers the calculatorTechnique tool only when the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped) is on, by `(globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)`: off, the build folds it away and node and the server read the constant, so the tool is in no registry; calculatorTechniqueSwitch.test.mjs ('registered nowhere'), calculatorTechniqueRegistration.test.mjs (on)"
+   },
+   {
+    "key": "b1622e27f4213b1d",
+    "at": "+185,6",
+    "box": "b",
+    "what": "registers the calculatorTechnique tool only when the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped) is on, by `(globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)`: off, the build folds it away and node and the server read the constant, so the tool is in no registry; calculatorTechniqueSwitch.test.mjs ('registered nowhere'), calculatorTechniqueRegistration.test.mjs (on)"
+   },
+   {
+    "key": "dabd80cdb9a46580",
+    "at": "+32,2",
+    "box": "b",
+    "what": "registers the calculatorTechnique tool only when the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped) is on, by `(globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)`: off, the build folds it away and node and the server read the constant, so the tool is in no registry; calculatorTechniqueSwitch.test.mjs ('registered nowhere'), calculatorTechniqueRegistration.test.mjs (on)"
+   }
+  ],
+  "src/tools/toolStatePersistence.js": [
+   {
+    "key": "286fc8fdea80754a",
+    "at": "+202,3",
+    "box": "b",
+    "what": "registers the calculatorTechnique tool only when the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped) is on, by `(globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)`: off, the build folds it away and node and the server read the constant, so the tool is in no registry; calculatorTechniqueSwitch.test.mjs ('registered nowhere'), calculatorTechniqueRegistration.test.mjs (on)"
+   },
+   {
+    "key": "c74357f343df4848",
+    "at": "+28",
+    "box": "b",
+    "what": "registers the calculatorTechnique tool only when the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped) is on, by `(globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)`: off, the build folds it away and node and the server read the constant, so the tool is in no registry; calculatorTechniqueSwitch.test.mjs ('registered nowhere'), calculatorTechniqueRegistration.test.mjs (on)"
+   }
+  ]
+ }
+}

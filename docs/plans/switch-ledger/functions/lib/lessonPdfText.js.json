@@ -1,3 +1,0 @@
-[
-{"key":"b32112bd00fdd3dd","at":"+1,267 (added)","box":"b","what":"reads a teacher's PDF on the server, in two layers: every stream is decided before anything is loaded (read the way the library reads it; a single FlateDecode inflated under a limit; chains and other expanding filters refused), then the read itself runs in a child process killed at a memory ceiling (384 MB) and a time limit, so a file that gets past the first layer still cannot take the function down; pdfjs-dist is loaded only in the child; reached only by draftAssignmentFromLesson, behind aiLessonImport (off for every district); tests/platform/lessonPdfText.test.mjs"}
-]

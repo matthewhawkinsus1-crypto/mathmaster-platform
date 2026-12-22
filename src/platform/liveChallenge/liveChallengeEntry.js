@@ -1,4 +1,5 @@
-import { typedEntryNotice } from '../../../functions/shared/typedEntryGuard.mjs';
+import { typedEntryNotice, withoutTrailingFullStop } from '../../../functions/shared/typedEntryGuard.mjs';
+import { answerFormHold } from '../interaction/useAnswerFormRules.js';
 
 /*
  * WHEN A LIVE CHALLENGE ANSWER MAY BE LOCKED IN (#557, #558).
@@ -15,12 +16,16 @@ import { typedEntryNotice } from '../../../functions/shared/typedEntryGuard.mjs'
  * not on the device, so none is consulted. A lock-in is the round's one
  * answer, not a try: the sentence names no try.
  */
-export const liveChallengeEntryProblem = (kind, value) => {
+export const liveChallengeEntryProblem = (kind, value, field = {}) => {
   if (kind === 'choice') return '';
-  const message = typedEntryNotice(value, { words: kind === 'text', tries: false });
+  // A math box that asks for a form on top of the value (answerForm, public on
+  // the field; answerFormRules.mjs): the round's grader refuses an entry not
+  // in it, so it is not locked in as it is.
+  const message = typedEntryNotice(value, { words: kind === 'text', tries: false })
+    || (kind === 'math' ? answerFormHold(field, withoutTrailingFullStop(value)) : '');
   return message ? `${message} It cannot be locked in as it is.` : '';
 };
 
-/** Every field answered, with an entry that can be locked in. `fields` are `{ id, kind }`. */
+/** Every field answered, with an entry that can be locked in. `fields` are `{ id, kind, answerForm? }`. */
 export const liveChallengeResponseComplete = (fields = [], responses = {}) => fields.length > 0
-  && fields.every(({ id, kind }) => String(responses[id] ?? '').trim() !== '' && !liveChallengeEntryProblem(kind, responses[id]));
+  && fields.every((field) => String(responses[field.id] ?? '').trim() !== '' && !liveChallengeEntryProblem(field.kind, responses[field.id], field));

@@ -74,3 +74,17 @@ test('the command itself refuses and exits on guard 16 before it opens the datab
   const decided = source.indexOf('const decision = decideBackend({ project, services: [\'firestore\'] });');
   assert.ok(decided > 0 && decided < call, 'the backend is decided first, from the project typed');
 });
+
+// R5-PRE4 (audit four's ask). The emulator suite builds its own copy of the district helper, so it cannot see
+// the command's own. Held here on the command's text: the helper handed to the run is withEachDistrict, loaded
+// from the backend, and the libraries the run is handed are the ones that carry it. Without it the real command
+// is refused once claimRequired is on, nothing is written and its receipt stays pending.
+test('R5-PRE4: the command hands the run the backend\'s own district helper, and nothing else starts the current district\'s writes', () => {
+  const source = fs.readFileSync(new URL('../../scripts/set-district-messaging-switches.mjs', import.meta.url), 'utf8');
+  assert.match(source, /\n    const \{ withEachDistrict \} = load\('\.\.\/functions\/lib\/districtRequest\.js'\);\n/);
+  assert.match(source, /\n      runInDistrict: \(district, work\) => withEachDistrict\('set-district-messaging-switches', async \(\) => \[district\], \(\) => work\(\)\)\(\),\n    \};\n/);
+  assert.equal(source.match(/runInDistrict/g).length, 2, 'named once in its comment and once where it is made');
+  assert.equal(source.match(/withEachDistrict/g).length, 2, 'loaded once, used once');
+  assert.match(source, /const result = await runMessagingSwitches\(\{\n      db, project, request, switches, currentDistrict: resolveDistrictProfile\(\)\.id, libraries, operatorEmail,/);
+  assert.equal(source.match(/runMessagingSwitches\(/g).length, 1, 'the run is started in one place, with those libraries');
+});

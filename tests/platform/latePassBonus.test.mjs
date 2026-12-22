@@ -3,6 +3,8 @@
 // scripts/lib/latePassBonus.mjs (the script's arguments). The bonus is NOT
 // announced to students (owner 2026-12-05): latePassBonusNotAnnounced.test.mjs.
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import {
   LATE_PASS_BONUS_SKIP,
@@ -14,8 +16,10 @@ import {
 } from '../../functions/shared/latePassBonus.mjs';
 import { LATE_PASS_UNUSED_BONUS_POINTS } from '../../functions/shared/latePass.mjs';
 import { accountId } from '../../functions/shared/classPoints.mjs';
-import { parseBonusArgs, studentsByPassCount } from '../../scripts/lib/latePassBonus.mjs';
+import { parseBonusArgs, startBonusRun, studentsByPassCount } from '../../scripts/lib/latePassBonus.mjs';
 import { memoryDb } from './helpers/latePassMemoryDb.mjs';
+import { DISTRICT_FIELD, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
 
 const HOUR = 3_600_000;
 const CAMPAIGN = 'late-pass-2026-27-mp3';
@@ -162,9 +166,124 @@ test('an archived class or a student with no record is counted, not paid', async
 
 test('the script: a dry run unless --execute, a project always named, --yes only against the emulator', () => {
   assert.throws(() => parseBonusArgs([]), /--project/);
-  assert.deepEqual(parseBonusArgs(['--project', 'p1']), { help: false, project: 'p1', campaign: CAMPAIGN, execute: false, yes: false, reportPath: null });
+  assert.deepEqual(parseBonusArgs(['--project', 'p1']), { help: false, project: 'p1', district: null, campaign: CAMPAIGN, execute: false, yes: false, reportPath: null });
   assert.equal(parseBonusArgs(['--project', 'p1', '--execute']).execute, true);
   assert.throws(() => parseBonusArgs(['--project', 'p1', '--execute', '--yes'], {}), /emulator/);
   assert.equal(parseBonusArgs(['--project', 'p1', '--execute', '--yes'], { FIRESTORE_EMULATOR_HOST: 'localhost:8080' }).yes, true);
   assert.throws(() => parseBonusArgs(['--project', 'p1', '--campaign', 'Bad Name']), /campaign/);
+});
+
+// R5-PRE4. The stamp of a writer handed no caller is the current district until claimRequired is on, and a
+// refusal after: so a run for no district would then pay nothing. The run is started for the district it names.
+// A run for a district is started inside that district's pass, as scripts/pay-late-pass-bonus.mjs starts it.
+const { withEachDistrict } = createRequire(import.meta.url)('../../functions/lib/districtRequest.js');
+const startedFor = (district, work) => startBonusRun({ district, loadWithEachDistrict: () => withEachDistrict }, work);
+const R2_ON = Object.freeze({ stampNewWrites: true, issueDistrictClaim: true, requestDistrictFromAccount: true });
+const standing = async (switches, work) => {
+  const restore = standInDistrictTenancyForTest(switches);
+  try {
+    return await work();
+  } finally {
+    restore();
+  }
+};
+
+test('R5-PRE4, the script: --district names the run\'s district; with claimRequired on a run for no district is refused before anything is read', () => {
+  assert.equal(parseBonusArgs(['--project', 'p1', '--district', CURRENT_DISTRICT_ID]).district, CURRENT_DISTRICT_ID);
+  assert.throws(() => parseBonusArgs(['--project', 'p1', '--district', 'no-such-district']), /--district no-such-district is not a district the program has\. Nothing has been read\./);
+  assert.throws(() => parseBonusArgs(['--project', 'p1', '--district']), /--district needs a value/);
+  // claimRequired off (as shipped): no district is asked for.
+  assert.equal(parseBonusArgs(['--project', 'p1'], process.env, { claimRequired: false }).district, null);
+  // On: it is needed, typed out.
+  assert.throws(() => parseBonusArgs(['--project', 'p1'], process.env, { claimRequired: true }), /--district <id> is required now that every account carries its district \(claimRequired is on\).*Nothing has been read\./);
+  assert.equal(parseBonusArgs(['--project', 'p1', '--district', CURRENT_DISTRICT_ID], process.env, { claimRequired: true }).district, CURRENT_DISTRICT_ID);
+});
+
+test('R5-PRE4, the run: with claimRequired on a run for no district pays nothing and writes nothing; started for its district it pays, each record carrying it', async () => {
+  await standing({ ...R2_ON, claimRequired: true }, async () => {
+    const world5 = () => world({ 'classes/c1': { teacherOfRecord: T1, status: 'active', [DISTRICT_FIELD]: CURRENT_DISTRICT_ID }, 'classes/c2': { teacherOfRecord: T2, status: 'active', [DISTRICT_FIELD]: CURRENT_DISTRICT_ID } });
+    const none = memoryDb(world5());
+    const refused = await runLatePassBonus(none, { campaign: CAMPAIGN, nowMs: AFTER, execute: true });
+    assert.deepEqual(refused.outcomes, { failed: 8 });
+    assert.ok(refused.failures.every((failure) => failure.message === 'This account is not assigned to a district.'), JSON.stringify(refused.failures[0]));
+    assert.equal(none.log.writes.length, 0, 'refused before any write');
+    assert.equal(Object.hasOwn(refused, 'district'), false);
+
+    const named = memoryDb(world5());
+    // Named but not started for it: refused before anything is read, in its own words.
+    await assert.rejects(runLatePassBonus(named, { campaign: CAMPAIGN, nowMs: AFTER, execute: true, district: CURRENT_DISTRICT_ID }), /This run names tx-desoto but was not started for it\. Nothing was read or written\./);
+    assert.equal(named.log.writes.length, 0);
+    assert.equal(named.log.reads, 0, 'refused before anything is read');
+    const paid = await startedFor(CURRENT_DISTRICT_ID, () => runLatePassBonus(named, { campaign: CAMPAIGN, nowMs: AFTER, execute: true, district: CURRENT_DISTRICT_ID }));
+    assert.deepEqual(paid.outcomes, { paid: 8 });
+    assert.equal(paid.district, CURRENT_DISTRICT_ID);
+    assert.equal(ledger(named).length, 8);
+    assert.ok(ledger(named).every(([, entry]) => entry[DISTRICT_FIELD] === CURRENT_DISTRICT_ID));
+    assert.equal(account(named, 'ana', 'c1')[DISTRICT_FIELD], CURRENT_DISTRICT_ID);
+    assert.equal(account(named, 'ana', 'c1').balance, 100);
+
+    // A district the program does not have is refused before anything is read.
+    const unknown = memoryDb(world5());
+    await assert.rejects(runLatePassBonus(unknown, { campaign: CAMPAIGN, nowMs: AFTER, execute: true, district: 'no-such-district' }), (error) => !/was not started for it/.test(error.message) && /no-such-district/.test(error.message));
+    assert.equal(unknown.log.writes.length, 0);
+    assert.equal(unknown.log.reads, 0);
+
+    // The script starts the run through startBonusRun, and a run that names no district loads no helper.
+    assert.equal(await startBonusRun({ district: null, loadWithEachDistrict: () => { throw new Error('not loaded for a run that names none'); } }, async () => 'as before'), 'as before');
+    const script = readFileSync(new URL('../../scripts/pay-late-pass-bonus.mjs', import.meta.url), 'utf8');
+    assert.match(script, /const run = \(\) => runLatePassBonus\(app\.firestore\(\), \{ campaign: options\.campaign, district: options\.district, /);
+    assert.match(script, /report = await startBonusRun\(\{ district: options\.district, loadWithEachDistrict: \(\) => functionsRequire\('\.\/lib\/districtRequest\.js'\)\.withEachDistrict \}, run\);/);
+    assert.equal(script.match(/runLatePassBonus\(/g).length, 1, 'the run is started in one place');
+  });
+});
+
+test('R5-PRE4, the run: a run for a district pays that district\'s students only; a class naming none is the current district\'s until claimRequired is on', async () => {
+  const restoreProfiles = standInDistrictProfilesForTest({ 'district-b': { name: 'District B' } });
+  try {
+    // c1 is the current district's, c2 is B's.
+    const twoDistricts = () => world({ 'classes/c1': { teacherOfRecord: T1, status: 'active', [DISTRICT_FIELD]: CURRENT_DISTRICT_ID }, 'classes/c2': { teacherOfRecord: T2, status: 'active', [DISTRICT_FIELD]: 'district-b' } });
+    await standing({ ...R2_ON, claimRequired: true }, async () => {
+      const db = memoryDb(twoDistricts());
+      const run = await startedFor(CURRENT_DISTRICT_ID, () => runLatePassBonus(db, { campaign: CAMPAIGN, nowMs: AFTER, execute: true, district: CURRENT_DISTRICT_ID }));
+      assert.deepEqual(run.outcomes, { paid: 6, [`skipped:${LATE_PASS_BONUS_SKIP.ANOTHER_DISTRICT}`]: 2 });
+      assert.equal(account(db, 'di', 'c2'), undefined, 'B\'s student is not paid by the current district\'s run');
+      assert.ok(ledger(db).every(([, entry]) => entry.classId === 'c1' && entry[DISTRICT_FIELD] === CURRENT_DISTRICT_ID));
+      // A run that names B while running as the current district is refused: the stamp would not be B's.
+      await assert.rejects(startedFor(CURRENT_DISTRICT_ID, () => runLatePassBonus(db, { campaign: CAMPAIGN, nowMs: AFTER, execute: true, district: 'district-b' })), /names district-b but was not started for it/);
+      assert.equal(account(db, 'di', 'c2'), undefined);
+      const forB = await startedFor('district-b', () => runLatePassBonus(db, { campaign: CAMPAIGN, nowMs: AFTER, execute: true, district: 'district-b' }));
+      assert.deepEqual(forB.outcomes, { alreadyPaid: 6, paid: 2 });
+      assert.equal(account(db, 'di', 'c2')[DISTRICT_FIELD], 'district-b');
+      // A class naming no district: nobody's, once claimRequired is on.
+      const unlabelled = memoryDb(world());
+      const skipped = await startedFor(CURRENT_DISTRICT_ID, () => runLatePassBonus(unlabelled, { campaign: CAMPAIGN, nowMs: AFTER, execute: true, district: CURRENT_DISTRICT_ID }));
+      assert.deepEqual(skipped.outcomes, { [`skipped:${LATE_PASS_BONUS_SKIP.ANOTHER_DISTRICT}`]: 8 });
+      assert.equal(unlabelled.log.writes.length, 0);
+    });
+    // claimRequired off: a class naming no district is the current district's, as an account naming none is.
+    await standing({ ...R2_ON }, async () => {
+      const unlabelled = memoryDb(world());
+      const run = await startedFor(CURRENT_DISTRICT_ID, () => runLatePassBonus(unlabelled, { campaign: CAMPAIGN, nowMs: AFTER, execute: true, district: CURRENT_DISTRICT_ID }));
+      assert.deepEqual(run.outcomes, { paid: 8 });
+      const forB = memoryDb(world());
+      assert.deepEqual((await startedFor('district-b', () => runLatePassBonus(forB, { campaign: CAMPAIGN, nowMs: AFTER, execute: true, district: 'district-b' }))).outcomes, { [`skipped:${LATE_PASS_BONUS_SKIP.ANOTHER_DISTRICT}`]: 8 });
+      assert.equal(forB.log.writes.length, 0);
+    });
+  } finally {
+    restoreProfiles();
+  }
+});
+
+test('R5-PRE4, nothing changes while claimRequired is off: a run for no district, and a run for the current district, write the same records as before', async () => {
+  const writesOf = async (switches, options) => {
+    const db = memoryDb(world());
+    const run = switches ? await standing(switches, () => runLatePassBonus(db, { campaign: CAMPAIGN, nowMs: AFTER, execute: true, ...options })) : await runLatePassBonus(db, { campaign: CAMPAIGN, nowMs: AFTER, execute: true, ...options });
+    assert.deepEqual(run.outcomes, { paid: 8 });
+    return JSON.stringify([...db.store.entries()].filter(([where]) => where.startsWith('classPoint')).sort(([a], [b]) => a.localeCompare(b)));
+  };
+  // As shipped (every switch as the program has it), and with releases R1 and R2 on.
+  for (const switches of [null, { ...R2_ON }]) {
+    // eslint-disable-next-line no-await-in-loop
+    assert.equal(await writesOf(switches, { district: CURRENT_DISTRICT_ID }), await writesOf(switches, {}));
+  }
 });

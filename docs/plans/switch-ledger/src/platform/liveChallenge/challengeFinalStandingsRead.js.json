@@ -1,0 +1,3 @@
+[
+{"key":"4fb8aa6ab8c72c80","at":"+1,39 (added)","box":"d","what":"a fix: new, loaded only by LiveChallengeStudent.jsx: one query for the room's final standings snapshot (a new watch target, so not answered from the stale listener's view), allowed by the standings rule's existing `allow read`; tests/rules/liveChallengeFinalStandingsReadRules.test.mjs; tests/platform/liveChallengeFinalStandingsRepair.test.mjs"}
+]

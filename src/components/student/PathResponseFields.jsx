@@ -7,6 +7,7 @@ import { ChoiceMark, useChoiceGroup } from '../../platform/interaction/choiceGro
 import { normalizeInteractionInputProfile, toolProfileForInputProfile } from '../../platform/interaction/interactionContract.js';
 import { withFollowThroughLabels } from '../../../functions/shared/followThroughNames.mjs';
 import { useFollowThroughRules } from '../../platform/interaction/useFollowThroughRules.js';
+import { useAnswerFormRules } from '../../platform/interaction/useAnswerFormRules.js';
 import { checkpointOf, checkpointWorkKey } from '../../platform/supports/showTheStep/checkpointShape.js';
 
 // SHOW THE STEP (SP-4b; docs/platform/SHOWING_THE_PROCESS.md section 5). A
@@ -283,6 +284,9 @@ export const PathResponseFields = ({
   // in its label, read by the follow-through rules, loaded only for such an
   // item; the server grades it, keyed as the label says.
   const followThrough = useFollowThroughRules(fields);
+  // The form a box asks for (answerForm, Q51/Q52), loaded only when such a box
+  // is on screen; until it is in, those boxes hold their entry (useAnswerFormRules.js).
+  useAnswerFormRules(fields);
   const resolved = withFollowThroughLabels(fields.length ? fields : [{ id: 'answer', label: 'Answer', inputProfile: 'text' }], values || {}, {
     value: followThrough.rules?.followThroughValue,
   });

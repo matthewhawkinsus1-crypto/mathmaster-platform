@@ -1,12 +1,4 @@
 [
-{"key":"362084eb280b632c","at":"+60,7","box":"b","what":"R5-PRE, behind claimRequired (off): the guess counter's stamp is refused only with claimRequired on, so the catch never runs as shipped (tests/platform/studentSignInIdNotOnRoster.test.mjs: the counter with every switch off, and with R1 and R2 on, is as before)"},
-{"key":"69e0042abfb18efc","at":"+122","box":"b","what":"R5-PRE, behind claimRequired (off): asked with onlyWhenClaimRequired, the early refusal returns at once while claimRequired is off; asked without it, as before (tests/platform/adminWithoutDistrictWritesNothing.test.mjs; tests/platform/unissuedDistrictRefusedFirst.test.mjs)"},
-{"key":"87ca2f4dc22d89e0","at":"+88,6","box":"b","what":"R5-PRE, behind claimRequired (off): the sign-in's stamp (beforeSignIn) for a request that nothing gives a district waits to refuse until it is used; a stamp is refused for want of a district only with claimRequired on. Every other refusal is thrown as before (tests/platform/studentSignInIdNotOnRoster.test.mjs, the table of stamps)"},
-{"key":"95f36e44bcba8525","at":"+49,6","box":"b","what":"R5-PRE, behind claimRequired (off): the comment and the opening of the same guess-counter branch (tests/platform/studentSignInIdNotOnRoster.test.mjs)"},
-{"key":"ad37bd3f03251375","at":"+112,6","box":"c","what":"R5-PRE: a comment only, what onlyWhenClaimRequired is for"},
 {"key":"b237c8604574f14d","at":"+29","box":"c","what":"R1: a comment only, \"as shipped\" now \"as before R1\" (stampNewWrites is on since R1)"},
-{"key":"b256fa13cea34681","at":"+13","box":"c","what":"R1: a comment only, \"as shipped\" now \"as shipped before R1\""},
-{"key":"b773da7d699ee79e","at":"+23,10","box":"b","what":"R5-PRE: requestHasNoDistrictYet, asked only where a stamp has been refused, which for want of a district is only with claimRequired on (off), and true only with requestDistrictFromAccount on as well (off); and the option's name in the signature, which changes nothing until a caller passes it (tests/platform/studentSignInIdNotOnRoster.test.mjs)"},
-{"key":"bf616ea4b26d0696","at":"+86","box":"c","what":"R5-PRE: the catch of the plain stamp written as two statements: an error that is not a district refusal is rethrown as it was, and a district refusal is thrown as the same HttpsError (tests/platform/studentSignInIdNotOnRoster.test.mjs, the table of stamps; tests/platform/districtStamping.test.mjs)"},
-{"key":"ec3cff5198c88317","at":"+119","box":"c","what":"R5-PRE: the option's name in the early refusal's signature; without the option every call is as before (tests/platform/unissuedDistrictRefusedFirst.test.mjs)"}
+{"key":"b256fa13cea34681","at":"+13","box":"c","what":"R1: a comment only, \"as shipped\" now \"as shipped before R1\""}
 ]

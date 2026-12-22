@@ -1,4 +1,0 @@
-[
-{"key":"10fb74536e334ec3","at":"+170,8","box":"b","what":"G9's evidence helper and its two imports, called only inside the switched expression of attemptSupportUsage, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): the build drops the helper and the imports, and the first load is byte for byte main's (slice-patches/README.md); calculatorTechniqueAnswerChoicesOff.test.mjs"},
-{"key":"8e6c9a92574741d3","at":"+1462,9","box":"b","what":"G9's evidence added to the attempt's support usage only when globalThis.__CALCULATOR_TECHNIQUES__ && calculatorUsed && graphingCalculatorOffered, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): off, the expression folds to `supportUsage` alone and the submitted envelope is today's; tests/browser/calculatorTechniqueAnswerChoices.mjs (on)"}
-]

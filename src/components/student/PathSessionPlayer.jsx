@@ -6,6 +6,7 @@ import useActionBarFocusReveal from '../common/useActionBarFocusReveal.js';
 import QuestionPrompt from '../../QuestionPrompt.jsx';
 import MathText from '../common/MathText.jsx';
 import PathResponseFields, { pathFieldsHaveSteps, pathResponseComplete } from './PathResponseFields.jsx';
+import { useAnswerFormRules } from '../../platform/interaction/useAnswerFormRules.js';
 import { getStudentSupportPresentation } from '../../studentSupport.js';
 import PathQuestionStimulus from './PathQuestionStimulus.jsx';
 import PathSolutionReview from './PathSolutionReview.jsx';
@@ -350,6 +351,9 @@ export const PathSessionPlayer = ({
   useActionBarFocusReveal(workspaceRef);
 
   const instanceId = questionInstance?.questionInstanceId || '';
+  // The form a box asks for (answerForm, Q51/Q52), loaded only when such a box
+  // is on screen; until it is in, those boxes hold their entry and Check waits (useAnswerFormRules.js).
+  useAnswerFormRules(questionInstance?.responseFields);
   const activityRole = questionInstance?.activityRole || 'practice';
   const activityPolicy = getEffectiveActivityPolicy(activityRole);
   // The engine runs the role's policy without replacement. My Math Path never

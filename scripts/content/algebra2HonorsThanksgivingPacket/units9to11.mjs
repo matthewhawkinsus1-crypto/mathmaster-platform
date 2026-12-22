@@ -377,7 +377,7 @@ const unit10 = unit(10, 'Rational exponents', U10, [
       responses: [
         number('root', 'The denominator is the root: √25 =', 5),
         number('power', 'The numerator is the power: 5³ =', 125),
-        number('value', 'A negative exponent means the reciprocal. As a fraction, 25^(−3/2) =', '1/125', builtOn(['power'], '1/{power}')),
+        number('value', 'A negative exponent means the reciprocal. As a fraction, 25^(−3/2) =', '1/125', { ...builtOn(['power'], '1/{power}'), answerForm: 'fraction' }),
         choice('why', 'Explain why the answer is not a negative number.', [
           'A negative exponent means “one over”, and one over a positive number is positive.',
           'A negative exponent means “the opposite”, and the opposite of a negative number is positive.',

@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "compilerSchemaVersion": 2,
   "releaseLine": "course",
-  "releaseId": "course-path-v2-34404d8fa2350ddb",
-  "contentHash": "34404d8fa2350ddb3c7e6748a2ff1b5c41162d58dd02d064dbbcfad2ed183448",
+  "releaseId": "course-path-v2-ae29536d56d74986",
+  "contentHash": "ae29536d56d749864e498d8e68de047eefd92b5e3595a1d96829261e44849862",
   "questionCount": 1161,
   "courses": [
     "grade6",
@@ -24,8 +24,8 @@
     {
       "courseId": "grade6",
       "file": "grade6_pathQuestionBank_seed.json",
-      "sha256": "6d7631e2916493377179b5408637ed7be048d7e209a46029232416d653b14e21",
-      "bytes": 470509
+      "sha256": "4f2826389fd4f362e0c6633e03a1931dd261dea01fd067546b8634311c1a17ec",
+      "bytes": 470653
     },
     {
       "courseId": "grade7",
@@ -48,8 +48,8 @@
     {
       "courseId": "algebra2",
       "file": "algebra2_pathQuestionBank_seed.json",
-      "sha256": "95c0e2818ff26723d3d41bdd30f650339e0ae3204d8785f4b71eeee66f3a1ba2",
-      "bytes": 1133966
+      "sha256": "b8c73c75bd5fdcf0fde18174d2fd5d644fb61fb025cf1f05e2ea8fff424b3f87",
+      "bytes": 1134201
     }
   ],
   "documents": [
@@ -1317,35 +1317,35 @@
       "id": "mm_A2_7A_v2_add-components-standard-form",
       "familyId": "mathmaster:A2.7A:v2-add-components-standard-form",
       "courseId": "algebra2",
-      "contentHash": "9ab73552a7c03088333d4026a551513ff40d6e20705fb4c9e5617b41325d6373",
+      "contentHash": "43f34d58bded2b4fc48e00eeb4c3b4d9470c71227694552bc55611746524bdb1",
       "samples": 12
     },
     {
       "id": "mm_A2_7A_v2_conjugate-product-minus-real-pure-real",
       "familyId": "mathmaster:A2.7A:v2-conjugate-product-minus-real-pure-real",
       "courseId": "algebra2",
-      "contentHash": "1018ae02c9a3e713901c4a02eca616399e5d36ab202c9190ca1e93e6bb1546fb",
+      "contentHash": "95618fdc4f8d4617b25e909e2d3351a1e6d8e5629c17f16e39e1c5e76aafe9e4",
       "samples": 12
     },
     {
       "id": "mm_A2_7A_v2_i-square-error-full-repair",
       "familyId": "mathmaster:A2.7A:v2-i-square-error-full-repair",
       "courseId": "algebra2",
-      "contentHash": "e7758375603b2a87de3ffc08d0839dbd696597b898ff64185f19bbe1da9e38da",
+      "contentHash": "8b66a3bfe5a249becdd9dec32d10ae59b285a663441eccef866ea76d752339f1",
       "samples": 12
     },
     {
       "id": "mm_A2_7A_v2_multiply-general-components",
       "familyId": "mathmaster:A2.7A:v2-multiply-general-components",
       "courseId": "algebra2",
-      "contentHash": "4647668a40eb169c996b120b914cde105bfc3f8a9bb7bc86d33315fde3957990",
+      "contentHash": "c4853fdd85c7ab7dc93cf41794d74b0edd9054334f72bf9e26773be1e9c1671d",
       "samples": 12
     },
     {
       "id": "mm_A2_7A_v2_subtract-pure-imaginary-edge",
       "familyId": "mathmaster:A2.7A:v2-subtract-pure-imaginary-edge",
       "courseId": "algebra2",
-      "contentHash": "34ed86ade6b6a2e8a881a4691f8a7f8051b4db95bb909bca7bdb0b99c965a363",
+      "contentHash": "3c40caef69b9e42367d221ace3553c83f22453cb47f008451ca272fcae1ff19e",
       "samples": 12
     },
     {
@@ -3963,14 +3963,14 @@
       "id": "mm_gen_6_6_2E_context-sharing",
       "familyId": "mathmaster:6.2E:gen-context-sharing",
       "courseId": "grade6",
-      "contentHash": "8a9ee4fb39bf28e95e222bdfc9438a2006a546db04e8a73df017f3085e1d0df0",
+      "contentHash": "0c5a89059e1c6979d4683a1b3024b6a568b1ba4295b66f071cd217746818c75b",
       "samples": 12
     },
     {
       "id": "mm_gen_6_6_2E_division-to-fraction",
       "familyId": "mathmaster:6.2E:gen-division-to-fraction",
       "courseId": "grade6",
-      "contentHash": "616f87ffa9d0927a5f381fcf75454d53651305f692fd1e32732ccdcdd741305a",
+      "contentHash": "c93fa423cc0902eb2f47ff164c3b4018a72a7e2c45b9efa547791699f3949ac7",
       "samples": 12
     },
     {
@@ -4348,7 +4348,7 @@
       "id": "mm_gen_6_6_4E_percent-to-fraction",
       "familyId": "mathmaster:6.4E:gen-percent-to-fraction",
       "courseId": "grade6",
-      "contentHash": "89993d7f5263fa01a325317c6de9cd57106b0480e06e70f22528f7487720f2f2",
+      "contentHash": "83192449657e04fd587c9bb778237475a84ba870b565ecbca10c750cb8253041",
       "samples": 12
     },
     {
@@ -4397,7 +4397,7 @@
       "id": "mm_gen_6_6_4F_twenty-five-percent",
       "familyId": "mathmaster:6.4F:gen-twenty-five-percent",
       "courseId": "grade6",
-      "contentHash": "dfabf892dcf4aadaa462f1d985c3faa236ba8adff5fc1815ce4bfbfeffc22f1a",
+      "contentHash": "f9dce8b4971c92f10c24297dee39cfec18e3b402530ff291bfcfa3afa2f6d748",
       "samples": 12
     },
     {
@@ -8182,10 +8182,10 @@
     }
   ],
   "build": {
-    "builtAt": "2026-12-20T13:11:19.662Z",
+    "builtAt": "2026-12-21T10:22:26.669Z",
     "builtBy": "scripts/build-course-path-release-v2.mjs",
-    "gitCommit": "ac58b82b12f0e4ba88dc2cb7f0d48fe54709ead3",
+    "gitCommit": "f3156b0b3927023562dc2a7988ade0728235befc",
     "nodeVersion": "v22.23.5",
-    "certificationMs": 1109
+    "certificationMs": 1598
   }
 }

@@ -1,3 +1,0 @@
-[
-{"key":"5d3b0f8ebedf0110","at":"+1,166 (added)","box":"b","what":"the one pass that makes a draft from an uploaded lesson, including taking again a claim whose process died and giving back what it held: reached only by draftAssignmentFromLesson, behind aiLessonImport (off for every district); nothing calls it as shipped; tests/platform/lessonDraftFunction.test.mjs, tests/integration/lessonImport"}
-]

@@ -1,4 +1,0 @@
-[
-{"key":"13d8b2dabbd3b8d9","at":"+86,6","box":"b","what":"Slice 1b on main's 1a: the slot hands the chrome the shell's `frame`. The slot is reached only through the shell's folded return; off, the build drops it (two exact builds against main f3156b0b3, diff -r). tests/platform/studentFrameSlot.test.mjs, tests/platform/newStudentViewFold.test.mjs"},
-{"key":"236cd57902fcd6cd","at":"+95","box":"b","what":"Slice 1b on main's 1a: the slot hands the chrome the shell's `frame`. The slot is reached only through the shell's folded return; off, the build drops it (two exact builds against main f3156b0b3, diff -r). tests/platform/studentFrameSlot.test.mjs, tests/platform/newStudentViewFold.test.mjs"}
-]
