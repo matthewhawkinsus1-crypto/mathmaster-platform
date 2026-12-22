@@ -1,6 +1,6 @@
 # Wording changes for the owner: today's words and the proposed ones
 
-**Each one waits for the owner's yes.** Eleven patches, one per screen, each on main `870b3d781`. They change words only. Yes or no can be given to each by its letter.
+**Each one waits for the owner's yes.** Twelve patches, one per screen or part of one, each on main `870b3d781`. They change words only. Yes or no can be given to each by its letter.
 
 ## A. Grades (row 9)
 
@@ -104,6 +104,12 @@ The words of the checks come from the server, so this one needs a functions depl
 
 Only the screen changes. The saved reason stays as it is, because the server compares it to decide what a student is shown.
 
+## L. Secure Exams, Live proctor monitor (row 195, and audit one)
+
+| Today | Proposed |
+| --- | --- |
+| Controls require the signed-in teacher role; there is no browser-stored proctor PIN. | See who is testing now. You can pause a test, add 5 minutes, or submit it. |
+
 ## The patches
 
 | | Patch | sha256 | Tree on `870b3d781` | Meets, of the seven looks and behaviour patches |
@@ -119,6 +125,7 @@ Only the screen changes. The saved reason stays as it is, because the server com
 | I | `PRACTICE-TEST-MESSAGE-WORDS` | `5155a757ff3b94d3c6214489e52e389ba74e4debc8d4799e804fb628b7704cd2` | `bc64a92227a7bb590bdd61fb192cc13238b7d978` | `SECURE-EXAMS-BUTTONS` (ledger or tests only) |
 | J | `TEST-CHECKS-WORDS` | `f8c8adb7bb49a020307ab8a97e09386f32240d0d5dd0cd88496ae1e659c20354` | `2761da161968b21742e6fe4eafe21f4c36ad77ec` | none |
 | K | `GRADE-EXPORT-REASON-WORDS` | `a0e649c3ebc6f47ac6a9686e2d94c39975603380c2395dee97057634d62eaca7` | `f7b08f921da37b6711432204ac32b8ecaea53cec` | none |
+| L | `PROCTOR-MONITOR-WORDS` | `a700ccf2740f8fe27c3d586894a7c4132e350adb71602fcefd671c5fa0bfe5d9` | `107f76d602f26a0f74c4c081897d8bb6fb636a8f` | `SECURE-EXAMS-BUTTONS` (product lines) |
 
 Where a patch meets product lines, the second of the two to land is re-cut by this lane.
 
@@ -130,7 +137,8 @@ Where a patch meets product lines, the second of the two to land is re-cut by th
 | The existing tests that read the files each one changes | Pass. Expectations that pinned old words moved in the same patch, with the reason, in A, D, I, J and K |
 | Switch ledger | Exit 0 for each, and for all eleven together |
 | Build and first-load check, all eleven together | Exit 0 |
-| Full platform suite on all eleven together | Not run yet |
+| Full platform suite on A to K together | Running |
+| L, cut later | Its own test and the 53 that read its file pass. It is not in that suite, nor in the first-load table |
 | Pictures | Not taken yet |
 
 **First load, by content, names held still.** Ten of the eleven were built together with D; D was also built alone.

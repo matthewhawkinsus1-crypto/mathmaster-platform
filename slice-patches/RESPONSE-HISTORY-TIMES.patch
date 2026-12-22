@@ -1,4 +1,4 @@
-From b3007b422cc07ce6046913f1abdc0b074a43a498 Mon Sep 17 00:00:00 2001
+From e2b77d1bfd84f142b0afe24b836b2c6f926346e7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:20 +0000
 Subject: [PATCH 1/2] A response's history shows a teacher's date and time
@@ -7,11 +7,11 @@ Each line began with a computer's time, such as 2026-12-22T11:07:44.865Z.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 ---
- .../notes/response-history-times.md           | 11 +++++++++
+ .../notes/response-history-times.md           | 11 ++++++++
  .../teacher/StudentResponseInspector.jsx      |  6 ++---
- src/platform/teacher/savedTime.js             | 13 ++++++++++
- tests/platform/responseHistoryTimes.test.mjs  | 24 +++++++++++++++++++
- 4 files changed, 51 insertions(+), 3 deletions(-)
+ src/platform/teacher/savedTime.js             | 13 +++++++++
+ tests/platform/responseHistoryTimes.test.mjs  | 27 +++++++++++++++++++
+ 4 files changed, 54 insertions(+), 3 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/response-history-times.md
  create mode 100644 src/platform/teacher/savedTime.js
  create mode 100644 tests/platform/responseHistoryTimes.test.mjs
@@ -85,10 +85,10 @@ index 000000000..7aae21c93
 +};
 diff --git a/tests/platform/responseHistoryTimes.test.mjs b/tests/platform/responseHistoryTimes.test.mjs
 new file mode 100644
-index 000000000..2d367584b
+index 000000000..e0cb9c354
 --- /dev/null
 +++ b/tests/platform/responseHistoryTimes.test.mjs
-@@ -0,0 +1,24 @@
+@@ -0,0 +1,27 @@
 +// A RESPONSE'S HISTORY SHOWS THE TEACHER'S OWN DATE AND TIME, not "2026-12-22T11:07:44.865Z".
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
@@ -96,9 +96,12 @@ index 000000000..2d367584b
 +import { savedTimeText } from '../../src/platform/teacher/savedTime.js';
 +import { executableSource, region } from './helpers/sourceContract.mjs';
 +
++// The teacher's own zone, set here: on a machine that runs in UTC, as CI's do, a time left in UTC would read the same.
++process.env.TZ = 'America/Chicago';
 +const AT = '2026-12-22T11:07:44.865Z';
 +
 +test('a time saved as text and the same time saved as milliseconds read the same, as a local date and time', () => {
++  assert.match(savedTimeText(AT), /\b0?5:07:44\b/, '11:07 in UTC is 5:07 in the morning in Chicago');
 +  assert.equal(savedTimeText(AT), new Date(AT).toLocaleString());
 +  assert.equal(savedTimeText(Date.parse(AT)), savedTimeText(AT));
 +  assert.doesNotMatch(savedTimeText(AT), /T\d|Z$/);
@@ -117,9 +120,9 @@ index 000000000..2d367584b
 2.43.0
 
 
-From 0d49b85f95dd63c9ee87a701e5f6d660d840eea5 Mon Sep 17 00:00:00 2001
+From 65d41ffad3038c8b4357a226295239d52f5865b5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 22:11:20 +0000
+Date: Tue, 22 Dec 2026 23:24:43 +0000
 Subject: [PATCH 2/2] Ledger: A response's history shows a teacher's date and
  time
 

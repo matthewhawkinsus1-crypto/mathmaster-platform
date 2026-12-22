@@ -1,6 +1,6 @@
 # Polish fixes, teacher data screens
 
-**Ready for audit (2026-12-22, 23:40 UTC): the seven patches in the first table.** The eleven wording patches are apart, in `WORDS-before-after.md`; they wait for the owner and for their own suite.
+**Audit one passed all seven (2026-12-22, 23:24 UTC), at `af4d2524e`: take, each on the owner's yes by number.** One was re-cut after it, at the audit's request: `RESPONSE-HISTORY-TIMES`, its test only. The test now sets its own time zone, because on a machine that runs in UTC it could not see a time left in UTC. The wording patches are apart, in `WORDS-before-after.md`.
 
 **Base: main `870b3d78159bfaa05668ed6b359b1c62bd8dcd85`** (tree `64b45191617c`). The patches were first cut on `3c11bfcef`; that main changed none of their files, so each patch file is unchanged and applies there with `git am`. The trees below are on `870b3d781`.
 
@@ -26,7 +26,7 @@
 | `STUDENTS-LIST-READS-CLEAR` | `88a3fce2bf8c95a27bf4908394f9cfecd5c22c4e00b24113f2f0a05e94136da3` | `f73ea33e68e5cd3603af686567713d5456e6b9ea` |
 | `ACTION-CENTER-TABLE` | `5cc2b7d3df14c977b95cfe37e784acfe72ff5af8e3f5af18171bb80d3529bf1a` | `6619fbca6d2f76174cd2939d2eb974ebc43588a1` |
 | `SECURE-EXAMS-BUTTONS` | `7dee2ee6295e9261e69f2c65a2d7369273fc8bcb42e07e44c893db2c31042235` | `0682767acb51cbc0b17ed786d9abd12a8c577a5f` |
-| `RESPONSE-HISTORY-TIMES` | `8f422df265fd62ba4ac7dad4d8fc09a796b71e604548e93091b2ef5fa9dc19a4` | `0de627328ea07dac654b03e0e46849fb335cd68a` |
+| `RESPONSE-HISTORY-TIMES` | `991bfbd534cf497ad94ae086600c1309657f8bfd7fa1e84ce677fb387d48d637` | `0cf329390b5612bb2646310dbd18f66b0a6ce096` |
 
 **If both are wanted, use `TEKS-ROW-4-BOTH`.** The product files of the two merge without a conflict. Both add the same ledger file, `docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json`, and there the second one conflicts.
 
@@ -45,7 +45,7 @@
 
 ## What ran
 
-All seven together on `870b3d781` (tree `bb65caf6f88010690ab9183fdf160ecd6cc7b056`):
+All seven together on `870b3d781` (tree `bb65caf6f88010690ab9183fdf160ecd6cc7b056`). After the re-cut above the seven give tree `bc0cd56615cee60c413ec763105b98177328e652`; a full run on that tree, alone, is owed:
 
 | Check | Result |
 | --- | --- |
@@ -74,7 +74,9 @@ No first-load file's content changed.
 ## Where they meet other lanes
 
 - **`STUDENTS-LIST-READS-CLEAR`** changes lines 233-236 and 352 of `StudentsRoster.jsx`, clear of form F's line 279. It applies on top of form F's change to that file.
-- **Pull request #925** (the fourteen polish fixes): merged by git against each patch. Five merge cleanly. `STUDENTS-LIST-READS-CLEAR` meets it only in the ledger file `docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json`; the product file merges. If #925 lands first, I re-cut that one record.
+- **Pull request #925** (the fourteen polish fixes): merged by git against each patch. Five merge cleanly. `STUDENTS-LIST-READS-CLEAR` meets it only in the ledger file `docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json`; the product file merges. Whichever lands first, I re-cut that one record.
+- **Form F** adds that same ledger file, so `STUDENTS-LIST-READS-CLEAR` clashes with it there too. The product file does not. Re-cut after whichever lands first.
+- **`TEKS-ROW-4-BOTH` and `TEKS-ITEM-ANALYSIS-NO-FALSE-ZERO`** clash in one ledger file, `docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json`. Join the two lists of records, sorted by key. The product file merges.
 
 ## Pictures
 
@@ -113,6 +115,7 @@ Also opened with `TEKS-SCREEN-BUTTONS`: all classes at 1366, dark at 1366, and a
 ## For the owner and the audit
 
 - **In the demo school this patch fills the page.** The demo's Algebra II class has 42 Algebra II question records; today the screen opens on Algebra I, where those students are blank (demo sample work lane, design `cb0d40c3a`; not opened by this lane). The pictures here are of the plain test school on main, whose lessons are all Algebra I, so there the page reads "0 Algebra II question records".
+- **For the owner's question on `TEKS-OPENS-ON-CLASS-COURSE`, from audit one:** a class working on another course's standards now looks as if it did nothing until the teacher presses that course. Before, it showed 42 Algebra I questions.
 - **TEKS Pathway:** for Algebra I it used to start at an Algebra II standard. It now starts at an Algebra I one.
 - **Several classes at once:** it opens on Algebra I if any of them teaches it, as today.
 

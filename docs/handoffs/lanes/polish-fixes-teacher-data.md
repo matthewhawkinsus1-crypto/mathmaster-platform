@@ -6,7 +6,7 @@ Newest first.
 
 - **Row 4 is this lane's alone.** The integrator's lane has dropped its copy (integrator's page, 22:58 UTC, brought by the lanes lead).
 - **Seven looks and behaviour patches:** `slice-patches/README.md`, with what ran.
-- **Eleven wording patches, waiting for the owner's yes:** `slice-patches/WORDS-before-after.md`, today's words beside the proposed ones, lettered A to K. No full suite and no pictures yet.
+- **Twelve wording patches, waiting for the owner's yes:** `slice-patches/WORDS-before-after.md`, today's words beside the proposed ones, lettered A to L. No full suite and no pictures yet.
 - **On hold:** rows 9, 10 and 42 in `gradebookTabView.jsx`, until the lead gives the hashes of A11Y-D-GRADEBOOK and Recovery cuts 2 to 4; they are cut on top of both.
 - **Delivered to audit one:** the seven, 23:15 UTC. **Owed on them:** one full platform run on their final tree, alone, with the history fetched, after the wording suite ends.
 - **Batch three, saved but not ready:** rows 147, 154, 158 and 169, and the Analytics alignment. Pictures, bytes and a full suite are owed.
@@ -129,6 +129,12 @@ TEKS & Mastery says "Meets" while Analytics says "Not enough evidence". Seen: wi
 1. Row 4, a to c. 2. Row 9a. 3. Row 10a. 4. Row 38a. 5. Rows 155a and 47a. 6. Row 169a. 7. Row 150a. Then the words, cut and marked as waiting for the owner.
 
 ## Verdicts and rulings received
+
+- **2026-12-22, 23:24 UTC, audit one, through the lanes lead: all seven TAKE**, each on the owner's yes by number, at `af4d2524e`. Asked for, and done the same evening:
+  1. `RESPONSE-HISTORY-TIMES`: "the test cannot see the fault on a machine set to UTC". The test sets Chicago time itself; a time left in UTC is now red on a machine in UTC. New sha256 `991bfbd5…`, tree `0cf32939…`.
+  2. Two ledger clashes named in `slice-patches/README.md`: the Students patch with form F as well as #925; `TEKS-ROW-4-BOTH` with `TEKS-ITEM-ANALYSIS-NO-FALSE-ZERO`.
+  3. The audit's sentence for the owner's question on the course patch is there too: "a class working on another course's standards now looks as if it did nothing until the teacher presses that course (before, it showed 42 Algebra I questions)."
+  4. Its four polish rows: "metadata coverage" is in wording patch B; the Action Center's heading and small "open" are in G; "no browser-stored proctor PIN" is claimed and cut as L; "course TEKS tracked without inventing…" is line 358, the STAAR wording lane's.
 
 - **2026-12-22, 23:19 UTC, the lanes lead, from the demo sample work lane:** the demo school already has Algebra II work (Remainder & Factor Theorems, 3×3 Systems; 42 question records), so the course fix does not leave its TEKS & Mastery page empty. What this lane saw is the plain test school on main. Corrected on this page, in the polish row and in `slice-patches/README.md`.
 
