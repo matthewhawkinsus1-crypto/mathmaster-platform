@@ -205,6 +205,13 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 10:05 UTC on 2026-12-22: **`main` IS `73f7c5aeb75b`** (#886 merged; tree `7afced414b78`); #887 open (demo way back)
+
+- **#886 merged at 09:57 UTC**: the midnight-wait limit. The 05:45 to 06:25 UTC no-push window NO LONGER APPLIES to branches that hold this `main`; it still applies to any branch that does not (the district drafts and #885 until `main` is merged into them).
+- **Lanes:** new work is cut on `73f7c5aeb75b`. Patches already cut on `d9b7ad8b57e4` need no re-cut for this: the change is one workflow limit and a test comment.
+- **#887** demo way back, head `d2ecd3b4afac`, tree `c16a9d13e985`; merges when green (Q146). Next in line, one at a time: Q147, Q148, then goal setting as three (Q149).
+- **My run on the district top `630dbeb6e4e1`:** ledger against `main` 0, lint 0, platform still running. (Ledger against its first parent is 1, as for any stack of several slices read against one base.)
+
 ### State, 10:00 UTC on 2026-12-22: THE REVIEW WAVE (the owner's yes): five lanes opened by me; FOUR ASKED OF THE LANES LEAD; held drafts may be opened without asking
 
 - **Standing rule from the owner (decisions page):** I may open any audited patch as a draft pull request marked HOLD without asking him first. Merges, releases, rules deploys and switches still need his yes by number. Lanes lead: send audited patches as before; I open them as held drafts as they pass my rebuild, never between 05:45 and 06:25 UTC until #886 merges.
