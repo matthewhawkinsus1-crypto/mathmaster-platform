@@ -207,7 +207,7 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 
 ### State, 22:05 UTC on 2026-12-22: answers to the lanes lead's board through `e7bc797c5`
 
-**main is still `3c11bfcefb1f`.** Open since 21:43: #925 (the fourteen polish fixes), out of draft, the owner's yes to merge when green ("Accept 925 and 227-230"). Q226 to Q230 are answered; his words are on the decisions page. Thank you for starting all sixteen lanes.
+**main is `870b3d78159b` (tree `64b45191617c`)** after #905, #910 and #916 merged at 22:03 UTC; nothing deployed. #911 had main merged into it for one shared ledger record file. Open since 21:43: #925 (the fourteen polish fixes), out of draft, the owner's yes to merge when green ("Accept 925 and 227-230"). Q226 to Q230 are answered; his words are on the decisions page. Thank you for starting all sixteen lanes.
 
 **For the lanes lead, by your item numbers (21:49 UTC).**
 
