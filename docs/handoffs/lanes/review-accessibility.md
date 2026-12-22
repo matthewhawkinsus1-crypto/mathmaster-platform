@@ -12,16 +12,20 @@ corrects two things said before: the two-line fix for F21, and that no text fail
 
 Fourth part added 22 December 2026, 12:31 UTC: phones. It adds F30, which is on laptops too, and F31.
 
+Fifth part added 22 December 2026, 12:55 UTC: the calculators, Work View, Line Reader, Submit Test and a choose-two question in every
+colour choice. It adds F32 to F35; **the two colour patches do not finish the colour choices**.
+
 ## The answer first
 
-- **Two BLOCKERS, for students who use the STAAR view's colour choices (F21, F27).** In the light theme with "Yellow
+- **Three BLOCKERS, for students who use the STAAR view's colour choices (F21, F27, F33).** F33 (dark theme, a light choice: ticked
+  and empty boxes look alike) has no patch. In the light theme with "Yellow
   on Blue", "White on Black" or "White on Red", the answer they type is **1.01 to 1.61:1**, and System Settings, the
-  "not answered" warning and Help are blank cards (**1 to 1.07:1**). Both have a patch (third part). Those colours are
+  "not answered" warning and Help are blank cards (**1 to 1.07:1**). F21 and F27 have a patch (third part). Those colours are
   there for students who need them.
 - On the ten screens there is no BLOCKER. Every task tried could be finished with the keyboard alone: sign in, open a
   lesson, type a math answer, submit, sit a secure test, answer a Live Challenge round, answer a Path question, read
   a grade, review a lesson before assigning it.
-- **Eleven SERIOUS findings, 18 MINOR**, all parts together. The automated rules find none of those on the ten screens: axe reports 0 failures on all the
+- **Thirteen SERIOUS findings, 19 MINOR**, all parts together. The automated rules find none of those on the ten screens: axe reports 0 failures on all the
   scenes re-run here. They appear only when a key is pressed, a colour is compared with what is behind it, or the
   page is zoomed.
 - **The conformance report draft overclaims at the level on six criteria** (2.4.3, 2.4.7, 3.2.2, 3.3.1, 1.4.4 and
@@ -268,7 +272,7 @@ so its ledger row is box **a** and it waits for the owner. The bars at the top k
 | `npm run build` | exit 0 with a fixed stamp (`vite build`) | exit 0 |
 | First-load budget | exit 0 | exit 0 |
 | Related platform tests | 1,600 pass, 0 fail | 385 pass, 0 fail (a shorter list) |
-| Full `npm run test:platform` | not run on patch 1 alone | shards 1 and 2 of 4 exit 0 (at `89f122214`); 3 and 4 still running when this was written: **not a pass until reported** |
+| Full `npm run test:platform` | not run on patch 1 alone | shards 1 to 3 of 4 exit 0 (at `89f122214`); 4 still running when this was written: **not a pass until reported** |
 
 **Built files.** 783 files, built before and after with the same fixed time and commit. With the fingerprints in file
 names masked, **781 are byte for byte the same**. The other two are `assets/StaarSection-*.css` (20,142 bytes; 20,340
@@ -341,6 +345,37 @@ addition to it, not a contradiction. The STAAR view is not one of the scenes the
 
 **Not covered on phones:** a real device; the system keyboard; Safari; VoiceOver and TalkBack; the dark theme;
 drawing on graphs by touch; pinch zoom; Live Challenge results; the new teacher view.
+
+# Fifth part: the STAAR parts not read before, in every colour choice (22 December 2026, 12:55 UTC)
+
+Read at 1366 by 768 in both themes, as the product is today and again with both colour patches on. The lowest contrast
+is given; "dark choices" are White on Black, White on Red and Yellow on Blue, the other six are the light choices. In the
+light theme the light choices pass everywhere here except in Work View; the dark choices fail. In the dark theme it is the other way round.
+
+| Part | Today | With both patches |
+| --- | --- | --- |
+| Keypad calculator: the number it shows | light theme, dark choices: **1.01 to 1.61** (F21's cause) | passes |
+| Keypad calculator: its Close "✕" | **1 to 2.1** (either mismatch) | **the same** (F34) |
+| Graphing calculator: numbers on its axes | **1.05 to 2.01**, light theme; **1.01 to 1.38**, dark theme (F32) | **the same** |
+| "Choose a Calculator": its title | 1.07 to 2.39 in the dark choices; 3.66 in the dark theme's Default | **the same** (F34) |
+| Line Reader: its bar and buttons | pass | pass |
+| Submit Test confirmation, all its words | **1 to 1.07**, light theme; **1.3 to 2**, dark theme (F27's cause) | passes, light theme; dark theme not read |
+| Work View: labels and buttons | 1.28 to 4.38, light theme; 1.24 to 1.72, dark theme (F22's cause) | "Task", "Help", "Language tools": **2.22 to 4.38**, light theme; **1.52 to 2.11**, dark theme (F34) |
+| Choose-two question: labels and buttons | 1.28 to 2.68, light theme | passes, light theme |
+| Choose-two question, dark theme: "Select TWO correct answers", and the tick | words **1.13** in four choices, 1.63 on Gray on Green, 2.52 on Red on White; tick **1.13** on Light Yellow (F33) | **the same** |
+
+| # | Severity | WCAG 2.1 | How it is known | Who is affected | Smallest fix |
+| --- | --- | --- | --- | --- | --- |
+| F32 | SERIOUS | 1.4.3 | **SHOWN.** The graphing calculator's axis numbers stay in the theme's colour, so a graph has no readable scale | Students using a colour choice who graph on the calculator | Give the axis numbers the choice's text colour, as the graph questions' labels already get |
+| F33 | **BLOCKER** for these students | 1.4.11, 1.4.3 | **SHOWN**, dark theme with a light choice. In a "Select TWO" question every box is near-black (`#111318`) and a tick is black on it, **1.13:1** at its widest (measured on Light Yellow). A student cannot see which answers they ticked, nor read how many to choose. "w = 11" is ticked in the picture: `review-accessibility/f33-staar-ticked-box-light-yellow-dark-theme.png` | Students on the dark theme with a light colour choice | `ResponseFormats.css` takes its own `--rf-*` colours from the theme; in a colour choice they should come from the choice |
+| F34 | SERIOUS | 1.4.3 | **SHOWN.** What the second patch leaves: the keypad calculator's Close, the chooser's title, and Work View's "Task", "Help" and "Language tools" | The same students | The same two colours there |
+| F35 | MINOR | 1.4.3 | **SHOWN**, no colour choice needed. Dark theme: "Yes, submit" on the Submit Test confirmation, 4.03:1; "Choose a Calculator", 3.66:1. Light theme: the keypad's "C", 4.05:1 (F29's colours) | Low-vision students | The matching text tokens |
+
+**What this means for the two patches.** They are still worth having: they fix the number on the keypad, the Submit Test
+confirmation and most labels. They do **not** finish the colour choices. F32, F33 and F34 need a third, not written.
+
+Read on a stand-in question for "Select TWO", put into the harness's STAAR lesson. **Not read:** single-choice, dropdown, tile and table questions; an expression typed
+into the graphing calculator; the Notepad and drawing tools' own controls; phones in a colour choice.
 
 # Comparison, all parts
 
