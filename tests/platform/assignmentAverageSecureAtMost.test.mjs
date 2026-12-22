@@ -139,3 +139,14 @@ test('the average never lowers what the evidence earned, and still raises a lowe
   assert.equal(harderRightCount({ 3: 1, 2: 4 }), 1);
   assert.ok(CODES.includes(CODE));
 });
+
+test('a build made with the switch off keeps today\'s classifier alone; made with it on, the rule', async () => {
+  const facts = { estimate: 86, eligibleEvents: 7, effectiveWeight: 7, independentSuccesses: 6, dokRepresented: [2, 3], rightByDok: { 2: 6 }, harderRight: 'required' };
+  // vite.config.js writes the switch's value where the module reads it, before the module runs.
+  set(false, false);
+  const off = await import('../../functions/shared/masteryRule.mjs?built-off');
+  set(true, true);
+  const on = await import('../../functions/shared/masteryRule.mjs?built-on');
+  assert.equal(on.classifyMasteryStatus(facts), 'Secure');
+  assert.equal(off.classifyMasteryStatus(facts), 'Mastered', 'nothing of the rule is there to run');
+});
