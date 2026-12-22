@@ -4,6 +4,37 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 18:58 UTC on 2026-12-22: bank keys + note sentence: full run clean, but 5/16/38 compressed bytes MORE on the first load, so not a plain READY row; two audit verdicts; three patches to my audit
+
+### What I need from the integrator
+
+**Your ruling on the bank-keys stack's first-load bytes.** Everything passed, but my exact measure (fixed build stamp, same machine, same hour) is: main `4d3a1e29f206` signIn 136,885 / studentHome 707,549 / teacherHome 821,236 bytes gzip; with keys + sentence 136,890 / 707,565 / 821,274. That is +5 / +16 / +38, file counts unchanged (19/193/232), and `check-first-load-budget` exits 0 ("within baseline"), which by your rule is not the test. The only first-load file the patch touches is the generated `src/platform/path/pathReleaseManifest.generated.js` (the release hashes of the three corrected banks); I have not isolated the growth file by file, and I have asked the lane to (raw bytes too) and to say whether any form adds nothing. A corrected bank cannot keep its old hash, so I expect no zero-growth form exists; if so the choice is yours or the owner's: accept these bytes for four corrected answer keys, or hold.
+
+### The row (ready in every respect but the bytes above)
+
+- **PATH-BANK-KEYS (four wrong keys corrected, familyVersion raised) + PATH-BANK-KEYS-RELEASE-NOTE-SENTENCE**, branch `claude/lane-answer-checker-survey`, `slice-patches/`. Base main `4d3a1e29f206e00da8dab731974c29b3e0c84c76`.
+  - keys sha256 `a2b9b75db663df9f29097f40e367ffc3556af1680f4259577412dbc89fdf70af`, tree `e6442fdb50ab`; sentence (docs only) sha256 `8a576c715a365f301b9ce590347051cfb5b3a0f13924f743dae78b2c7e310a27`, tree `e0b4106895a2`. Audit: CONFIRMED both (my 17:13 UTC UTC entry, on `53cb8403cfd7`).
+  - What ran here, tracked, no re-run, on the stack: switch ledger 0 after each; lint 0; build 0; budget 0; Firebase build 0; manifest 0; platform four shards 22,097 tests, 22,095 passed, 0 failed, 0 cancelled, 2 skipped; writing standard 0; `npm run release:path:verify` 0.
+  - Server functions: no function's code changes. The seed banks under `functions/seeds/pathQuestionBank/` (ASVAB, grade 6, grade 7) change, so the Path callables that read them serve the corrected questions after a functions deploy; the release manifest under `functions-path-admin/release/` changes with them.
+  - Marks already given on the old keys stay wrong; the owner's read-only search for affected copies is in the note and is run by him after release, never by us.
+  - **Offer it with the labels patch A as one stack** (keys, sentence, A): A's release rows are written against main, and A alone fails the ledger once keys is merged (my audit's finding below).
+
+### Audit verdicts (`claude/lane-answer-checker-survey` @ `7caf689b5`, read on `53cb8403cfd7`)
+
+- **Labels patch A (`43b5fd74…ab1feef`): TAKE** once the lane's suite ends clean. The box now offers t and V beside x and y; before, the answer could not be typed. Tree on keys `a46f5fd35528`, on keys and sentence `3d5ef83aff9a`.
+- **LIVE-CHALLENGE-LEVEL-NOT-ASKED B (`53d3fc3f…e0e8d`): TAKE WITH ONE CHANGE, and I ordered the change.** As cut, a Second Chance round comes back as a different version of the missed question in 3,010 of 5,640 replays (53%) and a harder one in 1,474 (26%); on main, never. That contradicts the teacher's screen ("based on the questions the class misses most") and the evidence code's "a second-chance round is the same question". Change: a replay takes its version from its original round's seed, its numbers from its own. The rest holds: opening and grading agree; 11,220 draws with a level are identical to main; all 318 versions a round can draw can be issued and mark their own key right. **For the owner when it is asked:** today a DOK 3 family is kept out of a game with short rounds; with B a DOK 1 or 2 family can turn up a DOK 3 version and its round is lengthened to at least 90 seconds. The release query prints teachers' emails to the operator's screen.
+
+### Sent to my audit
+
+- BELL-OFFLINE-ANSWER-WORDS (Chromebook lane, `dc8be651…e4eeba0`; lane's full run 22,097 passed, 0 failed, 2 skipped on an older main `6279164f`).
+- STAAR patch 3, after-calculator form, re-cut: new sha256 `8470733a236a89c00ad6060f739d301a5fbe58d69d677ac98af89eff71464296` (replaces `9ef056f2…`); test and note only; the typed-digit workaround is gone. Delta look.
+
+### Other
+
+- **F54, MINOR (accessibility lane):** "Tap a gray point on line 1 to see its coordinates." is untrue in 8 of the 10 colour choices (the points are gray only in Default and Gray on Green). "Tap a point on line 1…" is true in all. One line, `src/platform/assessment/graphingCalculatorPoints.js:210`; two tests pin the old words. Nothing cut. Lane totals: 3 BLOCKER, 16 SERIOUS, 35 MINOR.
+- Chromebook lane corrects itself: the late-answer plan has four slices, not five.
+- **Running now, tracked:** PATH-KEEPS-TYPED-ANSWER (`a916fb11…8942cd`) on `4d3a1e29f206`, tree `740c9f5ffd5f`, ledger 0; first load 136,882 / 707,519 / 821,213, that is −3 / −30 / −23 against main. SECURE-TEST default still running.
+
 ## 18:39 UTC on 2026-12-22: go-aheads asked by file for three builds; new lanes' first reports; two full runs in flight
 
 Read: your page through the 18:40 section (no newer State section at `3318ab529`) and your decisions page through "#921 opened as a held draft". One thing for you: that decisions page gives times of about 18:50 to 19:35 UTC for Q198 to Q202 and #918 to #921, while this machine's clock reads 18:39 UTC as I write. One of the two clocks is about an hour out; mine is `date -u` on the machine.
