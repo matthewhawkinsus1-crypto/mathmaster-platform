@@ -1,3 +1,16 @@
+diff --git a/docs/commercial/data-map.md b/docs/commercial/data-map.md
+index 9dcb8de8e..d666bb359 100644
+--- a/docs/commercial/data-map.md
++++ b/docs/commercial/data-map.md
+@@ -71,7 +71,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
+ | `examIntegrityEvents` | One integrity event during a secure exam (for example leaving the test window) for one student session. Record id: hash of exam session id + event id. | ID, work | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `examQuestionBank` (to confirm) | A teacher-authored exam question with its answer key. A legacy collection: no code in functions/ or src/ writes it; only the rules (which let a teacher write it directly) and the reset screen name it. Record id: question id. | none | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `examSessions` | One student's secure exam or practice test sitting: status, timing, responses, violation count and score summary. Record id: random id. | ID, work, grades | accommodations-confirmed flag and added time; class period | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+-| `examSessions/items` | One question issued to a student inside a secure exam session, with its answer key and the student's draft answer. Record id: question instance id (under the session). | work | belongs to the student named on the parent session | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
++| `examSessions/items` | One question issued to a student inside a secure exam session, with its answer key, the student's draft answer and, only where the late Test answers switch is on, one answer that arrived after the Test's time ran out: the answer, when it arrived and when the time ran out. It is not graded. Record id: question instance id (under the session). | work | belongs to the student named on the parent session | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `examSubmissions` | A marker that one exam answer submission was already processed, holding the student id and the stored result. Record id: hash of exam session id + submission id. | ID, work, grades | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `familyMessages` | One message to a student's family queued for the browser extension to send through SchoolStatus, with its sending history. Record id: hash of message key + sequence number. | name, ID, messages | student name and district SIS id; teacher email; linked discipline incident ids; message body | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `familyOutreachSettings` | One teacher's "Message a family" settings: the name they sign with and their tutoring times. Record id: teacher email. | none | teacher email and signature name | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 index 1c41ee0d2..7ec454f92 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
@@ -49,7 +62,7 @@ index 000000000..7b65d5956
 +]
 diff --git a/docs/plans/switch-ledger/notes/late-test-answers.md b/docs/plans/switch-ledger/notes/late-test-answers.md
 new file mode 100644
-index 000000000..2426617c7
+index 000000000..265b112dc
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/late-test-answers.md
 @@ -0,0 +1,53 @@
@@ -98,8 +111,8 @@ index 000000000..2426617c7
 +**In the browser:** the first load is the same by content (sign-in, student home and teacher home, compared file by file). One file loaded
 +later, the district profile's, grows by 121 bytes: it lists every switch, server-only ones too.
 +
-+**Not in this slice:** the row for `examSessions/items` in `docs/commercial/data-map.md` does not name the late answer yet. The page is
-+generated from `scripts/lib/districtDataMapNotes.mjs`, a file this lane may not change without a go-ahead; asked for, by line.
++**`docs/commercial/data-map.md`:** the row for `examSessions/items` names the late answer. One line in
++`scripts/lib/districtDataMapNotes.mjs`, by the integrator's written yes, and the page as its generator writes it.
 +
 +**Proof:** `tests/platform/secureLateAnswer.test.mjs` (the rules) and `tests/integration/lateTestAnswer.test.mjs` (the real functions on the
 +Firestore emulator, run with the other integration tests by `npm run test:challenge-finish`).
@@ -294,6 +307,19 @@ index f8757cb17..5901f3510 100644
  /*
   * AN EXPIRED, ABANDONED TIMED TEST IS FINISHED BY THE SERVER.
   *
+diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
+index a419e9cdb..ac711a9bb 100644
+--- a/scripts/lib/districtDataMapNotes.mjs
++++ b/scripts/lib/districtDataMapNotes.mjs
+@@ -415,7 +415,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
+     confirmed: true,
+   },
+   'examSessions/items': {
+-    holds: 'One question issued to a student inside a secure exam session, with its answer key and the student\'s draft answer.',
++    holds: 'One question issued to a student inside a secure exam session, with its answer key, the student\'s draft answer and, only where the late Test answers switch is on, one answer that arrived after the Test\'s time ran out: the answer, when it arrived and when the time ran out. It is not graded.',
+     keyedBy: 'question instance id (under the session)',
+     studentData: ['work'],
+     other: 'belongs to the student named on the parent session',
 diff --git a/tests/integration/callableIsolation/callableIsolation.expected.json b/tests/integration/callableIsolation/callableIsolation.expected.json
 index e2efa40c6..4f3186748 100644
 --- a/tests/integration/callableIsolation/callableIsolation.expected.json

@@ -1,6 +1,6 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-22 20:14 UTC. Findings: `../review-student-chromebook-day.md` (24). Patches are files under `slice-patches/`,
+As of 2026-12-22 21:23 UTC. Findings: `../review-student-chromebook-day.md` (24). Patches are files under `slice-patches/`,
 applied nowhere.
 
 | Patch | Finding | State | sha256 | Cut on, tree |
@@ -9,12 +9,12 @@ applied nowhere.
 | SUBMIT-WHAT-IS-SHOWN-COMPOSED-CASE | 1 | **Audit: CONFIRMED.** Opens after 895 | `2f7b8fbf4559deb21c356c4c52ba8fe0cf290fbba88180913369570e44a73af8` | on the fix, `b8cb8e3a8329` |
 | SECURE-TEST-NEXT-SAVES-WHAT-IS-SHOWN | 22 | **Audit: TAKE. Open as pull request 916; the owner said yes (Q195). Frozen.** three secure-exam emulator suites exit 0; full platform suite on tree `eb1d76eb693f` (this patch less 14 lines of notes): exit 0, 22,081 tests, 22,079 pass, 0 failed, 2 skipped | `4caab40f3de7ff333d4c78f2d1de39e0cec6f08c69697d33dd0af1d07a5b98d2` | `d542afea`, `236aa5918fce` |
 | BELL-OFFLINE-ANSWER-WORDS | 2 | Recut, stacked on the Submit fix; the closing words only for a student offline at the close; **full suite exit 0: 22,099 tests, 22,097 pass, 0 failed, 2 skipped, on `4dbae08c01d0` (the patch on `6279164f`). Audit: TAKE.** Then 9 lines added to its note, nothing else (`bell-offline-answer-words.delta.txt`): **the audit confirmed that delta, 19:25 UTC.** Its browser test, `dolCloseCopy.mjs`, must stay in CI: two of the audit's ten mutations are caught only there | `4285d0cb36c3f24d24f0d12e0369ef0eb0aa60ba027c48afcfe5f1d86beb47ee` | `6279164f`, `7b7b870ad5de`; on `4d3a1e29`, `755137034ca1` |
-| WARMUP-CLOSED-WORDS | 21 | One line. **Q217: needs the owner's yes, not given yet; the audit says TAKE once it is.** Pictures of the closed Warm-Up, the page as the student gets it: `shots/warmup-closed-before.png`, `shots/warmup-closed-after.png`. On `32a5b9bb`: tree `4eb0886fe7a7`. Full suite exit 0: 22,094 tests, 22,092 pass, 0 failed, 2 skipped, on `322991a79d79` | `3c5b3854ccbcb703be8bd04eb2cae02bdedd8a0b6e353975f73f4991902a8691` | `d542afea`, `33626118ddcd` |
+| WARMUP-CLOSED-WORDS | 21 | One line. **Q217: the owner said YES ("Accept 213-220", about 20:30 UTC). Audit: TAKE.** The lead's full run on it is queued. Pictures of the closed Warm-Up, the page as the student gets it: `shots/warmup-closed-before.png`, `shots/warmup-closed-after.png`. On `32a5b9bb`: tree `4eb0886fe7a7`. Full suite exit 0: 22,094 tests, 22,092 pass, 0 failed, 2 skipped, on `322991a79d79` | `3c5b3854ccbcb703be8bd04eb2cae02bdedd8a0b6e353975f73f4991902a8691` | `d542afea`, `33626118ddcd` |
 | PATH-KEEPS-TYPED-ANSWER | 3 | Audit: TAKE WITH ONE CHANGE. **The first re-cut failed the full suite (1 of 22,088, exit 1):** it read old copies past the checked reader, which `moduleDraftDamagedRestore.test.mjs` forbids. Fixed (`path-keeps-typed-answer.delta-2.txt`); **full suite then exit 0: 22,100 tests, 22,098 pass, 0 failed, 2 skipped, on this tree. Audit: CONFIRMED, TAKE. Frozen** | `a916fb11e5f84ccffeaae0cdaaa0880f2e21aa4f814e86d23c81b702c28942cd` | `6279164f`, `b0a9448b84cb` |
-| LATE-TEST-ANSWERS-1-CALLABLE | 19 | **1 of 4, behind `lateTestAnswers`, off. RE-CUT after the audit, NOT OFFERED YET:** its suites are running | `548429011a8ac9a984e27b7639b4a86fdc21190541b3f4c4dbfe8b4876111ab4` | `32a5b9bb`, `5564dedcac97` |
-| LATE-TEST-ANSWERS-2-TEACHER-ROW | 19 | **2 of 4, on 1. Re-cut, not offered yet** | `ee4884fe6235be287163b81464d248d52eab3a030a095cb78650f3bb03648b36` | `32a5b9bb` + 1, `9404a42efcbc` |
-| LATE-TEST-ANSWERS-3-DEVICE-COPY | 19 | **3 of 4, on 2 and pull request 916. Re-cut, not offered yet** | `ff9fbcd94609bd4b796d6888a0cf20af707fb7ddb053bc3db31255ee6bcba26e` | `32a5b9bb` + 1 + 2 + 916, `d56e1199cd38` |
-| LATE-TEST-ANSWERS-4-STUDENT-WORDS | 19 | **4 of 4, on 3. Re-cut, not offered yet** | `d680622e8e4b02a90ec307280f56ee651ac8c8e7e423a648315deef256a8eacd` | `32a5b9bb` + 1 + 2 + 916 + 3, `7e30466c68cd` |
+| LATE-TEST-ANSWERS-1-CALLABLE | 19 | **1 of 4, behind `lateTestAnswers`, off. RE-CUT after the audit, NOT OFFERED YET:** its suites are running | `e460cbf44ff7533469bc3922773ec684305935a2ad4f8c79ba432d16a4213054` | `32a5b9bb`, `4c90f702c312` |
+| LATE-TEST-ANSWERS-2-TEACHER-ROW | 19 | **2 of 4, on 1. Re-cut, not offered yet** | `29033cc8c81836e05435ec97a7a800613253de9195615f02f22f7eb5987afff0` | `32a5b9bb` + 1, `4256d10a0817` |
+| LATE-TEST-ANSWERS-3-DEVICE-COPY | 19 | **3 of 4, on 2 and pull request 916. Re-cut, not offered yet** | `d496a2e56a83c926572cbacba9d2caaddeea005bf136de445efec1acce785652` | `32a5b9bb` + 1 + 2 + 916, `c1f95413e5d7` |
+| LATE-TEST-ANSWERS-4-STUDENT-WORDS | 19 | **4 of 4, on 3. Re-cut, not offered yet** | `9442085ac207a9ef10c294e42c8d43bc4bb74198daa0cc5ed35d5a4e3c742435` | `32a5b9bb` + 1 + 2 + 916 + 3, `37f4e40f6777` |
 | GRAPH-CALCULATOR-REDRAWS-ON-REOPEN | 20 | With the lead | `bc2c7d326ea0692d02233ab2051ffa9c086454a5fd3074aceee2067f25aac489` | `c874fbe1`, `6a620ffb853a` |
 | chromebook-day-0001-submit-what-is-shown | 1 | The test alone, already inside the first patch | | |
 
@@ -26,12 +26,38 @@ it, on conditions. (1) The audit proves byte for byte that `startSecureExamSessi
 the switch off. (2) `TestLateAnswers.jsx`, `TestCycleCard.jsx`, `useLateTestAnswers.js` and `lateTestAnswer.js` agreed, with the first load
 measured by content on each slice. *Done, hashes in names blanked: slices 1, 2, 3 and 4 each identical to `main` `32a5b9bb` on every path
 (sign-in 19 files, student Home 193, teacher Home 232).* (3) The tests that only learn the new name: agreed. (4) This lane adds the
-data-map row for `examSessions/items` to slice 1. *Waiting:* the page is generated from `scripts/lib/districtDataMapNotes.mjs` line 418, a
-file this lane may not change; asked by name. The lead's ruling at 20:02: finish slice 1 without the row and say so; a yes makes it a
-small delta on top. (5) `tests/browser/secureLateAnswer.mjs` goes into a workflow in a patch of the integrator's after slice 3 lands;
+data-map row for `examSessions/items` to slice 1. *Done:* the integrator's written yes for `scripts/lib/districtDataMapNotes.mjs`
+line 418 (sent on 21:13 UTC), that line and nothing else, and the page as its generator writes it; in slice 1 itself, before its suite.
+(5) `tests/browser/secureLateAnswer.mjs` goes into a workflow in a patch of the integrator's after slice 3 lands;
 until then no workflow runs it.
 **To know:** the integrator's blank-submit lane has four patches whose `SecureExamContainer.jsx` lines meet slice 3; whichever lands
-second is re-cut. **For the owner:** Q215, the two-minute warning's words; Q217, the closed Warm-Up's words.
+second is re-cut. 
+**The owner's answers** (recorded by the integrator, "Accept 213-220", about 20:30 UTC): Q215 YES, the secure Test warning reads "When time
+ends, your test is turned in with the answers it has saved."; Q217 YES, the closed Warm-Up's words.
+
+**Q215, `TEST-TIME-WARNING-WORDS`:** cut on `32a5b9bb`, not offered yet, its suites to come. Its file is on both Homes' first load: 1,317 to
+1,313 bytes as written, 767 to 768 compressed. The lead has put that byte to the integrator; the words are the owner's and stay.
+
+**Late Test answers on the real build, rules and functions** (emulators, the switch on in a scratch copy only, `rig/timeUpLoss.mjs`). Finding 19 as
+first driven: 0 of 6 answers kept when the connection came back after the end. Now, of 16 answers, **none lost:**
+
+| Typed | Result |
+| --- | --- |
+| Online, 10, 4, 2 and 1 s before the end (5 students) | Graded |
+| Offline, back before the end | Graded |
+| Offline, back 5 s or 30 s after the end (4) | With the teacher, late; the student is told |
+| Offline, the tab closed and opened again after the end | With the teacher, late; the student is told |
+| Offline, the tab closed, another device finished the Test first (2) | With the teacher, sent by the Test's card; the card says nothing |
+| Slow line, typed 6 s before | Graded |
+| Slow line, typed 3 s before | With the teacher, late; the student is told |
+| Next pressed 0.3 s before the end (one graded, one late) | Neither lost |
+
+Nothing was left on the device in any of them. One more run of the tab-closed case is not counted: the driver pressed Resume once where
+the page asks twice, so the Test was never finished.
+
+**A run that does not count:** slice 4's first full suite showed 13 failures: one process killed for memory, and twelve 60-second timeouts,
+on a machine this lane had overloaded by running emulators, browsers and that suite at once. The log is kept in the lane's scratch folder
+(`plat-late4-overloaded.log`). It runs again, whole. One heavy run at a time from here.
 
 **Audit verdict on the late-answer slices as first sent** (sent on by the lead, 19:53 UTC; every change below ruled to be made).
 

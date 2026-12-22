@@ -14,7 +14,7 @@ index 40da94bb1..367d2e8f8 100644
  {"key":"f151ac2bf059b21b","at":"+26","box":"b","what":"behind lateTestAnswers, off for every district: a Test answer that arrived after time ran out is kept for the teacher, never graded (Q171, Q172, Q197; late-test-answers, slice 1)"},
  {"key":"fadd47c9de57cf6f","at":"+1126,46","box":"b","what":"behind lateTestAnswers, off for every district: a Test answer that arrived after time ran out is kept for the teacher, never graded (Q171, Q172, Q197; late-test-answers, slice 1)"}
 diff --git a/docs/plans/switch-ledger/notes/late-test-answers.md b/docs/plans/switch-ledger/notes/late-test-answers.md
-index 01ebeac1d..8999f1ef5 100644
+index b1ee162d7..e1dead478 100644
 --- a/docs/plans/switch-ledger/notes/late-test-answers.md
 +++ b/docs/plans/switch-ledger/notes/late-test-answers.md
 @@ -74,3 +74,44 @@ that the student's first load shares.
