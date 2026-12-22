@@ -113,8 +113,8 @@ test('every screen in lazyScreens.js is a lazy import, so none joins the first l
     './shell/screenChange.js',
     // The new student view's place for a screen (slice 3): draws one lazy screen or today's, and is dropped with NEW_STUDENT_VIEW off.
     './student/next/studentNextScreen.js',
-    // Its box round a place that stays today's screen (slice 6), dropped the same way.
-    './student/next/studentPlaceSlot.js',
+    // How a place that stays today's screen gets its box (slice 6), dropped the same way.
+    './student/next/studentPlaceLoad.js',
   ], 'lazyScreens.js imports a screen eagerly');
 });
 

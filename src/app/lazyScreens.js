@@ -11,7 +11,7 @@ import { CHUNK_RETRY, retryableChunk } from '../platform/runtime/retryableChunk.
 import { STUDENT_DESTINATION } from '../platform/student/navigationModel.js';
 import { focusAlreadyPlaced, focusScreenHeading } from './shell/screenChange.js';
 import { StudentNextScreen, withNextScreen } from './student/next/studentNextScreen.js';
-import { placeScreen } from './student/next/studentPlaceSlot.js';
+import { inPlace } from './student/next/studentPlaceLoad.js';
 
 export const ClassroomManagerV2 = lazy(() => import('../ClassroomManagerV2.jsx'));
 // The district gradebook connector's extension bridges: no screen, but connector code, so its own chunk.
@@ -45,10 +45,10 @@ export const TexasStandardsDashboard = lazy(() => import('../TexasStandardsDashb
 export const MathToolsLab = lazy(() => import('../dev/MathToolsLab.jsx'));
 export const LessonPreflightModal = lazy(() => import('../components/teacher/LessonPreflightModal.jsx'));
 export const MyMathPathApp = globalThis.__NEW_STUDENT_VIEW__
-  ? placeScreen(lazy(() => import('../components/student/MyMathPathApp.jsx')), 'path')
+  ? lazy(inPlace(() => import('../components/student/MyMathPathApp.jsx'), 'path'))
   : lazy(() => import('../components/student/MyMathPathApp.jsx'));
 export const StudentSecureExamDashboard = globalThis.__NEW_STUDENT_VIEW__
-  ? placeScreen(lazy(() => import('../components/assessment/StudentSecureExamDashboard.jsx')), 'tests')
+  ? lazy(inPlace(() => import('../components/assessment/StudentSecureExamDashboard.jsx'), 'tests'))
   : lazy(() => import('../components/assessment/StudentSecureExamDashboard.jsx'));
 export const TeacherSecureExamDashboard = lazy(() => import('../components/assessment/TeacherSecureExamDashboard.jsx'));
 export const TeacherAnalyticsDashboard = lazy(() => import('../components/analytics/TeacherAnalyticsDashboard.jsx'));
@@ -69,13 +69,13 @@ export const LiveChallengeStudent = lazy(() => import('../components/liveChallen
 // exam player, the calculator and all of MathLive with it — about 1 MB that a
 // static import put in front of every sign-in.
 export const TestCycleCard = globalThis.__NEW_STUDENT_VIEW__
-  ? placeScreen(lazy(() => import('../components/student/TestCycleCard.jsx')), 'testCycle')
+  ? lazy(inPlace(() => import('../components/student/TestCycleCard.jsx'), 'testCycle'))
   : lazy(() => import('../components/student/TestCycleCard.jsx'));
 export const TestCyclePreview = lazy(() => import('../components/teacher/TestCyclePreview.jsx'));
 // The Recovery runner mounts QuestionEngine, and with it MathLive (~780 KB):
 // a student who opens a Recovery fetches it then, not every student at sign-in.
 export const SectionRecoveryRunner = globalThis.__NEW_STUDENT_VIEW__
-  ? placeScreen(lazy(() => import('../components/student/SectionRecoveryRunner.jsx')), 'recovery')
+  ? lazy(inPlace(() => import('../components/student/SectionRecoveryRunner.jsx'), 'recovery'))
   : lazy(() => import('../components/student/SectionRecoveryRunner.jsx'));
 
 /*
@@ -169,7 +169,7 @@ if (globalThis.__NEW_STUDENT_VIEW__) {
   withNextScreen(StudentAssignmentsCenter, studentScreen(() => import('../components/student/next/StudentNextAssignments.jsx'), 'Opening your assignments…'));
   withNextScreen(StudentAssignmentResult, studentScreen(() => import('../components/student/next/StudentNextAssignment.jsx'), 'Opening your assignment…'));
   // Rewards stays today's screen, in the new look's box (slice 6), like My Path, Tests, the Test Cycle and Recovery above.
-  withNextScreen(StudentRewardsCenter, placeScreen(studentScreen(() => import('../components/student/rewards/StudentRewardsCenter.jsx'), 'Opening your rewards…'), 'rewards'));
+  withNextScreen(StudentRewardsCenter, studentScreen(inPlace(() => import('../components/student/rewards/StudentRewardsCenter.jsx'), 'rewards'), 'Opening your rewards…'));
   // Home is not on demand today: App hands StudentDashboardView.jsx this to draw its new screen (slice 4).
   const StudentNextHome = studentScreen(() => import('../components/student/next/StudentNextHome.jsx'), 'Opening Home…');
   StudentAssignmentsCenter.drawNextHome = (props, today) => createElement(StudentNextScreen, { props, next: StudentNextHome, today });

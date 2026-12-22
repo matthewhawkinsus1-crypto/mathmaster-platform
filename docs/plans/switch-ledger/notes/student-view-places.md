@@ -20,8 +20,10 @@ and after the slice, then `diff -r`: no difference in any file.
   `TestCycleCorrections.jsx`, `SecureExamReview.jsx`**: folded spread props
   only, on each screen's own Back button and on the box round a question. They
   import nothing: an import from a later file moves the build's files.
-- **New files**, reached only from there: `studentPlaceSlot.js`,
-  `StudentPlace.jsx`, `studentPlaceState.js`, `studentPlaces.css`.
+- **New files**, reached only from there: `studentPlaceLoad.js`, which is small
+  because it joins the first load of a build with the switch on, and what it
+  fetches with a place: `studentPlaceSlot.js`, `StudentPlace.jsx`,
+  `studentPlaceState.js`, `studentPlaces.css`.
 
 `tests/platform/newStudentViewPlaces.test.mjs` holds the shape of every one.
 

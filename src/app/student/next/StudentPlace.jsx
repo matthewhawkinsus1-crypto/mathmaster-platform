@@ -14,6 +14,7 @@
 import { createElement, useLayoutEffect, useSyncExternalStore } from 'react';
 import { LEVEL } from '../../../platform/student/navigationModel.js';
 import { useTellFrameInside } from '../../../platform/student/nextView/studentFrameInside.js';
+import { leavePlace, placeQuestionFacts, placeState, subscribePlace } from '../../../platform/student/nextView/studentPlaceState.js';
 import '../../../components/student/next/studentPlaces.css';
 
 /** The level of today's navigation each place is, and what the way out of an open question says. */
@@ -31,8 +32,7 @@ const upWords = (label) => {
   return where ? where[0].toUpperCase() + where.slice(1) : null;
 };
 
-export default function StudentPlace({ place, marks, StudentQuestionSlot }) {
-  const { leavePlace, placeQuestionFacts, placeState, subscribePlace } = marks;
+export default function StudentPlace({ place, StudentQuestionSlot }) {
   const { exit, question } = useSyncExternalStore(subscribePlace, placeState, placeState);
   const { level, back } = PLACES[place];
   useTellFrameInside({ level, title: exit?.facts.title || null, upLabel: upWords(exit?.facts.label), onUp: leavePlace });

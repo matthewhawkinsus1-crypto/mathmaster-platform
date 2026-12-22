@@ -110,13 +110,13 @@ test('placeScreen draws today\'s screen: with no box while there is no frame, in
   t.after(async () => { console.error = quiet; delete globalThis.mathmasterPlace; restore?.(); await server.close(); });
   const React = (await import('react')).default;
   const { createRoot } = await import('react-dom/client');
+  const { StudentFrameBoundary } = await server.ssrLoadModule('/src/app/student/next/studentFrameSlot.js');
   const { placeScreen } = await server.ssrLoadModule('/src/app/student/next/studentPlaceSlot.js');
   const watching = [];
   globalThis.MutationObserver = class { constructor(told) { watching.push(told); } observe() {} disconnect() {} };
   const drawn = [];
   let mounts = 0;
   const Today = (props) => { drawn.push(props); React.useEffect(() => { mounts += 1; }, []); return React.createElement('p', null, 'today'); };
-  Today.prefetch = () => 'fetched';
   const Beside = ({ place }) => React.createElement('i', null, `beside ${place}`);
   const given = () => {};
   const open = async (Screen, run) => {
@@ -129,10 +129,10 @@ test('placeScreen draws today\'s screen: with no box while there is no frame, in
     await run({ seen, frame });
     await React.act(async () => { made.unmount(); });
   };
-  const Place = placeScreen(Today, 'recovery', { Beside });
-  assert.equal(Place.prefetch(), 'fetched');
+  const Place = placeScreen(Today, 'recovery', { StudentFrameBoundary, Beside });
   await open(Place, async ({ seen, frame }) => {
     assert.deepEqual(seen(), ['today', null, null]);
+    assert.deepEqual(Object.keys(globalThis.mathmasterPlace), ['placeExit', 'placeQuestion'], 'the marks are there for the screen to use');
     await frame(true);
     assert.deepEqual(seen(), ['beside recoverytoday', 'recovery', 'svp svp--recovery']);
     await frame(false);
@@ -141,24 +141,46 @@ test('placeScreen draws today\'s screen: with no box while there is no frame, in
   });
   assert.equal(mounts, 1, 'today\'s screen is mounted once, whatever the frame does');
   console.error = () => {};
-  await open(placeScreen(Today, 'recovery', { Beside: () => { throw new Error('planted'); } }), async ({ seen }) => assert.deepEqual(seen(), ['today', 'recovery', 'svp svp--recovery']));
+  await open(placeScreen(Today, 'recovery', { StudentFrameBoundary, Beside: () => { throw new Error('planted'); } }), async ({ seen }) => assert.deepEqual(seen(), ['today', 'recovery', 'svp svp--recovery']));
   assert.ok(drawn.every((props) => props.onExit === given && Object.keys(props).length === 1), 'today\'s screen is given App\'s props and no others');
 });
 
 test('each place is today\'s own screen, and with the switch off it is today\'s line (lazyScreens.js)', () => {
   const source = raw('src/app/lazyScreens.js');
   const shipped = asShipped(source);
-  const called = [...source.matchAll(/placeScreen\((.*), '([A-Za-z]+)'\)/g)].map(([, today, place]) => [place, today]);
+  const called = [...source.matchAll(/(\w+)\(inPlace\((.*?\)), '([A-Za-z]+)'\)/g)].map(([, by, load, place]) => [place, by, load]);
   assert.deepEqual(called, [
-    ['path', "lazy(() => import('../components/student/MyMathPathApp.jsx'))"],
-    ['tests', "lazy(() => import('../components/assessment/StudentSecureExamDashboard.jsx'))"],
-    ['testCycle', "lazy(() => import('../components/student/TestCycleCard.jsx'))"],
-    ['recovery', "lazy(() => import('../components/student/SectionRecoveryRunner.jsx'))"],
-    ['rewards', "studentScreen(() => import('../components/student/rewards/StudentRewardsCenter.jsx'), 'Opening your rewards…')"],
+    ['path', 'lazy', "() => import('../components/student/MyMathPathApp.jsx')"],
+    ['tests', 'lazy', "() => import('../components/assessment/StudentSecureExamDashboard.jsx')"],
+    ['testCycle', 'lazy', "() => import('../components/student/TestCycleCard.jsx')"],
+    ['recovery', 'lazy', "() => import('../components/student/SectionRecoveryRunner.jsx')"],
+    ['rewards', 'studentScreen', "() => import('../components/student/rewards/StudentRewardsCenter.jsx')"],
   ]);
-  for (const [, today] of called) assert.ok(shipped.includes(` = ${today};`), today);
+  for (const [, by, load] of called) assert.ok(shipped.includes(` = ${by}(${load}`), load);
+  // Rewards says what today's says while it opens.
+  assert.equal(source.split("StudentRewardsCenter.jsx'), 'rewards'), 'Opening your rewards…')").length, 2);
   // Rewards is mounted in the folded block with the other new screens; no other call is left with the switch off.
-  assert.equal(shipped.slice(0, shipped.indexOf('if (globalThis.__NEW_STUDENT_VIEW__) {')).split('placeScreen(').length, 1);
+  assert.equal(shipped.slice(0, shipped.indexOf('if (globalThis.__NEW_STUDENT_VIEW__) {')).split('inPlace(').length, 1);
+});
+
+test('the box is fetched beside today\'s screen, and a box that cannot load leaves the screen alone', async (t) => {
+  const { createServer } = await import('vite');
+  const on = async (value) => createServer({ configFile: false, root, logLevel: 'silent', appType: 'custom', define: { 'globalThis.__NEW_STUDENT_VIEW__': value }, server: { middlewareMode: true, hmr: false, ws: false, watch: null } });
+  const server = await on('true');
+  t.after(() => server.close());
+  const { inPlace } = await server.ssrLoadModule('/src/app/student/next/studentPlaceLoad.js');
+  const module = { default: () => null };
+  const boxed = await inPlace(async () => module, 'path')();
+  assert.notEqual(boxed.default, module.default);
+  await assert.rejects(inPlace(async () => { throw new Error('offline'); }, 'path')(), /offline/, 'a screen that cannot load fails as today');
+  // Nothing of the box is in the first load: this small file imports only the two parts App's file already has.
+  const source = raw('src/app/student/next/studentPlaceLoad.js');
+  assert.deepEqual([...source.matchAll(/^import .*'(.*)';$/gm)].map((match) => match[1]), ['./studentFrameSlot.js', './studentQuestionSlot.js']);
+  assert.match(source, /globalThis\.__NEW_STUDENT_VIEW__ \? import\('\.\/studentPlaceSlot\.js'\)\.catch\(\(\) => null\) : null/);
+  // The same with no box to be had.
+  const off = await on('false');
+  t.after(() => off.close());
+  assert.equal(await (await off.ssrLoadModule('/src/app/student/next/studentPlaceLoad.js')).inPlace(async () => module, 'path')(), module);
 });
 
 // Every mark in today's files: how many, and of which kind.

@@ -16,10 +16,10 @@ index 853ed9cee..673d6a8dc 100644
    # round) against stubbed services. secureResults and secureExamNavigation
 diff --git a/docs/plans/switch-ledger/notes/student-view-places.md b/docs/plans/switch-ledger/notes/student-view-places.md
 new file mode 100644
-index 000000000..769a504ff
+index 000000000..982a6ff2f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/student-view-places.md
-@@ -0,0 +1,30 @@
+@@ -0,0 +1,32 @@
 +# The new student view's places: why each hunk has its box
 +
 +Lane `claude/lane-student-view-places`, slice 6: My Path, Recovery, the Test
@@ -42,8 +42,10 @@ index 000000000..769a504ff
 +  `TestCycleCorrections.jsx`, `SecureExamReview.jsx`**: folded spread props
 +  only, on each screen's own Back button and on the box round a question. They
 +  import nothing: an import from a later file moves the build's files.
-+- **New files**, reached only from there: `studentPlaceSlot.js`,
-+  `StudentPlace.jsx`, `studentPlaceState.js`, `studentPlaces.css`.
++- **New files**, reached only from there: `studentPlaceLoad.js`, which is small
++  because it joins the first load of a build with the switch on, and what it
++  fetches with a place: `studentPlaceSlot.js`, `StudentPlace.jsx`,
++  `studentPlaceState.js`, `studentPlaces.css`.
 +
 +`tests/platform/newStudentViewPlaces.test.mjs` holds the shape of every one.
 +
@@ -67,7 +69,7 @@ index 59ee3933c..4a3e3d32e 100644
      'tests/browser/support/newStudentViewHarness.mjs',
 diff --git a/src/app/student/next/StudentPlace.jsx b/src/app/student/next/StudentPlace.jsx
 new file mode 100644
-index 000000000..49c1db4ae
+index 000000000..b4d93c90f
 --- /dev/null
 +++ b/src/app/student/next/StudentPlace.jsx
 @@ -0,0 +1,64 @@
@@ -87,6 +89,7 @@ index 000000000..49c1db4ae
 +import { createElement, useLayoutEffect, useSyncExternalStore } from 'react';
 +import { LEVEL } from '../../../platform/student/navigationModel.js';
 +import { useTellFrameInside } from '../../../platform/student/nextView/studentFrameInside.js';
++import { leavePlace, placeQuestionFacts, placeState, subscribePlace } from '../../../platform/student/nextView/studentPlaceState.js';
 +import '../../../components/student/next/studentPlaces.css';
 +
 +/** The level of today's navigation each place is, and what the way out of an open question says. */
@@ -104,8 +107,7 @@ index 000000000..49c1db4ae
 +  return where ? where[0].toUpperCase() + where.slice(1) : null;
 +};
 +
-+export default function StudentPlace({ place, marks, StudentQuestionSlot }) {
-+  const { leavePlace, placeQuestionFacts, placeState, subscribePlace } = marks;
++export default function StudentPlace({ place, StudentQuestionSlot }) {
 +  const { exit, question } = useSyncExternalStore(subscribePlace, placeState, placeState);
 +  const { level, back } = PLACES[place];
 +  useTellFrameInside({ level, title: exit?.facts.title || null, upLabel: upWords(exit?.facts.label), onUp: leavePlace });
@@ -135,18 +137,43 @@ index 000000000..49c1db4ae
 +    },
 +  });
 +}
+diff --git a/src/app/student/next/studentPlaceLoad.js b/src/app/student/next/studentPlaceLoad.js
+new file mode 100644
+index 000000000..5235f89a4
+--- /dev/null
++++ b/src/app/student/next/studentPlaceLoad.js
+@@ -0,0 +1,19 @@
++/*
++ * HOW A PLACE OF TODAY'S GETS ITS BOX (the build's slice 6), kept small: this
++ * is in the first load of a build with the switch on, and the box is not.
++ *
++ * src/app/lazyScreens.js calls it only inside a fold. `load` is today's
++ * import() of the screen. The box (studentPlaceSlot.js) is fetched beside it,
++ * when the student opens the place. If the box cannot load, the screen comes
++ * alone, which is today's screen; if the screen cannot, that fails as today.
++ *
++ * The box is handed the two parts the first load already has. A later file
++ * that imported them would split them out of App's file.
++ */
++import { StudentFrameBoundary } from './studentFrameSlot.js';
++import { StudentQuestionSlot } from './studentQuestionSlot.js';
++
++export function inPlace(load, place) {
++  return () => Promise.all([load(), globalThis.__NEW_STUDENT_VIEW__ ? import('./studentPlaceSlot.js').catch(() => null) : null])
++    .then(([screen, box]) => (box ? { default: box.placeScreen(screen.default, place, { StudentFrameBoundary, StudentQuestionSlot }) } : screen));
++}
 diff --git a/src/app/student/next/studentPlaceSlot.js b/src/app/student/next/studentPlaceSlot.js
 new file mode 100644
-index 000000000..f56e1a8b7
+index 000000000..61b322e45
 --- /dev/null
 +++ b/src/app/student/next/studentPlaceSlot.js
-@@ -0,0 +1,60 @@
+@@ -0,0 +1,53 @@
 +/*
 + * WHERE THE NEW STUDENT VIEW MEETS TODAY'S PLACES (the build's slice 6): My
 + * Path, Recovery, the Test Cycle, Tests and Rewards, inside the new frame.
 + *
-+ * src/app/lazyScreens.js calls this only inside a fold, so with the switch off
-+ * the build drops this file and today's line is what it always was.
++ * A later file: studentPlaceLoad.js fetches it beside a place's own screen, on
++ * a build with the switch on.
 + *
 + * What it guarantees while on:
 + * - Today's screen is the screen. It is drawn once, with the props App gave
@@ -163,17 +190,11 @@ index 000000000..f56e1a8b7
 + * inside the fold, because an import from a later file moves files of the
 + * build (the question frame's slot has the same note).
 + *
-+ * StudentPlace.jsx is handed the marks and the question slot, not left to import
-+ * them: a later file that shares a module with a first-load file splits it out.
-+ *
 + * Plain JS (createElement, no JSX), so a node test can draw it.
 + */
-+import { Suspense, createElement, lazy, useSyncExternalStore } from 'react';
-+import { StudentFrameBoundary } from './studentFrameSlot.js';
-+import { StudentQuestionSlot } from './studentQuestionSlot.js';
-+import * as marks from '../../../platform/student/nextView/studentPlaceState.js';
-+
-+const StudentPlace = globalThis.__NEW_STUDENT_VIEW__ ? lazy(() => import('./StudentPlace.jsx')) : null;
++import { createElement, useSyncExternalStore } from 'react';
++import StudentPlace from './StudentPlace.jsx';
++import { placeExit, placeQuestion } from '../../../platform/student/nextView/studentPlaceState.js';
 +
 +// The frame marks the page while it is drawn (StudentFrameChrome.js): not for a student on today's view, a teacher's
 +// preview, a secure Test in progress, or a frame that failed.
@@ -185,20 +206,19 @@ index 000000000..f56e1a8b7
 +  return () => observer.disconnect();
 +};
 +
-+/** `today`: today's lazy screen. `place`: which one it is (StudentPlace.jsx, studentPlaces.css). */
-+export function placeScreen(today, place, { Beside = StudentPlace } = {}) {
++/** `today`: today's screen. `place`: which one it is (StudentPlace.jsx, studentPlaces.css). The rest: studentPlaceLoad.js. */
++export function placeScreen(today, place, { StudentFrameBoundary, StudentQuestionSlot, Beside = StudentPlace }) {
 +  const Screen = (props) => {
 +    const framed = useSyncExternalStore(watchFrame, frameIsDrawn, () => false);
-+    globalThis.mathmasterPlace = marks;
++    globalThis.mathmasterPlace = { placeExit, placeQuestion };
 +    // The same element either way, so today's screen is never drawn afresh when the frame comes or goes. With no frame it has no box.
 +    return createElement(
 +      'div',
 +      framed ? { className: `svp svp--${place}`, 'data-student-place': place } : { style: { display: 'contents' } },
-+      framed && Beside ? createElement(StudentFrameBoundary, { key: 'beside' }, createElement(Suspense, { fallback: null }, createElement(Beside, { place, marks, StudentQuestionSlot }))) : null,
++      framed ? createElement(StudentFrameBoundary, { key: 'beside' }, createElement(Beside, { place, StudentQuestionSlot })) : null,
 +      createElement(today, { key: 'today', ...props }),
 +    );
 +  };
-+  if (today.prefetch) Screen.prefetch = today.prefetch;
 +  return Screen;
 +}
 diff --git a/src/components/student/next/studentPlaces.css b/src/components/student/next/studentPlaces.css
@@ -671,10 +691,10 @@ index 000000000..281b8fb5f
 +process.exit(failures.length ? 1 : 0);
 diff --git a/tests/browser/newStudentViewPlacesMain.jsx b/tests/browser/newStudentViewPlacesMain.jsx
 new file mode 100644
-index 000000000..ee16cc932
+index 000000000..a34ebdc7b
 --- /dev/null
 +++ b/tests/browser/newStudentViewPlacesMain.jsx
-@@ -0,0 +1,64 @@
+@@ -0,0 +1,65 @@
 +// A MY PATH SESSION IN THE NEW FRAME, for tests/browser/newStudentViewPlaces.mjs.
 +//
 +// The teacher-workflow harness has no question bank, so a session cannot be
@@ -693,7 +713,8 @@ index 000000000..ee16cc932
 +import '../../src/index.css';
 +import '../../src/App.css';
 +import PathSessionPlayer from '../../src/components/student/PathSessionPlayer.jsx';
-+import { StudentFrameSlot, studentViewOptedIn } from '../../src/app/student/next/studentFrameSlot.js';
++import { StudentFrameBoundary, StudentFrameSlot, studentViewOptedIn } from '../../src/app/student/next/studentFrameSlot.js';
++import { StudentQuestionSlot } from '../../src/app/student/next/studentQuestionSlot.js';
 +import { placeScreen } from '../../src/app/student/next/studentPlaceSlot.js';
 +import { CourseRuleContext } from '../../src/platform/policies/courseRuleContext.js';
 +import { COURSE_CALCULATOR_RULE } from '../../src/platform/policies/courseCalculatorSwitch.js';
@@ -716,7 +737,7 @@ index 000000000..ee16cc932
 +  : { ...common, canonicalQuestion: { id: 'c', questionId: 'c', type: 'multiAnswer', prompt: 'Solve for x. $2x-5=-3$', answerFields: [{ id: 'x', label: 'x', answer: '1', inputProfile: 'number' }] } };
 +
 +const Session = (props) => <PathSessionPlayer {...props} />;
-+const Place = placeScreen(Session, 'path');
++const Place = placeScreen(Session, 'path', { StudentFrameBoundary, StudentQuestionSlot });
 +const frame = {
 +  activeView: 'dashboard',
 +  routes: { studentDashboardMode: 'mathPath', assignmentResultRoute: null, activeTestCycleOrigin: null, navigateStudent: (level) => window.__places.went.push(level), openStudentOriginLevel: (level) => window.__places.went.push(level) },
@@ -741,7 +762,7 @@ index 000000000..ee16cc932
 +);
 diff --git a/tests/platform/helpers/newStudentScreens.mjs b/tests/platform/helpers/newStudentScreens.mjs
 new file mode 100644
-index 000000000..a9f6250f4
+index 000000000..d7604323b
 --- /dev/null
 +++ b/tests/platform/helpers/newStudentScreens.mjs
 @@ -0,0 +1,25 @@
@@ -751,7 +772,7 @@ index 000000000..a9f6250f4
 + * A place that stays today's screen inside the new look's box (slice 6) is chosen in a fold of the build's switch:
 + *
 + *   export const Name = globalThis.__NEW_STUDENT_VIEW__
-+ *     ? placeScreen(<today's line>, 'place')
++ *     ? lazy(inPlace(<today's import()>, 'place'))
 + *     : <today's line>;
 + *
 + * This answers the source with each such choice replaced by its off side, today's line, which is what the build keeps
@@ -760,11 +781,11 @@ index 000000000..a9f6250f4
 + */
 +import assert from 'node:assert/strict';
 +
-+const PLACE = /^(export const [A-Za-z0-9]+ = )globalThis\.__NEW_STUDENT_VIEW__\n {2}\? placeScreen\((lazy\([^\n]+\)), '[A-Za-z]+'\)\n {2}: (lazy\([^\n]+\);)$/gm;
++const PLACE = /^(export const [A-Za-z0-9]+ = )globalThis\.__NEW_STUDENT_VIEW__\n {2}\? lazy\(inPlace\((\(\) => import\('[^\n']+'\)), '[A-Za-z]+'\)\)\n {2}: (lazy\([^\n]+\);)$/gm;
 +
 +export const asShipped = (source) => {
 +  const shipped = source.replace(PLACE, (_, name, wrapped, today) => {
-+    assert.equal(`${wrapped};`, today, `${name}the new view must fall back to today's screen`);
++    assert.equal(`lazy(${wrapped});`, today, `${name}the new view must fall back to today's screen`);
 +    return `${name}${today}`;
 +  });
 +  assert.doesNotMatch(shipped, /^export const [A-Za-z0-9]+ = globalThis/m, 'a declaration that uses the switch has this one shape');
@@ -772,10 +793,10 @@ index 000000000..a9f6250f4
 +};
 diff --git a/tests/platform/newStudentViewPlaces.test.mjs b/tests/platform/newStudentViewPlaces.test.mjs
 new file mode 100644
-index 000000000..4e606865a
+index 000000000..e85203f79
 --- /dev/null
 +++ b/tests/platform/newStudentViewPlaces.test.mjs
-@@ -0,0 +1,200 @@
+@@ -0,0 +1,222 @@
 +// MY PATH, RECOVERY, THE TEST CYCLE, TESTS AND REWARDS IN THE NEW STUDENT VIEW
 +// (the student view build, slice 6). They stay today's screens. Held here:
 +// - placeScreen draws today's screen once, with the props it was given; alone
@@ -888,13 +909,13 @@ index 000000000..4e606865a
 +  t.after(async () => { console.error = quiet; delete globalThis.mathmasterPlace; restore?.(); await server.close(); });
 +  const React = (await import('react')).default;
 +  const { createRoot } = await import('react-dom/client');
++  const { StudentFrameBoundary } = await server.ssrLoadModule('/src/app/student/next/studentFrameSlot.js');
 +  const { placeScreen } = await server.ssrLoadModule('/src/app/student/next/studentPlaceSlot.js');
 +  const watching = [];
 +  globalThis.MutationObserver = class { constructor(told) { watching.push(told); } observe() {} disconnect() {} };
 +  const drawn = [];
 +  let mounts = 0;
 +  const Today = (props) => { drawn.push(props); React.useEffect(() => { mounts += 1; }, []); return React.createElement('p', null, 'today'); };
-+  Today.prefetch = () => 'fetched';
 +  const Beside = ({ place }) => React.createElement('i', null, `beside ${place}`);
 +  const given = () => {};
 +  const open = async (Screen, run) => {
@@ -907,10 +928,10 @@ index 000000000..4e606865a
 +    await run({ seen, frame });
 +    await React.act(async () => { made.unmount(); });
 +  };
-+  const Place = placeScreen(Today, 'recovery', { Beside });
-+  assert.equal(Place.prefetch(), 'fetched');
++  const Place = placeScreen(Today, 'recovery', { StudentFrameBoundary, Beside });
 +  await open(Place, async ({ seen, frame }) => {
 +    assert.deepEqual(seen(), ['today', null, null]);
++    assert.deepEqual(Object.keys(globalThis.mathmasterPlace), ['placeExit', 'placeQuestion'], 'the marks are there for the screen to use');
 +    await frame(true);
 +    assert.deepEqual(seen(), ['beside recoverytoday', 'recovery', 'svp svp--recovery']);
 +    await frame(false);
@@ -919,24 +940,46 @@ index 000000000..4e606865a
 +  });
 +  assert.equal(mounts, 1, 'today\'s screen is mounted once, whatever the frame does');
 +  console.error = () => {};
-+  await open(placeScreen(Today, 'recovery', { Beside: () => { throw new Error('planted'); } }), async ({ seen }) => assert.deepEqual(seen(), ['today', 'recovery', 'svp svp--recovery']));
++  await open(placeScreen(Today, 'recovery', { StudentFrameBoundary, Beside: () => { throw new Error('planted'); } }), async ({ seen }) => assert.deepEqual(seen(), ['today', 'recovery', 'svp svp--recovery']));
 +  assert.ok(drawn.every((props) => props.onExit === given && Object.keys(props).length === 1), 'today\'s screen is given App\'s props and no others');
 +});
 +
 +test('each place is today\'s own screen, and with the switch off it is today\'s line (lazyScreens.js)', () => {
 +  const source = raw('src/app/lazyScreens.js');
 +  const shipped = asShipped(source);
-+  const called = [...source.matchAll(/placeScreen\((.*), '([A-Za-z]+)'\)/g)].map(([, today, place]) => [place, today]);
++  const called = [...source.matchAll(/(\w+)\(inPlace\((.*?\)), '([A-Za-z]+)'\)/g)].map(([, by, load, place]) => [place, by, load]);
 +  assert.deepEqual(called, [
-+    ['path', "lazy(() => import('../components/student/MyMathPathApp.jsx'))"],
-+    ['tests', "lazy(() => import('../components/assessment/StudentSecureExamDashboard.jsx'))"],
-+    ['testCycle', "lazy(() => import('../components/student/TestCycleCard.jsx'))"],
-+    ['recovery', "lazy(() => import('../components/student/SectionRecoveryRunner.jsx'))"],
-+    ['rewards', "studentScreen(() => import('../components/student/rewards/StudentRewardsCenter.jsx'), 'Opening your rewards…')"],
++    ['path', 'lazy', "() => import('../components/student/MyMathPathApp.jsx')"],
++    ['tests', 'lazy', "() => import('../components/assessment/StudentSecureExamDashboard.jsx')"],
++    ['testCycle', 'lazy', "() => import('../components/student/TestCycleCard.jsx')"],
++    ['recovery', 'lazy', "() => import('../components/student/SectionRecoveryRunner.jsx')"],
++    ['rewards', 'studentScreen', "() => import('../components/student/rewards/StudentRewardsCenter.jsx')"],
 +  ]);
-+  for (const [, today] of called) assert.ok(shipped.includes(` = ${today};`), today);
++  for (const [, by, load] of called) assert.ok(shipped.includes(` = ${by}(${load}`), load);
++  // Rewards says what today's says while it opens.
++  assert.equal(source.split("StudentRewardsCenter.jsx'), 'rewards'), 'Opening your rewards…')").length, 2);
 +  // Rewards is mounted in the folded block with the other new screens; no other call is left with the switch off.
-+  assert.equal(shipped.slice(0, shipped.indexOf('if (globalThis.__NEW_STUDENT_VIEW__) {')).split('placeScreen(').length, 1);
++  assert.equal(shipped.slice(0, shipped.indexOf('if (globalThis.__NEW_STUDENT_VIEW__) {')).split('inPlace(').length, 1);
++});
++
++test('the box is fetched beside today\'s screen, and a box that cannot load leaves the screen alone', async (t) => {
++  const { createServer } = await import('vite');
++  const on = async (value) => createServer({ configFile: false, root, logLevel: 'silent', appType: 'custom', define: { 'globalThis.__NEW_STUDENT_VIEW__': value }, server: { middlewareMode: true, hmr: false, ws: false, watch: null } });
++  const server = await on('true');
++  t.after(() => server.close());
++  const { inPlace } = await server.ssrLoadModule('/src/app/student/next/studentPlaceLoad.js');
++  const module = { default: () => null };
++  const boxed = await inPlace(async () => module, 'path')();
++  assert.notEqual(boxed.default, module.default);
++  await assert.rejects(inPlace(async () => { throw new Error('offline'); }, 'path')(), /offline/, 'a screen that cannot load fails as today');
++  // Nothing of the box is in the first load: this small file imports only the two parts App's file already has.
++  const source = raw('src/app/student/next/studentPlaceLoad.js');
++  assert.deepEqual([...source.matchAll(/^import .*'(.*)';$/gm)].map((match) => match[1]), ['./studentFrameSlot.js', './studentQuestionSlot.js']);
++  assert.match(source, /globalThis\.__NEW_STUDENT_VIEW__ \? import\('\.\/studentPlaceSlot\.js'\)\.catch\(\(\) => null\) : null/);
++  // The same with no box to be had.
++  const off = await on('false');
++  t.after(() => off.close());
++  assert.equal(await (await off.ssrLoadModule('/src/app/student/next/studentPlaceLoad.js')).inPlace(async () => module, 'path')(), module);
 +});
 +
 +// Every mark in today's files: how many, and of which kind.

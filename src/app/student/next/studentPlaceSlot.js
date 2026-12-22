@@ -2,8 +2,8 @@
  * WHERE THE NEW STUDENT VIEW MEETS TODAY'S PLACES (the build's slice 6): My
  * Path, Recovery, the Test Cycle, Tests and Rewards, inside the new frame.
  *
- * src/app/lazyScreens.js calls this only inside a fold, so with the switch off
- * the build drops this file and today's line is what it always was.
+ * A later file: studentPlaceLoad.js fetches it beside a place's own screen, on
+ * a build with the switch on.
  *
  * What it guarantees while on:
  * - Today's screen is the screen. It is drawn once, with the props App gave
@@ -20,17 +20,11 @@
  * inside the fold, because an import from a later file moves files of the
  * build (the question frame's slot has the same note).
  *
- * StudentPlace.jsx is handed the marks and the question slot, not left to import
- * them: a later file that shares a module with a first-load file splits it out.
- *
  * Plain JS (createElement, no JSX), so a node test can draw it.
  */
-import { Suspense, createElement, lazy, useSyncExternalStore } from 'react';
-import { StudentFrameBoundary } from './studentFrameSlot.js';
-import { StudentQuestionSlot } from './studentQuestionSlot.js';
-import * as marks from '../../../platform/student/nextView/studentPlaceState.js';
-
-const StudentPlace = globalThis.__NEW_STUDENT_VIEW__ ? lazy(() => import('./StudentPlace.jsx')) : null;
+import { createElement, useSyncExternalStore } from 'react';
+import StudentPlace from './StudentPlace.jsx';
+import { placeExit, placeQuestion } from '../../../platform/student/nextView/studentPlaceState.js';
 
 // The frame marks the page while it is drawn (StudentFrameChrome.js): not for a student on today's view, a teacher's
 // preview, a secure Test in progress, or a frame that failed.
@@ -42,19 +36,18 @@ const watchFrame = (onChange) => {
   return () => observer.disconnect();
 };
 
-/** `today`: today's lazy screen. `place`: which one it is (StudentPlace.jsx, studentPlaces.css). */
-export function placeScreen(today, place, { Beside = StudentPlace } = {}) {
+/** `today`: today's screen. `place`: which one it is (StudentPlace.jsx, studentPlaces.css). The rest: studentPlaceLoad.js. */
+export function placeScreen(today, place, { StudentFrameBoundary, StudentQuestionSlot, Beside = StudentPlace }) {
   const Screen = (props) => {
     const framed = useSyncExternalStore(watchFrame, frameIsDrawn, () => false);
-    globalThis.mathmasterPlace = marks;
+    globalThis.mathmasterPlace = { placeExit, placeQuestion };
     // The same element either way, so today's screen is never drawn afresh when the frame comes or goes. With no frame it has no box.
     return createElement(
       'div',
       framed ? { className: `svp svp--${place}`, 'data-student-place': place } : { style: { display: 'contents' } },
-      framed && Beside ? createElement(StudentFrameBoundary, { key: 'beside' }, createElement(Suspense, { fallback: null }, createElement(Beside, { place, marks, StudentQuestionSlot }))) : null,
+      framed ? createElement(StudentFrameBoundary, { key: 'beside' }, createElement(Beside, { place, StudentQuestionSlot })) : null,
       createElement(today, { key: 'today', ...props }),
     );
   };
-  if (today.prefetch) Screen.prefetch = today.prefetch;
   return Screen;
 }

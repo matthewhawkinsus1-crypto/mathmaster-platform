@@ -16,7 +16,8 @@ import { MathfieldElement } from 'mathlive';
 import '../../src/index.css';
 import '../../src/App.css';
 import PathSessionPlayer from '../../src/components/student/PathSessionPlayer.jsx';
-import { StudentFrameSlot, studentViewOptedIn } from '../../src/app/student/next/studentFrameSlot.js';
+import { StudentFrameBoundary, StudentFrameSlot, studentViewOptedIn } from '../../src/app/student/next/studentFrameSlot.js';
+import { StudentQuestionSlot } from '../../src/app/student/next/studentQuestionSlot.js';
 import { placeScreen } from '../../src/app/student/next/studentPlaceSlot.js';
 import { CourseRuleContext } from '../../src/platform/policies/courseRuleContext.js';
 import { COURSE_CALCULATOR_RULE } from '../../src/platform/policies/courseCalculatorSwitch.js';
@@ -39,7 +40,7 @@ const questionInstance = kind === 'generic'
   : { ...common, canonicalQuestion: { id: 'c', questionId: 'c', type: 'multiAnswer', prompt: 'Solve for x. $2x-5=-3$', answerFields: [{ id: 'x', label: 'x', answer: '1', inputProfile: 'number' }] } };
 
 const Session = (props) => <PathSessionPlayer {...props} />;
-const Place = placeScreen(Session, 'path');
+const Place = placeScreen(Session, 'path', { StudentFrameBoundary, StudentQuestionSlot });
 const frame = {
   activeView: 'dashboard',
   routes: { studentDashboardMode: 'mathPath', assignmentResultRoute: null, activeTestCycleOrigin: null, navigateStudent: (level) => window.__places.went.push(level), openStudentOriginLevel: (level) => window.__places.went.push(level) },

@@ -8,9 +8,10 @@ Everything is behind `NEW_STUDENT_VIEW`, off. Nothing here is deployed and nothi
 
 ## State, 22 December
 
-**Slice 6 is WORKING, NOT GATED.** Passed: lint, the switch ledger (exit 0), two exact builds with the switch off identical by
-`diff -r`, this slice's node tests with 16 planted faults all red, and its browser driver at 1366 x 768 and 390 wide, light and
-dark, by keyboard, with six more planted faults red. The full platform suite is running. **Slice 7 is not built:** it waits for question 2 below.
+**Slice 6 is WORKING, NOT GATED, and was cut again today** to take its box out of the first load. Passed on the new cut: lint, the
+switch ledger (exit 0), two exact builds with the switch off identical by `diff -r`, this slice's 9 node tests with 20 planted
+faults all red, and its browser driver at 1366 x 768 and 390 wide, light and dark, by keyboard. Six faults planted in the browser
+were red on the cut before this one. The full platform suite is running. **Slice 7 is not built:** it waits for question 2 below.
 
 **One test fails on this stack before this slice, as meant:** `studentNextGradeHidden.test.mjs`, the screens lane's guard. It passes
 in the combined copy, with their `SV-2b-join-hide`.
@@ -22,8 +23,8 @@ lists them at 776ada462 (tree `9435612b1`). Slice 6 needs 2d. Checked in a clean
 
 | Slice | Patch | sha256 | Resulting tree |
 | --- | --- | --- | --- |
-| 6 | `SV-6-1-places.patch` | `2a21c96a96df7467fbf3ba8f0fe1a1c1296704fd8bd363beae7bb9e6c2f18876` | `4d5ab3fc4fb5352717efcd745c7fb7bb32063e66` |
-| 6 | `SV-6-2-mount.patch` | `a2c9fcab8f5d99804694847d474113a08d8e50257bce24a95305f29a82018679` | `c0ba81489ee44d8c68361baea10d2b45c61c21b6` |
+| 6 | `SV-6-1-places.patch` | `b33a1437d25932eab1a3102404a33a439eac9ede8be666be41e8ec4e5ec5dfc7` | `b128fc3f84717640e9e53512c50da8798c42da27` |
+| 6 | `SV-6-2-mount.patch` | `2f4232bb88fc16047619a31aec033ab49d3777c6b80ac2669534a30ad86d0b11` | `9ff3edc9f677e44067b3f5238c48c505c3a49224` |
 
 `SV-6-1-places.patch` is new files only, with the two lists that run its browser check. `SV-6-2-mount.patch` is every line changed
 in a file that already exists, with its ledger records. Pictures: `slice-patches/pictures/SV-6/`.
@@ -32,7 +33,7 @@ in a file that already exists, with its ledger records. Pictures: `slice-patches
 
 This branch's files, apart from `slice-patches/` and this page, are `main` `53cb8403c` with every student-view lane's current patch
 on it, in the integrator's landing order. Not gated, not to be merged: it is for the preview and for finding clashes early. Made
-again whenever a lane pushes. Tree without `slice-patches/` and this page: `db8a579515d733542dce5b97a7e72b2e9eb28411`.
+again whenever a lane pushes. Tree without `slice-patches/` and this page: `abe1797c3e67cf348fabec4b1a5cb06f1f901d0c`.
 
 | # | Patch | From | sha256 | Goes on | Conflicts |
 | --- | --- | --- | --- | --- | --- |
@@ -50,11 +51,11 @@ again whenever a lane pushes. Tree without `slice-patches/` and this page: `db8a
 | 12 | `SV-2d-hand-over-the-way-out.patch` | frame `776ada462` | `c794b803616be2ed078f2c41de49297335fdb0319801a033c1319c5e23e5acc2` | 2c | none |
 | 13 | `SV-2b-join-hide.patch` | screens `655069d95` | `20f3a7acab87270962b2c58009e14e46a2118145a4cc3969b50a0122699df6b8` | 2b (also applies after 2d) | none |
 | 14 | `05-D-one-full-screen.patch` | question frame `46cb0643a` | `f81613a6466f1b89b9f3563fb501a7e5634b51317396a505f0625caf3d6c3a7c` | 1c (also applies after 2d) | none |
-| 15 | `SV-6-1-places.patch` | this lane | `2a21c96a96df7467fbf3ba8f0fe1a1c1296704fd8bd363beae7bb9e6c2f18876` | 2d | none |
-| 16 | `SV-6-2-mount.patch` | this lane | `a2c9fcab8f5d99804694847d474113a08d8e50257bce24a95305f29a82018679` | the row above | none |
+| 15 | `SV-6-1-places.patch` | this lane | `b33a1437d25932eab1a3102404a33a439eac9ede8be666be41e8ec4e5ec5dfc7` | 2d | none |
+| 16 | `SV-6-2-mount.patch` | this lane | `2f4232bb88fc16047619a31aec033ab49d3777c6b80ac2669534a30ad86d0b11` | the row above | none |
 
 **Checked on 22 December, on the whole copy:** the student-view tests with `appShellSplit`, `sectionRecovery`,
-`firstLoadStudentScreens` and `latePassFinish`: 252 pass, 0 fail. The switch ledger exits 0. With the switch off, `diff -r` finds
+`firstLoadStudentScreens` and `latePassFinish`: 253 pass, 0 fail. The switch ledger exits 0. With the switch off, `diff -r` finds
 no difference from the stack without these last four patches.
 
 The clashes found on the first combined copy are settled by the frame lane's re-cut: `src/app/lazyScreens.js` (one folded block,
@@ -73,6 +74,8 @@ tells the frame two things that today's screen marks:
 - its own Back button. The top bar's Up names where that button goes, and presses it;
 - the box round an open question. The question lane's frame lays it out: task, work and tools side by side on a laptop, the dock on
   a phone. Previous and Next are today's.
+
+The box is a later file, fetched with the place. If it cannot load, the place opens as today's.
 
 If the frame is absent (a secure Test in progress, a failed download, a teacher's preview), there is no box, no style and nothing
 beside the screen, and today's Back button is in view. The screen is never mounted again when the frame comes or goes.
@@ -108,14 +111,50 @@ One thing differs during a secure Test and is the frame's, not this slice's: the
 
 ## First load, in bytes (as written / gzip)
 
+Slice 6 on 2d. Off, `diff -r` of two exact builds finds no difference in any file.
+
 | | signIn | studentHome | teacherHome |
 | --- | --- | --- | --- |
 | Off, 2d and 6 | 431,517 / 136,885 | 2,173,760 / 707,529 | 2,520,352 / 821,216 |
 | On, 2d | 432,231 / 137,184 | 2,183,051 / 712,350 | 2,529,643 / 826,042 |
-| On, 6 | 432,231 / 137,189 | 2,185,463 / 713,133 | 2,532,055 / 826,853 |
+| On, 6 | 432,231 / 137,182 | 2,183,652 / 712,425 | 2,530,244 / 826,121 |
 
-Files on each path: 19, 193 and 232 off; 19, 200 and 239 on, before and after. Off, `diff -r` of two exact builds finds no
-difference in any file.
+## The first load with the switch on: over, and how to get under
+
+Measured on 22 December on the combined copy, the same way as `scripts/check-first-load-budget.mjs`: student Home, bytes as
+downloaded. Baseline 701,435, allowance 8,192, so the limit is 709,627. **The combined copy is 712,476: 2,849 over the limit.**
+
+| Step | Adds | What it is |
+| --- | --- | --- |
+| `main`, switch off | 6,094 | Not the new view. `main` has already used three quarters of the allowance |
+| `main`, switch on | 1,215 | Frame lane: the frame's slot, its error boundary, the opt-in |
+| SV-3 | 1,216 | Screens lane: the screen swap; and five shared files split out of `RecoveryOpportunities` and `App` |
+| SV-4 | 1,133 | Screens lane: Home's props; and `whatChangedModel` and `waysToRaiseModel` split out of `StudentDashboardView` |
+| 05-A, 05-C | 947 | Question frame lane: its slot, `questionFrameStore` and `questionCalculatorPlace` |
+| 1c to 2d, and the Hide join | 282 | Frame and screens lanes |
+| 05-D | 87 | Question frame lane |
+| SV-6 | 67 | This lane. It was 742: the box is now fetched with its place |
+
+Most of SV-3 and SV-4 is little new code: a later file shares a model with a first-load file, so the build splits it into a file of
+its own, which compresses worse.
+
+**What could load later.** The rail, More, full screen, Late Pass, Hide and the places' box already do. What is left in the first
+load is the switch-over code, needed before Home draws, and the question frame's slot, which Home does not need. The large part is
+not new: **today's Home** is in the first load, and a student in the new view never sees it.
+
+**Proposal, one change: with the switch on, load today's Home on demand (screens lane).** Tried here as a build only: 712,476 becomes
+**697,566**. That is 3,869 under the baseline and 12,061 under the limit, with room for the slices to come. To settle when it is built:
+
+- With the switch on, a device that has not opted in still gets today's Home, now as a second download. Start it as soon as the
+  student is known, so nobody waits longer than now. Not measured.
+- `StudentDashboardView.jsx` itself hands over to the new Home, so that choice has to move out of it.
+- It must be a fold: the switch-off build stays identical.
+
+If more is wanted later: the question frame's slot could go with the workspace (question frame lane, at most 947).
+
+**What the check does not see.** It counts only what is always loaded. After it, the new view fetches the frame (11,350) and the
+new Home (26,673), 38,023 in all, before Home is drawn. So a student in the new view downloads about 750,499 before Home today, and about 736,500 with the proposal, against
+707,529 now. Raised for the integrator: the check could count those files too, once the switch is on.
 
 ## Departures from the approved design
 
@@ -139,8 +178,7 @@ difference in any file.
 - **Frame:** Live Challenge can hand its way out to Up through 2d too. Not built here.
 - **Question frame:** drawn work as an answer is nobody's. Their page says it is a new way to answer, with its own storage and
   marking, so it is not built.
-- **First-load budget:** with the switch on, student Home is over its allowance before this slice (see the table). The day the
-  switch goes on, that check fails.
+- **First-load budget (screens lane):** today's Home on demand while the switch is on. See the section above.
 
 ## Polish notes
 

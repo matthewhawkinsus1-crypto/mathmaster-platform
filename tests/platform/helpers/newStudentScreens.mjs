@@ -4,7 +4,7 @@
  * A place that stays today's screen inside the new look's box (slice 6) is chosen in a fold of the build's switch:
  *
  *   export const Name = globalThis.__NEW_STUDENT_VIEW__
- *     ? placeScreen(<today's line>, 'place')
+ *     ? lazy(inPlace(<today's import()>, 'place'))
  *     : <today's line>;
  *
  * This answers the source with each such choice replaced by its off side, today's line, which is what the build keeps
@@ -13,11 +13,11 @@
  */
 import assert from 'node:assert/strict';
 
-const PLACE = /^(export const [A-Za-z0-9]+ = )globalThis\.__NEW_STUDENT_VIEW__\n {2}\? placeScreen\((lazy\([^\n]+\)), '[A-Za-z]+'\)\n {2}: (lazy\([^\n]+\);)$/gm;
+const PLACE = /^(export const [A-Za-z0-9]+ = )globalThis\.__NEW_STUDENT_VIEW__\n {2}\? lazy\(inPlace\((\(\) => import\('[^\n']+'\)), '[A-Za-z]+'\)\)\n {2}: (lazy\([^\n]+\);)$/gm;
 
 export const asShipped = (source) => {
   const shipped = source.replace(PLACE, (_, name, wrapped, today) => {
-    assert.equal(`${wrapped};`, today, `${name}the new view must fall back to today's screen`);
+    assert.equal(`lazy(${wrapped});`, today, `${name}the new view must fall back to today's screen`);
     return `${name}${today}`;
   });
   assert.doesNotMatch(shipped, /^export const [A-Za-z0-9]+ = globalThis/m, 'a declaration that uses the switch has this one shape');
