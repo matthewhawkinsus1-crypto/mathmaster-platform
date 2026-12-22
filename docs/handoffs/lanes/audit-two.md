@@ -11,6 +11,17 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 | IMPORT-KEEPS-EVERY-NUMBER | **Not cut.** No verdict |
 | The analyzeData fault | **Not cut.** No verdict |
 
+## Polish notes
+
+Seen in local builds with made-up data, at 1366x768. Newest first.
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Transformations Lab in the student app, Grab the Graph on: Continue on the assignment, before scrolling | The question opens part-way down: the equation, the boxes and the top of the grid are under the bars and the pinned task until the student scrolls | yes | student | not known | the in-memory school, one made-up absolute value match |
+| The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
+| Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
+| Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
 ## The three import faults: none is there to read (22 December 2026, about 22:25 UTC)
 
 Looked for on `claude/lane-tool-sample-never-graded` at `7bee369ae` (its head) and in the patch files of every `claude/lane-*` branch.
