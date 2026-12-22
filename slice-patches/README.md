@@ -2,7 +2,7 @@
 
 Cut on main `c874fbe1d87fd1da27a9a654b16f88f609092950` (tree
 `1fb6268768d277e16d63d7d7aa2ba56172a9791b`). Nothing here is merged or
-deployed. P1 to P11 and the held flip are one stack: apply in order. X1 stands
+deployed. P1 to P16 and the held flip are one stack: apply in order. X1 stands
 alone on main. Checksums: `SHA256SUMS`.
 
 | Patch | What a teacher in the new view sees | Applies on | Tree after |
@@ -18,7 +18,12 @@ alone on main. Checksums: `SHA256SUMS`.
 | `P9-who-and-why` | Home: "See who" opens who needs a check, and why, under its line | P8 | `e5e5840e8bac` |
 | `P10-tidy` | Shorter gradebook rows; Tests and Mastery read from the left with their controls drawn | P9 | `e4197aeae14b` |
 | `P11-full-load` | Nothing: the test harness at 8 classes, 170 students, 110 lessons | P10 | `3d861d2f8bf4` |
-| `HELD-default-flip` | **HELD. Needs the owner's yes; visible to every teacher.** The new view is the default; Classic is a saved choice | P11 | `1db2efd24f0e` |
+| `P12-no-teams` | A district without TEAMS: the grade files page opens, and nothing new names TEAMS | P11 | `446e371f3422` |
+| `P13-both-sections` | A lesson is "in TEAMS" only when every linked section has it | P12 | `1c937ea129b5` |
+| `P14-home-fetch` | Nothing new to see: Home downloads the classic Home only when it draws a part of it | P13 | `db57aa564086` |
+| `P15-ci-journeys` | Nothing: the new view's journeys in a CI job of their own | P14 | `65b72e275f67` |
+| `P16-first-hour` | First clicks: classes to choose on the page, a note when Home runs another class, whole grid titles, no menus on paper | P15 | `86f4fdfa2c5d` |
+| `HELD-default-flip` | **HELD. Needs the owner's yes; visible to every teacher.** The new view is the default; Classic is a saved choice | P16 | `98a6a26677e0` |
 | `T1-tablet` | **Goes first.** An upright iPad: every screen starts at the top (it began 558px down), and the tabs are all in sight | main | `dbe91dc17490` |
 | `X1-extension-names` | The browser extension names each screen as both views do | main | `d62f34e7ea2d` |
 
@@ -27,8 +32,13 @@ Every hunk that changes what a teacher already in the new view sees is boxed
 changes a screen in Classic.
 
 P3, P4, P5 and the held flip were cut again on 2026-12-22 (a Find word, and two
-lines a test reads); checksums from before that are void. The held flip was cut once more to sit on P11
-(`4967fa9c…`, `69f918d4…` and `cb0bf96e…` are void).
+lines a test reads); checksums from before that are void. The held flip is always cut on
+the last patch (now P16); every earlier copy is void.
+
+The 17 patches were applied in order with `git am` on a clean checkout: every
+tree matches this table. P1 to P16 also merge into main `4d3a1e29f` with no
+conflict. With the reads lane's `TEACHER-SEES-OWN-CLASSES` only the test file
+`tests/browser/teacherWorkflow/fixture.js` overlaps.
 
 `T1-tablet` also applies on main `53cb8403c`. Its code applies under the stack
 as it is; the ledger file for `teacherNext.css` is made by both T1 and P1, so

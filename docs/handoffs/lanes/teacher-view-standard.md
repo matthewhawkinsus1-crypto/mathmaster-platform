@@ -103,7 +103,7 @@ Lane: `claude/lane-teacher-view-standard`. Read against main `c874fbe1d87f`. Thi
 - **Back and reload do not know a tab's view.** The six TEAMS tabs, Class grid and Failure notices have no address (plan section 12, a decision). A reload on "Differences" opens "Sync"; Back leaves TEAMS.
 - **The choice is per device.** Flipping the default reaches every device; a teacher who then chooses Classic chooses it again on each one.
 - **`?classic=1` clears the choice.** With Classic as the default, "cleared" and "Classic" are the same thing. Once the new view is the default they are not, so the flip must store Classic as a choice. The flip patch does this. A teacher who had gone back to Classic before the flip starts on the new view once, because that choice was never stored.
-- **More to download for Home.** A teacher on the new view fetches its own files on top of the counted first load: 143,046 bytes, 50,787 compressed. The classic Home it does not draw (112,767; 29,628) is still fetched. Teachers on the new view pay this today; after the flip every teacher does.
+- **More to download for Home.** Compressed, on top of what every signed-in student already has: classic Home today 109,967 bytes; Home in the new view 127,435 with patch 14 (155,536 before it). So the flip costs a teacher **17,468 bytes more than classic Home does today**. The aim was no more than classic, and it is not met. What is left: the TEAMS counts on Home (about 10,500), the new view's stylesheet (5,400) and the lists behind the counts. Fetching those after Home has drawn would hide the wait but not remove the bytes.
 - **The browser extension** keeps working; some of its messages use Classic names. See [teacher-view-extensions.md](teacher-view-extensions.md).
 
 ## Phase 6: what was found
@@ -139,3 +139,41 @@ None of these is something Classic has and the new view lacks.
 
 - **Recording a contact** starts from a student on the student page and on a to-do row. Families → Contact itself still offers the student dropdown.
 - **The student page** lists attendance marks in the student's history, not as a section of their own. Supports, Path and Account are on the full student record, one button away. The page has no address.
+
+## Added since the first cut
+
+- **Patch 12, a district without TEAMS.** The TEAMS screen fell back to a Sync tab such a district does not have, so no grade file could be downloaded. It now opens on the files. A walk of every tab of both views with every district feature off (72 screens) finds nothing empty, mistitled or naming TEAMS, except five sentences both views share: the Practice Pass limit, two in Student Access, Math Tools Lab and Path Simulator. Asking the district there adds a few bytes to every student's first load, so they are listed, not changed. **The owner's to weigh.**
+- **Patch 13, a class with two TEAMS sections.** A lesson counts as "in TEAMS" only when both sections have it.
+- **Patch 14, Home without the undrawn classic Home.** See the bytes above.
+- **Patch 15, CI.** The new view's journeys run in a job of their own. The tablet widths journey is in `T1-tablet`; a step for it is added when T1 lands.
+- **Patch 16, a teacher's first clicks.** From the polish walks, the rows about the new view that this lane takes: 3 (blank pages with "All classes"), 6 (Home shows another class than the one at the top), 14 (cut titles in Class grid), 46 (blank while loading), 47 ("No classes meet today" to a teacher with no class) and 72 (menus on paper). Row 5 is patch 12; row 152 is T1.
+
+## For the owner: failure notices through TEAMS
+
+**What they are.** On Families → Failure notices (Parent Contacts in Classic) a teacher picks failing students and queues an email to their families. A browser extension then sends each one through TEAMS's own Email Parents screen, with the student's TEAMS progress report attached. MathMaster records a parent contact for each student sent to.
+
+**What a teacher loses without them.** Only the older extension, MathMaster TEAMS Sync, can send. The combined extension cannot, and its instructions say to turn TEAMS Sync off. A teacher who does that can still queue notices, but nothing sends them, and the screen points to an extension that is off. Emailing from TEAMS by hand still works; the parent contact is then recorded by hand. This is so today, in both views. A teacher who sends notices should keep TEAMS Sync.
+
+**What the copy would touch.** Five files of the older extension (934 lines) copied unchanged into the combined one, the tab helper they use, a "Send queued emails" button on its page, its background script, its README and version, and tests that hold the two copies equal. Nothing in MathMaster itself. No new site permission is expected; that is to be confirmed when it is cut.
+
+**The live check.** The extension's README says nothing has yet been sent through it. TEAMS has no test recipients, so a first send reaches a real family. It needs one supervised send for one student whose family email in TEAMS belongs to someone who agreed to it: read what arrives, see that TEAMS says "Email was sent!", that MathMaster shows it sent once, and that one parent contact is written.
+
+**Recommendation.** Do the check with the older extension first. Copy the sender only once it has passed, and before the older extension is retired.
+
+## Polish notes
+
+Raised, not changed. Seen in the new view at 1366 and 390 wide, light and dark, with invented data.
+
+| Screen | What is seen | Why it reads as unfinished | Who |
+|---|---|---|---|
+| Class → Conduct, Setup → Accounts and Schedule, Grading → Tests and Readiness | The page title is the old name ("Discipline Tracker", "Student Access", "College & Career Simulations") | The tab and the page disagree. The titles belong to screens Classic also draws | Every teacher |
+| Find, account menu | "help" finds nothing | The first thing someone stuck tries. Waits for the guides lane's page | New teachers |
+| Class → Class page, a class chosen | The class cards stay, then reward settings; not the students or today's lesson | The page called Class does not show the class | Every teacher |
+| Class → Attendance, press a mark | Two messages for one press, one saying "append-only student support history" | One press, one message, in plain words | Every teacher |
+| Home, in class, first second or two | Every student is listed as not started until their live status arrives; the list then shrinks from 30 names | It jumps, and is briefly wrong | Every teacher |
+| Home, no class in session | The right half is empty | Half the page is unused | Every teacher |
+| Grading, Families, Plan | Older pages, centred, with older buttons, in the new frame | Old rooms, new frame | Every teacher |
+| Families → Contact | Two titles, and a second row of tabs that repeats Failure notices | An old page inside a new one | Some teachers |
+| TEAMS, a class not linked yet | Five tabs each say to link it, with no link to press | Five dead ends | New teachers |
+| Setup, a district without TEAMS | The five shared sentences above | They name a system the district does not have | Teachers there |
+| Plan → Library, in Classic | The chosen filter is under the contrast minimum in light; the Repair Center hands over a lesson nothing opens | Hard to read; the lesson must be found again | Classic teachers |

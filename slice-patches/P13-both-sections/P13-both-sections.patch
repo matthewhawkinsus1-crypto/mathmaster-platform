@@ -1,0 +1,212 @@
+From 85456e566c0a4c34cd089123e63a0922937a40a1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 16:48:37 +0000
+Subject: [PATCH] New teacher view: a lesson is in TEAMS when every linked
+ section has it; two owed tests (patch 13)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
+---
+ .../notes/teacher-view-standard.md            |  9 +++
+ .../teacher/nextView/filesModel.js.json       |  2 +-
+ src/platform/teacher/nextView/filesModel.js   | 16 ++++-
+ tests/platform/helpers/inertFirebase.mjs      |  6 +-
+ .../newTeacherViewAttendance.test.mjs         | 67 +++++++++++++++++++
+ tests/platform/newTeacherViewFiles.test.mjs   | 15 ++++-
+ 6 files changed, 107 insertions(+), 8 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-view-standard.md b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+index 05e5c446a..b9e8a17a1 100644
+--- a/docs/plans/switch-ledger/notes/teacher-view-standard.md
++++ b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+@@ -125,3 +125,12 @@ today's district every word is the same. `&district=plain` is the harness with
+ every district feature off, and `plainDistrictWalk.mjs` opens every tab of the
+ new view and every classic screen in it. Five sentences shared with the classic
+ view still name TEAMS or Google Classroom; the walk lists them.
++
++## Patch 13: a lesson in one of two TEAMS sections
++
++Files (CSV) called a lesson "In TEAMS" when only one of a class's two linked
++TEAMS sections had it, so its file left "To export" while half the class had no
++grade in TEAMS. Every linked section must now have it. Which student sits in
++which section is not in the sync's answer, so a lesson one section can never
++need (no student of it has a grade) stays offered as a file. Also the two tests
++patch 2 owed: a past day's correction, and "Shorten it".
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/filesModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/filesModel.js.json
+index 32659a478..6632ce00f 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/nextView/filesModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/filesModel.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"80a5398e1ade8383","at":"+1,24 (added)","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Which lessons the sync has"}
++{"key":"f32ec536d5b3d69a","at":"+1,36 (added)","box":"a","what":"In the new view's Files (CSV) a lesson only one of a class's two TEAMS sections has goes back to To export; it said In TEAMS"}
+ ]
+diff --git a/src/platform/teacher/nextView/filesModel.js b/src/platform/teacher/nextView/filesModel.js
+index 68171ad21..cbf69ecd5 100644
+--- a/src/platform/teacher/nextView/filesModel.js
++++ b/src/platform/teacher/nextView/filesModel.js
+@@ -3,12 +3,24 @@
+  * lesson no file was ever made for is not called "Not exported" as if its
+  * grades were nowhere. From each class's own sync state: `columnMap` names the
+  * lesson sections ("<lesson key>@<TEAMS section>") the sync writes to.
++ *
++ * A class may be linked to two TEAMS sections. Its lesson counts only when every
++ * one of them has it: which student sits in which section is not in the answer,
++ * so a lesson in one of two is still offered as a file.
+  */
+ const NONE = Object.freeze(new Set());
+ 
+ export const lessonsSynced = (states = []) => {
+-  const keys = states.flatMap((state) => Object.keys(state?.columnMap || {}));
+-  return keys.length ? new Set(keys.map((key) => key.slice(0, key.lastIndexOf('@')))) : NONE;
++  const lessons = new Set();
++  states.forEach((state) => {
++    const columns = state?.columnMap || {};
++    const linked = (state?.sections || []).map((section) => section.sectionRef);
++    Object.keys(columns).forEach((key) => {
++      const lesson = key.slice(0, key.lastIndexOf('@'));
++      if (linked.length && linked.every((ref) => columns[`${lesson}@${ref}`])) lessons.add(lesson);
++    });
++  });
++  return lessons.size ? lessons : NONE;
+ };
+ 
+ /** Every part of the lesson that has a grade to send is in TEAMS (one part missing: the file is still wanted). */
+diff --git a/tests/platform/helpers/inertFirebase.mjs b/tests/platform/helpers/inertFirebase.mjs
+index 323da36d6..30ae38efc 100644
+--- a/tests/platform/helpers/inertFirebase.mjs
++++ b/tests/platform/helpers/inertFirebase.mjs
+@@ -2,11 +2,13 @@
+ // the few SDK functions the app calls WHILE A MODULE LOADS (a callable made
+ // at the top of a store, a collection named in a constant), as things that do
+ // nothing. A callable made here refuses when it is called: a test that
+-// reaches the network through it has stopped testing the app's own code.
++// reaches the network through it has stopped testing the app's own code. A test
++// that must see WHAT the app would send puts its own stand-in for one callable
++// in globalThis.__appModuleCallables, and takes it out after.
+ const refuses = (name) => async () => { throw new Error(`${name} was called under appModuleLoader: nothing is connected.`); };
+ const handle = () => ({});
+ 
+-export const httpsCallable = (_functions, name) => refuses(`The callable ${name}`);
++export const httpsCallable = (_functions, name) => (data) => (globalThis.__appModuleCallables?.[name] || refuses(`The callable ${name}`))(data);
+ export const getFunctions = handle;
+ export const getFirestore = handle;
+ export const initializeFirestore = handle;
+diff --git a/tests/platform/newTeacherViewAttendance.test.mjs b/tests/platform/newTeacherViewAttendance.test.mjs
+index 912c0918c..2b1fd57fa 100644
+--- a/tests/platform/newTeacherViewAttendance.test.mjs
++++ b/tests/platform/newTeacherViewAttendance.test.mjs
+@@ -137,6 +137,73 @@ test('the screen: it follows the top bar\'s class, a press stores the classic ev
+   assert.match(text(view.output), /The marks could not be read/);
+ });
+ 
++test('a correction on a past day is stored under that day, with the mark that day held', async (t) => {
++  const loader = await startAppModuleLoader({ components: true });
++  t.after(() => loader.close());
++  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
++  const ClassAttendance = (await loader.ssrLoadModule('/src/components/teacher/next/ClassAttendance.jsx')).default;
++  const rulesFor = (await loader.ssrLoadModule('/src/components/teacher/AttendanceHistoryPanel.jsx')).classAttendanceRules;
++  const recorded = [];
++  const listeners = [];
++  const view = mount(ClassAttendance, {
++    rulesFor, db: {}, classes: CLASSES, allStudents: STUDENTS, classSchedule: SCHEDULE, teacherEmail: TEACHER, nowValue: NOW,
++    onRecordCorrection: async (event) => { recorded.push(event); },
++    subscribe: (options) => { listeners.push(options); return () => {}; },
++    nv: { activeClass: { classId: 'c3' }, setProfileDrawerStudentId: () => {} },
++  });
++  listeners.at(-1).onChange([marked('s1', TODAY, 'late')]);
++  button(view, '← Class day before').props.onClick();
++  listeners.at(-1).onChange([marked('s1', '2026-12-08', 'absent')]);
++  await inRow(view, 'Adler', 'Present').props.onClick();
++  assert.equal(recorded.length, 1);
++  assert.deepEqual([recorded[0].dateKey, recorded[0].evidence.dateKey], ['2026-12-08', '2026-12-08'], 'not today');
++  assert.deepEqual([recorded[0].studentId, recorded[0].classId, recorded[0].evidence.mark, recorded[0].evidence.priorMark], ['s1', 'c3', 'present', 'absent']);
++});
++
++test('"Shorten it" ends the extension on the day the corrected mark earns: the review is recorded, then the shorter cutoff is sent', async (t) => {
++  const loader = await startAppModuleLoader({ components: true });
++  const sent = [];
++  const order = [];
++  globalThis.__appModuleCallables = { applyStudentAttendanceExtension: async (data) => { order.push('extension'); sent.push(data); return { data: { applied: true } }; } };
++  t.after(() => { delete globalThis.__appModuleCallables; return loader.close(); });
++  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
++  const ClassAttendance = (await loader.ssrLoadModule('/src/components/teacher/next/ClassAttendance.jsx')).default;
++  const rulesFor = (await loader.ssrLoadModule('/src/components/teacher/AttendanceHistoryPanel.jsx')).classAttendanceRules;
++  const { createAttendanceExtensionControls } = await loader.ssrLoadModule('/src/app/teacher/controls/attendanceExtensionControls.js');
++  const { buildAttendanceCorrectionReviewEvent } = await loader.ssrLoadModule('/src/platform/attendance/returnCheckIn.js');
++  const events = [];
++  const said = [];
++  const busy = [];
++  // Two absences once earned Friday; one of them is corrected, so one meeting is earned: Wednesday.
++  const existingCutoff = new Date(2026, 11, 11, 23, 59);
++  const assignment = {
++    id: 'a1', title: 'Slope', assignedClassIds: ['c3'], releaseAt: new Date(2026, 11, 7).toISOString(), dueAt: new Date(2026, 11, 8, 23, 59).toISOString(),
++    studentOverrides: { s1: { lateDueAt: existingCutoff.toISOString(), extension: { dateKey: '2026-12-11', meetingsGranted: 3 } } },
++  };
++  const [keep, shorten] = createAttendanceExtensionControls(
++    (...words) => said.push(['error', ...words]), (...words) => said.push(['success', ...words]), { role: 'teacher', email: TEACHER }, CLASSES, [assignment],
++    () => ({ buildAttendanceCorrectionReviewEvent, recordStudentSupportEvent: async ({ event }) => { order.push('review'); events.push(event); } }),
++    SCHEDULE, null, (key) => busy.push(key),
++  );
++  const view = mount(ClassAttendance, {
++    rulesFor, db: {}, classes: CLASSES, allStudents: STUDENTS, assignments: [assignment], classSchedule: SCHEDULE, teacherEmail: TEACHER, nowValue: NOW,
++    recentSupportEvents: [marked('s1', '2026-12-07', 'absent'), marked('s1', '2026-12-07', 'present', 'c3', { createdAt: '2026-12-08T15:00:00.000Z', evidence: { dateKey: '2026-12-07', mark: 'present', markedAt: Date.parse('2026-12-08T15:00:00.000Z') } }), marked('s1', '2026-12-08', 'excused')],
++    onRecordCorrection: async () => {}, onKeepExtension: keep, onApplyShorterExtension: shorten, subscribe: () => () => {},
++    nv: { activeClass: { classId: 'c3' }, setProfileDrawerStudentId: () => {} },
++  });
++  assert.match(text(view.output), /Slope · a corrected mark would end the extension on Dec 9, not Dec 11/);
++  await button(view, 'Shorten it').props.onClick();
++  assert.deepEqual(order, ['review', 'extension'], 'the server asks for the recorded decision first');
++  assert.equal(events[0].evidence.resolution, 'shortened');
++  assert.deepEqual([sent[0].studentId, sent[0].assignmentId, sent[0].classId, sent[0].allowShorten], ['s1', 'a1', 'c3', true]);
++  assert.deepEqual([sent[0].existingDateKey, sent[0].proposedDateKey, sent[0].extension.dateKey], ['2026-12-11', '2026-12-09', '2026-12-09']);
++  const cutoff = new Date(sent[0].proposedLateDueAtMs);
++  assert.deepEqual([cutoff.getMonth(), cutoff.getDate()], [11, 9]);
++  assert.ok(sent[0].proposedLateDueAtMs < existingCutoff.getTime());
++  assert.equal(said.at(-1)[0], 'success');
++  assert.equal(busy.at(-1), null);
++});
++
+ test('the classic view keeps its own Attendance History; the new view\'s screen is drawn only when it is given `nv`', async (t) => {
+   const loader = await startAppModuleLoader({ components: true });
+   t.after(() => loader.close());
+diff --git a/tests/platform/newTeacherViewFiles.test.mjs b/tests/platform/newTeacherViewFiles.test.mjs
+index 7915ed633..f9191ea5c 100644
+--- a/tests/platform/newTeacherViewFiles.test.mjs
++++ b/tests/platform/newTeacherViewFiles.test.mjs
+@@ -5,17 +5,17 @@ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { lessonsSynced, unitSynced } from '../../src/platform/teacher/nextView/filesModel.js';
+ 
+-const answer = (columnMap) => ({ classId: 'c1', columnMap });
++const answer = (columnMap, ...linked) => ({ classId: 'c1', columnMap, sections: linked.map((sectionRef) => ({ sectionRef })) });
+ const part = (key, rows = 1) => ({ key, rows: Array.from({ length: rows }, (_, index) => ({ studentId: `s${index}` })) });
+ 
+ test('the lessons in TEAMS come from every class read, and a class that could not be read adds none', () => {
+-  const lessons = lessonsSynced([answer({ 'c1__a__classwork@15001/01': 'A1', 'c1__a__classwork@15001/51': 'A9' }), null, answer(undefined), answer({ 'c3__b__dol@15003/03': 'B1' })]);
++  const lessons = lessonsSynced([answer({ 'c1__a__classwork@15001/01': 'A1', 'c1__a__classwork@15001/51': 'A9' }, '15001/01', '15001/51'), null, answer(undefined, '15002/02'), answer({ 'c3__b__dol@15003/03': 'B1' }, '15003/03')]);
+   assert.deepEqual([...lessons], ['c1__a__classwork', 'c3__b__dol']);
+   assert.equal(lessonsSynced([answer({})]).size, 0);
+ });
+ 
+ test('a lesson is in TEAMS only when every part with a grade is', () => {
+-  const lessons = lessonsSynced([answer({ 'a__classwork@15001/01': 'A1', 'a__practice@15001/01': 'A2' })]);
++  const lessons = lessonsSynced([answer({ 'a__classwork@15001/01': 'A1', 'a__practice@15001/01': 'A2' }, '15001/01')]);
+   const unit = (...sectionUnits) => ({ key: 'a', sectionUnits });
+   assert.equal(unitSynced(unit(part('a__classwork'), part('a__practice')), lessons), true);
+   assert.equal(unitSynced(unit(part('a__classwork'), part('a__dol')), lessons), false, 'the DOL is not in TEAMS: its file is still wanted');
+@@ -23,3 +23,12 @@ test('a lesson is in TEAMS only when every part with a grade is', () => {
+   assert.equal(unitSynced(unit(part('a__classwork', 0)), lessons), false, 'no grade at all');
+   assert.equal(unitSynced(part('a__classwork'), lessons), true, 'a lesson that is one file');
+ });
++
++test('a class linked to two TEAMS sections: a lesson only one of them has is still to export', () => {
++  const half = { 'c1__a__classwork@15001/01': 'A1' };
++  assert.equal(lessonsSynced([answer(half, '15001/01', '15001/51')]).size, 0, 'the students of 15001/51 have no grade in TEAMS');
++  assert.deepEqual([...lessonsSynced([answer({ ...half, 'c1__a__classwork@15001/51': 'A9' }, '15001/01', '15001/51')])], ['c1__a__classwork']);
++  // A section since unlinked is not waited for, and a class linked to none sends nothing.
++  assert.deepEqual([...lessonsSynced([answer(half, '15001/01')])], ['c1__a__classwork']);
++  assert.equal(lessonsSynced([answer(half)]).size, 0);
++});
+-- 
+2.43.0
+

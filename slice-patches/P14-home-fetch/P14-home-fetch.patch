@@ -1,0 +1,681 @@
+From cd3ebb01d146a34e3baf3c5aafcd7b4eeb803447 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 17:04:33 +0000
+Subject: [PATCH] New teacher view: Home fetches the classic Home only when it
+ draws a part of it (patch 14)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
+---
+ .../notes/teacher-view-standard.md            | 11 ++++++
+ .../switch-ledger/src/TeacherHome.jsx.json    |  3 ++
+ .../teacher/LiveAttendancePanel.jsx.json      |  5 +++
+ .../teacher/LiveClassMonitor.jsx.json         |  3 ++
+ .../teacher/liveMonitorStyles.js.json         |  3 ++
+ .../teacher/next/NewTeacherHome.jsx.json      | 12 ++++--
+ .../teacher/nextView/homeModel.js.json        |  3 ++
+ .../teacher/nextView/toReviewModel.js.json    |  2 +
+ .../teacher/nextView/waitingModel.js.json     |  3 ++
+ .../teacher/nextView/waitingReads.js.json     |  7 ++++
+ .../teacher/openIntegrityReviewList.js.json   |  5 +++
+ .../teacher/studentSupportSignals.js.json     |  3 ++
+ src/TeacherHome.jsx                           |  2 +-
+ .../teacher/LiveAttendancePanel.jsx           |  5 +--
+ src/components/teacher/LiveClassMonitor.jsx   |  1 +
+ src/components/teacher/liveMonitorStyles.js   |  4 +-
+ .../teacher/next/NewTeacherHome.jsx           | 31 +++++++++++-----
+ src/platform/teacher/nextView/homeModel.js    |  9 +++--
+ .../teacher/nextView/toReviewModel.js         |  5 ++-
+ src/platform/teacher/nextView/waitingModel.js | 11 ++++++
+ src/platform/teacher/nextView/waitingReads.js | 34 +++++++++++++----
+ .../teacher/openIntegrityReviewList.js        | 37 ++-----------------
+ src/platform/teacher/studentSupportSignals.js | 36 ++++++++++++++++++
+ .../newTeacherViewParityJourneys.mjs          | 24 ++++++++++++
+ tests/platform/helpers/queryFirestore.mjs     | 10 +++++
+ tests/platform/newTeacherView.test.mjs        |  5 ++-
+ tests/platform/newTeacherViewWaiting.test.mjs | 27 ++++++++++++++
+ 27 files changed, 232 insertions(+), 69 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/TeacherHome.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/liveMonitorStyles.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/nextView/waitingModel.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/nextView/waitingReads.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/openIntegrityReviewList.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/studentSupportSignals.js.json
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-view-standard.md b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+index b9e8a17a1..328b10aff 100644
+--- a/docs/plans/switch-ledger/notes/teacher-view-standard.md
++++ b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+@@ -134,3 +134,14 @@ grade in TEAMS. Every linked section must now have it. Which student sits in
+ which section is not in the sync's answer, so a lesson one section can never
+ need (no student of it has a grade) stays offered as a file. Also the two tests
+ patch 2 owed: a past day's correction, and "Shorten it".
++
++## Patch 14: Home fetches the classic Home only when it draws a part of it
++
++The new Home imported the classic Home's file for its Live room and the
++questions panel, so every visit downloaded it. It is now fetched when the Live
++room, the alert list or the first waiting question is drawn. Home counts the
++questions live with the panel's own query. Offline, the Live room says it opens
++once the device is back online. For every teacher on the classic view the same
++screens are drawn from the same code: the integrity review rows moved into
++`studentSupportSignals.js` and the attendance panel is handed its button style,
++which keeps the first loads no larger.
+diff --git a/docs/plans/switch-ledger/src/TeacherHome.jsx.json b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
+new file mode 100644
+index 000000000..55a320ffa
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"7a8895c52754a505","at":"+421","box":"c","what":"One more name exported; nothing drawn changes"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json
+new file mode 100644
+index 000000000..7c66a466a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"5decad77b9bfe72b","at":"+18","box":"c","what":"The same button style, handed in"},
++{"key":"620d374e55d7840c","at":"+58","box":"c","what":"The same button style, handed in"},
++{"key":"90325189e5979494","at":"+8,0","box":"c","what":"The same button style, handed in"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+new file mode 100644
+index 000000000..cf825009d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f65331e95341afd3","at":"+1257","box":"c","what":"Hands the attendance panel the same button style"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/liveMonitorStyles.js.json b/docs/plans/switch-ledger/src/components/teacher/liveMonitorStyles.js.json
+new file mode 100644
+index 000000000..76a24295d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/liveMonitorStyles.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"80c66cf5ca697512","at":"+1,2","box":"c","what":"A comment"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+index 55a6fffc2..2d4b6e7fc 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+@@ -1,10 +1,16 @@
+ [
+-{"key":"170c36af570b6a10","at":"+38","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
+-{"key":"18edebcfd762161b","at":"+92","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
++{"key":"1f52dc29aeba56ee","at":"+100,5","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+ {"key":"23279efe2b241b66","at":"+85,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button"},
+ {"key":"28ef73876f391819","at":"+120,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
+ {"key":"320606c761935be9","at":"+306,14","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
+ {"key":"3c2bd73a960c9aef","at":"+55,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
+ {"key":"6c0900521a343b61","at":"+300","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button"},
+-{"key":"89e8e4609dabaa24","at":"+31","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"}
++{"key":"7761ff4518dcb214","at":"+50,9","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
++{"key":"89e8e4609dabaa24","at":"+31","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
++{"key":"9d6c3907444000aa","at":"+96,3","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
++{"key":"9e5630a972d6d92c","at":"+347","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
++{"key":"b86e57c5a31b41af","at":"+23","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
++{"key":"dacf0e3aa7f8e9b2","at":"+341","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
++{"key":"df5f3c5587690247","at":"+20,0","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
++{"key":"ef8dd04d4b5d27af","at":"+34,2","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
+index f076b7661..c1487afb8 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
+@@ -1,11 +1,14 @@
+ [
+ {"key":"18b381ff0999ca07","at":"+160","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
++{"key":"4f2dafdfe35ab9c9","at":"+180","box":"c","what":"The same rows from the same rule"},
+ {"key":"610d6df1d6eb7922","at":"+153","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
++{"key":"879344b56c03b1ca","at":"+25,4","box":"c","what":"The same rows from the same rule"},
+ {"key":"a38624256910ef1a","at":"+170","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
+ {"key":"a68aa3238f05a3d5","at":"+232,4","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"},
+ {"key":"b32ca1737b2a2587","at":"+230","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"},
+ {"key":"bbc6314216643c1e","at":"+23","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
+ {"key":"c2110b4d43c8d96d","at":"+225,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"},
++{"key":"f0da89bec218cc70","at":"+29,0","box":"c","what":"The same rows from the same rule"},
+ {"key":"f5bb64c3141ca4f8","at":"+206,18","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"},
+ {"key":"fdf5cee9b50cd939","at":"+163,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/toReviewModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/toReviewModel.js.json
+index 4f6b22509..051e95fb9 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/nextView/toReviewModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/toReviewModel.js.json
+@@ -1,5 +1,7 @@
+ [
+ {"key":"1936adc319e365a2","at":"+71,34","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Which held Recoveries wait for the teacher"},
++{"key":"2e84c06bbe524f54","at":"+16,2","box":"c","what":"The same rows from the same rule"},
+ {"key":"6aba2973ca9f6f9a","at":"+136,11","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the completed actions To review lists"},
++{"key":"a0bb36871904faa6","at":"+49","box":"c","what":"The same rows from the same rule"},
+ {"key":"c7228bc39e6a7929","at":"+18","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Which held Recoveries wait for the teacher"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/waitingModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/waitingModel.js.json
+new file mode 100644
+index 000000000..50daf3d42
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/waitingModel.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"43bb977345d1c9c9","at":"+23,11","box":"c","what":"The questions report written again, held to the panel's by a test"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/waitingReads.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/waitingReads.js.json
+new file mode 100644
+index 000000000..eb38e2ba9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/waitingReads.js.json
+@@ -0,0 +1,7 @@
++[
++{"key":"356f48f1a9e23da0","at":"+87","box":"c","what":"Home's live count of waiting questions, with the panel's own query"},
++{"key":"6ba38b143f73d691","at":"+33,2","box":"c","what":"Home's live count of waiting questions, with the panel's own query"},
++{"key":"7891e340e5bb0398","at":"+78,7","box":"c","what":"Home's live count of waiting questions, with the panel's own query"},
++{"key":"b04675e83af1d8f7","at":"+90,15","box":"c","what":"Home's live count of waiting questions, with the panel's own query"},
++{"key":"e27527c4808842fe","at":"+38","box":"c","what":"Home's live count of waiting questions, with the panel's own query"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/openIntegrityReviewList.js.json b/docs/plans/switch-ledger/src/platform/teacher/openIntegrityReviewList.js.json
+new file mode 100644
+index 000000000..e7d84acdb
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/openIntegrityReviewList.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"1c9de6e452aabf09","at":"+6","box":"c","what":"The same list, its rows built in studentSupportSignals.js"},
++{"key":"43c0a1b2c61c1ad7","at":"+8","box":"c","what":"The same list, its rows built in studentSupportSignals.js"},
++{"key":"ab85a234ad503b34","at":"+11","box":"c","what":"The same list, its rows built in studentSupportSignals.js"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/studentSupportSignals.js.json b/docs/plans/switch-ledger/src/platform/teacher/studentSupportSignals.js.json
+new file mode 100644
+index 000000000..028de9122
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/studentSupportSignals.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c0f319fb08bb5121","at":"+530,36","box":"c","what":"Holds the integrity review rows; moved, not changed"}
++]
+diff --git a/src/TeacherHome.jsx b/src/TeacherHome.jsx
+index 73c6a439d..ad54ad24c 100644
+--- a/src/TeacherHome.jsx
++++ b/src/TeacherHome.jsx
+@@ -418,4 +418,4 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+ 
+ // For the new teacher view's Home (components/teacher/next/NewTeacherHome.jsx),
+ // which draws the same panel and takes it from here with this screen.
+-export { StudentQuestionsPanel };
++export { NeedsAttentionQueue, StudentQuestionsPanel };
+diff --git a/src/components/teacher/LiveAttendancePanel.jsx b/src/components/teacher/LiveAttendancePanel.jsx
+index 63db22af7..ac23c9aa7 100644
+--- a/src/components/teacher/LiveAttendancePanel.jsx
++++ b/src/components/teacher/LiveAttendancePanel.jsx
+@@ -6,7 +6,6 @@
+  */
+ import { STUDENT_NAME_UNAVAILABLE, formatStudentName } from '../../platform/studentName';
+ import { LIVE_ATTENDANCE_MARK, attendanceIsAbsent, normalizeLiveAttendance } from '../../platform/teacher/liveAttendance.js';
+-import { smallButtonStyle } from './liveMonitorStyles.js';
+ 
+ const ATTENDANCE_LABEL = {
+   [LIVE_ATTENDANCE_MARK.PRESENT]: 'Present',
+@@ -16,7 +15,7 @@ const ATTENDANCE_LABEL = {
+   unexcused: 'Absent',
+ };
+ 
+-export default function AttendancePanel({ roster, attendanceByStudentId, onMark, busyStudentId = null }) {
++export default function AttendancePanel({ roster, attendanceByStudentId, onMark, busyStudentId = null, buttonStyle = null }) {
+   // Named students by name, then any with no name on file (by id). The id is
+   // always the secondary line here, never the name.
+   const sorted = roster
+@@ -56,7 +55,7 @@ export default function AttendancePanel({ roster, attendanceByStudentId, onMark,
+                     disabled={busy}
+                     onClick={() => onMark(student, value)}
+                     aria-pressed={mark === value || (value === LIVE_ATTENDANCE_MARK.ABSENT && attendanceIsAbsent(mark))}
+-                    style={{ ...smallButtonStyle, padding: '4px 6px', background: mark === value || (value === LIVE_ATTENDANCE_MARK.ABSENT && attendanceIsAbsent(mark)) ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', borderColor: mark === value || (value === LIVE_ATTENDANCE_MARK.ABSENT && attendanceIsAbsent(mark)) ? '#1a73e8' : 'var(--mm-border)', opacity: busy ? 0.55 : 1 }}
++                    style={{ ...buttonStyle, padding: '4px 6px', background: mark === value || (value === LIVE_ATTENDANCE_MARK.ABSENT && attendanceIsAbsent(mark)) ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', borderColor: mark === value || (value === LIVE_ATTENDANCE_MARK.ABSENT && attendanceIsAbsent(mark)) ? '#1a73e8' : 'var(--mm-border)', opacity: busy ? 0.55 : 1 }}
+                   >
+                     {label}
+                   </button>
+diff --git a/src/components/teacher/LiveClassMonitor.jsx b/src/components/teacher/LiveClassMonitor.jsx
+index 20ec5738e..c06b244a5 100644
+--- a/src/components/teacher/LiveClassMonitor.jsx
++++ b/src/components/teacher/LiveClassMonitor.jsx
+@@ -1254,6 +1254,7 @@ export default function LiveClassMonitor({
+           attendanceByStudentId={effectiveAttendance}
+           onMark={handleAttendanceMark}
+           busyStudentId={attendanceBusyStudentId}
++          buttonStyle={smallButtonStyle}
+         />
+       )}
+ 
+diff --git a/src/components/teacher/liveMonitorStyles.js b/src/components/teacher/liveMonitorStyles.js
+index 7e9ec6aeb..57b3189d2 100644
+--- a/src/components/teacher/liveMonitorStyles.js
++++ b/src/components/teacher/liveMonitorStyles.js
+@@ -1,3 +1,3 @@
+-// The live monitor's small buttons (LiveClassMonitor.jsx), shared with the
+-// panels it loads on demand (LiveAttendancePanel.jsx).
++// The live monitor's small buttons (LiveClassMonitor.jsx), which it hands to
++// the attendance panel it loads on demand (LiveAttendancePanel.jsx).
+ export const smallButtonStyle = { minHeight: 24, padding: '5px 8px', borderRadius: 7, border: '1px solid var(--mm-border-strong)', background: 'var(--mm-surface)', fontWeight: 800, fontSize: 'calc(11.5 * var(--mm-px))', cursor: 'pointer' };
+diff --git a/src/components/teacher/next/NewTeacherHome.jsx b/src/components/teacher/next/NewTeacherHome.jsx
+index 77d488d59..fca98ae76 100644
+--- a/src/components/teacher/next/NewTeacherHome.jsx
++++ b/src/components/teacher/next/NewTeacherHome.jsx
+@@ -18,12 +18,9 @@
+  * It reads what the workspace already holds on Home and asks for nothing new.
+  */
+ import { useEffect, useMemo, useState } from 'react';
+-// The classic Home, and the questions panel through it: imported from
+-// anywhere else, the store that panel shares with a student's page moved
+-// into a chunk of its own on every student's first load.
+-import TeacherHome, { StudentQuestionsPanel } from '../../../TeacherHome.jsx';
+ import ClassLessonControls from '../ClassLessonControls.jsx';
+ import { ClassPointsAwardDialog } from '../../../app/teacher/teacherPanels.js';
++import { drawnPanel } from '../../../app/teacher/onDemandCode.js';
+ import { projectClassLessons } from '../../../platform/teacher/classLessonControls.js';
+ import { classIdsForTeacher, studentsInClass } from '../../../../functions/shared/classModel.mjs';
+ import { STUDENT_NAME_UNAVAILABLE, formatStudentName } from '../../../platform/studentName.js';
+@@ -34,8 +31,9 @@ import { teamsHomeSummary } from '../../../platform/teacher/nextView/teamsHomeMo
+ import { DISTRICT_WORDS } from '../../../platform/teacher/nextView/districtWords.js';
+ import { districtSwitchOn, isTestClass } from '../../../platform/teacher/nextView/teacherPlaces.js';
+ import useTeamsSyncStates from './useTeamsSyncStates.js';
++import { db } from '../../../firebase.js';
++import { watchWaitingQuestions } from '../../../platform/teacher/nextView/waitingReads.js';
+ import useWaitingRead from './useWaitingRead.js';
+-import NeedsAttentionQueue from '../NeedsAttentionQueue.jsx';
+ import useRetestFollowUps from './useRetestFollowUps.js';
+ import '../teacherWorkspace.css';
+ import './teacherNext.css';
+@@ -49,6 +47,15 @@ const greeting = (now) => {
+ };
+ const NEEDS_YOU_SHOWN = 5;
+ 
++// The classic Home's file (the Live room; the questions panel and the alert list, taken through it): fetched
++// when one of the three is first drawn, not with this Home. The panel is taken from there because, imported
++// from anywhere else, the store it shares with a student's page moved into a chunk of its own on every
++// student's first load.
++const classicHome = () => import('../../../TeacherHome.jsx');
++const TeacherHome = drawnPanel(classicHome, 'This device is offline. The live room opens here once it is back online.');
++const NeedsAttentionQueue = drawnPanel(() => classicHome().then((module) => ({ default: module.NeedsAttentionQueue })), 'This device is offline. The students are listed here once it is back online.');
++const StudentQuestionsPanel = drawnPanel(() => classicHome().then((module) => ({ default: module.StudentQuestionsPanel })));
++
+ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork }) {
+   const {
+     allStudents = [], assignments = [], classes = [], classSchedule, nowValue = Date.now(), presenceById = {},
+@@ -86,9 +93,14 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+     () => buildNeedsYou({ supportEvents: waiting.events, parentContacts: waiting.contacts, needsAttention, students: allStudents, classes, isRootAdmin }),
+     [waiting.events, waiting.contacts, needsAttention, allStudents, classes, isRootAdmin],
+   );
+-  // The questions panel below holds the live list; it tells the Grading card how many wait, once the
+-  // server has confirmed the count (a first answer from the device's cache is not one).
++  // How many questions students left, live, for the Grading card, once the server has confirmed the count
++  // (a first answer from the device's cache is not one). The panel below holds the questions themselves: it
++  // is drawn from the first one that waits, or when they could not be read, and stays for the visit.
+   const [reported, setQuestions] = useState(null);
++  useEffect(() => { setQuestions(null); return watchWaitingQuestions({ db, teacherEmail, onReport: setQuestions }); }, [teacherEmail]);
++  const asking = reported?.count > 0 || reported?.status === 'failed';
++  const [panel, setPanel] = useState(false);
++  useEffect(() => { if (asking) setPanel(true); }, [asking]);
+   const [attentionOpen, setAttentionOpen] = useState(false);
+   const questions = waiting.questions(reported);
+   // The Retest and Recovery follow-ups To review lists: read here too, so the card counts what that screen shows.
+@@ -326,14 +338,13 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+           </button>
+         )}
+         {/* Questions students left outside class ("Ask my teacher"): folded, and only a count while a class is in session. */}
+-        <StudentQuestionsPanel
++        {panel && <StudentQuestionsPanel
+           withheld={Boolean(current)}
+           teacherEmail={teacherEmail}
+           students={allStudents}
+           assignments={assignments}
+           onOpenStudent={onOpenStudent}
+-          onWaiting={setQuestions}
+-        />
++        />}
+       </section>
+ 
+       {awardStudent && current?.classId && (
+diff --git a/src/platform/teacher/nextView/homeModel.js b/src/platform/teacher/nextView/homeModel.js
+index d74703db2..ed188f7f9 100644
+--- a/src/platform/teacher/nextView/homeModel.js
++++ b/src/platform/teacher/nextView/homeModel.js
+@@ -22,10 +22,11 @@ import { LIVE_FLAGS, LIVE_SEVERITY, summarizeLiveClass } from '../../../livePres
+ import { getPeriodWindow } from '../../../assignmentLifecycle.js';
+ import { studentsInClass, unplaceableStudents } from '../../../../functions/shared/classModel.mjs';
+ import { attendanceByStudentForDay, attendanceIsAbsent } from '../liveAttendance.js';
+-import { openIntegrityReviewList } from '../openIntegrityReviewList.js';
+-import { openFollowUps, waitingWord } from './waitingModel.js';
++// The two halves of openIntegrityReviewList.js: that file is the classic Home's, which this Home does not fetch.
++import { openIntegrityReviews } from '../../../../functions/shared/integrityReviewHolds.mjs';
++import { integrityReviewRows } from '../studentSupportSignals.js';
++import { WAITING, openFollowUps, waitingWord } from './waitingModel.js';
+ import { districtSwitchOn, isTestClass } from './teacherPlaces.js';
+-import { WAITING } from '../../supports/waitingQuestions.js';
+ import { DISTRICT_WORDS } from './districtWords.js';
+ 
+ export const NOT_STARTED_GRACE_MS = 5 * 60 * 1000;
+@@ -176,7 +177,7 @@ export const buildNeedsYou = ({ supportEvents = [], parentContacts = [], needsAt
+   const classNameOf = (classId) => list(classes).find((entry) => entry?.classId === classId)?.name || '';
+   const rows = [];
+ 
+-  openIntegrityReviewList(events).forEach((review) => {
++  integrityReviewRows(events, openIntegrityReviews(events)).forEach((review) => {
+     const classId = classIdOf(review.studentId);
+     rows.push({
+       key: `integrity:${review.key}`,
+diff --git a/src/platform/teacher/nextView/toReviewModel.js b/src/platform/teacher/nextView/toReviewModel.js
+index 768efa228..94381ad74 100644
+--- a/src/platform/teacher/nextView/toReviewModel.js
++++ b/src/platform/teacher/nextView/toReviewModel.js
+@@ -13,7 +13,8 @@
+  * functions/shared/integrityReviewHolds.mjs): the TEAMS sync holds a raise
+  * for exactly these. Pure: reads the support events the workspace holds.
+  */
+-import { closeIntegrityReviewEvent, openIntegrityReviewList } from '../openIntegrityReviewList.js';
++import { openIntegrityReviews } from '../../../../functions/shared/integrityReviewHolds.mjs';
++import { closeIntegrityReviewEvent, integrityReviewRows } from '../studentSupportSignals.js';
+ import { TEACHER_ACTION_KIND, buildTeacherActionItems } from '../teacherActionCenter.js';
+ import { recoveryHoldFor } from '../../grading/canonicalGradeProjection.js';
+ import { studentsInClass } from '../../../../functions/shared/classModel.mjs';
+@@ -45,7 +46,7 @@ export const integrityQueue = ({ supportEvents = [], students = [], classes = []
+   const studentById = new Map(list(students).filter((student) => student?.id).map((student) => [student.id, student]));
+   const classOf = classByStudentId({ students, classes });
+   const classById = new Map(list(classes).filter((entry) => entry?.classId).map((entry) => [entry.classId, entry]));
+-  return openIntegrityReviewList(supportEvents)
++  return integrityReviewRows(supportEvents, openIntegrityReviews(supportEvents))
+     .map((review) => {
+       const student = studentById.get(review.studentId) || null;
+       const classRecord = classOf.get(review.studentId) || (text(student?.classId) ? classById.get(text(student.classId)) || null : null);
+diff --git a/src/platform/teacher/nextView/waitingModel.js b/src/platform/teacher/nextView/waitingModel.js
+index de0dfa669..16fb3fb4e 100644
+--- a/src/platform/teacher/nextView/waitingModel.js
++++ b/src/platform/teacher/nextView/waitingModel.js
+@@ -20,6 +20,17 @@ const merged = (...lists) => {
+   return [...byId.values()];
+ };
+ 
++/*
++ * How many questions wait, as the questions panel reports it
++ * (supports/waitingQuestions.js), written again here: shared with that file,
++ * it became one more file on every teacher's first load.
++ * tests/platform/newTeacherViewWaiting.test.mjs holds the two to the same answers.
++ */
++export const WAITING = Object.freeze({ LOADING: 'loading', READY: 'ready', FAILED: 'failed' });
++export const questionsReport = ({ count = null, shown = Infinity } = {}) => (
++  count === null ? { status: WAITING.FAILED, count: null, more: false } : { status: WAITING.READY, count, more: count >= shown }
++);
++
+ export const waitingSources = ({ read = null, liveEvents = [], liveContacts = [] } = {}) => {
+   const status = ['ready', 'failed'].includes(read?.status) ? read.status : 'loading';
+   const ready = status === 'ready';
+diff --git a/src/platform/teacher/nextView/waitingReads.js b/src/platform/teacher/nextView/waitingReads.js
+index 5304daafd..79d5a08e0 100644
+--- a/src/platform/teacher/nextView/waitingReads.js
++++ b/src/platform/teacher/nextView/waitingReads.js
+@@ -30,11 +30,12 @@
+  *
+  * Fetched with the new view's screens, in no first load.
+  */
+-import { collection, getDocsFromServer, limit, orderBy, query, where } from 'firebase/firestore';
++import { collection, getDocsFromServer, limit, onSnapshot, orderBy, query, where } from 'firebase/firestore';
++import { questionsReport } from './waitingModel.js';
+ import { QUESTION_STATUS, TEACHER_QUESTIONS_SHOWN, TEACHER_QUESTION_COLLECTION } from '../../supports/askTeacher.js';
+ 
+ // Named, not the whole module: a namespace import put all of Firestore in every first load.
+-const firestore = { collection, getDocsFromServer, limit, orderBy, query, where };
++const firestore = { collection, getDocsFromServer, limit, onSnapshot, orderBy, query, where };
+ 
+ export const WAITING_EVENT_KINDS = Object.freeze(['integrityReview', 'signalDismissed', 'resolved', 'academicIntegrityIncident', 'parentFollowUp']);
+ export const WAITING_EVENTS_LIMIT = 1000;
+@@ -74,13 +75,30 @@ export const readWaiting = async ({ db, teacherEmail, fs = firestore } = {}) =>
+  * tests/platform/newTeacherViewWaiting.test.mjs holds the two to the same
+  * clauses.
+  */
++const openQuestions = (fs, db, teacherEmail) => fs.query(
++  fs.collection(db, TEACHER_QUESTION_COLLECTION),
++  fs.where('teacherEmail', '==', teacherEmail),
++  fs.where('status', '==', QUESTION_STATUS.OPEN),
++  fs.limit(TEACHER_QUESTIONS_SHOWN),
++);
++
+ export const readWaitingQuestionCount = async ({ db, teacherEmail, fs = firestore } = {}) => {
+   if (!db || !teacherEmail) throw new Error('Questions need a signed-in teacher.');
+-  const answer = await fs.getDocsFromServer(fs.query(
+-    fs.collection(db, TEACHER_QUESTION_COLLECTION),
+-    fs.where('teacherEmail', '==', teacherEmail),
+-    fs.where('status', '==', QUESTION_STATUS.OPEN),
+-    fs.limit(TEACHER_QUESTIONS_SHOWN),
+-  ));
++  const answer = await fs.getDocsFromServer(openQuestions(fs, db, teacherEmail));
+   return answer.docs.length;
+ };
++
++/**
++ * The same questions, counted live: Home draws the questions panel, and
++ * fetches the classic Home's file that holds it, only once one waits. The
++ * panel then listens to this same query, which Firestore shares between the
++ * two. Returns the stop.
++ */
++export const watchWaitingQuestions = ({ db, teacherEmail, onReport, fs = firestore } = {}) => {
++  if (!db || !teacherEmail) return () => {};
++  return fs.onSnapshot(
++    openQuestions(fs, db, teacherEmail),
++    (snapshot) => onReport(questionsReport({ count: snapshot.docs.length, shown: TEACHER_QUESTIONS_SHOWN })),
++    () => onReport(questionsReport()),
++  );
++};
+diff --git a/src/platform/teacher/openIntegrityReviewList.js b/src/platform/teacher/openIntegrityReviewList.js
+index d85a4a36f..ab1581274 100644
+--- a/src/platform/teacher/openIntegrityReviewList.js
++++ b/src/platform/teacher/openIntegrityReviewList.js
+@@ -3,40 +3,9 @@
+ // (functions/shared/integrityReviewHolds.mjs): the TEAMS sync holds a raise
+ // for exactly these, so the teacher sees and closes exactly these.
+ import { openIntegrityReviews } from '../../../functions/shared/integrityReviewHolds.mjs';
+-import { SUPPORT_EVENT_KIND, SUPPORT_EVENT_STAGE } from './supportEventKinds.js';
++import { closeIntegrityReviewEvent, integrityReviewRows } from './studentSupportSignals.js';
+ 
+-const text = (value) => String(value ?? '').trim();
++export { closeIntegrityReviewEvent };
+ 
+ /** `[{ key, studentId, studentName, assignmentId, assignmentTitle, markedAt }]`, newest mark first. */
+-export const openIntegrityReviewList = (supportEvents = []) => {
+-  const events = Array.isArray(supportEvents) ? supportEvents : [];
+-  return openIntegrityReviews(events).map(({ studentId, assignmentId }) => {
+-    const marks = events
+-      .filter((event) => event?.kind === SUPPORT_EVENT_KIND.INTEGRITY_REVIEW && text(event.studentId) === studentId && text(event.assignmentId) === assignmentId)
+-      .sort((left, right) => text(right.createdAt).localeCompare(text(left.createdAt)));
+-    return {
+-      key: `${studentId}|${assignmentId}`,
+-      studentId,
+-      studentName: marks[0]?.studentName || null,
+-      assignmentId,
+-      assignmentTitle: text(marks.find((event) => text(event.assignmentTitle))?.assignmentTitle),
+-      markedAt: text(marks[0]?.createdAt),
+-    };
+-  }).sort((left, right) => right.markedAt.localeCompare(left.markedAt) || left.key.localeCompare(right.key));
+-};
+-
+-/**
+- * The event that closes a review with no consequence. It names the
+- * assignment and no work session, so it closes every mark of that student's
+- * work on the assignment.
+- */
+-export const closeIntegrityReviewEvent = (review) => ({
+-  kind: SUPPORT_EVENT_KIND.SIGNAL_DISMISSED,
+-  stage: SUPPORT_EVENT_STAGE.DISMISSED,
+-  studentId: review.studentId,
+-  studentName: review.studentName,
+-  assignmentId: review.assignmentId,
+-  assignmentTitle: review.assignmentTitle || null,
+-  sessionKey: null,
+-  summary: 'Teacher closed the integrity review with no consequence.',
+-});
++export const openIntegrityReviewList = (supportEvents = []) => integrityReviewRows(supportEvents, openIntegrityReviews(Array.isArray(supportEvents) ? supportEvents : []));
+diff --git a/src/platform/teacher/studentSupportSignals.js b/src/platform/teacher/studentSupportSignals.js
+index 4b8f7c27f..795781f09 100644
+--- a/src/platform/teacher/studentSupportSignals.js
++++ b/src/platform/teacher/studentSupportSignals.js
+@@ -527,3 +527,39 @@ export const SUPPORT_EVENT_LABEL = Object.freeze({
+ export const liveRowNeedsAttention = (row = {}) => (
+   row.severity === LIVE_SEVERITY.ALERT || row.severity === LIVE_SEVERITY.WATCH
+ );
++
++/**
++ * `[{ key, studentId, studentName, assignmentId, assignmentTitle, markedAt }]`, newest mark first, for the reviews `open` names
++ * (integrityReviewHolds.mjs openIntegrityReviews; handed in, so this file does not bring that one to every student's page). */
++export const integrityReviewRows = (supportEvents, open) => {
++  const events = Array.isArray(supportEvents) ? supportEvents : [];
++  return open.map(({ studentId, assignmentId }) => {
++    const marks = events
++      .filter((event) => event?.kind === SUPPORT_EVENT_KIND.INTEGRITY_REVIEW && clean(event.studentId) === studentId && clean(event.assignmentId) === assignmentId)
++      .sort((left, right) => clean(right.createdAt).localeCompare(clean(left.createdAt)));
++    return {
++      key: `${studentId}|${assignmentId}`,
++      studentId,
++      studentName: marks[0]?.studentName || null,
++      assignmentId,
++      assignmentTitle: clean(marks.find((event) => clean(event.assignmentTitle))?.assignmentTitle),
++      markedAt: clean(marks[0]?.createdAt),
++    };
++  }).sort((left, right) => right.markedAt.localeCompare(left.markedAt) || left.key.localeCompare(right.key));
++};
++
++/**
++ * The event that closes a review with no consequence. It names the
++ * assignment and no work session, so it closes every mark of that student's
++ * work on the assignment.
++ */
++export const closeIntegrityReviewEvent = (review) => ({
++  kind: SUPPORT_EVENT_KIND.SIGNAL_DISMISSED,
++  stage: SUPPORT_EVENT_STAGE.DISMISSED,
++  studentId: review.studentId,
++  studentName: review.studentName,
++  assignmentId: review.assignmentId,
++  assignmentTitle: review.assignmentTitle || null,
++  sessionKey: null,
++  summary: 'Teacher closed the integrity review with no consequence.',
++});
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index 2506157af..add5fad91 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -82,6 +82,30 @@ const JOURNEYS = [
+     await fold.scrollIntoViewIfNeeded();
+     await done('completed');
+   }],
++  ['homeFetch', 'Home does not fetch the classic Home until it draws a part of it; a question that arrives is shown, and the live room waits for the connection', async (page, done) => {
++    const asked = [];
++    page.on('request', (request) => { if (/\/src\/TeacherHome\.jsx/.test(request.url())) asked.push(request.url()); });
++    await page.reload({ waitUntil: 'load' });
++    await page.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/ }).waitFor({ timeout: 60_000 });
++    await page.getByText(/Checking (what is waiting|reviews|questions)/).first().waitFor({ state: 'detached', timeout: WAIT });
++    await page.waitForTimeout(3000);
++    if (asked.length) throw new Error('the classic Home was fetched and not drawn');
++    await page.context().setOffline(true);
++    await page.getByRole('button', { name: 'Live room' }).first().click();
++    await page.getByText('The live room opens here once it is back online.').waitFor({ timeout: WAIT });
++    await page.context().setOffline(false);
++    await page.locator('[data-live-monitor], .tn-home').getByText(/Live Class Monitor|Attention|Walkthrough/).first().waitFor({ timeout: WAIT });
++    if (!asked.length) throw new Error('the live room drew without its file');
++    await page.locator('.tn-home').getByRole('button', { name: 'Home', exact: true }).click();
++    await page.evaluate(() => {
++      const now = Date.now();
++      window.__mmHarnessStore.set('askTeacherQuestions/910020__a-p5__1', { studentId: '910020', classId: 'c-alg1-p5', teacherEmail: 'teacher@harness.example', assignmentId: 'a-p5', questionIndex: 1, questionLabel: 'Question 2', text: 'Which side do I divide by?', status: 'open', createdAt: now, updatedAt: now });
++    });
++    await page.locator('[data-student-questions]').getByText('1', { exact: true }).waitFor({ timeout: WAIT });
++    await page.locator('[data-job="grading"]', { hasText: /question/i }).waitFor({ timeout: WAIT });
++    await done('home-question');
++    // Period 3 in session: the Live room is offered.
++  }, BASE.replace('&p3Over=1', '')],
+   ['attendance', 'Attendance: a student back today is checked in with, an absence is excused, and the day before is one press away', async (page, done) => {
+     await place(page, 'class');
+     await tab(page, 'Attendance');
+diff --git a/tests/platform/helpers/queryFirestore.mjs b/tests/platform/helpers/queryFirestore.mjs
+index b2052dd15..ee58f0f28 100644
+--- a/tests/platform/helpers/queryFirestore.mjs
++++ b/tests/platform/helpers/queryFirestore.mjs
+@@ -21,6 +21,7 @@ const matches = (row, { field, op, value }) => {
+ export const queryFirestore = (collections = {}, { offline = false } = {}) => {
+   const queries = [];
+   const state = { offline };
++  const listeners = new Set();
+   const run = async (target) => {
+     queries.push(target);
+     if (state.offline) throw Object.assign(new Error('Failed to get documents from server.'), { code: 'unavailable' });
+@@ -40,5 +41,14 @@ export const queryFirestore = (collections = {}, { offline = false } = {}) => {
+     limit: (count) => ({ kind: 'limit', count }),
+     query: (base, ...constraints) => ({ name: base.name, constraints: [...base.constraints, ...constraints] }),
+     getDocsFromServer: run,
++    // A live query: its first answer at once, and the collection as it then stands on each `changed()`.
++    onSnapshot: (target, onNext, onError) => {
++      const tell = () => run(target).then((snapshot) => { if (listeners.has(tell)) onNext(snapshot); }, (error) => { if (listeners.has(tell)) onError(error); });
++      listeners.add(tell);
++      tell();
++      return () => { listeners.delete(tell); };
++    },
++    changed: () => Promise.all([...listeners].map((tell) => tell())),
++    listening: () => listeners.size,
+   };
+ };
+diff --git a/tests/platform/newTeacherView.test.mjs b/tests/platform/newTeacherView.test.mjs
+index 7709ebc8d..3bf37ec72 100644
+--- a/tests/platform/newTeacherView.test.mjs
++++ b/tests/platform/newTeacherView.test.mjs
+@@ -476,9 +476,10 @@ test('Home\'s Grading card counts the questions students left, and never says "N
+   assert.match(store, /if \(!arrived\) noteSupportEventsReadFailed\(\);/, 'a list that never arrived is noted as failed; one already shown stays');
+   assert.doesNotMatch(executableSource(read('src/app/teacher/useTeacherActionCenterData.js')), /supportEventsStatus/);
+ 
+-  // The screen hands the panel's live count to the card, and the panel reports it.
++  // The card's count is Home's own live one (newTeacherViewWaiting.test.mjs runs it); the panel reports to any screen that asks.
+   const home = executableSource(read('src/components/teacher/next/NewTeacherHome.jsx'));
+-  assert.match(home, /<StudentQuestionsPanel\b[\s\S]{0,300}?onWaiting=\{setQuestions\}/);
++  assert.match(home, /watchWaitingQuestions\(\{ db, teacherEmail, onReport: setQuestions \}\)/);
++  assert.match(home, /const questions = waiting\.questions\(reported\);/);
+   assert.match(home, /\{emptyLine && <p className="tn-empty">\{emptyLine\}<\/p>\}/);
+   assert.doesNotMatch(home, /Nothing is waiting for you/, 'the sentence is the model\'s to say, and only from complete data');
+   const panel = executableSource(read('src/components/teacher/StudentQuestionsPanel.jsx'));
+diff --git a/tests/platform/newTeacherViewWaiting.test.mjs b/tests/platform/newTeacherViewWaiting.test.mjs
+index 0d2af8791..42cbea2df 100644
+--- a/tests/platform/newTeacherViewWaiting.test.mjs
++++ b/tests/platform/newTeacherViewWaiting.test.mjs
+@@ -165,6 +165,33 @@ test('finding 9: an answer from the device\'s cache is not an answer: nothing is
+   assert.equal(failed.card('families').line, 'Follow-ups could not be read');
+ });
+ 
++test('Home counts the questions live with the panel\'s own query, and says of them what the panel would', async () => {
++  const { WAITING, questionsReport } = await import('../../src/platform/teacher/nextView/waitingModel.js');
++  const { watchWaitingQuestions, readWaitingQuestionCount } = await import('../../src/platform/teacher/nextView/waitingReads.js');
++  const { WAITING: PANELS } = await import('../../src/platform/supports/waitingQuestions.js');
++  assert.deepEqual(WAITING, PANELS);
++  for (const count of [0, 1, 99, 100]) assert.deepEqual(questionsReport({ count, shown: 100 }), waitingQuestionsReport({ arrived: true, count }));
++  assert.deepEqual(questionsReport(), waitingQuestionsReport({ unavailable: true }));
++
++  const questions = [{ id: 'q1', teacherEmail: 'other@school.test', status: 'open' }];
++  const fs = queryFirestore({ askTeacherQuestions: questions });
++  const said = [];
++  const stop = watchWaitingQuestions({ db: {}, teacherEmail: TEACHER, onReport: (report) => said.push(report), fs });
++  await new Promise(setImmediate);
++  assert.deepEqual(said, [{ status: 'ready', count: 0, more: false }], 'another teacher\'s question is not counted');
++  questions.push({ id: 'q2', teacherEmail: TEACHER, status: 'open' });
++  await fs.changed();
++  assert.equal(said.at(-1).count, 1, 'one that arrives while Home is open');
++  await readWaitingQuestionCount({ db: {}, teacherEmail: TEACHER, fs });
++  assert.deepEqual(fs.queries[0], fs.queries.at(-1), 'one query, so Firestore reads it once for all who listen');
++  fs.state.offline = true;
++  await fs.changed();
++  assert.equal(said.at(-1).status, 'failed', 'never "none"');
++  stop();
++  assert.equal(fs.listening(), 0);
++  assert.equal(typeof watchWaitingQuestions({ db: {}, teacherEmail: '', onReport: () => assert.fail('no teacher: nothing to count'), fs }), 'function');
++});
++
+ test('finding 11: a read that is only slow says "still loading"; "could not be read" is said only of a read that failed', async () => {
+   const { WAITING_SLOW_MS, waitingWord, waitingSources } = await import('../../src/platform/teacher/nextView/waitingModel.js');
+   assert.equal(WAITING_SLOW_MS, 12000);
+-- 
+2.43.0
+

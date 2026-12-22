@@ -1,0 +1,545 @@
+From d7ceb5b705a3a6a02497b99d9102d96611e7ed7a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 17:19:33 +0000
+Subject: [PATCH] New teacher view: a teacher's first clicks
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
+---
+ .../notes/teacher-view-standard.md            | 12 +++++
+ .../src/app/teacher/newViewScreens.jsx.json   |  2 +
+ .../teacher/next/ChooseClass.jsx.json         |  3 ++
+ .../teacher/next/ClassAttendance.jsx.json     |  2 +-
+ .../teacher/next/GradebookGrid.jsx.json       |  4 +-
+ .../teacher/next/NewTeacherHome.jsx.json      |  2 +
+ .../teacher/next/PointsAndPasses.jsx.json     |  5 ++
+ .../teacher/next/teacherNext.css.json         |  7 ++-
+ .../teacher/nextView/homeModel.js.json        |  2 +-
+ .../teacher/nextView/teacherPlaces.js.json    |  4 +-
+ src/app/teacher/newViewScreens.jsx            |  4 +-
+ src/components/teacher/next/ChooseClass.jsx   | 28 +++++++++++
+ .../teacher/next/ClassAttendance.jsx          |  3 +-
+ src/components/teacher/next/GradebookGrid.jsx |  5 +-
+ .../teacher/next/NewTeacherHome.jsx           | 12 ++++-
+ .../teacher/next/PointsAndPasses.jsx          | 12 +----
+ src/components/teacher/next/teacherNext.css   | 21 ++++++--
+ src/platform/teacher/nextView/homeModel.js    |  2 +-
+ .../teacher/nextView/teacherPlaces.js         |  5 +-
+ .../newTeacherViewParityJourneys.mjs          | 31 +++++++++++-
+ .../platform/newTeacherViewFirstHour.test.mjs | 48 +++++++++++++++++++
+ tests/platform/singleClassGuard.test.mjs      |  1 -
+ 22 files changed, 187 insertions(+), 28 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/next/ChooseClass.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/next/PointsAndPasses.jsx.json
+ create mode 100644 src/components/teacher/next/ChooseClass.jsx
+ create mode 100644 tests/platform/newTeacherViewFirstHour.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-view-standard.md b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+index 328b10aff..ba037bf8d 100644
+--- a/docs/plans/switch-ledger/notes/teacher-view-standard.md
++++ b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+@@ -145,3 +145,15 @@ once the device is back online. For every teacher on the classic view the same
+ screens are drawn from the same code: the integrity review rows moved into
+ `studentSupportSignals.js` and the attendance panel is handed its button style,
+ which keeps the first loads no larger.
++
++## Patch 16: a teacher's first clicks
++
++From the polish walks (rows 3, 6, 14, 46, 47 and 72 of the first list). With
++"All classes" chosen, Class grid, Attendance and Points & passes offer the
++classes on the page, one way everywhere, and choosing one chooses it in the top
++bar. Home follows the bell; when the class in session is not the one chosen at
++the top it says so, with a link to the chosen one. Class grid headings show the
++whole title (five lines at most). A screen still on its way says "Opening…"
++after half a second instead of staying blank. Printing leaves out the menu, the
++top bar and the skip link. A teacher with no class is told to ask the
++administrator, not "No classes meet today".
+diff --git a/docs/plans/switch-ledger/src/app/teacher/newViewScreens.jsx.json b/docs/plans/switch-ledger/src/app/teacher/newViewScreens.jsx.json
+index 01110c004..62579e33b 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/newViewScreens.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/newViewScreens.jsx.json
+@@ -7,6 +7,8 @@
+ {"key":"8e0d224d292d79a4","at":"+96","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws Class, Attendance"},
+ {"key":"9b8291be5cdbad7e","at":"+23","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws Setup, Class settings"},
+ {"key":"a8e06923a9288940","at":"+112,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws the Assignments filter"},
++{"key":"b0241a9a5f129ef5","at":"+154,2","box":"a","what":"The new view only: the class grid gets the classes to offer, and a screen still on its way says Opening after half a second"},
++{"key":"e22dfdc33dbbcfa2","at":"+118","box":"a","what":"The new view only: the class grid gets the classes to offer, and a screen still on its way says Opening after half a second"},
+ {"key":"e83cfef0132132ed","at":"+37","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws Setup, Class settings"},
+ {"key":"f8e39bc84f3f2fe3","at":"+68","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws Setup, Class settings"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/ChooseClass.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/ChooseClass.jsx.json
+new file mode 100644
+index 000000000..71d25772a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/next/ChooseClass.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4a6f4330cae46a81","at":"+1,28 (added)","box":"a","what":"The new view only: the teacher's classes as buttons on a one-class screen while All classes is chosen"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/ClassAttendance.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/ClassAttendance.jsx.json
+index 94d3529b9..3954cc472 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/ClassAttendance.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/ClassAttendance.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"ec76861f5a639ad7","at":"+1,251 (added)","box":"a","what":"NEEDS THE OWNER'S YES. New view only: Class, Attendance as one screen for today and past days, Present / Late / Absent with excused as a detail of Absent, and the return check-ins"}
++{"key":"2139162f372edaa6","at":"+1,252 (added)","box":"a","what":"The new view only: Attendance offers the classes on the page"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/GradebookGrid.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/GradebookGrid.jsx.json
+index c1136b857..75244b604 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/GradebookGrid.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/GradebookGrid.jsx.json
+@@ -1,4 +1,6 @@
+ [
+ {"key":"0b4249247467942d","at":"+80","box":"c","what":"Today's district reads the same words; one without the sync reads its own tab's name"},
+-{"key":"1aed72877b705469","at":"+18","box":"c","what":"Today's district reads the same words; one without the sync reads its own tab's name"}
++{"key":"610b07cd6ebbe54e","at":"+18,2","box":"a","what":"The new view only: Class grid offers the classes on the page"},
++{"key":"9dfe08d160d4bedc","at":"+63","box":"a","what":"The new view only: Class grid offers the classes on the page"},
++{"key":"a6d30229e3233818","at":"+25","box":"a","what":"The new view only: Class grid offers the classes on the page"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+index 2d4b6e7fc..58a33d8ff 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"191d43010215f1f8","at":"+161,2","box":"a","what":"The new view only: Home says when it shows another class than the one at the top, and tells a teacher with no class whom to ask"},
+ {"key":"1f52dc29aeba56ee","at":"+100,5","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+ {"key":"23279efe2b241b66","at":"+85,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button"},
+ {"key":"28ef73876f391819","at":"+120,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
+@@ -6,6 +7,7 @@
+ {"key":"3c2bd73a960c9aef","at":"+55,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
+ {"key":"6c0900521a343b61","at":"+300","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button"},
+ {"key":"7761ff4518dcb214","at":"+50,9","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
++{"key":"837aa6ef1b9c93e1","at":"+204,9","box":"a","what":"The new view only: Home says when it shows another class than the one at the top, and tells a teacher with no class whom to ask"},
+ {"key":"89e8e4609dabaa24","at":"+31","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
+ {"key":"9d6c3907444000aa","at":"+96,3","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+ {"key":"9e5630a972d6d92c","at":"+347","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/PointsAndPasses.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/PointsAndPasses.jsx.json
+new file mode 100644
+index 000000000..0eeb43915
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/next/PointsAndPasses.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"3bf7aa316e0c9c60","at":"+42","box":"a","what":"The new view only: the same class buttons as the other one-class screens, and words for a teacher with no class"},
++{"key":"788a12b92ee9061d","at":"+189","box":"a","what":"The new view only: the same class buttons as the other one-class screens, and words for a teacher with no class"},
++{"key":"d0ad5d80338acc2b","at":"+185,0","box":"a","what":"The new view only: the same class buttons as the other one-class screens, and words for a teacher with no class"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+index 3f9318247..91dbc523a 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+@@ -1,4 +1,7 @@
+ [
+-{"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"},
+-{"key":"ed90cd49e1958915","at":"+302,132","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Shorter gradebook rows; Tests and Mastery read from the left with their controls drawn"}
++{"key":"145e686805c262ad","at":"+266","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
++{"key":"1c256aa4ce3b8e2b","at":"+268","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
++{"key":"a3e0f8052e6c48ab","at":"+302,147","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
++{"key":"cc4735338bb2c4ec","at":"+272","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
++{"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
+index c1487afb8..62a87dd4a 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"18b381ff0999ca07","at":"+160","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
+ {"key":"4f2dafdfe35ab9c9","at":"+180","box":"c","what":"The same rows from the same rule"},
++{"key":"53f335d0c589e97b","at":"+207,18","box":"a","what":"The new view only: a teacher who is not an administrator is told to ask one, in the words the class bar uses"},
+ {"key":"610d6df1d6eb7922","at":"+153","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
+ {"key":"879344b56c03b1ca","at":"+25,4","box":"c","what":"The same rows from the same rule"},
+ {"key":"a38624256910ef1a","at":"+170","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
+@@ -9,6 +10,5 @@
+ {"key":"bbc6314216643c1e","at":"+23","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
+ {"key":"c2110b4d43c8d96d","at":"+225,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"},
+ {"key":"f0da89bec218cc70","at":"+29,0","box":"c","what":"The same rows from the same rule"},
+-{"key":"f5bb64c3141ca4f8","at":"+206,18","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"},
+ {"key":"fdf5cee9b50cd939","at":"+163,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json
+index 1a1a3ea89..f2df391c8 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"595a296d7c05346e","at":"+108,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: one more tab in Setup, Class settings"}
++{"key":"32b6756c3244689f","at":"+223,3","box":"a","what":"The new view only: the chosen class's shape in one function, shared by the class buttons"},
++{"key":"595a296d7c05346e","at":"+108,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: one more tab in Setup, Class settings"},
++{"key":"9dc060f682f3ff5b","at":"+242","box":"a","what":"The new view only: the chosen class's shape in one function, shared by the class buttons"}
+ ]
+diff --git a/src/app/teacher/newViewScreens.jsx b/src/app/teacher/newViewScreens.jsx
+index 23f149e9e..fb103c939 100644
+--- a/src/app/teacher/newViewScreens.jsx
++++ b/src/app/teacher/newViewScreens.jsx
+@@ -115,7 +115,7 @@ export default function NewViewScreens({ w, part = null, given = null }) {
+   const screen = newViewScreenFor(teacherTab, view);
+   const openStudentWork = (classId, assignmentId, studentId) => handOff.openGradebookFor(classId, assignmentId, studentId);
+   return (
+-    <Suspense fallback={null}>
++    <Suspense fallback={<p role="status" className="tn-opening">Opening…</p>}>
+       {screen === 'home' && w.home && (
+         <NewTeacherHome
+           homeProps={w.home}
+@@ -151,6 +151,8 @@ export default function NewViewScreens({ w, part = null, given = null }) {
+           onOpenAssignment={(assignmentId) => handOff.openGradebookFor(activeClass.classId, assignmentId)}
+           onOpenStudent={w.setProfileDrawerStudentId}
+           onOpenTeams={() => selectTeacherTab('gradeTransfer')}
++          classes={classes}
++          onSelectClass={setActiveClass}
+         />
+       )}
+ 
+diff --git a/src/components/teacher/next/ChooseClass.jsx b/src/components/teacher/next/ChooseClass.jsx
+new file mode 100644
+index 000000000..39f9d23b4
+--- /dev/null
++++ b/src/components/teacher/next/ChooseClass.jsx
+@@ -0,0 +1,28 @@
++/*
++ * A SCREEN FOR ONE CLASS, WITH "ALL CLASSES" CHOSEN (a visitor's first clicks:
++ * Class grid and Attendance opened blank, with a sentence sending them to the
++ * top bar, while Points & passes had the class buttons on the page).
++ *
++ * The teacher's classes as buttons, in the top bar's order. Pressing one
++ * chooses it in the top bar too, so there is one chosen class.
++ */
++import { classChoice, orderClassesForChooser } from '../../../platform/teacher/nextView/teacherPlaces.js';
++
++export default function ChooseClass({ classes = [], onSelectClass, children }) {
++  const ordered = orderClassesForChooser(classes);
++  const all = [...ordered.classes, ...ordered.testClasses];
++  return (
++    <>
++      <p className="tn-empty">{all.length ? children : 'No class of yours to show yet. If this stays, ask your administrator to give you a class.'}</p>
++      {all.length > 0 && (
++        <div className="tw-row" role="group" aria-label="Choose a class">
++          {all.map((entry) => (
++            <button key={entry.classId} type="button" className="tw-chip" onClick={() => onSelectClass(classChoice(entry))}>
++              {entry.name || entry.period}
++            </button>
++          ))}
++        </div>
++      )}
++    </>
++  );
++}
+diff --git a/src/components/teacher/next/ClassAttendance.jsx b/src/components/teacher/next/ClassAttendance.jsx
+index 68c7971cf..f4ed742dc 100644
+--- a/src/components/teacher/next/ClassAttendance.jsx
++++ b/src/components/teacher/next/ClassAttendance.jsx
+@@ -23,6 +23,7 @@ import { STUDENT_NAME_UNAVAILABLE, formatStudentName } from '../../../platform/s
+ import { DAY_MARK, DAY_MARKS, dayCounts, dayMarkOf, storedMarkFor } from '../../../platform/teacher/nextView/attendanceModel.js';
+ import { DISTRICT_WORDS } from '../../../platform/teacher/nextView/districtWords.js';
+ import { districtSwitchOn } from '../../../platform/teacher/nextView/teacherPlaces.js';
++import ChooseClass from './ChooseClass.jsx';
+ import '../teacherWorkspace.css';
+ import './teacherNext.css';
+ 
+@@ -176,7 +177,7 @@ export default function ClassAttendance({
+         </section>
+       )}
+ 
+-      {!classRecord ? <p className="tn-empty">Choose a class in the top bar to see its marks.</p> : (
++      {!classRecord ? <ChooseClass classes={classes} onSelectClass={nv.setActiveClass}>Choose a class to see its marks.</ChooseClass> : (
+         <section aria-labelledby="tn-att-day" className="tn-needs">
+           <div className="tn-att__day">
+             <h3 id="tn-att-day" className="tn-needs__title">{isToday ? 'Today, ' : ''}{dayWords(dateKey)}</h3>
+diff --git a/src/components/teacher/next/GradebookGrid.jsx b/src/components/teacher/next/GradebookGrid.jsx
+index bfd57e91a..c9f57ccc0 100644
+--- a/src/components/teacher/next/GradebookGrid.jsx
++++ b/src/components/teacher/next/GradebookGrid.jsx
+@@ -16,12 +16,13 @@ import { assignmentIsForStudent } from '../../../assignmentLifecycle.js';
+ import { resolveAssignmentGradingPeriod } from '../../../platform/student/gradingPeriods.js';
+ import { formatStudentName, compareStudentsByName } from '../../../platform/studentName.js';
+ import { districtSwitchOn, placeForTab } from '../../../platform/teacher/nextView/teacherPlaces.js';
++import ChooseClass from './ChooseClass.jsx';
+ import '../teacherWorkspace.css';
+ import './teacherNext.css';
+ 
+ export default function GradebookGrid({
+   classRecord = null, students = [], assignments = [], gradingPeriodSettings = null, hasRecords = true,
+-  hasPracticePass = () => false, onOpenWork, onOpenAssignment, onOpenStudent, onOpenTeams = null,
++  hasPracticePass = () => false, onOpenWork, onOpenAssignment, onOpenStudent, onOpenTeams = null, classes = [], onSelectClass = null,
+ }) {
+   const periods = (gradingPeriodSettings?.periods || []).filter((period) => period && !period.archived);
+   // The marking period shown: the one the teacher chose here, else the current one. Not
+@@ -59,7 +60,7 @@ export default function GradebookGrid({
+     return (
+       <div className="tn-home">
+         <h2 className="tn-home__title">Class grid</h2>
+-        <p className="tn-empty">The grid shows one class. Choose a class in the top bar.</p>
++        <ChooseClass classes={classes} onSelectClass={onSelectClass}>The grid shows one class. Choose a class.</ChooseClass>
+       </div>
+     );
+   }
+diff --git a/src/components/teacher/next/NewTeacherHome.jsx b/src/components/teacher/next/NewTeacherHome.jsx
+index fca98ae76..a84df00df 100644
+--- a/src/components/teacher/next/NewTeacherHome.jsx
++++ b/src/components/teacher/next/NewTeacherHome.jsx
+@@ -158,6 +158,8 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+     );
+   }
+ 
++  const hasClass = classes.some((entry) => entry?.classId && entry.status !== 'archived');
++  const elsewhere = (current && activeClassId && current.classId !== activeClassId && classes.find((entry) => entry.classId === activeClassId)) || null;
+   const classContext = current ? { classId: current.classId, classPeriod: current.classPeriod } : null;
+   const lessons = current
+     ? projectClassLessons({
+@@ -199,7 +201,15 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+           ))}
+         </nav>
+       ) : (
+-        <p className="tw-muted tw-small" style={{ margin: '0 0 12px' }}>No classes meet today.</p>
++        <p className="tw-muted tw-small" style={{ margin: '0 0 12px' }}>{hasClass ? 'No classes meet today.' : 'No class of yours to show yet. If this stays, ask your administrator to give you a class.'}</p>
++      )}
++
++      {/* Home follows the bell, so it can run another class than the one chosen at the top: said, with the way to that one. */}
++      {elsewhere && (
++        <p className="tn-elsewhere" role="note">
++          <span><strong>{current.name}</strong> is in session, so Home shows it. The class at the top is {elsewhere.name || elsewhere.period}.</span>
++          <button type="button" className="tw-link" onClick={() => onOpenTab('classesWorkspace', { classId: elsewhere.classId, classPeriod: elsewhere.period || null })}>Open {elsewhere.name || elsewhere.period}</button>
++        </p>
+       )}
+ 
+       {current && roomModel && (
+diff --git a/src/components/teacher/next/PointsAndPasses.jsx b/src/components/teacher/next/PointsAndPasses.jsx
+index f4adb8d50..ef9774578 100644
+--- a/src/components/teacher/next/PointsAndPasses.jsx
++++ b/src/components/teacher/next/PointsAndPasses.jsx
+@@ -39,7 +39,7 @@ import { GRADING_PERIOD_SETTINGS_DOC, normalizeGradingPeriodSettings } from '../
+ import { isTestCycleAssignment } from '../../../platform/assessment/testCycle.js';
+ import { studentsInClass } from '../../../../functions/shared/classModel.mjs';
+ import { formatStudentName } from '../../../platform/studentName.js';
+-import { orderClassesForChooser } from '../../../platform/teacher/nextView/teacherPlaces.js';
++import ChooseClass from './ChooseClass.jsx';
+ import '../teacherWorkspace.css';
+ import './teacherNext.css';
+ import { readSharedSetting } from '../../../platform/district/districtSettings.js';
+@@ -183,18 +183,10 @@ export default function PointsAndPasses({
+   ) : {}), [classRecord, students, classes]);
+ 
+   if (!classRecord) {
+-    const ordered = orderClassesForChooser(classes);
+     return (
+       <div className="tn-home">
+         <h2 className="tn-home__title">Points &amp; passes</h2>
+-        <p className="tw-muted" style={{ margin: 0 }}>Rewards and passes are set for one class. Choose a class.</p>
+-        <div className="tw-row">
+-          {[...ordered.classes, ...ordered.testClasses].map((entry) => (
+-            <button key={entry.classId} type="button" className="tw-chip" onClick={() => onSelectClass({ classId: entry.classId, classPeriod: entry.period || null })}>
+-              {entry.name || entry.period}
+-            </button>
+-          ))}
+-        </div>
++        <ChooseClass classes={classes} onSelectClass={onSelectClass}>Rewards and passes are set for one class. Choose a class.</ChooseClass>
+       </div>
+     );
+   }
+diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
+index fd970325e..9d340dfa6 100644
+--- a/src/components/teacher/next/teacherNext.css
++++ b/src/components/teacher/next/teacherNext.css
+@@ -263,13 +263,13 @@ html[data-teacher-view='new'] { scroll-padding-top: 80px; }
+ .tn-grid__corner { left: 0; z-index: 3; padding: 8px 10px !important; text-align: left; min-width: 170px; color: var(--mm-text-muted); }
+ .tn-grid__name { position: sticky; left: 0; z-index: 1; background: var(--mm-surface); text-align: left; padding: 0 10px !important; min-width: 170px; max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+ .tn-grid__head {
+-  display: block; width: 76px; height: 64px; padding: 6px; border: 0; background: transparent; cursor: pointer; text-align: left;
++  width: 104px; padding: 0; margin: 6px; border: 0; background: transparent; cursor: pointer; text-align: left;
+   font: inherit; font-size: calc(11.5 * var(--mm-px)); font-weight: 700; line-height: 1.25; color: var(--mm-text-strong); overflow: hidden;
+-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow-wrap: anywhere;
++  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow-wrap: break-word;
+ }
+ .tn-grid__head:hover { color: var(--mm-primary-text); text-decoration: underline; }
+ .tn-grid__score {
+-  display: block; width: 76px; min-height: 36px; border: 0; background: transparent; cursor: pointer;
++  display: block; width: 100%; min-height: 36px; border: 0; background: transparent; cursor: pointer;
+   font: inherit; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--mm-text-strong); text-align: center;
+ }
+ .tn-grid__cell[data-tone='low'] { background: var(--mm-error-bg); }
+@@ -431,3 +431,18 @@ html[data-teacher-view='new'] [data-screen] input[type='number'] { border: 1px s
+ html[data-teacher-view='new'] [data-screen] section p { font-size: calc(13.5 * var(--mm-px)); }
+ html[data-teacher-view='new'] [data-screen] th { font-size: calc(12.5 * var(--mm-px)); }
+ html[data-teacher-view='new'] [data-screen='mastery'] [aria-label='Student mastery matrix'] td { padding: 5px 10px !important; line-height: 1.35; }
++
++/* Home runs the class in session; the top bar is on another. */
++.tn-elsewhere {
++  display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin: 0 0 12px; padding: 9px 12px; text-align: left;
++  border: 1px solid var(--mm-primary-border); border-radius: 10px; background: var(--mm-primary-soft); color: var(--mm-text); font-size: calc(14 * var(--mm-px));
++}
++
++/* A screen whose code is still on its way: said only once the wait can be seen. */
++.tn-opening { margin: 0; padding: 14px 0; color: var(--mm-text-muted); font-size: calc(14 * var(--mm-px)); animation: tn-appear 0s linear 500ms backwards; }
++@keyframes tn-appear { from { visibility: hidden; } }
++
++/* On paper: the screen, without the menus around it. */
++@media print {
++  .tn-rail, .tn-top, html[data-teacher-view='new'] .mm-skip-link { display: none !important; }
++}
+diff --git a/src/platform/teacher/nextView/homeModel.js b/src/platform/teacher/nextView/homeModel.js
+index ed188f7f9..1b4ff4aaf 100644
+--- a/src/platform/teacher/nextView/homeModel.js
++++ b/src/platform/teacher/nextView/homeModel.js
+@@ -214,7 +214,7 @@ export const buildNeedsYou = ({ supportEvents = [], parentContacts = [], needsAt
+       title: `${unplaced} student${unplaced === 1 ? ' is' : 's are'} not on any class roster`,
+       studentId: null,
+       studentIds: unplacedIds,
+-      detail: `Two classes share their period. ${isRootAdmin ? 'Give them a class in Administration' : 'An administrator can give them a class'} and they will appear again`,
++      detail: `Two classes share their period. ${isRootAdmin ? 'Give them a class in Administration' : 'Ask your administrator to give them a class'} and they will appear again`,
+       // Only a root administrator has Administration; for anyone else the button would do nothing.
+       ...(isRootAdmin ? { action: 'Administration', target: { administration: true } } : { action: 'Open Students', target: { tab: 'students', allClasses: true } }),
+     });
+diff --git a/src/platform/teacher/nextView/teacherPlaces.js b/src/platform/teacher/nextView/teacherPlaces.js
+index 64bf45d1d..ec38abd08 100644
+--- a/src/platform/teacher/nextView/teacherPlaces.js
++++ b/src/platform/teacher/nextView/teacherPlaces.js
+@@ -220,6 +220,9 @@ export const orderClassesForChooser = (classes = []) => {
+   };
+ };
+ 
++/** One class of the list, as the chosen class the workspace keeps. */
++export const classChoice = (entry) => ({ classId: entry.classId, classPeriod: entry.period || null });
++
+ /**
+  * The class a screen that answers for one class only (Weekly Path, Pacing:
+  * app/screenScopes.js `allowAllClasses: false`) opens on when none is chosen:
+@@ -236,5 +239,5 @@ export const classToOpenOn = (tabId, classes = [], activeClassId = null) => {
+   if (activeClassId || !ONE_CLASS_TABS.includes(tabId)) return null;
+   const ordered = orderClassesForChooser(classes);
+   const first = ordered.classes[0] || ordered.testClasses[0] || null;
+-  return first ? { classId: first.classId, classPeriod: first.period || null } : null;
++  return first ? classChoice(first) : null;
+ };
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index add5fad91..9be754527 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -82,6 +82,31 @@ const JOURNEYS = [
+     await fold.scrollIntoViewIfNeeded();
+     await done('completed');
+   }],
++  ['firstHour', 'First clicks: with no class chosen the class is chosen on the page; Home says when it runs another class; a grid heading is whole; paper has no menus', async (page, done) => {
++    await place(page, 'grading');
++    await tab(page, 'Class grid');
++    await page.getByRole('group', { name: 'Choose a class' }).getByRole('button', { name: 'Algebra II — Period 3', exact: true }).click();
++    await page.locator('.tn-grid__head').first().waitFor({ timeout: WAIT });
++    if (!/Algebra II — Period 3/.test(await page.locator('.tn-class__select').evaluate((select) => select.selectedOptions[0].textContent))) throw new Error('the top bar kept another class');
++    const cut = await page.locator('.tn-grid__head').evaluateAll((heads) => heads.filter((head) => head.scrollHeight > head.clientHeight + 1).map((head) => head.textContent));
++    if (cut.length) throw new Error(`cut: ${cut.join('; ')}`);
++    await done('first-grid');
++    await page.locator('.tn-class__select').selectOption({ label: 'All classes' });
++    await place(page, 'class');
++    await tab(page, 'Attendance');
++    await page.getByRole('group', { name: 'Choose a class' }).getByRole('button', { name: 'Algebra I — Period 5', exact: true }).click();
++    await page.locator('.tn-att__row').first().waitFor({ timeout: WAIT });
++    await place(page, 'home');
++    const note = page.getByRole('note').filter({ hasText: 'is in session, so Home shows it' });
++    await note.waitFor({ timeout: WAIT });
++    if (!/The class at the top is Algebra I — Period 5/.test(await note.innerText())) throw new Error(await note.innerText());
++    await done('first-elsewhere');
++    await page.emulateMedia({ media: 'print' });
++    for (const menu of ['.tn-rail', '.tn-top']) if (await page.locator(menu).isVisible()) throw new Error(`${menu} is printed`);
++    await page.emulateMedia({ media: null });
++    await note.getByRole('button', { name: 'Open Algebra I — Period 5' }).click();
++    await note.waitFor({ state: 'detached', timeout: WAIT });
++  }, BASE.replace('&p3Over=1', '')],
+   ['homeFetch', 'Home does not fetch the classic Home until it draws a part of it; a question that arrives is shown, and the live room waits for the connection', async (page, done) => {
+     const asked = [];
+     page.on('request', (request) => { if (/\/src\/TeacherHome\.jsx/.test(request.url())) asked.push(request.url()); });
+@@ -109,7 +134,7 @@ const JOURNEYS = [
+   ['attendance', 'Attendance: a student back today is checked in with, an absence is excused, and the day before is one press away', async (page, done) => {
+     await place(page, 'class');
+     await tab(page, 'Attendance');
+-    await page.getByText('Choose a class in the top bar to see its marks.').waitFor({ timeout: WAIT });
++    await page.getByText('Choose a class to see its marks.').waitFor({ timeout: WAIT });
+     const back = page.locator('.tn-needs__row', { hasText: 'missed the last class day' });
+     await back.waitFor({ timeout: WAIT });
+     await chooseClass(page, 'c-alg2-p3');
+@@ -167,6 +192,8 @@ const JOURNEYS = [
+     const mean = rows.reduce((sum, height) => sum + height, 0) / rows.length;
+     if (mean > (phone ? 115 : 84)) throw new Error(`a row is ${Math.round(mean)} px high on average`);
+     await settleForAudit(page);
++    // The class's live statuses arrive after the lesson: until then every student is listed as not started.
++    if (!phone) await page.waitForFunction(() => document.documentElement.scrollHeight / window.innerHeight <= 2, null, { timeout: WAIT }).catch(() => {});
+     const screens = await page.evaluate(() => document.documentElement.scrollHeight / window.innerHeight);
+     if (!phone && screens > 2) throw new Error(`Home is ${screens.toFixed(2)} screens`);
+     await done('strip');
+@@ -336,6 +363,8 @@ const runOne = async ([id, says, run, address = BASE], viewport, scheme) => {
+   const unimplemented = watchUnimplementedCallables(page);
+   const done = async (name) => {
+     await settleForAudit(page);
++    // A message still fading in is measured at the colour it ends on.
++    await page.evaluate(() => Promise.allSettled(document.getAnimations().filter((entry) => Number.isFinite(entry.effect?.getComputedTiming().endTime)).map((entry) => entry.finished)));
+     if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) findings.push(`${at}: ${name} scrolls sideways`);
+     const audit = await auditAccessibility(page, { name, viewport: String(viewport.width) });
+ Object.values(audit.details).forEach((entry) => findings.push(`${at}: ${name}: axe ${entry.ruleId}: ${entry.help} ${JSON.stringify(entry.examples.slice(0, 2).map((node) => node.html))}`));
+diff --git a/tests/platform/newTeacherViewFirstHour.test.mjs b/tests/platform/newTeacherViewFirstHour.test.mjs
+new file mode 100644
+index 000000000..6dfa51cfe
+--- /dev/null
++++ b/tests/platform/newTeacherViewFirstHour.test.mjs
+@@ -0,0 +1,48 @@
++// THE NEW TEACHER VIEW, A TEACHER'S FIRST CLICKS: with "All classes" chosen, a
++// one-class screen offers the classes on the page, and a teacher with no class
++// is told whom to ask.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
++import { RERENDERING_SHIM, findElement } from './helpers/rerenderingComponent.mjs';
++
++const text = (node) => (node === null || node === undefined || typeof node === 'boolean' ? '' : Array.isArray(node) ? node.map(text).join('') : typeof node === 'object' ? text(node.props?.children) : String(node));
++const all = (node, want, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, want, found));
++  else if (node && typeof node === 'object') { if (want(node)) found.push(node); all(node.props?.children, want, found); }
++  return found;
++};
++
++test('a one-class screen offers the teacher\'s own classes in the top bar\'s order, and choosing one chooses it at the top', async (t) => {
++  const loader = await startAppModuleLoader({ components: true });
++  t.after(() => loader.close());
++  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
++  const ChooseClass = (await loader.ssrLoadModule('/src/components/teacher/next/ChooseClass.jsx')).default;
++  const chosen = [];
++  const classes = [
++    { classId: 'c5', name: 'Algebra I', period: 'Period 5' }, { classId: 'gone', name: 'Last year', period: 'Period 1', status: 'archived' }, { classId: 'c3', name: 'Algebra II', period: 'Period 3' },
++  ];
++  const view = mount(ChooseClass, { classes, onSelectClass: (entry) => chosen.push(entry), children: 'Choose a class.' });
++  const buttons = all(view.output, (node) => node.type === 'button');
++  assert.deepEqual(buttons.map((entry) => text(entry).trim()), ['Algebra II', 'Algebra I'], 'by period, no archived class');
++  buttons[0].props.onClick();
++  assert.deepEqual(chosen, [{ classId: 'c3', classPeriod: 'Period 3' }]);
++  assert.match(text(view.output), /Choose a class\./);
++
++  for (const none of [[], [classes[1]]]) {
++    const empty = mount(ChooseClass, { classes: none, onSelectClass: () => {}, children: 'Choose a class.' });
++    assert.match(text(empty.output), /ask your administrator to give you a class/);
++    assert.equal(findElement(empty.output, (node) => node.type === 'button'), null);
++  }
++});
++
++test('Home says a day has no classes only to a teacher who has a class', async (t) => {
++  const loader = await startAppModuleLoader({ components: true });
++  t.after(() => loader.close());
++  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
++  const NewTeacherHome = (await loader.ssrLoadModule('/src/components/teacher/next/NewTeacherHome.jsx')).default;
++  const says = (classes) => text(mount(NewTeacherHome, { homeProps: { classes, nowValue: new Date(2026, 11, 12, 12).getTime() }, onOpenTab: () => {} }).output);
++  assert.match(says([]), /ask your administrator to give you a class/);
++  assert.doesNotMatch(says([]), /No classes meet today/);
++  assert.match(says([{ classId: 'c3', name: 'Algebra II', period: 'Period 3' }]), /No classes meet today/);
++});
+diff --git a/tests/platform/singleClassGuard.test.mjs b/tests/platform/singleClassGuard.test.mjs
+index db9257e60..c551af246 100644
+--- a/tests/platform/singleClassGuard.test.mjs
++++ b/tests/platform/singleClassGuard.test.mjs
+@@ -161,7 +161,6 @@ const PINNED_FILES = Object.freeze([
+   'src/components/teacher/TeacherAssignmentPdfDialog.jsx',
+   'src/components/teacher/next/FamiliesFailureNotices.jsx',
+   'src/components/teacher/next/NewTeacherHome.jsx',
+-  'src/components/teacher/next/PointsAndPasses.jsx',
+   'src/components/teacher/next/TeacherTopBar.jsx',
+   'src/components/teacher/next/ToReview.jsx',
+   'src/livePresence.js',
+-- 
+2.43.0
+

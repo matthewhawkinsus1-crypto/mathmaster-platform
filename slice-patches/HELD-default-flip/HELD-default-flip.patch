@@ -1,12 +1,12 @@
-From 37e356f09f4246c2317412716300030c4ef0658a Mon Sep 17 00:00:00 2001
+From d33e50ef4559c7487dd85b695cdb03bc74416d46 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 16:19:37 +0000
+Date: Tue, 22 Dec 2026 17:19:55 +0000
 Subject: [PATCH] HELD, needs the owner's yes, visible to every teacher: the
  new teacher view is the default
 
 Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
 ---
- .../notes/teacher-view-standard.md            | 17 +++++++
+ .../notes/teacher-view-standard.md            | 16 +++++++
  .../src/app/teacher/NewViewBoundary.js.json   |  3 ++
  .../src/app/teacher/TeacherWorkspace.jsx.json |  1 +
  .../src/app/teacher/useNewTeacherView.js.json |  4 ++
@@ -18,20 +18,19 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
  tests/browser/teacherWorkflow/index.html      |  9 ++++
  .../newTeacherViewParityJourneys.mjs          | 18 +++++++-
  tests/platform/newTeacherView.test.mjs        | 44 +++++++++++++++----
- 12 files changed, 122 insertions(+), 30 deletions(-)
+ 12 files changed, 121 insertions(+), 30 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/app/teacher/NewViewBoundary.js.json
  create mode 100644 docs/plans/switch-ledger/src/app/teacher/useNewTeacherView.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/teacher/nextView/teacherViewPreference.js.json
 
 diff --git a/docs/plans/switch-ledger/notes/teacher-view-standard.md b/docs/plans/switch-ledger/notes/teacher-view-standard.md
-index fdf5bbb06..64a217333 100644
+index ba037bf8d..7c953e4ab 100644
 --- a/docs/plans/switch-ledger/notes/teacher-view-standard.md
 +++ b/docs/plans/switch-ledger/notes/teacher-view-standard.md
-@@ -115,3 +115,20 @@ classic view draws the same. Journey: `tidy`.
- 
- Test data only. `&gradeExport=scale&load=full` is 8 classes, 170 students and
- 110 lessons, and `teacherViewMeasure.mjs --full-load` measures both views on it.
-+
+@@ -157,3 +157,19 @@ whole title (five lines at most). A screen still on its way says "Opening…"
+ after half a second instead of staying blank. Printing leaves out the menu, the
+ top bar and the skip link. A teacher with no class is told to ask the
+ administrator, not "No classes meet today".
 +## HELD: the new view becomes the standard
 +
 +NEEDS THE OWNER'S YES. VISIBLE TO EVERY TEACHER. Not to be merged with the
@@ -251,10 +250,10 @@ index 4b5a405cc..8874ebecc 100644
           harness: skipOpenedExample.mjs (a plugin in vite.config.mjs). -->
      <script type="module" src="/src/main.jsx"></script>
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index 2506157af..73b32187f 100644
+index 9be754527..089ddd2ac 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-@@ -300,13 +300,29 @@ const JOURNEYS = [
+@@ -351,13 +351,29 @@ const JOURNEYS = [
      if (!await row.getByRole('button', { name: 'Export', exact: true }).isEnabled()) throw new Error('its file can no longer be made');
      await done('files');
    }, AT_SCALE],
@@ -286,7 +285,7 @@ index 2506157af..73b32187f 100644
    page.on('pageerror', (error) => findings.push(`${at}: page error: ${error.message}`));
    const unimplemented = watchUnimplementedCallables(page);
 diff --git a/tests/platform/newTeacherView.test.mjs b/tests/platform/newTeacherView.test.mjs
-index 7709ebc8d..eeeac5baa 100644
+index 3bf37ec72..9714fd187 100644
 --- a/tests/platform/newTeacherView.test.mjs
 +++ b/tests/platform/newTeacherView.test.mjs
 @@ -45,24 +45,26 @@ const memoryStorage = () => {
@@ -340,7 +339,7 @@ index 7709ebc8d..eeeac5baa 100644
    assert.deepEqual(['?classic', '?classic=1', 'classic=true&x=1', '?classic=0', '?classic=off', '?x=classic', ''].map(classicViewRequested), [true, true, true, false, false, false, false]);
    const hook = executableSource(read('src/app/teacher/useNewTeacherView.js'));
    assert.match(hook, /useState\(\(\) => startingNewTeacherView\(teacherUid\)\)/);
-@@ -579,3 +582,26 @@ test('finding A: with the switch off nothing is fetched through nextViewPanels.j
+@@ -580,3 +583,26 @@ test('finding A: with the switch off nothing is fetched through nextViewPanels.j
    assert.ok(classicPanels.length >= 15);
    for (const [, name, , file] of classicPanels) assert.doesNotMatch(file, /nextViewPanels|\/next\//, `${name} is fetched directly`);
  });
