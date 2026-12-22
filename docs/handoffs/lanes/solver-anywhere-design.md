@@ -11,7 +11,29 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
-## THE FINAL RECUT: ON MAIN `d65260fb4b86` (the lead's word, 22:34 UTC). Built at 22:36; GATES RUNNING, reported per cut
+## THE FINAL RECUT: ON MAIN `d65260fb4b86` (the lead's word, 22:34 UTC). Built at 22:36; EVERY GATE GREEN at 04:46 UTC on 22 Dec
+
+| Cut | Head | Tree | sha256 | test:platform | Emulator suites (one at a time) |
+| --- | --- | --- | --- | --- | --- |
+| 0 | `c39fdf15e40b` | `32488f39e6f9` | `13ac3dbe9c40acffbb747988ea5685ad1efcb1f1b069e4133d8170996c2f8493` | 21,961 / 0 fail | |
+| 1 | `f397154e8285` | `8d95ac81de62` | `26b657796cda2814e78bb1dcfcdae24b72e0cd75a04e8e5e667bce7d14519d52` | 21,981 / 0 | |
+| 2 | `90ca2f51e618` | `cee5169cc05b` | `3ebbe9c701f7e9a1765d3f68626c4e2b26ad0917b24add49b13f292c062ae56d` | 22,007 / 0 | |
+| 3a | `ada70f8a3bb7` | `f6560c310062` | `04fb022624dc36b98d9f2b9df55cbfc3dc46976981ad96e9a0d9dda6110053e5` | 22,023 / 0 | rules 414/0; challenge-finish 668/0; callable-boundaries 80/0; callable-isolation 5/0 |
+| 3b | `8e5a99f93cc3` | `e15d1c9c4242` | `6b6e3cbc763ee278626c3a779dfd6c0c7c4602eadaabb6acef568f8b5c5ab59c` | 22,028 / 0 | rules 414/0; challenge-finish 671/0; callable-boundaries 80/0; callable-isolation 5/0 |
+| 4 | `f2ea4ee3609c` | `d0787938bbb0` | `5db5474252d0546ce2229962b74cbe1d0d92fb0bc2f3ab6ff15bc1bec25e673b` | 22,037 / 0 | |
+| 1b | `204575e64aad` | `6e6925883ab5` | `86fce7283667de44ed1834d08d0d30788380637b6bfb7bb02400f5b19f0cc502` | 22,066 / 0 | |
+
+**Every cut:**
+- lint 0; build:firebase 0; first-load budget within baseline;
+- functions manifest identical to `d65260fb`;
+- first load against its parent: raw +0 on all three pages, 0 files differing in content;
+- ledger `--check --base <parent's head>` exit 0.
+
+No answer-history failure.
+
+**The worker restart:** the session's worker restarted at about 03:47 UTC, during cut 1b. Its lint had finished (exit 0); its platform suite was re-run from the start at 03:53, followed by the rest of its gates.
+
+**The stray process:** at 00:37 a stray test process of mine was found and killed. It had looped since 08:36 UTC on 21 Dec, from a second-delta mutation run, and wrote nothing. It cost runs a core, not results.
 
 Main moved under the 9899965b chain. In order:
 - #868 merged at 16:49 (main `ac744965`, tree identical to `9899965b`'s);
@@ -837,6 +859,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-22 04:46 UTC: the FINAL recut on main `d65260fb` has every gate green on all seven cuts (section above). Slice 5 is parked. Next: the plan work, per the lead's 17:02 rulings.
 - 2026-12-21 22:46 UTC: the FINAL recut on main `d65260fb` is built (section above); its gates are running, reported per cut. Slice 5 is parked.
 - 2026-12-21 22:31 UTC: the chain on `9899965b` has every gate green (section above). Main is now `d65260fb`, where slice 0 meets one ledger add/add. Not rebuilt; holding.
 - 2026-12-21 17:02 UTC: the chain on #868's head `9899965b` is built (section above); its gates are running, one cut at a time. Slice 5 is parked.
