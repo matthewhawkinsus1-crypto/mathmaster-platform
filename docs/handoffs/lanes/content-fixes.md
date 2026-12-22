@@ -10,16 +10,18 @@
 |---|---|---|
 | CONTENT-FIXES-1-LESSON-MARKING | lessons that marked a right answer wrong, or a wrong one right | delivered 22 December, with audit six |
 | CONTENT-FIXES-1-PATH-MARKING | the same in My Math Path, grades 6 to 8 and Algebra | delivered 22 December, with audit six |
-| CONTENT-FIXES-1B-GRAPH-ESTIMATES | audit six's one correction to it: 0.2 away is right on every graph | second version 22 December, with audit six; full run comes with 2-COURSE |
+| CONTENT-FIXES-1B-GRAPH-ESTIMATES | audit six's one correction to it: 0.2 away is right on every graph | second version 22 December, with audit six; its full run is green |
 | SYSTEMS-3X3-LESSON | four fixes to the 3×3 Systems lesson (V13, V19, V32) | keys passed by audit ten; words with audit eight |
 | LESSON-FILES-NO-DISTRICT-NAME | a real district's name out of 2 lesson files, 3 lesson pages and 1 builder | delivered 22 December, to audit eight |
-| CONTENT-FIXES-2-COURSE | one right answer and one way to read the question: lessons and course banks | in its full run |
+| CONTENT-FIXES-2-COURSE | one right answer and one way to read the question: lessons and course banks | delivered 22 December, to audit ten; full run green |
 | CONTENT-FIXES-3-WORDING | wording and number formats in the course banks | built; full run after that |
 | CONTENT-FIXES-4-EXPLANATIONS | solutions, hints and feedback: lessons and course banks | built; full run after that |
 | CONTENT-FIXES-5-TAGS | tags that name the standard asked: lessons and course banks | built; full run after that |
 | CONTENT-FIXES-2-EXAM and 3-TO-5-EXAM | the same four groups in SAT, ACT, TSIA2 and ASVAB | built; full run after those |
 | CONTENT-FIXES-6-OWN-POINT, 7-AXIS-STEPS, 8-ROW-ORDER | rows 7, 43 and 26: tool code | built and tried in a browser; full run after those |
-| Hints for 649 grade 6 to 8 families, six patches | each family gets a hint for its own question | built; full run after those |
+| CONTENT-FIXES-9-HINTS-ALGEBRA | a hint of its own for 113 Algebra families | built; full run after those |
+| CONTENT-FIXES-10 and 11, six patches | a hint of its own for 723 SAT, ACT and TSIA2 families | built; full run after those |
+| Hints for 649 grade 6 to 8 families, six patches | each family gets a hint for its own question | built; rebuilt once the grades 6 to 8 lane's three patches are on `main` |
 
 **Ruled by the lead (22 December).** (1) A one-try SAT, ACT, TSIA2 or ASVAB simulation counts as a test already given. Corrections go forward only, in new versions, as their own patches. No stored attempt, score or review is changed. (2) This lane writes specific hints for the grade 6 to 8 families that share generic ones, about 100 to a patch. Up to three of those patches may share one full run.
 

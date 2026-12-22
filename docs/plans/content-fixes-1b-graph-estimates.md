@@ -22,7 +22,7 @@ No key, wording or question version changes. PATH-MARKING already raised these f
 
 ## Gates
 
-The switch ledger passes, and so do the three test files that read these questions. The full run, lint, build and first load are done together with CONTENT-FIXES-2-COURSE, which sits on top of this patch. They are still to come.
+The switch ledger passes, and so do the three test files that read these questions. The full run was done together with CONTENT-FIXES-2-COURSE, which sits on top of this patch (tree `9a4e568d9`): 22,269 tests, 22,267 pass, 0 fail, 2 skipped (emulator only). Lint and build exit 0, and first load is within the baseline.
 
 ## Second version, 22 December
 
