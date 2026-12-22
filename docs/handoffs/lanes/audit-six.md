@@ -42,6 +42,31 @@ Every sha256 and tree matches. All four apply in that order on main `d542afea7b2
 - **Ran, all four together on main `d542afea7b2f`:** ledger, lint (no errors), build, first load (within its baseline), 20 tests in the changed platform files, callable boundaries 101 of 101, callable isolation 5 of 5, Test Cycle certification with 1b's own file 53 of 53. All pass.
   The full rules suite 467 of 467. **Running:** the whole functions emulator suite and the teacher browser journeys (so far colleagueClassJourneys C1 to C12, journeys and studentNameJourneys pass). **Not run yet:** the platform suite; I will run it on the next cut.
 
+## PUBLIC-PAGES (`claude/lane-public-pages` at `39c5e8666`): TAKE WITH CHANGES
+
+sha256 `57ea0ffa137b`; tree `811b10b0632d` on main `32a5b9bb41f4`, matches. It also applies on current main `3c11bfcef`, where I ran everything below. Switch `PUBLIC_PAGES`, off.
+
+**Owed before it is taken (five):**
+1. **Nothing stops the switch going on with a blank.** I turned it on and changed the one line of the fold test that says it is off. Every test of the three pages then passed, with all the blanks and the draft notice still there; only the switch list's own row was left to correct. The words test even requires the blanks on Contact and the draft mark. A test must fail when the switch is on and any page still has a blank or is still a draft, and the words test must allow a filled, approved page.
+2. **T-03 is not true.** "Teachers sign in with Google": the sign-in page also offers teachers "Use email and password instead" (`src/LoginScreen.jsx:293`).
+3. **P-22 is not true as written.** "Other students cannot see a student's grades or work": in Student Spotlight a teacher shows a student's work to the class with the student's name, once the student agrees (`StudentSpotlightView.jsx`), and P-24 on the same page says classmates can see scores in a game.
+4. **P-31, its last part, is not true.** "Teachers are told not to type student information into AI directions": I found no screen that tells them. The only such line is in the request written for the AI (`LessonPreflightModal.jsx:1202`). Take the words out, or add the notice beside the boxes first.
+5. **P-20 is not safe to publish yet.** "Teachers see the work, grades, supports and history only of students in classes they teach" rests on boundary fixes that are not on main: 1c, 1a and TEACHER-READS-OWN-STUDENT. Its row should tell the owner to wait for them.
+
+**For the owner:**
+- There are 15 blanks, not 14: Privacy 5, Terms 8, Contact 2.
+- "What MathMaster keeps about a student" reads as a full list, and is not: it leaves out questions a student sends the teacher, learning goals and class points.
+- You chose a public contact address on 16 December (Q16). The page leaves it blank, as the lane was told to.
+
+**What holds:**
+- **Off is main, byte for byte:** I built main and the patch, and all 783 files are the same.
+- **Signed out, the three addresses reach only the three pages.** On a real build with the switch on, none asks for anything outside its own site, none loads the app's code or a sign-in box, and `/privacy/x` and `/teacher/privacy` go to sign-in as today. No rule or server file is changed.
+- **Signed in,** the page still runs the ordinary sign-in check around it, which for a teacher asks the server for their role. The comments that say the page "calls no server" are true only signed out.
+- **Every sentence has its row,** letter for letter, held by a test. The other sentences agree with the code or the claims ledger as far as I could check. No email, phone, district, school or person is on the pages; the company's name is.
+- **Ran:** the lane's browser run, 148 of 148; 318 tests in the files it reaches; ledger, lint, writing check, first load. **Not run by me:** the full platform suite.
+
+**Raise only:** a student who did not tick "Keep me signed in" is signed out in a new tab. The footer links open one, and that clears what the student's TEAMS card remembers on the device ("Up 4 since Monday"). Any new tab does this today; the links invite it. The no-cache list in `firebase.json` needs the three addresses when the switch goes on, as the lane says.
+
 ## Support records, N and R, cut on main `32a5b9bb41f4` (`claude/lane-accessibility-fixes` at `57b99ad45`): TAKE both
 
 | Patch | sha256 | Tree, with groups 1 and 2 and what comes before it in group 3 | Verdict |
