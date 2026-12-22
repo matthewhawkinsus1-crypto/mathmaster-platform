@@ -15,7 +15,7 @@ The integrator ruled that the moving-explanations stack lands first, so all thre
 
 01 and 02 add and remove the same lines as the audited cut, except that the two switches' ledger entry now sits beside the stack's. The trees are `git write-tree` after `git apply --index`.
 
-**Take 03 with 01.** 01 alone adds 25 to 35 bytes to the first load (two argument names). 03 takes them out again.
+**Take 03 with 01.** 01 alone adds 23 to 34 bytes to the first load (two argument names). 03 takes them out again.
 
 ## Results on the re-cut tree, all three applied
 
