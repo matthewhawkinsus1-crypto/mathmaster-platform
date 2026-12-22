@@ -59,6 +59,11 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-22 19:26 UTC: two more audit verdicts.**
+  - **SECURE-TEST-FACTOR-BOX-KEY (`8a5b8b37…`): take, no change.** The audit tried the owner's search on an emulator: it writes nothing and found both the Test and the Retest. Trees on main `32a5b9bb4`: `7be1ed380` with the factored form, then `2bd5a2223`. Shards 3 and 4 of its full suite are still to end; then the lead runs the two patches as one stack.
+  - **Live Challenge's note (`d96e5056…`): confirmed.** Its full suite is still owed.
+  - **The unit patch is next in the audit.** The together-tester measured it separately: `answerUtils` is 52 bytes smaller and nothing else changes, as I had it.
+
 - **2026-12-22 19:23 UTC: Live Challenge is confirmed by the audit: take, once its full suite ends clean.** It read `e17ba838…`: 5,640 replays, none at another version; 19,200 first-round draws the same as before the change.
   - Its two small points are in the note now: which files the emulator count covers (232 tests, all pass), and what the 276 unchanged replays compare. Only the note changed; the new file is `d96e5056…`.
   - The factor-box patch is with the audit. The lead's full run of the factored-form patch passed (22,096 tests, 0 fail, 2 skipped) and it is READY on the lead's board, to open as one stack with the factor box.
