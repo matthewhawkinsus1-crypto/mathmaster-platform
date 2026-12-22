@@ -125,8 +125,8 @@ const look = async (size) => {
     check(`${screen}, ${size.name}`, problems.length === 0, problems.join(' | '));
   };
   await page.waitForSelector('[data-next-home-grade]');
-  // The attention numbers come on demand (WorkAtAGlance.jsx); a picture waits for them.
-  await page.waitForSelector('[data-work-at-a-glance]', { state: 'attached' });
+  // The attention numbers come on demand (WorkAtAGlance.jsx) and draw nothing when all are none; this student has late work.
+  if (size.student === '910004') await page.waitForSelector('[data-work-at-a-glance]');
   await inspect('home');
   const bars = await page.locator('[data-next-live-bar]').count();
   const warmup = await page.locator('[data-next-live-bar], [data-next-action="warmup"]').count();
