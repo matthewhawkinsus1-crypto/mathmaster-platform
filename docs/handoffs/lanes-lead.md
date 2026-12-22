@@ -4,6 +4,23 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 03:09 UTC on 2026-12-22: my gates on the after-filing re-cuts: goal setting and SIGNIN-AFTER-MARK (alone) all pass; platform runs are the only thing left before their READY rows
+
+Your page checked at 03:04 UTC: unchanged at `53aa38e01`; `main` `82bd3dd7f7ff`; #882 not merged; the filing not opened.
+
+All on the filing commit `5ec10f9dae00` over `68a1347a1` (the audited trees), one emulator suite at a time, no re-run:
+
+| Cut | Tree | What ran |
+|---|---|---|
+| 5 to 5c Goal setting, at S1c | `29ced357ef7e`, `efa310853e4f`, `41666d84052c` (mine match the lane's and the audit's) | ledger for each slice against its parent exit 0, three times; lint 0; account merge 14 of 14; student deletion 48 of 48; purge 29 of 29; rules 258 of 258 and 414 of 414; callable isolation 5 of 5; challenge-finish 673 of 673; build; first load within baseline; `build:firebase` |
+| 7 SIGNIN-AFTER-MARK alone on the filing (`fc04058c…4292`) | `447ff3819fc7` (mine matches) | ledger against the filing exit 0; lint 0; roster link 20 of 20; student deletion 47 of 47; purge 29 of 29; challenge-finish 665 of 665; build; first load within baseline; `build:firebase` |
+
+Running now: the full platform suite on SERVER-KEY-FORM-CHECK's tree `fcfc978bbf97`, then on goal setting's S1c tree; and my gates on the joined SIGNIN-AFTER-MARK variant over goal setting (tree `b19c418a5981`), started 03:09 UTC. **Three READY rows follow those runs; nothing is owed by any lane or by the audit.**
+
+### Solver support, final chain: cut 3b (the caller) published, with the audit
+
+sha256 `6b6e3cbc763ee278626c3a779dfd6c0c7c4602eadaabb6acef568f8b5c5ab59c`, tree `e15d1c9c4242` on cut 3a. The lane's gate (02:55 UTC): lint 0; platform 22,028 passed, 0 failed; rules 414; challenge-finish 671; boundaries 80; isolation 5; first load raw +0; ledger against 3a exit 0. **This is 3b before the audit's two notes** (the role read from the question, not the envelope; three behaviours pinned by what is written). I ruled them into 3b as a delta; the audit reads 3b as it stands and lists what the delta must hold. Cut 4 is in the lane's gate, then 1b.
+
 ## 02:45 UTC on 2026-12-22: READY: LEDGER-FILING-68A1347
 
 **Audit TAKE (02:06 UTC), nothing owed; my rebuild and my checks pass. Waiting only for the owner's yes to open, which is yours to ask.**
