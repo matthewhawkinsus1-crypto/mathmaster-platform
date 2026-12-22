@@ -1,21 +1,12 @@
-From 1834d9400f7ebf1adc5d1b478342167763607c93 Mon Sep 17 00:00:00 2001
+From b00c0ae5ad3949e5f21bd64243b3265351b55499 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 21:38:32 +0000
-Subject: [PATCH] PUBLIC-PAGES: Privacy, Terms and Contact open without signing
- in, behind one switch that ships off
-
-Three addresses (/privacy, /terms, /contact) drawn in place of the app, each
-fetched on demand; links to them under the sign-in form and above the build
-stamp at the foot of a student's screens. Their words are drafts for the
-owner's own legal review: every sentence is in the table of
-docs/handoffs/lanes/public-pages.md with its source, and a blank reads
-[TO BE DECIDED BY THE OWNER].
-
-PUBLIC_PAGES is off. Off, the built app is byte for byte main's.
+Date: Tue, 22 Dec 2026 22:32:11 +0000
+Subject: [PATCH] Public pages: Privacy, Terms and Contact behind one switch,
+ off
 
 https://claude.ai/code/session_01CM3eFnvutz4BZUNfM3cj6E
 ---
- docs/handoffs/lanes/public-pages.md           | 245 +++++++++++++++
+ docs/handoffs/lanes/public-pages.md           | 280 ++++++++++++++++++
  ...2-11-what-changes-with-every-switch-off.md |   1 +
  .../plans/switch-ledger/notes/public-pages.md |  17 ++
  .../switch-ledger/src/LoginScreen.jsx.json    |   2 +
@@ -28,22 +19,24 @@ https://claude.ai/code/session_01CM3eFnvutz4BZUNfM3cj6E
  docs/plans/switch-ledger/src/main.jsx.json    |   4 +
  .../publicPages/publicPagesSwitch.js.json     |   3 +
  src/LoginScreen.jsx                           |  11 +-
- src/app/public/PublicPage.jsx                 |  70 +++++
+ src/app/public/PublicPage.jsx                 |  71 +++++
  src/app/public/publicPagePaths.js             |  31 ++
  src/app/public/publicPageSlot.js              |  38 +++
- src/app/public/publicPageWords.js             | 234 +++++++++++++++
+ src/app/public/publicPageWords.js             | 240 +++++++++++++++
  src/app/public/publicPages.css                | 159 ++++++++++
  src/components/student/BuildStamp.jsx         |  17 +-
  src/main.jsx                                  |   8 +-
  src/platform/publicPages/publicPagesSwitch.js |  17 ++
- tests/browser/publicPagesJourneys.mjs         | 279 ++++++++++++++++++
+ tests/browser/publicPagesJourneys.mjs         | 279 +++++++++++++++++
  .../publicPages.vite.config.mjs               |  18 ++
+ tests/platform/helpers/publicPagesReady.mjs   |  10 +
  .../helpers/publicPagesSwitchFold.mjs         |  35 +++
  tests/platform/publicPagesFold.test.mjs       | 130 ++++++++
  tests/platform/publicPagesLinks.test.mjs      |  74 +++++
- tests/platform/publicPagesWords.test.mjs      | 122 ++++++++
+ tests/platform/publicPagesReady.test.mjs      |  42 +++
+ tests/platform/publicPagesWords.test.mjs      | 136 +++++++++
  vite.config.js                                |   4 +
- 28 files changed, 1536 insertions(+), 3 deletions(-)
+ 30 files changed, 1644 insertions(+), 3 deletions(-)
  create mode 100644 docs/handoffs/lanes/public-pages.md
  create mode 100644 docs/plans/switch-ledger/notes/public-pages.md
  create mode 100644 docs/plans/switch-ledger/src/app/public/PublicPage.jsx.json
@@ -62,17 +55,19 @@ https://claude.ai/code/session_01CM3eFnvutz4BZUNfM3cj6E
  create mode 100644 src/platform/publicPages/publicPagesSwitch.js
  create mode 100644 tests/browser/publicPagesJourneys.mjs
  create mode 100644 tests/browser/teacherWorkflow/publicPages.vite.config.mjs
+ create mode 100644 tests/platform/helpers/publicPagesReady.mjs
  create mode 100644 tests/platform/helpers/publicPagesSwitchFold.mjs
  create mode 100644 tests/platform/publicPagesFold.test.mjs
  create mode 100644 tests/platform/publicPagesLinks.test.mjs
+ create mode 100644 tests/platform/publicPagesReady.test.mjs
  create mode 100644 tests/platform/publicPagesWords.test.mjs
 
 diff --git a/docs/handoffs/lanes/public-pages.md b/docs/handoffs/lanes/public-pages.md
 new file mode 100644
-index 000000000..f2d1c7a2a
+index 000000000..06b882f82
 --- /dev/null
 +++ b/docs/handoffs/lanes/public-pages.md
-@@ -0,0 +1,245 @@
+@@ -0,0 +1,280 @@
 +# Public pages: Privacy, Terms and Contact
 +
 +**These pages are DRAFTS. The owner does his own legal review. No sentence here is approved, and nothing is published.**
@@ -104,6 +99,18 @@ index 000000000..f2d1c7a2a
 +
 +C-03, the contact method, is blank on the integrator's instruction: no email address of any person, the company name only.
 +
++## Changed after audit six
++
++Audit six's verdict on the first cut was TAKE WITH CHANGES, with five things owed. All five are in this cut.
++
++1. A new test, `publicPagesReady.test.mjs`, fails when the switch is on while a page is a draft or a sentence is a blank. The words test now lets a filled, approved page stand.
++2. T-03 says teachers can also sign in with an email and password.
++3. P-22 names its two exceptions, and a new sentence, P-49, describes Student Spotlight.
++4. P-31 no longer says teachers are told not to type student information. No screen tells them. It is a polish note now.
++5. P-20 is worded to today's `main`. The stronger sentence is listed as a row to change when three patches land.
++
++There are 75 sentences now, and still 15 blanks.
++
 +## Why
 +
 +The product has no Privacy, Terms or Contact page, so nothing can link to one. A visiting instructional coordinator or IT director looks for them first, before any account. The polish walk asked for the links and found no page to point at.
@@ -115,7 +122,7 @@ index 000000000..f2d1c7a2a
 +With the switch on:
 +
 +- `/privacy`, `/terms` and `/contact` each open a plain page. They open signed out and signed in.
-+- The page is fetched when someone opens it. It reads no account and calls no server.
++- The page is fetched when someone opens it. It reads no student data. Signed out it calls no server. Signed in, the app's ordinary sign-in check still runs around it, which for a teacher asks the server for their role.
 +- The sign-in page shows three links under the form: Privacy, Terms, Contact.
 +- The foot of a student's Home, Grades and Assignments shows the same three links above the build stamp. Each opens in a new tab, so the student's work stays open, and the link says so to a screen reader.
 +- Every page shows "Draft. These words have not been approved for publication." at the top until the owner approves its words.
@@ -125,7 +132,9 @@ index 000000000..f2d1c7a2a
 +- No address, no link and no page exists. `/privacy` does what it does today: sign-in for a signed-out visitor, and Home with "That page is not in MathMaster" for someone signed in.
 +- The built app is byte for byte `main`'s (see "Checks").
 +
-+The switch is turned on by changing `false` to `true` in that one file, in a release. Before that, the owner reads the table, fills the blanks, and the draft notice comes off (`status: 'draft'` in `src/app/public/publicPageWords.js`).
++The switch is turned on by changing `false` to `true` in that one file, in a release. Before that, the owner reads the table, fills the blanks, and approves each page: its `status` in `src/app/public/publicPageWords.js` becomes `'approved'` and each of its rows here reads "owner approved". The draft notice is drawn for any page that is not approved.
++
++**A test stops the switch going on early.** `tests/platform/publicPagesReady.test.mjs` fails when the switch is on while any page is a draft or any sentence is a blank. It names each one.
 +
 +## Every sentence, for the owner
 +
@@ -161,9 +170,10 @@ index 000000000..f2d1c7a2a
 +| P-17 | The student's math teacher or teachers. | `docs/commercial/privacy-at-a-glance-draft.md:34` | owner must read |
 +| P-18 | The school district's MathMaster administrator. | `docs/commercial/privacy-at-a-glance-draft.md:35` | owner must read |
 +| P-19 | The people who run MathMaster: [TO BE DECIDED BY THE OWNER] | No source. `docs/commercial/privacy-at-a-glance-draft.md:36` asks the owner to say who | owner must read and decide |
-+| P-20 | Teachers see the work, grades, supports and history only of students in classes they teach. | `docs/commercial/2026-12-11-site-claims-ledger.md:95` | owner must read |
++| P-20 | A student's work, grades, supports and history are shared with the student's teacher or teachers of record. | `docs/commercial/2026-12-11-site-claims-ledger.md:95` ("Student records are scoped to the teacher of record") | owner must read. It does not say "only": see "A row to change when later patches land" |
 +| P-21 | Class lists, assignments and answer keys are shared among the platform's teachers. | `docs/commercial/2026-12-11-site-claims-ledger.md:95` | owner must read |
-+| P-22 | Other students cannot see a student's grades or work. | `docs/commercial/privacy-at-a-glance-draft.md:38` | owner must read |
++| P-22 | Other students cannot see a student's grades or work, except in the two classroom activities described next. | `docs/commercial/privacy-at-a-glance-draft.md:38`; the two activities are P-49 and P-23 with P-24 | owner must read |
++| P-49 | In Student Spotlight a teacher can ask to show a student's current work to the class; nothing is shown unless the student chooses Present Now, and then the work appears on the teacher's screen with the student's name. | `src/app/student/studentShellViews.jsx:351-353`; `src/components/teacher/StudentSpotlightView.jsx:39-40`; `src/components/teacher/LiveClassMonitor.jsx:733` | owner must read |
 +| P-23 | In class games students appear under made-up game names unless the teacher chooses to show names. | `docs/commercial/legal-research/wording-changes.md:61-65` (B) | owner must read |
 +| P-24 | If names are shown, classmates in the game and anyone who can see the classroom screen can read them, next to the score. | `docs/commercial/legal-research/wording-changes.md:61-65` (B) | owner must read |
 +| P-25 | Student records are stored with Google. | `docs/commercial/legal-research/16-claims-test-names-and-address.md:88` (B); `docs/commercial/legal-research/wording-changes.md:12` (B) | owner must read |
@@ -172,7 +182,7 @@ index 000000000..f2d1c7a2a
 +| P-28 | Messages to families go through the district's messaging system or the teacher's school email. | `docs/commercial/privacy-at-a-glance-draft.md:45` | owner must read |
 +| P-29 | AI assistance is a district-level switch. | `docs/commercial/2026-12-11-site-claims-ledger.md:97` | owner must read |
 +| P-30 | When it is on, AI helps teachers write questions. | `docs/commercial/2026-12-11-site-claims-ledger.md:98` | owner must read |
-+| P-31 | MathMaster sends the AI service lesson content and adds no student names, work or grades; teachers are told not to type student information into AI directions. | `docs/commercial/2026-12-11-site-claims-ledger.md:98` | owner must read |
++| P-31 | MathMaster sends the AI service lesson content and adds no student names, work or grades. | `docs/commercial/2026-12-11-site-claims-ledger.md:98` | owner must read |
 +| P-32 | Students do not chat with AI in MathMaster. | `docs/commercial/2026-12-11-site-claims-ledger.md:100` | owner must read |
 +| P-33 | AI never grades students; it can help a teacher draft a question and its key, and the teacher reviews it. | `docs/commercial/2026-12-11-site-claims-ledger.md:99` | owner must read |
 +| P-34 | The AI companies MathMaster uses: [TO BE DECIDED BY THE OWNER] | No source. `docs/commercial/2026-12-11-site-claims-ledger.md:98`: name the provider only after the planned change lands | owner must read and decide |
@@ -197,7 +207,7 @@ index 000000000..f2d1c7a2a
 +| --- | --- | --- | --- |
 +| T-01 | MathMaster is provided by MathMaster Learning LLC. | `docs/commercial/owner-decisions.md:199` (B) | owner must read |
 +| T-02 | The agreement between a school district and the company: [TO BE DECIDED BY THE OWNER] | No source | owner must read and decide |
-+| T-03 | Teachers sign in with Google, and a teacher must be on the authorized list. | `docs/commercial/2026-12-11-site-claims-ledger.md:82` | owner must read |
++| T-03 | Teachers sign in with Google, or with an email and password; with Google, a teacher must be on the authorized list. | `src/LoginScreen.jsx:282-293`; `docs/commercial/2026-12-11-site-claims-ledger.md:82` | owner must read |
 +| T-04 | Students sign in with a student ID and PIN, or with a Google account linked to their rostered ID. | `docs/commercial/2026-12-11-site-claims-ledger.md:82`; `docs/commercial/2026-12-11-site-claims-ledger.md:83` | owner must read |
 +| T-05 | A student who forgets a PIN asks the teacher to reset it. | `src/LoginScreen.jsx:275`; `docs/commercial/2026-12-11-site-claims-ledger.md:96` | owner must read |
 +| T-06 | Rules for acceptable use: [TO BE DECIDED BY THE OWNER] | No source | owner must read and decide |
@@ -227,6 +237,14 @@ index 000000000..f2d1c7a2a
 +| C-05 | A student who forgets a PIN asks the teacher to reset it. | `src/LoginScreen.jsx:275`; `docs/commercial/2026-12-11-site-claims-ledger.md:96` | owner must read |
 +| C-06 | If something looks wrong (you can see a student who is not yours, or a student reports seeing someone else's work), stop and tell your district's MathMaster administrator the same day. | `docs/commercial/privacy-at-a-glance-draft.md:81` | owner must read |
 +
++### A row to change when later patches land
++
++| Row | Today's sentence | The later sentence | When |
++| --- | --- | --- | --- |
++| Row P-20 | A student's work, grades, supports and history are shared with the student's teacher or teachers of record. | Teachers see the work, grades, supports and history only of students in classes they teach. | Only after the teacher-boundary patches 1c (TEACHER-SEES-OWN-CLASSES), 1a (ASSIGNMENT-CLASSES-OWNER) and TEACHER-READS-OWN-STUDENT are on `main` and released. Until then the later sentence is not true and must not be published. |
++
++The later sentence is the claims ledger's own (`:95`). Audit six found it rests on fixes that are not on `main`. Today's sentence says who a record is shared with and does not say nobody else can see it.
++
 +### Left out on purpose
 +
 +| What | Why |
@@ -237,6 +255,7 @@ index 000000000..f2d1c7a2a
 +| The 30-day and 60-day deletion promise | `privacy-at-a-glance-draft.md:52`: not to be published before the agreement is signed. It is a blank (P-38). |
 +| Names of AI companies | The claims ledger (`:98`): name the provider only after the planned change lands. It is a blank (P-34). |
 +| "Our practice is written by us and does not contain actual test questions" | `16-claims-test-names-and-address.md:82` (B) says to confirm it is true before publishing. Nobody has. |
++| "Teachers are told not to type student information into AI directions" | The claims ledger (`:98`) proposes it, and no screen tells a teacher so. The only such line is in the request written for the AI. It was in the first cut of P-31 and audit six found it untrue. See "Polish notes". |
 +| "AI is off unless the district asks for it" | The claims ledger (`:97`) marks "AI is off for a new district" as not true today. Only "a district-level switch" is used (P-29). |
 +| Any law by name, any date, any number of days | None was given to the lane. `publicPagesWords.test.mjs` fails if one appears. |
 +| The name of any district, school or person | The brief. The company's name is used (T-01, C-01), from `owner-decisions.md:199` (B). |
@@ -244,7 +263,10 @@ index 000000000..f2d1c7a2a
 +### Sentences the owner may want to weigh first
 +
 +- **P-21** says class lists, assignments and answer keys are shared among all teachers on the platform. It is true today (claims ledger `:95`) and a visitor from another district will read it.
-+- **P-22** ("Other students cannot see a student's grades or work") comes from the older draft. The claims ledger (`:95`) adds that any signed-in account can list every class's name, period, course and teacher email, with no student names. The sentence does not say that.
++- **P-20** was reworded after audit six. It no longer says "only". The stronger sentence waits for three patches (see the row above).
++- **P-22** comes from the older draft, and now names its two exceptions: Student Spotlight (P-49) and class games (P-23, P-24). The claims ledger (`:95`) adds that any signed-in account can list every class's name, period, course and teacher email, with no student names. The sentence does not say that.
++- **"What MathMaster keeps about a student" reads as a full list and is not one.** Audit six found it leaves out questions a student sends the teacher, learning goals and class points. The lane found no document that states these for families, so it added no sentence. The owner may want the list completed, or its heading to say "includes".
++- **T-03** now says teachers can also use an email and password. The lane did not check whether the authorized list also governs that way in, so the sentence claims it for Google only.
 +- **P-36** says some browser read-aloud voices are online. It is in the claims ledger (`:118`), and not in the older family draft.
 +- **P-40** says some records stay after a student is deleted unless the district asks. The legal research lists six kinds; the page names two.
 +- **T-09 and T-10** (test names) are the legal research's proposed line. It did not check who owns each name.
@@ -261,13 +283,13 @@ index 000000000..f2d1c7a2a
 +
 +| Page | `main` | Switch off | Switch on (measured for information; it does not ship) |
 +| --- | --- | --- | --- |
-+| Sign in | 431,517 / 137,142 | 431,517 / 137,142 | 432,504 / 137,450 (+987 / +308) |
-+| Student home | 2,173,760 / 709,021 | 2,173,760 / 709,021 | 2,175,281 / 709,573 (+1,521 / +552) |
-+| Teacher home | 2,520,352 / 822,921 | 2,520,352 / 822,921 | 2,521,873 / 823,467 (+1,521 / +546) |
++| Sign in | 431,517 / 137,142 | 431,517 / 137,142 | 432,504 / 137,451 (+987 / +309) |
++| Student home | 2,173,760 / 709,021 | 2,173,760 / 709,021 | 2,175,281 / 709,617 (+1,521 / +596) |
++| Teacher home | 2,520,352 / 822,921 | 2,520,352 / 822,921 | 2,521,873 / 823,511 (+1,521 / +590) |
 +
-+The page itself is two files fetched only when a page is opened: 10,161 bytes of script and 2,084 of styles, as written. On, the check still reads "within baseline", but the teacher's first load has little room and this would use some. That is for whoever turns the switch on to weigh.
++The page itself is two files fetched only when a page is opened: 10,442 bytes of script and 2,084 of styles, as written. On, the check still reads "within baseline", but the teacher's first load has little room and this would use some. That is for whoever turns the switch on to weigh.
 +
-+**Tests that fail without the change.** `publicPagesFold.test.mjs` (6), `publicPagesWords.test.mjs` (7) and `publicPagesLinks.test.mjs` (3) are new; none can run on `main`. Each behaviour was broken once to see its test fail:
++**Tests that fail without the change.** `publicPagesFold.test.mjs` (6), `publicPagesWords.test.mjs` (7), `publicPagesLinks.test.mjs` (3) and `publicPagesReady.test.mjs` (3) are new; none can run on `main`. Each behaviour was broken once to see its test fail:
 +
 +| Broken on purpose | What failed |
 +| --- | --- |
@@ -279,6 +301,12 @@ index 000000000..f2d1c7a2a
 +| The sign-in links leaving `null` behind when off | the links test |
 +| A footer link without its new tab | the links test |
 +| A source line that is past the end of its file | the words test |
++| The switch set to `true` **and** the fold test's own line changed to agree (audit six's way in) | the ready test, naming 3 draft pages and 15 blanks |
++| The same, with every blank filled but the pages left as drafts | the ready test, naming 3 draft pages |
++| The same, with the pages marked approved but one blank left | the ready test and the words test |
++| A page's status set to a word other than draft or approved | the words test |
++
++And one thing that must pass: with every blank filled, every page approved, every row reading "owner approved" and the switch on, the ready test and the words test pass, a contact email among the owner's words included. Only the switch list's own row and the fold test's "off as shipped" line are then left to change, on purpose.
 +
 +**In a browser.** `node tests/browser/publicPagesJourneys.mjs`: 148 checks, 148 passed. Chromium, the real app with in-memory fakes and the switch forced on for the test only. At 390 and at 1366 wide, signed out: each page opens with no sign-in form; every sentence is drawn; nothing runs past the right edge; the skip link is the first Tab and lands on the page; Tab reaches every link and each shows a focus ring; axe's WCAG 2.0 and 2.1 A and AA rules find nothing; every run of text is at least 4.5 to 1 in the light and the dark theme (lowest 7.85 and 9.7); in forced colours the blank and the draft notice keep their borders; in print the navigation is gone and the words are black on white. The sign-in page shows the three links for a student and for a teacher, inside the card, and a link opens its page. Signed in as a student, the foot of Home shows the three links above the build stamp, and one opens its page in a new tab.
 +
@@ -314,6 +342,8 @@ index 000000000..f2d1c7a2a
 +- The sign-in page's headline panel says "Algebra practice". The platform now holds Grade 6 to Algebra II.
 +- The harness signs a synthetic teacher in at a plain `/`, so "Back to MathMaster" could not be checked to land on sign-in there. In production a signed-out visitor gets sign-in.
 +- The build stamp at the foot of student screens is a raw commit id. Beside "Privacy, Terms, Contact" it reads as a fault to a visitor. It may want a label, or to move.
++- No screen tells a teacher not to type student information into the AI direction boxes. The Privacy page asks it of them (P-46), and the boxes themselves say nothing. A short notice beside each box would make the page's request something the product also says.
++- The footer links open a new tab. A student who did not tick "Keep me signed in" is signed out in that tab, and audit six found this clears what the student's TEAMS card remembers on the device. Any new tab does this today; the links invite it.
 +- A blank that wraps on a phone draws its dashed box across two lines. It is clear, and it is not pretty. It goes away when the blanks are filled.
 +- The teacher's screens have no footer at all, so a teacher has nowhere to find these pages after signing in until the account menu carries them.
 +- The public page's header says only "MathMaster". There is no logo mark there, as there is on sign-in.
@@ -469,16 +499,17 @@ index 7f158ae8e..3a74682cd 100644
      </div>
 diff --git a/src/app/public/PublicPage.jsx b/src/app/public/PublicPage.jsx
 new file mode 100644
-index 000000000..dacca00c0
+index 000000000..4e42f2764
 --- /dev/null
 +++ b/src/app/public/PublicPage.jsx
-@@ -0,0 +1,70 @@
+@@ -0,0 +1,71 @@
 +/*
 + * A PUBLIC PAGE: PRIVACY, TERMS OR CONTACT.
 + *
 + * Fetched on demand (publicPageSlot.js), never in a first load, and drawn in
 + * place of the app, so it opens without signing in and asks nothing of the
-+ * account. It reads no student data and calls no server.
++ * account. It reads no student data. Signed out it calls no server; signed in, the
++ * app's ordinary sign-in check still runs around it.
 + *
 + * Plain on purpose: one column of text, headings in order, real links, a skip
 + * link, the page named in the title. Its colours are the theme's tokens, so
@@ -523,7 +554,7 @@ index 000000000..dacca00c0
 +      </header>
 +      <main id={MAIN_CONTENT_ID} tabIndex={-1} className="mm-public__main">
 +        <h1>{words.title}</h1>
-+        {words.status === 'draft' && <p className="mm-public__draft" role="note">{DRAFT_NOTICE}</p>}
++        {words.status !== 'approved' && <p className="mm-public__draft" role="note">{DRAFT_NOTICE}</p>}
 +        {words.sections.map((section) => (
 +          <section key={section.heading}>
 +            <h2>{section.heading}</h2>
@@ -626,10 +657,10 @@ index 000000000..9c2f9febe
 +}
 diff --git a/src/app/public/publicPageWords.js b/src/app/public/publicPageWords.js
 new file mode 100644
-index 000000000..db9c4dcba
+index 000000000..c3351db24
 --- /dev/null
 +++ b/src/app/public/publicPageWords.js
-@@ -0,0 +1,234 @@
+@@ -0,0 +1,240 @@
 +/*
 + * THE WORDS OF THE PUBLIC PAGES: DRAFTS, NOT APPROVED.
 + *
@@ -653,6 +684,11 @@ index 000000000..db9c4dcba
 +/** Shown at the top of every page while its words are a draft. */
 +export const DRAFT_NOTICE = 'Draft. These words have not been approved for publication.';
 +
++/*
++ * A page's status is 'draft' or 'approved', and only the owner makes it
++ * 'approved'. tests/platform/publicPagesReady.test.mjs fails when the switch
++ * is on while any page is still a draft or still holds a blank.
++ */
 +const privacy = {
 +  title: 'Privacy',
 +  status: 'draft',
@@ -699,9 +735,10 @@ index 000000000..db9c4dcba
 +        { id: 'P-17', list: true, text: 'The student\'s math teacher or teachers.' },
 +        { id: 'P-18', list: true, text: 'The school district\'s MathMaster administrator.' },
 +        { id: 'P-19', list: true, text: `The people who run MathMaster: ${OWNER_BLANK}` },
-+        { id: 'P-20', text: 'Teachers see the work, grades, supports and history only of students in classes they teach.' },
++        { id: 'P-20', text: 'A student\'s work, grades, supports and history are shared with the student\'s teacher or teachers of record.' },
 +        { id: 'P-21', text: 'Class lists, assignments and answer keys are shared among the platform\'s teachers.' },
-+        { id: 'P-22', text: 'Other students cannot see a student\'s grades or work.' },
++        { id: 'P-22', text: 'Other students cannot see a student\'s grades or work, except in the two classroom activities described next.' },
++        { id: 'P-49', text: 'In Student Spotlight a teacher can ask to show a student\'s current work to the class; nothing is shown unless the student chooses Present Now, and then the work appears on the teacher\'s screen with the student\'s name.' },
 +        { id: 'P-23', text: 'In class games students appear under made-up game names unless the teacher chooses to show names.' },
 +        { id: 'P-24', text: 'If names are shown, classmates in the game and anyone who can see the classroom screen can read them, next to the score.' },
 +      ],
@@ -720,7 +757,7 @@ index 000000000..db9c4dcba
 +      items: [
 +        { id: 'P-29', text: 'AI assistance is a district-level switch.' },
 +        { id: 'P-30', text: 'When it is on, AI helps teachers write questions.' },
-+        { id: 'P-31', text: 'MathMaster sends the AI service lesson content and adds no student names, work or grades; teachers are told not to type student information into AI directions.' },
++        { id: 'P-31', text: 'MathMaster sends the AI service lesson content and adds no student names, work or grades.' },
 +        { id: 'P-32', text: 'Students do not chat with AI in MathMaster.' },
 +        { id: 'P-33', text: 'AI never grades students; it can help a teacher draft a question and its key, and the teacher reviews it.' },
 +        { id: 'P-34', text: `The AI companies MathMaster uses: ${OWNER_BLANK}` },
@@ -782,7 +819,7 @@ index 000000000..db9c4dcba
 +    {
 +      heading: 'Accounts',
 +      items: [
-+        { id: 'T-03', text: 'Teachers sign in with Google, and a teacher must be on the authorized list.' },
++        { id: 'T-03', text: 'Teachers sign in with Google, or with an email and password; with Google, a teacher must be on the authorized list.' },
 +        { id: 'T-04', text: 'Students sign in with a student ID and PIN, or with a Google account linked to their rostered ID.' },
 +        { id: 'T-05', text: 'A student who forgets a PIN asks the teacher to reset it.' },
 +      ],
@@ -1426,6 +1463,22 @@ index 000000000..e07b39ee0
 +  // Its own dependency cache, so it never invalidates the plain harness's when both run.
 +  cacheDir: `${base.cacheDir}-public-pages`,
 +};
+diff --git a/tests/platform/helpers/publicPagesReady.mjs b/tests/platform/helpers/publicPagesReady.mjs
+new file mode 100644
+index 000000000..162b4d006
+--- /dev/null
++++ b/tests/platform/helpers/publicPagesReady.mjs
+@@ -0,0 +1,10 @@
++// What still stops the public pages being published: for publicPagesReady.test.mjs.
++// A page is ready when its status is 'approved' and none of its sentences is a blank.
++
++/** [{ page, id, why }]: every draft page and every blank. Empty means the words may be published. */
++export const publishBlockers = (pages, blank) => Object.entries(pages).flatMap(([page, words]) => [
++  ...(words.status === 'approved' ? [] : [{ page, id: null, why: `the ${page} page is "${words.status}", not "approved"` }]),
++  ...words.sections.flatMap((section) => section.items
++    .filter((item) => item.text.includes(blank))
++    .map((item) => ({ page, id: item.id, why: `${item.id} is still a blank` }))),
++]);
 diff --git a/tests/platform/helpers/publicPagesSwitchFold.mjs b/tests/platform/helpers/publicPagesSwitchFold.mjs
 new file mode 100644
 index 000000000..fd1d26941
@@ -1683,12 +1736,60 @@ index 000000000..264ffb519
 +    assert.match(imports[0], /^import \{ publicPageIds, publicPageLabel, publicPagePath \} from '.*\/app\/public\/publicPagePaths\.js';$/);
 +  }
 +});
+diff --git a/tests/platform/publicPagesReady.test.mjs b/tests/platform/publicPagesReady.test.mjs
+new file mode 100644
+index 000000000..6964a1883
+--- /dev/null
++++ b/tests/platform/publicPagesReady.test.mjs
+@@ -0,0 +1,42 @@
++// THE SWITCH CANNOT GO ON OVER A DRAFT OR A BLANK (docs/handoffs/lanes/public-pages.md).
++//
++// PUBLIC_PAGES ships off, and the fold test says so. That one line is all that
++// stood between a visitor and "[TO BE DECIDED BY THE OWNER]": change it with
++// the switch and every other test of the pages passed (audit six tried it).
++//
++// So this file does not ask whether the switch is off. It asks: IF it is on,
++// is every page approved by the owner and free of blanks? Off, the pages may
++// be drafts. On, a single draft page or a single blank fails here.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { PUBLIC_PAGES } from '../../src/platform/publicPages/publicPagesSwitch.js';
++import { DRAFT_NOTICE, OWNER_BLANK, PUBLIC_PAGE_WORDS } from '../../src/app/public/publicPageWords.js';
++import { publishBlockers } from './helpers/publicPagesReady.mjs';
++
++const page = (status, ...texts) => ({ title: 'A page', status, sections: [{ heading: 'A heading', items: texts.map((text, index) => ({ id: `X-0${index + 1}`, text })) }] });
++
++test('with the switch on, no page is a draft and no sentence is a blank', () => {
++  const blockers = publishBlockers(PUBLIC_PAGE_WORDS, OWNER_BLANK);
++  assert.ok(!PUBLIC_PAGES || blockers.length === 0,
++    `PUBLIC_PAGES is on, and the pages are not ready to be read by a visitor (${blockers.length}):\n${blockers.map(({ why }) => `  ${why}`).join('\n')}\n`
++    + 'The owner fills each blank and approves each page first; then the switch.');
++});
++
++test('a draft page stops it, a blank stops it, and a filled, approved page does not', () => {
++  const filled = 'The company can be reached at the address the owner gave.';
++  assert.deepEqual(publishBlockers({ contact: page('approved', filled) }, OWNER_BLANK), [], 'filled and approved: nothing stops it');
++  assert.deepEqual(publishBlockers({ contact: page('draft', filled) }, OWNER_BLANK).map(({ id }) => id), [null], 'a draft with no blank is still a draft');
++  assert.deepEqual(publishBlockers({ contact: page('approved', filled, `Business address: ${OWNER_BLANK}`) }, OWNER_BLANK).map(({ id }) => id), ['X-02'],
++    'an approved page with one blank left is not ready');
++  assert.deepEqual(publishBlockers({ contact: page('final', filled) }, OWNER_BLANK).length, 1, 'only "approved" counts; any other word is not the owner\'s yes');
++  assert.deepEqual(publishBlockers({ a: page('draft', `One: ${OWNER_BLANK}`), b: page('approved', filled), c: page('draft', `Two: ${OWNER_BLANK}`, `Three: ${OWNER_BLANK}`) }, OWNER_BLANK).length, 5,
++    'every draft and every blank is named, on every page');
++});
++
++test('the page draws the draft notice for exactly the pages this test calls drafts', async () => {
++  const { readFileSync } = await import('node:fs');
++  const source = readFileSync(new URL('../../src/app/public/PublicPage.jsx', import.meta.url), 'utf8');
++  assert.match(source, /\{words\.status !== 'approved' && <p className="mm-public__draft" role="note">\{DRAFT_NOTICE\}<\/p>\}/,
++    'the notice comes off only for "approved": a page with any other status still says it is a draft');
++  assert.match(DRAFT_NOTICE, /^Draft\./);
++});
 diff --git a/tests/platform/publicPagesWords.test.mjs b/tests/platform/publicPagesWords.test.mjs
 new file mode 100644
-index 000000000..107eed906
+index 000000000..e9262d2ee
 --- /dev/null
 +++ b/tests/platform/publicPagesWords.test.mjs
-@@ -0,0 +1,122 @@
+@@ -0,0 +1,136 @@
 +// THE WORDS OF THE PUBLIC PAGES AND THE OWNER'S TABLE
 +// (docs/handoffs/lanes/public-pages.md, "Every sentence, for the owner").
 +//
@@ -1700,9 +1801,16 @@ index 000000000..107eed906
 +//   without the owner's table changing fails here;
 +// - a source on this branch is a real file and a real line;
 +// - a sentence with no source is a blank, and says so in the owner's words;
-+// - no page holds an email address, a phone number, a web address, a date or
-+//   the name of a law: none was given to the lane, and none may be invented;
-+// - Contact leaves the business address and the contact method blank.
++// - no draft page holds an email address, a phone number, a web address, a
++//   date or the name of a law: none was given to the lane, and none may be
++//   invented;
++// - while Contact is a draft it leaves the business address and the contact
++//   method blank.
++//
++// A page stops being a draft only by the owner: its status becomes 'approved',
++// its blanks are filled, and each of its rows reads "owner approved". These
++// tests then let his words stand, whatever they hold. Whether the switch may
++// be on is publicPagesReady.test.mjs.
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { existsSync, readFileSync } from 'node:fs';
@@ -1726,18 +1834,22 @@ index 000000000..107eed906
 +};
 +const rows = ownerRows(lanePage);
 +const sentences = publicPageSentences();
++const approved = (page) => PUBLIC_PAGE_WORDS[page].status === 'approved';
++const anyDraft = publicPageIds().some((page) => !approved(page));
 +
-+test('the lane page says at its top that these are drafts for the owner\'s own legal review', () => {
++test('while a page is a draft, the lane page says at its top that these are drafts for the owner\'s own legal review', () => {
++  if (!anyDraft) return;
 +  const top = lanePage.split('\n').slice(0, 12).join('\n');
 +  assert.match(top, /\bDRAFTS?\b/, 'the word is at the top, in capitals');
 +  assert.match(top, /owner does his own legal review/);
 +});
 +
-+test('each page is one of the three, is marked a draft, and its sentences have ids of their own', () => {
++test('each page is one of the three, is a draft or approved, and its sentences have ids of their own', () => {
 +  assert.deepEqual(Object.keys(PUBLIC_PAGE_WORDS), publicPageIds());
 +  for (const id of publicPageIds()) {
 +    assert.equal(PUBLIC_PAGE_WORDS[id].title, publicPageLabel(id), 'the page is called what its link says');
-+    assert.equal(PUBLIC_PAGE_WORDS[id].status, 'draft', 'the draft notice is drawn until the owner approves the words');
++    assert.ok(['draft', 'approved'].includes(PUBLIC_PAGE_WORDS[id].status), `${id} is 'draft' or 'approved': the draft notice is drawn until the owner approves the words`);
++    if (approved(id)) assert.deepEqual(sentences.filter((sentence) => sentence.page === id && sentence.text.includes(OWNER_BLANK)).map((sentence) => sentence.id), [], `${id} is approved, so none of its sentences is a blank`);
 +    assert.ok(PUBLIC_PAGE_WORDS[id].sections.every((section) => section.heading && section.items.length), 'no empty section');
 +  }
 +  assert.match(DRAFT_NOTICE, /^Draft\./);
@@ -1746,13 +1858,14 @@ index 000000000..107eed906
 +  for (const { page, id } of sentences) assert.equal(id[0], page[0].toUpperCase(), `${id} is on the ${page} page`);
 +});
 +
-+test('every sentence has a row in the owner\'s table, letter for letter, with a source and "owner must read"', () => {
-+  for (const { id, text } of sentences) {
++test('every sentence has a row in the owner\'s table, letter for letter, with a source and "owner must read", or "owner approved" on an approved page', () => {
++  for (const { page, id, text } of sentences) {
 +    const row = rows.get(id);
 +    assert.ok(row, `${id} has a row in ${LANE_PAGE}: "${text}"`);
 +    assert.equal(row.sentence, text, `${id}: the table holds the sentence as the page draws it`);
 +    assert.ok(row.source.trim().length > 0, `${id} names its source, or says there is none`);
-+    assert.match(row.owner, /^owner must read/, `${id} is marked for the owner`);
++    if (approved(page)) assert.match(row.owner, /^owner approved/, `${id}: the ${page} page is approved, so every row of it carries the owner's yes`);
++    else assert.match(row.owner, /^owner must read/, `${id} is marked for the owner`);
 +  }
 +  assert.deepEqual([...rows.keys()].filter((id) => !sentences.some((sentence) => sentence.id === id)), [], 'no row for a sentence the pages no longer draw');
 +});
@@ -1786,7 +1899,7 @@ index 000000000..107eed906
 +  assert.match(lanePage, /\(B\)[^\n]*`origin\/claude\/district-platform-phase2`[^\n]*`[0-9a-f]{9,40}`/, 'the lane page says which branch and commit (B) is');
 +});
 +
-+test('no page holds an email address, a phone number, a web address, a date or the name of a law', () => {
++test('no draft page holds an email address, a phone number, a web address, a date or the name of a law', () => {
 +  const NOT_GIVEN = [
 +    ['an email address', /[\w.+-]+@[\w-]+\.[a-z]{2,}/i],
 +    ['a phone number', /\(?\b\d{3}\)?[ .-]\d{3}[ .-]\d{4}\b/],
@@ -1797,9 +1910,10 @@ index 000000000..107eed906
 +    ['the name of a law', /§|\bU\.?S\.?C\b|\bC\.?F\.?R\b|\bFERPA\b|\bCOPPA\b|\bPPRA\b|\bSCOPE\b|\bHB ?\d|\bSB ?\d|\b(?:Education|Government|Business) Code\b|\bAct\b/],
 +    ['a street address', /\b\d+\s+\w+\s+(?:Street|St\.|Avenue|Ave\.|Road|Rd\.|Drive|Suite|Blvd)\b|\bP\.?O\.? Box\b|\b[A-Z]{2} \d{5}\b/],
 +  ];
++  // An approved page holds the owner's own words: an address he gives is his to give.
 +  const everything = [
-+    ...sentences.map(({ id, text }) => [id, text]),
-+    ...Object.entries(PUBLIC_PAGE_WORDS).flatMap(([page, words]) => [[`${page} title`, words.title], ...words.sections.map((section) => [`${page} heading`, section.heading])]),
++    ...sentences.filter(({ page }) => !approved(page)).map(({ id, text }) => [id, text]),
++    ...Object.entries(PUBLIC_PAGE_WORDS).filter(([page]) => !approved(page)).flatMap(([page, words]) => [[`${page} title`, words.title], ...words.sections.map((section) => [`${page} heading`, section.heading])]),
 +    ['the draft notice', DRAFT_NOTICE],
 +  ];
 +  for (const [where, text] of everything) for (const [what, pattern] of NOT_GIVEN) {
@@ -1807,7 +1921,8 @@ index 000000000..107eed906
 +  }
 +});
 +
-+test('Contact leaves the business address and the contact method blank', () => {
++test('while Contact is a draft it leaves the business address and the contact method blank', () => {
++  if (approved('contact')) return;
 +  const blanks = sentences.filter(({ page, text }) => page === 'contact' && text.includes(OWNER_BLANK)).map(({ text }) => text);
 +  assert.deepEqual(blanks, [`Business address: ${OWNER_BLANK}`, `How to contact the company: ${OWNER_BLANK}`]);
 +});
