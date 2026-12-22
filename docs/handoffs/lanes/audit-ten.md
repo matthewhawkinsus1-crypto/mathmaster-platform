@@ -239,7 +239,7 @@ A card with an example for each of 70 student actions, for the AI's instructions
 - **The list of marking faults is honest.** With my own numbers, `analyzeData` marks "linear" wrong on real data, and still does when `expectedModel` is given. `solveLiteral` gets no mark even when `acceptedAnswers` is given. One word to correct: the server says "not marked, no answer key" for `solveLiteral`, not "wrong".
 - **The held-amount test** is right: 3,000 letters are 1,000 tokens, plus 3,000, at 3 is 12,000; 30,000 at 15 is 450,000; together 462,000.
 
-An AI will copy a card's fields with other numbers. So I built about 70 more questions with my own numbers and marked hand-worked answers. Most are right. These are not.
+An AI will copy a card's fields with other numbers. So I built more questions with my own numbers and marked 70 hand-worked right answers. Most are right. These are not.
 
 **Owed before the switch goes on**
 
@@ -254,7 +254,7 @@ An AI will copy a card's fields with other numbers. So I built about 70 more que
 4. `MARKED_WRONGLY_TODAY` must be empty, as the lane says.
 
 - **To note:** `operateOnFunctions` marks the factored product `(x+2)(x−3)` wrong. The screen says "simplify", so this is a choice, not a fault.
-- **Planted faults:** 12. 6 red. 6 green: the three prompts in point 3, a wrong field name in a "Supply" line, a wrong minimum in a "Supply" line, and the companion action (`readGraph`) dropped from the printed example. That last one matters: four of the actions do not work without it.
+- **Planted faults:** 12. 6 red. 6 green: the three prompts in point 3, a wrong field name in a "Supply" line, a wrong minimum in a "Supply" line, and the companion action (`readGraph`) dropped from the printed example. That last one matters: the cards say five of the actions do not work without it.
 - **Gates here:** ledger 0, lint 0, build 0, its tests and the two beside it 25 of 25. **Not known:** whether the cards lead an AI to write better lessons. No AI has read them.
 
 ## GRADES-6-8-5-circle-graphs (sha256 `ed29b266ca7d…`, on main `d542afea7` with patches 1 to 3, tree `235e268e4f25`): TAKE for the keys and the server half, switch off
