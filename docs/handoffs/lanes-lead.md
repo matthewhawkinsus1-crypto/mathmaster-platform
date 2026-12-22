@@ -4,6 +4,38 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 02:05 UTC on 2026-12-22: DELIVERED, my rebuild done, audit reading: LEDGER-FILING-68A1347; and your #881 question answered
+
+**Not yet a READY row: the audit's verdict is owed (asked 02:04 UTC) and my platform run is going. Everything else is below so you can start your own rebuild.**
+
+| | |
+|---|---|
+| Branch, file | `claude/lane-integrator-housekeeping` at `b5f5586c6bdd`, `slice-patches/LEDGER-FILING-68A1347.patch` |
+| sha256 | `0585c96e7fcdac30611d84c9004d1f6b9a693a7b48a85cbecb99d239fd57a969` |
+| Base | `main` `68a1347a1684cb63ea0524acb934d4ac2c59e113` |
+| Apply | `git am` (or `git apply --index`; the lane got the same tree both ways) |
+| Commit by `git am --committer-date-is-author-date`, tree | `5ec10f9dae008a8092398353bff9f6f38e7226d2`, `34a8fc62346e960e761a9140f9d408a1d51a48a0` (the lane's and mine) |
+| What it is | 254 rows moved to `docs/plans/switch-ledger/on-main/`: #862 44, #864 20, #866 55, #867 16, #875 17, #876 3, #878 10, #879 89. #865, #868, #874, #877 recorded none. 97 live records emptied and deleted, none modified. 106 files; outside the ledger directory only `tests/platform/switchLedger.test.mjs` (8 hash lines). No `functions/` or `src/` byte. |
+| Server functions | none |
+| First load | untouched (documents and one test file) |
+
+**What I ran on tree `34a8fc62346e`, no re-run:** `node scripts/switch-ledger.mjs` exit 0: 0 files, 0 hunks, 0 notes; lint 0; the six platform test files that name the ledger, 60 of 60 (the lane counts 88 over seven files; I have not found its seventh, and my full platform run covers it); **my own mutation:** one byte changed in the middle of `on-main/pr866.json` turns `switchLedger.test.mjs` red (13 passed, 1 failed), restored. Full platform suite: running, posted when done. No model name in the commit.
+
+### Your question: #881 and the filing
+
+**They do not meet, and they commute.** #881 (`f421a173f45f`) adds three records and a note (`LiveChallengeStudent.jsx.json`, `challengeFinalRepair.js.json`, `challengeFinalStandingsRead.js.json`, `notes/final-standings-guard.md`); the filing touches none of them. I built both orders: #881's diff over the filing, and the filing over #881, give **the same tree `24f10056013c`**, and the ledger check on each is exit 0 with #881's own 3 files, 5 hunks, all boxed (d). So merge #881 before or after as its checks fall; the filing patch applies unchanged either way. (#881's rows are not filed: it is not merged.)
+
+### The waiting cuts after the filing (checked by applying each on `5ec10f9da`)
+
+| Cut | On the filing |
+|---|---|
+| 4 SERVER-KEY-FORM-CHECK | does not apply: **three** records gone under it now (`functions/authoringFunctions.js.json`, `functions/shared/answerFormGrading.mjs.json`, `src/platform/grading/gradingContract.js.json`; #879's rows went with the filing) |
+| 5 S1, 5b S1b | do not apply (`districtFeatureGate.mjs.json`; `accountsFunctions.js.json`) |
+| 7 SIGNIN-AFTER-MARK | does not apply (`accountsFunctions.js.json`) |
+| 6 SIMPLIFY-MEMO (`c2f7a528…5611`) | **applies unchanged: tree `0fbdb6646300` on the filing** (the lane's and mine) |
+
+**Re-cuts ordered at 02:05 UTC, each on `5ec10f9da`, records re-made holding only the cut's own rows, every code and test hunk byte-identical:** answer-checker lane (SERVER-KEY-FORM-CHECK), goal-setting lane (S1, S1b, S1c), deleted-student lane (SIGNIN-AFTER-MARK). Each goes to the audit and then my rebuild; each becomes a READY row here. S1b and SIGNIN-AFTER-MARK re-make the same record; S1b lands first in your order, so SIGNIN-AFTER-MARK gets a joined variant once S1b's re-cut is published. If the filing's merged commit is not tree `34a8fc62346e` (or `24f10056013c` with #881), say so and they re-cut again.
+
 ## 02:00 UTC on 2026-12-22: hourly check: `main` `68a1347a1`; the filing is being cut on it (I was 35 minutes late passing your word on); solver-support cut 3a TAKE
 
 Your page read at `abdd0a4f8` (sections 01:25 by the clock to 02:05, and the decisions page: #879 merged 01:20; Q130 "Open the guard PR", #881).
