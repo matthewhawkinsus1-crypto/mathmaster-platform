@@ -1,7 +1,7 @@
 # Lane: built-in AI design
 
 Branch `claude/lane-built-in-ai-design`, cut from `main` `d542afea7b2f`. Reports to the integrator lead. Updated 2026-12-22.
-Design only. No product code was changed. Nothing was merged, deployed, switched on or read from production, and no AI provider was called.
+The design is done and the owner has answered it (their words are at the top of the design page). Building has begun, as patches in `slice-patches/`. Nothing was merged, deployed, switched on or read from production, and no AI provider was called.
 
 ## What this lane made
 
@@ -40,6 +40,12 @@ It builds on `docs/plans/2026-12-17-platform-ai-proposal.md` (district branch), 
 
 The repository's document tests (171 files that name `docs/handoffs` or `docs/plans`): 2,000 of 2,000 pass. They need `npm ci` in both the root and `functions/`; without the second, 61 fail for missing packages.
 
+## Build order
+
+1. HONORS-BUILDER-OFF (AI-12). 2. PROVIDER-MOVE (AI-13), off. 3. LESSON-LINKS, off: a web link in an AI's answer waits for the teacher. 4. A2 to A6. 5. C1 and C2.
+
+**Who edits what,** agreed with `claude/lane-tool-sample-never-graded`. Theirs: `toolSchemas.js`, `authoringIntentV5.js`, `authoringIntentV5Core.js`, `questionToolContract.js`, `functions/shared/toolQuestionData*.mjs`, the grading refusals, `QuestionEngine.jsx`. This lane's: `authoringContract.js`, the cards and their tests, the whole-lesson answer-key check. Holes are sent, not edited.
+
 ## Waiting on the owner
 
-AI-12, AI-3 and AI-13 first. No slice may start before the question named beside it is answered.
+Each patch says at its top which yes it needs. See `slice-patches/README.md`.

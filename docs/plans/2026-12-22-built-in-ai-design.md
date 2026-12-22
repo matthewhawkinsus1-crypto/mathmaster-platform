@@ -1,7 +1,31 @@
 # Built-in AI: a design in three parts
 
-**Design only. Nothing here is built, switched on, merged or released.** Written 22 December 2026 on `main` `d542afea7b2f`.
-The owner approves by number (part A, B or C, and the questions AI-3 to AI-14). Nothing is built before that.
+Written 22 December 2026 on `main` `d542afea7b2f`. **The owner has answered; building has begun. Nothing is merged, switched on or released.**
+
+## The owner's answers, 22 December 2026
+
+The integrator passed these on, in the owner's words:
+
+> "I accept your recommendations on AI-1 to AI-14"
+
+> "Let's use the lanes starting point fo AI10. The AI is Anthropic API and it is open."
+
+| Question | Answer |
+| --- | --- |
+| AI-1, AI-2 | Yes. Built by the lane `claude/lane-tool-sample-never-graded`. The count runs once its tool is audited, in the owner's terminal |
+| AI-3 | Yes: part A |
+| AI-4 | Yes: a teacher may publish an unchecked question, one press for each question |
+| AI-5, AI-6 | Yes: guides and plain search first. The owner checks the first 10 guides. Built by the lane `claude/lane-teacher-guides` |
+| AI-7 | Decided after the 100-question test |
+| AI-8 | Yes: help is written ahead only. Nothing a student types goes to an AI |
+| AI-9 | Yes: one press may approve a lesson's help, but only help that passed every check |
+| AI-10 | The starting point is the rule: whole numbers up to 4 digits; multiply or divide by at most 2 digits; decimals to 2 places; denominators up to 12. It will be one named constant |
+| AI-11 | Yes: the live talk is left out |
+| AI-12 | Yes: the Honors builder is turned off. A teacher sees it, so merging and releasing are two more yeses |
+| AI-13 | The company account is with Anthropic, and it is open |
+| AI-14 | $25 for each district a month, to start |
+
+A yes to the design is not a yes to merge, to turn a switch on, or to release. Each of those is asked by itself. The rest of this page is as the owner read it.
 
 This page adds to `docs/plans/2026-12-17-platform-ai-proposal.md` on the district branch (`claude/district-platform-phase2`). Below it is called "the 17 December design". The owner approved its first slices on 19 December. This page does not reopen that approval. It fills the gaps that design left. What exists today is mapped in `docs/handoffs/lanes/built-in-ai-audit.md` (branch `claude/lane-built-in-ai-audit`), called "the audit" below.
 

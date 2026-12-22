@@ -1,0 +1,576 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index c7ff83e0d..f422a6280 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -160,6 +160,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | off | on a device opted in for the signed-in student (`?studentView=new`, a setting on the device; `?classic=1` clears it), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome marks the page `<html data-student-view="new">`; slice 1b: it draws the rail or a phone's bottom bar and a top bar, not pinned, with the Up place, the breadcrumb and the save status, under today's identity bar, which stays the one pinned bar; App hands it its routes in one folded statement, `src/App.jsx`); **not to be turned on for any student before slice 1c**: with it on, a toast placed at the identity bar's published offset sits under the identity bar at the top of a phone page (`slice-patches/pictures/SV-1b/inclusion-phone360.png`), 1c's first item; a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`, `newStudentViewFrameRoutes.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
+ | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
+ | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
++| `HONORS_AI_BUILDER_ON` | `src/services/assignmentAiService.js`, with the server's own setting `platformSettings/honorsAiBuilder` (`functions/lib/honorsAiBuilder.js`; the owner's AI-12, 2026-12-22) | off | offer "Build Honors Depth with MathMaster AI" in Pre-Flight and let `authorHonorsAssignmentWithGemini` send a lesson to Google's AI. **Off is the change here:** before this switch the button was offered, so a teacher sees words where it was (`docs/plans/switch-ledger/notes/honors-builder-off.md`) | `honorsAiBuilderOff.test.mjs` ("the Honors builder ships off", "a setting that cannot be read is off", "Pre-Flight offers no Honors build button") |
+ | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
+ | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
+ | `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | off | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, ÷ and `\div` to /, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
+diff --git a/docs/plans/switch-ledger/functions/authoringFunctions.js.json b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+index ab11e0443..1b04abe74 100644
+--- a/docs/plans/switch-ledger/functions/authoringFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+@@ -4,6 +4,8 @@
+ {"key":"5c5e06de3af3e3e4","at":"+1391","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"5e4e4cd0fafb08c4","at":"+439,4","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"7bd21c13c366c2f8","at":"+1463,11","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
++{"key":"8d0fef12dac029b8","at":"+264,0","box":"c","what":"three metering helpers moved word for word to lib/assignmentAiMeter.js (assignmentAiMetering.test.mjs unchanged): -let aiPolicyModule = null;"},
++{"key":"a78237b745d05a80","at":"+10,2","box":"c","what":"three metering helpers moved word for word to lib/assignmentAiMeter.js (assignmentAiMetering.test.mjs unchanged): -const { assertAiAllowed, reserveAiSpend, settleAiSpend } = require(\"./lib/aiSpend\");"},
+ {"key":"b973141c947c8f16","at":"+1670,4","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"ed7cd48517eb8867","at":"+24,17","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/entry.js.json b/docs/plans/switch-ledger/functions/entry.js.json
+new file mode 100644
+index 000000000..dbdf0dc68
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/entry.js.json
+@@ -0,0 +1,8 @@
++[
++{"key":"0b6ec545f670df02","at":"+288,6","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md): +    if (spend) {"},
++{"key":"0f7a7aafc16820dc","at":"+183,10","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md): +const { assertAiAllowed, reserveAiSpend } = require('./lib/aiSpend');"},
++{"key":"3b68df33c165fbb3","at":"+225","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md): +  let spend = null;"},
++{"key":"7b1a87947343f3fa","at":"+269,4","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md): +    await settleAssignmentAiSpend({ db, stamp, spend, usage: honorsAiUsage(result.usage), model: result.model, outcome: 'ok' });"},
++{"key":"7c2ea208df14a0eb","at":"+228,10","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md): +    await assertAiAllowed(db);"},
++{"key":"b63113f338e72081","at":"+297,3","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md): +    } else if (error?.name === 'AiSpendError') {"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/assignmentAiMeter.js.json b/docs/plans/switch-ledger/functions/lib/assignmentAiMeter.js.json
+new file mode 100644
+index 000000000..37ce5d30e
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/assignmentAiMeter.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"7c3718f0c000e36b","at":"+1,46 (added)","box":"c","what":"three metering helpers moved word for word to lib/assignmentAiMeter.js (assignmentAiMetering.test.mjs unchanged): +\"use strict\";"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/honorsAiBuilder.js.json b/docs/plans/switch-ledger/functions/lib/honorsAiBuilder.js.json
+new file mode 100644
+index 000000000..7638d8af9
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/honorsAiBuilder.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"da6521cb6ca46ce5","at":"+1,30 (added)","box":"a","what":"the server's setting for the Honors builder, off (AI-12): +\"use strict\";"}
++]
+diff --git a/docs/plans/switch-ledger/notes/honors-builder-off.md b/docs/plans/switch-ledger/notes/honors-builder-off.md
+new file mode 100644
+index 000000000..996736a28
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/honors-builder-off.md
+@@ -0,0 +1,15 @@
++# The Honors builder is turned off (lane: built-in AI design)
++
++**A teacher sees this change. It needs the owner's own yes to merge, and another to release.** The integrator reports the owner's yes to the design on 22 December 2026: "I accept your recommendations on AI-1 to AI-14". AI-12 is this one.
++
++**Why.** "Build Honors Depth with MathMaster AI" is the one builder that sends a lesson to Google's AI. The legal research of 22 December calls stopping that its most urgent finding: Google's published cloud terms forbid its AI in a website "likely to be accessed by individuals under the age of 18". It is confident of the words, and less so that those terms cover our account. The builder also ignored "pause all AI" and appeared on no spending record.
++
++**What a teacher sees.** Where the button was, in Pre-Flight, for an Honors class: "Building Honors depth with MathMaster AI is turned off. You can still write the Honors questions yourself. You can also copy the request below into an AI tool you use, then paste or upload what it gives you." Where MathMaster has no built-in Honors question for a topic, its message now ends "Write the Honors question yourself, or use the outside-AI Honors repair instead." It used to name the button. The built-in Honors extension (no AI), copy, paste and upload are as they were. A page opened before the release still shows the button; pressing it is refused, with nothing sent.
++
++**Two locks, both off.** The server's setting: `platformSettings/honorsAiBuilder`, on only when `allowed` is exactly `true`; no document is off. The browser's: `HONORS_AI_BUILDER_ON`. Turning the builder back on takes both, so it cannot come back by accident.
++
++**If it is ever turned on,** it obeys "pause all AI" and the district's budget, and each request writes one line to the spending record. A district with no budget set is counted and not refused, like the other AI callables. An answer that is cut off is charged what it used.
++
++**The release.** Two parts. The function first (`authorHonorsAssignmentWithGemini`), then hosting. The function alone already stops every request to Google. `authorAssignmentWithAI` and `repairAssignmentQuestionWithAI` only had three helpers moved into a shared file, word for word, and can wait for the next functions release.
++
++Tests: `tests/platform/honorsAiBuilderOff.test.mjs`. That the two other callables behave as before: `tests/platform/assignmentAiMetering.test.mjs`, unchanged.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index 8c6bf7711..2386ec031 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -1,6 +1,9 @@
+ [
++{"key":"24c86f7f7c825cc5","at":"+1635","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): -              {AI_BUILD_OFFERED && ("},
+ {"key":"54d141e383271356","at":"+1797","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -          <legend style={legendStyle}>Guided Notes by section</legend>"},
+ {"key":"60ed0c75195c149f","at":"+1804","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                {humanRole(role)} Guided Notes"},
+ {"key":"75233d852b5fa0af","at":"+1807","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                  <option value=\"authoredOnly\">Only when meaningful notes are authored</option>"},
+-{"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "}
++{"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "},
++{"key":"96b784186f02b5d5","at":"+1629,5","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +            {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && ("},
++{"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/rigor/honorsExtensionRecipes.js.json b/docs/plans/switch-ledger/src/platform/rigor/honorsExtensionRecipes.js.json
+new file mode 100644
+index 000000000..b45044223
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/rigor/honorsExtensionRecipes.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ef1c915c7aae1a88","at":"+1171","box":"a","what":"the sentence no longer names the button that is gone (AI-12; notes/honors-builder-off.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/services/assignmentAiService.js.json b/docs/plans/switch-ledger/src/services/assignmentAiService.js.json
+new file mode 100644
+index 000000000..0dd1300ad
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/services/assignmentAiService.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"edafe713be716b7a","at":"+11,7","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +export const HONORS_AI_BUILDER_ON = false;"}
++]
+diff --git a/functions/authoringFunctions.js b/functions/authoringFunctions.js
+index e1c3c7d33..d0044ea9d 100644
+--- a/functions/authoringFunctions.js
++++ b/functions/authoringFunctions.js
+@@ -7,7 +7,8 @@
+ const crypto = require("crypto");
+ const { getSharedSetting } = require("./lib/sharedSettings");
+ const { districtStampFor, refuseUnissuedDistrict } = require("./lib/districtStamp");
+-const { assertAiAllowed, reserveAiSpend, settleAiSpend } = require("./lib/aiSpend");
++const { assertAiAllowed, reserveAiSpend } = require("./lib/aiSpend");
++const { assignmentAiReserveMicros, settleAssignmentAiSpend } = require("./lib/assignmentAiMeter");
+ const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
+ const { onCall, HttpsError } = require("firebase-functions/v2/https");
+ const logger = require("firebase-functions/logger");
+@@ -265,36 +266,6 @@ async function assignmentAiDistrict(auth) {
+   if (!tenancyModule) tenancyModule = await import("./shared/districtTenancy.mjs");
+   return tenancyModule.requestDistrict(auth);
+ }
+-let aiPolicyModule = null;
+-async function aiPolicy() {
+-  if (!aiPolicyModule) aiPolicyModule = await import("./shared/aiLessonImportPolicy.mjs");
+-  return aiPolicyModule;
+-}
+-/** The most one request can cost: its input (a third of a token a character, plus the fixed instructions) and the output cap. */
+-async function assignmentAiReserveMicros(promptCharacters) {
+-  const { LARGE_MODEL_MICROS, LESSON_DRAFT_LIMITS } = await aiPolicy();
+-  const inputTokens = Math.ceil(Math.max(0, promptCharacters) / 3) + LESSON_DRAFT_LIMITS.instructionTokens;
+-  return inputTokens * LARGE_MODEL_MICROS.inputPerToken + assignmentAi.MAX_OUTPUT_TOKENS * LARGE_MODEL_MICROS.outputPerToken;
+-}
+-/** Settles a reservation to what the provider says it used (nothing when there is no usage). A settle that fails never replaces the answer or the real error. */
+-async function settleAssignmentAiSpend({ db, stamp, spend, usage, model, outcome }) {
+-  const { costMicrosOf } = await aiPolicy();
+-  const tokensIn = Number(usage?.inputTokens) || 0;
+-  const tokensOut = Number(usage?.outputTokens) || 0;
+-  // Tried twice. If both fail the reservation stays held against the month (its amount is in the month's reservedMicros; the ledger line is
+-  // missing, so the district's spend page would show it as held, not spent): the log names it so an operator can clear it. The request's own
+-  // answer or error is never replaced by this.
+-  for (let attempt = 1; attempt <= 2; attempt += 1) {
+-    try {
+-      // eslint-disable-next-line no-await-in-loop
+-      await settleAiSpend({ db, stamp, reservation: spend, actualMicros: costMicrosOf({ tokensIn, tokensOut }), outcome, tier: "large", tokensIn, tokensOut });
+-      return;
+-    } catch (error) {
+-      if (error?.name === "AiSpendError" && error.code === "failed-precondition") return; // already settled: nothing is held
+-      if (attempt === 2) logger.error("An assignment AI spend could not be settled; its reservation stays held", { ledgerId: spend?.ledgerId, monthId: spend?.monthId, maxMicros: spend?.maxMicros, message: String(error?.message ?? error).slice(0, 200) });
+-    }
+-  }
+-}
+ 
+ // Shared body for every integrated AI call. One reservation, one provider round
+ // trip, one audit record whichever way it goes, and a refunded reservation when
+diff --git a/functions/entry.js b/functions/entry.js
+index 44210c5c7..a3c654a4d 100644
+--- a/functions/entry.js
++++ b/functions/entry.js
+@@ -183,6 +183,16 @@ const {
+   callGeminiAssignmentAuthor,
+ } = require('./lib/geminiAssignmentAi');
+ const { requireDistrictFeature } = require('./functionsCommon');
++const { assertAiAllowed, reserveAiSpend } = require('./lib/aiSpend');
++const { assignmentAiReserveMicros, settleAssignmentAiSpend } = require('./lib/assignmentAiMeter');
++const { HONORS_AI_BUILDER_OFF_MESSAGE, honorsAiBuilderOn } = require('./lib/honorsAiBuilder');
++
++/** The tokens the provider says it used, from an answer or from a failure's details. Its total also counts the thinking it bills for. */
++const honorsAiUsage = (counts) => {
++  const inputTokens = Number(counts?.inputTokens) || 0;
++  const outputTokens = Math.max(Number(counts?.outputTokens) || 0, (Number(counts?.totalTokens) || 0) - inputTokens);
++  return { inputTokens, outputTokens };
++};
+ 
+ exports.authorHonorsAssignmentWithGemini = onCall({
+   secrets: HONORS_ASSIGNMENT_AI_SECRETS,
+@@ -215,9 +225,20 @@ exports.authorHonorsAssignmentWithGemini = onCall({
+   const db = getFirestore();
+   const usageRef = db.collection(ASSIGNMENT_AI_USAGE_COLLECTION).doc(teacherUid);
+   let reservation = null;
++  let spend = null;
+   const stamp = await districtStampFor(request.auth);
+ 
+   try {
++    // "Pause all AI" first, then this builder's own setting (off unless an operator turned it on), then the district's
++    // budget: the most the request can cost is held, and settled below to what the provider says it used. As for the
++    // other assignment AI callables, a district with no budget document is metered and not refused.
++    await assertAiAllowed(db);
++    if (!await honorsAiBuilderOn(db)) throw new HttpsError('failed-precondition', HONORS_AI_BUILDER_OFF_MESSAGE);
++    const { requestDistrict } = await import('./shared/districtTenancy.mjs');
++    spend = await reserveAiSpend({
++      db, stamp, district: requestDistrict(request.auth), uid: teacherUid, part: 'authoring',
++      maxMicros: await assignmentAiReserveMicros(prompt.length), enforce: 'whenSet',
++    });
+     reservation = await db.runTransaction(async (transaction) => {
+       const snapshot = await transaction.get(usageRef);
+       const data = snapshot.exists ? (snapshot.data() || {}) : {};
+@@ -249,6 +270,10 @@ exports.authorHonorsAssignmentWithGemini = onCall({
+       model: DEFAULT_GEMINI_ASSIGNMENT_MODEL,
+     });
+ 
++    // Settled before anything else can fail: an audit write that then fails must not turn a real spend into nothing.
++    await settleAssignmentAiSpend({ db, stamp, spend, usage: honorsAiUsage(result.usage), model: result.model, outcome: 'ok' });
++    spend = null;
++
+     await db.collection('assignmentAiAudit').add(stamp('assignmentAiAudit', {
+       teacherUid,
+       provider: 'gemini',
+@@ -264,9 +289,18 @@ exports.authorHonorsAssignmentWithGemini = onCall({
+     }));
+     return result;
+   } catch (error) {
++    // Whatever was held is settled: to the tokens a cut-off or refused answer still used, else to nothing.
++    if (spend) {
++      await settleAssignmentAiSpend({
++        db, stamp, spend, usage: honorsAiUsage(error instanceof AssignmentAiError ? error.details : null), model: null, outcome: 'failed',
++      });
++    }
+     let translated;
+     if (error instanceof HttpsError) {
+       translated = error;
++    } else if (error?.name === 'AiSpendError') {
++      // The pause's and the budget's own refusals keep their code and their words.
++      translated = new HttpsError(error.code, error.message);
+     } else if (error instanceof AssignmentAiError) {
+       translated = new HttpsError(
+         error.code || 'internal',
+diff --git a/functions/lib/assignmentAiMeter.js b/functions/lib/assignmentAiMeter.js
+new file mode 100644
+index 000000000..4d8286425
+--- /dev/null
++++ b/functions/lib/assignmentAiMeter.js
+@@ -0,0 +1,46 @@
++"use strict";
++
++/**
++ * WHAT ONE ASSIGNMENT AI REQUEST MAY COST, AND SETTLING IT.
++ *
++ * Shared by the assignment AI callables in functions/authoringFunctions.js and
++ * the Honors builder in functions/entry.js, so that one meter counts them all
++ * (functions/lib/aiSpend.js keeps the budget and the ledger).
++ */
++
++const logger = require("firebase-functions/logger");
++const assignmentAi = require("./assignmentAi");
++const { settleAiSpend } = require("./aiSpend");
++
++let aiPolicyModule = null;
++async function aiPolicy() {
++  if (!aiPolicyModule) aiPolicyModule = await import("../shared/aiLessonImportPolicy.mjs");
++  return aiPolicyModule;
++}
++/** The most one request can cost: its input (a third of a token a character, plus the fixed instructions) and the output cap. */
++async function assignmentAiReserveMicros(promptCharacters) {
++  const { LARGE_MODEL_MICROS, LESSON_DRAFT_LIMITS } = await aiPolicy();
++  const inputTokens = Math.ceil(Math.max(0, promptCharacters) / 3) + LESSON_DRAFT_LIMITS.instructionTokens;
++  return inputTokens * LARGE_MODEL_MICROS.inputPerToken + assignmentAi.MAX_OUTPUT_TOKENS * LARGE_MODEL_MICROS.outputPerToken;
++}
++/** Settles a reservation to what the provider says it used (nothing when there is no usage). A settle that fails never replaces the answer or the real error. */
++async function settleAssignmentAiSpend({ db, stamp, spend, usage, model, outcome }) {
++  const { costMicrosOf } = await aiPolicy();
++  const tokensIn = Number(usage?.inputTokens) || 0;
++  const tokensOut = Number(usage?.outputTokens) || 0;
++  // Tried twice. If both fail the reservation stays held against the month (its amount is in the month's reservedMicros; the ledger line is
++  // missing, so the district's spend page would show it as held, not spent): the log names it so an operator can clear it. The request's own
++  // answer or error is never replaced by this.
++  for (let attempt = 1; attempt <= 2; attempt += 1) {
++    try {
++      // eslint-disable-next-line no-await-in-loop
++      await settleAiSpend({ db, stamp, reservation: spend, actualMicros: costMicrosOf({ tokensIn, tokensOut }), outcome, tier: "large", tokensIn, tokensOut });
++      return;
++    } catch (error) {
++      if (error?.name === "AiSpendError" && error.code === "failed-precondition") return; // already settled: nothing is held
++      if (attempt === 2) logger.error("An assignment AI spend could not be settled; its reservation stays held", { ledgerId: spend?.ledgerId, monthId: spend?.monthId, maxMicros: spend?.maxMicros, message: String(error?.message ?? error).slice(0, 200) });
++    }
++  }
++}
++
++module.exports = { assignmentAiReserveMicros, settleAssignmentAiSpend };
+diff --git a/functions/lib/honorsAiBuilder.js b/functions/lib/honorsAiBuilder.js
+new file mode 100644
+index 000000000..ba9aa3eda
+--- /dev/null
++++ b/functions/lib/honorsAiBuilder.js
+@@ -0,0 +1,30 @@
++"use strict";
++
++/**
++ * THE HONORS BUILDER IS OFF UNLESS AN OPERATOR TURNS IT ON (the owner's AI-12
++ * of 2026-12-22; docs/plans/switch-ledger/notes/honors-builder-off.md).
++ *
++ *   platformSettings/honorsAiBuilder { allowed: true }   on
++ *   no document, false, or anything else                 off
++ *
++ * It is the one builder that sends a lesson to Google's AI. No function writes
++ * the document, and firestore.rules refuses it to every browser. The button is
++ * a second lock, in the browser's code (HONORS_AI_BUILDER_ON,
++ * src/services/assignmentAiService.js): turning the builder back on takes both.
++ *
++ * A setting that cannot be read is off: this one fails closed.
++ */
++
++const SETTING = ["platformSettings", "honorsAiBuilder"];
++const HONORS_AI_BUILDER_OFF_MESSAGE = "Building Honors depth with MathMaster AI is turned off. Nothing was sent.";
++
++async function honorsAiBuilderOn(db) {
++  try {
++    const snapshot = await db.collection(SETTING[0]).doc(SETTING[1]).get();
++    return snapshot.exists && snapshot.data()?.allowed === true;
++  } catch {
++    return false;
++  }
++}
++
++module.exports = { HONORS_AI_BUILDER_OFF_MESSAGE, honorsAiBuilderOn };
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index c2364232e..5a13afb5f 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -42,6 +42,7 @@ import {
+   assignmentAiFailureMessage,
+   assignmentAiFallbackRecommended,
+   AI_BUILD_OFFERED,
++  HONORS_AI_BUILD_OFFERED,
+   AI_REPAIR_OFFERED,
+   buildAssignmentWithAI,
+   repairQuestionWithAI,
+@@ -1625,8 +1626,13 @@ export const LessonPreflightModal = ({
+               </div>
+             )}
+ 
++            {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && (
++              <div data-honors-ai-builder="off" style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5 }}>
++                <strong>Building Honors depth with MathMaster AI is turned off.</strong> You can still write the Honors questions yourself. You can also copy the request below into an AI tool you use, then paste or upload what it gives you.
++              </div>
++            )}
+             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+-              {AI_BUILD_OFFERED && (
++              {HONORS_AI_BUILD_OFFERED && (
+                 <button
+                   type="button"
+                   onClick={buildHonorsDepthWithAi}
+diff --git a/src/platform/rigor/honorsExtensionRecipes.js b/src/platform/rigor/honorsExtensionRecipes.js
+index 9276a1e17..53ee1e863 100644
+--- a/src/platform/rigor/honorsExtensionRecipes.js
++++ b/src/platform/rigor/honorsExtensionRecipes.js
+@@ -1168,7 +1168,7 @@ export const selectHonorsExtensionRecipe = ({
+   if (!forFamily.length) {
+     return unavailable(
+       HONORS_RECIPE_UNAVAILABLE.NO_VETTED_RECIPE,
+-      `A vetted no-AI Honors extension is not yet available for this concept (${conceptLabel(anchor)}).${reasonFor(wordingCourse)} ${LEFT_UNCHANGED} Use the MathMaster AI or outside-AI Honors repair instead.`,
++      `A vetted no-AI Honors extension is not yet available for this concept (${conceptLabel(anchor)}).${reasonFor(wordingCourse)} ${LEFT_UNCHANGED} Write the Honors question yourself, or use the outside-AI Honors repair instead.`,
+       { anchor, anchorFamilyId },
+     );
+   }
+diff --git a/src/services/assignmentAiService.js b/src/services/assignmentAiService.js
+index 091ef26cb..b8d8478ba 100644
+--- a/src/services/assignmentAiService.js
++++ b/src/services/assignmentAiService.js
+@@ -8,6 +8,13 @@ import { laterScreenOn } from '../platform/district/districtLaterScreens.js';
+ export const AI_BUILD_OFFERED = laterScreenOn('teacher.authoring.aiBuild');
+ export const AI_REPAIR_OFFERED = laterScreenOn('teacher.authoring.aiRepair');
+ 
++// "Build Honors Depth with MathMaster AI" is off (the owner's AI-12 of
++// 2026-12-22). Pre-Flight says so where the button was. The server has its own
++// lock, off as well (functions/lib/honorsAiBuilder.js): a page opened before
++// this change is refused there, and turning the builder on takes both.
++export const HONORS_AI_BUILDER_ON = false;
++export const HONORS_AI_BUILD_OFFERED = AI_BUILD_OFFERED && HONORS_AI_BUILDER_ON;
++
+ const authorAssignment = httpsCallable(functions, 'authorAssignmentWithAI', {
+   timeout: 300000,
+ });
+diff --git a/tests/platform/districtLaterScreens.test.mjs b/tests/platform/districtLaterScreens.test.mjs
+index 00b44213f..59da07aae 100644
+--- a/tests/platform/districtLaterScreens.test.mjs
++++ b/tests/platform/districtLaterScreens.test.mjs
+@@ -71,7 +71,8 @@ const AI_CONTROLS = [
+   ['src/AssignmentIntakeBase.jsx', 'AI_BUILD_OFFERED', 'teacher.authoring.aiBuild', 'handleBuildInsideMathMaster'],
+   ['src/AssignmentQuestionEditorBase.jsx', 'AI_REPAIR_OFFERED', 'teacher.authoring.aiRepair', 'repairWithMathMasterAi'],
+   ['src/components/teacher/LessonPreflightModal.jsx', 'AI_BUILD_OFFERED', 'teacher.authoring.aiBuild', 'buildMissingPublishingPackageWithAi'],
+-  ['src/components/teacher/LessonPreflightModal.jsx', 'AI_BUILD_OFFERED', 'teacher.authoring.aiBuild', 'buildHonorsDepthWithAi'],
++  // The Honors builder has its own switch on top of the district's (honorsAiBuilderOff.test.mjs).
++  ['src/components/teacher/LessonPreflightModal.jsx', 'HONORS_AI_BUILD_OFFERED', 'teacher.authoring.aiBuild', 'buildHonorsDepthWithAi'],
+   ['src/components/teacher/LessonPreflightModal.jsx', 'AI_REPAIR_OFFERED', 'teacher.authoring.aiRepair', 'repairQuestionWithMathMasterAi'],
+ ];
+ 
+@@ -79,7 +80,9 @@ test('every control that sends a request to MathMaster\'s AI is drawn only when
+   const service = executableSource(read('src/services/assignmentAiService.js'));
+   for (const [path, gate, screen, handler] of AI_CONTROLS) {
+     const source = executableSource(read(path));
+-    assert.match(service, new RegExp(`export const ${gate} = laterScreenOn\\('${escape(screen)}'\\);`), `${gate} is the district's answer for ${screen}`);
++    const answer = gate === 'HONORS_AI_BUILD_OFFERED' ? 'AI_BUILD_OFFERED' : gate;
++    assert.match(service, new RegExp(`export const ${answer} = laterScreenOn\\('${escape(screen)}'\\);`), `${answer} is the district's answer for ${screen}`);
++    if (answer !== gate) assert.match(service, new RegExp(`export const ${gate} = ${answer} && `), `${gate} is never offered where ${answer} is not`);
+     assert.match(source, new RegExp(`import \\{[^}]*\\b${gate}\\b[^}]*\\} from '[./]+/services/assignmentAiService\\.js';`), `${path} reads ${gate} from the AI service`);
+     assert.doesNotMatch(source, new RegExp(`(?:const|let|var)\\s+${gate}\\b`), `${path} does not answer ${gate} for itself`);
+     // The one button that calls the handler opens inside the gate…
+diff --git a/tests/platform/districtWrappedEntry.test.mjs b/tests/platform/districtWrappedEntry.test.mjs
+index 039aa0102..7b134fe34 100644
+--- a/tests/platform/districtWrappedEntry.test.mjs
++++ b/tests/platform/districtWrappedEntry.test.mjs
+@@ -55,10 +55,12 @@ const liveChallengeDb = () => documentDb({
+   'grades/u-ada': { firstName: 'Ada', lastName: 'Lovelace', classId: 'c1' },
+ });
+ const PROMPT = '# MathMaster Honors-depth repair\n\nRepair the depth of this assignment.';
++// The builder ships off (honorsAiBuilderOff.test.mjs); these cases are about what it does when an operator has turned it on.
++const HONORS_ON = { 'platformSettings/honorsAiBuilder': { allowed: true } };
+ 
+ test('entry.js: the Honors repair names the teacher on its audit rows by account id only: no email is written, verified or not (the audit, 2026-12-19)', async () => {
+   const run = async (token) => {
+-    const { outcome, seed } = await stateAfter(ENTRY, 'authorHonorsAssignmentWithGemini', { auth: { uid: 'u-teacher', token: { role: 'teacher', ...token } }, data: { prompt: PROMPT } }, {});
++    const { outcome, seed } = await stateAfter(ENTRY, 'authorHonorsAssignmentWithGemini', { auth: { uid: 'u-teacher', token: { role: 'teacher', ...token } }, data: { prompt: PROMPT } }, HONORS_ON);
+     assert.equal(outcome.ok ?? !outcome.error, true, JSON.stringify(outcome));
+     const audits = Object.entries(seed).filter(([path]) => path.startsWith('assignmentAiAudit/')).map(([, data]) => data);
+     assert.ok(audits.length > 0, 'an audit row is written');
+@@ -86,9 +88,9 @@ test('entry.js: the three callables, wrapped, behave exactly as before', async (
+       { 'their room': 'U P P A A A P P P', 'no room': 'U P P I I I I I I', 'a missing room': 'U P P N N N N N N' }],
+     ['configureLiveChallengeExperience', { 'real names': { roomId: 'r1', speedInfluencePercent: 40, playerDisplayMode: 'realName' }, 'a finished game': { roomId: 'r-done', speedInfluencePercent: 40 } }, liveChallengeDb,
+       { 'real names': 'U P P A P A P P P', 'a finished game': 'U P P F F F P P P' }],
+-    ['authorHonorsAssignmentWithGemini', { 'a repair': { prompt: PROMPT }, 'Gemini fails': { prompt: `${PROMPT} FAIL` }, 'another prompt': { prompt: 'Write me an essay.' } }, () => documentDb(),
++    ['authorHonorsAssignmentWithGemini', { 'a repair': { prompt: PROMPT }, 'Gemini fails': { prompt: `${PROMPT} FAIL` }, 'another prompt': { prompt: 'Write me an essay.' } }, () => documentDb(HONORS_ON),
+       { 'a repair': 'U P P A P A A A P', 'Gemini fails': 'U P P X P X X X P', 'another prompt': 'U P P I P I I I P' }],
+-    ['authorHonorsAssignmentWithGemini', { 'too soon after the last': { prompt: PROMPT } }, () => documentDb({ [`assignmentAiUsage/${uidOf('teacher')}`]: { dayKey: '2026-12-04', dayCount: 1, lastStartedAt: NOW - 1000 } }),
++    ['authorHonorsAssignmentWithGemini', { 'too soon after the last': { prompt: PROMPT } }, () => documentDb({ ...HONORS_ON, [`assignmentAiUsage/${uidOf('teacher')}`]: { dayKey: '2026-12-04', dayCount: 1, lastStartedAt: NOW - 1000 } }),
+       { 'too soon after the last': 'U P P R P R A A P' }],
+   ];
+   for (const [name, inputs, setup, expected] of cases) {
+diff --git a/tests/platform/honorsAiBuilderOff.test.mjs b/tests/platform/honorsAiBuilderOff.test.mjs
+new file mode 100644
+index 000000000..92c5421d1
+--- /dev/null
++++ b/tests/platform/honorsAiBuilderOff.test.mjs
+@@ -0,0 +1,135 @@
++// "BUILD HONORS DEPTH WITH MATHMASTER AI" IS OFF, AND WHEN IT IS ON IT OBEYS WHAT THE OTHER AI CALLABLES OBEY
++// (the owner's AI-12 of 2026-12-22; docs/plans/switch-ledger/notes/honors-builder-off.md).
++//
++// Two locks, both off: the server's setting (functions/lib/honorsAiBuilder.js) and the browser's constant. With the
++// server's on, "pause all AI" and the district's budget hold it, and its cost is in the ledger. Google's AI is stood in for.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
++import { CALLERS, CURRENT, dumpStore, modulesOf } from './helpers/wrappedFunctionsProof.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++import { costMicrosOf, monthDocId } from '../../functions/shared/aiLessonImportPolicy.mjs';
++
++const NOW = Date.parse('2026-12-04T15:00:00.000Z');
++const USAGE = { inputTokens: 5000, outputTokens: 800, totalTokens: 5800 };
++let sent = 0;
++let answer = USAGE;
++const ENTRY = {
++  file: 'entry.js', nowMs: NOW, fresh: true,
++  load: { standIns: {
++    './lib/config': (real) => ({ ...real, readGeminiApiKey: () => 'test-key' }),
++    './lib/geminiAssignmentAi': (real) => ({
++      ...real,
++      callGeminiAssignmentAuthor: async (request) => {
++        const { model } = request;
++        sent += 1;
++        // The real client, given a stand-in for the network.
++        if (typeof answer === 'function') return real.callGeminiAssignmentAuthor({ ...request, fetchImpl: answer });
++        return { model, responseId: 'response-1', assignmentJson: '{}', usage: answer, diagnostics: null };
++      },
++    }),
++  } },
++};
++const SETTING = 'platformSettings/honorsAiBuilder';
++const PAUSE = 'platformSettings/aiKillSwitch';
++const ON = { [SETTING]: { allowed: true } };
++const MONTH = `aiUsageMonths/${monthDocId(CURRENT, NOW)}`;
++const COUNTER = `assignmentAiUsage/${CALLERS.teacher.uid}`;
++const PROMPT = '# MathMaster Honors-depth repair\n\nRepair the depth of this assignment.';
++const call = async (seed = {}, { auth = CALLERS.teacher, wrapDb = (db) => db } = {}) => {
++  sent = 0;
++  const result = await runOnce(modulesOf(ENTRY).wrapped, 'authorHonorsAssignmentWithGemini', { data: { prompt: PROMPT }, auth }, { makeDb: () => wrapDb(documentDb(seed)), dump: dumpStore, nowMs: NOW });
++  const after = Object.fromEntries(result.after);
++  const under = (place) => Object.entries(after).filter(([path]) => path.startsWith(`${place}/`)).map(([, record]) => record);
++  return { after, failed: result.outcome.failed, lines: under('aiUsageLedger'), audits: under('assignmentAiAudit') };
++};
++
++test('the Honors builder ships off: with no setting, a false one or a garbled one, nothing is sent, held or counted, and the teacher is told so', async () => {
++  for (const seed of [{}, { [SETTING]: { allowed: false } }, { [SETTING]: { allowed: 'true' } }, { [SETTING]: {} }]) {
++    // eslint-disable-next-line no-await-in-loop
++    const run = await call(seed);
++    assert.equal(run.failed?.code, 'failed-precondition', JSON.stringify(seed));
++    assert.equal(run.failed.message, 'Building Honors depth with MathMaster AI is turned off. Nothing was sent.');
++    assert.equal(sent, 0);
++    assert.equal(run.after[MONTH], undefined, 'nothing is held against the budget');
++    assert.equal(run.after[COUNTER], undefined, 'the daily count is untouched');
++    assert.deepEqual([run.lines, run.audits], [[], []]);
++  }
++});
++
++test('a setting that cannot be read is off', async () => {
++  const run = await call(ON, { wrapDb: (db) => {
++    const collection = db.collection;
++    db.collection = (name) => {
++      const real = collection(name);
++      return name === 'platformSettings' ? { ...real, doc: (id) => (id === 'honorsAiBuilder' ? { get: async () => { throw new Error('down'); } } : real.doc(id)) } : real;
++    };
++    return db;
++  } });
++  assert.match(run.failed.message, /turned off/);
++  assert.equal(sent, 0);
++});
++
++test('"pause all AI" stops the Honors builder even when its own setting is on; a pause that is garbled refuses too', async () => {
++  const paused = await call({ ...ON, [PAUSE]: { allowed: false } });
++  assert.equal(paused.failed.code, 'failed-precondition');
++  assert.match(paused.failed.message, /paused for the whole platform/);
++  assert.equal(sent, 0);
++  assert.equal(paused.after[COUNTER], undefined);
++  assert.equal((await call({ ...ON, [PAUSE]: { allowed: 'no' } })).failed.code, 'unavailable');
++  assert.equal(sent, 0);
++});
++
++test('turned on, it is held against the district\'s month and settled to what was used, with one ledger line; a district over its budget is refused with nothing sent', async () => {
++  const run = await call(ON);
++  assert.equal(run.failed, undefined, run.failed?.message);
++  assert.equal(sent, 1);
++  assert.deepEqual([run.after[MONTH].reservedMicros, run.after[MONTH].settledMicros], [0, costMicrosOf({ tokensIn: 5000, tokensOut: 800 })]);
++  assert.equal(run.lines.length, 1);
++  assert.deepEqual([run.lines[0].part, run.lines[0].outcome, run.lines[0].district, run.lines[0].teacherUid], ['authoring', 'ok', CURRENT, CALLERS.teacher.uid]);
++  const tight = await call({ ...ON, [`aiUsageBudgets/${CURRENT}`]: { monthlyBudgetMicros: 1000 } });
++  assert.equal(tight.failed.code, 'resource-exhausted');
++  assert.match(tight.failed.message, /budget for the month is used up/);
++  assert.equal(sent, 0);
++  assert.equal(tight.after[COUNTER], undefined);
++});
++
++test('an answer that is cut off or refused still costs what it used, thinking included; a failure that used nothing costs nothing; nothing stays held', async () => {
++  try {
++    answer = async () => ({ ok: true, status: 200, text: async () => JSON.stringify({
++      candidates: [{ finishReason: 'MAX_TOKENS', content: { parts: [{ text: '{' }] } }],
++      usageMetadata: { promptTokenCount: 5000, candidatesTokenCount: 800, totalTokenCount: 9000 },
++    }) });
++    const cut = await call(ON);
++    assert.equal(cut.failed.code, 'resource-exhausted');
++    assert.deepEqual([cut.after[MONTH].reservedMicros, cut.after[MONTH].settledMicros], [0, costMicrosOf({ tokensIn: 5000, tokensOut: 4000 })]);
++    assert.equal(cut.lines[0].outcome, 'failed');
++    answer = async () => { throw new Error('the network is down'); };
++    const down = await call(ON);
++    assert.equal(down.failed.code, 'unavailable');
++    assert.deepEqual([down.after[MONTH].reservedMicros, down.after[MONTH].settledMicros], [0, 0]);
++  } finally { answer = USAGE; }
++});
++
++test('Pre-Flight offers no Honors build button, and says in plain words what is off and what still works', () => {
++  const service = executableSource(readFileSync('src/services/assignmentAiService.js', 'utf8'));
++  assert.match(service, /export const HONORS_AI_BUILDER_ON = false;/);
++  assert.match(service, /export const HONORS_AI_BUILD_OFFERED = AI_BUILD_OFFERED && HONORS_AI_BUILDER_ON;/);
++  const modal = executableSource(readFileSync('src/components/teacher/LessonPreflightModal.jsx', 'utf8'));
++  // Shown only where the district has AI (a district without it never had the button), and only while the builder is off.
++  const note = modal.match(/\{AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && \(\s*<div data-honors-ai-builder="off"[\s\S]*?<\/div>\s*\)\}/)?.[0];
++  assert.ok(note, 'the note stands where the button was');
++  assert.match(note, /turned off/);
++  assert.match(note, /write the Honors questions yourself/);
++  assert.match(note, /copy the request/);
++  assert.doesNotMatch(note, /Google|Gemini|server|configur|deploy|secret/i, 'no internal words');
++  // Nothing else in the Honors step sends the teacher to a button that is not there.
++  const recipes = readFileSync('src/platform/rigor/honorsExtensionRecipes.js', 'utf8');
++  assert.doesNotMatch(recipes, /Use the MathMaster AI/);
++  assert.match(recipes, /Write the Honors question yourself, or use the outside-AI Honors repair instead\./);
++  // The routes the note names are still there, outside any AI gate.
++  assert.match(modal, /onClick=\{copyHonorsDepthRepairRequest\}/);
++  assert.match(modal, /onClick=\{pasteHonorsDepthResult\}/);
++});
