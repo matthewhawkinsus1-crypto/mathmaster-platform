@@ -59,6 +59,15 @@ import {
   useSchoolSchedule,
   warmupStateAt,
 } from '../../platform/helpers/warmupServerLifecycle.mjs';
+import { standInJobWalksNotScoped } from '../../platform/helpers/jobWalksNotScoped.mjs';
+
+// R6 (scopeJobWalks on as shipped): the scheduled jobs run here walk records this file writes itself, with no
+// district on them (in production the server's writers and, since release R3, the browser stamp them). A scoped
+// walk finds no record without a district, so these cases, which measure their own subject and not the scope,
+// stand scopeJobWalks in as off, by name: release R6's undo, with every assertion as it was
+// (tests/platform/helpers/jobWalksNotScoped.mjs says where R6 as shipped is measured). Not undone: this file
+// runs as its own process, and a hook that undoes it can run before tests registered after a top-level await.
+standInJobWalksNotScoped();
 
 const TEACHER = 'warmup.reopen.teacher@example.com';
 const STUDENT = 'wreopen-student-a';
