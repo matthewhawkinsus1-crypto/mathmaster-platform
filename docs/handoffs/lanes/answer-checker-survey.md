@@ -59,6 +59,11 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-22 18:55 UTC: two audit verdicts, and the change one of them asked for.**
+  - **Labels (`43b5fd74…`): take, once its full suite ends clean.** Caution from the audit: its release-identity rows are written against main, so with the keys patch already merged it fails the ledger alone. The lead's ruling: keys, sentence and labels are offered together as one stack. No re-key.
+  - **Live Challenge (`53d3fc3f…`): take with one change.** A Second Chance round could come back as another version, often a harder one. The change is made: it keeps the version of the round it replays, with new numbers. New file `e17ba838…`, ready for the audit to read. All 209 Live Challenge emulator tests pass; the full suite has to run again.
+  - The owner's note in the Live Challenge patch now says plainly that a teacher who picks short rounds can meet DOK 3 questions and longer rounds. It also warns that the release check prints teachers' email addresses.
+
 - **2026-12-22 18:31 UTC: Live Challenge is ready for audit, and the unit patch no longer adds to the first load.**
   - LIVE-CHALLENGE-LEVEL-NOT-ASKED: 22,094 tests, 0 fail, 2 skipped; first load 0 bytes on all three paths. It still needs the owner's yes.
   - NUMBER-BOX-ACCEPTS-OWN-UNIT is cut again. The first cut added 491 bytes to the student and teacher homes. This one takes 54 off each. The full suite has to run again, so it is not ready.
