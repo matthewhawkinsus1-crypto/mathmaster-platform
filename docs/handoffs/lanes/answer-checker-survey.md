@@ -59,6 +59,9 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-22 18:16 UTC: NUMBER-BOX-ACCEPTS-OWN-UNIT is ready for audit.** Full suite 22,086 tests, 0 fail, 2 skipped; three emulator suites pass; first load grows by 0.5 KB, within the baseline.
+  - Live Challenge is on its last shard. The labels patch's gates have started.
+
 - **2026-12-22 18:11 UTC: the unit patch does not overlap the new-courses lane's two grader patches.** I read both, code and notes, and ran all three together. Its note says what each covers.
   - The unit patch and Live Challenge have each passed 3 of 4 shards.
   - The section "For the options-shuffle lane" is below. It corrects one count: the right option is first in 577 boxes, not 551.
