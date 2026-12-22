@@ -17,6 +17,7 @@
  * app's main bundle, Pre-Flight and the checkpoint writer all read. Never
  * import grading mathematics here — that belongs in ../tools/signSolutionAnalyzer.mjs.
  */
+import { ANY_ENTRY } from '../blankWork.mjs';
 import { SHARED, declareTool } from '../toolGraderDefinition.mjs';
 
 export default declareTool({
@@ -33,6 +34,9 @@ export default declareTool({
   //                   the typed stages; rows[i] checks the i-th value
   //                   typed in `candidates`
   contractVersion: 1,
+  // Choosing that nothing qualifies is an answer: `noneSelected` and
+  // `noRealSolution` say so.
+  blank: ANY_ENTRY,
   // SignSolutionAnalyzer.jsx: `questionData.mode || (denominatorFactors?.length
   // ? 'rational' : 'polynomial')`; 'radicalCheck' renders RadicalCheck,
   // 'radicalSolve' renders RadicalSolve, and every other value renders the

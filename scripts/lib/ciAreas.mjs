@@ -309,6 +309,8 @@ export const CI_AREAS = {
     'src/**',
     // The new student view's phone bar at large text (pass3-student-screens-2) and its harness, the switch forced on.
     'tests/browser/newStudentViewBarText.mjs',
+    // Submit on an untouched tool, both student views and the teacher's preview, on the same harness.
+    'tests/browser/blankSubmit.mjs',
     'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
     'functions/shared/**',
     'tests/browser/mathEntryContract*',

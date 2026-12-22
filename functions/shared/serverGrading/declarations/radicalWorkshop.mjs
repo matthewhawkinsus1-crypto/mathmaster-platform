@@ -15,6 +15,7 @@
  * Light by design: imported into the grading manifest. Never import grading
  * mathematics here — that belongs in ../tools/radicalWorkshop.mjs.
  */
+import { ANY_ENTRY } from '../blankWork.mjs';
 import { SHARED, declareTool } from '../toolGraderDefinition.mjs';
 
 // The views RadicalWorkshop.jsx routes to by exact `mode` match; anything else
@@ -29,6 +30,7 @@ export default declareTool({
   //   toExponent  { coefficient, base, numerator, denominator }
   //   toRadical   { coefficient, index, base, power, placement: 'inside'|'outside'|'' }
   contractVersion: 1,
+  blank: ANY_ENTRY,
   defaultMode: 'simplify',
   resolveMode: (question) => (ROUTED_VIEWS.includes(question?.mode) ? question.mode : 'simplify'),
   modes: {

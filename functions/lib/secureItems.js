@@ -344,7 +344,15 @@ async function gradeIssuedItem(storedItem, responsePayload = {}) {
   return gradeItem(readStoredItem(storedItem)?.privateGrading || null, responsePayload);
 }
 
+/** What Corrections says to a response with nothing in it, or null. */
+async function issuedItemBlankMessage(storedItem, responsePayload = {}, graded = null) {
+  const privateGrading = readStoredItem(storedItem)?.privateGrading || null;
+  const raw = privateGrading?.pathToolId ? await rawWorkOf(responsePayload).catch(() => ({ unreadable: true })) : undefined;
+  return mathPath.blankResponseMessage(privateGrading, responsePayload, graded, raw);
+}
+
 module.exports = {
+  issuedItemBlankMessage,
   MAX_RAW_JSON,
   MAX_WORKSPACE_DRAFT_JSON,
   certifyItem,

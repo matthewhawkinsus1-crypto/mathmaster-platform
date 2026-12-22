@@ -10,6 +10,7 @@
  *
  * Light by design. The checks are in ../tools/contextInterpretation.mjs.
  */
+import { ANY_ENTRY } from '../blankWork.mjs';
 import { SHARED, declareTool } from '../toolGraderDefinition.mjs';
 
 const RESPONSE_MODES = ['builder', 'guided', 'open'];
@@ -20,6 +21,7 @@ export default declareTool({
   // openText is a string, or its chunks when longer than the contract's
   // per-string limit (scenarioWork.mjs freeTextWork).
   contractVersion: 1,
+  blank: ANY_ENTRY,
   /*
    * PointMeaningBuilder renders by `responseMode` exactly as
    * normalizeInterpretationConfig reads it: 'builder' | 'guided' | 'open',

@@ -1445,6 +1445,8 @@ exports.gradeChallengeDryRunResponse = onCall(withCallerDistrict("gradeChallenge
   const plan = await mathPath.buildIssuePlan(instantiated.question);
   if (!plan.issuable) throw new HttpsError("failed-precondition", "That question can no longer be securely graded.");
   const grading = await mathPath.gradePathToolResponse(plan.privateGrading, request.data?.responsePayload || {});
+  const blankMessage = await mathPath.blankResponseMessage(plan.privateGrading, request.data?.responsePayload, grading);
+  if (blankMessage) throw new HttpsError("failed-precondition", blankMessage, { reason: "blank-response" });
   if (grading?.rejected) throw new HttpsError("failed-precondition", grading.reason || "The response could not be graded.");
 
   // Shaped like submitLiveChallengeResponse so the round renders identically,
@@ -4095,6 +4097,8 @@ exports.submitLiveChallengeResponse = onCall(withCallerDistrict("submitLiveChall
   const plan = await mathPath.buildIssuePlan(instantiated.question);
   if (!plan.issuable) throw new HttpsError("failed-precondition", LIVE_CHALLENGE_QUESTION_UNAVAILABLE);
   const grading = await mathPath.gradePathToolResponse(plan.privateGrading, request.data?.responsePayload || {});
+  const blankMessage = await mathPath.blankResponseMessage(plan.privateGrading, request.data?.responsePayload, grading);
+  if (blankMessage) throw new HttpsError("failed-precondition", blankMessage, { reason: "blank-response" });
   if (grading?.rejected) throw new HttpsError("failed-precondition", grading.reason || "The response could not be graded.");
 
   let finalPlayer = null;

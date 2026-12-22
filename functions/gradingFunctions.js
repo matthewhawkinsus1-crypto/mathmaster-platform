@@ -891,6 +891,28 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       };
     }
 
+    if (built.blank) {
+      // Nothing was entered (buildIngestedAttempt): the record, the grade and
+      // the tries stay exactly as they are. The receipt lets the device drop
+      // the delivery, so the question opens again.
+      transaction.set(receiptRef, stamp(receiptRef, {
+        studentId,
+        actionId: envelope.actionId,
+        assignmentId,
+        questionIndex: envelope.questionIndex,
+        disposition: dispositions.SUBMISSION_DISPOSITION.PERMANENTLY_INVALID,
+        reason: built.reason,
+        capturedAt: envelope.capturedAt ? new Date(envelope.capturedAt) : null,
+        issuedAt: FieldValue.serverTimestamp(),
+      }, { stored: receiptSnapshot }));
+      return {
+        actionId: envelope.actionId,
+        disposition: dispositions.SUBMISSION_DISPOSITION.PERMANENTLY_INVALID,
+        reason: built.reason,
+        receiptId: receiptRef.id,
+      };
+    }
+
     if (activityRole === "dol" && dolIndices.length) {
       const { dolSectionProjection } = ingestion;
       const authoritativeOverrides =

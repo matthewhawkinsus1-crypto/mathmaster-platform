@@ -250,11 +250,11 @@ export default function EnlargeableFigure({
   );
   // Inside a registry tool, its final action in the rail carries the same
   // words as its button: Submit and its cost, or the host's (RUN-4, D9).
-  const { submitLabel: hostSubmitLabel, submitCost } = useToolRuntimeContext();
+  const { submitLabel: hostSubmitLabel, submitCost, blankSubmit } = useToolRuntimeContext();
   const methodWithheld = useMethodWithheld();
   const toolCapabilities = useMemo(
-    () => relabelToolPrimaryActions(capabilities, { submitLabel: hostSubmitLabel, submitCost }),
-    [capabilities, hostSubmitLabel, submitCost],
+    () => relabelToolPrimaryActions(capabilities, { submitLabel: hostSubmitLabel, submitCost, blankSubmit }),
+    [capabilities, hostSubmitLabel, submitCost, blankSubmit],
   );
   // Reviewing a closed question (TOOL-13 review R2): no tool's own actions in
   // the rail — nothing there can be checked or changed, and a tool's live-looking

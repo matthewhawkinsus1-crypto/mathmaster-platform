@@ -14,6 +14,7 @@ import { SHARED, declareTool } from '../toolGraderDefinition.mjs';
 export default declareTool({
   // Work shape v1: { matches: [{ scenarioId, graphId }] }, sorted by scenario.
   contractVersion: 1,
+  blank: { ignore: ['scenarioId'] },
   // GraphScenarioMatch.jsx has exactly one view and never reads question.mode.
   defaultMode: 'matchBoard',
   resolveMode: () => 'matchBoard',
