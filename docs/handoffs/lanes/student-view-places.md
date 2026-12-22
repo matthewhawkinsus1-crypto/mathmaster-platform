@@ -238,6 +238,15 @@ Tried on 22 December: all their patches (`A11Y-0` to `A11Y-S`, c57558e38, in the
 - **Landing together:** the code goes in without a clash. What clashes: one passage of a browser test, `newStudentViewBarText.mjs`
   (`A11Y-M`; keep its text size and the frame lane's "five places"), and ledger records from `A11Y-B` on. Whichever lands second is cut again.
 
+## With the polish fixes
+
+Their two Test patches (4d7e730f5) were tried on the copy; this slice draws neither part itself, so they need nothing here.
+
+- **`START-TEST-CALM`:** on the new Test Cycle page, at 1366 and 390 wide, "Start Test" is the primary blue and "Secure" the grey label
+  with a lock. Its ledger record for `TestCycleCard.jsx` clashes with slice 6's; the code does not. Whichever lands second is cut again.
+- **`TEST-TOOL-DIRECTIONS-NAMED`:** goes on clean, records too. The button itself was not opened in a Test here.
+- With both on, this driver's `secure` and `leave class` parts pass.
+
 ## Departures from the approved design
 
 - **My Path, Tests, My Rewards and the Test Cycle page keep today's cards.** They are placed, sized and aligned for the frame, not
