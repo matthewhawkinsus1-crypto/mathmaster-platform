@@ -14,7 +14,7 @@ Each has a note saying what it does and what its test covers: `docs/plans/switch
 
 ## What the owner is asked
 
-1. **Merge HONORS-BUILDER-OFF?** Then, **release it?** It stops the one builder that sends a lesson to Google's AI.
+1. **Merge HONORS-BUILDER-OFF?** Then, **release it?** It stops the one builder that sends a lesson to Google's AI. **On the day it is released,** `docs/commercial/subprocessors-and-data-flows.md` must change too: it says Gemini is in use for the Honors repair, and that stops being true.
 2. **Put the Anthropic key in Secret Manager,** by the steps on the key page. Until then PROVIDER-MOVE cannot be turned on.
 3. **Which model?** The two options, in Anthropic's own words, are in `docs/plans/2026-12-22-built-in-ai-design.md`, "Which Anthropic model". An earlier version of this page said the older model keeps nothing by default. The pages do not settle that.
 4. **Turn Anthropic on?** Only after the key test, which also shows the real cost of a lesson and whether it is fast enough.
@@ -39,11 +39,11 @@ Today's list: 62 actions named with no field or example; 8 actions the AI is not
 | Build | 0 | 0 | 0 | no product file changed |
 | First load | within the baseline, no bytes added | the same | the same | the same |
 | Its own faults, planted one at a time | 8 of 8 fail a test | 33 of 33 | 18 of 18 | 11 of 11 |
-| `npm run test:platform` | 22,085 pass, 0 fail, 2 skipped | not finished | in the run of all five | in the run of all five |
+| `npm run test:platform` | 22,085 pass, 0 fail, 2 skipped | 22,099 pass, 0 fail, 2 skipped | in the run of all five | in the run of all five |
 
-**TEST-NETWORK-GUARD,** on `53cb8403c`: tree `1a28bc333bbf`; its own tests 11 of 11; ledger 0; lint 0; no product file changed; 7 of 7 planted faults fail a test. Its full run is the one with all five patches together on `32a5b9bb4`: not finished.
+**TEST-NETWORK-GUARD,** on `53cb8403c`: tree `1a28bc333bbf`; its own tests 11 of 11; ledger 0; lint 0; no product file changed; 7 of 7 planted faults fail a test. Its full run is the one with all five patches together on `32a5b9bb4`: clean (below).
 
-**All five together on `32a5b9bb4`:** ledger 0; full run not finished. The run before it, with the last cut of PROVIDER-MOVE and on `main` `4d3a1e29f`: 22,141 tests, 22,138 pass, 2 skipped, 1 fail, which was the missing service name, since put right. The 140 test files that name a changed file were run first: 1,530 tests, one failure, since fixed (below).
+**All five together on `32a5b9bb4`:** ledger 0; full run 22,149 tests, 22,147 pass, 0 fail, 2 skipped (the two that need the Classroom emulator). The run before it, with the last cut of PROVIDER-MOVE and on `main` `4d3a1e29f`: 22,141 tests, 22,138 pass, 2 skipped, 1 fail, which was the missing service name, since put right. The 140 test files that name a changed file were run first: 1,530 tests, one failure, since fixed (below).
 
 sha256:
 
