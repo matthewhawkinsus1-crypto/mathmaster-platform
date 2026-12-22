@@ -1,7 +1,7 @@
 From 9745651b87db7dfe0da664b38c3c9f0cbb7909f7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:29:17 +0000
-Subject: [PATCH 01/31] The calculator's number keys sit as a keypad
+Subject: [PATCH 01/33] The calculator's number keys sit as a keypad
 
 The drawer draws four keys to a row; seven function keys above the numbers
 slipped every key after them one place. The scientific calculator's exponent
@@ -319,7 +319,7 @@ index d7a4a871e..adf0fbd00 100644
 From 951ee24cf482ea0ed06c02dd90384eb8247e0554 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:29:36 +0000
-Subject: [PATCH 02/31] Ledger: the calculator's key order, box a
+Subject: [PATCH 02/33] Ledger: the calculator's key order, box a
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
 ---
@@ -345,7 +345,7 @@ index 000000000..d84ad2bbf
 From f4e55334e488f49f3b6ae84a867e97138d439065 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:51:17 +0000
-Subject: [PATCH 03/31] "Open full student record" opens that student's record
+Subject: [PATCH 03/33] "Open full student record" opens that student's record
 
 The button closed the student's panel, went to Students and stopped there.
 Students is told whose record to open. The teacher workspace holds the ask,
@@ -711,7 +711,7 @@ index adf0fbd00..3eff7c6af 100644
 From bcc03f3c9623b6f4d07e79b1114b4c09c2d7dca5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:51:18 +0000
-Subject: [PATCH 04/31] Ledger: "Open full student record", box a
+Subject: [PATCH 04/33] Ledger: "Open full student record", box a
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
 ---
@@ -765,7 +765,7 @@ index 000000000..f65332786
 From a75db5a8e50e7ef54a63afc06867e17eb02e04fa Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:29:38 +0000
-Subject: [PATCH 05/31] The sample names in the boxes are made up
+Subject: [PATCH 05/33] The sample names in the boxes are made up
 
 Four forms showed a real-looking person's name as their grey example. They
 now show made-up ones, and an address that no one can own. A test reads
@@ -929,7 +929,7 @@ index 000000000..2965b9341
 From c431640b1947b9394e5e15b1f2c8e7ef6f53144d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:29:38 +0000
-Subject: [PATCH 06/31] Ledger: the sample names, box a
+Subject: [PATCH 06/33] Ledger: the sample names, box a
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
 ---
@@ -986,7 +986,7 @@ index 000000000..fd16974a1
 From 0ded5e31b802409d546e71ceea2f9521d2923695 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:53:05 +0000
-Subject: [PATCH 07/31] The support evidence report prints
+Subject: [PATCH 07/33] The support evidence report prints
 
 The rule that hides the rest of a printed page outweighed the one that
 shows the report, so it printed white pages. The report's rule now weighs
@@ -1230,7 +1230,7 @@ index 696270af0..932b9be8e 100644
 From a06d3a142c409a9ced0bb0d0edef9ee80f314e28 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:53:06 +0000
-Subject: [PATCH 08/31] Ledger: the support evidence report prints, box a
+Subject: [PATCH 08/33] Ledger: the support evidence report prints, box a
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
 ---
@@ -1254,7 +1254,7 @@ index 000000000..62d6705a9
 From 4aa99d5cb4d47cbd3e9f79849e6e2574fbf181cf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:57:24 +0000
-Subject: [PATCH 09/31] The STAAR question menu opens over the question
+Subject: [PATCH 09/33] The STAAR question menu opens over the question
 
 On a laptop the task card, pinned at a higher layer than the question's
 header, covered Strikethrough and Notepad in the header's menu and took
@@ -1351,7 +1351,7 @@ index 601465f12..429dcb1b8 100644
 From 5dc1e978c536e0ab660dc125d9d7866151aadb23 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:57:25 +0000
-Subject: [PATCH 10/31] Ledger: The STAAR question menu opens over the
+Subject: [PATCH 10/33] Ledger: The STAAR question menu opens over the
  question, box a
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
@@ -1376,7 +1376,7 @@ index 000000000..b3cc908f1
 From 2d762fe5569b7a979e55246b03ace12e16345e78 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:01:38 +0000
-Subject: [PATCH 11/31] The timed-section pop-ups close as the student arrives
+Subject: [PATCH 11/33] The timed-section pop-ups close as the student arrives
 
 "Warm-Up is active" and "Exit ticket is open" were raised on Home and
 stayed ten seconds, so pressing Start carried them over the question. Each
@@ -1627,7 +1627,7 @@ index a354cb455..81f6169e9 100644
 From f362d4bd7fdd62678c119211a392c05dd1a33b05 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:01:39 +0000
-Subject: [PATCH 12/31] Ledger: The timed-section pop-ups close on arrival, box
+Subject: [PATCH 12/33] Ledger: The timed-section pop-ups close on arrival, box
  a
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
@@ -1674,7 +1674,7 @@ index 000000000..aee889ba0
 From 4ceca9c57a630a7e7c883c13fe97637cf49df1e9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:04:12 +0000
-Subject: [PATCH 13/31] The review says when questions come in different
+Subject: [PATCH 13/33] The review says when questions come in different
  versions
 
 The preview compared only difficulty and depth, so a section set to
@@ -1899,7 +1899,7 @@ index a9ec433f0..8e0edcfdd 100644
 From 145bf70a8d552f18fe7bd0f98a42dd627b17733f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:04:13 +0000
-Subject: [PATCH 14/31] Ledger: The review says when questions come in
+Subject: [PATCH 14/33] Ledger: The review says when questions come in
  different versions, box a
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
@@ -1941,7 +1941,7 @@ index 000000000..16a4934e7
 From b88f13866e731dc7038575ccce5da1545c691d4b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:23:50 +0000
-Subject: [PATCH 15/31] The Warm-Up band no longer covers the navigator
+Subject: [PATCH 15/33] The Warm-Up band no longer covers the navigator
 
 In an open assignment the band is now a row of the pinned stack, like the
 pack-up line, so the navigator sits below it. On the Warm-Up itself it is
@@ -2312,7 +2312,7 @@ index ebeb82e1e..c79c64a07 100644
 From 4621953a28927a3ea662955ea1536963f3cc9a16 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:23:50 +0000
-Subject: [PATCH 16/31] Ledger: The Warm-Up band no longer covers the
+Subject: [PATCH 16/33] Ledger: The Warm-Up band no longer covers the
  navigator, box a
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
@@ -2381,7 +2381,7 @@ index 000000000..8bf6d9ef6
 From 6a0488a0cb20c83ef5a85b71991ff567488591ab Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:32:16 +0000
-Subject: [PATCH 17/31] The pinned task card and work bar have clean edges
+Subject: [PATCH 17/33] The pinned task card and work bar have clean edges
 
 Both were narrower than the work and partly see-through, so half-cut words
 showed beside and behind them. Each is now a solid strip as wide as the
@@ -2576,7 +2576,7 @@ index 432691423..bc49d6078 100644
 From 68bda18ca6d7ac7e857e6a811057391b9f2358a6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:32:16 +0000
-Subject: [PATCH 18/31] Ledger: The pinned task card and work bar have clean
+Subject: [PATCH 18/33] Ledger: The pinned task card and work bar have clean
  edges, box a
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
@@ -2619,7 +2619,7 @@ index 000000000..21e163e21
 From 697b655fd362696d74b4ab1b68e90077cd4ca6b3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 18:20:57 +0000
-Subject: [PATCH 19/31] Start Test wears the primary colour, and Secure is a
+Subject: [PATCH 19/33] Start Test wears the primary colour, and Secure is a
  plain label
 
 Both were red, which reads as an error. The confirm step before a Test is
@@ -2774,7 +2774,7 @@ index 4ac9bbb61..e71a2da6a 100644
 From 77c4c6fd319910c945aeac279fe4d4c9c03be8b0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 18:20:57 +0000
-Subject: [PATCH 20/31] Ledger: Start Test wears the primary colour, and Secure
+Subject: [PATCH 20/33] Ledger: Start Test wears the primary colour, and Secure
  is a plain label, box a
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
@@ -2802,7 +2802,7 @@ index 000000000..d5c1b280a
 From b5c31aa9764ad28f1dd6e4318cce813ebe2b6a44 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:46:21 +0000
-Subject: [PATCH 21/31] The account error page's title can be read
+Subject: [PATCH 21/33] The account error page's title can be read
 
 Its two lines were printed over each other: the page's h1 is 56px type with
 a 26px line. It has its own size and line height now, and its button stands
@@ -2912,7 +2912,7 @@ index eb774dd4c..f15565965 100644
 From b468fc7706e643facf674ee130b01a0e20c1ef7c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:46:21 +0000
-Subject: [PATCH 22/31] Ledger: The account error page's title can be read, box
+Subject: [PATCH 22/33] Ledger: The account error page's title can be read, box
  a
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
@@ -2938,7 +2938,7 @@ index 000000000..e2af64165
 From 7f3bd39c0d1c0f047dd241c878d886aa3a35c5fa Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:56:00 +0000
-Subject: [PATCH 23/31] Create and Assign speaks to a teacher
+Subject: [PATCH 23/33] Create and Assign speaks to a teacher
 
 Its sentences were for a programmer, two of its steps were numbered twice,
 and a first try with ordinary writing got a JSON error. Buttons keep their
@@ -3363,7 +3363,7 @@ index 5dda03df8..4f8934346 100644
 From 834a4fbecf5e6b7245d968b82db8d0f3edf6a2db Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:56:01 +0000
-Subject: [PATCH 24/31] Ledger: Create and Assign speaks to a teacher, box a
+Subject: [PATCH 24/33] Ledger: Create and Assign speaks to a teacher, box a
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
 ---
@@ -3436,7 +3436,7 @@ index 000000000..d1a1fdf1a
 From d9ebdd024f6482078e63ed1c72fa5b668b068e37 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 18:08:59 +0000
-Subject: [PATCH 25/31] In a secure Test, "Notes" is called "How to use this
+Subject: [PATCH 25/33] In a secure Test, "Notes" is called "How to use this
  tool"
 
 There the button holds only the answer tool's own steps, never a lesson's
@@ -3568,7 +3568,7 @@ index e468de3e4..31b3b8491 100644
 From 1de6a659f8f8596c449f5f9dd63b54969809c18a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 18:09:00 +0000
-Subject: [PATCH 26/31] Ledger: In a secure Test, "Notes" is called "How to use
+Subject: [PATCH 26/33] Ledger: In a secure Test, "Notes" is called "How to use
  this tool", box a
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
@@ -3611,7 +3611,7 @@ index 000000000..5eecaf55a
 From b32191b282f60f958b1493de65db971b4a8d16b0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 18:14:30 +0000
-Subject: [PATCH 27/31] The Google Classroom page counts its steps in order
+Subject: [PATCH 27/33] The Google Classroom page counts its steps in order
 
 Before connecting, it showed step 1 and step 8. The list of grades sent is
 always there and is not a step, so it has no number, and the page no longer
@@ -3968,7 +3968,7 @@ index 4f8934346..fe0a20b55 100644
 From b4c53978c8bec41bb8b1503b7afd53afe4ffa866 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 18:14:31 +0000
-Subject: [PATCH 28/31] Ledger: The Google Classroom page counts its steps in
+Subject: [PATCH 28/33] Ledger: The Google Classroom page counts its steps in
  order, box a
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
@@ -4010,7 +4010,7 @@ index 3db77b2cb..805e48045 100644
 From 6e22317e2087cd59f2f57f136c57f09a0aa896c6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 18:20:38 +0000
-Subject: [PATCH 29/31] Grade export opens the grade files where nothing syncs
+Subject: [PATCH 29/33] Grade export opens the grade files where nothing syncs
 
 In the new teacher view it fell back to the Sync page, which a district with
 no TEAMS link does not have, so no grade file could be downloaded.
@@ -4201,7 +4201,7 @@ index fe0a20b55..2ebf64665 100644
 From 97124648be92b0cb01c637a25c7b5819b667c5fa Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 18:20:39 +0000
-Subject: [PATCH 30/31] Ledger: Grade export opens the grade files in a
+Subject: [PATCH 30/33] Ledger: Grade export opens the grade files in a
  district with no TEAMS link, box a
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
@@ -4229,7 +4229,7 @@ index 33a9f8509..e8004cf21 100644
 From e37931db115d1a20010426455c1c06535352ed52 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 19:04:56 +0000
-Subject: [PATCH 31/31] Ledger: the combined records in key order
+Subject: [PATCH 31/33] Ledger: the combined records in key order
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
 ---
@@ -4281,6 +4281,127 @@ index e8004cf21..5b70ca91c 100644
  {"key":"a71d49343542a32d","at":"+914","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
 -{"key":"a079ec6675d494d4","at":"+1582,2","box":"a","what":"Grade export opens the grade files in a district with no TEAMS link, for the owner's yes (notes/grade-export-without-teams.md)"},
  {"key":"ad007e619c4e4fe8","at":"+42","box":"a","what":"Grade export opens the grade files in a district with no TEAMS link, for the owner's yes (notes/grade-export-without-teams.md)"}
+ ]
+-- 
+2.43.0
+
+
+From cd33072decca46b31c3aaf913508056075d9434d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 20:02:41 +0000
+Subject: [PATCH 32/33] Create and Assign: an assignment with curled quotes is
+ not called ordinary writing
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ src/AssignmentIntakeBase.jsx                         | 12 +++++++-----
+ .../teacherWorkflow/createAndAssignWordsJourneys.mjs |  6 ++++++
+ 2 files changed, 13 insertions(+), 5 deletions(-)
+
+diff --git a/src/AssignmentIntakeBase.jsx b/src/AssignmentIntakeBase.jsx
+index 6d6502d86..2ae53a607 100644
+--- a/src/AssignmentIntakeBase.jsx
++++ b/src/AssignmentIntakeBase.jsx
+@@ -199,9 +199,11 @@ export default function AssignmentIntake({
+ 
+   const acceptJson = async (text, sourceName) => {
+     clearFailure();
+-    // A lesson's own words, pasted where an AI's finished assignment goes. Every
+-    // finished one names its fields ("title":), so this never turns one away.
+-    if (!/"\s*:/.test(text)) {
++    // A lesson's own words, pasted where an AI's finished assignment goes. Only
++    // text with neither a brace nor a named field ("title":) is called that. Any
++    // other goes to the reader, an assignment a word processor gave curly quotes
++    // or one that lost its beginning included.
++    if (!/\{|"\s*:/.test(text)) {
+       setFailure({ sourceName, rawJson: text, errors: [], warnings: [], sourceSchemaVersion: null, compilerDefect: false, plainText: true });
+       return;
+     }
+@@ -237,7 +239,7 @@ export default function AssignmentIntake({
+           rawJson: text,
+           errors: result?.errors?.length ? result.errors : ['MathMaster could not read this assignment.'],
+           warnings: result?.warnings || [],
+-          sourceSchemaVersion: result?.sourceSchemaVersion || (/"schemaVersion"\s*:\s*5\b/.test(String(text || '')) ? 5 : null),
++          sourceSchemaVersion: result?.sourceSchemaVersion || (/["“”]schemaVersion["“”]\s*:\s*5\b/.test(String(text || '')) ? 5 : null),
+           compilerDefect: result?.compilerDefect === true,
+         });
+       }
+@@ -247,7 +249,7 @@ export default function AssignmentIntake({
+         rawJson: text,
+         errors: [error.message],
+         warnings: [],
+-        sourceSchemaVersion: /"schemaVersion"\s*:\s*5\b/.test(String(text || '')) ? 5 : null,
++        sourceSchemaVersion: /["“”]schemaVersion["“”]\s*:\s*5\b/.test(String(text || '')) ? 5 : null,
+         compilerDefect: false,
+       });
+     } finally {
+diff --git a/tests/browser/teacherWorkflow/createAndAssignWordsJourneys.mjs b/tests/browser/teacherWorkflow/createAndAssignWordsJourneys.mjs
+index ee6865448..4c6e761db 100644
+--- a/tests/browser/teacherWorkflow/createAndAssignWordsJourneys.mjs
++++ b/tests/browser/teacherWorkflow/createAndAssignWordsJourneys.mjs
+@@ -91,6 +91,12 @@ for (const device of [{ name: 'laptop', width: 1366, height: 768 }, { name: 'pho
+   await paste.click();
+   await panel.getByRole('button', { name: /Copy AI Fix Request/ }).waitFor({ timeout: 20000 });
+   check(/missing or cannot be read/.test(await panel.innerText()), `${device.name}: a damaged assignment says so and offers the request that fixes it`);
++  // A finished assignment that went through a word processor: curly quotes, and no straight one before a colon.
++  await panel.getByRole('button', { name: /Copy AI Fix Request/ }).waitFor();
++  await creator.locator('input[type="file"]').first().setInputFiles({ name: 'curly.json', mimeType: 'application/json', buffer: Buffer.from('{“schemaVersion”: 5, “title”: “Slope”, “sections”: []}') });
++  await panel.filter({ hasText: 'curly.json' }).waitFor({ timeout: 20000 });
++  const curly = await panel.innerText();
++  check(!/ordinary writing|older format/.test(curly) && /missing or cannot be read/.test(curly) && await panel.getByRole('button', { name: /Copy AI Fix Request/ }).count() === 1, `${device.name}: an assignment whose quotes were curled is not called ordinary writing`, curly);
+   await creator.locator('input[type="file"]').first().setInputFiles({ name: 'lesson.docx', mimeType: 'application/octet-stream', buffer: Buffer.from('x') });
+   check(/That is not an assignment file/.test(await notice()), `${device.name}: another kind of file is named for what it is not`);
+   await context.close();
+-- 
+2.43.0
+
+
+From 35dad6d37201e1bed5870ec831198f5d9d8072df Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 20:02:47 +0000
+Subject: [PATCH 33/33] Ledger: Create and Assign speaks to a teacher, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../src/AssignmentIntakeBase.jsx.json         | 28 ++++++++++---------
+ 1 file changed, 15 insertions(+), 13 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/AssignmentIntakeBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentIntakeBase.jsx.json
+index f318cbb96..86c7f3f5f 100644
+--- a/docs/plans/switch-ledger/src/AssignmentIntakeBase.jsx.json
++++ b/docs/plans/switch-ledger/src/AssignmentIntakeBase.jsx.json
+@@ -1,17 +1,19 @@
+ [
+-{"key":"126901f27bd740f1","at":"+678","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
+-{"key":"1b3405abaeed49da","at":"+568,2","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"126901f27bd740f1","at":"+680","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"1b3405abaeed49da","at":"+570,2","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
+ {"key":"1c5c087c5fe4006f","at":"+84","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
+-{"key":"3a36b96cd18e9677","at":"+621","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
+-{"key":"4ff0ec793fd3dfbd","at":"+343","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"3a36b96cd18e9677","at":"+623","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"4ff0ec793fd3dfbd","at":"+345","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
+ {"key":"72f6b1613790c812","at":"+87","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
+-{"key":"7b948634338b37b5","at":"+346,2","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
+-{"key":"abb59290cc687dcf","at":"+623,3","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
+-{"key":"b21e1df1144b2105","at":"+656","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
+-{"key":"bf9a7d448c372773","at":"+263,3","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
+-{"key":"c07856cc20a7b39f","at":"+202,6","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
+-{"key":"c5b560ee852edff2","at":"+685,5","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
+-{"key":"e01beb4218133eaf","at":"+676","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
+-{"key":"e73b30bce9944782","at":"+680,4","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
+-{"key":"f4bd55017e6ccfc0","at":"+272","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"}
++{"key":"7b948634338b37b5","at":"+348,2","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"a47b7b6ca91b4d2d","at":"+252","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"abb59290cc687dcf","at":"+625,3","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"b21e1df1144b2105","at":"+658","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"bf9a7d448c372773","at":"+265,3","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"c5b560ee852edff2","at":"+687,5","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"c9373823efdab4da","at":"+202,8","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"e01beb4218133eaf","at":"+678","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"e73b30bce9944782","at":"+682,4","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"f46ea4a861c25d3b","at":"+242","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"f4bd55017e6ccfc0","at":"+274","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"}
  ]
 -- 
 2.43.0

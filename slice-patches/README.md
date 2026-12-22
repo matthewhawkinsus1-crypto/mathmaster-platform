@@ -31,11 +31,11 @@
 | `PINNED-BARS-CLEAN-EDGES` | `26cca1babb41d1a4efdcb211e99a588a4eb92fe7b273113b6d14152510d4a8a6` | `4430bee1ea069ec3884d95b11d72efec607fe0a0` |
 | `START-TEST-CALM` | `a2151dfda1f32bbc5a533b1807c407d8db39406691b82787c5f40b3a74077877` | `398f055f2ef5c2035ec27aea42d9434bf6267352` |
 | `ACCOUNT-ERROR-TITLE` | `34be0e5cd299febb24a6477e657c005fd40721379c8d7c82540090b031d19e6b` | `dd86f9ccc08600ac8bcda4923ee42d2d44ecf1a9` |
-| `CREATE-AND-ASSIGN-PLAIN-WORDS` | `a7e5c411207d329f18db83edf5c5b7c14f00874b4c88b8c9204082098d66db59` | `6e578981cd0b57ad429cb82568a8c94c6a581569` |
+| `CREATE-AND-ASSIGN-PLAIN-WORDS` | `20dfc5f45386bc7eff798fbda2c99cb25f1319c11cf4490874fddd9cdaa665bd` | `e41aad7a839217532407b770b3e71af401982a9e` |
 | `TEST-TOOL-DIRECTIONS-NAMED` | `ffff51ce74b3c9ffaa36fef6f31f5201209086f42d7503cc0072e5c0977857e6` | `384b6da61f2c20351398dbf7896a3a66e41ce285` |
 | `CLASSROOM-STEPS-IN-ORDER` | `85f34bfe8d4b6cccb66fa2b3b4fb5d9e6430a40643674d425143820f9aa783c2` | `1650c9c1e3871337e4f2fe96423c5a44e047ba4c` |
 | `GRADE-EXPORT-WITHOUT-TEAMS` | `fbcb7b50a0db5bbaa7a208e6fdfecda6e1dc66191f95bfb6313a1c77a21f08fa` | `718cddb8290e695fa67f656f0a2d95aa2bfe6e5c` |
-| `COMBINED-FIFTEEN` | `17890b38f21ec7037b764aae7520f0695f4ba9de4038778b5e9c0ffb04e3814e` | `793299b273bd4152e3b5432f35ca6e36f21964cf` |
+| `COMBINED-FIFTEEN` | `26f58cb609102d6d301ba8094f3441281719b777b16a6166374fc3f2a9f56ac0` | `2148f5027191de687125e9c975ccf12b3329bf43` |
 
 **OPEN-FULL-STUDENT-RECORD is a new cut.** It replaces the one audit eight passed (`44cb712c…`), so it needs a second look. The new cut adds nothing to what a student downloads: which record to open is held by the teacher's screens, no longer by App.
 
@@ -51,7 +51,7 @@ Run on the tree of all fifteen together:
 | The one failure | The lines of three ledger records were out of order in the combined series. Now in order, and `switchLedger.test.mjs` passes. No product file changed after the full run. Each patch alone passes that test too |
 | Lint, build, switch ledger | Clean; built; exit 0 |
 | First-load check | Within the baseline |
-| Browser checks | Each one in the table below passes. `workViewOpenerCover.mjs`, a neighbour, is being run again: the first run was disturbed and proves nothing |
+| Browser checks | Each one in the table below passes. `workViewOpenerCover.mjs`, a neighbour, passes on the combined tree. `secureExamNavigation.mjs` has 33 findings there. 31 are web fonts this container blocks. The other two are its backtrack journey, which stops at the same place on main |
 
 Every browser check named below failed on the old code.
 

@@ -1,6 +1,6 @@
-From 0ef79475c242b528e1a2c14a244b6b6b467730c5 Mon Sep 17 00:00:00 2001
+From be195f53cb8621c19d192dedd8a394d0440aecda Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 17:56:00 +0000
+Date: Tue, 22 Dec 2026 20:02:24 +0000
 Subject: [PATCH 1/2] Create and Assign speaks to a teacher
 
 Its sentences were for a programmer, two of its steps were numbered twice,
@@ -12,15 +12,15 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  .../workflows/student-teacher-journeys.yml    |   5 +
  .../notes/create-and-assign-plain-words.md    |  11 ++
  src/AssignmentIntake.jsx                      |   6 +-
- src/AssignmentIntakeBase.jsx                  |  58 +++++-----
+ src/AssignmentIntakeBase.jsx                  |  64 ++++++-----
  src/app/teacher/assignmentsTabView.jsx        |   2 +-
  .../teacher/assignmentCreatorPlan.js          |   2 +-
- .../createAndAssignWordsJourneys.mjs          | 100 ++++++++++++++++++
+ .../createAndAssignWordsJourneys.mjs          | 106 ++++++++++++++++++
  tests/platform/assignmentCreatorPlan.test.mjs |   2 +-
  .../assignmentCreatorUiWiring.test.mjs        |   8 +-
  .../assignmentV5AuthoringBoundary.test.mjs    |   3 +-
  .../platform/pass3BrowserDriversInCi.test.mjs |   2 +
- 11 files changed, 162 insertions(+), 37 deletions(-)
+ 11 files changed, 172 insertions(+), 39 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/create-and-assign-plain-words.md
  create mode 100644 tests/browser/teacherWorkflow/createAndAssignWordsJourneys.mjs
 
@@ -89,7 +89,7 @@ index 5faf886d4..837f6ed2f 100644
            </div>
            {!loadingDrafts && draftSummary.count > 0 && (
 diff --git a/src/AssignmentIntakeBase.jsx b/src/AssignmentIntakeBase.jsx
-index c8d1b56c1..6d6502d86 100644
+index c8d1b56c1..2ae53a607 100644
 --- a/src/AssignmentIntakeBase.jsx
 +++ b/src/AssignmentIntakeBase.jsx
 @@ -81,10 +81,10 @@ const CREATOR_STEPS = Object.freeze([
@@ -105,20 +105,40 @@ index c8d1b56c1..6d6502d86 100644
    return text;
  };
  
-@@ -199,6 +199,12 @@ export default function AssignmentIntake({
+@@ -199,6 +199,14 @@ export default function AssignmentIntake({
  
    const acceptJson = async (text, sourceName) => {
      clearFailure();
-+    // A lesson's own words, pasted where an AI's finished assignment goes. Every
-+    // finished one names its fields ("title":), so this never turns one away.
-+    if (!/"\s*:/.test(text)) {
++    // A lesson's own words, pasted where an AI's finished assignment goes. Only
++    // text with neither a brace nor a named field ("title":) is called that. Any
++    // other goes to the reader, an assignment a word processor gave curly quotes
++    // or one that lost its beginning included.
++    if (!/\{|"\s*:/.test(text)) {
 +      setFailure({ sourceName, rawJson: text, errors: [], warnings: [], sourceSchemaVersion: null, compilerDefect: false, plainText: true });
 +      return;
 +    }
      setBusy(true);
      try {
        const result = await onJsonReady({ text, sourceName });
-@@ -254,14 +260,16 @@ export default function AssignmentIntake({
+@@ -231,7 +239,7 @@ export default function AssignmentIntake({
+           rawJson: text,
+           errors: result?.errors?.length ? result.errors : ['MathMaster could not read this assignment.'],
+           warnings: result?.warnings || [],
+-          sourceSchemaVersion: result?.sourceSchemaVersion || (/"schemaVersion"\s*:\s*5\b/.test(String(text || '')) ? 5 : null),
++          sourceSchemaVersion: result?.sourceSchemaVersion || (/["“”]schemaVersion["“”]\s*:\s*5\b/.test(String(text || '')) ? 5 : null),
+           compilerDefect: result?.compilerDefect === true,
+         });
+       }
+@@ -241,7 +249,7 @@ export default function AssignmentIntake({
+         rawJson: text,
+         errors: [error.message],
+         warnings: [],
+-        sourceSchemaVersion: /"schemaVersion"\s*:\s*5\b/.test(String(text || '')) ? 5 : null,
++        sourceSchemaVersion: /["“”]schemaVersion["“”]\s*:\s*5\b/.test(String(text || '')) ? 5 : null,
+         compilerDefect: false,
+       });
+     } finally {
+@@ -254,14 +262,16 @@ export default function AssignmentIntake({
        const text = await readClipboardText();
        await acceptJson(text, 'Pasted from clipboard');
      } catch (error) {
@@ -137,7 +157,7 @@ index c8d1b56c1..6d6502d86 100644
        if (file.size > 5 * 1024 * 1024) throw new Error('That file is larger than 5 MB.');
        const text = await file.text();
        await acceptJson(text, file.name);
-@@ -332,15 +340,11 @@ export default function AssignmentIntake({
+@@ -332,15 +342,11 @@ export default function AssignmentIntake({
            {stepBadge(1)}
            <div style={{ flex: 1, minWidth: 0 }}>
              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 4 }}>
@@ -156,7 +176,7 @@ index c8d1b56c1..6d6502d86 100644
              </p>
  
              <div style={{
-@@ -561,8 +565,8 @@ export default function AssignmentIntake({
+@@ -561,8 +567,8 @@ export default function AssignmentIntake({
                <div style={{ border: '1px solid var(--mm-border)', borderRadius: 11, padding: 12, background: 'var(--mm-surface-sunken)' }}>
                  <div style={{ fontWeight: 900, color: 'var(--mm-success-text)', marginBottom: 5 }}>Honors + CCMR</div>
                  <div style={{ color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
@@ -167,7 +187,7 @@ index c8d1b56c1..6d6502d86 100644
                  </div>
                </div>
              </div>
-@@ -614,11 +618,11 @@ export default function AssignmentIntake({
+@@ -614,11 +620,11 @@ export default function AssignmentIntake({
          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
            {stepBadge(4)}
            <div style={{ flex: 1, minWidth: 0 }}>
@@ -183,7 +203,7 @@ index c8d1b56c1..6d6502d86 100644
              </p>
  
              <div
-@@ -649,7 +653,7 @@ export default function AssignmentIntake({
+@@ -649,7 +655,7 @@ export default function AssignmentIntake({
                  onChange={(event) => { handleFile(event.target.files?.[0]); event.target.value = ''; }}
                  style={{ display: 'none' }}
                />
@@ -192,7 +212,7 @@ index c8d1b56c1..6d6502d86 100644
              </div>
            </div>
          </div>
-@@ -669,16 +673,20 @@ export default function AssignmentIntake({
+@@ -669,16 +675,20 @@ export default function AssignmentIntake({
            </h3>
            <p style={{ margin: '0 0 10px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55 }}>
              {failure.salvaged
@@ -248,10 +268,10 @@ index 83394228d..73d184e72 100644
      throw new Error('Turn on at least one assignment section.');
 diff --git a/tests/browser/teacherWorkflow/createAndAssignWordsJourneys.mjs b/tests/browser/teacherWorkflow/createAndAssignWordsJourneys.mjs
 new file mode 100644
-index 000000000..ee6865448
+index 000000000..4c6e761db
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/createAndAssignWordsJourneys.mjs
-@@ -0,0 +1,100 @@
+@@ -0,0 +1,106 @@
 +// CREATE AND ASSIGN, IN A TEACHER'S WORDS.
 +//
 +//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
@@ -345,6 +365,12 @@ index 000000000..ee6865448
 +  await paste.click();
 +  await panel.getByRole('button', { name: /Copy AI Fix Request/ }).waitFor({ timeout: 20000 });
 +  check(/missing or cannot be read/.test(await panel.innerText()), `${device.name}: a damaged assignment says so and offers the request that fixes it`);
++  // A finished assignment that went through a word processor: curly quotes, and no straight one before a colon.
++  await panel.getByRole('button', { name: /Copy AI Fix Request/ }).waitFor();
++  await creator.locator('input[type="file"]').first().setInputFiles({ name: 'curly.json', mimeType: 'application/json', buffer: Buffer.from('{“schemaVersion”: 5, “title”: “Slope”, “sections”: []}') });
++  await panel.filter({ hasText: 'curly.json' }).waitFor({ timeout: 20000 });
++  const curly = await panel.innerText();
++  check(!/ordinary writing|older format/.test(curly) && /missing or cannot be read/.test(curly) && await panel.getByRole('button', { name: /Copy AI Fix Request/ }).count() === 1, `${device.name}: an assignment whose quotes were curled is not called ordinary writing`, curly);
 +  await creator.locator('input[type="file"]').first().setInputFiles({ name: 'lesson.docx', mimeType: 'application/octet-stream', buffer: Buffer.from('x') });
 +  check(/That is not an assignment file/.test(await notice()), `${device.name}: another kind of file is named for what it is not`);
 +  await context.close();
@@ -423,18 +449,18 @@ index d7a4a871e..2f3f003af 100644
 2.43.0
 
 
-From c1c95f36c8ac45b397159f57454900712c8c5adc Mon Sep 17 00:00:00 2001
+From 24842636596cdf5808e59758bdcea1d0791a8a30 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 17:56:01 +0000
+Date: Tue, 22 Dec 2026 20:02:25 +0000
 Subject: [PATCH 2/2] Ledger: Create and Assign speaks to a teacher, box a
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
 ---
- .../switch-ledger/src/AssignmentIntake.jsx.json |  5 +++++
- .../src/AssignmentIntakeBase.jsx.json           | 17 +++++++++++++++++
- .../src/app/teacher/assignmentsTabView.jsx.json |  3 +++
- .../teacher/assignmentCreatorPlan.js.json       |  3 +++
- 4 files changed, 28 insertions(+)
+ .../src/AssignmentIntake.jsx.json             |  5 +++++
+ .../src/AssignmentIntakeBase.jsx.json         | 19 +++++++++++++++++++
+ .../app/teacher/assignmentsTabView.jsx.json   |  3 +++
+ .../teacher/assignmentCreatorPlan.js.json     |  3 +++
+ 4 files changed, 30 insertions(+)
  create mode 100644 docs/plans/switch-ledger/src/AssignmentIntake.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/AssignmentIntakeBase.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
@@ -453,26 +479,28 @@ index 000000000..5ec9d80df
 +]
 diff --git a/docs/plans/switch-ledger/src/AssignmentIntakeBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentIntakeBase.jsx.json
 new file mode 100644
-index 000000000..f318cbb96
+index 000000000..86c7f3f5f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/AssignmentIntakeBase.jsx.json
-@@ -0,0 +1,17 @@
+@@ -0,0 +1,19 @@
 +[
-+{"key":"126901f27bd740f1","at":"+678","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
-+{"key":"1b3405abaeed49da","at":"+568,2","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"126901f27bd740f1","at":"+680","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"1b3405abaeed49da","at":"+570,2","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
 +{"key":"1c5c087c5fe4006f","at":"+84","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
-+{"key":"3a36b96cd18e9677","at":"+621","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
-+{"key":"4ff0ec793fd3dfbd","at":"+343","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"3a36b96cd18e9677","at":"+623","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"4ff0ec793fd3dfbd","at":"+345","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
 +{"key":"72f6b1613790c812","at":"+87","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
-+{"key":"7b948634338b37b5","at":"+346,2","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
-+{"key":"abb59290cc687dcf","at":"+623,3","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
-+{"key":"b21e1df1144b2105","at":"+656","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
-+{"key":"bf9a7d448c372773","at":"+263,3","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
-+{"key":"c07856cc20a7b39f","at":"+202,6","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
-+{"key":"c5b560ee852edff2","at":"+685,5","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
-+{"key":"e01beb4218133eaf","at":"+676","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
-+{"key":"e73b30bce9944782","at":"+680,4","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
-+{"key":"f4bd55017e6ccfc0","at":"+272","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"}
++{"key":"7b948634338b37b5","at":"+348,2","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"a47b7b6ca91b4d2d","at":"+252","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"abb59290cc687dcf","at":"+625,3","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"b21e1df1144b2105","at":"+658","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"bf9a7d448c372773","at":"+265,3","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"c5b560ee852edff2","at":"+687,5","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"c9373823efdab4da","at":"+202,8","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"e01beb4218133eaf","at":"+678","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"e73b30bce9944782","at":"+682,4","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"f46ea4a861c25d3b","at":"+242","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"f4bd55017e6ccfc0","at":"+274","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
 new file mode 100644
