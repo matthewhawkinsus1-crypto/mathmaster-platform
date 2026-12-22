@@ -208,3 +208,8 @@ assigned) has a closed list of each question's TEKS, first in its Check step,
 and names the TEKS beside the question previewed. Stored ones only; a question
 with none says so. New view only: with it off the review draws as before, and
 the built files of the two trees differ in the review alone.
+
+## Patch 23: no animation where none is wanted
+
+"Opening…" (patch 16) waits half a second before it shows, by an animation.
+With less motion asked for in the system's settings it shows at once.
