@@ -43,19 +43,22 @@ const fakeLocks = () => {
   };
 };
 const rows = (...entries) => entries.map(([playerKey, rank, score, streak = 0]) => ({ playerKey, rank, score, streak }));
-const hostGame = async (options = {}) => {
+// `t.after` lets go of the fade timers even when an assertion fails; without it a
+// broken director hangs the run instead of failing it.
+const hostGame = async (t, options = {}) => {
   const { FakeAudio, played } = fakeAudio();
   let now = 0;
   // Built as the teacher's screen builds it: nothing asks for host effects.
   const director = new LiveChallengeAudioDirector({ AudioClass: FakeAudio, fetchImpl: async () => ({ ok: false }), now: () => now, locks: null, ...options });
+  t.after(() => director.dispose());
   await director.prime();
   const see = (room, leaderboard = [], extra = {}) => { now += 3_000; director.sync({ room: { roomId: 'r', roundCount: 3, ...room }, leaderboard, nowMs: now, ...extra }); };
   return { director, played, see };
 };
 const round = (index) => ({ status: 'running', currentRound: index, roundEndsAt: { seconds: 9 + index } });
 
-test('the teacher\'s screen plays music and the end-of-round and end-of-game announcer, and no effect', async () => {
-  const { director, played, see } = await hostGame();
+test('the teacher\'s screen plays music and the end-of-round and end-of-game announcer, and no effect', async (t) => {
+  const { director, played, see } = await hostGame(t);
   see({ status: 'lobby' }, rows(['a', 1, 0]));
   for (let tick = 0; tick < 20; tick += 1) see({ status: 'lobby' }, rows(['a', 1, 0], ['b', 1, 0])); // the old "tie" repeat
   see(round(0), rows(['a', 1, 0], ['b', 1, 0]), { countdownStep: 3 });
@@ -75,37 +78,33 @@ test('the teacher\'s screen plays music and the end-of-round and end-of-game ann
   see({ status: 'finished' }, rows(['a', 1, 200], ['b', 2, 100]));
   see({ status: 'finished' }, rows(['a', 1, 200], ['b', 2, 100]));
   assert.deepEqual(played.slice(3), ['round_battle_circuit_loop.wav', 'final_round_overdrive_loop.wav', 'victory_champion_stinger.wav', 'challenge_complete.wav']);
-  director.dispose();
 });
 
-test('an open Pace Race round is not an ended one: no announcer while students solve', async () => {
-  const { director, played, see } = await hostGame();
+test('an open Pace Race round is not an ended one: no announcer while students solve', async (t) => {
+  const { director, played, see } = await hostGame(t);
   const pace = { status: 'running', currentRound: 0, timingMode: 'pace' };
   see(pace, rows(['a', 1, 0], ['b', 1, 0]));
   see(pace, rows(['b', 1, 100], ['a', 2, 0]), { remainingMs: undefined });
   for (let tick = 0; tick < 10; tick += 1) see(pace, rows(['a', 1, 200], ['b', 2, 100]));
   assert.deepEqual(played, ['round_battle_circuit_loop.wav']);
-  director.dispose();
 });
 
-test('a teacher\'s stored mute and volumes are honoured', async () => {
+test('a teacher\'s stored mute and volumes are honoured', async (t) => {
   const stored = (mix) => ({ getItem: () => JSON.stringify(mix), setItem() {} });
-  const muted = await hostGame({ storage: stored({ muted: true }) });
+  const muted = await hostGame(t, { storage: stored({ muted: true }) });
   muted.see({ status: 'lobby' });
   muted.see({ status: 'finished' });
   assert.deepEqual(muted.played, []);
-  muted.director.dispose();
-  const quiet = await hostGame({ storage: stored({ music: 0.05, announcer: 0.3 }) });
+  const quiet = await hostGame(t, { storage: stored({ music: 0.05, announcer: 0.3 }) });
   assert.equal(quiet.director.getMix().music, 0.05);
   assert.equal(quiet.director.getMix().announcer, 0.3);
-  quiet.director.dispose();
 });
 
-test('two tabs never double the music: the one turned on last plays', async () => {
+test('two tabs never double the music: the one turned on last plays', async (t) => {
   const locks = fakeLocks();
-  const first = await hostGame({ locks });
+  const first = await hostGame(t, { locks });
   first.see({ status: 'lobby' });
-  const second = await hostGame({ locks });
+  const second = await hostGame(t, { locks });
   await new Promise((resolve) => { setImmediate(resolve); });
   second.see({ status: 'lobby' });
   assert.equal(second.played.length, 1);
@@ -118,8 +117,6 @@ test('two tabs never double the music: the one turned on last plays', async () =
   await new Promise((resolve) => { setImmediate(resolve); });
   assert.equal(first.played.length, before + 1, 'its music is back');
   assert.equal(second.director.transient.size, 0);
-  first.director.dispose();
-  second.director.dispose();
 });
 
 test('the teacher\'s controls are music, announcer and mute; no host screen uses student sound', () => {
