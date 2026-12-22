@@ -27,3 +27,4 @@ Every hunk of this lane is box **b**: behind that switch, or a new file that onl
 - `planeSpacePersistence.js`: names the three `useState` values that are not an answer.
 - Every one of these is reached only through the switched loader or the switched registration. Checked again by the two-build comparison: 783 files, `diff -r` prints nothing.
 - In a browser with the switch on: `tests/browser/planeSpace.mjs` (1366 by 768, keyboard alone and mouse alone).
+- These records are keyed against the tree this slice lands on, `main` with PLANE-SPACE-1-SWITCH applied: `node scripts/switch-ledger.mjs --base <PLANE-SPACE-1-SWITCH's last commit> --head <this slice's last commit>` exits 0. Each later slice of this lane is recorded the same way, against the slice before it.
