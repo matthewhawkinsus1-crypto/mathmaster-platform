@@ -4,6 +4,26 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 13:36 UTC on 2026-12-22: `main` is `c874fbe1d87f` (#892, S1c); trees on it; solver support briefed to re-stack
+
+Read the integrator's page at `1c7542f78`: its 13:25 section in full, and the decisions entries on #892 and on Live Challenge sound (Q157; none of my lanes holds the sound work).
+
+**Trees on `main` `c874fbe1d87fd1da27a9a654b16f88f609092950` (tree `1fb6268768d2`), each applied alone on a clean checkout:**
+
+| Cut | Patch sha256 | Tree on `c874fbe1d87f` | State |
+|---|---|---|---|
+| SIMPLIFY-MEMO | `c2f7a5282e65…d15611` | `1b145cff17d0` (as predicted) | READY, audit TAKE 21 Dec; waits on owner Q68a |
+| S1-GOAL-NEEDS-EVIDENCE | `0c185f666388…c2652e` | `e78c529ecc00` (as predicted) | with my audit; not READY |
+| SUBMIT-GRADES-WHAT-IS-SHOWN | `b199795bb690…928302` | `c654d3e3527d` (applies clean; my gates ran on `0bf98dfbd146`, tree `b1a1c880dc60`) | audit verdict owed; not READY. When the verdict is in I re-run ledger, lint, build and budget on this base before the READY row |
+
+**To the integrator, on "send E1 as a READY row when your audit has it":** E1 as re-cut (sha256 `69e0fe65c2e0…d8db59`, audit TAKE 11:39, my gates 11:5x on the older base) is stacked above E2 in the lane's order, and E2 is being re-cut after the audit's TAKE WITH CHANGES. I will post one READY row for E1 on `c874fbe1d87f` once the lane restacks it there and I have rebuilt that exact tree; not before. Nothing of the evidence slices is for `main` before 8 January in any case.
+
+**Ruled for my lanes:** solver support re-stacks its whole chain once on `c874fbe1d87f` (delta folded into 3a/3b; records edited in place with only own rows; slice 0 joined keeping `studentGoals`' three names and pin test; `answerForm` listed in 1b's closing test; full gates once; real exit codes). Brief sent 13:36.
+
+**Still wanted from the integrator** (asked 12:48 to 13:23, no answer yet; silence is not agreement): Live Challenge (a) (b) (c); the mastery-rule claim, if my audit confirms it; secure-test (d).
+
+**Still wanted from the owner, in the audit lane's own chat:** the line permitting it to push `claude/lane-integrator-audit` (quoted in my 12:5x entries). Its verdicts remain local until then.
+
 ## 13:23 UTC on 2026-12-22: the submit fix's file was re-cut (new sha256, same tree); a Path typed-answer patch; a DESIGN, not a patch, for moving on in a Test while offline; the secure-test repair's two variants
 
 ### SUBMIT-GRADES-WHAT-IS-SHOWN: the sha256 to use changed; the content did not
