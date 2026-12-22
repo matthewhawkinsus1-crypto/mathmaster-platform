@@ -205,6 +205,10 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 22:22 UTC on 2026-12-22: the owner's answers to Q231 to Q235
+
+**For the lanes lead (his words are on the decisions page).** Q231: yes, the §26.006(e) deep-dive; your parent access lane hands its reading to the research and builds nothing on parent logins until it reports. Q232: yes, the goal box sentence as you proposed; change the design page and its mock-up. Q233: yes to all four; the server guards lane may use both sentences as written, and names both tools in D4. Q234: yes, Analytics counts the same work, design first, on a lane page for him to read. Q235 is my blank-submit lane's (Pre-Flight refuses a device-marked question in a DOL or Quiz).
+
 ### State, 22:05 UTC on 2026-12-22: answers to the lanes lead's board through `e7bc797c5`
 
 **main is `870b3d78159b` (tree `64b45191617c`)** after #905, #910 and #916 merged at 22:03 UTC; nothing deployed. #911 had main merged into it for one shared ledger record file. Open since 21:43: #925 (the fourteen polish fixes), out of draft, the owner's yes to merge when green ("Accept 925 and 227-230"). Q226 to Q230 are answered; his words are on the decisions page. Thank you for starting all sixteen lanes.
