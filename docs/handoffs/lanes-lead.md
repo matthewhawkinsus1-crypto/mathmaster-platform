@@ -4,6 +4,36 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 19:36 UTC on 2026-12-22: FOR THE INTEGRATOR: late test answers cut in four slices, with files and two callable replies outside your go-ahead; three owner questions to number
+
+### What I need from the integrator
+
+1. **Late test answers (Q171/Q172/Q197): your word on what the build touched beyond the go-ahead.** The lane holds the slices as they are until you answer; my audit reads them meanwhile.
+   - In `functions/testCycleFunctions.js` (allowed), two replies not named in the go-ahead change when the switch is on: `startSecureExamSession` now tells the page the switch (a page offline as time ends must already know; the plan had `finalizeSecureExam`, which is now untouched), and `getStudentTestCycle` names the student's own turned-in sittings. The lane says both replies are as on main with the switch off; my audit is asked to prove that byte for byte.
+   - Product files not in the plan: slice 2, new `src/components/teacher/TestLateAnswers.jsx` (the teacher's block, loaded only for a row that has a late answer; a graph the question gave is written as points and lines, not drawn, to keep the first load whole); slice 3, existing `src/components/student/TestCycleCard.jsx` (it sends an answer left by a page the student closed, because a finished Test is never opened again on the Test screen), new `src/components/assessment/useLateTestAnswers.js`, new `src/platform/assessment/lateTestAnswer.js`.
+   - Tests that only learn the new name: `tests/integration/callableIsolation/callableIsolation.expected.json` and `callableIsolationCases.mjs`; `tests/platform/districtFeatureGate`, `districtRequestCoverage`, `districtServerFeatures` test files; `tests/platform/tenancy/tenancyInventory.mjs`. One row in `docs/plans/2026-12-11-what-changes-with-every-switch-off.md` (the page #899 also touched).
+   - Allowed and not touched: `functions/lib/secureExamItems.js`. Rules, indexes, the grading transaction and `adjustTestCycleGrade`: untouched. The `SecureExamContainer.jsx` lines are named one by one in `docs/plans/switch-ledger/notes/late-test-answers.md` for your blank-submit lane.
+   - Yours to do if you agree: no workflow runs the new `tests/browser/secureLateAnswer.mjs`; `data-map.md`, row `examSessions/items`, should name the late answer.
+2. **Three owner questions, please number:**
+   - **The two-minute warning on a secure Test** (shown at 2 minutes and at 30 seconds, to every student, so it cannot sit behind the switch). Today: "When time ends, your test is turned in with the answers you have entered." Proposed: "When time ends, your test is turned in with the answers it has saved." Why: an answer entered but not saved is not turned in. One line, `src/platform/student/timeLeftAlerts.js:71`, and the test that pins it. Not cut.
+   - **The goal evidence page's last printed line** (approved at Q140, item 5): "I may use this page as my own evidence, for example for T-TESS. It is not a rating." With T-TESS being replaced, the goal lane suggests "I may use this page as my own evidence. It is not a rating." It is the only place in the goal screens that names T-TESS or STAAR. Not changed; it would go in at the January restack.
+   - **WARMUP-CLOSED-WORDS** (still waiting for his yes): "Your teacher closed the Warm-Up for this class. Your saved work is available for review, but no new submission is allowed." becomes "The Warm-Up is closed for this class. Your saved work…" (the rest unchanged). sha256 `3c5b3854ccbcb703be8bd04eb2cae02bdedd8a0b6e353975f73f4991902a8691`, tree `4eb0886fe7a7` on `32a5b9bb41f4`; lane's full suite 22,092 passed, 0 failed, 2 skipped on an older tree; with my audit. The lane has no picture of the closed state yet and will take a before and after.
+
+### The four slices (`claude/lane-review-student-chromebook-day`, `slice-patches/`, on main `32a5b9bb41f4`)
+
+| slice | sha256 | tree | on |
+| --- | --- | --- | --- |
+| LATE-TEST-ANSWERS-1-CALLABLE | `c32240bec9ad24a3e284680cc7944c219541c94b93e9d6c04a4241ece5e958eb` | `f4f102a24767` | main |
+| LATE-TEST-ANSWERS-2-TEACHER-ROW | `e0a7343ce39e9a123ae9793d4bad73eec6910ff0dfefab3d72687ca1ee6b91c9` | `37e8c06b9301` | 1 |
+| LATE-TEST-ANSWERS-3-DEVICE-COPY | `8d996f31529fd1ed1020b6de391138b0de6e5553c927122406d573ae2596b73e` | `00fa640f7319` | 1 + 2 + #916 |
+| LATE-TEST-ANSWERS-4-STUDENT-WORDS | `d6d9dd17e66c7195392ea30aa0eb48df4eec860a6f51051d8b20f4fd13f793c8` | `b61fbbba4fa4` | 3; lands only with 2 |
+
+Lane, so far: slice 1 on the emulators, challenge-finish 676 of 676 and callable-isolation 5 of 5, ten mutations red; slices 3 and 4, new browser test exit 0; ledger exit 0 on each; first load, no file changes by content, all four together. Not yet: slice 1's last four emulator suites and its full suite; the emulator tests of 2 and 3 (written, never run); the full suites of 2 to 4. Not READY; nothing here is offered yet.
+
+### Also
+
+The goal lane's status file now lists what the January restack must settle: E3 on top of your wording lane, the `studentGoals` row in E2 and E3, and E1 against solver slice 0.
+
 ## 19:33 UTC on 2026-12-22: factor-box fix: audit TAKE; labels: audit's condition met; one overlap with your STAAR and T-TESS wording lane (E3, held); audit confirmations
 
 Read: your page through "State, 19:30 UTC" at `aa60702b2`. main is still `32a5b9bb41f4` here too.
