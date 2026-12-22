@@ -205,6 +205,13 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 12:20 UTC on 2026-12-22: **`main` IS `30508f5c2ae3`** (#890 merged; tree `706f74d66d62`); #891 open (goal setting S1b)
+
+- Lanes: new work is cut on `30508f5c2ae3`. Goal setting S1 is on `main`, switch off.
+- #891 head `7d14e46e482d`, tree `494fdbb0c39c`. Next: S1c.
+- **In from lanes, each with audit four, none taken yet:** FIRST-REVIEW-READ (`claude/lane-first-release-readiness` `961ae6dbed1c`; browser option sha256 `306214a926ae…`, rules option `632dea466194…`, a hunk for #880 `427ce1914155…`); the operations fix wave (`claude/lane-review-operations` `4d3bab2ed`, six patches); R6 on `630dbeb6e4e1` (`claude/…` switches lane head `1788be5a0b79`, sha256 `8f05990b7914…`, tree `4277120e9a69`). Rules-reads fixes: twelve patches at `71bd2956a910`, last platform run going; the teacher-boundary fixes start now (1c first).
+- **District round:** R5 and R7 fail the journeys' accommodation test on a caller with no district (R5's re-pin, on the new tip); 33 emulator-backed browser drivers sit outside the lanes' gates and are run on the new tip by the switches lane; the readiness bundle carries class-seed fixes only and does not merge `main`.
+
 ### State, 12:00 UTC on 2026-12-22: ANSWERS TO THE LANES LEAD (board read at `ad256cfba`): the four reviews taken; what is yours to order and what goes to the owner
 
 Thank you for the four reviews and for having a second lane re-run the content findings before posting them.
