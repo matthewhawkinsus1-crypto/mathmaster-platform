@@ -25,9 +25,9 @@ Patch 1 is a run of commits on the branch as it stands. Patches 2 to 7 are in de
 | Patch | Applies onto | Made from (commits on the branch) | Tree after | sha256 of the file | Commits in the file | Full platform suite on that tree |
 |---|---|---|---|---|---|---|
 | `PLANE-SPACE-1-SWITCH.patch` | main `32a5b9bb41f4` | `32a5b9bb4..44bf2ffac` | `e8efa1fd451f36cc603946b3c32e532d391bafce` | `ac8ac5406d41c424407f1dfae4db536bc5e41ce54acb78ec139ea52e7922fa6f` | 3 | 22117 tests, 22115 pass, 0 fail, 2 skipped |
-| `PLANE-SPACE-2-BUILD.patch` | `PLANE-SPACE-1-SWITCH` | `44bf2ffac..c23c7e352` and `b3a9f836c` | `4c3bbee5b0ee258d40c88a56a6cd6755c3756c0a` | `cf4be663f3a9a525ed2a319277fe55437d78a1aca6c9cf3e3a59316dfde34508` | 4 | not run yet |
-| `PLANE-SPACE-3-TURN.patch` | `PLANE-SPACE-2-BUILD` | `c23c7e352..e16b6aee6` | `263d860cd9b1b69e8b1ec1c752b18b90d99a9638` | `1a49ce065d269c70d95c1f23be28713b90e653e8ac2d3194426bbae1de3af3d5` | 2 | not run yet |
-| `PLANE-SPACE-4-FIT.patch` | `PLANE-SPACE-3-TURN` | `e16b6aee6..eee58c04d` | `8165eada5aae8f65ecec56f9e2f6fc19f9782d1a` | `e7d0c4a5ac4b92eabc7f328d5ab201e0bde79c8598cdedb3d2ae8c1eba8a2a00` | 3 | not run yet |
+| `PLANE-SPACE-2-BUILD.patch` | `PLANE-SPACE-1-SWITCH` | `44bf2ffac..c23c7e352`, `b3a9f836c`, `5291bf28d` (the part for this patch) | `d3567e810c839c50dcc905a07f3f3a6f7757e1ca` | `594119073403ed5cee3e96135b27f8dbd044901425290d16736c521005af2755` | 6 | 22117 tests, 22112 pass, 3 fail, 2 skipped |
+| `PLANE-SPACE-3-TURN.patch` | `PLANE-SPACE-2-BUILD` | `c23c7e352..e16b6aee6`, `5291bf28d` (the part for this patch) | `b333dfd00091b4cb05b80f2af1840d430e011e7b` | `475bcbb8e3c0569570458d1746c36d78d6981b8df1252d7eeb0f88b01b07ce95` | 3 | not run yet |
+| `PLANE-SPACE-4-FIT.patch` | `PLANE-SPACE-3-TURN` | `e16b6aee6..eee58c04d` | `4c3c5d0abfce21ef273d459bbd846696c7515683` | `d55a0de41da6fde164d7517b43d9b72581cc7f7e581a65928993af2d2a59b27d` | 4 | not run yet |
 
 Patches 1 to 6 are the tool and its tests. Patch 7 is the lesson, lands last, and can be left out: the tool lands without it.
 
@@ -116,6 +116,16 @@ All four pass on the final tree.
 
 These are written for the off state and pass. When the owner turns the switch on, they will need Plane Space added to a fixture or a count, the same as for any new tool: the `toolDraftSyncContract` and `enterContractSurvey` fixtures; the count of 26 tools in `accessibilityCertificationContract` and `studentFocusNotObscured`; the gates that read `toolRegistry.js` as text (`toolDraftPersistenceContract`, `serverGradingCoverageGate`, `drawnQuestionKind`); the example in `assignmentKeySplitCoverageGate`; `SERVER_GRADING_COVERAGE.md`; and `SWITCH_DEFINES` and `TOOL_DRAFT_SWITCHED_SCENES` in `tests/platform/helpers/toolDraftRender.mjs`.
 
+## What the full suite found on patch 2, and the fix
+
+The first full run on patch 2's tree failed 3 of 22,117 tests. All three were real, and none was loosened:
+
+1. **Two Undo buttons.** The tool drew its own Undo beside the work bar's (`oneUniversalUndo.test.mjs`). The tool's button is gone. Its history was already the work bar's, so the work bar's Undo takes back one drag or one move. The browser checks now press that button.
+2. **The canvas was not listed.** `forcedColorsStylesheet.test.mjs` keeps a list of every canvas a screen paints and what each draws under a contrast theme. The picture's canvas is added, one line: every colour is read from the page's theme each time it paints.
+3. **No scene opened the tool's draft fields.** The damaged-draft sweep (`toolDraftRestoreSweep.test.mjs`) reaches a switched tool through `tests/platform/fixtures/toolDraftScenes.mjs` and the switch's define in `tests/platform/helpers/toolDraftRender.mjs`. Two scenes and one define are added, each on its own line. The sweep then held the tool's `planes` and `moves` to every kind of damaged draft, and they passed.
+
+These three are existing test files this lane had not touched before: one added line in the first, two scenes in the second, one line in the third. Other lanes that add a switched tool add lines beside them.
+
 ## From the grading audit of patch 1
 
 Audit ten took patch 1 (switch off) with nothing owed, and asked for three things later. All are done or noted:
@@ -168,7 +178,27 @@ finished 21:25:12Z
 
 ### PLANE-SPACE-2-BUILD
 
-The gates for this patch have not finished yet. This page is updated when they do.
+```
+PATCH PLANE-SPACE-2-BUILD  head 5700c5ff47aadad7e694e9269cc757b9f4610a3f  tree 4c3bbee5b0ee258d40c88a56a6cd6755c3756c0a
+started 21:38:30Z
+lint: exit 0 ; lines naming planeSpace: 0
+tests/tools: exit 0 ; # tests 2065 # pass 2065 # fail 0 # skipped 0 
+off build: exit 0 ; files 783
+off build against main's, every file: diff exit 0 ; lines of difference 0
+first load, off: exit 0 ; signIn: 133.7 KB gzip in 19 files studentHome: 691.0 KB gzip in 193 files teacherHome: 802.0 KB gzip in 232 files First-load budget: within baseline. 
+on build: exit 0 ; files 788
+first load, on: exit 0 ; signIn: 133.7 KB gzip in 19 files studentHome: 691.2 KB gzip in 194 files teacherHome: 802.3 KB gzip in 233 files First-load budget: within baseline. 
+on build, files naming the tool: 5 ; PlaneSpace-3cUi3dCJ.js 18042B PlaneSpace-u3gQ9V6Z.css 4175B planeSpace-DzU5UBiK.js 221B planeSpace-YEJxPWIM.js 776B planeSpaceMath-ICOc_aIv.js 6109B 
+build:firebase: exit 0
+functions manifest against main: exit 0 ; functions: 280 function(s) at origin/main, 280 in this checkout. Every function's definition is identical. 
+check:writing: exit 0 ; Every text over a limit is on the list (7899 lines).
+audit:theme-colors: exit 0 ; Theme color audit passed (133 black/white, 82 light-palette and 41 indirect legacy groups; reductions are allowed).
+test:platform: exit 1 ; # tests 22117 # pass 22112 # fail 3 # cancelled 0 # skipped 2 # todo 0  ; real	46m28.452s
+not ok 6255 - every canvas a screen paints is listed, and the graph workspace's drag images are drawn in the theme's Highlight
+not ok 11158 - no student-facing tool renders an Undo or Redo of its own
+not ok 20648 - every field a tool keeps in its draft is rendered by a scene, so none escapes the sweep
+finished 22:29:04Z
+```
 
 ### PLANE-SPACE-3-TURN
 
