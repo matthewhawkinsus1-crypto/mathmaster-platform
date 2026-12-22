@@ -2,6 +2,8 @@
 
 Home. Behind `NEW_STUDENT_VIEW`, which stays **off**. Goes on top of SV-3.
 
+**Do not turn the switch on for students yet.** A grade hidden on Grades still shows on these screens, until they read the frame lane's one choice (`useGradesHidden`, its slice 2b). `tests/platform/studentNextGradeHidden.test.mjs` (`SV-3-3-hide-guard`) holds this: it fails from the moment that file is on the tree, or the switch is on, until every new screen that draws a grade reads it.
+
 ## Lines in shared files (for the integrator to sequence)
 
 - `src/App.jsx`: 1 folded prop spread on `<StudentDashboardView>`.
@@ -21,6 +23,8 @@ On `main` `c874fbe1d87f` (or `7410a50b0`) with both SV-3 patches applied.
 No new server function and no rules change. After each patch, not only the last: ledger exit 0, lint 0, off build identical to main's, and this lane's own tests pass.
 
 Ledger records are keyed from main without SV-3. Once SV-3 is on main, the changed files' records need re-keying, as SV-1b's did.
+
+On `main` `53cb8403c` (#894, #895) all five patches apply in order, each with the ledger at exit 0, and the off build is identical to that main's. Trees there: SV-4-1 `7d2ebdfe321001371c54f62966573885a9ec1838`, SV-4-2 `9b299e3271659b449effa1b86c6161f94654d441`.
 
 ## The gate, on that tree
 

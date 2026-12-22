@@ -11,6 +11,8 @@ Branch `claude/lane-student-view-screens`, from `main` `c874fbe1d87f`. Everythin
 
 - The frame lane owns the hidden-grade choice and passes it in; grades show until then.
 - The Late Pass reads are made when Assignments opens, and on Home only after it has painted.
+- "Hide" goes beside the grade on phone Home, joined to the frame lane's choice after its slice 2b. Until the join, the switch stays off for students, and a test holds that.
+- Slice 3's mount lands first; the frame lane re-cuts slice 2b's on top.
 - "Ask my teacher" is left off when no question is open.
 
 ## Questions still open (built the recommended way)
@@ -19,11 +21,10 @@ Branch `claude/lane-student-view-screens`, from `main` `c874fbe1d87f`. Everythin
 2. Rewards and Recommended skills are not on the new Home; the design puts them in Rewards and My Path.
 3. A "Can reopen" row with no pass in hand still shows, and says the student does not have one right now.
 
-4. The design (phone Home) puts "Hide" beside the grade. The frame lane's button is on Grades only. Home already draws one when it is handed the toggle; recommended: hand it over once slice 2b is in.
 
 ## Owed after the frame lane's slice 2b
 
-Read the hidden-grade choice from its `useGradesHidden(studentId)`, one line in each of the three screens, in place of `next.gradesHidden`. Not done now: that file is not on main or under these patches. Slice 2b also mounts a screen in `src/app/lazyScreens.js`, so the two mounts clash there and in its ledger record; both are needed.
+Read the hidden-grade choice from its `useGradesHidden(studentId)`, one line in each of the three screens, in place of `next.gradesHidden`. Not done now: that file is not on main or under these patches. Also hand Home the toggle, for its "Hide" button.
 
 ## Polish notes
 

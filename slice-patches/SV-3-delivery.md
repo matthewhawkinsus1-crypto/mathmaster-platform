@@ -2,6 +2,8 @@
 
 The Assignments list and the assignment page. Behind `NEW_STUDENT_VIEW`, which stays **off**.
 
+**Do not turn the switch on for students yet.** A grade hidden on Grades still shows on these screens, until they read the frame lane's one choice (`useGradesHidden`, its slice 2b). `tests/platform/studentNextGradeHidden.test.mjs` (`SV-3-3-hide-guard`) holds this: it fails from the moment that file is on the tree, or the switch is on, until every new screen that draws a grade reads it.
+
 ## Lines in shared files (for the integrator to sequence)
 
 - `src/App.jsx`: 2 folded prop spreads, on `<AssignmentsCenter>` and on the assignment result.
@@ -18,12 +20,15 @@ Base `main` `c874fbe1d87f`; they also apply on `7410a50b0` (#893) with the ledge
 | --- | --- | --- | --- |
 | `slice-patches/SV-3-1-screens.patch` | `3623197e666b2eaa3b85220c8d197b204ccf100fe536bd1b355e969a755609da` | `609acd2b33a950f304685f317fc0aa326bf5d397` | 20 |
 | `slice-patches/SV-3-2-mount.patch` | `196ebec0a67415ecfc9cd574f08278d71ce93b7942ca01652b4ab0972d118ccb` | `f9032a41085f3c52c5bc90a6d01b8d18c70e1cba` | 9 |
+| `slice-patches/SV-3-3-hide-guard.patch` | `f4905ae2d725813eb7c549995258100c63d5fd9cc662b95e8c4dbf6d0e8d24f3` | `5e28f4ccd58ebaaa9d5fadbf7e43a35b0ddfc537` | 1 |
 
 No new server function and no rules change. After each patch, not only the last: ledger exit 0, lint 0, off build identical to main's, and this lane's own tests pass.
 
-They make the same tree as the single patch pushed earlier today, which they replace.
+The third is one new test file, cut after the full suite ran on the first two; it was run by itself and with this lane's other tests, and does not need slice 4.
 
-## The gate, on that tree
+On `main` `53cb8403c` (#894, #895) all five patches apply in order, each with the ledger at exit 0, and the off build is identical to that main's. Trees there: SV-3-1 `0964ee39d35707de5c150630f1fd7aa8e54ec986`, SV-3-2 `3fb4198a956d9b0c20c05bc90c3a4d8b93f00ec4`, SV-3-3 `de195f5b376a3580bc16251352d36d640c36e83c`.
+
+## The gate, on the tree after the second patch
 
 - `npm run lint`: exit 0. `node scripts/switch-ledger.mjs --base c874fbe1d87f --head HEAD`: **exit 0**.
 - **Off build against main's exact build: identical, 783 files** (`diff -r`).
