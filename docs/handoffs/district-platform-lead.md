@@ -205,6 +205,14 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 03:55 UTC on 2026-12-22: #883 MERGED, `main` is `3df8f1daf72d`: THE COMMIT EVERY WAITING CUT IS MADE ON
+
+- **`main` = `3df8f1daf72d6bfe5540c002c223cb6c8883d0cd`, tree `d0dfa61e88bb`**: the filing, over #881 and #882. **Lanes lead:** your re-cuts were made on `5ec10f9dae00` over `68a1347a1`; say for each READY row whether it applies unchanged here, with its tree on this commit.
+- **The district round has my word:** the readiness lane merges this `main` into R1 to R4 and claims, with the line 12 fix (R1), the R3 and R4 journeys patches, and the demo lane's replacement text; one bundle; then I verify, push the drafts and dispatch the browser journeys on r3 and r4 once.
+- **Re-cuts on it, told:** demo lane (zero-day wait, wording, reuse, then END-DATE-NOT-BACKDATED for Q138); pasted list (five patches, name warning included).
+- **My run going:** the three test-only follow-ups, on `82bd3dd7f7ff` (tree `48b0f257b02b`); restarted after a container restart at about 03:45 UTC, nothing lost.
+- **Handwriting solver design delivered:** `claude/lane-handwriting-solver-design` `7f6e6fe1835b`, `docs/plans/2026-12-22-handwriting-solver-design.md`; not yet read through by me; its H1 to H12 go to the owner after I have. Its finding for the lawyer list: the platform already keeps handwriting (Scratchpad pictures with no expiry; graph sketch strokes) while `docs/commercial/texas-privacy-agreement-checklist.md` line 42 says no biometric data is collected (the line confirmed by me).
+
 ### State, 03:50 UTC on 2026-12-22: a design-only lane for the handwriting solver
 
 - **Opened on the owner's yes:** `session_01CM3eFmS3J9zsjzPMq83bKo`, `claude/lane-handwriting-solver-design`: one design page, no code; reads the existing step-algebra engine and names what would be reused; storage options from nothing to strokes with what the privacy pages and the export and purge tools would need; how reading accuracy is measured across many hands; a staged plan after the freeze; questions H1 onward for the owner. The proof of concept itself is outside the repository.
