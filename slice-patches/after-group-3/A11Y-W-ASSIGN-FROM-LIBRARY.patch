@@ -1,0 +1,120 @@
+diff --git a/docs/plans/switch-ledger/notes/accessibility-assign-from-library.md b/docs/plans/switch-ledger/notes/accessibility-assign-from-library.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..227ec23cb911808faf1d498e694878c0dfac4b6c
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/accessibility-assign-from-library.md
+@@ -0,0 +1,10 @@
++# Accessibility W: "Assign to class" in the Library
++
++Box (a) for every hunk: a visible or spoken change, and it needs the owner's own yes.
++
++"Assign to class" goes to Assignments and opens the lesson's dates and classes there. The keyboard now goes to that form, which is named by its lesson, and the page scrolls to it if it is out of view. When the form closes, the keyboard is on the lesson's own menu, or on the heading of the list the lesson folds into. Both teacher views. Nothing saved, sent or graded changes.
++
++- `src/app/teacher/assignmentsTabView.jsx`
++- `src/app/teacher/datesFormFocus.js`
++
++Held by `tests/browser/accessibilityFixes/cases/assign-from-library.mjs`, red on the code before it in both views.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+index a81946e224a1a1a1c97460131ac70e4e3d64a0a3..421e6bed8e1b94be2c1e27d62baaf6168fe6f78c 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+@@ -1,9 +1,11 @@
+ [
++{"key":"02a90ae2f492204a","at":"+32","box":"a","what":"NEEDS THE OWNER'S YES. G6: the keyboard goes to an assignment's dates and classes when they open, and back by the lesson when they close (WCAG 2.4.3)"},
+ {"key":"1145f569c042b182","at":"+283","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"2c7843a5c6d73a00","at":"+255","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"4a8740e4ba0e4153","at":"+27","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"4edb3e874d94b588","at":"+239,3","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"586a36377cbc7aed","at":"+180","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
++{"key":"7757afd5a774cf46","at":"+329","box":"a","what":"NEEDS THE OWNER'S YES. G6: the keyboard goes to an assignment's dates and classes when they open, and back by the lesson when they close (WCAG 2.4.3)"},
+ {"key":"95c9b416ebd0bdb1","at":"+245","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"c03d9008a4f2b142","at":"+72","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"d860a607c523aada","at":"+138,3","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"}
+diff --git a/docs/plans/switch-ledger/src/app/teacher/datesFormFocus.js.json b/docs/plans/switch-ledger/src/app/teacher/datesFormFocus.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c670b8ba181e4b03dd17f84b7b0bd5e3f0080672
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/datesFormFocus.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"8d26a471cc8d69ec","at":"+1,21 (added)","box":"a","what":"NEEDS THE OWNER'S YES. G6: the keyboard goes to an assignment's dates and classes when they open, and back by the lesson when they close (WCAG 2.4.3)"}
++]
+diff --git a/src/app/teacher/assignmentsTabView.jsx b/src/app/teacher/assignmentsTabView.jsx
+index 1a66b82085400f77f2e1058564c76b0e46152231..cbf4fbb1a264ed6cd0ea2730174293b124824195 100644
+--- a/src/app/teacher/assignmentsTabView.jsx
++++ b/src/app/teacher/assignmentsTabView.jsx
+@@ -29,6 +29,7 @@ import AssignmentCardMenu from '../../AssignmentCardMenu';
+ import { groupAssignmentList } from '../../platform/teacher/assignmentListGroups.js';
+ import { EmptyState, SearchField } from '../../ui/primitives';
+ import { districtScreenOn } from '../../platform/district/districtProfile.js';
++import { datesFormFocus } from './datesFormFocus.js';
+ 
+ // Whether the district has a learning management system MathMaster publishes to (its lmsSync switch).
+ const DISTRICT_HAS_LMS = districtScreenOn('teacher.classroom');
+@@ -325,7 +326,7 @@ export function renderAssignmentsTab(scope) {
+                       </div>
+                     )}
+                     {editingAssignmentId === assignment.id && (
+-                      <div style={{ marginTop: '15px', paddingTop: '15px', borderTop: '1px solid var(--mm-border)', display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'end' }}>
++                      <div ref={datesFormFocus} role="group" aria-label={`Dates and classes: ${assignment.title}`} tabIndex={-1} style={{ marginTop: '15px', paddingTop: '15px', borderTop: '1px solid var(--mm-border)', display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'end' }}>
+                         <label style={{ fontWeight: 'bold' }}>Regular due <input type="datetime-local" value={editingAssignmentDates.dueAt} onChange={(event) => setEditingAssignmentDates((current) => ({ ...current, dueAt: event.target.value }))} style={{ display: 'block', padding: '8px', marginTop: '5px' }} /></label>
+                         <label style={{ fontWeight: 'bold' }}>Final late due <input type="datetime-local" value={editingAssignmentDates.lateDueAt} onChange={(event) => setEditingAssignmentDates((current) => ({ ...current, lateDueAt: event.target.value }))} style={{ display: 'block', padding: '8px', marginTop: '5px' }} /></label>
+                         {hasDOL && <label style={{ fontWeight: 'bold' }}>DOL instructional date <input type="date" value={editingAssignmentDates.dolInstructionDate || ''} onChange={(event) => setEditingAssignmentDates((current) => ({ ...current, dolInstructionDate: event.target.value }))} style={{ display: 'block', padding: '8px', marginTop: '5px' }} /></label>}
+diff --git a/src/app/teacher/datesFormFocus.js b/src/app/teacher/datesFormFocus.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..e451980ce75b9cee84bb3c2e6b2cdf41455b4139
+--- /dev/null
++++ b/src/app/teacher/datesFormFocus.js
+@@ -0,0 +1,21 @@
++/*
++ * THE KEYBOARD'S PLACE IN AN ASSIGNMENT'S DATES AND CLASSES FORM (WCAG 2.4.3).
++ *
++ * "Assign to class" in the Library goes to Assignments and opens this form there. The button is gone with its
++ * screen, which left the keyboard on nothing.
++ *
++ * A ref for the form (its cleanup runs as the form closes, while the form is still on the page). Only a keyboard that
++ * is on nothing is moved: from a card's own menu it stays on the menu's button.
++ */
++const onNothing = () => !document.activeElement || document.activeElement === document.body;
++
++export const datesFormFocus = (form) => {
++  const menu = form.closest('[data-assignment-card]')?.querySelector('[aria-haspopup="menu"]');
++  // A folded group closes with its form, and its cards go: its own heading is then the place.
++  const group = form.closest('details')?.querySelector('summary');
++  if (onNothing()) form.focus();
++  return () => {
++    if (!form.contains(document.activeElement)) return;
++    queueMicrotask(() => { if (onNothing()) [menu, group].find((place) => place?.isConnected)?.focus(); });
++  };
++};
+diff --git a/tests/browser/accessibilityFixes/cases/assign-from-library.mjs b/tests/browser/accessibilityFixes/cases/assign-from-library.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..8cfb114550cac1f43be67dd5ed9fa21d56cb3cc4
+--- /dev/null
++++ b/tests/browser/accessibilityFixes/cases/assign-from-library.mjs
+@@ -0,0 +1,25 @@
++/* "Assign to class" in the Library opens the lesson's dates and classes on another screen: the keyboard goes with it. */
++const pressed = async (page, button) => { await button.focus(); await page.keyboard.press('Enter'); };
++const casesFor = ([mark, library, where]) => [
++  {
++    id: `G6${mark}`, wcag: '2.4.3', says: `${where}"Assign to class" takes the keyboard to the lesson's dates and classes, and Cancel leaves it by the lesson`,
++    run: (kit) => kit.withPage({}, async (page) => {
++      await kit.openScene(page, ...library);
++      await pressed(page, page.getByRole('button', { name: 'Assign to class' }).first());
++      const due = page.getByLabel('Regular due');
++      await due.waitFor({ timeout: 30_000 });
++      await page.waitForTimeout(900);
++      const opened = await kit.focused(page);
++      const inWindow = await page.evaluate(() => { const { top } = document.activeElement.getBoundingClientRect(); return top >= 0 && top < window.innerHeight; }); // eslint-disable-line no-undef
++      await page.keyboard.press('Tab');
++      const next = await due.evaluate((box) => box === document.activeElement); // eslint-disable-line no-undef
++      await pressed(page, page.getByRole('group', { name: /^Dates and classes/ }).or(due.locator('xpath=ancestor::div[1]')).first().getByRole('button', { name: 'Cancel' }));
++      await due.waitFor({ state: 'detached' });
++      await page.waitForTimeout(400);
++      const closed = await kit.focused(page);
++      return [/^div "Dates and classes: ./.test(opened) && inWindow && next && /^(summary|button) "./.test(closed), `after the press: ${opened}${inWindow ? '' : ', out of the window'}; one Tab on: ${next ? 'Regular due' : 'elsewhere'}; after Cancel: ${closed}`];
++    }),
++  },
++];
++
++export default [['', ['teacher-library'], ''], ['-new', ['teacher-new-plan', 'library'], 'in the new view, ']].flatMap(casesFor);

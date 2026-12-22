@@ -1,0 +1,1391 @@
+diff --git a/.github/workflows/accessibility-certification.yml b/.github/workflows/accessibility-certification.yml
+index 1f90cd9aa05e836eaee974ec79769c30830ba83e..e4537ace4b34046fc04d2fb7df48e6c762206589 100644
+--- a/.github/workflows/accessibility-certification.yml
++++ b/.github/workflows/accessibility-certification.yml
+@@ -66,6 +66,15 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           AUDIT_ORIGIN: "http://127.0.0.1:5199"
+         run: node tests/browser/accessibilityKeyboardReachSelfTest.mjs
++      # One browser case for each accessibility fault fixed (docs/handoffs/lanes/accessibility-fixes.md): by keyboard,
++      # by the tree a screen reader is given, or by a computed contrast. About a minute.
++      - name: The accessibility fixes hold
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          AUDIT_ORIGIN: "http://127.0.0.1:5199"
++          TEACHER_HARNESS_ORIGIN: "http://127.0.0.1:5188"
++        run: node tests/browser/accessibilityFixes.mjs
+       - name: Keep the report and screenshots
+         if: always()
+         uses: actions/upload-artifact@v4
+diff --git a/docs/plans/switch-ledger/notes/accessibility-gradebook.md b/docs/plans/switch-ledger/notes/accessibility-gradebook.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..c14393c64c276553ad9f8677ee676521c9880404
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/accessibility-gradebook.md
+@@ -0,0 +1,10 @@
++# Accessibility D: The gradebook
++
++Box (a) for every hunk: a visible or spoken change, and it needs the owner's own yes.
++
++Opening a student and going back keep the teacher's place, for the mouse and the keyboard: Details low in the list left the student's name far above the window, and Back left the teacher elsewhere in the list; now the name is in view, and Back returns to the student's row. Opening and going back keep the keyboard's place too, each row is named by its student, and choosing a filter is said. Nothing graded, saved or sent changes.
++
++- `src/app/teacher/gradebookTabView.jsx`
++- `src/components/teacher/GradebookAssignmentBar.jsx`
++
++Held by `tests/browser/accessibilityFixes/cases/gradebook.mjs`, each case red on the code before it.
+diff --git a/docs/plans/switch-ledger/notes/accessibility-path-letters.md b/docs/plans/switch-ledger/notes/accessibility-path-letters.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..6aaeb8c34d31ab5d71f758b4b5b87e56f09dbabb
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/accessibility-path-letters.md
+@@ -0,0 +1,9 @@
++# Accessibility K: My Math Path's letters
++
++Box (a) for every hunk: a visible change, and it needs the owner's own yes.
++
++The letters A to D on choices not chosen yet were white on white for every student in the light theme, and can now be read. Nothing graded, saved or sent changes.
++
++- `src/components/student/PathResponseFields.jsx`
++
++Held by `F38-letters` in `tests/browser/accessibilityFixes/cases/path-high-contrast.mjs`, red on the code before it.
+diff --git a/docs/plans/switch-ledger/notes/accessibility-pre-flight.md b/docs/plans/switch-ledger/notes/accessibility-pre-flight.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..a393c87e2e0d558c8836a7b822923ebc1ed5475a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/accessibility-pre-flight.md
+@@ -0,0 +1,11 @@
++# Accessibility F: Pre-Flight
++
++Box (a) for every hunk: a visible or spoken change, and it needs the owner's own yes.
++
++The box a problem is about is marked and tied to its words, the ring on Close can be seen, and each "Why" says which question it is for. Nothing graded, saved or sent changes.
++
++- `src/components/teacher/LessonPreflightModal.jsx`
++- `src/components/teacher/preflightSteps.js`
++- `src/components/teacher/AdaptivePreview.jsx`
++
++Held by `tests/browser/accessibilityFixes/cases/preflight.mjs`, each case red on the code before it.
+diff --git a/docs/plans/switch-ledger/notes/accessibility-sign-in.md b/docs/plans/switch-ledger/notes/accessibility-sign-in.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..8ae5ef5a00939278995c159fe16220ddb6b97261
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/accessibility-sign-in.md
+@@ -0,0 +1,9 @@
++# Accessibility A: The sign-in screen
++
++Box (a) for every hunk: a visible or spoken change, and it needs the owner's own yes.
++
++A failed sign-in shows its words on the screen at 200% zoom, two PINs that differ are marked on the PIN boxes, and opening or closing email sign-in keeps the keyboard's place. Nothing graded, saved or sent changes.
++
++- `src/LoginScreen.jsx`
++
++Held by `tests/browser/accessibilityFixes/cases/sign-in.mjs`, each case red on the code before it.
+diff --git a/docs/plans/switch-ledger/notes/accessibility-teacher-navigation.md b/docs/plans/switch-ledger/notes/accessibility-teacher-navigation.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..1d1ef0d9307311b9fa6019401cf5e087f64858aa
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/accessibility-teacher-navigation.md
+@@ -0,0 +1,12 @@
++# Accessibility E: The teacher's navigation
++
++Box (a) for every hunk: a visible or spoken change, and it needs the owner's own yes.
++
++While a screen loads for the first time the navigation stays and keeps the keyboard, instead of the whole page going blank, and long names in it wrap. Nothing graded, saved or sent changes.
++
++- `src/app/teacher/TeacherWorkspace.jsx`
++- `src/TeacherSidebar.jsx`
++- `src/app/teacher/useScreenOpening.js`
++- `src/components/teacher/teacherWorkspace.css`
++
++Held by `tests/browser/accessibilityFixes/cases/teacher-navigation.mjs`, each case red on the code before it.
+diff --git a/docs/plans/switch-ledger/src/LoginScreen.jsx.json b/docs/plans/switch-ledger/src/LoginScreen.jsx.json
+index ee23adfba2346073ab73dbf350b325b57de8f92c..6af97fb8f3644fae7dd21474cf2d24ba34e29e0a 100644
+--- a/docs/plans/switch-ledger/src/LoginScreen.jsx.json
++++ b/docs/plans/switch-ledger/src/LoginScreen.jsx.json
+@@ -1,3 +1,13 @@
+ [
++{"key":"0e9d8ee59d40361e","at":"+371","box":"a","what":"NEEDS THE OWNER'S YES. F14: closing email sign-in returns focus to the link that opened it (WCAG 2.4.3)"},
++{"key":"174713760bf2417d","at":"+77,12","box":"a","what":"NEEDS THE OWNER'S YES. F14: refs and the focus moves for email sign-in"},
++{"key":"2f509b53ccf71518","at":"+97","box":"a","what":"NEEDS THE OWNER'S YES. F4: each failed try is counted, so a second one brings the message into view again"},
++{"key":"469c29a3628ce95e","at":"+22,2","box":"a","what":"NEEDS THE OWNER'S YES. F15a: the one sentence for two PINs that differ, named so the boxes can be tied to it"},
++{"key":"7cb76acb57633b28","at":"+516","box":"a","what":"NEEDS THE OWNER'S YES. F4, F15a: the error alert has an id and a ref (WCAG 3.3.1)"},
++{"key":"7f852b55d139b2a3","at":"+113","box":"a","what":"NEEDS THE OWNER'S YES. F15a: the same words, from the constant"},
++{"key":"81ffa8868716f414","at":"+330","box":"a","what":"NEEDS THE OWNER'S YES. F14: the email box takes focus when email sign-in opens"},
++{"key":"86c51fa5d43f7443","at":"+61,10","box":"a","what":"NEEDS THE OWNER'S YES. F4: the alert is scrolled into view after a failed try"},
++{"key":"a9ae726d11a21a29","at":"+267,3","box":"a","what":"NEEDS THE OWNER'S YES. F15a: the repeated PIN box is aria-invalid and described by the alert"},
++{"key":"ab82529f11ef2bf1","at":"+319","box":"a","what":"NEEDS THE OWNER'S YES. F14: opening email sign-in moves focus into it"},
+ {"key":"c490638810cf41a8","at":"+424","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Algebra practice, guided notes, interactive graphing and daily {exitTicketInSentence}s (DOL) — on whatever"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/TeacherSidebar.jsx.json b/docs/plans/switch-ledger/src/TeacherSidebar.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..603993be1a7cf69d8950ea05519eb0030abfc479
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/TeacherSidebar.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"8e3b0585e08be352","at":"+230","box":"a","what":"NEEDS THE OWNER'S YES. F19: a name wraps rather than being cut (WCAG 1.4.12)"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index f2ee2abb977927ff45a277903e8e62f5eed0ef2e..d64a30aed99c29cd34abbf2bcd00fe8ded8a36f6 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -4,23 +4,30 @@
+ {"key":"0dd684ef5647ec6b","at":"+1601","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"259688f494c67742","at":"+1436","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"341a0cb4443885b8","at":"+1660","box":"a","what":"Both views, every teacher: the Math Tools Lab line names no other product. The owner's yes"},
+-{"key":"5294f7a9a0865d0e","at":"+985","box":"c","what":"The same view, read from the object already made: no behaviour change"},
++{"key":"508216c92457de3d","at":"+1127","box":"a","what":"NEEDS THE OWNER'S YES. F23: the status line: opening, then open (WCAG 4.1.3)"},
++{"key":"656cd118317ca3ee","at":"+647,2","box":"a","what":"NEEDS THE OWNER'S YES. F23: a tab change as a transition, so the old screen and the navigation stay while the new one loads (WCAG 2.4.3)"},
+ {"key":"7996c8fd1c381ad6","at":"+880","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"79fc4ec7faa5de58","at":"+883","box":"c","what":"A handler passed as it is, where a function only passed its arguments on: no behaviour change, and it pays for the new prop in the first load"},
+-{"key":"7e7cd094349ab93f","at":"+742,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"8a4a5a8c5cba2aad","at":"+704","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"9069a360d57176ff","at":"+1346","box":"a","what":"NEEDS THE OWNER'S YES. Tells Attendance the new view is on (null with it off, which draws the classic screen)"},
+ {"key":"9069a360d57176ff#2","at":"+1349","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
++{"key":"90a80cb9550372b9","at":"+836","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
++{"key":"9cf7da314c8b5eaa","at":"+747,2","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3). The same line also hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
++{"key":"9e1e845011957f5b","at":"+990","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3). The same lines read the view from the object already made"},
+ {"key":"a04b3cf120b3aa6f","at":"+746,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
++{"key":"a630878cd6cb7316","at":"+1020","box":"a","what":"NEEDS THE OWNER'S YES. F23: the end of the wrapped change"},
+ {"key":"aa435f26f303d55a","at":"+1309","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"b4f6e459e6652be4","at":"+1031","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"c965fc614a7a385a","at":"+1316","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"d500c09d1f9293be","at":"+1378","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"d500c09d1f9293be#2","at":"+1596","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
++{"key":"d802986c86a33933","at":"+306,2","box":"a","what":"NEEDS THE OWNER'S YES. F23: a tab change is a transition, so the old screen and the navigation stay while the new one loads (WCAG 2.4.3)"},
++{"key":"dbd31e8e8dadfc3a","at":"+995","box":"a","what":"NEEDS THE OWNER'S YES. F23: the sidebar's change is wrapped"},
+ {"key":"e7d62d926a78a2b9","at":"+1470","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"e7d62d926a78a2b9#2","at":"+1475","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"e7d62d926a78a2b9#3","at":"+1480","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
++{"key":"ea2561535899f8f1","at":"+1029,2","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3). The same lines read the view from the object already made"},
+ {"key":"f26f5bfdb7fd0046","at":"+1486","box":"a","what":"NEEDS THE OWNER'S YES. The classic Schedule stands aside for the new view's Class settings; nv is null in the classic view, which draws it always"},
+-{"key":"f7d278250a2963f2","at":"+1024","box":"c","what":"The same view, read from the object already made: no behaviour change"},
+-{"key":"f9c4bbcb0ea0c188","at":"+1266","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"}
++{"key":"f9c4bbcb0ea0c188","at":"+1266","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
++{"key":"fa1b735a371c1356","at":"+44","box":"a","what":"NEEDS THE OWNER'S YES. F23: the import"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..0031fcdd48a0428a77ea482f9ea83314671c8469
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
+@@ -0,0 +1,9 @@
++[
++{"key":"33037687fdf6f076","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES. F7: flushSync, so the target is drawn before it is focused"},
++{"key":"52467256a064393e","at":"+119,8","box":"a","what":"NEEDS THE OWNER'S YES. F7: Back draws the list, then focuses the student's own Details button (WCAG 2.4.3)"},
++{"key":"75569bd9a61d12f7","at":"+247","box":"a","what":"NEEDS THE OWNER'S YES. F16: Details names its student, and has an id to come back to (WCAG 2.4.6)"},
++{"key":"8ca687788073ffd3","at":"+225","box":"a","what":"NEEDS THE OWNER'S YES. F7, F16: the table has an id to go to when a row is gone; the student cell is the row's header (WCAG 1.3.1)"},
++{"key":"90ecbc8ce3d66359","at":"+258","box":"a","what":"NEEDS THE OWNER'S YES. F7: the student's heading takes the keyboard as it arrives; Back uses the function above"},
++{"key":"a487ef41931958cb","at":"+52,3","box":"a","what":"NEEDS THE OWNER'S YES. F7: the function that does it"},
++{"key":"ea2f7d3b4cfc8a00","at":"+179","box":"a","what":"NEEDS THE OWNER'S YES. F7: Back does too"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/useScreenOpening.js.json b/docs/plans/switch-ledger/src/app/teacher/useScreenOpening.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..071e32172134f38e633c76a68e80415ab3e0eb51
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/useScreenOpening.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"264afa95ee5e9533","at":"+1,20 (added)","box":"a","what":"NEEDS THE OWNER'S YES. F23: the hook that holds the transition and its words; no state of App"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/PathResponseFields.jsx.json b/docs/plans/switch-ledger/src/components/student/PathResponseFields.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c103adc3b27de16b33c02a7c3ad8a795a8f95403
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/PathResponseFields.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"00f84267b0d99749","at":"+154,3","box":"a","what":"NEEDS THE OWNER'S YES. F38: the letter of a choice not chosen yet is dark on white, not white on white (WCAG 1.4.3)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/AdaptivePreview.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AdaptivePreview.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..dd05061f053dcdd5ff016fedbbd95e08f89361d1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/AdaptivePreview.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"508a601cd19ecbf6","at":"+119","box":"a","what":"NEEDS THE OWNER'S YES. F18: \"Why, question N\" (WCAG 2.4.6)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/GradebookAssignmentBar.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradebookAssignmentBar.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..7d68d3a403b36128fa83c5dc97b73479d3f471c1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/GradebookAssignmentBar.jsx.json
+@@ -0,0 +1,7 @@
++[
++{"key":"487fe7c2ae325b09","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES. F17: the import"},
++{"key":"5ccf37628c387eab","at":"+87,8","box":"a","what":"NEEDS THE OWNER'S YES. F17: the sentence a filter says (WCAG 4.1.3)"},
++{"key":"9f3ff797f569c2db","at":"+141","box":"a","what":"NEEDS THE OWNER'S YES. F17: Clear says it too"},
++{"key":"bc1334a3e2d7527f","at":"+97","box":"a","what":"NEEDS THE OWNER'S YES. F17: the hidden status region"},
++{"key":"e4540ba71f478da5","at":"+132","box":"a","what":"NEEDS THE OWNER'S YES. F17: each filter button says it"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index 314c65f97fc442cc4109c2614a1d232fc9eed8a1..f4240c7cee5756b2b28f069f756088484357778b 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -1,10 +1,16 @@
+ [
+ {"key":"1b066663b8a0645f","at":"+2038","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
++{"key":"35905732354578b5","at":"+253","box":"a","what":"NEEDS THE OWNER'S YES. F15b: each problem has an id its box points to"},
+ {"key":"3752c7af000c21d3","at":"+2124,15","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
+ {"key":"54d141e383271356","at":"+1797","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -          <legend style={legendStyle}>Guided Notes by section</legend>"},
++{"key":"5592a7db23f78766","at":"+240,7","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the ids and the box's attributes (WCAG 3.3.1)"},
++{"key":"589b9b7c9a25e6d3","at":"+1418,3","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the three date boxes are marked"},
+ {"key":"60ed0c75195c149f","at":"+1804","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                {humanRole(role)} Guided Notes"},
+ {"key":"75233d852b5fa0af","at":"+1807","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                  <option value=\"authoredOnly\">Only when meaningful notes are authored</option>"},
+ {"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "},
++{"key":"d3dc0ffb221a22b8","at":"+2685","box":"a","what":"NEEDS THE OWNER'S YES. F8: Close's ring is white on the blue bar (WCAG 2.4.7)"},
++{"key":"e178cd2cdc0ed7f3","at":"+1416","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the title box is marked"},
++{"key":"e5320605cb38df47","at":"+2646","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the ids on the last step's list"},
+ {"key":"f632ef04e4bd2948","at":"+85","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
+ {"key":"f87de6a45bde6665","at":"+394,3","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/preflightSteps.js.json b/docs/plans/switch-ledger/src/components/teacher/preflightSteps.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ce3433c090fe4a1721ff724ba058cd48aa3e1919
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/preflightSteps.js.json
+@@ -0,0 +1,7 @@
++[
++{"key":"2c07e550bbd99c49","at":"+32,2","box":"a","what":"NEEDS THE OWNER'S YES. F15b: a blocker may name its box; words and rules unchanged"},
++{"key":"4324af2941eaa292","at":"+168","box":"a","what":"NEEDS THE OWNER'S YES. F15b: names the due date"},
++{"key":"4b1c6f182d082c5a","at":"+176","box":"a","what":"NEEDS THE OWNER'S YES. F15b: names the late due date"},
++{"key":"58064c0567fa5e2e","at":"+185","box":"a","what":"NEEDS THE OWNER'S YES. F15b: names the release time"},
++{"key":"8d5feea264c02d3f","at":"+158","box":"a","what":"NEEDS THE OWNER'S YES. F15b: names the title"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/teacherWorkspace.css.json b/docs/plans/switch-ledger/src/components/teacher/teacherWorkspace.css.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b9fc50b5103b1ab8764147c26d3eca83ec7fe9e9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/teacherWorkspace.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"00b74fda4f13992a","at":"+210,13","box":"a","what":"NEEDS THE OWNER'S YES. F23: the notice, drawn only after 300 ms; and a press while a screen opens does not land on the screen before it"}
++]
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index 345e6a6b98415e8fa42007d8f86caeae6fcdad19..d2710b8cf38f73c5389bdced1c58b16998888500 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -72,6 +72,8 @@ export const CI_AREAS = {
+     'src/**',
+     'index.html',
+     'tests/browser/accessibility*',
++    // The accessibility fixes' cases, one file for each group (accessibilityFixes.mjs runs them).
++    'tests/browser/accessibilityFixes/**',
+     // The November teacher screens' sweep (docs/audits/2026-11-28-teacher-screens-a11y.md).
+     'tests/browser/teacherScreensA11ySweep*',
+     'tests/browser/mathSpeech*',
+diff --git a/src/LoginScreen.jsx b/src/LoginScreen.jsx
+index 7f158ae8e8132831de981e8a69a851dd20833169..3ceb8a58f91038c7711c57dd3eed154a0b52f5d5 100644
+--- a/src/LoginScreen.jsx
++++ b/src/LoginScreen.jsx
+@@ -19,6 +19,8 @@ const BRAND_POINTS = [
+   'Teachers get the roster, grades and Google Classroom sync in one place',
+ ];
+ 
++const PINS_DIFFER = 'The two PINs do not match. Type the same one twice.';
++
+ /**
+  * The single entry point into MathMaster.
+  *
+@@ -56,12 +58,34 @@ export default function LoginScreen({ launchAssignment }) {
+   const classCodeRef = useRef(null);
+   const errorMessage = localError || auth.error;
+ 
++  // A FAILED SIGN-IN IS ON THE SCREEN (WCAG 3.3.1). At 200% zoom, or on a phone
++  // held sideways, the message is drawn above the form the person is in, off the
++  // top of the window, and nothing they can see changes. `attempts` counts the
++  // tries, so the same message twice is shown twice.
++  const alertRef = useRef(null);
++  const [attempts, setAttempts] = useState(0);
++  useEffect(() => {
++    if (errorMessage) alertRef.current?.scrollIntoView({ block: 'nearest' });
++  }, [errorMessage, attempts]);
++
+   // The class-code field appears mid-flow, so move focus to it rather than
+   // leaving the student to hunt for what changed.
+   useEffect(() => {
+     if (setupMode) classCodeRef.current?.focus();
+   }, [setupMode]);
+ 
++  // A teacher's two ways in replace each other, and the button pressed goes with
++  // the one it was in: the keyboard goes on to the way chosen (WCAG 2.4.3).
++  const emailRef = useRef(null);
++  const passwordWayRef = useRef(null);
++  const switchedWayRef = useRef(false);
++  const chooseWay = (withPassword) => { resetMessages(); switchedWayRef.current = true; setShowPasswordForm(withPassword); };
++  useEffect(() => {
++    if (!switchedWayRef.current) return;
++    switchedWayRef.current = false;
++    (showPasswordForm ? emailRef : passwordWayRef).current?.focus();
++  }, [showPasswordForm]);
++
+   const switchRole = (nextRole) => {
+     setRole(nextRole);
+     setLocalError(null);
+@@ -70,6 +94,7 @@ export default function LoginScreen({ launchAssignment }) {
+   };
+ 
+   const resetMessages = () => {
++    setAttempts((count) => count + 1);
+     setLocalError(null);
+     setNotice(null);
+     auth.clearError();
+@@ -85,7 +110,7 @@ export default function LoginScreen({ launchAssignment }) {
+     resetMessages();
+ 
+     if (setupMode && passcode !== confirmPasscode) {
+-      setLocalError('The two PINs do not match. Type the same one twice.');
++      setLocalError(PINS_DIFFER);
+       return;
+     }
+ 
+@@ -239,6 +264,9 @@ export default function LoginScreen({ launchAssignment }) {
+               className="mm-login__input mm-login__pin"
+               type={revealPasscode ? 'text' : 'password'}
+               name="confirmPasscode"
++              // The box that is wrong says so, and says why (WCAG 3.3.1, 1.3.1).
++              aria-invalid={localError === PINS_DIFFER || undefined}
++              aria-describedby={localError === PINS_DIFFER ? 'mm-login-error' : undefined}
+               value={confirmPasscode}
+               onChange={(event) => setConfirmPasscode(event.target.value.replace(/\D/g, '').slice(0, 8))}
+               placeholder="••••"
+@@ -288,7 +316,7 @@ export default function LoginScreen({ launchAssignment }) {
+ 
+       {!showPasswordForm ? (
+         <div className="mm-login__footer-actions">
+-          <button type="button" className="mm-login__link" onClick={() => { resetMessages(); setShowPasswordForm(true); }}>
++          <button ref={passwordWayRef} type="button" className="mm-login__link" onClick={() => chooseWay(true)}>
+             Use email and password instead
+           </button>
+         </div>
+@@ -299,6 +327,7 @@ export default function LoginScreen({ launchAssignment }) {
+             <label className="mm-login__field">
+               <span className="mm-login__label">Email</span>
+               <input
++                ref={emailRef}
+                 className="mm-login__input"
+                 type="email"
+                 name="email"
+@@ -339,7 +368,7 @@ export default function LoginScreen({ launchAssignment }) {
+             <button type="button" className="mm-login__link" onClick={handleResetPassword}>
+               Reset password
+             </button>
+-            <button type="button" className="mm-login__link" onClick={() => { resetMessages(); setShowPasswordForm(false); }}>
++            <button type="button" className="mm-login__link" onClick={() => chooseWay(false)}>
+               Back to Google
+             </button>
+           </div>
+@@ -484,7 +513,7 @@ export default function LoginScreen({ launchAssignment }) {
+           {/* Assertive so a screen reader announces a failed attempt immediately. */}
+           <div aria-live="assertive" aria-atomic="true">
+             {errorMessage && (
+-              <div className="mm-login__alert mm-login__alert--error" role="alert">
++              <div ref={alertRef} id="mm-login-error" className="mm-login__alert mm-login__alert--error" role="alert">
+                 <span aria-hidden="true">⚠️</span>
+                 <span>{errorMessage}</span>
+               </div>
+diff --git a/src/TeacherSidebar.jsx b/src/TeacherSidebar.jsx
+index 017e7ed55b4019e4eb5fe3cb36a92443bf2eed3f..3e1a3620bd3bcb87058ad5038a8c685ecc24b54b 100644
+--- a/src/TeacherSidebar.jsx
++++ b/src/TeacherSidebar.jsx
+@@ -227,7 +227,7 @@ export default function TeacherSidebar({ activeTab, onSelectTab, collapsed, onTo
+                 >
+                   {TAB_ICONS[tab] || '•'}
+                 </span>
+-                {!collapsed && <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{label}{tab === 'actionCenter' && actionCount > 0 ? ` (${actionCount})` : ''}</span>}
++                {!collapsed && <span style={{ minWidth: 0 }}>{label}{tab === 'actionCenter' && actionCount > 0 ? ` (${actionCount})` : ''}</span>}
+               </button>
+             );
+           })}
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index c1763f2a92c9ce7a1b3ebf9b60abd4ac6d3bfbce..f2200ba394a66eda3d589602e30fe764530d7aac 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -41,6 +41,7 @@ import { useOnDemandCode } from './onDemandCode.js';
+ import { prefetchTeacherPanels } from './teacherPanelPrefetch.js';
+ import { teacherTabOn } from '../../platform/district/districtProfile.js';
+ import useNewTeacherView, { handOffsInto, keepsScope } from './useNewTeacherView.js';
++import { useScreenOpening } from './useScreenOpening.js';
+ import { compareStudentsByName, formatStudentName } from '../../platform/studentName';
+ import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
+ import { practicePassesAllowed } from '../../platform/rewards/practicePassPolicy.js';
+@@ -302,6 +303,8 @@ export default function TeacherWorkspace({
+   // AppErrorBoundary ("MathMaster was just updated"), as a teacher screen's
+   // chunk that cannot load does.
+   const [authoringKitError, setAuthoringKitError] = useState(null);
++  // A screen chosen in the navigation opens beside it (./useScreenOpening.js).
++  const { opening, openingWords, openScreen } = useScreenOpening();
+   // The closed panels' code and Home's math (./teacherPanelPrefetch.js), then
+   // the authoring code, while the browser is idle once the workspace has drawn.
+   useEffect(() => prefetchTeacherPanels(), []);
+@@ -642,6 +645,8 @@ export default function TeacherWorkspace({
+       setGradeExportScope(onClass.classId ? { classIds: [onClass.classId], assignmentId: null, nonce: Date.now() } : null);
+     }
+   };
++  // The same, beside the navigation while the screen's code arrives.
++  const openTeacherTab = (...chosen) => openScreen(() => selectTeacherTab(...chosen));
+   // The top bar's class chooser. TEAMS shows the chosen class: its screen is scoped by its own
+   // filter, which a new scope sets (as opening it from the navigation does).
+   const selectClassInTopBar = (classContext) => {
+@@ -739,7 +744,7 @@ export default function TeacherWorkspace({
+   // WHAT THE NEW VIEW'S SCREENS READ, by the workspace's own names (null with the switch off). Which
+   // screen is drawn, and what each is given, is ./newViewScreens.jsx's, fetched with the switch.
+   const nv = newView.on ? {
+-    view: newView.viewOf(teacherTab), teacherTab, home: classicHome?.props, handOff, selectTeacherTab, setActiveClass, activeClass,
++    view: newView.viewOf(teacherTab), teacherTab, home: classicHome?.props, handOff, selectTeacherTab: openTeacherTab, setActiveClass, activeClass,
+     classes, allStudents, assignments, user, now, studentsInActiveClass, gradingPeriodSettings, teacherStudentDataMode,
+     gradebookHasPracticePass, setProfileDrawerStudentId, openAssignmentHub, beginEditAssignmentSetup, teacherActionItems,
+     actionGradeScope, openActionWorkflow, studentSupportEvents, parentContacts, setParentContactSourceAction, completeParentFollowUp,
+@@ -829,7 +834,7 @@ export default function TeacherWorkspace({
+         onClose={() => setQuickSearchOpen(false)}
+         findScreens={newView.on}
+         onSelect={(result) => {
+-          if (result.kind === 'screen') { selectTeacherTab(result.payload.tabId, result.payload.view || null); return; }
++          if (result.kind === 'screen') { openTeacherTab(result.payload.tabId, result.payload.view || null); return; }
+           if (result.kind === 'student') { setProfileDrawerStudentId(result.payload.studentId); return; }
+           if (result.kind === 'class') {
+             setActiveClass({ classId: result.payload.classId, classPeriod: result.payload.classPeriod });
+@@ -982,12 +987,12 @@ export default function TeacherWorkspace({
+ 
+       <div className="mm-dashboard-shell" style={{ maxWidth: '1360px', margin: '0 auto', background: 'var(--mm-surface)', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', display: 'flex', alignItems: 'stretch' }}>
+         {newView.on ? (
+-          <TeacherRail activeTab={teacherTab} activeView={nv.view} onSelectTab={selectTeacherTab} classes={classes} activeClassId={activeClass.classId} onSelectClass={setActiveClass} />
++          <TeacherRail activeTab={teacherTab} activeView={nv.view} onSelectTab={openTeacherTab} classes={classes} activeClassId={activeClass.classId} onSelectClass={setActiveClass} />
+         ) : (
+         <TeacherSidebar
+           activeTab={teacherTab}
+           actionCount={teacherActionOpenCount}
+-          onSelectTab={(tab) => {
++          onSelectTab={(tab) => openScreen(() => {
+             setTeacherTab(tab);
+             // The Gradebook inherits the workspace class rather than starting
+             // blank. Clearing it here was the last place a tab change threw
+@@ -1012,7 +1017,7 @@ export default function TeacherWorkspace({
+             }
+             // Full academic records are loaded by the tab-scoped subscription
+             // only on screens that actually need them.
+-          }}
++          })}
+           collapsed={sidebarCollapsed}
+           onToggleCollapsed={() => setSidebarCollapsed((current) => !current)}
+         />
+@@ -1022,7 +1027,7 @@ export default function TeacherWorkspace({
+             <TeacherTopBar
+               activeTab={teacherTab}
+               activeView={nv.view}
+-              onSelectTab={selectTeacherTab}
++              onSelectTab={openTeacherTab}
+               classes={classes}
+               activeClassId={activeClass.classId}
+               onSelectClass={selectClassInTopBar}
+@@ -1122,6 +1127,7 @@ export default function TeacherWorkspace({
+             />
+           </Suspense>
+         )}
++        <p role="status" className={opening ? 'tw-opening' : 'mm-visually-hidden'}>{openingWords}</p>
+         <div className="mm-dashboard-content" style={{ padding: '30px' }}>
+           {/*
+             CLASS FIRST, THEN FEATURE.
+diff --git a/src/app/teacher/gradebookTabView.jsx b/src/app/teacher/gradebookTabView.jsx
+index bf0fda6a9a021b540f5d52bdb5e69b30f0c57b9d..35449927c17f7c059eeab3a265fffacbd3814825 100644
+--- a/src/app/teacher/gradebookTabView.jsx
++++ b/src/app/teacher/gradebookTabView.jsx
+@@ -16,6 +16,7 @@
+  * ../lazyScreens.js imported here as well would leave App's chunk for a
+  * chunk of its own on every student's first load.
+  */
++import { flushSync } from 'react-dom';
+ import { db } from '../../firebase';
+ import { normalizeQuestionRecord, getQuestionCredit } from '../../attemptPolicy';
+ import { CLASS_PERIODS, questionIsIncluded, studentRequiredQuestions } from '../../assignmentLifecycle';
+@@ -48,6 +49,9 @@ const ClassTechniqueStagesPanel = globalThis.__CALCULATOR_TECHNIQUES__
+ // Whether the district has a learning management system MathMaster publishes to (its lmsSync switch).
+ const DISTRICT_HAS_LMS = districtScreenOn('teacher.classroom');
+ 
++// The student's heading, as it arrives (one function for good, so it runs then and not on every render).
++const takeKeyboard = (heading) => heading?.focus();
++
+ export function renderGradebookTab(scope) {
+   const {
+     AssignmentGradeOverrideControls,
+@@ -112,6 +116,14 @@ export function renderGradebookTab(scope) {
+     weeklyPathWeekComplete,
+     weeklyPathWeekKey,
+   } = scope;
++  // One student and the class list take each other's place, and the button that was pressed goes with the one that
++  // leaves. The keyboard goes to what came instead: the student's heading, then their own row's button again (the
++  // table, where a filter has since dropped the row).
++  const showClassList = () => {
++    const from = gradebookFilter.student?.id;
++    flushSync(() => setGradebookFilter((current) => ({ ...current, student: null })));
++    (document.getElementById(`gradebook-details-${from}`) || document.getElementById('gradebook-scores'))?.focus();
++  };
+   return (
+     <>
+               {classes.length > 0 && !gradebookFilter.classId && !gradebookFilter.student && (
+@@ -163,7 +175,7 @@ export function renderGradebookTab(scope) {
+                     {CLASS_PERIODS.map((period) => <option key={period} value={period}>{period}</option>)}
+                   </select>
+                 )}
+-                {gradebookFilter.student && <button onClick={() => setGradebookFilter((current) => ({ ...current, student: null }))} style={{ padding: '9px 14px' }}>Back to class list</button>}
++                {gradebookFilter.student && <button onClick={showClassList} style={{ padding: '9px 14px' }}>Back to class list</button>}
+               </div>
+               )}
+ 
+@@ -210,7 +222,7 @@ export function renderGradebookTab(scope) {
+               )}
+ 
+               {selectedGradebookPeriod && selectedAssignment && !gradebookFilter.student && (
+-                <div role="region" aria-label="Gradebook scores by student" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}><thead><tr style={{ background: 'var(--mm-surface-sunken)' }}><th style={{ padding: '12px' }}>Student</th><th>Overall</th><th>Warm-Up</th><th>Classwork</th><th>Practice</th><th>DOL</th><th>Instructional condition</th><th>Activity</th><th style={{ position: 'relative' }}><span className="mm-visually-hidden">Actions</span></th></tr></thead><tbody>{gradebookVisibleStudents.map((student) => { const grades = projectedAssignmentTrackerFor({ student, assignment: selectedAssignment }) || undefined; const assignmentOverride = assignmentGradeOverrideFor(student, selectedAssignment.id); const practicePassRedeemed = gradebookHasPracticePass(student, selectedAssignment); const supportProfile = student.profile || null; const testCycleRow = isTestCycleAssignment(selectedAssignment); /* A Test Cycle's grade is its RECORDED grade (released Test, capped retest), not its Review tracker. */ const score = testCycleRow ? canonicalPresentedAssignmentGrade({ student, assignment: selectedAssignment }) : assignmentOverride ? assignmentOverride.score : grades ? calculateGrade(grades, selectedAssignment, { practicePassRedeemed, supportProfile }) : null; const sectionGrades = splitGradesBySection({ tracker: grades, assignment: selectedAssignment, practicePassRedeemed, supportProfile }); const recoveredSections = completedRecoverySections(student, selectedAssignment.id); const heldSections = heldRecoverySections(student, selectedAssignment.id); const challengeWarmup = warmupChallengeCounts(student, selectedAssignment.id); const recoveredMark = (section) => (<>{section === 'warmup' && challengeWarmup ? <span data-warmup-challenge-mark="true" title="The Warm-Up grade is this student's Live Challenge result. Open Details for the rounds." style={{ marginLeft: 4, padding: '1px 5px', borderRadius: 999, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>LC</span> : null}{recoveredSections.has(section) ? <span data-recovered-section={section} title="Includes a completed Practice-based Recovery. Open Details for Original, Recovery and Final." style={{ marginLeft: 4, padding: '1px 5px', borderRadius: 999, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>R</span> : null}{heldSections.has(section) ? <span data-held-recovery-section={section} title="A Practice-based Recovery is held for you: MathMaster could not grade one or more of its questions. The original shows until you resolve it in Details; Classroom and Grade Transfer wait." style={{ marginLeft: 4, padding: '1px 5px', borderRadius: 999, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>Held</span> : null}</>); const gradeSplit = splitGrade({ tracker: grades, assignment: selectedAssignment, practicePassRedeemed, supportProfile }); const gradeExplanation = grades ? explainGrade(gradeSplit) : null; const usage = student.supportUsageByAssignment?.[selectedAssignment.id] || {}; const modified = Boolean(usage.modified || usage.modifications?.length); const activity = student.assignmentActivity?.[selectedAssignment.id] || {}; return <tr key={student.id} style={{ borderBottom: '1px solid var(--mm-border-soft)' }}><td style={{ padding: '12px' }}><StudentNameLink studentId={student.id} studentName={formatStudentName(student)} showMissingId={false} profile={teacherLearningProfiles[student.id]} onOpen={setProfileDrawerStudentId} showBadge /><div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>ID {student.id}</div></td><td><strong style={{ color: modified ? 'var(--mm-accent-text)' : score >= 70 ? 'var(--mm-success)' : 'var(--mm-text-strong)' }}>{score === null ? '—' : `${score}%`}</strong>{modified && <span title={`Accommodations: ${(usage.accommodations || []).join(', ') || 'none'}; Modifications: ${(usage.modifications || []).join(', ') || 'none'}`} style={{ marginLeft: '7px', padding: '3px 6px', borderRadius: '999px', background: 'var(--mm-accent-soft)', color: 'var(--mm-accent-text)', fontWeight: 900, fontSize: 'calc(11 * var(--mm-px))' }}>MOD</span>}
++                <div id="gradebook-scores" role="region" aria-label="Gradebook scores by student" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}><thead><tr style={{ background: 'var(--mm-surface-sunken)' }}><th style={{ padding: '12px' }}>Student</th><th>Overall</th><th>Warm-Up</th><th>Classwork</th><th>Practice</th><th>DOL</th><th>Instructional condition</th><th>Activity</th><th style={{ position: 'relative' }}><span className="mm-visually-hidden">Actions</span></th></tr></thead><tbody>{gradebookVisibleStudents.map((student) => { const grades = projectedAssignmentTrackerFor({ student, assignment: selectedAssignment }) || undefined; const assignmentOverride = assignmentGradeOverrideFor(student, selectedAssignment.id); const practicePassRedeemed = gradebookHasPracticePass(student, selectedAssignment); const supportProfile = student.profile || null; const testCycleRow = isTestCycleAssignment(selectedAssignment); /* A Test Cycle's grade is its RECORDED grade (released Test, capped retest), not its Review tracker. */ const score = testCycleRow ? canonicalPresentedAssignmentGrade({ student, assignment: selectedAssignment }) : assignmentOverride ? assignmentOverride.score : grades ? calculateGrade(grades, selectedAssignment, { practicePassRedeemed, supportProfile }) : null; const sectionGrades = splitGradesBySection({ tracker: grades, assignment: selectedAssignment, practicePassRedeemed, supportProfile }); const recoveredSections = completedRecoverySections(student, selectedAssignment.id); const heldSections = heldRecoverySections(student, selectedAssignment.id); const challengeWarmup = warmupChallengeCounts(student, selectedAssignment.id); const recoveredMark = (section) => (<>{section === 'warmup' && challengeWarmup ? <span data-warmup-challenge-mark="true" title="The Warm-Up grade is this student's Live Challenge result. Open Details for the rounds." style={{ marginLeft: 4, padding: '1px 5px', borderRadius: 999, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>LC</span> : null}{recoveredSections.has(section) ? <span data-recovered-section={section} title="Includes a completed Practice-based Recovery. Open Details for Original, Recovery and Final." style={{ marginLeft: 4, padding: '1px 5px', borderRadius: 999, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>R</span> : null}{heldSections.has(section) ? <span data-held-recovery-section={section} title="A Practice-based Recovery is held for you: MathMaster could not grade one or more of its questions. The original shows until you resolve it in Details; Classroom and Grade Transfer wait." style={{ marginLeft: 4, padding: '1px 5px', borderRadius: 999, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>Held</span> : null}</>); const gradeSplit = splitGrade({ tracker: grades, assignment: selectedAssignment, practicePassRedeemed, supportProfile }); const gradeExplanation = grades ? explainGrade(gradeSplit) : null; const usage = student.supportUsageByAssignment?.[selectedAssignment.id] || {}; const modified = Boolean(usage.modified || usage.modifications?.length); const activity = student.assignmentActivity?.[selectedAssignment.id] || {}; return <tr key={student.id} style={{ borderBottom: '1px solid var(--mm-border-soft)' }}><th style={{ padding: '12px', fontWeight: 'normal' }}><StudentNameLink studentId={student.id} studentName={formatStudentName(student)} showMissingId={false} profile={teacherLearningProfiles[student.id]} onOpen={setProfileDrawerStudentId} showBadge /><div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>ID {student.id}</div></th><td><strong style={{ color: modified ? 'var(--mm-accent-text)' : score >= 70 ? 'var(--mm-success)' : 'var(--mm-text-strong)' }}>{score === null ? '—' : `${score}%`}</strong>{modified && <span title={`Accommodations: ${(usage.accommodations || []).join(', ') || 'none'}; Modifications: ${(usage.modifications || []).join(', ') || 'none'}`} style={{ marginLeft: '7px', padding: '3px 6px', borderRadius: '999px', background: 'var(--mm-accent-soft)', color: 'var(--mm-accent-text)', fontWeight: 900, fontSize: 'calc(11 * var(--mm-px))' }}>MOD</span>}
+                   {/*
+                     COMPLETION AND PERFORMANCE, VISUALLY APART.
+                     The grade above is unchanged. These two lines are what a
+@@ -232,7 +244,7 @@ export function renderGradebookTab(scope) {
+                       )}
+                     </div>
+                   )}
+-                  {gradeExplanation && <div style={{ marginTop: 4, fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.4, maxWidth: 280 }}>{gradeExplanation}</div>}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>{sectionGrades.warmup.attempted ? `${sectionGrades.warmup.score}%` : '—'}{recoveredMark('warmup')}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>{sectionGrades.classwork.attempted ? `${sectionGrades.classwork.score}%` : '—'}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>{sectionGrades.practice?.excused ? <span title="The student used a Practice Pass: Practice is excused — not scored and not required." style={{ color: 'var(--mm-accent-text)' }}>Excused (Pass)</span> : sectionGrades.practice.attempted ? `${sectionGrades.practice.score}%` : '—'}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>{sectionGrades.dol.attempted ? `${sectionGrades.dol.score}%` : '—'}{recoveredMark('dol')}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))' }}>{modified ? `Modified: ${(usage.modifications || []).join(', ')}` : (usage.accommodations || []).length ? `Accommodated: ${usage.accommodations.join(', ')}` : 'Standard'}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.45 }}>{activity.totalTimeSeconds ? <>Total {formatTime(activity.totalTimeSeconds)}<br />On time {formatTime(activity.onTimeSeconds || 0)} · Late {formatTime(activity.lateSeconds || 0)}</> : 'Time not recorded'}<br />Last on-time: {formatTimeStamp(activity.lastActiveBeforeDue)}<br />Last late: {formatTimeStamp(activity.lastActiveLate)}</td><td><button onClick={() => setGradebookFilter((current) => ({ ...current, student }))} style={{ padding: '8px 12px', border: 0, borderRadius: '6px', background: '#1a73e8', color: '#fff', fontWeight: 'bold' }}>Details</button></td></tr>; })}</tbody></table></div>
++                  {gradeExplanation && <div style={{ marginTop: 4, fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.4, maxWidth: 280 }}>{gradeExplanation}</div>}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>{sectionGrades.warmup.attempted ? `${sectionGrades.warmup.score}%` : '—'}{recoveredMark('warmup')}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>{sectionGrades.classwork.attempted ? `${sectionGrades.classwork.score}%` : '—'}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>{sectionGrades.practice?.excused ? <span title="The student used a Practice Pass: Practice is excused — not scored and not required." style={{ color: 'var(--mm-accent-text)' }}>Excused (Pass)</span> : sectionGrades.practice.attempted ? `${sectionGrades.practice.score}%` : '—'}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>{sectionGrades.dol.attempted ? `${sectionGrades.dol.score}%` : '—'}{recoveredMark('dol')}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))' }}>{modified ? `Modified: ${(usage.modifications || []).join(', ')}` : (usage.accommodations || []).length ? `Accommodated: ${usage.accommodations.join(', ')}` : 'Standard'}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.45 }}>{activity.totalTimeSeconds ? <>Total {formatTime(activity.totalTimeSeconds)}<br />On time {formatTime(activity.onTimeSeconds || 0)} · Late {formatTime(activity.lateSeconds || 0)}</> : 'Time not recorded'}<br />Last on-time: {formatTimeStamp(activity.lastActiveBeforeDue)}<br />Last late: {formatTimeStamp(activity.lastActiveLate)}</td><td><button id={`gradebook-details-${student.id}`} aria-label={`Details for ${formatStudentName(student)}`} onClick={() => setGradebookFilter((current) => ({ ...current, student }))} style={{ padding: '8px 12px', border: 0, borderRadius: '6px', background: '#1a73e8', color: '#fff', fontWeight: 'bold' }}>Details</button></td></tr>; })}</tbody></table></div>
+               )}
+ 
+               {/* Per skill: who opened a worked example, and how the next question on it was marked (WE-G). A name opens that student's results, where the worth-a-conversation notes are. */}
+@@ -243,7 +255,7 @@ export function renderGradebookTab(scope) {
+               {/* Calculator techniques, each stage for the class (ClassTechniqueStages.jsx), under the worked examples: only in a build with the switch on, for an assignment with a technique question, and only where this expression draws nothing (no student chosen). While off it folds to the student's view alone. */}
+               {globalThis.__CALCULATOR_TECHNIQUES__ && ClassTechniqueStagesPanel && selectedGradebookPeriod && selectedAssignment && !gradebookFilter.student && activeClass?.classId && getStoredAssignmentQuestions(selectedAssignment).some((question) => question?.type === 'calculatorTechnique' || question?.toolId === 'calculatorTechnique' || Boolean(question?.calculatorTechnique))
+                 ? <ClassTechniqueStagesPanel assignment={selectedAssignment} classId={activeClass.classId} />
+-                : gradebookFilter.student && selectedAssignment && (() => { const student = allStudents.find((entry) => entry.id === gradebookFilter.student.id) || gradebookFilter.student; const studentGrades = projectedAssignmentTrackerFor({ student, assignment: selectedAssignment }) || {}; const assignmentOverride = assignmentGradeOverrideFor(student, selectedAssignment.id); const drillRequired = studentRequiredQuestions({ assignment: selectedAssignment, profile: student.profile || null, tracker: student.gradesByAssignment?.[selectedAssignment.id] || null }); const drillOmitted = new Set(drillRequired.omitted); const displayedAssignmentScore = assignmentOverride ? assignmentOverride.score : Object.keys(studentGrades).length ? calculateGrade(studentGrades, selectedAssignment, { supportProfile: student.profile || null }) : null; const usage = student.supportUsageByAssignment?.[selectedAssignment.id] || {}; const activity = student.assignmentActivity?.[selectedAssignment.id] || {}; return <div><div style={{ display: 'flex', justifyContent: 'space-between', gap: '15px', flexWrap: 'wrap', alignItems: 'center', padding: '16px', marginBottom: '18px', background: usage.modified ? 'var(--mm-accent-soft)' : 'var(--mm-primary-soft)', borderRadius: '10px' }}><div style={{ minWidth: 0 }}><h3 style={{ margin: 0 }}>{formatStudentName(student)} · {selectedAssignment.title}</h3><div style={{ marginTop: 6 }}><StudentPerformanceBadge profile={teacherLearningProfiles[student.id]} size="small" studentName={formatStudentName(student)} /></div><div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Student ID {student.id}</div><div style={{ marginTop: '5px' }}>Score: <strong>{displayedAssignmentScore === null ? '—' : `${displayedAssignmentScore}%`}</strong> {usage.modified && <span style={{ marginLeft: '7px', padding: '3px 7px', borderRadius: '999px', background: '#6f2da8', color: '#fff', fontWeight: 900 }}>MOD</span>}</div><div style={{ marginTop: '5px', fontSize: 'calc(13 * var(--mm-px))' }}>{activity.totalTimeSeconds ? `Total engagement ${formatTime(activity.totalTimeSeconds)} · Late engagement ${formatTime(activity.lateSeconds || 0)}` : 'Engagement time not recorded (see the support evidence report for server-timed minutes)'}</div><AssignmentGradeOverrideControls student={student} assignment={selectedAssignment} onChanged={() => setGradebookFilter((current) => ({ ...current, student: null }))} /><StudentExtraTimeControl assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} studentName={formatStudentName(student)} /><SectionRecoveryAuditTrail student={student} assignment={selectedAssignment} />{selectedAssignment?.dol?.enabled && <StudentDolRecoveryRow db={db} assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} viewer={{ email: user.email, isRootAdmin: user.isRootAdmin === true }} busy={dolAttemptGrantBusyKey === `${selectedAssignment.id}:students:${student.id}`} onGrant={() => handleGrantDOLAttemptForStudents(selectedAssignment, [student])} />}{(() => { const delivered = describeDeliveredRigor(classEvidenceByStudentId[student.id] || [], selectedAssignment.id); if (!delivered) return null; return <div style={{ marginTop: 8, padding: '9px 11px', borderRadius: 8, background: 'var(--mm-surface)', border: '1px solid var(--mm-border)' }}><div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--mm-text-muted)' }}>What this student was given</div><div style={{ marginTop: 3, fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{delivered.summary}</div>{delivered.reasons.map((reason) => <div key={reason} style={{ marginTop: 4, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.45 }}>{reason}</div>)}</div>; })()}</div><button onClick={() => openIEPReport(student)} style={{ padding: '10px 15px', border: '1px solid #6f2da8', borderRadius: '7px', background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Support evidence report</button></div><WorkedExamplesBySkill single assignment={selectedAssignment} students={[{ id: student.id, name: formatStudentName(student), tracker: studentGrades, omitted: drillRequired.omitted }]} /><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))', gap: '14px' }}>{drillRequired.workload?.status === 'applied' && <div data-reduced-workload-summary style={{ gridColumn: '1 / -1', padding: '9px 11px', borderRadius: 8, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 700 }}>Fewer items, same rigor: {describeWorkloadSummary(drillRequired.workload)}</div>}{getStoredAssignmentQuestions(selectedAssignment).map((question, index) => { if (!questionIsIncluded(question)) return null; if (drillOmitted.has(index)) return <article key={index} data-not-required-question={index} style={{ padding: '16px', borderRadius: '9px', background: 'var(--mm-surface)', border: '1px dashed var(--mm-border)', textAlign: 'left', color: 'var(--mm-text-muted)' }}><strong>Question {index + 1} · {question.type}</strong><div style={{ margin: '8px 0', fontSize: 'calc(15 * var(--mm-px))', fontWeight: 800 }}>Not required for this student</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Fewer items, same rigor — not counted in the score.</div></article>; const record = normalizeQuestionRecord(studentGrades[index]); const credit = Math.round(getQuestionCredit(record) * 100); return <article key={index} style={{ padding: '16px', borderRadius: '9px', background: record.status === 'correct' ? 'var(--mm-success-bg)' : record.status === 'expired' && credit < 50 ? 'var(--mm-error-bg)' : credit >= 50 ? 'var(--mm-warning-soft)' : 'var(--mm-surface-control)', border: '1px solid rgba(0,0,0,.12)', textAlign: 'left' }}><strong>Question {index + 1} · {question.type} · Grade ×{normalizeQuestionWeight(question)}</strong><div style={{ margin: '8px 0', fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>{record.teacherGradeOverrideDisplay?.active ? (credit >= 100 ? 'Teacher assigned · Correct ✓' : `Teacher assigned · ${credit}%`) : record.status === 'correct' ? 'Correct ✓' : record.status === 'expired' ? credit >= 50 ? `Almost · ${credit}%` : `Incorrect · ${credit}%` : `${credit}% credit`}</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Attempts: {record.totalAttempts} · Time: {formatTime(record.timeSpent || 0)}</div>{record.partGrades?.length > 0 && <div style={{ marginTop: '10px' }}>{record.partGrades.map((part) => <div key={part.id} style={{ fontSize: 'calc(12 * var(--mm-px))', color: part.isCorrect ? 'var(--mm-success-text)' : 'var(--mm-error-text)' }}>{part.isCorrect ? '✓' : '●'} {part.label}</div>)}</div>}<button type="button" onClick={() => openTeacherScratchpad(student.id, selectedAssignment.id, index)} style={{ marginTop: '12px', padding: '8px 11px', border: '1px solid var(--mm-border-strong)', borderRadius: '6px', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>View Student Work</button>{studentGrades[index] && <button type="button" onClick={() => setResponseInspectorTarget({ studentId: student.id, assignmentId: selectedAssignment.id, questionIndex: index })} style={{ marginTop: '8px', marginLeft: '8px', padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: '6px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>Inspect Response / Override Grade</button>}<QuestionSignalNotes studentId={student.id} assignmentId={selectedAssignment.id} questionIndex={index} teacherEmail={user?.role === 'teacher' ? user.email || '' : ''} /></article>; })}</div></div>; })()}
++                : gradebookFilter.student && selectedAssignment && (() => { const student = allStudents.find((entry) => entry.id === gradebookFilter.student.id) || gradebookFilter.student; const studentGrades = projectedAssignmentTrackerFor({ student, assignment: selectedAssignment }) || {}; const assignmentOverride = assignmentGradeOverrideFor(student, selectedAssignment.id); const drillRequired = studentRequiredQuestions({ assignment: selectedAssignment, profile: student.profile || null, tracker: student.gradesByAssignment?.[selectedAssignment.id] || null }); const drillOmitted = new Set(drillRequired.omitted); const displayedAssignmentScore = assignmentOverride ? assignmentOverride.score : Object.keys(studentGrades).length ? calculateGrade(studentGrades, selectedAssignment, { supportProfile: student.profile || null }) : null; const usage = student.supportUsageByAssignment?.[selectedAssignment.id] || {}; const activity = student.assignmentActivity?.[selectedAssignment.id] || {}; return <div><div style={{ display: 'flex', justifyContent: 'space-between', gap: '15px', flexWrap: 'wrap', alignItems: 'center', padding: '16px', marginBottom: '18px', background: usage.modified ? 'var(--mm-accent-soft)' : 'var(--mm-primary-soft)', borderRadius: '10px' }}><div style={{ minWidth: 0 }}><h3 ref={takeKeyboard} tabIndex={-1} style={{ margin: 0 }}>{formatStudentName(student)} · {selectedAssignment.title}</h3><div style={{ marginTop: 6 }}><StudentPerformanceBadge profile={teacherLearningProfiles[student.id]} size="small" studentName={formatStudentName(student)} /></div><div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Student ID {student.id}</div><div style={{ marginTop: '5px' }}>Score: <strong>{displayedAssignmentScore === null ? '—' : `${displayedAssignmentScore}%`}</strong> {usage.modified && <span style={{ marginLeft: '7px', padding: '3px 7px', borderRadius: '999px', background: '#6f2da8', color: '#fff', fontWeight: 900 }}>MOD</span>}</div><div style={{ marginTop: '5px', fontSize: 'calc(13 * var(--mm-px))' }}>{activity.totalTimeSeconds ? `Total engagement ${formatTime(activity.totalTimeSeconds)} · Late engagement ${formatTime(activity.lateSeconds || 0)}` : 'Engagement time not recorded (see the support evidence report for server-timed minutes)'}</div><AssignmentGradeOverrideControls student={student} assignment={selectedAssignment} onChanged={showClassList} /><StudentExtraTimeControl assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} studentName={formatStudentName(student)} /><SectionRecoveryAuditTrail student={student} assignment={selectedAssignment} />{selectedAssignment?.dol?.enabled && <StudentDolRecoveryRow db={db} assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} viewer={{ email: user.email, isRootAdmin: user.isRootAdmin === true }} busy={dolAttemptGrantBusyKey === `${selectedAssignment.id}:students:${student.id}`} onGrant={() => handleGrantDOLAttemptForStudents(selectedAssignment, [student])} />}{(() => { const delivered = describeDeliveredRigor(classEvidenceByStudentId[student.id] || [], selectedAssignment.id); if (!delivered) return null; return <div style={{ marginTop: 8, padding: '9px 11px', borderRadius: 8, background: 'var(--mm-surface)', border: '1px solid var(--mm-border)' }}><div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--mm-text-muted)' }}>What this student was given</div><div style={{ marginTop: 3, fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{delivered.summary}</div>{delivered.reasons.map((reason) => <div key={reason} style={{ marginTop: 4, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.45 }}>{reason}</div>)}</div>; })()}</div><button onClick={() => openIEPReport(student)} style={{ padding: '10px 15px', border: '1px solid #6f2da8', borderRadius: '7px', background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Support evidence report</button></div><WorkedExamplesBySkill single assignment={selectedAssignment} students={[{ id: student.id, name: formatStudentName(student), tracker: studentGrades, omitted: drillRequired.omitted }]} /><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))', gap: '14px' }}>{drillRequired.workload?.status === 'applied' && <div data-reduced-workload-summary style={{ gridColumn: '1 / -1', padding: '9px 11px', borderRadius: 8, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 700 }}>Fewer items, same rigor: {describeWorkloadSummary(drillRequired.workload)}</div>}{getStoredAssignmentQuestions(selectedAssignment).map((question, index) => { if (!questionIsIncluded(question)) return null; if (drillOmitted.has(index)) return <article key={index} data-not-required-question={index} style={{ padding: '16px', borderRadius: '9px', background: 'var(--mm-surface)', border: '1px dashed var(--mm-border)', textAlign: 'left', color: 'var(--mm-text-muted)' }}><strong>Question {index + 1} · {question.type}</strong><div style={{ margin: '8px 0', fontSize: 'calc(15 * var(--mm-px))', fontWeight: 800 }}>Not required for this student</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Fewer items, same rigor — not counted in the score.</div></article>; const record = normalizeQuestionRecord(studentGrades[index]); const credit = Math.round(getQuestionCredit(record) * 100); return <article key={index} style={{ padding: '16px', borderRadius: '9px', background: record.status === 'correct' ? 'var(--mm-success-bg)' : record.status === 'expired' && credit < 50 ? 'var(--mm-error-bg)' : credit >= 50 ? 'var(--mm-warning-soft)' : 'var(--mm-surface-control)', border: '1px solid rgba(0,0,0,.12)', textAlign: 'left' }}><strong>Question {index + 1} · {question.type} · Grade ×{normalizeQuestionWeight(question)}</strong><div style={{ margin: '8px 0', fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>{record.teacherGradeOverrideDisplay?.active ? (credit >= 100 ? 'Teacher assigned · Correct ✓' : `Teacher assigned · ${credit}%`) : record.status === 'correct' ? 'Correct ✓' : record.status === 'expired' ? credit >= 50 ? `Almost · ${credit}%` : `Incorrect · ${credit}%` : `${credit}% credit`}</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Attempts: {record.totalAttempts} · Time: {formatTime(record.timeSpent || 0)}</div>{record.partGrades?.length > 0 && <div style={{ marginTop: '10px' }}>{record.partGrades.map((part) => <div key={part.id} style={{ fontSize: 'calc(12 * var(--mm-px))', color: part.isCorrect ? 'var(--mm-success-text)' : 'var(--mm-error-text)' }}>{part.isCorrect ? '✓' : '●'} {part.label}</div>)}</div>}<button type="button" onClick={() => openTeacherScratchpad(student.id, selectedAssignment.id, index)} style={{ marginTop: '12px', padding: '8px 11px', border: '1px solid var(--mm-border-strong)', borderRadius: '6px', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>View Student Work</button>{studentGrades[index] && <button type="button" onClick={() => setResponseInspectorTarget({ studentId: student.id, assignmentId: selectedAssignment.id, questionIndex: index })} style={{ marginTop: '8px', marginLeft: '8px', padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: '6px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>Inspect Response / Override Grade</button>}<QuestionSignalNotes studentId={student.id} assignmentId={selectedAssignment.id} questionIndex={index} teacherEmail={user?.role === 'teacher' ? user.email || '' : ''} /></article>; })}</div></div>; })()}
+ 
+               {/*
+                 Settings and the separate weekly Path grade stay one click
+diff --git a/src/app/teacher/useScreenOpening.js b/src/app/teacher/useScreenOpening.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..1c3bc1a5c1745b4aebc51137b2bb4f6c0a3382a8
+--- /dev/null
++++ b/src/app/teacher/useScreenOpening.js
+@@ -0,0 +1,20 @@
++/*
++ * A SCREEN CHOSEN IN THE NAVIGATION OPENS BESIDE IT (WCAG 2.4.3, 4.1.3).
++ *
++ * The first visit to a screen waits for its code. Drawn at once, that wait took
++ * the whole workspace off the page, and the button pressed and the keyboard's
++ * place with it. As a transition, the screen before stays until the new one is
++ * here. The words are for the status line above the content; they are empty
++ * until a first choice, so nothing is said on arrival.
++ */
++import { useState, useTransition } from 'react';
++
++export function useScreenOpening() {
++  const [opening, startOpening] = useTransition();
++  const [chosen, setChosen] = useState(false);
++  return {
++    opening,
++    openingWords: opening ? 'Opening the screen…' : chosen ? 'The screen is open.' : '',
++    openScreen: (open) => { setChosen(true); startOpening(open); },
++  };
++}
+diff --git a/src/components/student/PathResponseFields.jsx b/src/components/student/PathResponseFields.jsx
+index a56cd7e0bb0c74efecc9636a924208bed4951069..4a251290dcdf65561e4522620e19a1a393af06b7 100644
+--- a/src/components/student/PathResponseFields.jsx
++++ b/src/components/student/PathResponseFields.jsx
+@@ -151,7 +151,9 @@ function ChoiceGroup({ field, choices, value, onChange, disabled }) {
+                   borderRadius: '50%',
+                   border: `2px solid ${selected ? '#1a73e8' : 'var(--mm-border)'}`,
+                   background: selected ? '#1a73e8' : 'var(--mm-surface)',
+-                  color: '#fff',
++                  // White only on the blue of a chosen one: on a choice not chosen
++                  // yet it was white on white, and the letter was lost (WCAG 1.4.3).
++                  color: selected ? '#fff' : 'var(--mm-text-strong)',
+                   fontWeight: 900,
+                   fontSize: 'calc(13 * var(--mm-px))',
+                   display: 'grid',
+diff --git a/src/components/teacher/AdaptivePreview.jsx b/src/components/teacher/AdaptivePreview.jsx
+index 5e6913dc0e0b851a0801eab2594436dd697f39e3..86a46da120b6da6e0d52e7436d159dc6a776d466 100644
+--- a/src/components/teacher/AdaptivePreview.jsx
++++ b/src/components/teacher/AdaptivePreview.jsx
+@@ -116,6 +116,7 @@ export default function AdaptivePreview({
+                         type="button"
+                         onClick={() => setOpenRow(expanded ? null : row.questionId)}
+                         aria-expanded={expanded}
++                        aria-label={`${expanded ? 'Hide' : 'Why'}, question ${row.index + 1}`}
+                         style={{ padding: '5px 9px', border: '1px solid var(--mm-border)', borderRadius: 7, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 800, fontSize: 'calc(11.5 * var(--mm-px))', cursor: 'pointer' }}
+                       >
+                         {expanded ? 'Hide' : 'Why'}
+diff --git a/src/components/teacher/GradebookAssignmentBar.jsx b/src/components/teacher/GradebookAssignmentBar.jsx
+index 161584596520cad7bfe9eaf82861ff7ecfaa74a8..7a76b7d2ac01c89f45bd72021c5664f40fd79ec2 100644
+--- a/src/components/teacher/GradebookAssignmentBar.jsx
++++ b/src/components/teacher/GradebookAssignmentBar.jsx
+@@ -1,4 +1,4 @@
+-import { useEffect, useMemo } from 'react';
++import { useEffect, useMemo, useState } from 'react';
+ import { formatDateTime } from '../../assignmentLifecycle.js';
+ import { groupAssignmentsByGradingPeriod } from '../../platform/student/gradingPeriods.js';
+ import { orderClassesForGradebook, suggestGradebookAssignmentId } from '../../platform/teacher/gradebookScope.js';
+@@ -84,8 +84,17 @@ export default function GradebookAssignmentBar({
+     { key: 'below', label: `Below ${PASSING_DISPLAY_THRESHOLD}%`, value: progress.belowThreshold.length, tone: progress.belowThreshold.length ? 'danger' : undefined },
+   ] : [];
+ 
++  // Said when a filter is pressed, not when a score arrives: the table changes far from the button.
++  const [said, setSaid] = useState('');
++  const filterBy = (key) => {
++    const { value, label } = stats.find((stat) => stat.key === key);
++    onProgressFilter?.(key);
++    setSaid(`Showing ${value} student${value === 1 ? '' : 's'}${key === 'all' ? '' : `: ${label.toLowerCase()}`}.`);
++  };
++
+   return (
+     <section className="tw-stack" style={{ gap: 10, marginBottom: 18, textAlign: 'left' }} aria-label="Assignment and class summary">
++      <span role="status" className="mm-visually-hidden">{said}</span>
+       <div className="tw-gradebook-bar">
+         <label>
+           Assignment{classLabel ? ` · ${classLabel}` : ''}
+@@ -120,7 +129,7 @@ export default function GradebookAssignmentBar({
+         <div className="tw-stack" style={{ gap: 6 }}>
+           <div className="tw-stats" role="group" aria-label="Filter students by progress">
+             {stats.map((stat) => (
+-              <button key={stat.key} type="button" className="tw-stat" data-tone={stat.tone} aria-pressed={progressFilter === stat.key} onClick={() => onProgressFilter?.(stat.key)}>
++              <button key={stat.key} type="button" className="tw-stat" data-tone={stat.tone} aria-pressed={progressFilter === stat.key} onClick={() => filterBy(stat.key)}>
+                 <div className="tw-stat__value">{stat.value}</div>
+                 <div className="tw-stat__label">{stat.label}</div>
+               </button>
+@@ -129,7 +138,7 @@ export default function GradebookAssignmentBar({
+           <div className="tw-small tw-muted">
+             {progress.average === null ? 'Nobody has finished yet.' : `Average ${progress.average}% for the ${progress.averageOf} student${progress.averageOf === 1 ? '' : 's'} who finished.`}
+             {' '}Below {PASSING_DISPLAY_THRESHOLD}% counts finished work under {PASSING_DISPLAY_THRESHOLD}%, or under {PASSING_DISPLAY_THRESHOLD}% on the questions answered so far.
+-            {progressFilter !== 'all' && <> Showing {stats.find((stat) => stat.key === progressFilter)?.label.toLowerCase()} only · <button type="button" className="tw-link" onClick={() => onProgressFilter?.('all')}>show everyone</button></>}
++            {progressFilter !== 'all' && <> Showing {stats.find((stat) => stat.key === progressFilter)?.label.toLowerCase()} only · <button type="button" className="tw-link" onClick={() => filterBy('all')}>show everyone</button></>}
+           </div>
+         </div>
+       )}
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index 48aa85bb109e7ff2ffbb39598e2e7855422ee8b4..dd04d77a8fb19012fa609e45b198b2f5a46dd7d9 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -238,13 +238,20 @@ const HONORS_TONE_MARKS = Object.freeze({ done: '✓', busy: '↻', note: 'i', a
+ 
+ // A blocker list scoped to one step, shown at the top of that step so the
+ // reason is next to the control that fixes it rather than eight screens down.
++// The line about one box, where its reasons are listed (here on a phone, under Check on a laptop), and what that box
++// says for itself: that it is wrong, and that line.
++const problemId = (field) => (field ? `preflight-problem-${field}` : undefined);
++const boxProblem = (readiness, field) => (readiness.all.some((entry) => entry.field === field)
++  ? { 'aria-invalid': true, 'aria-describedby': problemId(field) }
++  : {});
++
+ const StepBlockers = ({ blockers }) => {
+   if (!blockers.length) return null;
+   return (
+     <div role="alert" style={{ padding: 13, marginBottom: 16, background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)', border: '1px solid var(--mm-error-border-soft)', borderRadius: 9 }}>
+       <strong>{blockers.length === 1 ? 'One thing to fix here' : `${blockers.length} things to fix here`}</strong>
+       <ul style={{ margin: '8px 0 0', paddingLeft: 20, lineHeight: 1.55 }}>
+-        {blockers.map((entry, index) => <li key={`${index}-${entry.message}`}>{entry.message}</li>)}
++        {blockers.map((entry, index) => <li key={`${index}-${entry.message}`} id={problemId(entry.field)}>{entry.message}</li>)}
+       </ul>
+     </div>
+   );
+@@ -1410,11 +1417,11 @@ export const LessonPreflightModal = ({
+       </div>
+ 
+       <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: 14 }}>
+-        <label style={labelStyle}>Assignment title<input value={draft.title} onChange={(event) => setField('title', event.target.value)} style={inputStyle} /></label>
++        <label style={labelStyle}>Assignment title<input value={draft.title} onChange={(event) => setField('title', event.target.value)} {...boxProblem(readiness, 'title')} style={inputStyle} /></label>
+         <label style={labelStyle}>Library folder<input value={draft.folder || ''} onChange={(event) => setField('folder', event.target.value)} placeholder="Algebra I/Module 1/Topic 1" style={inputStyle} /></label>
+-        <label style={labelStyle}>Regular due date<input type="datetime-local" value={draft.dueAt || ''} onChange={(event) => setField('dueAt', event.target.value)} style={inputStyle} /></label>
+-        <label style={labelStyle}>Final late due date<input type="datetime-local" value={draft.lateDueAt || ''} onChange={(event) => setField('lateDueAt', event.target.value)} style={inputStyle} /></label>
+-        <label style={labelStyle}>Automatic release (optional)<input type="datetime-local" value={draft.releaseAt || ''} onChange={(event) => setField('releaseAt', event.target.value)} style={inputStyle} /></label>
++        <label style={labelStyle}>Regular due date<input type="datetime-local" value={draft.dueAt || ''} onChange={(event) => setField('dueAt', event.target.value)} {...boxProblem(readiness, 'dueAt')} style={inputStyle} /></label>
++        <label style={labelStyle}>Final late due date<input type="datetime-local" value={draft.lateDueAt || ''} onChange={(event) => setField('lateDueAt', event.target.value)} {...boxProblem(readiness, 'lateDueAt')} style={inputStyle} /></label>
++        <label style={labelStyle}>Automatic release (optional)<input type="datetime-local" value={draft.releaseAt || ''} onChange={(event) => setField('releaseAt', event.target.value)} {...boxProblem(readiness, 'releaseAt')} style={inputStyle} /></label>
+       </div>
+     </section>
+   );
+@@ -2655,7 +2662,7 @@ export const LessonPreflightModal = ({
+       {!isNarrow && readiness.total > 0 && (
+         <div role="alert" style={{ padding: 14, marginTop: 18, background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)', border: '1px solid var(--mm-error-border-soft)', borderRadius: 8 }}>
+           <strong>Fix before creating:</strong>
+-          <ul style={{ margin: '8px 0 0', paddingLeft: 20 }}>{readiness.all.map((entry, index) => <li key={`${index}-${entry.message}`}>{entry.message}</li>)}</ul>
++          <ul style={{ margin: '8px 0 0', paddingLeft: 20 }}>{readiness.all.map((entry, index) => <li key={`${index}-${entry.message}`} id={problemId(entry.field)}>{entry.message}</li>)}</ul>
+         </div>
+       )}
+     </section>
+@@ -2694,7 +2701,7 @@ export const LessonPreflightModal = ({
+               {draft.title || 'Untitled assignment'}{sourceLabel ? ` · ${sourceLabel}` : ''}
+             </span>
+           </div>
+-          <button type="button" aria-label="Close pre-flight" onClick={onClose} disabled={busy} style={{ background: 'transparent', border: 'none', color: '#fff', fontSize: 'calc(24 * var(--mm-px))', cursor: 'pointer', minHeight: 44, minWidth: 44, flexShrink: 0 }}>✕</button>
++          <button type="button" aria-label="Close pre-flight" onClick={onClose} disabled={busy} style={{ '--mm-focus': '#fff', background: 'transparent', border: 'none', color: '#fff', fontSize: 'calc(24 * var(--mm-px))', cursor: 'pointer', minHeight: 44, minWidth: 44, flexShrink: 0 }}>✕</button>
+         </header>
+ 
+         {/* The step rail doubles as the blocker summary: a step with an unresolved
+diff --git a/src/components/teacher/preflightSteps.js b/src/components/teacher/preflightSteps.js
+index 25edf98a19df136e03c59c0b3e51a61afd298e9f..3317c94dbb340bb17f4da8fecab33f9b934817e4 100644
+--- a/src/components/teacher/preflightSteps.js
++++ b/src/components/teacher/preflightSteps.js
+@@ -29,7 +29,8 @@ export const PREFLIGHT_STEPS = Object.freeze([
+ 
+ export const PREFLIGHT_STEP_IDS = Object.freeze(PREFLIGHT_STEPS.map((step) => step.id));
+ 
+-const blocker = (stepId, message) => ({ stepId, message });
++// `field`: the box of the Details step it is about, so the box can say it is the wrong one and read the message.
++const blocker = (stepId, message, field = null) => (field ? { stepId, message, field } : { stepId, message });
+ 
+ // The check's own names (courseRigor.js), and one for a report that lists no gaps.
+ const HONORS_BLOCKER_LABELS = Object.freeze({
+@@ -154,7 +155,7 @@ export const collectReviewBlockers = ({
+   const mode = resolveCreationMode({ assignedClassIds: assignedIds, assignedClassPeriods: assignedPeriods });
+ 
+   if (!String(draft.title || '').trim()) {
+-    blockers.push(blocker('details', 'Give the assignment a title.'));
++    blockers.push(blocker('details', 'Give the assignment a title.', 'title'));
+   }
+   const reusedKey = String(duplicateAssignmentKey || '').trim();
+   if (reusedKey) {
+@@ -164,7 +165,7 @@ export const collectReviewBlockers = ({
+   // to save to the library forced teachers to invent a date and then remember
+   // to fix it, which is worse than having none.
+   if (mode === 'assign' && !draft.dueAt) {
+-    blockers.push(blocker('details', 'Set a due date before assigning this to students.'));
++    blockers.push(blocker('details', 'Set a due date before assigning this to students.', 'dueAt'));
+   }
+   // The late window is optional now. Without one, work after the due date is
+   // practice rather than a second graded chance.
+@@ -172,7 +173,7 @@ export const collectReviewBlockers = ({
+     const due = parseDate(draft.dueAt);
+     const late = parseDate(draft.lateDueAt);
+     if (due === null || late === null || late <= due) {
+-      blockers.push(blocker('details', 'The final late due date must be after the regular due date.'));
++      blockers.push(blocker('details', 'The final late due date must be after the regular due date.', 'lateDueAt'));
+     }
+   }
+   if (draft.releaseAt && draft.dueAt) {
+@@ -181,7 +182,7 @@ export const collectReviewBlockers = ({
+     // A release after the due date hides the assignment until it is already
+     // late, which reads as "nothing appeared" to every student in the class.
+     if (release !== null && due !== null && release >= due) {
+-      blockers.push(blocker('details', 'The release time must be before the due date, or students will never see it open.'));
++      blockers.push(blocker('details', 'The release time must be before the due date, or students will never see it open.', 'releaseAt'));
+     }
+   }
+ 
+diff --git a/src/components/teacher/teacherWorkspace.css b/src/components/teacher/teacherWorkspace.css
+index 0f31bd4f1b25fbf013146006bba30120fccedfba..a90690dd9d7d288bc38f364039ee3a175f26ffcb 100644
+--- a/src/components/teacher/teacherWorkspace.css
++++ b/src/components/teacher/teacherWorkspace.css
+@@ -207,6 +207,19 @@ button.tw-stat[aria-pressed='true'] { border-color: var(--mm-focus); box-shadow:
+ .tw-gradebook-bar label { display: grid; gap: 4px; min-width: 0; font-size: calc(12 * var(--mm-px)); font-weight: 900; color: var(--mm-text-muted); }
+ .tw-gradebook-bar select { min-height: 40px; width: 100%; max-width: 100%; text-overflow: ellipsis; }
+ 
++/* A screen on its way (TeacherWorkspace's line): said from the first moment, seen only where the wait is long enough to
++   notice, and over the page, so nothing moves. */
++/* The screen before is on its way out: a press meant for the new one does not land on it. */
++.tw-opening + .mm-dashboard-content { pointer-events: none; }
++.tw-opening {
++  position: fixed; top: 12px; left: 50%; z-index: 11000; transform: translateX(-50%); margin: 0; padding: 8px 16px;
++  border: 1px solid var(--mm-border); border-radius: 999px; background: var(--mm-surface); color: var(--mm-text-strong);
++  font-weight: 700; animation: tw-opening 1ms 300ms backwards;
++}
++@keyframes tw-opening { from { opacity: 0; } }
++/* It never moves; for reduced motion it does not fade either, and still waits. */
++@media (prefers-reduced-motion: reduce) { .tw-opening { animation-duration: 0s; } }
++
+ @media (max-width: 900px) {
+   .tw-export-row { grid-template-columns: auto minmax(0, 1fr); }
+   .tw-export-row__actions { grid-column: 1 / -1; justify-content: flex-start; max-width: none; }
+diff --git a/tests/browser/accessibilityFixes.mjs b/tests/browser/accessibilityFixes.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..5fa5a1e5844cbf20473c478d667289f0031fcd5a
+--- /dev/null
++++ b/tests/browser/accessibilityFixes.mjs
+@@ -0,0 +1,39 @@
++/*
++ * THE ACCESSIBILITY FIXES, EACH HELD BY A BROWSER CASE
++ * (docs/handoffs/lanes/accessibility-fixes.md).
++ *
++ *   TEACHER_HARNESS_ORIGIN=… AUDIT_ORIGIN=… node tests/browser/accessibilityFixes.mjs [--only=F4,F5]
++ *
++ * It runs every file in accessibilityFixes/cases/. A file exports a list of
++ * { id, wcag, says, run(kit) }, and `run` answers [passed, what was read].
++ * Without the two origins it starts its own servers (accessibility/servers.mjs).
++ * Synthetic data only. Exit 1 when a case fails, cannot run, or none was found.
++ */
++import { readdir } from 'node:fs/promises';
++import { startServers, stopServers } from './accessibility/servers.mjs';
++import { createKit } from './accessibilityFixes/kit.mjs';
++
++const only = new Set((process.argv.find((entry) => entry.startsWith('--only='))?.slice(7) || '').split(',').filter(Boolean));
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const files = (await readdir(new URL('./accessibilityFixes/cases/', import.meta.url))).filter((file) => file.endsWith('.mjs')).sort();
++const cases = (await Promise.all(files.map(async (file) => (await import(`./accessibilityFixes/cases/${file}`)).default))).flat()
++  .filter((entry) => !only.size || only.has(entry.id));
++if (!cases.length) { console.error('No case to run.'); process.exit(1); }
++
++const origins = await startServers();
++const browser = await chromium.launch(process.env.PLAYWRIGHT_MODULE ? {} : { executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' });
++const kit = createKit({ browser, origins });
++const failed = [];
++const queue = [...cases];
++const worker = async () => {
++  for (let entry = queue.shift(); entry; entry = queue.shift()) {
++    const [passed, read] = await entry.run(kit).catch((error) => [false, `could not run: ${String(error.message).split('\n')[0]}`]);
++    if (!passed) failed.push(entry.id);
++    console.log(`${passed ? 'PASS' : 'FAIL'} ${entry.id} (WCAG ${entry.wcag}) ${entry.says}: ${read}`);
++  }
++};
++await Promise.all([worker(), worker(), worker()]);
++await browser.close();
++stopServers();
++console.log(`${cases.length - failed.length} of ${cases.length} pass.`);
++process.exit(failed.length ? 1 : 0);
+diff --git a/tests/browser/accessibilityFixes/cases/00-readers.mjs b/tests/browser/accessibilityFixes/cases/00-readers.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..868eaa4bee55162d6c0abe4b7812e9bab6272167
+--- /dev/null
++++ b/tests/browser/accessibilityFixes/cases/00-readers.mjs
+@@ -0,0 +1,33 @@
++/* The readers themselves, on pages whose answer is known: a case is worth nothing if its reader cannot see a fault. */
++const page = (body) => `<!doctype html><body style="margin:0;background:#fff">${body}</body>`;
++
++export default [
++  {
++    id: 'KIT', wcag: 'n/a', says: 'the contrast, tree and live-region readers find a planted fault',
++    run: ({ withPage, tree, listen, heard }) => withPage({}, async (tab) => {
++      await tab.goto('about:blank');
++      await tab.setContent(page(`
++        <button id="faint" style="outline:3px solid rgba(26,115,232,.35)">Faint</button>
++        <button id="none" style="outline:none">None</button>
++        <div style="background:#1a73e8"><button id="same" style="outline:3px solid #1a73e8">Same</button></div>
++        <p id="words" style="color:#767676">Words</p>
++        <h4 aria-level="2">A heading</h4>
++        <div id="kept" role="status"></div><div id="place"></div>`));
++      const read = await tab.evaluate(() => {
++        const at = (id) => document.getElementById(id); // eslint-disable-line no-undef
++        return [window.a11y.ring(at('faint')), window.a11y.ring(at('none')), window.a11y.ring(at('same')), window.a11y.words(at('words'))]; // eslint-disable-line no-undef
++      });
++      const heading = (await tree(tab)).find((node) => node.role === 'heading');
++      await listen(tab);
++      await tab.evaluate(() => {
++        document.getElementById('kept').textContent = 'Kept'; // eslint-disable-line no-undef
++        document.getElementById('place').innerHTML = '<div role="status">Arrived with its words</div>'; // eslint-disable-line no-undef
++      });
++      await tab.waitForTimeout(50);
++      const said = await heard(tab);
++      const ok = Math.abs(read[0] - 1.62) < 0.02 && read[1] === 1 && read[2] === 1 && Math.abs(read[3] - 4.54) < 0.02
++        && heading?.name === 'A heading' && heading.level === 2 && said.join() === 'Kept';
++      return [ok, `rings ${read.slice(0, 3).join(', ')}; words ${read[3]}; heading level ${heading?.level}; heard "${said.join(', ')}"`];
++    }),
++  },
++];
+diff --git a/tests/browser/accessibilityFixes/cases/gradebook.mjs b/tests/browser/accessibilityFixes/cases/gradebook.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..0939119ee92268df82a12f4aeaf4c13ea8efe153
+--- /dev/null
++++ b/tests/browser/accessibilityFixes/cases/gradebook.mjs
+@@ -0,0 +1,61 @@
++/* The teacher's gradebook: the keyboard follows one student and back, a filter is said, and every score has a name. */
++const table = '[aria-label="Gradebook scores by student"] tbody tr';
++
++// The same table is in both teacher views; in the new one the class comes from the top bar.
++const openTable = async (kit, page, screen, scene) => {
++  await kit.openScene(page, screen, scene);
++  if (scene === 'table') return;
++  const lesson = page.locator('select[aria-label="Gradebook assignment"]');
++  if (await lesson.isDisabled()) await page.getByRole('button', { name: /Algebra II — Period 3/ }).first().click();
++  await page.locator('select[aria-label="Gradebook assignment"]:not([disabled])').selectOption('a-today');
++  await page.locator(table).first().waitFor({ timeout: 30_000 });
++  await page.waitForTimeout(900);
++};
++const VIEWS = [['', 'teacher-gradebook', 'table', ''], ['-new', 'teacher-new-grading', 'gradebook', 'in the new view, ']];
++const casesFor = ([mark, screen, scene, where]) => [
++  {
++    id: `F7${mark}`, wcag: '2.4.3', says: `${where}"Details" takes the keyboard to the student, and "Back to class list" back to their row`,
++    run: (kit) => kit.withPage({}, async (page) => {
++      await openTable(kit, page, screen, scene);
++      const row = page.locator(table).nth(2);
++      const id = (await row.innerText()).match(/ID (\d+)/)[1];
++      await row.getByRole('button', { name: 'Details' }).focus();
++      await page.keyboard.press('Enter');
++      await page.getByRole('button', { name: 'Back to class list' }).waitFor();
++      const opened = await kit.focused(page);
++      await page.getByRole('button', { name: 'Back to class list' }).focus();
++      await page.keyboard.press('Enter');
++      await page.locator(table).first().waitFor();
++      const closed = await kit.focused(page);
++      const own = await page.evaluate(() => document.activeElement.closest('tr')?.innerText || ''); // eslint-disable-line no-undef
++      return [opened.startsWith('h3') && closed.startsWith('button') && own.includes(id), `after Details: ${opened}; after Back: ${closed}, ${own.includes(id) ? 'in the same student\'s row' : 'not in the student\'s row'}`];
++    }),
++  },
++  {
++    id: `F16${mark}`, wcag: '1.3.1', says: `${where}each row of scores is headed by its student, and each "Details" button names one`,
++    run: (kit) => kit.withPage({}, async (page) => {
++      await openTable(kit, page, screen, scene);
++      const rows = await page.locator(table).count();
++      const nodes = await kit.tree(page);
++      const heads = nodes.filter((node) => node.role === 'rowheader').length;
++      const names = nodes.filter((node) => node.role === 'button' && /^Details/.test(node.name)).map((node) => node.name);
++      return [rows > 1 && heads === rows && new Set(names).size === rows, `${rows} students, ${heads} row headers, ${new Set(names).size} different names on ${names.length} buttons (the first: "${names[0]}")`];
++    }),
++  },
++  {
++    id: `F17${mark}`, wcag: '4.1.3', says: `${where}a progress filter says how many students it shows`,
++    run: (kit) => kit.withPage({}, async (page) => {
++      await openTable(kit, page, screen, scene);
++      await kit.listen(page);
++      const filter = page.getByRole('group', { name: 'Filter students by progress' }).getByRole('button', { name: /In progress/ });
++      await filter.focus();
++      await page.keyboard.press('Enter');
++      await page.waitForTimeout(600);
++      const shown = await page.locator(table).count();
++      const heard = await kit.heard(page);
++      return [heard.some((words) => words.startsWith(`Showing ${shown} student`)), `${shown} rows shown; heard ${heard.length ? `"${heard.join('", "')}"` : 'nothing'}`];
++    }),
++  },
++];
++
++export default VIEWS.flatMap(casesFor);
+diff --git a/tests/browser/accessibilityFixes/cases/path-high-contrast.mjs b/tests/browser/accessibilityFixes/cases/path-high-contrast.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..43513cacce29dfbbd877224eb36523bd4c51bd14
+--- /dev/null
++++ b/tests/browser/accessibilityFixes/cases/path-high-contrast.mjs
+@@ -0,0 +1,31 @@
++/* The words on a My Math Path question, light and dark: the choices' letters for every student, then every word with high contrast. */
++/* eslint-disable no-undef */
++const wordsOn = (kit, theme, query) => kit.withPage({ theme }, async (page) => {
++  await page.goto(`${kit.origins.audit}/tests/browser/accessibilityFixesPath.html${query}`);
++  await page.locator('[role="radio"]').first().waitFor({ timeout: 120_000 });
++  if (theme === 'dark') await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
++  await page.waitForTimeout(1500);
++  return page.evaluate(() => {
++    const card = [...document.querySelectorAll('section')].find((section) => section.querySelector('[role="radio"]'));
++    const found = [];
++    for (const element of card.querySelectorAll('*')) {
++      const own = [...element.childNodes].filter((node) => node.nodeType === 3).map((node) => node.textContent.trim()).join('');
++      if (!own || element.closest('button:disabled, .katex-mathml, math') || element.getClientRects().length === 0 || element.offsetWidth < 2) continue;
++      found.push([own.slice(0, 24), window.a11y.words(element)]);
++    }
++    return found.sort((a, b) => a[1] - b[1]);
++  });
++});
++const both = async (kit, query) => ({ light: await wordsOn(kit, 'light', query), dark: await wordsOn(kit, 'dark', query) });
++const say = (found) => Object.entries(found).map(([theme, words]) => `${theme}: ${words.length} read, the faintest ${words.slice(0, 2).map(([text, ratio]) => `${ratio}:1 "${text}"`).join(', ')}`).join('; ');
++
++export default [
++  {
++    id: 'F38-letters', wcag: '1.4.3', says: 'the letters A to D on choices not chosen yet are 4.5:1 or more, for every student',
++    run: async (kit) => {
++      const all = await both(kit, '');
++      const found = Object.fromEntries(Object.entries(all).map(([theme, words]) => [theme, words.filter(([text]) => /^[A-D]$/.test(text))]));
++      return [Object.values(found).every((letters) => letters.length === 4 && letters[0][1] >= 4.5), say(found)];
++    },
++  },
++];
+diff --git a/tests/browser/accessibilityFixes/cases/preflight.mjs b/tests/browser/accessibilityFixes/cases/preflight.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..fe553963859f7720846004c770770fa0a553f403
+--- /dev/null
++++ b/tests/browser/accessibilityFixes/cases/preflight.mjs
+@@ -0,0 +1,47 @@
++/* The Pre-Flight review: its Close has a ring that shows, a wrong box says so, and each "Why" says which question. */
++const review = (page) => page.locator('[aria-label="Lesson pre-flight review"]');
++const ring = async (kit, theme) => kit.withPage({ theme }, async (page) => {
++  await kit.openScene(page, 'teacher-preflight', 'details');
++  await page.keyboard.press('Tab');
++  await page.getByRole('button', { name: 'Close pre-flight' }).focus();
++  return page.getByRole('button', { name: 'Close pre-flight' }).evaluate((element) => window.a11y.ring(element)); // eslint-disable-line no-undef
++});
++
++export default [
++  {
++    id: 'F8', wcag: '2.4.7', says: 'the review\'s Close has a keyboard ring of 3:1 or more, light and dark',
++    run: async (kit) => {
++      const [light, dark] = [await ring(kit, 'light'), await ring(kit, 'dark')];
++      return [light >= 3 && dark >= 3, `${light}:1 light, ${dark}:1 dark`];
++    },
++  },
++  {
++    id: 'F15b', wcag: '3.3.1', says: 'an empty title and a late date before the due date are marked, each with its own reason',
++    run: (kit) => kit.withPage({}, async (page) => {
++      await kit.openScene(page, 'teacher-preflight', 'details');
++      const box = (label) => review(page).getByLabel(label, { exact: true });
++      await box('Regular due date').fill('2026-12-10T10:00');
++      await box('Final late due date').fill('2026-12-09T10:00');
++      await box('Assignment title').fill('');
++      await page.waitForTimeout(500);
++      const nodes = await kit.tree(page);
++      const read = (name) => { const all = nodes.filter((entry) => entry.name === name && /textbox|Date/i.test(entry.role)); const node = all.find((entry) => String(entry.invalid) === 'true') || all[0]; return [String(node?.invalid) === 'true', node?.description || '']; };
++      const [title, late, due] = ['Assignment title', 'Final late due date', 'Regular due date'].map(read);
++      await box('Assignment title').fill('A title');
++      await page.waitForTimeout(300);
++      const cleared = await box('Assignment title').getAttribute('aria-invalid');
++      return [title[0] && /title/.test(title[1]) && late[0] && /after the regular due date/.test(late[1]) && !due[0] && !cleared, `title: ${title[0] ? 'marked' : 'not marked'}, "${title[1]}"; late date: ${late[0] ? 'marked' : 'not marked'}, "${late[1]}"; due date: ${due[0] ? 'marked' : 'not marked'}; the title given: ${cleared ? 'still marked' : 'not marked'}`];
++    }),
++  },
++  {
++    id: 'F18', wcag: '2.4.6', says: 'each "Why" of the adaptive preview says which question',
++    run: (kit) => kit.withPage({}, async (page) => {
++      await kit.openScene(page, 'teacher-preflight', 'check');
++      const why = review(page).locator('[aria-label="Adaptive preview by question"] button');
++      if (!await why.count()) await review(page).getByRole('button', { name: /adaptive/i }).first().click();
++      await why.first().waitFor();
++      const names = (await kit.tree(page)).filter((node) => node.role === 'button' && /^Why/.test(node.name)).map((node) => node.name);
++      return [names.length > 1 && new Set(names).size === names.length, `${names.length} buttons, ${new Set(names).size} different names: "${names.slice(0, 2).join('", "')}"`];
++    }),
++  },
++];
+diff --git a/tests/browser/accessibilityFixes/cases/sign-in.mjs b/tests/browser/accessibilityFixes/cases/sign-in.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7fc2db8f0350c150aa40922e85437e50f4ec2c13
+--- /dev/null
++++ b/tests/browser/accessibilityFixes/cases/sign-in.mjs
+@@ -0,0 +1,58 @@
++/* Signing in: a refused try is seen, the box that is wrong says so, and the keyboard is never dropped. */
++const onScreen = (page) => page.getByRole('alert').first().evaluate((element) => {
++  const { top, bottom } = element.getBoundingClientRect();
++  return { top: Math.round(top), bottom: Math.round(bottom), window: innerHeight }; // eslint-disable-line no-undef
++});
++const whole = (box) => box.top >= 0 && box.bottom <= box.window;
++const drawn = (box) => `drawn from y=${box.top} to y=${box.bottom} of ${box.window}`;
++
++export default [
++  {
++    id: 'F4', wcag: '3.3.1', says: 'a refused PIN is on the screen at 200% zoom, the second time too',
++    run: ({ withPage, appUrl }) => withPage({ width: 683, height: 384 }, async (page) => {
++      await page.goto(appUrl('&signedOut=1'));
++      await page.locator('input[name="studentId"]').fill('910002');
++      const reads = [];
++      for (let time = 0; time < 2; time += 1) {
++        await page.locator('input[name="passcode"]').focus();
++        await page.keyboard.type('1234');
++        await page.keyboard.press('Enter');
++        await page.getByRole('alert').first().waitFor();
++        await page.waitForTimeout(500);
++        reads.push(await onScreen(page));
++      }
++      return [reads.every(whole), reads.map(drawn).join('; then ')];
++    }),
++  },
++  {
++    id: 'F15a', wcag: '3.3.1, 1.3.1', says: 'two PINs that differ: the box is marked wrong, and says why',
++    run: ({ withPage, appUrl, tree }) => withPage({}, async (page) => {
++      await page.goto(appUrl('&signedOut=1'));
++      await page.getByRole('button', { name: 'First time here?' }).click();
++      await page.locator('input[name="studentId"]').fill('910002');
++      await page.locator('input[name="classCode"]').fill('K7M4QP');
++      await page.locator('input[name="passcode"]').fill('4821');
++      await page.locator('input[name="confirmPasscode"]').fill('4822');
++      const box = async () => (await tree(page)).find((node) => node.role === 'textbox' && node.name.startsWith('Type your PIN again'));
++      const before = await box();
++      await page.keyboard.press('Enter');
++      await page.getByRole('alert').first().waitFor();
++      const after = await box();
++      return [before.invalid !== 'true' && after.invalid === 'true' && /do not match/.test(after.description), `before: invalid=${before.invalid}; after: invalid=${after.invalid}, described by "${after.description}"`];
++    }),
++  },
++  {
++    id: 'F14', wcag: '2.4.3', says: 'a teacher who asks for email and password is in the Email box, and back again on the way in',
++    run: ({ withPage, appUrl, focused }) => withPage({}, async (page) => {
++      await page.goto(appUrl('&signedOut=1'));
++      await page.getByRole('button', { name: "I'm a teacher" }).click();
++      await page.getByRole('button', { name: 'Use email and password instead' }).focus();
++      await page.keyboard.press('Enter');
++      const first = await focused(page);
++      await page.getByRole('button', { name: 'Back to Google' }).focus();
++      await page.keyboard.press('Enter');
++      const second = await focused(page);
++      return [first === 'input "email"' && /Use email and password instead/.test(second), `focus on ${first}, then on ${second}`];
++    }),
++  },
++];
+diff --git a/tests/browser/accessibilityFixes/cases/teacher-navigation.mjs b/tests/browser/accessibilityFixes/cases/teacher-navigation.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..0935c9daf889af9b3e41e9a9af7f35d99fb7a29c
+--- /dev/null
++++ b/tests/browser/accessibilityFixes/cases/teacher-navigation.mjs
+@@ -0,0 +1,80 @@
++/* The teacher's navigation: it stays, and keeps the keyboard, while a screen opens; and its names are whole. */
++const NAV = 'nav[aria-label="Teacher dashboard navigation"]';
++
++// The first opening of a screen in a visit, its code a second away.
++const slowly = async (page) => {
++  await page.route(/\/src\/|\/assets\//, async (route) => { await new Promise((done) => { setTimeout(done, 700); }); await route.fallback().catch(() => {}); });
++};
++
++export default [
++  {
++    id: 'F23', wcag: '2.4.3', says: 'opening a screen for the first time keeps the navigation and the keyboard, and says so',
++    run: (kit) => kit.withPage({}, async (page) => {
++      await kit.openScene(page, 'teacher-home');
++      await slowly(page);
++      const read = [];
++      for (const [name, there] of [['Assignments', /^Assignments/], ['Analytics', /Suggested instructional groups/]]) {
++        await kit.listen(page);
++        await page.locator(`${NAV} button[title="${name}"]`).focus();
++        await page.keyboard.press('Enter');
++        let kept = true;
++        for (let wait = 0; wait < 40 && !await page.getByRole('heading', { name: there }).count(); wait += 1) {
++          kept = kept && await page.locator(NAV).isVisible();
++          await page.waitForTimeout(50);
++        }
++        await page.getByRole('heading', { name: there }).first().waitFor({ timeout: 60_000 });
++        await page.waitForTimeout(400);
++        read.push({ name, kept, focus: await kit.focused(page), heard: await kit.heard(page) });
++      }
++      return [
++        read.every((entry) => entry.kept && entry.focus.startsWith('button') && entry.focus.includes(entry.name) && entry.heard.includes('Opening the screen…') && entry.heard.at(-1) === 'The screen is open.'),
++        read.map((entry) => `${entry.name}: the navigation ${entry.kept ? 'stayed' : 'went away'}, focus on ${entry.focus}, heard ${entry.heard.length ? `"${entry.heard.join('", "')}"` : 'nothing'}`).join('; '),
++      ];
++    }),
++  },
++  {
++    id: 'F23-new', wcag: '2.4.3', says: 'the same in the new teacher view',
++    run: (kit) => kit.withPage({}, async (page) => {
++      await kit.openScene(page, 'teacher-new-home');
++      await slowly(page);
++      await kit.listen(page);
++      const rail = page.locator('nav[aria-label="Teacher places"]');
++      const place = rail.locator('[data-place="grading"]').first();
++      await place.focus();
++      await page.keyboard.press('Enter');
++      let kept = true;
++      const screens = page.locator('nav[aria-label="Grading screens"]');
++      for (let wait = 0; wait < 200 && !await screens.isVisible(); wait += 1) { kept = kept && await rail.first().isVisible(); await page.waitForTimeout(50); }
++      await screens.waitFor({ timeout: 60_000 });
++      await page.waitForTimeout(600);
++      const [focus, heard] = [await kit.focused(page), await kit.heard(page)];
++      return [kept && focus.includes('Grading') && heard.includes('The screen is open.'), `the navigation ${kept ? 'stayed' : 'went away'}, focus on ${focus}, heard ${heard.length ? `"${heard.join('", "')}"` : 'nothing'}`];
++    }),
++  },
++  {
++    id: 'F23-press', wcag: '2.4.3', says: 'a press while a screen opens does not land on the screen before it',
++    run: (kit) => kit.withPage({}, async (page) => {
++      await kit.openScene(page, 'teacher-home');
++      const chip = page.getByRole('button', { name: /Algebra II — Period 3/ }).first();
++      const place = await chip.boundingBox();
++      await slowly(page);
++      await page.locator(`${NAV} button[title="Analytics"]`).click();
++      await page.waitForTimeout(100);
++      await page.mouse.click(place.x + place.width / 2, place.y + place.height / 2);
++      const heading = page.getByRole('heading', { name: /Suggested instructional groups/ }).first();
++      const there = await heading.waitFor({ timeout: 20_000 }).then(() => true, () => false);
++      return [there, there ? 'Analytics opened' : 'the press took the teacher somewhere else'];
++    }),
++  },
++  {
++    id: 'F19', wcag: '1.4.12', says: 'the names in the navigation are whole with the criterion\'s text spacing',
++    run: (kit) => kit.withPage({}, async (page) => {
++      await kit.openScene(page, 'teacher-home');
++      await page.addStyleTag({ content: '* { letter-spacing: .12em !important; word-spacing: .16em !important; line-height: 1.5 !important; }' });
++      await page.waitForTimeout(300);
++      const names = await page.locator(`${NAV} button[title] span:not([aria-hidden])`).evaluateAll((spans) => spans.map((span) => [span.innerText, span.scrollWidth > span.clientWidth + 1 && getComputedStyle(span).overflow === 'hidden' || span.getBoundingClientRect().right > span.closest('nav').getBoundingClientRect().right])); // eslint-disable-line no-undef
++      const cut = names.filter(([, short]) => short).map(([name]) => name);
++      return [names.length > 10 && !cut.length, `${names.length} names, ${cut.length} cut${cut.length ? `: ${cut.join(', ')}` : ''}`];
++    }),
++  },
++];
+diff --git a/tests/browser/accessibilityFixes/kit.mjs b/tests/browser/accessibilityFixes/kit.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..ecd87588b76a7764c26dcf9b23ecb3ca45b39b05
+--- /dev/null
++++ b/tests/browser/accessibilityFixes/kit.mjs
+@@ -0,0 +1,127 @@
++/*
++ * WHAT THE ACCESSIBILITY FIXES' BROWSER CASES SHARE.
++ *
++ * A case (cases/*.mjs) drives the real app on synthetic data with a keyboard
++ * and answers [passed, what was read]. This file opens the page, reads
++ * contrast from the painted colours, and reads the accessibility tree a screen
++ * reader is given (Chromium's own, not the markup).
++ */
++import { newSchoolContext } from '../teacherWorkflow/schoolClock.mjs';
++import { SCREENS } from '../accessibilityCertification.mjs';
++import { NEW_TEACHER_VIEW_SCREENS, TEACHER_SCREENS } from '../accessibilityTeacherScreens.mjs';
++
++/* eslint-disable no-undef */
++const installReaders = () => {
++  const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
++  // Any CSS colour, as [red, green, blue, alpha], by painting it.
++  const channels = (value) => {
++    canvas.clearRect(0, 0, 1, 1);
++    canvas.fillStyle = 'rgba(0,0,0,0)';
++    canvas.fillStyle = value;
++    canvas.fillRect(0, 0, 1, 1);
++    const [red, green, blue, alpha] = canvas.getImageData(0, 0, 1, 1).data;
++    return [red, green, blue, alpha / 255];
++  };
++  const over = (top, under) => [0, 1, 2].map((index) => top[index] * top[3] + under[index] * (1 - top[3]));
++  const luminance = (colour) => colour.map((part) => part / 255)
++    .map((part) => (part <= 0.03928 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4))
++    .reduce((sum, part, index) => sum + part * [0.2126, 0.7152, 0.0722][index], 0);
++  // The colour painted behind `node` (itself included), every see-through layer laid on the one under it.
++  const behind = (node) => {
++    const layers = [];
++    for (let at = node; at; at = at.parentElement) {
++      const fill = channels(getComputedStyle(at).backgroundColor);
++      if (fill[3] > 0) layers.push(fill);
++      if (fill[3] === 1) break;
++    }
++    return layers.reverse().reduce((under, layer) => over(layer, under), [255, 255, 255]);
++  };
++  const ratio = (first, second) => {
++    const [light, dark] = [luminance(first), luminance(second)].sort((a, b) => b - a);
++    return Math.round(((light + 0.05) / (dark + 0.05)) * 100) / 100;
++  };
++  window.a11y = {
++    ratio: (first, second) => ratio(channels(first).slice(0, 3), channels(second).slice(0, 3)),
++    /** An element's words against what is behind them. */
++    words: (element) => { const back = behind(element); return ratio(over(channels(getComputedStyle(element).color), back), back); },
++    /** Its keyboard ring against what the ring is drawn on; 1 when there is no ring. */
++    ring: (element) => {
++      const style = getComputedStyle(element);
++      if (style.outlineStyle === 'none' || !parseFloat(style.outlineWidth)) return 1;
++      const back = behind(parseFloat(style.outlineOffset) < 0 ? element : element.parentElement);
++      return ratio(over(channels(style.outlineColor), back), back);
++    },
++    /** Its edge against what is around it. */
++    edge: (element) => {
++      const style = getComputedStyle(element);
++      if (style.borderTopStyle === 'none' || !parseFloat(style.borderTopWidth)) return 1;
++      const back = behind(element.parentElement);
++      return ratio(over(channels(style.borderTopColor), back), back);
++    },
++    /** What has the keyboard: 'body' when nothing does. */
++    focused: () => {
++      const at = document.activeElement;
++      if (!at || at === document.body) return 'body';
++      return `${at.tagName.toLowerCase()} "${(at.getAttribute('aria-label') || at.innerText || at.name || at.id || '').trim().replace(/\s+/g, ' ').slice(0, 60)}"`;
++    },
++  };
++};
++/* eslint-enable no-undef */
++
++const LOCAL = /^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/;
++
++export const createKit = ({ browser, origins }) => {
++  /** One page of its own for `body`, on the school's clock; nothing but localhost is reached. */
++  const withPage = async ({ width = 1366, height = 768, theme = 'light', motion = 'reduce', ...rest } = {}, body) => {
++    const context = await newSchoolContext(browser, { viewport: { width, height }, colorScheme: theme, reducedMotion: motion, ...rest });
++    await context.route('**/*', (route) => (LOCAL.test(route.request().url()) ? route.continue() : route.abort()));
++    await context.addInitScript(installReaders);
++    try { return await body(await context.newPage()); } finally { await context.close(); }
++  };
++  /** The certification's own scene, reached as a person reaches it. */
++  const openScene = async (page, screenId, sceneId = null) => {
++    const screen = [...SCREENS, ...TEACHER_SCREENS, ...NEW_TEACHER_VIEW_SCREENS].find((entry) => entry.id === screenId);
++    if (screen.open) await screen.open(page, origins);
++    let first = true;
++    for (const scene of screen.scenes) {
++      await scene.run(page, origins, { first });
++      first = false;
++      if ((scene.id ?? null) === sceneId) return;
++    }
++    throw new Error(`no scene ${screenId}/${sceneId}`);
++  };
++  const appUrl = (query = '') => `${origins.app}/tests/browser/teacherWorkflow/index.html?reset=1${query}`;
++  const focused = (page) => page.evaluate(() => window.a11y.focused());
++  /** Every node of the accessibility tree a screen reader is given: { role, name, level, invalid, description }. */
++  const tree = async (page) => {
++    const session = await page.context().newCDPSession(page);
++    const { nodes } = await session.send('Accessibility.getFullAXTree');
++    await session.detach();
++    return nodes.filter((node) => !node.ignored).map((node) => {
++      const properties = Object.fromEntries((node.properties || []).map((entry) => [entry.name, entry.value?.value]));
++      return { role: node.role?.value, name: (node.name?.value || '').trim(), description: (node.description?.value || '').trim(), ...properties };
++    });
++  };
++  /**
++   * What the page's live regions say from now on, in order. A region is only
++   * trusted when it was already on the page, empty or not, before its words
++   * changed: one that arrives with its words in it is not reliably read.
++   */
++  const listen = (page) => page.evaluate(() => {
++    const regions = () => [...document.querySelectorAll('[aria-live]:not([aria-live="off"]), [role="status"], [role="alert"]')];
++    const known = new Map(regions().map((region) => [region, region.textContent.trim()]));
++    window.a11yHeard = [];
++    const look = () => {
++      for (const region of regions()) {
++        const words = region.textContent.trim().replace(/\s+/g, ' ');
++        if (known.has(region) && known.get(region) !== words && words) window.a11yHeard.push(words);
++        known.set(region, words);
++      }
++    };
++    window.a11yListening?.disconnect();
++    window.a11yListening = new MutationObserver(look);
++    window.a11yListening.observe(document.body, { subtree: true, childList: true, characterData: true });
++  });
++  const heard = (page) => page.evaluate(() => window.a11yHeard);
++  return { withPage, openScene, appUrl, focused, tree, listen, heard, origins };
++};
+diff --git a/tests/browser/accessibilityFixesPath.html b/tests/browser/accessibilityFixesPath.html
+new file mode 100644
+index 0000000000000000000000000000000000000000..b6f3c2b5be4fba4674e78b696cc55d327e4f67e8
+--- /dev/null
++++ b/tests/browser/accessibilityFixesPath.html
+@@ -0,0 +1,8 @@
++<!doctype html>
++<html lang="en">
++  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>My Math Path, one try gone wrong</title></head>
++  <body>
++    <div id="root"></div>
++    <script type="module" src="/tests/browser/accessibilityFixesPathMain.jsx"></script>
++  </body>
++</html>
+diff --git a/tests/browser/accessibilityFixesPathMain.jsx b/tests/browser/accessibilityFixesPathMain.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..fb9cbeb115b5f488768c14e8a19a7f166b13237a
+--- /dev/null
++++ b/tests/browser/accessibilityFixesPathMain.jsx
+@@ -0,0 +1,36 @@
++/*
++ * My Math Path's session player as a student meets it, one try gone wrong:
++ * the page accessibilityFixes/cases/math-path.mjs reads for the fault "the result of a
++ * try is under the button that asked for it". Synthetic question, no server.
++ */
++import React from 'react';
++import { createRoot } from 'react-dom/client';
++import '../../src/index.css';
++import '../../src/App.css';
++import PathSessionPlayer from '../../src/components/student/PathSessionPlayer.jsx';
++
++const session = {
++  sessionId: 'review-probe', status: 'active', sessionKind: 'practice', requiredQuestions: 5,
++  summary: { completedQuestions: 1 }, target: { alignmentKey: 'texas:A.10D' },
++};
++const questionInstance = {
++  questionInstanceId: 'review-probe-1', questionType: 'multipleChoice', prompt: 'Which expression is equivalent to $3(x + 4)$?',
++  choices: [{ id: 'a', label: '$3x + 4$' }, { id: 'b', label: '$3x + 12$' }, { id: 'c', label: '$x + 12$' }, { id: 'd', label: '$3x + 7$' }],
++  attemptsAllowed: 3, attemptsUsed: 0, applicableSupports: new URLSearchParams(window.location.search).getAll('support'), teksCode: 'A.10D',
++};
++
++function Probe() {
++  const [grading, setGrading] = React.useState(null);
++  return (
++    <PathSessionPlayer
++      session={session}
++      questionInstance={questionInstance}
++      lastGradingResult={grading}
++      isSubmitting={false}
++      studentProfile={{}}
++      onSubmitAnswer={async () => { setGrading({ isCorrect: false, questionFinalized: false, attemptNumber: 1, attemptsRemaining: 2 }); return null; }}
++    />
++  );
++}
++
++createRoot(document.getElementById('root')).render(<Probe />);
+diff --git a/tests/platform/appShellSplit.test.mjs b/tests/platform/appShellSplit.test.mjs
+index 9a2e7d85f88a38c5796135ce6b31824ebc702ae1..ef0c648d1c7fa18bd66c09b967589497a2c05f59 100644
+--- a/tests/platform/appShellSplit.test.mjs
++++ b/tests/platform/appShellSplit.test.mjs
+@@ -240,7 +240,9 @@ test('the teacher workspace is App\'s teacher branch, given every input it reads
+   // teacher's own choice, read from the device, no state of App's).
+   // The three TEAMS bridges moved into their own chunk (app/teacher/DistrictConnectorBridges.jsx, district
+   // connector code, off the first load), which the workspace draws on every screen.
+-  assert.deepEqual(hooks.sort(), ['use', 'use', 'useEffect', 'useEffect', 'useNewTeacherView', 'useOnDemandCode', 'useOnDemandCode', 'useState'], 'no other hook in the workspace');
++  // And a screen's opening (app/teacher/useScreenOpening.js: whether the code of a screen chosen in the
++  // navigation is still on its way, no state of App's), so the navigation stays while it loads.
++  assert.deepEqual(hooks.sort(), ['use', 'use', 'useEffect', 'useEffect', 'useNewTeacherView', 'useOnDemandCode', 'useOnDemandCode', 'useScreenOpening', 'useState'], 'no other hook in the workspace');
+   assert.match(teacherWorkspaceCode, /const assignmentsTab = teacherTab === 'assignments' \? \(assignmentsView\.loaded\(\) \|\| use\(assignmentsView\.load\(\)\)\) : null;/);
+   assert.match(teacherWorkspaceCode, /const gradebook = useOnDemandCode\(gradebookView, teacherTab === 'grades'\);/);
+   assert.match(teacherWorkspaceCode, /const administration = useOnDemandCode\(administrationView, rootAdminUiEligible\);/);
