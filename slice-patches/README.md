@@ -4,14 +4,14 @@ The page: `docs/handoffs/lanes/mastered-needs-right.md`. Everything is behind tw
 
 ## Use these: `recut/`
 
-The integrator ruled that the moving-explanations stack lands first, so all three are cut again on `main` `53cb8403c` with MOVING-EQUATIONS, MOVING-GRAPHS, MOVING-BACK and NOTES-CLOZE applied, in that order. The cut waits for `main` to move; if that stack changes, these are checked again. Apply all three, in order.
+The integrator ruled that the moving-explanations stack lands first, so all three are cut again to go on top of it. Checked on `main` `4d3a1e29f` with MOVING-EQUATIONS, MOVING-GRAPHS, MOVING-BACK and NOTES-CLOZE (sha256 `7a57299d89ff87a6b98b28b4215cb95e452c6c3957b54296f76bbdb5df388a46`) applied, in that order. Apply all three, in order.
 
-| Patch in `recut/` | What | sha256 | Tree | Tree if WRITING-STANDARD is in as well |
-|---|---|---|---|---|
-| (the base) | | | `224d96fcd2634bb481636096ff75abac6d8fb181` | `2ee0c2ef683974472c23076ec2a1ab85a7d3fa66` |
-| `01-mastered-needs-harder-right` | The rule | `87143bb29f6cfdf88825716520d442de575b76babd40e10091d558d013f57f62` | `c6224c8b627b2849ad9b49f99a44bcbe9df23cef` | `1378dd4da459e57bbd101279d14aca52d03278f2` |
-| `02-count-mastered-without-harder-right` | The read-only count | `0afc3b0597f4f1107aaad0ad1ad969de670aa2000e268aea9f950b7287132e59` | `05749b78127a8c6ece76ef19dbfabc523e7f1a9f` | `c9666be7b70b8e0ab82a6c81e3dd6513b2df2507` |
-| `03-assignment-average-secure-at-most` | Q167, and its count | `ec9ea80b5cb16110b3dddc98baec8d399ee64def744d45169824c38b0c9ca28e` | `920ea2a653cbd69d2d0a9c6052c7a09731eb1148` | `b9cfb36af09d47364da1ef7292f47153f25bd01c` |
+| Patch in `recut/` | What | sha256 | Tree |
+|---|---|---|---|
+| (the base) | | | `94b380466a8843685bc842a15badb019e030e87a` |
+| `01-mastered-needs-harder-right` | The rule | `87143bb29f6cfdf88825716520d442de575b76babd40e10091d558d013f57f62` | `192043e52b2cea3f2c3cd00291823b7aab0e91e6` |
+| `02-count-mastered-without-harder-right` | The read-only count | `0afc3b0597f4f1107aaad0ad1ad969de670aa2000e268aea9f950b7287132e59` | `886f16c42d83e98d1cec4b60872e70bab37d4655` |
+| `03-assignment-average-secure-at-most` | Q167, and its count | `ec9ea80b5cb16110b3dddc98baec8d399ee64def744d45169824c38b0c9ca28e` | `6b6d20cdc558a33f5308715b8cd8e3e2d51f5967` |
 
 01 and 02 add and remove the same lines as the audited cut, except that the two switches' ledger entry now sits beside the stack's. The trees are `git write-tree` after `git apply --index`.
 
@@ -21,14 +21,14 @@ The integrator ruled that the moving-explanations stack lands first, so all thre
 
 | Check | Result |
 |---|---|
-| `npm run -s test:platform` | RUNNING; this line will be replaced |
+| `npm run -s test:platform` | exit 0: 22,146 tests, 22,144 pass, 2 skipped, 0 fail |
 | Emulator, 15 mastery, Path, goal and grade suites, as shipped | exit 0: 85 pass, 0 fail |
 | The same, both switches forced on | 83 pass, 2 fail. Both are our own tests of the shipped state: one expects 86 Mastered, and the other seeds its records with the shipped scorer |
 | Switch ledger, against the stack | exit 0: 32 hunks, all box b |
 | Build, switches off | Every built file is byte for byte the stack's. First load unchanged |
 | Build, switches on | Carries the rule (read in the built file) |
 | Off is `main`, byte for byte | The scorer: 4,000 sequences, 30,003 answers. Every reader of the better of the two records: 600 made-up students |
-| Broken on purpose | 43 of 43 caught: 18 in the rule, 25 in the assignment average and its count |
+| Broken on purpose (run on the lane's own tree, same code) | 43 of 43 caught: 18 in the rule, 25 in the assignment average and its count |
 | Lint | exit 0, warnings only |
 
 For 01 and 02 alone, on the old base: `npm run -s test:platform` exit 0, 22,104 tests, 22,102 pass, 2 skipped, 0 fail. The 14 faults planted in 02's first count were all caught as well.
