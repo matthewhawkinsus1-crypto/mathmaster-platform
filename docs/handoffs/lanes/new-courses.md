@@ -12,11 +12,12 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 | Patch | What | State on 2026-12-22 |
 |---|---|---|
 | `GEOMETRY-A-SHAPES-ON-THE-PLANE`, second cut | place an image, name the moves, write the rule; assigned from an example set of ten | delivered; **TAKE** from audit eight (screen) and audit ten (grader, with GEOMETRY-A-TESTS) |
-| `GEOMETRY-A2-ISSUED-AND-STANDARDS` | the server keeps the answer; the 106 standards; items made in three tiers for a Live Challenge round | delivered; with audit ten (grading) and audit eight (screen) |
-| `GEOMETRY-B-PROOF-BUILDER` | write a proof, put its lines in order, say which lines a step uses | checked; full suite queued |
-| `GEOMETRY-C-DRAWINGS` | a diagram for any answer-box question and for a proof | checked; full suite queued |
+| `GEOMETRY-A2-ISSUED-AND-STANDARDS` | the server keeps the answer; the 106 standards; items made in three tiers for a Live Challenge round | delivered; audit ten: TAKE; audit eight: TAKE once its own full run is clean |
+| `GEOMETRY-B-PROOF-BUILDER` | write a proof, put its lines in order, say which lines a step uses | delivered; with audit ten (grading) and audit eight (screen) |
+| `GEOMETRY-C-DRAWINGS` | a diagram for any answer-box question and for a proof | checked; full suite running |
 | `PRECALCULUS-E-EXACT-ANSWERS` | a typed box marked by exact maths: trig, logs, exact values, all solutions, sums | moved onto main `32a5b9bb4` with three other lanes' patches; full suite queued |
-| `GEOMETRY-B2-PROOF-LINES` | Q200: the teacher may let students leave out the lines each step uses | checked; full suite running |
+| `GEOMETRY-B2-PROOF-LINES` | Q200: the teacher may let students leave out the lines each step uses; the Proof Builder's blank-answer rule | checked; full suite queued |
+| `GEOMETRY-A6-SHAPES-SWITCH` | Shapes on the Plane has a switch of its own, for grade 8 before the new courses; a typed rule is guarded like any typed box | checked; full suite queued |
 
 - **Before `NEW_COURSES` is turned on:** a student's first load would be 695.4 KB, 2.4 KB over its limit, mostly the text of the 106 standards. That text has to load later than the first page. The public page's "272 Texas math expectations, Grade 6 to Algebra II" also needs new words that day; a test fails until it has them.
 - **GRADER-FUNCTION-NAME-FORMS** (a right answer marked wrong: `\sin x`, `\frac{\ln3}{\ln2}`): audit ten: TAKE; its full run is clean.
