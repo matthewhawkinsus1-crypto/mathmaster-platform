@@ -58,7 +58,7 @@ Every student screen shows the better of two records: MathMaster's evidence, and
 
 ### Before you turn it on: some skills drop that day
 
-Decision 2 below protects a skill Mastered **by the evidence**. It does not protect one that is Mastered only by the assignment average. **Those drop to Secure the day the rule goes live**, with no new answer from the student. For such a skill:
+Decision 2 above protects a skill Mastered **by the evidence**. It does not protect one that is Mastered only by the assignment average. **Those drop to Secure the day the rule goes live**, with no new answer from the student. For such a skill:
 
 - the card says what is left to do, instead of "Mastered in your assignment work";
 - on the Path it leaves the Mastered section and becomes ordinary practice. Depending on the class calendar and the skills before it, it can show as Available, Coming up, Strengthen or, rarely, Locked;
