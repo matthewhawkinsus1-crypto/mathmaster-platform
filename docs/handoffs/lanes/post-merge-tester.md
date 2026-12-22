@@ -1,0 +1,177 @@
+# Post-merge tester
+
+Walks the made-up demo school on `main` as the pull requests merge together. Newest round first. Every person in it is invented; nothing here reaches a real Firebase project.
+
+## Round 2: main `32a5b9bb4`
+
+Contains #899 (Live Challenge sound) and #900 (graphing calculator reopen), on top of round 1.
+
+**No regression found.** 3 faults, all also in round 1:
+
+| # | Fault | Steps | Expected fix |
+|---|---|---|---|
+| 1 | A teacher sees another teacher's class and lessons, can read them, and can put their own lesson on the other's class | E-a2 to E-a11, E-b2 to E-b11, R-1, R-3, R-5, R-6 | #901, #902 (not merged yet) |
+| 2 | Library "Assign to class" opens no class or date boxes when a class is already chosen | T110 | #922 (on hold) |
+| 3 | New student view at 390 wide: the name bar is drawn over the "exit ticket is open" notice's close button (minor) | N205, N206 (one fault) | none known |
+
+Changed since round 1:
+- **Fixed by #900:** a reopened graphing calculator draws its line again, both views, both widths (S107, S207, N107, N207).
+- **#899 behaves:** music and the end-of-round announcer play on the teacher's screen; countdown effects play on the student's. No music on the student's screen. (Read from which sound files each window started; nobody listened.)
+
+### Fault 1: the second teacher
+
+1. Two invented teachers, each with one class, two students and one lesson (`post-merge-tester/emu/seed.mjs`).
+2. Sign in as either one. Classes, Assignments, Library, Grades and Action Center list the other teacher's class or lesson. Students, TEKS & Mastery, Secure Exams, Live Challenge and Google Classroom showed nothing of the other's, and each teacher saw their own students.
+3. Asking the database directly as the second teacher: the other class record, every class and the other lesson are readable; adding the other's class to your own lesson is accepted. The other teacher's student rows are refused.
+
+![another class listed](post-merge-tester/pictures/second-teacher-sees-other-class.jpg)
+![another lesson listed](post-merge-tester/pictures/second-teacher-sees-other-lesson.jpg)
+
+### Fault 2: assign to class
+
+1. Teacher, today's view: Classes → Algebra I — Period 1 (the class stays chosen).
+2. Library → **Assign to class** on "Two-Step Equations — Practice".
+3. The screen moves to Assignments, filtered to that class. The lesson is not in the list and no class or date boxes open; only a notice says to choose them. With "All classes" chosen it works (T106).
+
+![no class or date boxes](post-merge-tester/pictures/assign-to-class-no-boxes.jpg)
+
+### Fault 3: the notice on a phone, new view
+
+1. 390 wide, `?studentView=new` (build switch on in the walk only; it ships off). Student opens the Warm-Up.
+2. Teacher: Home → Algebra II — Period 3 → DOL **Open now** → **Unlock DOL**.
+3. On the student's phone the name bar covers the notice's title and ×; a tap there lands on **Log Out**. The notice also covers the question arrows. It closes itself after about 9 seconds (measured), and the app repeats the reminder.
+
+![notice under the name bar](post-merge-tester/pictures/new-view-phone-notice-covered.jpg)
+
+## Round 1 (baseline): main `4d3a1e29f`
+
+Contains up to #897; none of #899 to #917. Faults 1 to 3 above, plus:
+
+**A reopened graphing calculator drew no line** (fixed in round 2). Student → STAAR Review → Practice Q1 → Calculator → Graphing → type `y=2x+1` → close → reopen: the row still says `y = 2x + 1`, the graph is empty.
+
+![before closing](post-merge-tester/pictures/calculator-before-close.jpg)
+![reopened, no line](post-merge-tester/pictures/calculator-reopened-no-line.jpg)
+
+## Every step
+
+T = teacher. S1 = today's student view at 1366, S2 = at 390. N1, N2 = new view at 1366, 390. X1, X2 = secure Test and practice test at 1366, 390.
+
+| Step | What | Round 1 | Round 2 |
+|---|---|---|---|
+| T101 | sign out, then sign in by keyboard | PASS | PASS |
+| T102 | Home shows today and the class in session | PASS | PASS |
+| T103 | open a class by keyboard (Classes, then Algebra I Period 1) | PASS | PASS |
+| T104 | class hub shows 12 students, lessons and roster | PASS | PASS |
+| T105 | class grades (View Full Gradebook, pick the balance lesson) | PASS | PASS |
+| T110 | Library "Assign to class" with a class already chosen shows the class and date boxes | FAULT | FAULT |
+| T106 | assign the saved practice lesson from the Library to Algebra I Period 1 | PASS | PASS |
+| T107 | Review / Edit Setup opens and Cancel leaves it | PASS | PASS |
+| T108 | TEKS and Mastery for Algebra I Period 1, Student Matrix and Item Analysis | PASS | PASS |
+| T109 | a student's page: Finley Flores, work and a question's steps | PASS | PASS |
+| T201 | a student writes on the scratchpad, saves, then submits that question | PASS | PASS |
+| T202 | Spotlight: teacher asks, student accepts, teacher sees the work, teacher stops | PASS | PASS |
+| T203 | teacher opens that student's saved scratchpad | PASS | PASS |
+| T301 | teacher creates a Live Challenge lobby | PASS | PASS |
+| T302 | student joins from their dashboard | PASS | PASS |
+| T303 | teacher starts, the student answers one round, the standings show | PASS | PASS |
+| T304 | teacher ends the game | PASS | PASS |
+| T401 | grade monitor (Google Classroom screen, grade passback monitor) | PASS | PASS |
+| T402 | Test Cycle: Secure Exams screen | PASS | PASS |
+| T403 | Test Cycle: open its details from Assignments | PASS | PASS |
+| B101 | second teacher account on the same school (stand-in: screens only) | PASS | PASS |
+| S101 | Home offers the open Warm-Up | PASS | PASS |
+| S102 | Warm-Up opens and a typed step can be taken by keyboard | PASS | PASS |
+| S103 | Classwork question opens | PASS | PASS |
+| S104 | Practice question opens | PASS | PASS |
+| S105 | teacher opens the exit ticket (DOL) now; the student opens it | PASS | PASS |
+| S106 | back to Home | PASS | PASS |
+| S107 | graphing calculator: open, type a line, close, reopen, the line is still drawn | FAULT | PASS |
+| S108 | My Math Path opens its week | PASS | PASS |
+| S201 | Home offers the open Warm-Up | PASS | PASS |
+| S202 | Warm-Up opens and a typed step can be taken by keyboard | PASS | PASS |
+| S203 | Classwork question opens | PASS | PASS |
+| S204 | Practice question opens | PASS | PASS |
+| S205 | teacher opens the exit ticket (DOL) now; the student opens it | PASS | PASS |
+| S206 | back to Home | PASS | PASS |
+| S207 | graphing calculator: open, type a line, close, reopen, the line is still drawn | FAULT | PASS |
+| S208 | My Math Path opens its week | PASS | PASS |
+| N101 | Home offers the open Warm-Up | PASS | PASS |
+| N102 | Warm-Up opens and a typed step can be taken by keyboard | PASS | PASS |
+| N103 | Classwork question opens | PASS | PASS |
+| N104 | Practice question opens | PASS | PASS |
+| N105 | teacher opens the exit ticket (DOL) now; the student opens it | PASS | PASS |
+| N106 | back to Home | PASS | PASS |
+| N107 | graphing calculator: open, type a line, close, reopen, the line is still drawn | FAULT | PASS |
+| N108 | My Math Path opens its week | PASS | PASS |
+| N201 | Home offers the open Warm-Up | PASS | PASS |
+| N202 | Warm-Up opens and a typed step can be taken by keyboard | PASS | PASS |
+| N203 | Classwork question opens | PASS | PASS |
+| N204 | Practice question opens | PASS | PASS |
+| N205 | teacher opens the exit ticket (DOL) now; the student opens it | FAULT | FAULT |
+| N206 | back to Home | FAULT | FAULT |
+| N207 | graphing calculator: open, type a line, close, reopen, the line is still drawn | FAULT | PASS |
+| N208 | My Math Path opens its week | PASS | PASS |
+| X101 | secure Test: answer, press Next quickly, go back, the answers are still there | PASS | PASS |
+| X102 | practice test: start, choose an answer, Next, Previous | PASS | PASS |
+| X201 | secure Test: answer, press Next quickly, go back, the answers are still there | PASS | PASS |
+| X202 | practice test: start, choose an answer, Next, Previous | PASS | PASS |
+
+## Second teacher on emulators (main's own rules and functions)
+
+| Step | What | Round 1 | Round 2 |
+|---|---|---|---|
+| E-a0 | teacher a signs in | PASS | PASS |
+| E-a1 | teacher a: Home | PASS | PASS |
+| E-a2 | teacher a: Classes | FAULT | FAULT |
+| E-a3 | teacher a: Assignments | FAULT | FAULT |
+| E-a4 | teacher a: Library | FAULT | FAULT |
+| E-a5 | teacher a: Students | PASS | PASS |
+| E-a6 | teacher a: Grades | FAULT | FAULT |
+| E-a7 | teacher a: TEKS & Mastery | PASS | PASS |
+| E-a8 | teacher a: Secure Exams | PASS | PASS |
+| E-a9 | teacher a: Live Challenge | PASS | PASS |
+| E-a10 | teacher a: Google Classroom | PASS | PASS |
+| E-a11 | teacher a: Action Center | FAULT | FAULT |
+| E-b0 | teacher b signs in | PASS | PASS |
+| E-b1 | teacher b: Home | PASS | PASS |
+| E-b2 | teacher b: Classes | FAULT | FAULT |
+| E-b3 | teacher b: Assignments | FAULT | FAULT |
+| E-b4 | teacher b: Library | FAULT | FAULT |
+| E-b5 | teacher b: Students | PASS | PASS |
+| E-b6 | teacher b: Grades | FAULT | FAULT |
+| E-b7 | teacher b: TEKS & Mastery | PASS | PASS |
+| E-b8 | teacher b: Secure Exams | PASS | PASS |
+| E-b9 | teacher b: Live Challenge | PASS | PASS |
+| E-b10 | teacher b: Google Classroom | PASS | PASS |
+| E-b11 | teacher b: Action Center | FAULT | FAULT |
+| R-1 | second teacher is refused: read the other class record | FAULT | FAULT |
+| R-2 | second teacher is refused: read the other teacher's student row | PASS | PASS |
+| R-3 | second teacher is refused: list every class | FAULT | FAULT |
+| R-4 | second teacher is refused: list every student row | PASS | PASS |
+| R-5 | second teacher is refused: read the other teacher's lesson | FAULT | FAULT |
+| R-6 | second teacher is refused: put own lesson on the other teacher's class | FAULT | FAULT |
+
+## What a PASS does not cover
+
+- The screen walk uses the demo school's in-browser stand-ins, so rules and server functions are not exercised there; only the second-teacher walk runs the real ones.
+- Test Cycle (T401 to T403): the screens and details open. No cycle was run; three server functions are missing from the stand-ins (`listTeacherTestCycleRecords`, `preflightTestCycleAssignment`, `listProctorExamSessions`).
+- Grade monitor (T401): the empty state only.
+- Warm-Up, Classwork, Practice, exit ticket: each opens; one Classwork answer is submitted (T201). No DOL is submitted.
+- My Math Path: the week opens; no session is started.
+- Secure Test: answers are kept through a quick Next in the secure player's local sandbox, not the real server.
+- Keyboard only: sign-in, opening a class, one Warm-Up step. The rest is mouse and typing.
+
+## How to repeat a round
+
+```
+sh docs/handoffs/lanes/post-merge-tester/round.sh . <an empty folder> origin/main
+```
+
+About 20 minutes. The demo school is not on `main`, so `overlay.sh` lays the newest copy (from `claude/preview-new-student-view`) over a throwaway checkout of main, adds tab sharing (`&together=1`), and takes main's own new-view switch config. `serve.mjs` leaves out the preview's goal functions, which main does not have. None of this is committed to the product.
+
+## Commercial polish (noted, not fixed)
+
+- The teacher's question cards on a student's work show internal type names: `multiAnswer`, `graphing2`, `systemsWorkspace`.
+- The teacher header says "eight class periods" whatever the teacher has.
+- Live Challenge "Round 1 results" cuts off a code name ("Cosmic Panther…") with room to spare.
+- On a phone, the "exit ticket is open" notice sits over the back and next arrows in today's view too (its × works there).
