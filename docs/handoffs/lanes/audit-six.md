@@ -3,10 +3,10 @@
 Independent audit lane for the integrator, beside audit four. Newest first. Every number below is this lane's own unless it says otherwise.
 Product code and tests are never changed here; what is owed is listed for the lane that made the patch.
 
-Queue, in the integrator's order: teacher-boundary 1c and 1b re-cuts, then 1a and 2; the mastery fix (`claude/lane-mastered-needs-right`) when it comes; LIVE-CHALLENGE-SOUND; WRITING-STANDARD; the twelve rules-reads fixes;
+Queue, in the integrator's order: the teacher boundaries; the mastery fix (`claude/lane-mastered-needs-right`) when it comes; LIVE-CHALLENGE-SOUND; WRITING-STANDARD; the twelve rules-reads fixes;
 the student-view and teacher-view slices are audit seven's. The operations re-cut and the moving-explanations slices are still open too.
 
-Main is `d542afea7b2f` since #894 (TIPS-RENAME, merged). On `7410a50b033d` (#893), each teacher-boundary patch and LIVE-CHALLENGE-SOUND still applies there alone, and so do TIPS-RENAME, WRITING-STANDARD and the ten main patches of the twelve together. My runs below are on the main each row names.
+Main is `53cb8403c` since #895. On `7410a50b033d` (#893), each teacher-boundary patch and LIVE-CHALLENGE-SOUND still applies there alone, and so do TIPS-RENAME, WRITING-STANDARD and the ten main patches of the twelve together. My runs below are on the main each row names.
 
 ## Polish notes
 
@@ -21,7 +21,7 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
-## Teacher-boundary re-cuts 1a, 1b, 1c, 2 (`claude/lane-review-rules-reads` at `91b29156a734`): 1b, 1c and 2 TAKE WITH CHANGES, 1a nothing owed; rules, functions and browser runs not finished
+## Teacher-boundary re-cuts at `91b29156a734`: replaced by the current cuts above
 
 | # | Patch | sha256 | Tree | Verdict | Owed |
 | --- | --- | --- | --- | --- | --- |
@@ -41,6 +41,33 @@ Every sha256 and tree matches. All four apply in that order on main `d542afea7b2
 - **2 no longer asks for students by class.** It reads the roster rows on the teacher's own posts, before the newest 500 are taken. `singleClassGuard` passes.
 - **Ran, all four together on main `d542afea7b2f`:** ledger, lint (no errors), build, first load (within its baseline), 20 tests in the changed platform files, callable boundaries 101 of 101, callable isolation 5 of 5, Test Cycle certification with 1b's own file 53 of 53. All pass.
   The full rules suite 467 of 467. **Running:** the whole functions emulator suite and the teacher browser journeys (so far colleagueClassJourneys C1 to C12, journeys and studentNameJourneys pass). **Not run yet:** the platform suite; I will run it on the next cut.
+
+## Teacher boundaries and rules-reads, current cuts (`claude/lane-review-rules-reads` at `6f39e1e88c16`): nothing owed on any; each is TAKE once the runs below pass
+
+| Patch | sha256 | Tree, on its base | Needs |
+| --- | --- | --- | --- |
+| 1c TEACHER-SEES-OWN-CLASSES | `e035f6088c4c` | `6d29df012267` on `d542afea7b2f` | Owner's yes; first to be released |
+| 1a ASSIGNMENT-CLASSES-OWNER | `69c08ace332d` | `17d1b2212e0c` on `dc3ce3280282` | Owner's yes; a rules deploy, after 1c is released |
+| 1b TEST-CYCLE-RECORDS-OWNER | `f54d410ec807` | `11d99815df46` on `dc3ce3280282` | Functions release |
+| 2 GRADE-MONITOR-OWN-CLASSES | `459468269ab0` | `87f8bc261768` on `dc3ce3280282` | Functions release |
+| TEACHER-READS-OWN-STUDENT | `3155cb71ad63` | `65bb5ac9ba87` on `73f7c5aeb75b` | Owner's yes; a rules deploy |
+| CLASS-GRADES-ONE-MOVED | `58cf048f65b0` | `297ce3490405` on `73f7c5aeb75b` | |
+| MASTERY-TEACHER-LIST-ON-C874FBE1D | `476d0f610bdc` | `18e975a6c63f` on `c874fbe1d87f` | Use this one, not MASTERY-TEACHER-LIST |
+| SIGN-IN-ADDRESS-SERVER-ONLY (new) | `46415571cdda` | `b08e9158643a` on `7410a50b033d` | Owner's yes; a rules deploy |
+| The `-880` versions of the two rules reads, 1a and the sign-in address | | all four together `e2a8ce0a5a53` on `7f193d5c404e` | Only if #880's rules go first |
+
+The other seven of the twelve are unchanged. Every sha256 and tree I rebuilt matches the lane's.
+All of it applies together on main `53cb8403c` (tree `a80077c62a92`): ledger clean, its record test and `singleClassGuard` pass.
+- **1c and 2:** the code is the same as in the cut I audited below; only ledger records changed.
+- **1b, the lock-out is closed.** My own reproduction now leaves the teacher in and keeps the colleague out. With the fix undone, the lane's new test goes red.
+  The lane asks about one more case: an old record with no class, whose student moved and then *starts* the Test from the new class. I do not ask for it: only records from before the release can meet it, the Test must be open to the student in the new class, and the administrator can open the Test.
+- **CLASS-GRADES-ONE-MOVED:** the fault that stayed green last time now goes red.
+- **TEACHER-READS-OWN-STUDENT:** asks the record's own list first, and a test holds the TEKS dashboard's query, as I suggested.
+- **MASTERY-TEACHER-LIST** keeps main's five ledger entries.
+- **SIGN-IN-ADDRESS-SERVER-ONLY:** no browser may write `linkedEmail` on a student's row. Permanently deleting a student removes the sign-in account that field names, so a teacher could have pointed it at someone else's. I looked for a browser write of it in `src/` and found none, so nothing legitimate breaks; the two functions that write it are not bound by rules.
+- **Ran:** 123 tests in the changed platform files; Test Cycle certification, 1b's file and 2's file, 60 of 60; lint on the boundary four, no errors.
+  On the first re-cut, whose rules are the same and whose functions differ only in 1b's fix: the full rules suite with 1a, 467 of 467, and the whole functions emulator suite, 691 of 691. Journeys on 1c that pass so far: colleagueClassJourneys (C1 to C12), journeys, studentNameJourneys, appUrlJourneys, findWorkJourneys.
+- **Running or queued, on the tree with everything:** the full rules suite on main and on #880, the platform suite, `tests/tools`, the whole functions emulator suite; and 17 more teacher journeys.
 
 ## MOVING-GRAPHS and MOVING-BACK (`claude/lane-design-moving-explanations` at `83295af1f596`): nothing owed for a merge with the switch off; TAKE after MOVING-EQUATIONS, once a full suite passes
 
@@ -131,7 +158,7 @@ sha256 `974b428abba2`; tree `b9229e35d791` on `73f7c5aeb75b` and `46b430cb083f` 
 - **Planted faults:** the old name back on the sign-in page or in Pre-Flight goes red. "Previous note" back on a button stays green; too small to hold it.
 - **The full platform suite and `tests/tools`** on one tree with these patches and the teacher-boundary ones, on main `c874fbe1d87f` (`c0b61f5ca97b`): no failure from this patch; the two there were belong to teacher-boundary 1b and 2.
 
-## The twelve rules-reads fixes (`claude/lane-review-rules-reads` at `827da8b16`): TAKE WITH CHANGES; the re-cut is awaited
+## The twelve rules-reads fixes (`claude/lane-review-rules-reads` at `827da8b16`): answered by the current cuts above
 
 All twelve sha256 match, and so do the trees on `73f7c5aeb75b` and `dc3ce3280282`, and both `-880` trees on `7f193d5c404e`, still the head of PR #880.
 I read every diff. Nothing is wrong in what they do so far. These are my runs, on main `dd63511ff` with all ten main patches together (tree `7fed919560c5`):
