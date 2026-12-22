@@ -73,3 +73,9 @@ First load, by content, as written and as downloaded, `P25-no-vendor-names`:
 Full platform suite on `P25-no-vendor-names` without the flip: 22,117 tests,
 22,115 pass, 0 fail, 2 skipped. On main `3c11bfcef` a second ledger file needs
 the records of both sides kept, `LiveClassMonitor.jsx.json`; the code merges.
+
+Tried on main `3c11bfcef`: `T1-tablet` applies as it is (tree `7f7738a01cb6`,
+its records regenerated and identical). `T1-tablet` plus P1 to P25, with both
+sides' records kept in `LessonPreflightModal.jsx.json`,
+`LiveClassMonitor.jsx.json` and `teacherNext.css.json`, is tree `7e71440e6271`:
+ledger, lint, build and first load exit 0; 2,077 related tests pass, 0 fail.
