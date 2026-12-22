@@ -18,11 +18,12 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | LESSON-LINKS, recut `ef30aef980a4…` | **TAKE** |
 | INSTRUCTION-ALARMS, TEST-NETWORK-GUARD | **TAKE** |
 | GEOMETRY-A-SHAPES-ON-THE-PLANE, server grader | **TAKE** with GEOMETRY-A-TESTS `12dd004d4d3d…`; full run clean |
-| TOOL-SAMPLE-NEVER-GRADED at `f40ac9822` | **TAKE WITH CHANGES** |
+| TOOL-SAMPLE-NEVER-GRADED, final cut `7bee369ae`, patch `327d47645668…` | **TAKE WITH CHANGES**: a number written but unreadable (`"1/2"`) must be a gap |
 | TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE `2e0be22b9f93…` | **TAKE**; owner's yes, students see it. Full run queued |
 | BLANK-SUBMIT-SPENDS-NO-TRY `4ba689755f22…` | **TAKE WITH CHANGES**: one test it breaks, two tests it lacks. The code is right. Owner's yes, students see it |
 | BLANK-ATTEMPTS-COUNT `057fd609a7f3…`, TEST-BLANK-IS-UNANSWERED `304cab1081fe…` | **TAKE**, after the one above |
-| IMPORT-KEEPS-EVERY-NUMBER, content fixes | Not cut yet |
+| IMPORT-KEEPS-EVERY-NUMBER | Not cut yet |
+| Content fixes that change marking (`5631867f97b1`, `6be120570aec`) | Audit six has them |
 
 ## Polish notes
 
@@ -221,6 +222,25 @@ In order: TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, BLANK-SUBMIT-SPENDS-NO-TRY, BLANK-ATT
 - **GEOMETRY-A-SHAPES-ON-THE-PLANE:** its tool has no `blank` rule, so with `NEW_COURSES` on it cannot load at all; two of its test files fail. Whichever lands second must add `blank: ANY_ENTRY` to `declarations/planeFigures.mjs`. With that line its three test files pass and all five of its screens open as blank. The lane's own "every tool" test does not notice the missing rule, because it judges any tool behind a switch by the calculator tool's rule. Suggested: use each tool's own.
 
 **Not run yet:** a full platform run of the four. It is queued, with the ten patches, on tree `4b2a4566b5bb`. The lane reports one test over its time limit in its own full run, passing alone.
+
+## TOOL-SAMPLE-NEVER-GRADED, final cut `7bee369ae` (patch sha256 `327d47645668b0f9…`, base `4d3a1e29f206`, tree `b13376548127`): TAKE WITH CHANGES
+
+All seven items owed at `f40ac9822` (next section) are closed; I ran each again through the import, the grader and the emulator.
+
+- **Owed: a number that is written but cannot be read is not a gap.** Where a field has an agreed value (a = 1, h = 0, k = 0) or sits in a list of coefficients, only a missing number is looked for. An author who writes one half as `"1/2"`, in quotes, gets no refusal and no warning.
+  - `f = {type: linear, a: "1/2", h: 0, k: 1}` imports, is stored with `a: null`, and the student's screen says **f(x) = x + 1**. With `g(x) = x + 3` and x = 2, the right answers 3.5 and 5 score 0 and use up a try, **with the switch on**. The same question with `0.5` scores 100.
+  - `(x + "1/2")(x + 2)` is drawn as **(x)(x + 2)**.
+  - Through the real import, one number at a time over the lane's own complete questions: `"1/2"` is accepted without a word and gives a different key in 19 places, `"−3"` (a typeset minus) in 18, and `"abc"` in 38. A further 59 to 67 places accept each without a word, with no key I could compare. They are in Inverse & Composition, multiply, divide and factor, matching cards, function builder, sign analysis, the matrix lab, and the graph questions.
+  - Main does the same today; the patch does not make it worse. But "numbers it cannot read" is what the patch is for, and its own reason for refusing `slope` in place of `a` fits this too: the agreed 1 would stand in for a number the author did write.
+  - Wanted: a number that is given and cannot be read is a gap in every field and list the tool reads, with a test that writes each number of the complete questions as text. A field left out keeps its agreed value.
+- **Owed by whichever lands second:** a row for `graphing2: storyHints` (Grades 6–8 patch 1). The field test goes red without it. Shapes on the Plane needs a row for its tool and its three student actions, seen only with the new-courses build flag on: 7 tests go red then, none with it off.
+- **Switch off, the same as main:** 2,070 gradings, identical. First load the same 431,503 bytes in 19 files.
+- **Switch on, emulator, real callable:** six responses to questions with a gap (right-looking, plain text with the browser's "correct", null, 600,000 characters, malformed) are all held for the teacher, with no try used. Complete questions are marked as before.
+- **No content of ours is newly refused:** the repository's lesson files import exactly as before (70 accepted, 193 refused, on both sides), and 47,046 questions generated from the 7,846 Path and test-prep templates have no gap.
+- **Planted faults:** 16. 15 red, among them a grader that starts to read a new field with no row. Green: a family on `target.type` counted as the question's own. The code is right; no test holds it.
+- **Gates here:** ledger 0, lint 0, build 0, the patch's four tests 153 of 153, and the 20 emulator files that reach the changed server code 170 of 170.
+- **With the other patches:** on the ten patches it applies cleanly. With the four blank-submit patches the code merges and five switch-ledger pages need both sides kept; then ledger 0, lint 0, and 160 of 160 across both patches' tests that I ran.
+- **Not run by me:** the full platform suite and the full emulator suites on this cut. The lane reports 22,244 passed, 0 failed, 2 skipped, and 676 of 676, on the commit before its last. I will run the full suite on the recut.
 
 ## TOOL-SAMPLE-NEVER-GRADED at `f40ac9822`: TAKE WITH CHANGES
 
