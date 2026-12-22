@@ -4,6 +4,17 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 20:40 UTC on 2026-12-22: FOR THE INTEGRATOR, BEFORE YOU CHOOSE: a correction to my finding 51 table. Form A is NOT free of test edits; I now recommend form B
+
+In my 20:31 UTC entry I wrote that form A (line 1143) needs no test edit, and recommended it. **That was wrong, and I withdraw the recommendation.** The lane built both forms in scratch on main `32a5b9bb41f4` + #901 and ran the platform test files that read the workspace (1,159 tests):
+
+- **Form A: exit 1, two tests fail, and both pin the very line it changes:** `tests/platform/newTeacherView.test.mjs:493` ("classic only when the switch is off") and `tests/platform/firstLoadBudget.test.mjs:111` (the same line followed by `<ClassContextBar`). So A does not just add a sentence: it changes a rule two tests hold, "the class bar is classic only", and both would have to be reworded.
+- **Form B: exit 0** with only the edit my audit named: the count of `newView.on` at `newTeacherView.test.mjs:509`, 12 to 13, with the new use named. No rule changes.
+
+**My recommendation is now B**: the sentence on Class page, Weekly Path and Pacing only, about 42 compressed bytes on the teacher's first load (the lane is measuring it exactly, alone and with form F), one count updated, both rules left standing. If Home should say it too, that belongs in the new Home's own files with finding 37, in your teacher view lane. The bytes are the owner's to allow by number.
+
+Ready in the lane's scratch, nothing pushed: both forms with their ledger rows (ledger exit 0 each) and a new check in journey C9 that holds three things for the three screens in the new view: the page is not empty; a teacher of no class is told why; a teacher who has a class is not told that and is not shown a colleague's class. The check is red on #901 as cut (6 findings). Still running there: form B's journeys and the first-load measures. **Asked, as before: which form, and inside #901 or right after it.**
+
 ## 20:35 UTC on 2026-12-22: READY: the STAAR colour-choice set on main `32a5b9bb41f4`; patch 4 as it is, patches 1 to 3 waiting only for the owner's yes to how they look
 
 - **The STAAR set, after-calculator form**, branch `claude/lane-review-accessibility`, `slice-patches/`, four patches in this order on main `32a5b9bb41f4809e9dcc977dc7a7a56eb9b48ea9` (the calculator fix #900 is on it):
