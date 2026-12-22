@@ -87,6 +87,8 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-22 21:36 UTC: SIMILAR-PROBLEM's full suite is clean.** SIMILAR-PROBLEM-AVOIDS-ANSWER-FRACTION (`11dff8c7…`, head `2eb03b5d8` on `d542afea7`): 5,503, 5,569, 5,445 and 5,566 tests, **22,083 in all, 0 fail, 2 skipped**. Lint, build and first load exit 0; content adds 0 bytes to every first load. The audit reads it with the regression patch, whose full suite has started.
+
 - **2026-12-22 21:35 UTC: Live Challenge for the new main (`3a23bf34…`) is confirmed by the audit.** Only the record file differs from `d96e5056…`, and beside slice 1b each change means what it meant alone; 155 of 155 on its emulator files. It needs a full suite on this cut, which I run after regression, and the owner's yes.
   - **Keys, sentence and labels are READY on the lead's board,** as one pull request of three commits: the lead's full run of the three gave 22,105 passed, 0 fail, 2 skipped.
   - The lead is running the unit patch and the options shuffle together on `3c11bfcef`.
