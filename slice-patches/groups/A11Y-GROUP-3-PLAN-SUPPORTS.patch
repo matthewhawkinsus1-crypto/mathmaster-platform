@@ -329,16 +329,15 @@ index 0000000000000000000000000000000000000000..ba071b0d6aa44dbedfa651a8271c4b49
 +{"key":"8f4becd7536d0fd2","at":"+45","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"}
 +]
 diff --git a/docs/plans/switch-ledger/src/index.css.json b/docs/plans/switch-ledger/src/index.css.json
-index 4396d6314bee579ca4c55fdcdcdcfc76b566d5fb..b14f4efd39fa3284d03260c2ac9962e500c5d353 100644
+index 4396d6314bee579ca4c55fdcdcdcfc76b566d5fb..6069ac7a108e79442510d6a018f288ea783711c4 100644
 --- a/docs/plans/switch-ledger/src/index.css.json
 +++ b/docs/plans/switch-ledger/src/index.css.json
-@@ -4,5 +4,6 @@
+@@ -1,4 +1,5 @@
+ [
++{"key":"2fc5811521ec30fa","at":"+50,32","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"5582a67f04901d77","at":"+275","box":"a","what":"NEEDS THE OWNER'S YES. F1: the math box's ring at full strength (WCAG 1.4.11)"},
+ {"key":"6c3b7ea942f738af","at":"+279,8","box":"a","what":"NEEDS THE OWNER'S YES. F1: the ring of the math box and its keys button is drawn inside the edge, where their wrapper does not cut it off (WCAG 2.4.7)"},
  {"key":"a8a142a9d90c060a","at":"+592,8","box":"a","what":"NEEDS THE OWNER'S YES. G4: the Warm-Up banner scrolls away where it would cover most of the window (WCAG 1.4.4)"},
- {"key":"bb405ab411289e30","at":"+147,8","box":"a","what":"NEEDS THE OWNER'S YES. F2: box edges use the control-edge colour, those with a faint inline edge too (WCAG 1.4.11)"},
- {"key":"bc393526859a7e37","at":"+207","box":"a","what":"NEEDS THE OWNER'S YES. F2: the same colour"},
-+{"key":"cde44d3e695bc873","at":"+50,30","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
- {"key":"dc451a2b001e1943","at":"+355","box":"a","what":"NEEDS THE OWNER'S YES. F2: the same colour"}
- ]
 diff --git a/docs/plans/switch-ledger/src/platform/caseReview/attentionSummary.js.json b/docs/plans/switch-ledger/src/platform/caseReview/attentionSummary.js.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..2ddc65311e79f28c300134b4875b4ff0bc471476
@@ -882,15 +881,17 @@ index e73932c2be5d7b6c5f638db3a73f8ff52f13f9b0..da008f14531d797a123e01e9972a696d
                      <td>{support.configured ? 'Yes' : 'No'}</td>
                      <td className="cr-num">{support.measurable.includes('available') ? support.assignmentsAvailable : 'n/a'}</td>
 diff --git a/src/index.css b/src/index.css
-index 0572a1ab4ce2e8245d405994ea2f5647f638b0e3..422af90852abe0d0af08dc1fcf2884f057aed77b 100644
+index 0572a1ab4ce2e8245d405994ea2f5647f638b0e3..75d088140b9d943a707e8bb9bea8176293ac6c5f 100644
 --- a/src/index.css
 +++ b/src/index.css
-@@ -47,6 +47,36 @@
+@@ -47,6 +47,38 @@
    }
  }
  
 +/* "Larger text", the accommodation (platform/layout/largerText.js): the root is
-+   120% of its size, so every size written with --mm-px grows, once. */
++   1.2 times its own size, so every size written with --mm-px grows, once. A
++   root percentage is of the browser's text size: 1.2 x the 112.5% above is
++   135%, and 1.2 x the 100% of a window of 1024px or less is 120%. */
 +:root[data-mm-larger-text='true'] {
 +  font-size: 135%;
 +

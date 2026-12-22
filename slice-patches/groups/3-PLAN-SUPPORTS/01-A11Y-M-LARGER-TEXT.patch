@@ -123,12 +123,12 @@ index 0000000000000000000000000000000000000000..43f710822b712b0959bb2fd81baff74e
 +{"key":"7ed23efeaa557d63","at":"+266,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"}
 +]
 diff --git a/docs/plans/switch-ledger/src/index.css.json b/docs/plans/switch-ledger/src/index.css.json
-index 4396d6314bee579ca4c55fdcdcdcfc76b566d5fb..dd44d59824e82a41556f5077d4099fe1420a1c48 100644
+index 4396d6314bee579ca4c55fdcdcdcfc76b566d5fb..3db5602a510c6062d91606fd57ece3a1a5da83fb 100644
 --- a/docs/plans/switch-ledger/src/index.css.json
 +++ b/docs/plans/switch-ledger/src/index.css.json
 @@ -1,4 +1,5 @@
  [
-+{"key":"197f5c2cbad2de80","at":"+50,16","box":"a","what":"NEEDS THE OWNER'S YES. F37: the root is 120% for a student with larger text, and a button or box with no size of its own follows it"},
++{"key":"239d3f73841c6dca","at":"+50,18","box":"a","what":"NEEDS THE OWNER'S YES. F37: the root is 120% for a student with larger text, and a button or box with no size of its own follows it"},
  {"key":"5582a67f04901d77","at":"+275","box":"a","what":"NEEDS THE OWNER'S YES. F1: the math box's ring at full strength (WCAG 1.4.11)"},
  {"key":"6c3b7ea942f738af","at":"+279,8","box":"a","what":"NEEDS THE OWNER'S YES. F1: the ring of the math box and its keys button is drawn inside the edge, where their wrapper does not cut it off (WCAG 2.4.7)"},
  {"key":"a8a142a9d90c060a","at":"+592,8","box":"a","what":"NEEDS THE OWNER'S YES. G4: the Warm-Up banner scrolls away where it would cover most of the window (WCAG 1.4.4)"},
@@ -303,15 +303,17 @@ index 42890218c0b05e7455c05e5b5cedcb5bec8d347b..70f855d097cf74ba62f7d0ea3b1704f2
        <div className="rw-page__inner">
          <header className="rw-header">
 diff --git a/src/index.css b/src/index.css
-index 0572a1ab4ce2e8245d405994ea2f5647f638b0e3..bfa6129a20f3b220ffde755f1cce7c8b62749813 100644
+index 0572a1ab4ce2e8245d405994ea2f5647f638b0e3..5eff4e9952e32ce9472d79b49144080e2b8164f2 100644
 --- a/src/index.css
 +++ b/src/index.css
-@@ -47,6 +47,22 @@
+@@ -47,6 +47,24 @@
    }
  }
  
 +/* "Larger text", the accommodation (platform/layout/largerText.js): the root is
-+   120% of its size, so every size written with --mm-px grows, once. */
++   1.2 times its own size, so every size written with --mm-px grows, once. A
++   root percentage is of the browser's text size: 1.2 x the 112.5% above is
++   135%, and 1.2 x the 100% of a window of 1024px or less is 120%. */
 +:root[data-mm-larger-text='true'] {
 +  font-size: 135%;
 +
