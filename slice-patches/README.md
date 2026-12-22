@@ -37,6 +37,21 @@
 | `GRADE-EXPORT-WITHOUT-TEAMS` | `fbcb7b50a0db5bbaa7a208e6fdfecda6e1dc66191f95bfb6313a1c77a21f08fa` | `718cddb8290e695fa67f656f0a2d95aa2bfe6e5c` |
 | `COMBINED-FIFTEEN` | `26f58cb609102d6d301ba8094f3441281719b777b16a6166374fc3f2a9f56ac0` | `2148f5027191de687125e9c975ccf12b3329bf43` |
 
+### The one to open: `COMBINED-FOURTEEN`, on main `32a5b9bb4`
+
+The fifteen without `GRADE-EXPORT-WITHOUT-TEAMS`, which is held: the teacher view stack carries that fix.
+
+| | |
+| --- | --- |
+| sha256 | `33d0cc628c1668d2c8462fe9a6db5a357b3449366f3d867c34f0caab85a1bd65` |
+| Tree it gives on `32a5b9bb4` | `63a1f35add8d81ef76a1f9ae60c45962b664c89d` |
+
+| First load against `32a5b9bb4` | As written | Downloaded |
+| --- | --- | --- |
+| Sign-in | 431,517 to 431,435 (-82) | 136,884 to 136,869 (-15) |
+| Student home | 2,173,760 to 2,174,152 (+392) | 707,552 to 707,666 (+114) |
+| Teacher home | 2,520,352 to 2,520,883 (+531) | 821,251 to 821,420 (+169) |
+
 **OPEN-FULL-STUDENT-RECORD is a new cut.** It replaces the one audit eight passed (`44cb712c…`), so it needs a second look. The new cut adds nothing to what a student downloads: which record to open is held by the teacher's screens, no longer by App.
 
 **Patches that meet.** Several of these add tests side by side in the same files, and lines to the same ledger records. Alone, each applies cleanly. Together they conflict there, though never in what the product does. So `COMBINED-FIFTEEN.patch` holds all thirteen above and both of batch one with every conflict resolved: every test and every ledger line is kept. The checks below ran on its tree.
