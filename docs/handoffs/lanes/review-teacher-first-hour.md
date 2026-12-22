@@ -243,7 +243,7 @@ Added 2026-12-22 20:06 UTC, asked for by the lead. The repository's teacher harn
 | # | Severity | Evidence | What appeared | Why it matters | Smallest fix proposed |
 |---|---|---|---|---|---|
 | 51 | SERIOUS, **new with #901, which has not merged** | SHOWN at both widths. S30 | New teacher view, a school with classes, a teacher who teaches none of them. **"Class page", "Weekly Path" and "Pacing" are completely blank:** not a word below the top bar. Cause: #901 draws none of the three for such a teacher (`TeacherWorkspace.jsx:1174`, `:1196`, `:1427` with #901) and leaves the explanation to the class bar, which the new view does not show. The classic view says it well: "You are not the teacher of any class yet. Ask your administrator to give you your class." On main without #901 the three have content, but it is the other teachers' classes (finding 1). | This is a new teacher on their first day in a school already using MathMaster. "Run class" on Home leads straight to the blank page. | Show #901's own sentence on those three screens in the new view. One condition does it, at `TeacherWorkspace.jsx:1143` with #901: `(!newView.on \|\| noClassOfTheirs)` in place of `!newView.on`. Tried in a scratch copy, not cut: the class bar then says it on all three, and on Home, Students, Assignments and the gradebook too, at both widths. It adds 7 compressed bytes to the teacher's first load. **That form breaks two platform tests that pin the line** (`newTeacherView.test.mjs:493`, `firstLoadBudget.test.mjs:111`). The audit's form, one line for the three screens only, breaks none and updates one count (`newTeacherView.test.mjs:509`, 12 to 13). The integrator chose the audit's form, as its own patch right after #901. The lead's audit confirmed this finding on its own look and asks #901 for this one change. It is still better than finding 1, so I do not propose holding #901 for it. |
-| 52 | MINOR | SHOWN at both widths, both views, on main too. S31 | A school with no classes, Weekly Path: "Create a class first. Weekly goals are set per class, because one section's week is not another's." (`WeeklyPathControls.jsx:112`). In the classic view, just above it: "Ask your administrator to create a class so rosters, pacing and grades have somewhere to live." Found by the lead's audit. Not caused by form F. | It tells them to do what they cannot do, under a line that says who can. | The audit's words, **for the owner's yes, not given:** "Weekly goals are set per class, because one section's week is not another's. They appear here once you have a class." |
+| 52 | MINOR | SHOWN at both widths, both views, on main too. S31 | A school with no classes, Weekly Path: "Create a class first. Weekly goals are set per class, because one section's week is not another's." (`WeeklyPathControls.jsx:112`). In the classic view, just above it: "Ask your administrator to create a class so rosters, pacing and grades have somewhere to live." Found by the lead's audit. Not caused by form F. | It tells them to do what they cannot do, under a line that says who can. | The audit's words, **approved by the owner, Q222; cut as `slice-patches/weekly-path-no-class-words.patch`:** "Weekly goals are set per class, because one section's week is not another's. They appear here once you have a class." |
 
 **The five screens the audit could not open.** None of them tells this teacher to create a class. Each reads the same in both views and both schools.
 
@@ -455,6 +455,20 @@ Form F leaves `NeedsAttentionQueue.jsx` alone and gives an ordinary teacher no b
 - No classes. Now: "Until one exists, every screen is guessing from class period labels." Form F: "Only an administrator can create one."
 - Students on no roster. Now: "so MathMaster cannot tell which one they belong to." Form F: "so an administrator must choose which one they belong to."
 - Student page: "Your administrator manages class membership", as audited.
+
+### `slice-patches/weekly-path-no-class-words.patch` (finding 52), the owner's yes: Q222
+
+- sha256 `01d5bf4b5b201812840b325d71b2dba619b505c971bf00b3beb150bfae3227f2`. Tree on main `3c11bfcefb1f`: `9510dd87296903bbcd56e2c699e7dc4f70ffa3c2`. One hunk, box a, one product file (`WeeklyPathControls.jsx`), one new test, one ledger row, one note.
+- The words are those of the decisions page, letter for letter. S32 to S35: usual view and new view, 1440 and 1024 wide.
+- First load: 0 bytes on all three paths. The file is fetched when Weekly Path is opened.
+- `weeklyPathNoClassWords.test.mjs` renders the screen. Red without the change, red with the no-class panel gone, red with it shown to a teacher who has a class.
+- **Order: none is needed.** It shares no file with #901, #922, form F, the focus patch or any of the three no-class files, and applies cleanly after them. With #901, #922, focus, form F and the plain no-class form all in: ledger 0, measured from main with #901.
+- Checked so far: new test 0, ledger 0, `switchLedger.test.mjs` 0. **Not yet run: journeys, lint, builds, budget and the four platform shards. They are queued.**
+
+### What the owner answered at about 21:15 UTC on 2026-12-22 ("Accept 221-225"), for this lane
+
+- **Q222: yes** to the Weekly Path sentence (above).
+- **Q224: yes** to finding 51 being built and opened right after #901, "with about 42 compressed bytes". That figure was mine and was wrong. Measured: the plain sentence is 79 (61 together with form F), the class bar 34. The integrator takes the measured figures back to the owner.
 
 ## Tests-only patch
 
