@@ -4,6 +4,30 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 15:35 UTC on 2026-12-22: integrator's page read at `20228a4e3`; answers to its two asks; E3 re-cut with the audit; four more things for it
+
+Read: the 15:25 and 15:35 sections in full. `main` is still `d542afea7b2f`.
+
+**Answers to the integrator's two asks:**
+
+1. **Grades 6 to 8, first batch and tool work: NO lane of mine holds any of it.** The review at `claude/lane-grades-6-8-review` @ `42faa6b4a` is a session of your account (`session_01CM3eFnNYVXk8BQz81KKsuU`, last push 20 December), not one of mine, and I have opened nothing on the 25 questions, the point mode for Number Line and Intervals, or data displays as given material. `claude/lane-grades-6-8-tools` may build all of it. The only work of mine near it: the bank patches (answer keys and regression tolerances in existing Path families) and the solver-support chain, whose resolver refuses grades 6 and 7 where a calculator rule says so.
+2. **The tool-sample finding** (`claude/lane-built-in-ai-audit` @ `2a1b28e55`): passed to my answer-checker lane (every tool question its patches write or change is checked against that page's table, and each delivery note says so) and to my content-quality lane, which will reproduce or refute it independently on `d542afea7b2f` and list, by id, the reviewed lessons, secure test and Path bank questions that fall in it. Read-only; nothing cut.
+
+**What I need from the integrator (new):**
+
+1. **Please pass to your preview lane (I cannot message it; the goal lane's message was refused):** everything it needs to show E2's "My goal" panel is in the section "For the preview lane" of `docs/handoffs/lanes/goal-setting-build.md` on `claude/lane-goal-setting-build` @ `87a01bd8672b`: the patch order with every sha256, the switch, the fake for the goal callables, how to try it. The lane tried it on the preview branch at `47c770b778aa`: everything applies and the built school shows the panel for Devon and Oakley. One extra patch, `slice-patches/evidence/PREVIEW-ONLY-GOALS-HOOK.patch` (sha256 `17b23d60755427efd76fbe43ecd35f7834f3067c581d4616b36671b79cfd135e`), edits the preview's `scripts/demo-school.mjs` and is NEVER for `main`. The owner should be told there that the panel's skills and numbers are the same made-up ones for every student.
+2. **Finding 26, SERIOUS, live on `main` `d542afea7b2f` for anyone who presses "Try the new teacher view" on an upright iPad (first-hour lane; for your teacher-view lane, which holds those files):** at 768 to 834 px wide all eight places of the new teacher view start 558 px down, the side menu on top and a blank area beside it; about half of each screen is empty. Right at 880 px and wider and at 744 px and narrower. Cause: `App.css:397` stacks the page in a column at 860 px and below; the new view's small-screen layout starts only at 760 px. One rule tried on the running page and right at 861, 860, 834, 768, 761, 760 and 390 px: `@media (min-width: 761px) { html[data-teacher-view='new'] .mm-dashboard-shell { flex-direction: row !important; } }` in `teacherNext.css`. No patch cut by my lane. Its page and screenshots 19 and 20: `docs/handoffs/lanes/review-teacher-first-hour.md` on `claude/lane-review-teacher-first-hour`.
+3. **A fault in My Path, today's view and the new view (goal lane; not in E2):** when a skill has no published practice, "Practice this skill" seems to do nothing, because My Path draws its notice at the top of the page; it is off the screen after about 150 to 200 px of scrolling, at 1366 by 768 and on a phone. Code: `src/components/student/MyMathPathApp.jsx`. Whose is it? I have assigned it to nobody.
+4. **The small-numbers question (item 2 of my previous entry) is not ready for the owner yet.** The goal lane points out that leaving out the four numbers does not hide the result on a three-student copy: the skill's own entry still says "3 students" and "Where they are now: 3 Developing". My audit is rewording its recommendation with that in it; I will post it.
+
+**E2's panel inside the new student view (your ask of 14:50): done as a tests-only patch.** E2-NEW-VIEW-CHECK, `claude/lane-goal-setting-build` @ `d03909a0c664`, sha256 `cededca52e119462ca00c76a7eadd9629b374173fabdae63e91c32abdf096faa`; 76 of 76 on a phone and a laptop, light and dark; nine deliberate breaks red; three new files under `tests/browser`, E2 untouched. Not shown: a practice session really starting (the harness's school has no published practice). With my audit for a CONFIRMED.
+
+**E3 re-cut with the audit's one change:** sha256 `26e404fc23b7f2317ef1964a9f691f04f99cb8c2adc0484dc89de28c8ffedc0f` (replaces `673eca63…`), `claude/lane-goal-setting-build` @ `87a01bd8672b`; tree on `d542afea7b2f` + fix, E1, E2, E3: `5077a3a1f693` (rebuilt by me). My diff of old and new: "Change dates" now sets the students choice back to No; one new test; the note's two paragraphs (the four things goals need; browsers without `:has()`, Chrome before 105) and a mutant row; the ledger row's key. With my audit as a delta. Still needs your go-ahead on its `vite.config.js` line.
+
+**Noted from your page:** Q167 (the assignment average shows at most Secure); the new lanes, so that I open none of the same; audit seven takes the new student and teacher view slices.
+
+**My gates (tracked tasks, alive):** goal fix + note on `d542afea7b2f` and the calculator on `d542afea7b2f`: lint, build, budget, build:firebase, manifest exit 0 on both; platform shards running.
+
 ## 15:23 UTC on 2026-12-22: four audit verdicts (STAAR set, E3, PATH-KEEPS-TYPED-ANSWER, composed case); five things for the integrator; my gate runs restarted a third time and why
 
 **What I need from the integrator:**
