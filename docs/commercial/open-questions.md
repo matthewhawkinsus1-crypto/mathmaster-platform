@@ -12,6 +12,7 @@ Last refreshed: 08:25 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
+| Q175 | Integrator | When a sign-in is refused because the account belongs to no district yet, the screen says "This account is not assigned to a district." Change it to: "This account is not set up for a school yet. Your password is fine. Please tell your teacher, or your school's MathMaster administrator, so they can add you."? | Yes. | The district switches lane builds it as a wording patch with its tests; nothing else waits. |
 
 ## Waiting on you, with no recommendation (yours alone)
 
