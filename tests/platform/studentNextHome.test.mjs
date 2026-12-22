@@ -169,21 +169,43 @@ test('the live bar is on the phone\'s Home only, and only while something is liv
   });
 });
 
-test('Home reads the student\'s own Late Pass uses once, never the class\'s policy, and shares the TEAMS answer already asked for', async () => {
+test('Home reads the student\'s own Late Pass uses once, after it has painted, never the class\'s policy; TEAMS\'s answer is the one already asked for', async () => {
   const store = await server.ssrLoadModule('/src/platform/student/useMyTeamsGrades.js');
   let calls = 0;
   const answer = { classes: [{ classId: CLASS_ID, projected: { value: 76, shown: true, disclaimer: 'An estimate.' }, items: [] }] };
   await store.requestMyTeamsGrades(STUDENT_ID, { service: async () => ({ loadMyTeamsGrades: async () => { calls += 1; return answer; } }) });
   const asked = [];
   const latePass = { assignments: ASSIGNMENTS, loadUses: async () => { asked.push('uses'); return [{ assignmentId: 'past-due', status: 'redeemed', windowEndsAt: inHours(5) }]; }, loadPolicy: async () => { asked.push('policy'); return null; } };
-  await drawn({ next: { latePass, student: { id: STUDENT_ID, classId: CLASS_ID } } }, async ({ container, calls: pressed, press }) => {
-    assert.deepEqual(asked, ['uses']);
-    assert.match(container.textContent, /76Projected · TEAMS/);
-    assert.equal(calls, 1, 'Home made no second call');
-    await press(find(container, 'data-next-way', 'latePass')[0]);
-    assert.deepEqual(pressed, [['open', 'past-due']]);
-  });
-  store.resetMyTeamsGrades();
+  const next = { latePass, student: { id: STUDENT_ID, classId: CLASS_ID } };
+  const held = { frame: window.requestAnimationFrame, cancelFrame: window.cancelAnimationFrame, idle: window.requestIdleCallback, cancelIdle: window.cancelIdleCallback };
+  let frames = []; let idles = [];
+  window.requestAnimationFrame = (run) => frames.push(run);
+  window.cancelAnimationFrame = (id) => { frames[id - 1] = null; };
+  window.requestIdleCallback = (run) => idles.push(run);
+  window.cancelIdleCallback = (id) => { idles[id - 1] = null; };
+  try {
+    await drawn({ next }, async ({ container, calls: pressed, press }) => {
+      assert.match(container.textContent, /76Projected · TEAMS/);
+      assert.ok(find(container, 'data-next-row').length > 0, 'Home is drawn');
+      assert.deepEqual([asked, idles], [[], []], 'and has neither read nor asked for an idle moment before its first frame');
+      const step = (list) => React.act(async () => { list.splice(0).forEach((run) => run?.()); await Promise.resolve(); });
+      await step(frames);
+      assert.deepEqual(asked, [], 'the frame alone does not read');
+      await step(idles);
+      assert.deepEqual(asked, ['uses']);
+      await press(find(container, 'data-next-way', 'latePass')[0]);
+      assert.deepEqual(pressed, [['open', 'past-due']]);
+      assert.equal(calls, 1, 'Home made no second call for TEAMS');
+    });
+    frames = []; idles = []; asked.length = 0;
+    await drawn({ next }, async () => {});
+    frames.forEach((run) => run?.());
+    idles.forEach((run) => run?.());
+    assert.deepEqual(asked, [], 'left before its idle moment, Home reads nothing');
+  } finally {
+    Object.assign(window, { requestAnimationFrame: held.frame, cancelAnimationFrame: held.cancelFrame, requestIdleCallback: held.idle, cancelIdleCallback: held.cancelIdle });
+    store.resetMyTeamsGrades();
+  }
 });
 
 test('a student who sees no countdowns sees none on Home', async () => {

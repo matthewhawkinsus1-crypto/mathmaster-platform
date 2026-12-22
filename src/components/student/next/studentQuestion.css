@@ -85,6 +85,11 @@ html[data-question-layout='columns'] .mathmaster-desktop-task-extras:not(:has(.m
 html[data-question-layout='columns'] .mathmaster-question-support-tray--after { order: 2; }
 html[data-question-layout='columns'] .mathmaster-desktop-question-content:has(> .mathmaster-desktop-task-extras .mathmaster-question-support-tray) { min-height: calc(100dvh - var(--mm-sticky-task-top, 0px) + 72px); }
 
+/* Work that is not saved is never out of sight: the line under the question stays at the bottom of the window. */
+html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-question-stage-status:has([data-draft-save-problem], [data-save-line]:not([data-save-line-routine])) {
+  position: sticky; bottom: 0; z-index: 3; padding: 2px 8px 10px; border-radius: 10px 10px 0 0; background: var(--mm-surface); box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.12);
+}
+
 /* The tools: today's bar, stood up beside the work, Submit first. */
 html[data-question-layout='columns'] .mathmaster-desktop-question-content > .mathmaster-desktop-action-bar {
   grid-column: 3; grid-row: 1 / -1; position: sticky; top: var(--mm-sticky-task-top); bottom: auto; z-index: 2; box-sizing: border-box;

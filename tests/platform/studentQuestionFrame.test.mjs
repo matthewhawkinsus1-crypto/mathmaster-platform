@@ -178,6 +178,8 @@ test('the phone\'s tools are the question\'s own buttons: the frame draws no cal
       const tool = (name, pressed) => React.createElement('button', { key: name, type: 'button', onClick: pressed }, name);
       await render(React.createElement(QuestionDock, null, [tool('Scratchpad'), tool('Hint')]));
       assert.deepEqual(names(), [own[0], own[1], own[2], 'Scratchpad', 'Hint', own[3]], 'what the question drew, and the frame\'s own four');
+      const modals = () => elements(container).filter((element) => element.hasAttribute('aria-modal')).length;
+      assert.equal(modals(), 0, 'closed, the sheet is no modal: the question would put no cursor in an answer box');
       await render(React.createElement(QuestionDock, null, [tool('Scratchpad'), tool('Calculator'), tool('Hint')]));
       assert.ok(names().includes('Calculator'), 'a calculator the question did draw is kept');
       await render(React.createElement(QuestionDock, null, null));

@@ -42,7 +42,8 @@ closed assignment's page. Both are reads the rules already allow a student.
   `src/platform/student/nextView/studentNextHome.js`; and Home's rules in
   `studentNextScreens.css`.
 
-**With the switch on**, Home reads the student's own Late Pass uses when it
-opens (not the policy), so that an open Late Pass is on Home (the design's
-paths table). The TEAMS answer
-is the one `useReopenedWork.js` already asks for: no second call.
+**With the switch on**, Home reads the student's own Late Pass uses, once a
+visit, after it has painted and the browser is idle, so that an open Late Pass
+is on Home as the design draws it (the integrator's ruling, 22 December). It
+does not read the policy: Home offers no pass. The TEAMS answer is the one
+`useReopenedWork.js` already asks for.

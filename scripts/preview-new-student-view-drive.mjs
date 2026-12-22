@@ -90,6 +90,10 @@ const others = [
     await page.getByRole('button', { name: /^Submit/ }).first().waitFor();
     await settle(page, 1000);
     await look(page, 'laptop-devon-8-reopened');
+    await page.goto(`${PAGE}${studentQuery('910029', 'new')}`);
+    await page.getByText(/Late Pass/).first().waitFor({ timeout: 20000 });
+    await settle(page, 1000);
+    await look(page, 'laptop-devon-8b-home-with-open-pass');
     await context.close();
   }),
   ...SIZES.map(([size, options]) => run(`Every Kind of Question, ${size}`, async () => {
