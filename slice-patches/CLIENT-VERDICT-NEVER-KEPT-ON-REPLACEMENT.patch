@@ -1,0 +1,282 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..6ce2f2a14d4258c18dc5cfb2a533576f7a878c9d
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"3706be222ad5148b","at":"+640,12","box":"d","what":"a fix: a replacement delivery the server's record does not authorize leaves that record as it stands"}
++]
+diff --git a/docs/plans/switch-ledger/notes/client-verdict-on-replacement.md b/docs/plans/switch-ledger/notes/client-verdict-on-replacement.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..eabb3d5448fd98ccac52349d3538ee80b0ba2563
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/client-verdict-on-replacement.md
+@@ -0,0 +1,8 @@
++# Switch ledger notes: CLIENT-VERDICT-NEVER-KEPT-ON-REPLACEMENT
++
++One hunk, box (d), a fix, in `functions/shared/submissionIngestion.mjs`.
++
++A replacement delivery starts a new version of an expired question. When the server's own record does
++not authorize that, the server's record now stands as it is and only the receipt is written. An honest
++device sees no difference: what it sends then is a copy of work already delivered. Going forward only:
++nothing stored is graded again or repaired.
+diff --git a/functions/shared/submissionIngestion.mjs b/functions/shared/submissionIngestion.mjs
+index e052e84392009f01be0ee2836deb18e9a6016083..14bcbb8b2bc3ca249f75d357503b1d6377938708 100644
+--- a/functions/shared/submissionIngestion.mjs
++++ b/functions/shared/submissionIngestion.mjs
+@@ -637,6 +637,18 @@ export const buildIngestedAttempt = ({
+   if (envelope.kind !== 'questionReplacement' && questionIsFinal(canonical, maximumAttempts)) {
+     return { blocked: false, final: true, reason: 'question-already-final', record: canonical, gradedBy: null };
+   }
++  /*
++   * A REPLACEMENT EITHER STARTS A NEW VERSION OR RECORDS NOTHING.
++   *
++   * It carries no answer, so there is nothing in it to grade. When the
++   * server's own record does not authorize the reset, the server's record
++   * stands exactly as it is and the delivery is retired like one for a
++   * finished question. An honest device loses nothing: the record it sends
++   * then is a copy of what its earlier submissions already delivered.
++   */
++  if (envelope.kind === 'questionReplacement' && !envelopeResetsRecord({ envelope, canonicalRecord })) {
++    return { blocked: false, final: true, reason: 'replacement-not-authorized', record: canonical, gradedBy: null };
++  }
+   let regrade = family.familyBacked && !family.question
+     ? { regrade: false, reason: family.reason }
+     : serverCanRegradeEnvelope({ envelope, question: gradingQuestion });
+diff --git a/tests/integration/callableBoundaries/replacementVerdictIngestion.test.mjs b/tests/integration/callableBoundaries/replacementVerdictIngestion.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..ddf2bd7688b833f46f3641b08dd862e485fef1f0
+--- /dev/null
++++ b/tests/integration/callableBoundaries/replacementVerdictIngestion.test.mjs
+@@ -0,0 +1,115 @@
++/*
++ * THE SERVER'S RECORD STANDS, IN EVERY SECTION.
++ *
++ * HOW TO RUN: npm run test:callable-boundaries:emulator
++ *
++ * A signed-in student sends envelopes to the real ingestStudentSubmissions
++ * callable, for a DOL, a Classwork, a Practice, a Warm-Up and a Quiz question.
++ * Whatever the envelope's own record claims, an answer is graded by the
++ * server, and a replacement that the server's record does not authorize
++ * changes nothing but its receipt. The decisions are tested at unit speed in
++ * tests/platform/replacementRecordsNothingClaimed.test.mjs.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++
++const { changesBetween, db, projectSnapshot, shutdown, signedIn } = await import('./callableHost.mjs');
++const { buildSubmissionEnvelope } = await import('../../../functions/shared/submissionEnvelope.mjs');
++
++const CLASS_ID = 'replacement-class';
++const ASSIGNMENT_ID = 'replacement-assignment';
++const STUDENT_ID = 'replacement-student';
++const ROLES = ['dol', 'classwork', 'practice', 'warmup', 'quiz'];
++const PER_ROLE = 3; // 0: answered wrong, 1: never answered, 2: expired
++const indexOf = (role, offset) => ROLES.indexOf(role) * PER_ROLE + offset;
++
++const question = (role, offset) => ({
++  questionId: `r-${role}-${offset}`, id: `r-${role}-${offset}`, type: 'literal', activityRole: role,
++  prompt: `Question ${offset}`, solveFor: 'y', acceptedAnswers: ['2x+1'],
++});
++const CLAIM = { status: 'correct', partialCredit: 100, bestPartialCredit: 100, attemptCount: 1, totalAttempts: 1 };
++
++const envelope = ({ actionId, role, offset, kind, record, previousTotalAttempts = 0, variantIndex = 0, response = null }) => buildSubmissionEnvelope({
++  actionId, kind, studentId: STUDENT_ID, assignmentId: ASSIGNMENT_ID,
++  questionIndex: indexOf(role, offset), questionId: `r-${role}-${offset}`, activityRole: role,
++  previousTotalAttempts, variantIndex, record: { variantIndex, ...record }, response,
++  hasClassworkGrade: role === 'classwork', hasDolGrade: role === 'dol',
++});
++
++let student;
++const gradeDocument = async () => (await db.collection('grades').doc(STUDENT_ID).get()).data();
++const recordAt = async (role, offset) => (await gradeDocument()).gradesByAssignment?.[ASSIGNMENT_ID]?.[String(indexOf(role, offset))];
++const expired = (role) => ({
++  status: 'expired', attemptCount: role === 'dol' || role === 'quiz' ? 1 : 3, totalAttempts: 3, variantIndex: 0,
++  partialCredit: 0, bestPartialCredit: 0, lastSubmissionId: `seed-${role}`, gradedBy: 'server',
++});
++
++before(async () => {
++  await db.collection('classes').doc(CLASS_ID).set({
++    name: 'Replacement class', course: 'algebra1', courseLevel: 'standard', period: 'Period 2',
++    teacherOfRecord: 'replacement.teacher@district-one.test', status: 'active',
++  });
++  await db.collection('grades').doc(STUDENT_ID).set({
++    displayName: STUDENT_ID, classId: CLASS_ID, classPeriod: 'Period 2', status: 'active',
++    gradesByAssignment: { [ASSIGNMENT_ID]: Object.fromEntries(ROLES.map((role) => [String(indexOf(role, 2)), expired(role)])) },
++    assignmentActivity: { [ASSIGNMENT_ID]: { totalTimeSeconds: 1800 } },
++  });
++  await db.collection('studentDirectory').doc('replacement.student@district-one.test').set({ studentId: STUDENT_ID });
++  await db.collection('assignments').doc(ASSIGNMENT_ID).set({
++    title: 'Replacement certification', assignedClassIds: [CLASS_ID], schemaVersion: 5,
++    releaseAt: new Date(Date.now() - 86_400_000).toISOString(),
++    dueAt: new Date(Date.now() + 86_400_000).toISOString(),
++    lateDueAt: new Date(Date.now() + 172_800_000).toISOString(),
++    sections: ROLES.map((role) => ({ id: `r-${role}`, role, title: role, questions: [0, 1, 2].map((offset) => question(role, offset)) })),
++    sectionAccess: Object.fromEntries(ROLES.map((role) => [role, { defaultState: 'open', overridesByClassId: {} }])),
++  });
++  student = await signedIn({ label: 'replacement-student', email: 'replacement.student@district-one.test' });
++});
++
++after(shutdown);
++
++test('control: in every section, a wrong answer whose record claims "correct" is graded wrong by the server', async () => {
++  const { receipts } = await student.call('ingestStudentSubmissions', {
++    submissions: ROLES.map((role) => envelope({
++      actionId: `answer-${role}`, role, offset: 0, kind: 'ordinarySubmission', record: CLAIM,
++      response: { kind: 'scalar', type: 'literal', value: 'not it', fields: [] },
++    })),
++  });
++  assert.deepEqual(receipts.map((receipt) => receipt.disposition), ROLES.map(() => 'accepted'));
++  for (const role of ROLES) {
++    const record = await recordAt(role, 0);
++    assert.notEqual(record.status, 'correct', role);
++    assert.equal(record.partialCredit, 0, role);
++    assert.equal(record.gradedBy, 'server', role);
++  }
++});
++
++test('in every section, an unauthorized replacement leaves the grade document byte for byte as it was', async () => {
++  const before = await projectSnapshot();
++  const answered = Object.fromEntries(await Promise.all(ROLES.map(async (role) => [role, (await recordAt(role, 0)).totalAttempts])));
++  const submissions = ROLES.flatMap((role) => [
++    envelope({ actionId: `replace-answered-${role}`, role, offset: 0, kind: 'questionReplacement', record: CLAIM, previousTotalAttempts: answered[role] }),
++    envelope({ actionId: `replace-untouched-${role}`, role, offset: 1, kind: 'questionReplacement', record: CLAIM, variantIndex: 1 }),
++  ]);
++  const { receipts } = await student.call('ingestStudentSubmissions', { submissions });
++  assert.deepEqual(receipts.map((receipt) => [receipt.disposition, receipt.reason]), submissions.map(() => ['superseded', 'replacement-not-authorized']));
++
++  const changes = changesBetween(before, await projectSnapshot());
++  assert.deepEqual(changes.changed, []);
++  assert.deepEqual(changes.removed, []);
++  assert.equal(changes.added.length, submissions.length, 'one receipt each, and nothing else');
++  for (const role of ROLES) assert.equal(await recordAt(role, 1), undefined, `${role}: no record appears`);
++});
++
++test('the reset the server authorizes still starts a new version, and credits nothing it claims', async () => {
++  const role = 'classwork';
++  const { receipts } = await student.call('ingestStudentSubmissions', {
++    submissions: [envelope({ actionId: 'replace-expired', role, offset: 2, kind: 'questionReplacement', record: CLAIM, previousTotalAttempts: 3, variantIndex: 1 })],
++  });
++  assert.equal(receipts[0].disposition, 'accepted');
++  const record = await recordAt(role, 2);
++  assert.equal(record.status, 'unattempted');
++  assert.equal(record.variantIndex, 1);
++  assert.equal(record.partialCredit, 0);
++  assert.equal(record.bestPartialCredit, 0);
++});
+diff --git a/tests/platform/replacementRecordsNothingClaimed.test.mjs b/tests/platform/replacementRecordsNothingClaimed.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a5bd64849df111a9e10e5c5b17395b67bc3f4fcc
+--- /dev/null
++++ b/tests/platform/replacementRecordsNothingClaimed.test.mjs
+@@ -0,0 +1,109 @@
++/*
++ * A REPLACEMENT DELIVERY EITHER STARTS A NEW VERSION OR CHANGES NOTHING.
++ *
++ * It carries no answer, so the server has nothing in it to grade, and no part
++ * of the record it carries is written unless the server's own record
++ * authorizes the reset (functions/shared/submissionIngestion.mjs,
++ * buildIngestedAttempt). The callable is proven on the emulator in
++ * tests/integration/callableBoundaries/replacementVerdictIngestion.test.mjs.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { buildIngestedAttempt, buildSubmissionEnvelope, decideSubmissionIngestion, normalizeSubmissionEnvelope } from '../../functions/shared/submissionIngestion.mjs';
++import { normalizeQuestionRecord, requestReplacementQuestion } from '../../functions/shared/attemptPolicy.mjs';
++import { SUBMISSION_DISPOSITION, retainsStudentWork } from '../../functions/shared/studentSubmissionDisposition.mjs';
++
++const ASSIGNMENT = Object.freeze({ id: 'A1', schemaVersion: 5, releaseAt: '2026-09-01T00:00:00Z' });
++const CAPTURED_AT = Date.parse('2026-09-14T15:00:00Z');
++const ROLES = ['dol', 'classwork', 'practice', 'warmup', 'quiz'];
++const questionFor = (role) => ({ questionId: 'q-1', type: 'literal', prompt: 'Solve A = bh for h.', equation: 'A = bh', solveFor: 'h', acceptedAnswers: ['A/b'], activityRole: role });
++let serial = 0;
++
++const envelopeFor = ({ role = 'classwork', kind = 'questionReplacement', record, previousTotalAttempts = 0, variantIndex = record?.variantIndex || 0, response = null }) => (
++  normalizeSubmissionEnvelope(buildSubmissionEnvelope({
++    actionId: `act-replacement-${(serial += 1)}`, kind, studentId: 'S1', assignmentId: ASSIGNMENT.id,
++    questionIndex: 0, questionId: 'q-1', variantIndex, activityRole: role, capturedAt: CAPTURED_AT,
++    previousTotalAttempts, record, response,
++  }))
++);
++const build = ({ role = 'classwork', canonical, ...rest }) => buildIngestedAttempt({
++  envelope: envelopeFor({ role, ...rest }), assignment: ASSIGNMENT, question: questionFor(role), canonicalRecord: canonical,
++  gradeDocument: {}, ingestedAt: CAPTURED_AT + 1000,
++});
++const decide = ({ canonical, envelope }) => decideSubmissionIngestion({
++  envelope, assignmentExists: true, gradeRecordExists: true, authorizedForClass: true, assignmentClosedAtCapture: false,
++  question: questionFor('classwork'), canonicalRecord: canonical, now: CAPTURED_AT + 1000,
++});
++
++const CLAIMS = { status: 'correct', partialCredit: 100, bestPartialCredit: 100, attemptCount: 1, totalAttempts: 1, stepGrades: [{ kind: 'x', earned: 1, possible: 1 }], partGrades: [{ id: 'a', score: 1 }] };
++const NOT_EXPIRED = [
++  ['no record yet', null],
++  ['viewed only', { status: 'unattempted', timeSpent: 40 }],
++  ['wrong once', { status: 'attempted', attemptCount: 1, totalAttempts: 1, partialCredit: 25, bestPartialCredit: 25, lastSubmissionId: 'act-original', gradedBy: 'server' }],
++  ['already correct', { status: 'correct', attemptCount: 1, totalAttempts: 1, partialCredit: 100, bestPartialCredit: 100, lastSubmissionId: 'act-original', gradedBy: 'server' }],
++];
++
++test('in every role, a replacement for a question that is not expired leaves the server\'s record as it stands', () => {
++  for (const role of ROLES) for (const [name, canonical] of NOT_EXPIRED) for (const variantIndex of [0, 1]) {
++    const built = build({ role, canonical, record: { ...CLAIMS, variantIndex }, previousTotalAttempts: canonical?.totalAttempts || 0 });
++    const label = `${role}, ${name}, version ${variantIndex}`;
++    assert.equal(built.final, true, label);
++    assert.equal(built.reason, 'replacement-not-authorized', label);
++    assert.equal(built.gradedBy, null, label);
++    assert.deepEqual(built.record, normalizeQuestionRecord(canonical), label);
++    for (const field of ['gradingEvidence', 'evidenceEvent', 'classworkGrade', 'dolGrade', 'assignmentTracker']) assert.equal(built[field], undefined, `${label}: ${field}`);
++  }
++});
++
++test('an expired question whose version does not move forward is left as it stands too', () => {
++  const canonical = { status: 'expired', attemptCount: 3, totalAttempts: 3, partialCredit: 40, bestPartialCredit: 40, variantIndex: 2, lastSubmissionId: 'act-third' };
++  const built = build({ canonical, record: { ...CLAIMS, variantIndex: 2 }, previousTotalAttempts: 3 });
++  assert.equal(built.reason, 'replacement-not-authorized');
++  assert.deepEqual(built.record, normalizeQuestionRecord(canonical));
++});
++
++test('the authorized reset still starts the new version, and takes no credit from the claim', () => {
++  const canonical = { status: 'expired', attemptCount: 3, totalAttempts: 3, partialCredit: 40, bestPartialCredit: 40, variantIndex: 0 };
++  const honest = build({ canonical, record: requestReplacementQuestion(canonical), previousTotalAttempts: 3 });
++  assert.equal(honest.final, undefined);
++  assert.deepEqual([honest.record.status, honest.record.variantIndex, honest.record.attemptCount, honest.record.totalAttempts, honest.record.bestPartialCredit], ['unattempted', 1, 0, 3, 40]);
++  const claiming = build({ canonical, record: { ...CLAIMS, variantIndex: 1 }, previousTotalAttempts: 3 });
++  assert.equal(claiming.record.status, 'unattempted');
++  assert.equal(claiming.record.partialCredit, 0);
++  assert.equal(claiming.record.bestPartialCredit, 40, 'never above what the server already held');
++});
++
++test('an honest second tap sends a copy of the reset the server already has, and changes nothing', () => {
++  const first = requestReplacementQuestion({ status: 'expired', attemptCount: 3, totalAttempts: 3, partialCredit: 40, bestPartialCredit: 40 });
++  const second = requestReplacementQuestion(first);
++  assert.deepEqual(second, first, 'the device sends the record it has');
++  const built = build({ canonical: first, record: second, previousTotalAttempts: 3 });
++  assert.equal(built.final, true);
++  assert.deepEqual(built.record, first);
++});
++
++/* THE HELD CASE. The student's last try was kept for a teacher, so the server
++ * has not counted it: its record is not expired, though the device's is. */
++test('a replacement that arrives after a try held for review waits in the queue, and is honoured once that try is recorded', () => {
++  const twoTries = { status: 'attempted', attemptCount: 2, totalAttempts: 2, partialCredit: 0 };
++  const onDevice = { status: 'expired', attemptCount: 3, totalAttempts: 3, partialCredit: 0 };
++  const envelope = envelopeFor({ record: requestReplacementQuestion(onDevice), previousTotalAttempts: 3 });
++
++  const waiting = decide({ canonical: twoTries, envelope });
++  assert.equal(waiting.disposition, SUBMISSION_DISPOSITION.RETRYABLE);
++  assert.equal(waiting.reason, 'awaiting-earlier-attempt');
++
++  assert.equal(decide({ canonical: onDevice, envelope }).disposition, SUBMISSION_DISPOSITION.ACCEPTED);
++  const built = build({ canonical: onDevice, record: requestReplacementQuestion(onDevice), previousTotalAttempts: 3 });
++  assert.equal(built.final, undefined);
++  assert.equal(built.record.variantIndex, 1);
++});
++
++test('an answer to a version the server never started is kept for the teacher, never dropped', () => {
++  const canonical = { status: 'attempted', attemptCount: 3, totalAttempts: 3, partialCredit: 0, variantIndex: 0 };
++  const answer = envelopeFor({ kind: 'ordinarySubmission', record: { status: 'attempted', totalAttempts: 4, variantIndex: 1 }, previousTotalAttempts: 3, variantIndex: 1, response: { kind: 'scalar', type: 'literal', value: 'A/b', fields: [] } });
++  const decided = decide({ canonical, envelope: answer });
++  assert.equal(decided.disposition, SUBMISSION_DISPOSITION.NEEDS_REVIEW);
++  assert.equal(retainsStudentWork(decided.disposition), true);
++});
