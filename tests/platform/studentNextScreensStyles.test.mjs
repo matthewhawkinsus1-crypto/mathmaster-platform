@@ -48,3 +48,12 @@ test('large text reaches every size the page sets for reading, and high contrast
   const chosen = rules.find((rule) => rule.selectors.some((selector) => selector === ".mathmaster-support-high-contrast .svn-tab[aria-selected='true']"));
   assert.ok(chosen.declarations.background && chosen.declarations.color, 'that class gives every button one dark edge, so an underline alone would not tell the chosen tab');
 });
+
+test('with high contrast, a button\'s edge is the theme\'s, not the black App.css gives it, which a dark page hides', () => {
+  const app = parseCss(readFileSync(new URL('../../src/App.css', import.meta.url), 'utf8'));
+  const black = app.find((rule) => rule.selectors.includes('.mathmaster-support-high-contrast button') && rule.declarations['border-color']);
+  assert.ok(black.declarations['border-color'].important, 'only an important rule can answer it');
+  const ours = rules.find((rule) => rule.selectors.includes('.mathmaster-support-high-contrast .svn-button') && rule.declarations['border-color']);
+  assert.equal(ours?.declarations['border-color'].value, 'var(--mm-text-strong)');
+  assert.ok(ours.declarations['border-color'].important);
+});

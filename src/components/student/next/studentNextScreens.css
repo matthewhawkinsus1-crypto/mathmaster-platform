@@ -179,6 +179,8 @@ html[data-student-layout] .mathmaster-support-large-text .svn-eyebrow, .mathmast
 .mathmaster-support-large-text .svn-h1 { font-size: calc(24 * var(--mm-px)); }
 .mathmaster-support-large-text .svn-h2, .mathmaster-support-large-text .svn-prow .svn-title { font-size: calc(19 * var(--mm-px)); }
 .mathmaster-support-high-contrast .svn-card, .mathmaster-support-high-contrast .svn-chip { border-color: var(--mm-text-strong); }
+/* App.css gives that class's buttons a black edge, which a dark page hides: the theme's own strong colour instead. */
+.mathmaster-support-high-contrast .svn-button, .mathmaster-support-high-contrast .svn-tab, .mathmaster-support-high-contrast .svn-input { border-color: var(--mm-text-strong) !important; }
 .mathmaster-support-high-contrast .svn-muted, .mathmaster-support-high-contrast .svn-eyebrow, .mathmaster-support-high-contrast .svn-table thead th, .mathmaster-support-high-contrast .svn-tab { color: var(--mm-text-strong); }
 /* That class gives every button the same dark edge, so the chosen tab is told by its fill as well. */
 .mathmaster-support-high-contrast .svn-tab[aria-selected='true'], html[data-student-layout] .mathmaster-support-high-contrast .svn-tabs .svn-tab[aria-selected='true'] { background: var(--mm-text-strong); color: var(--mm-surface); }
