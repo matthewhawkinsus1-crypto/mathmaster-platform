@@ -1,8 +1,8 @@
 From 91631d49f3d440a3d5b163ef7d51276a578b0823 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:24:02 +0000
-Subject: [PATCH 1/5] Shapes on the Plane: the first Geometry tool, behind the
- new courses' switch (off)
+Subject: [PATCH 01/13] Shapes on the Plane: the first Geometry tool, behind
+ the new courses' switch (off)
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
 ---
@@ -1473,7 +1473,7 @@ base-commit: d542afea7b2f53310f8ef1a89ff5cc770d803e9f
 From 6cc6936186b459be530fef085bd91761d759b635 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:25:56 +0000
-Subject: [PATCH 2/5] Shapes on the Plane: nothing of it is left in a build
+Subject: [PATCH 02/13] Shapes on the Plane: nothing of it is left in a build
  with the switch off; its row in the switches table
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
@@ -1625,7 +1625,7 @@ index d42e1580e..c0d43b200 100644
 From f82eb53d5c38d179fba05eccc7d05becf22c8f63 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:26:36 +0000
-Subject: [PATCH 3/5] Shapes on the Plane: the switch ledger's boxes
+Subject: [PATCH 03/13] Shapes on the Plane: the switch ledger's boxes
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
 ---
@@ -1815,7 +1815,7 @@ index 000000000..53a4176a7
 From 57d1b30ac42e937363bdda7f5c3834ae1e59e336 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:39:22 +0000
-Subject: [PATCH 4/5] Shapes on the Plane: 270 and 360 degree turns, so grade
+Subject: [PATCH 04/13] Shapes on the Plane: 270 and 360 degree turns, so grade
  8's 8.10C can use it
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
@@ -1996,7 +1996,7 @@ index b682621ea..4b88c7a2c 100644
 From ead4c6f16b6236e3b5beff564218f134dc6a3aba Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:39:34 +0000
-Subject: [PATCH 5/5] Shapes on the Plane: the ledger's boxes for the grade 8
+Subject: [PATCH 05/13] Shapes on the Plane: the ledger's boxes for the grade 8
  turns
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
@@ -2024,6 +2024,1208 @@ index 2fd440062..16cb32aa7 100644
 -{"key":"81890a171a191210","at":"+6","box":"b","what":"the import for the tool's catalog row (Geometry), behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; newCoursesSwitch.test.mjs (off), planeFiguresGrader.test.mjs (on)"}
 +{"key":"81890a171a191210","at":"+6","box":"b","what":"the import for the tool's catalog row (Geometry), behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; newCoursesSwitch.test.mjs (off), planeFiguresGrader.test.mjs (on)"},
 +{"key":"eff19067c17c3beb","at":"+42,2","box":"b","what":"the tool's catalog row (Grade 8 and Geometry), behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; newCoursesSwitch.test.mjs (off), planeFiguresGrader.test.mjs (on)"}
+ ]
+-- 
+2.43.0
+
+
+From 0996d3352b5a2d6058c354af4ababf632bd0d039 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 16:59:51 +0000
+Subject: [PATCH 06/13] Shapes on the Plane keeps its polygon in shape and its
+ window in grid: figure and graph are every question's own
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../shared/toolMath/planeFigures/planeFigureMath.mjs  | 11 +++++++----
+ tests/browser/planeFiguresItems.mjs                   |  4 ++--
+ tests/platform/planeFiguresGrader.test.mjs            |  6 +++---
+ 3 files changed, 12 insertions(+), 9 deletions(-)
+
+diff --git a/functions/shared/toolMath/planeFigures/planeFigureMath.mjs b/functions/shared/toolMath/planeFigures/planeFigureMath.mjs
+index d4b9db327..4d05b1e7e 100644
+--- a/functions/shared/toolMath/planeFigures/planeFigureMath.mjs
++++ b/functions/shared/toolMath/planeFigures/planeFigureMath.mjs
+@@ -12,6 +12,9 @@
+  * An author's move and a student's have the same shape, and both are read by
+  * readMove: a number may be a number or what a student typed ("-3", "1/2").
+  *
++ * The question keeps its polygon in `shape` and its window in `grid`: `figure` and
++ * `graph` are every question's own fields, for a drawing and a graph beside the prompt.
++ *
+  * Pure: run by the browser tool, the question checks and the server's grader.
+  * The lists are marked __PURE__ so a build with NEW_COURSES off drops this file whole.
+  */
+@@ -144,7 +147,7 @@ const WINDOW_KEYS = /* @__PURE__ */ Object.freeze(['xMin', 'xMax', 'yMin', 'yMax
+ export const readPlaneFigure = (question = {}) => {
+   const fail = (reason) => ({ ok: false, reason });
+   const mode = PLANE_FIGURE_MODES.includes(question.mode) ? question.mode : 'placeImage';
+-  const vertices = question.figure?.vertices;
++  const vertices = question.shape?.vertices;
+   if (!Array.isArray(vertices) || vertices.length < 3 || vertices.length > MAX_VERTICES) return fail(`needs a figure with 3 to ${MAX_VERTICES} vertices`);
+   const drawn = [];
+   for (const vertex of vertices) {
+@@ -174,10 +177,10 @@ export const readPlaneFigure = (question = {}) => {
+ 
+   const all = [...figure, ...image].flatMap((entry) => entry.point);
+   const reach = Math.max(6, Math.ceil(Math.max(...all.map(Math.abs))) + 1);
+-  const authored = isObject(question.graph) && WINDOW_KEYS.every((key) => Number.isFinite(question.graph[key]));
+-  if (question.graph !== undefined && !authored) return fail('needs xMin, xMax, yMin and yMax in its graph');
++  const authored = isObject(question.grid) && WINDOW_KEYS.every((key) => Number.isFinite(question.grid[key]));
++  if (question.grid !== undefined && !authored) return fail('needs xMin, xMax, yMin and yMax in its grid');
+   const window = authored
+-    ? Object.fromEntries(WINDOW_KEYS.map((key) => [key, question.graph[key]]))
++    ? Object.fromEntries(WINDOW_KEYS.map((key) => [key, question.grid[key]]))
+     : { xMin: -reach, xMax: reach, yMin: -reach, yMax: reach };
+   if (window.xMin >= window.xMax || window.yMin >= window.yMax) return fail('has a graph with no width or no height');
+   const outside = [...figure, ...image].find(({ point: [x, y] }) => x < window.xMin || x > window.xMax || y < window.yMin || y > window.yMax);
+diff --git a/tests/browser/planeFiguresItems.mjs b/tests/browser/planeFiguresItems.mjs
+index 9a0e5d450..7f1e1ee12 100644
+--- a/tests/browser/planeFiguresItems.mjs
++++ b/tests/browser/planeFiguresItems.mjs
+@@ -1,9 +1,9 @@
+ /* The questions Shapes on the Plane is opened with: the browser journey, the draft sweep and the tests. Synthetic. */
+ const TRIANGLE = [{ name: 'A', x: 1, y: 2 }, { name: 'B', x: 4, y: 2 }, { name: 'C', x: 1, y: 6 }];
+-const base = { type: 'planeFigures', toolId: 'planeFigures', figure: { vertices: TRIANGLE } };
++const base = { type: 'planeFigures', toolId: 'planeFigures', shape: { vertices: TRIANGLE } };
+ export const PLANE_FIGURE_ITEMS = Object.freeze({
+   image: { ...base, questionId: 'plane-image', mode: 'placeImage', moves: [{ type: 'reflect', line: 'y-axis' }, { type: 'translate', dx: 0, dy: -3 }], prompt: 'Reflect triangle ABC over the y-axis. Then translate it 3 units down. Place A″, B″ and C″.' },
+-  preimage: { ...base, questionId: 'plane-preimage', mode: 'placeImage', find: 'preimage', figure: { vertices: [{ name: 'A', x: -4, y: 2 }, { name: 'B', x: -4, y: 6 }, { name: 'C', x: 2, y: 2 }] }, moves: [{ type: 'dilate', k: 2, cx: 0, cy: 0 }], prompt: 'Triangle A′B′C′ is the image of triangle ABC after a dilation with scale factor 2 from the origin. Place A, B and C.' },
++  preimage: { ...base, questionId: 'plane-preimage', mode: 'placeImage', find: 'preimage', shape: { vertices: [{ name: 'A', x: -4, y: 2 }, { name: 'B', x: -4, y: 6 }, { name: 'C', x: 2, y: 2 }] }, moves: [{ type: 'dilate', k: 2, cx: 0, cy: 0 }], prompt: 'Triangle A′B′C′ is the image of triangle ABC after a dilation with scale factor 2 from the origin. Place A, B and C.' },
+   moves: { ...base, questionId: 'plane-moves', mode: 'nameMoves', moves: [{ type: 'rotate', turn: '90ccw', cx: 0, cy: 0 }], prompt: 'List moves that take triangle ABC onto triangle A′B′C′.' },
+   rule: { ...base, questionId: 'plane-rule', mode: 'writeRule', moves: [{ type: 'translate', dx: -5, dy: 1 }], prompt: 'Write the rule, in coordinate notation, that takes triangle ABC onto triangle A′B′C′.' },
+   // Grade 8, 8.10C: 270° about the origin, in algebra.
+diff --git a/tests/platform/planeFiguresGrader.test.mjs b/tests/platform/planeFiguresGrader.test.mjs
+index 4b88c7a2c..4a92fe105 100644
+--- a/tests/platform/planeFiguresGrader.test.mjs
++++ b/tests/platform/planeFiguresGrader.test.mjs
+@@ -114,16 +114,16 @@ test('write the rule: equal expressions, one part each', () => {
+ test('a question that cannot be asked is refused, with the reason, and never marked', () => {
+   Object.values(ITEMS).forEach((item) => assert.deepEqual(validateToolQuestion(item).errors, []));
+   const { image, moves } = ITEMS;
+-  const at = (...vertices) => ({ figure: { vertices: vertices.map(([x, y], index) => ({ name: 'ABCDEFGHI'[index], x, y })) } });
++  const at = (...vertices) => ({ shape: { vertices: vertices.map(([x, y], index) => ({ name: 'ABCDEFGHI'[index], x, y })) } });
+   const cases = [
+     [{ ...image, ...at([0, 0], [1, 1]) }, /3 to 8 vertices/],
+     [{ ...image, ...at([0, 0], [1, 1], [2, 2]) }, /every vertex on one line/],
+     [{ ...image, ...at([0, 0], [0, 0], [2, 1]) }, /same point/],
+-    [{ ...image, figure: { vertices: [{ name: 'A', x: 0, y: 0 }, { name: 'A', x: 1, y: 0 }, { name: 'B', x: 0, y: 1 }] } }, /letter twice/],
++    [{ ...image, shape: { vertices: [{ name: 'A', x: 0, y: 0 }, { name: 'A', x: 1, y: 0 }, { name: 'B', x: 0, y: 1 }] } }, /letter twice/],
+     [{ ...image, moves: [] }, /1 to 4 moves/],
+     [{ ...image, moves: [{ type: 'rotate', turn: '45', cx: 0, cy: 0 }] }, /cannot read \(move 1\)/],
+     [{ ...image, moves: [{ type: 'dilate', k: 0.5, cx: 0, cy: 0 }] }, /not on a grid point/],
+-    [{ ...image, graph: { xMin: 0, xMax: 8, yMin: 0, yMax: 8 } }, /outside the graph/],
++    [{ ...image, grid: { xMin: 0, xMax: 8, yMin: 0, yMax: 8 } }, /outside the graph/],
+     [{ ...moves, moves: [{ type: 'rotate', turn: '180', cx: 0, cy: 0 }, { type: 'rotate', turn: '180', cx: 0, cy: 0 }] }, /where it was/],
+     [{ ...image, mode: 'draw' }, /mode must be/],
+     [{ ...image, find: 'both' }, /find must be/],
+-- 
+2.43.0
+
+
+From 8ffcec3b8ef24cdc3288741d91a9abb9ba6371ac Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 17:00:59 +0000
+Subject: [PATCH 07/13] Shapes on the Plane: the ledger box for its renamed
+ fields
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../shared/toolMath/planeFigures/planeFigureMath.mjs.json       | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/planeFigures/planeFigureMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/planeFigures/planeFigureMath.mjs.json
+index ec4de0ea7..6021bccd2 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/planeFigures/planeFigureMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/planeFigures/planeFigureMath.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"f4cb9d425676abbc","at":"+1,202 (added)","box":"b","what":"the tool's maths: the moves, the rule, and the checks on a question; used by the tool, its checks and its grader only, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; newCoursesSwitch.test.mjs (off), planeFiguresGrader.test.mjs (on)"}
++{"key":"6ad48a5b40d1e4d6","at":"+1,205 (added)","box":"b","what":"the tool's maths: the moves, the rule, and the checks on a question; used by the tool, its checks and its grader only, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; newCoursesSwitch.test.mjs (off), planeFiguresGrader.test.mjs (on)"}
+ ]
+-- 
+2.43.0
+
+
+From d3bf9a7bbd1710e267608e9949fdea188ef3493c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 17:02:42 +0000
+Subject: [PATCH 08/13] Shapes on the Plane can be assigned: three
+ studentActions, what the teacher's AI is told, and Pre-Flight, behind
+ NEW_COURSES
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../new-courses/teacher-import/README.md      |   7 +
+ .../teacher-import/Shapes_on_the_Plane.json   | 434 ++++++++++++++++++
+ src/platform/contract/authoringContract.js    |   3 +
+ .../contract/authoringIntentV5Core.js         |   9 +
+ src/platform/contract/planeFiguresIntent.js   |  40 ++
+ .../preflight/assignmentV5PreflightModel.js   |   3 +
+ tests/platform/planeFiguresAssign.test.mjs    | 100 ++++
+ 7 files changed, 596 insertions(+)
+ create mode 100644 docs/plans/new-courses/teacher-import/README.md
+ create mode 100644 docs/plans/new-courses/teacher-import/Shapes_on_the_Plane.json
+ create mode 100644 src/platform/contract/planeFiguresIntent.js
+ create mode 100644 tests/platform/planeFiguresAssign.test.mjs
+
+diff --git a/docs/plans/new-courses/teacher-import/README.md b/docs/plans/new-courses/teacher-import/README.md
+new file mode 100644
+index 000000000..33ae068d7
+--- /dev/null
++++ b/docs/plans/new-courses/teacher-import/README.md
+@@ -0,0 +1,7 @@
++# Shapes on the Plane: an example set
++
++`Shapes_on_the_Plane.json` is ten Geometry questions, four for Classwork and six for Practice: place an image, name the moves, write the rule. They are examples and need a teacher's review before a class sees them.
++
++It imports only with the new courses switch on. Pre-Flight then says once per question that its standard (G.3A, G.3B or G.3C) is not in the platform's list yet. That is a warning and does not stop it.
++
++`tests/platform/planeFiguresAssign.test.mjs` imports the set and marks every question, right and wrong.
+diff --git a/docs/plans/new-courses/teacher-import/Shapes_on_the_Plane.json b/docs/plans/new-courses/teacher-import/Shapes_on_the_Plane.json
+new file mode 100644
+index 000000000..0b5c8cc13
+--- /dev/null
++++ b/docs/plans/new-courses/teacher-import/Shapes_on_the_Plane.json
+@@ -0,0 +1,434 @@
++{
++  "schemaVersion": 5,
++  "assignment": {
++    "title": "Geometry — Shapes on the plane",
++    "courseId": "geometry",
++    "folder": "Geometry/Transformations",
++    "instructionalPurpose": "lesson",
++    "gradingPurpose": "classwork"
++  },
++  "toolPolicy": {
++    "calculator": "none"
++  },
++  "variantPolicy": {
++    "mode": "shared"
++  },
++  "sections": [
++    {
++      "id": "classwork-1",
++      "role": "classwork",
++      "title": "Classwork",
++      "questions": [
++        {
++          "questionId": "sop-01",
++          "studentActions": [
++            "placeTransformedFigure"
++          ],
++          "standard": "G.3A",
++          "prompt": "Reflect triangle ABC over the y-axis. Place A′, B′ and C′.",
++          "dok": 1,
++          "difficultyBand": 1,
++          "shape": {
++            "vertices": [
++              {
++                "name": "A",
++                "x": 2,
++                "y": 1
++              },
++              {
++                "name": "B",
++                "x": 5,
++                "y": 1
++              },
++              {
++                "name": "C",
++                "x": 2,
++                "y": 5
++              }
++            ]
++          },
++          "moves": [
++            {
++              "type": "reflect",
++              "line": "y-axis"
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "sop-02",
++          "studentActions": [
++            "placeTransformedFigure"
++          ],
++          "standard": "G.3A",
++          "prompt": "Rotate triangle ABC 90° counterclockwise about the origin. Place A′, B′ and C′.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "shape": {
++            "vertices": [
++              {
++                "name": "A",
++                "x": 2,
++                "y": 1
++              },
++              {
++                "name": "B",
++                "x": 5,
++                "y": 1
++              },
++              {
++                "name": "C",
++                "x": 2,
++                "y": 5
++              }
++            ]
++          },
++          "moves": [
++            {
++              "type": "rotate",
++              "turn": "90ccw",
++              "cx": 0,
++              "cy": 0
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "sop-03",
++          "studentActions": [
++            "placeTransformedFigure"
++          ],
++          "standard": "G.3B",
++          "prompt": "Reflect parallelogram PQRS over the x-axis, then translate it 6 units right. Place P″, Q″, R″ and S″.",
++          "dok": 2,
++          "difficultyBand": 3,
++          "shape": {
++            "vertices": [
++              {
++                "name": "P",
++                "x": -5,
++                "y": 1
++              },
++              {
++                "name": "Q",
++                "x": -2,
++                "y": 1
++              },
++              {
++                "name": "R",
++                "x": -1,
++                "y": 4
++              },
++              {
++                "name": "S",
++                "x": -4,
++                "y": 4
++              }
++            ]
++          },
++          "moves": [
++            {
++              "type": "reflect",
++              "line": "x-axis"
++            },
++            {
++              "type": "translate",
++              "dx": 6,
++              "dy": 0
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "sop-04",
++          "studentActions": [
++            "writeTransformationRule"
++          ],
++          "standard": "G.3A",
++          "prompt": "Triangle ABC is translated 4 units left and 6 units down. Write the rule for the image of any point (x, y).",
++          "dok": 2,
++          "difficultyBand": 2,
++          "shape": {
++            "vertices": [
++              {
++                "name": "A",
++                "x": 2,
++                "y": 1
++              },
++              {
++                "name": "B",
++                "x": 5,
++                "y": 1
++              },
++              {
++                "name": "C",
++                "x": 2,
++                "y": 5
++              }
++            ]
++          },
++          "moves": [
++            {
++              "type": "translate",
++              "dx": -4,
++              "dy": -6
++            }
++          ],
++          "questionWeight": 1
++        }
++      ]
++    },
++    {
++      "id": "practice-1",
++      "role": "practice",
++      "title": "Practice",
++      "questions": [
++        {
++          "questionId": "sop-05",
++          "studentActions": [
++            "placeTransformedFigure"
++          ],
++          "standard": "G.3A",
++          "prompt": "Dilate triangle DEF by a scale factor of 1/2 with center (0, 0). Place D′, E′ and F′.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "shape": {
++            "vertices": [
++              {
++                "name": "D",
++                "x": -6,
++                "y": -2
++              },
++              {
++                "name": "E",
++                "x": 4,
++                "y": -4
++              },
++              {
++                "name": "F",
++                "x": 2,
++                "y": 6
++              }
++            ]
++          },
++          "moves": [
++            {
++              "type": "dilate",
++              "k": 0.5,
++              "cx": 0,
++              "cy": 0
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "sop-06",
++          "studentActions": [
++            "placeTransformedFigure"
++          ],
++          "standard": "G.3B",
++          "prompt": "This is the image of triangle ABC after a rotation of 180° about the origin. Place A, B and C where they were before the rotation.",
++          "dok": 3,
++          "difficultyBand": 3,
++          "find": "preimage",
++          "shape": {
++            "vertices": [
++              {
++                "name": "A",
++                "x": -3,
++                "y": -1
++              },
++              {
++                "name": "B",
++                "x": -6,
++                "y": -1
++              },
++              {
++                "name": "C",
++                "x": -3,
++                "y": -5
++              }
++            ]
++          },
++          "moves": [
++            {
++              "type": "rotate",
++              "turn": "180",
++              "cx": 0,
++              "cy": 0
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "sop-07",
++          "studentActions": [
++            "nameTransformations"
++          ],
++          "standard": "G.3C",
++          "prompt": "Name one move, or two in a row, that take triangle ABC onto its image.",
++          "dok": 2,
++          "difficultyBand": 3,
++          "shape": {
++            "vertices": [
++              {
++                "name": "A",
++                "x": 2,
++                "y": 1
++              },
++              {
++                "name": "B",
++                "x": 5,
++                "y": 1
++              },
++              {
++                "name": "C",
++                "x": 2,
++                "y": 5
++              }
++            ]
++          },
++          "moves": [
++            {
++              "type": "reflect",
++              "line": "x-axis"
++            },
++            {
++              "type": "translate",
++              "dx": -7,
++              "dy": 0
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "sop-08",
++          "studentActions": [
++            "writeTransformationRule"
++          ],
++          "standard": "G.3A",
++          "prompt": "Triangle ABC is reflected over the line y = x. Write the rule for the image of any point (x, y).",
++          "dok": 2,
++          "difficultyBand": 2,
++          "shape": {
++            "vertices": [
++              {
++                "name": "A",
++                "x": 2,
++                "y": 1
++              },
++              {
++                "name": "B",
++                "x": 5,
++                "y": 1
++              },
++              {
++                "name": "C",
++                "x": 2,
++                "y": 5
++              }
++            ]
++          },
++          "moves": [
++            {
++              "type": "reflect",
++              "line": "y=x"
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "sop-09",
++          "studentActions": [
++            "placeTransformedFigure"
++          ],
++          "standard": "G.3B",
++          "prompt": "Rotate triangle ABC 90° clockwise about the point (1, 1), then reflect it over the line x = −1. Place A″, B″ and C″.",
++          "dok": 3,
++          "difficultyBand": 4,
++          "shape": {
++            "vertices": [
++              {
++                "name": "A",
++                "x": 2,
++                "y": 1
++              },
++              {
++                "name": "B",
++                "x": 5,
++                "y": 1
++              },
++              {
++                "name": "C",
++                "x": 2,
++                "y": 5
++              }
++            ]
++          },
++          "moves": [
++            {
++              "type": "rotate",
++              "turn": "90cw",
++              "cx": 1,
++              "cy": 1
++            },
++            {
++              "type": "reflect",
++              "line": "vertical",
++              "at": -1
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "sop-10",
++          "studentActions": [
++            "nameTransformations"
++          ],
++          "standard": "G.3C",
++          "prompt": "Name the moves that take figure PQRS onto its image.",
++          "dok": 3,
++          "difficultyBand": 4,
++          "shape": {
++            "vertices": [
++              {
++                "name": "P",
++                "x": -5,
++                "y": 1
++              },
++              {
++                "name": "Q",
++                "x": -2,
++                "y": 1
++              },
++              {
++                "name": "R",
++                "x": -1,
++                "y": 4
++              },
++              {
++                "name": "S",
++                "x": -4,
++                "y": 4
++              }
++            ]
++          },
++          "moves": [
++            {
++              "type": "rotate",
++              "turn": "180",
++              "cx": 0,
++              "cy": 0
++            },
++            {
++              "type": "translate",
++              "dx": 1,
++              "dy": -1
++            }
++          ],
++          "questionWeight": 1
++        }
++      ]
++    }
++  ]
++}
+diff --git a/src/platform/contract/authoringContract.js b/src/platform/contract/authoringContract.js
+index d6c7877ec..182064176 100644
+--- a/src/platform/contract/authoringContract.js
++++ b/src/platform/contract/authoringContract.js
+@@ -15,6 +15,8 @@ import { getSkillCrosswalk } from '../ccmr/assessmentCrosswalk.js';
+ import { QUESTION_TYPE_CATALOG, REPRESENTATIONS } from './questionTypeCatalog.js';
+ import { TYPES_THAT_RENDER_A_TABLE } from './semanticValidation.js';
+ import { AUTHORING_INTENT_V5_ACTIONS } from './authoringIntentV5.js';
++import { NEW_COURSES } from '../../../functions/shared/newCoursesSwitch.mjs';
++import { planeFigureContractLines } from './planeFiguresIntent.js';
+ import { allRegisteredQuestionFamilies } from '../../../functions/shared/questionFamilyRegistry.mjs';
+ import { LIVE_CHALLENGE_SECTION, liveChallengeSectionLines } from './liveChallengeContract.js';
+ import { ANALYSIS_NOTATIONS, NOTATION_ANALYSIS_KINDS, POINT_FEATURES } from '../../analysisRequestCatalog.js';
+@@ -679,6 +681,7 @@ export const buildAuthoringContract = ({ generatedAt = new Date(), courseId = nu
+   '- `matchTableGrid`: `"rowHeader": "Ordered Pair"`, `"columns": ["In the solution set", "Not in the solution set"]` (2–4), `"rows": [{ "id": "p1", "label": "$(2, 3)$", "correctColumn": "In the solution set" }, …]` (2–12). One choice per row.',
+   '- `"presentation": "staar"` gives one item the STAAR look; a STAAR-mode screen switches every item at once.',
+   '',
++  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? planeFigureContractLines() : []),
+   '## Common studentActions',
+   AUTHORING_INTENT_V5_ACTIONS.join(', '),
+   '',
+diff --git a/src/platform/contract/authoringIntentV5Core.js b/src/platform/contract/authoringIntentV5Core.js
+index 3d6fd9034..9dda933ce 100644
+--- a/src/platform/contract/authoringIntentV5Core.js
++++ b/src/platform/contract/authoringIntentV5Core.js
+@@ -25,6 +25,9 @@ import { radicalReplayErrors } from '../supports/workedExample/radicalReplay.js'
+ import { checkpointSourceErrors } from '../supports/showTheStep/checkpointSource.js';
+ // Calculator technique items: compiled only with the switch on (functions/shared/learningDesignSwitches.mjs).
+ import { CALCULATOR_TECHNIQUES } from '../../../functions/shared/learningDesignSwitches.mjs';
++// Shapes on the Plane: compiled only with the new courses on (functions/shared/newCoursesSwitch.mjs).
++import { NEW_COURSES } from '../../../functions/shared/newCoursesSwitch.mjs';
++import { planeFigureActions, planeFigureFields, planeFigureModeFor } from './planeFiguresIntent.js';
+ 
+ const asArray = (value) => Array.isArray(value) ? value : value == null ? [] : [value];
+ const isObject = (value) => value && typeof value === 'object' && !Array.isArray(value);
+@@ -1201,6 +1204,7 @@ const resolveIntentType = (q, actions) => {
+   // A calculator technique item: the student solves on the question's own graphing calculator, by a
+   // named routine (functions/shared/calculatorTechniques/catalog.mjs). Only with the switch on.
+   if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) && actions.includes('solveByGraphingEachSide')) return 'calculatorTechnique';
++  if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && planeFigureModeFor(actions)) return 'planeFigures';
+   // Matrix work is its own lab. It is decided before the systems rules below,
+   // which would otherwise send a system written as A·X = B to the Systems
+   // Workspace or to a symbolic answer box.
+@@ -2452,6 +2456,10 @@ const compileOne = (q, index, repairs) => {
+         out = copyCommon(q, { type, toolId: type, calculatorTechnique: q.calculatorTechnique });
+         break;
+       }
++      if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && type === 'planeFigures') {
++        out = copyCommon(q, planeFigureFields(q, actions));
++        break;
++      }
+       throw new Error(`V5 question ${index + 1} selected unsupported destination ${type}.`);
+   }
+   Object.keys(out).forEach((key) => out[key] === undefined && delete out[key]);
+@@ -2584,4 +2592,5 @@ export const AUTHORING_INTENT_V5_ACTIONS = Object.freeze([
+   'locateMatrixElements','operateOnMatrices','writeMatrixEquation','solveMatrixEquation','completeSingularSystem',
+   'simplifyRadical','radicalToExponent','exponentToRadical',
+   'selectMultiple','chooseFromDropdown','placeTiles','matchTableGrid',
++  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? planeFigureActions() : []),
+ ]);
+diff --git a/src/platform/contract/planeFiguresIntent.js b/src/platform/contract/planeFiguresIntent.js
+new file mode 100644
+index 000000000..03e84110c
+--- /dev/null
++++ b/src/platform/contract/planeFiguresIntent.js
+@@ -0,0 +1,40 @@
++/*
++ * ASSIGNING SHAPES ON THE PLANE (docs/plans/2026-12-22-geometry-precalculus-calculus.md,
++ * piece A). Three studentActions, one for each mode of the `planeFigures` tool,
++ * the lines the teacher's AI is told, and what Pre-Flight stops.
++ *
++ * Used only with NEW_COURSES on (functions/shared/newCoursesSwitch.mjs). Nothing
++ * here runs at import, so a build with the switch off drops this file whole.
++ */
++import { normalizeActivityRole } from '../../../functions/shared/activityPolicies.mjs';
++
++const MODE_OF_ACTION = /* @__PURE__ */ Object.freeze({ placeTransformedFigure: 'placeImage', nameTransformations: 'nameMoves', writeTransformationRule: 'writeRule' });
++export const planeFigureActions = () => Object.keys(MODE_OF_ACTION);
++export const planeFigureModeFor = (actions) => MODE_OF_ACTION[actions.find((action) => Object.hasOwn(MODE_OF_ACTION, action))] || null;
++
++/** The question's own fields, as the tool reads them (planeFigureMath.mjs readPlaneFigure). */
++export const planeFigureFields = (q, actions) => ({
++  type: 'planeFigures', toolId: 'planeFigures', mode: q.mode || planeFigureModeFor(actions) || 'placeImage', shape: q.shape, moves: q.moves, find: q.find, grid: q.grid,
++});
++
++export const planeFigureContractLines = () => [
++  '## Shapes on the Plane (Geometry G.3 and grade 8 8.10C — transformations on the coordinate plane)',
++  '- Every question gives `"shape": { "vertices": [{ "name": "A", "x": 2, "y": 1 }, …] }` (3 to 8 vertices in order around the shape, one capital letter each) and `"moves": [ … ]` (1 to 4, done in order).',
++  '- A move is one of: `{ "type": "translate", "dx": 3, "dy": -2 }`; `{ "type": "reflect", "line": "x-axis" }` (also "y-axis", "y=x", "y=-x", or "vertical" / "horizontal" with `"at": -1` for x = −1 / y = −1); `{ "type": "rotate", "turn": "90ccw", "cx": 0, "cy": 0 }` (turn "90ccw", "90cw", "180", "270ccw", "270cw" or "360"); `{ "type": "dilate", "k": 0.5, "cx": 0, "cy": 0 }` (k greater than 0).',
++  '- `placeTransformedFigure`: the student places every vertex of the image. Each one must land on a whole-number point. `"find": "preimage"` draws the figure as the image, and the student places it as it was before the moves.',
++  '- `nameTransformations`: the figure and its image are drawn, and the student builds a list of moves. Any list that makes the image is right. The prompt must not name the moves.',
++  '- `writeTransformationRule`: the student writes (x, y) → ( , ). Any equal form is right.',
++  '- Do not author the image, an answer or a rule: the platform works them out. The grid sizes itself; author `grid` (`xMin`, `xMax`, `yMin`, `yMax`) only to fix it. Not on a DOL, a quiz or a test yet.',
++  '- Say in the prompt how many moves there are and name the vertices to place (A′ after one move, A″ after two).',
++  '',
++];
++
++// Where the answer must not be readable from the page: until the server keeps the moves, nowhere here.
++const HELD_ROLES = /* @__PURE__ */ Object.freeze({ dol: 'a DOL', quiz: 'a quiz', test: 'a test' });
++
++/** What stops these questions from being given, in words a teacher can act on. */
++export const planeFigurePreflightErrors = (questions = []) => questions.flatMap((question, index) => {
++  if (question?.type !== 'planeFigures') return [];
++  const held = HELD_ROLES[normalizeActivityRole(question.activityRole ?? question.role)] || (question.assessmentContext ? 'a test' : null);
++  return held ? [`Question ${index + 1} is a Shapes on the Plane question on ${held}. Its answer can be worked out from what the browser is sent, so use it in a Warm-Up, Classwork, Practice or Review.`] : [];
++});
+diff --git a/src/platform/preflight/assignmentV5PreflightModel.js b/src/platform/preflight/assignmentV5PreflightModel.js
+index 66d2342a6..f54d9ae79 100644
+--- a/src/platform/preflight/assignmentV5PreflightModel.js
++++ b/src/platform/preflight/assignmentV5PreflightModel.js
+@@ -32,6 +32,8 @@ import { auditNewAssignmentRules } from './newAssignmentRulesPreflight.js';
+ // Calculator technique items: judged only with the switch on (functions/shared/learningDesignSwitches.mjs).
+ import { CALCULATOR_TECHNIQUES } from '../../../functions/shared/learningDesignSwitches.mjs';
+ import { auditAssignmentCalculatorTechniques } from './calculatorTechniquePreflight.js';
++import { NEW_COURSES } from '../../../functions/shared/newCoursesSwitch.mjs';
++import { planeFigurePreflightErrors } from '../contract/planeFiguresIntent.js';
+ import { buildPreflightDiagnostics } from './preflightDiagnostics.js';
+ import { deriveAssignmentAuthoringState } from './assignmentAuthoringState.js';
+ import { analyzeClassworkPlannedTime } from '../teacher/classworkPacing.js';
+@@ -316,6 +318,7 @@ export const buildAssignmentV5PreflightModel = (input = {}, { titleOverride = nu
+   // A calculator technique item that cannot be given as it stands (calculatorTechniquePreflight.js):
+   // blocking. With the switch off this is not in the build, and the tool schema refuses the item.
+   if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)) diagnosticGroups.push({ source: 'calculatorTechnique', severity: 'blocking', messages: auditAssignmentCalculatorTechniques(runtimeSource, questions, deliveredOnly).errors });
++  if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES)) diagnosticGroups.push({ source: 'planeFigures', severity: 'blocking', messages: planeFigurePreflightErrors(questions) });
+ 
+   const errors = diagnosticGroups
+     .filter((group) => group.severity === 'blocking')
+diff --git a/tests/platform/planeFiguresAssign.test.mjs b/tests/platform/planeFiguresAssign.test.mjs
+new file mode 100644
+index 000000000..6caa4603d
+--- /dev/null
++++ b/tests/platform/planeFiguresAssign.test.mjs
+@@ -0,0 +1,100 @@
++/*
++ * ASSIGNING SHAPES ON THE PLANE (src/platform/contract/planeFiguresIntent.js):
++ * docs/plans/new-courses/teacher-import/Shapes_on_the_Plane.json, ten questions
++ * of the three kinds, read as a teacher's import is. Off, nothing knows it. On,
++ * it imports, passes Pre-Flight and every question is graded by the server.
++ *
++ * Kept out of teacher-import-jsons/ and docs/assignments/, which are checked
++ * with the switch off.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { spawnSync } from 'node:child_process';
++
++const SET = 'docs/plans/new-courses/teacher-import/Shapes_on_the_Plane.json';
++const text = readFileSync(new URL(`../../${SET}`, import.meta.url), 'utf8');
++const ACTIONS = ['placeTransformedFigure', 'nameTransformations', 'writeTransformationRule'];
++const root = new URL('../../', import.meta.url);
++
++test('off (as shipped): the set cannot be imported, and the teacher\'s AI is told nothing of it', () => {
++  // Child processes: this file's "on" below does not reach them.
++  const run = spawnSync(process.execPath, ['scripts/check-teacher-import.mjs', SET], { cwd: root, encoding: 'utf8' });
++  assert.equal(run.status, 1, run.stdout + run.stderr);
++  assert.match(run.stdout, /THREW Error: V5 question 1 does not contain enough mathematical intent to choose a student tool/);
++  const told = spawnSync(process.execPath, ['--input-type=module', '-e', "import { buildAuthoringContract } from './src/platform/contract/authoringContract.js'; import { AUTHORING_INTENT_V5_ACTIONS } from './src/platform/contract/authoringIntentV5.js'; console.log(buildAuthoringContract() + AUTHORING_INTENT_V5_ACTIONS.join())"], { cwd: root, encoding: 'utf8', maxBuffer: 1e8 });
++  assert.equal(told.status, 0, told.stderr);
++  assert.match(told.stdout, /matchTableGrid/);
++  assert.doesNotMatch(told.stdout, new RegExp(`Shapes on the Plane|planeFigures|${ACTIONS.join('|')}`));
++});
++
++globalThis.__NEW_COURSES__ = true;
++const { compileTeacherImport } = await import('../../scripts/check-teacher-import.mjs');
++const { gradeServerResponse } = await import('../../functions/shared/serverGrading/serverResponseGrading.mjs');
++const { buildToolResponse } = await import('../../functions/shared/serverGrading/toolResponseContract.mjs');
++const { applyMoves, readPlaneFigure } = await import('../../functions/shared/toolMath/planeFigures/planeFigureMath.mjs');
++
++const edited = (edit) => { const set = JSON.parse(text); edit(set.sections[0].questions[0], set); return compileTeacherImport(JSON.stringify(set)).model.errors.join('\n'); };
++
++test('on: ten questions import with no error, each with only the fields it was given', () => {
++  const { model, questions, semantic } = compileTeacherImport(text);
++  assert.deepEqual([model.errors, semantic.errors, model.isValid, questions.length], [[], [], true, 10]);
++  // The one thing said: Geometry's standards are not in the platform yet.
++  model.warnings.forEach((warning) => assert.match(warning, /uses TEKS code G\.3[ABC], which is not in the active catalogue/));
++  const authored = JSON.parse(text).sections.flatMap((section) => section.questions);
++  questions.forEach((question, index) => {
++    const mode = { placeTransformedFigure: 'placeImage', nameTransformations: 'nameMoves', writeTransformationRule: 'writeRule' }[authored[index].studentActions[0]];
++    assert.deepEqual([question.type, question.toolId, question.mode], ['planeFigures', 'planeFigures', mode]);
++    for (const field of ['shape', 'moves', 'find', 'prompt', 'studentActions']) assert.deepEqual(question[field], authored[index][field], `${question.questionId} ${field}`);
++    assert.equal(question.figure, undefined);
++    assert.equal(question.graph, undefined);
++  });
++  assert.equal(new Set(questions.map((question) => question.mode)).size, 3);
++});
++
++test('on: the server marks every question, right and wrong', () => {
++  const RULES = { 'sop-04': ['x-4', 'y-6'], 'sop-08': ['y', 'x'] };
++  const { questions } = compileTeacherImport(text);
++  const mark = (question, work) => { const graded = gradeServerResponse({ question, response: buildToolResponse({ question, toolId: 'planeFigures', work }) }); assert.equal(graded.graded, true, question.questionId); return graded.isCorrect; };
++  for (const question of questions) {
++    const read = readPlaneFigure(question);
++    assert.equal(read.ok, true, `${question.questionId} ${read.reason}`);
++    if (question.mode === 'placeImage') {
++      const wanted = question.find === 'preimage' ? read.figure : question.shape.vertices.map(({ name, x, y }) => ({ name, point: applyMoves(read.moves, [x, y]) }));
++      const points = Object.fromEntries(wanted.map(({ name, point }) => [name, point]));
++      assert.equal(mark(question, { points }), true, question.questionId);
++      const [first, second] = Object.keys(points);
++      assert.equal(mark(question, { points: { ...points, [first]: points[second], [second]: points[first] } }), false, `${question.questionId}: two letters exchanged`);
++    } else if (question.mode === 'nameMoves') {
++      assert.equal(mark(question, { moves: question.moves }), true, question.questionId);
++      assert.equal(mark(question, { moves: question.moves.slice(0, 1) }), false, question.questionId);
++    } else {
++      const [xRule, yRule] = RULES[question.questionId];
++      assert.equal(mark(question, { xRule, yRule }), true, question.questionId);
++      assert.equal(mark(question, { xRule: yRule, yRule: `${xRule}+1` }), false, question.questionId);
++    }
++  }
++});
++
++test('on: Pre-Flight stops a question that cannot be marked or whose answer would be on the page', () => {
++  assert.equal(edited(() => {}), '');
++  assert.match(edited((q) => { q.moves = [{ type: 'dilate', k: 0.5, cx: 0, cy: 0 }]; }), /not on a grid point/);
++  assert.match(edited((q) => { q.moves = [{ type: 'spin' }]; }), /move it cannot read \(move 1\)/);
++  assert.match(edited((q) => { delete q.shape; }), /needs a figure with 3 to 8 vertices/);
++  assert.match(edited((q) => { q.grid = { xMin: 0, xMax: 9, yMin: 0, yMax: 9 }; }), /outside the graph/);
++  for (const role of ['dol', 'quiz', 'test']) assert.match(edited((q, set) => { set.sections[0].role = role; }), /Question 1 is a Shapes on the Plane question on a/i, role);
++  for (const role of ['warmup', 'review']) assert.doesNotMatch(edited((q, set) => { set.sections[0].role = role; }), /Shapes on the Plane question on/, role);
++});
++
++test('on: the teacher\'s AI is told the three actions, and an example of every move it may write is one the tool reads', async () => {
++  const { buildAuthoringContract } = await import('../../src/platform/contract/authoringContract.js');
++  const contract = buildAuthoringContract();
++  const section = contract.slice(contract.indexOf('## Shapes on the Plane'), contract.indexOf('## Common studentActions'));
++  const common = contract.slice(contract.indexOf('## Common studentActions')).split('\n')[1];
++  ACTIONS.forEach((action) => { assert.ok(section.includes(action), action); assert.ok(common.includes(action), `${action} in the list`); });
++  const { MOVE_TYPES, MIRROR_LINES, TURNS, readMove } = await import('../../functions/shared/toolMath/planeFigures/planeFigureMath.mjs');
++  const moves = [...section.matchAll(/`(\{ "type": "(?:translate|reflect|rotate|dilate)".*?\})`/g)].map((match) => JSON.parse(match[1]));
++  assert.deepEqual([...new Set(moves.map((move) => move.type))].sort(), [...MOVE_TYPES].sort());
++  moves.forEach((move) => assert.ok(readMove(move), JSON.stringify(move)));
++  [...MIRROR_LINES, ...TURNS].forEach((name) => assert.ok(section.includes(`"${name}"`), name));
++});
+-- 
+2.43.0
+
+
+From 7db0410b0eb52e7b822ad07768ce7c0d99403cb0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 17:02:45 +0000
+Subject: [PATCH 09/13] Assigning Shapes on the Plane: the switch ledger's
+ boxes
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ docs/plans/switch-ledger/notes/geometry-a2-assign-shapes.md | 3 +++
+ .../src/platform/contract/authoringContract.js.json         | 4 ++++
+ .../src/platform/contract/authoringIntentV5Core.js.json     | 6 ++++++
+ .../src/platform/contract/planeFiguresIntent.js.json        | 3 +++
+ .../platform/preflight/assignmentV5PreflightModel.js.json   | 4 ++++
+ 5 files changed, 20 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/geometry-a2-assign-shapes.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/contract/authoringContract.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/contract/planeFiguresIntent.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json
+
+diff --git a/docs/plans/switch-ledger/notes/geometry-a2-assign-shapes.md b/docs/plans/switch-ledger/notes/geometry-a2-assign-shapes.md
+new file mode 100644
+index 000000000..551c68ebf
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/geometry-a2-assign-shapes.md
+@@ -0,0 +1,3 @@
++# GEOMETRY-A2-ASSIGN-SHAPES: the boxes
++
++Every hunk is box **(b)**: behind `NEW_COURSES`, off as shipped. Off, no `studentAction` names the tool, the authoring contract does not mention it, Pre-Flight has no check for it, and the new file is in no build.
+diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringContract.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringContract.js.json
+new file mode 100644
+index 000000000..86da0628f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/contract/authoringContract.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"701a919068fefab5","at":"+18,2","box":"b","what":"assigning Shapes on the Plane: its studentActions, the lines the teacher's AI is told and its Pre-Flight stops, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; planeFiguresAssign.test.mjs (off and on)"},
++{"key":"888c1195d9713d4c","at":"+684","box":"b","what":"assigning Shapes on the Plane: its studentActions, the lines the teacher's AI is told and its Pre-Flight stops, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; planeFiguresAssign.test.mjs (off and on)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
+new file mode 100644
+index 000000000..a26cc0421
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
+@@ -0,0 +1,6 @@
++[
++{"key":"3a8695118515359b","at":"+2459,4","box":"b","what":"assigning Shapes on the Plane: its studentActions, the lines the teacher's AI is told and its Pre-Flight stops, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; planeFiguresAssign.test.mjs (off and on)"},
++{"key":"544a4289161472e9","at":"+2595","box":"b","what":"assigning Shapes on the Plane: its studentActions, the lines the teacher's AI is told and its Pre-Flight stops, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; planeFiguresAssign.test.mjs (off and on)"},
++{"key":"e09824be3787bb4c","at":"+28,3","box":"b","what":"assigning Shapes on the Plane: its studentActions, the lines the teacher's AI is told and its Pre-Flight stops, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; planeFiguresAssign.test.mjs (off and on)"},
++{"key":"f7c033f3a56712e7","at":"+1207","box":"b","what":"assigning Shapes on the Plane: its studentActions, the lines the teacher's AI is told and its Pre-Flight stops, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; planeFiguresAssign.test.mjs (off and on)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/planeFiguresIntent.js.json b/docs/plans/switch-ledger/src/platform/contract/planeFiguresIntent.js.json
+new file mode 100644
+index 000000000..982283e8f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/contract/planeFiguresIntent.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c136d4a0ee5b08f6","at":"+1,40 (added)","box":"b","what":"assigning Shapes on the Plane: its studentActions, the lines the teacher's AI is told and its Pre-Flight stops, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; planeFiguresAssign.test.mjs (off and on)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json b/docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json
+new file mode 100644
+index 000000000..1fcc0b1a1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"ad32d9f0a6600fc1","at":"+321","box":"b","what":"assigning Shapes on the Plane: its studentActions, the lines the teacher's AI is told and its Pre-Flight stops, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; planeFiguresAssign.test.mjs (off and on)"},
++{"key":"be1cee1144e6e738","at":"+35,2","box":"b","what":"assigning Shapes on the Plane: its studentActions, the lines the teacher's AI is told and its Pre-Flight stops, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; planeFiguresAssign.test.mjs (off and on)"}
++]
+-- 
+2.43.0
+
+
+From b78a3cdff5956226e98c45f3748a9a0d304858d2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 17:08:01 +0000
+Subject: [PATCH 10/13] Shapes on the Plane: 1 1/2 is one and a half, 3 4 is
+ not 34; a press with every vertex placed moves nothing
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../toolMath/planeFigures/planeFigureMath.mjs | 22 +++++++++++++++----
+ src/tools/planeFigures/PlaneFigures.jsx       | 14 ++++++++----
+ src/tools/toolStatePersistence.js             |  1 +
+ tests/browser/planeFigures.mjs                | 11 ++++++++++
+ tests/platform/planeFiguresGrader.test.mjs    | 21 ++++++++++++++++--
+ 5 files changed, 59 insertions(+), 10 deletions(-)
+
+diff --git a/functions/shared/toolMath/planeFigures/planeFigureMath.mjs b/functions/shared/toolMath/planeFigures/planeFigureMath.mjs
+index 4d05b1e7e..18f77b2f7 100644
+--- a/functions/shared/toolMath/planeFigures/planeFigureMath.mjs
++++ b/functions/shared/toolMath/planeFigures/planeFigureMath.mjs
+@@ -34,11 +34,18 @@ export const POINT_TOLERANCE = 1e-6;
+ const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+ const NUMBER = /^-?(?:\d+(?:\.\d*)?|\.\d+)(?:\/(\d+(?:\.\d*)?|\.\d+))?$/;
+ 
+-/** A number, or one typed: "−3", "2.5", "1/2". Null for anything else. */
++const MIXED = /^(-?)(\d+)\s+(\d+)\/(\d+)$/;
++
++/** A number, or one typed: "−3", "2.5", "1/2", "1 1/2". Null for anything else: "3 4" is not 34. */
+ export const readNumber = (value) => {
+   if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+   if (typeof value !== 'string') return null;
+-  const text = value.replace(/[−–—]/g, '-').replace(/\s+/g, '').replace(/^\+/, '');
++  const text = value.replace(/[−–—]/g, '-').trim().replace(/^\+\s*/, '').replace(/^-\s+/, '-').replace(/\s*\/\s*/g, '/');
++  const mixed = MIXED.exec(text);
++  if (mixed) {
++    const size = Number(mixed[2]) + Number(mixed[3]) / Number(mixed[4]);
++    return Number.isFinite(size) ? (mixed[1] ? -size : size) : null;
++  }
+   if (!NUMBER.test(text)) return null;
+   const [top, bottom] = text.split('/');
+   const number = bottom === undefined ? Number(top) : Number(top) / Number(bottom);
+@@ -131,8 +138,15 @@ export const ruleOf = (moves) => {
+   return [0, 1].map((axis) => [tidy(alongX[axis] - start[axis]), tidy(alongY[axis] - start[axis]), start[axis]]);
+ };
+ 
+-/** Whether what a student typed for one coordinate is this one: 3 + x is x + 3. */
+-export const sameRulePart = (typed, [a, b, c]) => sameEquivalentExpression(typed, `(${a})*x+(${b})*y+(${c})`);
++/**
++ * Whether what a student typed for one coordinate is this one: 3 + x is x + 3.
++ * The expression reader closes up spaces, so a mixed number is written out for
++ * it here ("1 1/2" is not 11/2), and two numbers side by side are no rule.
++ */
++export const sameRulePart = (typed, [a, b, c]) => {
++  const text = typed.replace(/(?<![\d.])(\d+)\s+(\d+)\s*\/\s*(\d+)(?![\d.])/g, '($1+$2/$3)');
++  return !/\d\s+[\d.]/.test(text) && sameEquivalentExpression(text, `(${a})*x+(${b})*y+(${c})`);
++};
+ 
+ const WINDOW_KEYS = /* @__PURE__ */ Object.freeze(['xMin', 'xMax', 'yMin', 'yMax']);
+ 
+diff --git a/src/tools/planeFigures/PlaneFigures.jsx b/src/tools/planeFigures/PlaneFigures.jsx
+index 1291b2474..6f58b6946 100644
+--- a/src/tools/planeFigures/PlaneFigures.jsx
++++ b/src/tools/planeFigures/PlaneFigures.jsx
+@@ -101,17 +101,22 @@ function PlaceImage({ questionData, read, onAction }) {
+   const [points, setPoints] = usePersistentToolState('points', {}, { normalize: normalizePoints });
+   const [activeName, setActiveName] = useState(null);
+   const placedNames = names.filter((name) => points[name]);
+-  const active = activeName || names.find((name) => !points[name]) || names[0];
++  // Every vertex placed and none chosen: a press on the grid moves nothing, and says so.
++  const active = activeName || names.find((name) => !points[name]) || null;
++  const [reminder, setReminder] = useState(false);
+   const { feedback, clearFeedback, check } = useCheck(questionData, 'placeImage', { points }, onAction);
+   useFieldUndoHistory({ questionData, fields: { points: [points, setPoints] }, onRestore: clearFeedback });
+ 
+   const place = (name, point) => {
++    setReminder(!name);
++    if (!name) return;
+     clearFeedback();
+     setPoints((current) => ({ ...current, [name]: [point[0], point[1]] }));
+     // The next press places the next vertex not yet on the grid.
+     setActiveName(null);
+   };
+-  const option = useChoiceGroup({ ids: names, value: active, onSelect: setActiveName });
++  const choose = (name) => { setReminder(false); setActiveName(name); };
++  const option = useChoiceGroup({ ids: names, value: active, onSelect: choose });
+   const mine = placedNames.map((name) => ({ name, point: points[name] }));
+   const whole = mine.length === names.length;
+   const givenPoints = drawnPoints(shown, givenPrimes, true);
+@@ -143,7 +148,7 @@ function PlaceImage({ questionData, read, onAction }) {
+           enlargeable={false}
+           ariaLabel="Coordinate plane for placing the figure"
+           viewResetKey={questionData?.questionId ?? questionData?.id ?? questionData?.prompt ?? null}
+-          cursorLabel={`${active}${askedPrimes}`}
++          cursorLabel={active ? `${active}${askedPrimes}` : undefined}
+           plotProgress={`${mine.length} of ${names.length} vertices placed.`}
+           onPlot={(point) => place(active, point)}
+           onMovePoint={(index, point) => { const entry = mine[index - givenPoints.length]; if (entry) place(entry.name, point); }}
+@@ -158,12 +163,13 @@ function PlaceImage({ questionData, read, onAction }) {
+         {names.map((name, index) => {
+           const selected = name === active;
+           return (
+-            <button key={name} type="button" data-plane-figure-vertex={name} {...option(index)} onClick={() => setActiveName(name)} style={{ ...plainButton, border: `2px solid ${selected ? 'var(--mm-primary)' : 'var(--mm-tint-border)'}`, background: selected ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', color: 'var(--mm-text-strong)' }}>
++            <button key={name} type="button" data-plane-figure-vertex={name} {...option(index)} onClick={() => choose(name)} style={{ ...plainButton, border: `2px solid ${selected ? 'var(--mm-primary)' : 'var(--mm-tint-border)'}`, background: selected ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', color: 'var(--mm-text-strong)' }}>
+               <ChoiceMark selected={selected} />{name}{askedPrimes} {points[name] ? pointText(points[name]) : 'not placed'}
+             </button>
+           );
+         })}
+       </div>
++      <p role="status" data-plane-figure-reminder="" style={{ margin: '8px 0 0' }}>{reminder ? 'Every vertex is placed. To move one, choose it first.' : ''}</p>
+     </Frame>
+   );
+ }
+diff --git a/src/tools/toolStatePersistence.js b/src/tools/toolStatePersistence.js
+index 702c9ea97..e0b5b4bab 100644
+--- a/src/tools/toolStatePersistence.js
++++ b/src/tools/toolStatePersistence.js
+@@ -206,6 +206,7 @@ export const TOOL_STATE_PERSISTENCE = Object.freeze({
+   // Shapes on the Plane (only in a build with the switch on).
+   ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? { planeFigures: entry(['planeFigures/PlaneFigures.jsx'], {
+     activeName: 'Which vertex the next press on the grid places. Selection, not an answer; the placed points are draft-backed.',
++    reminder: 'Whether "choose a vertex first" shows, after a press on the grid with every vertex placed. A prompt, not work.',
+   }) } : null),
+   matrixLab: entry(['matrixLab/MatrixLab.jsx', 'matrixLab/MatrixCalculator.jsx', 'matrixLab/matrixLabUi.jsx'], {
+     activeId: 'Which element (a_ij) a tap will place next. Selection, not an answer; the tapped cells themselves are draft-backed.',
+diff --git a/tests/browser/planeFigures.mjs b/tests/browser/planeFigures.mjs
+index 55b8c7a24..83d9a8fe6 100644
+--- a/tests/browser/planeFigures.mjs
++++ b/tests/browser/planeFigures.mjs
+@@ -94,6 +94,17 @@ for (const [width, height, device] of [[1366, 768, 'laptop'], [390, 844, 'phone'
+     let graded = await check(page, 1);
+     assert.equal(graded.isCorrect, false, `${at}: C is wrong`);
+     await page.getByText('2 of 3 vertices are in the right place.').first().waitFor();
++    // Every vertex is placed and none is chosen: a press on an empty point moves nothing, and says what to do.
++    await backToStart(page);
++    await tabTo(page, GRID);
++    const before = await Promise.all(['A', 'B', 'C'].map((name) => vertexText(page, name)));
++    await plot(page, [-1, 2], [1, -3]);
++    assert.deepEqual(await Promise.all(['A', 'B', 'C'].map((name) => vertexText(page, name))), before, `${at}: a stray press moves no vertex`);
++    assert.equal(await page.locator('[data-plane-figure-reminder]').textContent(), 'Every vertex is placed. To move one, choose it first.');
++    assert.equal(await page.locator('[data-plane-figure-vertex][aria-checked="true"]').count(), 0, `${at}: no vertex is chosen`);
++    await view.shot('image-stray-press');
++    await plot(page, [1, -3], [-1, 2]);
++    await page.keyboard.press('Escape');
+     // Move C: Enter picks it up, the arrow moves it, Enter puts it down.
+     await backToStart(page);
+     await tabTo(page, GRID);
+diff --git a/tests/platform/planeFiguresGrader.test.mjs b/tests/platform/planeFiguresGrader.test.mjs
+index 4a92fe105..1ab160b26 100644
+--- a/tests/platform/planeFiguresGrader.test.mjs
++++ b/tests/platform/planeFiguresGrader.test.mjs
+@@ -57,8 +57,8 @@ test('each move takes (3, 1) where it should', () => {
+ });
+ 
+ test('a number is read as a student types it, and nothing else is', () => {
+-  [['−3', -3], ['+2', 2], ['1/2', 0.5], ['-.5', -0.5], [' 4 ', 4]].forEach(([typed, value]) => assert.equal(readNumber(typed), value));
+-  ['', ' ', '1/0', '2x', '1e3', '--1', 'Infinity', null, NaN].forEach((typed) => assert.equal(readNumber(typed), null, String(typed)));
++  [['−3', -3], ['+2', 2], ['1/2', 0.5], ['-.5', -0.5], [' 4 ', 4], ['1 1/2', 1.5], ['-1 1/2', -1.5], ['− 2  3/4', -2.75], ['3 / 2', 1.5], ['1.5', 1.5], ['- 3', -3], ['+ 3', 3], ['3/2', 1.5]].forEach(([typed, value]) => assert.equal(readNumber(typed), value));
++  ['', ' ', '1/0', '2x', '1e3', '--1', 'Infinity', '3 4', '1 2 3', '1 1/0', '1.5 1/2', '1 1/2/3', '1 -1/2', '1 1/2 1/2', '1/2 3', '1. 5', '1,5', null, NaN].forEach((typed) => assert.equal(readNumber(typed), null, String(typed)));
+ });
+ 
+ test('place the image: one part per vertex, exact, by name', () => {
+@@ -67,6 +67,8 @@ test('place the image: one part per vertex, exact, by name', () => {
+   const oneOff = mark(ITEMS.image, { points: { ...right, C: [-1, 2] } });
+   assert.deepEqual(oneOff.parts.map((part) => part.isCorrect), [true, true, false]);
+   assert.equal(oneOff.isCorrect, false);
++  // The tolerance is arithmetic's alone: a millionth of a unit.
++  [[1e-7, true], [1e-6 * 0.99, true], [2e-6, false], [0.001, false]].forEach(([by, ok]) => assert.equal(mark(ITEMS.image, { points: { ...right, C: [-1, 3 + by] } }).isCorrect, ok, String(by)));
+   // Near is not on the point, and the right places under the wrong names are not right.
+   assert.equal(mark(ITEMS.image, { points: { ...right, C: [-1.01, 3] } }).isCorrect, false);
+   assert.equal(mark(ITEMS.image, { points: { A: right.B, B: right.A, C: right.C } }).isCorrect, false);
+@@ -88,6 +90,13 @@ test('name the moves: any list that does it is right, and nothing else', () => {
+   assert.equal(says([{ type: 'rotate', turn: '90cw', cx: '0', cy: '0' }]).isCorrect, false, 'the other way round');
+   assert.equal(says([{ type: 'rotate', turn: '90ccw', cx: '1', cy: '0' }]).isCorrect, false, 'the wrong center');
+   assert.equal(says([{ type: 'translate', dx: '-3', dy: '-1' }]).isCorrect, false, 'A lands on its image, B and C do not');
++  // A scale factor of 3/2, in every form a student writes it, from a center left of 0.
++  const larger = { ...ITEMS.moves, shape: { vertices: [{ name: 'A', x: -1, y: 0 }, { name: 'B', x: 3, y: 0 }, { name: 'C', x: -1, y: 4 }] }, moves: [{ type: 'dilate', k: 1.5, cx: -1, cy: 0 }] };
++  const by = (k) => mark(larger, { moves: [{ type: 'dilate', k, cx: '-1', cy: '0' }] });
++  ['3/2', '1.5', '1 1/2', '+1.5', ' 1  1/2 '].forEach((k) => assert.equal(by(k).isCorrect, true, k));
++  ['11/2', '1 1/3', '5.5', '2'].forEach((k) => assert.deepEqual([by(k).isComplete, by(k).isCorrect], [true, false], k));
++  // Two numbers side by side, and a factor of 0 or less, are no answer yet: the student is told to finish, not that it is wrong.
++  ['1 1', '0', '-1.5', '-1 1/2', '1 1/0', 'x'].forEach((k) => assert.deepEqual([by(k).isComplete, by(k).isCorrect], [false, false], k));
+   // An unfinished or impossible move is not a finished answer, even beside right ones.
+   [[], [{ type: '' }], [{ type: 'rotate', turn: '90ccw', cx: '0', cy: '0' }, { type: 'translate', dx: '1' }], [{ type: 'dilate', k: '0', cx: '0', cy: '0' }]]
+     .forEach((moves) => assert.deepEqual([says(moves).graded, says(moves).isComplete, says(moves).isCorrect], [true, false, false]));
+@@ -103,6 +112,14 @@ test('write the rule: equal expressions, one part each', () => {
+   const turned = { ...ITEMS.rule, moves: [{ type: 'rotate', turn: '90ccw', cx: 0, cy: 0 }, { type: 'dilate', k: 0.5, cx: 0, cy: 0 }] };
+   assert.deepEqual(says('-y/2', '0.5x', turned), [true, true]);
+   assert.deepEqual(says('y/2', '0.5x', turned), [false, true]);
++  // Mixed numbers and fractions, as a number added and as a coefficient; two numbers side by side are not one.
++  const half = { ...ITEMS.rule, moves: [{ type: 'dilate', k: 1.5, cx: 0, cy: 0 }, { type: 'translate', dx: 2.5, dy: -1.5 }] };
++  [['1 1/2x + 2 1/2', '1 1/2 y - 1 1/2'], ['3/2x+5/2', '(3y-3)/2'], ['1.5x+2.5', '-1 1/2+1.5y'], ['3x/2 + 2 1/2', 'y*1 1/2 − 3/2']].forEach(([x, y]) => assert.deepEqual(says(x, y, half), [true, true], `${x}, ${y}`));
++  assert.deepEqual(says('11/2x+5/2', '11/2y-3/2', half), [false, false]);
++  const far = { ...ITEMS.rule, moves: [{ type: 'translate', dx: 34, dy: 0 }] };
++  assert.deepEqual(says('x+34', 'y', far), [true, true]);
++  assert.deepEqual(says('x+3 4', 'y', far), [false, true]);
++  assert.deepEqual(says('x+1.5 1/2', 'y', { ...far, moves: [{ type: 'translate', dx: 5.5, dy: 0 }] }), [false, true]);
+   // Grade 8, 8.10C: 270° counterclockwise about the origin is (y, -x); 360° is (x, y).
+   assert.deepEqual(says('y', '-x', ITEMS.turn), [true, true]);
+   assert.deepEqual(says('-y', 'x', ITEMS.turn), [false, false], '90° the same way');
+-- 
+2.43.0
+
+
+From 683fc2c19dbf5be2d8c76c6ee9422ae1d01d6488 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 17:08:03 +0000
+Subject: [PATCH 11/13] Shapes on the Plane: the ledger's boxes for the audit's
+ three changes
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../shared/toolMath/planeFigures/planeFigureMath.mjs.json       | 2 +-
+ .../switch-ledger/src/tools/planeFigures/PlaneFigures.jsx.json  | 2 +-
+ docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/planeFigures/planeFigureMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/planeFigures/planeFigureMath.mjs.json
+index 6021bccd2..011b81338 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/planeFigures/planeFigureMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/planeFigures/planeFigureMath.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"6ad48a5b40d1e4d6","at":"+1,205 (added)","box":"b","what":"the tool's maths: the moves, the rule, and the checks on a question; used by the tool, its checks and its grader only, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; newCoursesSwitch.test.mjs (off), planeFiguresGrader.test.mjs (on)"}
++{"key":"e24db63841d3a81a","at":"+1,219 (added)","box":"b","what":"the tool's maths: the moves, the rule, and the checks on a question; used by the tool, its checks and its grader only, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; newCoursesSwitch.test.mjs (off), planeFiguresGrader.test.mjs (on)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/planeFigures/PlaneFigures.jsx.json b/docs/plans/switch-ledger/src/tools/planeFigures/PlaneFigures.jsx.json
+index bbbf811dc..9c4f96c21 100644
+--- a/docs/plans/switch-ledger/src/tools/planeFigures/PlaneFigures.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/planeFigures/PlaneFigures.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"f52137f47b25a257","at":"+1,294 (added)","box":"b","what":"the tool's screen, mounted only through the switched loader; tests/browser/planeFigures.mjs (on), behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; newCoursesSwitch.test.mjs (off), planeFiguresGrader.test.mjs (on)"}
++{"key":"b8eb9c70eeab41a7","at":"+1,300 (added)","box":"b","what":"the tool's screen, mounted only through the switched loader; tests/browser/planeFigures.mjs (on), behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; newCoursesSwitch.test.mjs (off), planeFiguresGrader.test.mjs (on)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json b/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
+index 53a4176a7..907edb455 100644
+--- a/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
+@@ -1,4 +1,4 @@
+ [
+ {"key":"10c0c96224b303ed","at":"+29","box":"b","what":"the import for the tool's draft row, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; newCoursesSwitch.test.mjs (off), planeFiguresGrader.test.mjs (on)"},
+-{"key":"7106d0c9daf6713a","at":"+206,4","box":"b","what":"the tool's draft row, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; newCoursesSwitch.test.mjs (off), planeFiguresGrader.test.mjs (on)"}
++{"key":"4555bdee973b3c8e","at":"+206,5","box":"b","what":"the tool's draft row, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; newCoursesSwitch.test.mjs (off), planeFiguresGrader.test.mjs (on)"}
+ ]
+-- 
+2.43.0
+
+
+From 116f9fcd70233981aede9af4b2e81d36fb7772cb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 17:08:22 +0000
+Subject: [PATCH 12/13] Shapes on the Plane: the mixed number reader without a
+ lookbehind, which older Safari cannot read
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ functions/shared/toolMath/planeFigures/planeFigureMath.mjs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/functions/shared/toolMath/planeFigures/planeFigureMath.mjs b/functions/shared/toolMath/planeFigures/planeFigureMath.mjs
+index 18f77b2f7..6ddb181b8 100644
+--- a/functions/shared/toolMath/planeFigures/planeFigureMath.mjs
++++ b/functions/shared/toolMath/planeFigures/planeFigureMath.mjs
+@@ -144,7 +144,7 @@ export const ruleOf = (moves) => {
+  * it here ("1 1/2" is not 11/2), and two numbers side by side are no rule.
+  */
+ export const sameRulePart = (typed, [a, b, c]) => {
+-  const text = typed.replace(/(?<![\d.])(\d+)\s+(\d+)\s*\/\s*(\d+)(?![\d.])/g, '($1+$2/$3)');
++  const text = typed.replace(/(\d+)\s+(\d+)\s*\/\s*(\d+)(?![\d.])/g, '($1+$2/$3)');
+   return !/\d\s+[\d.]/.test(text) && sameEquivalentExpression(text, `(${a})*x+(${b})*y+(${c})`);
+ };
+ 
+-- 
+2.43.0
+
+
+From 2d0ced810da2a6d45a7420ee4b387e3bab1cc158 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 17:08:40 +0000
+Subject: [PATCH 13/13] Shapes on the Plane: the ledger box for that reader
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../shared/toolMath/planeFigures/planeFigureMath.mjs.json       | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/planeFigures/planeFigureMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/planeFigures/planeFigureMath.mjs.json
+index 011b81338..29c3433f2 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/planeFigures/planeFigureMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/planeFigures/planeFigureMath.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"e24db63841d3a81a","at":"+1,219 (added)","box":"b","what":"the tool's maths: the moves, the rule, and the checks on a question; used by the tool, its checks and its grader only, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; newCoursesSwitch.test.mjs (off), planeFiguresGrader.test.mjs (on)"}
++{"key":"43533e3e7602c04c","at":"+1,219 (added)","box":"b","what":"the tool's maths: the moves, the rule, and the checks on a question; used by the tool, its checks and its grader only, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; newCoursesSwitch.test.mjs (off), planeFiguresGrader.test.mjs (on)"}
  ]
 -- 
 2.43.0
