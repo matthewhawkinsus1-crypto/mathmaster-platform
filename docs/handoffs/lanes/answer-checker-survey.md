@@ -15,6 +15,9 @@ Things seen in passing that fall short of a commercial product. Raised only; not
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-22 17:16 UTC: every patch meets the new writing standard.** Main is now `4d3a1e29f`. I applied all eight in order and ran `tests/platform/writingStandard.test.mjs` after each: exit 0, 12 of 12, every time. No text comes on or off its list. Trees with everything before them: keys `e6442fdb5`, sentence `e0b410689`, labels `20e17b11f`, Live Challenge `2d3d0a11b`, SIMILAR-PROBLEM `dbb29e3c5`, regression `2d3d333c5`, secure test `b83a4be4d`, unit patch `e21f00cd4`.
+  - The unit patch has passed shard 1 of 4 on its own tree, `92bb5fe8a`.
+
 - **2026-12-22 16:57 UTC: PATH-BANK-KEYS-WRONG-EVERY-VERSION is frozen: the audit's TAKE is confirmed on the final cut** (sha256 `a2b9b75d…fdf70af`). The audit also ran the release note's search: it found both old copies, neither new one and neither corrected one, and it writes nothing.
   - `PATH-BANK-KEYS-RELEASE-NOTE-SENTENCE.patch` adds the one sentence the audit asked for. Documents only; ledger exit 0 against its parent and against main. Everything else stacks on it, with no file changed.
 
