@@ -30,7 +30,7 @@ const intents = [
   q('Solve the system graphically.', ['graphSystem'], { system: { m1: 1, b1: 0, m2: -1, b2: 2 } }),
   q('Analyze parabola geometry.', ['analyzeParabolaGeometry'], { parabola: { h: 0, k: 0, p: 2, orientation: 'vertical' } }),
   q('Factor the polynomial.', ['factorPolynomial'], { polynomial: { coefficients: [1,-5,6] } }),
-  q('Solve the inequality.', ['solveInequality'], { signChart: { mode: 'polynomial', factors: [-2,3], relation: '>=' } }),
+  q('Solve the inequality.', ['solveInequality'], { signChart: { mode: 'polynomial', factors: [{ root: -2 }, { root: 3 }], relation: '>=' } }),
   q('Analyze the sequence.', ['analyzeSequence','findSequenceTerm'], { sequence: { kind: 'arithmetic', first: 3, difference: 2 }, targetN: 7, displayCount: 5 }),
   q('Work with complex numbers.', ['complexOperations'], { complex: { mode: 'operations', z: { re: 1, im: 2 }, w: { re: 3, im: -1 }, operation: 'add' } }),
   q('Solve the exponential equation.', ['solveExponential'], { exponentialLog: { mode: 'solveExponential', equation: { base: 2, m: 1, c: 0, rhs: 8 } } }),
@@ -55,6 +55,13 @@ assert.equal(types.filter((type) => type === 'stepAlgebra').length, 2);
 assert.equal(types.filter((type) => type === 'graphAnalysis').length, 2);
 assert.equal(types.filter((type) => type === 'systemsWorkspace').length, 2);
 validateAssignmentQuestions(parsed.questions);
+
+// A factor written as a bare number has no `root` for the sign chart to read:
+// it drew one interval, (−∞, ∞), and no critical point. Refused at import.
+const bareFactors = { ...payload, sections: [{ role: 'practice', title: 'Practice', questions: [
+  q('Solve the inequality.', ['solveInequality'], { signChart: { mode: 'polynomial', factors: [-2,3], relation: '>=' } }),
+] }] };
+assert.throws(() => validateAssignmentQuestions(parseAssignmentBlueprintText(JSON.stringify(bareFactors)).questions), /`factors\[0\]\.root` and `factors\[1\]\.root` are missing/);
 
 // PR 303 follow-up (#4): graphSystem is the graph-based systems-of-equations
 // action and must route to the interactive systemsWorkspace tool, not the

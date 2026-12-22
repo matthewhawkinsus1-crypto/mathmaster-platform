@@ -89,7 +89,7 @@ export const toolDataGapMessage = (gaps = [], unread = []) => {
     unreadable.length ? `${listed(unreadable)} cannot be read` : '',
   ].filter(Boolean).join('; ');
   return [
-    `This question has no numbers for the tool to use: ${parts}. The tool would show its own example instead of this question.`,
+    `This question has no numbers for the tool to use: ${parts}. Students would not get this question as you wrote it.`,
     unreadFieldsSentence(unread),
   ].filter(Boolean).join(' ');
 };
