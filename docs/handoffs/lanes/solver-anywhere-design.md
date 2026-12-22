@@ -38,6 +38,10 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 | callable isolation | exit 0; 5 of 5 |
 | challenge-finish | exit 0; 682 of 682 |
 
+**Audit:** the lead's audit CONFIRMED all seven on `53cb8403`, cut 4's delta included (message of 17:12 UTC).
+
+**On main `4d3a1e29f206`** (#896, #897), checked at 17:13 UTC, no full re-run by the lead's word: the seven apply in order (`git apply --check` exit 0 each), the ledger check exits 0 for each against its parent, final tree `8e7147471b5203c2268ff244213df7b2f5d1d352`. `writingStandard.test.mjs` on the final tree: exit 0. Trees per cut: `slice-patches/restack-d542afea/ROWS-ON-4d3a1e29.txt`.
+
 ## For the student-view-places lane
 
 For the integrator's lane `claude/lane-student-view-places`. **Slice 5 is PARKED: take nothing from here until the integrator says so.** Base: main `53cb8403cfd7`.
@@ -1089,6 +1093,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-22 17:13 UTC: audit confirmed on `53cb8403`; the seven still apply on `4d3a1e29`. HOLDING.
 - 2026-12-22 17:08 UTC: DELIVERED on main `53cb8403`: every gate exit 0 on the seven patches; the draft new-student-view check passes 8 of 8 with slice 5's parked source. HOLDING for the audit of cut 4's delta and the integrator's word on slice 5.
 - 2026-12-22 16:07 UTC: the seven patches apply unchanged on `53cb8403`; full gates running there since 16:07. The section "For the student-view-places lane" is written. The owner's priority for the break: what a visiting coordinator or teacher meets first. Next: gate results, the draft driver's DOL case, one report to the lead.
 - 2026-12-22 15:42 UTC: the audit confirmed the re-stack on `c874fbe1`; the pin's fourth name (E1) recorded. Gates on `d542afea` still running.
