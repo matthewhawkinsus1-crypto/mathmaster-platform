@@ -1,12 +1,12 @@
-From 2bc133e94de8acfe31619372b20e02df7fb065bc Mon Sep 17 00:00:00 2001
+From b062ff73e4c8f9b016f8aa1f2a2f62f707019418 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 22:33:03 +0000
+Date: Tue, 22 Dec 2026 22:34:21 +0000
 Subject: [PATCH] Public pages: Privacy, Terms and Contact behind one switch,
  off
 
 https://claude.ai/code/session_01CM3eFnvutz4BZUNfM3cj6E
 ---
- docs/handoffs/lanes/public-pages.md           | 280 ++++++++++++++++++
+ docs/handoffs/lanes/public-pages.md           | 281 ++++++++++++++++++
  ...2-11-what-changes-with-every-switch-off.md |   1 +
  .../plans/switch-ledger/notes/public-pages.md |  17 ++
  .../switch-ledger/src/LoginScreen.jsx.json    |   2 +
@@ -33,10 +33,10 @@ https://claude.ai/code/session_01CM3eFnvutz4BZUNfM3cj6E
  .../helpers/publicPagesSwitchFold.mjs         |  35 +++
  tests/platform/publicPagesFold.test.mjs       | 130 ++++++++
  tests/platform/publicPagesLinks.test.mjs      |  74 +++++
- tests/platform/publicPagesReady.test.mjs      |  42 +++
+ tests/platform/publicPagesReady.test.mjs      |  61 ++++
  tests/platform/publicPagesWords.test.mjs      | 136 +++++++++
  vite.config.js                                |   4 +
- 30 files changed, 1644 insertions(+), 3 deletions(-)
+ 30 files changed, 1664 insertions(+), 3 deletions(-)
  create mode 100644 docs/handoffs/lanes/public-pages.md
  create mode 100644 docs/plans/switch-ledger/notes/public-pages.md
  create mode 100644 docs/plans/switch-ledger/src/app/public/PublicPage.jsx.json
@@ -64,10 +64,10 @@ https://claude.ai/code/session_01CM3eFnvutz4BZUNfM3cj6E
 
 diff --git a/docs/handoffs/lanes/public-pages.md b/docs/handoffs/lanes/public-pages.md
 new file mode 100644
-index 000000000..06b882f82
+index 000000000..1fe239ffd
 --- /dev/null
 +++ b/docs/handoffs/lanes/public-pages.md
-@@ -0,0 +1,280 @@
+@@ -0,0 +1,281 @@
 +# Public pages: Privacy, Terms and Contact
 +
 +**These pages are DRAFTS. The owner does his own legal review. No sentence here is approved, and nothing is published.**
@@ -289,7 +289,7 @@ index 000000000..06b882f82
 +
 +The page itself is two files fetched only when a page is opened: 10,442 bytes of script and 2,084 of styles, as written. On, the check still reads "within baseline", but the teacher's first load has little room and this would use some. That is for whoever turns the switch on to weigh.
 +
-+**Tests that fail without the change.** `publicPagesFold.test.mjs` (6), `publicPagesWords.test.mjs` (7), `publicPagesLinks.test.mjs` (3) and `publicPagesReady.test.mjs` (3) are new; none can run on `main`. Each behaviour was broken once to see its test fail:
++**Tests that fail without the change.** `publicPagesFold.test.mjs` (6), `publicPagesWords.test.mjs` (7), `publicPagesLinks.test.mjs` (3) and `publicPagesReady.test.mjs` (4) are new; none can run on `main`. Each behaviour was broken once to see its test fail:
 +
 +| Broken on purpose | What failed |
 +| --- | --- |
@@ -305,8 +305,9 @@ index 000000000..06b882f82
 +| The same, with every blank filled but the pages left as drafts | the ready test, naming 3 draft pages |
 +| The same, with the pages marked approved but one blank left | the ready test and the words test |
 +| A page's status set to a word other than draft or approved | the words test |
++| The switch on with every page filled and approved, and `firebase.json` as it is today | the ready test: the no-cache list lacks `/privacy`, `/terms`, `/contact` |
 +
-+And one thing that must pass: with every blank filled, every page approved, every row reading "owner approved" and the switch on, the ready test and the words test pass, a contact email among the owner's words included. Only the switch list's own row and the fold test's "off as shipped" line are then left to change, on purpose.
++And one thing that must pass: with every blank filled, every page approved, every row reading "owner approved", the three addresses on the no-cache list and the switch on, the ready test and the words test pass, a contact email among the owner's words included. Only the switch list's own row and the fold test's "off as shipped" line are then left to change, on purpose.
 +
 +**In a browser.** `node tests/browser/publicPagesJourneys.mjs`: 148 checks, 148 passed. Chromium, the real app with in-memory fakes and the switch forced on for the test only. At 390 and at 1366 wide, signed out: each page opens with no sign-in form; every sentence is drawn; nothing runs past the right edge; the skip link is the first Tab and lands on the page; Tab reaches every link and each shows a focus ring; axe's WCAG 2.0 and 2.1 A and AA rules find nothing; every run of text is at least 4.5 to 1 in the light and the dark theme (lowest 7.85 and 9.7); in forced colours the blank and the draft notice keep their borders; in print the navigation is gone and the words are black on white. The sign-in page shows the three links for a student and for a teacher, inside the card, and a link opens its page. Signed in as a student, the foot of Home shows the three links above the build stamp, and one opens its page in a new tab.
 +
@@ -330,7 +331,7 @@ index 000000000..06b882f82
 +
 +## For the integrator before the switch goes on
 +
-+1. **Hosting's no-cache rule does not list these addresses.** `firebase.json` sends `Cache-Control: no-cache` for `/`, `/assignments`, `/grades` and the app's other addresses, by a list. `/privacy`, `/terms` and `/contact` are not on it. Off, that changes nothing. On, a browser could keep an old copy of the page's shell after a release and ask for files that are gone. The lane did not touch `firebase.json`. Add the three to that list in the release that turns the switch on.
++1. **Hosting's no-cache rule does not list these addresses.** `firebase.json` sends `Cache-Control: no-cache` for `/`, `/assignments`, `/grades` and the app's other addresses, by a list. `/privacy`, `/terms` and `/contact` are not on it. Off, that changes nothing. On, a browser could keep an old copy of the page's shell after a release and ask for files that are gone. Add the three to that list in the release that turns the switch on. **Why it is not in this patch:** `firebase.json` is not folded by the switch. A line added there is live at the next deploy whether the switch is on or off, so the patch would no longer change nothing while off, and the file was not on the list sent to the integrator. **What holds it instead:** `publicPagesReady.test.mjs` fails when the switch is on and the list lacks any of the three, so the switch cannot go on without them.
 +2. **The draft notice** comes off per page, with the owner's yes for that page.
 +3. **Signed in, an address like `/privacy` used to land on Home with "That page is not in MathMaster".** On, it opens the page. Off, unchanged.
 +
@@ -1738,10 +1739,10 @@ index 000000000..264ffb519
 +});
 diff --git a/tests/platform/publicPagesReady.test.mjs b/tests/platform/publicPagesReady.test.mjs
 new file mode 100644
-index 000000000..6964a1883
+index 000000000..dbb636996
 --- /dev/null
 +++ b/tests/platform/publicPagesReady.test.mjs
-@@ -0,0 +1,42 @@
+@@ -0,0 +1,61 @@
 +// THE SWITCH CANNOT GO ON OVER A DRAFT OR A BLANK (docs/handoffs/lanes/public-pages.md).
 +//
 +// PUBLIC_PAGES ships off, and the fold test says so. That one line is all that
@@ -1751,11 +1752,18 @@ index 000000000..6964a1883
 +// So this file does not ask whether the switch is off. It asks: IF it is on,
 +// is every page approved by the owner and free of blanks? Off, the pages may
 +// be drafts. On, a single draft page or a single blank fails here.
++//
++// The same for hosting. firebase.json sends "no-cache" for the app's addresses
++// by a list, and the three new addresses are not on it. That file is not
++// folded by the switch: a line added there is live at the next deploy, switch
++// off or not, so it is not in this patch. Instead, on, this file fails until
++// the list has all three, so the two go out in one release.
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { PUBLIC_PAGES } from '../../src/platform/publicPages/publicPagesSwitch.js';
 +import { DRAFT_NOTICE, OWNER_BLANK, PUBLIC_PAGE_WORDS } from '../../src/app/public/publicPageWords.js';
 +import { publishBlockers } from './helpers/publicPagesReady.mjs';
++import { publicPageIds, publicPagePath } from '../../src/app/public/publicPagePaths.js';
 +
 +const page = (status, ...texts) => ({ title: 'A page', status, sections: [{ heading: 'A heading', items: texts.map((text, index) => ({ id: `X-0${index + 1}`, text })) }] });
 +
@@ -1783,6 +1791,18 @@ index 000000000..6964a1883
 +  assert.match(source, /\{words\.status !== 'approved' && <p className="mm-public__draft" role="note">\{DRAFT_NOTICE\}<\/p>\}/,
 +    'the notice comes off only for "approved": a page with any other status still says it is a draft');
 +  assert.match(DRAFT_NOTICE, /^Draft\./);
++});
++
++test('with the switch on, hosting sends no-cache for the three addresses', async () => {
++  const { readFileSync } = await import('node:fs');
++  const hosting = JSON.parse(readFileSync(new URL('../../firebase.json', import.meta.url), 'utf8')).hosting;
++  const noCache = (Array.isArray(hosting) ? hosting : [hosting]).flatMap((site) => site.headers || [])
++    .filter((rule) => rule.regex && (rule.headers || []).some((header) => header.key === 'Cache-Control' && /no-cache/.test(header.value)))
++    .map((rule) => new RegExp(rule.regex));
++  assert.ok(noCache.some((rule) => rule.test('/assignments') && rule.test('/grades')), 'the app\'s own addresses are found on the no-cache list, so this test reads the right rule');
++  const missing = publicPageIds().map(publicPagePath).filter((address) => !noCache.some((rule) => rule.test(address) && rule.test(`${address}/`)));
++  assert.ok(!PUBLIC_PAGES || missing.length === 0,
++    `PUBLIC_PAGES is on, and firebase.json's no-cache list lacks ${missing.join(', ')}: after a release a browser could keep an old copy of the page's shell and ask for files that are gone. Add them in the release that turns the switch on.`);
 +});
 diff --git a/tests/platform/publicPagesWords.test.mjs b/tests/platform/publicPagesWords.test.mjs
 new file mode 100644
