@@ -9,8 +9,9 @@ From `claude/lane-built-in-ai-design`, cut on `main` `d542afea7b2f`. All five al
 | LESSON-LINKS | HONORS-BUILDER-OFF, with or without PROVIDER-MOVE | `LESSON_LINK_CHECK`, off | No |
 | INSTRUCTION-ALARMS | `main`, alone or after the others | none: tests only | No. But see "For other lanes" |
 | TEST-NETWORK-GUARD | `main`, alone or after the others (cut on `53cb8403c`) | none: the test runner only | No. A test that reaches for the internet is refused |
+| AUTHORING-CARDS (slice A3) | all five above, on `main` `3c11bfcef` | `AUTHORING_CARDS`, off | No |
 
-Each has a note saying what it does and what its test covers: `docs/plans/switch-ledger/notes/` `honors-builder-off.md`, `provider-move.md`, `lesson-links.md`. The owner's steps for the key: `docs/handoffs/lanes/anthropic-key-steps.md`, inside PROVIDER-MOVE.
+Each has a note saying what it does and what its test covers: `docs/plans/switch-ledger/notes/` `honors-builder-off.md`, `provider-move.md`, `lesson-links.md`, `authoring-cards.md`. The owner's steps for the key: `docs/handoffs/lanes/anthropic-key-steps.md`, inside PROVIDER-MOVE.
 
 ## What the owner is asked
 
@@ -21,13 +22,35 @@ Each has a note saying what it does and what its test covers: `docs/plans/switch
 5. **Remove the other two companies?** Only after 4 has run for a while.
 6. **Turn on the web-link check?** A teacher then has to keep or remove each web address before creating a lesson that holds one. That includes a teacher's own pasted lesson.
 
+## AUTHORING-CARDS (slice A3)
+
+The AI's instructions name 63 actions and explain none of them. This adds one card for each, and for seven more that work and were never listed. A card says what the student does and what to write, and shows one example. With the switch off, the instructions are today's, letter for letter.
+
+**Do not turn it on yet.** Making the cards showed three marking faults that are on `main` today, with or without this patch:
+
+1. `solveLiteral`, solving a formula for a letter: every answer is marked wrong, the right one too.
+2. `composeFunctions` and `findInverse`, with a line written as a(x − h) + k: the import loses the h, so right answers are marked wrong.
+3. `analyzeData`: on real data, a student who says "linear" is marked wrong.
+
+The tool-sample lane has taken 1, and says 2 is already fixed in a patch it holds. It is raising 3 with the integrator. The cards avoid 2. A test holds 1 and 3 on a list that must be empty before the switch goes on, and it fails when one is fixed and still listed.
+
+**Gates.** On `main` `3c11bfcef` with all six: tree `c7b8ac2c8d2d`; ledger 0; lint 0; build 0; full run 22,165 tests, 22,163 pass, 0 fail, 2 skipped (the Classroom emulator); 16 of 16 planted faults fail a test. First load: no code added; the file sizes differ only by the build's own time and file names. One other file grows, `externalAiJson`, 58,907 to 79,446, which loads when a teacher opens the lesson import. So the cards' words reach a teacher's browser with the switch off, and are not shown.
+
+**Size.** The text to paste grows by 8,250 letters for Grade 6 and 21,529 for Algebra II. The test's limits are 125,000 letters in all for Grades 6 to 8 and 130,000 for Algebra.
+
+**Not marked by the test:** `fractionAnswer`, `chooseNumberLine` and `modelingLab`. The server does not mark them that way. Their examples are built, and not marked.
+
+**No AI has read the cards.** Whether they lead to better lessons is not known until one does.
+
+This patch also holds the test audit ten asked for: the amount held for one request, 462,000 millionths of a dollar for 3,000 letters, worked out by hand.
+
 ## For other lanes
 
 One paragraph to send to every build lane:
 
 > **If you add something an AI-written lesson could use, a test will now ask you to tell the AI about it.** `tests/platform/authoringSheetAlarms.test.mjs` fails when you add a student action, a question field that the compiler carries through, a tool, a section role, or a course with no calculator, and the AI's instructions do not mention it. It also fails when you rename or remove something the instructions still name. To pass, do one of two things. Either name it in `src/platform/contract/authoringContract.js`, with its fields and an example. Or, if the AI should not use it, add it to `tests/platform/fixtures/authoringSheetGaps.mjs` with a reason a person can read. If you close a gap already on that list, take it off the list: the test fails on a stale entry too. Do not change the test.
 
-Today's list: 62 actions named with no field or example; 8 actions the AI is not told of; 10 question fields; the old name "Guided Notes"; 2 section roles; and grades 6 and 7 not told that there is no calculator. Slices A3 and A4 close them.
+Today's list: 63 actions named with no field or example; 7 actions the AI is not told of; 10 question fields; the old name "Guided Notes"; 2 section roles; and grades 6 and 7 not told that there is no calculator. Slices A3 and A4 close them.
 
 ## Gates
 
@@ -53,6 +76,7 @@ sha256:
 ef30aef980a48fffe8e8e14d1af65c992e62d32cabe2316d1932821e4478c76f  LESSON-LINKS.patch
 a6dcc6c6edbc1637e575867a6260551ef0610b851fd6035bd31aa7d34841fa10  PROVIDER-MOVE.patch
 70f96d8e281f197122f63ac8855c76acc7dab43fdc87212c11ab4d96f48ad645  TEST-NETWORK-GUARD.patch
+4fa4932d6b612fba9cfe1403a6b4549e05c35e1c2a40200e9070fb316715667d  AUTHORING-CARDS.patch
 ```
 
 **The build, compared by file size (783 files).**

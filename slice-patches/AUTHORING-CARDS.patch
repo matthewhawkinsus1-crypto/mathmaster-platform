@@ -1,0 +1,1009 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index ff811e141..acae2c2af 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -162,6 +162,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
+ | `HONORS_AI_BUILDER_ON` | `src/services/assignmentAiService.js`, with the server's own setting `platformSettings/honorsAiBuilder` (`functions/lib/honorsAiBuilder.js`; the owner's AI-12, 2026-12-22) | off | offer "Build Honors Depth with MathMaster AI" in Pre-Flight and let `authorHonorsAssignmentWithGemini` send a lesson to Google's AI. **Off is the change here:** before this switch the button was offered, so a teacher sees words where it was (`docs/plans/switch-ledger/notes/honors-builder-off.md`) | `honorsAiBuilderOff.test.mjs` ("the Honors builder ships off", "a setting that cannot be read is off", "Pre-Flight offers no Honors build button") |
+ | `ANTHROPIC_KEY_BOUND` | `functions/lib/config.js`, with the server's own setting `platformSettings/aiProvider` (`functions/lib/aiProvider.js`; the owner's AI-13, 2026-12-22) | off | give the AI functions the `ANTHROPIC_API_KEY` secret, so that, once an operator also sets `provider: "anthropic"`, every teacher AI request goes to Anthropic instead of today's two providers (`docs/plans/switch-ledger/notes/provider-move.md`) | `anthropicProvider.test.mjs` ("as shipped nothing goes to Anthropic", which also checks that no function names the secret), `lessonDraftFunction.test.mjs` ("with no provider setting today's provider is asked"). Off, each request reads the setting once |
++| `AUTHORING_CARDS` | `src/platform/contract/authoringCards.js` (the owner's AI-1 to AI-14, 2026-12-22) | off | add "How to write each action" to the AI's instructions: one card and one example for each action, and only the actions that suit the course (`docs/plans/switch-ledger/notes/authoring-cards.md`, which names three marking faults to fix first) | `authoringCards.test.mjs` ("with the switch off, the instructions have no cards", "with the switch on, only the cards and the list of names are different") |
+ | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
+ | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
+ | `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | off | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, ÷ and `\div` to /, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
+diff --git a/docs/plans/switch-ledger/notes/authoring-cards.md b/docs/plans/switch-ledger/notes/authoring-cards.md
+new file mode 100644
+index 000000000..588f51235
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/authoring-cards.md
+@@ -0,0 +1,21 @@
++# A card for every action the AI may use (lane: built-in AI design, slice A3)
++
++**Why.** The AI's instructions list 63 actions by name and say nothing more about them, so the AI guesses the fields. Seven more actions work and are not listed at all. The integrator reports the owner's yes to the design on 22 December 2026: "I accept your recommendations on AI-1 to AI-14".
++
++**What changes when it is on.** The instructions gain one section, "How to write each action". Each card says what the student does and what the author must give, and shows one example. The list of names gains the seven missing actions. A lesson for Grade 6, 7 or 8 or Algebra I is no longer offered actions that belong to a later course. The instructions grow by 8,000 to 21,000 letters. Nothing else in them moves.
++
++**What a teacher sees.** With the switch off, nothing. With it on, "Copy" gives a longer text to paste into the outside AI, and the built-in AI reads the same text.
++
++**The switch.** `AUTHORING_CARDS` in `src/platform/contract/authoringCards.js`, off. Off, the instructions are today's, letter for letter. Turning it on is a separate yes from the owner.
++
++**Do not turn it on yet.** Making these cards showed three faults in how the import reads a question. They are on `main` today, whatever this switch says, and the tool-sample lane has been told:
++
++- `solveLiteral` (solve a formula for a letter): every answer is marked wrong, because the import drops the key marking reads.
++- `analyzeData`: a student who says "linear" is marked wrong on real data, because the import drops the author's choice.
++- `composeFunctions` and `findInverse`: a line written as a(x − h) + k loses its h, so right answers are marked wrong. The cards write lines as ax + k, which is marked correctly.
++
++The first two are in `MARKED_WRONGLY_TODAY` (`tests/platform/fixtures/authoringCardWork.mjs`). When a fault is fixed, the test fails until its entry is taken out. The list must be empty before the switch goes on.
++
++**The proof.** `tests/platform/authoringCards.test.mjs` imports every example, once for each action and in every course it suits. It marks a right and a wrong answer with the server's own marking; the right answers were worked out by hand. It changes each number in each example and checks that the question changes, so a number that is dropped is caught. Three actions are not marked by that path (`fractionAnswer`, `chooseNumberLine`, `modelingLab`), and the reasons are written beside them.
++
++**Also here, tests only.** The alarm on the instructions now reads the whole list of actions (it missed `operateOnFunctions`). The amount held for one AI request is pinned to a number worked out by hand, 462,000 millionths of a dollar for 3,000 letters.
+diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json
+new file mode 100644
+index 000000000..662b1a68c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f4d237a509bb6d34","at":"+1,501 (added)","box":"b","what":"the cards that explain each action to the AI, behind AUTHORING_CARDS, off (notes/authoring-cards.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringContract.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringContract.js.json
+new file mode 100644
+index 000000000..d4e58832f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/contract/authoringContract.js.json
+@@ -0,0 +1,7 @@
++[
++{"key":"0bccf5359a450ea7","at":"+706","box":"b","what":"the cards that explain each action to the AI, behind AUTHORING_CARDS, off (notes/authoring-cards.md)"},
++{"key":"0d89f06a35de0d89","at":"+708","box":"b","what":"the cards that explain each action to the AI, behind AUTHORING_CARDS, off (notes/authoring-cards.md)"},
++{"key":"c63e67b9a699f3c4","at":"+545,22","box":"b","what":"the cards that explain each action to the AI, behind AUTHORING_CARDS, off (notes/authoring-cards.md)"},
++{"key":"d1c27cc5948b3303","at":"+571","box":"b","what":"the cards that explain each action to the AI, behind AUTHORING_CARDS, off (notes/authoring-cards.md)"},
++{"key":"ddecf6280fcd2315","at":"+18","box":"b","what":"the cards that explain each action to the AI, behind AUTHORING_CARDS, off (notes/authoring-cards.md)"}
++]
+diff --git a/src/platform/contract/authoringCards.js b/src/platform/contract/authoringCards.js
+new file mode 100644
+index 000000000..6b2270c29
+--- /dev/null
++++ b/src/platform/contract/authoringCards.js
+@@ -0,0 +1,501 @@
++/*
++ * ONE CARD FOR EACH THING A STUDENT CAN BE ASKED TO DO (slice A3 of
++ * docs/plans/2026-12-22-built-in-ai-design.md).
++ *
++ * The AI's instructions listed 63 actions by name and said nothing more, so an AI had to guess the fields. A card says
++ * what the student does, what the author must supply, and shows one small correct example. authoringContract.js builds
++ * the "How to write each action" section from these cards; nobody edits that section by hand.
++ *
++ *   actions    the studentActions names this card explains. Several share a card only when they take the same fields.
++ *   does       what the student does.
++ *   supply     what the author must give, and any limit.
++ *   example    one question, without its standard, dok and difficultyBand (every question needs those; the section says so).
++ *   courses    the courses it suits. Left out: every course.
++ *   with       another action these need beside them. The example is built with it, and the card shows it.
++ *
++ * tests/platform/authoringCards.test.mjs builds every example with the real compiler, once for each action on the card,
++ * marks a right and a wrong answer with the real grader, and checks that every number in the example matters.
++ *
++ * To add an action: add it to a card here, and its student work to tests/platform/fixtures/authoringCardWork.mjs.
++ * Pure.
++ */
++const HIGH_SCHOOL = Object.freeze(['algebra1', 'algebra2']);
++const ALGEBRA_2 = Object.freeze(['algebra2']);
++
++/** The switch. Off: the AI gets the instructions it gets today, letter for letter. */
++export const AUTHORING_CARDS = false;
++
++export const ACTION_CARDS = Object.freeze([
++  /* ------------------------------------------------------------ graphs */
++  {
++    actions: ['analyzeDomain', 'analyzeRange', 'analyzeIncreasing', 'analyzeDecreasing', 'analyzeConstant', 'analyzePositive', 'analyzeNegative', 'findXIntercepts'],
++    does: 'Reads a displayed graph and states the feature asked for.',
++    supply: '`function`. MathMaster draws the graph and works out the answers. Name one action for each feature you ask about.',
++    example: { prompt: 'Use the graph of f. State the feature asked for.', function: { family: 'quadratic', a: 1, h: 1, k: -4 } },
++    courses: HIGH_SCHOOL,
++  },
++  {
++    actions: ['stateDomain', 'stateRange', 'findZeros', 'findAxisOfSymmetry'],
++    with: ['readGraph'],
++    does: 'Reads a displayed graph one step at a time. MathMaster first asks whether the feature is there, then where it is.',
++    supply: '`function`, and the key: `xIntercepts` for `findZeros` (points, or "none"), `axisOfSymmetry` for `findAxisOfSymmetry`. Without the key, the step is not marked. These four work only together with `readGraph`.',
++    example: { prompt: 'Use the graph of f.', function: { family: 'quadratic', a: 1, h: 1, k: -4 }, xIntercepts: [[-1, 0], [3, 0]], axisOfSymmetry: 'x = 1' },
++    courses: HIGH_SCHOOL,
++  },
++  {
++    actions: ['findAsymptote'],
++    with: ['readGraph'],
++    does: 'Writes the equation of a graph\'s horizontal asymptote.',
++    supply: '`function`, exponential, and `asymptote` as an equation. It works only together with `readGraph`.',
++    example: { prompt: 'Use the graph of f.', function: { family: 'exponential', a: 3, base: 2, h: 0, k: -4 }, asymptote: 'y = -4' },
++    courses: HIGH_SCHOOL,
++  },
++  {
++    actions: ['investigateFunction'],
++    does: 'Finds the key point of a function from its equation: a vertex, a corner or a starting point.',
++    supply: '`function`.',
++    example: { prompt: 'Find the vertex of f(x) = −(x + 2)² + 5.', function: { family: 'quadratic', a: -1, h: -2, k: 5 } },
++    courses: HIGH_SCHOOL,
++  },
++  {
++    actions: ['analyzeTransformations'],
++    does: 'Says how a graph was moved and stretched from its parent function, as a, h and k.',
++    supply: '`function` with a, h and k.',
++    example: { prompt: 'Compare f(x) = 3(x − 4)² + 2 with its parent function. Find a, h and k.', function: { family: 'quadratic', a: 3, h: 4, k: 2 } },
++    courses: HIGH_SCHOOL,
++  },
++  {
++    actions: ['constructLine'],
++    does: 'Plots two points to graph a line.',
++    supply: '`line` with m and b.',
++    example: { prompt: 'Graph y = 2x − 3.', line: { m: 2, b: -3 } },
++  },
++  {
++    actions: ['compareGraphs'],
++    does: 'Compares two or more graphs and chooses an answer for each part.',
++    supply: '`graphs`, each with an id, a label and a `functionSpec`; and `fields`, each with an id, a label, type "choice", its options and its answer.',
++    example: {
++      prompt: 'Compare the two graphs.',
++      graphs: [
++        { id: 'g1', label: 'Graph 1', functionSpec: { family: 'linear', a: 2, k: 1 } },
++        { id: 'g2', label: 'Graph 2', functionSpec: { family: 'linear', a: -1, k: 4 } },
++      ],
++      fields: [{ id: 'falls', label: 'Which graph falls from left to right?', type: 'choice', options: ['Graph 1', 'Graph 2'], answer: 'Graph 2' }],
++    },
++  },
++  {
++    actions: ['matchGraphsToStories'],
++    does: 'Matches each story to its graph.',
++    supply: '`scenarios` with ids, `graphs` with ids, and `correctMatches` from each scenario id to its graph id.',
++    example: {
++      prompt: 'Match each story to its graph.',
++      scenarios: [{ id: 's1', description: 'A tank holds 1 gallon and gains 2 gallons each minute.' }, { id: 's2', description: 'A candle is 4 inches tall and loses 1 inch each hour.' }],
++      graphs: [
++        { id: 'g1', label: 'Graph 1', functionSpec: { family: 'linear', a: -1, k: 4 } },
++        { id: 'g2', label: 'Graph 2', functionSpec: { family: 'linear', a: 2, k: 1 } },
++      ],
++      correctMatches: { s1: 'g2', s2: 'g1' },
++    },
++  },
++  {
++    actions: ['matchFigures'],
++    does: 'Sorts figures into groups. A figure is a graph, an equation or a few words.',
++    supply: '`figures`, two or more, each with an id, its `category`, and one of `graph`, `math` (mathematics only) or `text`; and `categories` with ids.',
++    example: {
++      prompt: 'Sort each line by its slope.',
++      figures: [{ id: 'a', math: 'y = 2x + 1', category: 'up' }, { id: 'b', math: 'y = -3x + 2', category: 'down' }],
++      categories: [{ id: 'up', label: 'Positive slope' }, { id: 'down', label: 'Negative slope' }],
++    },
++  },
++  {
++    actions: ['writeGraphStory'],
++    does: 'Writes a story that fits a graph, with its quantities and units. A teacher reads the story.',
++    supply: '`function` or `graph`. MathMaster checks that every part is filled in, not whether the story fits.',
++    example: { prompt: 'Write a story that this graph could show.', function: { family: 'linear', a: 2, k: 1 } },
++  },
++  {
++    actions: ['interpretPointInContext'],
++    does: 'Says what one point on a graph means, with quantities and units.',
++    supply: '`scenario`, `quantities` for x and y with a label and a unit, `point`, and `graph`.',
++    example: {
++      prompt: 'What does the point (3, 11) mean?',
++      scenario: 'A taxi ride costs $5 plus $2 for each mile.',
++      quantities: { x: { label: 'Miles', unit: 'miles' }, y: { label: 'Cost', unit: 'dollars' } },
++      point: [3, 11],
++      graph: { xMin: 0, xMax: 10, yMin: 0, yMax: 30, functions: [{ type: 'line', m: 2, b: 5 }] },
++    },
++  },
++  {
++    actions: ['configureAxes'],
++    does: 'Labels both axes with a quantity and a unit.',
++    supply: 'what `identifyQuantities` needs: `scenario`, `quantities` with ids, labels and units, `correctIndependentId` and `correctDependentId`. Use it together with `identifyQuantities`.',
++    example: {
++      prompt: 'Choose the quantities. Then label the axes.',
++      scenario: 'A taxi ride costs $5 plus $2 for each mile.',
++      quantities: [{ id: 'miles', label: 'Distance', unit: 'miles' }, { id: 'cost', label: 'Cost', unit: 'dollars' }],
++      correctIndependentId: 'miles',
++      correctDependentId: 'cost',
++    },
++    with: ['identifyQuantities'],
++  },
++
++  /* ------------------------------------------------- relations and tables */
++  {
++    actions: ['classifyFunction'],
++    does: 'Decides whether a relation is a function, and why.',
++    supply: '`pairs`. MathMaster works out the answer from them.',
++    example: { prompt: 'Is this relation a function?', pairs: [[1, 4], [2, 6], [2, 9]] },
++  },
++  {
++    actions: ['readTable'],
++    does: 'Reads values from a displayed table.',
++    supply: '`table` with its values filled in, and `responses` with an answer for each.',
++    example: {
++      prompt: 'Use the table.',
++      table: { columns: [{ key: 'x', label: 'Hours' }, { key: 'y', label: 'Pay ($)' }], rows: [{ x: 1, y: 12 }, { x: 2, y: 24 }, { x: 3, y: 36 }] },
++      responses: [{ id: 'pay', label: 'Pay for 2 hours', answer: '24' }],
++    },
++  },
++  {
++    actions: ['stateOrderedPair'],
++    does: 'Types one ordered pair.',
++    supply: '`answer` as [x, y].',
++    example: { prompt: 'Name the point 3 left of the origin and 7 up.', answer: [-3, 7] },
++  },
++  {
++    actions: ['proveConstantRate'],
++    does: 'Compares rows of a table to show whether the rate of change is constant.',
++    supply: '`rows`, at least four, each with x and y.',
++    example: { prompt: 'Is the rate of change constant?', rows: [{ x: 0, y: 5 }, { x: 1, y: 8 }, { x: 2, y: 11 }, { x: 3, y: 14 }] },
++  },
++  {
++    actions: ['connectLinearRepresentations'],
++    does: 'Writes one line in more than one form, from a table.',
++    supply: '`source` with its rows; `context` with the names, units and meanings; `requiredStages`; and `graphBounds`.',
++    example: {
++      prompt: 'Write the profit as an equation in slope-intercept form and in factored form.',
++      source: { kind: 'table', rows: [{ x: 0, y: -12 }, { x: 1, y: -8 }, { x: 2, y: -4 }, { x: 3, y: 0 }] },
++      context: {
++        inputLabel: 'cups sold', outputLabel: 'profit', inputUnit: 'cups', outputUnit: 'dollars', rateUnit: 'dollars per cup',
++        rateMeaning: 'profit for each cup sold', yInterceptMeaning: 'profit before any cup is sold', zeroMeaning: 'cups sold to break even',
++      },
++      requiredStages: ['generalForm', 'factoredForm'],
++      graphBounds: { xMin: -1, xMax: 6, yMin: -14, yMax: 12 },
++    },
++    courses: HIGH_SCHOOL,
++  },
++  {
++    actions: ['connectRepresentations'],
++    does: 'Chooses the equation, table and story that describe the same line.',
++    supply: '`sets`, two or more, each with an id, equation, table, context and `graphSpec`; and `targetId`, the set to find.',
++    example: {
++      prompt: 'Choose the equation, table and story that belong together.',
++      sets: [
++        { id: 'a', equation: 'y=2x+1', table: '(0,1), (1,3), (2,5)', context: 'Starts at 1 and gains 2 each step.', graphSpec: { type: 'linear', a: 2, k: 1 } },
++        { id: 'b', equation: 'y=3x-4', table: '(0,-4), (1,-1), (2,2)', context: 'Starts at -4 and gains 3 each step.', graphSpec: { type: 'linear', a: 3, k: -4 } },
++      ],
++      targetId: 'b',
++    },
++  },
++  {
++    actions: ['findRepresentationMismatch'],
++    does: 'Finds the one card that does not belong with the others.',
++    supply: 'what `connectRepresentations` needs, and `mixedSet`: the set each card comes from. Exactly one card comes from a different set.',
++    example: {
++      prompt: 'One card does not belong with the others. Which one?',
++      sets: [
++        { id: 'a', equation: 'y=2x+1', table: '(0,1), (1,3), (2,5)', context: 'Starts at 1 and gains 2 each step.', graphSpec: { type: 'linear', a: 2, k: 1 } },
++        { id: 'b', equation: 'y=3x-4', table: '(0,-4), (1,-1), (2,2)', context: 'Starts at -4 and gains 3 each step.', graphSpec: { type: 'linear', a: 3, k: -4 } },
++      ],
++      targetId: 'a',
++      mixedSet: { equationId: 'a', tableId: 'b', contextId: 'a' },
++    },
++  },
++  {
++    actions: ['interpretExpressionMeaning'],
++    does: 'Matches each part of an expression to its unit, its meaning and its job.',
++    supply: '`expressions`, each with an id, expression, unit, contextMeaning and mathRole; and `choiceBanks` that hold every one of those choices.',
++    example: {
++      prompt: 'A shop\'s profit is 15n − 45 dollars for n shirts. Say what each part means.',
++      expressions: [
++        { id: 'rate', expression: '15', unit: 'dollars per shirt', contextMeaning: 'price of one shirt', mathRole: 'slope' },
++        { id: 'start', expression: '-45', unit: 'dollars', contextMeaning: 'cost before any sale', mathRole: 'y-intercept' },
++      ],
++      choiceBanks: { units: ['dollars per shirt', 'dollars'], contextMeanings: ['price of one shirt', 'cost before any sale'], mathRoles: ['slope', 'y-intercept'] },
++    },
++  },
++  {
++    actions: ['sortIntoCategories'],
++    does: 'Sorts cards into groups you name.',
++    supply: '`items` with ids, `categories` with ids, and `validSchemes`: which items go in each category.',
++    example: {
++      prompt: 'Sort the equations.',
++      items: [{ id: 'a', label: 'y = 2x' }, { id: 'b', label: 'y = x + 5' }, { id: 'c', label: 'y = x²' }, { id: 'd', label: 'y = 3x² − 1' }],
++      categories: [{ id: 'linear', label: 'Linear' }, { id: 'quadratic', label: 'Quadratic' }],
++      validSchemes: [{ id: 's', groups: [{ categoryId: 'linear', itemIds: ['a', 'b'] }, { categoryId: 'quadratic', itemIds: ['c', 'd'] }] }],
++    },
++  },
++  {
++    actions: ['sortIntoOwnGroups'],
++    does: 'Sorts cards into groups of the student\'s own choosing.',
++    supply: '`items` with ids, and `validSchemes`: every way of grouping that is right.',
++    example: {
++      prompt: 'Sort the equations into two groups. Say how you chose.',
++      items: [{ id: 'a', label: 'y = 2x' }, { id: 'b', label: 'y = x + 5' }, { id: 'c', label: 'y = x²' }, { id: 'd', label: 'y = 3x² − 1' }],
++      validSchemes: [{ id: 'family', label: 'Kind of function', groups: [{ itemIds: ['a', 'b'] }, { itemIds: ['c', 'd'] }] }],
++    },
++  },
++
++  /* ------------------------------------------- numbers and number lines */
++  {
++    actions: ['fractionAnswer'],
++    does: 'Types a fraction in a fraction box.',
++    supply: '`answer` as a fraction.',
++    example: { prompt: 'Simplify 18/24.', answer: '3/4' },
++  },
++  {
++    actions: ['chooseNumberLine'],
++    does: 'Chooses a point on a number line.',
++    supply: '`choices`, the numbers shown, and `answer`, one of them.',
++    example: { prompt: 'Which number is 5 more than −3?', choices: [-8, -3, 2, 8], answer: 2 },
++  },
++  {
++    actions: ['writeInterval'],
++    does: 'Writes a graphed set in interval notation.',
++    supply: '`intervals`, each with min, max, minClosed and maxClosed. Use null for an end that goes on forever.',
++    example: { prompt: 'Write −3 < x ≤ 5 in interval notation.', inequalityText: '-3 < x <= 5', intervals: [{ min: -3, max: 5, minClosed: false, maxClosed: true }] },
++    courses: ALGEBRA_2,
++  },
++
++  /* ------------------------------------------------ equations and systems */
++  {
++    actions: ['solveLiteral'],
++    does: 'Solves a formula for one of its letters.',
++    supply: '`equation`, `solveFor` and `answer`.',
++    example: { prompt: 'Solve A = lw for w.', equation: 'A = l*w', solveFor: 'w', answer: 'A/l' },
++  },
++  {
++    actions: ['solveSystem'],
++    does: 'Solves a system by algebra, and checks the solution.',
++    supply: '`equations`, `variables`, and `method`: "substitution" or "elimination".',
++    example: { prompt: 'Solve the system by elimination.', equations: ['x + 2y = 8', '3x - 2y = 0'], variables: ['x', 'y'], method: 'elimination' },
++    courses: HIGH_SCHOOL,
++  },
++  {
++    actions: ['graphSystem'],
++    does: 'Finds where two graphed lines meet, or says that they never meet or are the same line.',
++    supply: '`system` with m1, b1, m2 and b2.',
++    example: { prompt: 'Where do y = 3x − 2 and y = −x + 6 meet?', system: { m1: 3, b1: -2, m2: -1, b2: 6 } },
++    courses: HIGH_SCHOOL,
++  },
++  {
++    actions: ['solveInequalitySystem'],
++    does: 'Tests a point in a system of inequalities, and finds a point that works.',
++    supply: '`inequalities`, each with m, b and relation; and `testPoint`.',
++    example: { prompt: 'Is (0, 3) a solution? Then give a point that is one.', inequalities: [{ m: 1, b: 2, relation: '>=' }, { m: -2, b: 5, relation: '<' }], testPoint: { x: 0, y: 3 } },
++    courses: HIGH_SCHOOL,
++  },
++  {
++    actions: ['rowReduce'],
++    does: 'Solves a system from its augmented matrix.',
++    supply: '`matrix` with a11, a12, b1, a21, a22 and b2.',
++    example: { prompt: 'Solve the system that this matrix stands for.', matrix: { a11: 1, a12: 2, b1: 8, a21: 3, a22: -2, b2: 0 } },
++    courses: ALGEBRA_2,
++  },
++
++  /* -------------------------------------------------------- polynomials */
++  {
++    actions: ['factorPolynomial'],
++    does: 'Factors x² + bx + c.',
++    supply: '`coefficients`, highest power first. The first is 1, and it factors over the whole numbers.',
++    example: { prompt: 'Factor x² + 7x + 12.', coefficients: [1, 7, 12] },
++    courses: HIGH_SCHOOL,
++  },
++  {
++    actions: ['multiplyPolynomials'],
++    does: 'Multiplies two binomials with an area model.',
++    supply: '`leftBinomial` and `rightBinomial`, highest power first.',
++    example: { prompt: 'Multiply (2x + 3)(x − 5).', leftBinomial: [2, 3], rightBinomial: [1, -5] },
++    courses: HIGH_SCHOOL,
++  },
++  {
++    actions: ['addSubtractPolynomials'],
++    does: 'Adds or subtracts two polynomials.',
++    supply: '`operation` ("add" or "subtract"), `firstPolynomial` and `secondPolynomial`.',
++    example: { prompt: 'Subtract (x² − 4x + 9) from (3x² + 2x − 5).', operation: 'subtract', firstPolynomial: '3x^2+2x-5', secondPolynomial: 'x^2-4x+9' },
++    courses: HIGH_SCHOOL,
++  },
++  {
++    actions: ['dividePolynomial'],
++    does: 'Divides a polynomial and states the quotient and the remainder.',
++    supply: '`dividend` and `divisor`, coefficients with the highest power first. Write 0 for a missing power.',
++    example: { prompt: 'Divide x² + 5x + 7 by x + 2.', dividend: [1, 5, 7], divisor: [1, 2] },
++    courses: HIGH_SCHOOL,
++  },
++  {
++    actions: ['longDivision'],
++    does: 'Divides polynomials by long division, showing each step.',
++    supply: '`dividend` and `divisor`, written as polynomials.',
++    example: { prompt: 'Use long division: (x² + 5x + 7) ÷ (x + 2).', dividend: 'x^2+5x+7', divisor: 'x+2' },
++    courses: HIGH_SCHOOL,
++  },
++
++  /* ---------------------------------------------------------- sequences */
++  {
++    actions: ['analyzeSequence', 'findSequenceTerm'],
++    does: 'Says what kind of sequence it is, finds the change, and finds a later term.',
++    supply: '`sequence` with kind and first, and difference (arithmetic) or ratio (geometric); and `targetN`, the term to find.',
++    example: { prompt: 'For 5, 8, 11, …, name the kind of sequence, its change, and the 10th term.', sequence: { kind: 'arithmetic', first: 5, difference: 3 }, targetN: 10 },
++    courses: HIGH_SCHOOL,
++  },
++  {
++    actions: ['findMissingTerm'],
++    does: 'Finds a term left blank in a sequence.',
++    supply: '`sequence`, and `missingIndex`: the place of the blank, counting from 1.',
++    example: { prompt: 'Find the missing term: 5, 8, 11, ▢, 17.', sequence: { kind: 'arithmetic', first: 5, difference: 3 }, missingIndex: 4 },
++  },
++  {
++    actions: ['writeExplicit', 'writeRecursive'],
++    does: 'Writes a rule for a sequence.',
++    supply: '`sequence`. Either name alone asks for both rules, the explicit and the recursive.',
++    example: { prompt: 'Write a rule for 4, 11, 18, ….', sequence: { kind: 'arithmetic', first: 4, difference: 7 } },
++    courses: HIGH_SCHOOL,
++  },
++  {
++    actions: ['buildSequenceTable', 'plotSequence'],
++    does: 'Fills in a table of terms, or plots the terms.',
++    supply: '`sequence`. Name one action or both.',
++    example: { prompt: 'Show the first terms of the sequence that starts at 2 and adds 3.', sequence: { kind: 'arithmetic', first: 2, difference: 3 } },
++    courses: HIGH_SCHOOL,
++  },
++  {
++    actions: ['compareSequences'],
++    does: 'Says which of two sequences is greater at one term, and by how much.',
++    supply: '`left` and `right`, each a sequence; and `compareN`, the term to compare.',
++    example: { prompt: 'At the 5th term, which sequence is greater, and by how much?', left: { kind: 'arithmetic', first: 5, difference: 6 }, right: { kind: 'geometric', first: 2, ratio: 3 }, compareN: 5 },
++    courses: HIGH_SCHOOL,
++  },
++  {
++    actions: ['partialSum'],
++    does: 'Adds the first terms of a sequence.',
++    supply: '`sequence`, and `sumN`: how many terms.',
++    example: { prompt: 'Find the sum of the first 8 terms of 5, 8, 11, ….', sequence: { kind: 'arithmetic', first: 5, difference: 3 }, sumN: 8 },
++    courses: ALGEBRA_2,
++  },
++
++  /* --------------------------------------------------------------- data */
++  {
++    actions: ['analyzeData'],
++    does: 'Describes the trend in a scatterplot and fits a line.',
++    supply: '`data.points`, at least five.',
++    example: { prompt: 'Describe the trend. Then find the line of best fit.', data: { points: [[1, 5], [2, 9], [3, 12], [4, 17], [5, 20]] } },
++    courses: ['grade8', ...HIGH_SCHOOL],
++  },
++  {
++    actions: ['fitDataModel'],
++    does: 'Fits a line to data.',
++    supply: '`data.points`, at least five.',
++    example: { prompt: 'Find the line of best fit.', data: { points: [[1, 5], [2, 9], [3, 12], [4, 17], [5, 20]] } },
++    courses: ['grade8', ...HIGH_SCHOOL],
++  },
++  {
++    actions: ['predictFromModel'],
++    does: 'Uses a line of best fit to predict a value, and says whether the value is inside the data.',
++    supply: '`data.points`, and `data.predictionX`.',
++    example: { prompt: 'Predict y when x = 8. Is x = 8 inside the data?', data: { points: [[1, 5], [2, 9], [3, 12], [4, 17], [5, 20]], predictionX: 8 } },
++    courses: ['grade8', ...HIGH_SCHOOL],
++  },
++  {
++    actions: ['calculateCorrelation'],
++    does: 'Enters data in a table, runs a regression, and reads r.',
++    supply: '`data.points`, at least four.',
++    example: { prompt: 'Find r. Then describe the trend.', data: { points: [[1, 9], [2, 7], [3, 6], [4, 2]] } },
++    courses: HIGH_SCHOOL,
++  },
++
++  /* ---------------------------------------------- Algebra II and Honors */
++  {
++    actions: ['findInverse'],
++    does: 'Finds the inverse of a function.',
++    supply: '`function`. Write a line as ax + k, with `a` and `k` and no `h`.',
++    example: { prompt: 'Find the inverse of f(x) = 3x − 7.', function: { family: 'linear', a: 3, k: -7 } },
++    courses: ALGEBRA_2,
++  },
++  {
++    actions: ['composeFunctions'],
++    does: 'Finds f(g(x)) and g(f(x)) at one number.',
++    supply: '`f` and `g`, and the number `x`. Write a line as ax + k, with `a` and `k` and no `h`.',
++    example: { prompt: 'Let f(x) = 2x + 5 and g(x) = 3x − 4. Find f(g(6)) and g(f(6)).', f: { family: 'linear', a: 2, k: 5 }, g: { family: 'linear', a: 3, k: -4 }, x: 6 },
++    courses: ALGEBRA_2,
++  },
++  {
++    actions: ['operateOnFunctions'],
++    does: 'Adds, subtracts, multiplies, divides or composes two functions, and writes the result as an expression.',
++    supply: '`f` and `g`; and `operations`, any of "sum", "difference", "product", "quotient" and "composition".',
++    example: { prompt: 'Let f(x) = 2x + 5 and g(x) = 3x − 4. Find f + g and f − g.', f: { family: 'linear', a: 2, h: 0, k: 5 }, g: { family: 'linear', a: 3, h: 0, k: -4 }, operations: ['sum', 'difference'] },
++    courses: ALGEBRA_2,
++  },
++  {
++    actions: ['analyzeParabolaGeometry'],
++    does: 'Finds the focus, directrix and latus rectum of a parabola.',
++    supply: '`parabola` with h, k and p.',
++    example: { prompt: 'Find the focus, the directrix and the length of the latus rectum of (x − 2)² = 8(y − 3).', parabola: { h: 2, k: 3, p: 2 } },
++    courses: ALGEBRA_2,
++  },
++  {
++    actions: ['solveInequality'],
++    does: 'Solves a polynomial inequality with a sign chart.',
++    supply: '`factors`, each with a root and a multiplicity; and `relation`.',
++    example: { prompt: 'Solve (x + 4)(x − 5) < 0.', factors: [{ root: -4, multiplicity: 1 }, { root: 5, multiplicity: 1 }], relation: '<' },
++    courses: ALGEBRA_2,
++  },
++  {
++    actions: ['solveRadicalEquation'],
++    does: 'Solves a square-root equation and rejects any false solution.',
++    supply: '`radicalEquation` with `radicand` and `rhs`, each as m and b for mx + b.',
++    example: { prompt: 'Solve √(2x + 7) = x + 2.', radicalEquation: { radicand: { m: 2, b: 7 }, rhs: { m: 1, b: 2 } } },
++    courses: ALGEBRA_2,
++  },
++  {
++    actions: ['complexOperations'],
++    does: 'Adds, subtracts or multiplies two complex numbers.',
++    supply: '`complex` with z, w and operation ("add", "subtract" or "multiply").',
++    example: { prompt: 'Multiply (4 + 5i)(2 − 3i).', complex: { z: { re: 4, im: 5 }, w: { re: 2, im: -3 }, operation: 'multiply' } },
++    courses: ALGEBRA_2,
++  },
++  {
++    actions: ['analyzeComplex'],
++    does: 'Finds the magnitude and the conjugate of a complex number.',
++    supply: '`complex` with z.',
++    example: { prompt: 'Find the magnitude and the conjugate of 6 + 8i.', complex: { z: { re: 6, im: 8 } } },
++    courses: ALGEBRA_2,
++  },
++  {
++    actions: ['exponentialLogBridge'],
++    does: 'Writes one fact in exponential form and in logarithmic form.',
++    supply: '`base` and `exponent`.',
++    example: { prompt: 'Write 5² = 25 in logarithmic form, and check the exponential form.', base: 5, exponent: 2 },
++    courses: ALGEBRA_2,
++  },
++  {
++    actions: ['solveExponential'],
++    does: 'Solves base^(mx + c) = rhs.',
++    supply: '`equation` as numbers: base, m, c and rhs. Choose an rhs that is a power of the base.',
++    example: { prompt: 'Solve 3^(x + 2) = 81.', equation: { base: 3, m: 1, c: 2, rhs: 81 } },
++    courses: ALGEBRA_2,
++  },
++  {
++    actions: ['solveLogarithmic'],
++    does: 'Solves log_base(mx + c) = result.',
++    supply: '`equation` as numbers: base, m, c and result.',
++    example: { prompt: 'Solve log₂(3x + 2) = 5.', equation: { base: 2, m: 3, c: 2, result: 5 } },
++    courses: ALGEBRA_2,
++  },
++  {
++    actions: ['modelingLab'],
++    does: 'Changes the settings of a model, watches what happens, and writes a conclusion.',
++    supply: '`labDefinition` with a scenario and `parameters`, each with an id, label, min, max and step.',
++    example: { prompt: 'Change the rate. What happens to the savings?', labDefinition: { scenario: 'Savings grow each year.', parameters: [{ id: 'rate', label: 'Yearly rate (%)', min: 1, max: 9, step: 1 }] } },
++    courses: HIGH_SCHOOL,
++  },
++]);
+diff --git a/src/platform/contract/authoringContract.js b/src/platform/contract/authoringContract.js
+index d6c7877ec..c66ccb2a0 100644
+--- a/src/platform/contract/authoringContract.js
++++ b/src/platform/contract/authoringContract.js
+@@ -15,6 +15,7 @@ import { getSkillCrosswalk } from '../ccmr/assessmentCrosswalk.js';
+ import { QUESTION_TYPE_CATALOG, REPRESENTATIONS } from './questionTypeCatalog.js';
+ import { TYPES_THAT_RENDER_A_TABLE } from './semanticValidation.js';
+ import { AUTHORING_INTENT_V5_ACTIONS } from './authoringIntentV5.js';
++import { ACTION_CARDS, AUTHORING_CARDS } from './authoringCards.js';
+ import { allRegisteredQuestionFamilies } from '../../../functions/shared/questionFamilyRegistry.mjs';
+ import { LIVE_CHALLENGE_SECTION, liveChallengeSectionLines } from './liveChallengeContract.js';
+ import { ANALYSIS_NOTATIONS, NOTATION_ANALYSIS_KINDS, POINT_FEATURES } from '../../analysisRequestCatalog.js';
+@@ -541,11 +542,33 @@ const guidanceSections = () => [
+ export const AUTHORING_INTENT_SCHEMA_VERSION = 5;
+ export const AUTHORING_INTENT_SCHEMA_NAME = 'MathMaster Assignment V5';
+ 
++/** The section that explains every action, built from authoringCards.js. Only with the cards on. */
++export const ACTION_CARDS_SECTION = 'How to write each action';
++
++const cardsFor = (courseId) => ACTION_CARDS.filter((card) => !courseId || !card.courses || card.courses.includes(courseId));
++
++/** Every action an AI may name for this course: the sheet's own list, the ones only a card names, and none whose card is for another course. */
++const actionsWithCards = (courseId) => {
++  const suited = new Set(cardsFor(courseId).flatMap((card) => card.actions));
++  const carded = new Set(ACTION_CARDS.flatMap((card) => card.actions));
++  return [...new Set([...AUTHORING_INTENT_V5_ACTIONS, ...suited])].filter((action) => suited.has(action) || !carded.has(action));
++};
++
++const actionCardLines = (courseId) => [
++  `## ${ACTION_CARDS_SECTION}`,
++  'Each example is a real question that MathMaster builds and marks correctly. Copy its fields, not its numbers. Add `primaryStandard`, `dok` and `difficultyBand` to every question.',
++  ...cardsFor(courseId).map((card) => [
++    `- ${card.actions.map((action) => `\`${action}\``).join(', ')}: ${card.does} Supply: ${card.supply}`,
++    `  \`${JSON.stringify({ studentActions: [...(card.with || []), card.actions[0]], ...card.example })}\``,
++  ].join('\n')),
++  '',
++];
++
+ /**
+  * Canonical teacher-facing Assignment V5 contract. Outside AIs author
+  * mathematical intent; MathMaster chooses renderer implementation details.
+  */
+-export const buildAuthoringContract = ({ generatedAt = new Date(), courseId = null, includeLiveChallenge = false } = {}) => [
++export const buildAuthoringContract = ({ generatedAt = new Date(), courseId = null, includeLiveChallenge = false, cards = AUTHORING_CARDS } = {}) => [
+   `# ${AUTHORING_INTENT_SCHEMA_NAME}`,
+   `Generated from MathMaster on ${generatedAt.toISOString().slice(0, 10)}.`,
+   '',
+@@ -680,8 +703,9 @@ export const buildAuthoringContract = ({ generatedAt = new Date(), courseId = nu
+   '- `"presentation": "staar"` gives one item the STAAR look; a STAAR-mode screen switches every item at once.',
+   '',
+   '## Common studentActions',
+-  AUTHORING_INTENT_V5_ACTIONS.join(', '),
++  (cards ? actionsWithCards(courseId) : AUTHORING_INTENT_V5_ACTIONS).join(', '),
+   '',
++  ...(cards ? actionCardLines(courseId) : []),
+   '## Supports and adaptive differentiation',
+   '- Never embed a studentId, IEP/504/EB profile, accommodation list, modification, or student-specific support setting in Assignment V5 or in a question. supportPolicy must inherit entitlements from the server-side student profile resolver.',
+   '- Standard Assignment V5 content keeps supportPolicy.modificationsAllowed false. A curriculum modification changes WHAT is taught and belongs in the separate modified-curriculum evidence/reporting path; accommodations only change access.',
+diff --git a/tests/platform/authoringCards.test.mjs b/tests/platform/authoringCards.test.mjs
+new file mode 100644
+index 000000000..c71552ecf
+--- /dev/null
++++ b/tests/platform/authoringCards.test.mjs
+@@ -0,0 +1,173 @@
++// THE CARDS THAT TELL AN AI HOW TO WRITE EACH ACTION (slice A3 of docs/plans/2026-12-22-built-in-ai-design.md).
++//
++// A card is a promise: write this, and MathMaster builds it and marks it. So every example here goes through the real
++// import, once for each action on its card, and a right and a wrong answer go through the real marking. The right answers
++// are worked out by hand in fixtures/authoringCardWork.mjs. With AUTHORING_CARDS off, the AI's instructions do not change.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
++import { ACTION_CARDS, AUTHORING_CARDS } from '../../src/platform/contract/authoringCards.js';
++import { ACTION_CARDS_SECTION, CONTRACT_SLICES, authoringContractSections, buildAuthoringContract, buildContractSlice } from '../../src/platform/contract/authoringContract.js';
++import { AUTHORING_INTENT_V5_ACTIONS } from '../../src/platform/contract/authoringIntentV5.js';
++import { buildAssignmentV5PreflightModel } from '../../src/platform/preflight/assignmentV5PreflightModel.js';
++import { deliveredQuestionForGrading } from '../../functions/shared/serverGrading/deliveredQuestion.mjs';
++import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import { buildToolResponse } from '../../functions/shared/serverGrading/toolResponseContract.mjs';
++import { CARD_WORK, MARKED_WRONGLY_TODAY } from './fixtures/authoringCardWork.mjs';
++import { ACTIONS_NOT_LISTED, ACTIONS_ONLY_LISTED } from './fixtures/authoringSheetGaps.mjs';
++
++const COURSES = ['grade6', 'grade7', 'grade8', 'algebra1', 'algebra2'];
++const STANDARD = { grade6: '6.4B', grade7: '7.4A', grade8: '8.4B', algebra1: 'A.3C', algebra2: 'A2.7E' };
++const DAY = new Date(0);
++const sheet = (courseId, cards) => buildAuthoringContract({ courseId, generatedAt: DAY, cards });
++const everyAction = ACTION_CARDS.flatMap((card) => card.actions.map((action) => ({ card, action })));
++
++const build = (card, action, example = card.example, courseId = (card.courses || COURSES).at(-1)) => {
++  const parsed = parseAssignmentBlueprintText(JSON.stringify({
++    schemaVersion: 5,
++    assignment: { title: 'Cards', courseId, instructionalPurpose: 'lesson', gradingPurpose: 'classwork' },
++    sections: [{ role: 'classwork', title: 'Classwork', questions: [{
++      primaryStandard: STANDARD[courseId], dok: 2, difficultyBand: 2, studentActions: [...(card.with || []), action], ...example,
++    }] }],
++  }));
++  return { parsed, question: deliveredQuestionForGrading(parsed.questions[0]) };
++};
++
++const responseFor = (question, work) => {
++  if (work.tool) return buildToolResponse({ question, toolId: question.type === 'graphAnalysis' ? 'graphWorkspace' : question.type, contractVersion: 1, work: work.tool });
++  if (work.steps) return buildToolResponse({ question, toolId: 'composedWorkflow', contractVersion: 1, work: { responses: work.steps } });
++  if (work.fields) return { kind: 'fields', fields: Object.entries(work.fields).map(([id, value]) => ({ id, value })) };
++  return { value: work.value };
++};
++const mark = (question, work) => {
++  const { graded, isCorrect, reason } = gradeServerResponse({ question, response: responseFor(question, work) });
++  return { graded, isCorrect, reason: reason || null };
++};
++
++test('every action the instructions only list, or leave out, has a card; and no action has two', () => {
++  const carded = everyAction.map(({ action }) => action);
++  assert.deepEqual(carded.filter((action, index) => carded.indexOf(action) !== index), [], 'one card for each action');
++  assert.deepEqual([...carded].sort(), [...ACTIONS_ONLY_LISTED, ...ACTIONS_NOT_LISTED.TO_SAY].sort());
++  assert.deepEqual(Object.keys(CARD_WORK).sort(), [...carded].sort(), 'and student work for each');
++});
++
++test('every example is a real question: the import and Pre-Flight have nothing against it, in every course it suits', () => {
++  for (const { card, action } of everyAction) {
++    for (const courseId of card.courses || COURSES) {
++      const { parsed } = build(card, action, card.example, courseId);
++      const preflight = buildAssignmentV5PreflightModel(parsed.assignmentV5, { isNewAssignment: true });
++      const said = [...(parsed.errors || []), ...(preflight.errors || [])].map((entry) => entry?.message || entry);
++      assert.deepEqual(said, [], `${action} in ${courseId}`);
++    }
++  }
++});
++
++test('MathMaster marks a right answer right and a wrong answer wrong', () => {
++  for (const { card, action } of everyAction) {
++    const work = CARD_WORK[action];
++    const { question } = build(card, action);
++    if (work.onDevice) {
++      assert.match(mark(question, { value: '1' }).reason, /^not-server-gradable:/, `${action} is still marked elsewhere: ${work.onDevice}`);
++      continue;
++    }
++    const right = mark(question, work.right);
++    const wrong = mark(question, work.wrong);
++    if (MARKED_WRONGLY_TODAY[action]) {
++      assert.notEqual(right.isCorrect, true, `${action} is marked correctly now: take it out of MARKED_WRONGLY_TODAY`);
++      continue;
++    }
++    assert.deepEqual(right, { graded: true, isCorrect: true, reason: null }, `${action}, the right answer`);
++    assert.equal(wrong.graded, true, `${action}, the wrong answer is marked`);
++    assert.equal(wrong.isCorrect, false, `${action}, the wrong answer`);
++  }
++});
++
++/** Every number inside the example's mathematics, with a copy of the example in which only that number is one more. */
++const oneNumberChanged = (example) => {
++  const found = [];
++  const walk = (value, path) => {
++    if (typeof value === 'number') found.push(path);
++    else if (value && typeof value === 'object') Object.entries(value).forEach(([key, inner]) => walk(inner, [...path, key]));
++  };
++  walk(example, []);
++  return found.map((path) => {
++    const copy = structuredClone(example);
++    const holder = path.slice(0, -1).reduce((at, key) => at[key], copy);
++    holder[path.at(-1)] += 1;
++    return { path: path.join('.'), copy };
++  });
++};
++
++test('no number in an example is dropped on the way in: change one, and the question changes', () => {
++  for (const card of ACTION_CARDS) {
++    const before = card.actions.map((action) => JSON.stringify(build(card, action).question));
++    for (const { path, copy } of oneNumberChanged(card.example)) {
++      const changes = card.actions.some((action, index) => {
++        try { return JSON.stringify(build(card, action, copy).question) !== before[index]; } catch { return true; } // Refused: it was read.
++      });
++      assert.ok(changes, `${card.actions[0]}: the import does nothing with ${path}`);
++    }
++  }
++});
++
++test('with the switch off, the instructions have no cards', () => {
++  assert.equal(AUTHORING_CARDS, false);
++  for (const courseId of [null, ...COURSES]) {
++    const off = buildAuthoringContract({ courseId, generatedAt: DAY });
++    assert.equal(off, sheet(courseId, false));
++    assert.doesNotMatch(off, new RegExp(ACTION_CARDS_SECTION));
++    assert.ok(off.includes(`## Common studentActions\n${AUTHORING_INTENT_V5_ACTIONS.join(', ')}\n\n## Supports`), 'the list is the compiler\'s own, whole');
++  }
++  assert.ok(!authoringContractSections().includes(ACTION_CARDS_SECTION));
++});
++
++test('with the switch on, only the cards and the list of names are different', () => {
++  for (const courseId of [null, ...COURSES]) {
++    const on = sheet(courseId, true);
++    const [head, rest] = on.split(`## ${ACTION_CARDS_SECTION}\n`);
++    const tail = rest.slice(rest.indexOf('\n## ') + 1);
++    const names = head.slice(head.indexOf('## Common studentActions\n') + '## Common studentActions\n'.length).trim();
++    assert.equal(head.replace(names, AUTHORING_INTENT_V5_ACTIONS.join(', ')) + tail, sheet(courseId, false), String(courseId));
++  }
++});
++
++test('a course is told only about the actions that suit it, and every action it is told about is explained', () => {
++  for (const courseId of COURSES) {
++    const on = sheet(courseId, true);
++    const names = on.split('## Common studentActions\n')[1].split('\n')[0].split(', ');
++    const section = on.split(`## ${ACTION_CARDS_SECTION}\n`)[1].split('\n## ')[0];
++    for (const { card, action } of everyAction) {
++      const suits = !card.courses || card.courses.includes(courseId);
++      assert.equal(names.includes(action), suits, `${action} in ${courseId}`);
++      assert.equal(section.includes(`\`${action}\``), suits, `${action} in ${courseId}`);
++    }
++    const elsewhere = on.replace(names.join(', '), '');
++    assert.deepEqual(names.filter((name) => !new RegExp(`\\b${name}\\b`).test(elsewhere)), [], `${courseId}: named and never explained`);
++  }
++});
++
++test('the instructions stay small enough to paste', () => {
++  // Letters in the longest sheet, with room for a few more cards. Past this, split the cards instead of raising the number.
++  for (const [courseId, most] of [['grade6', 125_000], ['grade7', 125_000], ['grade8', 125_000], ['algebra1', 130_000], ['algebra2', 130_000]]) {
++    const { length } = sheet(courseId, true);
++    assert.ok(length <= most, `${courseId}: ${length} letters, and the most is ${most}`);
++  }
++});
++
++test('a request to repair one question does not carry the cards', () => {
++  for (const sections of Object.values(CONTRACT_SLICES)) {
++    assert.ok(!sections.includes(ACTION_CARDS_SECTION));
++    assert.doesNotMatch(buildContractSlice({ sections, courseId: 'algebra1' }), new RegExp(ACTION_CARDS_SECTION));
++  }
++});
++
++test('the words on the cards are short', () => {
++  for (const card of ACTION_CARDS) {
++    for (const text of [card.does, card.example.prompt]) {
++      for (const sentence of text.split(/(?<=[.?!])\s+/)) {
++        assert.ok(sentence.split(/\s+/).length <= 20, `${card.actions[0]}: "${sentence}"`);
++      }
++    }
++  }
++});
+diff --git a/tests/platform/authoringSheetAlarms.test.mjs b/tests/platform/authoringSheetAlarms.test.mjs
+index 97a1fb815..2e7cdd141 100644
+--- a/tests/platform/authoringSheetAlarms.test.mjs
++++ b/tests/platform/authoringSheetAlarms.test.mjs
+@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
+ import { readFileSync, readdirSync } from 'node:fs';
+ 
+ import { buildAuthoringContract } from '../../src/platform/contract/authoringContract.js';
+-import { AUTHORING_INTENT_V5_ACTIONS } from '../../src/platform/contract/authoringIntentV5Core.js';
++import { AUTHORING_INTENT_V5_ACTIONS } from '../../src/platform/contract/authoringIntentV5.js';
+ import { ACTIVITY_ROLES } from '../../functions/shared/activityPolicies.mjs';
+ import { NO_CALCULATOR_COURSES } from '../../functions/shared/courseCalculatorRule.mjs';
+ import { executableSource } from './helpers/sourceContract.mjs';
+diff --git a/tests/platform/fixtures/authoringCardWork.mjs b/tests/platform/fixtures/authoringCardWork.mjs
+new file mode 100644
+index 000000000..aa9110a3f
+--- /dev/null
++++ b/tests/platform/fixtures/authoringCardWork.mjs
+@@ -0,0 +1,144 @@
++/*
++ * WHAT A STUDENT WOULD HAND IN FOR EACH CARD'S EXAMPLE (src/platform/contract/authoringCards.js): once right, once wrong.
++ *
++ * `right` is worked out by hand from the example, never read from the question's own key. The key and the grader agreeing
++ * with each other would prove nothing; this proves that the mathematics on the card is true and that the platform marks it so.
++ * Work is written in the shape the student's screen hands in (functions/shared/serverGrading/toolResponseContract.mjs).
++ *
++ *   tool       the work of a tool
++ *   steps      the answers to a question asked one step at a time, by step id
++ *   fields     the answers of a question with answer boxes, by box id
++ *   value      one typed answer
++ *   onDevice   the server does not mark this kind of question; the student's device does. The reason is given.
++ */
++const graph = (id, right, wrong) => ({ right: { tool: { analysis: { answers: { [id]: right } } } }, wrong: { tool: { analysis: { answers: { [id]: wrong } } } } });
++const points = (id, right, wrong) => ({ right: { tool: { analysis: { selections: { [id]: right } } } }, wrong: { tool: { analysis: { selections: { [id]: wrong } } } } });
++const tool = (right, wrong) => ({ right: { tool: right }, wrong: { tool: { ...right, ...wrong } } });
++const steps = (right, wrong) => ({ right: { steps: right }, wrong: { steps: { ...right, ...wrong } } });
++const figures = (assignments) => ({ __mathmasterWorkflowArtifact: 'figureMatch', assignments, isComplete: true });
++const onDevice = (reason) => ({ onDevice: reason });
++
++export const CARD_WORK = Object.freeze({
++  // f(x) = (x − 1)² − 4: vertex (1, −4), zeros −1 and 3, opens up.
++  analyzeDomain: graph('domain', '(-\\infty, \\infty)', '(1, \\infty)'),
++  analyzeRange: graph('range', '[-4, \\infty)', '(-\\infty, -4]'),
++  analyzeIncreasing: graph('increasing', '(1, \\infty)', '(-\\infty, 1)'),
++  analyzeDecreasing: graph('decreasing', '(-\\infty, 1)', '(1, \\infty)'),
++  analyzeConstant: graph('constant', 'none', '(1, \\infty)'),
++  analyzePositive: graph('positive', '(-\\infty, -1) \\cup (3, \\infty)', '(-1, 3)'),
++  analyzeNegative: graph('negative', '(-1, 3)', '(-\\infty, -1) \\cup (3, \\infty)'),
++  findXIntercepts: points('x-intercepts', [[-1, 0], [3, 0]], [[1, 0], [3, 0]]),
++  stateDomain: steps({ domain: 'all real numbers' }, { domain: 'x > 1' }),
++  stateRange: steps({ range: 'y ≥ -4' }, { range: 'y ≤ -4' }),
++  findZeros: steps({ xInterceptExists: 'Yes', zeros: '{-1, 3}' }, { zeros: '{1, -4}' }),
++  findAxisOfSymmetry: steps({ axisOfSymmetry: 'x = 1' }, { axisOfSymmetry: 'x = -4' }),
++  findAsymptote: steps({ asymptote: 'y = -4' }, { asymptote: 'y = 4' }),
++  investigateFunction: tool({ anchorX: '-2', anchorY: '5' }, { anchorX: '2' }),
++  analyzeTransformations: tool({ a: '3', h: '4', k: '2' }, { h: '-4' }),
++  constructLine: tool({ points: [[0, -3], [2, 1]] }, { points: [[0, 3], [2, 1]] }),
++  compareGraphs: tool({ responses: [{ fieldId: 'falls', text: 'Graph 2' }] }, { responses: [{ fieldId: 'falls', text: 'Graph 1' }] }),
++  matchGraphsToStories: tool({ matches: [{ scenarioId: 's1', graphId: 'g2' }, { scenarioId: 's2', graphId: 'g1' }] }, { matches: [{ scenarioId: 's1', graphId: 'g1' }, { scenarioId: 's2', graphId: 'g2' }] }),
++  matchFigures: steps({ sort: figures({ a: 'up', b: 'down' }) }, { sort: figures({ a: 'down', b: 'up' }) }),
++  writeGraphStory: tool({
++    scenario: 'A plant is 1 inch tall. It grows 2 inches each week.', independent: 'Weeks', dependent: 'Height',
++    xLabel: 'Time', xUnit: 'weeks', yLabel: 'Height', yUnit: 'inches', explanation: 'The line starts at 1 and goes up 2 for each week.',
++  }, { explanation: '' }),
++  interpretPointInContext: tool({ xQuantityId: 'x', xValue: '3', xUnit: 'miles', yQuantityId: 'y', yValue: '11', yUnit: 'dollars' }, { yValue: '3' }),
++  configureAxes: tool({ independentId: 'miles', dependentId: 'cost', xLabel: 'Distance', xUnit: 'miles', yLabel: 'Cost', yUnit: 'dollars', xStep: '1', yStep: '5' }, { xLabel: 'Cost' }),
++
++  // 2 goes to both 6 and 9.
++  classifyFunction: tool({ isFunction: 'no-input-repeat' }, { isFunction: 'yes-definition' }),
++  readTable: { right: { fields: { pay: '24' } }, wrong: { fields: { pay: '12' } } },
++  stateOrderedPair: { right: { value: '(-3, 7)' }, wrong: { value: '(7, -3)' } },
++  // Up 3 for each 1.
++  proveConstantRate: tool({ intervals: [{ i: 0, j: 1, dx: '1', dy: '3', rate: '3' }, { i: 1, j: 2, dx: '1', dy: '3', rate: '3' }, { i: 0, j: 3, dx: '3', dy: '9', rate: '3' }], classification: 'linear' }, { classification: 'nonlinear' }),
++  // Up 4 for each cup from −12, and 0 at 3 cups.
++  connectLinearRepresentations: tool({ generalForm: { m: '4', b: '-12', equation: 'y = 4x - 12' }, factoredForm: { a: '4', c: '3', equation: 'y = 4(x - 3)' } }, { factoredForm: { a: '4', c: '-3', equation: 'y = 4(x + 3)' } }),
++  connectRepresentations: tool({ equation: 'b', table: 'b', context: 'b' }, { table: 'a' }),
++  findRepresentationMismatch: tool({ mismatchKind: 'table' }, { mismatchKind: 'equation' }),
++  interpretExpressionMeaning: tool({ selections: [
++    { id: 'rate', unit: 'dollars per shirt', contextMeaning: 'price of one shirt', mathRole: 'slope' },
++    { id: 'start', unit: 'dollars', contextMeaning: 'cost before any sale', mathRole: 'y-intercept' },
++  ] }, { selections: [
++    { id: 'rate', unit: 'dollars', contextMeaning: 'price of one shirt', mathRole: 'slope' },
++    { id: 'start', unit: 'dollars', contextMeaning: 'cost before any sale', mathRole: 'y-intercept' },
++  ] }),
++  sortIntoCategories: tool({ groups: [{ id: 'linear', categoryId: 'linear', itemIds: ['a', 'b'] }, { id: 'quadratic', categoryId: 'quadratic', itemIds: ['c', 'd'] }] }, { groups: [{ id: 'linear', categoryId: 'linear', itemIds: ['a', 'c'] }, { id: 'quadratic', categoryId: 'quadratic', itemIds: ['b', 'd'] }] }),
++  sortIntoOwnGroups: tool({ groups: [{ id: '1', name: 'Lines', rationale: 'The power of x is 1.', itemIds: ['a', 'b'] }, { id: '2', name: 'Parabolas', rationale: 'The power of x is 2.', itemIds: ['c', 'd'] }] }, { groups: [{ id: '1', name: 'Lines', rationale: 'The power of x is 1.', itemIds: ['a', 'c'] }, { id: '2', name: 'Parabolas', rationale: 'The power of x is 2.', itemIds: ['b', 'd'] }] }),
++
++  fractionAnswer: onDevice('The device marks a fraction box. The server keeps the mark it is sent.'),
++  chooseNumberLine: onDevice('The device marks a chosen point. The server keeps the mark it is sent.'),
++  writeInterval: tool({ notation: '(-3, 5]' }, { notation: '[-3, 5)' }),
++
++  solveLiteral: { right: { value: 'A/l' }, wrong: { value: 'A - l' } },
++  // x = 2 and y = 3: 2 + 6 = 8, and 6 − 6 = 0.
++  solveSystem: tool({ values: { x: 2, y: 3 }, verification: { E1: { left: '8', right: '8' }, E2: { left: '0', right: '0' } } }, { values: { x: 3, y: 2 } }),
++  graphSystem: tool({ classification: 'one', x: '2', y: '4' }, { y: '-4' }),
++  // 3 ≥ 0 + 2 and 3 < 5.
++  solveInequalitySystem: tool({ testChoice: 'yes', candidate: { x: -1, y: 4 } }, { testChoice: 'no' }),
++  rowReduce: tool({ classification: 'one', x: '2', y: '3' }, { x: '3' }),
++
++  factorPolynomial: tool({ p: '3', q: '4' }, { q: '-4' }),
++  // (2x + 3)(x − 5) = 2x² − 10x + 3x − 15.
++  multiplyPolynomials: tool({ cells: ['2', '-10', '3', '-15'], expanded: '2, -7, -15' }, { expanded: '2, 7, -15' }),
++  addSubtractPolynomials: tool({ opposites: ['-x^2', '4x', '-9'], sums: ['2x^2', '6x', '-14'], result: '2x^2 + 6x - 14' }, { result: '2x^2 - 2x + 4' }),
++  // (x + 2)(x + 3) = x² + 5x + 6, and 7 − 6 = 1.
++  dividePolynomial: tool({ quotient: '1, 3', remainder: '1' }, { remainder: '0' }),
++  longDivision: tool({ terms: ['x', '3'], products: ['x^2 + 2x', '3x + 6'], differences: ['3x + 7', '1'], quotient: 'x + 3', remainder: '1' }, { remainder: '-1' }),
++
++  // 5 + 9 · 3.
++  analyzeSequence: tool({ kindAnswer: 'arithmetic', changeAnswer: '3', termAnswer: '32' }, { termAnswer: '35' }),
++  findSequenceTerm: tool({ kindAnswer: 'arithmetic', changeAnswer: '3', termAnswer: '32' }, { termAnswer: '35' }),
++  findMissingTerm: tool({ termAnswer: '14', kindAnswer: 'arithmetic' }, { termAnswer: '13' }),
++  // Either action alone asks for both rules.
++  writeExplicit: tool({ explicitRule: '4 + 7(n - 1)', recursiveFirst: '4', recursiveRule: 'a_{n-1} + 7' }, { explicitRule: '4 + 7n' }),
++  writeRecursive: tool({ explicitRule: '4 + 7(n - 1)', recursiveFirst: '4', recursiveRule: 'a_{n-1} + 7' }, { recursiveFirst: '7' }),
++  buildSequenceTable: tool({ tableValues: ['2', '5', '8', '11', '14'] }, { tableValues: ['3', '6', '9', '12', '15'] }),
++  plotSequence: tool({ plottedPoints: [[1, 2], [2, 5], [3, 8], [4, 11], [5, 14]] }, { plottedPoints: [[1, 3], [2, 6], [3, 9], [4, 12], [5, 15]] }),
++  // 5 + 4 · 6 = 29, and 2 · 3⁴ = 162.
++  compareSequences: tool({ relation: 'B', difference: '133' }, { relation: 'A' }),
++  // The 8th term is 26, and 4 · (5 + 26) = 124.
++  partialSum: tool({ lastTerm: '26', sumAnswer: '124' }, { sumAnswer: '31' }),
++
++  // Mean point (3, 12.6), slope 38 ÷ 10.
++  analyzeData: tool({ m: '3.8', b: '1.2', direction: 'positive', strength: 'strong', causation: 'association', modelChoice: 'linear', predictionX: 6, predictionY: '24', predictionType: 'extrapolation' }, { m: '-3.8' }),
++  fitDataModel: tool({ m: '3.8', b: '1.2' }, { b: '3.8' }),
++  predictFromModel: tool({ predictionX: 8, predictionY: '31.6', predictionType: 'extrapolation' }, { predictionType: 'interpolation' }),
++  // Slope −11 ÷ 5, r = −11 ÷ √(5 · 26).
++  calculateCorrelation: tool({
++    table: [[1, 9], [2, 7], [3, 6], [4, 2]],
++    regressionRun: { operation: 'linearRegression', table: [[1, 9], [2, 7], [3, 6], [4, 2]], m: -2.2, b: 11.5, r: -11 / Math.sqrt(130) },
++    interpretation: { direction: 'negative', strength: 'strong' },
++  }, { interpretation: { direction: 'positive', strength: 'strong' } }),
++
++  findInverse: tool({ x: '5', inverseAnswer: '5', restrictionChoice: 'none' }, { inverseAnswer: '8' }),
++  // g(6) = 14 and f(14) = 33; f(6) = 17 and g(17) = 47.
++  composeFunctions: tool({ fogAnswer: '33', gofAnswer: '47' }, { fogAnswer: '47', gofAnswer: '33' }),
++  operateOnFunctions: tool({ responses: { sum: '5x + 1', difference: '-x + 9' } }, { responses: { sum: '5x + 1', difference: '-x + 1' } }),
++  analyzeParabolaGeometry: tool({ focusX: '2', focusY: '5', directrix: '1', latus: '8' }, { directrix: '5' }),
++  // Between −4 and 5: the middle of the three intervals.
++  solveInequality: tool({ selected: [1] }, { selected: [0, 2] }),
++  // 2x + 7 = x² + 4x + 4 gives 1 and −3; at −3 the sides are 1 and −1.
++  solveRadicalEquation: tool({
++    isolated: 'x + 2', raised: 'x^2 + 4x + 4', candidates: '1, -3',
++    rows: [{ left: '3', right: '3', decision: 'solution' }, { left: '1', right: '-1', decision: 'extraneous' }], finalAnswer: '1',
++  }, { finalAnswer: '1, -3' }),
++  // 8 − 12i + 10i + 15.
++  complexOperations: tool({ real: '23', imaginary: '-2' }, { real: '-7' }),
++  analyzeComplex: tool({ magnitudeAnswer: '10', conjugateRe: '6', conjugateIm: '-8' }, { conjugateIm: '8' }),
++  exponentialLogBridge: tool({ logAnswer: '2', expAnswer: '25' }, { logAnswer: '25' }),
++  solveExponential: tool({ xAnswer: '2', exponentAnswer: '4' }, { xAnswer: '4' }),
++  // 3x + 2 = 32.
++  solveLogarithmic: tool({ argumentAnswer: '32', xAnswer: '10' }, { xAnswer: '5' }),
++  modelingLab: onDevice('A modeling lab saves its own run, which is marked apart from ordinary answers.'),
++});
++
++/**
++ * Actions whose questions MathMaster marks wrongly today, whatever the card says. The fault is in the import, not in the card.
++ * The test checks that each fault is still there, so a fix fails it until the entry is taken out.
++ * AUTHORING_CARDS must not be turned on while this list has anything in it.
++ */
++export const MARKED_WRONGLY_TODAY = Object.freeze({
++  solveLiteral: 'The import keeps `answer`, and marking reads only `acceptedAnswers`, which the import drops. Every answer is marked wrong.',
++  analyzeData: 'The import drops `expectedModel`. A curve always fits real data at least as well as a line, so "linear" is marked wrong.',
++});
+diff --git a/tests/platform/fixtures/authoringSheetGaps.mjs b/tests/platform/fixtures/authoringSheetGaps.mjs
+index eb105eff5..d5b3ff803 100644
+--- a/tests/platform/fixtures/authoringSheetGaps.mjs
++++ b/tests/platform/fixtures/authoringSheetGaps.mjs
+@@ -12,8 +12,11 @@
+ 
+ /** Names the compiler takes that the sheet's list of actions leaves out. */
+ export const ACTIONS_NOT_LISTED = Object.freeze({
+-  TO_SAY: ['analyzeGraph', 'findAsymptote', 'findAxisOfSymmetry', 'findZeros', 'matchFigures', 'readTable', 'stateDomain', 'stateRange'],
+-  NOT_FOR_AI: { stepAlgebra2: 'A tool, not something a student does. The action is solveStepByStep.' },
++  TO_SAY: ['findAsymptote', 'findAxisOfSymmetry', 'findZeros', 'matchFigures', 'readTable', 'stateDomain', 'stateRange'],
++  NOT_FOR_AI: {
++    analyzeGraph: 'It names no feature, so it asks the student nothing. The author names the feature, such as findVertex.',
++    stepAlgebra2: 'A tool, not something a student does. The action is solveStepByStep.',
++  },
+ });
+ 
+ /** Actions the sheet names in its list and nowhere else: no field, no example. */
+@@ -25,7 +28,7 @@ export const ACTIONS_ONLY_LISTED = Object.freeze([
+   'connectRepresentations', 'constructLine', 'dividePolynomial', 'exponentialLogBridge', 'factorPolynomial', 'findInverse',
+   'findMissingTerm', 'findRepresentationMismatch', 'findSequenceTerm', 'findXIntercepts', 'fitDataModel', 'fractionAnswer',
+   'graphSystem', 'interpretExpressionMeaning', 'interpretPointInContext', 'investigateFunction', 'longDivision',
+-  'matchGraphsToStories', 'modelingLab', 'multiplyPolynomials', 'partialSum', 'plotSequence', 'predictFromModel',
++  'matchGraphsToStories', 'modelingLab', 'multiplyPolynomials', 'operateOnFunctions', 'partialSum', 'plotSequence', 'predictFromModel',
+   'proveConstantRate', 'rowReduce', 'solveExponential', 'solveInequality', 'solveInequalitySystem', 'solveLiteral',
+   'solveLogarithmic', 'solveRadicalEquation', 'solveSystem', 'sortIntoCategories', 'sortIntoOwnGroups', 'stateOrderedPair',
+   'writeExplicit', 'writeGraphStory', 'writeInterval', 'writeRecursive',
+diff --git a/tests/platform/honorsAiBuilderOff.test.mjs b/tests/platform/honorsAiBuilderOff.test.mjs
+index 5f7ad4d7f..785b06d07 100644
+--- a/tests/platform/honorsAiBuilderOff.test.mjs
++++ b/tests/platform/honorsAiBuilderOff.test.mjs
+@@ -140,3 +140,9 @@ test('Pre-Flight offers no Honors build button, and says in plain words what is
+   assert.match(modal, /onClick=\{copyHonorsDepthRepairRequest\}/);
+   assert.match(modal, /onClick=\{pasteHonorsDepthResult\}/);
+ });
++
++test('the amount held is the right amount, worked out by hand', async () => {
++  // 3,000 letters are 1,000 tokens, plus 3,000 for the fixed instructions, at 3 millionths of a dollar: 12,000.
++  // The longest answer is 30,000 tokens at 15 millionths: 450,000. Together 462,000, which is 46.2 cents.
++  assert.equal(await assignmentAiReserveMicros(3000), 462_000);
++});
