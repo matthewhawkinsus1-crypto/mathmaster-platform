@@ -42,7 +42,7 @@ Every sha256 and tree matches. All four apply in that order on main `d542afea7b2
 - **Ran, all four together on main `d542afea7b2f`:** ledger, lint (no errors), build, first load (within its baseline), 20 tests in the changed platform files, callable boundaries 101 of 101, callable isolation 5 of 5, Test Cycle certification with 1b's own file 53 of 53. All pass.
   The full rules suite 467 of 467. **Running:** the whole functions emulator suite and the teacher browser journeys (so far colleagueClassJourneys C1 to C12, journeys and studentNameJourneys pass). **Not run yet:** the platform suite; I will run it on the next cut.
 
-## Operations fix wave, re-cut (`claude/lane-review-operations` at `17060bc91318`): nothing owed; TAKE all six, in order, once my full platform suite on current main passes (running)
+## Operations fix wave, re-cut (`claude/lane-review-operations` at `17060bc91318`): TAKE all six, in order
 
 | # | Patch | sha256 | Tree on `53cb8403cfd7` | Tree on main `4d3a1e29f206` |
 | --- | --- | --- | --- | --- |
@@ -59,6 +59,7 @@ Every sha256 and tree matches the lane's. They apply on current main with `git a
 - **Planted faults, five, all red:** the two that stayed green last time (a returned failure not counted; a grade written but not returned), any refusal marking the connection, and the section trigger and the weekly sync not marking it.
 - **The restore script, run as printed** on an emulator with two databases and ids containing dots: comparing writes nothing; restoring brings back that assignment's grade, answers and draft together and leaves the other assignment alone; an assignment the copy does not hold is refused; the saved record goes to the home folder, outside the clone.
 - **Before a second district starts:** with record stamps on and `scopeJobWalks` off, the Monday job now ends as failed for one district. The fault was there before, unseen; the lane pins it and labels it a known gap. Turn the scoping on first.
+- **The full platform suite, all six on `4d3a1e29f206`** (tree `933a228066a7`): 22,105 tests, 0 fail, 2 skipped (they need an emulator). `tests/tools`: 2,029, 0 fail.
 - **Not run by me on this cut:** the other emulator suites (the lane reports all 42 pass); browser drivers; any Google or production call.
 
 ## MASTERED-NEEDS-RIGHT, re-cut with a third patch (`claude/lane-mastered-needs-right` at `8466cc349`, `slice-patches/recut/`): TAKE all three, both switches off
