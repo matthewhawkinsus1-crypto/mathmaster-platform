@@ -312,6 +312,8 @@ export const CI_AREAS = {
     // Its question frame by keyboard, every answer format and tool (the same job), and the lesson it answers.
     'tests/browser/newStudentViewQuestion.mjs',
     'tests/browser/teacherWorkflow/questionFormatsLesson.js',
+    // Its Home, Assignments list and assignment page (slices 3 and 4), on the same harness.
+    'tests/browser/newStudentViewScreens.mjs',
     'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
     'functions/shared/**',
     'tests/browser/mathEntryContract*',
