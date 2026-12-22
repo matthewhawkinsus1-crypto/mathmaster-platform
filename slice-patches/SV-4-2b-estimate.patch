@@ -1,0 +1,82 @@
+From 7fcb91e0a2efad2366da6ca434e117e3ad81c7f7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 18:10:11 +0000
+Subject: [PATCH] Student view slice 4: the projected TEAMS grade says it is an
+ estimate, on a phone too
+
+Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
+---
+ .../student/next/StudentNextHome.jsx.json          |  2 +-
+ src/components/student/next/StudentNextHome.jsx    |  3 ++-
+ tests/browser/newStudentViewScreens.mjs            | 14 +++++++++++++-
+ tests/platform/studentNextHome.test.mjs            |  2 +-
+ 4 files changed, 17 insertions(+), 4 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json
+index 38368c001..c76726e3a 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"48b4e27d96451e88","at":"+1,293 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
++{"key":"d7e95bb3106ac076","at":"+1,294 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
+ ]
+diff --git a/src/components/student/next/StudentNextHome.jsx b/src/components/student/next/StudentNextHome.jsx
+index aa5ad8f3b..72daec64c 100644
+--- a/src/components/student/next/StudentNextHome.jsx
++++ b/src/components/student/next/StudentNextHome.jsx
+@@ -117,8 +117,9 @@ export default function StudentNextHome({
+     <button type="button" className="svn-button" aria-pressed={hidden} onClick={() => next.onToggleGradesHidden()}>Hide grade</button>
+   );
+   const number = grade && (grade.score === null ? null : hidden ? <HiddenGradeMask dots="•••" /> : grade.score);
++  // It says "estimate" wherever the number is: a phone has no room for the sentence a laptop has under it.
+   const projected = grade?.projected && (
+-    <span className="svn-number"><span className="svn-big svn-muted">{hidden ? <HiddenGradeMask /> : grade.projected.text}</span><span className="svn-muted">Projected · TEAMS</span></span>
++    <span className="svn-number"><span className="svn-big svn-muted">{hidden ? <HiddenGradeMask /> : grade.projected.text}</span><span className="svn-muted">Projected TEAMS · estimate</span></span>
+   );
+   const numbers = grade && (
+     <span className="svn-numbers">
+diff --git a/tests/browser/newStudentViewScreens.mjs b/tests/browser/newStudentViewScreens.mjs
+index 974887d9e..005b83254 100644
+--- a/tests/browser/newStudentViewScreens.mjs
++++ b/tests/browser/newStudentViewScreens.mjs
+@@ -233,8 +233,20 @@ const homeAfterPaint = async () => {
+   await context.close();
+ };
+ 
++// The projected TEAMS grade is never shown without the word "estimate", on a phone too.
++const estimate = async () => {
++  const { page, context } = await open({ width: 390, height: 844, query: '&teamsGrades=latePass' });
++  const words = page.getByText('Projected TEAMS · estimate', { exact: true });
++  await words.waitFor({ timeout: 20000 });
++  const box = await words.boundingBox();
++  const other = await page.getByText('MathMaster', { exact: true }).first().boundingBox();
++  check('a phone\'s projected TEAMS grade says it is an estimate, in full, beside MathMaster\'s', box.x >= 0 && box.x + box.width <= 390 && Math.abs(box.y - other.y) < 2 && box.height < 30, JSON.stringify([box, other]));
++  if (SHOTS) await page.screenshot({ path: `${SHOTS}/home-phone-estimate.png` });
++  await context.close();
++};
++
+ // Three at a time: each page runs the whole app.
+-const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['home', homeJourney], ['home after paint', homeAfterPaint], ['late pass', latePass]];
++const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['home', homeJourney], ['home after paint', homeAfterPaint], ['estimate', estimate], ['late pass', latePass]];
+ const worker = async () => {
+   for (let job = jobs.shift(); job; job = jobs.shift()) {
+     const [name, run] = job;
+diff --git a/tests/platform/studentNextHome.test.mjs b/tests/platform/studentNextHome.test.mjs
+index 7c40e55b7..4ec5e2db5 100644
+--- a/tests/platform/studentNextHome.test.mjs
++++ b/tests/platform/studentNextHome.test.mjs
+@@ -185,7 +185,7 @@ test('Home reads the student\'s own Late Pass uses once, after it has painted, n
+   window.cancelIdleCallback = (id) => { idles[id - 1] = null; };
+   try {
+     await drawn({ next }, async ({ container, calls: pressed, press }) => {
+-      assert.match(container.textContent, /76Projected · TEAMS/);
++      assert.match(container.textContent, /76Projected TEAMS · estimate/);
+       assert.ok(find(container, 'data-next-row').length > 0, 'Home is drawn');
+       assert.deepEqual([asked, idles], [[], []], 'and has neither read nor asked for an idle moment before its first frame');
+       const step = (list) => React.act(async () => { list.splice(0).forEach((run) => run?.()); await Promise.resolve(); });
+
+base-commit: 2cd2b843ab099c570e1c8b644cd98b6b7123b9af
+-- 
+2.43.0
+

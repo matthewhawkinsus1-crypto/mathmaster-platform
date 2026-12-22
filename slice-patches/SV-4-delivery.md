@@ -45,11 +45,22 @@ Shown two ways: in node, nothing is asked before the first frame or before the i
 
 The Late Pass line arrives a moment after the rest, so the cards under it move down once.
 
+## The integrator's ruling on the audit: `SV-4-2b-estimate.patch`
+
+The audit took slice 4. The integrator then ruled that a phone's Home must say "estimate" wherever it shows the projected TEAMS grade. The label is now "Projected TEAMS · estimate", on every size. It goes straight after `SV-4-2-mount`.
+
+| | |
+| --- | --- |
+| sha256 | `13806370ef9685dc36065020e9962df2b65860fbed3c5aa1917798a4046a0ead` |
+| Tree, with `SV-3-4-audit` below it | `2ffeda1cbc448688bf62e7caff8e9c4a33eb994e` on `main` `53cb8403c`; `db8b3bdd9cfd4fc74ea5444f5db579ffa8c106f0` on `main` `4d3a1e29f` |
+
+Checks on the second: off build identical to `main`'s; ledger 0; lint 0; browser 70 checks, exit 0, one of them this label at 390 wide, whole and on one line; `test:platform` **still running**.
+
 ## Departures from the approved design, all known ones
 
 1. Missing work: the mock-up says it "counts as 0 until it is done". MathMaster's number leaves missing work out, so today's words are kept: "N missing — your Classroom grade may be lower".
 2. The three attention numbers (today's `WorkAtAGlance`) are kept on Home; they draw nothing when all are none.
-3. The TEAMS estimate's own disclaimer is printed on the laptop card, and not on the phone's, which has the number and "Projected · TEAMS" only.
+3. On a phone the projected TEAMS grade says "estimate" in its label. The full disclaimer sentence is on the laptop card and on Grades.
 4. "Raise my grade", "Open in Grades" and "See all grades" all open today's Grades: its new tabs are a later slice.
 5. "What changed" is an "N updates" button that opens in place.
 6. When nothing is due in seven days, the table shows the next work under "Due later".

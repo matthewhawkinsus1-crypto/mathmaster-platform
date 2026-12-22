@@ -65,7 +65,7 @@ Audit seven: take with changes. This patch is them. It goes after `SV-3-3-hide-g
 2. **The two tests owed:** Classroom's number, and a test's own scores, while the teacher holds the grade.
 3. **The three suggested tests:** paused work cannot be continued; "Try again" opens the no-credit practice; the next student never has the last one's Late Pass uses.
 
-Checks, with SV-4 on `main` `4d3a1e29f`: off build identical to that `main`'s; ledger 0; lint 0; browser 69 checks, exit 0; mutations 8 of 8 caught; `test:platform` **still running**.
+Checks, with SV-4 on `main` `4d3a1e29f`: off build identical to that `main`'s; ledger 0; lint 0; browser 69 checks, exit 0; mutations 8 of 8 caught; `test:platform` **still running**, on slices 3 and 4 together with `SV-4-2b-estimate`.
 
 ## Departures from the approved design, all known ones
 
