@@ -1,0 +1,431 @@
+/*
+ * THE NEW STUDENT VIEW'S QUESTION FRAME, BY KEYBOARD ALONE (the build's slice 5;
+ * src/app/student/next/StudentQuestionFrame.jsx).
+ *
+ * With the build switch on (the harness config below defines it; the app's own
+ * switch stays false), on a lesson with one question of every answer format
+ * (tests/browser/teacherWorkflow/questionFormatsLesson.js), no mouse and no touch:
+ *   answers   each format is answered and submitted in the new frame, and again
+ *             in today's view with the same keys: both are marked right, and
+ *             what the app recorded for the question is the same;
+ *   tools     every tool the question draws opens and closes, and focus comes
+ *             back to it (on a phone, to Tools); a question with no calculator
+ *             opens none; the STAAR section keeps its own screen, with its
+ *             notepad and line reader;
+ *   frame     one way out in view, before and after the page scrolls; full
+ *             screen and back; the phone's dock and Tools sheet; nothing
+ *             scrolls sideways; what has focus is never under the strip;
+ *   a11y      axe-core (WCAG 2 A and AA) finds nothing in the frame's own parts,
+ *             in light and dark, on a laptop and a phone.
+ *
+ *   node tests/browser/newStudentViewQuestion.mjs [--part=answers|tools|frame|a11y] [--only=<words>] [--shots=<dir>]
+ *
+ * It starts its own harness on port 5290 and stops it at the end, or uses the
+ * one NEW_STUDENT_VIEW_HARNESS_ORIGIN names. Exit code 1 on any finding.
+ */
+import { spawn } from 'node:child_process';
+import { mkdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
+
+const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const PORT = 5290;
+const ORIGIN = process.env.NEW_STUDENT_VIEW_HARNESS_ORIGIN || `http://127.0.0.1:${PORT}`;
+const arg = (name) => process.argv.find((entry) => entry.startsWith(`--${name}=`))?.slice(name.length + 3) || null;
+const PART = arg('part');
+// One case by its words, while working on it.
+const ONLY = arg('only');
+const SHOTS = arg('shots');
+if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+
+if (!process.env.NEW_STUDENT_VIEW_HARNESS_ORIGIN) {
+  const server = spawn('npx', ['vite', '--config', 'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], { cwd: repo, stdio: 'ignore', detached: true });
+  // Stopped at the end, on a failure and on a signal: the server is its own process group.
+  process.on('exit', () => { try { process.kill(-server.pid, 'SIGKILL'); } catch { /* gone */ } });
+  for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => process.exit(1));
+  let up = false;
+  for (let attempt = 0; attempt < 240 && !up; attempt += 1) {
+    try { up = (await fetch(`${ORIGIN}/tests/browser/teacherWorkflow/index.html`)).ok; } catch { /* not up yet */ }
+    if (!up) await wait(500);
+  }
+  if (!up) { console.error(`the harness did not start on ${ORIGIN}`); process.exit(1); }
+}
+
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const launchOptions = {};
+if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
+else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
+const browser = await chromium.launch(launchOptions);
+
+const failures = [];
+let checks = 0;
+const check = (ok, label, detail = '') => {
+  checks += 1;
+  if (!ok) failures.push(label);
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? ` — ${detail}` : ''}`);
+  return Boolean(ok);
+};
+const LAPTOP = { viewport: { width: 1366, height: 768 } };
+const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
+
+/** A signed-in made-up student's own browser, on one question. */
+const openQuestion = async (where, { device = LAPTOP, view = 'studentView=new', theme = 'light', student = '910004' } = {}) => {
+  const context = await newSchoolContext(browser, { ...device, colorScheme: theme });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  // The class is 20 minutes in, so the Warm-Up is over and its notices are not on the screen.
+  const query = `as=student&studentId=${student}&questions=formats&server=1&p3StartMin=20&${view}`;
+  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?${query}&reset=1`, { timeout: 180_000 });
+  await page.locator('[data-authenticated-student-shell]').waitFor({ timeout: 60_000 });
+  await page.goto(`${ORIGIN}/assignments/a-today/${where}?${query}`, { timeout: 180_000 });
+  await page.locator('.math-tool-workspace').first().waitFor({ timeout: 60_000 });
+  if (view === 'studentView=new' && !where.startsWith('practice')) await page.waitForSelector('html[data-question-layout]', { timeout: 30_000 });
+  await page.waitForTimeout(1800);
+  return { page, errors, close: () => context.close() };
+};
+
+const active = (page) => page.evaluate(() => {
+  const element = document.activeElement;
+  return element?.getAttribute('aria-label') || element?.textContent?.trim().slice(0, 60) || element?.tagName;
+});
+/** Presses Tab until what has focus is the one named, as a student looks for it; false when it is never reached. */
+const tabTo = async (page, name, { key = 'Tab', max = 90 } = {}) => {
+  for (let press = 0; press < max; press += 1) {
+    await page.keyboard.press(key);
+    const found = await page.evaluate(({ source, flags, selector }) => {
+      const element = document.activeElement;
+      if (!element || element === document.body) return false;
+      if (selector) return element.matches(selector);
+      const words = `${element.getAttribute('aria-label') || ''}|${element.labels?.[0]?.textContent || ''}|${element.textContent || ''}`;
+      return new RegExp(source, flags).test(words);
+    }, typeof name === 'string' ? { selector: name } : { source: name.source, flags: name.flags });
+    if (found) return true;
+  }
+  return false;
+};
+const press = async (page, name, key = 'Enter', options = {}) => {
+  const reached = await tabTo(page, name, options);
+  if (!reached) throw new Error(`Tab never reached ${name}`);
+  await page.keyboard.press(key);
+  await page.waitForTimeout(250);
+};
+const typeIn = async (page, name, text) => {
+  if (!await tabTo(page, name)) throw new Error(`Tab never reached ${name}`);
+  await page.keyboard.type(text);
+  await page.waitForTimeout(150);
+};
+const keys = async (page, ...list) => { for (const key of list) await page.keyboard.press(key); };
+
+const SUBMIT = /^\|?\|?(Submit)|^Submit/;
+// How a student answers each format, with nothing but keys. The number is the question's place in Classwork.
+const FORMATS = [
+  ['a typed answer', 1, async (page) => {
+    await typeIn(page, 'math-field[aria-label="Slope"]', '2');
+    await press(page, /Next part/);
+    await typeIn(page, 'math-field[aria-label="y-intercept"]', '5');
+    await press(page, '.mathmaster-bar-submit');
+  }],
+  ['one choice', 2, async (page) => {
+    // A radio group is one Tab stop, and the arrow keys move in it.
+    if (!await tabTo(page, '.math-tool-workspace [role="radio"]')) throw new Error('Tab never reached the choices');
+    for (let step = 0; step < 3 && !/y = 4x \+ 1/.test(await active(page)); step += 1) await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Space');
+    await press(page, '.mathmaster-bar-submit');
+  }],
+  ['select two', 3, async (page) => {
+    for (const answer of ['a', 'c']) {
+      const label = { a: /y\s*=\s*3\s*x\s*[-−]\s*4/, c: /3\s*x\s*[-−]\s*y\s*=\s*4/ }[answer];
+      await press(page, label, 'Space');
+    }
+    await press(page, SUBMIT);
+  }],
+  ['a drop-down in a sentence', 4, async (page) => {
+    await press(page, '.mm-rf-dropdown-button');
+    for (let step = 0; step < 4; step += 1) {
+      const option = await page.evaluate(() => { const list = document.activeElement; const id = list?.getAttribute('aria-activedescendant'); return (id ? document.getElementById(id) : list)?.textContent || ''; });
+      if (/parallel/.test(option)) break;
+      await page.keyboard.press('ArrowDown');
+    }
+    await page.keyboard.press('Enter');
+    await press(page, SUBMIT);
+  }],
+  ['tiles in boxes', 5, async (page) => {
+    await press(page, /Tile negative 5/);
+    await press(page, /Top of the fraction/);
+    await tabTo(page, /^Tile 2/, { key: 'Shift+Tab' });
+    await page.keyboard.press('Enter');
+    await press(page, /Bottom of the fraction/);
+    await press(page, SUBMIT);
+  }],
+  ['a table to complete', 6, async (page) => {
+    await press(page, /^3, 4: In the solution set/, 'Space');
+    if (!await tabTo(page, /^0, 7:/)) throw new Error('Tab never reached the second row');
+    if (/: In the/.test(await active(page))) await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Space');
+    await press(page, SUBMIT);
+  }],
+  ['a graphed line', 7, async (page) => {
+    if (!await tabTo(page, /^Coordinate plane/)) throw new Error('Tab never reached the plane');
+    await keys(page, 'ArrowUp', 'ArrowUp', 'ArrowUp', 'Enter', 'ArrowRight', 'ArrowDown', 'ArrowDown', 'Enter');
+    await press(page, SUBMIT);
+  }],
+  ['step by step', 8, async (page) => {
+    for (const [operation, value, cancels, left] of [['Subtract', '7', /plus 7, select to cancel/, '24'], ['Divide', '4', /^4,.*cancel/, '6']]) {
+      await press(page, new RegExp(`Choose ${operation}`));
+      await page.keyboard.type(value);
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(400);
+      for (const side of ['left', 'right']) {
+        if (!await tabTo(page, new RegExp(`${side} side`, 'i'), { key: 'Shift+Tab' })) throw new Error(`Shift+Tab never reached the ${side} side`);
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(500);
+      }
+      await page.waitForTimeout(700);
+      // The opposite terms (or equal factors) are marked, and what is left is worked out.
+      await press(page, cancels);
+      await page.waitForTimeout(1500);
+      await typeIn(page, 'math-field:not([read-only])', left);
+      await press(page, /Check my simplification/);
+      await page.waitForTimeout(1500);
+    }
+    await press(page, '.mathmaster-bar-submit');
+  }],
+];
+
+// What the app keeps for the question in the made-up school's store, without times and ids that differ on every run.
+const recordOf = (page, number) => page.evaluate((place) => {
+  const saved = JSON.parse(localStorage.getItem('mm-teacher-workflow-harness-db-v1') || '[]');
+  const grades = saved.find(([key]) => key === 'grades/910004')?.[1];
+  const tracker = grades?.gradesByAssignment?.['a-today'] || {};
+  // The Warm-Up's one question is stored before Classwork's.
+  return tracker[place] ?? null;
+}, number);
+const VOLATILE = /(At|Ms|Id|Ids|Key|Token|Hash|Seconds|Duration|Time|Timestamp|Version|timeSpent|deviceId|clientSequence)$/;
+const settled = (value) => {
+  if (Array.isArray(value)) return value.map(settled);
+  if (!value || typeof value !== 'object') return value;
+  return Object.fromEntries(Object.entries(value).filter(([key]) => !VOLATILE.test(key)).sort(([a], [b]) => a.localeCompare(b)).map(([key, inner]) => [key, settled(inner)]));
+};
+const pool = async (jobs, size) => {
+  const queue = [...jobs];
+  await Promise.all(Array.from({ length: size }, async () => {
+    while (queue.length) {
+      const [label, job] = queue.shift();
+      try { await job(); } catch (error) { check(false, label, error.message.split('\n')[0]); }
+    }
+  }));
+};
+
+const answers = () => FORMATS.map(([name, number, answer]) => [`answers: ${name}`, async () => {
+  const seen = {};
+  await Promise.all(['studentView=new', 'classic=1'].map(async (view) => {
+    const { page, errors, close } = await openQuestion(`classwork/${number}`, { view });
+    try {
+      await answer(page);
+      for (let tries = 0; tries < 30 && !((await recordOf(page, number))?.totalAttempts > 0); tries += 1) await wait(300);
+      seen[view] = { record: await recordOf(page, number), errors };
+      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `answer-${number}-${view.split('=')[0]}.png`) });
+    } catch (error) {
+      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `answer-${number}-${view.split('=')[0]}-failed.png`) });
+      throw new Error(`${view}: ${error.message}`);
+    } finally { await close(); }
+  }));
+  const next = seen['studentView=new'];
+  const today = seen['classic=1'];
+  check(next.record?.totalAttempts === 1 && next.record?.isCorrect !== false && /correct/i.test(String(next.record?.status)), `answers: ${name}, answered by keyboard and marked right`, JSON.stringify(next.record)?.slice(0, 300));
+  check(next.record && JSON.stringify(settled(next.record)) === JSON.stringify(settled(today.record)), `answers: ${name}, recorded as today's view records it`, `${JSON.stringify(settled(next.record))}\n      ${JSON.stringify(settled(today.record))}`);
+  check(next.errors.length === 0, `answers: ${name}, no page error`, next.errors.join('; '));
+}]);
+
+// A question of several steps: its first step by keyboard, and the next one opens in the same frame.
+const staged = () => [['answers: a question in steps', async () => {
+  const { page, errors, close } = await openQuestion('classwork/9');
+  await tabTo(page, 'input[aria-label^="Row 1"]');
+  for (const value of ['12', '10', '8', '6', '4', '2', '0']) { await page.keyboard.type(value); await page.keyboard.press('Tab'); }
+  const next = /Next step/.test(await active(page)) || await tabTo(page, /Next step/);
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(1200);
+  check(next && /Construct the graph/.test(await page.locator('.mathmaster-desktop-question-anchor').textContent()), 'answers: a question in steps, the table by keyboard, then the graph step is the current question');
+  check(errors.length === 0, 'answers: a question in steps, no page error', errors.join('; '));
+  await close();
+}]];
+
+const opened = (page, selector) => page.locator(selector).filter({ visible: true }).count().then((count) => count > 0);
+// What each of the question's own tools opens. `closes`: how a student closes it from the keyboard.
+const TOOLS = [
+  ['Scratchpad', 1, /Scratchpad/, '[data-scratchpad-stroke-count]', 'Escape'],
+  ['Calculator', 1, /[Cc]alculator/, '[data-graphing-calculator]', 'Escape'],
+  ['References', 1, /References/, '[data-reference-sheet]', 'Escape'],
+  ['Notes', 3, /^Notes/, '[data-notes-sheet]', 'Escape'],
+  ['Hint', 1, /^Hint/, '[data-hint-panel]', 'again'],
+  ['More', 1, '[data-work-bar-more-toggle]', '[data-start-question-over]', 'Escape'],
+];
+const tools = () => [['laptop', LAPTOP], ['phone', PHONE]].flatMap(([device, options]) => TOOLS.map(([name, number, label, what, closes]) => [`tools: ${name} on a ${device}`, async () => {
+  const { page, errors, close } = await openQuestion(`classwork/${number}`, { device: options });
+  const phone = device === 'phone';
+  const at = `tools: ${name} on a ${device}`;
+  const openTool = async () => { if (phone) await press(page, '[data-question-tools]'); await press(page, label); await page.waitForTimeout(phone || name !== 'Calculator' ? 1200 : 2500); };
+  await openTool();
+  check(await opened(page, what), `${at} opens by keyboard`);
+  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `tool-${name}-${device}.png`) });
+  if (phone && name !== 'More') check(!await opened(page, '[data-question-tools-sheet]'), `${at} closes the sheet it was opened from`);
+  if (closes === 'again') await openTool(); else { await page.keyboard.press('Escape'); await page.waitForTimeout(600); }
+  check(!await opened(page, what), `${at} closes by keyboard`);
+  const back = await page.evaluate((selector) => document.activeElement?.matches(selector), phone && name !== 'More' ? '[data-question-tools]' : '.mathmaster-work-bar-tool');
+  check(back, `${at}, then focus is back ${phone && name !== 'More' ? 'on Tools' : 'on it'}`, await active(page));
+  check(errors.length === 0, `${at}, no page error`, errors.join('; '));
+  await close();
+}])).concat([
+  ['tools: no calculator', async () => {
+    await Promise.all([['laptop', LAPTOP], ['phone', PHONE]].map(async ([device, options]) => {
+      const { page, close } = await openQuestion('classwork/2', { device: options });
+      if (device === 'phone') await press(page, '[data-question-tools]');
+      await press(page, /Calculator unavailable/);
+      await page.waitForTimeout(1500);
+      check(!await opened(page, '[data-graphing-calculator], [data-calculator-drawer], [data-work-view-floating-tool]'), `tools: a question that allows no calculator opens none (${device})`);
+      await close();
+    }));
+  }],
+  ['tools: the STAAR section', async () => {
+    const { page, errors, close } = await openQuestion('practice/1');
+    check(await opened(page, '[data-staar-shell]') && !await page.locator('html[data-question-layout]').count(), 'tools: a STAAR section keeps the STAAR screen, with no question frame');
+    await press(page, '[data-staar-tool="notepad"]');
+    check(await opened(page, '.staar-notepad-area'), 'tools: the notepad opens by keyboard on the STAAR screen');
+    await page.keyboard.press('Escape');
+    await press(page, '[data-staar-tool="lineReader"]');
+    check(await page.locator('[data-staar-tool="lineReader"]').getAttribute('aria-pressed') === 'true', 'tools: the line reader turns on by keyboard on the STAAR screen');
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'staar.png') });
+    check(errors.length === 0, 'tools: the STAAR section, no page error', errors.join('; '));
+    await close();
+  }],
+]);
+
+const visibleWaysOut = (page) => page.evaluate(() => [...document.querySelectorAll('[data-student-up="question"], .mathmaster-unified-nav-back')]
+  .filter((element) => { const box = element.getBoundingClientRect(); return element.checkVisibility() && box.height > 0 && box.bottom > 0 && box.top < innerHeight; }).map((element) => element.className));
+const sideways = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+const frame = () => [
+  ['frame: the laptop', async () => {
+    const { page, errors, close } = await openQuestion('classwork/9');
+    const columns = await page.evaluate(() => ['.mathmaster-desktop-question-anchor', '.math-tool-workspace', '.mathmaster-desktop-action-bar'].map((part) => { const box = document.querySelector(part).getBoundingClientRect(); return { left: box.left, right: box.right, top: box.top }; }));
+    check(columns[0].right <= columns[1].left && columns[1].right <= columns[2].left && columns.every((box) => box.top < 260), 'frame: the task, the work and the tools are side by side', JSON.stringify(columns));
+    check(await sideways(page) <= 0, 'frame: the laptop page does not scroll sideways');
+    await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(400);
+    let ways = await visibleWaysOut(page);
+    check(ways.length === 1 && /sv-up/.test(ways[0]), 'frame: at the top of the page the one way out is the top bar\'s', ways.join());
+    await page.evaluate(() => window.scrollTo(0, 400)); await page.waitForTimeout(400);
+    ways = await visibleWaysOut(page);
+    check(ways.length === 1 && /nav-back/.test(ways[0]), 'frame: further down, the one way out is the strip\'s', ways.join());
+    // Round the whole page with Tab and back: what has focus is never under the strip.
+    const hidden = [];
+    for (const key of ['Tab', 'Shift+Tab']) {
+      for (let step = 0; step < 45; step += 1) {
+        await page.keyboard.press(key);
+        await page.waitForTimeout(40);
+        const under = await page.evaluate(() => {
+          const element = document.activeElement;
+          const nav = document.querySelector('.mathmaster-assignment-unified-nav');
+          if (!element || element === document.body || nav.contains(element) || !element.closest('.mathmaster-question-stage')) return null;
+          const box = element.getBoundingClientRect();
+          return box.top < nav.getBoundingClientRect().bottom - 1 ? `${element.getAttribute('aria-label') || element.textContent.slice(0, 30)} at ${Math.round(box.top)}` : null;
+        });
+        if (under) hidden.push(under);
+      }
+    }
+    check(hidden.length === 0, 'frame: nothing Tab reaches is under the strip', hidden.join('; '));
+    // Backwards from the work: a headless browser refuses full screen once Tab has run off the end of the page (it
+    // has no controls of its own for Tab to pass through), so the question is opened again with focus in the work.
+    await page.reload(); await page.waitForSelector('html[data-question-layout]'); await page.waitForTimeout(2000);
+    await press(page, '[data-question-full-screen="off"]', 'Enter', { key: 'Shift+Tab' });
+    await page.waitForTimeout(700);
+    check(await page.evaluate(() => Boolean(document.fullscreenElement) && 'questionFull' in document.documentElement.dataset) && !await opened(page, '.sv-rail') && !await opened(page, '.sv-top'), 'frame: full screen leaves the strip and the question');
+    check((await visibleWaysOut(page)).length === 1, 'frame: full screen has one way out');
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'full-laptop.png') });
+    check(/Exit full screen/.test(await active(page)), 'frame: focus stays on the full screen button', await active(page));
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(700);
+    // A browser that refuses: the question still gets the window, and focus is not lost.
+    await page.evaluate(() => { document.documentElement.requestFullscreen = () => Promise.reject(new TypeError('not granted')); });
+    await page.keyboard.press('Enter'); await page.waitForTimeout(400);
+    check(await page.evaluate(() => !document.fullscreenElement && 'questionFull' in document.documentElement.dataset) && /Exit full screen/.test(await active(page)), 'frame: where the browser refuses full screen, the question still gets the window and focus stays', await active(page));
+    await page.keyboard.press('Enter'); await page.waitForTimeout(400);
+    check(await page.evaluate(() => !document.fullscreenElement) && await opened(page, '.sv-rail') && await page.locator('.mathmaster-section-tabs').count() === 1, 'frame: out of full screen, the rail and the whole strip are back');
+    await press(page, /^Next question/);
+    await page.locator('[data-staar-shell]').waitFor({ timeout: 20_000 }).catch(() => {});
+    check(/practice/.test(new URL(page.url()).pathname) && await page.locator('html[data-question-layout]').count() === 0, 'frame: Next goes on to the next section, and a STAAR section has no question frame', page.url());
+    check(errors.length === 0, 'frame: the laptop, no page error', errors.join('; '));
+    await close();
+  }],
+  ['frame: the phone', async () => {
+    const { page, errors, close } = await openQuestion('classwork/3', { device: PHONE });
+    const dock = await page.evaluate(() => { const box = document.querySelector('.portrait-action-bar').getBoundingClientRect(); return { bottom: Math.round(box.bottom), screen: innerHeight, places: document.querySelector('.sv-bar')?.checkVisibility() ?? false }; });
+    check(dock.bottom === dock.screen && !dock.places, 'frame: the dock is the bottom of the phone, with nothing over it', JSON.stringify(dock));
+    check(await sideways(page) <= 0, 'frame: the phone page does not scroll sideways');
+    check((await visibleWaysOut(page)).length === 1, 'frame: the phone has one way out');
+    await press(page, '[data-question-tools]');
+    const inside = await page.evaluate(() => {
+      const sheet = document.querySelector('[data-question-tools-sheet]');
+      const box = sheet.getBoundingClientRect();
+      const tiles = [...sheet.querySelectorAll('button')].map((button) => button.getBoundingClientRect());
+      return { focus: sheet.contains(document.activeElement), bottom: Math.round(box.bottom), small: tiles.filter((tile) => tile.height < 44).length, over: document.elementFromPoint(195, box.top + 30)?.closest('[data-question-tools-sheet]') !== null };
+    });
+    check(inside.focus && inside.bottom === 844 && inside.small === 0 && inside.over, 'frame: the Tools sheet opens over the question, with focus in it and every control 44px or taller', JSON.stringify(inside));
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'sheet-phone.png') });
+    let left = false;
+    for (let step = 0; step < 14; step += 1) { await page.keyboard.press('Tab'); left ||= await page.evaluate(() => !document.querySelector('[data-question-tools-sheet]').contains(document.activeElement)); }
+    check(!left, 'frame: Tab stays in the open sheet');
+    await press(page, '[data-question-tools-sheet] [data-question-full-screen="off"]');
+    await page.waitForTimeout(700);
+    check(await page.evaluate(() => Boolean(document.fullscreenElement)) && !await opened(page, '[data-question-tools-sheet]') && !await opened(page, '.mm-identity-bar') && await opened(page, '.portrait-action-bar'), 'frame: full screen from the sheet leaves the strip, the question and the dock');
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'full-phone.png') });
+    await press(page, '[data-question-full-screen="on"]');
+    await page.waitForTimeout(500);
+    await press(page, '[data-question-tools]');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+    check(!await opened(page, '[data-question-tools-sheet]') && await page.evaluate(() => document.activeElement?.matches('[data-question-tools]')), 'frame: Escape closes the sheet, and focus is on Tools');
+    await press(page, '.sv-q-dock[aria-label="Next question"]');
+    await page.waitForTimeout(1500);
+    check(/Q4 of 9/.test(await page.locator('.mathmaster-location-short').textContent()), 'frame: › in the dock goes to the next question');
+    check(errors.length === 0, 'frame: the phone, no page error', errors.join('; '));
+    await close();
+  }],
+  ['frame: a narrow laptop', async () => {
+    const { page, close } = await openQuestion('classwork/1', { device: { viewport: { width: 1024, height: 768 } } });
+    check(await page.locator('html[data-question-layout="stack"]').count() === 1 && await sideways(page) <= 0, 'frame: a narrow window keeps the task above the work, and does not scroll sideways');
+    await close();
+  }],
+  ['frame: every accommodation', async () => {
+    await Promise.all([['laptop', LAPTOP], ['phone', PHONE]].map(async ([device, options]) => {
+      const { page, errors, close } = await openQuestion('classwork/1', { device: options, student: '910005' });
+      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `accommodations-${device}.png`) });
+      check(await sideways(page) <= 0 && errors.length === 0, `frame: a student with every accommodation, on a ${device}: nothing sideways, no page error`, errors.join('; '));
+      await close();
+    }));
+  }],
+];
+
+const AXE = readFileSync(path.join(repo, 'node_modules/axe-core/axe.min.js'), 'utf8');
+const a11y = () => ['light', 'dark'].flatMap((theme) => [['laptop', LAPTOP], ['phone', PHONE]].map(([device, options]) => [`a11y: ${device}, ${theme}`, async () => {
+  const { page, close } = await openQuestion('classwork/1', { device: options, theme });
+  const scan = async (state) => {
+    await page.evaluate(AXE);
+    const found = await page.evaluate(async () => {
+      const result = await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
+      return result.violations.flatMap((violation) => violation.nodes.map((node) => `${violation.id}: ${node.target.join(' ')}`));
+    });
+    check(found.length === 0, `a11y: ${device}, ${theme}, ${state}: axe finds nothing`, found.slice(0, 6).join(' | '));
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `a11y-${device}-${theme}-${state.replace(/\W+/g, '-')}.png`) });
+  };
+  await scan('the question');
+  if (device === 'phone') { await press(page, '[data-question-tools]'); await scan('the Tools sheet'); }
+  await close();
+}]));
+
+const PARTS = { answers: () => [...answers(), ...staged()], tools, frame, a11y };
+const wanted = PART ? [PART] : Object.keys(PARTS);
+await pool(wanted.flatMap((name) => PARTS[name]()).filter(([label]) => !ONLY || label.includes(ONLY)), 4);
+await browser.close();
+console.log(`${checks - failures.length} of ${checks} checks passed`);
+process.exit(failures.length ? 1 : 0);

@@ -52,6 +52,8 @@ import { loadedStudentRecoveryKit } from './studentRecoveryKitLoader.js';
 import { db } from '../../firebase.js';
 import { notePlatformLinkOpened } from '../../platform/signals/signalPageNotes.js';
 import { districtSetting } from '../../platform/district/districtSettings.js';
+import { studentViewOptedIn } from './next/studentFrameSlot.js';
+import { StudentQuestionSlot } from './next/studentQuestionSlot.js';
 
 // No Recovery is open on this assignment: no closed section's tab leads anywhere.
 const NO_SECTION_DOORS = Object.freeze([]);
@@ -812,7 +814,19 @@ export function createAssignmentWorkspaceView(
       sectionId: projectedEntries.find((entry) => entry.storageIndex === currentQuestionIndex)?.logicalSectionId,
       role: currentNavigationSection?.role,
     });
-    const placeQuestionStage = (stage) => (!staarSectionShown ? stage : (
+    // THE NEW STUDENT VIEW'S QUESTION FRAME (next/studentQuestionSlot.js): off,
+    // the build folds this to `stage`, as before. It is drawn beside the stage.
+    const placeQuestionStage = (stage) => (!staarSectionShown ? (globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? (
+      <StudentQuestionSlot host={{
+        title: assignment.title, sectionLabel: currentSectionMeta.label, number: currentSectionQuestionNumber, count: currentSectionQuestionCount,
+        backLabel: studentAssignmentBackLabel, leave: leaveAssignment, hasPrevious: Boolean(previousQuestionEntry), hasNext: Boolean(nextQuestionEntry),
+        previous: () => changeQuestion(previousQuestionEntry.index), next: () => changeQuestion(nextQuestionEntry.index),
+        collapsed: assignmentNavigationCollapsed, toggleNavigator: toggleAssignmentNavigation, saveText: studentSaveLine || '',
+      }}
+      >
+        {stage}
+      </StudentQuestionSlot>
+    ) : stage) : (
       <Suspense fallback={<p role="status">Opening the test screen…</p>}>
         <StaarSection host={{
           assignment, assignmentId: activeAssignmentId, section: currentNavigationSection, sectionLabel: currentSectionMeta.label,

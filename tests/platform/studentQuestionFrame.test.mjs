@@ -1,0 +1,222 @@
+// THE NEW STUDENT VIEW'S QUESTION FRAME (the student view build, slice 5;
+// src/app/student/next/studentQuestionSlot.js says what it guarantees). By
+// keyboard in a browser: tests/browser/newStudentViewQuestion.mjs. Here:
+//   the fold     what today's files import and call leaves nothing in the
+//                build while NEW_STUDENT_VIEW is off;
+//   the question is never remounted by the frame arriving, or failing;
+//   the tools    are the question's own buttons, so the calculator rules
+//                (none in grades 6 and 7) decide here as they do today;
+//   the sheet    a stylesheet that cannot reach today's page.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseAst } from 'rolldown/parseAst';
+import { installMinimalDom } from './helpers/minimalDom.mjs';
+import { parseCss } from './helpers/cssRules.mjs';
+import { QUESTION_LAYOUT, questionLayout, questionUp, toolPressClosesSheet } from '../../src/app/student/next/questionFrameModel.js';
+import { QUESTION_FORMATS_LESSON } from '../browser/teacherWorkflow/questionFormatsLesson.js';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const raw = (file) => readFileSync(path.join(root, file), 'utf8');
+const squash = (text) => text.replace(/\s+/g, ' ').trim();
+const NEXT = 'src/app/student/next/';
+const WORKSPACE = 'src/app/student/assignmentWorkspaceView.jsx';
+const BAR = 'src/components/student/MobileViewportContainer.jsx';
+
+const walk = (node, visit, parents = []) => {
+  if (!node || typeof node !== 'object') return;
+  if (Array.isArray(node)) { node.forEach((entry) => walk(entry, visit, parents)); return; }
+  if (typeof node.type === 'string') visit(node, parents);
+  const next = typeof node.type === 'string' ? [...parents, node] : parents;
+  for (const [key, value] of Object.entries(node)) if (key !== 'parent' && value && typeof value === 'object') walk(value, visit, next);
+};
+const isSwitch = (node) => node?.type === 'MemberExpression' && node.object?.name === 'globalThis' && node.property?.name === '__NEW_STUDENT_VIEW__';
+const guards = (test_) => isSwitch(test_) || (test_?.type === 'LogicalExpression' && test_.operator === '&&' && guards(test_.left));
+const folded = (parents, node) => parents.some((parent, index) => parent.type === 'ConditionalExpression' && guards(parent.test)
+  && (parents[index + 1] ?? node) === parent.consequent);
+const astOf = (file) => parseAst(raw(file), { lang: file.endsWith('x') ? 'jsx' : 'js', sourceType: 'module' });
+const sourceFiles = (dir) => readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((entry) => (
+  entry.isDirectory() ? sourceFiles(`${dir}/${entry.name}`) : /\.jsx?$/.test(entry.name) ? [`${dir}/${entry.name}`] : []));
+
+test('today\'s files reach the frame in two folded places only', () => {
+  const drawn = [];
+  walk(astOf(WORKSPACE), (node, parents) => {
+    if (node.type === 'JSXOpeningElement' && node.name?.name === 'StudentQuestionSlot') drawn.push({ node, parents });
+  });
+  assert.equal(drawn.length, 1);
+  assert.ok(folded(drawn[0].parents, drawn[0].node), 'the slot is in the consequent of a globalThis.__NEW_STUDENT_VIEW__ test');
+  const fold = drawn[0].parents.filter((parent) => parent.type === 'ConditionalExpression').at(-1);
+  assert.equal(squash(raw(WORKSPACE).slice(fold.test.start, fold.test.end)), 'globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id)',
+    'the switch first, never in a teacher\'s preview, and only on a device opted in');
+  assert.equal(raw(WORKSPACE).slice(fold.alternate.start, fold.alternate.end), 'stage', 'off, it is the stage as before');
+  const outer = drawn[0].parents.filter((parent) => parent.type === 'ConditionalExpression').at(-2);
+  assert.equal(raw(WORKSPACE).slice(outer.test.start, outer.test.end), '!staarSectionShown', 'a STAAR section keeps the STAAR screen');
+
+  const bar = [];
+  walk(astOf(BAR), (node, parents) => {
+    if (node.type === 'MemberExpression' && node.property?.name === 'mathmasterQuestionWorkBar') bar.push({ node, parents });
+  });
+  assert.equal(bar.length, 2, 'asked for, then drawn');
+  const barFold = bar[1].parents.filter((parent) => parent.type === 'ConditionalExpression').at(-1);
+  assert.ok(guards(barFold.test) && folded(bar[1].parents, bar[1].node));
+  assert.equal(raw(BAR).slice(barFold.alternate.start, barFold.alternate.end), 'workBar', 'off, the bar holds its tools as before');
+});
+
+test('no file of today\'s imports the frame but the workspace: a second importer renames a shared file of the build', () => {
+  const importers = sourceFiles('src').filter((file) => !file.startsWith(NEXT) && /(studentQuestionSlot|questionFrameStore|questionFrameModel|StudentQuestionFrame|studentQuestion\.css)/.test(
+    raw(file).split('\n').filter((line) => /\bfrom '|import\(|^import '/.test(line)).join('\n')));
+  assert.deepEqual(importers, [WORKSPACE]);
+});
+
+test('the slot and its store leave nothing behind with the switch off', () => {
+  const imports = { 'studentQuestionSlot.js': ['./questionFrameStore.js', './studentFrameSlot.js', 'react'], 'questionFrameStore.js': ['react'] };
+  for (const [file, expected] of Object.entries(imports)) {
+    const source = raw(NEXT + file);
+    const ast = astOf(NEXT + file);
+    assert.deepEqual(ast.body.filter((node) => node.type === 'ImportDeclaration').map((node) => node.source.value).sort(), expected, file);
+    const unfolded = [];
+    walk(ast, (node, parents) => {
+      if ((node.type === 'ImportExpression' || (node.type === 'CallExpression' && node.callee?.name === 'lazy')) && !folded(parents, node)) unfolded.push(source.slice(node.start, node.end));
+    });
+    assert.deepEqual(unfolded, [], `${file}: every lazy() and import() is folded`);
+    const quiet = (init) => !init || ['Literal', 'ArrowFunctionExpression'].includes(init.type) || (init.type === 'ArrayExpression' && init.elements.length === 0)
+      || (init.type === 'ConditionalExpression' && isSwitch(init.test) && init.alternate.type === 'Literal');
+    const running = ast.body.filter((node) => {
+      const inner = node.type === 'ExportNamedDeclaration' ? node.declaration : node;
+      if (['ImportDeclaration', 'FunctionDeclaration'].includes(inner.type)) return false;
+      return inner.type !== 'VariableDeclaration' || !inner.declarations.every((entry) => quiet(entry.init));
+    }).map((node) => source.slice(node.start, node.end));
+    assert.deepEqual(running, [], `${file}: nothing runs when the file loads`);
+  }
+});
+
+test('the layout, the way out and the press that closes the sheet', () => {
+  assert.equal(questionLayout({ columns: true }), QUESTION_LAYOUT.COLUMNS);
+  assert.equal(questionLayout({ phone: true, columns: true }), QUESTION_LAYOUT.PHONE);
+  assert.equal(questionLayout(), QUESTION_LAYOUT.STACK, 'neither: today\'s order');
+
+  assert.deepEqual(questionUp('Back to Assignments'), { kind: 'up', level: 'question', label: 'Assignments', name: 'Back to Assignments' });
+  assert.equal(questionUp('Back to the lesson').label, 'lesson');
+  assert.equal(questionUp(''), null, 'with no words for it, the frame\'s own Up place stays');
+
+  const button = (over = {}) => ({ disabled: false, hasAttribute: (name) => (over.attributes || []).includes(name), ...over });
+  const on = (found) => ({ closest: (selector) => (selector === 'button' ? found : null) });
+  assert.equal(toolPressClosesSheet(on(button())), true);
+  assert.equal(toolPressClosesSheet(on(button({ disabled: true }))), false);
+  assert.equal(toolPressClosesSheet(on(button({ attributes: ['data-work-bar-more-toggle'] }))), false, 'More opens its menu from the sheet');
+  assert.equal(toolPressClosesSheet(on(null)), false, 'between the tools');
+  assert.equal(toolPressClosesSheet(null), false);
+  assert.match(raw('src/QuestionEngine.jsx') + sourceFiles('src/components').map(raw).join(''), /data-work-bar-more-toggle/, 'the name the More button really carries');
+});
+
+const elements = (node) => node.childNodes.flatMap((child) => (child.nodeType === 1 ? [child, ...elements(child)] : []));
+
+const withReact = async (run) => {
+  const restoreDom = installMinimalDom({});
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+  const React = (await import('react')).default;
+  const { createRoot } = await import('react-dom/client');
+  const container = document.createElement('div');
+  document.body.appendChild(container);
+  const caught = [];
+  const reactRoot = createRoot(container, { onCaughtError: (error) => caught.push(error) });
+  const settle = async () => {
+    for (let round = 0; round < 6; round += 1) await React.act(async () => { await new Promise((resolve) => { setTimeout(resolve, 5); }); });
+  };
+  try {
+    await run({ React, container, caught, settle, render: async (element) => { await React.act(async () => { reactRoot.render(element); }); } });
+  } finally {
+    await React.act(async () => { reactRoot.unmount(); });
+    delete globalThis.mathmasterQuestionWorkBar;
+    restoreDom();
+  }
+};
+
+for (const [how, end] of [
+  ['arrives', (file) => file.resolve({ default: () => null })],
+  ['throws while drawing', (file) => file.resolve({ default: () => { throw new Error('the frame broke'); } })],
+  ['cannot be fetched', (file) => file.reject(new TypeError('Failed to fetch dynamically imported module'))],
+]) {
+  test(`the frame's file ${how}: the question keeps its half-typed answer and is mounted once`, async () => {
+    const { StudentQuestionSlot } = await import('../../src/app/student/next/studentQuestionSlot.js');
+    await withReact(async ({ React, container, settle, render, caught }) => {
+      const mounts = [];
+      let type;
+      function Question() {
+        const [typed, setTyped] = React.useState('');
+        type = setTyped;
+        React.useEffect(() => { mounts.push('mount'); return () => mounts.push('unmount'); }, []);
+        return React.createElement('input', { value: typed, readOnly: true });
+      }
+      let file;
+      const frame = React.lazy(() => new Promise((resolve, reject) => { file = { resolve, reject }; }));
+      await render(React.createElement(StudentQuestionSlot, { host: {}, frame }, React.createElement(Question)));
+      const field = container.querySelector('input');
+      assert.ok(field, 'the question is on the screen before the frame\'s file arrives');
+      await React.act(async () => { type('2x + '); });
+      end(file);
+      await settle();
+      assert.equal(container.querySelector('input'), field, 'the same field');
+      assert.equal(field.value, '2x + ');
+      assert.deepEqual(mounts, ['mount']);
+      assert.equal(caught.length > 0, how !== 'arrives', 'a frame that fails is caught beside the question');
+    });
+  });
+}
+
+test('the phone\'s tools are the question\'s own buttons: the frame draws no calculator the question did not', async () => {
+  const { createServer } = await import('vite');
+  const server = await createServer({ configFile: false, root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null } });
+  try {
+    await withReact(async ({ React, container, render }) => {
+      const { QuestionDock } = await server.ssrLoadModule(`/${NEXT}StudentQuestionFrame.jsx`);
+      const own = ['Tools', 'Previous question', 'Next question', 'Close'];
+      const names = () => elements(container).filter((element) => element.localName === 'button')
+        .map((element) => element.getAttribute('aria-label') || element.textContent.replace(/, your.*/, '').trim());
+      const tool = (name, pressed) => React.createElement('button', { key: name, type: 'button', onClick: pressed }, name);
+      await render(React.createElement(QuestionDock, null, [tool('Scratchpad'), tool('Hint')]));
+      assert.deepEqual(names(), [own[0], own[1], own[2], 'Scratchpad', 'Hint', own[3]], 'what the question drew, and the frame\'s own four');
+      await render(React.createElement(QuestionDock, null, [tool('Scratchpad'), tool('Calculator'), tool('Hint')]));
+      assert.ok(names().includes('Calculator'), 'a calculator the question did draw is kept');
+      await render(React.createElement(QuestionDock, null, null));
+      assert.deepEqual(names(), [own[1], own[2], own[3]], 'with no tools there is no Tools button');
+    });
+  } finally { await server.close(); }
+});
+
+test('no file of the frame decides about a calculator, an answer or a grade', () => {
+  const files = ['StudentQuestionFrame.jsx', 'studentQuestionSlot.js', 'questionFrameStore.js', 'questionFrameModel.js'];
+  for (const file of files) {
+    const imported = astOf(NEXT + file).body.filter((node) => node.type === 'ImportDeclaration').map((node) => node.source.value);
+    for (const source of imported) assert.doesNotMatch(source, /calculator|polic|grading|answer|submission|attempt|firebase|tools\//i, `${file} imports ${source}`);
+    const strings = [];
+    walk(astOf(NEXT + file), (node) => { if (node.type === 'Literal' || node.type === 'JSXText') strings.push(String(node.value)); });
+    assert.deepEqual(strings.filter((text) => /calculator|submit/i.test(text)), [], `${file} draws no calculator and no Submit`);
+  }
+});
+
+test('the stylesheet cannot reach today\'s page, and stays under the restroom pass timer', () => {
+  const rules = parseCss(raw('src/components/student/next/studentQuestion.css'));
+  assert.ok(rules.length > 40);
+  for (const rule of rules) {
+    for (const selector of rule.selectors) {
+      assert.ok(/^html(:is\()?\[data-question-/.test(selector) || /\.sv-q-[a-z]/.test(selector), `${selector} applies without a question frame`);
+    }
+    const layer = rule.declarations['z-index'];
+    if (layer) assert.ok(Number(layer.value) < 1000, `${rule.selectors[0]}: z-index ${layer.value}`);
+    for (const atRule of rule.atRules) assert.doesNotMatch(atRule, /width/, 'the layout is chosen once, in script');
+  }
+});
+
+test('the lesson the keyboard check answers has every answer format', () => {
+  // The formats' own titles table: one row for each way of answering.
+  const formats = [...raw('src/tools/responseFormats/ResponseFormats.jsx').matchAll(/^ {2}(\w+): \{ title: '/gm)].map((match) => match[1]);
+  const actions = QUESTION_FORMATS_LESSON.sections.flatMap((section) => section.questions).flatMap((question) => question.studentActions);
+  const byTool = { multiselect: 'selectMultiple', inlineChoice: 'chooseFromDropdown', tileBoxes: 'placeTiles', matchTable: 'matchTableGrid' };
+  assert.ok(formats.length >= 4, formats.join());
+  for (const format of formats) assert.ok(actions.includes(byTool[format]), `${format}: a new answer format needs a question in questionFormatsLesson.js and a turn in newStudentViewQuestion.mjs`);
+  for (const action of ['multipleResponses', 'constructLine', 'solveStepByStep', 'completeTable']) assert.ok(actions.includes(action), action);
+  assert.equal(QUESTION_FORMATS_LESSON.sections.find((section) => section.role === 'practice').presentation, 'staar', 'the notepad and the line reader are on the STAAR screen');
+});

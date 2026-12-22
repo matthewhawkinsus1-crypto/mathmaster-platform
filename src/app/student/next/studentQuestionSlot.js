@@ -1,0 +1,51 @@
+/*
+ * WHERE THE NEW STUDENT VIEW MEETS TODAY'S QUESTION (the build's slice 5;
+ * docs/plans/2026-12-19-student-view-build-design-check.md, section 8): the
+ * one file today's question screens import for it.
+ *
+ * Two folded places call it, and with the switch off the build drops this
+ * file and everything it alone imports:
+ * - placeQuestionStage (assignmentWorkspaceView.jsx) puts StudentQuestionSlot
+ *   around an ordinary question's stage, on a device opted in. A STAAR section
+ *   keeps the STAAR test screen and never comes here;
+ * - the upright phone's action bar (MobileViewportContainer.jsx) hands its
+ *   tools to the component StudentQuestionSlot leaves it on globalThis. It
+ *   does not import this file, nor this file it: the bar is in the question's
+ *   later files and the slot in App's, so an import either way moves a file
+ *   of the build, and with the switch off the build is not main's (`diff -r`).
+ *
+ * What it guarantees:
+ * - The question itself is not touched. The stage is handed over as it is
+ *   and drawn in one place, outside the boundary and the Suspense: when the
+ *   frame's file arrives or fails, nothing of the question remounts. No
+ *   answer, check, hint or grade passes through this file or the frame.
+ * - The tools are the question's own buttons. The frame adds none and names
+ *   none, so what the calculator rules leave out here is what they leave out
+ *   today.
+ * - A frame that cannot load or draw leaves today's screen (StudentFrameBoundary).
+ *
+ * Plain JS (createElement, no JSX), so a node test can draw it.
+ */
+import { Fragment, Suspense, createElement, lazy } from 'react';
+import { StudentFrameBoundary } from './studentFrameSlot.js';
+import { useQuestionFrame } from './questionFrameStore.js';
+
+const StudentQuestionFrame = globalThis.__NEW_STUDENT_VIEW__ ? lazy(() => import('./StudentQuestionFrame.jsx')) : null;
+
+/** Today's question stage, with the question frame beside it. `host` is what the workspace knows (StudentQuestionFrame.jsx). */
+export function StudentQuestionSlot({ children, host, frame = StudentQuestionFrame }) {
+  // Before the stage below draws its bar; the same component every time.
+  globalThis.mathmasterQuestionWorkBar = QuestionWorkBar;
+  return createElement(
+    Fragment,
+    null,
+    createElement(StudentFrameBoundary, null, createElement(Suspense, { fallback: null }, frame ? createElement(frame, { host }) : null)),
+    children,
+  );
+}
+
+/** The upright phone's tools: in the frame's dock while a question frame draws one, and as they are otherwise. */
+export function QuestionWorkBar({ children }) {
+  const Dock = useQuestionFrame()?.Dock;
+  return Dock ? createElement(Dock, null, children) : children;
+}

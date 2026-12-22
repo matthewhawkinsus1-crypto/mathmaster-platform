@@ -661,7 +661,7 @@ export const MobileViewportContainer = ({
           bar is 61px instead of a 111px two-row block over the work — see
           MathToolMobileLayout.css. */}
       {!workspaceActive && isMobile && !isLandscape && (actionButtons || workBar) && (
-        <div className="portrait-action-bar" data-has-primary={actionButtons ? 'true' : undefined}>{workBar}{actionButtons}</div>
+        <div className="portrait-action-bar" data-has-primary={actionButtons ? 'true' : undefined}>{globalThis.__NEW_STUDENT_VIEW__ && globalThis.mathmasterQuestionWorkBar ? React.createElement(globalThis.mathmasterQuestionWorkBar, null, workBar) : workBar}{actionButtons}</div>
       )}
 
       {numericKeypad}
