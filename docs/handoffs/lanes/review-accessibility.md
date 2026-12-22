@@ -10,6 +10,8 @@ view, the new teacher view, and the lead's two questions). F3 is corrected there
 Third part added 22 December 2026, 12:21 UTC: the STAAR view in every colour choice, and two patches for it. It
 corrects two things said before: the two-line fix for F21, and that no text fails on a lesson.
 
+Fourth part added 22 December 2026, 12:31 UTC: phones. It adds F30, which is on laptops too, and F31.
+
 ## The answer first
 
 - **Two BLOCKERS, for students who use the STAAR view's colour choices (F21, F27).** In the light theme with "Yellow
@@ -19,7 +21,7 @@ corrects two things said before: the two-line fix for F21, and that no text fail
 - On the ten screens there is no BLOCKER. Every task tried could be finished with the keyboard alone: sign in, open a
   lesson, type a math answer, submit, sit a secure test, answer a Live Challenge round, answer a Path question, read
   a grade, review a lesson before assigning it.
-- **Ten SERIOUS findings, 17 MINOR**, all parts together. The automated rules find none of those on the ten screens: axe reports 0 failures on all the
+- **Eleven SERIOUS findings, 18 MINOR**, all parts together. The automated rules find none of those on the ten screens: axe reports 0 failures on all the
   scenes re-run here. They appear only when a key is pressed, a colour is compared with what is behind it, or the
   page is zoomed.
 - **The conformance report draft overclaims at the level on six criteria** (2.4.3, 2.4.7, 3.2.2, 3.3.1, 1.4.4 and
@@ -259,7 +261,7 @@ so its ledger row is box **a** and it waits for the owner. The bars at the top k
 | `npm run build` | exit 0 with a fixed stamp (`vite build`) | exit 0 |
 | First-load budget | exit 0 | exit 0 |
 | Related platform tests | 1,600 pass, 0 fail | 385 pass, 0 fail (a shorter list) |
-| Full `npm run test:platform` | not run on patch 1 alone | still running when this was written: **not a pass until reported** |
+| Full `npm run test:platform` | not run on patch 1 alone | shard 1 of 4 exit 0; 2 to 4 still running when this was written: **not a pass until reported** |
 
 **Built files.** 783 files, built before and after with the same fixed time and commit. With the fingerprints in file
 names masked, **781 are byte for byte the same**. The other two are `assets/StaarSection-*.css` (20,142 bytes; 20,340
@@ -271,7 +273,44 @@ The browser tests are run by hand, not in CI. Adding them there touches `.github
 ## Not covered in this part
 
 The calculators, reference sheet body, Line Reader and Work View in each choice; the "Submit Test" confirmation;
-choice (radio) questions; phones.
+choice (radio) questions; phones (fourth part).
+
+# Fourth part: phones (22 December 2026, 12:31 UTC)
+
+Chromium imitating a touch phone, 390 by 844 upright and 844 by 390 sideways, light theme, product code as at main
+`89f122214128a06d3b49b8eff931e8a13355f97d`. No real phone, no
+Safari, and no on-screen system keyboard, which would cover part of the page while a student types.
+
+**Upright, the student screens hold up.** All eight student scenes and the teacher's Home, gradebook and Pre-Flight fit
+the width; no target is under 24 by 24 without room around it on the student scenes; wrong PIN, wrong lesson answer and
+wrong Path answer each showed their message on screen. **Sideways is where things get lost**, for the reason F4 and
+F6 give: the height.
+
+| Tried by touch | Upright | Sideways |
+| --- | --- | --- |
+| Wrong PIN, with a message of the usual length | On screen (y 242 to 288) | **Off screen** (y -241 to -194): F4 reaches phones |
+| Wrong answer in a lesson | "Not quite…" fully shown | First lines shown, the rest below the edge |
+| Wrong answer on My Math Path | Fully shown | Fully shown (F3 needs other scroll positions; none was searched for here) |
+| Exit ticket notice while already in the exit ticket (F9) | **Covers the row of buttons and most of the countdown** (y 47 to 163) | Covers part of the countdown and the pane's top (x 406 to 826, y 101 to 217) |
+| Lesson: height left for work | about 340 of 844 px | about 165 of 390 px (F6) |
+| STAAR view, tools and settings | Behind "Tools"; settings fit; References is a sheet that scrolls to its end | Settings scroll to Close; **References does not reach its end** (F30) |
+
+## New findings
+
+| # | Severity | WCAG 2.1 | How it is known | Who is affected | Smallest fix |
+| --- | --- | --- | --- | --- | --- |
+| F30 | SERIOUS | 2.1.1 (the only way round is to drag; 2.5.7 in 2.2) | **SHOWN**, and on laptops too. The STAAR view's References window starts 110 px down and is up to 604 px tall, so it ends at y 714 whatever the window's height. In a 1366 by 633 window it runs **81 px** off the bottom: scrolled to its end, the denominator of "Axis of symmetry" is still cut, and the source line is never seen. Sideways phone: 86 px. Dragging the title bar brings it back; no key moves it. At 1366 by 768 nothing is cut. Picture: `review-accessibility/f30-staar-references-1366x633.png` (633 px is an assumed Chromebook height; any window under 714 px is affected) | Anyone in a short window; keyboard-only and switch users have no way round | `StaarShell.css`, `.staar-floating:not(.is-sheet)`: `max-height: calc(100dvh - 118px); min-height: 0`. Tried in the page: the end is then reached at both sizes |
+| F31 | MINOR | none failed | **SHOWN**, STAAR view sideways only. While scrolling, "Open Work View" (z-index 50) and the answer keypad (24) are drawn over the sticky question header (5), hiding its line and name. Not at 1366 by 768 or 1366 by 633 | Students on a sideways phone | Raise the header above them, or keep them inside their pane |
+
+Also seen, not counted: sideways, a lesson's "More" button shows as "Mo…" (its spoken name is whole).
+
+**Against the conformance report:** 1.3.4 Orientation is **supported as claimed**: every scene worked both ways round.
+2.5.8 Target Size is **supported as claimed** on the student scenes and one STAAR question; the teacher screens' own
+targets were not measured again. 1.4.10 stays as claimed. 2.1.1 (student) says "Partially Supports", so F30 is an
+addition to it, not a contradiction. The STAAR view is not one of the scenes the report's sweep names.
+
+**Not covered on phones:** a real device; the system keyboard; Safari; VoiceOver and TalkBack; the dark theme;
+drawing on graphs by touch; pinch zoom; Live Challenge results; the new teacher view.
 
 # Comparison, all parts
 
@@ -292,7 +331,7 @@ screens contradicts the row. Where a row says "Partially Supports", findings tha
 | 1.3.3 Sensory Characteristics | Partially / Not Evaluated | NOT CHECKED | |
 | 1.4.1 Use of Color | Supports / Not Evaluated | NOT CHECKED | Right and wrong answers do carry words ("✗ Check this", "Correct!") |
 | 1.4.2 Audio Control | Supports / Supports | NOT CHECKED | |
-| 2.1.1 Keyboard | Partially / Supports | SUPPORTED AS CLAIMED | |
+| 2.1.1 Keyboard | Partially / Supports | SUPPORTED AS CLAIMED | Add F30 (STAAR References in a short window) |
 | 2.1.2 No Keyboard Trap | Supports / Supports | SUPPORTED AS CLAIMED | |
 | 2.1.4 Character Key Shortcuts | Supports / Supports | NOT CHECKED | |
 | 2.2.1 Timing Adjustable | Partially / Supports | SUPPORTED AS CLAIMED | Warnings at 2:00 and 0:30 announced on the exit ticket and the secure test; extra time is named |
@@ -319,7 +358,7 @@ screens contradicts the row. Where a row says "Partially Supports", findings tha
 | Criterion | Draft (student / teacher) | Verdict | Finding or note |
 | --- | --- | --- | --- |
 | 1.2.4, 1.2.5 Media | Not Applicable | NOT CHECKED | |
-| 1.3.4 Orientation | Supports / Not Evaluated | NOT CHECKED | |
+| 1.3.4 Orientation | Supports / Not Evaluated | SUPPORTED AS CLAIMED | Fourth part: every scene worked both ways round |
 | 1.3.5 Identify Input Purpose | Supports / Supports | SUPPORTED AS CLAIMED | Read in `LoginScreen.jsx`. The sign-in "connect your account" ID box uses `autoComplete="off"` |
 | 1.4.3 Contrast (Minimum) | Partially / Partially | OVERCLAIMED in the detail (student) | The level is right. The row says only graph labels remain open; add F21 and F22, the STAAR view's colour choices. Add F27, and F29 on an ordinary lesson: "In the light theme, no text fails on any screen read" does not hold once an answer is marked wrong. Graph labels were not re-measured |
 | 1.4.4 Resize Text | Supports / Supports | **OVERCLAIMED** | F6: "More" cut to "M…", text overlapped. The draft measured 200% *text* size, not browser zoom at laptop size |
@@ -343,7 +382,7 @@ screens contradicts the row. Where a row says "Partially Supports", findings tha
 | Criterion | Draft | Verdict | Note |
 | --- | --- | --- | --- |
 | 2.4.11 Focus Not Obscured | Partially / Partially | OVERCLAIMED in the detail | "No keyboard stop found hidden under a bar" on student screens: F3 is one, though focus is put there by the page, not by Tab |
-| 2.5.7, 2.5.8 | Partially / Supports | NOT CHECKED | |
+| 2.5.7, 2.5.8 | Partially / Supports | 2.5.8 SUPPORTED AS CLAIMED (student); the rest NOT CHECKED | Fourth part; F30 needs a drag (2.5.7) |
 
 ## What is done well
 
@@ -386,7 +425,7 @@ that those fixes are finished: they had no other test run against them.
   takes over the arrow keys sensibly; table reading; braille; and whether a blind student can finish a lesson.
 - **Browser and device.** Chromium on Linux only. No Chromebook, Safari, Firefox, real browser zoom, magnifier, switch or voice
   control. Zoom was imitated by window size.
-- **Screens and states.** Phones; Windows contrast themes; Google sign-in; later stages of a secure test; a finished
+- **Screens and states.** Real phones, and what the fourth part lists; Windows contrast themes; Google sign-in; later stages of a secure test; a finished
   Path session; Spanish; the teacher's projector; in the graph games, a right answer, a finished set and the two other
   rush games; the STAAR view's review page, drawing tools and graph questions; seven of the new teacher view's 93
   readings (Setup and one Families screen, where my time limit cut the run), and most of that view's own dialogs.
