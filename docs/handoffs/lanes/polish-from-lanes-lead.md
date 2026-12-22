@@ -12,6 +12,92 @@ Made-up demo school and local builds only; no real name of a district, school or
 
 All 25 lanes with a pushed page now have the heading `## Polish notes` spelled exactly, and every row below is in the one shape: 232 rows from 24 lanes (together-tester two has the heading and no row yet), plus six sent by my first audit by message, whose verdict file is not pushed. **Most lanes rewrote their earlier notes into the shape, so this gather REPLACES the first gather's copy of the same lane** rather than adding to it: where a lane appears here, read it here and not below. Rows new since the first gather are not marked apart; each section carries the lane's commit. I have struck nothing and added no judgement.
 
+## Third gather, 23:43 UTC on 2026-12-22: 30 rows new since the second gather (`fa17f6642`)
+
+Rows are copied as the lanes wrote them, no judgement. 26 from ten lanes' pages, 4 from my first audit by message. The lane name and commit are over each table. Every lane's page still has the exact heading except the question-screen lane, whose heading is missing at `215054139` (told to put it back); its seven earlier rows stand in the second gather below.
+
+### lane-goal-setting-build @ `8dbc45d95` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Student, My Math Path, "Start session 1 of 4" (both student views; polish walk row 26) | The skill marked "Recommended for you" is refused when pressed: "does not have enough published course practice". Every skill in the made-up school; with the seeded bank, 12 personal finance skills in grades 6 to 8, where it can also cost weekly grade points | yes | student, visitor | `src/platform/path/weeklyPathPlan.js` (`buildWeeklyPathPlan`), `src/components/student/MyMathPathApp.jsx:668` | harness school |
+
+### lane-build-gate-rider @ `b5cfdeab0` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Any tool question answered wrong (same page) | The message says "Not quite." and how many tries are left, and "Read" sits in a tall box of its own beside it, so a one-line message takes 88 pixels | no | student, visitor | not traced | made-up question |
+
+### lane-parent-access-design @ `52de79f72` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Student goal setting, the box for a student's own words (design and mock-up only, not built) | "Only you and your teacher can read this", which is not true if a parent asks the school. New words settled (Q232) | no, not on a screen yet | student | `docs/plans/2026-12-20-student-goal-setting-design.md:335` on `claude/lane-goal-setting-design` | none (read in the design) |
+
+### lane-coordinator-reports-design @ `9751eaa15` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Analytics, the strand table, with an Algebra II class chosen | It lists Algebra I strands only, so it is empty for an Algebra II class whatever work was done | yes | teacher, visitor | `src/platform/analytics/multiStakeholderAnalytics.js` | yes, the demo school |
+
+### lane-polish-fixes-teacher-data @ `1503153a0` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| TEKS & Mastery, an Algebra II class, with the course fix applied. **Corrected 23:20 UTC: not a demo fault** | "0 Algebra II question records", only in the plain test school on main, whose lessons are all Algebra I. The demo school has 42 | no | nobody in a demo | none | the teacher workflow test school |
+
+### lane-polish-fixes-assignments-library @ `d0f09abe9` (2 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Curriculum Pacing, any Algebra I or II class in the school year | "Windows in the course" and "Acceleration radius" can be changed, and change nothing while the district calendar is in use. The new words say so; greying the boxes would be better | no | teacher | `src/components/teacher/PacingControls.jsx:253`; `src/platform/path/curriculumPacing.js:121` | demo school, Algebra II Period 3 |
+| Curriculum Pacing, the green box | "Module 3: Analyzing Structure (second window)": the word is in the calendar's own titles. And "runs this class autonomously" | no | teacher | `src/components/teacher/PacingControls.jsx`; the calendar data | demo school, Algebra II Period 3 |
+
+### lane-audit-two @ `b387ae459` (2 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| The step solver, no patch needed: `3w + 9 = 2w − 16`, subtract 2w, then 9 | "The requested variable is isolated. The equation is solved" while the board still shows 3w − 2w = −9 − 16 | yes | student | `equationIsSolved` in `src/platform/algebra/committedEquationFacts.js` | an equation typed by hand on a test page |
+| The solver support panel (cut 5B, on no screen yet), after a finished move | "Your result: w = -(9)-(16)" where the board shows −9 − 16 | yes | student | `solverSupportResult` in `src/platform/algebra/solverSupport/SolverSupportPanel.jsx` (on the lane's branch); **mended in the re-cut of 5B** | the same |
+
+### lane-audit-three @ `48a776ac1` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| A My Math Path Algebra I question on exponential graphs (read in the bank, not on screen) | "Graph y=1(2)^x- 4": the 1 in front should not be printed | no | student, visitor | `drafts/fidelity-v2/algebra1/`, question `mm_A_9A_v2_growth-graph-domain-range`, prompt | none: the question bank only |
+
+### lane-together-tester-two @ `a20a11526` (16 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Plane Space or Shapes, student with the Larger text support, new student view | Buttons and tabs grow a great deal; the task, the directions and the words beside the controls do not. "More" is cut to "Mo…", "Assignments" fills the rail edge to edge. [Picture](together-tester-two/pictures/P-larger-text-plane-space.png) | yes | student | `studentQuestion.css` | Quinn Adler; all on |
+| Any question, new student view, while the Warm-Up is open | "Warm-Up is active" lies over half of Submit in Build it until it is closed | yes | student | | Kai Adler; all on |
+| Any question, new student view | "Warm-Up open" twice and "Full screen" twice on one screen; "Open Work View" hangs over the edge of the tool's blue title bar | yes | student | | Kai Adler; all on |
+| Graph match, as opened | The words "vertex" and "arm" lie on the axis numbers and touch each other | yes | student | `GrabTheGraph.jsx` | New Tools Tour, question 1; all on |
+| Graph match, right after a wrong Submit | "This is the same answer as your last try. Submitting it again uses another try." shows at once, before the student has done anything | no | student | | the same; all on |
+| Shapes, "Name one move, or two in a row" | The image is labelled A″, B″, C″, which says two moves were used | no | student | `PlaneFigures.jsx:46` | New Tools Tour, question 4; all on |
+| Plan → Library | Each lesson says "onTime" or "closed", a code word. Five of the six lessons have no button to assign them. The most visible button beside "Library" is "Repair Center". [Picture](together-tester-two/pictures/P-library-ontime.png) | yes | teacher, visitor | | six-lesson demo Library; all on |
+| Plan → Assignments | "ONTIME" on every lesson, also on one "not assigned" | yes | teacher, visitor | | demo school; all on |
+| Right after Create & Assign | Four notices down the right side, over the search box and the lessons; the good news is last, under a warning about Google Classroom. [Picture](together-tester-two/pictures/P-four-notices-after-assigning.png) | yes | teacher, visitor | | Two-Step Equations: Practice; all on |
+| Grading → Mastery, class "Algebra II, Period 3" chosen | The page opens on Algebra I and "All classes": three different answers to "which class is this?" Every student reads "Insufficient". [Picture](together-tester-two/pictures/P-mastery-wrong-course.png) | yes | teacher, visitor | | demo school; all on |
+| A student's work, View Student Work, on any new tool | "No saved scratchpad is available for this question", though the work is there: it is under Inspect Response | yes | teacher, visitor | | Kai Adler; all on |
+| A student's work, the list of questions | Tools by their code names: "transformationsLab", "planeFigures" | yes | teacher, visitor | | Kai Adler; all on |
+| Inspect Response on a right answer | "Why was this marked wrong?" under a question marked Correct; "Recorded grader response (legacy)"; the lesson's database id beside its title | yes | teacher, visitor | | Kai Adler; all on |
+| A student's work, top | "Back to class list" is a grey browser button; the student's name and score are centred in one half of a wide blue box. [Picture](together-tester-two/pictures/P-back-to-class-list.png) | yes | teacher | | Kai Adler; all on |
+| Students | "Compact roster first. Open a student only when you need details.": a designer's note, not a teacher's words. Every row says "Establishing Baseline" twice | yes | teacher, visitor | | demo school; all on |
+| Class, "All classes" | Each card says the period twice; its typeface is not the rest of the page's | no | teacher | | demo school; all on |
+
+### my first audit (verdict file not pushed; rows by message), read on `claude/lane-polish-fixes-teacher-data` @ `af4d2524e` (4 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| TEKS & Mastery, any class | "0% TEKS + DOK metadata coverage" beside the counts | yes | teacher | src/TexasStandardsDashboard.jsx, line not looked up | teacher harness, Algebra II, Period 3 |
+| TEKS & Mastery, Algebra II chosen | "course TEKS tracked without inventing Algebra I STAAR readiness/supporting labels" | yes | teacher | same file, line not looked up | the same |
+| Secure Exams, live monitor | "there is no browser-stored proctor PIN" | yes | teacher | src/components/assessment/ProctorLiveMonitor.jsx:49 | the same |
+| Action Center | "Authoritative workflow" as a heading, and "open" in small letters under Status | yes | teacher | src/components/teacher/TeacherActionCenter.jsx | the same |
+
+Of these four: the first and fourth are covered by that lane's wording patches B and G, the third by its new patch L, the second by the integrator's STAAR wording lane.
+
 ## From the lanes lead's first audit (rostering-designs audit; rows sent by message at 21:46 and 21:55 UTC; its verdict file is not pushed)
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
