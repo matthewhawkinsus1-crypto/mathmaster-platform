@@ -29,6 +29,7 @@ The two are separate. Do one or both. I tried these steps in a scratch copy with
 
 - **Shapes on the plane (8.10C):** the new courses lane builds the tool. This lane builds no second one.
 - **Blank submit:** after that lane lands, place a point needs its "nothing entered" line: no points placed. Its button should then use `SubmitText`, not `useSubmitLabel`, or it says "enter an answer first" while it still works. Its mode also needs an opening question in `tests/platform/fixtures/blankOpeningScenes.mjs` (on `claude/lane-blank-submit`), so that the test there checks it is blank when untouched. That lane has landed when `functions/shared/serverGrading/blankWork.mjs` is on main. The ordinary empty rule may already cover "no points placed"; that test will say.
+- **Content fixes lane (hints):** it gives old grade 6 to 8 families their own hints and raises their `familyVersion`. I asked it to skip the 9 families patch 1 rewrites. For the 19 that patches 2 and 3 replace in `drafts/`, my draft versions must go up by one when its patches land: two tests need each draft to be one version above the bank.
 - **Live Challenge:** each design has a round played on the screen. This lane builds nothing in the challenge server.
 
 ## What the audits asked for
