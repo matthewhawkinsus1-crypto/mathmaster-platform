@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import ToolShell, { ResultPill, TaskCard } from '../shared/ToolShell';
 import usePersistentToolState from '../shared/usePersistentToolState.js';
 import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
@@ -30,6 +30,7 @@ import {
 } from '../../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs';
 import PlaneSpacePicture from './PlaneSpacePicture.jsx';
 import { BuildControls, MoveLog, PlaneChooser, TurnControls, nudgedPlane } from './planeSpaceControls.jsx';
+import { createPlaneSpaceSound } from './planeSpaceSound.js';
 import './planeSpace.css';
 
 /*
@@ -56,6 +57,9 @@ import './planeSpace.css';
  *
  * The point where all three meet is a dot with no numbers on it, and is not
  * drawn at all where the activity withholds verdicts.
+ *
+ * Sound is off unless the student turns it on (planeSpaceSound.js). Planes
+ * glide to a new place, or jump when the device asks for reduced motion.
  */
 
 const BUILD_TASKS = {
@@ -106,6 +110,15 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
   const [renamed, setRenamed] = useState(null);
   const [note, setNote] = useState('');
   const [said, setSaid] = useState('');
+  // Sound is off until the student turns it on, on every question.
+  const [soundOn, setSoundOn] = useState(false);
+  const soundRef = useRef(null);
+  useEffect(() => () => soundRef.current?.close(), []);
+  const play = (which) => {
+    if (!soundOn) return;
+    if (!soundRef.current) soundRef.current = createPlaneSpaceSound();
+    soundRef.current[which]();
+  };
   const undo = useFieldUndoHistory({
     questionData,
     fields: { planes: [planes, setPlanes], moves: [moves, setMoves] },
@@ -143,6 +156,7 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
     clearFeedback();
     setNote('');
     setPlanes(next);
+    play('tick');
   };
   const step = (column, delta) => {
     const next = nudgedPlane(planes[selected], column, delta);
@@ -161,6 +175,7 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
     setNote('');
     setDial(0);
     setMoves([...moves, move]);
+    play(move.type === 'add' ? 'move' : 'tick');
     if (move.type !== 'add') setRenamed((last) => ({ index: move.target, count: (last?.count || 0) + 1 }));
     const alone = soloCount(done.rows);
     setSaid(`Move ${moves.length + 1}: ${moveText(move)}. Plane ${PLANE_NAMES[move.target]} is now ${equationText(done.rows[move.target])}. ${alone} of 3 equations ${alone === 1 ? 'names' : 'name'} one letter alone.`);
@@ -250,6 +265,7 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
             <button type="button" className="ps-submit" data-mm-enter-action="submit" data-plane-space-submit="" disabled={locked} onClick={check}><SubmitText>Submit</SubmitText></button>
             <button type="button" data-plane-space-undo="" disabled={locked || !undo.canUndo} onClick={() => undo.undo()}>Undo</button>
             <button type="button" data-plane-space-reset="" disabled={locked || untouched} onClick={startOver}>Start over</button>
+            <button type="button" data-plane-space-sound="" aria-pressed={soundOn} style={{ marginLeft: 'auto' }} onClick={() => setSoundOn((on) => !on)}>Sound: {soundOn ? 'on' : 'off'}</button>
           </div>
           <p className="ps-note" role="alert" data-plane-space-note="">{note}</p>
           {feedback ? (
