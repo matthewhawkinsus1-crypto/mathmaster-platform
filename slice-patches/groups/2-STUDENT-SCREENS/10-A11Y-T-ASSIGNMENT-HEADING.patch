@@ -1,0 +1,137 @@
+diff --git a/docs/plans/switch-ledger/notes/accessibility-assignment-heading.md b/docs/plans/switch-ledger/notes/accessibility-assignment-heading.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..a25da01d2d58cc9961f4f088db7bb39385917c54
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/accessibility-assignment-heading.md
+@@ -0,0 +1,8 @@
++# Accessibility T: An open assignment has a main heading
++
++Box (a) for every hunk: it needs the owner's own yes.
++
++On a phone, and in a short window such as a laptop at 200% zoom, the assignment's header is not drawn, and with it went its only main heading. A screen reader is given the assignment's name there now. Nothing looks different. Nothing graded changes.
++
++
++Held by `tests/browser/accessibilityFixes/cases/main-heading.mjs`, red on the code before it.
+diff --git a/docs/plans/switch-ledger/src/App.css.json b/docs/plans/switch-ledger/src/App.css.json
+index c9e183595c06f4fb24c8eac395b57cfd2b539b45..371edd4ac7e40b3ab45bbd224c41ec7527ffe4ff 100644
+--- a/docs/plans/switch-ledger/src/App.css.json
++++ b/docs/plans/switch-ledger/src/App.css.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"a3ef2ba257454043","at":"+1982,6","box":"a","what":"NEEDS THE OWNER'S YES. F6: \"More\" does not shrink (WCAG 1.4.4)"}
++{"key":"a3ef2ba257454043","at":"+1982,6","box":"a","what":"NEEDS THE OWNER'S YES. F6: \"More\" does not shrink (WCAG 1.4.4)"},
++{"key":"ed4cb32b19b203bd","at":"+1106,4","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+index 1a89b82456771d7d02cd73651491c8450e203bb8..ab669dfc2d920b1ac63c50205b697c3a6f167fa4 100644
+--- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"42c588be2021c4b3","at":"+1152","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
+ {"key":"6246aae001f8d646","at":"+1253","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
++{"key":"b883b4630f88566e","at":"+991,2","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"},
+ {"key":"bf045a94adeb870f","at":"+1145","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
+ {"key":"eebe995e375b2ab3","at":"+52","box":"a","what":"NEEDS THE OWNER'S YES. F5: the import"},
+ {"key":"fcead606d0b5711e","at":"+1260","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the second chooser"}
+diff --git a/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json b/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f0208122f4cd42f373dff67b24dbf492be5d6f5f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d459e2e2e964d3af","at":"+931,4","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"}
++]
+diff --git a/docs/plans/switch-ledger/src/index.css.json b/docs/plans/switch-ledger/src/index.css.json
+index 41cfd37db4cb84ac59c944523a070066372238fc..b41f69dee38bd0ba26381a8b083e0d821dc2f1cc 100644
+--- a/docs/plans/switch-ledger/src/index.css.json
++++ b/docs/plans/switch-ledger/src/index.css.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"17073a6d93bc4552","at":"+592,2","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"},
+ {"key":"5582a67f04901d77","at":"+275","box":"a","what":"NEEDS THE OWNER'S YES. F1: the math box's ring at full strength (WCAG 1.4.11)"},
+ {"key":"6c3b7ea942f738af","at":"+279,8","box":"a","what":"NEEDS THE OWNER'S YES. F1: the ring of the math box and its keys button is drawn inside the edge, where their wrapper does not cut it off (WCAG 2.4.7)"},
+ {"key":"bb405ab411289e30","at":"+147,8","box":"a","what":"NEEDS THE OWNER'S YES. F2: box edges use the control-edge colour, those with a faint inline edge too (WCAG 1.4.11)"},
+diff --git a/src/App.css b/src/App.css
+index 056641829070239b288d0289795143b7941f7ed1..f83ba479bbc82357538107fcb42d0cb549f71125 100644
+--- a/src/App.css
++++ b/src/App.css
+@@ -1110,6 +1110,10 @@
+     display: none !important;
+   }
+ 
++  .mathmaster-assignment-name-heard {
++    display: block;
++  }
++
+   .mathmaster-assignment-screen .mathmaster-narrow-support-tools {
+     display: block;
+   }
+diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
+index f1634d5c7912be79757711a2fe37769a8136ab01..0bac24329716d1a4c56626b8efa3b500b2e8f25c 100644
+--- a/src/app/student/assignmentWorkspaceView.jsx
++++ b/src/app/student/assignmentWorkspaceView.jsx
+@@ -989,6 +989,8 @@ export function createAssignmentWorkspaceView(
+             </section>
+           )}
+ 
++          {/* The header is not drawn on a phone or in a short window (a laptop at 200%): there, a screen reader is given its name by this. */}
++          <h1 className="mathmaster-assignment-name-heard mm-visually-hidden">{assignment.title}</h1>
+           <header className="mathmaster-assignment-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--mm-surface)', padding: '18px 24px', borderRadius: '12px', boxShadow: '0 2px 10px rgba(0,0,0,0.05)', marginBottom: '22px', gap: '20px', flexWrap: 'wrap' }}>
+             <div style={{ textAlign: 'left', flex: '1 1 390px' }}>
+               <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', marginBottom: 5 }}>
+diff --git a/src/components/student/MathToolMobileLayout.css b/src/components/student/MathToolMobileLayout.css
+index 77c00524d2b1b75cf39c9c9618dcc6cf5ff6fb19..0cd7dda4cda11a36dc6702098690b3a730a5de34 100644
+--- a/src/components/student/MathToolMobileLayout.css
++++ b/src/components/student/MathToolMobileLayout.css
+@@ -920,6 +920,10 @@
+     display: none !important;
+   }
+ 
++  .mathmaster-assignment-name-heard {
++    display: block;
++  }
++
+   .mathmaster-assignment-screen .mathmaster-narrow-support-tools {
+     display: block;
+   }
+diff --git a/src/index.css b/src/index.css
+index 981254be53948f68413014e43be01fd34efa2f03..1b14c733626daaeff54c30d133723fa760099161 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -559,6 +559,8 @@ body :is(
+ .mm-assignment-card__open::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+ .mm-assignment-card__above,
+ .mm-assignment-card :is(a, button, summary, select, input):not(.mm-assignment-card__open) { position: relative; z-index: 1; }
++/* The assignment's name, heard only: where its header is not drawn (App.css, MathToolMobileLayout.css). */
++.mathmaster-assignment-name-heard { display: none; }
+ /* Read by screen readers, never drawn (the screen-change announcement, NAV-3). */
+ .mm-visually-hidden {
+   position: absolute !important;
+diff --git a/tests/browser/accessibilityFixes/cases/main-heading.mjs b/tests/browser/accessibilityFixes/cases/main-heading.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..3168811f98abc39b4bc71cd024c57516f5a28d3a
+--- /dev/null
++++ b/tests/browser/accessibilityFixes/cases/main-heading.mjs
+@@ -0,0 +1,20 @@
++/* An open assignment has one main heading for a screen reader, in every window its header is or is not drawn in. */
++const WINDOWS = [[1366, 768], [683, 384], [546, 307], [390, 844], [844, 390]];
++
++export default [{
++  id: 'G3', wcag: '1.3.1, 2.4.6', says: 'an open assignment has one main heading, its own name, on a laptop, at 200% and 250% zoom and on a phone held either way',
++  run: async (kit) => {
++    const read = [];
++    for (const [width, height] of WINDOWS) {
++      read.push(await kit.withPage({ width, height }, async (page) => {
++        await page.goto(kit.appUrl('&as=student&studentId=910002'));
++        await page.getByRole('button', { name: /Continue|Resume/ }).first().click();
++        await page.locator('.mathmaster-assignment-screen').waitFor();
++        await page.waitForTimeout(1500);
++        const mains = (await kit.tree(page)).filter((node) => node.role === 'heading' && node.level === 1).map((node) => node.name);
++        return { window: `${width} by ${height}`, mains };
++      }));
++    }
++    return [read.every(({ mains }) => mains.length === 1 && /Lesson 3/.test(mains[0])), read.map(({ window: size, mains }) => `${size}: ${mains.join(' + ') || 'none'}`).join('; ')];
++  },
++}];

@@ -1,0 +1,637 @@
+diff --git a/docs/plans/switch-ledger/notes/accessibility-declutter.md b/docs/plans/switch-ledger/notes/accessibility-declutter.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..abec7e69eae556cdbe56be9baea9f569e0f19925
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/accessibility-declutter.md
+@@ -0,0 +1,19 @@
++# Accessibility Q: "Decluttered interface"
++
++Box (a) for every hunk: it needs the owner's own yes.
++
++For a student whose plan has it (inclusion turns it on too): on a question, the lesson's header but its due times, the points and the number buttons go, and Undo, Scratchpad, the reference sheet and Notes move into More; on Home, the points and Finished; on My Math Path, the reason lines and the topics. The tries left are shown again. Every hidden thing has another way to it. A new record says so. Nothing graded changes.
++
++- `src/App.jsx`
++- `src/QuestionEngine.jsx`
++- `src/app/student/assignmentWorkspaceView.jsx`
++- `src/components/student/AssignmentGroup.jsx`
++- `src/components/student/MathToolMobileLayout.css`
++- `src/components/student/StudentIdentityBar.jsx`
++- `src/components/student/StudentLearningPath.jsx`
++- `src/components/student/WeeklyPathGoalPanel.jsx`
++- `src/index.css`
++- `src/platform/layout/declutter.js`
++- `src/platform/supportEvidence/studentSupportTelemetry.js`
++
++Held by `tests/browser/accessibilityFixes/cases/declutter.mjs`, red on the code before it.
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index 26eb7093552946d48f519d1c56722fa3b4b9a3b6..2d22dc064158eb847be3bc90159d9d98d8f1c501 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -1,4 +1,4 @@
+ [
+-{"key":"d9977ed337e97014","at":"+376,2","box":"a","what":"NEEDS THE OWNER'S YES. F37: the signed-in student's setting is put on the page's root"},
+-{"key":"fe3bab348e6a9209","at":"+36","box":"a","what":"NEEDS THE OWNER'S YES. F37: the signed-in student's setting is put on the page's root"}
++{"key":"739c7b36d60ee3b8","at":"+36,2","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"df3f1cfdde50353c","at":"+377,3","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index c89b2f9aa47e05f4d5fd63e4ba5c2d35edd6b157..37e65e2e734b7a6e4258480e8a274367208c90d7 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -1,6 +1,15 @@
+ [
++{"key":"0853b4e6eae8d2d0","at":"+3267,9","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"1e2ab30ab30a9b5a","at":"+3616,7","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
++{"key":"34fc90a2a44ad789","at":"+3285","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
++{"key":"56bd8245b0b18832","at":"+3401,21","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"806aed80925c7bc3","at":"+131,2","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"90adfb0958e59633","at":"+3625","box":"a","what":"NEEDS THE OWNER'S YES. F29: the words after a miss use the error text colour (WCAG 1.4.3)"},
+-{"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"}
++{"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
++{"key":"9505a5930edf3c97","at":"+3378","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"d56131cb1ecc600c","at":"+3320","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"e398130646d03652","at":"+3336","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"ed79e593ddde1295","at":"+3283","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+index d029d61f8e89f30c74bd06799b140db9f0f945df..f71ea71fe9cb0a9c4536beb7588d526ca7881b6f 100644
+--- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+@@ -1,6 +1,10 @@
+ [
+ {"key":"42c588be2021c4b3","at":"+1152","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
++{"key":"4dc7484b891c29f6","at":"+1052","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"6246aae001f8d646","at":"+1253","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
++{"key":"66bffff8de4fc5c9","at":"+1017","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"702dc8fb5bebf97a","at":"+1226","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"94106f331e028b39","at":"+1019","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"b883b4630f88566e","at":"+991,2","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"},
+ {"key":"bf045a94adeb870f","at":"+1145","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
+ {"key":"e291f45498548881","at":"+875,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"},
+diff --git a/docs/plans/switch-ledger/src/components/student/AssignmentGroup.jsx.json b/docs/plans/switch-ledger/src/components/student/AssignmentGroup.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..6d3e85aadbf6f3a713a71da404a4aa6211092fd6
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/AssignmentGroup.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ba86a4853fec2482","at":"+42","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json b/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json
+index f0208122f4cd42f373dff67b24dbf492be5d6f5f..4903246537acd5a9b30f11a5789ee168112feaf1 100644
+--- a/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json
++++ b/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"8b3f544a8f512be2","at":"+505,8","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"d459e2e2e964d3af","at":"+931,4","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentIdentityBar.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentIdentityBar.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..cb76988980e244a2c300a7aea1e153f1da9a3a0b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/StudentIdentityBar.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ceeb749c1a424ebe","at":"+129","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentLearningPath.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentLearningPath.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..aa1bbb139d1783a74e0dbc9008aff4ab8c473912
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/StudentLearningPath.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"645b96a19e57620d","at":"+409","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"c047fa083e4d6e72","at":"+233","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json b/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ce1f0f6c6434a8d763874ab90003043f01aa3ddd
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"426b0a341db16cbb","at":"+423","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"762fab2e81c5cc4c","at":"+278","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"c240200ad64bfdba","at":"+274","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"e574d47dd5fca037","at":"+425,2","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"}
++]
+diff --git a/docs/plans/switch-ledger/src/index.css.json b/docs/plans/switch-ledger/src/index.css.json
+index dd44d59824e82a41556f5077d4099fe1420a1c48..b14f4efd39fa3284d03260c2ac9962e500c5d353 100644
+--- a/docs/plans/switch-ledger/src/index.css.json
++++ b/docs/plans/switch-ledger/src/index.css.json
+@@ -1,9 +1,9 @@
+ [
+-{"key":"197f5c2cbad2de80","at":"+50,16","box":"a","what":"NEEDS THE OWNER'S YES. F37: the root is 120% for a student with larger text, and a button or box with no size of its own follows it"},
+ {"key":"5582a67f04901d77","at":"+275","box":"a","what":"NEEDS THE OWNER'S YES. F1: the math box's ring at full strength (WCAG 1.4.11)"},
+ {"key":"6c3b7ea942f738af","at":"+279,8","box":"a","what":"NEEDS THE OWNER'S YES. F1: the ring of the math box and its keys button is drawn inside the edge, where their wrapper does not cut it off (WCAG 2.4.7)"},
+ {"key":"a8a142a9d90c060a","at":"+592,8","box":"a","what":"NEEDS THE OWNER'S YES. G4: the Warm-Up banner scrolls away where it would cover most of the window (WCAG 1.4.4)"},
+ {"key":"bb405ab411289e30","at":"+147,8","box":"a","what":"NEEDS THE OWNER'S YES. F2: box edges use the control-edge colour, those with a faint inline edge too (WCAG 1.4.11)"},
+ {"key":"bc393526859a7e37","at":"+207","box":"a","what":"NEEDS THE OWNER'S YES. F2: the same colour"},
++{"key":"cde44d3e695bc873","at":"+50,30","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"dc451a2b001e1943","at":"+355","box":"a","what":"NEEDS THE OWNER'S YES. F2: the same colour"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/layout/declutter.js.json b/docs/plans/switch-ledger/src/platform/layout/declutter.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ceb4e398ed717549bcda4a877b5cbd2bdcf1da32
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/layout/declutter.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"7ab643296cceb0a1","at":"+1,34 (added)","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/supportEvidence/studentSupportTelemetry.js.json b/docs/plans/switch-ledger/src/platform/supportEvidence/studentSupportTelemetry.js.json
+index d27d5a3e191a465df5da32ad6ee8cfceb5eb1c56..da0ac253735de84242fb317bbeb40541241ae43a 100644
+--- a/docs/plans/switch-ledger/src/platform/supportEvidence/studentSupportTelemetry.js.json
++++ b/docs/plans/switch-ledger/src/platform/supportEvidence/studentSupportTelemetry.js.json
+@@ -1,6 +1,6 @@
+ [
+-{"key":"358b6ec511f8f95b","at":"+129,6","box":"a","what":"NEEDS THE OWNER'S YES. F37: a new record of larger text carries the version of how it was given; nothing else about it changes"},
+-{"key":"4c4259b9cf57c77a","at":"+152,2","box":"a","what":"NEEDS THE OWNER'S YES. F37: a new record of larger text carries the version of how it was given; nothing else about it changes"},
+-{"key":"68baf98702514b00","at":"+200,4","box":"a","what":"NEEDS THE OWNER'S YES. F37: a new record of larger text carries the version of how it was given; nothing else about it changes"},
+-{"key":"d5c836361580aa08","at":"+36","box":"a","what":"NEEDS THE OWNER'S YES. F37: a new record of larger text carries the version of how it was given; nothing else about it changes"}
++{"key":"35a5bc4637cef8b0","at":"+36,2","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"4514337d0a81b958","at":"+129,7","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"740741faf96c571f","at":"+154,4","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"f1adf029b1c5bb3a","at":"+203,4","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"}
+ ]
+diff --git a/src/App.jsx b/src/App.jsx
+index 9230e73680b3182e9d23953a6699940c77b0b5d3..56886e1bfe998eff3be474a5b3f4e2689bac48db 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -33,6 +33,7 @@ import { readWorkspaceDeliveryPins, readWorkspaceDraftEntries, selectRestorableD
+ import { canonicalResponseSavedAt } from './platform/persistence/canonicalResponseTime.js';
+ import { resolveAuthoritativeClose } from '../functions/shared/sectionDeadline.mjs';
+ import useEngagementLedger from './platform/supportEvidence/useEngagementLedger.js';
++import { useDeclutter } from './platform/layout/declutter.js';
+ import { useLargerText } from './platform/layout/largerText.js';
+ import { recordStudentSupportEvidence as saveStudentSupportEvidence } from './platform/supportEvidence/supportEvidenceStore.js';
+ import { launchSupportRecords, studentMayRecordSupport, usedRecordKey } from './platform/supportEvidence/studentSupportTelemetry.js';
+@@ -375,6 +376,7 @@ function App() {
+   const [user, setUser] = useState(null);
+   // Larger text, the accommodation, is one root size for every student screen.
+   useLargerText(user?.role === 'student' && getStudentSupportPresentation(user.profile).largeText);
++  useDeclutter(user?.role === 'student' && getStudentSupportPresentation(user.profile).declutter);
+ 
+   const [sessionHydrating, setSessionHydrating] = useState(false);
+   const [sessionHydrationError, setSessionHydrationError] = useState(null);
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index 62157ddc0a99989fb2b47440bca0bd1daf512f57..b057c2e84c913fcf2075dadcfb97a5352bedc91a 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -128,6 +128,8 @@ const VISUALLY_HIDDEN = Object.freeze({ position: 'absolute', width: 1, height:
+ // Asks exampleOpensByItself every condition but the example's own fade, which
+ // only the played example knows (a Step Algebra example played when wanted).
+ const EXAMPLE_THAT_HANDS_OVER = Object.freeze({ handOverAfter: 1 });
++// A tool of the bar, drawn in its More menu (declutter).
++const FOLDED_TOOL_STYLE = { padding: '9px 14px', borderRadius: '999px', border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold', cursor: 'pointer' };
+ const HINT_OFFER_BUTTON_STYLE = Object.freeze({ marginLeft: 6, minHeight: 36, padding: '6px 12px', borderRadius: 999, border: '1px solid var(--mm-primary-border)', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 800, cursor: 'pointer' });
+ import QuestionModuleBoundary from './QuestionModuleBoundary';
+ import QuestionResolutionBoundary, { QuestionResolutionFailure, questionFailureContext, recordQuestionResolutionDiagnostic } from './QuestionResolutionBoundary';
+@@ -3262,6 +3264,15 @@ function QuestionEngineBody({
+   // graph questions — the student was several screens away from the control that
+   // takes back the arrow they just drew. The work bar keeps them beside the
+   // submit button at the bottom of the viewport instead.
++  // "Decluttered interface": the bar keeps Calculator, Hint, a support of the
++  // student's own (Read aloud, graph paper) and More, and More holds the rest.
++  const foldTools = supportPresentation.declutter === true;
++  const foldedAway = foldTools ? { display: 'none' } : null;
++  const foldedTools = [
++    !hostToolbar && !supportPresentation.graphPaper && { icon: '✎', label: 'Scratchpad', open: openScratchpad },
++    referenceSheet && !hostToolbar && { icon: '📐', label: referenceSheet.buttonLabel || 'Reference sheet', open: () => setReferenceSheetOpen(true) },
++    notesAvailable && { icon: '📓', label: NOTES_BUTTON_LABEL, open: openNotes },
++  ].filter(Boolean);
+   const questionWorkBar = (
+     <>
+       {/* Every tool in this bar is an icon plus a word in its own span, so a
+@@ -3269,9 +3280,9 @@ function QuestionEngineBody({
+           and keep ONE row (MathToolMobileLayout.css). The word stays in the
+           accessible name. */}
+       {/* No Undo for work that has no history (pass 3, TOOL-2): a greyed ↶ Undo that can never work is hidden, not shown. */}
+-      {!scratchpadOpen && undoController ? <UniversalUndoButton className="mm-button-neutral mathmaster-work-bar-tool" controller={undoController} disabled={undoUnavailable} style={{ minHeight: '44px', padding: '9px 14px', borderRadius: '999px', border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold', cursor: undoController?.canUndo && !undoUnavailable ? 'pointer' : 'not-allowed', opacity: undoController?.canUndo && !undoUnavailable ? 1 : 0.45 }} /> : null}
++      {!scratchpadOpen && undoController ? <UniversalUndoButton className="mm-button-neutral mathmaster-work-bar-tool" controller={undoController} disabled={undoUnavailable} style={{ ...foldedAway, minHeight: '44px', padding: '9px 14px', borderRadius: '999px', border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold', cursor: undoController?.canUndo && !undoUnavailable ? 'pointer' : 'not-allowed', opacity: undoController?.canUndo && !undoUnavailable ? 1 : 0.45 }} /> : null}
+       {/* STAAR mode: the toolbar's Graph/Draw opens this scratchpad. */}
+-      {!hostToolbar && <button className="mm-button-neutral mathmaster-work-bar-tool" type="button" onClick={openScratchpad} disabled={scratchpadLoading} aria-label={scratchpadLoading ? 'Opening scratchpad…' : 'Scratchpad'} style={{ minHeight: '44px', padding: '9px 14px', borderRadius: '999px', border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold', cursor: 'pointer' }}>
++      {!hostToolbar && <button className="mm-button-neutral mathmaster-work-bar-tool" type="button" onClick={openScratchpad} disabled={scratchpadLoading} aria-label={scratchpadLoading ? 'Opening scratchpad…' : 'Scratchpad'} style={{ ...(supportPresentation.graphPaper ? null : foldedAway), minHeight: '44px', padding: '9px 14px', borderRadius: '999px', border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold', cursor: 'pointer' }}>
+         {scratchpadLoading ? 'Opening…' : <><span aria-hidden="true">✎</span><span className="mathmaster-action-label"> Scratchpad</span></>}
+       </button>}
+       {!calculatorInToolbar && !hostToolbar && <button
+@@ -3306,7 +3317,7 @@ function QuestionEngineBody({
+           aria-haspopup="dialog"
+           aria-expanded={referenceSheetOpen}
+           onClick={() => setReferenceSheetOpen((open) => !open)}
+-          style={{ minHeight: '44px', padding: '9px 14px', borderRadius: '999px', border: '1px solid var(--mm-tint-border)', background: referenceSheetOpen ? 'var(--mm-primary-subtle)' : 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold', cursor: 'pointer' }}
++          style={{ ...foldedAway, minHeight: '44px', padding: '9px 14px', borderRadius: '999px', border: '1px solid var(--mm-tint-border)', background: referenceSheetOpen ? 'var(--mm-primary-subtle)' : 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold', cursor: 'pointer' }}
+         >
+           <span aria-hidden="true">📐</span><span className="mathmaster-action-label"> {referenceSheet.buttonLabel || 'Reference sheet'}</span>
+         </button>
+@@ -3322,7 +3333,7 @@ function QuestionEngineBody({
+           aria-label={notesNudge ? `${NOTES_BUTTON_LABEL}. ${NOTES_NUDGE_TEXT}` : NOTES_BUTTON_LABEL}
+           title={notesNudge ? NOTES_NUDGE_TEXT : NOTES_BUTTON_TITLE}
+           onClick={openNotes}
+-          style={{ minHeight: '44px', padding: '9px 14px', borderRadius: '999px', border: `${notesNudge ? 2 : 1}px solid ${notesNudge ? 'var(--mm-accent-text)' : 'var(--mm-tint-border)'}`, background: notesNudge ? 'var(--mm-accent-soft)' : 'var(--mm-surface)', color: notesNudge ? 'var(--mm-accent-text)' : 'var(--mm-primary-text)', fontWeight: 'bold', cursor: 'pointer' }}
++          style={{ ...foldedAway, minHeight: '44px', padding: '9px 14px', borderRadius: '999px', border: `${notesNudge ? 2 : 1}px solid ${notesNudge ? 'var(--mm-accent-text)' : 'var(--mm-tint-border)'}`, background: notesNudge ? 'var(--mm-accent-soft)' : 'var(--mm-surface)', color: notesNudge ? 'var(--mm-accent-text)' : 'var(--mm-primary-text)', fontWeight: 'bold', cursor: 'pointer' }}
+         >
+           <span aria-hidden="true">📓</span><span className="mathmaster-action-label"> {NOTES_BUTTON_LABEL}</span>
+           {notesNudge ? <span className="mm-notes-nudge-dot" aria-hidden="true" /> : null}
+@@ -3364,7 +3375,7 @@ function QuestionEngineBody({
+           anywhere else close it, and the action inside keeps its own name. 
+           The button is a tool of the bar like the others (a direct child, so
+           the phone bar sizes it as one); its menu is fixed to the screen. */}
+-      {!scratchpadOpen ? (
++      {!scratchpadOpen || foldTools ? (
+         <>
+           <button
+             type="button"
+@@ -3387,6 +3398,27 @@ function QuestionEngineBody({
+           {moreActionsOpen ? (
+             // Fixed to the screen, above the button: the bar clips what is drawn inside it on a phone.
+             <span ref={moreMenuRef} data-work-bar-more-menu="" onKeyDown={closeMoreOnEscape} style={{ position: 'fixed', bottom: moreActionsPlace.bottom, right: moreActionsPlace.right, width: 'max-content', maxWidth: 'calc(100vw - 16px)', zIndex: 2147482000, display: 'grid', gap: 6, padding: 8, borderRadius: 14, border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface)', boxShadow: '0 10px 30px rgba(0,0,0,0.22)', whiteSpace: 'nowrap' }}>
++              {foldTools ? (
++                <span data-folded-tools="" style={{ display: 'grid', gap: 8, marginBottom: 8 }}>
++                  {undoController ? <UniversalUndoButton className="mm-button-neutral" controller={undoController} disabled={undoUnavailable} style={{ minHeight: '44px', ...FOLDED_TOOL_STYLE }} /> : null}
++                  {foldedTools.map(({ icon, label, open }) => (
++                    <button
++                      key={label}
++                      type="button"
++                      className="mm-button-neutral"
++                      style={{ minHeight: '44px', ...FOLDED_TOOL_STYLE }}
++                      onClick={() => {
++                        // What opens gives the keyboard back to More when it closes, so More stays on the page for it.
++                        moreActionsRef.current?.focus();
++                        setMoreActionsOpen(false);
++                        open();
++                      }}
++                    >
++                      <span aria-hidden="true">{icon} </span>{label}
++                    </button>
++                  ))}
++                </span>
++              ) : null}
+               <button
+                 className="mm-button-neutral"
+                 type="button"
+@@ -3581,6 +3613,13 @@ function QuestionEngineBody({
+         </div>
+       )}
+ 
++      {/* Decluttered: the tries left, and nothing else of the strip above. */}
++      {supportPresentation.declutter && showTriesCount && triesStripHasNews && !stripNamesState && (
++        <p data-tries-left="" style={{ margin: '0 0 8px', color: 'var(--mm-text)', fontWeight: 700 }}>
++          {triesLeftText({ maximumAttempts: resolvedMaximumAttempts, remainingAttempts })}
++        </p>
++      )}
++
+       {/* One quiet line in the student's words. It was a full-weight banner in
+           grading vocabulary ("records the daily DOL grade during the active
+           class window"), louder than the task it sat under. */}
+diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
+index ec4affb6190a7b37a00e0021320e6d37323271ff..2d2bb5693c409d748862c784cd3176b28051cdf6 100644
+--- a/src/app/student/assignmentWorkspaceView.jsx
++++ b/src/app/student/assignmentWorkspaceView.jsx
+@@ -1016,9 +1016,9 @@ export function createAssignmentWorkspaceView(
+                 )}
+               </div>
+               <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+-                <h1 style={{ margin: 0, color: 'var(--mm-text-strong)', fontSize: 'calc(23 * var(--mm-px))' }}>{assignment.title}</h1>
++                <h1 data-clutter="name" style={{ margin: 0, color: 'var(--mm-text-strong)', fontSize: 'calc(23 * var(--mm-px))' }}>{assignment.title}</h1>
+                 {lifecycleBadge.label && <span style={{ padding: '4px 9px', borderRadius: '999px', background: lifecycleBadge.background, color: lifecycleBadge.color, fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase' }}>{lifecycleBadge.label}</span>}
+-                {assignmentHasClasswork && assignment?.guidedNotesBySection?.classwork !== 'off' && <span style={{ padding: '4px 9px', borderRadius: '999px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>GUIDED NOTES · CLASSWORK</span>}
++                {assignmentHasClasswork && assignment?.guidedNotesBySection?.classwork !== 'off' && <span data-clutter="hide" style={{ padding: '4px 9px', borderRadius: '999px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>GUIDED NOTES · CLASSWORK</span>}
+                 {/* Which version a section hands out is the teacher's setting,
+                     not something a student acts on (pass 3, RUN-16). */}
+                 {preview && <span style={{ padding: '4px 9px', borderRadius: '999px', background: currentSectionVariantMode === 'shared' ? 'var(--mm-success-bg)' : 'var(--mm-accent-soft)', color: currentSectionVariantMode === 'shared' ? 'var(--mm-success-text)' : 'var(--mm-accent-text)', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>{currentSectionVariantMode === 'shared' ? `${currentSectionMeta.label.toUpperCase()} · SAME VERSION` : `${currentSectionMeta.label.toUpperCase()} · PERSONALIZED VERSIONS`}</span>}
+@@ -1051,7 +1051,7 @@ export function createAssignmentWorkspaceView(
+               )}
+             </div>
+ 
+-            <div style={{ display: 'flex', alignItems: 'center', gap: '22px' }}>
++            <div data-clutter="hide" style={{ display: 'flex', alignItems: 'center', gap: '22px' }}>
+               <div style={{ textAlign: 'right', minWidth: 190 }}>
+                 <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', textTransform: 'uppercase', fontWeight: 900 }}>
+                   {preview
+@@ -1225,7 +1225,7 @@ export function createAssignmentWorkspaceView(
+                   </span>
+                   <small>Question {currentSectionQuestionNumber} of {currentSectionQuestionCount}</small>
+                 </div>
+-                <div className="mathmaster-question-number-strip" role="group" aria-label={`${compactSectionLabel(currentNavigationSection || { role: activeQuestionRole })} questions`}>
++                <div className="mathmaster-question-number-strip" data-clutter="hide" role="group" aria-label={`${compactSectionLabel(currentNavigationSection || { role: activeQuestionRole })} questions`}>
+                   {(currentNavigationSection?.entries || []).map((entry) => {
+                     const shown = navigatorQuestionFor(entry);
+                     const current = entry.index === currentQuestionIndex;
+diff --git a/src/components/student/AssignmentGroup.jsx b/src/components/student/AssignmentGroup.jsx
+index 2c8d02da1baa58a27b4dfbe73764bccd51045f82..ea676a4d70f69ffe851da544ec73fab32e2ecc5b 100644
+--- a/src/components/student/AssignmentGroup.jsx
++++ b/src/components/student/AssignmentGroup.jsx
+@@ -39,7 +39,7 @@ export default function AssignmentGroup({
+   const headingId = `group-${bucket}`;
+ 
+   return (
+-    <section aria-labelledby={headingId} style={{ marginBottom: 20 }}>
++    <section data-clutter={bucket === 'completed' ? 'hide' : undefined} aria-labelledby={headingId} style={{ marginBottom: 20 }}>
+       {/* The disclosure pattern: the heading CONTAINS the button, never the
+           other way round. A heading inside a <button> is invalid content (a
+           button's children are presentational), so the group lost its
+diff --git a/src/components/student/MathToolMobileLayout.css b/src/components/student/MathToolMobileLayout.css
+index 0cd7dda4cda11a36dc6702098690b3a730a5de34..c7c817f6a3d58d27aee7c3a307c804c5b6ef957f 100644
+--- a/src/components/student/MathToolMobileLayout.css
++++ b/src/components/student/MathToolMobileLayout.css
+@@ -502,6 +502,14 @@
+     }
+   }
+ 
++  /* A tool folded into More (declutter) keeps its word: the menu has the room. */
++  .mathmaster-question-container.mode-portrait .portrait-action-bar [data-folded-tools] .mathmaster-universal-undo .mathmaster-action-label {
++    position: static;
++    width: auto;
++    height: auto;
++    clip: auto;
++  }
++
+   /* UNDO AND RESET KEEP A WORD UNDER THEIR ICON (student pass 3, A11Y-10).
+      Icon-only, ↶ and ↺ are two near-identical arrows side by side, and one
+      of them throws the question's work away. Wherever the rules above hide
+diff --git a/src/components/student/StudentIdentityBar.jsx b/src/components/student/StudentIdentityBar.jsx
+index 6554dbeed11aeabb16f51afb352a8f01bc1a68a6..ad8f6bb49b89044a13b9607f185948d894b6b03f 100644
+--- a/src/components/student/StudentIdentityBar.jsx
++++ b/src/components/student/StudentIdentityBar.jsx
+@@ -126,7 +126,7 @@ export default function StudentIdentityBar({ student = null, preview = false, cl
+           {/* The star is drawn: ⭐ was a box on devices without an emoji font
+               (PQ-030). On a phone the words "Class Points" are visually hidden,
+               not removed, so the chip still reads "120 Class Points". */}
+-          {!preview && Number.isFinite(classPointsBalance) && <span role="img" aria-label={`${classPointsBalance} Class Points`} className="mm-identity-points" style={{ flexShrink: 0, padding: '3px 8px', borderRadius: 999, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, whiteSpace: 'nowrap' }}><StarIcon /> {classPointsBalance}<span className="mm-identity-points-word"> Class Points</span></span>}
++          {!preview && Number.isFinite(classPointsBalance) && <span role="img" aria-label={`${classPointsBalance} Class Points`} className="mm-identity-points" style={{ flexShrink: 0, padding: '3px 8px', borderRadius: 999, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, whiteSpace: 'nowrap' }} data-clutter="hide"><StarIcon /> {classPointsBalance}<span className="mm-identity-points-word"> Class Points</span></span>}
+         </div>
+         {!preview && onLogout && (
+           <span className="mm-identity-logout" style={{ flexShrink: 0 }}>
+diff --git a/src/components/student/StudentLearningPath.jsx b/src/components/student/StudentLearningPath.jsx
+index 6f695a7f240c98bd6e6969f7f443050bb7a6eca5..c8d955b55d4ec4a6395531db60574b3d5d732766 100644
+--- a/src/components/student/StudentLearningPath.jsx
++++ b/src/components/student/StudentLearningPath.jsx
+@@ -230,7 +230,7 @@ function PathNode({ node, onChoose, practiceAs, disabled = false, passProgress =
+ function PathSection({ title, note, nodes, onChoose, practiceAs, disabled = false, skillProgressByTEKS = {}, footer = null }) {
+   if (!nodes.length) return null;
+   return (
+-    <section style={section}>
++    <section data-clutter="hide" style={section}>
+       <h3 style={sectionHeading}>{title}</h3>
+       {note && <p style={{ margin: '0 0 12px', fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{note}</p>}
+       <div style={nodeRow}>
+@@ -406,7 +406,7 @@ export const StudentLearningPath = ({
+       <header style={{ textAlign: 'left', marginBottom: 14, display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-start', justifyContent: 'space-between' }}>
+         <div style={{ flex: '1 1 260px', minWidth: 0 }}>
+           <h2 style={{ margin: 0, fontSize: 'calc(24 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>Your path</h2>
+-          <p style={{ margin: '4px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55 }}>
++          <p data-clutter="hide" style={{ margin: '4px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55 }}>
+             <strong>{map.masteredCount} of {map.totalSkills}</strong> skills mastered.
+             {passSummary.totalCompletedPasses > 0 && (
+               <> · <strong>{passSummary.totalCompletedPasses}</strong> practice {passSummary.totalCompletedPasses === 1 ? 'round' : 'rounds'} done across <strong>{passSummary.completedSkillCount}</strong> {passSummary.completedSkillCount === 1 ? 'skill' : 'skills'}.</>
+diff --git a/src/components/student/WeeklyPathGoalPanel.jsx b/src/components/student/WeeklyPathGoalPanel.jsx
+index 586e66392701b63bf914ca7660c847b52fcc6d7a..3a677122fe346cfc35a46bc36c237a038fa99058 100644
+--- a/src/components/student/WeeklyPathGoalPanel.jsx
++++ b/src/components/student/WeeklyPathGoalPanel.jsx
+@@ -271,11 +271,11 @@ function SessionCard({ session, done, active = null, onStart, onChoose, disabled
+           {session.studentLabel || session.teksCode}
+         </div>
+ 
+-        <div style={{ fontSize: 'calc(11.5 * var(--mm-px))', fontWeight: 800, color: choice.chose ? 'var(--mm-success-text)' : 'var(--mm-text-muted)' }}>
++        <div data-clutter="hide" style={{ fontSize: 'calc(11.5 * var(--mm-px))', fontWeight: 800, color: choice.chose ? 'var(--mm-success-text)' : 'var(--mm-text-muted)' }}>
+           {choice.chose ? `You chose this instead of ${choice.recommendedLabel}` : 'Recommended for you'}
+         </div>
+ 
+-        <div style={MUTED}>{session.studentExplanation}</div>
++        <div data-clutter="hide" style={MUTED}>{session.studentExplanation}</div>
+ 
+         {done ? (
+           <div style={{ color: 'var(--mm-success-text)', fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 800 }}>
+@@ -420,9 +420,10 @@ export default function WeeklyPathGoalPanel({
+             </h2>
+             {!complete && (
+               <p style={{ ...MUTED, margin: '5px 0 0', fontSize: 'calc(13 * var(--mm-px))' }}>
++                MathMaster picked these for you<span data-clutter="hide"> and says why</span>.{' '}
+                 {swapOffered
+-                  ? 'MathMaster picked these for you and says why. Do them in any order — and if a different skill would help you more, swap it on a card that offers other options.'
+-                  : 'MathMaster picked these for you and says why. Do them in any order.'}
++                  ? 'Do them in any order — and if a different skill would help you more, swap it on a card that offers other options.'
++                  : 'Do them in any order.'}
+               </p>
+             )}
+           </div>
+diff --git a/src/index.css b/src/index.css
+index bfa6129a20f3b220ffde755f1cce7c8b62749813..422af90852abe0d0af08dc1fcf2884f057aed77b 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -63,6 +63,20 @@
+   font-size: calc(13.3333 * var(--mm-px));
+ }
+ 
++/* "Decluttered interface" (platform/layout/declutter.js says what is marked). */
++:root[data-mm-declutter='true'] [data-clutter='hide'] {
++  display: none !important;
++}
++
++:root[data-mm-declutter='true'] [data-clutter='name'] {
++  position: absolute;
++  width: 1px;
++  height: 1px;
++  overflow: hidden;
++  clip-path: inset(50%);
++  white-space: nowrap;
++}
++
+ :root[data-theme='dark'] {
+   --code-bg: #1f2028;
+   --accent: #c084fc;
+diff --git a/src/platform/layout/declutter.js b/src/platform/layout/declutter.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..a89ba76581359d5480b577d5e8254c1d0cc2fbf5
+--- /dev/null
++++ b/src/platform/layout/declutter.js
+@@ -0,0 +1,34 @@
++/*
++ * "DECLUTTERED INTERFACE", THE ACCOMMODATION, IN ONE PLACE.
++ *
++ * <html data-mm-declutter="true">, and index.css hides whatever an element
++ * calls clutter: data-clutter="hide" (gone, for a screen reader too) or
++ * data-clutter="name" (off the screen, still read: the lesson's own heading).
++ * A new screen marks its own parts and is done.
++ *
++ * What it hides (the owner, 22 December 2026): on a question, the lesson's
++ * header but its due times, the points, the number buttons, and the tools
++ * other than Calculator and Hint, which move into More; on Home, the points
++ * and Finished; on My Math Path, the reason lines and the topics.
++ *
++ * NEVER MARKED: the task, Submit, the tries left, the save status, a due time,
++ * or any other support. And nothing goes out of reach: each hidden thing has
++ * another way to it (the question list, More, Grades, My Rewards, Assignments,
++ * Browse all topics).
++ */
++import { useLayoutEffect } from 'react';
++
++export const DECLUTTER_ATTRIBUTE = 'data-mm-declutter';
++const pageRoot = () => (typeof document === 'undefined' ? null : document.documentElement);
++
++/** Is the page decluttered now? What a record may say, read from the page itself. */
++export const declutterIsOn = (root = pageRoot()) => root?.getAttribute(DECLUTTER_ATTRIBUTE) === 'true';
++
++/** Decluttered for as long as this component is on the page and `on` is true. */
++export const useDeclutter = (on) => {
++  useLayoutEffect(() => {
++    const root = on ? pageRoot() : null;
++    root?.setAttribute(DECLUTTER_ATTRIBUTE, 'true');
++    return () => root?.removeAttribute(DECLUTTER_ATTRIBUTE);
++  }, [on]);
++};
+diff --git a/src/platform/supportEvidence/studentSupportTelemetry.js b/src/platform/supportEvidence/studentSupportTelemetry.js
+index bb5ab2cb89808d04087fec9f0e2e71c82ddc6950..852aafc862964b82f7c603ad3b72d2edd3fe12e0 100644
+--- a/src/platform/supportEvidence/studentSupportTelemetry.js
++++ b/src/platform/supportEvidence/studentSupportTelemetry.js
+@@ -33,6 +33,7 @@ import {
+ } from '../../../functions/shared/supportProfileModel.mjs';
+ import { resolveStudentSupportDeadline } from '../../../functions/shared/supportDeadline.mjs';
+ import { EVIDENCE_EVENT_TYPE } from '../../../functions/shared/supportEvidenceModel.mjs';
++import { declutterIsOn } from '../layout/declutter.js';
+ import { largerTextIsOn } from '../layout/largerText.js';
+ 
+ const list = (value) => (Array.isArray(value) ? value : []);
+@@ -127,11 +128,12 @@ const reducedWorkloadRecord = ({ workload, plan }) => {
+   return null;
+ };
+ 
+-// How "Larger text" was given, on its own record. Records with no version were
+-// made when only the buttons grew; 2 is the whole question (layout/largerText.js).
++// How a presentation support was given, on its own record. Records with no
++// version were made when it changed only part of the screen; 2 is the whole of it:
++// larger text (layout/largerText.js), decluttered interface (layout/declutter.js).
+ // The version is also in the record's id: an assignment opened before the
+ // change gets its true record the next time it is opened.
+-export const LARGER_TEXT_VERSION = 2;
++export const PRESENTATION_VERSION = 2;
+ 
+ /**
+  * Records to make when a student opens an assignment.
+@@ -151,6 +153,8 @@ export const launchSupportRecords = ({
+   workload = null,
+   // Whether the page's text really is larger now (largerTextIsOn).
+   largerTextOn = largerTextIsOn(),
++  // Whether the page really is decluttered now (declutterIsOn).
++  declutterOn = declutterIsOn(),
+   nowValue = Date.now(),
+ } = {}) => {
+   const plan = resolveEffectiveSupportPlan(profile, { nowValue });
+@@ -198,8 +202,8 @@ export const launchSupportRecords = ({
+       if (list(questions).some((question) => question?.type === 'stepAlgebra')) add(supportId, EVIDENCE_EVENT_TYPE.PROVIDED);
+       return;
+     }
+-    if (supportId === 'large-text' && largerTextOn) {
+-      add(supportId, EVIDENCE_EVENT_TYPE.PROVIDED, { details: { algorithmVersion: LARGER_TEXT_VERSION }, variant: `v${LARGER_TEXT_VERSION}` });
++    if ((supportId === 'large-text' && largerTextOn) || (supportId === 'declutter-ui' && declutterOn)) {
++      add(supportId, EVIDENCE_EVENT_TYPE.PROVIDED, { details: { algorithmVersion: PRESENTATION_VERSION }, variant: `v${PRESENTATION_VERSION}` });
+       return;
+     }
+     if (entry.automation === SUPPORT_AUTOMATION.PLATFORM_AVAILABLE) {
+diff --git a/tests/browser/accessibilityFixes/cases/declutter.mjs b/tests/browser/accessibilityFixes/cases/declutter.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..3ed50e1cf0b648b5a3e49b5cd58cd7da9c5b39ff
+--- /dev/null
++++ b/tests/browser/accessibilityFixes/cases/declutter.mjs
+@@ -0,0 +1,77 @@
++/*
++ * "Decluttered interface", the accommodation: what it hides, what it always keeps, and that nothing hidden is out of reach.
++ * No WCAG criterion asks for it; it is what the support's own record says the student was given.
++ */
++const give = async (page, accommodations) => {
++  await page.evaluate((list) => window.__mmHarnessStore.update('grades/910002', { profile: { inclusionStatus: false, accommodations: list, modifications: [], translationLanguage: null } }), accommodations);
++  await page.waitForTimeout(900);
++};
++const SCREENS = [
++  ['a question', 'student-assignments', 'completed-section', {
++    hidden: { points: '.mm-identity-points', 'grade so far': 'text="Grade so far"', 'number buttons': '.mathmaster-question-number-strip', Scratchpad: 'button[aria-label="Scratchpad"]' },
++    kept: { task: '.mathmaster-assignment-screen >> text=/in lowest terms/', Submit: 'button:has-text("Submit")', 'due time': 'text=/^(Your due date|Due):/', 'question list': '.mathmaster-unified-question-controls select', Calculator: '.mathmaster-work-bar-tool[aria-label*="alculator"]', Hint: '[data-hint-control]', More: '[data-work-bar-more-toggle]' },
++  }],
++  ['Home', 'student-home', null, {
++    hidden: { points: '.mm-identity-points', Finished: '#group-completed' },
++    kept: { 'the next thing to do': 'button:has-text("Continue")', 'due time': 'text=/(due date|Due):/', 'save status': '[data-save-tone]', Assignments: ':is(button, a):text-is("Assignments")' },
++  }],
++  ['My Math Path', 'my-math-path', null, {
++    hidden: { points: '.mm-identity-points', 'reason lines': 'text="Recommended for you"', '"and says why"': 'span:text("and says why")', topics: 'h3:text-is("Current learning")' },
++    kept: { 'Start session': 'button:has-text("Start session 1")', 'days left': 'text=/days? left/', 'Browse all topics': 'button:has-text("Browse all topics")' },
++  }],
++];
++const mains = async (kit, page) => (await kit.tree(page)).filter((node) => node.role === 'heading' && node.level === 1).length;
++// A phone never draws these on a question, support or not (they are in its More panel).
++const NOT_ON_A_PHONE = ['grade so far', 'due time'];
++const wrong = async (page, parts, shown) => {
++  const out = [];
++  for (const [name, selector] of Object.entries(parts)) if ((await page.locator(selector).filter({ visible: true }).count() > 0) !== shown) out.push(name);
++  return out;
++};
++
++export default [1366, 390].map((width) => ({
++  id: width === 390 ? 'F41-390' : 'F41', wcag: 'none, the support itself', says: `at ${width} wide, "Decluttered interface" hides its list, keeps the rest, and nobody else's screen changes`,
++  run: async (kit) => {
++    const read = [];
++    for (const [name, screen, scene, { hidden, kept }] of SCREENS) {
++      const parts = (all) => Object.fromEntries(Object.entries(all).filter(([part]) => width > 480 || screen !== 'student-assignments' || !NOT_ON_A_PHONE.includes(part)));
++      read.push(await kit.withPage({ width, height: width === 390 ? 844 : 768 }, async (page) => {
++        await kit.openScene(page, screen, scene);
++        await give(page, []);
++        const before = [...await wrong(page, parts(hidden), true), ...await wrong(page, parts(kept), true)];
++        const headings = await mains(kit, page);
++        await give(page, ['declutter-ui']);
++        const faults = [...(await wrong(page, parts(hidden), false)).map((part) => `${part} is still there`), ...(await wrong(page, parts(kept), true)).map((part) => `${part} is gone`)];
++        // Nothing to hide is no proof: every part must have been there without the support.
++        if (await mains(kit, page) !== headings) faults.push('its main heading is gone for a screen reader');
++        return { name, before, faults };
++      }));
++    }
++    return [read.every(({ before, faults }) => !before.length && !faults.length), read.map(({ name, before, faults }) => `${name}: ${faults.join(', ') || 'as listed'}${before.length ? ` (without the support, not seen: ${before.join(', ')})` : ''}`).join('; ')];
++  },
++})).concat([{
++  id: 'F41-more', wcag: '2.1.1, 2.4.3', says: 'decluttered, by keyboard: a tool folded into More opens, the keyboard comes back to More, and after a miss the tries left are said on the screen',
++  run: async (kit) => kit.withPage({}, async (page) => {
++    await kit.openScene(page, 'student-assignments', 'completed-section');
++    await give(page, ['declutter-ui']);
++    await page.locator('[data-work-bar-more-toggle]').focus();
++    await page.keyboard.press('Enter');
++    const folded = await page.locator('[data-folded-tools] button').evaluateAll((buttons) => buttons.map((button) => (button.getAttribute('aria-label') || button.innerText).replace(/^[^A-Za-z]+/, '').trim()));
++    await page.keyboard.press('Tab');
++    const reached = await kit.focused(page);
++    await page.locator('[data-folded-tools] button:has-text("Scratchpad")').focus();
++    await page.keyboard.press('Enter');
++    const pad = page.getByRole('dialog', { name: 'Full-screen scratchpad' });
++    await pad.waitFor({ timeout: 10_000 });
++    await page.keyboard.press('Escape');
++    await pad.waitFor({ state: 'detached', timeout: 5_000 }).catch(() => {});
++    await page.waitForTimeout(400);
++    const back = await kit.focused(page);
++    await page.locator('math-field').first().focus();
++    await page.keyboard.type('1/2');
++    await page.keyboard.press('Enter');
++    await page.waitForTimeout(1500);
++    const tries = await page.locator('[data-tries-left]').allInnerTexts();
++    return [folded.includes('Scratchpad') && !/body/.test(reached) && /More/.test(back) && /2/.test(tries[0] || ''), `in More: ${folded.join(', ')}; Tab from More: ${reached}; after the scratchpad: ${back}; after a miss: "${tries.join('')}"`];
++  }),
++}]);
+diff --git a/tests/platform/studentSupportTelemetry.test.mjs b/tests/platform/studentSupportTelemetry.test.mjs
+index 637c1f93a1e0d0c686f9407d4d054d3c2c278767..c06bb7f77c9bf66df28cc53e23c5e8f0e89749db 100644
+--- a/tests/platform/studentSupportTelemetry.test.mjs
++++ b/tests/platform/studentSupportTelemetry.test.mjs
+@@ -38,7 +38,13 @@ test('larger text says which way it was given only when the page really is large
+   const built = buildStudentEvidenceEvent({ ...event, eventType: record.eventType, details: record.details });
+   assert.deepEqual([built.errors, built.payload.details], [[], { algorithmVersion: 2 }], 'the version reaches the stored record');
+   assert.notEqual(availabilityEventId({ ...event, variant: record.variant }), availabilityEventId(event), 'an older record does not hold its id');
+-  assert.equal(describeEvidenceDetails({ supportId: 'large-text', details: record.details }), '', 'the report\'s words do not change with it');
++  assert.equal(describeEvidenceDetails({ supportId: 'large-text', details: record.details }), '', 'a whole one needs no words of its own');
++});
++
++test('a decluttered screen says which way it was given only when the page really is decluttered', () => {
++  const launch = (declutterOn) => launchSupportRecords({ profile: profile([a('declutter-ui')]), assignment: {}, roles: ['classwork'], nowValue: NOW, declutterOn }).records;
++  assert.deepEqual(launch(false), [{ supportId: 'declutter-ui', eventType: 'provided' }], 'nothing extra is claimed');
++  assert.deepEqual(launch(true), [{ supportId: 'declutter-ui', eventType: 'provided', details: { algorithmVersion: 2 }, variant: 'v2' }]);
+ });
+ 
+ test('read aloud and the calculator are recorded when a question shows them, not at launch', () => {

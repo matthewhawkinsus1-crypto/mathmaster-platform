@@ -29,6 +29,8 @@ Twenty-two patches and one of tests, on `main` `4d3a1e29f206`. The letters on My
 | `A11Y-G-LIVE-CHALLENGE.patch` | `df02729e88224c3219e7c1181f84ac0afb51b174a57314178f5c0ad9566c9794` | `5ece0768cac31a343785d306049b1a2488545c17` |
 | `A11Y-J-ZOOM-200.patch` | `1d3b1e7a3d93ce8a25f5c44210397d16df7522713d4aa2d66fb6ccac58a0aaa0` | `e1e7ab511c44cc724de802de0374c31f8098de18` |
 
+**To land: use `slice-patches/groups/`**, three files on main `32a5b9bb4` in the integrator's order, each with a README of one commit per fix. The table above and the gates below are the cut on `4d3a1e29f206` that the audits read. The code is the same but for R; the full suite is running for each group on the new main.
+
 ## Gates, on the final tree `8b5cf87754579877aa11798c4993b515a52e6400` (`0`, then A to K, S, then L to R, T, U; V is not in it)
 
 | Gate | Result |
@@ -39,7 +41,7 @@ Twenty-two patches and one of tests, on `main` `4d3a1e29f206`. The letters on My
 | First load, as written | sign-in +1,394 bytes, a student's Home +3,719, a teacher's Home +4,460 |
 | First load, as downloaded | sign-in +367 bytes, a student's Home +1,370, a teacher's Home +1,656. **Not the zero aimed for**; within the budget, whose baseline is not touched |
 | Full `npm run -s test:platform` | **22,096 tests: 22,094 pass, 0 fail, 2 skipped, exit 0**, on this tree. An earlier cut failed five contracts that read the source word for word (H, N, P, Q); the patches were changed, not the tests |
-| Existing browser drivers | 16 of 16 exit 0 on this tree. The seventeenth, `studentShellLargeText` (three shards), exits 0 on the cut before the last small changes to H, N, P and Q and before T and U; it is being run again |
+| Existing browser drivers | 16 of 16 exit 0 on this tree. The seventeenth, `studentShellLargeText` (three shards), exits 0 on the cut before the last small changes to H, N, P and Q and before T and U; run again on the final tree with V: shards 2 passed and 1 timed out once waiting for a screen to load, a screen that then passed twice alone; shard 3 is running |
 | The support record under the database rules | 22 of 22 rules tests pass in the emulator, on the cut before this one; the rules and the record's fields have not changed since |
 | Mathematics to a screen reader | the same words before and after: `radio "3x plus 12"`; the math box "Slope", described "1 over 2" |
 
@@ -127,7 +129,7 @@ What stops an assignment from being created, and the words, are unchanged.
 ![The report on a made-up student, with one earlier record of each. ("0 of 0 eligible" is because this student's plan does not list them.)](pictures/r-earlier-records.png)
 *The report on a made-up student, with one earlier record of each. ("0 of 0 eligible" is because this student's plan does not list them.)*
 
-For audit six too, as a records patch. **Goes on after Q, and in the same release as M, O and Q:** from then on a new record of these three is marked version 2, high contrast included, and that must be true when it is written. The sentences are in one constant, word for word. **On paper they cannot be seen yet: on main this report prints blank** (the polish walk's item 82). The polish-fixes lane has built the fix, SUPPORT-REPORT-PRINTS; with the same rule, tried here, the sentences print.
+For audit six too, as a records patch. **Goes on after Q, and in the same release as M, O and Q:** from then on a new record of these three is marked version 2, high contrast included, and that must be true when it is written. **For high contrast the mark means less:** its edges can be seen in both themes, but small grey text still does not change, so a plain "provided" would say too much (audit six). So a new record says: "Partly provided. Buttons and answer boxes have edges that can be seen in both themes; small grey text does not change." **Those words are this lane's, on the integrator's ruling, not the owner's own.** The report's list of assignments and the case review's "Support evidence that exists" carry the sentences too. **This R is the one in `slice-patches/groups/`; the R in the table above is the cut before it.** The sentences are in one constant, word for word. **On paper they cannot be seen yet: on main this report prints blank** (the polish walk's item 82). The polish-fixes lane has built the fix, SUPPORT-REPORT-PRINTS; with the same rule, tried here, the sentences print.
 
 | Case | WCAG 2.1 | Held to | Before | After |
 | --- | --- | --- | --- | --- |
@@ -160,7 +162,7 @@ For audit six too, as a records patch. **Goes on after Q, and in the same releas
 ![The same on a phone.](pictures/m-larger-text-phone.png)
 *The same on a phone.*
 
-Goes on after L. The page's root grows, once, so the STAAR view's own zoom and the browser's text size still multiply it. The new student view has large-text rules of its own, which would double this and must come out before its switch goes on. Its three lanes have agreed: the frame lane in `SV-2e-larger-text-once` (after its 2d and this patch; it reads 279 of 279 pieces of text at exactly 1.2 times on its Grades test page), the question frame in 05-G, the screens after this patch is on main. Beside the frame lane's 1c, one line of `newStudentViewBarText.mjs` clashes: keep this patch's root-size line and its `m.places.length !== 5` line; the ledger rows of B, G and M meet its rows, and both sides' stay.
+Goes on after L. The page's root grows, once, so the STAAR view's own zoom and the browser's text size still multiply it. The new student view has large-text rules of its own, which would double this and must come out before its switch goes on. Its three lanes have agreed: the frame lane in `SV-2e-larger-text-once` (order: its 2d, its 2f, this patch, then 2e; it reads 279 of 279 pieces of text at exactly 1.2 times on its Grades test page), the question frame in 05-G, the screens after this patch is on main. Beside the frame lane's 1c, one line of `newStudentViewBarText.mjs` clashes: keep this patch's root-size line and its `m.places.length !== 5` line; the ledger rows of B, G and M meet its rows, and both sides' stay.
 
 | Case | WCAG 2.1 | Held to | Before | After |
 | --- | --- | --- | --- | --- |

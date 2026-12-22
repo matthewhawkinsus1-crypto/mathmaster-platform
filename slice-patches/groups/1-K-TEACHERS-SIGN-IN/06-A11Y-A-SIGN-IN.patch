@@ -1,0 +1,207 @@
+diff --git a/docs/plans/switch-ledger/notes/accessibility-sign-in.md b/docs/plans/switch-ledger/notes/accessibility-sign-in.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..8ae5ef5a00939278995c159fe16220ddb6b97261
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/accessibility-sign-in.md
+@@ -0,0 +1,9 @@
++# Accessibility A: The sign-in screen
++
++Box (a) for every hunk: a visible or spoken change, and it needs the owner's own yes.
++
++A failed sign-in shows its words on the screen at 200% zoom, two PINs that differ are marked on the PIN boxes, and opening or closing email sign-in keeps the keyboard's place. Nothing graded, saved or sent changes.
++
++- `src/LoginScreen.jsx`
++
++Held by `tests/browser/accessibilityFixes/cases/sign-in.mjs`, each case red on the code before it.
+diff --git a/docs/plans/switch-ledger/src/LoginScreen.jsx.json b/docs/plans/switch-ledger/src/LoginScreen.jsx.json
+index ee23adfba2346073ab73dbf350b325b57de8f92c..6af97fb8f3644fae7dd21474cf2d24ba34e29e0a 100644
+--- a/docs/plans/switch-ledger/src/LoginScreen.jsx.json
++++ b/docs/plans/switch-ledger/src/LoginScreen.jsx.json
+@@ -1,3 +1,13 @@
+ [
++{"key":"0e9d8ee59d40361e","at":"+371","box":"a","what":"NEEDS THE OWNER'S YES. F14: closing email sign-in returns focus to the link that opened it (WCAG 2.4.3)"},
++{"key":"174713760bf2417d","at":"+77,12","box":"a","what":"NEEDS THE OWNER'S YES. F14: refs and the focus moves for email sign-in"},
++{"key":"2f509b53ccf71518","at":"+97","box":"a","what":"NEEDS THE OWNER'S YES. F4: each failed try is counted, so a second one brings the message into view again"},
++{"key":"469c29a3628ce95e","at":"+22,2","box":"a","what":"NEEDS THE OWNER'S YES. F15a: the one sentence for two PINs that differ, named so the boxes can be tied to it"},
++{"key":"7cb76acb57633b28","at":"+516","box":"a","what":"NEEDS THE OWNER'S YES. F4, F15a: the error alert has an id and a ref (WCAG 3.3.1)"},
++{"key":"7f852b55d139b2a3","at":"+113","box":"a","what":"NEEDS THE OWNER'S YES. F15a: the same words, from the constant"},
++{"key":"81ffa8868716f414","at":"+330","box":"a","what":"NEEDS THE OWNER'S YES. F14: the email box takes focus when email sign-in opens"},
++{"key":"86c51fa5d43f7443","at":"+61,10","box":"a","what":"NEEDS THE OWNER'S YES. F4: the alert is scrolled into view after a failed try"},
++{"key":"a9ae726d11a21a29","at":"+267,3","box":"a","what":"NEEDS THE OWNER'S YES. F15a: the repeated PIN box is aria-invalid and described by the alert"},
++{"key":"ab82529f11ef2bf1","at":"+319","box":"a","what":"NEEDS THE OWNER'S YES. F14: opening email sign-in moves focus into it"},
+ {"key":"c490638810cf41a8","at":"+424","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Algebra practice, guided notes, interactive graphing and daily {exitTicketInSentence}s (DOL) — on whatever"}
+ ]
+diff --git a/src/LoginScreen.jsx b/src/LoginScreen.jsx
+index 7f158ae8e8132831de981e8a69a851dd20833169..3ceb8a58f91038c7711c57dd3eed154a0b52f5d5 100644
+--- a/src/LoginScreen.jsx
++++ b/src/LoginScreen.jsx
+@@ -19,6 +19,8 @@ const BRAND_POINTS = [
+   'Teachers get the roster, grades and Google Classroom sync in one place',
+ ];
+ 
++const PINS_DIFFER = 'The two PINs do not match. Type the same one twice.';
++
+ /**
+  * The single entry point into MathMaster.
+  *
+@@ -56,12 +58,34 @@ export default function LoginScreen({ launchAssignment }) {
+   const classCodeRef = useRef(null);
+   const errorMessage = localError || auth.error;
+ 
++  // A FAILED SIGN-IN IS ON THE SCREEN (WCAG 3.3.1). At 200% zoom, or on a phone
++  // held sideways, the message is drawn above the form the person is in, off the
++  // top of the window, and nothing they can see changes. `attempts` counts the
++  // tries, so the same message twice is shown twice.
++  const alertRef = useRef(null);
++  const [attempts, setAttempts] = useState(0);
++  useEffect(() => {
++    if (errorMessage) alertRef.current?.scrollIntoView({ block: 'nearest' });
++  }, [errorMessage, attempts]);
++
+   // The class-code field appears mid-flow, so move focus to it rather than
+   // leaving the student to hunt for what changed.
+   useEffect(() => {
+     if (setupMode) classCodeRef.current?.focus();
+   }, [setupMode]);
+ 
++  // A teacher's two ways in replace each other, and the button pressed goes with
++  // the one it was in: the keyboard goes on to the way chosen (WCAG 2.4.3).
++  const emailRef = useRef(null);
++  const passwordWayRef = useRef(null);
++  const switchedWayRef = useRef(false);
++  const chooseWay = (withPassword) => { resetMessages(); switchedWayRef.current = true; setShowPasswordForm(withPassword); };
++  useEffect(() => {
++    if (!switchedWayRef.current) return;
++    switchedWayRef.current = false;
++    (showPasswordForm ? emailRef : passwordWayRef).current?.focus();
++  }, [showPasswordForm]);
++
+   const switchRole = (nextRole) => {
+     setRole(nextRole);
+     setLocalError(null);
+@@ -70,6 +94,7 @@ export default function LoginScreen({ launchAssignment }) {
+   };
+ 
+   const resetMessages = () => {
++    setAttempts((count) => count + 1);
+     setLocalError(null);
+     setNotice(null);
+     auth.clearError();
+@@ -85,7 +110,7 @@ export default function LoginScreen({ launchAssignment }) {
+     resetMessages();
+ 
+     if (setupMode && passcode !== confirmPasscode) {
+-      setLocalError('The two PINs do not match. Type the same one twice.');
++      setLocalError(PINS_DIFFER);
+       return;
+     }
+ 
+@@ -239,6 +264,9 @@ export default function LoginScreen({ launchAssignment }) {
+               className="mm-login__input mm-login__pin"
+               type={revealPasscode ? 'text' : 'password'}
+               name="confirmPasscode"
++              // The box that is wrong says so, and says why (WCAG 3.3.1, 1.3.1).
++              aria-invalid={localError === PINS_DIFFER || undefined}
++              aria-describedby={localError === PINS_DIFFER ? 'mm-login-error' : undefined}
+               value={confirmPasscode}
+               onChange={(event) => setConfirmPasscode(event.target.value.replace(/\D/g, '').slice(0, 8))}
+               placeholder="••••"
+@@ -288,7 +316,7 @@ export default function LoginScreen({ launchAssignment }) {
+ 
+       {!showPasswordForm ? (
+         <div className="mm-login__footer-actions">
+-          <button type="button" className="mm-login__link" onClick={() => { resetMessages(); setShowPasswordForm(true); }}>
++          <button ref={passwordWayRef} type="button" className="mm-login__link" onClick={() => chooseWay(true)}>
+             Use email and password instead
+           </button>
+         </div>
+@@ -299,6 +327,7 @@ export default function LoginScreen({ launchAssignment }) {
+             <label className="mm-login__field">
+               <span className="mm-login__label">Email</span>
+               <input
++                ref={emailRef}
+                 className="mm-login__input"
+                 type="email"
+                 name="email"
+@@ -339,7 +368,7 @@ export default function LoginScreen({ launchAssignment }) {
+             <button type="button" className="mm-login__link" onClick={handleResetPassword}>
+               Reset password
+             </button>
+-            <button type="button" className="mm-login__link" onClick={() => { resetMessages(); setShowPasswordForm(false); }}>
++            <button type="button" className="mm-login__link" onClick={() => chooseWay(false)}>
+               Back to Google
+             </button>
+           </div>
+@@ -484,7 +513,7 @@ export default function LoginScreen({ launchAssignment }) {
+           {/* Assertive so a screen reader announces a failed attempt immediately. */}
+           <div aria-live="assertive" aria-atomic="true">
+             {errorMessage && (
+-              <div className="mm-login__alert mm-login__alert--error" role="alert">
++              <div ref={alertRef} id="mm-login-error" className="mm-login__alert mm-login__alert--error" role="alert">
+                 <span aria-hidden="true">⚠️</span>
+                 <span>{errorMessage}</span>
+               </div>
+diff --git a/tests/browser/accessibilityFixes/cases/sign-in.mjs b/tests/browser/accessibilityFixes/cases/sign-in.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7fc2db8f0350c150aa40922e85437e50f4ec2c13
+--- /dev/null
++++ b/tests/browser/accessibilityFixes/cases/sign-in.mjs
+@@ -0,0 +1,58 @@
++/* Signing in: a refused try is seen, the box that is wrong says so, and the keyboard is never dropped. */
++const onScreen = (page) => page.getByRole('alert').first().evaluate((element) => {
++  const { top, bottom } = element.getBoundingClientRect();
++  return { top: Math.round(top), bottom: Math.round(bottom), window: innerHeight }; // eslint-disable-line no-undef
++});
++const whole = (box) => box.top >= 0 && box.bottom <= box.window;
++const drawn = (box) => `drawn from y=${box.top} to y=${box.bottom} of ${box.window}`;
++
++export default [
++  {
++    id: 'F4', wcag: '3.3.1', says: 'a refused PIN is on the screen at 200% zoom, the second time too',
++    run: ({ withPage, appUrl }) => withPage({ width: 683, height: 384 }, async (page) => {
++      await page.goto(appUrl('&signedOut=1'));
++      await page.locator('input[name="studentId"]').fill('910002');
++      const reads = [];
++      for (let time = 0; time < 2; time += 1) {
++        await page.locator('input[name="passcode"]').focus();
++        await page.keyboard.type('1234');
++        await page.keyboard.press('Enter');
++        await page.getByRole('alert').first().waitFor();
++        await page.waitForTimeout(500);
++        reads.push(await onScreen(page));
++      }
++      return [reads.every(whole), reads.map(drawn).join('; then ')];
++    }),
++  },
++  {
++    id: 'F15a', wcag: '3.3.1, 1.3.1', says: 'two PINs that differ: the box is marked wrong, and says why',
++    run: ({ withPage, appUrl, tree }) => withPage({}, async (page) => {
++      await page.goto(appUrl('&signedOut=1'));
++      await page.getByRole('button', { name: 'First time here?' }).click();
++      await page.locator('input[name="studentId"]').fill('910002');
++      await page.locator('input[name="classCode"]').fill('K7M4QP');
++      await page.locator('input[name="passcode"]').fill('4821');
++      await page.locator('input[name="confirmPasscode"]').fill('4822');
++      const box = async () => (await tree(page)).find((node) => node.role === 'textbox' && node.name.startsWith('Type your PIN again'));
++      const before = await box();
++      await page.keyboard.press('Enter');
++      await page.getByRole('alert').first().waitFor();
++      const after = await box();
++      return [before.invalid !== 'true' && after.invalid === 'true' && /do not match/.test(after.description), `before: invalid=${before.invalid}; after: invalid=${after.invalid}, described by "${after.description}"`];
++    }),
++  },
++  {
++    id: 'F14', wcag: '2.4.3', says: 'a teacher who asks for email and password is in the Email box, and back again on the way in',
++    run: ({ withPage, appUrl, focused }) => withPage({}, async (page) => {
++      await page.goto(appUrl('&signedOut=1'));
++      await page.getByRole('button', { name: "I'm a teacher" }).click();
++      await page.getByRole('button', { name: 'Use email and password instead' }).focus();
++      await page.keyboard.press('Enter');
++      const first = await focused(page);
++      await page.getByRole('button', { name: 'Back to Google' }).focus();
++      await page.keyboard.press('Enter');
++      const second = await focused(page);
++      return [first === 'input "email"' && /Use email and password instead/.test(second), `focus on ${first}, then on ${second}`];
++    }),
++  },
++];

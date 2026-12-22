@@ -1,0 +1,232 @@
+diff --git a/docs/plans/switch-ledger/notes/accessibility-pre-flight.md b/docs/plans/switch-ledger/notes/accessibility-pre-flight.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..a393c87e2e0d558c8836a7b822923ebc1ed5475a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/accessibility-pre-flight.md
+@@ -0,0 +1,11 @@
++# Accessibility F: Pre-Flight
++
++Box (a) for every hunk: a visible or spoken change, and it needs the owner's own yes.
++
++The box a problem is about is marked and tied to its words, the ring on Close can be seen, and each "Why" says which question it is for. Nothing graded, saved or sent changes.
++
++- `src/components/teacher/LessonPreflightModal.jsx`
++- `src/components/teacher/preflightSteps.js`
++- `src/components/teacher/AdaptivePreview.jsx`
++
++Held by `tests/browser/accessibilityFixes/cases/preflight.mjs`, each case red on the code before it.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/AdaptivePreview.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AdaptivePreview.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..dd05061f053dcdd5ff016fedbbd95e08f89361d1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/AdaptivePreview.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"508a601cd19ecbf6","at":"+119","box":"a","what":"NEEDS THE OWNER'S YES. F18: \"Why, question N\" (WCAG 2.4.6)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index 8c6bf7711d19291ef345abfe6d1a6e3eb5098c46..7c23fe5472c3b13d07816fd17abf8fddeafb0ab2 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -1,6 +1,12 @@
+ [
++{"key":"35905732354578b5","at":"+253","box":"a","what":"NEEDS THE OWNER'S YES. F15b: each problem has an id its box points to"},
+ {"key":"54d141e383271356","at":"+1797","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -          <legend style={legendStyle}>Guided Notes by section</legend>"},
++{"key":"5592a7db23f78766","at":"+240,7","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the ids and the box's attributes (WCAG 3.3.1)"},
++{"key":"589b9b7c9a25e6d3","at":"+1418,3","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the three date boxes are marked"},
+ {"key":"60ed0c75195c149f","at":"+1804","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                {humanRole(role)} Guided Notes"},
+ {"key":"75233d852b5fa0af","at":"+1807","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                  <option value=\"authoredOnly\">Only when meaningful notes are authored</option>"},
+-{"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "}
++{"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "},
++{"key":"d3dc0ffb221a22b8","at":"+2685","box":"a","what":"NEEDS THE OWNER'S YES. F8: Close's ring is white on the blue bar (WCAG 2.4.7)"},
++{"key":"e178cd2cdc0ed7f3","at":"+1416","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the title box is marked"},
++{"key":"e5320605cb38df47","at":"+2646","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the ids on the last step's list"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/preflightSteps.js.json b/docs/plans/switch-ledger/src/components/teacher/preflightSteps.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ce3433c090fe4a1721ff724ba058cd48aa3e1919
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/preflightSteps.js.json
+@@ -0,0 +1,7 @@
++[
++{"key":"2c07e550bbd99c49","at":"+32,2","box":"a","what":"NEEDS THE OWNER'S YES. F15b: a blocker may name its box; words and rules unchanged"},
++{"key":"4324af2941eaa292","at":"+168","box":"a","what":"NEEDS THE OWNER'S YES. F15b: names the due date"},
++{"key":"4b1c6f182d082c5a","at":"+176","box":"a","what":"NEEDS THE OWNER'S YES. F15b: names the late due date"},
++{"key":"58064c0567fa5e2e","at":"+185","box":"a","what":"NEEDS THE OWNER'S YES. F15b: names the release time"},
++{"key":"8d5feea264c02d3f","at":"+158","box":"a","what":"NEEDS THE OWNER'S YES. F15b: names the title"}
++]
+diff --git a/src/components/teacher/AdaptivePreview.jsx b/src/components/teacher/AdaptivePreview.jsx
+index 5e6913dc0e0b851a0801eab2594436dd697f39e3..86a46da120b6da6e0d52e7436d159dc6a776d466 100644
+--- a/src/components/teacher/AdaptivePreview.jsx
++++ b/src/components/teacher/AdaptivePreview.jsx
+@@ -116,6 +116,7 @@ export default function AdaptivePreview({
+                         type="button"
+                         onClick={() => setOpenRow(expanded ? null : row.questionId)}
+                         aria-expanded={expanded}
++                        aria-label={`${expanded ? 'Hide' : 'Why'}, question ${row.index + 1}`}
+                         style={{ padding: '5px 9px', border: '1px solid var(--mm-border)', borderRadius: 7, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 800, fontSize: 'calc(11.5 * var(--mm-px))', cursor: 'pointer' }}
+                       >
+                         {expanded ? 'Hide' : 'Why'}
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index c2364232e9f6867c9c7b52030986bc571ada7683..7f77ab9e7f41114a3cfde300b17aa713c4acbde2 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -237,13 +237,20 @@ const HONORS_TONE_MARKS = Object.freeze({ done: '✓', busy: '↻', note: 'i', a
+ 
+ // A blocker list scoped to one step, shown at the top of that step so the
+ // reason is next to the control that fixes it rather than eight screens down.
++// The line about one box, where its reasons are listed (here on a phone, under Check on a laptop), and what that box
++// says for itself: that it is wrong, and that line.
++const problemId = (field) => (field ? `preflight-problem-${field}` : undefined);
++const boxProblem = (readiness, field) => (readiness.all.some((entry) => entry.field === field)
++  ? { 'aria-invalid': true, 'aria-describedby': problemId(field) }
++  : {});
++
+ const StepBlockers = ({ blockers }) => {
+   if (!blockers.length) return null;
+   return (
+     <div role="alert" style={{ padding: 13, marginBottom: 16, background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)', border: '1px solid var(--mm-error-border-soft)', borderRadius: 9 }}>
+       <strong>{blockers.length === 1 ? 'One thing to fix here' : `${blockers.length} things to fix here`}</strong>
+       <ul style={{ margin: '8px 0 0', paddingLeft: 20, lineHeight: 1.55 }}>
+-        {blockers.map((entry, index) => <li key={`${index}-${entry.message}`}>{entry.message}</li>)}
++        {blockers.map((entry, index) => <li key={`${index}-${entry.message}`} id={problemId(entry.field)}>{entry.message}</li>)}
+       </ul>
+     </div>
+   );
+@@ -1406,11 +1413,11 @@ export const LessonPreflightModal = ({
+       </div>
+ 
+       <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: 14 }}>
+-        <label style={labelStyle}>Assignment title<input value={draft.title} onChange={(event) => setField('title', event.target.value)} style={inputStyle} /></label>
++        <label style={labelStyle}>Assignment title<input value={draft.title} onChange={(event) => setField('title', event.target.value)} {...boxProblem(readiness, 'title')} style={inputStyle} /></label>
+         <label style={labelStyle}>Library folder<input value={draft.folder || ''} onChange={(event) => setField('folder', event.target.value)} placeholder="Algebra I/Module 1/Topic 1" style={inputStyle} /></label>
+-        <label style={labelStyle}>Regular due date<input type="datetime-local" value={draft.dueAt || ''} onChange={(event) => setField('dueAt', event.target.value)} style={inputStyle} /></label>
+-        <label style={labelStyle}>Final late due date<input type="datetime-local" value={draft.lateDueAt || ''} onChange={(event) => setField('lateDueAt', event.target.value)} style={inputStyle} /></label>
+-        <label style={labelStyle}>Automatic release (optional)<input type="datetime-local" value={draft.releaseAt || ''} onChange={(event) => setField('releaseAt', event.target.value)} style={inputStyle} /></label>
++        <label style={labelStyle}>Regular due date<input type="datetime-local" value={draft.dueAt || ''} onChange={(event) => setField('dueAt', event.target.value)} {...boxProblem(readiness, 'dueAt')} style={inputStyle} /></label>
++        <label style={labelStyle}>Final late due date<input type="datetime-local" value={draft.lateDueAt || ''} onChange={(event) => setField('lateDueAt', event.target.value)} {...boxProblem(readiness, 'lateDueAt')} style={inputStyle} /></label>
++        <label style={labelStyle}>Automatic release (optional)<input type="datetime-local" value={draft.releaseAt || ''} onChange={(event) => setField('releaseAt', event.target.value)} {...boxProblem(readiness, 'releaseAt')} style={inputStyle} /></label>
+       </div>
+     </section>
+   );
+@@ -2636,7 +2643,7 @@ export const LessonPreflightModal = ({
+       {!isNarrow && readiness.total > 0 && (
+         <div role="alert" style={{ padding: 14, marginTop: 18, background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)', border: '1px solid var(--mm-error-border-soft)', borderRadius: 8 }}>
+           <strong>Fix before creating:</strong>
+-          <ul style={{ margin: '8px 0 0', paddingLeft: 20 }}>{readiness.all.map((entry, index) => <li key={`${index}-${entry.message}`}>{entry.message}</li>)}</ul>
++          <ul style={{ margin: '8px 0 0', paddingLeft: 20 }}>{readiness.all.map((entry, index) => <li key={`${index}-${entry.message}`} id={problemId(entry.field)}>{entry.message}</li>)}</ul>
+         </div>
+       )}
+     </section>
+@@ -2675,7 +2682,7 @@ export const LessonPreflightModal = ({
+               {draft.title || 'Untitled assignment'}{sourceLabel ? ` · ${sourceLabel}` : ''}
+             </span>
+           </div>
+-          <button type="button" aria-label="Close pre-flight" onClick={onClose} disabled={busy} style={{ background: 'transparent', border: 'none', color: '#fff', fontSize: 'calc(24 * var(--mm-px))', cursor: 'pointer', minHeight: 44, minWidth: 44, flexShrink: 0 }}>✕</button>
++          <button type="button" aria-label="Close pre-flight" onClick={onClose} disabled={busy} style={{ '--mm-focus': '#fff', background: 'transparent', border: 'none', color: '#fff', fontSize: 'calc(24 * var(--mm-px))', cursor: 'pointer', minHeight: 44, minWidth: 44, flexShrink: 0 }}>✕</button>
+         </header>
+ 
+         {/* The step rail doubles as the blocker summary: a step with an unresolved
+diff --git a/src/components/teacher/preflightSteps.js b/src/components/teacher/preflightSteps.js
+index 25edf98a19df136e03c59c0b3e51a61afd298e9f..3317c94dbb340bb17f4da8fecab33f9b934817e4 100644
+--- a/src/components/teacher/preflightSteps.js
++++ b/src/components/teacher/preflightSteps.js
+@@ -29,7 +29,8 @@ export const PREFLIGHT_STEPS = Object.freeze([
+ 
+ export const PREFLIGHT_STEP_IDS = Object.freeze(PREFLIGHT_STEPS.map((step) => step.id));
+ 
+-const blocker = (stepId, message) => ({ stepId, message });
++// `field`: the box of the Details step it is about, so the box can say it is the wrong one and read the message.
++const blocker = (stepId, message, field = null) => (field ? { stepId, message, field } : { stepId, message });
+ 
+ // The check's own names (courseRigor.js), and one for a report that lists no gaps.
+ const HONORS_BLOCKER_LABELS = Object.freeze({
+@@ -154,7 +155,7 @@ export const collectReviewBlockers = ({
+   const mode = resolveCreationMode({ assignedClassIds: assignedIds, assignedClassPeriods: assignedPeriods });
+ 
+   if (!String(draft.title || '').trim()) {
+-    blockers.push(blocker('details', 'Give the assignment a title.'));
++    blockers.push(blocker('details', 'Give the assignment a title.', 'title'));
+   }
+   const reusedKey = String(duplicateAssignmentKey || '').trim();
+   if (reusedKey) {
+@@ -164,7 +165,7 @@ export const collectReviewBlockers = ({
+   // to save to the library forced teachers to invent a date and then remember
+   // to fix it, which is worse than having none.
+   if (mode === 'assign' && !draft.dueAt) {
+-    blockers.push(blocker('details', 'Set a due date before assigning this to students.'));
++    blockers.push(blocker('details', 'Set a due date before assigning this to students.', 'dueAt'));
+   }
+   // The late window is optional now. Without one, work after the due date is
+   // practice rather than a second graded chance.
+@@ -172,7 +173,7 @@ export const collectReviewBlockers = ({
+     const due = parseDate(draft.dueAt);
+     const late = parseDate(draft.lateDueAt);
+     if (due === null || late === null || late <= due) {
+-      blockers.push(blocker('details', 'The final late due date must be after the regular due date.'));
++      blockers.push(blocker('details', 'The final late due date must be after the regular due date.', 'lateDueAt'));
+     }
+   }
+   if (draft.releaseAt && draft.dueAt) {
+@@ -181,7 +182,7 @@ export const collectReviewBlockers = ({
+     // A release after the due date hides the assignment until it is already
+     // late, which reads as "nothing appeared" to every student in the class.
+     if (release !== null && due !== null && release >= due) {
+-      blockers.push(blocker('details', 'The release time must be before the due date, or students will never see it open.'));
++      blockers.push(blocker('details', 'The release time must be before the due date, or students will never see it open.', 'releaseAt'));
+     }
+   }
+ 
+diff --git a/tests/browser/accessibilityFixes/cases/preflight.mjs b/tests/browser/accessibilityFixes/cases/preflight.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..fe553963859f7720846004c770770fa0a553f403
+--- /dev/null
++++ b/tests/browser/accessibilityFixes/cases/preflight.mjs
+@@ -0,0 +1,47 @@
++/* The Pre-Flight review: its Close has a ring that shows, a wrong box says so, and each "Why" says which question. */
++const review = (page) => page.locator('[aria-label="Lesson pre-flight review"]');
++const ring = async (kit, theme) => kit.withPage({ theme }, async (page) => {
++  await kit.openScene(page, 'teacher-preflight', 'details');
++  await page.keyboard.press('Tab');
++  await page.getByRole('button', { name: 'Close pre-flight' }).focus();
++  return page.getByRole('button', { name: 'Close pre-flight' }).evaluate((element) => window.a11y.ring(element)); // eslint-disable-line no-undef
++});
++
++export default [
++  {
++    id: 'F8', wcag: '2.4.7', says: 'the review\'s Close has a keyboard ring of 3:1 or more, light and dark',
++    run: async (kit) => {
++      const [light, dark] = [await ring(kit, 'light'), await ring(kit, 'dark')];
++      return [light >= 3 && dark >= 3, `${light}:1 light, ${dark}:1 dark`];
++    },
++  },
++  {
++    id: 'F15b', wcag: '3.3.1', says: 'an empty title and a late date before the due date are marked, each with its own reason',
++    run: (kit) => kit.withPage({}, async (page) => {
++      await kit.openScene(page, 'teacher-preflight', 'details');
++      const box = (label) => review(page).getByLabel(label, { exact: true });
++      await box('Regular due date').fill('2026-12-10T10:00');
++      await box('Final late due date').fill('2026-12-09T10:00');
++      await box('Assignment title').fill('');
++      await page.waitForTimeout(500);
++      const nodes = await kit.tree(page);
++      const read = (name) => { const all = nodes.filter((entry) => entry.name === name && /textbox|Date/i.test(entry.role)); const node = all.find((entry) => String(entry.invalid) === 'true') || all[0]; return [String(node?.invalid) === 'true', node?.description || '']; };
++      const [title, late, due] = ['Assignment title', 'Final late due date', 'Regular due date'].map(read);
++      await box('Assignment title').fill('A title');
++      await page.waitForTimeout(300);
++      const cleared = await box('Assignment title').getAttribute('aria-invalid');
++      return [title[0] && /title/.test(title[1]) && late[0] && /after the regular due date/.test(late[1]) && !due[0] && !cleared, `title: ${title[0] ? 'marked' : 'not marked'}, "${title[1]}"; late date: ${late[0] ? 'marked' : 'not marked'}, "${late[1]}"; due date: ${due[0] ? 'marked' : 'not marked'}; the title given: ${cleared ? 'still marked' : 'not marked'}`];
++    }),
++  },
++  {
++    id: 'F18', wcag: '2.4.6', says: 'each "Why" of the adaptive preview says which question',
++    run: (kit) => kit.withPage({}, async (page) => {
++      await kit.openScene(page, 'teacher-preflight', 'check');
++      const why = review(page).locator('[aria-label="Adaptive preview by question"] button');
++      if (!await why.count()) await review(page).getByRole('button', { name: /adaptive/i }).first().click();
++      await why.first().waitFor();
++      const names = (await kit.tree(page)).filter((node) => node.role === 'button' && /^Why/.test(node.name)).map((node) => node.name);
++      return [names.length > 1 && new Set(names).size === names.length, `${names.length} buttons, ${new Set(names).size} different names: "${names.slice(0, 2).join('", "')}"`];
++    }),
++  },
++];

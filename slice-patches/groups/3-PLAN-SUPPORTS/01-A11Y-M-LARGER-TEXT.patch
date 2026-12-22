@@ -1,0 +1,551 @@
+diff --git a/docs/plans/switch-ledger/notes/accessibility-larger-text.md b/docs/plans/switch-ledger/notes/accessibility-larger-text.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..6c7b26cc7f8a8136d04eff787d05ccf5aa40a01e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/accessibility-larger-text.md
+@@ -0,0 +1,20 @@
++# Accessibility M: "Larger text"
++
++Box (a) for every hunk: it needs the owner's own yes.
++
++For a student whose plan has larger text (inclusion turns it on too), every word on every screen is 20% larger: the question, its mathematics, the answer box, the tools, hints and tests, not only some buttons. Labels drawn inside a graph keep their size. Nobody else sees a change. Nothing graded changes.
++
++- `src/App.css`
++- `src/App.jsx`
++- `src/app/student/assignmentWorkspaceView.jsx`
++- `src/components/student/PathSessionPlayer.jsx`
++- `src/components/student/PathSupportBar.jsx`
++- `src/components/student/StudentAssignmentResult.jsx`
++- `src/components/student/StudentAssignmentsCenter.jsx`
++- `src/components/student/StudentDashboardView.jsx`
++- `src/components/student/StudentGradeCenter.jsx`
++- `src/components/student/rewards/StudentRewardsCenter.jsx`
++- `src/index.css`
++- `src/platform/layout/largerText.js`
++
++Held by `tests/browser/accessibilityFixes/cases/larger-text.mjs`, red on the code before it.
+diff --git a/docs/plans/switch-ledger/src/App.css.json b/docs/plans/switch-ledger/src/App.css.json
+index 371edd4ac7e40b3ab45bbd224c41ec7527ffe4ff..1bddb47b6dffaf3aed1dcf2e7c241b0fc8a15c43 100644
+--- a/docs/plans/switch-ledger/src/App.css.json
++++ b/docs/plans/switch-ledger/src/App.css.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"0986ddd6d4f5d784","at":"+352,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's own 120%, which the question never read, goes"},
+ {"key":"a3ef2ba257454043","at":"+1982,6","box":"a","what":"NEEDS THE OWNER'S YES. F6: \"More\" does not shrink (WCAG 1.4.4)"},
+ {"key":"ed4cb32b19b203bd","at":"+1106,4","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..26eb7093552946d48f519d1c56722fa3b4b9a3b6
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"d9977ed337e97014","at":"+376,2","box":"a","what":"NEEDS THE OWNER'S YES. F37: the signed-in student's setting is put on the page's root"},
++{"key":"fe3bab348e6a9209","at":"+36","box":"a","what":"NEEDS THE OWNER'S YES. F37: the signed-in student's setting is put on the page's root"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+index ab669dfc2d920b1ac63c50205b697c3a6f167fa4..d029d61f8e89f30c74bd06799b140db9f0f945df 100644
+--- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+@@ -3,6 +3,7 @@
+ {"key":"6246aae001f8d646","at":"+1253","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
+ {"key":"b883b4630f88566e","at":"+991,2","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"},
+ {"key":"bf045a94adeb870f","at":"+1145","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
++{"key":"e291f45498548881","at":"+875,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"},
+ {"key":"eebe995e375b2ab3","at":"+52","box":"a","what":"NEEDS THE OWNER'S YES. F5: the import"},
+ {"key":"fcead606d0b5711e","at":"+1260","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the second chooser"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+index 6ac446477ca75c6074d9febb568d88a17c5c2276..845f0dfec2378dadc21ac2e3f07ded37a4684971 100644
+--- a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"b248fac96f5563be","at":"+767,3","box":"a","what":"NEEDS THE OWNER'S YES. F3: room below the result when it is scrolled to, the height of the button bar over it"}
++{"key":"52ffccbc7b3ad0cc","at":"+16,2","box":"a","what":"NEEDS THE OWNER'S YES. F37: on My Math Path the server's list asks for the same root size"},
++{"key":"b248fac96f5563be","at":"+767,3","box":"a","what":"NEEDS THE OWNER'S YES. F3: room below the result when it is scrolled to, the height of the button bar over it"},
++{"key":"caedffcd1b3bde0a","at":"+436,2","box":"a","what":"NEEDS THE OWNER'S YES. F37: on My Math Path the server's list asks for the same root size"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/PathSupportBar.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSupportBar.jsx.json
+index c88db41d18100be59fc48643cfb76a5e34af9da1..e424eff37ccca720399eb397396455444dad2dbe 100644
+--- a/docs/plans/switch-ledger/src/components/student/PathSupportBar.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/PathSupportBar.jsx.json
+@@ -1,3 +1,5 @@
+ [
++{"key":"42201f737ce6ca7b","at":"+44,2","box":"a","what":"NEEDS THE OWNER'S YES. F37: the card's own 1.18 goes; its line spacing stays"},
++{"key":"c297f24c9c789da8","at":"+38","box":"a","what":"NEEDS THE OWNER'S YES. F37: the card's own 1.18 goes; its line spacing stays"},
+ {"key":"c2b2a821ff384a3d","at":"+50,8","box":"a","what":"NEEDS THE OWNER'S YES. F38: high contrast is the theme's strongest words and edges, on the card and what is inside it (WCAG 1.4.3)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentAssignmentResult.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentAssignmentResult.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..61afd0ec428239d59b640e0336151a60df99b6ef
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/StudentAssignmentResult.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"2385c3c70db39677","at":"+194,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentAssignmentsCenter.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentAssignmentsCenter.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..16a52b65c7569817c48e81882318a592f6b5cba2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/StudentAssignmentsCenter.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"1784ad4750c7e6a7","at":"+273,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..088fd0c0b30eacf713230fc99981740c0aeb4c32
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"1a3c461f4b51efc0","at":"+461","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c20bfd48218d447cad933f0630df716f68f887f9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4fdeba7dbc24ae26","at":"+609,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/rewards/StudentRewardsCenter.jsx.json b/docs/plans/switch-ledger/src/components/student/rewards/StudentRewardsCenter.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..43f710822b712b0959bb2fd81baff74e4b3fb735
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/rewards/StudentRewardsCenter.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"7ed23efeaa557d63","at":"+266,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"}
++]
+diff --git a/docs/plans/switch-ledger/src/index.css.json b/docs/plans/switch-ledger/src/index.css.json
+index 4396d6314bee579ca4c55fdcdcdcfc76b566d5fb..dd44d59824e82a41556f5077d4099fe1420a1c48 100644
+--- a/docs/plans/switch-ledger/src/index.css.json
++++ b/docs/plans/switch-ledger/src/index.css.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"197f5c2cbad2de80","at":"+50,16","box":"a","what":"NEEDS THE OWNER'S YES. F37: the root is 120% for a student with larger text, and a button or box with no size of its own follows it"},
+ {"key":"5582a67f04901d77","at":"+275","box":"a","what":"NEEDS THE OWNER'S YES. F1: the math box's ring at full strength (WCAG 1.4.11)"},
+ {"key":"6c3b7ea942f738af","at":"+279,8","box":"a","what":"NEEDS THE OWNER'S YES. F1: the ring of the math box and its keys button is drawn inside the edge, where their wrapper does not cut it off (WCAG 2.4.7)"},
+ {"key":"a8a142a9d90c060a","at":"+592,8","box":"a","what":"NEEDS THE OWNER'S YES. G4: the Warm-Up banner scrolls away where it would cover most of the window (WCAG 1.4.4)"},
+diff --git a/docs/plans/switch-ledger/src/platform/layout/largerText.js.json b/docs/plans/switch-ledger/src/platform/layout/largerText.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..8895f5e667f300cc814ac35ab877a90ccb59af12
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/layout/largerText.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"378cced59b1ffbfd","at":"+1,42 (added)","box":"a","what":"NEEDS THE OWNER'S YES. F37: the one place that puts the setting on the root, counted so that two screens never make it larger twice"}
++]
+diff --git a/src/App.css b/src/App.css
+index f83ba479bbc82357538107fcb42d0cb549f71125..c0767e2aa2805f755052bca6de2ea9d16364b2bc 100644
+--- a/src/App.css
++++ b/src/App.css
+@@ -350,17 +350,6 @@
+   text-align: center;
+ }
+ 
+-.mathmaster-support-large-text {
+-  font-size: 120%;
+-}
+-
+-.mathmaster-support-large-text input,
+-.mathmaster-support-large-text button,
+-.mathmaster-support-large-text select,
+-.mathmaster-support-large-text textarea {
+-  font-size: 1em;
+-}
+-
+ .mathmaster-support-high-contrast {
+   color: var(--mm-text-strong);
+   background: var(--mm-surface) !important;
+diff --git a/src/App.jsx b/src/App.jsx
+index 990036f00281cd73cab4d9d2d745c5f044fd5fa0..9230e73680b3182e9d23953a6699940c77b0b5d3 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -33,6 +33,7 @@ import { readWorkspaceDeliveryPins, readWorkspaceDraftEntries, selectRestorableD
+ import { canonicalResponseSavedAt } from './platform/persistence/canonicalResponseTime.js';
+ import { resolveAuthoritativeClose } from '../functions/shared/sectionDeadline.mjs';
+ import useEngagementLedger from './platform/supportEvidence/useEngagementLedger.js';
++import { useLargerText } from './platform/layout/largerText.js';
+ import { recordStudentSupportEvidence as saveStudentSupportEvidence } from './platform/supportEvidence/supportEvidenceStore.js';
+ import { launchSupportRecords, studentMayRecordSupport, usedRecordKey } from './platform/supportEvidence/studentSupportTelemetry.js';
+ // The DOL recovery builders are teacher actions: they load with the teacher
+@@ -372,6 +373,8 @@ function App() {
+   // the auth layer says is signed in.
+   const { toastSuccess, toastError, toastInfo, toastWarning, confirm: confirmAction } = useToast();
+   const [user, setUser] = useState(null);
++  // Larger text, the accommodation, is one root size for every student screen.
++  useLargerText(user?.role === 'student' && getStudentSupportPresentation(user.profile).largeText);
+ 
+   const [sessionHydrating, setSessionHydrating] = useState(false);
+   const [sessionHydrationError, setSessionHydrationError] = useState(null);
+diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
+index 0bac24329716d1a4c56626b8efa3b500b2e8f25c..ec4affb6190a7b37a00e0021320e6d37323271ff 100644
+--- a/src/app/student/assignmentWorkspaceView.jsx
++++ b/src/app/student/assignmentWorkspaceView.jsx
+@@ -873,7 +873,6 @@ export function createAssignmentWorkspaceView(
+           backgroundColor: supportPresentation.highContrast ? 'var(--mm-surface)' : 'var(--mm-surface-control)',
+           minHeight: '100vh',
+           padding: '20px',
+-          fontSize: supportPresentation.largeText ? '120%' : undefined,
+         }}
+       >
+         {/*
+diff --git a/src/components/student/PathSessionPlayer.jsx b/src/components/student/PathSessionPlayer.jsx
+index 1766c67e6ff78253d96bd4502e79bf431951117c..f1948832fa959667a8dd6ff0a57cebbb355c82d0 100644
+--- a/src/components/student/PathSessionPlayer.jsx
++++ b/src/components/student/PathSessionPlayer.jsx
+@@ -13,6 +13,8 @@ import PathSolutionReview from './PathSolutionReview.jsx';
+ import { getEffectiveActivityPolicy, isActivityRole } from '../../platform/policies/activityPolicies.js';
+ import { resolveCalculatorPolicy } from '../../platform/policies/calculatorPolicy.js';
+ import { useRuleCourse } from '../../platform/policies/courseRuleContext.js';
++import { SUPPORT } from '../../../functions/shared/supportEntitlements.mjs';
++import { useLargerText } from '../../platform/layout/largerText.js';
+ import PathSupportBar, { speechTextFor, supportPresentationStyle } from './PathSupportBar.jsx';
+ import { questionFromToolPayload } from '../../platform/path/pathToolResponses.js';
+ import { foldPathDelivery, pathUniversalDesignRole, toolsEntitlementFromPath } from '../../platform/language/supportToolsEntitlement.js';
+@@ -431,6 +433,8 @@ export const PathSessionPlayer = ({
+     return speechTextFor(parts.filter(Boolean).join('. '));
+   }, [questionInstance]);
+ 
++  // Larger text grows the page's root, as it does on an assignment: from the server's list, like every support here.
++  useLargerText((questionInstance?.applicableSupports || []).includes(SUPPORT.LARGE_TEXT));
+   const presentationStyle = useMemo(
+     () => supportPresentationStyle(supportDelivery.presented),
+     [supportDelivery.presented],
+diff --git a/src/components/student/PathSupportBar.jsx b/src/components/student/PathSupportBar.jsx
+index 379f763751306d28d9170dbb118fe0b9a96155b9..406616c55bac64b3576e33b7e17aeefb7fd11dcc 100644
+--- a/src/components/student/PathSupportBar.jsx
++++ b/src/components/student/PathSupportBar.jsx
+@@ -35,15 +35,14 @@ const BUTTON = {
+ /**
+  * Presentation styles a support turns on.
+  *
+- * Returned rather than applied globally so the Path card can carry them: a
+- * student with large text needs the MATHEMATICS to grow, not just the page
+- * chrome around it.
++ * Returned rather than applied globally so the Path card can carry them.
+  */
+ export const supportPresentationStyle = (active = []) => {
+   const on = new Set(active);
+   const style = {};
+   if (on.has(SUPPORT.LARGE_TEXT)) {
+-    style.fontSize = '1.18em';
++    // The words themselves grow from the page's root (useLargerText, called
++    // by the session): this is only their room.
+     style.lineHeight = 1.7;
+   }
+   if (on.has(SUPPORT.HIGH_CONTRAST)) {
+diff --git a/src/components/student/StudentAssignmentResult.jsx b/src/components/student/StudentAssignmentResult.jsx
+index 0cc635dd4ea585dbcbc9bf1eea095c040d0664f3..2639448aa9b2fe4726e28cd83fe82eaf24436521 100644
+--- a/src/components/student/StudentAssignmentResult.jsx
++++ b/src/components/student/StudentAssignmentResult.jsx
+@@ -192,7 +192,6 @@ export default function StudentAssignmentResult({
+       style={{
+         minHeight: '100vh', background: supportPresentation.highContrast ? 'var(--mm-surface)' : 'var(--mm-surface-control)',
+         padding: '20px 14px 48px', fontFamily: '"Segoe UI", sans-serif',
+-        fontSize: supportPresentation.largeText ? '120%' : undefined,
+       }}
+     >
+       <section
+diff --git a/src/components/student/StudentAssignmentsCenter.jsx b/src/components/student/StudentAssignmentsCenter.jsx
+index 1cd8700a86665f033ab6a5bb44d571c26e057a8e..a056cfad76e7e3e5dcc78be8d0573899d37bbb8e 100644
+--- a/src/components/student/StudentAssignmentsCenter.jsx
++++ b/src/components/student/StudentAssignmentsCenter.jsx
+@@ -271,7 +271,6 @@ export default function StudentAssignmentsCenter({
+         fontFamily: '"Segoe UI", sans-serif',
+         background: supportPresentation.highContrast ? 'var(--mm-surface)' : 'var(--mm-surface-control)',
+         minHeight: '100vh', padding: '20px 14px 48px',
+-        fontSize: supportPresentation.largeText ? '120%' : undefined,
+       }}
+     >
+       <div style={{ maxWidth: 920, margin: '0 auto' }}>
+diff --git a/src/components/student/StudentDashboardView.jsx b/src/components/student/StudentDashboardView.jsx
+index eaf2e33ca68d705779faa0886ab9df7b2ba85341..b4799aca288b295b3702c0b41cd4608e9ae010e4 100644
+--- a/src/components/student/StudentDashboardView.jsx
++++ b/src/components/student/StudentDashboardView.jsx
+@@ -458,7 +458,7 @@ export default function StudentDashboardView({
+   const raiseCount = Number(waysToRaise?.count) || 0;
+ 
+   return (
+-    <div className={`${supportPresentation.highContrast ? 'mathmaster-support-high-contrast' : ''} ${supportPresentation.largeText ? 'mathmaster-support-large-text' : ''}`} style={{ fontFamily: '"Segoe UI", sans-serif', backgroundColor: supportPresentation.highContrast ? 'var(--mm-surface)' : 'var(--mm-surface-control)', minHeight: '100vh', padding: 'clamp(16px, 4vw, 34px) clamp(12px, 3vw, 20px)', fontSize: supportPresentation.largeText ? '120%' : undefined }}>
++    <div className={`${supportPresentation.highContrast ? 'mathmaster-support-high-contrast' : ''} ${supportPresentation.largeText ? 'mathmaster-support-large-text' : ''}`} style={{ fontFamily: '"Segoe UI", sans-serif', backgroundColor: supportPresentation.highContrast ? 'var(--mm-surface)' : 'var(--mm-surface-control)', minHeight: '100vh', padding: 'clamp(16px, 4vw, 34px) clamp(12px, 3vw, 20px)' }}>
+       <div style={{ maxWidth: '920px', margin: '0 auto' }}>
+         <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--mm-surface)', padding: 'clamp(14px, 3vw, 20px) clamp(14px, 3vw, 30px)', borderRadius: '12px', boxShadow: '0 2px 10px rgba(0,0,0,0.05)', marginBottom: saveStatus ? '8px' : '20px', gap: '16px', flexWrap: 'wrap' }}>
+           {/* Name and class period only. Nothing about a support plan is ever
+diff --git a/src/components/student/StudentGradeCenter.jsx b/src/components/student/StudentGradeCenter.jsx
+index 994c99256bf04141bf40e7edd6bb197deeed79d1..16e5df8950b60786bbd75ee716543ed49c0ff8be 100644
+--- a/src/components/student/StudentGradeCenter.jsx
++++ b/src/components/student/StudentGradeCenter.jsx
+@@ -607,7 +607,6 @@ export default function StudentGradeCenter({
+         fontFamily: '"Segoe UI", sans-serif',
+         background: supportPresentation.highContrast ? 'var(--mm-surface)' : 'var(--mm-surface-control)',
+         minHeight: '100vh', padding: '20px 14px 48px',
+-        fontSize: supportPresentation.largeText ? '120%' : undefined,
+       }}
+     >
+       <div style={{ maxWidth: 920, margin: '0 auto' }}>
+diff --git a/src/components/student/rewards/StudentRewardsCenter.jsx b/src/components/student/rewards/StudentRewardsCenter.jsx
+index 42890218c0b05e7455c05e5b5cedcb5bec8d347b..70f855d097cf74ba62f7d0ea3b1704f24f34a1fa 100644
+--- a/src/components/student/rewards/StudentRewardsCenter.jsx
++++ b/src/components/student/rewards/StudentRewardsCenter.jsx
+@@ -264,7 +264,6 @@ export default function StudentRewardsCenter({
+   return (
+     <div
+       className={`rw-page ${supportPresentation.highContrast ? 'mathmaster-support-high-contrast' : ''} ${supportPresentation.largeText ? 'mathmaster-support-large-text' : ''}`}
+-      style={{ fontSize: supportPresentation.largeText ? '120%' : undefined }}
+     >
+       <div className="rw-page__inner">
+         <header className="rw-header">
+diff --git a/src/index.css b/src/index.css
+index 0572a1ab4ce2e8245d405994ea2f5647f638b0e3..bfa6129a20f3b220ffde755f1cce7c8b62749813 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -47,6 +47,22 @@
+   }
+ }
+ 
++/* "Larger text", the accommodation (platform/layout/largerText.js): the root is
++   120% of its size, so every size written with --mm-px grows, once. */
++:root[data-mm-larger-text='true'] {
++  font-size: 135%;
++
++  @media (max-width: 1024px) {
++    font-size: 120%;
++  }
++}
++
++/* A button or box that names no size gets the browser's own 13.33px, which the
++   root does not move. No specificity: any size the app does name still wins. */
++:where(:root[data-mm-larger-text='true'] :is(button, input, select, textarea)) {
++  font-size: calc(13.3333 * var(--mm-px));
++}
++
+ :root[data-theme='dark'] {
+   --code-bg: #1f2028;
+   --accent: #c084fc;
+diff --git a/src/platform/layout/largerText.js b/src/platform/layout/largerText.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..ca03313b5029542f025127525d94d2bf3b9a4470
+--- /dev/null
++++ b/src/platform/layout/largerText.js
+@@ -0,0 +1,42 @@
++/*
++ * "LARGER TEXT", THE ACCOMMODATION, AS ONE ROOT SIZE.
++ *
++ * Every text size in the app is written calc(N * var(--mm-px)), and --mm-px is
++ * a fraction of the root's own size. The accommodation used to be 120% on a
++ * wrapper inside the page, which those sizes never read: the toolbar's buttons
++ * grew and the question, its mathematics, the answer box and Submit did not.
++ *
++ * So it is the ROOT that grows: <html data-mm-larger-text="true"> (index.css),
++ * 120% of what it is, once. The browser's own text size and the STAAR view's
++ * zoom still multiply it. Labels drawn inside a graph are SVG and keep the
++ * drawing's size (docs/STUDENT_PUSH_N_LARGE_TEXT.md).
++ *
++ * More than one screen may ask at a time (the app, for the signed-in student;
++ * My Math Path, for what its server allowed), so requests are counted: the
++ * text goes back when the last one ends, and two never make it larger twice.
++ */
++import { useLayoutEffect } from 'react';
++
++export const LARGER_TEXT_ATTRIBUTE = 'data-mm-larger-text';
++const requests = new WeakMap();
++const pageRoot = () => (typeof document === 'undefined' ? null : document.documentElement);
++
++/** Ask for larger text. Returns the function that stops asking. */
++export const requestLargerText = (root = pageRoot()) => {
++  if (!root) return () => {};
++  requests.set(root, (requests.get(root) || 0) + 1);
++  root.setAttribute(LARGER_TEXT_ATTRIBUTE, 'true');
++  let asking = true;
++  return () => {
++    if (!asking) return;
++    asking = false;
++    const left = requests.get(root) - 1;
++    requests.set(root, left);
++    if (left === 0) root.removeAttribute(LARGER_TEXT_ATTRIBUTE);
++  };
++};
++
++/** Larger text for as long as this component is on the page and `on` is true. */
++export const useLargerText = (on) => {
++  useLayoutEffect(() => (on ? requestLargerText() : undefined), [on]);
++};
+diff --git a/tests/browser/accessibilityFixes/cases/larger-text.mjs b/tests/browser/accessibilityFixes/cases/larger-text.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..b2878845b7001209290a9d2c91b72657f3d4df19
+--- /dev/null
++++ b/tests/browser/accessibilityFixes/cases/larger-text.mjs
+@@ -0,0 +1,151 @@
++/*
++ * "Larger text", the accommodation: every word a student reads grows by the
++ * same fifth, once. Each screen is read, the support is turned on for the
++ * student who is signed in, and the same words are read again. Labels drawn
++ * inside a graph (SVG) keep the drawing's size, by an earlier decision.
++ */
++const STUDENT = '910002';
++const STAAR = 'as=student&studentId=910004&questions=staar&server=1';
++const GROWN = 1.2;
++
++/* eslint-disable no-undef */
++const mark = () => {
++  const own = (node) => [...node.childNodes].some((child) => child.nodeType === 3 && child.textContent.trim());
++  window.mmWords = [...document.querySelectorAll('body *')].filter((node) => (own(node) || node.matches('math-field, input:not([type=radio]):not([type=checkbox]), select'))
++    && !node.closest('svg, [data-mm-text-scale-probe]') && (!window.mmWithin || node.closest(window.mmWithin)) && node.getClientRects().length && getComputedStyle(node).visibility === 'visible')
++    .map((node) => [node, parseFloat(getComputedStyle(node).fontSize)]);
++};
++const compare = () => {
++  const words = window.mmWords.filter(([node]) => node.isConnected && node.getClientRects().length);
++  const read = words.map(([node, before]) => [Math.round((parseFloat(getComputedStyle(node).fontSize) / before) * 100) / 100, (node.getAttribute('aria-label') || node.innerText || node.tagName).trim().replace(/\s+/g, ' ').slice(0, 28)]);
++  const cut = [...document.querySelectorAll('math-span, .katex')].filter((node) => {
++    const box = node.getBoundingClientRect();
++    return box.width && (box.right > innerWidth + 1 || box.left < -1);
++  }).length;
++  return { read, cut, sideways: document.documentElement.scrollWidth - innerWidth };
++};
++/* eslint-enable no-undef */
++
++const turnOn = (page, student) => page.evaluate((id) => {
++  window.__mmHarnessStore.update(`grades/${id}`, { profile: { inclusionStatus: false, accommodations: ['large-text'], modifications: [], translationLanguage: null } });
++}, student);
++
++const judge = async (page, name, student, on = turnOn) => {
++  await page.evaluate(mark);
++  await on(page, student);
++  await page.waitForTimeout(900);
++  const { read, cut, sideways } = await page.evaluate(compare);
++  const wrong = read.filter(([grown]) => Math.abs(grown - GROWN) > 0.03);
++  return { ok: read.length > 5 && !wrong.length && !cut && sideways <= 0, text: `${name}: ${read.length - wrong.length} of ${read.length} grew by a fifth${wrong.length ? ` (${wrong.slice(0, 6).map(([grown, words]) => `"${words}" ×${grown}`).join(', ')})` : ''}${cut ? `, ${cut} pieces of mathematics cut` : ''}${sideways > 0 ? `, ${sideways}px sideways` : ''}` };
++};
++const sum = (parts) => [parts.every((part) => part.ok), parts.map((part) => part.text).join('; ')];
++
++const SCREENS = [['student-home', null], ['student-assignments', null], ['student-assignments', 'completed-section'], ['student-grades', null], ['my-math-path', null]];
++
++export default [
++  ...[[1366, 768], [390, 844]].map(([width, height]) => ({
++    id: `F37-${width}`, wcag: 'n/a', says: `"Larger text" makes every word larger, once, at ${width} by ${height}`,
++    run: async (kit) => {
++      const parts = [];
++      for (const [screen, scene] of SCREENS) {
++        parts.push(await kit.withPage({ width, height }, async (page) => {
++          await kit.openScene(page, screen, scene);
++          return judge(page, scene || screen, STUDENT);
++        }));
++      }
++      return sum(parts);
++    },
++  })),
++  {
++    id: 'F37-path', wcag: 'n/a', says: '"Larger text" makes every word of a My Math Path question larger, once',
++    run: async (kit) => {
++      const parts = [];
++      for (const [width, height] of [[1366, 768], [390, 844]]) {
++        parts.push(await kit.withPage({ width, height }, async (page) => {
++          const open = async (query) => { await page.goto(`${kit.origins.audit}/tests/browser/accessibilityFixesPath.html${query}`); await page.getByRole('radio').first().waitFor({ timeout: 120_000 }); await page.waitForTimeout(600); };
++          const sizes = () => page.evaluate(() => [...document.querySelectorAll('#root *')].filter((node) => !node.closest('svg') && node.getClientRects().length && [...node.childNodes].some((child) => child.nodeType === 3 && child.textContent.trim())).map((node) => [node.textContent.trim().slice(0, 28), parseFloat(getComputedStyle(node).fontSize)]));
++          await open(''); const before = await sizes();
++          await open('?support=largeText'); const after = await sizes();
++          const grown = before.map(([words, size], at) => [Math.round((after[at]?.[1] / size) * 100) / 100, words]);
++          const wrong = grown.filter(([ratio]) => !(Math.abs(ratio - GROWN) <= 0.03));
++          return { ok: before.length > 5 && before.length === after.length && !wrong.length, text: `${width}: ${grown.length - wrong.length} of ${grown.length}${wrong.length ? ` (${wrong.slice(0, 5).map(([ratio, words]) => `"${words}" ×${ratio}`).join(', ')})` : ''}` };
++        }));
++      }
++      return sum(parts);
++    },
++  },
++  {
++    id: 'F37-tools', wcag: 'n/a', says: 'the root size reaches a secure test, the big tools, the calculator, a hint and a Live Challenge',
++    run: async (kit) => {
++      // The secure test and the tools are read on pages of their own, without the app that turns the setting on: there it is set by hand.
++      const byHand = (page) => page.evaluate(() => document.documentElement.setAttribute('data-mm-larger-text', 'true'));
++      const parts = [];
++      for (const [screen, scene] of [['secure-exam', 'question'], ['assignment-tools', 'step-algebra'], ['assignment-tools', 'graphing'], ['assignment-tools', 'table-workbench']]) {
++        parts.push(await kit.withPage({}, async (page) => { await kit.openScene(page, screen, scene); if (screen === 'assignment-tools') await page.evaluate(() => { window.mmWithin = '.mathmaster-question-stage'; }); return judge(page, scene === 'question' ? 'secure test' : scene, null, byHand); }));
++      }
++      for (const [tool, part] of [['Calculator', '7'], ['Hint', 'Show a hint']]) {
++        parts.push(await kit.withPage({}, async (page) => {
++          await kit.openScene(page, 'student-assignments', 'completed-section');
++          await page.locator('.mathmaster-work-bar-tool:visible').filter({ hasText: tool }).first().click();
++          await page.getByRole('button', { name: part, exact: true }).and(page.locator(':visible')).first().waitFor({ timeout: 15_000 });
++          await page.waitForTimeout(600);
++          return judge(page, tool, STUDENT);
++        }));
++      }
++      parts.push(await kit.withPage({}, async (page) => { await kit.openScene(page, 'live-challenge', 'round'); return judge(page, 'Live Challenge', STUDENT); }));
++      return sum(parts);
++    },
++  },
++  {
++    id: 'F37-125', wcag: '1.4.10', says: 'with "Larger text" at 125% zoom on a laptop, the toolbar stays one row and an answer box that is pressed is clear of it',
++    run: (kit) => kit.withPage({ width: 1093, height: 506 }, async (page) => {
++      await kit.openScene(page, 'student-assignments', 'completed-section');
++      await turnOn(page, STUDENT);
++      await page.waitForTimeout(900);
++      const box = page.locator('math-field:visible').first();
++      await box.click();
++      await page.waitForTimeout(900);
++      const answer = await box.boundingBox();
++      const bar = await page.locator('.mathmaster-work-bar-tool:visible').first().evaluate((tool) => {
++        let at = tool;
++        while (at && !['fixed', 'sticky'].includes(getComputedStyle(at).position)) at = at.parentElement;
++        const { top, height } = (at || tool).getBoundingClientRect();
++        return { top, height };
++      });
++      const hidden = Math.max(0, answer.y + answer.height - bar.top);
++      return [hidden <= 1 && answer.y >= 0 && bar.height < 90, `the box is ${Math.round(answer.y)} to ${Math.round(answer.y + answer.height)}, the toolbar starts at ${Math.round(bar.top)} and is ${Math.round(bar.height)}px high`];
++    }),
++  },
++  {
++    id: 'F37-staar', wcag: 'n/a', says: '"Larger text" and the STAAR view\'s own zoom both apply, at every zoom',
++    run: (kit) => kit.withPage({}, async (page) => {
++      await page.goto(`${kit.origins.app}/tests/browser/teacherWorkflow/index.html?${STAAR}&reset=1`);
++      await page.waitForTimeout(2000);
++      await page.goto(`${kit.origins.app}/assignments/a-today/practice/1?${STAAR}`);
++      const zoomIn = page.locator('[data-staar-shell] [data-staar-tool="zoomIn"]');
++      await zoomIn.waitFor({ timeout: 120_000 });
++      const size = () => page.evaluate(() => {
++        const words = document.querySelector('[data-staar-shell] .mathmaster-question-engine');
++        const at = [...words.querySelectorAll('*')].find((node) => [...node.childNodes].some((child) => child.nodeType === 3 && child.textContent.trim().length > 12) && node.getClientRects().length);
++        return parseFloat(getComputedStyle(at).fontSize);
++      });
++      const sizes = [];
++      do {
++        sizes.push(await size());
++        if (await zoomIn.isDisabled()) break;
++        await zoomIn.click();
++        await page.waitForTimeout(250);
++      } while (sizes.length < 12);
++      const zoomOut = page.locator('[data-staar-shell] [data-staar-tool="zoomOut"]');
++      await turnOn(page, '910004');
++      await page.waitForTimeout(900);
++      const larger = [];
++      for (let left = sizes.length; left > 0; left -= 1) {
++        larger.unshift(await size());
++        if (left > 1) { await zoomOut.click(); await page.waitForTimeout(250); }
++      }
++      const grown = larger.map((value, at) => Math.round((value / sizes[at]) * 100) / 100);
++      return [sizes.length > 1 && sizes.at(-1) > sizes[0] && grown.every((value) => Math.abs(value - GROWN) <= 0.03), `${sizes.length} zooms, ${sizes.join('/')} px, became ${larger.join('/')} px`];
++    }),
++  },
++];
+diff --git a/tests/browser/newStudentViewBarText.mjs b/tests/browser/newStudentViewBarText.mjs
+index 2e7a9acc8f4dc635290234da555d4d3bb2ad47f4..41423ef4cae5fa4885116b84f62a2a3b019d31dd 100644
+--- a/tests/browser/newStudentViewBarText.mjs
++++ b/tests/browser/newStudentViewBarText.mjs
+@@ -123,7 +123,9 @@ for (const [who, studentId, scales] of STUDENTS) for (const [width, height] of P
+   const problems = [];
+   if (m.missing) problems.push(`no ${m.missing}`);
+   else {
+-    if (m.root !== `${16 * scale}px`) problems.push(`the root font size is ${m.root}, not ${16 * scale}px: the text size did not apply`);
++    // The large-text accommodation makes the page's root 20% larger, once (platform/layout/largerText.js).
++    const root = `${Math.round(160 * scale * (who === 'large-text' ? 1.2 : 1)) / 10}px`;
++    if (m.root !== root) problems.push(`the root font size is ${m.root}, not ${root}: the text size did not apply`);
+     if (m.places.length < 4) problems.push(`${m.places.length} places in the bar`);
+     for (const p of m.places) {
+       if (!p.onScreen) problems.push(`"${p.label}" is off the screen`);

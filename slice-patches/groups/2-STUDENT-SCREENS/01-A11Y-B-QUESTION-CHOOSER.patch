@@ -1,0 +1,213 @@
+diff --git a/docs/plans/switch-ledger/notes/accessibility-question-chooser.md b/docs/plans/switch-ledger/notes/accessibility-question-chooser.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..7f5eefa32685b3e7ca761dff382516298881dcbc
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/accessibility-question-chooser.md
+@@ -0,0 +1,10 @@
++# Accessibility B: "Choose a question"
++
++Box (a) for every hunk: a visible or spoken change, and it needs the owner's own yes.
++
++With the keyboard, an arrow key looks through the list and Enter opens a question; before, one arrow press left the question. A mouse works as before. Nothing graded, saved or sent changes.
++
++- `src/app/student/QuestionChooser.jsx`
++- `src/app/student/assignmentWorkspaceView.jsx`
++
++Held by `tests/browser/accessibilityFixes/cases/question-chooser.mjs`, each case red on the code before it.
+diff --git a/docs/plans/switch-ledger/src/app/student/QuestionChooser.jsx.json b/docs/plans/switch-ledger/src/app/student/QuestionChooser.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..e5c5475660398c136f515a56a1e4d1e550bd1589
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/QuestionChooser.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f62ed6e30f022406","at":"+1,52 (added)","box":"a","what":"NEEDS THE OWNER'S YES. F5: a select that looks on an arrow key and opens on Enter or on a choice by mouse; the question is unchanged until then (WCAG 3.2.2)"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..1a89b82456771d7d02cd73651491c8450e203bb8
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+@@ -0,0 +1,7 @@
++[
++{"key":"42c588be2021c4b3","at":"+1152","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
++{"key":"6246aae001f8d646","at":"+1253","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
++{"key":"bf045a94adeb870f","at":"+1145","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
++{"key":"eebe995e375b2ab3","at":"+52","box":"a","what":"NEEDS THE OWNER'S YES. F5: the import"},
++{"key":"fcead606d0b5711e","at":"+1260","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the second chooser"}
++]
+diff --git a/src/app/student/QuestionChooser.jsx b/src/app/student/QuestionChooser.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..2f4abc4cfde2b2440ac7004544bacd406dfd6de0
+--- /dev/null
++++ b/src/app/student/QuestionChooser.jsx
+@@ -0,0 +1,52 @@
++/*
++ * "CHOOSE A QUESTION", BY KEYBOARD (WCAG 3.2.2, On Input).
++ *
++ * A closed list changes its value on every arrow key, and the page used to go
++ * to each question it passed: one press opened the next question and put the
++ * cursor in its answer box, so nobody could read down the list. Now the arrows
++ * only move through the list, and Enter goes. A choice made in the open list,
++ * by mouse, finger or keyboard, goes at once, as before.
++ *
++ * Leaving the list without Enter leaves the student where they were, and the
++ * list says that question again.
++ */
++import { useId, useRef, useState } from 'react';
++import { SR_ONLY_STYLE } from '../../ui/srOnly.js';
++
++// Under the row of controls and over the page, so nothing moves when it shows. The list and its two notes stand
++// in that row (a grid) with nothing around them: on a phone the row hides its list, and a wrapper would keep a place.
++const ENTER_NOTE_STYLE = {
++  position: 'absolute', justifySelf: 'center', alignSelf: 'end', transform: 'translateY(calc(100% + 4px))', zIndex: 3, padding: '3px 8px', borderRadius: 6, whiteSpace: 'nowrap',
++  background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', border: '1px solid var(--mm-primary-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800,
++};
++
++// `onChange` is a list's own, called when a question is chosen, not when one is only looked at.
++export default function QuestionChooser({ 'aria-label': label, value, onChange, children }) {
++  const [looking, setLooking] = useState(null);
++  // True from a key that moves through the closed list until something else happens.
++  const steppingRef = useRef(false);
++  const hintId = useId();
++  const waiting = looking !== null && looking !== String(value);
++  const go = (next) => { steppingRef.current = false; setLooking(null); onChange({ target: { value: next } }); };
++  return (
++    <>
++      <select
++        aria-label={label}
++        aria-describedby={hintId}
++        value={looking ?? value}
++        onPointerDown={() => { steppingRef.current = false; }}
++        onKeyDown={(event) => {
++          if (event.key === 'Enter' && waiting) { event.preventDefault(); go(looking); return; }
++          // Space, and Alt with an arrow, open the list; Shift and Tab do nothing to it.
++          steppingRef.current = !event.altKey && event.key !== ' ' && event.key !== 'Enter';
++        }}
++        onChange={(event) => { if (steppingRef.current) setLooking(event.target.value); else go(event.target.value); }}
++        onBlur={() => { steppingRef.current = false; setLooking(null); }}
++      >
++        {children}
++      </select>
++      <span id={hintId} style={SR_ONLY_STYLE}>Use the arrow keys to look through the questions, then press Enter to open one.</span>
++      {waiting && <span aria-hidden="true" style={ENTER_NOTE_STYLE}>Press Enter to go</span>}
++    </>
++  );
++}
+diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
+index a8365ef1bfffcf035997e06eacf1ab6249c36205..f1634d5c7912be79757711a2fe37769a8136ab01 100644
+--- a/src/app/student/assignmentWorkspaceView.jsx
++++ b/src/app/student/assignmentWorkspaceView.jsx
+@@ -49,6 +49,7 @@ import {
+ } from '../../platform/liveChallenge/warmupChallengeLink.js';
+ import { NO_RECORDS } from './noRecords.js';
+ import { loadedStudentRecoveryKit } from './studentRecoveryKitLoader.js';
++import QuestionChooser from './QuestionChooser.jsx';
+ import { db } from '../../firebase.js';
+ import { notePlatformLinkOpened } from '../../platform/signals/signalPageNotes.js';
+ import { districtSetting } from '../../platform/district/districtSettings.js';
+@@ -1141,18 +1142,14 @@ export function createAssignmentWorkspaceView(
+                   </div>
+                   <div className="mathmaster-unified-question-controls mathmaster-focus-inline-controls">
+                     <button type="button" onClick={() => previousQuestionEntry && changeQuestion(previousQuestionEntry.index)} disabled={!previousQuestionEntry} aria-label="Previous question">‹ <span>Previous</span></button>
+-                    <select
+-                      aria-label="Choose a question"
+-                      value={currentQuestionIndex}
+-                      onChange={(event) => chooseNavigatorOption(event.target.value)}
+-                    >
++                    <QuestionChooser aria-label="Choose a question" value={currentQuestionIndex} onChange={(event) => chooseNavigatorOption(event.target.value)}>
+                       {visibleQuestionEntries.map((entry) => (
+                         <option key={entry.index} value={entry.index} disabled={!entryIsAvailable(entry)} data-locked={entryIsAvailable(entry) ? undefined : 'true'}>{compactSectionLabel(entry)} Q{entry.sectionPosition + 1}{entryIsAvailable(entry) ? '' : ` · ${sectionAccessFor(entry).short}`}</option>
+                       ))}
+                       {navigatorDoors.map((found) => (
+                         <option key={`door-${found.opportunity.section}`} value={`door:${found.opportunity.section}`} data-section-door={found.door.kind}>{found.door.optionLabel}</option>
+                       ))}
+-                    </select>
++                    </QuestionChooser>
+                     <button type="button" className="mathmaster-unified-next" onClick={() => nextQuestionEntry && changeQuestion(nextQuestionEntry.index)} disabled={!nextQuestionEntry} aria-label="Next question"><span>Next</span> ›</button>
+                   </div>
+                 </>
+@@ -1253,18 +1250,14 @@ export function createAssignmentWorkspaceView(
+ 
+               <div className="mathmaster-unified-question-controls">
+                 <button type="button" onClick={() => previousQuestionEntry && changeQuestion(previousQuestionEntry.index)} disabled={!previousQuestionEntry} aria-label="Previous question">‹ <span>Previous</span></button>
+-                <select
+-                  aria-label="Choose a question"
+-                  value={currentQuestionIndex}
+-                  onChange={(event) => chooseNavigatorOption(event.target.value)}
+-                >
++                <QuestionChooser aria-label="Choose a question" value={currentQuestionIndex} onChange={(event) => chooseNavigatorOption(event.target.value)}>
+                   {visibleQuestionEntries.map((entry) => (
+                     <option key={entry.index} value={entry.index} disabled={!entryIsAvailable(entry)} data-locked={entryIsAvailable(entry) ? undefined : 'true'}>{compactSectionLabel(entry)} Q{entry.sectionPosition + 1}{entryIsAvailable(entry) ? '' : ` · ${sectionAccessFor(entry).short}`}</option>
+                   ))}
+                   {navigatorDoors.map((found) => (
+                     <option key={`door-${found.opportunity.section}`} value={`door:${found.opportunity.section}`} data-section-door={found.door.kind}>{found.door.optionLabel}</option>
+                   ))}
+-                </select>
++                </QuestionChooser>
+                 <button type="button" className="mathmaster-unified-next" onClick={() => nextQuestionEntry && changeQuestion(nextQuestionEntry.index)} disabled={!nextQuestionEntry} aria-label="Next question"><span>Next</span> ›</button>
+               </div>
+             </div>
+diff --git a/tests/browser/accessibilityFixes/cases/question-chooser.mjs b/tests/browser/accessibilityFixes/cases/question-chooser.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..2eeea144a73ced21cc1d5c5f6524c5a19a5266d1
+--- /dev/null
++++ b/tests/browser/accessibilityFixes/cases/question-chooser.mjs
+@@ -0,0 +1,57 @@
++/* "Choose a question": the arrows look, Enter goes, and a mouse still goes at once. */
++// The question on the screen, as the numbered buttons above it say.
++const current = (page) => page.locator('.mathmaster-question-number.is-current').first().evaluate((element) => element.textContent.trim());
++const moved = (page, from) => page.waitForFunction((before) => document.querySelector('.mathmaster-question-number.is-current')?.textContent.trim() !== before, from, { timeout: 5_000 }); // eslint-disable-line no-undef
++const openQuestion = async (kit, page) => { await kit.openScene(page, 'student-assignments', 'completed-section'); };
++
++export default [
++  {
++    id: 'F5', wcag: '3.2.2', says: 'arrow keys move through "Choose a question" without leaving it, and Enter opens the question chosen',
++    run: (kit) => kit.withPage({}, async (page) => {
++      await openQuestion(kit, page);
++      const chooser = page.getByLabel('Choose a question');
++      const from = await current(page);
++      await chooser.focus();
++      const names = [];
++      for (const key of ['ArrowDown', 'ArrowUp', 'ArrowDown']) {
++        await page.keyboard.press(key);
++        await page.waitForTimeout(700);
++        names.push(await chooser.evaluate((element) => element.selectedOptions[0].textContent));
++      }
++      const [held, stayed] = [await kit.focused(page), await current(page) === from];
++      const shown = await page.getByText('Press Enter to go').isVisible();
++      const node = (await kit.tree(page)).find((entry) => entry.name === 'Choose a question');
++      await page.keyboard.press('Enter');
++      await moved(page, from);
++      const ok = held.startsWith('select') && stayed && shown && names[0] !== names[1] && names[0] === names[2] && /press Enter/.test(node.description);
++      return [ok, `after three arrows focus is on ${held}, the page ${stayed ? 'stayed' : 'moved'}, the list read ${names.join(' then ')}; Enter went from question ${from} to ${await current(page)}; told "${node.description}"`];
++    }),
++  },
++  {
++    id: 'F5-leave', wcag: '3.2.1', says: 'leaving the list without Enter leaves the student where they were',
++    run: (kit) => kit.withPage({}, async (page) => {
++      await openQuestion(kit, page);
++      const chooser = page.getByLabel('Choose a question');
++      const read = () => chooser.evaluate((element) => element.selectedOptions[0].textContent);
++      const before = [await read(), await current(page)];
++      await chooser.focus();
++      await page.keyboard.press('ArrowDown');
++      await page.keyboard.press('Tab');
++      await page.waitForTimeout(700);
++      const after = [await read(), await current(page)];
++      return [before.join() === after.join(), `${before.join(', question ')} before; ${after.join(', question ')} after`];
++    }),
++  },
++  {
++    id: 'F5-mouse', wcag: '3.2.2', says: 'a choice made in the open list still goes at once',
++    run: (kit) => kit.withPage({}, async (page) => {
++      await openQuestion(kit, page);
++      const chooser = page.getByLabel('Choose a question');
++      const from = await current(page);
++      await chooser.dispatchEvent('pointerdown');
++      await chooser.selectOption({ index: await chooser.evaluate((element) => element.selectedIndex + 1) });
++      await moved(page, from);
++      return [true, 'the page went to the question chosen'];
++    }),
++  },
++];

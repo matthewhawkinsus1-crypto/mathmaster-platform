@@ -1,0 +1,1466 @@
+diff --git a/docs/plans/switch-ledger/notes/accessibility-assignment-heading.md b/docs/plans/switch-ledger/notes/accessibility-assignment-heading.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..a25da01d2d58cc9961f4f088db7bb39385917c54
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/accessibility-assignment-heading.md
+@@ -0,0 +1,8 @@
++# Accessibility T: An open assignment has a main heading
++
++Box (a) for every hunk: it needs the owner's own yes.
++
++On a phone, and in a short window such as a laptop at 200% zoom, the assignment's header is not drawn, and with it went its only main heading. A screen reader is given the assignment's name there now. Nothing looks different. Nothing graded changes.
++
++
++Held by `tests/browser/accessibilityFixes/cases/main-heading.mjs`, red on the code before it.
+diff --git a/docs/plans/switch-ledger/notes/accessibility-box-edges.md b/docs/plans/switch-ledger/notes/accessibility-box-edges.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..2c5161dbe72da3da6dbd588d93a40672d0b31f76
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/accessibility-box-edges.md
+@@ -0,0 +1,9 @@
++# Accessibility L: The edges of boxes
++
++Box (a) for every hunk: a visible or spoken change, and it needs the owner's own yes.
++
++The edge of every text box and list is darker, so the box can be seen. Nothing graded, saved or sent changes.
++
++- `src/theme/tokens.css`
++
++Held by `tests/browser/accessibilityFixes/cases/box-edges.mjs`, each case red on the code before it.
+diff --git a/docs/plans/switch-ledger/notes/accessibility-contrast.md b/docs/plans/switch-ledger/notes/accessibility-contrast.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..423f1f3989720451ea960354994408bcc01ca8c8
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/accessibility-contrast.md
+@@ -0,0 +1,10 @@
++# Accessibility I: The answer box and a miss
++
++Box (a) for every hunk: a visible or spoken change, and it needs the owner's own yes.
++
++The math answer box has a ring that can be seen, and "Not quite" is a readable red. Nothing graded, saved or sent changes.
++
++- `src/index.css`
++- `src/QuestionEngine.jsx`
++
++Held by `tests/browser/accessibilityFixes/cases/contrast.mjs`, each case red on the code before it.
+diff --git a/docs/plans/switch-ledger/notes/accessibility-focus-after.md b/docs/plans/switch-ledger/notes/accessibility-focus-after.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..47ec87acc82c922e4338396ee4474ae6f27895f0
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/accessibility-focus-after.md
+@@ -0,0 +1,11 @@
++# Accessibility H: What closes or ends
++
++Box (a) for every hunk: a visible or spoken change, and it needs the owner's own yes.
++
++The keyboard's place goes to the finished page after a secure test, back to References when it is closed, and to the new step after "Next step". Nothing graded, saved or sent changes.
++
++- `src/components/assessment/SecureExamContainer.jsx`
++- `src/components/staar/StaarShell.jsx`
++- `src/platform/workflow/WorkflowRunner.jsx`
++
++Held by `tests/browser/accessibilityFixes/cases/focus-after.mjs`, each case red on the code before it.
+diff --git a/docs/plans/switch-ledger/notes/accessibility-live-challenge.md b/docs/plans/switch-ledger/notes/accessibility-live-challenge.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..d899ecde512ec10b1db8e00552916853000aae19
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/accessibility-live-challenge.md
+@@ -0,0 +1,11 @@
++# Accessibility G: Live Challenge
++
++Box (a) for every hunk: a visible or spoken change, and it needs the owner's own yes.
++
++A screen reader is given the last ten seconds, the result and the end of the challenge, the ring on "Read aloud" can be seen, and a dot stops pulsing after three beats. Nothing graded, saved or sent changes.
++
++- `src/components/liveChallenge/LiveChallengeStudent.jsx`
++- `src/components/liveChallenge/ChallengeStudentShell.jsx`
++- `src/components/liveChallenge/challengeShellCss.js`
++
++Held by `tests/browser/accessibilityFixes/cases/live-challenge.mjs`, each case red on the code before it.
+diff --git a/docs/plans/switch-ledger/notes/accessibility-my-math-path.md b/docs/plans/switch-ledger/notes/accessibility-my-math-path.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..2f7beee93ead8b0c588b9b065ac82ef4cb4fd785
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/accessibility-my-math-path.md
+@@ -0,0 +1,10 @@
++# Accessibility C: My Math Path
++
++Box (a) for every hunk: a visible or spoken change, and it needs the owner's own yes.
++
++A try's result is no longer drawn behind the button bar on a short screen, and each skill in the list is a heading. Nothing graded, saved or sent changes.
++
++- `src/components/student/MyMathPathTopicBrowser.jsx`
++- `src/components/student/PathSessionPlayer.jsx`
++
++Held by `tests/browser/accessibilityFixes/cases/math-path.mjs`, each case red on the code before it.
+diff --git a/docs/plans/switch-ledger/notes/accessibility-path-high-contrast.md b/docs/plans/switch-ledger/notes/accessibility-path-high-contrast.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..a99994ee1b3c32e28d0ded5e54af1ee8a8dd6c6d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/accessibility-path-high-contrast.md
+@@ -0,0 +1,9 @@
++# Accessibility S: high contrast on My Math Path
++
++Box (a) for every hunk: a visible change, and it needs the owner's own yes.
++
++For a student whose plan has high contrast, every word and edge on the question is dark on light (or light on dark) instead of white boxes on a black card. Nothing graded, saved or sent changes.
++
++- `src/components/student/PathSupportBar.jsx`
++
++Held by `F38` in `tests/browser/accessibilityFixes/cases/path-high-contrast.mjs`, red on the code before it.
+diff --git a/docs/plans/switch-ledger/notes/accessibility-question-chooser.md b/docs/plans/switch-ledger/notes/accessibility-question-chooser.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..7f5eefa32685b3e7ca761dff382516298881dcbc
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/accessibility-question-chooser.md
+@@ -0,0 +1,10 @@
++# Accessibility B: "Choose a question"
++
++Box (a) for every hunk: a visible or spoken change, and it needs the owner's own yes.
++
++With the keyboard, an arrow key looks through the list and Enter opens a question; before, one arrow press left the question. A mouse works as before. Nothing graded, saved or sent changes.
++
++- `src/app/student/QuestionChooser.jsx`
++- `src/app/student/assignmentWorkspaceView.jsx`
++
++Held by `tests/browser/accessibilityFixes/cases/question-chooser.mjs`, each case red on the code before it.
+diff --git a/docs/plans/switch-ledger/notes/accessibility-warmup-banner.md b/docs/plans/switch-ledger/notes/accessibility-warmup-banner.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..62c8aff1bdf7ae21bb79ffc1a127536f0ff6c974
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/accessibility-warmup-banner.md
+@@ -0,0 +1,9 @@
++# Accessibility U: The Warm-Up banner with large text
++
++Box (a) for every hunk: it needs the owner's own yes.
++
++While a Warm-Up is open, its yellow banner stays at the top as the page scrolls. With the browser's text at 200% on a phone it took more than half the window. In a window less than 30 lines of text high it now scrolls away with the page. A usual laptop or phone sees no change. Nothing graded changes.
++
++- `src/index.css`
++
++Held by `tests/browser/accessibilityFixes/cases/warmup-banner.mjs`, red on the code before it.
+diff --git a/docs/plans/switch-ledger/notes/accessibility-your-turn.md b/docs/plans/switch-ledger/notes/accessibility-your-turn.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..b721e8b670e327369a58baa87713050556de241f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/accessibility-your-turn.md
+@@ -0,0 +1,10 @@
++# Accessibility P: After a worked example
++
++Box (a) for every hunk: it needs the owner's own yes.
++
++When a worked example closes on work with nothing to type in (Graph a line, Step by step), the keyboard is on the heading of the work, one Tab from its first control. It was on Hint, at the bottom. Step by step's label is a heading now, for a screen reader; it looks the same. Nothing graded changes.
++
++- `src/StepByStepAlgebraCore.jsx`
++- `src/platform/supports/workedExample/yourTurnFocus.js`
++
++Held by `tests/browser/accessibilityFixes/cases/your-turn.mjs`, red on the code before it.
+diff --git a/docs/plans/switch-ledger/notes/accessibility-zoom.md b/docs/plans/switch-ledger/notes/accessibility-zoom.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..b6d0c949ed500cfbb722f2698034fef3e0389cd5
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/accessibility-zoom.md
+@@ -0,0 +1,9 @@
++# Accessibility J: 200% zoom
++
++Box (a) for every hunk: a visible or spoken change, and it needs the owner's own yes.
++
++The "More" button above a question shows its whole word on a zoomed laptop, where it was cut to "M…". Nothing graded, saved or sent changes.
++
++- `src/App.css`
++
++Held by `tests/browser/accessibilityFixes/cases/zoom.mjs`, each case red on the code before it.
+diff --git a/docs/plans/switch-ledger/src/App.css.json b/docs/plans/switch-ledger/src/App.css.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..371edd4ac7e40b3ab45bbd224c41ec7527ffe4ff
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/App.css.json
+@@ -0,0 +1,4 @@
++[
++{"key":"a3ef2ba257454043","at":"+1982,6","box":"a","what":"NEEDS THE OWNER'S YES. F6: \"More\" does not shrink (WCAG 1.4.4)"},
++{"key":"ed4cb32b19b203bd","at":"+1106,4","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"}
++]
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index abb21f7f4184c98a4b2ce8f1274803c64a047af3..c89b2f9aa47e05f4d5fd63e4ba5c2d35edd6b157 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
+ {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
++{"key":"90adfb0958e59633","at":"+3625","box":"a","what":"NEEDS THE OWNER'S YES. F29: the words after a miss use the error text colour (WCAG 1.4.3)"},
+ {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..6c2edc58a41bd4df1eae8ad730161cbdf6c00492
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"2e63ef630f2a672b","at":"+2744","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"},
++{"key":"34d9da2321128897","at":"+2737","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/student/QuestionChooser.jsx.json b/docs/plans/switch-ledger/src/app/student/QuestionChooser.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..e5c5475660398c136f515a56a1e4d1e550bd1589
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/QuestionChooser.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f62ed6e30f022406","at":"+1,52 (added)","box":"a","what":"NEEDS THE OWNER'S YES. F5: a select that looks on an arrow key and opens on Enter or on a choice by mouse; the question is unchanged until then (WCAG 3.2.2)"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ab669dfc2d920b1ac63c50205b697c3a6f167fa4
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+@@ -0,0 +1,8 @@
++[
++{"key":"42c588be2021c4b3","at":"+1152","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
++{"key":"6246aae001f8d646","at":"+1253","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
++{"key":"b883b4630f88566e","at":"+991,2","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"},
++{"key":"bf045a94adeb870f","at":"+1145","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
++{"key":"eebe995e375b2ab3","at":"+52","box":"a","what":"NEEDS THE OWNER'S YES. F5: the import"},
++{"key":"fcead606d0b5711e","at":"+1260","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the second chooser"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..68c9f08057b251d43d3d4319bf46a1c39af0bd14
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"1f9240cc70e92730","at":"+1092","box":"a","what":"NEEDS THE OWNER'S YES. F13: the \"Test submitted\" heading takes focus (WCAG 2.4.3)"},
++{"key":"c31a3ec157d73d9d","at":"+227,8","box":"a","what":"NEEDS THE OWNER'S YES. F13: the \"Test submitted\" heading takes focus (WCAG 2.4.3)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..548735686e5f55e1b6f2e6de49aff1550570fa7c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"3dd4dbc0e5e71484","at":"+274","box":"a","what":"NEEDS THE OWNER'S YES. F24: \"Challenge complete\" is a heading and takes focus if it was lost (WCAG 2.4.3)"},
++{"key":"5b583d572af95b63","at":"+223,10","box":"a","what":"NEEDS THE OWNER'S YES. F24: takeLostFocus: only when focus is nowhere"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+index cc0cfea6384f685344efc2f0bc87036efbe9933c..ebf19f2a70e780ffb21eac1b77eedf4143b4d7fe 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+@@ -1,9 +1,16 @@
+ [
++{"key":"01cec65e1a0965b6","at":"+643","box":"a","what":"NEEDS THE OWNER'S YES. F12: the ring on Read aloud is white on the banner (WCAG 1.4.11)"},
+ {"key":"04b31b019fad7f0a","at":"+1172,20","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
++{"key":"12afdfe82ec5a6e2","at":"+33","box":"a","what":"NEEDS THE OWNER'S YES. F24: the import"},
++{"key":"2bb810863319c56d","at":"+776","box":"a","what":"NEEDS THE OWNER'S YES. F10: the time-up card uses the shared words, takes focus only if it was lost, and is spoken by the status line"},
++{"key":"3ef961d8b94c25fc","at":"+779,2","box":"a","what":"NEEDS THE OWNER'S YES. F10: the result card is spoken by the status line, which is on the page before it"},
++{"key":"47075a3d4b4f6a9d","at":"+594,16","box":"a","what":"NEEDS THE OWNER'S YES. F12: the ring on Read aloud is white on the banner (WCAG 1.4.11)"},
+ {"key":"4f6e8589b37c6199","at":"+80,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound only from student computers); tests/platform/liveChallengeSoundScreens.test.mjs"},
++{"key":"6ab6cd6bb4069e67","at":"+612","box":"a","what":"NEEDS THE OWNER'S YES. F10: the always-mounted status line (WCAG 4.1.3)"},
+ {"key":"8cdcea0a2d1ef0b0","at":"+1565","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"a21d40b28d75aa7a","at":"+30,3","box":"d","what":"a fix: the imports of the final standings repair (challengeFinalRepair.js), its one server read (challengeFinalStandingsRead.js) and the app's database it reads with; owner's yes of 2026-12-21 (the lead's Q110, build only); tests/platform/liveChallengeFinalStandingsRepair.test.mjs"},
+ {"key":"a2ad42ce341f7d19","at":"+1208,14","box":"d","what":"a fix: the 2.5 s ensureLiveChallengeFinalStandings call moved into the repair unchanged, then one server read of the final 5 s after it answers, only while finalMissing; nothing in a normal finish (no timer, no read); tests/platform/liveChallengeFinalStandingsRepair.test.mjs; tests/integration/liveChallengeLaunch (a screen that never hears the final standings)"},
++{"key":"a492eecc96e94603","at":"+791","box":"a","what":"NEEDS THE OWNER'S YES. F10: the points from the shared words"},
+ {"key":"b2ab4ecf99e3fa87","at":"+1537","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"b2ab4ecf99e3fa87#2","at":"+1551","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"b9d4d0a5921a36f8","at":"+12,2","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/challengeShellCss.js.json b/docs/plans/switch-ledger/src/components/liveChallenge/challengeShellCss.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..422b59b61a22814159833323f78348477992e701
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/challengeShellCss.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"3b74445200834e11","at":"+36,2","box":"a","what":"NEEDS THE OWNER'S YES. F11: the dot pulses three times and stops (WCAG 2.2.2)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/staar/StaarShell.jsx.json b/docs/plans/switch-ledger/src/components/staar/StaarShell.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..e225c6124905b3be4cac904e96220f1ac52f6987
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/staar/StaarShell.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"dbabfb34fc416a35","at":"+466,5","box":"a","what":"NEEDS THE OWNER'S YES. F25: focus the References button (WCAG 2.4.3)"},
++{"key":"fd81c5670f130175","at":"+678","box":"a","what":"NEEDS THE OWNER'S YES. F25: closing References does it"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json b/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f0208122f4cd42f373dff67b24dbf492be5d6f5f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d459e2e2e964d3af","at":"+931,4","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathTopicBrowser.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathTopicBrowser.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..321371e081759f976909f2c1214ff010acb0d330
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathTopicBrowser.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"87c141f4aa268d13","at":"+53,2","box":"a","what":"NEEDS THE OWNER'S YES. F20: a skill's name is an h3 that looks the same (WCAG 1.3.1)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..6ac446477ca75c6074d9febb568d88a17c5c2276
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b248fac96f5563be","at":"+767,3","box":"a","what":"NEEDS THE OWNER'S YES. F3: room below the result when it is scrolled to, the height of the button bar over it"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/PathSupportBar.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSupportBar.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c88db41d18100be59fc48643cfb76a5e34af9da1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/PathSupportBar.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c2b2a821ff384a3d","at":"+50,8","box":"a","what":"NEEDS THE OWNER'S YES. F38: high contrast is the theme's strongest words and edges, on the card and what is inside it (WCAG 1.4.3)"}
++]
+diff --git a/docs/plans/switch-ledger/src/index.css.json b/docs/plans/switch-ledger/src/index.css.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..4396d6314bee579ca4c55fdcdcdcfc76b566d5fb
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/index.css.json
+@@ -0,0 +1,8 @@
++[
++{"key":"5582a67f04901d77","at":"+275","box":"a","what":"NEEDS THE OWNER'S YES. F1: the math box's ring at full strength (WCAG 1.4.11)"},
++{"key":"6c3b7ea942f738af","at":"+279,8","box":"a","what":"NEEDS THE OWNER'S YES. F1: the ring of the math box and its keys button is drawn inside the edge, where their wrapper does not cut it off (WCAG 2.4.7)"},
++{"key":"a8a142a9d90c060a","at":"+592,8","box":"a","what":"NEEDS THE OWNER'S YES. G4: the Warm-Up banner scrolls away where it would cover most of the window (WCAG 1.4.4)"},
++{"key":"bb405ab411289e30","at":"+147,8","box":"a","what":"NEEDS THE OWNER'S YES. F2: box edges use the control-edge colour, those with a faint inline edge too (WCAG 1.4.11)"},
++{"key":"bc393526859a7e37","at":"+207","box":"a","what":"NEEDS THE OWNER'S YES. F2: the same colour"},
++{"key":"dc451a2b001e1943","at":"+355","box":"a","what":"NEEDS THE OWNER'S YES. F2: the same colour"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/yourTurnFocus.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/yourTurnFocus.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..176c58b80ebe68e482775d174b1908c9a297c27f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/yourTurnFocus.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"9c792be4eea95577","at":"+10,4","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"},
++{"key":"b564b80b74983a41","at":"+37,6","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"},
++{"key":"d289af40793c2f1f","at":"+23","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/workflow/WorkflowRunner.jsx.json b/docs/plans/switch-ledger/src/platform/workflow/WorkflowRunner.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..7bd12a5c1c5337dc805c9bbedce85b079104ca46
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/workflow/WorkflowRunner.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"21fefd8b9253df5f","at":"+1278,8","box":"a","what":"NEEDS THE OWNER'S YES. G1: after a step change, if focus is nowhere or on a dead button, go to the step's heading (WCAG 2.4.3)"}
++]
+diff --git a/docs/plans/switch-ledger/src/theme/tokens.css.json b/docs/plans/switch-ledger/src/theme/tokens.css.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..3e427f2f6eb0429f6c129b5533c7c4479a5b5ab9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/theme/tokens.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"672cb762373b0668","at":"+78","box":"a","what":"NEEDS THE OWNER'S YES. F2: the light theme's control edge, #80868b, 3:1 or more on the page's surfaces"}
++]
+diff --git a/src/App.css b/src/App.css
+index 0b21a4a6db55264a6a71b4572acee29f5b676088..f83ba479bbc82357538107fcb42d0cb549f71125 100644
+--- a/src/App.css
++++ b/src/App.css
+@@ -1110,6 +1110,10 @@
+     display: none !important;
+   }
+ 
++  .mathmaster-assignment-name-heard {
++    display: block;
++  }
++
+   .mathmaster-assignment-screen .mathmaster-narrow-support-tools {
+     display: block;
+   }
+@@ -1979,6 +1983,12 @@
+   .mathmaster-assignment-screen .mathmaster-assignment-status-panel {
+     display: grid;
+   }
++
++  /* "More" whole: on a laptop at 200% the section tabs beside it cut it to "M…" (WCAG 1.4.4). They wrap; it is one
++     short word. */
++  .mathmaster-assignment-screen .mathmaster-assignment-status-chip.is-more {
++    flex: 0 0 auto;
++  }
+ }
+ 
+ @media (max-width: 768px) and (orientation: portrait) {
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index 361b41612737fc6d40f181debb4ebe4d1c65225c..62157ddc0a99989fb2b47440bca0bd1daf512f57 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -3652,7 +3652,7 @@ function QuestionEngineBody({
+           it instead (`outcomeInTool`, PQ-022): one place, one announcement.
+           A closed question says it once, in the closed card below (RUN-6). */}
+       {feedback && !feedback.blocked && showOutcomeFeedback && !outcomeInTool && !isExpired && (
+-        <div role="status" {...(isCorrect && sectionComplete ? {} : ATTEMPT_RESULT_FOCUS)} style={{ margin: '25px auto 0', padding: '15px', maxWidth: '700px', borderRadius: '8px', backgroundColor: feedback.isCorrect ? 'var(--mm-success-bg)' : 'var(--mm-error-bg)', color: feedback.isCorrect ? 'var(--mm-success-text)' : 'var(--mm-danger)', fontSize: 'calc(16 * var(--mm-px))', fontWeight: 'bold' }}>
++        <div role="status" {...(isCorrect && sectionComplete ? {} : ATTEMPT_RESULT_FOCUS)} style={{ margin: '25px auto 0', padding: '15px', maxWidth: '700px', borderRadius: '8px', backgroundColor: feedback.isCorrect ? 'var(--mm-success-bg)' : 'var(--mm-error-bg)', color: feedback.isCorrect ? 'var(--mm-success-text)' : 'var(--mm-error-text)', fontSize: 'calc(16 * var(--mm-px))', fontWeight: 'bold' }}>
+           {/* After a miss the most specific sentence comes first (browser
+               check of the Thanksgiving packets, 2026-11-21): the miss's own
+               message, then the generic "Not quite. You can try again…". */}
+diff --git a/src/StepByStepAlgebraCore.jsx b/src/StepByStepAlgebraCore.jsx
+index 0284d59d71375305fb04b293408578cf081200d5..89b216462a654f5165cffcb89307dbffccf28f22 100644
+--- a/src/StepByStepAlgebraCore.jsx
++++ b/src/StepByStepAlgebraCore.jsx
+@@ -2734,14 +2734,14 @@ export default function StepByStepAlgebra({
+           PQ-025) — it sat on "Reset work" at 1366x768. */}
+       <div className={embedded ? 'algebra-embedded-toolbar' : 'algebra-toolbar'} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: embedded ? '8px 12px' : '12px', flexWrap: 'wrap', marginBottom: embedded ? '8px' : '16px' }}>
+         {embedded ? (
+-          <div className="algebra-embedded-heading">
++          <div className="algebra-embedded-heading" role="heading" aria-level={2} data-work-heading="">
+             {embeddedTitle ? <strong>{embeddedTitle}</strong> : null}
+             <span>{objectiveLabel}</span>
+           </div>
+         ) : (
+           <>
+             {teacherView ? <div data-support-badge="" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '8px 12px', borderRadius: '999px', background: supportPolicy.level >= 4 ? 'var(--mm-primary-soft)' : 'var(--mm-accent-soft)', color: supportPolicy.level >= 4 ? 'var(--mm-primary-text)' : 'var(--mm-accent-text)', fontWeight: 'bold' }}>{`Support ${supportPolicy.level} · ${supportPolicy.label}`}</div> : null}
+-            <div style={{ padding: '8px 12px', borderRadius: '999px', background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)', fontWeight: 'bold' }}>{objectiveLabel}</div>
++            <div role="heading" aria-level={2} data-work-heading="" style={{ padding: '8px 12px', borderRadius: '999px', background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)', fontWeight: 'bold' }}>{objectiveLabel}</div>
+           </>
+         )}
+         {stepCreditPercent > 0 && (
+diff --git a/src/app/student/QuestionChooser.jsx b/src/app/student/QuestionChooser.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..2f4abc4cfde2b2440ac7004544bacd406dfd6de0
+--- /dev/null
++++ b/src/app/student/QuestionChooser.jsx
+@@ -0,0 +1,52 @@
++/*
++ * "CHOOSE A QUESTION", BY KEYBOARD (WCAG 3.2.2, On Input).
++ *
++ * A closed list changes its value on every arrow key, and the page used to go
++ * to each question it passed: one press opened the next question and put the
++ * cursor in its answer box, so nobody could read down the list. Now the arrows
++ * only move through the list, and Enter goes. A choice made in the open list,
++ * by mouse, finger or keyboard, goes at once, as before.
++ *
++ * Leaving the list without Enter leaves the student where they were, and the
++ * list says that question again.
++ */
++import { useId, useRef, useState } from 'react';
++import { SR_ONLY_STYLE } from '../../ui/srOnly.js';
++
++// Under the row of controls and over the page, so nothing moves when it shows. The list and its two notes stand
++// in that row (a grid) with nothing around them: on a phone the row hides its list, and a wrapper would keep a place.
++const ENTER_NOTE_STYLE = {
++  position: 'absolute', justifySelf: 'center', alignSelf: 'end', transform: 'translateY(calc(100% + 4px))', zIndex: 3, padding: '3px 8px', borderRadius: 6, whiteSpace: 'nowrap',
++  background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', border: '1px solid var(--mm-primary-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800,
++};
++
++// `onChange` is a list's own, called when a question is chosen, not when one is only looked at.
++export default function QuestionChooser({ 'aria-label': label, value, onChange, children }) {
++  const [looking, setLooking] = useState(null);
++  // True from a key that moves through the closed list until something else happens.
++  const steppingRef = useRef(false);
++  const hintId = useId();
++  const waiting = looking !== null && looking !== String(value);
++  const go = (next) => { steppingRef.current = false; setLooking(null); onChange({ target: { value: next } }); };
++  return (
++    <>
++      <select
++        aria-label={label}
++        aria-describedby={hintId}
++        value={looking ?? value}
++        onPointerDown={() => { steppingRef.current = false; }}
++        onKeyDown={(event) => {
++          if (event.key === 'Enter' && waiting) { event.preventDefault(); go(looking); return; }
++          // Space, and Alt with an arrow, open the list; Shift and Tab do nothing to it.
++          steppingRef.current = !event.altKey && event.key !== ' ' && event.key !== 'Enter';
++        }}
++        onChange={(event) => { if (steppingRef.current) setLooking(event.target.value); else go(event.target.value); }}
++        onBlur={() => { steppingRef.current = false; setLooking(null); }}
++      >
++        {children}
++      </select>
++      <span id={hintId} style={SR_ONLY_STYLE}>Use the arrow keys to look through the questions, then press Enter to open one.</span>
++      {waiting && <span aria-hidden="true" style={ENTER_NOTE_STYLE}>Press Enter to go</span>}
++    </>
++  );
++}
+diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
+index a8365ef1bfffcf035997e06eacf1ab6249c36205..0bac24329716d1a4c56626b8efa3b500b2e8f25c 100644
+--- a/src/app/student/assignmentWorkspaceView.jsx
++++ b/src/app/student/assignmentWorkspaceView.jsx
+@@ -49,6 +49,7 @@ import {
+ } from '../../platform/liveChallenge/warmupChallengeLink.js';
+ import { NO_RECORDS } from './noRecords.js';
+ import { loadedStudentRecoveryKit } from './studentRecoveryKitLoader.js';
++import QuestionChooser from './QuestionChooser.jsx';
+ import { db } from '../../firebase.js';
+ import { notePlatformLinkOpened } from '../../platform/signals/signalPageNotes.js';
+ import { districtSetting } from '../../platform/district/districtSettings.js';
+@@ -988,6 +989,8 @@ export function createAssignmentWorkspaceView(
+             </section>
+           )}
+ 
++          {/* The header is not drawn on a phone or in a short window (a laptop at 200%): there, a screen reader is given its name by this. */}
++          <h1 className="mathmaster-assignment-name-heard mm-visually-hidden">{assignment.title}</h1>
+           <header className="mathmaster-assignment-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--mm-surface)', padding: '18px 24px', borderRadius: '12px', boxShadow: '0 2px 10px rgba(0,0,0,0.05)', marginBottom: '22px', gap: '20px', flexWrap: 'wrap' }}>
+             <div style={{ textAlign: 'left', flex: '1 1 390px' }}>
+               <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', marginBottom: 5 }}>
+@@ -1141,18 +1144,14 @@ export function createAssignmentWorkspaceView(
+                   </div>
+                   <div className="mathmaster-unified-question-controls mathmaster-focus-inline-controls">
+                     <button type="button" onClick={() => previousQuestionEntry && changeQuestion(previousQuestionEntry.index)} disabled={!previousQuestionEntry} aria-label="Previous question">‹ <span>Previous</span></button>
+-                    <select
+-                      aria-label="Choose a question"
+-                      value={currentQuestionIndex}
+-                      onChange={(event) => chooseNavigatorOption(event.target.value)}
+-                    >
++                    <QuestionChooser aria-label="Choose a question" value={currentQuestionIndex} onChange={(event) => chooseNavigatorOption(event.target.value)}>
+                       {visibleQuestionEntries.map((entry) => (
+                         <option key={entry.index} value={entry.index} disabled={!entryIsAvailable(entry)} data-locked={entryIsAvailable(entry) ? undefined : 'true'}>{compactSectionLabel(entry)} Q{entry.sectionPosition + 1}{entryIsAvailable(entry) ? '' : ` · ${sectionAccessFor(entry).short}`}</option>
+                       ))}
+                       {navigatorDoors.map((found) => (
+                         <option key={`door-${found.opportunity.section}`} value={`door:${found.opportunity.section}`} data-section-door={found.door.kind}>{found.door.optionLabel}</option>
+                       ))}
+-                    </select>
++                    </QuestionChooser>
+                     <button type="button" className="mathmaster-unified-next" onClick={() => nextQuestionEntry && changeQuestion(nextQuestionEntry.index)} disabled={!nextQuestionEntry} aria-label="Next question"><span>Next</span> ›</button>
+                   </div>
+                 </>
+@@ -1253,18 +1252,14 @@ export function createAssignmentWorkspaceView(
+ 
+               <div className="mathmaster-unified-question-controls">
+                 <button type="button" onClick={() => previousQuestionEntry && changeQuestion(previousQuestionEntry.index)} disabled={!previousQuestionEntry} aria-label="Previous question">‹ <span>Previous</span></button>
+-                <select
+-                  aria-label="Choose a question"
+-                  value={currentQuestionIndex}
+-                  onChange={(event) => chooseNavigatorOption(event.target.value)}
+-                >
++                <QuestionChooser aria-label="Choose a question" value={currentQuestionIndex} onChange={(event) => chooseNavigatorOption(event.target.value)}>
+                   {visibleQuestionEntries.map((entry) => (
+                     <option key={entry.index} value={entry.index} disabled={!entryIsAvailable(entry)} data-locked={entryIsAvailable(entry) ? undefined : 'true'}>{compactSectionLabel(entry)} Q{entry.sectionPosition + 1}{entryIsAvailable(entry) ? '' : ` · ${sectionAccessFor(entry).short}`}</option>
+                   ))}
+                   {navigatorDoors.map((found) => (
+                     <option key={`door-${found.opportunity.section}`} value={`door:${found.opportunity.section}`} data-section-door={found.door.kind}>{found.door.optionLabel}</option>
+                   ))}
+-                </select>
++                </QuestionChooser>
+                 <button type="button" className="mathmaster-unified-next" onClick={() => nextQuestionEntry && changeQuestion(nextQuestionEntry.index)} disabled={!nextQuestionEntry} aria-label="Next question"><span>Next</span> ›</button>
+               </div>
+             </div>
+diff --git a/src/components/assessment/SecureExamContainer.jsx b/src/components/assessment/SecureExamContainer.jsx
+index 82b064a76b93b3220d37592478446f8799b42b64..e46c2eb37f058ac88988317625a1408ee519b139 100644
+--- a/src/components/assessment/SecureExamContainer.jsx
++++ b/src/components/assessment/SecureExamContainer.jsx
+@@ -224,6 +224,14 @@ const bannerStyle = (tone) => ({
+ // The finished and pause screens' titles wrap on a phone: sized like the
+ // start screen's, with a line height of their own (the root's is a fixed
+ // pixel value, and two lines of a large title overlapped under it).
++// The button that ended the test (or the question the clock closed) is gone with it: the keyboard goes to the heading
++// that says so.
++const focusHeadingOnArrival = (screen) => {
++  const heading = screen?.querySelector('h1');
++  if (!heading) return;
++  heading.tabIndex = -1;
++  heading.focus({ preventScroll: true });
++};
+ const screenTitle = { marginTop: 0, fontSize: 'clamp(calc(24 * var(--mm-px)), calc(6vw * var(--mm-text-scale, 1)), calc(32 * var(--mm-px)))', lineHeight: 1.2 };
+ // On the dark pause screen the title takes the screen's own white: a bare <h1>
+ // takes the page's heading colour (index.css), which in the light theme is
+@@ -1081,7 +1089,7 @@ export const SecureExamContainer = ({
+     const summary = finishedSummary(session, { courseTest });
+     const showResults = summary.canSeeResults && typeof onOpenResults === 'function';
+     return (
+-      <div style={{ minHeight: '70vh', display: 'grid', placeItems: 'center', padding: '20px 16px', boxSizing: 'border-box' }}>
++      <div ref={focusHeadingOnArrival} style={{ minHeight: '70vh', display: 'grid', placeItems: 'center', padding: '20px 16px', boxSizing: 'border-box' }}>
+         <section role="status" data-secure-finished={session.status} style={{ width: 'min(560px,100%)', textAlign: 'center', padding: 'clamp(20px, 5vw, 30px)', borderRadius: 14, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)', boxSizing: 'border-box' }}>
+           <h1 style={screenTitle}>{summary.title}</h1>
+           <p style={{ lineHeight: 1.55 }}>{summary.message}</p>
+diff --git a/src/components/liveChallenge/ChallengeStudentShell.jsx b/src/components/liveChallenge/ChallengeStudentShell.jsx
+index d6e731f675155e71843bf5fddbf8fa4f7adc9285..504e2129f3b2fe49a4fdac6d6033ee40ba204c54 100644
+--- a/src/components/liveChallenge/ChallengeStudentShell.jsx
++++ b/src/components/liveChallenge/ChallengeStudentShell.jsx
+@@ -220,6 +220,16 @@ export function StudentRoundResultsCard({ view, presentation, guidance, rushRoun
+   );
+ }
+ 
++/**
++ * A ref for what arrives as the thing with the keyboard goes: the clock closes the choices, the game's end takes the
++ * round off the page. The keyboard comes here instead of to nowhere, and what it lands on is read. A student whose
++ * keyboard is somewhere that stays keeps it.
++ */
++export const takeLostFocus = (node) => {
++  const at = document.activeElement;
++  if (node && (!at || at === document.body || at.matches(':disabled'))) node.focus({ preventScroll: true });
++};
++
+ /**
+  * The end: how you finished, what reached your wallet, then the top of the
+  * class (with your own row when you are outside it).
+@@ -261,7 +271,7 @@ export function StudentFinalCard({ selfRow, presentation, totalPlayers = 0, rows
+   return (
+     <div style={{ display: 'grid', gap: 16 }}>
+       <section data-mm-student-final={podium ? 'podium' : '1'} className={CARD} style={card}>
+-        <div style={eyebrow}>Challenge complete</div>
++        <h2 ref={takeLostFocus} tabIndex={-1} style={{ ...eyebrow, marginTop: 0, marginBottom: 0 }}>Challenge complete</h2>
+         {selfRow && podium && (
+           <div data-mm-final-headline="place" style={{ margin: '10px 0 4px' }}>
+             {/* A podium finish gets the trophy (silver and bronze below first). */}
+diff --git a/src/components/liveChallenge/LiveChallengeStudent.jsx b/src/components/liveChallenge/LiveChallengeStudent.jsx
+index c714799c3c1468418447bf5a1fef58734b2e9108..6842a14326b998a0cf0216ed73ebcf0a12bfd406 100644
+--- a/src/components/liveChallenge/LiveChallengeStudent.jsx
++++ b/src/components/liveChallenge/LiveChallengeStudent.jsx
+@@ -31,7 +31,7 @@ import { createJoinRetry, isFinalJoinRefusal } from '../../platform/liveChalleng
+ import { createFinalStandingsRepair } from '../../platform/liveChallenge/challengeFinalRepair.js';
+ import { readFinalStandingsFromServer } from '../../platform/liveChallenge/challengeFinalStandingsRead.js';
+ import { db } from '../../firebase.js';
+-import { GrandPrixStyles, StudentFinalCard, StudentGuidance, StudentLobbyCard, StudentMatchRecap, StudentRoundResultsCard } from './ChallengeStudentShell.jsx';
++import { GrandPrixStyles, StudentFinalCard, StudentGuidance, StudentLobbyCard, StudentMatchRecap, StudentRoundResultsCard, takeLostFocus } from './ChallengeStudentShell.jsx';
+ import { GP_RACE_CSS } from './grandPrixTheme.js';
+ import { RoundSolutionPanel } from './ChallengeSolutionParts.jsx';
+ import {
+@@ -601,8 +601,25 @@ export function ChallengeRound({
+     ? lockedAnswerLine({ waitingForGo, waitingForResume, noteHasFocus: lockNoteHasFocus })
+     : null;
+ 
++  // WHAT A SCREEN READER IS TOLD OF THE ROUND, in one region that is on the page from the start: a region that arrives
++  // with its words already in it is not reliably read. The clock is said once, as the last ten seconds start (the graph
++  // games' useTimeAnnouncements), and not to a student who has answered.
++  const timeUpWords = !expired || answerRecorded ? '' : liveShell
++    ? (lockedLong ? 'Time is up. Still counting everyone’s answers — this can take up to a minute. Keep this screen open.' : 'Time is up! The results are coming.')
++    : 'Time is up. Wait for your teacher to start the next round.';
++  const resultWords = !result ? '' : result.isCorrect ? 'Correct!' : `${Number(result.scorePercent) || 0}% credit`;
++  const pointsWords = !result ? '' : perRoundScoring
++    // A championship strategy ranks the round first; the points above
++    // are round performance, and placement points arrive at round close.
++    ? `+${Number(result.pointsAwarded) || 0} round points · ${(Number(result.totalScore) || 0).toLocaleString()} championship points so far`
++    // Their own points only: no rank while the class is still
++    // answering (their place comes with the round's results).
++    : `+${Number(result.pointsAwarded) || 0} points · Total ${(Number(result.totalScore) || 0).toLocaleString()}`;
++  const spoken = resultWords ? `${resultWords} ${pointsWords}` : timeUpWords || (urgent && !locked ? '10 seconds left' : '');
++
+   return (
+     <div style={{ display: 'grid', gap: 14 }}>
++      <p role="status" data-mm-round-spoken="" className="mm-visually-hidden">{spoken}</p>
+       {/* The start lights' styles (grandPrixTheme.js): this round is also a
+           teacher's dry run, which has no student page around it. */}
+       <style>{GP_RACE_CSS}</style>
+@@ -633,7 +650,7 @@ export function ChallengeRound({
+                 type="button"
+                 data-mm-read-aloud="1"
+                 onClick={() => speakAloud(promptText)}
+-                style={{ minHeight: 44, padding: '6px 14px', borderRadius: 999, border: '1px solid rgba(255,255,255,.45)', background: 'rgba(0,0,0,.2)', color: '#fff', fontWeight: 900, cursor: 'pointer' }}
++                style={{ '--mm-focus': '#fff', minHeight: 44, padding: '6px 14px', borderRadius: 999, border: '1px solid rgba(255,255,255,.45)', background: 'rgba(0,0,0,.2)', color: '#fff', fontWeight: 900, cursor: 'pointer' }}
+               >
+                 <span aria-hidden="true">🔊 </span>Read aloud
+               </button>
+@@ -766,13 +783,11 @@ export function ChallengeRound({
+       {submitError && <div role="alert" style={{ padding: 11, borderRadius: 9, background: '#4a3708', color: '#ffe9a8', border: '1px solid #f9ab00' }}>{submitError}</div>}
+       {pending && !result && <button type="button" onClick={retryPending}>Retry locked answer</button>}
+       {!result && !pending && (answeredOnServer || alreadyRecorded) && <div aria-live="polite" style={{ padding: 12, borderRadius: 9, background: 'rgba(10,16,52,.88)', border: '1px solid rgba(53,227,255,.35)', color: '#dbe4ff', fontWeight: 900 }}>{liveShell ? 'Your answer for this round is recorded. The results show when the round ends.' : 'Your answer for this round is recorded. Wait for your teacher to start the next round.'}</div>}
+-      {expired && !answerRecorded && <div aria-live="polite" style={{ padding: 15, borderRadius: 11, background: 'rgba(255,255,255,.08)', color: '#eef1f6', border: '1px solid rgba(255,255,255,.16)', fontWeight: 900 }}>{liveShell
+-        ? (lockedLong ? 'Time is up. Still counting everyone’s answers — this can take up to a minute. Keep this screen open.' : 'Time is up! The results are coming.')
+-        : 'Time is up. Wait for your teacher to start the next round.'}</div>}
++      {timeUpWords && <div ref={takeLostFocus} tabIndex={-1} style={{ padding: 15, borderRadius: 11, background: 'rgba(255,255,255,.08)', color: '#eef1f6', border: '1px solid rgba(255,255,255,.16)', fontWeight: 900 }}>{timeUpWords}</div>}
+       {liveShell && result && !expired && <div aria-live="polite" data-mm-finished-early="1" style={{ padding: 12, borderRadius: 9, background: 'rgba(10,16,52,.88)', border: '1px solid rgba(53,227,255,.35)', color: '#dbe4ff', fontWeight: 900 }}>Round complete for you — waiting for the others. The results show when the round ends.</div>}
+       {result && (
+-        <section aria-live="polite" style={{ padding: 16, borderRadius: 12, background: result.isCorrect ? 'var(--mm-success-bg)' : 'var(--mm-warning-soft)', color: result.isCorrect ? 'var(--mm-success-text)' : 'var(--mm-warning-text)', textAlign: 'left' }}>
+-          <div style={{ fontSize: 'calc(22 * var(--mm-px))', fontWeight: 1000 }}>{result.isCorrect ? 'Correct!' : `${Number(result.scorePercent) || 0}% credit`}</div>
++        <section style={{ padding: 16, borderRadius: 12, background: result.isCorrect ? 'var(--mm-success-bg)' : 'var(--mm-warning-soft)', color: result.isCorrect ? 'var(--mm-success-text)' : 'var(--mm-warning-text)', textAlign: 'left' }}>
++          <div style={{ fontSize: 'calc(22 * var(--mm-px))', fontWeight: 1000 }}>{resultWords}</div>
+           {result.comebackBonus > 0 && (
+             <div style={{ marginTop: 4, fontSize: 'calc(15 * var(--mm-px))', fontWeight: 900 }}>
+               Comeback! You missed the last one and got this one. +{result.comebackBonus}
+@@ -783,15 +798,7 @@ export function ChallengeRound({
+               Second chance — you got points back on this one. +{result.recoveryPoints}
+             </div>
+           )}
+-          <div style={{ marginTop: 5, fontWeight: 800 }}>
+-            {perRoundScoring
+-              // A championship strategy ranks the round first; the points above
+-              // are round performance, and placement points arrive at round close.
+-              ? `+${Number(result.pointsAwarded) || 0} round points · ${(Number(result.totalScore) || 0).toLocaleString()} championship points so far`
+-              // Their own points only: no rank while the class is still
+-              // answering (their place comes with the round's results).
+-              : `+${Number(result.pointsAwarded) || 0} points · Total ${(Number(result.totalScore) || 0).toLocaleString()}`}
+-          </div>
++          <div style={{ marginTop: 5, fontWeight: 800 }}>{pointsWords}</div>
+           {!result.secondChance && (result.speedBonus > 0 || result.streakBonus > 0) && <div style={{ marginTop: 4, fontSize: 'calc(13 * var(--mm-px))' }}>Accuracy base {Number(result.basePoints) || 0} · Speed +{Number(result.speedBonus) || 0} · Streak +{Number(result.streakBonus) || 0}</div>}
+         </section>
+       )}
+diff --git a/src/components/liveChallenge/challengeShellCss.js b/src/components/liveChallenge/challengeShellCss.js
+index f703b86ec8922727a437ffbcbe945d76dc3740fe..ba6eb81d458c2ff23efb4ba692d7064fb584d476 100644
+--- a/src/components/liveChallenge/challengeShellCss.js
++++ b/src/components/liveChallenge/challengeShellCss.js
+@@ -33,7 +33,8 @@ export const SHELL_CSS = `
+   }
+ }
+ .mm-shell-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+-.mm-shell-pulse { animation: mmShellPulse 1.4s ease-in-out infinite; }
++/* Three beats and still: nothing on the page could stop it (WCAG 2.2.2). */
++.mm-shell-pulse { animation: mmShellPulse 1.4s ease-in-out 3; }
+ @keyframes mmShellCountPop { from { transform: scale(.55); opacity: .2; } to { transform: scale(1); opacity: 1; } }
+ @keyframes mmShellBump { 0% { background: rgba(253,214,99,.55); } 100% { background: transparent; } }
+ @keyframes mmShellFall { to { transform: translateY(105vh) rotate(540deg); opacity: .85; } }
+diff --git a/src/components/staar/StaarShell.jsx b/src/components/staar/StaarShell.jsx
+index 3edc18decb78fdd182348622d454883d3187397c..751149abc21f28aa985fde5afdacedeb75f2c9c8 100644
+--- a/src/components/staar/StaarShell.jsx
++++ b/src/components/staar/StaarShell.jsx
+@@ -463,6 +463,11 @@ export default function StaarShell({
+     const button = shell?.querySelector('.staar-tool[data-staar-tool="calculator"]:not([disabled])') || shell?.querySelector('[data-staar-tool="toolsMenu"]');
+     button?.focus({ preventScroll: true });
+   };
++  // The reference sheet closes the same way.
++  const focusReferencesButton = () => {
++    const shell = shellRef.current;
++    (shell?.querySelector('.staar-tool[data-staar-tool="references"]') || shell?.querySelector('[data-staar-tool="toolsMenu"]'))?.focus({ preventScroll: true });
++  };
+   const toolButton = (tool) => (
+     <button
+       key={tool.id}
+@@ -670,7 +675,7 @@ export default function StaarShell({
+         />
+       ) : null}
+       {panel === 'references' ? (
+-        <FloatingPanel title="References" label={STAAR_ALGEBRA1_REFERENCE_SHEET.title} phone={phone} onClose={() => setPanel(null)}>
++        <FloatingPanel title="References" label={STAAR_ALGEBRA1_REFERENCE_SHEET.title} phone={phone} onClose={() => { focusReferencesButton(); setPanel(null); }}>
+           <h3 className="staar-sheet-title">{STAAR_ALGEBRA1_REFERENCE_SHEET.title}</h3>
+           <ReferenceSheetContent sheet={STAAR_ALGEBRA1_REFERENCE_SHEET} />
+         </FloatingPanel>
+diff --git a/src/components/student/MathToolMobileLayout.css b/src/components/student/MathToolMobileLayout.css
+index 77c00524d2b1b75cf39c9c9618dcc6cf5ff6fb19..0cd7dda4cda11a36dc6702098690b3a730a5de34 100644
+--- a/src/components/student/MathToolMobileLayout.css
++++ b/src/components/student/MathToolMobileLayout.css
+@@ -920,6 +920,10 @@
+     display: none !important;
+   }
+ 
++  .mathmaster-assignment-name-heard {
++    display: block;
++  }
++
+   .mathmaster-assignment-screen .mathmaster-narrow-support-tools {
+     display: block;
+   }
+diff --git a/src/components/student/MyMathPathTopicBrowser.jsx b/src/components/student/MyMathPathTopicBrowser.jsx
+index 5500db2f73a3133c3f2535a2fd2a8214f2b7529f..f22ae93d5c4cae96d4e4098cdadc21280a7e9a20 100644
+--- a/src/components/student/MyMathPathTopicBrowser.jsx
++++ b/src/components/student/MyMathPathTopicBrowser.jsx
+@@ -50,7 +50,8 @@ function TopicSkill({ skill, grouping, onChooseSkill, disabled }) {
+     <li data-topic-skill={skill.skillId} data-path-state={skill.pathState} style={{ listStyle: 'none', padding: '12px 14px', borderTop: '1px solid var(--mm-border-soft)' }}>
+       <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+         <div style={{ flex: '1 1 240px', minWidth: 0 }}>
+-          <div style={{ fontSize: 'calc(15 * var(--mm-px))', fontWeight: 850, color: 'var(--mm-text-strong)', lineHeight: 1.35 }}>{skill.title}</div>
++          {/* A heading under its topic's (level 3), so a screen reader can go from skill to skill (WCAG 1.3.1). */}
++          <h4 style={{ margin: 0, fontSize: 'calc(15 * var(--mm-px))', fontWeight: 850, color: 'var(--mm-text-strong)', lineHeight: 1.35 }}>{skill.title}</h4>
+           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
+             {/* Two different facts, two chips: how the evidence stands (the
+                 shared mastery rule's word) and whether the Path is open. */}
+diff --git a/src/components/student/PathSessionPlayer.jsx b/src/components/student/PathSessionPlayer.jsx
+index b6b59bb1a9245ce10e32a0423e609f84244c745b..1766c67e6ff78253d96bd4502e79bf431951117c 100644
+--- a/src/components/student/PathSessionPlayer.jsx
++++ b/src/components/student/PathSessionPlayer.jsx
+@@ -764,7 +764,9 @@ export const PathSessionPlayer = ({
+             ref={feedbackRef}
+             tabIndex={-1}
+             aria-live="polite"
+-            style={{ marginTop: 16, padding: '12px 14px', borderRadius: 9, fontSize: 'calc(14.5 * var(--mm-px))', lineHeight: 1.6, ...feedbackTone }}
++            // Room for "Check my answer", which sticks to the bottom of the window over this: 48px of button, 10 below it
++            // and 18 above. Without it the button hid the result of the try it asked for.
++            style={{ marginTop: 16, scrollMarginBottom: 76, padding: '12px 14px', borderRadius: 9, fontSize: 'calc(14.5 * var(--mm-px))', lineHeight: 1.6, ...feedbackTone }}
+           >
+             <MathText>
+               {lastFeedback?.message
+diff --git a/src/components/student/PathSupportBar.jsx b/src/components/student/PathSupportBar.jsx
+index fd621a4a6c7f2d71b60737ceb32e098139ddeffa..379f763751306d28d9170dbb118fe0b9a96155b9 100644
+--- a/src/components/student/PathSupportBar.jsx
++++ b/src/components/student/PathSupportBar.jsx
+@@ -47,9 +47,14 @@ export const supportPresentationStyle = (active = []) => {
+     style.lineHeight = 1.7;
+   }
+   if (on.has(SUPPORT.HIGH_CONTRAST)) {
+-    style.background = '#000';
+-    style.color = '#fff';
+-    style.borderColor = '#fff';
++    // The theme's strongest words and edges, as the assignment's high contrast
++    // has. The card used to be black with white words while the boxes inside
++    // it stayed the theme's own, so the letters on the choices were white on
++    // white (WCAG 1.4.3). Set on the names those boxes read, each one follows.
++    style.background = 'var(--mm-surface)';
++    style.color = 'var(--mm-text-strong)';
++    style.borderColor = 'var(--mm-text-strong)';
++    for (const name of ['--mm-text', '--mm-text-muted', '--mm-border', '--mm-tint-border', '--mm-primary-border', '--mm-control-border']) style[name] = 'var(--mm-text-strong)';
+   }
+   return style;
+ };
+diff --git a/src/index.css b/src/index.css
+index 50fc460a4f877e4cd1cd752b6bccf914ce9d8e95..0572a1ab4ce2e8245d405994ea2f5647f638b0e3 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -144,7 +144,14 @@ code {
+   color: var(--mm-input-text);
+   -webkit-text-fill-color: var(--mm-input-text);
+   background-color: var(--mm-input-bg);
+-  border-color: var(--mm-border);
++  border-color: var(--mm-control-border);
++}
++
++/* The same edge where a box carries a faint one of its own in a style attribute, which outweighs the rule above: a box's
++   edge is what marks it (WCAG 1.4.11). An edge that means something (a wrong answer's red) names another colour and
++   keeps it. */
++#root :is(input, select, textarea):is([style*='var(--mm-border)'], [style*='var(--mm-border-strong)'], [style*='var(--mm-tint-border)'], [style*='var(--mm-primary-border)']) {
++  border-color: var(--mm-control-border) !important;
+ }
+ 
+ #root input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color'])::placeholder,
+@@ -197,7 +204,7 @@ math-field {
+   --text-highlight-background-color: transparent;
+   color: var(--mm-input-text);
+   background: var(--mm-input-bg);
+-  border-color: var(--mm-border);
++  border-color: var(--mm-control-border);
+ }
+ 
+ /* A MATH BOX'S PLACEHOLDER ("Type your answer", an example) IS READABLE (AX17).
+@@ -265,10 +272,18 @@ html[data-mm-pinch-zoomed="true"] * {
+ }
+ 
+ math-field:focus-within {
+-  outline: 3px solid color-mix(in srgb, var(--mm-focus) 35%, transparent);
++  outline: 3px solid var(--mm-focus);
+   outline-offset: 2px;
+ }
+ 
++/* A math answer box and its keys button stand in a box that cuts off whatever
++   leaves it (MathInput.jsx, so that a long answer never widens the page), and a
++   ring drawn outside them was cut on every side but one. Theirs is drawn
++   inside the edge (WCAG 2.4.7). */
++:is(#root, body) .mathmaster-math-input-row > :is(math-field, button):is(:focus-within, :focus-visible) {
++  outline-offset: -5px !important;
++}
++
+ #root :is(input, select, textarea, button, math-field):focus-visible {
+   outline: 3px solid var(--mm-focus);
+   outline-offset: 2px;
+@@ -337,7 +352,7 @@ body :is(
+   background: var(--mm-input-bg) !important;
+   color: var(--mm-input-text) !important;
+   -webkit-text-fill-color: var(--mm-input-text) !important;
+-  border-color: var(--mm-border) !important;
++  border-color: var(--mm-control-border) !important;
+ }
+ :root[data-theme='dark'] .mathmaster-question-stage :is(table, thead, tbody, tr, th, td) {
+   background: var(--mm-surface) !important;
+@@ -544,6 +559,14 @@ body :is(
+ .mm-assignment-card__open::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+ .mm-assignment-card__above,
+ .mm-assignment-card :is(a, button, summary, select, input):not(.mm-assignment-card__open) { position: relative; z-index: 1; }
++/* The Warm-Up banner stays at the top as the page scrolls only where that leaves the page room: not in a short window
++   (a laptop at 200% zoom), nor on a phone with large browser text, where it took most of the screen (WCAG 1.4.4). An em
++   here is the browser's own text size. */
++@media (max-height: 30em) {
++  .mathmaster-warmup-banner { position: static !important; }
++}
++/* The assignment's name, heard only: where its header is not drawn (App.css, MathToolMobileLayout.css). */
++.mathmaster-assignment-name-heard { display: none; }
+ /* Read by screen readers, never drawn (the screen-change announcement, NAV-3). */
+ .mm-visually-hidden {
+   position: absolute !important;
+diff --git a/src/platform/supports/workedExample/yourTurnFocus.js b/src/platform/supports/workedExample/yourTurnFocus.js
+index 761245108a534408f7e17fc5f4930299974a00b4..2c6d2dab4714991f306dd9d4bee1a5e01caa3c48 100644
+--- a/src/platform/supports/workedExample/yourTurnFocus.js
++++ b/src/platform/supports/workedExample/yourTurnFocus.js
+@@ -7,7 +7,10 @@
+  *   1. the first answer control of the question, where it takes a cursor;
+  *   2. else the next empty answer field (a part-by-part question on its
+  *      "Review all parts" screen, or one whose first control is read-only);
+- *   3. else the Hint control, which brought the example and is always a
++ *   3. else the heading of the work (`data-work-heading`, or the tool's own title): Graph a line and
++ *      Step by step have nothing to type in, and one Tab from the heading is
++ *      their first control;
++ *   4. else the Hint control, which brought the example and is always a
+  *      button (the Work View Help drawer's copy of the panel lands here too,
+  *      when the work behind the drawer takes no cursor).
+  *
+@@ -17,7 +20,7 @@ import { answerControlAcceptsFocus, focusFirstAnswerControl, nextEmptyAnswerFiel
+ 
+ const within = (root, element) => Boolean(root && element && element !== root && typeof root.contains === 'function' && root.contains(element));
+ 
+-/** Returns where focus went: 'answer', 'empty-field', 'hint-control' or null. */
++/** Returns where focus went: 'answer', 'empty-field', 'work-heading', 'hint-control' or null. */
+ export const focusAfterYourTurn = (root, {
+   doc = typeof document !== 'undefined' ? document : null,
+   focusFirst = focusFirstAnswerControl,
+@@ -31,6 +34,12 @@ export const focusAfterYourTurn = (root, {
+     empty.focus({ preventScroll: false });
+     if (!doc || doc.activeElement === empty) return 'empty-field';
+   }
++  const heading = root.querySelector?.('[data-work-heading]') || root.querySelector?.('.mathmaster-tool-shell-header h2');
++  if (heading && typeof heading.focus === 'function') {
++    heading.tabIndex = -1;
++    heading.focus({ preventScroll: false });
++    if (!doc || doc.activeElement === heading) return 'work-heading';
++  }
+   const hint = root.querySelector?.('[data-hint-control]') || doc?.querySelector?.('[data-hint-control]') || null;
+   if (hint && typeof hint.focus === 'function') {
+     hint.focus({ preventScroll: false });
+diff --git a/src/platform/workflow/WorkflowRunner.jsx b/src/platform/workflow/WorkflowRunner.jsx
+index 8fb4416e00f16b1be25c3f8fa9de48d7c6916040..ba2068868c6d726cf2ee303505f19678c3690cd8 100644
+--- a/src/platform/workflow/WorkflowRunner.jsx
++++ b/src/platform/workflow/WorkflowRunner.jsx
+@@ -1275,6 +1275,14 @@ export default function WorkflowRunner({
+     if (!stageNavigationRequestedRef.current) return;
+     stageNavigationRequestedRef.current = false;
+     bringActiveStageIntoView(focusRootRef.current);
++    // On the last step "Next step" goes dead under the keyboard (and "Previous step" on the first): it goes to the
++    // step's heading, above the work, instead of to nowhere. A button that still works keeps it.
++    const at = document.activeElement;
++    if (at && at !== document.body && !at.matches(':disabled')) return;
++    const heading = focusRootRef.current?.querySelector('.workflow-focus__workspace-heading h4');
++    if (!heading) return;
++    heading.tabIndex = -1;
++    heading.focus({ preventScroll: true });
+   }, [activeStageIndex]);
+   // In Work View: whether the step has the height to be bounded, and how tall
+   // its plane may be, as the step is laid out (stepRoom.js, WorkViewShell.css).
+diff --git a/src/theme/tokens.css b/src/theme/tokens.css
+index 9d17e04c05b4bb209aca03cc53b3fc4ad65d1cca..7f1b024b1f6211e692e451cd940be9eef5803968 100644
+--- a/src/theme/tokens.css
++++ b/src/theme/tokens.css
+@@ -75,7 +75,7 @@
+   --mm-border-soft: #e8eaed;
+   --mm-border: #dadce0;
+   --mm-border-strong: #9aa0a6;
+-  --mm-control-border: #dadce0;
++  --mm-control-border: #80868b;
+   --mm-divider: #e5e7eb;
+ 
+   /* ----- Primary / selection ----- */
+diff --git a/tests/browser/accessibilityFixes/cases/box-edges.mjs b/tests/browser/accessibilityFixes/cases/box-edges.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..73faa7ccbe0132f7593e7c067e6124357d8bdffe
+--- /dev/null
++++ b/tests/browser/accessibilityFixes/cases/box-edges.mjs
+@@ -0,0 +1,23 @@
++/* The edge that marks a text box or a list, computed from the painted colours, light and dark. */
++const both = async (read) => { const [light, dark] = [await read('light'), await read('dark')]; return [light, dark]; };
++
++export default [
++  {
++    id: 'F2', wcag: '1.4.11', says: 'the edge of every text box and list is 3:1 or more',
++    run: async (kit) => {
++      const edges = (page) => page.locator('#root :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]), select, textarea):visible').evaluateAll((boxes) => boxes.map((box) => [box.getAttribute('aria-label') || box.labels?.[0]?.innerText.split('\n')[0] || box.placeholder || box.type, window.a11y.edge(box)]));
++      const read = await both((theme) => kit.withPage({ theme }, async (page) => {
++        await page.goto(kit.appUrl('&signedOut=1'));
++        await page.locator('input[name="studentId"]').waitFor({ timeout: 60_000 });
++        const found = await edges(page);
++        await kit.openScene(page, 'student-assignments');
++        found.push(...await edges(page));
++        await kit.openScene(page, 'teacher-gradebook', 'table');
++        found.push(...await edges(page));
++        return found;
++      }));
++      const worst = read.map((found) => [...found].sort((a, b) => a[1] - b[1])[0]);
++      return [read.every((found) => found.length > 2) && worst.every(([, ratio]) => ratio >= 3), `light: ${read[0].length} boxes, the faintest ${worst[0][1]}:1 ("${worst[0][0]}"); dark: ${read[1].length}, ${worst[1][1]}:1 ("${worst[1][0]}")`];
++    },
++  },
++];
+diff --git a/tests/browser/accessibilityFixes/cases/contrast.mjs b/tests/browser/accessibilityFixes/cases/contrast.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..861bbe875f1fc6dc0ef56eae42526158be52a380
+--- /dev/null
++++ b/tests/browser/accessibilityFixes/cases/contrast.mjs
+@@ -0,0 +1,62 @@
++/* What a person has to see to use a box or read a result, computed from the painted colours, light and dark. */
++/* eslint-disable no-undef */
++const both = async (read) => { const [light, dark] = [await read('light'), await read('dark')]; return [light, dark]; };
++const openAnswerBox = async (kit, page, theme) => {
++  await page.goto(`${kit.origins.audit}/tests/browser/studentUxPlatform.html?q=ux-simple&run=a11y`);
++  const box = page.locator('[data-question-id="ux-simple"] math-field').first();
++  await box.waitFor({ timeout: 120_000 });
++  // The app sets this from the person's theme; this page has no app around it.
++  if (theme === 'dark') await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
++  await page.waitForTimeout(1500);
++  await box.focus();
++  return box;
++};
++
++export default [
++  {
++    id: 'F1', wcag: '1.4.11, 2.4.7', says: 'the math answer box and its keys button have a whole keyboard ring of 3:1 or more',
++    run: async (kit) => {
++      const read = async (theme) => kit.withPage({ theme }, async (page) => {
++        const box = await openAnswerBox(kit, page, theme);
++        await page.keyboard.type('1');
++        await page.waitForTimeout(300);
++        // The ring, and how many of its four sides nothing above it cuts off.
++        const ringOf = () => page.evaluate(() => {
++          const element = document.activeElement;
++          const style = getComputedStyle(element);
++          const reach = parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth);
++          const own = element.getBoundingClientRect();
++          let sides = [own.top - reach, own.left - reach, -own.bottom - reach, -own.right - reach].map((edge) => [edge, true]);
++          for (let at = element.parentElement; at; at = at.parentElement) {
++            if (getComputedStyle(at).overflow === 'visible') continue;
++            const clip = at.getBoundingClientRect();
++            const edges = [clip.top, clip.left, -clip.bottom, -clip.right];
++            sides = sides.map(([edge, whole], index) => [edge, whole && edge >= edges[index] - 0.5]);
++          }
++          return [window.a11y.ring(element), sides.filter(([, whole]) => whole).length];
++        });
++        const found = [await ringOf()];
++        await box.evaluate((element) => element.parentElement.querySelector('button').focus());
++        found.push(await ringOf());
++        return found;
++      });
++      const [light, dark] = await both(read);
++      const say = ([[box, boxSides], [button, buttonSides]]) => `box ${box}:1 with ${boxSides} of 4 sides, button ${button}:1 with ${buttonSides}`;
++      return [[...light, ...dark].every(([ratio, sides]) => ratio >= 3 && sides === 4), `light: ${say(light)}; dark: ${say(dark)}`];
++    },
++  },
++  {
++    id: 'F29', wcag: '1.4.3', says: '"Not quite. You have 2 tries left." is 4.5:1 or more',
++    run: async (kit) => {
++      const [light, dark] = await both((theme) => kit.withPage({ theme }, async (page) => {
++        await openAnswerBox(kit, page, theme);
++        await page.keyboard.type('987');
++        await page.getByRole('button', { name: /^Submit/ }).first().click();
++        const line = page.locator('[role="status"]', { hasText: /^Not quite/ }).first();
++        await line.waitFor({ timeout: 15_000 });
++        return line.evaluate((element) => window.a11y.words(element));
++      }));
++      return [light >= 4.5 && dark >= 4.5, `${light}:1 light, ${dark}:1 dark`];
++    },
++  },
++];
+diff --git a/tests/browser/accessibilityFixes/cases/focus-after.mjs b/tests/browser/accessibilityFixes/cases/focus-after.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6c372848d4a35af85a569829f569a5d12945ec56
+--- /dev/null
++++ b/tests/browser/accessibilityFixes/cases/focus-after.mjs
+@@ -0,0 +1,64 @@
++/* Something closes or ends: the keyboard goes to what came next, never to nowhere. */
++const STAAR = 'as=student&studentId=910004&questions=staar&server=1';
++
++export default [
++  {
++    id: 'F13', wcag: '2.4.3', says: 'a submitted secure test puts the keyboard on "Test submitted"',
++    run: (kit) => kit.withPage({}, async (page) => {
++      await kit.openScene(page, 'secure-exam', 'question');
++      for (const name of [/Review/, /Submit test/i, /Submit test|Yes/i]) {
++        if (await page.locator('[data-secure-finished]').count()) break;
++        const button = page.getByRole('button', { name }).last();
++        await button.waitFor({ timeout: 10_000 });
++        await button.focus();
++        await page.keyboard.press('Enter');
++        await page.waitForTimeout(600);
++      }
++      await page.locator('[data-secure-finished]').waitFor({ timeout: 20_000 });
++      await page.waitForTimeout(500);
++      const focus = await kit.focused(page);
++      return [/^h1 /.test(focus), `focus on ${focus}`];
++    }),
++  },
++  {
++    id: 'F25', wcag: '2.4.3', says: 'closing the STAAR view\'s References puts the keyboard back on its button',
++    run: (kit) => kit.withPage({}, async (page) => {
++      await page.goto(`${kit.origins.app}/tests/browser/teacherWorkflow/index.html?${STAAR}&reset=1`);
++      await page.waitForTimeout(2000);
++      await page.goto(`${kit.origins.app}/assignments/a-today/practice/1?${STAAR}`);
++      const button = page.locator('[data-staar-shell] [data-staar-tool="references"]');
++      await button.waitFor({ timeout: 120_000 });
++      const read = [];
++      for (const close of ['Escape', 'Enter']) {
++        await button.focus();
++        await page.keyboard.press('Enter');
++        const sheet = page.locator('[data-staar-floating]');
++        await sheet.waitFor();
++        if (close === 'Enter') await sheet.getByRole('button', { name: 'Close References' }).focus();
++        await page.keyboard.press(close);
++        await sheet.waitFor({ state: 'detached' });
++        await page.waitForTimeout(200);
++        read.push(await kit.focused(page));
++      }
++      return [read.every((focus) => /References/.test(focus)), `after Escape: ${read[0]}; after ✕: ${read[1]}`];
++    }),
++  },
++  {
++    id: 'G1', wcag: '2.4.3', says: '"Next step" puts the keyboard on the new step\'s heading where the button itself goes dead',
++    run: (kit) => kit.withPage({}, async (page) => {
++      await page.goto(`${kit.origins.audit}/tests/browser/stepAlgebraFirstOperand.html?scene=enter`);
++      const box = page.locator('.workflow-focus__stage-shell--active math-field').first();
++      await box.waitFor({ timeout: 120_000 });
++      await page.waitForTimeout(1200);
++      await box.focus();
++      await page.keyboard.type('5x=35');
++      await page.waitForTimeout(600);
++      const next = page.getByRole('button', { name: /Next step/ });
++      await next.focus();
++      await page.keyboard.press('Enter');
++      await page.waitForTimeout(700);
++      const [focus, dead, heading] = [await kit.focused(page), await next.isDisabled(), (await page.locator('.workflow-focus__workspace-heading h4').first().innerText()).trim()];
++      return [dead && heading.startsWith('Step 2') && focus === `h4 "${heading}"`, `on "${heading}", the button is ${dead ? 'dead' : 'live'}; focus on ${focus}`];
++    }),
++  },
++];
+diff --git a/tests/browser/accessibilityFixes/cases/live-challenge.mjs b/tests/browser/accessibilityFixes/cases/live-challenge.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..46788f840d5be36cc22f2294bf9e504a007790d9
+--- /dev/null
++++ b/tests/browser/accessibilityFixes/cases/live-challenge.mjs
+@@ -0,0 +1,64 @@
++/* A Live Challenge on a student's screen: its clock and its end are said, the keyboard has a place, nothing pulses on. */
++/* eslint-disable no-undef */
++const ROOM = 'liveChallengeRooms/a11y-room';
++
++export default [
++  {
++    id: 'F10', wcag: '4.1.3', says: 'the last ten seconds and the end of the time are said, and the keyboard goes to the words',
++    run: (kit) => kit.withPage({}, async (page) => {
++      await kit.openScene(page, 'live-challenge', 'round');
++      await kit.listen(page);
++      await page.locator('[role="radio"]').first().focus();
++      await page.evaluate((room) => {
++        const startsAt = Date.now() - 2000;
++        window.__mmHarnessStore.update(room, { startsAt, roundStartedAt: startsAt, endsAt: startsAt + 15_000, roundEndsAt: startsAt + 15_000 });
++      }, ROOM);
++      await page.getByText(/^Time is up/).first().waitFor({ timeout: 30_000 });
++      await page.waitForTimeout(700);
++      const [heard, focus] = [await kit.heard(page), await kit.focused(page)];
++      return [heard.filter((words) => words === '10 seconds left').length === 1 && heard.some((words) => words.startsWith('Time is up')) && focus.includes('Time is up'), `heard ${heard.length ? `"${heard.join('", "')}"` : 'nothing'}; focus on ${focus}`];
++    }),
++  },
++  {
++    id: 'F11', wcag: '2.2.2', says: 'the dot beside "players in" is still within five seconds',
++    run: (kit) => kit.withPage({ motion: 'no-preference' }, async (page) => {
++      await kit.openScene(page, 'live-challenge', 'lobby');
++      const beats = await page.locator('.mm-shell-pulse').first().evaluate((dot) => { const style = getComputedStyle(dot); return parseFloat(style.animationDuration) * (style.animationIterationCount === 'infinite' ? Infinity : Number(style.animationIterationCount)); });
++      await page.waitForTimeout(5000);
++      const moving = await page.locator('.mm-shell-pulse').first().evaluate((dot) => dot.getAnimations().some((animation) => animation.playState === 'running'));
++      return [beats > 0 && beats <= 5 && !moving, `it beats for ${beats} s and is ${moving ? 'still moving' : 'still'} after 5`];
++    }),
++  },
++  {
++    id: 'F12', wcag: '1.4.11', says: '"Read aloud" on the round\'s banner has a keyboard ring of 3:1 or more',
++    run: async (kit) => {
++      const read = async (theme) => kit.withPage({ theme }, async (page) => {
++        await kit.openScene(page, 'live-challenge', 'round'); // a student whose plan grants text-to-speech
++        const button = page.locator('[data-mm-read-aloud]');
++        await button.waitFor({ timeout: 30_000 });
++        await page.keyboard.press('Tab');
++        await button.focus();
++        // The banner is a gradient: its three stops, and the ring against the lightest and the darkest of them.
++        return button.evaluate((element) => {
++          const ring = getComputedStyle(element).outlineColor;
++          const banner = getComputedStyle(element.closest('section')).backgroundImage.match(/rgba?\([^)]*\)/g);
++          return Math.min(...banner.map((colour) => window.a11y.ratio(ring, colour)));
++        });
++      });
++      const [light, dark] = [await read('light'), await read('dark')];
++      return [light >= 3 && dark >= 3, `${light}:1 light, ${dark}:1 dark, at the banner's nearest colour`];
++    },
++  },
++  {
++    id: 'F24', wcag: '4.1.3', says: 'the end of the game is read: the keyboard goes to "Challenge complete"',
++    run: (kit) => kit.withPage({}, async (page) => {
++      await kit.openScene(page, 'live-challenge', 'round');
++      await page.locator('[role="radio"]').first().focus();
++      await page.evaluate((room) => window.__mmHarnessStore.update(room, { status: 'finished', phase: 'finished', finishedAt: Date.now() }), ROOM);
++      await page.locator('[data-mm-student-final]').waitFor({ timeout: 30_000 });
++      await page.waitForTimeout(700);
++      const focus = await kit.focused(page);
++      return [/^h2 "Challenge complete/i.test(focus), `focus on ${focus}`];
++    }),
++  },
++];
+diff --git a/tests/browser/accessibilityFixes/cases/main-heading.mjs b/tests/browser/accessibilityFixes/cases/main-heading.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..3168811f98abc39b4bc71cd024c57516f5a28d3a
+--- /dev/null
++++ b/tests/browser/accessibilityFixes/cases/main-heading.mjs
+@@ -0,0 +1,20 @@
++/* An open assignment has one main heading for a screen reader, in every window its header is or is not drawn in. */
++const WINDOWS = [[1366, 768], [683, 384], [546, 307], [390, 844], [844, 390]];
++
++export default [{
++  id: 'G3', wcag: '1.3.1, 2.4.6', says: 'an open assignment has one main heading, its own name, on a laptop, at 200% and 250% zoom and on a phone held either way',
++  run: async (kit) => {
++    const read = [];
++    for (const [width, height] of WINDOWS) {
++      read.push(await kit.withPage({ width, height }, async (page) => {
++        await page.goto(kit.appUrl('&as=student&studentId=910002'));
++        await page.getByRole('button', { name: /Continue|Resume/ }).first().click();
++        await page.locator('.mathmaster-assignment-screen').waitFor();
++        await page.waitForTimeout(1500);
++        const mains = (await kit.tree(page)).filter((node) => node.role === 'heading' && node.level === 1).map((node) => node.name);
++        return { window: `${width} by ${height}`, mains };
++      }));
++    }
++    return [read.every(({ mains }) => mains.length === 1 && /Lesson 3/.test(mains[0])), read.map(({ window: size, mains }) => `${size}: ${mains.join(' + ') || 'none'}`).join('; ')];
++  },
++}];
+diff --git a/tests/browser/accessibilityFixes/cases/math-path.mjs b/tests/browser/accessibilityFixes/cases/math-path.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..de330501ba69e5616bc5fdf2e1fc529a097bb5e5
+--- /dev/null
++++ b/tests/browser/accessibilityFixes/cases/math-path.mjs
+@@ -0,0 +1,51 @@
++/* My Math Path: the result of a try is where the student can see it, and each skill is a heading. */
++const KEYS = { ' ': 'Space' };
++
++export default [
++  {
++    id: 'F3', wcag: '3.3.1', says: '"Not yet. Try again." is clear of the button at the heights of a school Chromebook',
++    run: ({ withPage, origins }) => withPage({ height: 620 }, async (page) => {
++      const read = async (height) => {
++        await page.setViewportSize({ width: 1366, height });
++        await page.goto(`${origins.audit}/tests/browser/accessibilityFixesPath.html`);
++        // The question's own tools arrive a moment after it and push it down; a student has read it by then.
++        await page.waitForLoadState('networkidle');
++        await page.waitForTimeout(500);
++        await page.locator('[role="radio"], input[type="radio"]').first().focus();
++        await page.keyboard.press(KEYS[' ']);
++        await page.getByRole('button', { name: 'Check my answer' }).focus();
++        await page.keyboard.press('Enter');
++        const result = page.locator('[aria-live]', { hasText: 'Not yet. Try again.' });
++        await result.waitFor({ timeout: 10_000 });
++        await page.waitForTimeout(300);
++        return result.evaluate((element) => {
++          /* eslint-disable no-undef */
++          const box = element.getBoundingClientRect();
++          const button = [...document.querySelectorAll('button')].find((entry) => /Check my answer/.test(entry.innerText)).getBoundingClientRect();
++          const hidden = Math.max(0, Math.min(box.bottom, button.bottom) - Math.max(box.top, button.top), box.bottom - innerHeight);
++          /* eslint-enable no-undef */
++          return Math.round((100 * hidden) / box.height);
++        });
++      };
++      const heights = [560, 600, 633, 681, 768];
++      const covered = [];
++      for (const height of heights) covered.push(await read(height));
++      return [covered.every((part) => part === 0), heights.map((height, index) => `${covered[index]}% hidden at ${height}`).join(', ')];
++    }),
++  },
++  {
++    id: 'F20', wcag: '1.3.1', says: 'every skill on My Math Path is a heading under its topic',
++    run: ({ withPage, origins, tree }) => withPage({}, async (page) => {
++      await page.goto(`${origins.audit}/tests/browser/pathTopicBrowser.html`);
++      await page.waitForFunction(() => typeof window.__mmTopicScene === 'function'); // eslint-disable-line no-undef
++      await page.evaluate(() => window.__mmTopicScene('pathMap')); // eslint-disable-line no-undef
++      await page.getByRole('button', { name: 'Browse all topics' }).click();
++      const shown = page.locator('[data-topic-skill]:visible');
++      await shown.first().waitFor();
++      const count = await shown.count();
++      const headings = (await tree(page)).filter((node) => node.role === 'heading');
++      const skills = headings.filter((node) => node.level === 4);
++      return [count > 0 && skills.length === count, `${count} skills shown, ${skills.length} level-4 headings (the first: "${skills[0]?.name || 'none'}")`];
++    }),
++  },
++];
+diff --git a/tests/browser/accessibilityFixes/cases/path-high-contrast.mjs b/tests/browser/accessibilityFixes/cases/path-high-contrast.mjs
+index 43513cacce29dfbbd877224eb36523bd4c51bd14..877f24955aeb29bbebbf3128d0b462e48fc5cd4a 100644
+--- a/tests/browser/accessibilityFixes/cases/path-high-contrast.mjs
++++ b/tests/browser/accessibilityFixes/cases/path-high-contrast.mjs
+@@ -28,4 +28,11 @@ export default [
+       return [Object.values(found).every((letters) => letters.length === 4 && letters[0][1] >= 4.5), say(found)];
+     },
+   },
++  {
++    id: 'F38', wcag: '1.4.3', says: 'with "High contrast", every word on the question is 7:1 or more',
++    run: async (kit) => {
++      const found = await both(kit, '?support=highContrast');
++      return [Object.values(found).every((words) => words.length >= 8 && words[0][1] >= 7), say(found)];
++    },
++  },
+ ];
+diff --git a/tests/browser/accessibilityFixes/cases/question-chooser.mjs b/tests/browser/accessibilityFixes/cases/question-chooser.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..2eeea144a73ced21cc1d5c5f6524c5a19a5266d1
+--- /dev/null
++++ b/tests/browser/accessibilityFixes/cases/question-chooser.mjs
+@@ -0,0 +1,57 @@
++/* "Choose a question": the arrows look, Enter goes, and a mouse still goes at once. */
++// The question on the screen, as the numbered buttons above it say.
++const current = (page) => page.locator('.mathmaster-question-number.is-current').first().evaluate((element) => element.textContent.trim());
++const moved = (page, from) => page.waitForFunction((before) => document.querySelector('.mathmaster-question-number.is-current')?.textContent.trim() !== before, from, { timeout: 5_000 }); // eslint-disable-line no-undef
++const openQuestion = async (kit, page) => { await kit.openScene(page, 'student-assignments', 'completed-section'); };
++
++export default [
++  {
++    id: 'F5', wcag: '3.2.2', says: 'arrow keys move through "Choose a question" without leaving it, and Enter opens the question chosen',
++    run: (kit) => kit.withPage({}, async (page) => {
++      await openQuestion(kit, page);
++      const chooser = page.getByLabel('Choose a question');
++      const from = await current(page);
++      await chooser.focus();
++      const names = [];
++      for (const key of ['ArrowDown', 'ArrowUp', 'ArrowDown']) {
++        await page.keyboard.press(key);
++        await page.waitForTimeout(700);
++        names.push(await chooser.evaluate((element) => element.selectedOptions[0].textContent));
++      }
++      const [held, stayed] = [await kit.focused(page), await current(page) === from];
++      const shown = await page.getByText('Press Enter to go').isVisible();
++      const node = (await kit.tree(page)).find((entry) => entry.name === 'Choose a question');
++      await page.keyboard.press('Enter');
++      await moved(page, from);
++      const ok = held.startsWith('select') && stayed && shown && names[0] !== names[1] && names[0] === names[2] && /press Enter/.test(node.description);
++      return [ok, `after three arrows focus is on ${held}, the page ${stayed ? 'stayed' : 'moved'}, the list read ${names.join(' then ')}; Enter went from question ${from} to ${await current(page)}; told "${node.description}"`];
++    }),
++  },
++  {
++    id: 'F5-leave', wcag: '3.2.1', says: 'leaving the list without Enter leaves the student where they were',
++    run: (kit) => kit.withPage({}, async (page) => {
++      await openQuestion(kit, page);
++      const chooser = page.getByLabel('Choose a question');
++      const read = () => chooser.evaluate((element) => element.selectedOptions[0].textContent);
++      const before = [await read(), await current(page)];
++      await chooser.focus();
++      await page.keyboard.press('ArrowDown');
++      await page.keyboard.press('Tab');
++      await page.waitForTimeout(700);
++      const after = [await read(), await current(page)];
++      return [before.join() === after.join(), `${before.join(', question ')} before; ${after.join(', question ')} after`];
++    }),
++  },
++  {
++    id: 'F5-mouse', wcag: '3.2.2', says: 'a choice made in the open list still goes at once',
++    run: (kit) => kit.withPage({}, async (page) => {
++      await openQuestion(kit, page);
++      const chooser = page.getByLabel('Choose a question');
++      const from = await current(page);
++      await chooser.dispatchEvent('pointerdown');
++      await chooser.selectOption({ index: await chooser.evaluate((element) => element.selectedIndex + 1) });
++      await moved(page, from);
++      return [true, 'the page went to the question chosen'];
++    }),
++  },
++];
+diff --git a/tests/browser/accessibilityFixes/cases/warmup-banner.mjs b/tests/browser/accessibilityFixes/cases/warmup-banner.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..0998da845f6f73c52649dce6b0c366fbd7415a4c
+--- /dev/null
++++ b/tests/browser/accessibilityFixes/cases/warmup-banner.mjs
+@@ -0,0 +1,39 @@
++/* The "Warm-Up active" banner keeps its place at the top of the window only where it leaves the page room to be read and pressed. */
++const WINDOWS = [
++  // [name, width, height, browser text, accommodations, stays at the top]
++  ['a laptop', 1366, 768, 1, [], true],
++  ['a phone', 360, 740, 1, [], true],
++  ['a phone, 200% text', 360, 740, 2, [], false],
++  ['a phone, 200% text and larger text', 360, 740, 2, ['large-text'], false],
++  ['a laptop at 200% zoom', 683, 384, 1, [], false],
++];
++
++export default [{
++  id: 'G4', wcag: '1.4.4', says: 'while a Warm-Up is open, its banner never stays over more than a third of the window as the page scrolls',
++  run: async (kit) => {
++    const read = [];
++    for (const [name, width, height, scale, accommodations, stays] of WINDOWS) {
++      read.push(await kit.withPage({ width, height }, async (page) => {
++        const session = await page.context().newCDPSession(page);
++        await session.send('Page.setFontSizes', { fontSizes: { standard: 16 * scale, fixed: 13 * scale } });
++        await page.goto(kit.appUrl('&as=student&studentId=910005&p3StartMin=3'));
++        const banner = page.locator('.mathmaster-warmup-banner');
++        await page.getByText('Do this next').first().waitFor({ timeout: 60_000 });
++        await page.waitForTimeout(800);
++        // Nothing done yet: a student who has finished the Warm-Up has no banner.
++        await page.evaluate((list) => window.__mmHarnessStore.update('grades/910005', { gradesByAssignment: {}, profile: { inclusionStatus: false, accommodations: list, modifications: [], translationLanguage: null } }), accommodations);
++        await page.waitForTimeout(800);
++        // Home says it in a card; the other places carry the banner.
++        // Pressed from the page itself: on a phone with large text the Warm-Up's notice can lie over it.
++        await page.evaluate(() => [...document.querySelectorAll('a, button')].find((place) => place.offsetParent && /^\W*Assignments\b/.test(place.innerText)).click());
++        await banner.waitFor({ timeout: 15_000 });
++        await page.waitForTimeout(900);
++        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
++        await page.waitForTimeout(300);
++        const over = await banner.evaluate((node) => { const box = node.getBoundingClientRect(); return Math.round(Math.max(0, Math.min(box.bottom, window.innerHeight) - Math.max(0, box.top))); });
++        return { name, over, height, fine: stays ? over > 0 && over <= height / 3 : over <= height / 3 };
++      }));
++    }
++    return [read.every(({ fine }) => fine), read.map(({ name, over, height }) => `${name}: ${over} of ${height} px`).join('; ')];
++  },
++}];
+diff --git a/tests/browser/accessibilityFixes/cases/your-turn.mjs b/tests/browser/accessibilityFixes/cases/your-turn.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..fab01b23c3982af37757cdb68f70e7ac33543f49
+--- /dev/null
++++ b/tests/browser/accessibilityFixes/cases/your-turn.mjs
+@@ -0,0 +1,40 @@
++/* "Your turn" after a worked example, by keyboard, on work with nothing to type in: the heading of the work, and one Tab to its first control. */
++const WORK = [['Graph a line', 'plane'], ['Step by step', 'replay']];
++
++export default [
++  {
++    id: 'F40', wcag: '2.4.3', says: 'when a worked example closes on Graph a line and on Step by step, the keyboard is on the heading of the work, and Tab goes into the work',
++    run: async (kit) => {
++      const read = [];
++      for (const [name, question] of WORK) {
++        read.push(await kit.withPage({}, async (page) => {
++          await page.goto(`${kit.origins.audit}/tests/browser/feedbackTeaches.html?q=${question}&role=classwork&run=${Date.now()}`);
++          const player = page.locator('[data-worked-example-player]').first();
++          await player.waitFor({ timeout: 20_000 });
++          const yourTurn = page.locator('[data-example-your-turn]');
++          for (let slide = 0; slide < 40 && !(await yourTurn.count()); slide += 1) {
++            await player.locator('button', { hasText: /^Next/ }).first().focus();
++            await page.keyboard.press('Enter');
++            await page.waitForTimeout(120);
++          }
++          await yourTurn.focus();
++          await page.keyboard.press('Enter');
++          await player.waitFor({ state: 'detached' });
++          await page.waitForTimeout(500);
++          const at = () => page.evaluate(() => {
++            const has = document.activeElement;
++            const box = has.getBoundingClientRect();
++            return {
++              heading: has.matches('h1, h2, h3, h4, [role="heading"]'), work: Boolean(has.closest('.mathmaster-question-tool-workspace')),
++              seen: box.top >= 0 && box.bottom <= window.innerHeight,
++            };
++          });
++          const landed = { name, first: await kit.focused(page), ...(await at()) };
++          await page.keyboard.press('Tab');
++          return { ...landed, next: await kit.focused(page), nextInWork: (await at()).work };
++        }));
++      }
++      return [read.every(({ heading, work, seen, nextInWork }) => heading && work && seen && nextInWork), read.map(({ name, first, next }) => `${name}: ${first}, then Tab: ${next}`).join('; ')];
++    },
++  },
++];
+diff --git a/tests/browser/accessibilityFixes/cases/zoom.mjs b/tests/browser/accessibilityFixes/cases/zoom.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..3333d8fcd7b50422db9441e23b8ccf4a7af24122
+--- /dev/null
++++ b/tests/browser/accessibilityFixes/cases/zoom.mjs
+@@ -0,0 +1,17 @@
++/* A school laptop's window at 200% and 250% zoom. */
++export default [
++  {
++    id: 'F6', wcag: '1.4.4', says: '"More" is a whole word above a question at 200% and 250%',
++    run: (kit) => kit.withPage({}, async (page) => {
++      await kit.openScene(page, 'student-assignments', 'completed-section');
++      const read = [];
++      for (const [zoom, width, height] of [['200%', 683, 384], ['250%', 546, 307]]) {
++        await page.setViewportSize({ width, height });
++        await page.waitForTimeout(700);
++        const [has, needs] = await page.locator('.mathmaster-assignment-status-chip.is-more').evaluate((chip) => [chip.clientWidth, chip.scrollWidth]);
++        read.push({ zoom, has, needs });
++      }
++      return [read.every(({ has, needs }) => has > 0 && needs <= has), read.map(({ zoom, has, needs }) => `at ${zoom} it has ${has} px and needs ${needs}`).join('; ')];
++    }),
++  },
++];
+diff --git a/tests/platform/workedExamplePlayer.test.mjs b/tests/platform/workedExamplePlayer.test.mjs
+index 1c05ccf80daaf6dab80d5243e362e2c65a346aa3..f973bc018b24ac7671317270a6fe1635ccf4d64d 100644
+--- a/tests/platform/workedExamplePlayer.test.mjs
++++ b/tests/platform/workedExamplePlayer.test.mjs
+@@ -348,6 +348,12 @@ test('"Your turn" puts focus where the student can act: the answer, the next emp
+   assert.equal(run({ focusFirst: () => false, nextEmpty: () => null, acceptsFocus: () => true }), 'hint-control');
+   assert.equal(doc.activeElement, hint);
+   assert.equal(run({ focusFirst: () => false, nextEmpty: () => empty, acceptsFocus: () => false }), 'hint-control');
++  // Work with nothing to type in (Graph a line, Step by step): its heading, before the Hint control.
++  const heading = element('heading');
++  const drawn = { contains: () => false, querySelector: (selector) => ({ '[data-work-heading]': heading, '[data-hint-control]': hint })[selector] || null };
++  assert.equal(focusAfterYourTurn(drawn, { doc, focusFirst: () => false, nextEmpty: () => null }), 'work-heading');
++  assert.equal(doc.activeElement, heading);
++  assert.equal(heading.tabIndex, -1, 'reached by the hand-over only, never a Tab stop');
+   // The Work View Help drawer's copy: the Hint control is found in the page when the work has none.
+   const bare = { contains: () => false, querySelector: () => null };
+   assert.equal(focusAfterYourTurn(bare, { doc: { activeElement: null, querySelector: (selector) => (selector === '[data-hint-control]' ? hint : null) }, focusFirst: () => false, nextEmpty: () => null }), 'hint-control');
