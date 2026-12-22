@@ -32,6 +32,7 @@ check_module1.mjs
 tests/browser/artifacts/
 .playwright-mcp/
 dist-harness
+dist-demo-school
 release-reports
 
 # Written by the FIRST predeploy step of each Functions codebase

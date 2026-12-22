@@ -1,0 +1,139 @@
+#!/usr/bin/env node
+/*
+ * THE DEMO SCHOOL: the real teacher screens, with an invented teacher, school
+ * and classes, for a demo video (docs/plans/2026-12-12-demo-school.md).
+ *
+ * It is the teacher-workflow harness (tests/browser/teacherWorkflow/): the
+ * real app, with every Firebase import replaced by in-browser stand-ins. It
+ * cannot reach any Firebase project, and nothing typed in it leaves the
+ * browser. `&demo=1` (demoSchool.js) makes the school look like a school.
+ *
+ *   npm run demo:school                  the dev server (starts in seconds)
+ *   npm run demo:school -- --production  a production build, served: the
+ *                                        speed a teacher sees (takes a few
+ *                                        minutes to build)
+ *   npm run demo:school -- --new-student-view
+ *                                        the PREVIEW of the new student view:
+ *                                        the same school with the new view's
+ *                                        build switch defined on, by the
+ *                                        harness only
+ *                                        (newStudentView.vite.config.mjs;
+ *                                        src/platform/student/
+ *                                        newStudentViewSwitch.js stays
+ *                                        false). `/` is then a page of links:
+ *                                        the teacher, and two students in the
+ *                                        new view and in today's.
+ *                                        Works with --production too.
+ *
+ * All listen on port 8080, the port Google Cloud Shell's Web Preview opens,
+ * and send `/` to the demo school's page (DEMO_SCHOOL_PATH). In Cloud Shell (CLOUD_SHELL=true)
+ * they listen on every address of the Cloud Shell machine, which Web Preview
+ * needs; anywhere else, on 127.0.0.1 only. PORT=<n> and HOST=<address>
+ * change either.
+ */
+import './lib/operatorLoadGuard.mjs';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const production = process.argv.includes('--production');
+const newStudentView = process.argv.includes('--new-student-view');
+const port = Number(process.env.PORT || 8080);
+const inCloudShell = process.env.CLOUD_SHELL === 'true';
+const host = process.env.HOST || (inCloudShell ? '0.0.0.0' : '127.0.0.1');
+const HARNESS_PAGE = '/tests/browser/teacherWorkflow/index.html';
+/**
+ * The demo school, built fresh from the time it is opened, with Algebra II Period 3 at its full size and
+ * the lessons' real Systems questions (the default fixture's are shapes for tests, which a student's page
+ * says it cannot show).
+ */
+export const DEMO_SCHOOL_PATH = `${HARNESS_PAGE}?reset=1&fullClass=1&demo=1&questions=systems`;
+
+// The build stamp the app shows ("Build 1a2b3c4"), as a deployed build shows it, instead of "Build dev".
+if (!process.env.VITE_MATHMASTER_GIT_SHA) {
+  try {
+    process.env.VITE_MATHMASTER_GIT_SHA = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
+  } catch {
+    // Not a git checkout: the app says "Build dev", and nothing else changes.
+  }
+}
+
+// The front door: the demo school itself, or the preview's page of links (docs/preview/README.md).
+const frontPage = newStudentView ? (await import('./lib/demoSchoolPreviewPage.mjs')).previewPageHtml(HARNESS_PAGE) : null;
+const isRoot = (url) => url === '/' || String(url || '').startsWith('/?');
+const sendToDemo = (response) => {
+  if (frontPage) {
+    response.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+    response.end(frontPage);
+    return;
+  }
+  response.writeHead(302, { location: DEMO_SCHOOL_PATH });
+  response.end();
+};
+
+const announce = () => {
+  console.log('');
+  console.log('The demo school is running. Nothing here reaches a real MathMaster project.');
+  if (inCloudShell) {
+    console.log(`In Cloud Shell: click Web Preview (the eye icon, top right), then "Preview on port ${port}".`);
+  } else {
+    console.log(`Open: http://127.0.0.1:${port}${newStudentView ? '/' : DEMO_SCHOOL_PATH}`);
+  }
+  if (newStudentView) {
+    console.log('It opens a page of links: the teacher, and two students in the new student view and in today\'s view.');
+    console.log('(Stop with Ctrl+C.)\n');
+    return;
+  }
+  console.log(`(Opening ${production ? 'it' : 'the address'} again starts the school fresh. Stop with Ctrl+C.)`);
+  console.log('');
+};
+
+const { build, createServer } = await import('vite');
+
+if (!production) {
+  const server = await createServer({
+    configFile: path.join(root, newStudentView
+      ? 'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs'
+      : 'tests/browser/teacherWorkflow/vite.config.mjs'),
+    server: { host, port, strictPort: true, allowedHosts: ['.cloudshell.dev', 'localhost', '127.0.0.1'] },
+    plugins: [{
+      name: 'demo-school-front-door',
+      configureServer(devServer) {
+        devServer.middlewares.use((request, response, next) => (isRoot(request.url) ? sendToDemo(response) : next()));
+      },
+    }],
+  });
+  await server.listen();
+  announce();
+} else {
+  const outDir = path.join(root, 'dist-demo-school');
+  process.env.OUT_DIR = outDir;
+  console.log('Building the demo school the way production is built (a few minutes)…');
+  await build({
+    configFile: path.join(root, 'tests/browser/teacherWorkflow/vite.production.config.mjs'),
+    logLevel: 'warn',
+    // As newStudentView.vite.config.mjs defines it for the dev server.
+    ...(newStudentView ? { define: { 'globalThis.__NEW_STUDENT_VIEW__': 'true' } } : {}),
+  });
+  const TYPES = {
+    '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.html': 'text/html',
+    '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff',
+    '.ttf': 'font/ttf', '.png': 'image/png', '.ico': 'image/x-icon', '.mp3': 'audio/mpeg', '.wav': 'audio/wav',
+  };
+  const page = path.join(outDir, HARNESS_PAGE);
+  http.createServer((request, response) => {
+    if (isRoot(request.url)) {
+      sendToDemo(response);
+      return;
+    }
+    const pathname = decodeURIComponent(String(request.url || '/').split('?')[0]);
+    let file = path.join(outDir, pathname);
+    // Anything that is not a built file is the page itself, as Firebase Hosting answers the app.
+    if (!file.startsWith(outDir) || !fs.existsSync(file) || !fs.statSync(file).isFile()) file = page;
+    response.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
+    fs.createReadStream(file).pipe(response);
+  }).listen(port, host, announce);
+}

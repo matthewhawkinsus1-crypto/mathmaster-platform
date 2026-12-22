@@ -1,0 +1,118 @@
+/*
+ * DRIVES THE NEW STUDENT VIEW PREVIEW AND TAKES ITS PICTURES (docs/preview/).
+ *
+ *   npm run demo:school -- --new-student-view      (in one terminal)
+ *   node scripts/preview-new-student-view-drive.mjs [--shots=docs/preview]
+ *
+ * As the two students the preview's front page links to, at the school
+ * Chromebook's width (1366 x 768, no touch) and a phone's: Home, Assignments,
+ * a question, and the calculator; then a student solves 4x + 7 = 31 and the
+ * teacher's screens show it. It fails when a page shows an error, scrolls
+ * sideways, misses the new view's frame, or asks anything of a machine other
+ * than the demo school's own server.
+ */
+import './lib/operatorLoadGuard.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { PREVIEW_STUDENTS, studentQuery, teacherQuery } from './lib/demoSchoolPreviewPage.mjs';
+import { balancedMove, cancelFactor, cancelTerm, settle, simplifySide } from '../tests/browser/stepAlgebraDriver.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:8080';
+const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html`;
+const shots = path.resolve(root, process.argv.find((entry) => entry.startsWith('--shots='))?.slice(8) || 'docs/preview');
+fs.mkdirSync(shots, { recursive: true });
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+
+const SIZES = [['laptop', { viewport: { width: 1366, height: 768 } }], ['phone', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }]];
+const failures = [];
+const outside = new Set();
+const newSession = async (options) => {
+  const context = await browser.newContext({ timezoneId: 'America/Chicago', deviceScaleFactor: 2, ...options });
+  context.on('request', (request) => { if (!request.url().startsWith(ORIGIN) && !/^(data|blob):/.test(request.url())) outside.add(request.url()); });
+  return context;
+};
+const open = async (context, query, ready) => {
+  const page = await context.newPage();
+  page.problems = [];
+  page.setDefaultTimeout(15000);
+  page.on('console', (message) => { if (message.type() === 'error') page.problems.push(message.text().slice(0, 200)); });
+  page.on('pageerror', (error) => page.problems.push(String(error).slice(0, 200)));
+  await page.goto(PAGE + query, { waitUntil: 'load', timeout: 180000 });
+  await page.locator(ready).first().waitFor({ timeout: 120000 });
+  await settle(page, 1500);
+  return page;
+};
+const look = async (page, name) => {
+  await page.screenshot({ path: path.join(shots, `${name}.jpg`), type: 'jpeg', quality: 80 });
+  const { sideways, text } = await page.evaluate(() => ({ sideways: document.documentElement.scrollWidth > window.innerWidth, text: document.body.innerText }));
+  if (sideways) failures.push(`${name}: the page scrolls sideways`);
+  if (/could not be displayed|Something went wrong/i.test(text)) failures.push(`${name}: the page says something could not be shown`);
+  if (page.problems.length) failures.push(`${name}: ${page.problems.splice(0).join(' | ')}`);
+  console.log(`looked at ${name}`);
+};
+const run = async (name, action) => {
+  try { await action(); } catch (error) { failures.push(`${name}: ${String(error.message).split('\n')[0].slice(0, 220)}`); }
+};
+const FRAME = '[data-student-frame-places]';
+const place = (page, label) => page.locator(`${FRAME}:visible .sv-place`).filter({ hasText: label }).first().click();
+
+const solveTheBalance = async (page) => {
+  const host = page.locator('main').first();
+  await balancedMove(page, host, 'Subtract', '7');
+  await cancelTerm(page, host, '- 7');
+  await simplifySide(page, host, 'right', '24');
+  await balancedMove(page, host, 'Divide by', '4');
+  await cancelFactor(page, host);
+  await simplifySide(page, host, 'right', '6');
+  await page.getByRole('button', { name: /^Submit — uses 1 of 3 tries/ }).first().click();
+  await page.getByText(/Answer recorded|Correct/i).first().waitFor({ timeout: 30000 });
+  await settle(page, 1000);
+};
+
+await Promise.all(SIZES.flatMap(([size, options]) => PREVIEW_STUDENTS.map((student) => run(`${student.name}, ${size}`, async () => {
+  const context = await newSession(options);
+  const who = `${size}-${student.name.split(' ')[0].toLowerCase()}`;
+  const page = await open(context, studentQuery(student.id, 'new'), `${FRAME}:visible`);
+  await look(page, `${who}-1-home`);
+  await place(page, 'Assignments');
+  await settle(page, 1200);
+  await look(page, `${who}-2-assignments`);
+  await place(page, 'Home');
+  await settle(page, 1500);
+  await page.getByRole('button', { name: student.id === '910029' ? 'Start assignment' : /^Continue$/ }).first().click();
+  await page.getByRole('button', { name: /^Calculator/ }).first().waitFor({ timeout: 25000 });
+  await settle(page, 1200);
+  await look(page, `${who}-3-question`);
+  const calculator = page.getByRole('button', { name: /^Calculator/ }).first();
+  await calculator.click();
+  await settle(page, 1200);
+  await look(page, `${who}-4-calculator`);
+  if (size === 'laptop' && student.id === '910029') {
+    await calculator.click();
+    await settle(page, 500);
+    await solveTheBalance(page);
+    await look(page, `${who}-5-solved`);
+    const teacher = await open(context, teacherQuery(), 'nav');
+    await teacher.locator('nav button, aside button').filter({ hasText: /^\W*Students\s*$/ }).first().click();
+    await teacher.getByPlaceholder('Search student or class').fill('Hale');
+    await teacher.getByRole('button', { name: 'Hale, Devon' }).first().click();
+    await teacher.locator('aside[aria-label^="Learning profile for"] li', { hasText: 'Two-Step Equations on the Balance' }).getByRole('button', { name: 'Work' }).click();
+    await teacher.locator('article', { hasText: 'Question 2' }).getByText('Correct ✓').first().waitFor();
+    await look(teacher, 'laptop-teacher-sees-devon');
+    const today = await open(context, studentQuery(student.id, 'classic'), 'main');
+    if (await today.locator(FRAME).count()) failures.push('today\'s view: the new view\'s frame is drawn');
+    await look(today, `${who}-6-home-in-todays-view`);
+  }
+  await context.close();
+}))));
+
+await browser.close();
+if (outside.size) failures.push(`asked something of another machine: ${[...outside].join(', ')}`);
+if (failures.length) {
+  console.error(`The preview has problems:\n  ${failures.join('\n  ')}`);
+  process.exit(1);
+}
+console.log('The preview works, and asked nothing of any other machine.');
