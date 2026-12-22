@@ -221,6 +221,71 @@ Added 2026-12-22 16:38 UTC. Main `53cb8403c`, emulators, browsers on Central tim
 
 **Not done:** one real student at a time, laptop size only. "Build Assignment in MathMaster" (outside AI) was not pressed.
 
+## For the Recovery build lane
+
+Added 2026-12-22 18:10 UTC, at the lead's request: findings 27, 28, 29 and 30. Seen on main `d542afea7`; every line below was checked again on `origin/main` on 22 December. The owner's yes to turning in saved Recovery answers is Q196, as told by the lead. I have not seen its exact words, so take the rule from the lead and not from here.
+
+### Getting there on the emulators
+
+1. **Setup.** Auth, Firestore, Functions and Storage emulators with the real rules and functions; the app on Vite with `src/firebase.js` and `src/firebaseApp.js` swapped (`tests/browser/emulator/swapModules.mjs`), and `VITE_MATHMASTER_EXECUTION_MODE=firebaseProduction`. **Run the browser on Central time** (`TZ=America/Chicago`). On UTC the server's bell times and the screen's disagree by six hours.
+2. **People.** One class, Period 3, one teacher, three students (Ada, Ben, Cy). Bell times for Period 3 from a few minutes ago to about 80 minutes ahead.
+3. **Lesson.** Plan (or Assignments), upload `teacher-import-jsons/algebra1-module4/T1_L4_Rewriting_Square_Roots.json`, tick the class, "Create & Assign". 19 questions: Warm-Up 3, Classwork 7, Practice 6, exit ticket 3. The exit ticket is stored at positions 16, 17 and 18 and shown to the teacher as Questions 17, 18 and 19.
+4. **Exit ticket.** Teacher's Home, DOL, "Open now". Ada answers all three wrong (type 5). Ben does not open it. Teacher: "Close now".
+5. **Unlock.** Student's Home, "Second chances", "Practice for Exit ticket Recovery". Eight right answers in a row unlock it.
+6. **Recovery.** "Start Exit ticket Recovery". Each answer is saved with the button "Submit, your only try"; the whole is turned in with "Submit Exit ticket Recovery (3/3 saved)".
+7. **Deadline.** Teacher, the lesson's "Dates & Classes": set "Regular due" and "Final late due" a few minutes ahead. The final late date is also when Recovery ends.
+
+### The grades I followed
+
+| Moment | Ada, exit ticket | Ada, lesson | Ben, exit ticket | Ben, lesson |
+|---|---|---|---|---|
+| Exit ticket closed | 0% (0 of 3) | 0% | not attempted | none |
+| Ada's Recovery turned in, 2 of 3 right | original 0, Recovery 67, **final 67** | 7% | | |
+| "Grant Full Credit" on Question 17 | original 33, final 67 | 7% | | |
+| ... and on Question 18 | original 67, final 67, "Original kept" | 7% | | |
+| ... and on Question 19 | original 100, **final 100** | 11% | | |
+| Ben, 3 late Practice questions right | | | not attempted | 11% (Practice 36%) |
+| Final deadline passed, Ben 1 of 3 saved | 100 | 11% | "Original Missing", Recovery none, final none | 11%, "GRADED" |
+
+These were right, by the rule of that day. **27, 28 and 30 must not change any of them.**
+
+### 27. Question rows after a Recovery
+
+- **Screen:** Grading, Gradebook, choose the lesson, "Details" on Ada, the question cards at the bottom.
+- **Shown:** "67% credit" on each of Questions 17, 18 and 19; after "Grant Full Credit" on 17, "Teacher assigned · 67%".
+- **Stored:** `grades/910001`, `gradesByAssignment[lesson]` 16, 17, 18: `status: "expired"`, `partialCredit: 0`, one attempt each, unchanged by the Recovery. The Recovery is in `sectionRecoveryByAssignment[lesson].dol` (`status: "completed"`). The teacher's credits are apart, in `teacherGradeOverridesByAssignment`.
+- **Lines:** the cards, `src/app/teacher/gradebookTabView.jsx:246`, read `projectedAssignmentTrackerFor` (`canonicalGradeProjection.js:78`), which goes through `sectionRecoveryGrades.js:25` to `applySectionRecoveriesToTracker` (`functions/shared/sectionRecoveryProjection.mjs:133`).
+- **Take care:** that shared projection also makes the section and lesson grade, and the server uses it for Google Classroom. Change what the cards read, not the projection. "Inspect Response" on the same question already shows the true 0%.
+
+### 28. "Has not started" after finishing
+
+- **Screens:** Home, Live Class tiles. In the new teacher view also Home's "need you" and "not started" boxes, and the Live room (finding 45).
+- **Steps:** Ada answers at least one question, then opens her Grades or Home page. Look at the teacher's Home.
+- **Shown:** "Not started", "No assignment open", "Has not started", "No activity recorded for this assignment." The gradebook says "3/19 ANSWERED".
+- **Stored:** her answers, as above. Only her live presence has no lesson in it.
+- **Lines:** `src/livePresence.js:147` and `:242` to `:248` (no lesson open becomes "not started"); the words, `src/platform/teacher/liveCoaching.js:57` to `:61`; the new view's boxes, `src/platform/teacher/nextView/homeModel.js:99` to `:106`. There, once 5 minutes of class have passed, a "not started" student moves to "need you", so the "not started" box says 0.
+- **Take care:** `livePresence.js` is on the teacher's first load. Home keeps a light roster on purpose; I did not check whether it already holds the saved answers this needs.
+
+### 29. A Recovery when time runs out
+
+- **Screen:** the student's Recovery page.
+- **Steps:** Ben unlocks and starts it, saves one right answer, and stays on the page until the final late time passes.
+- **Shown before:** no closing time. The card on Home, before starting, does say "Open until Tue, Dec 22, 4:01 PM".
+- **Shown 45 seconds after:** no change: "Submit Exit ticket Recovery (1/3 saved)", "Answer saved to your MathMaster account — you can change it until you submit." I did not press Submit then. After a reload: "Closed", "The final submission date passed before this Recovery was submitted, so your original score stands."
+- **Teacher:** "Closed — not submitted by the final submission date (original stands)", "Original Missing", "Recovery —", "Final —".
+- **Stored:** I did not read Ben's record. The page said the answer was saved to the account.
+- **Lines:** state after the deadline, `functions/shared/sectionRecoveryEligibility.mjs:222` to `:225`; the server's refusal, `functions/shared/sectionRecoveryActions.mjs:250`; the page's handling of it, `src/components/student/SectionRecoveryRunner.jsx:446` and `:740`; the button `:932`; the "saved" line `:147`; the closed message, `src/platform/recovery/studentRecoveryModel.js:62`. The exit ticket's own words for the same moment: `src/platform/assessment/dolCloseCopy.js:47`.
+- **Questions the rule must answer:** do unanswered questions count as wrong; what of a student whose original is missing, like Ben; what of a held Recovery; and does it apply to Recoveries that closed before the change?
+
+### 30. The gradebook after the final deadline
+
+- **Screen:** Grading, Gradebook, the lesson, after the final late time.
+- **Shown:** "IN PROGRESS 2", "Nobody has finished yet.", and under Ben's 11%: "3 of 19 answered, 100% correct on those. The 16 unanswered questions are missing evidence, not wrong evidence."
+- **Elsewhere at the same moment:** the student reads "GRADED" and "the grade above can no longer change"; Grade Export says "8 finalized grades".
+- **Stored:** Ben has 3 answers. The lesson grade counts the other 16 as zero.
+- **Lines:** `src/platform/teacher/gradeEvidence.js:270`; `src/components/teacher/GradebookAssignmentBar.jsx:82` and `:130`; the state, `src/platform/teacher/assignmentProgress.js:53`.
+- **Take care:** the sentence is true while the lesson is open. It needs the final deadline, which I did not check is passed to it. Students with their own extension have a later one.
+
 ## Polish notes
 
 Raised only; nothing here is being fixed. "Finding" means a row in the tables above has the detail.
@@ -266,6 +331,7 @@ Each is its own file, not applied. Both change what today's teachers see. Exit c
 - Tree on `c874fbe1d`: `36e587c9c688a17053873b64423c2c2f91854151`. There: journeys 0 (26 of 26 in one run), build 0, budget 0, build:firebase 0, platform shards 0, 0, 0, 0, ledger 0, lint 0. Journey L red under both mutations.
 - Tree on `d542afea7`: `0700617bfad1de9c87c2f377b40f9cc6b06c6435`. There: ledger 0, lint 0, build 0, budget 0, build:firebase 0, six related test files 0 (79 of 79). The full suite and the journeys were not run again on this main.
 - First load: 0 bytes added on all three paths.
+- **READY on the lead's board, waiting only for the owner's yes.** The lead's full gates passed (22,079 of 22,081, as told by the lead).
 - **The lead's audit: TAKE, once the owner says yes** (26 of 26 journeys in one run, before and after). The audit had not seen a save go through, because the harness cannot rebuild this lesson's review. It was shown on the emulators in the sixth pass.
 - Do not use the first version (`629bbb7`) or the second (`8c2a434`): each made platform tests fail. No test was changed to pass.
 
@@ -277,6 +343,7 @@ Each is its own file, not applied. Both change what today's teachers see. Exit c
 ### `slice-patches/open-administration-form-f.patch` (finding 3), the one to use
 
 - **The lead's audit: TAKE, no change.**
+- **To be cut again, not yet:** the integrator asked for the class bar's sentence (`ClassContextBar.jsx:226`) to be brought into line in this patch, on the main the lead will send once 1c is merged.
 - sha256 `68965c9adcaf3044ca0159fe7366a5f092359e5eb94f62d06b81591dac5cce1d`. The owner's yes to its words is Q170, as told by the lead. 4 hunks, all box a.
 - On main `53cb8403c`, on top of assign-to-class: tree `6d1575b7d5c35de5566c3009ebc094ca119fb23f`. Journeys 0 (28 of 28 in one run); build, budget, build:firebase 0; ledger 0; lint 0; platform shards 0, **1, then 0**, 0, 0.
 - Shard 2 failed once because two of my own emulator files were in that folder (`deploymentVouches.test.mjs`). With them moved out the whole shard passes, 5,697 of 5,697.
