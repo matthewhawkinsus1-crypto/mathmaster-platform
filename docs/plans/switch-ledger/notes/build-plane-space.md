@@ -51,3 +51,9 @@ Every hunk of this lane is box **b**: behind that switch, or a new file that onl
 - `planeSpaceMath.mjs` reads a question's planes named A, B, C (the form Firestore can store) as well as listed; `PlaneSpace.jsx` and its CSS gain the teacher's note; the loader's sample question uses the named form. All behind the switched loader.
 - Off is proved two ways: `tests/platform/planeSpaceTeacherSideOff.test.mjs` (a lesson with the block compiles, stores and passes Pre-Flight exactly as the same lesson without it), and the two-build comparison (783 files, no difference from main).
 - Recorded against PLANE-SPACE-4-FIT's last commit.
+
+## PLANE-SPACE-6-SERVER: the blank rule on the declaration
+
+- `functions/shared/serverGrading/declarations/planeSpace.mjs` gains the `blank` rule and the few lines that read a question's opening planes. The declaration is still built on first use and called only inside the switched registration, so an off build drops all of it. Checked again by the two-build comparison.
+- The rest of the patch is tests (the emulator suites and `tests/tools/planeSpaceBlank.test.mjs`).
+- Recorded against PLANE-SPACE-5-TEACHER's tree. The lesson commits that sit between them on the branch change no file under `src/` or `functions/`.
