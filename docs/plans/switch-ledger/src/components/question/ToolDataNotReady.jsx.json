@@ -1,0 +1,3 @@
+[
+{"key":"8c55c2b532dfbd12","at":"+1,78 (added)","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples on (off as shipped), a student whose tool question lacks its numbers reads \"This question is not ready\" and no tool is mounted. Off, or unread, the tool opens as before; a question with its numbers reads no setting. Tests: tests/platform/toolSampleNeverGraded.test.mjs. The same file holds the teacher's \"Example only\" label, a fix that is always on."}
+]

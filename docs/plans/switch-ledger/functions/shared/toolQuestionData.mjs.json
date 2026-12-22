@@ -1,0 +1,3 @@
+[
+{"key":"6753fc19c231434c","at":"+1,298 (added)","box":"d","what":"TOOL-SAMPLE-NEVER-GRADED: the list of the data each tool reads. Read by the authoring checks (a fix, always on) and, only with settings/serverGrading.refuseToolSamples on, by the student's screen and the server's grader. Pure. Tests: tests/platform/toolSampleNeverGraded.test.mjs."}
+]
