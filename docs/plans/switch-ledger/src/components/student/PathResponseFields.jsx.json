@@ -1,4 +1,0 @@
-[
-{"key":"3df0bc70e7d3d31b","at":"+287,3","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): loads the form rule when a box that asks for one is on screen, so its notice is drawn once it is in. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
-{"key":"65b5f5a9120a85f8","at":"+10","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): loads the form rule when a box that asks for one is on screen, so its notice is drawn once it is in. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."}
-]

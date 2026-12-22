@@ -1,3 +1,0 @@
-[
-{"key":"81f80fda11c07b95","at":"+3926,4","box":"b","what":"The new student view's one statement in App (slice 1b, the lead's ruling A with V2): `if (globalThis.__NEW_STUDENT_VIEW__) renderStudentIdentityShell.routes = { navigateStudent, openStudentOriginLevel, studentDashboardMode, assignmentResultRoute, activeTestCycleOrigin }`, straight after createStudentShellViews. NEW_STUDENT_VIEW is false: the build drops the statement whole, so the whole build is byte for byte main's (two exact builds, diff -r). tests/platform/newStudentViewFold.test.mjs, tests/platform/newStudentViewFrameRoutes.test.mjs"}
-]

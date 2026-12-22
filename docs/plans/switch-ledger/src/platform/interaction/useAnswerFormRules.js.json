@@ -1,3 +1,0 @@
-[
-{"key":"d29347ad25a7597f","at":"+1,71 (added)","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, with the audit's items on the combined cut): the loader: the rule arrives by one dynamic import when a box that asks for a form is on screen; until then such a box holds its entry, and no part of it, nor the question, is reported right (item d); a failed load is tried again. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."}
-]
