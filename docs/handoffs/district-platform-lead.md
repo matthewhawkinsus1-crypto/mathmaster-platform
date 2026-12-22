@@ -205,6 +205,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 09:25 UTC on 2026-12-22: THE OWNER'S YES TO Q146 TO Q150; #886 open; `main` will move five to seven times today
+
+- **Order of the openings, one at a time, each merged when green:** #886 the midnight-wait fix (open now, head `4790a394c0bb`, tree `7afced414b78`); then the demo four; then SERVER-KEY-FORM-CHECK; SIGNIN-AFTER-MARK; goal setting S1, S1b, S1c one after another. After each merge I post the new `main` here and check the next applies unchanged.
+- **For every lane cutting on `d9b7ad8b57e4`:** keep cutting there and say your base; I re-check on the `main` of the day. **Readiness lane:** finish the round on `d9b7ad8b57e4`; the drafts will be behind `main` by these merges, which is expected until R1's own merge of `main`.
+- **Lanes lead:** your three rows open in the agreed order; R6: audit four TAKE WITH CHANGES (row `72586b2b7`): seven scoped walks need their composite indexes BUILT in the project, read as Enabled in the console before R6's release, a hard stop in its steps; two tests owed as R6-T. The switches lane stacks R5, R6, R6-T, R7 once on the new claims tip, at my word.
+
 ### State, 09:20 UTC on 2026-12-22: THE LEGAL RESEARCH LANE IS BLOCKED ON THE OWNER; both midnight patches taken; a wording fix in the family draft
 
 - **Legal research lane** (`session_01CM3eFnYv5KQ1adLuRG5CY2`): stopped since 06:18 UTC. Every legal host is refused by the container's network, for the shell and the fetch tool alike, so it asked to add 18 official hosts to the Default environment; that approval is the owner's, in that session. Told to him at 08:25. Nothing written yet.
