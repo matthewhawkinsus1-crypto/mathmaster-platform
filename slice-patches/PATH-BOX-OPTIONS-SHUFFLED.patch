@@ -26,10 +26,10 @@ index 0000000000000000000000000000000000000000..85a14f993b370a68b72b78ac86fa1d7e
 +]
 diff --git a/docs/plans/switch-ledger/notes/path-box-options-shuffled.md b/docs/plans/switch-ledger/notes/path-box-options-shuffled.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..a816fe217742bb289018695e3dedac0535fd6b19
+index 0000000000000000000000000000000000000000..e0870ffdffb149103fdb03d8bce13f294d510a77
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/path-box-options-shuffled.md
-@@ -0,0 +1,48 @@
+@@ -0,0 +1,52 @@
 +# A box's own options change places: the boxes of PATH-BOX-OPTIONS-SHUFFLED
 +
 +## What was wrong
@@ -67,6 +67,10 @@ index 0000000000000000000000000000000000000000..a816fe217742bb289018695e3dedac05
 +- **1 / 2 / 0** is not in counting order: the right answer was written first.
 +- **Increasing / Decreasing / Constant**: the bank writes Increasing / Decreasing both ways round, so it relies on no order.
 +- **"All real x" last**: it is one of three answers and does not refer to the others.
++
++## How versions are counted
++
++Every version of every question in the seed files: 7,314. One of them belongs to a question that is not active, so a count of active questions gives 7,313. It has no box with its own options, so the box counts are the same either way.
 +
 +## Two counts of "first", and why they differ
 +
@@ -413,10 +417,10 @@ index 0000000000000000000000000000000000000000..2b4d24735436926d6ebf91934a8d455a
 +});
 diff --git a/tests/platform/boxOptionOrder.test.mjs b/tests/platform/boxOptionOrder.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..aa5546ed5f3ff09fcc7cf747662fe55b68b2fda0
+index 0000000000000000000000000000000000000000..2f4b07f2282d757c1ebe0a0671d28537029a3c47
 --- /dev/null
 +++ b/tests/platform/boxOptionOrder.test.mjs
-@@ -0,0 +1,222 @@
+@@ -0,0 +1,225 @@
 +// A box's own options are shown in an order drawn from the item's seed, and
 +// nothing about grading moves (functions/shared/boxOptionOrder.mjs).
 +//
@@ -599,6 +603,9 @@ index 0000000000000000000000000000000000000000..aa5546ed5f3ff09fcc7cf747662fe55b
 +    orders.add(across.join());
 +  }
 +  assert.equal(orders.size, 6, 'every order of three options is met');
++  // A question with no numbers to draw and no versions leaves instantiateQuestion by its other door.
++  const { generator, ...asWritten } = TWO_BOXES;
++  assert.ok((await issue(asWritten, 's-0')).responseFields.every((field) => field.choiceOrder?.length === 3), 'a question with nothing to draw is given an order too');
 +});
 +
 +test('the numbers and the shared options are drawn as before, the bank record is not changed, and assignments get no order', async () => {

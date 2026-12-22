@@ -5,6 +5,34 @@
 
 ## Latest, newest first
 
+### 2026-12-22 20:20 UTC: cut again on the new unit patch, with the audit's test line
+
+- **sha256:** `1a34181134cf2049fb3e1b272ff07533bc2eaf5f615b28ace1d9636d5e283c20`, replacing `9d24ef47…`.
+- **Base:** main `32a5b9bb41f4` and NUMBER-BOX-ACCEPTS-OWN-UNIT `cc0cc4d5…de17ba`, tree `aea469e54031a839af5485fd58d7a8dc12e86f71`. **Tree after:** `86b6860948251b29d72bf252ecc71b3df21a6888`. Both checked on a clean checkout.
+- **Changed since the audited cut:** one test line and one paragraph in the lane note. `mathPath.js` and `boxOptionOrder.mjs` are byte for byte the audited ones. The ledger record needed no new keys.
+
+| Ran again, on tree `86b686094` | Exit |
+| --- | --- |
+| Ledger against the unit patch, and against main | 0, 0 |
+| Lint; build; first-load budget | 0, 0, 0 |
+| First load by content, names held still: sign-in, student home, teacher home | 0 bytes each; no file changed |
+| Private grading beside the NEW unit tree: identical in all 7,314 versions | 0 |
+| Ten platform test files (this cut's, the unit patch's and those around `mathPath.js`), 88 of 88 | 0 |
+| `mutate.py`: 20 of 20 caught, the new one included; the control green | each mutant 1, the control 0 |
+
+**Not run on the new tree:** the full platform suite, the emulator suites, `release:path:verify` and `test:path-release`. On the audited tree `9b6373a08`:
+
+| Ran on tree `9b6373a08` | Exit |
+| --- | --- |
+| Lint, `release:path:verify`, `test:path-release` | 0, 0, 0 |
+| Full platform suite, shards 1 to 4 | 0, 0, 0, 0 |
+| `test:my-path-journey:emulator` | 0 |
+| `test:challenge-finish`, which holds the new emulator test | 0 |
+| `test:live-challenge-launch:emulator` | 0 |
+| `test:callable-isolation:emulator`, `test:callable-boundaries:emulator`, `test:path-choice-report:emulator` | running or waiting |
+
+The test that failed before for want of git history passes now that the history is here.
+
 ### 2026-12-22 19:45 UTC: the audit says TAKE, no change needed, on `9d24ef47…` (tree `9b6373a08`)
 
 - **What the audit's own script found:** 276 shuffle and 708 keep their order; private grading identical in every version; the option ids are the same set, so a saved answer still points at the same option; the key follows the option the author meant over 12 seeds a box; the order is stable when sent again; every exemption is right; first load 0.
