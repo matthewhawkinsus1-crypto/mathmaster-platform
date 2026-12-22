@@ -24,6 +24,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { swapModules } from '../emulator/swapModules.mjs';
 import { skipOpenedExample } from './skipOpenedExample.mjs';
+import { BROWSER_CARRIES_DISTRICT } from '../../../src/platform/district/browserCarriesDistrict.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../../..');
@@ -53,6 +54,17 @@ export default defineConfig({
       { find: /^firebase\/firestore$/, replacement: path.join(here, 'fakeFirestore.js') },
       { find: /^firebase\/functions$/, replacement: path.join(here, 'fakeFunctions.js') },
     ],
+  },
+  // The browser carries its district as the app's own build folds the switch
+  // (vite.config.js): whatever src/platform/district/browserCarriesDistrict.js
+  // ships, the harness runs. Without this the constant reads undefined, off,
+  // and a journey on a branch that ships it on would test writes no student
+  // makes. fakeAuth.js labels every account, so the writes carry the district.
+  // The role-wide lists' switch (QUERIES_ASK_BY_DISTRICT) is not defined here
+  // yet, so it reads off: on, the lists ask by district, and the fake school's
+  // records (fixture.js) carry none, so they would come back empty.
+  define: {
+    'globalThis.__BROWSER_CARRIES_DISTRICT__': JSON.stringify(BROWSER_CARRIES_DISTRICT),
   },
   optimizeDeps: { exclude: ['firebase'] },
   server: { host: '127.0.0.1', port: Number(process.env.TEACHER_HARNESS_PORT || 5188), strictPort: true },
