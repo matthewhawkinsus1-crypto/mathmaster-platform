@@ -8,13 +8,75 @@ Queue, by what an evaluator from another district meets first (the owner's order
 2. `claude/lane-grades-6-8-tools` and `claude/lane-new-courses-geometry-precalc-calculus`, in the order they arrive (the new courses' grading patches under `functions/shared` go to audit six).
 3. Fixes to today's student view.
 
-Main is `d542afea7b2f`. No patch has reached me yet, so there is no verdict on this page.
+## Verdicts
+
+Every patch below: sha256 and resulting tree match the lane's note on base `d542afea7b2f`; `switch-ledger.mjs` exits 0; lint exits 0. **My own full platform runs on patched trees are not finished**, so each verdict stands only if that run passes. Main itself: 22,081 tests, 22,079 pass, 0 fail, 2 skipped.
+
+| Patch | Verdict | What is owed |
+| --- | --- | --- |
+| Teacher guides TG-B1 | TAKE WITH CHANGES | Three lines that do not match the screen (below), corrected on the owner's page too, before the owner reads it. |
+| Teacher guides TG-B2 | TAKE | Nothing. |
+| Grades 6 to 8, patch 1 (25 questions) | TAKE WITH CHANGES | The Graphing tool's last hint must not state the slope where the prompt does not give the line. |
+| Grades 6 to 8, patch 2 (data displays, off) | TAKE WITH CHANGES | Tests that hold the picture to its numbers; the same "can it be read" check for histograms as for bar graphs. |
+| Grades 6 to 8, patch 3 (place a point, off) | TAKE | Nothing. Rebase needed: see "Together". |
+| Shapes on the plane (off) | TAKE WITH CHANGES | Mixed numbers are misread and marked wrong; a stray press moves a finished vertex; "not for assessments" is not enforced. |
+
+### Teacher guides (`TEACHER_GUIDES`, off)
+
+Ran: off build, B1 and B2 each 783 of 783 files identical to main. The lane's walk, new and classic view, all 10 guides, 0 problems; its panel check, 0 problems. My own drive: "Take me there" for all 10; the panel by keyboard at 1366 and 390; Find; the "If it does not work" lines, which the walk does not cover. All 52 pictures looked at: everything in them is made up. My own 28 new questions to the search: 26 right. The lane's tests, 19 of 19. My planted faults: 7 of 8 red.
+
+Owed in B1:
+1. `bell-times`, a short day: opening "Special bell schedule for today (optional)" shows no time boxes until "Create Today's Special Times" is pressed. The guide does not say so. The test app starts with special times already made, which hides it.
+2. `reset-pin`, "Reset PIN is grey": it is not. The button that cannot be pressed has the same colour, border, opacity and cursor as the one that can.
+3. `first-sign-in` step 5 and `reset-pin` step 5: the page has a second box, "Type your PIN again", that neither names.
+
+Not owed: removing the "Draft" mark leaves the node tests green; renaming a tab updates the words but not the pictures.
+Not run: Outlook and TEAMS themselves; the bytes with the switch on; a screen reader.
+
+### Grades 6 to 8, patch 1 (no switch; content)
+
+Ran: 25 questions, 10 changed and 15 new, both bank copies equal. My own answers through the real server grader, 6 draws of each: 1,014 on the 18 questions with answer boxes, 0 unexpected (keys, wrong options, wrong numbers, blanks, and an equation with its sides swapped, spaces, capitals, `×`, `·` or `*`). All 25 answered right by keyboard alone at 1366 light, and 6 of them at 390 dark, no sideways scroll. Grades 6 and 7 show the calculator as unavailable. Its tests, 31 of 31. My planted faults: 8 of 8 red, one of them (a wrong worked solution) only because the drafts copy differs.
+
+Build: with file-name hashes evened out, only `PathCoverageAudit` and Vite's manifest differ from main; first load within baseline.
+
+At a deploy: I rebuilt the release and got the committed identity (`course-path-v2-99d6e17fa2e52ee6`). Hosting alone gives the administrator "Deployment mismatch" with publishing off; `deploy:path-admin` gives "activation required". Read from the code, not deployed.
+
+Owed: "Stuck? Show a hint" in the Graphing tool, open before any try, ends with, for example, "slope 15 over 2 means use a run of 2 and a rise of 15". On 8.4B graph the unit rate, 7.4A graph from one pair and the grade 6 and 7 graphs, finding that rate is the question (`src/tools/graphing2/Graphing2.jsx`, `hintsForMode`). Older questions give the equation in the prompt, so it told them nothing new.
+
+Not run: wrong graphs by my own hand (the lane's test sends four for each graph question); all 25 at 390 and in dark.
+
+### Grades 6 to 8, patches 2 and 3 (off)
+
+Ran: both off builds byte for byte patch 1's. I worked out one draw of each of the 21 display questions by hand: every key right. With the switches on, 7 displays at 1366 or 390, some dark: the box plots and bars I measured back from the drawing match their numbers. Two place-a-point questions answered by keyboard alone and marked right, with visible focus. The lanes' tests, 31 and 16, pass.
+
+Owed in patch 2:
+1. Nothing tests the drawing. With the median line drawn at the lower quartile, with a whisker wrong, or with bars at half height, all 31 tests stay green, and a student reading that picture correctly would be marked wrong. A stem-and-leaf key saying "2 | 3 means 203" stays green too.
+2. A histogram with a count of 7 on a scale of 5s is accepted; the same bar graph is refused. No draft has one today.
+
+Patch 3, not owed: with every point placed, a stray click moves the last point.
+
+### Shapes on the plane (`NEW_COURSES`, off)
+
+Ran: off build 783 of 783 identical. The moves against my own formulas on 4,000 random lists, with undoing and the written rule: 0 disagreements. The lane's browser run at both sizes: pass. axe on five screens, light and dark, 1366 and 390: 0 problems. Its tests, 13 of 13. My planted faults: 10 of 12 red. The server grader is also for audit six to read.
+
+Owed:
+1. `readNumber` drops spaces, so "1 1/2" is read as 11/2 and "3 4" as 34. A scale factor of 3/2 typed "1 1/2" is marked wrong. Read it as a mixed number, or refuse it.
+2. With every vertex placed, one stray click or Enter on the grid moves vertex A, though the steps say to choose a vertex first.
+3. `supportsAssessmentMode: false` is read by nothing in the app, and the question sends the browser its moves, which are the answer in two modes. It needs a check that refuses the tool on a DOL, quiz or test before the switch is turned on, and a test.
+
+Not owed: a scale factor below 0 is refused, but no test holds it. The screen reader is told the figure's letters but not where its vertices are, so the question cannot be done without sight.
+
+### Together, on main `53cb8403c`
+
+TG-B1, TG-B2, grades 6 to 8 patch 1 and Shapes apply in that order. Grades 6 to 8 patches 2 and 3 then clash in `vite.config.js`, where each lane adds a line at the same place; patch 3 also clashed because patch 2 had not gone on. No tests run on the combined tree.
 
 ## Polish notes
 
 Raised only; none of these holds a patch unless its row says so.
 
-None yet.
+- Setup, Accounts: a "Reset PIN" that cannot be pressed looks the same as one that can (main).
+- Library, "Assign to class" with one class chosen: the teacher lands on Assignments with a small message and no form when the lesson is not that class's (main).
+- My Math Path graphs: the screen reader hears the marked point in the graph's name, then "Positions are not read out while this question can be answered" (main).
 
 ## The base I compare against
 
