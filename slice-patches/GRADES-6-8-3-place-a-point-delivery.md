@@ -5,9 +5,9 @@ For audit eight (screens) and audit ten (server). Behind `PLACE_A_POINT`, which 
 | | |
 |---|---|
 | Patch | `slice-patches/GRADES-6-8-3-place-a-point.patch` |
-| sha256 | `dc8d844583521f53a86b7b2896c76c3a8428d411f8d247aebf581b8f0e73d8a7` |
+| sha256 | `7798778fda407c89d1ff820d4979520864020832029227e91dd3c415c9a2cbce` |
 | Base | Patch 2's head, `b1174579080a` |
-| Head, tree | `6bc778f850b5`, tree `269915d36e88` |
+| Head, tree | `8dba811e14a0`, tree `a44f8d60ff90` |
 
 Patch 3 does not use patch 2's code. They are stacked because both add a line to `vite.config.js` and `pathQuestionQuality.mjs`.
 
@@ -24,6 +24,8 @@ Number Line and Intervals gets a mode where the student places named points.
 - **A half-placed answer is not complete**, so a deadline does not hand it in. A test holds this.
 - **After a reload the points come back.** A test reads the dots off the drawing, from a draft saved in Chromium and from damaged copies of it. The platform's draft sweep (`toolDraftRestoreSweep.test.mjs`) now opens this tool too, with the switch on. Audit ten found that it did not.
 - **Six questions wait in `drafts/`:** 6.2B (1), 6.2C (4) and 8.2B (1). They are in neither bank.
+
+**One test here is for patch 1.** Audit ten asked for it: where the method is withheld, the Graphing tool's snap note says only that points snap, and the tool passes that on. It is in this patch so that patches 1 and 2 stay as audited. 2 of 2 planted faults turned it red.
 
 ## With the switch off
 

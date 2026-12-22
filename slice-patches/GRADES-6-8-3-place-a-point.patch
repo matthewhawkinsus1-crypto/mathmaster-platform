@@ -1,7 +1,7 @@
 From 2d2a50d26554fc4067c17570921738d7c711f076 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:06:01 +0000
-Subject: [PATCH 1/5] Number Line and Intervals: a place-a-point mode, switched
+Subject: [PATCH 1/6] Number Line and Intervals: a place-a-point mode, switched
  off
 
 The student moves a marker with the arrow keys, the buttons or a click and
@@ -1452,7 +1452,7 @@ index 00a525d99..d9fc7f80b 100644
 From 2eee765e829577f32c00b402cb34d2e48a2aa9ca Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:06:02 +0000
-Subject: [PATCH 2/5] Switch ledger: the boxes for place a point
+Subject: [PATCH 2/6] Switch ledger: the boxes for place a point
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
 ---
@@ -1619,7 +1619,7 @@ index 000000000..a6c2db0c8
 From 42374ce94d247a3023a8f2ef9a9adac0d3914270 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:33:51 +0000
-Subject: [PATCH 3/5] Place a point: a blank key is refused, and work is
+Subject: [PATCH 3/6] Place a point: a blank key is refused, and work is
  complete only when every point is placed
 
 Number(' ') and Number([]) are 0, so a blank key passed the check and the
@@ -1682,7 +1682,7 @@ index 75d60d4c9..ef29a551e 100644
 From aad59cf9dfc4b9e7e474e36d652b4b16505173c7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:33:53 +0000
-Subject: [PATCH 4/5] Switch ledger: the box for the blank key
+Subject: [PATCH 4/6] Switch ledger: the box for the blank key
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
 ---
@@ -1702,7 +1702,7 @@ index c84501925..154749a7d 100644
 From 6bc778f850b575b94858e4a85fd5e8e91e8ecf5a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 19:08:20 +0000
-Subject: [PATCH 5/5] Place a point: the draft sweep opens the tool, and the
+Subject: [PATCH 5/6] Place a point: the draft sweep opens the tool, and the
  points come back after a reload
 
 The sweep's second server builds the tool with its switch on. A test reads
@@ -1778,3 +1778,35 @@ index ef29a551e..b47467156 100644
  test('the bank-wide key check (kGrading_pathSchoolBankSweep) builds this mode\'s work from the question', async () => {
    const { toolWorkFor } = await import('../../scripts/lib/pathBankAnswerSweep.mjs');
    const { works } = toolWorkFor('intervalNumberLine', { mode: 'placePoint', points: [{ label: 'A', value: '1.5' }] });
+
+From 8dba811e14a0935ed52507375e5271910e17582a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 19:12:34 +0000
+Subject: [PATCH 6/6] Graphing tool: a test holds the snap note where the
+ method is withheld
+
+The condition moved from the tool into snapNote, so a test now checks the
+function and the tool's call to it.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ tests/platform/gradesSixToEightFirstBatch.test.mjs | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/tests/platform/gradesSixToEightFirstBatch.test.mjs b/tests/platform/gradesSixToEightFirstBatch.test.mjs
+index 59d8a9bfc..7d2fe78ca 100644
+--- a/tests/platform/gradesSixToEightFirstBatch.test.mjs
++++ b/tests/platform/gradesSixToEightFirstBatch.test.mjs
+@@ -267,6 +267,12 @@ test('a graph drawn from a story: no hint and no direction states the line', asy
+     assert.match(words({ mode: 'slopeIntercept', line: { m: 2, b: 3 } }), /Graph y = 2x \+ 3\./);
+     assert.match(snapNote({ mode: 'slopeIntercept' }, 1), /whole numbers/);
+     assert.match(snapNote({ mode: 'slopeIntercept' }, 0.5), /nearest 0\.5/);
++    // Where the method is withheld (a DOL, a test) it says only that points snap, and the tool passes that on. The note is
++    // folded away until it is opened, so the call is read from the source.
++    for (const step of [1, 0.5]) assert.equal(snapNote({ mode: 'slopeIntercept' }, step, { methodWithheld: true }), 'Points snap to the grid as you place them.');
++    const tool = readFileSync(new URL('src/tools/graphing2/Graphing2.jsx', root), 'utf8').split('export default function Graphing2')[1];
++    assert.match(tool, /const methodWithheld = useMethodWithheld\(\);/);
++    assert.match(tool, /\bsnapNote\(questionData, snapStep, \{ methodWithheld \}\)/);
+     assert.match(hintsForMode('slopeIntercept', { m: 2, b: 3 }, {}).join(' '), /run of 1 and a rise of 2/);
+   } finally { await server.close(); }
+ });
