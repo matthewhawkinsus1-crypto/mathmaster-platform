@@ -88,13 +88,25 @@ const bytesOfVersion = (documentPath, signature, data) => {
 export const openListeners = { room: 0, standings: 0, self: 0, summary: 0, players: 0, invite: 0 };
 export const listenerTotal = () => Object.values(openListeners).reduce((sum, count) => sum + count, 0);
 
-const counted = (kind, stop) => {
+// Which listeners are open, each by its device and what it listens to, so a
+// leak can be named: when it was opened, and whether its device had already
+// been shut down at that moment (an open that landed after the page closed).
+const openListenerEntries = new Map();
+let listenerSequence = 0;
+/** Every open listener: { kind, studentId, path, openedAtMs, openedAfterShutdown }. */
+export const openListenerList = () => [...openListenerEntries.values()].map((entry) => ({ ...entry }));
+
+const countListener = (kind, stop, where = {}) => {
   openListeners[kind] += 1;
+  listenerSequence += 1;
+  const id = listenerSequence;
+  openListenerEntries.set(id, { kind, ...where, openedAtMs: Date.now() });
   let stopped = false;
   return () => {
     if (stopped) return;
     stopped = true;
     openListeners[kind] -= 1;
+    openListenerEntries.delete(id);
     stop?.();
   };
 };
@@ -213,6 +225,9 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
     pageId: 0,
     lineRound: null,
   };
+  // This device's listeners, counted and named: what each listens to, and
+  // whether it opened after this page was shut down.
+  const counted = (kind, path, stop) => countListener(kind, stop, { studentId, path, openedAfterShutdown: device.closed === true });
 
   const later = (fn, ms) => {
     const timer = setTimeout(() => {
@@ -405,7 +420,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
     // A listener that starts again is delivered every row again.
     rowSignatures.clear();
     if (!wanted) return;
-    device.stops.players = counted('players', device.service.watchLiveChallengePlayers(wanted, (rows) => {
+    device.stops.players = counted('players', `liveChallengeRooms/${wanted}/players`, device.service.watchLiveChallengePlayers(wanted, (rows) => {
       if (device.closed || wanted !== device.roomId) return;
       const receivedAt = Date.now();
       const started = performance.now();
@@ -492,7 +507,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
       standingsFor = wantedRoom;
       if (wantedRoom) {
         device.openedAt.standings = Date.now();
-        device.stops.standings = counted('standings', device.service.watchLiveChallengeStandings(wantedRoom, (snapshot) => {
+        device.stops.standings = counted('standings', `liveChallengeRooms/${wantedRoom}/standings/current`, device.service.watchLiveChallengeStandings(wantedRoom, (snapshot) => {
           if (device.closed || wantedRoom !== device.roomId) return;
           device.projection = snapshot;
           delivered('standings', `liveChallengeRooms/${wantedRoom}/standings/current`, snapshot, snapshot ? [Number(snapshot.sourceReadMs) || 0, snapshot.kind, snapshot.phase, Number(snapshot.roundVersion) || 0] : null);
@@ -506,7 +521,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
       if (wantedSelf) {
         const key = myKey();
         device.openedAt.self = Date.now();
-        device.stops.self = counted('self', device.service.watchLiveChallengePlayer(wantedRoom, key, (row) => {
+        device.stops.self = counted('self', `liveChallengeRooms/${wantedRoom}/players/${key}`, device.service.watchLiveChallengePlayer(wantedRoom, key, (row) => {
           if (device.closed || wantedRoom !== device.roomId) return;
           device.selfRow = row;
           delivered('self', `liveChallengeRooms/${wantedRoom}/players/${key}`, row, row ? [key, Number(row.answeredRound), millisOf(row.updatedAt), Number(row.score) || 0] : null);
@@ -521,7 +536,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
       if (wantedSummary) {
         const summaryRoom = device.roomId;
         device.openedAt.summary = Date.now();
-        device.stops.summary = counted('summary', device.service.watchLiveChallengePlayerSummary(summaryRoom, studentId, (summary) => {
+        device.stops.summary = counted('summary', `liveChallengeRooms/${summaryRoom}/playerSummaries/${studentId}`, device.service.watchLiveChallengePlayerSummary(summaryRoom, studentId, (summary) => {
           if (device.closed || summaryRoom !== device.roomId) return;
           device.summary = summary;
           delivered('summary', `liveChallengeRooms/${summaryRoom}/playerSummaries/${studentId}`, summary);
@@ -860,7 +875,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
     if (!roomId) return;
     collectLaunchEvent('listener_attached', null);
     device.openedAt.room = Date.now();
-    device.stops.room = counted('room', device.service.watchLiveChallengeRoom(roomId, onRoom, (error) => {
+    device.stops.room = counted('room', `liveChallengeRooms/${roomId}`, device.service.watchLiveChallengeRoom(roomId, onRoom, (error) => {
       collectLaunchEvent('listener_error');
       later(() => { sendLaunchDiagnostics().catch(() => {}); }, 1_000);
       device.errors.push(`room: ${error?.message}`);
@@ -882,7 +897,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
       if (!device.service) await loadDevice();
       device.stops.invite?.();
       device.inviteHeard = { snapshots: 0, roomId: null, attachedAtMs: Date.now(), lastAtMs: null };
-      device.stops.invite = counted('invite', device.service.watchLiveChallengeInvite(studentId, (invite) => {
+      device.stops.invite = counted('invite', `liveChallengeInvites/${studentId}`, device.service.watchLiveChallengeInvite(studentId, (invite) => {
         device.inviteHeard = { ...device.inviteHeard, snapshots: device.inviteHeard.snapshots + 1, roomId: invite?.roomId || null, lastAtMs: Date.now() };
         if (device.closed || !invite?.roomId || invite.roomId === device.roomId) return;
         device.invite = invite;

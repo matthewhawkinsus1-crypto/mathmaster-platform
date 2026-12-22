@@ -193,6 +193,59 @@ test('leaving the screen ends every wait, and an answer after it is dropped', as
   assert.deepEqual(calls, { ensure: [], read: [], onFinal: [] });
 });
 
+/** An answer the test holds back, to settle when it chooses. */
+const heldAnswer = () => {
+  let settle;
+  const promise = new Promise((resolve) => { settle = resolve; });
+  return { promise, settle };
+};
+
+test('leaving the screen while the read is on its way: the final it then answers is dropped, never handed over', async () => {
+  const clock = heldClock();
+  const answer = heldAnswer();
+  const calls = { ensure: [], read: [], onFinal: [] };
+  const repair = createFinalStandingsRepair({
+    ensure: (payload) => { calls.ensure.push(payload); return Promise.resolve({ ensured: true, existing: true }); },
+    readFinal: (room) => { calls.read.push(room); return answer.promise; },
+    onFinal: (room, snapshot) => { calls.onFinal.push([room, snapshot]); },
+    setTimer: clock.setTimer,
+    clearTimer: clock.clearTimer,
+  });
+  repair.update({ roomId: ROOM, missing: true });
+  await clock.advance(FINAL_REPAIR_ASK_MS + FINAL_READ_AFTER_MS);
+  assert.deepEqual(calls.read, [ROOM], 'the read was asked and has not answered');
+  assert.deepEqual(calls.onFinal, []);
+  repair.dispose();
+  answer.settle(FINAL);
+  await clock.advance(60_000);
+  assert.deepEqual(calls.onFinal, [], 'a final that answers after the screen has gone is not applied');
+  assert.deepEqual(calls.read, [ROOM], 'and nothing is read again');
+  assert.equal(clock.pending(), 0);
+});
+
+test('leaving the screen while the call is on its way: its answer starts no read', async () => {
+  const clock = heldClock();
+  const answer = heldAnswer();
+  const calls = { ensure: [], read: [], onFinal: [] };
+  const repair = createFinalStandingsRepair({
+    ensure: (payload) => { calls.ensure.push(payload); return answer.promise; },
+    readFinal: (room) => { calls.read.push(room); return Promise.resolve(FINAL); },
+    onFinal: (room, snapshot) => { calls.onFinal.push([room, snapshot]); },
+    setTimer: clock.setTimer,
+    clearTimer: clock.clearTimer,
+  });
+  repair.update({ roomId: ROOM, missing: true });
+  await clock.advance(FINAL_REPAIR_ASK_MS);
+  assert.deepEqual(calls.ensure, [{ roomId: ROOM }], 'the call was made and has not answered');
+  repair.dispose();
+  answer.settle({ ensured: true, existing: true });
+  await clock.advance(0);
+  assert.equal(clock.pending(), 0, 'its answer started no wait for a read');
+  await clock.advance(60_000);
+  assert.deepEqual(calls.read, []);
+  assert.deepEqual(calls.onFinal, []);
+});
+
 /* ---------------------- the shape, as the screen sees it ---------------------- */
 
 // The finished view (LiveChallengeStudent.jsx) shows final standings only

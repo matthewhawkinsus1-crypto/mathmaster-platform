@@ -98,7 +98,8 @@ is nothing to write. B3 returns what it read, and the screen applies it:
 
 **Tests.**
 
-- `tests/platform/liveChallengeFinalStandingsRepair.test.mjs`, 12 tests:
+- `tests/platform/liveChallengeFinalStandingsRepair.test.mjs`, 14 tests (12 in the guard patch, 2 added by the
+  follow-up `GUARD-DISPOSE-IN-FLIGHT.patch`):
   - the two steps with a held clock;
   - the #867 shape with and without step 2;
   - at most once;
@@ -109,6 +110,12 @@ is nothing to write. B3 returns what it read, and the screen applies it:
   - step 2 removed;
   - the once-only guard removed;
   - reading after the final arrived.
+- Added after audit four's advisory, in the follow-up patch:
+  - leaving the screen while the read is on its way: the final it then answers is never handed over (red when
+    the read's `!disposed` check is dropped, the one mutation that audit four found green);
+  - leaving the screen while the call is on its way: its answer starts no read. This is red when both
+    call-side checks are dropped (the call's `stillWaitingIn`, and `arm`'s `disposed`). Either one alone
+    still holds it.
 - `tests/rules/liveChallengeFinalStandingsReadRules.test.mjs`, 5 tests. Red when the standings rule is narrowed
   to `get`.
 - `tests/rules/liveChallengeFinalStandingsReadRoundTrip.test.mjs`: the read is a real round trip with the
