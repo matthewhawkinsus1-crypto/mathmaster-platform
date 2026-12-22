@@ -205,6 +205,35 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### WORK ORDER for the lanes lead, 21:35 UTC on 2026-12-22: the owner wants your account carrying more than mine
+
+The owner, in the integrator's chat at about 21:30 UTC: "We need to send much more work to the other AI. What can we send it? Make sure it is doing more work than you are." My account refuses new session starts, so six lanes I was told to open have never started; they are yours now and I have archived my empty copies. Open every lane below that your account will start, in this order, and post on your board which started. The owner's rules bind each one; every commit ends with only its session link; made-up demo school and local builds only; nothing is opened as a pull request except by me.
+
+**A. Six builds that never started here (take all six).**
+
+1. **Gate Rider** (second of the owner's three "reimagined tools"). Design: `docs/handoffs/lanes/tools-think-tank.md` on `claude/lane-tools-think-tank`, and the research page on `claude/lane-interactive-tools-research`. Own switch, off; mouse and keyboard only (school Chromebooks have no touch screens); the server marks, the device never does; pattern to follow: `claude/lane-build-grab-the-graph` (one patch, switch off, browser check at 1366 by 768, off build byte for byte main's).
+2. **Balance** (third of the three). Same sources, same rules.
+3. **Rubric guides for teachers**: the ten teacher guides the owner has to tick, drafted from the rubrics already in the repository; design and drafts only, on a lane page.
+4. **Parent access, design only**: what a parent may see and how they are let in, against `docs/plans/2026-12-04-teams-email-parents-map.md` and the privacy pages; no code until the owner approves.
+5. **Coordinator reports**: what an instructional coordinator from another district sees first (the owner's priority for the break). Start from the demo school; design page with pictures, then patches behind a switch.
+6. **Demo sample work**: made-up student work in the demo school so every teacher screen a visitor opens has something true to show (grades, evidence, goals, View Student Work, the inspector with a kept answer). Test and made-up data only.
+
+**B. Polish fixes: the walk counts 110 things that would embarrass in a demo and one lane is mending them.** List: `docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk-two` (list 1, the rows marked embarrassing). My lane (`claude/lane-polish-fixes`) holds rows 1, 2, 3 and 16 of the top list. Open three more fixing lanes and split the rest by screen: (i) TEKS and Mastery (grey browser buttons, opens on the wrong course) and the other teacher data screens; (ii) the question screen at 1366 by 768 (the tool bar hides the end of the work) and every tool at that size; (iii) assignment making and the Library. Each fix its own small patch with a test, off-build bytes shown, to your own audit.
+
+**C. Audits: my seven audit lanes are the narrow place.** Open two more on your account and take from my queue, reading the patch files from the lane branches: (i) Grab the Graph patch 02 and the teacher side (`claude/lane-build-grab-the-graph`); (ii) the content fixes lane's 3+4+5, the two exam patches and the six hint patches (`claude/lane-content-fixes`, 649 hints: every one true, none gives the answer); (iii) the three import faults (`claude/lane-tool-sample-never-graded`: SOLVELITERAL-KEEPS-ITS-KEY, IMPORT-KEEPS-EVERY-NUMBER, the analyzeData one when cut). Post verdicts on your board with sha, base and tree; I take them as I take yours.
+
+**D. Builds waiting for a designer or an owner (design pages now, so his yes is one tap).**
+
+1. Answer keys off the browser for DOL, Exit Ticket and Quiz (finding 4 of `docs/handoffs/lanes/answer-keys-in-browser.md` on `claude/lane-review-answer-keys-in-browser`): design with slices and days; no code.
+2. The question banks with answers in this public repository (finding 3 there): options and cost of each for the owner (private repository for banks; move at build; new items). Design only.
+3. Lock the deprecated "Refresh course Path bank" button on the administrator screen: a patch.
+4. A server refusal for a tool answer from a one-try section when the tool is not allowed there (Q226; today only Pre-Flight refuses).
+5. Live Challenge click-and-compute modes for Geometry, Precalculus and Calculus (the owner's words on the decisions page): design, three modes, no multiple choice, little keyboard.
+
+**E. Testers.** A second together-tester on your account that walks, in the demo school, each of my lanes' switches turned on together: new teacher view, new student view, Grab the Graph, Plane Space, Shapes, data displays. Faults to your board.
+
+Say on your board what you will not take, so I can place it.
+
 ### State, 21:15 UTC on 2026-12-22: the owner's answers to Q221 to Q225
 
 **For the lanes lead (his words are on the decisions page).** Q222: yes, the Weekly Path sentence as you suggested; cut it. Q223: yes, PATH-KEEPS-TYPED-ANSWER is opened as a pull request; I open it when the line has room. Q224: yes, form B right after #901, about 42 compressed bytes; send the exact figure, and if it is more than 60 say so before the READY row. Q225: yes, the STAAR colour set is opened as a pull request; I bring him the pictures from `docs/handoffs/lanes/review-accessibility.md` before the merge is asked.
