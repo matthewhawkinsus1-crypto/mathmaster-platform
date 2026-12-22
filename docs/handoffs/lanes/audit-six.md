@@ -3,8 +3,31 @@
 Independent audit lane for the integrator, beside audit four. Newest first. Every number below is this lane's own unless it says otherwise.
 Product code and tests are never changed here; what is owed is listed for the lane that made the patch.
 
-Queue: 1. teacher-boundary fixes (1c, 1a, 1b, 2), not delivered yet; 2. the twelve fixes of `claude/lane-review-rules-reads`, below;
+Queue: 1. teacher-boundary fixes: 1a, 1b and 2 below, 1c being re-cut by its lane; 2. the twelve fixes of `claude/lane-review-rules-reads`, below;
 3. the operations fix wave, below; 4. LIVE-CHALLENGE-SOUND, being re-cut; 5. the moving-explanations and guided-notes slices: the first is below.
+
+## Teacher-boundary fixes 1a, 1b, 2 (`claude/lane-review-rules-reads` at `772e6b78e`): IN PROGRESS
+
+`TEACHER-SEES-OWN-CLASSES` (1c) is being re-cut by its lane, so it is not judged here. All four sha256 match (`69c08ace332d`, `-880` `cc4a5d0a3979`, `8c69a8a43061`, `4670c2de7fea`), and so do the trees on `dc3ce3280282` and `7f193d5c404e`.
+Each applies on main `c874fbe1d87f` (trees `cc0af75c9d42`, `c3623023b478`, `4f469947abaf`). The ledger is clean on each.
+
+**1a, ASSIGNMENT-CLASSES-OWNER (rules; owner's yes and a rules deploy): the rule holds; one thing owed before it is deployed.**
+- My own 26 rules cases, with the switches off and on. Refused, as it should be: every kind of edit by a teacher of none of the classes, taking a lesson by merge, by replacing it or inside a batch, a title change riding on a folder change, a class with no teacher. Allowed: the daily controls, a class list with a blank or a number in it, a folder rename over 30 lessons.
+- **Owed: a save that is refused must say so.** "Save" under Dates & Classes (`handleSaveAssignmentDates`, `workspaceAssignmentActions.js:1506`) does not catch a refusal, because no teacher could be refused there until now. After 1a, the second teacher of a shared lesson who takes their own class off clicks Save and nothing happens. The message can go in 1c, if 1c is deployed first.
+- **Owed on the page, or fixed:** a teacher who unticks and re-ticks their own class moves it to the end of the list, and so hands the class list to the other teacher without knowing.
+- Its patch applies together with both rules-reads rules patches and FIRST-REVIEW-READ's option, on main.
+- A district administrator without root who edits another teacher's lesson is let in for their own district only; a person who works in a class without being its teacher of record is locked out of its lessons. The page says both; the owner should read them.
+
+**1b, TEST-CYCLE-RECORDS-OWNER (functions): TAKE WITH CHANGES.** It closes the harm, but I made it lock out the rightful teacher in two ways:
+- **Owed, a fix:** a record a teacher makes before the student starts (review waived, extra time, fewer items) names no class. That is often the accommodated student, and often the Test's oldest record. If that student moves to another teacher, the teacher loses the whole Test. The page calls this rare; I do not think it is.
+- **Owed, a decision, a test and the page:** a Test given to two periods of one teacher, and the first period is handed to a colleague and taken off the list. The teacher is refused the period they still teach, for good. On main this works.
+- **Owed, wording:** the refusal says to ask the administrator which classes the Test is assigned to. That mends neither case. The administrator can open the Test, and the message should say that.
+- **Suggested:** without 1a, a teacher who empties the class list can still archive the Test, because the no-class path skips the new check.
+
+**2, GRADE-MONITOR-OWN-CLASSES (functions): nothing found.** A disabled student of one's own stays listed. Cost: one read per student taught each time the monitor opens.
+
+**Ran, on main with 1a, 1b and 2 together:** the two new functions test files, 12 of 12; callable boundaries, 101 of 101.
+**Still running:** the full rules suite on main and on #880, planted faults in all three, callable isolation, the whole functions emulator suite. **Not run yet:** the full platform suite; `tests/tools`.
 
 ## TIPS-RENAME (`claude/lane-design-moving-explanations` at `edbb7ffc4`): TAKE, with the owner's own yes
 
