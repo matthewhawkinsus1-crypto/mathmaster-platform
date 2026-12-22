@@ -136,6 +136,7 @@ nothing here is fixed or patched.** Seen in the harness with made-up students, o
 | P38 | Live Challenge, round results | The "T-1st" medal wraps to two lines and spills out of its circle | Overflowing badge | Students who tie |
 | P39 | A lesson while the Warm-Up is open | A yellow bar says "Warm-Up active, 9:36 remaining" and a pop-up says the same again, over the question, for about ten seconds on each page load | Said twice, and in the way (F52) | Every student in the first minutes of class |
 | P40 | New student view with "Larger text" | "Assignments" is wider than its place on the rail and touches both edges | Cramped | Students with that support |
+| P41 | My Math Path, two bank questions as the generator fills them | "f(x) = (x − (1))² + 5", "√(x − (5))"; another begins with a small letter, "cold drink sales and…" | Looks machine-made | Every student, and a visitor on a first Path question |
 
 ## The answer first
 
@@ -661,6 +662,17 @@ screens, the real server code, the local emulator. A scratch copy wrote down eve
 | F50 | SERIOUS, both views | none by itself (the words stay readable) | **SHOWN.** "High contrast" in the **dark theme** makes the edges of buttons weaker, not stronger. Previous, Next, Overview, Show progress, Vocabulary, Read aloud, Calculator, Hint, Hide grade and See results go from 1.46 to 1.6:1 down to **1.26:1**; the two math keys go from a visible blue edge to 1.29:1. In the light theme the support does what it says. Picture: `review-accessibility/f50-high-contrast-dark-black-edges.png` | Students whose plan has high contrast, and every student marked inclusion, in the dark theme | `App.css`, `.mathmaster-support-high-contrast button`: the edge is fixed as `#000`. Use `var(--mm-text-strong)`, as the new rail does. Not tried |
 | F51 | MINOR | 4.1.3, 2.4.3 | **SHOWN.** The teacher's side of a game says almost nothing aloud: on the projector "Get ready… 3, 2, 1", and at the end "The report is ready, under After the game". Nothing says that the lobby opened, a round closed, or results are up. Focus falls to `body` after Create Lobby, Start Challenge and Next Round, and after End Game is confirmed. **I pressed Tab each time: it goes to a nearby control** (Mute, Projector View, Enable Audio), not to the top of the page | Blind teachers | Use the announcer that is already there (`LiveChallengeTeacher.jsx:766`) for "Round 1 is closed. Results are up." |
 | F52 | MINOR, both views | 2.4.11 (2.2) | **SHOWN.** At 1366 by 768 the pop-up "Warm-Up is active" wholly covers the control that has keyboard focus: Open Work View on matrices, dividing and radicals; Factor and Zero-product property too, and Start over in the new view. It goes after about ten seconds, or with its ×. At 200% text the pop-up, the yellow bar and the toolbar leave only scraps of the question | Keyboard students; students who enlarge text | Do not show the pop-up on a page that already has the yellow bar |
+
+**F49, confirmed on main `4d3a1e29f206e00da8dab731974c29b3e0c84c76`** (22 December 2026, 17:14 UTC). Two real questions from the product's own Path question banks, filled in by its own generator: Algebra I
+(`mm_A_4B_v2_confounder-season`, a Period 1 student) and Algebra II (`mm_A2_2C_v2_left-quadratic-branch`, a Period 3 student). The harness signs the student in and hands the question to the page; the screen is the product's.
+
+| Theme | As the page opens | After choosing B |
+| --- | --- | --- |
+| Light | every letter **1:1, cannot be seen** | B shows, white on blue, 4.51:1; the others still cannot be seen |
+| Dark | every letter 16.68:1, seen | B 4.51:1, the others 16.68:1 |
+
+The same in both courses and in both student views. How often it is met: in the seed banks, 6 of 245 Algebra I questions and 93 of 240 Algebra II questions have choices to pick; every one of the 136 ACT, 200 TSIA2 and 1,176 ASVAB
+questions does. Picture (current view: Algebra I and Algebra II as they open in light; Algebra I with B picked; Algebra II in dark): `review-accessibility/f49-confirmed-two-courses.png`
 
 **F37 is the same in the new view.** With "Larger text" the rail grows (11.5 to 14 px), and so do the bar's page name (18 to 21.5) and the toolbar (13.3 to 25.9). The task (17), the answer box (24) and Submit (16) do not.
 On Home, Assignments, Grades and Rewards the student's own lessons, dates and grades do not grow either. A choice on My Math Path stays at 16 px.
