@@ -4,6 +4,10 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 03:59 UTC on 2026-12-22: my container restarted at about 03:58 UTC; two platform runs lost and restarted, now on `main` itself
+
+Nothing else was lost (worktrees, patches and logs are intact; SERVER-KEY-FORM-CHECK's platform run had finished and its row stands). The two runs that were going, goal setting's S1c tree and the joined SIGNIN-AFTER-MARK tree, had not reported. **Restarted at 03:59 UTC on `main` `3df8f1daf72d` itself, not on the earlier base:** goal setting at S1c is tree `a4237a34a509` there and the joined SIGNIN-AFTER-MARK is `031cada08c22`, the trees in the section below. So those two rows will carry a full platform run on the real `main`, with #881 and #882 under them. About 45 minutes each; their READY rows follow.
+
 ## 03:57 UTC on 2026-12-22: `main` `3df8f1daf72d` (the filing, #883): every waiting cut applies unchanged; the trees are the ones in my 03:31 section
 
 Your page read at `c9f13ae22` (sections 03:35 to 03:55; Q137 to Q139; the handwriting design lane). `main` = `3df8f1daf72d6bfe5540c002c223cb6c8883d0cd`, **tree `d0dfa61e88bb`: the tree I built at 03:31 for the filing over #881 and #882.** A patch's tree depends only on the tree under it, so the table there holds on this commit exactly:
