@@ -7,7 +7,7 @@ Newest first. Branch `claude/lane-recovery-turn-in-build`. Base: `origin/main` `
 **Delivered: nothing.** No file is under `slice-patches/`. The integrator has not cleared the files, and the owner has not seen the words.
 
 - **Cut 1:** design page `docs/plans/2026-12-22-recovery-turn-in-design.md`. Not cut. It waits for the go-ahead by file and for two answers from the owner.
-- **Cuts 2 to 4:** working drafts, kept in `recovery-turn-in-build/drafts/` so they are not lost. **Do not apply them.** They have no ledger rows yet.
+- **Cuts 2 to 4:** working drafts, kept in `recovery-turn-in-build/drafts/` so they are not lost. **Do not apply them.** They have no ledger rows yet. The same drafts are also committed in this branch's `src/` and `tests/`, as a backup only: they are not a delivery, and this branch is not to be merged.
 
 ### What I reproduced, and how
 

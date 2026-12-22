@@ -28,9 +28,12 @@ test('question states compress a whole assignment into a few bytes', () => {
   assert.equal(countQuestionStates(null).untouched, 0);
 });
 
-test('a student with no live status reads as Not started', () => {
+test('a student with no lesson open is never called "not started": they may have finished', () => {
+  // Leaving a lesson deletes the live record, so finished and never opened look
+  // the same here. The headline is the tile's, and the new view's Home reads it.
   const row = classifyLiveStudent(student('s1', null), { nowValue: NOW });
   assert.deepEqual(row.flags, [LIVE_FLAGS.NOT_STARTED]);
+  assert.equal(row.headline, 'Not in a lesson now');
   assert.equal(row.severity, LIVE_SEVERITY.ALERT);
   assert.equal(row.isOnline, false);
 });

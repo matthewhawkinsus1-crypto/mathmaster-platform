@@ -67,9 +67,9 @@ const toMillis = (value) => {
   return Number.isNaN(parsed) ? null : parsed;
 };
 
-const clampInt = (value, min = 0) => {
+const clampInt = (value) => {
   const number = Math.floor(Number(value));
-  return Number.isFinite(number) ? Math.max(min, number) : min;
+  return Number.isFinite(number) ? Math.max(0, number) : 0;
 };
 
 /**
@@ -236,7 +236,7 @@ export const classifyLiveStudent = (student, { classStats = null, nowValue = Dat
     severity: LIVE_SEVERITY.OK,
   };
 
-  if (!live || !live.assignmentId) {
+  if (!live?.assignmentId) {
     return {
       ...base,
       isOnline: false,
@@ -245,7 +245,7 @@ export const classifyLiveStudent = (student, { classStats = null, nowValue = Dat
       idleMs: null,
       flags: [LIVE_FLAGS.NOT_STARTED],
       severity: LIVE_SEVERITY.ALERT,
-      headline: 'Not started',
+      headline: 'Not in a lesson now',
     };
   }
 

@@ -57,8 +57,11 @@ export const suggestMove = ({ row = null, profile = null } = {}) => {
   if (has(row, LIVE_FLAGS.NOT_STARTED)) {
     return {
       move: MOVE.RESTART_ACCESS,
-      headline: 'Has not started',
-      why: 'No activity recorded for this assignment. Check the device and the sign-in before assuming this is about the mathematics.',
+      // Home holds who is in a lesson now, not what anyone has answered: a
+      // student who finished and closed the lesson reads the same as one who
+      // never opened it. So this says only what it knows, and where to look.
+      headline: 'They may have finished',
+      why: 'Check Grades, then the device and the sign-in.',
     };
   }
 

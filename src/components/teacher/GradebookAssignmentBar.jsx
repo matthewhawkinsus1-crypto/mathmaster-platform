@@ -58,6 +58,8 @@ export default function GradebookAssignmentBar({
   disabled = false,
   progress = null,
   progressFilter = 'all',
+  // No unfinished student can still work on it (gradebookClosedWords.js closedForEveryone).
+  closed = false,
   onProgressFilter = null,
   classLabel = '',
   onOpenAssignment = null,
@@ -79,7 +81,7 @@ export default function GradebookAssignmentBar({
   const stats = progress ? [
     { key: 'all', label: 'Students', value: progress.total },
     { key: 'complete', label: 'Complete', value: progress.complete.length, tone: 'success' },
-    { key: 'inProgress', label: 'In progress', value: progress.inProgress.length },
+    { key: 'inProgress', label: closed ? 'Not finished' : 'In progress', value: progress.inProgress.length },
     { key: 'notStarted', label: 'Not started', value: progress.notStarted.length, tone: progress.notStarted.length ? 'warning' : undefined },
     { key: 'below', label: `Below ${PASSING_DISPLAY_THRESHOLD}%`, value: progress.belowThreshold.length, tone: progress.belowThreshold.length ? 'danger' : undefined },
   ] : [];
@@ -127,7 +129,7 @@ export default function GradebookAssignmentBar({
             ))}
           </div>
           <div className="tw-small tw-muted">
-            {progress.average === null ? 'Nobody has finished yet.' : `Average ${progress.average}% for the ${progress.averageOf} student${progress.averageOf === 1 ? '' : 's'} who finished.`}
+            {progress.average === null ? (closed ? 'Closed. Nobody answered every question.' : 'Nobody has finished yet.') : `Average ${progress.average}% for the ${progress.averageOf} student${progress.averageOf === 1 ? '' : 's'} who finished.`}
             {' '}Below {PASSING_DISPLAY_THRESHOLD}% counts finished work under {PASSING_DISPLAY_THRESHOLD}%, or under {PASSING_DISPLAY_THRESHOLD}% on the questions answered so far.
             {progressFilter !== 'all' && <> Showing {stats.find((stat) => stat.key === progressFilter)?.label.toLowerCase()} only · <button type="button" className="tw-link" onClick={() => onProgressFilter?.('all')}>show everyone</button></>}
           </div>
