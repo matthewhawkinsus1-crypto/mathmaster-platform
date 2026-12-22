@@ -18,17 +18,17 @@ SHOWN = driven and seen. READ = from code only.
 - **Not the repository's teacher harness.** `tests/browser/teacherWorkflow` starts signed in with a full school, so it cannot show sign-in, a real PIN or an empty start.
 - **People:** a root administrator; teacher 1 (Pat Newton), who gets one class "Algebra I — 3rd Period" with three students (910001 to 910003); teacher 2 (Lee Gauss), who has no class; one student signed in.
 - **Setup not done through the screens:** the sign-in accounts, teacher 2's directory entry, and the Algebra I question bank (245 items from `seed/pathQuestionBank`). Teacher 1's access, the class and the students were made in the administrator's screens.
-- **State:** every build switch as shipped on main (new student view, pasted-list rostering, browser-carries-district: off). Classic teacher view unless a row says otherwise. Times on screen are UTC.
+- **State:** every build switch as shipped on main (new student view, pasted-list rostering, browser-carries-district: off). Classic teacher view unless a row says otherwise. The first pass ran in the development server's sandbox mode, which changes only the Path session, Test Cycle, secure exam, modeling lab and archive/pause/delete services; from 11:20 UTC the server ran in `firebaseProduction` mode, as Hosting builds do. Times on screen are UTC.
 - **Screenshots:** `docs/handoffs/lanes/review-teacher-first-hour/`. "S01" below means the file starting `01-`.
 
 ## Findings
 
 | # | Severity | Evidence | What appeared (exact words) and how to reproduce | Why it matters in the first hour | Smallest fix proposed |
 |---|---|---|---|---|---|
-| 1 | BLOCKER | SHOWN, both teacher views. S10, S13 | Sign in as teacher 2, who has no class. Home says "Algebra I — 3rd Period", "0 students" (teacher 1's class) with "Close Classwork", "Close Practice", "Open now", "+1 attempt". Pressed "Close Practice", confirmed: "Practice closed". The assignment record then held `closed`, changed by teacher 2, and teacher 1's Home said "Practice Closed by teacher · work saved". Teacher 2 could also pick that class under "Assign to class" and "Create & Assign"; the student of teacher 1 then had a second copy. Whether the student was actually stopped from answering Practice was not tried. Cause: `src/App.jsx:1989` loads every class with no owner filter; `firestore.rules:2136` lets any teacher update any assignment. | The newcomer thinks this is their class with an empty roster, and tries the buttons. A colleague's room changes, and "Closed by teacher" does not say which teacher. Discipline Tracker, on the same account, says "You are not the teacher of record for any class yet." | In the browser, give a teacher who is not the administrator only the classes they are teacher of record for (class bar, Home, Classes, Grades, assign list). Separately, for the owner to decide: the rules should hold assignment updates and class targets to the class's own teacher. |
+| 1 | BLOCKER | SHOWN, both teacher views. S10, S13 | Sign in as teacher 2, who has no class. Home says "Algebra I — 3rd Period", "0 students" (teacher 1's class) with "Close Classwork", "Close Practice", "Open now", "+1 attempt". Pressed "Close Practice", confirmed: "Practice closed". The assignment record then held `closed`, changed by teacher 2, and teacher 1's Home said "Practice Closed by teacher · work saved". Teacher 2 could also pick that class under "Assign to class" and "Create & Assign"; the student of teacher 1 then had a second copy. The student was then stopped from opening Practice (see "Finding 1 in full" below). Cause: `src/App.jsx:1989` loads every class with no owner filter; `firestore.rules:2136` lets any teacher update any assignment. | The newcomer thinks this is their class with an empty roster, and tries the buttons. A colleague's room changes, and "Closed by teacher" does not say which teacher. Discipline Tracker, on the same account, says "You are not the teacher of record for any class yet." | In the browser, give a teacher who is not the administrator only the classes they are teacher of record for (class bar, Home, Classes, Grades, assign list). Separately, for the owner to decide: the rules should hold assignment updates and class targets to the class's own teacher. |
 | 2 | BLOCKER | SHOWN. S03 | As teacher 1: open Classes, open the class (it becomes the selected class), Library, "Assign to class". The Assignments tab opens with "Assignments 0 total", "No assignments here yet", "Publish one with the form above, or pick a different folder or Smart View in the Library." and a passing message "Choose the class and dates". There is no class or date to choose. The date boxes are drawn inside the lesson's card, and the class filter hides that card (`TeacherWorkspace.jsx:548`, `beginAssignLibraryAssignment` in the same file). With one class the class button is disabled (finding 4), so only a page reload helped. | This is the main button for handing out a saved lesson, and it looks as if the lesson has gone. The same filter hides a lesson just saved with "Save to Library". | In `beginAssignLibraryAssignment`, clear the selected class before opening the editor, or always keep the lesson being edited in the list. |
 | 3 | BLOCKER for the first teacher of a new district | SHOWN with no class in the whole project. S02 | Home: "No classes yet. Create a class in Administration so rosters, pacing and grades have somewhere to live." and "No classes have been created yet" with a button "Open Administration". Pressing it changes nothing and says nothing: it sets the administration view, which only the root administrator is shown (`TeacherWorkspace.jsx:568`, `:710`). The student page has the same dead button: "Class membership is managed in Administration" (`StudentsRoster.jsx:279`). | The first instruction in the product cannot be followed, and nothing says who can. | For anyone but the administrator, drop both buttons and say: "Ask your MathMaster administrator to create your class." |
-| 4 | SERIOUS | SHOWN | With exactly one class, the class button at the top reads "All classes" and is disabled (`ClassContextBar.jsx`, `switchable = active.length > 1`). Home still says "Choose a class above to open its page, or pick one in the class bar to see its lessons and live room here." and "Choose an active class above to teach a lesson live." After opening the class from Classes, the button is stuck on that class instead. | Home points at a control that does not work. Outside class time, the lesson just assigned was nowhere on Home. | With one class, select it automatically, and never let that selection hide Library copies (finding 2). |
+| 4 | SERIOUS | SHOWN | With exactly one class in the project, the class button at the top reads "All classes" and is disabled (`ClassContextBar.jsx`, `switchable = active.length > 1`). Home still says "Choose a class above to open its page, or pick one in the class bar to see its lessons and live room here." and "Choose an active class above to teach a lesson live." After opening the class from Classes, the button is stuck on that class instead. | Home points at a control that does not work. Outside class time, the lesson just assigned was nowhere on Home. | With one class, select it automatically, and never let that selection hide Library copies (finding 2). |
 | 5 | SERIOUS | SHOWN with no bell times saved. S06 | A lesson with Warm-Up and exit ticket dated today. Class page: "No Warm-Up or DOL is scheduled today for Algebra I — 3rd Period. Open one from the lessons below if your plans changed." The lesson below has only Classwork and Practice rows. The student sees "Warm-Up — opens in class", "Exit ticket — opens in class", but neither had opened while no bell times were saved. Review had said "Ready to create." with no warning. The rows are dropped at `classLessonControls.js:77` and `:181`. Today's district presumably has bell times already; this then applies to a period not marked "Meets". | Two of the four parts of the lesson cannot be opened, and the screen gives instructions that do not work. | Say "No bell times are set for Period 3. Set them in Class & Bell Schedule." on the class page and in review, and keep a manual "Open today". Failing test: `slice-patches/teacher-first-hour-no-bell-times-test.patch`. |
 | 6 | SERIOUS | SHOWN. S14 | "Class & Bell Schedule Settings": teacher 1 set Period 3's times, "Save A/B Schedule", "A/B schedule saved". The administrator's screen then showed the same times. It is one record for everyone (`settings/classSchedule`, `classSettingsControls.js:57`), written whole. Nothing on the screen says so. "Save Course Settings" writes one shared record by period too (READ, same file). | A newcomer "setting my times" changes when other teachers' Warm-Ups and exit tickets open. | Say at the top "These bell times are shared by every teacher", and ask before saving. Better: let only the administrator edit them. |
 | 7 | SERIOUS | SHOWN. S08, S11 | Teacher 1 used "Grant Full Credit" on a Warm-Up question. Gradebook, student Home and student Grades: 11%. But the student's assignment screen, after a reload, still said "GRADE SO FAR 8%" and, on that question, "50% partial credit so far". Later, on another question, the header still said 8%. | The student says "it still says 8%", and the teacher thinks the regrade failed. | Have the assignment screen use the teacher's override, as Home and Grades do, and show "Your teacher changed this grade" on the question. |
@@ -45,6 +45,63 @@ SHOWN = driven and seen. READ = from code only.
 | 18 | MINOR | SHOWN. S08 | The response window: "Automatic result: Incorrect / 50% · Teacher-assigned result: Incorrect / 50%" before the teacher had assigned anything. The reason is already set to "Correct response was incorrectly graded", so one press on "Grant Full Credit" records it, and the student sees it. The history shows "2026-12-22T11:07:44.865Z". | A wrong reason goes on the record and to the student. | Show the teacher result only when there is one, start the reason empty, and use a local time. |
 | 19 | MINOR | SHOWN, no class in the project | Under "No classes yet.", Classes still lists eight cards, "Period 1" to "Period 8", each "0 students", and each opens a class page. | Contradicts the line above it. | Draw no cards when there are no classes. |
 | 20 | MINOR | SHOWN | Words never explained on the screens walked: "DOL" (the student side says "Exit ticket (DOL)", the teacher side only "DOL"), "Establishing Baseline", "RIGOR UNKNOWN", "Content V1", "ONTIME", "SECTION VERSIONS", "lightweight live roster", "A1m4t1.radicals.estimate", "Current adaptive posture". | A newcomer meets most of these in one hour. | "Exit ticket (DOL)" for teachers too, "Not enough work yet" for the baseline label, and hide the internal badges and codes. |
+
+## Finding 1 in full: what one teacher can do to another's class
+
+Added 2026-12-22 11:26 UTC, at the lead's request. Teacher 2 acting on teacher 1's class, through ordinary screens only.
+
+**In short:** teacher 2 can run the class's lesson, change its due date, title and weekly goal, and give it work. Teacher 2 could not see its students, their answers or their grades. **Having a class of their own makes no difference.**
+
+### (a) Do the controls reach the student?
+
+Each was pressed by teacher 2 and confirmed, and the saved record was checked. Then teacher 1's student opened that part of the lesson.
+
+| Teacher 2 pressed | Teacher 2 saw | Teacher 1's student |
+|---|---|---|
+| "Close Practice" | "Practice closed" | Stopped. Sent back to Classwork with "That question is not open right now", "It opened where you can work now." |
+| "Open Practice" | "Practice open" | Practice question 1 opened |
+| "Close Classwork" | "Classwork closed" | Stopped, same message |
+| "Open Classwork" | "Classwork open" | Saved; student not re-checked |
+| "Open now" (exit ticket, before its time) | "DOL unlocked" | Exit ticket opened, and Home said "Your exit ticket (DOL) is open" with its timer running |
+| "Close now" (exit ticket) | "DOL closed" | Stopped, same message |
+| "Reopen" (Warm-Up, after it had closed) | "Warm-Up reopened" | Warm-Up question 2 opened |
+| "+1 attempt" | "Extra DOL attempt granted" | Saved for the whole class; not used by the student |
+
+"Not today…" was offered but not pressed. The confirmations name the class but never say it belongs to another teacher.
+
+### (b) What else can teacher 2 do?
+
+| Action | Result | What the screen said |
+|---|---|---|
+| Change the due date | SHOWN allowed | Dates & Classes, "Save Dates": Dec 23 became Dec 24 on the original assignment |
+| Edit the assignment | SHOWN allowed (title) | "Save Assignment Questions" saved a new title, and the student's Home showed it. Changing a question was not tried; the editor says "real rewrites are still blocked" once students have worked |
+| Give the class a new lesson | SHOWN allowed | "Create & Assign"; the student received it |
+| Change the weekly Path goal | SHOWN allowed | One press on "6" saved it, with no question asked. The student's current week stayed at 4 sessions |
+| Pause | SHOWN refused | "Could not pause the assignment. Only the teacher of record for every assigned class may publish this lesson's generated resources." |
+| Archive | SHOWN refused | "Could not archive the assignment", same reason |
+| Delete | SHOWN refused. S16 | The same reason in the delete box; "Continue" stays off |
+| Read the gradebook | No student data shown | The class opens with "0 STUDENTS" and no rows |
+| Read a student's answers, regrade, "Grant Full Credit" | Not reachable | No student row to open. The server also has teacher checks (READ, `gradingFunctions.js`) |
+| Integrity consequence | Not reachable | Same. Server: "Only this student's teacher of record may change this assignment grade." (READ) |
+| Reset a PIN | Not reachable | Student Access lists no students and no code for that class. Server: "Only this student's teacher can change their sign-in." (READ) |
+| Move or remove a student | Not reachable | No student page to open. The server allows only the root administrator (READ, `setStudentClass`) |
+| Start a Live Challenge | Not reachable | The class is not offered. Server: "You can only launch a Live Challenge for a class you teach." (READ) |
+| Class rewards, Practice Pass and Late Pass settings | Did not load | "The reward list could not load. Check again in a minute." and similar for the other two; the browser logged a 403 |
+
+No student name or ID of teacher 1's class appeared to teacher 2 on Home, the class page, Students, Student Access, Grades, Parent Contacts, Attendance History, Secure Exams, TEKS & Mastery or Find.
+
+### (c) Does it need a teacher with no class?
+
+No. SHOWN, S15. The administrator gave teacher 2 a class, "Algebra I — 5th Period", with one student. Teacher 2's Home still showed teacher 1's Period 3 as "IN SESSION NOW" with every control, and the class list offered both classes. "Close now" on teacher 1's exit ticket, in the table above, was pressed in this state. Teacher 1's class list now offered teacher 2's class too; teacher 1's controls on it were not tried.
+
+So each teacher sees every active class in the project. With two classes in the list the class button works again, so finding 4 applies only when the whole project has one class.
+
+### What this suggests, in words only
+
+- The server functions that were met check the class's teacher. What gets through are the browser's direct writes: the assignment record (`firestore.rules:2136`) and the shared settings record that holds weekly goals (`firestore.rules:2496`).
+- Smallest step: show a teacher only their own classes. That removes the accident, which is the likely case.
+- It would not stop a deliberate change. That needs the rules to check the class's teacher, which is the owner's decision.
+- The refusal wording for pause, archive and delete talks about "generated resources". "Only this class's teacher can do this." would be clearer.
 
 ## Tests-only patch
 
