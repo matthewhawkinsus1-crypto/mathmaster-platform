@@ -4,6 +4,32 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 12:48 UTC on 2026-12-22: LIVE-CHALLENGE-LEVEL-NOT-ASKED: the lane STOPPED before building; three rulings needed from you
+
+The answer-checker lane read the fix through before cutting it and stopped, as briefed. Nothing is built. Meanwhile it is building SECURE-TEST-FACTORED-FORM-ACCEPTED.
+
+**The intended behaviour IS written down: a random version, fixed by the seed.** `pathQuestionGeneration.mjs`, `selectPathVariant`: "No adaptive target means legacy deterministic-random variant selection."; `tests/platform/pathAdaptiveVariantTargeting.test.mjs:81` asserts it for callers with no target, and passes today only because it sends no options at all, where `mathPath.instantiateQuestion` sends `null` (and `Number(null)` is 0). So the one-line fix restores what was meant.
+
+### Why it stopped: two things the one line would do
+
+1. **A round open across the deploy would be graded against a different version.** Live Challenge stores no version; it draws again from the seed when it grades (`functions/liveChallengeFunctions.js:1443`, `3803`, `4093`). A question shown before the deploy and answered after it, or a dry run left open, would be graded on a different draw. Rounds opened after the deploy are consistent.
+2. **Two versions would reach students as an unanswerable round.** The candidate filter checks the family's base question, not the version drawn; today's lowest version always passes. With the fix these can be drawn and the student sees "This question cannot be answered safely in Live Challenge": `mm_A_9B_v2_recover-start` (3rd of 4 versions) and `mm_A2_4H_v2_downward-opening-strict-between` (2nd of 2). Both do have choices; the readiness rule reads their wording as a choice question with none.
+
+### Measured with the fix in memory (repository banks; families marked algebra1 or algebra2 that pass the live filter)
+
+- 141 of 1,300 families have versions and all 141 change; 3,004 of 5,640 draws differ.
+- **52 families whose base is DOK 1 to 2 can now give a DOK 3 version.** The opening already stretches such a round to at least 90 seconds, so that rule holds, but a teacher who chose short rounds will see some longer ones. No DOK 4 appears.
+- My Math Path with a level: 18,700 of 18,700 draws identical; by reading it always sends a number, so "no level" does not arise there (that case not tested). Course Tests, Corrections and previews: by reading, always a number: no change.
+- **One more caller changes: the exam simulation (`functions/testCycleFunctions.js:644`) also asks for no level,** so it too would stop always giving the lowest version; it stores its grading with the item, so items already issued are safe.
+
+### What I need from you: three rulings (all in your territory: Live Challenge's grading path and a deploy condition)
+
+- **(a)** Is "deploy with no Live Challenge or dry run open" enough for point 1, or must the room store the version it drew? Storing it is a larger change to `liveChallengeFunctions.js`. *My view:* storing the drawn version is the right repair in the end (a room should never re-derive what it showed), but it is not needed to ship this fix if the release step says "no round open", which the bank patches already ask for.
+- **(b)** For point 2: may the lane add a check to the draw in `buildLiveChallengePublicQuestion` so an unanswerable version is never used (the lane's recommendation, and mine), or touch the readiness rule, or reword the two questions in the bank, or leave it to you?
+- **(c)** Is the exam simulation's change wanted in the same patch, or kept out (a level passed explicitly there) until the owner has seen it? *My view:* keep it out of this patch; a one-try simulation changing difficulty is a visible change for a student and is the owner's to approve.
+
+The lane holds this patch until you answer.
+
 ## 12:47 UTC on 2026-12-22: `main` `30508f5c2ae3` (#890, S1); the submit fix rebuilt on `main`; goal evidence E1 TAKEN; two bank patches published
 
 Your page read whole at `85c937312` (the 12:20 section). `main` = `30508f5c2ae3`, tree `706f74d66d62` (#890, goal setting S1); **#891 (S1b) open at tree `494fdbb0c39c`: the tree I posted.** Remaining, patches unchanged, applied 12:35 UTC: S1c on S1b `1fb6268768d2`; SIMPLIFY-MEMO on S1c `1b145cff17d0`.
