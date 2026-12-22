@@ -914,7 +914,7 @@ export default function GradeTransferCenter({
         Exporting never locks anything — the same grades can be exported again at any time.
       </p>
     </div>}
-    {view && view !== 'files' && !authorizedClasses.length && <p className="tn-empty">No classes yet. This screen starts once you have one. Only an administrator can create a class.</p>}
+    {view && view !== 'files' && !authorizedClasses.length && <p className="tn-empty">No classes to show. If you should have one, reload this page. If it is still not here, ask your administrator.</p>}
     {view === 'files' && (
       <details className="tn-help">
         <summary>How this works</summary>

@@ -213,3 +213,11 @@ the built files of the two trees differ in the review alone.
 
 "Opening…" (patch 16) waits half a second before it shows, by an animation.
 With less motion asked for in the system's settings it shows at once.
+
+## Patch 24: no classes, said truly
+
+A read of the classes that failed arrives as an empty list, so Class grid,
+Attendance, Points & passes and the TEAMS tabs no longer say that no class
+exists: they say to reload, then to ask the administrator, as Home does. Checks
+that audit nine asked for: no daily jobs with no class, what Home knows of held
+Recoveries, the grid's not-due-yet numbers, and the classic export's groups.
