@@ -453,3 +453,6 @@ html[data-teacher-view='new'] [data-screen='mastery'] [aria-label='Student maste
   border: 1px solid var(--mm-border); border-radius: 12px; background: var(--mm-surface); color: var(--mm-text);
 }
 .tn-first > * { margin: 0; }
+
+/* Work not due yet: the score so far, not a grade to act on. */
+.tn-grid__cell[data-tone='open'] .tn-grid__score { color: var(--mm-text-muted); font-weight: 500; font-style: italic; }

@@ -21,7 +21,7 @@ const text = (node) => (node === null || node === undefined || typeof node === '
 
 test('every per-class setting is listed once, and opens a screen this district has', () => {
   const rows = rowsOf(classSettingGroups());
-  assert.equal(rows.length, 12);
+  assert.equal(rows.length, 16);
   assert.equal(new Set(rows.map((row) => row.id)).size, rows.length, 'each setting once');
   for (const row of rows) {
     assert.ok(hasScreen(row.tab, row.view), `${row.label} opens ${screenKey(row.tab, row.view)}`);
@@ -31,13 +31,14 @@ test('every per-class setting is listed once, and opens a screen this district h
   assert.deepEqual(at, {
     course: 'classes', bells: 'classes', accounts: 'access', classroom: 'classroom',
     teamsSections: 'gradeTransfer', teamsRoutes: 'gradeTransfer:routes', markingPeriods: 'grades',
+    teamsLessons: 'gradeTransfer:gradebook', teamsPracticePass: 'gradeTransfer:gradebook', longGame: 'gradeTransfer:outlook', weeklyPublish: 'grades',
     latePass: 'rewards', practicePass: 'rewards', rewards: 'rewards', weeklyGoal: 'weeklyPath', pacing: 'pacing',
   });
 });
 
 test('a district without the gradebook sync or a learning platform is not shown their settings', () => {
   const ids = rowsOf(classSettingGroups(teacherPlacesFor({}))).map((row) => row.id);
-  assert.deepEqual(rowsOf(CLASS_SETTING_GROUPS).map((row) => row.id).filter((id) => !ids.includes(id)), ['classroom', 'teamsSections', 'teamsRoutes']);
+  assert.deepEqual(rowsOf(CLASS_SETTING_GROUPS).map((row) => row.id).filter((id) => !ids.includes(id)), ['classroom', 'teamsSections', 'teamsRoutes', 'teamsLessons', 'teamsPracticePass', 'longGame', 'weeklyPublish']);
 });
 
 test('it is a screen of Setup that Find reaches; opening the Schedule from it keeps the class', () => {

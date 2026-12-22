@@ -119,6 +119,7 @@ export const buildHomeRoom = ({
       status: row.headline,
       tone: asked || (needsYou && !stuck) ? 'danger' : needsYou || row.severity === LIVE_SEVERITY.WATCH ? 'warning' : 'ok',
       group,
+      notStarted,
       asked,
       answered: row.counts?.answered ?? 0,
       accuracy: row.counts?.accuracy ?? null,
@@ -138,7 +139,8 @@ export const buildHomeRoom = ({
       total: roster.length,
       needsYou: count(ROOM_FILTER.NEEDS_YOU),
       working: count(ROOM_FILTER.WORKING),
-      notStarted: count(ROOM_FILTER.NOT_STARTED),
+      // Every row that reads "Not started", those who need you too: the box and the labels agree.
+      notStarted: rows.filter((row) => row.notStarted).length,
       absent: absentRows.length,
     },
   };
@@ -148,6 +150,7 @@ export const roomRowsFor = (room, filter) => {
   if (!room) return [];
   if (filter === ROOM_FILTER.ABSENT) return room.absentRows;
   if (filter === ROOM_FILTER.ALL) return room.rows;
+  if (filter === ROOM_FILTER.NOT_STARTED) return room.rows.filter((row) => row.notStarted);
   return room.rows.filter((row) => row.group === filter);
 };
 
@@ -275,6 +278,8 @@ const FAMILIES_CARD_HOLDS_PLAIN = 'Follow-ups, reward requests';
 
 export const gradingWaiting = ({
   needsYou = [], questions = null, reviews = WAITING.READY, reviewsComplete = true, slow = false, questionsSlow = false, retests = NO_RETESTS,
+  // Held Recoveries are read from each student's grades: false where only the light roster is held.
+  heldKnown = true,
 } = {}) => {
   const known = (value) => (Object.values(WAITING).includes(value) ? value : WAITING.LOADING);
   const reviewStatus = known(reviews);
@@ -309,8 +314,8 @@ export const gradingWaiting = ({
     retestStatus,
     retests: retestStatus === WAITING.READY ? retestCount : null,
     count: integrity + questionCount + retestCount,
-    line: parts.length ? parts.join(' · ') : 'Nothing waiting',
-    nothingWaiting: status === WAITING.READY && !olderUnread && integrity + questionCount + retestCount === 0,
+    line: parts.length ? parts.join(' · ') : heldKnown ? 'Nothing waiting' : 'No review, question or retest waiting',
+    nothingWaiting: heldKnown && status === WAITING.READY && !olderUnread && integrity + questionCount + retestCount === 0,
   };
 };
 
@@ -357,13 +362,13 @@ export const buildHomeJobs = ({
   day, needsYou = [], questions = null, reviews = WAITING.READY, reviewsComplete = true, followUpsComplete = true, slow = false, questionsSlow = false,
   retests = NO_RETESTS, teams = null,
   // The district's feature switches; left out, the current district's. Tests pass another district's.
-  switches = undefined,
+  switches = undefined, heldKnown = true,
 } = {}) => {
   const gradebookSync = districtSwitchOn('gradebookSync', switches);
   const failureNotices = districtSwitchOn('failureNotices', switches);
   const current = day?.inSession?.[0] || null;
   const next = day?.next || null;
-  const grading = gradingWaiting({ needsYou, questions, reviews, reviewsComplete, slow, questionsSlow, retests });
+  const grading = gradingWaiting({ needsYou, questions, reviews, reviewsComplete, slow, questionsSlow, retests, heldKnown });
   const family = needsYou.filter((row) => row.kind === NEEDS_YOU_KIND.FAMILY).length;
   return [
     {

@@ -151,6 +151,7 @@ export default function NewViewScreens({ w, part = null, given = null }) {
           onOpenAssignment={(assignmentId) => handOff.openGradebookFor(activeClass.classId, assignmentId)}
           onOpenStudent={w.setProfileDrawerStudentId}
           onOpenTeams={() => selectTeacherTab('gradeTransfer')}
+          nowMs={now}
           classes={classes}
           onSelectClass={setActiveClass}
         />

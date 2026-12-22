@@ -195,7 +195,9 @@ test('the room counts who needs the teacher; at the bell "not started" is a coun
   const midClass = buildHomeRoom({ students: roster(later), classes: CLASSES, classEntry, supportEvents: absent(later), nowValue: later, dateKey: '2026-12-09' });
   assert.equal(midClass.inGrace, false);
   assert.equal(midClass.counts.needsYou, 3, 'twenty minutes in, not started needs the teacher');
-  assert.equal(midClass.counts.notStarted, 0);
+  // The box counts every row that reads "Not started", and opens to them (first-hour review, row 45).
+  assert.equal(midClass.counts.notStarted, 1);
+  assert.deepEqual(roomRowsFor(midClass, ROOM_FILTER.NOT_STARTED).map((row) => row.status), ['Not started']);
   assert.equal(buildHomeRoom({ classEntry: null }), null);
   assert.deepEqual(roomRowsFor(null, ROOM_FILTER.ALL), []);
 });

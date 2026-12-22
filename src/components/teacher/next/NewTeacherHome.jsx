@@ -108,6 +108,8 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
   const said = {
     needsYou, questions, reviews: waiting.status, reviewsComplete: waiting.eventsComplete, followUpsComplete: waiting.complete,
     slow: waiting.slow, questionsSlow: waiting.questionsSlow, retests,
+    // Home holds the light roster, so a held Recovery (listed in To review) is not known here.
+    heldKnown: false,
   };
   // The gradebook sync, class by class, for the teacher's own real classes: asked once Home has
   // drawn, kept for the visit and shared with the TEAMS place, and asked again when the teacher

@@ -172,3 +172,15 @@ times is named on Home, with its page and the bell times one press away.
 The first tool opened itself full screen over the menu (first-hour review, row
 40). In the new view the page opens on the list of tools; a tool opens once it
 is chosen. The classic view is as it was.
+
+## Patch 19: what the audit and the first-hour review were owed
+
+- Setup → Class settings lists four more: lessons sent to TEAMS, what a used
+  Practice Pass gives there, the semester and year notices, and Weekly Path
+  grades posted to Google Classroom.
+- Home cannot see a held Recovery (it holds the light roster), so its Grading
+  card no longer says "Nothing waiting"; it says what it did check.
+- "not started" counts every student whose row reads "Not started".
+- Class grid: work not due yet shows the score so far in grey italics, never red.
+- Tests for Attendance: Not excused, the typed reason, a check-in that is not a
+  dismissal. The `files` journey waits for the counts before it reads them.

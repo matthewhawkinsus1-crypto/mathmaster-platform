@@ -358,6 +358,8 @@ const JOURNEYS = [
     // The counts are the whole list's only once nothing says it is still loading.
     const settled = () => page.waitForFunction(() => !/Loading (your classes|export history)/.test(document.body.innerText) && document.querySelector('.tw-export-row'), null, { timeout: 60_000 });
     await settled();
+    // The chips count a moment after the rows are drawn: this class has lessons to export, so none yet is not an answer.
+    await page.waitForFunction(() => [...document.querySelectorAll('[aria-label="Show"] button')].some((button) => /^To export\s*[1-9]/.test(button.innerText)), null, { timeout: WAIT });
     if (await chip(/^In TEAMS/).count()) throw new Error('a class that never synced shows an In TEAMS group');
     const before = await count(/^To export/);
     const title = (await page.locator('.tw-export-row[data-export-status="ready"] .tw-export-row__title').first().innerText()).trim();

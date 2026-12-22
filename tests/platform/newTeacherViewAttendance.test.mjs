@@ -103,6 +103,7 @@ test('the screen: it follows the top bar\'s class, a press stores the classic ev
   // All classes: who is back is still listed, with their class, and one press checks in.
   await button(view, 'Checked in').props.onClick();
   assert.equal(recorded.at(-1).kind, 'returnFromAbsence');
+  assert.equal(recorded.at(-1).stage, 'actionTaken', 'talked to, not dismissed');
   assert.equal(recorded.at(-1).classId, 'c5');
 
   view.update({ ...props, nv: { ...props.nv, activeClass: { classId: 'c3' } } });
@@ -117,6 +118,13 @@ test('the screen: it follows the top bar\'s class, a press stores the classic ev
   assert.deepEqual([recorded.at(-1).evidence.mark, recorded.at(-1).evidence.priorMark, recorded.at(-1).dateKey, recorded.at(-1).classPeriod], ['excused', 'absent', TODAY, 'Period 3']);
   await inRow(view, 'Byrne', 'Absent').props.onClick();
   assert.equal(recorded.at(-1).evidence.mark, 'absent', 'nothing is claimed about an excuse');
+  // Not excused is its own mark; the typed reason goes with the next mark pressed, then clears.
+  const reason = () => findElement(findElement(view.output, (node) => node.type === 'li' && node.props.className === 'tn-att__row' && text(node).includes('Adler')), (node) => node.type === 'input' && node.props.maxLength === 500);
+  reason().props.onChange({ target: { value: 'Note from the office' } });
+  await inRow(view, 'Adler', 'Not excused').props.onClick();
+  assert.equal(recorded.at(-1).evidence.mark, 'unexcused');
+  assert.match(JSON.stringify(recorded.at(-1)), /Note from the office/);
+  assert.equal(reason().props.value, '');
   const before = recorded.length;
   await inRow(view, 'Adler', 'Absent').props.onClick();
   assert.equal(recorded.length, before, 'pressing the mark already held records nothing');
