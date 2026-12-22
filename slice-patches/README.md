@@ -3,6 +3,8 @@
 Each row: the patch, its base, the commit it was cut from, the tree `main` + patch gives, its sha256, what ran.
 Every patch is cut with `git diff --binary <base> <commit> -- . ':(exclude)docs/handoffs/lanes' ':(exclude)slice-patches'`.
 
+**The evidence slices** (Q140, Q142): `evidence/`, its own README. E1 goes on S1c of the integrator's order.
+
 **Two current cuts.** For the integrator's order (SERVER-KEY-FORM-CHECK, SIGNIN-AFTER-MARK, then goal setting):
 `after-serverkey-signin-d9b7ad8/`. For goal setting first: `after-filing-68a1347/` (its own README): S1, S1b and S1c on `main` 68a1347a plus the ledger filing. The rows
 below are the cuts before it.

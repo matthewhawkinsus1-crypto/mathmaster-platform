@@ -1,0 +1,1344 @@
+diff --git a/docs/commercial/data-map.md b/docs/commercial/data-map.md
+index 9dcb8de8e457988e4652ab1eb15eef835bd6d661..47b07675d75f8ac6ba22558077c6eea89db84175 100644
+--- a/docs/commercial/data-map.md
++++ b/docs/commercial/data-map.md
+@@ -143,9 +143,9 @@ This page lists every collection (a kind of record) in the MathMaster database.
+ | `studentCredentials` | One student's sign-in secret: the PIN hash and salt and whether a reset is required. Record id: student id (uppercased). | ID | PIN hash and salt | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentDevicePersistenceReports` | A snapshot from one of a student's devices saying how many answers are still waiting to be sent, by assignment. Record id: studentId__deviceId. | ID | device id | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentDirectory` | A link from a student's Google sign-in email to their MathMaster account id. Record id: student Google email. | name, ID | student email address | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+-| `studentGoalCheckIns` | One weekly look-back on one student goal: what helped, what got in the way (including "I want help from my teacher") and what next, each chosen from a fixed list; that week's tries and right answers on the goal's skill, on their own and with help, as the server counted them; the teacher's acknowledgement and optional short note. Written only by the server, only while the studentGoals switch is on (off as shipped). Record id: derived from the goal id + the week. | ID, work, messages | teacher emails of who may see it; the acknowledging teacher | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
++| `studentGoalCheckIns` | Not written by any function yet. When built: one weekly look-back on one student goal: what helped, what got in the way (including "I want help from my teacher") and what next, each chosen from a fixed list; that week's tries and right answers on the goal's skill, on their own and with help, as the server counted them; the teacher's acknowledgement and optional short note. Written only by the server, only while the studentGoals switch is on (off as shipped). Record id: derived from the goal id + the week. | ID, work, messages | teacher emails of who may see it; the acknowledging teacher | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentGoalWords` | A student's own words on one goal ("why this matters to me", at most 140 characters), only where the district has turned typed words on (off as shipped), and whether the teacher hid them. Deleted when the goal ends: by the server when the goal is ended, settled or listed, and by a time-to-live policy on expireAt (the goal's end) even if the goal is never read again; Google states such documents are typically deleted within 24 hours of that time. Record id: the goal id. | ID, messages | teacher emails of who may see it; the hiding teacher | Deleted when the goal ends: by the server when the goal is ended, settled or listed, and by a time-to-live policy on expireAt (the goal's end), which Google states typically deletes within 24 hours of that time. Typed words may not be turned on for any district until that policy is active (readiness line 14). |
+-| `studentGoals` | One student goal: the class, one TEKS skill, the level it started at and the target (one level up, or Mastered), a plan chosen from fixed lists, the start and end dates, and the verdict at the end (reached, moved up, not yet). Progress is not stored: it is read from the mastery record. Never a grade, never sent to a gradebook. Written only by the server, only while the studentGoals switch is on (off as shipped). Record id: random goal id. | ID, work | teacher emails of who may see it; the teacher who suggested or ended it | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
++| `studentGoals` | One student goal: the class, one TEKS skill, the level and estimate it started at and the target (one level up, or Mastered), a plan chosen from fixed lists, the start and end dates, and how it ended (reached, moved up, not yet, or ended because two accounts were combined). Progress is not stored: it is read from the mastery record. Never a grade, never sent to a gradebook. Written only by the server, only while the studentGoals switch is on (off as shipped). Shown to the student, and to the class's teacher of record in a report that reads it and stores nothing (getGoalEvidenceReport); never to an administrator. Record id: random goal id. | ID, work | the class's and the student's teacher emails on the day it was set | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentMasteryHistory` | Weekly snapshots of one student's mastery profile, showing growth over time. Record id: student id. | ID, grades | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentMasteryProfiles` | One student's mastery level on each skill, derived from their evidence. Record id: student id. | ID, grades | authorised teacher emails (including former teachers) | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentPathInterventionAudit` | A log line that a teacher set or cleared a My Math Path recommendation for a student. Record id: random id. | ID | teacher uid and email | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+diff --git a/docs/plans/switch-ledger/functions/lib/goalEvidenceStore.js.json b/docs/plans/switch-ledger/functions/lib/goalEvidenceStore.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..508de06cd859bf76fc6fe6b0908d268df0abfd7c
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/goalEvidenceStore.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"47fb2f8b6cfb10b3","at":"+1,91 (added)","box":"b","what":"E1's reads for getGoalEvidenceReport: loaded by nothing until that function has checked studentGoals (off), the class's teacher and the known district; reads only, bounded (100 students, 500 goals, 500 recommendations, 200 assignments); no write in the file"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/studentGoalStore.js.json b/docs/plans/switch-ledger/functions/lib/studentGoalStore.js.json
+index 2c19a394c242f7e3b64aff1d9168e11ba8c93760..7fc4da95cb5872eac9d9d643dd0d78bc9f7f3558 100644
+--- a/docs/plans/switch-ledger/functions/lib/studentGoalStore.js.json
++++ b/docs/plans/switch-ledger/functions/lib/studentGoalStore.js.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"9777fb389f73d3b8","at":"+8,2","box":"c","what":"a comment: the store is also called by combineStudentAccounts, inside its transaction (goalsAtMerge)"},
++{"key":"aa20172f4ebd203d","at":"+6,2","box":"c","what":"a comment: the teacher's report reads studentGoals too; no code changes in this file"},
+ {"key":"cffe52003cd5db51","at":"+195,44","box":"c","what":"goalsAtMerge (S1b) and goalWordsAtMerge (the owner's condition on Q76): run in every real merge and every dry run, switch or not; with no goal records (as today: nothing writes them while studentGoals is off) two empty queries in the merge and one in the dry run, no write, and the merge's record and answer unchanged (studentGoalsMerge.test.mjs)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+index a021a3743af2187b1b1fa39d974b5ac7b62c9092..0033f94445ae8e0023dfa98058df3faaf8337610 100644
+--- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"2c6ed1fa19364bc3","at":"+1585,49","box":"b","what":"getGoalEvidenceReport (E1): behind studentGoals (off), refused before anything is read; then the class's teacher of record only, by a verified email (root only as that teacher), and the district known; reads only"},
+ {"key":"5ef3e92a302c56d6","at":"+1504,81","box":"b","what":"suggestMyGoals, setMyGoal and getMyGoal: behind studentGoals (off), the known-district check (stamping off as shipped refuses too), a deactivated row refused, and setMyGoal also behind GOAL_WRITES_UNLOCKED (false until merges and resets handle goals, S1b)"},
+ {"key":"704892679ed1b335","at":"+10","box":"c","what":"Timestamp joins the firebase-admin/firestore import, for the words' time-to-live date; nothing else reads it"},
+ {"key":"a398d5803f40f38f","at":"+16,2","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+diff --git a/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json b/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
+index d9d4ef8bc3363351ac9f6168f1ba876fb4e89925..2050e040983cc8f02d3727b343d77fc6f0657c36 100644
+--- a/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"a572c93354231890","at":"+85,2","box":"b","what":"getGoalEvidenceReport listed under studentGoals (off); no other function's entry changes"},
+ {"key":"f9a22be2a36983df","at":"+80,2","box":"b","what":"the three goal callables listed under studentGoals (off): each is refused before any read while it is off (districtFeatureGate.test, studentGoalsCallables.test)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/goalEvidence.mjs.json b/docs/plans/switch-ledger/functions/shared/goalEvidence.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..01001fd691b72845830c35e954bebf8f6eb9706a
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/goalEvidence.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"e4df69ad4915a3e2","at":"+1,227 (added)","box":"b","what":"E1's rule, pure: imported only by getGoalEvidenceReport after the switch and by its store"}
++]
+diff --git a/docs/plans/switch-ledger/notes/goal-setting-build.md b/docs/plans/switch-ledger/notes/goal-setting-build.md
+index 7d4e7c20157fedc93453161fc1aebd9b93df79b2..8bd3d25f3b7259c60c26d46e3aae81027ee305c5 100644
+--- a/docs/plans/switch-ledger/notes/goal-setting-build.md
++++ b/docs/plans/switch-ledger/notes/goal-setting-build.md
+@@ -114,3 +114,106 @@ past goals by the new index, and reads only what a call needs.
+   the goals' handling at a merge. It is a comment only; `UNDO_STEPS`, which is
+   stored in every merge record, is unchanged.
+ - No other product change. The emulator test of the reset is a test file only.
++
++## E1: getGoalEvidenceReport, the teacher's goal evidence report (server only)
++
++The owner's Q140 (the design) and Q142 (patches may be written now, off; nothing to `main` before Friday 8 January 2027).
++One new server function: **`getGoalEvidenceReport`**. No screen calls it. No rules, no index, no browser file.
++
++- **`goalEvidence.mjs`, `goalEvidenceStore.js`** (b): new files, reached only from the new function.
++- **`mathPathFunctions.js`, `districtFeatureGate.mjs`** (b): the function, and its place on the `studentGoals` list. Off, it
++  refuses before anything is read. Every other function in both files is untouched.
++- **`studentGoalStore.js`** (c): one comment, which said nothing else reads `studentGoals`.
++- **The data map's goal lines** are made exact (allowed for this slice): the starting estimate is on a goal, a goal can end
++  by a combine, no function writes a weekly look-back yet, and who is shown a goal.
++
++What it does that the plan left open:
++
++- **An assignment the teacher has unpublished is left out**: students cannot see it. An archived one is kept.
++- **An assignment on a chosen skill with no date at all** is not listed, and the answer says so (`undatedClassWork`).
++- **A clear takes back the student's latest recommendation, whoever cleared it.** A student has one at a time.
++- **With no first date asked for**, class work starts on the day of the first goal shown.
++- **Past 500 goals the student list is left out too**, not only the totals and the skills.
++- **An ended goal older than the sixty weeks the history keeps** shows its saved result and no level.
++- **Past 100 student accounts in the class** (turned-off ones still in it included) it refuses before the goals are read.
++- **The sign-in must say the email is verified.** `callerEmail` refuses only one that says it is not.
++
++The assignments are read as a stream, keeping only counts. Measured on the emulator in a process of its own: 200 lessons of
++87 KB in 0.9 to 1.3 seconds, memory from 110 MB to 134 MB at the most (230 MB if they are read all at once). The function has
++512 MiB.
++
++Each mutant below was made alone, and turned these tests red (`goalEvidence.test.mjs`, `goalEvidenceCallable.test.mjs`,
++`districtFeatureGate.test.mjs`). Every new test is turned red by at least one.
++
++| Mutant | Tests it turned red |
++| --- | --- |
++| Root let through | anyone but the class's teacher of record is refused having read the class and nothing else; an email that is missing |
++| No-teacher check and empty-email check removed | an email that is missing |
++| An unverified email accepted | an email that is missing |
++| An email with no word on whether it is verified accepted | an email that is missing |
++| Teacher check removed | anyone but the class's teacher of record is refused having read the class and nothing else; an email that is missing; and 1 more |
++| The co-teacher list accepted | anyone but the class's teacher of record is refused having read the class and nothing else |
++| The goals' saved email list used instead of the class's teacher | anyone but the class's teacher of record is refused having read the class and nothing else; an email that is missing; and 7 more |
++| Role check removed | with its switch off; signed out and a student are refused before anything is read |
++| Switch check removed | with the district's own switches; with its switch off; and 2 more |
++| District check removed | the district must be known and the class's |
++| Stamping check removed (this function only) | the district must be known and the class's |
++| A district on neither the sign-in nor the class accepted | the district must be known and the class's |
++| Class id not checked | a class not named |
++| Dates not checked | a class not named |
++| Moved, disabled and combined students kept | only students in the class now |
++| A turned-off student kept | only students in the class now |
++| A combined student kept | only students in the class now |
++| A combined goal counted | the four numbers add up to the students who set a goal; a student with two goals counts once |
++| The result saved | the class's teacher is answered; 100 students are shown; and 3 more |
++| The estimate returned | the answer holds no estimate |
++| Another teacher's recommendation listed | My Path recommendations |
++| A cleared recommendation listed | My Path recommendations |
++| A clear by another teacher ignored | My Path recommendations |
++| Student bound removed | 100 students are shown |
++| Goal bound removed | 500 goals are counted |
++| Skills still shown past 500 goals | past the goals' limit; 500 goals are counted |
++| Recommendation bound: part listed | My Path recommendations; 500 recommendations are listed |
++| Recommendation bound removed | the class's teacher is answered; 500 recommendations are listed |
++| Assignment bound removed | the class's teacher is answered |
++| Assignment bound not said | 200 assignments are listed |
++| An ended goal showing today's level | the four numbers add up to the students who set a goal; an ended goal shows the level of its last whole week |
++| A level claimed for a week no longer kept | an ended goal shows the level of its last whole week |
++| Two goals of a student counted twice | a student with two goals counts once; 500 goals are counted |
++| Two goals on a skill counted twice | a student with two goals counts once |
++| The typed words read | the class's teacher is answered |
++| Every profile and history read | the records read are only the ones a goal needs; the class's teacher is answered |
++| No early stop with no goals | with no goal in the dates nothing more is read than the class |
++| Real-day check removed | the dates asked for are real days or left out; a class not named |
++| Days counted in UTC | only students in the class now |
++| Created said when it opened | class work |
++| Work in the future listed | class work |
++| Work outside the dates listed | class work |
++| An unpublished assignment listed | an assignment counts by the codes that move mastery |
++| Undated class work not said | an assignment counts by the codes that move mastery |
++| Only declared evidence keys counted | class work; an assignment counts by the codes that move mastery; and 2 more |
++| A nameless student named by id | a student with no usable name is null |
++| Assignments kept whole count: every question counted | class work; an assignment counts by the codes that move mastery |
++| Taken off the switch list | as shipped (studentGoals off) the class's own teacher and root are refused before anything is r |
++
++On the emulator (`tests/integration/goalEvidence.test.mjs`), each made alone:
++
++| Mutant | Test it turned red |
++| --- | --- |
++| The result saved | a made-up class |
++| Judged by the latest week, not the goal's last whole one | a made-up class |
++| A moved student kept | a made-up class |
++| The assignment limit not said | 200 full-size lessons |
++| A write with no mark of this class: an added log record, a batch, a transaction (three mutants) | a made-up class |
++| The students asked for by status, not by class | a made-up class |
++
++"Nothing written" is held two ways: every request the report sends to Firestore is recorded, and only reads are allowed; and
++every document of the suite is the same before and after. (Not the whole database: the suites run side by side on one.)
++The class's students are asked for with `studentsOfClassFilter` (`functions/shared/rosterMembership.mjs`), as
++`singleClassGuard.test.mjs` asks of new code; its tables are unchanged.
++
++**For the audit, one line added to an existing test.** `gradesIndexExemptions.test.mjs` keeps an exact list of the call sites
++that may use that filter, and says "a new call site is a reviewed edit to this list". E1's one query is added as a second
++entry. No check is changed: an entry must be found exactly once, and the field the filter answers is still checked as a
++literal is. Turned red by: the entry taken out; the query made twice; the query's text changed; the filter answering an
++exempted field.
+diff --git a/functions/lib/goalEvidenceStore.js b/functions/lib/goalEvidenceStore.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..039f965c9023391a9f21c9bd31e6c7a5f0fb1c6e
+--- /dev/null
++++ b/functions/lib/goalEvidenceStore.js
+@@ -0,0 +1,91 @@
++"use strict";
++
++/*
++ * THE TEACHER'S GOAL EVIDENCE REPORT: THE READS (the rule is functions/shared/goalEvidence.mjs).
++ *
++ * Reads only: nothing here writes, and a goal's result is worked out, never saved (getMyGoal saves it when the student
++ * opens their goals). Called by getGoalEvidenceReport (mathPathFunctions.js) after it has checked the switch, that the
++ * caller is the class's teacher of record, and that the district is known. studentGoalWords is never read.
++ *
++ * Every read is one class or one student, bounded (GOAL_EVIDENCE_LIMITS; one more is asked for, to tell "at the limit"
++ * from "past it"). Each query is one equality (or array-contains) on one field: Firestore's automatic single-field
++ * index, so firestore.indexes.json needs none.
++ */
++
++let modules = null;
++const load = async () => {
++  if (!modules) {
++    const [evidence, goals, history, identity, membership] = await Promise.all([
++      import("../shared/goalEvidence.mjs"),
++      import("../shared/studentGoals.mjs"),
++      import("../shared/masteryHistory.mjs"),
++      import("../shared/studentIdentity.mjs"),
++      import("../shared/rosterMembership.mjs"),
++    ]);
++    modules = { evidence, goals, history, identity, membership };
++  }
++  return modules;
++};
++
++/** A query's records, at most `limit`, and whether there were more. */
++async function readUpTo(query, limit) {
++  const { docs } = await query.limit(limit + 1).get();
++  return { records: docs.slice(0, limit).map((doc) => ({ ...doc.data(), id: doc.id })), more: docs.length > limit };
++}
++
++/** One record per student, by student id: `{ [studentId]: pick(data) }`. */
++async function readByStudent(db, collection, studentIds, pick) {
++  if (!studentIds.length) return {};
++  const snapshots = await db.getAll(...studentIds.map((id) => db.collection(collection).doc(id)));
++  return Object.fromEntries(snapshots.map((snapshot) => [snapshot.id, snapshot.exists ? pick(snapshot.data() || {}) : null]));
++}
++
++/**
++ * The class's assignments as the report counts them. An assignment comes back whole (its skills sit inside its
++ * questions, 87 KB on average), so they are read as a stream and only the counts are kept.
++ */
++async function readAssignments(db, classId, { limit, evidence }) {
++  const query = db.collection("assignments").where("assignedClassIds", "array-contains", classId)
++    .select("title", "sections", "releaseAt", "releaseDate", "createdAt", "unpublished").limit(limit + 1);
++  const kept = [];
++  let read = 0;
++  for await (const doc of query.stream()) {
++    read += 1;
++    const entry = read <= limit ? evidence.assignmentEvidence({ id: doc.id, assignment: doc.data() || {} }) : null;
++    if (entry) kept.push(entry);
++  }
++  return { records: kept, more: read > limit };
++}
++
++/** The report for one class. Throws { code: 'failed-precondition' } for a class with too many students. */
++async function goalEvidenceFor(db, { classId, teacherEmail, dates, now }) {
++  const { evidence, goals: rule, history, identity, membership } = await load();
++  const limits = evidence.GOAL_EVIDENCE_LIMITS;
++  const roster = await readUpTo(db.collection("grades").where(...membership.studentsOfClassFilter(classId))
++    .select(...identity.STUDENT_IDENTITY_FIELDS, "profile.displayName", "profile.name", "profile.googleName", "sisStudentId", "status", "mergedInto"), limits.students);
++  if (roster.more) {
++    throw Object.assign(new Error(`This class has more than ${limits.students} student accounts in it, which is more than this page can show.`), { code: "failed-precondition" });
++  }
++  const students = evidence.evidenceStudents(roster.records);
++
++  const classGoals = await readUpTo(db.collection(rule.STUDENT_GOALS_COLLECTION).where("classId", "==", classId), limits.goals);
++  if (classGoals.more) return evidence.buildGoalEvidence({ now, dates, students, tooMany: { goals: true } });
++  const goals = evidence.evidenceGoals({ goals: classGoals.records, students, dates });
++  if (!goals.length) return evidence.buildGoalEvidence({ now, dates, students });
++
++  const needed = evidence.evidenceRecordsNeeded({ goals, now });
++  const [profiles, histories, recommendations, assignments] = await Promise.all([
++    readByStudent(db, "studentMasteryProfiles", needed.profiles, (data) => data.profiles || {}),
++    readByStudent(db, history.MASTERY_HISTORY_COLLECTION, needed.histories, (data) => data),
++    readUpTo(db.collection(evidence.STUDENT_PATH_INTERVENTION_AUDIT_COLLECTION).where("classId", "==", classId), limits.recommendations),
++    readAssignments(db, classId, { limit: limits.assignments, evidence }),
++  ]);
++  return evidence.buildGoalEvidence({
++    now, dates, students, goals, profiles, histories, teacherEmail,
++    assignments: assignments.records,
++    recommendations: recommendations.records,
++    tooMany: { recommendations: recommendations.more, assignments: assignments.more },
++  });
++}
++
++module.exports = { goalEvidenceFor };
+diff --git a/functions/lib/studentGoalStore.js b/functions/lib/studentGoalStore.js
+index 076364c44322538a2531127fc23bcdc1dbdf07da..9d48ac510ba7471fdcc278c8a6d0f1a5b5aa4503 100644
+--- a/functions/lib/studentGoalStore.js
++++ b/functions/lib/studentGoalStore.js
+@@ -3,7 +3,8 @@
+ /*
+  * STUDENT GOALS: THE RECORDS (the goal-setting design, 5.1 and 5.4; the rule is functions/shared/studentGoals.mjs).
+  *
+- * The only reader and writer of studentGoals and studentGoalWords; the rules refuse every browser
++ * The only writer of studentGoals and studentGoalWords, and the only reader of the words (goalEvidenceStore.js, the
++ * teacher's report, reads studentGoals too); the rules refuse every browser
+  * (firestore.rules: three deny-all blocks). Called by the studentGoals callables in mathPathFunctions.js,
+  * which check the switch, the student and that the district is KNOWN before anything here runs, and by
+  * combineStudentAccounts (accountsFunctions.js) inside its own transaction (goalsAtMerge).
+diff --git a/functions/mathPathFunctions.js b/functions/mathPathFunctions.js
+index 98a1423f187d1394ea8509f315bc9d4995cbfbf6..d8cb81e8c24d1e7ceacd6a06e26927ddfe551444 100644
+--- a/functions/mathPathFunctions.js
++++ b/functions/mathPathFunctions.js
+@@ -1593,6 +1593,55 @@ exports.getMyGoal = onCall(withCallerDistrict("getMyGoal", async (request) => {
+   return { success: true, ...goals, ownWordsAllowed };
+ }));
+ 
++/**
++ * THE TEACHER'S GOAL EVIDENCE REPORT (docs/plans/2026-12-22-teacher-goal-evidence-page.md on
++ * claude/lane-goal-setting-build; the owner's Q140): the goals one class's students set for themselves, how those
++ * skills moved, and the class work on them. Reads only. The reads are functions/lib/goalEvidenceStore.js's; the rule is
++ * functions/shared/goalEvidence.mjs.
++ *
++ * For the class's teacher of record ONLY, whoever the class says that is today. Never requireClassTeacher here: it
++ * lets the root administrator through, and administrators do not see goals (the owner's Q125). Root passes only as the
++ * class's own teacher. In order, each refusal before the next read: a teacher; the studentGoals switch; the class and
++ * its teacher; the district known, as goalContext requires it.
++ */
++async function goalEvidenceClass(request) {
++  await requireTeacher(request);
++  await requireDistrictFeature("studentGoals", request.auth);
++  const classId = String(request.data?.classId || "").trim();
++  if (!classId || classId.length > 200 || classId.includes("/")) throw new HttpsError("invalid-argument", "Choose a class.");
++  const { evidenceDates } = await import("./shared/goalEvidence.mjs");
++  const dates = evidenceDates({ from: request.data?.from, to: request.data?.to });
++  if (!dates.ok) throw new HttpsError("invalid-argument", dates.message);
++
++  const db = getFirestore();
++  const snapshot = await db.collection(CLASS_COLLECTION).doc(classId).get();
++  if (!snapshot.exists) throw new HttpsError("not-found", "That class no longer exists.");
++  const classRecord = snapshot.data() || {};
++  const teacherOfRecord = String(classRecord.teacherOfRecord || "").trim().toLowerCase();
++  // Verified and said so on the sign-in, or null: an empty email never matches a class with no teacher.
++  const email = request.auth.token.email_verified === true ? callerEmail(request) : null;
++  if (!teacherOfRecord || !email || teacherOfRecord !== email) {
++    throw new HttpsError("permission-denied", "Only the class's own teacher can see its students' goals.");
++  }
++  const tenancy = await import("./shared/districtTenancy.mjs");
++  const claimed = request.auth?.token?.[tenancy.DISTRICT_FIELD];
++  const known = tenancy.districtTenancy().stampNewWrites === true
++    && typeof claimed === "string" && claimed !== ""
++    && classRecord[tenancy.DISTRICT_FIELD] === claimed;
++  if (!known) throw new HttpsError("failed-precondition", STUDENT_GOALS_UNAVAILABLE);
++  return { db, classId, teacherEmail: email, dates: { from: dates.from, to: dates.to } };
++}
++
++exports.getGoalEvidenceReport = onCall(withCallerDistrict("getGoalEvidenceReport", async (request) => {
++  const { db, classId, teacherEmail, dates } = await goalEvidenceClass(request);
++  try {
++    const report = await require("./lib/goalEvidenceStore").goalEvidenceFor(db, { classId, teacherEmail, dates, now: Date.now() });
++    return { success: true, classId, ...report };
++  } catch (error) {
++    throw goalStoreError(error);
++  }
++}));
++
+ /**
+  * Teacher-only weekly Path progress for one real class.
+  *
+diff --git a/functions/shared/districtFeatureGate.mjs b/functions/shared/districtFeatureGate.mjs
+index 83c96a21a9955fea984487cc3b52c1c86ecf7e5c..7493584721806236bd51bea4c65727ae5bf38e89 100644
+--- a/functions/shared/districtFeatureGate.mjs
++++ b/functions/shared/districtFeatureGate.mjs
+@@ -82,7 +82,8 @@ export const DISTRICT_FEATURE_FUNCTIONS = Object.freeze({
+   // import are behind it; deleting what a district holds is not (NOT_BEHIND_A_FEATURE_SWITCH).
+   aiLessonImport: Object.freeze(['draftAssignmentFromLesson', 'startLessonImport']),
+   // A student's goal: the suggestions, setting one, and reading it with its progress (S1 of the build).
+-  studentGoals: Object.freeze(['getMyGoal', 'setMyGoal', 'suggestMyGoals']),
++  // And its teacher's evidence report on them (E1), which reads only.
++  studentGoals: Object.freeze(['getGoalEvidenceReport', 'getMyGoal', 'setMyGoal', 'suggestMyGoals']),
+ });
+ 
+ /**
+diff --git a/functions/shared/goalEvidence.mjs b/functions/shared/goalEvidence.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..301580f39b32d8f5356e48ea5245f51fe9877b4f
+--- /dev/null
++++ b/functions/shared/goalEvidence.mjs
+@@ -0,0 +1,227 @@
++/*
++ * THE TEACHER'S GOAL EVIDENCE REPORT: THE RULE (docs/plans/2026-12-22-teacher-goal-evidence-page.md on
++ * claude/lane-goal-setting-build; the owner's Q140).
++ *
++ * One class, for its own teacher of record: the goals its students set for themselves, how those skills moved, and
++ * what class work there was on them. Pure: no Firestore, no clock of its own. The reads are
++ * functions/lib/goalEvidenceStore.js's; who may ask is getGoalEvidenceReport's (functions/mathPathFunctions.js).
++ *
++ * What it never holds: an estimate number, a percentage, an average, a grade, a rank, a student's typed words or an
++ * email. Levels are the mastery rule's own words. A goal's result is worked out here with the goal's own rule
++ * (studentGoals.mjs goalVerdict), so it is the one getMyGoal saves; nothing here saves it.
++ *
++ * It says what happened and when, never that one thing caused another. An assignment is the class's, never "the
++ * teacher's own": its record does not say who gave it. Only a My Path recommendation is this teacher's, by its email.
++ */
++
++import { parseInstant, zonedDateKey } from './instructionalCalendar.mjs';
++import { MASTERY_STATUS } from './masteryRule.mjs';
++import { getQuestionPrimaryTeksCodes } from './questionMetadata.mjs';
++import { isMergedStudentRecord } from './studentDistrictId.mjs';
++import { GOAL_STATUS, goalHasEnded, goalVerdict, skillStatus } from './studentGoals.mjs';
++import { studentNameForStorage } from './studentIdentity.mjs';
++import { normalizeTeksCode } from './texasStandards.mjs';
++import { WEEK_TIME_ZONE } from './weeklyPathGrade.mjs';
++
++export const STUDENT_PATH_INTERVENTION_AUDIT_COLLECTION = 'studentPathInterventionAudit';
++
++/** The most the report reads of each kind, for one class. Past `students` it refuses; the others are said on it. */
++export const GOAL_EVIDENCE_LIMITS = Object.freeze({ students: 100, goals: 500, recommendations: 500, assignments: 200 });
++
++const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
++const list = (value) => (Array.isArray(value) ? value : []);
++const text = (value) => String(value ?? '').trim();
++
++/** The calendar day of an instant, in the zone the goals' weeks are counted in. */
++export const evidenceDay = (instant) => zonedDateKey(instant, WEEK_TIME_ZONE);
++
++const isRealDay = (value) => {
++  if (typeof value !== 'string' || !DATE_KEY.test(value)) return false;
++  const at = new Date(`${value}T00:00:00Z`);
++  return !Number.isNaN(at.getTime()) && at.toISOString().slice(0, 10) === value;
++};
++
++/** The dates asked for: each a real YYYY-MM-DD day or left out (null). { ok, message } or { ok, from, to }. */
++export const evidenceDates = ({ from = null, to = null } = {}) => {
++  const given = [from, to].map((value) => (value === null || value === '' ? null : value));
++  if (given.some((value) => value !== null && !isRealDay(value))) return { ok: false, message: 'Choose real dates.' };
++  if (given[0] && given[1] && given[0] > given[1]) return { ok: false, message: 'The first date must be before the last.' };
++  return { ok: true, from: given[0], to: given[1] };
++};
++
++const within = (day, { from, to }) => (!from || day >= from) && (!to || day <= to);
++
++/** The students the report covers, of the class's records: not turned off, not combined into another account. */
++export const evidenceStudents = (roster = []) => roster
++  .filter((record) => record.status !== 'disabled' && !isMergedStudentRecord(record));
++
++/** The goals the report covers: set by a student in the class now, on a day in the dates. Oldest first. */
++export const evidenceGoals = ({ goals = [], students = [], dates = {} }) => {
++  const inClass = new Set(students.map((student) => student.id));
++  return goals
++    .filter((goal) => inClass.has(goal.studentId) && within(evidenceDay(Number(goal.startsAt)), dates))
++    .sort((a, b) => (Number(a.startsAt) - Number(b.startsAt)) || String(a.id).localeCompare(String(b.id)));
++};
++
++/** Which mastery records those goals need: today's profile for a running goal, the weekly history for an ended one. */
++export const evidenceRecordsNeeded = ({ goals = [], now }) => {
++  const of = (keep) => [...new Set(goals.filter((goal) => goal.status !== GOAL_STATUS.SWITCHED && keep(goal)).map((goal) => goal.studentId))];
++  return { profiles: of((goal) => !goalHasEnded(goal, now)), histories: of((goal) => goalHasEnded(goal, now)) };
++};
++
++/**
++ * One goal's result and level. Running: today's level. Ended: the level in its last whole week, and the result
++ * getMyGoal saves, saved or not yet. A goal ended by a combine has neither. An ended goal whose week the history no
++ * longer keeps (sixty weeks) has its saved result and no level.
++ */
++export const evidenceOutcome = ({ goal, profiles, history, now }) => {
++  if (goal.status === GOAL_STATUS.SWITCHED) return { status: GOAL_STATUS.SWITCHED, level: null };
++  if (!goalHasEnded(goal, now)) return { status: GOAL_STATUS.ACTIVE, level: skillStatus(profiles?.[goal.standard]) };
++  const verdict = goalVerdict({ goal, history });
++  if (goal.status === GOAL_STATUS.ACTIVE) return { status: verdict.status, level: verdict.endStatus };
++  return { status: goal.status, level: verdict.status === goal.status ? verdict.endStatus : null };
++};
++
++/**
++ * What the report keeps of one assignment: how many of its questions are on each skill, by the codes that move a
++ * student's mastery (attemptEvidenceEvent.mjs: the declared evidence keys and the primary skills). Null for one with
++ * no question on any skill, and for one the teacher has unpublished, which students cannot see.
++ */
++export const assignmentEvidence = ({ id, assignment = {} }) => {
++  if (assignment.unpublished === true) return null;
++  const questions = list(assignment.sections).flatMap((section) => list(section?.questions));
++  const bySkill = {};
++  questions.forEach((question) => {
++    const declared = list(question?.masteryEvidenceKeys).map((key) => text(key).replace(/^texas:/i, ''));
++    new Set([...declared, ...getQuestionPrimaryTeksCodes(question || {})].map(normalizeTeksCode).filter(Boolean))
++      .forEach((code) => { bySkill[code] = (bySkill[code] || 0) + 1; });
++  });
++  if (!Object.keys(bySkill).length) return null;
++  const opened = parseInstant(assignment.releaseAt || assignment.releaseDate, { timeZone: WEEK_TIME_ZONE });
++  const created = parseInstant(assignment.createdAt, { timeZone: WEEK_TIME_ZONE });
++  return {
++    id,
++    title: text(assignment.title),
++    questions: questions.length,
++    bySkill,
++    at: opened ?? created,
++    // "Opened" or "created": never "given", which its record does not say.
++    dated: opened !== null ? 'opened' : created !== null ? 'created' : null,
++  };
++};
++
++/**
++ * This teacher's own My Path recommendations that were not cleared. A student has one at a time, so a clear, whoever
++ * made it, takes back the student's latest one before it.
++ */
++const standingRecommendations = ({ recommendations, students, teacherEmail }) => {
++  const inClass = new Set(students.map((student) => student.id));
++  const latest = new Map();
++  const standing = new Set();
++  recommendations
++    .map((row) => ({ ...row, at: parseInstant(row.createdAt) }))
++    .filter((row) => row.at !== null && inClass.has(row.studentId))
++    .sort((a, b) => (a.at - b.at) || (a.action === 'clear' ? 1 : 0) - (b.action === 'clear' ? 1 : 0))
++    .forEach((row) => {
++      if (row.action === 'clear') {
++        standing.delete(latest.get(row.studentId));
++        latest.delete(row.studentId);
++      } else if (row.action === 'recommend') {
++        latest.set(row.studentId, row);
++        standing.add(row);
++      }
++    });
++  return [...standing].filter((row) => text(row.teacherEmail).toLowerCase() === teacherEmail);
++};
++
++/** The class work on one skill in the dates, in the order it happened. */
++const classWorkOn = ({ standard, assignments, recommendations, dates, now }) => {
++  const code = normalizeTeksCode(standard);
++  const given = assignments
++    .filter((entry) => entry.bySkill[code] && entry.at !== null && entry.at <= now && within(evidenceDay(entry.at), dates))
++    .map((entry) => ({
++      at: entry.at, kind: 'assignment', day: evidenceDay(entry.at), dated: entry.dated, title: entry.title, questions: entry.bySkill[code], of: entry.questions,
++    }));
++  const days = new Map();
++  recommendations
++    .filter((row) => normalizeTeksCode(row.teksCode) === code && within(evidenceDay(row.at), dates))
++    .forEach((row) => {
++      const day = evidenceDay(row.at);
++      const entry = days.get(day) || { at: row.at, kind: 'myRecommendation', day, who: new Set() };
++      entry.who.add(row.studentId);
++      days.set(day, entry);
++    });
++  const recommended = [...days.values()].map(({ who, ...entry }) => ({ ...entry, students: who.size }));
++  return [...given, ...recommended].sort((a, b) => a.at - b.at).map(({ at: _at, ...entry }) => entry);
++};
++
++const LEVELS = [
++  MASTERY_STATUS.NOT_ENOUGH_EVIDENCE, MASTERY_STATUS.NEEDS_ATTENTION, MASTERY_STATUS.DEVELOPING, MASTERY_STATUS.SECURE, MASTERY_STATUS.MASTERED, null,
++];
++/** How many students at each level, in the levels' order; a level no longer on record is null, last. */
++const byLevel = (levels) => LEVELS
++  .map((level) => ({ level, students: levels.filter((entry) => entry === level).length }))
++  .filter((entry) => entry.students > 0);
++
++/**
++ * The report. `goals` is what evidenceGoals chose; `profiles` and `histories` are by student id; `assignments` is what
++ * assignmentEvidence kept; `recommendations` the class's rows; `tooMany` says which reads passed their limit.
++ *
++ * Past the goals' limit there are no totals, no skills and no students: 500 out of more would be an arbitrary 500.
++ * Past the recommendations' limit none is listed. Past the assignments' limit the class work may be incomplete, as it
++ * may be when an assignment on a chosen skill carries no date (`undatedClassWork`).
++ */
++export const buildGoalEvidence = ({
++  now, dates = {}, students = [], goals = [], profiles = {}, histories = {}, assignments = [], recommendations = [], teacherEmail = '', tooMany = {},
++}) => {
++  const limits = { goals: tooMany.goals === true, recommendations: tooMany.recommendations === true, assignments: tooMany.assignments === true };
++  const base = { studentsInClass: students.length, limits, undatedClassWork: false };
++  if (limits.goals) return { ...base, dates: { from: dates.from || null, to: dates.to || evidenceDay(now) }, totals: null, skills: null, students: null };
++
++  // With no first date asked for, the report starts where its first goal does, and its class work with it.
++  const range = { from: dates.from || (goals.length ? evidenceDay(Number(goals[0].startsAt)) : null), to: dates.to || evidenceDay(now) };
++  const entries = goals.map((goal) => ({
++    goal, ...evidenceOutcome({ goal, profiles: profiles[goal.studentId], history: histories[goal.studentId], now }),
++  }));
++  // Oldest first, so the last one kept is the newest: a student with more than one goal counts once.
++  const counted = entries.filter((entry) => entry.status !== GOAL_STATUS.SWITCHED);
++  const newest = [...new Map(counted.map((entry) => [entry.goal.studentId, entry])).values()];
++  const count = (status) => newest.filter((entry) => entry.status === status).length;
++
++  const mine = limits.recommendations ? [] : standingRecommendations({ recommendations, students, teacherEmail });
++  const skills = [...new Set(counted.map((entry) => entry.goal.standard))].map((standard) => {
++    const onSkill = [...new Map(counted.filter((entry) => entry.goal.standard === standard).map((entry) => [entry.goal.studentId, entry])).values()];
++    return {
++      standard,
++      students: onSkill.length,
++      started: byLevel(onSkill.map((entry) => entry.goal.start?.status ?? null)),
++      now: byLevel(onSkill.map((entry) => entry.level)),
++      classWork: classWorkOn({ standard, assignments, recommendations: mine, dates: range, now }),
++    };
++  }).sort((a, b) => (b.students - a.students) || a.standard.localeCompare(b.standard, 'en', { numeric: true }));
++
++  const names = new Map(students.map((student) => [student.id, studentNameForStorage({ ...student, studentId: student.id })]));
++  const chosen = new Set(skills.map((skill) => normalizeTeksCode(skill.standard)));
++  return {
++    ...base,
++    undatedClassWork: assignments.some((entry) => entry.at === null && Object.keys(entry.bySkill).some((code) => chosen.has(code))),
++    dates: range,
++    totals: {
++      students: newest.length,
++      reached: count(GOAL_STATUS.REACHED),
++      movedUp: count(GOAL_STATUS.MOVED_UP),
++      notYet: count(GOAL_STATUS.NOT_YET),
++      running: count(GOAL_STATUS.ACTIVE),
++    },
++    skills,
++    students: entries.map(({ goal, status, level }) => ({
++      studentId: goal.studentId,
++      name: names.get(goal.studentId) || null,
++      standard: goal.standard,
++      setOn: evidenceDay(Number(goal.startsAt)),
++      started: goal.start?.status ?? null,
++      now: level,
++      status,
++    })),
++  };
++};
+diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
+index a419e9cdbe462e04838b6745b54ebc77471dcef9..67428e872daaccde6631fd4dc35dd7a0fa187a41 100644
+--- a/scripts/lib/districtDataMapNotes.mjs
++++ b/scripts/lib/districtDataMapNotes.mjs
+@@ -1103,7 +1103,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
+     confirmed: true,
+   },
+   studentGoalCheckIns: {
+-    holds: 'One weekly look-back on one student goal: what helped, what got in the way (including "I want help from my teacher") and what next, each chosen from a fixed list; that week\'s tries and right answers on the goal\'s skill, on their own and with help, as the server counted them; the teacher\'s acknowledgement and optional short note. Written only by the server, only while the studentGoals switch is on (off as shipped).',
++    holds: 'Not written by any function yet. When built: one weekly look-back on one student goal: what helped, what got in the way (including "I want help from my teacher") and what next, each chosen from a fixed list; that week\'s tries and right answers on the goal\'s skill, on their own and with help, as the server counted them; the teacher\'s acknowledgement and optional short note. Written only by the server, only while the studentGoals switch is on (off as shipped).',
+     keyedBy: 'derived from the goal id + the week',
+     studentData: ['ids', 'work', 'messages'],
+     other: 'teacher emails of who may see it; the acknowledging teacher',
+@@ -1119,11 +1119,11 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
+     confirmed: true,
+   },
+   studentGoals: {
+-    holds: 'One student goal: the class, one TEKS skill, the level it started at and the target (one level up, or Mastered), a plan chosen from fixed lists, the start and end dates, and the verdict at the end (reached, moved up, not yet). Progress is not stored: it is read from the mastery record. Never a grade, never sent to a gradebook. Written only by the server, only while the studentGoals switch is on (off as shipped).',
++    holds: 'One student goal: the class, one TEKS skill, the level and estimate it started at and the target (one level up, or Mastered), a plan chosen from fixed lists, the start and end dates, and how it ended (reached, moved up, not yet, or ended because two accounts were combined). Progress is not stored: it is read from the mastery record. Never a grade, never sent to a gradebook. Written only by the server, only while the studentGoals switch is on (off as shipped). Shown to the student, and to the class\'s teacher of record in a report that reads it and stores nothing (getGoalEvidenceReport); never to an administrator.',
+     keyedBy: 'random goal id',
+     studentData: ['ids', 'work'],
+-    other: 'teacher emails of who may see it; the teacher who suggested or ended it',
+-    readFrom: 'the studentGoals functions only; nobody reads it from a browser (firestore.rules)',
++    other: 'the class\'s and the student\'s teacher emails on the day it was set',
++    readFrom: 'functions/mathPathFunctions.js (the student\'s goal functions and the teacher\'s report), functions/accountsFunctions.js (an account merge ends a running goal); nobody reads it from a browser (firestore.rules)',
+     confirmed: true,
+   },
+   studentCredentials: {
+diff --git a/tests/integration/callableIsolation/callableIsolation.expected.json b/tests/integration/callableIsolation/callableIsolation.expected.json
+index e2efa40c6cbfc1962f1dc21abc10c7eb12a908ed..56190061628daaa35f34d1479a11aee84514827e 100644
+--- a/tests/integration/callableIsolation/callableIsolation.expected.json
++++ b/tests/integration/callableIsolation/callableIsolation.expected.json
+@@ -9143,6 +9143,7 @@
+     "discardLessonImport": "Takes importId, which only startLessonImport (behind aiLessonImport, off as shipped) makes. Its isolation (another teacher's, another district's and a missing import all answer not-found, and nothing is deleted) is held in tests/integration/lessonImport (emulator).",
+     "draftAssignmentFromLesson": "Takes importId, which only startLessonImport (behind aiLessonImport, off as shipped) makes; every caller is refused (failed-precondition) before anything is read, so no owner can be the control. Its isolation (another teacher's, another district's and a missing import all answer not-found, before the file or the model is touched) is held in tests/platform/lessonDraftFunction.test.mjs.",
+     "finishLatePass": "Takes assignmentId (the caller's own Late Pass use; the student comes from the token). LP2, behind LATE_PASS_FINISH, off as shipped: every caller, district A's own student included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on, drive it as useLatePass, after A's student uses a pass. The store's own checks (another student's use is not found) are in tests/platform/latePassFinish.test.mjs.",
++    "getGoalEvidenceReport": "Takes classId. Behind studentGoals, off for every district: every caller, district A's own teacher included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on (with stamping on), drive it with A.class. Its own refusals (another district, another teacher, root, no teacher of record) are in tests/platform/goalEvidenceCallable.test.mjs.",
+     "getTestItemAnalysis": "Takes assignmentId (and a classId of the caller's own). Behind recommendations, off for every district: every caller, district A's own teacher included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on, drive it as listTeacherTestCycleRecords, after A's course test is released. Its own scoping (own classes, own district, released only) is in tests/platform/testItemAnalysisCallable.test.mjs.",
+     "gradeChallengeDryRunResponse": "Takes dryRunId (the caller's own dry run, or the platform administrator). A valid request carries a response in the format of the tool of the question the dry run drew at random, which the harness does not build yet. Tried: district B's teacher and administrator's requests reach the ownership check (teacher refused permission-denied; the administrator, and district A's own teacher, get failed-precondition malformed_response for a placeholder response), district B's student is refused permission-denied.",
+     "linkGoogleAccount": "Takes studentId and a class join code. It replaces the CALLER's own sign-in claims with a student's (role student, that studentId), so calling it as the harness's people would turn each into a student for every call after; driving it needs a fresh account per call, which the harness does not make yet.",
+diff --git a/tests/integration/callableIsolation/callableIsolationCases.mjs b/tests/integration/callableIsolation/callableIsolationCases.mjs
+index 9ee2579359b4b34ca66eb45ce7038151aa3d6c65..fffae40606a6da33b38449d968b0e5c09115b90e 100644
+--- a/tests/integration/callableIsolation/callableIsolationCases.mjs
++++ b/tests/integration/callableIsolation/callableIsolationCases.mjs
+@@ -397,6 +397,7 @@ export const CALLABLES = Object.freeze({
+   getMyGoal: { module: 'mathPathFunctions.js', ...noRecordId('The caller\'s own goals; takes no record id (behind studentGoals, off).') },
+   setMyGoal: { module: 'mathPathFunctions.js', ...noRecordId('Sets the caller\'s own goal, a skill they name; takes no record id (behind studentGoals, off).') },
+   suggestMyGoals: { module: 'mathPathFunctions.js', ...noRecordId('Suggests skills from the caller\'s own record; takes no record id (behind studentGoals, off).') },
++  getGoalEvidenceReport: { module: 'mathPathFunctions.js', ...notYetDriven('Takes classId. Behind studentGoals, off for every district: every caller, district A\'s own teacher included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on (with stamping on), drive it with A.class. Its own refusals (another district, another teacher, root, no teacher of record) are in tests/platform/goalEvidenceCallable.test.mjs.') },
+   resolveWeeklyPathGoalSnapshot: { module: 'mathPathFunctions.js', ...noRecordId('Freezes the caller\'s own weekly goal; takes no record id.') },
+   getPathRuntimeStatus: { module: 'mathPathFunctions.js', ...noRecordId('The platform\'s Math Path release and bank counts (the root administrator); takes nothing.') },
+   seedPathQuestionBank: { module: 'mathPathFunctions.js', ...noRecordId('Writes the platform\'s question bank (the root administrator); takes no district record.') },
+diff --git a/tests/integration/goalEvidence.test.mjs b/tests/integration/goalEvidence.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..3387b03b08f5ca0101a8ef5667f4e52343445ae2
+--- /dev/null
++++ b/tests/integration/goalEvidence.test.mjs
+@@ -0,0 +1,200 @@
++// The teacher's goal evidence report against a real Firestore (getGoalEvidenceReport; the owner's Q140).
++// Run through `npm run test:challenge-finish` (every tests/integration/*.test.mjs, in the Firestore emulator).
++//
++// The deployed callables, a made-up class, and every kind of goal. The rule is unit tested in
++// tests/platform/goalEvidence.test.mjs and who may ask in tests/platform/goalEvidenceCallable.test.mjs. This suite holds:
++//   * reached, moved up, not yet, running and ended by a combine; and a student who moved, was turned off, was combined
++//     and was deleted, none of whom is shown;
++//   * a report sends the database only reads, and every document of this suite is the same before and after it (the
++//     other suites run beside this one on the same database, so theirs change on their own);
++//   * each result is the one getMyGoal then saves for the same goal;
++//   * 200 full-size lessons (87 KB each, about 17 MB) are read, with the time and memory it took said in the output; 201
++//     say the class work may be incomplete.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Run through npm run test:challenge-finish.');
++const functionsRequire = createRequire(path.join(repo, 'functions/index.js'));
++// The backend starts the admin app itself, on the emulator's project (GCLOUD_PROJECT).
++const backend = functionsRequire('./platformEntry.js');
++const { getFirestore, Timestamp } = functionsRequire('firebase-admin/firestore');
++const db = getFirestore();
++const tenancy = await import('../../functions/shared/districtTenancy.mjs');
++const { standInDistrictFeaturesForTest } = await import('../../functions/shared/districtFeatureGate.mjs');
++const { currentDistrictFeatures } = await import('../../functions/shared/districtFeatures.mjs');
++const { resolveDistrictProfile } = await import('../../functions/shared/districtProfile.mjs');
++const { goalEndsAt, goalLastWeek } = await import('../../functions/shared/studentGoals.mjs');
++const { MASTERY_STATUS_CODE, shiftWeekKey } = await import('../../functions/shared/masteryHistory.mjs');
++
++const DISTRICT = resolveDistrictProfile().id;
++const DAY = 86_400_000;
++const NOW = Date.now();
++const TEACHER = 'goal.evidence@example.test';
++const CLASS = 'ge-class';
++const BIG_CLASS = 'ge-big-class';
++
++const turnedOn = async (run) => {
++  const restoreFeatures = standInDistrictFeaturesForTest({ ...currentDistrictFeatures(), studentGoals: true });
++  const restoreTenancy = tenancy.standInDistrictTenancyForTest({ ...tenancy.DISTRICT_TENANCY, stampNewWrites: true });
++  try { return await run(); } finally { restoreTenancy(); restoreFeatures(); }
++};
++const teacherAuth = { uid: 'ge-teacher', token: { role: 'teacher', email: TEACHER, email_verified: true, [tenancy.DISTRICT_FIELD]: DISTRICT } };
++const reportFor = (classId) => turnedOn(() => backend.getGoalEvidenceReport.run({ auth: teacherAuth, data: { classId } }));
++const myGoal = (studentId) => turnedOn(() => backend.getMyGoal.run({
++  auth: { uid: `student:${studentId}`, token: { role: 'student', studentId, [tenancy.DISTRICT_FIELD]: DISTRICT } }, data: {},
++}));
++/**
++ * What a run asks of Firestore, by request name: every request of the server library, read or write, goes through
++ * db.request or db.requestStream. This process runs one suite, so the requests are the report's own.
++ */
++const requestsOf = async (run) => {
++  const names = new Set();
++  const own = { request: db.request, requestStream: db.requestStream };
++  for (const [method, send] of Object.entries(own)) db[method] = function record(name, ...rest) { names.add(name); return send.call(this, name, ...rest); };
++  try { return { result: await run(), names: [...names].sort() }; } finally { for (const method of Object.keys(own)) delete db[method]; }
++};
++/** Every document of this suite (a made-up id starts with ge-), subcollections included, as text. */
++const ours = (at, text) => /(^|\/)ge-/.test(at) || text.includes('"ge-') || text.includes(TEACHER);
++const everything = async () => {
++  const seen = {};
++  const walk = async (collection) => {
++    const { docs } = await collection.get();
++    for (const doc of docs) {
++      const text = JSON.stringify(doc.data());
++      if (ours(doc.ref.path, text)) seen[doc.ref.path] = text;
++      for (const child of await doc.ref.listCollections()) await walk(child); // eslint-disable-line no-await-in-loop
++    }
++  };
++  for (const collection of await db.listCollections()) await walk(collection); // eslint-disable-line no-await-in-loop
++  return seen;
++};
++const put = (at, data) => db.doc(at).set({ [tenancy.DISTRICT_FIELD]: DISTRICT, ...data });
++const goalRecord = ({ studentId, classId = CLASS, daysAgo = 45, target = 'oneLevel', status = 'active', standard = 'A.3C' }) => ({
++  studentId, classId, standard, kind: 'skill', target, start: { status: 'Developing', estimate: 61 }, plan: { when: 'feelStuck', will: 'askMyTeacher' },
++  startsAt: NOW - daysAgo * DAY, endsAt: goalEndsAt(NOW - daysAgo * DAY), status, verdictWeek: null, hasOwnWords: true,
++  authorizedTeacherEmails: [TEACHER], suggestedBy: 'student', createdAt: NOW - daysAgo * DAY, updatedAt: NOW - daysAgo * DAY,
++});
++/** A student with one goal, their words on it, and (ended) the levels of its last whole week and of the week after. */
++const seedStudent = async (name, { endLevel = null, goal = {}, record = {} } = {}) => {
++  const studentId = `ge-${name}`;
++  const goalData = goalRecord({ studentId, ...goal });
++  await Promise.all([
++    put(`grades/${studentId}`, { classId: CLASS, status: 'active', firstName: name, lastName: 'Madeup', assignedTeacherEmail: TEACHER, ...record }),
++    put(`studentGoals/${studentId}-goal`, goalData),
++    put(`studentGoalWords/${studentId}-goal`, { studentId, classId: CLASS, text: `typed-by-${name}`, expireAt: Timestamp.fromMillis(NOW + DAY) }),
++    put(`studentMasteryProfiles/${studentId}`, { profiles: {
++      'A.3C': { mastery: { estimate: 60 }, dimensions: { eligibleGradeLevelEvents: 4, independentSuccesses: 1, dokRepresented: [1, 2] }, accumulator: { effectiveWeight: 4 } },
++    } }),
++    ...(endLevel ? [put(`studentMasteryHistory/${studentId}`, { weeks: {
++      [goalLastWeek(goalData)]: { skills: { 'A.3C': [72, MASTERY_STATUS_CODE[endLevel]] }, updatedAt: NOW },
++      [shiftWeekKey(goalLastWeek(goalData), 1)]: { skills: { 'A.3C': [12, MASTERY_STATUS_CODE['Needs Attention']] }, updatedAt: NOW },
++    } })] : []),
++  ]);
++  return studentId;
++};
++
++test('a made-up class: every kind of goal, the students who are not shown, nothing written, and the results getMyGoal then saves', async () => {
++  await put(`classes/${CLASS}`, { teacherOfRecord: TEACHER, status: 'active' });
++  await seedStudent('reached', { endLevel: 'Secure' });
++  await seedStudent('movedUp', { endLevel: 'Secure', goal: { target: 'mastered' } });
++  await seedStudent('notYet', { endLevel: 'Developing' });
++  await seedStudent('running', { goal: { daysAgo: 6 } });
++  await seedStudent('returned', { goal: { status: 'switched' } });
++  await seedStudent('moved', { endLevel: 'Secure', record: { classId: 'ge-another-class' } });
++  await seedStudent('off', { endLevel: 'Secure', record: { status: 'disabled' } });
++  await seedStudent('combined', { goal: { status: 'switched' }, record: { mergedInto: 'ge-reached' } });
++  const deleted = await seedStudent('deleted', { endLevel: 'Secure' });
++  await db.doc(`grades/${deleted}`).delete();
++  await put('assignments/ge-lesson', { title: 'Slope from tables', assignedClassIds: [CLASS], releaseAt: new Date(NOW - 30 * DAY).toISOString(), sections: [{ questions: [
++    { alignments: [{ framework: 'teks', code: 'A.3C', role: 'primary' }] }, { alignments: [{ framework: 'teks', code: 'A.2B', role: 'primary' }] }] }] });
++  const recommend = (id, studentId, daysAgo, extra = {}) => put(`studentPathInterventionAudit/${id}`, {
++    studentId, classId: CLASS, teacherEmail: TEACHER, teksCode: 'A.3C', action: 'recommend', createdAt: Timestamp.fromMillis(NOW - daysAgo * DAY), ...extra });
++  await recommend('ge-r1', 'ge-reached', 20);
++  await recommend('ge-r2', 'ge-notYet', 19);
++  await recommend('ge-r3', 'ge-notYet', 18, { action: 'clear', teksCode: null });
++  await recommend('ge-r4', 'ge-movedUp', 20, { teacherEmail: 'another@example.test' });
++
++  const before = await everything();
++  assert.ok(Object.keys(before).length > 30, 'the suite finds its own documents');
++  const { result: report, names } = await requestsOf(() => reportFor(CLASS));
++  assert.deepEqual(names, ['batchGetDocuments', 'runQuery'], 'reads, and nothing else');
++  assert.deepEqual(await everything(), before, 'every document is the same');
++  assert.ok((await requestsOf(() => db.doc('ge-check/write').set({ a: 1 }))).names.includes('commit'), 'a write would have been seen');
++
++  assert.equal(report.studentsInClass, 5);
++  assert.deepEqual(report.totals, { students: 4, reached: 1, movedUp: 1, notYet: 1, running: 1 });
++  assert.deepEqual(report.limits, { goals: false, recommendations: false, assignments: false });
++  const rows = Object.fromEntries(report.students.map((row) => [row.name, [row.started, row.now, row.status]]));
++  assert.deepEqual(rows, {
++    'reached Madeup': ['Developing', 'Secure', 'reached'],
++    'movedUp Madeup': ['Developing', 'Secure', 'movedUp'],
++    'notYet Madeup': ['Developing', 'Developing', 'notYet'],
++    'running Madeup': ['Developing', 'Developing', 'active'],
++    'returned Madeup': ['Developing', null, 'switched'],
++  });
++  assert.deepEqual(report.skills.map(({ standard, students, started, now }) => ({ standard, students, started, now })), [{
++    standard: 'A.3C', students: 4, started: [{ level: 'Developing', students: 4 }], now: [{ level: 'Developing', students: 2 }, { level: 'Secure', students: 2 }],
++  }]);
++  assert.deepEqual(report.skills[0].classWork.map(({ day: _day, ...entry }) => entry), [
++    { kind: 'assignment', dated: 'opened', title: 'Slope from tables', questions: 1, of: 2 },
++    { kind: 'myRecommendation', students: 1 },
++  ]);
++  const answer = JSON.stringify(report);
++  assert.equal(/typed-by|@|estimate|percent|average/i.test(answer), false, answer);
++
++  // The student opens their goals: getMyGoal settles and saves. It saves what the report had said, and the report stays the same.
++  for (const row of report.students.filter((entry) => !['active', 'switched'].includes(entry.status))) {
++    await myGoal(row.studentId); // eslint-disable-line no-await-in-loop
++    const saved = (await db.doc(`studentGoals/${row.studentId}-goal`).get()).data(); // eslint-disable-line no-await-in-loop
++    assert.equal(saved.status, row.status, row.name);
++  }
++  assert.deepEqual(await reportFor(CLASS), report, 'the same report once the results are saved');
++});
++
++test('200 full-size lessons are read and counted; 201 say the class work may be incomplete', async (t) => {
++  await put(`classes/${BIG_CLASS}`, { teacherOfRecord: TEACHER, status: 'active' });
++  await seedStudent('big', { record: { classId: BIG_CLASS }, goal: { classId: BIG_CLASS, daysAgo: 6 } });
++  // A real lesson's questions, repeated to 87 KB: what the built-in lessons average.
++  const lesson = JSON.parse(fs.readFileSync(path.join(repo, 'docs/assignments/Algebra1_Linear_Multiple_Representations_V5_FAMILY_UPDATED.json'), 'utf8'));
++  const questions = lesson.sections.flatMap((section) => section.questions);
++  // Firestore holds no list inside a list; the size is what matters here, so such a value is kept as its text.
++  const storable = (value, inList = false) => {
++    if (Array.isArray(value)) return inList ? JSON.stringify(value) : value.map((entry) => storable(entry, true));
++    return value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, storable(entry)])) : value;
++  };
++  const sections = [];
++  while (JSON.stringify(sections).length < 87 * 1024) sections.push({ questions: questions.map((question) => storable(question)) });
++  const bytes = JSON.stringify(sections).length;
++  const addLessons = async (from, to) => {
++    for (let start = from; start < to; start += 20) {
++      const batch = db.batch();
++      for (let i = start; i < Math.min(to, start + 20); i += 1) {
++        batch.set(db.doc(`assignments/ge-big-${String(i).padStart(3, '0')}`), { title: `Lesson ${i}`, assignedClassIds: [BIG_CLASS], createdAt: Timestamp.fromMillis(NOW - DAY), sections, [tenancy.DISTRICT_FIELD]: DISTRICT });
++      }
++      await batch.commit(); // eslint-disable-line no-await-in-loop
++    }
++  };
++  const onSkill = questions.filter((question) => question.alignments?.some((entry) => entry.code === 'A.3C' && entry.role === 'primary')).length * sections.length;
++  assert.ok(onSkill > 0);
++  await addLessons(0, 200);
++
++  const start = { at: performance.now(), rss: process.memoryUsage().rss };
++  let peak = start.rss;
++  const watch = setInterval(() => { peak = Math.max(peak, process.memoryUsage().rss); }, 10);
++  const whole = await reportFor(BIG_CLASS);
++  clearInterval(watch);
++  t.diagnostic(`200 lessons of ${bytes} bytes (${(200 * bytes / 1e6).toFixed(1)} MB): ${Math.round(performance.now() - start.at)} ms; memory ${Math.round(start.rss / 1e6)} MB before, ${Math.round(peak / 1e6)} MB at the most`);
++  assert.equal(whole.limits.assignments, false);
++  assert.equal(whole.skills[0].classWork.length, 200);
++  assert.ok(whole.skills[0].classWork.every((entry) => entry.questions === onSkill && entry.dated === 'created'));
++
++  await addLessons(200, 201);
++  const past = await reportFor(BIG_CLASS);
++  assert.deepEqual([past.limits.assignments, past.skills[0].classWork.length], [true, 200]);
++});
+diff --git a/tests/platform/districtRequestCoverage.test.mjs b/tests/platform/districtRequestCoverage.test.mjs
+index 38be7cf75ef76309a99c3ccb3efb885b095e8022..8d9dc8f699935d907588e5c4d89b3f0e3baf74e6 100644
+--- a/tests/platform/districtRequestCoverage.test.mjs
++++ b/tests/platform/districtRequestCoverage.test.mjs
+@@ -62,8 +62,8 @@ export const WRAPPED = Object.freeze([
+   'allowLatePassAfterSolutions', 'awardClassPoints', 'awardRewardGrant', 'checkLatePassUse', 'checkPracticePassUse', 'finishLatePass', 'getLatePassClassSummary',
+   'getStudentRewards', 'redeemClassReward', 'redeemPracticePass', 'resolveClassRewardRequest', 'reverseClassPointAward', 'revokeRewardGrant',
+   'saveClassRewardCatalog', 'setLatePassClassPolicy', 'syncStudentGrowthRewards', 'undoLatePassUse', 'undoPracticePassRedemption', 'useLatePass',
+-  // functions/mathPathFunctions.js: thirty callables, two scheduled jobs and the evidence trigger.
+-  'diagnosePathSkill', 'expireAskTeacherQuestions', 'getMyGoal', 'getMyMathPathSkillProgress', 'getMyPathSessionRecap', 'getMyWeeklyPathCompletions',
++  // functions/mathPathFunctions.js: thirty-one callables, two scheduled jobs and the evidence trigger.
++  'diagnosePathSkill', 'expireAskTeacherQuestions', 'getGoalEvidenceReport', 'getMyGoal', 'getMyMathPathSkillProgress', 'getMyPathSessionRecap', 'getMyWeeklyPathCompletions',
+   'getMyWeeklyPathHistory', 'getPathRuntimeStatus', 'getStudentWeeklyPathGoalSnapshot', 'getTeacherWeeklyPathCompletions', 'getWeeklyPathClassroomSync',
+   'hydrateAssignmentCcmr', 'initializeStarterPathQuestionBank', 'issueNextQuestion', 'promoteQuestionToPathBank', 'publishWeeklyPathGrades',
+   'rebuildPathCoverage', 'refreshBuiltInCoursePathBank', 'refreshReleasedAsvabPathBank', 'refreshReleasedCcmrPathBanks', 'resolveWeeklyPathGoalSnapshot',
+@@ -188,7 +188,7 @@ test('every deployed function, its kind, and whether it runs under the request w
+     if (wrapper) byKind[kind].wrapped += 1;
+   });
+   assert.deepEqual(byKind, {
+-    callable: { functions: 252, wrapped: 252 },
++    callable: { functions: 253, wrapped: 253 },
+     event: { functions: 9, wrapped: 8 },
+     schedule: { functions: 16, wrapped: 16 },
+     https: { functions: 3, wrapped: 1 },
+diff --git a/tests/platform/goalEvidence.test.mjs b/tests/platform/goalEvidence.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..070438ad611b3352bf1eac4cce457c895950a9e1
+--- /dev/null
++++ b/tests/platform/goalEvidence.test.mjs
+@@ -0,0 +1,189 @@
++// THE TEACHER'S GOAL EVIDENCE REPORT: THE RULE (functions/shared/goalEvidence.mjs; the owner's Q140).
++//
++// Pure. Who may ask, and what is read, is tests/platform/goalEvidenceCallable.test.mjs; the real records are
++// tests/integration/goalEvidence.test.mjs.
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import {
++  assignmentEvidence, buildGoalEvidence, evidenceDates, evidenceGoals, evidenceOutcome, evidenceRecordsNeeded, evidenceStudents,
++} from '../../functions/shared/goalEvidence.mjs';
++import { MASTERY_STATUS_CODE } from '../../functions/shared/masteryHistory.mjs';
++import { goalEndsAt, goalLastWeek, goalVerdict } from '../../functions/shared/studentGoals.mjs';
++
++const at = (iso) => Date.parse(iso);
++const NOW = at('2027-03-03T18:00:00Z');
++const TEACHER = 't@example.test';
++
++let n = 0;
++/** A goal set at `startsAt` that ends as the build ends one. */
++const goalOf = (studentId, { startsAt = at('2027-01-12T15:00:00Z'), standard = '8.5I', target = 'oneLevel', start = 'Developing', status = 'active', id = null } = {}) => {
++  n += 1;
++  return {
++    id: id || `g${String(n).padStart(3, '0')}`, studentId, classId: 'c1', standard, target, start: { status: start, estimate: 61 }, startsAt, endsAt: goalEndsAt(startsAt), status,
++    authorizedTeacherEmails: ['secret@example.test'], hasOwnWords: true,
++  };
++};
++const historyAt = (goal, status) => ({ weeks: { [goalLastWeek(goal)]: { skills: { [goal.standard]: [72, MASTERY_STATUS_CODE[status]] } } } });
++const profile = (standard, { estimate = 60, independent = 1 } = {}) => ({
++  [standard]: { mastery: { estimate }, dimensions: { eligibleGradeLevelEvents: 4, independentSuccesses: independent, dokRepresented: [1, 2] }, accumulator: { effectiveWeight: 4 } },
++});
++const student = (id, extra = {}) => ({ id, status: 'active', firstName: `First${id}`, lastName: `Last${id}`, ...extra });
++const recommendation = (studentId, iso, { teksCode = '8.5I', teacherEmail = TEACHER, action = 'recommend' } = {}) => ({
++  studentId, teacherEmail, action, createdAt: at(iso), ...(action === 'recommend' ? { teksCode } : {}),
++});
++const lesson = (id, { codes = ['8.5I'], ...assignment } = {}) => assignmentEvidence({
++  id, assignment: { title: `Lesson ${id}`, sections: [{ questions: codes.map((code) => ({ standards: { primary: [code] } })) }], ...assignment },
++});
++const report = (over = {}) => buildGoalEvidence({ now: NOW, students: ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => student(id)), teacherEmail: TEACHER, ...over });
++
++test('the four numbers add up to the students who set a goal; a goal ended by a combine is in none of them, and has no skill entry', () => {
++  const reached = goalOf('a');
++  const movedUp = goalOf('b', { target: 'mastered' });
++  const notYet = goalOf('c');
++  const running = goalOf('d', { startsAt: at('2027-02-24T15:00:00Z') });
++  const combined = goalOf('e', { status: 'switched', standard: '8.7C' });
++  const goals = [reached, movedUp, notYet, combined, running];
++  const result = report({
++    goals,
++    histories: { a: historyAt(reached, 'Secure'), b: historyAt(movedUp, 'Secure'), c: historyAt(notYet, 'Developing') },
++    profiles: { d: profile('8.5I') },
++  });
++  assert.deepEqual(result.totals, { students: 4, reached: 1, movedUp: 1, notYet: 1, running: 1 });
++  assert.equal(result.studentsInClass, 6);
++  assert.deepEqual(result.skills.map((skill) => [skill.standard, skill.students]), [['8.5I', 4]], 'no entry for the combined goal');
++  assert.deepEqual(result.skills[0].started, [{ level: 'Developing', students: 4 }]);
++  assert.deepEqual(result.skills[0].now, [{ level: 'Developing', students: 2 }, { level: 'Secure', students: 2 }]);
++  assert.deepEqual(result.students.map((row) => [row.studentId, row.status, row.now]), [
++    ['a', 'reached', 'Secure'], ['b', 'movedUp', 'Secure'], ['c', 'notYet', 'Developing'], ['e', 'switched', null], ['d', 'active', 'Developing'],
++  ]);
++});
++
++test('an ended goal shows the level of its last whole week, never today\'s, and the result getMyGoal would save; a saved result stands', () => {
++  const goal = goalOf('a');
++  const history = historyAt(goal, 'Secure');
++  const today = { '8.5I': profile('8.5I', { estimate: 10, independent: 0 })['8.5I'] };
++  const outcome = evidenceOutcome({ goal, profiles: today, history, now: NOW });
++  assert.deepEqual(outcome, { status: 'reached', level: 'Secure' });
++  assert.equal(outcome.status, goalVerdict({ goal, history }).status);
++  assert.deepEqual(evidenceOutcome({ goal: { ...goal, status: 'reached' }, profiles: today, history, now: NOW }), { status: 'reached', level: 'Secure' });
++  // The history keeps sixty weeks: past them the saved result stands, and no level is claimed.
++  assert.deepEqual(evidenceOutcome({ goal: { ...goal, status: 'reached' }, history: null, now: NOW }), { status: 'reached', level: null });
++  // The instant it ends it is ended; the millisecond before it is running, at today's level.
++  assert.equal(evidenceOutcome({ goal, profiles: today, history, now: goal.endsAt }).status, 'reached');
++  assert.deepEqual(evidenceOutcome({ goal, profiles: profile('8.5I'), history, now: goal.endsAt - 1 }), { status: 'active', level: 'Developing' });
++});
++
++test('a student with two goals counts once, by the newest; the student list shows both; on one skill they count once too', () => {
++  const first = goalOf('a');
++  const second = goalOf('a', { startsAt: at('2027-02-24T15:00:00Z') });
++  const result = report({ goals: [first, second], histories: { a: historyAt(first, 'Secure') }, profiles: { a: profile('8.5I') } });
++  assert.deepEqual(result.totals, { students: 1, reached: 0, movedUp: 0, notYet: 0, running: 1 });
++  assert.equal(result.skills[0].students, 1);
++  assert.deepEqual(result.skills[0].now, [{ level: 'Developing', students: 1 }]);
++  assert.deepEqual(result.students.map((row) => row.status), ['reached', 'active']);
++  // A newer goal ended by a combine does not hide the earlier one's result.
++  const switched = report({ goals: [first, { ...second, status: 'switched' }], histories: { a: historyAt(first, 'Secure') } });
++  assert.deepEqual(switched.totals, { students: 1, reached: 1, movedUp: 0, notYet: 0, running: 0 });
++});
++
++test('only students in the class now, not turned off, not combined; and only goals set in the dates, by the day in Central time', () => {
++  const roster = [student('a'), student('off', { status: 'disabled' }), student('merged', { mergedInto: 'a' })];
++  const students = evidenceStudents(roster);
++  assert.deepEqual(students.map((entry) => entry.id), ['a']);
++  // 04:30 UTC on Jan 13 is 10:30 PM on Jan 12 in Texas.
++  const late = goalOf('a', { startsAt: at('2027-01-13T04:30:00Z') });
++  const goals = [late, goalOf('off'), goalOf('merged'), goalOf('moved')];
++  assert.deepEqual(evidenceGoals({ goals, students }).map((goal) => goal.id), [late.id]);
++  assert.equal(evidenceGoals({ goals, students, dates: { from: '2027-01-12', to: '2027-01-12' } }).length, 1);
++  assert.equal(evidenceGoals({ goals, students, dates: { from: '2027-01-13', to: null } }).length, 0);
++  assert.equal(evidenceGoals({ goals, students, dates: { from: null, to: '2027-01-11' } }).length, 0);
++});
++
++test('the records read are only the ones a goal needs: a profile for a running goal, a history for an ended one, neither for a combined one', () => {
++  const goals = [goalOf('a'), goalOf('b', { startsAt: at('2027-02-24T15:00:00Z') }), goalOf('c', { status: 'switched' }), goalOf('d', { status: 'notYet' })];
++  assert.deepEqual(evidenceRecordsNeeded({ goals, now: NOW }), { profiles: ['b'], histories: ['a', 'd'] });
++});
++
++test('the dates asked for are real days or left out', () => {
++  assert.deepEqual(evidenceDates({}), { ok: true, from: null, to: null });
++  assert.deepEqual(evidenceDates({ from: '2027-01-12', to: '' }), { ok: true, from: '2027-01-12', to: null });
++  for (const bad of [{ from: '2027-02-31' }, { to: 'soon' }, { from: 20270112 }, { from: ['2027-01-12'] }, { from: '2027-03-01', to: '2027-02-01' }]) {
++    assert.equal(evidenceDates(bad).ok, false, JSON.stringify(bad));
++  }
++});
++
++test('class work: the assignments with questions on the skill, "opened" or "created", in the order they happened, in the dates and not in the future', () => {
++  const goal = goalOf('a');
++  const assignments = [
++    lesson('later', { releaseAt: '2027-01-20T15:00:00Z', codes: ['8.5I', '8.5I', '8.7C'] }),
++    lesson('made', { createdAt: { toMillis: () => at('2027-01-14T15:00:00Z') }, codes: ['8.5(I)'] }),
++    lesson('other', { releaseAt: '2027-01-15T15:00:00Z', codes: ['8.7C'] }),
++    lesson('before', { releaseAt: '2027-01-11T15:00:00Z' }),
++    lesson('future', { releaseAt: '2027-03-04T15:00:00Z' }),
++    lesson('bare', { releaseAt: '2027-01-21' }),
++  ];
++  const work = report({ goals: [goal], histories: { a: null }, assignments }).skills[0].classWork;
++  assert.deepEqual(work, [
++    { kind: 'assignment', day: '2027-01-14', dated: 'created', title: 'Lesson made', questions: 1, of: 1 },
++    { kind: 'assignment', day: '2027-01-20', dated: 'opened', title: 'Lesson later', questions: 2, of: 3 },
++    { kind: 'assignment', day: '2027-01-21', dated: 'opened', title: 'Lesson bare', questions: 1, of: 1 },
++  ]);
++  // A release date wins over the day it was made, even one that has not come yet.
++  const scheduled = lesson('scheduled', { releaseAt: '2027-04-01T15:00:00Z', createdAt: at('2027-01-14T15:00:00Z') });
++  assert.deepEqual(report({ goals: [goal], histories: { a: null }, assignments: [scheduled] }).skills[0].classWork, []);
++  // Not later today either, nor when the dates asked for run past today.
++  const tonight = lesson('tonight', { releaseAt: '2027-03-03T23:00:00Z' });
++  assert.deepEqual(report({ goals: [goal], histories: { a: null }, assignments: [tonight, assignments[4]], dates: { to: '2027-03-31' } }).skills[0].classWork, []);
++  assert.deepEqual(report({ goals: [goal], histories: { a: null } }).skills[0].classWork, [], 'nothing recorded is an empty list, never a guess');
++});
++
++test('an assignment counts by the codes that move mastery; one students cannot see is left out; one with no date is said, not dated', () => {
++  assert.deepEqual(assignmentEvidence({ id: 'x', assignment: { sections: [{ questions: [{ masteryEvidenceKeys: ['texas:A.5A'], standards: { primary: ['A.5A'] } }, {}] }, {}] } }).bySkill, { 'A.5A': 1 }, 'a question counts once');
++  assert.equal(assignmentEvidence({ id: 'x', assignment: { sections: [{ questions: [{}] }] } }), null);
++  assert.equal(lesson('hidden', { unpublished: true }), null);
++  assert.notEqual(lesson('archived', { archived: true }), null, 'archived work did happen');
++  const goal = goalOf('a');
++  const undated = report({ goals: [goal], assignments: [lesson('undated')] });
++  assert.deepEqual([undated.undatedClassWork, undated.skills[0].classWork], [true, []]);
++  assert.equal(report({ goals: [goal], assignments: [lesson('undated', { codes: ['8.7C'] })] }).undatedClassWork, false, 'only on a chosen skill');
++});
++
++test('My Path recommendations: only this teacher\'s own, not one that was cleared, students counted once a day, and no student outside the class', () => {
++  const goal = goalOf('a');
++  const recommendations = [
++    recommendation('a', '2027-01-20T15:00:00Z'), recommendation('a', '2027-01-20T16:00:00Z'), recommendation('b', '2027-01-20T17:00:00Z'),
++    recommendation('c', '2027-01-20T17:00:00Z', { teacherEmail: 'another@example.test' }),
++    recommendation('moved', '2027-01-20T17:00:00Z'),
++    recommendation('d', '2027-01-20T17:00:00Z', { teksCode: '8.7C' }),
++    // e: an earlier one replaced by a later one, which was cleared. The earlier stands.
++    recommendation('e', '2027-01-21T15:00:00Z'), recommendation('e', '2027-01-22T15:00:00Z'), recommendation('e', '2027-01-22T16:00:00Z', { action: 'clear' }),
++    // f: cleared by someone else. It was still taken back.
++    recommendation('f', '2027-01-23T15:00:00Z'), recommendation('f', '2027-01-23T16:00:00Z', { action: 'clear', teacherEmail: 'another@example.test' }),
++  ];
++  assert.deepEqual(report({ goals: [goal], recommendations }).skills[0].classWork, [
++    { kind: 'myRecommendation', day: '2027-01-20', students: 2 },
++    { kind: 'myRecommendation', day: '2027-01-21', students: 1 },
++  ]);
++  const past = report({ goals: [goal], recommendations, tooMany: { recommendations: true } });
++  assert.deepEqual([past.limits.recommendations, past.skills[0].classWork], [true, []], 'past the limit none is listed, never a part of them');
++});
++
++test('past the goals\' limit: no totals, no skills and no students, whatever is passed in', () => {
++  const result = report({ goals: [goalOf('a')], tooMany: { goals: true } });
++  assert.deepEqual([result.limits.goals, result.totals, result.skills, result.students], [true, null, null, null]);
++});
++
++test('the answer holds no estimate, no typed words, no email and no percentage or average', () => {
++  const ended = goalOf('a');
++  const running = goalOf('b', { startsAt: at('2027-02-24T15:00:00Z') });
++  const answer = JSON.stringify(report({
++    goals: [ended, running], histories: { a: historyAt(ended, 'Secure') }, profiles: { b: profile('8.5I') },
++    recommendations: [recommendation('a', '2027-01-20T15:00:00Z')], assignments: [lesson('one', { releaseAt: '2027-01-20T15:00:00Z' })],
++  }));
++  assert.equal(/estimate|words|@|percent|average|authorized|"6[01]"|:6[01]\b|:72\b/i.test(answer), false, answer);
++});
++
++test('a student with no usable name is null, never their id or email', () => {
++  const nameless = report({ students: [{ id: 'a', status: 'active', displayName: 'someone@example.test' }], goals: [goalOf('a')] });
++  assert.equal(nameless.students[0].name, null);
++});
+diff --git a/tests/platform/goalEvidenceCallable.test.mjs b/tests/platform/goalEvidenceCallable.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..9dcd6d9c5e3c77603117cb92aa39eaf3952e46f6
+--- /dev/null
++++ b/tests/platform/goalEvidenceCallable.test.mjs
+@@ -0,0 +1,244 @@
++// THE TEACHER'S GOAL EVIDENCE REPORT: WHO MAY ASK, AND WHAT IS READ (getGoalEvidenceReport in
++// functions/mathPathFunctions.js, functions/lib/goalEvidenceStore.js; the owner's Q125 and Q140).
++//
++// The deployed backend, on a small database that records every read and refuses (and counts) any write. Proves:
++//   - as shipped (studentGoals off) every caller is refused before anything is read;
++//   - only the class's teacher of record, by a verified email, is answered: root, another teacher, a co-teacher, a
++//     teacher the student's goal still names, and anyone for a class with no teacher are refused having read the
++//     class and nothing else;
++//   - the district must be known and the class's; with stamping off (as shipped) it is refused;
++//   - the reads, by name and bound, and never studentGoalWords; at each limit the report is whole, one past it says so.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { DISTRICT_FEATURE_FUNCTIONS, DISTRICT_FEATURE_OFF_MESSAGE, standInDistrictFeaturesForTest } from '../../functions/shared/districtFeatureGate.mjs';
++import { currentDistrictFeatures } from '../../functions/shared/districtFeatures.mjs';
++import { DISTRICT_FIELD, DISTRICT_TENANCY, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
++import { goalEndsAt } from '../../functions/shared/studentGoals.mjs';
++
++const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const functionsRequire = createRequire(path.join(repoRoot, 'functions/index.js'));
++
++// ---- a database of plain documents: reads answered and recorded, writes refused and counted ----
++const store = new Map();
++const log = { reads: [], writes: 0 };
++const refuseWrite = () => { log.writes += 1; throw new Error('a write was attempted'); };
++const snapshotOf = (fullPath) => {
++  const data = store.get(fullPath);
++  return { id: fullPath.split('/').pop(), exists: data !== undefined, data: () => (data === undefined ? undefined : structuredClone(data)) };
++};
++const queryOn = (name, filters = [], cap = Infinity, masked = false) => {
++  const matching = () => {
++    log.reads.push(`${name}?${filters.map(({ field, op, value }) => `${field} ${op} ${value}`).join(' & ')} limit ${cap}${masked ? ' masked' : ''}`);
++    return [...store.keys()].filter((key) => key.startsWith(`${name}/`)).sort().map(snapshotOf)
++      .filter((snapshot) => filters.every(({ field, op, value }) => (op === '==' ? snapshot.data()[field] === value : (snapshot.data()[field] || []).includes(value))))
++      .slice(0, cap);
++  };
++  return {
++    where: (field, op, value) => {
++      assert.ok(['==', 'array-contains'].includes(op), `${op} may need an index`);
++      return queryOn(name, [...filters, { field, op, value }], cap, masked);
++    },
++    select: () => queryOn(name, filters, cap, true),
++    limit: (count) => queryOn(name, filters, count, masked),
++    get: async () => { const docs = matching(); return { docs, empty: !docs.length, size: docs.length }; },
++    async* stream() { yield* matching(); },
++    add: refuseWrite,
++    doc: (id) => docAt(`${name}/${id}`),
++  };
++};
++const docAt = (fullPath) => ({
++  id: fullPath.split('/').pop(), path: fullPath,
++  get: async () => { log.reads.push(fullPath); return snapshotOf(fullPath); },
++  set: refuseWrite, update: refuseWrite, delete: refuseWrite, create: refuseWrite,
++});
++const db = {
++  collection: (name) => queryOn(name),
++  doc: docAt,
++  getAll: async (...refs) => refs.map((ref) => { log.reads.push(ref.path); return snapshotOf(ref.path); }),
++  runTransaction: refuseWrite, batch: refuseWrite, bulkWriter: refuseWrite, recursiveDelete: refuseWrite, collectionGroup: refuseWrite,
++};
++
++const Module = functionsRequire('node:module');
++const adminFirestore = functionsRequire('firebase-admin/firestore');
++const loadModule = Module._load;
++Module._load = function load(request, ...rest) {
++  if (request === 'firebase-admin/firestore') return { ...adminFirestore, getFirestore: () => db };
++  return loadModule.call(this, request, ...rest);
++};
++const backend = functionsRequire('./platformEntry.js');
++Module._load = loadModule;
++const { ROOT_ADMIN_EMAIL } = functionsRequire('./lib/auth');
++
++// ---- the world: one class of the current district, two students, one ended goal and one running ----
++const CURRENT = resolveDistrictProfile().id;
++const TEACHER = 'teacher@example.test';
++const NOW = Date.now();
++const DAY = 24 * 60 * 60 * 1000;
++const goal = (studentId, daysAgo, extra = {}) => ({
++  studentId, classId: 'c1', standard: '8.5I', target: 'oneLevel', start: { status: 'Developing', estimate: 61 }, startsAt: NOW - daysAgo * DAY,
++  endsAt: goalEndsAt(NOW - daysAgo * DAY), status: 'active', hasOwnWords: true, authorizedTeacherEmails: ['before@example.test'], [DISTRICT_FIELD]: CURRENT, ...extra,
++});
++const lesson = { title: 'Slope', assignedClassIds: ['c1'], createdAt: NOW - 30 * DAY, sections: [{ questions: [{ standards: { primary: ['8.5I'] } }] }] };
++const seed = (classRecord = {}) => {
++  store.clear();
++  store.set('classes/c1', { teacherOfRecord: TEACHER, coTeacherEmails: ['co@example.test'], [DISTRICT_FIELD]: CURRENT, ...classRecord });
++  store.set('grades/s1', { classId: 'c1', status: 'active', firstName: 'Rosa', lastName: 'Made' });
++  store.set('grades/s2', { classId: 'c1', status: 'active', firstName: 'Dev', lastName: 'Up' });
++  store.set('studentGoals/g1', goal('s1', 40));
++  store.set('studentGoals/g2', goal('s2', 5));
++  store.set('studentGoalWords/g1', { studentId: 's1', classId: 'c1', text: 'private words' });
++  store.set('assignments/a1', lesson);
++};
++const auth = ({ email = TEACHER, verified = true, role = 'teacher', district = CURRENT } = {}) => ({
++  uid: 'uid-t', token: { role, ...(email === null ? {} : { email }), ...(verified === null ? {} : { email_verified: verified }), ...(district ? { [DISTRICT_FIELD]: district } : {}) },
++});
++const GOALS_ON = { ...currentDistrictFeatures(), studentGoals: true };
++const KNOWN = { ...DISTRICT_TENANCY, stampNewWrites: true };
++const call = async (caller, { data = { classId: 'c1' }, switches = GOALS_ON, tenancy = KNOWN } = {}) => {
++  const restoreSwitches = standInDistrictFeaturesForTest(switches);
++  const restoreTenancy = standInDistrictTenancyForTest(tenancy);
++  log.reads = [];
++  log.writes = 0;
++  try {
++    const result = await backend.getGoalEvidenceReport.run({ auth: caller, data });
++    return { result, code: null, reads: log.reads, writes: log.writes };
++  } catch (error) {
++    return { result: null, code: error.code, message: error.message, reads: log.reads, writes: log.writes };
++  } finally {
++    restoreTenancy();
++    restoreSwitches();
++  }
++};
++const CLASS_ONLY = ['classes/c1'];
++const seedMany = (name, count, record) => { for (let i = 0; i < count; i += 1) store.set(`${name}/m${String(i).padStart(4, '0')}`, record(i)); };
++
++test.beforeEach(() => seed());
++
++test('as shipped (studentGoals off) the class\'s own teacher and root are refused before anything is read', async () => {
++  for (const caller of [auth(), auth({ email: ROOT_ADMIN_EMAIL })]) {
++    const off = await call(caller, { switches: null });
++    assert.deepEqual([off.code, off.message, off.reads, off.writes], ['failed-precondition', DISTRICT_FEATURE_OFF_MESSAGE, [], 0]);
++  }
++  assert.ok(DISTRICT_FEATURE_FUNCTIONS.studentGoals.includes('getGoalEvidenceReport'), 'and it is on the switch\'s own list');
++});
++
++test('signed out and a student are refused before anything is read', async () => {
++  assert.deepEqual([(await call(null)).code, log.reads], ['unauthenticated', []]);
++  const student = await call({ uid: 'student:s1', token: { role: 'student', studentId: 's1', email: TEACHER, email_verified: true, [DISTRICT_FIELD]: CURRENT } });
++  assert.deepEqual([student.code, student.reads], ['permission-denied', []]);
++});
++
++test('a class not named, or dates that are not days, are refused before anything is read', async () => {
++  for (const data of [{}, { classId: '' }, { classId: 'c1/x/y' }, { classId: 'x'.repeat(201) }, { classId: 'c1', from: '2027-02-31' }]) {
++    const refused = await call(auth(), { data });
++    assert.deepEqual([refused.code, refused.reads], ['invalid-argument', []], JSON.stringify(data));
++  }
++  const gone = await call(auth(), { data: { classId: 'none' } });
++  assert.deepEqual([gone.code, gone.reads], ['not-found', ['classes/none']]);
++});
++
++test('anyone but the class\'s teacher of record is refused having read the class and nothing else: root, another, a co-teacher, one the goals still name', async () => {
++  for (const email of [ROOT_ADMIN_EMAIL, 'another@example.test', 'co@example.test', 'before@example.test']) {
++    const refused = await call(auth({ email }));
++    assert.deepEqual([refused.code, refused.reads, refused.writes], ['permission-denied', CLASS_ONLY, 0], email);
++  }
++});
++
++test('an email that is missing, empty or not verified never matches, a class with no teacher included', async () => {
++  for (const caller of [{ email: null }, { email: '' }, { verified: false }, { verified: null }]) {
++    const refused = await call(auth(caller));
++    assert.deepEqual([refused.code, refused.reads], ['permission-denied', CLASS_ONLY], JSON.stringify(caller));
++  }
++  for (const teacherOfRecord of ['', '   ', null, undefined]) {
++    seed({ teacherOfRecord });
++    for (const caller of [{}, { email: null }, { email: '' }, { email: ROOT_ADMIN_EMAIL }]) {
++      const refused = await call(auth(caller));
++      assert.deepEqual([refused.code, refused.reads], ['permission-denied', CLASS_ONLY], JSON.stringify([teacherOfRecord, caller]));
++    }
++  }
++});
++
++test('the district must be known and the class\'s: stamping off (as shipped), none on the sign-in, none on the class, or another\'s, each refused having read the class only', async () => {
++  const refusals = [
++    await call(auth(), { tenancy: null }),
++    await call(auth({ district: null })),
++  ];
++  seed({ [DISTRICT_FIELD]: null });
++  refusals.push(await call(auth()), await call(auth({ district: null })));
++  seed({ [DISTRICT_FIELD]: 'some-other-district' });
++  refusals.push(await call(auth()));
++  refusals.forEach((refused, i) => assert.deepEqual([refused.code, refused.message, refused.reads], ['failed-precondition', 'Goals are not available for your class yet.', CLASS_ONLY], `refusal ${i}`));
++});
++
++test('the class\'s teacher is answered, root too when root is that teacher; the reads are these and no others, each bounded; nothing is written', async () => {
++  const { result, reads, writes, message } = await call(auth({ email: 'Teacher@Example.test' }));
++  assert.equal(message, undefined);
++  assert.equal(writes, 0);
++  assert.deepEqual([result.success, result.classId, result.totals], [true, 'c1', { students: 2, reached: 0, movedUp: 0, notYet: 1, running: 1 }]);
++  assert.deepEqual(result.students.map((row) => row.name), ['Rosa Made', 'Dev Up']);
++  assert.deepEqual([...reads].sort(), [
++    'assignments?assignedClassIds array-contains c1 limit 201 masked',
++    'classes/c1',
++    'grades?classId == c1 limit 101 masked',
++    'studentGoals?classId == c1 limit 501',
++    'studentMasteryHistory/s1',
++    'studentMasteryProfiles/s2',
++    'studentPathInterventionAudit?classId == c1 limit 501',
++  ]);
++  assert.equal(JSON.stringify(result).includes('private words'), false);
++  seed({ teacherOfRecord: ROOT_ADMIN_EMAIL });
++  assert.equal((await call(auth({ email: ROOT_ADMIN_EMAIL }))).result?.success, true);
++  assert.equal((await call(auth())).code, 'permission-denied', 'and the teacher before them is not');
++});
++
++test('with no goal in the dates nothing more is read than the class, its students and its goals', async () => {
++  const { result, reads } = await call(auth(), { data: { classId: 'c1', from: '2001-01-01', to: '2001-02-01' } });
++  assert.deepEqual([result.totals.students, result.skills, result.students], [0, [], []]);
++  assert.equal(reads.length, 3);
++});
++
++test('100 students are shown; 101 are refused with a plain message, before their goals are read', async () => {
++  const student = () => ({ classId: 'c1', status: 'active' });
++  seedMany('grades', 98, student);
++  assert.equal((await call(auth())).result.studentsInClass, 100);
++  seedMany('grades', 99, student);
++  const refused = await call(auth());
++  assert.equal(refused.code, 'failed-precondition');
++  assert.match(refused.message, /more than 100 student accounts/);
++  assert.equal(refused.reads.length, 2);
++});
++
++test('500 goals are counted; 501 give no totals, no skills and no students, and nothing more is read', async () => {
++  seedMany('studentGoals', 498, () => goal('s1', 60));
++  const whole = (await call(auth())).result;
++  assert.deepEqual([whole.limits.goals, whole.students.length, whole.totals.students], [false, 500, 2]);
++  seedMany('studentGoals', 499, () => goal('s1', 60));
++  const past = await call(auth());
++  assert.deepEqual([past.result.limits.goals, past.result.totals, past.result.skills, past.result.students], [true, null, null, null]);
++  assert.equal(past.reads.length, 3);
++});
++
++test('500 recommendations are listed; 501 are not listed at all, and it says so', async () => {
++  const row = () => ({ classId: 'c1', studentId: 's1', teacherEmail: TEACHER, action: 'recommend', teksCode: '8.5I', createdAt: NOW - 3 * DAY });
++  const mine = (result) => result.skills[0].classWork.filter((entry) => entry.kind === 'myRecommendation').length;
++  seedMany('studentPathInterventionAudit', 500, row);
++  const whole = (await call(auth())).result;
++  assert.deepEqual([whole.limits.recommendations, mine(whole)], [false, 1]);
++  seedMany('studentPathInterventionAudit', 501, row);
++  const past = (await call(auth())).result;
++  assert.deepEqual([past.limits.recommendations, mine(past), past.totals.students], [true, 0, 2]);
++});
++
++test('200 assignments are listed; past them 200 are, and it says the class work may be incomplete', async () => {
++  const listed = (result) => result.skills[0].classWork.length;
++  seedMany('assignments', 199, () => lesson);
++  const whole = (await call(auth())).result;
++  assert.deepEqual([whole.limits.assignments, listed(whole)], [false, 200]);
++  seedMany('assignments', 200, () => lesson);
++  const past = (await call(auth())).result;
++  assert.deepEqual([past.limits.assignments, listed(past)], [true, 200]);
++});
+diff --git a/tests/platform/gradesIndexExemptions.test.mjs b/tests/platform/gradesIndexExemptions.test.mjs
+index d525cec29d18d87ac0cba5263909d7478b780569..76f702ab0a9f9ede8ad3755dcf3ab4dd66121a16 100644
+--- a/tests/platform/gradesIndexExemptions.test.mjs
++++ b/tests/platform/gradesIndexExemptions.test.mjs
+@@ -125,6 +125,7 @@ const clauseText = (text, index) => {
+ const SHARED_FILTER = { name: 'studentsOfClassFilter', file: 'functions/shared/rosterMembership.mjs' };
+ const SHARED_FILTER_CALL_SITES = [
+   { file: 'functions/gradingFunctions.js', clause: 'where(...studentsOfClassFilter(classId))' },
++  { file: 'functions/lib/goalEvidenceStore.js', clause: 'where(...membership.studentsOfClassFilter(classId))' },
+ ];
+ 
+ const checkGradeQueries = (queries, sharedFilter, exempted) => {
+diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
+index 24fd6c7ce23c3ea593bf5b9d65f3dbb4fbddbb30..e5e1aef946b3f742bc5b882768407a7ab7d3d902 100644
+--- a/tests/platform/tenancy/tenancyInventory.mjs
++++ b/tests/platform/tenancy/tenancyInventory.mjs
+@@ -318,7 +318,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
+     getClassroomConnectionStatus getDisciplineSettings getGoogleAuthUrl getGoogleClassroomDiagnostics
+     getGraphFeatureRushRound getLatePassClassSummary getLineGraphRound getLiveChallengeExperience
+     getLiveChallengeHostRoster getLiveChallengeMatchRecap getMyMathPathSkillProgress
+-    getMyGoal getMyPathSessionRecap getMyTeamsGrades getMyWeeklyPathCompletions getMyWeeklyPathHistory
++    getGoalEvidenceReport getMyGoal getMyPathSessionRecap getMyTeamsGrades getMyWeeklyPathCompletions getMyWeeklyPathHistory
+     getStudentPersistenceRecoveryReport getStudentRewards getStudentSecureExamReview
+     getStudentTeamsGrades getStudentTestCycle getStudentWeeklyPathGoalSnapshot getTeacherTestCyclePlans
+     getTeacherWeeklyPathCompletions getTeamsSyncMirror getTeamsSyncState getTestCycleOperation getTestItemAnalysis

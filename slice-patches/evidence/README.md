@@ -1,0 +1,58 @@
+# The goal evidence slices
+
+Apply `E1.patch` on S1c of `after-serverkey-signin-d9b7ad8/`.
+
+**Server only, off.** One new server function: **`getGoalEvidenceReport`** (`functions/mathPathFunctions.js`). No screen calls
+it; no rules, no index, no browser file. Code allowed by Q142 (recorded in `docs/commercial/owner-decisions.md` as the lanes
+lead reported it); nothing to `main` before Friday 8 January 2027.
+
+| Slice | Base | Head | Tree (reproduced on a clean base) | sha256 |
+| --- | --- | --- | --- | --- |
+| E1 | S1c `a41cd9e3b0a669a2143a5ae4798d89fbdb8a64a0` (tree `2a5ea3bacca08bbdf1c3ecb98fad45da97955727`) | `7f29c393d849431d816542a865c2867d311ad191` | `7fe5c1f8cb37dcf81617d077d325b703a47c1143` | `d76e8b3709f798c57756fead2d2282ef10d6d38e436bbfb552c7015bef721709` |
+
+**Ledger,** `node scripts/switch-ledger.mjs --base a41cd9e3b0a669a2143a5ae4798d89fbdb8a64a0`: **EXIT 0**. 5 hunks: 4 (b),
+1 (c), none unexplained. 58 ON THE BASE notes: S1c's 57 and S1c's own one.
+
+**For the audit to look at first: one line added to an existing test.** `tests/platform/gradesIndexExemptions.test.mjs` keeps
+an exact list of the places that may use `studentsOfClassFilter`, and says a new one is "a reviewed edit to this list".
+`singleClassGuard.test.mjs` requires new code to use that filter, so E1's one roster query is added as a second entry. No
+check is changed. Four mutants around the entry were each red.
+
+**Choices the plan left open, for the audit to rule on:**
+- An assignment the teacher has unpublished is left out; an archived one is kept.
+- An assignment on a chosen skill with no date is not listed, and the answer says so (`undatedClassWork`).
+- A clear takes back the student's latest My Path recommendation, whoever cleared it.
+- With no first date asked for, class work starts on the day of the first goal shown.
+- Past 500 goals the student list is left out too, not only the totals and the skills.
+- An ended goal older than the sixty weeks of history shows its saved result and no level.
+- Past 100 student accounts in the class (turned-off ones included) it refuses before the goals are read.
+- The sign-in must say the email is verified; one that says nothing is refused.
+
+**Tests.** 26 new (24 platform, 2 emulator). 48 mutants on the platform tests, 8 on the emulator tests and the 4 above: all
+red. Every new test is turned red by at least one. The mutant to test table is in
+`docs/plans/switch-ledger/notes/goal-setting-build.md` (in the patch), section E1.
+
+**Gates:**
+
+| Gate | Result | Run on |
+| --- | --- | --- |
+| lint | exit 0 | the delivered tree |
+| platform, whole | 22,091 tests: 22,088 passed, 0 failed, 3 skipped (existing) | the delivered tree |
+| rules | 420 of 420 (the second of its two parts; exit 0 for both) | tree `5837ff2b1c3c` |
+| callable isolation | 5 of 5 | tree `5837ff2b1c3c` |
+| callable boundaries | 101 of 101 | tree `5837ff2b1c3c` |
+| challenge-finish (holds E1's emulator tests) | 676 of 676 | tree `5837ff2b1c3c` |
+| build, build:firebase, first-load budget | exit 0, within baseline | tree `5837ff2b1c3c` |
+| first load, exact bytes | identical: 136,885 / 707,522 / 821,217; every file of the browser build is identical to S1c's | tree `5837ff2b1c3c` |
+
+The delivered tree is `5837ff2b1c3c` plus that one test line and six lines of notes, so the other gates were not run again.
+The functions manifest against `main` 277 to 281: this function and S1's three. It exits 1 on any difference; that is expected.
+Two earlier whole runs were red and are fixed: the roster query first named `classId` itself (`singleClassGuard`), then was
+not on the list above; and the emulator test compared the whole database while other suites were writing to it. It now
+records every request the report sends, allows only reads, and compares this suite's own documents.
+
+**Time and memory:** 200 lessons of 87 KB read in 0.9 to 1.3 seconds in a process of its own, 110 MB to 134 MB at the most
+(the function has 512 MiB). Emulator figures, not production's.
+
+**Not run:** the browser journeys (no browser file changes) and the other emulator suites.
+**Next:** E2 and E3 wait until the audit has taken E1. S2 does not start.
