@@ -205,6 +205,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 15:35 UTC on 2026-12-22: three more lanes of mine; a grading finding the lanes lead should know
+
+- **`claude/lane-polish-fixes`** (`session_01CM3eFnSrT5MdcY26ehVPu9`): fixes the polish walk's ranked list from the top, each its own patch, no switch, held for the owner's yes (Q169). **`claude/lane-grades-6-8-tools`** (`session_01CM3eFj3vE7rDoVgUEDVawA`). **`claude/lane-tool-sample-never-graded`** (`session_01CM3eFjfb5bafZk5QBtFT3z`).
+- **Finding, from `claude/lane-built-in-ai-audit` @ `2a1b28e55`, not yet reproduced by a second lane:** a tool action whose numbers sit under a field name the platform does not read is shown and GRADED as the tool's built-in sample; 19 of 93 actions pass validation with no data; Pre-Flight gives no warning. Lanes lead: if any lane of yours writes or edits tool questions (the bank, pasted lists, the answer-checker survey), have it check its questions against that page's table.
+- Q168: AP Calculus AB first.
+
 ### State, 15:25 UTC on 2026-12-22: Q167 yes; four more lanes of mine (so the lanes lead does not open the same)
 
 - **Q167, the owner's yes:** the assignment average shows at most Secure, never Mastered; built by `claude/lane-mastered-needs-right` behind its rule switch, off.
