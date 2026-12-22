@@ -10,16 +10,18 @@ The Assignments list and the assignment page. Behind `NEW_STUDENT_VIEW`, which s
 - `scripts/lib/ciAreas.mjs`: one row for the browser driver. **`.github/workflows/student-runtime-browser-gates.yml` needs a step beside line 666:** `node tests/browser/newStudentViewScreens.mjs`. Not in this patch.
 - No frame file is touched.
 
-## The patch
+## The patches
 
-| | |
-| --- | --- |
-| File | `slice-patches/SV-3-on-c874fbe1d.patch` |
-| sha256 | `7d338abf75b65ffbd178b8cba56ecb8d12785c2a5e98d550fd52f7308c583132` |
-| Base | `main` `c874fbe1d87f` |
-| Tree after `git am` | `f9032a41085f3c52c5bc90a6d01b8d18c70e1cba` (checked in a fresh worktree) |
-| Files | 29 |
-| New server functions, rules changes | none |
+Base `main` `c874fbe1d87f`; they also apply on `7410a50b0` (#893) with the ledger at exit 0. The first is new files only. The second is every line in a shared file, with the tests and driver that need them.
+
+| Patch, in this order | sha256 | Tree after `git am` | Files |
+| --- | --- | --- | --- |
+| `slice-patches/SV-3-1-screens.patch` | `3623197e666b2eaa3b85220c8d197b204ccf100fe536bd1b355e969a755609da` | `609acd2b33a950f304685f317fc0aa326bf5d397` | 20 |
+| `slice-patches/SV-3-2-mount.patch` | `196ebec0a67415ecfc9cd574f08278d71ce93b7942ca01652b4ab0972d118ccb` | `f9032a41085f3c52c5bc90a6d01b8d18c70e1cba` | 9 |
+
+No new server function and no rules change. After each patch, not only the last: ledger exit 0, lint 0, off build identical to main's, and this lane's own tests pass.
+
+They make the same tree as the single patch pushed earlier today, which they replace.
 
 ## The gate, on that tree
 
@@ -34,15 +36,15 @@ First load, exact bytes (as written / as downloaded, gzip 9):
 
 | Path | main, and this patch (off) | main, switch on | this patch, switch on |
 | --- | --- | --- | --- |
-| signIn | 431,525 / 136,885 | 431,932 / 137,062 | 432,062 / 137,116 |
-| studentHome | 2,173,768 / 707,522 | 2,176,600 / 708,732 | 2,179,220 / 709,930 |
-| teacherHome | 2,520,360 / 821,217 | 2,523,192 / 822,431 | 2,525,813 / 823,636 |
+| signIn | 431,525 / 136,885 | 431,932 / 137,062 | 432,062 / 137,115 |
+| studentHome | 2,173,768 / 707,522 | 2,176,600 / 708,732 | 2,179,220 / 709,919 |
+| teacherHome | 2,520,360 / 821,217 | 2,523,192 / 822,431 | 2,525,813 / 823,615 |
 
-Off, nothing is added. On, the screens themselves load when opened; the added bytes are the mount and small shared files. The switch-on figures were measured before the last fix (one rule in a stylesheet that is not in the first load, and its test).
+Off, nothing is added. On, the screens themselves load when opened; the added bytes are the mount and small shared files.
 
 ## Reads with the switch on
 
-The student's own Late Pass uses and the class's Late Pass policy, both already allowed to a student: when Assignments opens, and on a closed assignment's page.
+Two, both already allowed to a student: the student's own Late Pass uses, and the class's Late Pass policy. Both are made once when Assignments opens. The assignment page makes the same two, once, only when the assignment is closed. Each is made again after a pass is used. None on Home.
 
 ## Not checked
 

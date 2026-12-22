@@ -9,42 +9,38 @@ Home. Behind `NEW_STUDENT_VIEW`, which stays **off**. Goes on top of SV-3.
 - `src/app/lazyScreens.js`: lines inside slice 3's folded `if`.
 - No frame file is touched. The CI step is the one SV-3 names.
 
-## The patch
+## The patches
 
-| | |
-| --- | --- |
-| File | `slice-patches/SV-4-on-SV-3.patch` |
-| sha256 | `508ab8af4cce6839bdfe3d2fd797f6e6864db1c09f66de9d9f9cba9cb70ae0e6` |
-| Base | `main` `c874fbe1d87f` with SV-3 applied (tree `f9032a41085f3c52c5bc90a6d01b8d18c70e1cba`) |
-| Tree after `git am` | `44ccf22d07279fd21900ce48066074d2045f58fa` (checked in a fresh worktree) |
-| Files | 20 |
-| New server functions, rules changes | none |
+On `main` `c874fbe1d87f` (or `7410a50b0`) with both SV-3 patches applied.
 
-Its ledger records are keyed from `c874fbe1d87f`. Once SV-3 is on main, the changed files' records need re-keying, as SV-1b's did.
+| Patch, in this order | sha256 | Tree after `git am` | Files |
+| --- | --- | --- | --- |
+| `slice-patches/SV-4-1-screen.patch` | `ed701600c5a654c9881f599489897a5ec7f26bb7c2ccf2574d8e2f9bb7707e5e` | `9ae37ab6455e616395de3ec4306155c005245fd4` | 8 |
+| `slice-patches/SV-4-2-mount.patch` | `7cb3a1df4bc791323abdb5208fff8aa1a954f0a340b6ea4fe763f50c9135668d` | `c45b2b5c9448baef2e0a610d7b4f56adeb376181` | 10 |
+
+No new server function and no rules change. After each patch, not only the last: ledger exit 0, lint 0, off build identical to main's, and this lane's own tests pass.
+
+Ledger records are keyed from main without SV-3. Once SV-3 is on main, the changed files' records need re-keying, as SV-1b's did.
 
 ## The gate, on that tree
 
 - `npm run lint`: exit 0. Ledger against `c874fbe1d87f`: **exit 0**.
-- **Off build against main's exact build: identical, 783 files** (`diff -r`; only a browser driver changed after it).
+- **Off build against main's exact build: identical, 783 files** (`diff -r`).
 - `npm run test:platform`: **still running**; this line will be filled in with its real result.
 - `tests/browser/newStudentViewScreens.mjs`: exit 0, **67 checks** (Home added to the nine cases, and Home by keyboard). The accessibility audit finds nothing.
-- Mutations: 13, of which 12 were caught at first; the thirteenth (a countdown on a second open Warm-Up) showed a loose test, now tightened, and is caught.
+- Mutations: 14 of 14 caught. One (a countdown on a second open Warm-Up) got through at first and showed a loose test, since tightened.
 - Forced colours: looked at, laptop and phone, Home, the list and the page.
 
-First load, exact bytes (as written / as downloaded): off, the same as main's (SV-3's table). Switch on: signIn 432,146 / 137,161; studentHome 2,180,190 / 711,093; teacherHome 2,526,783 / 824,788. Home's own screen (18.9 KB as written) is loaded after, on demand.
+First load, exact bytes (as written / as downloaded): off, the same as main's (SV-3's table). Switch on: signIn 432,146 / 137,151; studentHome 2,180,214 / 711,087; teacherHome 2,526,807 / 824,780. Home's own screen (18.9 KB as written) is loaded after, on demand.
 
 ## Reads with the switch on
 
-The student's own Late Pass uses, once each time Home opens. The TEAMS answer is the one the page already asks for: no second call (tested).
+None of its own (tested). The TEAMS answer is the one the page already asks for.
 
-## Seen, not changed here
-
-- The "Warm-Up is active" toast says "9m remains" to a student whose plan hides countdowns. It is today's toast.
-- On a phone that toast slides under the identity bar (known, slice 1c).
-- In the rail, "Assignments" is wider than its box with large text or high contrast (the frame lane's).
+**So one thing in the design is missing:** its Home lists an open Late Pass under "Ways to raise my grade", and that needs the student's own uses. It is on Assignments instead. If it should be on Home, the choice is one read of the student's own uses after Home is drawn.
 
 ## Not checked
 
-As SV-3. Also: an open Late Pass, a live challenge and an open exit ticket on Home are proven in node or by the model, not in the browser; the goal slot is empty.
+As SV-3. Also: a live challenge and an open exit ticket on Home are proven in node or by the model, not in the browser; the goal slot is empty.
 
 Pictures: `slice-patches/pictures/SV-4/`.
