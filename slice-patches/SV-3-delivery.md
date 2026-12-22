@@ -51,6 +51,22 @@ Off, nothing is added. On, the screens themselves load when opened; the added by
 
 Two, both already allowed to a student: the student's own Late Pass uses, and the class's Late Pass policy. Both are made once when Assignments opens. The assignment page makes the same two, once, only when the assignment is closed. Each is made again after a pass is used.
 
+## The audit's changes: `SV-3-4-audit.patch`
+
+Audit seven: take with changes. This patch is them. It goes after `SV-3-3-hide-guard` and before `SV-4-1`; the patches above keep their sha256s.
+
+| | |
+| --- | --- |
+| sha256 | `3780581b15c479eca7e1ddc7e8e144a2311a1c51c6c681066adfd37020e219ef` |
+| Trees on `main` `53cb8403c` | SV-3-4 `cc4bee09a2be3b11e63b0108289b55847f3fe0af`, then SV-4-1 `c986f9d4e35d75680db0362dcc0c8549a7513fac`, SV-4-2 `db9e042e12c3a2bb5ce3e2c2eafda8e1630ec184` |
+| Trees on `main` `4d3a1e29f` | all six: `4ace0da0d25b`, `d6710d309833`, `6a57c087eb1d`, `295d98ea2aaf`, `575dbec2404b`, `00982edef6a98df4928352b167b814957e523604` |
+
+1. **The untrue sentence.** "Counts what you have answered. Unfinished sections count when the assignment closes." is now "Questions you have not answered yet count as 0 for now." It shows only while some are unanswered. The grade itself is as it was.
+2. **The two tests owed:** Classroom's number, and a test's own scores, while the teacher holds the grade.
+3. **The three suggested tests:** paused work cannot be continued; "Try again" opens the no-credit practice; the next student never has the last one's Late Pass uses.
+
+Checks, with SV-4 on `main` `4d3a1e29f`: off build identical to that `main`'s; ledger 0; lint 0; browser 69 checks, exit 0; mutations 8 of 8 caught; `test:platform` **still running**.
+
 ## Departures from the approved design, all known ones
 
 1. "Ask my teacher" is not on the assignment page: no question is open there (the integrator's ruling).
@@ -59,6 +75,7 @@ Two, both already allowed to a student: the student's own Late Pass uses, and th
 4. "Review" on a section shows only once the assignment is closed.
 5. The Weekly Math Path row is on Assignments only when this visit has already loaded the week's progress (Home loads it).
 6. A number pressed on Home (late, due today, second chances) opens Assignments filtered across all tabs, not one tab.
+7. The sentence under "Grade so far" is not mock-up 03's, which said unanswered work does not count yet. It does, as 0.
 
 ## Not checked
 
