@@ -56,7 +56,7 @@ They apply after the moving and notes patches, so the clash I raised is gone. 01
 - **Six planted faults, all red:** the average still saying Mastered; the Path left to its own 0.9 cut-off; the Path saying Mastered from the average; a wrong DOK-3 answer counted; the assignment count laid over a server record; the count tool ignoring records stored split.
 - **Emulator, 17 files:** 107 of 107 as shipped; 105 of 107 with both forced on. One is the lane's test of the shipped state; the other builds its students with the rule already on, so the tool rightly counts three drops where it expects one.
 - **For the owner, before turning it on:** a skill that is Mastered only by the assignment average drops to Secure **that day**, with no new answer from the student, and its place on the Path can change. The count tool says how many; it reads real records, so only the operator can run it.
-- **Two cut-offs at 90% the lane's page does not list, both unchanged by 03:** the weekly plan still labels a skill at 90 or more as "Challenge" work (`recommendationV2.js:169`), and the server still lets a Challenge open at a stored estimate of 90 (`courseChallengeEarned`, `mathPathFunctions.js:1246`). Neither shows the word Mastered. Worth a line on that page.
+- **Two cut-offs at 90% stay as they are, and the lane's page says so:** the weekly plan still labels a skill at 90 or more as "Challenge" work (`recommendationV2.js:169`), and the server still lets a Challenge open at a stored estimate of 90 (`courseChallengeEarned`, `mathPathFunctions.js:1246`). Neither shows the word Mastered.
 - **Not run:** the rules suite (no rules change); browser journeys.
 
 ## MASTERED-NEEDS-RIGHT, first cut (`00bd1b293`): replaced by the re-cut above; its checks stand
