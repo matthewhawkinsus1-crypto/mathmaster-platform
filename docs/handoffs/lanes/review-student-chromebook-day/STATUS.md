@@ -19,7 +19,7 @@ applied nowhere.
 
 Late Test answers (Q171, Q172): design in `late-test-answer-design.md`, sent to the lead; nothing cut.
 
-Waiting on the lead's word, nothing cut: finding 23 (large text), finding 19 (`time-up-offline-note.md`: the exact words, and keeping the device's
+Waiting on the lead's word, nothing cut: finding 23 (large text; the accessibility lane is taking a second look), finding 19 (`time-up-offline-note.md`: the exact words, and keeping the device's
 copy). `told-plainly-proposal.md` and `test-next-while-offline-design.md` stay proposals.
 
 ## Polish notes

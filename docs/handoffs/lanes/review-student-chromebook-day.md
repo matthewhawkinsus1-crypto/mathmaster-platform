@@ -52,7 +52,7 @@ New student view: **off** (as shipped). Every finding is on the current student 
 | 20 | **SERIOUS** | SHOWN (added 13:48 UTC; passed on by the accessibility lane, reproduced here on `main` `c874fbe1`) | **The graphing calculator comes back with its equation and no line.** Type y = 2x + 1, close, open again: the row still says y = 2x + 1, the plane shows the two gray points and no line, until the row is edited (`rig/calculatorReopen.mjs`, `shots/calculator-reopen-staar.png`). **Not only on the STAAR screen:** 8 of 8 reopenings there, 8 of 8 on ordinary classwork, and 6 of 6 there with the processor slowed 6 times. The graph's description still tells a screen reader "Graph showing line 1, y equals 2x plus 1, in blue." **A secure Test has it too:** driven on the emulators, 0 of 5 reopenings drew the line (`rig/journeys/calculatorInTest.mjs`). | The panel covers part of the question at 1366 by 768, so students close and reopen it all the time. Each time the graph they were reading is gone, and the equation beside it looks wrong. No answer is lost. | `slice-patches/GRAPH-CALCULATOR-REDRAWS-ON-REOPEN.patch`, on `main` `c874fbe1`, for audit: closing puts the graph state back to 'idle'. It stayed 'ready', and on reopening 'loading' and 'ready' arrived together, so the step that draws the lines saw no change. With it: STAAR and classwork 6 of 6, a secure Test 5 of 5. |
 | 21 | MINOR | SHOWN (added 14:24 UTC) | **When the clock closes the Warm-Up, the student is told the teacher did:** "Your teacher closed the Warm-Up for this class. Your saved work is available for review, but no new submission is allowed." Nobody had closed it (`rig/journeys/bellWords.mjs warmup`). | It blames the teacher for a timer, and it says nothing about an answer left behind by a dropped connection. | `slice-patches/WARMUP-CLOSED-WORDS.patch`, on `main` `d542afea`: that one line (`src/app/student/assignmentWorkspaceView.jsx:1505`) becomes "The Warm-Up is closed for this class. Your saved work is available for review, but no new submission is allowed.", true whoever closed it. To say *which* it was would need one more field, `teacherClosed`, from `getWarmupState` in `src/assignmentLifecycle.js` (code on the page, not a callable); not proposed. |
 | 22 | **SERIOUS** | SHOWN (added 14:42 UTC) | **In a Test, Next saves the answer before the last keys when the page has stalled, and the rest is gone.** 77 typed over 1, then Next in a stall: the server holds 7, or 1, and the box shows that on going back. Through "Review and submit" and "Submit test": 77 was on screen, **1 was graded**, 3 of 3. Nothing tells the student. See "Finding 22 in detail". | A Test has one submission and no second look. The student saw the right answer go in. | `slice-patches/SECURE-TEST-NEXT-SAVES-WHAT-IS-SHOWN.patch`, on `main` `d542afea`. A move waits for the answer on screen to be reported, then saves. On the emulators 12 of 12 kept, against 0 of 12 on `main`. When it happens the harm equals finding 1's. |
-| 23 | **SERIOUS** | SHOWN (added 15:56 UTC) | **The large-text support does not make the question larger.** On classwork the task is 17 pixels with the support and without it, the answer box 24 and 24, Submit 16 and 16. What grows is the toolbar's words, from 13 to 26, the banner and a few buttons (`rig/textSizes.mjs`, `shots/large-text-classwork-none-and-large.png`). **In a secure Test nothing grows at all** (`rig/textSizesTest.mjs`). | The support is on a student's plan, and the teacher's page offers it as "Larger text". The student gets the same small question and less room for it. It is on for every student marked inclusion too, with nothing ticked. | See "Finding 23 in detail". No patch. |
+| 23 | **SERIOUS**, awaiting a second look | SHOWN (added 15:56 UTC) | **The large-text support does not make the question larger.** On classwork the task is 17 pixels with the support and without it, the answer box 24 and 24, Submit 16 and 16. What grows is the toolbar's words, from 13 to 26, the banner and a few buttons (`rig/textSizes.mjs`, `shots/large-text-classwork-none-and-large.png`). **In a secure Test nothing grows at all** (`rig/textSizesTest.mjs`). | The support is on a student's plan, and the teacher's page offers it as "Larger text". The student gets the same small question and less room for it. It is on for every student marked inclusion too, with nothing ticked. | See "Finding 23 in detail". No patch. |
 
 ### Finding 1 in detail
 
@@ -183,7 +183,35 @@ One question on one screen: not checked on graphs, tables, tools, Home or a phon
 - `src/App.css` is **not** in `src/app/student`, so it is not held. It is in the first load; two lines go and two come.
 - A secure Test needs `SecureExamContainer.jsx` to put the support's class on its screen: a second, separate step.
 - It changes what every inclusion student sees, so it is the owner's to approve.
-- Until then, the browser's own zoom does enlarge the question.
+- Until then, the browser's own zoom does enlarge the question: see below.
+
+**How each page was reached.** A new browser at 1366 by 768, one student (910007), signed in with ID and PIN on the ordinary
+sign-in page, then the question's own address (`/assignments/a-today/classwork/1`, `/dol/1`, `/warmup/1`), or
+`/test-cycle/lane-test` and "Start Test". Nothing was scrolled, focused, typed or resized before measuring; the size is the
+one the browser reports for the words themselves.
+
+**How the support was turned on.** By writing the student's plan straight into the emulator before sign-in: `large-text` in
+its accommodations, or inclusion status on with nothing else. **Not through the teacher's screen**, so someone checking this
+should tick it there. The large text plainly was on: the toolbar and banner grew.
+
+**What the product says it does** (read in the code):
+
+- To the teacher it is called **"Larger text"** (`functions/shared/supportCatalog.mjs:193`). With inclusion on, the plan
+  editor says it "also applies".
+- It is marked as applied automatically and recorded as provided, with no one checking that the text grew.
+- My Math Path has its own rule, with the reason written beside it: "a student with large text needs the MATHEMATICS to grow,
+  not just the page chrome around it" (`PathSupportBar.jsx:36-40`). My Math Path was not measured.
+
+**Chrome's own zoom at 1366 by 768** (`rig/browserZoom.mjs`; a window of 1093 by 614 drawn 1.25 times larger, which is what
+zoom does; the real Chrome menu was not used). Two questions, one of them a system of equations:
+
+| | Task | Answer box | What breaks |
+| --- | --- | --- | --- |
+| No supports, 125% | 17 to 21.3 | 24 to 30 | Nothing seen (`shots/no-supports-zoom-125-classwork.png`) |
+| No supports, 150% (one question) | 25.5 | 36 | Answer box in full view |
+| Large text, 125% | 21.3 | 30 | **The two-row toolbar and two-row banner take over half the screen.** The top of the task card is under the banner; on the system question a third of the answer box is behind the toolbar as it opens (`shots/large-text-zoom-125-system.png`) |
+
+Nothing scrolled sideways. So zoom works, and works better **without** the support than with it.
 
 ### Finding 3: the patch
 
