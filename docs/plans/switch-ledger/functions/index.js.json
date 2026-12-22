@@ -1,3 +1,0 @@
-[
-{"key":"90d42611ad83e751","at":"+82","box":"c","what":"loads the new domain module lessonImportFunctions: three functions that exist for every district; with aiLessonImport off (as shipped) startLessonImport refuses before reading, discardLessonImport finds nothing (no import can exist), the daily purge reads an empty collection and writes nothing; no other function's load changes"}
-]

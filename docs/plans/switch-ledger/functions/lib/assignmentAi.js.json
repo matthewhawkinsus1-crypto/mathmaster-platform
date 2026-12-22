@@ -1,3 +1,0 @@
-[
-{"key":"e21cacc5fcf03fef","at":"+603","box":"c","what":"exports requestOpenAi, the provider call it already made, so the lesson draft's client can use it; nothing in the existing functions changes"}
-]

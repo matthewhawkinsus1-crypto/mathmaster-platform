@@ -1,4 +1,0 @@
-[
-{"key":"53bd539b330e2f37","at":"+5016,2","box":"b","what":"R5-PRE2, behind claimRequired (off): updateTestCycleAudience asks refuseUnissuedDistrict with onlyWhenClaimRequired before its first write; with claimRequired off that decides nothing, so every call is as before (tests/platform/callerWithoutDistrictWritesNothing.test.mjs)"},
-{"key":"d4300184d3c45046","at":"+9","box":"c","what":"R5-PRE2: the import of refuseUnissuedDistrict beside districtStampFor, for the one call below; loading the name changes nothing"}
-]

@@ -1,7 +1,0 @@
-[
-{"key":"1c2353dfdeebf3df","at":"+29","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): Live Challenge says it before a lock-in. Test: answerFormRules.test.mjs."},
-{"key":"3b5776d96e5c2e30","at":"+21,5","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): Live Challenge holds an entry not in its box's form, or until the rule is in (answerFormHold). Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
-{"key":"7180127e1845da76","at":"+31","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): Live Challenge says it before a lock-in. Test: answerFormRules.test.mjs."},
-{"key":"ad4ff7c3218549f1","at":"+1,2","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): Live Challenge holds an entry not in its box's form, or until the rule is in (answerFormHold). Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
-{"key":"f4b0fcb720bc6c7c","at":"+19","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): Live Challenge says it before a lock-in. Test: answerFormRules.test.mjs."}
-]

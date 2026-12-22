@@ -1,5 +1,0 @@
-[
-{"key":"20ee9e469f105afd","at":"+188,6","box":"b","what":"R5-PRE3, behind claimRequired (off): permanentlyDeleteStudents asks refuseUnissuedDistrict with onlyWhenClaimRequired before anything is read or written; with claimRequired off that decides nothing, so every run is as before (tests/integration/studentDeletion/studentDeletion.test.mjs, the last case)"},
-{"key":"e6352e6857437a9f","at":"+104","box":"c","what":"R5-PRE3: the import of refuseUnissuedDistrict, for the one call below; loading the name changes nothing"},
-{"key":"e7b631ec3d4e2ac9","at":"+45,3","box":"c","what":"R5-PRE3: three comment lines in the contract, saying what the call below does"}
-]

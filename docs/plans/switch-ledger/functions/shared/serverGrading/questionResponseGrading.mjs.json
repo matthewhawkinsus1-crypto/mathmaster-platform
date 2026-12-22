@@ -1,4 +1,0 @@
-[
-{"key":"0922b1a698ce58d7","at":"+32,2","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): the server's grading dispatch applies the form a box asks for (withAnswerForms). Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
-{"key":"ab9cabac4a7dc0a5","at":"+81","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): the server's grading dispatch applies the form a box asks for (withAnswerForms). Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."}
-]

@@ -1,7 +1,0 @@
-[
-{"key":"167a757c46e9b949","at":"+69,2","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): the inspector's accepts reads the form too (answerFormGrading refusedByAnswerForm), as the graders now apply it outside matchesFieldAnswer. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
-{"key":"37121682109c4300","at":"+684,2","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the response inspector names the form when an equal answer was refused for it. Test: responseInspectorReasons.test.mjs."},
-{"key":"80c3ecaf14933d4e","at":"+276,3","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): the inspector's accepts reads the form too (answerFormGrading refusedByAnswerForm), as the graders now apply it outside matchesFieldAnswer. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
-{"key":"8fbeaf79743a25a0","at":"+375","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the response inspector names the form when an equal answer was refused for it. Test: responseInspectorReasons.test.mjs."},
-{"key":"f508227d31b6102a","at":"+258","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the response inspector names the form when an equal answer was refused for it. Test: responseInspectorReasons.test.mjs."}
-]
