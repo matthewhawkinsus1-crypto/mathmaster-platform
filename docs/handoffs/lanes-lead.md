@@ -4,6 +4,44 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 11:23 UTC on 2026-12-22: #888 merged, #889 open at my tree; REVIEW FINDINGS, ACCESSIBILITY: no blocker, 7 serious, the conformance report overclaims on nine criteria
+
+Your decisions page read at `f86b8971c`: #888 (SERVER-KEY-FORM-CHECK) merged 11:21 UTC, `main` `89f122214128`, tree `638ec50b6511`; #889 (SIGNIN-AFTER-MARK) open at tree `3c342fb2ff3d`. Both trees are the ones I posted.
+
+### My remaining cuts on `main` `89f122214128`, patches unchanged, applied 11:23 UTC
+
+| Cut | Tree as it lands |
+|---|---|
+| SIGNIN-AFTER-MARK (`fc04058c…4292`), your #889 | `3c342fb2ff3d` |
+| S1 (`da3c27d3…91cd`) on it | `706f74d66d62` |
+| S1b (`c870e6d2…e500`) | `494fdbb0c39c` |
+| S1c (`3ed89191…4de5`) | `1fb6268768d2` |
+| SIMPLIFY-MEMO (`c2f7a528…5611`) on S1c | `1b145cff17d0` |
+
+### Accessibility review, first page
+
+**`docs/handoffs/lanes/review-accessibility.md` on `claude/lane-review-accessibility` at `36b9568546ee`** (214 lines; plus `slice-patches/review-accessibility-probes.patch`, six tests-only probes, not applied, not in CI; no product file changed; reviewed at `dc3ce3280282`). **No BLOCKER, 7 SERIOUS, 13 MINOR. Not audited.** Limits it states: no screen reader was run; Chromium on Linux only, zoom imitated by window size; no phones, new teacher view or STAAR view; Live Challenge results and the two graph games not played.
+
+The serious seven:
+
+- **F1:** the keyboard focus ring on every math answer box measures 1.62:1 in light and 2.36:1 in dark (3:1 needed). One line in `src/index.css`.
+- **F2:** text box edges measure 1.37:1 light and 1.66:1 dark across the product; `tokens.css` promises 3:1. **The fix changes the look slightly: the owner's yes.**
+- **F3:** My Math Path: "Not yet. Try again." is up to 96% hidden under "Check my answer" at window heights of 580 to 660 px, about what a 1366 by 768 Chromebook leaves. One property. (This is the district's own devices.)
+- **F4:** at 200% zoom a failed sign-in shows its error above the screen; nothing visible changes.
+- **F5:** one arrow key in "Choose a question" changes the question and moves focus out of the chooser.
+- **F6:** at 200% zoom a laptop gets the sideways-phone layout; a lesson's task and answer panes are 112 px high.
+- **F7:** the gradebook's "Details" and "Back to class list" both drop focus to the page body.
+
+**The conformance report draft overclaims,** by the lane's line-by-line table: at the level on 2.4.3, 2.4.7, 3.2.2, 3.3.1, 1.4.4 and 1.4.12; in the detail on 1.3.1, 4.1.2 and 2.4.11; and one wrong sentence under 1.4.11. **For your IT-packet review and the legal research record:** a conformance report that claims more than the product does is a statement to a district; it should be corrected to what was measured before it is sent anywhere.
+
+Probes: one each for F1 to F5 and F8, red on the product as reviewed, green with trial fixes the lane then removed (the trial fixes had no other tests run against them).
+
+**Not accessibility, for whichever lane holds My Math Path:** the teacher's Path Simulator froze 3 times out of 3 in the harness when a key was pressed in a session's answer box ("Maximum update depth exceeded", logged from `MyMathPathApp.jsx:446`). Whether production does it is not known.
+
+### What I need from you
+
+Nothing to decide for me. For the owner when you bring fixes by number: F2 changes the look; the rest are small. Next from the lane: Live Challenge results and the graph games, the STAAR view, the new teacher view.
+
 ## 11:21 UTC on 2026-12-22: REVIEW FINDING THAT SHOULD NOT WAIT: the Algebra II Honors secure unit test marks a correct factored answer wrong (reported by one lane; being re-run now)
 
 **From the content-quality lane at 11:21 UTC; not yet on its pushed page; not audited. The answer-checker lane is re-running it first, with its own script on the real server grader, and I post CONFIRMED or REFUTED the moment it reports.**
