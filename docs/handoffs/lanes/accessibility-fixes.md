@@ -157,6 +157,7 @@ times, the number buttons, the tools folded into More. **The tries left must sta
   off what leaves it were not swept for the same fault.
 - In the last seconds of a Live Challenge round the clock pulses for up to 10 seconds. Reduced motion stops it.
 - "High contrast" still leaves small grey words as they were, and Home unchanged. A new record of it is marked version 2 because its edges can now be seen in both themes, not because everything on the screen changed.
+- Library, "Assign to class" by keyboard: the app goes to Assignments and focus is left on the page body, still so after five seconds (WCAG 2.4.3; `AssignmentLibraryBase.jsx`, `TeacherWorkspace.jsx`). Sent to the teacher view lane; not fixed.
 - The support line on an assignment (a row of short chips) and the case review's per-assignment line say "provided" without the words of patch R (audit six). A shorter form would be new wording for the owner.
 - With "Decluttered interface" the points go from every student screen, a little wider than the owner's list (a question and Home): one bar draws them.
 - On a question the page opens scrolled a little, so the lesson's due date can stand just above the window, with or without this support. Main does the same.
