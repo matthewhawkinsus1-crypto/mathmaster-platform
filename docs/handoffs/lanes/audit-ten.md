@@ -23,7 +23,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | GRAB-THE-GRAPH `b5f1e00a8a3e…`, grading half | **TAKE**, switch off. One thing owed before the switch goes on. The screen is with audit eleven |
 | PLANE-SPACE-1-SWITCH `ac8ac5406d41…`, grading half | **TAKE**, switch off. Nothing owed. Patches 2 to 6 not read yet |
 | TOOL-SAMPLE-NEVER-GRADED, final cut `7bee369ae`, patch `327d47645668…` | **TAKE WITH CHANGES**: a number written but unreadable (`"1/2"`) must be a gap |
-| TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE `2e0be22b9f93…` | **TAKE**; owner's yes, students see it. Full run queued |
+| TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE `2e0be22b9f93…` | **TAKE**; owner's yes, students see it. Full run clean |
 | BLANK-SUBMIT-SPENDS-NO-TRY `4ba689755f22…` | **TAKE WITH CHANGES**: one test it breaks, two tests it lacks. The code is right. Owner's yes, students see it |
 | BLANK-ATTEMPTS-COUNT `057fd609a7f3…`, TEST-BLANK-IS-UNANSWERED `304cab1081fe…` | **TAKE**, after the one above |
 | IMPORT-KEEPS-EVERY-NUMBER | Not cut yet |
@@ -225,7 +225,7 @@ In order: TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, BLANK-SUBMIT-SPENDS-NO-TRY, BLANK-ATT
 - **The ten current patches on `32a5b9bb4`:** two ledger pages collide, `intervalNumberLine.mjs.json` and `LiveChallengeStudent.jsx.json`. Keep both sides. Tree `4b2a4566b5bb`, ledger 0, lint 0. Place a Point needs nothing more.
 - **GEOMETRY-A-SHAPES-ON-THE-PLANE:** its tool has no `blank` rule, so with `NEW_COURSES` on it cannot load at all; two of its test files fail. Whichever lands second must add `blank: ANY_ENTRY` to `declarations/planeFigures.mjs`. With that line its three test files pass and all five of its screens open as blank. The lane's own "every tool" test does not notice the missing rule, because it judges any tool behind a switch by the calculator tool's rule. Suggested: use each tool's own.
 
-**Not run yet:** a full platform run of the four. It is queued, with the ten patches, on tree `4b2a4566b5bb`. The lane reports one test over its time limit in its own full run, passing alone.
+**Full platform suite of the four with the ten patches, on tree `4b2a4566b5bb`: 22,284 tests, 22,282 passed, 0 failed, 2 skipped; exit 0.** The test over its time limit in the lane's own run passed here. Item 1 above is in the emulator suite, which this run does not include, so it is still owed.
 
 ## PLANE-SPACE-1-SWITCH (sha256 `ac8ac5406d41…`, on main `32a5b9bb4`, tree `e8efa1fd451f`), grading half: TAKE
 
