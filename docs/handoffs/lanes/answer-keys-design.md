@@ -33,7 +33,16 @@ None now. If the owner says yes, the list by slice is in page 1, section 4. Slic
 
 ## Verdicts and rulings
 
-- **2026-12-22, lanes lead, standing instruction from the owner:** note anything that lacks commercial polish under `## Polish notes
+- **2026-12-22, lanes lead, on hold:** audit three is fact-checking both pages. **They do not go to the owner until its verdict.** Changed now, as asked: page 1 gives no where or when for what is exposed, and page 2 does not name the two published secure Tests (names sent by message).
+- **2026-12-22, lanes lead, expected from the audit:** the check cost is too low. It counts every run of the last seven days at about 152,700 minutes, near $4,000 a month at the listed price, and the week before had under a third as many runs. When the verdict comes, restate the cost as a range, with both weeks and where the price was read. Until then, do not quote page 2's $2,400 or the 94,000 minutes above.
+- **2026-12-22, lanes lead, standing instruction from the owner:** note anything that lacks commercial polish in the last section of this page, one table row each, newest first; fix nothing; no security weakness in a row. Pushed pages from this lane describe what is exposed in kind and count only, never a method; anything sharper goes to the lead by message.
+- **What this lane did about it:** its first push (`12066a96` to `616ce7c0`) went further than that, and later commits removed it. The earlier commits stay in the branch's history, because history is never rewritten here.
+
+## Questions for the owner
+
+Page 1, section 6 (five) and page 2, section 5 (four). Each has a recommendation, and the recommended answer to every one is yes. On hold until the audit's verdict.
+
+## Polish notes
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
