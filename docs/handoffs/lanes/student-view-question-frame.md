@@ -86,6 +86,12 @@ unless a row says otherwise. To see one, add what the last column says to the tr
    this is not today's place, so it is a **departure for you to see**. A phone keeps today's.
    ![The graphing and the keypad calculator, open at 1366 by 768](student-view-question-frame-calculator.jpg)
 
+## Known gap, until 05-D
+
+With the frame lane's shared full screen (their 1c and 1d) in and 05-D not yet, closing a question forgets a student's
+full-screen choice: the frame ends full screen itself, and their helper reads that as the student ending it. 05-D uses
+their one helper and lands with them (the lead's order, 2026-12-22).
+
 ## Kept true for the moving explanations lane
 
 The worked example stays above the dock and the Tools sheet; the question's place may hold something that is not a
