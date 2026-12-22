@@ -14,7 +14,7 @@ sees any of it today. The names in the pictures are made up.
 | Teacher: "Goals" on the Standards dashboard (top of the page) | The printed copy or PDF |
 | --- | --- |
 | ![The teacher's page](2026-12-22-goal-setting-owner-sheet/4-teacher-page.png) | ![The printed copy](2026-12-22-goal-setting-owner-sheet/5-printed-copy.png) |
-| Only the class's own teacher sees it. Administrators, you included, see only classes they teach. | No students on it unless the teacher picks initials or names, each time. It ends with the one T-TESS line. |
+| Only the class's own teacher sees it. Administrators, you included, see only classes they teach. | No students on it unless the teacher picks initials or names, each time. You decided its last line on 22 December (Q216): "I may use this page as my own evidence for my appraisal. It is not a rating." That goes in with the January work; the pictures still show the old line. |
 
 ## Students on a printed copy: the rule
 

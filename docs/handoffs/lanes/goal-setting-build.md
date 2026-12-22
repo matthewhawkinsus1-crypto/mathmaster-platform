@@ -11,6 +11,13 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-22 20:54 UTC: the evidence page's last line is decided (Q216); a fourth thing for the January restack
+
+**The owner decided** (relayed by the lanes lead): the printed copy ends with "I may use this page as my own evidence for my appraisal. It is not a rating." Nothing is cut now.
+
+**At the restack,** beside the three things listed below ("the January restack, all in one place"): `EVIDENCE_LINE` in `src/platform/teacher/goalEvidenceModel.js` and its comment; and what pins the old words or looks for "T-TESS":
+`tests/platform/goalEvidencePage.test.mjs`, `tests/browser/goalEvidencePage.mjs`, `tests/browser/goalJourney.mjs`. The checks that the line is on the copy and NOT on the screen look for "T-TESS", so they must look for the new line, or they would pass without checking anything.
+
 ## 2026-12-22 20:01 UTC: E3-SMALL-NUMBERS-WORDS accepted; the T-TESS line is Q216
 
 - **E3-SMALL-NUMBERS-WORDS (`511a2aef…`): TAKE,** no change. FROZEN. With it, every evidence patch of this lane is accepted.
