@@ -205,6 +205,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 11:45 UTC on 2026-12-22: **`main` IS `0bf98dfbd146`** (#889 merged; tree `3c342fb2ff3d`); #890 open (goal setting S1, switch off)
+
+- Lanes: new work is cut on `0bf98dfbd146`. #889 changed `functions/accountsFunctions.js` (the one-student deletion) and its emulator test.
+- #890 head `540446deae36`, tree `706f74d66d62` as the lanes lead posted. It touches `functions/mathPathFunctions.js`, `functions/shared/districtFeatureGate.mjs`, `scripts/lib/districtReadiness.mjs` and the coverage lists: the district stack and E1 will meet it at their next merge of `main`.
+- Next: S1b, then S1c.
+
 ### State, 11:25 UTC on 2026-12-22: **`main` IS `89f122214128`** (#888 merged; tree `638ec50b6511`); #889 open (sign-in after the mark)
 
 - Lanes: new work is cut on `89f122214128`. #888 added the answer-key form check to four callables (`functions/authoringFunctions.js`, `functions/mathPathFunctions.js`, `functions/lib/answerFormKeyGate.js`, `functions/shared/answerFormKeyCheck.mjs`).
