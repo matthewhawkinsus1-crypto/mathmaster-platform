@@ -25,11 +25,11 @@
 | 2 | `verify-kept-matches` | before the live purge | `10e626f0487e` | `5ca229b7be83` |
 | 3 | `live-challenge-name-after-deletion` | after the live purge is verified | `2ada6e09f54b` | `954ae0132283` |
 | 4 | `purge-receipt-exact` | after | `4473632270d6` | `32457fb4e520` |
-| 5 | `repair-match-recognitions` | after | `8b7afd268a8c` | `ecb566f40021` |
+| 5 | `repair-match-recognitions` | after | `b5beb466c237` | `326304e9d361` |
 | A | `district-google-accounts` (independent) | before that tool's first real run | `0cdb592ff899` | `5e5ae25233ab` |
-| B | `district-certificate-still-there` (on A) | before that tool's first real run | `185c5eaa6545` | `8dfdeb9f620f` |
+| B | `district-certificate-still-there` (on A) | before that tool's first real run | `6970ad659417` | `7e3b2043f70e` |
 
-Trees are on `main` at `c874fbe1d`. Full `npm run test:platform`, 0 fail each: patch 1, 22091; patches 1 and 2, 22091; all of 1 to 5, 22092; A, 22080; A with B, 22095. Stopping at patch 3, 22091; stopping at patch 4, 22092; 0 fail both. Audit four: patch 1 TAKE; A TAKE. Targeted on the 1 to 5 stack: student-purge emulator 38 of 38, deletion 48 of 48, related platform files 103 pass, 0 fail, ledger and lint clean. The per-finding sections below may quote earlier cuts; this table is current.
+Trees are on `main` at `c874fbe1d`. Full `npm run test:platform`, 0 fail each: patch 1, 22091; patches 1 and 2, 22091; all of 1 to 5, 22092; A, 22080; A with B, 22095. Stopping at patch 3, 22091; stopping at patch 4, 22092; 0 fail both. Audit four: patches 1 to 4 TAKE; A TAKE. 5 and B were TAKE WITH CHANGES, one missing test each; both tests are now in the patches, which are the cuts above. Only tests changed, so no new whole-suite run: the runs counted here for 5 and B are of the earlier cuts. With the new tests: student-purge emulator 38 of 38, district account tests 24 of 24, lint and ledger clean; with its check switched off, each new test fails. Full shas: 5 `b5beb466c237d216e79edc5d731706a44e8c3cde81884b9096524fe864d7a568`, B `6970ad65941727867cad32826ca148aa537d72d9ace00a010861b198f74e3be1`. All seven also apply to `main` at `870b3d781` (not run there). Targeted on the 1 to 5 stack: student-purge emulator 38 of 38, deletion 48 of 48, related platform files 103 pass, 0 fail, ledger and lint clean. The per-finding sections below may quote earlier cuts; this table is current.
 
 ## The table
 

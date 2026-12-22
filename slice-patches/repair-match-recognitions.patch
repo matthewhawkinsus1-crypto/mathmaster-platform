@@ -211,10 +211,10 @@ index 000000000..e7c9b48e4
 +  process.exit(1);
 +}
 diff --git a/tests/integration/studentPurge/studentPurge.test.mjs b/tests/integration/studentPurge/studentPurge.test.mjs
-index 56c281ffe..70cf3ecd0 100644
+index 56c281ffe..67f10dac0 100644
 --- a/tests/integration/studentPurge/studentPurge.test.mjs
 +++ b/tests/integration/studentPurge/studentPurge.test.mjs
-@@ -1114,6 +1114,62 @@ test('32. --verify sees a deleted player\'s name left on a finished match, which
+@@ -1114,6 +1114,69 @@ test('32. --verify sees a deleted player\'s name left on a finished match, which
    assert.equal(verifyLines(left.stdout)[3].why, 'a finished match still carries the name of a player no longer in it: liveChallengeRooms (1)');
  });
  
@@ -249,6 +249,13 @@ index 56c281ffe..70cf3ecd0 100644
 +  const plan37 = /--plan ([0-9a-f]{64})/.exec(look.stdout)[1];
 +  const receiptDir = path.join(scratch(), 'repair');
 +  const go = (planSha, dir) => tool(['--assume-current-district', '--execute', '--plan', planSha, '--operator', 'Made Up Operator', '--out', dir]);
++  // Without the project typed a second time, or with another typed there, the same run changes nothing.
++  for (const second of [[], ['--confirm-project', `${PROJECT}-other`]]) {
++    const unconfirmed = spawnSync(process.execPath, ['scripts/repair-match-recognitions.mjs', '--project', PROJECT, ...second, '--district', CURRENT_DISTRICT_ID, '--assume-current-district', '--execute', '--plan', plan37, '--operator', 'Made Up Operator', '--out', receiptDir], { cwd: repoRoot, encoding: 'utf8', env: process.env });
++    assert.equal(unconfirmed.status, 2, unconfirmed.stdout + unconfirmed.stderr);
++    assert.match(unconfirmed.stderr, /--confirm-project <project-id> is needed/);
++  }
++  assert.deepEqual(await everything(), before);
 +  const wrong = go('0'.repeat(64), receiptDir);
 +  assert.equal(wrong.status, 1, wrong.stdout + wrong.stderr);
 +  assert.deepEqual(await everything(), before);
