@@ -1594,6 +1594,55 @@ exports.getMyGoal = onCall(withCallerDistrict("getMyGoal", async (request) => {
 }));
 
 /**
+ * THE TEACHER'S GOAL EVIDENCE REPORT (docs/plans/2026-12-22-teacher-goal-evidence-page.md on
+ * claude/lane-goal-setting-build; the owner's Q140): the goals one class's students set for themselves, how those
+ * skills moved, and the class work on them. Reads only. The reads are functions/lib/goalEvidenceStore.js's; the rule is
+ * functions/shared/goalEvidence.mjs.
+ *
+ * For the class's teacher of record ONLY, whoever the class says that is today. Never requireClassTeacher here: it
+ * lets the root administrator through, and administrators do not see goals (the owner's Q125). Root passes only as the
+ * class's own teacher. In order, each refusal before the next read: a teacher; the studentGoals switch; the class and
+ * its teacher; the district known, as goalContext requires it.
+ */
+async function goalEvidenceClass(request) {
+  await requireTeacher(request);
+  await requireDistrictFeature("studentGoals", request.auth);
+  const classId = String(request.data?.classId || "").trim();
+  if (!classId || classId.length > 200 || classId.includes("/")) throw new HttpsError("invalid-argument", "Choose a class.");
+  const { evidenceDates } = await import("./shared/goalEvidence.mjs");
+  const dates = evidenceDates({ from: request.data?.from, to: request.data?.to });
+  if (!dates.ok) throw new HttpsError("invalid-argument", dates.message);
+
+  const db = getFirestore();
+  const snapshot = await db.collection(CLASS_COLLECTION).doc(classId).get();
+  if (!snapshot.exists) throw new HttpsError("not-found", "That class no longer exists.");
+  const classRecord = snapshot.data() || {};
+  const teacherOfRecord = String(classRecord.teacherOfRecord || "").trim().toLowerCase();
+  // Verified and said so on the sign-in, or null: an empty email never matches a class with no teacher.
+  const email = request.auth.token.email_verified === true ? callerEmail(request) : null;
+  if (!teacherOfRecord || !email || teacherOfRecord !== email) {
+    throw new HttpsError("permission-denied", "Only the class's own teacher can see its students' goals.");
+  }
+  const tenancy = await import("./shared/districtTenancy.mjs");
+  const claimed = request.auth?.token?.[tenancy.DISTRICT_FIELD];
+  const known = tenancy.districtTenancy().stampNewWrites === true
+    && typeof claimed === "string" && claimed !== ""
+    && classRecord[tenancy.DISTRICT_FIELD] === claimed;
+  if (!known) throw new HttpsError("failed-precondition", STUDENT_GOALS_UNAVAILABLE);
+  return { db, classId, teacherEmail: email, dates: { from: dates.from, to: dates.to } };
+}
+
+exports.getGoalEvidenceReport = onCall(withCallerDistrict("getGoalEvidenceReport", async (request) => {
+  const { db, classId, teacherEmail, dates } = await goalEvidenceClass(request);
+  try {
+    const report = await require("./lib/goalEvidenceStore").goalEvidenceFor(db, { classId, teacherEmail, dates, now: Date.now() });
+    return { success: true, classId, ...report };
+  } catch (error) {
+    throw goalStoreError(error);
+  }
+}));
+
+/**
  * Teacher-only weekly Path progress for one real class.
  *
  * `pathSessions` is intentionally server-only. The teacher UI needs completion

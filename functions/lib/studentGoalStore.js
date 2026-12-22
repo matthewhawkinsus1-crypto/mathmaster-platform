@@ -3,7 +3,8 @@
 /*
  * STUDENT GOALS: THE RECORDS (the goal-setting design, 5.1 and 5.4; the rule is functions/shared/studentGoals.mjs).
  *
- * The only reader and writer of studentGoals and studentGoalWords; the rules refuse every browser
+ * The only writer of studentGoals and studentGoalWords, and the only reader of the words (goalEvidenceStore.js, the
+ * teacher's report, reads studentGoals too); the rules refuse every browser
  * (firestore.rules: three deny-all blocks). Called by the studentGoals callables in mathPathFunctions.js,
  * which check the switch, the student and that the district is KNOWN before anything here runs, and by
  * combineStudentAccounts (accountsFunctions.js) inside its own transaction (goalsAtMerge).
