@@ -211,7 +211,7 @@ In order: TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, BLANK-SUBMIT-SPENDS-NO-TRY, BLANK-ATT
 - **Emulator:** 463 tests in the files that reach the changed server code; 462 pass, and item 1 is the one that fails. The count tool's own suite: 2 of 2.
 - **Its browser test:** passes, and goes red with the screen's three guards taken out.
 - **First load:** 431,503 bytes, the same as the base.
-- **Planted faults:** 18. 15 red; the 3 green are items 2 and 3.
+- **Planted faults:** 17. 14 red; the 3 green are items 2 and 3.
 - **TEST-BLANK-IS-UNANSWERED, switch off:** each new line returns what was there before; read, and the secure Test emulator files pass. Shipping it on, or calling work with credit unanswered, goes red.
 - **BLANK-ATTEMPTS-COUNT:** read only. It asks for the project name twice, writes nothing and prints counts by district and kind of work.
 
