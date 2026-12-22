@@ -10,7 +10,7 @@ Queue, by what an evaluator from another district meets first (the owner's order
 
 ## Verdicts
 
-Every patch below: sha256 and resulting tree match the lane's note on base `d542afea7b2f`; `switch-ledger.mjs` exits 0; lint exits 0. My own full platform run on the teacher guides, both patches together (tree `e53366898928`), is clean: exit 0, 22,103 tests, 22,101 pass, 0 fail, 2 skipped. **My full runs on the other patches are not finished**, so each of those verdicts stands only if its run passes. Main itself: 22,081 tests, 22,079 pass, 0 fail, 2 skipped.
+Every patch below: sha256 and resulting tree match the lane's note on base `d542afea7b2f`; `switch-ledger.mjs` exits 0; lint exits 0. My own full platform run on the teacher guides, both patches together (tree `e53366898928`), is clean: exit 0, 22,103 tests, 22,101 pass, 0 fail, 2 skipped. The same on the three polish fixes together (tree `15b2407337cd`): exit 0, 22,085 tests, 22,083 pass, 0 fail, 2 skipped. **My full runs on the other patches are not finished**, so each of those verdicts stands only if its run passes. Main itself: 22,081 tests, 22,079 pass, 0 fail, 2 skipped.
 
 | Patch | Verdict | What is owed |
 | --- | --- | --- |
@@ -38,7 +38,7 @@ All three: every hunk read; each user-visible hunk is in box (a). Any order give
 - **Full student record.** The lane's browser test passes at 1366 in both teacher views. It cannot run at 390, where its sidebar button does not exist, so I drove 390 myself, by keyboard: classic view, and new view in light and dark, plus 1366 dark. The record opens each time, the keyboard lands on the student's name, nothing scrolls sideways, no window is left open and there are no page errors. My 2 planted faults: both red. By the lane's figures it adds 86 bytes as written to the student's first load. One side effect, which its note states: the button no longer sets the Gradebook's student filter.
 - **Sample names.** On the five changed lines, only the example words change. None of the removed full names is in any built file. No removed word can be read in the patch, the lane's branch or its messages. My 3 planted faults: all red.
 
-Related platform tests on all three together: 377 of 377. My own full run is queued; the lane's was 22,083 pass, 0 fail, 2 skipped.
+Related platform tests on all three together: 377 of 377. My own full run and the lane's agree: 22,083 pass, 0 fail, 2 skipped.
 
 ### Teacher guides (`TEACHER_GUIDES`, off)
 
