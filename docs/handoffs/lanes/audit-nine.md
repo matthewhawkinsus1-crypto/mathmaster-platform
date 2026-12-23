@@ -52,6 +52,32 @@ Each changes the usual view, so each also needs the owner's yes.
 - **If #928 is in first,** use the lane's `row-20-with-928` diff `54e2b48539a9` for patch 20.
 - **Passed earlier:** ledger, lint, build, first load unchanged, browser journeys and screen pictures, on main and on top of #926 with #928. My earlier related tests did not include this check, because the base I used was older.
 
+## Landing set of the polish fixes lane (eight files): CONFIRMED, once a full suite has passed on the last tree
+
+`claude/lane-polish-fixes` at `1c4b0fd3c`, `slice-patches/landing/`, on main `e9327740c` with #937 (tree `a22517f78a15`). My question here was only whether each file is what the other audits took. I did not audit the 36 patches again.
+
+- **Checksums and trees:** all eight files match, and each gives the lane's tree in order, ending at `f412fa9b2ff1`.
+- **Each file equals its patches.** I found all 36 by checksum on their own lanes' branches, put each group together again myself, and compared. Outside the ledger records, seven files are the same. File 04 differs in one place, the line below.
+- **The line joined by hand is right** (`TeacherActionCenter.jsx`). It has the new spacing, the lesson's name and the new empty words. On screen at 1366 light and 390 dark: three rows, each with its lesson, no sideways scroll, no errors.
+- **Rows 12 and 340** differ from the audited cuts `1aeaba4d5d9b` and `3876bcf5b039` only in one ledger file each.
+- **File 05:** the workflow and `pass3BrowserDriversInCi.test.mjs` hold both sides.
+- **Whose verdicts:** 31 of the 36 trace to the pages of audits two, three and eight, counting the two re-cuts. The other five (`3b7352689032`, `2224b5674932`, `88a3fce2bf8c`, `7dee2ee6295e`, `991bfbd534cf`) rest on the lane's record that audit one took them; I found no page by audit one. The first four are unchanged since that commit. The fifth gained two test lines after it, which audit one had asked for.
+- **Ran on the last tree:** ledger, lint exit 0; the 49 changed platform test files with the teacher guide, functions and manifest tests, 379 pass, 0 fail; `actionCenterReopenJourneys` and `gradebookTableJourneys` pass.
+- **Not checked by me:** the full suite (the lane's is running), the first-load figures, #937 itself, and the contents of file 08, which are audit eight's.
+
+**What this set does to patches still waiting:**
+
+| Waiting | Stops at, outside the ledger |
+| --- | --- |
+| #926 | `TeacherAnalyticsDashboard.jsx` |
+| #928 joined with #926 | the same, `gradebookTabView.jsx`, `LessonPreflightModal.jsx` |
+| Finding 57 (proctor Submit asks first) | `ProctorLiveMonitor.jsx`: file 04 moves the same button, so 57 must be cut again |
+| #925 | the workflow and two test files |
+| #901, the six polish patches | nothing |
+| Findings 56 and 58, the commercial guides | nothing, and no ledger record either |
+
+The rehearsed merges of #901, #925 and #926 below are for main `e9327740c` as it is. If this set lands first, they must be made again.
+
 ## Three teacher faults from the first-hour review (grades 6 to 8 tools lane): TAKE all three
 
 | Finding | sha256 | On main `5f52032a5` | Merged into main `e9327740c` | Verdict |
