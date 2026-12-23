@@ -8,6 +8,7 @@ Branch `claude/lane-student-view-screens`, from `main` `c874fbe1d87f`. Everythin
 | 4 | Home | Audit seven: **take**, after slice 3. `SV-4-2b-estimate.patch` adds "estimate" to the projected TEAMS grade (the integrator's ruling). Gated: 22,142 pass, 0 fail. Notes: `slice-patches/SV-4-delivery.md` |
 | 2b join | "Hide grade" read on these three screens; "Hide" on phone Home | GATED, to land with 2b; with audit seven. Full suite 22,208 pass, 0 fail. `SV-2b-join-hide.patch` (`96080992`). Notes: `slice-patches/SV-2b-join-hide-delivery.md` |
 | 4, Home on demand and the first draw | Today's Home leaves the download, and the new Home and its frame come in the first draw. First assignment 70 ms (Chromebook) and 145 ms (phone) later than today's; about 0.2 s later on a slow network | `SV-4-3-home-on-demand.patch`, last in the stack. Audit eleven: take, with two more tests, now in (`ccafdc25`). Full suite on this cut: 22,255 pass, 0 fail, 2 skipped. Notes: `slice-patches/SV-4-3-home-on-demand-delivery.md` |
+| 4, first load | Switched on, the student Home is 684.8 KB first, down from 720.9 KB (ceiling 693.0); about 689.6 KB with Shapes and Plane Space | `SV-4-4-first-load.patch` (`8d28565b`), after `SV-6-5`. Browser walks and full suite running on this cut. Notes: `slice-patches/SV-4-4-first-load-delivery.md` |
 
 ## Settled by the integrator (22 December)
 
