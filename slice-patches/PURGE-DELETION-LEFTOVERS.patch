@@ -388,10 +388,10 @@ index 000000000..89a906f22
 +]
 diff --git a/docs/plans/switch-ledger/notes/student-deletion-leftovers.md b/docs/plans/switch-ledger/notes/student-deletion-leftovers.md
 new file mode 100644
-index 000000000..0ca5dc267
+index 000000000..19e53281c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/student-deletion-leftovers.md
-@@ -0,0 +1,45 @@
+@@ -0,0 +1,46 @@
 +# What the student deletion left behind: why each box
 +
 +Cut on `main` `dc8f618d2`, on top of `student-purge-shared-records`. Every hunk is (d), a fix: no switch is involved, and each changes only a permanent deletion, which only the root administrator (`permanentlyDeleteStudent`) or the operator's `scripts/purge-students.mjs` runs. Both run the same stages, so each fix is made once.
@@ -433,6 +433,7 @@ index 000000000..0ca5dc267
 +  - *The limit is still held.* The test counts the writes of every transaction and requires the widest to be 1, for all 460 jobs. A batch is refused by the test's database.
 +  - *A stop part way* leaves each job either done or untouched, never half of one. The jobs not reached still name the student, and the student's roster row, which goes last, is still there; so a second run finds those jobs by the same query and finishes them. A job already done no longer names the student and is not touched again. On `main` a stop left whole batches undone in the same way.
 +  - *What it costs in time* is measured with the speed patch (`student-purge-speed.md`), which does several jobs at once.
++- `tests/platform/districtStamping.test.mjs`, its list of files that write without the district's stamp: one more, `functions/lib/studentKeptRecords.js`, with the reason. It adds a part under a merge record, and nothing under a record is ever stamped. No expectation changes.
 +- `tests/platform/studentPurge.test.mjs`, "--verify reads only": one more line of information is expected.
 +- `tests/integration/studentPurge`: the helper that reads the lines of `--verify` knows the word REVIEW. No expectation changes.
 +
@@ -3350,7 +3351,7 @@ index 000000000..1bc67dfb6
 +    : ` ${count} entries in the administrators' log are about something else and still have "${studentId}" in them. They were left alone, because it may be an ordinary word there.`;
 +};
 diff --git a/tests/integration/studentDeletion/studentDeletion.test.mjs b/tests/integration/studentDeletion/studentDeletion.test.mjs
-index bc6e9d35d..790649c30 100644
+index bc6e9d35d..2d369c800 100644
 --- a/tests/integration/studentDeletion/studentDeletion.test.mjs
 +++ b/tests/integration/studentDeletion/studentDeletion.test.mjs
 @@ -29,6 +29,8 @@ import { createRequire } from 'node:module';
@@ -3441,7 +3442,7 @@ index bc6e9d35d..790649c30 100644
    // Every kind of kept record is there for each student before: one of each per world, two audit entries.
    for (const name of ['parentContactLogs', 'familyMessages', 'disciplineIncidents', 'studentAccountMerges']) {
      assert.equal(keptPlaces.filter((place) => place.split('/').length === 2 && place.startsWith(`${name}/`)).length, WORLDS, `${name}: one per student seeded`);
-@@ -1105,3 +1115,766 @@ test('the batch contract: with claimRequired on, a run started for no district i
+@@ -1105,3 +1115,784 @@ test('the batch contract: with claimRequired on, a run started for no district i
      notRequired();
    }
  });
@@ -4147,6 +4148,24 @@ index bc6e9d35d..790649c30 100644
 +  assert.deepEqual([(await db.collectionGroup('parts').get()).size, (await db.collection('studentAccountMerges').get()).size], [0, 0]);
 +});
 +
++test('a merge record whose snapshot no longer fits its one part, the receipt being longer than the id, gets another; the text reads back whole', async () => {
++  const { SNAPSHOT_PART_MAX_BYTES, snapshotFromParts } = await import('../../../functions/shared/studentAccountMerge.mjs');
++  await seedStudents(['zz-7', 'zz-stays-1'], { 'zz-7': { mergedInto: 'zz-stays-1' } });
++  const snapshot = { format: 1, keepId: 'zz-stays-1', retireId: 'zz-7', keepFieldsBefore: { note: { value: '' } }, retireFieldsBefore: { classId: { value: 'zz-class' } } };
++  snapshot.keepFieldsBefore.note.value = 'x'.repeat(SNAPSHOT_PART_MAX_BYTES - JSON.stringify(snapshot).length);
++  const text = JSON.stringify(snapshot);
++  assert.equal(text.length, SNAPSHOT_PART_MAX_BYTES, 'it fills the part');
++  await db.doc('studentAccountMerges/zz-full').set({ keepStudentId: 'zz-stays-1', retireStudentId: 'zz-7', partCount: 1 });
++  await db.doc('studentAccountMerges/zz-full/parts/0').set({ index: 0, text, district: 'zz-district' });
++  const { real } = await planThenRun(['zz-7'], { deleteKeptRecords: true });
++  const gone = `deleted-student:${real.results[0].receipt}`;
++  assert.deepEqual((await db.doc('studentAccountMerges/zz-full').get()).data(), { keepStudentId: 'zz-stays-1', retireStudentId: gone, partCount: 2 });
++  const parts = (await db.collection('studentAccountMerges/zz-full/parts').get()).docs.map((part) => ({ id: part.id, ...part.data() }));
++  assert.deepEqual(parts.map(({ id, index, district }) => [id, index, district]), [['0', 0, 'zz-district'], ['1', 1, 'zz-district']]);
++  assert.ok(parts.every((part) => part.text.length > 0 && part.text.length <= SNAPSHOT_PART_MAX_BYTES));
++  assert.deepEqual(snapshotFromParts(parts.map((part) => part.text)), { ...snapshot, retireId: gone });
++});
++
 +test('two ids that differ only in capitals: the student who stays keeps the password, the alias and the sign-in they share', async () => {
 +  await seedStudents(['ZZ-PAIR-7739'], {});
 +  await db.doc('grades/zz-pair-7739').set({ studentId: 'zz-pair-7739', firstName: 'Other', lastName: 'One', sisStudentId: '551109' });
@@ -4630,6 +4649,18 @@ index 000000000..cd8e8c43e
 +  const source = fs.readFileSync(new URL('../../src/SignInAccess.jsx', import.meta.url), 'utf8');
 +  assert.match(source, /were permanently deleted\.\$\{wordsLeftInTheLog\(deleted, studentId\)\}/);
 +});
+diff --git a/tests/platform/districtStamping.test.mjs b/tests/platform/districtStamping.test.mjs
+index a9642f961..d07c6f0ba 100644
+--- a/tests/platform/districtStamping.test.mjs
++++ b/tests/platform/districtStamping.test.mjs
+@@ -622,6 +622,7 @@ test('with the stamp taken out a wired file names no stamp, and loses nothing el
+ // set that is in neither list fails here: a new writer cannot arrive unstamped.
+ const NOT_WIRED = Object.freeze({
+   'functions/lib/gradeDetailStore.js': 'Writes only grades/{id}/responseDetail: documents under a student\'s record, which are never stamped. It is on the path of every graded answer, and is left as it is.',
++  'functions/lib/studentKeptRecords.js': 'Its one set adds a part to studentAccountMerges/{id}/parts, a document under a merge record, which is never stamped; it copies what the first part says, so whatever that says of a district the new one says too.',
+   'functions/lib/platformHealth.js': 'Writes only the platform\'s own health collections.',
+   'functions/lib/aiSpend.js': 'Takes the stamp as an argument: every create and set is `stamp(ref, record)` with the record already naming its district, and the caller (a function behind aiLessonImport) fetches `districtStampFor(request.auth)` and hands it in. Tested with and without a stamp, against the real database (tests/integration/lessonImport).',
+   'functions/lib/lessonDraftRun.js': 'Takes the stamp as an argument, as lessonImportStore.js does: its claim, its revert and its stored draft are `stamp(ref, record, { stored })` over a record that already names its district.',
 diff --git a/tests/platform/liveChallengeRewards.test.mjs b/tests/platform/liveChallengeRewards.test.mjs
 index ac2317fc9..9d25f1766 100644
 --- a/tests/platform/liveChallengeRewards.test.mjs
