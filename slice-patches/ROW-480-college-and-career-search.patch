@@ -1,6 +1,6 @@
-From 0cddb5da843c0d9d66a01edb700b7818820cdd79 Mon Sep 17 00:00:00 2001
+From 733725cb6e9b6ae1ed43a8680a70deda9ed49264 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 12:13:22 +0000
+Date: Wed, 23 Dec 2026 14:30:33 +0000
 Subject: [PATCH] College and Career: search examples that work (polish walk
  row 480)
 
@@ -13,9 +13,9 @@ Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
  .../ccmr/assessmentStandardReferences.js.json |  3 ++
  src/components/student/CCMRHub.jsx            |  2 +-
  .../ccmr/assessmentStandardReferences.js      | 11 ++++-
- tests/browser/ccmrPlanHub.mjs                 | 27 ++++++++++++
- tests/platform/ccmrSearchWords.test.mjs       | 43 +++++++++++++++++++
- 7 files changed, 98 insertions(+), 2 deletions(-)
+ tests/browser/ccmrPlanHub.mjs                 | 27 +++++++++++
+ tests/platform/ccmrSearchWords.test.mjs       | 47 +++++++++++++++++++
+ 7 files changed, 102 insertions(+), 2 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/college-and-career-search.md
  create mode 100644 docs/plans/switch-ledger/src/components/student/CCMRHub.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/ccmr/assessmentStandardReferences.js.json
@@ -138,10 +138,10 @@ index 3fed8af74..6b42f857c 100644
  
 diff --git a/tests/platform/ccmrSearchWords.test.mjs b/tests/platform/ccmrSearchWords.test.mjs
 new file mode 100644
-index 000000000..b37cee38c
+index 000000000..65551b886
 --- /dev/null
 +++ b/tests/platform/ccmrSearchWords.test.mjs
-@@ -0,0 +1,43 @@
+@@ -0,0 +1,47 @@
 +// College and Career: the search box's example words (polish walk row 480).
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
@@ -177,6 +177,10 @@ index 000000000..b37cee38c
 +  const items = itemsFor('algebra1');
 +  ['ACT F 502', 'SAT nonlinear functions', 'TSIA2 Algebraic Reasoning', 'ASVAB MK', 'recursive sequence'].forEach((query) => {
 +    assert.ok(found(items, query).length > 0, query);
++  });
++  // A longer word may be the start of one: "function" finds "functions", in any order.
++  ['SAT nonlinear function', 'function nonlinear SAT'].forEach((query) => {
++    assert.equal(found(items, query).length, found(items, 'SAT nonlinear functions').length, query);
 +  });
 +  assert.ok(found(items, 'ASVAB MK').every((item) => item.framework === 'asvab'), 'ASVAB MK is ASVAB only');
 +  assert.ok(found(items, 'SAT nonlinear functions').every((item) => item.framework === 'digitalSAT'));

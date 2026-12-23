@@ -31,6 +31,10 @@ Pictures: `ROW-194-shots/`.
 - Full platform suite: queued, not run yet.
 
 
+## Meets another patch
+
+`PUBLISHED-COMES-FIRST` (row 115, polish fixes lane) wraps this same message, so whichever lands second conflicts in `workspaceAssignmentActions.js` and its ledger record. To join them, keep that patch's `classroomNotices.push(() => ...)` around this patch's `toastInfo(...)`. The notice then comes after "Published". The joined version has not been built or tested.
+
 ## Not checked
 
 - A post that Google Classroom itself refuses keeps its warning. It was not looked at again.
