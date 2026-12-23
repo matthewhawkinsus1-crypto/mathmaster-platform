@@ -21,7 +21,7 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 | `GEOMETRY-C2-DRAWING-LOOKS` | tests only, on GEOMETRY-C: every diagram measured in the light, dark, high-contrast and contrast themes and on the three printed copies | delivered; full run clean; audit eight: TAKE |
 | `GEOMETRY-A7-PRINT` | on GEOMETRY-A6: the printed worksheet shows a proof's lines and a figure's grid and moves, and a key shows the answer; before, both printed the prompt alone | delivered; full run clean; audit ten: TAKE WITH CHANGES, made in PRECALCULUS-E2-AUDIT-FIXES; with audit eight |
 | `GEOMETRY-B3-AUDIT-FIXES` | on GEOMETRY-A7: everything audits eight and ten owed on GEOMETRY-B and GEOMETRY-C | delivered; full run clean; audit ten: TAKE; with audit eight |
-| `PRECALCULUS-E2-AUDIT-FIXES` | on GEOMETRY-B3: the letters of the question on a phone's keypad on every screen; √(x²) is not x; words after a list of solutions are never dropped unread | delivered; full run clean; with audits eight and ten |
+| `PRECALCULUS-E2-AUDIT-FIXES` | on GEOMETRY-B3: the letters of the question on a phone's keypad on every screen; √(x²) is not x; words after a list of solutions are never dropped unread | delivered; full run clean; audit ten: TAKE; with audit eight |
 | `BLANK-SUBMIT-NEW-COURSES` | on PRECALCULUS-E2 with BLANK-SUBMIT-SPENDS-NO-TRY joined, which lands first: a pasted unfinished rule keeps Submit marked closed; an untouched proof or figure is refused, by test with the courses on; a line added to a proof takes the keyboard even when the page was drawn again just before the press | checked; full suite queued |
 | `NEW-COURSES-BROWSER-CHECKS` | on BLANK-SUBMIT-NEW-COURSES with GEOMETRY-C2: a CI workflow runs the five browser checks with the switches on, about 14 runner minutes | checked; full suite queued |
 
@@ -44,6 +44,7 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 ## Polish notes (raised only, nothing changed)
 
 - **Before the courses are turned on (audit eight):** no workflow runs `diagramLooks.mjs`, `planeFigures.mjs` or `proofBuilder.mjs` (nor `exactAnswers.mjs` or `newCourseWorksheet.mjs`). They should be in CI by then: NEW-COURSES-BROWSER-CHECKS does it.
+- An exact answer ending "where n is an integer." with a full stop is "not read" (no try used), and so are "(n is an integer)", "n is a whole number" and "Integer" with a capital. The full stop is likely from a phone (audit ten). For the next exact-answers patch.
 - `diagramLooks.mjs` reads a line's color on the screen but not its opacity; only its printed half would catch lines drawn too faint (audit eight). Fixed in NEW-COURSES-BROWSER-CHECKS.
 - A proof's stored score counts free lines: one given alone scores 50, though the answer is not finished (audit ten).
 - Shapes on the Plane: while a rule is unfinished, the faded Submit still says "uses 1 of 3 tries" beside a notice that no try is used (audit eight).
