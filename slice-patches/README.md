@@ -226,13 +226,17 @@ At the last sizes the answer box is out of sight until the student scrolls or cl
 
 | | |
 | --- | --- |
-| sha256 | `1192af6ae3af099bd2281666fbe010d62c2f572b4fd8a6cbae12e5d76ba9c5d3` |
+| sha256 | `a4c127df89bd16fb47f3c2af350e6992556adbb36049def473b0ade605341040` |
 | base | main `5e709c6d28ac`, then the three sheet patches (tree `64307424b1cc`) |
-| tree after | `72071fbd54d107efe28437b3978a47b5497803d5` |
+| tree after | `dfff2c2b9302dccdde3c3ed65359bc5f71a0f7e6` |
 | server functions touched | none |
 | first load, by content | 0 bytes on all three pages; no file changed |
 
-**The choice.** On a short phone the sheet as audited leaves 16 to 42 pixels of the work in sight. The strip shows the answer box and Submit whole. Its cost: a student sees one formula at a time, never two together, and no group headings. [Pictures side by side](../docs/handoffs/lanes/secure-test-squeeze/shots/17-short-phone-strip.jpg)
+The first cut, sha256 `1192af6a`, is dead: the audit found that a fraction touched the name above it. **Student-polish audit: TAKE WITH CHANGE**, once the owner says yes; this is the re-cut with that change, not yet seen by the audit.
+
+**Who gets it: most iPhones, not only small phones.** With Safari's own bars showing, the iPhones from 12 to 17 are 629 to 746 high, except the 16 and 17 Pro Max (763). Most larger Android phones are taller and keep the sheet. The audit pointed this out; the sizes are from Playwright's device list.
+
+**The choice.** On the shortest phones the sheet as audited leaves 16 to 42 pixels of the work in sight; at 390 by 664, an ordinary iPhone, 66 (the audit's figure, and 241 with the strip). The strip shows the answer box and Submit whole. Its cost: a student sees one formula at a time, never two together, and no group headings. [Pictures side by side](../docs/handoffs/lanes/secure-test-squeeze/shots/17-short-phone-strip.jpg)
 
 **When.** Only on an upright phone under 750 high, or under 750 times the student's text size. At 390 by 844 and ordinary text the screen is the same picture, pixel for pixel. The browser smooths four rows of one card's corners in one of two ways from run to run; both trees gave both pictures.
 
@@ -244,7 +248,8 @@ At the last sizes the answer box is out of sight until the student scrolls or cl
 
 - `tests/browser/referenceSheetStrip.mjs`, new, on the real app in memory: every check passes. Without the patch the answer box is not whole at 360 by 640, 375 by 667 or 360 by 740, and the check exits 1.
 - It found three faults in the first draft, all mended: the browser moved some formulas 12 to 16 pixels off as they were first drawn; at 200% text two denominators were cut; a long name was cut.
-- Eight mutations, each red: browser anchoring back on, swipe passed to the page, sideways swipe passed on, headings hidden from a screen reader too, no stop on a whole formula with reduced motion, text size ignored, switch point moved, and the patch left out.
+- Added for the audit: every formula stands at least 4 pixels clear of its name (red without the change: 0 on all 16), and the platform test now holds the strip's marks and that an arrow goes one formula.
+- Eight mutations on the first cut, each red: browser anchoring back on, swipe passed to the page, sideways swipe passed on, headings hidden from a screen reader too, no stop on a whole formula with reduced motion, text size ignored, switch point moved, and the patch left out.
 - `tests/browser/assignmentReferenceSheetRoom.mjs`: all pass.
 - `tests/platform/referenceSheetShell.test.mjs`: 11 pass. Ledger against the three sheet patches: exit 0.
 - Full suite, the tools tests, CI's plain checks and CI's browser jobs: see [the newest main](#on-the-newest-main).
@@ -334,6 +339,10 @@ Save-retry V5 alone: the same product code both ways, and the same clash in the 
 - Test pages, not checks: `assignmentGraphingCalculatorMain.jsx` can show a reference sheet and sets the text size as the app does; `secureExamNavigationMain.jsx` gains a scenario. CI drives both.
 - The other patches edit no line of a check that is on main.
 
+# Landing them
+
+The ledger's record is written for one step at a time. Each sheet patch exits 0 on the one before it. **Two or more of the four sheet patches in one pull request exit 1**, and the record must be redone for the sum: `node scripts/switch-ledger.mjs --base <main> --write-pending --prune`, then a box for each entry. Done that way for a test tree, all seven patches together exit 0 against main. The audit found this for the sheet patches.
+
 # On the newest main
 
 Main moved twice: to `c9734b4b6bbe`, then to `5e709c6d28ac`. No file these patches touch changed. **All apply unchanged, with the same sha256.**
@@ -346,7 +355,7 @@ Main moved twice: to `c9734b4b6bbe`, then to `5e709c6d28ac`. No file these patch
 | `ASSIGNMENT-SHEET-BESIDE-QUESTION` | `4322717e09a2` |
 | `ASSIGNMENT-SHEET-ON-A-PHONE`, on the one above | `c4dd679d6aa4` |
 | `ASSIGNMENT-SHEET-BESIDE-WORK-VIEW`, on the two above | `64307424b1cc` |
-| `ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE`, on the three above | `72071fbd54d1` |
+| `ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE`, on the three above | `dfff2c2b9302` |
 
 **The first six together on `c9734b4b6bbe`** (tree `24a5f67fb8f3`, its ledger redone for the test):
 
