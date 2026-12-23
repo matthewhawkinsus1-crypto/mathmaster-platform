@@ -14,12 +14,12 @@
 
 | | |
 |---|---|
-| sha256 | `4680a496579d7eb4b9b294ee35500b45495c22909b8d1e4930095a97eeab4428` |
+| sha256 | `528e9489e13a6f516a2de10f83a913a03ffc4cc7eabd562dc7a4f3f475aa72de` |
 | Base | `e9327740ce0d` (main) |
-| Tree after | `55b642b4f4f7473abc5a0aa2eea881733c04bac0` |
+| Tree after | `7753abae73ad68cb04307c2b3f23e0ba2de6557e` |
 | Files | `vite.config.js` (two settings), `index.html` (two lines), new `public/look-behind-for-old-safari.js`, new `tests/platform/lookBehindForOldSafari.test.mjs` |
 | Server functions touched | none |
-| First load, by content, names held still | sign-in 0; student Home +93; teacher Home +93. `index.html` itself +97, which the budget does not count |
+| First load, by content, names held still | sign-in 0; student Home +93; teacher Home +93. `index.html` itself +107, which the budget does not count |
 | Ledger | passes; no `src/` or `functions/` hunk |
 
 **How it works.** The build is told to support Safari 16.3, one step below Vite's own list, so it writes every look-behind as `new RegExp("…")`. `index.html` asks the browser whether it can read one. Only a browser that cannot loads a 4.0 kB stand-in, before the app.
@@ -27,6 +27,12 @@
 **No source file changes, grading included.** A rewrite by hand would have touched 41 files, 16 of them under `functions/shared`.
 
 **For today's browsers** the patterns are the same. The styles come out identical. A pattern made each time it is used is a little dearer than a literal: 0.42 against 0.29 ms per 1,000 uses, one pattern timed in Node. Not timed in the app.
+
+### Audited
+
+The audit passed the second cut (`4680a496…`) as a draft, with one fix, made in this cut: the stand-in had a fixed address, so after a later release an old iPad could have run a new app with an old copy of it. Its address now carries the file's own fingerprint, and the test fails when the two part. The audit also put 5.8 million real calls from 36 grading and reading test files through the stand-in and the browser's own, and found no difference. **This cut, with the new address, has not been audited.** Its page: `ll-audit-browser-walk.md`, fourth verdict.
+
+**The 20 of 20 needs one thing more.** The demo school has a page and a build file of its own. I gave its build the same setting and its page the same line, in scratch; without them the school does not open for the copied old Safari. The patch does not change those files.
 
 ### Can a typed text hang the page on the stand-in?
 
@@ -46,8 +52,8 @@ It could be slow, and the first cut was: its time grew with the square of the le
 |---|---|
 | The new test: every look-behind in the source, over about 700 texts (real lesson texts, written and made ones), used in each way the app can use one, against Node's own | 8 of 8 pass |
 | Breaks on purpose in the stand-in, `index.html`, the build setting, and a new unreadable look-behind added to the source | red, but for one: searching long texts the slow way changes no result, only speed, and the test's time limit is too loose to see it |
-| Sign-in on the real server functions (emulators), old Safari copied, 1024x768; this cut, with the notice | without: nobody gets in. With: all six steps work |
-| Lessons on the demo school (fake Firebase), old Safari copied, 1024x768: math box, Warm-Up, exit ticket, balance board; this cut | 20 of 20 |
+| Sign-in on the real server functions (emulators), old Safari copied, 1024x768; this cut, with the notice: six of six | without: nobody gets in. With: all six steps work |
+| Lessons on the demo school (fake Firebase), old Safari copied, 1024x768: math box, Warm-Up, exit ticket, balance board; the second cut | 20 of 20 |
 | Tests that name `index.html` or `vite.config` | 295 of 296. The one, in `testsAffected`, is red on main here too: this checkout holds too little history |
 | Lint | exit 0 |
 
@@ -65,9 +71,9 @@ It could be slow, and the first cut was: its time grew with the square of the le
 
 | | |
 |---|---|
-| sha256 | `ea6a722c3496398136cc0da8fe8b682f4b1c169032d78f89f83c75dcb1a04f80` |
-| Base, tree after | `e9327740ce0d`, `fa274f75c1485beed6b0db295023509ba7e54721` |
-| Over the cure, tree after | `1caf897840f15e867ae70f4cec95fbcd0e0a95fd` |
+| sha256 | `597c52a94c0c3282945d3349ff75986a0886ef96b963a6739b611e0466aaf673` |
+| Base, tree after | `e9327740ce0d`, `a04a833d8f68c5e1e3c825c0bce7843bf54cf32b` |
+| Over the cure, tree after | `1b4d75a5f77112d850d1154dbd234c8db397ef9a` |
 | First load | the three measured paths: 0. `index.html` itself: +253 bytes compressed (580 raw), on every page load |
 
 **One patch, right with the cure and without it.** It asks for two things the app cannot open without: a look-behind, which the cure supplies, and `Object.hasOwn` (Safari 15.4), which nothing supplies. It replaces the sign-in page, so nobody types a PIN for nothing, and the app does not start.

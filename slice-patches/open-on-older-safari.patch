@@ -1,10 +1,10 @@
 HELD DRAFT. Not for merging without the owner's yes: it decides which iPads are supported, and adds bytes to the first load.
 Base commit: e9327740ce0d4e8ab2805dd6f0a304740c2a7eb0
-Tree after:  55b642b4f4f7473abc5a0aa2eea881733c04bac0
+Tree after:  7753abae73ad68cb04307c2b3f23e0ba2de6557e
 Details: docs/handoffs/lanes/safari-firefox-walk/older-safari.md
 
 diff --git a/index.html b/index.html
-index 9ae264178..cbe843225 100644
+index 9ae264178..6fd222c1c 100644
 --- a/index.html
 +++ b/index.html
 @@ -39,6 +39,8 @@
@@ -12,7 +12,7 @@ index 9ae264178..cbe843225 100644
        html[data-theme='dark'] .mm-boot-recovery h1 { color: #ffb4ab; }
      </style>
 +    <!-- For Safari before 16.4 alone (see the file). -->
-+    <script>try { new RegExp('(?<!a)b'); } catch { document.write('<script src="/look-behind-for-old-safari.js"><\/script>'); }</script>
++    <script>try { new RegExp('(?<!a)b'); } catch { document.write('<script src="/look-behind-for-old-safari.js?16ba3231"><\/script>'); }</script>
      <title>MathMaster</title>
    </head>
    <body>
@@ -215,10 +215,10 @@ index 000000000..9fef7636e
 +}(typeof window === 'undefined' ? globalThis : window));
 diff --git a/tests/platform/lookBehindForOldSafari.test.mjs b/tests/platform/lookBehindForOldSafari.test.mjs
 new file mode 100644
-index 000000000..3b884a1c6
+index 000000000..d03db92b7
 --- /dev/null
 +++ b/tests/platform/lookBehindForOldSafari.test.mjs
-@@ -0,0 +1,174 @@
+@@ -0,0 +1,177 @@
 +/*
 + * A LOOK-BEHIND THE BROWSER CANNOT READ MUST NOT STOP THE APP FROM OPENING.
 + *
@@ -234,6 +234,7 @@ index 000000000..3b884a1c6
 + */
 +import assert from 'node:assert/strict';
 +import { execFileSync } from 'node:child_process';
++import { createHash } from 'node:crypto';
 +import { readFileSync, readdirSync } from 'node:fs';
 +import path from 'node:path';
 +import test from 'node:test';
@@ -383,7 +384,9 @@ index 000000000..3b884a1c6
 +  assert.ok(html.indexOf(line) < html.indexOf('type="module"'), 'before the app');
 +  const written = (realm) => { realm.document = { write: (text) => { realm.wrote = text; } }; vm.runInContext(line, realm); return realm.wrote; };
 +  assert.equal(written(vm.createContext({})), undefined);
-+  assert.equal(written(oldSafari(false)), '<script src="/look-behind-for-old-safari.js"></script>');
++  // The address carries the file's own fingerprint: a device never runs a new app with an old copy it kept.
++  const print = createHash('sha256').update(read('public/look-behind-for-old-safari.js')).digest('hex').slice(0, 8);
++  assert.equal(written(oldSafari(false)), `<script src="/look-behind-for-old-safari.js?${print}"></script>`, 'after a change to that file, put its new fingerprint in index.html');
 +});
 +
 +test('the build writes a look-behind as text, not as a literal', async () => {
