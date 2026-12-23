@@ -1,0 +1,170 @@
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index 62096e262..4f410aa26 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -26,6 +26,7 @@
+ {"key":"b4f6e459e6652be4","at":"+1031","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"b5854f133b51cc50","at":"+1192","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"c965fc614a7a385a","at":"+1316","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
++{"key":"d16db3467a9d678a","at":"+706","box":"a","what":"NEEDS THE OWNER'S YES. Hands the new view's Home every class, for its not-on-a-roster row only; the classic Home does not read it"},
+ {"key":"d500c09d1f9293be","at":"+1378","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"d500c09d1f9293be#2","at":"+1596","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"e7d62d926a78a2b9","at":"+1470","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+index a20dc398d..dbef100d3 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+@@ -1,12 +1,11 @@
+ [
+ {"key":"1f52dc29aeba56ee","at":"+100,5","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+-{"key":"23279efe2b241b66","at":"+85,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button"},
+ {"key":"28ef73876f391819","at":"+120,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
+ {"key":"2dcd4e07c7df5389","at":"+321","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"320606c761935be9","at":"+306,14","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
+ {"key":"3bd69cacb70c11f9","at":"+332","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+-{"key":"3c2bd73a960c9aef","at":"+55,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
+ {"key":"427885c43ce686d1","at":"+214","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
++{"key":"5e59b066fd60d10f","at":"+61,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home; and every class, for the not-on-a-roster row only"},
+ {"key":"6c0900521a343b61","at":"+300","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button"},
+ {"key":"718e158c66699602","at":"+28","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"7761ff4518dcb214","at":"+50,9","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+@@ -17,6 +16,7 @@
+ {"key":"b9c9e91801546e4e","at":"+187,10","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"c26d87e45afd9e72","at":"+218,20","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"dacf0e3aa7f8e9b2","at":"+341","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
++{"key":"dcd89d20a5cff050","at":"+93,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button. Whether a student is on no roster is told by every class of the school, so a period shared with a colleague counts; every other row still reads only the teacher's own classes"},
+ {"key":"df5f3c5587690247","at":"+20,0","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+ {"key":"ea87e0cb1434e17b","at":"+334","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"eb4fb4697fee6bb9","at":"+161,4","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
+index 93a87469f..410c98d3a 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
+@@ -7,17 +7,17 @@
+ {"key":"41d7c00574264132","at":"+317,2","box":"a","what":"The new view only: the not-started box counts every row with that label; the Grading card claims only what Home read"},
+ {"key":"4d1e449f91232932","at":"+171,4","box":"a","what":"The new view only: a teacher with no class is not a student to check on; classes with no bell times are found; the Run class card says when no class is on today's bells"},
+ {"key":"4f2dafdfe35ab9c9","at":"+180","box":"c","what":"The same rows from the same rule"},
+-{"key":"53f335d0c589e97b","at":"+207,18","box":"a","what":"The new view only: a teacher who is not an administrator is told to ask one, in the words the class bar uses"},
+ {"key":"610d6df1d6eb7922","at":"+153","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
+ {"key":"6e31916ca47ec1c1","at":"+153","box":"a","what":"The new view only: the not-started box counts every row with that label; the Grading card claims only what Home read"},
+ {"key":"879344b56c03b1ca","at":"+25,4","box":"c","what":"The same rows from the same rule"},
+ {"key":"89e74ca78ff039d3","at":"+142,2","box":"a","what":"The new view only: the not-started box counts every row with that label; the Grading card claims only what Home read"},
+-{"key":"a38624256910ef1a","at":"+170","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
++{"key":"8ac4436def270688","at":"+218,19","box":"a","what":"The new view only: a teacher who is not an administrator is told to ask one, in the words the class bar uses. Whether a student is on no roster is told by every class of the school, so a period shared with a colleague counts; every other row still reads only the teacher's own classes"},
+ {"key":"a68aa3238f05a3d5","at":"+232,4","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"},
+ {"key":"a8726d1c34196de3","at":"+281,2","box":"a","what":"The new view only: the not-started box counts every row with that label; the Grading card claims only what Home read"},
+ {"key":"b32ca1737b2a2587","at":"+230","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"},
+ {"key":"bbc6314216643c1e","at":"+23","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
+ {"key":"c2110b4d43c8d96d","at":"+225,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"},
++{"key":"df2c180ccb108e2a","at":"+185","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster. Whether a student is on no roster is told by every class of the school, so a period shared with a colleague counts; every other row still reads only the teacher's own classes"},
+ {"key":"f0da89bec218cc70","at":"+29,0","box":"c","what":"The same rows from the same rule"},
+ {"key":"fe92cc86127eaea5","at":"+365","box":"a","what":"The new view only: the not-started box counts every row with that label; the Grading card claims only what Home read"}
+ ]
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 44795bb4e..93efe2455 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -703,6 +703,7 @@ export default function TeacherWorkspace({
+       learningProfilesByStudentId={teacherLearningProfiles}
+       activeClassId={activeClass.classId}
+       classes={classes}
++      allClasses={allClasses}
+       noClassOfTheirs={noClassOfTheirs}
+       teacherUid={auth.session?.uid || user.uid || ''}
+       teacherEmail={user.email || ''}
+diff --git a/src/components/teacher/next/NewTeacherHome.jsx b/src/components/teacher/next/NewTeacherHome.jsx
+index 8da64d5fa..280536b20 100644
+--- a/src/components/teacher/next/NewTeacherHome.jsx
++++ b/src/components/teacher/next/NewTeacherHome.jsx
+@@ -58,7 +58,7 @@ const StudentQuestionsPanel = drawnPanel(() => classicHome().then((module) => ({
+ 
+ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork }) {
+   const {
+-    allStudents = [], assignments = [], classes = [], classSchedule, nowValue = Date.now(), presenceById = {},
++    allStudents = [], assignments = [], classes = [], allClasses = classes, classSchedule, nowValue = Date.now(), presenceById = {},
+     needsAttention = [], needsAttentionAcademicCoverage = false, studentSupportEvents = [], activeClassId = null, teacherEmail = '', isRootAdmin = false, liveFocus = null,
+     onOpenStudent, onOpenAssignment, onSelectClass, onOpenAdministration, onOpenWeeklyPath, needsAttentionCompletionCoverage,
+     onToggleWarmup, onToggleSectionAccess, onUnlockDOL, onGrantDOLAttempt, onDolControl,
+@@ -90,8 +90,8 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+   // integrity review and every family follow-up owed, of any age. The live support history is laid over it.
+   const waiting = useWaitingRead({ teacherEmail, liveEvents: studentSupportEvents, withQuestions: true });
+   const needsYou = useMemo(
+-    () => buildNeedsYou({ supportEvents: waiting.events, parentContacts: waiting.contacts, needsAttention, students: allStudents, classes, isRootAdmin }),
+-    [waiting.events, waiting.contacts, needsAttention, allStudents, classes, isRootAdmin],
++    () => buildNeedsYou({ supportEvents: waiting.events, parentContacts: waiting.contacts, needsAttention, students: allStudents, classes, allClasses, isRootAdmin }),
++    [waiting.events, waiting.contacts, needsAttention, allStudents, classes, allClasses, isRootAdmin],
+   );
+   // How many questions students left, live, for the Grading card, once the server has confirmed the count
+   // (a first answer from the device's cache is not one). The panel below holds the questions themselves: it
+diff --git a/src/platform/teacher/nextView/homeModel.js b/src/platform/teacher/nextView/homeModel.js
+index 59ae0791c..3b7c09d10 100644
+--- a/src/platform/teacher/nextView/homeModel.js
++++ b/src/platform/teacher/nextView/homeModel.js
+@@ -182,7 +182,7 @@ export const attentionRows = (queue) => list(queue).filter((alert) => !SAID_ON_H
+  * (the newest 750 events of every kind) is not what is counted here: an older
+  * open review or follow-up was in neither the count nor the rows.
+  */
+-export const buildNeedsYou = ({ supportEvents = [], parentContacts = [], needsAttention = [], students = [], classes = [], isRootAdmin = false } = {}) => {
++export const buildNeedsYou = ({ supportEvents = [], parentContacts = [], needsAttention = [], students = [], classes = [], allClasses = classes, isRootAdmin = false } = {}) => {
+   const events = list(supportEvents);
+   const classIdOf = (studentId) => list(students).find((student) => student?.id === studentId)?.classId || null;
+   const classNameOf = (classId) => list(classes).find((entry) => entry?.classId === classId)?.name || '';
+@@ -216,7 +216,8 @@ export const buildNeedsYou = ({ supportEvents = [], parentContacts = [], needsAt
+   });
+ 
+   // Students on no roster (their period belongs to two classes): no screen lists them, so this row is the only word of them.
+-  const unplacedIds = unplaceableStudents({ students, classes }).map((student) => student.id);
++  // Told by every class of the school: the other class may be a colleague's. The rows above are of this teacher's own classes.
++  const unplacedIds = unplaceableStudents({ students, classes: allClasses }).map((student) => student.id);
+   const unplaced = unplacedIds.length;
+   if (unplaced) {
+     rows.push({
+diff --git a/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs b/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs
+index e4aced6bc..2a3efe1bc 100644
+--- a/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs
++++ b/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs
+@@ -25,7 +25,7 @@
+ //   C10 with no class to offer, a lesson's review and a student's page say who
+ //       can give one
+ //   C11 a student with no class record, in a period a colleague teaches too, is
+-//       on no roster, and the bar says so
++//       on no roster: the bar says so, and so does the new view's Home
+ //   C12 "Release Feedback" on a Quiz both teach names the colleague's class, not its id
+ //
+ // Exit code 1 on any finding. Screenshots in tests/browser/artifacts/colleagueClass/.
+@@ -268,6 +268,11 @@ for (const [query, isRoot] of [['', false], ['&rootAdmin=1', true]]) {
+   await page.waitForTimeout(2500);
+   expect('C11', (await main(page)).includes('1 student is not on any class roster'), `the bar does not say ${name} is on no roster`);
+   await shot(page, 'c11-no-roster');
++  await newView(page);
++  const row = page.locator('.tn-needs__row', { hasText: 'not on any class roster' });
++  await row.waitFor({ timeout: 20_000 }).catch(() => {});
++  expect('C11', await row.count() === 1 && (await row.innerText()).includes('1 student is not on any class roster'), `the new view's Home does not say ${name} is on no roster`);
++  await shot(page, 'c11-no-roster-new-view');
+   await context.close();
+ }
+ {
+diff --git a/tests/platform/newTeacherViewGrading.test.mjs b/tests/platform/newTeacherViewGrading.test.mjs
+index 7d8bac403..acd516686 100644
+--- a/tests/platform/newTeacherViewGrading.test.mjs
++++ b/tests/platform/newTeacherViewGrading.test.mjs
+@@ -524,6 +524,19 @@ test('parity: Home says who is on no class roster, and offers Administration onl
+   assert.equal(rowFor({ students: [students[0], students[3]] }), undefined);
+ });
+ 
++test('a student no roster can claim is named when the other class of their period is a colleague\'s, and nothing else of the colleague\'s is', () => {
++  const own = [{ classId: 'c', name: 'Mine', period: 'Period 5', sharesPeriod: true }];
++  const allClasses = [...own, { classId: 'z', name: 'Theirs', period: 'Period 5' }];
++  const students = [{ id: '1', classId: 'c' }, { id: '2', classPeriod: 'Period 5' }, { id: '9', classId: 'z' }];
++  const owed = (id, classId) => ({ id: `f${id}`, kind: 'parentFollowUp', stage: 'teacherConfirmed', studentId: id, classId, summary: 'Parent follow-up is due.', dueAt: '2026-12-01T15:00:00.000Z', createdAt: '2026-11-28T15:00:00.000Z' });
++  const rows = (extra) => buildNeedsYou({ students, classes: own, supportEvents: [owed('1', 'c'), owed('9', 'z')], ...extra });
++  const roster = rows({ allClasses }).find((row) => row.kind === NEEDS_YOU_KIND.ROSTER);
++  assert.deepEqual(roster?.studentIds, ['2']);
++  const others = (list) => list.filter((row) => row.kind !== NEEDS_YOU_KIND.ROSTER);
++  assert.ok(others(rows()).length > 0, 'the follow-ups are read');
++  assert.deepEqual(others(rows({ allClasses })), others(rows()), 'every class is read for that one row only');
++});
++
+ test('held Recoveries: the ones waiting for the teacher, by class, and none the teacher already decided', () => {
+   const hold = (more = {}) => ({ status: 'held', hold: { reason: 'needs-review', ...more } });
+   const classes = [{ classId: 'c1', name: 'Algebra I', period: '1st Period' }, { classId: 'c2', name: 'Algebra II', period: '2nd Period' }];

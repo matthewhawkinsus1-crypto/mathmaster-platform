@@ -57,3 +57,14 @@ Main moved on 23 December at 00:43 UTC (#906, #912, #915, #920). All six rehears
 | #901 with #923, either order | `a2bb28ff85d4` |
 
 #925 then moved one commit, to `9daec8848` (three lines of one browser check). Audit nine rebuilt that merge: same stops, same files, tree `53b87f8ed84b`.
+
+## #901 needs one more change in the same merge
+
+Found by audit seven. After #901 the screens get only the teacher's own classes, so the new view's Home no longer named a student with no class whose period this teacher shares with a colleague. The usual view still says it. It cannot be fixed before that merge, because `allClasses` comes with #901.
+
+**[new-home-roster-fix.diff](after-901/new-home-roster-fix.diff)** goes on top of the #901 merge, in the same merge commit. Made on tree `30df46165577` (main `5f52032a5` with #901, into `f22aa60c6`); it gives `1f359cc5e13c`.
+
+- The new Home is handed every class, and uses them for that one row only. Family follow-ups and every other row still read the teacher's own classes.
+- Tests: a colleague's class in the same period, in `newTeacherViewGrading.test.mjs`, and check C11 of `colleagueClassJourneys.mjs` now looks at the new view too. Each fails when its half of the change is taken out; the unit test also fails if follow-ups are given every class.
+- Ledger, lint and build exit 0. First load against main with #901: sign-in 0 bytes, student 0 as written and 2 fewer as downloaded, teacher Home 173 and 115 fewer.
+- #901's journey (C1 to C12) and the new view's parity journeys (96, 0 findings) pass.
