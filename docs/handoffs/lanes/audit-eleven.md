@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| PLANE-SPACE-8-LEDGER, records only, so the seven can sit in one branch (Plane Space lane) | `169034dd8a623a8a219b294928dbfa0fdebdfe03fc802f322d9a813d531add0c` | #954's head `96ae078d0775`, patches 1 to 6, the content lesson patch, patch 7, then main `6cfea1a5890e` merged in (tree `160415587fb9`) | `d37c94959a57` (matches) | **TAKE**: records only, and the ledger exits 0 for the whole branch (forty-third round). No build, suite or browser on the final tree by the lane or by me |
 | LC-DEMO-01-UNTOUCHED-PAYS-NOTHING (Live Challenge lane) | `b8d556ac158ca98ba561903513eba703315e7ed3201e5a671fc68fbbf9842789` | main `0d0883f236ff`, alone | `89fc1da8e8f5` (matches) | **TAKE**. It changes what a Solver Race pays (untouched work earns 0), so it needs the owner's yes. First load: student Home +17, teacher Home +17 gzip bytes of content, sign-in 0 (forty-second round). No switch. Not seen in a browser by me |
 | LC-DEMO-02-QUESTION-MATERIAL (Live Challenge lane) | `29108cb4897a92e2405b9f7e0813513fd82df3678c908d7b82088ba8b834f648` | main `0d0883f236ff`, alone | `3fb75d8f256c` (matches) | **TAKE**. As read, nothing reaches the class screen that every student's device does not already hold (forty-second round). No switch. Not seen in a browser by me |
 | LC-DEMO-03-NEW-LEADER, second cut (Live Challenge lane) | `5ae6a026be2a8e09fb7c98caa0b095dbcb8507065d8faee89001467b2fcaccf2` (first cut `f98dc07e7d94`, TAKE WITH CHANGES) | main `0d0883f236ff`, alone | `9178aa6c63f0` (matches; first cut `43f91edf12be`) | **TAKE**. The test owed is made: the second cut differs from the first only in its test file (+9), and my fault is now red, 1 of 3 (forty-second round). No switch. The lane has not run a full suite again for the one added test; the landing file will get one. Not seen in a browser by me |
@@ -2562,6 +2563,34 @@ names the main; that cut needs its tree confirmed.
 - Patch 5 with a keyboard: the page scrolls but focus is not moved (as read).
 - Patch 11 with a real tie.
 - The patches on any main later than `0d0883f236ff`, and a full suite.
+
+## Forty-third round, 23 December: Plane Space as one branch, and its records-only patch 8
+
+The integrator chose one pull request for all seven Plane Space patches, with one ledger refresh at the end.
+`slice-patches/PLANE-SPACE-8-LEDGER.patch` on the lane's branch at `04baa487c`, checksum `169034dd8a62`. The seven
+files before it are byte for byte unchanged.
+
+Rebuilt by me in the lane's order: #954's head `96ae078d0775`; `git am` 1 to 6; the content lane's lesson patch
+(`968f4b89dca5`); `git am` 7 (tree `6f5400011a15`); main `6cfea1a5890e` merged in, clean (tree `160415587fb9`);
+`git am` 8. **Final tree `d37c94959a57`, as the lane says.**
+
+| Check | Result |
+| --- | --- |
+| Files patch 8 touches | 9, all under `docs/plans/switch-ledger/`; none anywhere else |
+| Lines | +11, -106 |
+| What is removed | 106 records, every one box b (behind the switch) |
+| What is added | 9 records, every one box b: one whole-file "(added)" record for each of the nine tool files that later patches change |
+| Ledger for the whole branch, against main `6cfea1a5890e` merged with #954 (tree `e621affc57c4`, made by me) | **exit 0**: every hunk has a box, none unexplained, none gone |
+| The same without patch 8 | exit 1 |
+| The ledger's own tests | 14 of 14 |
+
+**Is anything hidden by the refresh?** No, as read. The nine files are all new in this branch, so against the
+branch's base each is one added file, and one whole-file record in box b says so; the 106 smaller records described
+the same lines patch by patch. Nothing moves out of box b, and no line of code or test changes.
+
+**Verdict: TAKE.** The verdicts on the seven stand. **Not checked:** a build with the switch off, a suite or a
+browser on the final tree. The off build was last compared on the earlier bases; the lane's suites for 7, 4 and 5 on
+the previous head are still to come.
 
 ## Polish notes
 
