@@ -28,6 +28,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 | SV-M make room (places lane) | `516ae8eff65e` | main `5f52032a5` | `3b2d46875e46` (matches) | **TAKE**, final |
 | Plane Space 2, Build it (screen half) | `48956ac12a216f3c5b964f997b8c95c104c1ead996e611ec5cb71bf2e99e69ee` | Plane Space 1 (`e8efa1fd451f`), main `32a5b9bb4` | `11d8a5fbacbd` (matches) | **TAKE WITH CHANGES**, switch off: lands as it is; three changes and one ruling before the switch may go on (eighth round). Full suite queued here |
 | Plane Space 3, Turn the planes: the screen half (Plane Space lane) | `2b40f53132135d3d0b4e3373d3ba072a8808883b58928ea277f8f5e94eb18048` | Plane Space 2 on main `32a5b9bb4` | `28279800e92f` (matches) | **TAKE WITH CHANGES**, switch off (three, twelfth round). Switch off: 0 bytes, the build is main's. No full suite of mine; the lane's: 22,115 pass, 0 fail |
+| Plane Space 4, Fit: focus, withheld words, sound, fit (Plane Space lane) | `e6d92a531952e3f4cbc4d397522cb4da12823f744a0c1a81de7a3ee44f69df84` | Plane Space 3 | `ebe9a111e914` (matches) | **TAKE WITH CHANGES**, switch off (two, fifteenth round). It closes the focus changes on patches 2 and 3 and the checks owed on 3. Switch off: 0 bytes, the build is main's. No full suite yet, the lane's or mine |
 | TEST-WARNING-AFTER-ADDED-TIME (built-in AI lane) | `cecb1888ade371176dc15bcd1606d3d80490d22870c379d00fa0e5ffa7f8281b` | main `5f52032a5` | `977751518f45` (matches) | **TAKE** when a full suite ends (queued here; the lane's is queued too). No switch: a fix. +3 gzip bytes on a student's first load |
 | QUESTION-OPENS-IN-PLACE, second cut (polish fixes lane) | `72cb22cef75ca938dce36aa29e21dcdff8d030626c2d96dfb78a6ab20f8922f2` (first cut `b9f67071af79`) | main `5f52032a5` | `39760e9cbefc` (matches) | **TAKE** when the full suite queued here ends; the check owed is made (thirteenth round). No switch: a student sees a question open in place on a slow computer. +67 gzip bytes on a student's first load, for the owner |
 | LC-SHARED-DEVICE (Live Challenge lane) | `324706421b5dc9ee6f7b794a048996a6d8deef224e9dc6837ff6fecd4155b35a` | main `06dfdc163` | `ae2f4d02481d` (matches) | **TAKE** when a full suite ends (queued here; the lane's is running). No switch: a fix. **The fault is reproduced on main here** (fourteenth round). First load, gzip bytes: sign-in +147, student +121, teacher +85, for the owner |
@@ -957,6 +958,48 @@ a round forgets an unsent answer kept under the old key.
 Not checked: a real sign-out and sign-in between two students in a browser; the production build (the driver runs a
 development server; the fault is in how keys are named, which a build does not change); the repository's whole-game
 drivers; the full suite (queued here).
+
+## Fifteenth round, 23 December: Plane Space 4, Fit
+
+`slice-patches/PLANE-SPACE-4-FIT.patch` on `claude/lane-build-plane-space` at `e617060d6`, which the lane calls final for
+reading while its full run goes on. Checksum matches; on my Plane Space 3 tree the result is `ebe9a111e914`, the lane's.
+Every product hunk read (six files, one new: `planeSpaceSound.js`).
+
+| Check | Result |
+| --- | --- |
+| Switch ledger against Plane Space 3 | exit 0 |
+| Lint | exit 0 |
+| Switch-off build against main `32a5b9bb4`, fixed stamp | identical, 783 files. **0 bytes on any first load** |
+| `tests/tools/planeSpace*.test.mjs` | 44 of 44 |
+| `planeSpaceScreen.mjs`, `planeSpaceFit.mjs`, `planeSpaceTurn.mjs`, switch on, 1366x768 | exit 0, each |
+
+**My drive, keyboard only, switch on, 1366x768 and 390 wide, as practice, exit ticket (DOL) and Test.**
+- Focus stays on "1 more" when the multiple reaches 12 and on "Do this move" after a move (both now say unavailable and
+  keep focus). **The focus changes on patches 2 and 3 are closed here.**
+- At 1366x768 the whole tool is on screen, Submit's foot at 539 of 768. No sideways scroll at either width.
+- Exit ticket and Test: the meeting reads "withheld", the dot is off, the picture's label says nothing of how the planes
+  meet, and after a move the count of letters alone is not said. Build it shows "What you have built" and the equations.
+- **One line left, in Turn the planes only:** before the first move the tool still says "All three planes meet in one
+  point. Each move keeps that point where it is." in an exit ticket and a Test. It is the task's own premise (the title
+  line says the same), not a verdict on the student's work. The ruling's words were "everything that tells how the planes
+  meet", so the integrator should say whether this line may stay.
+
+**Planted faults: 6, 3 red** (a drag measured against the planes on screen; sound on from the start; sound playing while
+off). **Green, three:** in Turn, the count of letters alone said after a move where verdicts are withheld; the same count
+shown before any move there; the picture a fixed 430 px (harmless at 1366x768, where the check looks; it is the shorter
+window the rule is for).
+
+**Changes, two:**
+1. Turn the planes driven in a withheld role, red when the count of letters alone is said or shown there. The lane says
+   itself that Turn was not driven on an exit ticket; the ruling asked for planted faults at each place.
+2. The ruling above on Turn's opening line, and the code to match it.
+Smaller, the lane's to judge: a fit check at a shorter window, so the picture's height rule is held by a test.
+
+Of the checks owed on patch 3: the 41st move, what is sent, the partner and the multiple are in this patch's checks by the
+lane's account; I ran those checks clean and did not plant those four again.
+
+Not checked: the lane's fourteen planted faults (I planted my own six); the sound itself by ear; themes and forced colours
+beyond the lane's check passing; a screen reader; a real Chromebook; patches 5 to 7; the full suite.
 
 ## Polish notes
 
