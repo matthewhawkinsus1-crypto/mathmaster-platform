@@ -48,6 +48,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | ANSWER-CHECK-6, second cut `450a9270dea6…`, after ANSWER-CHECK-5 | **TAKE**, final: the lane's full run is clean, 22,213 tests, 0 fail. Nothing loads it. A screen that shows "checked" must say that the hints still need reading. Replaces `217e691fd7de…` |
 | ODD-ROOT-POWERS `e774ac45d8c0…`, on main `c9734b4b6bbe` | **TAKE**, once its full run is clean. It mends the step solver fault on main. Live on deploy: Functions and the site |
 | WRITE-IT-AS-A-ROOT `4417748bb759…`, on main `c9734b4b6bbe` | **TAKE**, once its full run is clean. A warning for teachers before publishing; no mark changes. The look of it is for the screen audit |
+| PR-1-FIX-RECORD `24b1162daedc…`, for pull request 941 (`4242f0328`) | **TAKE**. The test's new recording is right |
+| PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `b5b630459b8b…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, once all emulator suites are clean. One sentence in a comment owed with PR-5 |
 | ANSWER-CHECK-7, second cut `b09e8cd31b83…`, after ANSWER-CHECK-6 | **TAKE**, final: the lane's full run is clean, 22,219 tests, 0 fail. Nothing loads it. Replaces `18d1d22a5c78…` |
 | CORRECTIONS-ON-HOLD `abad7c4cc585…`, on SECURE-TEST-ON-HOLD | **TAKE**, once a full run holds it. Live on deploy: Functions |
 | The built-in AI patches, cut again on main `c9734b4b6bbe`: PROVIDER-MOVE `4157d68aed2c…`, LESSON-LINKS `fdef4cad3873…`, INSTRUCTION-ALARMS `c225d5b8baaf…`, TEST-NETWORK-GUARD `41b00d6fba4f…`, AUTHORING-CARDS `cb3e79a5939a…`, CARDS-CORRECTIONS `7269a04fb00b…`, ANSWER-CHECK `36e6f060bb98…`, -2 `9b779db8a8f8…`, CARDS-PREDICT `6640ff3b04c8…`, ANSWER-CHECK-3 `fb0ec6167b54…`; -4 to -7 are the same files | My earlier verdict on each **carries over**, once the full run of all fourteen is clean. Off, or loaded by nothing |
@@ -1180,6 +1182,18 @@ The rule is the right one, and the server and both boards use the same code. Its
 - **Owed:** (1) writing a perfect square as a square is progress, and so is the arithmetic beside it; (2) dividing by a common factor in two goes ends where one go does; (3) working out a fraction beside a finished letter earns; (4) the note for the owner names the work that still ends lower.
 - **Tests:** 6 of my 10 faults stay green, the three allowances among them. The lane has the list.
 - Ledger 0 on its base, lint 0, 120 of 120 tests of these steps pass. **Not run:** the full suite, the emulator, a browser.
+
+## PR-1-FIX-RECORD (`24b1162daedc…`, on `4242f0328`, tree `f63c0e9b5`): TAKE
+
+A test compares what four server calls answer, read and write with a recording made before the answer-form check. PR-1 corrects the lesson the test stores, so the recording had to be made again. I did not take that on report.
+
+- **The old code gives the new recording.** I put the test on the code before the check (`cbd6565cf^`). With the first lesson it gives the first recording, and with the corrected lesson the new one, byte for byte. Today's code gives the same.
+- Four lines of 200 differ, all fingerprints of the stored lesson. Without the patch the test is red, as on the pull request.
+- **It still catches a change:** one extra read, or a mark left on the question, turns it red. A third fault stayed green because it changes nothing the test records.
+- On the pull request only this test failed. The whole signed-in suite now passes on this tree, 108 of 108, and with all eight files applied, 108 of 108.
+- **PR-4, PR-5, PR-7:** against the cuts before, only the recording is new. Each of the three recordings also comes out of the old code.
+- **Owed with PR-5, a comment only:** it says only the lesson's fingerprints may differ, "never an answer". In PR-5 and PR-7 the preview's `planHash` differs too, and so do two history records. That is right, because both files edit question 14, the question the test sends. The comment should say so, or the next person will take it for a fault.
+- Lint 0 on both trees. I did not run the other emulator suites; the lane is running them.
 
 ## WRITE-IT-AS-A-ROOT (`4417748bb759…`, on main `c9734b4b6bbe`, tree `70737323d3ed`): TAKE, once its full run is clean
 
