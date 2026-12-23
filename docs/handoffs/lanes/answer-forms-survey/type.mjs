@@ -50,7 +50,9 @@ const worker = async () => {
       await page.evaluate((box) => window.__open(box), { toolProfile, answerFormat, turn: id });
       await page.waitForSelector(`[data-turn="${id}"] math-field`, { timeout: 20000 });
       await page.locator(`[data-turn="${id}"] math-field`).click();
-      await page.waitForFunction(() => document.activeElement?.tagName === 'MATH-FIELD', null, { timeout: 5000 });
+      // On a busy machine the box can be late to take the cursor: open it again.
+      const ready = await page.waitForFunction(() => document.activeElement?.tagName === 'MATH-FIELD', null, { timeout: 5000 }).catch(() => null);
+      if (!ready && attempt < 2) continue;
       await page.waitForTimeout(40 + attempt * 200);
       await press(page, typed, 4 + attempt * 20);
       await page.waitForTimeout(40);
