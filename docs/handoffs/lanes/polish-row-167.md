@@ -69,37 +69,70 @@ The layout, build and first-load checks ran on main `e9327740c`; since then main
 | `ACTION-CENTER-PHONE-ROWS-AFTER-GROUP-4` `c74ca738`, and the alternatives `4c3b6ddd` and `44feab18` | **Take** (`d1f61e389`) | The first is the one to land. The same phone rules, on landing file 04's lines |
 | `BELL-SCHEDULE-PHONE`, first cut `bb009332` | Take with changes (`f4db12bd4`): the keyboard ring round the time boxes was cut off, and no test saw it | The audit's cure is in, for the time boxes on a phone only; the shared rule at `src/index.css:298` is not touched. The browser check now Tabs through all 48 boxes and asks for a whole ring; with the cure out it is red, and so is the platform test |
 | `BELL-SCHEDULE-PHONE`, the re-cut `8c5e8caa` | **Take** (`d1f61e389`), nothing left to change | |
+| `VERDICT-READABLE-IN-DARK` `fdacc968` | **Take** (student polish audit, `5fc9337d0`), on the owner's yes and the full suite | |
+| `VERDICT-IN-SIGHT-ON-A-PHONE`, first cut `003ec383` | Take with change (`5fc9337d0`): a touch on a solution opened again threw the page up to the verdict | The audit's line is in, and the browser check now opens a closed question again and touches it, first and second time |
 
-## Two patches for a question that closes on a miss: cut, NOT delivered yet
+## A question that closes on a miss: cut, NOT delivered yet
 
-**HELD, and each on its own yes. Still running: every browser check CI runs, on main and on the tree that would land. The full platform suite on these two has not been run yet.** Base main `2e9ff54b9`.
+**HELD, each on its own yes. Still running: the full platform suite, and every browser check CI runs, on main and on the tree that would land.** Base main `2e9ff54b9`.
 
-| Patch file in `slice-patches/` | What a student sees change | sha256 | Tree on main |
+| | Patch file in `slice-patches/` | sha256 | Tree on main |
 | --- | --- | --- | --- |
-| `VERDICT-READABLE-IN-DARK` | In the dark theme "Incorrect — review below" can be read: 8.89 to 1, was 1.34. "Almost" had the same fault. In light, "Incorrect" looks the same (6.68 to 1) | `fdacc968d1bec5d8b0cf40819d26e78ac58cb9a83f293ce82098b224167c5415` | `c45f58e42fbbb7680cf97df17ce3bc20452e7e8f` |
-| `VERDICT-IN-SIGHT-ON-A-PHONE` | Narrower than 768 only: the page stops while the verdict is still on the screen | `003ec383f306ced09dd3482770f370a75f8a3904be4938ec1575f6000208cef6` | `5dc0792fcc1553747f33133c5ea945912ea85389` |
+| A | `VERDICT-READABLE-IN-DARK` | `fdacc968d1bec5d8b0cf40819d26e78ac58cb9a83f293ce82098b224167c5415` | `c45f58e42fbbb7680cf97df17ce3bc20452e7e8f` |
+| B | `VERDICT-IN-SIGHT-ON-A-PHONE`, the re-cut | `185975bf8859f507db1720bf8a6db9e20f1dc683e265a6485d605c1d0bdf2655` | `d97a1e172a39813d0f200715da293ab9c4596129` |
+| B2 | `VERDICT-IN-THE-STRIP` | `a6887fdc5f2ded8263f6aad8c06ac425fe2416919905e22c73a675fc8f83ed68` | `52cee66c675ed8b3870c5a4e41fed73516aa58a7` |
 
-![Main and both patches, at 390, 390 dark and 360](polish-row-167/verdict.jpg)
+**B or B2, never both.** A stands with either. Withdrawn: the first cut of B, `003ec383`.
 
-**The cost of the second one, for the owner:** the solution is further away. After a short question at 390 its first lines still show. At 360, and with the browser's text at 200%, it starts below the screen. After a graph closed on its third miss it was about 960 pixels below the verdict, two or three screens; on main the page went to the solution and the verdict was about 2,000 pixels above. The two cannot both be on a phone's screen after a tall tool by scrolling. **The other way is to say the verdict in the strip that is always in sight, which now reads "This question is closed": that changes words, so it is the owner's.**
+### What a student sees change
 
-**A correction to my finding:** at 768 upright the verdict is hidden too. I first read it as on the screen, but the box the work scrolls in cuts it off. As ruled, 768 is not changed; taking the width test out of the patch would cure it there.
+- **A:** in the dark theme "Incorrect — review below" can be read: 8.89 to 1, was 1.34.
+- **B:** on a phone, either way up, and a tablet held upright, the page stops while the verdict is still on the screen. No new words. Touching the solution of a closed question that was opened again no longer makes the page jump (the audit's change).
+- **B2:** the page goes to the solution as today, and the strip that stays in sight says how the question ended.
 
-| Check | Dark | Phone |
+![Main, B and B2 at 390, after a graph closed on its third miss](polish-row-167/verdict-b-or-b2.jpg)
+
+### The words B2 would add, for the owner
+
+| How the question ended | The strip says today | With B2 |
 | --- | --- | --- |
-| `tests/browser/closedVerdictChip.mjs`, which CI runs, extended | Red on main, green with the patch | Red on main at 390 and 360, light and dark; green with the patch |
-| New platform test | 1 pass | 5 pass |
-| Planted faults | 3 of 3 red | 7 of 7 red |
-| Ledger against main | Exit 0 | Exit 0 |
-| First load by content | 0 bytes; no file changed | The same |
+| Right | Question complete | Question complete **Correct** |
+| Wrong on the last try | This question is closed | This question is closed **Incorrect** |
+| Wrong on the last try, half credit or more | This question is closed | This question is closed **Almost** |
+| Tries left, results held, section locked, or closed with nothing graded | as it is | as it is, nothing added |
 
-**Where they meet other patches** (looked up in every lane's patch files and pull requests #923 and #925):
+### What each costs
 
-- **No product line of either is in another patch.** The dark patch is one line, `QuestionEngine.jsx:4074`; the nearest are 4091 and 4095, both in other lanes' work. The phone patch is in `src/platform/mobile/mobileFocusViewport.js`, which nobody else changes. `COMBINED-NINETEEN` changes `attemptResultsReveal.js`; I left that file alone.
-- **Tried in both orders** with `COMBINED-NINETEEN`, student screens' `ROW-23-ONE-CONTINUE` and `FOCUS-ON-ONE-BOX`, `NO-STAMP-OVER-ANSWER`, `TEST-TOOL-DIRECTIONS-NAMED`, `A11Y-I-ANSWER-BOX` and #923. The phone patch goes on clean every time. The dark patch's only clash is the ledger record `docs/plans/switch-ledger/src/QuestionEngine.jsx.json`, which must be re-made by whichever lands second.
-- **On #925's branch** the product and tests of both go on.
-- **After the eight landing files and my two phone patches,** both go on with `git am` (tree `92c26a764dd6e0e89e548171ab7a4bb3321123c3`). They go on in either order with each other.
-- **Not tried:** accessibility groups 2 and 3 and `COMBINED-FOURTEEN` and `-FIFTEEN`, which do not go on this main by themselves.
+- **B:** the solution is further away. After a short question at 390 its first lines still show; at 360 it starts just under the screen; after a graph it is about 950 pixels below the verdict, two or three screens.
+- **B2:** three words in a new place, and it does not name the solution. A student with the support that hides extra detail has no strip, so sees no verdict there. A question closed with nothing graded still says "Incorrect" in the first row of the work, as on main; I found that while testing and changed nothing there.
+
+### Where the verdict is when the page stops
+
+| Screen | Main, short question | Main, after a graph | B, both | B2, both |
+| --- | --- | --- | --- | --- |
+| 390, 360, 844 by 390, 768 by 1024 | off the top | off the top | on the screen | the strip is on the screen |
+| 1024 by 768 (touch and mouse), 1366 by 768, 820 by 1180 | on the screen | **off the top** | the same as main, to the pixel | after a graph the strip is off the top too |
+
+**For a ruling: on a laptop the verdict is also lost after a graph**, by 120 to 204 pixels, on main and with either patch. The ruling took it to be in sight there. The page itself scrolls on a laptop, by other code, so a cure is a separate patch.
+
+### What ran
+
+| Check | A | B | B2 |
+| --- | --- | --- | --- |
+| `tests/browser/closedVerdictChip.mjs`, which CI runs, extended | Red on main in dark, green with it | 23 red on main, 138 of 138 with it: 390 and 360 light and dark, 844 by 390, 768 by 1024, 1024 and 1366 | 6 red on main, 110 of 110 with it |
+| New platform test | 1 pass | 6 pass | 5 pass |
+| Planted faults | 3 of 3 red | 6 of 6 red in the platform test | 9 of 9 red in the platform test |
+| Ledger against main | Exit 0 | Exit 0 | Exit 0 |
+| First load by content | 0 bytes; no file changed | The same | The same |
+| Contrast of the new words | | | 5.24 to 1 or better, light and dark |
+
+**Chromium only.** That B's stop ends the smooth scroll the submit began has not been seen in Safari or Firefox.
+
+### Where they meet other patches
+
+- **B has a second file, `src/components/student/MobileViewportContainer.jsx`, one line at 310.** The student view question frame lane's `05-A` also changes that file, 200 lines lower, at 510. No line is shared. Both add its ledger record, `docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json`, which the second to land must re-make.
+- **After the eight landing files and my two phone patches,** A and B go on in either order (tree `b5b848fc51824644a414c2a28d1b8e0477a071c9`). A and B2 clash only in the ledger record `docs/plans/switch-ledger/src/QuestionEngine.jsx.json`; re-made, the tree is `3eda387a6c415aba2af3b737c2d744a0e998b2fe`.
+- **The first cut of B and A were tried in both orders** with `COMBINED-NINETEEN`, `ROW-23-ONE-CONTINUE`, `FOCUS-ON-ONE-BOX`, `NO-STAMP-OVER-ANSWER`, `TEST-TOOL-DIRECTIONS-NAMED`, `A11Y-I-ANSWER-BOX` and #923; A's only clash is that `QuestionEngine` record. Not yet repeated for the re-cut or tried for B2, whose nearest neighbour is accessibility's `A11Y-Q-DECLUTTER`, about ten lines below.
 
 ## The same fault on other screens: who holds the file
 
