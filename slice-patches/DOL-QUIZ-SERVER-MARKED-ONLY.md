@@ -5,11 +5,11 @@ In every other section it stays the note it was.
 
 | | |
 | --- | --- |
-| Base | main `32a5b9bb4` |
-| Head | `68a91869c5ac5b0e3bcb19475a8528ed1e703f63` |
-| Tree after it | `64725bd9eb1d65c8c49dcc3cadf271c8691a2053` |
+| Base | main `e9327740c` + #929's commit + SERVER-DECIDES-EVERY-MARK (tree `bcaaf6b3f75be1ab08bf24aec5f8c8c6527fab20`) |
+| Tree after it | `8126fe67dccb33d369d45717791392a492e0b955` |
 | Patch | `DOL-QUIZ-SERVER-MARKED-ONLY.patch` |
-| sha256 | `89825882fde40cddef8083ea150f99f597db3aa28399a3679cbb5b809abe1582` |
+| sha256 | `8ac3edcfc71995ff0651d3a94593f67a1304a87b4fe833330507d74012736059` |
+| The cut the auditors read | `89825882fde4`; every added and removed line is the same, only the lines around them moved |
 | Switch ledger | box (a), Q235 |
 
 **What a teacher reads:**

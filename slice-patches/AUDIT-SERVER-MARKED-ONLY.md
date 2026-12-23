@@ -6,12 +6,12 @@ itself, by Pre-Flight's own rule and in its words, before anything is written.
 
 | | |
 | --- | --- |
-| Base | main `32a5b9bb4` + DOL-QUIZ-SERVER-MARKED-ONLY (`68a91869c`) |
-| Head | `648d62ea7db4f9908dabb069824773b9d2f439ef` |
-| Tree after it | `c2d7f0e2094926d0098246d8d9fcd658ffdbf278` |
+| Base | DOL-QUIZ-SERVER-MARKED-ONLY's new cut (tree `8126fe67dccb33d369d45717791392a492e0b955`) |
+| Tree after it | `95c42716f5d33e1641eaca445aeceb09f2ef7216` |
 | Patch | `AUDIT-SERVER-MARKED-ONLY.patch` |
-| sha256 | `6220acbbe6dab657c9602cb597a49440c383d546e8d4f84dd162f87839807bc3` |
-| Switch ledger | box (a), Q235; measure from `68a91869c` |
+| sha256 | `8d38977689b8eda83e4ed29d3873125513a511e5e5273381a36f48559e27b550` |
+| Switch ledger | box (a), Q235; measure from its base |
+| The cut the auditors read | `6220acbbe6da`; every added and removed line is the same, only the lines around them moved |
 
 - Server files touched: `functions/authoringFunctions.js` and
   `functions/shared/serverGrading/serverMarkedSections.mjs`. No new file under `functions/lib`.

@@ -8,6 +8,7 @@ The server decides the mark on every question it can mark itself, from the work 
 | Head | `a28a0bdcee31d6873ef31d214c545cd7b2830793` |
 | Tree after it | `9d1481d69ad731324b0590a0e89b1504f2d6d4b9` |
 | sha256 | `c46d2edcebda04e09d4f19421a621d6e79af1e050e6886e15ba7ed10b94156fc` |
+| On main `e9327740c` + #929's commit | same file, applies as it is; tree after it `bcaaf6b3f75be1ab08bf24aec5f8c8c6527fab20`; ledger 0 |
 | Switch ledger | box (d), a fix, measured from main |
 | Deploy | **Functions.** The fix is not live until they are deployed |
 

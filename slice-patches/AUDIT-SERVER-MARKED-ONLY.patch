@@ -1,8 +1,8 @@
 diff --git a/docs/plans/switch-ledger/functions/authoringFunctions.js.json b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
-index ab11e04434ad6f644523538f93ec386098a11dfc..200c3ee302813af5306eda27a8c71d54e15a4b71 100644
+index 1b04abe740700aff21327d8040f8fcb0d5ed2c3b..0a8156f2d58687abae875e725a530de1ef490328 100644
 --- a/docs/plans/switch-ledger/functions/authoringFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
-@@ -1,9 +1,14 @@
+@@ -1,11 +1,16 @@
  [
  {"key":"2ac151c56e6604d1","at":"+428","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
  {"key":"2ac151c56e6604d1#2","at":"+1645","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
@@ -13,6 +13,8 @@ index ab11e04434ad6f644523538f93ec386098a11dfc..200c3ee302813af5306eda27a8c71d54
  {"key":"5c5e06de3af3e3e4","at":"+1391","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
  {"key":"5e4e4cd0fafb08c4","at":"+439,4","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
  {"key":"7bd21c13c366c2f8","at":"+1463,11","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"8d0fef12dac029b8","at":"+264,0","box":"c","what":"three metering helpers moved word for word to lib/assignmentAiMeter.js (assignmentAiMetering.test.mjs unchanged): -let aiPolicyModule = null;"},
+ {"key":"a78237b745d05a80","at":"+10,2","box":"c","what":"three metering helpers moved word for word to lib/assignmentAiMeter.js (assignmentAiMetering.test.mjs unchanged): -const { assertAiAllowed, reserveAiSpend, settleAiSpend } = require(\"./lib/aiSpend\");"},
  {"key":"b973141c947c8f16","at":"+1670,4","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
 +{"key":"e6376e1721cd09c7","at":"+1688","box":"a","what":"AUDIT-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Full Assignment Audit refuses a DOL or Quiz question MathMaster cannot mark itself, in Pre-Flight's words"},
  {"key":"ed7cd48517eb8867","at":"+24,17","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."}
@@ -43,10 +45,10 @@ index 0000000000000000000000000000000000000000..947b5cdd231683f5494ae2b76ebe5283
 +A replacement question MathMaster cannot mark is refused in a DOL or a Quiz before anything is written. Only
 +the questions the repair changes are judged. Nothing stored is changed.
 diff --git a/functions/authoringFunctions.js b/functions/authoringFunctions.js
-index e1c3c7d334a48b38f8d58104e2aaa54196042fd4..6d71bc85b45e8fbe0a81941a9f59786fc8cfa0d8 100644
+index d0044ea9d65a78a1e765427437b4e19025db24d7..a9f40492fcd9a7ee224cc70b741b040a2131951d 100644
 --- a/functions/authoringFunctions.js
 +++ b/functions/authoringFunctions.js
-@@ -39,6 +39,17 @@ function refuseKeysOutsideTheirForm(check, pairs) {
+@@ -40,6 +40,17 @@ function refuseKeysOutsideTheirForm(check, pairs) {
    const refusal = answerFormKeyGate.answerFormRefusalFor(check, pairs);
    if (refusal) throw new HttpsError("invalid-argument", refusal.message, refusal.details);
  }
@@ -64,7 +66,7 @@ index e1c3c7d334a48b38f8d58104e2aaa54196042fd4..6d71bc85b45e8fbe0a81941a9f59786f
  /* =========================================================================
   * SERVER INGESTION OF ORDINARY STUDENT SUBMISSIONS.
   *
-@@ -431,6 +442,7 @@ exports.commitFullAssignmentRepair = onCall(withCallerDistrict("commitFullAssign
+@@ -402,6 +413,7 @@ exports.commitFullAssignmentRepair = onCall(withCallerDistrict("commitFullAssign
    const assignmentId = String(request.data?.assignmentId || "").trim();
    if (!assignmentId) throw new HttpsError("invalid-argument", "Choose a Library assignment to repair.");
    const answerFormCheck = await answerFormCheckOrRefuse(request.data?.replacements);
@@ -72,7 +74,7 @@ index e1c3c7d334a48b38f8d58104e2aaa54196042fd4..6d71bc85b45e8fbe0a81941a9f59786f
    const assignmentRef = db.collection("assignments").doc(assignmentId);
    const auditRef = db.collection("assignmentRepairAudits").doc();
    const historyRef = db.collection("assignmentRepairHistory").doc();
-@@ -446,6 +458,7 @@ exports.commitFullAssignmentRepair = onCall(withCallerDistrict("commitFullAssign
+@@ -417,6 +429,7 @@ exports.commitFullAssignmentRepair = onCall(withCallerDistrict("commitFullAssign
        refuseKeysOutsideTheirForm(answerFormCheck, prepared.changedQuestions.map(({ questionId, beforeQuestion, afterQuestion }) => (
          { questionId, question: afterQuestion, previous: beforeQuestion }
        )));
@@ -80,7 +82,7 @@ index e1c3c7d334a48b38f8d58104e2aaa54196042fd4..6d71bc85b45e8fbe0a81941a9f59786f
        // Only authored question containers and the revision are written. This
        // allow-list excludes publication, grades, submissions and historical data.
        const update = { assignmentRevision: prepared.toRevision };
-@@ -1652,6 +1665,7 @@ exports.createAssignmentContentVersion = onCall(withCallerDistrict("createAssign
+@@ -1623,6 +1636,7 @@ exports.createAssignmentContentVersion = onCall(withCallerDistrict("createAssign
      throw new HttpsError("invalid-argument", "Choose an assignment before creating a corrected content release.");
    }
    const answerFormCheck = await answerFormCheckOrRefuse(request.data?.replacements);
@@ -88,7 +90,7 @@ index e1c3c7d334a48b38f8d58104e2aaa54196042fd4..6d71bc85b45e8fbe0a81941a9f59786f
  
    const sourceRef = db.collection("assignments").doc(assignmentId);
    const releaseRef = db.collection("assignments").doc();
-@@ -1681,6 +1695,7 @@ exports.createAssignmentContentVersion = onCall(withCallerDistrict("createAssign
+@@ -1652,6 +1666,7 @@ exports.createAssignmentContentVersion = onCall(withCallerDistrict("createAssign
        refuseKeysOutsideTheirForm(answerFormCheck, reviewed.changedQuestions.map(({ questionId, beforeQuestion, afterQuestion }) => (
          { questionId, question: afterQuestion, previous: beforeQuestion }
        )));

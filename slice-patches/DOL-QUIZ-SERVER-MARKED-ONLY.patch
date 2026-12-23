@@ -1,10 +1,10 @@
 diff --git a/docs/architecture/SERVER_GRADING_COVERAGE.md b/docs/architecture/SERVER_GRADING_COVERAGE.md
-index 796e9881af2f76ca55ff53b97b69f7d0551e20c2..b2a44829d7fb0c6d7a4ec3724e771079b5b49485 100644
+index e4c1ad861bb30a570223ae486477d4da21710ea1..5ad50e4695d6554375d6ef5ae1714e829adc2120 100644
 --- a/docs/architecture/SERVER_GRADING_COVERAGE.md
 +++ b/docs/architecture/SERVER_GRADING_COVERAGE.md
-@@ -1014,6 +1014,10 @@ surfaces, always with a stated reason, and keep the bounded client record:
-   step's raw work, or a step beyond the server's complexity budget (§7); the
-   first retires with `settings/serverGrading.requireStepWork`.
+@@ -1017,6 +1017,10 @@ surfaces, always with a stated reason, and keep the bounded client record:
+ * Step Algebra steps on a question whose delivered form the server cannot
+   rebuild (the first item).
  
 +In a DOL or a Quiz, Pre-Flight refuses a question whose type, generator,
 +variants or automatic differentiation is on this list, and tells the teacher

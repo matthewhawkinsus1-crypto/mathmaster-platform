@@ -153,6 +153,22 @@ Challenge and blank-answer tests.
 mark itself. **It needs a Functions
 deploy.** A question the server has no grader or key for is unchanged: whether to change that is the owner's call.
 
+### What the deploy must include
+
+For #929 and SERVER-DECIDES-EVERY-MARK together, worked out with the release script's own import graph from main
+`e9327740c`: these 57 functions. The script adds `platformBuildInfo` itself.
+
+```
+advanceSectionRecovery,allowLatePassAfterSolutions,applyWorkspaceDraftRecovery,assignTestCycleSessions,attachTestCycleContract,awardRewardGrant,checkLatePassUse,checkPracticePassUse,combineStudentAccounts,commitAssignmentContentUpgrade,commitRecoveryContentUpgrade,familyOutreach,finalizeAbandonedSecureExams,finalizeSecureExam,finalizeStudentResponseCheckpoints,finishLatePass,getClassTeamsOutlook,getLatePassClassSummary,getMyTeamsGrades,getStudentPersistenceRecoveryReport,getStudentRewards,getStudentSecureExamReview,getStudentTeamsGrades,gradeTestCyclePreviewItem,ingestStudentSubmissions,inspectStudentResponse,issueNextQuestion,issueSecureExamQuestion,issueTestCycleCorrectionQuestion,loadMyReviewWork,overrideStudentResponseGrade,preflightTestCycleAssignment,preflightTestCycleCandidate,previewAssignmentContentUpgrade,previewRecoveryContentUpgrade,previewTestCycleSecureItems,proctorExamAction,publishAssignmentToClassroom,publishAssignmentToClassrooms,recordClosedPractice,redeemPracticePass,resolveHeldSectionRecovery,resolveStudentPersistenceHold,reviewRetroactiveAccommodation,revokeRewardGrant,runTestCycleBulkAction,saveSecureExamDraft,setLatePassClassPolicy,submitPathResponse,submitSecureExamResponse,submitTestCycleCorrectionResponse,sweepStudentResponseCheckpoints,syncGradeToClassroom,syncSectionGradeToClassroom,undoLatePassUse,undoPracticePassRedemption,useLatePass
+```
+
+- #929 alone reaches 22 of them, all in the list. The one that records students' work is `ingestStudentSubmissions`.
+- The release script also marks `functions:path-admin` and Hosting, because both carry the shared files.
+- The list covers only these two changes. If older merged work is still waiting to be deployed, run the script
+  without `--functions` and it works out the list from what is live.
+- DOL-QUIZ-SERVER-MARKED-ONLY adds no function; it goes live with Hosting.
+- AUDIT-SERVER-MARKED-ONLY adds two: `commitFullAssignmentRepair` and `createAssignmentContentVersion`.
+
 ## A DOL and a Quiz hold only questions MathMaster marks (the owner's Q235)
 
 ![Assignment Review stops two DOL questions and says what to use instead](blank-submit/preflight-dol.png)
