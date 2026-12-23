@@ -57,9 +57,20 @@ Each alone on main `c31cb695c453`, which has the same browser code. A change of 
 
 With these too, about 1,100 would be left on student Home and about 4,500 on teacher Home. Other lanes' patches with no pull request yet, such as accessibility groups 2 and 3, are not counted.
 
+## The standards' wording, now built
+
+`slice-patches/STANDARDS-TEXT-AFTER-FIRST-PAINT.patch`, waiting for the owner's yes. Alone on main it takes 7,214 off student Home and 7,100 off teacher Home. After the 17 above, with the baseline it lowers:
+
+| | Total | New limit | Left | Left without the patch |
+| --- | --- | --- | --- | --- |
+| Student Home | 700,019 | 706,647 | 6,628 | 2,316 |
+| Teacher Home | 814,893 | 821,007 | 6,114 | 6,605 |
+
+Teacher Home ends with a little less room than without the patch, because the limit drops with the baseline by slightly more than the page shrinks.
+
 ## What could load later on teacher Home
 
-The most each could save, downloaded. Nothing has been built.
+The most each could save, downloaded. Only the second has been built, and it really saves about 7,100.
 
 | | Bytes | |
 | --- | --- | --- |
