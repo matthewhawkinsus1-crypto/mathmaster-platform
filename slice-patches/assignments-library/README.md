@@ -81,14 +81,14 @@ CI draws in DejaVu Sans and Liberation Sans; these containers drew in Inter unti
 | REPAIR-IMPORT-KEEPS-SECTION | `6eb1f3c1a7d8` | 0 | 0 |
 | LIBRARY-FILTERS-SAID | `34c57d4fb088` | 0 | 0 |
 | HELD-LIBRARY-OPENS-ITS-LESSON | `38bd900e547d` | 0 | 0 |
-| HELD-EDITOR-SHOWS-THE-QUESTION | `87f7d1046111` | 0 | 0 |
+| HELD-EDITOR-SHOWS-THE-QUESTION (re-cut 19:04 UTC) | `ddcbc8e84b4b` | 0 | 0 |
 | HELD-CLIPBOARD-REFUSED-IN-WORDS | `2b652f679d10` | 0 | 0 |
-| HELD-REPAIR-SAYS-WHAT-CHANGED | `d10007cc5114` | 0 | 0 |
+| HELD-REPAIR-SAYS-WHAT-CHANGED (re-cut 19:04 UTC) | `8efbfee0d11a` | 0 | 0 |
 | HELD-REPAIR-CENTER-PLAIN-WORDS | `55b4896eb169` | 0 | 0 |
 | HELD-EDITOR-COUNTS-QUESTIONS | `2f0b0e9d8755` | 0 | 0 |
 | HELD-EDITOR-NAMES-GRADE-EXPORT | `8bce37befb7e` | 0 | 0 |
 
-With their joins, against main itself: the repair pair `d4ec77f519a8`, the exit ticket pair `b228cd8c8bbe`, `ledger:switches` 0 for both. All twenty-one with both joins: tree `15934d340927`, `ledger:switches` 0, the test 0; #949's new test 8 of 8.
+With their joins, against main itself: the repair pair `d4ec77f519a8`, the exit ticket pair `b228cd8c8bbe`, `ledger:switches` 0 for both. All twenty-one with both joins: tree `8ef3225b8f4e` (with the two re-cuts; `15934d340927` before them), `ledger:switches` 0, the test 0; #949's new test 8 of 8.
 
 ## On main `6cfea1a5890e` (23 December, 17:09 UTC), the base before
 
@@ -399,13 +399,19 @@ The trees on the newest main are in the table near the top; the ones below are o
 
 | Patch | sha256 | tree |
 | --- | --- | --- |
-| `HELD-EDITOR-SHOWS-THE-QUESTION` | `963978b91d42e5af5feb0be537e4f7f8821d846e1f86a53cd063ffc35f319935` | `2ce17ceec356` |
+| `HELD-EDITOR-SHOWS-THE-QUESTION` | `8a0f0d0d5e364c9eb3da9e5c209b43c4486e19d1017162baf19c679299731cee` (was `963978b91d42`) | `ddcbc8e84b4b` on `716113f5d045` |
 | `HELD-CLIPBOARD-REFUSED-IN-WORDS` | `31c06bd9c4ce09a87402547612db4905c12efbba085eae5238235f07cceedb1c` | `68e2814c37fb` |
-| `HELD-REPAIR-SAYS-WHAT-CHANGED` | `488dd881787d102df8b9d5934cd61620b737b59dccae22d828b637da1d2dbb69` | `660b341adc03` |
+| `HELD-REPAIR-SAYS-WHAT-CHANGED` | `93ea12a2591220aecdfcbe54c74c86cbc9af7c63dc457649e2e5a44920bb6aa7` (was `488dd881787d`) | `8efbfee0d11a` on `716113f5d045` |
 | `HELD-REPAIR-CENTER-PLAIN-WORDS` | `e1e9714dcac3dc39511b5b06dc97d7c7fa436b27dc0ca4139c7369a3c165910b` | `ca87766a9246` |
 | `HELD-EDITOR-COUNTS-QUESTIONS` | `68511efb5e648d420dc7ca147d14d9b224378d17f1ea8d8d478d52cd579f7989` | `b299c1dabc6e` |
 | `HELD-EDITOR-NAMES-GRADE-EXPORT` | `bdd4f1023a2ba8a317e7b7eefd6a84515553fd8b181137b05cb35a3ab19946af` | `1ad4f946941f` |
 
+
+**Two are re-cut after audit three's verdict of 18:52 UTC.** The other four are TAKE as they are, once the owner says yes.
+
+- `HELD-REPAIR-SAYS-WHAT-CHANGED`: a changed equation, table or list of choices is now named ("the mathematics in it", "the table", "the choices"), and a field with no name of its own is "other parts of the question", not "other settings". A question with a role of its own, such as "practice" in a Quiz, that a reply puts back under the Quiz's rules is said to change "the part of the lesson it is in"; the line said "Changes nothing". The number in the question editor's own Repair Center is now held by a test: both Repair Centers ask one tested function. Tests 6 to 10.
+- `HELD-EDITOR-SHOWS-THE-QUESTION`: one test more, in a file of its own: if the file with the words does not load, the cards show today's words. No product line differs from the cut before.
+- Thirteen breakages, one at a time, each turned a test red. All twenty-one joined, every platform test that names these files: 323 of 323.
 
 **The words, before and after**
 
@@ -413,20 +419,20 @@ The trees on the newest main are in the table near the top; the ones below are o
 | --- | --- | --- |
 | EDITOR-SHOWS-THE-QUESTION | "Solve {{equation}}." beside "stepAlgebra" | "For example: Solve 4x + 3 = −13." with its mathematics drawn, beside "Step-by-step algebra workspace". The box that asks before Remove says the same words |
 | CLIPBOARD-REFUSED-IN-WORDS | "Failed to execute 'readText' on 'Clipboard': Read permission denied." | "Your browser blocked the clipboard, so nothing was copied or pasted. Allow the clipboard for this site in your browser, then press the button again." |
-| REPAIR-SAYS-WHAT-CHANGED | "Question ID q1", "4 changed fields · activityRole · prompt · sectionId · sectionTitle", the names twice | "Question 1", "Changes the question's words." |
+| REPAIR-SAYS-WHAT-CHANGED | "Question ID q1", "4 changed fields · activityRole · prompt · sectionId · sectionTitle", the names twice | "Question 1", "Changes the question's words." Also: "the mathematics in it", "the table", "the choices", "the part of the lesson it is in", "other parts of the question" |
 | REPAIR-CENTER-PLAIN-WORDS | "Stable ID: q2 · status: needsRepair"; "Quality blocker · runtimeContract.94528b95 · runtimeContract"; "the immutable questionId"; "a parseable V5 draft" | "Needs repair"; "Quality blocker" and its sentence; "MathMaster checks a pasted AI reply first and shows you what it would change. Nothing is saved until you press Apply staged repair."; "The problems below prevent Library publication, but you can still open this assignment in Student Preview / Review to see exactly what students would see while you repair it." |
 | EDITOR-COUNTS-QUESTIONS | "37 included · 0 excluded · 37 stored · 59.5 total grade-weight units" | "37 questions · grade weights add up to 59.5"; with one excluded, "36 of 37 questions included · grade weights add up to 58" |
 | EDITOR-NAMES-GRADE-EXPORT | "Grade Transfer will mark anything already exported…" | "Grade Export will mark anything already exported…" |
 
 **What ran**
 
-- **New tests, 21, each cut on main:** 4, 7, 6, 1, 2 and 1. With the change taken out, in 24 ways, a test turned red each time.
+- **New tests, 26, each cut on main:** 5, 7, 10, 1, 2 and 1. With the change taken out, in 24 ways, and 13 more for the re-cuts, a test turned red each time.
 - **First load, by content with file names held still:** 0 bytes and no file changed, on all three pages, for each cut and for all six with the repair pair. The first try added 14 to 43 bytes; the helpers now sit in files both screens already load, and the question's words load when the editor opens.
 - **Together:** the six over the repair pair join with no conflict in a product or test file. Three ledger records meet (`AssignmentQuestionEditorBase.jsx`, `AssignmentQuestionEditor.jsx`, `IncompleteAssignmentRepairCenter.jsx`) and need every entry kept. Ledger 0 on the joined tree, `c0b8c9a550c3`. The two places NOTICES-ABOVE-THE-BUTTONS changes in the editor still apply.
 - **On screen:** the six with the repair pair, a production build behind the sealed rig, sign-in, then Assignments, ⋮, Edit Questions, and an upload that needs a repair. 1366 by 768; the cards also at 1024 by 768. The built-in Solving Linear Equations (37 questions) shows no blank and no code word. Nothing was asked of an outside host.
 - **Built-in lessons:** 471 of 1,729 questions have blanks, and all 471 fill.
 - **Server functions:** none.
-- **Not on screen:** the Grade Export message, shown by its test only. **Not tested:** what the editor shows if the file with the question's words does not load; it is written to fall back to main's words.
+- **Not on screen:** the Grade Export message, shown by its test only. If the file with the question's words does not load, the cards show main's words: held by a test, and seen on screen by audit three.
 
 **CLIPBOARD-REFUSED-IN-WORDS goes best with the repair pair.** On main the question editor puts any error at the end of the dialog, out of sight while a teacher repairs a question near the top: the left picture shows nothing at all. The repair pair brings an error of Paste AI Replacement under its button. Without the pair, the new sentence is right but may not be seen.
 

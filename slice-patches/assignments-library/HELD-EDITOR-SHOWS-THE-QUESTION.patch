@@ -1,28 +1,30 @@
-From 8761be19f303c7ca3937685331878b40ebe48ad1 Mon Sep 17 00:00:00 2001
+From b2f1bd798283a667e5e92b18ad0fb653672d925b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 07:27:33 +0000
+Date: Wed, 23 Dec 2026 19:01:39 +0000
 Subject: [PATCH 1/2] The question editor shows each question as a teacher can
  read it
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 ---
- .../notes/editor-shows-the-question.md        | 11 +++
+ .../notes/editor-shows-the-question.md        | 13 +++
  src/AssignmentQuestionEditorBase.jsx          | 17 +++-
  .../teacher/EditorQuestionWords.jsx           | 31 +++++++
  .../assignments/questionWordsForTeacher.js    | 26 ++++++
  .../platform/editorShowsTheQuestion.test.mjs  | 87 +++++++++++++++++++
- 5 files changed, 169 insertions(+), 3 deletions(-)
+ .../editorShowsTheQuestionFallback.test.mjs   | 44 ++++++++++
+ 6 files changed, 215 insertions(+), 3 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/editor-shows-the-question.md
  create mode 100644 src/components/teacher/EditorQuestionWords.jsx
  create mode 100644 src/platform/assignments/questionWordsForTeacher.js
  create mode 100644 tests/platform/editorShowsTheQuestion.test.mjs
+ create mode 100644 tests/platform/editorShowsTheQuestionFallback.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/editor-shows-the-question.md b/docs/plans/switch-ledger/notes/editor-shows-the-question.md
 new file mode 100644
-index 000000000..915277971
+index 000000000..1b046e264
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/editor-shows-the-question.md
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,13 @@
 +# The question editor shows each question as a teacher can read it (lane: polish fixes, assignments and Library)
 +
 +Box **a**: no switch. Words a teacher sees in Assignments, ⋮, Edit Questions.
@@ -33,7 +35,9 @@ index 000000000..915277971
 +
 +**What does not:** the stored question, and what a student gets.
 +
-+Held by `tests/platform/editorShowsTheQuestion.test.mjs`.
++**If the file with the words does not load,** the cards show what they show today.
++
++Held by `tests/platform/editorShowsTheQuestion.test.mjs` and `editorShowsTheQuestionFallback.test.mjs`.
 diff --git a/src/AssignmentQuestionEditorBase.jsx b/src/AssignmentQuestionEditorBase.jsx
 index 13d3ac2e5..d7311f0d2 100644
 --- a/src/AssignmentQuestionEditorBase.jsx
@@ -238,13 +242,63 @@ index 000000000..faddfde41
 +  assert.match(asked[0], /For example: /);
 +  assert.doesNotMatch(asked[0], /\{\{|\$|\\/, 'and no code');
 +});
+diff --git a/tests/platform/editorShowsTheQuestionFallback.test.mjs b/tests/platform/editorShowsTheQuestionFallback.test.mjs
+new file mode 100644
+index 000000000..0a2956d34
+--- /dev/null
++++ b/tests/platform/editorShowsTheQuestionFallback.test.mjs
+@@ -0,0 +1,44 @@
++/*
++ * IF THE FILE WITH THE QUESTION'S WORDS DOES NOT LOAD, THE EDITOR STILL SHOWS
++ * EACH QUESTION: its stored words and the tool's stored name, as before
++ * (editorShowsTheQuestion.test.mjs has the words themselves). A file of its
++ * own: the file is refused to a page that has never loaded it.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let refused = 0;
++before(async () => {
++  loader = await startRerenderingLoader();
++  const { ssr } = loader.environments;
++  const load = ssr.fetchModule.bind(ssr);
++  ssr.fetchModule = async (id, ...rest) => {
++    if (/EditorQuestionWords/.test(id)) { refused += 1; throw new Error('the file did not load'); }
++    return load(id, ...rest);
++  };
++});
++after(() => loader?.close());
++
++const textOf = (node) => {
++  if (node == null || typeof node === 'boolean') return '';
++  if (Array.isArray(node)) return node.map(textOf).join('');
++  return typeof node === 'object' ? textOf(node.props?.children) : String(node);
++};
++
++test('the cards show the stored words and the tool\'s stored name, not an empty line', async () => {
++  const { default: Editor } = await loader.ssrLoadModule('/src/AssignmentQuestionEditorBase.jsx');
++  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
++  const question = { questionId: 'q1', type: 'stepAlgebra', activityRole: 'practice', prompt: 'Solve {{equation}}.' };
++  const view = mount(Editor, { assignment: { id: 'lesson', schemaVersion: 5, title: 'Lesson', courseId: 'algebra1', sections: [{ id: 'p', role: 'practice', title: 'Practice', questions: [question] }] }, hasLiveProtection: false, onSave() {}, onClose() {} });
++  const card = () => textOf(findElement(view.output, (node) => node.type === 'article' && node.props['data-question-card'] === 1));
++  for (let tries = 0; tries < 200 && !card().includes(question.prompt); tries += 1) {
++    // eslint-disable-next-line no-await-in-loop
++    await new Promise((resolve) => { setTimeout(resolve, 5); });
++  }
++  assert.ok(refused > 0, 'the premise: the file was asked for, and refused');
++  assert.ok(card().includes('Solve {{equation}}.'), card());
++  assert.ok(card().includes('stepAlgebra'), card());
++});
 -- 
 2.43.0
 
 
-From 10670f3b86ec671ba164e013ab5eeda7a25caf30 Mon Sep 17 00:00:00 2001
+From 16eee67cf9e3fc41687d31b5fc51c50c97b1dc10 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 07:27:35 +0000
+Date: Wed, 23 Dec 2026 19:01:40 +0000
 Subject: [PATCH 2/2] Switch ledger: The question editor shows each question as
  a teacher can read it
 
