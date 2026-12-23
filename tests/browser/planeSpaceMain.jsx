@@ -70,8 +70,8 @@ const engine = (
     assignmentId="assignment-plane-space"
     assignmentCalculatorMode={null}
     executionScope={params.get('view') === 'teacher' ? 'teacherPreview' : 'student'}
-    onNextQuestion={params.get('next') ? () => { window.__mmNext = (window.__mmNext || 0) + 1; } : null}
     studentProfile={{}}
+    onNextQuestion={params.get('next') ? () => { window.__mmNext = (window.__mmNext || 0) + 1; } : null}
     onGrade={async (isCorrect, details, parts, supportUsage, responseKey, facts) => {
       window.__mmGraded.push({ isCorrect, details: JSON.parse(JSON.stringify(details ?? null)), parts: JSON.parse(JSON.stringify(parts ?? null)), supportUsage: JSON.parse(JSON.stringify(supportUsage ?? null)), responseKey: responseKey ?? null, toolResponse: JSON.parse(JSON.stringify(facts?.toolResponse ?? null)) });
       return { isCorrect, status: isCorrect ? 'correct' : 'attempted', attemptCount: 1, remainingAttempts: 2 };
