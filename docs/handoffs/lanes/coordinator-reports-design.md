@@ -28,8 +28,8 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 
 | File | Added | `main`'s own copy on the patched code |
 | --- | --- | --- |
-| `tests/platform/helpers/rerenderingHookShim.mjs:90` (EV-1) | React's `use()`, which the stand-in did not have | Every existing test that loads it passes. Red only in 5 of my own new tests in `lessonWorkScreens.test.mjs`, which need `use()` |
-| `tests/browser/teacherWorkflow/vite.config.mjs:57` (CR-1-VITE) | A setting to start the made-up school with the District tab on; off unless asked | Not run with `main`'s copy. It holds no expectation |
+| `tests/platform/helpers/rerenderingHookShim.mjs:90` (EV-1) | React's `use()`, which the stand-in did not have | Every existing test that loads it passes. Red only in 5 of my own new tests (3 in `lessonWorkScreens.test.mjs`, 2 in `lessonWorkLeavesPathAlone.test.mjs`), which need `use()` |
+| `tests/browser/teacherWorkflow/vite.config.mjs:59` (CR-1-VITE) | A setting to start the made-up school with the District tab on; off unless asked | Not run with `main`'s copy. It holds no expectation |
 
 With `main`'s copy of both files, the 14 test files that load the stand-in gave exit 1: 147 tests, 142 passed, 5 failed, all five mine as above.
 

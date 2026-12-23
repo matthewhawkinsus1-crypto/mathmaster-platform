@@ -84,6 +84,8 @@ Switch `SAMPLE_DISTRICT_VIEW`, off. Slice 1 only. A fifth tab, District, in Demo
 
 The two skipped are the same two grade tests as below. The suites ran on the older `main`; on `2e9ff54b9927` only the browser checks run.
 
+**Edited checks: none.** No existing test's expected value changes. `EV-1` adds React's `use()` to the stand-in at `tests/platform/helpers/rerenderingHookShim.mjs:90`, and `CR-1-VITE` adds an off-by-default setting at `tests/browser/teacherWorkflow/vite.config.mjs:59`. With `main`'s own copy of both on the patched code, the 14 test files that load the stand-in gave exit 1: 142 of 147 passed, and the 5 red are new tests of `EV-1`'s own that need `use()`.
+
 **From here down, the totals are for the first cut, `EV-1` and `CR-1` only.**
 
 **Full platform suite, `npm run test:platform`'s own command, on both cuts together:** passed on the exact final tree (`6ca2f9631e00`): 22,196 tests, 22,194 passed, 0 failed, 2 skipped. The two skipped are grade tests on `main` that need the database emulator; neither is mine.
