@@ -1401,7 +1401,7 @@ After the 38 browser jobs on the fourteen, the jobs that load `Toast.jsx` or the
 | Corrected check, with the patch | exit 0, 76 checks |
 | Corrected check, main's Test screen | exit 1, 16 findings at every size |
 
-The patches on top of it apply unchanged (REPEATED-MESSAGE: tree `8882342da072`). **All fifteen with the two joins: tree `b940d306960b6767251fc2a1b2793904f155b7e1`,** ledger and lint exit 0; it replaces `567bf9c701b6`.
+The patches on top of it apply unchanged (REPEATED-MESSAGE: tree `8882342da072`). **All fifteen with the two joins: tree `cb0882fb269fdd66b00e4b50a026c487bc2c2dae`,** ledger and lint exit 0; it replaces `567bf9c701b6`, from which only P8's check differs. (For one commit, `141e7c2c7`, this line named the wrong tree, `b940d306960b`.)
 
 **The 38 jobs run on the fourteen with the old check,** so private-controls is expected to be red there at that one line. It is run again on the fifteen.
 
