@@ -216,3 +216,28 @@ Nothing went from wrong to right.
 - **Existing expectations changed:** the patch's note under `docs/plans/switch-ledger/notes/` and the two test files say which. The main ones: a space alone in Graphing Lines was read as 0 and right for an intercept of 0, and is now blank; "1/2" for a slope of 0.5 was wrong and is now right.
 - **With the bridge patch:** no code clash. Both create `docs/plans/switch-ledger/functions/shared/toolMath/shared/toolMath.mjs.json`; keep both sides' entries.
 - **Seen, not changed:** Graphing Lines prints a slope the author wrote as 2/3 as 0.6666666666666666x. Worked solutions still give a rounded decimal beside a fraction.
+
+## The Sequence Explorer: a small term matched by 0
+
+`ROW-SEQUENCE-SMALL-VALUES.patch` (`1c3c5cbe3dd6`), its own patch, **on top of the bridge patch, whose two shared helpers it uses**: tree `69ad5228fa8e`. **Needs a Functions deploy, with or before Hosting. It waits for audit ten and the owner's yes.** No switch, no stored work marked again.
+
+- **True on main,** driven in the app: for 1, 1/2, 1/4 ... "0" and "0.01" are marked right for the 8th term, 1/128, under a table that shows the 7th as 0.0156. "0" is also right for a missing term of 0.00025.
+- **Now** a term, a sum and a difference are right within 0.01 or a twentieth of the value, whichever is less; a common change and a first term within 0.001 or a twentieth. Zero is still right where the answer is zero. Points on the graph are not changed.
+- **The screen** prints a term under 0.1 to four significant figures, so a copied term is right.
+
+1,200 terms of 120 sequences, before and after:
+
+| Typed as | Right both | Wrong both | Right to wrong |
+| --- | --- | --- | --- |
+| the exact value | 1,200 | 0 | 0 |
+| 3 or 2 significant figures | 2,076 | 324 | 0 |
+| what the new screen prints | 1,200 | 0 | 0 |
+| 0, where the term is 0 | 6 | 0 | 0 |
+| 1 significant figure | 534 | 551 | 115 |
+| rounded to 2 places | 925 | 0 | 275 |
+| 0, where the term is not 0 | 0 | 967 | 227 |
+| the wrong sign | 0 | 996 | 198 |
+
+Nothing went from wrong to right.
+
+- **For the owner to choose, with the bridge's one-digit roundings:** a question that asks for "the nearest hundredth" would mark a correct 0.02 for 1/64 wrong. No sample question in the repository does; a teacher's could.
