@@ -370,13 +370,18 @@ AP Calculus AB comes after the Geometry pieces. What it needs is in [AP Calculus
 You have answered the first two: A goes first, and calculus is AP Calculus AB.
 
 1. **For B, the proof builder:** would you check the names of its reasons and the six example proofs, in `docs/plans/new-courses/teacher-import/Proof_Builder.json` once the patch is in? A right step that nobody stored is not accepted, so a second pair of eyes matters here.
-2. **Also for B:** should students have to say which earlier lines each step uses? Today they do. Some teachers do not ask for it.
+2. **Answered, also for B:** should students have to say which earlier lines each step uses? They do, unless the teacher turns it off for that assignment in Pre-Flight.
 
 3. **Also for B: may this sentence go on the screen?** It is not in the product and will not be until you say yes. A teacher would read it in Pre-Flight, beside every Proof Builder question, before the assignment can go out:
 
    > **Check this proof before you assign it.** Students get credit only for the steps saved in this question. If a student uses a correct step that is not saved, it does not count.
 
    Pre-Flight is the better place because every assignment passes through it, however the question was made. Under the sentence it could list the saved steps, so you can check them right there. Change any word you like.
+
+4. **For paper: are these words all right?** They are on the printed worksheets for proofs and for figures to move, which nobody sees while the new courses are off.
+
+   - On a student's proof: "Statements to choose from", "Reasons to choose from", and, when the page has no room for every empty line, "If you need more lines, use the back of the page."
+   - On your key: "The table shows one right proof. Another can be right too.", "The table shows the lines each step uses." and "Other moves can be right too."
 
 The other question, the AP Calculus document, is done: the site is open and the section below comes from the document.
 
