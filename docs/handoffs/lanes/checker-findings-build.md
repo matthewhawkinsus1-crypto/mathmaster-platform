@@ -83,6 +83,14 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 
 ## Latest, newest first
 
+### 23 December, 10:30 UTC: the sweep on the new main
+
+214,631 answers in 3,886 boxes of 1,870 questions, on `c9734b4b6bbe` with and without the patches.
+
+- **The merges change nothing here.** Not one of the 214,631 verdicts differs between the old main and the new one, so none of them does what one of these patches does.
+- **The patches do the same as before.** No key is refused. The screen and the server never differ.
+- **What #932 (fraction sums) and #930 (units) newly accept is not typed by this sweep**, so it says nothing about those answers. The platform suite holds their own tests.
+
 ### 23 December, 10:25 UTC: on the new main, `c9734b4b6bbe`
 
 **All ten apply unchanged, in order. No re-cut.** The sha256 of each file stays. The eight merges since `2e9ff54b9` touch no file these patches change. Switch ledger exit 0 for each on the one before it.
