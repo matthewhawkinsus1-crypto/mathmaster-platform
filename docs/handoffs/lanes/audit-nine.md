@@ -32,6 +32,22 @@ Raised only; none of these holds a patch unless its row says so.
 
 - **The six polish patches:** waiting for my full platform suite. Their browser journeys passed, on main and on top of the join.
 
+## #901, #925 and #926 on main `e9327740c`: the trees are right, checks still running
+
+I made every merge again from the real heads (#901 `42522b455`, #925 `9daec8848`, #926 `f22aa60c6`).
+
+| Merge | My tree | Same as the lane's | Ledger | Lint, build |
+| --- | --- | --- | --- | --- |
+| main into #901 | `3d2ae7830b55` | yes | exit 0 | exit 0 |
+| main into #925 | `a4c395506f23` | yes | exit 0 | exit 0 |
+| main into #926 | `4d15bdab9091` | yes | exit 0 | exit 0 |
+| #901 lands, then into #925 | `dece82eb19a5` | yes | exit 0 | exit 0 |
+| #925 lands, then into #901 | `b13f35dab93d` | yes | exit 0 | not run; the product code is the same as the row above |
+
+- **`src/App.jsx`** is the only product file changed by main and by #901 or #925. I read all three sets of changes; none touches another's lines.
+- The last two trees differ only in the order of two steps in `student-teacher-journeys.yml`.
+- **No verdict yet.** Still running: related tests, browser journeys, `secureExamNavigation` on #925 and on plain main, and the full suite on #926 and on #925 after #901.
+
 ## Commercial guides (COMMERCIAL-GUIDES), second cut: TAKE, once a full suite has passed on it
 
 | Cut | sha256 | On main | Tree | Verdict |
