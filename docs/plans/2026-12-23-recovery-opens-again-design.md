@@ -1,6 +1,6 @@
 # A turned-in Recovery opens again when a teacher gives more time: design
 
-Third version, 2026-12-23, after audit one's two design reads. G1 to G8 are taken in below, as the lanes lead ruled. Design only: nothing under `functions/` or `src/` is started. The owner said yes to the rule (question 2.3): "saved answers kept, and the score never lower". It is a grading rule, so it needs its own audit and the integrator's go-ahead for the grading files.
+**CONFIRMED by audit one on 2026-12-23** (third version, `2f439e1d9`: "The rule is ready to build from"), with four small corrections, which are in below. G1 to G8 are the gaps its reads found. Design only: nothing under `functions/` or `src/` is started. The owner said yes to the rule (question 2.3): "saved answers kept, and the score never lower". It is a grading rule, so it needs its own audit and the integrator's go-ahead for the grading files.
 
 ## Two questions for the owner
 
@@ -50,15 +50,16 @@ It is open when all of these hold: `givenUntil` today is later than the stored o
 
 - **Why two dates.** With one, a plan correction would look like a teacher's time. With the plan left out altogether, a student with a plan could stay closed when the class is given more time.
 - **A Late Pass** is taken off by reading the class's date as it is now, and the student's own date from before any pass. `cutoffWithoutLatePass` cannot be used: it keeps the class's old date (run today: 0 hours, where the class was given 6). Nor can the pass's own mark: its `cutoffBefore` is the latest of all the dates before the pass, so after a second pass it holds the end of the first (G8).
-- **So the pass stores one more fact (G8):** `ownBeforePass`, the student's own date before any pass, or none. It is a field beside the mark, not in it, because the Warm-Up and exit ticket read the mark. A second pass and an early finish carry it on. A teacher's change of the student's date drops it.
-- **A teacher's extra time shorter than a running pass** leaves no trace today, because a date is never made earlier. The change must put it in `ownBeforePass`, or that teacher's time would open nothing.
+- **So the pass stores one more fact (G8):** `ownBeforePass`, the student's own date before any pass, or none. It is a field beside the mark, not in it, because the Warm-Up and exit ticket read the mark. A second pass and an early finish carry it on, and so does any change that is not about the date (more exit ticket tries, excused, reopened). A teacher's change of the student's date drops it.
+- **How the helper reads it:** if the field is there, even as none, it is used and `lateDueAt` never is. That one rule covers a running pass, a second pass and an early finish.
+- **Not in this cut:** a teacher's extra time that ends before a running pass ends. The app refuses it today and tells the teacher so, for extra time and for an absence.
 - **A pass from before this cut has no `ownBeforePass`.** Then no date of the student's own is counted, which opens it a little less often, never more.
 - **The lesson's own copy** of a student's dates may still hold the end of a pass, with no mark. Where the private record has a pass, its `ownBeforePass` is used instead.
 - **A record turned in before this cut has no `givenUntil`.** Its `closedAt` is used, which opens it a little less often, never more.
 
 ### The page and the server must see the same date (G6, new)
 
-The page has no private record, only its own view of the lesson, and the Late Pass mark is lost there twice: `overrideEntryFor` does not send it, and `legacyStudentOverride` drops it again when the page reads it back. The page would say "open" and the server would refuse. So the student's view and the teacher's view each carry the pass's dates, and the list in `legacyStudentOverride` lets them through. They are dates and nothing else, in the student's own record, which they can already read. `overrideEntryFor` itself stays as it is, since the parent contact page uses it too. The test goes the page's own way, not to the view alone.
+The page has no private record, only its own view of the lesson, and the Late Pass mark is lost there twice: `overrideEntryFor` does not send it, and `legacyStudentOverride` drops it again when the page reads it back. The page would say "open" and the server would refuse. So the student's view and the teacher's view each carry the Late Pass mark and `ownBeforePass`, and the list in `legacyStudentOverride` lets both through. After an early finish there is no mark, only that field. They are dates and nothing else, in the student's own record, which they can already read. `overrideEntryFor` itself stays as it is, since the parent contact page uses it too. The test goes the page's own way, not to the view alone.
 
 ## One helper, and everyone who reads a finished Recovery (audit point 2)
 
@@ -120,7 +121,7 @@ The second and third rows are the slice in `docs/plans/2026-12-23-extension-wake
 | `functions/shared/sectionRecoveryTurnIn.mjs` | waiting, waking, and going back to "turned in" |
 | `functions/gradingFunctions.js` | `turnInOneSectionRecovery`, `expediteRecoveryTurnIns`, `advanceSectionRecovery`, `applyStudentAttendanceExtension` |
 | `functions/shared/studentAssignmentOverrideStore.mjs` | `applyStudentControlsChange` wakes the row |
-| **new to this list:** `functions/shared/studentAssignmentOverrides.mjs` | G6: the pass's dates in the two views and in the page's reader. G8: `ownBeforePass`, written by `planStudentOverrideChange`, which both pass writes already go through, so `latePassStore.mjs` should not need a change |
+| **new to this list:** `functions/shared/studentAssignmentOverrides.mjs` | G6: the mark and `ownBeforePass` in the two views and in the page's reader. G8: `ownBeforePass`, written by `planStudentOverrideChange`, which both pass writes already go through, so `latePassStore.mjs` needs no change; and by `planStudentAbsorption`, the other writer of the record |
 | `src/platform/recovery/` | `studentRecoveryModel.js`, `studentRecoveryDiscovery.js`, `teacherRecoveryAudit.js`, `teacherRecoveryRoster.js`; **new:** `studentRecoveryNotices.js` |
 | `src/components/student/SectionRecoveryRunner.jsx`; **new:** `SectionRecoveryPanel.jsx` | only the open questions; the score so far |
 | **new:** `src/platform/caseReview/completionAnalysis.js`, `attentionSummary.js`, `src/components/teacher/caseReview/CaseCompletionTab.jsx`, `CasePrintView.jsx` | open again, and until when |
@@ -140,7 +141,7 @@ The second and third rows are the slice in `docs/plans/2026-12-23-extension-wake
 
 ## Tests
 
-**Written ahead:** `tests/platform/sectionRecoveryOpensAgain.test.mjs`, on this branch only, red on purpose, not offered. On main `e9327740c` with the four approved cuts and cut 1C: 28 tests, 24 red because the rule does not exist, 4 green that guard what must stay. On this branch by itself it cannot load, because cut 1 is not in it. Each fixture is checked inside its test before the rule is asked for. No code has made them green yet, so a fault in a test itself could still show up when the rule is built.
+**Written ahead:** `tests/platform/sectionRecoveryOpensAgain.test.mjs`, on this branch only, red on purpose, not offered. On main `e9327740c` with the four approved cuts and cut 1C: 29 tests, 25 red because the rule does not exist, 4 green that guard what must stay. On this branch by itself it cannot load, because cut 1 is not in it. Each fixture is checked inside its test before the rule is asked for. No code has made them green yet, so a fault in a test itself could still show up when the rule is built.
 
 | Audit one's test | In the file |
 |---|---|
@@ -154,12 +155,12 @@ The second and third rows are the slice in `docs/plans/2026-12-23-extension-wake
 | the date removed | yes: every date, and the late date alone |
 | a student briefly out of the class | yes, for the rule; the server's own path is owed below |
 
-From the second read: G6 by the page's own way; G7; G8 for two passes, a student's own time under a pass, a pass from before this cut, and what each pass writes; `givenUntil` stored, and a record without it. I added a teacher's settled Recovery, a woken row that can be woken again, and the support plan.
+From the second and third reads: G6 by the page's own way, also for the student's own time and for a pass finished early; G7; G8 for two passes, a student's own time under a pass, a pass from before this cut, and what each pass writes; `givenUntil` stored, and a record without it. I added a teacher's settled Recovery, a woken row that can be woken again, and the support plan, with a class date moved to before the plan's end.
 
 **Owed with the code:**
 
 - **Emulator.** One of three saved, turned in, date extended, a second answered, closed: the score rises, the first mark is byte for byte the same, and Classroom hears the higher score once. For the class date, one student's extra time and an absence, each to the minute.
 - **Emulator.** A student out of the class at the new close and back a day later; a Late Pass spent before the first close; nothing new saved leaves the record byte for byte the same; the date moved back before the student submits.
-- **Late Pass.** A teacher's extra time shorter than a running pass opens it until that time ends. The existing Late Pass suites pass unchanged.
+- **Late Pass.** The existing Late Pass suites pass unchanged.
 - **Readers.** Each row of the reader table, and each sentence, with the state open, ended and closed.
 - **Pins.** `finalizeStudentResponseCheckpoints`' queries unchanged, so the pinned list stays as it is.

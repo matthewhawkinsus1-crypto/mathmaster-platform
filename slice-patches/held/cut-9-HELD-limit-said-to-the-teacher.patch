@@ -1,0 +1,78 @@
+diff --git a/docs/plans/switch-ledger/notes/recovery-limit-said-to-the-teacher.md b/docs/plans/switch-ledger/notes/recovery-limit-said-to-the-teacher.md
+new file mode 100644
+index 000000000..de57b58c9
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/recovery-limit-said-to-the-teacher.md
+@@ -0,0 +1,8 @@
++# The teacher's Recovery list says why a score was limited
++
++A visiting teacher's walk of the demo school (2026-12-23). The class list said "Finished. The higher of the original and the Recovery is recorded." for a Recovery of 100% that recorded 90%.
++
++- When the limit lowered the score, it adds "A Recovery counts up to 90%." The number is the limit that Recovery was taken under. The student reads the same sentence in a cut of its own (`notes/recovery-limit-said.md`).
++- Nothing is added when the score was within the limit, or when the original was kept. No score changes.
++- **Box (a): the sentence needs the owner's yes, which is not given yet.**
++- Test: `tests/platform/recoveryV2StudentJourney.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/platform/recovery/teacherRecoveryRoster.js.json b/docs/plans/switch-ledger/src/platform/recovery/teacherRecoveryRoster.js.json
+new file mode 100644
+index 000000000..0ce04a266
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/recovery/teacherRecoveryRoster.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"49aa2963993dec98","at":"+201","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. The class list says why a 100% Recovery records 90%; no score changes (tests/platform/recoveryV2StudentJourney.test.mjs)"},
++{"key":"ded0867bb203e09f","at":"+100","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. The class list says why a 100% Recovery records 90%; no score changes (tests/platform/recoveryV2StudentJourney.test.mjs)"},
++{"key":"e1eedcc9012334ee","at":"+123,3","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. The class list says why a 100% Recovery records 90%; no score changes (tests/platform/recoveryV2StudentJourney.test.mjs)"}
++]
+diff --git a/src/platform/recovery/teacherRecoveryRoster.js b/src/platform/recovery/teacherRecoveryRoster.js
+index 93501fe35..fe468795d 100644
+--- a/src/platform/recovery/teacherRecoveryRoster.js
++++ b/src/platform/recovery/teacherRecoveryRoster.js
+@@ -97,7 +97,7 @@ const practisingText = (mastery = {}) => {
+ };
+ 
+ /** The server's reason, in a teacher's words. */
+-export const recoveryRosterReason = (reason, { mastery = null } = {}) => {
++export const recoveryRosterReason = (reason, { mastery = null, record = null } = {}) => {
+   switch (reason) {
+     case 'more-items-needed':
+     case 'more-correct-needed':
+@@ -120,7 +120,9 @@ export const recoveryRosterReason = (reason, { mastery = null } = {}) => {
+       return 'MathMaster could not grade a question — it waits for your decision (Grades → the student\'s work).';
+     case 'recovery-completed':
+     case 'automatic-opportunities-used':
+-      return 'Finished. The higher of the original and the Recovery is recorded.';
++      // Why a 100% Recovery records 90%.
++      return `Finished. The higher of the original and the Recovery is recorded.${
++        record?.cap !== null && Number(record?.rawScore) > Number(record?.cap) ? ` A Recovery counts up to ${record.cap}%.` : ''}`;
+     case 'original-at-or-above-cap':
+       return 'The original score is already at or above what a Recovery can record.';
+     case 'generation-unavailable':
+@@ -196,7 +198,7 @@ export const buildTeacherRecoveryRoster = ({
+         group,
+         state,
+         reason,
+-        reasonText: recoveryRosterReason(reason, { mastery: context.mastery }),
++        reasonText: recoveryRosterReason(reason, { mastery: context.mastery, record: context.record }),
+       };
+       sections[section] ||= { groups: emptyGroups(), counts: {} };
+       sections[section].groups[group].push(row);
+diff --git a/tests/platform/recoveryV2StudentJourney.test.mjs b/tests/platform/recoveryV2StudentJourney.test.mjs
+index a5c2da61b..231b1ced9 100644
+--- a/tests/platform/recoveryV2StudentJourney.test.mjs
++++ b/tests/platform/recoveryV2StudentJourney.test.mjs
+@@ -368,4 +368,15 @@ test('the teacher sees the whole class: who is practising, unlocked, finished or
+   assert.match(practising.reasonText, /^0 of the last 8 right on their own; needs 7\.$/);
+   assert.equal(roster.sections.dol.counts[RECOVERY_ROSTER_GROUP.PRACTICING], 1);
+   assert.ok(roster.students.every((entry) => !/^student-/.test(entry.name)), 'a name, never an id');
++
++  // Why a 100% Recovery records 90%: said only when the limit lowered it.
++  const finishedText = (changes) => buildTeacherRecoveryRoster({
++    assignment: upgraded, students: [gradeDoc('student-partway', PARTWAY.tracker, { dol: { ...completed, ...changes } })], classId: CLASS, classPeriod: 'Period 1', nowValue: T1 + 7_200_000,
++  }).students[0].dol.reasonText;
++  const FINISHED_TEXT = 'Finished. The higher of the original and the Recovery is recorded.';
++  assert.equal(finishedText({ rawScore: 100, cap: 90 }), `${FINISHED_TEXT} A Recovery counts up to 90%.`);
++  assert.equal(finishedText({ rawScore: 100, cap: 75 }), `${FINISHED_TEXT} A Recovery counts up to 75%.`, 'the limit it was taken under');
++  assert.equal(finishedText({ rawScore: 90, cap: 90 }), FINISHED_TEXT);
++  assert.equal(finishedText({ rawScore: 100, cap: 100 }), FINISHED_TEXT, 'an excused make-up has no such limit');
++  assert.equal(finishedText({ rawScore: null, cap: 90 }), FINISHED_TEXT, 'the original was kept');
+ });

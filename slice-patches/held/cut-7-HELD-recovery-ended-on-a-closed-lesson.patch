@@ -1,0 +1,178 @@
+diff --git a/docs/plans/switch-ledger/notes/recovery-ended-on-a-closed-lesson.md b/docs/plans/switch-ledger/notes/recovery-ended-on-a-closed-lesson.md
+new file mode 100644
+index 000000000..c215dbf21
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/recovery-ended-on-a-closed-lesson.md
+@@ -0,0 +1,10 @@
++# A closed lesson does not say Recovery is "Ready"
++
++A visiting teacher's walk of the demo school (2026-12-23). On a lesson that closed on Dec 18 the assignment page said in green "Ready: a student who needs it can recover the Warm-Up and the DOL with fresh questions", with "30 closed" right below it.
++
++- Once the lesson's final date has passed, the panel says, not in green: "This lesson closed on Dec 18, 2026, so Recovery has ended for the class. A student you give more time can still use it." Each section's green "Ready" reads "Ended".
++- Unchanged: an open lesson, a section that is not ready, and a lesson whose sections all have nothing to prepare. Pre-Flight passes no lesson, so it never says "ended".
++- The date is the shared rule for the lesson's final date (`assignmentFinalCloseAt`), for the class, not for one student.
++- **Not in this cut:** the grey words in the section's own heading ("Warm-Up Recovery ready · DOL Recovery ready") still say "ready".
++- **Box (a): the words need the owner's yes, which is not given yet.**
++- Test: `tests/platform/recoveryV2Visibility.test.mjs`. One line in `AssignmentHub.jsx` hands the panel the lesson and the time.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
+index c60cb9bed..a63548d91 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"1065cbec2b6a95fc","at":"+235","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. A closed lesson says Recovery has ended, not \"Ready\" in green; no grade is read or changed (tests/platform/recoveryV2Visibility.test.mjs)"},
+ {"key":"1f6b5e65b954cc5a","at":"+408,2","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+ {"key":"2b2500eaf224ab9e","at":"+543","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+ {"key":"30c3fb7c7a94f349","at":"+8","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/RecoveryReadinessPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/RecoveryReadinessPanel.jsx.json
+new file mode 100644
+index 000000000..8d0424efe
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/RecoveryReadinessPanel.jsx.json
+@@ -0,0 +1,7 @@
++[
++{"key":"03742e044a4529fc","at":"+16","box":"c","what":"the import"},
++{"key":"465da88bb0ee89a7","at":"+78","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. A closed lesson says Recovery has ended, not \"Ready\" in green; no grade is read or changed (tests/platform/recoveryV2Visibility.test.mjs)"},
++{"key":"51d2b9f36ef2e249","at":"+53,3","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. A closed lesson says Recovery has ended, not \"Ready\" in green; no grade is read or changed (tests/platform/recoveryV2Visibility.test.mjs)"},
++{"key":"9b7ed54c1ea0ec35","at":"+63,4","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. A closed lesson says Recovery has ended, not \"Ready\" in green; no grade is read or changed (tests/platform/recoveryV2Visibility.test.mjs)"},
++{"key":"c31a12dd213ab8e9","at":"+72,2","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. A closed lesson says Recovery has ended, not \"Ready\" in green; no grade is read or changed (tests/platform/recoveryV2Visibility.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/recovery/recoveryReadinessCopy.js.json b/docs/plans/switch-ledger/src/platform/recovery/recoveryReadinessCopy.js.json
+new file mode 100644
+index 000000000..6b874f574
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/recovery/recoveryReadinessCopy.js.json
+@@ -0,0 +1,6 @@
++[
++{"key":"291c6891e1a1c682","at":"+61,2","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. A closed lesson says Recovery has ended, not \"Ready\" in green; no grade is read or changed (tests/platform/recoveryV2Visibility.test.mjs)"},
++{"key":"2a4a049e5e7534c2","at":"+18,4","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. A closed lesson says Recovery has ended, not \"Ready\" in green; no grade is read or changed (tests/platform/recoveryV2Visibility.test.mjs)"},
++{"key":"a5f3c5cb9192eb03","at":"+64","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. A closed lesson says Recovery has ended, not \"Ready\" in green; no grade is read or changed (tests/platform/recoveryV2Visibility.test.mjs)"},
++{"key":"f1cd3bd81db4a946","at":"+67,3","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. A closed lesson says Recovery has ended, not \"Ready\" in green; no grade is read or changed (tests/platform/recoveryV2Visibility.test.mjs)"}
++]
+diff --git a/src/components/teacher/AssignmentHub.jsx b/src/components/teacher/AssignmentHub.jsx
+index 36844ed98..0a02570e5 100644
+--- a/src/components/teacher/AssignmentHub.jsx
++++ b/src/components/teacher/AssignmentHub.jsx
+@@ -232,7 +232,7 @@ function AssignmentRecoverySection({
+         Warm-Up &amp; DOL Recovery
+         <span className="tw-small tw-muted" style={{ fontWeight: 600 }}> · {recoveryReadinessSummary(sections)}</span>
+       </h3>
+-      <RecoveryReadinessPanel sections={sections} fullyReady={fullyReadyNow} context="live" title="Recovery readiness" />
++      <RecoveryReadinessPanel sections={sections} fullyReady={fullyReadyNow} context="live" title="Recovery readiness" assignment={assignment} nowValue={nowValue} />
+       {versionLine && <div className="tw-small tw-muted" data-recovery-content-version={content.version}>{versionLine}</div>}
+       {preparable.length > 0 && (
+         <div className="tw-notice" data-recovery-preparable={preparable.length}>
+diff --git a/src/components/teacher/RecoveryReadinessPanel.jsx b/src/components/teacher/RecoveryReadinessPanel.jsx
+index 4c8280934..b3f46fb9f 100644
+--- a/src/components/teacher/RecoveryReadinessPanel.jsx
++++ b/src/components/teacher/RecoveryReadinessPanel.jsx
+@@ -13,6 +13,7 @@
+  * secure assessment with its own retest process.
+  */
+ import { recoveryReadinessLabel, recoveryRowLabel, recoveryVerdict } from '../../platform/recovery/recoveryReadinessCopy.js';
++import { SCHOOL_TIME_ZONE, assignmentFinalCloseAt } from '../../../functions/shared/sectionDeadline.mjs';
+ 
+ const SECTION_NAME = Object.freeze({ warmup: 'Warm-Up', dol: 'DOL' });
+ 
+@@ -49,6 +50,9 @@ export default function RecoveryReadinessPanel({
+   // 'authoring' (Pre-Flight) or 'live' (an assignment students already have):
+   // whether a planned Recovery is ready on creation or awaits approval.
+   context = 'authoring',
++  // The live lesson and the time now: once its final date has passed, nothing here says "Ready".
++  assignment = null,
++  nowValue = null,
+   onRepair = null,
+   renderRepairControls = null,
+   repairTargetIndex = null,
+@@ -56,18 +60,22 @@ export default function RecoveryReadinessPanel({
+ }) {
+   const entries = ['warmup', 'dol'].filter((section) => sections?.[section] && sections[section].status !== 'notPresent');
+   if (!entries.length) return null;
++  const closedAtMs = assignment && nowValue !== null ? assignmentFinalCloseAt(assignment, SCHOOL_TIME_ZONE) : null;
++  const endedOn = closedAtMs !== null && nowValue > closedAtMs
++    ? new Date(closedAtMs).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: SCHOOL_TIME_ZONE })
++    : null;
+   return (
+     <section data-recovery-readiness-panel="true" data-recovery-fully-ready={fullyReady === null ? undefined : String(Boolean(fullyReady))} aria-label={title} style={{ marginBottom: 18, padding: 14, border: '1px solid var(--mm-border)', borderRadius: 10, background: 'var(--mm-surface)', color: 'var(--mm-text)', display: 'grid', gap: 10, textAlign: 'left' }}>
+       <strong>{title}</strong>
+       {intro && <p style={{ margin: 0, color: 'var(--mm-text-muted)', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5 }}>{intro}</p>}
+       {fullyReady !== null && (
+-        <div data-recovery-verdict="true" style={{ fontSize: 'calc(13 * var(--mm-px))', fontWeight: 800, color: fullyReady ? 'var(--mm-success-text)' : 'var(--mm-warning-text)' }}>
+-          {recoveryVerdict(sections, Boolean(fullyReady))}
++        <div data-recovery-verdict="true" style={{ fontSize: 'calc(13 * var(--mm-px))', fontWeight: 800, color: !fullyReady ? 'var(--mm-warning-text)' : endedOn ? 'var(--mm-text-strong)' : 'var(--mm-success-text)' }}>
++          {recoveryVerdict(sections, Boolean(fullyReady), endedOn)}
+         </div>
+       )}
+       {entries.map((section) => {
+         const entry = sections[section];
+-        const label = recoveryReadinessLabel(entry.status);
++        const label = recoveryReadinessLabel(entry.status, Boolean(endedOn));
+         const exception = EXCEPTIONS.has(entry.status);
+         const rows = exception || !Array.isArray(entry.rows) ? [] : entry.rows;
+         const notReady = rows.filter((row) => row.status === 'unavailable');
+diff --git a/src/platform/recovery/recoveryReadinessCopy.js b/src/platform/recovery/recoveryReadinessCopy.js
+index 3897b0c16..03de2a532 100644
+--- a/src/platform/recovery/recoveryReadinessCopy.js
++++ b/src/platform/recovery/recoveryReadinessCopy.js
+@@ -15,7 +15,10 @@ const STATUS = Object.freeze({
+   notPresent: { text: 'No questions in this section', tone: null },
+ });
+ 
+-export const recoveryReadinessLabel = (status) => STATUS[status] || STATUS.unavailable;
++/** `ended`: the lesson's final date has passed, so what was ready is no longer offered to the class. */
++export const recoveryReadinessLabel = (status, ended = false) => (
++  ended && status === 'ready' ? { text: 'Ended', tone: null } : STATUS[status] || STATUS.unavailable
++);
+ 
+ /*
+  * What one question's Recovery comes from, in a few words.
+@@ -55,11 +58,15 @@ const EXCEPTION_STATUSES = new Set(['off', 'liveChallenge', 'secure', 'notPresen
+ 
+ /**
+  * The panel's one-line verdict for an assignment. Never "ready" unless every
+- * Warm-Up and DOL section present is ready or a legitimate exception.
++ * Warm-Up and DOL section present is ready or a legitimate exception, and never
++ * once the lesson has closed (`endedOn`: the day, in words).
+  */
+-export const recoveryVerdict = (sections = {}, fullyReady = false) => {
++export const recoveryVerdict = (sections = {}, fullyReady = false, endedOn = null) => {
+   const present = ['warmup', 'dol'].filter((section) => sections?.[section] && sections[section].status !== 'notPresent');
+   if (!fullyReady) return 'Not fully Recovery-ready yet: the questions marked "not ready" below are why.';
++  if (endedOn && present.some((section) => sections[section].status === 'ready')) {
++    return `This lesson closed on ${endedOn}, so Recovery has ended for the class. A student you give more time can still use it.`;
++  }
+   if (present.length && present.every((section) => sections[section].status === 'ready')) {
+     return 'Ready: a student who needs it can recover the Warm-Up and the DOL with fresh questions.';
+   }
+diff --git a/tests/platform/recoveryV2Visibility.test.mjs b/tests/platform/recoveryV2Visibility.test.mjs
+index 30c0304da..a41a26fc2 100644
+--- a/tests/platform/recoveryV2Visibility.test.mjs
++++ b/tests/platform/recoveryV2Visibility.test.mjs
+@@ -105,6 +105,27 @@ test('"Fix for Recovery" repairs exactly the questions that stop Recovery, and a
+   assert.ok(accept.indexOf('if (issue?.recovery)') < accept.indexOf('setWorkingAssignmentV5(candidateModel.assignmentV5);'), 'refused before anything is changed');
+ });
+ 
++test('once the lesson has closed, nothing says "Ready": Recovery has ended for the class, and a student given more time can still use it', () => {
++  const both = { warmup: { status: 'ready' }, dol: { status: 'ready' } };
++  const ended = recoveryVerdict(both, true, 'Dec 18, 2026');
++  assert.equal(ended, 'This lesson closed on Dec 18, 2026, so Recovery has ended for the class. A student you give more time can still use it.');
++  assert.equal(recoveryVerdict({ warmup: { status: 'liveChallenge' }, dol: { status: 'ready' } }, true, 'Dec 18, 2026'), ended);
++  assert.deepEqual(recoveryReadinessLabel('ready', true), { text: 'Ended', tone: null }, 'and no green');
++  // Still true after the close, so still said: a question that is not ready, and a section with nothing to prepare.
++  assert.match(recoveryVerdict({ warmup: { status: 'ready' }, dol: { status: 'unavailable' } }, false, 'Dec 18, 2026'), /^Not fully Recovery-ready yet/);
++  assert.match(recoveryVerdict({ warmup: { status: 'off' }, dol: { status: 'off' } }, true, 'Dec 18, 2026'), /^Nothing to prepare/);
++  assert.deepEqual(recoveryReadinessLabel('unavailable', true), recoveryReadinessLabel('unavailable'));
++  assert.deepEqual(recoveryReadinessLabel('ready'), { text: 'Ready', tone: 'success' }, 'an open lesson reads as before');
++
++  const panel = executableSource(readFileSync(new URL('../../src/components/teacher/RecoveryReadinessPanel.jsx', import.meta.url), 'utf8'));
++  assert.match(panel, /const closedAtMs = assignment && nowValue !== null \? assignmentFinalCloseAt\(assignment, SCHOOL_TIME_ZONE\) : null;/, 'the shared rule for the final date; Pre-Flight passes no lesson');
++  assert.match(panel, /const endedOn = closedAtMs !== null && nowValue > closedAtMs\s*\?/);
++  assert.match(panel, /recoveryVerdict\(sections, Boolean\(fullyReady\), endedOn\)/);
++  assert.match(panel, /recoveryReadinessLabel\(entry\.status, Boolean\(endedOn\)\)/);
++  assert.match(panel, /color: !fullyReady \? 'var\(--mm-warning-text\)' : endedOn \? 'var\(--mm-text-strong\)' : 'var\(--mm-success-text\)'/);
++  assert.match(componentSource('src/components/teacher/AssignmentHub.jsx'), /<RecoveryReadinessPanel [^>]*assignment=\{assignment\} nowValue=\{nowValue\} \/>/);
++});
++
+ /* ---------------------------------------------------------------------------
+  * The assignment details.
+  * ------------------------------------------------------------------------- */

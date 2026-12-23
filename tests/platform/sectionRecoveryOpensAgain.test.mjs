@@ -14,7 +14,7 @@ import { RECOVERY_ACTION, buildSectionRecoveryContext, nextRecoveryPracticeItem 
 import { runSectionRecoveryAction, submitRecoveryAnswers } from '../../functions/shared/sectionRecoveryActions.mjs';
 import { awaitsRecoveryTurnIn, decideRecoveryTurnIn } from '../../functions/shared/sectionRecoveryTurnIn.mjs';
 import { reproduceFamilyQuestionFromPin } from '../../functions/shared/questionFamilyInstance.mjs';
-import { LATE_PASS_FINISHED_CHANGE, OVERRIDE_CHANGE, planStudentOverrideChange, studentAssignmentView } from '../../functions/shared/studentAssignmentOverrides.mjs';
+import { LATE_PASS_FINISHED_CHANGE, OVERRIDE_CHANGE, planStudentAbsorption, planStudentOverrideChange, studentAssignmentView } from '../../functions/shared/studentAssignmentOverrides.mjs';
 import { completedSectionRecoveries } from '../../functions/shared/sectionRecoveryProjection.mjs';
 import { buildSectionRecoveryGradeState } from '../../functions/shared/sectionRecoveryGrade.mjs';
 import { buildSupportProjection } from '../../functions/shared/supportProfileModel.mjs';
@@ -68,7 +68,8 @@ const answer = (item, right = true) => {
   return { kind: 'fields', type: 'multiAnswer', value: '', fields: ids.map((id, index) => ({ id, value: values[index], isComplete: true })) };
 };
 const submit = (record, responses, extra = {}) => runSectionRecoveryAction({ context: context({ record, ...extra }), action: RECOVERY_ACTION.SUBMIT, payload: { responses }, at: DURING });
-const turnIn = (record, responses, closedAt, now, extra = {}) => submitRecoveryAnswers({ context: context({ record, closesAtMs: closedAt, now, ...extra }), responses, turnedIn: { closedAt }, at: closedAt });
+/** `at`: this student's own close, where a support plan puts it after the class's. */
+const turnIn = (record, responses, closedAt, now, extra = {}, at = closedAt) => submitRecoveryAnswers({ context: context({ record, closesAtMs: closedAt, now, ...extra }), responses, turnedIn: { closedAt: at }, at });
 
 const started = (() => {
   let record = null;
@@ -273,6 +274,17 @@ test('G6: the page reads it as the server does: a Late Pass alone, and a class d
   assert.equal(page({ closesAtMs: SECOND_CLOSE, now: SECOND_CLOSE + HOUR }).state, RECOVERY_STATE.COMPLETED);
 });
 
+test('G6, G8: the page\'s own way again: the student\'s own time under a pass, and a pass finished early', () => {
+  const page = (privateOverride, now) => context({ record: turnedIn, closesAtMs: CLOSE, privateOverride, asThePageReadsIt: true, now }).eligibility;
+  const own = passed({ before: SECOND_CLOSE, own: SECOND_CLOSE });
+  assert.equal(page(own, CLOSE + HOUR).state, RECOVERY_STATE.IN_PROGRESS);
+  assert.equal(page(own, CLOSE + HOUR).endsAtMs, SECOND_CLOSE);
+  // Finished early: no mark is left, only this field, and the date is the moment the student pressed.
+  const { latePass: _mark, ...finished } = { ...passed(), lateDueAt: iso(CLOSE + 8 * HOUR) };
+  assert.equal(page(finished, CLOSE + HOUR).state, RECOVERY_STATE.COMPLETED);
+  assert.equal(stateOf({ record: turnedIn, closesAtMs: CLOSE, privateOverride: finished, now: CLOSE + HOUR }), RECOVERY_STATE.COMPLETED, 'and the server');
+});
+
 test('G7: a question whose tries were used up is not a blank: not asked, and not a reason to open', () => {
   const usedUp = (...items) => ({ ...turnedIn, results: { ...turnedIn.results, ...Object.fromEntries(items.map(({ itemId }) => [itemId, { ...turnedIn.results[itemId], triesUsedUp: true }])) } });
   assert.equal(stateOf({ record: usedUp(r3) }), RECOVERY_STATE.IN_PROGRESS, 'Q2 is still a blank');
@@ -303,9 +315,9 @@ test('G8: a pass from before this cut names no date of the student\'s own, so no
 });
 
 test('G8: what the pass writes: the own date is kept through a second pass and an early finish, and a teacher\'s change drops it', () => {
-  const change = (existingPrivate, kind, lateDueAt) => planStudentOverrideChange({
+  const change = (existingPrivate, kind, lateDueAt, extra = {}) => planStudentOverrideChange({
     assignmentId: 'asg-opens-again', assignment: lesson(CLOSE), studentId: STUDENT, existingPrivate, nowMs: DURING, storageMode: 'private', authorization: {},
-    change: { kind, lateDueAt: iso(lateDueAt), cutoffBefore: iso(CLOSE), grantedAtMs: DURING, dateKey: '2026-10-02' },
+    change: { kind, lateDueAt: iso(lateDueAt), cutoffBefore: iso(CLOSE), grantedAtMs: DURING, dateKey: '2026-10-02', ...extra },
   }).record;
   const own = change(null, OVERRIDE_CHANGE.ATTENDANCE_EXTENSION, SECOND_CLOSE);
   assert.equal(Object.hasOwn(own, 'ownBeforePass'), false, 'no pass, no mark');
@@ -314,6 +326,15 @@ test('G8: what the pass writes: the own date is kept through a second pass and a
   assert.equal(change(first, OVERRIDE_CHANGE.LATE_PASS, CLOSE + 54 * HOUR).ownBeforePass, iso(SECOND_CLOSE));
   assert.equal(change(first, LATE_PASS_FINISHED_CHANGE, CLOSE + 8 * HOUR).ownBeforePass, iso(SECOND_CLOSE));
   assert.equal(Object.hasOwn(change(first, OVERRIDE_CHANGE.ATTENDANCE_EXTENSION, NEW_CLOSE), 'ownBeforePass'), false);
+  for (const [kind, extra] of [[OVERRIDE_CHANGE.DOL_ATTEMPTS, { increment: 1 }], [OVERRIDE_CHANGE.EXCUSED, { value: true }], [OVERRIDE_CHANGE.REOPENED, { value: true }]]) {
+    assert.equal(change(first, kind, NEW_CLOSE, extra).ownBeforePass, iso(SECOND_CLOSE), `${kind} is not about the date`);
+  }
+  // The other writer of this record: bringing an old shared copy in.
+  const absorbed = planStudentAbsorption({
+    assignmentId: 'asg-opens-again', assignment: { ...lesson(CLOSE), studentOverrides: { [STUDENT]: { excused: true } } }, studentId: STUDENT, existingPrivate: first, authorization: {},
+  });
+  assert.equal(absorbed.action, 'update', 'the fixture');
+  assert.equal(absorbed.record.ownBeforePass, iso(SECOND_CLOSE));
   assert.equal(change(null, OVERRIDE_CHANGE.LATE_PASS, CLOSE + 24 * HOUR).ownBeforePass, null, 'a pass, and no date of the student\'s own');
 });
 
@@ -334,6 +355,10 @@ test('a support plan: corrected alone it does not open one; on top of a teacher\
   const dates = (closesAtMs) => ({ closesAtMs, dueAt: iso(closesAtMs) });
   assert.equal(context({ ...dates(CLOSE), studentProfile: plan(24) }).opportunity.recoveryEndsAtMs, CLOSE + 24 * HOUR, 'the fixture');
   assert.equal(stateOf({ record: turnedIn, ...dates(CLOSE), studentProfile: plan(24), now: CLOSE + HOUR }), RECOVERY_STATE.COMPLETED);
+  // Turned in at the plan's end, then the class's date moves to somewhere before it: this student had that time already.
+  const atPlansEnd = turnIn(started, { [r1.itemId]: answer(r1) }, CLOSE, CLOSE + 25 * HOUR, { ...dates(CLOSE), studentProfile: plan(24) }, CLOSE + 24 * HOUR).record;
+  assert.equal(atPlansEnd.turnedInAtClose.closedAt, iso(CLOSE + 24 * HOUR), 'the fixture');
+  assert.equal(stateOf({ record: atPlansEnd, closesAtMs: SECOND_CLOSE, dueAt: iso(CLOSE), studentProfile: plan(24), now: CLOSE + 2 * HOUR }), RECOVERY_STATE.COMPLETED);
   const given = context({ record: turnedIn, ...dates(SECOND_CLOSE), studentProfile: plan(24), now: SECOND_CLOSE + HOUR }).eligibility;
   assert.equal(given.state, RECOVERY_STATE.IN_PROGRESS);
   assert.equal(given.endsAtMs, SECOND_CLOSE + 24 * HOUR);

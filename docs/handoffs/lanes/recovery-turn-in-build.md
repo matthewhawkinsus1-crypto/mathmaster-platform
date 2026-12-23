@@ -2,6 +2,54 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 06:14 UTC: cut 1C and three small cuts, all HELD; the "opens again" design is CONFIRMED by audit one
+
+**None of these four has the owner's yes or an audit yet.** Base for all: main `e9327740c` with the four approved patches in order (tree `ba4eda619f96f18243453c7b3192537ac33747ea`). The four keep their hashes.
+
+**LANDING RULE (the lanes lead): cut 1C must be on main before the release that first carries cut 1.**
+
+| Cut | Patch, in `slice-patches/held/` | sha256 | Tree after |
+|---|---|---|---|
+| 1C: a turned-in Recovery records which questions ran out of tries | `cut-1C-HELD-recovery-tries-used-up.patch` | `2181f5dcd881a8b5db44fe78e8cd78bf4d2d8b043a0b0b3aa70f62d6705ad2c9` | `21f2ff541a1730d7a2860768289205c261d8e212` |
+| 7: a closed lesson does not say "Ready" | `cut-7-HELD-recovery-ended-on-a-closed-lesson.patch` | `0c0ab1ea6078de523585238bc827c200d65622597fd5cbf0198acd424bd4c561` | `459f9eba9f0e6010304c182d68f5ba8892a685ed` |
+| 8: "its own Question Family" in plain words, **on top of cut 7** | `cut-8-HELD-fresh-versions-words-ON-TOP-OF-CUT-7.patch` | `b90268b1db6ecf30c1750461ad9bf1f9cd5d7bd3aca928391b66bd4c357af23c` | `384d4175f7366af6266390ecf9a9eafdf46f5f57` |
+| 9: the class list says why 100% became 90% | `cut-9-HELD-limit-said-to-the-teacher.patch` | `d32e422ae6e9f63536cdf71b85fe4e5745303803a91c53f85fea835276b9312e` | `155c2aaf104a967d53fc9c9c584e0cf8ea329809` |
+
+All ten (the four, 1C, 5, 6, 7, 8, 9) on main `e9327740c`: tree `7ab62a873e87221c8426f6824e73d4fa6156edab`, switch ledger against the four exit 0.
+
+**Files, for the integrator.** Cut 1C: `functions/gradingFunctions.js` (`turnInOneSectionRecovery`, two lines) and `functions/shared/sectionRecoveryActions.mjs` (`submitRecoveryAnswers`). Server functions: `finalizeStudentResponseCheckpoints`; `advanceSectionRecovery` shares the code and its answers do not change. Cut 7 has one line in `src/components/teacher/AssignmentHub.jsx`; the Assignments and Library lane holds no lines there.
+
+**The new words, for the owner:**
+
+- Cut 7: "This lesson closed on Dec 21, 2026, so Recovery has ended for the class. A student you give more time can still use it." Each green "Ready" becomes a grey "Ended".
+- Cut 8: "Warm-Up Q1: ready — MathMaster makes fresh versions of this question".
+- Cut 9: "Finished. The higher of the original and the Recovery is recorded. A Recovery counts up to 90%."
+- Cut 1C: none. Nothing on a screen changes.
+
+**What ran:**
+
+| Check | 1C | 7 | 8 | 9 |
+|---|---|---|---|---|
+| Its own platform tests | exit 0, 4 pass | exit 0, 14 pass | exit 0, 14 pass | exit 0, 9 pass |
+| Code broken on purpose | 5 of 5 red, one of them on the emulator | 9 of 9 red | 1 of 1 red | 4 of 4 red |
+| `npm run lint` | exit 0 | exit 0 | exit 0 | exit 0 |
+| Switch ledger, base: the four (cut 8: cut 7) | exit 0 | exit 0 | exit 0 | exit 0 |
+| Build | exit 0 | exit 0 | exit 0 | exit 0 |
+| First load against the four, all three pages | 0 bytes | 0 bytes | 0 bytes | 0 bytes |
+
+- **Full platform suite** on the four with cuts 5 to 9, in four parts: exit 0 each, 22,188 pass, 0 fail, 2 skipped. **Without cut 1C.**
+- **Cut 1C with all the others:** the 461 platform files that name Recovery or the grading file, exit 0 in each of four parts, 5,966 pass. The full suite was not run again.
+- **Emulator, on cut 1C:** `sectionRecoveryTurnIn` exit 0, 24 pass; `sectionRecoveryPlatformFailure` and `misconceptionEvidenceRecovery` exit 0, 8 pass. Not run: the rules suite and the other emulator files.
+- **For the integrator:** cut 1C rewrites rows of cut 1, so in one pull request with it the ledger against main exits 1. Merged after it, 0. Cuts 7, 8 and 9 exit 0 against main too.
+
+**Not finished in cut 7.** The grey heading right above still says "Warm-Up Recovery ready · DOL Recovery ready" (`closed-lesson-after-laptop.jpg`). It is `AssignmentHub.jsx:233`, two lines above the one place I am cleared for. I have asked the lanes lead.
+
+**The design** (`docs/plans/2026-12-23-recovery-opens-again-design.md`): audit one, on the third version: CONFIRMED, "ready to build from". Its four small corrections are in. The test written ahead has 29 tests, 25 red on purpose. Nothing is built; it waits for the integrator's word on the files, the marking fix, cut 1 and cut 1C.
+
+**Which build my demo rows were seen on (the lanes lead's rule of 06:03 UTC).** The walk of 04:18 used the shared rig's own build of the school. I opened the Recovery rows that rest on the demo's data again on the visitors' own build (`scripts/demo-school.mjs --new-student-view`, preview `19a69d6ac` unchanged, behind the proved block): the green "Ready" over "30 closed", the class list, "Question Family", the integrity choice, the code names on the cards, the student's 21, 100 and 90%, and one finished Recovery and none open. **All stand.** "Could not be loaded" was already seen on that build.
+
+**Pictures**, `pictures/held/`: `closed-lesson-*` and `class-list-*`, before and after, on that same build; "after" is the preview with all ten patches. Laptop 1366 by 768 and phone 390 by 844, normal text only. The script scrolled the Recovery section to the top of the drawer, and the sentence to the middle. No sideways scroll, no page errors, and nothing in the browser's block log but the proof's own ten lines.
+
 ## 2026-12-23, 05:20 UTC: "opens again" design, second version, back with audit one; cuts 5 and 6 taken by audit one
 
 - **The design** (`docs/plans/2026-12-23-recovery-opens-again-design.md`) takes in audit one's G1 to G5 as the lanes lead ruled, and one more I found, G6: the browser's copy of a student's dates drops the Late Pass mark, so the page would say "open" where the server refuses. It names every reader of a finished Recovery and each sentence that would be untrue.
@@ -565,9 +613,9 @@ No file joins or leaves. Cut 3 does not grow because the new words are shorter a
 |---|---|---|---|---|---|
 | Student, a Recovery just turned in, phone, 200% text | "Original", "Recovery" and "Final" run into each other above the scores: "OriginaRecoveryFinal" (`recovery-turn-in-build/pictures/held/finished-phone-large-text.jpg`) | no | student | `src/components/student/SectionRecoveryRunner.jsx`, the three columns on the finished page | test school, tests/browser/teacherWorkflow fixture, behind the proved block |
 | Grades, any class, Details for a student, the question cards | Our own code names in each card's title: "Question 28 · polynomialWorkshop · Grade ×1.75", "Question 29 · multiAnswer". At 200% text on a phone the long one runs out of its card (`recovery-turn-in-build/pictures/held/headings-last-laptop.jpg`, `headings-last-phone-large-text.jpg`) | yes | teacher, visitor | `src/app/teacher/gradebookTabView.jsx` | demo school: preview `19a69d6ac` with my six cuts, behind the proved block |
-| Grades, Algebra II — Period 3, Remainder & Factor Theorems, Assignment details, Warm-Up & DOL Recovery | In green: "Ready: a student who needs it can recover the Warm-Up and the DOL with fresh questions." The lesson closed on Dec 18, so nobody can. Press "Show who can recover" and the numbers right below say 30 closed and 29 closed (`recovery-turn-in-build/visitor-walk/15-hub-roster.jpg`) | yes | teacher, visitor | `src/platform/recovery/recoveryReadinessCopy.js:64` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
-| Same place, press the Completed number | "Adler, Quinn. Finished. The higher of the original and the Recovery is recorded." The student's Recovery was 100% and 90% is recorded: the 90% cap is not mentioned (`recovery-turn-in-build/visitor-walk/18-hub-roster-end.jpg`) | yes | teacher, visitor | `src/platform/recovery/teacherRecoveryRoster.js` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
-| Same place, the list under "Ready" | "Warm-Up Q1: ready — its own Question Family", five times: our own word, which no visitor knows | yes | teacher, visitor | `src/platform/recovery/recoveryReadinessCopy.js:32` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
+| Grades, Algebra II — Period 3, Remainder & Factor Theorems, Assignment details, Warm-Up & DOL Recovery | In green: "Ready: a student who needs it can recover the Warm-Up and the DOL with fresh questions." Now cut 7, held. The lesson closed on Dec 18, so nobody can. Press "Show who can recover" and the numbers right below say 30 closed and 29 closed (`recovery-turn-in-build/visitor-walk/15-hub-roster.jpg`) | yes | teacher, visitor | `src/platform/recovery/recoveryReadinessCopy.js:64` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
+| Same place, press the Completed number | "Adler, Quinn. Finished. The higher of the original and the Recovery is recorded." The student's Recovery was 100% and 90% is recorded: the 90% cap is not mentioned. Now cut 9, held (`recovery-turn-in-build/visitor-walk/18-hub-roster-end.jpg`) | yes | teacher, visitor | `src/platform/recovery/teacherRecoveryRoster.js` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
+| Same place, the list under "Ready" | "Warm-Up Q1: ready — its own Question Family", five times: our own word, which no visitor knows. Now cut 8, held | yes | teacher, visitor | `src/platform/recovery/recoveryReadinessCopy.js:32` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
 | Grades, same lesson, Details for Adler, Quinn | The first thing in a good student's record is "Academic integrity consequence", with "Prohibited cellphone use" already chosen. The Recovery and the answers are below it (`recovery-turn-in-build/visitor-walk/12-details-recovery.jpg`) | yes | teacher, visitor | `src/app/teacher/gradebookTabView.jsx`, `AssignmentGradeOverrideControls` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
 | Same Details, the question cards | The note says "Exit ticket: ... The questions below show the original answers." It stands above Question 1, a Warm-Up question. The exit ticket is Questions 28 and 29, at the far end, and no card says which part of the lesson it belongs to. The missing labels are on main; the note is my cut 2. Now cut 5, held (`recovery-turn-in-build/visitor-walk/13-details-questions.jpg`) | yes | teacher, visitor | `src/app/teacher/gradebookTabView.jsx` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
 | Same Details, "Back to class list" | A plain grey browser button among styled ones | no | teacher | `src/app/teacher/gradebookTabView.jsx` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
