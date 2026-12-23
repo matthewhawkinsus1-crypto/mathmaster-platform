@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| Every browser result before 14:20 UTC, 23 December | **Drawn in Inter, not in CI's font.** What I ran again and what still waits is in "The font" below. No verdict changed |
 | REVIEW-ASKS-FIRST `d37b66c0333a…` and REVIEW-TITLE-ONCE `dcf2fcae8952…`, cut on `0d0883f236ff`; ASSIGNMENT-MENU-FITS `8303e9a1fd55…`, unchanged | **CONFIRMED: TAKE**, each, once the owner says yes to the look |
 | REPORT-SAVED-PATH-SETTINGS, fourth cut `0e2a3ef21070…` | **CONFIRMED: TAKE.** The only cut to use |
 | REPORT-SAVED-PATH-SETTINGS, third cut `863832375560…` | TAKE WITH CHANGES (one test); replaced by the fourth cut |
@@ -81,7 +82,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 ## Polish notes
 
-Seen in local builds with made-up data, at 1366x768. Newest first.
+Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest first.
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
@@ -96,6 +97,38 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## The font: which of my results were measured in the wrong one
+
+This container draws the site's ordinary text in Inter. CI draws it in DejaVu Sans, which is wider, so words that clip or wrap there can fit here. Every browser result and picture of mine before 14:20 UTC on 23 December was drawn in Inter. My sealed browser now always uses the repository's own `tests/browser/support/ciFonts.conf`, and I checked in the page itself that the font is DejaVu Sans.
+
+**Run again in CI's font. All pass, and every figure I had given for the menu and the STAAR card is the same:**
+
+| Verdict | What was measured | Now |
+| --- | --- | --- |
+| ASSIGNMENT-MENU-FITS `8303e9a1fd55…` | Journey M, with all three assignments patches on `0d0883f236ff` | passes at 1366, 1440 and 1024 wide. On main without the menu's fix it goes red |
+| the same | My own table of 72 openings, on the older trees I first used | the same table: at 1366 by 768, 0 of 9 hide an action; at 1366 by 600, 9 of 9 still hide the last two until scrolled |
+| REVIEW-ASKS-FIRST, REVIEW-TITLE-ONCE | `setupGuardJourneys.mjs`, same tree | passes, desktop and phone |
+| STAAR-TASK-CARD-PINNED | The card against the header, at six window and text settings and six browser font sizes | no gap; nothing in the menu covered; at the largest size it still covers 6 px of empty edge |
+| The other single patches of the question screen, and ANSWER-BOX-EMPTY | Fifteen of the shared driver's cases (72 checks), figure descriptions (26), unanswered choices (77), the accessibility scenes and the names check, all on the old COMBINED-NINETEEN over `0d0883f236ff` (tree `31d96c3926ba`) | all pass |
+| The given week, and its wording patches | The teacher and student detail tabs, on `c9734b4b6bbe` | 44 pass |
+| EXAM-PRACTICE-COMES-LATER | The page with the new sentence, on `0d0883f236ff` | the same words, no sideways scroll |
+| GRAB-THE-GRAPH 01 and 02 | The lane's whole browser check, on `3c11bfcefb1f` as I took it | 58 of 58 |
+
+**Still measured only in Inter, so not counted until run again:**
+
+- **PACING-PLAIN-WORDS:** that the new labels fit on one line.
+- **CORRECT-KEEPS-THE-WORK:** that, at 1366 by 633, "Correct! This question is complete." is below the screen. Its own case passes in CI's font; this one figure was not taken again.
+- **WORKSHEET-1, 2 and 3:** where a page breaks and whether a key fits it. The worksheet audit holds these now.
+- **SOLVER-SUPPORT, 5B to 5E:** how the panel looks. Its answers, focus and keyboard are behaviour.
+
+None of these four is a reason I gave for a TAKE on its own, except the page breaks in WORKSHEET-3.
+
+**Behaviour or data only, so they stand, drawn in Inter:** TEST-SCRATCHPAD, RECEIVED-COUNTS, CASE-REVIEW, CCMR-COUNTS, Q253, WEEKLY-PATH-SETTINGS, LETTER-ALONE, SOLVED-BOARD-WORDS, the Question bench and Honors mix patches, DEMO-TRUE-SCREENS (its pictures are in Inter).
+
+COMBINED-NINETEEN and ONE-SUBMIT stay void. Their re-cuts will be read in CI's font from the start.
+
+**Found on the way: GRAB-THE-GRAPH no longer applies.** Patch 01 is refused on `0d0883f236ff`, in `vite.config.js` and in one plan page. It needs a re-cut, which it needed already for the change I asked for.
 
 ## The two review re-cuts, beside main's new saving rules: CONFIRMED, TAKE once the owner says yes to the look
 
