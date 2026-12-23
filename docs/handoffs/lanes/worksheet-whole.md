@@ -6,7 +6,7 @@ Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest firs
 
 - **The stack to 12 was not fit to show on paper, and two of the three reasons were this lane's.** A question's box crossed the line above the page's foot on 245 pages (patch 11), and long questions left their graph on the page before (3 and 4). An empty box under a printed answer is on `main` too.
 - **Patch 14 mends all three,** held for the owner's yes. The graphs lesson goes from 40 pages to 31. A new test reads finished pages.
-- **The red browser check is not this lane's.** `main` `2e9ff54b9927` alone fails the secure exam's start screen here, twice of two, with the same two messages as with the patches, twice of two (`--check=targetsize --only=secure-exam`). CI passed it on that commit; why it fails here is not known. The two earlier comparisons opened no screen and count for nothing.
+- **Two browser checks were red, and the fault was this lane's rig, not the app or the patches.** `studentShellLargeText` (targets, s5, targetsize, workviewheader) and `contrastReview` could not reach the secure exam's start screen; everything else in both passed. For these jobs CI serves port 5199 with `tests/browser/emulator/vite.config.mjs`, which stands in for the Test services; this lane's copy of the rig served the plain app there. `main` alone was red the same way, twice of two. With CI's own server, sealed in, and patches 1 to 4E, that screen passes both checks: exit 0 and exit 0, every scene named.
 - **Next: a graph the question says is there.** T2 L5, classwork 11: "Emma's system is graphed for you in the tool", with a marked point; the paper has an empty plane.
 
 ![Before and after patch 14](worksheet-whole/2026-12-23-as-read.png)
