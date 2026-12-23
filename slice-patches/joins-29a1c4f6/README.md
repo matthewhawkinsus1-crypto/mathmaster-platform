@@ -18,10 +18,11 @@ For each: on the head, `git merge --no-commit --no-ff <main>`; `git checkout --t
 
 ## Order
 
-#934, #960 and #962 each need one join, whatever the order. Joined on this same main, the three merge with each other without a conflict in any pair, and all three together, with the ledger at 0. So they can land in any order with no second join, as merge commits. Merging the second and third changes only the tree. #934's join was made here for this test only; its patch is the polish fixes lane's. The tree with all three is `6ef1fced69ab`.
+#934, #960 and #962 each need one join, whatever the order. Joined on this same main, the three merge with each other without a conflict in any pair, and all three together, with the ledger at 0. So they can land in any order with no second join, as merge commits. Merging the second and third changes only the tree. #934's patch is the polish fixes lane's; its join was made here to test the order, and is in this folder so that it can be checked: head `c5638be74da1`, `JOIN-PR934.diff`, sha256 `643b880fec7b492ce6c1e5e4539f1306f29c37e357c037aca33415fbff6cde90`, tree `e1af7acde8bda66bc53c3d0d9b94d44d1750d71f`. Same recipe; the files are `.github/workflows/student-teacher-journeys.yml` and `tests/platform/pass3BrowserDriversInCi.test.mjs` (both sides' steps and lines kept) and the ledger's `src/app/student/assignmentWorkspaceView.jsx.json`. The tree with all three is `6ef1fced69ab`.
 
 ## Checks
 
+- Audit eleven: #960 and #962 confirmed, trees rebuilt; the two merge with each other in both orders. #934's join is with it.
 - Related tests on all three together: running.
 - Ledger 0 on each, and on all three together. Lint 0.
 - Outside the ledger, every line each pull request adds or removes is the same as before the join. Its ledger entries are the same too.
