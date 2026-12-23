@@ -407,7 +407,7 @@ The trees on the newest main are in the table near the top; the ones below are o
 | `HELD-EDITOR-NAMES-GRADE-EXPORT` | `bdd4f1023a2ba8a317e7b7eefd6a84515553fd8b181137b05cb35a3ab19946af` | `1ad4f946941f` |
 
 
-**Two are re-cut after audit three's verdict of 18:52 UTC.** The other four are TAKE as they are, once the owner says yes.
+**All six are TAKE by audit three, once the owner says yes** (19:12 UTC, on the hashes in the table). Two were re-cut after its verdict of 18:52 UTC:
 
 - `HELD-REPAIR-SAYS-WHAT-CHANGED`: a changed equation, table or list of choices is now named ("the mathematics in it", "the table", "the choices"), and a field with no name of its own is "other parts of the question", not "other settings". A question with a role of its own, such as "practice" in a Quiz, that a reply puts back under the Quiz's rules is said to change "the part of the lesson it is in"; the line said "Changes nothing". The number in the question editor's own Repair Center is now held by a test: both Repair Centers ask one tested function. Tests 6 to 10.
 - `HELD-EDITOR-SHOWS-THE-QUESTION`: one test more, in a file of its own: if the file with the words does not load, the cards show today's words. No product line differs from the cut before.
