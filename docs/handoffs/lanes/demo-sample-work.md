@@ -2,6 +2,35 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 23 December 2026, 20:55 UTC: the red on the newest `main`, and slice 6, scratchpads
+
+**A correction to the entry of 20:05 below.** Its tree `fae5ad1f2ae1` held the preview and #901 only, not `main`'s two changes between them (`716113f5d045`, `7ce89961f5ce`). So its 83 of 83 did not show the red the audit then found. The whole join is now tree `a8663cdc37b7d2e19bbf21d0fbd197cbbfb055d6` (the twenty-one with `main` `5083a3cd6aac`): 83 tests, 82 pass, 1 fail, the one below. What that entry says of the clash and of the patches applying stands.
+
+**The audit, 19:55 UTC, in short:** "Since main 7ce89961f5ce (#951), 'the video school keeps every record it had' in demoSchoolSupportWords.test.mjs is red. ... Take that field out and the records are the old ones exactly, and the change is there without your patches too. Please cut a small patch of its own, last ... Please work the value out yourself and do not copy mine ... I would not drop the field inside the test: that would loosen it."
+
+**`DEMO-VIDEO-SCHOOL-STEP-CREDIT`**, sha256 `a56f96d12fac5193ecd3cc95bf663ed5b7c15728a1bf0eed382b2fb146daf3a9`. **Only with `main` `7ce89961f5ce` or later; the last of the set.** Tree after it, with the twenty-two on that join: `a11ae935f7bf9843064a33abeb4f7cf5e04efcba`.
+- **Worked out here, and the same as the audit's:** `702 0a6112725da4…`. The records before and after, compared field by field: `algebraState.progress` added on 25 answers in 11 records, and nothing else. No file under `src/` reads it; only the server's grader does.
+- **An edited check, named:** `tests/platform/demoSchoolSupportWords.test.mjs`, line 41 and its last line. Old: one value, `702 4e145dc1cb29…`. New: two values, both held: `702 0a6112725da4…` for the records as they are, and the old value, unmoved, for the records without that one field. Stricter than moving the number.
+- **Ran:** 3 of 3 on that tree. Red with the field left in the second value; red, on both values, with another word of the video school changed.
+- **A ruling it needs.** The comment beside the number says the video school's records change only after the owner says so. See the questions for the owner.
+
+**Question for the owner.** The marking change you approved (step credit is for progress toward the answer) makes the grader keep one more hidden note on 25 step-by-step answers in the school you record your video in. No mark, name or screen in it changes. May the check that guards that school accept the note? **Recommended: yes.** Without it the check stays red on every newer `main`, for a change nobody can see.
+
+### Slice 6, scratchpads: `DEMO-SCRATCHPADS`, cut and NOT YET DELIVERED (the full suite waits for the browser jobs)
+
+sha256 `2c5eeaf9c1cd20e07d3c4abcba9da8c9dea87af9e2a8c74789ea3934d68969f2`, after `DEMO-PEOPLE`. On `228a31147a2d` with the twenty-one (`d99417d34f6e`): tree `64a28c17808950af01f06a1c4aa4ac6617beba17`.
+
+- **What a visitor sees:** in the gradebook, a student's Details, "View Student Work" opened "No saved scratchpad is available" for every student. Now 319 pages of drawn working are there, on the 13 questions of four lessons that are one written equation: One-Step Equations, Variables on Both Sides, Distributing to Solve, Solving for a Variable. About one in five of those questions was done with no paper, as in a class.
+- **It agrees with the answer beside it.** A right answer has a right working. A wrong one shows where the student slipped, and ends in the answer they gave.
+- **Better wrong answers.** On these questions a student out of tries had last answered 27 to `x + 8 = 15` and 215 to `x − 11 = 4`: marked truly, and a slip nobody makes. Now 23, −7 or 8, and −7, 7 or 14. No mark changes: 4,009 answers as before.
+- **Made by the page's own code:** the student page's save (`src/app/student/scratchpadControls.js`) writes the record. One difference from a real one: the picture is an SVG, not a WebP. The Scratchpad's own canvas draws it and can save over it (tried in Chromium).
+- **Still "No saved scratchpad":** every other lesson, Remainder & Factor Theorems and Factoring among them.
+- **Files:** `demoWork/workings.js`, `demoWork/handwriting.js`, `demoSchoolScratchpads.test.mjs` (new); `demoWork/answers.js`, `build.mjs`, `pageRecords.mjs`, `demoEveryScreen.mjs` (the new screen, in both views; nothing taken out). Nothing under `src/`, `functions/` or `scripts/`, so no server function and nothing in the first load.
+- **Ran:** its 7 tests, and all the demo school's test files together, 90 of 90. Eight breakages, each red at the test meant for it. `ledger:switches` exit 0. On its built preview at 1366 by 768, behind the block, in CI's fonts: 64 screens (62 and the new one in both views), exit 0; the preview driver, exit 0.
+- **Not run:** the full suite, tests/tools and CI's plain checks, for it and for `DEMO-PEOPLE`.
+
+**Browser jobs, 20:29 UTC:** 4 of 31 in on `93711aa2e37c`, all pass (student-runtime, -2, -3, -4); two running.
+
 ## 23 December 2026, 20:05 UTC: `main` `5083a3cd6aac` (#901) and these patches
 
 **All twenty-one patches apply with the same sha256, but only after `main` and the preview are joined, and that join does not go through by itself.**

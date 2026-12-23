@@ -1,0 +1,27 @@
+diff --git a/tests/platform/demoSchoolSupportWords.test.mjs b/tests/platform/demoSchoolSupportWords.test.mjs
+index 510fa226a14a0fc0b781f6e913b501d6a856f7e1..3e924360c7bed654df6fbd77dff7d2df9f249cb5 100644
+--- a/tests/platform/demoSchoolSupportWords.test.mjs
++++ b/tests/platform/demoSchoolSupportWords.test.mjs
+@@ -39,6 +39,10 @@ test('the words a visitor reads for something the demo does not have are a sente
+ // records are hashed as they were on claude/preview-new-student-view at 19a69d6ac, before any of this work. If they are
+ // meant to change, he says so first, and this number moves with his words beside it.
+ const VIDEO_SCHOOL = '702 4e145dc1cb2987e888a473fbe955b7a852e45f70c8044cb652a4cd3075070c6e';
++// Since `main` 7ce89961f5ce (step credit is for progress toward the answer) the product's own grader keeps one more field
++// on a step-by-step answer, `algebraState.progress`: 25 answers in 11 of these records. No screen reads it. So both are
++// held: the records with it, and the records without it, which are still the ones above to the byte.
++const WITH_STEP_PROGRESS = '702 0a6112725da4ffbca7707118d5c92aaa0c78f6d826ee18256923abb62c4994c6';
+ test('the video school keeps every record it had', () => {
+   const made = execFileSync(process.execPath, ['--input-type=module', '-e', `
+     import fs from 'node:fs';
+@@ -60,7 +64,9 @@ test('the video school keeps every record it had', () => {
+       solving: compileLesson(read('teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json')),
+       remainder: compileLesson(read('teacher-import-jsons/algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems.json')),
+     } });
+-    process.stdout.write(Object.keys(fixture).length + ' ' + createHash('sha256').update(JSON.stringify(Object.entries(fixture).sort(([left], [right]) => (left < right ? -1 : 1)))).digest('hex'));
++    const hashed = (without) => Object.keys(fixture).length + ' ' + createHash('sha256').update(JSON.stringify(Object.entries(fixture).sort(([left], [right]) => (left < right ? -1 : 1)), without)).digest('hex');
++    const noProgress = (key, value) => { if (key !== 'algebraState' || !value) return value; const { progress, ...state } = value; return state; };
++    process.stdout.write(JSON.stringify([hashed(), hashed(noProgress)]));
+   `], { env: { ...process.env, TZ: 'America/Chicago' }, encoding: 'utf8', maxBuffer: 1 << 26 });
+-  assert.equal(made, VIDEO_SCHOOL);
++  assert.deepEqual(JSON.parse(made), [WITH_STEP_PROGRESS, VIDEO_SCHOOL]);
+ });

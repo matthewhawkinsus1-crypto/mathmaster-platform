@@ -1,0 +1,445 @@
+diff --git a/tests/browser/teacherWorkflow/demoEveryScreen.mjs b/tests/browser/teacherWorkflow/demoEveryScreen.mjs
+index 85fee006bc917edffcea8591a2809554ad53a4e7..df2c6e39537407543b9c710393e8b9eabef1cd7b 100644
+--- a/tests/browser/teacherWorkflow/demoEveryScreen.mjs
++++ b/tests/browser/teacherWorkflow/demoEveryScreen.mjs
+@@ -74,6 +74,7 @@ const SCREENS = {
+     'Mastery → Goals': says(/[1-9]\d* set a goal/, 'a goal a student set'),
+     'Mastery → Demand & Complexity': (text) => { const found = count(text, /Never asked of this class/g); return !/COGNITIVE DEMAND/i.test(text) ? 'not drawn' : found < 7 ? null : 'every level reads "Never asked of this class"'; },
+     'Mastery → Item Analysis': atLeast(20, 'questions', /DOK [123]/g),
++    'Grades → a student\'s working': (text) => (!/Student Scratchpad\s/.test(text) ? 'not drawn' : /No saved scratchpad|could not be opened|Loading student work/.test(text) ? 'no working on that question' : null),
+     'A student → Learning Profile': (text) => (!/COURSE MASTERY/i.test(text) ? 'not drawn' : /0 of 12 usable/.test(text) ? '"0 of 12 usable pieces of evidence"' : null),
+     'A student → My Math Path': says(/[1-4] of 4 sessions complete/, 'a session done this week'),
+     'A student → Supports': says(/Revision \d/, 'a support plan'),
+@@ -178,6 +179,25 @@ const chooseLesson = async (page) => {
+   await chooser.selectOption(await chooser.locator('option', { hasText: 'Remainder & Factor Theorems' }).first().getAttribute('value'));
+ };
+ 
++/** What is behind "View Student Work": the first student of an equations lesson, and their page as the dialog draws it. */
++const openWorking = async (session, view) => {
++  const { page } = session;
++  const chooser = page.getByLabel(/^(Gradebook assignment|Assignment)$/).first();
++  await chooser.selectOption(await chooser.locator('option', { hasText: 'Variables on Both Sides' }).first().getAttribute('value'));
++  await page.getByRole('button', { name: 'Details', exact: true }).first().click({ timeout: 8000 });
++  // Not every question is worked on paper: the first two of this student's.
++  for (const question of [0, 1]) {
++    await page.getByRole('button', { name: 'View Student Work', exact: true }).nth(question).click({ timeout: 8000 });
++    await page.getByRole('dialog', { name: 'Student Scratchpad' }).getByText(/No saved scratchpad/).or(page.getByAltText(/^Scratchpad work for question/)).first().waitFor({ timeout: 8000 });
++    if (await page.getByAltText(/^Scratchpad work for question/).count()) break;
++    if (question === 0) await page.getByRole('dialog', { name: 'Student Scratchpad' }).getByRole('button', { name: 'Close' }).click();
++  }
++  await judge(session, view, 'Grades → a student\'s working', SCREENS.extra['Grades → a student\'s working']);
++  const wide = await page.getByAltText(/^Scratchpad work for question/).first().evaluate((picture) => (picture.complete ? picture.naturalWidth : 0)).catch(() => 0);
++  if (wide !== 1200) empty.push(`${view} Grades → a student's working: the page is ${wide} wide, and a page of working is 1200`);
++  await page.getByRole('dialog', { name: 'Student Scratchpad' }).getByRole('button', { name: 'Close' }).click();
++};
++
+ const walkPlaces = async (places, { opening = false } = {}) => {
+   const session = await openSchool('new');
+   const { page } = session;
+@@ -191,6 +211,7 @@ const walkPlaces = async (places, { opening = false } = {}) => {
+         if (screen.key === 'grades') await chooseLesson(page);
+         if (screen.key === 'standards') await page.getByRole('button', { name: 'Algebra II', exact: true }).first().click();
+         await judge(session, 'new', screen.key, SCREENS.new[screen.key]);
++        if (screen.key === 'grades') await openWorking(session, 'new');
+         if (screen.key !== 'standards') return;
+         for (const inner of ['Demand & Complexity', 'Item Analysis', 'Goals']) {
+           await page.getByRole('button', { name: inner, exact: true }).first().click();
+@@ -231,6 +252,7 @@ const walkClassic = async (part, parts) => {
+       if (label === 'Grades') { await page.getByRole('button', { name: new RegExp(CLASS) }).first().click({ timeout: 8000 }); await chooseLesson(page); }
+       if (label === 'TEKS & Mastery') await page.getByRole('button', { name: 'Algebra II', exact: true }).first().click();
+       await judge(session, 'classic', label, SCREENS.classic[label], label === 'Home' ? ' (as it opens)' : '');
++      if (label === 'Grades') await openWorking(session, 'classic');
+       if (label === 'Math Tools Lab') await page.reload({ waitUntil: 'networkidle' }); // an open tool can cover the sidebar
+     });
+   }
+diff --git a/tests/browser/teacherWorkflow/demoWork/answers.js b/tests/browser/teacherWorkflow/demoWork/answers.js
+index d5ee5376cdef03373dd4325c8c374fdb38e2d763..c777842ab945ca0136892391b4e85428f662052e 100644
+--- a/tests/browser/teacherWorkflow/demoWork/answers.js
++++ b/tests/browser/teacherWorkflow/demoWork/answers.js
+@@ -8,6 +8,7 @@ import { buildToolResponse } from '../../../../functions/shared/serverGrading/to
+ import { polynomialMultiply } from '../../../../functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs';
+ import { generateSequence, sequenceTerm } from '../../../../functions/shared/toolMath/sequenceExplorer/sequenceMath.mjs';
+ import { demoResponse } from '../demoSchoolAlgebraTwo.js';
++import { WORKINGS } from './workings.js';
+ 
+ const fail = (message) => { throw new Error(`Demo work: ${message}`); };
+ /** The slips a student makes in an answer, the likeliest first: a sign, an exponent one off, a power added not multiplied, a missing piece. */
+@@ -53,7 +54,10 @@ export const answerTo = (question, right, pick = 0, tried = 0) => {
+   let tries;
+   if (question.type === 'multiAnswer') {
+     const answers = question.answerFields.map((field) => field.answer);
++    const written = WORKINGS[question.prompt];
+     if (right) tries = [fields(question, answers)];
++    // The slips written out with their working (workings.js); each student begins at another.
++    else if (written) tries = written.wrong.map((_, index) => fields(question, [written.wrong[(index + pick) % written.wrong.length].answer]));
+     else {
+       // One part wrong, as most slips are; which part is the student's.
+       const part = pick % answers.length;
+diff --git a/tests/browser/teacherWorkflow/demoWork/build.mjs b/tests/browser/teacherWorkflow/demoWork/build.mjs
+index cc84eb55dd87cf1fcbdb098324fa692911b293d7..069be954fb7033d0176f131538f86d8a35d3a6ba 100644
+--- a/tests/browser/teacherWorkflow/demoWork/build.mjs
++++ b/tests/browser/teacherWorkflow/demoWork/build.mjs
+@@ -32,6 +32,8 @@ import { oneAtATime } from './oneAtATime.js';
+ import { attendanceSteps, peopleSteps, questionsAsked, rollToday } from './people.js';
+ import { openPageRecords } from './pageRecords.mjs';
+ import { answerTo } from './answers.js';
++import { linesFor } from './workings.js';
++import { PAGE, drawnPage } from './handwriting.js';
+ import { TARDIES, teacherSteps } from './classroom.js';
+ import { EXAM_PRACTICE } from './examPractice.js';
+ import { BELLS, GRADE_CHANGED_TWICE, HONORS_CLASS, LESSONS, STATE_WORK, FREE, earlyWarmup, fraction, threeBy3Work, workOn } from './plan.js';
+@@ -85,6 +87,8 @@ const timesFor = ({ lesson, taught, place, late }) => {
+   const practice = late ? at(taught + 5 * DAY, '18:20') : at(taught + DAY * (place % 2), '17:05');
+   return { warmup: at(taught, bells.warmup), classwork: at(taught, bells.classwork), dol: at(taught, bells.dol), practice: practice + (place * 7 % 50) * MINUTE };
+ };
++/** How often a student works on the Scratchpad and not in their head, on the questions workings.js has. */
++const ON_PAPER = 0.8;
+ const PACE = { warmup: 1.6, classwork: 3.4, practice: 2.8, dol: 1.2, quiz: 5 };
+ 
+ /** Everything one class answered on one lesson, as sends in time. */
+@@ -241,6 +245,7 @@ export const buildDemoWork = async ({ school, now, Timestamp }) => {
+   const bank = typedBank();
+   const server = await openDemoServer({ school, bank });
+   const typed = new Set([...bank.values()].flatMap((question) => question.alignmentKeys));
++  const records = await server.run(() => openPageRecords({ school }));
+   const answer = async ({ assignment, student, question, role, questionIndex, right, place, when, seconds }) => {
+     const path = `grades/${student.id}`;
+     const record = school[path].gradesByAssignment?.[assignment.id]?.[questionIndex] ?? null;
+@@ -250,10 +255,17 @@ export const buildDemoWork = async ({ school, now, Timestamp }) => {
+     const { question: seen, pin } = dealt({ assignment, question, questionIndex, student });
+     const sectionAccess = getSectionAccessState({ assignment, activityRole: role, classId: student.classId, classPeriod: student.classPeriod, nowValue: when, studentId: student.id });
+     const previous = Number(record?.totalAttempts) || 0;
++    const response = answerTo(seen, right, place + questionIndex, previous);
++    const lines = linesFor({ prompt: seen.prompt, answer: response.fields?.[0]?.value, right });
++    if (lines && fraction(student.id, assignment.id, questionIndex, 'paper') < ON_PAPER) {
++      // Saved as they finish the working, before they send the answer.
++      server.at(when - 4000);
++      await server.run(() => records.draw({ student, assignment, tracker: school[path].gradesByAssignment || {}, questionIndex, pages: [drawnPage({ lines, studentId: student.id, sheet: `${assignment.id} ${questionIndex}` })], ...PAGE }));
++    }
+     const envelope = buildSubmissionEnvelope({
+       actionId: `demo-${student.id}-${assignment.id}-${questionIndex}-${previous}`, kind: 'ordinarySubmission',
+       studentId: student.id, assignmentId: assignment.id, questionIndex, questionId: question.questionId, activityRole: role,
+-      capturedAt: when, previousTotalAttempts: previous, record, response: answerTo(seen, right, place + questionIndex, previous),
++      capturedAt: when, previousTotalAttempts: previous, record, response,
+       capturedSectionAccess: captureSectionAccessProof({ sectionAccess, capturedAt: when }), timeSpentSeconds: seconds, familyDelivery: pin,
+     });
+     server.at(when + 1000);
+@@ -273,7 +285,6 @@ export const buildDemoWork = async ({ school, now, Timestamp }) => {
+     const choice = chooseGoal(await asStudent('suggestMyGoals'), wish);
+     if (choice) { await asStudent('setMyGoal', choice); goalsSet += 1; }
+   };
+-  const records = await server.run(() => openPageRecords({ school }));
+   const teacherEmail = server.teacher.token.email;
+   const contacts = [];
+   const writeRecord = ({ when, contact, contactDone, roll }) => { server.at(when); return server.run(async () => {
+diff --git a/tests/browser/teacherWorkflow/demoWork/handwriting.js b/tests/browser/teacherWorkflow/demoWork/handwriting.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..810ef8c2c82ffa191366e002082dba10fc7efa15
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/demoWork/handwriting.js
+@@ -0,0 +1,54 @@
++/*
++ * LINES OF ALGEBRA AS A STUDENT'S OWN HAND DREW THEM, for the demo school's scratchpads (workings.js).
++ *
++ * Each character is the pen strokes that make it, on a square 6 wide and 10 high; the hand is the student's: its slant,
++ * size, ink and unsteadiness come from their own number, so one student's pages look alike and two students' do not.
++ * Drawn as an SVG picture, white paper and the Scratchpad's own pen (src/ScratchpadOverlay.jsx: 3.2 wide, black or
++ * blue). A real page is the same kind of record with a WebP picture in it.
++ */
++import { fraction } from './plan.js';
++
++export const PAGE = Object.freeze({ width: 1200, height: 560 });
++export const INKS = Object.freeze(['#202124', '#1a73e8']);
++
++// Strokes as x,y pairs; y runs down, 10 is the line written on.
++const GLYPHS = Object.freeze(Object.fromEntries(Object.entries({
++  0: '3,0 1,2 .6,5 1.2,8.5 3,10 4.9,8.4 5.4,5 4.8,1.6 3,0', 1: '1.6,2 3.2,0 3.1,5 3.2,10', 2: '.8,2.2 2.2,.2 4.4,.4 5,2.6 3.6,5.6 .7,9.8 3,9.6 5.4,9.8',
++  3: '.9,1 3,0 4.9,1.4 4.4,3.8 2.4,4.8 4.8,5.8 5.2,8.2 3.2,10 .7,9', 4: '3.9,0 .6,6.4 5.6,6.2|4.2,3.4 4.1,10', 5: '5,.2 1.4,.2 1.1,4.4 3.4,3.8 5.2,5.8 4.6,8.8 2.6,10 .7,9',
++  6: '4.6,.2 2,2.8 .8,6.6 1.6,9.4 3.6,10 5.2,8.2 4.4,5.8 2.4,5.4 1,7.2', 7: '.7,.4 5.3,.2 3.4,5 2.2,10', 8: '4.8,1.4 2.8,0 1.1,1.6 2,4 4.4,5.8 5,8.4 3,10 .9,8.6 1.6,6 4.4,3.8 4.8,1.4', 9: '5,2.4 3.2,.2 1.1,1.8 1.4,4.6 3.6,5 5,2.6 4.8,6.4 4,10',
++  x: '.8,4 3,7 5.2,10|5.2,4 3,7 .8,10', d: '5,5 3,4 1,6 1.2,9 3,10 5,8|5.1,0 5,5 5.2,10', r: '1.2,4 1.4,7 1.4,10|1.4,6.4 2.8,4.4 4.6,4.4', t: '2.8,1.4 2.6,6 3,9.4 4.8,9.6|.9,4 4.9,3.8',
++  l: '2.6,0 2.5,5 2.7,8.8 3.7,10 5,9', w: '.4,4 1.6,10 3,5.6 4.4,10 5.7,4', b: '1.2,0 1.1,5 1.2,10|1.2,6 3.2,4.2 5,6 4.8,9 3,10 1.2,9', h: '1.2,0 1.1,5 1.1,10|1.2,6.2 3,4.2 4.7,5.4 4.8,10',
++  P: '1.1,.2 1,5 1.1,10|1.1,.4 4,0 5.2,2 4.4,4.6 1.1,5.2', A: '.4,10 1.8,5 3,.1 4.2,5 5.6,10|1.4,6.6 4.8,6.4',
++  '+': '3,3 3,8|.6,5.5 5.4,5.4', '−': '.8,5.5 5.2,5.4', '=': '.6,4.2 5.4,4|.6,7 5.4,6.9', '/': '4.8,.2 3,5 1.2,10.2', '(': '4,-.4 2.2,2.6 2,7 4,10.6', ')': '2,-.4 3.8,2.6 4,7 2,10.6', '.': '2.8,9.6 3.1,9.9', ' ': '',
++}).map(([character, strokes]) => [character, strokes.split('|').filter(Boolean).map((stroke) => stroke.split(' ').map((point) => point.split(',').map(Number)))])));
++
++/** A pen's line through the points: it curves between them, as a hand does. */
++const penLine = (points) => {
++  const say = (value) => value.toFixed(1);
++  const [first, ...rest] = points;
++  if (rest.length === 1) return `M${say(first[0])} ${say(first[1])}L${say(rest[0][0])} ${say(rest[0][1])}`;
++  const bends = rest.slice(0, -1).map(([x, y], index) => { const next = rest[index + 1]; const last = index === rest.length - 2; return `Q${say(x)} ${say(y)} ${say(last ? next[0] : (x + next[0]) / 2)} ${say(last ? next[1] : (y + next[1]) / 2)}`; });
++  return `M${say(first[0])} ${say(first[1])}${bends.join('')}`;
++};
++
++/** One page of the lines in this student's hand; `sheet` names the page, so two pages of theirs are not the same drawing. */
++export const drawnPage = ({ lines, studentId, sheet }) => {
++  const own = (what) => fraction(studentId, 'hand', what);
++  const size = 4.6 + 1.4 * own('size');
++  const slant = 0.3 * own('slant') - 0.05;
++  const rise = 0.03 * (own('rise') - 0.5);
++  const unsteady = 0.35 + 0.5 * own('unsteady');
++  const [left, top] = [70 + 160 * own('left'), 60 + 30 * own('top')];
++  const step = Math.min(size * 10 * (1.65 + 0.35 * own('gap')), (PAGE.height - top - size * 11) / Math.max(1, lines.length - 1));
++  const strokes = lines.flatMap((line, row) => [...line].flatMap((character, column) => {
++    if (!GLYPHS[character]) throw new Error(`Demo work: nobody here has drawn "${character}"`);
++    return GLYPHS[character].map((stroke, part) => penLine(stroke.map(([x, y], index) => {
++      const shake = (way) => (fraction(studentId, sheet, row, column, part, index, way) - 0.5) * unsteady;
++      const across = column * 7.4 * size + (x + shake('x')) * size;
++      return [left + across + (10 - y) * size * slant, top + row * step + (y + shake('y')) * size + across * rise];
++    })));
++  }));
++  const ink = INKS[own('ink') < 0.7 ? 0 : 1];
++  const picture = `<svg xmlns="http://www.w3.org/2000/svg" width="${PAGE.width}" height="${PAGE.height}" viewBox="0 0 ${PAGE.width} ${PAGE.height}"><rect width="100%" height="100%" fill="#fff"/><path d="${strokes.join('')}" fill="none" stroke="${ink}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
++  return `data:image/svg+xml;base64,${Buffer.from(picture).toString('base64')}`;
++};
+diff --git a/tests/browser/teacherWorkflow/demoWork/pageRecords.mjs b/tests/browser/teacherWorkflow/demoWork/pageRecords.mjs
+index 56af6f37f25499be13cdf7fd659116266111bc91..43e00c015e5ceba33455608d3658105d6cf69cb8 100644
+--- a/tests/browser/teacherWorkflow/demoWork/pageRecords.mjs
++++ b/tests/browser/teacherWorkflow/demoWork/pageRecords.mjs
+@@ -1,8 +1,8 @@
+ /*
+  * WHAT THE TEACHER'S AND THE STUDENT'S OWN PAGES WRITE, IN NODE (docs/plans/2026-12-22-demo-sample-work-design.md,
+- * slice 5). A family contact, an attendance mark and a question to the teacher are not server functions: the page writes
++ * slices 5 and 6). A family contact, an attendance mark, a question to the teacher and a scratchpad are not server functions: the page writes
+  * them itself (src/platform/teacher/parentContactStore.js, studentSupportStore.js, src/platform/supports/
+- * askTeacherStore.js). Those files run here as they are, over the made-up school; only the package they write through
++ * askTeacherStore.js, src/app/student/scratchpadControls.js). Those files run here as they are, over the made-up school; only the package they write through
+  * is answered, by the few names they use to write. There is no project, address or sign-in here to reach one with.
+  */
+ import { registerHooks } from 'node:module';
+@@ -10,32 +10,48 @@ import { registerHooks } from 'node:module';
+ const HOLDER = '__demoPageRecords';
+ const STAND_IN = `const held = () => globalThis.${HOLDER};
+ export const collection = (_db, name) => ({ name });
+-export const doc = (_db, name, id) => ({ name, id });
++export const doc = (_db, ...path) => ({ name: path.slice(0, -1).join('/'), id: path.at(-1) });
+ export const serverTimestamp = () => ({ __ts: held().now() });
+ export const addDoc = async ({ name }, data) => { const id = held().nextId(name); held().set(name + '/' + id, data); return { id }; };
+ export const setDoc = async ({ name, id }, data) => held().set(name + '/' + id, data);
+ export const updateDoc = async ({ name, id }, data) => held().set(name + '/' + id, { ...held().get(name + '/' + id), ...data });
++export const getDoc = async ({ name, id }) => { const data = held().peek(name + '/' + id); return { exists: () => Boolean(data), data: () => data }; };
+ const readsNothing = () => { throw new Error('The demo writes with these files; it does not read with them.'); };
+ export const getDocs = readsNothing, limit = readsNothing, onSnapshot = readsNothing, orderBy = readsNothing, query = readsNothing, where = readsNothing;`;
+ const URL_OF_IT = `data:text/javascript,${encodeURIComponent(STAND_IN)}`;
++// The student's page names its files without their ending, and takes `db` from the app's own connection.
++const NO_CONNECTION = 'data:text/javascript,export const db = {};';
++const answered = (name, context, next) => {
++  if (name === 'firebase/firestore') return { url: URL_OF_IT, shortCircuit: true };
++  if (/^(\.\.\/)+firebase$/.test(name)) return { url: NO_CONNECTION, shortCircuit: true };
++  return next(/^\.{1,2}\/[^.]*$/.test(name.replace(/^(\.\.\/)+/, './')) ? `${name}.js` : name, context);
++};
+ 
+ /** The page's own writers over `school`; `run` is the server's clock (server.mjs), so a record is dated when it was made. */
+ export const openPageRecords = async ({ school }) => {
+-  const hooks = registerHooks({ resolve: (name, context, next) => (name === 'firebase/firestore' ? { url: URL_OF_IT, shortCircuit: true } : next(name, context)) });
++  const hooks = registerHooks({ resolve: answered });
+   let written = 0;
+   globalThis[HOLDER] = {
+     now: () => Date.now(),
+     nextId: (name) => { written += 1; return `demo-${name}-${String(written).padStart(4, '0')}`; },
+     get: (path) => { if (!school[path]) throw new Error(`Demo page records: no ${path}`); return school[path]; },
++    peek: (path) => school[path],
+     set: (path, data) => { school[path] = JSON.parse(JSON.stringify(data)); },
+   };
+-  const [contacts, support, questions] = await Promise.all([
+-    import('../../../../src/platform/teacher/parentContactStore.js'), import('../../../../src/platform/teacher/studentSupportStore.js'), import('../../../../src/platform/supports/askTeacherStore.js'),
++  const [contacts, support, questions, scratchpads] = await Promise.all([
++    import('../../../../src/platform/teacher/parentContactStore.js'), import('../../../../src/platform/teacher/studentSupportStore.js'), import('../../../../src/platform/supports/askTeacherStore.js'), import('../../../../src/app/student/scratchpadControls.js'),
+   ]);
+   hooks.deregister();
+   return {
+     contact: contacts.recordParentContact, contactDone: contacts.recordParentContactResolution, supportEvent: support.recordStudentSupportEvent,
+     ask: questions.sendTeacherQuestion, answer: questions.answerTeacherQuestion,
++    /** Done on the Scratchpad, as the student with that question open: what is saved, and whether it still is, is the page's to say. */
++    draw: async ({ student, assignment, tracker, questionIndex, pages, width, height }) => {
++      const kept = { current: {} };
++      const [, , open, save] = scratchpads.createScratchpadControls({ id: student.id, role: 'student' }, [assignment], assignment.id, tracker, {}, {}, () => {}, {}, {}, () => {}, questionIndex, false, kept);
++      await open();
++      await save(pages, { width, height, byteEstimate: Math.round((pages.join('').length * 3) / 4) });
++    },
+     close: () => { delete globalThis[HOLDER]; },
+   };
+ };
+diff --git a/tests/browser/teacherWorkflow/demoWork/workings.js b/tests/browser/teacherWorkflow/demoWork/workings.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..390d22f2d27a5051da4ad5d2511f1d90f6ea39db
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/demoWork/workings.js
+@@ -0,0 +1,48 @@
++/*
++ * THE WORKING A STUDENT WRITES ON THE SCRATCHPAD (docs/plans/2026-12-22-demo-sample-work-design.md, slice 6).
++ *
++ * For the questions that are one written equation, by the question's own words: the working that ends in the right
++ * answer, and the slips students make on it, each with the working that ends in that answer. answers.js sends these
++ * wrong answers, and build.mjs saves the same lines as the student's drawing, so the page a teacher opens agrees with
++ * the answer beside it. demoSchoolScratchpads.test.mjs works every line again.
++ *
++ * `slip`: which line of the working is the first that is not true of the equation.
++ */
++const slip = (answer, at, ...lines) => ({ answer: String(answer), slip: at, lines });
++const working = (right, ...wrong) => ({ right, wrong });
++
++export const WORKINGS = Object.freeze({
++  'Solve x + 8 = 15.': working(['x + 8 = 15', '  − 8  − 8', 'x = 7'],
++    slip(23, 2, 'x + 8 = 15', '  + 8  + 8', 'x = 23'), slip(-7, 2, 'x + 8 = 15', '8 − 15 = −7', 'x = −7'), slip(8, 2, 'x + 8 = 15', '  − 8  − 8', 'x = 8')),
++  'Solve 6x = 54.': working(['6x = 54', '6x/6 = 54/6', 'x = 9'],
++    slip(48, 2, '6x = 54', '54 − 6 = 48', 'x = 48'), slip(8, 2, '6x = 54', '6x/6 = 54/6', 'x = 8'), slip(60, 2, '6x = 54', '54 + 6 = 60', 'x = 60')),
++  'Solve x − 11 = 4.': working(['x − 11 = 4', '  + 11  + 11', 'x = 15'],
++    slip(-7, 2, 'x − 11 = 4', '  − 11  − 11', 'x = −7'), slip(7, 2, 'x − 11 = 4', '11 − 4 = 7', 'x = 7'), slip(14, 2, 'x − 11 = 4', '  + 11  + 11', 'x = 14')),
++  'Solve 5x = 2x + 12.': working(['5x = 2x + 12', '5x − 2x = 12', '3x = 12', 'x = 4'],
++    slip(9, 3, '5x = 2x + 12', '5x − 2x = 12', '3x = 12', 'x = 9'), slip(36, 3, '5x = 2x + 12', '5x − 2x = 12', '3x = 12', 'x = 36'), slip(3, 3, '5x = 2x + 12', '3x = 12', '3x/3 = 12/3', 'x = 3')),
++  'Solve 7x − 4 = 3x + 16.': working(['7x − 4 = 3x + 16', '4x − 4 = 16', '4x = 20', 'x = 5'],
++    slip(3, 2, '7x − 4 = 3x + 16', '4x − 4 = 16', '4x = 12', 'x = 3'), slip(2, 1, '7x − 4 = 3x + 16', '10x − 4 = 16', '10x = 20', 'x = 2'), slip(16, 3, '7x − 4 = 3x + 16', '4x − 4 = 16', '4x = 20', 'x = 16')),
++  'Solve 4(x + 1) = 2x + 18.': working(['4(x + 1) = 2x + 18', '4x + 4 = 2x + 18', '2x + 4 = 18', '2x = 14', 'x = 7'],
++    slip(8.5, 1, '4(x + 1) = 2x + 18', '4x + 1 = 2x + 18', '2x + 1 = 18', '2x = 17', 'x = 8.5'), slip(11, 3, '4(x + 1) = 2x + 18', '4x + 4 = 2x + 18', '2x + 4 = 18', '2x = 22', 'x = 11'), slip(12, 4, '4(x + 1) = 2x + 18', '4x + 4 = 2x + 18', '2x + 4 = 18', '2x = 14', 'x = 12')),
++  'Solve 9 − x = 2x − 6.': working(['9 − x = 2x − 6', '9 = 3x − 6', '15 = 3x', 'x = 5'],
++    slip(1, 2, '9 − x = 2x − 6', '9 = 3x − 6', '3 = 3x', 'x = 1'), slip(15, 1, '9 − x = 2x − 6', '9 = x − 6', '15 = x', 'x = 15'), slip(12, 3, '9 − x = 2x − 6', '9 = 3x − 6', '15 = 3x', 'x = 12')),
++  'Solve 2(x + 3) = 16.': working(['2(x + 3) = 16', '2x + 6 = 16', '2x = 10', 'x = 5'],
++    slip(6.5, 1, '2(x + 3) = 16', '2x + 3 = 16', '2x = 13', 'x = 6.5'), slip(11, 2, '2(x + 3) = 16', '2x + 6 = 16', '2x = 22', 'x = 11'), slip(8, 3, '2(x + 3) = 16', '2x + 6 = 16', '2x = 10', 'x = 8')),
++  'Solve 3(x − 2) = 15.': working(['3(x − 2) = 15', '3x − 6 = 15', '3x = 21', 'x = 7'],
++    slip(3, 2, '3(x − 2) = 15', '3x − 6 = 15', '3x = 9', 'x = 3'), slip(18, 3, '3(x − 2) = 15', '3x − 6 = 15', '3x = 21', 'x = 18'), slip(8, 3, '3(x − 2) = 15', '3x − 6 = 15', '3x = 21', 'x = 8')),
++  'Solve 5(x + 1) = 3x + 17.': working(['5(x + 1) = 3x + 17', '5x + 5 = 3x + 17', '2x + 5 = 17', '2x = 12', 'x = 6'],
++    slip(8, 1, '5(x + 1) = 3x + 17', '5x + 1 = 3x + 17', '2x + 1 = 17', '2x = 16', 'x = 8'), slip(11, 3, '5(x + 1) = 3x + 17', '5x + 5 = 3x + 17', '2x + 5 = 17', '2x = 22', 'x = 11'), slip(10, 4, '5(x + 1) = 3x + 17', '5x + 5 = 3x + 17', '2x + 5 = 17', '2x = 12', 'x = 10')),
++  'In d = rt, d is 120 and t is 3. What is r?': working(['d = rt', '120 = r(3)', '120/3 = r', 'r = 40'],
++    slip(360, 2, 'd = rt', '120 = r(3)', 'r = 120(3)', 'r = 360'), slip(117, 2, 'd = rt', '120 = r(3)', '120 − 3 = r', 'r = 117'), slip(30, 3, 'd = rt', '120 = r(3)', '120/3 = r', 'r = 30')),
++  'In P = 2l + 2w, P is 30 and w is 5. What is l?': working(['P = 2l + 2w', '30 = 2l + 2(5)', '30 = 2l + 10', '20 = 2l', 'l = 10'],
++    slip(20, 3, 'P = 2l + 2w', '30 = 2l + 2(5)', '30 = 2l + 10', '40 = 2l', 'l = 20'), slip(12.5, 1, 'P = 2l + 2w', '30 = 2l + 5', '25 = 2l', 'l = 12.5'), slip(18, 4, 'P = 2l + 2w', '30 = 2l + 2(5)', '30 = 2l + 10', '20 = 2l', 'l = 18')),
++  'In A = bh, A is 56 and h is 7. What is b?': working(['A = bh', '56 = b(7)', '56/7 = b', 'b = 8'],
++    slip(392, 2, 'A = bh', '56 = b(7)', 'b = 56(7)', 'b = 392'), slip(49, 2, 'A = bh', '56 = b(7)', '56 − 7 = b', 'b = 49'), slip(9, 3, 'A = bh', '56 = b(7)', '56/7 = b', 'b = 9')),
++});
++
++/** The lines a student who gave this answer wrote, or null: a question not above, or an answer it does not have. */
++export const linesFor = ({ prompt, answer, right }) => {
++  const known = WORKINGS[prompt];
++  if (!known) return null;
++  return right ? known.right : known.wrong.find((one) => one.answer === String(answer))?.lines || null;
++};
+diff --git a/tests/platform/demoSchoolScratchpads.test.mjs b/tests/platform/demoSchoolScratchpads.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..9c1f427e43846c6f8cb3f155e96b57f80827b165
+--- /dev/null
++++ b/tests/platform/demoSchoolScratchpads.test.mjs
+@@ -0,0 +1,123 @@
++// WHAT A TEACHER SEES BEHIND "VIEW STUDENT WORK" IN THE DEMO SCHOOL IS THAT STUDENT'S OWN WORKING
++// (docs/plans/2026-12-22-demo-sample-work-design.md, slice 6; tests/browser/teacherWorkflow/demoWork/workings.js,
++// handwriting.js). A page of algebra that does not end in the answer beside it, or a slip that is not one, would be
++// seen at once by a maths teacher. So every line is worked again here, and every page is held to its answer.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++process.env.TZ = 'America/Chicago';
++const at = (path) => new URL(`../browser/teacherWorkflow/${path}`, import.meta.url).href;
++const { makePreviewSchool, schoolBeforeTheWork } = await import(at('demoWork/school.mjs'));
++const NOW = Date.parse('2026-12-16T17:00:00Z');
++const { school } = await makePreviewSchool({ now: NOW });
++const { WORKINGS, linesFor } = await import(at('demoWork/workings.js'));
++const { INKS, PAGE, drawnPage } = await import(at('demoWork/handwriting.js'));
++const { STATES_ASSIGNMENTS } = await import(at('demoSchoolStates.js'));
++
++/** Both sides of a written equation, with the letters given. */
++const sides = (line, letters) => line.split('=').map((side) => {
++  const sum = side.replace(/−/g, '-').replace(/(\d)([a-zA-Z(])/g, '$1*$2').replace(/([a-zA-Z])(?=[a-zA-Z(])/g, '$1*');
++  assert.match(sum, /^[\d\sa-zA-Z().*/+-]+$/, line);
++  return Function(...Object.keys(letters), `return ${sum};`)(...Object.values(letters));
++});
++const holds = (line, letters) => { const [left, right] = sides(line, letters); return Math.abs(left - right) < 1e-9; };
++const number = (words) => Number(words.replace('−', '-'));
++/** The letters' values in the question, with its own unknown at `value`. */
++const given = (prompt, unknown, value) => ({ ...Object.fromEntries([...prompt.matchAll(/(\w) is (\d+)/g)].map(([, letter, is]) => [letter, Number(is)])), [unknown]: value });
++/** "+ 8  + 8": the same done to both sides, under the line above it. */
++const bothSides = (line) => line.match(/^\s+([+−]) (\d+)\s+([+−]) (\d+)$/);
++
++test('every line of every right working is true, and the last is the answer', () => {
++  Object.entries(WORKINGS).forEach(([prompt, { right }]) => {
++    const [, unknown, answer] = right.at(-1).match(/^(\w) = (\S+)$/);
++    right.forEach((line, index) => {
++      const both = bothSides(line);
++      if (both) {
++        assert.equal(both[1] + both[2], both[3] + both[4], prompt);
++        const [left, value] = right[index - 1].split(' = ');
++        assert.equal(left, `${unknown} ${both[1] === '+' ? '−' : '+'} ${both[2]}`, `${prompt}: it undoes what was done`);
++        assert.equal(number(value) + number(both[1] === '+' ? both[2] : `−${both[2]}`), number(answer));
++      } else assert.ok(holds(line, given(prompt, unknown, number(answer))), `${prompt}: ${line}`);
++    });
++  });
++});
++
++test('every wrong working is true as far as its slip, not true at it, and ends in the wrong answer', () => {
++  Object.entries(WORKINGS).forEach(([prompt, { right, wrong }]) => {
++    const [, unknown, answer] = right.at(-1).match(/^(\w) = (\S+)$/);
++    assert.equal(new Set(wrong.map((one) => one.answer)).size, 3, `${prompt}: a different slip for each try`);
++    wrong.forEach(({ answer: gave, slip, lines }) => {
++      const letters = given(prompt, unknown, number(answer));
++      assert.notEqual(gave, answer);
++      assert.equal(lines.at(-1), `${unknown} = ${gave.replace('-', '−')}`);
++      assert.equal(lines[0], right[0], `${prompt}: it begins with the question`);
++      lines.slice(0, slip).forEach((line) => { if (!bothSides(line)) assert.ok(holds(line, letters), `${prompt}, ${gave}: ${line}`); });
++      assert.ok(!holds(lines[slip], letters), `${prompt}, ${gave}: ${lines[slip]} is where it goes wrong`);
++      // After the slip the student carries on rightly: each line holds at the answer they gave.
++      lines.slice(slip).forEach((line) => assert.ok(holds(line, { ...letters, [unknown]: number(gave) }), `${prompt}, ${gave}: ${line} leads to it`));
++    });
++  });
++});
++
++const pages = Object.entries(school).filter(([path]) => /^grades\/[^/]+\/scratchpads\//.test(path));
++const questionsOf = (id) => school[`assignments/${id}`].sections.flatMap((section) => section.questions);
++
++test('each page a teacher opens is the working for the answer beside it, in that student\'s hand', () => {
++  assert.ok(pages.length > 250, `${pages.length} pages`);
++  let missed = 0;
++  pages.forEach(([path, page]) => {
++    const [, studentId, , id] = path.split('/');
++    const [, assignmentId, index] = id.match(/^(.+)__question_(\d+)$/);
++    const kept = school[`grades/${studentId}/responseInspectionEvidence/${assignmentId}__q${index}`];
++    const { evidence } = kept;
++    const lines = linesFor({ prompt: questionsOf(assignmentId)[index].prompt, answer: evidence.submittedResponse.fields[0].value, right: evidence.automaticResult.isCorrect });
++    assert.ok(lines, `${path}: the answer has a working`);
++    if (!evidence.automaticResult.isCorrect) missed += 1;
++    assert.equal(page.dataUrl, drawnPage({ lines, studentId, sheet: `${assignmentId} ${index}` }), path);
++    const saved = Date.parse(page.updatedAt);
++    const sent = Date.parse(evidence.submittedAt);
++    assert.ok(saved < sent && sent - saved < 60_000, `${path}: saved just before the answer`);
++  });
++  assert.ok(missed > 20, `${missed} pages show a slip`);
++});
++
++test('a page is the record the Scratchpad saves, and the dialog can draw it', () => {
++  pages.forEach(([path, page]) => {
++    assert.deepEqual(Object.keys(page).sort(), ['assignmentId', 'dataUrl', 'metadata', 'pageCount', 'pageIndex', 'questionIndex', 'updatedAt', 'variantIndex'], path);
++    assert.equal(path.split('/')[3], `${page.assignmentId}__question_${page.questionIndex}`);
++    assert.deepEqual([page.pageCount, page.pageIndex, page.metadata.width, page.metadata.height, page.metadata.mimeType], [1, 0, PAGE.width, PAGE.height, 'image/svg+xml']);
++    const [, base64] = page.dataUrl.match(/^data:image\/svg\+xml;base64,(.+)$/);
++    const picture = Buffer.from(base64, 'base64').toString();
++    assert.match(picture, /^<svg [^>]*><rect [^>]*fill="#fff"\/><path d="[MQL\d .-]+" [^>]*\/><\/svg>$/, 'white paper and a pen, and no words or address');
++    assert.ok(INKS.some((ink) => picture.includes(`stroke="${ink}"`)));
++    const points = [...picture.match(/ d="([^"]+)"/)[1].matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(([, x, y]) => [Number(x), Number(y)]);
++    assert.ok(points.every(([x, y]) => x > 0 && x < PAGE.width && y > 0 && y < PAGE.height), `${path}: all of it is on the page`);
++  });
++});
++
++test('two students\' pages of the same working differ, and one student\'s hand is their own', () => {
++  const { right } = WORKINGS['Solve 6x = 54.'];
++  const drawings = pages.filter(([, page]) => page.assignmentId === STATES_ASSIGNMENTS.closed).map(([, page]) => page.dataUrl);
++  assert.equal(new Set(drawings).size, drawings.length);
++  assert.notEqual(drawnPage({ lines: right, studentId: '1', sheet: 'a' }), drawnPage({ lines: right, studentId: '1', sheet: 'b' }));
++  assert.equal(drawnPage({ lines: right, studentId: '1', sheet: 'a' }), drawnPage({ lines: right, studentId: '1', sheet: 'a' }));
++  assert.throws(() => drawnPage({ lines: ['x = π'], studentId: '1', sheet: 'a' }), /nobody here has drawn "π"/);
++});
++
++test('every question that has a working is in the school, and some students worked it on paper and some did not', () => {
++  const before = Object.keys(WORKINGS);
++  const asked = Object.entries(school).filter(([path]) => /^assignments\/[^/]+$/.test(path)).flatMap(([path, lesson]) => lesson.sections.flatMap((section) => section.questions).map((question, index) => ({ id: path.split('/')[1], index, prompt: question.prompt })));
++  before.forEach((prompt) => {
++    const places = asked.filter((question) => question.prompt === prompt);
++    assert.equal(places.length, 1, prompt);
++    const [{ id, index }] = places;
++    const answered = Object.keys(school).filter((path) => path.endsWith(`/responseInspectionEvidence/${id}__q${index}`)).length;
++    const drawn = pages.filter(([, page]) => page.assignmentId === id && page.questionIndex === index).length;
++    assert.ok(drawn >= answered / 2 && drawn < answered, `${prompt}: ${drawn} of ${answered}`);
++  });
++});
++
++test('no page was in the school before its students did the work', async () => {
++  const before = await schoolBeforeTheWork({ now: NOW });
++  assert.equal(Object.keys(before).filter((path) => path.includes('/scratchpads/')).length, 0);
++});
