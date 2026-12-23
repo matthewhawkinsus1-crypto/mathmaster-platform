@@ -22,6 +22,12 @@ All on main `06dfdc16382ae98600e629f895a98d22be0fb378`:
 
 What they do and what ran: `docs/handoffs/lanes/checker-findings-build.md`.
 
+**A4, held, on A1 alone** (main `2e9ff54b9927` with A1; it also applies over all nine). The rule enforced: equivalent radical forms are graded alike. One product file, `simplestRadicalFormEquivalence.mjs`, not named yet. It needs the owner's yes.
+
+| Draft | Base tree | Tree it gives | sha256 of the file |
+|---|---|---|---|
+| A4 | `902c8cf4dcff8726a4b1e2fc5adc00bfb10243f0` | `7df02d02f5f69106a97f0496cfd447146c481125` | `df15dd2e9bf8f3c8392890d8ce2a1f55bf3e1cd08f9619ac428ac4ea9df96682` |
+
 ## Group B, held
 
 Six more, on main `e9327740ce0d` with A1, A2 and A3 applied, in this order. **Each needs the owner's own yes. B2 to B5 make unfinished answers wrong that are right today.** The files of B1 to B5 are ones group A already asked for. **B6's file is new and needs naming.**

@@ -14,6 +14,22 @@ Newest first. Raised only, unless the row is in this lane's own files.
 | Lesson question `m3t2l5-cw-15` and its Honors twin, "Get to Know the Region". Read from the lesson file, not seen on a screen | "Rewrite each system with y alone", though some of the printed inequalities, such as 10 − 3x > y, already have y alone | no | student, teacher | `teacher-import-jsons`, T2 L5 Systems of Linear Inequalities | none |
 | My Math Path, grade 8 mean absolute deviation (`mm_gen_8_8_11B_table-deviation`, `context-mad`, `mad-symmetric`), grade 7 `mm_gen_7_7_3A_mixed-operation`, grade 6 `mm_gen_6_6_2C_greatest-rational`. Read from the bank, not seen on a screen | Where the screen shows the stored answer, it is a fraction not worked out, such as 30/3 for 10 | yes, if the answer is shown | student, teacher | `functions/seeds/pathQuestionBank`, the grade 6, 7 and 8 files | none |
 
+## A4, held (23 December, 10:15 UTC)
+
+The rule enforced: equivalent radical forms are graded alike. A held draft on A1. It waits for the integrator's word on `simplestRadicalFormEquivalence.mjs` by name and for the owner's yes.
+
+| What ran | Result |
+|---|---|
+| Right today and wrong with it, 34,740 answers in 1,783 boxes, screen and server | 0; screen and server never differ |
+| Wrong today and right with it, each worked again by a separate evaluator | 63; all have the key's value |
+| 200,000 random answers, each in both spellings | the two spellings never differ |
+| New test file, 5 tests; mutations | pass; 6 of 6 caught |
+| The tests that name this reader, the ledger or the writing rules | 1,757 pass, 0 fail |
+| Lint, build, first-load check, switch ledger | exit 0 each |
+| First load by content | 0 bytes, no first-load file changed |
+
+**Not run on A4:** the full suite, the emulator suites and CI's browser checks. They follow group B's.
+
 ## Rulings received
 
 - **2026-12-22, the lanes lead's brief.** Triage first; design only until the integrator's written go-ahead for each file by name; then wait before cutting. `functions/lib/mathPath.js` is closed for now. So are `fieldUnits.mjs`, `fieldUnitReading.mjs`, `formSpecificFieldGrading.mjs`, `teacherPathRuntime.js`, the Live Challenge draw files, the Path bank seeds and the regression tolerance files.
@@ -36,6 +52,8 @@ Newest first. Raised only, unless the row is in this lane's own files.
 - **2026-12-23, 07:46 UTC, the lanes lead, to every build lane. A new rule** (`docs/handoffs/lanes/lane-rules.md` on `claude/lanes-lead`): a patch is not delivered until every CI browser check that touches a file it changes, or types an answer into a box it affects, has run on main alone and with the patch, behind the shared rig. Each check is named with its exit code on both. A check red on main too is said to be so, with the proof. A check that turns red is never edited to pass.
 
 - **2026-12-23, 08:15 UTC, the lanes lead.** None of B1 to B6 is a TAKE yet, only because the list of CI's browser checks is not in. Main's own CI run on `2e9ff54b9` (51261092933, green) may stand for main alone. Give each of B1 to B6 its own first-load bytes and bring each to 0 by itself where possible. Say the audit's four small things plainly in the owner's rows. Look at the new hold sentence in the real app, from the first try, before it is offered.
+
+- **2026-12-23, 09:52 UTC, the lanes lead.** Prepare a held patch on A1 with the note naming only the rule, "equivalent radical forms are graded alike". It does not land without the integrator's word for that file and the owner's yes. It goes ahead of group B's CI list.
 
 ## Audit verdicts
 

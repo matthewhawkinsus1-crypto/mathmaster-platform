@@ -1,0 +1,7 @@
+{"tests":["tests/platform/radicalSingleDigitRoot.test.mjs"],"mutations":[
+{"name":"the fix removed","file":"functions/shared/simplestRadicalFormEquivalence.mjs","a":".replace(/\\\\sqrt(\\[\\d+\\])?(\\d)/g, '\\\\sqrt$1{$2}')","b":""},
+{"name":"takes every digit after it","file":"functions/shared/simplestRadicalFormEquivalence.mjs","a":"(\\[\\d+\\])?(\\d)/g","b":"(\\[\\d+\\])?(\\d+)/g"},
+{"name":"refuses when another digit follows","file":"functions/shared/simplestRadicalFormEquivalence.mjs","a":"(\\[\\d+\\])?(\\d)/g","b":"(\\[\\d+\\])?(\\d)(?!\\d)/g"},
+{"name":"square roots only","file":"functions/shared/simplestRadicalFormEquivalence.mjs","a":"\\\\sqrt(\\[\\d+\\])?(\\d)/g","b":"\\\\sqrt()(\\d)/g"},
+{"name":"the index is dropped","file":"functions/shared/simplestRadicalFormEquivalence.mjs","a":"'\\\\sqrt$1{$2}'","b":"'\\\\sqrt{$2}'"},
+{"name":"the first root only","file":"functions/shared/simplestRadicalFormEquivalence.mjs","a":"(\\d)/g, '\\\\sqrt$1","b":"(\\d)/, '\\\\sqrt$1"}]}

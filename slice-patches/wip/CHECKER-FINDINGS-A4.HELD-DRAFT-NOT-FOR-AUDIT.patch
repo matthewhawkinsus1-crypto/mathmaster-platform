@@ -1,0 +1,123 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/simplestRadicalFormEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/simplestRadicalFormEquivalence.mjs.json
+index a3e66c972..dc6646f47 100644
+--- a/docs/plans/switch-ledger/functions/shared/simplestRadicalFormEquivalence.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/simplestRadicalFormEquivalence.mjs.json
+@@ -10,5 +10,6 @@
+ {"key":"c1077ba3f5c9c389","at":"+737,5","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): rows 9 and 33: a whole common factor taken out over a denominator that is not 1, and a fraction in brackets in front of a root, are read as the simplified answers they are, only after the reading as before has refused them. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."},
+ {"key":"c76899cf2193a242","at":"+53,7","box":"c","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): a comment: rows 9 and 33: a whole common factor taken out over a denominator that is not 1, and a fraction in brackets in front of a root, are read as the simplified answers they are, only after the reading as before has refused them."},
+ {"key":"d3cdb592a678aaf7","at":"+719","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): rows 9 and 33: a whole common factor taken out over a denominator that is not 1, and a fraction in brackets in front of a root, are read as the simplified answers they are, only after the reading as before has refused them. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."},
++{"key":"e4c15e8ea9837d46","at":"+77,4","box":"d","what":"CHECKER-FINDINGS-A4 (docs/plans/switch-ledger/notes/checker-findings-a4.md): equivalent radical forms are graded alike: a root takes one bare digit as well as a braced group. Tests: tests/platform/radicalSingleDigitRoot.test.mjs."},
+ {"key":"f5044eccb0cef9a3","at":"+782,11","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): rows 9 and 33: a whole common factor taken out over a denominator that is not 1, and a fraction in brackets in front of a root, are read as the simplified answers they are, only after the reading as before has refused them. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/checker-findings-a4.md b/docs/plans/switch-ledger/notes/checker-findings-a4.md
+new file mode 100644
+index 000000000..16f63327b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/checker-findings-a4.md
+@@ -0,0 +1,7 @@
++# CHECKER-FINDINGS-A4: why each box
++
++Box d (a fix to live grading). `functions/shared/simplestRadicalFormEquivalence.mjs`.
++
++- **The rule enforced.** Equivalent radical forms are graded alike. A root takes the one digit after it (`\sqrt3`) as well as a group in braces (`\sqrt{3}`).
++- **One digit only.** `\sqrt32` is √3·2. √32 is `\sqrt{32}`.
++- No switch is possible: the lesson screen, the server, My Math Path and the secure tests share this one function.
+diff --git a/functions/shared/simplestRadicalFormEquivalence.mjs b/functions/shared/simplestRadicalFormEquivalence.mjs
+index 39527a8da..971c3c616 100644
+--- a/functions/shared/simplestRadicalFormEquivalence.mjs
++++ b/functions/shared/simplestRadicalFormEquivalence.mjs
+@@ -74,7 +74,10 @@ const prepare = (value) => expandLatexShorthand(value)
+   .replace(/\\(?:lvert|rvert|vert|mid)/g, '|')
+   .replace(/\\[dt]frac/g, '\\frac')
+   .replace(/\\(?:,|;|!|:|quad|qquad| )/g, '')
+-  .replace(/\s+/g, '');
++  .replace(/\s+/g, '')
++  // The maths editor saves √3 as `\sqrt3`: a root with no braces takes the one
++  // digit after it, so `\sqrt32` is √3·2 (√32 is saved as `\sqrt{32}`).
++  .replace(/\\sqrt(\[\d+\])?(\d)/g, '\\sqrt$1{$2}');
+ 
+ const tokenize = (text) => {
+   const tokens = [];
+diff --git a/tests/platform/radicalSingleDigitRoot.test.mjs b/tests/platform/radicalSingleDigitRoot.test.mjs
+new file mode 100644
+index 000000000..a1230063d
+--- /dev/null
++++ b/tests/platform/radicalSingleDigitRoot.test.mjs
+@@ -0,0 +1,77 @@
++/*
++ * EQUIVALENT RADICAL FORMS ARE GRADED ALIKE.
++ *
++ * A root takes the one digit after it, `\sqrt3`, as well as a group in braces,
++ * `\sqrt{3}`.
++ *
++ * Every answer is made up, and goes through the reader, the lesson screen, the
++ * lesson server and the server's bank grader, which must agree.
++ */
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import test from 'node:test';
++
++import { gradeMultiAnswerResponse, normalizeOrdinaryResponse } from '../../functions/shared/ordinaryResponseGrading.mjs';
++import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import { isSimplestRadicalForm, radicalFormMiss, sameSimplestRadicalForm as same } from '../../functions/shared/simplestRadicalFormEquivalence.mjs';
++import '../../functions/shared/formSpecificFieldGrading.mjs';
++
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++
++/** true or false, the same from the reader and all three graders. */
++const right = async (value, key) => {
++  const question = {
++    type: 'multiAnswer', questionId: 'made-up', prompt: 'Simplify.',
++    answerFields: [{ id: 'box', label: 'Simplified', answer: key, inputProfile: 'expression', gradingMode: 'simplestRadicalForm' }],
++  };
++  const screen = gradeMultiAnswerResponse(question, { box: value });
++  const response = JSON.parse(JSON.stringify(normalizeOrdinaryResponse({ question, answerState: { parts: screen.parts } })));
++  const server = gradeServerResponse({ question, response });
++  const bank = await mathPath.gradeResponse(
++    { fields: [{ id: 'box', expected: key, inputProfile: 'expression', equivalence: 'simplestRadicalForm' }] }, { responses: { box: value } });
++  const verdicts = [same(value, key), screen.parts[0].isCorrect === true, server.parts[0].isCorrect === true, bank.fieldResults[0].isCorrect === true];
++  assert.equal(new Set(verdicts).size, 1, `${value} for ${key}: ${verdicts}`);
++  return verdicts[0];
++};
++const bare = (value) => value.replace(/\\sqrt\{(\d)\}/g, '\\sqrt$1');
++
++test('both spellings of the root, in both orders, are the same answer', async () => {
++  for (const [first, second, over] of [
++    ['7', '2\\sqrt{3}', '11'], ['4', '\\sqrt{5}', '3'], ['\\sqrt{2}', '\\sqrt{7}', '5'], ['x', '3\\sqrt{6}', '2'], ['8', '\\sqrt{3}', ''],
++  ]) {
++    const write = (a, b) => (over ? `\\frac{${a}+${b}}{${over}}` : `${a}+${b}`);
++    const spellings = [write(first, second), write(second, first)].flatMap((value) => [value, bare(value)]);
++    assert.equal(new Set(spellings).size, 4);
++    for (const key of spellings) for (const value of spellings) assert.equal(await right(value, key), true, `${value} for ${key}`);
++  }
++});
++
++test('a minus sign, a key typed with √, and a cube root', async () => {
++  assert.equal(await right('\\frac{-\\sqrt3+5}{2}', '(5-√3)/2'), true);
++  assert.equal(await right('\\frac{5-\\sqrt3}{2}', '(5-√3)/2'), true);
++  assert.equal(await right('1+2\\sqrt[3]5', '2\\sqrt[3]{5}+1'), true);
++  assert.equal(await right('\\sqrt3x', 'x\\sqrt{3}'), true);
++});
++
++test('a wrong answer, or one with a step left, is wrong in both spellings', async () => {
++  const key = '\\frac{7+2\\sqrt{3}}{11}';
++  for (const value of [
++    '\\frac{2\\sqrt{3}-7}{11}', '\\frac{7+3\\sqrt{2}}{11}', '\\frac{2\\sqrt{3}+7}{12}', '\\frac{2+7\\sqrt{3}}{11}',
++    '\\frac{14+4\\sqrt{3}}{22}', '\\frac{\\sqrt{3}+\\sqrt{3}+7}{11}', '\\frac{\\sqrt{3}\\sqrt{4}+7}{11}',
++  ]) for (const typed of [value, bare(value)]) assert.equal(await right(typed, key), false, typed);
++  assert.equal(await right('\\sqrt8+1', '1+2\\sqrt{2}'), false);
++  assert.equal(await right('\\frac{1}{\\sqrt3}', '\\frac{\\sqrt{3}}{3}'), false);
++});
++
++test('a root with no braces takes one digit: \\sqrt32 is √3·2, never √32', async () => {
++  assert.equal(await right('1+\\sqrt32', '2\\sqrt{3}+1'), true);
++  assert.equal(await right('1+\\sqrt32', '4\\sqrt{2}+1'), false);
++  assert.equal(await right('1+\\sqrt13', '\\sqrt{13}+1'), false);
++});
++
++test('the reason given for a refusal is the same in both spellings', () => {
++  assert.equal(radicalFormMiss('\\sqrt8+1', '1+2\\sqrt{2}'), 'notSimplest');
++  assert.equal(radicalFormMiss('\\sqrt{8}+1', '1+2\\sqrt{2}'), 'notSimplest');
++  assert.equal(isSimplestRadicalForm('\\sqrt3'), true);
++  assert.equal(isSimplestRadicalForm('\\sqrt4'), false);
++});
