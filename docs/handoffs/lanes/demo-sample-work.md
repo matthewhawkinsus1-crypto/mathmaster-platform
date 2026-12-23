@@ -37,6 +37,10 @@ On the older head `e8dc866bb163`, with `HELD-DEMO-WORDS` as it was, the last two
 | The preview's own driver | exit 0 |
 | `tests/tools`, CI's plain checks and the full platform suite | running now. The runs on the older head were stopped for this one, at about 5,200 tests with no failure |
 
+**The audit's verdict on the fifteen, 10:50 UTC, in full:** "all fifteen are TAKE, DEMO-REAL-MIX (da4b916796e7) and HELD-DEMO-WORDS-ON-115ca35d2 (fed0aebc5e17) included. Every tree on 115ca35d2 matches. The preview has moved again, to 6816b351a, on main c9734b4b6: your fifteen apply there as they are and end at c57a795bc1d2. I am running the suite and CI's checks on that head, so yours on 115ca35d2 can finish as it is."
+
+So the preview now holds that `main`, and the trial merge below is history.
+
 ### For the integrator: `main` `c9734b4b6bbe` into the preview, tried in scratch only
 
 **22 files conflict, with these fifteen or without them: the same 22.** On the older head it was also 22. Sixteen are ledger, plan or workflow records and check lists. The code ones are `vite.config.js`, `src/app/student/next/StudentFrameChrome.js`, `src/components/liveChallenge/LiveChallengeStudent.jsx`, `scripts/lib/ciAreas.mjs`, and two tests, `newStudentViewSecureTest.mjs` and `teacherGuides.test.mjs`.
