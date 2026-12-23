@@ -245,7 +245,7 @@ index 000000000..5038250cc
 +]
 diff --git a/docs/plans/switch-ledger/functions/lib/studentKeptRecords.js.json b/docs/plans/switch-ledger/functions/lib/studentKeptRecords.js.json
 new file mode 100644
-index 000000000..36c53e81a
+index 000000000..ab5b7e698
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/studentKeptRecords.js.json
 @@ -0,0 +1,13 @@
@@ -253,10 +253,10 @@ index 000000000..36c53e81a
 +{"key":"12ce4e15c641e35b","at":"+19,12","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
 +{"key":"14250f534bcb2324","at":"+361,13","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
 +{"key":"3a8d5d3facc9357f","at":"+30,3","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
-+{"key":"80cd60ee8a6f0ca8","at":"+74,281","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
 +{"key":"9a7af8447ea07912","at":"+326","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
 +{"key":"9e62e7896a28cfc3","at":"+386","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
 +{"key":"b32b26839712fe5c","at":"+70","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
++{"key":"b910c8e1001e631a","at":"+74,289","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
 +{"key":"c22984d9c0e94ed5","at":"+381,2","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
 +{"key":"d2b182bd54cd54a5","at":"+59,2","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
 +{"key":"e0410884f408ddb4","at":"+8,4","box":"d","what":"Header: which records a deletion keeps, and how."},
@@ -388,10 +388,10 @@ index 000000000..89a906f22
 +]
 diff --git a/docs/plans/switch-ledger/notes/student-deletion-leftovers.md b/docs/plans/switch-ledger/notes/student-deletion-leftovers.md
 new file mode 100644
-index 000000000..60c589a1d
+index 000000000..0ca5dc267
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/student-deletion-leftovers.md
-@@ -0,0 +1,41 @@
+@@ -0,0 +1,45 @@
 +# What the student deletion left behind: why each box
 +
 +Cut on `main` `dc8f618d2`, on top of `student-purge-shared-records`. Every hunk is (d), a fix: no switch is involved, and each changes only a permanent deletion, which only the root administrator (`permanentlyDeleteStudent`) or the operator's `scripts/purge-students.mjs` runs. Both run the same stages, so each fix is made once.
@@ -429,6 +429,10 @@ index 000000000..60c589a1d
 +- the same suite, "a dry run writes nothing and says what a deletion would do": the audit log is no longer left out of the comparison. More is asserted.
 +- the same suite, "a student is reported done only once fully done" and "the actor is recorded in each audit entry as given": they look for the deletion's own entry by its action too, because the student's other entries now carry the receipt as well. The same is asserted.
 +- `tests/platform/liveChallengeRewards.test.mjs`, "removing a student from award jobs commits in batches below the write limit" is now "… stays below the write limit however many there are: one job, one transaction". Before: 460 jobs in 2 batches. After: 460 jobs, each written in the transaction that read it, none wider than one write. It is a different way to stay below the same limit, and a second test holds what it is for: an award added meanwhile is kept.
++  - *Why one transaction for each job.* On `main` the jobs are read by a query and written later, up to 450 in one batch, from what the query saw. A game that adds or pays an award in between loses it: the batch writes the older list over it, and that award may be a student's who stays. A transaction reads the job again as it writes it.
++  - *The limit is still held.* The test counts the writes of every transaction and requires the widest to be 1, for all 460 jobs. A batch is refused by the test's database.
++  - *A stop part way* leaves each job either done or untouched, never half of one. The jobs not reached still name the student, and the student's roster row, which goes last, is still there; so a second run finds those jobs by the same query and finishes them. A job already done no longer names the student and is not touched again. On `main` a stop left whole batches undone in the same way.
++  - *What it costs in time* is measured with the speed patch (`student-purge-speed.md`), which does several jobs at once.
 +- `tests/platform/studentPurge.test.mjs`, "--verify reads only": one more line of information is expected.
 +- `tests/integration/studentPurge`: the helper that reads the lines of `--verify` knows the word REVIEW. No expectation changes.
 +
@@ -919,7 +923,7 @@ index 000000000..1c63332d6
 +
 +module.exports = { newSharedRecords };
 diff --git a/functions/lib/studentKeptRecords.js b/functions/lib/studentKeptRecords.js
-index 5559a2453..5e4acf508 100644
+index 5559a2453..c8725bcb8 100644
 --- a/functions/lib/studentKeptRecords.js
 +++ b/functions/lib/studentKeptRecords.js
 @@ -5,8 +5,10 @@
@@ -972,7 +976,7 @@ index 5559a2453..5e4acf508 100644
    const id = String(studentId);
    const byStudentId = (name) => db.collection(name).where("studentId", "==", id).get();
    const [contacts, messages, incidents, mergesKept, mergesRetired, auditByTarget, auditByAssignment, auditByMerge] = await Promise.all([
-@@ -46,28 +59,318 @@ async function findKeptRecords(db, studentId) {
+@@ -46,28 +59,326 @@ async function findKeptRecords(db, studentId) {
      db.collection(KEPT.adminAuditLog).where("target", ">=", `${id}__`).where("target", "<", `${id}__`).get(),
      db.collection(KEPT.adminAuditLog).where("details.retireStudentId", "==", id).get(),
    ]);
@@ -1143,21 +1147,26 @@ index 5559a2453..5e4acf508 100644
 +  [row.firstName, row.lastName].filter(Boolean).join(" "), ...PERSONAL_FIELDS.map((field) => row[field]),
 +].map((value) => String(value ?? "").trim()).filter((value) => value.length > 1))].sort((a, b) => b.length - a.length);
 +
-+/** The details of an entry about one student, without who they are; the very same value when they say nothing of it. */
-+function withoutTheirPerson(value, personal, placeholder) {
++/**
++ * The details of an entry about one student, without who they are; the very same value when they say nothing of it.
++ * `field`: the field it is under. An id in a field of student ids is not looked at: theirs is out already
++ * (withoutTheStudent), and one that is left is somebody else's, though it may be the same as this student's number.
++ */
++function withoutTheirPerson(value, personal, placeholder, field = "") {
 +  if (typeof value === "string") {
++    if (holdsStudentIds(field)) return value;
 +    return personal.reduce((text, said) => (text.includes(said)
 +      ? text.replace(new RegExp(`(?<![\\p{L}\\p{N}])${escaped(said)}(?![\\p{L}\\p{N}])`, "gu"), () => placeholder) : text), value);
 +  }
 +  if (Array.isArray(value)) {
-+    const next = value.map((entry) => withoutTheirPerson(entry, personal, placeholder));
++    const next = value.map((entry) => withoutTheirPerson(entry, personal, placeholder, field));
 +    return next.some((entry, index) => entry !== value[index]) ? next : value;
 +  }
 +  if (!isMap(value)) return value;
-+  const next = Object.fromEntries(Object.entries(value).map(([field, entry]) => [
-+    field, PERSONAL_FIELDS.includes(field) && entry ? placeholder : withoutTheirPerson(entry, personal, placeholder),
++  const next = Object.fromEntries(Object.entries(value).map(([key, entry]) => [
++    key, PERSONAL_FIELDS.includes(key) && entry ? placeholder : withoutTheirPerson(entry, personal, placeholder, key),
 +  ]));
-+  return Object.keys(value).some((field) => next[field] !== value[field]) ? next : value;
++  return Object.keys(value).some((key) => next[key] !== value[key]) ? next : value;
 +}
 +
 +/** Who did it, what, and when: never the student, though an administrator's address may hold the same word as an id. */
@@ -1226,6 +1235,8 @@ index 5559a2453..5e4acf508 100644
 +
 +/** What a merge record says of the kept account's district number (`districtId` is a number here, not a district). */
 +const MERGE_NUMBERS = Object.freeze(["districtId", "previousKeepSisStudentId"]);
++/** Who combined them and when, and what the snapshot says of the retired account: never the kept student, though a teacher's address may hold their name. */
++const MERGE_LEFT_AS_IT_IS = Object.freeze(["createdBy", "createdByUid", "mergedBy", "mergeId", "planDigest", "undoSteps", "retireFieldsBefore"]);
 +/** What the snapshot holds of the kept account as it was: its work, its number and its name. */
 +const KEPT_ACCOUNT_BEFORE = Object.freeze({ keepRootBefore: [], keepDocsBefore: [], keepFieldsBefore: {} });
 +/**
@@ -1236,11 +1247,12 @@ index 5559a2453..5e4acf508 100644
 +function mergeWithout(data, student) {
 +  const kept = [data.keepStudentId, data.keepId].includes(student.id);
 +  return Object.fromEntries(Object.entries(data).map(([field, value]) => {
++    if (MERGE_LEFT_AS_IT_IS.includes(field)) return [field, value];
 +    if (["keepId", "retireId"].includes(field)) return [field, value === student.id ? student.placeholder : value];
 +    if (kept && MERGE_NUMBERS.includes(field)) return [field, value ? student.placeholder : value];
 +    if (kept && Object.hasOwn(KEPT_ACCOUNT_BEFORE, field)) return [field, KEPT_ACCOUNT_BEFORE[field]];
 +    const without = withoutTheStudent(value, { ...student, everyText: kept }, field);
-+    return [field, kept ? withoutTheirPerson(without, student.personal, student.placeholder) : without];
++    return [field, kept ? withoutTheirPerson(without, student.personal, student.placeholder, field) : without];
 +  }));
 +}
 +/** One merge record and its snapshot, whose text is cut into parts anywhere: joined, changed, and cut again, in one transaction. */
@@ -1298,7 +1310,7 @@ index 5559a2453..5e4acf508 100644
    for (const name of [KEPT.parentContactLogs, KEPT.familyMessages, KEPT.disciplineIncidents, KEPT.studentAccountMerges]) {
      for (const document of found[name]) {
        // eslint-disable-next-line no-await-in-loop
-@@ -75,12 +378,13 @@ async function deleteKeptRecords({ db, studentId, receipt, deleted = {} }) {
+@@ -75,12 +386,13 @@ async function deleteKeptRecords({ db, studentId, receipt, deleted = {} }) {
      }
      if (found[name].length) deleted[`kept.${name}`] = found[name].length;
    }
@@ -3338,7 +3350,7 @@ index 000000000..1bc67dfb6
 +    : ` ${count} entries in the administrators' log are about something else and still have "${studentId}" in them. They were left alone, because it may be an ordinary word there.`;
 +};
 diff --git a/tests/integration/studentDeletion/studentDeletion.test.mjs b/tests/integration/studentDeletion/studentDeletion.test.mjs
-index bc6e9d35d..8161aec09 100644
+index bc6e9d35d..790649c30 100644
 --- a/tests/integration/studentDeletion/studentDeletion.test.mjs
 +++ b/tests/integration/studentDeletion/studentDeletion.test.mjs
 @@ -29,6 +29,8 @@ import { createRequire } from 'node:module';
@@ -4062,21 +4074,21 @@ index bc6e9d35d..8161aec09 100644
 +test('an audit entry about two accounts combined loses only the one that is deleted, the kept records deleted or not; a corrected district number goes from the log', async () => {
 +  const combined = {
 +    action: 'student_accounts_combined', actorEmail: 'zz.admin@example.test', target: 'zz-stays-1',
-+    details: { retireStudentId: 'zz-old-9', mergeId: 'zz-merge', sisStudentId: '990077319', previousSisStudentId: '880011', nameCarried: false, copiedAssignments: ['zz-lesson'] },
++    details: { retireStudentId: 'zz-old-9', mergeId: 'zz-merge', sisStudentId: 'zz-old-9', previousSisStudentId: '880011', nameCarried: false, copiedAssignments: ['zz-lesson'] },
 +  };
 +  const corrected = {
 +    action: 'sis_student_id_set', actorEmail: 'zz.admin@example.test', target: 'zz-old-9',
 +    details: { previous: { sisStudentId: '770022', exportId: '770022' }, next: { sisStudentId: '990077319' }, classId: 'zz-class-shared' },
 +  };
-+  // The retired account's id is the staying one's number, as ids often are, and the snapshot's text is cut in the middle of it.
++  // The retired account's id is the other one's number, as ids often are, and the snapshot's text is cut in the middle of it.
 +  const snapshot = {
 +    format: 1, keepId: 'zz-stays-1', retireId: 'zz-old-9', districtId: 'zz-old-9', keepRootBefore: [{ path: ['grades', 'zz-lesson'], value: 70 }], keepDocsBefore: [{ id: 'zz-stays-1__zz-lesson', data: { studentId: 'zz-stays-1', at: { $type: 'timestamp', seconds: 1, nanoseconds: 0 } } }],
-+    keepFieldsBefore: { sisStudentId: { value: 'zz-old-9' }, firstName: { absent: true } }, retireFieldsBefore: { classId: { value: 'zz-class-shared' }, status: { value: 'active' } },
++    keepFieldsBefore: { sisStudentId: { value: 'zz-old-9' }, firstName: { absent: true } }, retireFieldsBefore: { assignedTeacherEmail: { value: 'maria@example.test' }, classId: { value: 'zz-class-shared' }, status: { value: 'active' } },
 +  };
 +  const whole = JSON.stringify(snapshot);
 +  const cut = whole.indexOf('zz-old-9') + 4;
 +  const mergeRecord = {
-+    'studentAccountMerges/zz-merge': { keepStudentId: 'zz-stays-1', retireStudentId: 'zz-old-9', districtId: 'zz-old-9', previousKeepSisStudentId: 'zz-old-9', nameCarried: { fromStudentId: 'zz-old-9', firstName: 'Made', lastName: 'Up' }, assignments: [{ assignmentId: 'zz-lesson', winner: 'retire' }], partCount: 2 },
++    'studentAccountMerges/zz-merge': { keepStudentId: 'zz-stays-1', retireStudentId: 'zz-old-9', districtId: 'zz-old-9', previousKeepSisStudentId: 'zz-old-9', nameCarried: { fromStudentId: 'zz-old-9', firstName: 'maria', lastName: 'Up' }, mergedBy: 'maria@example.test', createdBy: 'maria@example.test', assignments: [{ assignmentId: 'zz-lesson', winner: 'retire' }], partCount: 2 },
 +    'studentAccountMerges/zz-merge/parts/0': { index: 0, text: whole.slice(0, cut) },
 +    'studentAccountMerges/zz-merge/parts/1': { index: 1, text: whole.slice(cut) },
 +  };
@@ -4089,7 +4101,7 @@ index bc6e9d35d..8161aec09 100644
 +    return parts.length ? JSON.parse(parts.map((part) => part.text).join('')) : null;
 +  };
 +  const deletion = async (studentId, deleteKeptRecords) => {
-+    await seedStudents(['zz-old-9', 'zz-stays-1'], { 'zz-old-9': { mergedInto: 'zz-stays-1', sisStudentId: '' }, 'zz-stays-1': { sisStudentId: '990077319' } });
++    await seedStudents(['zz-old-9', 'zz-stays-1'], { 'zz-old-9': { mergedInto: 'zz-stays-1', sisStudentId: '' }, 'zz-stays-1': { sisStudentId: 'zz-old-9', firstName: 'maria', lastName: 'Up' } });
 +    await db.doc('adminAuditLog/zz-combined').set(combined);
 +    await db.doc('adminAuditLog/zz-corrected').set(corrected);
 +    for (const [place, data] of Object.entries(mergeRecord)) await db.doc(place).set(data);
