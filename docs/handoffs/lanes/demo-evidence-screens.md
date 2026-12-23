@@ -35,8 +35,9 @@ Five new ones, one for each fault the second walk found that is in a file I may 
 
 **Where they meet other patches**
 - `MASTERY-MATRIX-SAYS-WEIGHTED`, `TEKS-COUNTS-SUBMITTED-WORK` and `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` all add `docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json`. So do other lanes'. The later ones join the lists.
-- `CASE-REVIEW-NOT-OPEN-YET` and `CASE-REVIEW-UNFINISHED-COUNT` both add the ledger file of `CaseAttentionTab.jsx`. The later one joins the lists.
-- `ACTION-CENTER-GRADE-EXPORT-NAME` is beside the teacher data lane's five Action Center patches. None of them changes these words. I did not try them together.
+- **`CASE-REVIEW-NOT-OPEN-YET`** with `CASE-REVIEW-UNFINISHED-COUNT` and the accessibility fixes lane's `05-A11Y-R-EARLIER-RECORDS`: tried in five orders on the two files they share, the same result each time. No re-cut. Their ledger lists are joined by hand.
+- **`ACTION-CENTER-GRADE-EXPORT-NAME`** with the Action Center stack: it applies after `ACTION-CENTER-TABLE`, `-EMPTY-WORDS`, `-STILL-CHECKING` and row 167's `ACTION-CENTER-PHONE-ROWS`, and before them. `-NAMES-THE-LESSON` and `-WORDS` wait for their own lane's re-cut after that stack, so I could not try them on top; neither changes "Grade Transfer". No re-cut.
+- **One line must follow it, and it is not mine:** row 167's new check, `tests/browser/teacherWorkflow/actionCenterPhoneRows.mjs:119`, presses the button named "Open Grade Transfer". With both landed it finds none and goes red. If that line looks for `/^Open Grade (Transfer|Export)/`, either can land first.
 
 **Not cut, and why**
 
@@ -554,6 +555,7 @@ No test suite, lint, build of `main`, emulator or first-load measure: no product
 
 ## Verdicts and rulings received
 
+- **23 December 2026, 06:32 UTC, the lanes lead:** try the Action Center name and the case review line against the stacks already in flight. `CLASS-PAGE-COUNTS-ALL-SUPPORTS` is held as cut; the lead asks the integrator for the file by name.
 - **23 December 2026, 06:28 UTC, the lanes lead, with audit two's verdicts:** `CASE-REVIEW-UNFINISHED-COUNT` TAKE; `RECEIVED-COUNTS-QUESTIONS` TAKE WITH CHANGES, one, cut again first.
 - **23 December 2026, 06:22 UTC, the lanes lead:** check the seven on `main` `2e9ff54b9927`; then one held patch for each fault of the second walk in a file I may touch, the class page's count first. The rig's mode for the preview's own build waits for its audit.
 - **23 December 2026, 06:03 UTC, the lanes lead, build rule:** a row that rests on the made-up school's data stands only if it was seen on the preview's own build. Mark which build each was seen on.
