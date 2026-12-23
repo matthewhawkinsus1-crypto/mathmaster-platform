@@ -30,7 +30,7 @@ The full run and the joined checks are in the table of batch ten: that tree hold
 
 **Tested in today's teacher view only.** The "after" pictures were taken with batches seven to eleven together, so they also show "Ctrl K" from batch ten.
 
-**`BELL-TIMES-FOLLOW-THE-DAY` is a second cut:** in the first, now void, "Clear Today Override" left the times on the other day. They now go back to the day the week's pattern gives. On a day with no pattern, a Friday, they stay where they are.
+**`BELL-TIMES-FOLLOW-THE-DAY` is a second cut:** in the first, now void, "Clear Today Override" left the times on the other day. They now go back to the day the week's pattern gives. On a day with no A or B day, such as a Saturday, they stay where they are.
 
 **The row for it:** the row says the page opens on A Day on a B Day. That did not happen here. What did: after "Use B Day Today" the times stayed on A Day.
 
@@ -94,10 +94,10 @@ Six patches on main `2e9ff54b9927`. No new sentences: "Ctrl K" is what the new t
 
 | Check, on batches seven to eleven together, on main `2e9ff54b9927` (tree `43d47ba90ebd`) | Result |
 | --- | --- |
-| Platform tests | Running |
+| Platform tests | 22,206 run, 22,204 passed, 0 failed, 2 skipped |
 | Lint, build, switch ledger | Clean; built; exit 0 |
 | Browser checks | Each patch's own passes, failed on the old code, and failed on a planted fault |
-| Shared walks (forced colors, large text, teacher screens, accessibility) | Running on batches seven to ten, before the second cut below. Forced colors: exit 0. Batch eleven's are owed |
+| Shared walks (forced colors, large text, teacher screens, accessibility) | Running on this tree. Large text on student screens (batches seven to ten): exit 0 |
 
 This tree holds the second cuts of `CLOSED-RECOVERY-NOT-READY`, `ATTENDANCE-KEEPS-PLACE` and `BELL-TIMES-FOLLOW-THE-DAY`.
 
@@ -179,7 +179,7 @@ Six patches on main `2e9ff54b9927`. No new words: two sentences are said less of
 | Platform tests | 22,194 run, 22,192 passed, 0 failed, 2 skipped |
 | Lint, build, switch ledger | Clean; built; exit 0 |
 | Browser checks | Each patch's own passes and failed on the old code. Each but `TEAMS-TAB-WITHOUT-CLASSES` also failed on a planted fault |
-| Shared walks (forced colors, large text, teacher screens, accessibility) | Running, with batch ten added. Forced colors: exit 0 |
+| Shared walks (forced colors, large text, teacher screens, accessibility) | In the table of batch ten, on a tree that holds these too |
 
 **First load:** 0 bytes on sign-in, student home and teacher home, each patch and all six together.
 
@@ -244,7 +244,7 @@ Four patches on main `2e9ff54b9927`. Every word in them is already in the produc
 | Platform tests | 22,194 run, 22,192 passed, 0 failed, 2 skipped |
 | Lint, build, switch ledger | Clean; built; exit 0 |
 | Browser checks | Each patch's own passes and failed on the old code. Each but `TEAMS-TAB-WITHOUT-CLASSES` also failed on a planted fault |
-| Shared walks (forced colors, large text, teacher screens, accessibility) | Running, with batch ten added. Forced colors: exit 0 |
+| Shared walks (forced colors, large text, teacher screens, accessibility) | In the table of batch ten, on a tree that holds these too |
 
 | First load, bytes as written | Student home | Teacher home |
 | --- | --- | --- |
@@ -302,7 +302,7 @@ Three patches. The first two are on main `e9327740c` and also apply on `2e9ff54b
 | `TEAMS-TAB-WITHOUT-CLASSES` | `4647690e33571f226b542b34217c7f7be15ddd7f2bf26012ca612d9ed4eaf6ea` | `37066a93d6c48fb15b2c61eb3a3c116110c64bba` |
 | `CLOSED-RECOVERY-NOT-READY` | `04d653f0c27a4f13872fec8ae02c92a5d79c2b118dfffd86156cd46f9af8833d` | `8e6578b9dc1dceb0b23373176f43649260239ee7` |
 
-Checked together with batches eight and nine; the numbers are there. That run holds the first cut of `CLOSED-RECOVERY-NOT-READY`. The second cut has passed its browser check, a planted fault and the 217 tests that read its files; its full run comes with batch ten.
+Checked together with batches eight and nine; the numbers are there. That run holds the first cut of `CLOSED-RECOVERY-NOT-READY`. The second cut has passed its browser check, a planted fault and the 217 tests that read its files; its full run, with batches ten and eleven, is clean too.
 
 A fourth, `POINTS-NAME-THE-STUDENT`, was dropped: the grades 6 to 8 tools lane has a fuller fix, already audited.
 
