@@ -4,11 +4,14 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| ASVAB-FIVE-ON-MAIN `4bef3a5c0e7a…` | **CONFIRMED**; the owner's yes as for the five |
+| Look-back at edited checks, part 1 | **Two weaker checks found**, in ANSWER-BOX-EMPTY-UNDER-EXAMPLE and COMBINED-NINETEEN. Those two are now TAKE WITH CHANGES |
 | COMBINED-NINETEEN, re-cut `a5dd4c57e5d8…`, and ONE-SUBMIT-IN-WORK-VIEW, re-cut `e16dd83925d3…` | **TAKE WITH CHANGES** (one, tried: the mark moves along its line in two files, or two `tests/tools` tests go red in CI), once the owner says yes |
 | STAAR-TASK-CARD-PINNED, re-cut `3cbf63317788…`, and POINT-CARD-SAYS-X-ONCE, re-cut `2ae343eab437…` | **CONFIRMED: TAKE**, each, once the owner says yes |
 | LETTER-ALONE-FINISHES `c78b921aa4dd…` (and the words after it `8ca1e400c053…`) | **NOT YET.** Three `tests/tools` tests go red in CI. My earlier TAKE missed them |
 | COMBINED-NINETEEN, first cut `39db6ce5765e…`, and ONE-SUBMIT-IN-WORK-VIEW, first cut `40f4b45a279f…` | TAKE WITH CHANGES (one); replaced by the re-cuts |
-| ANSWER-BOX-EMPTY-UNDER-EXAMPLE `405cbffd3c91…`, CORRECT-KEEPS-THE-WORK `2b894445c360…`, STAAR-TASK-CARD-PINNED `51d82a0b9d87…`, MAPPING-CIRCLES-IN-THE-OVAL `c30bea02705f…`, REGRESSION-TABLE-DRAWN `5a57a842ab4b…`, CALCULATOR-POINT-HINT `89da455a3fc4…`, POINT-CARD-SAYS-X-ONCE `292995bed9ba…`, LOADING-THE-TOOL `62c422071892…`, BUILDER-OPENS-EMPTY `70435f03cc42…`, MATH-SAMPLE-PALE-IN-DARK `446db9f26801…` | **TAKE**, each, once the owner says yes |
+| ANSWER-BOX-EMPTY-UNDER-EXAMPLE `405cbffd3c91…` | **TAKE WITH CHANGES** (one check made as strict as main's, tried), once the owner says yes. Was TAKE |
+| CORRECT-KEEPS-THE-WORK `2b894445c360…`, STAAR-TASK-CARD-PINNED `51d82a0b9d87…`, MAPPING-CIRCLES-IN-THE-OVAL `c30bea02705f…`, REGRESSION-TABLE-DRAWN `5a57a842ab4b…`, CALCULATOR-POINT-HINT `89da455a3fc4…`, POINT-CARD-SAYS-X-ONCE `292995bed9ba…`, LOADING-THE-TOOL `62c422071892…`, BUILDER-OPENS-EMPTY `70435f03cc42…`, MATH-SAMPLE-PALE-IN-DARK `446db9f26801…` | **TAKE**, each, once the owner says yes |
 | RECEIVED-COUNTS-QUESTIONS, re-cut `159c0c5172f4…` | **CONFIRMED: TAKE**, once the owner says yes |
 | The same patch, first cut `37a522df6aae…` | TAKE WITH CHANGES (one); replaced by the re-cut |
 | CASE-REVIEW-UNFINISHED-COUNT `96bd1c59a34c…` | **TAKE**, once the owner says yes |
@@ -73,6 +76,54 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## Edited checks, the look-back, part 1
+
+The lanes lead's rule of 09:21 UTC on 23 December: an existing check may change its expectation only if the new one is at least as strict, and the audit breaks it by itself. For each patch below I ran the earlier copy of each edited check against the patched app, then broke the edited check alone.
+
+### Two are weaker, and I had passed both
+
+**1. `tests/browser/studentAccessibleNames.mjs`, in ANSWER-BOX-EMPTY-UNDER-EXAMPLE `405cbffd3c91…` and so in COMBINED-NINETEEN.** Three expectations, first, emptied and cleared: an empty box "describes nothing" became "describes whatever line is tied to it". Main's own copy: exit 1, 24 red, all at those three places; the other 94 pass. The edited copy catches a line that is not heard (24 red). It does not catch a wrong line: I made the line above every box say "The answer is ...", and it passed all 118. Main's copy goes red on any description of an empty box.
+
+*Change:* in each of the three checks, `X.description === X.line` becomes `X.description === X.line && /^$|For example /.test(X.line)`, with X as `first`, `emptied` and `cleared`. Tried: 118 pass on the patched app; with that fault, 24 red.
+
+**2. `comparisonInView` in `assignmentChromeJourneys.mjs`, in COMBINED-NINETEEN only.** COMBINED-SEVEN's check asked that the comparison's Submit can be reached in Work View. The new one asks that a point 20 px inside the comparison can be, wherever the comparison is. With the comparison pushed 480 px down its column, the old check fails and the new one passes.
+
+*Change:* in that check, before the return, add `const column = document.querySelector('.mm-sequence-compare').parentElement.getBoundingClientRect();` and return `Boolean(hit?.closest('.mm-sequence-compare')) && Math.abs(box.top - column.top) <= 4`. Tried: passes on the patched app; red at 60 px and at 480 px, so it is stricter than the old one, which passed at 330 px.
+
+No product fault was found behind either. `answerExampleHeard.test.mjs` and `emptyAnswerBox` also ask for the words "For example", so fault 1 should not have got through the whole patch; I did not run them against it.
+
+### As strict as before
+
+| Patch | Edited check | Earlier copy on the patched app | The edited check, broken alone |
+| --- | --- | --- | --- |
+| Row 13 `405cbffd3c91…` | `accessibilityCertification.mjs`, the scene's question | exit 1, at that scene only, both sizes | pale sample: red on both sizes |
+| | `accessibilityCertificationContract` | 1 red | old question named: red |
+| | `algebra1Module3InequalityLessons` | 4 red, one per lesson | example lost: 4 red |
+| | `answerPlaceholderFits` | 3 red | sample back in the box: 3 red; example lost: 3; plain words lost: 1 |
+| | `inequalityExample` | 1 red | sample back: red |
+| | `graphWorkspacePresentation` | 1 red | sample back: red |
+| | `mathFieldDescription` | 1 red | line said over the content: red |
+| CALCULATOR-POINT-HINT `89da455a3fc4…` | `graphingCalculatorPoints`, `graphingCalculatorSolutionHints` | 1 red each | other words: red each |
+| POINT-CARD-SAYS-X-ONCE `2ae343eab437…` | `statedTaskX` | 1 red | x shown where nothing holds it: red |
+| ONE-SUBMIT `e16dd83925d3…` | `questionEngineUniversalWorkView` | 1 red | nothing handed on: red |
+| | `systemsWorkspace3x3Mode` | 1 red | inner step given a Submit: red |
+| LOADING-THE-TOOL `62c422071892…` | `workViewMatrixFindings` | 1 red | words changed: red |
+| | `phoneOpenerLane` (a reason's words only) | passes | nothing to break |
+| WHOLE-BANK-CHECKER `236c7528e8dd…` | `operatorToolsOneOpener`, a list of named tools from 15 to 20 | 1 red | an unlisted tool: red; a listed tool that is not there: red |
+| CCMR re-cut `73f6db796908…` | `ccmrReadiness`, the sentence | 1 red | sentence turned round: red |
+| WORKSHEET-2 `13b236a05448…` | `currentContentExport`, `reducedWorkloadTeacherSurfaces`, `teacherAssignmentWorksheetExport`: the function's name only | 2, 1 and 3 red | a section lost: 2, 1 and 3 red |
+| | `questionEditorPreflightFindings` | 2 red | a third starter: red; the worker answers nothing: red |
+
+`attemptResultsInWorkArea`, `enterContract` and `submitAndFinish`, and WORKSHEET-3's `worksheetPrintsNoAnswer`, only gain checks: their earlier copies pass. RECEIVED-COUNTS, CASE-REVIEW, WEEKLY-PATH-PRACTICE-EXISTS, WORKSHEET-1, QUESTION-BENCH, HONORS-MIX and ASVAB edit no existing check. TEST-SCRATCHPAD adds a scenario to a test page and changes none.
+
+**Still to do, part 2:** the eight browser drivers in LOADING-THE-TOOL that wait for the loading line (I read the change, one phrase for another, and have not broken each), LETTER-ALONE, solver-support, and the older verdicts below.
+
+## ASVAB-FIVE-ON-MAIN: CONFIRMED
+
+**Covers:** `claude/lane-whole-bank-checker` at `ce88b3048`, `slice-patches/ASVAB-FIVE-ON-MAIN.patch`, sha256 `4bef3a5c0e7aa3473e3b9e4983829cf3374646259039130224d13a0494aeb96c`, on main `2e9ff54b9927`. My tree is the lane's: `ab9803b315bebed349bffa85953c81d56d99159d`.
+
+I applied the five ASVAB patches I took, one after another, and compared. The questions, scripts and tests are the same, byte for byte; only the switch-ledger record differs, and every line of it says box (d), a fix, as before. The ledger exits 0. The five's own tests and all of `tests/tools`: 2,035 pass. It edits no existing check. It still waits for the owner's yes, as the five do.
 
 ## A folder of tests I had not been running, and what it changes
 
