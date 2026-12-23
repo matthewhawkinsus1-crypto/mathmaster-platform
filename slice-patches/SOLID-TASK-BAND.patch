@@ -1,0 +1,101 @@
+From 8bd1d833b3fc565e5a8de35e8d8eb333840b87a3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 11:01:44 +0000
+Subject: [PATCH 1/2] A lesson: nothing shows through the band beside the fixed
+ task
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/student-screens-solid-task-band.md          | 11 +++++++++++
+ src/theme/tokens.css                                  |  8 ++++----
+ .../teacherWorkflow/assignmentChromeJourneys.mjs      |  4 ++++
+ 3 files changed, 19 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-solid-task-band.md
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-solid-task-band.md b/docs/plans/switch-ledger/notes/student-screens-solid-task-band.md
+new file mode 100644
+index 000000000..d50a7ed01
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-solid-task-band.md
+@@ -0,0 +1,11 @@
++# A lesson: nothing shows through the band beside the fixed task (lane: polish student screens, second walk)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++
++**Where:** a lesson on a laptop, once the student scrolls.
++
++**Today:** the words that go under the fixed task card can still be made out, faintly, in the grey band on each side of it. **Proposed:** the band is solid. Its colours, and the soft edge at its foot, stay.
++
++**What does not change:** phones, where the task is in its own card.
++
++Held by `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs` (`ONLY=room`).
+diff --git a/src/theme/tokens.css b/src/theme/tokens.css
+index 9d17e04c0..5f31651e7 100644
+--- a/src/theme/tokens.css
++++ b/src/theme/tokens.css
+@@ -59,8 +59,8 @@
+   --mm-surface-frosted: rgba(255, 255, 255, 0.97);
+   --mm-surface-glass: rgba(255, 255, 255, 0.8);
+   /* The fade under the student's sticky task card (App.css). */
+-  --mm-sticky-fade-strong: rgba(240, 242, 245, 0.98);
+-  --mm-sticky-fade: rgba(240, 242, 245, 0.94);
++  --mm-sticky-fade-strong: rgba(240, 242, 245, 1);
++  --mm-sticky-fade: rgba(240, 242, 245, 1);
+   --mm-sticky-fade-clear: rgba(240, 242, 245, 0);
+   --mm-scrim: rgba(32, 33, 36, 0.45);
+ 
+@@ -151,8 +151,8 @@
+     --mm-surface-tint: #182030;
+     --mm-surface-frosted: rgba(27, 30, 37, 0.96);
+     --mm-surface-glass: rgba(17, 19, 24, 0.55);
+-    --mm-sticky-fade-strong: rgba(17, 19, 24, 0.98);
+-    --mm-sticky-fade: rgba(17, 19, 24, 0.94);
++    --mm-sticky-fade-strong: rgba(17, 19, 24, 1);
++    --mm-sticky-fade: rgba(17, 19, 24, 1);
+     --mm-sticky-fade-clear: rgba(17, 19, 24, 0);
+     --mm-scrim: rgba(0, 0, 0, 0.6);
+ 
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index 1996c4fa9..6d26fdf8f 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -146,6 +146,10 @@ if (wanted('room')) {
+       };
+     });
+     check(nav.compact, `${device.name}: the navigator opens as one compact row`);
++    if (device === CHROMEBOOK) {
++      const band = await page.locator('.mathmaster-desktop-question-anchor').first().evaluate((anchor) => getComputedStyle(anchor).backgroundImage);
++      check(/^linear-gradient\((?:to bottom, |180deg, )?rgb\([^)]*\) 0%, rgb\([^)]*\) 82%/.test(band), `${device.name}: what scrolls under the task card does not show through its band`, band);
++    }
+     check(!/if submitted now|on-time access|personalized versions/i.test(nav.text), `${device.name}: no grade projection or program words in the navigator`, nav.text.slice(0, 120));
+     if (device === PHONE) {
+       check(nav.height <= 64, `${device.name}: the navigator is one row`, `${Math.round(nav.height)}px (179px before)`);
+-- 
+2.43.0
+
+
+From 676c5c67118f11861576187a701821c6be1f60b9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 11:01:45 +0000
+Subject: [PATCH 2/2] Ledger: A lesson: nothing shows through the band beside
+ the fixed task, box a
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ docs/plans/switch-ledger/src/theme/tokens.css.json | 4 ++++
+ 1 file changed, 4 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/theme/tokens.css.json
+
+diff --git a/docs/plans/switch-ledger/src/theme/tokens.css.json b/docs/plans/switch-ledger/src/theme/tokens.css.json
+new file mode 100644
+index 000000000..e3e63534c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/theme/tokens.css.json
+@@ -0,0 +1,4 @@
++[
++{"key":"1f0d582d4c3d03ab","at":"+154,2","box":"a","what":"The band beside the fixed task is solid (held, waits for the owner's yes) (notes/student-screens-solid-task-band.md)"},
++{"key":"930ca5fbe129cfac","at":"+62,2","box":"a","what":"The band beside the fixed task is solid (held, waits for the owner's yes) (notes/student-screens-solid-task-band.md)"}
++]
+-- 
+2.43.0
+

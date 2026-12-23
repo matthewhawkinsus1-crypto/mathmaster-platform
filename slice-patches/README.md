@@ -1,6 +1,6 @@
 # Question screen polish: seven patches, audited
 
-**Browser results and pictures on this page were drawn in Inter, not in CI's font, so those that measure layout are not counted until run again (the status page says which). The exceptions are the tables that say "in CI's fonts", in "Eleven more, for audit".**
+**Browser results and pictures on this page were drawn in Inter, not in CI's font, so those that measure layout are not counted until run again (the status page says which). The exceptions are the tables that say "in CI's fonts", in "Eleven more, for audit" and "Four held patches, for audit".**
 
 **Audit three: TAKE for all seven, each once the owner says yes to how it looks.** `COMBINED-SEVEN` is the one to land.
 
@@ -233,14 +233,44 @@ The counts with a patch are from the combined tree in CI's fonts, `ONE-SUBMIT-IN
 
 ![In dark mode the sample in an empty math box is paler than an answer.](pictures/math-sample-pale-in-dark.jpg)
 
-## Two held patches: STAAR view's colour choices
+## Four held patches, for audit: STAAR colours, the step solver's keyboard, the task band
 
-**Held, each for the owner's own yes. Not for audit yet:** the test folders, CI's browser jobs and the first-load count are still to run. Base: main `c9734b4b6bbe`. The second goes on top of the first; the first can land by itself. On each of these cuts, `switchLedger.test.mjs`, `staarShell.test.mjs` and `audit:theme-colors` exit 0. **For whoever merges them, two routes:**
+**Held, each for the owner's own yes.** What ran, on main `716113f5d045`, in CI's fonts, with every outside request blocked and none attempted:
+
+| Check | Result |
+| --- | --- |
+| All four and the join together, tree `ef56a1edcda0`: `tests/platform` | 22,462 run: 22,460 pass, 0 fail, 2 skipped |
+| The same tree: `tests/tools`; the other 20 steps of CI's "Tool tests, audits, builds and lint" job; the ledger script | 2,031 pass; exit 0, each; exit 0 |
+| `switchLedger.test.mjs`, on the STAAR pair with its join, on the step solver, on the task band | Exit 0, each |
+| First load by content | STAAR and step solver: 0 bytes, no file. Task band: 1 byte less on sign-in, student Home and teacher Home (the shared stylesheet) |
+| Server functions, rules, stored values | None change |
+
+**Not run on any of them:** CI's browser jobs; the test folders on each alone.
+
+### The step solver keeps the keyboard's place, and the solid task band
+
+Both are cut on main `716113f5d045`.
+
+| Patch | What changes for a student | sha256 | Tree |
+| --- | --- | --- | --- |
+| `STEP-SOLVER-KEEPS-THE-KEYBOARD` | After a move that leaves terms to cancel, the cursor goes to the equation, and the next Tab is on a term. On main it falls to the page. Nothing is drawn differently but the focus ring | `c87a643fd2f5d488e96b7ffbc454b8a19cc6ca29fe1d954813ff07772faedde6` | `7515e95e2279321415cab3d21d1855e2a3c0c4f3` |
+| `SOLID-TASK-BAND` | In a lesson on a laptop, scrolled, no words show faintly through the grey band beside the fixed task. From the polish student screens lane | `d33bcc32881d181c70370bb38bc0500e74d8e4a0d023251ef31928ce6e19dc2c` | `cde21c9370765061111a266798a59d5b8f215638` |
+
+| Check | With the patch | On main |
+| --- | --- | --- |
+| Step solver: the whole of `stepAlgebraFirstOperand`, `toCancel` among it; `workflowStepEnter` | 115 pass; 39 pass | `toCancel` alone: 12 of 18 fail |
+| Task band: `room` in `assignmentChromeJourneys`, at 1366 by 768 | 9 pass | 1 of 9 fails |
+
+There is no picture of either yet.
+
+### STAAR view's colour choices
+
+Cut on main `c9734b4b6bbe`; both and the join apply as they are on `716113f5d045`. The second goes on top of the first; the first can land by itself. **For whoever merges them, two routes:**
 
 - **Two pull requests, one after the other.** Each passes the switch ledger on its own parent. Leave the join out.
-- **One pull request:** both patches, then `STAAR-COLOURS-AS-ONE-LEDGER-RECORDS`. It changes ledger records only, one file. sha256 `782fa35d987d79ea676a83cb94dec31fc949536f91e86667b6cd3555223c5570`, tree `0870cd2967b2f799ba66d4cbb15d5285aee1d804`; on main `5e709c6d28ac`, tree `279c61a6bfb65bfb23b07ecfceb7d23382cfe496`. Without it `npm run ledger:switches` exits 1, because the second patch rewrites lines the first adds; with it, exit 0. `switchLedger.test.mjs` exits 0 either way.
+- **One pull request:** both patches, then `STAAR-COLOURS-AS-ONE-LEDGER-RECORDS`. It changes ledger records only, one file. sha256 `782fa35d987d79ea676a83cb94dec31fc949536f91e86667b6cd3555223c5570`. Without it `npm run ledger:switches` exits 1, because the second patch rewrites lines the first adds.
 
-**The browser results below are from earlier cuts, on main `2e9ff54b9927`.** The product lines are the same. One line of the second patch's check is newer than those results and has not run in a browser yet: it fails if no formula digit is seen.
+Trees on `716113f5d045`: the first alone `71d2e5b8e7bb`, the pair `702a0b1e111a`, the pair and the join `fa4c0e73bcc3`. In the table below the trees are on `c9734b4b6bbe`.
 
 | Patch | What a student sees | sha256 | Tree |
 | --- | --- | --- | --- |
@@ -253,8 +283,9 @@ The counts with a patch are from the combined tree in CI's fonts, `ONE-SUBMIT-IN
 
 | Check, at 1366 by 768, in a light and a dark browser | With the patch | On main |
 | --- | --- | --- |
-| `staarBoxColours`: the typed answer, its sample and the cursor, while answering, marked wrong and marked right | 62 pass | 6 fail |
-| `staarEveryWord`: every word in all nine choices, in those three states, in four windows and with an answer picked; the focus ring; right and wrong in words | 186 pass | 100 of an earlier 150 fail |
+| Both cases together, with the pair and the join | 248 pass | 138 fail, 110 pass |
+| `staarBoxColours`: the typed answer, its sample and the cursor, while answering, marked wrong and marked right | 62 pass, also with the first patch alone | In the row above |
+| `staarEveryWord`: every word in all nine choices, in those three states, in four windows and with an answer picked; the focus ring; right and wrong in words | 186 pass | In the row above |
 | The standard colours, before and after, ten pictures compared | Not one pixel differs | |
 | Each unit test, with its rule taken out | A test fails each time | |
 
@@ -264,11 +295,11 @@ The counts with a patch are from the combined tree in CI's fonts, `ONE-SUBMIT-IN
 
 **Not looked at:** the two calculators once opened, the scratchpad, and questions that draw a graph.
 
-The first patch, before and after, with 25 typed, then marked wrong:
+The first patch, before and after, with 25 typed, then marked wrong (drawn in Inter, not CI's font, and not retaken yet):
 
 ![The typed answer can be read](pictures/staar-answer-box-colours.jpg)
 
-The second, before and after a wrong answer:
+The second, before and after a wrong answer (this picture and the two others were retaken in CI's fonts):
 
 ![Every word can be read](pictures/staar-every-word-colours.jpg)
 

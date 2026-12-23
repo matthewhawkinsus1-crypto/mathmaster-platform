@@ -1,0 +1,267 @@
+From fd07945306f2811aa843f5e7cd2a8b4a253a6503 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 11:01:40 +0000
+Subject: [PATCH 1/2] The step solver keeps the keyboard's place after a move
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/step-solver-keeps-the-keyboard.md   | 13 +++++
+ src/StepByStepAlgebraCore.jsx                 | 17 +++++-
+ src/platform/algebra/boardFocus.js            | 14 +++++
+ tests/browser/stepAlgebraFirstOperand.mjs     | 52 ++++++++++++++++++-
+ tests/platform/stepAlgebraBoardFocus.test.mjs | 25 +++++++++
+ 5 files changed, 118 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/step-solver-keeps-the-keyboard.md
+
+diff --git a/docs/plans/switch-ledger/notes/step-solver-keeps-the-keyboard.md b/docs/plans/switch-ledger/notes/step-solver-keeps-the-keyboard.md
+new file mode 100644
+index 000000000..e8a452ed2
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/step-solver-keeps-the-keyboard.md
+@@ -0,0 +1,13 @@
++# After a move that leaves terms to cancel, the keyboard's place stays on the equation (lane: polish fixes, question screen)
++
++Box **a**, a change with no switch. Nothing is drawn differently, except the focus ring on the equation for a student who uses the keyboard. **Held: it waits for the lead's and the owner's word.**
++
++**What was wrong:** a student puts "divide by 5" on both sides of 5x = 35. The control that placed it goes, and focus fell to the page. The message then says to Tab to a term, but the next Tab started from the wrong place, and a screen reader had lost the board.
++
++**What changes:** the cursor goes to the equation as a whole, and the next Tab is on a term to cancel.
++
++**Never straight to a term.** Only the terms that cancel take the cursor, so with hints off that would give the pair away.
++
++**What does not:** where the cursor goes after a finished step (the operation tile, as before) or when there is something to simplify (its box). A student who has already pressed or clicked somewhere else keeps their place. Marking, tries and what is saved.
++
++Held by `stepAlgebraBoardFocus.test.mjs` and by `toCancel` in `tests/browser/stepAlgebraFirstOperand.mjs`, on a Chromebook and a phone.
+diff --git a/src/StepByStepAlgebraCore.jsx b/src/StepByStepAlgebraCore.jsx
+index 0284d59d7..24f35380b 100644
+--- a/src/StepByStepAlgebraCore.jsx
++++ b/src/StepByStepAlgebraCore.jsx
+@@ -103,7 +103,7 @@ import { hintCostSentence } from './platform/supports/hints/hintCopy.js';
+ import { isStepNotQueued } from './platform/student/submissionNotQueued.js';
+ import { focusForEnter, resolveToolEnterAction } from './platform/interaction/answerEntryUx.js';
+ import { useDeferredFocusHost } from './platform/interaction/answerFocusPolicy.js';
+-import { focusFellToPage, operationTileAfterStep, operationTileKeyAction, typeAheadIntoOperand } from './platform/algebra/boardFocus.js';
++import { focusEquationBoard, focusFellToPage, operationTileAfterStep, operationTileKeyAction, typeAheadIntoOperand } from './platform/algebra/boardFocus.js';
+ import { START_OVER } from './platform/student/studentWords.js';
+ import { SR_ONLY_STYLE } from './ui/srOnly.js';
+ 
+@@ -727,6 +727,19 @@ export default function StepByStepAlgebra({
+     return () => window.cancelAnimationFrame(frame);
+   }, [stepCommitFocus, deferredFocusHost]);
+ 
++  // A MOVE THAT LEAVES TERMS TO CANCEL takes the control that placed it off the board. The cursor goes to the equation,
++  // by the same rules as above.
++  const [cancellationFocus, setCancellationFocus] = useState(null);
++  useEffect(() => {
++    if (!cancellationFocus) return undefined;
++    const frame = window.requestAnimationFrame(() => {
++      const { ticket } = cancellationFocus;
++      if (ticket && !deferredFocusHost?.isLive(ticket)) return;
++      if (focusFellToPage(document)) focusEquationBoard(boardRootRef.current);
++    });
++    return () => window.cancelAnimationFrame(frame);
++  }, [cancellationFocus, deferredFocusHost]);
++
+   // The committed equation as LaTeX, once per equation: the board's
+   // data-math-state, the operand keyboard's letters and the reported work all read it.
+   // A side can be one the student typed that the parser cannot read on its
+@@ -1628,6 +1641,7 @@ export default function StepByStepAlgebra({
+       setMessage({ tone: 'growth', text: 'Enter the value or expression for the operation first.' });
+       return;
+     }
++    const focusTicket = deferredFocusHost?.ticket({ since: 'now', channel: 'step-commit' }) || null;
+     setMessage(null);
+     let move;
+     try {
+@@ -1677,6 +1691,7 @@ export default function StepByStepAlgebra({
+         await commitMove(move);
+       }
+     } else {
++      setCancellationFocus({ ticket: focusTicket });
+       // +12 and −12 are opposite TERMS; only × and ÷ leave matching factors.
+       const cancelledPieces = ['add', 'subtract'].includes(move.operation) ? 'opposite terms' : 'matching factors';
+       setMessage({
+diff --git a/src/platform/algebra/boardFocus.js b/src/platform/algebra/boardFocus.js
+index 8e209ac63..c89fafd84 100644
+--- a/src/platform/algebra/boardFocus.js
++++ b/src/platform/algebra/boardFocus.js
+@@ -74,6 +74,20 @@ export const operationTileAfterStep = (root, { label = '', side = 'left', phone
+   return null;
+ };
+ 
++/**
++ * AFTER A MOVE THAT LEAVES TERMS TO CANCEL the control that placed it is gone, and focus fell to the page. The cursor
++ * goes to the equation as a whole, and the next Tab reaches its terms. Never to a term: only the ones that cancel take
++ * the cursor, so with hints off that would give the pair away. The equation can hold the cursor only until it leaves.
++ */
++export const focusEquationBoard = (root) => {
++  const equation = root?.querySelector?.('.algebra-equation-stage');
++  if (!equation) return false;
++  equation.setAttribute('tabindex', '-1');
++  equation.addEventListener('blur', () => equation.removeAttribute('tabindex'), { once: true });
++  equation.focus({ preventScroll: true });
++  return true;
++};
++
+ /** A key that types one character: not Space or Enter (they press the tile), not a shortcut, not mid-composition. */
+ export const typesACharacter = (event) => Boolean(
+   event
+diff --git a/tests/browser/stepAlgebraFirstOperand.mjs b/tests/browser/stepAlgebraFirstOperand.mjs
+index 64f2da0c3..dac3d2b06 100644
+--- a/tests/browser/stepAlgebraFirstOperand.mjs
++++ b/tests/browser/stepAlgebraFirstOperand.mjs
+@@ -5,7 +5,7 @@
+ //   npx vite --host 127.0.0.1 --port 5199 --strictPort &
+ //   AUDIT_ORIGIN=http://127.0.0.1:5199 node tests/browser/stepAlgebraFirstOperand.mjs
+ //
+-//   ONLY=plain,cold,steps,list,blind,space,check,cancel,double   some journeys (names below)
++//   ONLY=plain,cold,steps,list,blind,space,check,toCancel,cancel,double   some journeys (names below)
+ //   REPEAT=<n>       fresh stages raced in each journey, per device and speed
+ //                    (default 3)
+ //   THROTTLE=1,4,6   CPU throttling rates (default 1,4)
+@@ -81,7 +81,7 @@
+ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+ 
+ const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
+-const JOURNEYS = ['plain', 'cold', 'steps', 'list', 'blind', 'space', 'check', 'cancel', 'double'];
++const JOURNEYS = ['plain', 'cold', 'steps', 'list', 'blind', 'space', 'check', 'toCancel', 'cancel', 'double'];
+ const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
+ const REPEAT = Number(process.env.REPEAT ?? 3);
+ const THROTTLE = (process.env.THROTTLE || '1,4').split(',').map(Number).filter((rate) => rate >= 1);
+@@ -518,6 +518,54 @@ if (wanted('check')) {
+   }
+ }
+ 
++/* =========================================== a move that leaves terms to cancel */
++
++// Divide by 5 placed on both sides of 5x = 35: the control that placed it goes, and the 5s are left to cross out. The
++// cursor fell to the page there, while the message said to Tab to a term. It goes to the equation, never to a term (only
++// the ones that cancel take it, which would give the pair away with hints off), and the next Tab is on a 5.
++if (wanted('toCancel')) {
++  console.log('\ntoCancel');
++  for (const device of deviceNames) {
++    const { context, page, cdp } = await open('plain', device);
++    for (const rate of THROTTLE) {
++      for (const how of device === 'phone' ? ['pointer'] : ['keyboard', 'pointer']) {
++        const label = `toCancel ${device} ×${rate}, placed by ${how}`;
++        await throttle(cdp, rate);
++        await freshStage(page);
++        await divide(page).waitFor({ timeout: 120_000 });
++        await press(divide(page), device);
++        await operandBox(page).waitFor({ timeout: 60_000 });
++        await painted(page);
++        if (device === 'phone') {
++          await page.locator('.algebra-operation-composer button[aria-label="Insert 5"]').first().tap();
++          await settle(page, 200);
++          await page.locator('.algebra-pickup-button').first().tap();
++        } else {
++          await page.keyboard.type('5');
++          await settle(page, 200);
++          await page.keyboard.press('Enter');
++        }
++        for (const side of ['left', 'right']) {
++          await settle(page, 300);
++          const place = page.locator(`[aria-label$="on the ${side} side"]`).first();
++          if (how === 'keyboard') { await place.focus(); await page.keyboard.press('Enter'); } else await press(place, device);
++        }
++        await page.locator('[aria-label$="mark this factor for cancellation"]').first().waitFor({ timeout: 30_000 });
++        await settle(page, 300 * rate);
++        const cursor = await cursorOn(page);
++        check(cursor === 'div "Interactive algebra balance scale"', `${label}: the cursor is on the equation, not on the page and not on a term`, cursor);
++        await page.keyboard.press('Tab');
++        const next = await cursorOn(page);
++        check(/mark this factor for cancellation"$/.test(next), `${label}: the next Tab is on a term to cancel`, next);
++        const stop = await page.evaluate(() => document.querySelector('.algebra-equation-stage').hasAttribute('tabindex'));
++        check(!stop, `${label}: and the equation is no stop of its own after that`);
++      }
++    }
++    await throttle(cdp, 1);
++    await context.close();
++  }
++}
++
+ /* ============================================ a pair cancelled on its own */
+ 
+ // One term of the pair, pressed the way the directions say (Tab to it and
+diff --git a/tests/platform/stepAlgebraBoardFocus.test.mjs b/tests/platform/stepAlgebraBoardFocus.test.mjs
+index ab69557ff..1a65deef3 100644
+--- a/tests/platform/stepAlgebraBoardFocus.test.mjs
++++ b/tests/platform/stepAlgebraBoardFocus.test.mjs
+@@ -17,6 +17,7 @@ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+ 
+ import {
++  focusEquationBoard,
+   focusFellToPage,
+   operationTileAfterStep,
+   operationTileKeyAction,
+@@ -262,3 +263,27 @@ test('Space on a tile chooses it as it goes down; a character goes to the box on
+   assert.equal(operationTileKeyAction(key('Tab'), { chosen: true }), null);
+   assert.equal(operationTileKeyAction(null), null);
+ });
++
++test('after a move that leaves terms to cancel the cursor goes to the equation, never to a term', () => {
++  const calls = [];
++  const equation = {
++    setAttribute: (name, value) => calls.push(`${name}=${value}`), removeAttribute: (name) => calls.push(`no ${name}`),
++    addEventListener: (type, act, options) => { calls.push(`${type} ${options.once}`); equation.leave = act; },
++    focus: (options) => calls.push(`focus ${options.preventScroll}`),
++  };
++  const asked = [];
++  assert.equal(focusEquationBoard({ querySelector: (selector) => { asked.push(selector); return equation; } }), true);
++  assert.deepEqual(asked, ['.algebra-equation-stage'], 'a term would give the pair away with hints off');
++  assert.deepEqual(calls, ['tabindex=-1', 'blur true', 'focus true']);
++  equation.leave();
++  assert.equal(calls.at(-1), 'no tabindex', 'the equation is not a stop of its own once the cursor has left');
++  assert.equal(focusEquationBoard({ querySelector: () => null }), false);
++  assert.equal(focusEquationBoard(null), false);
++
++  const move = region(board, 'const attemptMove = async', 'const localPoint', 'attemptMove');
++  const ticket = move.indexOf("const focusTicket = deferredFocusHost?.ticket({ since: 'now', channel: 'step-commit' }) || null;");
++  assert.ok(ticket > -1 && ticket < move.indexOf('makePendingMove('), 'from the moment of the press');
++  assert.match(move.slice(move.indexOf('requiredCancellationSides.length === 0')), /\} else \{\s*setCancellationFocus\(\{ ticket: focusTicket \}\);/, 'only where something is left to cancel');
++  const effect = region(board, 'if (!cancellationFocus) return undefined;', '}, [cancellationFocus', 'the cancellation focus effect');
++  assert.match(effect, /if \(ticket && !deferredFocusHost\?\.isLive\(ticket\)\) return;\s*if \(focusFellToPage\(document\)\) focusEquationBoard\(boardRootRef\.current\);/);
++});
+-- 
+2.43.0
+
+
+From 6516409e24665c7ad757857952c46baa7008e939 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 11:01:42 +0000
+Subject: [PATCH 2/2] Ledger: The step solver keeps the keyboard's place after
+ a move, box a
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json | 6 ++++++
+ .../switch-ledger/src/platform/algebra/boardFocus.js.json   | 3 +++
+ 2 files changed, 9 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/algebra/boardFocus.js.json
+
+diff --git a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
+new file mode 100644
+index 000000000..7823f0a7c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"21fb4d85a22d2614","at":"+730,13","box":"a","what":"After a move that leaves terms to cancel, focus goes to the equation (held) (notes/step-solver-keeps-the-keyboard.md)"},
++{"key":"6199c73c5b27f0e5","at":"+106","box":"a","what":"After a move that leaves terms to cancel, focus goes to the equation (held) (notes/step-solver-keeps-the-keyboard.md)"},
++{"key":"63031f4db2a8a7f2","at":"+1644","box":"a","what":"After a move that leaves terms to cancel, focus goes to the equation (held) (notes/step-solver-keeps-the-keyboard.md)"},
++{"key":"9938c53b9bce1141","at":"+1694","box":"a","what":"After a move that leaves terms to cancel, focus goes to the equation (held) (notes/step-solver-keeps-the-keyboard.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/algebra/boardFocus.js.json b/docs/plans/switch-ledger/src/platform/algebra/boardFocus.js.json
+new file mode 100644
+index 000000000..6d4c68996
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/algebra/boardFocus.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c07733dc2a2cc628","at":"+77,14","box":"a","what":"After a move that leaves terms to cancel, focus goes to the equation (held) (notes/step-solver-keeps-the-keyboard.md)"}
++]
+-- 
+2.43.0
+
