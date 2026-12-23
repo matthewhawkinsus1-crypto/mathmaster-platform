@@ -120,7 +120,9 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 
 **Even then it costs the student nothing.** Main never calls such a step wrong and takes no try, step credit counts only for work left unfinished, and finishing gives full marks.
 
-- **Not done:** I did not click such a board through in a browser. The credit was read by calling main's own function, the one the board and the server both use. The whole platform suite and the browser jobs are not run on this cut, by me or yet by the lane.
+- **Clicked through since,** with the lane's script, by the lane and then by me in my sealed browser, on main `5083a3cd6aac` (tree `427f3f89461f`), in CI's fonts, with the test server doing the marking. 3w + 9 = 2w − 16: take away 9, take away 2w, cross out the pair on the right. The board says "w is not alone yet", with 67% step credit saved. Simplify makes w = −9 − 16, earns 1 of 1, and the server saves 83% with no try used. The lane reports the same two figures on main alone; I did not run that half.
+- **One flaw in the words, recommended before landing, not a condition of the verdict.** On that ordinary route the message reads "the left side is −(2w) + (3w)", while the board above it shows −2w + 3w. A student would look for brackets that are not there. The message prints the side as it is stored; it should print it as the board does. It touches the engine's message only, so it is cheapest to mend now, before the pair's browser list starts.
+- **Not done:** the whole platform suite and the browser jobs are not run on this cut, by me or yet by the lane.
 - The owner's question is the same as before: may an equation count as solved only when the letter stands alone as written?
 
 ## The newest main, `5083a3cd6aac`
