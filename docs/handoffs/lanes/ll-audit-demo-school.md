@@ -4,7 +4,27 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 ## Verdicts
 
-### 23 December 2026, 14:00 UTC: the runs are in. Read this one
+### 23 December 2026, 14:20 UTC: the font. Read this one
+
+**All seventeen stay TAKE. The fuller screens fit in CI's font.** Until 14:14 UTC my browsers drew in Inter, not CI's wider DejaVu Sans. By the lead's ruling:
+
+| Result | Standing |
+| --- | --- |
+| The layout checks inside CI's `student-teacher-journeys` (21 of 22, on `6816b351a`) | **Not counted.** To be run again |
+| `demoEveryScreen.mjs`, and my walks (Quinn's figures, reload, the clocks) | Kept, drawn in Inter: they read words and records. `demoEveryScreen.mjs` is now exit 0 in CI's font too |
+| The platform suite, `tests/tools`, plain checks, records, planted faults | Not affected: no browser draws them |
+
+**Measured in CI's font at 1366x768,** on tree `10c2eb1c683a` and on the same preview and `main` without the set; the font was checked on each page:
+
+- Sideways scroll of the page: none on any of the 62 screens, with or without the set.
+- Text cut off inside its box, new with the set: three rows on today's view's Home, "CLASSWORK Q2 · 3×3 Systems: Planes & Elimination" and two like it. The product shortens them itself, with "…"; any class at work on a lesson with a long title would show the same.
+- "Class & Bell Schedule" is shortened too, on Demo Experience, the one screen the walk without the set did not reach. Not compared.
+- I looked at ten of the fullest screens. Nothing overlaps. The Class grid scrolls inside its own frame.
+- **Not measured:** text cut off from below, other screen sizes, and the student's pages.
+
+**Running in CI's font,** on `10c2eb1c683a`: the work view, theme and accessibility jobs. Then the student runtime jobs and the layout part of `student-teacher-journeys`.
+
+### 23 December 2026, 14:00 UTC: the runs are in
 
 **No red that belongs to the set. All seventeen stay TAKE.**
 
