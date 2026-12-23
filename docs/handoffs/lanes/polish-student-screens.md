@@ -231,6 +231,8 @@ On `0d0883f236ff`: the stack of 26 (tree `835fc339357f`), and main's own `src` w
 - `afterLastMiss` first timed out on both trees, opening its first page on a cold server (8 s limit). On a warm one: exit 0 on the stack, exit 1 on main at the old spelling.
 - Checked on the stack as a whole, not patch by patch. F57's own check reads focus, not layout, and was not run again here; CI's `restored-draft-focus` job has it.
 - **All 82 of CI's browser jobs started again at 14:30 UTC**, in CI's fonts, from the start.
+- **The lead's correction of 14:36 UTC:** text in "Segoe UI" is narrower on CI than in Inter, so a layout red seen in Inter may be false too. **No layout patch of mine rests on such a red any more:** each is red on main in CI's fonts, above.
+- **Still seen in Inter only, so neither confirmed nor refuted:** the findings lower on this page that I did not cut and that measure width, the CCMR search box whose hint is cut off among them. To be looked at again in CI's fonts before anyone acts on them.
 
 ## Main moved a fourth and fifth time: `474dd9eef5ed`, then `0d0883f236ff` (13:22 UTC, 23 December)
 
