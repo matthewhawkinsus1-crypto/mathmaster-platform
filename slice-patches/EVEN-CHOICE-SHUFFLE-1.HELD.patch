@@ -1,10 +1,16 @@
 diff --git a/docs/plans/switch-ledger/notes/even-choice-shuffle.md b/docs/plans/switch-ledger/notes/even-choice-shuffle.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..62cc9cfd0748e24198171fccf2937b722e7b09a1
+index 0000000000000000000000000000000000000000..72ec6229ead9f80dd4f9171697dd2562cfadf6f3
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/even-choice-shuffle.md
-@@ -0,0 +1,36 @@
+@@ -0,0 +1,42 @@
 +# The choice shuffle is made even
++
++**How to land it.** Take this patch and one form of the second patch together.
++- **If the worksheet lane's patch 4 is on main already,** its `WORKSHEET-4B-SCREEN-ORDER` lands in the same step. A test of patch 4 is red until it does.
++- **If patch 4 is not on main yet,** this pair can go alone.
++
++**What it does to what is there today:**
 +
 +- **Existing assignments keep today's order for good.**
 +- **Nothing a student has opened moves.**
@@ -488,7 +494,7 @@ index 7551ca9eeeda866ddd38d67c631e48189ff6a0ed..48c6b1103b9c44151216d20caec3ea6c
  
 diff --git a/tests/platform/evenChoiceOrder.test.mjs b/tests/platform/evenChoiceOrder.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..eb971797a504f067ae19d2145f534dfaebdd0b51
+index 0000000000000000000000000000000000000000..0951d5ff1ec76234f803413f60087bb3c3e6aba7
 --- /dev/null
 +++ b/tests/platform/evenChoiceOrder.test.mjs
 @@ -0,0 +1,143 @@
@@ -563,7 +569,7 @@ index 0000000000000000000000000000000000000000..eb971797a504f067ae19d2145f534dfa
 +    const options = Array.from({ length: size }, (_, index) => `option ${index + 1}`);
 +    const counts = options.map(() => Array(size).fill(0));
 +    for (let index = 0; index < 6000; index += 1) {
-+      stableShuffleChoices(options, 'q::part', keyFor(`student-${index}`)).forEach((option, place) => { counts[options.indexOf(option)][place] += 1; });
++      stableShuffleChoices(options, 'q::part', keyFor(`student-${index}`, { per: 'student' })).forEach((option, place) => { counts[options.indexOf(option)][place] += 1; });
 +    }
 +    counts.flat().forEach((count) => assert.ok(Math.abs(count / 6000 - 1 / size) < 0.03, `${size} choices: ${JSON.stringify(counts)}`));
 +  }

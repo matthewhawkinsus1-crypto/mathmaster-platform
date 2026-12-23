@@ -26,8 +26,8 @@ The choice shuffle is made even. **Held for the owner's yes; do not apply.**
 
 | Patch | Base | Tree after | sha256 |
 | --- | --- | --- | --- |
-| `EVEN-CHOICE-SHUFFLE-1.HELD.patch` | main `44403d0d1fe9` | `a8f4edfbad2415663e25732232a10fb397169365` | `30970f4f41c4e5b1d257acbace14089a6f1c0b866527e3b84d3b9f4e0ff09d48` |
-| `EVEN-CHOICE-SHUFFLE-2A-BARE-PROP.HELD.patch`: one line | patch 1 | `4cec2c4f4cf7ea0f67848e7b489e3daefd173d47` | `7836e0334e5aabcbfed6b19e65d61573c96eaced6b3a6503a75eac5ca8f0f19a` |
-| `EVEN-CHOICE-SHUFFLE-2B-PROP-PAID-FOR.HELD.patch`: the same line, and ten fallbacks taken out | patch 1 | `546b2afc02a92ea808b4aa57fe6ff74be62d0209` | `985852c0379b3e1abd344c97c937e1c955c4c88f1b8f03ddc3d6fbb4c1fcad14` |
+| `EVEN-CHOICE-SHUFFLE-1.HELD.patch` | main `44403d0d1fe9` | `9988ed84b1ce9d35d047f7b87005651af02d7e39` | `6011f9d749f05a569fed119f5e5b9995f8fa4de61b7796f7fab650b5f920a53d` |
+| `EVEN-CHOICE-SHUFFLE-2A-BARE-PROP.HELD.patch`: one line | patch 1 | `eeda98368e65687c6ec96777cb5c28d8077171a3` | `7836e0334e5aabcbfed6b19e65d61573c96eaced6b3a6503a75eac5ca8f0f19a` |
+| `EVEN-CHOICE-SHUFFLE-2B-PROP-PAID-FOR.HELD.patch`: the same line, and ten fallbacks taken out | patch 1 | `ae963ddc4964003db83e70f9570c7a5e902ca6a0` | `985852c0379b3e1abd344c97c937e1c955c4c88f1b8f03ddc3d6fbb4c1fcad14` |
 
-**Take 1, then 2A or 2B, never both.** The integrator chooses.
+**Take 1, then 2A or 2B, never both.** The integrator chooses. If the worksheet lane's patch 4 is on main by then, its `WORKSHEET-4B-SCREEN-ORDER` lands in the same step.
