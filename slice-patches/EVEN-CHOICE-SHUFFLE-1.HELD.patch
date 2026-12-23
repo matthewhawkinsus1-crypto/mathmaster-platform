@@ -1,0 +1,650 @@
+diff --git a/docs/plans/switch-ledger/notes/even-choice-shuffle.md b/docs/plans/switch-ledger/notes/even-choice-shuffle.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..62cc9cfd0748e24198171fccf2937b722e7b09a1
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/even-choice-shuffle.md
+@@ -0,0 +1,36 @@
++# The choice shuffle is made even
++
++- **Existing assignments keep today's order for good.**
++- **Nothing a student has opened moves.**
++- **No student data is written.**
++- Every student sees the same order today.
++- Three other screens keep today's order in this cut: My Math Path and Live Challenge, for the 3 relation-tool questions, and Recovery, for all its questions with choices.
++
++## The owner's two decisions, each one constant in `src/platform/interaction/choiceOrder.js`
++
++**1. `EVEN_CHOICES_PER`: who shares an order.** It is set to `student` until he answers.
++
++| | `student` | `class` |
++| --- | --- | --- |
++| Students in one room | Each has an order of their own | All see one order. Every class given the same assignment shares it |
++| "Who chose C?" asked of the room | No longer works: C is a different choice for each student | Works |
++| A section set to one shared version | One order for the whole class | One order for the whole class |
++| The teacher's View as Student, also when it is projected | An order of its own, which no student may have | The students' own order |
++| Student Spotlight on the projector | The student's answer, not the list of choices, as today | The same |
++| The teacher's question review, before or after assigning | Today's order | Today's order |
++
++**2. `EVEN_CHOICES_FROM`: the date.** Assignments made from then on get the even order. It is 1 January 2027, midnight in Texas. **It must be later than the release**; if the release is later, move it.
++
++## How it works
++
++The assignment's own date decides, because nothing records which order a student was shown. The order is then drawn from the assignment, the student and the question, which the question screen already holds, so it is the same on every visit and every device. Answers are stored by the choice itself, never by its place.
++
++Read aloud says the choices in the order on the screen. Sort cards are not changed: they are named by their place ("Card 1"). Graphs with no name of their own are not varied, for the same reason.
++
++## Boxes
++
++Every hunk is **(a)**, a visible change for the owner's yes. The patch is held until he gives it.
++
++## One existing test is edited
++
++`tests/platform/packetToolPolishBoardTableLab.test.mjs` read the graph board's call to the end of its last bracket. The call now has one more argument. The test still holds that the meanings are shuffled with the question's and the field's seed.
+diff --git a/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json b/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..809523dfec0430e8f48bbf8e5a412ec919864654
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
+@@ -0,0 +1,8 @@
++[
++{"key":"0dd1be3c398d87f0","at":"+376","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
++{"key":"260b33c15e0564e0","at":"+337","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
++{"key":"9284286478805f4a","at":"+225","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
++{"key":"a749a35ad6906c86","at":"+29","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
++{"key":"d144551af2acd8d7","at":"+232,3","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
++{"key":"e803fc9e9dc2de91","at":"+236","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."}
++]
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index abb21f7f4184c98a4b2ce8f1274803c64a047af3..cdb0fe59d6c65b66ce10ba5419a3641e105c46c6 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -1,5 +1,10 @@
+ [
++{"key":"03df3fae6b94d66c","at":"+1464","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
+ {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
+ {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
+-{"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"}
++{"key":"64d9a087c6017d99","at":"+4453,4","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
++{"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
++{"key":"9358f2a61a1faa4c","at":"+1451","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
++{"key":"c50b267c0b5f45c6","at":"+173","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
++{"key":"e8968edf7c83c74d","at":"+1462","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/choiceOptions.js.json b/docs/plans/switch-ledger/src/platform/interaction/choiceOptions.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..cf5f9898ef37adaedb6a525d844fc35c3b8c077e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/interaction/choiceOptions.js.json
+@@ -0,0 +1,8 @@
++[
++{"key":"175bb5497307b5b5","at":"+94","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
++{"key":"1ba7e8e6120cf15d","at":"+85,5","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
++{"key":"32430d6925963ae2","at":"+4,3","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
++{"key":"384c98ffeb9188e3","at":"+179","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
++{"key":"3b0bd01572418df4","at":"+104,2","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
++{"key":"a254ed214766acc4","at":"+174","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/choiceOrder.js.json b/docs/plans/switch-ledger/src/platform/interaction/choiceOrder.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f95a09f53879b445335b078acad6547ca108ad9b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/interaction/choiceOrder.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"5e5e2b773ae2e0f0","at":"+1,50 (added)","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/language/questionReading.js.json b/docs/plans/switch-ledger/src/platform/language/questionReading.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..884696c297f5c293194ca59c4257fc2fed9406f7
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/language/questionReading.js.json
+@@ -0,0 +1,7 @@
++[
++{"key":"05fc1695cf9fbd3e","at":"+212","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
++{"key":"06b949a7dbc5fdd4","at":"+281","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
++{"key":"1ce3f86894eda46b","at":"+294","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
++{"key":"a4d9a0c20c1a302d","at":"+179","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
++{"key":"a99859db3d1b8d32","at":"+171","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/workflow/WorkflowRunner.jsx.json b/docs/plans/switch-ledger/src/platform/workflow/WorkflowRunner.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..158f041a95e86eb5aec44d66ecdc0a213de55fb0
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/workflow/WorkflowRunner.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"6dae1c23999c679b","at":"+310","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
++{"key":"a152013cf161e90d","at":"+41","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
++{"key":"de18b2d38756451d","at":"+336","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/relationMapping/RelationMapping.jsx.json b/docs/plans/switch-ledger/src/tools/relationMapping/RelationMapping.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..9d894ae907d2bb4fc1d2ee686ec06d9a4b12b641
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/relationMapping/RelationMapping.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"610c0244cfc2020e","at":"+366","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
++{"key":"a7f2bc767c4ea9a7","at":"+8","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
++{"key":"c6f48311dadc6098","at":"+370,2","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
++{"key":"dfabe931f688cef4","at":"+378","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/representationBridge/LinearMultipleRepresentationsBoard.jsx.json b/docs/plans/switch-ledger/src/tools/representationBridge/LinearMultipleRepresentationsBoard.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..1e1d6b06973ece76f1245bdb60849fc5c643d562
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/representationBridge/LinearMultipleRepresentationsBoard.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"01b318a2963592fd","at":"+21","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
++{"key":"1dd5b8189e1919f2","at":"+837","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
++{"key":"99e112604d03a486","at":"+839","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
++{"key":"ef3c4096cd4e91bc","at":"+832","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."}
++]
+diff --git a/src/MultiAnswerGrader.jsx b/src/MultiAnswerGrader.jsx
+index 235987549679085c1bc4d7e342d8690ff06228af..d6671b097d028e4fbc353946c4f00a82ad257177 100644
+--- a/src/MultiAnswerGrader.jsx
++++ b/src/MultiAnswerGrader.jsx
+@@ -26,6 +26,7 @@ import TypedEntryNotice from './components/common/TypedEntryNotice.jsx';
+ import useUndoHistory from './useUndoHistory';
+ import { draftNormalizer, draftShape } from './tools/shared/toolDraftShape.js';
+ import { choiceAccessibleLabel, choiceFieldAsksDimensions, choiceOptionsForField, choiceSeed, stableShuffleChoices } from './platform/interaction/choiceOptions.js';
++import { useEvenChoiceKey } from './platform/interaction/choiceOrder.js';
+ import { normalizePlainMathTypography, toPlainMath } from './components/common/mathSegments.js';
+ import { MathText } from './components/common/MathText.jsx';
+ import { ChoiceMark, useChoiceGroup } from './platform/interaction/choiceGroup.js';
+@@ -221,14 +222,18 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
+   // ("write the inequality for graphs a, b and c", N38), are figures to read:
+   // `candidateGraphsInOrder` keeps them as written.
+   const graphsInOrder = question.candidateGraphsInOrder === true;
++  const evenChoiceKey = useEvenChoiceKey();
+   const candidateGraphs = useMemo(
+     () => (graphsInOrder
+       ? (Array.isArray(question.candidateGraphs) ? question.candidateGraphs : [])
+       : stableShuffleChoices(
+         Array.isArray(question.candidateGraphs) ? question.candidateGraphs : [],
+         choiceSeed(question.questionId || question.prompt, 'candidate-graphs'),
++        // A graph with no name of its own is "Graph A" by its place, so its
++        // place is not the student's to vary.
++        question.candidateGraphs?.every?.((graph) => graph?.label || graph?.id) ? evenChoiceKey : '',
+       )),
+-    [question.candidateGraphs, question.questionId, question.prompt, graphsInOrder],
++    [question.candidateGraphs, question.questionId, question.prompt, graphsInOrder, evenChoiceKey],
+   );
+   const history = useUndoHistory({}, 60, draftKey ? `${draftKey}:multi-answer` : null, { normalize: ANSWERS_DRAFT });
+   const answers = history.value;
+@@ -329,7 +334,7 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
+   // every keystroke: the example is checked against the grader, and a new
+   // array of keys each render made the box build its keypad again.
+   const fieldPresentation = useMemo(() => new Map(safeFields.map((field) => {
+-    const choiceOptions = choiceOptionsForField(field, choiceSeed(question.questionId || question.prompt, field.id));
++    const choiceOptions = choiceOptionsForField(field, choiceSeed(question.questionId || question.prompt, field.id), evenChoiceKey);
+     // What the key says (a relation or a letter only the key needs) and
+     // what any accepted form needs to be spelled (answerEntryTools.js).
+     const accepted = acceptedAnswersForField(field);
+@@ -368,7 +373,7 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
+     const toolProfile = field.toolProfile || (shouldUseSetInput(field) ? 'set' : shouldUseInequalityInput(field) ? 'inequality' : (verdictsWithheld ? declaredKeypadProfile(field) : keypadProfileForResponseField(field)) || 'basic');
+     const withheldKeys = verdictsWithheld ? withheldVerdictKeys(field, { prompt, toolProfile }) : null;
+     return [field.id, { choiceOptions, inferredRequiredSymbols, requiredSymbols, answerShape, box, toolProfile, withheldKeys }];
+-  })), [safeFields, question, prompt, verdictsWithheld]);
++  })), [safeFields, question, prompt, verdictsWithheld, evenChoiceKey]);
+ 
+   // PART BY PART (above). A part is done when it has an answer its box would
+   // let the engine submit: an answer that breaks its shape keeps it open,
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index 361b41612737fc6d40f181debb4ebe4d1c65225c..f9888c5044e59f647af00e42567b4a1ebd7d2397 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -170,6 +170,7 @@ import { useFocusReturnAfterLock } from './components/common/useFocusReturnAfter
+ import { speakAloud, speechAvailable } from './platform/language/speechText.js';
+ import { backUpQuestionText, questionReadingParts, questionReadingText, readingPartsShown } from './platform/language/questionReading.js';
+ import { useFollowThroughRules } from './platform/interaction/useFollowThroughRules.js';
++import { EvenChoiceKeyProvider, evenChoiceKey as evenChoiceKeyFor, useEvenChoiceKey } from './platform/interaction/choiceOrder.js';
+ import { KeypadConstantsProvider, keypadConstantsFor } from './platform/interaction/keypadConstants.js';
+ import { readTechniqueSnapshot } from './platform/calculatorTechnique/techniqueObserverBus.js';
+ import { testTheAnswerChoicesEvidence } from '../functions/shared/calculatorTechniques/testTheAnswerChoices.mjs';
+@@ -1447,6 +1448,7 @@ function QuestionEngineBody({
+     ? JSON.stringify(Object.fromEntries((answerState.parts || []).map((part) => [String(part?.id ?? ''), String(part?.response ?? '')])))
+     : '';
+   const readingAnswers = useMemo(() => (readingAnswersKey ? JSON.parse(readingAnswersKey) : null), [readingAnswersKey]);
++  const evenChoiceKey = useEvenChoiceKey();
+   const everyReadingPart = useMemo(
+     () => questionReadingParts(processedQuestion, {
+       referenceInfo,
+@@ -1457,8 +1459,9 @@ function QuestionEngineBody({
+       figurePack,
+       answers: readingAnswers,
+       followThrough: followThrough.rules,
++      evenChoiceKey,
+     }),
+-    [processedQuestion, referenceInfo, scaffoldRequired, scaffold, readingStage, readAloudLanguage, figureReadings, figurePack, readingAnswers, followThrough.rules],
++    [processedQuestion, referenceInfo, scaffoldRequired, scaffold, readingStage, readAloudLanguage, figureReadings, figurePack, readingAnswers, followThrough.rules, evenChoiceKey],
+   );
+   // PART BY PART (SP-1c): Read aloud reads the open part and the answered
+   // lines, never a part the screen does not show yet.
+@@ -4447,7 +4450,10 @@ export default function QuestionEngine(props) {
+       savedWorkNote={props.resolutionSavedWorkNote || ''}
+       draftKey={props.draftKey || null}
+     >
+-      <QuestionEngineBody key={resolutionAttempt} {...props} explicitActivityRole={activityRole ?? null} onResolutionRetry={retry} {...staarPresentationProps(staarHost, props)} />
++      {/* `createdAt`, the assignment's: which order the choices take (choiceOrder.js). */}
++      <EvenChoiceKeyProvider value={evenChoiceKeyFor({ createdAt: props.createdAt, generationKey })}>
++        <QuestionEngineBody key={resolutionAttempt} {...props} explicitActivityRole={activityRole ?? null} onResolutionRetry={retry} {...staarPresentationProps(staarHost, props)} />
++      </EvenChoiceKeyProvider>
+     </QuestionResolutionBoundary>
+   );
+ }
+diff --git a/src/platform/interaction/choiceOptions.js b/src/platform/interaction/choiceOptions.js
+index 13c32da3a9651f3b0a8f311313bfad247d76daca..ee2c52e1921f445162f49d264be3989fe68abb60 100644
+--- a/src/platform/interaction/choiceOptions.js
++++ b/src/platform/interaction/choiceOptions.js
+@@ -1,6 +1,9 @@
+ import { choiceShowsMixedMath } from '../../labelFormat.js';
+ import { toPlainMath } from '../../components/common/mathSegments.js';
+ 
++// The key of the even order, from here too, so the two load as one file.
++export { EvenChoiceKeyProvider, evenChoiceKey, useEvenChoiceKey } from './choiceOrder.js';
++
+ const clean = (value) => String(value ?? '');
+ 
+ const hashString = (value) => {
+@@ -82,12 +85,16 @@ export const prepareFiniteChoiceSet = (options = [], { authored = false } = {})
+   authored ? (Array.isArray(options) ? [...options] : []) : strengthenTwoChoiceSet(options)
+ );
+ 
+-export const stableShuffleChoices = (options = [], seed = '') => {
++/**
++ * With an `evenKey` (choiceOrder.js) the order is even. Without one it is the
++ * order drawn before, which assignments made earlier keep for good.
++ */
++export const stableShuffleChoices = (options = [], seed = '', evenKey = '') => {
+   const source = Array.isArray(options) ? [...options] : [];
+   if (source.length < 2) return source;
+ 
+   let state = hashString([
+-    seed,
++    evenKey ? choiceSeed(seed, evenKey) : seed,
+     ...source.map(optionIdentity),
+   ].join('|')) || 0x9e3779b9;
+ 
+@@ -97,6 +104,8 @@ export const stableShuffleChoices = (options = [], seed = '') => {
+     [source[index], source[swapIndex]] = [source[swapIndex], source[index]];
+   }
+ 
++  if (evenKey) return source;
++
+   // A deterministic shuffle can occasionally land back in authored order.
+   // When that happens, rotate once so the first authored option is never
+   // automatically displayed first merely because of authoring order.
+@@ -165,12 +174,12 @@ const inferredBinaryOptions = (field) => {
+   return match?.options || null;
+ };
+ 
+-export const choiceOptionsForField = (field, seed = '') => {
++export const choiceOptionsForField = (field, seed = '', evenKey = '') => {
+   const listed = Array.isArray(field?.options) && field.options.length ? field.options : null;
+   const options = listed || inferredBinaryOptions(field);
+   if (!options) return null;
+   const authored = Boolean(listed) && field?.optionsInferred !== true;
+-  return stableShuffleChoices(prepareFiniteChoiceSet(options, { authored }), seed);
++  return stableShuffleChoices(prepareFiniteChoiceSet(options, { authored }), seed, evenKey);
+ };
+ 
+ /** The seed MultiAnswerGrader shuffles one field's choices with. */
+diff --git a/src/platform/interaction/choiceOrder.js b/src/platform/interaction/choiceOrder.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..59a5a50eea0eff59f70bb72e3e401bc0c5294557
+--- /dev/null
++++ b/src/platform/interaction/choiceOrder.js
+@@ -0,0 +1,50 @@
++import { createContext, useContext } from 'react';
++
++/*
++ * WHO SEES THE CHOICES IN WHICH ORDER.
++ *
++ * The choice shuffle is made even: with a key from here, choiceOptions.js
++ * shows every option as often in every place.
++ *
++ * An assignment made before EVEN_CHOICES_FROM keeps its order for good:
++ * nothing records which order a student was shown, so the assignment's own
++ * date decides, and nothing a student has opened moves. The key is worked out
++ * from what the question screen already holds. It is never stored or sent.
++ *
++ * A host that does not pass the date (My Math Path, Live Challenge, Recovery,
++ * a secure Test, a teacher's question review) keeps the earlier order.
++ */
++
++/** Assignments made at or after this moment get the even order. It must be later than the release. */
++export const EVEN_CHOICES_FROM = Date.parse('2027-01-01T06:00:00Z');
++
++/**
++ * 'student': each student has an order of their own (a section set to one
++ * shared version has one for all). 'class': everyone given the assignment,
++ * and a teacher's preview of it, sees one order.
++ */
++export const EVEN_CHOICES_PER = 'student';
++
++const millis = (value) => {
++  if (typeof value?.toMillis === 'function') return Number(value.toMillis());
++  if (Number.isFinite(value?.seconds)) return value.seconds * 1000;
++  return value === null || value === undefined ? Number.NaN : new Date(value).getTime();
++};
++
++/**
++ * The key the even order is drawn with; '' keeps the earlier order.
++ * `generationKey` is the one that draws the student's numbers:
++ * "assignment|student|place|variant:n". The place is left out, so moving a
++ * question in the assignment does not move its choices.
++ */
++export const evenChoiceKey = ({ createdAt = null, generationKey = '', per = EVEN_CHOICES_PER, from = EVEN_CHOICES_FROM } = {}) => {
++  if (!(millis(createdAt) >= from)) return '';
++  const [assignment, student = '', , variant = ''] = String(generationKey ?? '').split('|');
++  if (!assignment) return '';
++  return per === 'class' ? assignment : [assignment, student, variant].join('|');
++};
++
++const EvenChoiceKeyContext = createContext('');
++export const EvenChoiceKeyProvider = EvenChoiceKeyContext.Provider;
++/** The key for the question on screen, for stableShuffleChoices and choiceOptionsForField. */
++export const useEvenChoiceKey = () => useContext(EvenChoiceKeyContext);
+diff --git a/src/platform/language/questionReading.js b/src/platform/language/questionReading.js
+index 51d946bd8297228444ec8c8a57a73a2f7379f9aa..120626f5ee74705a6e8f8f0bf56495aace04ccbf 100644
+--- a/src/platform/language/questionReading.js
++++ b/src/platform/language/questionReading.js
+@@ -168,7 +168,7 @@ export const tableReading = (table, { label = '', language = 'en' } = {}) => {
+   return lines.join(' ');
+ };
+ 
+-const stageChoices = (stage, workflow = []) => {
++const stageChoices = (stage, workflow = [], evenKey = '') => {
+   const authored = Array.isArray(stage?.choices) ? stage.choices : [];
+   if (!authored.length) return [];
+   // WorkflowRunner's ChoiceStage: a step another step branches on, and a
+@@ -176,7 +176,7 @@ const stageChoices = (stage, workflow = []) => {
+   const controlsBranch = (Array.isArray(workflow) ? workflow : [])
+     .some((other) => other && typeof other.showWhen === 'object' && String(other.showWhen?.stage || '') === String(stage.id));
+   const closedSet = controlsBranch || stage.kind === 'classification';
+-  return stableShuffleChoices(closedSet ? authored : strengthenTwoChoiceSet(authored), choiceSeed(stage.id, stage.prompt, stage.label));
++  return stableShuffleChoices(closedSet ? authored : strengthenTwoChoiceSet(authored), choiceSeed(stage.id, stage.prompt, stage.label), evenKey);
+ };
+ 
+ /**
+@@ -209,7 +209,7 @@ const stageChoices = (stage, workflow = []) => {
+  *                  the host), or "your slope …" before there is one or
+  *                  before the rules arrive, as the screen shows it. Never a key.
+  */
+-export const questionReadingParts = (question, { referenceInfo = null, backUp = null, stage = null, language = 'en', figures = [], figurePack = null, answers = null, followThrough = null } = {}) => {
++export const questionReadingParts = (question, { referenceInfo = null, backUp = null, stage = null, language = 'en', figures = [], figurePack = null, answers = null, followThrough = null, evenChoiceKey = '' } = {}) => {
+   if (!question || typeof question !== 'object') return [];
+   const w = wordsFor(language);
+   const englishFrame = w === WORDS.en;
+@@ -278,7 +278,7 @@ export const questionReadingParts = (question, { referenceInfo = null, backUp =
+     const index = Number.isFinite(Number(stage.index)) ? Number(stage.index) + 1 : null;
+     const total = Number(stage.total) || null;
+     const prompt = clean(lineBreaksAsPauses(current.prompt || current.label));
+-    const choices = stageChoices(current, stage.workflow);
++    const choices = stageChoices(current, stage.workflow, evenChoiceKey);
+     if (prompt || choices.length) {
+       add(`step-${current.id || index || 1}`, 'step', w.labels.step, [`${w.step(index, total)}:`, sentence(prompt), choicesSentence(choices, { language })].filter(Boolean).join(' '));
+     }
+@@ -291,7 +291,7 @@ export const questionReadingParts = (question, { referenceInfo = null, backUp =
+   });
+   fields.forEach((field, index) => {
+     const label = clean(field.label || field.id);
+-    const options = choiceOptionsForField(field, multiAnswerChoiceSeed(question, field));
++    const options = choiceOptionsForField(field, multiAnswerChoiceSeed(question, field), evenChoiceKey);
+     // SP-4: a part with a checkpoint says the step it asks for first.
+     const step = checkpointOf(field);
+     const answer = options
+diff --git a/src/platform/workflow/WorkflowRunner.jsx b/src/platform/workflow/WorkflowRunner.jsx
+index 8fb4416e00f16b1be25c3f8fa9de48d7c6916040..65bee0253906c08737153f718bfaaf478bf0e75f 100644
+--- a/src/platform/workflow/WorkflowRunner.jsx
++++ b/src/platform/workflow/WorkflowRunner.jsx
+@@ -38,6 +38,7 @@ import { rederiveRestoredTables } from './tableSourceCheck.js';
+ import { buildWorkflowSummaryItems, shouldUseWorkflowFocusMode, summarizeStageResponse } from './workflowFocusMode';
+ import { stageFamily, stageFamilyLabel } from './stageFamilies';
+ import { choiceSeed, stableShuffleChoices, strengthenTwoChoiceSet } from '../interaction/choiceOptions.js';
++import { useEvenChoiceKey } from '../interaction/choiceOrder.js';
+ import { checkedGraphIsPointOnly, graphWindowOnly, studentPlottedPoints, workflowEndpointMarkers, workflowGraphDomainRestriction } from './workflowGraphVisuals.js';
+ import { resolveWorkflowTaskPrompt, selectPersistentWorkflowGraph, typedStagePlaceholder, typedStageToolProfile } from './workflowPresentation.js';
+ import { branchRestartedBy, buildWorkflowReviewState, firstIncorrectWorkflowIndex, stageShowsReason } from './workflowReviewState.js';
+@@ -306,6 +307,7 @@ function StageFigure({ graph, label = '' }) {
+ }
+ 
+ function ChoiceStage({ stage, value, onChange, disabled, controlsBranch = false, showFigure = true }) {
++  const evenChoiceKey = useEvenChoiceKey();
+   /*
+    * A BRANCH CONTROLLER RENDERS EXACTLY THE CHOICES PREFLIGHT VALIDATED.
+    *
+@@ -331,6 +333,7 @@ function ChoiceStage({ stage, value, onChange, disabled, controlsBranch = false,
+   const choices = stableShuffleChoices(
+     closedSet ? authored : strengthenTwoChoiceSet(authored),
+     choiceSeed(stage.id, stage.prompt, stage.label),
++    evenChoiceKey,
+   );
+   return (
+     <>
+diff --git a/src/tools/relationMapping/RelationMapping.jsx b/src/tools/relationMapping/RelationMapping.jsx
+index 97fcd3b46c710e6896223f8bf98388d4e8634d65..ba69917f080d191673e5dd38d2b3333f999ef50f 100644
+--- a/src/tools/relationMapping/RelationMapping.jsx
++++ b/src/tools/relationMapping/RelationMapping.jsx
+@@ -5,6 +5,7 @@ import ToolShell, { Panel, ToolSplit, ResultPill, TaskCard, HintPanel } from '..
+ import useToolSubmission from '../shared/useToolSubmission';
+ import MathDisplay from '../../MathDisplay';
+ import { choiceSeed, stableShuffleChoices, strengthenTwoChoiceSet } from '../../platform/interaction/choiceOptions.js';
++import { useEvenChoiceKey } from '../../platform/interaction/choiceOrder.js';
+ import { ChoiceMark, useChoiceGroup } from '../../platform/interaction/choiceGroup.js';
+ import EnlargeableFigure from '../../components/common/EnlargeableFigure.jsx';
+ import useMathUndoHistory, { questionUndoResetKey } from '../../platform/workView/useMathUndoHistory.js';
+@@ -362,16 +363,19 @@ export default function RelationMapping({ questionData = {}, onAction, coachingR
+ 
+   // The choices and the rule are shared with the server's grader
+   // (functions/shared/relationFunctionChoice.mjs), which grades what this sends.
++  const evenChoiceKey = useEvenChoiceKey();
+   const functionChoiceOptions = useMemo(() => stableShuffleChoices(
+     FUNCTION_CHOICES.map((choice) => ({ ...choice })),
+     choiceSeed(questionData.questionId || questionData.prompt, 'relation-function-status'),
+-  ), [questionData.questionId, questionData.prompt]);
++    evenChoiceKey,
++  ), [questionData.questionId, questionData.prompt, evenChoiceKey]);
+ 
+   const optionsForField = (field) => {
+     const authored = Array.isArray(field?.options) ? field.options : [];
+     return stableShuffleChoices(
+       strengthenTwoChoiceSet(authored),
+       choiceSeed(questionData.questionId || questionData.prompt, field.id),
++      evenChoiceKey,
+     );
+   };
+ 
+diff --git a/src/tools/representationBridge/LinearMultipleRepresentationsBoard.jsx b/src/tools/representationBridge/LinearMultipleRepresentationsBoard.jsx
+index 7551ca9eeeda866ddd38d67c631e48189ff6a0ed..48c6b1103b9c44151216d20caec3ea6c0e8e02c1 100644
+--- a/src/tools/representationBridge/LinearMultipleRepresentationsBoard.jsx
++++ b/src/tools/representationBridge/LinearMultipleRepresentationsBoard.jsx
+@@ -18,6 +18,7 @@ import UniversalUndoButton from '../../components/common/UniversalUndoButton.jsx
+ import Dialog from '../../ui/Dialog.jsx';
+ import { isSingleLineAnswerTarget } from '../../platform/interaction/answerEntryUx.js';
+ import { choiceSeed, stableShuffleChoices } from '../../platform/interaction/choiceOptions.js';
++import { useEvenChoiceKey } from '../../platform/interaction/choiceOrder.js';
+ import useMathUndoHistory, { questionUndoResetKey } from '../../platform/workView/useMathUndoHistory.js';
+ import usePhoneWidth from '../../platform/layout/usePhoneWidth.js';
+ import BridgeStageSteps from './BridgeStageSteps.jsx';
+@@ -828,13 +829,14 @@ export default function LinearMultipleRepresentationsBoard({ questionData = {},
+   // by its words, never by its place in the list, so the order changes no
+   // verdict.
+   const meaningsSeedOwner = questionData.questionId || questionData.id || questionData.prompt || '';
++  const evenChoiceKey = useEvenChoiceKey();
+   const contextChoices = useMemo(() => {
+     const banks = contextData.choiceBanks || contextData.choices || {};
+     return Object.fromEntries(CONTEXT_FIELDS.map(({ key }) => {
+       const authored = Array.isArray(banks[key]) ? banks[key] : Array.isArray(contextData[key]?.choices) ? contextData[key].choices : null;
+-      return [key, authored ? stableShuffleChoices(authored, choiceSeed(meaningsSeedOwner, 'lmr-meaning', key)) : null];
++      return [key, authored ? stableShuffleChoices(authored, choiceSeed(meaningsSeedOwner, 'lmr-meaning', key), evenChoiceKey) : null];
+     }));
+-  }, [contextData, meaningsSeedOwner]);
++  }, [contextData, meaningsSeedOwner, evenChoiceKey]);
+   // The score's own rule, so Check and Submit judge the domain against the same key.
+   const expectedDomain = resolveExpectedDomain(questionData);
+ 
+diff --git a/tests/platform/evenChoiceOrder.test.mjs b/tests/platform/evenChoiceOrder.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..eb971797a504f067ae19d2145f534dfaebdd0b51
+--- /dev/null
++++ b/tests/platform/evenChoiceOrder.test.mjs
+@@ -0,0 +1,143 @@
++// The choice shuffle is made even (src/platform/interaction/choiceOrder.js).
++//
++// An assignment made from EVEN_CHOICES_FROM on shows each option as often in
++// every place, for each student or for everyone given it; one made before
++// keeps the order its students have seen, exactly.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync, statSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
++import { choiceOptionsForField, choiceSeed, multiAnswerChoiceSeed, stableShuffleChoices } from '../../src/platform/interaction/choiceOptions.js';
++import { EVEN_CHOICES_FROM, EVEN_CHOICES_PER, evenChoiceKey } from '../../src/platform/interaction/choiceOrder.js';
++import { questionReadingParts } from '../../src/platform/language/questionReading.js';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const source = (file) => executableSource(readFileSync(path.join(repo, file), 'utf8'));
++const NEW = new Date(EVEN_CHOICES_FROM + 86400000);
++const keyFor = (student, extra = {}) => evenChoiceKey({ createdAt: NEW, generationKey: `asg1|${student}|3|variant:0`, ...extra });
++const plain = (option) => String(option && typeof option === 'object' ? option.id ?? option.value ?? option.label : option);
++
++const lessonFiles = (folder) => readdirSync(folder).sort().flatMap((name) => {
++  const full = path.join(folder, name);
++  return statSync(full).isDirectory() ? lessonFiles(full) : name.endsWith('.json') ? [full] : [];
++});
++/** Every part of the built-in lessons that has choices, with its key among them. */
++const parts = lessonFiles(path.join(repo, 'teacher-import-jsons')).flatMap((file) => (
++  parseAssignmentBlueprintText(readFileSync(file, 'utf8')).questions.flatMap((question) => (
++    (question.type === 'multiAnswer' ? question.answerFields : []).flatMap((field) => {
++      const choices = (choiceOptionsForField(field) || []).map(plain);
++      const right = plain(field.answer ?? field.acceptedAnswers?.[0]);
++      return choices.includes(right) && !right.includes('{{') ? [{ question, field, right, size: choices.length }] : [];
++    })
++  ))
++));
++const shown = ({ question, field }, key) => choiceOptionsForField(field, multiAnswerChoiceSeed(question, field), key).map(plain);
++
++const VIEWERS = 200;
++for (const [per, viewers] of [
++  // The same assignment, many students.
++  ['student', (index) => keyFor(`student-${index}`, { per: 'student' })],
++  // Many assignments, one order in each.
++  ['class', (index) => evenChoiceKey({ createdAt: NEW, generationKey: `asg-${index}|any|3|variant:0`, per: 'class' })],
++]) {
++  test(`one order per ${per}: the right choice is in every place alike, over ${VIEWERS} viewers of every built-in part`, () => {
++    const places = new Map();
++    for (const part of parts) {
++      const mine = Array(part.size).fill(0);
++      for (let index = 0; index < VIEWERS; index += 1) mine[shown(part, viewers(index)).indexOf(part.right)] += 1;
++      // One part, 200 viewers: chance alone moves a place by up to about 14 points.
++      mine.forEach((count, place) => assert.ok(Math.abs(count / VIEWERS - 1 / part.size) < 0.16, `${part.question.questionId} ${part.field.id}: place ${place + 1} in ${count} of ${VIEWERS}`));
++      const all = places.get(part.size) || Array(part.size).fill(0);
++      places.set(part.size, all.map((count, place) => count + mine[place]));
++    }
++    assert.ok(parts.length > 400 && places.has(3) && places.has(4), `${parts.length} parts`);
++    for (const [size, counts] of places) {
++      if (![3, 4].includes(size)) continue; // Too few parts of the other sizes to hold to one point.
++      const total = counts.reduce((sum, count) => sum + count, 0);
++      counts.forEach((count, place) => assert.ok(Math.abs(count / total - 1 / size) < 0.01, `${size} choices, place ${place + 1}: ${(100 * count / total).toFixed(1)}%`));
++    }
++  });
++}
++
++test('wherever an option is written, it is shown in every place alike', () => {
++  for (const size of [2, 3, 4, 5, 6]) {
++    const options = Array.from({ length: size }, (_, index) => `option ${index + 1}`);
++    const counts = options.map(() => Array(size).fill(0));
++    for (let index = 0; index < 6000; index += 1) {
++      stableShuffleChoices(options, 'q::part', keyFor(`student-${index}`)).forEach((option, place) => { counts[options.indexOf(option)][place] += 1; });
++    }
++    counts.flat().forEach((count) => assert.ok(Math.abs(count / 6000 - 1 / size) < 0.03, `${size} choices: ${JSON.stringify(counts)}`));
++  }
++});
++
++test('an assignment made before the date keeps its order exactly, and so does a host that passes no date', () => {
++  const generationKey = 'asg1|student-1|3|variant:0';
++  for (const createdAt of [null, undefined, '', 'not a date', new Date(EVEN_CHOICES_FROM - 1), { seconds: EVEN_CHOICES_FROM / 1000 - 1 }]) {
++    assert.equal(evenChoiceKey({ createdAt, generationKey }), '', String(createdAt));
++  }
++  assert.equal(evenChoiceKey({ createdAt: NEW }), '', 'no question key, no even order');
++  // The orders main drew on 23 December 2026, written out.
++  const options = ['a', 'b', 'c', 'd'];
++  assert.deepEqual(['q1::x', 'q2::x', 'q3::x', 'q4::x', 'q5::x'].map((seed) => stableShuffleChoices(options, seed).join('')), ['cabd', 'cbad', 'bcda', 'bcda', 'bcda']);
++  assert.deepEqual(choiceOptionsForField({ options }, 'q1::x', ''), choiceOptionsForField({ options }, 'q1::x'));
++});
++
++test('every way a stored date arrives is read', () => {
++  const generationKey = 'asg1|student-1|3|variant:0';
++  const ms = NEW.getTime();
++  for (const createdAt of [NEW, ms, NEW.toISOString(), { toMillis: () => ms }, { seconds: ms / 1000, nanoseconds: 0 }, new Date(EVEN_CHOICES_FROM)]) {
++    assert.notEqual(evenChoiceKey({ createdAt, generationKey }), '');
++  }
++});
++
++test('a student sees one order on every visit, wherever the question stands in the assignment; the constant says who shares it', () => {
++  const options = ['a', 'b', 'c', 'd', 'e'];
++  const order = (generationKey, per) => stableShuffleChoices(options, 'q::x', evenChoiceKey({ createdAt: NEW, generationKey, per })).join('');
++  for (const per of ['student', 'class']) {
++    assert.equal(order('asg1|s1|3|variant:0', per), order('asg1|s1|9|variant:0', per), 'the question moved in the assignment');
++  }
++  const students = Array.from({ length: 40 }, (_, index) => `s${index}`);
++  assert.ok(new Set(students.map((student) => order(`asg1|${student}|3|variant:0`, 'student'))).size > 20, 'per student: their own');
++  assert.equal(new Set([...students, 'teacher-preview'].map((student) => order(`asg1|${student}|3|variant:0`, 'class'))).size, 1, 'per class: one, the preview included');
++  assert.ok(new Set(students.map((_, index) => order(`asg${index}|s1|3|variant:0`, 'class'))).size > 20, 'per class: another assignment, another order');
++  assert.ok(['student', 'class'].includes(EVEN_CHOICES_PER));
++});
++
++test('Read aloud says the choices in the order on the screen', () => {
++  const key = keyFor('student-7');
++  const options = ['four', 'five', 'six', 'seven'];
++  const field = { id: 'x', label: 'Pick one', options, answer: 'four' };
++  const question = { questionId: 'q9', type: 'multiAnswer', prompt: 'Which?', answerFields: [field] };
++  const stage = { id: 'pick', kind: 'multipleChoice', prompt: 'Which?', choices: options };
++  const places = (text) => options.map((option) => text.indexOf(option));
++  const inOrder = (text, order) => { const at = order.map((option) => text.indexOf(option)); return at.every((place, index) => place >= 0 && (index === 0 || place > at[index - 1])); };
++  const partText = questionReadingParts(question, { evenChoiceKey: key }).find((part) => part.id === 'part-x').text;
++  assert.ok(inOrder(partText, choiceOptionsForField(field, multiAnswerChoiceSeed(question, field), key)), `${partText} ${places(partText)}`);
++  const stepText = questionReadingParts({ questionId: 'q9', prompt: 'p' }, { evenChoiceKey: key, stage: { stage, index: 0, total: 1, workflow: [stage] } }).map((part) => part.text).join(' ');
++  assert.ok(inOrder(stepText, stableShuffleChoices(options, choiceSeed(stage.id, stage.prompt, stage.label), key)), stepText);
++});
++
++test('every screen that shuffles choices takes the key, and the question screen gives it', () => {
++  const engine = source('src/QuestionEngine.jsx');
++  assert.match(engine, /<EvenChoiceKeyProvider value=\{evenChoiceKeyFor\(\{ createdAt: props\.createdAt, generationKey \}\)\}>/);
++  assert.match(region(engine, 'questionReadingParts(processedQuestion, {', '}),', 'the reading'), /\n\s*evenChoiceKey,/);
++  for (const [file, calls] of [
++    ['src/MultiAnswerGrader.jsx', 2], ['src/platform/workflow/WorkflowRunner.jsx', 1], ['src/tools/relationMapping/RelationMapping.jsx', 2],
++    ['src/tools/representationBridge/LinearMultipleRepresentationsBoard.jsx', 1],
++  ]) {
++    const text = source(file);
++    assert.match(text, /const evenChoiceKey = useEvenChoiceKey\(\);/, file);
++    const starts = [...text.matchAll(/(?:stableShuffleChoices|choiceOptionsForField)\(/g)].map((match) => match.index);
++    assert.equal(starts.length, calls, `${file}: every call is counted here`);
++    for (const start of starts) {
++      let depth = 0; let end = text.indexOf('(', start);
++      do { depth += text[end] === '(' ? 1 : text[end] === ')' ? -1 : 0; end += 1; } while (depth > 0);
++      assert.match(text.slice(start, end), /evenChoiceKey[^,()]*,?\s*\)$/, `${file}: ${text.slice(start, end)}`);
++    }
++  }
++});
+diff --git a/tests/platform/packetToolPolishBoardTableLab.test.mjs b/tests/platform/packetToolPolishBoardTableLab.test.mjs
+index ff678d3180a86cd4851c2faa345280db7bbe20eb..67b8f0f577a4218a6a1bcbe15bea8bedd343bcc2 100644
+--- a/tests/platform/packetToolPolishBoardTableLab.test.mjs
++++ b/tests/platform/packetToolPolishBoardTableLab.test.mjs
+@@ -32,7 +32,7 @@ test('board: with unlimited tries, an unfinished board is not offered "Submit an
+ test('board: each list of meanings is shown in a stable shuffled order, not the authored one', () => {
+   const source = board();
+   const choices = region(source, 'const contextChoices = useMemo(', '}, [contextData', 'meaning choices');
+-  assert.match(choices, /stableShuffleChoices\(authored, choiceSeed\(meaningsSeedOwner, 'lmr-meaning', key\)\)/);
++  assert.match(choices, /stableShuffleChoices\(authored, choiceSeed\(meaningsSeedOwner, 'lmr-meaning', key\)[,)]/);
+   // The select shows the shuffled list and records the meaning's words: the
+   // order cannot change a verdict.
+   assert.match(source, /choices\.map\(\(option\) => <option key=\{option\} value=\{option\}>/);

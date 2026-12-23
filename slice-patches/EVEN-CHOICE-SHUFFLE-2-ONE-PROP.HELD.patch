@@ -1,0 +1,46 @@
+diff --git a/docs/plans/switch-ledger/notes/even-choice-shuffle.md b/docs/plans/switch-ledger/notes/even-choice-shuffle.md
+index 62cc9cfd0748e24198171fccf2937b722e7b09a1..eab552852f0b2423a9052c5b95bf4e791a48fca4 100644
+--- a/docs/plans/switch-ledger/notes/even-choice-shuffle.md
++++ b/docs/plans/switch-ledger/notes/even-choice-shuffle.md
+@@ -34,3 +34,7 @@ Every hunk is **(a)**, a visible change for the owner's yes. The patch is held u
+ ## One existing test is edited
+ 
+ `tests/platform/packetToolPolishBoardTableLab.test.mjs` read the graph board's call to the end of its last bracket. The call now has one more argument. The test still holds that the meanings are shuffled with the question's and the field's seed.
++
++## The last patch: one prop
++
++`src/app/student/assignmentWorkspaceView.jsx` gives the question screen the assignment's date. It is its own patch because the file is the integrator's. **Without it nothing changes on any screen.**
+diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c5e6b9b2de9f54f2c2ce512d5a57e682d4a86995
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a16cfdda8f6bea02","at":"+1489","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."}
++]
+diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
+index a8365ef1bfffcf035997e06eacf1ab6249c36205..36b98025fd04dc31d1c0990b3fec673dde4c974b 100644
+--- a/src/app/student/assignmentWorkspaceView.jsx
++++ b/src/app/student/assignmentWorkspaceView.jsx
+@@ -1486,6 +1486,7 @@ export function createAssignmentWorkspaceView(
+               question={questions[currentQuestionIndex]}
+               questionRecord={workingTracker?.[currentQuestionIndex]}
+               generationKey={`${activeAssignmentId}|${generationStudentKey}|${currentQuestionIndex}|variant:${currentRecord.variantIndex}`}
++              createdAt={assignment.createdAt}
+               familyContext={currentFamilyContext}
+               adaptation={currentAdaptation}
+               // Rebuilt with every tracker change (the mastery profile under
+diff --git a/tests/platform/evenChoiceOrder.test.mjs b/tests/platform/evenChoiceOrder.test.mjs
+index eb971797a504f067ae19d2145f534dfaebdd0b51..fa28788d21376db9f98746b3049b88a4fc678044 100644
+--- a/tests/platform/evenChoiceOrder.test.mjs
++++ b/tests/platform/evenChoiceOrder.test.mjs
+@@ -141,3 +141,8 @@ test('every screen that shuffles choices takes the key, and the question screen
+     }
+   }
+ });
++
++test('the student assignment screen gives the question screen its assignment\'s date', () => {
++  const view = source('src/app/student/assignmentWorkspaceView.jsx');
++  assert.match(region(view, 'questionRecord={workingTracker?.[currentQuestionIndex]}', 'adaptation={currentAdaptation}', 'the student\'s question'), / createdAt=\{assignment\.createdAt\}/);
++});

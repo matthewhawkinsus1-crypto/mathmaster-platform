@@ -19,3 +19,12 @@ A box's own options are shown in an order drawn from the item's seed. Grading an
 **It meets the unit patch in one place:** the ledger record `docs/plans/switch-ledger/functions/lib/mathPath.js.json` holds both patches' rows. The code lines do not overlap. Because of that record it does not apply to main alone.
 
 **Functions to deploy:** those that load `functions/lib/mathPath.js`; the release tool picks them from the diff. No rules, no index, no bank content, no change to Hosting's files.
+
+## EVEN-CHOICE-SHUFFLE: HELD
+
+The choice shuffle is made even. **Held for the owner's yes; do not apply.**
+
+| Patch | Base | Tree after | sha256 |
+| --- | --- | --- | --- |
+| `EVEN-CHOICE-SHUFFLE-1.HELD.patch` | main `44403d0d1fe9` | `a8f4edfbad2415663e25732232a10fb397169365` | `30970f4f41c4e5b1d257acbace14089a6f1c0b866527e3b84d3b9f4e0ff09d48` |
+| `EVEN-CHOICE-SHUFFLE-2-ONE-PROP.HELD.patch` | the patch above | `4cec2c4f4cf7ea0f67848e7b489e3daefd173d47` | `7836e0334e5aabcbfed6b19e65d61573c96eaced6b3a6503a75eac5ca8f0f19a` |

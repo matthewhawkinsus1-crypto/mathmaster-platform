@@ -5,6 +5,10 @@
 
 ## Latest, newest first
 
+### 2026-12-23: the choice shuffle is made even: two HELD patches
+
+Names, base, trees and sha256 are in `slice-patches/README.md`. Held for the owner's yes.
+
 ### 2026-12-22 21:15 UTC: on the unit patch's FINAL cut; the patch file is again the SAME, `1a341811…`
 
 - **Base:** main `32a5b9bb41f4` and NUMBER-BOX-ACCEPTS-OWN-UNIT `e0b90910…bc4868`, tree `2790a7351d1d40a1bd7f9c0113cf60093fe8bad2`. **Tree after:** `85804a1b2c729aa599b4aaf22b9a6d1fd9e9ba8f`.
