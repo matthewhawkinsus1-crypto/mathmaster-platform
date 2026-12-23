@@ -1,0 +1,434 @@
+From 9be5dc55d746147c6de9c09056348a1ef4be18b3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 04:54:03 +0000
+Subject: [PATCH] Review / Edit Setup: Save is held only by what this review
+ changes
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ .../notes/setup-review-own-changes.md         | 25 +++++++
+ .../teacher/LessonPreflightModal.jsx.json     |  4 ++
+ .../components/teacher/preflightSteps.js.json | 10 +++
+ .../teacher/testCyclePreviewModel.js.json     |  3 +
+ .../teacher/LessonPreflightModal.jsx          | 31 ++++++---
+ src/components/teacher/preflightSteps.js      | 52 ++++++++++++--
+ src/platform/teacher/testCyclePreviewModel.js |  9 +++
+ .../teacherWorkflow/setupGuardJourneys.mjs    | 42 ++++++++++++
+ .../setupReviewStandingBlockers.test.mjs      | 68 +++++++++++++++++++
+ 9 files changed, 229 insertions(+), 15 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/setup-review-own-changes.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/preflightSteps.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/testCyclePreviewModel.js.json
+ create mode 100644 tests/platform/setupReviewStandingBlockers.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/setup-review-own-changes.md b/docs/plans/switch-ledger/notes/setup-review-own-changes.md
+new file mode 100644
+index 000000000..b0c3bf144
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/setup-review-own-changes.md
+@@ -0,0 +1,25 @@
++# A review of an existing lesson is held only by what it changes
++
++**On top of `setup-edit-guard`. Box d: a fix, no new words, no switch.**
++
++**Before.** "Review / Edit Setup" on a lesson in an Honors class, when the lesson lacks Honors depth, kept "Save Setup" grey ("1 thing still to fix"). Not even a due date could be moved. Once students have work in the lesson its questions cannot change either, so that review could never be saved.
++
++**After.** A rule the lesson already broke when the review opened does not hold Save, unless this review changes what that rule reads. The Honors panel still shows what depth is missing.
++
++| Rule | Holds Save again when this review |
++|---|---|
++| Title | changes the title and leaves it empty |
++| Due date missing | changes the due date or adds a class |
++| Late date, release date | changes either date the rule compares |
++| Honors depth | adds a class, or takes depth out of the questions |
++| DOL window | changes the DOL setting or its minutes |
++| Lesson checks | brings in an error that was not there |
++| Secure Test's server check | changes the Test's contract (its title is not part of it) |
++
++**What does not change.** Creating a lesson, or giving a Library lesson to a class: every rule holds as before. The save still runs its own checks on the questions.
++
++**Limit.** A saved lesson whose questions fail today's checks still cannot be opened in this review at all. A message says so; Dates & Classes still moves its dates.
++
++**First load.** Nothing: these files load when a review opens.
++
++**Tests.** `tests/platform/setupReviewStandingBlockers.test.mjs`; steps G5 and G6 of `tests/browser/teacherWorkflow/setupGuardJourneys.mjs`, desktop and phone.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index 320faf527..5e8234e2a 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -3,6 +3,7 @@
+ {"key":"1e002c15f65fb516","at":"+865","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"24c86f7f7c825cc5","at":"+1635","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): -              {AI_BUILD_OFFERED && ("},
+ {"key":"406abfcfe95e92df","at":"+940","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"4432ec61fef56297","at":"+1179","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
+ {"key":"4da4ade1fa26bfee","at":"+2475","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"54d141e383271356","at":"+1797","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -          <legend style={legendStyle}>Guided Notes by section</legend>"},
+ {"key":"60ed0c75195c149f","at":"+1804","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                {humanRole(role)} Guided Notes"},
+@@ -11,11 +12,14 @@
+ {"key":"75233d852b5fa0af","at":"+1807","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                  <option value=\"authoredOnly\">Only when meaningful notes are authored</option>"},
+ {"key":"76e7abb1ef1bebe3","at":"+271,5","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "},
++{"key":"904a29805fe237cd","at":"+691,20","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
+ {"key":"96b784186f02b5d5","at":"+1629,5","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +            {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && ("},
+ {"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"},
+ {"key":"ada17df3151b5b6b","at":"+2744,6","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"bfec095e95371f03","at":"+735","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"cdb9cb55c29c84fe","at":"+902","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"e9f819eb1b23eeb8","at":"+64","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
+ {"key":"ef59d03ad1ed1b77","at":"+85","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"f0f7f2eb837a4950","at":"+82","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
+ {"key":"fa5f446c16c9cb58","at":"+288","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/preflightSteps.js.json b/docs/plans/switch-ledger/src/components/teacher/preflightSteps.js.json
+new file mode 100644
+index 000000000..24643c060
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/preflightSteps.js.json
+@@ -0,0 +1,10 @@
++[
++{"key":"2332087c361daefa","at":"+175","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
++{"key":"332e538d5943f3ee","at":"+184","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
++{"key":"4ee6d18d4245d6b4","at":"+167","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
++{"key":"5073660750e8c06b","at":"+211,38","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
++{"key":"59eef2c0ca3dba19","at":"+32","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
++{"key":"8d5feea264c02d3f","at":"+157","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
++{"key":"a36be91799c5c6de","at":"+204","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
++{"key":"ce32e6c92fd6cd18","at":"+192","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/testCyclePreviewModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/testCyclePreviewModel.js.json
+new file mode 100644
+index 000000000..85101492a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/testCyclePreviewModel.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"3515e8499b10a79a","at":"+206,9","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"}
++]
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index 5ded9dcb8..8a594fea6 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -61,7 +61,7 @@ import {
+ } from '../../platform/assignments/canonicalCcmrHydration.js';
+ import { seedPathQuestionBank } from '../../platform/path/pathCoverageService.js';
+ import { clearTeacherPathBankSnapshotCache } from '../../platform/path/pathBankSimulationService.js';
+-import { testCycleCandidateContract } from '../../platform/teacher/testCyclePreviewModel.js';
++import { sameTestCycleContract, testCycleCandidateContract } from '../../platform/teacher/testCyclePreviewModel.js';
+ import {
+   familyDocumentsToRegister,
+   registrableTestCycleFamilies,
+@@ -79,7 +79,7 @@ import { classworkExampleCoverage } from '../../platform/supports/workedExample/
+ import { RECOVERY_REPAIR_INSTRUCTION } from '../../platform/recovery/recoveryReadinessCopy.js';
+ import SectionBalanceRigorAudit from './SectionBalanceRigorAudit.jsx';
+ import {
+-  PREFLIGHT_STEPS, blockersForStep, collectReviewBlockers,
++  PREFLIGHT_STEPS, blockersForStep, blockersFromThisReview, collectReviewBlockers,
+   describePreflightAction, stepIndex, summarizePreflightReadiness,
+ } from './preflightSteps';
+ import AdaptivePreview from './AdaptivePreview.jsx';
+@@ -688,11 +688,26 @@ export const LessonPreflightModal = ({
+     const key = String(effectiveAssignmentV5.assignment?.assignmentKey ?? '').trim();
+     return key && findAssignmentKeyConflict({ assignments: existingAssignments, assignmentKey: key }) ? key : '';
+   }, [reviewMode, existingAssignments, effectiveAssignmentV5]);
+-  const readiness = useMemo(() => summarizePreflightReadiness({
+-    blockers: collectReviewBlockers({ draft, classPeriods, honorsSelected, honorsReport: readinessHonorsReport, honorsCcmr: honorsCcmrState, duplicateAssignmentKey }),
+-    validationErrors,
+-    bundleIsValid: preflightModel.isValid,
+-  }), [draft, classPeriods, honorsSelected, readinessHonorsReport, honorsCcmrState, duplicateAssignmentKey, validationErrors, preflightModel.isValid]);
++  // A review of an existing lesson as it opened, before its teacher touched it.
++  // It is held only by what they change (blockersFromThisReview); the save
++  // checks the questions again itself. Kept up to date until the first change,
++  // because the class list and the answer forms can arrive after the review.
++  const openedReview = useRef(null);
++  if (isUpdateMode && (!openedReview.current || (openedReview.current.draft === draft && openedReview.current.source === workingAssignmentV5))) {
++    openedReview.current = { draft, source: workingAssignmentV5, assignmentV5: effectiveAssignmentV5, honorsReport, validationErrors };
++  }
++  const readiness = useMemo(() => {
++    const blockers = collectReviewBlockers({ draft, classPeriods, honorsSelected, honorsReport: readinessHonorsReport, honorsCcmr: honorsCcmrState, duplicateAssignmentKey });
++    if (!isUpdateMode) return summarizePreflightReadiness({ blockers, validationErrors, bundleIsValid: preflightModel.isValid });
++    const opened = openedReview.current;
++    const newErrors = newlyIntroducedPreflightErrors(opened.validationErrors, validationErrors);
++    return summarizePreflightReadiness({
++      blockers: blockersFromThisReview({ blockers, opened, now: { draft, honorsReport: readinessHonorsReport } }),
++      validationErrors: newErrors,
++    });
++  }, [isUpdateMode, draft, classPeriods, honorsSelected, readinessHonorsReport, honorsCcmrState, duplicateAssignmentKey, validationErrors, preflightModel.isValid]);
++  // A saved Test the review leaves alone does not wait for the server to pass it again.
++  const testCycleAsOpened = isUpdateMode && sameTestCycleContract(openedReview.current.assignmentV5, effectiveAssignmentV5);
+ 
+   // The student preview shows either version, from the same object Create
+   // publishes for it: the reviewed assignment, or the final Honors one.
+@@ -1161,7 +1176,7 @@ export const LessonPreflightModal = ({
+ 
+   const canCreate = readiness.canCreate
+     && !busy
+-    && (!testCyclePreview || (serverCyclePreflight?.loading === false && serverCyclePreflight.blocked !== true))
++    && (!testCyclePreview || testCycleAsOpened || (serverCyclePreflight?.loading === false && serverCyclePreflight.blocked !== true))
+     // A box that asks for a form: its keys are read once the rule is in.
+     && !answerFormGate.blocked;
+   // The button says which of the two actions it performs. A teacher who has
+diff --git a/src/components/teacher/preflightSteps.js b/src/components/teacher/preflightSteps.js
+index 25edf98a1..387995360 100644
+--- a/src/components/teacher/preflightSteps.js
++++ b/src/components/teacher/preflightSteps.js
+@@ -29,7 +29,7 @@ export const PREFLIGHT_STEPS = Object.freeze([
+ 
+ export const PREFLIGHT_STEP_IDS = Object.freeze(PREFLIGHT_STEPS.map((step) => step.id));
+ 
+-const blocker = (stepId, message) => ({ stepId, message });
++const blocker = (stepId, message, rule) => ({ stepId, message, ...(rule ? { rule } : {}) });
+ 
+ // The check's own names (courseRigor.js), and one for a report that lists no gaps.
+ const HONORS_BLOCKER_LABELS = Object.freeze({
+@@ -154,7 +154,7 @@ export const collectReviewBlockers = ({
+   const mode = resolveCreationMode({ assignedClassIds: assignedIds, assignedClassPeriods: assignedPeriods });
+ 
+   if (!String(draft.title || '').trim()) {
+-    blockers.push(blocker('details', 'Give the assignment a title.'));
++    blockers.push(blocker('details', 'Give the assignment a title.', 'title'));
+   }
+   const reusedKey = String(duplicateAssignmentKey || '').trim();
+   if (reusedKey) {
+@@ -164,7 +164,7 @@ export const collectReviewBlockers = ({
+   // to save to the library forced teachers to invent a date and then remember
+   // to fix it, which is worse than having none.
+   if (mode === 'assign' && !draft.dueAt) {
+-    blockers.push(blocker('details', 'Set a due date before assigning this to students.'));
++    blockers.push(blocker('details', 'Set a due date before assigning this to students.', 'dueDate'));
+   }
+   // The late window is optional now. Without one, work after the due date is
+   // practice rather than a second graded chance.
+@@ -172,7 +172,7 @@ export const collectReviewBlockers = ({
+     const due = parseDate(draft.dueAt);
+     const late = parseDate(draft.lateDueAt);
+     if (due === null || late === null || late <= due) {
+-      blockers.push(blocker('details', 'The final late due date must be after the regular due date.'));
++      blockers.push(blocker('details', 'The final late due date must be after the regular due date.', 'lateDate'));
+     }
+   }
+   if (draft.releaseAt && draft.dueAt) {
+@@ -181,7 +181,7 @@ export const collectReviewBlockers = ({
+     // A release after the due date hides the assignment until it is already
+     // late, which reads as "nothing appeared" to every student in the class.
+     if (release !== null && due !== null && release >= due) {
+-      blockers.push(blocker('details', 'The release time must be before the due date, or students will never see it open.'));
++      blockers.push(blocker('details', 'The release time must be before the due date, or students will never see it open.', 'releaseDate'));
+     }
+   }
+ 
+@@ -189,7 +189,7 @@ export const collectReviewBlockers = ({
+   // Check step says so rather than the Classes step complaining about it.
+   if (honorsSelected && honorsReport && !honorsReport.isHonorsReady) {
+     const gap = describeHonorsGap(honorsReport);
+-    if (gap) blockers.push(blocker('classes', `An Honors class is selected. ${gap}`));
++    if (gap) blockers.push(blocker('classes', `An Honors class is selected. ${gap}`, 'honorsDepth'));
+     // The source's own CCMR gap is not the question: the Honors version
+     // replaces Practice with audited items, and that version is judged below.
+   }
+@@ -201,13 +201,51 @@ export const collectReviewBlockers = ({
+   if (draft.dolEnabled === true) {
+     const minutes = Number(draft.dolMinutesBeforeEnd);
+     if (!Number.isFinite(minutes) || minutes < 1 || minutes > 30) {
+-      blockers.push(blocker('delivery', 'The DOL window must open between 1 and 30 minutes before the period ends.'));
++      blockers.push(blocker('delivery', 'The DOL window must open between 1 and 30 minutes before the period ends.', 'dolWindow'));
+     }
+   }
+ 
+   return blockers;
+ };
+ 
++/*
++ * A REVIEW OF AN EXISTING LESSON IS HELD ONLY BY WHAT IT CHANGES.
++ *
++ * Review / Edit Setup opens on a lesson that is already saved, so a rule it
++ * broke before this review is not this review's to answer for: an Honors lesson
++ * without Honors depth could not have its due date moved, and once students
++ * have work in it its questions cannot be changed either, so it could never be
++ * saved at all. A blocker stands (is not counted) when everything its rule reads
++ * is as it was when the review opened. A blocker with no rule here always counts.
++ */
++const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
++const idsOf = (value) => (Array.isArray(value) ? value : []);
++const addsNone = (opened, now) => idsOf(now).every((entry) => idsOf(opened).includes(entry));
++const noNewClass = (opened, now) => (
++  addsNone(opened.assignedClassIds, now.assignedClassIds) && addsNone(opened.assignedClassPeriods, now.assignedClassPeriods)
++);
++const sameFields = (...fields) => (opened, now) => fields.every((field) => same(opened.draft[field] ?? '', now.draft[field] ?? ''));
++
++const RULE_UNTOUCHED = Object.freeze({
++  title: sameFields('title'),
++  dueDate: (opened, now) => sameFields('dueAt')(opened, now) && noNewClass(opened.draft, now.draft),
++  lateDate: sameFields('dueAt', 'lateDueAt'),
++  releaseDate: sameFields('releaseAt', 'dueAt'),
++  // The questions may gain depth in this review, and may not lose any.
++  honorsDepth: (opened, now) => noNewClass(opened.draft, now.draft)
++    && Array.isArray(opened.honorsReport?.missing)
++    && Array.isArray(now.honorsReport?.missing)
++    && addsNone(opened.honorsReport.missing, now.honorsReport.missing),
++  dolWindow: sameFields('dolEnabled', 'dolMinutesBeforeEnd'),
++});
++
++/** The blockers this review of an existing lesson brought in. `opened` and `now` are `{ draft, honorsReport }`. */
++export const blockersFromThisReview = ({ blockers = [], opened = null, now = null } = {}) => (
++  opened?.draft && now?.draft
++    ? blockers.filter((entry) => RULE_UNTOUCHED[entry?.rule]?.(opened, now) !== true)
++    : blockers
++);
++
+ /**
+  * Fold the tagged blockers and the bundle validation errors into what each
+  * screen needs: a count per step, a flat list, and whether Create can run.
+diff --git a/src/platform/teacher/testCyclePreviewModel.js b/src/platform/teacher/testCyclePreviewModel.js
+index c3c13eb51..4eba557ad 100644
+--- a/src/platform/teacher/testCyclePreviewModel.js
++++ b/src/platform/teacher/testCyclePreviewModel.js
+@@ -203,3 +203,12 @@ export const testCycleCandidateContract = (assignment = {}) => {
+     sections: (Array.isArray(source.sections) ? source.sections : []).map((section) => ({ role: section?.role || null })),
+   };
+ };
++
++/** Whether two reviews ask the server for the same Test. A title is not part of it. */
++export const sameTestCycleContract = (left, right) => {
++  const contract = (assignment) => {
++    const { title: _title, assignment: { title: _assignmentTitle, ...assignmentFields }, ...rest } = testCycleCandidateContract(assignment);
++    return JSON.stringify({ ...rest, assignment: assignmentFields });
++  };
++  return contract(left) === contract(right);
++};
+diff --git a/tests/browser/teacherWorkflow/setupGuardJourneys.mjs b/tests/browser/teacherWorkflow/setupGuardJourneys.mjs
+index afc92351d..1743c523f 100644
+--- a/tests/browser/teacherWorkflow/setupGuardJourneys.mjs
++++ b/tests/browser/teacherWorkflow/setupGuardJourneys.mjs
+@@ -15,6 +15,9 @@
+ //       second class. Nothing is stored; the review stays open and says why.
+ //   G3  The same lesson with only a new title: saved.
+ //   G4  MathMaster cannot read who has work: the change is refused, and says so.
++//   G5  A lesson in an Honors class, without Honors depth and with student work:
++//       a new due date is saved. The panel still says what depth it lacks.
++//   G6  The same lesson, given a late date before its due date: Save is held.
+ //
+ // Also: the reason fits the window, and no page error. Exit code 1 on any
+ // finding. Screenshots in tests/browser/artifacts/setupGuard/ (git-ignored).
+@@ -179,6 +182,45 @@ const run = async (page, device, expect) => {
+   await page.evaluate(() => { window.__mmHarnessStore.failServerReads = 'grades'; });
+   await save();
+   await refused('G4', third, 'MathMaster could not check whether students have work in this lesson.');
++
++  // G5 ------------------------------------------------------------------------
++  await page.evaluate(([target, classId]) => {
++    const db = window.__mmHarnessStore;
++    db.failServerReads = null;
++    const stored = db.get(target);
++    db.set(`classes/${classId}`, { ...db.get(`classes/${classId}`), courseLevel: 'honors' });
++    db.set(target, {
++      ...stored,
++      rigorVariant: 'honors',
++      sections: stored.sections.map((section) => ({ ...section, questions: (section.questions || []).map((question) => (question.dok > 2 ? { ...question, dok: 2 } : question)) })),
++    });
++  }, [lesson, CLASS.id]);
++  const saveIsOpen = async () => {
++    if (phone) await step('Check');
++    return review.locator('footer').getByRole('button', { name: 'Save Setup' }).isEnabled();
++  };
++  await openSetup();
++  await step('Classes');
++  expect('G5', await review.getByText(/Honors depth|higher-order reasoning/i).count() > 0, 'the review still shows what Honors depth it lacks');
++  await step('Details');
++  const due = review.getByLabel('Regular due date');
++  const [day, time] = (await due.inputValue()).split('T');
++  const nextDay = new Date(Date.parse(`${day}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
++  const wasDue = (await get(lesson)).dueAt;
++  await due.fill(`${nextDay}T${time}`, { timeout: PREFLIGHT_MS });
++  const open = await saveIsOpen();
++  await page.screenshot({ path: path.join(ARTIFACTS, `G5-${device.name}.png`) });
++  if (expect('G5', open, `Save Setup can be pressed (${(await review.locator('footer').innerText()).replace(/\s+/g, ' ').slice(0, 120)})`)) {
++    await save();
++    await saved('G5', 'a new due date is saved on an Honors lesson without depth');
++    expect('G5', JSON.stringify((await get(lesson)).dueAt) !== JSON.stringify(wasDue), 'and stored');
++  }
++
++  // G6 ------------------------------------------------------------------------
++  await openSetup();
++  await step('Details');
++  await review.getByLabel(/late due date/i).first().fill(`${day}T00:01`, { timeout: PREFLIGHT_MS });
++  expect('G6', !(await saveIsOpen()), 'a late date before the due date, set in this review, holds Save');
+ };
+ 
+ for (const device of DEVICES) {
+diff --git a/tests/platform/setupReviewStandingBlockers.test.mjs b/tests/platform/setupReviewStandingBlockers.test.mjs
+new file mode 100644
+index 000000000..8261abf7a
+--- /dev/null
++++ b/tests/platform/setupReviewStandingBlockers.test.mjs
+@@ -0,0 +1,68 @@
++// A REVIEW OF AN EXISTING LESSON IS HELD ONLY BY WHAT IT CHANGES (audit eight:
++// an Honors lesson without Honors depth kept Save Setup grey, so not even its
++// due date could move). Driven in the real app by setupGuardJourneys.mjs (G5, G6).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { blockersFromThisReview, collectReviewBlockers } from '../../src/components/teacher/preflightSteps.js';
++import { sameTestCycleContract } from '../../src/platform/teacher/testCyclePreviewModel.js';
++
++const draft = { title: 'Lines', assignedClassIds: ['h1'], assignedClassPeriods: ['Period 1'], dueAt: '2026-12-18T23:59' };
++const shallow = { isHonorsReady: false, missing: ['higherOrderReasoning', 'modelingApplication', 'multipleRepresentations'] };
++const all = (review) => collectReviewBlockers({ draft: review.draft, honorsSelected: Boolean(review.honorsReport), honorsReport: review.honorsReport });
++const left = (opened, now) => blockersFromThisReview({ blockers: all(now), opened, now }).map((entry) => entry.rule);
++
++test('a lesson that opened without Honors depth can have its dates and title changed', () => {
++  const opened = { draft, honorsReport: shallow };
++  assert.deepEqual(all(opened).map((entry) => entry.rule), ['honorsDepth'], 'it is a blocker when a lesson is made');
++  assert.deepEqual(left(opened, opened), []);
++  assert.deepEqual(left(opened, { ...opened, draft: { ...draft, title: 'Lines again', dueAt: '2026-12-19T23:59' } }), []);
++  assert.deepEqual(left(opened, { ...opened, honorsReport: { ...shallow, missing: ['higherOrderReasoning'] } }), [], 'gaining some depth is not held against it');
++  assert.deepEqual(left(opened, { ...opened, draft: { ...draft, assignedClassIds: [], assignedClassPeriods: [] } }), [], 'nor is taking a class off');
++});
++
++test('Honors depth still holds a review that brings the problem in', () => {
++  const ready = { isHonorsReady: true, missing: [] };
++  assert.deepEqual(left({ draft, honorsReport: ready }, { draft, honorsReport: shallow }), ['honorsDepth'], 'the questions lost their depth');
++  assert.deepEqual(left({ draft, honorsReport: { ...shallow, missing: ['higherOrderReasoning'] } }, { draft, honorsReport: shallow }), ['honorsDepth'], 'or lost more of it');
++  assert.deepEqual(left({ draft, honorsReport: shallow }, { draft: { ...draft, assignedClassIds: ['h1', 'h2'] }, honorsReport: shallow }), ['honorsDepth'], 'another class would receive it');
++  assert.deepEqual(left({ draft, honorsReport: null }, { draft, honorsReport: shallow }), ['honorsDepth'], 'no opening report is not a pass');
++});
++
++test('each other rule stands while what it reads is untouched, and counts once it is changed', () => {
++  const cases = [
++    ['title', { title: '' }, { dueAt: '2026-12-19T23:59' }, { title: ' ' }],
++    ['dueDate', { dueAt: '' }, { title: 'New' }, { assignedClassIds: ['h1', 'h2'] }],
++    ['lateDate', { lateDueAt: '2026-12-10T23:59' }, { title: 'New' }, { lateDueAt: '2026-12-11T23:59' }],
++    ['releaseDate', { releaseAt: '2026-12-20T08:00' }, { title: 'New' }, { releaseAt: '2026-12-21T08:00' }],
++    ['dolWindow', { dolEnabled: true, dolMinutesBeforeEnd: 90 }, { title: 'New' }, { dolMinutesBeforeEnd: 80 }],
++  ];
++  for (const [rule, broken, elsewhere, touched] of cases) {
++    const opened = { draft: { ...draft, ...broken } };
++    assert.deepEqual(all(opened).map((entry) => entry.rule), [rule]);
++    assert.deepEqual(left(opened, { draft: { ...opened.draft, ...elsewhere } }), [], `${rule}, something else changed`);
++    assert.deepEqual(left(opened, { draft: { ...opened.draft, ...touched } }), [rule], `${rule}, changed and still broken`);
++    assert.deepEqual(left({ draft }, opened), [rule], `${rule}, broken by this review`);
++  }
++});
++
++test('a blocker without a rule, and a review with no opening state, are never waved through', () => {
++  const now = { draft, honorsReport: shallow };
++  assert.equal(blockersFromThisReview({ blockers: [{ stepId: 'check', message: 'x' }], opened: now, now }).length, 1);
++  assert.equal(blockersFromThisReview({ blockers: all(now), opened: null, now }).length, 1);
++});
++
++test('a saved Test is left alone by a new title, and asked about again when its contract changes', () => {
++  const lesson = { assignment: { title: 'Unit 1', courseId: 'algebra1' }, testBlueprint: { slots: [1] }, assessmentPolicy: { mode: 'testCycle', passingScore: 70 }, sections: [{ role: 'practice' }] };
++  assert.equal(sameTestCycleContract(lesson, { ...lesson, assignment: { ...lesson.assignment, title: 'Unit 1, moved' } }), true);
++  assert.equal(sameTestCycleContract(lesson, { ...lesson, testBlueprint: { slots: [2] } }), false);
++  assert.equal(sameTestCycleContract(lesson, { ...lesson, assessmentPolicy: { mode: 'testCycle', passingScore: 80 } }), false);
++  assert.equal(sameTestCycleContract(lesson, { ...lesson, assignment: { ...lesson.assignment, courseId: 'algebra2' } }), false);
++});
++
++test('only a review of an existing lesson is judged this way', () => {
++  const modal = readFileSync('src/components/teacher/LessonPreflightModal.jsx', 'utf8');
++  assert.match(modal, /if \(!isUpdateMode\) return summarizePreflightReadiness\(\{ blockers, validationErrors, bundleIsValid: preflightModel\.isValid \}\);/);
++  assert.match(modal, /const testCycleAsOpened = isUpdateMode && sameTestCycleContract\(/);
++  assert.match(modal, /openedReview\.current\.draft === draft && openedReview\.current\.source === workingAssignmentV5/, 'the opening state stops moving at the first change');
++});
+-- 
+2.43.0
+

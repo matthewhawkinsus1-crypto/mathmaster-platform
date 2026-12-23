@@ -15,9 +15,9 @@ The owner's words: "Yes open the 6-8 tools lane." Build now, behind switches; de
 | 5 | Ten 8.10C drafts for Shapes on the Plane | Written, in neither bank; needs the new courses lane's two tool patches first | `slice-patches/GRADES-6-8-4-shapes-8-10C-drafts-delivery.md` |
 | 6 | Circle graphs (7.6G), and 5 questions | Built, off (`PATH_DATA_DISPLAYS`, the same switch as piece 2); lands after patch 3; both audits take it, final | `slice-patches/GRADES-6-8-5-circle-graphs-delivery.md` |
 
-## Four teacher faults
+## Five teacher faults
 
-Separate patches, in any order. The first three come from the review of a new teacher's first hour and sit on `main` `5f52032a5c5c`. The fourth was found by audit eight and sits on `44403d0d1`. None has a switch, because they fix what a teacher already uses. The first three add nothing to the first load; the fourth adds about 54 compressed bytes to the teacher's Home.
+Separate patches, in any order. The first three come from the review of a new teacher's first hour and sit on `main` `5f52032a5c5c`. The fourth and fifth were found by audit eight; the fourth sits on `44403d0d1` and the fifth on the fourth. None has a switch, because they fix what a teacher already uses. Only the fourth touches the first load: it adds about 54 compressed bytes to the teacher's Home.
 
 | Finding | What changes | Patch and note |
 |---|---|---|
@@ -25,8 +25,9 @@ Separate patches, in any order. The first three come from the review of a new te
 | 56 | "+ Points" in the new teacher view names the student | `slice-patches/new-view-points-name/` |
 | 58 | Emptying a class's TEAMS section and saving asks before it unlinks the class | `slice-patches/teams-unlink-asks/` |
 | Audit eight | "Review / Edit Setup" refuses to change a lesson's rules, classes or questions once students have work in it, and says why | `slice-patches/setup-edit-guard/` |
+| Audit eight | "Save Setup" is held only by what this review changes, so an Honors lesson without depth can have its due date moved | `slice-patches/setup-review-own-changes/` |
 
-**New words for the owner to approve.** 56 adds none.
+**New words for the owner to approve.** 56 and the fifth add none.
 
 - 57, title: "Submit Digital SAT Math for Parker Adler?" (the test's and the student's own names)
 - 57, text: "This ends the test now, and you cannot undo it." "Answered so far: 0 of 10. A question with no answer earns no credit."

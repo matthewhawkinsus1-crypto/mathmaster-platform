@@ -10,4 +10,4 @@
 
 **Checks.** Faults planted: 2 of 2 made a test fail, by unit test and walk. `studentNameJourneys.mjs` has a new step, N5, and passes. One line of `newTeacherViewStudentPage.test.mjs` that quoted the old code now quotes the new code. First load: 0 bytes. The new Home: +7 compressed; the student page: +26. The switch ledger exits 0.
 
-**Full test run:** in progress; the result is added here when it finishes.
+**Full test run:** 22,127 tests, 22,125 passed, 0 failed, 2 skipped.
