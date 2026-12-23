@@ -125,6 +125,9 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-23 19:23 UTC: the regression patch waits for the owner's yes;** the lead has asked him, with no answer yet. It marks more strictly: detail with the owner. That detail is off these pages, by the lead's ruling.
+  - **CI's browser jobs run on main `7ce89961f`, all 70, once,** tree `962cafb20010`: the same patch files as `fcc22b00db22`, laid on that main. The lead agreed, since none had started.
+
 - **2026-12-23 19:22 UTC: audit two's verdict on `PATH-BANK-REGRESSION-TOLERANCE.on-similar-problem.patch` `4992ef0d…` is TAKE, once the owner says yes and CI's browser jobs are in.** Neither is in yet. The lead has been asked whether the owner has already answered for this one.
 
 - **2026-12-23 19:20 UTC: audit two's verdict on `SECURE-TEST-FACTOR-BOX-KEY.patch` `98497a89…` is TAKE,** and `SECURE-TEST-FACTOR-BOX-KEY-LEDGER.landing-second.patch` `c7cd56a2…` works. It noted that the patch's ledger note still says 3,258 choice boxes; there are 3,260 now. Left as it is, so that the hash stays the one audited. On the regression patch it waits for the clean suite, which it now has.
@@ -357,7 +360,7 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
   - Both Path bank patches also check out on `0bf98dfbd`: ledger exit 0, and their two emulator suites pass.
 
 - **2026-12-22 12:45 UTC: both Path bank patches are ready for audit.** In `slice-patches/`, not applied; details in its README.
-  - `PATH-BANK-KEYS-WRONG-EVERY-VERSION.patch` corrects M1, M12, M90 and M91. `PATH-BANK-REGRESSION-TOLERANCE.patch` makes the four regression families refuse the line through two points (M47). Each stands alone on main. If the keys patch lands first, take `PATH-BANK-REGRESSION-TOLERANCE.stacked-on-keys.patch`.
+  - `PATH-BANK-KEYS-WRONG-EVERY-VERSION.patch` corrects M1, M12, M90 and M91. `PATH-BANK-REGRESSION-TOLERANCE.patch` covers the four regression families (M47); it marks more strictly: detail with the owner. Each stands alone on main. If the keys patch lands first, take `PATH-BANK-REGRESSION-TOLERANCE.stacked-on-keys.patch`.
   - Both tests are red on main and green with the fix, and all 20 mutations were caught. Switch ledger: exit 0 on all three heads; bank content does need rows. First load does not change.
   - Full platform suite: exit 0 on the keys patch (22,057 tests, 0 fail). **Still running** on the two regression heads; result to follow here.
   - To decide: whether the ASVAB release name should move (it is a constant in code, not touched), and whether to raise `familyVersion` (not required by the rule).

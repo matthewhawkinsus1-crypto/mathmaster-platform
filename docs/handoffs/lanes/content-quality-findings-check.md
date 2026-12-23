@@ -232,7 +232,7 @@ Each row was run as a rule on up to 60 draws of each family, every variant on it
 | M1 (Grade 6, multiplicative inverse) | The key is the additive inverse in 50 of 50, and no option shows the multiplicative one. |
 | M12 (Grade 7, area) | No option has the true area in 60 of 60, because `3 · 8` is printed `38`. |
 
-**Regression (M47): CONFIRMED.** The line through only the first and last points is right in every draw of all four families (17 of 17, 21 of 21, 27 of 27, 16 of 16). **Data only:** tolerances of 0.03, 0.05 and 0.15, which one variant already has, refuse it every time and still take the regression line.
+**Regression (M47): CONFIRMED,** in all four families. **Data only.** It marks more strictly: detail with the owner.
 
 **Exam simulations (M87 to M100): all CONFIRMED**
 

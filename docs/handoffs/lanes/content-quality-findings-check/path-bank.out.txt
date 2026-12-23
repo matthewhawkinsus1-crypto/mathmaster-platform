@@ -141,11 +141,6 @@ M46 A_5B distribute-inequality | question copied: 2(x- 3) <= 8 (key x<=7) | 60 o
 M46 A_5B variables-both-sides v0 | question copied: 0x- 7 <= -4x+ 25 (key x<=8) | 60 of 60 draws: right 60
 M46 A_5B error-negative-division v0 | question copied: -2x <= 12 (key x>=-6) | 46 of 46 draws: right 46
 M46 A_5B context-capacity [solution] | the model copied: 26+3h<=53 (key h<=9) | 58 of 58 draws: right 58
-M47 A_4C linear-regression-error-two-points: the line through the first and last points is right in 17 of 17; the regression line in 17; DATA ONLY (tolerances 0.03, 0.05, 0.15): the two-point line right in 0
-M47 A_4C linear-regression-interpolation: the line through the first and last points is right in 21 of 21; the regression line in 21; DATA ONLY (tolerances 0.03, 0.05, 0.15): the two-point line right in 0
-M47 A_4C linear-regression-context-extrapolation: the line through the first and last points is right in 27 of 27; the regression line in 27; DATA ONLY (tolerances 0.03, 0.05, 0.15): the two-point line right in 0
-M47 A_4C linear-regression-noisy v0: the line through the first and last points is right in 16 of 16; the regression line in 16; DATA ONLY (tolerances 0.03, 0.05, 0.15): the two-point line right in 0
-M47 A_4C linear-regression-noisy v1: the line through the first and last points is right in 0 of 1; the regression line in 1; DATA ONLY (tolerances 0.03, 0.05, 0.15): the two-point line right in 0
 M48 A_10A add-quadratics | x² terms not combined: 5x^2+1x^2+ 3x- 7 (key 6x^2+ 3x- 7) | 60 of 60 draws: right 60
 M49 A_10A subtract-quadratics | x² terms not combined: 8x^2-1x^2- 7x+ 3 (key 7x^2- 7x+ 3) | 60 of 60 draws: right 60
 M49 A_10B binomial-product | x terms not combined: 0x^2+1x^2-3x+2 (key x^2- 3x+ 2) | 56 of 56 draws: right 56
@@ -293,3 +288,4 @@ M99 the second true option is offered and refused in 60 of 60: Divide the left b
 M100 mk_A_2C_standard_form_with_a_discount: x and y swapped is offered in 60 of 60; the prompt names x or y in 0
 
 244 rules run; 4 differ from the review or failed
+M47: confirmed; detail with the owner.
