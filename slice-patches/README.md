@@ -6,13 +6,28 @@ Cut on `main` at `e9327740ce0d` (tree `d66b9a01062ed00867df051856a0d0fbb607e434`
 
 | Patch | sha256 | Tree after it |
 | --- | --- | --- |
-| `EV-1` | `a090a58c1e0d22635749d778d7e5d219c09b3f1a49dac5600ab126cdbdd700e8` | `9447dd7d160dd883b1c158a4735130e44983df6d` |
-| `EV-1-VITE`, on `EV-1` | `ee78871d5525c642c206fdb4b2b024ea580dea1942ef78f5c2ea7cc59bc0be8f` | `1ea692ca45d1347bb9b242f04d1b50589dd84dac` |
-| `EV-1C`, on `EV-1` | `1d096b288aa3d69cf01f0f42e3bac1aa08f006e8488d7905b91064ebc7100ba2` | `889f296d7633e7c64e254556709cef53f68d6c35` |
+| `EV-1` | `fefc762d6abd4ffa052c06fb70a32c24a6efa6eead647bc2ac6e38411685de4d` | `21349ab4a8fcc152015f04e74c56fb50ea20680f` |
+| `EV-1-VITE`, on `EV-1` | `ee78871d5525c642c206fdb4b2b024ea580dea1942ef78f5c2ea7cc59bc0be8f` | `71f932e37e94835f71321408fdf2b131d7b07cd8` |
+| `EV-1C`, on `EV-1` | `1d096b288aa3d69cf01f0f42e3bac1aa08f006e8488d7905b91064ebc7100ba2` | `5ac607b31d3b88881e327f25ed45d3530f1691f9` |
 | `CR-1` | `3456ece18e76be3e8ab9529d248b574108a4700d2396fd3e10f27d84d874a9ca` | `368844ae6fe873d6db0a65138d2f33311f76d352` |
 | `CR-1-VITE`, on `CR-1` | `b7112933531d0b91b7c63671dcfc19f20b234ce16ff936ad89d180e5b5b7b9a9` | `5db877c25e995ea7de4247ad080fb700d639a2da` |
 
-`EV-1C` goes before or after `EV-1-VITE`: the tree is the same. All five together: `d26ab74d090a386cc08b458d3c3ab8455ee76e35`.
+`EV-1C` goes before or after `EV-1-VITE`: the tree is the same. All five together: `e7ed3c1c8b14ba6e7921a35815ba0c1b0223695a`. On the newer `main` `2e9ff54b9927` they apply in the same order: `01ed715d54c4a2fd1d6efeded07ab6fa4130026d`.
+
+**Third cut of `EV-1` only, 23 December, on the lanes lead's ruling of 09:57 UTC. Audit three has not read it yet.** The other four files are the same bytes as before.
+
+| What changed, all behind `EV-1`'s switch | Why | Test |
+| --- | --- | --- |
+| The learning profile and the level badge's hover text: "19 answers counted, on 2 standards. A level needs answers on 3." The words are in a new file, `whatALevelNeeds.js` | They read "19 of 12 usable pieces of evidence". Lessons counted make that common | `lessonWorkScreens.test.mjs`: none, below, at and above the need, and no standard; never "X of Y" |
+| The learning profile's cards shrink to a phone, and its Depth of Knowledge table scrolls in its own box | That table appears once work is counted. It is 640 pixels wide and stretched every card off a 390-pixel phone. `contrastReview.mjs` went red on it | The same file, and `contrastReview.mjs`: red before, exit 0 now |
+
+Two existing screens' files are touched for it: `StudentPerformanceBadge.jsx` (already in `EV-1`) and `StudentLearningProfileView.jsx` (new in this cut). A profile that brings no sentence (the student panel, until `EV-2`) reads "Not enough is counted yet."
+
+- **21 changes taken out one at a time: each turned a test red.** Lint and the switch ledger, exit 0.
+- **Switched off, the build is `main`'s byte for byte**, 784 files, on `2e9ff54b9927`. Pictures of the page switched off and of `main` alone are the same file, on a phone and at 1366 by 768, light and dark.
+- **First load, switched on:** sign-in 0, Student Home +6 bytes, Teacher Home 31 fewer. The budget check passes. A first try added 241 bytes to Teacher Home and is not in this cut.
+- **On screen, switched on,** Chromium, the test school, Students, Open, Learning Profile, at 390 by 844 and 1366 by 768: the new line reads 5.74 to 1 in light and 9.37 in dark, and stays inside its card. Pictures: [phone, before and after](pictures/ev-1-no-level-phone.jpg), [at 1366 by 768](pictures/ev-1-no-level-chromebook.jpg).
+- **Not run yet on this cut:** the full, rules and emulator suites and the rest of CI's browser checks. They are running.
 
 **Second cut, 23 December, after audit three (page at `claude/lane-audit-three`).** `EV-1` and `CR-1` changed; `EV-1C` and both `-VITE` files are the same bytes as before.
 
@@ -73,16 +88,16 @@ Switch `SAMPLE_DISTRICT_VIEW`, off. Slice 1 only. A fifth tab, District, in Demo
 
 ## What ran
 
-**The second cut, all five patches together, on `main` `e9327740ce0d` (tree `d26ab74d090a`):**
+**The second cut (before the change to `EV-1` above), all five patches together, on `main` `e9327740ce0d` (tree `d26ab74d090a`):**
 
 | What | Result |
 | --- | --- |
 | Full platform suite | Exit 0: 22,199 tests, 22,197 passed, 0 failed, 2 skipped |
 | Security rules tests, `test:rules` | Exit 0: 453 passed, 0 failed, 0 skipped |
 | The 41 other emulator suites (every `test:` command that starts the emulators) | Each exit 0: 1,307 passed, 0 failed, 0 skipped |
-| CI's browser checks, on `main` `2e9ff54b9927` | Running; no totals yet |
+| CI's browser checks | Stopped after 4 of 40 jobs to start again on the third cut: 3 passed, 1 red, explained above |
 
-The two skipped are the same two grade tests as below. The suites ran on the older `main`; on `2e9ff54b9927` only the browser checks run.
+The two skipped are the same two grade tests as below. On the third cut every suite runs on `2e9ff54b9927`.
 
 **Edited checks: none.** No existing test's expected value changes. `EV-1` adds React's `use()` to the stand-in at `tests/platform/helpers/rerenderingHookShim.mjs:90`, and `CR-1-VITE` adds an off-by-default setting at `tests/browser/teacherWorkflow/vite.config.mjs:59`. With `main`'s own copy of both on the patched code, the 14 test files that load the stand-in gave exit 1: 142 of 147 passed, and the 5 red are new tests of `EV-1`'s own that need `use()`.
 
@@ -121,7 +136,7 @@ The first full run found two failures, 22,191 of 22,195 passing:
 | | Sign-in | Student Home | Teacher Home |
 | --- | --- | --- | --- |
 | Both switches off (as shipped) | 0 | 0 | 0 |
-| EV-1 on | 0 | +6 bytes | -8 bytes |
+| EV-1 on, third cut | 0 | +6 bytes | -31 bytes |
 | CR-1 on | 0 | 0 | 0 |
 
 Compressed bytes. Each switched-off build was compared with `main`'s: 784 files, **the same byte for byte, names and all**, for each switch. The first-load budget check exits 0.

@@ -12,10 +12,10 @@ index 3dd4620db..a65716589 100644
  | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
 diff --git a/docs/plans/switch-ledger/notes/lesson-work-on-teacher-screens.md b/docs/plans/switch-ledger/notes/lesson-work-on-teacher-screens.md
 new file mode 100644
-index 000000000..bf23f8a84
+index 000000000..ead379997
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/lesson-work-on-teacher-screens.md
-@@ -0,0 +1,26 @@
+@@ -0,0 +1,28 @@
 +# Teachers' screens count today's lessons (lane: coordinator reports)
 +
 +Every hunk is box **b**: behind `LESSON_WORK_ON_TEACHER_SCREENS` (`src/platform/mastery/lessonWorkSwitch.js`), **false**.
@@ -30,6 +30,8 @@ index 000000000..bf23f8a84
 +| Demand & Complexity | "Never asked of this class" | The answers Item Analysis counts |
 +| Analytics: SAT, ACT and TSIA2 cards | A figure, once there is enough work | A dash, for every class, and "Lesson work does not count toward this." |
 +| The level beside a name, everywhere it is drawn | "On Level" and "Masters" | "On Level" only |
++| Why a student has no level yet: the learning profile, and the level badge's hover text | "19 of 12 usable pieces of evidence" | "19 answers counted, on 2 standards. A level needs answers on 3." **The words are the owner's to approve** |
++| A student's learning profile on a phone, once lessons are counted | The Depth of Knowledge table pushes every card off the side of the screen, as it does today for a student whose work already counts | The cards fit, and that table scrolls in its own box |
 +
 +**What does not change:** My Math Path, the skill wheel, the week's plan, the difficulty of a question, every grade, every stored record. `src/masteryEngine.js` is not touched. On a student's page the plan is still built from the levels it was always built from, and the Path tab from the same lessons. **The words about My Math Path stay too** (the "Math Path" column, "Adaptive path" and "Current adaptive posture"): it does not count lessons, and the words say what it is doing.
 +
@@ -65,12 +67,24 @@ index 000000000..b75b75e77
 +]
 diff --git a/docs/plans/switch-ledger/src/components/common/StudentPerformanceBadge.jsx.json b/docs/plans/switch-ledger/src/components/common/StudentPerformanceBadge.jsx.json
 new file mode 100644
-index 000000000..047c68273
+index 000000000..192b931c4
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/common/StudentPerformanceBadge.jsx.json
-@@ -0,0 +1,3 @@
+@@ -0,0 +1,4 @@
 +[
++{"key":"995eb8ede2e7d890","at":"+90,4","box":"b","what":"for the owner, off: why a student has no level yet, in place of \"19 of 12\" (notes/lesson-work-on-teacher-screens.md)"},
 +{"key":"ee9e6c322b03e972","at":"+74,2","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
+new file mode 100644
+index 000000000..f6e541a1d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"706deb3bd5fcbd5d","at":"+129,3","box":"b","what":"for the owner, off: the learning profile fits a phone once lessons are counted (notes/lesson-work-on-teacher-screens.md)"},
++{"key":"7bb4150c189a3c75","at":"+147,17","box":"b","what":"for the owner, off: why a student has no level yet, in place of \"19 of 12\" (notes/lesson-work-on-teacher-screens.md)"},
++{"key":"9d1c85ae8137a4ba","at":"+195,3","box":"b","what":"for the owner, off: the learning profile fits a phone once lessons are counted (notes/lesson-work-on-teacher-screens.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
 new file mode 100644
@@ -90,12 +104,12 @@ index 000000000..c29345acc
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/mastery/lessonEvidenceProfiles.js.json b/docs/plans/switch-ledger/src/platform/mastery/lessonEvidenceProfiles.js.json
 new file mode 100644
-index 000000000..aa50e82cb
+index 000000000..7a7c02f0a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/mastery/lessonEvidenceProfiles.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"3694eabdd61e488d","at":"+1,65 (added)","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"}
++{"key":"67a65487200e9d0a","at":"+1,67 (added)","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/mastery/lessonWorkSwitch.js.json b/docs/plans/switch-ledger/src/platform/mastery/lessonWorkSwitch.js.json
 new file mode 100644
@@ -105,6 +119,15 @@ index 000000000..e1690193b
 @@ -0,0 +1,3 @@
 +[
 +{"key":"bc45c6e6e3b998b3","at":"+1,19 (added)","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/mastery/whatALevelNeeds.js.json b/docs/plans/switch-ledger/src/platform/mastery/whatALevelNeeds.js.json
+new file mode 100644
+index 000000000..40c5fb6b3
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/mastery/whatALevelNeeds.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9ad4e770a03dbef4","at":"+1,21 (added)","box":"b","what":"for the owner, off: why a student has no level yet, in place of \"19 of 12\" (notes/lesson-work-on-teacher-screens.md)"}
 +]
 diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
 index 8605e87bb..53e6ea2a2 100644
@@ -159,7 +182,7 @@ index 07830d4fa..70749cc50 100644
  
  export default DistrictAnalyticsView;
 diff --git a/src/components/common/StudentPerformanceBadge.jsx b/src/components/common/StudentPerformanceBadge.jsx
-index d03f62d85..7a4e21a83 100644
+index d03f62d85..44048f442 100644
 --- a/src/components/common/StudentPerformanceBadge.jsx
 +++ b/src/components/common/StudentPerformanceBadge.jsx
 @@ -71,7 +71,8 @@ export default function StudentPerformanceBadge({
@@ -172,6 +195,76 @@ index d03f62d85..7a4e21a83 100644
          <span style={chip(PROJECTION_TONE[projection] || PROJECTION_TONE[BASELINE], size)}>
            {profile.performanceProjectionLabel}
          </span>
+@@ -86,7 +87,10 @@ export default function StudentPerformanceBadge({
+ 
+   if (!established) {
+     return (
+-      <span title={`${profile.baseline?.events || 0} of ${profile.baseline?.requirement?.events || 12} pieces of evidence so far. MathMaster does not classify a student before it has enough to be right.`}>
++      <span title={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__
++        // The profile brings its own sentence (whatALevelNeeds.js): this badge is in the first load, those words are not.
++        ? `${profile.whatALevelNeeds || ''} MathMaster does not classify a student before it has enough to be right.`.trim()
++        : `${profile.baseline?.events || 0} of ${profile.baseline?.requirement?.events || 12} pieces of evidence so far. MathMaster does not classify a student before it has enough to be right.`}>
+         {content}
+       </span>
+     );
+diff --git a/src/components/teacher/StudentLearningProfileView.jsx b/src/components/teacher/StudentLearningProfileView.jsx
+index 0d8bf594f..6d1c92ae7 100644
+--- a/src/components/teacher/StudentLearningProfileView.jsx
++++ b/src/components/teacher/StudentLearningProfileView.jsx
+@@ -126,7 +126,9 @@ export default function StudentLearningProfileView({
+   const suppressed = plan?.suppressed || [];
+ 
+   return (
+-    <section style={{ display: 'grid', gap: 14 }}>
++    // The Depth of Knowledge table keeps the dashboard's least width and scrolls in a box of its own. Without both, once a
++    // student has counted work, it stretched every card past the edge of a phone.
++    <section style={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? { display: 'grid', gap: 14, gridTemplateColumns: 'minmax(0, 1fr)' } : { display: 'grid', gap: 14 }}>
+       <header style={{ ...CARD, display: 'flex', justifyContent: 'space-between', gap: 14, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+         <div>
+           <h3 style={{ margin: 0, fontSize: 'calc(19 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{studentName}</h3>
+@@ -142,14 +144,23 @@ export default function StudentLearningProfileView({
+       {!established && (
+         <div style={{ ...CARD, background: 'var(--mm-surface-sunken)' }}>
+           <div style={LABEL}>Still establishing a baseline</div>
+-          <p style={{ ...MUTED, marginTop: 6 }}>
+-            {profile.baseline.events} of {profile.baseline.requirement.events} usable pieces of evidence,
+-            across {profile.baseline.distinctSkills} of {profile.baseline.requirement.distinctSkills} standards
+-            and {profile.baseline.distinctSources} of {profile.baseline.requirement.distinctSources} kinds of work.
+-            Until that is met, MathMaster will keep recommending and keep gathering, but it will not tell you
+-            what level this student is on — a label formed from four questions is worse than no label,
+-            because it is the one you will remember.
+-          </p>
++          {/* With lessons counted, "19 of 12" is common: what is there, then what is missing (EV1). */}
++          {globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? (
++            <p style={{ ...MUTED, marginTop: 6 }}>
++              {profile.whatALevelNeeds || 'Not enough is counted yet.'} Until that is met, MathMaster will keep recommending and keep gathering,
++              but it will not tell you what level this student is on — a label formed from four questions is worse than no
++              label, because it is the one you will remember.
++            </p>
++          ) : (
++            <p style={{ ...MUTED, marginTop: 6 }}>
++              {profile.baseline.events} of {profile.baseline.requirement.events} usable pieces of evidence,
++              across {profile.baseline.distinctSkills} of {profile.baseline.requirement.distinctSkills} standards
++              and {profile.baseline.distinctSources} of {profile.baseline.requirement.distinctSources} kinds of work.
++              Until that is met, MathMaster will keep recommending and keep gathering, but it will not tell you
++              what level this student is on — a label formed from four questions is worse than no label,
++              because it is the one you will remember.
++            </p>
++          )}
+         </div>
+       )}
+ 
+@@ -181,7 +192,9 @@ export default function StudentLearningProfileView({
+ 
+       <div style={CARD}>
+         <div style={{ ...LABEL, marginBottom: 10 }}>Depth of knowledge</div>
+-        <DokTable dokProfile={profile.dokProfile} />
++        {globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__
++          ? <div role="region" aria-label="Depth of knowledge" tabIndex={0} style={{ overflowX: 'auto' }}><DokTable dokProfile={profile.dokProfile} /></div>
++          : <DokTable dokProfile={profile.dokProfile} />}
+       </div>
+ 
+       {gaps.length > 0 && (
 diff --git a/src/components/teacher/StudentsRoster.jsx b/src/components/teacher/StudentsRoster.jsx
 index e24758b24..a3c6ff915 100644
 --- a/src/components/teacher/StudentsRoster.jsx
@@ -249,10 +342,10 @@ index e24758b24..a3c6ff915 100644
    );
 diff --git a/src/platform/mastery/lessonEvidenceProfiles.js b/src/platform/mastery/lessonEvidenceProfiles.js
 new file mode 100644
-index 000000000..39a8411b3
+index 000000000..0f65c7e63
 --- /dev/null
 +++ b/src/platform/mastery/lessonEvidenceProfiles.js
-@@ -0,0 +1,65 @@
+@@ -0,0 +1,67 @@
 +/*
 + * A STUDENT'S LEVEL FOR A TEACHER TO READ, WITH TODAY'S LESSONS COUNTED.
 + *
@@ -276,6 +369,7 @@ index 000000000..39a8411b3
 +import { adaptLegacyMasteryToPhase5 } from '../profile/legacyMasteryAdapter.js';
 +import { buildStudentLearningProfile } from '../profile/studentLearningProfile.js';
 +import { teksDashboardAssignments } from './teksDashboardAssignments.js';
++import { whatALevelNeeds } from './whatALevelNeeds.js';
 +// FOR THE BUILD ONLY: nothing from it is used. This file is fetched on its own, and the build cuts up files the first load
 +// shares with it. Reaching the same modules the first load reaches keeps them whole: about 6 bytes with the switch on
 +// where it was 433 (measured on main e9327740ce0d).
@@ -302,6 +396,7 @@ index 000000000..39a8411b3
 +    evidenceEvents: evidenceRowsToEvents(evidenceRows).events,
 +    masteryProfilesByTeks: adaptLegacyMasteryToPhase5({ legacyProfile: mastery, evidenceRows }),
 +  });
++  if (!learning.baseline.established) learning.whatALevelNeeds = whatALevelNeeds(learning.baseline);
 +  const entry = { courseId, learning, mastery };
 +  students.set(student, entry);
 +  return entry;
@@ -343,6 +438,33 @@ index 000000000..397202901
 + * tests/platform/lessonWorkScreens.test.mjs holds it false.
 + */
 +export const LESSON_WORK_ON_TEACHER_SCREENS = false;
+diff --git a/src/platform/mastery/whatALevelNeeds.js b/src/platform/mastery/whatALevelNeeds.js
+new file mode 100644
+index 000000000..d96f3a76d
+--- /dev/null
++++ b/src/platform/mastery/whatALevelNeeds.js
+@@ -0,0 +1,21 @@
++const count = (number, one, many) => `${number} ${number === 1 ? one : many}`;
++
++/**
++ * Why a student has no level yet, for a teacher: what has been counted, then only what is still missing. A level needs
++ * answers, standards and kinds of work, so a student can have more than enough of one and still have none; "19 of 12"
++ * is what this replaces. The learning profile and the level badge's hover text both say it, in these words.
++ *
++ * `baseline` is a Student Learning Profile's own (evaluateBaseline).
++ */
++export const whatALevelNeeds = ({ events, distinctSkills, distinctSources, requirement: need }) => {
++  const counted = events === 0 ? 'No answers counted yet'
++    : `${count(events, 'answer', 'answers')} counted, ${distinctSkills === 0 ? 'none on a standard' : `on ${count(distinctSkills, 'standard', 'standards')}`}`;
++  const answers = events < need.events;
++  const kinds = distinctSources < need.distinctSources;
++  const missing = [
++    answers ? `${need.events} answers` : 'answers',
++    distinctSkills < need.distinctSkills && `on ${need.distinctSkills}${answers || kinds || distinctSkills === 0 ? ' standards' : ''}`,
++    kinds && `from ${need.distinctSources} kinds of work, such as Practice and a DOL`,
++  ].filter(Boolean).join(' ');
++  return `${counted}. A level needs ${missing}.`;
++};
 diff --git a/tests/platform/helpers/lessonWorkClass.mjs b/tests/platform/helpers/lessonWorkClass.mjs
 new file mode 100644
 index 000000000..6b96caea5
@@ -474,10 +596,10 @@ index 000000000..2369a5fc4
 +});
 diff --git a/tests/platform/lessonWorkLeavesPathAlone.test.mjs b/tests/platform/lessonWorkLeavesPathAlone.test.mjs
 new file mode 100644
-index 000000000..6feb0606f
+index 000000000..eb8639be8
 --- /dev/null
 +++ b/tests/platform/lessonWorkLeavesPathAlone.test.mjs
-@@ -0,0 +1,138 @@
+@@ -0,0 +1,140 @@
 +// MY MATH PATH AND THE SKILL WHEEL DO NOT CHANGE (the owner's EV3, 23 December 2026).
 +//
 +// A teacher's levels may count today's lessons; what a student gets may not be built from that count. The server's record
@@ -527,7 +649,9 @@ index 000000000..6feb0606f
 +
 +// The screens a teacher reads, and no other file. EV-2 adds the teacher workspace, the gradebook and the student panel.
 +const MAY_READ = ['src/TexasStandardsDashboard.jsx', 'src/components/teacher/StudentsRoster.jsx'];
-+const MAY_ASK = [...MAY_READ, 'src/components/analytics/DistrictAnalyticsView.jsx', 'src/components/common/StudentPerformanceBadge.jsx'];
++const MAY_ASK = [...MAY_READ, 'src/components/analytics/DistrictAnalyticsView.jsx', 'src/components/common/StudentPerformanceBadge.jsx',
++  // Asks only which words to print: why a student has no level yet, in place of "19 of 12".
++  'src/components/teacher/StudentLearningProfileView.jsx'];
 +test('only the teacher screens may read the counted lessons or ask the switch', () => {
 +  const read = [];
 +  const ask = [];
@@ -618,10 +742,10 @@ index 000000000..6feb0606f
 +});
 diff --git a/tests/platform/lessonWorkScreens.test.mjs b/tests/platform/lessonWorkScreens.test.mjs
 new file mode 100644
-index 000000000..e6b3e5f7d
+index 000000000..94602a334
 --- /dev/null
 +++ b/tests/platform/lessonWorkScreens.test.mjs
-@@ -0,0 +1,108 @@
+@@ -0,0 +1,161 @@
 +// THE TEACHER SCREENS WITH THE SWITCH ON: LESSONS COUNTED, EXAM CARDS BLANK, OUR OWN LEVEL WORDS
 +// (the owner's EV1, EV2 and EV4, 23 December 2026). As shipped the switch is off and each screen is as it was.
 +//
@@ -651,6 +775,7 @@ index 000000000..e6b3e5f7d
 +    mount: (await shim.ssrLoadModule(RERENDERING_SHIM)).mount,
 +    Analytics: (await real.ssrLoadModule('/src/components/analytics/DistrictAnalyticsView.jsx')).default,
 +    Badge: (await real.ssrLoadModule('/src/components/common/StudentPerformanceBadge.jsx')).default,
++    Profile: (await real.ssrLoadModule('/src/components/teacher/StudentLearningProfileView.jsx')).default,
 +    Roster: (await shim.ssrLoadModule('/src/components/teacher/StudentsRoster.jsx')).default,
 +    Teks: (await shim.ssrLoadModule('/src/TexasStandardsDashboard.jsx')).default,
 +  };
@@ -691,6 +816,58 @@ index 000000000..e6b3e5f7d
 +    .map((profile) => profile?.instructionalBandLabel));
 +  assert.deepEqual(await labels(false), ['Establishing Baseline', 'Establishing Baseline', 'Establishing Baseline']);
 +  assert.deepEqual((await labels(true)).sort(), ['Below Level', 'Establishing Baseline', 'On Level']);
++});
++
++const { whatALevelNeeds } = await import('../../src/platform/mastery/whatALevelNeeds.js');
++const NEED = { events: 12, distinctSkills: 3, distinctSources: 2 };
++const baselineOf = (events, distinctSkills, distinctSources) => ({ established: false, events, distinctSkills, distinctSources, requirement: NEED });
++// [answers, standards, kinds of work] and what is said: none, below, at and above what a level needs, and no standard at all.
++const NO_LEVEL_YET = [
++  [[0, 0, 0], 'No answers counted yet. A level needs 12 answers on 3 standards from 2 kinds of work, such as Practice and a DOL.'],
++  [[1, 1, 1], '1 answer counted, on 1 standard. A level needs 12 answers on 3 standards from 2 kinds of work, such as Practice and a DOL.'],
++  [[5, 3, 2], '5 answers counted, on 3 standards. A level needs 12 answers.'],
++  [[12, 2, 2], '12 answers counted, on 2 standards. A level needs answers on 3.'],
++  [[19, 2, 4], '19 answers counted, on 2 standards. A level needs answers on 3.'],
++  [[19, 0, 2], '19 answers counted, none on a standard. A level needs answers on 3 standards.'],
++  [[19, 5, 1], '19 answers counted, on 5 standards. A level needs answers from 2 kinds of work, such as Practice and a DOL.'],
++];
++
++test('no level yet: what is counted and what is missing, never "19 of 12", on the profile and on the badge\'s hover text', async () => {
++  for (const [counts, sentence] of NO_LEVEL_YET) {
++    const profile = { instructionalBandLabel: 'Establishing Baseline', baseline: baselineOf(...counts), whatALevelNeeds: whatALevelNeeds(baselineOf(...counts)) };
++    const [page, hover] = await withSwitch(true, ({ Badge, Profile }) => [words(renderToStaticMarkup(React.createElement(Profile, { profile }))), renderToStaticMarkup(React.createElement(Badge, { profile })).match(/title="([^"]+)"/)[1]]);
++    assert.ok(page.includes(`Still establishing a baseline ${sentence} Until that is met,`), `${counts}: ${page.slice(0, 400)}`);
++    assert.equal(hover, `${sentence} MathMaster does not classify a student before it has enough to be right.`);
++    assert.doesNotMatch(page + hover, /\d+ of \d+/, `${counts}: no count is set against what is needed`);
++  }
++  // The real reader hands every student without a level the sentence, and nobody else.
++  const { learning } = lessonEvidenceProfiles({ students: STUDENTS, assignments });
++  assert.equal(learning['9001'].whatALevelNeeds, undefined, 'a student with a level needs none');
++  assert.equal(learning['9003'].whatALevelNeeds, NO_LEVEL_YET[0][1]);
++  // A profile from anywhere else brings no sentence: no count is shown rather than one like "19 of 12".
++  const plain = await withSwitch(true, ({ Badge, Profile }) => [Badge, Profile].map((Part) => renderToStaticMarkup(React.createElement(Part, { profile: { baseline: baselineOf(19, 2, 4) } }))).join(''));
++  assert.match(words(plain), /Still establishing a baseline Not enough is counted yet\. Until that is met,/);
++  assert.doesNotMatch(plain, /\d+ of \d+/);
++  assert.match(plain, /title="MathMaster does not classify a student before it has enough to be right\."/);
++});
++
++test('no level yet, switched off: the words are main\'s, on the profile and on the badge\'s hover text', async () => {
++  const profile = { instructionalBandLabel: 'Establishing Baseline', baseline: baselineOf(19, 2, 4) };
++  const [page, hover] = await withSwitch(false, ({ Badge, Profile }) => [renderToStaticMarkup(React.createElement(Profile, { profile })), renderToStaticMarkup(React.createElement(Badge, { profile }))]);
++  assert.match(words(page), /Still establishing a baseline 19 of 12 usable pieces of evidence, across 2 of 3 standards and 4 of 2 kinds of work\. Until that is met, MathMaster will keep recommending/);
++  assert.match(hover, /title="19 of 12 pieces of evidence so far\. MathMaster does not classify a student before it has enough to be right\."/);
++});
++
++// Measured in a browser: a 640 px table made this panel 640 px wide on a 390 px phone, and its words ran off the side.
++test('the learning profile fits a phone once lessons are counted: one column that can shrink, and a table that scrolls in its own box', async () => {
++  const { learning } = lessonEvidenceProfiles({ students: STUDENTS, assignments });
++  const page = (on) => withSwitch(on, ({ Profile }) => renderToStaticMarkup(React.createElement(Profile, { profile: learning['9001'] })));
++  const on = await page(true);
++  assert.match(on, /^<section style="display:grid;gap:14px;grid-template-columns:minmax\(0, 1fr\)">/);
++  assert.match(on, /<div role="region" aria-label="Depth of knowledge" tabindex="0" style="overflow-x:auto"><table /);
++  const off = await page(false);
++  assert.match(off, /^<section style="display:grid;gap:14px">/, 'off: as it was');
++  assert.doesNotMatch(off, /role="region"/);
 +});
 +
 +test('Demand & Complexity: the answers Item Analysis counts, never "never asked" of a question the class answered', async () => {

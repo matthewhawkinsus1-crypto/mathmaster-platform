@@ -20,6 +20,23 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 - **B, no level where levels were not loaded:** the badge is already in EV-1, so it looks like one branch behind the same switch. Every place that draws the badge needs checking first.
 - **EV-2** covers Analytics, Weekly Path, the Gradebook badge and the student panel. **It does not cover the "Working below the course expectation" flags:** they are built in `src/app/teacher/useTeacherAnalytics.js:121`, which I have asked to add to its list.
 
+### The lanes lead's ruling on the wording, 09:57 UTC
+
+> Ruling: yes, EV-1's next cut fixes the wording behind its switch, held; with the switch off the line reads exactly as on main (prove it by picture and by test). Conditions: the new sentence never shows a count above what is needed as "X of Y" (test it at 0, below, at, and above the need, and with 0 standards); the badge's hover text says the same thing in the same words; the words are the owner's to approve, so give two candidates, yours first [...], and say what a teacher should do next if anything; the contrast of the new line is measured at 4.5 or better on a phone, light and dark, which may also settle your red; re-cut goes to audit three for the difference, since it confirmed EV-1. WeeklyPathExplainer.jsx:136 goes with EV-2, same sentence shape. Good correction on the 39 jobs. I carry the owner's question.
+
+**Done: EV-1's third cut,** sha256 `fefc762d6abd`, tree `21349ab4a8fc`. What changed and what ran is in [the patch notes](../../../slice-patches/README.md).
+
+**The red browser check was EV-1's fault, and it was not colour.** With lessons counted, the Depth of Knowledge table appears on the learning profile. It is 640 pixels wide, and it pushed every card off the side of a phone. `main` alone and the patches switched off pass; the second cut switched on fails; the third cut switched on passes. The table and the page's layout are `main`'s, so today a student whose work already counts would see the same on a phone (read in the code, not seen).
+
+**The words, for the owner:**
+
+1. "19 answers counted, on 2 standards. A level needs answers on 3." (recommended; built)
+2. "No level yet: 19 answers, but on only 2 standards. Assign work on 1 more."
+
+**What a teacher should do next:** nothing has to be done; the level appears by itself. To see it sooner, assign work on a standard this student has not answered yet.
+
+**The browser run was stopped after 4 of 40 jobs and started again on the third cut,** with the newer rig. Two job wrappers were left over from the older runner, as the lead warned; stopped.
+
 ### The lanes lead on "19 of 12" and the shared test build, 09:55 UTC
 
 > EV-1 is not treated as clear until you place the red. [...] (1) the line itself reads "19 of 12 usable pieces of evidence": nineteen of twelve. Is that the sample's data, main's sum, or EV-1's? Say which, with switches off and on, and on main alone; if it is main's it is a polish row and a finding, embarrassing on a coordinator's screen. (2) the harness's vite.config.mjs under tests/browser/teacherWorkflow/ is a shared test file every teacher journey loads; I am already asking the integrator about that file for the demo school set: your one line (CR-1-VITE, a setting off by default) goes on the same ask, and run the journeys with it. Queue as you have it.
@@ -245,7 +262,8 @@ Raised only, nothing fixed. The rows about the new teacher view were seen on 23 
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
-| Students, Open a student, Profile tab; also the hover text on the level badge | "19 of 12 usable pieces of evidence", nineteen out of twelve. Common once EV-1 is on; with it off this student reads "0 of 12" | yes | teacher, administrator | `StudentLearningProfileView.jsx:146`, `StudentPerformanceBadge.jsx:90` on `main` | the test school's student 910001 |
+| Students, Open a student, Learning Profile tab, on a phone | Every card runs off the right side once the student has counted work, because the Depth of Knowledge table is 640 pixels wide. EV-1's third cut fixes it behind its switch; today's screen keeps it | yes, on a phone | teacher | `StudentLearningProfileView.jsx:129` and `:184`, `App.css:389` on `main` | the test school's student 910001, at 390 by 844 |
+| Students, Open a student, Learning Profile tab; also the hover text on the level badge | "19 of 12 usable pieces of evidence", nineteen out of twelve. Common once EV-1 is on; with it off this student reads "0 of 12" | yes | teacher, administrator | `StudentLearningProfileView.jsx:146`, `StudentPerformanceBadge.jsx:90` on `main` | the test school's student 910001 |
 | New teacher view, Grading, Mastery, CCMR Readiness, a class | Names are "Kai Adler" here and "Adler, Kai" on Students, and they sit in the middle of a column whose heading is at the left | no | teacher, visitor | `src/components/teacher/CcmrDashboard.jsx`; `src/platform/teacher/ccmrReadiness.js` (name order) | yes, the demo school |
 | New teacher view, Grading, Mastery, Demand & Complexity and CCMR Readiness | The heading is centred over the whole page and its paragraph over the left half, so they do not line up | no | teacher, visitor | `src/components/teacher/CognitiveDemandView.jsx`, `CcmrDashboard.jsx` | yes, the demo school |
 | Analytics (new view: Grading, Readiness), under the cards | "Rates use only students with sufficient domain coverage; projections are instructional, not official exam scores." Program words, and with the lessons switch on they stand under three blank cards | yes | teacher, visitor | `src/components/analytics/DistrictAnalyticsView.jsx` | yes, the demo school |
