@@ -594,13 +594,30 @@ Each is cut from main `870b3d78159b`, touches its own product file, and any of t
 
 ### `slice-patches/assignment-panel-presence.patch` (finding 59), a fix, box d
 
-- sha256 `ade47324092d0ea9ec5a91f1d2f82feb70c80e773b19a8627511073924b7356d`. Tree on main `870b3d78159b`: `b5bb44ecf7502a3b77b028394c5a02cbe1422f30`. Two product files: `AssignmentHub.jsx` and a new `src/platform/teacher/useClassPresence.js`.
+- **Re-cut on main `44403d0d1fe9`, after #908:** sha256 `27b5f382d742a1d6208b46f0d9ef8cea70cc2a063665ab3e37ae2d5705050563`, tree `28cb6e5a4c332b26e7ba5b9450679c87889b7955`. The first cut was `ade47324092d`, tree `b5bb44ecf750` on `870b3d78159b`; the audit said TAKE of it. Code, test and note are the same, line for line; only the panel's ledger record is joined (9 rows of main, 3 of this). Two product files: `AssignmentHub.jsx` and a new `src/platform/teacher/useClassPresence.js`.
 - The panel listens for the class it shows, and only while it is open. The counts are the same from any screen, and are not drawn until every student's record has answered.
 - **Reads:** one for each student of that class when the panel opens, then one for each heartbeat, every 20 seconds for a student at work. For 30 students with 22 at work: 30, then about 66 a minute until it closes. Nothing for a closed lesson. From Home nothing is added, by the Firestore library's design (not measured).
 - First load, by content: 0 bytes. The first cut added 58, by sharing a helper that is in the first load, and flashed "0 working" on opening; both are gone.
 - `assignmentPanelPresence.test.mjs` mounts the panel. Red on main; seven mutations red.
-- **Order:** #908 edits the same panel. The product code applies over it; the record `docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json` is in both, so keep all rows, sorted by key. No clash with #926, or with this lane's other patches.
-- Ledger 0. Gates, all 0: lint, builds, budget, journeys, shards 0, 0, 0, 0 (22,110 pass, 2 skipped).
+- **Order:** any, on a main with #908. No clash with #926, or with this lane's other patches.
+- Ledger 0. Gates of the first cut, all 0: lint, builds, budget, journeys, shards 0, 0, 0, 0 (22,110 pass, 2 skipped). On the re-cut: 19 related test files 0 (222 pass), ledger 0; the lead runs the full gates.
+
+### Which patches still apply on main `44403d0d1fe9` (checked 23 December, 03:19 UTC)
+
+| Patch | Applies as cut | Tree there |
+|---|---|---|
+| `sign-in-no-firebase-text` (P36) | Yes | `d1fceba37e5d` |
+| `password-reset-no-connection` (P39) | Yes | `cd2b9a04b46c` |
+| `teacher-form-after-failed-sign-in` (P41) | Yes | `801cd153f6f4` |
+| `slow-sign-in-way-on` (P42) | Yes | `6fbec77b3ea9` |
+| All four together | Yes | `6087b90793ee` |
+| P36, then `sign-in-numeric-error-code` | Yes | `2fc53c1156cd` |
+| and then `sign-in-storage-refused` | Yes | `cdea89f6ee24` |
+| `assignment-panel-presence` | Re-cut, above | `28cb6e5a4c33` |
+| `assign-to-class-dead-end`, `weekly-path-no-class-words` | Yes | not built |
+| `assign-to-class-focus-on-1c`, `open-administration-form-f-over-901`, `new-view-no-class-says-why-BAR-with-check` | No, as expected: they wait for #901 | |
+
+Ledger 0 at each step, and the patches' own tests 0. The full gates were run on the older main only.
 
 ## Tests-only patch
 
