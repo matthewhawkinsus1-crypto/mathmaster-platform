@@ -210,6 +210,23 @@ sha256 `4a36f4319b94`, on `bbd1feda0876` (the head of `COURSES-FIRST-LOAD`), tre
 - Fourteen faults of mine: 11 red. Two of the greens are item 4. The third put only a mark's number in the "not marked" label; the same fault with the angle written out is red.
 - Not run by me: the full suite on this tree (the lane's: 22,316 tests, 22,314 pass, 0 fail, 2 skipped), a real phone (touch was sent through the browser), a real screen reader, and other controls pressed while a slow verdict is on its way.
 
+### The landing files, cut at the end of the queue (no switch)
+
+`slice-patches/landing-end-of-queue/` on `claude/lane-polish-fixes` (`c44d380f3`): eleven files, for the main that #964, #925, #926, #958, #954, #934, #960, #962 and row 405 will leave (tree `312020a39693`). End tree `7db5d14b0eff`. **DO NOT TAKE this cut.** Three things are owed, and a new cut settles them.
+
+1. **A silent merge.** In `GradeTransferCenter.jsx` (file 03) both sides fixed the same blank TEAMS tab, on different lines, so git kept both. A teacher with no class now reads "You have no classes yet." and under it "No classes to show. If you should have one, reload this page. If it is still not here, ask your administrator." on every TEAMS tab but Files. The queue chose its sentence on purpose (its commit `88eb62a27`: "say to reload, not that none exist"). Both sides' browser checks pass, because each looks only for its own sentence. The set's line should go.
+2. **`pathGreetsByNameJourneys` is red.** The queue made a teacher's heading on My Math Path the student's name alone; the check and the note the owner reads still say "Welcome back, Oakley Garza!".
+3. **`publishedComesFirstJourneys` is red.** The join in the program is right: "Published" first, then the queue's new notice. The check still looks for the old notice, "Classroom needs a mapping".
+
+What is right:
+
+- **The base,** rebuilt from the lanes' own recipes: every tree on the way matches. All eleven sha256s and trees match.
+- Ledger 0 after each file and on the whole; lint 0. Every workflow file parses after each; all 97 jobs kept, no step lost, 43 added, and every script is there.
+- **Line by line** against the cuts I approved, only the lines the lane names differ. Its joins in `LessonPreflightModal.jsx`, `NewTeacherHome.jsx`, `ClassesAdmin.jsx` and the two attendance panels read right.
+- I read both sides' changes in all 21 shared files, and compared the subjects of the two sides' fixes for others that meet. The TEAMS tab is the only doubled one I found.
+- **Browser checks, in GitHub's font:** the set's 43 and four more, 47 in all: 45 exit 0, and 2 exit 1 (items 2 and 3).
+- Not run by me on this cut: platform tests, build and first load. I will run them on the next one.
+
 ### Two small fixes for a teacher's Home and class bar (no switch)
 
 Each is cut alone on main `5083a3cd6aac`. **TAKE for both, with the owner's yes.** Nothing is owed.
@@ -1187,6 +1204,7 @@ TG-B1, TG-B2, grades 6 to 8 patch 1 and Shapes apply in that order. Grades 6 to 
 
 Raised only; none of these holds a patch unless its row says so.
 
+- New teacher view, a class's attendance (`next/ClassAttendance.jsx`, in the queue): the mark buttons switch themselves off while one saves, so the keyboard loses its place. The polish set mends the same on the other two attendance lists.
 - Setup, Accounts: a "Reset PIN" that cannot be pressed looks the same as one that can (main).
 - Library, "Assign to class" with one class chosen: the teacher lands on Assignments with a small message and no form when the lesson is not that class's (main).
 - My Math Path graphs: the screen reader hears the marked point in the graph's name, then "Positions are not read out while this question can be answered" (main).
