@@ -222,7 +222,15 @@ Everything lower on this page that names a tree or a test result was measured on
   - FOCUS-ON-ONE-BOX: sha256 `361e576e52fbab4834197f21687feca9c7a93c4f0fd28c4694a0e589e2103a1d`, tree `d096ac80140a`, ledger exit 0
 - **Of the files the patches touch, two moved:** `src/QuestionEngine.jsx` and its ledger record.
 - **All 26 stacked:** tree `1d9a9f03f292`, ledger exit 0, lint exit 0, and the same changed lines in `src` and `tests` as the old stack.
-- **Not yet run on this base:** the platform suite, `tests/tools`, CI's browser jobs, first-load bytes. No patch is READY here until they have.
+- **CI's plain checks, on the stack:** 19 of 19 exit 0, `tests/tools` 2,029 of 2,029 among them. Run from `full-platform-suite.yml`; the build, its first-load check and that workflow's emulator suites are not in this count.
+- **Not yet run on this base:** the platform suite, CI's browser jobs, the build, first-load bytes, the emulator suites. No patch is READY here until they have.
+
+### CI's browser checks on the old main `2e9ff54b9927`, all 26 stacked (evidence for that base only)
+
+160 of the 210 I had gathered ran; 154 exit 0. The run was then stopped between checks, as agreed with the lanes lead, because main moved. The main-alone leg is main's own CI run 51261092933. No red was traced to a patch. The six that were not exit 0:
+
+- `warmupReopenDraft.mjs` and `--family`: exit 1, from the rig's old Chicago clock. The plain run gave the same log on main here. On UTC both are exit 0, on main and on the stack.
+- `warmupReopenJourneys.mjs --slow`, four parts: stopped by my own 20-minute limit. **Not passes, and not run again on the stack.** They are nightly jobs.
 
 ## Checks my patches edit
 
