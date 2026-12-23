@@ -10,6 +10,10 @@ const ROUNDS = {
   a: [['online', 10, 'on'], ['online', 4, 'on'], ['online', 2, 'on'], ['online', 1, 'on'], ['offline, back before the end', 25, 'off', -10], ['offline, back 5 s after', 25, 'off', 5]],
   b: [['offline, back 5 s after', 25, 'off', 5], ['offline, back 30 s after', 25, 'off', 30], ['offline, tab closed, opened again', 25, 'closed', 5], ['slow line, the save takes 4 s to leave', 6, 'slow'], ['slow line, the save takes 4 s to leave', 3, 'slow'], ['online', 1, 'on']],
 };
+// The same case three times: offline while typing, back online 10 seconds before the end.
+ROUNDS.f = [1, 2, 3].map((n) => [`offline, back 10 s before the end (${n})`, 25, 'off', -10]);
+// The Wi-Fi stays connected and the internet behind it drops: requests fail, and the browser says nothing about it.
+ROUNDS.g = [1, 2, 3].map((n) => [`internet gone, Wi-Fi still on, back 10 s before the end (${n})`, 25, 'dead', -10]);
 ROUNDS.e1 = [['offline, tab closed, the server finished the Test first', 25, 'gone'], ['Next pressed as time ends', 0.3, 'next']];
 ROUNDS.a1 = ROUNDS.a.slice(0, 3); ROUNDS.a2 = ROUNDS.a.slice(3); ROUNDS.b1 = ROUNDS.b.slice(0, 3); ROUNDS.b2 = ROUNDS.b.slice(3);
 ROUNDS.e = [['offline, tab closed, the server finished the Test first', 25, 'gone'], ['Next pressed as time ends', 0.3, 'next'], ['offline, back 30 s after', 25, 'off', 30]];
@@ -33,10 +37,11 @@ const run = async ([name, before, how, back], id) => {
   const saves = []; p.on('request', (q) => { if (/saveSecureExamDraft/.test(q.url()) && q.method() === 'POST') { const row = [`sent ${left().toFixed(1)}`]; saves.push(row); q.response().then((r) => row.push(r ? `${r.status()} at ${left().toFixed(1)}` : `failed at ${left().toFixed(1)}`)).catch(() => row.push('failed')); } });
   // The save itself is held for 4 s on its way out; a slow reply alone would not make it late.
   if (how === 'slow') await p.route(/saveSecureExamDraft/, async (route) => { await pause(4000); await route.continue(); });
+  let dead = how === 'dead'; if (dead) await p.route(/127\.0\.0\.1:(5001|8080|9099)/, (route) => (dead ? route.abort('internetdisconnected') : route.fallback()));
   if (how === 'off' || how === 'closed' || how === 'gone') await c.setOffline(true);
   await pause((left() - before) * 1000); await p.keyboard.type('77'); const typed = left(); if (how === 'next') await p.locator('[data-secure-nav="next"]').click({ timeout: 3000 }).catch(() => {});
   if (how === 'closed' || how === 'gone') { await pause(2000); await p.close(); }
-  if (Number.isFinite(back)) { await pause((left() + back) * 1000); await c.setOffline(false); }
+  if (Number.isFinite(back)) { await pause((left() + back) * 1000); dead = false; await c.setOffline(false); saves.push([`online again ${left().toFixed(1)}`]); }
   if (how === 'closed') { p = await tab(c); await signIn(p, { id, first: false }); await home(p); await open(); }
   // The student is gone when the server finishes the Test itself, and comes back to the Test's card after.
   if (how === 'gone') { await pause((left() + 3) * 1000); { const c2 = await device(); const p2 = await tab(c2); await signIn(p2, { id, first: false }); await home(p2); await p2.goto(`${ORIGIN}/test-cycle/lane-test`);  for (let i = 0; i < 40 && (await doc.ref.get()).data().status === 'in_progress'; i += 1) { const b = p2.getByRole('button', { name: /^(Start Test|Continue|Resume)/ }).first(); if (await b.count()) await b.click({ timeout: 2000 }).catch(() => {}); await p2.waitForTimeout(1000); } log('second device:', (await doc.ref.get()).data().status); await c2.close(); } await c.setOffline(false); p = await tab(c); await signIn(p, { id, first: false }); await home(p); await p.goto(`${ORIGIN}/test-cycle/lane-test`); }

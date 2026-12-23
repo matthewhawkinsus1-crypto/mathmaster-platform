@@ -1,7 +1,7 @@
 # The rig
 
 **Nothing here may reach a real host.** Every command that opens a page or starts the emulators runs through `inside.sh`, a network with only the
-loopback address and no proxy settings; and every browser context refuses and logs each non-local request (`block.mjs`, from
+loopback address, one dead-end interface (without it the browser always reports itself offline) and no proxy settings; and every browser context refuses and logs each non-local request (`block.mjs`, from
 `claude/lane-safari-firefox-walk`; the log is `RIG_REQUEST_LOG`). Before the app is opened, `inside.sh node proveBlock.mjs` must exit 0: it
 asks for real Firebase hosts through each layer alone. The emulators, the page server and the drivers must share one `inside.sh`.
 

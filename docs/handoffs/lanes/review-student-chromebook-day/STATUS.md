@@ -1,6 +1,6 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-23 01:34 UTC. Findings: `../review-student-chromebook-day.md` (24). Patches are files under `slice-patches/`,
+As of 2026-12-23 02:13 UTC. Findings: `../review-student-chromebook-day.md` (24). Patches are files under `slice-patches/`,
 applied nowhere.
 
 | Patch | Finding | State | sha256 | Cut on, tree |
@@ -100,6 +100,10 @@ its sentences); **slice 3 TAKE WITH ONE CHANGE.** Re-cut on `5f52032a5c5c`, in `
 | 4 | `c481ff1728cb04e2f89b8c953d0126cbacdfb5f9354e302cb3b5c24f8eb8d680` | `6a649c0e4ad5` | Nothing |
 
 The earlier cuts (on `32a5b9bb` and `870b3d781`, named below by sha256) are no longer in `slice-patches/`: this set replaces them.
+
+**The odd result, run down** (a student back online 10 seconds before the end, marked late once): not the slices and not `main`, but this lane's
+new closed network, in which the browser always believed it was offline and so never saved on coming back. With the rig mended the save
+leaves at once and is graded: 9 of 9 with the slices, 6 of 6 on `main`. The slices are not held by it.
 
 **Owed to the data map:** `hasLateAnswer` on the session, `scripts/lib/districtDataMapNotes.mjs` line 410; asked of the integrator by line (`README.md`).
 
