@@ -2,7 +2,7 @@
 
 Newest first.
 
-## 2026-12-23, 10:50 UTC: two second forms cut; all 80 browser jobs will run
+## 2026-12-23, 10:27 UTC: two second forms cut; all 80 browser jobs will run
 
 - **Ruling, lanes lead, 10:24 UTC:** "On 33 or 80: the 33 first, as you plan; then the other 47 are owed only for a patch that touches a file every page loads (wording patch N touches vite.config.js, and any that touches index.css, App or a shared stylesheet) … For the rest, list on your page why each of the 47 cannot open a changed file (by the planner's own areas, not by judgement alone). The three unit tests red where a wording patch meets a fix on the same line: cut the second form now for each pair (the wording patch on top of the fix), so both orders exist, as the grades pair did. Your note for whoever cuts the landing set (TABLE and O as one change make the ledger exit 1) goes on my board."
 - **All 80 will be run, instead of that list.** The planner cannot give the reasons: for each patch alone it names between 63 and 77 jobs, because any file under `src/` brings nearly every browser workflow. So the rest follow the first ones, on the same tree.
@@ -21,7 +21,7 @@ Newest first.
 
 **Correction:** the lanes lead was told at 10:24 that these patches change no server function. One does: J, `TEST-CHECKS-WORDS`, changes words in `functions/shared/testCyclePreflight.mjs` and needs a functions deploy. The integrator said yes to that file on 22 December, and the functions are named in `slice-patches/WORDS-before-after.md`. The emulator suites with no browser have not been run for it.
 
-## 2026-12-23, 10:30 UTC: main moved to `c9734b4b6`; the patches still apply, and are being proved there
+## 2026-12-23, 10:23 UTC: main moved to `c9734b4b6`; the patches still apply, and are being proved there
 
 - **Ruling, lanes lead, 10:19 UTC, in full:** "MAIN MOVED to c9734b4b6bbe at 10:08 (eight merges; 137 files, TeacherWorkspace.jsx, vite.config.js and src/QuestionEngine.jsx among them), and the landing set you ran on says "Do not land this cut" in its own README: it is to be cut again on the new main. So let your running jobs finish for what they teach (the skip link and patch N), then build on c9734b4b6bbe alone: apply your patches there, report trees or re-cuts, list touched files that moved. READY needs, on the new main: tests/platform, tests/tools and CI's plain checks (lane-rules page on claude/lanes-lead, "THE FULL SUITE"), and CI's browser jobs. Say which of your patches need the integrator's new landing cut under them and cannot be proved on main alone. Audit one CONFIRMED the two TEKS re-cuts (e715a972…, 58928eea…); the skip link is re-cut by its lane as 4c8cc717…. Rig: 5bb777c01 or later."
 
