@@ -2,7 +2,17 @@
 
 **Every patch here changes what people see today, so each needs the owner's own yes before it merges** (box (a) in the switch ledger). Each stands alone on its base. Apply with `git am`, or `git am -3` where another patch here is already in.
 
-## Batch three, on main `32a5b9bb4`
+## Batch three
+
+**Changed after the audit (2026-12-23).** All seven apply on main `5f52032a5`; the table below gives the main each was cut on.
+
+| Patch | The change |
+| --- | --- |
+| `PROJECTOR-EQUATION` | A long equation is drawn whole on the projector: checked at 1024, 1280, 1366 and 1920 wide, and on a phone |
+| `ASSIGNMENT-ROWS` | A paused, archived or Library row no longer also reads "OPEN" or "LATE" |
+| `PLANES-FIT` | The axis names are at least 12 pixels tall on screen and the plane names 10.5, and no name is hidden behind a plane |
+| `TEACHER-NOT-ADDED-YET` | The product is unchanged; a check was added that the sign-in card goes as soon as a role is chosen |
+| `VIEW-STUDENT-WORK` | Re-cut on main `5f52032a5`, keeping main's new sentence for work that could not be opened |
 
 | Patch | What a person sees change | Who sees it |
 | --- | --- | --- |
@@ -14,15 +24,15 @@
 | `TEACHER-NOT-ADDED-YET` | A teacher whose email is not added yet is told who can add it; before, they were asked for a student ID and a class code. | A new teacher, before they are in, laptop and phone |
 | `AI-NOT-SET-UP` | Where the built-in AI is not set up, a teacher reads who to ask; before, the message named a server setting. | Teachers, both views, laptop and phone |
 
-| Patch | sha256 | Tree it gives on `32a5b9bb4` |
-| --- | --- | --- |
-| `PLANES-FIT` | `2bc69d41f681e6b8bc17a5772f4d6236e9c78b44c54911b295cb7d1d87d60818` | `2e9e26c42502cf67d8613451a87a5bb03c897577` |
-| `VIEW-STUDENT-WORK` | `7bf7af2d31ca035dfa8667e2d8410b022c81920b445ef93f7f02beaa3c59dd97` | `ecefcce00904e2de3b2681ced4f53d9a99dc97fd` |
-| `PROJECTOR-EQUATION` | `1c35a43b4a50f588f68e2154bc270cc22620810302c4b974e848f4f394699ac7` | `dd75728ee313aed82c89bdbea6c75ab19c95705d` |
-| `GRADEBOOK-TABLE` | `633aae768acb01780288fb6dff72e282e607aaf4f1acda470c6b4325f938b774` | `dc2817fce2b9b7b9e315ed6a7384b0ea79ddbd2d` |
-| `ASSIGNMENT-ROWS` | `ce6bf7d3736dbcc240e192f0be1096ea99eb052bd79262f7d9bdc063c281af90` | `1fdafb563924ab43e8e7181224355e059dcbbeeb` |
-| `TEACHER-NOT-ADDED-YET` | `3102c67cd3c2bc438d89a96c0fb99acf973d0c46457426f0c16f4b66bec28ea0` | `44280d7e9a5b007832617df825269cc92a3ec9ad` |
-| `AI-NOT-SET-UP` | `f1264da670ec5f9f11902a18a88352fce7702b1efe9150c8a44a2b3f98231549` | `008a8a82acfb118a37ea736fe56bb2765230a1c9` |
+| Patch | sha256 | Applies on main | Tree it gives |
+| --- | --- | --- | --- |
+| `PLANES-FIT` | `cdc860c344691e780c4d1ca408d01f8c74cf1535f9d31d7689d191052c86ca8a` | `870b3d781` | `8fd404692a43fd34814e5414c3c2d35cac6da96e` |
+| `VIEW-STUDENT-WORK` | `c3270de89f9c6e5db1f942e41739ff016da6beb7427039930ab67667c20b9862` | `5f52032a5` | `21d38627a83be3316538a69820080c1934d0ecf5` |
+| `PROJECTOR-EQUATION` | `8cba2b135831fbabadf96be7ffea87f5cd48e2070617514114a78889af08c055` | `870b3d781` | `91ad219ea5b715961ebf4551907618b6ab3786f2` |
+| `GRADEBOOK-TABLE` | `633aae768acb01780288fb6dff72e282e607aaf4f1acda470c6b4325f938b774` | `32a5b9bb4` | `dc2817fce2b9b7b9e315ed6a7384b0ea79ddbd2d` |
+| `ASSIGNMENT-ROWS` | `50b0d10f3342d508578f859542d14c1f30a3562a03a67c55aa006a0d0301dc09` | `870b3d781` | `4e62e4d36d844becefd6f31e9b543e07a2b759bd` |
+| `TEACHER-NOT-ADDED-YET` | `faa10d35b51cd5e488328a325ada9f82a00757ffa5c37c3cfe86d1bf0796f422` | `870b3d781` | `d359c3e980a59e35d78f658d8cac447b4bc57d0c` |
+| `AI-NOT-SET-UP` | `f1264da670ec5f9f11902a18a88352fce7702b1efe9150c8a44a2b3f98231549` | `32a5b9bb4` | `008a8a82acfb118a37ea736fe56bb2765230a1c9` |
 
 `AI-NOT-SET-UP` changes words the server sends, so they reach a teacher only after a functions deploy.
 

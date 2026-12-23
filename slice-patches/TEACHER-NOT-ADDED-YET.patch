@@ -1,21 +1,3 @@
-From 29cf21708efea58b19ffb35eb80241bce53aadc6 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 18:24:00 +0000
-Subject: [PATCH 1/2] A teacher whose email is not added yet is told what to do
-
-They were asked for a student ID and sent to a page that does not exist.
-
-Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
----
- .../workflows/student-teacher-journeys.yml    |  5 ++
- .../notes/teacher-not-added-yet.md            | 11 +++
- src/LoginScreen.jsx                           | 69 ++++++++-------
- .../teacherNotAddedJourneys.mjs               | 86 +++++++++++++++++++
- .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
- 5 files changed, 144 insertions(+), 29 deletions(-)
- create mode 100644 docs/plans/switch-ledger/notes/teacher-not-added-yet.md
- create mode 100644 tests/browser/teacherWorkflow/teacherNotAddedJourneys.mjs
-
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
 index 791125b16..7bd41052e 100644
 --- a/.github/workflows/student-teacher-journeys.yml
@@ -49,6 +31,21 @@ index 000000000..245d67a44
 +**What does not:** who may sign in, and the form a student fills in to connect a Google account.
 +
 +Held by `tests/browser/teacherWorkflow/teacherNotAddedJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/LoginScreen.jsx.json b/docs/plans/switch-ledger/src/LoginScreen.jsx.json
+index ee23adfba..61c3db45a 100644
+--- a/docs/plans/switch-ledger/src/LoginScreen.jsx.json
++++ b/docs/plans/switch-ledger/src/LoginScreen.jsx.json
+@@ -1,3 +1,10 @@
+ [
++{"key":"032771bde79049ae","at":"+39","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
++{"key":"11dd65bcaacb776f","at":"+22,4","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
++{"key":"275da3b607d40abb","at":"+412,0","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
++{"key":"b56ae911b903092e","at":"+417,13","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
++{"key":"b5b2411c80e7d43e","at":"+462,20","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
++{"key":"c19ee68b70f293d0","at":"+70","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
++{"key":"c1dbc504a92b25aa","at":"+514","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
+ {"key":"c490638810cf41a8","at":"+424","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Algebra practice, guided notes, interactive graphing and daily {exitTicketInSentence}s (DOL) — on whatever"}
+ ]
 diff --git a/src/LoginScreen.jsx b/src/LoginScreen.jsx
 index 7f158ae8e..cdddc77c5 100644
 --- a/src/LoginScreen.jsx
@@ -170,10 +167,10 @@ index 7f158ae8e..cdddc77c5 100644
      </div>
 diff --git a/tests/browser/teacherWorkflow/teacherNotAddedJourneys.mjs b/tests/browser/teacherWorkflow/teacherNotAddedJourneys.mjs
 new file mode 100644
-index 000000000..fc954d350
+index 000000000..636c21143
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/teacherNotAddedJourneys.mjs
-@@ -0,0 +1,86 @@
+@@ -0,0 +1,88 @@
 +// A TEACHER WHOSE EMAIL IS NOT ADDED YET IS NOT TAKEN FOR A STUDENT.
 +//
 +//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
@@ -217,19 +214,21 @@ index 000000000..fc954d350
 +    const context = await newSchoolContext(browser, { viewport: { width: device.width, height: device.height } });
 +    const page = await context.newPage();
 +    page.on('pageerror', (error) => failures.push(`${where}: page error ${error.message}`));
-+    // An account with no role, and a server that has never heard of it.
++    // An account with no role, and a server that has never heard of it and takes a second to say so.
 +    await page.route('**/teacherWorkflow/fakeAuth.js*', async (route) => {
 +      const response = await route.fetch();
 +      await route.fulfill({ response, body: (await response.text()).replace(/role: ["']teacher["'],/, '') });
 +    });
 +    await page.route('**/teacherWorkflow/fakeFunctions.js*', async (route) => {
 +      const response = await route.fetch();
-+      await route.fulfill({ response, body: (await response.text()).replace('export const httpsCallable = ', "export const httpsCallable = (f, name, ...rest) => (name === 'resolveSignedInRole' ? async () => ({ data: { role: null, needsLink: true, email: 'new.person@school.example' } }) : realCallable(f, name, ...rest));\nconst realCallable = ") });
++      await route.fulfill({ response, body: (await response.text()).replace('export const httpsCallable = ', "export const httpsCallable = (f, name, ...rest) => (name === 'resolveSignedInRole' ? async () => { await new Promise((done) => setTimeout(done, 1200)); return { data: { role: null, needsLink: true, email: 'new.person@school.example' } }; } : realCallable(f, name, ...rest));\nconst realCallable = ") });
 +    });
 +    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&signedOut=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
 +    const as = (role) => page.getByRole('button', { name: `I'm a ${role}`, exact: true });
 +    await as(who).click({ timeout: 60000 });
 +    await page.getByRole('button', { name: 'Continue with Google' }).click();
++    // The sign-in screen is taken down while the account is looked up: what was pressed on it has to outlive it.
++    check(await page.locator('.mm-login__card').waitFor({ state: 'detached', timeout: 5000 }).then(() => true, () => false), `${where}: the sign-in screen gives way while the account is looked up`);
 +    await page.getByText('new.person@school.example').waitFor({ timeout: 30000 });
 +    const card = page.locator('.mm-login__card');
 +    const idBox = card.getByLabel('Student ID', { exact: true });
@@ -273,36 +272,3 @@ index d7a4a871e..08794de0d 100644
    // NV14: Back and a reload inside Recovery, Corrections and a Test review.
    ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
    ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
--- 
-2.43.0
-
-
-From bc81f638b7fe3f55807c0f2a41977447ea136ba2 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 18:24:01 +0000
-Subject: [PATCH 2/2] Ledger: A teacher whose email is not added yet is told
- what to do, box a
-
-Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
----
- docs/plans/switch-ledger/src/LoginScreen.jsx.json | 7 +++++++
- 1 file changed, 7 insertions(+)
-
-diff --git a/docs/plans/switch-ledger/src/LoginScreen.jsx.json b/docs/plans/switch-ledger/src/LoginScreen.jsx.json
-index ee23adfba..61c3db45a 100644
---- a/docs/plans/switch-ledger/src/LoginScreen.jsx.json
-+++ b/docs/plans/switch-ledger/src/LoginScreen.jsx.json
-@@ -1,3 +1,10 @@
- [
-+{"key":"032771bde79049ae","at":"+39","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
-+{"key":"11dd65bcaacb776f","at":"+22,4","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
-+{"key":"275da3b607d40abb","at":"+412,0","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
-+{"key":"b56ae911b903092e","at":"+417,13","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
-+{"key":"b5b2411c80e7d43e","at":"+462,20","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
-+{"key":"c19ee68b70f293d0","at":"+70","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
-+{"key":"c1dbc504a92b25aa","at":"+514","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
- {"key":"c490638810cf41a8","at":"+424","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Algebra practice, guided notes, interactive graphing and daily {exitTicketInSentence}s (DOL) — on whatever"}
- ]
--- 
-2.43.0
-
