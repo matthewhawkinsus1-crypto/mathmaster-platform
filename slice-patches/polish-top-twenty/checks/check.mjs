@@ -136,6 +136,19 @@ const CHECKS = {
     const gaps = (text.match(/Needs work|Not available yet/g) || []).length;
     return [!code.length && !/Needs work|Unsafe/.test(text) && gaps > 0, `${code.length} code names of ${names.length}; ${gaps} missing supports still said`];
   },
+  162: async (page) => {
+    await app(page);
+    await menu(page, 'Math Tools Lab');
+    await page.locator('aside.mm-tools-lab-list').waitFor({ state: 'attached' });
+    await page.waitForTimeout(2500);
+    const covered = await page.locator('[role="dialog"][aria-modal="true"]').count();
+    const code = await page.getByText('"supportsAttempts"').first().isVisible().catch(() => false);
+    if (covered) return [false, 'a tool opened itself over the menu'];
+    await page.locator('aside.mm-tools-lab-list').getByRole('button', { name: 'Matrix Lab', exact: true }).click();
+    await page.locator('.mm-tools-lab-tool').getByRole('button').first().waitFor();
+    const after = await page.getByText('"supportsAttempts"').first().isVisible().catch(() => false);
+    return [!code && !after, `opens on the list; a chosen tool is drawn; program code in view: ${code || after}`];
+  },
   321: async (page) => {
     await screen(page, 'week');
     const text = await page.locator('body').innerText();

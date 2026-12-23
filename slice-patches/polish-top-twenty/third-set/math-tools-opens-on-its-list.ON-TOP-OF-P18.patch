@@ -1,0 +1,169 @@
+From f81b37c49f52f0d750da3aef8da2478716e5cccf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 03:01:43 +0000
+Subject: [PATCH] Math Tools Lab opens on its list
+
+The first tool opened by itself, full screen, over the menu, and under each tool stood its program code.
+From row 162. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
+---
+ ...top-twenty-math-tools-opens-on-its-list.md | 14 +++++++++
+ .../src/dev/MathToolsLab.jsx.json             |  3 ++
+ src/dev/MathToolsLab.jsx                      | 12 ++++---
+ tests/browser/accessibilityTeacherScreens.mjs |  6 +++-
+ ...ccessibilityCertificationContract.test.mjs |  3 +-
+ .../platform/mathToolsOpensOnItsList.test.mjs | 31 +++++++++++++++++++
+ 6 files changed, 63 insertions(+), 6 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-math-tools-opens-on-its-list.md
+ create mode 100644 tests/platform/mathToolsOpensOnItsList.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-math-tools-opens-on-its-list.md b/docs/plans/switch-ledger/notes/polish-top-twenty-math-tools-opens-on-its-list.md
+new file mode 100644
+index 000000000..fc03b94c8
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/polish-top-twenty-math-tools-opens-on-its-list.md
+@@ -0,0 +1,14 @@
++# Math Tools Lab opens on its list (lane: polish top twenty)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.** From row 162.
++
++**Where:** Math Tools Lab, in the usual teacher view.
++
++**What was wrong:** The first tool opened by itself, full screen, over the menu, and under each tool stood its program code.
++
++| Today | Proposed |
++| --- | --- |
++| The page opens straight into a full-screen tool | The page opens on the list of tools: "Choose a tool from the list to try it." |
++| "Capability Contract" (program code) and "Attempt Event Preview" in view | Both under "Technical details", closed |
++
++**What does not change:** Every tool, its sample question, and who can open the page. It goes on top of P18-math-tools, which does the first half for the new teacher view only. The accessibility certification met the Transformations Lab only because it opened itself; its driver now chooses it, so no tool loses its check. The folded words are no longer in view for that check. **The owner's other choice (form B), not built:** show this tab only to the platform administrator; that needs `src/TeacherSidebar.jsx` and `src/app/teacher/TeacherWorkspace.jsx`.
+diff --git a/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json b/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
+index 94d5ea354..f0c1d47fa 100644
+--- a/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
++++ b/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
+@@ -1,6 +1,9 @@
+ [
+ {"key":"06ac7539cf79e884","at":"+151","box":"a","what":"The new view only (html[data-teacher-view]): the bench opens on its list of tools; the classic view opens on the first tool, as before"},
+ {"key":"0b0ef9e55a155f21","at":"+139,2","box":"a","what":"The new view only (html[data-teacher-view]): the bench opens on its list of tools; the classic view opens on the first tool, as before"},
++{"key":"0b63df613140684f","at":"+147,4","box":"a","what":"NEEDS THE OWNER'S YES: Math Tools Lab opens on its list (row 162)"},
++{"key":"40daba11790eb4d1","at":"+154","box":"a","what":"NEEDS THE OWNER'S YES: Math Tools Lab opens on its list (row 162)"},
+ {"key":"4277050f0712aace","at":"+112,3","box":"a","what":"The new view only (html[data-teacher-view]): the bench opens on its list of tools; the classic view opens on the first tool, as before"},
++{"key":"728e357d61e0df52","at":"+112,3","box":"a","what":"NEEDS THE OWNER'S YES: Math Tools Lab opens on its list (row 162)"},
+ {"key":"9d7df6c67bb728e4","at":"+135","box":"a","what":"The new view only (html[data-teacher-view]): the bench opens on its list of tools; the classic view opens on the first tool, as before"}
+ ]
+diff --git a/src/dev/MathToolsLab.jsx b/src/dev/MathToolsLab.jsx
+index f79429cb9..38be64e4b 100644
+--- a/src/dev/MathToolsLab.jsx
++++ b/src/dev/MathToolsLab.jsx
+@@ -109,9 +109,9 @@ export const SAMPLE_SPECS = {
+ export default function MathToolsLab() {
+   const tools = useMemo(() => listTools(), []);
+   const [toolId, setToolId] = useState('transformationsLab');
+-  // The new teacher view opens on the list: the first tool opens itself full screen, over the menu, before
+-  // anyone asked for one (first-hour review, row 40). The classic view opens on it, as always.
+-  const [chosen, setChosen] = useState(() => typeof document === 'undefined' || document.documentElement.dataset.teacherView !== 'new');
++  // It opens on the list: the first tool opens itself full screen, over the menu, before anyone asked for one
++  // (first-hour review, row 40; polish walk, row 162).
++  const [chosen, setChosen] = useState(false);
+   const [eventLog, setEventLog] = useState([]);
+   const definition = getToolDefinition(toolId);
+   const Tool = definition.component;
+@@ -144,10 +144,14 @@ export default function MathToolsLab() {
+         <ToolRuntimeProvider showImmediateFeedback revealAnswers>
+           <Tool questionData={SAMPLE_SPECS[toolId] || {}} onAction={onAction} attemptRecord={{isCorrect:false,attemptNumber:2,score:.5,response:{sample:'student response'}}} />
+         </ToolRuntimeProvider>
+-        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',gap:16,marginTop:18}}>
++        {/* For the people who build the tools: closed, so a teacher or a visitor meets the tool and not its code. */}
++        <details style={{marginTop:18}}>
++          <summary style={{cursor:'pointer',padding:'8px 0',fontWeight:800}}>Technical details</summary>
++        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',gap:16,marginTop:10}}>
+           <div style={{background:'var(--mm-surface)',border:'1px solid var(--mm-tint-border)',borderRadius:14,padding:16}}><h3 style={{marginTop:0,fontSize:'calc(15 * var(--mm-px))'}}>Capability Contract</h3><pre style={{whiteSpace:'pre-wrap',fontSize:'calc(12 * var(--mm-px))',margin:0}}>{JSON.stringify(definition.capabilities,null,2)}</pre></div>
+           <div style={{background:'var(--mm-surface)',border:'1px solid var(--mm-tint-border)',borderRadius:14,padding:16}}><h3 style={{marginTop:0,fontSize:'calc(15 * var(--mm-px))'}}>Attempt Event Preview</h3>{eventLog.length?eventLog.map((event,i)=><div key={i} style={{padding:'7px 0',borderBottom:'1px solid var(--mm-tint-border)',fontSize:'calc(12 * var(--mm-px))'}}><strong>{event.type}</strong> · {event.at}</div>):<p style={{color:'var(--mm-text-muted)',fontSize:'calc(13 * var(--mm-px))'}}>Interact with the tool and submit a response to inspect its contract event.</p>}</div>
+         </div>
++        </details>
+       </section>}
+     </div>
+   </div>;
+diff --git a/tests/browser/accessibilityTeacherScreens.mjs b/tests/browser/accessibilityTeacherScreens.mjs
+index 0941d2f9c..8bde70549 100644
+--- a/tests/browser/accessibilityTeacherScreens.mjs
++++ b/tests/browser/accessibilityTeacherScreens.mjs
+@@ -378,11 +378,15 @@ const openDestination = (title, heading) => async (page) => {
+   await page.waitForTimeout(900);
+ };
+ 
+-// The Math Tools Lab, on a wide screen, opens its first tool in the full-screen Work View: a modal dialog over the
++// The Transformations Lab, chosen in the Math Tools Lab on a wide screen, opens in the full-screen Work View: a modal dialog over the
+ // page, the student's own, which the student scenes audit (assignment-tools/*). A teacher closes it to reach the
+ // tool list, and this scene audits the page under it. On a phone the Work View is not open, and nothing is closed.
+ const openMathToolsLab = async (page) => {
+   await openDestination('Math Tools Lab', /^Math Tools Lab$/)(page);
++  // The Lab opens on its list: the Transformations Lab is this scene's tool (no scene of MATH_TOOLS_LAB_TOOLS has it).
++  await page.locator('aside.mm-tools-lab-list').getByRole('button', { name: 'Transformations Lab', exact: true }).evaluate((button) => button.click());
++  await page.locator('.mm-tools-lab-tool').getByRole('application').first().waitFor({ state: 'attached', timeout: 30_000 });
++  await page.waitForTimeout(900);
+   const close = page.getByRole('button', { name: /Close full screen/ });
+   if (await close.count()) {
+     await close.first().evaluate((button) => button.click());
+diff --git a/tests/platform/accessibilityCertificationContract.test.mjs b/tests/platform/accessibilityCertificationContract.test.mjs
+index d2b410346..7576f3433 100644
+--- a/tests/platform/accessibilityCertificationContract.test.mjs
++++ b/tests/platform/accessibilityCertificationContract.test.mjs
+@@ -152,7 +152,7 @@ test('the teacher screens are audited next to the student ones, each scene drive
+ // contrast review) in both themes, in a CI job of its own: a run that names no screen leaves it to that job.
+ test('every tool of the Math Tools Lab but its first is a certified scene of its own, audited as the tool', () => {
+   const lab = executableSource(readFileSync(new URL('../../src/dev/MathToolsLab.jsx', import.meta.url), 'utf8'));
+-  // The Lab lists every registry tool and opens on the Transformations Lab, which teacher-math-tools audits.
++  // The Lab lists every registry tool and opens on the list; teacher-math-tools chooses the Transformations Lab and audits it.
+   assert.match(lab, /const \[toolId, setToolId\] = useState\('transformationsLab'\);/, 'the first tool is the one teacher-math-tools audits');
+   assert.deepEqual(MATH_TOOLS_LAB_TOOLS.map((tool) => tool.toolId).sort(), Object.keys(TOOL_CATALOG).filter((id) => id !== 'transformationsLab').sort(), 'every other tool');
+   // 26 since Answer Formats (STAAR's non-multiple-choice formats) joined the catalog.
+@@ -478,6 +478,7 @@ test('the Math Tools Lab scene closes the Work View and leaves out only the plan
+   const scenes = executableSource(readFileSync(new URL('../browser/accessibilityTeacherScreens.mjs', import.meta.url), 'utf8'));
+   const open = region(scenes, 'const openMathToolsLab = async (page) => {', '\n};', 'the Lab\'s opener');
+   assert.match(open, /openDestination\('Math Tools Lab', \/\^Math Tools Lab\$\/\)\(page\)/);
++  assert.match(open, /getByRole\('button', \{ name: 'Transformations Lab', exact: true \}\)/, 'the Lab opens on its list: this scene chooses the one tool no other scene has');
+   assert.match(open, /getByRole\('button', \{ name: \/Close full screen\/ \}\)/);
+   assert.match(open, /if \(await close\.count\(\)\)/, 'only when it is open: a phone has none');
+ });
+diff --git a/tests/platform/mathToolsOpensOnItsList.test.mjs b/tests/platform/mathToolsOpensOnItsList.test.mjs
+new file mode 100644
+index 000000000..4e9b2eed7
+--- /dev/null
++++ b/tests/platform/mathToolsOpensOnItsList.test.mjs
+@@ -0,0 +1,31 @@
++// Math Tools Lab opens on its list, and a tool's program code is folded away (polish walk row 162).
++import test, { after } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++let vite = null;
++after(async () => { await vite?.close(); });
++
++test('no tool opens itself: the page starts with every tool in the list and none on the bench', async () => {
++  vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  const { default: Lab } = await vite.ssrLoadModule('/src/dev/MathToolsLab.jsx');
++  const { listTools } = await vite.ssrLoadModule('/src/tools/toolRegistry.js');
++  const html = renderToStaticMarkup(React.createElement(Lab));
++  assert.doesNotMatch(html, /mm-tools-lab-tool/);
++  assert.match(html, /Choose a tool from the list to try it\./);
++  assert.equal(html.slice(html.indexOf('mm-tools-lab-list'), html.indexOf('</aside>')).split('<button').length - 1, listTools().length);
++});
++
++test("the tool's capabilities and events stay on the page, folded until asked for", () => {
++  const lab = executableSource(readFileSync(new URL('../../src/dev/MathToolsLab.jsx', import.meta.url), 'utf8'));
++  const folded = region(lab, '<details', '</details>', 'the fold');
++  assert.doesNotMatch(folded.slice(0, folded.indexOf('>')), /\bopen\b/);
++  assert.match(folded, /<summary[^]*?>Technical details<\/summary>/);
++  assert.match(folded, /JSON\.stringify\(definition\.capabilities/);
++  assert.match(folded, /eventLog\.map/);
++  assert.ok(lab.indexOf('<Tool questionData=') < lab.indexOf('<details'), 'below the tool itself');
++});
+-- 
+2.43.0
+

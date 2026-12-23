@@ -2,6 +2,21 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-23: row 162 cut, NOT DELIVERED YET; two claims from the coordinator's first hour
+
+**Row 162**, `slice-patches/polish-top-twenty/third-set/`, on top of P18: sha256 `38024e87c259b983c3dc4055a3727fea578c8c96fd3938f86a551b1be066b9ce`, tree after `5de083439b7738df85968bfc6bf40b929a9ef2c1`. Browser check red on main, green with it; its own tests red with the fix removed; the accessibility certification's `teacher-math-tools` scene passes at both sizes; 0 bytes on the first load; ledger, lint and build clean. The full platform suite is running.
+
+**Rank 20, Find does not find pages** ("report" answers two standards about credit reports). Claim only: a page found by name must be opened by `src/app/teacher/TeacherWorkspace.jsx`, the integrator's. The rest is `src/platform/teacher/teacherSearch.js` and `src/components/teacher/TeacherQuickSearch.jsx`, where no other lane's patch was found.
+
+**Rank 23, the empty Action Center** ("No open actions match these filters." with no filter set). Not cut: the teacher data lane has three patches in `TeacherActionCenter.jsx`, one of them on this line. Offered to that lane:
+
+| When | Today | Proposed |
+| --- | --- | --- |
+| No filter chosen, nothing open | No open actions match these filters. | Nothing is waiting here right now. |
+| A filter chosen, nothing found | No open actions match these filters. | the same as today |
+
+`tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs` looks for today's sentence, to hold that it is never shown too early; it must look for the new one as well.
+
 ## 2026-12-23: all ten recut on main `06dfdc16382a`
 
 These hashes replace every earlier one. Base of each: `06dfdc16382a`. Every patch waits for the owner's yes. Server functions touched: none.
