@@ -277,7 +277,7 @@ Trees on `716113f5d045`: the first alone `71d2e5b8e7bb`, the pair `702a0b1e111a`
 | Patch | What a student sees | sha256 | Tree |
 | --- | --- | --- | --- |
 | `STAAR-ANSWER-BOX-COLOURS` | What they type in an answer box takes their colour choice. On main it is 1.01 to 1.61 to 1 in the three dark choices, where words need 4.5 | `3c7a8f2ddc20af10d52e3ebe5be068b3fccf0169bf2f01a7398ecf1f19c30263` | `1975cd40bd36921031d638f3cda29b37b26ca85d` |
-| `STAAR-EVERY-WORD-COLOURS` | Every other word on the screen does too, and the Settings, Notepad, references and Work View windows | `7b02d4aa3a051450d23ccad40514315f900a6868d7d61d4be79dd79ea7623c69` | `9f09b6cbcbcdb9b9f367ed37bc532e3482ffce9c` |
+| `STAAR-EVERY-WORD-COLOURS` | **A new cut is being tested, by audit three's change: the scratchpad's selected Pen button is blank in the three dark choices. The join changes with it.** Every other word on the screen does too, and the Settings, Notepad, references and Work View windows | `7b02d4aa3a051450d23ccad40514315f900a6868d7d61d4be79dd79ea7623c69` | `9f09b6cbcbcdb9b9f367ed37bc532e3482ffce9c` |
 
 **For the owner: in a colour choice, right and wrong are no longer green and red.** They are told by words and marks. Wrong on the left, right on the right:
 
@@ -295,7 +295,7 @@ Trees on `716113f5d045`: the first alone `71d2e5b8e7bb`, the pair `702a0b1e111a`
 
 **CI must confirm the formulas.** The browser here is newer than CI's and is known to recolour some formulas by itself. The check reads the ink of each digit drawn, but a pass here is not proof for formulas.
 
-**Not looked at:** the two calculators once opened, the scratchpad, and questions that draw a graph.
+**Looked at by audit three, and good:** the two calculators and eleven graph and tool questions. Left as on main: some axis numbers (3.47 and 2.65 to 1) and the function graph's "Step 1" heading.
 
 The first patch, before and after, with 25 typed, then marked wrong (drawn in Inter, not CI's font, and not retaken yet):
 
