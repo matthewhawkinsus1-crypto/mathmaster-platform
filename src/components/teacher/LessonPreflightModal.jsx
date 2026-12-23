@@ -99,6 +99,8 @@ import {
   replaceQuestionAtFlatIndex,
 } from '../../platform/preflight/preflightQuestionRepair.js';
 import { scrollMotion } from '../../motionPreference.js';
+import { lessonClassesAfterPick } from '../../platform/teacher/lessonClassSave.js';
+import { otherTeachersClasses, otherTeachersClassesSentence } from '../../platform/teacher/teacherScreenClasses.js';
 import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';
 
 // The full student preview of a Test Cycle mounts the secure question player
@@ -260,6 +262,9 @@ export const LessonPreflightModal = ({
   initialDraft = {},
   classPeriods = [],
   classes = [],
+  // Every class of the school: only to name, and keep, the ones other teachers teach.
+  allClasses = classes,
+  isRootAdmin = false,
   courseProfiles = {},
   sourceLabel = '',
   sourceQuestions = [],
@@ -537,8 +542,9 @@ export const LessonPreflightModal = ({
 
   const activeClassChoices = useMemo(() => (Array.isArray(classes) ? classes : []).filter((entry) => entry?.status !== 'archived' && entry?.classId), [classes]);
   const selectedClassChoices = useMemo(
-    () => activeClassChoices.filter((entry) => (draft.assignedClassIds || []).includes(entry.classId)),
-    [activeClassChoices, draft.assignedClassIds],
+    // From every class: another teacher's Honors class on this lesson is still Honors here.
+    () => (Array.isArray(allClasses) ? allClasses : []).filter((entry) => entry?.status !== 'archived' && entry?.classId && (draft.assignedClassIds || []).includes(entry.classId)),
+    [allClasses, draft.assignedClassIds],
   );
   const rigorDestinations = useMemo(() => ({
     standard: selectedClassChoices.filter((entry) => entry.courseLevel !== 'honors').map((entry) => entry.name || entry.period),
@@ -1158,8 +1164,11 @@ export const LessonPreflightModal = ({
     else delete next[period];
     return { ...current, dolInstructionDatesByClassPeriod: next };
   });
-  const setSelectedClassIds = (ids) => setDraft((current) => {
-    const selected = activeClassChoices.filter((entry) => ids.includes(entry.classId));
+  // Classes other teachers teach stay on the assignment whatever is ticked here ("Clear" included).
+  const otherTeachersHere = otherTeachersClasses({ assignedClassIds: draft.assignedClassIds, classes, allClasses });
+  const setSelectedClassIds = (chosen) => setDraft((current) => {
+    const ids = lessonClassesAfterPick({ lessonClassIds: initialDraft?.assignedClassIds, assignedClassIds: current.assignedClassIds, chosen, classes, allClasses });
+    const selected = allClasses.filter((entry) => entry?.status !== 'archived' && ids.includes(entry?.classId));
     return {
       ...current,
       assignedClassIds: ids,
@@ -1587,7 +1596,9 @@ export const LessonPreflightModal = ({
         </div>
         {!activeClassChoices.length && (
           <div style={{ marginBottom: 10, padding: '10px 12px', borderRadius: 8, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(12 * var(--mm-px))' }}>
-            No active MathMaster classes are available. Save this assignment to the Library, then create or restore a class before assigning it.
+            {isRootAdmin
+              ? 'No active MathMaster classes are available. Save this assignment to the Library, then create or restore a class before assigning it.'
+              : 'You have no active class to assign this to. Save this assignment to the Library, then ask your administrator to give you a class.'}
           </div>
         )}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
@@ -1601,6 +1612,7 @@ export const LessonPreflightModal = ({
             );
           })}
         </div>
+        {otherTeachersHere.length > 0 && <p style={{ margin: '9px 0 0', color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))' }}>{otherTeachersClassesSentence(otherTeachersHere)}</p>}
         <div style={{ marginTop: 9, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Assignments are targeted by MathMaster class ID. Period is derived from the selected class only for bell-schedule timing.</div>
       </fieldset>
 
