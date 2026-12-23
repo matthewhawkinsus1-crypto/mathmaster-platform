@@ -2,6 +2,36 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 23 December 2026, 17:25 UTC: `main` moved an eighth time, to `6cfea1a5890e`; what is still missing against CI's own list
+
+Full hash `6cfea1a5890eb515ea1d28558202664943730452`. **All twelve apply unchanged, alone and together; every hash stays.** Six files moved, none of them one these patches touch: no patch here touches `functions/authoringFunctions.js` or its ledger record. All twelve together: tree `a6c32248a272b4439c327591358f83d758b3cedd`. Ledger: 0 on `main` alone, 0 on the whole stack. The three platform tests that moved, the switch ledger's own test and the 14 test files these patches add or edit: 106 run, 106 pass, exit 0. Nothing else was run there; first load was not measured again (no file under `src/` moved but these patches' own).
+
+| Patch | Tree after, alone on `6cfea1a5890e` |
+| --- | --- |
+| `QUESTION-BENCH-READS-SECTIONS` | `8d5c2a7e4e58` |
+| `QUESTION-BENCH-SUBMIT-COUNTS` | `98c1c0f894f8` |
+| `HONORS-MIX-READS-SECTIONS` | `61d9ee36b94d` |
+| `TEKS-COUNTS-SUBMITTED-WORK` | `4f5b63c9dbdb` |
+| `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` | `dbf104274bb1` |
+| `RECEIVED-COUNTS-QUESTIONS` | `96248d86f4b2` |
+| `CASE-REVIEW-UNFINISHED-COUNT` | `2556661d2aba` |
+| `CLASS-PAGE-COUNTS-ALL-SUPPORTS` | `cef0abb5114e` |
+| `GRADE-EXPORT-ALREADY-EXPORTED` | `7630101e2b9e` |
+| `MASTERY-MATRIX-SAYS-WEIGHTED` | `b3a43514d301` |
+| `CASE-REVIEW-NOT-OPEN-YET` | `07b18cc87d48` |
+| `ACTION-CENTER-GRADE-EXPORT-NAME` | `6e8ab140dab8` |
+
+**My lists, held against CI's.**
+
+| CI runs | Standing |
+| --- | --- |
+| Browser jobs for a pull request with these patches: 69, the runner's list with no filter | **Complete.** 13 finished on `dc8f618d28a3`, 56 on `c31cb695c453` (running) |
+| 16 more browser jobs that CI runs only on a push to `main`: work view (10), interactive capabilities (2), `live-challenge-option-b`, `path-tool-browser-contract`, `question-family-cases-browser`, `systems-substitution-browser` | **Not run.** Planned after the 56 |
+| Emulator suites without a browser, in `full-platform-suite.yml`: 38 | **SHORT: only 1 of 38 has been run with these patches** (`test:my-path-journey:emulator`, 12 of 12, on `c9734b4b6bbe` and `480698680928`). No patch here changes server code or rules, but that is a reason to expect a pass, not a pass. The other 37, and that one again, are planned after the browser jobs, one at a time |
+| Full platform suite, tool tests, plain checks, builds, first load, ledger | Complete, on `dc8f618d28a3` (suite) and `c31cb695c453` (the others) |
+
+**Browser jobs on `c31cb695c453` at 17:18 UTC: 6 finished, 5 pass.** `teams-family-emails` is red, and it is exactly the known local row: `teamsEmailPage.mjs` and `teamsReportCardPage.mjs` exit 9 with `REACHED` lines while every check of both says ok, and `teamsFailureNotices.mjs` exits 0. Passed: `teacher`, `teacher-case-review`, `question-editor`, `district-id`, `honors-ccmr`.
+
 ## 23 December 2026, 16:45 UTC: `main` moved a seventh time, to `c31cb695c453`
 
 Full hash `c31cb695c453567423cecdfc0fd260ceb12fc8c8`. **All twelve apply unchanged, alone and together; every hash stays.** 157 files moved, none of them one these patches touch: no patch here touches server code, the Path bank or its release, a lesson file, or `fakeServer.js`, so there is nothing to merge by hand. All twelve together: tree `55bd9faeb82f53a88f79f9c61ba5d07ca7958122`. Ledger: 0 on `main` alone, 0 on the whole stack.
