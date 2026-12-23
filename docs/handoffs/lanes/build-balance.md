@@ -59,6 +59,14 @@ The lead's ruling (18:20 UTC): nothing moves. All five patches apply with the sa
 
 **What that means here.** 17 jobs had finished, all exit 0 switch off and on but for the known self-test: the Lab's three accessibility and contrast jobs on `dc8f618d28a3`; its forced colours, Work View stage 4 on eight devices, the Work View matrix, the opener check, student-runtime and student-runtime-2 on `c31cb695c453`. All but student-runtime-2 open the step solver, the systems workspace or the Representation Bridge, and that one is not certain, so all run again. The whole list of 86 therefore runs on `716113f5d045`, then the 38 emulator suites, then the full platform suite once more.
 
+### An eleventh time: `5083a3cd6aac` (#901)
+
+**The lead's ruling (19:45 UTC):** stop nothing. **The pass now running is the last full pass of the browser list.** After it, on the newest main then: (a) the browser jobs a move truly reaches, by reading the driver and not by a wide word search (for #901, every job on the teacher test school, and jobs that open Home, the teacher workspace, the class bar, Pre-Flight or the student drawer); (b) jobs whose servers run changed code; (c) the top tree's platform and emulator suites once. A job not started that falls under (a) or (b) runs once, at the end, on the newest main. CI's own run on the pull request is the final word before a merge.
+
+All five patches apply with the same bytes, and none shares a file with #901. Trees after 1 to 4: `0f8c666611d60a2952cec1b2f522268734c17660`, `8c7099c48a6f6d547b1fd710628d61afe42974d9`, `0fa94d40efae1cbe3f2aee998a08830ef7c66848`, `5c120edadbb0f83d876c84a78a90930071ec4d90`. Ledger 0 for each and for the four together; the tool's tests with #901's new one, 64 pass. **EXIT-TICKET-TIMING-ENDS (`bd7687ecd7ad…`), under patch 5, does not apply here:** its ledger record of `workspaceAssignmentActions.js` moved. That is for its own lane; the tree after patch 5 waits for it.
+
+**The browser list from here:** 47 jobs run now on `7ce89961f5ce`. The 39 that start the teacher test school's server have not started on it; they run once, at the end, on the newest main then (`teacher-ids.json`).
+
 ### A tenth time: `7ce89961f5ce` (#951)
 
 **The lead's rule for this and every later move (19:20 UTC):** stop nothing; the running list is fixed on its main. Check that the patches apply. After the list, run again on the newest main only the browser jobs a build comparison names, the jobs whose server marks a step, and the platform and emulator suites once on the top tree.
