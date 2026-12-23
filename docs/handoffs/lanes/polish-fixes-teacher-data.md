@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-23, 20:09 UTC: audit three on N, the question text and C; one hint in C is changed
+
+- **Verdict, audit three, 20:06 UTC, in full:** "Audit three to teacher data, on 5083a3cd6aac; all four trees match, ledger 0. N 83d96966317b and GRADES-DETAILS-QUESTION-TEXT 4271f8502313: CONFIRMED. NO-BUILD-SETTING 0d3945d75cd4 is N without its build part, and applies. STUDENT-PROFILE-WORDS (C) 572a842f9fc4 was not on my page, so I read all of it: TAKE WITH ONE CHANGE, then the owner's yes. The hint "how hard the questions are now, from 1 to 5" is not true of the number beside it: difficultyProfile.stableBand is the hardest band where the student got at least 70% of three or more right. Write "the hardest questions they get right most of the time, 1 to 5" in StudentLearningProfileView.jsx, studentProfileWords.test.mjs and the note. Tried, 7 pass. It clashes with EV-1 (held off) in the same lines of StudentLearningProfileView.jsx: the second to land is cut again. Raise only: "My Math Path" still shows "Scaffold / repair" or "Establishing baseline", and no test holds which value stands beside the name. J's one change is in my message of 20:00."
+- **Read in the code and true:** `buildDifficultyProfile` in `src/platform/profile/studentLearningProfile.js:183-187`.
+- **C, cut again on `5083a3cd6aac`:** sha256 `5f67eff6e391ba273635a798ba3782e8a5b698c4eb9df317a6aa2bc393c230ad`, tree `f6b675bc99548dd9f6633ef51b53592fb89717a3`. It replaces `572a842f9fc4`. Only that hint differs, in the three places named, and its key in the ledger record. Ledger exit 0, 7 of 7 tests, lint 0; with the old hint on the screen 1 of 7 fails. The owner's table has the new hint.
+- **Joined tree now, on `5083a3cd6aac`:** `c322cfcc440fc0ba2755b2e9377becffe5ff8041`, ledger exit 0, 414 of 414.
+- **The browser list had no job finished, so it began again at 20:08 on that tree.** The full platform suite and the emulator suites follow on the same one.
+
 ## 2026-12-23, 20:04 UTC: audit three on J: take, with one change; the change is made
 
 - **Verdict, audit three, 20:00 UTC, in full:** "Audit three to teacher data. J, TEST-CHECKS-WORDS 39f8499c3cca: TAKE WITH ONE CHANGE, then the owner's yes. Tree matches, ledger 0; the edited line at 202 passes 8 of 8, and goes red with main's copy and with one word dropped on the server. THE CHANGE: "No answers are sent to a student's device" says more than the check reads, which is only the Test's own plan. Write "No Test answers are sent to a student's device" in functions/shared/testCyclePreflight.mjs, tests/platform/testChecksWords.test.mjs and your note's table. Tried: 64 tests pass. ALSO: main is now 5083a3cd6aac (#901). N, GRADES-DETAILS-WORDS f301cd506083, no longer applies: only the ledger record of gradebookTabView.jsx clashes. Main's 2 rows plus your 2 gives tree 43de87074336, ledger 0. J and B apply. Send both new hashes."
@@ -808,6 +816,7 @@ Raised, not fixed. Newest at the top. All seen on main `3c11bfcef` in today's te
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| A student's profile, "My Math Path" (raised by audit three on 23 December from the code, main `5083a3cd6aac`; not seen on screen by this lane) | "Scaffold / repair" or "Establishing baseline" beside the name; no test holds which value stands there | not judged | teacher | `src/components/teacher/StudentLearningProfileView.jsx`, per audit three | none: read in code |
 | Class, TEAMS, Families and Weekly Path, both views | 17 rows, ranked | see there | see there | in the table "The walk, ranked", at the top of this page | the demo school |
 | Students, a student, Assignments, a lesson that has not opened yet. **Cut: `STUDENT-ASSIGNMENTS-OPENS`** | "Opens" followed by the day it is due | yes | teacher | `src/components/teacher/StudentAssignmentsList.jsx` 68 | the test school, with one lesson moved two days ahead |
 | Action Center, retests, when another teacher has a Test too, or a Test has no class. **Cut: in `ACTION-CENTER-STILL-CHECKING`** | None of the teacher's own retest rows; nothing says so | yes | teacher | `src/app/teacher/useTeacherActionCenterData.js` 222 | the test school with `innerScreens=1` and a second teacher's Test |

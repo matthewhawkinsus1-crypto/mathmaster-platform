@@ -1,4 +1,4 @@
-From 7efc42f1ea58a4141c6e7afe34cabe265a45a227 Mon Sep 17 00:00:00 2001
+From 35000effd1cb3cd754ca1d54dfd1d1b3e926aa79 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:01:42 +0000
 Subject: [PATCH 1/2] A student's profile reads as a page for a teacher and a
@@ -18,7 +18,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 
 diff --git a/docs/plans/switch-ledger/notes/student-profile-words.md b/docs/plans/switch-ledger/notes/student-profile-words.md
 new file mode 100644
-index 000000000..759c90b45
+index 000000000..1f716add3
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/student-profile-words.md
 @@ -0,0 +1,17 @@
@@ -36,11 +36,11 @@ index 000000000..759c90b45
 +| System signals, teacher confirmations, dismissals and actions remain separate in this append-only history. | What MathMaster noticed, and what a teacher confirmed, set aside or did. Entries are added, never changed. |
 +| Still establishing a baseline | Not enough work yet to show a level |
 +| 0 of 12 usable pieces of evidence, across 0 of 3 standards and 0 of 2 kinds of work. Until that is met, MathMaster will keep recommending and keep gathering, but it will not tell you what level this student is on — a label formed from four questions is worse than no label, because it is the one you will remember. | So far: 0 of 12 pieces of work, on 0 of 3 standards, from 0 of 2 kinds of work. A level shows here once there is enough. Practice is still suggested until then. |
-+| structural complexity, independent of depth | how hard the questions are now, from 1 to 5 |
++| structural complexity, independent of depth | the hardest questions they get right most of the time, 1 to 5 |
 +
 +Nothing but the words on the screen changes. Held by `tests/platform/studentProfileWords.test.mjs`.
 diff --git a/src/components/teacher/StudentLearningProfileView.jsx b/src/components/teacher/StudentLearningProfileView.jsx
-index 0d8bf594f..4a2346a39 100644
+index 0d8bf594f..402b685d6 100644
 --- a/src/components/teacher/StudentLearningProfileView.jsx
 +++ b/src/components/teacher/StudentLearningProfileView.jsx
 @@ -141,14 +141,12 @@ export default function StudentLearningProfileView({
@@ -68,7 +68,7 @@ index 0d8bf594f..4a2346a39 100644
            label="Working difficulty"
            value={profile.difficultyProfile?.stableBand ? `Band ${profile.difficultyProfile.stableBand}` : '—'}
 -          hint="structural complexity, independent of depth"
-+          hint="how hard the questions are now, from 1 to 5"
++          hint="the hardest questions they get right most of the time, 1 to 5"
          />
          <Stat
            label="Retention"
@@ -100,7 +100,7 @@ index a21ea1273..13425dd98 100644
                <div style={{ display: 'grid', gap: 7 }}>
 diff --git a/tests/platform/studentProfileWords.test.mjs b/tests/platform/studentProfileWords.test.mjs
 new file mode 100644
-index 000000000..a9c584846
+index 000000000..7c61d8f8b
 --- /dev/null
 +++ b/tests/platform/studentProfileWords.test.mjs
 @@ -0,0 +1,54 @@
@@ -146,7 +146,7 @@ index 000000000..a9c584846
 +  [
 +    "src/components/teacher/StudentLearningProfileView.jsx",
 +    "hint=\"structural complexity, independent of depth\"",
-+    "hint=\"how hard the questions are now, from 1 to 5\""
++    "hint=\"the hardest questions they get right most of the time, 1 to 5\""
 +  ]
 +];
 +const squash = (text) => text.replace(/\s+/g, ' ');
@@ -162,9 +162,9 @@ index 000000000..a9c584846
 2.43.0
 
 
-From ffc6f7f2f26d74acc1af919337839f0e37d340da Mon Sep 17 00:00:00 2001
+From 6bee2890798f42eed29bfddad5c1acdff9a4cc79 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 19:45:43 +0000
+Date: Wed, 23 Dec 2026 20:06:57 +0000
 Subject: [PATCH 2/2] Ledger: A student's profile reads as a page for a teacher
  and a parent
 
@@ -177,13 +177,13 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
 new file mode 100644
-index 000000000..ee82c80a6
+index 000000000..4a1cd5356
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
 @@ -0,0 +1,5 @@
 +[
-+{"key":"2c4b655edb3e0ef7","at":"+166","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"},
 +{"key":"3c57d9aa8671bf69","at":"+146,4","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"},
++{"key":"a4df144cd1c2a28c","at":"+166","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"},
 +{"key":"eadb228f191c0daf","at":"+144","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json

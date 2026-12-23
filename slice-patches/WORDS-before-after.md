@@ -30,7 +30,7 @@ The title of the Grades page (row 9). Row 9 stays with the integrator's polish f
 | System signals, teacher confirmations, dismissals and actions remain separate in this append-only history. | What MathMaster noticed, and what a teacher confirmed, set aside or did. Entries are added, never changed. |
 | Still establishing a baseline | Not enough work yet to show a level |
 | 0 of 12 usable pieces of evidence, across 0 of 3 standards and 0 of 2 kinds of work. Until that is met, MathMaster will keep recommending and keep gathering, but it will not tell you what level this student is on — a label formed from four questions is worse than no label, because it is the one you will remember. | So far: 0 of 12 pieces of work, on 0 of 3 standards, from 0 of 2 kinds of work. A level shows here once there is enough. Practice is still suggested until then. |
-| structural complexity, independent of depth | how hard the questions are now, from 1 to 5 |
+| structural complexity, independent of depth | the hardest questions they get right most of the time, 1 to 5 |
 
 ## D. Students, Grades, Home, Weekly Path, Analytics, a student (row 47)
 
@@ -153,7 +153,7 @@ What the button selects does not change. In the new teacher view it is under TEA
 | | Patch | sha256 | Tree on main `5f52032a5` | Meets, of the seven looks and behaviour patches |
 | --- | --- | --- | --- | --- |
 | B | `TEKS-WORDS` | `eed474506017580a2d0ad6e030bc3b4178b28c78bba52bd0dd1867ab2949e241` | `7e5f7687711c31f21a39697043241a865c76929f` on main `0d0883f236ff` (cut again 23 December, 14:05 UTC: see "Cut again" at the end) | `TEKS-ROW-4-BOTH` (product lines), `TEKS-ITEM-ANALYSIS-NO-FALSE-ZERO` (ledger or tests only) |
-| C | `STUDENT-PROFILE-WORDS` | `572a842f9fc48cf48d64d76f4f4861f8fd73e6245216feb0e56bb0cf2db27601` | `963ec7e72a2c58f8ed3d7073716d23446233599a` on main `5083a3cd6aac` (cut again, ledger record only) | none |
+| C | `STUDENT-PROFILE-WORDS` | `5f67eff6e391ba273635a798ba3782e8a5b698c4eb9df317a6aa2bc393c230ad` | `f6b675bc99548dd9f6633ef51b53592fb89717a3` on main `5083a3cd6aac` (cut again; one hint changed, see the end) | none |
 | D | `NOT-ENOUGH-WORK-YET-WORDS` | `0cfa2335fc7053785596b88e5a1841bc831467529aff0db74aea645375bb35f8` | `49ba499783eac93a1413aab8a2407559336d873a` | none |
 | E | `STUDENTS-INTRO-WORDS` | `53561c8f5c36639f66e43b04a2c0093c60e384db06ee473bc891b80754f9f3d9` | `2d6cd1f7eacc54ccd68783b3b70980f407a3a447` | `STUDENTS-LIST-READS-CLEAR` (ledger or tests only) |
 | F | `ANALYTICS-WORDS` | `2153a90419a6f1e43265204ce33b0170a2c403cf6bb78fb8bd5784ae2bb91a60` | `03d511273256a89d0c8c1ab456b6211641341967` | none |
@@ -416,3 +416,9 @@ The first cut left one of main's tests expecting an old sentence; CI would have 
 - Main's own copy on the patched app: exit 1, 7 of 8, at that line only. The new copy: exit 0, 8 of 8.
 - `docs/architecture/secure-rich-question-runtime.md` quotes the sentence and changes with it. The switch-ledger note names all four edited tests.
 - It still changes `functions/shared/testCyclePreflight.mjs` and needs a functions deploy.
+
+### C, `STUDENT-PROFILE-WORDS`, cut again on main `5083a3cd6aac`
+
+**One hint the owner is asked about has changed,** by audit three's reading. Beside "Working difficulty", "how hard the questions are now, from 1 to 5" is now "the hardest questions they get right most of the time, 1 to 5". The number is the highest level at which the student got at least 70% right, of three questions or more; it is not the level of the questions they are given now.
+
+It shares lines of `StudentLearningProfileView.jsx` with another lane's EV-1, which is held. The second to land is cut again.
