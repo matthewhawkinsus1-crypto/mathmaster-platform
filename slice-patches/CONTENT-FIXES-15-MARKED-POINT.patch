@@ -1,0 +1,352 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/systemsWorkspace/graphical.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/systemsWorkspace/graphical.mjs.json
+index 719273daa..f8a447f2e 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/systemsWorkspace/graphical.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/systemsWorkspace/graphical.mjs.json
+@@ -2,7 +2,10 @@
+ {"key":"10e304640f9074ae","at":"+410,5","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
+ {"key":"299b4f29246eab63","at":"+437,2","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
+ {"key":"45eb84e436bf45be","at":"+452","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
++{"key":"4649f8e8b1dc075c","at":"+45","box":"d","what":"OWN-POINT-NOT-THE-MARKED-ONE: a point of the student's own may not be the one point the question marks, and the step says so before any check."},
+ {"key":"60ae2ad20d701068","at":"+358","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
+ {"key":"7ec7438a4f819a3d","at":"+463","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
+-{"key":"d6851ecf0105cbef","at":"+433,3","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."}
++{"key":"baaa7c6f6c798168","at":"+409,4","box":"d","what":"OWN-POINT-NOT-THE-MARKED-ONE: a point of the student's own may not be the one point the question marks, and the step says so before any check."},
++{"key":"d6851ecf0105cbef","at":"+433,3","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
++{"key":"da0d1a1fdf5924de","at":"+416","box":"d","what":"OWN-POINT-NOT-THE-MARKED-ONE: a point of the student's own may not be the one point the question marks, and the step says so before any check."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/systemsWorkspace/inequalityBuilderAdapter.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/systemsWorkspace/inequalityBuilderAdapter.mjs.json
+index 3204f9f2d..a07d52da7 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/systemsWorkspace/inequalityBuilderAdapter.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/systemsWorkspace/inequalityBuilderAdapter.mjs.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"02096df79306cda9","at":"+341,2","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."}
++{"key":"02096df79306cda9","at":"+341,2","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
++{"key":"b659122bad28e4a0","at":"+346,9","box":"d","what":"OWN-POINT-NOT-THE-MARKED-ONE: a point of the student's own may not be the one point the question marks, and the step says so before any check."}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/own-point-is-graded.md b/docs/plans/switch-ledger/notes/own-point-is-graded.md
+index aa9dd070b..c2635ab9f 100644
+--- a/docs/plans/switch-ledger/notes/own-point-is-graded.md
++++ b/docs/plans/switch-ledger/notes/own-point-is-graded.md
+@@ -4,3 +4,9 @@
+ - **A missing point.** Every question with `allowStudentTestPoint` and test-point steps now counts the point. This applies from the next functions deploy, in assignments already published too.
+ - **A point that is not a solution.** Counted wrong only where the question sets `reasoning.ownPointIsSolution`. That arrives when a teacher re-imports the lesson.
+ - **Stored scores.** Nothing is graded again. A new submit is graded by the new rule.
++
++## The marked point is not one of the student's own
++
++- **Box (d), a fix, no switch.** Audit ten found that the point a question marks could be used again as "a point of your own" for full marks.
++- **Which points.** Only the question's `testPoint`, and only that exact point. A question that marks no point refuses none.
++- **When.** From the next site and functions deploy, in assignments already published too. The step names the point before any check.
+diff --git a/docs/plans/switch-ledger/src/tools/shared/reviews/systemsWorkspaceReview.js.json b/docs/plans/switch-ledger/src/tools/shared/reviews/systemsWorkspaceReview.js.json
+index 182e3eb88..cdd1e5c2c 100644
+--- a/docs/plans/switch-ledger/src/tools/shared/reviews/systemsWorkspaceReview.js.json
++++ b/docs/plans/switch-ledger/src/tools/shared/reviews/systemsWorkspaceReview.js.json
+@@ -1,4 +1,7 @@
+ [
++{"key":"235892d7244edeeb","at":"+81","box":"d","what":"OWN-POINT-NOT-THE-MARKED-ONE: a point of the student's own may not be the one point the question marks, and the step says so before any check."},
+ {"key":"39030d11433a7ddc","at":"+1120","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
+-{"key":"9358c814a5702382","at":"+1124","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."}
++{"key":"858d3c571fba92cf","at":"+1126","box":"d","what":"OWN-POINT-NOT-THE-MARKED-ONE: a point of the student's own may not be the one point the question marks, and the step says so before any check."},
++{"key":"9358c814a5702382","at":"+1124","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
++{"key":"b2a959b7485e980a","at":"+1119,2","box":"d","what":"OWN-POINT-NOT-THE-MARKED-ONE: a point of the student's own may not be the one point the question marks, and the step says so before any check."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx.json b/docs/plans/switch-ledger/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx.json
+index f0ab2c389..6e52827f1 100644
+--- a/docs/plans/switch-ledger/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx.json
+@@ -1,8 +1,14 @@
+ [
++{"key":"083caa430d5204f5","at":"+1135","box":"d","what":"OWN-POINT-NOT-THE-MARKED-ONE: a point of the student's own may not be the one point the question marks, and the step says so before any check."},
++{"key":"0859ad0d9d8ec69b","at":"+21","box":"d","what":"OWN-POINT-NOT-THE-MARKED-ONE: a point of the student's own may not be the one point the question marks, and the step says so before any check."},
+ {"key":"3c7bf72899697bbe","at":"+488,3","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
++{"key":"93a500c948f54607","at":"+476,3","box":"d","what":"OWN-POINT-NOT-THE-MARKED-ONE: a point of the student's own may not be the one point the question marks, and the step says so before any check."},
++{"key":"a0aaa22237e28865","at":"+548","box":"d","what":"OWN-POINT-NOT-THE-MARKED-ONE: a point of the student's own may not be the one point the question marks, and the step says so before any check."},
+ {"key":"a5de51f1fef7f0a1","at":"+197","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
+ {"key":"af0387fa6cab7fd2","at":"+1129","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
++{"key":"c9afe38b320d0fa9","at":"+462,2","box":"d","what":"OWN-POINT-NOT-THE-MARKED-ONE: a point of the student's own may not be the one point the question marks, and the step says so before any check."},
+ {"key":"d95aed743aac85ce","at":"+543","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
+ {"key":"d9b59ce55ffb8599","at":"+460,2","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
+-{"key":"dea91a77ea93e61d","at":"+633","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."}
++{"key":"dea91a77ea93e61d","at":"+633","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
++{"key":"f38ff6dbaf5a9e0d","at":"+638","box":"d","what":"OWN-POINT-NOT-THE-MARKED-ONE: a point of the student's own may not be the one point the question marks, and the step says so before any check."}
+ ]
+diff --git a/functions/shared/serverGrading/tools/systemsWorkspace/graphical.mjs b/functions/shared/serverGrading/tools/systemsWorkspace/graphical.mjs
+index cece46f50..037d9e7bd 100644
+--- a/functions/shared/serverGrading/tools/systemsWorkspace/graphical.mjs
++++ b/functions/shared/serverGrading/tools/systemsWorkspace/graphical.mjs
+@@ -42,6 +42,7 @@ import {
+   feasibleRegionVertices,
+   modelingEntryCorrect,
+   modelingEntryToCanonical,
++  isQuestionsOwnPoint,
+   pointMembership,
+   pointOnBoundaryIndex,
+   sameGraphingConstraint,
+@@ -405,11 +406,14 @@ const studentBuildInequalities = (question, work) => {
+   const studentResponse = pointResponse(work.studentPointResponse, workingConstraints.length);
+   const studentPointApplicable = allowStudentTestPoint && Boolean(studentTestPoint);
+   const studentMembership = studentPointApplicable ? pointMembership(workingConstraints, studentTestPoint) : [];
+-  const studentPerInequalityCorrect = studentPointApplicable
++  // The point the question marked is not one of the student's own, so testing
++  // it a second time earns neither part.
++  const studentPointIsOwn = studentPointApplicable && !isQuestionsOwnPoint(teacherTestPoint, studentTestPoint);
++  const studentPerInequalityCorrect = studentPointIsOwn
+     && studentMembership.every((member, index) => explicitBooleanAnswerMatches(studentResponse.perInequality[index], member));
+   // Where the question asks for a solution, a point outside the overlap is not
+   // one, however well the student judged it.
+-  const studentOverallCorrect = studentPointApplicable
++  const studentOverallCorrect = studentPointIsOwn
+     && explicitBooleanAnswerMatches(studentResponse.overall, studentMembership.every(Boolean))
+     && (!studentPointMustSolve || studentMembership.every(Boolean));
+ 
+diff --git a/functions/shared/toolMath/systemsWorkspace/inequalityBuilderAdapter.mjs b/functions/shared/toolMath/systemsWorkspace/inequalityBuilderAdapter.mjs
+index 271c40274..558ab3f2d 100644
+--- a/functions/shared/toolMath/systemsWorkspace/inequalityBuilderAdapter.mjs
++++ b/functions/shared/toolMath/systemsWorkspace/inequalityBuilderAdapter.mjs
+@@ -343,6 +343,15 @@ export const studentBuildInequalityTask = (question = {}) => {
+   };
+ };
+ 
++/**
++ * Is this the question's own point? The question's own is the ONE point it
++ * marks for the student to test (`testPoint`), and only that exact point. A
++ * question that marks none has none. It is never "a point of your own".
++ */
++export const isQuestionsOwnPoint = (teacherTestPoint, point) => Boolean(teacherTestPoint) && Array.isArray(point)
++  && Math.abs(Number(point[0]) - Number(teacherTestPoint.x)) < 1e-9
++  && Math.abs(Number(point[1]) - Number(teacherTestPoint.y)) < 1e-9;
++
+ /**
+  * The constraints the student builds and reasons against: their own model once
+  * every row is a valid inequality and they sent it (follow-through), else their
+diff --git a/src/tools/shared/reviews/systemsWorkspaceReview.js b/src/tools/shared/reviews/systemsWorkspaceReview.js
+index 9990e205d..6c5fdd233 100644
+--- a/src/tools/shared/reviews/systemsWorkspaceReview.js
++++ b/src/tools/shared/reviews/systemsWorkspaceReview.js
+@@ -78,6 +78,7 @@ import { PLANE_RELATIONSHIP_OPTIONS, planePairs } from '../../../../functions/sh
+ import {
+   classifyFeasibleRegion,
+   feasibleRegionVertices,
++  isQuestionsOwnPoint,
+   modelingEntryCorrect,
+   pointMembership,
+   pointOnBoundaryIndex,
+@@ -1115,13 +1116,14 @@ const studentBuildReview = (question) => {
+ 
+   // 6. A point of the student's own: open, so the criterion and a worked example.
+   if (task.testPointReasoningEnabled && task.allowStudentTestPoint) {
+-    const grid = latticePoints(bounds);
++    // Never the marked point: it is not one of the student's own.
++    const grid = latticePoints(bounds).filter((point) => !isQuestionsOwnPoint(task.teacherTestPoint, point));
+     const inside = grid.filter(([x, y]) => working.every((constraint) => evaluatePoint(normalizeLinearInequality(constraint), x, y) === 'inside'));
+     if (task.studentPointMustSolve && !inside.length) unwritable();
+     const example = (inside.length ? inside : grid.filter(([x, y]) => pointOnBoundaryIndex(working, [x, y]) < 0)).sort(byDistanceTo([0, 0]))[0];
+     if (!example) unwritable();
+     const membership = pointMembership(working, example);
+-    steps.push(`Test a point of your own the same way. ${task.studentPointMustSolve ? 'It must be a solution' : 'Any point works, as long as each answer matches it'} — for example ${pointText(example)}: ${working.map((constraint, index) => `constraint ${index + 1}: ${pointCheckText(constraint, names, example, membership[index])}`).join('; ')}.`);
++    steps.push(`Test a point of your own the same way. ${task.studentPointMustSolve ? 'It must be a solution' : 'Any point works, as long as each answer matches it'}${task.teacherTestPoint ? `, but not ${pointText([task.teacherTestPoint.x, task.teacherTestPoint.y])}` : ''} — for example ${pointText(example)}: ${working.map((constraint, index) => `constraint ${index + 1}: ${pointCheckText(constraint, names, example, membership[index])}`).join('; ')}.`);
+     items.push(
+       { label: 'Your own test point (example)', value: pointText(example) },
+       { label: `Your point: ${said('each inequality')}`, value: membership.map(yesNo).join(', ') },
+diff --git a/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx b/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx
+index c57bc3bfd..73e78012b 100644
+--- a/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx
++++ b/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx
+@@ -18,6 +18,7 @@ import {
+   classifyFeasibleRegion,
+   explicitBooleanAnswerMatches,
+   feasibleRegionPolygon as feasibleRegionPolygonGeneral,
++  isQuestionsOwnPoint,
+   lineSegmentForBounds,
+   feasibleRegionVertices,
+   modelingEntryToCanonical,
+@@ -458,7 +459,8 @@ export default function StudentBuildInequalityMode({ questionData, onAction, dra
+   // `probeIndex`: the boundary the point's boundary questions were shown for
+   // (the student's own point: studentProbeIndex).
+   // `mustSolve`: the question asks for a solution of the student's own.
+-  const pointReport = (point, response, probeIndex = onBoundaryIndex(point), mustSolve = false) => {
++  // `ownStep`: this is the student's own point, which the marked point is not.
++  const pointReport = (point, response, probeIndex = onBoundaryIndex(point), mustSolve = false, ownStep = false) => {
+     if (!point) return null;
+     const boundaryIndex = onBoundaryIndex(point);
+     const substitutions = substitutionsFor(point);
+@@ -471,6 +473,9 @@ export default function StudentBuildInequalityMode({ questionData, onAction, dra
+         && (!boundaryProbeEnabled || probeIndex < 0 || (Boolean(response.onBoundary) && Boolean(response.boundaryIncluded)));
+       return { done: complete, tone: 'recorded', text: completionLine(buildGate.reasoningReport({ pressed: true, complete }), REASONING_COMPLETION_TEXT) };
+     }
++    if (ownStep && isQuestionsOwnPoint(teacherTestPoint, point)) {
++      return { done: false, tone: 'revise', text: 'You already tested this point. Choose a different one.' };
++    }
+     // The working out comes first: a value that is missing or off is named
+     // before any judgement about the point.
+     const worked = substitutions.map((substitution, index) => (substitution ? valueWorkedOut(response.values?.[index], substitution) : 'right'));
+@@ -540,7 +545,7 @@ export default function StudentBuildInequalityMode({ questionData, onAction, dra
+   // Checked with the marks as they stand — none, too: "There are no corners" (TL43).
+   const verticesChecked = reasoningChecks.vertices === verticesSignature;
+   const teacherReport = teacherPointChecked ? pointReport([teacherTestPoint.x, teacherTestPoint.y], teacherPointResponse) : null;
+-  const studentReport = studentPointChecked ? pointReport(studentTestPoint, studentPointResponse, studentProbeIndex(studentTestPoint), studentPointMustSolve) : null;
++  const studentReport = studentPointChecked ? pointReport(studentTestPoint, studentPointResponse, studentProbeIndex(studentTestPoint), studentPointMustSolve, true) : null;
+   const vertexReports = verticesChecked ? vertices.map(vertexReport) : [];
+   // Where outcomes are shown, the step is done only when every true corner is
+   // marked, as the final check grades it; each mark's own line cannot say a
+@@ -630,7 +635,7 @@ export default function StudentBuildInequalityMode({ questionData, onAction, dra
+     const report = phase === 'classify'
+       ? (!buildGate.verdictsShown ? { done: Boolean(regionClassification) } : { done: Boolean(regionClassification) && regionClassification === workingClassification })
+       : phase === 'teacherPoint' ? pointReport([teacherTestPoint.x, teacherTestPoint.y], teacherPointResponse)
+-        : phase === 'studentPoint' ? pointReport(studentTestPoint, studentPointResponse, studentProbeIndex(studentTestPoint), studentPointMustSolve)
++        : phase === 'studentPoint' ? pointReport(studentTestPoint, studentPointResponse, studentProbeIndex(studentTestPoint), studentPointMustSolve, true)
+           : { done: verticesStepDone(vertices.map(vertexReport), true) };
+     const next = cursorAfterCheck(flowContext, phase, Boolean(report?.done));
+     if (next !== phase) moveCursor(next, { focus: true });
+@@ -1127,6 +1132,7 @@ export default function StudentBuildInequalityMode({ questionData, onAction, dra
+           {combined && plan.reasoningSteps.includes('studentPoint') ? phaseCard('studentPoint', STEP_LABELS.studentPoint, (
+             <>
+               <p className="mm-ineq-instruction">{studentTestPoint ? `Your point: ${formatPoint(studentTestPoint[0], studentTestPoint[1])}. Click or tap the graph again to move it, or ${PLANE_KEYS}.` : studentPointMustSolve ? `Pick a solution of your own: click or tap a point on the graph, or ${PLANE_KEYS}.` : `Pick your own test point: click or tap anywhere on the graph, or ${PLANE_KEYS}.`}</p>
++              {teacherTestPoint ? <p className="mm-ineq-instruction">{`Do not use ${formatPoint(teacherTestPoint.x, teacherTestPoint.y)}, the point the question gave you.`}</p> : null}
+               {studentTestPoint ? (
+                 <>
+                   <TestPointQuestions
+diff --git a/tests/platform/inequalityBuildOutcomePolicy.test.mjs b/tests/platform/inequalityBuildOutcomePolicy.test.mjs
+index 0b713bb43..28eebd661 100644
+--- a/tests/platform/inequalityBuildOutcomePolicy.test.mjs
++++ b/tests/platform/inequalityBuildOutcomePolicy.test.mjs
+@@ -221,7 +221,7 @@ test('where outcomes are withheld, whether a Check moves the student on never de
+ });
+ 
+ test('the reasoning checks and the vertex magnet ask the gate before judging anything', () => {
+-  const point = region(mode, 'const pointReport = (point, response, probeIndex = onBoundaryIndex(point), mustSolve = false) => {', 'const vertexIncludedExpected', 'test point report');
++  const point = region(mode, 'const pointReport = (point, response, probeIndex = onBoundaryIndex(point), mustSolve = false, ownStep = false) => {', 'const vertexIncludedExpected', 'test point report');
+   const withheld = point.indexOf('if (!buildGate.verdictsShown) {');
+   assert.ok(withheld > -1 && withheld < point.indexOf('const expectedMembership = membership(point);'), 'no membership is computed before the withheld return');
+   assert.ok(point.indexOf("'Correct — every part of your reasoning") > withheld);
+@@ -249,9 +249,9 @@ test("the boundary questions under the student's own point follow the student's
+   assert.doesNotMatch(own, /workingConstraints|expected/, 'never against the answer');
+   assert.match(mode, /const studentProbeIndex = \(point\) => \(buildGate\.probeFromOwnLines \? ownBoundaryIndex\(point\) : onBoundaryIndex\(point\)\);/);
+   assert.match(mode, /showBoundaryProbe=\{boundaryProbeEnabled && studentProbeIndex\(studentTestPoint\) >= 0\}/, 'shown for the same boundary...');
+-  assert.match(mode, /const studentReport = studentPointChecked \? pointReport\(studentTestPoint, studentPointResponse, studentProbeIndex\(studentTestPoint\), studentPointMustSolve\) : null;/, '...that the report expects answered');
+-  assert.match(region(mode, 'const checkReasoning = (phase) => {', '\n  };', 'checkReasoning'), /pointReport\(studentTestPoint, studentPointResponse, studentProbeIndex\(studentTestPoint\), studentPointMustSolve\)/);
+-  const point = region(mode, 'const pointReport = (point, response, probeIndex = onBoundaryIndex(point), mustSolve = false) => {', 'const expectedMembership', 'test point report');
++  assert.match(mode, /const studentReport = studentPointChecked \? pointReport\(studentTestPoint, studentPointResponse, studentProbeIndex\(studentTestPoint\), studentPointMustSolve, true\) : null;/, '...that the report expects answered');
++  assert.match(region(mode, 'const checkReasoning = (phase) => {', '\n  };', 'checkReasoning'), /pointReport\(studentTestPoint, studentPointResponse, studentProbeIndex\(studentTestPoint\), studentPointMustSolve, true\)/);
++  const point = region(mode, 'const pointReport = (point, response, probeIndex = onBoundaryIndex(point), mustSolve = false, ownStep = false) => {', 'const expectedMembership', 'test point report');
+   assert.match(point, /!boundaryProbeEnabled \|\| probeIndex < 0 \|\|/, 'completion asks for the boundary answers exactly when they were on screen');
+   // A teacher's point is the question's own content, probed and graded against the truth.
+   assert.match(mode, /showBoundaryProbe=\{boundaryProbeEnabled && onBoundaryIndex\(\[teacherTestPoint\.x, teacherTestPoint\.y\]\) >= 0\}/);
+diff --git a/tests/platform/ownPointIsGraded.test.mjs b/tests/platform/ownPointIsGraded.test.mjs
+index c07b95c22..877421f87 100644
+--- a/tests/platform/ownPointIsGraded.test.mjs
++++ b/tests/platform/ownPointIsGraded.test.mjs
+@@ -8,7 +8,11 @@ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+ import systemsWorkspaceGrader from '../../functions/shared/serverGrading/tools/systemsWorkspace.mjs';
+-import { pointMembership, studentBuildInequalityTask } from '../../functions/shared/toolMath/systemsWorkspace/inequalityBuilderAdapter.mjs';
++import {
++  classifyFeasibleRegion, feasibleRegionVertices, isQuestionsOwnPoint, pointMembership, satisfiesBoundary,
++  studentBuildInequalityTask, vertexInclusionExpected,
++} from '../../functions/shared/toolMath/systemsWorkspace/inequalityBuilderAdapter.mjs';
++import { componentSource, executableSource, region } from './helpers/sourceContract.mjs';
+ 
+ const questionsOf = (node) => (Array.isArray(node) ? node.flatMap(questionsOf)
+   : !node || typeof node !== 'object' ? []
+@@ -59,3 +63,72 @@ questions.forEach((question) => {
+     assert.equal(partsOf(question, judged(task, outside)).right, !question.reasoning.ownPointIsSolution);
+   });
+ });
++
++// ------------------------------------------ the question's own point is not one
++// The question's own point is the ONE it marks for the student to test. Used
++// again as "a point of your own" it took full marks, "another solution" in
++// cw-14 among them. No other point is refused.
++const lineEnds = ({ A, B, C }, { xMin, xMax, yMin, yMax }) => (B
++  ? [xMin, xMax].map((x) => [x, (-C - A * x) / B])
++  : [yMin, yMax].map((y) => [-C / A, y]));
++const everythingElseRight = (task) => {
++  const { expectedConstraints: constraints, bounds, buildConfig, modeling, teacherTestPoint: marked } = task;
++  const vertices = feasibleRegionVertices(constraints);
++  return {
++    build: constraints.map((constraint) => {
++      const [[x1, y1], [x2, y2]] = lineEnds(constraint, bounds);
++      return {
++        method: 'points', x1, y1, x2, y2, point1Plotted: true, point2Plotted: true, boundaryAttempts: 1,
++        style: constraint.relation.includes('=') ? 'solid' : 'dashed', styleAttempts: 1,
++        shadePoint: grid(task).find(([x, y]) => satisfiesBoundary(constraint, x, y) && Math.abs(constraint.A * x + constraint.B * y + constraint.C) > 1), shadeAttempts: 1,
++      };
++    }),
++    ...(buildConfig.rewrite ? { rewrite: constraints.map((graphingForm) => ({ graphingForm })) } : {}),
++    ...(modeling ? { modelingSent: true, modelingEntries: constraints.map(({ A, B, C, relation }) => ({ coeffA: String(A), coeffB: String(B), relation, constant: String(-C) })) } : {}),
++    regionClassification: classifyFeasibleRegion(constraints),
++    vertices: task.askVertices ? vertices.map((vertex) => ({ x: vertex.x, y: vertex.y, includedAnswer: yesNo(vertexInclusionExpected(vertices, vertex)) })) : [],
++    ...(marked ? { teacherPointResponse: judged(task, [marked.x, marked.y]).studentPointResponse } : {}),
++  };
++};
++const gradedWith = (question, task, point) => systemsWorkspaceGrader.grade(question, { ...everythingElseRight(task), ...judged(task, point) });
++
++questions.forEach((question) => {
++  const task = studentBuildInequalityTask(question);
++  const { teacherTestPoint: marked } = task;
++  const solves = (point) => pointMembership(task.expectedConstraints, point).every(Boolean);
++  const wanted = grid(task).filter((point) => (solves(point) || !question.reasoning.ownPointIsSolution)
++    && !(marked && point[0] === marked.x && point[1] === marked.y));
++
++  test(`${question.questionId}: with everything else right, every other point that fits the question earns full marks`, () => {
++    assert.ok(wanted.length > 3);
++    wanted.forEach((point) => assert.equal(gradedWith(question, task, point).isCorrect, true, String(point)));
++  });
++
++  if (!marked) return;
++  test(`${question.questionId}: the marked point is not a point of the student's own`, () => {
++    const graded = gradedWith(question, task, [marked.x, marked.y]);
++    assert.equal(graded.isCorrect, false);
++    assert.deepEqual(graded.parts.filter((part) => !part.isCorrect).map((part) => part.id), ['student-point-inequalities', 'student-point-system']);
++    assert.equal(graded.isComplete, true, 'finished work, marked');
++    assert.equal(isQuestionsOwnPoint(marked, [marked.x, marked.y]), true);
++    // Only that exact point: a hair away is the student's own.
++    assert.equal(isQuestionsOwnPoint(marked, [marked.x + 0.001, marked.y]), false);
++    assert.equal(isQuestionsOwnPoint(marked, [marked.y, marked.x]), marked.x === marked.y);
++  });
++});
++
++test('a question that marks no point refuses none', () => {
++  assert.equal(questions.filter((question) => !question.testPoint).length, 4);
++  assert.equal(isQuestionsOwnPoint(null, [0, 0]), false);
++});
++
++test('the step says which point not to use, on every item, before any check', () => {
++  const mode = executableSource(componentSource('src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx'));
++  const step = region(mode, "phaseCard('studentPoint'", "phaseCard('vertices'", "the student's own point");
++  assert.ok(step.includes('{teacherTestPoint ? <p className="mm-ineq-instruction">{`Do not use ${formatPoint(teacherTestPoint.x, teacherTestPoint.y)}, the point the question gave you.`}</p> : null}'));
++  const report = region(mode, 'const pointReport = (', 'const vertexIncludedExpected', 'test point report');
++  const refusal = report.indexOf('if (ownStep && isQuestionsOwnPoint(teacherTestPoint, point)) {');
++  assert.ok(refusal > report.indexOf('if (!buildGate.verdictsShown) {') && refusal < report.indexOf('const worked = substitutions.map('), 'said before the student works the values out again');
++  assert.equal((mode.match(/studentPointMustSolve, true\)/g) || []).length, 2, "both reports of the student's own point ask");
++  assert.match(mode, /pointReport\(\[teacherTestPoint\.x, teacherTestPoint\.y\], teacherPointResponse\)/, 'the marked point is never refused in its own step');
++});
+diff --git a/tests/platform/planeStepsOnTheScreen.test.mjs b/tests/platform/planeStepsOnTheScreen.test.mjs
+index b48fd7ff8..4ff0f5838 100644
+--- a/tests/platform/planeStepsOnTheScreen.test.mjs
++++ b/tests/platform/planeStepsOnTheScreen.test.mjs
+@@ -78,6 +78,8 @@ test("the solution review's example of a point of the student's own is a solutio
+     assert.ok(shown, `${question.questionId} shows an example`);
+     const point = shown.slice(1).map((value) => Number(value.replace('−', '-')));
+     assert.ok(pointMembership(studentBuildInequalityTask(question).expectedConstraints, point).every(Boolean), `${question.questionId}: ${point}`);
+-    assert.match(review, /It must be a solution — for example/, question.questionId);
++    const marked = question.testPoint;
++    assert.match(review, marked ? /It must be a solution, but not \([^)]+\) — for example/ : /It must be a solution — for example/, question.questionId);
++    if (marked) assert.notDeepEqual(point, [marked.x, marked.y], `${question.questionId}: not the marked point`);
+   }
+ });
+diff --git a/tests/platform/testPointSubstitution.test.mjs b/tests/platform/testPointSubstitution.test.mjs
+index 8b277b2dc..21e450483 100644
+--- a/tests/platform/testPointSubstitution.test.mjs
++++ b/tests/platform/testPointSubstitution.test.mjs
+@@ -111,7 +111,7 @@ test('each inequality asks for its value, then Yes / No — for the marked point
+ });
+ 
+ test('where outcomes are shown a missing or wrong value is named first; where withheld it is only part of "finished"', () => {
+-  const report = region(mode, 'const pointReport = (point, response, probeIndex = onBoundaryIndex(point), mustSolve = false) => {', 'const vertexIncludedExpected', 'test point report');
++  const report = region(mode, 'const pointReport = (point, response, probeIndex = onBoundaryIndex(point), mustSolve = false, ownStep = false) => {', 'const vertexIncludedExpected', 'test point report');
+   const withheld = report.indexOf('if (!buildGate.verdictsShown) {');
+   const valueCheck = report.indexOf('const worked = substitutions.map(');
+   assert.ok(withheld > -1 && valueCheck > withheld, 'no value is judged before the withheld return');

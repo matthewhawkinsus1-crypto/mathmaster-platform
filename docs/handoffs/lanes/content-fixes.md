@@ -29,6 +29,7 @@ Every patch is on this branch. [`slice-patches/README.md`](../../../slice-patche
 | CONTENT-FIXES-12-NUMBERS | the last "1x" and "+ 0" in 31 course questions, five Grade 8 explanations that named the wrong option, and audit ten's two wording points | gated; with audit eight |
 | CONTENT-FIXES-13-EMPTY-BOXES | sample answers out of 40 empty boxes in Algebra 1 M3 T2 Lessons 4 and 5 (polish row 13) | gated; with audit eight |
 | CONTENT-FIXES-14-TOOL-TESTS | the test audit ten asked for on 7, and one on 6 | its 3 checks pass |
+| CONTENT-FIXES-15-MARKED-POINT | the marked point is refused as a student's own point | with audit ten; its full run is to come |
 | PR-1 to PR-4 | marking, 2-COURSE, 3 with 4, and 5, cut again for pull requests on `main` with #931 | gated: one full run on the last, which holds all four |
 | PR-5-TEST-PREP | 2-EXAM and 3-TO-5-EXAM as one file, on PR-4 | bank tests pass; its own full run is going |
 | HINTS-GRADES-6-TO-8, six patches | a hint of its own for 649 grade 6 to 8 families; the note says why not 676 | not yet gated; cut again once the grades 6 to 8 lane's three patches are on `main` |
@@ -116,6 +117,33 @@ Audit eight found a key that marked a right answer wrong after 22,267 tests had 
 
 **Still checked only by reading:** whether an explanation's words fit the question, algebra with letters in a solution (such as a factoring step), and what a figure shows. Audit eight read those in patches 3 and 4.
 
+## For the owner: the marked point is not a point of your own
+
+CONTENT-FIXES-15-MARKED-POINT needs your yes at merge. At the next site and functions deploy it changes marking, in assignments already published too. The deploy marks no stored work again.
+
+The student reads this in the step, before any check:
+
+> Do not use (−4, 10), the point the question gave you.
+
+Only the one point the question marks is refused, and only that exact point. The table shows the score when a student uses it as their own and everything else is right. "Before" is with CONTENT-FIXES-6-OWN-POINT in place.
+
+| Question | Marked point | Before | After | Another point, after |
+|---|---|---|---|---|
+| `m3t2l5-cw-3` | (2, 2) | 100%, right | 75%, not right | 100%, right |
+| `m3t2l5h-cw-3` | (2, 2) | 100%, right | 75%, not right | 100%, right |
+| `m3t2l5-cw-14` | (−4, 10) | 100%, right | 71%, not right | 100%, right |
+| `m3t2l5h-cw-14` | (−4, 10) | 100%, right | 71%, not right | 100%, right |
+| `m3t2l5-cw-17` | (0, 0) | 100%, right | 67%, not right | 100%, right |
+| `m3t2l5h-cw-17` | (0, 0) | 100%, right | 67%, not right | 100%, right |
+| `m3t2l5-cw-5` | (−8, 2) | 100%, right | 75%, not right | 100%, right |
+| `m3t2l5h-cw-5` | (−8, 2) | 100%, right | 75%, not right | 100%, right |
+| `m3t2l5-cw-10` | (10, 30) | 75%, not right | 50%, not right | 100%, right |
+| `m3t2l5h-cw-10` | (10, 30) | 75%, not right | 50%, not right | 100%, right |
+| `m3t2l5-p-8` | (6, 12) | 88%, not right | 75%, not right | 100%, right |
+| `m3t2l5h-p-8` | (6, 12) | 88%, not right | 75%, not right | 100%, right |
+
+No other question in the repository both marks a point and asks for one. Details: [the note](../../plans/content-fixes-15-marked-point.md).
+
 ## Polish notes
 
 Raised only.
@@ -130,6 +158,5 @@ Raised only.
 - ASVAB says "bracket" for a parenthesis in about 90 places.
 - The platform's own worked-example sentence at `src/platform/supports/families/linearReasoning.js:805` is 28 words long. The limit is 15, so a new question cannot use it.
 - Row 70: the leak check flags hints that use a number only as an instruction ("move 1 unit right").
-- **6-OWN-POINT:** a student may use the question's own marked point as "a point of your own" where that point is a solution (`m3t2l5-cw-3`, `cw-14`, `cw-17` and their Honors copies). `cw-14` asks for "another solution". Refusing it is a change to the grader and the screen; not done.
 - **8-ROW-ORDER:** an interval recorded before the deploy still lists as "Row 4 → Row 1", while its panel says "Row 1 → Row 4" when edited.
 - **12-NUMBERS:** the new wrong option in `mm_asvab_mk_A_2D_constant_taken_upside_down` still has the error label `ratioReversed`.
