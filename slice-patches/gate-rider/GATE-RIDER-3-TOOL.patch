@@ -1359,16 +1359,21 @@ index 000000000..638fe506b
 +</html>
 diff --git a/tests/browser/gateRider.mjs b/tests/browser/gateRider.mjs
 new file mode 100644
-index 000000000..07217c028
+index 000000000..5560709a0
 --- /dev/null
 +++ b/tests/browser/gateRider.mjs
-@@ -0,0 +1,436 @@
+@@ -0,0 +1,466 @@
 +/*
 + * GATE RIDER ON A SCHOOL CHROMEBOOK: 1366x768, no touch, the app's own bars
 + * around it. Real Chromium, the item mounted through QuestionEngine inside the
 + * assignment's header, sticky navigator and stage (gateRider.html?shell=app),
 + * on a dev server whose build constant turns the switch on. It starts its own
 + * server unless one already answers on the port.
++ *
++ * NOTHING LEAVES THIS MACHINE. The app's own modules carry the real project's
++ * address, so every request that is not to 127.0.0.1 is refused and written
++ * down (BLOCK_LOG=<file>), web sockets included. The block is tried on a page
++ * that holds none of the app first; if one call gets out, nothing is opened.
 + *
 + *   node tests/browser/gateRider.mjs            (SHOTS=<folder> to write the pictures)
 + *
@@ -1386,7 +1391,7 @@ index 000000000..07217c028
 + */
 +import assert from 'node:assert/strict';
 +import { spawn } from 'node:child_process';
-+import { mkdirSync } from 'node:fs';
++import { appendFileSync, mkdirSync } from 'node:fs';
 +import path from 'node:path';
 +import { fileURLToPath } from 'node:url';
 +
@@ -1410,8 +1415,31 @@ index 000000000..07217c028
 +const ok = (value, message) => { assert.ok(value, message); checks += 1; };
 +const equal = (actual, expected, message) => { assert.deepEqual(actual, expected, message); checks += 1; };
 +
++const LOCAL = /^(https?|wss?):\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)|^(data|blob|about):/;
++const refused = [];
++const reached = [];
++const guard = async (context) => {
++  const note = (url) => { refused.push(url); if (process.env.BLOCK_LOG) appendFileSync(process.env.BLOCK_LOG, `${JSON.stringify({ at: new Date().toISOString(), blocked: url })}\n`); };
++  await context.route('**/*', (route) => { const url = route.request().url(); if (LOCAL.test(url)) return route.continue(); note(url); return route.abort('blockedbyclient'); });
++  await context.routeWebSocket(/.*/, (socket) => { if (LOCAL.test(socket.url())) socket.connectToServer(); else { note(socket.url()); socket.close(); } });
++  context.on('response', (response) => { if (!LOCAL.test(response.url())) reached.push(response.url()); });
++};
++{
++  // The block, proved on an empty page before any page of the app is opened.
++  const context = await browser.newContext({ serviceWorkers: 'block' });
++  await guard(context);
++  const page = await context.newPage();
++  await page.goto(`${origin}/favicon.svg`);
++  const tries = ['https://firestore.googleapis.com/v1/projects/none', 'https://identitytoolkit.googleapis.com/v1/projects', 'https://us-central1-none.cloudfunctions.net/none'];
++  const out = await page.evaluate((urls) => Promise.all(urls.map((url) => fetch(url, { mode: 'no-cors' }).then(() => url, () => null))), tries);
++  if (out.some(Boolean) || refused.length !== tries.length || reached.length) { console.error('The block did not hold; the app was not opened.'); await browser.close(); server?.kill(); process.exit(1); }
++  await context.close();
++  refused.length = 0;
++}
++
 +const open = async (query, { media = {}, init = null, viewport = VIEWPORT } = {}) => {
-+  const context = await browser.newContext({ viewport, hasTouch: false, deviceScaleFactor: shots ? 2 : 1, ...media });
++  const context = await browser.newContext({ viewport, hasTouch: false, deviceScaleFactor: shots ? 2 : 1, serviceWorkers: 'block', ...media });
++  await guard(context);
 +  const page = await context.newPage();
 +  if (init) await page.addInitScript(init);
 +  const errors = [];
@@ -1797,6 +1825,8 @@ index 000000000..07217c028
 +}));
 +await browser.close();
 +server?.kill();
++console.log(`Requests off this machine: ${refused.length} refused, ${reached.length} got out.${refused.length ? ` ${[...new Set(refused.map((url) => new URL(url).host))].join(', ')}` : ''}`);
++if (reached.length) failed.push('BLOCK');
 +console.log(`Gate Rider at 1366x768: ${checks} checks passed, ${failed.length} of the sections failed.`);
 +process.exit(failed.length ? 1 : 0);
 diff --git a/tests/browser/gateRiderMain.jsx b/tests/browser/gateRiderMain.jsx

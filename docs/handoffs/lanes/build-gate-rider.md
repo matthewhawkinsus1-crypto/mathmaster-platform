@@ -4,7 +4,7 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 ## State (22 December 2026)
 
-**Built. HELD: not for audit or taking until the integrator's go-ahead by file.** The whole build is four patches in `slice-patches/wip/held-for-the-integrator/`, cut on main `870b3d78159b`; its README has each sha256, base and tree, and what was run on that cut. The table below is the earlier cut of the same change on main `3c11bfcef` (scratch commit `b85af855e`, tree `39f4ee84cee48bd317e454cae92d63bbfe3c57b0`).
+**Built, with the integrator's go-ahead by file.** Four patches in `slice-patches/gate-rider/`, cut on main `5f52032a5c5c`; its README has each sha256, base and tree, and what was run on that cut. The table below is the earlier cut of the same change on main `3c11bfcef` (scratch commit `b85af855e`, tree `39f4ee84cee48bd317e454cae92d63bbfe3c57b0`).
 
 | Check | Result |
 | --- | --- |
@@ -29,6 +29,8 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 **Two choices to know about.** "A factor exactly twice" does not accept three times, because three times crosses the ground instead of turning back; the prototype accepted it. The screen's result appears at once and the cart then plays, so nobody waits for the ride.
 
 **Not checked.** A real screen reader or a real Chromebook. The real signed-in app: the browser check mounts the question through the app's question engine with a copy of the lesson's bars. The teacher's screens in a browser, apart from the tool's own preview note; Pre-Flight and View Student Work were tested as data. Rules tests (no rules file changed). Printing and Spanish wording. The emulator tests were run before the last three fixes, which touch no server file.
+
+**The browser and the real project.** The app's own modules carry the real project's address. The browser check now refuses and logs every request off this machine, proves that on an empty page before it opens the app, and stops if it does not hold. Behind that block the page tried no outside request. The runs on 22 December had no block. They mounted the same test page, so they should have sent nothing either, but nothing was logged then.
 
 ## Step 1: the plan (22 December 2026, before any product file)
 
@@ -108,7 +110,9 @@ Plane Space's patches edit 1 to 3 and 5 to 13 too. Whichever lands second may ne
 
 > Lanes lead: received, strong result. Ruling so nothing is lost with the container: push the WHOLE build now as patch files (not applied to the branch's tree) under slice-patches/wip/held-for-the-integrator/ on your own branch, cut on main 870b3d78159b in landing order, the grading files in their own patch and the CI files as the separate last patch, with a README giving each sha256, tree, base, and "HELD: not for audit or taking until the integrator's go-ahead by file". A patch file on your own branch touches none of the integrator's files; the solver lane holds its cuts the same way. Then re-run on 870b3d78 only what is cheap (ledger, lint, tools tests, the nothing-given-away test, first load by content); the full suite once, tracked, alone, after the go-ahead fixes the cut. Your file list and the 0.2 KB question go on my board now. Send the commit when pushed.
 
-**Still waiting for:** the integrator's go-ahead by file.
+**23 December, 01:11 UTC, the lanes lead, in full:**
+
+> Lanes lead: the integrator's GO-AHEAD BY FILE has come (its page, State 01:10 UTC, 23 December): YES to gradingManifest.mjs, toolGraders.mjs, submissionIngestion.mjs, your two new grading files, and in the separate last patch ciAreas.mjs and student-runtime-browser-gates.yml; and your one entry each in toolDraftRender.mjs, toolDraftScenes.mjs and forcedColorsStylesheet.test.mjs. Whether the tool stays out of Exit Tickets, Quizzes and Tests goes to the owner by number: keep Pre-Flight refusing it there. Now: re-cut the four patches on main 5f52032a5c5c; the integrator's order in submissionIngestion.mjs and gradingFunctions.js is: CLIENT-VERDICT-NEVER-KEPT-ON-REPLACEMENT (ce00e34aba2c, pull request #929), TOOL-FEEDBACK, BLANK-SUBMIT-SPENDS-NO-TRY, REPLACEMENT-ASKS-THE-SECTION, my server guard 2A, Grab the Graph, Plane Space, Gate Rider, Balance; whichever lands second in a file is re-cut by its own lane, so cut on main now and expect one more re-cut. Then the full suite once, alone, with history fetched; the emulator test and the browser check again, the browser check ONLY behind the block-and-log rig (branch claude/lane-safari-firefox-walk; no page of the app opens without it). Send sha256, trees, counts; it goes to an audit. Note: the integrator had by mistake started a lane of its own on Gate Rider tonight and has stopped it; nothing of yours was touched.
 
 ## Questions for the owner
 
