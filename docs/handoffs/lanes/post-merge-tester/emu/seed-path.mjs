@@ -29,8 +29,8 @@ for (const code of ['A.5A', '8.8C', 'A.12A', 'A.2A', 'A.3A']) {
     await db.doc(`pathQuestionBank/${id}`).set(data);
   }
 }
-await db.doc('pathCoverage/algebra1').set({ skills: Object.fromEntries(['A.5A', 'A.12A', 'A.2A', 'A.3A'].map((code) => [code, { studentReady: true }])) });
-await db.doc('pathCoverage/grade8').set({ skills: { '8.8C': { studentReady: true } } });
+await db.doc('pathCoverage/algebra1').set({ skills: Object.fromEntries(['A.5A', 'A.12A', 'A.2A', 'A.3A'].map((code) => [code, { displayCode: code, studentReady: true }])) });
+await db.doc('pathCoverage/grade8').set({ skills: { '8.8C': { displayCode: '8.8C', studentReady: true } } });
 await db.doc('settings/weeklyPathGoals').set({ byClass: { 'c-walk-a': { sessions: 1, selectionMode: 'automatic', dueDayOfWeek: 0, weekStartsOn: 1 } } });
 const key = authLib.studentIdKey('920001');
 await db.doc(`${authLib.CREDENTIALS_COLLECTION}/${key}`).set({ studentIdKey: key, ...authLib.hashPasscode('2468'), resetRequired: false, updatedAt: FieldValue.serverTimestamp(), createdAt: FieldValue.serverTimestamp() });
