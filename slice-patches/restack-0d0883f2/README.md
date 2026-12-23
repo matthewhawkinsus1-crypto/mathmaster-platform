@@ -10,7 +10,16 @@ What is new in 4. No product line of it changed.
 
 ## On main `dc8f618d28a3` (#936 and #946)
 
-All thirteen, the alternative records and the letter pair apply as they are, same sha256, ledger exit 0 at each step and for the alternative form. Main changed no file that ours change. Last trees: thirteen `fd9deb75a7b8`, alternative `1403527e3323`, the letter pair on the thirteen `721c24af872f`, on main `0416edcde57a`. **Everything still to be run runs on this main;** results will be added here.
+All thirteen, the alternative records and the letter pair apply as they are, same sha256, ledger exit 0 at each step and for the alternative form. Main changed no file that ours change. Last trees: thirteen `fd9deb75a7b8`, alternative `1403527e3323`, the letter pair on the thirteen `721c24af872f`, on main `0416edcde57a`. **Everything still to be run runs on this main.**
+
+| Check | The thirteen (`fd9deb75a7b8`) | The letter pair on main (`0416edcde57a`) |
+|---|---|---|
+| Near tests, with main's own changed ones | 479 pass, 0 fail | 255 pass, 0 fail |
+| CI's tool-test job | 21 of 21 commands exit 0 | 21 of 21 commands exit 0 |
+| First load by content, switch off | 0 files differ on all three pages | 0 files differ on all three pages |
+| Our own check in the new student view, CI's fonts | exit 0, 16 scenes | does not apply |
+
+Not finished: CI's browser lists, the 38 emulator suites and the platform suite, for each stack.
 
 ## The setting once students have work (#944, the owner's Q280)
 
