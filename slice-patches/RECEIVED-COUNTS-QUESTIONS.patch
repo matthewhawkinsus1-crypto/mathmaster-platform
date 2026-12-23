@@ -1,17 +1,42 @@
-From 128632b76008a7d80efdd87677aad191b6a166d2 Mon Sep 17 00:00:00 2001
+From 32ae028f198cc7f7274f3ddb6dfc7f7c7e609c3b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 04:49:54 +0000
-Subject: [PATCH 1/3] What a student received counts questions, not tries
+Date: Wed, 23 Dec 2026 06:28:26 +0000
+Subject: [PATCH 1/2] What a student received counts questions, not tries
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
 ---
- src/components/teacher/AdaptationReport.jsx   | 21 ++++++---
+ .../notes/received-counts-questions.md        | 17 +++++++
+ src/components/teacher/AdaptationReport.jsx   | 22 ++++++---
  .../platform/receivedCountsQuestions.test.mjs | 46 +++++++++++++++++++
- 2 files changed, 60 insertions(+), 7 deletions(-)
+ 3 files changed, 78 insertions(+), 7 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/received-counts-questions.md
  create mode 100644 tests/platform/receivedCountsQuestions.test.mjs
 
+diff --git a/docs/plans/switch-ledger/notes/received-counts-questions.md b/docs/plans/switch-ledger/notes/received-counts-questions.md
+new file mode 100644
+index 0000000000..2138cf4a97
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/received-counts-questions.md
+@@ -0,0 +1,17 @@
++# What a student received counts questions, not tries (lane: demo evidence screens)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**For the owner, in one sentence:** the page called every try a question, so 33 questions read as 39; it now says 33 questions, and 39 answers.
++
++| Today | Proposed |
++| --- | --- |
++| 39 questions delivered, none adapted — every one was exactly as assigned. | 33 questions delivered (39 answers), none adapted — every one was exactly as assigned. |
++| 3 of 39 deliveries were pitched differently from the assigned version… | 2 of 33 questions (39 answers) were pitched differently from the assigned version… |
++| (nothing says that only the newest 40 are read) | …(the newest 40 answers)… |
++
++The numbers in the first row are a made-up student's; those in the other two are examples.
++
++**Not changed:** the table, which still has a row for each answer, and what is read.
++
++Held by `tests/platform/receivedCountsQuestions.test.mjs`.
 diff --git a/src/components/teacher/AdaptationReport.jsx b/src/components/teacher/AdaptationReport.jsx
-index ca083d766..2935299c4 100644
+index ca083d766b..77191449dd 100644
 --- a/src/components/teacher/AdaptationReport.jsx
 +++ b/src/components/teacher/AdaptationReport.jsx
 @@ -28,7 +28,8 @@ const codeOf = (event) => {
@@ -48,7 +73,7 @@ index ca083d766..2935299c4 100644
            code: codeOf(event),
            assignedDok,
            assignedBand,
-@@ -67,9 +70,13 @@ export default function AdaptationReport({
+@@ -67,9 +70,14 @@ export default function AdaptationReport({
            correct: Boolean(event.performance?.isCorrect),
          };
        });
@@ -59,11 +84,12 @@ index ca083d766..2935299c4 100644
 +  const questionsIn = (list) => new Set(list.map((row) => row.question)).size;
 +  const questionCount = questionsIn(rows);
 +  const adaptedCount = questionsIn(rows.filter((row) => row.adapted));
-+  const answersRead = total > rows.length ? `the newest ${rows.length} of ${total} answers` : `${total} answer${total === 1 ? '' : 's'}`;
++  // Not "of N": the page loads a limited number of answers, so how many the student has in all is not known here.
++  const answersRead = total > rows.length ? `the newest ${rows.length} answers` : `${total} answer${total === 1 ? '' : 's'}`;
  
    if (!rows.length) {
      return (
-@@ -88,8 +95,8 @@ export default function AdaptationReport({
+@@ -88,8 +96,8 @@ export default function AdaptationReport({
        <h3 style={heading}>What {studentName || 'this student'} received</h3>
        <p style={note}>
          {adaptedCount === 0
@@ -76,7 +102,7 @@ index ca083d766..2935299c4 100644
        <div role="region" aria-label="Adapted deliveries by standard" tabIndex={0} style={{ overflowX: 'auto' }}>
 diff --git a/tests/platform/receivedCountsQuestions.test.mjs b/tests/platform/receivedCountsQuestions.test.mjs
 new file mode 100644
-index 000000000..1e3d09c9c
+index 0000000000..082759e0bc
 --- /dev/null
 +++ b/tests/platform/receivedCountsQuestions.test.mjs
 @@ -0,0 +1,46 @@
@@ -124,50 +150,27 @@ index 000000000..1e3d09c9c
 +});
 +
 +test('when the table is cut short, the sentence says how much it read', () => {
-+  assert.match(read([answer('a', 0), answer('a', 1), answer('a', 2)], { limit: 2 }), /2 questions delivered \(the newest 2 of 3 answers\)/);
++  assert.match(read([answer('a', 0), answer('a', 1), answer('a', 2)], { limit: 2 }), /2 questions delivered \(the newest 2 answers\), none adapted/);
 +});
 -- 
 2.43.0
 
 
-From 05bcb52ef4ca323ef6f83d69a8f1992d0ea5ee3b Mon Sep 17 00:00:00 2001
+From 62b6cdd35cf8f6a9e798503a981377977705e339 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 05:21:38 +0000
-Subject: [PATCH 2/3] Ledger: What a student received counts questions, not
- tries, for the owner's yes
+Date: Wed, 23 Dec 2026 06:28:27 +0000
+Subject: [PATCH 2/2] Ledger: What a student received counts questions, not
+ tries
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
 ---
- .../notes/received-counts-questions.md            | 15 +++++++++++++++
- .../components/teacher/AdaptationReport.jsx.json  | 10 ++++++++++
- 2 files changed, 25 insertions(+)
- create mode 100644 docs/plans/switch-ledger/notes/received-counts-questions.md
+ .../src/components/teacher/AdaptationReport.jsx.json   | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/AdaptationReport.jsx.json
 
-diff --git a/docs/plans/switch-ledger/notes/received-counts-questions.md b/docs/plans/switch-ledger/notes/received-counts-questions.md
-new file mode 100644
-index 000000000..bf6284f7b
---- /dev/null
-+++ b/docs/plans/switch-ledger/notes/received-counts-questions.md
-@@ -0,0 +1,15 @@
-+# What a student received counts questions, not tries (lane: demo evidence screens)
-+
-+Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
-+
-+**For the owner, in one sentence:** the page called every try a question, so 33 questions read as 39; it now says 33 questions, and 39 answers.
-+
-+| Today | Proposed |
-+| --- | --- |
-+| 39 questions delivered, none adapted — every one was exactly as assigned. | 33 questions delivered (39 answers), none adapted — every one was exactly as assigned. |
-+| 3 of 39 deliveries were pitched differently from the assigned version… | 2 of 33 questions (39 answers) were pitched differently from the assigned version… |
-+| (nothing says that only the newest 40 are read) | …(the newest 40 of 58 answers)… |
-+
-+**Not changed:** the table, which still has a row for each answer, and what is read.
-+
-+Held by `tests/platform/receivedCountsQuestions.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/AdaptationReport.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AdaptationReport.jsx.json
 new file mode 100644
-index 000000000..db7a511a1
+index 0000000000..36fa7439b9
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/AdaptationReport.jsx.json
 @@ -0,0 +1,10 @@
@@ -175,39 +178,12 @@ index 000000000..db7a511a1
 +{"key":"124cd89a09e5e824","at":"+45","box":"a","what":"What a student received counts questions, not tries, for the owner's yes (notes/received-counts-questions.md)"},
 +{"key":"137bacc80b64efe2","at":"+47","box":"a","what":"What a student received counts questions, not tries, for the owner's yes (notes/received-counts-questions.md)"},
 +{"key":"1fdd966bc43bb72a","at":"+73","box":"a","what":"What a student received counts questions, not tries, for the owner's yes (notes/received-counts-questions.md)"},
-+{"key":"5177ee9a47804d1e","at":"+98,2","box":"a","what":"What a student received counts questions, not tries, for the owner's yes (notes/received-counts-questions.md)"},
-+{"key":"585563ff84eaf3fc","at":"+76,4","box":"a","what":"What a student received counts questions, not tries, for the owner's yes (notes/received-counts-questions.md)"},
++{"key":"5177ee9a47804d1e","at":"+99,2","box":"a","what":"What a student received counts questions, not tries, for the owner's yes (notes/received-counts-questions.md)"},
 +{"key":"8c85b1f3c1c1fa51","at":"+60","box":"a","what":"What a student received counts questions, not tries, for the owner's yes (notes/received-counts-questions.md)"},
 +{"key":"8d14cde1309f1f18","at":"+49,2","box":"a","what":"What a student received counts questions, not tries, for the owner's yes (notes/received-counts-questions.md)"},
++{"key":"9858579bc9985c98","at":"+76,5","box":"a","what":"What a student received counts questions, not tries, for the owner's yes (notes/received-counts-questions.md)"},
 +{"key":"c076ee0d378aed49","at":"+31,2","box":"a","what":"What a student received counts questions, not tries, for the owner's yes (notes/received-counts-questions.md)"}
 +]
--- 
-2.43.0
-
-
-From 9bc752c8c21d96919da31585228af0b7ef6be652 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 05:21:52 +0000
-Subject: [PATCH 3/3] Note: which numbers are examples
-
-Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
----
- docs/plans/switch-ledger/notes/received-counts-questions.md | 2 ++
- 1 file changed, 2 insertions(+)
-
-diff --git a/docs/plans/switch-ledger/notes/received-counts-questions.md b/docs/plans/switch-ledger/notes/received-counts-questions.md
-index bf6284f7b..4b32cd74c 100644
---- a/docs/plans/switch-ledger/notes/received-counts-questions.md
-+++ b/docs/plans/switch-ledger/notes/received-counts-questions.md
-@@ -10,6 +10,8 @@ Box **a**, a visible change with no switch. It waits for the owner's own yes, by
- | 3 of 39 deliveries were pitched differently from the assigned version… | 2 of 33 questions (39 answers) were pitched differently from the assigned version… |
- | (nothing says that only the newest 40 are read) | …(the newest 40 of 58 answers)… |
- 
-+The numbers in the first row are a made-up student's; those in the other two are examples.
-+
- **Not changed:** the table, which still has a row for each answer, and what is read.
- 
- Held by `tests/platform/receivedCountsQuestions.test.mjs`.
 -- 
 2.43.0
 

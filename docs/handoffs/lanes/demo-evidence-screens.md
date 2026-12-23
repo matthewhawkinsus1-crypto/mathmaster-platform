@@ -4,7 +4,7 @@ Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest f
 
 ## 23 December 2026: five more held patches, on the new `main`
 
-**`main` is now `2e9ff54b9927`. The seven standing patches apply there with the code unchanged, ledger 0 each.** Their files and hashes stay as they are; none is cut again.
+**`main` is now `2e9ff54b9927`. The seven standing patches apply there with the code unchanged, ledger 0 each.** Their files and hashes stay as they are, but for `RECEIVED-COUNTS-QUESTIONS`, cut again for audit two's change.
 
 Five new ones, one for each fault the second walk found that is in a file I may touch. **Each waits for the audit and the owner's yes by number.** No server functions.
 
@@ -29,7 +29,7 @@ Five new ones, one for each fault the second walk found that is in a file I may 
 | Ledger, lint, build, first-load check | Exit 0 for each |
 | First load, by content, names held still | 0 bytes for each, and for all twelve together: 135,293, 698,445 and 809,011 |
 | On screen, behind the block | All five, on `main` with the made-up school's files. The class count and the export line rest on the school's data: the faults were seen on the preview's own build, the cures were not |
-| Full platform suite | One run on all twelve patches together, tree `50ee4194e6edfeeff98405918920e7b24891fe78`: **still running** |
+| Full platform suite | One run on all twelve patches together, tree `61d3beb680287619162a543039f5ea6d48622e9f`: **still running** |
 
 **For the integrator:** `CLASS-PAGE-COUNTS-ALL-SUPPORTS` is in `src/ClassesWorkspace.jsx`, by the lanes lead's word. It changes one count and its label. No class list and no student is fetched, filtered or marked another way. Only the count changes, and not the names: the page can be on a projector.
 
@@ -64,7 +64,7 @@ Each is on its own on `e9327740ce0d` and **waits for the audit and the owner's y
 | Patch | A visitor sees today | With it | sha256 | Tree after |
 | --- | --- | --- | --- | --- |
 | `STUDENT-ASSIGNMENTS-OPENS-DATE`, **withdrawn** | "Opens Dec 20, 11:59 PM" on a student's page. That is the due date; the class page says it opens Dec 18 ([picture](demo-evidence-screens/27-opens-before.jpg)) | "Opens Dec 18, 12:00 AM" ([picture](demo-evidence-screens/28-opens-after.jpg)) | `d0c7a822fffcaa2e030501fa14c4656c505e396a96372ae32ff420b67dc4ff0e` | `546bcf39faf9890c0e1e997a29f0fbcab7d8282c` |
-| `RECEIVED-COUNTS-QUESTIONS` | "39 questions delivered", for a student who answered 33: each second try was counted as a question ([picture](demo-evidence-screens/29-received-before.jpg)) | "33 questions delivered (39 answers)" ([picture](demo-evidence-screens/30-received-after.jpg)) | `37a522df6aae1ef1d423c755033a0e217bc1123ccf6bb97bcc6dc0a9e627aff8` | `a7126b2607b3e14420dbb78c3255f1da5a39bb85` |
+| `RECEIVED-COUNTS-QUESTIONS` | "39 questions delivered", for a student who answered 33: each second try was counted as a question ([picture](demo-evidence-screens/29-received-before.jpg)) | "33 questions delivered (39 answers)" ([picture](demo-evidence-screens/30-received-after.jpg)) | `159c0c5172f475e362a641ef701d0eedc5f929cd32a90a046ef0fb0f0cf593ab`, cut again; replaces `37a522df…` | `bece6c2d8b6c787382b80be4a644035d1b3efecf`, on `main` `2e9ff54b9927` |
 | `CASE-REVIEW-UNFINISHED-COUNT` | "6 incomplete or missing assignments", on the page whose tiles say 1 incomplete and 1 missing. Four of the six are still open or not open yet ([picture](demo-evidence-screens/31-case-before.jpg)) | "6 assignments not finished: 1 missing, 1 partly answered, 3 not started, 1 not open yet" ([picture](demo-evidence-screens/32-case-after.jpg)) | `96bd1c59a34c8c63ae34e762a192257f853137d9698a7f0afc614352c47f07b5` | `fd3c14fa107fb6a26a4138ad0ba1d28c13656b96` |
 
 | Check | Result |
@@ -86,6 +86,10 @@ Each is on its own on `e9327740ce0d` and **waits for the audit and the owner's y
 | **My Math Path**, next focus | "Transformations of exponential and logarithmic graphs. Your class is working on this now." The class is on 3×3 systems | Read in code: it follows the pacing calendar, and the school has no pacing of its own | The made-up school's files (a) |
 | **Grade Export**, Algebra II Period 3 | "To export 0" above a button "Select all 1 exportable" | The button also counts a lesson already exported (`src/components/teacher/GradeTransferCenter.jsx:959`) | Grade export. Proposed words: "Select all 1, already exported" |
 | **Mastery** and **Case review**, one student, A2.7D | 92% on one; 93% and 89% on the other | Three right answers to three questions: a weighted score, right in the end, and right first time. Mastery does not say its figure is weighted | Words, for the owner |
+
+**Audit two** (`claude/lane-audit-two` @ `be1d7f15a`): `CASE-REVIEW-UNFINISHED-COUNT` **TAKE**. `RECEIVED-COUNTS-QUESTIONS` **TAKE WITH CHANGES**, one, made: it said "the newest 40 of 300 answers", but 300 is the most the page loads (`src/platform/history/evidencePersistence.js:7`), not the student's total. It now says "the newest 40 answers". Its 4 tests pass; two faults for this change are red; ledger, lint and build exit 0; 0 bytes. The difference is with audit two.
+
+**When `CASE-REVIEW-UNFINISHED-COUNT` lands:** it shares `attentionSummary.js` and `CaseAttentionTab.jsx` with the accessibility fixes lane's `05-A11Y-R-EARLIER-RECORDS`, in other lines. Both add the ledger files of those two, so the later one joins two lists by hand.
 
 ### Which build each row was seen on
 
@@ -550,6 +554,7 @@ No test suite, lint, build of `main`, emulator or first-load measure: no product
 
 ## Verdicts and rulings received
 
+- **23 December 2026, 06:28 UTC, the lanes lead, with audit two's verdicts:** `CASE-REVIEW-UNFINISHED-COUNT` TAKE; `RECEIVED-COUNTS-QUESTIONS` TAKE WITH CHANGES, one, cut again first.
 - **23 December 2026, 06:22 UTC, the lanes lead:** check the seven on `main` `2e9ff54b9927`; then one held patch for each fault of the second walk in a file I may touch, the class page's count first. The rig's mode for the preview's own build waits for its audit.
 - **23 December 2026, 06:03 UTC, the lanes lead, build rule:** a row that rests on the made-up school's data stands only if it was seen on the preview's own build. Mark which build each was seen on.
 - **23 December 2026, 05:45 UTC, the lanes lead, with audit two's verdict:** CCMR `8f80f5ac…` TAKE WITH CHANGES (one), on the owner's yes. Cut it again with the change and a test for each exam choice.
