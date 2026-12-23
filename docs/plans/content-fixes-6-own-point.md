@@ -45,4 +45,9 @@ The first full run on the stack had 2 failures in 22,460 tests, both from this p
 
 ## Gates
 
-Not yet gated: its second full run is going. The switch ledger exits 0.
+One run covers 2-EXAM, 3-TO-5-EXAM and patches 6 to 13: it ran on the tree with all of them. The ledger was checked for each patch on its own.
+
+- `npm run -s test:platform`: 22,460 tests, 22,458 pass, 0 fail, 2 skipped. The two skipped run only against an emulator, and are skipped on `main` too.
+- `npm run lint` and `npm run build` exit 0.
+- First load is within the baseline: sign-in 133.7 KB, student home 691.0 KB, teacher home 802.1 KB.
+- `node scripts/switch-ledger.mjs --base 11f6f7968 --head HEAD` exits 0.
