@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-23, 19:25 UTC: main is `7ce89961f5ce`; nothing clashed
+
+The lead, 19:17 UTC, in short: main moved at 19:13 UTC (#951, step credit is for progress toward the answer: the step solver, multi-relation algebra, linear intercepts, the server's step marking). For this and every later move: stop nothing, a running list, suite or emulator run finishes on its main, labelled; say at once if a patch does not apply or shares a file, and start any re-cut from main's file; after the list ends, run again on the newest main only the browser jobs a build comparison names, those whose server marks a step, and the top tree's platform and emulator suites once.
+
+- **All twenty-one and both joins apply unchanged; no hash changes; none touches a file of #951 or its records.** `ledger:switches` 0 on each and on the whole stack, tree `846a0e6a8bf4`. Trees in the README. No reply was needed.
+- **On `716113f5d045`, tree `8ef3225b8f4e` (all twenty-one with the two re-cuts):** tests/tools and the 19 plain checks exit 0; first load by content: sign-in 0, both Homes 4 bytes smaller. The emulator suites are running there and the platform suite follows, there too.
+- **On `7ce89961f5ce`, tree `846a0e6a8bf4`:** all 72 browser jobs, none of which had started on a tree with the re-cuts. After them, the platform and emulator suites once more on the main that is newest then.
+
 ## 2026-12-23, 19:12 UTC: audit three takes all six held cuts
 
 **Audit three, 19:12 UTC, in full:** "Audit three: REPAIR-SAYS-WHAT-CHANGED 93ea12a25912: TAKE once the owner says yes. EDITOR-SHOWS-THE-QUESTION 8a0f0d0d5e36: CONFIRMED. Trees match, ledger 0; six joined d234a4559c19. repairQuestionName gives the old model's number and the card's for all 1,729 built-in questions, so that line is right. I drove the new words in the question editor on screen: changed equation, lost role, same question, all three right. question-editor job exit 0 and first load 0 on the six joined, so those two are done for these cuts on 716113f5d045, without your other patches. Send the suite and browser totals when they end."
