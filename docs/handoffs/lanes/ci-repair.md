@@ -347,9 +347,14 @@ repaired. Read by: the gradebook's "Time:" per question, the "rapid correct" cou
 "unusually fast" in the live monitor, support dashboard and student drawer, and "viewed" in
 case review.
 
-**On the real student screen** (Chromium, the teacher-workflow harness, a made-up student):
-thinking, typing a first try, correcting it and submitting after 19 seconds saved 1 second on
-main and 17 with the patch; after 35 seconds, 2 against 35. The time is lost at each keystroke.
+**On the real student screen** (Chromium, the teacher-workflow harness, a made-up student,
+local only, every request counted and all to `127.0.0.1`). A first answer after about 20
+seconds of thinking and typing: main saved 2 seconds, the patch 20. A later answer in the same
+lesson: 16 seconds on both, so the fault is only there while nothing is saved in the lesson. A
+question reloaded after 14 seconds and answered 10 seconds later: 9 and 8 seconds, so a reload
+before answering still loses the seconds so far, with or without the patch. On main the time
+is lost about a second after each keystroke; main did not lose it in every run (it depends on
+what the page holds for the lesson at load).
 
 **First load** (audit eleven's exact count, first cut, gzip bytes): sign-in 8 fewer, student
 133 more, teacher 128 more.

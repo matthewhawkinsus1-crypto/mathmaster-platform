@@ -43,30 +43,49 @@ visit).
 
 ## On the real student screen, in a browser
 
-Audit eleven asked for this (the first cut had only the hook). The real App in Chromium, in the
-teacher-workflow harness (`tests/browser/teacherWorkflow/`: a made-up school in memory, and the
-shared server ingestion with `?server=1`), one server on main and one on the patch. Made-up
-student 910005, who has nothing saved in today's lesson. They open the lesson, think (the
-pointer moves, nothing is typed), type a first try, think 4 seconds, correct it, think 3
-seconds, press Submit. Then the seconds saved on the question's record are read from the store.
+Asked for by audit eleven and the integrator. The real App in Chromium, in the teacher-workflow
+harness (`tests/browser/teacherWorkflow/`: a made-up school held in memory, every `firebase/*`
+import replaced, the shared server ingestion with `?server=1`), from a local dev build: one vite
+server on main `5f52032a5`, one on this patch. Local only: the browser was started so that it
+can resolve no host but `127.0.0.1`, and every request was counted by host: 2,488 on main and
+2,490 on the patch, all to the harness's own address, none to any other host.
 
-| Thinking before the first key | Submit pressed after | main saved | the patch saved |
+Made-up student 910005, who has nothing saved in today's lesson. For each answer they think
+(the pointer moves), type a first try, think 4 seconds, correct it, think 3 seconds, and press
+Submit; then the seconds saved on the question's record are read from the store.
+
+| | Time on the question | main saved | the patch saved |
 | --- | --- | --- | --- |
-| 10 s | 19 s from Start (17.5 s from the answer box appearing) | **1 s** | **17 s** |
-| 25 s | 35 s from Start (33 s from the answer box appearing) | **2 s** | **35 s** |
+| A. The first answer of the lesson | 19 to 21 s | **2 s** | **20 s** |
+| B. A later answer (question 2, once question 1 is saved) | 17 s | 16 s | 16 s |
+| C. Question 3: 14 s on it, the page reloaded, then 10 s more and Submit | 24 s in all | 9 s | 8 s |
 
-So the redraws that lose the time are the student's own keystrokes: on main only the seconds
-after the last key are saved. A student who only reads and then answers in one go loses nothing
-on main (20 s waited, 20 s saved); the patch saved 22 s there, the clock having started when
-the lesson opened, about 2 seconds before the answer box appeared.
+**A** is the fault and the fix. On main the clock went back to 0 about a second after each
+keystroke and again as Submit was pressed (logged on a scratch copy of main: 11 to 0, 4 to 0,
+2 to 0), so only the last second or two were saved. Earlier single-answer runs gave the same:
+1 s against 17 s, and 2 s against 35 s.
 
-The clock counts whole seconds while the page is active, so it can read a second or two under
-the wall clock. One run each, on a busy machine. The script is
-`slice-patches/question-clock-browser-run/firstAnswerAfterAWait.mjs`
-(`node … <harness origin> <seconds to think>`, with the harness's vite server running).
+**B** shows the fault is only there while nothing is saved in the lesson: with one record saved,
+main and the patch save the same. (The rarer form in "The fix", rule 3, did not occur in this
+run.)
 
-The server keeps the largest time it is sent, so a time saved short stays short until a later,
-larger one arrives.
+**C** is a limit this patch does not change. The clock lives in the page's memory, and nothing
+is saved for a question until it is answered or left with Next. A reload before that loses the
+seconds so far, on main and with the patch alike: 14 seconds were lost in both. Counting
+across a reload would need the running count stored on the device; that is a separate change
+and not in this patch.
+
+**Main does not always show the fault.** In 6 of 7 plain runs main lost the time. Whenever I
+intercepted the page's requests (my first try at the guard), main lost nothing in 5 of 5 runs:
+the page started more slowly and came to hold an entry of six empty records for the lesson,
+one object kept from draw to draw, so the clock was never put back. Which of the two a real
+student gets is decided at load, and I did not trace what decides it. The patch gives the full
+time either way.
+
+The clock counts whole seconds while the page is active, so it reads a second or so under
+the wall clock. The runs were on a busy machine, one full journey on each side. The script is
+`slice-patches/question-clock-browser-run/savedSecondsJourney.mjs` (start the harness's vite
+server, then `node … http://127.0.0.1:<port>`).
 
 ## The fix
 
@@ -148,7 +167,7 @@ My own measure of the first cut with `npm run budget:exact -- --report`, which r
 | Tests that read the hook or App's hooks, and the ledger's own (695) | all pass |
 | `node scripts/switch-ledger.mjs` | exit 0; 5 hunks, box (d) a fix; notes in `docs/plans/switch-ledger/notes/ci-repair-question-clock.md` |
 | `npm run lint` | passed |
-| A first answer on the real student screen, main against the patch | 1 s against 17 s, and 2 s against 35 s (above) |
+| On the real student screen, main against the patch | first answer 2 s against 20 s; later answer 16 s both; after a reload 9 s and 8 s (above) |
 | `npm run test:platform`, tool tests | running on the second cut when this was committed; an earlier run on the first cut was killed by a restart at about 21,900 of 22,100 tests with no failure |
 
 Not run: the emulator suites; anything deployed. Client only: no Functions or rules
@@ -156,13 +175,17 @@ change, so it takes effect when the web app is deployed.
 
 ## Second cut (audit eleven: take with changes)
 
-- The browser run above.
+- The browser run above: a first answer, a later answer and a reload, with the network recorded.
 - The student is now part of what tells one question from another (and the effect runs when the
   student changes), so a sign-in that changes student with a lesson open cannot carry the last
   student's seconds. A test for it; three planted faults red.
 - The ledger records for the changed hunks, re-boxed (5 hunks, box (d)).
 
-## One thing to decide knowingly
+## Two things to decide knowingly
+
+A reload before a question is answered still loses the seconds so far (C above), as it does
+today.
+
 
 Times saved before and after the deploy do not mean the same thing, and no record says which it
 is. Anything that compares a student's times across that date compares short with true.
