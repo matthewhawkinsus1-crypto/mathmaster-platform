@@ -88,11 +88,11 @@ The layout, build and first-load checks ran on main `e9327740c`; since then main
 | B | `VERDICT-IN-SIGHT-ON-A-PHONE`, the re-cut | `185975bf8859f507db1720bf8a6db9e20f1dc683e265a6485d605c1d0bdf2655` | `95117ebe1eb2d36be56fe30fb54d7b5447f7d6e9` |
 | B2 | `VERDICT-IN-THE-STRIP` | `fb2c67c47a08ba2190e31359ebe2003510460d18ea4cb8351e2550a0aa34be08` | `dfc0873553078411088d2f15812946f0b57c71b8` |
 | C | `VERDICT-IN-SIGHT-ON-A-LAPTOP` | `a84751ecc688457669efd1ed4fa8030a4e78e9d220d584d10c4c56af93f459a6` | `f6a2ff5989184d65b4f10fafaaf357dff869fdc3` |
-| L | `VERDICT-IN-THE-LAST-TRY-LINE` | `2850392c8d24bb7c80cdb71c9c1e9e7c5fd6d3ffa874ccd6fc3de1a51f691314` | `efdda730c59ecae2b61daaabb896760cad94dc17` |
+| L | `VERDICT-IN-THE-LAST-TRY-LINE` | `04c2578aafe2f88518a21b1b1e9fe7054753d4449c3e7d9f522dffeca4ae6e79` | `d83e06ab432861d48f11721f5a8d8e41060c3349` |
 
 **B or B2, never both. C or L, never both.** A stands with any of them.
 
-**L is a re-cut, and is NOT checked yet.** Its first cut, `56cf69a7` and `7d769231`, is withdrawn: the full suite turned `attemptFeedbackAnnounced.test.mjs` red (22,230 run, 22,227 pass, 1 fail, 2 skipped). I had put the verdict beside the outcome words, and that test holds that they are written once. The verdict is now part of those words, the test is as it was, and it passes. The full suite and the real-app check are running again on the re-cut.
+**L is a re-cut, and is NOT checked yet.** Its first cut, `56cf69a7` and `7d769231`, is withdrawn: the full suite turned `attemptFeedbackAnnounced.test.mjs` red (22,230 run, 22,227 pass, 1 fail, 2 skipped). I had put the verdict beside the outcome words, and that test holds that they are written once. The verdict is now part of those words, the test is as it was, and it passes. A second cut, `2850392c` and `336dd814`, is withdrawn too: the audit found that the two words had no Spanish, which a test on main is meant to keep. They now have it, and that test calls for them. The full suite and the real-app check are running on this third cut.
 
  Withdrawn: the first cut of B, `003ec383`, and the cuts for the older main `2e9ff54b9`: A `fdacc968`, B2 `a6887fdc`, C `8f40878b`, and the three order cuts `30ae07fb`, `da4c9a8a` and `eb01091a`.
 
@@ -103,7 +103,7 @@ The layout, build and first-load checks ran on main `e9327740c`; since then main
 | Patch file | Goes on after | sha256 |
 | --- | --- | --- |
 | `VERDICT-IN-SIGHT-ON-A-LAPTOP-AFTER-A` (C) | A, with or without B | `94e9106a6075bef32719a57cc80989e4cd9f092fce12d8770f23266c299f9f9d` |
-| `VERDICT-IN-THE-LAST-TRY-LINE-AFTER-A` (L) | A, with or without B | `336dd81465cdcbad04a80f50c35f539794d304256c5c26e509c32bc3c4bc8e3a` |
+| `VERDICT-IN-THE-LAST-TRY-LINE-AFTER-A` (L) | A, with or without B | `8a4c57543c7041c3096edb300a536926bfed500a7285ce203d810661c2c6c1cf` |
 | `VERDICT-IN-THE-STRIP-AFTER-A` (B2) | A | `8bbdaec448a9472b2efe55d4c8a09ea50cb88c8cc4e8ed5f8751178f607c8703` |
 | `VERDICT-IN-SIGHT-ON-A-LAPTOP-AFTER-A-AND-B2` (C) | A, then B2 | `b373bc9cbab9b4cd291fc093989b413049a8d16ac5d2935aa2797b41285c7951` |
 
@@ -111,7 +111,7 @@ The layout, build and first-load checks ran on main `e9327740c`; since then main
 | --- | --- |
 | A, B (or B, A) | `d0543318e150d755ce9278e1091e40d22d7197ec` |
 | A, B, C (or A, C, B) | `9800276c1a3b49ace8be4ebadffd7b46ae5042c4` |
-| A, B, L (or A, L, B) | `15014c6fc1714efef464fa1c61aaace64e8036cf` |
+| A, B, L (or A, L, B) | `968e2e13e035436e678d32e31301a3f2c4e3504f` |
 | A, B2 | `e9ef709a9d6c0821b0dcf8fd39094b3ac54bc2b9` |
 | A, B2, C | `49beb249ca97da5d59f6323021bce206f6b442a3` |
 
@@ -197,6 +197,7 @@ In the real app, on the last miss. "Hidden" means that "Incorrect — review bel
 - **On a phone it does not replace B:** after a graph the line is off the top at 390 and 360.
 - **Nothing is added** when a question closed with nothing graded, when a try is left, or when a closed question is opened again. "Almost" goes by the same rule as the row above the work. A screen reader hears the word once, with the line.
 - **My Math Path and Recovery practice are left as they are.** They send a sentence of their own to that place, and Recovery's starts "Not quite." So on a laptop My Math Path does not gain the word.
+- **New Spanish words, for the owner to check:** "Incorrecto." for "Incorrect." and "Casi." for "Almost." No place was found where a student is shown this line translated today.
 - **A question for the owner:** after a short question, should the word show once or is twice fine? Once would mean leaving it out of the line while the row above the work is in sight, so the line's words would depend on the screen's size. As cut, it shows twice.
 - **Counts:** one run each on the older main. Work View comes to rest at one of two places, so today's count can be 7 or fewer. The C pictures also had B and `CORRECT-KEEPS-THE-WORK` on.
 

@@ -1,6 +1,6 @@
-From 098eea5e63cd9ad09a4550ed98d43fa40ef73bc7 Mon Sep 17 00:00:00 2001
+From dde8c71a1ba28d3d2d9054963021e06325337943 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 12:35:12 +0000
+Date: Wed, 23 Dec 2026 12:44:15 +0000
 Subject: [PATCH] The last-try line says how the question ended
 
 After a graph or a table a laptop's page stops at "That was your last try", and
@@ -10,15 +10,19 @@ It waits for the owner's yes.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNbVUnWVwL3FwMPm7U
 ---
- .../notes/verdict-in-the-last-try-line.md     |  27 +++
+ .../notes/verdict-in-the-last-try-line.md     |  29 +++
  .../switch-ledger/src/QuestionEngine.jsx.json |   4 +
+ .../platform/language/packs/esSupport.js.json |   3 +
  .../platform/student/lastTryVerdict.js.json   |   3 +
  src/QuestionEngine.jsx                        |  11 +-
+ src/platform/language/packs/esSupport.js      |   3 +
  src/platform/student/lastTryVerdict.js        |  19 ++
  .../teacherWorkflow/closedVerdictInSight.mjs  | 213 ++++++++++++++++++
  .../closedVerdictInLastTryLine.test.mjs       |  62 +++++
- 7 files changed, 335 insertions(+), 4 deletions(-)
+ tests/platform/readAloudAndTranslate.test.mjs |   2 +
+ 10 files changed, 345 insertions(+), 4 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/verdict-in-the-last-try-line.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/language/packs/esSupport.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/student/lastTryVerdict.js.json
  create mode 100644 src/platform/student/lastTryVerdict.js
  create mode 100644 tests/browser/teacherWorkflow/closedVerdictInSight.mjs
@@ -26,10 +30,10 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNbVUnWVwL3FwMPm7U
 
 diff --git a/docs/plans/switch-ledger/notes/verdict-in-the-last-try-line.md b/docs/plans/switch-ledger/notes/verdict-in-the-last-try-line.md
 new file mode 100644
-index 000000000..07474bd56
+index 000000000..8b872080c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/verdict-in-the-last-try-line.md
-@@ -0,0 +1,27 @@
+@@ -0,0 +1,29 @@
 +# The last-try line says how the question ended (lane: polish row 167)
 +
 +Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
@@ -49,6 +53,8 @@ index 000000000..07474bd56
 +**What does not change:** where the page stops, a miss with tries left, a right answer, and what is graded. Nothing is added when a question closed with nothing graded, where results are held, or when a closed question is opened again.
 +
 +**A screen reader** hears the word with the line, once. The row above the work is not announced.
++
++**In Spanish** the words are "Incorrecto." and "Casi.", new in the language pack and for the owner to check. No place was found where a student is shown this line translated today.
 +
 +**A question for the owner:** after a short question the word is on the screen twice, in the row above the work and in this line.
 +
@@ -75,6 +81,15 @@ index eea6d80e9..1af486f3f 100644
 +{"key":"df8b90751830b77d","at":"+3037,0","box":"a","what":"The last-try line says how the question ended, for the owner's yes (notes/verdict-in-the-last-try-line.md)"},
  {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
  ]
+diff --git a/docs/plans/switch-ledger/src/platform/language/packs/esSupport.js.json b/docs/plans/switch-ledger/src/platform/language/packs/esSupport.js.json
+new file mode 100644
+index 000000000..27e533e33
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/language/packs/esSupport.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"215bf032489a7731","at":"+139,3","box":"a","what":"The last-try line says how the question ended, for the owner's yes (notes/verdict-in-the-last-try-line.md)"}
++]
 diff --git a/docs/plans/switch-ledger/src/platform/student/lastTryVerdict.js.json b/docs/plans/switch-ledger/src/platform/student/lastTryVerdict.js.json
 new file mode 100644
 index 000000000..2bcba13df
@@ -124,6 +139,20 @@ index 743d586d3..b22fd6c03 100644
    const formulaAnchor = processedQuestion?.formulaAnchor || processedQuestion?.formulaLatex || null;
    const heldFeedbackMessage = resolvedActivityPolicy?.feedback === 'teacherRelease'
      ? 'Your answer is saved. You will see whether it is right when your teacher shares the results.'
+diff --git a/src/platform/language/packs/esSupport.js b/src/platform/language/packs/esSupport.js
+index 611b5bc06..de5cec884 100644
+--- a/src/platform/language/packs/esSupport.js
++++ b/src/platform/language/packs/esSupport.js
+@@ -136,6 +136,9 @@ const attemptOutcome = [
+   ['You have {1} try left — your last one.', 'Te queda {1} intento: el último.'],
+   // An assignment with unlimited attempts (submitCost.js UNLIMITED_TRIES_MISS).
+   ['You can try again — tries are unlimited on this question.', 'Puedes intentarlo de nuevo: los intentos son ilimitados en esta pregunta.'],
++  // How the question ended, first (lastTryVerdict.js).
++  ['Incorrect.', 'Incorrecto.'],
++  ['Almost.', 'Casi.'],
+   ['That was your only try.', 'Ese fue tu único intento.'],
+   ['That was your last try ({1} in all).', 'Ese fue tu último intento ({1} en total).'],
+   ['Your answer is locked.', 'Tu respuesta está cerrada.'],
 diff --git a/src/platform/student/lastTryVerdict.js b/src/platform/student/lastTryVerdict.js
 new file mode 100644
 index 000000000..688f018f6
@@ -436,6 +465,26 @@ index 000000000..59590260e
 +  assert.match(html, /This question is closed after 3 tries\./);
 +  assert.doesNotMatch(html, /(Incorrect|Almost)\. This question/);
 +});
+diff --git a/tests/platform/readAloudAndTranslate.test.mjs b/tests/platform/readAloudAndTranslate.test.mjs
+index 5c65e7e34..0c7999db0 100644
+--- a/tests/platform/readAloudAndTranslate.test.mjs
++++ b/tests/platform/readAloudAndTranslate.test.mjs
+@@ -43,6 +43,7 @@ import { MISCONCEPTION_STUDENT_MESSAGES, POLYNOMIAL_NOT_SIMPLIFIED_MESSAGES } fr
+ import { GENERIC_MISS_MESSAGES } from '../../src/platform/supports/feedback/genericMissChecks.js';
+ import { closedAttemptText } from '../../src/platform/supports/feedback/attemptFeedbackPlan.js';
+ import { missOutcomeText } from '../../src/platform/student/submitCost.js';
++import { lastTryVerdict } from '../../src/platform/student/lastTryVerdict.js';
+ import { normalizeEvidenceDetails } from '../../functions/shared/supportEvidenceModel.mjs';
+ import { PLATFORM_FAMILY_IDS, defaultFamilyVersion, getPlatformQuestionFamily } from '../../functions/shared/questionFamilyRegistry.mjs';
+ import { resolveFamilyPreviewInstance } from '../../functions/shared/questionFamilyInstance.mjs';
+@@ -357,6 +358,7 @@ test('every miss message, generic hint and outcome sentence MathMaster writes is
+     ...[1, 3].flatMap((maximumAttempts) => [false, true].flatMap((reviewAvailable) => [false, true].map((allowReplacement) => (
+       closedAttemptText({ maximumAttempts, reviewAvailable, allowReplacement })
+     )))),
++    ...[false, true].map((almost) => lastTryVerdict({ feedback: { expired: true }, almost }).trim()),
+   ];
+   texts.forEach((text) => {
+     const result = translateWithPack(text, pack);
 -- 
 2.43.0
 
