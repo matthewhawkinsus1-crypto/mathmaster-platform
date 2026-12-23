@@ -1,12 +1,21 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-23 19:18 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
+As of 2026-12-23 19:45 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
 applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
 
 **`main` is `0d0883f236ff`** (from `git ls-remote`), after `480698680928` (#902, #943) and `474dd9eef5ed` (#942). The held retry draft, the join, the
 Q215 words and the own-numbers fix apply to all three unchanged. The late-answer slices did not: their rows in one ledger file met #943's. They are cut
 again in `on-0d0883f2/`: ledger rows, and a paragraph in the note on a Test on hold; no line of code or test. Everything together
 on `0d0883f236ff`: tree `27e6e5c4f89a`, ledger 0.
+
+**`main` moved to `5083a3cd6aac` at 19:27 UTC** (#901), before anything had started on `7ce89961f5ce`, so all that was owed to that `main` runs on this one. Every patch applies with the same sha256, none shares a
+file with it; ledger 0 for each alone and all together: `944742d3f69c`, with the Warm-Up and bell words `229e6f8fd76b`. Slices 1 to 4 in order `3c38d526fe0b`, `762bfdde7ec9`, `dcbc6d24ebeb`, `2f828e7a9016`; own
+numbers `403f755c5db9`, retry filled in `3583c81bf1d8`, Q215 `1aa2726f9289`, Warm-Up `386b5b20a5cb`, bell `e99fff096034`.
+
+**Finished on `716113f5d045`** (tree `3ce8549a5e10`): 44 of the 45 commands that stay there, all exit 0. The 45th, `durableOutboxRecovery.mjs`, never ran: this lane's runner stopped without a word at a workflow step
+that ends its wait with `exit 0` inside an `if`. The runner is cured, a check now names any listed command without a result, and this one runs on `5083a3cd6aac`.
+**On `5083a3cd6aac`** (tree `229e6f8fd76b`): tests/tools 2,031 of 2,031 and the 21 other plain checks exit 0. Running: the full suite, then the 39 emulator suites, then 180 browser commands: the 177
+below, `durableOutboxRecovery`, `newStudentViewBarText` again (it opens teacher screens #901 changed) and CI's new `colleagueClassJourneys`.
 
 **`main` moved to `7ce89961f5ce` at 19:13 UTC** (#951). Every patch applies with the same sha256; none touches a file it changed; ledger 0 for each alone and all together: `c5dee79c2e1d`, with the Warm-Up and
 bell words `81037c269e52`. Slices 1 to 4 in order `cf21863c6407`, `22287684ac0b`, `6871a8e34fdd`, `63685fc0cdf1`; own numbers `7254dfbc9e40`, retry filled in `0d7b221ef960`, Q215 `2ba3317c18d9`,
