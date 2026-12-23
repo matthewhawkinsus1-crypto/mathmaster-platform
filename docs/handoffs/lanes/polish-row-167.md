@@ -100,7 +100,7 @@ The layout, build and first-load checks ran on main `e9327740c`; since then main
 | `VERDICT-IN-THE-LAST-TRY-LINE-AFTER-STUDENT-26` (L, without A) | `fbeff6a79a34f072bc5ca784978a06a2c7d50f9e79c4772c5215f05ef552e4b5` |
 | `VERDICT-IN-THE-LAST-TRY-LINE-AFTER-STUDENT-26-AND-A` (L) | `b51a6fc93602f6e93cdcd8cabd97d9f8e76e7c6987aecb0e1d26b4176803dc06` |
 
-Each differs from its plain cut in that ledger record only. B2 and C have no cut for after the 26: they write the same record, and I make one if the owner chooses either.
+Each differs from its plain cut in that ledger record only, confirmed by the student polish audit, which rebuilt the trees. B2 and C have no cut for after the 26: they write the same record, and I make one if the owner chooses either.
 
 ### The cuts for plain main: only if the 26 are not taken
 
@@ -147,7 +147,7 @@ There is no cut of L for after A and B2: it clashes there in that record only, a
 
 **On `474dd9eef5ed` with A and B:** `tests/tools` 2,031 of 2,031 and the other 21 plain commands, each exit 0.
 
-**What is still running:** on `474dd9eef5ed`, the full suite, plain checks, real-app check and first load with A, B and the fourth cut of L. Then the 81 browser jobs CI would run for A and B, on whatever main is when they start. Main's own CI run on `c9734b4b6` (51305968648) passed: 101 jobs, 0 failed, 3 nightly ones skipped. It is the only green main to cite: the runs on the later ones had not finished at 13:16.
+**What is still running:** on `474dd9eef5ed`, the full suite, plain checks, real-app check and first load with A, B and the fourth cut of L. Then the full suite and plain checks on the whole ruled order with L (tree `d721305ac8824300a05c06bc92dd511fcfa7b4cd`). Then **the browser jobs CI would run, on the tree that would land:** main `0d0883f236ff`, the 26, A, B and the bar patch, tree `2e23ed210da25c1c2f2f36825b9f7fb5e80e8919`. **The 26 under it are the student screens lane's audited set, `ALL-26-STACKED` `e388b4fbfbe0`,** so these jobs cover that lane's patches too, and the two lanes share the results. After them, the jobs that can open a closed question, on the tree with L. Main's own CI run on `c9734b4b6` (51305968648) passed: 101 jobs, 0 failed, 3 nightly ones skipped. It is the only green main to cite: the runs on the later ones had not finished at 13:16.
 
 **Not L's fault, and being cured by a patch of its own:** at 1366 by 633, after a table, the page now and then rests 36 pixels too low and the bottom bar covers the last-try line. The page scrolls before the bar's new height, `--mm-action-bar-height`, is published. Taking turns on two identical servers: main 2 of 12, L 1 of 12. The audit saw main 2 of 9, L 0 of 8. On main it hides "That was your last try".
 
