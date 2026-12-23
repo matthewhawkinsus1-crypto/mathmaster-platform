@@ -1,7 +1,10 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-23 10:50 UTC. Findings: `../review-student-chromebook-day.md` (27). Patches are files under `slice-patches/`,
+As of 2026-12-23 11:37 UTC. Findings: `../review-student-chromebook-day.md` (27). Patches are files under `slice-patches/`,
 applied nowhere.
+
+**`main` moved to `5e709c6d28ac` at 11:21 UTC.** The late-answer slices, the held retry draft (all four forms) and the Q215 words apply to it unchanged. The runs under way are on
+`c9734b4b6bbe` and are labelled so; the tools tests, CI's plain checks and the ledger test run on the new `main` after them.
 
 | Patch | Finding | State | sha256 | Cut on, tree |
 | --- | --- | --- | --- | --- |
