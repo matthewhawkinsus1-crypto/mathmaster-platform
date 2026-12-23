@@ -2,6 +2,21 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 23 December 2026: `DEMO-PATH`, My Math Path sessions. NOT YET DELIVERED: the full suite is still running
+
+One patch, after the ten below. sha256 `f944660402862dd923f8e0897f1453d5232d4d1047be729bbc34efbe82f73003`. Nine files, all under `tests/`; no server function changes, no first-load change.
+
+| Base, with the ten applied | Tree before | Tree after |
+| --- | --- | --- |
+| `19a69d6ac337` | `fcb2b669ff6fb3eb956b480d25d2a9b43db63394` | `61ff406e8de0e7b5b3f6eb901aa9d2b5a7811ad9` |
+| `e8dc866bb163` | `d69e00384b0c3342a598742b9bc9b81ea01855ab` | `9e24282da5d271a0002feda97f9d82bdd19da79e` |
+
+- 184 sessions on 16 December, planned, dealt and marked by the server's own functions (`resolveWeeklyPathGoalSnapshot`, `startMyMathPathSession`, `issueNextQuestion`, `submitPathResponse`; read by the rules of `getTeacherWeeklyPathCompletions`). 160 on 13 January and 157 on 24 March.
+- **Ran:** `demoSchoolPath.test.mjs`, 5 of 5. Six mutations red. A seventh, another publish day, changed nothing because the product always publishes on a Monday; the value itself removed is red. `demoEveryScreen.mjs` passes, 62 screens at 1366 by 768. Lint and the switch ledger exit 0.
+- **Not finished:** the full platform suite.
+
+**The audit's verdict on the ten, 23 December, in full:** "all ten are TAKE, read at 5ac5f6ef7. DEMO-KEEP-ON-RELOAD works on screen: a goal set as Devon stays through two reloads and the Back button, and Start fresh still begins a new day. HELD-DEMO-LAST-TWO is my patch line for line. Nothing is left from me. The lanes lead has the verdicts."
+
 ## 23 December 2026, 08:05 UTC: the audit's last two lines, and a reload keeps the work. The final ten
 
 **Use this table.** The eight in the section below are unchanged; two follow them. **Take all ten together, in this order.**
@@ -476,6 +491,7 @@ Raised only. Rows marked "in this lane's plan" are in the design and wait for cl
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Students → a student → My Math Path | "0 of 4 sessions complete" for a student who has done sessions this week. The tab plans the week again instead of reading the one the student was given: 27 of the 32 students with a session this week no longer have it in the new plan. Weekly Path shows the right count | yes | teacher, visitor | `src/components/student/MyMathPathApp.jsx`, `readOnly` | demo school, with `DEMO-PATH` |
 | TEAMS → Files → Needs fixing | "112 finalized grades · exported 1 time · No finalized grade could be produced yet": the line contradicts itself, for a lesson two students never began | yes | teacher, visitor | not looked up | demo school, Factoring Polynomials |
 | Class → Attendance → Class day before | All 12 students "Not marked" for yesterday | yes | teacher, visitor | no attendance records in the demo. Demo only; a next slice | demo school, preview `19a69d6ac` with these patches |
 | Grading → Readiness | "1 unique students" | no | teacher | not looked up | same |

@@ -1,0 +1,392 @@
+diff --git a/tests/browser/teacherWorkflow/demoEveryScreen.mjs b/tests/browser/teacherWorkflow/demoEveryScreen.mjs
+index fa2dc7426024c2231a4dc935162559c699ca3218..8b6de243e35e098f77cf45894c756334e68a9e1f 100644
+--- a/tests/browser/teacherWorkflow/demoEveryScreen.mjs
++++ b/tests/browser/teacherWorkflow/demoEveryScreen.mjs
+@@ -59,7 +59,7 @@ const SCREENS = {
+     rewards: says(/\d+ points? (given|used|this)|[1-9]\d* used/i, 'points or passes used'),
+     students: notAll(/Compact roster first/, /Establishing Baseline/g, '"Establishing Baseline"'),
+     assignments: atLeast(4, 'lessons', /included questions/g), library: atLeast(6, 'lessons', /Algebra I{1,2} · (onTime|closed|late|scheduled)/g),
+-    weeklyPath: (text) => { const done = count(text, /\n4 [1-9]\b/g); return done >= 15 ? null : `${done} students with a session done, at least 15 expected`; },
++    weeklyPath: (text) => { const done = count(text, /\s4\s+[1-9]\s/g); return done >= 15 ? null : `${done} students with a session done, at least 15 expected`; },
+     pacing: says(/Skill overrides/, 'the skills'), classes: says(/Course/, 'the courses'), 'classes:classSettings': says(/Late Pass/, 'the settings'),
+     access: says(/Student Access|MathMaster ID/, 'the accounts'), classroom: says(/Google Classroom/, 'its set-up'),
+     mathTools: says(/Preview Bench|Math Tools/, 'the tools'), simulator: says(/Teacher Simulation/, 'the simulator'), demo: says(/Demo/i, 'the demo'),
+@@ -85,8 +85,9 @@ SCREENS.classic = {
+ 
+ // Empty today, and what each waits for. Only emptiness can wait; what is untrue cannot.
+ const PRODUCT = 'decision 69 (B): the product does not count graded lessons here';
++const REPLANNED = 'the product plans the week again on this tab, instead of reading the one the student was given (MyMathPathApp.jsx, readOnly)';
+ const WAITING = {
+-  'new weeklyPath': 'slice 3', 'classic Weekly Path': 'slice 3', 'new A student → My Math Path': 'slice 3',
++  'new A student → My Math Path': REPLANNED,
+   'new exams': 'slice 4', 'classic Secure Exams': 'slice 4',
+   'new actionCenter': 'slice 5', 'new parentContacts': 'slice 5', 'classic Parent Contacts': 'slice 5', 'new rewards': 'slice 5',
+   'new analytics': PRODUCT, 'classic Analytics': PRODUCT, 'new students': PRODUCT, 'classic Students': PRODUCT,
+@@ -198,9 +199,15 @@ const walkPlaces = async (places, { opening = false } = {}) => {
+     }
+     if (place.id !== 'students') continue;
+     await attempt('new A student', async () => {
+-      await page.getByPlaceholder(/Search/i).first().fill('Garza');
+-      await page.locator('main li, main tr, main div').filter({ hasText: /Garza, Oakley/ }).last().getByRole('button', { name: 'Open' }).first().click();
+-      for (const inner of ['Learning Profile', 'My Math Path', 'Supports']) {
++      let opened = null;
++      // Oakley Garza has the support plan. Oakley's week is left for a visitor to begin, so another student's is opened.
++      for (const [name, inner] of [['Garza, Oakley', 'Learning Profile'], ['Garza, Oakley', 'Supports'], ['Adler, Quinn', 'My Math Path']]) {
++        if (name !== opened) {
++          if (opened) await page.getByRole('button', { name: /All students/ }).first().click();
++          await page.getByPlaceholder(/Search/i).first().fill(name.split(',')[0]);
++          await page.locator('main li, main tr, main div').filter({ hasText: new RegExp(name) }).last().getByRole('button', { name: 'Open' }).first().click();
++          opened = name;
++        }
+         await page.getByRole('tab', { name: inner, exact: true }).click({ timeout: 8000 });
+         await judge(session, 'new', `A student → ${inner}`, SCREENS.extra[`A student → ${inner}`]);
+       }
+diff --git a/tests/browser/teacherWorkflow/demoWork/answers.js b/tests/browser/teacherWorkflow/demoWork/answers.js
+index c79fc5b3e4c89321d72b0cc65efec35228a8239a..d5ee5376cdef03373dd4325c8c374fdb38e2d763 100644
+--- a/tests/browser/teacherWorkflow/demoWork/answers.js
++++ b/tests/browser/teacherWorkflow/demoWork/answers.js
+@@ -11,7 +11,7 @@ import { demoResponse } from '../demoSchoolAlgebraTwo.js';
+ 
+ const fail = (message) => { throw new Error(`Demo work: ${message}`); };
+ /** The slips a student makes in an answer, the likeliest first: a sign, an exponent one off, a power added not multiplied, a missing piece. */
+-const slips = (field) => {
++export const slips = (field) => {
+   const answer = String(field.answer);
+   if (field.options?.length) return field.options.filter((option) => option !== answer);
+   const signs = answer.replace(/[+-]/g, (sign) => (sign === '+' ? '-' : '+'));
+diff --git a/tests/browser/teacherWorkflow/demoWork/build.mjs b/tests/browser/teacherWorkflow/demoWork/build.mjs
+index bdc347bc3bd78472fef75a0eb4c74bf08260f721..5b77f34433cf4fdb024a6fd73d8b21514ebe0bd1 100644
+--- a/tests/browser/teacherWorkflow/demoWork/build.mjs
++++ b/tests/browser/teacherWorkflow/demoWork/build.mjs
+@@ -26,10 +26,11 @@ import { exportGrades, liveFrom } from '../demoSchoolAlgebraTwo.js';
+ import { compileLesson } from '../demoSchoolLessons.js';
+ import { STATES_ASSIGNMENTS } from '../demoSchoolStates.js';
+ import { closed } from '../schoolClock.mjs';
++import { pathSteps, typedBank, workPathSession } from './path.js';
+ import { answerTo } from './answers.js';
+ import { teacherSteps } from './classroom.js';
+ import { EXAM_PRACTICE } from './examPractice.js';
+-import { BELLS, GRADE_CHANGED_TWICE, HONORS_CLASS, LESSONS, STATE_WORK, FREE, earlyWarmup, threeBy3Work, workOn } from './plan.js';
++import { BELLS, GRADE_CHANGED_TWICE, HONORS_CLASS, LESSONS, STATE_WORK, FREE, earlyWarmup, fraction, threeBy3Work, workOn } from './plan.js';
+ import { chooseGoal, goalSteps } from './goals.js';
+ import { DISTRICT, openDemoServer } from './server.mjs';
+ 
+@@ -188,11 +189,17 @@ export const buildDemoWork = async ({ school, now, Timestamp }) => {
+   const goals = goalSteps({ taught: (key) => lessonDays.get(key).day, classOf: (key) => lessonDays.get(key).classes, studentsOf: (classId) => studentsOf(school, classId), free: FREE, now })
+     .map(({ when, ...goal }) => ({ when, goal }));
+   const teacher = teacherSteps({ now, studentsOf: (classId) => studentsOf(school, classId) }).map(({ when, ...does }) => ({ when, does }));
+-  const steps = [...answers, ...kept, ...goals, ...teacher].sort((left, right) => left.when - right.when);
++  // Monday of this week, at midnight.
++  const monday = at(now - ((new Date(now).getDay() + 6) % 7) * DAY, '00:00');
++  const path = pathSteps({ classIds: [DEMO_ALGEBRA2_CLASS, DEMO_ALGEBRA1_CLASS, HONORS_CLASS], studentsOf: (classId) => studentsOf(school, classId), monday, now });
++  const steps = [...answers, ...kept, ...goals, ...teacher, ...path].sort((left, right) => left.when - right.when);
+ 
+   let sent = 0;
+   let goalsSet = 0;
+-  const server = await openDemoServer({ school });
++  let pathSessions = 0;
++  const bank = typedBank();
++  const server = await openDemoServer({ school, bank });
++  const typed = new Set([...bank.values()].flatMap((question) => question.alignmentKeys));
+   const answer = async ({ assignment, student, question, role, questionIndex, right, place, when, seconds }) => {
+     const path = `grades/${student.id}`;
+     const record = school[path].gradesByAssignment?.[assignment.id]?.[questionIndex] ?? null;
+@@ -230,6 +237,7 @@ export const buildDemoWork = async ({ school, now, Timestamp }) => {
+     for (const step of steps) {
+       /* eslint-disable no-await-in-loop */
+       if (step.goal) await setGoal(step.when, step.goal);
++      else if (step.path) pathSessions += (await workPathSession({ server, db: server.db, school, when: step.when, step: step.path, typed, chance: fraction })).sessions;
+       else if (step.does) { server.at(step.when); await server.call(step.does.file, step.does.name, server.teacher, step.does.data); }
+       else if (step.arrives) { server.at(step.when + 1000); await server.evidenceArrives(step.arrives.path, step.arrives.event); } else await answer(step);
+       /* eslint-enable no-await-in-loop */
+@@ -243,8 +251,9 @@ export const buildDemoWork = async ({ school, now, Timestamp }) => {
+   today?.enter();
+   // The server's own marks that it has counted an event, which no screen reads; and the made-up district.
+   Object.entries(school).forEach(([path, data]) => {
+-    if (path.startsWith('masteryEvidenceApplications/')) delete school[path];
++    // … and its record of each Path answer, which only a session's own recap reads.
++    if (/^(masteryEvidenceApplications|pathSubmissions)\//.test(path)) delete school[path];
+     else if (data.district === DISTRICT) { const { district: _district, ...record } = data; school[path] = record; }
+   });
+-  return { school, counts: { lessons: LESSONS.length, answers: sent, goals: goalsSet } };
++  return { school, counts: { lessons: LESSONS.length, answers: sent, goals: goalsSet, pathSessions } };
+ };
+diff --git a/tests/browser/teacherWorkflow/demoWork/path.js b/tests/browser/teacherWorkflow/demoWork/path.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..761daaf5e120327911ab5b9e0ae6d4d241632dc0
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/demoWork/path.js
+@@ -0,0 +1,109 @@
++/*
++ * MY MATH PATH: EACH STUDENT'S WEEK, AND HOW MUCH OF IT THEY DID (docs/plans/2026-12-22-demo-sample-work-design.md).
++ *
++ * A plan only. The week itself is the product's: its own planner proposes it from the student's own work
++ * (functions/lib/weeklyPathServerPlan.js), as the student's page does, and the server freezes it, deals each question
++ * and marks each answer. The bank is the repository's, for the two courses, less the questions answered on a drawing
++ * tool: this file types answers, and it will not claim a graph nobody drew.
++ */
++import { createRequire } from 'node:module';
++import { readFileSync } from 'node:fs';
++import { slips } from './answers.js';
++import { FREE } from './plan.js';
++
++const ROOT = new URL('../../../../', import.meta.url);
++const requireFunctions = createRequire(new URL('functions/entry-of-the-demo.js', ROOT));
++const DAY = 86_400_000;
++const MINUTE = 60_000;
++const fail = (message) => { throw new Error(`Demo work, My Math Path: ${message}`); };
++
++/** The questions of both courses that a student types or chooses the answer to. */
++export const typedBank = () => new Map(['algebra1', 'algebra2']
++  .flatMap((course) => JSON.parse(readFileSync(new URL(`functions/seeds/pathQuestionBank/${course}_pathQuestionBank_seed.json`, ROOT), 'utf8')).documents)
++  .filter((question) => question.responseFields?.length && !question.type && !question.toolId)
++  .map((question) => [question.id, question]));
++
++// How many of the week's sessions, by place: all of them, some, one under way, none.
++const LAST_WEEK = [4, 4, 3, 4, 2, 4, 4, 1, 4, 3, 0, 4];
++const THIS_WEEK = [2, 1, 2, 0, 1, 3, 1, 0, 4, 1, 0, 2];
++const RIGHT = [0.92, 0.78, 0.6, 0.8, 0.5, 0.9, 0.75, 0.62, 0.78, 0.92];
++
++/** The weeks as steps in time: `monday` is this week's. A visitor plays Devon, Yael and Oakley, so this week is theirs to begin. */
++export const pathSteps = ({ classIds, studentsOf, monday, now }) => classIds.flatMap((classId) => studentsOf(classId).flatMap((student, place) => [
++  { week: monday - 7 * DAY, sessions: LAST_WEEK[(place * 5) % LAST_WEEK.length], days: [0, 1, 2, 3] },
++  { week: monday, sessions: FREE.includes(student.id) ? 0 : THIS_WEEK[(place * 5) % THIS_WEEK.length], days: [0, 0, 1, 1] },
++].flatMap(({ week, sessions, days }) => Array.from({ length: sessions }, (_, slot) => ({
++  when: week + days[slot] * DAY + (19 * 60 + (slot % 2) * 45 + ((place * 13) % 40)) * MINUTE, path: { student, classId, slot, right: RIGHT[place % RIGHT.length], place },
++})).filter(({ when }) => when < now))));
++
++/** The week the student's page proposes: the product's planner, on this student's records. */
++const proposeWeek = async ({ db, school, student, classId, now }) => {
++  const server = requireFunctions('./lib/weeklyPathServerPlan.js');
++  const { weeklySessionsForClass } = await import('../../../../functions/shared/weeklyPathSlotAuthority.mjs');
++  const planner = await server.loadWeeklyPlanner();
++  const classRecord = { classId, ...school[`classes/${classId}`] };
++  const honors = classRecord.courseLevel === 'honors';
++  let goal = null;
++  const keeping = { ...planner, goal: { ...planner.goal, buildWeeklyGoal: (given) => { goal = planner.goal.buildWeeklyGoal(given); return goal; } } };
++  const inputs = await server.loadServerPathInputs({ db, studentId: student.id, classRecord, planner, now });
++  server.planWeeklySessions(keeping, {
++    studentId: student.id, courseId: classRecord.course, honors, requestedSessions: weeklySessionsForClass({ config: null, honors }), ...inputs,
++    studentRecord: school[`grades/${student.id}`], serverProfiles: school[`studentMasteryProfiles/${student.id}`]?.profiles || {},
++    retentionSchedules: school[`studentRetentionSchedules/${student.id}`]?.schedules || {}, now,
++  });
++  return goal;
++};
++
++/** The answer to the question the session holds now: right, or a slip the student makes that the server's own grader marks wrong. */
++const answerNow = async ({ school, sessionId, issued, right, pick }) => {
++  const { readStoredItem } = requireFunctions('./lib/secureItemStorage.js');
++  const { gradePathToolResponse } = requireFunctions('./lib/mathPath.js');
++  const { privateGrading } = readStoredItem(school[`pathSessions/${sessionId}`].currentQuestion);
++  const answers = Object.fromEntries(privateGrading.fields.map((field) => [field.id, String(field.expected ?? field.accepted?.[0] ?? '')]));
++  if (right) return answers;
++  const shown = new Map((issued.responseFields || []).map((field) => [field.id, field]));
++  const tries = Object.entries(answers).flatMap(([id, answer]) => slips({ answer, options: (shown.get(id)?.options || []).map((option) => String(option.id ?? option.value ?? option)) })
++    .map((slip) => ({ ...answers, [id]: slip })));
++  for (let index = 0; index < tries.length; index += 1) {
++    const responses = tries[(index + pick) % tries.length];
++    const marked = await gradePathToolResponse(privateGrading, { responses }); // eslint-disable-line no-await-in-loop
++    if (!marked.isCorrect && !marked.rejected) return responses;
++  }
++  return fail(`no slip for ${JSON.stringify(answers)}`);
++};
++
++/** One session, as the student works it, through the server's own four functions. */
++export const workPathSession = async ({ server, db, school, when, step: { student, classId, slot, right, place }, typed, chance }) => {
++  const as = (name, data) => server.call('mathPathFunctions.js', name, server.student(student.id), data);
++  let clock = when;
++  server.at(clock);
++  const { weekKeyFor } = await import('../../../../src/platform/path/weeklyPathGoal.js');
++  const weekKey = weekKeyFor(when);
++  let goal = school[`weeklyPathGoalSnapshots/${student.id}__${weekKey}`];
++  if (!goal) {
++    const proposed = await server.run(() => proposeWeek({ db, school, student, classId, now: when }));
++    if (!proposed?.sessions?.length) return { sessions: 0 };
++    ({ goal } = await as('resolveWeeklyPathGoalSnapshot', { goal: proposed }));
++  }
++  // A week may be done in any order: the rows whose questions are all drawn are left for later.
++  const row = goal.sessions.filter(({ teksCode }) => typed.has(`texas:${teksCode}`))[slot];
++  if (!row) return { sessions: 0 };
++  const { session } = await as('startMyMathPathSession', { targetAlignmentKey: `texas:${row.teksCode}`, weekKey, weeklySlotKey: row.weeklySlotKey, assessmentFramework: row.assessmentFramework || null });
++  const { sessionId } = session;
++  for (let question = 0; question < 30 && school[`pathSessions/${sessionId}`].status === 'active'; question += 1) {
++    /* eslint-disable no-await-in-loop */
++    const { questionInstance } = await as('issueNextQuestion', { sessionId });
++    let correct = chance(student.id, weekKey, slot, question) < right;
++    for (let attempt = 0; attempt < 4; attempt += 1) {
++      clock += (50 + ((place * 17 + question * 31) % 60)) * 1000;
++      server.at(clock);
++      const responses = await answerNow({ school, sessionId, issued: questionInstance, right: correct, pick: place + question + attempt });
++      const { grading } = await as('submitPathResponse', { sessionId, questionInstanceId: questionInstance.questionInstanceId, submissionId: `demo-${sessionId}-${question}-${attempt}`, responsePayload: { responses } });
++      if (grading.isCorrect !== correct) fail(`the server marked ${student.id} on ${row.teksCode} ${grading.isCorrect ? 'right' : 'wrong'}: ${JSON.stringify(responses)}`);
++      if (grading.questionFinalized) break;
++      correct = attempt > 0 || chance(student.id, weekKey, slot, question, 'again') < right;
++    }
++    /* eslint-enable no-await-in-loop */
++  }
++  return { sessions: 1 };
++};
+diff --git a/tests/browser/teacherWorkflow/demoWork/plan.js b/tests/browser/teacherWorkflow/demoWork/plan.js
+index bb112d9bcfcdd92d6a47cee21f0b1c1d08ab4397..b192d6e3955e7334f07197f7e3965ee7c017f628 100644
+--- a/tests/browser/teacherWorkflow/demoWork/plan.js
++++ b/tests/browser/teacherWorkflow/demoWork/plan.js
+@@ -72,7 +72,7 @@ const CLASS_KINDS = ['strong', 'steady', 'growing', 'steady', 'struggling', 'str
+ const DONE = Object.freeze(['all', 'all', 'late', 'all', 'part', 'all', 'all', 'all', 'part', 'all', 'late', 'all', 'none', 'all', 'all', 'all', 'part']);
+ 
+ // The same school every time: a fraction from the words, not from chance.
+-const fraction = (...words) => {
++export const fraction = (...words) => {
+   let hash = 2166136261;
+   for (const character of words.join('|')) hash = Math.imul(hash ^ character.charCodeAt(0), 16777619);
+   hash = Math.imul(hash ^ (hash >>> 15), 2246822507);
+diff --git a/tests/browser/teacherWorkflow/demoWork/server.mjs b/tests/browser/teacherWorkflow/demoWork/server.mjs
+index b1394e549d5ba058afaa74f92ab6510ac5dc6ac1..43ae1fd7cbdeda8160af69f42ff824818c898a08 100644
+--- a/tests/browser/teacherWorkflow/demoWork/server.mjs
++++ b/tests/browser/teacherWorkflow/demoWork/server.mjs
+@@ -22,7 +22,8 @@ const EVENT = /^grades\/([^/]+)\/evidenceEvents\/([^/]+)$/;
+ /** A made-up district with student goals on: goals are set only in a district the server knows. It leaves the school with the server. */
+ export const DISTRICT = 'demo-school';
+ 
+-export const openDemoServer = async ({ school }) => {
++/** `bank`: the My Math Path questions the server deals from, by id. */
++export const openDemoServer = async ({ school, bank = new Map() }) => {
+   const hadWindow = Object.hasOwn(globalThis, 'window');
+   // previewServer/firebase.js draws document ids from the page's crypto: here they count up, so the school is the same every time.
+   let drawn = 0;
+@@ -45,7 +46,7 @@ export const openDemoServer = async ({ school }) => {
+       school[path] = data;
+     }),
+   };
+-  const db = firebase.openDatabase({ school: store, bank: new Map() });
++  const db = firebase.openDatabase({ school: store, bank });
+   firebase.useDatabase(db);
+   const RealDate = Date;
+   let clock = RealDate.now();
+@@ -74,6 +75,9 @@ export const openDemoServer = async ({ school }) => {
+   return {
+     at: (ms) => { clock = ms; },
+     call,
++    db,
++    /** Anything else of the server's, at its clock. */
++    run: inTheServer,
+     /** The same, in the made-up district. */
+     callInDistrict: async (file, name, auth, data) => {
+       const undo = [standInDistrictProfilesForTest({ [DISTRICT]: { features: { studentGoals: true } } }), standInDistrictTenancyForTest({ stampNewWrites: true })];
+diff --git a/tests/browser/teacherWorkflow/previewFunctions.js b/tests/browser/teacherWorkflow/previewFunctions.js
+index 1c57c1295707fc13b8865238cb8d294f0783b884..216f2bc56174e3fee27b6e65a5c29ac4ba610118 100644
+--- a/tests/browser/teacherWorkflow/previewFunctions.js
++++ b/tests/browser/teacherWorkflow/previewFunctions.js
+@@ -18,6 +18,7 @@ import { harnessStore } from './fakeFirestore.js';
+ import { TEACHER_EMAIL } from './fixture.js';
+ import { httpsCallable as goalCallable } from './goalFunctions.js';
+ import { httpsCallable as guideCallable } from '../teacherGuides/guideFunctions.js';
++import { classPathWeek } from './previewServer/weeklyPath.js';
+ import { keepEachPlayersOwn } from './onePlayerATab.js';
+ 
+ export * from './goalFunctions.js';
+@@ -93,6 +94,7 @@ export const httpsCallable = (functions, name) => {
+   if (LIVE_CHALLENGE_CALLABLES.test(name)) {
+     return async (data) => ({ data: await navigator.locks.request('demo-school-live-challenge', () => callAsMe(name, data || {})) });
+   }
++  if (window.__demoSchool && name === 'getTeacherWeeklyPathCompletions') return async (data) => ({ data: classPathWeek({ school, ...data }) });
+   // Only the preview's own school holds the work the goals are read from.
+   if (window.__demoSchool && GOAL_CALLABLES.has(name)) {
+     return async (data) => {
+diff --git a/tests/browser/teacherWorkflow/previewServer/weeklyPath.js b/tests/browser/teacherWorkflow/previewServer/weeklyPath.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..a5bb8dccfe77d270d1f439ab09aad3132f09dc3b
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/previewServer/weeklyPath.js
+@@ -0,0 +1,25 @@
++/*
++ * FOR THE PREVIEW ONLY: a class's My Math Path week, for the teacher's screens. functions/mathPathFunctions.js
++ * getTeacherWeeklyPathCompletions, over the school kept in this browser and by the same shared rules; that file holds all
++ * of My Math Path, which a page does not need. tests/platform/demoSchoolPath.test.mjs holds the two answers equal.
++ */
++import { completionFromPathSession, weeklyCompletionWindow } from '../../../../functions/shared/weeklyPathCompletion.mjs';
++import { scheduledPublishAt } from '../../../../functions/shared/weeklyPathGrade.mjs';
++
++/** `school`: `get(path)` and `paths(prefix)`. */
++export const classPathWeek = ({ school, classId, weekKey }) => {
++  const { start, end } = weeklyCompletionWindow(weekKey);
++  const students = school.paths('grades/').filter((path) => path.split('/').length === 2 && school.get(path).classId === classId && school.get(path).status !== 'disabled').map((path) => path.split('/')[1]);
++  const byStudentId = Object.fromEntries(students.map((id) => [id, []]));
++  const goalsByStudentId = Object.fromEntries(students.map((id) => [id, school.get(`weeklyPathGoalSnapshots/${id}__${weekKey}`)]).filter(([, goal]) => goal));
++  school.paths('pathSessions/').forEach((path) => {
++    const session = school.get(path);
++    if (!byStudentId[session.studentId] || !(session.completedAt >= start && session.completedAt < end)) return;
++    const completion = completionFromPathSession(path.split('/')[1], session);
++    if (completion) byStudentId[session.studentId].push(completion);
++  });
++  Object.values(byStudentId).forEach((rows) => rows.sort((left, right) => left.completedAt - right.completedAt));
++  // Nothing has been published to a gradebook here, and no class has moved the day its week starts: Monday.
++  const graded = scheduledPublishAt(weekKey, 1);
++  return { classId, weekKey, byStudentId, goalsByStudentId, gradedAsOfByStudentId: Object.fromEntries(students.map((id) => [id, graded])), truncated: false };
++};
+diff --git a/tests/platform/demoSchoolPath.test.mjs b/tests/platform/demoSchoolPath.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e8b6a9f7b8cd93150258d289f37811c9509bf788
+--- /dev/null
++++ b/tests/platform/demoSchoolPath.test.mjs
+@@ -0,0 +1,61 @@
++// THE DEMO SCHOOL'S MY MATH PATH SESSIONS WERE PLANNED, DEALT AND MARKED BY THE PRODUCT
++// (tests/browser/teacherWorkflow/demoWork/path.js). The teacher's page reads them by previewServer/weeklyPath.js, held
++// equal here to the server's own getTeacherWeeklyPathCompletions, class by class and week by week.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++process.env.TZ = 'America/Chicago';
++const at = (path) => new URL(`../browser/teacherWorkflow/${path}`, import.meta.url).href;
++const { makePreviewSchool } = await import(at('demoWork/school.mjs'));
++const NOW = Date.parse('2026-12-16T17:00:00Z');
++const { school, counts } = await makePreviewSchool({ now: NOW });
++const { openDemoServer } = await import(at('demoWork/server.mjs'));
++const { classPathWeek } = await import(at('previewServer/weeklyPath.js'));
++const { pathSteps, typedBank } = await import(at('demoWork/path.js'));
++const CLASSES = ['c-alg2-p3', 'c-alg1-p1', 'c-alg1-p5'];
++const [THIS_WEEK, LAST_WEEK] = ['2026-12-14', '2026-12-07'];
++const pageSchool = { get: (path) => school[path], paths: (prefix) => Object.keys(school).filter((path) => path.startsWith(prefix)) };
++const sessions = Object.entries(school).filter(([path]) => path.startsWith('pathSessions/')).map(([, session]) => session);
++
++test('the page answers what the server answers, for every class, this week and last', async () => {
++  const server = await openDemoServer({ school });
++  try {
++    server.at(NOW);
++    for (const classId of CLASSES) for (const weekKey of [THIS_WEEK, LAST_WEEK]) {
++      const real = await server.call('mathPathFunctions.js', 'getTeacherWeeklyPathCompletions', server.teacher, { classId, weekKey }); // eslint-disable-line no-await-in-loop
++      assert.deepEqual(JSON.parse(JSON.stringify(classPathWeek({ school: pageSchool, classId, weekKey }))), JSON.parse(JSON.stringify(real)), `${classId} ${weekKey}`);
++    }
++  } finally { server.close(); }
++});
++
++test('a class shows a real mix: some have done the week, some part of it, some none', () => {
++  const done = Object.values(classPathWeek({ school: pageSchool, classId: 'c-alg2-p3', weekKey: THIS_WEEK }).byStudentId).map((rows) => rows.length);
++  assert.ok(done.filter(Boolean).length >= 18, `${done.filter(Boolean).length} students with a session`);
++  assert.ok(done.includes(0) && new Set(done).size >= 3, done.join());
++  assert.equal(sessions.length, counts.pathSessions);
++});
++
++test('every session is one of its student\'s own planned week, finished before now, and marked question by question', () => {
++  const bank = typedBank();
++  sessions.forEach((session) => {
++    const goal = school[`weeklyPathGoalSnapshots/${session.studentId}__${session.weekKey}`];
++    assert.ok(goal.sessions.some((row) => row.weeklySlotKey === session.weeklySlotKey), session.studentId);
++    assert.equal(session.status, 'completed');
++    assert.ok(session.completedAt < NOW);
++    assert.ok(session.summary.completedQuestions >= (session.sessionKind === 'retentionProbe' ? 2 : 5));
++    Object.keys(session.familyUsage).forEach((id) => assert.ok(bank.has(id), `${id} is a question a student types an answer to`));
++  });
++  assert.ok(sessions.some((session) => session.summary.correctQuestions < session.summary.completedQuestions), 'not everything was right');
++});
++
++test('the three a visitor plays have this week to begin', () => {
++  ['910029', '910014', '910002'].forEach((id) => assert.deepEqual(sessions.filter((session) => session.studentId === id && session.weekKey === THIS_WEEK), [], id));
++});
++
++test('a school made early in the week holds no session that has not happened yet', () => {
++  const monday = Date.parse('2026-12-14T06:00:00Z');
++  const stepsAt = (now) => pathSteps({ classIds: ['c-alg2-p3'], studentsOf: () => [{ id: 'a' }, { id: 'b' }, { id: 'c' }], monday, now });
++  const [onMonday, onFriday] = [monday + 11 * 3_600_000, monday + 4 * 86_400_000];
++  assert.ok(stepsAt(onMonday).every(({ when }) => when < onMonday));
++  assert.ok(stepsAt(onFriday).length > stepsAt(onMonday).length, 'and the week fills as it goes');
++});
