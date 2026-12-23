@@ -1,6 +1,6 @@
 # Secure Test squeeze lane: patches
 
-A safeguard with two forms of one change (below), and two separate ones at the end: `ASSIGNMENT-SHEET-BESIDE-QUESTION` and `TEST-SCRATCHPAD-KEEPS-DRAWING`.
+A safeguard with two forms of one change (below), and three separate ones at the end: `ASSIGNMENT-SHEET-BESIDE-QUESTION`, `ASSIGNMENT-SHEET-ON-A-PHONE` on top of it, and `TEST-SCRATCHPAD-KEEPS-DRAWING`.
 
 Cut and tested on main `44403d0d1fe9`. They also apply on `e9327740ce0d`, the newest main at 04:06 UTC on 23 December, which changed none of these files. Open patch 1, then form 2, as two pull requests. **Form 1 is withdrawn** and kept on file only. Patch 1 and form 2 wait for the owner's yes.
 
@@ -117,6 +117,42 @@ A real Chromebook or tablet, Safari, Firefox, dark mode and forced colours with 
 - **With row 33:** applies.
 - **Not checked:** larger text, a real device, Safari, Firefox.
 
+# `ASSIGNMENT-SHEET-ON-A-PHONE`
+
+On an ordinary assignment on a phone, the reference sheet covers the whole question, so a student never sees a formula and their numbers together. With the patch it takes the lower 42% of an upright phone, or the right half of one held sideways, and the question scrolls in the rest. [Pictures: today, then the patch at 390, with the keypad, at 360, at 390 with 200% text, and sideways](../docs/handoffs/lanes/secure-test-squeeze/shots/12-phone-sheet.jpg)
+
+| | |
+| --- | --- |
+| Base | main `e9327740ce0d` with `ASSIGNMENT-SHEET-BESIDE-QUESTION` |
+| sha256 | `edd7e306dc94b355c5cec418f3c5a65c5153ec52e41ed9426c59c2f112f69ad4` |
+| Tree after | `0e6fba3c885ad93c46d86c12eb18fe2417ccf90f` |
+| File under `src/` | `components/assessment/AssignmentReferenceSheet.jsx` only |
+| Server functions | none |
+| First load, by content | 0 bytes on all three pages, both patches on |
+| Ledger against its base, lint | exit 0, exit 0 |
+| Waits for the owner | yes |
+
+**On the real assignment screen, by touch, emulators.** With the sheet open, the task, all 8 numbers, the answer box and Submit can each be reached, and one press on ✕ closes the sheet. True at 390 by 844, 360 by 640, 412 by 915, 667 by 375 and 844 by 390, at ordinary text and at 200%.
+
+| Whole formulas in sight at once | Ordinary text | Text at 200% |
+| --- | --- | --- |
+| 390 by 844 | 3 | 1 |
+| 360 by 640 | 2 | **none whole**; scroll to read |
+| 412 by 915 | 3 | 2 |
+| 667 by 375 | 3 | **none whole** |
+
+**Typing.** The sheet used to sit above the app's number keypad. Now the keypad comes up over the sheet: all 15 keys can be pressed, and Done brings the sheet back. Seen at 390, 667, 844 and 768 wide. On main the number box could not be tapped at all at the first three; 768 was not tried on main.
+
+**At 768 and wider nothing moves.** Pictures at 1366, 1024 and 780 match the patch before it exactly. At 768, 820 and 844 they differ by one step of colour in 255 in a two-pixel strip, and at 820 and 844 the earlier patch differs from itself the same way.
+
+**One change there, for the lead to know:** while the number keypad is open on a touch screen, the sheet goes under it at any width. Without that, `ASSIGNMENT-SHEET-BESIDE-QUESTION` alone lets a student tap the box on a large phone held sideways, but its keypad opens under the sheet. **So the two are best landed together.**
+
+- **Mutations, each caught by an automatic test:** covering the phone again; over the keypad; over Work View's keypad; the sheet and its room set to different sizes; wide screens changed; the docked sheet over the keypad.
+- **`assignmentReferenceSheetRoom.mjs`** now has three phone sizes: red with the patch before it, green with this one.
+- **Full suite:** still running.
+- **With other patches:** with form 2, the same product code both ways, and a clash in one ledger record, `AssignmentReferenceSheet.jsx.json`. With the scratchpad patch, the same tree both ways. Applies with row 33 on top.
+- **Not checked:** a real phone and its own keyboard, the math keyboard over the sheet, Work View on a phone with the sheet open, Safari, Firefox.
+
 # `TEST-SCRATCHPAD-KEEPS-DRAWING`
 
 **A fault on main.** In a secure Test a student draws on the scratchpad, presses "Save & Close", opens it again, and the page is blank. With the patch the drawing is there until the Test screen closes.
@@ -145,9 +181,19 @@ A real Chromebook or tablet, Safari, Firefox, dark mode and forced colours with 
 | The device's storage | no drawing | no drawing |
 | **A second student on the same page**, never reloaded, on the emulators: A draws and signs out, B signs in and opens their own Test | not run | emptied at sign-out; B's scratchpad is blank |
 
-- **Memory:** a page filled edge to edge with ink is 349,415 characters. On 40 questions that is 14 MB for one page each and 56 MB for four. The most the scratchpad allows, four pages of 700,000 characters on 40 questions, is 112 MB. Emptying gives it all back.
+- **A teacher's pause keeps the drawing.** A paused Test is still under way.
+- **Memory:** a page filled edge to edge with ink is 349,415 characters. On 40 questions that is 14 MB for one page each and 56 MB for four. **The ceiling is 112 MB:** four pages of 700,000 characters on 40 questions. Emptying gives it all back.
+
+| Kept, 40 questions | The Test's page in all | Two moves and opening the scratchpad |
+| --- | --- | --- |
+| nothing | about 390 MB | 1.6 to 2.0 seconds |
+| 56 MB | about 470 MB | 1.4 to 1.7 seconds |
+| 112 MB | 505 to 525 MB | 1.3 to 1.6 seconds |
+
+- **On a 4 GB Chromebook:** not tried, there is none here. The table is a browser on this machine with its processor slowed four times and its script memory capped at 1,024, 512 and then 256 MB. The Test kept working at all three, with no crash and no slowing. The risk left is ChromeOS closing pages when the whole machine is short of memory. The page would then reload: typed answers are kept, the drawing is lost.
+- **No cap is added, and I recommend none.** 112 MB needs four pages of dense ink on every one of 40 questions. If one is wanted, a cap per Test is kinder than one per question.
 - **Mutations, each caught by an automatic test:** never emptied, emptied only on leaving, the engine not given the pages, a teacher's preview keeping them, another question's pages shown, a clear that does nothing.
-- **Full suite:** still running.
+- **Full suite,** four shards, alone, on the exact tree: 22,163 run, 22,161 passed, 0 failed, 2 skipped; all four exit 0.
 - **Each save softens the drawing a little** (1,698 dots of ink, then 1,643, 1,599 and 1,561), because the scratchpad saves compressed pictures. This patch does not change that.
 
 **With other patches,** on `e9327740ce0d`, before and after:
