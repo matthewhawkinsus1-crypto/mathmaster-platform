@@ -35,4 +35,4 @@ meet this today. To check: open My Math Path as a Grade 6 demo student and start
 - 11 new tests on the emulator with the whole bundled bank and the real functions. On plain main 7 of them are red. All of the My Math
   Path emulator suite: 36 pass, 0 fail.
 - 2 new unit tests. 4 of 4 planted faults red.
-- Ledger 0, lint 0. No browser file changes. Full run: not yet; it goes after the one now running.
+- Ledger 0, lint 0. No browser file changes. Audit ten: TAKE, once a full run is clean and TEST-QUESTIONS-APART has its verdicts. Full run: going now, with TEST-QUESTIONS-APART-2 and -3.
