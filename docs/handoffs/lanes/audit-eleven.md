@@ -29,6 +29,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 | Plane Space 2, Build it (screen half) | `48956ac12a216f3c5b964f997b8c95c104c1ead996e611ec5cb71bf2e99e69ee` | Plane Space 1 (`e8efa1fd451f`), main `32a5b9bb4` | `11d8a5fbacbd` (matches) | **TAKE WITH CHANGES**, switch off: lands as it is; three changes and one ruling before the switch may go on (eighth round). Full suite queued here |
 | Plane Space 3, Turn the planes: the screen half (Plane Space lane) | `2b40f53132135d3d0b4e3373d3ba072a8808883b58928ea277f8f5e94eb18048` | Plane Space 2 on main `32a5b9bb4` | `28279800e92f` (matches) | **TAKE WITH CHANGES**, switch off (three, twelfth round). Switch off: 0 bytes, the build is main's. No full suite of mine; the lane's: 22,115 pass, 0 fail |
 | TEST-WARNING-AFTER-ADDED-TIME (built-in AI lane) | `cecb1888ade371176dc15bcd1606d3d80490d22870c379d00fa0e5ffa7f8281b` | main `5f52032a5` | `977751518f45` (matches) | **TAKE** when a full suite ends (queued here; the lane's is queued too). No switch: a fix. +3 gzip bytes on a student's first load |
+| QUESTION-OPENS-IN-PLACE (polish fixes lane) | `b9f67071af7989392d080893f847484fb1330a45b990500fdfe838a300c4c3c7` | main `5f52032a5` | `d96c540e45e5` (matches) | **TAKE WITH CHANGES** (one small: a check for the "one more moment" line, thirteenth round). No switch: a student sees a question open in place on a slow computer. +67 gzip bytes on a student's first load, for the owner. Full suite queued here |
 | question-clock-counts-in-full, second cut (CI repair lane) | `a8a33341327b7e3be62d9b3f0af49587aec111c442fb2e8eab217f36ca9c83d9` (first cut `82ea56b114c2`) | main `5f52032a5` | `efa1b4a0981b` (matches) | **NOT YET** (one: nobody has shown the fault on a production build, and the lane has withdrawn its browser result; tenth round). The code itself I found no fault in. It would add 167 gzip bytes to a student's first load and change what a stored field means |
 | LC-19 step 3, the pace (Live Challenge lane) | `e9d4e33dfaa45a735522d6e9784e58f5d18b0690451e0a377f9f042f5ef70492` | step 2 on main `3c11bfcef` | `23a385d473e9` (matches) | **TAKE WITH CHANGES**, switch off (two, eleventh round). Switch off: 0 bytes, the build is main's |
 | LC-23, the game's length (Live Challenge lane) | `a1e5141418914e7ad383f88fb30d28997416d332b0205485ba3ca1a108fbd73d` | step 3 | `0ce3159028a3` (matches) | **TAKE** when the full suite queued here on `a2fb415cde72` ends. Switch off: 0 bytes |
@@ -877,6 +878,33 @@ number of moves; choosing another plane keeping the multiple; a plane offered as
 
 Not checked: the grading half; a secure Test (the lane says Pre-Flight refuses the tool in one-try sections until the words
 are reworked); a screen reader's speech; dragging in the picture (Turn has none); the full suite.
+
+## Thirteenth round, 23 December: a question opens in place (polish fixes lane)
+
+`slice-patches/QUESTION-OPENS-IN-PLACE.patch` on `claude/lane-polish-fixes` at `632132580`. Checksum matches; on main
+`5f52032a5` the tree is `d96c540e45e5`, the lane's. **No switch: it changes where a question opens for every student on a
+laptop**, when the tool's file arrives more than 1.5 seconds late.
+
+| Check | Result |
+| --- | --- |
+| Switch ledger | exit 0 |
+| Lint | exit 0 |
+| First load, exact gzip bytes, main then the patch | sign-in 136,886 then 136,884; **student 707,582 then 707,649 (+67)**; teacher 821,357 then 821,422 (+65). Within baseline. The lane's count is the same |
+| `questionOpensInPlace.mjs`, the real student app on the sandbox, 1366x768, 1920x1080, 390x844 | exit 0 with the patch (10 lines); **exit 1, 4 findings, on plain main** with only the check added |
+
+**Read, both hunks.** The page keeps aiming at the question while a loading line is still inside the stage, looking again
+every 1.5 s, then one more 1.5 s after it has arrived. A wheel, touch, key or pointer press by the student stops it at once,
+as before. Nothing of grading, saving or a secure Test's way out is touched; it only scrolls. If a tool never finished
+loading the page would look again every 1.5 s until the student moves or leaves the question: cheap, and I count it no fault.
+
+**Planted faults: 5, 4 red:** aiming stops after 1.5 s again (4 findings); the loading line not marked (the model's top 133 px
+above the screen at 1366x768); aiming kept after the student scrolled; the Work View's loader not watched. **Green:** no
+extra moment once the tool has arrived.
+
+**Change, one, small:** a check that goes red without the extra moment, or the line taken out if nothing needs it.
+
+Not checked: my own drive beyond running the lane's check clean, with each fault and on main; a real slow Chromebook; a
+screen reader; the journeys workflow the patch adds the check to; the full suite (queued here; the lane's is running).
 
 ## Polish notes
 
