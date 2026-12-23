@@ -9,7 +9,7 @@ Newest first.
 - **For the owner:** the sentence in the before-and-after table is the new one. The question about J must be put with it.
 - **N** was already cut again at 19:47: `83d96966317b`, tree `f00a5070b5a7`. That is not the tree audit three made by hand, `43de87074336`; the two merges of the ledger record have not been compared.
 - **Joined tree with the new J, on `5083a3cd6aac`:** `dba7798ad79a0d8e1b2bb32e24da36423fd70f61`, ledger exit 0, 414 of 414 on the platform tests the patches touch, the ledger's own and #901's two. The 18 fixes are unchanged.
-- **Plain checks on `7ce89961f5ce`:** every one exit 0 on both trees, the 18 fixes (`40538874e216`) and everything with the 19:21 J (`63680c4ee0fb`): `tests/tools` 2,031 of 2,031, and 20 more.
+- **Plain checks on `7ce89961f5ce`:** every one exit 0 on both trees, the 18 fixes (`40538874e216`) and everything with the 19:21 J (`63680c4ee0fb`): `tests/tools` 2,031 of 2,031, and 21 more.
 - **The full platform suite had 3 of 24 parts done on the tree with the old J. This lane ended it there,** and it runs whole on `dba7798ad79a`, after the browser jobs. The browser jobs began at 20:02 on `dba7798ad79a`: the 47 first, then the 33.
 
 ## 2026-12-23, 19:49 UTC: the build comparison for #901; a leftover process of this lane stopped
