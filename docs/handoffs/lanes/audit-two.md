@@ -139,7 +139,7 @@ The words of COMBINED-SEVEN and the powers patch are in audit three's questions.
 
 **Left as it is, and I agree.** The 300 events loaded can include work that is not from assignments. If 40 or fewer of them are from assignments, the sentence gives that number though older answers may exist. Main has the same limit today, so the patch adds no new wrong number. I did not measure how often it happens.
 
-I did not build this cut again: 0 bytes on the first load is my figure for the first cut and the lane's for this one. The lane's full suite, on twelve patches together, is still running. The owner's question is unchanged, below.
+I did not build this cut again: 0 bytes on the first load is my figure for the first cut and the lane's for this one. The lane's full suite, on its twelve patches together (tree `8c38a1de3e33`, main `2e9ff54b9927`), is now in: 22,213 run, 22,211 passed, 0 failed, 2 skipped. That is its figure, and it also covers CASE-REVIEW-UNFINISHED-COUNT. The owner's question is unchanged, below.
 
 ## RECEIVED-COUNTS-QUESTIONS: TAKE WITH CHANGES (one), once the owner says yes
 
