@@ -185,6 +185,7 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
       });
       assert.equal(example.inTheBox, '', 'nothing is drawn in the empty box');
       assert.match(example.text, /^For example \S.* ≤ .*\.$/, 'the example is above the box');
+      assert.ok(example.right - example.left > 1, 'the example is drawn');
       assert.ok(example.left >= example.from - 0.5 && example.right <= example.to + 0.5 && example.bottom <= example.box + 0.5, `"${example.text}" is cut: ${JSON.stringify(example)}`);
       // Every number on the plane is whole: no two labels' boxes cross.
       const crossing = await page.evaluate((selector) => {
