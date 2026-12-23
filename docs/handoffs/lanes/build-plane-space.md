@@ -29,7 +29,7 @@ Patch 1 is a run of commits on the branch as it stands. Patches 2 to 7 are in de
 | `PLANE-SPACE-1-SWITCH.patch` | main `32a5b9bb41f4` | `32a5b9bb4..44bf2ffac` | `e8efa1fd451f36cc603946b3c32e532d391bafce` | `ac8ac5406d41c424407f1dfae4db536bc5e41ce54acb78ec139ea52e7922fa6f` | 3 | 22117 tests, 22115 pass, 0 fail, 2 skipped |
 | `PLANE-SPACE-2-BUILD.patch` | `PLANE-SPACE-1-SWITCH` | `44bf2ffac..c23c7e352`, `b3a9f836c`, `5291bf28d` , `ebe544735` and `0acface7f` (the parts for this patch) | `11d8a5fbacbd621b35757bc20cea50a9f2c55e15` | `48956ac12a216f3c5b964f997b8c95c104c1ead996e611ec5cb71bf2e99e69ee` | 6 | 22117 tests, 22115 pass, 0 fail, 2 skipped |
 | `PLANE-SPACE-3-TURN.patch` | `PLANE-SPACE-2-BUILD` | `c23c7e352..e16b6aee6`, `5291bf28d` , `ebe544735` and `0acface7f` (the parts for this patch) | `28279800e92f40af13946b4d70b1f0c797a2dc12` | `2b40f53132135d3d0b4e3373d3ba072a8808883b58928ea277f8f5e94eb18048` | 3 | 22117 tests, 22115 pass, 0 fail, 2 skipped |
-| `PLANE-SPACE-4-FIT.patch` | `PLANE-SPACE-3-TURN` | `e16b6aee6..eee58c04d` | `19d5e0ca90e39c22a596834a35eec39e8b5dda33` | `19af0eebbf85bf579995488bc0dd443e548867948727870ecc0bc9d706ddc2a5` | 4 | not run yet |
+| `PLANE-SPACE-4-FIT.patch` | `PLANE-SPACE-3-TURN` | `e16b6aee6..eee58c04d` | `ebe9a111e9148022ea0e14700e01064c6879af77` | `e6d92a531952e3f4cbc4d397522cb4da12823f744a0c1a81de7a3ee44f69df84` | 4 | not run yet |
 
 Patches 1 to 6 are the tool and its tests. Patch 7 is the lesson, lands last, and can be left out: the tool lands without it.
 
@@ -169,6 +169,18 @@ Ten faults planted against the new check, ten red: a plain button in place of ea
 
 Pre-Flight still refuses the tool in every one-try section (the owner's Q226). Lifting that is a separate, later patch that goes to audit eleven first; this ruling is most of what it needs, but it has not been judged as that. Turn the planes was not driven on an exit ticket in a browser.
 
+## From the screen audit of patch 3
+
+Audit eleven took patch 3 for the screen with the switch off, with three changes. All are in patch 4, so patch 3 stays as gated; patches 3 and 4 should land together with the switch off between them.
+
+1. **The two focus losses** (the multiple at 12, and Do this move): fixed in patch 4, above.
+2. **The forty-first move refused on screen:** the check makes forty moves, tries a forty-first of each kind, and confirms the count stays at forty, the planes do not change, the note says why, and forty are sent.
+3. **What is sent is the moves and nothing else:** the check reads the work as the app hands it on and fails if any other key is there.
+
+The auditor's other two planted faults were left to my judgement. Both are worth a check and both now have one: a plane is never offered as its own partner, and choosing another plane or partner puts the multiple back to 0. Four faults planted for these, four red. Of them, "the rows sent with the moves" goes red because the page fails to draw, not on the assertion written for it.
+
+A polish note the auditor sent on, which is right: on a phone-width screen (390 wide) the picture scrolls off above the buttons, so a turn cannot be watched. The lesson is for Chromebooks, and this lane did not fit the tool to a phone.
+
 ## From the grading audit of patch 1
 
 Audit ten took patch 1 (switch off) with nothing owed, and asked for three things later. All are done or noted:
@@ -187,6 +199,7 @@ Things passed by that a person would notice. None stops the tool working.
 | Build it, patches 2 and 3, when a note appears or clears | The picture moves down or up by about a line of text. | The note's line is not given its room in advance. Patch 4 fits the tool to the screen and holds the picture steadier. Not measured on its own. | Students |
 | Either activity, on a 1366 by 768 screen | The picture is a 378-pixel square beside the controls. | It is sized so that nothing is ever cut off and Submit stays on screen. On a larger screen it grows to 560, but on a Chromebook it is smaller than the prototype's. | Students |
 | Turn the planes, after Submit | The three result lines appear under the buttons, and the page needs a small scroll to read the last one. | Before Submit everything fits; the result does not. | Students |
+| Turn the planes on a phone-width screen (390 wide) | The picture is above the buttons and scrolls off, so pressing a move does not show the plane turning. | The tool was fitted to 1366 by 768, not to a phone. Found by the screen auditor. | A student on a phone |
 | Either activity, press Sound, go to the next question | Sound is off again. | The choice is not remembered from one question to the next. | Students who want sound |
 | A teacher who puts a Plane Space question in an Exit Ticket | Pre-Flight refuses it and says to move the question or use the written one. | The tool cannot be used for a graded check yet. The words under the equations say how the planes meet ("All three meet in one point"), which is the screen-reader route to the picture and also gives the answer away. Reworking them is the later patch the owner asked for. | Teachers |
 | Turn the planes, a student who wants 13 times an equation | The dial stops at 12. | The student has to find another route (there always is one, and Start over is there). Nothing explains why the dial stops. | Students on harder systems |

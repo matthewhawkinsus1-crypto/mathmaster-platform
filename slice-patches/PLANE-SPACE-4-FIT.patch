@@ -1,4 +1,4 @@
-From b4b9578bcc642416e2e5db28eb9a35db8fe95bfd Mon Sep 17 00:00:00 2001
+From d4b8667de5fd1348e4f3af591ebdae5384792a65 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 20:15:16 +0000
 Subject: [PATCH 1/4] PLANE-SPACE-4-FIT: fits 1366x768 with the app's bars;
@@ -27,8 +27,8 @@ https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
  src/tools/planeSpace/planeSpaceSound.js       |  37 ++
  tests/browser/planeSpaceFit.mjs               | 339 ++++++++++++++++++
  tests/browser/planeSpaceMain.jsx              |  85 ++++-
- tests/browser/planeSpaceScreen.mjs            | 263 ++++++++++++++
- 9 files changed, 775 insertions(+), 42 deletions(-)
+ tests/browser/planeSpaceScreen.mjs            | 317 ++++++++++++++++
+ 9 files changed, 829 insertions(+), 42 deletions(-)
  create mode 100644 src/tools/planeSpace/planeSpaceSound.js
  create mode 100644 tests/browser/planeSpaceFit.mjs
  create mode 100644 tests/browser/planeSpaceScreen.mjs
@@ -808,10 +808,10 @@ index b69456cab..6844dc26f 100644
    );
 diff --git a/tests/browser/planeSpaceScreen.mjs b/tests/browser/planeSpaceScreen.mjs
 new file mode 100644
-index 000000000..8859cb39e
+index 000000000..6bbc844d4
 --- /dev/null
 +++ b/tests/browser/planeSpaceScreen.mjs
-@@ -0,0 +1,263 @@
+@@ -0,0 +1,317 @@
 +#!/usr/bin/env node
 +/*
 + * Plane Space: WHAT THE SCREEN OWES A STUDENT, beyond the three routes. Chromium at 1366x768.
@@ -837,7 +837,11 @@ index 000000000..8859cb39e
 + *   - the dot where the planes meet is not drawn where verdicts are withheld
 + *     (an exit ticket), and is drawn in practice;
 + *   - what is sent is the twelve numbers and nothing else (a list of moves and
-+ *     nothing else, for Turn the planes): not which plane was chosen.
++ *     nothing else, for Turn the planes): not which plane was chosen, not the rows.
++ *
++ * And, from the audit of Turn the planes: a plane is never its own partner; choosing
++ * another plane or partner puts the multiple back to 0; the forty-first move is
++ * refused on screen and forty are sent.
 + */
 +import assert from 'node:assert/strict';
 +
@@ -1073,13 +1077,63 @@ index 000000000..8859cb39e
 +  assert.deepEqual(errors, []);
 +}
 +
++/* ------------- Turn the planes: the partner, the multiple, and the most moves one answer holds */
++{
++  const { page, errors } = await open('item=turn');
++  const dialValue = () => page.locator('[data-plane-space-dial-value]').innerText();
++  const partners = () => page.locator('[data-plane-space-partner]').evaluateAll((buttons) => buttons.map((button) => `${button.getAttribute('data-plane-space-partner')}${button.getAttribute('aria-pressed') === 'true' ? '*' : ''}`));
++  // A plane is never its own partner, whichever plane is chosen.
++  for (const letter of ['A', 'B', 'C']) {
++    await page.locator(`[data-plane-space-choose="${letter}"]`).click();
++    const offered = await partners();
++    assert.equal(offered.length, 2);
++    assert.ok(offered.every((name) => !name.startsWith(letter)), `plane ${letter} is not offered as its own partner (${offered})`);
++    assert.equal(offered.filter((name) => name.endsWith('*')).length, 1, 'one partner is chosen');
++  }
++  // Choosing another plane puts the multiple back to 0: a multiple set for one plane is not carried to the next.
++  await page.locator('[data-plane-space-choose="A"]').click();
++  await page.locator('[data-plane-space-dial="up"]').click();
++  await page.locator('[data-plane-space-dial="up"]').click();
++  assert.equal(await dialValue(), '2');
++  await page.locator('[data-plane-space-choose="C"]').click();
++  assert.equal(await dialValue(), '0', 'choosing another plane puts the multiple back to 0');
++  // So does choosing another partner.
++  await page.locator('[data-plane-space-dial="up"]').click();
++  await page.locator('[data-plane-space-partner]:not([aria-pressed="true"])').click();
++  assert.equal(await dialValue(), '0', 'choosing another partner puts the multiple back to 0');
++
++  // Forty moves is the most one answer holds. The forty-first is refused on screen, and is not sent.
++  const flip = page.locator('[data-plane-space-scale="-1"]');
++  for (let move = 0; move < 40; move += 1) await flip.click();
++  assert.equal(await page.locator(ROOT).getAttribute('data-plane-space-moves'), '40');
++  assert.equal((await page.locator('[data-plane-space-note]').innerText()).trim(), '');
++  const rowsAtForty = await planes(page);
++  await flip.click();
++  await settle(page);
++  assert.equal(await page.locator(ROOT).getAttribute('data-plane-space-moves'), '40', 'the forty-first move is not made');
++  assert.deepEqual(await planes(page), rowsAtForty, 'and the planes stay as they were');
++  assert.match(await page.locator('[data-plane-space-note]').innerText(), /40 moves, the most one answer can hold/);
++  await page.locator('[data-plane-space-dial="up"]').click();
++  await page.locator('[data-plane-space-lock]').click();
++  await settle(page);
++  assert.equal(await page.locator(ROOT).getAttribute('data-plane-space-moves'), '40', 'nor is an add move');
++  await page.locator('[data-plane-space-submit]').click();
++  await page.waitForFunction(() => window.__mmGraded.length > 0);
++  const sent = (await page.evaluate(() => window.__mmGraded)).at(-1);
++  const work = sent.toolResponse?.response ?? JSON.parse(sent.toolResponse?.value ?? sent.responseKey);
++  assert.deepEqual(Object.keys(work), ['moves']);
++  assert.equal(work.moves.length, 40, 'forty moves are sent');
++  await page.close();
++  assert.deepEqual(errors, []);
++}
++
 +await browser.close();
-+console.log('Plane Space screen checks passed at 1366x768: focus stays with a keyboard user (a number at its limit, Start over, Do this move, the Next button after a right Submit); the words follow a drag; the dot is withheld in an exit ticket; only the work is sent.');
++console.log('Plane Space screen checks passed at 1366x768: focus stays with a keyboard user (a number at its limit, Start over, Do this move, the Next button after a right Submit); the words follow a drag; the dot and the words are withheld in an exit ticket; only the work is sent; the forty-first move is refused.');
 -- 
 2.43.0
 
 
-From 262f4f5499b330b6d7c93695b443fc7058058988 Mon Sep 17 00:00:00 2001
+From f45c17741787b6d62df0e442b29dd1bfcfe31ced Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 20:17:12 +0000
 Subject: [PATCH 2/4] PLANE-SPACE-4-FIT: one lint warning in the fit check
@@ -1106,7 +1160,7 @@ index f16f3f19c..6719fa88e 100644
 2.43.0
 
 
-From 088eb56f9e466fc18d440e900a06dc1a2154e699 Mon Sep 17 00:00:00 2001
+From ecb1b4472f424252d67487056ce95c5a04da569a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 20:17:13 +0000
 Subject: [PATCH 3/4] PLANE-SPACE-4-FIT: switch-ledger records and the lane's
@@ -1236,9 +1290,9 @@ index 000000000..b1c338ebc
 2.43.0
 
 
-From c97cac63c3664cbbb15701d21c44746ee06e899b Mon Sep 17 00:00:00 2001
+From 44905d9096870e581a4c42b11b9e2af605bca335 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 02:55:04 +0000
+Date: Wed, 23 Dec 2026 03:14:59 +0000
 Subject: [PATCH 4/4] PLANE-SPACE-4-FIT: ledger records keyed against the patch
  it lands on
 
