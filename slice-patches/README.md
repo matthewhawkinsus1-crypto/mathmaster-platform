@@ -164,7 +164,7 @@ What audit ten asked for before any screen may say "checked". On the same 1,826 
 3. **"No solution" in the question itself** is plain only in a sentence that says "decide", "tell" or "if no value".
 4. **A value called extraneous must not be a solution.** "x = 2 (x = 2 is extraneous)" is refused.
 
-**Gates.** After ANSWER-CHECK-3 (tree `50856a9704bd`): tree `82cd752b3bb7`. Ledger 0, lint 0, build 0; the check is in no page. 22 of 22 new planted faults fail a test. The 206 tests of the lesson and instruction files pass. Its full run comes after the secure Test patches' run.
+**Gates.** After ANSWER-CHECK-3 (tree `50856a9704bd`): tree `82cd752b3bb7`. Ledger 0, lint 0, build 0; the check is in no page. 22 of 22 new planted faults fail a test. The 206 tests of the lesson and instruction files pass. Its full run is the one with ANSWER-CHECK-5, below.
 
 ## ANSWER-CHECK-5 (slice A5, part 5)
 
@@ -178,7 +178,7 @@ Audit ten found that a step called "Worked example" could hide a wrong answer.
 
 **Still not read:** a hint with no letter in it, such as "You get 5". So the screen must say that the hints still need reading, even beside "checked".
 
-**Gates.** Tree `b75825f696d8`. Ledger 0, lint 0; the check is in no page. 12 of 12 new planted faults fail a test, and the earlier ones that still have a line to break do too. Its full run, with ANSWER-CHECK-4, comes after the secure Test patches' run.
+**Gates.** Tree `b75825f696d8`. Ledger 0, lint 0; the check is in no page. 12 of 12 new planted faults fail a test, and the earlier ones that still have a line to break do too. Full run of all thirteen together: 22,206 tests, 22,204 pass, 0 fail, 2 skipped (the Classroom emulator). Audit ten: take, for both.
 
 ## CARDS-PREDICT (after CARDS-CORRECTIONS)
 

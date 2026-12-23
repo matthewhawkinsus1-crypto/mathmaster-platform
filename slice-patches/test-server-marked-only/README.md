@@ -37,4 +37,4 @@ stopped until it is changed.
 - First load, exact: sign in +3, student Home +29, teacher Home +13 compressed bytes. No first-load file has new code: two files that
   only a teacher's authoring screens load changed, and the rest is their new file names.
 - Ledger 0, lint 0, build 0.
-- Full run: going now, with SECURE-TEST-ON-HOLD. Its numbers will stand here.
+- Full run with SECURE-TEST-ON-HOLD, on tree `60ee9c810ce3`: 22,178 tests, 22,176 pass, 0 fail, 2 skipped (the Classroom emulator).

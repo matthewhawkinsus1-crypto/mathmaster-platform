@@ -58,4 +58,6 @@ in the patch and no question is copied. The hold ends by itself when every versi
 - Two emulator tests gave a held Test and started it; they now do so the way it was before the hold. One platform test said the Test passes its check; it now says the hold is the only thing against it.
 - First load: 0 bytes. No browser file changes. Ledger 0, lint 0.
 - Audit ten found that a student added after the window closed was given the Retest at once. Refused since, with a test.
-- Full run: going now, with TEST-SERVER-MARKED-ONLY. Its numbers will stand here.
+- The 162 emulator tests of the Test, Retest and exam screens pass. Callable isolation: 5 of 5.
+- Full run with TEST-SERVER-MARKED-ONLY, on tree `60ee9c810ce3`: 22,178 tests, 22,176 pass, 0 fail, 2 skipped (the Classroom emulator).
+- Audit ten: take.
