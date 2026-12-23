@@ -2,6 +2,18 @@
 
 Walks the made-up demo school on `main` as the pull requests merge together. Newest round first. Every person in it is invented; nothing here reaches a real Firebase project.
 
+## Visitor walks: a coordinator's and a teacher's first 15 minutes (main `e9327740c`)
+
+Demo school, today's teacher view, mouse, 1366 wide. Coordinator: Home, Grades, TEKS & Mastery, Analytics, Grade Export, Students, Action Center, Pacing, Secure Exams, Path Simulator, Demo Experience with its guided presentation. Teacher: Classes, Assignments, Library, Weekly Path, Live Challenge, Math Tools Lab, Attendance, Parent Contacts, Discipline, Student Access, Google Classroom, View as Student. No menu item was dead. Speed was not judged: a local build says nothing about the live one.
+
+**Seen, not confirmed**, not on the polish pages as far as a text search shows:
+
+1. **Demo Experience, a demo student's live Path session is headed "this skill"**, where the skill's name belongs, and carries a label "LIVE · CLIENT ONLY · NO SERVER DATA". Steps: Demo Experience, Students, View as Student (Alex Rivera), "Open live My Math Path". ([picture](post-merge-tester/pictures/visitor-demo-path-this-skill.png))
+
+**Seen again, already on the polish pages:** Math Tools Lab opens straight into a full-screen tool over the menu (walk row 162); Google Classroom's steps go 1 then 8 (walk 139, P21); Analytics shows dashes and "n=0 evidence-qualified" (walk 154, P23); every student reads "Establishing Baseline" twice (walk 47); Demo Experience says "Live JSON assignments" and "1 students".
+
+**Only this demo school, not counted:** Secure Exams prints a test-rig error in the proctor monitor, and Path Simulator's fresh student says the Path bank is empty.
+
 ## Round 9: main `e9327740c`
 
 Adds #914 (rules: sign-in address is server-only), #924 (no way out of a secure or practice test) and #913 (removed scratchpad page). #911 and #918 were in round 8 and get their targeted checks here.
