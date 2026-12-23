@@ -1,0 +1,84 @@
+diff --git a/tests/browser/everyQuestionRenders.mjs b/tests/browser/everyQuestionRenders.mjs
+index a148212..2cc4476 100644
+--- a/tests/browser/everyQuestionRenders.mjs
++++ b/tests/browser/everyQuestionRenders.mjs
+@@ -589,6 +589,7 @@ const largeText = [...byType.values()].flat();
+   const phone = DEVICES[1];
+   const { page, context, state } = await openPage(phone, { textScale: 2 });
+   for (const item of largeText) {
++    state.since = Date.now();
+     try {
+       // eslint-disable-next-line no-await-in-loop
+       await showQuestion(page, item);
+@@ -597,8 +598,11 @@ const largeText = [...byType.values()].flat();
+       // eslint-disable-next-line no-await-in-loop
+       if (await openWorkView(page)) await checkScreen(page, state, { ...item, view: 'work view' }, phone, 'light', { scale: 2, full: false });
+     } catch (error) {
++      // As in the main pass: wait for the navigation's own event, then say where the page went.
+       // eslint-disable-next-line no-await-in-loop
+-      await record(page, { file: item.file, id: item.id, role: item.role, type: item.type, device: phone.name, theme: 'light', scale: 2, check: 'error', detail: String(error?.message || error).split('\n')[0] });
++      await trailSettled();
++      // eslint-disable-next-line no-await-in-loop
++      await record(page, { file: item.file, id: item.id, role: item.role, type: item.type, device: phone.name, theme: 'light', scale: 2, check: 'error', detail: `${String(error?.message || error).split('\n')[0]}${navigationsNote(state.trail, { since: state.since })}${failedRequestsNote(state.trail, { since: state.since })}`, trace: trailSince(state.trail, state.since) });
+     }
+   }
+   await context.close();
+@@ -609,6 +613,7 @@ const largeText = [...byType.values()].flat();
+   const phone = DEVICES[1];
+   const { page, context, state } = await openPage(phone);
+   for (const item of largeText) {
++    state.since = Date.now();
+     try {
+       // eslint-disable-next-line no-await-in-loop
+       await showQuestion(page, item);
+@@ -616,7 +621,9 @@ const largeText = [...byType.values()].flat();
+       if (await openWorkView(page)) await checkScreen(page, state, { ...item, view: 'work view' }, phone, 'light');
+     } catch (error) {
+       // eslint-disable-next-line no-await-in-loop
+-      await record(page, { file: item.file, id: item.id, role: item.role, type: item.type, device: phone.name, theme: 'light', view: 'work view', check: 'error', detail: String(error?.message || error).split('\n')[0] });
++      await trailSettled();
++      // eslint-disable-next-line no-await-in-loop
++      await record(page, { file: item.file, id: item.id, role: item.role, type: item.type, device: phone.name, theme: 'light', view: 'work view', check: 'error', detail: `${String(error?.message || error).split('\n')[0]}${navigationsNote(state.trail, { since: state.since })}${failedRequestsNote(state.trail, { since: state.since })}`, trace: trailSince(state.trail, state.since) });
+     }
+   }
+   await context.close();
+diff --git a/tests/platform/browserDriverPageTrail.test.mjs b/tests/platform/browserDriverPageTrail.test.mjs
+index 229ebcb..68ee0d0 100644
+--- a/tests/platform/browserDriverPageTrail.test.mjs
++++ b/tests/platform/browserDriverPageTrail.test.mjs
+@@ -170,10 +170,32 @@ test('every-question-renders watches each page and keeps the trace of a question
+   assert.match(source, /for \(let item = queue\.shift\(\); item; item = queue\.shift\(\)\) \{\n\s+state\.since = Date\.now\(\);\n\s+try \{/, 'each question starts its own trace');
+   assert.match(source, /check: 'error', detail: `the driver could not render it: \$\{String\(error\?\.message \|\| error\)\.split\('\\n'\)\[0\]\}\$\{navigationsNote\(state\.trail, \{ since: state\.since \}\)\}\$\{failedRequestsNote\(state\.trail, \{ since: state\.since \}\)\}`, trace: trailSince\(state\.trail, state\.since\) \}\);/);
+   // The navigation's event comes after the error it caused, so the driver waits before it reads.
+-  assert.match(source, /\} catch \(error\) \{\n[^\n]*\n[^\n]*\n\s+await trailSettled\(\);\n[^\n]*\n\s+await record\(page, \{ file: item\.file/);
++  // (Read in the main pass alone: the two later passes have the same lines.)
++  const mainPass = source.slice(0, source.indexOf('const LARGE_TEXT_PER_TYPE'));
++  assert.ok(mainPass.length > 1000 && mainPass.includes('const runDevice = async (device) => {'));
++  assert.match(mainPass, /\} catch \(error\) \{\n[^\n]*\n[^\n]*\n\s+await trailSettled\(\);\n[^\n]*\n\s+await record\(page, \{ file: item\.file/);
+   // The trace is read before the page is replaced.
+   const caught = source.slice(source.indexOf('the driver could not render it'));
+   assert.ok(caught.indexOf('trailSince(state.trail') < caught.indexOf('({ page, context, state } = await openPage(device));'));
+-  // Nothing else about a finding is decided by the trail.
+-  assert.equal(source.split('state.trail').length - 1, 3);
++  // Nothing else about a finding is decided by the trail: three reads in each of the three catch blocks.
++  assert.equal(source.split('state.trail').length - 1, 9);
++});
++
++test('the 200% text pass and the work-view pass name a navigation too, each question with its own trace', () => {
++  const source = driver('everyQuestionRenders.mjs');
++  const passes = source.slice(source.indexOf('const largeText = [...byType.values()].flat();'), source.lastIndexOf('await browser.close();'));
++  const loops = passes.split('for (const item of largeText) {').slice(1);
++  assert.equal(loops.length, 2, 'the 200% text pass and the work-view pass');
++  for (const [index, loop] of loops.entries()) {
++    const name = index === 0 ? '200% text' : 'work view';
++    assert.match(loop, /^\n\s+state\.since = Date\.now\(\);\n\s+try \{/, `${name}: each question starts its own trace`);
++    const caught = loop.slice(loop.indexOf('} catch (error) {'), loop.indexOf('await context.close();'));
++    assert.match(caught, /await trailSettled\(\);[\s\S]*await record\(page, \{/, `${name}: the driver waits, then records`);
++    assert.match(caught, /check: 'error', detail: `\$\{String\(error\?\.message \|\| error\)\.split\('\\n'\)\[0\]\}\$\{navigationsNote\(state\.trail, \{ since: state\.since \}\)\}\$\{failedRequestsNote\(state\.trail, \{ since: state\.since \}\)\}`, trace: trailSince\(state\.trail, state\.since\) \}\);/, `${name}: the finding says where the page went and keeps the trace`);
++    // These passes keep their page after an error, as before: no reopen was added.
++    assert.doesNotMatch(caught, /openPage\(/, `${name}: the page is not replaced`);
++  }
++  // The finding's other fields are as they were.
++  assert.match(loops[0], /device: phone\.name, theme: 'light', scale: 2, check: 'error'/);
++  assert.match(loops[1], /device: phone\.name, theme: 'light', view: 'work view', check: 'error'/);
+ });

@@ -248,6 +248,18 @@ driver cannot render carries that as a `trace` in `findings.json`. What counts a
 unchanged. Its `.md` has the sha256, the tree and the checks. Neither failure has recurred, so
 it has not yet named a real one.
 
+**Follow-up, `slice-patches/browser-driver-page-trail-2.patch`** (applies on top of the first):
+the 200% text pass and the work-view pass of every-question-renders get the same trace.
+
+### A test that cannot answer in a shallow clone: `slice-patches/tests-affected-shallow-clone.patch`
+
+`testsAffected.test.mjs`, "over past pull requests…", failed with "a real sample was checked (0)"
+in three lanes' shallow clones on 22 December. With the patch it says the clone is too shallow
+and names the command (`git fetch --unshallow origin`); it is a failure, not a skip. Left as it
+was: a clone without the pinned commit at all still skips the test, which is CI's case, so
+**this check does not run in CI today.** Making it run there needs `fetch-depth: 0` on the
+`platform-tests` job, a workflow change for the owner's yes.
+
 ## 5. Counting final-standings repairs in real classes (Q229): design, before the patch
 
 Owner's yes relayed by the integrator, 22 December 2026 ("Accept 925 and 227-230"). The patch

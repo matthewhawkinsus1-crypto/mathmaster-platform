@@ -1,0 +1,121 @@
+diff --git a/tests/platform/helpers/historyDepth.mjs b/tests/platform/helpers/historyDepth.mjs
+new file mode 100644
+index 0000000..65e49e9
+--- /dev/null
++++ b/tests/platform/helpers/historyDepth.mjs
+@@ -0,0 +1,32 @@
++/*
++ * A TEST THAT READS GIT HISTORY, IN A CLONE THAT DOES NOT HOLD IT
++ * (tests/platform/testsAffected.test.mjs, "over past pull requests").
++ *
++ * A shallow clone can hold a pinned commit and not the merges before it. The
++ * test then found nothing to check and failed with "a real sample was checked
++ * (0)", which reads as a fault in the code. It is not: the clone cannot answer.
++ * On 22 December 2026 that cost three lanes a look each.
++ *
++ * So the test says which it is. This is a failure and not a skip: a lane that
++ * runs the whole suite must not read "all passed" when this check did not run.
++ * The message names the one command that lets it run.
++ */
++export const HISTORY_FETCH = 'git fetch --unshallow origin';
++
++/**
++ * The message for a clone too shallow to answer, or null when the clone can
++ * answer (so the test's own assertions decide). `merges` and `checked` are what
++ * the clone gave; `wantedMerges` and `neededChecks` are what the test asks for.
++ */
++export const tooShallowToAnswer = ({ shallow, pinned = '', merges = 0, wantedMerges, checked = 0, neededChecks }) => {
++  if (shallow !== true) return null;
++  if (merges >= wantedMerges && checked >= neededChecks) return null;
++  return [
++    'THIS CLONE IS TOO SHALLOW TO ANSWER. Nothing is known to be wrong with the code.',
++    `The check reads the ${wantedMerges} merges before ${String(pinned).slice(0, 8)} and needs ${neededChecks} changed tests among them;`,
++    `this shallow clone holds ${merges} of those merges and gave ${checked} changed test${checked === 1 ? '' : 's'}.`,
++    'Fetch the history, then run this test again:',
++    `  ${HISTORY_FETCH}`,
++    'Until then this check has not run here: do not count this suite as green or red on its account.',
++  ].join('\n');
++};
+diff --git a/tests/platform/testsAffected.test.mjs b/tests/platform/testsAffected.test.mjs
+index 7a93a4a..5ab3dec 100644
+--- a/tests/platform/testsAffected.test.mjs
++++ b/tests/platform/testsAffected.test.mjs
+@@ -7,11 +7,12 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { spawnSync } from 'node:child_process';
+-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
++import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+ import os from 'node:os';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { TEST_DIRS, WIDE_CHANGES, affectedBy, buildReach, edgesOf, resolveImport } from '../../scripts/lib/testsAffected.mjs';
++import { HISTORY_FETCH, tooShallowToAnswer } from './helpers/historyDepth.mjs';
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ 
+@@ -102,6 +103,8 @@ test('the command prints the whole-suite warning and never claims to replace the
+ // code it was changed for must be in the set computed from that code alone. (A test changed with code is a test
+ // that code could reach: it was changed because the code broke or newly needed it.)
+ const PINNED = '33782fbd13e634fb070afce3ce4dc6ddcfe4c880';
++const WANTED_MERGES = 80;
++const NEEDED_CHECKS = 100;
+ // A test the command cannot reach, and why. Each is a gap in what a static read can see, said here, never silent.
+ const KNOWN_GAPS = new Map([
+   ['tests/platform/calculatorDriversWaitForFocus.test.mjs', 'it reads browser drivers (tests/browser) that drive GraphingCalculatorPanel; the link is the drivers\' behaviour, not a path'],
+@@ -109,7 +112,7 @@ const KNOWN_GAPS = new Map([
+ 
+ test('over past pull requests, the affected set includes every test changed alongside the code (known gaps named)', { skip: spawnSync('git', ['cat-file', '-e', `${PINNED}^{commit}`], { cwd: repo }).status === 0 ? false : 'the pinned commit is not in this clone (shallow checkout)' }, () => {
+   const git = (args) => spawnSync('git', args, { cwd: repo, encoding: 'utf8', maxBuffer: 1 << 28 }).stdout.split('\n').filter(Boolean);
+-  const merges = git(['log', '--first-parent', '--merges', '--format=%H', '-n', '80', PINNED]);
++  const merges = git(['log', '--first-parent', '--merges', '--format=%H', '-n', String(WANTED_MERGES), PINNED]);
+   const reach = buildReach(repo);
+   const isTest = (file) => TEST_DIRS.some((dir) => file.startsWith(`${dir}/`) && file.endsWith('.test.mjs'));
+   let checked = 0;
+@@ -126,6 +129,45 @@ test('over past pull requests, the affected set includes every test changed alon
+       if (!listed.has(changedTest) && !result.wide.length && !KNOWN_GAPS.has(changedTest)) missed.push(`${merge.slice(0, 8)} ${changedTest}`);
+     }
+   }
+-  assert.ok(checked >= 100, `a real sample was checked (${checked})`);
++  // A shallow clone that holds the pinned commit and not the history behind it cannot answer:
++  // say so, with the command that fetches it (helpers/historyDepth.mjs). It fails; it is never passed over.
++  const shallow = git(['rev-parse', '--is-shallow-repository'])[0] === 'true';
++  const cannotAnswer = tooShallowToAnswer({ shallow, pinned: PINNED, merges: merges.length, wantedMerges: WANTED_MERGES, checked, neededChecks: NEEDED_CHECKS });
++  if (cannotAnswer) assert.fail(cannotAnswer);
++  assert.ok(checked >= NEEDED_CHECKS, `a real sample was checked (${checked})`);
+   assert.deepEqual(missed, []);
+ });
++
++test('a clone too shallow to answer the history check is told so, with the command that fetches the history', () => {
++  const asked = { pinned: PINNED, wantedMerges: 80, neededChecks: 100 };
++  // A full clone, whatever it holds, is judged by the check's own assertions.
++  assert.equal(tooShallowToAnswer({ ...asked, shallow: false, merges: 1, checked: 0 }), null);
++  assert.equal(tooShallowToAnswer({ ...asked, shallow: false, merges: 80, checked: 240 }), null);
++  // A shallow clone deep enough to answer is judged the same way.
++  assert.equal(tooShallowToAnswer({ ...asked, shallow: true, merges: 80, checked: 100 }), null);
++  // Only a literal true is shallow: an unreadable answer from git is not taken as one.
++  assert.equal(tooShallowToAnswer({ ...asked, shallow: undefined, merges: 1, checked: 0 }), null);
++  assert.equal(tooShallowToAnswer({ ...asked, shallow: 'true', merges: 1, checked: 0 }), null);
++  // Too few merges, or the merges but too few changed tests among them (parents cut off at the boundary).
++  const few = tooShallowToAnswer({ ...asked, shallow: true, merges: 1, checked: 0 });
++  assert.match(few, /^THIS CLONE IS TOO SHALLOW TO ANSWER\. Nothing is known to be wrong with the code\.\n/);
++  assert.match(few, /reads the 80 merges before 33782fbd and needs 100 changed tests among them;\nthis shallow clone holds 1 of those merges and gave 0 changed tests\./);
++  assert.ok(few.includes(`\n  ${HISTORY_FETCH}\n`), 'the command is on a line of its own');
++  assert.equal(HISTORY_FETCH, 'git fetch --unshallow origin');
++  assert.match(few, /this check has not run here/);
++  assert.doesNotMatch(few, /33782fbd13e634fb/, 'the short name of the commit is enough');
++  const cut = tooShallowToAnswer({ ...asked, shallow: true, merges: 80, checked: 99 });
++  assert.match(cut, /holds 80 of those merges and gave 99 changed tests\./);
++  assert.match(tooShallowToAnswer({ ...asked, shallow: true, merges: 79, checked: 1 }), /gave 1 changed test\./);
++
++  // The history check asks this before its own assertions, and fails with it: it is never a skip.
++  const source = readFileSync(fileURLToPath(import.meta.url), 'utf8');
++  const check = source.slice(source.indexOf("test('over past pull requests,"), source.indexOf("test('a clone too shallow to answer"));
++  assert.match(check, /const shallow = git\(\['rev-parse', '--is-shallow-repository'\]\)\[0\] === 'true';/);
++  assert.match(check, /if \(cannotAnswer\) assert\.fail\(cannotAnswer\);\n\s+assert\.ok\(checked >= NEEDED_CHECKS,/);
++  assert.match(check, /merges: merges\.length, wantedMerges: WANTED_MERGES, checked, neededChecks: NEEDED_CHECKS/);
++  assert.doesNotMatch(check, /cannotAnswer\)\s*(return|t\.skip|context\.skip)/);
++  // The one skip the check has is the one it had: a clone without the pinned commit at all (CI's one-commit checkout).
++  assert.equal(check.split('skip').length - 1, 1);
++  assert.match(check, /\{ skip: spawnSync\('git', \['cat-file', '-e', `\$\{PINNED\}\^\{commit\}`\], \{ cwd: repo \}\)\.status === 0 \? false : 'the pinned commit is not in this clone \(shallow checkout\)' \}/);
++});
