@@ -2,6 +2,26 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 23 December 2026, 13:10 UTC: `DEMO-ONE-SKIP`, a seventeenth, a test only
+
+**The lanes lead, 12:51 UTC, in full on the point:** "Two audits now say TAKE on your sixteen for preview 58fc4d254 (demo school audit: all sixteen; student-polish audit, as second reader: DEMO-WRITTEN-WEEK fdb9aaf0). One gap the second reader found and does not hold the patch for: no test would notice the skip growing wider; it tried three wider skips and all stayed green. Close it WITHOUT changing any audited hash: one test-only patch on top (a seventeenth), asserting that exactly one student and one week are skipped and every other student still gets server-made sessions; it must go red on each of a wider skip by student, by week, and by class."
+
+sha256 `a585d3c108029192c7d049a2a1f3aae835fc4e53573e1819416bed6dfc01a53d`, last, on `b9cef88c9c5c`; tree on `58fc4d254`: `209f5e7db9262682b29b013a86c65790912f3418`. One file, `demoSchoolPath.test.mjs`; it only adds. No audited hash changes. `ledger:switches`: exit 0.
+
+- **The plan:** the same rosters are planned twice, once under made-up names and classes that no rule can know. The two must agree but for four: Quinn Tran's one week, and this week for the three a visitor plays.
+- **The school as made:** every student with a session planned by now has one the server made in that week, but Quinn's one week.
+
+| The skip made wider | Red |
+| --- | --- |
+| One more student; every student 91001x | test 7 |
+| Quinn's last week too; everyone last week | tests 7 and 8 |
+| Everyone this week | tests 2, 5 and 7 |
+| Quinn's whole class; another class last week | test 7 |
+| The same made where the sessions are done, not in the plan: a class; one student | test 8 |
+| No skip for Quinn at all | tests 6, 7 and 8 |
+
+8 of 8 pass on the real tree. `DEMO-PRACTICE-TESTS` (`5c1a6ec13879`, not delivered) applies after it with no change, and then ends at `bf0878acdc003b6bca63846914fba6e5023dd766`.
+
 ## 23 December 2026, 12:15 UTC: the last of the sixteen is now `DEMO-WRITTEN-WEEK`. FINAL
 
 **The lanes lead's ruling, 12:05 UTC, in full:** "keep 67.33. The hand-written week and its picture are the integrator's on the preview; our patches go on top of its files and do not undo them or put one of its pictures out of date. Take the audit's approach (the server skips that one student; the preview's two sessions stay), cut it as your own last patch in place of DEMO-GIVEN-WEEK 31de0ac81489 (withdrawn), keep the stricter demoEveryScreen edit, and say in the note plainly that this one student's sessions are written by the preview, not by the server's functions."

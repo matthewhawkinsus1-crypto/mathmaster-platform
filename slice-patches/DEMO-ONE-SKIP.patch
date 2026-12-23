@@ -1,0 +1,46 @@
+diff --git a/tests/platform/demoSchoolPath.test.mjs b/tests/platform/demoSchoolPath.test.mjs
+index 83c7d9a47709c707571a70bdd878caff292c2ce2..fbce53b0640317d4ab7abaade1160cb806043b1f 100644
+--- a/tests/platform/demoSchoolPath.test.mjs
++++ b/tests/platform/demoSchoolPath.test.mjs
+@@ -68,3 +68,41 @@ test('the student whose week is written out has that week and nothing else in it
+   const week = Object.entries(school).filter(([path, session]) => path.startsWith('pathSessions/') && session.studentId === '910013' && session.weekKey === THIS_WEEK).map(([path]) => path);
+   assert.deepEqual(week.sort(), WRITTEN_OUT);
+ });
++
++/*
++ * WHO THE SERVER LEAVES OUT. A skip that grows wider empties a visitor's screen without a word. So the same rosters are
++ * planned twice, once under made-up names and classes that no rule can know, and only the four named here may differ.
++ */
++const rosterOf = (classId) => Object.entries(school).filter(([path, student]) => /^grades\/[^/]+$/.test(path) && student.classId === classId).map(([path, student]) => ({ ...student, id: path.split('/')[1] }));
++const planned = ({ classIds, studentsOf }) => {
++  const monday = Date.parse('2026-12-14T06:00:00Z');
++  const counts = {};
++  pathSteps({ classIds, studentsOf, monday, now: monday + 6 * 86_400_000 }).forEach(({ when, path }) => {
++    const key = `${path.student.id} ${when < monday ? 'last' : 'this'}`;
++    counts[key] = (counts[key] || 0) + 1;
++  });
++  return counts;
++};
++
++test('the server leaves out one student\'s week and the three a visitor plays, and nobody else: not a class, not another week', () => {
++  const real = planned({ classIds: CLASSES, studentsOf: rosterOf });
++  const unknown = planned({ classIds: CLASSES.map((id) => `unknown ${id}`), studentsOf: (id) => rosterOf(id.replace('unknown ', '')).map((student) => ({ id: `unknown ${student.id}` })) });
++  const withoutSkips = Object.fromEntries(Object.entries(unknown).map(([key, count]) => [key.replace('unknown ', ''), count]));
++  ['910013', '910029', '910014', '910002'].forEach((id) => { delete withoutSkips[`${id} this`]; });
++  assert.deepEqual(real, withoutSkips);
++  // And the plan itself gives most of every class a week: one place in twelve has none last week, three in twelve this week.
++  CLASSES.forEach((classId) => {
++    const roster = rosterOf(classId);
++    const none = (week) => roster.filter(({ id }) => !unknown[`unknown ${id} ${week}`]).length;
++    assert.ok(none('last') <= Math.ceil(roster.length / 12), `${classId}: ${none('last')} of ${roster.length} with nothing last week`);
++    assert.ok(none('this') <= 3 * Math.ceil(roster.length / 12), `${classId}: ${none('this')} of ${roster.length} with nothing this week`);
++  });
++});
++
++test('every student with a session planned by now has one the server made, but the one whose week is written out', () => {
++  const steps = pathSteps({ classIds: CLASSES, studentsOf: rosterOf, monday: Date.parse('2026-12-14T06:00:00Z'), now: NOW });
++  const expected = new Set(steps.map(({ when, path }) => `${path.student.id} ${when < Date.parse('2026-12-14T06:00:00Z') ? LAST_WEEK : THIS_WEEK}`));
++  const made = new Set(sessions.map(({ studentId, weekKey }) => `${studentId} ${weekKey}`));
++  assert.deepEqual([...expected].filter((key) => !made.has(key)), []);
++  assert.ok(made.has(`910013 ${LAST_WEEK}`) && !made.has(`910013 ${THIS_WEEK}`));
++});
