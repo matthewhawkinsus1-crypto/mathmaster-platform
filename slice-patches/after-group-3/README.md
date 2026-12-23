@@ -63,6 +63,21 @@ Group 1 made the student's name in the gradebook a row header. `recoveryHoldJour
 | T1 and T3 on main `06dfdc163`, which has no row header | 51 checks pass |
 | DOL column drawn from another section, on purpose | all four checks fail |
 
+## For the finished merge of #928: `preflightSteps.js` needs both halves
+
+#944, on main since `0d0883f23`, and group 1 each gave `blocker` in `src/components/teacher/preflightSteps.js` a third argument: #944's is the check (`rule`), group 1's is the box (`field`). One side alone loses the other. The join, worked out by audit nine: `blocker(stepId, message, rule = null, field = null)`, with
+
+| Blocker | `rule` | `field` |
+|---|---|---|
+| title | `title` | `title` |
+| due date | `dueDate` | `dueAt` |
+| final late due date | `lateDate` | `lateDueAt` |
+| release time | `releaseDate` | `releaseAt` |
+
+**The title line does not stop in git, and still needs its fourth argument.** #944's other rules (`honorsDepth`, `dolWindow`) stay. The file's switch-ledger records need new keys. Two tests must pass: case F15b of `accessibilityFixes.mjs` (group 1's half) and `setupReviewStandingBlockers` (#944's half).
+
+The merge is cut once #901, #925 and #926 are on main.
+
 ## 2a-2. `A11Y-GROUP-1-PLAIN-WALK-ON-926.patch`: goes into the finished merge of #928 on #926
 
 sha256 `2799cb7457830dcb78b2bdf1a80b3b7d671cb8d2ba0f28f75503dff04869f324`, 2,533 bytes, on 2 with 2a; tree `c181d17d2ffa9ccba2fc5a42f63b7a35739509a1`. A test only. It is not for #928 as it stands: `plainDistrictWalk.mjs` comes with #926.
