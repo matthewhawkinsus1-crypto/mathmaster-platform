@@ -278,6 +278,15 @@ Added 2026-12-23 00:25 UTC. Main `870b3d78159b` with #901 and the class bar form
 
 **Not covered.** Forms whose server function the harness does not have: "Message a family", "Save as my default", "Create code", Google Classroom, and starting a Live Challenge.
 
+## Two rows from the coordinator's first hour
+
+Claimed at the lead's request, 23 December. Main `870b3d78159b`, the teacher harness behind the block-and-log rig: every request stayed on this machine.
+
+| # | Severity | Evidence | What appeared | Why it matters | Cure |
+|---|---|---|---|---|---|
+| 59 | SERIOUS (their rank 7) | SHOWN, both views, 1440 and 1024. S53 | The lesson's panel opened from Assignments: "0 working now", "8 not signed in". Opened from Home at the same time: 3 working, 4 not signed in. App reads presence only on Home and Classes (`useTeacherPresence.js:28`); the panel was handed nothing. By reading, it is the same from the Gradebook. | Untrue, about children in the room. | **Cut: `slice-patches/assignment-panel-presence.patch`** (S54, S55) |
+| 60 | SERIOUS (their rank 6) | SHOWN by their picture; seen here on "Open Linear Functions — Review in Assignments" | In the Library, pressing a lesson's title opens the Assignments list. The lesson does not open. | They wanted to read the mathematics and lost the lesson. | **Not cut; held.** In `AssignmentLibraryBase.jsx:400`, the title calls a new `onOpenAssignment(assignment.id)` and its label becomes "Open …"; in `TeacherWorkspace.jsx:1220`, pass `onOpenAssignment={(id) => startTeacherPreview(id)}`, what "View as Student" calls. The rest of the row can go on opening the list. To check when cutting: that leaving the preview comes back to the Library, and a lesson that was never assigned. |
+
 ## For the Recovery build lane
 
 Added 2026-12-22 18:10 UTC, at the lead's request: findings 27, 28, 29 and 30. Seen on main `d542afea7`; every line below was checked again on `origin/main` on 22 December. The owner's yes to turning in saved Recovery answers is Q196, as told by the lead. I have not seen its exact words, so take the rule from the lead and not from here.
@@ -536,6 +545,16 @@ Each is cut from main `870b3d78159b`, touches its own product file, and any of t
 - **P39 is 19, not 17.** Both are the same change. 19 is by content, with the fingerprint in each file name held still, and is the same on all three first loads. With the fingerprints left in, it reads 16, -2 and 5: noise from the new names.
 - Every new test is red on main. Mutations red: P36 six, P39 one, P41 one, P42 four. All four were seen working together on the emulators at 1440 and 1024. Ledger 0 on each and on the four together.
 - **Running** (P36 alone: all but shard 4 are 0): the full set (journeys, lint, builds, budget, four shards) on P36 alone and on all four together; lint, builds and budget on each of the others.
+
+### `slice-patches/assignment-panel-presence.patch` (finding 59), a fix, box d
+
+- sha256 `ade47324092d0ea9ec5a91f1d2f82feb70c80e773b19a8627511073924b7356d`. Tree on main `870b3d78159b`: `b5bb44ecf7502a3b77b028394c5a02cbe1422f30`. Two product files: `AssignmentHub.jsx` and a new `src/platform/teacher/useClassPresence.js`.
+- The panel listens for the class it shows, and only while it is open. The counts are the same from any screen, and are not drawn until every student's record has answered.
+- **Reads:** one for each student of that class when the panel opens, then one for each heartbeat, every 20 seconds for a student at work. For 30 students with 22 at work: 30, then about 66 a minute until it closes. Nothing for a closed lesson. From Home nothing is added, by the Firestore library's design (not measured).
+- First load, by content: 0 bytes. The first cut added 58, by sharing a helper that is in the first load, and flashed "0 working" on opening; both are gone.
+- `assignmentPanelPresence.test.mjs` mounts the panel. Red on main; seven mutations red.
+- **Order:** #908 edits the same panel. The product code applies over it; the record `docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json` is in both, so keep all rows, sorted by key. No clash with #926, or with this lane's other patches.
+- Ledger 0. **Lint, builds, budget, journeys and the four shards are queued.**
 
 ## Tests-only patch
 
