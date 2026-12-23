@@ -402,6 +402,22 @@ failures is the matching signature and a measured margin of about half a second.
 **For the owner to know, not changed:** if real Firestore has the same race, a student in that
 position waits about 7.5 seconds for their final place, by the repair the product already has.
 
+## 9. Night job 2: the keyboard sweep's "cannotClose" on #922 (23 December 2026)
+
+**Cause: the sweep's timing; main has it.** The sweep looks once, 450 ms after opening a panel,
+and presses Escape where focus then is. The Calculator takes focus a frame after it opens and
+closes on Escape while focus is in it. On a slow runner the look came first, Escape went to the
+launcher and the gate said "cannotClose". Delaying the page's frames by 700 ms gives #922's
+failure exactly on main; the unchanged driver did not fail here in 10 runs.
+
+**Fix:** `slice-patches/keyboard-sweep-waits-for-panel-focus.patch`, on main `e9327740c`, the
+driver only. Where a dialog or floating panel is open and focus is still on its trigger, wait
+for focus to move, up to 5 s. A panel that never takes focus still fails. Shard 3 of 3 passes
+with it, 19 of 19.
+
+**Not found:** the 18 scenes another lane saw not opening; every scene opened here. The job's
+uploaded report could not be read (its host is not allowed from this session).
+
 ## Where each patch stands (23 December 2026, 01:27 UTC): six taken, one held
 
 | Patch (`slice-patches/`) | sha256 | Audit |
@@ -414,6 +430,7 @@ position waits about 7.5 seconds for their final place, by the repair the produc
 | `question-clock-counts-in-full.patch` (second cut) | `a8a33341…` | audit eleven: NOT YET (no fault found in the code; held because nobody has shown a student can reach the fault on a production build) |
 | `platform-tests-full-history.patch` | `dda6c5aa…` | audit four: take; owner's yes given (Q255) |
 | `launch-finish-waits-for-standings.patch` | `6b50ea39…` | at audit four |
+| `keyboard-sweep-waits-for-panel-focus.patch` | `dffcaed6…` | at audit four |
 
 Nothing is on main. Each reaches main only as a pull request the integrator opens on the owner's
 yes; the queue patch changes a workflow, and the counts patch needs a Functions deploy to count.

@@ -1,0 +1,206 @@
+diff --git a/tests/browser/keyboardSweep.mjs b/tests/browser/keyboardSweep.mjs
+index 6bc11483b..164b114bf 100644
+--- a/tests/browser/keyboardSweep.mjs
++++ b/tests/browser/keyboardSweep.mjs
+@@ -94,6 +94,7 @@ import path from 'node:path';
+ import { gateLines, gateVerdict } from './support/keyboardSweepGate.mjs';
+ import { collectTargetBoxes, smallTargetsOf } from './support/targetSize.mjs';
+ import { itemsOfShard, parseShard } from './support/sceneShards.mjs';
++import { popupAwaitsFocus, waitForFocusToLeaveTrigger } from './support/popupFocusWait.mjs';
+ import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+@@ -735,7 +736,7 @@ const popupProbe = async (page, stops) => {
+     await page.evaluate((id) => window.__kb.byId(id).focus(), stop.id);
+     await page.keyboard.press('Enter');
+     await wait(page, 450);
+-    const opened = await page.evaluate((id) => {
++    const readOpened = () => page.evaluate((id) => {
+       const el = window.__kb.byId(id);
+       const act = window.__kb.active();
+       return {
+@@ -743,8 +744,10 @@ const popupProbe = async (page, stops) => {
+         expanded: el ? el.getAttribute('aria-expanded') : 'gone',
+         activeInDialog: Boolean(act && act.closest && act.closest('[role="dialog"], [aria-modal="true"], dialog')),
+         active: window.__kb.describe(act),
++        focusOnTrigger: Boolean(el && act && (act === el || el.contains(act))),
+       };
+     }, stop.id);
++    let opened = await readOpened();
+     const newSurfaces = opened.surfaces.filter((s) => !before.surfaces.includes(s));
+     const expandedNow = before.expanded === 'false' && opened.expanded === 'true';
+     const didOpen = newSurfaces.length > 0 || expandedNow;
+@@ -754,7 +757,16 @@ const popupProbe = async (page, stops) => {
+     const floating = expandedNow && !newSurfaces.length ? await page.evaluate(() => [...document.querySelectorAll('body *')]
+       .some((el) => !el.hasAttribute('data-kb-fixed') && getComputedStyle(el).position === 'fixed' && window.__kb.visible(el))) : false;
+     const kind = newSurfaces.some((s) => /dialog/.test(s)) ? 'dialog' : newSurfaces.length ? 'popover' : floating ? 'floating-panel' : 'disclosure';
+-    const entry = { id: stop.id, name: stop.name || stop.text, tag: stop.tag, opened: didOpen, kind, newSurfaces, dialogInfo, expandedNow, focusMovedIntoDialog: opened.activeInDialog };
++    // A panel takes focus a frame or more after it opens, and Escape is judged
++    // from where focus is: wait for focus to leave the trigger, up to a limit
++    // (support/popupFocusWait.mjs). What was opened is what the first look found.
++    let focusWait = null;
++    if (popupAwaitsFocus({ opened: didOpen, kind, focusOnTrigger: opened.focusOnTrigger })) {
++      const waited = await waitForFocusToLeaveTrigger({ read: readOpened, sleep: (ms) => wait(page, ms) });
++      opened = waited.reading;
++      focusWait = { waitedMs: waited.waitedMs, moved: waited.moved };
++    }
++    const entry = { id: stop.id, name: stop.name || stop.text, tag: stop.tag, opened: didOpen, kind, newSurfaces, dialogInfo, expandedNow, focusMovedIntoDialog: opened.activeInDialog, ...(focusWait ? { focusWait } : {}) };
+     if (!didOpen) { results.push(entry); continue; }
+     let dialogTabbing = null;
+     if (newSurfaces.some((s) => /dialog/.test(s))) {
+diff --git a/tests/browser/support/popupFocusWait.mjs b/tests/browser/support/popupFocusWait.mjs
+new file mode 100644
+index 000000000..a287c825b
+--- /dev/null
++++ b/tests/browser/support/popupFocusWait.mjs
+@@ -0,0 +1,50 @@
++/*
++ * THE KEYBOARD SWEEP WAITS FOR A PANEL TO TAKE FOCUS BEFORE IT PRESSES ESCAPE.
++ *
++ * The sweep (tests/browser/keyboardSweep.mjs, popupProbe) opens each dialog and
++ * floating panel with Enter and then asks whether Escape closes it. A panel
++ * takes focus a frame or more after it opens: the Calculator focuses its field
++ * in a requestAnimationFrame (CalculatorPanel.jsx), and closes on Escape while
++ * focus is in it. The sweep used to look once, 450 ms after Enter. On a slow
++ * runner focus was still on the button that opened the panel, so Escape went
++ * to that button, the panel stayed open and the gate reported "cannotClose":
++ * literal:typed, once, on #922 (22 December 2026), a pull request that touched
++ * none of it, passing when run again.
++ *
++ * Measured here on main e9327740c: focus reached the Calculator's field 57 to
++ * 79 ms after Enter on an idle machine, 417 and 619 ms with the CPU slowed 20
++ * times (the Scratchpad: up to 1,124 ms). Looking before it arrived gives the
++ * failure from #922 exactly.
++ *
++ * So where a dialog or floating panel has opened and focus is still on its
++ * trigger, the sweep waits for focus to leave the trigger. It is a condition
++ * with a limit, not a longer pause: it ends the moment focus moves, and a
++ * panel that never takes focus is then judged exactly as before, with Escape
++ * pressed where focus is. A plain disclosure keeps focus on its trigger by
++ * design and is not waited for.
++ */
++
++export const POPUP_FOCUS_LIMIT_MS = 5_000;
++export const POPUP_FOCUS_POLL_MS = 25;
++
++/** Whether the sweep should wait for focus: something that Escape must close has opened, and focus has not left its trigger. */
++export const popupAwaitsFocus = ({ opened, kind, focusOnTrigger }) => opened === true && kind !== 'disclosure' && focusOnTrigger === true;
++
++/**
++ * Read `read()` until `focusOnTrigger` is false or the limit passes.
++ * Returns the last reading, how long it waited, and whether focus moved.
++ */
++export const waitForFocusToLeaveTrigger = async ({
++  read, sleep, now = Date.now, limitMs = POPUP_FOCUS_LIMIT_MS, pollMs = POPUP_FOCUS_POLL_MS,
++}) => {
++  const startedAt = now();
++  for (;;) {
++    // eslint-disable-next-line no-await-in-loop
++    const reading = await read();
++    const waitedMs = now() - startedAt;
++    if (reading.focusOnTrigger !== true) return { reading, waitedMs, moved: true };
++    if (waitedMs >= limitMs) return { reading, waitedMs, moved: false };
++    // eslint-disable-next-line no-await-in-loop
++    await sleep(pollMs);
++  }
++};
+diff --git a/tests/platform/keyboardSweepPopupFocusWait.test.mjs b/tests/platform/keyboardSweepPopupFocusWait.test.mjs
+new file mode 100644
+index 000000000..38b563a76
+--- /dev/null
++++ b/tests/platform/keyboardSweepPopupFocusWait.test.mjs
+@@ -0,0 +1,94 @@
++// THE KEYBOARD SWEEP WAITS FOR A PANEL TO TAKE FOCUS BEFORE IT PRESSES ESCAPE.
++//
++// The sweep looked once, 450 ms after opening a panel, and pressed Escape where
++// focus then was. The Calculator takes focus a frame after it opens and closes
++// on Escape while focus is in it, so on a slow runner Escape went to the button
++// that opened it and the gate reported "cannotClose" for a panel that closes:
++// literal:typed on #922 (22 December 2026). tests/browser/support/
++// popupFocusWait.mjs has the measurement. Here: when the sweep waits, the wait
++// itself with the clock held, and that the sweep's probe uses both.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import {
++  POPUP_FOCUS_LIMIT_MS, POPUP_FOCUS_POLL_MS, popupAwaitsFocus, waitForFocusToLeaveTrigger,
++} from '../browser/support/popupFocusWait.mjs';
++
++test('the sweep waits only where Escape must close what opened and focus is still on the trigger', () => {
++  assert.equal(popupAwaitsFocus({ opened: true, kind: 'floating-panel', focusOnTrigger: true }), true);
++  assert.equal(popupAwaitsFocus({ opened: true, kind: 'dialog', focusOnTrigger: true }), true);
++  assert.equal(popupAwaitsFocus({ opened: true, kind: 'popover', focusOnTrigger: true }), true);
++  // A plain disclosure keeps focus on its trigger by design: waiting would cost the limit every time.
++  assert.equal(popupAwaitsFocus({ opened: true, kind: 'disclosure', focusOnTrigger: true }), false);
++  // Focus already moved, or nothing opened: nothing to wait for.
++  assert.equal(popupAwaitsFocus({ opened: true, kind: 'floating-panel', focusOnTrigger: false }), false);
++  assert.equal(popupAwaitsFocus({ opened: false, kind: 'floating-panel', focusOnTrigger: true }), false);
++});
++
++// Focus leaves the trigger at `movesAtMs`; the clock moves only when the wait sleeps.
++const heldClock = (movesAtMs) => {
++  let nowMs = 1_000;
++  const startedAt = nowMs;
++  const slept = [];
++  let reads = 0;
++  return {
++    read: async () => { reads += 1; return { focusOnTrigger: nowMs - startedAt < movesAtMs, readAtMs: nowMs - startedAt }; },
++    sleep: async (ms) => { assert.ok(slept.length < 1_000, 'the wait went on past its limit'); slept.push(ms); nowMs += ms; },
++    now: () => nowMs,
++    slept,
++    reads: () => reads,
++  };
++};
++
++test('the wait ends the moment focus has moved, with the reading taken then', async () => {
++  const clock = heldClock(260);
++  const waited = await waitForFocusToLeaveTrigger({ read: clock.read, sleep: clock.sleep, now: clock.now });
++  assert.deepEqual(waited, { reading: { focusOnTrigger: false, readAtMs: 275 }, waitedMs: 275, moved: true });
++  assert.equal(clock.slept.length, 11);
++  assert.ok(clock.slept.every((ms) => ms === POPUP_FOCUS_POLL_MS));
++});
++
++test('focus that has already moved costs one reading and no sleep', async () => {
++  const clock = heldClock(0);
++  const waited = await waitForFocusToLeaveTrigger({ read: clock.read, sleep: clock.sleep, now: clock.now });
++  assert.equal(waited.moved, true);
++  assert.equal(waited.waitedMs, 0);
++  assert.equal(clock.reads(), 1);
++  assert.deepEqual(clock.slept, []);
++});
++
++test('focus that never moves stops the wait at its limit, and says so', async () => {
++  const clock = heldClock(Infinity);
++  const waited = await waitForFocusToLeaveTrigger({ read: clock.read, sleep: clock.sleep, now: clock.now });
++  assert.equal(waited.moved, false, 'the panel is then judged with Escape where focus is, as before');
++  assert.equal(waited.waitedMs, POPUP_FOCUS_LIMIT_MS);
++  assert.equal(waited.reading.focusOnTrigger, true);
++  assert.equal(clock.slept.length, POPUP_FOCUS_LIMIT_MS / POPUP_FOCUS_POLL_MS);
++});
++
++test('the limit is five seconds and the poll 25 ms', () => {
++  assert.equal(POPUP_FOCUS_LIMIT_MS, 5_000);
++  assert.equal(POPUP_FOCUS_POLL_MS, 25);
++});
++
++test("the sweep's popup probe reads where focus is, waits by the rule, and still presses Escape and judges it", () => {
++  const driver = readFileSync(new URL('../browser/keyboardSweep.mjs', import.meta.url), 'utf8');
++  assert.match(driver, /^import \{ popupAwaitsFocus, waitForFocusToLeaveTrigger \} from '\.\/support\/popupFocusWait\.mjs';$/m);
++  const probe = driver.slice(driver.indexOf('const popupProbe = async (page, stops) => {'), driver.indexOf('\n};\n', driver.indexOf('const popupProbe = async (page, stops) => {')));
++  // The reading says whether focus is still on the trigger.
++  assert.match(probe, /focusOnTrigger: Boolean\(el && act && \(act === el \|\| el\.contains\(act\)\)\),/);
++  // The first look is where it was: 450 ms after Enter.
++  assert.match(probe, /await page\.keyboard\.press\('Enter'\);\n\s*await wait\(page, 450\);\n\s*const readOpened = \(\) => page\.evaluate\(/);
++  // The wait: by the rule, on the probe's own reading, once the kind is known and before the entry is made.
++  const kindAt = probe.indexOf("const kind = newSurfaces.some((s) => /dialog/.test(s)) ? 'dialog'");
++  const waitAt = probe.indexOf('if (popupAwaitsFocus({ opened: didOpen, kind, focusOnTrigger: opened.focusOnTrigger })) {');
++  const entryAt = probe.indexOf('const entry = { id: stop.id,');
++  const escapeAt = probe.lastIndexOf("await page.keyboard.press('Escape');");
++  assert.ok(kindAt > 0 && waitAt > kindAt && entryAt > waitAt && escapeAt > entryAt, 'kind, then the wait, then the entry, then Escape');
++  assert.match(probe.slice(waitAt, entryAt), /const waited = await waitForFocusToLeaveTrigger\(\{ read: readOpened, sleep: \(ms\) => wait\(page, ms\) \}\);\n\s*opened = waited\.reading;\n\s*focusWait = \{ waitedMs: waited\.waitedMs, moved: waited\.moved \};/);
++  // The report keeps how long it waited and whether focus moved.
++  assert.match(probe, /\.\.\.\(focusWait \? \{ focusWait \} : \{\}\) \};/);
++  // What is judged is unchanged: Escape, then whether what opened is still open.
++  assert.match(probe, /const closedByEscape = newSurfaces\.every\(\(s\) => !after\.surfaces\.includes\(s\)\) && !\(expandedNow && after\.expanded === 'true'\);/);
++  assert.match(driver, /escapeFailures: \(entry\.popups \|\| \[\]\)\.filter\(\(p\) => p\.opened && p\.escapeExpected && p\.closedByEscape === false\),/);
++});
