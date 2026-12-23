@@ -81,13 +81,20 @@ Main moved with eight merges. **What ran on `2e9ff54b9927`, below, is evidence f
 | Patch | sha256 | Tree | Why |
 | --- | --- | --- | --- |
 | ASSIGNMENT-MENU-FITS | `8303e9a1fd556bb57e3767959406df9f04d290b16229cd1a1fa0be412325926f` | `4c878ea55ced` | #922 took the letter L for its own journey in `journeys.mjs`; this one is M now. The product is the same |
-| REVIEW-ASKS-FIRST | `82de1151c60949fef1b57b2a009d84cfda3815805aa41d923c2a198cc2f7cdd3` | `76e8280ab665` | the ledger record only |
+| REVIEW-ASKS-FIRST | `e34352b38b5278dcb1efbb85b4766d9ecc132c916f5c3e3c424eb6d6bf0c6007` | `6ba7eabf62dd` | the ledger record; and one line in `accessibilityNamedControls.test.mjs`, by audit two: the pictures panel draws its heading at the level it is given. A panel that ignores it: red with the line, green without. (`82de1151c609`, the cut before the line, is withdrawn) |
 | REVIEW-TITLE-ONCE | `a7e0900e8d42db0bfef954e4ee337e8d3f9692e893ff1734d071b1b1de7dfc7c` | `6f874aee36da` | the ledger record only |
 | EXIT-TICKET-TIMING-ENDS | `ec991bd71a0746d029ed3517098756ed819909054ed446582718e09fd6180ded` | `efa091c98108` | the ledger record only |
 | EXIT-TICKET-BACK-UNTIMED | `6b1f5f8e345fbd8c9a7c7f9c155fa010bfb70989a5fe42853e5f95d594f925fe` | `e35e0f26dc97` | on TIMING-ENDS; the ledger record only |
 | HELD-LIBRARY-OPENS-ITS-LESSON | `9b1d4eb99148c2e2ba7dace54e91912aa77a3173330e46102b401e5ea5719d02` | `978200b01e06` | **code:** #922 shows a Library lesson beside a class's list while it is assigned; this one shows it when it is opened. It now builds on #922's list, and a new test holds that one lesson, opened and then assigned, is drawn once. It needs its audit on this cut |
 
 All twenty-one joined: tree `846ba554852c`; the fifteen alone: `e4ab81907ae3`. No product or test file conflicts; the ledger records that meet need every entry kept.
+
+**Two pairs need one ledger file more if both go into ONE pull request.** The second patch of each rewrites lines the first recorded, so `npm run ledger:switches`, as CI runs it, exits 1 on the two together and 0 when they are merged one after the other. For one pull request, add the join last (records only, no code). With it, the check and `switchLedger.test.mjs` both exit 0:
+
+| Pair | Join | sha256 | Tree after |
+| --- | --- | --- | --- |
+| PASTED-QUESTION-KEEPS-ITS-SECTION, REPAIR-IMPORT-KEEPS-SECTION | `LEDGER-REPAIR-PAIR-TOGETHER` | `38e5595f2b3b4ca5050aa96aa028fe13e8edbbd48a363ef51e43f717e92fbe03` | `af524753d068` |
+| EXIT-TICKET-TIMING-ENDS, EXIT-TICKET-BACK-UNTIMED | `LEDGER-EXIT-TICKET-PAIR-TOGETHER` | `645afa01a87cfd2d814b6dad4d5015ff3883b8b88e8c784f04e9980a318f8396` | `3115bc57a438` |
 
 **#922 does nothing that one of these does.** It is about the "Assign to class" button; HELD-LIBRARY-OPENS-ITS-LESSON is about pressing a lesson's title. Before #922, both ended in a list without the lesson.
 

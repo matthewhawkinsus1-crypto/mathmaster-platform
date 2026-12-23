@@ -1,0 +1,33 @@
+From cb3fdb8893a2995d4366f887b02459cfaa990c18 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 11:35:37 +0000
+Subject: [PATCH] Switch ledger: the records of two stacked patches, for one
+ pull request
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../src/app/teacher/workspaceAssignmentActions.js.json      | 6 ++----
+ 1 file changed, 2 insertions(+), 4 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+index 8fdca079e..2f8732165 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+@@ -1,12 +1,10 @@
+ [
+ {"key":"11048a257b409336","at":"+858","box":"b","what":"CLASSWORK_NOTES (off as shipped): +      ...(globalThis.__CLASSWORK_NOTES__ && draft.classworkNotes ? { classworkNotes: classworkNotesSetting(draft.classworkNotes) } : {}),"},
+-{"key":"139cd9d9885b7e23","at":"+1212,6","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
+ {"key":"370270f7eb9faeab","at":"+37","box":"b","what":"CLASSWORK_NOTES (off as shipped): +import { classworkNotesSetting } from '../../platform/notes/classworkNotes.js';"},
++{"key":"4580bf216c707c73","at":"+1220,12","box":"a","what":"Taking out a lesson's last exit ticket turns its timing off, and putting one back says the timing is still off, for the owner's yes (notes/exit-ticket-timing-ends.md, notes/exit-ticket-back-untimed.md)"},
+ {"key":"48ac196d0b600ab3","at":"+1002,2","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
+ {"key":"523a6a8190df00ca","at":"+403","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && teacherReview.classworkNotes ? { classworkNotes: classworkNotesSetting(teacherReview.classwor"},
+-{"key":"6e49d08464f13e66","at":"+994,6","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
+-{"key":"7d2db684a2b7552a","at":"+1000,5","box":"a","what":"Saving a lesson that gets an exit ticket back while its timing is off tells the teacher that students can open it at any time, and where to turn the timing on"},
+-{"key":"9cb6994a96e1d9ab","at":"+1223,6","box":"a","what":"Saving a lesson that gets an exit ticket back while its timing is off tells the teacher that students can open it at any time, and where to turn the timing on"},
+ {"key":"beacd63ea3cab780","at":"+34","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
++{"key":"c0010adce268f184","at":"+997,11","box":"a","what":"Taking out a lesson's last exit ticket turns its timing off, and putting one back says the timing is still off, for the owner's yes (notes/exit-ticket-timing-ends.md, notes/exit-ticket-back-untimed.md)"},
+ {"key":"c621c5a195d4e878","at":"+52,6","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"}
+ ]
+-- 
+2.43.0
+
