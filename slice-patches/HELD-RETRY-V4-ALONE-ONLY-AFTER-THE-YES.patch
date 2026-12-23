@@ -18,7 +18,7 @@ index 000000000..15aeb7522
 +
 +Tests: `tests/platform/saveAttempt.test.mjs`, `tests/browser/secureSaveRetry.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
-index d3d9adc70..ed308a82d 100644
+index d3d9adc70..7007b518f 100644
 --- a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
 @@ -1,5 +1,19 @@
@@ -26,7 +26,6 @@ index d3d9adc70..ed308a82d 100644
 +{"key":"0b5f2bf585345fb7","at":"+1066","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 +{"key":"183e28ea489eae2f","at":"+188,3","box":"a","what":"the save line's words when a save failed; the owner said yes (retry-a-failed-save)"},
 +{"key":"2312a284f22f401d","at":"+1146","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"3ad1b436060557be","at":"+509,5","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 +{"key":"43b3300ba94caebe","at":"+879,8","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 +{"key":"46323e313d1779da","at":"+520,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 +{"key":"6c6053c8f03d7278","at":"+1050,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
@@ -34,6 +33,7 @@ index d3d9adc70..ed308a82d 100644
 +{"key":"991e61ed3ba7c5bf","at":"+552","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 +{"key":"9bf9623465abc875","at":"+17,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
  {"key":"a03b97e85eac966e","at":"+722","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
++{"key":"b9ff71d7218996cd","at":"+509,5","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 +{"key":"bc134960307dcd05","at":"+1059","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 +{"key":"bec13e2cc6627fda","at":"+523","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 +{"key":"c6802df01d20a9c1","at":"+574","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
