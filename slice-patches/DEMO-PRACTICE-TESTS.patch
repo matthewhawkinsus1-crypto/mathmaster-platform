@@ -20,7 +20,7 @@ index ab320750cdbd79ec5200a964765710ef5f7ae8ee..ac7e903312966e79577b08f1d570d76c
    'new analytics': PRODUCT, 'classic Analytics': PRODUCT, 'new students': PRODUCT, 'classic Students': PRODUCT,
    'new A student → Learning Profile': PRODUCT, 'new Mastery → Demand & Complexity': PRODUCT,
 diff --git a/tests/browser/teacherWorkflow/demoWork/build.mjs b/tests/browser/teacherWorkflow/demoWork/build.mjs
-index 8ff1eae06a89d2fa484730f6a5ef4d636081a834..4140cafac6c6c5266feea8abfb943a95a4e10585 100644
+index 5b77f34433cf4fdb024a6fd73d8b21514ebe0bd1..c8801588c85d0f3a304e7f9ed5068b8e954df389 100644
 --- a/tests/browser/teacherWorkflow/demoWork/build.mjs
 +++ b/tests/browser/teacherWorkflow/demoWork/build.mjs
 @@ -27,6 +27,7 @@ import { compileLesson } from '../demoSchoolLessons.js';
@@ -31,17 +31,25 @@ index 8ff1eae06a89d2fa484730f6a5ef4d636081a834..4140cafac6c6c5266feea8abfb943a95
  import { answerTo } from './answers.js';
  import { teacherSteps } from './classroom.js';
  import { EXAM_PRACTICE } from './examPractice.js';
-@@ -195,7 +196,8 @@ export const buildDemoWork = async ({ school, now, Timestamp }) => {
-   const given = {};
-   Object.keys(school).filter((path) => path.startsWith('pathSessions/')).forEach((path) => { const { studentId } = school[path]; given[studentId] = (given[studentId] || 0) + 1; delete school[path]; });
-   const path = pathSteps({ classIds: [DEMO_ALGEBRA2_CLASS, DEMO_ALGEBRA1_CLASS, HONORS_CLASS], studentsOf: (classId) => studentsOf(school, classId), monday, now, given });
--  const steps = [...answers, ...kept, ...goals, ...teacher, ...path].sort((left, right) => left.when - right.when);
+@@ -191,8 +192,17 @@ export const buildDemoWork = async ({ school, now, Timestamp }) => {
+   const teacher = teacherSteps({ now, studentsOf: (classId) => studentsOf(school, classId) }).map(({ when, ...does }) => ({ when, does }));
+   // Monday of this week, at midnight.
+   const monday = at(now - ((new Date(now).getDay() + 6) % 7) * DAY, '00:00');
++<<<<<<< ours
+   const path = pathSteps({ classIds: [DEMO_ALGEBRA2_CLASS, DEMO_ALGEBRA1_CLASS, HONORS_CLASS], studentsOf: (classId) => studentsOf(school, classId), monday, now });
+   const steps = [...answers, ...kept, ...goals, ...teacher, ...path].sort((left, right) => left.when - right.when);
++=======
++  // A week the page's own steps wrote keeps what was given; the sessions done in it are done again here, by the server.
++  const given = {};
++  Object.keys(school).filter((path) => path.startsWith('pathSessions/')).forEach((path) => { const { studentId } = school[path]; given[studentId] = (given[studentId] || 0) + 1; delete school[path]; });
++  const path = pathSteps({ classIds: [DEMO_ALGEBRA2_CLASS, DEMO_ALGEBRA1_CLASS, HONORS_CLASS], studentsOf: (classId) => studentsOf(school, classId), monday, now, given });
 +  const tests = practiceTestSteps({ students: studentsOf(school, DEMO_ALGEBRA2_CLASS).filter(({ id }) => !FREE.includes(id)), today: at(now, '00:00'), now });
 +  const steps = [...answers, ...kept, ...goals, ...teacher, ...path, ...tests].sort((left, right) => left.when - right.when);
++>>>>>>> theirs
  
    let sent = 0;
    let goalsSet = 0;
-@@ -241,6 +243,7 @@ export const buildDemoWork = async ({ school, now, Timestamp }) => {
+@@ -238,6 +248,7 @@ export const buildDemoWork = async ({ school, now, Timestamp }) => {
        /* eslint-disable no-await-in-loop */
        if (step.goal) await setGoal(step.when, step.goal);
        else if (step.path) pathSessions += (await workPathSession({ server, db: server.db, school, when: step.when, step: step.path, typed, chance: fraction })).sessions;

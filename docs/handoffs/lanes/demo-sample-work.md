@@ -29,7 +29,9 @@ Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 | `ledger:switches`, the sixteen as one | exit 0 |
 | Full platform suite, `tests/tools`, plain checks | running now |
 
-`DEMO-PRACTICE-TESTS` will be cut again after this patch; the copy on the branch is for the withdrawn one.
+**Confirmed.** The lanes lead, 12:06 UTC: "My ruling stands for reason 2 ... For reason 1, keep YOUR placement of the 'Waiting for your yes' line, where the preview has it". The audit, 12:06 UTC: "Your first fifteen on 58fc4d254 are good. I rebuilt every step and each tree matches your table, up to 0655eaf45b6a. HELD-DEMO-WORDS-ON-58fc4d254 adds and removes the same lines as the cut I took, and I agree HELD-DEMO-LAST-TWO needs no new cut. If your last patch is my CHANGE-7-QUINN.patch as it stands, laid on 0655eaf45b6a, the final tree is b9cef88c9c5c81d813f0b6578a91ca1a20057e31." It is.
+
+**`DEMO-PRACTICE-TESTS`, cut again after this patch, NOT YET DELIVERED:** sha256 `b18cbe70777937177630d915e40cc1f609ebc54e81dfae3d02a8ad2f7fc8a77d`, tree `df371326e8f0b8c77867741e5cb5b30f8f4dd09d`. The hash in the sections below is out of date. Its full suite and browser run follow the sixteen's.
 
 ## 23 December 2026, 12:00 UTC: SIXTEEN, on the preview's head `58fc4d254`
 
