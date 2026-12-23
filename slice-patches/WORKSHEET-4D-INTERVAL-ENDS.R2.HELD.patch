@@ -51,10 +51,10 @@ index 4dd2d46742771b23d1bd6b11956ce780968bd71e..f0a5664f2f0ce6f6df6dee681a46da34
  const choiceList = (list) => {
 diff --git a/tests/platform/worksheetPrintsIntervals.test.mjs b/tests/platform/worksheetPrintsIntervals.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..4f7b893f87b83e66c12bcba10246a4de2098eb8a
+index 0000000000000000000000000000000000000000..8695fa9413b49d47182f20f4c8cb4cbdf222cad7
 --- /dev/null
 +++ b/tests/platform/worksheetPrintsIntervals.test.mjs
-@@ -0,0 +1,45 @@
+@@ -0,0 +1,47 @@
 +/*
 + * AN INTERVAL PRINTS WITH BOTH ITS ENDS. "[0, ∞)" printed "0, ∞)" and
 + * "(−∞, 1]" printed "(−∞, 1])", so a domain question's right choice was no
@@ -89,6 +89,8 @@ index 0000000000000000000000000000000000000000..4f7b893f87b83e66c12bcba10246a4de
 +test('every form of interval prints as it is written: open, closed, half open, to infinity, with negatives, in a union', async () => {
 +  const forms = ['[)', '(]', '[]', '()'].flatMap(([open, close]) => [['0', '20'], ['−3', '5'], ['−7', '−2'], ['0', '∞'], ['−∞', '1'], ['−∞', '∞'], ['0.5', '2.75'], ['a', 'b']].map(([low, high]) => `${open}${low}, ${high}${close}`));
 +  const written = [...forms, ...forms.map((form) => `${form} ∪ (8, 9]`), ...forms.map((form) => `x ∈ ${form}`)];
++  // Inside a bracket of the sentence's own.
++  written.push('(domain: [0, ∞))', '([0, 3) ∪ (5, 8])', '(x ∈ (0, 5])');
 +  assert.deepEqual(await printed(written.map(math)), written.map(plain));
 +});
 +

@@ -4,7 +4,7 @@ Every patch here **waits for the owner's yes**.
 
 ## The stack from patch 6 on, re-cut 2026-12-23 (UTC)
 
-> **A new cut is being made, after the audit's second round.** Files named `.R4`, `WORKSHEET-P-PRINT-CODE-APART.R2` and `WORKSHEET-13-WRITING-LINES.R2` are not finished being checked: do not use them until the tables below name them. 5 to 13, 4B and 4C as named below are then withdrawn. 6, 4T, 4E and 4D stand as they are.
+> **A new cut is being made, after the audit's second round.** Files named `.R4`, `WORKSHEET-P-PRINT-CODE-APART.R2` and `WORKSHEET-13-WRITING-LINES.R2` are not finished being checked: do not use them until the tables below name them. 5 to 13, 4B and 4C as named below are then withdrawn. 6, 4T, 4E and 4D stand as named.
 
 **Use these files, in this order.** They stand on `main` `e9327740ce0d` with patches 1, 2, 2B, 3 and 4, whose files and hashes are further down and do not change. Every one waits for the owner's yes.
 
@@ -17,7 +17,7 @@ Every patch here **waits for the owner's yes**.
 | `WORKSHEET-6-FIRST-PDF.ON-4.patch` | The first PDF draws like the second. Same code and tests as the audited patch 6. | `main` `e9327740ce0d` with 1, 2, 2B, 3, 4 (tree `e5b92365d535c83f03139e3f0af56f0682db29d9`) | `918f1e35da2803aaaf0bbb683f85a53754b86f92` | `7543fcfa955cdfc043714f198321ebdc016d8eadb222bdd627c4b73edb7c4db4` |
 | `WORKSHEET-4T-DRAWN-PARTS.patch` | A test only, for the gap the audit named in patch 4. | 6 | `4dda47fca5d60ac427ce32bc46284825cc08c8a7` | `d7c0523f28e4bed92ec3a526dd2c0afda8cbfb9e34154255717f98c86e069ae6` |
 | `WORKSHEET-4E-INK-IN-EVERY-THEME.HELD.patch` | The title no longer prints near white in the dark theme; the "?" of x^? is raised. | 4T | `8790a1da8016cf7e5c619c455190cdc618933b5c` | `579e2fe4fea47ba33999834db81a7f91ff3c4280abdb0ece55bd9b8f048309ab` |
-| `WORKSHEET-4D-INTERVAL-ENDS.HELD.patch` | "[0, ∞)" prints with both its ends. Lands after that patch. | 4E with the student-screens lane's `INTERVAL-KEEPS-BOTH-ENDS` (`42d5776b…3228`), tree `63858827bd8fed41636ffd71d9406c50abd5ba09` | `ecf9223ddeed0108ad7bc473af74b33d1252d96e` | `e9ab59fceebf22622c9318398db350a7c19cdf0a6e27f9d26ea2178646424d3b` |
+| `WORKSHEET-4D-INTERVAL-ENDS.R2.HELD.patch` | "[0, ∞)" prints with both its ends. **Never before the interval patch**, and to be cut again if that one is. | 4E with the student-screens lane's `INTERVAL-KEEPS-BOTH-ENDS` (`d7e5a7de…67aa`), tree `7b977a591b758ff37d8986ef4c6cf9a5319b2fff` | `154f417d289aa9e0f9d45694e379f19521dc9a04` | `f629434960037fda1e2e830b5fb4c6e233d5e765df37f184653de1001432ee46` |
 
 4D may land before or after the second table. Its code goes on either way; two switch-ledger files (the lane's notes and the record for `assignmentWorksheetPdf.js`) must be cut again for whichever comes second.
 
