@@ -1426,7 +1426,7 @@ The patches on top of it apply unchanged (REPEATED-MESSAGE: tree `8882342da072`)
 
 | Result | Drawn with the right math fonts? | Standing |
 |---|---|---|
-| The 38 browser jobs through `ci.mjs` (and the 27 before them) | Yes: each job has the packages mounted as a real folder | not affected by this |
+| The 38 browser jobs through `ci.mjs` (and the 27 before them) | Yes: each job has the packages mounted as a real folder. The three running at 15:00 UTC were asked: each test server gave the formula font whole (200, 26,272 bytes). The others are made the same way and were not asked | not affected by this |
 | P7, P8, P9, the proctor monitor, the attendance messages, Live Challenge's and family texts' questions, log out | No, but no formula is on what was measured or pressed | stand |
 | `staarModeJourneys.mjs`, run by itself three times (part 23) | No | **waits**: it is a step of `pass3-student-journeys`, one of the 38 |
 | Teacher screens sweep run by hand (parts 15 and 16) | No | **waits**: its three jobs are among the 38 |
