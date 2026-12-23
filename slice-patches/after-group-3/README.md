@@ -37,10 +37,10 @@ With the redraw cured, TEAMS and today's Grade Export could still open on the cl
 | Gate | Result |
 | --- | --- |
 | Ledger, lint, `audit:theme-colors`, build and budget | exit 0 |
-| The nine F23 cases | running, with the journeys |
-| #926's journeys that found the fault (productivity, routes, files; two sizes, light and dark) | running; 12 of 12 passed on the cut before, and all 12 failed on the first join |
-| Every screen of both views, a class chosen while it opens (by hand, 30 screens, 22 of them caught opening) | on the cut before: none stuck, no endless redraw |
-| A second screen, a class or a student from quick search, pressed while a screen opens (by hand, both views) | on the cut before: each lands where it should |
+| The nine F23 cases | pass |
+| #926's journeys that found the fault (productivity, routes, files; two sizes, light and dark) | 12 of 12 pass; all 12 failed on the first join |
+| Every screen of both views, a class chosen while it opens (by hand, 30 screens, 20 of them caught opening) | none stuck, no endless redraw |
+| A second screen, a class or a student from quick search, pressed while a screen opens (by hand, both views) | each lands where it should |
 | The other teacher journeys, and the full suite | running |
 
 ## 3. `A11Y-W-ASSIGN-FROM-LIBRARY.patch`: "Assign to class" in the Library
