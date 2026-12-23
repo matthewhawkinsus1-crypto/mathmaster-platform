@@ -70,15 +70,35 @@ It reads a lesson's questions and asks: if a student gave the keyed answer, woul
 
 **What it solves so far:** one linear equation in the step solver, and two linear equations on the algebra and graph screens. **What it plays back:** answer boxes, tables, ordered pairs, typed systems and formulas. It says plainly that it does not read any other kind yet.
 
-**On the 1,826 questions in the repository's lesson files:** 74 checked, 1,752 need a look, none refused. Of those to look at: 639 had their key played back and taken; 543 give each student a different version; 544 are kinds it does not read yet; 26 it could not solve. So today it finds broken keys more than it saves reading. The kinds come next, most used first.
+**On the 1,826 questions in the repository's lesson files:** 74 checked, 1,752 need a look, none refused.
+
+**Why 1,752 need a look.** There are five reasons, and these are all of them:
+
+| Questions | Reason | Which kinds |
+| --- | --- | --- |
+| 639 | The marking takes the key, and MathMaster did not solve the question itself | answer boxes 638, a table 1 |
+| 544 | It does not read this kind of question yet | systems of inequalities 52; inequalities and other relations in the step solver 48; function features 34; graph analysis 30; transformations 29; sorting board 23; one line in several forms 23; radical equations 22; matching figures 20; interval number line 20; then smaller |
+| 543 | Each student gets a different version | answer boxes 373; step solver 43; systems of inequalities 21; graphed systems 12; then smaller |
+| 19 | It solves only two equations at once | systems of three |
+| 7 | The system does not have exactly one solution | algebra screen |
+
+**Of the 543 with versions,** Pre-Flight today tries the key on six versions of 393. For the other 150, nothing tries the key.
+
+**What the numbers say to do next, in this order:**
+
+1. **The versions (543).** Build a few versions of each and check them as if they were ordinary questions. It is the least work, because the writers are there. It reaches the 150 that nothing tries.
+2. **Inequalities:** the step solver's 48, systems of inequalities 52, and the number line 20.
+3. **Systems of three, and with none or many solutions (26).**
+4. **Radical equations (22), then the polynomial and matrix tools.** Each can be solved a second way.
+5. **Answer boxes (639) last, and only in part.** The question is in words, so MathMaster can solve one only where the words hold a plain equation. How many do is not measured. The rest stay "needs your look".
 
 **Nothing calls it yet.** The result screen, behind `AI_DRAFT_CHECKS`, is a later patch.
 
 **One change to code that is there:** `lessonKeyChecks.mjs`, used only by the AI lesson import, which is off for every district. It called an equation linear after trying 0, 1 and 2, and some curves pass through a line there. It now tries points far to both sides of zero.
 
-**Gates.** Tree alone on `main` `3c11bfcef` `f99da6e4e941`. Ledger 0, lint 0, build 0; no code added to any page. 19 of 20 planted faults fail a test. The one that does not is the guard "the marking takes a wrong answer": no question found so far reaches it, and the code says so.
+**Gates.** Tree alone on `main` `3c11bfcef` `3e1b518befcf`. Ledger 0, lint 0, build 0; no code added to any page. 19 of 20 planted faults fail a test. The one that does not is the guard "the marking takes a wrong answer": no question found so far reaches it, and the code says so.
 
-**All eight together** on `main` `3c11bfcef`: tree `067b9d7b40c8`. Full run 22,186 tests, 22,184 pass, 0 fail, 2 skipped (the Classroom emulator).
+**All eight together** on `main` `3c11bfcef`: tree `e49fe62d75c8`. Full run 22,186 tests, 22,184 pass, 0 fail, 2 skipped (the Classroom emulator). That run was before one sentence in ANSWER-CHECK was corrected; since then its own tests, the ledger and lint were run again, all clean.
 
 ## For other lanes
 
@@ -114,7 +134,7 @@ a6dcc6c6edbc1637e575867a6260551ef0610b851fd6035bd31aa7d34841fa10  PROVIDER-MOVE.
 70f96d8e281f197122f63ac8855c76acc7dab43fdc87212c11ab4d96f48ad645  TEST-NETWORK-GUARD.patch
 4fa4932d6b612fba9cfe1403a6b4549e05c35e1c2a40200e9070fb316715667d  AUTHORING-CARDS.patch
 e8d9de5d46ad5fcadb71150142a883ce34a331a61369357c463dbb712ba27bb2  CARDS-CORRECTIONS.patch
-2a87bb2428c06c99199c9dbe64d620ab3c1d3f1855c758374ecb78a2bdd3cb32  ANSWER-CHECK.patch
+97d5c7d44137645b7571e97c642c70208563e024bf29a601dcfaba6b2a29407b  ANSWER-CHECK.patch
 ```
 
 **The build, compared by file size (783 files).**

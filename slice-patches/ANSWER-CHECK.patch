@@ -1,11 +1,11 @@
 diff --git a/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
 new file mode 100644
-index 000000000..6718893f4
+index 000000000..3d29396cd
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"261fffbdfa47a206","at":"+1,248 (added)","box":"b","what":"the check of a lesson's answer key; nothing loads it yet (notes/lesson-answer-check.md)"}
++{"key":"ac21749cf5fdc94d","at":"+1,249 (added)","box":"b","what":"the check of a lesson's answer key; nothing loads it yet (notes/lesson-answer-check.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/lessonKeyChecks.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonKeyChecks.mjs.json
 new file mode 100644
@@ -51,10 +51,10 @@ index 000000000..59c237a26
 +**The proof.** `tests/platform/lessonAnswerCheck.test.mjs`, and `lessonKeyChecks.test.mjs` unchanged. One guard has no test: "the marking takes a wrong answer", because no question found so far reaches it.
 diff --git a/functions/shared/lessonAnswerCheck.mjs b/functions/shared/lessonAnswerCheck.mjs
 new file mode 100644
-index 000000000..05bb5d317
+index 000000000..c85317b4e
 --- /dev/null
 +++ b/functions/shared/lessonAnswerCheck.mjs
-@@ -0,0 +1,248 @@
+@@ -0,0 +1,249 @@
 +/*
 + * IF A STUDENT GAVE THE KEYED ANSWER, WOULD MATHMASTER MARK IT RIGHT? (slice A5, part 1, of
 + * docs/plans/2026-12-22-built-in-ai-design.md, steps 5 and 6 of its section A3.)
@@ -276,8 +276,9 @@ index 000000000..05bb5d317
 +/* ------------------------------------------------- one question, and a lesson */
 +
 +const check = (question) => {
++  // Pre-Flight tries the key of six versions, for answer boxes and some equations. Of the rest it tries none, so do not say it did.
 +  if (question.questionFamily || question.generator || list(question.variants).length) {
-+    return LOOK('Each student gets a different version of this question. MathMaster checks those versions in Pre-Flight, not here.');
++    return LOOK('Each student gets a different version of this question, and MathMaster did not check them here. Please solve one yourself.');
 +  }
 +  const boxes = boxesOf(question);
 +  if (boxes) return playBackBoxes(question, boxes);
@@ -408,7 +409,7 @@ index 74400abe4..4eef094e9 100644
      if (residual === null) return UNCHECKED('the answer could not be put back into the equations');
 diff --git a/tests/platform/lessonAnswerCheck.test.mjs b/tests/platform/lessonAnswerCheck.test.mjs
 new file mode 100644
-index 000000000..1b886463c
+index 000000000..2753aef2c
 --- /dev/null
 +++ b/tests/platform/lessonAnswerCheck.test.mjs
 @@ -0,0 +1,177 @@
@@ -545,8 +546,8 @@ index 000000000..1b886463c
 +
 +test('what it cannot read says so: another kind of question, a version for each student, and a question that breaks it', () => {
 +  says({ type: 'dataModelingLab', mode: 'lineFit', points: [[1, 2], [2, 4]] }, 'needsYourLook', '', /kind of question yet/);
-+  says({ ...solve('3x + 6 = 21'), questionFamily: { id: 'linear.twoStepEquation', version: 1 } }, 'needsYourLook', '', /different version/);
-+  says({ ...solve('3x + 6 = 21'), variants: [{ id: 'v1' }] }, 'needsYourLook', '', /different version/);
++  says({ ...solve('3x + 6 = 21'), questionFamily: { id: 'linear.twoStepEquation', version: 1 } }, 'needsYourLook', '', /different version.*did not check them here/);
++  says({ ...solve('3x + 6 = 21'), variants: [{ id: 'v1' }] }, 'needsYourLook', '', /different version.*did not check them here/);
 +  for (const broken of [null, undefined, 7, [], {}, { type: 'multiAnswer', answerFields: [null] }]) assert.notEqual(checkQuestionAnswer(broken).status, 'checked');
 +  says({ get type() { throw new Error('broken'); } }, 'needsYourLook', '', /could not check/);
 +});
