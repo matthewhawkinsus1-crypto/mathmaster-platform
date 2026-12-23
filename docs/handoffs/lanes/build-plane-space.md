@@ -141,6 +141,10 @@ A fourth fault came from a full run on the final tree: the move log put a label 
 
 The first full run on patch 5's final tree failed 1 of 22,137 tests (22,134 pass, 2 skipped). It was real, and mine: `switchLedger.test.mjs` finds every true-or-false constant the code ships and wants a row for it among the switches, and `PLANE_SPACE_FIT_FOR_GRADED_CHECKS`, added when Pre-Flight stopped importing the capability file, had none. It is a switch in all but name (the owner's Q226; it ships off), so it now has its row in `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`: what it lets through when on, and the tests that hold it off. No test was changed. Only that document differs from the tree that failed.
 
+### On patch 6: files that should not have been in it
+
+Every cut of patch 6 until now carried eight files that are not part of the tool: old copies of the first five patch files, a patch file under a name no longer used, the index, and this page. They came from one of this lane's own documentation commits, picked up when the patch was assembled. Landed, they would have put stale copies on main. I found it while listing each patch's files for the screen auditor; neither auditor had raised it. Patch 6 is now five files: the declaration, three files of emulator tests, and the blank-answer test. No code in it changed. Patches 1 to 5 never carried such files (measured: none in any). After all seven are applied from main, nothing is under `slice-patches/` and this page is not on the tree.
+
 ### The browser checks, on each patch's own tree
 
 Every browser check that exists at a patch was run against a dev server built from that patch's tree, at 1366×768: Build it (keyboard alone, mouse alone) on patches 2 to 7; Turn the planes (keyboard alone, mouse alone) on 3 to 7; the fit, themes, forced colours, reduced motion and sound check on 4 to 7; the screen check (focus, a drag, the dot, what is sent) on 4 to 7; the real lesson on 7. All passed.
