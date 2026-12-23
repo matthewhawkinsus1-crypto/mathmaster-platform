@@ -12,6 +12,7 @@ import {
   polynomialDegree,
   samePolynomial,
 } from './algebraicForm.mjs';
+import { sameFractionSum } from './fractionSums.mjs';
 
 const stripOuterParens = (value) => {
   let text = String(value ?? '').trim();
@@ -75,6 +76,9 @@ const isZeroPolynomial = (poly, tolerance) => {
  * - extra canceling polynomial factors are therefore rejected.
  */
 export const sameRationalExpression = (left, right, tolerance = 1e-6) => {
+  const sums = sameFractionSum(left, right, tolerance);
+  if (sums !== undefined) return sums;
+
   const a = splitTopLevelRatio(left);
   const b = splitTopLevelRatio(right);
   if (!a || !b) return false;

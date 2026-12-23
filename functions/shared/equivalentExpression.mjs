@@ -3,6 +3,7 @@ import {
   parsePolynomial,
   samePolynomial,
 } from './algebraicForm.mjs';
+import { sameFractionSum } from './fractionSums.mjs';
 
 const stripBalancedOuterParens = (value) => {
   let text = String(value ?? '').trim();
@@ -67,6 +68,9 @@ export const sameEquivalentExpression = (left, right, tolerance = 1e-6) => {
   if (leftPolynomial && rightPolynomial) {
     return samePolynomial(leftPolynomial, rightPolynomial, tolerance);
   }
+
+  const sums = sameFractionSum(leftText, rightText, tolerance);
+  if (sums !== undefined) return sums;
 
   const leftQuotient = splitTopLevelQuotient(leftText);
   const rightQuotient = splitTopLevelQuotient(rightText);
