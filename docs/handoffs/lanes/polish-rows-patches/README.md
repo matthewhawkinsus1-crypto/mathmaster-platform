@@ -116,7 +116,9 @@ Not repeated here: the smaller hover and error texts of 342 and 426; they are in
 
 ## Row 546: absolute value bars typed with spaces
 
-`ROW-546.patch` (`530dd48db109`, the third cut), on top of `ROW-533-534.patch` (`52bb841b56bb`) on main `716113f5d045`: tree `ee574ea4a09a`; on #954's join (`6d49b3ce52b6`), `af8d2558a4d0`. **It waits for audit ten and the owner's yes.** No switch, no Functions deploy, no stored work marked again.
+`ROW-546.patch` (`530dd48db109`, the third cut), on top of `ROW-533-534.patch` (`52bb841b56bb`) on main `716113f5d045`: tree `ee574ea4a09a`; on #954's join (`6d49b3ce52b6`), `af8d2558a4d0`. **Audit ten: TAKE. It waits for the owner's yes.** No switch, no Functions deploy, no stored work marked again.
+
+**Full run clean, the pair on #954's join** (tree `1ca38f591f7c`; today's `af8d2558a4d0` differs in two test files of #954's): 22,687 platform tests, 0 failed, 2 skipped; emulator 710 of 710; gates, lint and builds pass. First load, gzip: sign-in 133.9 KB and a student's Home 690.9 KB, both as without the pair; a teacher's Home 803.0 KB, from 802.9.
 
 - **True on main:** `y = 2|x - 3| + 4`, `|T - 37| = 3` and `|x + 2| = 5`, typed with spaces, are marked wrong. The space after the x left the bars and the closing bar opened an empty pair.
 - **The fix is only in what the box holds.** The space still leaves the bars, because `|x +3` for |x| + 3 is right today. A closing bar now takes in what was typed since. In a set, a bar that starts an item opens an absolute value, which closes the one case audit ten found, `{1, |x+1|}`; the bar of `{x | x > 3}` is unchanged.
