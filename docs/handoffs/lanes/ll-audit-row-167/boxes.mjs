@@ -1,0 +1,3 @@
+// node boxes.mjs <before> <after>: every element of the Action Center, its box and look, size by size.
+import fs from 'node:fs'; const [a, b] = process.argv.slice(2).map((n) => JSON.parse(fs.readFileSync(`${process.env.OUT}/${n}/measure.json`)));
+for (const x of a) { const y = b.find((m) => m.size === x.size); if (y) for (const m of [x, y]) m.boxes = m.boxes?.filter((v) => !v.startsWith('STYLE|')); if (!y || x.failed || y.failed) { console.log(x.size, 'no pair'); continue; } const d = x.boxes.map((v, i) => [v, y.boxes[i]]).filter(([p, q]) => p !== q); console.log(x.size, `elements ${x.boxes.length} -> ${y.boxes.length}, different ${d.length}`); if (d[0]) console.log('   ', d[0][0], '\n   ', d[0][1]); }

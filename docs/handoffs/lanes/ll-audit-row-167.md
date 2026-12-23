@@ -4,7 +4,75 @@ Audits `claude/lane-polish-row-167-action-center-phone` for the lanes lead. Rule
 
 ## Verdicts
 
-None yet. The build lane had pushed nothing when this was written.
+### ACTION-CENTER-PHONE-ROWS: TAKE WITH CHANGES
+
+**The screen is right and needs no change. The change is one wait in two browser drivers,** because one of them runs in CI and can go red with nothing wrong. It stays held for the owner's yes, as the lane says.
+
+| Cut | sha256 | Base | Tree I built |
+| --- | --- | --- | --- |
+| `ACTION-CENTER-PHONE-ROWS` | `a65e796487b147d933b2b9211835099ff9574de1912bcfc33fe9227453a90245` | main `e9327740c`, then `ACTION-CENTER-TABLE`, `ACTION-CENTER-EMPTY-WORDS`, `ACTION-CENTER-STILL-CHECKING` (first cut) | `6edc8216e16ac4c7647047ffadf5cfe9df0ffd96`, as the lane says |
+| The same | the same | main `2e9ff54b9`, the same three with `STILL-CHECKING` as re-cut (`4a9b612bf4de`) | `ca656a0874e4cb87aafa0e1652b6b6f2e4ba7b43` |
+| `ACTION-CENTER-PHONE-ROWS-ON-MAIN` | `ab7a3fc6349dae0739ba4aa92358fe293ce8afeda3ae286f15ab6b67acdf0819` | main `e9327740c` | `463af3321d61c4416db98f3b09e4a547a938b1a7`, as the lane says |
+| The same | the same | main `2e9ff54b9` | `dcdac825a26c0c2e0278de01a07a740c6c591c82` |
+
+**The change needed.** `actionCenterPhoneRows.mjs` and part R4 of `actionCenterReopenJourneys.mjs` wait for the grade exports and the retest row, then expect every kind of row. They never wait for the discipline rows.
+
+- My first run of the plain-main cut went red this way, with the two trees' drivers running together. Three more runs of each cut passed.
+- With the discipline answer held back 2.5 seconds, both drivers are red on both cuts.
+- With one more wait, for the row "Family message not sent", I ran one driver on each cut under the same delay: both pass. The completed list needs a wait for its rows too; it already waits for "Principal report sent".
+- The journeys workflow runs the reopen journey.
+
+### What a teacher gets, both cuts alike
+
+| Window | Reasons whole | Buttons in the window | Hidden sideways | Button, width by height |
+| --- | --- | --- | --- | --- |
+| 320 by 640 | 34 of 34 | 36 of 36 | 0 | 180 by 44 |
+| 360 by 740 | 34 of 34 | 36 of 36 | 0 | 220 by 44 |
+| 390 by 844 | 34 of 34 | 36 of 36 | 0 | 250 by 44 |
+| 480, 600, 700 and 767 | 34 of 34 | 36 of 36 | 0 | 340 to 627 by 44 |
+| 360 and 390, dark | 34 of 34 | 36 of 36 | 0 | as in light |
+| 360 and 390, text at 200% | 34 of 34 | 36 of 36 | 0 | as at 100% |
+
+Widths are of the first cut; the plain-main cut is 2 pixels wider. 320, 480, 600, 700 and 767 were measured on the first cut only, 320 also on the other with long text.
+
+| Asked | Result |
+| --- | --- |
+| Nothing moves at 768 and wider | 0 of 418 elements differ in box, colour, font, padding or border at 768, 1024 and 1366, on both cuts. The same in dark and with text at 200%, at 768 and 1366 |
+| Keyboard order, focus, names | The same 40 stops in the same order, a ring on every one, and the same names and roles, at 390 and 1366 on both cuts and at 767 and 768 on the first |
+| A finger on the middle of each button | Touches that button, all 36 |
+| Print | Every box the same with print styles on |
+| Long text | An unbroken 69-letter surname, a 147-letter web address and 90 letters W: all whole at 320, 360 and 390, and at 360 with text at 200% |
+| First load, names held still | 0 on sign-in, student home and teacher home, both cuts; no file's content changed. Budget check exit 0 |
+| Ledger on its parent | Exit 0, both cuts, on `e9327740c` and on `2e9ff54b9` |
+| Its test and the tests beside it | On `e9327740c`: 88 of 88 on the stack, 58 of 58 on plain main. On `2e9ff54b9` with the re-cut: 61 of 61, a shorter list |
+| Its two drivers, not slowed | Pass on both cuts, but for the red run above |
+| Lint, whole repository | Exit 0 on the first cut, on both mains |
+| Page errors | None |
+
+**My planted faults: 13 of 15 turn a test red.** The two that do not: the second button sitting 6 pixels to the right, and the hidden headings' anchor taken out. The first is a small slip in looks; I did not see the second do any harm. The browser driver does not test 480 to 767; the platform test holds that edge instead.
+
+**With the teacher-data lane's patches**
+
+| Order | Result |
+| --- | --- |
+| The three, then `ACTION-CENTER-PHONE-ROWS` | Applies, with `STILL-CHECKING` old or re-cut |
+| `ACTION-CENTER-PHONE-ROWS` with any of the three missing | Does not apply |
+| `ACTION-CENTER-PHONE-ROWS-ON-MAIN` first | **None of the five Action Center patches applies after it** |
+| `NAMES-THE-LESSON` or `WORDS`, before or after either cut | Does not apply |
+
+So land the three first and use the first cut. Taking the plain-main cut first means five re-cuts.
+
+**For the owner's question:** a card is taller than a row. With 34 rows at 390 the section goes from 6,255 pixels to 9,568 on the stack, about four more screens to scroll.
+
+**Not run:** Firefox, Safari, a real phone or a real screen reader. The full platform suite is running on tree `ca656a0874e4`; its result will be added here. I did not check the lane's claim about open pull requests.
+
+Before and after at 390: the stack, then plain main.
+
+![Before and after](ll-audit-row-167/after/phone-390-before-after.jpg)
+
+![Dark, keyboard focus, text at 200%](ll-audit-row-167/after/dark-focus-200.jpg)
+
+![Long text](ll-audit-row-167/after/long-text.jpg)
 
 ## Baseline
 
@@ -113,4 +181,4 @@ The stack at 390, dark, and with text at 200%:
 | Action Center in a window 480 to 700 wide | The reason can be read, but the button is still out of the window | yes | teacher | the same line | the same |
 | Action Center at 1366 with the browser's text at 200% | Every button is out of the window | no | teacher | the same line | the same |
 | Action Center with text at 200% | The words on the row buttons stay small while everything round them doubles | no | teacher | `src/components/teacher/TeacherActionCenter.jsx:25` | the same |
-| Action Center, Status set to Completed | A finished retest is not listed: its rows are left out before the Status choice is applied | no | teacher | `src/platform/teacher/teacherActionCenter.js`, the line that reads `actionRequired !== false` | a retest record with stage "passed" |
+| Action Center, Status set to Completed | A finished retest is not listed: its rows are left out before the Status choice is applied | no | teacher | `src/platform/teacher/teacherActionCenter.js:193` | a retest record with stage "passed" |
