@@ -32,6 +32,12 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 | The rig's own server on 5188 (`contrastReview.mjs`, `studentShellLargeText.mjs`, my measures of the line) | Its config allows linked folders, for this reason. Not asked directly | Stand |
 | My two new checks, each with a server of its own on a linked folder | Would probably be refused. Not asked | Stand: neither page draws a formula (searched the files they are drawn from) |
 
+### What runs again after my list ends, 19:24 UTC
+
+> 716113f5d045 against 7ce89961f5ce [...]. 34 built files differ by hash, but only THREE in what they do: assets/StepByStepAlgebraCore, assets/MultiRelationAlgebraCore and assets/QuestionEngine [...]. RULING for after your list ends (stop nothing now): run again once on 7ce89961f5ce, or whatever main is newest then, (a) every browser job that opens the step solver, multi-relation algebra or linear intercepts, or reaches them through equationWorkspacePlanner or stepAlgebraDriver: the same search as my 18:31 rule, with linear intercepts added and Pre-Flight, the systems workspace and the Representation Bridge taken out unless they open one of the three; (b) every job that marks a step through a test server or the real functions, since the server's step marking changed; (c) your top tree's platform and emulator suites once. A job that only opens other question screens stands [...].
+
+**Nothing to do until my list on `716113f5d045` ends.** All five apply on `7ce89961f5ce` and share no file with #951 (below).
+
 ### The base changed again, 19:20 UTC: a running list now stays on its main
 
 > MAIN MOVED A TENTH TIME: 7ce89961f5ce [...] (#951, step credit is for progress toward the answer). [...] this rule now holds for every lane and every later move: 1. STOP NOTHING. A browser list, a suite or an emulator run that is going is FIXED on the main it runs on. [...] 2. [...] say whether each of your patches applies [...], whether any touches one of the files above or its ledger record, and your ledger result there. [...] 3. After your list ends, on the newest main then: run again only (a) the browser jobs that a build comparison [...] names, by the search of drivers, helpers and pages in my 18:31 rule [...], (b) jobs whose test server or real server functions mark a step [...], and (c) your top tree's platform suite and emulator suites once. [...] No reply needed unless point 2 finds something.
