@@ -4,14 +4,44 @@ Branch `claude/lane-ll-audit-worksheets`. The patches are on `claude/lane-worksh
 
 All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Every sha256 matched, and each tree from patch 4 on is the one the lane's README names.
 
-## Verdicts
+## Round two: the re-cut stack (read this first)
+
+The lane withdrew its first cuts of 5 to 10. These replace them, rebuilt on `main` `e9327740ce0d` with 1, 2, 2B, 3 and 4. Every sha256 and tree matches the lane's README. The code of all of them, 1 to 11, also applies unchanged on `main` `2e9ff54b9927`; nothing was run there.
+
+| Patch | Verdict | sha256 | Tree after |
+| --- | --- | --- | --- |
+| WORKSHEET-6-FIRST-PDF.ON-4 | **TAKE** | `7543fcfa955cdfc043714f198321ebdc016d8eadb222bdd627c4b73edb7c4db4` | `918f1e35da28` |
+| WORKSHEET-4T-DRAWN-PARTS (a test) | **TAKE** | `d7c0523f28e4bed92ec3a526dd2c0afda8cbfb9e34154255717f98c86e069ae6` | `4dda47fca5d6` |
+| WORKSHEET-5-ROOM-TO-DRAW.R2 | **TAKE, once the integrator has said yes to `vite.config.js`** | `1bbcf1552c96654548a4ee74af845b4bec9b5f1b68eaa28c1109dfdb079a3f32` | `7663de3a5a97` |
+| WORKSHEET-5B-GRAPHS-SAY-ALL.R2 | **TAKE**, behind 5 | `97919bd8e12dd1868e5d162cc3a4f8d31446cf675280b99ba0dce4e8a15b323e` | `9127e6cca8d3` |
+| WORKSHEET-7-CARDS.R2 | **TAKE**, behind 5B; a small change advised | `1126f55bcb20dddecd9ae8e9ca946cea5af34e1658e853993547d190765298e2` | `a1ebedd3bed8` |
+| WORKSHEET-8-STEPS.R2, 9-KEY-WORDS.R2 | PENDING | `c6767a95…7d80`, `85c7fb5a…c927` | `0a880444ae43`, `7965cfa9f954` |
+| WORKSHEET-10-ANY-LESSON.R2 | **TAKE WITH CHANGES** | `c2d5d7071ae45ce05d55bf045d29cd4610020038b2637fa8a2e7af585598b331` | `99a5c718eab9` |
+| WORKSHEET-11-THE-PAGE.R2 | PENDING | `6e8b1b44…1449` | `eacacc39280b` |
+| WORKSHEET-4B-SCREEN-ORDER.ON-11 | PENDING | `4672dbc0291921e6d710b6cb6b466c86bca4c222839d2d0d660012fa00734ee6` | `ba1dbead96b0` |
+
+**First load: 0 bytes by content for every patch** on sign-in, student Home and teacher Home, no file changed. The check passes and the ledger exits 0 at each. The site on disk grows by 331 KB from 4 to 11.
+
+- **4 is not mended.** Its hash is the same, and "[0, ∞)" still prints as "0, ∞)" on the newest tree. TAKE WITH CHANGES stands. The change can be a small patch on top.
+- **5 needs the integrator's word.** It adds one line to `vite.config.js` and a new `scripts/lib/printedOnItsOwn.mjs`. That file is on the integrator's list.
+- **5: the plugin is sound.** 84 modules are copied for print. Six keep anything at module level: four are caches or lists they fill themselves; `answerUtils.mjs` keeps a register only grading uses, and the sheet does not grade; `followThroughNames.mjs` keeps loaded rules the sheet does not ask for. None is state a screen shares.
+- **5: the finished answer is gone.** All 7 match questions were printed and looked at. Three show the starting graph alone. Four name a dashed or target graph and show both, as the screen does. I found no question the rule gets wrong.
+- **5B: the screen draws the same.** 102 questions with a graph or a plane, before and after on the real question screen: alike, apart from ids the browser makes up.
+- **7: the first round's checks hold on the new tree.** 145 of 145 figures agree with the key by what they show, and paper and screen agree on all 91 card questions. **Advised:** its figures, sort cards and graph choices still have no arrowheads, where the screen has them. Seven built-in questions, none about domain, range or rise.
+- **10 turns an existing test red:** "the printable student worksheet / teacher copy / answer-key PDF stacks plain-prose fractions before rendering", `tests/platform/noRawSlashFractionOnStudentSurface.test.mjs`. It counts two calls of the typesetter inside `appendRichText`, and 10 moved them into `setFormula`. What it protects still holds. The test must read the new place.
+- **10: nothing is lost at a page break.** Each question's words and pictures were compared on real pages and on one endless page: 29 built-in exports (896 questions, 44 parted) and a made-up lesson of 13 oversized questions as student sheet and teacher copy. Nothing lost; only a parted table's headings repeat. The comparison was seen to fail when a piece was taken away. One choice, answer or solution line taller than a page ends in "This question could not be printed whole", after the part that fits.
+- **Faults planted: 11, all red,** among them the one that had stayed green in patch 4.
+- **Student sheets:** 1,162 pages in 57 exports, none stopped, none over the foot. The lane's count is now the same.
+- **Still running:** the full suite on the tree after 11, then on 4B.
+
+## Verdicts, round one
 
 | Patch | Verdict | sha256 | On | Tree after |
 | --- | --- | --- | --- | --- |
 | WORKSHEET-2B-WHOLE-ANSWERS | **TAKE** | `c347263321c688aea1080e75c47f0cb54247dac1903b96b3450058e92f53f17f` | patches 1, 2 | `5d637b42e351cfe7ccb75c0688748e71d169ad00` |
 | WORKSHEET-4-PARTS-AND-CHOICES | **TAKE WITH CHANGES** (first posted as TAKE; corrected) | `ccd65b1557e6a5f6716929d54a66f212e4c7c83809f8d43111faba04e90d9f72` | patches 1, 2, 2B, 3 | `e5b92365d535c83f03139e3f0af56f0682db29d9` |
-| WORKSHEET-4B-SCREEN-ORDER | PENDING | `a919f2b45033972b317f2210eb0a3493f109b6fc2afe9cc61990b925b54e741f` | patch 4 with EVEN-CHOICE-SHUFFLE-1 (`740599b1…2f66`) and 2A (`f2f1994a…157c`) | `2c63f39d26595130ef94f4b9ce753606305aded8` |
-| WORKSHEET-4C-ONE-VALUE | PENDING | `53523d2019039640ad09985ea91f323bcf7c9d89f4033a0c2327b8845d0a69d9` | 4B | `e2370cc9a78c639794b571dd58b7a269e7e3a9b9` |
+| WORKSHEET-4B-SCREEN-ORDER | **TAKE** if it lands right after 4; replaced by the ON-11 cut otherwise | `a919f2b45033972b317f2210eb0a3493f109b6fc2afe9cc61990b925b54e741f` | patch 4 with EVEN-CHOICE-SHUFFLE-1 (`740599b1…2f66`) and 2A (`f2f1994a…157c`) | `2c63f39d26595130ef94f4b9ce753606305aded8` |
+| WORKSHEET-4C-ONE-VALUE | **TAKE** behind that 4B, with the integrator's word on `src/app/student/studentWorksheetExport.js` | `53523d2019039640ad09985ea91f323bcf7c9d89f4033a0c2327b8845d0a69d9` | 4B | `e2370cc9a78c639794b571dd58b7a269e7e3a9b9` |
 | WORKSHEET-5-ROOM-TO-DRAW | **NOT YET** | `ccc2ae5bd778a92b846f02ffcf4f14d2aa66d0bab28cba80adb75ea36059e4d9` | patch 4 | `f5ace87353d6809c44fd6cc1d65e3cb898f71240` |
 | WORKSHEET-5B-GRAPHS-SAY-ALL | **TAKE WITH CHANGES** | `9725b95f91e4ed8a22ac0573e6fe9ba9ab3acddfa2c79b42c7f8c4f33d0fae4b` | patch 5 | `a49855898fcf605b368937f67c7904c7029178a4` |
 | WORKSHEET-6-FIRST-PDF | **TAKE** | `df0e08aa38c8dca929baf9e55ca276109c60507c0ccc9e6a7b670f3bfa9ac99e` | patch 5B | `14a048aac02128482d46f123f0ec12a3b0f5e572` |
@@ -75,13 +105,13 @@ The check passes at every step. As built, `main` is 934 bytes under the failing 
 - Lint on that tree: exit 0. Switch ledger against each patch's parent: exit 0 for all.
 - **All 171 exports laid out by the product's own code with the site's stylesheet loaded:** 3,555 pages. None stopped, none over the foot, no heading alone at a foot, no notice, no unreadable mathematics.
 - **The lane's page counts are low, because the site's stylesheet makes pages longer.** Student sheets in all 57 lessons: 1,032 after patch 4 (the lane says 1,002), 1,124 after 6 (1,070), 1,163 after 7 (1,103).
-- 30 faults planted, 24 red. Of the six that stayed green, one is the gap named under patch 4, and five touch something no built-in question has.
+- 30 faults planted in 2B, 4, 5, 5B, 6, 7, 4B and 4C, 24 red. Of the six that stayed green, one is the gap named under patch 4, and five touch something no built-in question has.
 - Browser: the shared rig, proved first; every request that was not local blocked.
 - **Not run:** `npm run test:rules`, `npm run build:firebase`, the browser workflows, a real printer, teachers' own lessons.
 
 - **Real PDFs of all 171 exports on the tree after patch 7:** 3,555 pages, made by the product's own renderer. None stopped, none over the foot. I looked at some 45 pages, not every page.
 - Real answer keys on patch 2B's tree: 55 of 57. The other two (`T2_L5` and its honors version) stop at a question taller than a page, which patch 3 mends.
-- **Still running:** the full suite on 4B and 4C. Verdicts marked PENDING wait for it.
+- **Full suite on 4B and 4C** (patch 4, the two EVEN-CHOICE-SHUFFLE patches, 4B, 4C; tree `e2370cc9a78c`): 24,225 tests, 24,220 pass, 0 fail, 5 skipped; four shards at exit 0. Five faults planted in them, all red.
 
 ## Polish notes
 
