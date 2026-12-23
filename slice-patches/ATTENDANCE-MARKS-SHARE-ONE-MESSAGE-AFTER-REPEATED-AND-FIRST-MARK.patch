@@ -1,0 +1,221 @@
+diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json
+index cff10de2f..6f21577e1 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json
+@@ -1,4 +1,4 @@
+ [
+ {"key":"285ec4e018822bf7","at":"+253","box":"a","what":"The first attendance mark of a day is not called a correction (accessibility review, P58). Words only; waits for the owner's yes; notes/attendance-first-mark-words.md"},
+-{"key":"dc024cb31fb3f5c1","at":"+256,4","box":"a","what":"The first attendance mark of a day is not called a correction (accessibility review, P58). Words only; waits for the owner's yes; notes/attendance-first-mark-words.md"}
++{"key":"a8f4d5d15d34ee34","at":"+256,6","box":"a","what":"The first attendance mark of a day is not called a correction (P58; waits for the owner's yes; notes/attendance-first-mark-words.md). Merged with: A first attendance mark and a correction share one message instead of leaving two up (accessibility review, F63). Errors and an extension that needs a look keep their own."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/ui/Toast.jsx.json b/docs/plans/switch-ledger/src/ui/Toast.jsx.json
+index a41dea555..f08e01191 100644
+--- a/docs/plans/switch-ledger/src/ui/Toast.jsx.json
++++ b/docs/plans/switch-ledger/src/ui/Toast.jsx.json
+@@ -1,7 +1,9 @@
+ [
+-{"key":"5c31eeac03090ab6","at":"+62,12","box":"d","what":"The same success message again takes the place of the last instead of stacking over the page (accessibility review, F63). Errors, warnings and different messages are as they were."},
++{"key":"60be52ef849682ca","at":"+58","box":"a","what":"A first attendance mark and a correction share one message instead of leaving two up (accessibility review, F63). Errors and an extension that needs a look keep their own."},
+ {"key":"6acc98d83839d0c6","at":"+229,2","box":"d","what":"The same success message again takes the place of the last instead of stacking over the page (accessibility review, F63). Errors, warnings and different messages are as they were."},
+ {"key":"753133ac933730ce","at":"+150","box":"d","what":"A question the app asks (are you sure?) is no longer answered by the press that asked it: the second press of a double-click or double tap, a held Enter, or a finger already down."},
++{"key":"9a8c1183eb65d97e","at":"+130","box":"a","what":"A first attendance mark and a correction share one message instead of leaving two up (accessibility review, F63). Errors and an extension that needs a look keep their own."},
++{"key":"a48ab89075e3160c","at":"+62,13","box":"a","what":"The same success message again takes the place of the last (F63). Merged with: A first attendance mark and a correction share one message instead of leaving two up (accessibility review, F63). Errors and an extension that needs a look keep their own."},
+ {"key":"add35d09cafe9066","at":"+41,3","box":"d","what":"A question the app asks (are you sure?) is no longer answered by the press that asked it: the second press of a double-click or double tap, a held Enter, or a finger already down."},
+ {"key":"c964b7a3c742f85f","at":"+5","box":"d","what":"A question the app asks (are you sure?) is no longer answered by the press that asked it: the second press of a double-click or double tap, a held Enter, or a finger already down."}
+ ]
+diff --git a/src/app/teacher/controls/attendanceExtensionControls.js b/src/app/teacher/controls/attendanceExtensionControls.js
+index 1634ba004..3e7a4e769 100644
+--- a/src/app/teacher/controls/attendanceExtensionControls.js
++++ b/src/app/teacher/controls/attendanceExtensionControls.js
+@@ -257,6 +257,8 @@ export function createAttendanceExtensionControls(
+               : event.evidence?.priorMark
+                 ? 'The prior mark stays in the record; any earned extension was reconciled.'
+                 : 'Any earned extension was reconciled.',
++            // Marks one after another share one message (ui/Toast.jsx); one that needs a look keeps its own.
++            ...(reviewCount > 0 ? [] : ['attendance']),
+           );
+         }
+         return record;
+diff --git a/src/ui/Toast.jsx b/src/ui/Toast.jsx
+index c561e3bb0..92023a238 100644
+--- a/src/ui/Toast.jsx
++++ b/src/ui/Toast.jsx
+@@ -55,16 +55,17 @@ export function ToastProvider({ children }) {
+   const resumeToast = useCallback((id, reason) => timersRef.current.get(id)?.resume(reason), []);
+ 
+   const showToast = useCallback((options) => {
+-    const { tone = 'info', title = '', message = '', duration } = typeof options === 'string'
++    const { tone = 'info', title = '', message = '', duration, place } = typeof options === 'string'
+       ? { message: options }
+       : (options || {});
+     nextToastId += 1;
+     const said = nextToastId;
+     // The same good news again takes the place of the last: attendance marks one after another stacked up over the
+     // buttons of the students still to mark. An error is never folded into another, since each is its own failure.
+-    const id = tone === 'success' ? `${title}|${message}` : said;
++    // `place`: good news about one thing in different words (a first mark, a correction) shares one place.
++    const id = tone === 'success' ? place || `${title}|${message}` : said;
+     setToasts((current) => (current.some((toast) => toast.id === id)
+-      ? current.map((toast) => (toast.id === id ? { ...toast, said } : toast))
++      ? current.map((toast) => (toast.id === id ? { ...toast, said, title, message } : toast))
+       : [...current, { id, said, tone, title, message }]));
+     const showing = timersRef.current.get(id);
+     if (showing) {
+@@ -126,7 +127,7 @@ export function ToastProvider({ children }) {
+     showToast,
+     dismissToast,
+     confirm,
+-    toastSuccess: (title, message) => showToast({ tone: 'success', title, message }),
++    toastSuccess: (title, message, place) => showToast({ tone: 'success', title, message, place }),
+     toastError: (title, message) => showToast({ tone: 'error', title, message }),
+     toastInfo: (title, message) => showToast({ tone: 'info', title, message }),
+     toastWarning: (title, message) => showToast({ tone: 'warning', title, message }),
+diff --git a/tests/browser/teacherWorkflow/privateControlsJourneys.mjs b/tests/browser/teacherWorkflow/privateControlsJourneys.mjs
+index df9306a87..17c5bf551 100644
+--- a/tests/browser/teacherWorkflow/privateControlsJourneys.mjs
++++ b/tests/browser/teacherWorkflow/privateControlsJourneys.mjs
+@@ -699,10 +699,16 @@ const attendanceMessageJourney = async (viewport) => {
+   expect(label, (await saved()) === before + 4, `four marks saved (${await saved() - before})`);
+   expect(label, most === 1, `one message up at a time (${most})`);
+   expect(label, (await page.evaluate(() => window.__mmSaid)) === 4, `each was said (${await page.evaluate(() => window.__mmSaid)})`);
++  // A first mark and a correction say different things, and share the one message.
++  await mark('Late').nth(0).focus();
++  await page.keyboard.press('Enter');
++  for (let wait = 0; wait < 40 && await saved() < before + 5; wait += 1) await settle(page, 50);
++  await settle(page, 300);
++  expect(label, (await messages.count()) === 1 && /correction/.test(await text(messages.first())), `a correction takes the first mark's place (${await messages.count()} up)`);
+   // The keyboard on its close button, and one more mark saved meanwhile.
+   await messages.last().getByRole('button').focus();
+   await mark('Present').nth(4).evaluate((button) => button.click());
+-  for (let wait = 0; wait < 40 && await saved() < before + 5; wait += 1) await settle(page, 50);
++  for (let wait = 0; wait < 40 && await saved() < before + 6; wait += 1) await settle(page, 50);
+   await settle(page, 300);
+   expect(label, await page.evaluate(() => Boolean(document.activeElement?.matches('.mm-toast__close'))), 'the close button keeps the keyboard when the same message comes again');
+   expect(label, errors.length === 0, `no page errors (${errors.slice(0, 2).join(' | ')})`);
+diff --git a/tests/platform/attendanceFirstMarkWords.test.mjs b/tests/platform/attendanceFirstMarkWords.test.mjs
+index 7d67dc5dc..f70722d3b 100644
+--- a/tests/platform/attendanceFirstMarkWords.test.mjs
++++ b/tests/platform/attendanceFirstMarkWords.test.mjs
+@@ -38,15 +38,15 @@ before(async () => {
+ after(async () => { await loader?.close(); });
+ 
+ test('the first mark of the day is recorded, and no prior mark is spoken of', async () => {
+-  assert.deepEqual(await say({}), [['Attendance recorded', 'Any earned extension was reconciled.']]);
++  assert.deepEqual(await say({}), [['Attendance recorded', 'Any earned extension was reconciled.', 'attendance']]);
+ });
+ 
+ test('a mark that replaces one is still called a correction, and the prior mark is still said to stay', async () => {
+-  assert.deepEqual(await say({ priorMark: 'present' }), [['Attendance correction saved', 'The prior mark stays in the record; any earned extension was reconciled.']]);
++  assert.deepEqual(await say({ priorMark: 'present' }), [['Attendance correction saved', 'The prior mark stays in the record; any earned extension was reconciled.', 'attendance']]);
+ });
+ 
+ test('a Live Classroom mark, which does not know of one, claims no prior mark', async () => {
+-  assert.deepEqual(await say({ live: true }), [['Attendance recorded', 'Any earned extension was reconciled.']]);
++  assert.deepEqual(await say({ live: true }), [['Attendance recorded', 'Any earned extension was reconciled.', 'attendance']]);
+ });
+ 
+ test('a quiet record still says nothing', async () => {
+diff --git a/tests/platform/attendanceMarksShareOneMessage.test.mjs b/tests/platform/attendanceMarksShareOneMessage.test.mjs
+new file mode 100644
+index 000000000..536487477
+--- /dev/null
++++ b/tests/platform/attendanceMarksShareOneMessage.test.mjs
+@@ -0,0 +1,98 @@
++// A FIRST MARK AND A CORRECTION SHARE ONE MESSAGE (accessibility review, F63; src/ui/Toast.jsx).
++//
++// They say different things, so neither took the other's place and two lay over the students still to mark. What needs
++// a look, an extension that would shorten or a save that failed, is never replaced by the next mark's good news.
++import test, { after, afterEach, before, beforeEach } from 'node:test';
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { createServer } from 'vite';
++import { RERENDERING_SHIM, findElement } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let Provider;
++let controls;
++let buildEvent;
++let view;
++before(async () => {
++  loader = await createServer({
++    configFile: false, root: path.resolve(import.meta.dirname, '../..'), appType: 'custom', logLevel: 'silent',
++    server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] }, esbuild: { jsx: 'automatic' },
++    resolve: { alias: [{ find: /^react(?:\/jsx-(?:dev-)?runtime)?$/, replacement: RERENDERING_SHIM }] },
++    // How many extensions a mark would shorten is the only thing stood in for.
++    plugins: [{
++      name: 'extensions', enforce: 'pre',
++      load: (id) => (id.endsWith('/platform/attendance/extensionReconciliation.js')
++        ? 'export const buildStudentExtensionPatch = () => null; export const reconcileAssignmentExtensionsForCorrection = () => Array.from({ length: globalThis.__wouldShorten || 0 }, () => ({ assignment: {}, resolution: { reviewNeeded: true } }));'
++        : null),
++    }],
++  });
++  Provider = (await loader.ssrLoadModule('/src/ui/Toast.jsx')).ToastProvider;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  controls = (await loader.ssrLoadModule('/src/app/teacher/controls/attendanceExtensionControls.js')).createAttendanceExtensionControls;
++  buildEvent = (await loader.ssrLoadModule('/src/platform/attendance/attendanceHistory.js')).buildAttendanceHistoryEvent;
++  globalThis.window = { addEventListener() {}, removeEventListener() {} };
++});
++after(async () => { delete globalThis.window; delete globalThis.__wouldShorten; await loader?.close(); });
++beforeEach((t) => { t.mock.timers.enable({ apis: ['setTimeout', 'Date'] }); view = mount(Provider, { children: null }); });
++afterEach(() => view.unmount());
++
++const shown = () => {
++  const all = [];
++  const walk = (node) => {
++    if (Array.isArray(node)) node.forEach(walk);
++    else if (node?.props?.toast) all.push(node.props.toast);
++    else if (node?.props) walk(node.props.children);
++  };
++  walk(findElement(view.output, (node) => node.props.className === 'mm-toast-viewport'));
++  return all.map(({ title, message }) => [title, message]);
++};
++const FIRST = ['Attendance recorded', 'Any earned extension was reconciled.'];
++const CORRECTION = ['Attendance correction saved', 'The prior mark stays in the record; any earned extension was reconciled.'];
++/** One mark, saved through the app's own handler and said through its own messages. */
++const mark = (priorMark, save = async ({ event }) => ({ ...event, id: 'e1' })) => {
++  const api = view.output.props.value;
++  const [, , record] = controls(
++    (...words) => api.toastError(...words), (...words) => api.toastSuccess(...words), { role: 'teacher', email: 'pat@school.example' },
++    [{ classId: 'c1', period: 'Period 1' }], [], () => ({ recordStudentSupportEvent: save }), null, null, () => {},
++  );
++  return record(buildEvent({ student: { id: 'u-ada', firstName: 'Ada', lastName: 'Rivera' }, classId: 'c1', classPeriod: 'Period 1', dateKey: '2026-11-30', nowValue: 1, mark: 'late', priorMark }));
++};
++
++test('a first mark and then a correction leave one message up, with the last one\'s words', async () => {
++  await mark(null);
++  assert.deepEqual(shown(), [FIRST]);
++  await mark('present');
++  assert.deepEqual(shown(), [CORRECTION]);
++  await mark(null);
++  assert.deepEqual(shown(), [FIRST]);
++});
++
++test('a mark that failed keeps its own message, and so does the next that fails', async () => {
++  const fail = async () => { throw new Error('No connection.'); };
++  const { error } = console;
++  console.error = () => {};
++  try {
++    await mark(null);
++    await mark(null, fail);
++    await mark(null, fail);
++    await mark('present');
++  } finally { console.error = error; }
++  const failed = ['Could not save the attendance record', 'No connection.'];
++  assert.deepEqual(shown().sort(), [CORRECTION, failed, failed].sort());
++});
++
++test('only good news shares a place: an error that names one still has its own', () => {
++  const { showToast } = view.output.props.value;
++  for (let at = 0; at < 2; at += 1) showToast({ tone: 'error', title: 'Not saved', message: 'Try again.', place: 'attendance' });
++  assert.equal(shown().length, 2);
++});
++
++test('an extension that needs a look is said, and stays when the next mark is saved', async () => {
++  globalThis.__wouldShorten = 1;
++  await mark('present');
++  globalThis.__wouldShorten = 0;
++  await mark(null);
++  await mark('present');
++  assert.deepEqual(shown(), [['Attendance correction saved', '1 extension would have shortened — review before changing.'], CORRECTION]);
++});
