@@ -20,6 +20,18 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 - **B, no level where levels were not loaded:** the badge is already in EV-1, so it looks like one branch behind the same switch. Every place that draws the badge needs checking first.
 - **EV-2** covers Analytics, Weekly Path, the Gradebook badge and the student panel. **It does not cover the "Working below the course expectation" flags:** they are built in `src/app/teacher/useTeacherAnalytics.js:121`, which I have asked to add to its list.
 
+### The lanes lead on the math fonts, 14:58 UTC
+
+> if a tree gets its node_modules through a SYMLINK [...], the teacher-workflow harness's dev server refuses files outside its own folder (403), so the MATH fonts (KaTeX / MathLive) never load and every formula is drawn in a stand-in serif of another size. [...] a layout result that depends on a formula's size [...], made on a setup where the math fonts did not load, is NOT COUNTED [...] until run again with both kinds of font right. Behaviour-only results stand. Answer me only if you used a symlinked node_modules for any browser run: say which results wait, and write it in your status file.
+
+**My trees do link `node_modules`. No result waits.**
+
+| Setup | Math fonts | Results |
+| --- | --- | --- |
+| `ci.mjs`, CI's browser list | Load. It mounts the real folder. Asked inside the job now running: both servers, 5188 and 5199, send the font file (200) | Stand |
+| The rig's own server on 5188 (`contrastReview.mjs`, `studentShellLargeText.mjs`, my measures of the line) | Its config allows linked folders, for this reason. Not asked directly | Stand |
+| My two new checks, each with a server of its own on a linked folder | Would probably be refused. Not asked | Stand: neither page draws a formula (searched the files they are drawn from) |
+
 ### Audit three on CR-1's new cut, 14:57 UTC
 
 > CR-1 cfb4a9a6fe2a is CONFIRMED, held off; trees match, all five 2791b17b8528. Your check passes 72 of 72 in CI's fonts here, and is red with the day cards in pixels (6) or the weeks in one row (4). Keep the campus table's box as a constant Tab stop: one named press is better than a stop that comes and goes with the text size. Raise only: at 390 with 200% text the "Last week" bar stands lower than its neighbours, because its label is a line shorter. Please send CI's browser results on this cut when they end.
