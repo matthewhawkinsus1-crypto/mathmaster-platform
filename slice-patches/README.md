@@ -344,7 +344,14 @@ Save-retry V5 alone: the same product code both ways, and the same clash in the 
 
 The ledger's record is written for one step at a time. Each sheet patch exits 0 on the one before it. **Two or more of the four sheet patches in one pull request exit 1**, and the record must be redone for the sum: `node scripts/switch-ledger.mjs --base <main> --write-pending --prune`, then a box for each entry. Done that way for a test tree, all seven patches together exit 0 against main. The audit found this for the sheet patches.
 
-**The strip and form 2 together:** `secureExamToolRoom.mjs`, form 2's hand-run check, goes red at one line, "assignment, 700x700". At that size the sheet is now a strip, which scrolls its list and not the panel the check reads. The strip's own check holds the same promise. The patch that lands second must move that size to 700 by 800, where the sheet is still a sheet; the audit should read that edit.
+**The strip and form 2 together:** `secureExamToolRoom.mjs`, form 2's hand-run check, goes red at one line, "assignment, 700x700". At that size the sheet is now a strip, which scrolls its list and not the panel the check reads. The strip's own check holds the same promise. **The patch that lands second carries this edit** to `tests/browser/secureExamToolRoom.mjs`, in the audit's shape. The size stays; the check reads whichever element scrolls. Line numbers are form 2's.
+
+| Line | Old | New |
+| --- | --- | --- |
+| before 146 | (nothing) | `const scroller = page.locator('[data-reference-strip-list], [data-reference-sheet]:not([data-reference-strip])');` |
+| 146, 148, 154 | `sheet.evaluate(` | `scroller.evaluate(` |
+
+Tried in CI's fonts, the assignment half: 28 of 28 with all seven patches, 28 of 28 with form 2 and no strip, and red at that one line when the strip forgets its place.
 
 # Which font
 
