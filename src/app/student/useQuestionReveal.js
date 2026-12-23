@@ -43,7 +43,10 @@ export function useQuestionReveal({ activeView, activeAssignmentId, currentQuest
     // 600px down at 1536x900 (live QA round 2, intermittent because it depends
     // on how fast the question renders). For a moment after the change, the
     // stage growing re-aims — unless the student has already scrolled, typed
-    // or touched, which is theirs to decide.
+    // or touched, which is theirs to decide. A tool that is still loading when
+    // the moment is up has the aim kept until it arrives: on a slow computer it
+    // came later, and the browser held the lines under it in place instead, so
+    // the tool opened above the screen.
     let settled = false;
     const studentMoved = () => { settled = true; };
     const settleEvents = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
@@ -52,10 +55,18 @@ export function useQuestionReveal({ activeView, activeAssignmentId, currentQuest
       ? new ResizeObserver(() => { if (!settled) reveal('auto'); })
       : null;
     if (observer && assignmentQuestionStageRef.current) observer.observe(assignmentQuestionStageRef.current);
-    const stopAiming = window.setTimeout(() => {
-      settled = true;
-      observer?.disconnect();
-    }, 1500);
+    let stopAiming = null;
+    let late = false;
+    const wait = () => {
+      stopAiming = window.setTimeout(() => {
+        // Once it has arrived, one more moment, for the tool's own growth.
+        const arriving = Boolean(assignmentQuestionStageRef.current?.querySelector?.('.mathmaster-tool-arriving, .mathmaster-work-view-loading'));
+        if (!settled && (arriving || late)) { late = arriving; wait(); return; }
+        settled = true;
+        observer?.disconnect();
+      }, 1500);
+    };
+    wait();
 
     return () => {
       window.cancelAnimationFrame(firstFrame);

@@ -810,6 +810,11 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
           VIEWPORTS: "1366x768,390x844"
         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
+      - name: A question opens on its work, however late its tool arrives
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/questionOpensInPlace.mjs
       # Finding the work: Home's counts (late or missing, due today, second
       # chances) each open Assignments on exactly the rows counted; a row
       # says what it can still earn and until when ("Reopened: earn up to 50
