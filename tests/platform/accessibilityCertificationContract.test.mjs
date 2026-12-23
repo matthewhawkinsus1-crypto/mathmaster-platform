@@ -105,7 +105,7 @@ const REQUIRED_TEACHER_SCREENS = {
   'teacher-weekly-path': [null],
   'teacher-action-center': [null],
   'teacher-grade-export': [null, 'review', 'selection', 'district-ids'],
-  'teacher-secure-exams': [null, 'session', 'delete', 'preview'],
+  'teacher-secure-exams': [null, 'session', 'session-started', 'delete', 'preview'],
   'teacher-pacing': [null],
   'teacher-attendance': [null],
   'teacher-parent-contacts': [null],
@@ -280,7 +280,7 @@ test('the fifth slice audits each layer as itself, and its other states as the w
   assert.match(read('src/components/liveChallenge/LiveChallengeArenaProjector.jsx'), /className="mm-arena-shell"/, 'the projector carries the class the scene names');
   const whole = [
     ['teacher-assignments', 'create'], ['teacher-preflight', 'classes'], ['teacher-live-challenge', 'round'], ['teacher-live-challenge', 'results'],
-    ['teacher-live-challenge', 'final'], ['teacher-grade-export', 'selection'], ['teacher-grade-export', 'district-ids'], ['teacher-secure-exams', 'session'],
+    ['teacher-live-challenge', 'final'], ['teacher-grade-export', 'selection'], ['teacher-grade-export', 'district-ids'], ['teacher-secure-exams', 'session'], ['teacher-secure-exams', 'session-started'],
     ['teacher-secure-exams', 'delete'], ...TEACHER_SCREENS.find((entry) => entry.id === 'teacher-student-detail').scenes.map((scene) => ['teacher-student-detail', scene.id]),
   ];
   for (const [screenId, sceneId] of whole) {
