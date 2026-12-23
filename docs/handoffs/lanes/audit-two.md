@@ -10,6 +10,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 | ASSIGNMENT-MENU-EDIT-QUESTIONS `fe26a2397e74…` | **TAKE, words to the owner**; two old mentions must follow it |
 | REVIEW-FIRST-BOX-QUIET `f613ec960deb…` | **TAKE**, once the owner says yes to the look |
 | REVIEW-FIRST-BOX-WORDS `c8b54a4b7a7f…` | **TAKE, words to the owner** |
+| Design page: the parent login, with the count (`92f7517cf9d8`) | **CONFIRMED**; three small corrections, none changes a decision |
 | Design page: the parent login, corrected (`390fbba45cc5`) | **CONFIRMED but for two sentences** |
 | The same page, first read (`ebf63a25ce1e`) | Corrections; all made but for the two above |
 | PACING-PLAIN-WORDS, re-cut `dcaa79376df0…` | **TAKE, words to the owner** |
@@ -45,6 +46,41 @@ Branch `claude/lane-polish-fixes-assignments-library` at `60547c5e4`, each alone
 
 - **REVIEW-ASKS-FIRST**, sha256 `1aeaba4d5d9b6cf5bf60449a1723ebd8fa80fd3f7cb874af9a0bf09f0c7c53ba`, tree `a817c4d8f6f5`: **stands. TAKE, once the owner says yes to the layout.** Against the cut I read, the product change is my heading-level change as written, with its comment. The tests change as I asked, plus the lane's own check that the panel obeys the level it is given. That check is needed: with the panel's level fixed at 3 again, it is the one that goes red. With the level not passed, two tests go red. 629 of 629 in the test files that name the changed files.
 - **OLDER-LESSON-WORDS**, sha256 `e3ec1512ebf347ecc0aa2001bfc87be7a55473f58d64a07ff604673397386ab6`, tree `db066fb5e64a`: **stands. TAKE, words to the owner.** The only change is the two comment lines in `tests/browser/accessibilityTeacherScreens.mjs`.
+
+## THE PARENT LOGIN DESIGN, with the count: CONFIRMED
+
+`docs/plans/2026-12-22-parent-access-design.md` on `claude/lane-parent-access-design` at `92f7517cf9d8`, which has both the count and the fix to my two sentences. Read against main `870b3d781`.
+
+### The two sentences
+
+Both are right now. The page says the sign-in provider keeps an account of its own for the address, gives it no role, and removes it when the parent leaves, the student is deleted or the contract ends. The lane's own addition is right too: the account stays if a teacher, a student or another district's parent uses that address. "Each is tested on its own" is right.
+
+### The count: the method is fair, and the main numbers hold
+
+- **The table adds up:** 27 kinds, 1,729 = 772 + 806 + 151, and every row.
+- **I wrote my own rule for the largest kind** (`multiAnswer`, 965 questions) without the lane's. It gives **185 whole, the lane's number exactly**, and 430 that lose their choices.
+- **Number line: confirmed.** The same 5 questions print, under "Given", the inequality the student is meant to work out: `m3l3-cw-5`, `m3l3-cw-7`, `m3l3h-cw-3`, `m3l3h-cw-4` and `m3l3h-cw-14`.
+- **Transformations, 39 of 55 "cannot be done":** I read all 55 prompts. It is fair. Most say "the graph is shown" or "each labeled point", and neither is on the sheet.
+
+**My spot check: 20 questions,** drawn by a fixed seed, 6 from `multiAnswer` and 14 from other kinds. By my own reading 13 are whole, 4 have parts missing and 2 cannot be done. The last, a dog-run question with number tiles, can be worked from its words without the tiles. The lane keeps no list of its answer for each question, so I can compare only by kind. By kind I found one that its rule may treat too hard: `fph-p-3`, whose two labels only repeat the expressions in the prompt.
+
+### Is the line drawn fairly?
+
+**Yes, and it leans to the strict side, which is the safe side here.** The owner should know which way it leans:
+
+- **"Parts missing" holds two different things.** Losing the choices is a real loss (454). Losing only labels is often a small one. Of the 350 such questions in `multiAnswer`, 33 have labels that only repeat the prompt, by my rule. In 14 of the others that I read, about 9 can still be done, because the label names a step ("GCF", "Completely factored form"). So "A label is often the real question" is too strong. "Sometimes" is right.
+- **So 45% is a floor, not the middle.** The conclusion does not change: the worksheet cannot be reused as it is, because of the choices, cards and tables alone.
+- **"Whole" does not count an empty grid.** All 150 systems questions are called whole, and 105 of them speak of a graph while the sheet gives no grid. That is fair for a parent who only looks. It is not fair to say it of the worksheet as something to work on, so say it in the limits.
+
+### Three small corrections
+
+1. "A label is often the real question" should be "sometimes", with the two sizes shown apart: 454 lose choices, 352 lose only labels.
+2. Under "What must be proved", item 2 says "the count below". It is above.
+3. "What was not checked" still says "For section 8: nothing was run or tried." The count was run. Say "apart from the count".
+
+**Worth doing:** keep the per-question list with the page's working files, so that L4's repeat of the count can be compared question by question.
+
+Not checked: that 891 need only words and 66 a picture; the 133 graphs; any printed sheet.
 
 ## THE PARENT LOGIN DESIGN, corrected: CONFIRMED but for two sentences
 
