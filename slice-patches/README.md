@@ -98,10 +98,10 @@ On `main` at `44403d0d1fe9`, the newest when this was written, all three apply u
 
 - **The count.** 965 built-in questions are answered in parts; 780 lost some of it on paper, and now none does. Questions whose words are all on the sheet go from 754 to **1,534 of 1,729**. Counting what a graph still loses as well, truly whole goes from 566 to **1,318**.
 - **How the count reads after patch 1.** The parent access lane's script, taught the new parts, says 1,526, not 1,534. The other 8 are number line questions it now marks as missing their inequality. In 5 that inequality is the answer patch 1 took off on purpose; 3 say it in LaTeX, which the script does not match.
-- **Order.** Choices print in the order the student's screen shows them, by the screen's own function, never as stored: authors often write the right one first. A test holds that the right one is not first more than chance would have it, and that the order does not change when the key is taken out.
+- **Order.** Choices print in the order the student's screen shows them, by the screen's own function, never as stored: authors often write the right one first. Tests hold that the sheet's order is the screen's, that the right one is not printed first because it was stored first, and that the order does not change when the key is taken out.
 - **Letters.** Parts are lettered a, b, c, except in the 48 questions whose author already lettered or numbered them.
 - Never printed: an answer, a hint, a rationale or an example of an answer.
 - **Longer sheets.** The 57 student sheets go from 760 to 1,002 pages in all. None stops, no page runs over its foot; 35 cards go on over a second page.
 - Server functions touched: none. First load by content: 0 bytes. Site on disk: 3,998 bytes more than patch 3.
-- Run so far: its own 5 tests; seven mutations, all red (one passed at first, and a test was added for it); 101 related tests; lint, build, budget and ledger exit 0. Pages looked at: three lessons as student sheets (`docs/handoffs/lanes/worksheet-whole/2026-12-23-parts.png`, taken before the letters were left off question 11's kind).
+- Run so far: its own 5 tests; six mutations, all red (one passed at first, and a test was added for it); 101 related tests; lint, build, budget and ledger exit 0. Pages looked at: three lessons as student sheets (`docs/handoffs/lanes/worksheet-whole/2026-12-23-parts.png`, taken before the letters were left off question 11's kind).
 - Existing tests: four files call the sheet's builder by its new name, `assignmentWorksheetModel`; no assertion changed.
