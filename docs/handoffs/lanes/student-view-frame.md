@@ -60,7 +60,23 @@ page, not a running game. Its full suite is the whole set's, below.
 
 **Everything on the list from this lane is taken by the audit, 22 December: 1c, 2a, 2b, 2c, 2d, 2f, T-2 and T-3, nothing owed.** Its own full suite on the whole set on main
 `3c11bfcef`: 22,232 passed, 0 failed, 2 skipped; browser 716 of 716. It says the set also applies on main `870b3d781`. **Still not checked by anyone: a real
-Graph the Line round with the new view on.** Waiting: SV-2e only.
+Graph the Line round with the new view on.** Waiting: SV-2e; 2g is with the audit.
+
+**`SV-2g-full-screen-refused.patch`: GATED, lands after T-3; with audit eleven.** (The owner's yes to Q239.)
+sha256 `46c7829e636c14fcc33a84ea9b3884bcaf81c8f21aebe43d6d11bcdf55a5b9f4`, on the whole list below on main `3c11bfcef`, tree `372df11d` to `7b0bf399`. Main `870b3d781` does
+not touch its files.
+
+- When the browser refuses full screen, the top bar's button stays, keeps focus, and says "Full screen is not available here" just under itself. The words go when the student
+  moves on. The next press asks again. A browser that has no full screen at all still gets no button. Pictures: `slice-patches/pictures/laptop-full-screen-refused-*.png`.
+- Full suite 22,232 passed, 0 failed, 2 skipped, exit 0. (Its first run had one failure, the Log Out test: the button read itself from the press's event. Fixed in the button; the
+  test is unchanged.) Lint 0, ledger 0. Frame check 124 of 124 (14 new, `--only=refused`), question check 263 of 263 (before that fix).
+  Switch-off build identical with and without it, 783 files. Four planted faults caught.
+- Not checked: a real device policy (the refusal is simulated), a screen reader. No check covers the line that focuses the button on a click for Safari.
+
+**A Live Challenge round in the ordinary page (audit eleven's note): 2f does not cover it, and no patch is owed.** 2f hides the places only under the two full-screen games, which
+cover them. In an ordinary round the places are on the screen, so Tab must reach them. Driven on the places lane's copy `cd2309bbf` at 1366x768: focus starts on the game's
+heading, its own buttons come first, and the places only after Tab has gone round the page. Leaving by a place loses an answer picked but not locked in, as today's "Back to Grades" does;
+Home, Grades and Assignments each show the way back in. Hiding the places during a round would be a design choice for the owner.
 
 ### The landing list
 
@@ -215,12 +231,6 @@ notice at a time, in the order presenting, Spotlight request, Live Challenge, pa
   estimate, not your grade", because today's Grades never shows that number without it.
 
 ## Polish notes
-
-- **Full screen refused (raised by the places lane, 22 December; read in the code, not yet driven by me).** When a browser refuses the press, the top bar's button is taken away, as the
-  rule in `studentFullScreen.js` says ("gets no button"). A keyboard student who pressed it loses their place: focus falls to the page. One passing refusal, such as
-  a page that had lost focus to the browser's own bar, also takes the button away until the next load. The question's own button stays, for that reason.
-  Recommended: the top bar's stays too, focus stays on it, and it says "Full screen is not available here". New words, so the lead's or the owner's to
-  choose. The least that must be done before the switch goes on: focus is not lost. A small patch after landing.
 
 Raised only, not fixed.
 

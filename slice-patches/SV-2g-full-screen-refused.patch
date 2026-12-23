@@ -1,0 +1,246 @@
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameParts.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameParts.jsx.json
+index 4df28ed8f489e5194c5891a8d30ac632def9f56a..7556ea5e42a8de7a057b4561296de274ac62df6c 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/StudentFrameParts.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentFrameParts.jsx.json
+@@ -2,7 +2,7 @@
+ {"key":"1469cc777f790b56","at":"+74","box":"b","what":"Slice 1c: the parts of the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"17a5a8605c7f4b93","at":"+228","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"3f0113a8b7313231","at":"+220,2","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+-{"key":"49f4705ea94f7a43","at":"+175,47","box":"b","what":"Slice 1c: the parts of the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"4dd0c60efd68851f","at":"+178,63","box":"b","what":"Slice 2g: where the browser refuses full screen, the top bar's button stays, keeps focus and says so. A later file; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLiveAndFullScreen.test.mjs, tests/browser/newStudentViewFrame.mjs --only=refused"},
+ {"key":"4fe869431bee7f52","at":"+101","box":"b","what":"Slice 2b: the new view's Grades and its place in the frame, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."},
+ {"key":"53c69294136f6e44","at":"+277,2","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"5898186f13f2dcaa","at":"+38,3","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
+index ae7a9ba1b796d13e6574bf42a235392d30976b45..cdcdb5dda6410ea7cf3425a8373d94a9b6ae4812 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
+@@ -1,16 +1,16 @@
+ [
+ {"key":"0192179693192556","at":"+85","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"192e0e2c43934f82","at":"+186,32","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+-{"key":"1c1a77b0a6068b8c","at":"+133,30","box":"b","what":"Slice 1c: the new view's stylesheet, imported by its later files only. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"286350449bcbfda5","at":"+89,2","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+-{"key":"32938299bb68da82","at":"+256,9","box":"b","what":"Slice 1c: the new view's stylesheet, imported by its later files only. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"3bc3e8bf4633d5cd","at":"+163","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"4b44902a825e669a","at":"+108,3","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"51fbeb4c4f40e75a","at":"+142,39","box":"b","what":"Slice 2g: where the browser refuses full screen, the top bar's button stays, keeps focus and says so. A later file; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLiveAndFullScreen.test.mjs, tests/browser/newStudentViewFrame.mjs --only=refused"},
+ {"key":"5ef92bd08d78526c","at":"+113","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"63fdfcc70ae8bffa","at":"+3","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"657125f40231ce42","at":"+248,2","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"8a8716fe57bd3a3e","at":"+44,38","box":"b","what":"Slice 2f: while a Live Challenge round is up, the places it covers are hidden and it sits under the top bar's layer. The sheet is imported by later files only; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs --only=round"},
+ {"key":"cafdb5c6bfa9d2de","at":"+169","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"ccd806c12162b828","at":"+274,10","box":"b","what":"Slice 2g: where the browser refuses full screen, the top bar's button stays, keeps focus and says so. A later file; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLiveAndFullScreen.test.mjs, tests/browser/newStudentViewFrame.mjs --only=refused"},
+ {"key":"cdb61983577de4ed","at":"+241,6","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"ed39e0280cf695f8","at":"+23","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentFullScreen.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentFullScreen.js.json
+index cda5a4412524482821e4cc9e8c75497713885cb1..82e363c6c80a104714b0a37c314ad522c723b6aa 100644
+--- a/docs/plans/switch-ledger/src/platform/student/nextView/studentFullScreen.js.json
++++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentFullScreen.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"2c1609bb718053ef","at":"+1,157 (added)","box":"b","what":"Slices 1c and 1d, a new later file: full screen on a press, remembered on the device per student, one state for the top bar's button and the question's. Imported only by the chrome; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLiveAndFullScreen.test.mjs, tests/browser/newStudentViewFrame.mjs"}
++{"key":"3dc6165226c68441","at":"+1,162 (added)","box":"b","what":"Slice 2g: where the browser refuses full screen, the top bar's button stays, keeps focus and says so. A later file; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLiveAndFullScreen.test.mjs, tests/browser/newStudentViewFrame.mjs --only=refused"}
+ ]
+diff --git a/src/app/student/next/StudentFrameParts.jsx b/src/app/student/next/StudentFrameParts.jsx
+index 6363addfafca1f003cec59d93b3151b2002debff..3cd47034c3d73d48330a314c2f58339e05eca7c1 100644
+--- a/src/app/student/next/StudentFrameParts.jsx
++++ b/src/app/student/next/StudentFrameParts.jsx
+@@ -206,13 +206,29 @@ export function StudentFramePoints({ points = null }) {
+   );
+ }
+ 
+-/** Full screen, and the way out of it, in the same corner (studentFullScreen.js). */
++/**
++ * Full screen, and the way out of it, in the same corner (studentFullScreen.js).
++ * Where the browser refuses it, the button stays, focus with it, and the words
++ * are under it until the student moves on from the button.
++ */
+ export function StudentFullScreenButton({ on = false, onToggle = null }) {
++  const button = useRef(null);
++  const [refused, setRefused] = useState(false);
++  const press = async () => {
++    // Safari does not focus a button that is clicked, and it is leaving the button that takes the words away.
++    button.current?.focus();
++    // Taken away first, so a second refusal is read out too.
++    setRefused(false);
++    setRefused(await onToggle?.() === false);
++  };
+   return (
+-    <button type="button" className="sv-tool" data-student-full-screen={on ? 'on' : 'off'} aria-label={on ? undefined : 'Full screen'} title={on ? undefined : 'Full screen'} onClick={onToggle}>
+-      <StudentFrameIcon name={on ? 'leaveFullScreen' : 'fullScreen'} />
+-      {on && <span>Exit full screen</span>}
+-    </button>
++    <span className="sv-full">
++      <button ref={button} type="button" className="sv-tool" data-student-full-screen={on ? 'on' : 'off'} aria-label={on ? undefined : 'Full screen'} title={on ? undefined : 'Full screen'} onClick={press} onBlur={() => setRefused(false)}>
++        <StudentFrameIcon name={on ? 'leaveFullScreen' : 'fullScreen'} />
++        {on && <span>Exit full screen</span>}
++      </button>
++      <span className="sv-full__refused" role="status">{refused && !on ? 'Full screen is not available here' : ''}</span>
++    </span>
+   );
+ }
+ 
+diff --git a/src/components/student/next/studentNext.css b/src/components/student/next/studentNext.css
+index 38713eeae76ed15d26b71c2b5fa7330c97276bc1..6fc4ed37755c878b9a9f06ffb346e303a0b3fcc5 100644
+--- a/src/components/student/next/studentNext.css
++++ b/src/components/student/next/studentNext.css
+@@ -165,6 +165,15 @@ html[data-student-view='new'][data-student-layout='phone']:has([data-next-live-b
+   font: inherit; font-size: calc(14 * var(--mm-px)); font-weight: 800; cursor: pointer;
+ }
+ .sv-tool:hover { background: var(--mm-surface-hover); }
++/* Under the button, so the bar does not move, and it takes no press meant for what is under it. */
++.sv-full { position: relative; display: inline-flex; }
++.sv-full__refused {
++  position: absolute; top: calc(100% + 6px); right: 0; width: max-content; max-width: min(300px, calc(100vw - 32px)); box-sizing: border-box; padding: 8px 12px; pointer-events: none;
++  border: 1px solid var(--mm-border); border-radius: 9px; background: var(--mm-surface-raised, var(--mm-surface)); color: var(--mm-text-strong);
++  font-size: calc(14 * var(--mm-px)); font-weight: 700; line-height: 1.35; box-shadow: var(--mm-shadow-lg);
++}
++/* Empty it has no size, but stays for a screen reader: words put into a part that was not drawn may not be read out. */
++.sv-full__refused:empty { padding: 0; border: 0; box-shadow: none; }
+ .sv-live:focus-visible, .sv-tool:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
+ @media (forced-colors: active) { .sv-live__dot { background: CanvasText; } }
+ 
+@@ -267,6 +276,7 @@ html[data-student-layout='phone'] .sv-account__confirm {
+ .mathmaster-support-high-contrast .sv-up,
+ .mathmaster-support-high-contrast .sv-live,
+ .mathmaster-support-high-contrast .sv-tool,
++.mathmaster-support-high-contrast .sv-full__refused,
+ .mathmaster-support-high-contrast .sv-account__me,
+ .mathmaster-support-high-contrast .sv-account__panel button,
+ .mathmaster-support-high-contrast .sv-account__confirm button,
+diff --git a/src/platform/student/nextView/studentFullScreen.js b/src/platform/student/nextView/studentFullScreen.js
+index 070515883d0960d7cb5c18e6b4f8dfd3f019f9b3..313080a50f062a7c5e45c46813f47460dd03a75c 100644
+--- a/src/platform/student/nextView/studentFullScreen.js
++++ b/src/platform/student/nextView/studentFullScreen.js
+@@ -16,8 +16,10 @@
+  * - Never during a secure exam: that screen has its own locked full screen
+  *   (SecureExamContainer.jsx). While one is in progress this asks for
+  *   nothing, and what the exam's full screen does changes no saved choice.
+- * - A browser that has no full screen, or that refuses a press (a district's
+- *   device policy), gets no button; the page still uses the whole window.
++ * - A browser that has no full screen gets no button; the page still uses the
++ *   whole window. One that refuses a press (a district's device policy) keeps
++ *   it: a button that goes away when pressed drops the student's focus. The
++ *   top bar's says so in words, and the next press asks again.
+  * - THE ONE OWNER of full screen in the new view: the top bar's button and the
+  *   question's (slice 5) both use this hook, so there is one saved choice, and
+  *   what one of them asked for the other can end.
+@@ -75,11 +77,11 @@ let entering = null;
+  * { offered, on, toggle, leave }
+  *
+  * `blocked`: a secure exam is in progress. `leave({ keep })` leaves full
+- * screen; with `keep` the saved choice stays.
++ * screen; with `keep` the saved choice stays. `toggle` answers false when the
++ * browser refused.
+  */
+ export const useStudentFullScreen = ({ studentId = null, blocked = false } = {}) => {
+   const [on, setOn] = useState(isFullScreen);
+-  const [refused, setRefused] = useState(false);
+   const blockedRef = useRef(blocked);
+   blockedRef.current = blocked;
+   if (blocked) ours = false;
+@@ -113,10 +115,13 @@ export const useStudentFullScreen = ({ studentId = null, blocked = false } = {})
+       ours = false;
+       saveStudentFullScreen(studentId, false);
+       leave();
+-      return;
++      return true;
+     }
+-    if (await enter()) saveStudentFullScreen(studentId, true);
+-    else if (!blockedRef.current) setRefused(true);
++    if (await enter()) {
++      saveStudentFullScreen(studentId, true);
++      return true;
++    }
++    return blockedRef.current;
+   }, [enter, leave, studentId]);
+ 
+   useEffect(() => {
+@@ -153,5 +158,5 @@ export const useStudentFullScreen = ({ studentId = null, blocked = false } = {})
+     return stop;
+   }, [blocked, enter, studentId]);
+ 
+-  return { offered: fullScreenOffered() && !refused && !blocked, on, toggle, leave };
++  return { offered: fullScreenOffered() && !blocked, on, toggle, leave };
+ };
+diff --git a/tests/browser/newStudentViewFrame.mjs b/tests/browser/newStudentViewFrame.mjs
+index 2a892c47a3b5d677ec8d5de51fd5035cc5550b01..524999b9b2f76fb6a59b14cfdfd562ce4647bce2 100644
+--- a/tests/browser/newStudentViewFrame.mjs
++++ b/tests/browser/newStudentViewFrame.mjs
+@@ -10,6 +10,7 @@
+  *   full      full screen is the whole page's, only on a press; remembered on the device and taken up on the first press
+  *             after a reload; Up leaves it and goes up, keeping the choice; the button ends it for good
+  *   round     a Live Challenge round covers the places: Tab skips them, and the account menu opens over it;
++ *   refused   a browser that refuses full screen: the button stays, keeps focus and says so
+  *   notices   the pack-up line, a Spotlight request and a Live Challenge invite are full-width rows under the bar; a
+  *             student who declutters sees one
+  *   phone     More holds Rewards, Tests, the account and Log Out; Escape closes it and focus is back on More; no target
+@@ -154,6 +155,34 @@ const scenes = {
+     check(!(await inFullScreen(page)) && await saved(page, PLAIN) === null, 'full: the button ends it, and it is forgotten');
+     await context.close();
+   },
++  // A browser that refuses: the button stays, keeps focus and says so, until the student moves on from it.
++  refused: async () => {
++    const said = (page) => page.locator('.sv-top [role="status"]').filter({ hasText: 'Full screen is not available here' });
++    for (const [studentId, theme] of [[PLAIN, 'light'], [SUPPORTED, 'dark']]) {
++      const { context, page, errors } = await openStudent({ studentId, params: WARM_UP_OPEN, ...LAPTOP, colorScheme: theme });
++      await page.evaluate(() => { window.asked = 0; document.documentElement.requestFullscreen = () => { window.asked += 1; return Promise.reject(new TypeError('not granted')); }; });
++      const button = page.locator('[data-student-full-screen]');
++      const before = await button.boundingBox();
++      const focused = () => button.evaluate((node) => node === document.activeElement);
++      check(await said(page).count() === 0, `refused ${theme}: nothing said before a press`);
++      await button.focus();
++      for (const [key, asked] of [['Enter', 1], ['Space', 2]]) {
++        await page.keyboard.press(key);
++        await page.waitForTimeout(200);
++        check(await page.evaluate(() => window.asked) === asked && await said(page).count() === 1 && await focused(), `refused ${theme}: ${key} asks, the button says it is not available and keeps focus`);
++      }
++      const words = await said(page).evaluate((node) => { const r = node.getBoundingClientRect(); return { inside: r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, cut: node.scrollWidth > node.clientWidth + 1, height: r.height }; });
++      check(words.inside && !words.cut && words.height > 20 && JSON.stringify(await button.boundingBox()) === JSON.stringify(before), `refused ${theme}: the words are whole and on screen, and the bar does not move`, words);
++      await shot(page, `laptop-full-screen-refused-${theme}`);
++      await page.keyboard.press('Tab');
++      check(await said(page).count() === 0 && await button.count() === 1, `refused ${theme}: the words go when the student moves on, and the button stays`);
++      await button.click();
++      await page.waitForTimeout(200);
++      check(await said(page).count() === 1 && await focused(), `refused ${theme}: the same for a click`);
++      check(errors.length === 0, `refused ${theme}: no page error`, errors);
++      await context.close();
++    }
++  },
+   notices: async () => {
+     // On Grades: Home draws the Live Challenge as a card of its own.
+     const arrive = async (page) => {
+diff --git a/tests/platform/newStudentViewLiveAndFullScreen.test.mjs b/tests/platform/newStudentViewLiveAndFullScreen.test.mjs
+index ec28d6013b74b31a433b202a8dd26ef7a930647e..3192ca661b6e4539e237da5f685396f821d69b85 100644
+--- a/tests/platform/newStudentViewLiveAndFullScreen.test.mjs
++++ b/tests/platform/newStudentViewLiveAndFullScreen.test.mjs
+@@ -84,7 +84,7 @@ const withFullScreen = async (run, { refuse = false, offered = true, saved = {}
+     await draw();
+     await run({
+       draw, say, hook: () => hook, other: () => other, asked: () => asked, saved: () => values.get(`${STUDENT_FULL_SCREEN_STORAGE_PREFIX}s1`) ?? null,
+-      toggle: async () => { await React.act(async () => { await hook.toggle(); }); await say('fullscreenchange'); },
++      toggle: async () => { let answer; await React.act(async () => { answer = await hook.toggle(); }); await say('fullscreenchange'); return answer; },
+       toggleOther: async () => { await React.act(async () => { await other.toggle(); }); await say('fullscreenchange'); },
+       leave: async (options) => { await React.act(async () => { hook.leave(options); }); await say('fullscreenchange'); },
+       escape: async () => { document.fullscreenElement = null; await say('fullscreenchange'); },
+@@ -168,11 +168,15 @@ test('a secure exam has its own full screen: this one asks for nothing, offers n
+   }, { saved: REMEMBERED });
+ });
+ 
+-test('a browser with no full screen, or one that refuses the press, gets no button', async () => {
++test('a browser with no full screen gets no button; one that refuses the press keeps it, says so, and is asked again', async () => {
+   await withFullScreen(async (page) => { assert.equal(page.hook().offered, false); }, { offered: false });
+   await withFullScreen(async (page) => {
+     assert.equal(page.hook().offered, true);
+-    await page.toggle();
+-    assert.deepEqual([page.hook().offered, page.hook().on, page.saved()], [false, false, null]);
++    for (const presses of [1, 2]) {
++      assert.equal(await page.toggle(), false);
++      assert.deepEqual([page.hook().offered, page.hook().on, page.saved(), page.asked()], [true, false, null, presses]);
++    }
+   }, { refuse: true });
++  // Only a refusal is told: not a press that worked, either way.
++  await withFullScreen(async (page) => { assert.deepEqual([await page.toggle(), await page.toggle()], [true, true]); });
+ });
