@@ -21,7 +21,22 @@
 
 All were applied with `git am` to a fresh checkout and gave these trees. Withdrawn: `a65e7964`, `ab7a3fc6`, `a801cfef`, `153c5979`, `dd0e1cd4` and, for the bell schedule, `bb009332`. Server functions: none. No rules, nothing under `.github/`.
 
-## The newest main, `dc8f618d28a3abd9c4eacbcfd8cffc52409ca311` (15:09 on 23 December)
+## The newest main, `c31cb695c453567423cecdfc0fd260ceb12fc8c8` (16:32 on 23 December)
+
+**Every patch here still applies as it is, same sha256, and none touches a file that main changed.** `npm run ledger:switches` exits 0 on each and on both whole stacks; `switchLedger.test.mjs` passes, 14 of 14.
+
+| On that main | Tree |
+| --- | --- |
+| A; B; B2 | `85bfdca7df71`; `a246549999fa`; `5bc489da0afa` |
+| C; L; the bar patch | `b4e866503fe3`; `b97ffac1ee4e`; `25ba8095a545` |
+| A, B, the bar patch, L, without the 26 | `12cd2aa2ca1d` |
+| The 26 (`65a9933c70c3`); and A; and B; and the bar patch | `b404ade08991`; `6245512d94f8`; `aae83f9dfef0`; `7e9419baec97` |
+| **The whole ruled order** | `ff999f3812c1` |
+| Bell schedule; Action Center `-ON-MAIN` | `328a57bca8f7`; `c7ec3a265da8` |
+
+**The browser list goes on where it is,** on `20d09d1732c8`, by the lead's rule. **After it,** on this main: the one file under `src/` that changed is the generated Path manifest, which only the teacher's Path release panel loads, and none of the 51 jobs opens that panel. But six of the 51 use the demo school, whose stand-in server now runs changed marking code: `radical-server-grading`, `submit-and-finish`, `restored-draft-focus`, `step-algebra-operand`, `student-grade-journeys` and `pass3-student-journeys`. No built file differs for them; whether they run again is asked of the lead. The tools tests, plain checks, nearby tests and first load on this main also wait for the list to end, so that nothing loads the machine beside it.
+
+## The main before it, `dc8f618d28a3abd9c4eacbcfd8cffc52409ca311` (15:09 on 23 December)
 
 **Every patch here still applies as it is, with the same sha256.** None touches a file that main changed. `npm run ledger:switches` exits 0 on each.
 
@@ -226,7 +241,7 @@ There is no cut of L for after A and B2: it clashes there in that record only, a
 
 **Cited so far, 4 of 31,** passed on the student screens lane's last cut of the 26 alone (tree `a9f7a54f7263` on `dc8f618d28a3`, rig `0464cf0ad`, CI's fonts; its message of 16:37): `pass3-test-cycle-rich-tools`, `pass3-graph-feature-rush`, `pass3-graph-the-line`, `pass3-systems-rush-screens`. No red there so far.
 
-**Run here so far, 2 of 51,** on `20d09d1732c8`: the keyboard and names job, which holds `closedVerdictChip.mjs`, and `student-runtime`. Both pass (16:27).
+**Run here so far, 3 of 51,** on `20d09d1732c8`: the keyboard and names job, which holds `closedVerdictChip.mjs`, `student-runtime` and `student-runtime-3`. All pass (16:38).
 
 The three questions, asked of each of the 28: does any step (1) close a question so a verdict is drawn, (2) reach a last try, (3) open a question on a phone or upright tablet and close it, or measure the laptop's bottom bar? Read from the drivers, not from a run. The student-polish audit read the drivers of the 17 cited rows too and moved none. Where I could not rule it out I wrote yes.
 
