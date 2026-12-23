@@ -1,53 +1,71 @@
-HELD: not offered for main yet. A question with the student's own numbers keeps the answer typed into it. Base: main 5e709c6d28ac. Resulting tree: 3e0d07af09b0.
+HELD: not offered for main yet. A question with the student's own numbers keeps the answer typed into it, and what the student has open. Second cut (compares what the question says, not how it was dealt). Base: main 48069868092b. Resulting tree: c8ab38186395.
 
 diff --git a/docs/plans/switch-ledger/notes/own-numbers-keep-the-answer.md b/docs/plans/switch-ledger/notes/own-numbers-keep-the-answer.md
 new file mode 100644
-index 000000000..ec142624b
+index 000000000..d183bd928
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/own-numbers-keep-the-answer.md
 @@ -0,0 +1,11 @@
 +# A question with the student's own numbers keeps the answer typed into it (lane: student Chromebook day)
 +
-+One place in `src/QuestionEngine.jsx`, box **d (a fix)**. HELD until the lanes lead releases it.
++One step in `src/QuestionEngine.jsx`, and the comparison it uses; box **d (a fix)**. HELD until the lanes lead releases it.
 +
-+**What a student saw on main.** The first time they opened a question that gives each student their own numbers, by its address, and typed a complete answer, Submit went grey about a second later and stayed grey, with nothing to say why. Typing again brought it back.
++**What a student saw on main.** The first time they opened a question that gives each student their own numbers, by its address, and typed a complete answer, Submit went grey about a second later and stayed grey, with nothing to say why. Typing again brought it back. In the same moment whatever they had open closed by itself: the calculator, the hint they were reading, the reference sheet, and the scratchpad, with the work in it gone and no question about saving it.
 +
-+**Why.** The app writes down which version of the question it showed and hands that back a moment later. The question is built again, word for word the same, and the step that starts a new question clean took the new object for a new question. It now compares what the question says, and which problem it is (`generationKey`). A new problem, though it has the same words, and a question the teacher has changed still start clean.
++**Why.** The app writes down which version of the question it showed and hands that back a moment later. The question is built again, word for word the same, and the step that starts a new question clean took the new object for a new question. It now compares what the question says, its version, and which problem it is (`generationKey`). How a version was dealt is left out: where a question has fewer versions than the class needs, that differs though the question does not. A new problem, though it has the same words, and a question the teacher has changed still start clean, and still close what was open.
 +
 +No switch: it changes nothing until a question is built again unchanged. No word a student reads changes.
 +
-+Tests: `tests/browser/ownNumbersKeepAnswer.mjs` (red on main at "Submit stays on"; mutation-checked three ways). No workflow runs it yet. For the integrator, in `.github/workflows/student-runtime-browser-gates.yml`, beside `day2NonuniqueJourneys.mjs`: `run: node tests/browser/ownNumbersKeepAnswer.mjs`, with that job's `PLAYWRIGHT_MODULE: playwright`. It starts its own server.
++Tests: `tests/browser/ownNumbersKeepAnswer.mjs`. On main it is red at "Submit stays on", at the same check for a question with few versions, and at each of the four panels. Mutation-checked: without `generationKey`, without the words, and with how it was dealt, one check is red each. Without the version (`fingerprint`) none is: the words already differ. No workflow runs it yet. For the integrator, in `.github/workflows/student-runtime-browser-gates.yml`, beside `day2NonuniqueJourneys.mjs`: `run: node tests/browser/ownNumbersKeepAnswer.mjs`, with that job's `PLAYWRIGHT_MODULE: playwright`. It starts its own server.
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index eea6d80e9..05148ef5f 100644
+index eea6d80e9..2f0320712 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -1,9 +1,12 @@
+@@ -1,9 +1,13 @@
  [
  {"key":"0795f0fe0c927f5f","at":"+208,4","box":"b","what":"Classwork notes: +const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')"},
-+{"key":"17ced1cda219f020","at":"+947,4","box":"d","what":"a question built again word for word keeps the answer typed into it (own-numbers-keep-the-answer)"},
  {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
 +{"key":"3772bed55f2a32a4","at":"+945","box":"d","what":"a question built again word for word keeps the answer typed into it (own-numbers-keep-the-answer)"},
  {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
  {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
  {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
-+{"key":"884ad65ee2b777ac","at":"+938,6","box":"d","what":"a question built again word for word keeps the answer typed into it (own-numbers-keep-the-answer)"},
  {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
- {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
+-{"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
++{"key":"c2c3193164dffe58","at":"+314,8","box":"d","what":"a question built again unchanged keeps the answer typed into it and what is open (own-numbers-keep-the-answer)"},
++{"key":"ddd2c979af0fcba0","at":"+946,7","box":"d","what":"a question built again unchanged keeps the answer typed into it and what is open (own-numbers-keep-the-answer)"},
++{"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"},
++{"key":"fa0521c217e15b28","at":"+956,4","box":"d","what":"a question built again unchanged keeps the answer typed into it and what is open (own-numbers-keep-the-answer)"}
  ]
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 743d586d3..f3a7e0e3e 100644
+index 743d586d3..6a26dfc6c 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
-@@ -935,11 +935,19 @@ function QuestionEngineBody({
+@@ -311,6 +311,14 @@ const barActionLabel = (label) => {
+ // can "no tool work" be said of an attempt (teacher signals).
+ const ANSWER_BOX_TYPES = ['multiAnswer', 'fraction', 'orderedPair', 'system', 'table', 'literal'];
+ 
++// What a question asks, without how it was dealt: a question built again from
++// the version written down for it is dealt another way (`familyDelivery.wrapped`,
++// `skippedForExclusion`) where the class has more students than it has versions.
++const questionAsShown = (question) => {
++  const { familyDelivery, familyPinNotice, ...shown } = question || {};
++  return stableStringify([shown, familyDelivery?.fingerprint]);
++};
++
+ function QuestionEngineBody({
+   question,
+   onGrade,
+@@ -935,11 +943,20 @@ function QuestionEngineBody({
     * again could not be submitted until the student changed an answer. The
     * question this state belongs to is remembered, not a first-run flag, so
     * React's development double mount is not mistaken for a new question.
 +   *
-+   * Nor is a question built again word for word. The app writes down which
++   * Nor is a question built again word for word (`questionAsShown`). The app writes down which
 +   * version of a question with the student's own numbers it showed, and hands
 +   * that back a moment later: the same question, as a new object. A complete
 +   * answer typed by then was forgotten, and Submit went grey until the student
-+   * typed again. Another problem (`generationKey`) is new, whatever it says.
++   * typed again; an open scratchpad closed on work not saved, and an open
++   * calculator, hint or reference sheet closed by itself. Another problem (`generationKey`) is new, whatever it says.
     */
 -  const resetForQuestionRef = useRef(processedQuestion);
 +  const resetForQuestionRef = useRef({ question: processedQuestion, generationKey });
@@ -57,7 +75,7 @@ index 743d586d3..f3a7e0e3e 100644
 +    const was = resetForQuestionRef.current;
 +    if (was.question === processedQuestion) return;
 +    resetForQuestionRef.current = { question: processedQuestion, generationKey };
-+    if (was.generationKey === generationKey && stableStringify(was.question) === stableStringify(processedQuestion)) return;
++    if (was.generationKey === generationKey && questionAsShown(was.question) === questionAsShown(processedQuestion)) return;
      setAnswerState(EMPTY_ANSWER_STATE);
      setFeedback(null);
      setLastSubmittedResponseKey(record.lastResponseKey || '');
@@ -70,10 +88,10 @@ index 000000000..3e75ab2f5
 +<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>A question with its own numbers keeps its answer</title></head><body><div id="root"></div><script type="module" src="./ownNumbersKeepAnswerMain.jsx"></script></body></html>
 diff --git a/tests/browser/ownNumbersKeepAnswer.mjs b/tests/browser/ownNumbersKeepAnswer.mjs
 new file mode 100644
-index 000000000..e92915a60
+index 000000000..4bc053d62
 --- /dev/null
 +++ b/tests/browser/ownNumbersKeepAnswer.mjs
-@@ -0,0 +1,78 @@
+@@ -0,0 +1,130 @@
 +// A QUESTION WITH THE STUDENT'S OWN NUMBERS KEEPS THE ANSWER TYPED INTO IT (1366x768).
 +//
 +//   node tests/browser/ownNumbersKeepAnswer.mjs        (starts its own Vite)
@@ -82,6 +100,12 @@ index 000000000..e92915a60
 +// back to the question. The question was rebuilt, word for word the same, and taken for a new one: a complete answer
 +// already typed was no longer known to be complete, and Submit went grey with nothing to say why, until the student
 +// typed again. A question that really is new must still start clean.
++//
++// The same step closed what the student had open: the calculator, a hint, the reference sheet, and the scratchpad with
++// the work in it, not saved and not asked about. They stay as the student left them, and close for a new problem.
++//
++// A question with fewer versions than the class needs is dealt another way when it is built again (?few): its words are
++// the same all the same.
 +//
 +// Exits 1 on any finding. Nothing reaches a network.
 +import { spawn } from 'node:child_process';
@@ -106,12 +130,18 @@ index 000000000..e92915a60
 +await context.route('**/*', (route) => (/^https?:\/\/(localhost|127\.0\.0\.1)/.test(route.request().url()) || !/^https?:/.test(route.request().url()) ? route.continue() : route.abort()));
 +const page = await context.newPage();
 +page.on('pageerror', (error) => check(false, 'no page error', error.message));
-+await page.goto(`${ORIGIN}/tests/browser/ownNumbersKeepAnswer.html`, { timeout: 180000 });
++// Each case is a student who has not been here before: what the page keeps of the last one is cleared.
++const visit = async (query = '') => {
++  await page.goto(`${ORIGIN}/tests/browser/ownNumbersKeepAnswer.html${query}`, { timeout: 180000 });
++  await page.evaluate(() => { window.localStorage.clear(); window.sessionStorage.clear(); });
++  await page.reload();
++  await box.waitFor({ timeout: 120000 });
++};
 +const box = page.locator('math-field').first();
 +const submit = page.getByRole('button', { name: /^Submit/ }).first();
 +const prompt = () => page.evaluate(() => /For what x is[^?]*/.exec(document.body.innerText.replace(/\s+/g, ' '))?.[0] || '');
 +
-+await box.waitFor({ timeout: 120000 });
++await visit();
 +check(await submit.isDisabled(), 'opened: nothing typed, Submit is off');
 +check(await page.evaluate(() => window.__deliveries > 0 && window.__versionNoted === false), 'the version shown is reported, and the question does not have it back yet');
 +await box.click();
@@ -134,10 +164,50 @@ index 000000000..e92915a60
 +await page.waitForTimeout(500);
 +check(await submit.isEnabled(), 'and takes an answer');
 +
++// A student whose version a classmate has too: the question built again says it was dealt another way.
++await visit('?few');
++check(await page.evaluate(() => window.__wrapped), 'fewer versions than the class needs: this one is dealt twice');
++await box.click();
++await page.keyboard.type('x>5', { delay: 40 });
++await page.waitForTimeout(500);
++const dealt = await prompt();
++await page.evaluate(() => window.__renderAgain());
++await page.waitForTimeout(2500);
++check(await page.evaluate(() => window.__versionNoted) && await prompt() === dealt, 'fewer versions: the app hands the version back, the same question');
++check(await submit.isEnabled() && await box.evaluate((field) => field.value) === 'x>5', 'fewer versions: Submit stays on, with the answer');
++
++// What the student had open stays open, with the work in it, and closes for a new problem.
++const strokes = () => page.evaluate(() => Number(document.querySelector('[data-scratchpad-stroke-count]')?.dataset.scratchpadStrokeCount ?? -1));
++const tool = (label) => page.locator('.mathmaster-work-bar-tool').filter({ hasText: label });
++const PANELS = [
++  ['the calculator', async () => { await tool(/alculator/).click(); }, async () => await tool(/alculator/).getAttribute('aria-expanded') === 'true'],
++  ['the reference sheet', async () => { await tool('📐').click(); }, async () => await page.locator('[data-reference-sheet]').count() > 0],
++  ['the hint they are reading', async () => { await page.getByRole('button', { name: /^Hint/ }).first().click(); await page.locator('[data-hint-panel] button:visible').filter({ hasText: 'Show a hint' }).click(); }, async () => await page.getByText('Divide both sides by the number beside x.').filter({ visible: true }).count() > 0],
++  ['the scratchpad, with work not saved', async () => {
++    await tool('Scratchpad').click();
++    const paper = await page.locator('[data-scratchpad-stroke-count] canvas').boundingBox();
++    await page.mouse.move(paper.x + 100, paper.y + 100);
++    await page.mouse.down();
++    await page.mouse.move(paper.x + 300, paper.y + 140, { steps: 5 });
++    await page.mouse.up();
++  }, async () => await strokes() === 1],
++];
++for (const [name, open, isOpen] of PANELS) {
++  await visit();
++  await open();
++  await page.waitForTimeout(500);
++  const opened = await isOpen();
++  await page.evaluate(() => window.__renderAgain());
++  await page.waitForTimeout(1500);
++  check(opened && await page.evaluate(() => window.__versionNoted) && await isOpen(), `${name} stays open when the version is handed back`, JSON.stringify([opened, await isOpen()]));
++  await page.evaluate(() => window.__newProblem());
++  await page.waitForTimeout(1500);
++  check(!(await isOpen()), `${name} closes for a new problem`);
++}
++
 +// What really is new clears the last try's message: a new problem with the very same words, and a teacher's edit.
 +for (const [name, change] of [['a new problem with the same words', '__newProblem'], ['a question the teacher has changed', '__teacherEdits']]) {
-+  await page.goto(`${ORIGIN}/tests/browser/ownNumbersKeepAnswer.html?plain`);
-+  await box.waitFor({ timeout: 60000 });
++  await visit('?plain');
 +  await box.click();
 +  await page.keyboard.type('x>9', { delay: 40 });
 +  await page.waitForTimeout(500);
@@ -154,10 +224,10 @@ index 000000000..e92915a60
 +process.exit(failures ? 1 : 0);
 diff --git a/tests/browser/ownNumbersKeepAnswerMain.jsx b/tests/browser/ownNumbersKeepAnswerMain.jsx
 new file mode 100644
-index 000000000..39973316c
+index 000000000..b3ee54dfb
 --- /dev/null
 +++ b/tests/browser/ownNumbersKeepAnswerMain.jsx
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,62 @@
 +// The page of ownNumbersKeepAnswer.mjs: the real QuestionEngine on a question that gives each student their own
 +// numbers, with the app's own two functions around it (App.jsx handleFamilyDelivery, assignmentWorkspaceView.jsx):
 +// the version shown is written down when the question reports it, and read back into `familyContext` on a later render.
@@ -174,17 +244,21 @@ index 000000000..39973316c
 +MathfieldElement.soundsDirectory = null;
 +
 +// ?plain: the same words in every problem, so that a new one can be told from the last by nothing it says.
-+const plain = new URLSearchParams(window.location.search).has('plain');
++// ?few: fewer versions than the class needs, and a student who is dealt one a classmate has too.
++const asked = new URLSearchParams(window.location.search);
++const plain = asked.has('plain');
++const few = asked.has('few');
 +const ownNumbers = {
 +  questionId: 'own-numbers', activityRole: 'practice', type: 'multiAnswer', prompt: 'For what x is {{m}}x > {{t}}? Write an inequality.',
-+  generator: { parameters: { m: { type: 'int', min: 3, max: 6 }, h: { type: 'int', min: 3, max: 9 } }, derived: { t: 'm*h' } },
++  generator: { parameters: { m: { type: 'int', min: 3, max: 6 }, h: { type: 'int', min: 3, max: few ? 5 : 9 } }, derived: { t: 'm*h' } },
 +  questionFamily: { scope: 'assignment' }, answerFields: [{ id: 'w', label: 'Answer', answer: 'x > {{h}}', inputProfile: 'inequality' }],
++  hints: ['Divide both sides by the number beside x.'], calculatorPolicy: 'scientific', referenceSheet: 'staarAlgebra1',
 +};
 +const firstQuestion = plain ? { questionId: 'plain', activityRole: 'practice', type: 'multiAnswer', prompt: 'For what x is 3x > 12? Write an inequality.', answerFields: [{ id: 'w', label: 'Answer', answer: 'x > 4', inputProfile: 'inequality' }] } : ownNumbers;
 +const assignment = { id: 'own-numbers-lesson', schemaVersion: 5, sections: [{ id: 'pr', role: 'practice', questions: [firstQuestion] }] };
 +const kept = new Map();
 +const store = { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, String(value)), removeItem: (key) => kept.delete(key) };
-+const studentId = 'made-up-student';
++const studentId = few ? 'made-up-student-1' : 'made-up-student';
 +window.__deliveries = 0;
 +
 +const Page = () => {
@@ -203,7 +277,7 @@ index 000000000..39973316c
 +      questionRecord={record}
 +      generationKey={`${assignment.id}|${studentId}|0|variant:${variantIndex}`}
 +      familyContext={familyContext}
-+      onFamilyDelivery={(delivery, rendered) => { window.__deliveries += 1; writeLocalDeliveryPin({ studentId, delivery, store, devicePinDropped: Boolean(rendered?.familyPinNotice) }); }}
++      onFamilyDelivery={(delivery, rendered) => { window.__deliveries += 1; window.__wrapped = delivery?.wrapped === true; writeLocalDeliveryPin({ studentId, delivery, store, devicePinDropped: Boolean(rendered?.familyPinNotice) }); }}
 +      onGrade={() => null}
 +      onStepGrade={() => {}}
 +      studentProfile={{}}

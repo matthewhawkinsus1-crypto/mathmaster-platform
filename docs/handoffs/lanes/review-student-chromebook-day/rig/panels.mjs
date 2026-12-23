@@ -1,0 +1,25 @@
+// A question with the student's own numbers, opened for the first time by its address: a panel is opened, an answer is typed
+// (or typed first), and the panel, the answer and Submit are watched for ten seconds.   LESSON=<a file with a lesson's sections and variantPolicy> node panels.mjs [panel ...]
+import { device, tab, signIn, home, log, browser, truth } from './work.mjs';
+import { ORIGIN } from './lib.mjs';
+import { seed } from './seed.mjs';
+import { readFileSync } from 'node:fs';
+const real = JSON.parse(readFileSync(process.env.LESSON, 'utf8'));
+await seed('questions=real', { edit: (f) => { const sections = structuredClone(real.sections); Object.assign(sections.flatMap((s) => s.questions)[25], { referenceSheet: 'staarAlgebra1' }); Object.assign(f['assignments/a-today'], { sections, variantPolicy: real.variantPolicy, questions: undefined }); } });
+const at = `${ORIGIN}/assignments/a-today/practice/26`; const box = (p) => p.locator('.mathmaster-question-stage math-field').first(); const submit = (p) => p.getByRole('button', { name: /^(Submit|Check)/ }).first();
+const work = (p) => p.locator('.mathmaster-work-bar-tool');
+const PANELS = {
+  scratchpad: { open: (p) => work(p).filter({ hasText: 'Scratchpad' }).click(), see: () => { const d = document.querySelector('[data-scratchpad-stroke-count]'); return d ? `open, ${d.dataset.scratchpadStrokeCount} strokes` : (/Save your work first/.test(document.body.innerText) ? 'asks to save' : 'closed'); }, use: async (p) => { const b = await p.locator('[data-scratchpad-stroke-count] canvas').boundingBox(); for (const y of [80, 140, 200]) { await p.mouse.move(b.x + 100, b.y + y); await p.mouse.down(); await p.mouse.move(b.x + 300, b.y + y + 20, { steps: 5 }); await p.mouse.up(); } } },
+  calculator: { open: (p) => work(p).filter({ hasText: /alculator/ }).click(), see: () => { const b = [...document.querySelectorAll('.mathmaster-work-bar-tool')].find((x) => /alculator/.test(x.getAttribute('aria-label') || x.textContent)); return b?.getAttribute('aria-expanded') === 'true' ? 'open' : 'closed'; }, use: async () => {} },
+  hint: { open: async (p) => { console.log('before the press:', await p.evaluate(PANELS.hint.see)); await p.getByRole('button', { name: /^Hint/ }).first().click(); await p.waitForTimeout(150); console.log('just after:', await p.evaluate(PANELS.hint.see)); const n = p.locator('[data-hint-panel] button:visible').filter({ hasText: /hint/i }).first(); if (await n.count()) await n.click({ timeout: 4000 }); }, see: () => { const h = [...document.querySelectorAll('[data-hint-panel]')].find((x) => x.checkVisibility({ checkVisibilityCSS: true, checkOpacity: true }) && !x.closest('[inert]')); const b = [...document.querySelectorAll('button')].find((x) => /^Hint/.test(x.getAttribute('aria-label') || '')); return h ? `open (button expanded ${b?.getAttribute('aria-expanded')}): ${h.innerText.replace(/\s+/g, ' ').slice(0, 260)}` : 'closed'; }, use: async () => {} },
+  sheet: { open: (p) => work(p).filter({ hasText: '📐' }).click(), see: () => (document.querySelector('[data-reference-sheet]') ? 'open' : 'closed'), use: async () => {} },
+};
+const watch = async (p, see, ms) => { const seen = []; const t0 = Date.now(); while (Date.now() - t0 < ms) { const s = `${await p.evaluate(see)}; Submit ${await submit(p).count() ? (await submit(p).isDisabled() ? 'grey' : 'on') : 'none'}`; if (seen.at(-1)?.[1] !== s) seen.push([((Date.now() - t0) / 1000).toFixed(1), s]); await p.waitForTimeout(80); } return seen.map(([t, s]) => `${t}s ${s}`).join(' -> '); };
+const type = async (p) => { await box(p).click({ timeout: 5000 }); await p.keyboard.type('x>5', { delay: 40 }); };
+const ids = ['910001', '910003', '910004', '910005', '910006', '910007', '910009', '910010', '910011', '910012']; let i = 0;
+for (const [name, k] of Object.entries(PANELS).filter(([n]) => !process.argv[2] || process.argv.slice(2).includes(n))) for (const how of ['the panel, then the answer', 'the answer, then the panel at once']) {
+  const id = ids[i]; i += 1; const c = await device(); try { const p = await tab(c); await signIn(p, { id, first: false }); await home(p); await p.goto(at); await box(p).waitFor({ timeout: 60000 }); let out = '';
+    if (/^the panel/.test(how)) { await k.open(p); await k.use(p); out += `opened: ${await watch(p, k.see, 5000)}`; if (name !== 'scratchpad') { await type(p); out += ` | typed: ${await watch(p, k.see, 8000)}`; } } else { await type(p); await k.open(p); await k.use(p).catch((e) => { out += `(using it failed: ${String(e).slice(0, 80)}) `; }); out += `typed, opened: ${await watch(p, k.see, 10000)}`; }
+    await p.screenshot({ path: `${process.env.SHOTS || '/tmp'}/panels-${name}-${i}.png` }); const r = (await truth(id)).raw['25'];
+    log(`${name} | ${how} | ${out} | box: ${await box(p).evaluate((f) => f.value)} | on record: ${JSON.stringify(r || null).slice(0, 220)}`); } catch (e) { log(`${name} | ${how} | driver error ${String(e).slice(0, 300)}`); } await c.close(); }
+await browser.close(); process.exit(0);
