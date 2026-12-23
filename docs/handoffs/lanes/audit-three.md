@@ -2,6 +2,14 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Grade Export's "Select all" words, re-cut: CONFIRMED
+
+**Covers:** `claude/lane-polish-fixes-teacher-data` @ `8bd2f0b2d`, `GRADE-EXPORT-SELECT-WORDS` `d5bbdeb39b52`, on main `e9327740c`. My tree is the lane's: `18a5240aa393`.
+
+The difference is my condition, my test line, one more test line for a mix of an uploaded lesson and one not due yet, and the note's two rows said to match. 125 related tests and the ledger pass. When I make the button say "already exported" for a mix, the test goes red.
+
+**Not run on the re-cut:** first load, a screen, the whole suite. It still waits for the owner's yes, in the words of the verdict below.
+
 ## The Action Center's missing rows, re-cut: TAKE WITH ONE CHANGE
 
 **Covers:** `claude/lane-polish-fixes-teacher-data` @ `b89ecd4a5`, `ACTION-CENTER-STILL-CHECKING` `0a86780e50a9`, on main `44403d0d1fe9` after `ACTION-CENTER-TABLE` and `ACTION-CENTER-EMPTY-WORDS`. My tree is the lane's: `5d977e0ed270`.
