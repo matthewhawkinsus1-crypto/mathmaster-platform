@@ -2,6 +2,20 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## `no-skip-link-on-paper`, cut again: read right, checks owed (23 December 2026)
+
+**Covers:** branch `claude/lane-polish-top-twenty` at `57209efb5`, on main `2e9ff54b9927`: sha256 `4c8cc7176ca5`, tree `f066a1492358`, the lane's, rebuilt from scratch.
+
+**Verdict: read right. TAKE once the owner says yes and CI's large-text check has passed in full.** I am running that check now, student and teacher, all of it, with the three other CI jobs' commands of the same driver. The first cut passed every other reading and failed there, so I do not give a TAKE before it.
+
+**The owner's question:** "When a page is printed from the browser, may the words *Skip to main content* no longer be printed on it?"
+
+- **The screen is main's.** 132 pairs of pictures, main's rule against the patch's in the same page: a laptop (1366 by 768) and a phone (390 by 844), top of the page and scrolled; no focus, focus put on the link, and Shift+Tab to it. Teacher Home, Grades, Action Center and Students; student Home, Assignments, Grades and My Math Path; the new teacher view's Home. In every pair the page had scrolled as far and the link stood in the same place. 118 pairs are the same to the pixel. The other 14 differ away from the link. I took a second set of those screens with each rule pictured twice, and wherever a pair differed there, two pictures under one rule differed as well.
+- **On paper** (the browser's own print, Letter, read back as text): main prints the words on Grades, Action Center, student Home and student Assignments; the patch on none of the pages.
+- **One case stays as on main:** printed while the link itself has the keyboard, the words come out on every sheet, or every sheet but one. Hiding the link by a print rule would cure that too, but adds 10 bytes to student home and teacher home; this patch adds none. I agree with the lane's choice.
+- **Tests:** its test and two that name the link, 18 pass, 0 fail. The test is red with the old rule back, and red with the link moved off the side. Switch ledger: exit 0. First load by content: 0 bytes, on every page.
+
+**Edited checks:** none. **Not run by me yet:** `tests/tools` and CI's plain checks (queued). **Not run by me at all:** the full platform suite, which the lane owes on this cut, and the emulator suites.
 ## Solver 5B, cut again: CONFIRMED (23 December 2026)
 
 **Covers:** branch `claude/lane-solver-anywhere-design` at `08970da2c`, folder `slice-patches/restack-2e9ff54b/`, on main `2e9ff54b9927`. I rebuilt the whole stack, all thirteen and the alternative records patch. Every tree from 4 on is the lane's; I applied 1B earlier than it does, so 1B to 3B have other trees and 4 meets it again.
