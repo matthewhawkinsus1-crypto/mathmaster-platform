@@ -83,6 +83,7 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 - **2026-12-23, 16:49 UTC, the lanes lead.** "Choice 1, with conditions, because choice 2 changes a grading file that is the integrator's by name and A2 must not grow to get its own test green." (a) A2's product code unchanged. (b) The expression example comes from a real shipped box A2 still repairs, shown red without A2. (c) `a2r2-cw-8` is pinned as it is on main, in a test whose name says it is a known gap and not a wanted result; when the radical reader learns the comma the test is turned round, not deleted. "This narrows what A2 claims; it does not loosen a check on main: say so, with old and new line, in the README." (d) A2's words for the owner gain the limit, in plain words a teacher would understand. (e) Row 11's count is taken again on this main and stated. New sha256 to audit one. Teaching the radical reader the comma changes `simplestRadicalFormEquivalence.mjs`, and is the integrator's and the owner's to order.
 - **2026-12-23, 16:54 UTC, the lanes lead, to every lane and audit.** (1) The shared rig had a fault that can cause false reds: two jobs at once shared the harnesses' build caches. It is cured in `5b720c821` on `claude/lane-safari-firefox-walk`. Take the new rig for the next run and do not stop a running list. A pass stands. A red made two at a time on an older rig is run again on the new one before it is believed, and the lead is told what it was. Never run two checkouts at once on one shared `node_modules`. (2) Two additions to which jobs need the newest main: jobs that run the real server functions (`live-challenge-option-b`, `pass3-test-cycle-lifecycle`, `pass3-live-challenge-shell` and the like), and accessibility jobs whose drivers import `accessibilityTeacherScreens.mjs`, which opens Administration's "Path content coverage". (3) A finished job keeps its result on its tree. A job not yet started that needs the newest main runs once, there. A list may rest on two trees, each job labelled with its own. No job runs twice only to keep a list on one tree.
 - **2026-12-23, 17:18 UTC, the lanes lead, to every lane and audit.** Main moved at 17:09 UTC to `6cfea1a5890e` (#952, delete sees moved students): `functions/authoringFunctions.js`, its ledger record and note, and three platform tests. Nothing moves; a running or started browser list stays. Check that the patches apply and write it here; tell the lead only if a patch touches `authoringFunctions.js` or its record, or one of the three tests is red on the stack. Only jobs that delete or archive a lesson through the real server functions or the demo school's test server need this main. Mains with finished green CI: `c9734b4b6bbe`, `480698680928`, `0d0883f236ff` and now `dc8f618d28a3` (run 51364901775: 101 success, 0 failed, 3 skipped). `c31cb695c453` will never have one; its run was cancelled. The run on `6cfea1a5890e`, 51390600156, has only started. Every lane compares its list with CI's: the browser list with no filter, and the node side too, since `full-platform-suite.yml` runs more emulator suites than six. "Nothing is ready on a short list." First-load bytes are always given with the main they were measured on.
+- **2026-12-23, 18:17 UTC, the lanes lead, to every lane and audit.** Main moved at 18:02 UTC to `716113f5d045` (#949, odd root powers in step algebra): `stepAlgebraEquivalence.mjs`, `algebraRelationFoundation.mjs`, their records and a new test. Nothing moves; a started browser list stays. Check that the patches apply and write it here. Tell the lead only if a patch touches one of the two files or their records, or the new test is red on the stack. The first lane to build both mains with name and time held still tells the lead which built files differ. Jobs that need this main: those that mark a step-algebra or radical answer. Green CI: `c9734b4b6bbe`, `480698680928`, `0d0883f236ff`, `dc8f618d28a3`. The run on `6cfea1a5890e` had 93 success, 0 failed, 7 running at 18:16. `c31cb695c453` has none. The new main's run, 51401644596, is pending.
 
 ## Audit verdicts
 
@@ -113,6 +114,26 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
   - I had only the lead's summary: the branch it named for the full text, `claude/lane-audit-one`, is not on GitHub.
 
 ## Latest, newest first
+
+### 23 December, 18:19 UTC: main moved to `716113f5d045`; the browser list will run there
+
+| On `716113f5d045` | Result |
+|---|---|
+| All ten patches and both joins | apply, the same files; none touches the two files #949 changed or their records |
+| Switch ledger, each patch on its parent and all three landing routes, with A4 and without | exit 0 each |
+| #949's new test and A2's test file, on the whole stack with join A1 to B6 | 15 pass, 0 fail |
+| Main alone built at `c31cb695c453` and here, with name and time held still, 784 files | two assets differ: `stepAlgebraEquationVerdict.js` and `editorPreflightWorker.js`. The build's manifest lists one entry in another place. No first-load file changed on sign-in, student home or teacher home |
+
+Trees there: A1 `dab95694b0ea`, A2 `147c68ed3feb`, A3 `29c322e9306f`, A4 `3947c4bc7aec`, B1 `f0b4888f58bf`, B2 `5adb2ba6c2a8`, B3 `b8dc2751af47`, B4 `37db2946524c`, B5 `b16b4a1bd1d0`, B6 `e323eb0da79a`. Join A1 to B6 `e7389616e22f`, without A4 `51dde9bf3f92`. Join B1 to B6 `77559830e4bd`, without A4 `d2b5f8371f8e`.
+
+**The browser list had not started, so all 70 jobs will run once on this main,** tree `e7389616e22f`. Many of them need it anyway, and this main will have a CI run of its own, which `c31cb695c453` never will.
+
+| Finished on `c31cb695c453`, all ten patches and join A1 to B6 | Result |
+|---|---|
+| Platform suite, all four parts (stack with the old A2) | 22,494 tests: 1 fail, 2 skipped. The one red is the old A2 row 11 test. The new A2's test file passes |
+| `tests/tools` (new A2) | 2,031 pass, 0 fail |
+| CI's plain checks, both builds, first-load budget, lint, real-item audit, interactive capabilities (new A2) | exit 0 each |
+| The 29 emulator suites this lane had missed (new A2) | 25 done, exit 0 each; 4 still to come |
 
 ### 23 December, 17:44 UTC: audit one's verdict, and more results on `c31cb695c453`
 
