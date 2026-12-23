@@ -20,7 +20,7 @@ Main took eight merges at 10:08 UTC on 23 December. Eight of the thirteen and th
 
 **Files of ours that main moved:** `functions/gradingFunctions.js`, `functions/shared/submissionIngestion.mjs`, `src/QuestionEngine.jsx`, `src/app/student/assignmentWorkspaceView.jsx`, `src/components/teacher/LessonPreflightModal.jsx`, `vite.config.js`, and five ledger records. **CI workflow moved:** `student-teacher-journeys.yml`, one new step in `student-replays`.
 
-## On main `48069868092b` (#943 and #902)
+## On main `480698680928` (#943 and #902)
 
 All thirteen, the alternative records and the letter pair apply as they are, ledger exit 0 each. Last trees: thirteen `0e54d0b493e3`, alternative `cb3b86ef01fe`, letter pair on the thirteen `3dc71314e501`, letter pair on main `a6de4327a9a9`. Main changed `functionsCommon.js`, `testCycleFunctions.js` and `firestore.rules`; none of ours changes them. Test results on this main will be added here when they are in.
 
