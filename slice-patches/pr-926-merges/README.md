@@ -18,7 +18,7 @@ For each: merge, take the landed copy of the files in the diff (`homeModel.js.js
 - **The two helpers** (`fakeFunctions.js`, `inertFirebase.mjs`) are joined as in `GOALS-THREE-on-the-four.patch`, which audit nine has read.
 - #928 is cut by the accessibility lane once the first three are on main.
 
-**Checked:** ledger, lint and build exit 0 at each step. The full suite on the last tree is running. On `0d0883f236ff`, without the wording patches, the same #926 (`e49e371a3427`, which audit nine built on its own) passed the full suite, 24,374 pass, 0 fail, 2 skipped, and seven journeys.
+**Checked:** ledger, lint and build exit 0 at each step. The full suite on the last tree: 24,425 pass, 0 fail, 2 skipped; `newTeacherViewParity`, `colleagueClass`, `fullStudentRecord`, `studentName` and `accessibilityTeacherStudentDetailTabs` exit 0. Audit nine built all four trees and has the same. On `0d0883f236ff`, without the wording patches, the same #926 (`e49e371a3427`, which audit nine built on its own) passed the full suite, 24,374 pass, 0 fail, 2 skipped, and seven journeys.
 
 ## #901 on main `0d0883f23` (after #943, #902, #942, #944)
 
