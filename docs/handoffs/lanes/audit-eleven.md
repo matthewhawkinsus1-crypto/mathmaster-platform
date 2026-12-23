@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| PHONE-ROUND-LATE-FIRST-FRAME, the phone-round check waits for its first reading (screens lane) | `86a203fc28041c5093580b934de89a1a705717231737457f14f57cb92113b2d4` | main `6cfea1a5890e` | `09f606ccc353` (matches) | **TAKE** (forty-seventh round). Two test files only. Not loosened: an empty record is still a failure, under its true name, and a move of more than a pixel still fails. Three planted faults red. The browser check itself: exit 0, no findings. No full suite by anyone |
 | STANDARDS-TEXT-AFTER-FIRST-PAINT, second cut (screens lane) | `8dbf62a00b6de8ac4b67e44b963d2595db6e4b5e75414a34a4494599843e9a51` | main `6cfea1a5890e` | `9d302dac05a4` (matches) | **TAKE when the lane's full suite is clean, and with the owner's yes by number.** The owed test is in: my fault that stayed green is now red, 2 fail. Only the one test file differs from the first cut, so the bytes are the same: student Home -7,214, teacher Home -7,100, sign-in -7. Replaces the row below |
 | LC-GAME-HARNESS, the two Live Challenge browser scripts brought up to date (Live Challenge lane) | `3958063a8c19f0c9dc35959dd15587d460a18c23c1fa8efff304ef2bac59f312` | main `6cfea1a5890e` | `b823c9b58b87` (matches) | **TAKE** (forty-sixth round). Two test scripts only, no product file. 10 of 10 scenes on main with it (5 of 10 without); my planted fault red. No full suite by anyone |
 | STANDARDS-TEXT-AFTER-FIRST-PAINT, the standards' sentences load after Home (screens lane) | `e0a0c2e54e28879ab4df5b021dc9e3a2faf2a1bfc5eb81b70693944b52d9777d` | main `6cfea1a5890e` | `db407208180d` (matches) | **TAKE WITH CHANGES**: one test owed (forty-fourth round): the teacher's search needs its new import of the wording and no test notices when it is taken out. Also waits for the lane's full suite (queued) and the owner's yes by number. First load, exact gzip bytes as built: student Home **-7,214**, teacher Home **-7,100**, sign-in -7. No switch. The baseline is lowered, not raised |
@@ -2774,6 +2775,43 @@ its layout results not be counted yet. Mine were drawn in Inter too. I ran batch
 So my four verdicts on batch seventeen hold in CI's font. **Not redone in CI's font:** my browser work on batches
 fourteen to sixteen and on any other lane's patch; the mutations; the lane's own rerun on tree `f7b45131beae`,
 which I wait for.
+
+## Forty-seventh round, 23 December: PHONE-ROUND-LATE-FIRST-FRAME
+
+`86a203fc2804` on main `6cfea1a5890e` gives tree `09f606ccc353`, as the lane says. Ledger exit 0, lint exit 0. Two
+files: `tests/browser/liveChallengeShellQa.mjs` (the browser check CI runs) and its platform test. No product file.
+
+**What it changes.** The check watches where the question sits on a phone while the connection drops. It used to
+start measuring before the page had drawn a frame; on a slow machine the record was empty, and an empty record was
+reported as "moved the question". Now the watch waits (up to 10 seconds) for its first reading, and an empty record
+is reported as "never read".
+
+**Is the check loosened?** No, as I read each hunk:
+
+- An empty record failed before and fails now, with a truer message.
+- More than one pixel of movement failed before and fails now; the limit is the same line.
+- If the 10 seconds run out with no reading, the wait ends and the empty record then fails.
+- The test file drops one line that matched the old check's source text and adds two tests that run the watch
+  itself on a page whose frames come only when told.
+
+| Check | Result |
+| --- | --- |
+| `liveChallengePhoneHoldsDrivers.test.mjs` | 8 of 8 |
+| Fault: the watch does not wait for a frame | red, 1 fail |
+| Fault: a 50 pixel move is allowed | red, 1 fail |
+| Fault: an empty record passes | red, 1 fail |
+| `liveChallengeShellQa.mjs` itself on the patched tree, Chromium with the emulator | exit 0, all eleven scenes, "no findings"; `phone-round` passes |
+
+**TAKE.**
+
+**Not checked:** the lane's proof that a first frame held back 0.7 seconds gives CI's two findings on main and none
+with the patch (I ran the check once, at this machine's own speed); the check in CI; a full suite (the lane has not
+run one on this tree either).
+
+**A note on my own harness.** My first run of this check gave 25 findings, none about the question. The cause was
+mine: my worktrees link `node_modules` from the main checkout, and this check's dev server refuses files outside
+its own folder (403). In a worktree with its own copy it runs clean. Browser checks that start their own dev server
+need that; the ones I ran before through the teacher harness were not affected, as they loaded.
 
 ### Plane Space patch 7, the lane's counts (forty-third round)
 
