@@ -71,18 +71,20 @@ The layout, build and first-load checks ran on main `e9327740c`; since then main
 | `BELL-SCHEDULE-PHONE`, the re-cut `8c5e8caa` | **Take** (`d1f61e389`), nothing left to change | |
 | `VERDICT-READABLE-IN-DARK` `fdacc968` | **Take** (student polish audit, `5fc9337d0`), on the owner's yes and the full suite | |
 | `VERDICT-IN-SIGHT-ON-A-PHONE`, first cut `003ec383` | Take with change (`5fc9337d0`): a touch on a solution opened again threw the page up to the verdict | The audit's line is in, and the browser check now opens a closed question again and touches it, first and second time |
+| B, the re-cut `185975bf`, and B2 `a6887fdc` | **Take**, one or the other (`6692c9fcf`), on the owner's yes and the full suite. The audit would choose B | With B2 and text at 200% on a phone, the word takes a second line and the work loses 52 pixels |
 
 ## A question that closes on a miss: cut, NOT delivered yet
 
-**HELD, each on its own yes. Still running: the full platform suite, and every browser check CI runs, on main and on the tree that would land.** Base main `2e9ff54b9`.
+**HELD, each on its own yes. Still running: the full platform suite on the trees with B2 and with C, and every browser check CI runs, on main and on the tree that would land.** Base main `2e9ff54b9`.
 
 | | Patch file in `slice-patches/` | sha256 | Tree on main |
 | --- | --- | --- | --- |
 | A | `VERDICT-READABLE-IN-DARK` | `fdacc968d1bec5d8b0cf40819d26e78ac58cb9a83f293ce82098b224167c5415` | `c45f58e42fbbb7680cf97df17ce3bc20452e7e8f` |
 | B | `VERDICT-IN-SIGHT-ON-A-PHONE`, the re-cut | `185975bf8859f507db1720bf8a6db9e20f1dc683e265a6485d605c1d0bdf2655` | `d97a1e172a39813d0f200715da293ab9c4596129` |
 | B2 | `VERDICT-IN-THE-STRIP` | `a6887fdc5f2ded8263f6aad8c06ac425fe2416919905e22c73a675fc8f83ed68` | `52cee66c675ed8b3870c5a4e41fed73516aa58a7` |
+| C | `VERDICT-IN-SIGHT-ON-A-LAPTOP` | `8f40878bf481fda086cda001ce33f994fa3007a6fba86db30fca1d9da0239c38` | `60b7128c0ab2855eb0ad99b3e0840d3f4001e0ee` |
 
-**B or B2, never both.** A stands with either. Withdrawn: the first cut of B, `003ec383`.
+**B or B2, never both.** A and C stand with either, or alone. Withdrawn: the first cut of B, `003ec383`.
 
 ### What a student sees change
 
@@ -115,22 +117,34 @@ The layout, build and first-load checks ran on main `e9327740c`; since then main
 
 **A student with the reduced-clutter support, on a phone.** Every student marked for inclusion has it. The strip is never drawn for them. When a question closes on a miss today, "Incorrect" and "That was your last try" are both off the top at 390 and 360, so nothing on the screen says how it ended. **B covers them:** both lines are on the screen. **B2 does not:** they see what they see today.
 
-### Laptops: patch C, ruled as its own patch, NOT cut
+### Laptops: patch C
 
-Measured on main in the real app, the table question on its own test page. "Off the top" is the words "Incorrect — review below" or "Almost — review below".
+In the real app, on the last miss. "Hidden" means that "Incorrect — review below" (or "Almost") is off the screen or behind a bar.
 
-| How it closed on a miss | 1024 by 768 | 1366 by 768 | 1366 by 633 | 820 by 1180 |
-| --- | --- | --- | --- | --- |
-| Short choice question | on the screen | on the screen | **behind the task card** | on the screen |
-| Graph, on the page | **off the top** | **off the top** | **off the top** | **off the top** |
-| Graph, in Work View (it closes itself) | on the screen | on the screen | on the screen | **off the top** |
-| Table | **off the top** | **off the top** | **off the top** | on the screen |
+| How it closed | 1024 by 768 | 1366 by 768 | 1366 by 633 | 820 by 1180 | With C |
+| --- | --- | --- | --- | --- | --- |
+| Short choice question | in sight | in sight | **hidden** | in sight | in sight at all four |
+| Graph, on the page | **hidden** | **hidden** | **hidden** | **hidden** | in sight at all four |
+| Graph, in Work View (it closes itself) | in sight | in sight | in sight | **hidden** | in sight at all four |
+| Table | **hidden** | **hidden** | **hidden** | **hidden** | in sight at all four |
 
-- **In every "off the top" case** "That was your last try (3 in all)" is on the screen.
-- **A miss with tries left:** "Not yet" or "Not quite" is on the screen at every size measured.
-- **A right answer:** "Correct! This question is complete." is on the screen after a choice, a graph on the page and a table. After Work View closes it is below the screen, and the strip says "Question complete".
-- **What moves the page:** `revealAttemptResult`, `src/platform/student/attemptResultsReveal.js:34-39`, called from `src/QuestionEngine.jsx:2710`. It brings the "last try" line in from below, which pushes the verdict off the top.
-- **Who holds it:** the question screen lane. `CORRECT-KEEPS-THE-WORK`, also in `COMBINED-NINETEEN`, changes line 37 of that function. **So nothing is cut; it is with the lanes lead.**
+![Main and C at 1366 by 768, after a graph closed on its third miss](polish-row-167/verdict-laptop.jpg)
+
+- **What a student sees change:** where the verdict would go off the screen, the page stops at the verdict. Where it is in sight today, it is at the same place, to the pixel.
+- **The cost:** after a graph or a table, "That was your last try" and the solution are below the screen. On main that line is in sight.
+- **Not changed:** a miss with tries left, a right answer, a phone, a tablet held upright, and every word.
+- **How:** a new file, `src/platform/student/closedVerdictReveal.js`, called from `QuestionEngine.jsx` right after today's reveal. `attemptResultsReveal.js` is not touched: the question screen lane holds it.
+- **With that lane's `CORRECT-KEEPS-THE-WORK` (`2b894445`):** clean in both orders, the same tree each way, and all 16 laptop checks pass with both on.
+- **A correction:** I first gave the table as in sight at 820 by 1180. That was a separate test page; in the real app it is hidden there.
+
+| Check on C | Result |
+| --- | --- |
+| `tests/browser/teacherWorkflow/closedVerdictInSight.mjs`, new, in the real app | 10 of 16 red on main, 16 of 16 pass with C |
+| The same at 390 and 360, with a student who has the reduced-clutter support | Main: no verdict for either student. With B: both students have it. With B2: the strip says it for the first; the second still has none, and the check says so by name |
+| New platform test | 9 pass; 10 of 10 planted faults red |
+| Ledger, first load | Exit 0; 0 bytes, no file changed |
+
+**The new browser check is in no workflow.** Adding it is the integrator's, under `.github/`. Chromium only.
 
 ### What ran
 
@@ -145,12 +159,17 @@ Measured on main in the real app, the table question on its own test page. "Off 
 
 **Chromium only.** That B's stop ends the smooth scroll the submit began has not been seen in Safari or Firefox.
 
+**Full platform suite with A and B**, on the eight landing files and my two phone patches (tree `b5b848fc51824644a414c2a28d1b8e0477a071c9`), finished 09:28 UTC, 23 December: **22,270 run, 22,268 pass, 0 fail, 2 skipped**, in 24 parts, each exit 0. The two skipped are the Teams grade tests, as before.
+
+**`closedVerdictChip.mjs` in CI:** B's longer check adds a little over a minute. Its job has a 30 minute limit and took 19 to 22 in the last three successful runs (October).
+
 ### Where they meet other patches
 
 - **B has a second file, `src/components/student/MobileViewportContainer.jsx`, one line at 310.** The student view question frame lane's `05-A` also changes that file, 200 lines lower, at 510. No line is shared. Both add its ledger record, `docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json`, which the second to land must re-make.
 - **After the eight landing files and my two phone patches,** A and B go on in either order (tree `b5b848fc51824644a414c2a28d1b8e0477a071c9`). A and B2 clash only in the ledger record `docs/plans/switch-ledger/src/QuestionEngine.jsx.json`; re-made, the tree is `3eda387a6c415aba2af3b737c2d744a0e998b2fe`.
 - **Tried in both orders on main** with #923, `COMBINED-NINETEEN`, `ROW-23-ONE-CONTINUE`, `FOCUS-ON-ONE-BOX`, `NO-STAMP-OVER-ANSWER`, `TEST-TOOL-DIRECTIONS-NAMED` and `A11Y-I-ANSWER-BOX`. **B goes on clean every time.** A and B2 clash only in that `QuestionEngine` record, and B2 not at all with `FOCUS-ON-ONE-BOX`.
 - **#925, `COMBINED-FOURTEEN` and `-FIFTEEN`** do not go on this main by themselves. On top of B or B2 they clash only in ledger records.
+- **C** goes on clean with B and with `FOCUS-ON-ONE-BOX`. With A, B2 and the others above it clashes only in ledger records. On the landing set after A and B, with that record re-made, the tree is `129eb9981db4e93880115b5dcd0e2349a6a8c7fc`.
 - **Not tried:** accessibility groups 2 and 3 and `A11Y-Q-DECLUTTER`, which need patches of their own first.
 
 ## The same fault on other screens: who holds the file
