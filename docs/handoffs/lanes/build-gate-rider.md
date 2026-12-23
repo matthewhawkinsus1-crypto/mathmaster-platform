@@ -6,11 +6,11 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 **Fixed: after Submit the page scrolled to the verdict and the picture lost its top.** This lane claimed the integrator's row (State 03:50) and reproduced it behind the block at 1366 by 768: 95% of the picture in view after a right answer, 71% after the second miss, 87% after the miss that closes the question. It is now 100% in all of them while the cart rides. When the cart stops, the page moves on to what comes next: the closed card after the closing miss, "Show a hint" after the second. Reduced motion gets no smooth scroll, the focus does not move, and a student's own scroll stands. It is a sixth patch, `GATE-RIDER-6-RIDE-IN-VIEW.patch` (`934e1f15…`; three earlier cuts, `d13c723b…`, `1aa5d169…` and `edd40bc4…`, are replaced: audit one found that a finger's scroll was not noticed, and this lane that the closed card grew under the bottom bar when reduced motion is on); patches 1 to 5 are unchanged.
 
-**A seventh patch, `GATE-RIDER-7-YOUR-OWN-TRACK.patch` (`bfac08ca…`)**, changes one label the student reads on the closed card, from "The track the student built" to "The track".
+**A seventh patch, `GATE-RIDER-7-YOUR-OWN-TRACK.patch` (`4206e51c…`)**, changes one label the student reads on the closed card, from "The track the student built" to "The track", and no longer draws a greyed-out "Skip the ride" on a closed question.
 
 **A design, not built:** [a worked solution of the tool's own](build-gate-rider-worked-solution.md).
 
-**Main moved to `e9327740c`, then `2e9ff54b9`.** Patch 4 stopped applying at the first and patch 2 at the second (#929 adds the same ledger file). A cut of each is beside it; the README's first lines say which to take. Patch 5 applies on all three. On `e9327740c` with all seven patches: The full platform suite is running; no result yet. (With the two earlier cuts of patch 6: 22,216 tests, 22,214 pass, 0 fail, 2 skipped, each time.) Hashes, trees and what ran: `slice-patches/gate-rider/README.md`.
+**Main moved to `e9327740c`, then `2e9ff54b9`.** Patch 4 stopped applying at the first and patch 2 at the second (#929 adds the same ledger file). A cut of each is beside it; the README's first lines say which to take. Patch 5 applies on all three. On `2e9ff54b9` with all seven patches: The full platform suite is running; no result yet. (With the two earlier cuts of patch 6: 22,216 tests, 22,214 pass, 0 fail, 2 skipped, each time.) Hashes, trees and what ran: `slice-patches/gate-rider/README.md`.
 
 ## State (22 December 2026)
 
@@ -174,7 +174,11 @@ Plane Space's patches edit 1 to 3 and 5 to 13 too. Whichever lands second may ne
 
 **23 December, 05:54 UTC, audit one:** its verdict on `1aa5d169…` falls with the cut; the new cut must listen for `touchmove`, with a touch case, and must stop following the card as soon as the student scrolls by wheel, key or finger, with a test. Done in `934e1f15…`.
 
-**"Skip the ride" on a closed question: this lane's proposal, not cut.** The button is greyed out because the platform locks the whole tool the moment the question closes, right or wrong. Proposal: do not show it once the question is closed. The ride lasts at most three seconds, the page then goes to the closed card by itself, and a student who does not want to wait can scroll there at once. Making it work would mean drawing it outside the platform's locked area, in a file every question shares. It is one line in `GateRider.jsx`, which is patch 6's file and not patch 7's.
+**"Skip the ride" on a closed question: this lane's proposal, 06:04 UTC.** The button is greyed out because the platform locks the whole tool the moment the question closes, right or wrong. Proposal: do not show it once the question is closed. The ride lasts at most three seconds, the page then goes to the closed card by itself, and a student who does not want to wait can scroll there at once. Making it work would mean drawing it outside the platform's locked area, in a file every question shares. It is one line in `GateRider.jsx`, which is patch 6's file and not patch 7's.
+
+**23 December, 06:07 UTC, the lanes lead, in full:**
+
+> From the lanes lead: YES to hiding "Skip the ride" once the question is closed, and YES to carrying that one line in patch 7 so 6 is read as it stands. In 7's note say plainly that it touches GateRider.jsx as well as the grader, and add to the browser check that a closed question shows no dead button and a keyboard user is not left on a control that vanished. Main at 2e9ff54b9 noted: send the re-cut of patch 2 with the rest, saying the code is line for line the same, so audit one checks only the ledger file.
 
 ## Questions for the owner
 

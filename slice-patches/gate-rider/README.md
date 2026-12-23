@@ -18,11 +18,11 @@ Base commit: main `44403d0d1fe9c7bdb7b7d87ab6cc6a39e4b5615e`. Switch: `GATE_RIDE
 | `GATE-RIDER-4-CI.patch` | GATE-RIDER-3-TOOL | **Integrator's files:** `student-runtime-browser-gates.yml`, `scripts/lib/ciAreas.mjs` | `39522f28102dfe506097058bf6916b55270ee556` | `1f15029647a85e57b9df092d4693ac60f018313eb449c25fa5f5a42291cb3a4e` |
 | `GATE-RIDER-5-TIMING-TEST.patch` | GATE-RIDER-4-CI, then EXIT-TICKET-TIMING-ENDS (`864c9a38…04d0`) | One test. **Red without EXIT-TICKET-TIMING-ENDS**, so it lands after it | `347c8f39b41c9dd2d88a1fa5f7b29de095fc1077` | `0c9ffe5cd09d7a00884e4078015cade3eaa2db130715d8c5c25569b7964e43bb` |
 | `GATE-RIDER-6-RIDE-IN-VIEW.patch` | main `761c10b81bf7` + patches 1 to 4 | The picture stays on screen while the cart rides, and then the page moves on to what comes next; its browser check. Needs only patch 3 under it, and goes before or after 4 and 5 | `5a655d7035773aadd9be9374910113680ea5ef77` | `934e1f1561596d078321cd66b5a8de8a4fa58800898e1e0e917d7262ccdb4b56` |
-| `GATE-RIDER-7-YOUR-OWN-TRACK.patch` | main `761c10b81bf7` + patches 1 to 4 and 6 | **Integrator's file:** one label in `functions/shared/serverGrading/tools/gateRider.mjs`; its test. After 6 | `15a4a0232be72088f081d190549f70f24000b759` | `bfac08ca6ab4fe2c160363cd43d50dbe957f7e4fbca6e4f61caf76409b4b7fe8` |
+| `GATE-RIDER-7-YOUR-OWN-TRACK.patch` | main `761c10b81bf7` + patches 1 to 4 and 6 | **Integrator's file:** one label in `functions/shared/serverGrading/tools/gateRider.mjs`. **And the tool's own `GateRider.jsx`:** no dead "Skip the ride" on a closed question. Their tests. After 6 | `8f1820bc8c9bb5070f7898bc7cc0056fdbba99b3` | `4206e51cd3eb5aac89aa30fc54167524caa5db0f502418ea6c29573111ac9b4b` |
 | `GATE-RIDER-2-GRADING-on-2e9ff54b9.patch` | main `2e9ff54b9` + patch 1 | Patch 2 for that main: its two ledger lines join #929's file | `4adfc8d291c9ed84483470ad3b1b6825470a4b0d` | `dbcdf439b4c8a78476e566ed68138565c58af2ce0a52588ccc51c834b0b018bc` |
 | `GATE-RIDER-4-CI-on-e9327740c.patch` | main `e9327740c` + patches 1 to 3 | Patch 4 for that main and later | `dc3496781ce220cce9652546f78cfed5e71bbc3e` | `c3f3843aaf67f9aa330baaef52a2bc04929044fd212d543495a345cd50c612f0` |
 
-Trees after each, on the three later mains. The switch ledger exits 0 at every step on `e9327740c` and `2e9ff54b9`, and for patches 1 to 4 and 6 on `761c10b81bf7`.
+Trees after each, on the three later mains. The switch ledger exits 0 at every step on `2e9ff54b9`; on the two earlier mains it was run up to patch 6.
 
 | After | on `761c10b81bf7` | on `e9327740c` | on `2e9ff54b9` |
 | --- | --- | --- | --- |
@@ -31,9 +31,9 @@ Trees after each, on the three later mains. The switch ledger exits 0 at every s
 | 3 | `135dec85fc4777418ff4e4ebf705c8f2e8240117` | `c6b30531236aae18124d62c913a65e71b09e73a3` | `83c3f7e56c358171bd97254745814c47777ffc87` |
 | 4 (from `e9327740c`, the new cut) | `278bc9b079c444d0d3bd17f6a7cf4c2793297335` | `dc3496781ce220cce9652546f78cfed5e71bbc3e` | `e38eff232b7bd3c416c4084f565edbe0efe46bfd` |
 | 6 | `5a655d7035773aadd9be9374910113680ea5ef77` | `6144eb075239d91b3dcb5e4c47593171c0485d6f` | `955b301190c27367078ea7f94a295ce712441551` |
-| 7 | `15a4a0232be72088f081d190549f70f24000b759` | `0393f68d7cb02a1f590b78d3c733324f8de85662` | `c1795164257302036c930ca0de57e25c89b8fdf2` |
-| EXIT-TICKET-TIMING-ENDS | `5f755d05ecf7749766f3bf0b6606ce12565408ce` | `59ac2acbabc7dd817a84c0e4950010dcb1ebbe25` | `22f3263a488bc4751d3a525d7fc27bc3558dfd2d` |
-| 5 | `4dca65b04fffacf6dd32822b7041613d275452fb` | `4d8cab2dce40bd17682b93e7300092cf598ea135` | `b73981c2d3bd6a6c80ac0f084ee489f914b6ae8f` |
+| 7 | `8f1820bc8c9bb5070f7898bc7cc0056fdbba99b3` | `59b66750a0f06750cd504571c5d5e2101f886ead` | `1efefbe8801b59c16b2a062f1cea209561749fbb` |
+| EXIT-TICKET-TIMING-ENDS | `5b21c53e53fb049f5fc6bc153ea77be6d371dc58` | `1a83332e4546dadf6c280a7b8363ca33c5cb2533` | `3ac934c0d7e328be6f75a1696ddac185744019ac` |
+| 5 | `ab37b6aa64f1e8bff9a3a16d5e95984ffdc86925` | `26f63fbb571b4a266e76de3f589e89eb5a74dca6` | `f63932457d181609fc6eb3291d2dc95d81cbe721` |
 
 On `761c10b81bf7`, taking 5 before 6 and 7 ends on the same tree.
 
@@ -55,9 +55,11 @@ After Submit the page scrolls to the words of the verdict, and at 1366 by 768 th
 - **A student who scrolls during the ride**, by wheel, key or finger, is left where they went, and the page stops following the closed card as soon as they do. Dragging the scroll bar is not noticed.
 - The change is in the tool's own two files. Nothing of the platform's is edited.
 
-## Patch 7: the track's label
+## Patch 7: the track's label, and no dead button
 
-After the last try, the closed card lists the student's work under "Your answers". The track was labelled "The track the student built", which is how one speaks to a teacher. The label is the only thing changed.
+It touches two product files: the grader, for the label, and `GateRider.jsx`, for the button. The first cut, `bfac08ca…`, held only the label.
+
+**The label.** After the last try, the closed card lists the student's work under "Your answers". The track was labelled "The track the student built", which is how one speaks to a teacher. That label is the only thing changed in the grader.
 
 **The words are the owner's.** Two candidates:
 
@@ -65,6 +67,8 @@ After the last try, the closed card lists the student's work under "Your answers
 2. **"Your track"**. Warmer for the student, but wrong on the teacher's screen.
 
 `tests/platform/gateRiderSpeaksToTheStudent.test.mjs` holds that no word the grader gives back, and none written in a file the student's screen draws from, speaks of "the student". The teacher's own note in the tool is the one exception. It was shown red with the old label put back, and with such a sentence added to the tool.
+
+**The button.** The platform locks the whole tool the moment a question closes, after a right answer as well as the last miss, so "Skip the ride" was drawn there greyed out. It is no longer drawn on a closed question. The ride lasts at most three seconds, and a student can scroll on at any time. Where the button is still offered, it goes away when the ride ends; a keyboard focus on it then moves to the first peg, whether the student used it or the ride ended by itself. The browser check holds both, and that a question closed from the keyboard leaves the focus on what comes next: the bar's Next, or the closed card. Each was shown red with its line removed.
 
 ## Exit Tickets, Quizzes and Tests (the owner, Q257)
 
@@ -105,12 +109,12 @@ The check reads titles only to catch a section that was mistyped or named as a t
 
 **With patches 6 and 7** (23 December):
 
-- Browser check on `e9327740c` with everything: 10 sections, 929 checks, all pass. No request left the machine. The new section, INVIEW, was shown red by nine mutations: no scroll margin, moving on too early, never moving on, not following the card as it grows, smooth scrolling under reduced motion, the focus lost by "Skip the ride", and the student's own scroll by wheel, by key and by finger not noticed. The first six were run on the cuts before; the code they break has not changed.
+- Browser check on `2e9ff54b9` with everything: 10 sections, 947 checks, all pass. No request left the machine. The new section, INVIEW, was shown red by eleven mutations: no scroll margin, moving on too early, never moving on, not following the card as it grows, smooth scrolling under reduced motion, the student's own scroll by wheel, by key and by finger not noticed, the dead button back, and the focus lost with the button when skipped and when the ride ends. The first eight were run on the cuts before; the code they break has not changed.
 - The test page now moves the question's record on after each try, as the app does; before, a third miss did not close the question there.
-- Off build on `e9327740c`, patches 1 to 4, 6 and 7: byte for byte main's (784 files). First load by content, switch on: +10 sign-in, +198 student, +207 teacher; patches 6 and 7 add nothing measurable to it.
-- On `e9327740c` with all seven and EXIT-TICKET-TIMING-ENDS: this tool's tests, the timing tests, the forced-colours test and the CI plan tests, 188 of 188. The emulator tests, 6 of 6. The full platform suite is running; no result yet.
+- Off build on `2e9ff54b9`, patches 1 to 4, 6 and 7: byte for byte main's (784 files). First load by content, switch on: +10 sign-in, +198 student, +207 teacher; patches 6 and 7 add nothing measurable to it.
+- On `2e9ff54b9` with all seven and EXIT-TICKET-TIMING-ENDS: this tool's tests, the timing tests, the forced-colours test and the CI plan tests, 188 of 188. The emulator tests, 6 of 6. The full platform suite is running; no result yet.
 - Lint, the writing check and the theme-colour audit pass.
-- Not run again: the functions manifest. Patch 7 changes one label that `ingestStudentSubmissions` stores; no function is added or removed.
+- Not run again: the functions manifest. In the grader, patch 7 changes one label that `ingestStudentSubmissions` stores; no function is added or removed.
 
 **On the first cut, main `44403d0d1fe9`, patches 1 to 5:**
 
