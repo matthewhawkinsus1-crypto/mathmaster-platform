@@ -10,8 +10,9 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | --- | --- |
 | CLIENT-VERDICT-NEVER-KEPT-ON-REPLACEMENT `ce00e34aba2c…` | **TAKE**; full run clean |
 | REPLACEMENT-ASKS-THE-SECTION `a42f90dc88c7…`, on CLIENT-VERDICT | **TAKE**. The server's rule and the screen's agree on every question in the repository |
-| DOL-QUIZ-SERVER-MARKED-ONLY, recut `dd587c6469b7…` | **DO NOT LAND THIS CUT**: the lane's full run failed in three Pre-Flight test files. The rule itself is sound; a new cut, tests only, is on its way |
-| AUDIT-SERVER-MARKED-ONLY, recut `6220acbbe6da…`, on top of it | **TAKE**, with the new cut of DOL-QUIZ |
+| DOL-QUIZ-SERVER-MARKED-ONLY, third cut `89825882fde4…` | **TAKE**, once a full run on this cut is clean. Do not land `dd587c6469b7…`: it fails three Pre-Flight test files. Owner's yes, teachers see it |
+| AUDIT-SERVER-MARKED-ONLY, recut `6220acbbe6da…`, on top of it | **TAKE**, with that cut of DOL-QUIZ, on the same condition |
+| SERVER-DECIDES-EVERY-MARK `9e4bec4419dc…`, on CLIENT-VERDICT | **TAKE**, once a full run on the final code is clean. One test owed |
 | GREYED-SUBMIT-IS-REACHABLE `6547ac985199…`, on BLANK-SUBMIT | **TAKE**; the lane's full run is clean |
 | TEST-REGRADE-BLANK-FIXTURE `9a6d1d3f32b6…` | **TAKE**, and land it with BLANK-SUBMIT: without it five emulator tests fail |
 | SOLVELITERAL-KEEPS-ITS-KEY `c191d80d85c5…` | **TAKE**. Its count tool is with audit four |
@@ -21,7 +22,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Tool-sample 6, IMPORT-REFUSES-ANOTHER-CURVE, second cut `8070c04f596f…` | **TAKE WITH CHANGES**: the code is right; one line of its own test fails |
 | Tool-sample 8, count of fraction-sum keys `14dcf0f94d66…` | What it counts is right. Whether it may be run is audit four's verdict |
 | GEOMETRY-A6-SHAPES-SWITCH `5fc176f828f8…`, on GEOMETRY-B2 | **TAKE** for the marking, both switches off |
-| PLANE-SPACE-2 to 7, cut again (`48956ac12a21…`, `2b40f5313213…`, `73053cc83b7d…`, `a386312606a9…`, `b869f9582c10…`, `e1a563079ac4…`) | **TAKE** for the marking, switch off, each once its full run is clean. **Patches 2 and 3 are final**: the lane reports 22,117 tests, 0 fail, 2 skipped on each (their runs, not mine). 4 to 7 were cut again for the screens; every line they change in server code and emulator tests is the same as in the cut I read. The owed change is made: the off build is main's, file for file. The screens are audit eight's |
+| PLANE-SPACE-2 to 7, cut again (`48956ac12a21…`, `2b40f5313213…`, `e6d92a531952…`, `6335ac5d4413…`, `c5a5efc8d8c9…`, `04676add4410…`) | **TAKE** for the marking, switch off, each once its full run is clean. **Patches 2 and 3 are final**: the lane reports 22,117 tests, 0 fail, 2 skipped on each (their runs, not mine). 4 to 7 were cut again for the screens; every line they change in server code and emulator tests is the same as in the cut I read. The owed change is made: the off build is main's, file for file. The screens are audit eight's |
 | ADDITIVE-INVERSE-QUESTION `fbce7ccd2416…`, on main `870b3d781` | **TAKE**, final: the lane reports a clean full run (22,112 tests, 0 fail) |
 | ANSWER-CHECK `97d5c7d44137…` and ANSWER-CHECK-2 `9134298edc59…` | **TAKE** both: nothing loads them. The first four things are mended; four new ones are owed before any screen shows "checked" |
 | CARDS-PREDICT `70076406cdfa…` | **TAKE**, switch off |
@@ -855,3 +856,17 @@ The tool is audit four's to pass. I checked only that it counts what patch 5 cha
 - Rules I typed: `3+x`, `x--3`, `x+6/2`, `x+3.` are right for `x+3`; `x+3y`, `x+3,`, `x+3..` and an empty one are wrong. The slowest took 1 ms.
 - **Planted faults:** 9, 7 red. Green: one clause that another already covers, and an empty rule counted as filled in, which is worth one test.
 - **Gates here:** ledger 0 from main, lint 0, 168 tests that touch it pass. The ledger is 1 counted from GEOMETRY-B2 alone, so land them together. The lane reports a clean full run (22,234 pass, 0 fail, 2 skipped). **Not run by me:** the full suite, the emulator, a browser.
+
+## DOL-QUIZ, third cut (`89825882fde4…`, tree `64725bd9eb1d` by the lane's note)
+
+Compared line by line with the cut I took: the only difference is one test question in each of three Pre-Flight test files, which now carries the equation its prompt states. No check changed. My earlier verdict on the rule stands. The lane has not run the whole suite on this cut.
+
+## SERVER-DECIDES-EVERY-MARK (`9e4bec4419dc…`, on CLIENT-VERDICT, tree `c8c414a5ec33`): TAKE, once a full run is clean
+
+What I tried and what it showed went to the lane by message.
+
+- **Work the server can read is marked as before.** Every answer and step the current site sends for the 2,045 questions in the repository was tried on both sides; none that the server marked before is held or marked differently.
+- **Work already in progress:** steps a student has earned keep their credit, and the steps after them are still checked. An old site's queued work that the server cannot read is held, not lost. Nothing stored is marked again.
+- **Lands on:** main `44403d0d1`, with CLIENT-VERDICT first, no conflict. With BLANK-SUBMIT only ledger records collide; the code goes together, and 1,931 tests and 107 of 107 callable tests pass on both.
+- **Planted faults:** 13, 11 red. Green: a line that cannot be reached today, and the relation form of one check. **Owed:** a test for the second, like the one the equation form has.
+- **Gates here:** ledger 0, lint 0; 2,221 platform and tool tests, 107 of 107 callables and 123 of 123 Firestore tests pass. **Not run:** the full suite, the build, a browser.
