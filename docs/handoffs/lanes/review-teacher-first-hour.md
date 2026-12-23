@@ -366,7 +366,9 @@ Ranked, worst first.
 
 **`worksheet-prints-every-part` is withdrawn: do not land it.** The worksheet lane's `WORKSHEET-1`, `2`, `2B`, `3` and `4` do the same work for every built-in question. Checked on this main with those five applied (tree `e5b92365d535`): question `m4t1l4-cw-1` prints its three parts and the four choices in the screen's order, the key's sentence is one of them, the key reads "√81 = 9", and all eight checks of my browser test pass.
 
-**Third cut, `370ca6153741`, on main `2e9ff54b9927`** (tree `cae79d599c54`), after the audit's TAKE WITH CHANGE: a Test whose Review is done, waiting for the teacher to open it, is not open work. The test now walks eight stages of a Test through the app's own rules. Ledger, lint and 117 Grades tests at 0; first load 0, 0, 0. Its full gates are queued.
+**Third cut, `370ca6153741`, on main `2e9ff54b9927`** (tree `cae79d599c54`), after the audit's TAKE WITH CHANGE: a Test whose Review is done, waiting for the teacher to open it, is not open work. The test now walks eight stages of a Test through the app's own rules. Ledger, lint and 117 Grades tests at 0; first load 0, 0, 0. **Its full gates:** lint, build, budget, build:firebase and `journeys.mjs` 0; four shards 0, 22,165 pass, 2 skipped.
+
+**It edits a check that CI runs, so it does not meet the rule of 23 December** ("a check that turns red is never edited to pass"). `tests/browser/studentGradesRaise.mjs` expects "all caught up" from a sample student who has open lessons, which is finding 63 itself; the patch changes that expected sentence. Run with main's own copy of the check, the patched app is red, exit 1, on that one sentence, laptop and phone; every other part of it passes. The lead decides.
 
 The second cut, for the record: **`grades-caught-up`** applies alone with the switch ledger at 0. **Full gates, second cut `8065012a6e39`** (tree `143559eb305e`): lint, build, budget, build:firebase and journeys 0; four shards 0, 22,158 pass, 2 skipped; `studentGradesRaise.mjs` passes. The first cut, `1bd135c5b560`, failed one test: `studentGradeCenterActions.test.mjs` pins the exact line that draws the list, and the patch adds a property to it. The pin now names the property, as strictly as before. On the newer main `2e9ff54b9` it applies (tree `5744e22607a9`), with the ledger and its own tests at 0; no full suite there.
 
@@ -590,6 +592,12 @@ Newest first. Raised only: nothing here is being fixed by this lane. "Finding" m
 | P3. Gradebook, Details | "Question 1 · multiAnswer · Grade ×1.5" (finding 13): an internal type name, and no question text | yes | teacher | `src/app/teacher/gradebookTabView.jsx:246` | emulator class of three |
 | P2. Assignment review, preview table | "Evaluate $\sqrt{ {{s2}} }$ and $ {{t}}^2 $.", "translations.es", "solutionReview" (finding 11) | yes | teacher, visitor | not looked up | emulator class of three |
 | P1. Home, with a student working | Raw math code in the student tiles: "Isaiah says $\sqrt{20} = 10$, because…" (finding 16), and the unfilled "{{top}}" (finding 48) | yes | teacher, visitor | not looked up | emulator class of three |
+
+## CI's browser checks, on main and with the patches
+
+Asked for on 23 December. "journeys" in this lane's gates has always meant one file, `tests/browser/teacherWorkflow/journeys.mjs`; `student-teacher-journeys.yml` runs about 75 steps. So every earlier "journeys 0" on this page covers that one file only.
+
+Now every CI browser step whose page reaches a file my patches change is run with CI's own command, sealed from the network, on main `2e9ff54b9927` and on main with nine patches (three for sign-in, one for Grades, five for the live room and bell times; tree `a8d86385a37c`). **Running; the results go here when it ends.** Runs before 08:21 UTC are thrown away: the rig did not serve the maths fonts, which made one check red that is not.
 
 ## Patches asked for by the lead
 

@@ -1,12 +1,12 @@
 diff --git a/docs/plans/switch-ledger/notes/bell-schedule-save-words.md b/docs/plans/switch-ledger/notes/bell-schedule-save-words.md
 new file mode 100644
-index 000000000..c33c7a26c
+index 000000000..782f6c225
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/bell-schedule-save-words.md
 @@ -0,0 +1,19 @@
 +# Saving the bell schedule says what happened (a new teacher's second hour, P58)
 +
-+**All hunks box a. HELD: the words need the owner's yes.** No switch. One function, `handleSaveClassSchedule` in `classSettingsControls.js`, and one small new file, `bellTimesNotInUse.js`, which loads when Save is pressed. If it cannot load, the message is as before.
++**All hunks box a. HELD: the words need the owner's yes.** No switch. One function, `handleSaveClassSchedule` in `classSettingsControls.js`, and one small new file, `src/platform/teacher/bellTimesNotInUse.js` (not beside the controls: no control may ask for a file there while the App runs, `appSplitTeacherControls.test.mjs`), which loads when Save is pressed. If it cannot load, the message is as before.
 +
 +**Before.** A teacher types Period 3's start and end, leaves "Meets" empty and saves: "A/B schedule saved". The times are stored with the period off, so no Warm-Up opens and Home says "0 classes today". And when the save itself fails, nothing is said at all.
 +
@@ -23,50 +23,26 @@ index 000000000..c33c7a26c
 +**First load, by content**, on `2e9ff54b9927`: sign-in 0, the student's Home 0, the teacher's Home 80 more: the request for the new file, and the words for a failed save, which must be there when the connection is not.
 +
 +**Test.** `bellScheduleSaveSaysWhatHappened.test.mjs`. Seven mutations red.
-diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/bellTimesNotInUse.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/bellTimesNotInUse.js.json
-new file mode 100644
-index 000000000..65f185f3e
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/app/teacher/controls/bellTimesNotInUse.js.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"90cc5a35af8e2c47","at":"+1,18 (added)","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: saving bell times for a period ticked \"Meets\" on neither day says so (\"Saved, but \\\"Meets\\\" is not ticked for Period 3\"), and a save that failed says it was not saved; before, the first said \"A/B schedule saved\" and the second nothing. Test: bellScheduleSaveSaysWhatHappened.test.mjs"}
-+]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/classSettingsControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/classSettingsControls.js.json
 new file mode 100644
-index 000000000..bbf12b0d2
+index 000000000..7aae1e084
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/teacher/controls/classSettingsControls.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"ed2bd039b529761f","at":"+59,16","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: saving bell times for a period ticked \"Meets\" on neither day says so (\"Saved, but \\\"Meets\\\" is not ticked for Period 3\"), and a save that failed says it was not saved; before, the first said \"A/B schedule saved\" and the second nothing. Test: bellScheduleSaveSaysWhatHappened.test.mjs"}
++{"key":"03c03154a5a7e135","at":"+59,16","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: saving bell times for a period ticked \"Meets\" on neither day says so (\"Saved, but \\\"Meets\\\" is not ticked for Period 3\"), and a save that failed says it was not saved; before, the first said \"A/B schedule saved\" and the second nothing. Test: bellScheduleSaveSaysWhatHappened.test.mjs"}
 +]
-diff --git a/src/app/teacher/controls/bellTimesNotInUse.js b/src/app/teacher/controls/bellTimesNotInUse.js
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/bellTimesNotInUse.js.json b/docs/plans/switch-ledger/src/platform/teacher/bellTimesNotInUse.js.json
 new file mode 100644
-index 000000000..f84520709
+index 000000000..c0901b3ef
 --- /dev/null
-+++ b/src/app/teacher/controls/bellTimesNotInUse.js
-@@ -0,0 +1,18 @@
-+/*
-+ * BELL TIMES THAT ARE SAVED AND DO NOTHING.
-+ *
-+ * Times typed for a period that is ticked "Meets" on neither day: no Warm-Up
-+ * opens, and Home says no class today. Loaded when Save is pressed
-+ * (classSettingsControls.js), so a teacher's Home does not carry it.
-+ */
-+import { CLASS_PERIODS } from '../../../assignmentLifecycle';
-+
-+/** The message's title and text, or null when every period with times meets somewhere. */
-+export const bellTimesNotInUse = (schedule) => {
-+  const days = Object.values(schedule?.daySchedules || {}).map((day) => day?.periods || {});
-+  const unticked = CLASS_PERIODS.filter((period) => days.some((periods) => periods[period]?.start || periods[period]?.end)
-+    && !days.some((periods) => periods[period]?.enabled));
-+  return unticked.length
-+    ? [`Saved, but "Meets" is not ticked for ${unticked.join(', ')}`, 'Those bell times are not used yet. Tick "Meets" on each day the class meets, then save again.']
-+    : null;
-+};
++++ b/docs/plans/switch-ledger/src/platform/teacher/bellTimesNotInUse.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b6c71292c4719164","at":"+1,18 (added)","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: saving bell times for a period ticked \"Meets\" on neither day says so (\"Saved, but \\\"Meets\\\" is not ticked for Period 3\"), and a save that failed says it was not saved; before, the first said \"A/B schedule saved\" and the second nothing. Test: bellScheduleSaveSaysWhatHappened.test.mjs"}
++]
 diff --git a/src/app/teacher/controls/classSettingsControls.js b/src/app/teacher/controls/classSettingsControls.js
-index d3207692f..12d607a7b 100644
+index d3207692f..ae9118ea1 100644
 --- a/src/app/teacher/controls/classSettingsControls.js
 +++ b/src/app/teacher/controls/classSettingsControls.js
 @@ -56,14 +56,22 @@ export function createClassSettingsControls(
@@ -81,7 +57,7 @@ index d3207692f..12d607a7b 100644
 -    await setDoc(scheduleRef, normalized);
 -    setClassSchedule(normalized);
 -    toastSuccess('A/B schedule saved', 'DOL windows now use the selected A/B day and any date-specific bell schedule.');
-+    const check = import('./bellTimesNotInUse.js').catch(() => null);
++    const check = import('../../../platform/teacher/bellTimesNotInUse.js').catch(() => null);
 +    try {
 +      // TC01 (the owner, 2026-10-23): each date whose A/B day this save changes
 +      // is stamped with the server's clock, so a Test day whose A/B day is set
@@ -100,6 +76,30 @@ index d3207692f..12d607a7b 100644
    };
  
    const handleUpdateCourseProfile = (period, patch) => {
+diff --git a/src/platform/teacher/bellTimesNotInUse.js b/src/platform/teacher/bellTimesNotInUse.js
+new file mode 100644
+index 000000000..db2e5c199
+--- /dev/null
++++ b/src/platform/teacher/bellTimesNotInUse.js
+@@ -0,0 +1,18 @@
++/*
++ * BELL TIMES THAT ARE SAVED AND DO NOTHING.
++ *
++ * Times typed for a period that is ticked "Meets" on neither day: no Warm-Up
++ * opens, and Home says no class today. Loaded when Save is pressed
++ * (classSettingsControls.js), so a teacher's Home does not carry it.
++ */
++import { CLASS_PERIODS } from '../../assignmentLifecycle';
++
++/** The message's title and text, or null when every period with times meets somewhere. */
++export const bellTimesNotInUse = (schedule) => {
++  const days = Object.values(schedule?.daySchedules || {}).map((day) => day?.periods || {});
++  const unticked = CLASS_PERIODS.filter((period) => days.some((periods) => periods[period]?.start || periods[period]?.end)
++    && !days.some((periods) => periods[period]?.enabled));
++  return unticked.length
++    ? [`Saved, but "Meets" is not ticked for ${unticked.join(', ')}`, 'Those bell times are not used yet. Tick "Meets" on each day the class meets, then save again.']
++    : null;
++};
 diff --git a/tests/platform/bellScheduleSaveSaysWhatHappened.test.mjs b/tests/platform/bellScheduleSaveSaysWhatHappened.test.mjs
 new file mode 100644
 index 000000000..5527f6ed8
