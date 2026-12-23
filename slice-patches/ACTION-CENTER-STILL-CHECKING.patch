@@ -1,0 +1,521 @@
+From f522f3a6f0ad24eccf6dacaafdce2aa6ab98d974 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 03:55:26 +0000
+Subject: [PATCH 1/2] The Action Center says when rows may be missing
+
+It waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../notes/action-center-still-checking.md     |  21 ++
+ src/app/teacher/teacherKit.js                 |   3 +-
+ .../teacher/TeacherActionCenter.jsx           |  19 +-
+ src/platform/teacher/actionCenterReads.js     | 102 +++++++++
+ src/platform/teacher/disciplineActionItems.js |   9 +-
+ .../platform/actionCenterEmptyWords.test.mjs  |   3 +-
+ .../actionCenterStillChecking.test.mjs        | 199 ++++++++++++++++++
+ 7 files changed, 351 insertions(+), 5 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/action-center-still-checking.md
+ create mode 100644 src/platform/teacher/actionCenterReads.js
+ create mode 100644 tests/platform/actionCenterStillChecking.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/action-center-still-checking.md b/docs/plans/switch-ledger/notes/action-center-still-checking.md
+new file mode 100644
+index 000000000..c49e36968
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/action-center-still-checking.md
+@@ -0,0 +1,21 @@
++# The Action Center says when rows may be missing (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. **It waits for the owner's yes**, by number, to merge.
++
++**What was wrong:** five sources fill the Action Center. Only grade exports said when they were being checked. When family follow-ups, support events (and returns from absence, worked out from them), discipline rows or retests were late or failed, their rows were missing and the page looked finished.
++
++| When | One line above the filters, with rows or without |
++| --- | --- |
++| Any of the four is still loading | Still checking for more actions… |
++| Any of the four could not be read | Some actions could not be loaded. Reload the page to try again. |
++| All four have arrived | No line |
++
++**A second change, needed for the line to be true: retest rows.** The page asks the server about every Test in the school's shared list. The server refuses a Test that is another teacher's, or that has no class yet, and one refusal threw away every retest row, the teacher's own too. A refused Test now gives no rows and leaves the others alone. It counts as missing only for a teacher with a class in it. So **retest rows can appear that did not show before**: the teacher's own, from the same server answers. What the server allows is unchanged.
++
++**Where the district has no Discipline Tracker** the server always refuses that read. It is not counted, so those teachers do not see the second sentence for good.
++
++**What does not change:** grade exports and their line, the filters, every row already shown. The side menu's count is still short while a source is late or has failed.
++
++**First load:** the page, the tracker's rows and the teacher kit fetch the signals when needed. The Test records service no longer loads with a teacher's Home.
++
++Held by `tests/platform/actionCenterStillChecking.test.mjs`.
+diff --git a/src/app/teacher/teacherKit.js b/src/app/teacher/teacherKit.js
+index 4250aa8d6..498444442 100644
+--- a/src/app/teacher/teacherKit.js
++++ b/src/app/teacher/teacherKit.js
+@@ -44,7 +44,8 @@ export {
+ // Only when a post is made: the topic resolver and the teacher's saved style
+ // (classroomTopicNamingKit.js, CF3), so they are not on Home's first load.
+ export const loadClassroomTopicNaming = () => import('./classroomTopicNamingKit.js');
+-export { listTeacherTestCycleRecords } from '../../services/testCycleService.js';
++// Only the Action Center asks the kit for these, so they load then, and it is told how each read goes.
++export const listTeacherTestCycleRecords = async (request) => (await import('../../platform/teacher/actionCenterReads.js')).readTestRecords(request);
+ export {
+   fetchAttendanceForClassDateRange,
+   fetchStudentSupportHistory,
+diff --git a/src/components/teacher/TeacherActionCenter.jsx b/src/components/teacher/TeacherActionCenter.jsx
+index b70b80a1a..036a2883b 100644
+--- a/src/components/teacher/TeacherActionCenter.jsx
++++ b/src/components/teacher/TeacherActionCenter.jsx
+@@ -1,4 +1,4 @@
+-import { useEffect, useMemo, useState } from 'react';
++import { useEffect, useMemo, useReducer, useState } from 'react';
+ import { buildTeacherActionItems, openTeacherActionCount, resolveTeacherActionState, TEACHER_ACTION_KIND } from '../../platform/teacher/teacherActionCenter.js';
+ import { resolveReturnCheckIns } from '../../platform/attendance/returnCheckIn.js';
+ import { localDateKeyOf } from '../../platform/attendance/classMeetings.js';
+@@ -49,6 +49,22 @@ export default function TeacherActionCenter({ students = [], classes = [], assig
+   const items = projectedItems || derivedItems;
+   useEffect(() => { onOpenCountChange?.(openTeacherActionCount(items)); }, [items, onOpenCountChange]);
+   const visible = resolveTeacherActionState(items, { classId, kind, status });
++  // Everything but grade exports, which say it themselves: late or failed, its
++  // rows are missing, and the page must not look finished. Until the signals
++  // themselves are here, they are still out.
++  const [signals, setSignals] = useState(null);
++  const [, heard] = useReducer((count) => count + 1, 0);
++  useEffect(() => {
++    let left = false;
++    let stop = null;
++    import('../../platform/teacher/actionCenterReads.js').then((loaded) => {
++      if (left) return;
++      stop = loaded.subscribeActionCenterReads(heard);
++      setSignals(loaded);
++    }).catch((error) => console.error('Action Center signals failed to load:', error));
++    return () => { left = true; stop?.(); };
++  }, []);
++  const missing = signals ? signals.missingActionRows({ parentContacts, supportEvents, assignments, classes }) : 'loading';
+   // A row is about a student (studentId) or about a class. A student row is
+   // named from the roster by id — projected items may carry no name — and a
+   // student with no name on file reads "Name unavailable" with the id beneath.
+@@ -69,6 +85,7 @@ export default function TeacherActionCenter({ students = [], classes = [], assig
+         student's records and the export history have loaded. Reopened, the
+         grade exports from last time show until then (gradeExportsStale). */}
+     {gradeExportsLoading && <p role="status" data-action-grade-exports-loading style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', marginTop: 0 }}>{gradeExportsStale ? 'Updating grade exports…' : 'Checking grade exports…'}</p>}
++    {missing && <p role="status" data-action-rows-missing={missing} style={{ color: missing === 'failed' ? 'var(--mm-warning-text)' : 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', marginTop: 0 }}>{missing === 'failed' ? 'Some actions could not be loaded. Reload the page to try again.' : 'Still checking for more actions…'}</p>}
+     <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
+       <label style={{ maxWidth: '100%' }}>Class <select className="tw-select" style={{ maxWidth: '100%' }} value={classId} onChange={(event) => setClassId(event.target.value)}><option value="">All classes</option>{classes.map((record) => <option key={record.classId || record.id} value={record.classId || record.id}>{record.name || record.period || record.classId}</option>)}</select></label>
+       <label style={{ maxWidth: '100%' }}>Action type <select className="tw-select" style={{ maxWidth: '100%' }} value={kind} onChange={(event) => setKind(event.target.value)}><option value="">All action types</option>{Object.entries(kindLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+diff --git a/src/platform/teacher/actionCenterReads.js b/src/platform/teacher/actionCenterReads.js
+new file mode 100644
+index 000000000..681eb11e2
+--- /dev/null
++++ b/src/platform/teacher/actionCenterReads.js
+@@ -0,0 +1,102 @@
++/*
++ * HAVE THE ACTION CENTER'S OTHER ROWS ARRIVED?
++ *
++ * Grade exports say when they are being checked. Family follow-ups, support
++ * events (and returns from absence, worked out from them), the Discipline
++ * Tracker's rows and the Test Cycles' retests did not: late or failed, their
++ * rows were missing and the page looked finished.
++ *
++ * The first two keep their own signal (parentContactsStatus.js,
++ * supportEventsStatus.js). The other two reads are noted here by whoever makes
++ * them; the answer, and the error, go to the caller unchanged.
++ *
++ * IN NO FIRST LOAD, NOT EVEN BY NAME. The Action Center, the tracker's rows
++ * and the teacher kit all fetch this when they need it: imported by any of
++ * them, its file name would be listed in every student's first load. The two
++ * stores are imported whole for the same reason: the build then leaves each
++ * signal in its store's file.
++ */
++import './parentContactStore.js';
++import { parentContactsStatus, subscribeParentContactsFailure } from './parentContactsStatus.js';
++import './studentSupportStore.js';
++import { subscribeSupportEventsFailure, supportEventsStatus } from './supportEventsStatus.js';
++import { isTestCycleAssignment } from '../assessment/testCycle.js';
++import { districtScreenOn } from '../district/districtProfile.js';
++
++const reads = new Map(); // what was read -> 'loading' | 'ready' | 'failed' | 'refused' (a Test's records)
++const newest = new Map(); // what was read -> its latest read: an older one, still on its way, no longer counts
++const listeners = new Set();
++const note = (key, status) => {
++  reads.set(key, status);
++  listeners.forEach((listener) => listener());
++};
++
++export const DISCIPLINE_READ = 'discipline';
++const testRead = (assignmentId) => `test:${assignmentId}`;
++
++export const noteActionCenterRead = async (key, read, statusOf = () => 'ready') => {
++  const ticket = {};
++  newest.set(key, ticket);
++  note(key, 'loading');
++  const settle = (status) => { if (newest.get(key) === ticket) note(key, status); };
++  try {
++    const answer = await read();
++    settle(statusOf());
++    return answer;
++  } catch (error) {
++    settle('failed');
++    throw error;
++  }
++};
++
++/*
++ * The teacher's records of one Test, for its retest rows. The page asks about
++ * every Test in the school's shared list, and the server refuses one that is
++ * another teacher's, or that no class has yet. A refusal is an answer, no rows
++ * from that Test: thrown, it took the teacher's own Tests' rows with it.
++ */
++const REFUSALS = new Set(['functions/permission-denied', 'functions/failed-precondition']);
++export const readTestRecords = ({ assignmentId }, list = null) => {
++  let refused = false;
++  return noteActionCenterRead(testRead(assignmentId), async () => {
++    const ask = list || (await import('../../services/testCycleService.js')).listTeacherTestCycleRecords;
++    try {
++      return await ask({ assignmentId });
++    } catch (error) {
++      if (!REFUSALS.has(error?.code)) throw error;
++      refused = true;
++      return { rows: [] };
++    }
++  }, () => (refused ? 'refused' : 'ready'));
++};
++
++/** Told whenever one of the four may have changed. Returns how to stop. */
++export const subscribeActionCenterReads = (listener) => {
++  listeners.add(listener);
++  const stopContacts = subscribeParentContactsFailure(listener);
++  const stopSupport = subscribeSupportEventsFailure(listener);
++  return () => { listeners.delete(listener); stopContacts(); stopSupport(); };
++};
++
++/**
++ * 'failed' if any of the four could not be read, 'loading' if any is still
++ * out (or not asked for yet), '' only when every one has arrived. A refused
++ * Test is missing only to a teacher with a class in it. Where the district has
++ * no Discipline Tracker its read is always refused, and no row is missing.
++ */
++export const missingActionRows = ({ parentContacts, supportEvents, assignments = [], classes = [], disciplineOn = districtScreenOn('teacher.discipline') }) => {
++  const mine = new Set(classes.map((entry) => entry.classId || entry.id));
++  const testStatus = (assignment) => {
++    const status = reads.get(testRead(assignment.id));
++    if (status !== 'refused') return status;
++    return (assignment.assignedClassIds || []).some((classId) => mine.has(classId)) ? 'failed' : 'ready';
++  };
++  const statuses = [
++    parentContactsStatus(parentContacts),
++    supportEventsStatus(supportEvents),
++    ...(disciplineOn ? [reads.get(DISCIPLINE_READ)] : []),
++    ...assignments.filter(isTestCycleAssignment).map(testStatus),
++  ];
++  if (statuses.includes('failed')) return 'failed';
++  return statuses.every((status) => status === 'ready') ? '' : 'loading';
++};
+diff --git a/src/platform/teacher/disciplineActionItems.js b/src/platform/teacher/disciplineActionItems.js
+index 6d5105dfa..3f3d7433a 100644
+--- a/src/platform/teacher/disciplineActionItems.js
++++ b/src/platform/teacher/disciplineActionItems.js
+@@ -184,8 +184,7 @@ export const buildDisciplineActionItems = ({
+   return rows;
+ };
+ 
+-/** Read the tracker's records for the window and build its rows. */
+-export const loadDisciplineActionItems = async ({ nowMs = Date.now(), store = null } = {}) => {
++const readDisciplineActionItems = async ({ nowMs = Date.now(), store = null } = {}) => {
+   const api = store || await import('./disciplineStore.js');
+   const todayDateKey = disciplineDateKey(nowMs);
+   const [listed, settings] = await Promise.all([
+@@ -202,3 +201,9 @@ export const loadDisciplineActionItems = async ({ nowMs = Date.now(), store = nu
+     nowMs,
+   });
+ };
++
++/** Read the tracker's records for the window and build its rows. The Action Center is told how the read goes (actionCenterReads.js). */
++export const loadDisciplineActionItems = async (options) => {
++  const { DISCIPLINE_READ, noteActionCenterRead } = await import('./actionCenterReads.js');
++  return noteActionCenterRead(DISCIPLINE_READ, () => readDisciplineActionItems(options));
++};
+diff --git a/tests/platform/actionCenterEmptyWords.test.mjs b/tests/platform/actionCenterEmptyWords.test.mjs
+index 5dddf77bc..6990e0483 100644
+--- a/tests/platform/actionCenterEmptyWords.test.mjs
++++ b/tests/platform/actionCenterEmptyWords.test.mjs
+@@ -31,7 +31,8 @@ const NOTHING = 'No open actions to show right now.';
+ const open = async (props = {}) => {
+   const ActionCenter = (await loader.ssrLoadModule('/src/components/teacher/TeacherActionCenter.jsx')).default;
+   const screen = mount(ActionCenter, { nowValue: Date.parse('2026-12-22T15:00:00Z'), classes: [{ classId: 'c1', name: 'Class A' }], projectedItems: [], ...props });
+-  const said = () => all(screen.output, (element) => element.type === 'p').slice(1).map(words);
++  // The line about sources still on their way is a sentence of its own (actionCenterStillChecking.test.mjs).
++  const said = () => all(screen.output, (element) => element.type === 'p' && !element.props['data-action-rows-missing']).slice(1).map(words);
+   const choose = (list, value) => { all(screen.output, (element) => element.type === 'select')[list].props.onChange({ target: { value } }); screen.rerender?.(); };
+   return { said, choose };
+ };
+diff --git a/tests/platform/actionCenterStillChecking.test.mjs b/tests/platform/actionCenterStillChecking.test.mjs
+new file mode 100644
+index 000000000..d6c9c66af
+--- /dev/null
++++ b/tests/platform/actionCenterStillChecking.test.mjs
+@@ -0,0 +1,199 @@
++// THE ACTION CENTER SAYS WHEN ROWS MAY BE MISSING: ONE LINE WHILE ANY SOURCE IS LATE OR COULD NOT BE READ.
++//
++// Family follow-ups, support events, the Discipline Tracker's rows and retests load on their own. Late or failed, their
++// rows were missing and the page looked finished. Each test here takes one of the four through its own read.
++import test, { after, before, beforeEach } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync } from 'node:fs';
++import { RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++let loader;
++let mount;
++let ActionCenter;
++let contacts;
++let support;
++let reads;
++let discipline;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  ActionCenter = (await loader.ssrLoadModule('/src/components/teacher/TeacherActionCenter.jsx')).default;
++  contacts = await loader.ssrLoadModule('/src/platform/teacher/parentContactsStatus.js');
++  support = await loader.ssrLoadModule('/src/platform/teacher/supportEventsStatus.js');
++  reads = await loader.ssrLoadModule('/src/platform/teacher/actionCenterReads.js');
++  discipline = await loader.ssrLoadModule('/src/platform/teacher/disciplineActionItems.js');
++});
++after(async () => { await loader?.close(); });
++
++const LATE = 'Still checking for more actions…';
++const FAILED = 'Some actions could not be loaded. Reload the page to try again.';
++const EMPTY = 'No open actions to show right now.';
++const cycle = (id) => ({ id, title: 'Unit test', assessmentPolicy: { mode: 'testCycle' } });
++const ROW = { id: 'i1', kind: 'gradeUpload', status: 'open', title: 'Prepare grade export', summary: 'Ready.', createdAt: '2026-12-18', availableActions: [] };
++
++const all = (node, match, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, match, found));
++  else if (node && typeof node === 'object' && 'props' in node) {
++    if (match(node)) found.push(node);
++    all(node.props?.children, match, found);
++  }
++  return found;
++};
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++const turns = async () => { for (let turn = 0; turn < 20; turn += 1) await new Promise((done) => { setImmediate(done); }); };
++
++// The four sources. `arrive` and `fail` go through what the app itself runs, with a made-up answer.
++const refuse = async () => { throw new Error('made-up failure'); };
++const SOURCES = {
++  'family follow-ups': {
++    arrive: (props) => { props.parentContacts = contacts.markParentContactsRead([]); },
++    fail: () => contacts.noteParentContactsReadFailed(),
++  },
++  'support events': {
++    arrive: (props) => { props.supportEvents = support.markSupportEventsRead([]); },
++    fail: () => support.noteSupportEventsReadFailed(),
++  },
++  'discipline rows': {
++    arrive: () => discipline.loadDisciplineActionItems({ store: { listDisciplineIncidents: async () => ({ incidents: [] }), getDisciplineSettings: async () => ({}) } }),
++    fail: () => discipline.loadDisciplineActionItems({ store: { listDisciplineIncidents: refuse, getDisciplineSettings: async () => ({}) } }).catch(() => {}),
++  },
++  retests: {
++    arrive: () => reads.readTestRecords({ assignmentId: 't1' }, async () => ({ rows: [] })),
++    fail: () => reads.readTestRecords({ assignmentId: 't1' }, refuse).catch(() => {}),
++  },
++};
++const NAMES = Object.keys(SOURCES);
++const never = () => new Promise(() => {});
++
++// As the app opens the page: every read started, none back.
++beforeEach(() => {
++  contacts.noteParentContactsReadStarted();
++  support.noteSupportEventsReadStarted();
++  discipline.loadDisciplineActionItems({ store: { listDisciplineIncidents: never, getDisciplineSettings: never } });
++  reads.readTestRecords({ assignmentId: 't1' }, never);
++});
++const open = async ({ arrived = [], failed = [], items = [], assignments = [cycle('t1')] }) => {
++  const props = { nowValue: Date.parse('2026-12-22T15:00:00Z'), classes: [{ classId: 'mine', name: 'Class A' }], projectedItems: items, assignments, parentContacts: [], supportEvents: [] };
++  await turns();
++  for (const name of arrived) await SOURCES[name].arrive(props);
++  for (const name of failed) await SOURCES[name].fail(props);
++  const view = mount(ActionCenter, props);
++  await turns();
++  // Every sentence on the page but its introduction.
++  return { view, said: () => all(view.output, (element) => element.type === 'p').slice(1).map(words) };
++};
++const others = (name) => NAMES.filter((entry) => entry !== name);
++
++test('all four arrived: no line, with rows or without', async () => {
++  assert.deepEqual((await open({ arrived: NAMES })).said(), [EMPTY]);
++  assert.deepEqual((await open({ arrived: NAMES, items: [ROW] })).said(), []);
++});
++
++for (const name of ['family follow-ups', 'support events', 'discipline rows', 'retests']) {
++  test(`${name} late, the rest here: still checking, with rows or without`, async () => {
++    assert.deepEqual((await open({ arrived: others(name) })).said(), [LATE, EMPTY]);
++    assert.deepEqual((await open({ arrived: others(name), items: [ROW] })).said(), [LATE]);
++  });
++
++  test(`${name} failed, the rest here: it says so, and nothing on the page says all was checked`, async () => {
++    assert.deepEqual((await open({ arrived: others(name), failed: [name] })).said(), [FAILED, EMPTY]);
++    assert.deepEqual((await open({ arrived: others(name), failed: [name], items: [ROW] })).said(), [FAILED]);
++  });
++
++  test(`${name} failed, the rest still on their way: it says so already`, async () => {
++    assert.deepEqual((await open({ failed: [name] })).said(), [FAILED, EMPTY]);
++  });
++}
++
++test('the page hears a read fail, and one that is asked again and arrives, while it is open', async () => {
++  const { said } = await open({ arrived: others('discipline rows') });
++  assert.deepEqual(said(), [LATE, EMPTY]);
++  await SOURCES['discipline rows'].fail();
++  assert.deepEqual(said(), [FAILED, EMPTY]);
++  await SOURCES['discipline rows'].arrive();
++  assert.deepEqual(said(), [EMPTY]);
++  contacts.noteParentContactsReadFailed();
++  assert.deepEqual(said(), [EMPTY], 'a list that is here stays here');
++});
++
++for (const name of ['family follow-ups', 'support events', 'discipline rows', 'retests']) {
++  test(`${name}: the open page hears them fail, and a page that was left does not listen`, async () => {
++    const { view, said } = await open({ arrived: others(name) });
++    assert.deepEqual(said(), [LATE, EMPTY]);
++    await SOURCES[name].fail();
++    assert.deepEqual(said(), [FAILED, EMPTY]);
++    view.unmount();
++    const { renders } = view;
++    contacts.noteParentContactsReadStarted();
++    support.noteSupportEventsReadStarted();
++    await SOURCES[name].fail();
++    assert.equal(view.renders, renders);
++  });
++}
++
++test('before the page has the signals themselves, it is still checking', () => {
++  const { output } = mount(ActionCenter, { projectedItems: [] });
++  assert.deepEqual(all(output, (element) => element.type === 'p').slice(1).map(words), [LATE, EMPTY]);
++});
++
++test('retests wait for every Test, and for none where there is no Test', async () => {
++  const rest = others('retests');
++  assert.deepEqual((await open({ arrived: rest, assignments: [{ id: 'l1', title: 'A lesson' }] })).said(), [EMPTY]);
++  const two = [cycle('t1'), cycle('t2')];
++  assert.deepEqual((await open({ arrived: NAMES, assignments: two })).said(), [LATE, EMPTY], 'one Test back, one not');
++  await reads.readTestRecords({ assignmentId: 't2' }, refuse).catch(() => {});
++  assert.deepEqual((await open({ arrived: NAMES, assignments: two })).said(), [FAILED, EMPTY], 'one Test back, one failed');
++});
++
++// The page asks about every Test in the school's shared list; the server refuses one that is not the caller's.
++const refusal = (code) => async () => { throw Object.assign(new Error('refused'), { code }); };
++test('a Test the server refuses gives no rows, and never takes another Test\'s rows with it', async () => {
++  for (const code of ['functions/permission-denied', 'functions/failed-precondition']) {
++    const answers = await Promise.all([
++      reads.readTestRecords({ assignmentId: 't1' }, async () => ({ rows: ['mine'] })),
++      reads.readTestRecords({ assignmentId: 't2' }, refusal(code)),
++    ]);
++    assert.deepEqual(answers.flatMap((answer) => answer.rows), ['mine'], code);
++    const theirs = [cycle('t1'), { ...cycle('t2'), assignedClassIds: ['theirs'] }];
++    assert.deepEqual((await open({ arrived: NAMES, assignments: theirs })).said(), [EMPTY], 'another teacher\'s Test is not a missing row');
++    assert.deepEqual((await open({ arrived: NAMES, assignments: [cycle('t1'), cycle('t2')] })).said(), [EMPTY], 'nor is a Test with no class');
++    const shared = [cycle('t1'), { ...cycle('t2'), assignedClassIds: ['theirs', 'mine'] }];
++    assert.deepEqual((await open({ arrived: NAMES, assignments: shared })).said(), [FAILED, EMPTY], 'one with this teacher\'s class in it is');
++  }
++  await assert.rejects(reads.readTestRecords({ assignmentId: 't2' }, refusal('functions/unavailable')), /refused/, 'any other error is a failure');
++});
++
++test('where the district has no Discipline Tracker, its refused read is not a missing row', async () => {
++  const props = { assignments: [cycle('t1')], parentContacts: contacts.markParentContactsRead([]), supportEvents: support.markSupportEventsRead([]) };
++  await SOURCES.retests.arrive();
++  await SOURCES['discipline rows'].fail();
++  assert.equal(reads.missingActionRows({ ...props, disciplineOn: false }), '');
++  assert.equal(reads.missingActionRows({ ...props, disciplineOn: true }), 'failed');
++  assert.equal(reads.missingActionRows(props), 'failed', 'on for the current district');
++});
++
++test('an older read that ends late does not speak for the newer one; answers and errors reach the caller unchanged', async () => {
++  let endOld;
++  const old = reads.readTestRecords({ assignmentId: 't1' }, () => new Promise((_, reject) => { endOld = () => reject(new Error('old')); }));
++  const answer = { rows: [1] };
++  assert.equal(await reads.readTestRecords({ assignmentId: 't1' }, async ({ assignmentId }) => { assert.equal(assignmentId, 't1'); return answer; }), answer);
++  await turns();
++  endOld();
++  await assert.rejects(old, /old/);
++  assert.deepEqual((await open({ arrived: others('retests') })).said(), [EMPTY]);
++});
++
++const read = (file) => executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
++test('the Action Center asks for its retests through the read that is noted', () => {
++  assert.match(read('src/app/teacher/teacherKit.js'), /export const listTeacherTestCycleRecords = async \(request\) => \(await import\('\.\.\/\.\.\/platform\/teacher\/actionCenterReads\.js'\)\)\.readTestRecords\(request\);/);
++  assert.match(read('src/app/teacher/useTeacherActionCenterData.js'), /await teacherKit\.listTeacherTestCycleRecords\(\{ assignmentId: assignment\.id \}\)/);
++});
++
++// Imported by name, the signals' file is listed in every student's first load (61 compressed bytes, measured 2026-12-23).
++test('no file imports the signals ahead of time', () => {
++  const root = new URL('../../src/', import.meta.url);
++  const importers = readdirSync(root, { recursive: true }).filter((file) => /\.jsx?$/.test(file))
++    .filter((file) => /(?:from|import) '[^']*actionCenterReads\.js'/.test(readFileSync(new URL(file, root), 'utf8')));
++  assert.deepEqual(importers, []);
++});
+-- 
+2.43.0
+
+
+From cf1c0780f91d18911c63d93bfb685e7f97a1efc7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 03:55:28 +0000
+Subject: [PATCH 2/2] Ledger: The Action Center says when rows may be missing
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ docs/plans/switch-ledger/src/app/teacher/teacherKit.js.json   | 3 +++
+ .../src/components/teacher/TeacherActionCenter.jsx.json       | 3 +++
+ .../src/platform/teacher/actionCenterReads.js.json            | 3 +++
+ .../src/platform/teacher/disciplineActionItems.js.json        | 4 ++++
+ 4 files changed, 13 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/teacherKit.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/actionCenterReads.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/disciplineActionItems.js.json
+
+diff --git a/docs/plans/switch-ledger/src/app/teacher/teacherKit.js.json b/docs/plans/switch-ledger/src/app/teacher/teacherKit.js.json
+new file mode 100644
+index 000000000..680b23317
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/teacherKit.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a33480ede2df4743","at":"+47,2","box":"a","what":"The Action Center says when rows may be missing, for the owner's yes (notes/action-center-still-checking.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
+index bb3d31096..0303a46b2 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
+@@ -1,8 +1,11 @@
+ [
++{"key":"550875795b5c758b","at":"+1","box":"a","what":"The Action Center says when rows may be missing, for the owner's yes (notes/action-center-still-checking.md)"},
+ {"key":"a085fec42b61b00b","at":"+78","box":"a","what":"An empty Action Center does not speak of filters nobody set, words for the owner's yes (notes/action-center-empty-words.md)"},
+ {"key":"aa1f330cb637b9c1","at":"+65","box":"a","what":"The Action Center's headings stand over their columns, for the owner's yes (notes/action-center-table.md)"},
+ {"key":"bbfbad8746c1fa37","at":"+73,3","box":"a","what":"The Action Center's headings stand over their columns, for the owner's yes (notes/action-center-table.md)"},
+ {"key":"cd12ebc714812f77","at":"+25","box":"a","what":"The Action Center's headings stand over their columns, for the owner's yes (notes/action-center-table.md)"},
++{"key":"e2531ca94b247235","at":"+88","box":"a","what":"The Action Center says when rows may be missing, for the owner's yes (notes/action-center-still-checking.md)"},
++{"key":"e97e6ac804eccd1f","at":"+52,16","box":"a","what":"The Action Center says when rows may be missing, for the owner's yes (notes/action-center-still-checking.md)"},
+ {"key":"ea0f0563634369f7","at":"+78,2","box":"a","what":"The Action Center's headings stand over their columns, for the owner's yes (notes/action-center-table.md)"},
+ {"key":"f985dc8f1453c640","at":"+81,4","box":"a","what":"The Action Center's headings stand over their columns, for the owner's yes (notes/action-center-table.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/actionCenterReads.js.json b/docs/plans/switch-ledger/src/platform/teacher/actionCenterReads.js.json
+new file mode 100644
+index 000000000..a3d9aa9d6
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/actionCenterReads.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b1618ce90583a6f1","at":"+1,102 (added)","box":"a","what":"The Action Center says when rows may be missing, for the owner's yes (notes/action-center-still-checking.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/disciplineActionItems.js.json b/docs/plans/switch-ledger/src/platform/teacher/disciplineActionItems.js.json
+new file mode 100644
+index 000000000..5a0ea9b0b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/disciplineActionItems.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"1c73d0185602f23b","at":"+204,6","box":"a","what":"The Action Center says when rows may be missing, for the owner's yes (notes/action-center-still-checking.md)"},
++{"key":"ae1f39d2c5c88e4e","at":"+187","box":"a","what":"The Action Center says when rows may be missing, for the owner's yes (notes/action-center-still-checking.md)"}
++]
+-- 
+2.43.0
+

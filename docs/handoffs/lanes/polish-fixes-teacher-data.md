@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-23, 04:05 UTC: the "still checking" line is cut; its browser check is still to run
+
+- **Ruling, lanes lead, 03:45 UTC:** "Yes, cut it: all four sources in one patch, as you recommend, on main 44403d0d1fe9 after patch O. Keep it to the files you named; measure first load by content rather than expect 0; tests: each source late, each failed, all arrived (no line), and that the line never claims everything was checked when one failed; a mutation for each. The two sentences go to the owner. Write the side-menu count as its own claimed row, not built (it needs the workspace, the integrator's). New O (2e02a295…3c18) goes to audit three for the difference."
+- **Cut:** `slice-patches/ACTION-CENTER-STILL-CHECKING.patch`, in the files named. **Not ready:** the browser check waits for the full suite of patch O to end.
+- **Found while cutting, read in the code and not seen on screen: on main, a teacher's retest rows can be lost.** The page asks the server about every Test in the school's shared list (`useTeacherActionCenterData.js` 222). The server refuses one that is another teacher's, or that has no class (`functionsCommon.js` 198). One refusal drops every retest row, the teacher's own too. Left alone, the new line would have said "could not be loaded" for good, so the patch handles it: a refused Test gives no rows and leaves the others alone. **Own retest rows can then appear that did not show before**, which the owner should know when saying yes.
+- **Also handled:** where a district has no Discipline Tracker, the server always refuses that read. It is not counted, or every teacher there would see the failure sentence for good.
+
 ## 2026-12-23, 03:50 UTC: audit three on patch O, and a row claimed
 
 - **Verdict, brought by the lanes lead, 03:41 UTC:** "Audit three on patch O, ACTION-CENTER-EMPTY-WORDS (120a72b2): TAKE WITH ONE CHANGE, then the owner's yes. "Nothing is waiting here right now." can be false: with one overdue family follow-up and that load failing, the screen says it for good; if the load is late, it says it until the row arrives. Only grade exports have a "still checking" signal. Use a sentence that stays true, such as "No open actions to show right now." Both existing checks still protect the wait for grade exports. Re-cut, new hash to me. And a row for your status file, on main too: the Action Center has no "still checking" signal for its other four sources; claim it, and propose the smallest honest fix (a line while any source is still loading or failed)."
@@ -225,6 +232,7 @@ Raised, not fixed. Newest at the top. All seen on main `3c11bfcef` in today's te
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Side menu, the count beside Action Center. **Claimed by this lane, 03:45 UTC; not built: it needs the workspace, which is the integrator's** | The number is short while family follow-ups, support events, discipline rows or retests are late or have failed, and nothing says so. Only grade exports hold the last full count until they are in | yes | teacher | `src/app/teacher/useTeacherActionCenterData.js` 166 to 177 | none: read in the code |
 | Action Center, from the side menu, when family follow-ups, support events, discipline rows or retests are late or fail. **Claimed by this lane, 03:41 UTC** | Rows are missing and nothing says so; the side menu's count is short too | yes | teacher | `src/app/teacher/useTeacherActionCenterData.js` 45, 66, 154, 226 (failures go to the log only); `src/components/teacher/TeacherActionCenter.jsx` | audit three's school with one overdue family follow-up |
 | Secure Exams, the live proctor monitor, a running practice test | Submit ends the student's test at once; nothing asks "are you sure?" | yes | teacher | `src/components/assessment/ProctorLiveMonitor.jsx` 48 (read in the code) | none |
 | TEKS & Mastery, an Algebra II class, with the course fix applied. **Corrected 23:20 UTC: not a demo fault** | "0 Algebra II question records", only in the plain test school on main, whose lessons are all Algebra I. The demo school has 42 | no | nobody in a demo | none | the teacher workflow test school |
