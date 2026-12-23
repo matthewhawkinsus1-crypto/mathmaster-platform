@@ -2,6 +2,46 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## A repair reply that would move a question, and the exit-ticket test line
+
+**Covers:** `claude/lane-polish-fixes-assignments-library` @ `088539ef8`, on main `44403d0d1fe9`. Both sha256 and both trees I rebuilt are the lane's.
+
+| Patch | sha256 | Tree | Verdict |
+|---|---|---|---|
+| `EXIT-TICKET-BACK-UNTIMED`, over `EXIT-TICKET-TIMING-ENDS` | `2d3fe252e63e` | `da4bb647041d` | **CONFIRMED** |
+| `REPAIR-IMPORT-KEEPS-SECTION`, over `PASTED-QUESTION-KEEPS-ITS-SECTION` (`eea345318787`) | `61d042a41777` | `9a5aedfd77d0` | **TAKE WITH ONE CHANGE**, then once the owner says yes |
+
+**`EXIT-TICKET-BACK-UNTIMED`:** the only difference is my test line. 13 tests and the ledger pass.
+
+### REPAIR-IMPORT-KEEPS-SECTION
+**The fault it cures is real, and it is cured.** A reply that says "practice", or "dol", for a Quiz question is refused, with the question's number, and nothing is staged. 619 related tests and the ledger pass.
+
+**The change: it also refuses the reply that would put the damage right.** Suppose a Quiz question was already marked "practice" by this very fault:
+
+| The reply says | The patch | With my change |
+|---|---|---|
+| nothing about the section | staged, still marked wrong | the same |
+| "quiz", its own section's role | **refused**: "would take the question out of its section, Quiz" | staged, and marked "quiz" |
+| "warmup" | refused | refused |
+
+By reading, the same refusal meets a teacher who restores the question's earlier version from its history in the repair of an unfinished upload (`IncompleteAssignmentRepairCenter.jsx:391`): that door uses the same import. They would also be told to "Ask the AI", though no AI is involved.
+
+In `src/platform/preflight/questionRepairImport.js`, `requireSameSection`, after `const rows = …`:
+```js
+// A question already marked with another section's role is put right by a reply that names its own section's.
+const named = text(replacementQuestion?.activityRole).toLowerCase();
+const home = named && named === text(row.section?.role).toLowerCase();
+```
+and pass `home ? { ...placeOf(row), activityRole: row.section.role } : placeOf(row)` as the first argument of `refuseQuestionMove`. Add a test of the middle row of the table. Tried: the lane's tests and 300 others pass, and so does that test.
+
+**The other doors.** Every caller of the import catches the refusal and shows its words: the question editor, the teacher's review, and the unfinished upload's single, batch and restore. The teacher's review clears what was staged before. I read these and called the import directly. **I did not open the doors on a screen**; the lane did, behind its block.
+
+**Raise only:** a reply may use another spelling of the same section, such as "independent practice". It is now refused where it was taken before. The words tell the teacher what to do.
+
+**Not run:** the whole suite, which is the lane's.
+
+**For the owner:** "When an AI's repair would move a question to another section, may MathMaster refuse it and say *This replacement would take the question out of its section, Quiz. Nothing was changed. Ask the AI to keep the question in the same section, then paste its answer again.*?"
+
 ## Four top-twenty patches: two CONFIRMED, two TAKE WITH CHANGES
 
 **Covers:** `claude/lane-polish-top-twenty` @ `ba9bfabab`. The first three on main `44403d0d1fe9`; row 162 on `06dfdc16382a` with the `MathToolsLab.jsx` part of the P18 patch (`07973e339358`). Every sha256 and every tree I rebuilt is the lane's. Browser runs were behind my network block, at 1366 by 768.
