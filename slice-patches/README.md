@@ -8,7 +8,7 @@ Every patch here **waits for the owner's yes**.
 | `WORKSHEET-2-ANSWER-KEY.patch` | **Delivered 2026-12-23 (UTC). Waits for the owner's yes.** Land it right behind patch 1. | `main` `5f52032a5c5c` with patch 1 (tree `b473c6fd9c059978141b9a03f6efbe52475f8aac`) | `9c378c26e7161774a58e30f38c9cd52bbe83e1ce` | `13b236a05448a5a0c2f88164d3acca6c9ef013c687a5e605ba883fcdd597a937` |
 | `WORKSHEET-2B-WHOLE-ANSWERS.patch` | **Not delivered yet: the full platform suite is running on 1+2+2B+3.** | `main` `44403d0d1fe9` with patches 1 and 2 (tree `04079a05d889317c293a8de0e535558cac7d5bad`) | `1e29373d09a2a1b810fe5d405be24618450aeb5a` | `c347263321c688aea1080e75c47f0cb54247dac1903b96b3450058e92f53f17f` |
 | `WORKSHEET-3-PAGE-FLOW.patch` | **Delivered 2026-12-23 (UTC). Waits for the owner's yes.** | patch 2 (tree `9c378c26e7161774a58e30f38c9cd52bbe83e1ce`) | `3cdc347f5bad266198b8c31b5be15aee5acfa215` | `a9c934d1bdd8a6b1337f0caace7275580e4c65f8c5331454e8e164e0e11df5e2` |
-| `WORKSHEET-4-PARTS-AND-CHOICES.patch` | **Not delivered yet: its full platform suite runs after the one on 1+2+2B+3.** | patch 3 on 2B (tree `d6c8c5283c5703bc36a414463e5b9a537026d8cb`) | `3d5ae263a25f4232b9a2d12cfb3d990934bfcebe` | `ebe28ba5cdb7311a34b978fc2902a8dfd46acb1e091885b85b38bc02db8f67cf` |
+| `WORKSHEET-4-PARTS-AND-CHOICES.patch` | **Not delivered yet: its full platform suite runs after the one on 1+2+2B+3.** | patch 3 on 2B (tree `d6c8c5283c5703bc36a414463e5b9a537026d8cb`) | `66c7b2e4b1014a34192c2fd166d4903b04d2007f` | `ccd65b1557e6a5f6716929d54a66f212e4c7c83809f8d43111faba04e90d9f72` |
 
 Patch 1 applies unchanged to `main` at `5f52032a5c5c`: the tree there is `b473c6fd9c059978141b9a03f6efbe52475f8aac`. Its full suite ran on the older base above.
 
@@ -22,7 +22,7 @@ On `main` at `44403d0d1fe9`, the newest when this was written, all three apply u
 | 2 | `04079a05d889317c293a8de0e535558cac7d5bad` |
 | 2B | `1e29373d09a2a1b810fe5d405be24618450aeb5a` |
 | 3 | `d6c8c5283c5703bc36a414463e5b9a537026d8cb` |
-| 4 | `3d5ae263a25f4232b9a2d12cfb3d990934bfcebe` |
+| 4 | `66c7b2e4b1014a34192c2fd166d4903b04d2007f` |
 
 **Worksheet 1.** A number line question no longer prints the inequality the student is to work out (five built-in questions).
 
@@ -122,5 +122,5 @@ On `main` at `44403d0d1fe9`, the newest when this was written, all three apply u
 - Never printed: an answer, a hint, a rationale or an example of an answer.
 - **Longer sheets.** The 57 student sheets go from 760 to 1,002 pages in all. None stops, no page runs over its foot; 35 cards go on over a second page.
 - Server functions touched: none. First load by content: 0 bytes. Site on disk: 3,998 bytes more than patch 3.
-- Run so far: its own 6 tests; eight mutations, all red (one passed at first, and a test was added for it); 101 related tests; lint, build, budget and ledger exit 0. Pages looked at: three lessons as student sheets (`docs/handoffs/lanes/worksheet-whole/2026-12-23-parts.png`, taken before the letters were left off question 11's kind).
+- Run so far: its own 5 tests; eight mutations, all red (one passed at first, and a test was added for it); 101 related tests; lint, build, budget and ledger exit 0. Pages looked at: three lessons as student sheets (`docs/handoffs/lanes/worksheet-whole/2026-12-23-parts.png`, taken before the letters were left off question 11's kind).
 - Existing tests: four files call the sheet's builder by its new name, `assignmentWorksheetModel`; no assertion changed.
