@@ -12,6 +12,14 @@ Made-up demo school and local builds only; no real name of a district, school or
 
 All 25 lanes with a pushed page now have the heading `## Polish notes` spelled exactly, and every row below is in the one shape: 232 rows from 24 lanes (together-tester two has the heading and no row yet), plus six sent by my first audit by message, whose verdict file is not pushed. **Most lanes rewrote their earlier notes into the shape, so this gather REPLACES the first gather's copy of the same lane** rather than adding to it: where a lane appears here, read it here and not below. Rows new since the first gather are not marked apart; each section carries the lane's commit. I have struck nothing and added no judgement.
 
+## Twentieth gather, 16:17 UTC on 2026-12-23: 1 row new since the nineteenth gather
+
+### lane-whole-bank-checker @ `ec2e12ce1` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| My Math Path, CCMR, search a skill, on a phone | The skill cards stick out past the right edge of their panel. The same in CI's fonts | yes | student | not traced; there on `main` too | made-up students, 390 |
+
 ## Nineteenth gather, 15:18 UTC on 2026-12-23: no rows new since the eighteenth gather
 
 Every lane page was read again; none has a new polish row. Many lanes are retaking pictures and measurements in CI's fonts and with the math fonts loaded; rows whose sizes were measured before that are to be read as "drawn in Inter" until the lane says otherwise.
