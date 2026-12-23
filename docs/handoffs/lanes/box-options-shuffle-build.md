@@ -5,6 +5,21 @@
 
 ## Latest, newest first
 
+### 2026-12-23 15:20 UTC: the full suite passes on 1 + 2C-MIN, main `0d0883f236ff`
+
+| Ran on 1 + 2C-MIN, tree `3740848f251326eb461d06ea8f16c76a78f9a6bc` | Exit |
+| --- | --- |
+| Full platform suite, shards 1 to 4: 22,295 tests, 22,293 passed, 0 failed, 2 skipped (the two "real callable" tests, not this lane's) | 0, 0, 0, 0 |
+| `tests/tools`: 2,031 of 2,031 | 0 |
+| CI's plain checks: 16 scripts, and the switch ledger | 0 each |
+| `test:path-release`: 114 of 114. Lint. Build. First-load budget | 0, 0, 0, 0 |
+
+**First load by content on this main,** compressed bytes (uncompressed in brackets), sign-in 0 for both: 1 + 2C-MIN **+1 (+13)** on each Home; 1 + 2C **−5 (−1)** on each Home, build and budget exit 0. `App` is the only first-load file that changes. The same as on `474dd9eef5ed`.
+
+**Not run on 1 + 2C on this main:** the platform suite, `tests/tools` and the plain checks. The two forms differ in two guards.
+
+**Browser jobs on 1 + 2C, this main, in CI's fonts:** 2 passed (`secured-tool-browser-contract`, `student-runtime-2`), 2 red, the rest running. The second red is `student-runtime-3`: in `unansweredChoiceGates.mjs`, `page.goto: Timeout 8000ms exceeded` on the driver's first page. Its 71 other checks and the job's 8 other drivers passed. That is the chance red the lanes lead has described. Both red jobs run again, one at a time, with nothing beside them.
+
 ### 2026-12-23 15:05 UTC: one red in CI's fonts, and the math fonts
 
 - **Red: `student-runtime`, on 1 + 2C, main `0d0883f236ff`, in CI's fonts.** One check of `composedOutcomePolicy.mjs`: "DOL model: the table does not claim to be checked against a function the student never wrote". Every other check in it passed, and so did the job's 14 other drivers. The check reads the page's words once, as soon as the network is quiet, on the driver's first page. The later checks on the same page passed. It passed twice before in Inter, on 1 + 2C and on 1 + 2A. The machine was loaded (about 12 on 4 processors). **Likely cause: the words were not drawn yet. Not proved.** Its one re-run is by itself on a quiet machine; if red again, main alone.
