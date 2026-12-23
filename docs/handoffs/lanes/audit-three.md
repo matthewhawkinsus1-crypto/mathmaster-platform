@@ -2,6 +2,44 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Trying a lost secure Test answer again, version 4: NOT YET
+
+**Covers:** `claude/lane-review-student-chromebook-day` @ `10dbfca3a`, on main `e9327740c`. My trees: `HELD-RETRY-V4-ALONE` (`1ac090c96e74`) gives `1f7cdeed487d`; `HELD-RETRY-V4-AFTER-LATE-ANSWERS` (`734a7e34bb0b`), over late answers 1 to 4, gives `57275feff527`. The lead's message named earlier files; the code differs by one comment. The forms marked "only after the yes" differ only in the note and two ledger files.
+
+### The fault: an older answer can replace a newer one
+A student's save fails on Chromebook A. They carry on at another device, B, and save a newer answer. A is left open. When A's line comes back, **A now sends its old answer by itself**, and the server takes a save from a different page as the newer one.
+
+| The student, on a page I left untouched for 15 seconds | Main | Version 4 |
+|---|---|---|
+| A typed 4, not saved. B then saved 47. A's line is back | 47 stays | **4 replaces it**, and A says "Answer saved" |
+
+With the real server functions on the emulator, the right answer was saved from B, A's older wrong one came after it, and the Test was **graded wrong**. The last try, 4 seconds before the end, makes it worse: nobody has time to notice.
+
+Main has a narrower form: A sends if someone types there, moves on, or the browser says "online". The patch adds the case where nobody does anything.
+
+**What it needs:** a try-again must not write over an answer that a different page saved after this page last looked. It cannot simply refuse every other page's answer: after a reload the stored answer is also from "another page", the old one, and must be replaced. So the try-again has to carry which saved answer this page last saw. The two-device case above needs a test on the emulator and one in the browser. I have not built this.
+
+### Your other questions
+- **Two copies of one answer:** cannot both count. The server keeps one answer for each question, and the same or an older save from the same page writes nothing.
+- **After turn-in, after the screen is gone, after sign-out:** nothing more goes out. Taking the guards out turns the lane's checks red: a waiting save sent after the screen is gone, the Test turned in after it is gone, a save sent after turn-in.
+- **Another student on the same device:** nothing waiting is sent once the first student's screen is gone. By reading, the server would refuse it as well: a save is taken only from the student whose sitting it is. The lane's real sign-out drive was still running; I did not do one.
+- **After the end:** a try can go out, and the server refuses it.
+- **A class of 30 after an outage:** by reading, each device waits a fifth more or less than 30 seconds, so they come back over about 24 to 36 seconds, not at once. Each sends one request at a time. I did not measure it.
+- **What the Test allows and records:** no server file changes. In a locked Test the page may still try, and the server refuses it.
+- **The changed line in slice 3's browser test is not loosened.** It used to say no "last answer" sentence is there with the late-answer switch off. It now expects one exact sentence and no other beside it.
+
+### What I ran
+- **Both forms:** 363 and 386 related tests pass; the save browser test, 21 of 21 on each; the late-answer browser test, 17 of 17.
+- **The Test's own large browser suite:** not claimed. My scratch copy blocks some fonts, so it reports failures of its own; I am running it on main beside version 4 to compare, and will add a line only if they differ.
+- **My breaks:** six of seven turn a test red: a waiting save sent after the screen is gone; the Test turned in after it; a save sent after turn-in; the tries going on after a screen is gone; a hung request never given up; no last try. **One stays green:** the page asking the server for the Test again (`refreshSession`) after its screen is gone. The guard is there and right, but nothing tests it. Version 5 should.
+- **First load by content:** 0 for the form that goes alone, no file changed. I did not build the other form.
+- **The ledger** fails on two rows on purpose, until the owner says yes to the words.
+- **Not run:** the whole suite.
+
+**Raise only:** a late reply can still arrive after the page has said "Your last answer may not have reached MathMaster in time. Tell your teacher." The sentence says "may", so it is not false.
+
+**For the owner, not before the fault is mended:** "When a save fails, may the student read *Not saved yet. Trying again. Your answer is kept on this device, so keep this page open.*? If the server refuses it, *Not saved. Your answer is kept on this device. Tell your teacher.*? And if time runs out first, *Your last answer may not have reached MathMaster in time. Tell your teacher.*? There is no switch."
+
 ## Three TEKS accessibility patches, and four Administration patches
 
 Every sha256 and every tree I rebuilt is the lanes'. Each patch's ledger passes. Browser runs were on the made-up school at 1366 by 768, behind my network block. First load by content: 0 for all three TEKS patches together and for each of the three on main `44403d0d1fe9`, no file changed. Row 162 I measured before, at 0; only its tests changed since.
