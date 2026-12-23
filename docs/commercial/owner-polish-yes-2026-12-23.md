@@ -1,6 +1,6 @@
 # Small polish fixes waiting for your yes
 
-23 December 2026, 06:15 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; the lanes are testing them together before they are merged. **Still to answer: group 6 and groups 10 to 16, 34 rows.** Groups 12 to 16 are new. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
+23 December 2026, 07:20 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 20, 49 rows.** Groups 17 to 20 are new. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
 
 **To answer:** "Yes to polish group 1", or "Yes to polish group 1, but not row 38". Words in quotes are new words on the screen. Where no words are quoted, only the look changes.
 
@@ -22,6 +22,10 @@
 | 14 | New: grades, the Action Center, Grade Export, TEKS Pathway | 5 | not looked up |
 | 15 | New: students signing in, using the reference sheet, finishing a Recovery | 3 | not looked up |
 | 16 | New: printed worksheets and answer keys | 3 | nothing |
+| 17 | New: the teacher's page heading, and Home during class | 3 | nothing |
+| 18 | New: two teacher pages on a phone | 2 | nothing |
+| 19 | New: records and counts a teacher reads | 7, and a choice on row 440 | nothing |
+| 20 | New: a Test's scratchpad, and the wording of practice questions | 4 | not looked up |
 
 For size: a teacher's first page is about 800,000 bytes, a student's about 690,000. The student's page has only about 1,000 bytes left before our own size check fails, so the four sign-in fixes use a sixth of that.
 
@@ -172,7 +176,7 @@ Merging these changes nothing a class sees. **Your yes also covers bringing the 
 | 401 (part) | When part of the Action Center is late or fails, rows are missing and nothing says so. | One line: "Still checking for more actions…" or "Some actions could not be loaded. Reload the page to try again." For a shared Test: "Retests are not shown here for a Test that another teacher’s class has, or has already worked on." A teacher's own retests no longer vanish. The menu's count can still be short. | `4a9b612bf4de`, audit three |
 | 407 | A lesson not open yet says "Opens" and then the day it is due. | "Opens (the opening date) · Due (the due date)". | `7812a5ab86c8`, audit three |
 | 421 | In a student's grade details, nothing says which part of the lesson a question is in. | A heading over each part: Warm-Up, Classwork, Practice, Exit ticket (DOL), and so on. Goes in after the Recovery lane's cut 2, in a separate pull request. | `429aa9247e35`, audit one |
-| 440 | "Select all 1 exportable" stands under "To export 0". | "Select all 1 already exported", when they all were. | `d5bbdeb39b52`, audit three |
+| 440 | "Select all 1 exportable" stands under "To export 0". | "Select all 1 already exported", when they all were. **Choose one:** group 19 has another way to say it. | `d5bbdeb39b52`, audit three |
 | 443 | TEKS Pathway says "planned registry", "No linked TEKS loaded", "CURRENT INSTRUCTIONAL TARGET". | "Not available yet", "No linked TEKS.", "THE TEKS YOU CHOSE". A dozen labels in all, listed in the patch. | `6fbb15718fa9`, audit three |
 
 ## Group 15 (new): students
@@ -180,7 +184,7 @@ Merging these changes nothing a class sees. **Your yes also covers bringing the 
 | Row | Today | After | Check |
 |---|---|---|---|
 | 409 | In a browser that blocks all site data, pressing Sign in does nothing. | The person gets in, and reads: "This browser is not keeping you signed in. You will need to sign in again if you close or reload this tab." Goes in after two other sign-in patches. | `be522d92`, audit one |
-| 411 | On an upright tablet, the reference sheet covers half the question. | The question and the sheet stand side by side. | `d64ab76431fa`, the squeeze lane's audit |
+| 411 | On an upright tablet, the reference sheet covers half the question. | The question and the sheet stand side by side. **To know:** it now lands only together with the phone version of the same change, which has not been audited yet. | `d64ab76431fa`, the squeeze lane's audit |
 | 420 (part) | A Recovery shows 100%, then a final 90%, with no reason. | The student reads "A Recovery counts up to 90%." when the limit lowered the score. The teacher's list has the same gap and is not mended here. | `85d523712414`, audit one |
 
 ## Group 16 (new): printed worksheets and answer keys
@@ -192,22 +196,62 @@ These go in after the worksheet patch you said yes to in group 8 (row 359), in t
 | 358 | The answer key shows no answer for 652 of the 1,729 built-in questions. | Every built-in question has its answer in words. | `13b236a0`, audit two, with `c347263321c6`, the worksheet audit |
 | 193 (part), 386 | "Practice" stands alone at the foot of a page, with its questions on the next. A few keys do not print at all. | A heading stays with its questions, and a tall question runs on to the next page. **To know:** the lane has since found that two student sheets, Systems of Linear Inequalities and its honors version, do not print today; it says its later patches mend them. | `a9c934d1`, audit two |
 
+## Group 17 (new): the teacher's page heading, and Home during class
+
+| Row | Today | After | Check |
+|---|---|---|---|
+| 7 | Every page is headed "Instructor Dashboard" over a list of features. | "MathMaster" and the page's own name, in one small line. | `6024cf57df5c`, audit nine |
+| 46 | On a day with two lessons, each has its own full block of controls, and the students are far below. | The first lesson keeps its controls open. Each further one is a line with its name and its Warm-Up and DOL times. Press the line to open the same controls. | `193c299740b7`, audit nine |
+| 49 | A student's tile on Home shows "Isaiah says $\sqrt{20} = 10$" after an odd "¶", and calls one question both Q2 and Q1. | "Isaiah says √20 = 10", no "¶", and one number. An amount of money such as $40 stays. **To know:** some long or complicated lines still show code. | `5726c7b2cbe4`, audit eight |
+
+## Group 18 (new): two teacher pages on a phone
+
+Only screens narrower than 768 pixels change. No words change.
+
+| Row | Today | After | Check |
+|---|---|---|---|
+| 167 | In the Action Center the reason is cut off and the button is off the right edge. | Each row is a card. Its words wrap and its buttons are full width. | `c74ca7383ddc`, the row 167 audit. Goes in after group 4 |
+| 446 (part) | On the Bell Schedule each period's times are off the right edge. | Each period is a card with its times in sight. The other wide tables are not mended here. | `8c5e8caaaa53`, the row 167 audit |
+
+## Group 19 (new): records and counts a teacher reads
+
+| Row | Today | After | Check |
+|---|---|---|---|
+| 37 (part) | One student reads 92% on a standard in TEKS & Mastery and 93% in the case review. Both are right, and nothing says why. | One sentence above the table: "Each assignment percentage is weighted: DOLs, quizzes, higher DOK questions and work from the last 45 days count for more, and work done with help counts for less. It can differ from the share of questions right shown elsewhere." | `44bcbaf63bb8`, audit three |
+| 53 (part) | The Action Center says "Open Grade Transfer". The page is called Grade Export. | "Open Grade Export". Some other messages still say Grade Transfer. | `6e6012fd32a1`, audit three |
+| 465 | In a case review, a lesson not open yet reads "Assigned · not open yet · still open", and "6 incomplete or missing assignments" counts work that is not due. | "Assigned · not open yet", and "6 assignments not finished: 1 missing, 1 partly answered, 3 not started, 1 not open yet". | `e0e46bc785b5`, audit three; `96bd1c59a34c`, audit two |
+| 466 | "39 questions delivered" for 33 questions, because each try was counted. | "33 questions delivered (39 answers)". | `159c0c5172f4`, audit two |
+| 467 | The class page says "Inclusion supports: 1" where Analytics says 2. | "Students with supports: 2". It also counts accommodations and modifications. No name is marked that was not marked before, because this page can be on a projector. | `f260c7b2afe4`, audit three |
+| 471 | "Reset PIN" looks live when it is switched off, for a student with no PIN. | It is faded. | `f060207cb96b`, audit three |
+| 440, **choose one** | "Select all 1 exportable" stands under "To export 0". | **A** (group 14): the button says "Select all 1 already exported". **B:** the button stays, and the class's line says "1 already exported, can be exported again". Not both. | A `d5bbdeb39b52`, B `8b58c8910835`, audit three |
+
+## Group 20 (new): a Test's scratchpad, and the wording of practice questions
+
+| Row | Today | After | Check |
+|---|---|---|---|
+| 413 | In a secure Test, a student draws on the scratchpad, presses "Save & Close", opens it again, and the page is blank. | The drawing is there until the Test ends. **To know:** reloading the page still loses it. | `3b2dc93ef8b0`, audit two |
+| 14 | Practice questions say "y = 1x − 1" or "y = 2x + 0". | "y = x − 1", "y = 2x". | `e6867112f622`, audit eight; then a small patch for the last few |
+| 240 (part) | "Use 0 ≤ t ≤ years because the situation restricts the model…" | "Use 0 ≤ t ≤ 12 because the study covers only that time.", with the question's own number of years. | The same fix as row 14 |
+| 271 | ASVAB practice says "programmes", "litres" and "factorisation". | American spelling. | `55da3012f078` and `d12a05502937`, audit eight. Only together |
+
+**For rows 14, 240 and 271:** merging changes nothing a student sees. The new wording reaches My Math Path only after two more steps that need your yes: a deploy, then publishing a new practice release. I looked at examples of these changes, not at every question; the audit drew thousands of them.
+
 ## Left out
 
-- **Rows 14, 51, 52, 59, 239, 240, 271 and 302, the wording of lesson questions:** audit eight's verdict became final at 05:25 UTC. I add them once I have read each new wording.
-- **Rows 7 and 46** (the page's heading; a second lesson today): cut again after audit nine, last test run owed.
-- **Row 413** (a Test's scratchpad loses its drawing): audited, but its full test run is not in.
+- **Rows 51, 52 and 59** (code words and empty explanations after a question): audit eight took the fix, but audit two found that it gives most students a wrong solution in one lesson question. It must be cut again.
+- **Rows 239 and 302** (lesson wording): I did not find their examples in the fixes offered for them.
 - **Row 341** (Submit ends a student's test without asking): audited, but it must be cut again, because a patch in group 4 moves the same button.
-- **Row 49:** cut again, audit next.
+- **Student screens** (rows 55, 109, 168, 180, 210, 212, 235, 246, 266, 368, 435 and others): audited. I add them when their full test run is clean.
 
 ## Notes
 
 1. **Cut again after the audit read it (rows 12, 340, 143, 321, 365).** I compared each with the cut the audit read. For rows 12, 340 and 321, every line of the program is the same. Row 365 differs only in a comment. Row 143 differs in one word, "Graded results", which the audit had asked for. At 04:43 UTC audit three confirmed the new cuts of rows 143 and 321.
 2. **Do they still fit?** I tried each patch alone on `main` as it stood at 04:07 UTC on 23 December (`e9327740c`). All fit but two: row 144, which clashes only in two record files, and row 379, which goes in after row 169's first patch, as planned. I tried groups 10 and 11 at 05:10 UTC: all fit but row 16, which waits for pull request #925. I ran no tests; the full test runs are the lanes' and the integrator's.
-3. **Rows 1, 2, 25 and 141: one check is still open.** Audit eight took them on the condition that its own full test run on these fixes comes out clean, and I found no result written down. The lane says its own newest full run, with this batch in, is clean (22,159 passed, none failed). Your yes can come first; the merge should wait for that run.
+3. **Rows 1, 2, 25 and 141:** audit eight took them on the condition that its own full test run came out clean. It has: 22,131 tests, none failed.
 4. **Two patches that touch the same screen** can each need a small join in a record file. The lanes' pages say where.
 5. **Bytes** are the lanes' and audits' own measurements, after compression. Groups 2, 3, 5, 6 and 8 include small savings in places, which are not counted here. For groups 10 and 11 I found no count for each fix. The lane measured them only together with the same lane's fixes in groups 2, 3, 5, 6 and 8, plus pull request #925: 302 bytes for a student, 520 for a teacher, all in.
 6. **Row 336** was withdrawn for a few hours while another lane held the row, and audit eight's page still says so. Audit eight had written "take", the other lane has dropped its own version, and the first lane offers the same patch again, unchanged, with a clean full test run.
 7. **Groups 10 and 11:** audit eight did not run the full tests itself on group 10 or on rows 23, 26, 58, 86 and 89. The lane's own full run is clean (22,159 passed, none failed).
 8. **Groups 12 to 16:** I did not try these patches on `main` myself. For group 12, audit nine says all four merge cleanly and that no page downloads more. If pull request #928 lands first, row 20 uses the lane's second version of the same patch.
-9. **Where group 1 to 5 and 7 to 9 stand:** the polish fixes lane put 42 of the 45 rows in eight files, one for each group. Audit nine confirmed that they hold what the audits took. Their full test run was still going at 06:00 UTC. Rows 1, 2 and 25 wait for audit eight's own run (note 3).
+9. **Where groups 1 to 5 and 7 to 9 stand:** not merged. The files made for landing them are being cut again, for two reasons. The fix for row 153 (group 4) failed a check for large text, so it will hide the line only when printing. And other changes must go in first. Rows 1, 2 and 25 join the new files.
+10. **Groups 17 to 20, test runs:** clean for rows 7, 46, 471, 466, 413, 271 and 14, for the second fix on row 465, and for the Action Center in row 167. Still going at 07:15 UTC for rows 37, 53, 467 and the Bell Schedule, for the first fix on row 465, and for choice B on row 440. For row 49 I found no result written down. The merge should wait for those. I did not try any of these patches on `main` myself. Rows 7 and 46 need a new cut after pull requests #901, #925, #926 and #928.
