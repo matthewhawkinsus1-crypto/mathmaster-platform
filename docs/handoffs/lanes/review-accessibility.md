@@ -188,8 +188,8 @@ P20 and P21 were also seen to be gone on the preview (no "Content V1", no large 
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
-| P57. New teacher view, Families, Points & passes, "Add a reward" | The new form opens already showing a red error, "Give the reward a name.", before anything is typed, and the button that was pressed slides out of sight below (F61). | yes | teacher, visitor | src/components/rewards/ClassRewardCatalogEditor.jsx:248 | the made-up demo school, the preview's own build |
-| P58. New teacher view, Class, Attendance, the first mark of the day | "Attendance correction saved. The prior mark stays in the record; any earned extension was reconciled." There was no prior mark: the student was "Not marked". It comes up for every student marked. | yes | teacher, visitor | src/app/teacher/controls/attendanceExtensionControls.js:253-256 | the made-up demo school, the preview's own build |
+| P57. New teacher view, Families, Points & passes, "Add a reward" | The new form opens already showing a red error, "Give the reward a name.", before anything is typed, and the button that was pressed slides out of sight below (F61). Held patch: `ADD-A-REWARD-NOT-IN-ERROR.patch`. | yes | teacher, visitor | src/components/rewards/ClassRewardCatalogEditor.jsx:248 | the made-up demo school, the preview's own build |
+| P58. New teacher view, Class, Attendance, the first mark of the day | "Attendance correction saved. The prior mark stays in the record; any earned extension was reconciled." There was no prior mark: the student was "Not marked". It comes up for every student marked. Held patch, waiting for the owner's words: `ATTENDANCE-FIRST-MARK-WORDS.patch`. | yes | teacher, visitor | src/app/teacher/controls/attendanceExtensionControls.js:253-256 | the made-up demo school, the preview's own build |
 | P59. Class page and TEAMS, Files (CSV) | A column of buttons that all read the same: "View Grades" for each of 12 students, "Open grades" for each of 17 lessons. | no | teacher | src/ClassesWorkspace.jsx:281; src/components/teacher/GradeTransferCenter.jsx:194 | the made-up demo school, the preview's own build |
 | P46. New teacher view, Home, the class in session, "+ Points" beside a student | The window says "Award this student" and "Name unavailable · ID 910003", though the button pressed was "Give Class Points to Val Jensen" (F58). The teacher cannot check who gets the points. The classic Home says "Award Gray Ellis". | yes | teacher, visitor | src/components/teacher/next/NewTeacherHome.jsx:323 passes the student without `name`; StudentPageParts.jsx:44 is written the same way, not opened | made-up school of the test harness |
 | P47. TEKS & Mastery (new view: Grading, Mastery), view Item Analysis | A table of the program's own code words on every row: "freeResponse", "gradeLevel · B3", "guidedPractice". | yes | teacher, administrator, visitor | src/TexasStandardsDashboard.jsx:513, 516, 517 | made-up school of the test harness |
@@ -258,7 +258,7 @@ P20 and P21 were also seen to be gone on the preview (no "Content V1", no large 
 - On the ten screens there is no BLOCKER. Every task tried could be finished with the keyboard alone: sign in, open a
   lesson, type a math answer, submit, sit a secure test, answer a Live Challenge round, answer a Path question, read
   a grade, review a lesson before assigning it.
-- **Eighteen SERIOUS findings, 40 MINOR**, all parts together. The automated rules find none of those on the ten screens: axe reports 0 failures on all the
+- **Nineteen SERIOUS findings, 40 MINOR**, all parts together. The automated rules find none of those on the ten screens: axe reports 0 failures on all the
   scenes re-run here. They appear only when a key is pressed, a colour is compared with what is behind it, or the
   page is zoomed.
 - **The conformance report draft overclaims at the level on six criteria** (2.4.3, 2.4.7, 3.2.2, 3.3.1, 1.4.4 and
@@ -914,6 +914,51 @@ Conduct names each button with its student.
 **Seen again:** F23, focus lost on the first way into another screen ("View Full Gradebook", "Export grades", "Live view", "Failure notices"); the next Tab is near the top of the new screen.
 
 **Not covered:** TEAMS with a class linked (none is in the demo school, so Differences, Routes, Outlook and the TEAMS gradebook showed only "Not linked to TEAMS"); sending or saving anything that needs the server; the classic view of these screens; phones; a screen reader.
+
+# Fourteenth part: three held patches for a teacher's class (23 December 2026, 07:36 UTC)
+
+**Base: main `2e9ff54b9927`.** Nothing is applied to main. Each stands alone, in any order.
+
+**What one violation press writes, and where it goes** (read in the code, and seen on the emulators with the made-up school): it writes one `disciplineIncidents` record at once, with no confirm step: the student, class, violation, the server's time and the teacher; nothing else changes.
+A few minutes after the class period ends the backend sends it to the district's own conduct form, where the district has one; Undo before then stops that and keeps the record marked undone. Families and the principal are written to only by the teacher's own press.
+
+| Patch in `slice-patches/` | Fixes | Box | sha256 of the file | Tree on main |
+| --- | --- | --- | --- | --- |
+| `DISCIPLINE-PRESS-SAID.patch` | F59 | a | `14b3dc5bad071edb71eec679b3b609ddf1323c4c6be055aed28e5b820566c5ad` | `791d5cf0fa2740072a3b5f2df3b497744e8617c8` |
+| `ATTENDANCE-FIRST-MARK-WORDS.patch` | P58 | a | `bf6d36f7ae73d79f42522013ed94b3b42c9d21054b028e5c96ef3519d597b6ec` | `ca82f9ac7d39e51fca8d42a7ed4ca5152524f618` |
+| `ADD-A-REWARD-NOT-IN-ERROR.patch` | P57, and F61 for "Add a reward" | d | `2aa3e0ded34df20b2bcb7ec5e0de0d2be9a5278cad630ef08a9cd0461c878208` | `4c88669c2ea6d6fdafe61513df2ac6c55b2e0a8e` |
+
+All three together: tree `346f1265e522bc79ff5c139248e540a68a74c925`.
+
+**New words, for the owner's yes**
+
+| Where | Words |
+| --- | --- |
+| Conduct, heard once a press is saved | "Tardy recorded for Ada Rivera at 8:05 AM. 1 today." |
+| Conduct, the button's name after a press | "Tardy for Rivera, Ada, 1 today" |
+| Conduct, every Undo's name (the word shown stays "Undo") | "Undo Tardy for Rivera, Ada at 8:05 AM" |
+| Conduct, the next Tab stop after a press, seen only while it has the keyboard | "Undo" |
+| Attendance, a day's first mark | **"Attendance recorded"**, **"Any earned extension was reconciled."** |
+| Live Classroom, every attendance mark | "Attendance recorded" (as now), **"Any earned extension was reconciled."** It said "The prior mark stays in the record" on every mark, a first one too, and does not know whether there was one |
+| Add a reward | none |
+
+"Reconciled" is today's word. A plainer sentence, not built: "Any deadline this changes was updated."
+
+**Seen after the patches, in the sealed rig.** Conduct on the real build and emulators: each press is announced, one Tab reaches Undo, Enter takes that violation back, and focus goes to the student's group; the same at 390 wide with nothing off the side.
+Attendance and Add a reward on the repository's plain test school: the first mark says "Attendance recorded", the second "Attendance correction saved"; focus goes to "Reward name", and nothing moves when the sentence turns red. **Not seen on the preview's build.** No screen reader was used. Pictures: `f59-undo-next-after-the-patch.png`, `p57-after-the-patch.png`.
+
+**Checked.** Each patch's test is red without it (6 of 7, 2 of 4, 3 of 3 tests fail; the others hold what must not change). 25 deliberate breaks of the code, 25 caught. Ledger 0, colours 0, lint 0. Full platform suite on the three together, run alone: exit 0, 22,179 tests, 22,177 pass, 0 fail, 2 skipped.
+First load by content (built with and without): the same 740 files, sign-in 133.7 KB, no student file changed, teacher 803.6 KB both ways. Only `DisciplineTracker` (js and css), `ClassRewardCatalogEditor` and `teacherKit` (54 bytes before gzip) differ; the rest is the build stamp.
+
+**Other lanes.** No patch in flight holds `ClassRewardCatalogEditor.jsx`. `P20-titles.patch` (teacher view standard) also changes `DisciplineTracker.jsx`, and `TEACHER-SEES-OWN-CLASSES.patch` (rules and reads) `attendanceExtensionControls.js`: the code goes together, but each pair makes the same ledger record file, so whichever lands second needs its record written again. None of the three is the integrator's file.
+
+| # | Severity | WCAG 2.1 | How it is known | Who is affected | Smallest fix |
+| --- | --- | --- | --- | --- | --- |
+| F62 | SERIOUS | 3.3.4 | **SHOWN** on the emulators. Conduct: holding Enter on a violation button records one violation for every key repeat. One press held for four repeats wrote five records for one student. The district's form would get the category once, but two of a kind in five school days already put a student on the principal's report, and all five would be counted | Teachers who cannot let go of a key quickly, and the student wrongly recorded | **A question for the owner, not built:** should a held key count once? (`DisciplineTracker.jsx:465`: ignore a repeated key) |
+
+**Is a confirm step needed?** Not in my view: Undo is one Tab away and works until the form is sent. The held key is the case a confirm would have caught, and counting it once is smaller.
+
+**Still open:** the suggestions' own "Add" loses the keyboard's place (rest of F61); so does the Undo in the list below the buttons; F60 is the integrator's.
 
 # Comparison, all parts
 
