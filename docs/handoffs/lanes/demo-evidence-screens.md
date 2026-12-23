@@ -32,19 +32,16 @@ Full hash `c31cb695c453567423cecdfc0fd260ceb12fc8c8`. **All twelve apply unchang
 
 Not run there: the full platform suite. No browser job has run there yet.
 
-The browser list that was already running finishes on `dc8f618d28a3` (next section).
+**Browser jobs: one list on two trees, by the lead's rule of 16:55.** A finished job keeps its result on its own tree; a job not yet started runs once, here. All 69 are CI's jobs for these patches, in CI's fonts, two at a time.
 
-**Browser jobs to run again on this `main` after that: 35 of 69.** The lead reports one built file that differs, `PathCoverageAudit.js` (Administration, "Path content coverage"). I followed each job's scripts to the files that moved.
-
-| Why | Jobs |
+| Tree | Jobs |
 | --- | --- |
-| They walk the certified teacher screens, which include Path content coverage, and that screen is filled from the changed Algebra 1 bank (12) | ratchet; contrast and targets; contrast dark; keyboard and names; teacher large text, 3 parts; teacher screen sweep, 3 parts; forced colours, desktop and phone |
-| They run the real functions on the emulator (6) | test cycle rich tools; test cycle lifecycle; Live Challenge shell; graph feature rush; graph the line; `accommodation-review` |
-| They turn on the harness's server (`server=1`), so they run the changed `fakeServer.js` (4) | `teacher`; `teacher-drafts`; `radical-server-grading`; `pass3-student-journeys` |
-| Named by the lead as driving a submit or a mark (4) | `submit-and-finish`; `restored-draft-focus`; `step-algebra-operand`; `student-grade-journeys` |
-| They read a lesson file that changed (9) | `pass3-student-screens-2`; `student-teaching`; `honors-ccmr`; `every-question-renders`; `student-runtime`; radical step algebra, 3 parts; interactive capabilities |
+| `dc8f618d28a3`, runner `0464cf0ad` | 10 finished at 16:52 UTC, 10 pass: ratchet; contrast and targets; contrast dark; keyboard and names; teacher large text, 3 parts; teacher screen sweep, 3 parts. Two more were running and finish there: math tools lab, contrast dark; new teacher view |
+| `c31cb695c453`, runner `5b720c821` | The other 57, once each. **No result yet** |
 
-The other 34 stand on `dc8f618d28a3`. The accessibility jobs that show one Live Challenge choice question still get the same question, letter for letter; the large-text target check's tool question did change, and its job is in the list.
+That puts on the newest `main` every job not yet run that the move could touch: those that run the real functions, use the changed `fakeServer.js`, read a changed lesson file, or open "Path content coverage" (its built file is the one that differs). The 10 finished jobs open that screen too, or share a job with one that does; by the same rule they are not run twice.
+
+**The shared runner had a fault** (two jobs at once shared build caches) that could cause false reds, never false passes. It is cured in `5b720c821`. No job on `dc8f618d28a3` was red, so nothing has to run again for it.
 
 ## 23 December 2026: `main` moved a sixth time, to `dc8f618d28a3`
 
