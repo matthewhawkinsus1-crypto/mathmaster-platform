@@ -19,6 +19,17 @@ Branch `claude/lane-student-view-screens`, from `main` `c874fbe1d87f`. Everythin
 | 459 | Reproduced in both teacher views | Cut: `ROW-459-morning-after-a-lesson.patch` (`2ab1ca74`). Full suite queued. Then audit eleven and the owner's yes |
 | 163 | Does not reproduce as written: with the switches off, both menus hide what they should. Read in the code: the browser has one fixed copy of the switches, so a second district gets the first one's menu | Nothing cut. It is row 334's missing piece, which the integrator holds |
 
+The integrator, 11:28 UTC: 405 stands as cut (the lesson's own deadline still closes it, as for Classwork). 459 lands after `LEFT-THE-LESSON` and `POLISH-48`; a joined cut on those two follows once the polish fixes lane publishes them on main `5e709c6d28ac`. 163 is accepted as not reproduced.
+
+### Keeping districts apart: one fixed copy of the switches
+
+For the readiness work on a second district. Read in the code, not run with a second district.
+
+- `src/platform/district/districtProfile.js` holds `CURRENT_DISTRICT_SWITCHES`, one copy written into the build. `districtScreenOn` and `teacherTabOn` read it, and never the signed-in person's district.
+- The rail in `src/TeacherSidebar.jsx` is worked out from it once, when the file loads. The new view's places (`src/platform/teacher/nextView/teacherPlaces.js`) read the same copy.
+- The server does look at the caller's district (`functions/shared/districtFeatureGate.mjs`). So a teacher in a second district would get the first district's menu, and a feature their district has off would answer "This is not turned on for your district."
+- With one district nobody meets this. With that copy's switches all off, both menus hide what they should (run in the real app), so the missing piece is only the district reaching the browser. The same piece is missing in row 334.
+
 ## Settled by the integrator (22 December)
 
 - The frame lane owns the hidden-grade choice and passes it in; grades show until then.
