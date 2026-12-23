@@ -67,4 +67,5 @@ Found by audit seven. After #901 the screens get only the teacher's own classes,
 - The new Home is handed every class, and uses them for that one row only. Family follow-ups and every other row still read the teacher's own classes.
 - Tests: a colleague's class in the same period, in `newTeacherViewGrading.test.mjs`, and check C11 of `colleagueClassJourneys.mjs` now looks at the new view too. Each fails when its half of the change is taken out; the unit test also fails if follow-ups are given every class.
 - Ledger, lint and build exit 0. First load against main with #901: sign-in 0 bytes, student 0 as written and 2 fewer as downloaded, teacher Home 173 and 115 fewer.
+- Full platform suite on `1f359cc5e13c`: 22,175 tests, 22,173 pass, 0 fail, 2 skipped.
 - #901's journey (C1 to C12) and the new view's parity journeys (96, 0 findings) pass.
