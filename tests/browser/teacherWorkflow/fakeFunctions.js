@@ -424,6 +424,9 @@ const handlers = {
       replacements: (replacements || []).map((item) => ({ from: item.replaces, to: item.itemId })),
     };
   },
+  // Signed out (?signedOut=1): the school has no PINs, so every one typed is refused, in the server's own words
+  // (functions/accountsFunctions.js studentSignIn, the first miss).
+  studentSignIn: () => { throw callableError('permission-denied', 'That student ID and PIN do not match. 7 attempts left before a short lockout.'); },
   resolveSignedInRole: () => ({ role: 'teacher' }),
   // authoringFunctions.js getAssignmentEvidenceSummary, as Review / Edit Setup
   // asks it: every student, whoever teaches them now. The delete dialog's own

@@ -490,7 +490,7 @@ function ClassicInequalityMode({ questionData, onAction }) {
       </div>
       {!choicesMade ? <p className="mm-ineq-note">{[
         constructionChoicesMade ? null : 'Choose a boundary style and a side to shade for every inequality.',
-        testChoiceMade ? null : 'Decide whether the purple point is in the feasible region.',
+        testChoiceMade ? null : `Decide whether ${formatPoint(testPoint.x, testPoint.y)} is in the feasible region.`,
       ].filter(Boolean).join(' ')}</p> : null}
       {feedback ? <div><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? 'Correct' : 'Not yet'}</ResultPill><StepFeedback>{message()}</StepFeedback></div> : null}
       <HintPanel
@@ -501,7 +501,7 @@ function ClassicInequalityMode({ questionData, onAction }) {
         ] : [
           'To test a point, substitute its x and y into each inequality and see whether the statement is true.',
           'A point has to satisfy every inequality. Failing even one puts it outside the feasible region.',
-          'For your own point, pick coordinates well inside the green shaded area rather than on a boundary line.',
+          'For your own point, pick coordinates well inside the feasible region rather than on a boundary line.',
         ]}
         onHintUsed={() => onAction?.('HINT_USED')}
       />
@@ -955,7 +955,7 @@ const MODE_STEPS = {
   // The process only: which points lie on each line, and what the two lines
   // show, are the decisions being assessed.
   linearConstruct: [`Use each equation to find two points on its line, and type them or plot them on the graph (click or tap it, or ${PLANE_KEYS}).`, 'Look at your two lines: decide how many solutions the system has.', 'If they cross, read the crossing point and enter it, then check your graph.'],
-  inequalities: ['Substitute the purple point into every inequality.', 'Pick your own point from well inside the green overlap.', 'Enter both answers, then check.'],
+  inequalities: ['Substitute the point you are asked about into every inequality.', 'Pick your own point from well inside the overlap of the shading.', 'Enter both answers, then check.'],
   // The process only. Which style a symbol needs and which side to shade are
   // the decisions being assessed; they stay in the recorded hints.
   inequalitiesConstruct: [`Find two points on each boundary line, and type them or plot them on the graph (click or tap it, or ${PLANE_KEYS}).`, 'Decide whether each boundary is solid or dashed.', 'Decide which side of each boundary to shade, then check your graph.'],

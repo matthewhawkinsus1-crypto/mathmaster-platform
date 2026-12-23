@@ -1078,7 +1078,7 @@ export default function LiveChallengeArenaProjector({
           border-radius: 50%;
           background: #72f1ff;
           box-shadow: 0 0 0 0 rgba(114,241,255,.45);
-          animation: mmArenaPulse 1.6s infinite;
+          animation: mmArenaPulse 1.6s 3;
         }
         .mm-arena-orb {
           position: absolute;
@@ -1091,7 +1091,7 @@ export default function LiveChallengeArenaProjector({
         }
         .mm-arena-orb-a { left: -90px; top: -100px; background: #536dfe; }
         .mm-arena-orb-b { right: -80px; bottom: -110px; background: #8c52ff; }
-        .mm-arena-timer-low { animation: mmArenaTimerPulse .85s ease-in-out infinite alternate; }
+        .mm-arena-timer-low { animation: mmArenaTimerPulse .85s ease-in-out 4 alternate; }
         .mm-arena-podium-place {
           opacity: 0;
           transform: translateY(22px) scale(.98);

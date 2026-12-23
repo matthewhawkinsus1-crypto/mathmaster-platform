@@ -383,6 +383,8 @@ for (const device of DEVICES) {
     for (const [number, name] of [[3, 'graph-line'], [4, 'graph-system'], [5, 'inequalities']]) {
       await page.locator(`${SHELL} .staar-items-button`).click();
       await page.locator(`${SHELL} .staar-items-strip [data-staar-item="${number}"]`).click();
+      // The question before it has a plane too: this question's is looked for once this question is on screen.
+      await page.locator(`${SHELL} .staar-badge`).filter({ hasText: new RegExp(`${number}$`) }).waitFor({ timeout: 60_000 });
       const plane = page.locator(`${SHELL} svg[data-mm-plane]`).first();
       await plane.waitFor({ timeout: 60_000 }).catch(() => {});
       await page.waitForTimeout(700);

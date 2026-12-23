@@ -9,12 +9,13 @@ import { region, executableSource } from './helpers/sourceContract.mjs';
 
 const read = (file) => executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
 import {
-  CERTIFIED_SCREENS, EXAM_PRACTICE_CHIP_SCREEN, SCREENS, STUBBED_PROBE, VIEWPORTS, newScreenContext, runScope, sceneLabel, sceneScope, screensToRun,
+  CERTIFIED_SCREENS, EXAM_PRACTICE_CHIP_SCREEN, SCREENS, SIGN_IN_SCREEN, STUBBED_PROBE, VIEWPORTS, newScreenContext, runScope, sceneLabel, sceneScope, screensToRun,
   servesStubbedServices,
 } from '../browser/accessibilityCertification.mjs';
 import {
   MATH_TOOLS_LAB_SCREEN, MATH_TOOLS_LAB_TOOLS, MATH_TOOLS_LAB_WORK_VIEW_SCREEN, MATH_TOOLS_LAB_WORK_VIEW_TOOLS, NEW_TEACHER_VIEW_SCREENS, TEACHER_SCREENS,
 } from '../browser/accessibilityTeacherScreens.mjs';
+import { SWEEP_SCREENS } from '../browser/accessibility/scenes.mjs';
 import { TEACHER_PLACES } from '../../src/platform/teacher/nextView/teacherPlaces.js';
 import { TOOL_CATALOG } from '../../src/tools/toolCatalog.js';
 import { WORK_VIEW_INVENTORY } from '../../src/tools/workViewInventory.js';
@@ -44,6 +45,19 @@ test('all seven student screens are certified, each with at least one driven sce
   const tools = SCREENS.find((screen) => screen.id === 'assignment-tools');
   assert.ok(tools.scenes.length >= 2, 'the assignment screen must open several tools');
   assert.ok(SCREENS.find((screen) => screen.id === 'secure-exam').scenes.some((scene) => scene.id === 'question'));
+});
+
+// Every student starts at the sign-in screen, and only the hand-run sweep opened it (2026-12-23).
+test('the sign-in screen is certified in each of its states, by axe, by Tab, at large text, and in the hand-run sweep', () => {
+  assert.ok(screensToRun(new Set()).includes(SIGN_IN_SCREEN), 'a run that names no screen audits it');
+  assert.deepEqual(SIGN_IN_SCREEN.scenes.map((scene) => scene.id), ['student', 'refused', 'first-time', 'pins-differ', 'teacher', 'teacher-email']);
+  for (const scene of SIGN_IN_SCREEN.scenes) {
+    assert.equal(typeof scene.run, 'function', `${sceneLabel(SIGN_IN_SCREEN, scene)} has a driver`);
+    assert.equal(sceneScope(SIGN_IN_SCREEN, scene).keyboard, true, `${sceneLabel(SIGN_IN_SCREEN, scene)} is walked by Tab`);
+  }
+  // Read as text: importing that driver runs it.
+  assert.match(region(read('tests/browser/studentShellLargeText.mjs'), 'export const LARGE_TEXT_SCREENS = [', '\n];', 'the large-text screens'), /^  SIGN_IN_SCREEN,$/m, 'and measured at 200% text, at 320px and with text spacing');
+  assert.equal(SWEEP_SCREENS.find((screen) => screen.id === 'sign-in').scenes, SIGN_IN_SCREEN.scenes, 'the hand-run sweep opens the same scenes');
 });
 
 // AX17: a math box's placeholder was 1.66:1 and no scene had a box that showed
@@ -144,7 +158,8 @@ test('the teacher screens are audited next to the student ones, each scene drive
   // The run audits the student list, the exam-practice chip's screen (audited, but kept out of the large-text
   // runs: see its own test), the teacher list, the Math Tools Lab's other tools and its Work Views (see theirs), the
   // new teacher view (2026-12-10, the lead's decision: see its test), and nothing else.
-  assert.deepEqual(CERTIFIED_SCREENS, [...SCREENS, EXAM_PRACTICE_CHIP_SCREEN, ...TEACHER_SCREENS, MATH_TOOLS_LAB_SCREEN, MATH_TOOLS_LAB_WORK_VIEW_SCREEN, ...NEW_TEACHER_VIEW_SCREENS]);
+  // Before them all, the sign-in screen (its own test).
+  assert.deepEqual(CERTIFIED_SCREENS, [SIGN_IN_SCREEN, ...SCREENS, EXAM_PRACTICE_CHIP_SCREEN, ...TEACHER_SCREENS, MATH_TOOLS_LAB_SCREEN, MATH_TOOLS_LAB_WORK_VIEW_SCREEN, ...NEW_TEACHER_VIEW_SCREENS]);
 });
 
 // THE MATH TOOLS LAB'S OTHER TOOLS (student-keyboard-ci). Axe and the contrast review saw only the Lab's first tool. Each

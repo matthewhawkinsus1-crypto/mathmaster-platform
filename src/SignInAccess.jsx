@@ -538,7 +538,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
                     </button>
                   )}
                   {adminMode && isRootAdmin && !student.mergedInto && (
-                    <button type="button" onClick={() => setCombineTarget(student)} aria-label={`Combine ${studentLabel} with another account`} style={quietButton}>Combine with another account…</button>
+                    <button type="button" onClick={() => setCombineTarget(student)} aria-label={`Combine with another account: ${studentLabel}`} style={quietButton}>Combine with another account…</button>
                   )}
                   {adminMode && isRootAdmin && (
                     <button type="button" onClick={() => { setDeleteTarget(student); setDeleteConfirmation(''); }} style={{ ...quietButton, borderColor: '#d93025', color: 'var(--mm-error-text)' }}>Permanently delete</button>

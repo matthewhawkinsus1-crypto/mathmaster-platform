@@ -26,6 +26,8 @@
  * THE SCREENS (SCREENS below; tests/platform/accessibilityCertificationContract
  * pins all seven and both viewports):
  *
+ *   sign-in
+ *       the same app, signed out: SIGN_IN_SCREEN below, in each state a person meets before they are in.
  *   student-home, student-assignments, student-grades, my-math-path
  *       the REAL App.jsx signed in as a synthetic student (the teacher-workflow
  *       in-memory harness; firebase/* faked), opened from the student nav.
@@ -368,10 +370,61 @@ export const EXAM_PRACTICE_CHIP_SCREEN = {
   ],
 };
 
+/*
+ * THE SIGN-IN SCREEN, where every student starts: the signed-out app, in each state a person meets before they are in.
+ * Audited by axe and walked by Tab, and replayed by the contrast review. Not one of SCREENS: the drivers that take that
+ * list (large text, names, landmarks) open a signed-in student. The hand-run sweep (accessibility/scenes.mjs) opens the
+ * same scenes. Not opened: the form that connects a Google account to a student, which needs an account the harness lacks.
+ */
+const signInAlert = async (page) => {
+  await page.getByRole('alert').first().waitFor({ timeout: 30_000 });
+  await page.waitForTimeout(600);
+};
+export const SIGN_IN_SCREEN = {
+  id: 'sign-in',
+  harness: 'app',
+  keyboard: true,
+  open: async (page, origins) => {
+    await page.goto(`${origins.app}/tests/browser/teacherWorkflow/index.html?reset=1&signedOut=1`, { timeout: 180_000 });
+    await page.getByRole('button', { name: /^Sign in$/ }).first().waitFor({ timeout: 180_000 });
+  },
+  scenes: [
+    { id: 'student', run: async (page) => { await page.waitForTimeout(600); } },
+    { id: 'refused', run: async (page) => {
+      await page.locator('input[name="studentId"]').fill('910002');
+      await page.locator('input[name="passcode"]').fill('1234');
+      await page.getByRole('button', { name: /^Sign in$/ }).first().click();
+      await signInAlert(page);
+    } },
+    { id: 'first-time', run: async (page) => {
+      await page.getByRole('button', { name: 'First time here?' }).click();
+      await page.locator('input[name="classCode"]').waitFor({ timeout: 30_000 });
+      await page.waitForTimeout(600);
+    } },
+    { id: 'pins-differ', run: async (page) => {
+      await page.locator('input[name="classCode"]').fill('K7M4QP');
+      await page.locator('input[name="passcode"]').fill('4821');
+      await page.locator('input[name="confirmPasscode"]').fill('4822');
+      await page.getByRole('button', { name: 'Set my PIN and sign in' }).click();
+      await signInAlert(page);
+    } },
+    { id: 'teacher', run: async (page) => {
+      await page.getByRole('button', { name: "I'm a teacher" }).click();
+      await page.getByRole('button', { name: 'Use email and password instead' }).waitFor({ timeout: 30_000 });
+      await page.waitForTimeout(600);
+    } },
+    { id: 'teacher-email', run: async (page) => {
+      await page.getByRole('button', { name: 'Use email and password instead' }).click();
+      await page.locator('input[name="email"]').waitFor({ timeout: 30_000 });
+      await page.waitForTimeout(600);
+    } },
+  ],
+};
+
 // The Math Tools Lab's other 24 tools are certified too (accessibilityTeacherScreens.mjs MATH_TOOLS_LAB_SCREEN), and the
 // Work Views its tools open (MATH_TOOLS_LAB_WORK_VIEW_SCREEN), in a CI job of their own: see screensToRun. So is the new
 // teacher view (NEW_TEACHER_VIEW_SCREENS), its Home, every screen of its places and its chrome, in a job of its own too.
-export const CERTIFIED_SCREENS = [...SCREENS, EXAM_PRACTICE_CHIP_SCREEN, ...TEACHER_SCREENS, MATH_TOOLS_LAB_SCREEN, MATH_TOOLS_LAB_WORK_VIEW_SCREEN, ...NEW_TEACHER_VIEW_SCREENS];
+export const CERTIFIED_SCREENS = [SIGN_IN_SCREEN, ...SCREENS, EXAM_PRACTICE_CHIP_SCREEN, ...TEACHER_SCREENS, MATH_TOOLS_LAB_SCREEN, MATH_TOOLS_LAB_WORK_VIEW_SCREEN, ...NEW_TEACHER_VIEW_SCREENS];
 
 /*
  * The screens a run audits. ONLY=<id>[,<id>] names them. A run that names none audits every certified screen but those

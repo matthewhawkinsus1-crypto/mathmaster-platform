@@ -1,4 +1,5 @@
 [
+{"key":"0239fa5f072532c5","at":"+304","box":"a","what":"NEEDS THE OWNER'S YES. RG2: a mark that pulses on its own stops within five seconds and stays drawn (WCAG 2.2.2)"},
 {"key":"1d92ab29544c5b36","at":"+113","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 {"key":"a86cf427ad2e7554","at":"+9","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 {"key":"be6dd2789203b151","at":"+517","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},

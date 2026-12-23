@@ -132,7 +132,7 @@ export const SERVICE_CATALOGUE = Object.freeze([
     name: 'Names that are not contacted',
     kind: 'reference',
     purpose: 'XML namespaces, example addresses in messages, and links in comments.',
-    hosts: ['www.w3.org', 'gradebook.example.org', '*.example.org', '*.example.com', 'github.com', 'mathjs.org', 'developer.chrome.com', 'developers.google.com', 'firebase.google.com', 'cloud.google.com', 'support.google.com'],
+    hosts: ['www.w3.org', 'purl.org', 'gradebook.example.org', '*.example.org', '*.example.com', 'github.com', 'mathjs.org', 'developer.chrome.com', 'developers.google.com', 'firebase.google.com', 'cloud.google.com', 'support.google.com'],
     sdk: [],
   },
 ]);

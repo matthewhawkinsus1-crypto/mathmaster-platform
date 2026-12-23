@@ -225,7 +225,7 @@ function MultiplyFactors({ questionData, feedback, submit, clearFeedback = () =>
         <p style={{color:'var(--mm-text-muted)',marginTop:0}}>Add up the cells. Combine like terms so each kind of term appears once.</p>
         <MathInput value={product} onChange={setProductText} inputStatus={statusOf(wrong, 'product')} toolProfile="expression" extraKeys={keys} maxWidth={540} placeholder="product" ariaLabel="Product in simplest form" />
         <button data-mm-enter-action="submit" type="button" onClick={check} style={actionStyle}><SubmitText>Check area model</SubmitText></button>
-        <Feedback feedback={feedback} success="Every cell and the product are correct." retry="Check each red cell: multiply the signs and the numbers, and add the exponents of the same letter. Then combine like terms."/>
+        <Feedback feedback={feedback} success="Every cell and the product are correct." retry={`${wrongCellsText(wrong, model.rows.length, width)} the signs and the numbers, and add the exponents of the same letter. Then combine like terms.`}/>
         {/* Written for this item's factors (areaModelHints.js): the same fixed
             hints on every item gave CW 10's first cell before the last. */}
         <HintPanel hints={hints} onHintUsed={() => onAction?.("HINT_USED")} />
@@ -354,6 +354,14 @@ function DivisionMode({ questionData, feedback, submit, onAction }) {
 const wrongPartIds = (feedback) => new Set(feedback && !feedback.isCorrect
   ? (feedback.metadata?.parts || []).filter((part) => !part.isCorrect).map((part) => part.id)
   : []);
+// The area model's wrong cells in words, as they are named to a screen reader: a red edge alone does not say which.
+const wrongCellsText = (wrong, rows, columns) => {
+  const cells = Array.from({ length: rows * columns }, (_, index) => [Math.floor(index / columns) + 1, (index % columns) + 1])
+    .filter(([row, column]) => wrong.has(`term-${row}-${column}`));
+  if (!cells.length) return 'Multiply';
+  if (cells.length === rows * columns) return 'Check every cell: multiply';
+  return `Check ${cells.map(([row, column]) => `row ${row}, column ${column}`).join('; ')}: multiply`;
+};
 const statusOf = (wrong, id) => (wrong.has(id) ? 'incorrect' : 'neutral');
 const letterKeys = (letter) => keypadKeys([{ powers: { [letter]: 1 } }]);
 const entriesOf = (coefficients) => coefficients.map((coefficient, index) => ({ coefficient, power: coefficients.length - 1 - index }));

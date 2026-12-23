@@ -140,9 +140,9 @@ export const hintsForMode = (mode, target, questionData) => {
   }
   if (mode === 'throughPoints') {
     return [
-      'The two purple points are already on the line. You need to plot those same two locations yourself.',
-      'Read each purple point carefully: go across for x first, then up or down for y.',
-      'Plot your point exactly on top of each purple point, then check that the two readings match.',
+      'The two points labelled “given” are already on the line. You need to plot those same two locations yourself.',
+      'Read each given point carefully: go across for x first, then up or down for y.',
+      'Plot your point exactly on top of each given point, then check that the two readings match.',
     ];
   }
   // A reference-line question assesses the slope itself, so no rung states it
@@ -508,7 +508,7 @@ export default function Graphing2({ questionData = {}, onAction }) {
               {givenThrough ? (
                 <span><svg width="14" height="14" style={{ verticalAlign: 'middle', marginRight: 6 }} aria-hidden="true" data-mm-plane-key=""><circle cx="7" cy="7" r="5.5" fill="none" stroke="#8a3ffc" strokeWidth="2.5" /></svg>The purple ring is the given point {formatPoint([givenThrough.x, givenThrough.y])}: your line must pass through it.</span>
               ) : null}
-              <span><span aria-hidden="true" style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 999, background: '#1a73e8', marginRight: 6, verticalAlign: 'middle' }} />Your line goes through your blue points.</span>
+              <span><span aria-hidden="true" style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 999, background: '#1a73e8', marginRight: 6, verticalAlign: 'middle' }} />Your line goes through your own points.</span>
             </p>
           ) : null}
         </Panel>
