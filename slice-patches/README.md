@@ -35,7 +35,37 @@ Patch 1 applies unchanged to `main` at `5f52032a5c5c`: the tree there is `b473c6
 - **What the teacher sees** (`docs/handoffs/lanes/worksheet-whole/2026-12-23-key-dialog.png`, tried in Chromium with every outside address blocked). While it loads: "Building PDF…", with the choices and Cancel held. If it cannot load, or takes over two minutes: "Could not export PDF. The answers could not be worked out, so no PDF was made. Check your connection and try again.", and the dialog stays open.
 - **A slow load cannot leave a half-made PDF.** The file is built only after every answer has arrived, and saved only once it is whole. With the worker held for 6 seconds, nothing was downloaded until the end, then one file.
 - **Which screens can start it:** the teacher's Assignments tab ("Print / Answer Key") and the teacher's assignment page, both in the teacher workspace, and the question editor for Pre-Flight as before. No student screen can: a test follows every import from the worker to the screen, and `App.jsx` loads the teacher kit only for the teacher role. This is about the screens. A signed-in student's browser can still ask the site for any of its public code files, as today; the worker's code holds no lesson's answers.
-- **Two existing tests changed.** They pinned Pre-Flight's worker to one starter and one exact body. They now name both starters and both answers, and are as strict as before; the mutation that breaks Pre-Flight's answer still turns one red.
+- **Two assertions of existing tests changed,** both in `tests/platform/questionEditorPreflightFindings.test.mjs`, because they pinned Pre-Flight's worker to one starter and one exact body. For the audit, before and after:
+
+  **1. What the worker answers.** Before:
+
+  ```js
+  assert.match(worker, /self\.addEventListener\('message', \(event\) => \{\s*self\.postMessage\(answerEditorPreflightRequest\(event\.data\)\);\s*\}\);/);
+  ```
+
+  After:
+
+  ```js
+  assert.match(worker, /self\.addEventListener\('message', \(event\) => \{\s*const \{ answerKeyFor \} = event\.data \?\? \{\};\s*self\.postMessage\(answerKeyFor\s*\? \{ lines: answerKeyFor\.map\(\(question\) => answerKeyLines\(question\)\) \}\s*: answerEditorPreflightRequest\(event\.data\)\);\s*\}\);/);
+  ```
+
+  Both pin the whole body, from the first character of the listener to the last. An editor request never carries `answerKeyFor`, so it still gets the page's own function on the whole message. Replacing that answer with `null` turns this test red.
+
+  **2. Who starts the worker.** Before:
+
+  ```js
+  assert.deepEqual(startsWorker, ['src/components/teacher/useQuestionPreflightFindings.js']);
+  ```
+
+  After:
+
+  ```js
+  assert.deepEqual(startsWorker.sort(), ['src/components/teacher/useQuestionPreflightFindings.js', 'src/platform/resources/answerKeyRequest.js']);
+  ```
+
+  Both are the exact list of files, over all of `src`; a third starter turns either red. What it protects, that only a teacher's screen fetches the worker, is held for the new starter by "only a teacher screen can ask for the answers" in `answerKeyAnswersEveryQuestion.test.mjs`.
+
+- **Three existing test files call the sheet builder by its new name,** `teacherAssignmentWorksheetModel` (`currentContentExport`, `reducedWorkloadTeacherSurfaces`, `teacherAssignmentWorksheetExport`). Only the name changed; no assertion did.
 - **Checked by marking:** questions in parts (965), card sorts (20), step-by-step algebra (119). **Not marked again by this test:** the other kinds, where the key prints what the platform's own review states.
 - **If patches 1 and 2 go into one pull request,** the switch ledger needs `--write-pending --prune` once, because patch 2 rewrites a line patch 1 adds. One after the other, both pass as they are.
 - **Not fixed here, and on `main` today:** two lessons cannot produce an Answer Key and four cannot produce a Teacher Copy, because one question is taller than a page. All 57 student sheets print.
