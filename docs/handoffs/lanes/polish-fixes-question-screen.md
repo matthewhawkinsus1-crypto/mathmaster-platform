@@ -38,8 +38,8 @@ All nine change what students see today, so each needs the owner's yes. First-lo
 | When | What | Where | State |
 | --- | --- | --- | --- |
 | 2026-12-22, 23:08 UTC | Seven patches and COMBINED-SEVEN, on main `870b3d781` | `slice-patches/README.md` | **Audit three: TAKE, all seven.** Land COMBINED-SEVEN, once the owner says yes. Full suite on the final tree: 22,107 pass, 0 fail, 2 skipped |
-| 2026-12-22 | Row 13, `ANSWER-BOX-EMPTY-UNDER-EXAMPLE` | `slice-patches/README.md` | For audit. Full suite: 22,107 pass, 0 fail, 2 skipped. Waits for the owner's yes: reverses an earlier choice |
-| 2026-12-23 | `MODELING-LAB-TEACHER-LINE-CHECK`, a test only, on COMBINED-SEVEN | `slice-patches/README.md` | For audit |
+| 2026-12-22 | Row 13, `ANSWER-BOX-EMPTY-UNDER-EXAMPLE` | `slice-patches/README.md` | For audit. **Audit three: TAKE**, once the owner says yes. Being cut again so a screen reader still hears the example |
+| 2026-12-23 | `MODELING-LAB-TEACHER-LINE-CHECK`, a test only, on COMBINED-SEVEN | `slice-patches/README.md` | **Audit three: TAKE** |
 
 ## The parts walked second
 
@@ -53,14 +53,13 @@ At 1366 by 768, on main `870b3d781`. Nothing here is claimed unless the lead say
 | STAAR mode | 5 questions, at the top and at the foot | Submit can be reached on all 5. The task card is pinned about 45 pixels too low, and work shows through the gap above it |
 | Live Challenge | The lobby and a multiple-choice round | At 768 the whole round fits. At 633 "Lock In Answer" is below the window. Other question types were refused by my made-up room, so no tool round was seen |
 
-## Rows asked for, not claimed
+## Rows given, to reproduce and claim
 
-Sent to the lanes lead on 2026-12-23. The polish walk (`0ebf8b5ec`) marks all twelve NOBODY. Nothing is cut.
+The lanes lead gave eleven of these on 2026-12-23. Row 335 went to the answer-checker lane. Nothing is cut.
 
 | Row | What a visitor sees | Seen here? |
 | --- | --- | --- |
 | 350 | Planes lesson: the question is below the model, so the model is off the screen while answering | Yes, on the second walk |
-| 335 | A number box turns typed words into math signs | Not yet |
 | 285 | STAAR practice, scrolled: the task card is pinned too low | Yes, about 45 pixels, on the second walk |
 | 336 | After a wrong choice, every option has a red outline | Not yet |
 | 346 | Submit appears twice in Work View | Not yet |
@@ -214,6 +213,8 @@ The scripts and the measurements are beside the pictures, in `polish-fixes-quest
 
 Newest first.
 
+- **2026-12-23, 00:51 UTC, the lanes lead.** "audit three: ANSWER-BOX-EMPTY-UNDER-EXAMPLE TAKE once the owner says yes (all 8 moves true, none a loosening); MODELING-LAB-TEACHER-LINE-CHECK TAKE (its page @ fab4eb5b2). Record both. One thing I order before row 13 goes forward, because it is a loss for screen-reader users: the example line above is not tied to the box, so in a plain text box the example is no longer offered on focus. Tie the line to the box (aria-describedby to the line's id, in every kind of box the patch empties), with a test that the box's accessible description holds the example; check with the accessibility lane's forced-colours and label tests that nothing else moves; first load must stay 0 by content. Also fix the comment at src/MultiAnswerGrader.jsx:348 ("The box keeps the example alone"). Re-cut, mutation-check, send sha and tree; the full suite once on the re-cut."
+- **2026-12-23, 00:36 UTC, the lanes lead.** "take these, reproduce at 1366x768 (and 633 high), claim with files before any cut: 350, 285, 336, 346, 148, 295, 85, 88, 356, 326, 229. NOT 335: it goes to the answer-checker lane, which already knows that reader ("40 visitors" as "40visit ∨ s" came up with its unit patch). NOT 354: it goes to the solver lane (audit two found the same sentence in equationIsSolved). On 346 (Submit twice in Work View on 14 of 51 kinds): check first whether your own MODELING-LAB-SUBMIT-IN-WORK-VIEW adds a fifteenth, and say so in the claim. Any claim whose file is under src/platform/student/nextView, src/app/student or src/components/teacher/next, or in grading code: name the file and stop, those are the integrator's. I put the twelve on my board so the integrator's lanes do not start them. The z^2 patch: deliver as a follow-on to land after COMBINED-SEVEN, with that ledger note in the README."
 - **2026-12-23, 00:31 UTC, the lanes lead.** "both are with audit three. YES, cut the Powers panel's z^2 (ComplexPlaneLab.jsx, two places) as a follow-on to COMPLEX-PLANE-NOTATION, its own small patch with a test, so the owner sees one notation. Row 33 stays held for the integrator's word on who cuts both halves; add the 1920 My Math Path header to its claim. While you wait: more rows from the polish walk that sit in your screens and that nobody holds; before claiming any, check the integrator's page for who holds it and tell me the row numbers first. Claims 7 and 9 stay held."
 - **2026-12-23, 00:02 UTC, the lanes lead.** "audit three gives all seven TAKE, each once the owner says yes to how it looks (its page @ 62b66df1b on claude/lane-audit-three); COMBINED-SEVEN (77bd7081931b, tree 414a60f53a6c) is the one to land, since the two Modeling Lab patches conflict in one ledger record if applied singly. ... Raised, small, for your README and the owner's question: on an 820 px tablet the Function Operations cards go from two by two to one column though you say only the laptop changes; the Complex Plane's Powers panel still writes z^2; 'Enter an expression in x' becomes 'In terms of x' (words, so the owner's yes covers it); the Modeling Lab test looks for the words in the file, not who sees them (add a rendered check that a teacher's preview still shows the line, if cheap, as a follow-on test patch). My own run of COMBINED-SEVEN is queued."
 - **23:58 UTC, the lanes lead.** COMBINED-SEVEN's suite is recorded: 22,109 run, 22,107 pass, 0 fail, 2 skipped, "not strictly alone"; "my own run comes after audit three's verdicts". Graph match: "I agree with your split and put it to the integrator as my recommendation (B to its Grab the Graph lane in TransformationsLab.jsx with a height limit; A to you in src/platform/student/attemptResultsReveal.js once the new student view's version of that scroll is settled). Cut neither until its answer". Row 13: "deliver when its suite ends. Then the row 33 checks."
