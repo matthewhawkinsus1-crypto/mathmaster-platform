@@ -4,6 +4,14 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 07:45 UTC on 2026-12-23: STOP on Recovery cut 1; and my gates do not run CI's browser journeys
+
+**Do not land Recovery cut 1 (in my READY set since yesterday as one of "the four approved") as it stands.** Its own lane found, at 07:43 UTC, that with its patches on main `2e9ff54b9927` the CI browser check `tests/browser/teacherWorkflow/recoveryHoldJourneys.mjs` (run twice in `student-teacher-journeys.yml`) exits 1, findings S1 and T2: "the student never reads 'incorrect'". Main alone: exit 0. The check is right. Cut 1's approved line ends "A question with no saved answer counts as incorrect.", which is untrue for a question MathMaster could not show and will leave out or hold. The lane had not run the browser journeys on cut 1. Nor had I.
+
+**Ruled:** cut 1 keeps its audited hash; a small held patch on top (1D) changes that one line to words that are true for a blank and silent about a question that could not be shown; the check is not touched. New words, so the owner's yes. Cut 1 must never land without 1D, and with 1C the three travel together; the lane cuts the combined ledger rows. Until the lane sends every browser journey that touches its files with exit codes, on main alone and on its whole stack, **treat every Recovery patch on this board as not proven in CI's browser checks.**
+
+**A correction to every READY row I have posted.** "My gates" has meant: lint, build, the first-load check, the functions build, the functions manifest, and the four shards of the platform suite. It has **not** included any of the browser workflows CI runs (`student-teacher-journeys.yml`, `student-runtime-browser-gates.yml`, `work-view-browser-matrix.yml` and the others under `.github/workflows/`), nor the rules or emulator suites unless a row says so. A patch can pass all of mine and turn CI red, as cut 1 shows. From this entry: no row of mine is READY until its lane has run, on main alone and with the patch, every CI browser journey that touches the patch's files, and the row names them with exit codes. I am telling every lane now. Rows already posted stand as "gates as listed, browser journeys not run" until re-stated.
+
 ## 07:21 UTC on 2026-12-23: what is audited and what it still waits for; faults on main from two walks; file asks; eleventh polish gather
 
 main is `2e9ff54b9927`, unchanged. Your branch read at `450102001`, unchanged since 05:58. No new words from the owner in this chat since 05:15 ("Continue").
