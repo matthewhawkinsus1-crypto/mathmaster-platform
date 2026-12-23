@@ -162,7 +162,7 @@ What the button selects does not change. In the new teacher view it is under TEA
 | K | `GRADE-EXPORT-REASON-WORDS` | `a0e649c3ebc6f47ac6a9686e2d94c39975603380c2395dee97057634d62eaca7` | `f1349b002cdb5164c1e9840751d501d6550bc344` | none |
 | L | `PROCTOR-MONITOR-WORDS` | `a700ccf2740f8fe27c3d586894a7c4132e350adb71602fcefd671c5fa0bfe5d9` | `41f8e7b170df96d53d30ea45163b084bf7e13df8` | `SECURE-EXAMS-BUTTONS` (product lines) |
 | M | `PARENT-CONTACTS-WORDS` | `3ae5370f92a24cd663280d2799fa21208f0029092e3cacb0b2f432c9eecea6bf` | `d9c07b93356a2296373d85014013cfd0fa9741b1` | none of the seven; `PARENT-CONTACTS-FORM` of batch three (product lines) |
-| N | `GRADES-DETAILS-WORDS` | `d998129e3db5902f674062402ce7d0abd68d8aee4711fee4005387cdf80d59cc` | `53273eaa55f8ba386f5e9c5cd85ba2731f4cf3e7` | none of the seven; `GRADES-DETAILS-QUESTION-TEXT` (product lines); B (one ledger record) |
+| N | `GRADES-DETAILS-WORDS` | `4e2ffd56382ea836141230bb0ce5527fa8ba02b31148e13115da8dfa5a40e1cb` | `1a93f5a7a0457e770ecf5e0e49fdbf72e6c0ae46` on main `2e9ff54b9` (cut again: two browser checks look for the new heading; product the same) | none of the seven; `GRADES-DETAILS-QUESTION-TEXT` (product lines); B (one ledger record) |
 | O | `ACTION-CENTER-EMPTY-WORDS` | `2e02a29506c3dd829340e8d8a22796ec547364e42e160fab5e40dea96a093c18` | `be20cbc8c2e8b00d054c84db9d339366a7ce43d3`, on `44403d0d1` after `ACTION-CENTER-TABLE` | It goes on top of `ACTION-CENTER-TABLE` (product line) |
 | ~~P~~ | `GRADE-EXPORT-SELECT-WORDS`, **withdrawn** | `d5bbdeb39b524d1eea6bb91d629de3f37a267860db1be63deebc2a6ab047f530` | `18a5240aa393cee75c4655229f0dd2bc2e94a1a9`, on `e9327740c` | none; K (one ledger record) |
 
@@ -236,7 +236,7 @@ D's label is in files a student's page also loads. Its text is shorter; it compr
 
 **The build tool's caution.** With `includeDependenciesRecursively: false` it warns of circular files. The small file imports nothing, so it cannot close a circle; N's test holds that.
 
-**The second form, if the answer is no:** `GRADES-DETAILS-WORDS-NO-BUILD-SETTING`, sha256 `d437d9fa24b126c334010933e55350f27ced410c8375e15eb7f4084951e5e36b`, tree `aa030eb3018d1a89cbb6d28ebea6557fe7f59670`. It is N as first cut: the same words on screen, without the setting. Alone it adds 0 bytes, its 2 tests pass, and the ledger exits 0. **It must not land with B**, which would then wait: together they add the 8 and 21 bytes. Land one form of N, never both.
+**The second form, if the answer is no:** `GRADES-DETAILS-WORDS-NO-BUILD-SETTING`, sha256 `74ff2e9e314e44adb3000a09e4a98743b0db486940dfc4f9b1befa25171d6a48`, tree `2f4b5ed1c05a0373a8f8bce309966108eef663b6` on main `2e9ff54b9` (cut again, for the same two checks). It is N as first cut: the same words on screen, without the setting. Alone it adds 0 bytes, its 2 tests pass, and the ledger exits 0. **It must not land with B**, which would then wait: together they add the 8 and 21 bytes. Land one form of N, never both.
 
 ### O, checked by itself
 

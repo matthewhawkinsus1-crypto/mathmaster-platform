@@ -2,6 +2,51 @@
 
 Newest first.
 
+## 2026-12-23, 10:00 UTC: CI's browser checks with every patch, so far; and every check these patches edit
+
+- **Task, lanes lead, 07:47 UTC:** "for every patch you have delivered or hold (audited ones first; you have 32 files, so group them by screen): run, on main alone AND with the patches, every browser check CI runs that touches a file they change. … Behind the shared rig. Send me each check's name with its exit code on main and with the stack. A check red on main too: say so with the proof. A check that turns red is never edited to pass: the patch changes, or its words do, and new words are the owner's." At 08:22 UTC the shared runner replaced each lane's own, and CI run 51261092933 (101 jobs passed on `2e9ff54b9`) became the main-alone leg.
+- **Task, lanes lead, 09:50 UTC:** "TEKS-SCREEN-BUTTONS (7488b327) and TEKS-ROW-4-BOTH (3b735268) edit accessibilityNamedControls.test.mjs:426. Old: each button carries its own 24px height. New: the height is read from the shared .tw-chip rule. It stays green if a rule for a pressed chip only, .tw-chip[aria-pressed='true'], sets a smaller height. No such rule exists, so nothing gets through, and it does not hold the patches; but close it: add that selector (and any other state selector of the chip) to the check in a re-cut of whichever patch makes the edit, product code byte-identical, show it red when such a rule is planted, send the hash to audit one. And list for all your patches every existing test or check they edit: file, line, old, new, and the exit code of main's own copy on the patched code."
+
+**The run:** 33 jobs on tree `1f2cd965dcd7` (main `2e9ff54b9`, the eight landing files, row 167's rows, BELL-SCHEDULE-PHONE, every live patch here). At 09:55 UTC 13 had finished: 6 pass, 7 fail, 20 to go. The full table comes when it ends.
+
+**Two causes, so far**
+1. **The skip link, not this lane's.** The three `browser-teacher-large-text` jobs find "Skip to main content" past the left edge on every teacher screen. NO-SKIP-LINK-ON-PAPER, in landing file 04, moves it from above the page to the left of it. Told to the lanes lead at 09:52 UTC.
+2. **Patch N, this lane's.** Four jobs could not open a response from Grades: they find the card by "Question 2 · multiAnswer", which N renames. The edit is now in N, in both its forms, and named below. To be confirmed by running those jobs again.
+
+A sweep job (shard 2) also passed its time limit. To be run again.
+
+**The re-cuts, all on main `2e9ff54b9`, product code the same**
+
+| Patch | sha256 | Tree |
+| --- | --- | --- |
+| `TEKS-SCREEN-BUTTONS` | `e715a97276bc35f0813baf665c0b9dd0446d801355cb3d8ab0402d6477cfc186` | `b0352a5cf8e535008f46475102b0f2d7d2fbe96b` |
+| `TEKS-ROW-4-BOTH` | `58928eeaad0dccf531237f8e5d5f1aacc2dc1ee2b5345943ff31c735a7e4c9b4` | `b0eb5faacad291fa772699c915f56dff21eb7110` |
+| `GRADES-DETAILS-WORDS` (N) | `4e2ffd56382ea836141230bb0ce5527fa8ba02b31148e13115da8dfa5a40e1cb` | `1a93f5a7a0457e770ecf5e0e49fdbf72e6c0ae46` |
+| `GRADES-DETAILS-WORDS-NO-BUILD-SETTING` | `74ff2e9e314e44adb3000a09e4a98743b0db486940dfc4f9b1befa25171d6a48` | `2f4b5ed1c05a0373a8f8bce309966108eef663b6` |
+
+- **The two TEKS patches:** the check now reads every rule for the chip and for the class list, in every state, at every width, in every stylesheet under `src/`. Red for eight planted rules (pressed, pressed by `max-height`, hovered, focused, off, phone width, another sheet, a focused class list); green for a taller chip and for the count inside a chip. 27 of 27 tests pass, ledger exit 0, lint exit 0.
+- **Landing file 01 carries the older cut of `TEKS-ROW-4-BOTH`.** The last commit of the new one changes that one test file only, so it can follow file 01 as it is.
+
+**Every existing check these patches edit.** "Main's own copy" is main's file run against the patched code. Everything else in each file passes.
+
+| Patch | File and line on main | Old | New | Main's own copy |
+| --- | --- | --- | --- | --- |
+| `TEKS-SCREEN-BUTTONS`, `TEKS-ROW-4-BOTH` | `tests/platform/accessibilityNamedControls.test.mjs:426-427` | inline `minHeight: 24` on the views' buttons and the class list | the shared class, at least 24px in every state (34 today) | exit 1, at 426. It stops there, so 427 is not reached; it would be red too |
+| O `ACTION-CENTER-EMPTY-WORDS` (landing 04) | `tests/platform/actionCenterSpeed.test.mjs:144` | the empty screen's one sentence, after the wait | the same wait, then either sentence | exit 1, at 144 |
+| O | `tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs:91, 140` | "No open actions match these filters" never shows early | neither sentence shows early | not run yet |
+| `ACTION-CENTER-STILL-CHECKING` | `tests/platform/actionCenterEmptyWords.test.mjs:34` (O's test, not main's) | every line after the first | the same, without the new "still checking" line, which has its own test | main has no such file |
+| K `GRADE-EXPORT-REASON-WORDS` | `tests/platform/teacherSurfaceStudentIdentity.test.mjs:407` | `item.reason` | `transferReasonWords(item.reason)` | exit 1, at 407 |
+| D `NOT-ENOUGH-WORK-YET-WORDS` | `classContext.test.mjs:135, 141`; `rosterProfileWiring.test.mjs:74`; `studentLearningProfile.test.mjs:61`; `weeklyPathGoal.test.mjs:282` | "Establishing baseline" | "Not enough work yet" | exit 1 in each, at those lines |
+| D | `weeklyPathPlan.test.mjs:144` | the label says "Baseline" | the state is `BASELINE` | exit 1, at 144 |
+| D | `legacyEvidenceAdapter.test.mjs:103` | the label is not "Establishing Baseline" | it is not "Not enough work yet" | exit 0: the old line can no longer fail, which is why it moved |
+| J `TEST-CHECKS-WORDS` | `secureRichToolPreflight.test.mjs:51`; `testCycleAuthoringPreflight.test.mjs:360`; `testCycleTeacherActionsPanel.test.mjs:73-74` | the old sentences | the new sentences, as exact | exit 1 in each, at 51, 360 and 73 (74 is not reached) |
+| I `PRACTICE-TEST-MESSAGE-WORDS` | `tests/browser/accessibilityTeacherScreens.mjs:597` | "Secure session created" | "Practice test created" | not run yet |
+| N, both forms | `tests/browser/accessibilityTeacherScreens.mjs:844`; `tests/browser/teacherScreensA11ySweep.mjs:252` | "Question 2 · multiAnswer" | "Question 2 · Several answers" | exit 1 in the run above: the ratchet and both contrast jobs. Not yet run with the new line |
+
+`TEKS-PATHWAY-TEST` adds a test to a file that `TEKS-OPENS-ON-CLASS-COURSE` brings; it changes no line.
+
+**Known clash:** the test of `TEKS-SCREEN-BUTTONS` expects a button "Full JSON", which wording patch B renames "Export everything". Whichever lands second is cut again.
+
 ## 2026-12-23, 07:35 UTC, later: patch P is withdrawn
 
 - **Ruling, lanes lead, 08:00 UTC by its clock:** "with you, the demo evidence lane and audit three all preferring GRADE-EXPORT-ALREADY-EXPORTED 8b58c891, patch P (d5bbdeb3) is SET ASIDE: mark it withdrawn-in-favour on your page, keep the file, and take it out of any stack you gate from now on (your "final cuts" tree cf14585a included P: say which of your suites must be read without it, and whether STUDENT-ASSIGNMENTS-OPENS and the rest stand unchanged when P is removed). I tell the owner it is settled unless they say otherwise. The grade transfer model finding (gradeTransferModel.js:393 …) goes to the integrator on my board with the second-hour walk's export findings."

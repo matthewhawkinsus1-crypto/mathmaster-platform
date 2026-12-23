@@ -1,7 +1,7 @@
-From 6cfeb6f51d7d767570425c035bced54959b5376d Mon Sep 17 00:00:00 2001
+From 78128be32828c84ba3c915cf9b864f83bff7b571 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 01:31:50 +0000
-Subject: [PATCH 1/2] Grades says "Not answered", and a question's kind in
+Subject: [PATCH 1/3] Grades says "Not answered", and a question's kind in
  words
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
@@ -193,10 +193,10 @@ index 06c878d4c..6d6344bd6 100644
 2.43.0
 
 
-From bb3dfc2051a105a1b2559152ec589a5c96593110 Mon Sep 17 00:00:00 2001
+From 97ae4c680edfc51396ba132c30bf0d8bff8375cb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 01:31:51 +0000
-Subject: [PATCH 2/2] Ledger: Grades says "Not answered", and a question's kind
+Subject: [PATCH 2/3] Ledger: Grades says "Not answered", and a question's kind
  in words
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
@@ -226,6 +226,59 @@ index 000000000..d61063738
 +[
 +{"key":"9ae1274aa8189899","at":"+1,13 (added)","box":"a","what":"Grades says \"Not answered\", and a question's kind in words, for the owner's yes (notes/grades-details-words.md)"}
 +]
+-- 
+2.43.0
+
+
+From 279ff2ddea324d266baf3b30d15bbac69bb4d190 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 09:54:04 +0000
+Subject: [PATCH 3/3] The two checks that open a card in Grades look for its
+ new heading
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ docs/plans/switch-ledger/notes/grades-details-words.md | 2 ++
+ tests/browser/accessibilityTeacherScreens.mjs          | 2 +-
+ tests/browser/teacherScreensA11ySweep.mjs              | 2 +-
+ 3 files changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/notes/grades-details-words.md b/docs/plans/switch-ledger/notes/grades-details-words.md
+index df34123ef..e2e78e081 100644
+--- a/docs/plans/switch-ledger/notes/grades-details-words.md
++++ b/docs/plans/switch-ledger/notes/grades-details-words.md
+@@ -16,3 +16,5 @@ Line 246 of the gradebook is also changed by A11Y-D-GRADEBOOK and Recovery cut 2
+ **The build setting** (`vite.config.js`) keeps the small file with the words in the file that carries the student name link. TEKS & Mastery uses the same words (`TEKS-WORDS`); without the setting, both patches together would list one more file name in the first load. On main alone the setting changes no file of the built site.
+ 
+ Held by `tests/platform/gradesDetailsWords.test.mjs`.
++
++**Two browser checks find the card by its heading, so they carry the new heading** (what they check is the same, and the words are as exact): `tests/browser/accessibilityTeacherScreens.mjs:844` and `tests/browser/teacherScreensA11ySweep.mjs:252`, from `Question 2 · multiAnswer` to `Question 2 · Several answers`.
+diff --git a/tests/browser/accessibilityTeacherScreens.mjs b/tests/browser/accessibilityTeacherScreens.mjs
+index 0941d2f9c..0feb07493 100644
+--- a/tests/browser/accessibilityTeacherScreens.mjs
++++ b/tests/browser/accessibilityTeacherScreens.mjs
+@@ -841,7 +841,7 @@ const openInspectorFromGradebook = async (page) => {
+   const drawer = page.locator('aside[aria-label^="Learning profile for"]');
+   await drawer.waitFor({ timeout: 30_000 });
+   await drawer.locator('li', { hasText: 'Systems of Equations — Lesson 3: Elimination' }).getByRole('button', { name: 'Work' }).evaluate((button) => button.click());
+-  const inspect = page.locator('article', { hasText: 'Question 2 · multiAnswer' }).getByRole('button', { name: 'Inspect Response / Override Grade' });
++  const inspect = page.locator('article', { hasText: 'Question 2 · Several answers' }).getByRole('button', { name: 'Inspect Response / Override Grade' });
+   await inspect.waitFor({ timeout: 60_000 });
+   await inspect.evaluate((button) => button.click());
+   await inspectorShown(page);
+diff --git a/tests/browser/teacherScreensA11ySweep.mjs b/tests/browser/teacherScreensA11ySweep.mjs
+index f5deddb6b..8d63d002a 100644
+--- a/tests/browser/teacherScreensA11ySweep.mjs
++++ b/tests/browser/teacherScreensA11ySweep.mjs
+@@ -249,7 +249,7 @@ export const SWEEP_SCREENS = [
+     { id: 'print', run: caseTab('print'), include: CASE_REVIEW, live: caseReviewExport },
+   ] },
+   { id: 'response-inspector', query: '&inspector=1', scenes: [
+-    { ...reused('teacher-response-inspector', ['gradebook'])[0], dialog: { selector: INSPECTOR, close: closeButton, opener: (page) => page.locator('article', { hasText: 'Question 2 · multiAnswer' }).getByRole('button', { name: 'Inspect Response / Override Grade' }) } },
++    { ...reused('teacher-response-inspector', ['gradebook'])[0], dialog: { selector: INSPECTOR, close: closeButton, opener: (page) => page.locator('article', { hasText: 'Question 2 · Several answers' }).getByRole('button', { name: 'Inspect Response / Override Grade' }) } },
+     { ...reused('teacher-response-inspector', ['live'])[0], dialog: { selector: INSPECTOR, close: closeButton, opener: (page) => page.locator(`[data-live-inspect="${RESULTS_STUDENT}"]`).first() } },
+   ] },
+   { id: 'preflight', scenes: [
 -- 
 2.43.0
 

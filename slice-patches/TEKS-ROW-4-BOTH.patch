@@ -1,7 +1,7 @@
-From 44b658394d691cd686bdae441f74242a91220214 Mon Sep 17 00:00:00 2001
+From 073db98fb224e0f4d6f1080b12f49504b5de55c2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:51:30 +0000
-Subject: [PATCH 1/4] TEKS & Mastery opens on the course of the class it shows
+Subject: [PATCH 1/5] TEKS & Mastery opens on the course of the class it shows
 
 It opened on Algebra I whatever class was chosen. Another class chosen, that
 class's course; a course the teacher picks stays until the class changes. The
@@ -216,10 +216,10 @@ index 000000000..d565e752c
 2.43.0
 
 
-From bc3bdb64141c949d0f693eaed43e357b00bc2811 Mon Sep 17 00:00:00 2001
+From c325cc8b12e925e34f0c1dd62fca7c45a8554900 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:54:01 +0000
-Subject: [PATCH 2/4] Ledger: TEKS & Mastery opens on the course of the class
+Subject: [PATCH 2/5] Ledger: TEKS & Mastery opens on the course of the class
  it shows
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
@@ -258,10 +258,10 @@ index 000000000..e0d5c05cd
 2.43.0
 
 
-From c9aee9983f7ec725ceee45271041efcb65343de2 Mon Sep 17 00:00:00 2001
+From 553b496aa3cb881d0d5d9c2582f65dd30fb60a4e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:52:02 +0000
-Subject: [PATCH 3/4] TEKS & Mastery wears the product's own buttons
+Subject: [PATCH 3/5] TEKS & Mastery wears the product's own buttons
 
 The exports and the views were the browser's grey boxes. The class list is
 there when there are classes to choose among, not under a class already
@@ -450,10 +450,10 @@ index 000000000..baaf04870
 2.43.0
 
 
-From 7892f555f6771dda33e5edc3f8a93190ccfda8be Mon Sep 17 00:00:00 2001
+From 09f8ad49c1e2f01f720de551b5ba973c26075de6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:54:43 +0000
-Subject: [PATCH 4/4] Ledger: TEKS & Mastery wears the product's own buttons
+Subject: [PATCH 4/5] Ledger: TEKS & Mastery wears the product's own buttons
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 ---
@@ -481,6 +481,52 @@ index d32fbb6c1..f6abb85ac 100644
 +{"key":"e5757e1696c45b1a","at":"+175,11","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
 +{"key":"f187fa17a182b3a3","at":"+367","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"}
  ]
+-- 
+2.43.0
+
+
+From 7aef64d930e6dc21fb7c0f42607c9753b034e835 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 09:53:28 +0000
+Subject: [PATCH 5/5] The height check on TEKS & Mastery's buttons reads every
+ state of the shared class
+
+A rule for a pressed chip only could have made it smaller than 24px unseen.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ tests/platform/accessibilityNamedControls.test.mjs | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/tests/platform/accessibilityNamedControls.test.mjs b/tests/platform/accessibilityNamedControls.test.mjs
+index 1759288ff..a20b64ebf 100644
+--- a/tests/platform/accessibilityNamedControls.test.mjs
++++ b/tests/platform/accessibilityNamedControls.test.mjs
+@@ -426,6 +426,7 @@ test('the small controls the target-size run found are at least 24px tall', () =
+   // These two were pinned to an inline minHeight of 24. They wear the teacher screens' shared classes now, so the
+   // height is the class's, and it is read from the sheet: still at least 24px, and 34px as it stands.
+   const shared = parseCss(read('src/components/teacher/teacherWorkspace.css'));
++  const everySheet = readdirSync(path.join(repo, 'src'), { recursive: true }).filter((name) => name.endsWith('.css')).flatMap((name) => parseCss(read(path.join('src', name))));
+   for (const [pattern, selector, what] of [
+     [/className="tw-chip" aria-pressed=\{view === key\} onClick=\{\(\) => setView\(key\)\} style=\{\{ (?!.*[hH]eight)/, '.tw-chip', 'the TEKS views\' buttons'],
+     [/aria-label="Class" className="tw-select" style=\{\{ marginLeft: 'auto' \}\}>/, '.tw-select', 'the class selector'],
+@@ -433,6 +434,16 @@ test('the small controls the target-size run found are at least 24px tall', () =
+     assert.match(teks, pattern, what);
+     const height = Number.parseFloat(declared(shared, selector, 'min-height')?.value);
+     assert.ok(height >= 24, `${what}: ${selector} is ${height}px tall at least`);
++    // And in every state (pressed, hovered, focused, off), at every width and in every sheet: the inline 24 these
++    // replace beat them all, so no rule for the class may set a smaller height.
++    const wears = new RegExp(`\\${selector}(?![\\w-])[^\\s>+~]*$`);
++    for (const rule of everySheet.filter(({ selectors }) => selectors.some((one) => wears.test(one)))) {
++      for (const [property, { value }] of Object.entries(rule.declarations)) {
++        if (!/^(min-|max-)?(height|block-size)$/.test(property)) continue;
++        if (!property.startsWith('min-') && /^(auto|none)$/.test(value)) continue;
++        assert.ok(/^[\d.]+px$/.test(value) && Number.parseFloat(value) >= 24, `${what}: ${rule.selectors.join(', ')} sets ${property}: ${value}`);
++      }
++    }
+   }
+   assert.match(teks, /style=\{\{ minHeight: 24, padding: 0, border: 0, background: 'transparent', color: 'inherit', font: 'inherit',/, 'a student\'s name in the matrix');
+   const notices = parseCss(read('src/components/teacher/teamsFailureNotices.css'));
 -- 
 2.43.0
 

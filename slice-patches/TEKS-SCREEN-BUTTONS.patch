@@ -1,7 +1,7 @@
-From 6f3be77e7343496aeac76c6918b0ed599372745b Mon Sep 17 00:00:00 2001
+From d1b0fe720f07e772003384f497bf27b039fd2de6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:52:02 +0000
-Subject: [PATCH 1/2] TEKS & Mastery wears the product's own buttons
+Subject: [PATCH 1/3] TEKS & Mastery wears the product's own buttons
 
 The exports and the views were the browser's grey boxes. The class list is
 there when there are classes to choose among, not under a class already
@@ -190,10 +190,10 @@ index 000000000..baaf04870
 2.43.0
 
 
-From 65769c815604e5d09b472b523ea755d04aa2d41c Mon Sep 17 00:00:00 2001
+From 558fd9e0a1938f06ef982a137d79cde580d60f97 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:54:43 +0000
-Subject: [PATCH 2/2] Ledger: TEKS & Mastery wears the product's own buttons
+Subject: [PATCH 2/3] Ledger: TEKS & Mastery wears the product's own buttons
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 ---
@@ -215,6 +215,52 @@ index 000000000..b56966f1e
 +{"key":"e3f62f8b93dee77c","at":"+150","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
 +{"key":"f187fa17a182b3a3","at":"+367","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"}
 +]
+-- 
+2.43.0
+
+
+From 708e6de29c24960fd2e67a8292c070dc6a38cf40 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 09:53:21 +0000
+Subject: [PATCH 3/3] The height check on TEKS & Mastery's buttons reads every
+ state of the shared class
+
+A rule for a pressed chip only could have made it smaller than 24px unseen.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ tests/platform/accessibilityNamedControls.test.mjs | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/tests/platform/accessibilityNamedControls.test.mjs b/tests/platform/accessibilityNamedControls.test.mjs
+index 1759288ff..a20b64ebf 100644
+--- a/tests/platform/accessibilityNamedControls.test.mjs
++++ b/tests/platform/accessibilityNamedControls.test.mjs
+@@ -426,6 +426,7 @@ test('the small controls the target-size run found are at least 24px tall', () =
+   // These two were pinned to an inline minHeight of 24. They wear the teacher screens' shared classes now, so the
+   // height is the class's, and it is read from the sheet: still at least 24px, and 34px as it stands.
+   const shared = parseCss(read('src/components/teacher/teacherWorkspace.css'));
++  const everySheet = readdirSync(path.join(repo, 'src'), { recursive: true }).filter((name) => name.endsWith('.css')).flatMap((name) => parseCss(read(path.join('src', name))));
+   for (const [pattern, selector, what] of [
+     [/className="tw-chip" aria-pressed=\{view === key\} onClick=\{\(\) => setView\(key\)\} style=\{\{ (?!.*[hH]eight)/, '.tw-chip', 'the TEKS views\' buttons'],
+     [/aria-label="Class" className="tw-select" style=\{\{ marginLeft: 'auto' \}\}>/, '.tw-select', 'the class selector'],
+@@ -433,6 +434,16 @@ test('the small controls the target-size run found are at least 24px tall', () =
+     assert.match(teks, pattern, what);
+     const height = Number.parseFloat(declared(shared, selector, 'min-height')?.value);
+     assert.ok(height >= 24, `${what}: ${selector} is ${height}px tall at least`);
++    // And in every state (pressed, hovered, focused, off), at every width and in every sheet: the inline 24 these
++    // replace beat them all, so no rule for the class may set a smaller height.
++    const wears = new RegExp(`\\${selector}(?![\\w-])[^\\s>+~]*$`);
++    for (const rule of everySheet.filter(({ selectors }) => selectors.some((one) => wears.test(one)))) {
++      for (const [property, { value }] of Object.entries(rule.declarations)) {
++        if (!/^(min-|max-)?(height|block-size)$/.test(property)) continue;
++        if (!property.startsWith('min-') && /^(auto|none)$/.test(value)) continue;
++        assert.ok(/^[\d.]+px$/.test(value) && Number.parseFloat(value) >= 24, `${what}: ${rule.selectors.join(', ')} sets ${property}: ${value}`);
++      }
++    }
+   }
+   assert.match(teks, /style=\{\{ minHeight: 24, padding: 0, border: 0, background: 'transparent', color: 'inherit', font: 'inherit',/, 'a student\'s name in the matrix');
+   const notices = parseCss(read('src/components/teacher/teamsFailureNotices.css'));
 -- 
 2.43.0
 
