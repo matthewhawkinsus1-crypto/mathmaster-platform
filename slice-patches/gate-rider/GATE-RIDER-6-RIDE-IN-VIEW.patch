@@ -1,5 +1,5 @@
 diff --git a/docs/plans/switch-ledger/notes/gate-rider.md b/docs/plans/switch-ledger/notes/gate-rider.md
-index 54635a23e..681654a9f 100644
+index 54635a23e..8d8a1ee90 100644
 --- a/docs/plans/switch-ledger/notes/gate-rider.md
 +++ b/docs/plans/switch-ledger/notes/gate-rider.md
 @@ -11,3 +11,5 @@ How "off changes nothing" was checked:
@@ -7,32 +7,36 @@ index 54635a23e..681654a9f 100644
  
  On the server, the only line that runs while the switch is off is the hold in `submissionIngestion.mjs`. No question of today's meets it, because the tool schema refuses the id while off.
 +
-+**The ride stays in view.** When a verdict comes the page scrolls to its words, which took the top of the picture under the app's bars. The tool now lends those words a scroll margin that reaches up to the picture while a cart is on the track. It is all in the tool's own two files, so off is unchanged. `tests/browser/gateRider.mjs`, section INVIEW.
++**The ride stays in view, and then the page moves on.** When a verdict comes the page scrolls to its words, which took the top of the picture under the app's bars. The tool now lends those words a scroll margin that reaches up to the picture while a cart is on the track. Once the cart has stopped, the page scrolls to the closed card or the hint offered. It is all in the tool's own two files, so off is unchanged. `tests/browser/gateRider.mjs`, section INVIEW.
 diff --git a/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json b/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
-index 7d19e1ea0..ab85a2589 100644
+index 7d19e1ea0..ebb9e3637 100644
 --- a/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
 +++ b/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
-@@ -1,3 +1,7 @@
+@@ -1,3 +1,11 @@
  [
 -{"key":"c3d794229710cb09","at":"+1,269 (added)","box":"b","what":"New file of the tool itself, reached only through the switched loader or the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
-+{"key":"02723fee9be15bc1","at":"+131,23","box":"b","what":"Keeps the picture on screen when the verdict comes, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
-+{"key":"349ef65340d7a110","at":"+1","box":"b","what":"Keeps the picture on screen when the verdict comes, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
-+{"key":"53c33ea9c8aba3ef","at":"+200","box":"b","what":"Keeps the picture on screen when the verdict comes, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"349ef65340d7a110","at":"+1","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"4a0da6af616e3863","at":"+304","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"53c33ea9c8aba3ef","at":"+232","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"a8bbcfc93d206024","at":"+91","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
 +{"key":"c3d794229710cb09","at":"+1,269 (added)","box":"b","what":"New file of the tool itself, reached only through the switched loader or the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
-+{"key":"e361208a814a9e0a","at":"+105","box":"b","what":"Keeps the picture on screen when the verdict comes, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++{"key":"d224e3b0a75bae7d","at":"+132,49","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"de6b4d5bb130e433","at":"+214,5","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"e361208a814a9e0a","at":"+106","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"eacfda494b658a04","at":"+61","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
  ]
 diff --git a/docs/plans/switch-ledger/src/tools/gateRider/gateRider.css.json b/docs/plans/switch-ledger/src/tools/gateRider/gateRider.css.json
-index 7fe608655..748abff9d 100644
+index 7fe608655..ae8eb3ac4 100644
 --- a/docs/plans/switch-ledger/src/tools/gateRider/gateRider.css.json
 +++ b/docs/plans/switch-ledger/src/tools/gateRider/gateRider.css.json
 @@ -1,3 +1,4 @@
  [
 -{"key":"0c0fbc157d388eab","at":"+1,144 (added)","box":"b","what":"New file of the tool itself, reached only through the switched loader or the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
 +{"key":"0c0fbc157d388eab","at":"+1,144 (added)","box":"b","what":"New file of the tool itself, reached only through the switched loader or the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
-+{"key":"8104ef83a936c405","at":"+141,8","box":"b","what":"Keeps the picture on screen when the verdict comes, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++{"key":"8104ef83a936c405","at":"+141,8","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
  ]
 diff --git a/src/tools/gateRider/GateRider.jsx b/src/tools/gateRider/GateRider.jsx
-index fc370626a..d0215c8dc 100644
+index fc370626a..19c54c34e 100644
 --- a/src/tools/gateRider/GateRider.jsx
 +++ b/src/tools/gateRider/GateRider.jsx
 @@ -1,4 +1,4 @@
@@ -41,7 +45,24 @@ index fc370626a..d0215c8dc 100644
  import ToolShell, { ResultPill, TaskCard } from '../shared/ToolShell';
  import usePersistentToolState from '../shared/usePersistentToolState.js';
  import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
-@@ -102,6 +102,7 @@ export default function GateRider({ questionData = {}, onAction }) {
+@@ -58,6 +58,7 @@ const STEPS = [
+   'The stretch makes the track taller or flatter. Below 0 it turns the track over. You can also drag the track up and down.',
+   'Read how high the track is at each gate, then submit and watch the cart.',
+ ];
++const SCROLL_KEYS = new Set(['PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown']);
+ const reducedMotion = () => (
+   typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+ );
+@@ -87,7 +88,7 @@ function Stepper({ id, name, value, text, min, max, disabled, minusLabel, plusLa
+ }
+ 
+ export default function GateRider({ questionData = {}, onAction }) {
+-  const { verdictsWithheld, questionTerminal } = useToolRuntimeContext();
++  const { verdictsWithheld, questionTerminal, attemptOutcome } = useToolRuntimeContext();
+   const teacherView = useTeacherView();
+   const { feedback, submit, clearFeedback } = useToolSubmission(onAction);
+   const start = startTrackOf(questionData);
+@@ -102,6 +103,7 @@ export default function GateRider({ questionData = {}, onAction }) {
    const [soundOn, setSoundOn] = useState(false);
    const soundRef = useRef(null);
    const rides = useRef(0);
@@ -49,7 +70,7 @@ index fc370626a..d0215c8dc 100644
    useEffect(() => () => soundRef.current?.close(), []);
    const play = (which) => {
      if (!soundOn) return;
-@@ -127,6 +128,29 @@ export default function GateRider({ questionData = {}, onAction }) {
+@@ -127,6 +129,55 @@ export default function GateRider({ questionData = {}, onAction }) {
      return () => clearTimeout(timer);
    }, [words, said]);
  
@@ -61,8 +82,17 @@ index fc370626a..d0215c8dc 100644
 +   * the top. While a cart is on the track those words are given a scroll margin
 +   * that reaches up to the picture's top (gateRider.css), so the browser brings
 +   * the two in together, and keeps the picture when they do not both fit.
++   *
++   * THEN IT MOVES ON. Once the cart has stopped, the page goes as far as it must
++   * to show what comes next: the closed card with its worked solution, or the
++   * offer of a hint. Once a ride, never after the student has scrolled for
++   * themselves, and the focus stays where it is.
 +   */
-+  const riding = ride !== null;
++  const next = questionTerminal === true && feedback?.isCorrect === false ? 'card' : attemptOutcome?.onShowHint ? 'hint' : null;
++  const scrolledSelf = useRef(false);
++  const arrived = ride !== null && !ride.moving && next !== null;
++  const movedOn = ride?.movedOn === true;
++  const riding = ride !== null && !movedOn;
 +  useLayoutEffect(() => {
 +    const tool = toolRef.current;
 +    if (!riding || !tool) return undefined;
@@ -75,11 +105,40 @@ index fc370626a..d0215c8dc 100644
 +    page.setAttribute('data-gate-rider-ride', '');
 +    return () => { page.removeAttribute('data-gate-rider-ride'); names.forEach((name) => page.style.removeProperty(name)); };
 +  });
++  useEffect(() => {
++    if (!riding) return undefined;
++    scrolledSelf.current = false;
++    const own = (event) => { if (event.type === 'wheel' || SCROLL_KEYS.has(event.key)) scrolledSelf.current = true; };
++    window.addEventListener('wheel', own, { passive: true });
++    window.addEventListener('keydown', own);
++    return () => { window.removeEventListener('wheel', own); window.removeEventListener('keydown', own); };
++  }, [riding, ride?.id]);
++  useEffect(() => {
++    if (arrived && !movedOn) setRide((now) => (now ? { ...now, movedOn: true } : now));
++  }, [arrived, movedOn]);
++  // After the margins above are gone, so the page stops at the words themselves.
++  useEffect(() => {
++    if (!movedOn || scrolledSelf.current) return;
++    const target = document.querySelector('[data-closed-question-card]') || toolRef.current?.querySelector('.mathmaster-tool-attempt-outcome');
++    target?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
++  }, [movedOn]);
 +
    if (gateRiderQuestionProblems(questionData).length) {
      return (
        <ToolShell title="Gate Rider" subtitle="A track shaped by a polynomial.">
-@@ -173,7 +197,7 @@ export default function GateRider({ questionData = {}, onAction }) {
+@@ -160,6 +211,11 @@ export default function GateRider({ questionData = {}, onAction }) {
+     rides.current += 1;
+     setRide({ id: rides.current, stopAt: missed < 0 ? null : gates[missed].at, moving: !reducedMotion() });
+   };
++  const skipRide = (event) => {
++    // The button goes with the ride: a focus on it goes to the first peg, not to the top of the page.
++    if (document.activeElement === event.currentTarget) toolRef.current?.querySelector('[role="spinbutton"]')?.focus({ preventScroll: true });
++    endRide();
++  };
+   const endRide = () => {
+     setRide((now) => (now ? { ...now, moving: false } : now));
+     play(ride?.stopAt === null ? 'clear' : 'stop');
+@@ -173,7 +229,7 @@ export default function GateRider({ questionData = {}, onAction }) {
    return (
      <ToolShell title="Gate Rider" subtitle="A track shaped by a polynomial. Each fact about the polynomial is a gate the track must pass." badge="Build the track" widthProfile="wide">
        <TaskCard question={questionData} task={TASK} steps={STEPS} stepsAreControls />
@@ -88,6 +147,15 @@ index fc370626a..d0215c8dc 100644
          <GateRiderPicture
            track={shown}
            gates={gates}
+@@ -245,7 +301,7 @@ export default function GateRider({ questionData = {}, onAction }) {
+             <button type="button" className="gr-submit" data-mm-enter-action="submit" data-gate-rider-submit="" disabled={locked} onClick={check}><SubmitText>Submit</SubmitText></button>
+             <button type="button" data-gate-rider-reset="" disabled={locked || untouched} onClick={() => change(copyTrack(start))}>Start over</button>
+             <button type="button" data-gate-rider-sound="" aria-pressed={soundOn} onClick={() => setSoundOn((on) => !on)}>Sound: {soundOn ? 'on' : 'off'}</button>
+-            {ride?.moving ? <button type="button" data-gate-rider-skip="" onClick={endRide}>Skip the ride</button> : null}
++            {ride?.moving ? <button type="button" data-gate-rider-skip="" onClick={skipRide}>Skip the ride</button> : null}
+           </div>
+           <p className="gr-sr" role="status" aria-live="polite" data-gate-rider-said="">{said}</p>
+           <p className="gr-note" role="alert" data-gate-rider-note="">{note}</p>
 diff --git a/src/tools/gateRider/gateRider.css b/src/tools/gateRider/gateRider.css
 index 4afb82e9b..5700c66c5 100644
 --- a/src/tools/gateRider/gateRider.css
@@ -108,20 +176,22 @@ index 4afb82e9b..5700c66c5 100644
    .mm-gate-rider { grid-template-columns: minmax(0, 1fr); }
    .mm-gate-rider .gr-controls { grid-column: 1; grid-row: auto; }
 diff --git a/tests/browser/gateRider.mjs b/tests/browser/gateRider.mjs
-index 5560709a0..af0d097a9 100644
+index 5560709a0..773e5d192 100644
 --- a/tests/browser/gateRider.mjs
 +++ b/tests/browser/gateRider.mjs
-@@ -15,6 +15,9 @@
+@@ -15,6 +15,11 @@
   *   KEYBOARD  built with Tab and arrow keys alone, and marked right
   *   MOUSE     built with the buttons, then by dragging pegs and the track; one drag is one Undo
   *   RIDE      the cart stops at the first gate missed; it can be skipped; still under reduced motion
-+ *   INVIEW    the whole picture stays between the app's bars, with the tool's
-+ *             verdict, while the cart rides and after: a right answer, a first
-+ *             miss, a miss that offers a hint, and the miss that closes the question
++ *   INVIEW    the whole picture and the tool's verdict stay between the app's
++ *             bars while the cart rides, after a right answer, a first miss, a
++ *             second and a last one. Then the page moves on to the hint offered
++ *             or the closed card; not after the student's own scroll, never
++ *             moving the focus, and in one step under reduced motion
   *   FIT       the picture and every control are between the app's bars before
   *             Submit, and the result and picture after it, in three themes
   *   THEMES    contrast of the pegs, gates and track; forced colours
-@@ -266,6 +269,46 @@ sections.push(['RIDE', async () => {
+@@ -266,6 +271,112 @@ sections.push(['RIDE', async () => {
  }
  }]);
  
@@ -134,35 +204,101 @@ index 5560709a0..af0d097a9 100644
 +  const share = (at) => (at ? Math.floor((100 * Math.max(0, Math.min(bottom, at.bottom + 1) - Math.max(top, at.top - 1))) / at.height) : 0);
 +  return { picture: Math.min(100, share(box('.gr-picture'))), verdict: Math.min(100, share(box('.gr-result > :first-child'))), platform: Math.min(100, share(box('[data-attempt-result-focus]') || box('[data-attempt-outcome="shown"]'))), at: Math.round(window.scrollY) };
 +});
++/* What the student needs next, and whether all of it is between the bars (a card taller than the room: its top). */
++const nextInView = (page, next) => page.evaluate((wanted) => {
++  const box = (name) => document.querySelector(name)?.getBoundingClientRect();
++  const top = Math.max(box('.mathmaster-assignment-unified-nav').bottom, box('.mathmaster-desktop-question-anchor')?.bottom ?? 0) - 1;
++  const bottom = box('.mathmaster-desktop-action-bar').top + 1;
++  const at = [...document.querySelectorAll(wanted.in)].find((element) => !wanted.says || element.textContent.includes(wanted.says))?.getBoundingClientRect();
++  if (wanted.onBar) return Boolean(at) && at.top >= 0 && at.bottom <= top + 1;
++  return Boolean(at) && at.top >= top && (at.bottom <= bottom || at.height > bottom - top);
++}, next);
++const focused = (page) => page.evaluate(() => { const at = document.activeElement; return at === document.body ? 'nothing' : `${at.tagName} ${at.getAttribute('aria-label') || at.textContent.trim().slice(0, 40)}`; });
++const CARD = { in: '[data-closed-question-card]' };
++const HINT = { in: '.mathmaster-tool-attempt-outcome button', says: 'Show a hint' };
 +const outcomes = [
-+  ['right', 0, 'You got it|Correct|cleared'], ['a first miss', 0, '2 tries left'], ['a miss that offers a hint', 1, 'Show a hint'], ['the miss that closes it', 2, 'last try'],
++  { name: 'right', tried: 0, words: 'Correct!', next: { in: '.mathmaster-unified-next', onBar: true }, stays: true },
++  { name: 'a first miss', tried: 0, words: '2 tries left', next: { in: '[data-gate-rider-submit]' }, stays: true },
++  { name: 'a miss that offers a hint', tried: 1, words: 'Show a hint', next: HINT },
++  { name: 'the miss that closes it', tried: 2, words: 'last try', next: CARD },
 +];
++const send = async (page, { name }, from) => {
++  await step(page, 'peg-1', 'up').click();
++  if (name === 'right') { await step(page, 'peg-3', 'down').click(); await step(page, 'peg-3', 'down').click(); }
++  if (from === 'the top of the page') await page.evaluate(() => window.scrollTo(0, 0)); else await bringUp(page);
++  await submitButton(page).click();
++};
 +const wrong = [];
-+for (const [name, tried, words] of outcomes) {
++const expect = (value, message) => { checks += 1; if (!value) wrong.push(message); };
++for (const outcome of outcomes) {
 +  for (const from of ['the top of the page', 'the tool brought up']) {
-+    const { page, close } = await open(`item=many&shell=app&tried=${tried}`);
-+    await step(page, 'peg-1', 'up').click();
-+    if (name === 'right') { await step(page, 'peg-3', 'down').click(); await step(page, 'peg-3', 'down').click(); }
-+    if (from === 'the tool brought up') await bringUp(page); else await page.evaluate(() => window.scrollTo(0, 0));
-+    await submitButton(page).click();
-+    const label = `${name}, from ${from}`;
-+    const look = [];
-+    await page.waitForTimeout(700);
-+    for (let count = 0; count < 4; count += 1) { look.push(await seen(page)); await page.waitForTimeout(500); }
-+    ok(await page.locator('[data-gate-rider-cart]').count() === 1, `${label}: there is a cart`);
-+    ok(new RegExp(words).test(await page.locator('.mathmaster-question-stage').innerText()), `${label}: the platform says so`);
++    const label = `${outcome.name}, from ${from}`;
++    const { page, close } = await open(`item=many&shell=app&tried=${outcome.tried}`);
++    await send(page, outcome, from);
++    await page.waitForTimeout(600);
++    const riding = [];
++    for (let count = 0; count < 3; count += 1) { riding.push(await seen(page)); await page.waitForTimeout(200); }
++    ok(await page.locator('[data-gate-rider-skip]').count() === 1, `${label}: the cart was still rolling at every look`);
++    const focusBefore = await focused(page);
++    ok((await page.locator('.mathmaster-question-stage').innerText()).includes(outcome.words), `${label}: the platform says so`);
 +    equal((await graded(page)).length, 1, `${label}: one try was sent`);
++    await shot(page, `inview-${outcome.name.replace(/ /g, '-')}-riding`);
 +    await settled(page);
-+    await page.waitForTimeout(400);
-+    look.push(await seen(page));
-+    if (process.env.SAY) console.log(label, JSON.stringify(look[0]), JSON.stringify(look.at(-1)));
-+    if (look.some((now) => now.picture < 100 || now.verdict < 100)) wrong.push(`${label}: ${JSON.stringify(look)}`);
-+    checks += look.length * 2;
-+    await shot(page, `inview-${name.replace(/ /g, '-')}-${from.split(' ').at(-1)}`);
++    await page.waitForTimeout(900);
++    const after = await seen(page);
++    const next = await nextInView(page, outcome.next);
++    if (process.env.SAY) console.log(`${label} | riding ${JSON.stringify(riding.at(-1))} | after ${JSON.stringify(after)} | next in view: ${next ? 'yes' : 'no'} | focus ${focusBefore} -> ${await focused(page)}`);
++    expect(riding.every((now) => now.picture === 100 && now.verdict === 100), `${label}: picture and verdict during the ride ${JSON.stringify(riding)}`);
++    if (outcome.stays) expect(after.at === riding.at(-1).at && after.picture === 100 && after.verdict === 100, `${label}: nothing moves after the ride ${JSON.stringify(after)}`);
++    if (outcome.next === CARD || outcome.next === HINT) expect(next, `${label}: what comes next is in view after the ride`);
++    expect(await focused(page) === focusBefore, `${label}: the focus stays on "${focusBefore}", not "${await focused(page)}"`);
++    await shot(page, `inview-${outcome.name.replace(/ /g, '-')}-after`);
 +    await close();
 +  }
 +}
-+equal(wrong, [], 'the whole picture and the verdict are between the bars, during the ride and after it');
++for (const outcome of outcomes.slice(2)) {
++  {
++    // Reduced motion: no ride, and the page goes straight to what comes next, in one step.
++    const { page, close } = await open(`item=many&shell=app&tried=${outcome.tried}`, { media: { reducedMotion: 'reduce' }, init: () => {
++      window.__smooth = 0;
++      const real = Element.prototype.scrollIntoView;
++      Element.prototype.scrollIntoView = function scrollIntoView(how) { if (how?.behavior === 'smooth') window.__smooth += 1; return real.call(this, how); };
++    } });
++    await send(page, outcome, 'the tool brought up');
++    await page.waitForTimeout(500);
++    expect(await nextInView(page, outcome.next), `${outcome.name}, reduced motion: what comes next is in view`);
++    expect(await page.evaluate(() => window.__smooth) === 0, `${outcome.name}, reduced motion: no smooth scroll`);
++    await close();
++  }
++  {
++    // A student who scrolls during the ride is left where they went.
++    const { page, close } = await open(`item=many&shell=app&tried=${outcome.tried}`);
++    await send(page, outcome, 'the tool brought up');
++    await page.waitForTimeout(600);
++    await page.mouse.move(683, 400);
++    await page.mouse.wheel(0, -120);
++    await page.waitForTimeout(300);
++    const { at } = await seen(page);
++    ok(await page.locator('[data-gate-rider-skip]').count() === 1, `${outcome.name}: scrolled while the cart was rolling`);
++    await settled(page);
++    await page.waitForTimeout(900);
++    expect((await seen(page)).at === at, `${outcome.name}: the student's own scroll stands`);
++    await close();
++  }
++}
++{
++  // Skip, by keyboard: the page moves on at once and the focus is still in the tool.
++  const { page, close } = await open('item=many&shell=app&tried=1');
++  await send(page, outcomes[2], 'the tool brought up');
++  await page.waitForTimeout(700);
++  await page.locator('[data-gate-rider-skip]').focus();
++  await page.keyboard.press('Space');
++  await page.waitForTimeout(900);
++  expect(await nextInView(page, HINT), 'skipped: the hint is in view');
++  expect(/Peg 1/.test(await focused(page)), `skipped: the focus is on the first peg, not "${await focused(page)}"`);
++  await close();
++}
++equal(wrong, [], 'the ride and the verdict stay in view, and then the page moves on');
 +}]);
 +
  /* ----------------------------------------------------------------------- FIT */

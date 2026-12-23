@@ -17,7 +17,7 @@ Base commit: main `44403d0d1fe9c7bdb7b7d87ab6cc6a39e4b5615e`. Switch: `GATE_RIDE
 | `GATE-RIDER-3-TOOL.patch` | GATE-RIDER-2-GRADING | The tool, its registration, authoring, Pre-Flight, Full Assignment Audit, View Student Work, the browser check | `adb5edd9a6f96810bfe56b095434b6f76d4ef845` | `b228a338dfc1cf09279ec83c3c9d148555d693cb57d93cb3b38e326e6e3ba1a5` |
 | `GATE-RIDER-4-CI.patch` | GATE-RIDER-3-TOOL | **Integrator's files:** `student-runtime-browser-gates.yml`, `scripts/lib/ciAreas.mjs` | `39522f28102dfe506097058bf6916b55270ee556` | `1f15029647a85e57b9df092d4693ac60f018313eb449c25fa5f5a42291cb3a4e` |
 | `GATE-RIDER-5-TIMING-TEST.patch` | GATE-RIDER-4-CI, then EXIT-TICKET-TIMING-ENDS (`864c9a38…04d0`) | One test. **Red without EXIT-TICKET-TIMING-ENDS**, so it lands after it | `347c8f39b41c9dd2d88a1fa5f7b29de095fc1077` | `0c9ffe5cd09d7a00884e4078015cade3eaa2db130715d8c5c25569b7964e43bb` |
-| `GATE-RIDER-6-RIDE-IN-VIEW.patch` | main `761c10b81bf7` + patches 1 to 4 | The picture stays on screen when the verdict comes; its browser check. Needs only patch 3 under it, and goes before or after 4 and 5 | `b609079de764082fa5ef4da19ad4c5391ff1440a` | `d13c723bf5baffa77798620b91358426f48bdc82fdd8a4f150b56571f9145c89` |
+| `GATE-RIDER-6-RIDE-IN-VIEW.patch` | main `761c10b81bf7` + patches 1 to 4 | The picture stays on screen while the cart rides, and then the page moves on to what comes next; its browser check. Needs only patch 3 under it, and goes before or after 4 and 5 | `302d5e4adef4cc1c7f5f214918b8214085a7bd0b` | `1aa5d169e1feaa7d0701497e65c9b67bb29df16bc5d1f45406f071406f5f628c` |
 | `GATE-RIDER-4-CI-on-e9327740c.patch` | main `e9327740c` + patches 1 to 3 | Patch 4 for that main | `dc3496781ce220cce9652546f78cfed5e71bbc3e` | `c3f3843aaf67f9aa330baaef52a2bc04929044fd212d543495a345cd50c612f0` |
 
 Trees after each, on the two later mains. The switch ledger exits 0 at every step on `e9327740c`, and for patches 1 to 4 and 6 on `761c10b81bf7`.
@@ -28,26 +28,29 @@ Trees after each, on the two later mains. The switch ledger exits 0 at every ste
 | 2 | `57da3cef929165e6a1ae4a32ed2a91cc872006d0` | `8d42696a2a1cb09ace66dc2fea76ad71d5a5762d` |
 | 3 | `135dec85fc4777418ff4e4ebf705c8f2e8240117` | `c6b30531236aae18124d62c913a65e71b09e73a3` |
 | 4 (on `e9327740c`, the new cut) | `278bc9b079c444d0d3bd17f6a7cf4c2793297335` | `dc3496781ce220cce9652546f78cfed5e71bbc3e` |
-| 6 | `b609079de764082fa5ef4da19ad4c5391ff1440a` | `1a1f3a63ee76b537125ffa0511d6b792f5d8232e` |
-| EXIT-TICKET-TIMING-ENDS | `81cd242d35a9636e51ebfce4d975161f0eae67e4` | `c22aee4db13fd4823a2a405a6c7fb511bcda0cb5` |
-| 5 | `76e9c031e00e0e2219804c62cf07d658df30f6fe` | `1a33e48023e8e98041ee61e8ac9539f8ccc8ce26` |
+| 6 | `302d5e4adef4cc1c7f5f214918b8214085a7bd0b` | `3cd11b92000bbdfcca464ed082793254ac18837c` |
+| EXIT-TICKET-TIMING-ENDS | `90c63b872a2d695c39454a07c57d8594e0bde430` | `f0ddbd3e6ff0a3608f5d31d7ff1b84c2ec886bcf` |
+| 5 | `be0150bf31e5fc006a0b3f3dfa91648e1d0cacc5` | `faa72d9968ef7d36f1c8fc63120b2e086a554efe` |
 
 On `761c10b81bf7`, taking 5 before 6 ends on the same tree.
 
-## Patch 6: the ride stays in view
+## Patch 6: the ride stays in view, and then the page moves on
 
-After Submit the page scrolls to the words of the verdict, and at 1366 by 768 that took the top of the picture under the app's bars. Measured on the test page with a copy of the lesson's bars (`gateRider.html?shell=app`), the same from the top of the page and with the tool scrolled up to work on it:
+The first cut of this patch, `d13c723b…`, was replaced before any audit. Do not take it.
 
-| Outcome | Picture in view before | Now | The tool's own verdict, now | The platform's words, now |
-| --- | --- | --- | --- | --- |
-| Right | 95% | 100% | 100% | 92% |
-| First miss | 100% | 100% | 100% | 100% |
-| Second miss, which offers a hint | 71% | 100% | 100% | 66%: "You have 1 try left" shows, the "Show a hint" button is below the edge; Hint is also on the bar at the bottom |
-| The miss that closes the question | 87% | 100% | 100% | 0%: the closed card is just below the edge |
+After Submit the page scrolls to the words of the verdict, and at 1366 by 768 that took the top of the picture under the app's bars. Now the picture and the tool's own verdict stay in view while the cart rides. When it stops, the page goes as far as it must to show what comes next (the lanes lead's ruling, 23 December, 04:43 UTC). Measured on the test page with a copy of the lesson's bars (`gateRider.html?shell=app`), the same from the top of the page and with the tool scrolled up to work on it:
 
-These are measured during the ride and after it. The picture, the verdict and the platform's words do not all fit, and this patch gives the picture the room. **The cost is the last row:** the student sees "The cart stopped" and why, but must scroll down for the closed card and the worked solution, which the page used to scroll to. If that is not wanted, the page can move on to the card once the ride ends; that is a small change to the same file.
+| Outcome | Picture during the ride, before this patch | Picture during the ride, now | The tool's verdict during the ride | The platform's words during the ride, then after it | What comes next, and is it in view after the ride |
+| --- | --- | --- | --- | --- | --- |
+| Right | 95% | 100% | 100% | 92%, 92% | Next, on the lesson's bar: yes. Nothing moves; the picture stays at 100% |
+| First miss | 100% | 100% | 100% | 100%, 100% | Submit, for another try: yes. Nothing moves; the picture stays at 100% |
+| Second miss, which offers a hint | 71% | 100% | 100% | 66%, 100% | "Show a hint": yes. The picture is then at 71% |
+| The miss that closes the question | 87% | 100% | 100% | 0%, 100% | The whole closed card, with its worked solution panel: yes. The picture is then off screen |
 
-The change is in the tool's own two files. Nothing of the platform's is edited, and nothing scrolls by itself that did not before.
+- **Reduced motion:** no ride plays, so the page goes to what comes next at once, in one step, with no smooth scroll.
+- **The focus does not move** when the page does. After the closing miss the platform itself puts it on the closed card, as it did before. "Skip the ride" goes away when it is used; a keyboard user's focus used to be lost with it and now goes to the first peg.
+- **A student who scrolls during the ride**, by wheel or by keys, is left where they went. Dragging the scroll bar is not noticed.
+- The change is in the tool's own two files. Nothing of the platform's is edited.
 
 ## Exit Tickets, Quizzes and Tests (the owner, Q257)
 
@@ -88,10 +91,10 @@ The check reads titles only to catch a section that was mistyped or named as a t
 
 **With patch 6** (23 December):
 
-- Browser check: 10 sections, 941 checks, on `761c10b81bf7` with patches 1 to 4 and 6, and again on `e9327740c` with everything. No request left the machine. The new section, INVIEW, is red without the change (6 of its 8 cases).
+- Browser check on `e9327740c` with everything: 10 sections, 900 checks, all pass. No request left the machine. (Fewer than the 941 of the first cut, because its repeated looks at the page are now counted once.) The new section, INVIEW, was shown red by six mutations: no scroll margin, moving on too early, never moving on, moving after the student's own scroll, smooth scrolling under reduced motion, and the focus lost by "Skip the ride".
 - The test page now moves the question's record on after each try, as the app does; before, a third miss did not close the question there.
-- Off build: byte for byte main's on both mains (784 files), patches 1 to 4 and 6. First load by content, switch on: +10 sign-in, +198 student, +207 teacher on both; patch 6 adds nothing measurable to it.
-- On `e9327740c` with all six and EXIT-TICKET-TIMING-ENDS: this tool's tests, the timing tests, the forced-colours test and the CI plan tests, 186 of 186. The full platform suite, once, on main `e9327740c` with all six patches and EXIT-TICKET-TIMING-ENDS: 22,216 tests, 22,214 pass, 0 fail, 2 skipped.
+- Off build on `e9327740c`, patches 1 to 4 and 6: byte for byte main's (784 files). First load by content, switch on: +10 sign-in, +198 student, +207 teacher; patch 6 adds nothing measurable to it.
+- On `e9327740c` with all six and EXIT-TICKET-TIMING-ENDS: this tool's tests, the timing tests, the forced-colours test and the CI plan tests, 186 of 186. The full platform suite on that stack is running; no result yet.
 - Lint, the writing check and the theme-colour audit pass.
 - Not run again for patch 6, which touches no server file: the emulator tests, the functions manifest.
 

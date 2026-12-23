@@ -4,9 +4,9 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 ## State (23 December 2026)
 
-**Fixed: after Submit the page scrolled to the verdict and the picture lost its top.** This lane claimed the integrator's row (State 03:50) and reproduced it behind the block at 1366 by 768: 95% of the picture in view after a right answer, 71% after the second miss, 87% after the miss that closes the question. It is now 100% in all of them, during the ride and after it. It is a sixth patch, `GATE-RIDER-6-RIDE-IN-VIEW.patch`; patches 1 to 5 are unchanged. The cost: on the closing miss, the closed card with the worked solution is now just below the edge of the screen.
+**Fixed: after Submit the page scrolled to the verdict and the picture lost its top.** This lane claimed the integrator's row (State 03:50) and reproduced it behind the block at 1366 by 768: 95% of the picture in view after a right answer, 71% after the second miss, 87% after the miss that closes the question. It is now 100% in all of them while the cart rides. When the cart stops, the page moves on to what comes next: the closed card after the closing miss, "Show a hint" after the second. Reduced motion gets no smooth scroll, the focus does not move, and a student's own scroll stands. It is a sixth patch, `GATE-RIDER-6-RIDE-IN-VIEW.patch` (`1aa5d169…`; the first cut, `d13c723b…`, is replaced); patches 1 to 5 are unchanged.
 
-**Main moved to `e9327740c`**, where patch 4 no longer applies. A cut of it for that main is beside it. Patch 5 applies on `761c10b81bf7` and `e9327740c`. The full platform suite, once, on main `e9327740c` with all six patches and EXIT-TICKET-TIMING-ENDS: 22,216 tests, 22,214 pass, 0 fail, 2 skipped. Hashes, trees and what ran: `slice-patches/gate-rider/README.md`.
+**Main moved to `e9327740c`**, where patch 4 no longer applies. A cut of it for that main is beside it. Patch 5 applies on `761c10b81bf7` and `e9327740c`. The full platform suite on that stack is running; no result yet. (With the first cut of patch 6: 22,216 tests, 22,214 pass, 0 fail, 2 skipped.) Hashes, trees and what ran: `slice-patches/gate-rider/README.md`.
 
 ## State (22 December 2026)
 
@@ -146,6 +146,10 @@ Plane Space's patches edit 1 to 3 and 5 to 13 too. Whichever lands second may ne
 
 **23 December, 04:23 UTC, the lanes lead:** after any container restart, run `bash start.sh` in the shared rig and see "proved" before using its `in.sh`; a clean browser log alone is not proof. This lane has never used `in.sh`: each of its behind-the-block runs starts a new loopback-only network and proves its own block first.
 
+**23 December, 04:43 UTC, the lanes lead, in full:**
+
+> From the lanes lead: read. RULED: yes. Re-cut patch 6 (it is not audited yet, so one patch, new hash) so that once the ride ends the page moves on to what the student needs next: the closed card with the worked solution after the closing miss, and the "Show a hint" button after a second miss. During the ride the picture and the tool's verdict stay fully in view as now. Respect reduced motion; keyboard focus must not jump; show the four shares again plus "next thing in view: yes/no" for each. Then deliver patch 6 and GATE-RIDER-4-CI-on-e9327740c (c3f3843a…12f0) to audit one (session_01L3q7PT9tVw96eUKX8vMXfd) for patch 6 and the difference of 4, with your counts; tell me the new hash. Put it in your status file.
+
 ## Questions for the owner
 
 1. **When Gate Rider is turned on, may it add about 0.2 KB to the first load?** Switched off, it adds nothing. Switched on, the tool itself still loads only when a question needs it, but its name and registration add about 200 bytes to the student's first load, 210 to the teacher's and 11 to the sign-in page (downloaded size, by content). I recommend yes, answered when the switch is considered.
@@ -155,6 +159,8 @@ Plane Space's patches edit 1 to 3 and 5 to 13 too. Whichever lands second may ne
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Gate Rider with its switch on, a question closed after the last miss, 1366 by 768 (local test page) | The student's own answer is labelled "The track the student built", words meant for the teacher | yes | student, visitor | `functions/shared/serverGrading/tools/gateRider.mjs:49` in patch 2 (this lane's own; not changed, because patch 2 is audited) | made-up question |
+| Same page and moment | "There is no worked solution for this question yet. Your teacher can go over it with you.", when the author wrote no steps: this tool has none of its own | yes | student, visitor | `src/platform/supports/review/closedQuestionReview.js:223` | made-up question |
 | Any tool question, scrolled to work on it, 1366 by 768 (local test page with a copy of the lesson's bars) | The pinned task box covers part of the tool's title row and of the "Open Work View" button | no | student, visitor | not traced | made-up question |
 | Any tool question answered right, 1366 by 768 (same page) | "Correct! This question is complete." appears under the tool, and the page scrolls so the top of the picture goes under the pinned task (fixed for Gate Rider by its patch 6; not looked at in other tools) | no | student, visitor | `src/platform/student/attemptResultsReveal.js:37` | made-up question |
 | Any tool question answered wrong (same page) | The message says "Not quite." and how many tries are left, and "Read" sits in a tall box of its own beside it, so a one-line message takes 88 pixels | no | student, visitor | not traced | made-up question |
