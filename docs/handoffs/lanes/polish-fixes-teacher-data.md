@@ -2,6 +2,34 @@
 
 Newest first.
 
+## 2026-12-23, 12:55 UTC: 17 of the first 33 browser jobs pass, one fails on this container only; main moved to `480698680`
+
+**Browser jobs so far.** With the patches: tree `ecfa0ee6b670` (the 18 fixes and the wording patches) on main `c9734b4b6bbe`, run here with the shared runner. Main alone: main's own CI run 51305968648 on that same commit, finished 12:51 UTC, 101 jobs pass and 3 nightly ones skipped. Main alone was not run here.
+
+| Job | Main alone (CI) | With the patches (here) |
+| --- | --- | --- |
+| `browser-accessibility-ratchet` | 0 | 0 |
+| `browser-accessibility-contrast-and-targets` | 0 | 0 |
+| `browser-accessibility-contrast-dark` | 0 | 0 |
+| `browser-accessibility-keyboard-and-names` | 0 | 0 |
+| `browser-teacher-large-text 1/3, 2/3, 3/3` | 0 | 0 |
+| `browser-teacher-a11y-sweep 1/3, 2/3, 3/3` | 0 | 0 |
+| `browser-focus-not-obscured` | 0 | 0 |
+| `browser-accessibility-math-tools-lab` | 0 | 0 |
+| `browser-accessibility-math-tools-lab-contrast` | 0 | 0 |
+| `browser-accessibility-math-tools-lab-contrast-dark` | 0 | 0 |
+| `browser-accessibility-new-teacher-view` | 0 | 0 |
+| `pass3-test-cycle-lifecycle` | 0 | 0 |
+| `pass3-test-cycle-rich-tools` | 0 | 0 |
+| `pass3-student-screens-2` | 0 | 0 |
+| `pass3-secure-screens` | 0 | **1** |
+
+- **`pass3-secure-screens`:** one step of the job is red, "Moving through a secure test", with two failures: `backtrackJourney` at Chromebook and phone size, `Browser.setWindowBounds: To resize minimized/maximized/fullscreen window, restore it to normal state first.` It is the row in the shared `KNOWN-LOCAL-RESULTS.md`, word for word: this container's browser refuses the resize, on main too. The other steps of the job ran and passed. **What `backtrackJourney` checks after the resize has not been seen with these patches;** only CI can run it.
+- **The keyboard, large text and sweep jobs** that were red on the old landing set are green here.
+- **Still to run:** the other 15 of the 33, then the first-load comparison, patch J's emulator suites, the checks on the newer main, and the rest of the 80.
+
+**Main moved to `480698680`** (#943 and #902, 21 files: rules, the secure-test hold, their tests and ledger files). No patch here touches any of those files, and both joined trees merge with it cleanly. No re-cut, no new sha256. Nothing has been run on `480698680`, the ledger check included.
+
 ## 2026-12-23, 11:40 UTC: main moved again, to `5e709c6d28ac`; every patch still applies
 
 - **Ruling, lanes lead, 11:36 UTC:** "MAIN MOVED AGAIN: it is 5e709c6d28ac (#940, merged 11:21 UTC). Only four files differ from c9734b4b6bbe: functionOperationsMath.mjs, its switch-ledger file, one note and one new tools test. RULING: do not restart a run that is in progress on c9734b4b6bbe. Finish it and label every result with that base. When it ends (or now, if you are idle): re-apply your patches on 5e709c6d28ac, record the new final tree, and run there the tools tests, CI's plain checks, tests/platform/switchLedger.test.mjs, and anything of yours that functionOperationsMath.mjs touches. If a patch no longer applies, re-cut it and send the new sha256 to your audit. Main's own CI run on 5e709c6d28ac is 51319766208, pending at 11:34; the run on c9734b4b6bbe had not finished: cite neither as green. Write this base change in your status file."
