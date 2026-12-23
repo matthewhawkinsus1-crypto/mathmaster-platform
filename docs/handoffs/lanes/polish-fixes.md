@@ -1,7 +1,7 @@
 # Polish fixes
 
 - **State (2026-12-23, 11:20 UTC):** the owner said yes to polish groups 1 to 5 and 7 to 9. The landing set for them, `slice-patches/landing/`, is **not to be landed as it is**: it is cut again after pull requests #901, #925, #926, #928 and finding 57, and one patch in file 04 fails the large-text walk. Audit eight takes batches three and four, second cuts included. Batches five to nine, twenty-three patches, are audited; seven to nine, and batches ten and eleven, twelve patches, are audited too. All passed their full run and wait for the shared walks. Audit nine takes five of batch twelve, and has a second cut of the sixth.
-- **Landing files for batches five to twelve:** `slice-patches/landing-five-to-twelve/`, on main `c9734b4b6bbe`, for when the owner says yes.
+- **Landing files for batches five to twelve:** `slice-patches/landing-five-to-twelve/`, third cut, on main `0d0883f236ff`, for when the owner says yes.
 - **Where:** `slice-patches/README.md` has each patch, its picture, its numbers and its checks.
 - **Before a batch goes to the lead:** the full test run, and the shared walks (forced colors, accessibility, large text) on everything together.
 - **Next:** rows no other lane holds, checked first against `docs/handoffs/lanes/polish-from-lanes-lead.md` on `claude/lanes-lead`.
@@ -56,7 +56,7 @@
 | List 1, 10 | INTEGRITY-BOX-AFTER-WORK | With audit eight. The owner said yes to the move (Q240) |
 | 398 | UPGRADE-SAYS-IT-ONCE, UPGRADE-NAMES-THE-QUESTION | Batches five and six: audited, TAKE; full run and walks clean |
 | 399 | NOTICES-ABOVE-THE-BUTTONS | Batch five: audited, TAKE; waits for the owner |
-| 115 | PUBLISHED-COMES-FIRST | Batch five: audited, TAKE; waits for the owner |
+| 115 | PUBLISHED-COMES-FIRST | Batch five: audited, TAKE; waits for the owner. Meets ROW-194 of the student view screens lane: whichever lands second needs a join |
 | 338 | MATRIX-TOO-FEW | Batch five: audited, TAKE; waits for the owner |
 | 57 | HOME-BEFORE-FIRST-CLASS | Batch five: audited, TAKE; waits for the owner. The words of the "Administration" steps are another lane's |
 | 389 | TOOLS-LIST-STAYS-PUT | Batch five: audited, TAKE; waits for the owner |
@@ -116,11 +116,12 @@
 | 378 | CONDUCT-FORM-WORDS, GRADE-EXPORT-WORDS | Batch sixteen: the owner's words (Q292, Q293); with audit eleven |
 | 254 | TEKS-AND-TEST-BUTTONS | Batch fifteen: with audit eleven |
 | 252 | TOOL-BENCH-TITLE | Batch fifteen: with audit eleven |
-| 127 | TIMERS-NAME-THEIR-LESSONS | Batch fifteen: with audit eleven |
+| 127, 390 | TIMERS-NAME-THEIR-LESSONS | Batch fifteen: with audit eleven |
 | 248 | LOWEST-DOLS-BELOW-FULL | Batch fifteen: with audit eleven. Two sentences for the owner |
 | 83 | COUNTDOWN-IN-ITS-BOX | Batch fifteen: with audit eleven |
 | 244 | OFFLINE-WORDS-CLEAR-OF-BUTTONS | Batch fifteen: with audit eleven |
 | 177 | none | Not mine: polish top twenty holds part of it, and the rest needs words from the owner |
+| 116, 124, 290, 490, 511 | none yet | Batch seventeen: claimed 23 December, one patch each |
 | 371 | | For the owner, below |
 
 ### Landing order in the gradebook
