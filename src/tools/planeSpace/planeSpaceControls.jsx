@@ -1,4 +1,5 @@
 import React from 'react';
+import FocusSafeButton from '../../components/common/FocusSafeButton.jsx';
 import {
   BUILD_LIMITS,
   PLANE_NAMES,
@@ -52,9 +53,9 @@ export const BuildControls = ({ plane, letter, disabled, onStep }) => (
         return (
           <div className="ps-stepper" key={name} data-plane-space-stepper={column === 3 ? 'd' : PLANE_VARIABLES[column]}>
             <span className="ps-name" aria-hidden="true">{name}</span>
-            <button type="button" data-step="down" aria-label={`${spoken}: 1 less. It is ${plane[column]}.`} disabled={!nudgedPlane(plane, column, -1)} onClick={() => onStep(column, -1)}>{MINUS}</button>
+            <FocusSafeButton data-step="down" aria-label={`${spoken}: 1 less. It is ${plane[column]}.`} enabled={Boolean(nudgedPlane(plane, column, -1))} onClick={() => onStep(column, -1)}>{MINUS}</FocusSafeButton>
             <output aria-hidden="true">{shownNumber(plane[column])}</output>
-            <button type="button" data-step="up" aria-label={`${spoken}: 1 more. It is ${plane[column]}.`} disabled={!nudgedPlane(plane, column, 1)} onClick={() => onStep(column, 1)}>+</button>
+            <FocusSafeButton data-step="up" aria-label={`${spoken}: 1 more. It is ${plane[column]}.`} enabled={Boolean(nudgedPlane(plane, column, 1))} onClick={() => onStep(column, 1)}>+</FocusSafeButton>
           </div>
         );
       })}
@@ -88,10 +89,10 @@ export const TurnControls = ({ rows, target, partner, dial, preview, disabled, o
           <button key={PLANE_NAMES[index]} type="button" data-plane-space-partner={PLANE_NAMES[index]} aria-pressed={index === partner} aria-label={`Add plane ${PLANE_NAMES[index]}`} onClick={() => onPartner(index)}>{PLANE_NAMES[index]}</button>
         ))}
         <span className="ps-label" aria-hidden="true">times</span>
-        <button type="button" data-plane-space-dial="down" aria-label={`Multiple of plane ${PLANE_NAMES[partner]}: 1 less. It is ${dial}.`} disabled={dial <= -TURN_LIMITS.multiplier} onClick={() => onDial(dial - 1)}>{MINUS}</button>
+        <FocusSafeButton data-plane-space-dial="down" aria-label={`Multiple of plane ${PLANE_NAMES[partner]}: 1 less. It is ${dial}.`} enabled={dial > -TURN_LIMITS.multiplier} onClick={() => onDial(dial - 1)}>{MINUS}</FocusSafeButton>
         <output data-plane-space-dial-value="" aria-hidden="true">{shownNumber(dial)}</output>
-        <button type="button" data-plane-space-dial="up" aria-label={`Multiple of plane ${PLANE_NAMES[partner]}: 1 more. It is ${dial}.`} disabled={dial >= TURN_LIMITS.multiplier} onClick={() => onDial(dial + 1)}>+</button>
-        <button type="button" className="ps-do" data-plane-space-lock="" disabled={dial === 0 || !preview} onClick={onLockIn}>Do this move</button>
+        <FocusSafeButton data-plane-space-dial="up" aria-label={`Multiple of plane ${PLANE_NAMES[partner]}: 1 more. It is ${dial}.`} enabled={dial < TURN_LIMITS.multiplier} onClick={() => onDial(dial + 1)}>+</FocusSafeButton>
+        <FocusSafeButton className="ps-do" data-plane-space-lock="" enabled={dial !== 0 && Boolean(preview)} onClick={onLockIn}>Do this move</FocusSafeButton>
       </div>
       <p className="ps-note" data-plane-space-preview="" aria-live="polite">
         {dial === 0
@@ -105,9 +106,9 @@ export const TurnControls = ({ rows, target, partner, dial, preview, disabled, o
         <button type="button" data-plane-space-scale="-1" aria-label={`Multiply plane ${letter} by negative 1`} onClick={() => onRename({ type: 'scale', target, k: -1 })}>× ({MINUS}1)</button>
         <button type="button" data-plane-space-scale="2" aria-label={`Multiply plane ${letter} by 2`} onClick={() => onRename({ type: 'scale', target, k: 2 })}>× 2</button>
         <button type="button" data-plane-space-scale="3" aria-label={`Multiply plane ${letter} by 3`} onClick={() => onRename({ type: 'scale', target, k: 3 })}>× 3</button>
-        <button type="button" data-plane-space-divide="" aria-label={Math.abs(tidy) === 1 ? `Plane ${letter} has no common factor to divide by` : `Divide plane ${letter} by ${tidy}`} disabled={Math.abs(tidy) === 1} onClick={() => onRename({ type: 'divide', target, k: tidy })}>
+        <FocusSafeButton data-plane-space-divide="" aria-label={Math.abs(tidy) === 1 ? `Plane ${letter} has no common factor to divide by` : `Divide plane ${letter} by ${tidy}`} enabled={Math.abs(tidy) !== 1} onClick={() => onRename({ type: 'divide', target, k: tidy })}>
           {Math.abs(tidy) === 1 ? '÷' : `÷ ${tidy < 0 ? `(${shownNumber(tidy)})` : tidy}`}
-        </button>
+        </FocusSafeButton>
         <span className="ps-label" aria-hidden="true">(the plane stays put)</span>
       </div>
     </fieldset>

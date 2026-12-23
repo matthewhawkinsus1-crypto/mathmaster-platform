@@ -4,6 +4,7 @@
 // Driven by tests/browser/planeSpace.mjs.
 //
 //   ?item=onePoint|throughPoint|noSolutionNoParallel|sharedLine|turn   which item (default onePoint)
+//   ?next=1   the question has a next one, as in an assignment: the app's own Next button is drawn when it closes
 //   ?lesson=<questionId>   that question of the real lesson "3×3 Systems: Planes & Elimination"
 //                     (docs/assignments), imported the way a teacher's paste is, with its own role
 //   ?role=<role>      the activity role (default practice)
@@ -69,9 +70,10 @@ const engine = (
     assignmentId="assignment-plane-space"
     assignmentCalculatorMode={null}
     executionScope={params.get('view') === 'teacher' ? 'teacherPreview' : 'student'}
+    onNextQuestion={params.get('next') ? () => { window.__mmNext = (window.__mmNext || 0) + 1; } : null}
     studentProfile={{}}
-    onGrade={async (isCorrect, details, parts, supportUsage) => {
-      window.__mmGraded.push({ isCorrect, details: JSON.parse(JSON.stringify(details ?? null)), parts: JSON.parse(JSON.stringify(parts ?? null)), supportUsage: JSON.parse(JSON.stringify(supportUsage ?? null)) });
+    onGrade={async (isCorrect, details, parts, supportUsage, responseKey, facts) => {
+      window.__mmGraded.push({ isCorrect, details: JSON.parse(JSON.stringify(details ?? null)), parts: JSON.parse(JSON.stringify(parts ?? null)), supportUsage: JSON.parse(JSON.stringify(supportUsage ?? null)), responseKey: responseKey ?? null, toolResponse: JSON.parse(JSON.stringify(facts?.toolResponse ?? null)) });
       return { isCorrect, status: isCorrect ? 'correct' : 'attempted', attemptCount: 1, remainingAttempts: 2 };
     }}
   />

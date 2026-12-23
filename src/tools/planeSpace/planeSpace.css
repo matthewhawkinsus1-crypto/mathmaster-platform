@@ -103,7 +103,7 @@
   font-weight: 700;
   cursor: pointer;
 }
-.mm-plane-space button:disabled { opacity: 0.45; cursor: not-allowed; }
+.mm-plane-space button:disabled, .mm-plane-space button[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
 .mm-plane-space button:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
 .mm-plane-space .ps-planes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 0 8px; }
 .mm-plane-space .ps-plane {

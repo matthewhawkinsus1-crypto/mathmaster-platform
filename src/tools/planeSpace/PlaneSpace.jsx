@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ToolShell, { ResultPill, TaskCard } from '../shared/ToolShell';
 import usePersistentToolState from '../shared/usePersistentToolState.js';
+import FocusSafeButton from '../../components/common/FocusSafeButton.jsx';
 import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
 import useToolSubmission from '../shared/useToolSubmission';
 import useReportToolWork from '../shared/useReportToolWork.js';
@@ -217,6 +218,7 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
         className="mm-plane-space"
         data-plane-space-mode={mode}
         data-plane-space-meeting={meeting.all}
+        data-plane-space-dot={String(showMeetingPoint)}
         data-plane-space-planes={JSON.stringify(shown)}
         data-plane-space-moves={turning ? moves.length : undefined}
       >
@@ -268,7 +270,7 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
           {turning ? <MoveLog moves={moves} /> : null}
           <div className="ps-row">
             <button type="button" className="ps-submit" data-mm-enter-action="submit" data-plane-space-submit="" disabled={locked} onClick={check}><SubmitText>Submit</SubmitText></button>
-            <button type="button" data-plane-space-reset="" disabled={locked || untouched} onClick={startOver}>Start over</button>
+            <FocusSafeButton data-plane-space-reset="" enabled={!locked && !untouched} onClick={startOver}>Start over</FocusSafeButton>
             <button type="button" data-plane-space-sound="" aria-pressed={soundOn} style={{ marginLeft: 'auto' }} onClick={() => setSoundOn((on) => !on)}>Sound: {soundOn ? 'on' : 'off'}</button>
           </div>
           <p className="ps-note" role="alert" data-plane-space-note="">{note}</p>
