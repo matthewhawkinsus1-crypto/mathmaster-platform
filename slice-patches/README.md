@@ -58,7 +58,7 @@ Apply these in this order on `main` `5e709c6d2`. The trees from PR-2 on are the 
 | `PR-5-TEST-PREP.patch` | 2-EXAM and 3-TO-5-EXAM, which have to land together | `3da5c2792` | `c5de64208` | `3b344eb0a0f760a8d8ff0f99037fe16900176247f6a1b1b6d9298bfd5b97eee0` |
 | `PR-6-TOOLS.patch` | 6-OWN-POINT, 7-AXIS-STEPS, 8-ROW-ORDER, 14-TOOL-TESTS and 15-MARKED-POINT, without the hint patches | `7c6ebf884` | `4f63d0ec3` | `a7454dce8fd116f21a9babc0ffbc8bc6d13f1a525cf686811d3ced321b10e3a8` |
 | `PR-7-HINTS.patch` | 9-HINTS-ALGEBRA, 10-HINTS-ACT-TSIA2, 11-HINTS-SAT-1 to 5 and 16-HINT-WORDS | `c46da1f7d` | `37914fcad` | `63d197397cf1cbc27267923ff4ee3703034fb8dbd2b386a79b9e1b9968db462c` |
-| `PR-8-NUMBERS-AND-BOXES.patch` | 12-NUMBERS and 13-EMPTY-BOXES | `c0c355dff` | `e33dc0bee` | `542569f43db16d14a88a428ce78932b442803b4ad988d8471462f57c5d3f80cc` |
+| `PR-8-NUMBERS-AND-BOXES.patch` | 12-NUMBERS and 13-EMPTY-BOXES | `71db33a77` | `84964d12a` | `9e3157ab3827439ff37d7935d64ca324dbed21ed01e51441e891f3cf3aed2496` |
 
 **PR-3 was cut again.** Its first cut, `c35b4dc3fc75`, must not land. In the Absolute Value Transformations Bridge lesson, practice question 8 gives each student their own numbers, but the worked answer was written for one set. It was wrong for 33 of 40 students. Audit two found it. PR-7 was cut again too, for line positions only; PR-4, 5, 6 and 8 are the same files. `CONTENT-FIXES-4-EXPLANATIONS` in the first list still has the fault: land PR-3, not that file.
 
@@ -74,6 +74,22 @@ Apply these in this order on `main` `5e709c6d2`. The trees from PR-2 on are the 
 - The ledger exits 0 for each file on the one before it.
 
 The browser suites were not run here. They run in each pull request's own checks.
+
+## Files 3 to 7 as commits on pull request 959
+
+`PR-1` merged on 23 December. `PR-2` is pull request 959 (`17e621a3c`, tree `c2f467374`). Apply these on it in order, one commit each. The switch ledger exits 0 against `main` (`c31cb695c`) after every one.
+
+| File | Tree after it | sha256 |
+|---|---|---|
+| `PR-959-THEN-3-WORDING-AND-EXPLANATIONS.patch` | `d3d052e90` | `9af385e32a88fa605008e2d5aaee41a7c237fc5d68e953c6b57507895ff183a8` |
+| `PR-959-THEN-4-TAGS.patch` | `6322f9325` | `bf9d14084ba56eae2e33fdf99cdee1571daf3d6232b5ce34949b97933ee56160` |
+| `PR-959-THEN-5-TEST-PREP.patch` | `e1caecfa6` | `3b344eb0a0f760a8d8ff0f99037fe16900176247f6a1b1b6d9298bfd5b97eee0` |
+| `PR-959-THEN-6-TOOLS.patch` | `4d3e71415` | `a7454dce8fd116f21a9babc0ffbc8bc6d13f1a525cf686811d3ced321b10e3a8` |
+| `PR-959-THEN-7-HINTS.patch` | `813f89e25` | `52834b51fa937e6d1d20673ae14cbfc028c868e2a471ce019e87834650d28da0` |
+
+Against the files `PR-3` to `PR-7`, only ledger records differ. No other line does. Files 5 and 6 are the same bytes. Where two files edit one spot, `main` sees one change, and it has one record that says so.
+
+`PR-8-NUMBERS-AND-BOXES.patch` is now `9e3157ab3827439ff37d7935d64ca324dbed21ed01e51441e891f3cf3aed2496`, to land after 959 and 954. Again only ledger records differ from the cut audit ten took (`542569f43db1`). On both of them (tree `bb64e74b7`) its tree is `84964d12a`. A full run on that tree is going.
 
 ## For the tool-sample lane
 

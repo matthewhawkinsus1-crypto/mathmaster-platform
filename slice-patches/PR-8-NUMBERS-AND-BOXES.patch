@@ -1,17 +1,16 @@
 diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
-index de2a81ae2..a2ac5d712 100644
+index 265c2aca2..e66daa4e3 100644
 --- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
 +++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
-@@ -22,7 +22,7 @@
+@@ -23,6 +23,7 @@
  {"key":"0a540275e464190f","at":"+3301","box":"d","what":"mm_A_2E_v2_error-copies-intercept: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"0ab6f688d8e82009","at":"+17297,3","box":"d","what":"mm_A_7B_v2_missing-root-from-sum: the same equation named f(x) or y is right too."},
  {"key":"0be55b5055dabd52","at":"+8260","box":"d","what":"mm_A_3D_v2_graph-solid-below: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
--{"key":"0c73cac4b46d8121","at":"+9027","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
 +{"key":"0c73cac4b46d8121","at":"+12659","box":"d","what":"a fix from the content review. No grader changes."},
- {"key":"0c73cac4b46d8121#2","at":"+9827","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
  {"key":"0cb1d63b199d395e","at":"+22914","box":"d","what":"mm_A_10A_v2_reverse-missing-polynomial: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"0d4a252a0ebcf045","at":"+9207","box":"d","what":"mm_A_3F_v2_workspace-solve: a fix from the content review: explanations that solve the question. No grader changes."},
-@@ -54,7 +54,7 @@
+ {"key":"0d6b8a98ea8e2cdb","at":"+13823","box":"d","what":"mm_A_5C_v2_substitution-system: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+@@ -53,7 +54,7 @@
  {"key":"115ee03d52b5283d","at":"+2434","box":"d","what":"mm_A_2D_v2_context-model-and-solve: the prompt now says which equation, letters, form or rounding its box takes, so a right answer is not refused."},
  {"key":"12037e6d19205626","at":"+25004","box":"d","what":"mm_A_10E_v2_factor-monic-trinomial: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"1269b2a90912fd78","at":"+15028","box":"d","what":"mm_A_6B_v2_vertex-point-full-equation: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
@@ -20,7 +19,7 @@ index de2a81ae2..a2ac5d712 100644
  {"key":"12b5c3bd19e0e4ba#10","at":"+20196","box":"d","what":"mm_A_9B_v2_initial-value: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"12b5c3bd19e0e4ba#11","at":"+20251","box":"d","what":"mm_A_9B_v2_decay-percent: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"12b5c3bd19e0e4ba#12","at":"+21932","box":"d","what":"mm_A_9E_v2_exponential-regression-growth: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
-@@ -65,7 +65,7 @@
+@@ -64,7 +65,7 @@
  {"key":"12b5c3bd19e0e4ba#17","at":"+26288","box":"d","what":"mm_A_11A_v2_coefficient-times-radical: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"12b5c3bd19e0e4ba#18","at":"+4982","box":"d","what":"mm_A_2H_v2_table-boundary-to-inequality: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"12b5c3bd19e0e4ba#19","at":"+5080","box":"d","what":"mm_A_2H_v2_boundary-points-shading-to-inequality: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
@@ -29,7 +28,7 @@ index de2a81ae2..a2ac5d712 100644
  {"key":"12b5c3bd19e0e4ba#20","at":"+5300","box":"d","what":"mm_A_2H_v2_error-analysis-symbol-and-boundary: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"12b5c3bd19e0e4ba#21","at":"+6034","box":"d","what":"mm_A_2I_v2_reverse-build-system-from-solution: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"12b5c3bd19e0e4ba#22","at":"+6163","box":"d","what":"mm_A_3A_v2_graph-slope: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
-@@ -333,6 +333,7 @@
+@@ -293,6 +294,7 @@
  {"key":"53816c53311bb482#3","at":"+22529,2","box":"d","what":"mm_A_9E_v2_exponential-regression-error-linear: a fix from the content review: explanations that solve the question. No grader changes."},
  {"key":"53b7d4228b4acf25","at":"+29823","box":"d","what":"mm_A_12D_v2_nonconsecutive-terms-to-formula: a fix from the content review: numbers written the way a textbook writes them; one key puts its brackets back, and no version shows two signs in a row. No grader changes."},
  {"key":"53c87dd103e0bfe6","at":"+13031","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
@@ -37,7 +36,7 @@ index de2a81ae2..a2ac5d712 100644
  {"key":"5420883859c28921","at":"+19324","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
  {"key":"5612d1815b40d07c","at":"+1198,4","box":"d","what":"mm_A_2B_v2_table-to-slope-intercept: the same equation named f(x) or y is right too."},
  {"key":"5612d1815b40d07c#2","at":"+1600,4","box":"d","what":"mm_A_2C_v2_table-to-equation: the same equation named f(x) or y is right too."},
-@@ -516,6 +517,7 @@
+@@ -494,6 +496,7 @@
  {"key":"9123674e31d07b96","at":"+10507","box":"d","what":"mm_A_3H_v2_system-dashed-overlap: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"92383bc02b3c188b","at":"+24917","box":"d","what":"mm_A_10D_v2_reverse-factor-from-expanded: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"92ead51c00badbcc","at":"+25063","box":"d","what":"mm_A_10D_v2_reverse-factor-from-expanded: a fix from the content review: explanations that solve the question. No grader changes."},
@@ -45,15 +44,15 @@ index de2a81ae2..a2ac5d712 100644
  {"key":"931ea149ed1048fe","at":"+22136,3","box":"d","what":"mm_A_9E_v2_exponential-regression-growth: a fix from the content review: explanations that solve the question. No grader changes."},
  {"key":"93651b643dcd62c4","at":"+1346","box":"d","what":"mm_A_2B_v2_error-point-slope-sign: a fix from the content review: wording a student can read. No grader changes."},
  {"key":"93846c4cf9d6814a","at":"+3546","box":"d","what":"mm_A_2F_v2_perpendicular-through-point: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
-@@ -553,6 +555,7 @@
+@@ -531,6 +534,7 @@
+ {"key":"9f13927a22fb0a05","at":"+27252,2","box":"d","what":"a fix from the content review. No grader changes."},
  {"key":"9f167013f448b7fb","at":"+511","box":"d","what":"mm_A_2A_v2_context-domain-range: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"9f37f9049c45cd5a","at":"+11390","box":"d","what":"mm_A_4A_v2_correlation-context-study: a fix from the content review: explanations that solve the question. No grader changes."},
- {"key":"9f4264063e1fbed2","at":"+20166","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
 +{"key":"9f8e316fbff8b80b","at":"+12692","box":"d","what":"a fix from the content review. No grader changes."},
  {"key":"9ffdb048b562648d","at":"+4248,2","box":"d","what":"mm_A_2F_v2_two-point-reference: a fix from the content review: explanations that solve the question. No grader changes."},
  {"key":"a02143a49ea73905","at":"+12701,2","box":"d","what":"mm_A_5A_v2_balance-workspace: a fix from the content review: explanations that solve the question. No grader changes."},
  {"key":"a07fbef1fb66ddcb","at":"+9565","box":"d","what":"mm_A_3F_v2_recover-intercept: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
-@@ -570,6 +573,7 @@
+@@ -548,6 +552,7 @@
  {"key":"a6ab2e80730d4aa7","at":"+22335","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
  {"key":"a828453324888a75","at":"+20505,4","box":"d","what":"mm_A_9C_v2_context-decay-model: the factor written 1 + rate or 1 - rate is right too."},
  {"key":"a829d39d4a8543a0","at":"+28160","box":"d","what":"mm_A_12B_v2_evaluate-quadratic: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
@@ -61,10 +60,10 @@ index de2a81ae2..a2ac5d712 100644
  {"key":"a8860cb8e16fa33b","at":"+13214","box":"d","what":"mm_A_5B_v2_variables-both-sides: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"a8894d90dd408d06","at":"+9782","box":"d","what":"a fix from the content review: an estimate 0.2 away is right on every graph, so the tolerance is 0.2001. No key and no grader changes."},
  {"key":"a8894d90dd408d06#2","at":"+9870","box":"d","what":"a fix from the content review: an estimate 0.2 away is right on every graph, so the tolerance is 0.2001. No key and no grader changes."},
-@@ -627,7 +631,10 @@
+@@ -604,7 +609,10 @@
+ {"key":"bd3f393409802674#4","at":"+19346,5","box":"d","what":"mm_A_8B_v2_quadratic-regression-error-linear-fit: a fix from the content review: explanations that solve the question. No grader changes."},
  {"key":"bd60f4c5dae3e79b","at":"+25335","box":"d","what":"mm_A_10E_v2_reverse-factor-from-root-structure: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"bd69b49b28bee08a","at":"+15532","box":"d","what":"mm_A_6C_v2_leading-coefficient-from-zeros: the same equation named f(x) or y is right too."},
- {"key":"bd8e0e44702471ee","at":"+28315","box":"d","what":"mm_A_12B_v2_evaluate-negative-input: a box, option or hint used a letter the question never names; it now uses the numbers."},
 +{"key":"bda72bd37aa93daa","at":"+6546,4","box":"d","what":"a fix from the content review. No grader changes."},
 +{"key":"bda72bd37aa93daa#2","at":"+28466,4","box":"d","what":"a fix from the content review. No grader changes."},
  {"key":"bde41b2e7f28ffe1","at":"+22246","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
@@ -72,7 +71,7 @@ index de2a81ae2..a2ac5d712 100644
  {"key":"bea21ae9ce244449","at":"+11283","box":"d","what":"mm_A_4A_v2_correlation-scattered: a fix from the content review: explanations that solve the question. No grader changes."},
  {"key":"bf186495ab988ec2","at":"+8861","box":"d","what":"mm_A_3E_v2_reflection-slope: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"bf68505f5eaf91f7","at":"+2810","box":"d","what":"mm_A_2E_v2_parallel-through-point: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
-@@ -662,6 +669,7 @@
+@@ -639,6 +647,7 @@
  {"key":"cc86a0bb47470436","at":"+15087","box":"d","what":"mm_A_6B_v2_vertex-to-standard-full: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"cc9a7e5cd484f819","at":"+19070,5","box":"d","what":"mm_A_8B_v2_quadratic-regression-downward: a fix from the content review: explanations that solve the question. No grader changes."},
  {"key":"ccba2a3e27d47e6a","at":"+13465,5","box":"d","what":"mm_A_5B_v2_context-capacity: hours that also start at 0 are right too."},
@@ -80,25 +79,18 @@ index de2a81ae2..a2ac5d712 100644
  {"key":"cd92e98623f3a656","at":"+12381,4","box":"d","what":"mm_A_4C_v2_linear-regression-noisy: a fix from the content review: explanations that solve the question. No grader changes."},
  {"key":"cda62c645493331f","at":"+12439,5","box":"d","what":"mm_A_4C_v2_linear-regression-interpolation: a fix from the content review: explanations that solve the question. No grader changes."},
  {"key":"ce060d941b17df78","at":"+9260","box":"d","what":"mm_A_3F_v2_substitution: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
-@@ -674,7 +682,7 @@
+@@ -651,8 +660,8 @@
  {"key":"d1da41bac452cf64","at":"+23942,2","box":"d","what":"mm_A_10C_v2_error-divide-every-term: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"d304323e2189df0c","at":"+17293","box":"d","what":"mm_A_7B_v2_missing-root-from-sum: the same equation named f(x) or y is right too."},
  {"key":"d351f1bc54b47cf3","at":"+23149","box":"d","what":"mm_A_10B_v2_binomial-product: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
 -{"key":"d379da127d301d8c","at":"+8241","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
-+{"key":"d379da127d301d8c","at":"+17362","box":"d","what":"a fix from the content review. No grader changes."},
- {"key":"d379da127d301d8c#10","at":"+10511","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
- {"key":"d379da127d301d8c#11","at":"+12140","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
- {"key":"d379da127d301d8c#12","at":"+12484","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
-@@ -685,7 +693,7 @@
- {"key":"d379da127d301d8c#17","at":"+18725","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
- {"key":"d379da127d301d8c#18","at":"+19091","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
- {"key":"d379da127d301d8c#19","at":"+20309","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
 -{"key":"d379da127d301d8c#2","at":"+8609","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
++{"key":"d379da127d301d8c","at":"+17362","box":"d","what":"a fix from the content review. No grader changes."},
 +{"key":"d379da127d301d8c#2","at":"+28424","box":"d","what":"a fix from the content review. No grader changes."},
- {"key":"d379da127d301d8c#20","at":"+20382","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
  {"key":"d379da127d301d8c#3","at":"+8863","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
  {"key":"d379da127d301d8c#4","at":"+9193","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
-@@ -721,6 +729,7 @@
+ {"key":"d3b3b015fe5b32da","at":"+6064","box":"d","what":"mm_A_2I_v2_reverse-build-system-from-solution: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+@@ -682,6 +691,7 @@
  {"key":"dab61b3f34589514","at":"+12810","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
  {"key":"dac076eeb9837c4d","at":"+16688,2","box":"d","what":"mm_A_7A_v2_standard-form-to-graph: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"dba375b5b5bc6292","at":"+24354","box":"d","what":"mm_A_10D_v2_distribute-monomial: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
@@ -106,15 +98,15 @@ index de2a81ae2..a2ac5d712 100644
  {"key":"dc1b96be1fc3119c","at":"+22443,2","box":"d","what":"mm_A_9E_v2_exponential-regression-context-decay: a fix from the content review: explanations that solve the question. No grader changes."},
  {"key":"dd61511add173061","at":"+7836","box":"d","what":"mm_A_3C_v2_multi-feature-intercepts: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"ddb19deea1251774","at":"+10946","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
-@@ -770,6 +779,7 @@
- {"key":"e109032850fd8b72","at":"+20404","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+@@ -765,6 +775,7 @@
+ {"key":"e0da243f06fb1a79","at":"+22422","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
  {"key":"e109039f80b8cc57","at":"+27158","box":"d","what":"mm_A_11B_v2_error-power-of-power-rational: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"e1f0e4ecce9302b2","at":"+30268","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
 +{"key":"e20e5561addac8b9","at":"+28499","box":"d","what":"a fix from the content review. No grader changes."},
  {"key":"e28afe32862d95de","at":"+19827","box":"d","what":"mm_A_9A_v2_reflected-range-graph: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"e28afe32862d95de#2","at":"+21481","box":"d","what":"mm_A_9D_v2_context-growth-graph: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"e378e8c52286a323","at":"+19234","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
-@@ -791,7 +801,7 @@
+@@ -786,7 +797,7 @@
  {"key":"eb6f4e1c2f411a63","at":"+11513,4","box":"d","what":"mm_A_4B_v2_confounder-season: a fix from the content review: wording a student can read. No grader changes."},
  {"key":"eb8069272f03b0fb","at":"+19775,3","box":"d","what":"mm_A_9A_v2_reflected-range-graph: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"ebb633bd83519a92","at":"+8134","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
@@ -123,7 +115,7 @@ index de2a81ae2..a2ac5d712 100644
  {"key":"ebd0af8d00112422#10","at":"+10348","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
  {"key":"ebd0af8d00112422#11","at":"+10716","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
  {"key":"ebd0af8d00112422#12","at":"+10806","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
-@@ -882,6 +892,7 @@
+@@ -848,6 +859,7 @@
  {"key":"f4b42999ccc59247","at":"+8189","box":"d","what":"mm_A_3D_v2_graph-dashed-below: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"f53a85f6d04e8f13","at":"+22180,2","box":"d","what":"mm_A_9E_v2_exponential-regression-growth: a fix from the content review: explanations that solve the question. No grader changes."},
  {"key":"f5c8c2e4b0da5fdb","at":"+2795","box":"d","what":"mm_A_2E_v2_parallel-through-point: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
@@ -132,10 +124,10 @@ index de2a81ae2..a2ac5d712 100644
  {"key":"f72f5ac507a7b33a","at":"+24743,2","box":"d","what":"mm_A_10D_v2_reverse-factor-from-expanded: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"f7e3054d035bb9f5","at":"+19009","box":"d","what":"mm_A_8B_v2_quadratic-regression-interpolation: a fix from the content review: wording a student can read. No grader changes."},
 diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json.json
-index cb272ac85..0862ee467 100644
+index 542b1dc83..aae33abc4 100644
 --- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json.json
 +++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json.json
-@@ -57,6 +57,7 @@
+@@ -56,6 +56,7 @@
  {"key":"0ed2980092aca260","at":"+20399","box":"d","what":"mm_A2_6B_v2_square-instead-of-cube-error: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"0f166407ccc4fc47","at":"+12605","box":"d","what":"mm_A2_4E_v2_quadratic-context-interpolation: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"0f42f229b3da98ca","at":"+27770,2","box":"d","what":"mm_A2_6L_v2_fixed-area-rectangle-context: a fix from the content review: wording a student can read. No grader changes."},
@@ -143,7 +135,7 @@ index cb272ac85..0862ee467 100644
  {"key":"0fc45f07278b88bd","at":"+24425,4","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
  {"key":"0fd858e31f157478","at":"+31901,3","box":"d","what":"mm_A2_7F_v2_sum-rational-degree-variants: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"10154c3f0405ec6e","at":"+9448","box":"d","what":"mm_A2_4A_v2_nonzero-x-coefficient-system: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
-@@ -93,6 +94,8 @@
+@@ -92,6 +93,8 @@
  {"key":"18e7d9a205e4032c","at":"+2507,2","box":"d","what":"mm_A2_2C_v2_quadratic-root-domain-range: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"18f30df4928e2809","at":"+23342","box":"d","what":"mm_A2_6F_v2_and-or-error-repair: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"19899769b4a33d2a","at":"+3485","box":"d","what":"mm_A2_2D_v2_table-counterexample: everything the student needs to choose an answer is now in the prompt."},
@@ -160,15 +152,15 @@ index cb272ac85..0862ee467 100644
  {"key":"26d94e8aef05c813","at":"+33596,10","box":"d","what":"mm_A2_7H_v2_no-real-two-thirds-negative: an empty solution set in words is right too."},
  {"key":"26d9c2ea2a28f5db","at":"+24441,5","box":"d","what":"mm_A2_6H_v2_opposing-rates-error-repair: the same equation with its sums added, its terms in another order or its rate as a fraction is right too."},
  {"key":"26daa08b2165da63","at":"+21957","box":"d","what":"mm_A2_6D_v2_missing-absolute-error-repair: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
-@@ -166,6 +170,7 @@
+@@ -163,6 +167,7 @@
+ {"key":"328c1f58de8e2de9","at":"+29605","box":"d","what":"mm_A2_7C_v2_cubic-linear-exact: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"32b8e2f6be756e48","at":"+3503","box":"d","what":"mm_A2_2D_v2_table-counterexample: everything the student needs to choose an answer is now in the prompt."},
  {"key":"330242cbf4abd4b1","at":"+33554","box":"d","what":"mm_A2_7G_v2_cube-root-variable-power: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
- {"key":"332a17e10f56452b","at":"+21809","box":"d","what":"mm_A2_6D_v2_scaled-equation-from-two-solutions: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
 +{"key":"336af808b9777fe1","at":"+13940","box":"d","what":"a fix from the content review. No grader changes."},
  {"key":"336cdb00300216ed","at":"+31243","box":"d","what":"mm_A2_7E_v2_sum-cubes-linear-quadratic: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"3402d00fad51c465","at":"+21378","box":"d","what":"mm_A2_6D_v2_scaled-equation-from-two-solutions: the prompt printed the equation it asks for as an example."},
  {"key":"34358aaef07c9e9b","at":"+36512","box":"d","what":"mm_A2_8C_v2_prediction-model-variants: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
-@@ -173,6 +178,8 @@
+@@ -170,6 +175,8 @@
  {"key":"35117567908f47f4","at":"+11726","box":"d","what":"mm_A2_4D_v2_positive-complete-square: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"356464252b1453bd","at":"+6357","box":"d","what":"mm_A2_3C_v2_error-finish-ordered-pairs: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"357b710ea7b00a79","at":"+4930","box":"d","what":"mm_A2_3A_v2_linear-quadratic-error-repair: a fix from the content review: explanations that solve the question. No grader changes."},
@@ -177,7 +169,7 @@ index cb272ac85..0862ee467 100644
  {"key":"35e30fb4b054f623","at":"+22111,2","box":"d","what":"mm_A2_6E_v2_two-case-complete: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"35f8f7e177a9c2fa","at":"+4888","box":"d","what":"mm_A2_3A_v2_linear-quadratic-error-repair: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"3637af5234bf8a37","at":"+29847","box":"d","what":"mm_A2_7D_v2_cubic-integer-roots-synthetic: a later label printed an earlier answer."},
-@@ -194,9 +201,10 @@
+@@ -191,9 +198,10 @@
  {"key":"388c78512948cc83","at":"+21581","box":"d","what":"mm_A2_6D_v2_pair-midpoint-reverse: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"3899358950da2dcb","at":"+30357","box":"d","what":"mm_A2_7D_v2_cubic-integer-roots-synthetic: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"389dd4c55dd07a04","at":"+12608","box":"d","what":"mm_A2_4E_v2_quadratic-context-interpolation: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
@@ -189,18 +181,18 @@ index cb272ac85..0862ee467 100644
  {"key":"39fdf2a8053896ee","at":"+7632","box":"d","what":"mm_A2_3E_v2_region-description-system: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"3a1a5e6c543afc9e","at":"+28130","box":"d","what":"mm_A2_7A_v2_subtract-pure-imaginary-edge: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"3a1b09cda986e80e","at":"+12768","box":"d","what":"mm_A2_4E_v2_square-root-regression-extrapolation: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
-@@ -258,6 +266,10 @@
- {"key":"46314dbf4f7b1889#3","at":"+9918","box":"d","what":"a fix from the content review. No grader changes."},
- {"key":"46314dbf4f7b1889#4","at":"+12947","box":"d","what":"a fix from the content review. No grader changes."},
- {"key":"46314dbf4f7b1889#5","at":"+28959","box":"d","what":"a fix from the content review. No grader changes."},
+@@ -260,6 +268,10 @@
+ {"key":"46314dbf4f7b1889#7","at":"+29049","box":"d","what":"CONTENT-FIXES: fixes from the content review that meet at this spot when files 2 to 3 are taken together, PR-3-WORDING-AND-EXPLANATIONS the last of them. No grader changes."},
+ {"key":"46314dbf4f7b1889#8","at":"+29480","box":"d","what":"CONTENT-FIXES: fixes from the content review that meet at this spot when files 2 to 7 are taken together, PR-7-HINTS the last of them. No grader changes."},
+ {"key":"46314dbf4f7b1889#9","at":"+30227","box":"d","what":"CONTENT-FIXES: fixes from the content review that meet at this spot when files 2 to 7 are taken together, PR-7-HINTS the last of them. No grader changes."},
 +{"key":"46d4d3854bc99d69","at":"+28513,3","box":"d","what":"a fix from the content review. No grader changes."},
 +{"key":"46d4d3854bc99d69#2","at":"+28531,3","box":"d","what":"a fix from the content review. No grader changes."},
 +{"key":"46d4d3854bc99d69#3","at":"+28746,3","box":"d","what":"a fix from the content review. No grader changes."},
 +{"key":"46d4d3854bc99d69#4","at":"+28764,3","box":"d","what":"a fix from the content review. No grader changes."},
  {"key":"4723dcaadbd3f769","at":"+10977,64","box":"d","what":"mm_A2_4C_v2_reverse-build-from-effects: the same equation with one half as a fraction, or named g(x), is right too."},
- {"key":"472f53460a513a9f","at":"+21634","box":"d","what":"mm_A2_6D_v2_pair-midpoint-reverse: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"47c32285fab052dc","at":"+24888","box":"d","what":"mm_A2_6I_v2_shifted-isolate-complete: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
-@@ -290,6 +302,7 @@
+ {"key":"47d36e42b9488d87","at":"+31689,2","box":"d","what":"mm_A2_7F_v2_sum-rational-degree-variants: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+@@ -291,6 +303,7 @@
  {"key":"5006f868b6027da2","at":"+2656","box":"d","what":"mm_A2_2C_v2_left-quadratic-branch: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"500753c7cec78847","at":"+13737","box":"d","what":"mm_A2_4F_v2_isolation-error-repair: a fix from the content review: wording a student can read. No grader changes."},
  {"key":"50356562447ace75","at":"+2210","box":"d","what":"mm_A2_2B_v2_square-root-to-quadratic: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
@@ -208,30 +200,27 @@ index cb272ac85..0862ee467 100644
  {"key":"50d753352ce9ddba","at":"+34223","box":"d","what":"mm_A2_7H_v2_square-root-extraneous-full-repair: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"510f7dff3d53f869","at":"+32922","box":"d","what":"mm_A2_7F_v2_quotient-rational-degree-variants: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"51146454b622503b","at":"+29647,6","box":"d","what":"mm_A2_7C_v2_cubic-linear-exact: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
-@@ -340,10 +353,10 @@
- {"key":"592bbb32b3fbc42a","at":"+22328","box":"d","what":"mm_A2_6E_v2_scaled-linear-inside: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+@@ -338,7 +351,10 @@
+ {"key":"587a102428ef7082","at":"+30816","box":"d","what":"mm_A2_7D_v2_quartic-repeated-root-multiplicity: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"597e5a8d18fbc77d","at":"+14985","box":"d","what":"mm_A2_4H_v2_number-line-exterior-inclusive: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"5986edd1e01f0ce2","at":"+26658","box":"d","what":"mm_A2_6K_v2_two-vertical-asymptotes-domain: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
 -{"key":"5a2a7fce5a9afacc","at":"+20624","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
--{"key":"5a2a7fce5a9afacc#2","at":"+21818","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
--{"key":"5a2a7fce5a9afacc#3","at":"+22063","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
--{"key":"5a2a7fce5a9afacc#4","at":"+22220","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
 +{"key":"5a2a7fce5a9afacc","at":"+20304","box":"d","what":"a fix from the content review. No grader changes."},
 +{"key":"5a2a7fce5a9afacc#2","at":"+28203","box":"d","what":"a fix from the content review. No grader changes."},
 +{"key":"5a2a7fce5a9afacc#3","at":"+28424","box":"d","what":"a fix from the content review. No grader changes."},
 +{"key":"5a2a7fce5a9afacc#4","at":"+36569","box":"d","what":"a fix from the content review. No grader changes."},
- {"key":"5a2a7fce5a9afacc#5","at":"+22768","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
- {"key":"5a2a7fce5a9afacc#6","at":"+23240","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
- {"key":"5a2a7fce5a9afacc#7","at":"+24258","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
-@@ -419,6 +432,7 @@
+ {"key":"5a79e68b51092ada","at":"+22765","box":"d","what":"mm_A2_6F_v2_strict-or-two-rays: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"5afae43471db4ba4","at":"+21863","box":"d","what":"mm_A2_6E_v2_scaled-linear-inside: the second version asked for the equation it printed; it now prints the equation before that step."},
+ {"key":"5b010b4e8e42f112","at":"+22038","box":"d","what":"mm_A2_6E_v2_two-case-complete: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+@@ -408,6 +424,7 @@
+ {"key":"698f0f1460bf3fc4","at":"+14810","box":"d","what":"mm_A2_4H_v2_downward-opening-strict-between: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"69cf94aa3602f775","at":"+8041,3","box":"d","what":"mm_A2_3F_v2_mixed-strict-overlap: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"6a088b6203c1fe39","at":"+8284","box":"d","what":"mm_A2_3F_v2_context-no-solution-policy: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
- {"key":"6a0cbf0003c47d33","at":"+21896,4","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
 +{"key":"6a7846ea7ca2f252","at":"+28860,2","box":"d","what":"a fix from the content review. No grader changes."},
  {"key":"6a787b28599d0e83","at":"+22439,2","box":"d","what":"mm_A2_6E_v2_zero-distance-one-solution: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"6a87d6b5882f0470","at":"+4539,2","box":"d","what":"mm_A2_3A_v2_graph-linear-quadratic-system: the parabola box takes any form of the same equation; no form is asked."},
  {"key":"6a9b7c00153dd0c4","at":"+26872","box":"d","what":"mm_A2_6K_v2_squared-denominator-positive-range: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
-@@ -474,6 +488,8 @@
+@@ -461,6 +478,8 @@
  {"key":"74a5d382e1302fcb","at":"+8691","box":"d","what":"mm_A2_3G_v2_strict-boundary-rejection: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"74b326bb91d7f9a1","at":"+29736","box":"d","what":"mm_A2_7C_v2_cubic-quadratic-exact: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"74bd50ca9ca413a5","at":"+7083","box":"d","what":"mm_A2_3D_v2_error-perform-missing-check: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
@@ -240,7 +229,7 @@ index cb272ac85..0862ee467 100644
  {"key":"74e3bc1d33d22a05","at":"+9555","box":"d","what":"mm_A2_4A_v2_graph-three-points-standard-form: a fix from the content review: explanations that solve the question. No grader changes."},
  {"key":"751584b6c70711e5","at":"+30143","box":"d","what":"mm_A2_7C_v2_quartic-quadratic-premature-stop-error: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"758e02d3b781a836","at":"+21578,2","box":"d","what":"mm_A2_6D_v2_pair-midpoint-reverse: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
-@@ -514,6 +530,8 @@
+@@ -500,6 +519,8 @@
  {"key":"7bbea0f1e69ecc3c","at":"+22830,2","box":"d","what":"mm_A2_6F_v2_strict-or-two-rays: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"7bc4179fd93804e1","at":"+31498","box":"d","what":"mm_A2_7E_v2_quartic-grouping-sign-error-repair: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"7bf6c4ca9e80c189","at":"+22562","box":"d","what":"mm_A2_6E_v2_negative-isolated-error: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
@@ -249,18 +238,17 @@ index cb272ac85..0862ee467 100644
  {"key":"7c5764a2383548f6","at":"+2201","box":"d","what":"mm_A2_2B_v2_square-root-to-quadratic: every plotted point is reflected, so a numbered point is the point plotted in that place."},
  {"key":"7c5ca837e179ecfc","at":"+34005,2","box":"d","what":"mm_A2_7H_v2_shifted-three-halves-one-solution: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"7cdb22854f493fc0","at":"+26247,2","box":"d","what":"mm_A2_6J_v2_defined-candidate-missing-substitution-error: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
-@@ -562,7 +580,9 @@
+@@ -546,6 +567,9 @@
  {"key":"84b59055f5e7ed65","at":"+17357,28","box":"d","what":"mm_A2_5C_v2_common-natural-log-pair: a fix from the content review: explanations that solve the question. No grader changes."},
  {"key":"84d0e82c76904a83","at":"+31650","box":"d","what":"mm_A2_7F_v2_sum-rational-degree-variants: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"84d173caf9b64e49","at":"+31603","box":"d","what":"mm_A2_7E_v2_quartic-grouping-sign-error-repair: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
--{"key":"859da539b4e206f0","at":"+36671","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
 +{"key":"859da539b4e206f0","at":"+22781","box":"d","what":"a fix from the content review. No grader changes."},
 +{"key":"859da539b4e206f0#2","at":"+28307","box":"d","what":"a fix from the content review. No grader changes."},
 +{"key":"859da539b4e206f0#3","at":"+28649","box":"d","what":"a fix from the content review. No grader changes."},
  {"key":"85dd245aa3aea137","at":"+31264,9","box":"d","what":"mm_A2_7F_v2_sum-rational-degree-variants: the box says it takes set-builder notation and shows an example."},
  {"key":"85dd245aa3aea137#2","at":"+31595,9","box":"d","what":"mm_A2_7F_v2_difference-rational-degree-variants: the box says it takes set-builder notation and shows an example."},
  {"key":"85ea4ec2b3f97992","at":"+3645,3","box":"d","what":"mm_A2_2D_v2_right-quadratic-root-composition: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
-@@ -574,6 +594,7 @@
+@@ -556,6 +580,7 @@
  {"key":"884596ff8eba38a1","at":"+36227","box":"d","what":"mm_A2_8B_v2_exponential-regression-growth-noisy: a fix from the content review: explanations that solve the question. No grader changes."},
  {"key":"887336b100bdc536","at":"+37119","box":"d","what":"mm_A2_8C_v2_critical-judgment-model-variants: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"88949181bbe2225b","at":"+8516","box":"d","what":"mm_A2_3G_v2_two-inclusive-feasible: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
@@ -268,7 +256,7 @@ index cb272ac85..0862ee467 100644
  {"key":"89856ffab1b89ca1","at":"+13294","box":"d","what":"mm_A2_4F_v2_multistep-square-root: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"89c010d6ff9c734f","at":"+30846,9","box":"d","what":"mm_A2_7D_v2_quartic-repeated-root-multiplicity: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"89e849093be46f06","at":"+24218,4","box":"d","what":"mm_A2_6H_v2_round-trip-current-equation: the same equation with its sums added, its terms in another order or its rate as a fraction is right too."},
-@@ -594,6 +615,8 @@
+@@ -577,6 +602,8 @@
  {"key":"8f50c8045ba6bfcc","at":"+25657","box":"d","what":"mm_A2_6J_v2_rounded-residual-tolerance: the label states the rounding and the tolerance is that place."},
  {"key":"8fdaabaa404d0e6d","at":"+22846","box":"d","what":"mm_A2_6F_v2_strict-or-two-rays: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"915d1f6be8552a0a","at":"+13038","box":"d","what":"mm_A2_4E_v2_technology-entry-error-repair: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
@@ -277,7 +265,7 @@ index cb272ac85..0862ee467 100644
  {"key":"91b735eb13dd3e2b","at":"+8607","box":"d","what":"mm_A2_3G_v2_strict-boundary-rejection: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"91b74376d9a06751","at":"+31293","box":"d","what":"mm_A2_7E_v2_cubic-grouping-linear-quadratic: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"91d9ce8e08f22fea","at":"+31690,4","box":"d","what":"a fix from the content review. No grader changes."},
-@@ -669,7 +692,10 @@
+@@ -651,7 +678,10 @@
  {"key":"a46e46171d4c15f5","at":"+6221","box":"d","what":"mm_A2_3C_v2_error-finish-ordered-pairs: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"a4bcf29b1bf412d0","at":"+1651,2","box":"d","what":"mm_A2_2B_v2_linear-reflection-write: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"a50e2582ca0ee607","at":"+31933,9","box":"d","what":"mm_A2_7F_v2_product-rational-degree-variants: the box says it takes set-builder notation and shows an example."},
@@ -288,7 +276,7 @@ index cb272ac85..0862ee467 100644
  {"key":"a734e324678493bd","at":"+20060","box":"d","what":"mm_A2_6B_v2_scaled-linear-radicand: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"a75e485312bed5c6","at":"+11182,75","box":"d","what":"mm_A2_4C_v2_graph-horizontal-stretch: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"a82be9a9c782cf7a","at":"+3588,5","box":"d","what":"mm_A2_2D_v2_table-counterexample: everything the student needs to choose an answer is now in the prompt."},
-@@ -784,7 +810,7 @@
+@@ -772,7 +802,7 @@
  {"key":"bc43ab3e5c954024","at":"+34038","box":"d","what":"mm_A2_7H_v2_two-solutions-two-thirds: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"bc4a86e6c9bae5a5","at":"+32604,2","box":"d","what":"mm_A2_7F_v2_product-rational-degree-variants: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"bc5e3933d871e828","at":"+18424,2","box":"d","what":"mm_A2_5E_v2_positive-domain-but-wrong-value: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
@@ -297,7 +285,7 @@ index cb272ac85..0862ee467 100644
  {"key":"bc711b225afea782#2","at":"+11664,4","box":"d","what":"mm_A2_4D_v2_negative-maximum-range: the same function named y, or its bare expression, is right too."},
  {"key":"bc7888a0f0a6e6e9","at":"+34215","box":"d","what":"mm_A2_7H_v2_square-root-extraneous-full-repair: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"bcef34511b97843b","at":"+9807","box":"d","what":"mm_A2_4A_v2_error-repair-coefficient-system: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
-@@ -931,6 +957,7 @@
+@@ -917,6 +947,7 @@
  {"key":"de864900236ba5f0","at":"+21927,13","box":"d","what":"mm_A2_6E_v2_scaled-linear-inside: the second version asked for the equation it printed; it now prints the equation before that step."},
  {"key":"de8c3f7edeadc8f4","at":"+10948,2","box":"d","what":"mm_A2_4C_v2_graph-horizontal-stretch: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"de950162cda4e253","at":"+14653","box":"d","what":"mm_A2_4H_v2_standard-form-critical-zeros: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
@@ -305,7 +293,7 @@ index cb272ac85..0862ee467 100644
  {"key":"deb8a1daa4029581","at":"+30067","box":"d","what":"mm_A2_7C_v2_quartic-quadratic-premature-stop-error: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"def0de02e0899772","at":"+8019","box":"d","what":"mm_A2_3F_v2_mixed-strict-overlap: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"df02f64642583292","at":"+3430","box":"d","what":"mm_A2_2D_v2_table-counterexample: everything the student needs to choose an answer is now in the prompt."},
-@@ -958,7 +985,7 @@
+@@ -944,7 +975,7 @@
  {"key":"e4824b794746656b","at":"+19911","box":"d","what":"mm_A2_6B_v2_scaled-linear-radicand: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"e4a0f198e5f04974","at":"+27793","box":"d","what":"mm_A2_6L_v2_direct-variation-error-full-repair: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"e4a25048479d490a","at":"+22068","box":"d","what":"mm_A2_6E_v2_two-case-complete: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
@@ -314,7 +302,7 @@ index cb272ac85..0862ee467 100644
  {"key":"e4f42e0ec645f6dc#10","at":"+23792","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
  {"key":"e4f42e0ec645f6dc#11","at":"+23916","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
  {"key":"e4f42e0ec645f6dc#12","at":"+24367","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
-@@ -969,7 +996,7 @@
+@@ -955,7 +986,7 @@
  {"key":"e4f42e0ec645f6dc#17","at":"+37530","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
  {"key":"e4f42e0ec645f6dc#18","at":"+15557","box":"d","what":"mm_A2_5A_v2_logarithmic-scaled-graph-attributes: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"e4f42e0ec645f6dc#19","at":"+16052","box":"d","what":"mm_A2_5A_v2_log-attribute-error-repair: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
@@ -323,7 +311,7 @@ index cb272ac85..0862ee467 100644
  {"key":"e4f42e0ec645f6dc#20","at":"+16396","box":"d","what":"mm_A2_5B_v2_decay-explicit-and-recursive: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"e4f42e0ec645f6dc#21","at":"+16813","box":"d","what":"mm_A2_5B_v2_growth-factor-error-repair: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"e4f42e0ec645f6dc#22","at":"+17521","box":"d","what":"mm_A2_5D_v2_nonpower-exponential-log-solve: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
-@@ -980,7 +1007,7 @@
+@@ -966,7 +997,7 @@
  {"key":"e4f42e0ec645f6dc#27","at":"+21732","box":"d","what":"mm_A2_6D_v2_scaled-equation-from-two-solutions: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"e4f42e0ec645f6dc#28","at":"+22125","box":"d","what":"mm_A2_6E_v2_scaled-linear-inside: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"e4f42e0ec645f6dc#29","at":"+22661","box":"d","what":"mm_A2_6F_v2_negative-outside-and-interval: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
@@ -332,7 +320,7 @@ index cb272ac85..0862ee467 100644
  {"key":"e4f42e0ec645f6dc#30","at":"+23124","box":"d","what":"mm_A2_6F_v2_context-linear-tolerance: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"e4f42e0ec645f6dc#31","at":"+24124","box":"d","what":"mm_A2_6G_v2_inside-factor-error: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"e4f42e0ec645f6dc#32","at":"+26022","box":"d","what":"mm_A2_6J_v2_rounded-residual-tolerance: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
-@@ -1109,6 +1136,7 @@
+@@ -1078,6 +1109,7 @@
  {"key":"e9d3bf3f5b90b7f2","at":"+25659","box":"d","what":"mm_A2_6J_v2_rounded-residual-tolerance: the label states the rounding and the tolerance is that place."},
  {"key":"e9d3bf3f5b90b7f2#2","at":"+25666","box":"d","what":"mm_A2_6J_v2_rounded-residual-tolerance: the label states the rounding and the tolerance is that place."},
  {"key":"ea832f5bbfd76e8e","at":"+23324,4","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
@@ -340,7 +328,7 @@ index cb272ac85..0862ee467 100644
  {"key":"eb9cf7399701f3bc","at":"+14930","box":"d","what":"mm_A2_4H_v2_downward-opening-strict-between: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"ebca586d61cd5a6f","at":"+7629","box":"d","what":"mm_A2_3E_v2_region-description-system: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"ebe18d7b0c03e87a","at":"+2623","box":"d","what":"mm_A2_2C_v2_left-quadratic-branch: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
-@@ -1132,6 +1160,7 @@
+@@ -1100,6 +1132,7 @@
  {"key":"eee4cfedeab11c86","at":"+24857,4","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
  {"key":"ef694e2c8c85e743","at":"+13489","box":"d","what":"mm_A2_4F_v2_context-radical-model: a fix from the content review: wording a student can read. No grader changes."},
  {"key":"ef75ae68eb1e60a1","at":"+10889","box":"d","what":"mm_A2_4C_v2_point-map-horizontal-reflection: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
@@ -348,10 +336,10 @@ index cb272ac85..0862ee467 100644
  {"key":"ef77a6e5659ef868","at":"+3996","box":"d","what":"mm_A2_2D_v2_unrestricted-quadratic-error-analysis: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"ef77a6e5659ef868#10","at":"+9914","box":"d","what":"mm_A2_4B_v2_vertical-down-vertex-directrix: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"ef77a6e5659ef868#11","at":"+10089","box":"d","what":"mm_A2_4B_v2_horizontal-right-infer-vertex: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
-@@ -1201,10 +1230,16 @@
+@@ -1187,10 +1220,16 @@
+ {"key":"f9623229564c10d5","at":"+20531,2","box":"d","what":"mm_A2_6B_v2_square-instead-of-cube-error: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"f9dfbcdec42033ef","at":"+390,8","box":"d","what":"mm_A2_2A_v2_symmetry-family-graph: a sentence form of the same symmetry or behavior is right too."},
  {"key":"fa4dfef03889891c","at":"+3879","box":"d","what":"mm_A2_2D_v2_left-quadratic-root-composition: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
- {"key":"fa8f2c652ce6892d","at":"+15739","box":"d","what":"mm_A2_5A_v2_log-attribute-error-repair: the draw in which the mistake shown is correct is gone."},
 +{"key":"fa9b1bafaee2394b","at":"+28816","box":"d","what":"a fix from the content review. No grader changes."},
 +{"key":"fa9b1bafaee2394b#2","at":"+28838","box":"d","what":"a fix from the content review. No grader changes."},
  {"key":"fabc04eff0e2a9f3","at":"+6349","box":"d","what":"mm_A2_3C_v2_error-finish-ordered-pairs: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
@@ -386,7 +374,7 @@ index 2bcc349ec..969236218 100644
  {"key":"56d66c6b5ae05e3a","at":"+164822","box":"d","what":"mm_asvab_mk_A2_6B_extra_capacity_of_a_larger_cubical_tank: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
  {"key":"5726e17e36c31c53","at":"+80067","box":"d","what":"mm_asvab_mk_A_3A_hourly_rate_from_point_slope_form: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
 diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json
-index 03a311e47..ad2bf629b 100644
+index 7ee9e547c..34d19f8c5 100644
 --- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json
 +++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json
 @@ -10,7 +10,7 @@
@@ -398,7 +386,7 @@ index 03a311e47..ad2bf629b 100644
  {"key":"21979c41fd9f9c3b#10","at":"+5343","box":"d","what":"mm_gen_6_6_4F_seventy-five-percent: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"21979c41fd9f9c3b#11","at":"+5470","box":"d","what":"mm_gen_6_6_4G_decimal-to-percent: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"21979c41fd9f9c3b#12","at":"+5594","box":"d","what":"mm_gen_6_6_4G_fraction-money: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
-@@ -74,6 +74,9 @@
+@@ -78,6 +78,9 @@
  {"key":"a29c02bf954f237c","at":"+2219","box":"d","what":"mm_gen_6_6_3B_compute-decrease: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"a2f23323541754e9","at":"+8952","box":"d","what":"mm_gen_6_6_7C_non-equivalent: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"ab9b8ca335730e31","at":"+4618","box":"d","what":"mm_gen_6_6_4D_ratio-or-rate: the prompt names one question, and its options answer that question."},
@@ -409,7 +397,7 @@ index 03a311e47..ad2bf629b 100644
  {"key":"bdaabfa53032409b","at":"+8676,4","box":"d","what":"mm_gen_6_6_7B_verbal-equation: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"be1e617e4d129032","at":"+9523","box":"d","what":"mm_gen_6_6_7D_identity-inverse: a fix from the content review: it asks for the additive inverse property, which is what its choices show. No grader changes."},
 diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
-index c1ae1bf6b..8d2f6fde5 100644
+index becf14e93..9351b5ea9 100644
 --- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
 +++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
 @@ -1,7 +1,9 @@
@@ -481,7 +469,7 @@ index c1ae1bf6b..8d2f6fde5 100644
  {"key":"5e537cca93427d94#40","at":"+11960","box":"d","what":"mm_gen_7_7_12A_compare-iqr: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"5e537cca93427d94#41","at":"+12106","box":"d","what":"mm_gen_7_7_12A_shape-center-spread: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"5e537cca93427d94#42","at":"+12616","box":"d","what":"mm_gen_7_7_12C_compare-sample-means: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
-@@ -129,7 +137,9 @@
+@@ -134,7 +142,9 @@
  {"key":"66b97e07ff27a0cc","at":"+10155","box":"d","what":"mm_gen_7_7_10B_at-least-ray: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"694707bbbeaafc67","at":"+4925","box":"d","what":"mm_gen_7_7_6D_spinner-favorable: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"6c9e3807a152372a","at":"+13718","box":"d","what":"mm_gen_7_7_13F_percent-discount: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
@@ -491,7 +479,7 @@ index c1ae1bf6b..8d2f6fde5 100644
  {"key":"7e89905d36ccc3ca","at":"+7371","box":"d","what":"mm_gen_7_7_8A_volume-ratio: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"80a582deae77f4c7","at":"+10846","box":"d","what":"mm_gen_7_7_11A_add-equation: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"80a582deae77f4c7#2","at":"+10911","box":"d","what":"mm_gen_7_7_11A_subtract-equation: a fix from the content review: explanations that match the question. No grader changes."},
-@@ -140,14 +150,15 @@
+@@ -145,13 +155,14 @@
  {"key":"85ad1b2a8ecd3fad","at":"+2333,3","box":"d","what":"mm_gen_7_7_4D_sales-tax-total: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"85ad1b2a8ecd3fad#2","at":"+13221,3","box":"d","what":"mm_gen_7_7_13A_pretax-price: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"8617883ade21b54b","at":"+12148","box":"d","what":"mm_gen_7_7_12A_shape-center-spread: a fix from the content review: explanations that match the question. No grader changes."},
@@ -505,14 +493,13 @@ index c1ae1bf6b..8d2f6fde5 100644
 +{"key":"86915fb8c0064577#3","at":"+11247","box":"d","what":"a fix from the content review. No grader changes."},
 +{"key":"86915fb8c0064577#4","at":"+11407","box":"d","what":"a fix from the content review. No grader changes."},
 +{"key":"86915fb8c0064577#5","at":"+11480","box":"d","what":"a fix from the content review. No grader changes."},
- {"key":"86915fb8c0064577#6","at":"+5172","box":"d","what":"mm_gen_7_7_6D_compare-probabilities: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"86c7ef57aab59076","at":"+3217","box":"d","what":"mm_gen_7_7_5B_circumference-diameter-ratio: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"8751a5c92d896dda","at":"+9181","box":"d","what":"mm_gen_7_7_9C_semicircle-rectangle: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
 +{"key":"87909f5b13c078af","at":"+7133","box":"d","what":"a fix from the content review. No grader changes."},
  {"key":"89377e57f710996c","at":"+8003","box":"d","what":"mm_gen_7_7_8B_error-formula: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"8c325c52d7fda272","at":"+9005","box":"d","what":"mm_gen_7_7_9C_rectangle-triangle: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"8cfd03fa32edf0a2","at":"+5478","box":"d","what":"mm_gen_7_7_6E_identify-complement: a fix from the content review: explanations that match the question. No grader changes."},
-@@ -158,6 +169,7 @@
+@@ -162,6 +173,7 @@
  {"key":"959dbfacbeb77289","at":"+592","box":"d","what":"mm_gen_7_7_3A_divide-fractions: the story now makes sense for every number it draws."},
  {"key":"99de65ed31670541","at":"+10704","box":"d","what":"mm_gen_7_7_10C_reverse-interpret: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"9a9d0e5070311e2c","at":"+14040","box":"d","what":"mm_gen_7_7_13F_incentive-order: a fix from the content review: explanations that match the question. No grader changes."},
@@ -520,7 +507,7 @@ index c1ae1bf6b..8d2f6fde5 100644
  {"key":"9bc5b191bf3b20a7","at":"+4937","box":"d","what":"mm_gen_7_7_6D_spinner-favorable: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"9c014b18dc0d55cb","at":"+10310","box":"d","what":"mm_gen_7_7_10B_at-most-ray: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"9d3d9611c8041311","at":"+1478","box":"d","what":"mm_gen_7_7_4B_cost-per-item: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
-@@ -199,13 +211,17 @@
+@@ -204,13 +216,17 @@
  {"key":"b46b7941cd4ab019","at":"+3782","box":"d","what":"mm_gen_7_7_5C_compare-scales: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"ba27fa4bdb09b227","at":"+13261","box":"d","what":"mm_gen_7_7_13A_compare-tax-rates: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"ba4ddbef7df1884f","at":"+9992","box":"d","what":"mm_gen_7_7_10A_reverse-total: a fix from the content review: tags match the standard asked. No grader changes."},
@@ -538,7 +525,7 @@ index c1ae1bf6b..8d2f6fde5 100644
  {"key":"c971034a52ce48c5","at":"+5550","box":"d","what":"mm_gen_7_7_6E_complement-check: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"c971034a52ce48c5#2","at":"+11362","box":"d","what":"mm_gen_7_7_11B_boundary-inclusive: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"cc36b63e0e25d7d7","at":"+13786","box":"d","what":"mm_gen_7_7_13F_rebate-final: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
-@@ -236,6 +252,7 @@
+@@ -241,6 +257,7 @@
  {"key":"e9870dcdad43dfec","at":"+8309","box":"d","what":"mm_gen_7_7_8C_formula-compare: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"ea0a250bccb7ccef","at":"+9965","box":"d","what":"mm_gen_7_7_10A_reverse-total: a fix from the content review: tags match the standard asked. No grader changes."},
  {"key":"ee08d8b10b32dfda","at":"+1420,2","box":"d","what":"mm_gen_7_7_4A_graph-point: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
@@ -547,7 +534,7 @@ index c1ae1bf6b..8d2f6fde5 100644
  {"key":"f08e4fa881ac033a","at":"+9648","box":"d","what":"mm_gen_7_7_9D_net-method: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"f0e4af4f657c0eae","at":"+12497","box":"d","what":"mm_gen_7_7_12B_reverse-population: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
 diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json.json
-index 731162f57..fe5a456f7 100644
+index 23229cbaa..99c32a196 100644
 --- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json.json
 +++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json.json
 @@ -16,6 +16,7 @@
@@ -566,7 +553,7 @@ index 731162f57..fe5a456f7 100644
  {"key":"4c28ae9b443fda3e","at":"+721","box":"d","what":"mm_gen_8_8_2B_pi-comparison: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"4d542c32a40b6d68","at":"+11882,2","box":"d","what":"mm_gen_8_8_10A_reverse-translation: a fix from the content review: tags match the standard asked. No grader changes."},
  {"key":"4dd295da5e5605da","at":"+13272","box":"d","what":"mm_gen_8_8_11A_table-pattern: a fix from the content review: explanations that match the question. No grader changes."},
-@@ -88,6 +90,7 @@
+@@ -87,6 +89,7 @@
  {"key":"53ee331bee9af392","at":"+7090","box":"d","what":"mm_gen_8_8_5I_error-model: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"541b0675ea04b0bb","at":"+3376","box":"d","what":"mm_gen_8_8_4C_table-slope-intercept: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"5580f6581cff0b13","at":"+10600","box":"d","what":"mm_gen_8_8_8C_table-check: the prompt printed the number it asks for; the table now has more rows and holds it."},
@@ -574,7 +561,7 @@ index 731162f57..fe5a456f7 100644
  {"key":"5650ad0446db9cbe","at":"+15885","box":"d","what":"mm_gen_8_8_12G_compare-programs: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"576151585ba53986","at":"+12715","box":"d","what":"mm_gen_8_8_10C_error-dilation: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"57990341d74d063b","at":"+12127","box":"d","what":"mm_gen_8_8_10B_dilation-factor: a fix from the content review: explanations that match the question. No grader changes."},
-@@ -96,6 +99,7 @@
+@@ -95,6 +98,7 @@
  {"key":"58b034a39c768611","at":"+107","box":"d","what":"mm_gen_8_8_2A_integer-subset: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"58b8a2d36bd0652e","at":"+1428,4","box":"d","what":"mm_gen_8_8_2D_reverse-select: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"59361a63a9b46beb","at":"+8993,6","box":"d","what":"mm_gen_8_8_7C_ladder-context: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
@@ -582,7 +569,7 @@ index 731162f57..fe5a456f7 100644
  {"key":"59bc87d860971946","at":"+1389","box":"d","what":"mm_gen_8_8_2D_reverse-select: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"59d551f164ee1166","at":"+7278","box":"d","what":"mm_gen_8_8_6A_table-missing-height: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"5a97708a97568d88","at":"+1901","box":"d","what":"mm_gen_8_8_3B_coordinate-image: a fix from the content review: tags match the standard asked. No grader changes."},
-@@ -120,6 +124,7 @@
+@@ -119,6 +123,7 @@
  {"key":"65099cf826fda37c","at":"+11553,3","box":"d","what":"mm_gen_8_8_9_verify-point: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"654751a75daa57d9","at":"+12572","box":"d","what":"mm_gen_8_8_10C_reverse-rule: the prompt asks for a number and the key is that number."},
  {"key":"6561f1a70e770e97","at":"+13715","box":"d","what":"mm_gen_8_8_11B_compare-spread: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
@@ -590,7 +577,7 @@ index 731162f57..fe5a456f7 100644
  {"key":"666720b34fe49c32","at":"+3332","box":"d","what":"mm_gen_8_8_4B_proportional-check: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"6699ba3313c7c548","at":"+5712","box":"d","what":"mm_gen_8_8_5F_table-intercept: the prompt printed the number it asks for; the table now has more rows and holds it."},
  {"key":"6835f4ec2742ab26","at":"+12585,2","box":"d","what":"mm_gen_8_8_10C_reverse-rule: the prompt asks for a number and the key is that number."},
-@@ -159,8 +164,10 @@
+@@ -157,8 +162,10 @@
  {"key":"7bfd8a0f2839a62d","at":"+16382","box":"d","what":"mm_gen_8_8_8C_find-the-flawed-step: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"7e726b2792205038","at":"+6065","box":"d","what":"mm_gen_8_8_5G_ordered-pair-check: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"80175ef5ccac4d36","at":"+273","box":"d","what":"mm_gen_8_8_2A_subset-counterexample: a fix from the content review: explanations that match the question. No grader changes."},
@@ -601,7 +588,7 @@ index 731162f57..fe5a456f7 100644
  {"key":"84bd3bcebb6422ee","at":"+6345","box":"d","what":"mm_gen_8_8_5G_vertical-line: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"84bd8bedc9233cb1","at":"+11874,3","box":"d","what":"mm_gen_8_8_10A_reverse-translation: a fix from the content review: tags match the standard asked. No grader changes."},
  {"key":"84c731f662b890e2","at":"+8987,2","box":"d","what":"mm_gen_8_8_7C_ladder-context: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
-@@ -182,6 +189,7 @@
+@@ -180,6 +187,7 @@
  {"key":"8b4674c5859a6095","at":"+11671","box":"d","what":"mm_gen_8_8_10A_translate-point: a fix from the content review: tags match the standard asked. No grader changes."},
  {"key":"8c54986ea84ee713","at":"+2145,2","box":"d","what":"mm_gen_8_8_3B_reverse-factor: a fix from the content review: tags match the standard asked. No grader changes."},
  {"key":"8c7886743bb69388","at":"+7871","box":"d","what":"mm_gen_8_8_6C_square-area-model: a fix from the content review: explanations that match the question. No grader changes."},
@@ -609,7 +596,7 @@ index 731162f57..fe5a456f7 100644
  {"key":"8e69a9b57ebe2095","at":"+4535","box":"d","what":"mm_gen_8_8_5C_difference-pattern: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"8edcc960361f3a93","at":"+1185,2","box":"d","what":"mm_gen_8_8_2D_root-decimal-order: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"8f204b2936125600","at":"+13154","box":"d","what":"mm_gen_8_8_11A_trend-predict: a fix from the content review: tags match the standard asked. No grader changes."},
-@@ -209,6 +217,7 @@
+@@ -207,6 +215,7 @@
  {"key":"a312c982b0774b3e","at":"+15466,2","box":"d","what":"mm_gen_8_8_12D_reverse-rate: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"a42a814918ae12ef","at":"+2670","box":"d","what":"mm_gen_8_8_4A_ramp-context: the prompt now says which equation, letters, form or rounding its box takes, so a right answer is not refused."},
  {"key":"a55930041632dd70","at":"+2068,2","box":"d","what":"mm_gen_8_8_3B_table-coordinate: a fix from the content review: tags match the standard asked. No grader changes."},
@@ -617,7 +604,7 @@ index 731162f57..fe5a456f7 100644
  {"key":"a789f56f09260547","at":"+618,2","box":"d","what":"mm_gen_8_8_2B_reverse-radicand: any of up to 26 numbers fitted the words and one was marked right; one option now fits."},
  {"key":"a7b57206c9b0550f","at":"+643,5","box":"d","what":"mm_gen_8_8_2B_reverse-radicand: any of up to 26 numbers fitted the words and one was marked right; one option now fits."},
  {"key":"a9b8e505b65e8a9a","at":"+12250","box":"d","what":"mm_gen_8_8_10B_reverse-classify: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
-@@ -217,6 +226,7 @@
+@@ -215,6 +224,7 @@
  {"key":"abd80ccb479cba32","at":"+10449","box":"d","what":"mm_gen_8_8_8B_error-story: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"ac3a5dfa4c47fff0","at":"+11895","box":"d","what":"mm_gen_8_8_10A_reverse-translation: a fix from the content review: tags match the standard asked. No grader changes."},
  {"key":"ad0478d493aefd66","at":"+3736","box":"d","what":"mm_gen_8_8_4C_error-rate: a fix from the content review: explanations that match the question. No grader changes."},
@@ -625,7 +612,7 @@ index 731162f57..fe5a456f7 100644
  {"key":"ae80b90042aaf70d","at":"+11668,2","box":"d","what":"mm_gen_8_8_10A_translate-point: a fix from the content review: tags match the standard asked. No grader changes."},
  {"key":"ae905ccc40193169","at":"+4543","box":"d","what":"mm_gen_8_8_5C_difference-pattern: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"af1f2b1a3470475e","at":"+15230","box":"d","what":"mm_gen_8_8_12D_simple-interest: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
-@@ -281,8 +291,8 @@
+@@ -285,8 +295,8 @@
  {"key":"c23e427309c81b7a","at":"+2056","box":"d","what":"mm_gen_8_8_3B_table-coordinate: a fix from the content review: tags match the standard asked. No grader changes."},
  {"key":"c2cab1d27ba6aa7b","at":"+2059","box":"d","what":"mm_gen_8_8_3B_table-coordinate: a fix from the content review: tags match the standard asked. No grader changes."},
  {"key":"c32ae67033527f93","at":"+11337","box":"d","what":"mm_gen_8_8_9_context-catchup: a fix from the content review: explanations that match the question. No grader changes."},
@@ -633,10 +620,10 @@ index 731162f57..fe5a456f7 100644
 -{"key":"c35a771ac647593a#2","at":"+11643","box":"d","what":"mm_gen_8_8_10A_translate-point: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
 +{"key":"c35a771ac647593a","at":"+6791","box":"d","what":"a fix from the content review. No grader changes."},
 +{"key":"c35a771ac647593a#2","at":"+10486","box":"d","what":"a fix from the content review. No grader changes."},
- {"key":"c35a771ac647593a#3","at":"+11857","box":"d","what":"mm_gen_8_8_10A_reverse-translation: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
- {"key":"c35a771ac647593a#4","at":"+13123","box":"d","what":"mm_gen_8_8_11A_trend-predict: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"c35dfb2e4f765854","at":"+9776","box":"d","what":"mm_gen_8_8_8A_verbal-match: a fix from the content review: explanations that match the question. No grader changes."},
-@@ -324,6 +334,7 @@
+ {"key":"c49ac19da3511f35","at":"+10680,10","box":"d","what":"mm_gen_8_8_8C_table-check: the prompt printed the number it asks for; the table now has more rows and holds it."},
+ {"key":"c4c62bf6fe2acfd9","at":"+2160,2","box":"d","what":"mm_gen_8_8_3B_reverse-factor: a fix from the content review: tags match the standard asked. No grader changes."},
+@@ -325,6 +335,7 @@
  {"key":"d9d1704e4f592792","at":"+11424,10","box":"d","what":"mm_gen_8_8_9_table-intersection: the prompt printed the number it asks for; the table now has more rows and holds it."},
  {"key":"da822684ff33f877","at":"+57","box":"d","what":"mm_gen_8_8_2A_irrational-region: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"da822684ff33f877#2","at":"+357","box":"d","what":"mm_gen_8_8_2A_classify-pi-scale: a fix from the content review: explanations that match the question. No grader changes."},
@@ -644,7 +631,7 @@ index 731162f57..fe5a456f7 100644
  {"key":"dc436cd7cfb2734a","at":"+12489","box":"d","what":"mm_gen_8_8_10C_reflection-name: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"dc8d45eae5193ea5","at":"+3594","box":"d","what":"mm_gen_8_8_4C_graph-slope: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"dd0f592ff9cab557","at":"+6266","box":"d","what":"mm_gen_8_8_5G_reverse-add-pair: a fix from the content review: explanations that match the question. No grader changes."},
-@@ -334,7 +345,7 @@
+@@ -335,7 +346,7 @@
  {"key":"de36456071e4aa5a","at":"+1913","box":"d","what":"mm_gen_8_8_3B_coordinate-image: a fix from the content review: tags match the standard asked. No grader changes."},
  {"key":"dee6a1a1d50d67e3","at":"+11728","box":"d","what":"mm_gen_8_8_10A_reflection-orientation: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"df22dc6b3b1f0d29","at":"+7127,3","box":"d","what":"mm_gen_8_8_5I_error-model: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
@@ -653,7 +640,7 @@ index 731162f57..fe5a456f7 100644
  {"key":"dfa9da5d5154c4e7#10","at":"+5158","box":"d","what":"mm_gen_8_8_5D_extrapolation-error: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"dfa9da5d5154c4e7#11","at":"+5514","box":"d","what":"mm_gen_8_8_5E_error-intercept: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"dfa9da5d5154c4e7#12","at":"+5894","box":"d","what":"mm_gen_8_8_5F_compare-models: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
-@@ -345,7 +356,7 @@
+@@ -346,7 +357,7 @@
  {"key":"dfa9da5d5154c4e7#17","at":"+7764","box":"d","what":"mm_gen_8_8_6B_formula-error: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"dfa9da5d5154c4e7#18","at":"+8457","box":"d","what":"mm_gen_8_8_7A_compare-solids: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"dfa9da5d5154c4e7#19","at":"+9505","box":"d","what":"mm_gen_8_8_7D_reverse-coordinate: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
@@ -662,7 +649,7 @@ index 731162f57..fe5a456f7 100644
  {"key":"dfa9da5d5154c4e7#20","at":"+9589","box":"d","what":"mm_gen_8_8_7D_error-manhattan: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"dfa9da5d5154c4e7#21","at":"+9738","box":"d","what":"mm_gen_8_8_8A_verbal-match: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"dfa9da5d5154c4e7#22","at":"+9987","box":"d","what":"mm_gen_8_8_8A_error-sign: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
-@@ -356,7 +367,7 @@
+@@ -357,7 +368,7 @@
  {"key":"dfa9da5d5154c4e7#27","at":"+11174","box":"d","what":"mm_gen_8_8_8D_error-vertical: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"dfa9da5d5154c4e7#28","at":"+11311","box":"d","what":"mm_gen_8_8_9_context-catchup: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"dfa9da5d5154c4e7#29","at":"+12089","box":"d","what":"mm_gen_8_8_10B_dilation-factor: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
@@ -671,7 +658,7 @@ index 731162f57..fe5a456f7 100644
  {"key":"dfa9da5d5154c4e7#30","at":"+12314","box":"d","what":"mm_gen_8_8_10B_error-all-transformations: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"dfa9da5d5154c4e7#31","at":"+12677","box":"d","what":"mm_gen_8_8_10C_error-dilation: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"dfa9da5d5154c4e7#32","at":"+13013","box":"d","what":"mm_gen_8_8_10D_error-area-factor: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
-@@ -403,6 +414,7 @@
+@@ -410,6 +421,7 @@
  {"key":"e19ec0126cacedf4","at":"+12162","box":"d","what":"mm_gen_8_8_10B_table-sort: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"e1a78946df89f2e5","at":"+16047,4","box":"d","what":"mm_gen_8_8_4C_intercept-not-first-row: the draw in which the mistake shown is correct is gone."},
  {"key":"e25aa3c1caa14384","at":"+11825,21","box":"d","what":"mm_gen_8_8_10A_rotation-table: a fix from the content review: tags match the standard asked. No grader changes."},
@@ -679,7 +666,7 @@ index 731162f57..fe5a456f7 100644
  {"key":"e3339d3118ef54c3","at":"+10104","box":"d","what":"mm_gen_8_8_8B_match-story: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"e4f4aa2cd735ad04","at":"+12028","box":"d","what":"mm_gen_8_8_10B_identify-rigid: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"e4f8d21439d21d75","at":"+14394","box":"d","what":"mm_gen_8_8_12A_reverse-years: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
-@@ -413,8 +425,15 @@
+@@ -420,8 +432,15 @@
  {"key":"e82ecacf54236749","at":"+15873","box":"d","what":"mm_gen_8_8_12G_compare-programs: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"e89a9ed3ae124531","at":"+15298","box":"d","what":"mm_gen_8_8_12D_compound-two-years: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"e9584a149b88f729","at":"+2231","box":"d","what":"mm_gen_8_8_3B_compare-attributes: a fix from the content review: explanations that match the question. No grader changes."},
@@ -707,18 +694,19 @@ index 000000000..f79c23a75
 +- **familyVersion** rises by one on each family. It is a stamp on the served question; mastery is scored by standard and family id, so stored evidence counts as before.
 +- **When a student sees it.** Nothing changes until a Path release that holds these questions is published. The lesson labels change when a teacher re-imports the lesson.
 diff --git a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
-index 3be374de0..625633710 100644
+index f1b33251c..9fd256c4f 100644
 --- a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
 +++ b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
-@@ -8,6 +8,8 @@
+@@ -2,7 +2,9 @@
+ {"key":"132e196e983ffe3b","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
  {"key":"6a199215bde18b65","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
- {"key":"6cfc9bcdca0b94d6","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
  {"key":"7ac035b988fc7bfb","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
 +{"key":"80b551822f08e9a0","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"932b93260ba6c92b","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
 +{"key":"abc09f042c15aec9","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
  {"key":"b033d2d3372ce2ba","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
- {"key":"dd55d4060c0d7500","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
- {"key":"e2241d62828fa78c","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."}
+ {"key":"d2319d0df476b9e8","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."}
+ ]
 diff --git a/docs/platform/writing-standard/long-explanations.txt b/docs/platform/writing-standard/long-explanations.txt
 index 9c23676b5..b5cd441be 100644
 --- a/docs/platform/writing-standard/long-explanations.txt
