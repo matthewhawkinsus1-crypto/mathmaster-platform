@@ -253,11 +253,11 @@ The counts with a patch are from the combined tree in CI's fonts, `ONE-SUBMIT-IN
 
 ### The step solver keeps the keyboard's place, and the solid task band
 
-Both are cut on main `716113f5d045`.
+`SOLID-TASK-BAND` is cut on main `716113f5d045`. `STEP-SOLVER-KEEPS-THE-KEYBOARD` is cut again on `7ce89961f5ce`, from main's own file, with its code lines unchanged; it applies on `5083a3cd6aac`, tree `aeb10d93650a`, where its browser checks below ran, and 154 nearby platform and tools tests passed on `7ce89961f5ce`. The earlier `c87a643fd2f5` does not apply and is void. The whole platform suite ran on that earlier cut only.
 
 | Patch | What changes for a student | sha256 | Tree |
 | --- | --- | --- | --- |
-| `STEP-SOLVER-KEEPS-THE-KEYBOARD` | **Does not apply on main `7ce89961f5ce`; a new cut is being tested.** After a move that leaves terms to cancel, the cursor goes to the equation, and the next Tab is on a term. On main it falls to the page. Nothing is drawn differently but the focus ring | `c87a643fd2f5d488e96b7ffbc454b8a19cc6ca29fe1d954813ff07772faedde6` | `7515e95e2279321415cab3d21d1855e2a3c0c4f3` |
+| `STEP-SOLVER-KEEPS-THE-KEYBOARD` | After a move that leaves terms to cancel, the cursor goes to the equation, and the next Tab is on a term. On main it falls to the page. Nothing is drawn differently but the focus ring | `eb84fdc7f1a233587862e33699bd8a405528026ffc34afa873522693ecc2a3c1` | `24a07a0be9791798afc2cdafc40fd28f33890b99` |
 | `SOLID-TASK-BAND` | In a lesson on a laptop, scrolled, no words show faintly through the grey band beside the fixed task. From the polish student screens lane | `d33bcc32881d181c70370bb38bc0500e74d8e4a0d023251ef31928ce6e19dc2c` | `cde21c9370765061111a266798a59d5b8f215638` |
 
 | Check | With the patch | On main |
@@ -269,17 +269,19 @@ There is no picture of either yet.
 
 ### STAAR view's colour choices
 
-Cut on main `c9734b4b6bbe`; both and the join apply as they are on `716113f5d045`. The second goes on top of the first; the first can land by itself. **For whoever merges them, two routes:**
+The first is cut on main `c9734b4b6bbe`; the second and the join are cut again on `5083a3cd6aac`, with audit three's change: the scratchpad's buttons take the choice. The earlier `7b02d4aa3a05` and `782fa35d987d` are void. The second goes on top of the first; the first can land by itself. **For whoever merges them, two routes:**
 
 - **Two pull requests, one after the other.** Each passes the switch ledger on its own parent. Leave the join out.
-- **One pull request:** both patches, then `STAAR-COLOURS-AS-ONE-LEDGER-RECORDS`. It changes ledger records only, one file. sha256 `782fa35d987d79ea676a83cb94dec31fc949536f91e86667b6cd3555223c5570`. Without it `npm run ledger:switches` exits 1, because the second patch rewrites lines the first adds.
+- **One pull request:** both patches, then `STAAR-COLOURS-AS-ONE-LEDGER-RECORDS`. It changes ledger records only, one file. sha256 `3c47664f87c147a936257cdbb6126d52f110aaa61339d2f652f1f0aa870af22d`. Without it `npm run ledger:switches` exits 1, because the second patch rewrites lines the first adds.
 
-Trees on `716113f5d045`: the first alone `71d2e5b8e7bb`, the pair `702a0b1e111a`, the pair and the join `fa4c0e73bcc3`. In the table below the trees are on `c9734b4b6bbe`.
+Trees on `5083a3cd6aac`: the pair `57e6f1b12ced`, the pair and the join `87e2a47bee2a`. In the table below the first tree is on `c9734b4b6bbe`, the second on `5083a3cd6aac`.
+
+**What ran on the new cut,** on `5083a3cd6aac`: the two browser cases, the ledger script, `switchLedger`, `staarShell` and `staarScreenReviewFixes` tests, `audit:theme-colors`. The whole platform suite ran on the earlier cut only; the new one differs by one rule in `StaarShell.css`, its two checks and the note. After the browser run one sentence of the note changed, nothing else.
 
 | Patch | What a student sees | sha256 | Tree |
 | --- | --- | --- | --- |
 | `STAAR-ANSWER-BOX-COLOURS` | What they type in an answer box takes their colour choice. On main it is 1.01 to 1.61 to 1 in the three dark choices, where words need 4.5 | `3c7a8f2ddc20af10d52e3ebe5be068b3fccf0169bf2f01a7398ecf1f19c30263` | `1975cd40bd36921031d638f3cda29b37b26ca85d` |
-| `STAAR-EVERY-WORD-COLOURS` | **A new cut is being tested, by audit three's change: the scratchpad's selected Pen button is blank in the three dark choices. The join changes with it.** Every other word on the screen does too, and the Settings, Notepad, references and Work View windows | `7b02d4aa3a051450d23ccad40514315f900a6868d7d61d4be79dd79ea7623c69` | `9f09b6cbcbcdb9b9f367ed37bc532e3482ffce9c` |
+| `STAAR-EVERY-WORD-COLOURS` | Every other word on the screen does too, and the Settings, Notepad, references, Work View and scratchpad windows | `119ec289ae50f2ef4bc88e730383e855f17aa9fd82bbf6002c888296e4beabb4` | `57e6f1b12cedab8a731a32155717b91bcf7407ce` |
 
 **For the owner: in a colour choice, right and wrong are no longer green and red.** They are told by words and marks. Wrong on the left, right on the right:
 
@@ -287,9 +289,10 @@ Trees on `716113f5d045`: the first alone `71d2e5b8e7bb`, the pair `702a0b1e111a`
 
 | Check, at 1366 by 768, in a light and a dark browser | With the patch | On main |
 | --- | --- | --- |
-| Both cases together, with the pair and the join | 248 pass | 138 fail, 110 pass |
+| Both cases together, with the pair and the join, the scratchpad among them | 266 pass | 147 fail, 119 pass |
+| `staarEveryWord` with the scratchpad's rule taken out | 9 fail, each at the scratchpad: the three dark choices in a light browser, the six light ones in a dark browser | |
 | `staarBoxColours`: the typed answer, its sample and the cursor, while answering, marked wrong and marked right | 62 pass, also with the first patch alone | In the row above |
-| `staarEveryWord`: every word in all nine choices, in those three states, in four windows and with an answer picked; the focus ring; right and wrong in words | 186 pass | In the row above |
+| `staarEveryWord`: every word in all nine choices, in those three states, in four windows and with an answer picked; the focus ring; right and wrong in words | 204 pass | In the row above |
 | The standard colours, before and after, ten pictures compared | Not one pixel differs | |
 | Each unit test, with its rule taken out | A test fails each time | |
 
@@ -307,7 +310,11 @@ The second, before and after a wrong answer (this picture and the two others wer
 
 ![Every word can be read](pictures/staar-every-word-colours.jpg)
 
-The standard colours, before and after:
+The scratchpad in Yellow on Blue, main and patch, in a light and a dark browser:
+
+![The scratchpad's buttons can be read](pictures/staar-scratchpad.jpg)
+
+The standard colours, before and after (taken on the earlier cut):
 
 ![No difference](pictures/staar-standard-colours-unchanged.jpg)
 

@@ -1,6 +1,6 @@
-From fd07945306f2811aa843f5e7cd2a8b4a253a6503 Mon Sep 17 00:00:00 2001
+From 2a29162818e97a0016c60c2eb04a5fdc8bec4c01 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 11:01:40 +0000
+Date: Wed, 23 Dec 2026 19:19:00 +0000
 Subject: [PATCH 1/2] The step solver keeps the keyboard's place after a move
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
@@ -33,10 +33,10 @@ index 000000000..e8a452ed2
 +
 +Held by `stepAlgebraBoardFocus.test.mjs` and by `toCancel` in `tests/browser/stepAlgebraFirstOperand.mjs`, on a Chromebook and a phone.
 diff --git a/src/StepByStepAlgebraCore.jsx b/src/StepByStepAlgebraCore.jsx
-index 0284d59d7..24f35380b 100644
+index 127205622..de6306c12 100644
 --- a/src/StepByStepAlgebraCore.jsx
 +++ b/src/StepByStepAlgebraCore.jsx
-@@ -103,7 +103,7 @@ import { hintCostSentence } from './platform/supports/hints/hintCopy.js';
+@@ -104,7 +104,7 @@ import { hintCostSentence } from './platform/supports/hints/hintCopy.js';
  import { isStepNotQueued } from './platform/student/submissionNotQueued.js';
  import { focusForEnter, resolveToolEnterAction } from './platform/interaction/answerEntryUx.js';
  import { useDeferredFocusHost } from './platform/interaction/answerFocusPolicy.js';
@@ -45,7 +45,7 @@ index 0284d59d7..24f35380b 100644
  import { START_OVER } from './platform/student/studentWords.js';
  import { SR_ONLY_STYLE } from './ui/srOnly.js';
  
-@@ -727,6 +727,19 @@ export default function StepByStepAlgebra({
+@@ -728,6 +728,19 @@ export default function StepByStepAlgebra({
      return () => window.cancelAnimationFrame(frame);
    }, [stepCommitFocus, deferredFocusHost]);
  
@@ -65,7 +65,7 @@ index 0284d59d7..24f35380b 100644
    // The committed equation as LaTeX, once per equation: the board's
    // data-math-state, the operand keyboard's letters and the reported work all read it.
    // A side can be one the student typed that the parser cannot read on its
-@@ -1628,6 +1641,7 @@ export default function StepByStepAlgebra({
+@@ -1635,6 +1648,7 @@ export default function StepByStepAlgebra({
        setMessage({ tone: 'growth', text: 'Enter the value or expression for the operation first.' });
        return;
      }
@@ -73,7 +73,7 @@ index 0284d59d7..24f35380b 100644
      setMessage(null);
      let move;
      try {
-@@ -1677,6 +1691,7 @@ export default function StepByStepAlgebra({
+@@ -1684,6 +1698,7 @@ export default function StepByStepAlgebra({
          await commitMove(move);
        }
      } else {
@@ -227,32 +227,34 @@ index ab69557ff..1a65deef3 100644
 2.43.0
 
 
-From 6516409e24665c7ad757857952c46baa7008e939 Mon Sep 17 00:00:00 2001
+From e20e61bace5338f67d76187830480d1c8339c51f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 11:01:42 +0000
+Date: Wed, 23 Dec 2026 19:19:01 +0000
 Subject: [PATCH 2/2] Ledger: The step solver keeps the keyboard's place after
  a move, box a
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json | 6 ++++++
- .../switch-ledger/src/platform/algebra/boardFocus.js.json   | 3 +++
- 2 files changed, 9 insertions(+)
- create mode 100644 docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
+ docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json   | 4 ++++
+ .../switch-ledger/src/platform/algebra/boardFocus.js.json     | 3 +++
+ 2 files changed, 7 insertions(+)
  create mode 100644 docs/plans/switch-ledger/src/platform/algebra/boardFocus.js.json
 
 diff --git a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
-new file mode 100644
-index 000000000..7823f0a7c
---- /dev/null
+index 27cfc0b9b..395176d34 100644
+--- a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
 +++ b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
-@@ -0,0 +1,6 @@
-+[
-+{"key":"21fb4d85a22d2614","at":"+730,13","box":"a","what":"After a move that leaves terms to cancel, focus goes to the equation (held) (notes/step-solver-keeps-the-keyboard.md)"},
-+{"key":"6199c73c5b27f0e5","at":"+106","box":"a","what":"After a move that leaves terms to cancel, focus goes to the equation (held) (notes/step-solver-keeps-the-keyboard.md)"},
-+{"key":"63031f4db2a8a7f2","at":"+1644","box":"a","what":"After a move that leaves terms to cancel, focus goes to the equation (held) (notes/step-solver-keeps-the-keyboard.md)"},
-+{"key":"9938c53b9bce1141","at":"+1694","box":"a","what":"After a move that leaves terms to cancel, focus goes to the equation (held) (notes/step-solver-keeps-the-keyboard.md)"}
-+]
+@@ -1,6 +1,10 @@
+ [
+ {"key":"2172b456099a01e7","at":"+1152,0","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
++{"key":"21fb4d85a22d2614","at":"+731,13","box":"a","what":"After a move that leaves terms to cancel, focus goes to the equation (held) (notes/step-solver-keeps-the-keyboard.md)"},
++{"key":"6199c73c5b27f0e5","at":"+107","box":"a","what":"After a move that leaves terms to cancel, focus goes to the equation (held) (notes/step-solver-keeps-the-keyboard.md)"},
++{"key":"63031f4db2a8a7f2","at":"+1651","box":"a","what":"After a move that leaves terms to cancel, focus goes to the equation (held) (notes/step-solver-keeps-the-keyboard.md)"},
+ {"key":"701356b92c3269ce","at":"+1349,8","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
++{"key":"9938c53b9bce1141","at":"+1701","box":"a","what":"After a move that leaves terms to cancel, focus goes to the equation (held) (notes/step-solver-keeps-the-keyboard.md)"},
+ {"key":"a3d72d2a2df36b06","at":"+1156,5","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+ {"key":"c8d57e177c81ff1e","at":"+67","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+ {"key":"ceb6ff7a83e2cdae","at":"+1357,0","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
 diff --git a/docs/plans/switch-ledger/src/platform/algebra/boardFocus.js.json b/docs/plans/switch-ledger/src/platform/algebra/boardFocus.js.json
 new file mode 100644
 index 000000000..6d4c68996

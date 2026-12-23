@@ -1,30 +1,30 @@
-From b5dbbcc174b4086b74afdfdefc752966836cd8a2 Mon Sep 17 00:00:00 2001
+From 6a67787409778d9321f6573a700797d5268e728f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 11:01:36 +0000
+Date: Wed, 23 Dec 2026 21:20:10 +0000
 Subject: [PATCH 1/2] STAAR view: every word takes the student's colour choice
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- .../notes/staar-every-word-in-the-choice.md   |  17 ++
- src/components/staar/StaarShell.css           |  78 ++++++++-
- .../assignmentChromeJourneys.mjs              | 149 ++++++++++++++++++
- tests/platform/staarShell.test.mjs            |  12 ++
- 4 files changed, 253 insertions(+), 3 deletions(-)
+ .../notes/staar-every-word-in-the-choice.md   |  19 +++
+ src/components/staar/StaarShell.css           |  81 ++++++++-
+ .../assignmentChromeJourneys.mjs              | 157 ++++++++++++++++++
+ tests/platform/staarShell.test.mjs            |  13 ++
+ 4 files changed, 267 insertions(+), 3 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/staar-every-word-in-the-choice.md
 
 diff --git a/docs/plans/switch-ledger/notes/staar-every-word-in-the-choice.md b/docs/plans/switch-ledger/notes/staar-every-word-in-the-choice.md
 new file mode 100644
-index 000000000..6b756761f
+index 000000000..ba43417d5
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/staar-every-word-in-the-choice.md
-@@ -0,0 +1,17 @@
+@@ -0,0 +1,19 @@
 +# STAAR view: every word takes the student's colour choice (lane: polish fixes, question screen)
 +
 +Box **a**, a visible change with no switch. **Held: it waits for the owner's own yes.** It goes on top of `staar-answer-box-colours.md`. One product file, `StaarShell.css`.
 +
 +**What was wrong:** a colour choice reached the question's ground and its plain words, and left the rest as the theme had them. Dark words stayed on dark ground, and pale fills sat under pale words. Words need 4.5 to 1. On main, on one screen, up to 26 pieces of text fell short in the three dark choices, and up to 17 in the six light ones in a dark browser. After a wrong answer the question's own words fell to about 1 to 1.
 +
-+**What changes, in the nine colour choices only:** every word, line and fill of a question takes the choice, and so do the Settings and Notepad windows, the references, the calculator chooser and Work View. What is picked or switched on has a thick edge inside its own.
++**What changes, in the nine colour choices only:** every word, line and fill of a question takes the choice, and so do the Settings and Notepad windows, the references, the calculator chooser, Work View and the scratchpad. What is picked or switched on has a thick edge inside its own.
 +
 +**For the owner to know: right and wrong are no longer green and red in a colour choice.** They are told by words and marks: "✓ Correct" and "Correct! This question is complete.", against "× Check this" and "Not quite. You have 2 tries left." The thin edge of the box keeps its green or red.
 +
@@ -32,11 +32,13 @@ index 000000000..6b756761f
 +
 +**CI must confirm the formulas.** The check reads the ink of each digit a formula draws, and it is clear in all nine. But the browser it ran in here is newer than CI's, and is known to recolour some formulas by itself. A pass here is not proof for formulas.
 +
-+**Not looked at:** the two calculators once opened, the scratchpad, and the questions that draw a graph.
++**The scratchpad, found by audit three:** its selected Pen button was blank in the three dark choices, and in the six light ones in a dark browser, because the button names no colour of its own and its pale fill had become the student's ground. Eraser, Undo, Close and the arrows were blank on main too. All of its buttons take the choice now.
++
++**Looked at by audit three, not by this lane:** the two calculators and eleven questions that draw a graph or use a tool. Left as on main: some axis numbers, at 3.47 and 2.65 to 1, and the function graph's "Step 1" heading.
 +
 +Held by `staarShell.test.mjs`, and by `staarEveryWord` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`: every word, in all nine, in a light and a dark browser, while answering, marked wrong, marked right and with an answer picked. It also holds the focus ring, at 3 to 1.
 diff --git a/src/components/staar/StaarShell.css b/src/components/staar/StaarShell.css
-index e9c617ff7..7511dd640 100644
+index e9c617ff7..9ec7e3743 100644
 --- a/src/components/staar/StaarShell.css
 +++ b/src/components/staar/StaarShell.css
 @@ -66,6 +66,7 @@
@@ -116,7 +118,7 @@ index e9c617ff7..7511dd640 100644
    color: var(--staar-fg);
  }
  /* Marked right or wrong, the box stays on that ground: the pale fill it takes would sit under white or yellow words. Its
-@@ -95,15 +158,24 @@
+@@ -95,15 +158,27 @@
    --mm-error-subtle: var(--staar-bg);
    --mm-success-subtle: var(--staar-bg);
  }
@@ -141,21 +143,24 @@ index e9c617ff7..7511dd640 100644
 +.staar-shell[data-staar-scheme='whiteOnBlack'] { --staar-bg: #000000; --staar-fg: #ffffff; --staar-teal: #4fb3d9; --staar-on-teal: var(--staar-bg); --staar-link: #9fd3ff; }
 +.staar-shell[data-staar-scheme='whiteOnRed'] { --staar-bg: #8b0000; --staar-fg: #ffffff; --staar-teal: #ffd0d0; --staar-on-teal: var(--staar-bg); --staar-link: #ffe0e0; }
 +.staar-shell[data-staar-scheme='yellowOnBlue'] { --staar-bg: #000080; --staar-fg: #ffff00; --staar-teal: #ffff00; --staar-on-teal: var(--staar-bg); --staar-link: #ffff66; }
++/* The scratchpad's buttons name no colour, so they kept the browser's dark words on the student's ground. Not every window:
++   Work View's Submit has a fill of its own. */
++.staar-shell:not([data-staar-scheme='default']) .staar-scroll [aria-label='Full-screen scratchpad'] button { color: var(--staar-fg); }
  
  body.mm-staar-active { overflow: hidden; }
  /* A teacher's preview: the Teacher review panel (TeacherQuestionReviewPanel.jsx,
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index 1b242dfd1..a780a2c65 100644
+index 1b242dfd1..33b1e9b53 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-@@ -569,6 +569,155 @@ if (wanted('staarBoxColours')) {
+@@ -569,6 +569,163 @@ if (wanted('staarBoxColours')) {
    }
  }
  
 +/* --------------------------------------------------- staarEveryWord */
 +// staarEveryWord: in STAAR view, in each of the nine colour choices, every word on the screen is at least 4.5 to 1, in a
 +// light and a dark browser: while answering, after a wrong answer, after a right one, in the Settings and Notepad
-+// windows, the references and Work View. The focus ring is at least 3 to 1, and right and wrong are told apart by words
++// windows, the references, Work View and the scratchpad. The focus ring is at least 3 to 1, and right and wrong are told apart by words
 +// and marks. Greyed-out buttons are left out, and so is the pale CORRECT stamp, which repeats the verdict beside it. The
 +// standard colours are the ordinary screen's: here they must only be untouched by any choice.
 +if (wanted('staarEveryWord')) {
@@ -266,6 +271,14 @@ index 1b242dfd1..a780a2c65 100644
 +          await read('Work View', choice, '.mathmaster-work-view-host[data-open="true"]');
 +          await page.locator('.mathmaster-work-view-header').getByRole('button', { name: /Close/ }).first().click();
 +          await page.waitForTimeout(300);
++          await page.locator('.staar-shell').getByRole('button', { name: /Graph\/Draw/ }).first().click();
++          const pad = page.locator('[aria-label="Full-screen scratchpad"]');
++          await pad.waitFor();
++          await page.waitForTimeout(400);
++          await read('the scratchpad', choice, '[aria-label="Full-screen scratchpad"]');
++          if (process.env.SCREENSHOTS && choice === 'yellowOnBlue') await page.screenshot({ path: `${process.env.SCREENSHOTS}/scratchpad-${colorScheme}.png`, caret: 'initial' });
++          await pad.getByRole('button', { name: 'Close', exact: true }).click();
++          await pad.waitFor({ state: 'detached' });
 +        }
 +        if (process.env.SCREENSHOTS && ['whiteOnBlack', 'lightBlue'].includes(choice)) await page.screenshot({ path: `${process.env.SCREENSHOTS}/word-${colorScheme}-${choice}-${state.replace(' ', '-')}.png`, caret: 'initial' });
 +      }
@@ -305,10 +318,10 @@ index 1b242dfd1..a780a2c65 100644
  if (wanted('lobbyInvite')) {
    // What the teacher's "Open lobby" writes for this student (as the
 diff --git a/tests/platform/staarShell.test.mjs b/tests/platform/staarShell.test.mjs
-index 393b9785e..2c4998665 100644
+index 393b9785e..4c6c97784 100644
 --- a/tests/platform/staarShell.test.mjs
 +++ b/tests/platform/staarShell.test.mjs
-@@ -252,3 +252,15 @@ test('in every colour choice an answer box takes the choice, and its words and s
+@@ -252,3 +252,16 @@ test('in every colour choice an answer box takes the choice, and its words and s
      assert.ok(against(ink.map((v, at) => v * share + ground[at] * (1 - share)), ground) >= 4.5, `${name}: its sample`);
    }
  });
@@ -322,15 +335,16 @@ index 393b9785e..2c4998665 100644
 +  const apart = /^--mm-(shadow|scrim|graph-|disabled-text|px$|control-|font|radius|space|sticky-fade-clear)/;
 +  const missing = [...new Set([...tokens.matchAll(/(?<![\w-])(--mm-[a-z-]+):\s*(?:#|rgb|var\(--mm-)/g)].map((match) => match[1]))].filter((name) => !set.has(name) && !apart.test(name));
 +  assert.deepEqual(missing, [], 'a new colour in tokens.css needs its place here, or it stays the theme\'s on the student\'s ground');
++  assert.match(sheet, /\.staar-shell:not\(\[data-staar-scheme='default'\]\) \.staar-scroll \[aria-label='Full-screen scratchpad'\] button \{ color: var\(--staar-fg\); \}/, 'the scratchpad\'s buttons name no colour of their own');
 +  assert.match(sheet, /:is\(\[aria-pressed='true'\], \[aria-checked='true'\], \[aria-selected='true'\]\) \{\s*box-shadow: inset 0 0 0 3px var\(--staar-fg\) !important;/);
 +});
 -- 
 2.43.0
 
 
-From 4eb552dbe96eeebc38d974d223bff11ebbe267f1 Mon Sep 17 00:00:00 2001
+From aeb944ecdbc424b16d4ab3c48eca740b45c27483 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 11:01:38 +0000
+Date: Wed, 23 Dec 2026 20:01:57 +0000
 Subject: [PATCH 2/2] Ledger: STAAR view: every word takes the student's colour
  choice, box a
 
@@ -340,7 +354,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  1 file changed, 4 insertions(+)
 
 diff --git a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
-index 13bbd418f..ba2e2e4a2 100644
+index 13bbd418f..1bbdb319d 100644
 --- a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
 +++ b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
 @@ -1,4 +1,8 @@
@@ -349,7 +363,7 @@ index 13bbd418f..ba2e2e4a2 100644
  {"key":"2a46cccf425e499a","at":"+91,7","box":"a","what":"In STAAR view an answer box takes the student's colour choice (held, waits for the owner's yes) (notes/staar-answer-box-colours.md)"},
 +{"key":"3c3b8e1c6e4b2767","at":"+90,62","box":"a","what":"In STAAR view every word takes the student's colour choice, and right and wrong are told by words and marks (held, waits for the owner's yes) (notes/staar-every-word-in-the-choice.md)"},
 +{"key":"6bb4daa2cd2f5527","at":"+161,9","box":"a","what":"In STAAR view every word takes the student's colour choice, and right and wrong are told by words and marks (held, waits for the owner's yes) (notes/staar-every-word-in-the-choice.md)"},
-+{"key":"88ad3fe95f58ece1","at":"+176,3","box":"a","what":"In STAAR view every word takes the student's colour choice, and right and wrong are told by words and marks (held, waits for the owner's yes) (notes/staar-every-word-in-the-choice.md)"},
++{"key":"818e66cb63d20d41","at":"+176,6","box":"a","what":"In STAAR view every word takes the student's colour choice, and right and wrong are told by words and marks (held, waits for the owner's yes) (notes/staar-every-word-in-the-choice.md)"},
  {"key":"ab3dda2d6ed68e5b","at":"+85,4","box":"a","what":"In STAAR view an answer box takes the student's colour choice (held, waits for the owner's yes) (notes/staar-answer-box-colours.md)"}
  ]
 -- 
