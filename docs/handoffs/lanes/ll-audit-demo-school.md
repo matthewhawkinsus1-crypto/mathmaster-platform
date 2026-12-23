@@ -26,6 +26,33 @@ So with the lane's pattern 14 students would pass as 15. With mine on, the check
 
 **Checked.** Every line read: nine files, all under `tests/`. The video school's 702 records are unchanged. Eleven test files, 81 of 81. Five faults of mine: four red. The fifth, every student planned to do the whole week, passes: the "real mix" test is weak, and I do not make it a condition. The server's own answer and the page's are held equal by a test, and I broke that twice: red both times. The rebuild for every school Wednesday is running: 7 so far, 0 failed. **Not run:** the full suite with it, Firefox, Safari, phone sizes, and starting a session as a student.
 
+**The lanes lead's two further questions** (answered 10:20 UTC).
+
+*Is the edited Discipline check in `DEMO-CLASSROOM` (`052b5a1bee4b`) as strict?* **No: it is weaker.** It wants "2 violations" and one "Tardy 1" somewhere after. On the screen's own text, in both views, it passes:
+
+| Fault | That check | With my patch |
+| --- | --- | --- |
+| One tardy and one dress code | **passes** | red |
+| Nobody listed, or only the two late students | **passes** | red |
+| A third mark, a device collected | **passes** | red |
+| "0 violations" | red | red |
+
+[`CHANGE-6-TWO-TARDIES.patch`](ll-audit-demo-school/CHANGE-6-TWO-TARDIES.patch), sha256 `208c7c8cdbf6ae780a3670581d5bbbe0c94aade0fb5bd2021eb9e94d52bfc155`, goes on after change 5, giving `a906856a2cb38e431bcd489615478a185149b77f` on `e8dc866bb` and `5e84abfc567e284086ad776042d3df4c91e36224` on `19a69d6ac`. It counts the class, both tardies, and no other mark. With both changes on, the whole screen check passes in both views. The owner's sentence itself was never at risk: `demoSchoolClassroom.test.mjs` reads the records, and a dress code there is red.
+
+*Were the 184 sessions planned, dealt and marked by the server's own functions?* **Yes.** I logged every write to a session, a week or a mastery record, by the server function running at the time:
+
+| Record | Written by | Writes |
+| --- | --- | --- |
+| Session | `startMyMathPathSession` | 184 |
+| Session | `issueNextQuestion` | 812 |
+| Session | `submitPathResponse` | 1,061 |
+| Week | `resolveWeeklyPathGoalSnapshot` | 74 |
+| Mastery | `ingestStudentSubmissions`, `submitPathResponse` | 4,590 and 1,481 |
+
+Nothing else wrote one, and no line of `demoWork/` sets one. Two things are the demo's own, as its page says: how many sessions each student does and how often they are right, and the call to the product's own planner that proposes the week, which a student's page makes in real life.
+
+One start of the rig broke off while this machine was overloaded, during the last run of the screen check. The rig's `in.sh` proves the seal itself each time, and did; the full proof passed again straight after.
+
 ### 23 December 2026, 08:50 UTC: THE FINAL TEN, and the eleventh. Read this one
 
 Branch `claude/lane-demo-sample-work` at `5ac5f6ef7`. The eight below keep the hashes I read; two follow them. All ten were rebuilt here on both previews, and every tree is as the lane stated.
@@ -40,7 +67,7 @@ Branch `claude/lane-demo-sample-work` at `5ac5f6ef7`. The eight below keep the h
 
 **09:40 UTC: the lane has taken it, byte for byte, as an eleventh patch, `DEMO-TWO-CHECKS`** (`284f5044b04076a39b4220ee55278449cb3536088d2ce9abe0e175b1c3ce2d95`, at `22fd75399`), and its page now names the edited check. **So all eleven are TAKE, together, ending at `eea9762b1497f169bdefeab6925d15003c7e6a73` on `e8dc866bb`.** A twelfth, `DEMO-PATH`, is on the branch and is not ready to read; I have not read it.
 
-**Take all ten together, in the lane's order, with that patch on.**
+**Take all ten together, in the lane's order, with that patch on.** (10:20 UTC: `DEMO-CLASSROOM` also has a change, change 6 above: the demo's own screen check only.)
 
 **`DEMO-KEEP-ON-RELOAD`, on screen.** Started from the start page's own button, a goal set as Devon, then the teacher's tab:
 
