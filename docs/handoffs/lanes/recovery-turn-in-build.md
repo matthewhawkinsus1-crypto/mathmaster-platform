@@ -2,6 +2,76 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 07:58 UTC: CUT 1 MUST NEVER LAND WITHOUT CUT 1D; cut 10 again; cut 11
+
+### Cut 1 alone turns a CI browser check red, and the check is right
+
+**My miss:** I had never run the browser journeys on cut 1. `tests/browser/teacherWorkflow/recoveryHoldJourneys.mjs` on main `2e9ff54b9927` alone: exit 0. With my patches: exit 1, findings S1 and T2, "the student never reads 'incorrect'".
+
+**Why.** Cut 1's line on the Recovery page ended "A question with no saved answer counts as incorrect." MathMaster leaves out, or holds, a question it cannot show; that one has no saved answer either, and is never marked wrong. For it the sentence was untrue.
+
+| | Patch, in `slice-patches/held/` | sha256 | Tree after, on main `2e9ff54b9927` |
+|---|---|---|---|
+| **1D**, on cut 1 | `cut-1D-HELD-blank-earns-no-credit-MUST-TRAVEL-WITH-CUT-1.patch` | `dcded94f47a32f539ca7a6162a3d0bdf8f835112ac4346a26614a277cab14d3a` | `9438f4065afb9d61c6da345ad52e901a9fbd419d` |
+| **One pull request:** cuts 1, 1D and 1C, with their ledger rows joined | `ONE-PULL-REQUEST-cut-1-with-1C-and-1D.patch` | `e3d5b00fc529fd3ec3cf20933055072bc9aebaaf90e0893f177eefb324d8b8b1` | `bf6ea3f2c5b9b0208a580f2f006b12404810f75d` |
+
+- **The new words, for the owner:** "Closes Mon, Dec 21, 11:59 PM. When time ends, your saved answers are turned in. A question you leave blank earns no credit." They replace words approved with cut 1, so they need a yes of their own.
+- **The check is not touched.** With 1D on the whole stack: exit 0, 450 checks at every size, no findings. 1D's platform test was red first; now 14 pass. Lint exit 0. Ledger exit 0 on cut 1.
+- **The joined patch** has exactly the code and tests of the three, and only ledger rows differ. Switch ledger against main `2e9ff54b9927`: exit 0. Cut 1's own file and hash stand.
+
+**Every other place that says a question without an answer counts as wrong or as 0, on the whole stack:**
+
+| Where | What it says | True there? |
+|---|---|---|
+| `SectionRecoveryRunner.jsx:737` (on main), the question before Submit | "2 questions have no saved answer and will count as incorrect." | Yes. It counts only what the student left; a question MathMaster could not show is taken out first, and is named in the next sentence as not counting |
+| `SectionRecoveryRunner.jsx:911` (on main), under a question | "Every try on this question is used, so it will count as incorrect." | Yes |
+| `gradebookClosedWords.js` (cut 4), the gradebook after the final deadline | "The 2 unanswered questions count as 0." | Yes. It speaks of the lesson's own questions, not a Recovery's |
+| `SecureExamSubmitReview.jsx:106`, `secureExamNavigationModel.js:652`, `:653` | "Questions left blank count as zero." | Not a Recovery; not mine, not changed |
+| The teacher's Recovery notes, class list and notices | nothing of the kind | |
+
+### Cut 10 again, after audit one
+
+**Its find:** the browser keeps old copies of these records and answers from them first, and my page counted that answer. Only the server's answer counts now.
+
+| | |
+|---|---|
+| sha256 | `53a4ef52828f8326200a3f9ddb30b236d30281cd658f0eb48a967a6330be4131` (same file name; the old hash `7c241d67...` is dead) |
+| Base; tree after | main `2e9ff54b9927` with my eleven (`4a56aac14482`); `4fa0fe2b68d557c4e8613e092aaf868db456580a` |
+
+- **Ran:** 7 tests of its own, the new ones red first; 20 of 20 faults red; ledger, lint and build exit 0; first load 0 bytes on all three pages.
+- **On the emulators with the real rules, real sign-in and the real app,** two teachers sharing one lesson:
+
+| What was tried | What came back |
+|---|---|
+| Each teacher reads a record of their own student, by token | 200 and 200 |
+| Each teacher reads a record of the other's student | **403 and 403** |
+| First teacher opens the lesson from Assignments | 8 in class: 4 working, 4 not signed in |
+| Second teacher, on their own class | 3 in class: 2 working, 1 not signed in. The browser asked for their own three records and no other |
+| Second teacher, on the first teacher's class button | "0 in class", all zeros: no number of the first teacher's |
+| An hour-old copy on the device, then the class starts working | "Checking who is working now…" at 57 ms, 4 working at 255 ms. The false zero never showed |
+| No network, for 14 seconds | "Checking who is working now…" throughout |
+| One, then two students given to another teacher while the page is open | "Could not check 1 student, so that student is not counted here." / "Could not check 2 students, so they are not counted here." |
+
+Pictures: `pictures/held/live-checking-*`, `live-could-not-check-1-*`, `-2-*`, `live-second-teacher-*`. For "checking", the script added six seconds to every request.
+
+### Cut 11, held: "Grade Transfer" becomes "Grade Export" in the Recovery notes
+
+| | |
+|---|---|
+| Patch | `cut-11-HELD-recovery-names-grade-export-ON-TOP-OF-CUT-10.patch` |
+| sha256 | `9de272bc202e53c3c8441e150237c26957b283cdc64df767de99ceba9a083e6b` |
+| Tree after | `03f1c27a38e849c4c53b8feeeb2a0f654230623a` |
+
+- **Words:** "... Until then no Recovery score counts, and Classroom and Grade Export wait." (three places) and "The change is recorded with your name and sent on to Classroom and Grade Export."
+- **An expectation moved to the new name, nothing loosened:** `recoveryHoldJourneys.mjs:438` now asks for the new words and also refuses the old name.
+- **Ran:** its test red first, then 16 pass; 4 of 4 faults red; ledger, lint and build exit 0; first load 0 bytes.
+
+### Where the whole stack stands
+
+All fourteen patches on main `2e9ff54b9927`: every `git apply` exit 0, tree `47fffd398daccb3b5e296057c6302e565a577a36`.
+
+**Still running:** the browser journeys that touch my files, on main alone and on the fourteen. Until that list is here, every patch of mine is **not proven in CI's browser checks**. The full platform suite has not been run on the fourteen; the last full run was on ten.
+
 ## 2026-12-23, 07:13 UTC: cut 10, held: the assignment page's live numbers are true from every screen; answers to rows (B) and (C)
 
 ### (A) "0 working now, 30 not signed in"
@@ -726,6 +796,7 @@ No file joins or leaves. Cut 3 does not grow because the new words are shorter a
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 |---|---|---|---|---|---|
+| A teacher whose lesson is also given to another teacher's class: Assignments, press the lesson | A button for the other teacher's class, and the page may open on it: "Students · live now, 0 in class", all zeros, as if the class were empty | no | teacher | `src/components/teacher/AssignmentHub.jsx`, `assignedClasses` | two made-up teachers sharing a lesson, on the emulators |
 | Student, a Recovery just turned in, phone, 200% text | "Original", "Recovery" and "Final" run into each other above the scores: "OriginaRecoveryFinal" (`recovery-turn-in-build/pictures/held/finished-phone-large-text.jpg`) | no | student | `src/components/student/SectionRecoveryRunner.jsx`, the three columns on the finished page | test school, tests/browser/teacherWorkflow fixture, behind the proved block |
 | Grades, any class, Details for a student, the question cards | Our own code names in each card's title: "Question 28 · polynomialWorkshop · Grade ×1.75", "Question 29 · multiAnswer". At 200% text on a phone the long one runs out of its card (`recovery-turn-in-build/pictures/held/headings-last-laptop.jpg`, `headings-last-phone-large-text.jpg`) | yes | teacher, visitor | `src/app/teacher/gradebookTabView.jsx` | demo school: preview `19a69d6ac` with my six cuts, behind the proved block |
 | Grades, Algebra II — Period 3, Remainder & Factor Theorems, Assignment details, Warm-Up & DOL Recovery | In green: "Ready: a student who needs it can recover the Warm-Up and the DOL with fresh questions." Now cut 7, held. The lesson closed on Dec 18, so nobody can. Press "Show who can recover" and the numbers right below say 30 closed and 29 closed (`recovery-turn-in-build/visitor-walk/15-hub-roster.jpg`) | yes | teacher, visitor | `src/platform/recovery/recoveryReadinessCopy.js:64` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |

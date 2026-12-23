@@ -1,9 +1,9 @@
 diff --git a/docs/plans/switch-ledger/notes/assignment-page-live-numbers.md b/docs/plans/switch-ledger/notes/assignment-page-live-numbers.md
 new file mode 100644
-index 000000000..580503b30
+index 000000000..5b32e0866
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/assignment-page-live-numbers.md
-@@ -0,0 +1,12 @@
+@@ -0,0 +1,13 @@
 +# The assignment page's live numbers are true from every screen (cut 10)
 +
 +In Assignments, pressing the lesson in session said "0 working now, 30 not signed in" while Home said 22 of 30 were working. Found by the assignments and Library lane (2026-12-23), whose design this follows.
@@ -11,6 +11,7 @@ index 000000000..580503b30
 +- **Why.** Live presence is streamed only behind Home and Classes (`useTeacherPresence.js`). Opened from Assignments or Grades, the page counted an empty room.
 +- **Now** the page listens to the class it shows, one student's record at a time as the rules allow, while it is open on a lesson that is not closed. It stops when it closes. A closed lesson listens to nobody, as before.
 +- **It counts nobody until every student has answered.** Until then: "Checking who is working now…". Over Home or Classes, what they already stream shows at once.
++- **Only the server's answer counts** (found by audit one). The browser keeps old copies of these records and answers from them first; offline, it answers "no record". Neither is counted, so the page goes on saying "Checking who is working now…" until the server answers.
 +- **A student who cannot be read** is not called "not signed in": "Could not check 2 students, so they are not counted here."
 +- **First load:** nothing. `useTeacherPresence.js` is in it and is not changed; the new files belong to the page, which loads when it first opens. They keep their own timer, because sharing the app's would have added 36 bytes.
 +- **Cost:** one read for each student of the class each time the page opens over a screen that does not stream them, and one for each change while it is open. Over Home and Classes the browser already holds the same records.
@@ -35,21 +36,21 @@ index 23b1caded..f5250ccb5 100644
  {"key":"f4e40b88fc97e7dd","at":"+333","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/classPresence.js.json b/docs/plans/switch-ledger/src/platform/teacher/classPresence.js.json
 new file mode 100644
-index 000000000..4e8dc1e3e
+index 000000000..a421ceed7
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/teacher/classPresence.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"832df0ddb2935075","at":"+1,54 (added)","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. The assignment page listens to its own class, so its live numbers are true on every screen; words while it checks, and when a student cannot be read (tests/platform/classPresence.test.mjs)"}
++{"key":"b5b09956aef977a4","at":"+1,64 (added)","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. The assignment page listens to its own class, so its live numbers are true on every screen; words while it checks, and when a student cannot be read (tests/platform/classPresence.test.mjs)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/useClassPresence.js.json b/docs/plans/switch-ledger/src/platform/teacher/useClassPresence.js.json
 new file mode 100644
-index 000000000..bb30b614e
+index 000000000..df9829f18
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/teacher/useClassPresence.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"f3393ecd26d3af9e","at":"+1,35 (added)","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. The assignment page listens to its own class while it is open; nothing joins the first load (tests/platform/classPresence.test.mjs)"}
++{"key":"a5f6e05edfcfc17c","at":"+1,37 (added)","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. The assignment page listens to its own class while it is open; nothing joins the first load (tests/platform/classPresence.test.mjs)"}
 +]
 diff --git a/src/components/teacher/AssignmentHub.jsx b/src/components/teacher/AssignmentHub.jsx
 index 7d704ee28..013e8d9c9 100644
@@ -103,10 +104,10 @@ index 7d704ee28..013e8d9c9 100644
  
 diff --git a/src/platform/teacher/classPresence.js b/src/platform/teacher/classPresence.js
 new file mode 100644
-index 000000000..63f105daa
+index 000000000..94efa4e9c
 --- /dev/null
 +++ b/src/platform/teacher/classPresence.js
-@@ -0,0 +1,54 @@
+@@ -0,0 +1,64 @@
 +/*
 + * WHO IS WORKING NOW IN ONE CLASS, SAID ONLY ONCE IT IS KNOWN.
 + *
@@ -151,6 +152,16 @@ index 000000000..63f105daa
 +};
 +
 +/**
++ * One snapshot of one student's record. The browser keeps old copies
++ * (firebase.js persistentLocalCache) and answers from them first; offline it
++ * answers "no record". Neither says who is working now, so only the server counts.
++ */
++export const hearPresence = (presence, studentId, snapshot) => {
++  if (snapshot.metadata?.fromCache) return;
++  presence.read(studentId, snapshot.exists() ? snapshot.data() : null);
++};
++
++/**
 + * What a screen may say now: { ready, presenceById, unread }. `given` is what
 + * the screen behind already streams (Home, Classes): used until the class has
 + * answered here, and only when it holds somebody of this class.
@@ -163,14 +174,14 @@ index 000000000..63f105daa
 +};
 diff --git a/src/platform/teacher/useClassPresence.js b/src/platform/teacher/useClassPresence.js
 new file mode 100644
-index 000000000..d69512396
+index 000000000..e88963e7b
 --- /dev/null
 +++ b/src/platform/teacher/useClassPresence.js
-@@ -0,0 +1,35 @@
+@@ -0,0 +1,37 @@
 +import { useEffect, useState } from 'react';
 +import { doc, onSnapshot } from 'firebase/firestore';
 +import { db } from '../../firebase.js';
-+import { classPresenceView, createClassPresence } from './classPresence.js';
++import { classPresenceView, createClassPresence, hearPresence } from './classPresence.js';
 +
 +/*
 + * One class's presence, for a panel that can open over any teacher screen.
@@ -192,7 +203,9 @@ index 000000000..d69512396
 +    const presence = createClassPresence({ studentIds: ids, onChange: setState });
 +    const unsubscribes = ids.map((studentId) => onSnapshot(
 +      doc(db, 'presence', studentId),
-+      (snapshot) => presence.read(studentId, snapshot.exists() ? snapshot.data() : null),
++      // Or a record that has not changed would get no answer from the server at all.
++      { includeMetadataChanges: true },
++      (snapshot) => hearPresence(presence, studentId, snapshot),
 +      () => presence.failed(studentId),
 +    ));
 +    return () => {
@@ -204,10 +217,10 @@ index 000000000..d69512396
 +}
 diff --git a/tests/platform/classPresence.test.mjs b/tests/platform/classPresence.test.mjs
 new file mode 100644
-index 000000000..f1c555d3f
+index 000000000..a7e707a5a
 --- /dev/null
 +++ b/tests/platform/classPresence.test.mjs
-@@ -0,0 +1,111 @@
+@@ -0,0 +1,131 @@
 +// WHO IS WORKING NOW, ON ANY SCREEN THE ASSIGNMENT PAGE OPENS OVER.
 +//
 +// The app streams presence only behind Home and Classes. Opened from
@@ -219,7 +232,7 @@ index 000000000..f1c555d3f
 +import assert from 'node:assert/strict';
 +import { readFileSync } from 'node:fs';
 +
-+import { classPresenceView, createClassPresence } from '../../src/platform/teacher/classPresence.js';
++import { classPresenceView, createClassPresence, hearPresence } from '../../src/platform/teacher/classPresence.js';
 +import { classLiveProgress } from '../../src/platform/teacher/assignmentProgress.js';
 +import { componentSource, executableSource } from './helpers/sourceContract.mjs';
 +
@@ -275,6 +288,26 @@ index 000000000..f1c555d3f
 +  assert.equal(r.states.length, before);
 +});
 +
++test('a copy kept on this device is not an answer: only the server says who is working', () => {
++  const r = room();
++  const says = (fromCache, data) => ({ metadata: { fromCache }, exists: () => data !== null, data: () => data });
++  const old = { ...working, updatedAt: NOW - 3_600_000, lastInteractionAt: NOW - 3_600_000 };
++  ROSTER.forEach(({ id }) => hearPresence(r, id, says(true, old)));
++  hearPresence(r, 's1', says(true, null));
++  r.tick();
++  assert.equal(r.states.length, 0, 'an hour-old copy would say nobody is signed in; so would no copy at all, offline');
++  ROSTER.forEach(({ id }) => hearPresence(r, id, says(false, working)));
++  r.tick();
++  assert.equal(classLiveProgress({ assignment: { id: 'a1' }, roster: ROSTER, presenceById: view(r.states.at(-1)).presenceById, nowValue: NOW }).workingHere.length, 3);
++  // Later, the line drops: what was known stands, and an old copy still says nothing.
++  hearPresence(r, 's1', says(true, null));
++  r.tick();
++  assert.equal(r.states.length, 1);
++  hearPresence(r, 's1', says(false, null));
++  r.tick();
++  assert.deepEqual(Object.keys(r.states.at(-1).presenceById), ['s2', 's3']);
++});
++
 +test('a room of devices reporting every few seconds redraws the page at most once a second', () => {
 +  const r = room();
 +  ROSTER.forEach(({ id }) => r.read(id, working));
@@ -316,6 +349,6 @@ index 000000000..f1c555d3f
 +  assert.match(hub, /classLiveProgress\(\{ assignment, roster: roster\.filter\(\(student\) => !presence\.unread\.includes\(student\.id\)\), presenceById: presence\.presenceById, nowValue, nameOf \}\)/);
 +  assert.match(hub, /\{presence\.ready \? \(/);
 +  const hook = executableSource(readFileSync(new URL('../../src/platform/teacher/useClassPresence.js', import.meta.url), 'utf8'));
-+  assert.match(hook, /onSnapshot\(\s*doc\(db, 'presence', studentId\),\s*\(snapshot\) => presence\.read\(studentId, snapshot\.exists\(\) \? snapshot\.data\(\) : null\),\s*\(\) => presence\.failed\(studentId\),\s*\)/, 'one student at a time, as the rules allow; listenerLifecycleGuard holds the cleanup');
++  assert.match(hook, /onSnapshot\(\s*doc\(db, 'presence', studentId\),\s*\{ includeMetadataChanges: true \},\s*\(snapshot\) => hearPresence\(presence, studentId, snapshot\),\s*\(\) => presence\.failed\(studentId\),\s*\)/, 'one student at a time, as the rules allow; without includeMetadataChanges an unchanged record never gets its second answer, and the page would check for ever');
 +  assert.match(hook, /if \(!enabled\) return undefined;/);
 +});

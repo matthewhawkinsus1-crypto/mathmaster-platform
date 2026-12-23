@@ -1,0 +1,106 @@
+diff --git a/docs/plans/switch-ledger/notes/recovery-names-grade-export.md b/docs/plans/switch-ledger/notes/recovery-names-grade-export.md
+new file mode 100644
+index 000000000..006c99f4f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/recovery-names-grade-export.md
+@@ -0,0 +1,9 @@
++# The Recovery notes say "Grade Export", as the menu does (cut 11)
++
++The screen a teacher opens is called Grade Export. Four sentences in a student's Recovery notes still called it "Grade Transfer".
++
++- They now end "... Classroom and Grade Export wait." (three) and "... sent on to Classroom and Grade Export." (one). Words only.
++- **An expectation moved to the new name, and nothing loosened:** `tests/browser/teacherWorkflow/recoveryHoldJourneys.mjs:438` asked for "Classroom and Grade Transfer wait". It now asks for "Classroom and Grade Export wait" and also refuses "Grade Transfer".
++- The server's own words are not in this cut.
++- **Box (a): the words need the owner's yes, which is not given yet.**
++- Test: `tests/platform/sectionRecoveryTurnIn.test.mjs`, all four sentences.
+diff --git a/docs/plans/switch-ledger/src/platform/recovery/teacherRecoveryAudit.js.json b/docs/plans/switch-ledger/src/platform/recovery/teacherRecoveryAudit.js.json
+index c66ea532f..2e2246884 100644
+--- a/docs/plans/switch-ledger/src/platform/recovery/teacherRecoveryAudit.js.json
++++ b/docs/plans/switch-ledger/src/platform/recovery/teacherRecoveryAudit.js.json
+@@ -1,5 +1,8 @@
+ [
+ {"key":"75819f6209f19806","at":"+309,3","box":"a","what":"Q196: the teacher reads that the answers were turned in (tests/platform/sectionRecoveryTurnIn.test.mjs); the words are shown to the owner in the lane's status page and still need the yes"},
+ {"key":"9a834e11eaafe62d","at":"+295,3","box":"a","what":"Q196: not \"original stands\" in the minutes before the turn-in has run (tests/platform/sectionRecoveryTurnIn.test.mjs); the words are shown to the owner in the lane's status page and still need the yes"},
+-{"key":"d1afad7fb03d1483","at":"+15","box":"c","what":"imports the five minutes"}
++{"key":"c3c6c79bcf70e8ed","at":"+169,2","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. The Recovery notes in Details name the export screen as the menu does, Grade Export; words only (tests/platform/sectionRecoveryTurnIn.test.mjs)"},
++{"key":"d1afad7fb03d1483","at":"+15","box":"c","what":"imports the five minutes"},
++{"key":"d26799a8769f7431","at":"+187","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. The Recovery notes in Details name the export screen as the menu does, Grade Export; words only (tests/platform/sectionRecoveryTurnIn.test.mjs)"},
++{"key":"f668570c3414f53b","at":"+325","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. The Recovery notes in Details name the export screen as the menu does, Grade Export; words only (tests/platform/sectionRecoveryTurnIn.test.mjs)"}
+ ]
+diff --git a/src/platform/recovery/teacherRecoveryAudit.js b/src/platform/recovery/teacherRecoveryAudit.js
+index 90631e79d..797e43244 100644
+--- a/src/platform/recovery/teacherRecoveryAudit.js
++++ b/src/platform/recovery/teacherRecoveryAudit.js
+@@ -166,8 +166,8 @@ const recommendedActionFor = ({ record, items, actions, awaitingStudent = false,
+       'keep the original score',
+     ].join(', or ');
+     return windowEnded
+-      ? `The final submission date passed before the student answered the replacement question. To release it, ${decide}. Until then no Recovery score counts, and Classroom and Grade Transfer wait.`
+-      : `The student can answer the replacement question until their final submission date. You can also ${decide} now. Until then no Recovery score counts, and Classroom and Grade Transfer wait.`;
++      ? `The final submission date passed before the student answered the replacement question. To release it, ${decide}. Until then no Recovery score counts, and Classroom and Grade Export wait.`
++      : `The student can answer the replacement question until their final submission date. You can also ${decide} now. Until then no Recovery score counts, and Classroom and Grade Export wait.`;
+   }
+   const failing = items.filter((item) => !item.supersededBy && (item.status === RECOVERY_ITEM_STATUS.PLATFORM_UNAVAILABLE || item.status === RECOVERY_ITEM_STATUS.NEEDS_REVIEW));
+   const contentProblem = failing.filter((item) => CONTENT_FAILURES.has(item.classification));
+@@ -184,7 +184,7 @@ const recommendedActionFor = ({ record, items, actions, awaitingStudent = false,
+   ];
+   const lead = record.hold?.reason === RECOVERY_HOLD_REASON.NEEDS_REVIEW ? 'Review it, then ' : 'To release it, ';
+   const last = options.pop();
+-  return `${lead}${options.length ? `${options.join(', ')}, or ${last}` : last}. Until then no Recovery score counts, and Classroom and Grade Transfer wait.`;
++  return `${lead}${options.length ? `${options.join(', ')}, or ${last}` : last}. Until then no Recovery score counts, and Classroom and Grade Export wait.`;
+ };
+ 
+ export const LEGACY_CORRECTION_LABEL = 'Re-score without the questions MathMaster could not reproduce';
+@@ -322,7 +322,7 @@ export const buildTeacherRecoveryAudit = ({ student = null, assignment = null, n
+       evidenceSummary: hasUngraded ? evidenceSummaryOf(record, items) : null,
+       recommendedAction: legacyUncorrected
+         ? (actions.length
+-          ? 'To correct it, re-score it without the questions MathMaster could not reproduce. The change is recorded with your name and sent on to Classroom and Grade Transfer.'
++          ? 'To correct it, re-score it without the questions MathMaster could not reproduce. The change is recorded with your name and sent on to Classroom and Grade Export.'
+           : 'MathMaster graded none of its other questions, so there is nothing to re-score from; the original score is what counts.')
+         : held ? recommendedActionFor({ record, items, actions, awaitingStudent, windowEnded }) : null,
+       actions,
+diff --git a/tests/browser/teacherWorkflow/recoveryHoldJourneys.mjs b/tests/browser/teacherWorkflow/recoveryHoldJourneys.mjs
+index 31e20562b..dae9a0a2f 100644
+--- a/tests/browser/teacherWorkflow/recoveryHoldJourneys.mjs
++++ b/tests/browser/teacherWorkflow/recoveryHoldJourneys.mjs
+@@ -435,7 +435,7 @@ const journeys = {
+     expect(where, items[2]?.status === 'platform-unavailable' && /DOL Q3/.test(items[2].text) && /not counted against the student/.test(items[2].text) && /The question was changed after this Recovery started/.test(items[2].text), `Q3: what happened and why, in plain words (${items[2]?.text})`);
+     expect(where, items[0].text.startsWith('Recovery question 1 (DOL Q1): Correct') && items[1].text.startsWith('Recovery question 2 (DOL Q2): Correct'), 'the graded questions keep their grading');
+     const next = squash(await audit.locator('[data-recovery-next-step="dol"]').innerText());
+-    expect(where, /issue a replacement question/.test(next) && /finalize from the 2 questions MathMaster could grade/.test(next) && /keep the original score/.test(next) && /Classroom and Grade Transfer wait/.test(next), `the next step (${next})`);
++    expect(where, /issue a replacement question/.test(next) && /finalize from the 2 questions MathMaster could grade/.test(next) && /keep the original score/.test(next) && /Classroom and Grade Export wait/.test(next) && !/Grade Transfer/.test(next), `the next step (${next})`);
+     const actions = await audit.locator('[data-held-recovery-action]').evaluateAll((nodes) => nodes.map((node) => node.dataset.heldRecoveryAction));
+     expect(where, actions.join() === 'issueReplacement,finalizeGraded,keepOriginal', `what the teacher can do (${actions.join()})`);
+     await touchTargets(where, page, '[data-held-recovery-action]');
+diff --git a/tests/platform/sectionRecoveryTurnIn.test.mjs b/tests/platform/sectionRecoveryTurnIn.test.mjs
+index 0b55f8efb..1e7275330 100644
+--- a/tests/platform/sectionRecoveryTurnIn.test.mjs
++++ b/tests/platform/sectionRecoveryTurnIn.test.mjs
+@@ -169,6 +169,26 @@ test('a Recovery above its limit tells the student why the final score is lower;
+   assert.match(region(runner, 'data-recovery-runner="complete"', 'data-recovery-runner="held"'), /\{entry\.limit && <p data-recovery-limit="true"/, 'and on the page that finishes one');
+ });
+ 
++test('a Recovery that waits, or is corrected, names the export screen as the teacher\'s menu does: Grade Export', () => {
++  const pin = { fingerprint: 'f' };
++  const plan = { opportunity: 1, items: [{ itemId: 'r1', storageIndex: 0, pin }, { itemId: 'r2', storageIndex: 1, pin }] };
++  const right = { status: 'correct', credit: 1, isCorrect: true, graded: true, weight: 1 };
++  const failed = { status: 'platform-unavailable', credit: null, graded: false, weight: 1, classification: 'grader-unavailable' };
++  const held = { status: 'held', plan, results: { r1: right, r2: failed }, hold: { reason: 'skill-without-evidence', itemIds: ['r2'], resolution: null } };
++  const waiting = { ...held, hold: { ...held.hold, resolution: { action: 'issueReplacement' } } };
++  // Scored before the rule that leaves a question MathMaster could not show out of the score.
++  const older = { status: 'completed', rawScore: 50, plan, results: { r1: right, r2: { isCorrect: false, credit: 0, graded: false, reason: 'question-unavailable', weight: 1 } } };
++  const wait = /Until then no Recovery score counts, and Classroom and Grade Export wait\.$/;
++  for (const [why, record, now, says] of [
++    ['held', held, CLOSE - 1, wait], ['a replacement issued', waiting, CLOSE - 1, wait], ['the same, past the final date', waiting, AFTER, wait],
++    ['scored under the older rule', older, CLOSE - 1, /sent on to Classroom and Grade Export\.$/],
++  ]) {
++    const { recommendedAction } = teacherSees(record, now);
++    assert.match(recommendedAction, says, why);
++    assert.doesNotMatch(recommendedAction, /Grade Transfer/, why);
++  }
++});
++
+ test('the teacher is not told "original stands" in the minutes before the turn-in has run', () => {
+   const open = { status: 'inProgress', savedAnswersTurnIn: true };
+   assert.equal(teacherSees(open, AFTER).statusLabel, 'Time ended — any saved answers are being turned in');

@@ -1,0 +1,55 @@
+diff --git a/docs/plans/switch-ledger/notes/recovery-blank-earns-no-credit.md b/docs/plans/switch-ledger/notes/recovery-blank-earns-no-credit.md
+new file mode 100644
+index 000000000..847ca993b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/recovery-blank-earns-no-credit.md
+@@ -0,0 +1,9 @@
++# The closing line does not call a question MathMaster could not show "incorrect" (cut 1D)
++
++**Landing rule asked for: in the same pull request as cut 1. Alone, cut 1 turns `recoveryHoldJourneys.mjs` red in CI (findings S1 and T2).**
++
++- Cut 1's line on the Recovery page ended "A question with no saved answer counts as incorrect." A question MathMaster cannot show has no saved answer either, and it is left out or held, never marked wrong. So for that question the sentence was untrue, and the browser check that guards this refused it.
++- It now ends: "When time ends, your saved answers are turned in. A question you leave blank earns no credit."
++- No score changes. The browser check is not touched.
++- **Box (a): the words need the owner's yes, which is not given yet.** They replace words the owner approved with cut 1.
++- Test: `tests/platform/sectionRecoveryTurnIn.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryModel.js.json b/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryModel.js.json
+index b8f747fd9..f4fa86cba 100644
+--- a/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryModel.js.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"7222ff1250ac0763","at":"+339","box":"a","what":"Q196: the result says saved answers were turned in (tests/platform/sectionRecoveryTurnIn.test.mjs); the words are shown to the owner in the lane's status page and still need the yes"},
+ {"key":"8f7a578ffc1bb7a5","at":"+194,23","box":"a","what":"Q196: the closing line and the time-up words (tests/platform/sectionRecoveryTurnIn.test.mjs); the words are shown to the owner in the lane's status page and still need the yes"},
++{"key":"ac016ad7a570dcf0","at":"+204","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. The closing line speaks of a blank, never of a question MathMaster could not show (tests/platform/sectionRecoveryTurnIn.test.mjs, tests/browser/teacherWorkflow/recoveryHoldJourneys.mjs)"},
+ {"key":"d1ffae7aff040ccd","at":"+368,2","box":"a","what":"Q196: whether this Recovery will be turned in, read from its record (tests/platform/sectionRecoveryTurnIn.test.mjs)"}
+ ]
+diff --git a/src/platform/recovery/studentRecoveryModel.js b/src/platform/recovery/studentRecoveryModel.js
+index 5f32ffd9e..753117353 100644
+--- a/src/platform/recovery/studentRecoveryModel.js
++++ b/src/platform/recovery/studentRecoveryModel.js
+@@ -201,7 +201,7 @@ export const REPLACEMENT_ISSUED_NOTE = 'Your teacher added a new question to you
+ export const recoveryClosingNotice = ({ endsAtLabel = null, turnsInAtClose = false } = {}) => {
+   if (!endsAtLabel) return '';
+   return turnsInAtClose
+-    ? `Closes ${endsAtLabel}. When time ends, your saved answers are turned in. A question with no saved answer counts as incorrect.`
++    ? `Closes ${endsAtLabel}. When time ends, your saved answers are turned in. A question you leave blank earns no credit.`
+     : `Closes ${endsAtLabel}. Submit before then. Saved answers are not turned in for you.`;
+ };
+ export const RECOVERY_TURNING_IN_NOTICE = 'Time is up. Your saved answers are being turned in. Your result will show here in a few minutes.';
+diff --git a/tests/platform/sectionRecoveryTurnIn.test.mjs b/tests/platform/sectionRecoveryTurnIn.test.mjs
+index 58674e5dc..054ca9da2 100644
+--- a/tests/platform/sectionRecoveryTurnIn.test.mjs
++++ b/tests/platform/sectionRecoveryTurnIn.test.mjs
+@@ -131,7 +131,10 @@ test('the student reads the closing time, and is promised a turn-in only where t
+   const now = studentSees({ status: 'inProgress', savedAnswersTurnIn: true }, CLOSE - 60_000);
+   assert.equal(now.turnsInAtClose, true);
+   assert.equal(now.endsAtMs, CLOSE);
+-  assert.match(recoveryClosingNotice(now), /^Closes .+\. When time ends, your saved answers are turned in\. A question with no saved answer counts as incorrect\.$/);
++  assert.match(recoveryClosingNotice(now), /^Closes .+\. When time ends, your saved answers are turned in\. A question you leave blank earns no credit\.$/);
++  // A question MathMaster cannot show has no saved answer either, and is never marked wrong for it
++  // (tests/browser/teacherWorkflow/recoveryHoldJourneys.mjs holds the whole page to this).
++  assert.doesNotMatch(recoveryClosingNotice(now), /incorrect|wrong|no saved answer/i);
+   const oldWay = studentSees({ status: 'inProgress' }, CLOSE - 60_000);
+   assert.equal(oldWay.turnsInAtClose, false);
+   assert.match(recoveryClosingNotice(oldWay), /^Closes .+\. Submit before then\. Saved answers are not turned in for you\.$/);
