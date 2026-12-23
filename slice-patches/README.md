@@ -70,7 +70,7 @@ The full list is in the lane page. The main ones:
 
 # Commercial guides: one patch, for audit nine
 
-**This is the second cut sent to audit nine.** Its verdict on the first (sha256 `41e15537…`) was TAKE WITH CHANGES, six owed. All six are in this cut; the lane page lists them under "Changed after audit nine".
+**This is the second cut sent to audit nine, and its verdict on it is TAKE, once a full suite has passed on it.** Its verdict on the first (sha256 `41e15537…`) was TAKE WITH CHANGES, six owed. All six are in this cut; the lane page lists them under "Changed after audit nine".
 
 **Every page in it is a DRAFT for the owner.** Documents, five pictures, a list of claims and one test. No product code, no switch, nothing a person using the product sees. Read `docs/handoffs/lanes/commercial-guides.md` first.
 
@@ -90,7 +90,7 @@ It does not include `docs/handoffs/lanes/rubric-guides-check.md`, which is on th
 
 | Check | Result |
 | --- | --- |
-| Platform tests (`npm run test:platform`) | **Running on this cut when this was written.** The cut before it (sha256 `41e15537…`, tree `c6065c28adcc`) gave 22,173 run, 22,171 pass, 0 fail, 2 skipped, exit 0. This cut changes words in four documents, the claims list and the one test; the new test passes on the tree above, 14 of 14. Audit nine runs the full suite on this cut |
+| Platform tests (`npm run test:platform`) | 22,173 run, 22,171 pass, 0 fail, 2 skipped. Exit 0. Run from the start on the tree above, with the full history present. The cut before it gave the same counts |
 | The two skipped | The same two emulator-only tests as before; this patch does not touch them |
 | New tests in that count | 14, all in `commercialGuidesClaims.test.mjs` |
 | Lint | Exit 0; nothing reported in the new test |
