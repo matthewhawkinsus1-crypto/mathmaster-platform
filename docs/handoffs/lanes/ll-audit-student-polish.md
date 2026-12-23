@@ -4,6 +4,39 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### ASSIGNMENT-SHEET-ON-A-PHONE (secure Test squeeze lane), read 2026-12-23: TAKE, once the owner says yes
+
+**The three sheet patches land together**, by the lead's rule. This verdict is for the second. The third, ASSIGNMENT-SHEET-BESIDE-WORK-VIEW, is held by its lane and I have not read it, so nothing lands on this verdict alone.
+
+- sha256 read: `0ee4b1bc550ce2ab482b3e5741269fb43a8f1ba70db0a207f12a03b94dd65091`. On `e9327740ce0d` plus ASSIGNMENT-SHEET-BESIDE-QUESTION (`d64ab764…fd76`, tree `e094a0e7ad41`, both unchanged) the tree is `bff415699a830fd7f3403ac70619a228670f9ab9`, as stated. The two also go on main `2e9ff54b9`: `b13dfc5027125ddb22861c1e5445976e3342521b`.
+- First load by content: its own bytes are 0 on sign-in and both Homes. Ledger 0, lint 0. One file under `src/`. No secure Test uses it.
+
+**What I saw**, on the real assignment screen of the made-up school, with a sheet put on a real question. [Main at 390, the patch at 390, the patch at 360 by 640](ll-audit-student-polish-pictures/reference-sheet-on-a-phone.png).
+
+- On main, at six of the seven sizes I tried, the open sheet lies on the answer box and a press on it is refused. With the patch the task stays in sight beside the formulas, and an answer could be typed at all seven.
+- 390 by 844 and 412 by 915 upright, 844 by 390 and 667 by 375 sideways, 768 by 1024: the answer box is in sight and free. 1366 by 768 is the same as main to the pixel.
+- Turning the screen and back, then closing, gives the question its room again. Nothing scrolls sideways.
+- The work bar can now be pressed while the sheet is open. The calculator, the scratchpad, a hint, Read and the menus all come up over the sheet, not under it.
+
+**What the note does not say, and the owner should hear.** The note says the question gets the rest of the screen and scrolls there, with Submit in reach. On a small phone the header and the task use up nearly all of that rest:
+
+| Phone, sheet open | Height left for the work | Answer box |
+| --- | --- | --- |
+| 390 by 844 | 197px | in sight |
+| 390 by 700 | 114px | in sight once pressed |
+| 360 by 740 | 43px | a strip |
+| 375 by 667 | 19px | not in sight |
+| 360 by 640 | 16px | not in sight |
+| double text, all three upright phones I tried | 16px | not in sight; at 360 by 640 the sheet also covers most of Submit |
+
+Making the task smaller helps at 390 and at 360 by 740; it does almost nothing at 375 by 667 and 360 by 640. A student there can read the task beside a formula, but must close the sheet to see what they type. That is no worse than main, where the sheet covers all of it, so I do not hold the patch. The lane should put these limits in the note, and could do it in the third patch, which goes on top.
+
+**Tests and faults:** 40 of 40 tests that touch this file. `assignmentReferenceSheetRoom` passes all 20 of its cases. Faults planted: 8, and 7 went red (5 in the platform tests, 2 only in the browser check). The one that did not: the sheet no longer hearing the screen turn. It does work, I turned it by hand, but no test holds it. The changed test is not looser. The lane reports the whole suite: 22,161 run, 22,159 passed, 0 failed, 2 skipped; I did not run it again.
+
+**Not run:** the whole suite, CI's browser checks (the lane owes them), the rules suite, build:firebase, a real phone with its own keyboard, Firefox, Safari, the dark theme, and Work View by my own hand (the lane's check covers its keypad there).
+
+**The question to put to the owner:** on a phone, may the reference sheet take the lower part of the screen (the right half when held sideways) and leave the question in sight above it, where today it covers the whole question? On a small phone, or with very large text, only the task stays in sight, and the student closes the sheet to see their answer box.
+
 ### Row 167, two patches for a question that closes on a miss, read 2026-12-23
 
 Read at `claude/lane-polish-row-167-action-center-phone` @ `dc2d556a2`, rebuilt on main `2e9ff54b9`. Trees as the lane states. Ledger 0, lint 0, and 0 first-load bytes by content for each. **The lane says neither is final:** its CI browser checks were running and its full suite had not run on these two.
@@ -200,7 +233,7 @@ The questions for the owner are the ones listed under batch 2 below, unchanged. 
 
 ### ASSIGNMENT-SHEET-BESIDE-QUESTION (secure Test squeeze lane), read 2026-12-23: TAKE, once the owner says yes
 
-**It lands only together with ASSIGNMENT-SHEET-ON-A-PHONE**, by the lead's rule. I have not read that one: its hash was still changing.
+**It lands only together with ASSIGNMENT-SHEET-ON-A-PHONE**, by the lead's rule. That one is now read: see the entry above.
 
 - sha256 read: `d64ab76431fa485f3b589b3add9757138d87f19c4d0a5c0b0566152ee4b8fd76`. Trees rebuilt: `e094a0e7ad4181c2980f047550edf77a35d0d5bf` on main `e9327740c`, as stated, and `882c5334fc4ab90f7598fd13079b3daf59812abb` on main `2e9ff54b9`.
 - First load by content 0 on all three. Ledger 0, lint 0. One file under `src/`.
