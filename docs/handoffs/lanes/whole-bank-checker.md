@@ -58,7 +58,7 @@ After the deploy a root administrator must also press "Refresh ASVAB release", o
 
 ## A teacher's My Math Path settings never reach the student (23 December)
 
-**A teacher who raises the weekly goal above the default locks the class out of its graded weekly sessions.** The class position and skill overrides are ignored too. All seen on screen on `c9734b4b6`. The cure is in `src/App.jsx`, so nothing is patched. [What was seen, the cause, and what the student's app must read](../../plans/teacher-path-settings-not-read.md).
+**A teacher who raises the weekly goal above the default locks the class out of its graded weekly sessions.** The class position and skill overrides are ignored too. All seen on screen on `c9734b4b6`. The cure is in `src/App.jsx`, so nothing is patched. [What was seen, the cause, and what the student's app must read](../../plans/teacher-path-settings-not-read.md), and [the design of the cure](../../plans/student-reads-path-settings-design.md).
 
 ## The five ASVAB questions no other lane touches
 

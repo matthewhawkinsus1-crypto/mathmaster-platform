@@ -36,7 +36,7 @@ The server does read the weekly goal (`functions/lib/weeklyPathFreezeInputs.js`)
 | Skill overrides | `settings/skillOverrides` | yes, the same line |
 | Weekly goal | `settings/weeklyPathGoals` | yes, the same line |
 
-So no rule change is needed. **The likely cure is one more call to `fetchPathSettings()` in the student's branch.** It has not been tried. Three things to settle with it:
+So no rule change is needed. **The likely cure is one more call to `fetchPathSettings()` in the student's branch.** It works in a scratch trial. [The design](student-reads-path-settings-design.md) covers loading, a failed read, and old settings. Three things to settle with it:
 
 - It must finish before the student's week is planned, or the page may still offer 4.
 - It adds three document reads to a student's sign-in.
