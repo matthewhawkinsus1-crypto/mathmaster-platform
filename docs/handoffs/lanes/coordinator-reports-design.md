@@ -20,6 +20,14 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 - **B, no level where levels were not loaded:** the badge is already in EV-1, so it looks like one branch behind the same switch. Every place that draws the badge needs checking first.
 - **EV-2** covers Analytics, Weekly Path, the Gradebook badge and the student panel. **It does not cover the "Working below the course expectation" flags:** they are built in `src/app/teacher/useTeacherAnalytics.js:121`, which I have asked to add to its list.
 
+### The lanes lead on the order of ledger rows, 10:59 UTC
+
+> tests/platform/switchLedger.test.mjs fails when a record's rows are out of key order. So for EV-1 and EV-1-VITE as re-cut: keep rows in key order, run that test on each alone and on all five, and tell me its exit code with the hash; if red, withdraw the hash and cut again before audit three spends time on it.
+
+**Green everywhere, no hash withdrawn.** On `c9734b4b6bbe`, 14 of 14 and exit 0 for: `main` alone, `EV-1`, `EV-1` with `EV-1-VITE`, `EV-1` with `EV-1C`, `CR-1`, `CR-1` with `CR-1-VITE`, and all five. With two rows swapped on purpose it gives exit 1.
+
+**Also finished there, all five together, switches off:** `tests/tools` and CI's 20 other plain checks, each exit 0. The full suite is running.
+
 ### Audit three on EV-1's third cut, 10:41 UTC
 
 > EV-1 fefc762d6abd CONFIRMED, off (trees 21349ab4a8fc and 01ed715d54c4 match; switched off, the build is main's byte for byte). Main is now c9734b4b6bbe: EV-1 clashes there in docs/plans/2026-12-11-what-changes-with-every-switch-off.md, and EV-1-VITE in vite.config.js, so both need a re-cut; CR-1 and CR-1-VITE apply. I did not see the page on a phone with the switch on; please send contrastReview's exit code with your CI list.
