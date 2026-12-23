@@ -13,7 +13,8 @@ Warm-Up and bell words `8d1f936c4d1f`. Slices 1 to 4 in order `2fce1cc9cf4b`, `d
 `aa69bf037278`, Q215 `32c743b40ace`, Warm-Up `5de933777746`, bell `f7b1f8835edd`. The run on `dc8f618d28a3` finishes first, but
 CI jobs that the move reaches and that have not started run once, on `c31cb695c453`, not twice. **Which, and why:**
 - The teacher-workflow harness, whose server marks with the changed code: student-grade-journeys, pass3-student-journeys, teacher, teacher-case-review, teacher-drafts, district-id, honors-ccmr, radical-server-grading, submit-and-finish, private-controls, restored-draft-focus, step-algebra-operand, app-urls.
-- Real functions on emulators, which load the changed grading functions: both Test Cycle jobs, accommodation-review. Also the late-answer emulator tests, again.
+- Real functions on emulators, which load the changed grading functions: both Test Cycle jobs, accommodation-review, live-challenge-option-b, pass3-live-challenge-shell, pass3-graph-feature-rush, pass3-graph-the-line. Also the late-answer emulator tests, again.
+- Jobs that import `accessibilityTeacherScreens.mjs`, which opens Path coverage, the one built file that differs: browser-accessibility-contrast-and-targets, -contrast-dark, browser-focus-not-obscured, browser-large-text, browser-teacher-a11y-sweep, browser-teacher-large-text, forced-colours, forced-colours-lab, work-view-opener-cover. (browser-accessibility-keyboard-and-names had finished; its result stays on `dc8f618d28a3`.)
 - Lesson files that changed: pass3-student-screens-2, student-teaching, student-replays.
 All others stay on `dc8f618d28a3`. The full suites and the first emulator round are there too.
 
