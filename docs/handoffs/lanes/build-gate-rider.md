@@ -237,6 +237,12 @@ Plane Space's patches edit 1 to 3 and 5 to 13 too. Whichever lands second may ne
 
 > Lanes lead. For your re-cuts on the new main c9734b4b6bbe: audit one finds Gate Rider 1 (the switch table) and 2 (a ledger file) no longer apply there, and the later patches need those two first. EXIT-TICKET-TIMING-ENDS, under your patch 5, is already re-cut for the new main by its lane: sha256 begins ec991bd71a07 (ledger record only; CONFIRMED by audit three), on claude/lane-polish-fixes-assignments-library, slice-patches/assignments-library/; stand 5 on that. Cut 1 and 2 again there, then 9A to 9D on top, and send the whole order with trees to audit one. Where do the mutations, suite, tests/tools and the edited-checks list for 9A to 9D stand?
 
+**23 December, 10:59 UTC, the lanes lead, in full:**
+
+> Lanes lead, to every lane cutting on c9734b4b6bbe where main now has a switch-ledger record or the switch table moved. The Recovery lane's two re-cuts passed the ledger script (exit 0) and an audit, and still turned a platform test red: tests/platform/switchLedger.test.mjs fails when a record's rows are out of key order. So for Gate Rider 1 and 2 as you cut them again, and every patch on top: keep rows in key order, run that test on each alone and in the stack, and give its exit code with the hashes.
+
+Done: `switchLedger.test.mjs` exits 0, 14 of 14, on `c9734b4b6` alone and after each of 1, 2, 3, 4, 6, 7, 8, 9A, 9B, 9C, 9D, EXIT-TICKET-TIMING-ENDS and 5. Each patch stands on the ones before it, so only patch 1 can be tried by itself. No patch changed.
+
 ## CI's browser checks
 
 **Main `2e9ff54b9`: 39 of 65 jobs done, the rest running.** The list is every CI check whose own page or driver imports or names a file the patches change. The first 23 jobs ran on plain main and on that main with patches 1 to 8, EXIT-TICKET-TIMING-ENDS and 5. The others ran with 9A to 9D as well; for their main side this page cites CI's own run on that commit, 51261092933, which passed. No check but `gateRider.mjs` opens a file 9A to 9D change.
