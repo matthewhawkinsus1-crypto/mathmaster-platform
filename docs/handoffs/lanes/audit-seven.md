@@ -283,7 +283,7 @@ It does not touch what the deletion leaves behind.
 
 ### The fix for what is left behind: not yet, sent by message
 
-Second cut of `PURGE-DELETION-LEFTOVERS.patch`, sha256 `9c7c3165892e`, on main `6cfea1a5890e`: tree `4ed8adfe0b1a` as stated. The first cut's points are done. Two new ones are owed before it is taken. The verdict went to the lane and the lead by message.
+Fourth cut of `PURGE-DELETION-LEFTOVERS.patch`, sha256 `444e84574a79`, on main `6cfea1a5890e`: tree `3fa52aad98c7` as stated. The points from the cuts before it are done. One new, small one is owed before it is taken. The verdict went to the lane and the lead by message.
 
 ## Not run
 
