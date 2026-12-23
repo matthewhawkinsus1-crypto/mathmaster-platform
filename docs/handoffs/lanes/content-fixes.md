@@ -26,7 +26,8 @@ Every patch is on this branch. [`slice-patches/README.md`](../../../slice-patche
 | CONTENT-FIXES-6-OWN-POINT, 7-AXIS-STEPS, 8-ROW-ORDER | rows 7, 43 and 26: tool code | not yet gated; tried in a browser; the run is going |
 | CONTENT-FIXES-9-HINTS-ALGEBRA | a hint of its own for 113 Algebra families | not yet gated |
 | CONTENT-FIXES-10 and 11, six patches | a hint of its own for 723 SAT, ACT and TSIA2 families | not yet gated |
-| CONTENT-FIXES-12-NUMBERS | the last "1x" and "+ 0" in 33 course questions, and audit ten's two wording points | not yet gated |
+| CONTENT-FIXES-12-NUMBERS | the last "1x" and "+ 0" in 32 course questions, and audit ten's two wording points | not yet gated |
+| CONTENT-FIXES-13-EMPTY-BOXES | sample answers out of 40 empty boxes in Algebra 1 M3 T2 Lessons 4 and 5 (polish row 13) | not yet gated |
 | HINTS-GRADES-6-TO-8, six patches | a hint of its own for 649 grade 6 to 8 families; the note says why not 676 | not yet gated; cut again once the grades 6 to 8 lane's three patches are on `main` |
 
 **Ruled by the lead (22 December).** (1) A one-try SAT, ACT, TSIA2 or ASVAB simulation counts as a test already given. Corrections go forward only, in new versions, as their own patches. No stored attempt, score or review is changed. (2) This lane writes specific hints for the grade 6 to 8 families that share generic ones, about 100 to a patch. Up to three of those patches may share one full run.

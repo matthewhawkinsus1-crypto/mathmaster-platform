@@ -11,6 +11,11 @@ On the finished stack every bank was drawn 83,425 times in all, and every draw g
 
 All 585 changed questions were also issued and marked by the server's own grader, on 4 draws each. The right answer was marked right all 2,340 times. Every wrong option, or a set of wrong numbers for a number box, was refused: 7,017 refusals and no wrong answer accepted. No question showed the same option twice.
 
+## What changed in this cut
+
+- `mm_asvab_mk_7_11C_larger_angle_from_a_ratio_and_a_third` wrote its working as "180 − 15 = 5+6 shares of 15°". It now says the two angles total 165 degrees, and that this is 5 + 6 = 11 equal shares of 15°. This is one family more than the 585 counted above; its key is the same.
+- The arithmetic test from patch 4 (`pathExplanationArithmetic.test.mjs`) now covers all nine banks, and passes.
+
 ## familyVersion and a student's stored mastery
 
 `familyVersion` goes up in the 585 families whose questions change. That changes no student's stored mastery, deletes nothing and marks nothing again. Mastery is stored and scored by standard and `familyId` (`functions/shared/masteryScoring.mjs`), never by version. One place reads the version: the session recap (`functions/shared/pathRecapWithheld.mjs`), to decide whether it may show the answer.
@@ -35,12 +40,7 @@ A test already given is left alone: no stored attempt, score or review is marked
 
 ## Gates
 
-One run covered both exam patches together, on tree `51f801c67`, which is the two in order. The ledger was run for this patch alone, on its own base.
-
-- `npm run -s test:platform`: 22,360 tests, 22,358 pass, 0 fail, 2 skipped. The two skipped run only against an emulator, and are skipped on `main` too.
-- `npm run lint` and `npm run build` exit 0.
-- First load is within the baseline: sign-in 133.7 KB, student home 691.0 KB, teacher home 802.1 KB.
-- `node scripts/switch-ledger.mjs --base 5e07faa5a --head HEAD` exits 0.
+Not yet gated: this patch was cut again on the new patch 3, and its full run is still to come. The switch ledger exits 0.
 
 ## Before and after
 

@@ -1,0 +1,661 @@
+diff --git a/scripts/content/algebra1M3Inequalities/l4GraphingInequalities.mjs b/scripts/content/algebra1M3Inequalities/l4GraphingInequalities.mjs
+index 8ecfaa62b..6479bdc91 100644
+--- a/scripts/content/algebra1M3Inequalities/l4GraphingInequalities.mjs
++++ b/scripts/content/algebra1M3Inequalities/l4GraphingInequalities.mjs
+@@ -26,21 +26,19 @@ import '../../lib/operatorLoadGuard.mjs';
+ import { auditedCcmrQuestion, backUp, choice, guidedNotes, inequality, number, review, teks } from '../lib/lessonKit.mjs';
+ import {
+   A2H, A3D, SLIP, computedChoice, graphSlips, inequalityBuild, inequalityFigure, keyedGraphs, otherInterceptSign, otherSymbols, restyled, slip,
+-  symbolSlip, tex, turned, withOwnHint, Y_ALONE_EXAMPLE,
++  symbolSlip, tex, turned, withOwnHint,
+ } from './shared.mjs';
+ 
+ const FOLDER = 'Algebra I/Module 3/Topic 2/Lesson 4';
+ 
+ /*
+- * The example in an empty box that asks for the inequality a graph (or a
+- * description of one) shows. The platform's example for any inequality box is
+- * "0 ≤ x ≤ 4", a compound inequality in one variable, not one inequality in x
+- * and y (F-GRAPH-IN-WORDS, docs/qa/2026-11-03-pr537-walkthrough/findings.md).
+- * This one is no item's answer in any version, nor a graph a student builds in
+- * this lesson (algebra1Module3InequalityLessons.test.mjs).
++ * A box that asks for the inequality a graph shows carries no example of its
++ * own: "y ≥ 3x + 5" inside an empty box looked like an answer already typed
++ * (polish row 13). The prompt or the label names x and y, so the platform gives
++ * its own, "y ≥ mx + b", which is no item's answer
++ * (algebra1Module3InequalityLessons.test.mjs).
+  */
+-const GRAPH_INEQUALITY_EXAMPLE = 'y ≥ 3x + 5';
+-const graphInequality = (id, label, answer) => inequality(id, label, answer, { placeholder: GRAPH_INEQUALITY_EXAMPLE });
++const graphInequality = (id, label, answer) => inequality(id, label, answer);
+ 
+ /*
+  * The keys of the items that ask for the inequality a graph shows. Each graph
+@@ -483,7 +481,7 @@ const classwork = (P) => [
+     studentActions: ['multipleResponses'],
+     dok: 2,
+     difficultyBand: 3,
+-    prompt: 'Worked example — write a linear inequality for the graph. Write the boundary’s equation pieces, choose the symbol, and check with a test point.',
++    prompt: 'Worked example — write a linear inequality in x and y for the graph. Write the boundary’s equation pieces, choose the symbol, and check with a test point.',
+     graph: inequalityFigure([WORKED_EXAMPLE_KEY]),
+     directionSteps: ['Find the slope of the boundary line.', 'Find its y-intercept.', 'Choose the symbol from the line style and the shaded side.', 'Write the inequality and check it with a test point.'],
+     responses: [
+@@ -515,7 +513,7 @@ const classwork = (P) => [
+     studentActions: ['multipleResponses'],
+     dok: 2,
+     difficultyBand: 3,
+-    prompt: 'Write a linear inequality for graphs a, b and c.',
++    prompt: 'Write a linear inequality in x and y for graphs a, b and c.',
+     ...keyedGraphs(THREE_GRAPHS_KEYS, ['a', 'b', 'c']),
+     directionSteps: ['Find each boundary line’s slope and y-intercept.', 'Choose each symbol from the line style and the shaded side.', 'Write each inequality.'],
+     responses: [
+@@ -907,7 +905,7 @@ const practiceRegular = (P) => [
+     studentActions: ['multipleResponses'],
+     dok: 3,
+     difficultyBand: 3,
+-    prompt: 'Write the inequality the graph shows. Find the slope of its boundary line first.',
++    prompt: 'Write the inequality in x and y that the graph shows. Find the slope of its boundary line first.',
+     graph: inequalityFigure([NOT_THE_ORIGIN_KEY]),
+     directionSteps: ['Find the boundary line.', 'Use a test point to choose the side.', 'Write the inequality.'],
+     responses: [
+@@ -973,7 +971,7 @@ const practiceHonors = (P) => [
+     studentActions: ['multipleResponses'],
+     dok: 3,
+     difficultyBand: 4,
+-    prompt: 'Honors extension — a boundary from two points. The boundary line passes through (−2, 5) and (4, −1), it is solid, and the shaded half-plane contains the origin. Write the inequality.',
++    prompt: 'Honors extension — a boundary from two points. The boundary line passes through (−2, 5) and (4, −1), it is solid, and the shaded half-plane contains the origin. Write the inequality in x and y.',
+     directionSteps: ['Find the slope.', 'Find the y-intercept.', 'Use the origin to choose the symbol.', 'Write the inequality.'],
+     responses: [
+       number('slope', 'Slope', '-1'),
+@@ -999,7 +997,7 @@ const practiceHonors = (P) => [
+     directionSteps: ['Use the origin to choose the symbol in standard form.', 'Solve for y.', 'Explain why the symbol changes.'],
+     responses: [
+       inequality('standard', 'Standard form', '3x - 4y > 12'),
+-      inequality('slopeIntercept', 'With y alone', 'y < 3/4x - 3', { placeholder: Y_ALONE_EXAMPLE }),
++      inequality('slopeIntercept', 'With y alone, in terms of x', 'y < 3/4x - 3'),
+       choice('why', 'Why does the symbol change?', [
+         'Dividing both sides by −4 reverses the inequality',
+         'Subtracting 3x from both sides reverses the inequality',
+diff --git a/scripts/content/algebra1M3Inequalities/l5SystemsOfInequalities.mjs b/scripts/content/algebra1M3Inequalities/l5SystemsOfInequalities.mjs
+index 3c52d3f27..a8387d20b 100644
+--- a/scripts/content/algebra1M3Inequalities/l5SystemsOfInequalities.mjs
++++ b/scripts/content/algebra1M3Inequalities/l5SystemsOfInequalities.mjs
+@@ -35,7 +35,7 @@
+ import '../../lib/operatorLoadGuard.mjs';
+ import { auditedCcmrQuestion, backUp, choice, guidedNotes, inequality, number, review, sortBoard, teks } from '../lib/lessonKit.mjs';
+ import {
+-  A3D, A3H, A3H_MODEL, FIGURE_WINDOW, computedChoice, graphSlips, inequalityBuild, inequalityFigure, restyled, slip, tex, turned, withOwnHint, Y_ALONE_EXAMPLE,
++  A3D, A3H, A3H_MODEL, FIGURE_WINDOW, computedChoice, graphSlips, inequalityBuild, inequalityFigure, restyled, slip, tex, turned, withOwnHint,
+ } from './shared.mjs';
+ 
+ const FOLDER = 'Algebra I/Module 3/Topic 2/Lesson 5';
+@@ -680,8 +680,8 @@ const classwork = (P) => [
+     prompt: 'Talk the Talk — Get to Know the Region. The solution set of a system of two linear inequalities can be a region above both lines, a region below both lines, a region between the lines, or no solution. Rewrite each system with y alone to decide which. a. y < 8 + 2x and 3 + 2x > y. b. 5 + x < y and y > 7 + x. c. y > 12 − 3x and 10 − 3x > y. d. 6 − x < y and y < 9 − x.',
+     directionSteps: ['Rewrite system c with y alone in each inequality.', 'Compare the slopes and the y-intercepts in each system.', 'Decide which region each system has.', 'Compare with systems of equations.'],
+     responses: [
+-      inequality('c1', 'System c, first inequality with y alone', 'y > -3x + 12', { placeholder: Y_ALONE_EXAMPLE }),
+-      inequality('c2', 'System c, second inequality with y alone', 'y < -3x + 10', { placeholder: Y_ALONE_EXAMPLE }),
++      inequality('c1', 'System c, first inequality with y alone, in terms of x', 'y > -3x + 12'),
++      inequality('c2', 'System c, second inequality with y alone, in terms of x', 'y < -3x + 10'),
+       choice('a', 'System a', REGIONS, 'A region below both lines'),
+       choice('b', 'System b', REGIONS, 'A region above both lines'),
+       choice('c', 'System c', REGIONS, 'No solution'),
+@@ -1008,13 +1008,13 @@ const practiceRegular = (P) => [
+     studentActions: ['multipleResponses'],
+     dok: 3,
+     difficultyBand: 3,
+-    prompt: 'Write the system the graph shows. Then decide whether the corner where the lines meet, (1.5, 3.5), is a solution.',
++    prompt: 'Write the system in x and y that the graph shows. Then decide whether the corner where the lines meet, (1.5, 3.5), is a solution.',
+     // The second boundary in the Systems Workspace's second colour, its shading with it.
+     graph: inequalityFigure([SYSTEM_FROM_GRAPH_KEYS.solid, SYSTEM_FROM_GRAPH_KEYS.dashed], { strokes: [null, '#d93025'] }),
+     directionSteps: ['Write the inequality for the solid boundary.', 'Write the inequality for the dashed boundary.', 'Decide whether the corner is a solution.'],
+     responses: [
+-      inequality('solid', 'Inequality for the solid boundary', SYSTEM_FROM_GRAPH_KEYS.solid, { placeholder: Y_ALONE_EXAMPLE }),
+-      inequality('dashed', 'Inequality for the dashed boundary', SYSTEM_FROM_GRAPH_KEYS.dashed, { placeholder: Y_ALONE_EXAMPLE }),
++      inequality('solid', 'Inequality for the solid boundary', SYSTEM_FROM_GRAPH_KEYS.solid),
++      inequality('dashed', 'Inequality for the dashed boundary', SYSTEM_FROM_GRAPH_KEYS.dashed),
+       choice('corner', 'Is the corner (1.5, 3.5) a solution?', [
+         'No — it is on the dashed boundary, which is not included',
+         'Yes — it is on the solid boundary, which is included',
+diff --git a/scripts/content/algebra1M3Inequalities/shared.mjs b/scripts/content/algebra1M3Inequalities/shared.mjs
+index d0f98cdb7..42b0ffd9e 100644
+--- a/scripts/content/algebra1M3Inequalities/shared.mjs
++++ b/scripts/content/algebra1M3Inequalities/shared.mjs
+@@ -19,15 +19,6 @@ export const tex = (strings, ...values) => String.raw(strings, ...values).replac
+ 
+ export const WINDOW = Object.freeze({ xMin: -10, xMax: 10, yMin: -10, yMax: 10 });
+ 
+-/*
+- * The example in an empty box that asks for an inequality with y alone, or for
+- * the inequality a boundary on a graph shows. The platform reads x and y in
+- * the prompt and the label to choose its own example; these labels name only
+- * y ("With y alone") or neither letter, so it showed the one-variable
+- * "a ≤ x ≤ b". This is the platform's two-variable example, which no key is.
+- */
+-export const Y_ALONE_EXAMPLE = 'y ≥ mx + b';
+-
+ /**
+  * One Systems Workspace inequality item. `constraints` are the hidden grading
+  * canon ({ m, b, relation } or { A, B, C, relation }, A·x + B·y + C relation
+diff --git a/teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json b/teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json
+index f9c63ab3b..93c8b2853 100644
+--- a/teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json
++++ b/teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json
+@@ -1064,29 +1064,25 @@
+               "id": "a",
+               "label": "Graph a",
+               "answer": "y > 1/2x - 3",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ 3x + 5"
++              "inputProfile": "inequality"
+             },
+             {
+               "id": "b",
+               "label": "Graph b",
+               "answer": "y <= 1/2x - 3",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ 3x + 5"
++              "inputProfile": "inequality"
+             },
+             {
+               "id": "c",
+               "label": "Graph c",
+               "answer": "y < 1/2x - 3",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ 3x + 5"
++              "inputProfile": "inequality"
+             },
+             {
+               "id": "d",
+               "label": "The inequality no graph shows (you graph it next)",
+               "answer": "y >= 1/2x - 3",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ 3x + 5"
++              "inputProfile": "inequality"
+             }
+           ],
+           "hints": [
+@@ -1462,7 +1458,7 @@
+           ],
+           "dok": 2,
+           "difficultyBand": 3,
+-          "prompt": "Worked example — write a linear inequality for the graph. Write the boundary’s equation pieces, choose the symbol, and check with a test point.",
++          "prompt": "Worked example — write a linear inequality in x and y for the graph. Write the boundary’s equation pieces, choose the symbol, and check with a test point.",
+           "graph": {
+             "xMin": -10,
+             "xMax": 10,
+@@ -1519,8 +1515,7 @@
+               "id": "inequality",
+               "label": "The inequality",
+               "answer": "y >= -3/2x - 5",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ 3x + 5"
++              "inputProfile": "inequality"
+             },
+             {
+               "id": "check",
+@@ -1611,7 +1606,7 @@
+           ],
+           "dok": 2,
+           "difficultyBand": 3,
+-          "prompt": "Write a linear inequality for graphs a, b and c.",
++          "prompt": "Write a linear inequality in x and y for graphs a, b and c.",
+           "candidateGraphs": [
+             {
+               "id": "a",
+@@ -1702,22 +1697,19 @@
+               "id": "a",
+               "label": "Graph a",
+               "answer": "y < 4x + 2",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ 3x + 5"
++              "inputProfile": "inequality"
+             },
+             {
+               "id": "b",
+               "label": "Graph b",
+               "answer": "y >= 1/2x - 3",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ 3x + 5"
++              "inputProfile": "inequality"
+             },
+             {
+               "id": "c",
+               "label": "Graph c",
+               "answer": "y < 3/4x - 2",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ 3x + 5"
++              "inputProfile": "inequality"
+             }
+           ],
+           "hints": [
+@@ -2211,22 +2203,19 @@
+               "id": "ge0",
+               "label": "The line x + y = 0 and the half-plane above it",
+               "answer": "x + y >= 0",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ 3x + 5"
++              "inputProfile": "inequality"
+             },
+             {
+               "id": "lt0",
+               "label": "The half-plane below the line x + y = 0, without the line",
+               "answer": "x + y < 0",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ 3x + 5"
++              "inputProfile": "inequality"
+             },
+             {
+               "id": "le0",
+               "label": "The line x + y = 0 and the half-plane below it",
+               "answer": "x + y <= 0",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ 3x + 5"
++              "inputProfile": "inequality"
+             }
+           ],
+           "hints": [
+@@ -2959,15 +2948,13 @@
+               "id": "a",
+               "label": "Graph a",
+               "answer": "x < 3",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ 3x + 5"
++              "inputProfile": "inequality"
+             },
+             {
+               "id": "b",
+               "label": "Graph b",
+               "answer": "y >= -2",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ 3x + 5"
++              "inputProfile": "inequality"
+             }
+           ],
+           "hints": [
+@@ -3354,8 +3341,7 @@
+               "id": "graphed",
+               "label": "The inequality Marcus’s graph shows",
+               "answer": "y <= -2x + 1",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ 3x + 5"
++              "inputProfile": "inequality"
+             },
+             {
+               "id": "error",
+@@ -3547,7 +3533,7 @@
+           ],
+           "dok": 3,
+           "difficultyBand": 3,
+-          "prompt": "Write the inequality the graph shows. Find the slope of its boundary line first.",
++          "prompt": "Write the inequality in x and y that the graph shows. Find the slope of its boundary line first.",
+           "graph": {
+             "xMin": -10,
+             "xMax": 10,
+@@ -3585,8 +3571,7 @@
+               "id": "inequality",
+               "label": "Inequality",
+               "answer": "y >= -2x + 4",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ 3x + 5"
++              "inputProfile": "inequality"
+             }
+           ],
+           "hints": [
+diff --git a/teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json b/teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json
+index 377801b2c..bf5f68e0f 100644
+--- a/teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json
++++ b/teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json
+@@ -1069,29 +1069,25 @@
+               "id": "a",
+               "label": "Graph a",
+               "answer": "y > 1/2x - 3",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ 3x + 5"
++              "inputProfile": "inequality"
+             },
+             {
+               "id": "b",
+               "label": "Graph b",
+               "answer": "y <= 1/2x - 3",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ 3x + 5"
++              "inputProfile": "inequality"
+             },
+             {
+               "id": "c",
+               "label": "Graph c",
+               "answer": "y < 1/2x - 3",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ 3x + 5"
++              "inputProfile": "inequality"
+             },
+             {
+               "id": "d",
+               "label": "The inequality no graph shows (you graph it next)",
+               "answer": "y >= 1/2x - 3",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ 3x + 5"
++              "inputProfile": "inequality"
+             }
+           ],
+           "hints": [
+@@ -1467,7 +1463,7 @@
+           ],
+           "dok": 2,
+           "difficultyBand": 3,
+-          "prompt": "Worked example — write a linear inequality for the graph. Write the boundary’s equation pieces, choose the symbol, and check with a test point.",
++          "prompt": "Worked example — write a linear inequality in x and y for the graph. Write the boundary’s equation pieces, choose the symbol, and check with a test point.",
+           "graph": {
+             "xMin": -10,
+             "xMax": 10,
+@@ -1524,8 +1520,7 @@
+               "id": "inequality",
+               "label": "The inequality",
+               "answer": "y >= -3/2x - 5",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ 3x + 5"
++              "inputProfile": "inequality"
+             },
+             {
+               "id": "check",
+@@ -1616,7 +1611,7 @@
+           ],
+           "dok": 2,
+           "difficultyBand": 3,
+-          "prompt": "Write a linear inequality for graphs a, b and c.",
++          "prompt": "Write a linear inequality in x and y for graphs a, b and c.",
+           "candidateGraphs": [
+             {
+               "id": "a",
+@@ -1707,22 +1702,19 @@
+               "id": "a",
+               "label": "Graph a",
+               "answer": "y < 4x + 2",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ 3x + 5"
++              "inputProfile": "inequality"
+             },
+             {
+               "id": "b",
+               "label": "Graph b",
+               "answer": "y >= 1/2x - 3",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ 3x + 5"
++              "inputProfile": "inequality"
+             },
+             {
+               "id": "c",
+               "label": "Graph c",
+               "answer": "y < 3/4x - 2",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ 3x + 5"
++              "inputProfile": "inequality"
+             }
+           ],
+           "hints": [
+@@ -2216,22 +2208,19 @@
+               "id": "ge0",
+               "label": "The line x + y = 0 and the half-plane above it",
+               "answer": "x + y >= 0",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ 3x + 5"
++              "inputProfile": "inequality"
+             },
+             {
+               "id": "lt0",
+               "label": "The half-plane below the line x + y = 0, without the line",
+               "answer": "x + y < 0",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ 3x + 5"
++              "inputProfile": "inequality"
+             },
+             {
+               "id": "le0",
+               "label": "The line x + y = 0 and the half-plane below it",
+               "answer": "x + y <= 0",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ 3x + 5"
++              "inputProfile": "inequality"
+             }
+           ],
+           "hints": [
+@@ -2727,15 +2716,13 @@
+               "id": "a",
+               "label": "Graph a",
+               "answer": "x < 3",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ 3x + 5"
++              "inputProfile": "inequality"
+             },
+             {
+               "id": "b",
+               "label": "Graph b",
+               "answer": "y >= -2",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ 3x + 5"
++              "inputProfile": "inequality"
+             }
+           ],
+           "hints": [
+@@ -3122,8 +3109,7 @@
+               "id": "graphed",
+               "label": "The inequality Marcus’s graph shows",
+               "answer": "y <= -2x + 1",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ 3x + 5"
++              "inputProfile": "inequality"
+             },
+             {
+               "id": "error",
+@@ -3315,7 +3301,7 @@
+           ],
+           "dok": 3,
+           "difficultyBand": 3,
+-          "prompt": "Write the inequality the graph shows. Find the slope of its boundary line first.",
++          "prompt": "Write the inequality in x and y that the graph shows. Find the slope of its boundary line first.",
+           "graph": {
+             "xMin": -10,
+             "xMax": 10,
+@@ -3353,8 +3339,7 @@
+               "id": "inequality",
+               "label": "Inequality",
+               "answer": "y >= -2x + 4",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ 3x + 5"
++              "inputProfile": "inequality"
+             }
+           ],
+           "hints": [
+@@ -3627,7 +3612,7 @@
+           ],
+           "dok": 3,
+           "difficultyBand": 4,
+-          "prompt": "Honors extension — a boundary from two points. The boundary line passes through (−2, 5) and (4, −1), it is solid, and the shaded half-plane contains the origin. Write the inequality.",
++          "prompt": "Honors extension — a boundary from two points. The boundary line passes through (−2, 5) and (4, −1), it is solid, and the shaded half-plane contains the origin. Write the inequality in x and y.",
+           "directionSteps": [
+             "Find the slope.",
+             "Find the y-intercept.",
+@@ -3651,8 +3636,7 @@
+               "id": "inequality",
+               "label": "Inequality",
+               "answer": "y <= -x + 3",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ 3x + 5"
++              "inputProfile": "inequality"
+             }
+           ],
+           "hints": [
+@@ -3737,10 +3721,9 @@
+             },
+             {
+               "id": "slopeIntercept",
+-              "label": "With y alone",
++              "label": "With y alone, in terms of x",
+               "answer": "y < 3/4x - 3",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ mx + b"
++              "inputProfile": "inequality"
+             },
+             {
+               "id": "why",
+diff --git a/teacher-import-jsons/algebra1-module3/T2_L5_Systems_of_Linear_Inequalities.json b/teacher-import-jsons/algebra1-module3/T2_L5_Systems_of_Linear_Inequalities.json
+index 1a3d89041..7c2f0bd4a 100644
+--- a/teacher-import-jsons/algebra1-module3/T2_L5_Systems_of_Linear_Inequalities.json
++++ b/teacher-import-jsons/algebra1-module3/T2_L5_Systems_of_Linear_Inequalities.json
+@@ -2396,17 +2396,15 @@
+           "responses": [
+             {
+               "id": "c1",
+-              "label": "System c, first inequality with y alone",
++              "label": "System c, first inequality with y alone, in terms of x",
+               "answer": "y > -3x + 12",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ mx + b"
++              "inputProfile": "inequality"
+             },
+             {
+               "id": "c2",
+-              "label": "System c, second inequality with y alone",
++              "label": "System c, second inequality with y alone, in terms of x",
+               "answer": "y < -3x + 10",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ mx + b"
++              "inputProfile": "inequality"
+             },
+             {
+               "id": "a",
+@@ -3671,7 +3669,7 @@
+           ],
+           "dok": 3,
+           "difficultyBand": 3,
+-          "prompt": "Write the system the graph shows. Then decide whether the corner where the lines meet, (1.5, 3.5), is a solution.",
++          "prompt": "Write the system in x and y that the graph shows. Then decide whether the corner where the lines meet, (1.5, 3.5), is a solution.",
+           "graph": {
+             "xMin": -10,
+             "xMax": 10,
+@@ -3715,15 +3713,13 @@
+               "id": "solid",
+               "label": "Inequality for the solid boundary",
+               "answer": "y >= x + 2",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ mx + b"
++              "inputProfile": "inequality"
+             },
+             {
+               "id": "dashed",
+               "label": "Inequality for the dashed boundary",
+               "answer": "y < -x + 5",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ mx + b"
++              "inputProfile": "inequality"
+             },
+             {
+               "id": "corner",
+diff --git a/teacher-import-jsons/algebra1-module3/T2_L5_Systems_of_Linear_Inequalities_Honors.json b/teacher-import-jsons/algebra1-module3/T2_L5_Systems_of_Linear_Inequalities_Honors.json
+index dcdf28d03..2437ba739 100644
+--- a/teacher-import-jsons/algebra1-module3/T2_L5_Systems_of_Linear_Inequalities_Honors.json
++++ b/teacher-import-jsons/algebra1-module3/T2_L5_Systems_of_Linear_Inequalities_Honors.json
+@@ -2409,17 +2409,15 @@
+           "responses": [
+             {
+               "id": "c1",
+-              "label": "System c, first inequality with y alone",
++              "label": "System c, first inequality with y alone, in terms of x",
+               "answer": "y > -3x + 12",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ mx + b"
++              "inputProfile": "inequality"
+             },
+             {
+               "id": "c2",
+-              "label": "System c, second inequality with y alone",
++              "label": "System c, second inequality with y alone, in terms of x",
+               "answer": "y < -3x + 10",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ mx + b"
++              "inputProfile": "inequality"
+             },
+             {
+               "id": "a",
+@@ -3483,7 +3481,7 @@
+           ],
+           "dok": 3,
+           "difficultyBand": 3,
+-          "prompt": "Write the system the graph shows. Then decide whether the corner where the lines meet, (1.5, 3.5), is a solution.",
++          "prompt": "Write the system in x and y that the graph shows. Then decide whether the corner where the lines meet, (1.5, 3.5), is a solution.",
+           "graph": {
+             "xMin": -10,
+             "xMax": 10,
+@@ -3527,15 +3525,13 @@
+               "id": "solid",
+               "label": "Inequality for the solid boundary",
+               "answer": "y >= x + 2",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ mx + b"
++              "inputProfile": "inequality"
+             },
+             {
+               "id": "dashed",
+               "label": "Inequality for the dashed boundary",
+               "answer": "y < -x + 5",
+-              "inputProfile": "inequality",
+-              "placeholder": "y ≥ mx + b"
++              "inputProfile": "inequality"
+             },
+             {
+               "id": "corner",
+diff --git a/tests/platform/algebra1Module3InequalityLessons.test.mjs b/tests/platform/algebra1Module3InequalityLessons.test.mjs
+index c2afb15f1..00a0604bd 100644
+--- a/tests/platform/algebra1Module3InequalityLessons.test.mjs
++++ b/tests/platform/algebra1Module3InequalityLessons.test.mjs
+@@ -228,9 +228,15 @@ for (const entry of ALGEBRA1_M3_INEQUALITY_LESSONS) {
+  * is "y ≥ mx + b" now where the prompt and label name x and y, and "a ≤ x ≤ b"
+  * elsewhere: inequalityExample.test.mjs). L4's graph items ask for one
+  * inequality in x and y, so their boxes show one, and it is nobody's answer:
+- * no key in any version accepts it, and no student builds its graph.
++ * no key in any version accepts it, and no student builds its graph. Practice
++ * 6's two boundaries are vertical and horizontal, so its answers have one letter
++ * and so does its example.
++ *
++ * No box carries an example of its own (polish row 13): "y ≥ 3x + 5" in an
++ * empty box looked like an answer already typed.
+  */
+-const GRAPH_ITEMS = ['cw-7', 'cw-12', 'cw-13', 'cw-17', 'p-6', 'p-10', 'p-12', 'p-15'];
++const GRAPH_ITEMS = ['cw-7', 'cw-12', 'cw-13', 'cw-17', 'p-10', 'p-12', 'p-15'];
++const ONE_LETTER_GRAPH_ITEM = 'p-6';
+ 
+ for (const entry of ALGEBRA1_M3_INEQUALITY_LESSONS.filter((candidate) => lessonOf(candidate) === 'Lesson 4')) {
+   const name = entry.lesson.assignment.title;
+@@ -242,7 +248,17 @@ for (const entry of ALGEBRA1_M3_INEQUALITY_LESSONS.filter((candidate) => lessonO
+     const boxes = questions
+       .filter((question) => GRAPH_ITEMS.some((suffix) => question.questionId === `${P}-${suffix}`))
+       .flatMap((question) => (question.answerFields || []).filter((field) => field.inputProfile === 'inequality').map((field) => ({ field, prompt: question.prompt })));
+-    assert.ok(boxes.length >= 15, `${boxes.length} graph boxes`);
++    assert.ok(boxes.length >= 13, `${boxes.length} graph boxes`);
++    const oneLetter = questions.find((question) => question.questionId === `${P}-${ONE_LETTER_GRAPH_ITEM}`);
++    assert.deepEqual(
++      oneLetter.answerFields.map((field) => describeBoxPlaceholder(field, { inferredFormat: 'inequality', prompt: oneLetter.prompt }).placeholder),
++      ['a ≤ x ≤ b', 'a ≤ x ≤ b'],
++    );
++    assert.deepEqual(
++      questions.flatMap((question) => versionsOf(question).flatMap((version) => (version.answerFields || []).filter((field) => field.placeholder).map((field) => `${version.questionId} ${field.id}: ${field.placeholder}`))),
++      [],
++      'a box with an example of its own',
++    );
+     // What each empty box shows, asked as MultiAnswerGrader asks it.
+     const shown = new Set(boxes.map(({ field, prompt }) => describeBoxPlaceholder(field, { inferredFormat: 'inequality', prompt }).placeholder));
+     assert.equal(shown.size, 1, [...shown].join(' | '));
+@@ -275,9 +291,9 @@ for (const entry of ALGEBRA1_M3_INEQUALITY_LESSONS.filter((candidate) => lessonO
+  * and y in the prompt and the label to choose between "y ≥ mx + b" and the
+  * one-variable "a ≤ x ≤ b". Nine boxes showed the one-variable shape: a label
+  * that names only y ("With y alone", L4 Honors PR 16 and L5 CW 15), or a
+- * graph's boundary whose prompt names neither letter (L5 PR 10). They carry
+- * the two-variable example now (Y_ALONE_EXAMPLE), and no key in any version
+- * accepts what any box shows.
++ * graph's boundary whose prompt names neither letter (L5 PR 10). Their
++ * prompts or labels name x and y now, so the platform shows its two-variable
++ * example, and no key in any version accepts what any box shows.
+  */
+ for (const entry of ALGEBRA1_M3_INEQUALITY_LESSONS.filter((candidate) => ['Lesson 4', 'Lesson 5'].includes(lessonOf(candidate)))) {
+   const name = entry.lesson.assignment.title;

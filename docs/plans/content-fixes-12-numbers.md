@@ -3,7 +3,7 @@
 **What reaches students:** nothing when this is merged. My Math Path questions change only when the owner says yes to two steps: `npm run deploy:path-admin`, then "Publish certified course Path release" in the admin screen. A teacher re-imports the corrected lesson, or uses "Apply Corrected Question". A question already issued keeps its own words, and work already marked keeps its mark.
 
 - **Patch:** `slice-patches/CONTENT-FIXES-12-NUMBERS.patch`, on top of `CONTENT-FIXES-11-HINTS-SAT-5.patch`.
-- **33 course questions** printed a number the way no textbook does: "1x", "1i", "+ 0" or "+ -5". The polish lane found 19 of them and a wider scan found 14. Each now prints it properly, or no longer draws that number.
+- **31 course questions** printed a number the way no textbook does: "1x", "1i", "+ 0" or "+ -5". The polish lane found 19 and a wider scan found the rest. Two of the 33 moved to patch 3, which had to fix them for another reason. Each now prints it properly, or no longer draws that number.
 - **One regression question** (`mm_A2_8B_v2_quadratic-regression-transcription-error`, both versions) said which number was copied wrong, so a student could answer without the data. It now says only that one of the three is wrong.
 - **`m3t2l2-cw-9` and `m3t2l2h-cw-9`:** two labels named "the money equation" and "the two equations", but the student now writes expressions. The labels now tell the student to set each expression equal to its number first.
 - **No key changes and no grader changes.** Both copies of each bank are equal.
@@ -12,11 +12,11 @@
 
 - Each version of every course question was drawn 60 times, 83,820 draws. No prompt or tool equation prints "1x", "1i", "+ 0" or "+ -". One choice prints "4 + 0 = 4" on purpose: it shows the identity property. Some worked solutions still subtract a real 0, such as "22 - 0 = 22".
 - Old and new were drawn side by side, 40 draws of each version. Where the numbers are the same, the key is the same.
-- The server's own grader marked the right answer right all 540 times in the answer boxes and refused 1,476 wrong ones. In the tool questions it took the right work all 30 times.
+- The server's own grader marked the right answer right all 414 times in the answer boxes and refused 1,134 wrong ones. In the tool questions it took the right work all 30 times.
 
 ## familyVersion and a student's stored mastery
 
-`familyVersion` goes up by one in the 34 families. That changes no student's stored mastery, deletes nothing and marks nothing again. Mastery is stored and scored by standard and `familyId`, never by version.
+`familyVersion` goes up by one in the 32 families. That changes no student's stored mastery, deletes nothing and marks nothing again. Mastery is stored and scored by standard and `familyId`, never by version.
 
 ## Release identity
 
@@ -24,7 +24,7 @@ The last commit rebuilds the committed Path release identity with `npm run relea
 
 ## Gates
 
-Not yet gated: the full run, lint, build and first load are still to come. The switch ledger passes, and so do the tests that read the changed files.
+Not yet gated: this patch was cut again on the new patch 3, and its full run is still to come. The switch ledger exits 0.
 
 ## Before and after
 
@@ -63,16 +63,9 @@ Not yet gated: the full run, lint, build and first load are still to come. The s
 |  | constraints | `["a!=c"]` | `["a!=c", "b!=0", "d!=0"]` |
 | `mm_A_5B_v2_negative-coefficient-number-line` | parameters › b › exclude | `(none)` | `[0]` |
 | `mm_A_7B_v2_check-factor` | parameters › r › exclude | `(none)` | `[0]` |
-| `mm_A_10C_v2_reverse-quotient-structure` | variants › 3 › prompt | `A student divides ${{A\|coef}}x^3+{{B\|coef}}x^2{{C\|xterm}}$ by {{d\|coef}}x and claims the quotient is ${{a\|coef}}x^2+{{b\|coef}}x^2{{c\|term}}$. Diagnose the exponent error, write the correct quotient, then verify the middle term by multiplying your middle quotient term by {{d\|coef}}x.` | `A student divides ${{A\|coef}}x^3{{B\|xterm}}^2{{C\|xterm}}$ by {{d\|coef}}x and claims the quotient is ${{a\|coef}}x^2{{b\|xterm}}^2{{c\|term}}$. Diagnose the exponent error, write the correct quotient, then verify the middle term by multiplying your middle quotient term by {{d\|coef}}x.` |
 | `mm_A_12B_v2_composition-input-shift` | parameters › x › exclude | `(none)` | `[0]` |
 | `mm_A_12D_v2_error-analysis-n-minus-one` | parameters › a › exclude | `(none)` | `[0]` |
 |  | parameters › d › exclude | `[0]` | `[-1, 0, 1]` |
-| `mm_A_12D_v2_nonconsecutive-terms-to-formula` | variants › 2 › prompt | `The arithmetic sequence has first term {{a}} and common difference {{d}}. A student writes $f(n)={{a}}+{{d\|coef}}n$. Diagnose why the rule misses the first term, write the correct explicit formula, and verify both f(1) and f(4).` | `The arithmetic sequence has first term {{a}} and common difference {{d}}. A student writes $f(n)={{a}}{{d\|signed}}n$. Diagnose why the rule misses the first term, write the correct explicit formula, and verify both f(1) and f(4).` |
-|  | variants › 2 › solutionReview › reasoning | `["At term 1, no common-difference step has occurred.", "So the explicit rule is ${{a}}+{{d}}(n-1)$.", "It gives f(1)={{a}} and f(4)={{t4}}, matching the table."]` | `["At term 1, no common-difference step has occurred.", "So the explicit rule is ${{a}}{{d\|signed}}(n-1)$.", "It gives f(1)={{a}} and f(4)={{t4}}, matching the table."]` |
-|  | variants › 2 › solutionReview › answerSummary | `$f(n)={{a}}+{{d}}(n-1)$` | `$f(n)={{a}}{{d\|signed}}(n-1)$` |
-|  | variants › 2 › parameters › a › exclude | `(none)` | `[0]` |
-|  | variants › 2 › parameters › d › exclude | `[0]` | `[-1, 0, 1]` |
-|  | variants › 3 › prompt | `An arithmetic sequence has $f(4)={{t4}}$ and $f(9)={{t9}}$. A student claims the explicit rule is $f(n)={{t4}}+{{d}}(n-1)$ because {{t4}} is the first value shown. Reconstruct the sequence from the nonconsecutive terms, diagnose the mistake, write the correct explicit formula, and verify $f(9)$.` | `An arithmetic sequence has $f(4)={{t4}}$ and $f(9)={{t9}}$. A student claims the explicit rule is $f(n)={{t4}}{{d\|signed}}(n-1)$ because {{t4}} is the first value shown. Reconstruct the sequence from the nonconsecutive terms, diagnose the mistake, write the correct explicit formula, and verify $f(9)$.` |
 | `mm_A2_4F_v2_isolation-error-repair` | constraints | `(none)` | `["b!=0"]` |
 |  | variants › 2 › constraints | `(none)` | `["b!=0"]` |
 | `mm_A2_4G_v2_substitute-both-candidates` | variants › 2 › prompt | `Squaring $\sqrt{4x{{C\|term}}}=2x-{{twoK}}$ produces candidates $x={{u}}$ and $x={{v}}$. Substitute BOTH into the ORIGINAL scaled equation, compare both sides, and identify the extraneous candidate.` | `Squaring $\sqrt{4x{{C\|term}}}=2x{{negTwoK\|term}}$ produces candidates $x={{u}}$ and $x={{v}}$. Substitute BOTH into the ORIGINAL scaled equation, compare both sides, and identify the extraneous candidate.` |
