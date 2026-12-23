@@ -27,4 +27,4 @@ The choice shuffle is made even. **Held for the owner's yes; do not apply.**
 | Patch | Base | Tree after | sha256 |
 | --- | --- | --- | --- |
 | `EVEN-CHOICE-SHUFFLE-1.HELD.patch` | main `44403d0d1fe9` | `a8f4edfbad2415663e25732232a10fb397169365` | `30970f4f41c4e5b1d257acbace14089a6f1c0b866527e3b84d3b9f4e0ff09d48` |
-| `EVEN-CHOICE-SHUFFLE-2-ONE-PROP.HELD.patch` | the patch above | `4cec2c4f4cf7ea0f67848e7b489e3daefd173d47` | `7836e0334e5aabcbfed6b19e65d61573c96eaced6b3a6503a75eac5ca8f0f19a` |
+| `EVEN-CHOICE-SHUFFLE-2-ONE-PROP.HELD.patch` | the patch above | `dd8c5e2a965f1435bcaf8c18b80a13b453139c4f` | `0c982f4194023def54467b8835400af203b8933bddd984b013c102425b69fed9` |

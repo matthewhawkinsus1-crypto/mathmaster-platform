@@ -1,8 +1,8 @@
 diff --git a/docs/plans/switch-ledger/notes/even-choice-shuffle.md b/docs/plans/switch-ledger/notes/even-choice-shuffle.md
-index 62cc9cfd0748e24198171fccf2937b722e7b09a1..eab552852f0b2423a9052c5b95bf4e791a48fca4 100644
+index 62cc9cfd0748e24198171fccf2937b722e7b09a1..4844446867175869e07c12760deb82f2f22c3dd4 100644
 --- a/docs/plans/switch-ledger/notes/even-choice-shuffle.md
 +++ b/docs/plans/switch-ledger/notes/even-choice-shuffle.md
-@@ -34,3 +34,7 @@ Every hunk is **(a)**, a visible change for the owner's yes. The patch is held u
+@@ -34,3 +34,9 @@ Every hunk is **(a)**, a visible change for the owner's yes. The patch is held u
  ## One existing test is edited
  
  `tests/platform/packetToolPolishBoardTableLab.test.mjs` read the graph board's call to the end of its last bracket. The call now has one more argument. The test still holds that the meanings are shuffled with the question's and the field's seed.
@@ -10,19 +10,95 @@ index 62cc9cfd0748e24198171fccf2937b722e7b09a1..eab552852f0b2423a9052c5b95bf4e79
 +## The last patch: one prop
 +
 +`src/app/student/assignmentWorkspaceView.jsx` gives the question screen the assignment's date. It is its own patch because the file is the integrator's. **Without it nothing changes on any screen.**
++
++The same file pays for the prop's 14 bytes. Ten fallbacks that could never matter are taken out: each guards against a missing assignment, section or list where there is always one, or repeats an empty value that is read no differently from nothing. With both patches, student home and teacher home are 4 bytes smaller than on main.
 diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..c5e6b9b2de9f54f2c2ce512d5a57e682d4a86995
+index 0000000000000000000000000000000000000000..a911d1ed9435a7afdb5bc384eb6b2a1b342b0b15
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-@@ -0,0 +1,3 @@
+@@ -0,0 +1,12 @@
 +[
-+{"key":"a16cfdda8f6bea02","at":"+1489","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."}
++{"key":"18d065817284f8d7","at":"+468","box":"c","what":"A fallback that could never matter is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
++{"key":"442b865eabc40ec5","at":"+1019","box":"c","what":"A fallback that could never matter is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
++{"key":"49b8e66566b99d6b","at":"+337","box":"c","what":"A fallback that could never matter is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
++{"key":"4e2ebbe5dd044b2b","at":"+1231","box":"c","what":"A fallback that could never matter is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
++{"key":"59012d8cc2607b9b","at":"+1332,2","box":"c","what":"A fallback that could never matter is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
++{"key":"5c67536fc9b5e5a3","at":"+608","box":"c","what":"A fallback that could never matter is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
++{"key":"61d3176bfe182f27","at":"+1558","box":"c","what":"A fallback that could never matter is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
++{"key":"a16cfdda8f6bea02","at":"+1489","box":"a","what":"The choice shuffle is made even: the question screen is given the assignment's date. Held for the owner's yes."},
++{"key":"b140262731706d36","at":"+554","box":"c","what":"A fallback that could never matter is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
++{"key":"dcd06c20345baa07","at":"+1554","box":"c","what":"A fallback that could never matter is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."}
 +]
 diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
-index a8365ef1bfffcf035997e06eacf1ab6249c36205..36b98025fd04dc31d1c0990b3fec673dde4c974b 100644
+index a8365ef1bfffcf035997e06eacf1ab6249c36205..78aeebb05b54870f8ec59d93693f55344b4003c8 100644
 --- a/src/app/student/assignmentWorkspaceView.jsx
 +++ b/src/app/student/assignmentWorkspaceView.jsx
+@@ -334,7 +334,7 @@ export function createAssignmentWorkspaceView(
+       background: 'var(--mm-surface-control)', color: 'var(--mm-text)', border: 'var(--mm-border-strong)',
+     };
+     // Practice keeps Guided Notes off by default: the owner's decision (FB20, 2026-10-23).
+-    const currentGuidedNotesMode = assignment?.guidedNotesBySection?.[activeQuestionRole]
++    const currentGuidedNotesMode = assignment.guidedNotesBySection?.[activeQuestionRole]
+       || (activeQuestionRole === 'classwork' ? 'automatic' : 'off');
+ 
+     const assignmentHasClasswork = visibleQuestionEntries.some((entry) => entry.role === 'classwork');
+@@ -465,7 +465,7 @@ export function createAssignmentWorkspaceView(
+     // never on one out of tries while a workable one is left; with nothing
+     // workable, a closed section opens for review.
+     const sectionNavigationTarget = (section) => sectionLandingEntry({
+-      entries: (section?.entries || []).map((entry) => ({
++      entries: section.entries.map((entry) => ({
+         ...entry,
+         viewable: entryIsAvailable(entry),
+         workable: entryIsWorkableNow(entry),
+@@ -551,7 +551,7 @@ export function createAssignmentWorkspaceView(
+       if (entry?.isTimedDOLQuestion && dolState.enabled) return dolState.status === 'active';
+       return true;
+     }
+-    const sectionWorkTarget = (section) => (section?.entries || [])
++    const sectionWorkTarget = (section) => section.entries
+       .find((entry) => entryIsWorkableNow(entry) && !sectionQuestionIsComplete(entry.index)) || null;
+     const nextAvailableIncompleteSection = laterNavigationSections.find((section) => sectionWorkTarget(section));
+     // Only a section with work left: "Continue to Practice" with Practice
+@@ -605,7 +605,7 @@ export function createAssignmentWorkspaceView(
+           text,
+           questionIndex: currentQuestionIndex,
+           questionLabel: `${currentSectionMeta.label} · Question ${currentSectionQuestionNumber}`,
+-          assignmentTitle: assignment?.title || '',
++          assignmentTitle: assignment.title || '',
+         })
+         : null,
+     });
+@@ -1016,7 +1016,7 @@ export function createAssignmentWorkspaceView(
+               <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+                 <h1 style={{ margin: 0, color: 'var(--mm-text-strong)', fontSize: 'calc(23 * var(--mm-px))' }}>{assignment.title}</h1>
+                 {lifecycleBadge.label && <span style={{ padding: '4px 9px', borderRadius: '999px', background: lifecycleBadge.background, color: lifecycleBadge.color, fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase' }}>{lifecycleBadge.label}</span>}
+-                {assignmentHasClasswork && assignment?.guidedNotesBySection?.classwork !== 'off' && <span style={{ padding: '4px 9px', borderRadius: '999px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>GUIDED NOTES · CLASSWORK</span>}
++                {assignmentHasClasswork && assignment.guidedNotesBySection?.classwork !== 'off' && <span style={{ padding: '4px 9px', borderRadius: '999px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>GUIDED NOTES · CLASSWORK</span>}
+                 {/* Which version a section hands out is the teacher's setting,
+                     not something a student acts on (pass 3, RUN-16). */}
+                 {preview && <span style={{ padding: '4px 9px', borderRadius: '999px', background: currentSectionVariantMode === 'shared' ? 'var(--mm-success-bg)' : 'var(--mm-accent-soft)', color: currentSectionVariantMode === 'shared' ? 'var(--mm-success-text)' : 'var(--mm-accent-text)', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>{currentSectionVariantMode === 'shared' ? `${currentSectionMeta.label.toUpperCase()} · SAME VERSION` : `${currentSectionMeta.label.toUpperCase()} · PERSONALIZED VERSIONS`}</span>}
+@@ -1228,7 +1228,7 @@ export function createAssignmentWorkspaceView(
+                   <small>Question {currentSectionQuestionNumber} of {currentSectionQuestionCount}</small>
+                 </div>
+                 <div className="mathmaster-question-number-strip" role="group" aria-label={`${compactSectionLabel(currentNavigationSection || { role: activeQuestionRole })} questions`}>
+-                  {(currentNavigationSection?.entries || []).map((entry) => {
++                  {currentNavigationSection?.entries.map((entry) => {
+                     const shown = navigatorQuestionFor(entry);
+                     const current = entry.index === currentQuestionIndex;
+                     const available = shown.status !== QUESTION_STATUS.LOCKED;
+@@ -1329,8 +1329,8 @@ export function createAssignmentWorkspaceView(
+             {navigationSections.map((section) => {
+               const sectionMeta = activitySectionMeta[section.role] || { label: section.role, background: 'var(--mm-surface-control)', color: 'var(--mm-text)', border: 'var(--mm-border-strong)' };
+               const sectionName = compactSectionLabel(section);
+-              const sectionGrade = currentSectionGrades[section.role] || null;
+-              const sectionOfficialGrade = currentSectionOfficialGrades[section.role] || null;
++              const sectionGrade = currentSectionGrades[section.role];
++              const sectionOfficialGrade = currentSectionOfficialGrades[section.role];
+               const sectionHeld = section.entries.some((entry) => entryFeedbackHeld(entry));
+               const sectionScoreLine = preview
+                 ? `Section score ${sectionGrade?.score ?? 0}% · ${sectionGrade?.attempted ?? 0}/${sectionGrade?.total ?? 0} answered`
 @@ -1486,6 +1486,7 @@ export function createAssignmentWorkspaceView(
                question={questions[currentQuestionIndex]}
                questionRecord={workingTracker?.[currentQuestionIndex]}
@@ -31,6 +107,20 @@ index a8365ef1bfffcf035997e06eacf1ab6249c36205..36b98025fd04dc31d1c0990b3fec673d
                familyContext={currentFamilyContext}
                adaptation={currentAdaptation}
                // Rebuilt with every tracker change (the mastery profile under
+@@ -1550,11 +1551,11 @@ export function createAssignmentWorkspaceView(
+               assignmentId={activeAssignmentId}
+               executionScope={preview ? 'teacherPreview' : lifecycle.isPracticeOnly ? 'postDuePractice' : 'student'}
+               nextQuestionLabel={nextQuestionDestinationLabel}
+-              nextQuestionSectionLabel={nextQuestionSectionMeta?.label || ''}
++              nextQuestionSectionLabel={nextQuestionSectionMeta?.label}
+               sectionComplete={Boolean(currentNavigationSection?.complete)}
+               sectionLabel={currentSectionMeta.label}
+               sectionQuestionCount={currentSectionQuestionCount}
+-              continueSectionLabel={assignmentHandoff?.label || ''}
++              continueSectionLabel={assignmentHandoff?.label}
+               goBackLabel={skippedQuestion?.label || ''}
+               helpRequested={helpRequest?.assignmentId === activeAssignmentId && helpRequest?.questionIndex === currentQuestionIndex}
+               askTeacherContext={askTeacherContext}
 diff --git a/tests/platform/evenChoiceOrder.test.mjs b/tests/platform/evenChoiceOrder.test.mjs
 index eb971797a504f067ae19d2145f534dfaebdd0b51..fa28788d21376db9f98746b3049b88a4fc678044 100644
 --- a/tests/platform/evenChoiceOrder.test.mjs
