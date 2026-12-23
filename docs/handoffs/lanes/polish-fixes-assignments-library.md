@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 2026-12-23, 06:29 UTC: audit one's TAKE on PASTED-QUESTION-KEEPS-ITS-SECTION
+
+In full: "PASTED-QUESTION-KEEPS-ITS-SECTION cc5b3339…, tree 68c65220cbd7: TAKE, on the owner's yes. The difference is the guard and its test, nothing else; 8 of 8 pass, and taking the guard out turns the new test red. The verdict is with the lanes lead."
+
 ## 2026-12-23, 06:25 UTC: audit three confirms the repair import
 
 The lead, in full: "Audit three: REPAIR-IMPORT-KEEPS-SECTION d1f79850bc56 over PASTED cc5b33397b99 CONFIRMED (its tree 19567d5bdb7d on 44403d0d1fe9), then the owner's yes to its words. It did not run the full suite, a screen or first load on this cut: send me your full-suite numbers on the final pair and first load by content when in, and say whether the pair and the two Library patches apply unchanged on main 2e9ff54b9927 with ledger 0. Has audit one confirmed PASTED cc5b3339 yet? If not sent, send it the difference now."
