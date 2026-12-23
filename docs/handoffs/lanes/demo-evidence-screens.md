@@ -2,6 +2,19 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 23 December 2026, 14:12 UTC: the browser results below were drawn in the wrong font
+
+These containers draw plain text in Inter; CI draws it in DejaVu Sans, which is wider. A word that fits here can clip or wrap on CI. **So no browser job that measures anything counts until it has run again in CI's fonts.** No red has come from this so far.
+
+| Results, on both `2e9ff54b9927` and `c9734b4b6bbe` | Standing |
+| --- | --- |
+| Every browser job but the ones in the next row, passes and reds alike | **NOT COUNTED.** I read each check's code and its helpers: each job measures a box, a width or a position somewhere |
+| `private-controls`; `teacher-drafts`; and, inside `teams-family-emails`, `teamsEmailPage` and `teamsReportCardPage` | Kept, drawn in Inter: none of these measures anything. The first two pass; the other two are the known local row |
+| Full suite, tool tests, plain checks, builds, first-load bytes, emulator suite | Not affected: no browser |
+| Pictures 01 to 44 | **All drawn in Inter.** They show the right words and numbers. Line breaks and widths can differ in CI's fonts. Any retaken for the owner will be in CI's fonts |
+
+**Running again now, in CI's fonts:** 67 of the 69 jobs, on the twelve together on `c9734b4b6bbe`, teacher side first.
+
 ## 23 December 2026: `main` moved a fourth time, to `474dd9eef5ed`
 
 Full hash `474dd9eef5ed02152dbe2b71477019801cc1e3ea`. **All twelve apply unchanged, alone and together; every hash stays.** 32 files moved, none of them one these patches touch; no patch touches `src/App.jsx`, `src/app/lazyScreens.js` or `vite.config.js`. All twelve together: tree `0a6d832f42c52dfa3fe073ae58052e3b1e8e54f4`.
@@ -125,7 +138,7 @@ The main-alone leg for this base is CI's own run `51305968648` on `c9734b4b6bbe`
 | Tool tests, `node --test tests/tools/*.test.mjs` | 2,029 run, 2,029 pass, 0 fail, exit 0 |
 | CI's plain checks | Exit 0 for each: `release:path:verify`; `build-algebra-fidelity-v2-production-seeds --check`; `audit-algebra1-path-release-authority --strict`; `audit-challenge-dok-difficulty-v2 --strict`; `audit-challenge-quality-v2 --strict`; `audit-algebra-challenge-dok-difficulty`; `build-digital-sat-v2-1`, `build-act-v2-1` and `build-tsia2-v2-1`, each `--release --check`; `build-ccmr-v2-1-production-release --check`; `build-tsia2-production-seed --check`; `validate:authoring-v5`; `audit:assignment-authoring-boundary`; `audit:legacy-assignment-source`; `audit:theme-colors`; `audit:answer-acceptance`; `ledger:switches`; `lint`; `build`; `check-first-load-budget --report`; `build:firebase` |
 | Server functions | None touched: no file under `functions/` or `scripts/` is changed, and none loads a file that is. The server's mastery record is only shown by these screens |
-| Browser jobs, at 12:35 UTC | 22 of 69 done, 21 pass. One red, `teams-family-emails`: the known local row again, no check in it fails. The two tests skipped above ran in `accommodation-review` and pass. The others are running |
+| Browser jobs | **Not counted:** drawn in Inter, running again in CI's fonts. See the top of this page |
 | Emulator suites that read a file these patches change | One: `test:my-path-journey:emulator`, whose `teacherView.test.mjs` uses `serverMasteryRecord.js`. **12 run, 12 pass, exit 0**, on `main` alone and with the twelve, with the network sealed |
 | The other emulator suites of `full-platform-suite.yml` | **Not run:** none reads a file these patches change |
 
@@ -138,6 +151,8 @@ Each patch was built alone and measured by content with names held still. Eleven
 - **Not cured, on the lanes lead's ruling (10:58 UTC):** nothing changes and the hash stays. **The patch is held for the owner's yes to "+3 bytes on each Home, 0 at sign-in, on `main` `c9734b4b6bbe`"**, beside his yes to what it shows. If he refuses, there are two cures. One copies the exam rules into a second file, which can drift. The other fetches the exam count after the screen opens, which adds a moment of waiting and a failure to handle. Either changes the audited patch, and neither is built.
 
 ## 23 December 2026: CI's browser checks on the older `main` `2e9ff54b9927`
+
+**Drawn in Inter: layout results here are not counted. See the top of this page.**
 
 All twelve together, tree `8c38a1de3e330c0312ba2f98a2da05fe10252063`, on `main` `2e9ff54b9927`, with the shared runner (`ci.mjs`), which runs each job as CI's workflow writes it. CI's planner picks **69 browser jobs**. For `main` alone the leg is CI's green run `51261092933` on that commit, cited, not run here.
 
