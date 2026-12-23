@@ -31,7 +31,7 @@ Once a lesson opens, "Not started" is what it was. A raised hand still counts. A
 - `walkthroughJourneys.mjs` 34 of 34. `accessibilityTeacherLiveClassTabs.mjs` passed, before one last change to the tile's name line.
 - Ledger exit 0, its test 14 of 14, lint 0.
 - First load, compressed / written: student Home -8 / 0 bytes, teacher Home +180 / +475, sign-in -4 / 0.
-- Full platform suite: see the lane's status page.
+- Full platform suite: 22,221 tests, 22,219 pass, 0 fail, 2 skipped (the two always skipped).
 - Firestore reads added: none; the lists were already on the page.
 
 ## Meets other patches
