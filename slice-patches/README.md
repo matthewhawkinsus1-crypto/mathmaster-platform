@@ -6,12 +6,12 @@ Cut on `main` at `e9327740ce0d` (tree `d66b9a01062ed00867df051856a0d0fbb607e434`
 
 | Patch | sha256 | Tree after it |
 | --- | --- | --- |
-| `EV-1` | `3871610f110acfabf7bc6afc271feedd0121fc41a17c48f86f1ca3d0a64ef224` | `fd472e2c290150be0a585fd241ca18ceaa51196a` |
-| `EV-1-VITE`, on `EV-1` | `ee78871d5525c642c206fdb4b2b024ea580dea1942ef78f5c2ea7cc59bc0be8f` | `92f0b2b9bd7fc9998f0221c5bee9ae90dd335e50` |
-| `CR-1` | `954cd9e9a1caba6538defb455c81b1ef8bc2e66ce241e1917ec360bfe7c99979` | `e0633ce97af371901368b778fe01b264e7d77b35` |
-| `CR-1-VITE`, on `CR-1` | `b7112933531d0b91b7c63671dcfc19f20b234ce16ff936ad89d180e5b5b7b9a9` | `5d4a2879330ac88b7f3d2de9a9826b32cf5dd528` |
+| `EV-1` | `751998dcba84a9ffdba3cde3bfe4660177fbee891c2b6fe0c34e78cdf2f93f6c` | `635fbb9234beed712eedfb3a171ff7827e82019b` |
+| `EV-1-VITE`, on `EV-1` | `ee78871d5525c642c206fdb4b2b024ea580dea1942ef78f5c2ea7cc59bc0be8f` | `33f66fa33f31caceb909cdb961960b3f1a8f0b3d` |
+| `CR-1` | `3d722455ade542d146e17118aac0b552088e4086444711466999b78a8f5e2d1f` | `1df814cd54494a1f05a9c0a9b6bfe121f7c3f1cc` |
+| `CR-1-VITE`, on `CR-1` | `b7112933531d0b91b7c63671dcfc19f20b234ce16ff936ad89d180e5b5b7b9a9` | `f1395a20bc0ce9a1696091a04344a7fefe1647a0` |
 
-All four together give tree `f20f8ba4499e8c8e0966a4e23d170bd83467d9a1`, whichever pair goes first.
+All four together give tree `6ca2f9631e00e08f89850549acf70bc9cb77ae08`, whichever pair goes first.
 
 **Each `-VITE` patch must land with its main patch.** It is apart only so that the rest can be read without `vite.config.js`, which is the integrator's. Without it the switch is still off and the screens behave as today, but the build is not `main`'s byte for byte, because nothing folds the new code away.
 
@@ -29,6 +29,8 @@ Switch `LESSON_WORK_ON_TEACHER_SCREENS`, off. What a teacher sees with it on is 
 
 **The join with `TEKS-COUNTS-SUBMITTED-WORK`:** one line, `studentAsTeksDashboardReads` in `src/platform/mastery/lessonEvidenceProfiles.js`. If both land, that line must hand the student through `teksDashboardStudents`. Until it does, Demand & Complexity and Students would count a question a student has only started, and Item Analysis would not.
 
+**The student panel will disagree with the list until EV-2:** a student can read "On Level" on Students and "Establishing Baseline" in the panel. That is why the switch waits.
+
 **It changes one shared test helper I did not write**, `tests/platform/helpers/rerenderingHookShim.mjs`: it gains `use()`. Nothing in it is taken away.
 
 ### For the owner
@@ -45,7 +47,29 @@ Switch `SAMPLE_DISTRICT_VIEW`, off. Slice 1 only. A fifth tab, District, in Demo
 
 ## What ran
 
-**Not finished: do not take these yet.** The full platform suite is still running on both cuts together, and neither has been opened in a browser. This section is filled in when they are done.
+**Full platform suite, `npm run test:platform`'s own command, on both cuts together: a second full run, on the exact final tree, is still going. Do not take these until this line says it passed.**
+
+The first full run found two failures, 22,191 of 22,195 passing:
+
+- **A real miss of mine, fixed:** neither switch had its row in the register of switches (`docs/plans/2026-12-11-what-changes-with-every-switch-off.md`). Each patch now adds its own.
+- **Not the change:** `testsAffected.test.mjs` needs more history than this container's clone held. It failed the same way on `main` itself. The clone now holds the history.
+
+**The browser found a fault the tests could not, fixed:** in the District tab one table ran under the next card and another hid its figures, because the dashboard gives every table a least width. Both tables now have a whole row. A test holds it.
+
+| What | Result |
+| --- | --- |
+| New tests, EV-1 | 14, and 1 for its build line |
+| New tests, CR-1 | 20, and 2 for its build lines |
+| Each new test shown red with its change taken out | Yes: 18 changes for EV-1, 28 for CR-1, and the build lines |
+| `npm run lint` | Exit 0 on each. The first cut of EV-1 had one error, fixed |
+| Switch ledger check | Exit 0 on each |
+| In Chromium at 1366 by 768, both switches on | Students, a student's panel, Demand & Complexity, Analytics and the District tab: no page error. The District tab also at 1920 by 1080 and 390 by 844: nothing outside its card. On a phone the standards table scrolls sideways |
+
+**How the screens were reached:** the shared sealed rig, the made-up school from the demo branch at `f5ce37f7e` with both cuts on it, opened as its teacher in today's teacher view, then the menu. Class: Algebra II, Period 3, 30 made-up students. Demand & Complexity now shows 60, 638 and 133 answers at DOK 1, 2 and 3; before, none. On Students, 16 read On Level, 5 Below Level and 9 Establishing Baseline.
+
+**Pictures:** [Students](pictures/ev-1-students.jpg), [Demand & Complexity](pictures/ev-1-demand.jpg), [Analytics](pictures/ev-1-analytics.jpg), [District tab](pictures/cr-1-district.jpg).
+
+**What did not run:** the rules tests and the emulator suites (no server file changes), Firefox and WebKit, the new teacher view, the dark theme on screen, a screen reader, and the repository's own browser journeys.
 
 ## First load, by content, with file names held still
 
@@ -59,7 +83,7 @@ Compressed bytes. Each switched-off build was compared with `main`'s: 784 files,
 
 ## Order with the other work on these files
 
-Each pair was applied both ways round on `e9327740ce0d`. Every held patch below also adds the same switch-ledger file for the screen it changes, so whichever lands second must join two lists; those are not counted as conflicts here.
+Each pair was applied both ways round on `e9327740ce0d`. Every held patch below also adds the same switch-ledger file for the screen it changes, so whichever lands second must join two lists; those are not counted as conflicts here. Work that adds a switch may also add a row beside one of mine in the register of switches: keep both rows.
 
 | Other work | EV-1 beside it, either order |
 | --- | --- |
@@ -75,6 +99,6 @@ Each pair was applied both ways round on `e9327740ce0d`. Every held patch below 
 | Goal setting: `WEEKLY-PATH-PRACTICE-EXISTS` | Code joins cleanly |
 | Goal setting: `E3` | Does not apply to this `main` alone, so not shown |
 
-The two `-VITE` patches: #923 joins cleanly with both. #871 and #872 join cleanly in `vite.config.js`; in the made-up school's test build both they and `CR-1-VITE` add a `define`, so keep both lines. #766 does not apply to this `main` alone, so not shown.
+The two `-VITE` patches: #923 joins cleanly with both (it and `EV-1` each add a row to the register of switches in one place: keep both). #871 and #872 join cleanly in `vite.config.js`; in the made-up school's test build both they and `CR-1-VITE` add a `define`, so keep both lines. #766 does not apply to this `main` alone, so not shown.
 
 **After #925 and #926 land I will cut EV-1 again.** EV-2 waits for every open pull request that changes `TeacherWorkspace.jsx` or `gradebookTabView.jsx`: #901, #923, #925, #926, #928 and #766.

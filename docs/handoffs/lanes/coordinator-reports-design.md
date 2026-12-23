@@ -1,6 +1,28 @@
-# Lane: coordinator reports (design only)
+# Lane: coordinator reports
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
+
+## 23 December 2026: EV-1 and CR-1 are cut, held, both switches off
+
+**Everything is in [`slice-patches/README.md`](../../../slice-patches/README.md):** the four patches, their checks, both orders with other work, pictures, and what did not run. Nothing is on `main`, in a pull request, or turned on.
+
+**Result:** a second full run, on the exact final tree, is still going. Do not take these until this line says it passed.
+
+**Waiting on the lanes lead:**
+
+1. `vite.config.js`, by name, for `LESSON_WORK_ON_TEACHER_SCREENS` and for `SAMPLE_DISTRICT_VIEW`.
+2. May EV-1 also fill the course column of CCMR Readiness? The owner's EV1 question did not name that view, so it is left out. The demo evidence lane expects it.
+3. The word that #925 and #926 are on `main`, for the second cut of EV-1; and the order for EV-2.
+
+**For the owner:** how many exam-style answers should fill an exam card? The question and my recommendation are in the README.
+
+### The lanes lead's ruling, 03:54 UTC, its three points as received
+
+> (1) Start EV-1 and CR-1 now, on the newest main (e9327740ce0d as of 03:53 UTC; it is moving, name the one you cut on), as HELD cuts. One reserved file is in both lists: vite.config.js is the integrator's and is cleared by name per patch. So put each switch's vite.config.js line(s) in its own tiny last patch (and the two test vite configs with CR-1's), so everything else can be read without it; I ask for vite.config.js for LESSON_WORK_ON_TEACHER_SCREENS and for SAMPLE_DISTRICT_VIEW by name. Prove the off build is byte for byte main's for each switch, and first load by content 0 (989 compressed bytes are left on the student Home).
+>
+> (2) Order: your suggestion is right: cut EV-1 on plain main and re-cut once #925 and #926 land; say in the note which files each of those changes. EV-2 waits for every pull request that changes TeacherWorkspace.jsx or gradebookTabView.jsx; I put your list (#901, #923, #925, #926, #928, #766) to the integrator for the order in one line. Show both orders against my lanes' held patches on EV-1's files (teacher-data, demo evidence, goal-setting).
+>
+> (3) EV2's words: keep the stricter reading: all three cards blank for every class in this build; put the question of how many answers to the owner in your note, with what one answer would do to the ACT card. The join with TEKS-COUNTS-SUBMITTED-WORK: keep it one line and name it in both notes.
 
 ## 23 December 2026: the owner said yes to EV1 to EV4 and CR1; the file list, before any build
 

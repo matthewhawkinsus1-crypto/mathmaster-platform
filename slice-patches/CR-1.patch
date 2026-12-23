@@ -1,3 +1,15 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 3dd4620db..745a9675b 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -157,6 +157,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | off | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is off as shipped", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+ | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+ | `COURSE_CALCULATOR_RULE` | `src/platform/policies/courseCalculatorSwitch.js` (the build defines `globalThis.__COURSE_CALCULATOR_RULE__` from it, `vite.config.js`) | on | a student in a Grade 6 or Grade 7 class gets no calculator on assignments, My Math Path, practice and course tests and STAAR mode, whatever a teacher, assignment, question or exam preset says, unless the student has a calculator accommodation (a computation item also needs `calculator-override-computation`); keyed to the class's course (no class: the legacy period course on record; none: no rule); browser only, no server function (the owner, 2026-12-17: "ships switched on"; surfaces changed and unchanged are listed in `docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md`) | `courseCalculatorRule.test.mjs` (both states of the switch, every surface, grades 6, 7, 8 and no course, with and without an accommodation); off, the rule's step does not run, but the context and the `course` argument stay, so the build is not byte for byte today's (first load measured with `npm run check:first-load`: +0.4 KB gzip) |
++| `SAMPLE_DISTRICT_VIEW` | `src/platform/demo/sampleDistrictViewSwitch.js` (the build defines `globalThis.__SAMPLE_DISTRICT_VIEW__` from it, `vite.config.js`; design `docs/plans/2026-12-22-coordinator-reports-design.md` on `claude/lane-coordinator-reports-design`, slice 1, the owner's CR1) | off | a fifth tab, District, in Demo Experience: the report a coordinator would open, filled with a made-up district written in the code. It reads no student record, asks no server and stores nothing | `sampleDistrictView.test.mjs`; off, the build is byte for byte `main`'s |
+ | `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | off | on a device opted in for the signed-in student (`?studentView=new`, a setting on the device; `?classic=1` clears it), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome marks the page `<html data-student-view="new">`; slice 1b: it draws the rail or a phone's bottom bar and a top bar, not pinned, with the Up place, the breadcrumb and the save status, under today's identity bar, which stays the one pinned bar; App hands it its routes in one folded statement, `src/App.jsx`); **not to be turned on for any student before slice 1c**: with it on, a toast placed at the identity bar's published offset sits under the identity bar at the top of a phone page (`slice-patches/pictures/SV-1b/inclusion-phone360.png`), 1c's first item; a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`, `newStudentViewFrameRoutes.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
+ | `TEACHER_GUIDES` | `src/platform/teacher/guides/teacherGuidesSwitch.js` (the build defines `globalThis.__TEACHER_GUIDES__` from it, `vite.config.js`; `docs/plans/2026-12-22-built-in-ai-design.md`, part B) | off | `true`: help in the new teacher view, with the guides the owner has checked and no other (the test refuses `true` until every guide has the owner's date). `'preview'`: every guide, unchecked ones marked, for the owner's check and the browser checks, never a release. No AI, no server function, no request and nothing stored | `teacherGuides.test.mjs` ("teacher help ships off, and cannot ship on with a guide the owner has not checked"); off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
+ | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
 diff --git a/docs/plans/switch-ledger/notes/sample-district-view.md b/docs/plans/switch-ledger/notes/sample-district-view.md
 new file mode 100644
 index 000000000..b51108ac6
@@ -33,21 +45,21 @@ index 000000000..fa3ea0b9a
 +]
 diff --git a/docs/plans/switch-ledger/src/components/demo/SampleDistrictView.jsx.json b/docs/plans/switch-ledger/src/components/demo/SampleDistrictView.jsx.json
 new file mode 100644
-index 000000000..7e9c35b88
+index 000000000..3d1068c9f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/demo/SampleDistrictView.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"f9216960d55d89e1","at":"+1,153 (added)","box":"b","what":"for the owner, off: a sample district report in the free demonstration (notes/sample-district-view.md)"}
++{"key":"60a5b77cf459f44b","at":"+1,153 (added)","box":"b","what":"for the owner, off: a sample district report in the free demonstration (notes/sample-district-view.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/demo/sampleDistrictView.css.json b/docs/plans/switch-ledger/src/components/demo/sampleDistrictView.css.json
 new file mode 100644
-index 000000000..2af77e5a3
+index 000000000..a787694fe
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/demo/sampleDistrictView.css.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"695cda57a8b9adcf","at":"+1,37 (added)","box":"b","what":"for the owner, off: a sample district report in the free demonstration (notes/sample-district-view.md)"}
++{"key":"4b146fcc63a83d94","at":"+1,40 (added)","box":"b","what":"for the owner, off: a sample district report in the free demonstration (notes/sample-district-view.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/demo/sampleDistrict.js.json b/docs/plans/switch-ledger/src/demo/sampleDistrict.js.json
 new file mode 100644
@@ -115,7 +127,7 @@ index bec00508b..cafda1b7a 100644
  }
 diff --git a/src/components/demo/SampleDistrictView.jsx b/src/components/demo/SampleDistrictView.jsx
 new file mode 100644
-index 000000000..2b06e4a6a
+index 000000000..369573029
 --- /dev/null
 +++ b/src/components/demo/SampleDistrictView.jsx
 @@ -0,0 +1,153 @@
@@ -157,7 +169,7 @@ index 000000000..2b06e4a6a
 +function DoingTheWork({ report }) {
 +  const last = report.weekly[report.weekly.length - 1];
 +  return (
-+    <Panel title="Are students doing the work?" note="Students who answered at least one question that week">
++    <Panel wide title="Are students doing the work?" note="Students who answered at least one question that week">
 +      <ol className="sdv-weeks">
 +        {report.weekly.map(({ week, all }) => (
 +          <li key={week}>
@@ -181,7 +193,7 @@ index 000000000..2b06e4a6a
 +
 +function Standards({ report }) {
 +  return (
-+    <Panel title="Which standards need another look?" note="Students who are Secure or Mastered, of those with enough work to judge. Lowest first.">
++    <Panel wide title="Which standards need another look?" note="Students who are Secure or Mastered, of those with enough work to judge. Lowest first.">
 +      <div className="sdv-scroll" role="region" aria-label="Standards that need another look, by campus" tabIndex={0}>
 +        <table>
 +          <thead><tr><th scope="col">Standard</th><th scope="col">{ALL}</th>{report.shown.map((name) => <th scope="col" key={name}>{name}</th>)}</tr></thead>
@@ -274,10 +286,10 @@ index 000000000..2b06e4a6a
 +}
 diff --git a/src/components/demo/sampleDistrictView.css b/src/components/demo/sampleDistrictView.css
 new file mode 100644
-index 000000000..06eda2a0b
+index 000000000..185470584
 --- /dev/null
 +++ b/src/components/demo/sampleDistrictView.css
-@@ -0,0 +1,37 @@
+@@ -0,0 +1,40 @@
 +/* The sample District view (SampleDistrictView.jsx). Colours are the theme's own, so the dark theme needs nothing more. */
 +.sdv { color: var(--mm-text); text-align: left; font-size: calc(14 * var(--mm-px)); line-height: 1.45; }
 +.sdv-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 12px; }
@@ -292,10 +304,13 @@ index 000000000..06eda2a0b
 +.sdv p { margin: 6px 0; }
 +.sdv-note { color: var(--mm-text-muted); font-size: calc(12.5 * var(--mm-px)); font-weight: 400; }
 +.sdv-scroll { overflow-x: auto; }
-+.sdv table { width: 100%; border-collapse: collapse; }
++/* The dashboard gives every table a least width of 640px (App.css), wider than a panel here. Only the scrolling one keeps one. */
++.sdv .sdv-panel table { width: 100%; min-width: 0; border-collapse: collapse; }
++.sdv .sdv-panel .sdv-scroll table { min-width: 560px; }
 +.sdv th, .sdv td { padding: 7px 8px 7px 0; border-bottom: 1px solid var(--mm-border-soft); text-align: left; vertical-align: top; }
 +.sdv thead th { color: var(--mm-text-muted); font-size: calc(12.5 * var(--mm-px)); }
 +.sdv tbody th .sdv-note { display: block; }
++.sdv td .sdv-note { white-space: nowrap; }
 +.sdv-bar { display: block; height: 7px; margin-top: 4px; overflow: hidden; border-radius: 4px; background: var(--mm-surface-control); }
 +.sdv-bar > span { display: block; height: 100%; border-radius: 4px; background: var(--mm-primary); }
 +.sdv-weeks { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 10px 0; padding: 0; list-style: none; text-align: center; }
@@ -790,10 +805,10 @@ index 000000000..28b1505c3
 +});
 diff --git a/tests/platform/sampleDistrictView.test.mjs b/tests/platform/sampleDistrictView.test.mjs
 new file mode 100644
-index 000000000..89922b889
+index 000000000..43740e280
 --- /dev/null
 +++ b/tests/platform/sampleDistrictView.test.mjs
-@@ -0,0 +1,108 @@
+@@ -0,0 +1,114 @@
 +// THE SAMPLE DISTRICT VIEW: OFF AS SHIPPED, LABELLED AS MADE UP, AND WITH NO WAY TO A REAL RECORD
 +// (the owner's CR1, 23 December 2026; docs/plans/2026-12-22-coordinator-reports-design.md, slice 1).
 +import test, { after, before } from 'node:test';
@@ -901,4 +916,10 @@ index 000000000..89922b889
 +  };
 +  follow('src/components/demo/SampleDistrictView.jsx');
 +  assert.ok(seen.has('src/platform/coordinator/coordinatorReport.js') && seen.has('src/demo/sampleDistrict.js'));
++});
++
++test('its tables are not held to the dashboard\'s least table width, which is wider than a panel', () => {
++  const read = (file) => readFileSync(new URL(file, root), 'utf8');
++  assert.match(read('src/App.css'), /\.mm-dashboard-content table \{\s*min-width: 640px;/, 'the rule this view answers');
++  assert.match(read('src/components/demo/sampleDistrictView.css'), /\.sdv \.sdv-panel table \{[^}]*min-width: 0;/);
 +});
