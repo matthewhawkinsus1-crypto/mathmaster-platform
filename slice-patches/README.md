@@ -9,10 +9,11 @@ Patches 1 to 6 are one step each, behind a switch, off as shipped. The three mar
 | 3 | `LC-19-STEP-3-PACE.patch` | `LIVE_CHALLENGE_PACE` (needs step 1's on) | step 2 | `9ecdd68e7cb9` | `23a385d473e9` | `e9d4e33dfaa4…` | audit eleven: TAKE WITH CHANGES; see 6 |
 | 4 | `LC-23-GAME-LENGTH.patch` | `LIVE_CHALLENGE_PACE` | step 3 | `17a1359e4d60` | `0ce3159028a3` | `a1e514141891…` | audit eleven: TAKE when its full suite ends |
 | 5 | `LC-19-STEP-2-FOLLOW-UP.patch` | `LIVE_CHALLENGE_FAIR_GUESSING` | LC-23 | `898eda746da9` | `a2fb415cde72` | `b914c3bf6f3d…` | audit eleven: TAKE when its full suite ends |
-| 6 | `LC-19-STEP-3-FOLLOW-UP.patch` | `LIVE_CHALLENGE_PACE` | patch 5 | `c3058b23a820` | `21346b641f71` | `6b06592a1a4e…` | audit eleven's two changes and the No clock banner; full suite clean; at audit |
+| 6 | `LC-19-STEP-3-FOLLOW-UP.patch` | `LIVE_CHALLENGE_PACE` | patch 5 | `c3058b23a820` | `21346b641f71` | `6b06592a1a4e…` | audit eleven's two changes and the No clock banner; full suite clean; audit eleven: TAKE WITH CHANGES, one test owed, in patch 7 |
+| 7 | `LC-19-STEP-3-LINE-TEST.patch` | `LIVE_CHALLENGE_PACE` | patch 6 | `3453cc19db53` | `99990997e0bf` | `23d6c790a11e…` | the test audit eleven asked for; full suite to run |
 | alone | `LC-SHARED-DEVICE.patch` | none: a fix | main `06dfdc163` | `a158a9f81eb0` | `ac97d83bd372` | `139ed7d82d56…` | audit eleven: TAKE; #936 |
 | on #936 | `LC-SHARED-DEVICE-CI-FIX.patch` | none: a test only | #936 head `a2a7c7f78` | `ed255d2a4996` | `4873b50e687f` | `a159f8733974…` | #936's red accessibility check; sent to the integrator |
-| alone | `LC-PACE-RACE-BANNER.patch` | none: a fix students see | main `2e9ff54b9` | `e5013ae5db3a` | `ef8bf3c00af5` | `b3c771e83b68…` | full suite clean; at audit |
+| alone | `LC-PACE-RACE-BANNER.patch` | none: a fix students see | main `2e9ff54b9` | `e5013ae5db3a` | `ef8bf3c00af5` | `b3c771e83b68…` | full suite clean; audit eleven: TAKE |
 | alone | `LC-PACE-RACE-CLOCK-NAME.patch` | none: a fix a screen reader hears | main `c9734b4b6` | `2a9b6fcdcb13` | `c7b9e64b53d4` | `10c0ce8a5783…` | full suite to run |
 
 Full hashes are in the notes.

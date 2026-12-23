@@ -1,0 +1,156 @@
+From 7920e45c8fdad72556ce1f7bf78748c05ec9e9ad Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 11:01:24 +0000
+Subject: [PATCH 1/2] Live Challenge: the still-working line itself asks
+ whether the round has a clock (switch off)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../liveChallenge/ChallengeHostConsole.jsx    |  6 ++++--
+ .../liveChallenge/LiveChallengeTeacher.jsx    |  3 +--
+ tests/platform/liveChallengePace.test.mjs     | 20 +++++++++++++++++--
+ 3 files changed, 23 insertions(+), 6 deletions(-)
+
+diff --git a/src/components/liveChallenge/ChallengeHostConsole.jsx b/src/components/liveChallenge/ChallengeHostConsole.jsx
+index 6b9afd6fe..61c8b0c13 100644
+--- a/src/components/liveChallenge/ChallengeHostConsole.jsx
++++ b/src/components/liveChallenge/ChallengeHostConsole.jsx
+@@ -1,4 +1,4 @@
+-import { HOST_COMMAND } from '../../platform/liveChallenge/challengeShellModel.js';
++import { CHALLENGE_STAGE, HOST_COMMAND, roomRunsQuestionSets, roundHasNoClock } from '../../platform/liveChallenge/challengeShellModel.js';
+ import { PRESENCE } from '../../platform/liveChallenge/challengePresenceModel.js';
+ import { SOLUTION_STATE, answerSummaryLabel, solutionStateMessage, solutionTitle } from '../../platform/liveChallenge/challengeSolutionModel.js';
+ import MathText from '../common/MathText.jsx';
+@@ -179,8 +179,10 @@ export function NotJoinedLine({ roster }) {
+  * A No clock round, beside End Round Now: who the class is waiting for, by
+  * name, so the teacher never guesses whether to end it. A student the server
+  * has not heard from lately says so. On the console only, as the roster is.
++ * Nothing in a round with a clock: the clock ends that one.
+  */
+-export function StillWorkingLine({ roster }) {
++export function StillWorkingLine({ room, stage, roster }) {
++  if (![CHALLENGE_STAGE.ROUND_ACTIVE, CHALLENGE_STAGE.ROUND_PAUSED].includes(stage) || roomRunsQuestionSets(room) || !roundHasNoClock(room)) return null;
+   const waiting = (roster?.entries || []).filter((entry) => entry.presence.state !== PRESENCE.NOT_JOINED && !entry.finishedRound);
+   if (!waiting.length) return null;
+   const names = waiting.slice(0, 12).map((entry) => (entry.presence.state === PRESENCE.NO_SIGNAL ? `${entry.name} (no signal)` : entry.name));
+diff --git a/src/components/liveChallenge/LiveChallengeTeacher.jsx b/src/components/liveChallenge/LiveChallengeTeacher.jsx
+index adbb1a3e1..716571e3d 100644
+--- a/src/components/liveChallenge/LiveChallengeTeacher.jsx
++++ b/src/components/liveChallenge/LiveChallengeTeacher.jsx
+@@ -62,7 +62,6 @@ import {
+   isRushGame,
+   questionSetGameOf,
+   roundCloseDue,
+-  roundHasNoClock,
+   rushGameWords,
+   roomRoundsEndOnTheClock,
+   roomRunsQuestionSets,
+@@ -1585,7 +1584,7 @@ export default function LiveChallengeTeacher({
+           <section style={{ ...panel, padding: 14 }}>
+             {globalThis.__LIVE_CHALLENGE_PACE__ ? (
+               <>
+-                {[CHALLENGE_STAGE.ROUND_ACTIVE, CHALLENGE_STAGE.ROUND_PAUSED].includes(stage) && !questionSetRoom && roundHasNoClock(room) && <StillWorkingLine roster={roster} />}
++                <StillWorkingLine room={room} stage={stage} roster={roster} />
+                 <HostControlBar action={roundAction} busy={busy} controlBusy={controlBusy} onPrimary={runPrimaryAction} secondary={secondaryControls} />
+               </>
+             ) : <HostControlBar action={roundAction} busy={busy} controlBusy={controlBusy} onPrimary={runPrimaryAction} secondary={secondaryControls} />}
+diff --git a/tests/platform/liveChallengePace.test.mjs b/tests/platform/liveChallengePace.test.mjs
+index 7e85962d7..42e513170 100644
+--- a/tests/platform/liveChallengePace.test.mjs
++++ b/tests/platform/liveChallengePace.test.mjs
+@@ -19,7 +19,7 @@ import {
+ import { carefulClockSecondsFor, carefulSecondsFor } from '../../functions/shared/liveChallengeRoundTiming.mjs';
+ import { buildClassMemory, classMemorySentence, setupFromMemory, suggestNextSettings } from '../../functions/shared/liveChallengeClassMemory.mjs';
+ import { questionDok } from '../../functions/shared/liveChallengeDifficulty.mjs';
+-import { NO_CLOCK_HOST_HINT, hostPrimaryAction, roundHasNoClock } from '../../src/platform/liveChallenge/challengeShellModel.js';
++import { CHALLENGE_STAGE, NO_CLOCK_HOST_HINT, hostPrimaryAction, roundHasNoClock } from '../../src/platform/liveChallenge/challengeShellModel.js';
+ import { PRESENCE } from '../../src/platform/liveChallenge/challengePresenceModel.js';
+ import { replayRequestFromRoom, replaySummary } from '../../src/platform/liveChallenge/challengeReplayModel.js';
+ 
+@@ -172,13 +172,29 @@ test('No clock: the host reads what ends the round, and only while nothing else
+ 
+ test('No clock: the teacher reads who has not answered, by name, beside End Round Now', () => {
+   const entry = (name, state, finishedRound) => ({ playerKey: name, name, finishedRound, presence: { state } });
+-  const line = (entries) => seen(renderToStaticMarkup(React.createElement(at.console.StillWorkingLine, { roster: { entries } }))).trim();
++  const noClock = { timingMode: 'pace', challengeMode: 'solverRace', status: 'running', roundState: 'active', roundCount: 5 };
++  const line = (entries, room = noClock, stage = 'roundActive') => (
++    seen(renderToStaticMarkup(React.createElement(at.console.StillWorkingLine, { room, stage, roster: { entries } }))).trim());
+   assert.equal(line([
+     entry('Ana A.', PRESENCE.CONNECTED, true), entry('Ben B.', PRESENCE.CONNECTED, false),
+     entry('Cy C.', PRESENCE.NO_SIGNAL, false), entry('Dee D.', PRESENCE.NOT_JOINED, false),
+   ]).replace(/ +/g, ' '), 'Still working (2): Ben B., Cy C. (no signal)');
+   assert.equal(line([entry('Ana A.', PRESENCE.CONNECTED, true)]), '', 'nobody left');
+   assert.match(line(Array.from({ length: 14 }, (_, index) => entry(`S${index}`, PRESENCE.CONNECTED, false))), /S11 and 2 more$/);
++  // Only there. A round with a clock ends by itself, and the line says nothing.
++  const ben = [entry('Ben B.', PRESENCE.CONNECTED, false)];
++  assert.match(line(ben, noClock, 'roundPaused'), /Ben B\./, 'paused, the round is still open');
++  assert.equal(line(ben, { ...noClock, timingMode: 'timed', roundEndsAt: 5_000 }), '', 'a timed round');
++  assert.equal(line(ben, { ...noClock, roundEndsAt: 5_000 }), '', 'the closing countdown is running');
++  assert.equal(line(ben, { ...noClock, challengeMode: 'graphFeatureRush' }), '', 'a rush has its own race board');
++  const closed = Object.values(CHALLENGE_STAGE).filter((stage) => !['roundActive', 'roundPaused'].includes(stage));
++  assert.ok(closed.length >= 5, 'the other stages are read from the app');
++  for (const stage of closed) assert.equal(line(ben, noClock, stage), '', stage);
++});
++
++test('the teacher screen gives that line its room and stage, and draws it once', () => {
++  const uses = [...readFileSync(new URL('../../src/components/liveChallenge/LiveChallengeTeacher.jsx', import.meta.url), 'utf8').matchAll(/<StillWorkingLine[^>]*>/g)].map(([use]) => use);
++  assert.deepEqual(uses, ['<StillWorkingLine room={room} stage={stage} roster={roster} />']);
+ });
+ 
+ test('Play again keeps the pace, and its line says it', () => {
+
+base-commit: c3058b23a8206ea3190f9ff35a87acf31db60c34
+-- 
+2.43.0
+
+
+From 3453cc19db532b396814fef3184916faa256410b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 11:01:36 +0000
+Subject: [PATCH 2/2] Switch ledger: the still-working line
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../components/liveChallenge/ChallengeHostConsole.jsx.json   | 3 ++-
+ .../components/liveChallenge/LiveChallengeTeacher.jsx.json   | 5 ++---
+ 2 files changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeHostConsole.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeHostConsole.jsx.json
+index d22e8af85..25065858f 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeHostConsole.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeHostConsole.jsx.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"2ebc5171a66ac700","at":"+178,16","box":"b","what":"LIVE_CHALLENGE_PACE off (needs LIVE_CHALLENGE_CAREFUL_CLOCK): a No clock round tells the host and a student who has answered what ends it, and names who is still working. Off, the build is main's. Tests: tests/platform/liveChallengePace.test.mjs, liveChallengeSwitchedOffScreens.test.mjs."}
++{"key":"35d48f7981bda423","at":"+1","box":"b","what":"LIVE_CHALLENGE_PACE off (needs LIVE_CHALLENGE_CAREFUL_CLOCK): an open No clock round names who is still working beside End Round Now; a round with a clock does not. Off, the build is main's. Tests: tests/platform/liveChallengePace.test.mjs, liveChallengeSwitchedOffScreens.test.mjs."},
++{"key":"8796a0fbef4c1ba2","at":"+178,18","box":"b","what":"LIVE_CHALLENGE_PACE off (needs LIVE_CHALLENGE_CAREFUL_CLOCK): an open No clock round names who is still working beside End Round Now; a round with a clock does not. Off, the build is main's. Tests: tests/platform/liveChallengePace.test.mjs, liveChallengeSwitchedOffScreens.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+index 37e2d8818..d01b58407 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+@@ -1,19 +1,18 @@
+ [
+ {"key":"04d1f64931b0a3ac","at":"+1363,4","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"071ac06c2cc4b3b5","at":"+13,2","box":"b","what":"LIVE_CHALLENGE_PACE (LC-23), off as shipped: the setup's line on how long the game is, with its table. Test: tests/platform/liveChallengeLength.test.mjs"},
+-{"key":"346f9a91eabf6268","at":"+1586,6","box":"b","what":"LIVE_CHALLENGE_PACE off (needs LIVE_CHALLENGE_CAREFUL_CLOCK): a No clock round tells the host and a student who has answered what ends it, and names who is still working. Off, the build is main's. Tests: tests/platform/liveChallengePace.test.mjs, liveChallengeSwitchedOffScreens.test.mjs."},
+ {"key":"3b3630d226393ed8","at":"+1558","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"4ba727f917f77d72","at":"+1537","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"4f1feec9e59a55be","at":"+896","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"5f2064f734d74de0","at":"+314","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"63de057f0b58ef56","at":"+667","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: the boards count a stamped line room in points. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
+ {"key":"6c42aa82357d2c4b","at":"+1191","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+-{"key":"6cd9014b2c187607","at":"+65","box":"b","what":"LIVE_CHALLENGE_PACE off (needs LIVE_CHALLENGE_CAREFUL_CLOCK): a No clock round tells the host and a student who has answered what ends it, and names who is still working. Off, the build is main's. Tests: tests/platform/liveChallengePace.test.mjs, liveChallengeSwitchedOffScreens.test.mjs."},
+ {"key":"73d2db98742b0ead","at":"+9","box":"b","what":"LIVE_CHALLENGE_PACE off (needs LIVE_CHALLENGE_CAREFUL_CLOCK): a No clock round tells the host and a student who has answered what ends it, and names who is still working. Off, the build is main's. Tests: tests/platform/liveChallengePace.test.mjs, liveChallengeSwitchedOffScreens.test.mjs."},
+ {"key":"80e713e9fa315597","at":"+1545","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"93b82d155d6be867","at":"+1370","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"bf99de141d9f1ae2","at":"+330","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"d54c1420dd851a94","at":"+334","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"d7488c04bd00aa78","at":"+365","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+-{"key":"dd7c41b3e6ddd7f6","at":"+1338,20","box":"b","what":"LIVE_CHALLENGE_PACE (LC-23), off as shipped: the setup's line on how long the game is, with its table. Test: tests/platform/liveChallengeLength.test.mjs"}
++{"key":"dd7c41b3e6ddd7f6","at":"+1338,20","box":"b","what":"LIVE_CHALLENGE_PACE (LC-23), off as shipped: the setup's line on how long the game is, with its table. Test: tests/platform/liveChallengeLength.test.mjs"},
++{"key":"e19dfe999fc179c0","at":"+1585,6","box":"b","what":"LIVE_CHALLENGE_PACE off (needs LIVE_CHALLENGE_CAREFUL_CLOCK): an open No clock round names who is still working beside End Round Now; a round with a clock does not. Off, the build is main's. Tests: tests/platform/liveChallengePace.test.mjs, liveChallengeSwitchedOffScreens.test.mjs."}
+ ]
+-- 
+2.43.0
+
