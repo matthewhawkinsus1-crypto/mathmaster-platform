@@ -46,7 +46,7 @@ All nine change what students see today, so each needs the owner's yes. First-lo
 | 2026-12-22 | Row 13, the first two cuts | | Replaced by the row above. Audit three had said TAKE to the first |
 | 2026-12-23 | `MODELING-LAB-TEACHER-LINE-CHECK`, a test only, on COMBINED-SEVEN | `slice-patches/README.md` | **Audit three: TAKE** |
 | 2026-12-23 | `COMPLEX-PLANE-POWERS-NOTATION`, on COMBINED-SEVEN, to land after it | `slice-patches/README.md` | For audit. Full suite: 22,107 pass, 0 fail, 2 skipped. Waits for the owner's yes |
-| 2026-12-23, 07:25 UTC | Row 33, student half: `STUDENT-PAGES-FILL-THE-WINDOW`, on the teacher view lane's `POLISH-33-PAGE-WIDTH` over main `2e9ff54b9` | `slice-patches/README.md` | **Void, being cut again to add nothing to sign-in.** Was sha256 `a25556cb0cf81fe933fea587f80ab564f2acd47cad8f5959d85d90151b584030`, tree `27bd9d4e1ebb457a5f6e7b44ba7608e3e563905b`. Full suite 22,164 pass, 0 fail, 2 skipped. First load, both halves against main: -48, -633, -639 bytes; this half alone +19, +1, +1 |
+| 2026-12-23, 08:50 UTC | Row 33, student half: `STUDENT-PAGES-FILL-THE-WINDOW`, on the teacher view lane's `POLISH-33-PAGE-WIDTH` over main `2e9ff54b9` | `slice-patches/README.md` | For audit, cut again with the audit's changes. sha256 `b259d26e7eb0d02d4ff01f7d8443a6cd8ef791a1ec28c6e449e1c13e0434a365`, tree `ee097a6f5bedc820eb18c66f7af8f1a9dbbb2df3`. Full suite 22,166 pass, 0 fail, 2 skipped. First load, this half alone: 0, -27, -27 bytes |
 
 ## The parts walked second
 

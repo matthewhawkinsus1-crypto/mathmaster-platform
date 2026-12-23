@@ -209,28 +209,42 @@ The check audit three asked for. It draws the Modeling Lab as a teacher's previe
 
 ### `STUDENT-PAGES-FILL-THE-WINDOW` (polish walk row 33, student half)
 
-**On hold: this cut is void.** Its rule is being moved so that sign-in loads nothing more. It waits for the owner's yes. A student's pages are as wide as the window, with no blank strip down either side. What is on them keeps its own reading width.
+**For audit. Waits for the owner's yes.** In windows wider than 1126px a student's pages are as wide as the window, with no blank strip down either side. What is on them keeps its own reading width. Phones and tablets do not change.
 
-It goes on top of the teacher view lane's `POLISH-33-PAGE-WIDTH` and adds one name to that patch's own rule, so the two halves cannot differ. **Land that one first.**
+It goes on top of the teacher view lane's `POLISH-33-PAGE-WIDTH`. **Land that one first.** If that one is cut again, this one must be too.
 
 | | |
 | --- | --- |
 | Base | main `2e9ff54b9927` with `POLISH-33-PAGE-WIDTH` (sha256 `7611b7ad67c492333fc3037000c9a9ee1cbd106a2691101dac05022fd47409a5`), tree `7548b7816997d0f5da4b2c604c05ddc024eda62e` |
-| sha256 | `a25556cb0cf81fe933fea587f80ab564f2acd47cad8f5959d85d90151b584030` |
-| Tree | `27bd9d4e1ebb457a5f6e7b44ba7608e3e563905b` |
-| Full platform suite, alone, on its own tree | 22,166 run: 22,164 pass, 0 fail, 2 skipped |
-| Browser case `pageFillsWindow`, 1366 by 768, 1366 by 633 and 1920 by 1080 | 4 pass; on main 4 fail |
-| Nine more `assignmentChromeJourneys` cases, with that one | 67 pass |
-| `staarModeJourneys`; `accessibilityTeacherLandmarks` | 279 pass; 150 pass |
-| Live Challenge lobby and round, Recovery card and question, same three sizes, measured beside main | The strips go; the page's own content keeps its place and width; nothing scrolls sideways |
-| First load by content, both halves against main | Sign-in -48 bytes, student Home -633, teacher Home -639 (compressed) |
-| First load by content, this half over the teacher half | **+19, +1, +1** (compressed). Alone it adds a little; the two together take away |
+| sha256 | `b259d26e7eb0d02d4ff01f7d8443a6cd8ef791a1ec28c6e449e1c13e0434a365` |
+| Tree | `ee097a6f5bedc820eb18c66f7af8f1a9dbbb2df3` |
+| Full platform suite, alone, on its own tree | 22,168 run: 22,166 pass, 0 fail, 2 skipped |
+| `pageFillsWindow`: the page at three sizes, and its side lines at eight widths | 12 pass; on main 7 fail |
+| `testColumnHeld`: a practice test's question keeps its column, and the calculator moves it as far as on main | 4 pass. On main 2 fail, on the page's width; without this patch's rule for the Test all 4 fail |
+| Those two and nine more `assignmentChromeJourneys` cases | 79 pass |
+| `accessibilityTeacherLandmarks` | 150 pass |
+| Live Challenge, Recovery and STAAR journeys | Clean on the cut before this one; not run again |
+| **First load by content, this half alone** | **Sign-in 0; student Home -27; teacher Home -27** (compressed) |
+| First load by content, both halves against main | Sign-in -67, student Home -661, teacher Home -667 |
 | `npm run check:first-load`; switch ledger; lint | Within baseline; exit 0; exit 0 |
 | Server functions, rules, stored values | None change |
 
-**A secure Test:** it cures the squeeze at 1400 px and wider, after a question with a wide tool. At 1366 there is no squeeze. The cause is in the Test's own layout and belongs to `claude/lane-secure-test-squeeze`.
+**What the audit of the first cut asked for, and what was done:**
+
+- **Phones moved by 2px.** The rule now applies from 1127px up.
+- **In a practice Test at 1920 the calculator pushed the question 240px sideways.** The question keeps the column it has on main, so it moves 41px, as there. A teacher's own Test sits in a frame of 880px and was never reached.
+- **No test held the side lines.** One does now.
+- **Two comments were out of date.** Corrected.
+
+The two rules for a wide tool moved, word for word, from `App.css` to `WorkViewShell.css`, which loads with a question. That is where the 27 bytes come from.
+
+**With `COMBINED-NINETEEN`:** the product code merges in either order. One ledger record (keep both) and helper lines in one test driver need joining by hand.
 
 ![Before, a strip down each side; after, none](pictures/student-pages-fill-the-window.jpg)
+
+A practice Test at 1920 with the calculator open, on main (left) and with the patch (right):
+
+![The question is in the same place](pictures/student-pages-practice-test.jpg)
 
 ## Raised by the audit, not fixed in these patches
 
