@@ -26,6 +26,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 | SV-4-3 Home on demand, the screens lane's final cut, with the two tests asked | `ccafdc25c2e360d3da405814bb7124aae40480efbaaca7a54596dd519015a7b6` (before the tests: `8410e667a422`) | `d0618dda9b8e` (main `3c11bfcef`, rows 1 to 24 of the places copy, the new join-hide `96080992`) | `037595f7d00d` (matches; before the tests `1e4b6a3f937b`) | **TAKE** when the full suite queued here on `037595f7d00d` ends; both changes are made |
 | SV-2g full screen refused (frame lane; the owner's yes to Q239) | `46c7829e636c14fcc33a84ea9b3884bcaf81c8f21aebe43d6d11bcdf55a5b9f4` | `372df11de5ba` (the frame lane's whole landing list through T-3, without 05-H, on main `3c11bfcef`) | `7b0bf3998979` (matches) | **TAKE** when the full suite queued here ends; nothing owed |
 | SV-M make room (places lane) | `516ae8eff65e` | main `5f52032a5` | `3b2d46875e46` (matches) | **TAKE** |
+| Plane Space 2, Build it (screen half) | `48956ac12a216f3c5b964f997b8c95c104c1ead996e611ec5cb71bf2e99e69ee` | Plane Space 1 (`e8efa1fd451f`), main `32a5b9bb4` | `11d8a5fbacbd` (matches) | **TAKE WITH CHANGES**, switch off: lands as it is; three changes and one ruling before the switch may go on (eighth round). Full suite queued here |
 | SV-6-1 places, SV-6-2 mount, SV-6-3 first-load check, SV-6-4 and SV-6-5 Live Challenge: the next cuts | `7bb29baa5366`, `85b03843a54b`, `43f63a1d5932`, `abb4dc9126d4`, `f7cf36d7711c` | main `5f52032a5`, SV-M, then the lane's 31 rows with SV-4-3 `ccafdc25` | last tree `c737dd82c185` (matches) | **TAKE WITH CHANGES** (one check, seventh round) when the full suite running here ends. These replace my verdicts on the earlier cuts above |
 | SV-6-4 Live Challenge, the place | `d757c382f3e2118c79340a68c0838029b9b7cfba219b774ee162b08cc77d2d86` | the lane's copy on main `3c11bfcef`, row 26 (`2a07f29db0a8`) | `9fa6eb78a737` (matches) | **TAKE**, with SV-6-5 |
 | SV-6-5 Live Challenge, the mount | `da1a1a37e0e708f20b831f0a37a6e8b11425a13c203da6886b2efc6c549d7efa` | SV-6-4 | `c884d542765d` (matches) | **TAKE**, with SV-6-4; the lane will cut one ledger record again, so the checksum will change |
@@ -646,6 +647,48 @@ differs in one comma of a ledger record.
 Not checked on this tree: my own keyboard drive (I looked at the lane's pictures of Recovery in full screen and at 200%, which
 are right); the secure-test driver with a planted fault; Grades, question, frame and screens browser checks; the full suite,
 running here now on `c737dd82c185` (the lane reports 22,263 pass, 0 fail on its own main).
+
+## Eighth round, 23 December: Plane Space 2, Build it (screen half)
+
+Lane branch `claude/lane-build-plane-space` at `f5b590839`. Checksum matches; on patch 1 the tree is `11d8a5fbacbd`, the
+lane's. The server half is not mine and I did not read it.
+
+| Check | Result |
+| --- | --- |
+| Switch-off build against main `32a5b9bb4` | 783 files, `diff -r` 0 lines: **0 bytes** |
+| Switch ledger against patch 1, as the lane keys its records | exit 0. Against plain main it exits 1 (4 hunks without a box, 11 records gone), because patch 1's records are keyed to main and patch 2's to patch 1. The integrator should know before the two land together |
+| Lint | exit 0 |
+| First load, switch off | within baseline |
+| `tests/tools/planeSpace*.test.mjs` | 36 of 36 |
+| The lane's browser check, switch on, 1366x768 | exit 0: keyboard alone, mouse alone, the starred point |
+
+**Read:** `PlaneSpace.jsx` whole. The scene, the stylesheet and the harness I did not read line by line.
+
+**Driven myself, switch on, keyboard, 1366x768.** Every action has a real button; Tab goes view, planes, the number buttons,
+Submit, then the platform's tools. No button under 24 px. No sideways scroll at 1366, 683x384 or 390. Dark, high contrast and
+forced colours draw without a page error. A correct build is marked right and locks. "Turn" mode says it is not ready.
+
+**Changes, all before the switch may go on**
+
+1. **Focus is lost when a button turns itself off.** (a) A number button pressed to its limit: after the third Enter on "x: 1
+   more" the button is disabled and focus is on the page, on nothing. (b) "Start over": Enter, and focus is on nothing.
+   A keyboard student must Tab from the top of the page again. A Chromebook has no touch screen.
+2. **The same after Submit on a correct build:** the whole control group locks and focus is on nothing. I did not compare
+   this with other tools; it may be the platform's for all of them. If so, say so and it is a polish note.
+3. **Tests owed.** Of 8 planted faults, 4 red (a step past the limit; every drag move becoming an Undo; untouched planes
+   submitted; any saved draft restored) and 4 green: the meeting dot drawn where verdicts are withheld; a finished question
+   still taking changes; the words not following a drag; and a fourth field sent with the twelve numbers (the check's header
+   says "the twelve whole numbers and nothing else").
+
+**For a ruling, the owner's or the lead's.** In a secure Test and a DOL the dot at the meeting point is withheld, but the words
+under the equations are not: "All three meet in one point." is on screen, in the live region and in the picture's label before
+Submit. For the task "meet in exactly one point" those words are the verdict. Either that is meant (the words stand in for the
+picture for a student who cannot see it) or the words must be held to what the picture alone shows.
+
+Known to the lane, patch 4's: at 683x384 the picture is 464 px tall in a 384 px window.
+
+Not checked: the server half; the scene's drawing code line by line; the mouse beyond the lane's check; a screen reader; the
+full suite (queued here; the lane reports 22,115 pass, 0 fail).
 
 ## Polish notes
 
