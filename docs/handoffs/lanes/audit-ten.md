@@ -10,12 +10,13 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | --- | --- |
 | CLIENT-VERDICT-NEVER-KEPT-ON-REPLACEMENT `ce00e34aba2c…` | **TAKE**; full run clean |
 | REPLACEMENT-ASKS-THE-SECTION `a42f90dc88c7…`, on CLIENT-VERDICT | **TAKE**. The server's rule and the screen's agree on every question in the repository |
-| DOL-QUIZ-SERVER-MARKED-ONLY, third cut `89825882fde4…` | **TAKE, FINAL.** My full run is clean. Do not land `dd587c6469b7…`: it fails three Pre-Flight test files. Owner's yes, teachers see it |
-| AUDIT-SERVER-MARKED-ONLY, recut `6220acbbe6da…`, on top of it | **TAKE, FINAL**, with that cut of DOL-QUIZ |
+| DOL-QUIZ-SERVER-MARKED-ONLY `8ac3edcfc719…`, on main `c9734b4b6bbe` | **TAKE.** The third cut, `89825882fde4…`, made again for the new main: the same lines added and taken away. Do not land `dd587c6469b7…`: it fails three Pre-Flight test files. Owner's yes, teachers see it |
+| AUDIT-SERVER-MARKED-ONLY `8d38977689b8…`, on top of it | **TAKE**, with that cut of DOL-QUIZ. The same lines as `6220acbbe6da…` |
 | TEST-SERVER-MARKED-ONLY `22054d05dbfb…`, on DOL-QUIZ and AUDIT | **TAKE**, final: the lane's full run is clean, 22,178 tests, 0 fail, with SECURE-TEST-ON-HOLD |
 | SECURE-TEST-ON-HOLD, fifth cut `cb92e691ea4c…`, on main `e9327740c` | **TAKE**, final: the lane's full run is clean, 22,178 tests, 0 fail, with TEST-SERVER-MARKED-ONLY, and 162 of 162 on the emulator. It also applies on main `2e9ff54b9`. Replaces every earlier cut, `d61a97231f16…` and `2ab1ae2fd3dd…` included |
 | SERVER-DECIDES-EVERY-MARK, second cut `c46d2edcebda…`, on CLIENT-VERDICT | **TAKE, FINAL.** The lane's full run on this tree is clean: 22,166 tests, 0 fail. Nothing owed |
 | STEP-CREDIT-FOR-PROGRESS, second cut `87446024a70f…`, on SERVER-DECIDES-EVERY-MARK | **TAKE**, once the owner says yes to the rule: the lane's full run is clean, 22,207 tests, 0 fail. It changes step credit from the deploy on. Replaces `e6dede758ba4…` |
+| REOPENED-WARM-UP `2af53d5195f3…`, on main `c9734b4b6bbe` | **TAKE WITH CHANGES**, one small one, sent to the lane by message. Second reader: audit four |
 | BLANK-SUBMIT-NEW-COURSES `adaa36ace8ab…`, on PRECALCULUS-E2, TOOL-FEEDBACK and BLANK-SUBMIT | **TAKE**, final: the lane's full run is clean, 22,280 tests, 0 fail. Off with the new courses |
 | GREYED-SUBMIT-IS-REACHABLE `6547ac985199…`, on BLANK-SUBMIT | **TAKE**; the lane's full run is clean |
 | TEST-REGRADE-BLANK-FIXTURE `9a6d1d3f32b6…` | **TAKE**, and land it with BLANK-SUBMIT: without it five emulator tests fail |
@@ -1174,6 +1175,13 @@ The rule is the right one, and the server and both boards use the same code. Its
 - **Owed:** (1) writing a perfect square as a square is progress, and so is the arithmetic beside it; (2) dividing by a common factor in two goes ends where one go does; (3) working out a fraction beside a finished letter earns; (4) the note for the owner names the work that still ends lower.
 - **Tests:** 6 of my 10 faults stay green, the three allowances among them. The lane has the list.
 - Ledger 0 on its base, lint 0, 120 of 120 tests of these steps pass. **Not run:** the full suite, the emulator, a browser.
+
+## Blank-submit lane's patches on the new main (`c9734b4b6bbe`)
+
+- **DOL-QUIZ, then AUDIT:** trees `88160d470f66` and `07540531fa9e`, as the lane says. Ledger 0 for each on its own base, lint 0, 2,650 nearby tests, 0 fail. If the two go in one pull request, the ledger needs its records written again: against main the pair exits 1.
+- **STEP-CREDIT-FOR-PROGRESS:** the same file, tree `e192ce39cde8`. Every product file and test it leaves behind is byte for byte the one I audited. Ledger 0, lint 0. It still waits for the owner's yes.
+- **REOPENED-WARM-UP:** tree `b1cecbe7e645`, ledger 0, lint 0. 4,565 nearby tests, 0 fail. On the emulator, 112 of 112 signed in and 128 of 128 in the other files that send answers. 11 of 11 faults of mine red. It needs a Functions deploy.
+- **Not run by me:** the full suite, which the lane is running with all of them together.
 
 ## The tool-sample set on the new main (`c9734b4b6bbe`)
 
