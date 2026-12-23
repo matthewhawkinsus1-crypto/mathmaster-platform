@@ -12,6 +12,184 @@ Made-up demo school and local builds only; no real name of a district, school or
 
 All 25 lanes with a pushed page now have the heading `## Polish notes` spelled exactly, and every row below is in the one shape: 232 rows from 24 lanes (together-tester two has the heading and no row yet), plus six sent by my first audit by message, whose verdict file is not pushed. **Most lanes rewrote their earlier notes into the shape, so this gather REPLACES the first gather's copy of the same lane** rather than adding to it: where a lane appears here, read it here and not below. Rows new since the first gather are not marked apart; each section carries the lane's commit. I have struck nothing and added no judgement.
 
+## Tenth gather, 06:20 UTC on 2026-12-23: 101 rows new since the ninth gather
+
+### lane-goal-setting-build @ `42b88c57b` (3 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Teacher: Weekly Path, "Sessions per week", choose 5 or 6 for a regular class; then a student opens My Math Path and presses Start session 1 | The student reads "This skill could not start. This weekly commitment has not been assigned yet." and can start none of the week. The teacher sees 0% for everyone, and no reason | yes | teacher; student | `src/App.jsx:2282` (main `e9327740ce0d`). Raised to the integrator | made-up school on the emulators, in the browser |
+| Teacher: Weekly Path, change something for one class, then move to another class | The second class shows the FIRST class's settings, and the next click saves them all onto it: due day, readiness, intervention mode | yes | teacher | `src/components/teacher/WeeklyPathControls.jsx:79`. This lane's held patch `WEEKLY-PATH-SETTINGS-STAY-WITH-THEIR-CLASS` | made-up school on the emulators, in the browser |
+| Teacher: Weekly Path, "Who selects the standards", choose "You select every session" | No screen lets the teacher pick the skills, and nothing says so. MathMaster goes on choosing. (This row first said the class gets no sessions; that was wrong) | yes | teacher | `src/components/teacher/WeeklyPathControls.jsx:173`. This lane's held patch `WEEKLY-PATH-NO-EMPTY-CHOICE` | made-up school on the emulators, in the browser |
+
+### lane-solver-anywhere-design @ `464f8c3e1` (25 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| **switch on only; mended in 5F.** The solver's "Your equation" box: type an answer above, open the solver, type an equation, press Enter twice | The first Enter jumps to Submit; the second submits the question. A try is spent on a student who meant Start | yes | student | `src/QuestionEngine.jsx:3941` takes Enter from any one-line box in the question; the panel's box is one | the demo lesson, 3(w + 3) = 2(w − 8), answer 99 |
+| **switch on only.** Assignment review, step 3 Delivery: tick "Solve it step by step" on Solving Linear Equations (M3 T1 L1) | It can be ticked, but none of that lesson's 37 questions will show the button, and nothing says so. Only 16 built-in questions take it | yes | teacher | `src/components/teacher/SolverSupportSetting.jsx` | that built-in lesson, imported |
+| **switch on only.** Tick it, save, open View as Student | The button never appears in a teacher's preview, so a teacher cannot see what they turned on | yes | teacher | `solverSupportCandidate.js` (`executionScope`) | the same lesson; on a question that takes the solver this is read from the code, not walked |
+| **on main today.** Any number box in dark mode, empty | The example "-7" is as bright as a typed answer, so an empty box looks answered. The solver's "Simplified expression" box too. In light mode it is grey | yes | student | `src/index.css:208` to `219`; not traced | an empty box beside one with −7 typed: `walk-dark-example-looks-typed.png` |
+| **switch on only; mended in 5F.** Open the solver at 200% text, 1366x768 | The equation box opens under the pinned "Your task" card; what the student types is hidden | yes | student | `SolverSupportPanel.jsx` (it scrolls to Start, not to the box) | the demo lesson, 3(w + 3) = 2(w − 8): `walk-large-text-equation-box-hidden.png` |
+| **on main today.** Any question at 200% text, 1366x768 | The pinned bars at the top and the bottom leave about a third of the screen for the work. The step solver's equation slides under "Your task" | yes | student | not traced | the step solver, 3w + 9 = 2w − 16 |
+| **on main today.** Any question at 200% text on a phone (390x844), scrolled down | The tool bar at the bottom is cut in half by the menu, which wraps to two rows; the end of the question is cut off under the top bar | yes | student | not traced | the same |
+| **switch on only.** Submit a second try with the solved board still open | The screen no longer says "done with help", and the try is recorded as the student's own work, with the solved answer still showing | no | student, teacher | built this way until the owner answers the second-try question | the demo lesson, 3(w + 3) = 2(w − 8) |
+| **switch on only.** A teacher looks for who used the solver | Nothing on a teacher screen says a question was done with help, though the student is told it counts that way (audit three found it; not walked again) | yes | teacher | a later slice | none |
+| **switch on only.** Solve 3w + 9 = 2w − 16, keeping each step as written | The board says "solved" over 3w − 2w = −9 − 16, but the panel shows no result and does not say "done with help". The letter-alone patch settles it | yes | student | `SolverSupportPanel.jsx` (`solverSupportResult`) | the demo lesson, 3(w + 3) = 2(w − 8) |
+| **switch on only; mended in 5F.** Press Start on a phone (390x844) | The page does not move: only the + − × ÷ buttons show, and the equation is below the screen | yes | student | `SolverSupportPanel.jsx` | the demo lesson, 3(w + 3) = 2(w − 8) |
+| **switch on only; mended in 5F.** Press Start with the keyboard | The keyboard's place is lost: a screen reader is back at the page, not on the board. The next Tab does reach the board | no | student | `SolverSupportPanel.jsx` | w + 9 = −16 |
+| **on main today.** The step solver by keyboard, after placing a move on both sides | The same loss. The message says to Tab to a term, but from there Tab went to other parts of the page and did not reach one in 20 presses | no | student | `src/StepByStepAlgebraCore.jsx`; the 20 presses were in the solver panel, the lost place on both | w + 9 = −16 |
+| **switch on only; mended in 5F.** Close the solver, then open it again | The equation and every move are gone, with no warning; the question still counts as done with help | yes | student | `SolverSupportPanel.jsx` | w + 9 = −16 |
+| **switch on only.** Make a move, then look for Undo | Undo in the tool bar stays grey for solver moves. The panel's only way back is Start over. In a lesson's own step solver, Undo works | yes | student | not traced | the demo lesson, 3(w + 3) = 2(w − 8) |
+| **switch on only.** Submit a wrong answer with the solver open | "Not quite" is drawn under the solver, a whole board away from the answer box it speaks of | no | student | `src/QuestionEngine.jsx` | 99 |
+| **switch on only.** The board's messages in the solver | "cancel them directly — hints are off", while a Hint button sits right below | no | student | `src/StepByStepAlgebraCore.jsx:1686` | the demo lesson, 3(w + 3) = 2(w − 8) |
+| **on main today.** The step solver where hints are off | "Cancellation is active directly on the equation." No student would know what to do | yes | student | `src/StepByStepAlgebraCore.jsx:3160` | the demo lesson, 3(w + 3) = 2(w − 8) |
+| **on main today.** The step solver, before a move | "Choose an operation. The value field will activate automatically." It reads like a note to a programmer | no | student | `src/StepByStepAlgebraCore.jsx:3280` | the demo lesson, 3(w + 3) = 2(w − 8) |
+| **on main today.** The step solver, under the equation | A thick grey line, meant as a balance beam, looks like a stuck scroll bar | no | student | `src/StepByStepAlgebraCore.jsx:3172` | the demo lesson, 3(w + 3) = 2(w − 8) |
+| **on main today.** The step solver at 200% text on a phone | "LEFT SIDE" and "RIGHT SIDE" are covered or cut off, and the equation is smaller than the words around it | no | student | not traced | 3w + 9 = 2w − 16 |
+| **switch on only.** The solver's box with "w =" typed | "MathMaster could not read what you typed for the right side yet. Enter only the expression for that side, without an equals sign." The box asks for a whole equation | yes | student | `setupCheck.js` passes on the shared message | "3w+9=" |
+| **switch on only.** The solver's box with w + 1 = w + 2 | Start is offered for an equation that has no solution | no | student | `setupCheck.js` | w + 1 = w + 2 |
+| **switch on only.** The setting's explanation in the assignment review | Seven sentences of small grey print under one tick box, with a blank line's space inside the box | no | teacher | `SolverSupportSetting.jsx` | the same lesson |
+| **on main today.** Assignment review, bottom bar | "Back to Creator" is a plain grey browser button beside a styled blue one; clearest in dark mode | yes | teacher | `src/components/teacher/LessonPreflightModal.jsx` (not traced) | the same lesson |
+
+### lane-recovery-turn-in-build @ `122921970` (3 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Grades, Algebra II — Period 3, Remainder & Factor Theorems, Assignment details, Warm-Up & DOL Recovery | In green: "Ready: a student who needs it can recover the Warm-Up and the DOL with fresh questions." Now cut 7, held. The lesson closed on Dec 18, so nobody can. Press "Show who can recover" and the numbers right below say 30 closed and 29 closed (`recovery-turn-in-build/visitor-walk/15-hub-roster.jpg`) | yes | teacher, visitor | `src/platform/recovery/recoveryReadinessCopy.js:64` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
+| Same place, press the Completed number | "Adler, Quinn. Finished. The higher of the original and the Recovery is recorded." The student's Recovery was 100% and 90% is recorded: the 90% cap is not mentioned. Now cut 9, held (`recovery-turn-in-build/visitor-walk/18-hub-roster-end.jpg`) | yes | teacher, visitor | `src/platform/recovery/teacherRecoveryRoster.js` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
+| Same place, the list under "Ready" | "Warm-Up Q1: ready — its own Question Family", five times: our own word, which no visitor knows. Now cut 8, held | yes | teacher, visitor | `src/platform/recovery/recoveryReadinessCopy.js:32` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
+
+### lane-build-gate-rider @ `2e95de3be` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Gate Rider with its switch on, a question closed after the last miss, 1366 by 768 (local test page) | The student's own answer is labelled "The track the student built", words meant for the teacher | yes | student, visitor | `functions/shared/serverGrading/tools/gateRider.mjs:49` in patch 2 (this lane's own; fixed by patch 7) | made-up question |
+
+### lane-coordinator-reports-design @ `fa9ad5c29` (6 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| New teacher view, Grading, Mastery, CCMR Readiness, a class | Names are "Kai Adler" here and "Adler, Kai" on Students, and they sit in the middle of a column whose heading is at the left | no | teacher, visitor | `src/components/teacher/CcmrDashboard.jsx`; `src/platform/teacher/ccmrReadiness.js` (name order) | yes, the demo school |
+| New teacher view, Grading, Mastery, Demand & Complexity and CCMR Readiness | The heading is centred over the whole page and its paragraph over the left half, so they do not line up | no | teacher, visitor | `src/components/teacher/CognitiveDemandView.jsx`, `CcmrDashboard.jsx` | yes, the demo school |
+| Analytics (new view: Grading, Readiness), under the cards | "Rates use only students with sufficient domain coverage; projections are instructional, not official exam scores." Program words, and with the lessons switch on they stand under three blank cards | yes | teacher, visitor | `src/components/analytics/DistrictAnalyticsView.jsx` | yes, the demo school |
+| Analytics, the strand table | The rows are centred and the headings are at the left, so no column lines up | yes | teacher, visitor | `src/components/analytics/DistrictAnalyticsView.jsx` | yes, the demo school |
+| New teacher view, Find (Ctrl K), type "TEKS & Mastery" | "Nothing matches that." The screen is there under Grading, Mastery | no | teacher | not known | yes, the demo school |
+| New teacher view, Students, open a student | "No TEAMS average: the student's record is not in this class" near the top. Probably the demo's records, not the product; not traced | yes | teacher, visitor | not known | yes, the demo school |
+
+### lane-demo-sample-work @ `985a346c1` (5 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| TEAMS → Files → Needs fixing | "112 finalized grades · exported 1 time · No finalized grade could be produced yet": the line contradicts itself, for a lesson two students never began | yes | teacher, visitor | not looked up | demo school, Factoring Polynomials |
+| Class → Attendance → Class day before | All 12 students "Not marked" for yesterday | yes | teacher, visitor | no attendance records in the demo. Demo only; a next slice | demo school, preview `19a69d6ac` with these patches |
+| Grading → Readiness | "1 unique students" | no | teacher | not looked up | same |
+| Gradebook, any lesson | "RIGOR UNKNOWN" and "Establishing Baseline" beside a finished class | yes | teacher, visitor | known: the evidence lane, and decision 69 (B) | same |
+| Class → Conduct | "MathMaster saves the time and sends each student's violations to the district's Campus Violation Tracker form": one district's own form, by name | yes | teacher, visitor from another district | `src/components/teacher/DisciplineTracker.jsx` | same |
+
+### lane-polish-fixes-teacher-data @ `a6f7e0590` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Class, TEAMS, Families and Weekly Path, both views | 17 rows, ranked | see there | see there | in the table "The walk, ranked", at the top of this page | the demo school |
+
+### lane-worksheet-whole @ `6d56b1633` (6 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| The worksheet, any question | The box for the work is meant to have writing lines, and prints empty | no | teacher, student, visitor | `src/platform/resources/assignmentWorksheetPdf.js`, `linedWorkspace`; fixed by patch 11 | any built-in lesson |
+| Any worksheet PDF, answer boxes | The boxes are written to have ruled lines, and print empty | no | student, teacher | same file, `linedWorkspace`; fixed by patch 11 | same |
+| Worksheet PDF, some relationship questions | The situation is printed twice, one copy above the other (3 questions) | yes | student, teacher | `assignmentWorksheetPdfModel.js`, `printableQuestionFromResolved`; fixed by patch 11 | same |
+| Printed worksheet, a question whose first words are taller than page 1 has room for | With patches 3 to 9, page 1 holds only the sheet's title. With patch 10 the words start on page 1 | no | student, teacher | `src/platform/resources/worksheetPageFlow.js` | made-up lesson |
+| Printed worksheet, a question about quadrants | The screen names the four quadrants on the graph; the sheet does not. No built-in question asks it | no | student | `src/platform/resources/assignmentWorksheetVisuals.js` | none |
+| Printed worksheet, a question with graphs to choose from | The screen shuffles the graphs; the sheet prints them as written. Found by the first-hour review; fixed by patch 12 | no | student, teacher | `src/MultiAnswerGrader.jsx`, `candidateGraphs` | none |
+
+### lane-polish-top-twenty @ `8ba61eaff` (11 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| AD-9. The same page, the audit log | Stored names in small letters: "sis student id set", "class archived" | no | administrator | the same | the in-memory test school |
+| AF-1. Administration, any save on Classes & rosters or Accounts & sign-in | The answer appears at the top of the page, out of sight. Create a class: 2,538 px above the window. Reset PIN: 758 px. Grant a teacher: 1,716 px. Refusals too: "9 students are still in this class" is 2,564 px up, so Delete seems to do nothing | yes | administrator | `src/components/admin/ClassesAdmin.jsx`, `src/SignInAccess.jsx` | the made-up school on the emulator rig |
+| AF-2. Roster migration check, Run migration, in a school with one class | It made a class for every period nobody has: 7 empty "Algebra I" classes with no teacher. The box says a run over a migrated school changes nothing. The check before it says "Classes created 7" and "Nothing was written" together | yes | administrator | `functions/accountsFunctions.js`, the migration plan; words in `ClassesAdmin.jsx` | the made-up school on the emulator rig |
+| AF-3. Revoke a teacher who has a class | The class and its students keep that teacher, and nothing says so. Edit then shows "No teacher yet", and saving is refused: "Add them under Teachers first". No screen is called Teachers | yes | administrator | `src/components/admin/ClassesAdmin.jsx`, `src/SignInAccess.jsx`, the reply in `functions/` | the made-up school on the emulator rig |
+| AF-4. Archive a class that has students | Its teacher signs in and reads "No classes yet. Create a class in Administration", over a live room that still says "9 need a look". Its student reads "Nothing assigned yet" | yes | administrator | Home and the student screens: not this lane's | the made-up school on the emulator rig |
+| AF-5. Create a class with a name and period that exist | A second "Geometry, Period 2" is made without a word, and the two cannot be told apart | yes | administrator | `src/components/admin/ClassesAdmin.jsx` | the made-up school on the emulator rig |
+| AF-6. Class & Bell Schedule, both saves | Course table: "Course settings saved. Honors preflight now follows these class designations." Bell times: a start with no end, and "Meets" not ticked, is saved in green | yes | administrator | `src/app/teacher/controls/classSettingsControls.js`, `src/components/teacher/ClassScheduleSettings.jsx` | the made-up school on the emulator rig |
+| AF-7. Teacher accounts, Grant teacher access | "someone@nowhere can now sign in as a teacher." A slip in typing is accepted as readily as a good address | no | administrator | `src/SignInAccess.jsx` | the made-up school on the emulator rig |
+| AF-8. Classes, Delete on an empty class | Gone on one click. Deactivating a student asks first; this does not | no | administrator | `src/components/admin/ClassesAdmin.jsx` | the made-up school on the emulator rig |
+| AF-9. Accounts, Save class with nothing changed | "was moved to Algebra I, Period 1", the class they were in, and a line in the audit log | no | administrator | `src/SignInAccess.jsx` | the made-up school on the emulator rig |
+| AF-10. Combine with another account | "District ID: changes from 9111366 to 9111366", "0 other assignments only on … are not touched" | no | administrator | `src/components/admin/CombineAccountsDialog.jsx` | the made-up school on the emulator rig |
+
+### lane-demo-evidence-screens @ `70673ee82` (12 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Home (new view), a class with grades to export → the Grading card. On `main` only: cured by `P19-owed` | "Nothing waiting", with two lessons ready to export | yes, until that lands | teacher, visitor | `src/platform/teacher/nextView/homeModel.js:240` | demo school on `main` `e9327740c` |
+| Class & Bell Schedule → Course & rigor by class | Period 3 says Algebra I; its classes are Algebra II | yes | teacher, visitor | `src/platform/rigor/courseProfiles.js:37` | the same |
+| Class page → Inclusion supports; Analytics → Students with supports | 1 on one, 2 on the other | yes | teacher, visitor | `src/ClassesWorkspace.jsx:94` | the same |
+| A student → Learning Profile → This week | "Review, after how your recent work on this went", with no evidence yet | yes | student, teacher, visitor | `src/platform/path/recommendationV2.js:173` | the same |
+| A student → My Math Path → next focus | "Your class is working on this now", for something the class is not on | yes | student, teacher, visitor | `src/platform/path/recommendationEngine.js:505` | the same |
+| Grade Export | "To export 0" above "Select all 1 exportable" | no | teacher, visitor | `src/components/teacher/GradeTransferCenter.jsx:959` | the same |
+| Mastery matrix and Case review, one standard | 92%, 93% and 89% for one student | no | teacher, visitor | not one line | the same |
+| Gradebook, as it opens | A lesson nobody has started, past its due date: 30 not started. The finished one is six down in the list | yes | teacher, visitor | `src/platform/teacher/gradebookScope.js:16` | the same |
+| Action Center → a grade export row | "Grade Transfer", for the screen the menu calls Grade Export | no | teacher, visitor | `src/platform/teacher/teacherActionCenter.js:187` | the same |
+| Case review → What needs attention?, a lesson not open yet | "Assigned · not open yet · still open" | no | teacher, visitor | `src/components/teacher/caseReview/CaseAttentionTab.jsx` | the same |
+| A student → My Math Path | "Welcome back, Garza, Morgan!" to the teacher | no | teacher, visitor | not looked up | the same |
+| Demo Experience, two class cards | "1 students" | no | visitor | not looked up | the same |
+
+### lane-secure-test-squeeze @ `4295d8e22` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Secure test, a question with a tool: draw on the scratchpad, Save & Close, open it again | The drawing is gone | yes | student | the Test gave the scratchpad nowhere to keep pages (patch `TEST-SCRATCHPAD-KEEPS-DRAWING`) | sandbox Test, made-up question |
+
+### lane-ll-audit-worksheets @ `fce029c30` (10 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| **Student's question screen, live on `main`:** Algebra 2 Honors, Inverse Linear Functions, warm-up 3, and six more domain and range questions | The choice [0, ∞) reads "0, ∞)", and [2, ∞) reads "2, ∞)": the opening bracket is gone | yes | student, teacher, visitor | `src/MathDisplay.jsx`, its `ascii-math` format, through MathLive | built-in lesson, made-up viewer |
+| Printed worksheet, "Analyze the exponential parent function f(x)=2ˣ" (graph analysis) | The y-axis runs to 2000, so the curve lies flat on the x-axis and the y-intercept cannot be read. The screen's own window is −2 to 6 | yes | student, teacher | `src/platform/resources/assignmentWorksheetPdfModel.js`, `graphBounds` | built-in lesson, "Sample Student" |
+| Printed worksheet, District DOL1 review, warm-up question 4 (with patch 7) | A page with one sentence on it and nothing else. The six graphs are on the next page and the two answer lines on the page after | yes | student, teacher | `src/platform/resources/assignmentWorksheetPdf.js`, `cardsNode`: the cards are one block that cannot part | built-in lesson, "Sample Student" |
+| Printed worksheet, District DOL1 review, warm-up question 1 | "Build the mapping for this relation" and no relation | yes | student, teacher | mappings, listed by the lane as not whole yet | built-in lesson |
+| Print, a long lesson | A 34-page sheet took 85 seconds here, on a busy machine, with "Building PDF…" and no progress | yes | teacher, student | `src/platform/resources/assignmentWorksheetPdf.js`, one drawing per page | built-in lesson |
+| Printed worksheet, some questions in parts | A later part gives an earlier one away: part c asks for the sum of "−2y³ − 16y² + 3y − 9", which is the answer to part a. The screen shows the same words | no | student | lesson content: `L1_Operations_on_Polynomials`, stored question 18 | built-in lesson |
+| Printed worksheet, controlled sorts | The cards stand in answer order (the seven named under patch 7). The screen does the same | yes | student, teacher | lesson content, and `src/platform/workflow/sortCardOrder.js` | built-in lessons |
+| Printed worksheet, domain and range of a graph | "Domain and range … use the All Real Numbers button where it applies": there is no button on paper | no | student | lesson wording | built-in lesson |
+| Answer key, geometric sequences, classwork 1 | Stacked fractions touch the lines above and below | no | teacher | `src/platform/resources/assignmentWorksheetPdf.js`, `appendRichText` | built-in lesson |
+| Answer key, District DOL2 review | "Domain: (-∞, ∞)" has a short hyphen and the lines around it a true minus sign | no | teacher | `src/platform/resources/assignmentAnswerKeyLines.js`, `setText` | built-in lesson |
+
+### lane-ll-audit-worksheet-text @ `0c639c564` (5 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Any worksheet PDF made while the app is in its dark theme | The sheet's title prints almost white on white paper | yes | student, teacher | `src/platform/resources/assignmentWorksheetPdf.js`, `pageNode`: the `h1` sets no colour, so `src/index.css` line 93 gives it the theme's | built-in lesson L1_nth_Roots, "Sample Student" |
+| Any worksheet PDF, page 1 | The title is squeezed: its letters nearly touch | no | student, teacher | same `h1`; `src/index.css` line 102 sets -1.68 px spacing, meant for a much larger title | same |
+| Some worksheet PDFs, for example L1_nth_Roots, foot of page 1 | A section heading ("Classwork") alone above an empty space. The worksheet lane's patch 3 is for this | yes | student, teacher | same file, `buildPages` | same |
+| Worksheet PDFs, the boxes for work | Boxes are empty; the code asks for ruled lines | no | student, teacher | same file, `linedWorkspace` | same |
+| Student sheet of T1_L3 Modeling and Solving Linear Inequalities, Practice 2 | "<=" printed instead of "≤", and the same inequality given twice, as "Equation" and "Inequality" | yes | student, teacher | `assignmentWorksheetPdfModel.js`, `structuredGivenLinesFromResolvedQuestion`. Seen on `main`; not checked with the worksheet lane's patches | same |
+
+### lane-polish-row-167-action-center-phone @ `5eb7f4bf7` (7 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Class & Bell Schedule, on a phone | Each class's course level and its start and end times are off the right edge. Nothing says the tables scroll | yes | teacher | `ClassCourseSettings.jsx`, `ClassScheduleSettings.jsx`; `src/App.css:389` | the plain test school |
+| Students, on a phone | Mastery is cut, and Supports, Math Path and Open are off the edge. The student's name opens the same page and is in reach | yes | teacher | `StudentsRoster.jsx` (held by pull request #925 and the teacher data lane) | the plain test school |
+| Weekly Path, on a phone | The weekly goals table is cut after "Complete" | yes | teacher | `src/App.css:389` | the plain test school |
+| TEKS & Mastery, on a phone | The matrix shows only the students' names; every figure is off the edge | yes | teacher | `TexasStandardsDashboard.jsx` (held by the teacher data lane) | the plain test school |
+| Analytics, on a phone | The strand table's figures are off the edge | yes | teacher | `TeacherAnalyticsDashboard.jsx` (held by the teacher data lane) | the plain test school |
+| Secure Exams, on a phone | The Test progress and proctor tables are cut. With no rows, even "No students are assigned this Test Cycle yet" is cut | yes | teacher | `TeacherSecureExamDashboard.jsx` (held by the teacher data lane) | the test school with `innerScreens=1` |
+| Action Center, Status "Completed" | A finished retest is never listed, though finished follow-ups and check-ins are | no | teacher | `src/platform/teacher/teacherActionCenter.js`, the retest rows' `actionRequired` filter | a made-up finished retest |
+
+### lane-ll-audit-row-167 @ `ea73b71dd` (5 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Action Center on a phone, 360 or 390 wide (menu, Action Center) | Row 167: every reason is cut and every button is out of the window. Nothing says the table scrolls | yes | teacher | `src/components/teacher/TeacherActionCenter.jsx:77` | the 34 rows above |
+| Action Center in a window 480 to 700 wide | The reason can be read, but the button is still out of the window | yes | teacher | the same line | the same |
+| Action Center at 1366 with the browser's text at 200% | Every button is out of the window | no | teacher | the same line | the same |
+| Action Center with text at 200% | The words on the row buttons stay small while everything round them doubles | no | teacher | `src/components/teacher/TeacherActionCenter.jsx:25` | the same |
+| Action Center, Status set to Completed | A finished retest is not listed: its rows are left out before the Status choice is applied | no | teacher | `src/platform/teacher/teacherActionCenter.js`, the line that reads `actionRequired !== false` | a retest record with stage "passed" |
+
 ## Ninth gather, 05:19 UTC on 2026-12-23: 49 rows new since the eighth gather
 
 ### lane-review-teacher-first-hour @ `f6b39846b` (3 new)
