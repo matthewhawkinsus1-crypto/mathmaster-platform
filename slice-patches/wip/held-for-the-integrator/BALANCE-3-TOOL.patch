@@ -90,30 +90,30 @@ index 000000000..b755d1f34
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScale.jsx.json b/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScale.jsx.json
 new file mode 100644
-index 000000000..cb41d9591
+index 000000000..e7305b922
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScale.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"434bf1503d76fd43","at":"+1,293 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
++{"key":"68e17fca4ef84c81","at":"+1,294 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScalePicture.jsx.json b/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScalePicture.jsx.json
 new file mode 100644
-index 000000000..2ac98dc43
+index 000000000..ba0c7c9e9
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScalePicture.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"ff73355542b6b4c1","at":"+1,76 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
++{"key":"9ce100973d2ec25b","at":"+1,78 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/balanceScale/balanceScale.css.json b/docs/plans/switch-ledger/src/tools/balanceScale/balanceScale.css.json
 new file mode 100644
-index 000000000..facb02c2d
+index 000000000..ea61fb45c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/balanceScale/balanceScale.css.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"adab5611333bc775","at":"+1,144 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
++{"key":"eb7d9b4cf60cca73","at":"+1,145 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/balanceScale/balanceScalePersistence.js.json b/docs/plans/switch-ledger/src/tools/balanceScale/balanceScalePersistence.js.json
 new file mode 100644
@@ -541,11 +541,12 @@ index 000000000..f4b302695
 +export { BALANCE_SCALE_TOOL };
 diff --git a/src/tools/balanceScale/BalanceScale.jsx b/src/tools/balanceScale/BalanceScale.jsx
 new file mode 100644
-index 000000000..7248697d3
+index 000000000..8025661df
 --- /dev/null
 +++ b/src/tools/balanceScale/BalanceScale.jsx
-@@ -0,0 +1,293 @@
+@@ -0,0 +1,294 @@
 +import React, { useEffect, useRef, useState } from 'react';
++import FocusSafeButton from '../../components/common/FocusSafeButton.jsx';
 +import ToolShell, { ResultPill, TaskCard } from '../shared/ToolShell';
 +import usePersistentToolState from '../shared/usePersistentToolState.js';
 +import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
@@ -819,7 +820,7 @@ index 000000000..7248697d3
 +          </p>
 +          <div className="bs-row">
 +            <button type="button" className="bs-submit" data-mm-enter-action="submit" data-balance-submit="" disabled={locked} onClick={check}><SubmitText>Check my work</SubmitText></button>
-+            <button type="button" data-balance-reset="" disabled={locked || (!pending && moves.length === 0)} onClick={startOver}>Start over</button>
++            <FocusSafeButton data-balance-reset="" enabled={!locked && (Boolean(pending) || moves.length > 0)} onClick={startOver}>Start over</FocusSafeButton>
 +          </div>
 +          <p className="bs-note" role="alert" data-balance-note="">{note}</p>
 +          {teacherView ? (
@@ -840,10 +841,10 @@ index 000000000..7248697d3
 +}
 diff --git a/src/tools/balanceScale/BalanceScalePicture.jsx b/src/tools/balanceScale/BalanceScalePicture.jsx
 new file mode 100644
-index 000000000..25c5f05fe
+index 000000000..6d68a3ffc
 --- /dev/null
 +++ b/src/tools/balanceScale/BalanceScalePicture.jsx
-@@ -0,0 +1,76 @@
+@@ -0,0 +1,78 @@
 +import React from 'react';
 +import { sideText } from '../../../functions/shared/toolMath/balanceScale/balanceScaleMath.mjs';
 +import { SCENE, beamAngle, endDrop, labelSize, layoutPan, pieceLabel } from './balanceScaleScene.js';
@@ -853,8 +854,10 @@ index 000000000..25c5f05fe
 + *
 + * Holds no answer and decides nothing. A pan can be pressed with the mouse,
 + * which does what its button beside the picture does (the keyboard's route).
-+ * A pan is no control of its own: the picture is one image to a screen reader,
-+ * so the press is marked as part of the drawing and Tab never stops on it.
++ * A pan is no control of its own, only a second way to press that button, so
++ * the press is marked as part of the drawing and Tab never stops on it. Some
++ * browsers still list the picture's words under its name for a screen reader;
++ * they are not hidden, because hidden text is left out of the contrast review.
 + *
 + *   pans      { left, right } as they stand (one of them already changed while a step is half done)
 + *   pending   { side, move } while one pan has been changed and the other has not
@@ -922,10 +925,10 @@ index 000000000..25c5f05fe
 +}
 diff --git a/src/tools/balanceScale/balanceScale.css b/src/tools/balanceScale/balanceScale.css
 new file mode 100644
-index 000000000..5e480292b
+index 000000000..d7d75ccb2
 --- /dev/null
 +++ b/src/tools/balanceScale/balanceScale.css
-@@ -0,0 +1,144 @@
+@@ -0,0 +1,145 @@
 +/*
 + * THE BALANCE THAT BREAKS. A bag is always x and a block is always ones, and
 + * each carries its worth in writing; a balloon is always negative. Colour is
@@ -1053,7 +1056,8 @@ index 000000000..5e480292b
 +  font-weight: 700;
 +  cursor: pointer;
 +}
-+.mm-balance-scale button:disabled { opacity: 0.45; cursor: not-allowed; }
++.mm-balance-scale button:disabled,
++.mm-balance-scale button[aria-disabled='true'] { opacity: 0.45; cursor: not-allowed; }
 +.mm-balance-scale button:focus-visible,
 +.mm-balance-scale .bs-amount:focus-visible,
 +.mm-balance-scale .bs-log:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
@@ -1409,10 +1413,10 @@ index 000000000..d0f6e5efe
 +</html>
 diff --git a/tests/browser/balanceScale.mjs b/tests/browser/balanceScale.mjs
 new file mode 100644
-index 000000000..547fe0cdf
+index 000000000..cf85e2c99
 --- /dev/null
 +++ b/tests/browser/balanceScale.mjs
-@@ -0,0 +1,456 @@
+@@ -0,0 +1,467 @@
 +/*
 + * THE BALANCE ON A SCHOOL CHROMEBOOK'S SCREEN: 1366x768, MOUSE AND KEYBOARD,
 + * THE APP'S OWN BARS AROUND IT. Real Chromium, the item mounted through
@@ -1567,6 +1571,14 @@ index 000000000..547fe0cdf
 +    };
 +    await page.focus('#before');
 +    await page.keyboard.press('Tab');
++    // Start over uses itself up on the press: focus stays on it, and is not dropped to the page.
++    await press('[data-balance-put="left"]');
++    assert.equal((await state(page)).pending, 'left');
++    await press('[data-balance-reset]');
++    assert.equal((await state(page)).pending, null);
++    // Asked after the page has been drawn again: that is when a browser takes focus from a button that went dead.
++    await page.waitForTimeout(400);
++    assert.equal(await page.evaluate(() => document.activeElement.matches('[data-balance-reset]')), true, 'focus stays on Start over');
 +    await move('subtract', ['ArrowUp'], 'x');
 +    assert.equal((await state(page)).equation, '3x − 3 = 9');
 +    await move('add', ['ArrowUp'], 'ones');
@@ -1620,11 +1632,14 @@ index 000000000..547fe0cdf
 +   */
 +  async panIsItsButton() {
 +    const other = { left: 'right', right: 'left' };
++    const GIVEN = '5x − 3 = 2x + 9';
 +    const boards = {
-+      level: async () => {},
-+      'one pan changed': async (page, side) => { await put(page, other[side]); },
-+      'the same pan again': async (page, side) => { await put(page, side); },
-+      'a different move': async (page, side) => { await put(page, other[side]); await page.click('[data-balance-amount="up"]'); },
++      level: [GIVEN, async () => {}],
++      'one pan changed': [GIVEN, async (page, side) => { await put(page, other[side]); }],
++      'the same pan again': [GIVEN, async (page, side) => { await put(page, side); }],
++      'a different move': [GIVEN, async (page, side) => { await put(page, other[side]); await page.click('[data-balance-amount="up"]'); }],
++      'one move made': ['5x − 2 = 2x + 10', async (page) => { await put(page, 'left'); await put(page, 'right'); }],
++      'one move made, one pan changed': ['5x − 2 = 2x + 10', async (page, side) => { await put(page, 'left'); await put(page, 'right'); await put(page, other[side]); }],
 +    };
 +    const byMouse = (page, side) => page.locator(`[data-balance-pan="${side}"] .bs-plate`).click();
 +    const byKey = async (page, side) => {
@@ -1658,7 +1673,7 @@ index 000000000..547fe0cdf
 +    // One page for the mouse and one for the keyboard, given the same boards in the same order. Start over is the reset.
 +    const pages = await Promise.all([byMouse, byKey].map(async (press) => ({ press, ...await open('item=bothSides&shell=app') })));
 +    for (const { page } of pages) await bringToolUp(page);
-+    for (const [name, prepare] of Object.entries(boards)) {
++    for (const [name, [equation, prepare]] of Object.entries(boards)) {
 +      for (const side of ['left', 'right']) {
 +        const [mouse, key] = await Promise.all(pages.map(async ({ page, press }) => {
 +          const again = page.locator('[data-balance-reset]');
@@ -1668,7 +1683,7 @@ index 000000000..547fe0cdf
 +          assert.equal(await page.getByRole('button', { name: `Place on the ${side} pan`, exact: true }).count(), 1, `one button is called "Place on the ${side} pan"`);
 +          await prepare(page, side);
 +          const start = await seen(page);
-+          assert.deepEqual([start.moves, start.equation], [0, '5x − 3 = 2x + 9'], 'the board is the one the question gives');
++          assert.deepEqual([start.moves, start.equation], [equation === GIVEN ? 0 : 1, equation], `${name}: the board to start from`);
 +          await press(page, side);
 +          await page.waitForTimeout(150);
 +          const pressed = await seen(page);

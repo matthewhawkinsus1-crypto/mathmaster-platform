@@ -103,6 +103,16 @@ All five patches apply with the same bytes, and no patch touches a file #951 cha
 
 **Keyboard sweeps chromebook 2 and 3, switch on, alone on `7ce89961f5ce`:** 0 and 0, "passed - 20 scenes" and "passed - 19 scenes", The Balance among the first. They had gone red in the overload with "page.reload: Timeout 8000ms" on three and five scenes of other tools. Switch off had been 0 and 0. The browser list goes on, two jobs at a time and nothing beside them.
 
+**Audit one on patch 3 `e6178defa424`** (by the lead, 23:27 UTC): the pans may keep the mouse, and the green is earned, by the code and `panIsItsButton`, not by the attribute; the order of the controls is right; "Check my work" is right. **TAKE WITH ONE CHANGE, and two small additions; one more cut, then it only reads the difference.**
+
+1. The change: "Start over" pressed by key switched itself off and focus fell to the page body, in the real app too. It uses `FocusSafeButton` now, as Transformations and the sort board do. The keyboard check holds it, and is red with a plain button.
+2. A pan that goes dead after the first finished move got through `panIsItsButton`, because every board began at 0 moves. Two boards with a move already made are added; that fault is red now.
+3. The comment "the picture is one image to a screen reader" was wrong: Chromium still lists the picture's texts under it. Corrected. Not cured with `aria-hidden`, because the contrast review skips hidden text.
+
+**Patch 3 is now `7ca4379b3bef24181069c45f483de1be222d4f692bc83b6c1e8dedb0f2095845`**, with audit one for the difference. On `5083a3cd6aac` the whole stack is `b9a788a4fbe326746667f48310f5b96558fad00d`; ledger 0. Ran on these bytes: the tool's whole browser check, 11 of 11; 126 near tests; lint and the colour audit 0. **By the same ruling,** browser jobs already passed on the tool's own screens with the switch on run again on these bytes.
+
+**Known local red, switch off, `7ce89961f5ce`:** teams-family-emails, two steps exit 9 (`teamsEmailPage.mjs`, `teamsReportCardPage.mjs`), exactly the row in `KNOWN-LOCAL-RESULTS.md`: every check of theirs "ok", and the drivers answer the outside address themselves. The job's other two steps 0.
+
 ## CI's browser checks (23 December 2026, being run)
 
 **The lead's rule (07:46 UTC):** run, on main alone and with the patches (switch off, and switch on in the rig), every browser check CI runs that touches a file they change, and send each check's name with its exit code. A check that turns red is never edited to pass.

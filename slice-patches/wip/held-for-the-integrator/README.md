@@ -8,7 +8,7 @@
 
 Run on this base: `switchLedger.test.mjs`, exit 0 after each patch; `npm run ledger:switches` on the whole stack as one commit, exit 0; 83 near tests pass. The full platform suite passed on the whole stack on main `dc8f618d28a3`. Still owed on the newest main: that suite once more, all the emulator suites, first-load bytes, and CI's browser jobs, which are running. Everything that ran, with its base: `docs/handoffs/lanes/build-balance.md`.
 
-**Patch 3 is ready for audit** (23 December, 23:03 UTC): the tool's whole browser check, with the behaviour check the lanes lead asked for in it, passes 11 of 11 on these bytes, in CI's fonts at 1366 by 768.
+**Patch 3 has audit one's "take with one change"** (23 December, 23:27 UTC), and the change and the two small additions are in these bytes; audit one reads the difference. The tool's whole browser check passes on them, 11 of 11, in CI's fonts at 1366 by 768.
 
 **Why patch 3 changed.** CI's own browser checks, with the switch on, went red for the tool's colours (light, dark, and forced colours on a dark device), for having no Work View, and, once drawn in CI's fonts, for the writing on a balloon touching its edge. Then the draft sweep never pressed the pan buttons, which said "Put"; they say "Place" now. Then the keyboard sweep read a pan, which the mouse can press, as a control with no key; it is marked as part of the drawing now, and its button beside it does the same by key. No CI check was edited: the tool was changed.
 
@@ -16,9 +16,9 @@ Run on this base: `switchLedger.test.mjs`, exit 0 after each patch; `npm run led
 | --- | --- | --- | --- | --- |
 | 1 | `BALANCE-1-SWITCH-AND-ARITHMETIC.patch` | `67aea7fe478d28504075da0e7644235ae0f2aa33813235de602c953d7370ed2c` | `0f8c666611d60a2952cec1b2f522268734c17660` | re-placed: the same added lines beside main's in `vite.config.js` and the switch table |
 | 2 | `BALANCE-2-GRADING.patch` | `d5e144a2021ef2bd04f7555a28ffa1c5e27d85ec7fdd9263c01af4fcb02cd8b5` | `8c7099c48a6f6d547b1fd710628d61afe42974d9` | the same added code; the ledger record of `submissionIngestion.mjs` joined with main's |
-| 3 | `BALANCE-3-TOOL.patch` | `e6178defa424967b0d7030595e84512197b4001907a474e0b00d12f5daa2b8de` | `efb0f266e16e07fca997e3c68d02d161a83539a6` | **changed**: the tool's colours, its balloons' size, its Work View, the Sound button, the tool's browser check and two more tests |
-| 4 | `BALANCE-4-CI.patch` | `74d15ff464a92d36bd604af0ef0eba83dbb1b9a6ea394e777a4e13f7eff4fe9e` | `51aa1ca4fe8e6c7849ed7387d773dcadb77cb27f` | re-placed: the same seven added lines |
-| 5 | `BALANCE-5-TIMING-TEST.patch` | `e1f45f589b2acf40b077064499d6feaa7dbc207481500c457353f48b2c7decd4` | `ac2309979b0f8c9490aad0d50916309ca5d8c8cc` | same bytes |
+| 3 | `BALANCE-3-TOOL.patch` | `7ca4379b3bef24181069c45f483de1be222d4f692bc83b6c1e8dedb0f2095845` | `2d9d553887f22826f6f4fd257d1507012dc367dc` | **changed**: the tool's colours, its balloons' size, its Work View, the Sound button, the tool's browser check and two more tests |
+| 4 | `BALANCE-4-CI.patch` | `74d15ff464a92d36bd604af0ef0eba83dbb1b9a6ea394e777a4e13f7eff4fe9e` | `84b6c393a6e97909f3ca5101b9acdf365db19300` | re-placed: the same seven added lines |
+| 5 | `BALANCE-5-TIMING-TEST.patch` | `e1f45f589b2acf40b077064499d6feaa7dbc207481500c457353f48b2c7decd4` | `b9a788a4fbe326746667f48310f5b96558fad00d` | same bytes |
 
 In patch 2 the only file that differs is `docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json`: main now has it, so this tool's two records are added beside main's, made by the ledger script.
 
@@ -26,7 +26,7 @@ In patch 2 the only file that differs is `docs/plans/switch-ledger/functions/sha
 - **2** is the grading: two new files, one switched line each in `gradingManifest.mjs` and `toolGraders.mjs`, and the hold in `submissionIngestion.mjs`. No new server function; `ingestStudentSubmissions` marks it.
 - **3** is the screen, the registrations, the authoring block, Pre-Flight, View Student Work, and one switched line in `FullAssignmentAudit.jsx`.
 - **4** is one step in `student-runtime-browser-gates.yml` and one path in `ciAreas.mjs`.
-- **5 is one test, and goes on last, after EXIT-TICKET-TIMING-ENDS.** Applied on patches 1 to 4 and then that patch (as cut by its own lane, `06b166a78146…`; tree after it `ef8f207c74a634619dc957247bd5d83b88158230`), it passes. Without that patch it fails, as it should.
+- **5 is one test, and goes on last, after EXIT-TICKET-TIMING-ENDS.** Applied on patches 1 to 4 and then that patch (as cut by its own lane, `06b166a78146…`; tree after it `74dfe5ef6e162a54b8f6f7fb5acc1ba671da73a4`), it passes. Without that patch it fails, as it should.
 
 **The tool ships with no timer.**
 
