@@ -2,6 +2,71 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Three TEKS accessibility patches, and four Administration patches
+
+Every sha256 and every tree I rebuilt is the lanes'. Each patch's ledger passes. Browser runs were on the made-up school at 1366 by 768, behind my network block. First load by content: 0 for all three TEKS patches together and for each of the three on main `44403d0d1fe9`, no file changed. Row 162 I measured before, at 0; only its tests changed since.
+
+### TEKS & Mastery
+**Covers:** `claude/lane-review-accessibility` @ `d6a9a873e`, each alone on main `e9327740c`, and the three together (their one shared ledger file joined; it passes).
+
+| Patch | sha256 | Tree | Verdict |
+|---|---|---|---|
+| `TEKS-COURSE-CHOSEN-SAID` | `d3225ff5109e` | `dbda51517163` | **TAKE** |
+| `TEKS-PATHWAY-KEEPS-PLACE` | `25802e7d832a` | `b44d554e1d41` | **TAKE** |
+| `TEKS-PATHWAY-WORDS` | `2a1f102abc41` | `7084fdeb2c3d` | **TAKE WITH ONE CHANGE**, then once the owner says yes |
+
+**One course reads as pressed.** In the browser's accessibility tree, main says nothing about any course button. With the patch exactly one of the five buttons is pressed, and in TEKS Pathway one of the cards too, always the same course: on opening, after a course is chosen, and after a card moves to another course.
+
+**Focus lands on the chosen standard.** From A2.4F I pressed Enter on an earlier card:
+
+| | Focus goes to | The next Tab |
+|---|---|---|
+| Main | nowhere | another earlier standard |
+| The patch | the middle card, A.11B, the one chosen, with its ring | the first later standard |
+
+**For a mouse nothing moves:** after a click the page stops at the same place as on main (941 and 793 px in two tries), and no ring is drawn. The middle card does hold focus.
+
+**The change, `TEKS-PATHWAY-WORDS`:** "The arrows follow the grades. Each card names the courses that come before it." is not true of Algebra II. The arrows put Geometry before it, and its card says "After: Alg I". Today's sentence warns of exactly that. Write **"The arrows follow the grades. “After” on a card names the courses a student needs first."** in `src/TexasStandardsDashboard.jsx:550` and the note. The test does not hold this sentence, so nothing else changes; I did not build it.
+
+The other words are true to the data: in all 652 links, every earlier standard is from an earlier course and every later one from a later course.
+
+**My breaks, seven, all red:** the place kept for good; focus taken at every drawing; never taken; the middle card counted as a choice; the course buttons silent; every one pressed; an old word back. **Not run:** the whole suite, which the lane is running, and a real screen reader.
+
+**For the owner:** the table in `teks-pathway-words.md`, with that one sentence changed.
+
+### Administration
+**Covers:** `claude/lane-polish-top-twenty` @ `7f8e0cf8d`, on main `44403d0d1fe9`; row 162 over the P18 part, as before.
+
+| Patch | sha256 | Tree | Verdict |
+|---|---|---|---|
+| `classes-before-repairs` | `83274c2c246b` | `e75b1e8fc29f` | **CONFIRMED**; its words wait for the owner |
+| Row 162 | `b3b610b65dee` | `05a2c6d9538f` | **CONFIRMED**; waits for the owner |
+| `ai-check-plain-words` | `602dee713aab` | `9b5abc037ada` | **TAKE WITH ONE CHANGE**, then once the owner says yes |
+| `course-table-says-what-it-does` | `08c86981a186` | `554fb710716e` | **TAKE** once the owner says yes |
+
+**The two confirmed** hold my changes line for line, with tests of their own added. Row 162's product code is the same as before.
+
+**`ai-check-plain-words`: the command is still in view in one case.** When the server has no key for the AI, its reply is itself a terminal command, and the page prints that reply in the open box. The patch's test reads only the page's code, so it cannot see it. I gave the page each kind of answer:
+
+| The check finds | The box, as patched |
+|---|---|
+| No key on the server | "The AI is not working right now. … **Set it with: firebase functions:secrets:set …**" |
+| The quota is used up | plain words and the provider's sentence |
+| Working | "The AI is working." and the provider's sentence |
+| The check cannot run | "The check could not run.", the reason, and what to do |
+
+**The change, `src/components/admin/AssignmentAiHealth.jsx`:** `{result.stage !== 'secret' && <div style={{ marginTop: 5 }}>{result.message}</div>}`. Nothing is lost: the same command is already under "Technical details". Add a test that draws the page with that reply. Tried on screen: no command in view, and the lane's tests pass.
+
+**Raise only:** a failed check shows two folds both named "Technical details". And `scripts/deploy-assignment-v5-followup.sh:131` tells whoever deploys to press "Run AI connection check", which would now be "Check the AI now".
+
+**`course-table-says-what-it-does`: the sentence is true.** I followed every reader of this list, on the page and on the server. Each asks the student's class first and uses the list only when there is none, or when a school has no classes at all. One more use, raise only: the administrator's one-time step that makes classes out of periods takes each new class's course from it.
+
+**Not run:** the whole suite on either pair; the lane ran it on the two new ones.
+
+**For the owner:**
+1. "The AI check would speak in plain words, with the commands folded away, and say on a failure *Teachers can still build lessons by hand. Tell MathMaster what this box says.* Yes?"
+2. "The first table on Class & Bell Schedule would be headed *Course for students who are not in a class yet*, and say it changes nothing for a class. Yes?"
+
 ## Two teacher-data patches: when a lesson opens, and the Action Center's missing rows
 
 **Covers:** `claude/lane-polish-fixes-teacher-data` @ `f4e3528e7`. Both sha256 and both trees I rebuilt are the lane's. Browser runs were on the made-up school at 1366 by 768, behind my network block.
