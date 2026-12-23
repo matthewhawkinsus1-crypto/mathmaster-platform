@@ -2,6 +2,38 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## The same good news replaces the last message; solver 5C cut again; EV-1 withdrawn (23 December 2026, 13:26 UTC)
+
+**Main for all of this:** `474dd9eef5ed`, except where a line says otherwise.
+
+### `REPEATED-MESSAGE-REPLACES-THE-LAST-AFTER-QUESTIONS`: TAKE once the owner says yes
+
+**Covers:** `claude/lane-review-accessibility` at `e49b5f246`, sha256 `980fc0664d75`, on the two question patches (`6b7eff81b5ac`, `2bece80ad579`). Trees from scratch: `459c2efc6335` on `480698680928`, the lane's; `9431debdb189` on `474dd9eef5ed`.
+
+**Question for the owner:** when the same "saved" message comes again while the last one is still up, may it take that one's place, instead of a second box on top? It adds about 68 bytes to sign-in, Student Home and Teacher Home. I recommend yes: today four attendance marks leave four boxes over the students still to mark.
+
+**The lane's five points**
+
+1. **Heard again:** the words are drawn anew inside the part of the page a screen reader listens to, and the box and its close button stay. I saw the redraw; no real screen reader was used by anyone.
+2. **The clock** starts again and keeps a hold from the mouse or the keyboard. Red with the hold dropped, and red with no restart.
+3. **Put away, then the same again:** a new box.
+4. **Does one message hide something two would say?** I read all the places that send one. No screen loses a fact. But a teacher who can see gets no sign that the second save was said: the box does not move. The mark or the grade itself changes on the page, so I raise it and do not ask for a change.
+5. **Title and words as the identity:** sound here. No success message carries drawn content or a time of its own, and nothing keeps a message's number to close it later.
+
+**What I ran:** 106 related tests, 0 fail, 0 skipped; six breaks, all red; journeys P7 and P9 at 1366 by 768 and 390 by 844, 42 checks pass; without the patch P9 is red at both, four boxes up. Ledger exit 0 alone and on the three together. First load by content, all three patches: 210, 215 and 211 bytes. **Edited checks:** none; P9 is added. **Owed by the lane:** the full suite, `tests/tools`, plain checks, and private-controls whole with P9 in it.
+
+### `SOLVER-SUPPORT-5C-BUTTON`: CONFIRMED
+
+**Covers:** `claude/lane-solver-anywhere-design` at `34540d0d1`, sha256 `55945eb1a877`, from `12383d9308d6`. The two files differ only in places and in the lines of main around one import. No line of the patch itself changed.
+
+- All fourteen trees are the lane's: `5B` `392e9e3e0885`, `5C` `7667e79526f9`, the thirteen `588190112fa2`, with the joined records `e717b58c08d9`. Ledger exit 0 on `5C` to `5F` and on the whole with the joined records.
+- 377 related tests, 0 fail, 0 skipped. First load by content 0 bytes on every page. The built site differs from main's in seven later files, the teacher's setup and pre-flight screens, as before.
+- **The lane's:** the full suite, `tests/tools`, plain checks and browser jobs on this main.
+
+### `EV-1` `8bbb304d9b64`: my CONFIRMED is void
+
+The coordinator lane has withdrawn it. With its switch on, CI's `browser-teacher-large-text/1` goes red: where a student has no counted work, the new scrolling box is a stop only 20 pixels tall. I had not run that job, and had said CI's browser jobs were still owed; I did not see the fault in reading. I will read the new cut with that case first.
+
 ## The secure step check waits for the cursor: TAKE. And the fault on main behind it (23 December 2026, 13:21 UTC)
 
 **Covers:** `secure-step-check-waits-for-the-cursor`, the new-teacher lane's branch at `f2b536b9f`, sha256 `1be9df0239c5`. Trees from scratch: `1c87db58538c` on `5e709c6d28ac`, the lane's; `7a1fd2cb1a3d` on `480698680928`; `5ad710cfbc0b` on `474dd9eef5ed`. It edits one check CI runs, `tests/browser/secureExamNavigation.mjs`, one journey.
