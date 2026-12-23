@@ -4,7 +4,20 @@ Branch `claude/lane-ll-audit-worksheets`. The patches are on `claude/lane-worksh
 
 All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Every sha256 matched, and each tree from patch 4 on is the one the lane's README names.
 
-## Newest: 4B and 4C on the shuffle pair's new form, 23 December (read this first)
+## Newest: 9.R10 and all laid on it, at `2532476b7`, 23 December (read this first)
+
+**9-KEY-WORDS.R10: TAKE. With it TAKE:** 10.R10, 11.R10, 12.R9, 14.R7, 15.R6, 16.R5, 13.ON-16.R9, 4D.ON-16.R7, 17.R2, 18.R2 and the joins 1 to 15 and 1 to 16, under the conditions already named. **4B.R6: still NOT YET** on the shuffle pair's new form, for its two test lines; 4C waits with it.
+
+- On `main` `0d0883f236ff` every file applies strictly and every tree is the README's; 4B and 4C apply on 2C-MIN.
+- **Only 9 has new code.** The other patches add and take away the same lines of code as before; 17 is the new rule with 4 pixels for 2.
+- **The rule is better than the one I asked for:** it does not list fractions and roots, it reads how tall the mathematics is drawn.
+- **Counted my own way,** from the ink in the printed PDFs of all 57 keys after 16: 3,833 pairs of neighbouring lines. One is closer than 3 pixels, a question mark over plain words, clear on paper. 3 Radical Expressions, practice 2, was at 2.5 pixels by this count and is no longer among the close ones; I had written that it touches, it was nearly so.
+- **Pages after 16:** key 739, teacher 1279, student 1085. No box at or over the foot's line on student and teacher sheets, no sheet stopped.
+- **Four faults planted in the rule:** three red. With the part that reads the depth below the line taken out, no test goes red: every example in the test is tall above too. A note for the lane, not a condition.
+- `audit:theme-colors`, the ledger against the patch before, `switchLedger.test.mjs`: exit 0 on 9, 16, 13, 4D, 18 and 17. Whole stack with each of the two joins: exit 0. Worksheet tests: 271 of 271 after 9, 296 of 296 after 18. First load by content after 18: 0 bytes; build, budget, lint exit 0. `tests/tools` after 18: 2,031 of 2,031.
+- **Running:** CI's plain checks and the full platform suite after 18, on this `main`.
+
+## 4B and 4C on the shuffle pair's new form, earlier the same day
 
 **4B.ON-16.R6 and 4C.ON-4B-16.R6: NOT YET on the new form.** The shuffle lane replaces its second patch, 2A, by 2C-MIN (`39ca8017`) or 2C (`3a71548a`), whichever the integrator takes. Checked on `main` `0d0883f236ff` over the worksheets to 16:
 
