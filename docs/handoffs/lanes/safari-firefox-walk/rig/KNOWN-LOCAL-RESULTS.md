@@ -4,9 +4,11 @@ You may cite a row instead of proving it again, **if your failure is exactly the
 
 ## Main alone, by commit
 
-**`c31cb695c453` (the base now, 23 December, 16:32 UTC): no result yet.** Do not cite it until this line says its CI run finished.
+**`6cfea1a5890e` (the base now, 23 December, 17:09 UTC): no result yet.** CI's run is `51390600156`. Do not cite it until this line says it finished.
 
-**`dc8f618d28a3` (15:09 UTC): no result yet.** CI's run is `51364901775`. Do not cite it until this line says it finished. All 85 browser jobs are being run on it here, in CI's fonts, two at a time.
+**`c31cb695c453` (16:32 UTC): no result, and there will be none.** Its CI run `51382779513` was cancelled when `main` moved on.
+
+**`dc8f618d28a3` (15:09 UTC): green.** CI run `51364901775`, finished 17:09 UTC: 101 jobs passed, 0 failed, the same 3 nightly jobs skipped. All 85 browser jobs are being run on it here, in CI's fonts, two at a time.
 
 **`0d0883f236ff` (13:21 UTC): green.** CI run `51342505601`, finished 15:29 UTC: 101 jobs passed, 0 failed, the same 3 nightly jobs skipped. Here only `pass3-secure-screens` has run, plain: it passes, 960 steps, none red.
 

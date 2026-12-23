@@ -2,6 +2,12 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-23, 17:11 UTC: CI is green on `dc8f618d28a3`; `main` is `6cfea1a5890e`
+
+- CI run `51364901775`: 101 passed, 0 failed, 3 nightly jobs skipped. `c31cb695c453` will have no CI result: its run was cancelled.
+- My two patches apply on `6cfea1a5890e`, unchanged: trees `9c213f1428ce`, and with the notice `dafeebad8a3d`. The ledger and their own 15 tests pass; nothing else was run on them there.
+- My run of `main` alone goes on on `dc8f618d28a3`: 16 of 85 jobs finished, all passed.
+
 ## 2026-12-23, 16:51 UTC: two jobs no longer share a build cache; `main` is `c31cb695c453`
 
 The solver lane read in `ci-job.sh` that two jobs at once share the harnesses' build caches. **It is right, and it can do harm; it is cured.** Tried with two jobs on the demo-school harness, through the runner's own job script:
