@@ -7,6 +7,11 @@ Everything is behind `NEW_STUDENT_VIEW`, off. Nothing here is deployed and nothi
 off, the build after every slice is `main` + TV-1 to the byte** (1c, 2a, 2b, 2c and 2d, 783 files each, `diff -r`). TV-1 is the one change
 today's students see, and the owner said yes to it.
 
+## Also in this lane, 23 December
+
+- **Design note, no code:** `docs/plans/2026-12-23-administrator-address-out-of-the-code.md`. Read from `main` 5083a3cd6; nothing in it was run.
+- **Test addresses to example.com:** written on `main` 5083a3cd6, 55 files, tests and two certification scripts only. Its full checks are still running.
+
 ## First, on `main` 4d3a1e29f, before every other slice
 
 | Patch | sha256 | Resulting tree |
