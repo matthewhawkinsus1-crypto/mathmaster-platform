@@ -170,4 +170,4 @@ Three patches in `slice-patches/report-gaps/`: the sign-in screen in the automat
 - On a question the page opens scrolled a little, so the lesson's due date can stand just above the window, with or without this support. Main does the same.
 - The lesson-notes PDF says its language is English. Notes written in Spanish would be read with English sounds (WCAG 3.1.1; audit nine). Notes have no language of their own to read it from yet.
 - In the area model, when every cell is right and only the product is wrong, the message still opens with "Multiply the signs and the numbers" (audit eight). It did before the patch too.
-- The calculator on a question: an Escape pressed in the first moment after it opens (about 0.1 s, longer on a slow device) is lost, because focus is not in it yet. The next Escape closes it. See `slice-patches/keyboard-gate-names-the-panel/`.
+- The keypad calculator loses an Escape pressed just after it opens: patch in `slice-patches/calculator-escape/`, needs the owner's yes. The graphing calculator loses one too, for a shorter moment; raised only (`GraphingCalculatorPanel.jsx`, also used on secure tests).
