@@ -75,7 +75,7 @@ Raised on the same patch, not owed: a fraction with a root or power inside it re
 - **Together** on main `5f52032a5` with the fourteen: the source joins by itself; only the ledger's records, the workflow and one test's list needed joining. Lint 0, build 0, their unit tests 332 of 332. After the join two hunks of `adaptivePreview.js` need new ledger records, because two patches change the same lines.
 - On main `e9327740c`, `COMBINED-FOURTEEN` itself no longer applies: `docs/plans/switch-ledger/src/App.jsx.json` is there already.
 - All eleven browser checks pass on the joined tree. First load is within the baseline, with none raised. 22 built files differ and one is new, each a screen named above, a file that loads one, or the shared style sheet.
-- Thirteen faults of mine, one or two for ten of the patches: twelve red. The green one put back the old heading "Live classroom ready" on Home. Asked, not owed: one line that holds the new heading.
+- Fifteen faults of mine, at least one for each of the eleven patches: fourteen red. The green one put back the old heading "Live classroom ready" on Home. Asked, not owed: one line that holds the new heading.
 - Weekly Path does not flash "could not be read" while it loads. A session already opened loses its Resume button if its practice is not published; the app refused to open it before as well.
 - Nothing graded changes in any of them.
 - Not run by me: a full suite on this batch. The lane's: 22,161 tests, 22,159 pass, 0 fail, 2 skipped, with batch three.
