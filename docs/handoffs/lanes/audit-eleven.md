@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| LC-DEMO-06, recut with the browser check, row 83 (Live Challenge lane) | `e9ed8dd079bb18d6cb34b5527817ae65155c31709dfc94b5fea1c95e466854ba` | main `0d0883f236ff` | `f55fc671bdae` (matches) | **TAKE when a full suite is clean** (forty-eighth round, "The joined cut"). The product change is byte for byte the one I took; one commit adds the polish lane's browser check (its three files unchanged), a CI step and its row in the CI list test. 25 of 25 in both fonts; planted fault red in the browser check (5 fail) and the fast test. If the integrator takes this, COUNTDOWN-IN-ITS-BOX is not also needed |
 | LC-DEMO-02, recut: a long equation is drawn smaller, not cut off (Live Challenge lane) | `b4c7fc626d5b9e6aa983992aabd35e2c2354751dedb90ef9a1356daaa7b36c29` | main `0d0883f236ff` | `0c974ca610df` (matches) | **TAKE when a full suite is clean** (forty-eighth round). Replaces my TAKE on the first cut `29108cb4897a`, which had a real fault I missed: under the new check 7 of 99 equations ran past the box at 1024 wide and 35 of 50 at 390. The recut: 299 of 299 whole in both fonts; two planted faults red. First load, exact gzip bytes with hash names normalised: student Home +17, teacher Home +17, sign-in 0 (as built: -22, -40, -4) |
 | LC-DEMO-10 and LC-DEMO-11 (Live Challenge lane) | | | | **Withdrawn by the lane**: another lane's patches mend the same faults. My TAKE on them no longer applies to anything |
 | LC landing file 2, third cut (Live Challenge lane) | `9d0bbd091a28…` (fortieth round) | main `c31cb695c453` | `fa9712d07063` | **TAKE.** The count I waited for, the lane's run on this tree: 22,512 tests, 22,510 pass, 0 fail, 2 skipped. The lane says it will be cut again after #959 |
@@ -2871,6 +2872,29 @@ So both pass the stronger check. They differ in how:
 **My recommendation: LC-DEMO-06's product change with COUNTDOWN-IN-ITS-BOX's browser check and CI step added.**
 The grid cell has no number to keep in step, and the browser check is the only test of the two that measures the
 screen. That joined cut does not exist yet; I will read it when the lane sends it.
+
+### The joined cut for row 83: LC-DEMO-06 `e9ed8dd079bb`
+
+Three commits on main `0d0883f236ff`, tree `f55fc671bdae`, as the lane says. Ledger exit 0, lint exit 0. Against the
+first cut `5c44ba133368`: five files added or changed, none under `src`. The browser check, its page and its page's
+script are the polish lane's files unchanged (compared with COUNTDOWN-IN-ITS-BOX applied on the same base); the CI
+step and the list row differ from theirs only in their wording.
+
+| Check | Result |
+| --- | --- |
+| `liveChallengeCountdownCard.test.mjs` and `pass3BrowserDriversInCi.test.mjs` | 35 of 35 |
+| `countdownInItsBoxJourneys.mjs`, CI's font | exit 0, 25 ok |
+| The same, Inter | exit 0, 25 ok |
+| Fault: the shared grid cell taken away | browser check red (20 ok, 5 fail); fast test red (1 fail) |
+
+**TAKE when a full suite is clean.** The lane ran 920 game and CI-list tests, not the whole suite.
+
+On LC-DEMO-02 the lane adds, as its word: the student's own screen does not use the new sizing (only the class
+screen and the teacher's round panel do), and the nine remaining patches stack on landing files 1 and 2 with ledger
+0 and 1,284 of 1,284 tests. I have not rebuilt that stack.
+
+**Not checked:** the new CI step in CI; first-load bytes again (no product file changed from the cut I measured);
+a full suite.
 
 ### #963, the two tests-only patches on main `716113f5d045` (forty-sixth and forty-seventh rounds)
 
