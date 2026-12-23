@@ -404,4 +404,4 @@ The four patches carry the same two files, so take N and B from the same cut.
 
 - **Main's own copy on the patched app exits 1:** its journey R1 finds no card, at both sizes. R2, which does not use the heading, passes.
 - **As strict:** the same five cards and the same checks inside each. The heading is now held one word further. Audit three read the cut before this one: "as strict as main's". Lines 146 and 147 have new words since.
-- **Not run yet:** the changed check on the patched app. It is next in the queue.
+- **The changed check on the patched app exits 0,** in CI's fonts, with the rest of its job: tree `788dbc85242e` on main `c9734b4b6bbe`, 14:22 UTC.
