@@ -2,6 +2,13 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-23, 19:42 UTC: `main` alone starts whole on `5083a3cd6aac`
+
+- **All 85 browser jobs now run on `5083a3cd6aac`,** two at a time, and stay there if `main` moves again. By a search of each job's drivers, helpers and pages, 77 of the 85 name the step solver, multi-relation algebra, linear intercepts, a radical or a worked example, so splitting the list was not worth it.
+- **On `716113f5d045` 11 of 85 jobs finished, all passed**, 9 of the accessibility ones and 2 others. Two more accessibility jobs were cut off by a mistake of mine: I paused the runner so that no new job would start, and the system ended it. Neither had shown a red. They run again with the rest.
+- **What `5083a3cd6aac` changes in the build** against `7ce89961f5ce`, name and time held still: 14 files, 1 of them new, all in the teacher's screens and `App`. First load by content: sign-in +24 bytes, student Home +653, teacher Home +970.
+- **My two patches apply** on it, same sha256: trees `6bd5a373c28e`, and with the notice `cdfa6df8b503`. They touch none of its files. The ledger and their own 15 tests pass; nothing else was run on them there.
+
 ## 2026-12-23, 19:19 UTC: `main` is `7ce89961f5ce`; what its build changes
 
 Built against `716113f5d045`, name and time held still, 784 files each; one main built twice differs in nothing.
