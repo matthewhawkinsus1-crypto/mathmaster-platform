@@ -1,6 +1,6 @@
-From 0121a5f7ec071bf73da4830de05aad34683fdbbd Mon Sep 17 00:00:00 2001
+From 02fbe5283371734df56755140f2323a240018101 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 23:42:25 +0000
+Date: Wed, 23 Dec 2026 00:43:26 +0000
 Subject: [PATCH] Student view slice 4: with the switch on, Home loads on
  demand, and the first draw holds the frame and Home
 
@@ -19,21 +19,21 @@ Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
  .../nextView/studentViewPreference.js.json    |   3 +
  scripts/lib/studentHomeOnDemand.mjs           |  23 +++
  src/App.jsx                                   |  11 +-
- src/app/lazyScreens.js                        |  19 ++-
+ src/app/lazyScreens.js                        |  19 +-
  src/app/student/next/StudentFrameChrome.js    |   5 +-
  src/app/student/next/studentFrameSlot.js      |  23 ++-
  src/app/student/next/studentHomeOnDemand.js   |   5 +
- src/app/student/next/studentNextScreen.js     |  62 ++++++-
+ src/app/student/next/studentNextScreen.js     |  62 +++++-
  .../student/StudentDashboardView.jsx          |   4 -
- .../student/nextView/studentViewPreference.js |  11 ++
- tests/browser/newStudentViewScreens.mjs       |  48 +++++-
+ .../student/nextView/studentViewPreference.js |  11 +
+ tests/browser/newStudentViewScreens.mjs       |  48 ++++-
  .../newStudentView.vite.config.mjs            |   3 +
  tests/platform/newStudentViewFold.test.mjs    |  37 ++--
- tests/platform/studentHomeOnDemand.test.mjs   | 146 ++++++++++++++++
+ tests/platform/studentHomeOnDemand.test.mjs   | 193 ++++++++++++++++++
  tests/platform/studentNextHome.test.mjs       |  17 ++
- tests/platform/studentNextTimeToHome.test.mjs | 161 ++++++++++++++++++
+ tests/platform/studentNextTimeToHome.test.mjs | 161 +++++++++++++++
  vite.config.js                                |   3 +
- 25 files changed, 566 insertions(+), 58 deletions(-)
+ 25 files changed, 613 insertions(+), 58 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/app/student/next/studentHomeOnDemand.js.json
  delete mode 100644 docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/student/nextView/studentViewPreference.js.json
@@ -660,10 +660,10 @@ index b66749aca..1d91e7b21 100644
  });
 diff --git a/tests/platform/studentHomeOnDemand.test.mjs b/tests/platform/studentHomeOnDemand.test.mjs
 new file mode 100644
-index 000000000..905742cad
+index 000000000..ba9b0d0f6
 --- /dev/null
 +++ b/tests/platform/studentHomeOnDemand.test.mjs
-@@ -0,0 +1,146 @@
+@@ -0,0 +1,193 @@
 +// TODAY'S HOME AND THE FIRST LOAD (the student view build, after slice 4).
 +//
 +// With NEW_STUDENT_VIEW off, App.jsx draws today's Home from the first load,
@@ -729,6 +729,8 @@ index 000000000..905742cad
 +const saved = new Map();
 +const localStorage = { getItem: (key) => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, String(value)), removeItem: (key) => saved.delete(key) };
 +const asked = [];
++// Files that cannot be fetched, by name.
++const missing = new Set();
 +let server;
 +let restoreDom;
 +let React;
@@ -741,8 +743,9 @@ index 000000000..905742cad
 +      // The two Homes, as names: what matters here is which one is asked for.
 +      name: 'two-homes', enforce: 'pre',
 +      load: (id) => {
-+        const [, name] = /\/(StudentDashboardView|StudentNextHome)\.jsx$/.exec(id) || [];
-+        return name ? `import { createElement } from 'react'; globalThis.__homesAskedFor.push('${name}'); export default (props) => createElement('p', null, '${name} ' + props.dashboard + (props.recommended?.pacing || ''));` : null;
++        const [, name] = /\/(StudentDashboardView|StudentNextHome|StudentAssignmentsCenter|StudentFrameChrome)\.jsx?$/.exec(id) || [];
++        if (missing.has(name)) return `throw new TypeError('Failed to fetch dynamically imported module: ${name}');`;
++        return /Home|Dashboard/.test(name) ? `import { createElement } from 'react'; globalThis.__homesAskedFor.push('${name}'); export default (props) => createElement('p', null, '${name} ' + props.dashboard + (props.recommended?.pacing || ''));` : null;
 +      },
 +    }],
 +  });
@@ -792,6 +795,50 @@ index 000000000..905742cad
 +  }
 +  delete localStorage.length;
 +  delete localStorage.key;
++});
++
++test('a frame whose file cannot be fetched still signs the student in, at once', async () => {
++  server.moduleGraph.invalidateAll();
++  asked.length = 0;
++  missing.add('StudentFrameChrome');
++  saved.set(newStudentViewStorageKey('frame-lost'), 'on');
++  try {
++    const { default: Home } = await server.ssrLoadModule('/src/app/student/next/studentHomeOnDemand.js');
++    const { loadStudentFrame } = await server.ssrLoadModule('/src/app/student/next/studentFrameSlot.js');
++    await assert.rejects(loadStudentFrame(), /Failed to fetch/, 'the file really is missing');
++    const started = performance.now();
++    // App awaits this inside sign-in: a rejection here would stop it.
++    await assert.doesNotReject(Home.prefetchFor('frame-lost'));
++    assert.ok(performance.now() - started < 3000, 'and does not sit out the four seconds');
++    assert.deepEqual(asked, ['StudentNextHome']);
++  } finally { missing.clear(); server.moduleGraph.invalidateAll(); }
++});
++
++test('a Home that could not load does not offer the way to Home; another screen does', async () => {
++  for (const [file, studentId, screenOf, offered] of [
++    ['StudentDashboardView', 'lost-today', (center) => center.home, false],
++    ['StudentNextHome', 'lost-new', (center) => center.home, false],
++    ['StudentAssignmentsCenter', 'lost-today', (center) => center, true],
++  ]) {
++    server.moduleGraph.invalidateAll();
++    missing.add(file);
++    if (studentId === 'lost-new') { saved.set(newStudentViewStorageKey(studentId), 'on'); document.documentElement.dataset.studentView = 'new'; } else delete document.documentElement.dataset.studentView;
++    const { StudentAssignmentsCenter } = await server.ssrLoadModule('/src/app/lazyScreens.js');
++    const container = document.createElement('div');
++    document.body.appendChild(container);
++    const reactRoot = createRoot(container, { onCaughtError: () => {} });
++    try {
++      await React.act(async () => { reactRoot.render(React.createElement(screenOf(StudentAssignmentsCenter), { onNavigate: () => {}, next: { student: { id: studentId } } })); });
++      await settle();
++      assert.match(container.textContent, /could not load/i, file);
++      assert.equal(/Back to Home/.test(container.textContent), offered, file);
++    } finally {
++      await React.act(async () => { reactRoot.unmount(); });
++      missing.clear();
++    }
++  }
++  server.moduleGraph.invalidateAll();
++  delete document.documentElement.dataset.studentView;
 +});
 +
 +test('a new view whose frame never arrives still gets today\'s Home, fetched then', async () => {
