@@ -5,11 +5,11 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 | Patch | Verdict |
 | --- | --- |
 | REPORT-SAVED-PATH-SETTINGS, third cut `863832375560…` | **TAKE WITH CHANGES** (one test, tried). The tool itself is right |
-| The same patch, second cut `284027e227e1…` | CONFIRMED; replaced by the third cut |
+| The same patch, second cut `284027e227e1…` | **Not to be used.** An in-between cut; replaced by the third |
 | PATH-A-SKILL-READS-WHOLE `7c7bd8aebab0…` | **TAKE**, on the integrator's word and the owner's yes |
 | PATH-B-EXAM-INDEX `fd87beebdfc9…`, only after PATH-A | **TAKE**, on the integrator's word and the owner's yes (it opens exam practice) |
 | EXAM-PRACTICE-COMES-LATER `4735afb9e206…` | **TAKE**, once the owner says yes to the sentence |
-| The same patch, first cut `b8afdd3c003b…` | TAKE WITH CHANGES (one file and its test); replaced by the re-cut |
+| The same patch, first cut `b8afdd3c003b…` | **Not to be used.** TAKE WITH CHANGES; replaced by the third |
 | WHOLE-BANK-CHECKER, newest cut `d3d76b7b7b8c…` | **CONFIRMED: TAKE** |
 | LEDGER-REPAIR-PAIR-TOGETHER `38e5595f2b3b…` | **TAKE**, only in one pull request with its two partners |
 | COMBINED-NINETEEN `3a0e226db4b7…` and ONE-SUBMIT `1437731fcc47…` | **Void.** CI's Stage 4 certification job is red on them; re-cuts are coming |
@@ -134,7 +134,9 @@ index 7faebc384..e6fc2e9ae 100644
 
 **Run on this tree:** ledger 0; 50 platform tests of the report, the operator tools and the ledger, 0 fail; the real command in the emulator, every document unchanged; `tests/tools` and the 16 plain checks, all 0. Once this change is in, I will read the new cut only as a difference from this one.
 
-## REPORT-SAVED-PATH-SETTINGS, the re-cut: CONFIRMED, TAKE
+## REPORT-SAVED-PATH-SETTINGS, the second cut: not to be used, replaced by the third
+
+This was confirmed before the third cut came. Kept as the record of what I read.
 
 **Covers:** `claude/lane-whole-bank-checker`, `slice-patches/REPORT-SAVED-PATH-SETTINGS.patch`, sha256 `284027e227e18b107d5bedf68adccc9645368ee9b7b3a6013507b0800d1e8d26`. My tree on `474dd9eef5ed` is `12f2afa8c5d5`, the lane's. On `0d0883f236ff`, newest, it is `d61bcd29b582`; everything below ran there.
 
