@@ -2,12 +2,12 @@
 
 ## #901 on main `0d0883f23` (after #943, #902, #942, #944)
 
-#901's head `8de344754a92` conflicts with this main in five files, none of them app code. Take main's copy of each and put `on-main-0d0883f23/901-conflicts.diff` (`274aadcbbe2e`) on top:
+#901's head `8de344754a92` conflicts with this main in five files, none of them app code. Take main's copy of each and put `on-main-0d0883f23/901-conflicts.diff` (`41f32db9723d`) on top:
 
-- `.github/workflows/student-teacher-journeys.yml`: both new steps are kept, main's first.
+- `.github/workflows/student-teacher-journeys.yml`: both new steps are kept, #901's first.
 - Four ledger lists (`App.jsx`, `TeacherWorkspace.jsx`, `workspaceAssignmentActions.js`, `LessonPreflightModal.jsx`): every record from both sides, sorted by key.
 
-Tree `7f0b3854c90004f0b3378efa8cbe876c9facaf33`. Ledger exit 0, lint 0, build 0; 4,178 related tests pass, 0 fail; `colleagueClassJourneys`, `setupGuardJourneys` and `proctorSubmitJourneys` exit 0. The full suite was not run on it. For audit nine to read.
+Tree `0c5738755ddc459f5b9d96d2214cba3f4e3a3d1c`, the same as audit nine's. (The checks here ran on `7f0b3854c900`, which differs only in the order of those two steps.) Ledger exit 0, lint 0, build 0; 4,178 related tests pass, 0 fail; `colleagueClassJourneys`, `setupGuardJourneys` and `proctorSubmitJourneys` exit 0. The full suite was not run on it. For audit nine to read.
 
 **Read this join with care:** #901 and #944 both change the save of an assignment's setup (`workspaceAssignmentActions.js`), and git joined them by itself. The check for student work comes first, then the save; a save the server refuses stops there, with #901's message in a notice. #944 says its own refusals inside the open review instead. Nothing is reported as saved when it was not.
 

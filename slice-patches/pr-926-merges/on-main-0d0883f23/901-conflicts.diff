@@ -1,17 +1,17 @@
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index f2f207e3b..324944b90 100644
+index f2f207e3b..832261811 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
-@@ -1185,6 +1185,11 @@ jobs:
+@@ -1180,6 +1180,11 @@ jobs:
          env:
            PLAYWRIGHT_MODULE: playwright
-         run: node tests/browser/teacherWorkflow/proctorSubmitJourneys.mjs
+         run: node tests/browser/teacherWorkflow/studentNameJourneys.mjs
 +      - name: A colleague's class is not on a teacher's screens
 +        if: ${{ !cancelled() }}
 +        env:
 +          PLAYWRIGHT_MODULE: playwright
 +        run: node tests/browser/teacherWorkflow/colleagueClassJourneys.mjs
-       - name: A draft-save notice survives a reload
+       - name: The proctor monitor asks before it submits a student's test
          if: ${{ !cancelled() }}
          env:
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
