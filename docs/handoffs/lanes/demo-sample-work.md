@@ -2,6 +2,12 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 23 December 2026, 15:35 UTC: base change. `main` is `dc8f618d28a3`, the preview is `68fc34b56`
+
+- **The preview's `68fc34b566df` adds only two files under `slice-patches/`.** All nineteen apply there as they are, same sha256, ending at `c7d827a7d656e5d4ab47fc87b4a5936aeb716066`. The full suite, on `4ec66e77fb74` (`ed15adbac2ef`), finishes where it is.
+- **`main` `dc8f618d28a3` changed answer checking,** and the demo school stops if the server marks an answer otherwise than the plan says. With `main`'s 61 files laid on the nineteen: the eleven demo test files all pass, 67 tests, so no mark in the school changes. One file clashes, a ledger record, `LiveChallengeStudent.jsx.json`; it is the preview's and `main`'s, no patch here touches it.
+- No patch here touches a file `main` changed. Not run on `main`'s new files: a browser, the full suite, the ledger check.
+
 ## 23 December 2026, 15:05 UTC: `DEMO-ONE-PLACE`, the nineteenth, the audit's change to the practice tests
 
 The audit's `CHANGE-8-ONE-PLACE.patch`, byte for byte: sha256 `963eedc7f70dfbd387f5258fee27c43d37355362ba79ab09443c32df6abb983f`, last, after `DEMO-PRACTICE-TESTS`. Tree on the preview's `ed15adbac2ef`: `4ec66e77fb745b0303448b072a967f2342a03d1c`, as the audit has it. **`DEMO-PRACTICE-TESTS` is not to be landed without it.**
