@@ -4,7 +4,7 @@ You may cite a row instead of proving it again, **if your failure is exactly the
 
 ## Main alone, by commit
 
-**`5083a3cd6aac` (the base now, 23 December, 19:27 UTC): no result yet.** CI's run is `51418936180`. Do not cite it until this line says it finished. All 85 browser jobs are being run on it here, in CI's fonts, two at a time.
+**`5083a3cd6aac` (the base now, 23 December, 19:27 UTC): NOT GREEN, one red job so far.** CI's run is `51418936180`. Red there: `Universal Work View Stage 4 Certification / certify (android-landscape)`, one finding of 26 tools (`dataModelingLab`: the state changed when the screen was turned). Whether it is chance is not known. Do not cite this run. All 85 browser jobs are being run on it here, in CI's fonts, two at a time.
 
 **`7ce89961f5ce` (19:13 UTC): no result, and there will be none.** Its CI run `51415983967` was cancelled when `main` moved on.
 

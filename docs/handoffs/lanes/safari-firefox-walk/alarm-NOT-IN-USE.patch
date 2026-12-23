@@ -1,24 +1,27 @@
-NOT IN USE. A change to the shared rig's REACHED alarm, waiting for its audit and the lead's word. Do not apply it. Base: this branch at 42bda4958. Proof: bash alarm.sh
+NOT IN USE. A change to the shared rig's REACHED alarm, waiting for its audit and the lead's word. Do not apply it. Base: the rig at 4521b7338 on this branch. Proof: bash alarm.sh
 
 diff --git a/docs/handoffs/lanes/safari-firefox-walk/rig/alarm.mjs b/docs/handoffs/lanes/safari-firefox-walk/rig/alarm.mjs
 new file mode 100644
-index 000000000..bc283a577
+index 000000000..74df19ad9
 --- /dev/null
 +++ b/docs/handoffs/lanes/safari-firefox-walk/rig/alarm.mjs
-@@ -0,0 +1,23 @@
+@@ -0,0 +1,34 @@
 +// THE ALARM, TRIED: real answers must ring, stand-ins must not. bash alarm.sh runs it in a sealed network of its own.
 +import fs from 'node:fs'; import http from 'node:http';
 +const { chromium } = await import('./engine.mjs');
 +const LOG = process.env.REQUEST_LOG; const rows = () => { try { return fs.readFileSync(LOG,'utf8').trim().split('\n').filter(Boolean).map(JSON.parse); } catch { return []; } };
 +let hits = 0; const real = http.createServer((q, s) => { hits++; s.setHeader('access-control-allow-origin','*'); s.end('real'); }); await new Promise(r => real.listen(5999,'10.99.0.1',r));
 +const local = http.createServer((q, s) => { if (q.url==='/out') { s.writeHead(302,{location:'http://10.99.0.1:5999/redirected'}); s.end(); } else { s.setHeader('content-type','text/html'); s.end('<p>x'); } }); await new Promise(r => local.listen(5410,'127.0.0.1',r));
-+const R='http://10.99.0.1:5999'; const b = await chromium.launch({args:['--no-sandbox']});
++let bad = 0; let early = null; const R='http://10.99.0.1:5999'; const b = await chromium.launch({args:['--no-sandbox']});
 +const run = async (name, want, wantHits, setup, act) => {
 +  const c = await b.newContext(); const p = await c.newPage(); await p.goto('http://127.0.0.1:5410/'); await setup?.(p,c); const n = rows().length; hits=0; process.exitCode=0;
-+  await act(p,c).catch(()=>{}); await p.waitForTimeout(300); const got = rows().slice(n); const k = { alarm: got.filter(r=>r.REACHED).length>0, blocked: got.filter(r=>r.blocked).length, standIn: got.filter(r=>r.standIn).length };
++  await act(p,c).catch(()=>{}); await p.waitForTimeout(300); const got = rows().slice(n, early ?? undefined); early = null; const k = { alarm: got.filter(r=>r.REACHED).length>0, blocked: got.filter(r=>r.blocked).length, standIn: got.filter(r=>r.standIn).length };
 +  const ok = k.alarm===want && (process.exitCode===9)===want && (hits>0)===wantHits; console.log(ok?'ok  ':'FAIL', name, JSON.stringify({...k,hits,exit:process.exitCode})); if(!ok) bad++; await c.close(); };
-+let bad=0; const get = (u) => (p) => p.evaluate((x)=>fetch(x).then(r=>r.text()),u);
++ const get = (u) => (p) => p.evaluate((x)=>fetch(x).then(r=>r.text()),u);
 +const fake = { status:200, headers:{'access-control-allow-origin':'*'}, body:'fake' };
++// First of all, before the rig has seen any request: the driver's own stand-in answers the very first one.
++{ const c = await b.newContext(); const p = await c.newPage(); await p.route(R+'/**', r=>r.fulfill({status:200,contentType:'text/html',body:'<p>fake'})); const n = rows().length; process.exitCode = 0; await p.goto(R+'/first'); await p.waitForTimeout(300);
++  const got = rows().slice(n); const ok = !got.some(r=>r.REACHED) && got.filter(r=>r.standIn).length===1; console.log(ok?'ok  ':'FAIL','the very first request is a stand-in: no alarm', JSON.stringify(got.map(r=>Object.keys(r)[1]))); if(!ok) bad++; await c.close(); }
 +await run('nothing set: blocked, logged, no alarm', false,false, null, get(R+'/a'));
 +await run('page stand-in: no alarm', false,false, p=>p.route(R+'/**',r=>r.fulfill(fake)), get(R+'/a'));
 +await run('context stand-in: no alarm', false,false, (p,c)=>c.route(R+'/**',r=>r.fulfill(fake)), get(R+'/a'));
@@ -28,6 +31,14 @@ index 000000000..bc283a577
 +await run('REAL: fetched by the driver, then handed on: alarm', true,true, p=>p.route(R+'/**',async r=>r.fulfill({response:await r.fetch()})), get(R+'/a'));
 +await run('REAL: a stand-in that redirects to a server: alarm', true,true, p=>p.route('https://control.example/**',r=>r.fulfill({status:302,headers:{location:R+'/r'}})), p=>p.goto('https://control.example/x'));
 +await run('REAL: a local address that redirects out: alarm', true,true, null, p=>p.goto('http://127.0.0.1:5410/out'));
++await run('REAL: fetched by the driver, only its body handed on: alarm', true,true, p=>p.route(R+'/**',async r=>{ const got = await r.fetch(); await r.fulfill({...fake, body: await got.text()}); }), get(R+'/a'));
++await run('REAL: page.request, its body handed on: alarm', true,true, p=>p.route('https://control.example/**',async r=>{ const got = await p.request.get(R+'/other'); await r.fulfill({...fake, body: await got.text()}); }), get('https://control.example/a'));
++await run('REAL: a program asks through page.request, nothing handed on: alarm', true,true, null, p=>p.request.get(R+'/alone'));
++await run('a local page.request: no alarm', false,false, null, p=>p.request.get('http://127.0.0.1:5410/'));
++// The driver ends the moment the answer comes: only what the alarm had said BY THEN counts. Five times each.
++const onAnswer = (address) => async (p) => { const heard = new Promise((done) => p.on('response', (s) => { if (s.url().startsWith(R)) { early = rows().length; done(); } })); await get(address)(p); await heard; };
++for (let i = 0; i < 5; i += 1) await run(`REAL: let on, then a late stand-in, heard at once (${i + 1}): alarm`, true,true, p=>p.route(R+'/**',async r=>{ const on = r.continue(); r.fulfill(fake).catch(()=>{}); await on; }), onAnswer(R+'/a'));
++for (let i = 0; i < 5; i += 1) await run(`REAL: a stand-in that fails, then let on, heard at once (${i + 1}): alarm`, true,true, p=>p.route(R+'/**',async r=>{ try { await r.fulfill({ path: '/no/such/file' }); } catch { await r.continue(); } }), onAnswer(R+'/a'));
 +await b.close(); console.log(bad?bad+' FAILED':'all as wanted'); process.exit(bad?1:0);
 diff --git a/docs/handoffs/lanes/safari-firefox-walk/rig/alarm.sh b/docs/handoffs/lanes/safari-firefox-walk/rig/alarm.sh
 new file mode 100644
@@ -47,21 +58,26 @@ index 000000000..0f0157ab9
 +try 3 "process.exit(3)" 'no alarm, failed: its own number is kept'
 +rm -rf "$RIG_WORK"; [ $bad = 0 ] && echo 'the alarm is proved' || echo 'THE ALARM IS NOT PROVED'; exit $bad
 diff --git a/docs/handoffs/lanes/safari-firefox-walk/rig/block.mjs b/docs/handoffs/lanes/safari-firefox-walk/rig/block.mjs
-index b160ef38a..68889b5ad 100644
+index b160ef38a..867dfbfe5 100644
 --- a/docs/handoffs/lanes/safari-firefox-walk/rig/block.mjs
 +++ b/docs/handoffs/lanes/safari-firefox-walk/rig/block.mjs
-@@ -1,13 +1,27 @@
+@@ -1,13 +1,36 @@
  // Every request a page makes goes through here: local ones pass, all others are aborted and logged.
  import fs from 'node:fs';
  const LOCAL = /^(https?|wss?):\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)|^(data|blob|about):/;
 +// A driver may answer an outside address itself (route.fulfill): that answer never left this machine. Such a request is marked
 +// at the moment the driver answers it, and only that one request. An answer the driver FETCHED first (fulfill({ response })) is
 +// not marked, nor is anything a stand-in redirects to: those came from a server. No mark means the alarm.
-+const standIns = new WeakSet(); let watching = false;
++const standIns = new WeakSet(); let watching = false; let asking = false; let primed = false; let ring = () => {};
++// A stand-in that fails, or comes after the driver let the request go, takes its mark off again: the answer is then a server's.
 +const watch = (route) => {
 +  if (watching) return; watching = true; const kind = Object.getPrototypeOf(route); const fulfill = kind.fulfill;
-+  kind.fulfill = function (options = {}) { if (!options.response) standIns.add(this.request()); return fulfill.call(this, options); };
++  kind.fulfill = async function (options = {}) { const q = this.request(); if (!options.response) standIns.add(q); try { return await fulfill.call(this, options); } catch (error) { standIns.delete(q); throw error; } };
++  answered(kind, (route, [options]) => options?.url || route.request().url());
 +};
++// What the driver itself fetches from outside (route.fetch, page.request) is a real answer, whatever is then handed to the page.
++const answered = (kind, asked) => { const fetch = kind.fetch; kind.fetch = async function (...given) { const res = await fetch.apply(this, given); const out = [asked(this, given), res.url()].find((u) => /^https?:/.test(u) && !LOCAL.test(u)); if (out) ring({ url: () => out, status: () => res.status() }); return res; }; };
++const listen = (request) => { if (asking) return; asking = true; answered(Object.getPrototypeOf(request), (_, [to]) => (typeof to === 'string' ? to : to.url())); };
  export const guard = async (context, log) => {
    const note = (row) => fs.appendFileSync(log, `${JSON.stringify({ at: new Date().toISOString(), ...row })}\n`);
    // A new window's first request and a service worker's have no frame to name: asking for one throws.
@@ -72,6 +88,10 @@ index b160ef38a..68889b5ad 100644
    // A response from anywhere else would mean the block failed.
 -  context.on('response', (res) => { if (!LOCAL.test(res.url())) { note({ REACHED: res.url(), status: res.status() }); console.log('!!! REACHED', res.url()); process.exitCode = 9; } });
 +  const alarm = (res) => { note({ REACHED: res.url(), status: res.status() }); console.log('!!! REACHED', res.url()); process.exitCode = 9; };
++  ring = alarm; listen(context.request);
++  // Seen once before any driver can answer: a throwaway context asks a local port where nobody listens. If that fails, a stand-in rings.
++  const browser = context.browser();
++  if (!primed && browser) { primed = true; try { const c = await browser.newContext(); const p = await c.newPage(); await p.goto('http://127.0.0.1:65535/').catch(() => {}); await c.close(); } catch { /* not primed */ } }
 +  context.on('response', async (res) => {
 +    if (LOCAL.test(res.url())) return;
 +    if (!standIns.has(res.request())) { alarm(res); return; } // at once: a driver may end the moment it is done
