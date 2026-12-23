@@ -134,10 +134,10 @@ index 271fd4603714bde1ee8d468b5c0071a84b7d72c7..ae6948703de158873ab25b9d2aa3ed4f
        fontSize: '11px',
        fontWeight: '800',
 diff --git a/tests/platform/worksheetPagesAsRead.test.mjs b/tests/platform/worksheetPagesAsRead.test.mjs
-index cad64a7d1150e17b83ecce86da7dee42188a3fa3..9b1d13e182682b082226a2be070bca1ba5cc30b0 100644
+index cad64a7d1150e17b83ecce86da7dee42188a3fa3..3722dee2d74491da3e7d50ca7a1f88a64e25a6ad 100644
 --- a/tests/platform/worksheetPagesAsRead.test.mjs
 +++ b/tests/platform/worksheetPagesAsRead.test.mjs
-@@ -218,3 +218,28 @@ test('no empty working box is printed under an answer, and the student keeps the
+@@ -218,3 +218,47 @@ test('no empty working box is printed under an answer, and the student keeps the
    }
    assert.ok(boxes.student > questions.length / 2, `${boxes.student} boxes on the student's sheet`);
  });
@@ -165,4 +165,23 @@ index cad64a7d1150e17b83ecce86da7dee42188a3fa3..9b1d13e182682b082226a2be070bca1b
 +  const visuals = model.sections.flatMap(({ questions }) => questions).flatMap((question) => question.visuals ?? []);
 +  assert.ok(visuals.length > 200, `${visuals.length} pictures`);
 +  assert.deepEqual(visuals.filter(({ kind, showAnswer }) => kind === 'blankGraph' || (kind === 'numberLine' && !showAnswer)), []);
++});
++
++test('a teacher\'s copy keeps the plane its question has, or has the finished graph on it', async () => {
++  const questions = everyQuestion.map(({ question }) => question);
++  const pictures = (model) => model.sections.flatMap((section) => section.questions).map(({ visuals = [] }) => visuals);
++  const isPlane = ({ kind }) => kind === 'blankGraph';
++  const student = pictures(await modelOf(questions));
++  const copy = pictures(await modelOf(questions, PRINT_OUTPUT_MODES.TEACHER));
++  assert.ok(student.filter((visuals) => visuals.some(isPlane)).length > 100);
++  student.forEach((visuals, index) => {
++    if (visuals.some(isPlane)) assert.ok(copy[index].some((visual) => isPlane(visual) || visual.label === 'Solved graph'), everyQuestion[index].where);
++  });
++});
++
++test('a heading over a graph stays where it says more than "Graph"', async () => {
++  const model = await modelOf([]);
++  const over = async (label) => (await print({ ...model, sections: [{ label: 'Practice', questions: [{ number: 1, type: 'graphing2', prompt: 'Read it.', visuals: [{ kind: 'graph', label, graph: { functions: [], xMin: -5, xMax: 5, yMin: -5, yMax: 5 } }] }] }] })).map(words).join('');
++  assert.match(await over('Solved graph'), /Solved graph/);
++  assert.doesNotMatch(await over('Graph'), /Graph/);
 +});
