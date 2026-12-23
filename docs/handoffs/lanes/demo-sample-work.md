@@ -2,6 +2,46 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 23 December 2026, 12:20 UTC: SIXTEEN, on the preview's head `58fc4d254`
+
+**Use this table.** Head `58fc4d2547b62203fd741772b99082a004cbbe2c`: the goal lane's given-week corrections are on it now, for trying. Take all sixteen together, in this order.
+
+| Patch (`slice-patches/`) | sha256 | Tree after, on `58fc4d254` |
+| --- | --- | --- |
+| `DEMO-TRUE-SCREENS-2` | `fad337501ef821d219dc48224fbcb8815bd495b17f84e00aaa89ee49beb97d77` | `af92451b7df37a1f34a2a18749d5ed0c04b9cae7` |
+| `DEMO-WORK` | `d3ad1cbdef0c474c03fbd868e1e2d23e81455ae9b51c74049d6cbda7659355f8` | `0d092dd4b5212a050d1585db396a2922c0e96535` |
+| `DEMO-GOALS` | `da5f1bc7cb5797db7df928680f5806f4baa5d037267df5272b717a444e454b8a` | `dffd1d1eb1fdd9ef0172d10ae15b12d532c4fce7` |
+| `DEMO-CLASSROOM` | `052b5a1bee4bec22fc07659c72cd38b271c8d21d89ae2cc2d44dff3cbce8859a` | `d1a70857893b3eea7a654a2aafc457703ffcb3ee` |
+| `DEMO-FULL-CLASS` | `d959bfb9f6b037341ffa0a6dcbf985722707b3d9d6e8a468f2f0a40f33dfba10` | `47c330174070b0e210a0944d0cd6c8c426e00118` |
+| `HELD-DEMO-WORDS-ON-58fc4d254` | `dd0e6835e80260457045d0b549f9db67342637187525ee6d2cb548f71a12d9a4` | `efb7718da3d7bf202671007ea56baddb0b3ff095` |
+| `HELD-DEMO-CI-LIST` | `c631f302f942f69bcfab2a742de4a5dd7e14f5f272fab7ebb2a3f5b9d72caad3` | `9128c5ac6967afe20414ac4d6aa7f1065877cc89` |
+| `HELD-DEMO-RESULTS` | `87cb3c6c06996618afc48bfeded30bc4b6b689c4d507095c78fe4f7a7ec51fb4` | `4471d11778d5d8f8e0d8efdeb45821b30dd3ad4b` |
+| `HELD-DEMO-LAST-TWO` | `b1c80469451d13c7cf997277d2fb7603de09f94181da950fecd8b8a9b51699c2` | `a9a1778bf5d7cb3c521498a4f009ac998ed7a342` |
+| `DEMO-KEEP-ON-RELOAD` | `3d585217b815671e3770ea3ef0477f2855303b5f71b2db8a2711ab59c3110813` | `382fee9ea2b0396b6ee0087ce310c5bda615b1cd` |
+| `DEMO-TWO-CHECKS` | `284f5044b04076a39b4220ee55278449cb3536088d2ce9abe0e175b1c3ce2d95` | `e44c592f19d64ce93fa4b919b65d6534547de39e` |
+| `DEMO-PATH` | `f944660402862dd923f8e0897f1453d5232d4d1047be729bbc34efbe82f73003` | `d2044e9787948307707cef0f3d5429a1392e355e` |
+| `DEMO-COUNT-STUDENTS` | `db9029354be789f731cfcfe10778869cacbfb5aa5c9148a8c66ce9e7b6bf3769` | `a8c5760ea67edd0ff7068210d6cdfb5e063e0034` |
+| `DEMO-TWO-TARDIES` | `208c7c8cdbf6ae780a3670581d5bbbe0c94aade0fb5bd2021eb9e94d52bfc155` | `e1459e2e17cc94c0c8db3cea9220d406e276ec46` |
+| `DEMO-REAL-MIX` | `da4b916796e7884eb7db592a1ccc9a55f293abd48e5f053233b7ed409150e8f4` | `0655eaf45b6aa695287b0bec6805d09547fff9c3` |
+| `DEMO-GIVEN-WEEK` | `31de0ac81489f3e9d75b10b8a12651ea8c036c4454f7a5c8ae678fbf380edc0c` | `4655ff5645ef78a8195fa7ddda9b0a385e77a7e6` |
+
+- **New: `DEMO-GIVEN-WEEK`,** and the set needs it on this head. The preview now writes a week by hand for Quinn Tran, three sessions given and two done, and its README says "2 of 3". The patch keeps the week as given and has the server's own functions do those two sessions, so no session in the school is written by hand. **Without it 4 tests of `demoSchoolPath.test.mjs` are red.**
+- **Edited check, named:** `demoEveryScreen.mjs`, the `WAITING` list. Old: a student's My Math Path tab may be empty. New: it must show "1 to 4 of 4 sessions complete". Stricter. It went because the product fault is mended on this head.
+- **`HELD-DEMO-WORDS-ON-58fc4d254`:** cut again beside a new line of the start page, which is kept. Its own added and removed lines are the same as in `HELD-DEMO-WORDS`.
+- The other fourteen have the same bytes as the audit read.
+
+| Ran | On | Result |
+| --- | --- | --- |
+| Full platform suite | the fifteen on `6816b351a` (which holds `main` `c9734b4b6bbe`), tree `c57a795bc1d2` | exit 0: 22,563 tests, 22,561 pass, 0 fail, 2 skipped |
+| `tests/tools`, CI's plain checks | the same | exit 0, each, but `audit:theme-colors` |
+| `demoEveryScreen.mjs`, 1366 by 768, and the preview's own driver, with its "2 of 3" for Quinn on both pages | the sixteen on `58fc4d254` | exit 0, both |
+| The ten demo test files | the same | all pass |
+| `tests/tools` (2,031), CI's plain checks, `switchLedger.test.mjs` (14), `algebra2RichReviewTools.test.mjs` (7, the one platform test that names `functionOperationsMath`) | the sixteen, with the four files of `main` `5e709c6d28ac` laid on: tree `35147643f01762cea1f64a3e36e302ac3e1bea26` | exit 0, each, but `audit:theme-colors` |
+
+`audit:theme-colors` is red on `58fc4d254` by itself. **Base change:** `main` moved to `5e709c6d28ac`; the preview does not hold it yet. No patch here touches its four files.
+
+**Next, cut and not delivered: `DEMO-PRACTICE-TESTS`,** sha256 `e9f5af100c5ebc3596d9f5dcc44dad7815e95f2be6f16f4df5deaabc0070a212`, from `4655ff5645ef` to `45eec0e36bce76fd663c82ce6cd15824626bfe16`. The full suite is running on all seventeen.
+
 ## 23 December 2026, 11:15 UTC: the final FIFTEEN, on the preview's new head
 
 **Use this table.** The preview moved to `115ca35d26012fdd6fdef930eb950561e98a0aab`, tree `baffcf2b42c71847385b0b94ca86f241e6da54b7`, and now holds `main` `2e9ff54b9927`. Take all fifteen together, in this order.
