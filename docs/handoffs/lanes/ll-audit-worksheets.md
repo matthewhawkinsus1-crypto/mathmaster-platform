@@ -26,7 +26,7 @@ Rebuilt on 4E, in the README's order. Every sha256 and tree matches it. **Verdic
 
 - **Full suite on 1 to 13 with P and PT** (tree `be98ef0e1b7b`): 24,273 tests, 24,270 pass, 0 fail, 3 skipped; four shards at exit 0. Lint exit 0. No separate full suite on the trees between.
 - Four more faults planted in what is new in R4 (9's rounding, 7's arrowheads, 13's lines): all red.
-- **Real PDFs of this cut:** four questions, looked at. The other pages were laid out by the product's own code, not drawn to a file. The full set of 171 real PDFs was made on the first cut's patch 7.
+- **Real PDFs of this cut, all 57 lessons in the three exports,** on the tree after 12.R4: 171 files, 3,695 pages, none stopped, none over the foot. I read 15 pages taken at random, and five single questions earlier.
 - Seen on the real student screen for the first re-cut of 7 and 8, not again for R4: choices and cards in the same order. 25 lists that come at a later step of a question were never seen on screen.
 - **What round two asked for is done.** The three red tests pass, their files untouched. 9 rounds on the decimal digits: 1.005 gives 1.01, −0.04 gives 0.0. The figures to match and the graph choices have arrowheads.
 - **First load: 0 bytes by content at every step,** no file changed. Check and ledger exit 0 at each. P put on `main` alone leaves the built site identical, 784 files. On 4E, where it stands in this stack, it adds 5,997 bytes on disk and none to the first load. (I first wrote here that it left the site the same on 4E. I had not seen that; it was wrong.)
@@ -200,3 +200,6 @@ The check passes at every step. As built, `main` is 934 bytes under the failing 
 | Printed worksheet, domain and range of a graph | "Domain and range … use the All Real Numbers button where it applies": there is no button on paper | no | student | lesson wording | built-in lesson |
 | Answer key, geometric sequences, classwork 1 | Stacked fractions touch the lines above and below | no | teacher | `src/platform/resources/assignmentWorksheetPdf.js`, `appendRichText` | built-in lesson |
 | Answer key, District DOL2 review | "Domain: (-∞, ∞)" has a short hyphen and the lines around it a true minus sign | no | teacher | `src/platform/resources/assignmentAnswerKeyLines.js`, `setText` | built-in lesson |
+| Answer Key, Your turn (Modeling and Solving Linear Inequalities, classwork 17), "Given" box, with patch 9 | "5x + 2 >= 3x − 10": typed signs, where the question above it has ≥ | yes | student, teacher | `src/platform/resources/assignmentWorksheetPdfModel.js`, `structuredGivenLinesFromResolvedQuestion` | built-in lesson |
+| Printed worksheet, Rewriting Square Roots (honors), classwork 2, part (d) | Of four choices, two are typeset with real root signs and two are plain text, "√(ab) = √a · √b" | no | student, teacher | `src/platform/resources/assignmentWorksheetParts.js`, `choiceText` | built-in lesson |
+| Answer Key, Solving Systems by Substitution (honors), classwork 18 | "Write the equation in x you get.: 2x + 1 = −x + 7": a full stop and then a colon | no | teacher | `src/platform/resources/answerLineWords.js` | built-in lesson |
