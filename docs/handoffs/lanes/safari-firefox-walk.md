@@ -2,6 +2,12 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-23, 14:25 UTC: the secure exam's red is gone on the newest `main`, and CI is green on `480698680928`
+
+- **`secureExamNavigation.mjs` passes in this container on `main` `0d0883f236ff` alone**, plain run, CI's fonts, and so does its whole job (960 steps). `main` changed the test in `474dd9eef5ed` to resize the page, not the window. The known-red row now says it holds for `c9734b4b6bbe` and earlier only.
+- **CI is green on `480698680928`:** run `51336252151`, 101 passed, 0 failed, 3 nightly jobs skipped.
+- **My two patches apply on `0d0883f236ff`**, unchanged, same sha256. Trees: `579b2bf340ad`, and with the notice `0605f703584b`. Nothing was run on them there.
+
 ## 2026-12-23, 14:09 UTC: the rig drew in the wrong fonts
 
 **This container draws text in Inter; CI draws it in DejaVu Sans, which is wider. Until now `ci.mjs` and my drivers used the container's.** So layout checks that passed here were easier than CI's: large text, sideways scrolling, clipped words, button sizes.

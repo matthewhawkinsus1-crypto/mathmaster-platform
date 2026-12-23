@@ -40,6 +40,8 @@ How it was checked, on `main` `2e9ff54b9927`: a changed sentence in the app turn
 
 ### `--still-window`: past the full-screen resize
 
+**Only for work on `main` `c9734b4b6bbe` or earlier.** From `474dd9eef5ed` on the driver does not need it: run it plain.
+
 `node ci.mjs <checkout> --still-window --only secureExamNavigation` runs each chosen job twice: **as CI does, and then again under the name `… STILL WINDOW, NOT CI`**, with its own folder and result. In the second run the page is told it is in full screen and gets the event, but the window does not change, so a driver that resizes afterwards can go on. App and test are untouched. The idea is the third audit lane's.
 
 - **Report both, and never the second alone.** It says nothing about real full screen: entering it, being refused, leaving with Escape, or what the exam does then.
