@@ -216,8 +216,11 @@ Checked against main `e9327740ce0d`, the rows' HELD BY words, and 1,083 patch fi
 
 #949, odd root powers in Step Algebra: six files, none mine. **All 26 apply unchanged, same sha256.** Stacked: tree `f46272cc1fdf`, `npm run ledger:switches` exit 0. Its new test and `switchLedger.test.mjs` on the stack: 22 of 22.
 
-- The browser jobs stay on `6cfea1a5890e`: **13 of the 79 finished, 13 pass, 0 red** (18:17 UTC).
-- **To run again on the newest main when they end,** because the marking of a Step Algebra or radical answer changed: the three `radical-step-algebra` jobs, `radical-workshop`, `radical-server-grading`, `step-algebra-operand`, `student-replays`. A comparison of the built files by another lane may shorten this.
+- **Which browser jobs run where, by the lanes lead's ruling of 18:25 UTC** (two built files differ from `6cfea1a5890e`: the Step Algebra verdict and the editor's Pre-Flight worker). It takes the place of the split in the sections below.
+  - **75 of the 82 run here, on `716113f5d045`, tree `f46272cc1fdf`:** the 63 that had not started, the two that were running, and 10 finished ones whose checks name Step Algebra, a radical step, the systems workspace, the Representation Bridge or a worked example: `student-runtime`, `-2`, `-3`, `-4`, `pass3-student-screens`, `-2`, `radical-step-algebra/solves`, `path-tool-browser-contract`, `question-family-cases-browser`, `pass3-test-cycle-rich-tools`.
+  - **Seven keep their PASS on `6cfea1a5890e`, tree `2e756e409ab7`:** `live-challenge-option-b`, `pass3-test-cycle-lifecycle`, `pass3-live-challenge-shell`, `pass3-graph-feature-rush`, `pass3-systems-rush-screens`, `pass3-graph-the-line`, `pass3-secure-screens`. The last only looks for the words "worked example"; I read that as standing.
+  - On `6cfea1a5890e` in all: 14 finished, 14 pass, 0 red.
+- **After them, on whatever main is newest:** the full platform suite, the plain checks, `tests/tools`, `build:firebase`, all 38 emulator suites.
 
 ## The browser jobs run on `6cfea1a5890e` (17:12 UTC, 23 December)
 
