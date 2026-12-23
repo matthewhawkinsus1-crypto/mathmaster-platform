@@ -41,12 +41,12 @@ index 0000000000000000000000000000000000000000..81223ca9249949369f3b425c7ed4ed79
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/functionNotation.mjs.json b/docs/plans/switch-ledger/functions/shared/functionNotation.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..078adc6fd254556d423e3f01f575fe116ea7c94a
+index 0000000000000000000000000000000000000000..021c40c6061a22c55ed0848a3406746c537e1911
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/functionNotation.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"0c93012090ad39de","at":"+1,111 (added)","box":"d","what":"a function's value is not the letter times the bracket"}
++{"key":"42e47498fffb45d9","at":"+1,111 (added)","box":"d","what":"a function's value is not the letter times the bracket"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/nonnegativeRadicalExpressionEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/nonnegativeRadicalExpressionEquivalence.mjs.json
 new file mode 100644
@@ -224,7 +224,7 @@ index 9b6044a59794f06dfdef334efbc994aec8ae3b00..aebd51ffe15e844045e918ce0e535966
  export default sameFactoredPolynomialExpression;
 diff --git a/functions/shared/functionNotation.mjs b/functions/shared/functionNotation.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..29d394f7ea8cfa785daf13b40411dab2e9a42708
+index 0000000000000000000000000000000000000000..d52e2b126030587733551eebda40836d960fd40d
 --- /dev/null
 +++ b/functions/shared/functionNotation.mjs
 @@ -0,0 +1,111 @@
@@ -248,7 +248,7 @@ index 0000000000000000000000000000000000000000..29d394f7ea8cfa785daf13b40411dab2
 +const plain = (value) => String(value ?? '')
 +  .replace(/\\(?:left|right)(?![a-zA-Z])/g, '')
 +  .replace(/\\(?:operatorname|mathrm|mathit|text)\{([a-zA-Z])\}/g, '$1')
-+  .replace(/\\[,;:! ]/g, ' ')
++  .replace(/(?<!\\)\\[,;:! ]/g, ' ')
 +  .replace(/⁻¹/g, '^{-1}')
 +  .replace(/\s*\^\s*\{?\s*\(?\s*-\s*1\s*\)?\s*\}?(?=\s*\()/g, '^{-1}');
 +
@@ -443,10 +443,10 @@ index c9bf24f5cdd1cf4271624de8eb953b1433803fb2..def3c0ad37aca1d2d22fd64dfda36b2f
    // A decimal is refused for being one (0.5(√3 − 1), whose ½(√3 − 1) is
 diff --git a/tests/platform/functionNotationIsNotAProduct.test.mjs b/tests/platform/functionNotationIsNotAProduct.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..13365fd172de3c8b623241fc18f68ee609cb1a9a
+index 0000000000000000000000000000000000000000..30d8afce51b09a4da3af548ae9013576f249e47e
 --- /dev/null
 +++ b/tests/platform/functionNotationIsNotAProduct.test.mjs
-@@ -0,0 +1,96 @@
+@@ -0,0 +1,98 @@
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { createRequire } from 'node:module';
@@ -538,6 +538,8 @@ index 0000000000000000000000000000000000000000..13365fd172de3c8b623241fc18f68ee6
 +    ['f^{-1}(2)=5', 'f⁻¹(2)=5'],
 +    ['f(2)=(x-3)/2', 'f(2)=x/2-3/2'],
 +    ['f(n)=f(n-1)+3', 'f(n)=3+f(n-1)'],
++    ['f(x)=\\begin{cases}x&x<0\\\\2x&x\\ge0\\end{cases}', 'f(x)=\\begin{cases}x & x<0\\\\ 2x & x\\ge 0\\end{cases}'],
++    ['f^{-1}(2)=5, f^{-1}(3)=7', 'f⁻¹(2)=5, f⁻¹(3)=7'],
 +  ]) for (const typed of right) assert.ok((await rightIn(key, typed)).includes('plain'), `${typed} for ${key}`);
 +  for (const [key, typed] of [['f^{-1}(x)=(x-3)/2', 'f^{-1}(x)=x/2+3/2'], ['f^{-1}(x)=(x-3)/2', 'g^{-1}(x)=(x-3)/2'], ['f^{-1}(2)=5', 'f(2)=5'], ['f⁻¹(x)', 'f(x)'], ['f^{-1}(2)=5', 'f^{-1}(5)=2']]) {
 +    assert.deepEqual(await rightIn(key, typed), [], `${typed} for ${key}`);
