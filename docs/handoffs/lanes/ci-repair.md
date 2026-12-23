@@ -240,6 +240,14 @@ passed, and this one raised nothing else.
 - **What would settle it.** The driver keeps the console text and not the request's URL. Keeping
   the URL of any response with status 400 or more would name the server.
 
+### The patch for both: `slice-patches/browser-driver-page-trail.patch`
+
+Tests only, on main `870b3d781`. The two drivers now keep, beside the console text, the status,
+method and address of every failed request, and every navigation of the page; a question the
+driver cannot render carries that as a `trace` in `findings.json`. What counts as a finding is
+unchanged. Its `.md` has the sha256, the tree and the checks. Neither failure has recurred, so
+it has not yet named a real one.
+
 ## 5. Counting final-standings repairs in real classes (Q229): design, before the patch
 
 Owner's yes relayed by the integrator, 22 December 2026 ("Accept 925 and 227-230"). The patch

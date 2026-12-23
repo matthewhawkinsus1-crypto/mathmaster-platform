@@ -1,0 +1,396 @@
+diff --git a/tests/browser/everyQuestionRenders.mjs b/tests/browser/everyQuestionRenders.mjs
+index 771958c..a148212 100644
+--- a/tests/browser/everyQuestionRenders.mjs
++++ b/tests/browser/everyQuestionRenders.mjs
+@@ -44,6 +44,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
++import { failedRequestsNote, navigationsNote, trailSettled, trailSince, watchPage } from './support/pageTrail.mjs';
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ // --serve: start a dev server of our own on a spare port, and stop exactly that
+@@ -294,7 +295,9 @@ const openPage = async (device, { textScale = 1 } = {}) => {
+   });
+   const page = await context.newPage();
+   page.setDefaultTimeout(15000);
+-  const state = { errors: [], current: null };
++  // `trail`: where the page went and what it was refused (support/pageTrail.mjs);
++  // `since`: when the question now on it was asked for.
++  const state = { errors: [], current: null, trail: watchPage(page), since: Date.now() };
+   page.__state = state;
+   page.on('pageerror', (error) => state.errors.push(`uncaught: ${String(error?.message || error).slice(0, 300)}`));
+   page.on('console', (message) => {
+@@ -516,6 +519,7 @@ const runDevice = async (device) => {
+   const worker = async () => {
+     let { page, context, state } = await openPage(device);
+     for (let item = queue.shift(); item; item = queue.shift()) {
++      state.since = Date.now();
+       try {
+         // eslint-disable-next-line no-await-in-loop
+         await setTheme(page, 'light');
+@@ -549,8 +553,11 @@ const runDevice = async (device) => {
+           await checkScreen(page, state, { ...item, view: 'every part' }, device, 'light');
+         }
+       } catch (error) {
++        // The navigation that cut a call short is reported after the call's own error.
+         // eslint-disable-next-line no-await-in-loop
+-        await record(page, { file: item.file, id: item.id, role: item.role, type: item.type, device: device.name, theme: '-', check: 'error', detail: `the driver could not render it: ${String(error?.message || error).split('\n')[0]}` });
++        await trailSettled();
++        // eslint-disable-next-line no-await-in-loop
++        await record(page, { file: item.file, id: item.id, role: item.role, type: item.type, device: device.name, theme: '-', check: 'error', detail: `the driver could not render it: ${String(error?.message || error).split('\n')[0]}${navigationsNote(state.trail, { since: state.since })}${failedRequestsNote(state.trail, { since: state.since })}`, trace: trailSince(state.trail, state.since) });
+         // A page that hung is replaced, so one question cannot stop the rest.
+         // eslint-disable-next-line no-await-in-loop
+         await context.close().catch(() => {});
+diff --git a/tests/browser/graphFeatureRushGame.mjs b/tests/browser/graphFeatureRushGame.mjs
+index 465bc39..5894092 100644
+--- a/tests/browser/graphFeatureRushGame.mjs
++++ b/tests/browser/graphFeatureRushGame.mjs
+@@ -45,6 +45,7 @@ import { fileURLToPath } from 'node:url';
+ import { roundBarAtNarrowWidths, roundBarProblems } from './support/roundBarFit.mjs';
+ import { explainLateBatches } from './support/lateRushBatches.mjs';
+ import { createRefusalLog } from './support/refusalLog.mjs';
++import { failedRequestsNote, watchPage } from './support/pageTrail.mjs';
+ 
+ const require = createRequire(import.meta.url);
+ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+@@ -258,15 +259,21 @@ const IGNORABLE_CONSOLE = /ERR_FAILED|net::|Failed to fetch|WebChannel|transport
+ 
+ // Every page a scenario opened, so one that throws can close them (see run).
+ const openHandles = [];
++// The servers a page may reach: the dev server, the bridge and the emulator.
++const LOCAL_TARGET = /^(http|ws)s?:\/\/(localhost|127\.0\.0\.1)[:/]/;
+ const openPage = async ({ device = 'chromebook', url, init = null, colorScheme = 'light', reducedMotion = 'no-preference' }) => {
+   const context = await browser.newContext({ ...DEVICES[device], colorScheme, reducedMotion });
+   await context.route('**/*', (route) => {
+     const target = route.request().url();
+-    if (/^(http|ws)s?:\/\/(localhost|127\.0\.0\.1)[:/]/.test(target)) return route.continue();
++    if (LOCAL_TARGET.test(target)) return route.continue();
+     return route.abort();
+   });
+   if (init) await context.addInitScript(init.fn, init.arg);
+   const page = await context.newPage();
++  // Which request a "400 (Bad Request)" in the console was: the console does
++  // not say (support/pageTrail.mjs). The outside world is blocked above, so
++  // only a local request that failed outright is kept.
++  const trail = watchPage(page, { failures: (target) => LOCAL_TARGET.test(target) });
+   const errors = [];
+   // What the page logged that is not counted as an error (a warning, or a known
+   // transport message), kept so a stuck screen's report can show it.
+@@ -280,7 +287,7 @@ const openPage = async ({ device = 'chromebook', url, init = null, colorScheme =
+   // of twelve opens its screens together: 30 s (Playwright's default) was not
+   // always enough there.
+   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 120_000 });
+-  const handle = { page, context, errors, notices, device, touch: Boolean(DEVICES[device].hasTouch) };
++  const handle = { page, context, errors, notices, trail, device, touch: Boolean(DEVICES[device].hasTouch) };
+   openHandles.push(handle);
+   return handle;
+ };
+@@ -558,7 +565,7 @@ const checkConsole = (scenario, handle) => {
+     notes.push({ scenario, student: handle.studentId, device: handle.device, lateBatchesRefusedAsDesigned: explained, refusals });
+     log(`  ${handle.studentId} (${handle.device}): ${explained} late batch(es) of taps refused as time up, as designed: ${refusals.join(' | ')}`);
+   }
+-  check(scenario, kept.length === 0, `console errors on ${handle.device}: ${kept.slice(0, 3).join(' | ')}${refusedNote()}`);
++  check(scenario, kept.length === 0, `console errors on ${handle.device}: ${kept.slice(0, 3).join(' | ')}${failedRequestsNote(handle.trail, { since: scenarioStartedAt })}${refusedNote()}`);
+ };
+ 
+ const run = async (name, scenario) => {
+diff --git a/tests/browser/support/pageTrail.mjs b/tests/browser/support/pageTrail.mjs
+new file mode 100644
+index 0000000..e2c4f96
+--- /dev/null
++++ b/tests/browser/support/pageTrail.mjs
+@@ -0,0 +1,108 @@
++/*
++ * WHAT A PAGE ASKED FOR AND WHERE IT WENT, KEPT BESIDE ITS CONSOLE
++ * (graphFeatureRushGame.mjs, everyQuestionRenders.mjs).
++ *
++ * A browser's console says "Failed to load resource: the server responded with
++ * a status of 400 (Bad Request)" and not which request. A driver that keeps
++ * only that text cannot say whether the bridge, the Firestore emulator or the
++ * dev server answered (pull request #901, 22 December 2026). And Playwright
++ * says "Execution context was destroyed, most likely because of a navigation"
++ * and not where the page went (pull request #914, the same day).
++ *
++ * So each page a driver opens is watched for three things, and nothing is
++ * decided here: a driver's findings are the same findings, with this added.
++ *
++ *   - every response with a status of 400 or more: status, method, address;
++ *   - every request that failed outright, if the driver wants it (`failures`:
++ *     a driver that blocks the outside world would otherwise list every block);
++ *   - every navigation of the page itself (not a frame inside it).
++ *
++ * An address is kept as its origin and path. The query and the fragment are
++ * dropped: they can hold an identifier, and the path names the server.
++ * Each list is capped, counting what the cap hides.
++ */
++export const TRAIL_LIMIT = 40;
++// How long a driver waits after an error before it reads the trail. Playwright
++// rejects the call a navigation cut short before the navigation's own event
++// reaches the driver: measured in Chromium, the reload was not yet in the list
++// when the error was caught, and was there within 300 ms.
++export const TRAIL_SETTLE_MS = 400;
++export const trailSettled = (ms = TRAIL_SETTLE_MS) => new Promise((resolve) => { setTimeout(resolve, ms); });
++const ADDRESS_LIMIT = 200;
++
++/** The origin and path of an address, with no query and no fragment. */
++export const trimAddress = (address) => {
++  const text = String(address || '');
++  let trimmed;
++  try {
++    const parsed = new URL(text);
++    trimmed = `${parsed.origin === 'null' ? `${parsed.protocol}` : parsed.origin}${parsed.pathname}`;
++  } catch {
++    trimmed = text.split(/[?#]/)[0];
++  }
++  return trimmed.length > ADDRESS_LIMIT ? `${trimmed.slice(0, ADDRESS_LIMIT)}…` : trimmed;
++};
++
++const quietly = (read, fallback) => {
++  try {
++    const value = read();
++    return value === undefined || value === null ? fallback : value;
++  } catch {
++    return fallback;
++  }
++};
++
++/**
++ * Watch a page. `failures(address)` says which outright failures to keep
++ * (default: all). Returns the lists, which grow as the page runs.
++ */
++export const watchPage = (page, { failures = () => true, limit = TRAIL_LIMIT, now = Date.now } = {}) => {
++  const trail = { failed: [], navigations: [], dropped: { failed: 0, navigations: 0 } };
++  const keep = (list, entry) => {
++    if (trail[list].length >= limit) trail.dropped[list] += 1;
++    else trail[list].push(entry);
++  };
++  page.on('response', (response) => {
++    const status = Number(quietly(() => response.status(), 0));
++    if (status < 400) return;
++    keep('failed', { at: now(), status, method: quietly(() => response.request().method(), ''), address: trimAddress(quietly(() => response.url(), '')) });
++  });
++  page.on('requestfailed', (request) => {
++    const address = quietly(() => request.url(), '');
++    if (!failures(address)) return;
++    keep('failed', { at: now(), status: 0, method: quietly(() => request.method(), ''), address: trimAddress(address), failure: String(quietly(() => request.failure()?.errorText, 'failed')).slice(0, 80) });
++  });
++  page.on('framenavigated', (frame) => {
++    if (quietly(() => frame !== page.mainFrame(), false)) return;
++    keep('navigations', { at: now(), address: trimAddress(quietly(() => frame.url(), '')) });
++  });
++  return trail;
++};
++
++const oneRequest = (entry) => `${entry.status || entry.failure || 'failed'} ${entry.method} ${entry.address}`.replace(/\s+/g, ' ').trim();
++
++/** Text for the end of a finding: the failed requests since `since`, or nothing. */
++export const failedRequestsNote = (trail, { since = 0, max = 3 } = {}) => {
++  const mine = (trail?.failed || []).filter((entry) => entry.at >= since);
++  const hidden = trail?.dropped?.failed || 0;
++  if (!mine.length) return hidden ? ` — failed requests: none kept (${hidden} more were not kept)` : '';
++  const more = Math.max(0, mine.length - max) + hidden;
++  return ` — failed requests: ${mine.slice(0, max).map(oneRequest).join(' | ')}${more > 0 ? ` (and ${more} more)` : ''}`;
++};
++
++/**
++ * What the page did since `since`, for a finding's record: where it went and
++ * what it was refused, each with how long after `since` it happened.
++ */
++export const trailSince = (trail, since = 0) => {
++  const after = (list) => (trail?.[list] || []).filter((entry) => entry.at >= since).map((entry) => ({ ...entry, at: undefined, afterMs: entry.at - since }));
++  const clean = (entries) => entries.map((entry) => Object.fromEntries(Object.entries(entry).filter(([, value]) => value !== undefined)));
++  return { navigations: clean(after('navigations')), failedRequests: clean(after('failed')), notKept: { ...(trail?.dropped || { failed: 0, navigations: 0 }) } };
++};
++
++/** Text for the end of a finding: where the page went since `since`, or nothing. */
++export const navigationsNote = (trail, { since = 0 } = {}) => {
++  const mine = (trail?.navigations || []).filter((entry) => entry.at >= since);
++  if (!mine.length) return '';
++  return ` — the page navigated ${mine.length === 1 ? 'once' : `${mine.length} times`} during it: ${mine.slice(0, 3).map((entry) => `${entry.address} at +${entry.at - since} ms`).join(' | ')}`;
++};
+diff --git a/tests/platform/browserDriverPageTrail.test.mjs b/tests/platform/browserDriverPageTrail.test.mjs
+new file mode 100644
+index 0000000..229ebcb
+--- /dev/null
++++ b/tests/platform/browserDriverPageTrail.test.mjs
+@@ -0,0 +1,179 @@
++/*
++ * A browser driver that keeps only a page's console text cannot say which
++ * request "400 (Bad Request)" was, or where a page went when Playwright says
++ * its "execution context was destroyed" (pull requests #901 and #914, 22
++ * December 2026). tests/browser/support/pageTrail.mjs keeps both beside the
++ * console, and decides nothing: the findings are the same findings.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { EventEmitter } from 'node:events';
++import { readFileSync } from 'node:fs';
++
++import { TRAIL_LIMIT, TRAIL_SETTLE_MS, failedRequestsNote, navigationsNote, trailSettled, trailSince, trimAddress, watchPage } from '../browser/support/pageTrail.mjs';
++
++const fakePage = () => {
++  const page = new EventEmitter();
++  const main = { url: () => 'http://127.0.0.1:5199/tests/browser/everyQuestionRenders.html?x=1' };
++  page.mainFrame = () => main;
++  page.main = main;
++  return page;
++};
++const response = (status, url, method = 'POST') => ({ status: () => status, url: () => url, request: () => ({ method: () => method }) });
++const failedRequest = (url, errorText = 'net::ERR_CONNECTION_REFUSED', method = 'GET') => ({ url: () => url, method: () => method, failure: () => ({ errorText }) });
++const clock = (start = 1_000) => {
++  let at = start;
++  const now = () => at;
++  now.tick = (ms) => { at += ms; };
++  return now;
++};
++
++test('an address is kept as its origin and path, with no query and no fragment', () => {
++  assert.equal(trimAddress('http://127.0.0.1:8182/google.firestore.v1.Firestore/Listen/channel?database=x&SID=abc123#frag'), 'http://127.0.0.1:8182/google.firestore.v1.Firestore/Listen/channel');
++  assert.equal(trimAddress('http://localhost:5310/call/joinLiveChallenge'), 'http://localhost:5310/call/joinLiveChallenge');
++  assert.equal(trimAddress('not an address?studentId=s1'), 'not an address');
++  assert.equal(trimAddress(null), '');
++  assert.equal(trimAddress(`http://127.0.0.1/${'a'.repeat(400)}`).length, 201);
++});
++
++test('a response of 400 or more is kept with its status, method and address; a lower one is not', () => {
++  const page = fakePage();
++  const now = clock();
++  const trail = watchPage(page, { now });
++  page.emit('response', response(200, 'http://127.0.0.1:5310/call/ok'));
++  page.emit('response', response(304, 'http://127.0.0.1:5199/src/main.jsx', 'GET'));
++  page.emit('response', response(399, 'http://127.0.0.1:5199/odd'));
++  now.tick(50);
++  page.emit('response', response(400, 'http://127.0.0.1:8182/google.firestore.v1.Firestore/Listen/channel?SID=secret&studentId=s1'));
++  page.emit('response', response(503, 'http://127.0.0.1:5199/src/late.js', 'GET'));
++  assert.deepEqual(trail.failed, [
++    { at: 1_050, status: 400, method: 'POST', address: 'http://127.0.0.1:8182/google.firestore.v1.Firestore/Listen/channel' },
++    { at: 1_050, status: 503, method: 'GET', address: 'http://127.0.0.1:5199/src/late.js' },
++  ]);
++  assert.doesNotMatch(JSON.stringify(trail), /secret|studentId/);
++});
++
++test('a request that failed outright is kept only when the driver asks for its address', () => {
++  const page = fakePage();
++  const trail = watchPage(page, { now: clock(), failures: (address) => /^https?:\/\/127\.0\.0\.1[:/]/.test(address) });
++  page.emit('requestfailed', failedRequest('https://fonts.example/roboto.woff2', 'net::ERR_FAILED'));
++  page.emit('requestfailed', failedRequest('http://127.0.0.1:8182/v1/projects/p/databases?token=t'));
++  assert.deepEqual(trail.failed, [{ at: 1_000, status: 0, method: 'GET', address: 'http://127.0.0.1:8182/v1/projects/p/databases', failure: 'net::ERR_CONNECTION_REFUSED' }]);
++
++  const every = watchPage(fakePage(), { now: clock() });
++  assert.equal(every.failed.length, 0);
++  const open = fakePage();
++  const all = watchPage(open, { now: clock() });
++  open.emit('requestfailed', failedRequest('https://fonts.example/roboto.woff2', 'net::ERR_FAILED'));
++  assert.equal(all.failed.length, 1, 'with no rule, every outright failure is kept');
++});
++
++test('a navigation of the page itself is kept; a frame inside it is not', () => {
++  const page = fakePage();
++  const now = clock();
++  const trail = watchPage(page, { now });
++  page.emit('framenavigated', { url: () => 'http://127.0.0.1:5199/inner.html' });
++  now.tick(20);
++  page.emit('framenavigated', page.main);
++  assert.deepEqual(trail.navigations, [{ at: 1_020, address: 'http://127.0.0.1:5199/tests/browser/everyQuestionRenders.html' }]);
++});
++
++test('each list is capped, and what the cap hides is counted', () => {
++  const page = fakePage();
++  const trail = watchPage(page, { now: clock(), limit: 2 });
++  for (let index = 0; index < 5; index += 1) page.emit('response', response(400, `http://127.0.0.1:5310/call/c${index}`));
++  for (let index = 0; index < 3; index += 1) page.emit('framenavigated', page.main);
++  assert.equal(trail.failed.length, 2);
++  assert.equal(trail.navigations.length, 2);
++  assert.deepEqual(trail.dropped, { failed: 3, navigations: 1 });
++  assert.match(failedRequestsNote(trail), /\(and 3 more\)$/);
++  assert.equal(TRAIL_LIMIT, 40);
++});
++
++test('a broken response or frame is kept as far as it can be read, and never throws', () => {
++  const page = fakePage();
++  const trail = watchPage(page, { now: clock() });
++  const broken = { status: () => 500, url: () => { throw new Error('gone'); }, request: () => { throw new Error('gone'); } };
++  assert.doesNotThrow(() => page.emit('response', broken));
++  assert.doesNotThrow(() => page.emit('requestfailed', { url: () => 'http://127.0.0.1/x', method: () => 'GET', failure: () => null }));
++  assert.deepEqual(trail.failed.map((entry) => [entry.status, entry.method, entry.address, entry.failure]), [[500, '', '', undefined], [0, 'GET', 'http://127.0.0.1/x', 'failed']]);
++});
++
++test('the note on a finding names the failed requests since the scenario began, and is empty when there are none', () => {
++  const page = fakePage();
++  const now = clock();
++  const trail = watchPage(page, { now });
++  assert.equal(failedRequestsNote(trail), '');
++  assert.equal(failedRequestsNote(null), '');
++  page.emit('response', response(400, 'http://127.0.0.1:5310/call/before'));
++  now.tick(500);
++  page.emit('response', response(400, 'http://127.0.0.1:8182/google.firestore.v1.Firestore/Listen/channel?SID=1'));
++  page.emit('requestfailed', failedRequest('http://127.0.0.1:5199/src/x.js'));
++  assert.equal(
++    failedRequestsNote(trail, { since: 1_500 }),
++    ' — failed requests: 400 POST http://127.0.0.1:8182/google.firestore.v1.Firestore/Listen/channel | net::ERR_CONNECTION_REFUSED GET http://127.0.0.1:5199/src/x.js',
++  );
++  assert.equal(failedRequestsNote(trail, { since: 9_999 }), '');
++  for (let index = 0; index < 3; index += 1) page.emit('response', response(404, `http://127.0.0.1:5199/m${index}`, 'GET'));
++  assert.match(failedRequestsNote(trail, { since: 1_500, max: 2 }), /Listen\/channel \| net::ERR_CONNECTION_REFUSED GET [^|]+ \(and 3 more\)$/);
++});
++
++test('the trace of a question says where the page went and what it was refused, timed from when the question was asked for', () => {
++  const page = fakePage();
++  const now = clock();
++  const trail = watchPage(page, { now });
++  page.emit('framenavigated', page.main); // the first load, before the question
++  now.tick(1_000);
++  const since = now();
++  assert.equal(navigationsNote(trail, { since }), '');
++  now.tick(240);
++  page.emit('response', response(500, 'http://127.0.0.1:5199/src/chunk.js?v=9', 'GET'));
++  now.tick(10);
++  page.emit('framenavigated', page.main);
++  assert.deepEqual(trailSince(trail, since), {
++    navigations: [{ address: 'http://127.0.0.1:5199/tests/browser/everyQuestionRenders.html', afterMs: 250 }],
++    failedRequests: [{ status: 500, method: 'GET', address: 'http://127.0.0.1:5199/src/chunk.js', afterMs: 240 }],
++    notKept: { failed: 0, navigations: 0 },
++  });
++  assert.equal(navigationsNote(trail, { since }), ' — the page navigated once during it: http://127.0.0.1:5199/tests/browser/everyQuestionRenders.html at +250 ms');
++  page.emit('framenavigated', page.main);
++  assert.match(navigationsNote(trail, { since }), /navigated 2 times during it/);
++  assert.deepEqual(trailSince(null, 0), { navigations: [], failedRequests: [], notKept: { failed: 0, navigations: 0 } });
++});
++
++test('the wait before the trail is read is long enough for a reload to be reported, and is a real wait', async () => {
++  assert.ok(TRAIL_SETTLE_MS >= 300, 'a reload was reported within 300 ms of the error it caused');
++  const began = Date.now();
++  await trailSettled(30);
++  assert.ok(Date.now() - began >= 25);
++});
++
++const driver = (name) => readFileSync(new URL(`../browser/${name}`, import.meta.url), 'utf8');
++
++test('Graph Feature Rush\'s driver watches every page it opens and names the failed requests in a console finding', () => {
++  const source = driver('graphFeatureRushGame.mjs');
++  assert.match(source, /import \{ failedRequestsNote, watchPage \} from '\.\/support\/pageTrail\.mjs';/);
++  assert.match(source, /const page = await context\.newPage\(\);[\s\S]{0,400}const trail = watchPage\(page, \{ failures: \(target\) => LOCAL_TARGET\.test\(target\) \}\);[\s\S]{0,1500}await page\.goto\(/, 'the page is watched before it loads');
++  assert.match(source, /const handle = \{ page, context, errors, notices, trail, device,/);
++  assert.match(source, /check\(scenario, kept\.length === 0, `console errors on \$\{handle\.device\}: \$\{kept\.slice\(0, 3\)\.join\(' \| '\)\}\$\{failedRequestsNote\(handle\.trail, \{ since: scenarioStartedAt \}\)\}\$\{refusedNote\(\)\}`\);/);
++  // What counts as a finding is as it was: the rule about late batches, and nothing from the trail.
++  assert.match(source, /explainLateBatches\(\{ errors: handle\.errors, calls: bridgeCalls, studentId: handle\.studentId, since: scenarioStartedAt \}\)/);
++  assert.doesNotMatch(source, /trail\.failed\.length|handle\.trail\.(failed|navigations)\b/);
++  // One rule says which servers a page may reach, for the block and for the trail.
++  assert.equal(source.split('LOCAL_TARGET.test(target)').length - 1, 2);
++});
++
++test('every-question-renders watches each page and keeps the trace of a question the driver could not render', () => {
++  const source = driver('everyQuestionRenders.mjs');
++  assert.match(source, /import \{ failedRequestsNote, navigationsNote, trailSettled, trailSince, watchPage \} from '\.\/support\/pageTrail\.mjs';/);
++  assert.match(source, /const state = \{ errors: \[\], current: null, trail: watchPage\(page\), since: Date\.now\(\) \};[\s\S]{0,2500}await page\.goto\(/, 'the page is watched before it loads');
++  assert.match(source, /for \(let item = queue\.shift\(\); item; item = queue\.shift\(\)\) \{\n\s+state\.since = Date\.now\(\);\n\s+try \{/, 'each question starts its own trace');
++  assert.match(source, /check: 'error', detail: `the driver could not render it: \$\{String\(error\?\.message \|\| error\)\.split\('\\n'\)\[0\]\}\$\{navigationsNote\(state\.trail, \{ since: state\.since \}\)\}\$\{failedRequestsNote\(state\.trail, \{ since: state\.since \}\)\}`, trace: trailSince\(state\.trail, state\.since\) \}\);/);
++  // The navigation's event comes after the error it caused, so the driver waits before it reads.
++  assert.match(source, /\} catch \(error\) \{\n[^\n]*\n[^\n]*\n\s+await trailSettled\(\);\n[^\n]*\n\s+await record\(page, \{ file: item\.file/);
++  // The trace is read before the page is replaced.
++  const caught = source.slice(source.indexOf('the driver could not render it'));
++  assert.ok(caught.indexOf('trailSince(state.trail') < caught.indexOf('({ page, context, state } = await openPage(device));'));
++  // Nothing else about a finding is decided by the trail.
++  assert.equal(source.split('state.trail').length - 1, 3);
++});
