@@ -38,6 +38,8 @@ No choice box in the nine banks, the lessons, the generated families or the draf
 
 ## Every changed question, on a screen (23 December)
 
+> **NOT COUNTED for layout until it is run again.** The "draws and fits" column was measured in Inter. CI draws in DejaVu Sans, which is wider. It is being run again in CI's fonts. What was graded, and what opened or was refused, does not depend on the font and stands. Every picture taken so far is in Inter.
+
 The real app was opened in the sealed rig with made-up students, at 1366 and 390 wide. It ran `main` `2e9ff54b9` with every patch here. Each changed question was met the way a student meets it, except where the table says otherwise.
 
 | Route | Questions | Screens or answers | Draws and fits | Right answer marked right, wrong one wrong |

@@ -111,6 +111,8 @@ Done on 23 December in the sealed rig with made-up students, at 1366 and 390 wid
 
 ## CI's browser checks, on `main` alone and with every patch here
 
+> **The layout checks in this table are NOT COUNTED.** They ran in Inter, not in CI's font. The jobs they belong to are being run again in CI's fonts on `main` `0d0883f23` with every patch here.
+
 `main` `2e9ff54b9`, then the two SECURE-TEST patches, WHOLE-BANK-CHECKER and the five ASVAB patches (tree `4d1201bd5117`). All ran in the sealed rig, one at a time. CI's own planner picks the first nine for these files. The last four are extra: they load code that reads the question banks.
 
 | Check | `main` | With the patches |
