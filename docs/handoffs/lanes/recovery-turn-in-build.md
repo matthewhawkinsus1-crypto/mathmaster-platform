@@ -2,6 +2,16 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 14:37 UTC: the font ruling settled; one line of cut 3 rests on a red seen in Inter
+
+**Correction to the entry below:** Inter is not always the easier font. Most student and teacher screens ask for "Segoe UI", which CI draws in Liberation Sans, narrower than Inter; `system-ui` text is wider on CI. So a red in Inter may be false too.
+
+**Where it touches my work, once:** cut 3 (unchanged, sha256 `13c096d7…`). On a phone at 200% text the longer headline cut "Blake Ortiz" to "B…" on teacher Home's live tile, drawn in Inter. So the cut also lets the headline go under the name when both do not fit (`LiveClassMonitor.jsx`, `nameRowStyle` and the headline's span). **To do in the next pause of the browser run:** measure that tile in CI's fonts, with and without those two lines. The wrap acts only when the two do not fit, so I recommend it stays; nothing is held or changed. No other cut was changed because of a layout red. No patch changes monospace text.
+
+**Browser jobs in CI's fonts,** rig `933dde7ac`, tree `6b48a610d996` on `c9734b4b6bbe`: started 14:16 UTC; each job's log says DejaVu Sans; 2 of 79 finished, both pass. The next round uses the rig at `d0076d4e5`. `interactive-capability-certification/certify/capabilities` passed in Inter and is kept (it measures nothing on the page).
+
+**Mains with a green CI run, as the lead reports:** `c9734b4b6bbe` (51305968648) and `480698680928` (51336252151).
+
 ## 2026-12-23, 14:18 UTC: my browser results were drawn in the wrong font and are NOT COUNTED; the run starts again
 
 By the lanes lead's ruling of 14:12: these containers draw in Inter, CI in DejaVu Sans, which is wider. I had not set `FONTCONFIG_FILE`, so I am affected.
