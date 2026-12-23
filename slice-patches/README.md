@@ -26,8 +26,8 @@ Patches 1 to 7 are one step each, behind a switch, off as shipped. The one marke
 | alone, or in order | `LC-DEMO-09-LINE-TASK-WORDS.patch` | none: a fix | main `0d0883f23` | `824496657da6` | `4573b565ee5e` | `35e71fd895ba…` | `LC-DEMO.md`; final full suite queued; not yet with audit eleven |
 | alone, or in order | `LC-DEMO-10-PROJECTOR-LETTERS.patch` | none: a fix | main `0d0883f23` | `392d0b324f47` | `8e13e1c8cdac` | `7f96c4778e2a…` | `LC-DEMO.md`; final full suite queued; not yet with audit eleven |
 | alone, or in order | `LC-DEMO-11-TIED-MEDAL.patch` | none: a fix | main `0d0883f23` | `1bf8055183b0` | `4af3d58d4511` | `6698e113e9e6…` | `LC-DEMO.md`; final full suite queued; not yet with audit eleven |
-| **landing 1** | `LC-LANDING-1-PACE-RACE.patch` | none: two fixes | main `dc8f618d28a3` | `9a80d300d887` | `27be123cfb7d` | `ea3980440015…` | `LC-LANDING.md`; full suite queued |
-| **landing 2** | `LC-LANDING-2-CLOCKS.patch` | as its parts, all off | landing 1 | `c1c0211a03e7` | `e5a335de70a7` | `e96ba943439f…` | `LC-LANDING.md`; full suite queued |
+| **landing 1** | `LC-LANDING-1-PACE-RACE.patch` | none: two fixes | main `dc8f618d28a3` | `9a80d300d887` | `27be123cfb7d` | `ea3980440015…` | `LC-LANDING.md`; full suite clean; audit eleven: TAKE |
+| **landing 2** | `LC-LANDING-2-CLOCKS.patch` | as its parts, all off | landing 1 | `c1c0211a03e7` | `e5a335de70a7` | `e96ba943439f…` | `LC-LANDING.md`; full suite clean; audit eleven: TAKE |
 | replaced | `LC-LANDING-AFTER-936.patch` | | | | | | use the two above |
 
 Full hashes are in the notes.

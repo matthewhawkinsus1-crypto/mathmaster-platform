@@ -21,8 +21,9 @@ File 2 goes on after file 1, as one pull request, **once file 1 is on main**. Be
 - **File 1 alone on main:** ledger passes; 895 of 895 Live Challenge tests pass.
 - **Both:** lint passes; the ledger passes against file 1's head.
 - **Switched-off build:** file 2 changes nothing in it. 784 files with and without; they differ only in the build time, the commit id, file-name hashes and the order of one listing.
-- **Full suite on both together:** queued; not run yet.
-- **Audit eleven on the recut:** awaited.
+- **Full suite on both together** (tree `e5a335de70a7`): 22,388 tests, 22,386 pass, 0 fail, 2 skipped.
+- **Audit eleven:** TAKE both, in order, once that suite is clean. It is. On the first closing commit: it only drops a check for a line the series no longer has, and loosens nothing.
+- **Not checked:** a browser on these two trees, and the emulator suites.
 
 ## Turning on (owner's Q299)
 
