@@ -225,7 +225,7 @@ Checked against main `e9327740ce0d`, the rows' HELD BY words, and 1,083 patch fi
 - **#936's own four platform test files** (`liveChallengeSharedDevice` among them), unedited, with each re-cut alone: 47 of 47, as on main.
 - **My edits to #936's browser check**, `tests/browser/liveChallengeChoiceKeyboard.mjs`, lines on this main: ROW-180 adds a contrast measure (after line 85) and one check that a waiting button can be read (after 112); ROW-109 adds an import (after 26) and one scene for a wrong answer (after 169). **Neither removes or changes a line of main's.** **That check on the new stack: exit 0. On main with the stack's copy: exit 1**, at the waiting button (contrast 1.37) and at the wrong answer ("0% credit"), both sizes.
 - **All 26 stacked:** tree `a9f7a54f7263`, `npm run ledger:switches` exit 0, lint exit 0. The same six record joins as before.
-- **`ALL-26-STACKED.patch` is cut again:** sha256 `65a9933c70c3262115e5cdcb3ca8c2efca5e75a02c1663b84e247060a29194a6`, exactly that tree. **Unaudited join** until the audit reads it. (`a44690d43dc5`, which it had confirmed, held the red scene.)
+- **`ALL-26-STACKED.patch` is cut again:** sha256 `65a9933c70c3262115e5cdcb3ca8c2efca5e75a02c1663b84e247060a29194a6`, exactly that tree. **Join CONFIRMED by the audit** (15:31 UTC), and its TAKE carries over to both re-cuts. (`a44690d43dc5`, which it had confirmed, held the red scene.)
 - **CI's browser jobs:** the run on `0d0883f236ff` in CI's fonts was stopped at 12 of 82, all 12 pass. By the lanes lead's rule for lists under a quarter done it starts again here.
 - **Running here, one after another:** the plain checks with `tests/tools`, the full platform suite, first-load bytes, all 82 browser jobs.
 
