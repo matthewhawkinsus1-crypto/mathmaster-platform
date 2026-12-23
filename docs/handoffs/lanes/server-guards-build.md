@@ -27,7 +27,7 @@ The old "Refresh course Path bank" server function always refuses and says to pu
 | Check | Main it ran on | Result |
 |---|---|---|
 | Full platform suite | `06dfdc16382a` | 22,152 tests, 22,150 passed, 2 skipped |
-| New lock test, on the emulators | `06dfdc16382a` | passes; without the patch it fails, because the call writes the bank |
+| New lock test, on the emulators | `06dfdc16382a` | passes. Without the patch, on `5f52032a5c5c`, it fails, because the call writes the bank |
 | Release emulator suite | `06dfdc16382a` | 4 passed |
 | Release tests, callable boundaries, callable isolation | `5f52032a5c5c` | 114, 103 and 5 passed |
 | Build and first load | `5f52032a5c5c` | see below |
