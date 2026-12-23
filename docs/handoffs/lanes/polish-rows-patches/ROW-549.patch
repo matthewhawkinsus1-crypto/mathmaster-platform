@@ -1,0 +1,274 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/absoluteValueForms.mjs.json b/docs/plans/switch-ledger/functions/shared/absoluteValueForms.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b9ce4e57e591d64f5b4e6014dd11c0749ce3b010
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/absoluteValueForms.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"333586d4c46e0c91","at":"+1,108 (added)","box":"d","what":"the reader: each absolute value as one letter, so |x-3| over 2 is |x-3|/2 and |x||y| is |x|*|y|; bars in doubt are not read: a right answer the grader marked wrong; it can only turn a refusal into a right; absoluteValueForms.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+index 1ba753c3275b90f54c78d879a28a4dabe40b34e8..3abca2299b688d0802898c49a278fc41ea119c1a 100644
+--- a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+@@ -1,15 +1,18 @@
+ [
+ {"key":"0f4dda3597c3dc84","at":"+1693","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
++{"key":"175adb6dab69d5ac","at":"+2386,16","box":"d","what":"the reader: each absolute value as one letter, so |x-3| over 2 is |x-3|/2 and |x||y| is |x|*|y|; bars in doubt are not read: a right answer the grader marked wrong; it can only turn a refusal into a right; absoluteValueForms.test.mjs"},
+ {"key":"1d8cddca881ab26b","at":"+1455,3","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"1f5085ad773a5678","at":"+2383","box":"d","what":"a function's value is not the letter times the bracket"},
+ {"key":"242e7aed3034ff26","at":"+2441","box":"d","what":"the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
+ {"key":"2c423cf526f8330c","at":"+569,2","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"43a722ee7ef41937","at":"+25","box":"d","what":"an equal inverse function is right however it is written"},
+ {"key":"4b12e64c8de11f7a","at":"+1639","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
++{"key":"50e77cdbbf09e27f","at":"+21","box":"d","what":"the reader: each absolute value as one letter, so |x-3| over 2 is |x-3|/2 and |x||y| is |x|*|y|; bars in doubt are not read: a right answer the grader marked wrong; it can only turn a refusal into a right; absoluteValueForms.test.mjs"},
+ {"key":"917dcae65b0ff22a","at":"+19","box":"d","what":"the import for the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
+ {"key":"a086881266fd07a6","at":"+2354,16","box":"d","what":"the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
+ {"key":"a08e34a12bf19d66","at":"+1514,6","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"aca0e2892146c466","at":"+9","box":"d","what":"a function's value is not the letter times the bracket"},
++{"key":"ad39a3776961cb76","at":"+2474","box":"d","what":"the reader: each absolute value as one letter, so |x-3| over 2 is |x-3|/2 and |x||y| is |x|*|y|; bars in doubt are not read: a right answer the grader marked wrong; it can only turn a refusal into a right; absoluteValueForms.test.mjs"},
+ {"key":"c433aab0a347ab6d","at":"+1459","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"c7f1328e5d2bccb6","at":"+1470","box":"d","what":"a function's value is not the letter times the bracket"},
+ {"key":"cff95ebb86afc91e","at":"+19","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+diff --git a/docs/plans/switch-ledger/notes/absolute-value-over-a-number.md b/docs/plans/switch-ledger/notes/absolute-value-over-a-number.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..79533fc5c21e407fb73e6e985483076e064f7a42
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/absolute-value-over-a-number.md
+@@ -0,0 +1,7 @@
++# An absolute value is one factor (polish row 549): the boxes
++
++Every hunk this patch adds under `functions/` is box **(d), a fix**, with no switch. The answer box holds `|x-3|/2` as a fraction, which the key `|x-3|/2` refused, so the key's own answer was marked wrong. The key `|x|*|y|` refused `|x||y|` too. No built-in key has either shape: teacher-written questions only.
++
++It is one more comparison, reached only after every other one has refused, so it can turn a refusal into a right and never the reverse. Each absolute value is read as one letter, the same letter only for the same contents, and the answers are compared as written. Where the characters can be read two ways, `1/2|x|`, the verdict is what it was. An option picked from a list is not read this way.
++
++**Needs a Functions deploy.** No stored work is marked again. **It waits for the owner's yes.**
+diff --git a/functions/shared/absoluteValueForms.mjs b/functions/shared/absoluteValueForms.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d37fb30ab97a7f88410a6ec7be8a693ae7c7e619
+--- /dev/null
++++ b/functions/shared/absoluteValueForms.mjs
+@@ -0,0 +1,108 @@
++/*
++ * AN ABSOLUTE VALUE IS ONE FACTOR, HOWEVER THE BOX WRITES WHAT IS ROUND IT.
++ *
++ * The answer box turns the slash of `|x-3|/2` into `\frac{\left|x-3\right|}{2}`
++ * The reader that stacks a plain-text quotient knows numbers, letters and
++ * brackets, not bars, so the key's own answer was marked wrong; and `|x||y|` was
++ * refused for the key `|x|*|y|`. Here each absolute value is written as one
++ * letter found nowhere in either text, the same letter only for the same
++ * contents, and the comparison that follows reads
++ *
++ *   \frac{q}{2}  against  q/2          q w  against  q*w
++ *
++ * It can only call two answers one when they are, whatever the bars hold.
++ *
++ * Null, and the verdict is what it was, when the bars cannot be paired without
++ * a doubt, when they stand beside another reading of the same characters
++ * (`1/2|x|`: half of |x|, or one over 2|x|), or beside a name or a bracket that
++ * could be a function's (`f(|x|)`).
++ */
++// Never e or i (numbers), f, g or h (functions), u or n (union, intersection).
++const LETTERS = 'qwzkjvbdmtsrpyxcalo';
++const BEFORE_AN_OPENING_BAR = /(?:^|[-+*/=<>≤≥≠^_({[,−–—·×÷]|\\(?:cdot|times|div|leq?|geq?|neq?|lt|gt|pm|frac|[dt]frac)|\|)\s*$/;
++
++/** The bars of `text` paired: [{ open, close }] of the outermost, or null. */
++const barPairs = (text, closing) => {
++  const pairs = [];
++  const open = [];
++  for (let at = 0; at < text.length; at += 1) {
++    if (text[at] !== '|') continue;
++    const before = text.slice(0, at);
++    const opens = closing.has(at) ? closing.get(at) === 'open'
++      : !open.length || (BEFORE_AN_OPENING_BAR.test(before) && !/\|\s*$/.test(before));
++    if (opens) open.push(at);
++    else {
++      if (!open.length) return null;
++      const start = open.pop();
++      if (!open.length) pairs.push({ open: start, close: at });
++    }
++  }
++  return open.length ? null : pairs;
++};
++
++const balanced = (text) => {
++  let depth = 0;
++  for (const character of text) {
++    if ('({['.includes(character)) depth += 1;
++    else if (')}]'.includes(character)) { depth -= 1; if (depth < 0) return false; }
++  }
++  return depth === 0;
++};
++
++/** The text with `\left|`, `\lvert` and the like as bars, and which way each faces where it says. */
++const plainBars = (value) => {
++  let text = '';
++  const faces = new Map();
++  const source = String(value ?? '');
++  const pattern = /\\(left|right)\s*(\||\\[lr]?vert(?![A-Za-z]))|\\([lr])vert(?![A-Za-z])|\\vert(?![A-Za-z])|\\(?:left|right)(?![A-Za-z])/g;
++  let from = 0;
++  for (const match of source.matchAll(pattern)) {
++    text += source.slice(from, match.index);
++    from = match.index + match[0].length;
++    if (/^\\(?:left|right)$/.test(match[0])) continue;
++    if (match[1] || match[3]) faces.set(text.length, match[1] === 'left' || match[3] === 'l' ? 'open' : 'close');
++    text += '|';
++  }
++  return { text: text + source.slice(from), faces };
++};
++
++const barsAsLetters = (value, letterFor) => {
++  const { text, faces } = plainBars(value);
++  const pairs = barPairs(text, faces);
++  if (!pairs) return null;
++  let out = '';
++  let from = 0;
++  for (const { open, close } of pairs) {
++    const inside = text.slice(open + 1, close);
++    const before = text.slice(0, open);
++    const after = text.slice(close + 1);
++    if (!inside.trim() || !balanced(inside) || /[,=<>≤≥≠;]/.test(inside)) return null;
++    if (/\/\s*[0-9A-Za-z.\\{}^]+\s*$/.test(before) || /[A-Za-z]\s*\(\s*$/.test(before) || /[_^]\s*$/.test(before)) return null;
++    if (/^\s*\(/.test(after)) return null;
++    const letter = letterFor(inside);
++    if (!letter) return null;
++    out += `${text.slice(from, open)} ${letter} `;
++    from = close + 1;
++  }
++  return out + text.slice(from);
++};
++
++/**
++ * Both texts with their absolute values as letters, or null when either has
++ * none or one is in doubt. `same` compares the contents of two pairs of bars.
++ */
++export const absoluteValuesAsLetters = (left, right, same) => {
++  const texts = [left, right].map((value) => String(value ?? ''));
++  if (!texts.every((text) => /\||\\[lr]?vert(?![A-Za-z])/.test(text)) || texts.some((text) => /\\middle|\\mid(?![A-Za-z])/.test(text))) return null;
++  const free = [...LETTERS].filter((letter) => !texts.some((text) => text.toLowerCase().includes(letter)));
++  const seen = [];
++  const letterFor = (inside) => {
++    const known = seen.find((entry) => same(entry.inside, inside));
++    if (known) return known.letter;
++    if (seen.length >= free.length) return null;
++    seen.push({ inside, letter: free[seen.length] });
++    return free[seen.length - 1];
++  };
++  const read = texts.map((text) => barsAsLetters(text, letterFor));
++  return read.includes(null) ? null : read;
++};
+diff --git a/functions/shared/answerEquivalence.mjs b/functions/shared/answerEquivalence.mjs
+index f93bc15c1f44fd7c0246c9fbbc56d8d3161271a9..ec4f24414ced681648be8584dee82644014e630e 100644
+--- a/functions/shared/answerEquivalence.mjs
++++ b/functions/shared/answerEquivalence.mjs
+@@ -18,6 +18,7 @@ import {
+ import { editorProductsAsTyped, stackDivisions } from './stackDivisions.mjs';
+ import { countingCapitals } from './capitalLetters.mjs';
+ import { exactConstantValue } from './exactConstantValue.mjs';
++import { absoluteValuesAsLetters } from './absoluteValueForms.mjs';
+ import { functionNamesAsLetters } from './functionNameForms.mjs';
+ import { sameExpandedPolynomialExpression } from './expandedPolynomialExpressionEquivalence.mjs';
+ import { sameMonomialQuotient } from './monomialQuotientEquivalence.mjs';
+@@ -2382,6 +2383,22 @@ const sameFunctionNames = (left, right, { sidesAsKeyed = false } = {}) => {
+   return Boolean(sides) && sameFormPreservingEquation(`${sides.right}=${sides.left}`, read[1]);
+ };
+ 
++/*
++ * `\frac{\left|x-3\right|}{2}` for the key `|x-3|/2`, and `|x||y|` for
++ * `|x|*|y|` (absoluteValueForms.mjs). Compared as written, like the names
++ * above, and for a typed answer only.
++ */
++const sameAbsoluteValues = (left, right, { sidesAsKeyed = false } = {}) => {
++  const read = absoluteValuesAsLetters(absCallsAsBars(typedAsEditorSpelling(left)), absCallsAsBars(typedAsEditorSpelling(right)), sameWrittenText);
++  if (!read) return false;
++  if (sameWrittenText(...read) || sameFormPreservingEquation(...read)) return true;
++  // An expression is read as the side of an equation is (canonicalizeDivisions,
++  // TS05), so the box's 2|x| over 3 is the typed `2|x|/3`.
++  if (!read.some((text) => /[=<>≤≥≠]|\\(?:leq?|geq?|neq?|lt|gt)(?![A-Za-z])/.test(text))) return sameFormPreservingEquation(`0=${read[0]}`, `0=${read[1]}`);
++  const sides = !sidesAsKeyed && !hasInequalitySymbol(read[0]) && splitEquationSides(read[0]);
++  return Boolean(sides) && sameFormPreservingEquation(`${sides.right}=${sides.left}`, read[1]);
++};
++
+ /*
+  * `sidesAsKeyed` (GR17): an equation's sides must stand as the key's do. Off
+  * by default: everywhere else `2x + 1 = y` is right for `y = 2x + 1` (Job P).
+@@ -2454,6 +2471,7 @@ const sameValueAsProducts = (typedValue, right, tolerance = 1e-6, { thousandsSep
+   if (sameStandardFormMultiple(left, right, { sidesAsKeyed })) return true;
+   if (sameCompoundInequality(left, right, tolerance)) return true;
+   if (typed && sameFunctionNames(left, right, { sidesAsKeyed })) return true;
++  if (typed && sameAbsoluteValues(left, right, { sidesAsKeyed })) return true;
+   // A field that keeps the key's sides (GR17) stops here.
+   if (sidesAsKeyed) return false;
+   // Q30b: an absolute-value inequality with its sides swapped and its
+diff --git a/tests/platform/absoluteValueForms.test.mjs b/tests/platform/absoluteValueForms.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..3078727b16650eac683e1402ff9bcaaa29910a9f
+--- /dev/null
++++ b/tests/platform/absoluteValueForms.test.mjs
+@@ -0,0 +1,66 @@
++/*
++ * AN ABSOLUTE VALUE IS ONE FACTOR (functions/shared/absoluteValueForms.mjs).
++ * The answer box turns `|x-3|/2` into a fraction, and the key's own answer was
++ * marked wrong; so was `|x||y|` for the key `|x|*|y|`. Read through the
++ * assignment grader, the server's grader and My Math Path's server function.
++ * Nothing here is right that is not the key's own answer.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import { gradeQuestionResponse } from '../../functions/shared/serverGrading/questionResponseGrading.mjs';
++import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import { sameValue } from '../../functions/shared/answerEquivalence.mjs';
++
++const { gradeResponse } = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++
++const verdict = async (key, typed, type = 'expression') => {
++  const question = { type: 'multiAnswer', prompt: 'p', answerFields: [{ id: 'a', label: 'a', type, answer: key, acceptedAnswers: [key] }] };
++  const response = { kind: 'fields', type: 'multiAnswer', value: '', fields: [{ id: 'a', value: typed, isComplete: true }] };
++  const browser = gradeQuestionResponse({ question, response });
++  const server = gradeServerResponse({ question, response });
++  const path = await gradeResponse({ fields: [{ id: 'a', type, inputProfile: type, expected: key, accepted: [key] }] }, { responses: { a: typed } });
++  assert.equal(browser.graded, true);
++  assert.deepEqual([server.isCorrect, path.isCorrect], [browser.isCorrect, browser.isCorrect], `${typed} for ${key}: every surface agrees`);
++  return browser.isCorrect;
++};
++const all = async (expected, rows) => { for (const [key, ...typed] of rows) for (const answer of typed) assert.equal(await verdict(key, answer), expected, `${answer} for ${key}`); };
++const bars = (inside) => `\\left|${inside}\\right|`;
++
++test('the key, typed in the answer box, is right', () => all(true, [
++  ['|x-3|/2', `\\frac{${bars('x-3')}}{2}`, `\\frac{\\lvert x-3\\rvert}{2}`, '|x-3|/2'],
++  ['|x|/2', `\\frac{${bars('x')}}{2}`],
++  ['y=|x|/2', `y=\\frac{${bars('x')}}{2}`],
++  ['y = |x-3|/2 + 4', `y=\\frac{${bars('x-3')}}{2}+4`],
++  ['3/|x|', `\\frac{3}{${bars('x')}}`],
++  ['|x+1|/|x|', `\\frac{${bars('x+1')}}{${bars('x')}}`],
++  ['2|x|/3', `\\frac{2${bars('x')}}{3}`],
++  ['abs(x-3)/2', `\\frac{${bars('x-3')}}{2}`],
++  ['|x|*|y|', `${bars('x')}${bars('y')}`, `${bars('x')}\\cdot${bars('y')}`],
++  ['|x||y|', `${bars('x')}${bars('y')}`],
++  // A capital is the key's letter, as everywhere, unless the key has both.
++  ['|x|/2', `\\frac{${bars('X')}}{2}`],
++  ['|T|/t', `\\frac{${bars('T')}}{t}`],
++]));
++
++test('another answer, or the same value in another form, is not', () => all(false, [
++  ['|x-3|/2', `\\frac{${bars('x+3')}}{2}`, `\\frac{${bars('x-3')}}{3}`, '\\frac{x-3}{2}', `\\frac{2}{${bars('x-3')}}`, `-\\frac{${bars('x-3')}}{2}`, bars('\\frac{x-3}{2}')],
++  ['|x|/2', `\\frac{2${bars('x')}}{4}`, '\\frac{x}{2}', `\\frac{${bars('y')}}{2}`],
++  ['y=|x|/2', `y=\\frac{${bars('x')}}{3}`, `\\frac{${bars('x')}}{2}`],
++  ['|x|*|y|', 'xy', bars('xy'), `${bars('x')}+${bars('y')}`, `${bars('x')}${bars('x')}`, `x${bars('y')}`],
++  ['|T|/t', `\\frac{${bars('t')}}{T}`],
++  ['|T-t|/2', `\\frac{${bars('t-T')}}{2}`],
++  ['2|x|/3', `\\frac{2x}{3}`, `\\frac{3${bars('x')}}{2}`],
++]));
++
++test('where the same characters can be read two ways, nothing changes', () => all(false, [
++  ['1/2|x|', `\\frac{${bars('x')}}{2}`, `\\frac{1}{2${bars('x')}}`],
++  ['f(|x|)', `f${bars('x')}`],
++]));
++
++test('an option is never read this way: one that says the same is a wrong option', () => {
++  const typed = `\\frac{${bars('x-3')}}{2}`;
++  assert.equal(sameValue(typed, '|x-3|/2'), false);
++  assert.equal(sameValue(typed, '|x-3|/2', 1e-6, { typed: true }), true);
++});

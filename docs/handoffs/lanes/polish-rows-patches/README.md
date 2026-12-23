@@ -126,3 +126,12 @@ Not repeated here: the smaller hover and error texts of 342 and 426; they are in
 - **Seen, not fixed, wrong before and after:** bars typed straight into a denominator or root, `1/|x|` and `sqrt|x|`, land outside it, with or without spaces; bars inside bars with spaces, `|x - |y - 1||`; a mixed number in bars, `|3 1/2|`.
 - **Land it in the same pull request as rows 533 and 534.** The ledger is 0 for the pair against main, with and without #954. If the first patch is merged alone, this one's ledger files must be written again first (nine changes in `src/MathInput.jsx`).
 - **Held by:** `typedBarsEntry.test.mjs` (4) and 21 new cases in `mathEntryContract.mjs`.
+
+## Row 549: a key that is an absolute value over a number
+
+`ROW-549.patch` (`94a7efb06040`), its own patch, on #954's join (tree `29a1c4f6fc05`): tree `8dee532b6bb6`; after rows 533, 534 and 546, `cb8c85ebfed7`. **Needs a Functions deploy. It waits for audit ten and the owner's yes.** No switch, no stored work marked again.
+
+- **True on main,** in the assignment grader, the server's grader and My Math Path's server function: for the key `|x-3|/2` the student who types exactly that is marked wrong, because the box makes it a fraction and the marking did not match it. Also `|x|/2`, `y=|x|/2`, `3/|x|`, `|x+1|/|x|`, `2|x|/3`. For the key `|x|*|y|`, `|x||y|` was refused; typed with its sign it was already right.
+- **No built-in key has either shape:** teacher-written questions only.
+- **It is one more comparison after all the others have refused,** so no answer that is right today can become wrong. Checked for the other fault: 164,005 pairs of key and answer compared with their real values, none wrongly accepted; 553 answers typed as their key, 63 right before and 553 now; the 62 built-in answers with bars against each other, no verdict changes.
+- **Seen, not changed:** the key `1/2|x|` still refuses |x| over 2, because the same characters can mean 1 over 2|x|.
