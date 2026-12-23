@@ -51,7 +51,7 @@ So the preview now holds that `main`, and the trial merge below is history.
 
 ### The goal lane's trial: `WEEKLY-PATH-TEACHER-SEES-THE-GIVEN-WEEK` cures the "0 of 4" tab
 
-sha256 `05bde29887c0fcd6c7631c3dc354b0275f47b48a0ee264c1cc9a34416a10396d`. I put only its two files under `src/` on this build; its tests and the harness's `fakeFunctions.js` clash with the preview and were left out. `demoEveryScreen.mjs` then says "shows its fact now, so take it out of WAITING", and nothing else changes. The demo's stand-in already sends `goalsByStudentId`. When that patch lands, one line leaves the waiting list.
+sha256 `05bde29887c0fcd6c7631c3dc354b0275f47b48a0ee264c1cc9a34416a10396d`. I put only its two files under `src/` on this build; its tests and the harness's `fakeFunctions.js` clash with the preview and were left out. `demoEveryScreen.mjs` then says "shows its fact now, so take it out of WAITING", and nothing else changes. The demo's stand-in already sends `goalsByStudentId`. When that patch lands, one line leaves the waiting list. **Its cut for the preview,** `WEEKLY-PATH-TEACHER-SEES-THE-GIVEN-WEEK-ON-PREVIEW-6816b351a` (sha256 begins `eca02b5eafe6`), applies whole on `6816b351a` with the fifteen on it; not built or tested here. It is held for the owner. **Whoever lands it must take the `'new A student → My Math Path'` line out of `WAITING` in `demoEveryScreen.mjs`, or that check goes red.** That lane's two held wording patches touch no words my checks read.
 
 ## 23 December 2026, 10:40 UTC: the whole set of FOURTEEN, and CI's other checks
 
