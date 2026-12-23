@@ -2,6 +2,25 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 14:18 UTC: my browser results were drawn in the wrong font and are NOT COUNTED; the run starts again
+
+By the lanes lead's ruling of 14:12: these containers draw in Inter, CI in DejaVu Sans, which is wider. I had not set `FONTCONFIG_FILE`, so I am affected.
+
+**Not counted, neither pass nor fail (drawn in Inter):**
+
+- The browser jobs finished on base `c9734b4b6bbe`, tree `6b48a610d996`: all of the accessibility certification (large text, teacher large text, contrast, targets, keyboard sweeps, focus not obscured, the math tools lab, the new teacher view) and `live-challenge-option-b/browser`. None was red.
+- The 21 student-teacher-journeys jobs on the older base `2e9ff54b9927`, `recoveryHoldJourneys.mjs` among them: most of the drivers in those jobs measure boxes, so I do not split them. All run again.
+- My own measurements: every "no sideways scroll" beside my pictures; the headline of cut 3 that goes under the name on a phone with large text; the pop-up's 53%, 17% and 18% of the window; and the polish rows on words that run together, wrap or run out of their box ("OriginaRecoveryFinal", "ClassworkPracticeDOL", "1/6 ANSWERED", the question card titles, the "Establishing Baseline" pill, columns cut off on a phone).
+- **Every picture in `recovery-turn-in-build/pictures/`, `pictures/held/` and `visitor-walk/` is drawn in Inter.** The words in them stand; the fit does not.
+
+**Kept, labelled "drawn in Inter" (reads behaviour or data only):** `interactive-capability-certification/certify/capabilities`, whose driver measures nothing on the page, if it passes: it was running when the ruling came and is left to finish.
+
+**Not affected:** every check without a browser, on all three mains.
+
+**Running next:** the other 79 of the 80 jobs, all from the start, with the rig at `933dde7ac`, on the same tree and base (`6b48a610d996` on `c9734b4b6bbe`, the newest main with a green CI run). Then my own measurements and the owner's pictures in CI's fonts.
+
+**Main is now `0d0883f236ff`** (#944). Every patch applies there, exit 0, nothing re-cut. The stack: joined `a596b31e9216`; 2 `a18b28d53531`; 3 `b54b12cbecec`; 4 `401492378bac`; 5 `ac43439ab636`; 6 `afc409fcda8f`; 7 `28df0194b6b4`; 8 `8ee41ec35dcf`; 8B `ddeeea7878c5`; 9 `23b8a400b298`; 10 `c2a89acb4ace`; 11 `12c83303a256`; test-only `eb1807009e52`. One at a time: `3b8048f88246`, `af36b2b01234`, `f3739fc399fd`, `e3f87dfb83aa`. No check has run on that base yet.
+
 ## 2026-12-23, 13:34 UTC: every check without a browser is green on the two newest mains
 
 Each exit code was read at once.
