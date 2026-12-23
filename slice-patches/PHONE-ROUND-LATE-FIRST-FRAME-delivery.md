@@ -31,11 +31,11 @@ Every run here also lists three console errors about a math font, because these 
 
 ## Checks
 
+- Full platform suite on this tree: 22,453 tests, 22,451 pass, 0 fail, 2 skipped.
 - Audit eleven: take, nothing owed. It ran the whole check on this tree: exit 0, all eleven scenes, no findings.
 - Ledger 0, lint 0. The test file for these checks: 8 pass. Three deliberate faults each turned a test red.
 - One old test line matched the check's source text. It is replaced by two tests that run the watch itself on a page whose frames come only when told to.
 
 ## Not checked
 
-- The full suite on this tree. It runs after the standards' wording patch's.
 - The red was forced here, not caught happening by itself.
