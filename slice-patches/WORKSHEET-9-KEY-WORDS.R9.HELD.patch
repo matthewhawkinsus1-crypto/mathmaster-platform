@@ -39,7 +39,7 @@ index e24e931d1ed283a8e3a45c2b48efca963b585a41..06973d62c90cbaf3bbd3d06d30b323ee
 +{"key":"f967488086acff54","at":"+19","box":"d","what":"Worksheet lane, patch 9: the printed key in a reader's words, its figures named as on the sheet. Paper only. Test: answerLineWords.test.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
-index de0599435308b700b1557fa96ea89337d7cb4019..bdf7ab164e15f59f0a89afbe295241800e966084 100644
+index de0599435308b700b1557fa96ea89337d7cb4019..3298ac93c9d8610f842b6fc1156b8fb5fae71169 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
 +++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
 @@ -2,6 +2,7 @@
@@ -50,14 +50,14 @@ index de0599435308b700b1557fa96ea89337d7cb4019..bdf7ab164e15f59f0a89afbe29524180
  {"key":"0da64941fc16de07","at":"+179","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
  {"key":"176ae6a137fec7d1","at":"+94","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
  {"key":"1d4258ec21df79e1","at":"+340,8","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
-@@ -27,6 +28,7 @@
- {"key":"658c6c2e4961bf2b","at":"+373","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
- {"key":"6d75bbf5ae622760","at":"+114","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
- {"key":"6ebadd0772989bd3","at":"+368","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
-+{"key":"6f75072872eb2234","at":"+389,7","box":"d","what":"Worksheet lane, patch 9: the printed key in a reader's words, its figures named as on the sheet. Paper only. Test: answerLineWords.test.mjs."},
- {"key":"751a7dcc49cd8f5f","at":"+172","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
- {"key":"7606605daa99b9f1","at":"+68,2","box":"d","what":"Worksheet lane, patch 4E: the sheet's title sets its own colour, so it no longer prints near white in the dark theme, and an exponent to find, x^?, is raised. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetOnWhitePaper.test.mjs."},
- {"key":"78af77e007c33e9e","at":"+388","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+@@ -13,6 +14,7 @@
+ {"key":"26dc61ce23d43fe2","at":"+63,44","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+ {"key":"2cb2872953276883","at":"+180","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
+ {"key":"31c0b2c7dde1e65d","at":"+378","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
++{"key":"35915b6618b26f5a","at":"+389,7","box":"d","what":"Worksheet lane, patch 9: the printed key in a reader's words, its figures named as on the sheet. Paper only. Test: answerLineWords.test.mjs."},
+ {"key":"35b2bb002298f918","at":"+193,2","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+ {"key":"3d34a430c7cb6e7a","at":"+182","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"3d9d2b520d176855","at":"+47,2","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
 @@ -41,6 +43,7 @@
  {"key":"b00f73f697917137","at":"+17,3","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
  {"key":"b4f1298992762f2b","at":"+327,2","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
@@ -201,7 +201,7 @@ index 7a4788682e383cd3c8ed2fdb1f474551f1dd0fe2..bf063e60d9e80614c5772cb4ac0bacf5
  });
  
 diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
-index 05a8f4f463427b2f5cf6708d4168f1a679130340..9cf5e3cbf626231a0d4e5b83d43ce27f2ee73d5f 100644
+index 05a8f4f463427b2f5cf6708d4168f1a679130340..d185c87adcaed3f19b9747f1d9b6a46e15a398bd 100644
 --- a/src/platform/resources/assignmentWorksheetPdf.js
 +++ b/src/platform/resources/assignmentWorksheetPdf.js
 @@ -6,6 +6,7 @@ import { braceScriptGroups, latexEllipsis, latexFunctionNames, resolveMathDispla
@@ -230,8 +230,8 @@ index 05a8f4f463427b2f5cf6708d4168f1a679130340..9cf5e3cbf626231a0d4e5b83d43ce27f
 -    answerLines.forEach((line) => appendRichText(answerBox, line, { size: 13, weight: 700 }));
 +    const decimals = worksInDecimals({ ...question, answerLines });
 +    answerLines.forEach((line) => {
-+      // A little air, so a fraction does not touch the one on the next line.
-+      const row = el('div', { padding: '1px 0', fontSize: '13px', lineHeight: '1.45' });
++      // A little air round a line with a fraction, so it does not touch the next one's.
++      const row = el('div', { padding: /\/|frac/.test(line) ? '2px 0' : '0', fontSize: '13px', lineHeight: '1.45' });
 +      answerLinePieces(line, { decimals }).forEach((piece) => { appendPrinted(row, piece, { size: 13, weight: 700 }).style.display = 'inline'; });
 +      answerBox.appendChild(row);
 +    });
@@ -381,21 +381,23 @@ index 0000000000000000000000000000000000000000..06a397fc63609f6adad8020c19ac66d2
 +  ]) assert.equal(to(place, value), expected, `${value} to the nearest ${place}`);
 +});
 diff --git a/tests/platform/worksheetPagesAsRead.test.mjs b/tests/platform/worksheetPagesAsRead.test.mjs
-index 22271a331207f69d1c7f2ede53c5c31f012f7c91..8c1e5e08cb4ee13ddf88bc2b1eec4ef6806c711f 100644
+index 22271a331207f69d1c7f2ede53c5c31f012f7c91..c7f97000f4f24b2ceaffea4de867c72956be77db 100644
 --- a/tests/platform/worksheetPagesAsRead.test.mjs
 +++ b/tests/platform/worksheetPagesAsRead.test.mjs
-@@ -169,3 +169,21 @@ test('small graphs share a row', async () => {
+@@ -169,3 +169,23 @@ test('small graphs share a row', async () => {
      .flatMap((page) => all(page)).find(({ style }) => /^repeat\(/.test(style.gridTemplateColumns ?? '')).style.gridTemplateColumns;
    assert.deepEqual([await rowOf(3), await rowOf(4), await rowOf(6)], ['repeat(3, minmax(0, 1fr))', 'repeat(2, minmax(0, 1fr))', 'repeat(3, minmax(0, 1fr))']);
  });
 +
 +test('every line of an answer is as tall as its own type', async () => {
 +  // A box's own type size is the page's, 16: a line set in it is taller than its words, and the keys took 117 pages more.
++  // Air round every line took 20; only a fraction needs it, or it touches the next one.
 +  const model = await modelOf([], PRINT_OUTPUT_MODES.ANSWER_KEY);
-+  const pages = await print({ ...model, sections: [{ label: 'Practice', questions: [{ number: 1, type: 'multiAnswer', prompt: 'Find x.', answerLines: ['x = 2', 'y = 3'] }] }] });
++  const pages = await print({ ...model, sections: [{ label: 'Practice', questions: [{ number: 1, type: 'multiAnswer', prompt: 'Find x.', answerLines: ['x = 2', 'y = 3/4'] }] }] });
 +  const rows = pages.flatMap((page) => all(page)).filter(({ children, style }) => style.lineHeight === '1.45' && children[0]?.style.display === 'inline');
 +  assert.equal(rows.length, 2);
 +  rows.forEach((row) => assert.equal(row.style.fontSize, row.children[0].style.fontSize));
++  assert.deepEqual(rows.map(({ style }) => style.padding), ['0', '2px 0']);
 +});
 +
 +test('an inequality typed with ">=" is printed with its sign', async () => {

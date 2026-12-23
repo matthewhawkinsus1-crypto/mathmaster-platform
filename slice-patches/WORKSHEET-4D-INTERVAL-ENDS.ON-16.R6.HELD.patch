@@ -9,7 +9,7 @@ index 97f764b0069a5bc0efd51be441f3ddfe9baf6d40..ccb7c23838b87e830c1d30f2ba1fcdfc
 +
 +**Patch 4D, both ends of an interval** (on top of patch 4E and the student-screens lane's INTERVAL-KEEPS-BOTH-ENDS). Every hunk is box (d) and **waits for the owner's yes**. The sheet calls `intervalEndsToMathMarkup`, the screen's own mend, last before MathLive reads the text. Held by `tests/platform/worksheetPrintsIntervals.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
-index 6ff71bc3014091d695c1ecd1eb806179a3576115..37602f325f56c6f58dbc495145bc74e9d5d496ff 100644
+index 060d52093f299ad6ff79930733d9b78fe82d7df8..d7cf8d39bde73b7807b9f1ccb241e2f0e89d634b 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
 +++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
 @@ -64,6 +64,7 @@
@@ -28,7 +28,7 @@ index 6ff71bc3014091d695c1ecd1eb806179a3576115..37602f325f56c6f58dbc495145bc74e9
  {"key":"fcc97debc628a57e","at":"+79","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."}
  ]
 diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
-index 1b208b475378f5234e56f584a574b8067ad811d2..7f46c612e368accb3a18f0f72cd02210a62818a8 100644
+index 3cdc1ee0066c6af593dc175b85de04f4280c32ca..bf3cd67c40b81f27ea5d5e89a49c256a65473b80 100644
 --- a/src/platform/resources/assignmentWorksheetPdf.js
 +++ b/src/platform/resources/assignmentWorksheetPdf.js
 @@ -2,7 +2,7 @@ import html2canvas from 'html2canvas';

@@ -9,7 +9,7 @@ index 1e0f778d2cc7d41b51ac05522099ac9b7c4569b2..6eff4b738fbe87b9d8ade7717c1465f4
 +
 +**Patch 14, no empty box under a printed answer** (on top of patch 12). By itself, for the owner to take or leave: `main` prints the box too. Every hunk is box (d) and **waits for the owner's yes**. `assignmentWorksheetPdf.js` leaves the room for the work out of a copy that prints the answer. Held by `tests/platform/worksheetPagesAsRead.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
-index 93869ce80b86e1ad247cc51d93fc9ca9ca28f57d..06ece8c1a91c8b3eb74125fe16089ee7345f9e0c 100644
+index b9885b6238276803c1f75f9dad28cdfca44ee094..272232e81f4a0a15f245530ffbeafbfd571688e5 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
 +++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
 @@ -6,6 +6,7 @@
@@ -45,7 +45,7 @@ index 93869ce80b86e1ad247cc51d93fc9ca9ca28f57d..06ece8c1a91c8b3eb74125fe16089ee7
  {"key":"f4f7d04b5a2c9a2f","at":"+4,3","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
  {"key":"f717414db08dd669","at":"+261","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
 diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
-index 34fe883141f07f4a89969cde54b47ed52ee3cba8..9a7e9e8014cb976fcc1576e4ce48d3c1dbc7623b 100644
+index 7f68e01f6690d5f6daee7b3f2157bf40576753d8..55755e30fd8ae21e7860883604e3203a528be7c6 100644
 --- a/src/platform/resources/assignmentWorksheetPdf.js
 +++ b/src/platform/resources/assignmentWorksheetPdf.js
 @@ -422,14 +422,16 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
@@ -83,10 +83,10 @@ index 34fe883141f07f4a89969cde54b47ed52ee3cba8..9a7e9e8014cb976fcc1576e4ce48d3c1
      const visualKinds = new Set(visuals.map((visual) => visual?.kind).filter(Boolean));
      const hasConstructionWorkspace = ['blankGraph', 'numberLine', 'mapping'].some((kind) => visualKinds.has(kind));
 diff --git a/tests/platform/worksheetPagesAsRead.test.mjs b/tests/platform/worksheetPagesAsRead.test.mjs
-index 56272f1c78983a93f546cfa2eee3e54b989e2026..cad64a7d1150e17b83ecce86da7dee42188a3fa3 100644
+index 496e21653c467dc9d22670dad21acd1cd56e85f0..88d7ef87c7756a0fc8fc04d25334b0c806a00c2f 100644
 --- a/tests/platform/worksheetPagesAsRead.test.mjs
 +++ b/tests/platform/worksheetPagesAsRead.test.mjs
-@@ -204,3 +204,17 @@ test('on all 171 sheets no question comes down to the line over the page\'s foot
+@@ -206,3 +206,17 @@ test('on all 171 sheets no question comes down to the line over the page\'s foot
    footHeight = 50;
    try { for (const sheet of sheets.filter((_, index) => index % 9 === 0)) await readFeet(sheet); } finally { footHeight = 33; }
  });

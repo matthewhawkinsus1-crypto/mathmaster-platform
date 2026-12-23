@@ -2,6 +2,10 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-23 (UTC): `main` is `480698680928`; everything is laid on it
+
+Every patch file applies there. The 21 files that moved are server functions, rules and their tests; none is ours.
+
 ## 2026-12-23 (UTC): `main` is `5e709c6d28ac`; the order is settled
 
 - 1 to 4E, then P to 15, then 13, 4D, or 4B with 4C, each on top. 1 to 4E are the same files. The four files that moved on `main` are none of ours.
@@ -9,7 +13,7 @@ Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest firs
 - **No colour is added,** so no baseline patch is cut.
 - **4E is cut a third time, its test only:** it holds the ink's contrast on white. Every other file is unchanged.
 - **Open:** 22 student questions go on to a page without their picture: one list, agreed with the audit, in `slice-patches/README.md`. Proposed for the owner, not built: the words "its graph is on the page before" beside "Question · continued".
-- **Fewer pages.** 9 no longer adds the 117 key pages it did: its answer lines are as tall as their type. 16, held, on 15, takes the rest. After 16: student 1,083 pages, teacher 1,298, key 752; the long Honors packet 41, accepted as the target. 13, 4D, 4B and 4C stand on 16.
+- **Fewer pages.** 9 brought 137 key pages at first and brings 4 now, the room a fraction needs. 16, held, on 15, takes the rest. After 16: student 1,083 pages, teacher 1,280, key 738; the long Honors packet 41, accepted as the target. 13, 4D, 4B and 4C stand on 16.
 
 ## 2026-12-23 (UTC): 4E turned a check of CI's red, and is mended
 
