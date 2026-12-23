@@ -2,6 +2,14 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 17:30 UTC: the turn-in tests pass the way CI runs them
+
+`npm run test:challenge-finish`, CI's own command, on the whole stack (main `6cfea1a5890e`, tree `ea40e93129fb`): **exit 0, 737 of 737**, 500 seconds, all top-level integration files side by side on one emulator. CI's log for main `dc8f618d28a3` counts 710; the other 27 are the turn-in file. One run.
+
+**Browser jobs on `634e01a55a76` (`dc8f618d28a3`):** stopped at my two-hour limit with 9 of 80 finished, all pass (`ratchet`, `contrast-and-targets`, `contrast-dark`, `keyboard-and-names`, `large-text/1` to `/3`, `teacher-large-text/1` and `/2`). Those keep their result. `teacher-large-text/3` was cut off and runs on the newest main.
+
+**Running now on `6cfea1a5890e`:** the platform suite, tests/tools, the plain checks, then the rest of CI's 38 server commands; then the browser jobs.
+
 ## 2026-12-23, 17:20 UTC: CORRECTION: CI does run Recovery's emulator tests; no script patch is needed
 
 **The last paragraph of the entry below is wrong, and the mistake is mine.** I searched the workflows and `package.json` for the files' names. `npm run test:challenge-finish` names no file: it runs every `tests/integration/*.test.mjs`, and CI's job `live-challenge-finish` runs it. Seen in CI's own log (run 51364901775, main `dc8f618d28a3`, 710 of 710 pass): a test of each of the three Recovery files on main is printed there. Cut 1's `sectionRecoveryTurnIn.test.mjs` sits in the same folder, so CI will run it too. **I do not cut the script patch the lead ruled on at 17:28; it rested on my wrong report.**
