@@ -60,7 +60,37 @@ CI draws in DejaVu Sans and Liberation Sans; these containers drew in Inter unti
 - **PASTED-QUESTION-KEEPS-ITS-SECTION, measured again in CI's fonts:** the refusal is wholly in sight under the Paste button at 1366 and at 1024 by 768, and nothing covers its last line. ![The refusal](pictures/pasted-question-refused-ci-fonts.jpg)
 - **Retaken in CI's fonts:** the five pictures of the six new cuts. **Still in Inter:** every other picture below.
 
-## On main `c31cb695c453` (23 December, 16:32 UTC), the base now
+## On main `6cfea1a5890e` (23 December, 17:09 UTC), the base now
+
+#952 (delete sees moved students) changed `functions/authoringFunctions.js` and its ledger record. **Twenty patches apply as they are; one is re-cut, `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE`, new sha256 `270aa3cd0a9d19e879ca4be6b33fa97a586d4cded9ea8f8e0afdd1b98609223f`**: its ledger record clashed with #952's new rows. Its code applied without a clash, and no line outside the ledger's JSON differs from the cut before. This cut applies on `6cfea1a5890e` and later only. Its own 7 tests pass; without its line that writes `dol.enabled: false`, one is red. Columns: patch, tree, ledger, `switchLedger.test.mjs`.
+
+| Patch | Tree | Ledger | Test |
+| --- | --- | --- | --- |
+| ASSIGNMENT-MENU-FITS | `a35f0c7f0785` | 0 | 0 |
+| ASSIGNMENT-MENU-EDIT-QUESTIONS | `bc9990ee948d` | 0 | 0 |
+| REVIEW-FIRST-BOX-QUIET | `9d4ea74842e7` | 0 | 0 |
+| REVIEW-FIRST-BOX-WORDS | `d8c641058edc` | 0 | 0 |
+| PACING-PLAIN-WORDS | `f6b125acb1c7` | 0 | 0 |
+| REVIEW-ASKS-FIRST | `2c4f2a80dc1e` | 0 | 0 |
+| OLDER-LESSON-WORDS | `469f5fae512b` | 0 | 0 |
+| REVIEW-TITLE-ONCE | `51fc8aa14fc5` | 0 | 0 |
+| EXIT-TICKET-TIMING-ENDS | `56bfa688232a` | 0 | 0 |
+| EXIT-TICKET-BACK-UNTIMED | `651c27ce4315` | 0 | 0 |
+| HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE (re-cut) | `d65ed06f6e20` | 0 | 0 |
+| PASTED-QUESTION-KEEPS-ITS-SECTION | `e6d36b89aaae` | 0 | 0 |
+| REPAIR-IMPORT-KEEPS-SECTION | `fbab01528642` | 0 | 0 |
+| LIBRARY-FILTERS-SAID | `cd3ba1bc88c4` | 0 | 0 |
+| HELD-LIBRARY-OPENS-ITS-LESSON | `5905e01b339c` | 0 | 0 |
+| HELD-EDITOR-SHOWS-THE-QUESTION | `e6ff72ff6a57` | 0 | 0 |
+| HELD-CLIPBOARD-REFUSED-IN-WORDS | `3e3bd3c92fc7` | 0 | 0 |
+| HELD-REPAIR-SAYS-WHAT-CHANGED | `75bb1552649e` | 0 | 0 |
+| HELD-REPAIR-CENTER-PLAIN-WORDS | `47a614a808c2` | 0 | 0 |
+| HELD-EDITOR-COUNTS-QUESTIONS | `ab674f9a2d11` | 0 | 0 |
+| HELD-EDITOR-NAMES-GRADE-EXPORT | `c7dd218871a2` | 0 | 0 |
+
+With their joins, against main itself: the repair pair `7cf8f99d1c03`, the exit ticket pair `75b61615832c`, `ledger:switches` 0 for both. All twenty-one with both joins: tree `a8884cc0c149`, `ledger:switches` 0, the test 0.
+
+## On main `c31cb695c453` (23 December, 16:32 UTC), the base before
 
 #948 and #941 changed none of our files. **Every patch applies as it is; no hash changes.** Columns: patch, tree, ledger, `switchLedger.test.mjs`.
 
@@ -90,7 +120,7 @@ CI draws in DejaVu Sans and Liberation Sans; these containers drew in Inter unti
 
 With their joins, against main itself: the repair pair `34b96815e235`, the exit ticket pair `19b37574d983`, `ledger:switches` 0 for both. All twenty-one with both joins: tree `d6b4d1fe1f3d`, `ledger:switches` 0, the test 0.
 
-## On main `dc8f618d28a3` (23 December, 15:09 UTC), the base before
+## On main `dc8f618d28a3` (23 December, 15:09 UTC), an older base
 
 #936 and #946 changed 61 files, none of them ours. **Every patch applies as it is; no hash changes.** Columns: patch, tree, ledger, `switchLedger.test.mjs`.
 
@@ -129,7 +159,7 @@ With their joins, against main itself: the repair pair `14ee9102b4ae`, the exit 
 | EXIT-TICKET-TIMING-ENDS | `bd7687ecd7ad186b260c2be27496e35568110e2df8973f2d10eba41c84793fe3` | `9ef97004d48e` |
 | EXIT-TICKET-BACK-UNTIMED | `190d66b0698ab25873ad176dc6ad63aa86322acc2ca66f3aa81a0e57829d0588` | `bc1025b1ba09` |
 | LEDGER-EXIT-TICKET-PAIR-TOGETHER | `f4850f7d4555f935b301adf908a2debb07f3cfd29d356c74d425b1a18474dd68` | `6fbc3cb1dce7` |
-| HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE | `9fd427358d3c6007d96c526752de254ae9a518b6cf641e22f10afb4ea7a5e594` | `b183f1511570` |
+| HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE (replaced on `6cfea1a5890e`, above) | `9fd427358d3c6007d96c526752de254ae9a518b6cf641e22f10afb4ea7a5e594` | `b183f1511570` |
 | REVIEW-ASKS-FIRST | `d37b66c0333a737acd4e31834914834bdb3903ce3e14c0e7ce5c8b44be60c884` | `08f05406d34a` |
 | REVIEW-TITLE-ONCE | `dcf2fcae8952c0439dad57caa10292bd54fd5a8c20536dbefb325ee442aca0a0` | `c0062c213c56` |
 

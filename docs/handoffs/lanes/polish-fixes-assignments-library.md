@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-23, 17:26 UTC: main is `6cfea1a5890e`; one held patch re-cut
+
+The lead, 17:18 UTC, in short: main moved at 17:09 UTC (#952, delete sees moved students: `functions/authoringFunctions.js`, its ledger record, three platform tests). A started browser list stays where it is. Say whether the patches apply; tell the lead only if a patch touches that file or its record, or one of the three tests goes red. Only jobs that delete or archive a lesson need this main. `dc8f618d28a3` has a finished green CI run (51364901775: 101 success, 0 failed, 3 skipped); `c31cb695c453` never will. "All of CI's browser jobs" is the list with no filter: compare yours, and say if it was short. First-load bytes are always given with their main.
+
+- **HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE touches that file and clashed in the ledger record only.** Re-cut from main's record with ours added; sha256 now begins `270aa3cd0a9d`; no code line differs. The other twenty and both joins apply unchanged. Trees in the README; `ledger:switches` 0 on each and on the whole stack. Told to the lead.
+- **The three tests of #952, with all twenty-one joined: green** (`singleClassGuard`, `studentWorkAnywhere`, `testCycleSecureWorkflowWiring`), with `switchLedger` and the upgrade's own: 50 run, 50 pass.
+- **My browser list was not short:** with no filter the rig gives 72 jobs for these files, and all 72 are in my list. On the node side, all 38 emulator suites that `full-platform-suite.yml` names, read from the file itself.
+- **Which tree each job rests on.** `dc8f618d28a3`: `question-editor`, passed; tests/platform, tests/tools and the plain checks, passed. `c31cb695c453`: the 13 layout jobs, running, 3 passed so far (ratchet, contrast and targets, dark contrast). `6cfea1a5890e`, not started: `teacher`, `honors-ccmr`, `app-urls`, `pass3-student-journeys`; the node side again, because server code changed; then the other 54 browser jobs.
+
 ## 2026-12-23, 16:58 UTC: the newer rig for everything after the layout jobs
 
 The lead, 16:54 UTC, in short: (1) the shared rig let two jobs share build caches, which can give a false red; mended at `5b720c821`; take it for the next run, do not stop a running list; a pass stands; a red made two at a time on an older rig is run again on the new one before it is believed; never two checkouts at once on one `node_modules`. (2) Jobs that run the real server functions, and accessibility jobs that open Administration's Path coverage, also need the newest main. (3) A finished job keeps its result on its own tree; a list may rest on two trees, each job labelled; no job runs twice to keep a list on one tree.
