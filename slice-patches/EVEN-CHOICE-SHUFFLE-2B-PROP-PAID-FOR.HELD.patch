@@ -1,11 +1,11 @@
 diff --git a/docs/plans/switch-ledger/notes/even-choice-shuffle.md b/docs/plans/switch-ledger/notes/even-choice-shuffle.md
-index 62cc9cfd0748e24198171fccf2937b722e7b09a1..b9b9196ec6f301e4a331b76a9d9653d4d9863e34 100644
+index 7508649bdf3f4a8742b0c2e4a555465c4428694f..bf7e439caa5f4939468b44b0e835589e11f50896 100644
 --- a/docs/plans/switch-ledger/notes/even-choice-shuffle.md
 +++ b/docs/plans/switch-ledger/notes/even-choice-shuffle.md
-@@ -34,3 +34,24 @@ Every hunk is **(a)**, a visible change for the owner's yes. The patch is held u
- ## One existing test is edited
+@@ -41,3 +41,24 @@ Every hunk is **(a)**, a visible change for the owner's yes. The patch is held u
  
- `tests/platform/packetToolPolishBoardTableLab.test.mjs` read the graph board's call to the end of its last bracket. The call now has one more argument. The test still holds that the meanings are shuffled with the question's and the field's seed.
+ - `tests/platform/packetToolPolishBoardTableLab.test.mjs` read the graph board's call to the end of its last bracket. The call now has one more argument. The test still holds that the meanings are shuffled with the question's and the field's seed.
+ - `tests/platform/questionFamilyPinContainment.test.mjs`, test 14, held that the question body is the only child of its error boundary. One provider now stands between them, still inside the boundary, because the body itself reads the key for Read aloud. The test names that one provider and allows nothing else.
 +
 +## The last patch: one prop
 +
@@ -137,7 +137,7 @@ index a8365ef1bfffcf035997e06eacf1ab6249c36205..78aeebb05b54870f8ec59d93693f5534
                helpRequested={helpRequest?.assignmentId === activeAssignmentId && helpRequest?.questionIndex === currentQuestionIndex}
                askTeacherContext={askTeacherContext}
 diff --git a/tests/platform/evenChoiceOrder.test.mjs b/tests/platform/evenChoiceOrder.test.mjs
-index eb971797a504f067ae19d2145f534dfaebdd0b51..fa28788d21376db9f98746b3049b88a4fc678044 100644
+index 0951d5ff1ec76234f803413f60087bb3c3e6aba7..056c69deb997bad33fd67882620a61cd8e522d1d 100644
 --- a/tests/platform/evenChoiceOrder.test.mjs
 +++ b/tests/platform/evenChoiceOrder.test.mjs
 @@ -141,3 +141,8 @@ test('every screen that shuffles choices takes the key, and the question screen

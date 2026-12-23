@@ -5,6 +5,12 @@
 
 ## Latest, newest first
 
+### 2026-12-23 04:20 UTC: the choice shuffle is made even: cut again after audit one, HELD
+
+- **Audit one's verdict:** patch 1, TAKE WITH ONE CHANGE, in a test; patch 2A and patch 2B, safe. The lanes lead rules that 2A is the one offered and 2B stays on file.
+- **The change is made.** The pair is cut again on main `e9327740ce0d`: patch 1 `740599b1…caf2f66`, tree `a2a9745f56e3`; patch 2A `f2f1994a…a1157c`, tree `0c2346cf0852`. Full hashes are in `slice-patches/README.md`.
+- **Running:** the full platform suite on the pair.
+
 ### 2026-12-23: the choice shuffle is made even: two HELD patches
 
 Names, base, trees and sha256 are in `slice-patches/README.md`. Held for the owner's yes.
