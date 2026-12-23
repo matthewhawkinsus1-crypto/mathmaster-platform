@@ -16,6 +16,7 @@ From `claude/lane-built-in-ai-design`, cut on `main` `d542afea7b2f`. All five al
 | CARDS-PREDICT | CARDS-CORRECTIONS | the same as AUTHORING-CARDS | No |
 | ANSWER-CHECK-3 (slice A5, part 3) | ANSWER-CHECK-2 | none: nothing loads it yet | No |
 | ANSWER-CHECK-4 (slice A5, part 4) | all eleven others | none: nothing loads it yet | No |
+| ANSWER-CHECK-5 (slice A5, part 5) | ANSWER-CHECK-4 | none: nothing loads it yet | No |
 
 **Not about AI, given to this lane by the integrator:** [`test-warning-after-added-time/`](test-warning-after-added-time/README.md), one patch on `main` `5f52032a5c5c` for a fault students meet in a Test. [`secure-test-on-hold/`](secure-test-on-hold/README.md): a secure Test whose questions are published cannot be given until they have new numbers. [`test-server-marked-only/`](test-server-marked-only/README.md): Pre-Flight refuses a Test question MathMaster cannot mark.
 
@@ -165,6 +166,20 @@ What audit ten asked for before any screen may say "checked". On the same 1,826 
 
 **Gates.** After ANSWER-CHECK-3 (tree `50856a9704bd`): tree `82cd752b3bb7`. Ledger 0, lint 0, build 0; the check is in no page. 22 of 22 new planted faults fail a test. The 206 tests of the lesson and instruction files pass. Its full run comes after the secure Test patches' run.
 
+## ANSWER-CHECK-5 (slice A5, part 5)
+
+Audit ten found that a step called "Worked example" could hide a wrong answer.
+
+1. **A worked example is held against its own problem.** It must open with "Solve" or "Graph" and the whole problem. MathMaster then solves that problem too. "Solve 3x = 9. x = 4" now needs a look.
+2. **Any other step called an example is read as a step of the question.** "Subtract 3: 2x = 10. Divide: x = 5" on 2x + 3 = 7 now needs a look.
+3. **More ways to say a wrong answer are found:** "x must be 5", "x has to be 5", "x comes out to 5", "x = 2 or 5".
+
+**What it costs.** On the same 1,826 questions, 126 are checked (146 before) and 1,700 need a look. The 20 have examples that give their problem without the word "Solve", such as "2x + 5 = 17: subtract 5". That cannot be told from a wrong step.
+
+**Still not read:** a hint with no letter in it, such as "You get 5". So the screen must say that the hints still need reading, even beside "checked".
+
+**Gates.** Tree `b75825f696d8`. Ledger 0, lint 0; the check is in no page. 12 of 12 new planted faults fail a test, and the earlier ones that still have a line to break do too. Its full run, with ANSWER-CHECK-4, comes after the secure Test patches' run.
+
 ## CARDS-PREDICT (after CARDS-CORRECTIONS)
 
 Audit ten found that the `predictFromModel` example passed only because its data is nearly straight. The example now uses audit ten's own scattered points, and the line's 22.3 is marked wrong on `main`. So the action joins `solveLiteral` and `analyzeData` on the list that must be empty before `AUTHORING_CARDS` goes on. The import fault behind it is the one the tool-sample lane is mending. With the switch off, nothing changes.
@@ -210,6 +225,7 @@ e8d9de5d46ad5fcadb71150142a883ce34a331a61369357c463dbb712ba27bb2  CARDS-CORRECTI
 70076406cdfa064df32768e19789d58322b91b529e4aeec2ba185c69f3db37eb  CARDS-PREDICT.patch
 f255823de046f07acd03f92394775b9c09f37c5dba7215e2571c8c1609cfc2c6  ANSWER-CHECK-3.patch
 389911bbe1949d33523ebd2b2cf37874a457b7d19abaf5c4fc7bdbb0e6fc911c  ANSWER-CHECK-4.patch
+5f292d839bd750549cba8422122b740d0d3ccf3e4beb5901e8b8725d69c0dae3  ANSWER-CHECK-5.patch
 ```
 
 **The build, compared by file size (783 files).**
