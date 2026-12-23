@@ -259,24 +259,24 @@ Home and the frame themselves. The baseline is the owner's to decide; nothing he
 **The integrator's ruling:** the screens lane defers Late Pass, the celebration and the build stamp; the question frame lane its
 slot; each a small patch after its slices land. The rest, and a baseline for the new view, go to the owner at switch-on.
 
-**Time until Home is drawn: the new view's first work comes 0.1 to 0.2 seconds later.** 23 December, production builds of the test harness from this
-copy, nothing cached, processor slowed four times, nine runs each, medians in milliseconds. "First work" is "Unit 4 Test", the first work a student can
-start. "Complete" is when "Second chances" is on screen.
+**Time until Home is drawn: the first work comes 0 to 0.2 seconds later, the whole Home 0.1 to 0.3.** 23 December, with group 9 (tree `800ecdd17540`: the
+eight groups, `FL-1`, `SV-4-4`) against `main` `e9327740c` as it is, without `FL-1`. Production builds of the test harness, nothing cached, processor slowed
+four times, nine runs each, medians in milliseconds. "First work" is "Unit 4 Test", the first work a student can start. "Complete" is when "Second chances" is on screen.
 
 | | Today's view | New view | Later by |
 | --- | --- | --- | --- |
-| Chromebook, first work | 2,308 | 2,512 | 204 |
-| Chromebook, complete | 3,016 | 3,260 | 244 |
-| Phone, 390 wide, first work | 2,901 | 3,000 | 99 |
-| Phone, complete | 3,566 | 3,605 | 39 |
-| Chromebook, 5 Mbps and 60 ms added, first work | 6,035 | 6,156 | 121 |
-| The same, complete | 6,741 | 6,892 | 151 |
-| Phone, the same network, first work | 5,770 | 5,787 | 17 |
-| The same, complete | 6,407 | 6,302 | 105 sooner |
+| Chromebook, first work | 2,328 | 2,324 | 4 sooner |
+| Chromebook, complete | 2,827 | 3,001 | 174 |
+| Phone, 390 wide, first work | 1,908 | 2,139 | 231 |
+| Phone, complete | 2,465 | 2,702 | 237 |
+| Chromebook, 5 Mbps and 60 ms added, first work | 5,446 | 5,567 | 121 |
+| The same, complete | 6,007 | 6,146 | 139 |
+| Phone, the same network, first work | 5,263 | 5,309 | 46 |
+| The same, complete | 5,757 | 6,011 | 254 |
 
-- One view's own runs spread over 600 to 1,950 ms, so these gaps are close to what the runs can tell apart. Before `SV-4-3` the first work was about 0.6 seconds later,
-  timed at another moment.
-- The target, no later than today, is not met for the first work. The screens lane's own runs say the same: 70 and 145 later.
+- One view's own Chromebook runs spread over 450 to 720 ms, so gaps this size are close to what the runs can tell apart.
+- Without `SV-4-4` (copy `6ce7e8f10`, timed at another moment) the first work was 204, 99, 121 and 17 later. `SV-4-4` brings the bytes under the limit; it does not clearly bring Home sooner.
+- The target, no later than today, is met only for the first work on a Chromebook without the network added.
 - To repeat it: `slice-patches/time-to-home.mjs`; the build commands are at its top.
 - Not measured: a real Chromebook, the real server.
 

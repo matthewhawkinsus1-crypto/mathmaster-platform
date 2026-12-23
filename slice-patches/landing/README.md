@@ -11,8 +11,11 @@
 - **Land the groups in order, and check the next one again if `main` moved.** If the switch list or `vite.config.js`'s imports clash, run `slice-patches/make-room.mjs`.
 - **The cut before this one** (dd800a58e, on `main` without `FL-1`) was gated whole: 22,315 pass, 0 fail, 2 skipped; 480 of 480 browser checks; audit eleven confirmed it.
   This one is asked of audit eleven again.
-- **Group 9 is held** until its gate ends and audit eleven has read it. **With `FL-1` in, the switch must not go on without group 9:** "Practice this skill" on the new
-  assignment page opens no skill until then. With the switch off it makes no difference.
+- **`main` moved to `2e9ff54b9` (#929):** `FL-1` and groups 1 to 8 apply there unchanged, ledger 0 after `FL-1` and after each group. The trees there: `FL-1` `e15e103e2571`, then
+  `e05006fd8294`, `e74e5d259beb`, `68ed49d078c3`, `751d9e92b2d6`, `8292efef0b60`, `6f131e80e2a9`, `534639774d4c`, `9eb5c42dc8b1`. No build, lint or suite was run on that base.
+- **Group 9 is held: its full suite has one failure.** 22,327 pass, 1 fail, 2 skipped, on tree `800ecdd17540`. `listenerLifecycleGuard.test.mjs` cannot see that
+  `useStudentNextHomeLater.js:38` hands its listener's release on. The screens lane fixes the code; the guard stays as it is. This lane's 480 browser checks pass on it.
+  **With `FL-1` in, the switch must not go on without group 9:** "Practice this skill" on the new assignment page opens no skill until then. With the switch off it makes no difference.
 
 | Group | What | Patches | Size | Tree after |
 | --- | --- | --- | --- | --- |
