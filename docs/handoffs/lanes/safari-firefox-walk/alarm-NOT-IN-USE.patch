@@ -1,0 +1,95 @@
+NOT IN USE. A change to the shared rig's REACHED alarm, waiting for its audit and the lead's word. Do not apply it. Base: this branch at 42bda4958. Proof: bash alarm.sh
+
+diff --git a/docs/handoffs/lanes/safari-firefox-walk/rig/alarm.mjs b/docs/handoffs/lanes/safari-firefox-walk/rig/alarm.mjs
+new file mode 100644
+index 000000000..bc283a577
+--- /dev/null
++++ b/docs/handoffs/lanes/safari-firefox-walk/rig/alarm.mjs
+@@ -0,0 +1,23 @@
++// THE ALARM, TRIED: real answers must ring, stand-ins must not. bash alarm.sh runs it in a sealed network of its own.
++import fs from 'node:fs'; import http from 'node:http';
++const { chromium } = await import('./engine.mjs');
++const LOG = process.env.REQUEST_LOG; const rows = () => { try { return fs.readFileSync(LOG,'utf8').trim().split('\n').filter(Boolean).map(JSON.parse); } catch { return []; } };
++let hits = 0; const real = http.createServer((q, s) => { hits++; s.setHeader('access-control-allow-origin','*'); s.end('real'); }); await new Promise(r => real.listen(5999,'10.99.0.1',r));
++const local = http.createServer((q, s) => { if (q.url==='/out') { s.writeHead(302,{location:'http://10.99.0.1:5999/redirected'}); s.end(); } else { s.setHeader('content-type','text/html'); s.end('<p>x'); } }); await new Promise(r => local.listen(5410,'127.0.0.1',r));
++const R='http://10.99.0.1:5999'; const b = await chromium.launch({args:['--no-sandbox']});
++const run = async (name, want, wantHits, setup, act) => {
++  const c = await b.newContext(); const p = await c.newPage(); await p.goto('http://127.0.0.1:5410/'); await setup?.(p,c); const n = rows().length; hits=0; process.exitCode=0;
++  await act(p,c).catch(()=>{}); await p.waitForTimeout(300); const got = rows().slice(n); const k = { alarm: got.filter(r=>r.REACHED).length>0, blocked: got.filter(r=>r.blocked).length, standIn: got.filter(r=>r.standIn).length };
++  const ok = k.alarm===want && (process.exitCode===9)===want && (hits>0)===wantHits; console.log(ok?'ok  ':'FAIL', name, JSON.stringify({...k,hits,exit:process.exitCode})); if(!ok) bad++; await c.close(); };
++let bad=0; const get = (u) => (p) => p.evaluate((x)=>fetch(x).then(r=>r.text()),u);
++const fake = { status:200, headers:{'access-control-allow-origin':'*'}, body:'fake' };
++await run('nothing set: blocked, logged, no alarm', false,false, null, get(R+'/a'));
++await run('page stand-in: no alarm', false,false, p=>p.route(R+'/**',r=>r.fulfill(fake)), get(R+'/a'));
++await run('context stand-in: no alarm', false,false, (p,c)=>c.route(R+'/**',r=>r.fulfill(fake)), get(R+'/a'));
++await run('stand-in page opened as a document: no alarm', false,false, p=>p.route(R+'/**',r=>r.fulfill({status:200,contentType:'text/html',body:'<p>fake'})), p=>p.goto(R+'/doc'));
++await run('REAL: driver lets it on: alarm', true,true, p=>p.route(R+'/**',r=>r.continue()), get(R+'/a'));
++await run('REAL: stand-in first, then the same address for real: alarm', true,true, async p=>{ let i=0; await p.route(R+'/**',r=>i++?r.continue():r.fulfill(fake)); await get(R+'/a')(p); }, get(R+'/a'));
++await run('REAL: fetched by the driver, then handed on: alarm', true,true, p=>p.route(R+'/**',async r=>r.fulfill({response:await r.fetch()})), get(R+'/a'));
++await run('REAL: a stand-in that redirects to a server: alarm', true,true, p=>p.route('https://control.example/**',r=>r.fulfill({status:302,headers:{location:R+'/r'}})), p=>p.goto('https://control.example/x'));
++await run('REAL: a local address that redirects out: alarm', true,true, null, p=>p.goto('http://127.0.0.1:5410/out'));
++await b.close(); console.log(bad?bad+' FAILED':'all as wanted'); process.exit(bad?1:0);
+diff --git a/docs/handoffs/lanes/safari-firefox-walk/rig/alarm.sh b/docs/handoffs/lanes/safari-firefox-walk/rig/alarm.sh
+new file mode 100644
+index 000000000..0f0157ab9
+--- /dev/null
++++ b/docs/handoffs/lanes/safari-firefox-walk/rig/alarm.sh
+@@ -0,0 +1,11 @@
++#!/usr/bin/env bash
++# alarm.sh: proves the REACHED alarm (alarm.mjs), then that a CI command cannot end with 0 after it rang (ci-node/node).
++# Needs no running rig. RIG_TREE as in start.sh. Exit 1 on any miss.
++RIG=$(cd "$(dirname "$0")" && pwd); export RIG_TREE=${RIG_TREE:-$(cd "$RIG/../../../../.." && pwd)}; RIG_WORK=$(mktemp -d); export RIG_WORK REQUEST_LOG=$RIG_WORK/logs/browser.jsonl; mkdir -p "$RIG_WORK/logs"; bad=0
++unshare -n -m -p -f --mount-proc --kill-child python3 "$RIG/network.py" bash "$RIG/sealed.sh" timeout 120 node "$RIG/alarm.mjs" || bad=1
++T=$RIG_WORK/t; mkdir -p "$T/tests/browser"; cd "$T" || exit 1; echo > warm.mjs
++try() { echo "$2" > tests/browser/x.mjs; RIG=$T RIG_NODE=$(command -v node) RIG_LIMIT=20 RIG_STEP=s bash "$RIG/ci-node/node" tests/browser/x.mjs > /dev/null 2>&1; local got=$?; [ $got = "$1" ] && echo "ok   $3: exit $got" || { echo "FAIL $3: exit $got, wanted $1"; bad=1; }; }
++try 9 "console.log('!!! REACHED x'); process.exit(0)" 'the alarm rang and the driver ended itself with 0'
++try 0 "console.log('fine')" 'no alarm, passed'
++try 3 "process.exit(3)" 'no alarm, failed: its own number is kept'
++rm -rf "$RIG_WORK"; [ $bad = 0 ] && echo 'the alarm is proved' || echo 'THE ALARM IS NOT PROVED'; exit $bad
+diff --git a/docs/handoffs/lanes/safari-firefox-walk/rig/block.mjs b/docs/handoffs/lanes/safari-firefox-walk/rig/block.mjs
+index b160ef38a..68889b5ad 100644
+--- a/docs/handoffs/lanes/safari-firefox-walk/rig/block.mjs
++++ b/docs/handoffs/lanes/safari-firefox-walk/rig/block.mjs
+@@ -1,13 +1,27 @@
+ // Every request a page makes goes through here: local ones pass, all others are aborted and logged.
+ import fs from 'node:fs';
+ const LOCAL = /^(https?|wss?):\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)|^(data|blob|about):/;
++// A driver may answer an outside address itself (route.fulfill): that answer never left this machine. Such a request is marked
++// at the moment the driver answers it, and only that one request. An answer the driver FETCHED first (fulfill({ response })) is
++// not marked, nor is anything a stand-in redirects to: those came from a server. No mark means the alarm.
++const standIns = new WeakSet(); let watching = false;
++const watch = (route) => {
++  if (watching) return; watching = true; const kind = Object.getPrototypeOf(route); const fulfill = kind.fulfill;
++  kind.fulfill = function (options = {}) { if (!options.response) standIns.add(this.request()); return fulfill.call(this, options); };
++};
+ export const guard = async (context, log) => {
+   const note = (row) => fs.appendFileSync(log, `${JSON.stringify({ at: new Date().toISOString(), ...row })}\n`);
+   // A new window's first request and a service worker's have no frame to name: asking for one throws.
+   const from = (q) => { try { return q.serviceWorker?.() ? 'a service worker' : q.frame().url(); } catch { return 'a new window'; } };
+-  await context.route('**/*', async (route) => { const q = route.request(); if (LOCAL.test(q.url())) return route.continue(); note({ blocked: q.url(), method: q.method(), from: from(q) }); return route.abort('blockedbyclient').catch(() => {}); });
++  await context.route('**/*', async (route) => { watch(route); const q = route.request(); if (LOCAL.test(q.url())) return route.continue(); note({ blocked: q.url(), method: q.method(), from: from(q) }); return route.abort('blockedbyclient').catch(() => {}); });
+   await context.routeWebSocket(/.*/, (ws) => { if (LOCAL.test(ws.url())) ws.connectToServer(); else { note({ blocked: ws.url(), method: 'WebSocket' }); ws.close(); } });
+   // A response from anywhere else would mean the block failed.
+-  context.on('response', (res) => { if (!LOCAL.test(res.url())) { note({ REACHED: res.url(), status: res.status() }); console.log('!!! REACHED', res.url()); process.exitCode = 9; } });
++  const alarm = (res) => { note({ REACHED: res.url(), status: res.status() }); console.log('!!! REACHED', res.url()); process.exitCode = 9; };
++  context.on('response', async (res) => {
++    if (LOCAL.test(res.url())) return;
++    if (!standIns.has(res.request())) { alarm(res); return; } // at once: a driver may end the moment it is done
++    note({ standIn: res.url(), status: res.status() });
++    if (await res.serverAddr().catch(() => null)) alarm(res); // marked, and yet a server's address is on it
++  });
+   return note;
+ };
+diff --git a/docs/handoffs/lanes/safari-firefox-walk/rig/ci-node/node b/docs/handoffs/lanes/safari-firefox-walk/rig/ci-node/node
+index 0efffa2c1..dac83d6b5 100755
+--- a/docs/handoffs/lanes/safari-firefox-walk/rig/ci-node/node
++++ b/docs/handoffs/lanes/safari-firefox-walk/rig/ci-node/node
+@@ -5,4 +5,7 @@ if [ -n "${RIG_PASSED:-}" ] && grep -qxF -- "$RIG_STEP $*" "$RIG_PASSED"; then e
+ # The dev server is warmed first, outside the command's own time (warm.mjs). Only math fonts that are not served stop the command.
+ RIG_WARM_MARKS=/tmp/rig-warmed "$RIG_NODE" "$RIG/warm.mjs" "$@" || { [ $? = 97 ] && printf '%s\t97\t0\t%s\t0\n' "$RIG_STEP" "$*" >> "$RIG_WORK/commands.tsv" && exit 97; }
+ began=$(date +%s); code=0; mark=$(mktemp); timeout -k 15 "$RIG_LIMIT" "$RIG_NODE" "$@" > >(tee "$mark") 2>&1 || code=$?
+-sleep 0.3; printf '%s\t%s\t%s\t%s\t%s\n' "$RIG_STEP" "$code" "$(( $(date +%s) - began ))" "$*" "$(grep -cF '!!! REACHED' "$mark" || true)" >> "$RIG_WORK/commands.tsv"; exit $code
++sleep 0.3; reached=$(grep -cF '!!! REACHED' "$mark" || true)
++# A driver that ends itself with 0 does not get past the alarm.
++[ "$reached" != 0 ] && [ "$code" = 0 ] && code=9
++printf '%s\t%s\t%s\t%s\t%s\n' "$RIG_STEP" "$code" "$(( $(date +%s) - began ))" "$*" "$reached" >> "$RIG_WORK/commands.tsv"; exit $code
