@@ -2,6 +2,75 @@
 
 Branch `claude/lane-coordinator-first-hour`, from `main` at `5f52032a5`. Reports to the lanes lead. Newest first. Findings only: no product code was changed.
 
+## 23 December 2026: the second pass
+
+**Result: nine more findings (32 to 40), and all of the first ten are still there in the preview school.** One is softer there. The secure Test and Live Challenge are the two best things to show a visitor, and the demo school can show neither.
+
+### The first ten again, in the preview school
+
+The lanes lead said this school has 27 finished lessons. **I counted 13 lessons in its Library, and not all of them are finished.**
+
+| Rank | In the preview school |
+| --- | --- |
+| 1. No door for a coordinator | **Softer.** Its first page says it is a made-up school and offers a teacher and a student. Still nothing for a coordinator, and no school's name |
+| 2. Find knows nothing | The same six words fail in today's view |
+| 3. One student, two answers | The same. "Masters", "High" beside "0 of 12" |
+| 4. Standards page opens on the wrong course | The same: Algebra I, 51 students. The new view's buttons are tidy, and "Active Texas course registry" now says "Course" |
+| 5. Texas only, unsaid | The same |
+| 6. Pressing a lesson in the Library | The same in both views: the list of 13, and nothing opens |
+| 7. "0 working, 30 not signed in" | The same, while Home says 22 of 30 |
+| 8. My Math Path refuses to start | The same, in today's student view and the new one |
+| 9. The trace shows another standard | The same: A.1A in the box, A2.4F underneath |
+| 10. How students get in | The same: four "none yet" |
+
+More finished work does not cure ranks 3, 4 or 11: "Never asked of this class" and "Not placed" for all 51 students are still there. So are "0.8" tries (rank 16), "On Track" at zero (rank 13) and the test tool's red text (rank 12). In the new view the Library no longer opens with the Repair Center box (rank 21); a small button is left.
+
+### What I finished this time
+
+- **A question, start to finish.** 4x + 7 = 31 on the balance. The board tipped when I moved one side only, then let me put it right. "Correct!", "See why it works", and the way on. In the preview school the teacher then sees both steps in order. In my copy of `main` that part was missing; the two copies' demo files differ, and I did not find out whether that is the reason.
+- **Create & Assign, to the end.** One press after the review, and the lesson was on the student's Home.
+- **A secure Test**, from the Review to the Retest, on the emulator with the real server code. A student may skip and come back, is told which questions are blank before submitting, and can reload without losing an answer. The teacher releases the scores. A Retest can only raise a grade, up to 70%. The repository's own check passed all 81 of its points.
+- **A Live Challenge**, five rounds, six players, projector and student screens, on the emulator with the real server code. A worked solution after the round, invented player names, and nobody shown as last. The worked solution I read was right: −12. The check reported four faults, all one font file refused because of how I had linked my copy; I count none against the product.
+
+### The first ten minutes in the new views
+
+**New teacher view, laptop:** calmer. Eight places, clean Home, tidy standards page. **On the phone:** the pages I opened (Home, Mastery, Readiness, Class, Library) fit without sliding sideways. Library is under "More", then "Plan".
+
+**New student view, laptop:** the best first screen in the product. What to do next, what is due, my grade, how to raise it. **On the phone:** the same, but the pop-up "Warm-Up is active" lies over the student's grade, and on Grades a second one, "You have 2 new Late Passes", joins it (row 19).
+
+**Today's views on the phone:** the teacher's Home is 12,864 pixels tall, about 15 screens, and the first screen is mostly title. The student's pop-up covers the menu (row 19).
+
+### The new findings
+
+| No. | Screen, and how I got there | The words, and what I saw | Kind | Why a coordinator stops | Already a row? | Picture | File |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 32 | A student finishes one question right; the teacher opens that answer | The board caught a one-sided move while the student worked: "Balance not restored". The teacher sees two correct steps and nothing about the slip. | dead end | The mistake is what I would want my teachers to see. | **NEW** as a row (the demo school's own notes say it) | [picture](coordinator-first-hour/26-teacher-sees-steps.jpg) | `src/components/teacher/ResponseInspectorFieldView.jsx:224` |
+| 33 | The same screen, a correct answer | "Why was this marked wrong?", "Recorded grader response (legacy)", "responses recorded by the historical grader", and the lesson's database id. | confusing word | It was marked right. | Row 333, and the lanes lead's page | [picture](coordinator-first-hour/26-teacher-sees-steps.jpg) | `src/components/teacher/StudentResponseInspector.jsx:45`, `:50` |
+| 34 | TEKS & Mastery beside the new view's Class grid, one student | Mastery: "Meets", confidence "High". Class grid, the lesson most of that rests on: a red 26. The grade counts what was left blank, the mastery does not, and neither screen says so. | confusing word | Which one do I believe? | **NEW** | [picture](coordinator-first-hour/30-preview-class-grid.jpg) | not looked up |
+| 35 | Administration, Manage roster | Each student has "Move to", "Remove from class" and "Deactivate". No search, no "add a student", no file. "Add a teacher under Sign-in access" names a tab that is called "Accounts & sign-in". | dead end | Confirms rank 10: I still did not find how a school's students get in. | **NEW** | [picture](coordinator-first-hour/28-manage-roster.jpg) | `src/app/teacher/administrationView.jsx` (the tab) |
+| 36 | Right after Create & Assign | "MathMaster assignment published; Classroom needs a mapping" above "Published". The lesson did reach the student's Home at once, but the student's "What changed" list does not name it. | confusing word | It worked, and it reads as a fault. | Rows 115 and 194. **NEW**: "What changed" | [picture](coordinator-first-hour/27-just-assigned.jpg) | `src/app/teacher/workspaceAssignmentActions.js:642` |
+| 37 | Live Challenge, a student after round 1, six players | "You tied for 1st of 4" in large type, "of 4 this round" in small. Four had answered; six were playing. | confusing word | Small, but a student will ask. | **NEW** | [picture](coordinator-first-hour/35-live-challenge-student.jpg) | not looked up |
+| 38 | Live Challenge, the projector | Two unexplained marks beside the question, "6.2A" and "4", on a function composition question in an Algebra I game. The question may come from the test's own setup; I did not trace it. | confusing word | If 6.2A is a grade 6 standard, it is the wrong one. | **NEW**, not confirmed | [picture](coordinator-first-hour/34-live-challenge-round.jpg) | not looked up |
+| 39 | Preview school, Home | It opens on Algebra I, Period 1: "0 working", "12 not started". The class with 22 at work is one press away. Three classes read "Now" for one teacher. | empty screen | The first thing I see is a class doing nothing. | **NEW** (demo data) | [picture](coordinator-first-hour/29-preview-new-teacher-home.jpg) | demo school's own data; file not looked up |
+| 40 | Preview school, Class grid, Algebra II | Its columns include "One-Step Equations" and "Variables on Both Sides", which are Algebra I lessons. | untrue | A mathematics person sees that in a second. | **NEW** (demo data) | [picture](coordinator-first-hour/30-preview-class-grid.jpg) | demo school's own data; file not looked up |
+
+More pictures: [the one-sided move](coordinator-first-hour/25-one-sided-move.jpg), [the new student Home](coordinator-first-hour/31-preview-new-student-home.jpg), [and on a phone](coordinator-first-hour/32-preview-new-student-phone.jpg), [the standards page in the preview school](coordinator-first-hour/33-preview-standards.jpg), [a Test before submitting](coordinator-first-hour/36-test-before-submitting.jpg).
+
+### Which copies, and what was blocked
+
+- **`main`:** the same copy as in the first pass (below).
+- **Preview:** `claude/preview-new-student-view` at `adf44521d`, whole, nothing laid over it, built with its own `--new-student-view`. It is not `main` plus a switch: it has 23 commits `main` does not, and lacks 38 of `main`'s.
+- **Test and Live Challenge:** the repository's own drivers (`testCycleLifecycleQa.mjs`, `liveChallengeShellQa.mjs`, the "classic" game), Firestore emulator, screens and functions of `main`. They show the Test and game screens by themselves, without the menus around them.
+- **Outside requests:** every page was behind the block from `claude/lane-safari-firefox-walk`, websockets included. It was seen to refuse and log real Firebase addresses before any page was opened. During the walk it logged no attempt.
+
+### Still not done
+
+- **Live Challenge** was played by a script with six made-up players, not by hand. Sound was not heard. Solver Race and the other games were not played.
+- **The Test's own questions** were the check's placeholders ("compute 78 + 78"), so I can say nothing about the mathematics of a real Test.
+- **In "Manage roster"** I moved and removed nobody.
+- **Most Math Tools,** the dark theme, a tablet, and a real sign-in were not looked at.
+- **Beyond the first ten minutes,** the new views were not walked.
+
 ## 23 December 2026: the walk is done
 
 **Result: 31 findings, ranked. 12 are new** (ranks 5, 6, 7, 9, 16, 17, 18, 19, 20, 22, 23, 28); some others add something new to a row that exists. The visit would most likely end at one of the first five.
@@ -123,6 +192,8 @@ A script pressed the buttons, so **the minutes are my estimate of a person's pac
 
 ## What I did not open or check
 
+(As of the first pass. The second pass, above, did several of these.)
+
 - **Every menu entry was opened once in both teacher views, but not every item inside each page.** Of the 16 items in a lesson's menu I pressed three (View as Student, Print / Answer Key, Edit Questions). Nothing was saved, sent, deleted or posted.
 - **Assigning was taken to the review window and stopped.** "Create & Assign" was not pressed.
 - **No question was finished as a student.** I made the first choice in one and opened its hint, and looked at the planes. The mathematics of the other questions was not checked.
@@ -168,3 +239,12 @@ A script pressed the buttons, so **the minutes are my estimate of a person's pac
 | 29. Assignments, press the main demo lesson, lower down | Recovery "not ready" for all four questions: "not a kind of question any certified Recovery family can recognize yet". Kind: confusing word. Row 91 | yes | teacher, visitor | not looked up | demo school |
 | 30. New teacher view: Class grid; the five TEAMS tabs | "Choose a class in the top bar." and nothing else; "not linked to TEAMS yet" for each class on four tabs. Kind: empty screen. TEAMS: finding 38 of the teacher's first hour, seen there with no classes. **NEW**: Class grid; TEAMS with four classes | no | teacher, visitor | not looked up | demo school |
 | 31. Administration (only with a word added to the address) | Opens on "Failures, last 14 days" and "Run migration"; "Create class" is 3,384 pixels down; a tab offers "Pre-production reset". Kind: confusing word. Row 161; finding 43 of the teacher's first hour | yes | administrator | `src/app/teacher/administrationView.jsx` | demo school |
+| 32. A student finishes one question right; the teacher opens that answer | The board caught a one-sided move while the student worked: "Balance not restored". The teacher sees two correct steps and nothing about the slip. Kind: dead end. **NEW** as a row (the demo school's own notes say it) | no | teacher, visitor | `src/components/teacher/ResponseInspectorFieldView.jsx:224` | demo school, both copies |
+| 33. The same screen, a correct answer | "Why was this marked wrong?", "Recorded grader response (legacy)", "responses recorded by the historical grader", and the lesson's database id. Kind: confusing word. Row 333, and the lanes lead's page | yes | teacher, visitor | `src/components/teacher/StudentResponseInspector.jsx:45`, `:50` | demo school, both copies |
+| 34. TEKS & Mastery beside the new view's Class grid, one student | Mastery: "Meets", confidence "High". Class grid, the lesson most of that rests on: a red 26. The grade counts what was left blank, the mastery does not, and neither screen says so. Kind: confusing word. **NEW** | yes | teacher, visitor | not looked up | demo school |
+| 35. Administration, Manage roster | Each student has "Move to", "Remove from class" and "Deactivate". No search, no "add a student", no file. "Add a teacher under Sign-in access" names a tab that is called "Accounts & sign-in". Kind: dead end. **NEW** | yes | administrator | `src/app/teacher/administrationView.jsx` (the tab) | demo school |
+| 36. Right after Create & Assign | "MathMaster assignment published; Classroom needs a mapping" above "Published". The lesson did reach the student's Home at once, but the student's "What changed" list does not name it. Kind: confusing word. Rows 115 and 194. **NEW**: "What changed" | yes | teacher, student, visitor | `src/app/teacher/workspaceAssignmentActions.js:642` | demo school |
+| 37. Live Challenge, a student after round 1, six players | "You tied for 1st of 4" in large type, "of 4 this round" in small. Four had answered; six were playing. Kind: confusing word. **NEW** | no | student, visitor | not looked up | emulator, invented players |
+| 38. Live Challenge, the projector | Two unexplained marks beside the question, "6.2A" and "4", on a function composition question in an Algebra I game. The question may come from the test's own setup; I did not trace it. Kind: confusing word. **NEW**, not confirmed | no | visitor, teacher | not looked up | emulator, invented players |
+| 39. Preview school, Home | It opens on Algebra I, Period 1: "0 working", "12 not started". The class with 22 at work is one press away. Three classes read "Now" for one teacher. Kind: empty screen. **NEW** (demo data) | yes | visitor | demo school's own data; file not looked up | preview school |
+| 40. Preview school, Class grid, Algebra II | Its columns include "One-Step Equations" and "Variables on Both Sides", which are Algebra I lessons. Kind: untrue. **NEW** (demo data) | yes | visitor, teacher | demo school's own data; file not looked up | preview school |
