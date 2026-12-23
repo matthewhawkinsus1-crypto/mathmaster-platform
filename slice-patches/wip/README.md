@@ -24,6 +24,28 @@ Base tree `b37019eb21590450b7625f5476b7ff85884978aa`. Each patch goes on the one
 - **What changed in the code: one name.** The changed lines of all ten together are the same as before, except that B3's new argument goes on `sameValueAsProducts`, main's new name for that function. The rest is where the lines sit, and the ledger records.
 - **A4 also applies on A1 alone.**
 
+### The same files on main `c31cb695c453`
+
+Every file above, and both ledger joins, apply here unchanged, with the same sha256. The switch ledger passes for each patch and on every landing route. Base tree `f1f3c37a2a5fcf82981e07cae70ddbf71d32d3f6`.
+
+| On | Tree it gives |
+|---|---|
+| A1 | `c47032a87121323d7479cef30d2100fb8208c1d2` |
+| A2 | `56f0aa70199678562ae40b3e63ef7ec66d2cb79b` |
+| A3 | `c9bbd71ecdec7a6c8d97dc76b8f9175abac30ab4` |
+| A4 | `616c036224f426fcfe4b87f61b7715a325161515` |
+| B1 | `a168d9f4b3095d585f7139af42acf743afb49c9c` |
+| B2 | `c0eaeb12f5cb657d7718dfcf3ae1e2699480198d` |
+| B3 | `101d3f260e2fd9a882ab7258f8337c81d8d91bff` |
+| B4 | `6965f39bdb44830c4a4f61cf7cf3220178fdf485` |
+| B5 | `ac82d0f1b92e7b4b97453fbdea759ae3845f0745` |
+| B6 | `24537c574c3cccf3fc3c9bfbf99b5ede3c57e60f` |
+| B6 without A4 | `3dc08e6b46cb427330bb5eef639a2f6d30a7b5d7` |
+| Join A1 to B6, with A4 | `5926111cf70e5702426bc4235d41fbed52829dd4` |
+| Join A1 to B6, without A4 | `25e140d1b83464adc40a4a5cac2393e94b6bc972` |
+| Join B1 to B6, with A4 | `4456994ef145d110efea801cb6cf37d5f067269c` |
+| Join B1 to B6, without A4 | `a660ccfae961452eb2bff0babed06a8d174c54b2` |
+
 ### How each patch meets #946
 
 #946 wraps the comparisons so that a swapped capital, or another function's value, is refused. Each patch was laid on main's file, never the other way round. #946's own tests are not edited and pass on the whole stack.

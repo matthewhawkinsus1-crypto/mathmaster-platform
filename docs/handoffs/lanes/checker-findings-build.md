@@ -77,6 +77,7 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 - **2026-12-23, 15:20 UTC, the lanes lead, to every lane and audit.** Main moved to `dc8f618d28a3` (#936 Live Challenge on a shared device, #946 function notation, literal formulas and capital letters in answers). Say whether each patch still applies, with its tree and the ledger. A browser list under a quarter done moves to the new main. Say at once if a patch clashes; do not hand-resolve by taking a whole file. The rig at `0464cf0ad` refuses to run without the math font. Two jobs at most and one rig at a time on a machine. A first-page timeout under load is not a verdict; one alone after a "[rig] warmed" line is a real red.
 
 - **2026-12-23, 15:23 UTC, the lanes lead.** The plan is right. For a hand-resolved merge: start from main's file and lay the diff on top. The audit runs both sides' checks: #946's own tests must pass unedited on the stack. The README says, per patch, which of #946's wrapped functions the hunk sits inside or beside, with one test per such function that a capital-letter or function-notation answer still gets #946's verdict. The whole platform suite on the top of the stack before any hash is called ready.
+- **2026-12-23, 16:40 UTC, the lanes lead, to every lane and audit.** Main moved at 16:32 UTC to `c31cb695c453` (#948 a reopened Warm-Up, #941 content fixes 1). A browser list already running finishes on its base and is not restarted. Check now, and say only what changed: (1) does every patch still apply, same sha256, what tree, ledger on its parent and on the whole stack; (2) does a patch touch the server files, the Path bank or its release identity, a lesson file or `fakeServer.js`; (3) after the running list ends, run again on the newest main only the jobs that load a built file that differs. Mains with finished green CI: `c9734b4b6bbe`, `480698680928`, `0d0883f236ff`. The run on `dc8f618d28a3` was not finished at 16:15. Two chance reds to know: `newStudentViewSecureTest.mjs`, "a course Test at 1366: trying every way out is as many integrity events as today", is red on main alone two times in three, so run it again on main alone and report both; and the first-page timeout in `afterLastMiss.mjs` and `unansweredChoiceGates.mjs` under load is not a verdict, so run it alone on a warmed rig.
 
 ## Audit verdicts
 
@@ -102,6 +103,27 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
   - I had only the lead's summary: the branch it named for the full text, `claude/lane-audit-one`, is not on GitHub.
 
 ## Latest, newest first
+
+### 23 December, 16:41 UTC: main moved to `c31cb695c453`
+
+**All ten patches and both ledger joins apply on it, the same files with the same sha256s.** No patch touches a file that main changed. The trees are in `slice-patches/wip/README.md`.
+
+| What ran on `c31cb695c453` | Result |
+|---|---|
+| Switch ledger, each patch on its parent | exit 0, ten of ten |
+| Switch ledger, all three landing routes, with A4 and without | exit 0 each |
+
+#941 changed lesson keys and the Path bank, so the answer sweep of the 15:31 entry does not cover this main. It runs again, and so do the whole platform suite, `tests/tools` and the plain checks. **None of these has a result yet.**
+
+The full run on the main before, `dc8f618d28a3`, with all ten patches and join A1 to B6 on:
+
+| What ran on `dc8f618d28a3` | Result |
+|---|---|
+| Whole platform suite | 22,370 tests: 22,368 pass, 0 fail, 2 skipped |
+| `tests/tools` | 2,031 pass, 0 fail |
+| CI's plain checks, both builds, first-load budget, lint, ledger, real-item audit, interactive capabilities | exit 0 each |
+| Rules and the 12 emulator suites; first load by content | running |
+| CI's 70 browser jobs, in CI's fonts | running, none finished |
 
 ### 23 December, 15:37 UTC: one test more in each of the seven
 
