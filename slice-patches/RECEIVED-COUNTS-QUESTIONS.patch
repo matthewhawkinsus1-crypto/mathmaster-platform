@@ -1,0 +1,213 @@
+From 128632b76008a7d80efdd87677aad191b6a166d2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 04:49:54 +0000
+Subject: [PATCH 1/3] What a student received counts questions, not tries
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ src/components/teacher/AdaptationReport.jsx   | 21 ++++++---
+ .../platform/receivedCountsQuestions.test.mjs | 46 +++++++++++++++++++
+ 2 files changed, 60 insertions(+), 7 deletions(-)
+ create mode 100644 tests/platform/receivedCountsQuestions.test.mjs
+
+diff --git a/src/components/teacher/AdaptationReport.jsx b/src/components/teacher/AdaptationReport.jsx
+index ca083d766..2935299c4 100644
+--- a/src/components/teacher/AdaptationReport.jsx
++++ b/src/components/teacher/AdaptationReport.jsx
+@@ -28,7 +28,8 @@ const codeOf = (event) => {
+ };
+ 
+ /**
+- * One row per delivered question, newest first.
++ * One row per answer, newest first: a question tried twice is two rows. The
++ * sentence above the table counts QUESTIONS, and says how many answers it read.
+  *
+  * Unadapted deliveries are included rather than filtered out. A teacher
+  * checking "did this student get an easier version?" needs to see the answer
+@@ -41,11 +42,12 @@ export default function AdaptationReport({
+   studentName = null,
+   limit = 40,
+ }) {
+-  const rows = useMemo(() => {
++  const { rows, total } = useMemo(() => {
+     const source = Array.isArray(events) ? events : [];
+-    return source
++    const answers = source
+       .filter((event) => event?.source?.kind === 'assignment')
+-      .filter((event) => !assignmentId || event?.source?.assignmentId === assignmentId)
++      .filter((event) => !assignmentId || event?.source?.assignmentId === assignmentId);
++    const newest = answers
+       .slice()
+       .sort((a, b) => Number(b?.occurredAt || 0) - Number(a?.occurredAt || 0))
+       .slice(0, limit)
+@@ -55,6 +57,7 @@ export default function AdaptationReport({
+         const assignedDok = Number(snapshot.assignedDok ?? snapshot.dok);
+         return {
+           key: event.eventKey,
++          question: `${event.source?.assignmentId}|${event.source?.questionIndex ?? snapshot.questionId ?? event.eventKey}`,
+           code: codeOf(event),
+           assignedDok,
+           assignedBand,
+@@ -67,9 +70,13 @@ export default function AdaptationReport({
+           correct: Boolean(event.performance?.isCorrect),
+         };
+       });
++    return { rows: newest, total: answers.length };
+   }, [events, assignmentId, limit]);
+ 
+-  const adaptedCount = rows.filter((row) => row.adapted).length;
++  const questionsIn = (list) => new Set(list.map((row) => row.question)).size;
++  const questionCount = questionsIn(rows);
++  const adaptedCount = questionsIn(rows.filter((row) => row.adapted));
++  const answersRead = total > rows.length ? `the newest ${rows.length} of ${total} answers` : `${total} answer${total === 1 ? '' : 's'}`;
+ 
+   if (!rows.length) {
+     return (
+@@ -88,8 +95,8 @@ export default function AdaptationReport({
+       <h3 style={heading}>What {studentName || 'this student'} received</h3>
+       <p style={note}>
+         {adaptedCount === 0
+-          ? `${rows.length} question${rows.length === 1 ? '' : 's'} delivered, none adapted — every one was exactly as assigned.`
+-          : `${adaptedCount} of ${rows.length} deliveries were pitched differently from the assigned version. The standard was the same in every case.`}
++          ? `${questionCount} question${questionCount === 1 ? '' : 's'} delivered (${answersRead}), none adapted — every one was exactly as assigned.`
++          : `${adaptedCount} of ${questionCount} question${questionCount === 1 ? '' : 's'} (${answersRead}) ${adaptedCount === 1 ? 'was' : 'were'} pitched differently from the assigned version. The standard was the same in every case.`}
+       </p>
+ 
+       <div role="region" aria-label="Adapted deliveries by standard" tabIndex={0} style={{ overflowX: 'auto' }}>
+diff --git a/tests/platform/receivedCountsQuestions.test.mjs b/tests/platform/receivedCountsQuestions.test.mjs
+new file mode 100644
+index 000000000..1e3d09c9c
+--- /dev/null
++++ b/tests/platform/receivedCountsQuestions.test.mjs
+@@ -0,0 +1,46 @@
++// "WHAT THIS STUDENT RECEIVED" COUNTS QUESTIONS, NOT TRIES.
++//
++// The sentence counted one row for each answer and called the rows questions, so a student who answered 33 questions
++// with six second tries read as "39 questions delivered", beside a list saying 29 and 4 were answered.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let Report;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  Report = (await loader.ssrLoadModule('/src/components/teacher/AdaptationReport.jsx')).default;
++});
++after(async () => { await loader?.close(); });
++
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++let made = 0;
++const answer = (assignmentId, questionIndex, extra = {}) => {
++  made += 1;
++  return {
++    eventKey: `e${made}`, occurredAt: made, source: { kind: 'assignment', assignmentId, questionIndex },
++    questionSnapshot: { questionId: `q${questionIndex}`, dok: 2, difficultyBand: 2, assignedDok: 2, assignedDifficultyBand: 2, ...extra }, performance: { isCorrect: true },
++  };
++};
++const read = (events, props = {}) => words(mount(Report, { events, ...props }).output);
++
++test('a second try is another answer, not another question', () => {
++  assert.match(read([answer('a', 0), answer('a', 1), answer('a', 1)]), /2 questions delivered \(3 answers\), none adapted/);
++});
++
++test('the same place in two assignments is two questions', () => {
++  assert.match(read([answer('a', 0), answer('b', 0)]), /2 questions delivered \(2 answers\)/);
++  assert.match(read([answer('a', 0)]), /1 question delivered \(1 answer\)/);
++});
++
++test('a question adapted on both tries is one adapted question', () => {
++  const adapted = { adapted: true, difficultyBand: 1 };
++  assert.match(read([answer('a', 0), answer('a', 1, adapted), answer('a', 1, adapted)]), /1 of 2 questions \(3 answers\) was pitched differently/);
++});
++
++test('when the table is cut short, the sentence says how much it read', () => {
++  assert.match(read([answer('a', 0), answer('a', 1), answer('a', 2)], { limit: 2 }), /2 questions delivered \(the newest 2 of 3 answers\)/);
++});
+-- 
+2.43.0
+
+
+From 05bcb52ef4ca323ef6f83d69a8f1992d0ea5ee3b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 05:21:38 +0000
+Subject: [PATCH 2/3] Ledger: What a student received counts questions, not
+ tries, for the owner's yes
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../notes/received-counts-questions.md            | 15 +++++++++++++++
+ .../components/teacher/AdaptationReport.jsx.json  | 10 ++++++++++
+ 2 files changed, 25 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/received-counts-questions.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/AdaptationReport.jsx.json
+
+diff --git a/docs/plans/switch-ledger/notes/received-counts-questions.md b/docs/plans/switch-ledger/notes/received-counts-questions.md
+new file mode 100644
+index 000000000..bf6284f7b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/received-counts-questions.md
+@@ -0,0 +1,15 @@
++# What a student received counts questions, not tries (lane: demo evidence screens)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**For the owner, in one sentence:** the page called every try a question, so 33 questions read as 39; it now says 33 questions, and 39 answers.
++
++| Today | Proposed |
++| --- | --- |
++| 39 questions delivered, none adapted — every one was exactly as assigned. | 33 questions delivered (39 answers), none adapted — every one was exactly as assigned. |
++| 3 of 39 deliveries were pitched differently from the assigned version… | 2 of 33 questions (39 answers) were pitched differently from the assigned version… |
++| (nothing says that only the newest 40 are read) | …(the newest 40 of 58 answers)… |
++
++**Not changed:** the table, which still has a row for each answer, and what is read.
++
++Held by `tests/platform/receivedCountsQuestions.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/AdaptationReport.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AdaptationReport.jsx.json
+new file mode 100644
+index 000000000..db7a511a1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/AdaptationReport.jsx.json
+@@ -0,0 +1,10 @@
++[
++{"key":"124cd89a09e5e824","at":"+45","box":"a","what":"What a student received counts questions, not tries, for the owner's yes (notes/received-counts-questions.md)"},
++{"key":"137bacc80b64efe2","at":"+47","box":"a","what":"What a student received counts questions, not tries, for the owner's yes (notes/received-counts-questions.md)"},
++{"key":"1fdd966bc43bb72a","at":"+73","box":"a","what":"What a student received counts questions, not tries, for the owner's yes (notes/received-counts-questions.md)"},
++{"key":"5177ee9a47804d1e","at":"+98,2","box":"a","what":"What a student received counts questions, not tries, for the owner's yes (notes/received-counts-questions.md)"},
++{"key":"585563ff84eaf3fc","at":"+76,4","box":"a","what":"What a student received counts questions, not tries, for the owner's yes (notes/received-counts-questions.md)"},
++{"key":"8c85b1f3c1c1fa51","at":"+60","box":"a","what":"What a student received counts questions, not tries, for the owner's yes (notes/received-counts-questions.md)"},
++{"key":"8d14cde1309f1f18","at":"+49,2","box":"a","what":"What a student received counts questions, not tries, for the owner's yes (notes/received-counts-questions.md)"},
++{"key":"c076ee0d378aed49","at":"+31,2","box":"a","what":"What a student received counts questions, not tries, for the owner's yes (notes/received-counts-questions.md)"}
++]
+-- 
+2.43.0
+
+
+From 9bc752c8c21d96919da31585228af0b7ef6be652 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 05:21:52 +0000
+Subject: [PATCH 3/3] Note: which numbers are examples
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ docs/plans/switch-ledger/notes/received-counts-questions.md | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/docs/plans/switch-ledger/notes/received-counts-questions.md b/docs/plans/switch-ledger/notes/received-counts-questions.md
+index bf6284f7b..4b32cd74c 100644
+--- a/docs/plans/switch-ledger/notes/received-counts-questions.md
++++ b/docs/plans/switch-ledger/notes/received-counts-questions.md
+@@ -10,6 +10,8 @@ Box **a**, a visible change with no switch. It waits for the owner's own yes, by
+ | 3 of 39 deliveries were pitched differently from the assigned version… | 2 of 33 questions (39 answers) were pitched differently from the assigned version… |
+ | (nothing says that only the newest 40 are read) | …(the newest 40 of 58 answers)… |
+ 
++The numbers in the first row are a made-up student's; those in the other two are examples.
++
+ **Not changed:** the table, which still has a row for each answer, and what is read.
+ 
+ Held by `tests/platform/receivedCountsQuestions.test.mjs`.
+-- 
+2.43.0
+

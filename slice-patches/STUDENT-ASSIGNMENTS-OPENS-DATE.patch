@@ -1,0 +1,117 @@
+From af78e638ac24bcffb73d270de5690ee8ae569794 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 04:49:54 +0000
+Subject: [PATCH 1/2] A student's assignments say when work opens, not when it
+ is due
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../teacher/StudentAssignmentsList.jsx        |  2 +-
+ .../studentAssignmentsOpensDate.test.mjs      | 40 +++++++++++++++++++
+ 2 files changed, 41 insertions(+), 1 deletion(-)
+ create mode 100644 tests/platform/studentAssignmentsOpensDate.test.mjs
+
+diff --git a/src/components/teacher/StudentAssignmentsList.jsx b/src/components/teacher/StudentAssignmentsList.jsx
+index b904180a6..768ddd791 100644
+--- a/src/components/teacher/StudentAssignmentsList.jsx
++++ b/src/components/teacher/StudentAssignmentsList.jsx
+@@ -65,7 +65,7 @@ export default function StudentAssignmentsList({
+                       ? <button type="button" className="tw-link" onClick={() => onOpenAssignment(assignment.id, classId)}>{assignment.title}</button>
+                       : <strong>{assignment.title}</strong>}
+                     <span className="tw-small tw-muted" style={{ display: 'block' }}>
+-                      {lifecycle.isScheduled ? 'Opens' : lifecycle.isClosed ? 'Closed · was due' : 'Due'} {formatDateTime(assignment.dueAt || assignment.dueDate)}
++                      {lifecycle.isScheduled ? 'Opens' : lifecycle.isClosed ? 'Closed · was due' : 'Due'} {formatDateTime(lifecycle.isScheduled ? lifecycle.releaseAt : assignment.dueAt || assignment.dueDate)}
+                     </span>
+                     {gradesKnown && <WorkloadReceipt receipt={workloadReceiptForStudent({ student, assignment, hasPracticePass: Boolean(excusedAssignmentIds?.has(assignment.id)), nowValue })} assignment={assignment} family />}
+                   </div>
+diff --git a/tests/platform/studentAssignmentsOpensDate.test.mjs b/tests/platform/studentAssignmentsOpensDate.test.mjs
+new file mode 100644
+index 000000000..e6e123526
+--- /dev/null
++++ b/tests/platform/studentAssignmentsOpensDate.test.mjs
+@@ -0,0 +1,40 @@
++// A STUDENT'S ASSIGNMENTS SAY WHEN WORK OPENS, NOT WHEN IT IS DUE.
++//
++// The list on a student's page and in the student drawer wrote "Opens" before the DUE date, so it disagreed with the
++// class page about the same assignment.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let List;
++let formatDateTime;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  List = (await loader.ssrLoadModule('/src/components/teacher/StudentAssignmentsList.jsx')).default;
++  ({ formatDateTime } = await loader.ssrLoadModule('/src/assignmentLifecycle.js'));
++});
++after(async () => { await loader?.close(); });
++
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++const lesson = { id: 'l1', title: 'Lesson', releaseAt: '2026-12-18T06:00:00.000Z', dueAt: '2026-12-21T05:59:00.000Z', questions: [] };
++const at = (iso, assignment = lesson) => words(mount(List, { student: { id: 's1' }, assignments: [assignment], nowValue: Date.parse(iso) }).output);
++
++test('before it opens, the date shown is the day it opens', () => {
++  const text = at('2026-12-16T17:00:00.000Z');
++  assert.ok(text.includes(`Opens ${formatDateTime(lesson.releaseAt)}`), text);
++  assert.ok(!text.includes(formatDateTime(lesson.dueAt)), text);
++});
++
++test('a lesson that carries only a release day shows that day', () => {
++  const { releaseAt, ...dayOnly } = lesson;
++  assert.match(at('2026-12-16T17:00:00.000Z', { ...dayOnly, releaseDate: '2026-12-18' }), /Opens Dec 18, 2026/);
++  assert.ok(releaseAt);
++});
++
++test('once open, and once closed, the date is still the due date', () => {
++  assert.ok(at('2026-12-19T17:00:00.000Z').includes(`Due ${formatDateTime(lesson.dueAt)}`));
++  assert.ok(at('2027-02-01T17:00:00.000Z').includes(`Closed · was due ${formatDateTime(lesson.dueAt)}`));
++});
+-- 
+2.43.0
+
+
+From 975fc7dd021923095ebc5c93451df2958dbaa484 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 05:21:35 +0000
+Subject: [PATCH 2/2] Ledger: A student's assignments say when work opens, for
+ the owner's yes
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../notes/student-assignments-opens-date.md              | 9 +++++++++
+ .../components/teacher/StudentAssignmentsList.jsx.json   | 3 +++
+ 2 files changed, 12 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/student-assignments-opens-date.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/StudentAssignmentsList.jsx.json
+
+diff --git a/docs/plans/switch-ledger/notes/student-assignments-opens-date.md b/docs/plans/switch-ledger/notes/student-assignments-opens-date.md
+new file mode 100644
+index 000000000..18a0e09b8
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-assignments-opens-date.md
+@@ -0,0 +1,9 @@
++# A student's assignments say when work opens (lane: demo evidence screens)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**For the owner, in one sentence:** for work not open yet, a student's page wrote "Opens" before the due date; it now gives the day the work opens.
++
++**Where:** the assignments on a student's page, and in the student drawer. **Not changed:** the words, "Due" and "Closed · was due", the order of the list, and every date itself.
++
++Held by `tests/platform/studentAssignmentsOpensDate.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentAssignmentsList.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentAssignmentsList.jsx.json
+new file mode 100644
+index 000000000..dafebd865
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentAssignmentsList.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"839aff8823088404","at":"+68","box":"a","what":"A student's assignments say when work opens, for the owner's yes (notes/student-assignments-opens-date.md)"}
++]
+-- 
+2.43.0
+

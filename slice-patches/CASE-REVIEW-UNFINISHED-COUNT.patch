@@ -1,0 +1,204 @@
+From 9bd303747fc1e391f37eabd2954f40b0ad6ae0f6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 04:50:06 +0000
+Subject: [PATCH 1/2] The case review says what its unfinished work is made of
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../teacher/caseReview/CaseAttentionTab.jsx   |  6 ++-
+ .../teacher/caseReview/CaseSummaryTab.jsx     |  3 +-
+ src/platform/caseReview/attentionSummary.js   | 11 +++++
+ .../caseReviewUnfinishedCount.test.mjs        | 46 +++++++++++++++++++
+ 4 files changed, 63 insertions(+), 3 deletions(-)
+ create mode 100644 tests/platform/caseReviewUnfinishedCount.test.mjs
+
+diff --git a/src/components/teacher/caseReview/CaseAttentionTab.jsx b/src/components/teacher/caseReview/CaseAttentionTab.jsx
+index 0d0be0c98..62101fdd4 100644
+--- a/src/components/teacher/caseReview/CaseAttentionTab.jsx
++++ b/src/components/teacher/caseReview/CaseAttentionTab.jsx
+@@ -1,3 +1,4 @@
++import { unfinishedLine } from '../../../platform/caseReview/attentionSummary.js';
+ import { EmptyNote, day, pct } from './CaseReviewParts.jsx';
+ 
+ /*
+@@ -38,9 +39,10 @@ export default function CaseAttentionTab({ model, onOpenAssignment, onOpenQuesti
+       </section>
+ 
+       <section className="cr-section" aria-labelledby="cr-attn-incomplete">
+-        <h2 id="cr-attn-incomplete">Incomplete or missing assignments ({attention.incomplete.length})</h2>
++        <h2 id="cr-attn-incomplete">Assignments not finished ({attention.incomplete.length})</h2>
++        {attention.incomplete.length > 0 && <p className="cr-note">{unfinishedLine(attention.incomplete)}.</p>}
+         {attention.incomplete.length ? (
+-          <div className="cr-scroll-x" role="region" aria-label="Incomplete or missing assignments" tabIndex={0}>
++          <div className="cr-scroll-x" role="region" aria-label="Assignments not finished" tabIndex={0}>
+             <table className="cr-table">
+               <thead><tr><th>Assignment</th><th>Status</th><th>Answered</th><th>Final cutoff for this student</th></tr></thead>
+               <tbody>
+diff --git a/src/components/teacher/caseReview/CaseSummaryTab.jsx b/src/components/teacher/caseReview/CaseSummaryTab.jsx
+index 7f2c16c03..4c61aad0f 100644
+--- a/src/components/teacher/caseReview/CaseSummaryTab.jsx
++++ b/src/components/teacher/caseReview/CaseSummaryTab.jsx
+@@ -1,4 +1,5 @@
+ import { CASE_PROVENANCE } from '../../../platform/caseReview/caseProvenance.js';
++import { unfinishedLine } from '../../../platform/caseReview/attentionSummary.js';
+ import { EmptyNote, Prov, Tile, pct } from './CaseReviewParts.jsx';
+ 
+ /*
+@@ -117,7 +118,7 @@ export default function CaseSummaryTab({ model, onOpenTab }) {
+       <section className="cr-section" aria-labelledby="cr-summary-attention">
+         <h2 id="cr-summary-attention">Needs attention (preview)</h2>
+         <ul className="cr-lines">
+-          <li>{attention.incomplete.length} incomplete or missing assignment{attention.incomplete.length === 1 ? '' : 's'}</li>
++          <li>{unfinishedLine(attention.incomplete)}</li>
+           <li>{attention.skillsBreakingDown.length ? `Skills that repeatedly break down: ${attention.skillsBreakingDown.map((entry) => entry.code).join(', ')}` : 'No grade-level skill meets the breakdown rules'}</li>
+           <li>{attention.exhaustedTotal} question{attention.exhaustedTotal === 1 ? '' : 's'} not correct after all available attempts</li>
+           <li>{attention.recoverable.length} item{attention.recoverable.length === 1 ? '' : 's'} of work still open for this student</li>
+diff --git a/src/platform/caseReview/attentionSummary.js b/src/platform/caseReview/attentionSummary.js
+index 16e2c647a..878455b39 100644
+--- a/src/platform/caseReview/attentionSummary.js
++++ b/src/platform/caseReview/attentionSummary.js
+@@ -26,6 +26,17 @@ export const ATTENTION_RULES = Object.freeze({
+   addressFirst: 'Standards ranked by: DOL at least 15 points below instruction on the same standard; then most questions not correct at the end; then lowest final accuracy. A ranking of recorded results, not a diagnosis.',
+ });
+ 
++// Work that is not finished is not all late: the count is always shown with what it is made of.
++const UNFINISHED_WORDS = [['missing', 'missing'], ['closed-incomplete', 'closed partly answered'], ['in-progress', 'partly answered'], ['not-started', 'not started'], ['scheduled', 'not open yet']];
++export const unfinishedLine = (entries) => {
++  const total = list(entries).length;
++  const parts = UNFINISHED_WORDS
++    .map(([status, words]) => [list(entries).filter((entry) => entry.status === status).length, words])
++    .filter(([count]) => count > 0)
++    .map(([count, words]) => `${count} ${words}`);
++  return `${total} assignment${total === 1 ? '' : 's'} not finished${total ? `: ${parts.join(', ')}` : ''}`;
++};
++
+ export const buildAttentionSummary = (model, { nowValue = Date.now() } = {}) => {
+   const now = Number(nowValue);
+   const assignments = list(model?.assignments);
+diff --git a/tests/platform/caseReviewUnfinishedCount.test.mjs b/tests/platform/caseReviewUnfinishedCount.test.mjs
+new file mode 100644
+index 000000000..ef5c004af
+--- /dev/null
++++ b/tests/platform/caseReviewUnfinishedCount.test.mjs
+@@ -0,0 +1,46 @@
++// THE CASE REVIEW'S "NOT FINISHED" COUNT SAYS WHAT IT IS MADE OF.
++//
++// It counted work still open, and work not open yet, as "incomplete or missing": 6, on the same page as tiles saying
++// 1 incomplete and 1 missing.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { buildStudentCaseReview } from '../../src/platform/caseReview/studentCaseReview.js';
++import { buildAttentionSummary, unfinishedLine } from '../../src/platform/caseReview/attentionSummary.js';
++import { RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++import { caseInputs } from './helpers/caseReviewFixture.mjs';
++
++let loader;
++let mount;
++const tabs = {};
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  for (const name of ['CaseSummaryTab', 'CaseAttentionTab']) tabs[name] = (await loader.ssrLoadModule(`/src/components/teacher/caseReview/${name}.jsx`)).default;
++});
++after(async () => { await loader?.close(); });
++
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++const model = buildStudentCaseReview(caseInputs());
++
++test('every kind of unfinished work is named, and the parts add up to the total', () => {
++  const statuses = ['missing', 'closed-incomplete', 'in-progress', 'not-started', 'not-started', 'scheduled', 'completed', 'excused'];
++  const { incomplete } = buildAttentionSummary({ assignments: statuses.map((status, index) => ({ assignmentId: `a${index}`, title: `A${index}`, status })) });
++  assert.equal(unfinishedLine(incomplete), '6 assignments not finished: 1 missing, 1 closed partly answered, 1 partly answered, 2 not started, 1 not open yet');
++  const [total, ...parts] = unfinishedLine(incomplete).match(/\d+/g).map(Number);
++  assert.equal(parts.reduce((sum, part) => sum + part, 0), total);
++});
++
++test('one, and none, read as sentences', () => {
++  assert.equal(unfinishedLine([{ status: 'missing' }]), '1 assignment not finished: 1 missing');
++  assert.equal(unfinishedLine([]), '0 assignments not finished');
++});
++
++test('both tabs say it, and agree with the tiles', () => {
++  const { incomplete, missing } = model.summary.snapshot;
++  const line = `${incomplete + missing} assignments not finished: ${missing} missing, ${incomplete} partly answered`;
++  for (const name of Object.keys(tabs)) {
++    const text = words(mount(tabs[name], { model }).output);
++    assert.ok(text.includes(line), `${name}: ${line}`);
++    assert.doesNotMatch(text, /incomplete or missing/i);
++  }
++});
+-- 
+2.43.0
+
+
+From a9d0483c595ff125450016c42c0ea2bf5de878c9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 05:21:40 +0000
+Subject: [PATCH 2/2] Ledger: The case review says what its unfinished work is
+ made of, for the owner's yes
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../notes/case-review-unfinished-count.md          | 14 ++++++++++++++
+ .../teacher/caseReview/CaseAttentionTab.jsx.json   |  5 +++++
+ .../teacher/caseReview/CaseSummaryTab.jsx.json     |  4 ++++
+ .../platform/caseReview/attentionSummary.js.json   |  3 +++
+ 4 files changed, 26 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/case-review-unfinished-count.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/caseReview/CaseAttentionTab.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/caseReview/CaseSummaryTab.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/caseReview/attentionSummary.js.json
+
+diff --git a/docs/plans/switch-ledger/notes/case-review-unfinished-count.md b/docs/plans/switch-ledger/notes/case-review-unfinished-count.md
+new file mode 100644
+index 000000000..f9ff7a9e4
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/case-review-unfinished-count.md
+@@ -0,0 +1,14 @@
++# The case review says what its unfinished work is made of (lane: demo evidence screens)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**For the owner, in one sentence:** the case review called work that is still open, or not open yet, "incomplete or missing"; it now says how much is missing, partly answered, not started and not open yet.
++
++| Where | Today | Proposed |
++| --- | --- | --- |
++| Summary | 6 incomplete or missing assignments | 6 assignments not finished: 1 missing, 1 partly answered, 3 not started, 1 not open yet |
++| What needs attention? | Incomplete or missing assignments (6) | Assignments not finished (6), and the same line under it |
++
++**Not changed:** which work is listed, its order, the tiles, the printed page and every count behind them.
++
++Held by `tests/platform/caseReviewUnfinishedCount.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseAttentionTab.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseAttentionTab.jsx.json
+new file mode 100644
+index 000000000..86596f214
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseAttentionTab.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"e41336b0c6d5f270","at":"+1","box":"a","what":"The case review says what its unfinished work is made of, for the owner's yes (notes/case-review-unfinished-count.md)"},
++{"key":"e4e6305c32eb206e","at":"+42,2","box":"a","what":"The case review says what its unfinished work is made of, for the owner's yes (notes/case-review-unfinished-count.md)"},
++{"key":"efa67eab4123f830","at":"+45","box":"a","what":"The case review says what its unfinished work is made of, for the owner's yes (notes/case-review-unfinished-count.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseSummaryTab.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseSummaryTab.jsx.json
+new file mode 100644
+index 000000000..11e846cb3
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseSummaryTab.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"9de7d29c2c879bbb","at":"+2","box":"a","what":"The case review says what its unfinished work is made of, for the owner's yes (notes/case-review-unfinished-count.md)"},
++{"key":"a8577289b6392a06","at":"+121","box":"a","what":"The case review says what its unfinished work is made of, for the owner's yes (notes/case-review-unfinished-count.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/caseReview/attentionSummary.js.json b/docs/plans/switch-ledger/src/platform/caseReview/attentionSummary.js.json
+new file mode 100644
+index 000000000..b82707fad
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/caseReview/attentionSummary.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b6fef29576bfb1bd","at":"+29,11","box":"a","what":"The case review says what its unfinished work is made of, for the owner's yes (notes/case-review-unfinished-count.md)"}
++]
+-- 
+2.43.0
+

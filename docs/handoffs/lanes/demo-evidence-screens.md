@@ -2,6 +2,48 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 23 December 2026: the second walk, as a visiting coordinator
+
+`main` `e9327740ce0d`, 86 screens, the teacher in both views and the root administrator, behind the block: no outside request got out. The made-up school's own files come from the preview branch, with one shared file its goals need (`functions/shared/goalEvidence.mjs`); everything else is `main`'s.
+
+**In short**
+- **Nothing that was empty has filled.** Every empty row of step 1's table reads the same on this `main`. Most wait for EV1.
+- **Ten places where a screen contradicts another, or itself.** Three are cut below. Seven are claims: their files or their words are not mine.
+
+### Three held patches
+
+Each is on its own on `e9327740ce0d` and **waits for the audit and the owner's yes by number**. No server functions. Nothing added to the first load (by content, names held still: 0 bytes each).
+
+| Patch | A visitor sees today | With it | sha256 | Tree after |
+| --- | --- | --- | --- | --- |
+| `STUDENT-ASSIGNMENTS-OPENS-DATE` | "Opens Dec 20, 11:59 PM" on a student's page. That is the due date; the class page says it opens Dec 18 ([picture](demo-evidence-screens/27-opens-before.jpg)) | "Opens Dec 18, 12:00 AM" ([picture](demo-evidence-screens/28-opens-after.jpg)) | `d0c7a822fffcaa2e030501fa14c4656c505e396a96372ae32ff420b67dc4ff0e` | `546bcf39faf9890c0e1e997a29f0fbcab7d8282c` |
+| `RECEIVED-COUNTS-QUESTIONS` | "39 questions delivered", for a student who answered 33: each second try was counted as a question ([picture](demo-evidence-screens/29-received-before.jpg)) | "33 questions delivered (39 answers)" ([picture](demo-evidence-screens/30-received-after.jpg)) | `37a522df6aae1ef1d423c755033a0e217bc1123ccf6bb97bcc6dc0a9e627aff8` | `a7126b2607b3e14420dbb78c3255f1da5a39bb85` |
+| `CASE-REVIEW-UNFINISHED-COUNT` | "6 incomplete or missing assignments", on the page whose tiles say 1 incomplete and 1 missing. Four of the six are still open or not open yet ([picture](demo-evidence-screens/31-case-before.jpg)) | "6 assignments not finished: 1 missing, 1 partly answered, 3 not started, 1 not open yet" ([picture](demo-evidence-screens/32-case-after.jpg)) | `96bd1c59a34c8c63ae34e762a192257f853137d9698a7f0afc614352c47f07b5` | `fd3c14fa107fb6a26a4138ad0ba1d28c13656b96` |
+
+| Check | Result |
+| --- | --- |
+| New tests | 3, 4 and 3, all pass |
+| Planted faults | 3, 4 and 3, all red |
+| Ledger, lint, build, first-load check | Exit 0 for each patch |
+| On screen, behind the block | Before and after, as pictured; the first two also at 390 wide |
+| Full platform suite | One run on all eight standing patches together, tree `ad265aacc3b1534fcb6a5420c0d9693f18b0132e`: **still running** |
+
+### Seven claims, not cut
+
+| Where | What contradicts | Why | Whose |
+| --- | --- | --- | --- |
+| **Home** (new view), Algebra I Period 1 | "GRADING: Nothing waiting" ([picture](demo-evidence-screens/33-home-nothing-waiting.jpg)), while Grade Export has two lessons to export ([picture](demo-evidence-screens/34-export-two-ready.jpg)) and Action Center lists both | The card counts reviews, questions and retests only: `src/platform/teacher/nextView/homeModel.js:240` | The integrator's |
+| **Class & Bell Schedule** → Course & rigor | Period 3 is "Algebra I" ([picture](demo-evidence-screens/35-schedule-course.jpg)). Its classes are Algebra II everywhere else | The school has no saved course settings, so every period shows the default as if chosen (`src/platform/rigor/courseProfiles.js:37`). A class's own course is not read here | The integrator's: the classes come from `TeacherWorkspace.jsx` |
+| **Class page** and **Analytics** | "Inclusion supports 1" and "Students with supports… 2" for the same class | One counts the inclusion mark only (`src/ClassesWorkspace.jsx:94`); the other counts any support. The student it leaves out has five | The integrator's |
+| **Learning Profile**, and the student's own week | "Review, after how your recent work on this went", beside "0 of 12 usable pieces of evidence" | "Review" is what is left when nothing else fits, so it is said with no recent work (`src/platform/path/recommendationV2.js:173`) | My Math Path. A student reads it too |
+| **My Math Path**, next focus | "Transformations of exponential and logarithmic graphs. Your class is working on this now." The class is on 3×3 systems | Read in code: it follows the pacing calendar, and the school has no pacing of its own | The made-up school's files (a) |
+| **Grade Export**, Algebra II Period 3 | "To export 0" above a button "Select all 1 exportable" | The button also counts a lesson already exported (`src/components/teacher/GradeTransferCenter.jsx:959`) | Grade export. Proposed words: "Select all 1, already exported" |
+| **Mastery** and **Case review**, one student, A2.7D | 92% on one; 93% and 89% on the other | Three right answers to three questions: a weighted score, right in the end, and right first time. Mastery does not say its figure is weighted | Words, for the owner |
+
+### What this walk did not cover
+
+The student's own screens, the dark theme, and a phone, except for the two patches above. Test Item Analysis still cannot be opened: the school has no Test Cycle.
+
 ## Offered to the integrator: the class page's rigor button
 
 **For the integrator, who is building this button. Nothing here is a delivery.** Finished 23 December 2026, on `main` `e9327740ce0d`.
@@ -59,7 +101,7 @@ Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest f
 | On screen, behind the block | The made-up school has no exam-style question. In the test browser only, I marked six questions the class had really answered as SAT-style. [Before](demo-evidence-screens/22-ccmr-before.jpg): "30 students have met no exam-style question". [After](demo-evidence-screens/23-ccmr-after.jpg): 25 students with 6 each and their share right, and 5 who had not answered any |
 | Ledger, lint, build, first-load check | Exit 0 each |
 | First load, by content, names held still | 0 bytes more: 135,293, 698,445 and 809,011. My first two cuts added 4 to 29, so they were changed |
-| Full platform suite | **Not ready for audit: the run on this cut is still going** (five patches together, on `e9327740ce0d`, tree `4e86e68b285bff7b118add03ad205b68313926f9`). The run on the cut before, tree `5377d925134f3d5df7910411e6f203da0f9c5dcb`: 22,187 run, 22,184 pass, **1 fail**, 2 skipped. `texasLogicGuard.test.mjs` failed because the patch decided by the word CCMR a second time in the dashboard. The working-out moved into the CCMR view itself; the test's pinned count was not touched |
+| Full platform suite | One run on the five patches together, on `e9327740ce0d`, tree `4e86e68b285bff7b118add03ad205b68313926f9`: **22,187 run, 22,185 pass, 0 fail, 2 skipped**, exit 0 for each shard. The two skipped need an emulator. Sent to audit two. The run on the cut before, tree `5377d925134f3d5df7910411e6f203da0f9c5dcb`: 22,187 run, 22,184 pass, **1 fail**, 2 skipped. `texasLogicGuard.test.mjs` failed because the patch decided by the word CCMR a second time in the dashboard. The working-out moved into the CCMR view itself; the test's pinned count was not touched |
 
 It adds the same ledger file as `TEKS-COUNTS-SUBMITTED-WORK`, `docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json`. Whichever lands second: join the two lists, sorted by key. The product files merge.
 
@@ -440,6 +482,7 @@ No test suite, lint, build of `main`, emulator or first-load measure: no product
 
 ## Verdicts and rulings received
 
+- **23 December 2026, 04:11 UTC, the lanes lead:** the class page's button stays a finished draft, unchanged unless the integrator asks. Counts to the lead, CCMR to audit two. Then the second walk, with a polish row for anything still empty or contradicting another screen.
 - **23 December 2026, 04:03 UTC, the lanes lead:** the integrator builds the class page's button itself, so way 2 is not mine to cut; the finding is offered above. New work: walk the evidence screens again on `e9327740ce0d` as a visiting coordinator.
 - **23 December 2026, 04:02 UTC, the lanes lead:** the class page's button: way 2, cut held, with progress and a plain sentence on failure; way 1 not to be cut. Audit one's point stays on the page, not in the patch. CCMR goes to an audit when its suite is in.
 - **23 December 2026, 03:52 UTC, the lanes lead:** `TEKS-COUNTS-SUBMITTED-WORK` is audit one's TAKE, on the owner's yes by number. CCMR: write it up and cut it held. The class page's button: take the claim, and stop if the cure is in how students are fetched. Bytes by content on everything.
@@ -467,3 +510,15 @@ Raised only. Seen at 1366 by 768. Rows already on another lane's page are left o
 | Path Simulator → Question bench → Submit | A right answer is recorded as skipped | yes, once the bench opens | teacher, visitor | `src/components/teacher/PathSimulator.jsx:965` | a made-up lesson, in a test |
 | Path Simulator → Question bench, the question list | Raw math marks, such as "Factor completely: $8c^3 - g^3$" | no | teacher, visitor | `src/components/teacher/PathSimulator.jsx`, the question list | demo school, preview `adf44521d` with the bench patch |
 | Mastery matrix, A2.7E | "100%" above "Insufficient" for most students: there are only a few questions on it, and nothing says so | yes | teacher, visitor | `src/masteryEngine.js:56` | demo school, preview `adf44521d` |
+| Home (new view), a class with grades to export → the Grading card | "Nothing waiting", with two lessons ready to export | yes | teacher, visitor | `src/platform/teacher/nextView/homeModel.js:240` | demo school on `main` `e9327740c` |
+| Class & Bell Schedule → Course & rigor by class | Period 3 says Algebra I; its classes are Algebra II | yes | teacher, visitor | `src/platform/rigor/courseProfiles.js:37` | the same |
+| Class page → Inclusion supports; Analytics → Students with supports | 1 on one, 2 on the other | yes | teacher, visitor | `src/ClassesWorkspace.jsx:94` | the same |
+| A student → Learning Profile → This week | "Review, after how your recent work on this went", with no evidence yet | yes | student, teacher, visitor | `src/platform/path/recommendationV2.js:173` | the same |
+| A student → My Math Path → next focus | "Your class is working on this now", for something the class is not on | yes | student, teacher, visitor | `src/platform/path/recommendationEngine.js:505` | the same |
+| Grade Export | "To export 0" above "Select all 1 exportable" | no | teacher, visitor | `src/components/teacher/GradeTransferCenter.jsx:959` | the same |
+| Mastery matrix and Case review, one standard | 92%, 93% and 89% for one student | no | teacher, visitor | not one line | the same |
+| Gradebook, as it opens | A lesson nobody has started, past its due date: 30 not started. The finished one is six down in the list | yes | teacher, visitor | `src/platform/teacher/gradebookScope.js:16` | the same |
+| Action Center → a grade export row | "Grade Transfer", for the screen the menu calls Grade Export | no | teacher, visitor | `src/platform/teacher/teacherActionCenter.js:187` | the same |
+| Case review → What needs attention?, a lesson not open yet | "Assigned · not open yet · still open" | no | teacher, visitor | `src/components/teacher/caseReview/CaseAttentionTab.jsx` | the same |
+| A student → My Math Path | "Welcome back, Garza, Morgan!" to the teacher | no | teacher, visitor | not looked up | the same |
+| Demo Experience, two class cards | "1 students" | no | visitor | not looked up | the same |
