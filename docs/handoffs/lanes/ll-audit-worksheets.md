@@ -19,6 +19,7 @@ Rebuilt on 4E, in the README's order. Every sha256 and tree matches it. **Verdic
 | 10.R4 | `592fca0871d49eade505f4f70e47c8c26e5ad61a11d27db7bbc48f462502188a` | `272225f7f055` |
 | 11.R4 | `cdff90a5f282d2cf0315477c7177b66b7b9938886aad88a7b692a1483e820856` | `986dcd242c81` |
 | 12.R4 | `be5f4b31fcfae50d9c75c2b40f285d70d1cc00dedc659c6edd0dee0e0ec088f3` | `ac2f9de250e4` |
+| 12T-LOADS-ARE-LISTED (a test) | `c4fc69597bff63789f38a38981bea303cb48df55b642c9877cd0213819e654cc` | `16b2e8c3d525` |
 | 13.R2 | `ad3498da5986b0560b56a29d821e7da010c6a3b092e0c4227238abc0dcbdd041` | `0f50eaad708c` |
 | 4B.ON-12.R4 | `fc2eb0aecf704c89cc7246459d88d0ff0cc19bf0136eb759c5a38c49b239fd2e` | `25c18ffcbd20` |
 | 4C.ON-4B-12.R4 | `8ab02f80d13388cea1e889e0b3192484625ec9611316bd2925ddccea627b362a` | `98cf6f074be1` |
@@ -30,6 +31,8 @@ Rebuilt on 4E, in the README's order. Every sha256 and tree matches it. **Verdic
   - One of today's names (`staticGraphEnds`) taken off the list: +32 bytes, nothing red.
   - `Workspaces` taken off the list: +737 bytes; the budget check passes, but a test goes red.
   - Advised: a test that reads the imports of the three files and fails on any that is neither listed nor known to be shared today.
+  - **The lane has made that test: 12T.** Two names taken off the list and five ways of writing a new load (plain, for its effect only, re-exported, on demand, over several lines) each turn it red. It reads the three files only, not what they load in turn.
+  - **12T, 13 and 4B do not go on one after another as cut.** 13 and 4B each stand on 12, and 12T adds to the same place in the lane's ledger notes. No code or test conflicts. Whoever lands them must cut the notes again.
 - **Paper, screen and key:** all 145 figures to match still agree with the key. From R2 to R4 the student sheets differ in 17 built-in questions: 7 gained arrowheads, and 10 with graphs to choose from are now ordered by the screen's rule, the four looked at with the same names in the same order.
 
 ## Round three: the lane's R3 cuts (withdrawn, but 6, 4T, 4E and 4D stand)
