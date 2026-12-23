@@ -20,6 +20,10 @@ Branch `claude/lane-answer-keys-design`, on `main` `3c11bfce`. Two design pages 
 - 136 Exit Ticket questions in 47 lessons (57 files), and 8 in 5 older files; the server can mark all of them. No lesson file has a Quiz.
 - On the emulators, from Submit to the server's reply: median 0.16 s for the Exit Ticket and 0.19 s for a Quiz of made-up questions, 0.32 s at worst, about 2 s for a first press. 120 presses, all marked by the server. **Not classroom waits.**
 
+- **These are not slice 1a and give no classroom figure.** Slice 1a (real Chromebooks, real server) still needs the marking fix on `main`, a go-ahead by file, and the owner's own yes for anything touching the real server.
+- **The marking fix is not on `main`** (checked at `e9327740ce0d`, 23 December 04:30 UTC), so no slice may start.
+- The scripts have a test, `tests/platform/answerCheckMeasure.test.mjs`: 4 tests, green, each shown red with its fault planted (8 faults). On this branch only, not offered.
+
 ## Option E, ahead of the build (2026-12-23)
 
 Written on this branch (its `main` is `3c11bfce`), with main read at `e9327740ce0d`. **Not offered.**

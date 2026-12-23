@@ -20,7 +20,7 @@ const summary = (role) => {
   };
 };
 writeFileSync(out, `${JSON.stringify({
-  label: 'Local emulators and made-up questions. Not classroom waits.',
+  label: "These are emulator times on one computer. They are not slice 1a and give no classroom figure. Slice 1a (real Chromebooks, real server) still needs the marking fix on main, a go-ahead by file, and the owner's own yes for anything touching the real server. Made-up students and questions.",
   counts: read(counts), markingStepAlone: read(server), pressOnEmulators: { exitTicket: summary('dol'), quizOfMadeUpQuestions: summary('quiz') },
   noInternetToday: offline,
   rawPresses: runs.map((run) => ({ role: run.role, student: run.student, firstAfterStart: run.firstAfterStart, recordedByServer: run.recordedByServer, ms: run.presses.map((press) => round(press.ms)), serverMs: run.presses.map((press) => round(press.serverMs)) })),

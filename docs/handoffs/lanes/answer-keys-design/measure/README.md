@@ -2,7 +2,7 @@
 
 **23 December 2026.** Nothing of the fix is built. Lesson files and app read on `main` at `e9327740ce0d`. Made-up students and questions, local emulators only. Raw results: `results.json`.
 
-**These are emulator times on one computer. They are not classroom waits.**
+**These are emulator times on one computer. They are not slice 1a and give no classroom figure. Slice 1a (real Chromebooks, real server) still needs the marking fix on main, a go-ahead by file, and the owner's own yes for anything touching the real server.**
 
 ## 1. What would move to the server
 
