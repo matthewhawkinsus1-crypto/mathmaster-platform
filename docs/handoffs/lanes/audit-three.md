@@ -2,6 +2,32 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Main `716113f5d045` (#949): everything taken applies; the edited checks of teacher data N (23 December 2026, 18:54 UTC)
+
+**Covers:** every stack I have taken, from scratch on main `716113f5d045` (hash from git), whole-stack ledger against main: all exit 0. No patch of mine touches the two files #949 changed. Its new test passes on the solver set, with 299 related tests, none failed or skipped. No verdict changes.
+
+| Stack | Tree on `716113f5d045` |
+| --- | --- |
+| solver set with the ALTERNATIVE | `f94dcdb8a700` |
+| EV-1 and CR-1, all five | `5fe516071ed7` |
+| the five that land together | `9658116f353a` |
+| landing 01 + 02; with the five | `f1eb35089c45`; `3e2e39791fe2` |
+| keyboard link | `762e48180f7a` |
+| late answers, four slices; with the on-hold test (ledger not run on that one) | `22fafe86e1f6`; `acdd73eddad8` |
+| exit tickets and join; the held upgrade alone (ledger not run) | `b228cd8c8bbe`; `56b67aef2b02` |
+| failure notices; needs review; open grades names | `d19588db7ce7`; `50a82d8da968`; `9ab5ebfe7f1f` |
+| attendance: keeps place; history; first mark | `8d9a7e130658`; `eb622a696179`; `20125eed04de` |
+| grades caught up; bell schedule words; live room four | `8a7b7bb7317c`; `5feb5ace380d`; `6fa922f88f3a` |
+| rewards two; discipline with records join | `9e106ffd494e`; `43de71680c7d` |
+| answer box; step keeps the cursor; own numbers | `1774932c94ef`; `4f2f04e1c11f`; `318e28af9df3` |
+| classes before repairs; teacher data N; B | `5de82c33cfa4`; `d6c47c9b66d3`; `7fefb4c27c8e` |
+
+**My own browser results stay evidence for the mains they name.** Of them, only the question editor's job ran on this main. The run the lanes lead asks for on `716113f5d045` is the lanes'.
+
+**Teacher data N (`f301cd506083`), its edited checks:** the lane reports exit 0, in CI's fonts, for all three edited drivers, with all its patches together. I read the two one-line edits again: each finds the same card by its new name, "Several answers" for "multiAnswer", as exactly as before. The lane did not run main's own copy of them on the patched app, and neither did I; by reading it stops there, because the old name is no longer on the screen. The verdict stands: TAKE once the owner says yes.
+
+**Not run on this main:** full suites, emulators, and all other browser jobs.
+
 ## Six held word cuts for the question editor and the Repair Centers: five TAKE once the owner says yes, one TAKE WITH CHANGES (23 December 2026, 18:52 UTC)
 
 **Covers:** `claude/lane-polish-fixes-assignments-library` at `f65a3758c`. On `6cfea1a5890e` all six trees from scratch are the lane's. Main has moved since; on `716113f5d045` each applies unchanged, alone, ledger 0:
