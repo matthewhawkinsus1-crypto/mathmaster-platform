@@ -151,10 +151,12 @@ const fitsWidth = async (page) => {
 {
   const { page, errors } = await open('item=noSolutionNoParallel');
   const canvas = page.locator(`${ROOT} canvas`);
-  const box = await canvas.boundingBox();
+  let box = await canvas.boundingBox();
+  const find = async () => { box = await canvas.boundingBox(); };
   const knob = async () => (await canvas.getAttribute('data-plane-space-knob')).split(',').map(Number);
   /** Press the picture where plane `name` is on top: found the way a student finds it, by pressing. */
   const grab = async (name) => {
+    await find();
     for (let y = 0.2; y < 0.85; y += 0.05) {
       for (let x = 0.2; x < 0.85; x += 0.05) {
         await page.mouse.click(box.x + box.width * x, box.y + box.height * y);
@@ -191,6 +193,8 @@ const fitsWidth = async (page) => {
   // Dragging a plane's knob tilts it to whole numbers the controls can reach.
   const tilt = async (name, by) => {
     await grab(name);
+    await settle(page);
+    await find();
     const [x, y] = await knob();
     await drag([box.x + x, box.y + y], by);
     return (await planes(page))['ABC'.indexOf(name)];
