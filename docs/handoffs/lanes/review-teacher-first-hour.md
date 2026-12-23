@@ -366,7 +366,7 @@ Ranked, worst first.
 
 **`worksheet-prints-every-part` is withdrawn: do not land it.** The worksheet lane's `WORKSHEET-1`, `2`, `2B`, `3` and `4` do the same work for every built-in question. Checked on this main with those five applied (tree `e5b92365d535`): question `m4t1l4-cw-1` prints its three parts and the four choices in the screen's order, the key's sentence is one of them, the key reads "√81 = 9", and all eight checks of my browser test pass.
 
-**`grades-caught-up`** applies alone with the switch ledger at 0. **Full gates: waiting their turn; the results go here.**
+**`grades-caught-up`** applies alone with the switch ledger at 0. **Full gates, second cut `8065012a6e39`** (tree `143559eb305e`): lint, build, budget, build:firebase and journeys 0; four shards 0, 22,158 pass, 2 skipped; `studentGradesRaise.mjs` passes. The first cut, `1bd135c5b560`, failed one test: `studentGradeCenterActions.test.mjs` pins the exact line that draws the list, and the patch adds a property to it. The pin now names the property, as strictly as before. On the newer main `2e9ff54b9` it applies (tree `5744e22607a9`), with the ledger and its own tests at 0; no full suite there.
 
 | File | Red on main | Mutations | First load, by content (sign-in, student's Home, teacher's Home) | Needs |
 |---|---|---|---|---|
