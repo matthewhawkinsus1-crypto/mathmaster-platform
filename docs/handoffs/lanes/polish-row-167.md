@@ -1,6 +1,6 @@
 # Polish row 167: the Action Center on a phone, and the bell schedule
 
-**HELD: each patch changes what a teacher sees on a phone, so each needs the owner's yes, by number.** The full platform suite is running on the landing set with both on top; its result will be written below.
+**HELD: each patch changes what a teacher sees on a phone, so each needs the owner's yes, by number.** Both are audited (take) and the full platform suite is clean on the landing set with both on top.
 
 **Cause:** `src/App.css:389` gives every teacher table 640px at any width. **These patches do not touch that rule.** Each overrides it for its own table only, below 768 only. The other tables it reaches are rows in the Polish notes.
 
@@ -44,7 +44,7 @@ All were applied with `git am` to a fresh checkout and gave these trees. Withdra
 | Build, first-load check | Exit 0 | Exit 0 |
 | First load by content, names held still | 0 bytes on sign-in, Student home and Teacher home; no file changed | The same |
 | Lint | Exit 0, whole repository, on the first cut; the changed files again after | The changed files: no error |
-| Full platform suite | Running, on the landing set with both on top (tree `9408bf36`) | The same run |
+| Full platform suite, on all eight landing files with both on top (main `2e9ff54b9`, tree `9408bf36a180da8c499287578e6a94f617a6b245`), finished 07:24 UTC, 23 December | **22,263 run, 22,261 pass, 0 fail, 2 skipped**, in 24 parts, each exit 0, counts added up. The two skipped are the Teams grade tests the teacher data lane also reports | The same run |
 
 The layout, build and first-load checks ran on main `e9327740c`; since then main changed no file these patches touch, and the Action Center re-cut changed only browser tests.
 
