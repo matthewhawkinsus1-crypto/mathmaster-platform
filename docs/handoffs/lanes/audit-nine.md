@@ -66,7 +66,7 @@ Each changes the usual view, so each also needs the owner's yes.
 
 | Step | Tree | What stops | Checks |
 | --- | --- | --- | --- |
-| main into #901 (`8de344754a92`) | `0c5738755ddc` | the workflow and four ledger records | ledger, lint and build exit 0; 3,358 related tests pass, 0 fail; `setupGuard` and `colleagueClass` pass |
+| main into #901, pushed as `9e624b78bb60` | `0c5738755ddc` | the workflow and four ledger records | ledger, lint and build exit 0; 3,358 related tests pass, 0 fail; `setupGuard` and `colleagueClass` pass |
 | then #925 | `54fcb433f199` | also the heading comment of `studentNameJourneys.mjs` | ledger exit 0 |
 | then #926, with the roster fix | `ea8c4b706986` | also `LessonPreflightModal.jsx` (two imports, keep both) and `fakeFunctions.js` (two functions, keep both) | ledger exit 0 |
 | then #928, with its patches and a new record | `6fc733e08e6a` | also `preflightSteps.js`, see below | ledger, lint and build exit 0; 1,329 related tests pass, 0 fail; `setupGuard` and `studentName` pass |
@@ -100,6 +100,26 @@ Main now also holds #922, #923, #930 to #933, #937 and #939. The teacher view la
 - **Ran:** lint exit 0 on all four. On the last tree: build exit 0; 1,555 tests around the changed files pass, 0 fail; `colleagueClass`, `newTeacherViewParity` (96 journeys), `plainDistrictWalk` (72 screens) and the main `journeys` pass.
 - **The lane's full suite has passed** on the last tree: 22,274 pass, 0 fail, 2 skipped.
 - **Not run by me:** the full suite on these trees. On the older main mine passed.
+
+## A teacher reads a student's week: TAKE, with the owner's yes, after the goals lane's patches
+
+`claude/lane-teacher-view-standard` at `2084558fa`; `slice-patches/teacher-reads-the-week/`.
+
+| Patch | sha256 | Tree | Verdict |
+| --- | --- | --- | --- |
+| `GOALS-THREE-on-the-four` | `48e5d4679bd8` | `c864febec431` | the join is right |
+| `TEACHER-READS-THE-WEEK` | `75f311d7a4fc` | `9f36871a1db5` | TAKE |
+
+Both trees are on main `5e709c6d28ac` with the four pull requests in it, and are as the lane printed them.
+
+- **The goals join, read against the three originals:** the program code is the goals lane's, line for line. Only `fakeFunctions.js` and `inertFirebase.mjs` differ, and each keeps what both sides added. I read the join, not the goals patches themselves; they still need their own audit and the owner's yes.
+- **The two borrowed grade sentences are safe.** The teacher's words are cut from the student's by a pattern, so a rewording in the grading module could break them without a sound. I reworded each in turn and the patch's own test failed both times.
+- **Not offering the teacher the swap is right:** the pick would be saved nowhere.
+- **Nothing graded, saved or sent changes.** The student's words stay as they are; the walk opens the student's page and holds them.
+- **Ran:** every product line read; ledger exit 0 at each step; lint and build exit 0; 709 related tests pass, 0 fail; `accessibilityTeacherStudentDetailTabs` passes at both sizes.
+- **Faults of mine:** five, all caught: the two rewordings, the student given the teacher's words, the swap offered to the teacher, a closed week called open.
+- **On today's stack** (main `0d0883f236ff` with the four, `6fc733e08e6a`): both apply as they are, giving `222af3a6d7ee` and `baf5b1e036a1`; ledger exit 0; 411 related tests pass, 0 fail.
+- **Not run by me:** a full suite (the lane's: 24,318 pass, 0 fail), first load, the new view's own drawing.
 
 ## Polish lane, batch thirteen (three patches): TAKE all three, with the owner's yes, once a full suite has passed. `GRADES-OPENS-ON-WORK` needs a new cut after #925
 
