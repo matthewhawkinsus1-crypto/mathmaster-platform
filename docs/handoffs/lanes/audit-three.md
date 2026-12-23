@@ -2,6 +2,48 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Six held word cuts for the question editor and the Repair Centers: five TAKE once the owner says yes, one TAKE WITH CHANGES (23 December 2026, 18:52 UTC)
+
+**Covers:** `claude/lane-polish-fixes-assignments-library` at `f65a3758c`. On `6cfea1a5890e` all six trees from scratch are the lane's. Main has moved since; on `716113f5d045` each applies unchanged, alone, ledger 0:
+
+| Patch | sha256 | Tree on `6cfea1a5890e` | Tree on `716113f5d045` | Verdict |
+| --- | --- | --- | --- | --- |
+| `HELD-EDITOR-SHOWS-THE-QUESTION` | `963978b91d42` | `e6ff72ff6a57` | `87f7d1046111` | TAKE once the owner says yes |
+| `HELD-CLIPBOARD-REFUSED-IN-WORDS` | `31c06bd9c4ce` | `3e3bd3c92fc7` | `2b652f679d10` | TAKE once the owner says yes |
+| `HELD-REPAIR-SAYS-WHAT-CHANGED` | `488dd881787d` | `75bb1552649e` | `d10007cc5114` | **TAKE WITH CHANGES**, then the owner's yes |
+| `HELD-REPAIR-CENTER-PLAIN-WORDS` | `e1e9714dcac3` | `47a614a808c2` | `55b4896eb169` | TAKE once the owner says yes |
+| `HELD-EDITOR-COUNTS-QUESTIONS` | `68511efb5e64` | `ab674f9a2d11` | `2f0b0e9d8755` | TAKE once the owner says yes |
+| `HELD-EDITOR-NAMES-GRADE-EXPORT` | `bdd4f1023a2b` | `c7dd218871a2` | `8bce37befb7e` | TAKE once the owner says yes |
+
+**All six joined** on `716113f5d045`: tree `2ed29fed2393`, ledger 0, no clash in a product or test file; the three ledger records need every row of each. First load by content, names held still: **0 bytes, no file changed**, on sign-in and both Homes. CI's `question-editor` job on the shared runner, CI's fonts: exit 0, both commands. No existing check is edited and no server file changes.
+
+### REPAIR-SAYS-WHAT-CHANGED: the two changes
+
+1. **"Changes other settings." can mean the question's own mathematics.** `repairChangeWords` knows none of `equation`, `equationLatex`, `equations`, `table`, `options` and others. In 527 of the 1,729 built-in questions, mathematics or choices sit in such a field. In the question editor that line is all a teacher sees before applying a repair, on a live lesson too; main at least names the field. **Change:** `src/platform/preflight/questionRepairImport.js`, in `repairChangeWords`, `'other settings'` becomes `'other parts of the question'`. Better still, a row of `CHANGE_WORDS` for the mathematics.
+2. **"Changes nothing" can be untrue.** A question can carry a role that is not its section's: main lets a repair reply do that, and `REPAIR-IMPORT-KEEPS-SECTION` is what stops it. For a Quiz question marked "practice", a reply that leaves the role out puts it back under the Quiz's rules, and the new line says "Changes nothing: it is the same as the saved question." No built-in question is like this. **Change, same file:** `stageSingle` also returns `sectionRole: row.section?.role || ''`; `repairChangesToShow` and `repairChangeLine` take it and keep the `activityRole` change when the old role is not the section's; the callers in `AssignmentQuestionEditor.jsx` (one) and `IncompleteAssignmentRepairCenter.jsx` (two) pass it.
+
+**What I tried:** both changes in scratch. The second case then reads "Changes the part of the lesson it is in."; the patch's two assertions that quote the old words move with them; 71 tests around the repair import pass. Please add one test for each.
+
+### The lane's five questions
+
+1. **Formulas on the cards:** I opened all 57 built-in lessons in the editor at 1366 by 768: 1,729 cards, 910 with mathematics, 261 with a fraction. No blank is left. The four-line cut leaves 16 cards short. Because that cut hides what passes its edge, I compared close-ups of settled cards with it on and off: at most one row of pixels under a fraction is lost, and all can be read. The forced-colours case is CI's to answer; I did not run it.
+2. **If the file with the words does not load:** I blocked it. The cards show main's words, "Solve {{equation}}." and "stepAlgebra". It works, but no test holds it: with the fallback taken out all four tests stay green. One test would close that.
+3. **The blocked clipboard without the repair pair:** confirmed. After Paste AI Weight Review the sentence stands about 11,900 pixels down a 37-question editor, out of sight, where main puts its own error. The pair brings up the error of Paste AI Replacement, not this one.
+4. **The Grade Export message:** seen on screen, on a lesson with student work, after changing one weight and pressing Save.
+5. **The three ledger records:** joined with every row kept, ledger 0.
+
+**My own breaks.** Red: the example not marked as one; numbers drawn afresh each time; Remove with the stored words; every error reworded; one clipboard call missed; a real move hidden; a wrong question number in the upload's Repair Center; two states swapped; an id back; the counts swapped; the old name back. **Green, so not held:** the fallback above, and the number in the question editor's own Repair Center, which I made one too low.
+
+**Raise only:**
+- The box before Remove still shows code for 160 of 1,729 questions, for example "Simplify \dfrac 36a^6b³ 6a²b³", because the plain-text helper does not know `\dfrac` and a few others. Main shows code there too.
+- 114 questions are labelled "Math tool", because the list has no name for their tool.
+
+**How I reached the screens:** the real editor on main's own check page (`questionEditorPreflight.html`), with built-in lessons, in CI's fonts, behind the block. I did not drive the unfinished upload's Repair Center on screen; I read it and ran its tests.
+
+**For the owner, in plain words:** may the question editor and the Repair Centers use the new words in the lane's table? The main ones: a question written with blanks is shown as "For example: Solve 4x + 3 = −13."; "37 questions · grade weights add up to 59.5"; "Your browser blocked the clipboard, so nothing was copied or pasted…"; "Needs repair" in place of ids and codes.
+
+**Still the lane's:** the other browser jobs (54 by its count) and the forced-colours case in CI.
+
 ## A late answer to a Test on hold, test only: TAKE (23 December 2026, 17:39 UTC)
 
 **Covers:** `LATE-TEST-ANSWERS-ON-HOLD-TEST`, `claude/lane-review-student-chromebook-day` at `909c5dac7`, sha256 `e5b743a749f5`, on main `6cfea1a5890e` over the four late-answer slices. Tree from scratch `eb73d9013b4c`, the lane's. Ledger 0. One new file, no product line; the four confirmed hashes do not move. It lands after the slices or not at all.
