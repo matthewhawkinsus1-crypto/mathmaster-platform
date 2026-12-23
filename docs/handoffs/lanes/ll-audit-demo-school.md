@@ -23,7 +23,11 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 | The demo lane | `student-pass3-emulator-journeys` 6, `work-view-stage-4-certification` 8, the five single ones, `student-runtime-browser-gates` 12 |
 | Finished before the split | Work view matrix 2, `browser-readability`, and `forced-colours` 4, red as on `main` |
 
-Accessibility on `f1fab3376ebe` so far: 4 of 24 finished, all pass (`ratchet`, `contrast-and-targets`, `contrast-dark`, `browser-large-text/1`).
+Accessibility on `f1fab3376ebe` at 18:17 UTC: 9 of 24 finished, all pass (`ratchet`, `contrast-and-targets`, `contrast-dark`, `keyboard-and-names`, `browser-large-text` 1 to 3, `browser-teacher-large-text` 1 and 2).
+
+**`main` `716113f5d045` (18:02 UTC).** Six files, none shared with the set. Laid on the preview `228a31147a2d` with the twenty: `66fc479d43021e904ba737338c47260489afb435`. There its new test and `switchLedger.test.mjs` pass, 22 of 22, and the school builds with the same 3,630 marks. `student-teacher-journeys` had not started, so it runs on that tree.
+
+`ledger:switches` against `main` says there that 11 recorded hunks are gone, and says exactly the same without the set. All are `main`'s own files, laid on in scratch without `main`'s history. The set changes nothing under `src/` or `functions/`. To be run again when the preview takes `main`.
 
 ### 23 December 2026, 17:18 UTC: the twentieth so far, the newest `main`, and a browser list that was short
 
