@@ -63,6 +63,19 @@ index 000000000..28384dbfd
 +[
 +{"key":"2f6560aafb044b8b","at":"+1,233 (added)","box":"a","what":"NEEDS THE OWNER'S YES. NP1: the lesson-notes PDF carries its text under the picture, in reading order, as headings, lists and formulas in words (WCAG 1.1.1, 1.3.1, 1.3.2)"}
 +]
+diff --git a/scripts/lib/outboundServices.mjs b/scripts/lib/outboundServices.mjs
+index 90e3a1051..643f9a445 100644
+--- a/scripts/lib/outboundServices.mjs
++++ b/scripts/lib/outboundServices.mjs
+@@ -132,7 +132,7 @@ export const SERVICE_CATALOGUE = Object.freeze([
+     name: 'Names that are not contacted',
+     kind: 'reference',
+     purpose: 'XML namespaces, example addresses in messages, and links in comments.',
+-    hosts: ['www.w3.org', 'gradebook.example.org', '*.example.org', '*.example.com', 'github.com', 'mathjs.org', 'developer.chrome.com', 'developers.google.com', 'firebase.google.com', 'cloud.google.com', 'support.google.com'],
++    hosts: ['www.w3.org', 'purl.org', 'gradebook.example.org', '*.example.org', '*.example.com', 'github.com', 'mathjs.org', 'developer.chrome.com', 'developers.google.com', 'firebase.google.com', 'cloud.google.com', 'support.google.com'],
+     sdk: [],
+   },
+ ]);
 diff --git a/src/platform/resources/lessonNotesPdf.js b/src/platform/resources/lessonNotesPdf.js
 index 295e54486..7469cd28f 100644
 --- a/src/platform/resources/lessonNotesPdf.js

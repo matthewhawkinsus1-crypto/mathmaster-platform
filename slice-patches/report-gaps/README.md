@@ -1,13 +1,13 @@
 # From our own accessibility report: three patches
 
-Each applies alone or with the others, in any order, on main `2e9ff54b9` (all three: tree `65f6ee1f9c93edd8e280c8719661d8c0d80238d4`). They were made on main `e9327740c`. On top of #928's branch, two of them meet it in `accessibility-certification.yml` and in the harness's `fakeFunctions.js`: both sides are kept.
+Each applies alone or with the others, in any order, on main `2e9ff54b9` (all three: tree `375a38cb4f9f0f52891c805b49a8bad70565001e`). They were made on main `e9327740c`. On top of #928's branch, two of them meet it in `accessibility-certification.yml` and in the harness's `fakeFunctions.js`: both sides are kept.
 
 What is missing for each of the 17 points marked "Partially Supports": `docs/handoffs/lanes/accessibility-report-17-points.md`.
 
 | Patch | sha256 | Tree on `e9327740c` |
 | --- | --- | --- |
 | `A11Y-CERTIFY-SIGN-IN.patch` | `c549086bb10b86a4c5fc3529fb8351a391e5608f1aea199f864f7c6a8b34fd46` | `f32a0cac358b7843ccfd95e8941bfdb0ad40ea9e` |
-| `A11Y-LESSON-NOTES-PDF-TEXT.patch` | `cb65c1e72ae1e18d779bf2446c5e954f47e600d24fd170c4fa3b8bcf9af9bc54` | `07c2dc97c2694a9329f709e117d5ead8c8473366` |
+| `A11Y-LESSON-NOTES-PDF-TEXT.patch` | `bd630bf6358f0ba2d26a631b4dcdc207f6c2c61a873ce700fc69d75897e4b57a` | `0109c881c310bbc3c34beb9433fb696b34b4f82e` |
 | `A11Y-REPORT-GAPS.patch` | `46536594665231b7d341f321032f44fa33249e070535f81a74bf57845c3058f4` | `e2e560ab585451a7e43e1ba0a6e6a58a217d2658` |
 
 ## 1. `A11Y-CERTIFY-SIGN-IN.patch`: tests only
@@ -46,6 +46,8 @@ Pictures: `pictures/area-model-before.png`, `pictures/area-model-after.png`.
 
 The last cut of 2 and 3 adds tests only, for three faults audit eight planted that stayed green: text upside down on the page, a page's marks leading to another page's parts, and the "Check every cell" line. Each is red now.
 
+After the first full suite, 2 also lists `purl.org` among the names that are never contacted (`scripts/lib/outboundServices.mjs`). It is a fixed name inside every PDF's title record; nothing is sent to it. `outboundServices.test.mjs` found it missing.
+
 ## Gates
 
 | Gate | Result |
@@ -54,4 +56,4 @@ The last cut of 2 and 3 adds tests only, for three faults audit eight planted th
 | Ledger, each patch and all three | exit 0; box (a), each marked as needing the owner's yes |
 | First load, all three, as written | sign-in 0, a student's Home -3, a teacher's Home +80 |
 | First load, all three, as downloaded | sign-in -2, a student's Home -17, a teacher's Home +34 (a few bytes either way are file names) |
-| Full `npm run -s test:platform`, all three together | not finished: queued |
+| Full `npm run -s test:platform`, all three together | first run, on tree `21b8ab38f6ea`: stopped being clean at one test, the `purl.org` name, now fixed. The run on the fixed tree is queued |
