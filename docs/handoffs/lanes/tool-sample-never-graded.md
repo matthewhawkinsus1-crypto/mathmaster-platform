@@ -310,3 +310,5 @@ Raised by audit ten on the solveLiteral patch, not fixed:
 - the certification contract test holds the hint in place.
 
 On main `dc8f618d28a3`: tree `ebdd31b01b28` after 14b, `e4f8b7afb528` after 15 (15 unchanged). `954-ADD-ON-CHECKS-FOLLOW-14.patch` is the same difference as one commit on top of #954 as it stands, and gives the same final tree. Checked: ledger 0, lint 0; forced colours for `assignment-tools` on desktop and phone; `figureDescriptions`, `studentUxPlatform`, `studentAccessibleNames` and the accessibility certification of `assignment-tools` pass; 3,283 related platform tests pass. Both faults were reproduced without the fix. Not run: the full platform suite, and the other browser jobs of #954.
+
+**Audit ten: TAKE** for the add-on (`9c3e72f1a798`) and for 14b then 15. One line owed, which need not hold #954: `14-FOLLOW-UP-EXAMPLE-IS-DRAWN.patch` (`363a592a43fd`), one line in `figureDescriptions.mjs`, to land after either. It fails when the example's line is hidden, and passes on the real page.
