@@ -13,7 +13,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | DOL-QUIZ-SERVER-MARKED-ONLY, third cut `89825882fde4…` | **TAKE, FINAL.** My full run is clean. Do not land `dd587c6469b7…`: it fails three Pre-Flight test files. Owner's yes, teachers see it |
 | AUDIT-SERVER-MARKED-ONLY, recut `6220acbbe6da…`, on top of it | **TAKE, FINAL**, with that cut of DOL-QUIZ |
 | TEST-SERVER-MARKED-ONLY `22054d05dbfb…`, on DOL-QUIZ and AUDIT | **TAKE**, once a full run is clean |
-| SECURE-TEST-ON-HOLD, third cut `2ab1ae2fd3dd…`, on main `e9327740c` | **TAKE**, once a full run is clean. Replaces `a9219b66e6a8…` and `05e5d8b63fcb…` |
+| SECURE-TEST-ON-HOLD, fourth cut `d61a97231f16…`, on main `e9327740c` | **TAKE**, once a full run is clean. Replaces every earlier cut: `2ab1ae2fd3dd…`, `a9219b66e6a8…`, `05e5d8b63fcb…` |
 | SERVER-DECIDES-EVERY-MARK, second cut `c46d2edcebda…`, on CLIENT-VERDICT | **TAKE, FINAL.** The lane's full run on this tree is clean: 22,166 tests, 0 fail. Nothing owed |
 | STEP-CREDIT-FOR-PROGRESS `e6dede758ba4…`, on SERVER-DECIDES-EVERY-MARK | **TAKE WITH CHANGES**: some correct work, completing the square among it, now ends with less step credit. The rest is with the lane by message |
 | GREYED-SUBMIT-IS-REACHABLE `6547ac985199…`, on BLANK-SUBMIT | **TAKE**; the lane's full run is clean |
@@ -942,6 +942,18 @@ Asked: does a student copy show an answer, and is every answer on a key right? I
 - **Smaller:** a dilation by 1/3 prints "a factor of 0.333333333", and its rule "(0.333333333x, 0.333333333y)". Both are marked right, but a teacher would write 1/3.
 - **Switches off:** 0 of 783 built files differ from GEOMETRY-A6. Ledger 0 from main and from A6, lint 0, its 9 tests pass.
 - **Not run by me:** the full suite, the PDF in a browser.
+
+## SECURE-TEST-ON-HOLD, fourth cut (`d61a97231f16…`, on main `e9327740c`, tree `c9952ab2d91d`): TAKE, once a full run is clean
+
+After the owner's yes to Q274 the stop is where a student starts, not where a teacher restores. That ends the two notes I had on the third cut: a Test that comes back from the archive gives nobody a question, and one archived by mistake can be restored with its results.
+
+- **Starting, on the emulator.** A student who was given a held Test and never began is refused: on the day, after the day, and for a Retest already made. Asking for a question, submitting, and a teacher's unlock are refused too. I found no other place in the code that starts one.
+- **Missed, or joined the class later:** the card says "On hold" and no Retest is made.
+- **The one change for other Tests, a Retest made when the card opens.** Five cards opened at once made one Retest. A look at the list makes none, and a Retest the teacher closed stays closed. A released Test and its Corrections are written together, so a card opened at that moment cannot skip the Corrections.
+- **For the owner to know:** Corrections go on, as the note says. So a teacher who submits a held Test for a student who never started it, and releases it, still opens Corrections for that student, and those can draw on the held questions.
+- **Tests owed:** two of my 11 faults stay green, both in the new Retest-making: a look at the list makes one, and a closed window makes one.
+- Small: of five cards opened at once, four still said "pending" until opened again.
+- All 18 emulator files that touch a Test pass: 201 of 201. Ledger 0, lint 0. **Not run:** the full suite, the build, the signed-in callable suite, and the tree with TEST-SERVER-MARKED-ONLY (the lane's runs).
 
 ## SECURE-TEST-ON-HOLD, third cut (`2ab1ae2fd3dd…`, on main `e9327740c`, tree `a515d89b5a88`): TAKE, once a full run is clean
 
