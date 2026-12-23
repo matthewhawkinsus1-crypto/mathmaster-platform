@@ -212,6 +212,15 @@ Checked against main `e9327740ce0d`, the rows' HELD BY words, and 1,083 patch fi
 
 **Looked at and not taken:** 231, 232, 233, 318, 322, 324, 325 and the open halves of 166 and 256 are drawn from `src/app/student` or `src/App.jsx` (the integrator's). 236 is in `SecureExamContainer.jsx`, where three lanes already are. 237 and 238 are Recovery. 387 is held: `LC-SHARED-DEVICE.patch`, `claude/lane-live-challenge-game-design`. The white letters A to D on My Math Path are held: `A11Y-K`. 343 is question content.
 
+## The browser jobs run on `6cfea1a5890e` (17:12 UTC, 23 December)
+
+Main moved once more before the switch: #952, six files, `functions/authoringFunctions.js` the only product file. None of them mine.
+
+- **All 26 apply unchanged, same sha256.** Stacked, by `ALL-26-STACKED.patch` or one by one: tree `2e756e409ab7`, `npm run ledger:switches` exit 0. The audit is asked to confirm the tree.
+- **"The newest main" in the section below is this one.** 79 jobs run here, on the rig at `8893149f8`. The three that keep their result on `dc8f618d28a3` all pass.
+- **On `dc8f618d28a3`, in all: 13 jobs finished, 13 pass, 0 red.** Main's own CI run on that commit is green (the runner lane's list), so it is the main-alone leg for them and for the full platform suite there.
+- **Not run here yet:** the plain checks, `tests/tools`, the platform tests. They run when the browser jobs end, on whatever main is newest then.
+
 ## Main moved to `c31cb695c453` (16:37 UTC, 23 December)
 
 Two merges: #941 (lesson content and its marking) and #948 (a reopened Warm-Up). 157 files, none of them mine; under `src/` only `pathReleaseManifest.generated.js`.
