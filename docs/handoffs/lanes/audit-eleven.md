@@ -3251,6 +3251,9 @@ two files only; no workflow touched. The contract test and the Administration te
 files only). **Tree confirmed.** Whether the mended check is any weaker is audit ten's question, not answered
 here. The mend is not yet on #954's branch.
 
+**22:33 UTC:** #954's head on GitHub is now `d7198e8d83ab`, and I fetched it: its tree is `c20a65d43b1d`, the mended
+tree I built. So `6d49b3ce52b6` is the join on #954 as it stands.
+
 The same downstream files again, applied by me on `6d49b3ce52b6`, all unchanged and none failing:
 
 | What | Tree on `6d49b3ce52b6` |
