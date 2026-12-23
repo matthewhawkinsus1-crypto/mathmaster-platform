@@ -38,8 +38,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Tool-sample 14, EMPTY-BOX-IS-EMPTY, second cut `1f2faadd45e9…`, on 13 | **TAKE only with its checks**: use 14b, the next row. My earlier TAKE missed two browser checks that this cut turns red. The lane's full run on tree `67803533c5dc` is clean, 22,313 tests, 0 fail, and 704 of 704 on the emulator. The older test is brought up to date and is no looser. The look of the screens is for audit eight. Replaces `c00a766f7982…` |
 | Tool-sample 14b `becf86958ff5…` in place of 14, or `9c3e72f1a798…` on top of #954; tree `e4f8b7afb528` | **TAKE**, final. Tests only, over 14. My full run on this tree is clean: 22,387 tests, 22,385 pass, 0 fail, 2 skipped. The line it owed is 14-FOLLOW-UP `363a592a43fd…`, tree `e99aeb9b904e`: **TAKE**, the same line I tested |
 | ROW-533-534, second cut `52bb841b56bb…`, on main `716113f5d045`, tree `2645da491ac0` | **TAKE**, once the lane's full run is clean and the owner says yes. What was owed is done. Replaces `55b685d7d8e8…`. Hosting only |
-| ROW-546, second cut `9aa5daa35d36…`, on top of ROW-533-534, tree `353ece1ef45e` | **TAKE WITH CHANGES**: one line, which I tried, and one more small thing. Nothing right turns wrong. Must land together with ROW-533-534. Replaces `d8e7d69bed12…`. Hosting only |
-| ROW-549 `c9da5983f479…`, marking of an absolute value over a number; read on main `5083a3cd6` and on #954's head | **TAKE WITH CHANGES**: one test. The code is right as it stands. Needs a Functions deploy, with or before Hosting |
+| ROW-546, third cut `530dd48db109…`, on top of ROW-533-534, tree `ee574ea4a09a` | **TAKE**, once the lane's full run is clean and the owner says yes. Must land together with ROW-533-534. Replaces `9aa5daa35d36…`. Hosting only |
+| ROW-549, second cut `03e062de413d…`, marking of an absolute value over a number | **TAKE**, once the lane's full run is clean. Same code as `c9da5983f479…`, one test more. Needs a Functions deploy, with or before Hosting |
 | PR-959-THEN-FIX-TOOL-TEST `14c36660ad0b…`, on #959's head `81455e25d781`, tree `443052eec764` | **TAKE.** A test only. The tool-test job passes with it: 2,031 of 2,031 |
 | ANSWER-CHECK-8, third cut `a87985795e44…`, last of fifteen on main `5083a3cd6`, tree `b0a9565f9bcd` | **TAKE**, once the lane's full run on that tree is clean. Two narrow gaps to close before anything loads it; nothing does today. Replaces `73895623595f…` |
 | ANSWER-CHECK-9 `946e4a7e7612…`, the polynomial workshop, on top of the fifteen, tree `e71adc169177` | **TAKE**, once the lane's full run on that tree is clean. Three small things before anything loads it; nothing does today |
@@ -125,6 +125,8 @@ For every patch that changes `.github/workflows`: read each changed file with a 
 Done for every patch I hold: ten changed files, all read, no job lost. The same over my 110 trees against `main`.
 
 ## Polish notes
+
+- **Set rules as a key in an assignment:** for the key `{x|x>1}` a boxes question refuses what the answer box writes for it. My Math Path marks it right, because its fields say `setBuilder`. I found no such key in the lesson files, so it matters only for a question a teacher makes.
 
 - **On main, marking:** in the polynomial workshop's `division` view, `3/2, -1/4` for the quotient is marked wrong and `1.5, -0.25` right, for (3x² + x + 1) ÷ (2x + 1); the remainder box is the same. Its lists are read with `Number()`. Found by the built-in AI lane; I ran it on `5083a3cd6`. I found no question in the lesson files that uses this view. No lane has it.
 
@@ -1263,7 +1265,7 @@ A test compares what four server calls answer, read and write with a recording m
 - **Collision:** PLANE-SPACE-6 and 7 and this one both change the ledger record `src/QuestionEngine.jsx.json`; whoever lands second writes it again. The tool-sample, built-in AI and blank-submit sets take it as it is.
 - **Not shown:** my try at a change from another device did not reach the open page.
 
-## ROW-549 (`c9da5983f479…`, a key such as `|x-3|/2`): TAKE WITH CHANGES, one test
+## ROW-549 (`c9da5983f479…`, a key such as `|x-3|/2`): the reading of the code
 
 - **I found no wrong answer that it accepts.** Random keys and answers, checked by a calculator of my own: 14,666 right answers newly marked right on main and 4,868 on #954's head. Every one is equal to its key. Nothing that was right turns wrong.
 - **The three markers agree** (assignment, server, My Math Path) for `|x-3|/2`, `|x|*|y|`, `y=|x|/2` and `2|x|/3`, in six kinds of box; the wrong answers I sent stay wrong. They differ only where a box asks for a simplified polynomial, which none of these is; `y=x/2` does the same there on main.
@@ -1276,7 +1278,19 @@ A test compares what four server calls answer, read and write with a recording m
 
 Records only: of its 45 files, two ledger records differ from the patch I passed, and no other line. My verdicts on 1 to 7 stand. I have not built the new base.
 
-## ROW-546, second cut (`9aa5daa35d36…`): TAKE WITH CHANGES
+## ROW-546, third cut (`530dd48db109…`): TAKE
+
+- 1,432 typed answers, on main and with the pair of patches: **none goes from right to wrong**. In the two lists with bars, 21 more come right than with the second cut.
+- 192 of those are new: powers and quotients of absolute values, points and brackets inside a set, rules with an absolute value in them. The box holds every one of them as written.
+- `{(x,2)|x>1}` keeps its rule's bar. All eight of my faults are red, the two guards I asked about among them.
+- 944 of 944 nearby tests; the browser check passes; ledger 0 for the pair, lint 0. I did not build the joined tree. The lane's full run there is going.
+- I accept what the lane lists as lost: an absolute value the student never closes.
+
+## ROW-549, second cut (`03e062de413d…`): TAKE
+
+Five lines of test are new and no code. The test is red without the filter.
+
+## ROW-546, second cut (`9aa5daa35d36…`): replaced
 
 - **Nothing goes from right to wrong** in 1,240 typed answers, on main and with the pair of patches. The nine from the first cut are right again.
 - **Owed 1:** two whole absolute values with an operator between, `3|x + 1| - 2|y - 4|` or `|x - 1| + 2|y|`, typed with spaces, come out wrong. They are wrong on main; the first cut had mended them. The new undo should run only when what follows the closed bars does not begin with an operator. I tried that in one line: 21 more answers come right, nothing right turns wrong, and the browser check passes. My description of the rule to the lane was loose here.
