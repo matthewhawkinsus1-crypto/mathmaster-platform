@@ -35,6 +35,8 @@
 | [16](16-claims-test-names-and-address.md) | Claims, test names, address | Fix untrue claims, use plain "-style" names with a disclaimer, finish leaving the "aleks" address. | High on claims; medium-high on the rest |
 | [17](17-parent-login-26-006.md) | Must parents get a login? (Texas Education Code §26.006(e), added later) | The duty is the district's, and it probably reaches MathMaster. Plan a separate, view-only login that opens the lessons and practice. Grades alone, or a printed report, will probably not do. | High on the text; medium on coverage |
 | [18](18-claims-behind-the-owner-questions.md) | Do the claims in the owner's open questions hold? (added 23 December) | Most do. Four guide sentences need new words, and former teachers' access should stop. | High on the texts; medium-high on the rest |
+| [19](19-district-agreement-clause-map.md) | Clause by clause, do we meet the district data agreement? (added 23 December) | The software mostly fits. What stops a signature is mostly missing paper: contact, framework, incident plan, provider terms, insurance. | High on the texts; medium-high on the code |
+| [20](20-accessibility-rule-map.md) | Do we meet the federal web accessibility rule, and what are the ranked gaps? (added 23 December) | Not in full: 17 points are partial, no screen-reader test, PDFs are images. The page ends with one ranked list of 18 gaps. | High on the rule; medium on the ranking |
 
 The proposed new wording for existing documents is in [wording-changes.md](wording-changes.md). **None of it has been applied.**
 

@@ -862,3 +862,16 @@ Nothing in this list is relied on as verified.
 ## Read but not relied on
 
 34 CFR and COPPA proposals not adopted; a customs notice returned by mistake for the FTC statement; two other Texas appellate opinions (Nos. 14-99-00327-CV and 14-0721) that added nothing; Texas Education Code chapters 11 and 39 (chapter 31 was later used for question 17, S27); Government Code chapters 441 and 2155; Local Government Code chapter 271; Family Code chapter 32; Penal, Code of Criminal Procedure and Property provisions not on point; 16 CFR part 255; 36 CFR part 1194; the Supreme Court's opinion in No. 03-409; 15 U.S.C. §§1115, 6501, 6502 and 6505; the PTAC model terms guide of 2016; an Education Department letter of August 2026.
+
+## Added 23 December 2026, for pages 19 and 20
+
+### S98. U.S. Department of Justice, ada.gov, "First Steps" guide to the web and mobile app rule
+
+- Opened: 2026-12-23, <https://www.ada.gov/resources/web-rule-first-steps/>
+- Version: Official guidance for state and local governments. It explains the rule and is not the rule.
+- Words relied on:
+  - "There is no exception for educational course content."
+  - "You won't be able to use automated testing tools alone, because those tools can't test for all aspects of accessibility"
+  - "Your public entity needs to make sure that any content or mobile apps a vendor or contractor provides or posts on its behalf complies with WCAG 2.1 Level AA."
+
+Pages 19 and 20 also use S40, S48, S49, S80, S81 and S82. For those pages the agreement files were read again in full, and every quote marked [SOURCE] was compared by a script with the text of the document opened.
