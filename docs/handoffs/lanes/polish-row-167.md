@@ -34,16 +34,16 @@ All were applied with `git am` to a fresh checkout and gave these trees. Withdra
 | **The whole ruled order** | `ff999f3812c1` |
 | Bell schedule; Action Center `-ON-MAIN` | `328a57bca8f7`; `c7ec3a265da8` |
 
-**The browser list goes on where it is,** on `20d09d1732c8`, by the lead's rule. **17 of the 51 run on this main,** tree `ff999f3812c1`, by the lead's ruling of 16:52, and 16 of them only here (16:50): they had not run on the tree before. `student-runtime` runs on both. The ruling: a job runs again if its test server runs code that changed, or its pages read a lesson or a Path question that changed. No built file of ours differs for any of them. Picked by reading each driver and its page, not by a run:
+**The browser list goes on where it is,** on `20d09d1732c8`, by the lead's rule. **18 of the 51 run on this main,** tree `ff999f3812c1`, by the lead's ruling of 16:52, and 16 of them only here (16:50): they had not run on the tree before. `student-runtime` and the keyboard and names job run on both. The ruling: a job runs again if its test server runs code that changed, or its pages read a lesson or a Path question that changed. No built file of ours differs for any of them. Picked by reading each driver and its page, not by a run:
 
 | Runs on this main | Why |
 | --- | --- |
 | `radical-server-grading`, `submit-and-finish`, `restored-draft-focus`, `step-algebra-operand`, `student-grade-journeys`, `pass3-student-journeys` | The demo school's stand-in server runs the changed marking code |
 | `live-challenge-option-b`, `pass3-test-cycle-lifecycle`, `pass3-live-challenge-shell` | They run the real server functions, `gradingFunctions.js` among them, and play questions from the Path bank |
 | `student-runtime`, `pass3-student-screens-2`, `radical-step-algebra` (3), `student-teaching`, `student-replays` | Their pages read lesson files that changed |
-| `contrast-and-targets` | Its contrast review reads Administration's Path coverage screen, which holds the one built file that differs. **I first wrote that none of my jobs opens it; that was wrong** |
+| `contrast-and-targets`, the keyboard and names job | They open Administration's Path coverage screen, which holds the one built file that differs. **I first wrote that none of my jobs opens it; that was wrong** |
 
-**The other 34 run or stand on the tree before.** The keyboard and names job opens Path coverage's tab too, but it had finished, so its pass stays on its tree by the lead's rule of 16:55. Checked where it was close: the student large-text jobs and focus not obscured take one Path question, and it is the same one, unchanged; the pages `closedVerdictChip.mjs` and `closedQuestionEnter.mjs` open use a question written in the page itself. **My two checks that are in no workflow,** `closedVerdictInSight.mjs` and `closedLineClearOfBar.mjs`, submit in the demo school, so they run again too. The tools tests, plain checks, nearby tests and first load on this main wait for the list to end, so that nothing loads the machine beside it.
+**The other 33 run or stand on the tree before.** The keyboard and names job passed there first; that pass stays, with its label, and it runs again here (the lead, 16:56). Checked where it was close: the student large-text jobs and focus not obscured take one Path question, and it is the same one, unchanged; the pages `closedVerdictChip.mjs` and `closedQuestionEnter.mjs` open use a question written in the page itself. **My two checks that are in no workflow,** `closedVerdictInSight.mjs` and `closedLineClearOfBar.mjs`, submit in the demo school, so they run again too. The tools tests, plain checks, nearby tests and first load on this main wait for the list to end, so that nothing loads the machine beside it.
 
 ## The main before it, `dc8f618d28a3abd9c4eacbcfd8cffc52409ca311` (15:09 on 23 December)
 
