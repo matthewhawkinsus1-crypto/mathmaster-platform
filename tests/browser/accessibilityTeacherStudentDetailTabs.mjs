@@ -13,7 +13,9 @@
  *   D6  Enter and Space select, and the Tab stop, the panel's name and the view under it follow;
  *   D7  My Math Path states the count and the "Grade so far" the student's own page states, from the same records (it
  *       read "0 of 4 sessions complete" and 0 for a student who had done some, by planning the week again), and
- *       states neither when the server refuses to answer.
+ *       states neither when the server refuses to answer;
+ *   D8  and it does not speak to the teacher as the student ("Your weekly target", "This goes to your teacher"), on
+ *       the overview or on the Path tab, while the student's own page keeps those words.
  *
  *   TEACHER_HARNESS_PORT=5188 npx vite --config tests/browser/accessibilityAppHarness.vite.config.mjs &
  *   node tests/browser/accessibilityTeacherStudentDetailTabs.mjs
@@ -51,6 +53,9 @@ const weekStated = async (scope) => {
   const text = (await scope.innerText()).replace(/\s+/g, ' ');
   return `${text.match(/\d+ of \d+ sessions complete/)?.[0] ?? 'no count'}, grade ${text.match(/grade so far ([\d.]+)/i)?.[1] ?? 'none'}`;
 };
+// The week's words that are said to the student, and only to the student.
+const TO_THE_STUDENT = /Your weekly target|Your Weekly Math Path|goes to your teacher|Your skills map|View and continue|Your \d+ weekly sessions|Recommended for you|Want something else/gi;
+const saidToTheStudent = async (scope) => [...new Set((await scope.innerText()).replace(/\s+/g, ' ').match(TO_THE_STUDENT) || [])];
 const panelShows = async (page, name) => (await page.getByRole('tabpanel', { name, exact: true }).count()) === 1
   && (await page.getByRole('tabpanel', { name, exact: true }).getByRole('heading', { name: VIEW_HEADING[name], exact: true }).count()) === 1;
 
@@ -127,6 +132,7 @@ try {
       await own.getByText(/grade so far/i).first().waitFor({ timeout: 30_000 }).catch(() => {});
       await own.waitForTimeout(1500);
       const ownWeek = await weekStated(own.locator('body'));
+      const ownWords = await saidToTheStudent(own.locator('body'));
       await own.close();
 
       const pathPanel = page.getByRole('tabpanel', { name: 'My Math Path', exact: true });
@@ -138,6 +144,13 @@ try {
       const teacherWeek = await weekStated(pathPanel);
       check(tag, /^2 of 3 sessions complete, grade [1-9]/.test(ownWeek), `D7 the student's own page states the week they were given (${ownWeek})`);
       check(tag, teacherWeek === ownWeek, `D7 the teacher's My Math Path states the same (${teacherWeek})`);
+      check(tag, ownWords.length >= 4, `D8 the student's own overview speaks to the student (${ownWords.join(' / ') || 'nothing'})`);
+      const overviewWords = await saidToTheStudent(pathPanel);
+      check(tag, overviewWords.length === 0, `D8 the teacher's overview does not (${overviewWords.join(' / ') || 'nothing'})`);
+      await pathPanel.getByRole('button', { name: "View this week's Path", exact: true }).or(pathPanel.getByRole('button', { name: "View and continue this week's Path", exact: true })).evaluate((button) => button.click());
+      await pathPanel.getByText(/Weekly session 3 of 3/).waitFor({ timeout: 20_000 });
+      const pathWords = await saidToTheStudent(pathPanel);
+      check(tag, pathWords.length === 0, `D8 nor does the teacher's Path tab (${pathWords.join(' / ') || 'nothing'})`);
       await page.locator(`${LIST} [role="tab"]`, { hasText: 'Overview' }).evaluate((tab) => tab.click());
       await page.evaluate(() => { window.__mmHarness.weeklyPathFails = true; });
       await openPath();

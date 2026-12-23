@@ -92,6 +92,7 @@ export const MyMathPathDashboard = ({
             completedSlots={completedSlots}
             inProgress={weeklyInProgress}
             onStartSession={onStartWeeklySession}
+            teacherView={teacherView}
             compact
           />
           {onOpenPath && (
@@ -100,7 +101,7 @@ export const MyMathPathDashboard = ({
               onClick={onOpenPath}
               style={{ marginTop: 9, minHeight: 44, padding: '9px 14px', border: '1px solid var(--mm-tint-border)', borderRadius: 9, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 850, cursor: 'pointer' }}
             >
-              View and continue this week&apos;s Path
+              {teacherView ? 'View' : 'View and continue'} this week&apos;s Path
             </button>
           )}
         </div>
@@ -110,7 +111,7 @@ export const MyMathPathDashboard = ({
           focus card would drift down the page with it. */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '22px', alignItems: 'start' }}>
         <div style={{ minWidth: 0, padding: '18px', border: '1px solid var(--mm-border)', borderRadius: '12px', background: 'var(--mm-surface)' }}>
-          <h2 style={{ margin: '0 0 10px', fontSize: 'calc(18 * var(--mm-px))', color: 'var(--mm-text)', textAlign: 'left' }}>Your skills map</h2>
+          <h2 style={{ margin: '0 0 10px', fontSize: 'calc(18 * var(--mm-px))', color: 'var(--mm-text)', textAlign: 'left' }}>{teacherView ? 'Skills map' : 'Your skills map'}</h2>
           <MyMathPathWheel masteryProfilesByTEKS={masteryProfilesByTEKS} skillProgressByTEKS={skillProgressByTEKS} onSelectTEKS={setSelectedTeks} courseId={courseId} />
         </div>
 
