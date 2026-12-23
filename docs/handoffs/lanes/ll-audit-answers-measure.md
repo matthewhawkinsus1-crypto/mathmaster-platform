@@ -2,7 +2,18 @@
 
 Branch `claude/lane-ll-audit-answers-measure`. This lane builds and fixes nothing. This page holds counts only. Newest on top.
 
-## 2026-12-23, 04:45 UTC: verdict on the measurement
+## 2026-12-23, 04:45 UTC: the corrections, read back
+
+**Read:** `claude/lane-answer-keys-design` at `b1a6b8543e4d`. **The verdict stands: CONFIRMED WITH CORRECTIONS.** 4 of the 5 are closed. 1 is open in part.
+
+- **Open:** owner's sentence 4 now gives the missing no-internet case for the Exit Ticket but not for the Quiz. By the design it is the same for both.
+- **Closed:** owner's sentences 1 and 3, the version read, and the network block. Sentence 1's added words are right: 84 questions, in 145 versions, by my own count.
+- **The network block was not proved before the published runs.** The lane says so on its page: the browser's own block was on, and 0 of 19 outside requests got out. It repeated 40 presses with the block proved first. All 40 were marked. Medians 0.16 s and 0.14 s, worst 0.26 s and 0.18 s, recomputed by me from its raw presses.
+- No earlier figure changed.
+
+**Not run again:** the emulators and the browser. The 19 requests and the repeat's proof are the lane's own report.
+
+## 2026-12-23, 04:40 UTC: verdict on the measurement
 
 **CONFIRMED WITH CORRECTIONS.** Five corrections, all to wording. No published number is wrong.
 
