@@ -3257,6 +3257,22 @@ All three joins together, in three different orders: no conflict, the same tree 
 stated; ledger exit 0; the workflow parses with 25 jobs and 170 steps; the CI list test 39 of 39. This join was
 made by the screens lane to test the order; #934's own patch is the polish fixes lane's.
 
+**#934's join as its own lane cut it** (polish fixes lane, `slice-patches/join-934-on-29a1c4f6/JOIN-PR934.diff`
+at `79695dc68`, sha256 `2137e6bf7a98b3d163948650d0ad3458bb0ae5d82d1f98f8f05a60d8af7ca21f`). A different file from
+the screens lane's test join above, and the one that counts. By the lane's steps it gives the same tree,
+`e1af7acde8bda66bc53c3d0d9b94d44d1750d71f`. Its claims, tested:
+
+| Claim | Found |
+| --- | --- |
+| The diff only adds, and removes nothing | 8 lines added (one workflow step of 5 lines, one test entry with its comment, one ledger record), 0 removed |
+| Every other line of #934 is as before | the diff touches the three files git stops at and no other, so every other file is git's own merge |
+| No job or step lost | the workflow parses: 25 jobs to 25, 167 steps to 168, no job with fewer steps |
+| Ledger 0, lint 0 | exit 0, exit 0 |
+| The CI list test | 38 of 38 |
+
+**Confirmed.** Not run by me: the lane's 686 related tests, `questionOpensInPlace` in a browser, a full suite (the
+lane has not run one on this tree either).
+
 *As first written, before the file arrived:*
 
 **Not confirmed: the claim about #934.** The lane says #934 joined on this base gives `e1af7acde8bd` and all three
