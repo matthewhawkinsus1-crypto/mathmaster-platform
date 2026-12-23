@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| STANDARDS-TEXT-AFTER-FIRST-PAINT, third cut: the suite (screens lane) | `2a5a1e97e9d6bb27a0f1176bbb8982a45a5a3fa9cd5d6acb6497438fd346f1b1` | main `5083a3cd6aac` | `466d6e333acb` | **TAKE, with the owner's yes by number** (student Home -7,281 gzip bytes, teacher Home -7,176, sign-in -7). The lane's full run on this tree: 22,494 tests, 22,491 pass, **1 fail**, 2 skipped. The one fail is a leftover log file in the lane's copy, not the patch: I reproduced it and its absence (forty-fourth round, "The suite on the third cut"). The lane did not rerun the whole suite; I say so plainly |
 | ROW-236-233, second cut (screens lane) | `767c84e11f3ffd1d52d9e32d351ba5bd83804b0c976a42b8c7dcbba559aa2c10` | main `5083a3cd6aac` | `a16410ad7d73` (matches) | **TAKE when the lane's full suite on this tree is clean, with the owner's yes by number and for the new words.** The change I asked for is done and tested. First load on this main, exact gzip bytes as built: student Home **+19**, teacher Home **-2**, sign-in **-3**; with hash names normalised **+30, +30, 0**. Replaces the row for the first cut |
 | ROW-236-233, plain words when the connection drops (screens lane) | `83ec3b8680f48c54eb94aa093bcceea9f7ef626c22db999d9a2329d311192a36` | main `5e709c6d28ac`; also applies on `5083a3cd6aac` (tree `3ad767642976`) | `b9547689526a` (matches) | **TAKE WITH CHANGES**, one (forty-ninth round): a bare one-word error "offline", "network" or "NetworkError" was read as a lost connection on main and is not now. Everything else holds. Touches the secure Test's error words, not its locking, timing, saving or grading. New words for the owner to read. First load, exact gzip bytes as built: student Home **+59**, teacher Home **+61**, sign-in **+2** (hash names normalised: +29, +29, 0). Lane's full suite on this tree: 22,219 tests, 22,217 pass, 0 fail, 2 skipped |
 | STANDARDS-TEXT-AFTER-FIRST-PAINT, third cut (screens lane) | `2a5a1e97e9d6bb27a0f1176bbb8982a45a5a3fa9cd5d6acb6497438fd346f1b1` | main `5083a3cd6aac` | `466d6e333acb` (matches) | **TAKE when the lane's full suite on this tree is clean, with the owner's yes by number.** The second cut's suite had 1 fail; I agree the test was at fault, not the module (forty-fourth round, "The third cut"). First load on this main, exact gzip bytes as built: student Home **-7,281**, teacher Home **-7,176**, sign-in -7. Replaces the two rows for the earlier cuts |
@@ -2730,6 +2731,28 @@ The test loaded the module alone, which no screen does. Giving it the wording re
 | Bytes as built, main `5083a3cd6aac` to patched | sign-in 137,017 to 137,010; student Home 706,398 to 699,117; teacher Home 821,011 to 813,835 |
 | Hash names normalised | -4, -7,282, -7,227 |
 
+### The suite on the third cut
+
+The lane's full run on tree `466d6e333acb`: 22,494 tests, 22,491 pass, 1 fail, 2 skipped. The fail is
+`deploymentVouches.test.mjs`, "the places this repository ignores are the allowed ones". The lane says an earlier
+emulator run had left `tests/browser/emulator/firestore-debug.log` in its copy; with it removed that file passes
+13 of 13; it did not rerun the whole suite, and asks whether that is enough.
+
+What I ran, on the same tree in my own copy:
+
+| | Result |
+| --- | --- |
+| The patch mentions that test or that log | no |
+| `deploymentVouches.test.mjs`, no such log present | 13 of 13, twice |
+| The same with an empty `firestore-debug.log` put in that folder | 12 pass, 1 fail, the same test |
+| Plain main `5083a3cd6aac` with the same file put there | 12 pass, 1 fail, the same test |
+
+(My own copy had the same leftover from an emulator run of mine, and failed the same way until I removed it.)
+
+**It is enough for my TAKE.** The failure is caused by a file that is in no commit, it happens on main the same
+way, and the test passes on the exact tree without it. The other 22,491 ran on this tree. It is still true that no
+single run of the whole suite on this tree ended clean, and CI will be the first.
+
 **One thing for the lane, not a change I require:** a card keeps whatever description it had when it was made. A
 future screen that makes cards without waiting would show the short name with no test failing, unless it imports
 `curateStudentPanel` by name, which the reader test does look for.
@@ -3223,6 +3246,18 @@ On the #962 join: lint exit 0; the CI list test and every Recovery platform test
 tree `e6500d4ac87b` both ways, ledger exit 0 against the base, workflows parse with no job lost.
 
 **Confirmed, both joins.**
+
+**#934, now confirmed** (join file added at `9c0722bff`): `JOIN-PR934.diff`,
+sha256 `643b880fec7b492ce6c1e5e4539f1306f29c37e357c037aca33415fbff6cde90`, head `c5638be74da1`. It stops at the
+three files and the diff touches exactly those: tree `e1af7acde8bd`, as stated; ledger exit 0; the record keeps
+both sides once. **The hand-joined workflow** `student-teacher-journeys.yml` parses: 25 jobs to 25 against the
+base's side with one step more, 24 to 25 against #934's head, no job with fewer steps; beyond the base it holds
+exactly #934's own change and beyond #934 exactly main's. The same for the CI list test, which passes 38 of 38.
+All three joins together, in three different orders: no conflict, the same tree `6ef1fced69ab` each time, as
+stated; ledger exit 0; the workflow parses with 25 jobs and 170 steps; the CI list test 39 of 39. This join was
+made by the screens lane to test the order; #934's own patch is the polish fixes lane's.
+
+*As first written, before the file arrived:*
 
 **Not confirmed: the claim about #934.** The lane says #934 joined on this base gives `e1af7acde8bd` and all three
 together `6ef1fced69ab`. No join file for #934 is in the folder, so I cannot rebuild either tree. What I can say:
