@@ -1,6 +1,6 @@
 # Delivery: the new student Home under the first-load ceiling (SV-4-4)
 
-**Gated. Audit eleven: take, with one test owed; that test is `SV-4-5` (below).** Behind `NEW_STUDENT_VIEW`, off. Needs `FL-1` first. The cut to land is the places lane's `slice-patches/landing/91-SV-4-4-first-load.patch` (group 9, sha256 `701e66af09ac…`): this patch with its ledger records joined on `main` `2e9ff54b9`. The earlier cut, without `FL-1`, is `8d28565b`, in this file's history at `f6710b8f2`.
+**Gated. Audit eleven: take, nothing owed, with `SV-4-5` (below), the test it asked for.** Behind `NEW_STUDENT_VIEW`, off. Needs `FL-1` first. The cut to land is the places lane's `slice-patches/landing/91-SV-4-4-first-load.patch` (group 9, sha256 `701e66af09ac…`): this patch with its ledger records joined on `main` `2e9ff54b9`. The earlier cut, without `FL-1`, is `8d28565b`, in this file's history at `f6710b8f2`.
 
 With the switch on, the student Home downloaded 720.9 KB first; the ceiling is 693.0 KB (the 685.0 KB baseline and its 8 KB allowance). With `FL-1` and this patch it is **684.7 KB**. With Shapes and Plane Space on as well (the tester's +4.9 KB) it comes to about **689.5 KB**, by adding up: that build was not made. Nothing is changed in what a student sees; two moments come slightly differently, below.
 
