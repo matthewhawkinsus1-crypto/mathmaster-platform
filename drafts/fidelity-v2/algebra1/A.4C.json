@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.4C:v2-linear-regression-clean",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -59,7 +59,7 @@
         "Do not predict until you have written both regression coefficients."
       ],
       "supportHints": [
-        "Use all data points in the regression; a line through only two selected points is not the requested fitted model."
+        "Enter every point from the table before you run linear regression. Then use your equation for the prediction."
       ],
       "generator": {
         "parameters": {
@@ -94,7 +94,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.4C:v2-linear-regression-noisy",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -142,7 +142,7 @@
         "Do not predict until you have written both regression coefficients."
       ],
       "supportHints": [
-        "Use all data points in the regression; a line through only two selected points is not the requested fitted model."
+        "The points do not sit on one line. Enter them all, and let the technology find m and b."
       ],
       "generator": {
         "parameters": {
@@ -269,7 +269,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.4C:v2-linear-regression-interpolation",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -320,7 +320,7 @@
         "Do not predict until you have written both regression coefficients."
       ],
       "supportHints": [
-        "Use all data points in the regression; a line through only two selected points is not the requested fitted model."
+        "Run linear regression on the whole table first. Then put 2.5 in for x in your equation."
       ],
       "generator": {
         "parameters": {
@@ -355,7 +355,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.4C:v2-linear-regression-context-extrapolation",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -406,7 +406,7 @@
         "Do not predict until you have written both regression coefficients."
       ],
       "supportHints": [
-        "Use all data points in the regression; a line through only two selected points is not the requested fitted model."
+        "Which column holds the inputs, and which the outcomes? Enter both before you run the regression."
       ],
       "generator": {
         "parameters": {
@@ -441,7 +441,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.4C:v2-linear-regression-error-two-points",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -489,7 +489,7 @@
         "Do not predict until you have written both regression coefficients."
       ],
       "supportHints": [
-        "Use all data points in the regression; a line through only two selected points is not the requested fitted model."
+        "Two points ignore the rest of the data. Which rows did the student leave out?"
       ],
       "generator": {
         "parameters": {

@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.8C:v2-prediction-model-variants",
-      "familyVersion": 6,
+      "familyVersion": 7,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "graphing",
@@ -284,6 +284,9 @@
           },
           "difficultyBand": 4
         }
+      ],
+      "supportHints": [
+        "Enter all five rows and choose the regression the question names. Then use that equation for the prediction."
       ]
     },
     {
@@ -294,7 +297,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.8C:v2-decision-model-variants",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -594,6 +597,9 @@
             }
           }
         }
+      ],
+      "supportHints": [
+        "Put the x from the question into the model. Then compare your result with the limit given."
       ]
     },
     {
@@ -604,7 +610,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.8C:v2-critical-judgment-model-variants",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -852,6 +858,9 @@
           },
           "difficultyBand": 4
         }
+      ],
+      "supportHints": [
+        "Compare the x in the question with the x-values that were measured. How far outside is it?"
       ]
     },
     {
@@ -862,7 +871,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.8C:v2-interpolation-extrapolation-model-variants",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -1102,6 +1111,9 @@
             }
           }
         }
+      ],
+      "supportHints": [
+        "Compare the x in the question with the smallest and largest measured x. Is it between them?"
       ]
     },
     {

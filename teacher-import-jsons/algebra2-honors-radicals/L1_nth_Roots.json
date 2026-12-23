@@ -3109,7 +3109,7 @@
         {
           "questionId": "a2r1-p-14",
           "familyId": "mathmaster:sat:A2.7G:variable-radical-square-factor",
-          "familyVersion": 3,
+          "familyVersion": 4,
           "standard": "A2.7G",
           "prompt": "For $x>0$, which expression is equivalent to $\\sqrt{{{radCoef}}x^2}$?",
           "studentActions": [
@@ -3221,7 +3221,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A2_7G_1_variable-radical-square-factor_v21",
             "familyId": "mathmaster:sat:A2.7G:variable-radical-square-factor",
-            "familyVersion": 3
+            "familyVersion": 4
           },
           "scaffold": {
             "prompt": "Let’s back up. √(9x²) equals, for x > 0…",

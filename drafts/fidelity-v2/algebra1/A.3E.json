@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3E:v2-vertical-shift",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -33,7 +33,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Every point moves up by the same amount. Where does the point on the y-axis land?"
       ],
       "generator": {
         "parameters": {
@@ -77,7 +77,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3E:v2-vertical-stretch",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -99,7 +99,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Every output is multiplied by the same number. What does that do to the rise?"
       ],
       "generator": {
         "parameters": {
@@ -202,7 +202,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3E:v2-context-shift",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -224,7 +224,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "The initial value is the output at the start. The revision changes every output, that one included."
       ],
       "generator": {
         "parameters": {
@@ -265,7 +265,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3E:v2-reflection-slope",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -287,7 +287,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Reflecting across the x-axis changes the sign of every output. What does that do to the rise?"
       ],
       "generator": {
         "parameters": {
@@ -429,7 +429,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3E:v2-recover-shift",
-      "familyVersion": 6,
+      "familyVersion": 7,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -451,7 +451,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Start at the old intercept. How far, and in which direction, do you move to reach the new one?"
       ],
       "generator": {
         "parameters": {

@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3H:v2-system-solid-overlap",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -60,7 +60,7 @@
         "Do not stop after one inequality; the final region must satisfy both at once."
       ],
       "supportHints": [
-        "Build one boundary and shade first, then repeat for the second inequality and keep only the overlap."
+        "Graph the first inequality completely. Then ask which part of its shading also works in the second."
       ],
       "generator": {
         "parameters": {
@@ -174,7 +174,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3H:v2-system-dashed-overlap",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -223,7 +223,7 @@
         "Do not stop after one inequality; the final region must satisfy both at once."
       ],
       "supportHints": [
-        "Build one boundary and shade first, then repeat for the second inequality and keep only the overlap."
+        "Check each symbol: does it include its boundary? Then test one point in both inequalities."
       ],
       "generator": {
         "parameters": {
@@ -379,7 +379,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3H:v2-system-mixed-boundaries",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -428,7 +428,7 @@
         "Do not stop after one inequality; the final region must satisfy both at once."
       ],
       "supportHints": [
-        "Build one boundary and shade first, then repeat for the second inequality and keep only the overlap."
+        "The two symbols are not alike. Decide which boundary points belong before you draw either line."
       ],
       "generator": {
         "parameters": {
@@ -469,7 +469,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3H:v2-system-context-feasible-region",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -518,7 +518,7 @@
         "Do not stop after one inequality; the final region must satisfy both at once."
       ],
       "supportHints": [
-        "Build one boundary and shade first, then repeat for the second inequality and keep only the overlap."
+        "A plan works only if it meets both limits. Shade for one limit, then keep what the other allows."
       ],
       "generator": {
         "parameters": {
@@ -559,7 +559,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3H:v2-system-error-no-overlap",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -609,7 +609,7 @@
         "Do not stop after one inequality; the final region must satisfy both at once."
       ],
       "supportHints": [
-        "Build one boundary and shade first, then repeat for the second inequality and keep only the overlap."
+        "The student kept points that work in only one inequality. Which points work in both?"
       ],
       "generator": {
         "parameters": {

@@ -20617,7 +20617,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6C:v2-combined-effects",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -20938,7 +20938,10 @@
           "A downward-opening absolute-value graph with vertex height {{k}} has range $y\\le {{k}}$."
         ],
         "answerSummary": "Vertical scale {{va}}, horizontal scale {{hb}}, x-axis reflection, vertex $({{h}},{{k}})$, opens down, range $y\\le {{k}}$."
-      }
+      },
+      "supportHints": [
+        "The outside number changes heights, and the inside number changes widths. Find the x that makes the inside 0."
+      ]
     },
     {
       "id": "mm_A2_6C_v2_negative-b-point-map",
@@ -20948,7 +20951,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6C:v2-negative-b-point-map",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21165,7 +21168,10 @@
           "The horizontal scale is $1/4$. Because $|x|$ is even, the negative inside factor swaps the two arms without creating a visibly different reflection."
         ],
         "answerSummary": "Images $({{hp1}},{{ay}})$, $({{h}},{{k}})$, $({{hm1}},{{ay}})$; horizontal scale $1/4$; no distinct visible reflection."
-      }
+      },
+      "supportHints": [
+        "Set the inside equal to each parent x, and solve for x. Then work out the height."
+      ]
     },
     {
       "id": "mm_A2_6C_v2_graph-horizontal-stretch",
@@ -21175,7 +21181,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6C:v2-graph-horizontal-stretch",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21261,7 +21267,10 @@
           "For an absolute-value graph the arm slope magnitude is $|ab|=0.5(0.5)=0.25$."
         ],
         "answerSummary": "Horizontal stretch 2, vertical scale 0.5, vertex $({{h}},{{k}})$, arm slope magnitude 0.25."
-      }
+      },
+      "supportHints": [
+        "Width and height change separately. The inside number sets the width: is it more or less than 1?"
+      ]
     },
     {
       "id": "mm_A2_6C_v2_reverse-sequence",
@@ -21271,7 +21280,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6C:v2-reverse-sequence",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21345,7 +21354,10 @@
           "The vertex is $({{h}},{{k}})$ and the arm slope magnitude is $|ab|=6$. For $|x|$, negative b only swaps symmetric arms."
         ],
         "answerSummary": "$a=-3$, $b=-2$, vertex $({{h}},{{k}})$, arm slope magnitude 6, no distinct visible inside reflection."
-      }
+      },
+      "supportHints": [
+        "Outside numbers change heights, and inside numbers change widths. Which clues tell you a sign?"
+      ]
     },
     {
       "id": "mm_A2_6C_v2_negative-b-error",
@@ -21355,7 +21367,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6C:v2-negative-b-error",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21446,7 +21458,10 @@
           "For the even parent $|x|$, negative b swaps the arms rather than producing a second visible reflection. The arm slope magnitude is $|-2(-3)|=6$ and the vertex is $({{h}},{{k}})$."
         ],
         "answerSummary": "Horizontal scale $1/3$, vertical scale 2, opens down, arm slope magnitude 6, vertex $({{h}},{{k}})$."
-      }
+      },
+      "supportHints": [
+        "Does an absolute value change when its inside changes sign? Use that to test each claimed reflection."
+      ]
     },
     {
       "id": "mm_A2_6D_v2_distance-context",
@@ -21456,7 +21471,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6D:v2-distance-context",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21497,7 +21512,10 @@
           "Distance ignores direction, so taking absolute value and setting it equal to {{d}} captures values {{d}} units on either side."
         ],
         "answerSummary": "$|x-{{target}}|={{d}}$."
-      }
+      },
+      "supportHints": [
+        "Distance between two numbers is the size of their difference. Write that difference with x and the target."
+      ]
     },
     {
       "id": "mm_A2_6D_v2_pair-midpoint-reverse",
@@ -21507,7 +21525,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6D:v2-pair-midpoint-reverse",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21690,7 +21708,10 @@
           "A number whose distance from {{center}} is {{d}} satisfies $|x{{neg_center|term}}|={{d}}$."
         ],
         "answerSummary": "Center {{center}}, distance {{d}}, equation $|x{{neg_center|term}}|={{d}}$."
-      }
+      },
+      "supportHints": [
+        "The center is halfway between the two points. How far is it from there to each one?"
+      ]
     },
     {
       "id": "mm_A2_6D_v2_linear-reading-deviation",
@@ -21700,7 +21721,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6D:v2-linear-reading-deviation",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21777,7 +21798,10 @@
           "Set the magnitude of that deviation equal to {{d}}."
         ],
         "answerSummary": "$|{{m}}t{{insideConstant|signed}}|={{d}}$."
-      }
+      },
+      "supportHints": [
+        "Write the difference between R(t) and the target first. How do you show only its size?"
+      ]
     },
     {
       "id": "mm_A2_6D_v2_scaled-equation-from-two-solutions",
@@ -21787,7 +21811,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6D:v2-scaled-equation-from-two-solutions",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21865,7 +21889,10 @@
           "Multiplying the inside and the right side by {{m}} gives the equivalent relation $|{{m|coef}}x{{b|term}}|={{rhs}}$."
         ],
         "answerSummary": "Center {{center}}; one equivalent equation is $|{{m|coef}}x{{b|term}}|={{rhs}}$."
-      }
+      },
+      "supportHints": [
+        "Find the point halfway between the two values. How far is each value from it?"
+      ]
     },
     {
       "id": "mm_A2_6D_v2_missing-absolute-error-repair",
@@ -21875,7 +21902,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6D:v2-missing-absolute-error-repair",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -22016,7 +22043,10 @@
           "Distance from zero must allow the expression to be either {{d}} or -{{d}}, which absolute value encodes in one equation."
         ],
         "answerSummary": "$|{{m|coef}}x{{b|term}}|={{d}}$."
-      }
+      },
+      "supportHints": [
+        "Being a distance from zero allows two values. Which symbol keeps the size and drops the sign?"
+      ]
     },
     {
       "id": "mm_A2_6E_v2_two-case-complete",
@@ -22026,7 +22056,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6E:v2-two-case-complete",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -22170,7 +22200,10 @@
           "Solving ${{h|xshift}}={{d}}$ and ${{h|xshift}}=-{{d}}$ gives the two symmetric solutions {{right}} and {{left}}."
         ],
         "answerSummary": "Cases ${{h|xshift}}={{d}}$ and ${{h|xshift}}=-{{d}}$; solutions {{left}} and {{right}}."
-      }
+      },
+      "supportHints": [
+        "The inside is that far from zero, on either side. Write one equation for each side."
+      ]
     },
     {
       "id": "mm_A2_6E_v2_scaled-linear-inside",
@@ -22180,7 +22213,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6E:v2-scaled-linear-inside",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -22384,7 +22417,10 @@
           "Solving the two linear equations gives {{left}} and {{right}}."
         ],
         "answerSummary": "$|{{m|coef}}x{{b|term}}|={{D}}$; solutions {{left}} and {{right}}."
-      }
+      },
+      "supportHints": [
+        "Undo the numbers outside the bars before you split. Start with what was added or subtracted."
+      ]
     },
     {
       "id": "mm_A2_6E_v2_zero-distance-one-solution",
@@ -22394,7 +22430,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6E:v2-zero-distance-one-solution",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -22499,7 +22535,10 @@
           "That equation gives the one real solution $x={{h}}$."
         ],
         "answerSummary": "One real solution: $x={{h}}$."
-      }
+      },
+      "supportHints": [
+        "Get the bars alone, then look at the number on the other side. How far from zero is it?"
+      ]
     },
     {
       "id": "mm_A2_6E_v2_context-two-times",
@@ -22509,7 +22548,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6E:v2-context-two-times",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -22598,7 +22637,10 @@
           "The two solutions are times {{early}} and {{late}}, both of which satisfy the original reading target."
         ],
         "answerSummary": "Earlier time {{early}}; later time {{late}}."
-      }
+      },
+      "supportHints": [
+        "Set the model equal to the target reading. Get the bars alone before you write two cases."
+      ]
     },
     {
       "id": "mm_A2_6E_v2_negative-isolated-error",
@@ -22608,7 +22650,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6E:v2-negative-isolated-error",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -22706,7 +22748,10 @@
           "Therefore splitting into two linear cases would be invalid and the real solution set is empty."
         ],
         "answerSummary": "No real solutions."
-      }
+      },
+      "supportHints": [
+        "Look at the isolated equation. Can a distance be equal to that number?"
+      ]
     },
     {
       "id": "mm_A2_6F_v2_negative-outside-and-interval",
@@ -22716,7 +22761,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6F:v2-negative-outside-and-interval",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -22801,7 +22846,10 @@
           "Solving those bounds gives the closed interval $[{{left}},{{right}}]$."
         ],
         "answerSummary": "$[{{left}},{{right}}]$."
-      }
+      },
+      "supportHints": [
+        "Move the constant, then divide by the negative number. What must the inequality sign do then?"
+      ]
     },
     {
       "id": "mm_A2_6F_v2_strict-or-two-rays",
@@ -22811,7 +22859,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6F:v2-strict-or-two-rays",
-      "familyVersion": 7,
+      "familyVersion": 8,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -23064,7 +23112,10 @@
           "Because the inequality is strict, both interval endpoints are open."
         ],
         "answerSummary": "$(-\\infty,{{left}})\\cup({{right}},\\infty)$."
-      }
+      },
+      "supportHints": [
+        "Get the bars alone first. Is the inside farther from zero than the bound, or closer?"
+      ]
     },
     {
       "id": "mm_A2_6F_v2_negative-bound-contrast",
@@ -23074,7 +23125,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6F:v2-negative-bound-contrast",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -23169,7 +23220,10 @@
           "An absolute value is always greater than any strictly negative number, so the '> negative' inequality is true for every real x."
         ],
         "answerSummary": "First inequality: no real solutions. Second inequality: $(-\\infty,\\infty)$."
-      }
+      },
+      "supportHints": [
+        "Every absolute value is zero or more. Compare that with the negative number in each row."
+      ]
     },
     {
       "id": "mm_A2_6F_v2_context-linear-tolerance",
@@ -23179,7 +23233,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6F:v2-context-linear-tolerance",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -23263,7 +23317,10 @@
           "The resulting compound inequality keeps t between {{early}} and {{late}}, inclusive."
         ],
         "answerSummary": "Acceptable interval $[{{early}},{{late}}]$."
-      }
+      },
+      "supportHints": [
+        "“Within” means the distance from the target is at most the tolerance. Subtract the target from R(t) first."
+      ]
     },
     {
       "id": "mm_A2_6F_v2_and-or-error-repair",
@@ -23273,7 +23330,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6F:v2-and-or-error-repair",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -23438,7 +23495,10 @@
           "The corrected union is $(-\\infty,{{left}})\\cup({{right}},\\infty)$."
         ],
         "answerSummary": "$x<{{left}}$ or $x>{{right}}$."
-      }
+      },
+      "supportHints": [
+        "Test a point between the two boundaries in the inequality. Does it work?"
+      ]
     },
     {
       "id": "mm_A2_6G_v2_combined-symbolic-effects",
@@ -23448,7 +23508,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6G:v2-combined-symbolic-effects",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -23712,7 +23772,10 @@
           "The center translates to $({{h}},{{k}})$, so the asymptotes are $x={{h}}$ and $y={{k}}$. Algebraically the reciprocal coefficient is $a/b={{ratio}}$."
         ],
         "answerSummary": "Scales {{va}} vertically and {{hb}} horizontally; asymptotes $x={{h}}$, $y={{k}}$; coefficient $a/b={{ratio}}$."
-      }
+      },
+      "supportHints": [
+        "Which x makes the bottom of the fraction zero? Each scale factor comes from one number, outside or inside."
+      ]
     },
     {
       "id": "mm_A2_6G_v2_negative-b-point-map",
@@ -23722,7 +23785,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6G:v2-negative-b-point-map",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -23833,7 +23896,10 @@
           "The horizontal scale is 0.5, the asymptotes remain $x={{h}}$ and $y={{k}}$, and $a/b=3/(-2)=-1.5$."
         ],
         "answerSummary": "Horizontal scale 0.5, horizontal reflection, asymptotes $x={{h}}$, $y={{k}}$, equivalent coefficient -1.5."
-      }
+      },
+      "supportHints": [
+        "Set the bottom of the fraction equal to each parent x. Solve to find the new x."
+      ]
     },
     {
       "id": "mm_A2_6G_v2_graph-horizontal-stretch",
@@ -23843,7 +23909,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6G:v2-graph-horizontal-stretch",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -24007,7 +24073,10 @@
           "The transformed reciprocal coefficient is $a/b=2/0.5=4$."
         ],
         "answerSummary": "Horizontal scale 2, vertical scale 2, asymptotes $x={{h}}$, $y={{k}}$, coefficient 4."
-      }
+      },
+      "supportHints": [
+        "An inside number smaller than one widens the graph. By what factor does it change widths?"
+      ]
     },
     {
       "id": "mm_A2_6G_v2_reverse-specified-sequence",
@@ -24017,7 +24086,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6G:v2-reverse-specified-sequence",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -24169,7 +24238,10 @@
           "Thus $a/b=1.5$. Two sign reflections cancel visually for the odd reciprocal parent, while the asymptotes translate to $x={{h}}$ and $y={{k}}$."
         ],
         "answerSummary": "$a=-3$, $b=-2$, coefficient 1.5, asymptotes $x={{h}}$ and $y={{k}}$, same branch orientation as the parent."
-      }
+      },
+      "supportHints": [
+        "Outside clues build a, and inside clues build b. Which of the clues include a reflection?"
+      ]
     },
     {
       "id": "mm_A2_6G_v2_inside-factor-error",
@@ -24179,7 +24251,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6G:v2-inside-factor-error",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -24275,7 +24347,10 @@
           "The equivalent reciprocal coefficient is $a/b=2/(-4)=-0.5$, so the branch orientation is opposite the parent."
         ],
         "answerSummary": "Horizontal scale 0.25; asymptotes $x={{h}}$, $y={{k}}$; coefficient -0.5; opposite orientation."
-      }
+      },
+      "supportHints": [
+        "Which x makes the bottom of the fraction zero? Check the student's asymptote with it."
+      ]
     },
     {
       "id": "mm_A2_6H_v2_combined-work-equation",
@@ -24285,7 +24360,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6H:v2-combined-work-equation",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -24343,7 +24418,10 @@
           "Working together, their rates add and must equal the combined rate $1/t$."
         ],
         "answerSummary": "$1/{{a}}+1/{{b}}=1/t$."
-      }
+      },
+      "supportHints": [
+        "Write the part of the job each machine does in one hour. Then add the two parts."
+      ]
     },
     {
       "id": "mm_A2_6H_v2_average-speed-equation",
@@ -24353,7 +24431,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6H:v2-average-speed-equation",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -24592,7 +24670,10 @@
           "Equating those two expressions formulates the required rational model."
         ],
         "answerSummary": "${{d1}}/{{v1}}+{{d2}}/{{v2}}=({{d1}}+{{d2}})/v$."
-      }
+      },
+      "supportHints": [
+        "Find the time for each segment first: distance divided by speed. Then build total distance over v."
+      ]
     },
     {
       "id": "mm_A2_6H_v2_round-trip-current-equation",
@@ -24602,7 +24683,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6H:v2-round-trip-current-equation",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -24692,7 +24773,10 @@
           "Their times sum to {{T}} hours. Physically, $v>{{c}}$ is required so the upstream speed is positive."
         ],
         "answerSummary": "${{d}}/(v-{{c}})+{{d}}/(v+{{c}})={{T}}$, with $v>{{c}}$."
-      }
+      },
+      "supportHints": [
+        "The current slows the boat one way and helps it the other. Write time as distance over speed."
+      ]
     },
     {
       "id": "mm_A2_6H_v2_dilution-equation",
@@ -24702,7 +24786,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6H:v2-dilution-equation",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -24766,7 +24850,10 @@
           "Concentration is solute divided by total volume, so a 20% target is represented by ${{solute}}/({{V}}+x)=0.2$."
         ],
         "answerSummary": "${{solute}}/({{V}}+x)=0.2$."
-      }
+      },
+      "supportHints": [
+        "Adding solvent changes the volume, not the solute. Concentration is solute divided by total volume."
+      ]
     },
     {
       "id": "mm_A2_6H_v2_opposing-rates-error-repair",
@@ -24776,7 +24863,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6H:v2-opposing-rates-error-repair",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -24924,7 +25011,10 @@
           "The net rate equals $1/t$, giving the corrected rational equation."
         ],
         "answerSummary": "$1/{{a}}-1/{{b}}=1/t$."
-      }
+      },
+      "supportHints": [
+        "Ask what each pipe does to the water level in one hour. Do both push it the same way?"
+      ]
     },
     {
       "id": "mm_A2_6I_v2_shifted-isolate-complete",
@@ -36574,7 +36664,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.8C:v2-prediction-model-variants",
-      "familyVersion": 6,
+      "familyVersion": 7,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "graphing",
@@ -36846,6 +36936,9 @@
           },
           "difficultyBand": 4
         }
+      ],
+      "supportHints": [
+        "Enter all five rows and choose the regression the question names. Then use that equation for the prediction."
       ]
     },
     {
@@ -36856,7 +36949,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.8C:v2-decision-model-variants",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -37156,6 +37249,9 @@
             }
           }
         }
+      ],
+      "supportHints": [
+        "Put the x from the question into the model. Then compare your result with the limit given."
       ]
     },
     {
@@ -37166,7 +37262,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.8C:v2-critical-judgment-model-variants",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -37414,6 +37510,9 @@
           },
           "difficultyBand": 4
         }
+      ],
+      "supportHints": [
+        "Compare the x in the question with the x-values that were measured. How far outside is it?"
       ]
     },
     {
@@ -37424,7 +37523,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.8C:v2-interpolation-extrapolation-model-variants",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -37664,6 +37763,9 @@
             }
           }
         }
+      ],
+      "supportHints": [
+        "Compare the x in the question with the smallest and largest measured x. Is it between them?"
       ]
     },
     {

@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6D:v2-distance-context",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -53,7 +53,10 @@
           "Distance ignores direction, so taking absolute value and setting it equal to {{d}} captures values {{d}} units on either side."
         ],
         "answerSummary": "$|x-{{target}}|={{d}}$."
-      }
+      },
+      "supportHints": [
+        "Distance between two numbers is the size of their difference. Write that difference with x and the target."
+      ]
     },
     {
       "id": "mm_A2_6D_v2_pair-midpoint-reverse",
@@ -63,7 +66,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6D:v2-pair-midpoint-reverse",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -246,7 +249,10 @@
           "A number whose distance from {{center}} is {{d}} satisfies $|x{{neg_center|term}}|={{d}}$."
         ],
         "answerSummary": "Center {{center}}, distance {{d}}, equation $|x{{neg_center|term}}|={{d}}$."
-      }
+      },
+      "supportHints": [
+        "The center is halfway between the two points. How far is it from there to each one?"
+      ]
     },
     {
       "id": "mm_A2_6D_v2_linear-reading-deviation",
@@ -256,7 +262,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6D:v2-linear-reading-deviation",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -333,7 +339,10 @@
           "Set the magnitude of that deviation equal to {{d}}."
         ],
         "answerSummary": "$|{{m}}t{{insideConstant|signed}}|={{d}}$."
-      }
+      },
+      "supportHints": [
+        "Write the difference between R(t) and the target first. How do you show only its size?"
+      ]
     },
     {
       "id": "mm_A2_6D_v2_scaled-equation-from-two-solutions",
@@ -343,7 +352,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6D:v2-scaled-equation-from-two-solutions",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -421,7 +430,10 @@
           "Multiplying the inside and the right side by {{m}} gives the equivalent relation $|{{m|coef}}x{{b|term}}|={{rhs}}$."
         ],
         "answerSummary": "Center {{center}}; one equivalent equation is $|{{m|coef}}x{{b|term}}|={{rhs}}$."
-      }
+      },
+      "supportHints": [
+        "Find the point halfway between the two values. How far is each value from it?"
+      ]
     },
     {
       "id": "mm_A2_6D_v2_missing-absolute-error-repair",
@@ -431,7 +443,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6D:v2-missing-absolute-error-repair",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -572,7 +584,10 @@
           "Distance from zero must allow the expression to be either {{d}} or -{{d}}, which absolute value encodes in one equation."
         ],
         "answerSummary": "$|{{m|coef}}x{{b|term}}|={{d}}$."
-      }
+      },
+      "supportHints": [
+        "Being a distance from zero allows two values. Which symbol keeps the size and drops the sign?"
+      ]
     }
   ]
 }

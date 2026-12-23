@@ -4234,7 +4234,7 @@
       "domainId": "advancedMath"
      },
      "familyId": "mathmaster:sat:A2.7G:variable-radical-square-factor",
-     "familyVersion": 3,
+     "familyVersion": 4,
      "assessedConstruct": "A2.7G",
      "taskType": "structuralRewrite",
      "representation": "symbolic",
@@ -4254,7 +4254,7 @@
       "domainId": "advancedMath",
       "documentId": "mm_sat_A2_7G_1_variable-radical-square-factor_v21",
       "familyId": "mathmaster:sat:A2.7G:variable-radical-square-factor",
-      "familyVersion": 3
+      "familyVersion": 4
      },
      "solutionReview": {
       "headline": "Take the square factors out of the root: {{k}}x√({{m}}).",

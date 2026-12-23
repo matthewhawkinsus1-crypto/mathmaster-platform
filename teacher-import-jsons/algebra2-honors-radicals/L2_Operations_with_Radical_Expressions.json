@@ -2596,7 +2596,7 @@
         {
           "questionId": "a2r2-p-13",
           "familyId": "mathmaster:sat:A2.7G:ccmr-challenge-combine-variable-radicals",
-          "familyVersion": 1,
+          "familyVersion": 2,
           "standard": "A2.7G",
           "prompt": "For $x\\ge0$, which expression is equivalent to $\\sqrt{{{a2}}x}+\\sqrt{{{b2}}x}$?",
           "studentActions": [
@@ -2712,7 +2712,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A2_7G_challenge_1_combine-variable-radicals_v21",
             "familyId": "mathmaster:sat:A2.7G:ccmr-challenge-combine-variable-radicals",
-            "familyVersion": 1
+            "familyVersion": 2
           },
           "scaffold": {
             "prompt": "Let’s back up. √(4x) + √(9x) equals, for x ≥ 0…",
@@ -2729,7 +2729,7 @@
         {
           "questionId": "a2r2-p-14",
           "familyId": "mathmaster:sat:A2.7G:ccmr-challenge-radical-quotient-variable",
-          "familyVersion": 1,
+          "familyVersion": 2,
           "standard": "A2.7G",
           "prompt": "For $x>0$, what is the value of $\\dfrac{\\sqrt{{{a2}}x^5}}{\\sqrt{x}}$ when $x={{xval}}$?",
           "studentActions": [
@@ -2847,7 +2847,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A2_7G_challenge_2_radical-quotient-variable_v21",
             "familyId": "mathmaster:sat:A2.7G:ccmr-challenge-radical-quotient-variable",
-            "familyVersion": 1
+            "familyVersion": 2
           },
           "scaffold": {
             "prompt": "Let’s back up. √(x⁵)/√x equals, for x > 0…",

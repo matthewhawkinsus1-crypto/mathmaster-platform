@@ -932,7 +932,7 @@
             "domainId": "advancedMath"
           },
           "familyId": "mathmaster:sat:A2.2A:absolute-value-interval-maximum",
-          "familyVersion": 2,
+          "familyVersion": 3,
           "calculatorPolicy": "graphing",
           "assessedConstruct": "A2.2A",
           "taskType": "featureAnalysis",
@@ -952,7 +952,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A2_2A_absolute-value-interval-maximum_v21",
             "familyId": "mathmaster:sat:A2.2A:absolute-value-interval-maximum",
-            "familyVersion": 2
+            "familyVersion": 3
           },
           "generator": {
             "parameters": {

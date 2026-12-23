@@ -2014,7 +2014,7 @@
         {
           "questionId": "m4t1l4h-prh-4",
           "familyId": "mathmaster:sat:A.11A:ccmr-challenge-radical-product-shared-core",
-          "familyVersion": 2,
+          "familyVersion": 3,
           "standard": "A.11A",
           "prompt": "What is the value of $\\sqrt{{{rad1}}}\\cdot\\sqrt{{{rad2}}}$?",
           "studentActions": [
@@ -2136,7 +2136,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A_11A_challenge_2_radical-product-shared-core_v21",
             "familyId": "mathmaster:sat:A.11A:ccmr-challenge-radical-product-shared-core",
-            "familyVersion": 2
+            "familyVersion": 3
           },
           "scaffold": {
             "prompt": "Let’s back up. √5 · √5 equals…",
@@ -2153,7 +2153,7 @@
         {
           "questionId": "m4t1l4h-prh-5",
           "familyId": "mathmaster:sat:A.11A:ccmr-challenge-radical-coefficient-parameter",
-          "familyVersion": 2,
+          "familyVersion": 3,
           "standard": "A.11A",
           "prompt": "$\\sqrt{{{rad1}}}+\\sqrt{{{rad2}}}=k\\sqrt{{{m}}}$. What is the value of $k$?",
           "studentActions": [
@@ -2275,7 +2275,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A_11A_challenge_3_radical-coefficient-parameter_v21",
             "familyId": "mathmaster:sat:A.11A:ccmr-challenge-radical-coefficient-parameter",
-            "familyVersion": 2
+            "familyVersion": 3
           },
           "scaffold": {
             "prompt": "Let’s back up. 2√3 + 5√3 equals…",

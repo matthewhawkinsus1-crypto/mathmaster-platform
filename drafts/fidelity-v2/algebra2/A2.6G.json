@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6G:v2-combined-symbolic-effects",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -276,7 +276,10 @@
           "The center translates to $({{h}},{{k}})$, so the asymptotes are $x={{h}}$ and $y={{k}}$. Algebraically the reciprocal coefficient is $a/b={{ratio}}$."
         ],
         "answerSummary": "Scales {{va}} vertically and {{hb}} horizontally; asymptotes $x={{h}}$, $y={{k}}$; coefficient $a/b={{ratio}}$."
-      }
+      },
+      "supportHints": [
+        "Which x makes the bottom of the fraction zero? Each scale factor comes from one number, outside or inside."
+      ]
     },
     {
       "id": "mm_A2_6G_v2_negative-b-point-map",
@@ -286,7 +289,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6G:v2-negative-b-point-map",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -397,7 +400,10 @@
           "The horizontal scale is 0.5, the asymptotes remain $x={{h}}$ and $y={{k}}$, and $a/b=3/(-2)=-1.5$."
         ],
         "answerSummary": "Horizontal scale 0.5, horizontal reflection, asymptotes $x={{h}}$, $y={{k}}$, equivalent coefficient -1.5."
-      }
+      },
+      "supportHints": [
+        "Set the bottom of the fraction equal to each parent x. Solve to find the new x."
+      ]
     },
     {
       "id": "mm_A2_6G_v2_graph-horizontal-stretch",
@@ -407,7 +413,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6G:v2-graph-horizontal-stretch",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -571,7 +577,10 @@
           "The transformed reciprocal coefficient is $a/b=2/0.5=4$."
         ],
         "answerSummary": "Horizontal scale 2, vertical scale 2, asymptotes $x={{h}}$, $y={{k}}$, coefficient 4."
-      }
+      },
+      "supportHints": [
+        "An inside number smaller than one widens the graph. By what factor does it change widths?"
+      ]
     },
     {
       "id": "mm_A2_6G_v2_reverse-specified-sequence",
@@ -581,7 +590,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6G:v2-reverse-specified-sequence",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -733,7 +742,10 @@
           "Thus $a/b=1.5$. Two sign reflections cancel visually for the odd reciprocal parent, while the asymptotes translate to $x={{h}}$ and $y={{k}}$."
         ],
         "answerSummary": "$a=-3$, $b=-2$, coefficient 1.5, asymptotes $x={{h}}$ and $y={{k}}$, same branch orientation as the parent."
-      }
+      },
+      "supportHints": [
+        "Outside clues build a, and inside clues build b. Which of the clues include a reflection?"
+      ]
     },
     {
       "id": "mm_A2_6G_v2_inside-factor-error",
@@ -743,7 +755,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6G:v2-inside-factor-error",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -839,7 +851,10 @@
           "The equivalent reciprocal coefficient is $a/b=2/(-4)=-0.5$, so the branch orientation is opposite the parent."
         ],
         "answerSummary": "Horizontal scale 0.25; asymptotes $x={{h}}$, $y={{k}}$; coefficient -0.5; opposite orientation."
-      }
+      },
+      "supportHints": [
+        "Which x makes the bottom of the fraction zero? Check the student's asymptote with it."
+      ]
     }
   ]
 }

@@ -2011,7 +2011,7 @@
         {
           "questionId": "rxh-p-12",
           "familyId": "mathmaster:sat:A2.7G:ccmr-challenge-radical-quotient-variable",
-          "familyVersion": 1,
+          "familyVersion": 2,
           "standard": "A2.7G",
           "prompt": "For $x>0$, what is the value of $\\dfrac{\\sqrt{{{a2}}x^5}}{\\sqrt{x}}$ when $x={{xval}}$?",
           "studentActions": [
@@ -2121,7 +2121,7 @@
             "Use the algebraic structure of the expression and preserve equivalence."
           ],
           "supportHints": [
-            "Combine like terms, distribute, factor, or simplify the radical structure as appropriate."
+            "Put both parts under one root and divide. Simplify before you put in x."
           ],
           "ccmrSource": {
             "source": "auditedBank",
@@ -2130,7 +2130,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A2_7G_challenge_2_radical-quotient-variable_v21",
             "familyId": "mathmaster:sat:A2.7G:ccmr-challenge-radical-quotient-variable",
-            "familyVersion": 1
+            "familyVersion": 2
           },
           "questionFamily": {
             "scope": "assignment"

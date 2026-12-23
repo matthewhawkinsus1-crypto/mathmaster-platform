@@ -1683,7 +1683,7 @@
         {
           "questionId": "fph-p-8",
           "familyId": "mathmaster:sat:A2.7E:ccmr-challenge-grouping-parameter",
-          "familyVersion": 1,
+          "familyVersion": 2,
           "standard": "A2.7E",
           "prompt": "For all values of $x$, $x^3+{{p}}x^2+{{k}}x+t=(x+{{p}})(x^2+{{k}})$. What is the value of $t$?",
           "studentActions": [
@@ -1789,7 +1789,7 @@
             "Use the algebraic structure of the expression and preserve equivalence."
           ],
           "supportHints": [
-            "Use polynomial operations, factor structure, or polynomial division as appropriate."
+            "Multiply out the right side. Which product has no x in it?"
           ],
           "ccmrSource": {
             "source": "auditedBank",
@@ -1798,7 +1798,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A2_7E_challenge_grouping_parameter_v21",
             "familyId": "mathmaster:sat:A2.7E:ccmr-challenge-grouping-parameter",
-            "familyVersion": 1
+            "familyVersion": 2
           },
           "questionFamily": {
             "scope": "assignment"
@@ -1997,7 +1997,7 @@
         {
           "questionId": "fph-p-12",
           "familyId": "mathmaster:sat:A2.7D:ccmr-challenge-factor-parameter-cubic",
-          "familyVersion": 1,
+          "familyVersion": 2,
           "standard": "A2.7D",
           "prompt": "The polynomial $P(x)=x^3+{{b}}x^2+{{c}}x+k$ has factor $x+{{p}}$. If $k$ is positive, what is the value of $k$?",
           "studentActions": [
@@ -2090,7 +2090,7 @@
             "Use the algebraic structure of the expression and preserve equivalence."
           ],
           "supportHints": [
-            "Use polynomial operations, factor structure, or polynomial division as appropriate."
+            "A factor tells you a zero of the polynomial. Put that x in and set the result to zero."
           ],
           "ccmrSource": {
             "source": "auditedBank",
@@ -2099,7 +2099,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A2_7D_challenge_factor_parameter_cubic_v21",
             "familyId": "mathmaster:sat:A2.7D:ccmr-challenge-factor-parameter-cubic",
-            "familyVersion": 1
+            "familyVersion": 2
           },
           "questionFamily": {
             "scope": "assignment"

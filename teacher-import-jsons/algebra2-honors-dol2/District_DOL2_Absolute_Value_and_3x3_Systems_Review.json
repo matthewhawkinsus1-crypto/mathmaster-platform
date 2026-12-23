@@ -2282,7 +2282,7 @@
         {
           "questionId": "dol2r-pr-11",
           "familyId": "mathmaster:sat:A2.2A:absolute-value-interval-maximum",
-          "familyVersion": 2,
+          "familyVersion": 3,
           "standard": "A2.2A",
           "prompt": "For $p(x)=|x|$, the domain is restricted to $-{{a}}\\le x\\le {{b}}$. What is the maximum value of $p$ on this interval?",
           "studentActions": [
@@ -2365,7 +2365,7 @@
             "Use the nonlinear function's structure and the stated interval or graph information to determine the requested feature."
           ],
           "supportHints": [
-            "Identify how the function behaves on the stated inputs, then use that behavior to determine its range, extreme value, or matching representation."
+            "The graph is a V, so look at both ends of the interval. Which end is farther from zero?"
           ],
           "ccmrSource": {
             "source": "auditedBank",
@@ -2374,7 +2374,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A2_2A_absolute-value-interval-maximum_v21",
             "familyId": "mathmaster:sat:A2.2A:absolute-value-interval-maximum",
-            "familyVersion": 2
+            "familyVersion": 3
           },
           "questionFamily": {
             "scope": "assignment"
@@ -2391,7 +2391,7 @@
         {
           "questionId": "dol2r-pr-12",
           "familyId": "mathmaster:sat:A2.6E:ccmr-challenge-sum-of-solutions-scaled",
-          "familyVersion": 1,
+          "familyVersion": 2,
           "standard": "A2.6E",
           "prompt": "The equation $|{{a}}x {{b|signed}}|={{c}}$ has two real solutions. What is the sum of the solutions?",
           "studentActions": [
@@ -2507,7 +2507,7 @@
             "Solve the equation and check the value in the original absolute-value relationship."
           ],
           "supportHints": [
-            "An absolute-value equation describes one or two values at a specified distance from a center."
+            "Write one equation for each sign of the right side. Solve both, then add."
           ],
           "ccmrSource": {
             "source": "auditedBank",
@@ -2516,7 +2516,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A2_6E_challenge_sum_of_solutions_scaled_v21",
             "familyId": "mathmaster:sat:A2.6E:ccmr-challenge-sum-of-solutions-scaled",
-            "familyVersion": 1
+            "familyVersion": 2
           },
           "questionFamily": {
             "scope": "assignment"
@@ -2533,7 +2533,7 @@
         {
           "questionId": "dol2r-pr-13",
           "familyId": "mathmaster:sat:A2.6F:tolerance-context",
-          "familyVersion": 2,
+          "familyVersion": 3,
           "standard": "A2.6F",
           "prompt": "A machine part is acceptable when its length $L$, in millimeters, differs from {{target}} by at most {{tol}}. What is the greatest acceptable length, in millimeters?",
           "studentActions": [
@@ -2615,7 +2615,7 @@
             "Use the absolute-value inequality to identify every value that satisfies the stated condition."
           ],
           "supportHints": [
-            "An absolute value measures distance. Translate the distance condition into the corresponding interval or pair of intervals."
+            "The length may be above or below the target. How far above it is allowed?"
           ],
           "ccmrSource": {
             "source": "auditedBank",
@@ -2624,7 +2624,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A2_6F_tolerance_context_v21",
             "familyId": "mathmaster:sat:A2.6F:tolerance-context",
-            "familyVersion": 2
+            "familyVersion": 3
           },
           "questionFamily": {
             "scope": "assignment"

@@ -3272,7 +3272,7 @@
         {
           "questionId": "dol5-honors-q31",
           "familyId": "mathmaster:sat:A.3A:slope-two-points",
-          "familyVersion": 2,
+          "familyVersion": 3,
           "standard": "A.3A",
           "prompt": "A line in the $xy$-plane passes through $({{x1}},{{y1}})$ and $({{x2}},{{y2}})$. What is the slope of the line?",
           "studentActions": [
@@ -3371,7 +3371,7 @@
             "Use change in y divided by change in x, or read the coefficient after rewriting the equation in slope-intercept form."
           ],
           "supportHints": [
-            "Slope is the constant rate at which y changes for each 1-unit increase in x."
+            "Find how far y changes and how far x changes. Subtract in the same order both times."
           ],
           "ccmrSource": {
             "source": "auditedBank",
@@ -3380,7 +3380,7 @@
             "domainId": "algebra",
             "documentId": "mm_sat_A_3A_1_slope-two-points_v21",
             "familyId": "mathmaster:sat:A.3A:slope-two-points",
-            "familyVersion": 2
+            "familyVersion": 3
           },
           "scaffold": {
             "prompt": "Let’s back up. From (−2, 5) to (1, −4), the change in y is…",

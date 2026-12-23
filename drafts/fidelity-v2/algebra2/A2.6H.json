@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6H:v2-combined-work-equation",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -70,7 +70,10 @@
           "Working together, their rates add and must equal the combined rate $1/t$."
         ],
         "answerSummary": "$1/{{a}}+1/{{b}}=1/t$."
-      }
+      },
+      "supportHints": [
+        "Write the part of the job each machine does in one hour. Then add the two parts."
+      ]
     },
     {
       "id": "mm_A2_6H_v2_average-speed-equation",
@@ -80,7 +83,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6H:v2-average-speed-equation",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -319,7 +322,10 @@
           "Equating those two expressions formulates the required rational model."
         ],
         "answerSummary": "${{d1}}/{{v1}}+{{d2}}/{{v2}}=({{d1}}+{{d2}})/v$."
-      }
+      },
+      "supportHints": [
+        "Find the time for each segment first: distance divided by speed. Then build total distance over v."
+      ]
     },
     {
       "id": "mm_A2_6H_v2_round-trip-current-equation",
@@ -329,7 +335,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6H:v2-round-trip-current-equation",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -419,7 +425,10 @@
           "Their times sum to {{T}} hours. Physically, $v>{{c}}$ is required so the upstream speed is positive."
         ],
         "answerSummary": "${{d}}/(v-{{c}})+{{d}}/(v+{{c}})={{T}}$, with $v>{{c}}$."
-      }
+      },
+      "supportHints": [
+        "The current slows the boat one way and helps it the other. Write time as distance over speed."
+      ]
     },
     {
       "id": "mm_A2_6H_v2_dilution-equation",
@@ -429,7 +438,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6H:v2-dilution-equation",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -493,7 +502,10 @@
           "Concentration is solute divided by total volume, so a 20% target is represented by ${{solute}}/({{V}}+x)=0.2$."
         ],
         "answerSummary": "${{solute}}/({{V}}+x)=0.2$."
-      }
+      },
+      "supportHints": [
+        "Adding solvent changes the volume, not the solute. Concentration is solute divided by total volume."
+      ]
     },
     {
       "id": "mm_A2_6H_v2_opposing-rates-error-repair",
@@ -503,7 +515,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6H:v2-opposing-rates-error-repair",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -651,7 +663,10 @@
           "The net rate equals $1/t$, giving the corrected rational equation."
         ],
         "answerSummary": "$1/{{a}}-1/{{b}}=1/t$."
-      }
+      },
+      "supportHints": [
+        "Ask what each pipe does to the water level in one hour. Do both push it the same way?"
+      ]
     }
   ]
 }

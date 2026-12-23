@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3D:v2-graph-solid-above",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -54,7 +54,7 @@
         "Check the boundary points first, then line style, then which side is shaded."
       ],
       "supportHints": [
-        "For $y>mx+b$ or $y\\ge mx+b$, shade above; for $y<mx+b$ or $y\\le mx+b$, shade below."
+        "Plot the y-intercept, then use the slope. Does this symbol include points on the line?"
       ],
       "generator": {
         "parameters": {
@@ -86,7 +86,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3D:v2-graph-dashed-below",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -129,7 +129,7 @@
         "Check the boundary points first, then line style, then which side is shaded."
       ],
       "supportHints": [
-        "For $y>mx+b$ or $y\\ge mx+b$, shade above; for $y<mx+b$ or $y\\le mx+b$, shade below."
+        "Draw the boundary first. Then test a point beside it: does it make the inequality true?"
       ],
       "generator": {
         "parameters": {
@@ -161,7 +161,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3D:v2-graph-solid-below",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -204,7 +204,7 @@
         "Check the boundary points first, then line style, then which side is shaded."
       ],
       "supportHints": [
-        "For $y>mx+b$ or $y\\ge mx+b$, shade above; for $y<mx+b$ or $y\\le mx+b$, shade below."
+        "Is a point on the line a solution? Answer that first, then test a point on one side."
       ],
       "generator": {
         "parameters": {
@@ -309,7 +309,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3D:v2-graph-dashed-above",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -352,7 +352,7 @@
         "Check the boundary points first, then line style, then which side is shaded."
       ],
       "supportHints": [
-        "For $y>mx+b$ or $y\\ge mx+b$, shade above; for $y<mx+b$ or $y\\le mx+b$, shade below."
+        "Can y equal the line's value here? That decides the boundary style before you shade."
       ],
       "generator": {
         "parameters": {

@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12B:v2-evaluate-linear",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -33,7 +33,7 @@
         "Treat everything inside the function's parentheses as the input and substitute it everywhere the variable appears."
       ],
       "supportHints": [
-        "Function notation is substitution: first identify the complete input, then evaluate the rule at that input."
+        "Replace x with the number in the parentheses. Multiply before you add or subtract."
       ],
       "generator": {
         "parameters": {
@@ -77,7 +77,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12B:v2-evaluate-quadratic",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -99,7 +99,7 @@
         "Treat everything inside the function's parentheses as the input and substitute it everywhere the variable appears."
       ],
       "supportHints": [
-        "Function notation is substitution: first identify the complete input, then evaluate the rule at that input."
+        "Replace every x with the input. Square it before you multiply by the number in front."
       ],
       "generator": {
         "parameters": {
@@ -148,7 +148,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12B:v2-fare-context",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -170,7 +170,7 @@
         "Treat everything inside the function's parentheses as the input and substitute it everywhere the variable appears."
       ],
       "supportHints": [
-        "Function notation is substitution: first identify the complete input, then evaluate the rule at that input."
+        "The number in the parentheses is the miles. Put it in for m in the rule."
       ],
       "generator": {
         "parameters": {
@@ -211,7 +211,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12B:v2-composition-input-shift",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -233,7 +233,7 @@
         "Treat everything inside the function's parentheses as the input and substitute it everywhere the variable appears."
       ],
       "supportHints": [
-        "Function notation is substitution: first identify the complete input, then evaluate the rule at that input."
+        "The whole expression in the parentheses is the input. Find its value before you use the rule."
       ],
       "generator": {
         "parameters": {
@@ -283,7 +283,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12B:v2-evaluate-negative-input",
-      "familyVersion": 7,
+      "familyVersion": 8,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -305,7 +305,7 @@
         "Treat everything inside the function's parentheses as the input and substitute it everywhere the variable appears."
       ],
       "supportHints": [
-        "Function notation is substitution: first identify the complete input, then evaluate the rule at that input."
+        "Put the negative input in parentheses when you replace x. Then watch the sign when you multiply."
       ],
       "generator": {
         "parameters": {

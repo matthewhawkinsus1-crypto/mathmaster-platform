@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9E:v2-exponential-regression-growth",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -59,7 +59,7 @@
         "Write both $a$ and the base $b$ from the regression output before predicting."
       ],
       "supportHints": [
-        "Do not replace a decay base with a negative number; exponential decay uses $0<b<1$."
+        "Choose exponential regression and enter every row of the table. Then use your a and b to predict."
       ],
       "generator": {
         "parameters": {
@@ -274,7 +274,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9E:v2-exponential-regression-decay",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -322,7 +322,7 @@
         "Write both $a$ and the base $b$ from the regression output before predicting."
       ],
       "supportHints": [
-        "Do not replace a decay base with a negative number; exponential decay uses $0<b<1$."
+        "The outputs shrink, so which two numbers must b be between? Check the regression's b against that."
       ],
       "generator": {
         "parameters": {
@@ -360,7 +360,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9E:v2-exponential-regression-interpolation",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -411,7 +411,7 @@
         "Write both $a$ and the base $b$ from the regression output before predicting."
       ],
       "supportHints": [
-        "Do not replace a decay base with a negative number; exponential decay uses $0<b<1$."
+        "Run exponential regression on the whole table first. Then put 2.5 in for x in your equation."
       ],
       "generator": {
         "parameters": {
@@ -447,7 +447,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9E:v2-exponential-regression-context-decay",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -498,7 +498,7 @@
         "Write both $a$ and the base $b$ from the regression output before predicting."
       ],
       "supportHints": [
-        "Do not replace a decay base with a negative number; exponential decay uses $0<b<1$."
+        "Enter every row, then run exponential regression. Does your b make the quantity shrink as x grows?"
       ],
       "generator": {
         "parameters": {
@@ -535,7 +535,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9E:v2-exponential-regression-error-linear",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -583,7 +583,7 @@
         "Write both $a$ and the base $b$ from the regression output before predicting."
       ],
       "supportHints": [
-        "Do not replace a decay base with a negative number; exponential decay uses $0<b<1$."
+        "Divide each output by the one before it. Is this a repeated sum or a repeated product?"
       ],
       "generator": {
         "parameters": {

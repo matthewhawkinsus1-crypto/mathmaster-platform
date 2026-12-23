@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5A:v2-balance-workspace",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -33,7 +33,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Get the x terms on one side first. Do the same thing to both sides each time."
       ],
       "generator": {
         "parameters": {
@@ -80,7 +80,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5A:v2-two-step",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -102,7 +102,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Undo the constant first, then the number multiplying x. Do each step to both sides."
       ],
       "generator": {
         "parameters": {
@@ -146,7 +146,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5A:v2-context-equation",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -168,7 +168,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Take the fixed fee out of the bill first. What does the rest of the money pay for?"
       ],
       "generator": {
         "parameters": {
@@ -367,7 +367,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5A:v2-reverse-constant",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -389,7 +389,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "You know x, so put it into the equation. Then b is the only unknown left."
       ],
       "generator": {
         "parameters": {

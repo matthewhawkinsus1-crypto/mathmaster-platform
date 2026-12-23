@@ -132,3 +132,11 @@ test('the step says which point not to use, on every item, before any check', ()
   assert.equal((mode.match(/studentPointMustSolve, true\)/g) || []).length, 2, "both reports of the student's own point ask");
   assert.match(mode, /pointReport\(\[teacherTestPoint\.x, teacherTestPoint\.y\], teacherPointResponse\)/, 'the marked point is never refused in its own step');
 });
+
+test('where a solution is asked for, a point judged rightly that is not one is refused with the reason', () => {
+  const mode = executableSource(componentSource('src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx'));
+  const report = region(mode, 'const pointReport = (', 'const vertexIncludedExpected', 'test point report');
+  const refusal = report.search(/\n\s*if \(perInequalityCorrect && overallCorrect && boundaryProbeCorrect && mustSolve && !expectedMembership\.every\(Boolean\)\) \{\s*return \{ done: false, tone: 'revise', text: 'Your answers about this point are right, but it is not a solution\. Choose a point in the solution region\.' \};/);
+  assert.ok(refusal > -1, 'the reason is said');
+  assert.ok(refusal < report.indexOf("text: 'Correct"), 'before the line that says every part is right');
+});

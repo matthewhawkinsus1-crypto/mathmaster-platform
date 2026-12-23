@@ -2496,7 +2496,7 @@
         {
           "questionId": "m4t1l1h-prh-4",
           "familyId": "mathmaster:sat:A.11B:ccmr-challenge-missing-exponent-parameter",
-          "familyVersion": 1,
+          "familyVersion": 2,
           "standard": "A.11B",
           "prompt": "For $x\\ne0$, $\\dfrac{(x^{ {{p}} })^{ {{q}} }}{x^k}=x{{r|pow}}$. What is the value of $k$?",
           "studentActions": [
@@ -2620,7 +2620,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A_11B_challenge_2_missing_exponent_parameter_v21",
             "familyId": "mathmaster:sat:A.11B:ccmr-challenge-missing-exponent-parameter",
-            "familyVersion": 1
+            "familyVersion": 2
           },
           "scaffold": {
             "prompt": "Let’s back up. (x²)³ equals…",
@@ -2637,7 +2637,7 @@
         {
           "questionId": "m4t1l1h-prh-5",
           "familyId": "mathmaster:sat:A.11B:power-exponent-law",
-          "familyVersion": 2,
+          "familyVersion": 3,
           "standard": "A.11B",
           "prompt": "For $x\\ne0$, $(x^{ {{a}} })^{ {{b}} }=x^n$. What is the value of $n$?",
           "studentActions": [
@@ -2746,7 +2746,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A_11B_2_power_exponent_law_v21",
             "familyId": "mathmaster:sat:A.11B:power-exponent-law",
-            "familyVersion": 2
+            "familyVersion": 3
           },
           "scaffold": {
             "prompt": "Let’s back up. (x²)³ means…",

@@ -3,7 +3,7 @@
     "answer": {
       "assignmentId": "answer-form-unchanged-repair",
       "baseRevision": 1,
-      "planHash": "aa8b1984f4c95cc7ea589dceb2b60053447217279b8e256405f025786cc8dca8",
+      "planHash": "cee69a5dcca246e8fa54e69e0e2ec3f1f45e09945cb3e283d8424855f225434b",
       "affectedStudentCount": 0,
       "hasStudentHistory": false,
       "canApply": true,
@@ -72,8 +72,8 @@
       ]
     },
     "written": {
-      "assignmentVersionEvents/{id}": "db053c3ef3f25c364fd9848e8cc49eb283cb82efb76a129a80f0b8b6e12e1267",
-      "assignments/answer-form-unchanged-repair": "91cb423ba97b2edd761cdd3ba518e771e254a13d843209c822bc33b8171ccb9d"
+      "assignmentVersionEvents/{id}": "29f0547b8e270ea385e7e45eb2489166be862dbbddd4c25d9cd4faa191870d11",
+      "assignments/answer-form-unchanged-repair": "1e7a102a5753072760f5b3c5767986f0195be2201f48e243651ee8fbd4cd498e"
     },
     "reads": 3,
     "writes": 2,
@@ -105,8 +105,8 @@
     },
     "written": {
       "assignmentRepairAudits/{id}": "3b4b3f96a20afd24048f227c06baae3eca17fdd51d9962b522f99dd822613d34",
-      "assignmentRepairHistory/{id}": "384afad39144809e21de801b0cde6d814f388d621036284ee944f93277c45916",
-      "assignments/answer-form-unchanged-audit": "490aa1f9994dacc599cbf32b372101411149210ad9a0e774cf7f09f032fca4d7"
+      "assignmentRepairHistory/{id}": "4fbec20badd8e627771ac6b54b8827eb55a4e8e80ec1ee26e69f89a0ca8bb721",
+      "assignments/answer-form-unchanged-audit": "0fcc79d45743819edf296d532bec354c693e7438caf0a57c061462c0805ab362"
     },
     "reads": 1,
     "writes": 3,
@@ -142,8 +142,8 @@
     "written": {
       "assignmentRepairAudits/{id}": "4a8872332305c49e0b1715ea55ef4ee892659ad2a12821f5b16f5b865be3fdab",
       "assignmentVersionEvents/{id}": "051779c2d91c78f0f26af6bd33c28e781a3ca89bd0f324ade91ec00046a72689",
-      "assignments/{id}": "78a3bd1e879f48bfb72d809f14624b486f95a7ef62a259ab0a9779c9cee8d4af",
-      "assignments/answer-form-unchanged-release": "5cc0054caf002836641054699101c752473d2fb2e84b79eb8edd72ccbfff8695"
+      "assignments/{id}": "06f2cb0f6d64d638498d404af1191702303c59359526e07f494864d10d0b7247",
+      "assignments/answer-form-unchanged-release": "ddd2d15c87bc18fe366d7164c667e4d29f902c7c5e3abe6d00c50c894265fce2"
     },
     "reads": 1,
     "writes": 4,

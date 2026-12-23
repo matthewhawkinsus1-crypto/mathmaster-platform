@@ -4104,7 +4104,7 @@
         {
           "questionId": "m3t2l5h-p-16",
           "familyId": "mathmaster:sat:A.3H:ccmr-challenge-parameter-feasible-point",
-          "familyVersion": 1,
+          "familyVersion": 2,
           "standard": "A.3H",
           "prompt": "The point $({{x}},{{y}})$ satisfies both $y\\ge {{m}}x+k$ and $y\\le {{upper}}$. What is the greatest integer value of $k$ that makes the point feasible?",
           "studentActions": [
@@ -4233,7 +4233,7 @@
             "domainId": "algebra",
             "documentId": "mm_sat_A_3H_challenge_1_parameter-feasible-point_v21",
             "familyId": "mathmaster:sat:A.3H:ccmr-challenge-parameter-feasible-point",
-            "familyVersion": 1
+            "familyVersion": 2
           },
           "scaffold": {
             "prompt": "Let’s back up. Solving y ≥ 2x + k for k gives…",
@@ -4250,7 +4250,7 @@
         {
           "questionId": "m3t2l5h-p-17",
           "familyId": "mathmaster:sat:A.3H:ccmr-challenge-integer-points-vertical-slice",
-          "familyVersion": 2,
+          "familyVersion": 3,
           "standard": "A.3H",
           "prompt": "For a fixed integer $x={{x}}$, a feasible region satisfies $y\\ge {{m|coef}}x {{c|term}}$ and $y\\le {{high}}$. How many integer values of $y$ are feasible?",
           "studentActions": [
@@ -4379,7 +4379,7 @@
             "domainId": "algebra",
             "documentId": "mm_sat_A_3H_challenge_2_integer-points-vertical-slice_v21",
             "familyId": "mathmaster:sat:A.3H:ccmr-challenge-integer-points-vertical-slice",
-            "familyVersion": 2
+            "familyVersion": 3
           },
           "scaffold": {
             "prompt": "Let’s back up. How many integers are there from 2 to 5, including both?",

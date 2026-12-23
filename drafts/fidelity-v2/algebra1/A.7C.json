@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7C:v2-transform-graph",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -33,7 +33,7 @@
         "Use vertex form to separate horizontal shift, vertical shift, reflection, and vertical stretch/compression."
       ],
       "supportHints": [
-        "In y=a(x-h)^2+k, (h,k) is the vertex and the sign/magnitude of a controls opening and vertical scale."
+        "Find the x that makes the squared part zero. The vertex is at that x."
       ],
       "generator": {
         "parameters": {
@@ -102,7 +102,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7C:v2-horizontal-shift",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -124,7 +124,7 @@
         "Use vertex form to separate horizontal shift, vertical shift, reflection, and vertical stretch/compression."
       ],
       "supportHints": [
-        "In y=a(x-h)^2+k, (h,k) is the vertex and the sign/magnitude of a controls opening and vertical scale."
+        "The parent has its vertex where x is 0. Which x makes this squared part 0?"
       ],
       "generator": {
         "parameters": {
@@ -223,7 +223,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7C:v2-vertical-context",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -245,7 +245,7 @@
         "Use vertex form to separate horizontal shift, vertical shift, reflection, and vertical stretch/compression."
       ],
       "supportHints": [
-        "In y=a(x-h)^2+k, (h,k) is the vertex and the sign/magnitude of a controls opening and vertical scale."
+        "Every point on the graph moves by the same amount. The vertex is one of those points."
       ],
       "generator": {
         "parameters": {
@@ -273,7 +273,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7C:v2-reflection",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -295,7 +295,7 @@
         "Use vertex form to separate horizontal shift, vertical shift, reflection, and vertical stretch/compression."
       ],
       "supportHints": [
-        "In y=a(x-h)^2+k, (h,k) is the vertex and the sign/magnitude of a controls opening and vertical scale."
+        "A reflection across the x-axis changes the sign of every output. Apply that to the whole right side."
       ],
       "generator": {
         "parameters": {
@@ -439,7 +439,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7C:v2-recover-shift",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -461,7 +461,7 @@
         "Use vertex form to separate horizontal shift, vertical shift, reflection, and vertical stretch/compression."
       ],
       "supportHints": [
-        "In y=a(x-h)^2+k, (h,k) is the vertex and the sign/magnitude of a controls opening and vertical scale."
+        "Where is the parent's vertex? Compare only how high the two vertices are."
       ],
       "generator": {
         "parameters": {

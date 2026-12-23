@@ -30,7 +30,7 @@
       "activityRole": "practice",
       "assessedConstruct": "TSIA2-native:ratioProportionPercent",
       "supportHints": [
-        "Set up the relationship among the quantities before calculating. Keep the ratio, proportion, or percent tied to what the question asks."
+        "A fraction compares a part with the whole. How many tiles are there in all?"
       ],
       "solutionReview": {
         "headline": "Red out of the whole: $\\frac{ {{red}} }{ {{total}} }$.",
@@ -52,7 +52,7 @@
       ],
       "id": "mm_tsia2_qr_rpp_1_v21",
       "familyId": "mathmaster:tsia2:native:ratioProportionPercent:part-whole-ratio",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "difficultyBand": 2,
       "dok": 1,
       "examCalculatorMode": "none",
@@ -130,7 +130,7 @@
       "activityRole": "practice",
       "assessedConstruct": "TSIA2-native:ratioProportionPercent",
       "supportHints": [
-        "Set up the relationship among the quantities before calculating. Keep the ratio, proportion, or percent tied to what the question asks."
+        "By what number was the width multiplied? The height grows by the same number."
       ],
       "solutionReview": {
         "headline": "Scale the height by the same factor as the width: {{newHeight}} inches.",
@@ -152,7 +152,7 @@
       ],
       "id": "mm_tsia2_qr_rpp_2_v21",
       "familyId": "mathmaster:tsia2:native:ratioProportionPercent:similar-image-proportion",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "difficultyBand": 2,
       "dok": 2,
       "examCalculatorMode": "basic",
@@ -245,7 +245,7 @@
       "activityRole": "practice",
       "assessedConstruct": "TSIA2-native:ratioProportionPercent",
       "supportHints": [
-        "Set up the relationship among the quantities before calculating. Keep the ratio, proportion, or percent tied to what the question asks."
+        "Percent means out of a hundred. Write the percent as a decimal or a fraction first."
       ],
       "solutionReview": {
         "headline": "{{percent}}% of {{total}}: {{answer}} people.",
@@ -267,7 +267,7 @@
       ],
       "id": "mm_tsia2_qr_rpp_3_v21",
       "familyId": "mathmaster:tsia2:native:ratioProportionPercent:percent-poll-count",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "difficultyBand": 2,
       "dok": 1,
       "examCalculatorMode": "basic",
@@ -361,7 +361,7 @@
       "activityRole": "practice",
       "assessedConstruct": "TSIA2-native:ratioProportionPercent",
       "supportHints": [
-        "Set up the relationship among the quantities before calculating. Keep the ratio, proportion, or percent tied to what the question asks."
+        "Write the student tickets as a part of all the tickets. Then turn that into a percent."
       ],
       "solutionReview": {
         "headline": "Part over whole, times 100: ${{percent}}\\%$.",
@@ -383,7 +383,7 @@
       ],
       "id": "mm_tsia2_qr_rpp_4_v21",
       "familyId": "mathmaster:tsia2:native:ratioProportionPercent:percent-from-part",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "difficultyBand": 2,
       "dok": 2,
       "examCalculatorMode": "basic",
@@ -477,7 +477,7 @@
       "activityRole": "practice",
       "assessedConstruct": "TSIA2-native:ratioProportionPercent",
       "supportHints": [
-        "Set up the relationship among the quantities before calculating. Keep the ratio, proportion, or percent tied to what the question asks."
+        "The fractions are equal. How do you get from one bottom number to the other?"
       ],
       "solutionReview": {
         "headline": "The denominator is multiplied by {{k}}, so the numerator is too: $x={{answer}}$.",
@@ -499,7 +499,7 @@
       ],
       "id": "mm_tsia2_qr_rpp_5_v21",
       "familyId": "mathmaster:tsia2:native:ratioProportionPercent:solve-proportion",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "difficultyBand": 3,
       "dok": 2,
       "examCalculatorMode": "basic",
@@ -592,7 +592,7 @@
       "activityRole": "practice",
       "assessedConstruct": "TSIA2-native:ratioProportionPercent",
       "supportHints": [
-        "Set up the relationship among the quantities before calculating. Keep the ratio, proportion, or percent tied to what the question asks."
+        "Find the new number of red beads first. Then divide both parts by the same number."
       ],
       "solutionReview": {
         "headline": "Add the red beads, then simplify: ${{ratioRed}}:{{ratioBlue}}$.",
@@ -615,7 +615,7 @@
       ],
       "id": "mm_tsia2_qr_rpp_6_v21",
       "familyId": "mathmaster:tsia2:native:ratioProportionPercent:ratio-after-addition",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "difficultyBand": 4,
       "dok": 3,
       "examCalculatorMode": "none",
@@ -713,7 +713,7 @@
       "activityRole": "practice",
       "assessedConstruct": "TSIA2-native:ratioProportionPercent",
       "supportHints": [
-        "Set up the relationship among the quantities before calculating. Keep the ratio, proportion, or percent tied to what the question asks."
+        "The second percent is only of the first group. What does \u201cof\u201d tell you to do?"
       ],
       "solutionReview": {
         "headline": "A percent of a percent multiplies: ${{answer}}\\%$.",
@@ -735,7 +735,7 @@
       ],
       "id": "mm_tsia2_qr_rpp_7_v21",
       "familyId": "mathmaster:tsia2:native:ratioProportionPercent:nested-percent-relationship",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "difficultyBand": 4,
       "dok": 3,
       "examCalculatorMode": "basic",
@@ -836,7 +836,7 @@
       "activityRole": "practice",
       "assessedConstruct": "TSIA2-native:ratioProportionPercent",
       "supportHints": [
-        "Set up the relationship among the quantities before calculating. Keep the ratio, proportion, or percent tied to what the question asks."
+        "Find the new total number of cups first. Concentrate is the part, and the total is the whole."
       ],
       "solutionReview": {
         "headline": "Concentrate over the new total: about ${{answer}}\\%$.",
@@ -858,7 +858,7 @@
       ],
       "id": "mm_tsia2_qr_rpp_8_v21",
       "familyId": "mathmaster:tsia2:native:ratioProportionPercent:mixture-percent-after-addition",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "difficultyBand": 4,
       "dok": 3,
       "examCalculatorMode": "basic",

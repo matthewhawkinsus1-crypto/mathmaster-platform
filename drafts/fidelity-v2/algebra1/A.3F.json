@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3F:v2-workspace-solve",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -33,7 +33,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Plot each line from its y-intercept and slope. Look for the one point on both lines."
       ],
       "generator": {
         "parameters": {
@@ -80,7 +80,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3F:v2-substitution",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -102,7 +102,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Both expressions equal y, so set them equal to each other. Solve that equation for x first."
       ],
       "generator": {
         "parameters": {
@@ -149,7 +149,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3F:v2-context-system",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -171,7 +171,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Equal costs means the two expressions have the same value. Write that as one equation."
       ],
       "generator": {
         "parameters": {
@@ -387,7 +387,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3F:v2-recover-intercept",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -409,7 +409,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "The crossing point is on both lines. Put its x and y into the equation with b."
       ],
       "generator": {
         "parameters": {

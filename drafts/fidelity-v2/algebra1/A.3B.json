@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3B:v2-unit-rate",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -33,7 +33,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "“Per minute” means for one minute. Share the parts equally among the minutes."
       ],
       "generator": {
         "parameters": {
@@ -259,7 +259,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3B:v2-distance-rate",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -281,7 +281,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Speed is the distance covered in one hour. Which number should you divide by?"
       ],
       "generator": {
         "parameters": {
@@ -503,7 +503,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3B:v2-recover-change",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -525,7 +525,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "The same change happens every hour. How many times does it happen?"
       ],
       "generator": {
         "parameters": {

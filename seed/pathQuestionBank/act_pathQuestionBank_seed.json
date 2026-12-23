@@ -1043,7 +1043,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:algebra:linear-distribution",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -1128,7 +1128,7 @@
         "Use the algebraic relationships in the question to determine the requested value."
       ],
       "supportHints": [
-        "Track equivalent operations and any restrictions introduced by roots, denominators, or systems."
+        "What happens to the parentheses if you divide both sides by the number in front?"
       ],
       "solutionReview": {
         "headline": "Divide by {{a}}, then add {{b}}: $x={{answer}}$.",
@@ -2183,7 +2183,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:algebra:quadratic-larger-root",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -2259,7 +2259,7 @@
         "Use the algebraic relationships in the question to determine the requested value."
       ],
       "supportHints": [
-        "Track equivalent operations and any restrictions introduced by roots, denominators, or systems."
+        "Find two numbers that multiply to the last number. They must also add to the number with x."
       ],
       "solutionReview": {
         "headline": "Find two numbers with sum {{S}} and product {{P}}: the greater is {{answer}}.",
@@ -3315,7 +3315,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:algebra:radical-equation",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -3396,7 +3396,7 @@
         "Use the algebraic relationships in the question to determine the requested value."
       ],
       "supportHints": [
-        "Track equivalent operations and any restrictions introduced by roots, denominators, or systems."
+        "Square both sides to undo the square root. Then solve what is left."
       ],
       "solutionReview": {
         "headline": "Square both sides, then subtract {{a}}: $x={{answer}}$.",
@@ -4452,7 +4452,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:algebra:exponential-same-base",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -4531,7 +4531,7 @@
         "Use the algebraic relationships in the question to determine the requested value."
       ],
       "supportHints": [
-        "Track equivalent operations and any restrictions introduced by roots, denominators, or systems."
+        "The bases match. What must be true about the exponents?"
       ],
       "solutionReview": {
         "headline": "Same base, so the exponents are equal: $x={{answer}}$.",
@@ -5586,7 +5586,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:algebra:two-equation-system",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -5656,7 +5656,7 @@
         "Use the algebraic relationships in the question to determine the requested value."
       ],
       "supportHints": [
-        "Track equivalent operations and any restrictions introduced by roots, denominators, or systems."
+        "One equation has +y and the other has −y. What happens when you add the equations?"
       ],
       "solutionReview": {
         "headline": "Add the equations to eliminate $y$: $x={{answer}}$.",
@@ -6712,7 +6712,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:algebra:challenge-rational-equation",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -6792,7 +6792,7 @@
         "Use the algebraic relationships in the question to determine the requested value."
       ],
       "supportHints": [
-        "Track equivalent operations and any restrictions introduced by roots, denominators, or systems."
+        "Two fractions with the same top are equal. What must be true about their bottoms?"
       ],
       "solutionReview": {
         "headline": "Equal fractions with numerator 1 have equal denominators: $x={{answer}}$.",
@@ -7847,7 +7847,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:algebra:challenge-polynomial-parameter",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -7923,7 +7923,7 @@
         "Use the algebraic relationships in the question to determine the requested value."
       ],
       "supportHints": [
-        "Track equivalent operations and any restrictions introduced by roots, denominators, or systems."
+        "Multiply the two factors and find the x terms. Then match them with −kx."
       ],
       "solutionReview": {
         "headline": "Expand: the middle coefficient is the sum of {{p}} and {{q}}, so $k={{answer}}$.",
@@ -8979,7 +8979,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:algebra:challenge-service-plan-intersection",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -9060,7 +9060,7 @@
         "Use the algebraic relationships in the question to determine the requested value."
       ],
       "supportHints": [
-        "Track equivalent operations and any restrictions introduced by roots, denominators, or systems."
+        "Write each plan's cost for h hours. Then set the two costs equal."
       ],
       "solutionReview": {
         "headline": "Set the two totals equal and solve: {{answer}} hours.",
@@ -10159,7 +10159,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:functions:polynomial-evaluation",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -10250,7 +10250,7 @@
         "Use the function definition, representation, or transformation in the question to determine the requested value or feature."
       ],
       "supportHints": [
-        "Track which input is being used and how the function rule or graph feature changes."
+        "Replace every x with the input. Work out the power before you multiply."
       ],
       "solutionReview": {
         "headline": "Substitute ${{t}}$ for $x$ and evaluate: {{answer}}.",
@@ -11348,7 +11348,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:functions:piecewise-evaluation",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -11443,7 +11443,7 @@
         "Use the function definition, representation, or transformation in the question to determine the requested value or feature."
       ],
       "supportHints": [
-        "Track which input is being used and how the function rule or graph feature changes."
+        "Compare the input with the cutoff first. Which rule covers that side?"
       ],
       "solutionReview": {
         "headline": "${{x}}\\ge {{cut}}$, so use the second rule: {{answer}}.",
@@ -12540,7 +12540,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:functions:greater-zero",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -12622,7 +12622,7 @@
         "Use the function definition, representation, or transformation in the question to determine the requested value or feature."
       ],
       "supportHints": [
-        "Track which input is being used and how the function rule or graph feature changes."
+        "Set each factor equal to zero. Which of the two x-values is greater?"
       ],
       "solutionReview": {
         "headline": "Each factor gives a zero; the greater one is {{answer}}.",
@@ -13720,7 +13720,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:functions:translated-point",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -13805,7 +13805,7 @@
         "Use the function definition, representation, or transformation in the question to determine the requested value or feature."
       ],
       "supportHints": [
-        "Track which input is being used and how the function rule or graph feature changes."
+        "The inside change moves the point left or right. The outside change moves it up or down."
       ],
       "solutionReview": {
         "headline": "Right {{h}} and up {{k}}: $({{x1}},{{y1}})$.",
@@ -14902,7 +14902,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:functions:logarithmic-value",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -14982,7 +14982,7 @@
         "Use the function definition, representation, or transformation in the question to determine the requested value or feature."
       ],
       "supportHints": [
-        "Track which input is being used and how the function rule or graph feature changes."
+        "A logarithm is an exponent. The base raised to what power gives the number?"
       ],
       "solutionReview": {
         "headline": "A logarithm is an exponent: $n={{answer}}$.",
@@ -16079,7 +16079,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:functions:challenge-composition",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -16175,7 +16175,7 @@
         "Use the function definition, representation, or transformation in the question to determine the requested value or feature."
       ],
       "supportHints": [
-        "Track which input is being used and how the function rule or graph feature changes."
+        "Work from the inside out. Find g first, then put that result into f."
       ],
       "solutionReview": {
         "headline": "Work from the inside out: {{answer}}.",
@@ -17272,7 +17272,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:functions:challenge-inverse-linear",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -17359,7 +17359,7 @@
         "Use the function definition, representation, or transformation in the question to determine the requested value or feature."
       ],
       "supportHints": [
-        "Track which input is being used and how the function rule or graph feature changes."
+        "An inverse swaps inputs and outputs. Which input gave this output?"
       ],
       "solutionReview": {
         "headline": "The inverse undoes $f$: $f^{-1}({{y}})={{answer}}$.",
@@ -18457,7 +18457,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:functions:challenge-radical-rational-domain",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -18527,7 +18527,7 @@
         "Use the function definition, representation, or transformation in the question to determine the requested value or feature."
       ],
       "supportHints": [
-        "Track which input is being used and how the function rule or graph feature changes."
+        "The number under the root cannot be negative. The bottom of the fraction cannot be zero."
       ],
       "solutionReview": {
         "headline": "The square root needs $x\\ge {{a}}$ and the denominator needs $x\\ne {{b}}$: {{answer}}.",
@@ -18778,7 +18778,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:geometry:similar-triangle-side",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -18801,7 +18801,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant length, angle, area, volume, coordinate, or conic relationship before calculating."
+        "Match the sides by letter order. By what number do you multiply AB to get DE?"
       ],
       "solutionReview": {
         "headline": "Scale factor {{k}} from $AB$ to $DE$, so $EF={{answer}}$.",
@@ -19113,7 +19113,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:geometry:coordinate-midpoint",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -19136,7 +19136,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant length, angle, area, volume, coordinate, or conic relationship before calculating."
+        "A midpoint is halfway across and halfway up. Average the x's, then average the y's."
       ],
       "solutionReview": {
         "headline": "Average the coordinates: $({{mx}},{{my}})$.",
@@ -19450,7 +19450,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:geometry:ellipse-vertex",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -19473,7 +19473,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant length, angle, area, volume, coordinate, or conic relationship before calculating."
+        "Start at the center. The larger number under a square tells you which way the long axis runs."
       ],
       "solutionReview": {
         "headline": "The major axis is horizontal; go $a={{a}}$ right of the center: $({{xp}},{{k}})$.",
@@ -19789,7 +19789,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:geometry:cylinder-surface-area",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -19812,7 +19812,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant length, angle, area, volume, coordinate, or conic relationship before calculating."
+        "Picture the can unrolled. It has a circle at each end and one rectangle around the side."
       ],
       "solutionReview": {
         "headline": "Two circular ends plus the curved side: $n={{answer}}$.",
@@ -20121,7 +20121,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:geometry:right-triangle-tangent",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -20144,7 +20144,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant length, angle, area, volume, coordinate, or conic relationship before calculating."
+        "Tangent compares the two legs, not the hypotenuse. Which leg goes on top?"
       ],
       "solutionReview": {
         "headline": "Tangent is opposite over adjacent: $\\dfrac{5}{12}$.",
@@ -20435,7 +20435,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:geometry:challenge-hollow-cylinder-volume",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -20459,7 +20459,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant length, angle, area, volume, coordinate, or conic relationship before calculating."
+        "Picture a solid cylinder with a smaller cylinder taken out. Both have the same length."
       ],
       "solutionReview": {
         "headline": "Outer cylinder minus the hollow inside: ${{diff}}\\pi({{h}})$.",
@@ -20764,7 +20764,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:geometry:challenge-hyperbola-vertices-distance",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -20788,7 +20788,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant length, angle, area, volume, coordinate, or conic relationship before calculating."
+        "The number under the positive square is a times a. How far is each vertex from the center?"
       ],
       "solutionReview": {
         "headline": "The vertices are $a$ on each side of the center: {{answer}} apart.",
@@ -21109,7 +21109,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:geometry:challenge-similar-area-scale",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -21133,7 +21133,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant length, angle, area, volume, coordinate, or conic relationship before calculating."
+        "Find how many times longer the sides are. Area grows in both directions, not just one."
       ],
       "solutionReview": {
         "headline": "Areas scale by the square of the side ratio: {{answer}}.",
@@ -21382,7 +21382,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:coordinatePlane:quadrant-identification",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -21405,7 +21405,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "Start at the origin. The signs tell you to go left or right, then up or down."
       ],
       "solutionReview": {
         "headline": "Negative $x$ and positive $y$: Quadrant II.",
@@ -21634,7 +21634,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:coordinatePlane:reflection-across-x-axis",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -21657,7 +21657,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "Picture the x-axis as a mirror. Which coordinate tells how far the point is above or below it?"
       ],
       "solutionReview": {
         "headline": "Across the $x$-axis, keep $x$ and change the sign of $y$: $({{x}},{{ny}})$.",
@@ -21893,7 +21893,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:coordinatePlane:midpoint",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -21916,7 +21916,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "What number is halfway between the two x's? Do the same for the two y's."
       ],
       "solutionReview": {
         "headline": "Average the $x$-coordinates and the $y$-coordinates: $({{mx}},{{my}})$.",
@@ -22177,7 +22177,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:coordinatePlane:vertical-distance",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -22200,7 +22200,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "The points share an x, so only the y's differ. How many steps are between them?"
       ],
       "solutionReview": {
         "headline": "Same $x$, so the distance is the change in $y$: {{gap}}.",
@@ -22445,7 +22445,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:coordinatePlane:coordinate-rectangle-area",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -22468,7 +22468,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "Subtract the x's to find one side. Subtract the y's to find the other."
       ],
       "solutionReview": {
         "headline": "Width times height from the coordinates: {{ans}} square units.",
@@ -22723,7 +22723,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:coordinatePlane:challenge-missing-endpoint-from-midpoint",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -22747,7 +22747,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "Find the move from A to the midpoint. The same move again takes you to B."
       ],
       "solutionReview": {
         "headline": "The midpoint is halfway, so go the same distance again: $({{x2}},{{y2}})$.",
@@ -23001,7 +23001,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:coordinatePlane:challenge-coordinate-rectangle-perimeter",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -23025,7 +23025,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "Find the width from the x's and the height from the y's. How many of each side are there?"
       ],
       "solutionReview": {
         "headline": "Find the side lengths from the coordinates, then add all four sides: {{ans}}.",
@@ -23280,7 +23280,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:coordinatePlane:challenge-translation-reflection-chain",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -23304,7 +23304,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "Do the moves in order. Write the point after the slide before you reflect it."
       ],
       "solutionReview": {
         "headline": "Translate first, then flip the sign of $y$: $({{fx}},{{fy}})$.",
@@ -23541,7 +23541,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:linesAnglesShapes:supplementary-angle",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -23564,7 +23564,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "A linear pair makes a straight line. How many degrees is a straight angle?"
       ],
       "solutionReview": {
         "headline": "A linear pair adds to $180^\\circ$: ${{ans}}^\\circ$.",
@@ -23788,7 +23788,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:linesAnglesShapes:vertical-angle",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -23811,7 +23811,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "Vertical angles sit across from each other where the lines cross. How do their sizes compare?"
       ],
       "solutionReview": {
         "headline": "Vertical angles are equal: ${{a}}^\\circ$.",
@@ -24035,7 +24035,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:linesAnglesShapes:triangle-angle-sum",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -24058,7 +24058,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "What do the three angles of any triangle add to? Take away the two you know."
       ],
       "solutionReview": {
         "headline": "The angles of a triangle add to $180^\\circ$: ${{ans}}^\\circ$.",
@@ -24288,7 +24288,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:linesAnglesShapes:quadrilateral-angle-sum",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -24311,7 +24311,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "A diagonal cuts the shape into two triangles. What do all four angles add to?"
       ],
       "solutionReview": {
         "headline": "The angles of a quadrilateral add to $360^\\circ$: ${{ans}}^\\circ$.",
@@ -24548,7 +24548,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:linesAnglesShapes:corresponding-angles",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -24571,7 +24571,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "Corresponding angles sit in matching corners. What do parallel lines tell you about them?"
       ],
       "solutionReview": {
         "headline": "Corresponding angles along parallel lines are equal: ${{a}}^\\circ$.",
@@ -24794,7 +24794,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:linesAnglesShapes:challenge-vertical-supplement-chain",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -24818,7 +24818,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "Go one angle at a time. Find the vertical angle, then use the straight line."
       ],
       "solutionReview": {
         "headline": "Vertical keeps the measure; a linear pair takes the supplement: ${{ans}}^\\circ$.",
@@ -25042,7 +25042,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:linesAnglesShapes:challenge-isosceles-exterior-angle",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -25066,7 +25066,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "Find the third angle of the triangle first. The exterior angle makes a straight line with it."
       ],
       "solutionReview": {
         "headline": "The exterior angle at the vertex equals the two base angles together: ${{ans}}^\\circ$.",
@@ -25291,7 +25291,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:linesAnglesShapes:challenge-regular-polygon-interior-angle",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -25315,7 +25315,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "Work out one exterior angle. The interior angle makes a straight line with it."
       ],
       "solutionReview": {
         "headline": "Interior and exterior angles at a vertex add to $180^\\circ$: ${{ans}}^\\circ$.",
@@ -25681,7 +25681,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:measurementUnitsConversion:feet-to-inches",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -25704,7 +25704,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Translate the stated relationship into mathematics, keep units or constraints attached to the quantities, and verify the result in the original context."
+        "How many inches are in one foot? You need that many for every foot of the board."
       ],
       "solutionReview": {
         "headline": "12 inches in every foot: {{ans}} inches.",
@@ -26061,7 +26061,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:measurementUnitsConversion:liters-to-milliliters",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -26084,7 +26084,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Translate the stated relationship into mathematics, keep units or constraints attached to the quantities, and verify the result in the original context."
+        "A milliliter is much smaller than a liter. How many of them fill one liter?"
       ],
       "solutionReview": {
         "headline": "1,000 milliliters in every liter: {{ans}} milliliters.",
@@ -26433,7 +26433,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:measurementUnitsConversion:minutes-to-hours",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -26456,7 +26456,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Translate the stated relationship into mathematics, keep units or constraints attached to the quantities, and verify the result in the original context."
+        "How many minutes are in one hour? Write the minutes as a part of that."
       ],
       "solutionReview": {
         "headline": "Divide the minutes by 60: $\\dfrac{{{num}}}{4}$ hours.",
@@ -26814,7 +26814,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:measurementUnitsConversion:map-scale-distance",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -26837,7 +26837,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Translate the stated relationship into mathematics, keep units or constraints attached to the quantities, and verify the result in the original context."
+        "Each inch on the map stands for the same number of miles. How many inches are there?"
       ],
       "solutionReview": {
         "headline": "Each map inch is {{miles}} miles: {{ans}} miles.",
@@ -27196,7 +27196,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:measurementUnitsConversion:square-feet-to-square-inches",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -27219,7 +27219,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Translate the stated relationship into mathematics, keep units or constraints attached to the quantities, and verify the result in the original context."
+        "Picture one square foot. How many inches is it along each side?"
       ],
       "solutionReview": {
         "headline": "A square foot is $12\\cdot 12=144$ square inches: {{ans}} square inches.",
@@ -27568,7 +27568,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:measurementUnitsConversion:challenge-miles-per-hour-to-feet-per-minute",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -27592,7 +27592,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Translate the stated relationship into mathematics, keep units or constraints attached to the quantities, and verify the result in the original context."
+        "Change the miles to feet first. Then share that distance among the minutes in an hour."
       ],
       "solutionReview": {
         "headline": "Miles to feet, then hours to minutes: {{ans}} feet per minute.",
@@ -27947,7 +27947,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:measurementUnitsConversion:challenge-cost-per-ounce",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -27971,7 +27971,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Translate the stated relationship into mathematics, keep units or constraints attached to the quantities, and verify the result in the original context."
+        "Change the dollars to cents first. Then share the cents among the ounces in a pound."
       ],
       "solutionReview": {
         "headline": "Dollars to cents, then pounds to ounces: {{centsPerOz}} cents per ounce.",
@@ -28334,7 +28334,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:measurementUnitsConversion:challenge-two-stage-length-conversion",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -28358,7 +28358,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Translate the stated relationship into mathematics, keep units or constraints attached to the quantities, and verify the result in the original context."
+        "Go in two steps: yards to feet, then feet to inches. The number should grow each time."
       ],
       "solutionReview": {
         "headline": "Yards to feet, then feet to inches: {{ans}} inches.",
@@ -28539,7 +28539,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:perimeterCircumferenceArea:rectangle-perimeter",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -28562,7 +28562,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "Perimeter goes all the way around. How many lengths and how many widths do you walk?"
       ],
       "solutionReview": {
         "headline": "Perimeter is twice the length plus twice the width: {{ans}} units.",
@@ -28757,7 +28757,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:perimeterCircumferenceArea:triangle-area",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -28780,7 +28780,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "Picture the rectangle with the same base and height. How much of it does the triangle fill?"
       ],
       "solutionReview": {
         "headline": "Half of base times height: {{ans}} square units.",
@@ -28980,7 +28980,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:perimeterCircumferenceArea:circle-circumference",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -29003,7 +29003,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "Circumference is the distance around. Find the diameter from the radius first."
       ],
       "solutionReview": {
         "headline": "Circumference is $2\\pi r$: ${{twoR}}\\pi$.",
@@ -29183,7 +29183,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:perimeterCircumferenceArea:circle-area",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -29206,7 +29206,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "Area counts squares, so the radius is squared. Which circle formula does that?"
       ],
       "solutionReview": {
         "headline": "Area is $\\pi r^2$: ${{r2}}\\pi$.",
@@ -29386,7 +29386,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:perimeterCircumferenceArea:rectangular-cutout-area",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -29409,7 +29409,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "Find the area of the whole sheet and of the piece. Which one do you take away?"
       ],
       "solutionReview": {
         "headline": "Whole sheet minus the piece removed: {{ans}} square units.",
@@ -29617,7 +29617,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:perimeterCircumferenceArea:challenge-changed-dimensions-perimeter",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -29641,7 +29641,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "Find the new length and the new width first. Then go around the new rectangle."
       ],
       "solutionReview": {
         "headline": "Find the new sides first, then the perimeter: {{ans}} units.",
@@ -29848,7 +29848,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:perimeterCircumferenceArea:challenge-two-rectangle-composite-area",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -29872,7 +29872,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "Find the area of each rectangle on its own. The two do not overlap."
       ],
       "solutionReview": {
         "headline": "Add the areas of the two rectangles: {{ans}} square units.",
@@ -30078,7 +30078,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:perimeterCircumferenceArea:challenge-fencing-cost-with-gate",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -30102,7 +30102,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "Find the distance around the garden. Take out the gate before you use the price."
       ],
       "solutionReview": {
         "headline": "Perimeter minus the gate, times the price per foot: {{ans}} dollars.",
@@ -30233,7 +30233,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:pythagoreanTheorem:ramp-length-8-15-17",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -30256,7 +30256,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "The ramp is the longest side of a right triangle. Square the rise and the run first."
       ],
       "solutionReview": {
         "headline": "The ramp is the hypotenuse: {{ans}} feet.",
@@ -30364,7 +30364,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:pythagoreanTheorem:scaled-5-12-13-leg",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -30387,7 +30387,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "You know the longest side. Do you add the squares or subtract them to find a leg?"
       ],
       "solutionReview": {
         "headline": "Subtract the squares to find a leg: {{ans}} units.",
@@ -30495,7 +30495,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:pythagoreanTheorem:rectangle-diagonal",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -30518,7 +30518,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "The diagonal cuts the rectangle into two right triangles. Which side of each triangle is it?"
       ],
       "solutionReview": {
         "headline": "The diagonal is the hypotenuse of a right triangle: {{ans}} units.",
@@ -30626,7 +30626,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:pythagoreanTheorem:coordinate-distance-triple",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -30649,7 +30649,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "How far apart are the points across, and how far up? Those are the legs of a right triangle."
       ],
       "solutionReview": {
         "headline": "The distance is the hypotenuse of the horizontal and vertical changes: {{ans}}.",
@@ -30769,7 +30769,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:pythagoreanTheorem:ladder-height",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -30792,7 +30792,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "The ladder is the longest side of the right triangle. Which side are you looking for?"
       ],
       "solutionReview": {
         "headline": "The ladder is the hypotenuse, so subtract squares: {{ans}} feet.",
@@ -30900,7 +30900,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:pythagoreanTheorem:challenge-two-leg-route-straight-distance",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -30924,7 +30924,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "Draw the walk: east, then north. The straight path back is the third side of a right triangle."
       ],
       "solutionReview": {
         "headline": "East and north are perpendicular legs: {{ans}} blocks in a straight line.",
@@ -31032,7 +31032,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:pythagoreanTheorem:challenge-isosceles-right-diagonal",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -31056,7 +31056,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "The diagonal and two sides make a right triangle. What do you know about its legs?"
       ],
       "solutionReview": {
         "headline": "A square's diagonal is the side times $\\sqrt{2}$: ${{s}}\\sqrt{2}$.",
@@ -31159,7 +31159,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:pythagoreanTheorem:challenge-right-triangle-perimeter",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -31183,7 +31183,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "You need all three sides to go around. Find the missing side first."
       ],
       "solutionReview": {
         "headline": "Find the hypotenuse first, then add all three sides: {{ans}} units.",
@@ -31732,7 +31732,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:realNumberProperties:distributive-equivalence",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -31755,7 +31755,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Use the numerical relationship or property that makes the computation most efficient, then verify the units or sign."
+        "The number in front multiplies everything inside the parentheses. How many products is that?"
       ],
       "solutionReview": {
         "headline": "Distribute {{a}} to both terms in the parentheses: ${{ab}}+{{ac}}$.",
@@ -32312,7 +32312,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:realNumberProperties:product-sign-chain",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -32335,7 +32335,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Use the numerical relationship or property that makes the computation most efficient, then verify the units or sign."
+        "Multiply two at a time. What sign does each step give?"
       ],
       "solutionReview": {
         "headline": "Three negative factors give a negative product: ${{neg}}$.",
@@ -32895,7 +32895,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:realNumberProperties:additive-inverse-combination",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -32918,7 +32918,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Use the numerical relationship or property that makes the computation most efficient, then verify the units or sign."
+        "You can add in any order. Which two parts undo each other?"
       ],
       "solutionReview": {
         "headline": "A number and its additive inverse cancel, leaving $y$.",
@@ -33457,7 +33457,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:realNumberProperties:fraction-reciprocal-product",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -33480,7 +33480,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Use the numerical relationship or property that makes the computation most efficient, then verify the units or sign."
+        "Multiply the tops, then the bottoms. How do the two products compare?"
       ],
       "solutionReview": {
         "headline": "A nonzero number times its reciprocal is $1$.",
@@ -34027,7 +34027,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:realNumberProperties:factor-shared-sum",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -34050,7 +34050,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Use the numerical relationship or property that makes the computation most efficient, then verify the units or sign."
+        "The same number multiplies both parts. Add the other two numbers first."
       ],
       "solutionReview": {
         "headline": "Factor out the shared {{a}}: {{ans}}.",
@@ -34615,7 +34615,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:realNumberProperties:challenge-shared-factor-efficiency",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -34639,7 +34639,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Use the numerical relationship or property that makes the computation most efficient, then verify the units or sign."
+        "Add inside the parentheses first. Is the new sum easy to multiply by?"
       ],
       "solutionReview": {
         "headline": "Add the coefficients first, then multiply once: {{ans}}.",
@@ -35205,7 +35205,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:realNumberProperties:challenge-negative-reciprocal-chain",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -35229,7 +35229,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Use the numerical relationship or property that makes the computation most efficient, then verify the units or sign."
+        "The two fractions are reciprocals. What is their product before you use the sign?"
       ],
       "solutionReview": {
         "headline": "The reciprocals multiply to $1$, so only the sign and {{c}} remain: ${{negc}}$.",
@@ -35790,7 +35790,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:realNumberProperties:challenge-difference-of-equal-products",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -35814,7 +35814,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Use the numerical relationship or property that makes the computation most efficient, then verify the units or sign."
+        "Multiply u by both parts in the parentheses. Which product is then taken away?"
       ],
       "solutionReview": {
         "headline": "The $uv$ terms cancel, leaving $u\\cdot {{k}}$: {{ans}}.",
@@ -36240,7 +36240,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:realNumberProblemSolving:money-change",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -36263,7 +36263,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Use the numerical relationship or property that makes the computation most efficient, then verify the units or sign."
+        "Find the total cost first. What is left from the money paid?"
       ],
       "solutionReview": {
         "headline": "Change is the amount paid minus the total cost: {{ans}} dollars.",
@@ -36690,7 +36690,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:realNumberProblemSolving:temperature-net-change",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -36713,7 +36713,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Use the numerical relationship or property that makes the computation most efficient, then verify the units or sign."
+        "Go down first, then up. Watch whether you pass zero on the way."
       ],
       "solutionReview": {
         "headline": "Subtract the drop, then add the rise: ${{ans}}^\\circ$C.",
@@ -37137,7 +37137,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:realNumberProblemSolving:fraction-remaining",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -37160,7 +37160,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Use the numerical relationship or property that makes the computation most efficient, then verify the units or sign."
+        "Both fractions have the same bottom number. How many of those equal parts are left?"
       ],
       "solutionReview": {
         "headline": "Same denominator, so subtract the numerators: $\\dfrac{{{rem}}}{{{d}}}$.",
@@ -37580,7 +37580,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:realNumberProblemSolving:order-of-operations",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -37603,7 +37603,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Use the numerical relationship or property that makes the computation most efficient, then verify the units or sign."
+        "Start inside the parentheses. Then do the power before you multiply or add."
       ],
       "solutionReview": {
         "headline": "Parentheses, then the exponent, then multiply, then add: {{ans}}.",
@@ -38036,7 +38036,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:realNumberProblemSolving:fraction-of-fraction",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -38059,7 +38059,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Use the numerical relationship or property that makes the computation most efficient, then verify the units or sign."
+        "The part removed is a fraction of the water, not of the tank. What does “of” tell you to do?"
       ],
       "solutionReview": {
         "headline": "A fraction of a fraction is a product: $\\dfrac{{{num}}}{{{den}}}$ of the tank.",
@@ -38484,7 +38484,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:realNumberProblemSolving:challenge-purchase-fee-chain",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -38508,7 +38508,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Use the numerical relationship or property that makes the computation most efficient, then verify the units or sign."
+        "Find the cost of all the tickets, then add the fee once. What is left from the money paid?"
       ],
       "solutionReview": {
         "headline": "Change is the amount paid minus tickets and fee: {{change}} dollars.",
@@ -38941,7 +38941,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:realNumberProblemSolving:challenge-signed-balance-chain",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -38965,7 +38965,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Use the numerical relationship or property that makes the computation most efficient, then verify the units or sign."
+        "Take the changes in order. Which ones lower the balance, and which one raises it?"
       ],
       "solutionReview": {
         "headline": "Withdrawals subtract and deposits add: {{ans}} dollar{{ans|plural}}.",
@@ -39394,7 +39394,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:realNumberProblemSolving:challenge-fraction-decimal-chain",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -39418,7 +39418,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Use the numerical relationship or property that makes the computation most efficient, then verify the units or sign."
+        "Add the two parts walked out. Then take away the part walked back."
       ],
       "solutionReview": {
         "headline": "Distance out minus distance back, in quarters: $\\dfrac{{{quarters}}}{4}$ miles.",
@@ -39848,7 +39848,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:ratioProportionPercent:unit-rate",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -39871,7 +39871,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Use the numerical relationship or property that makes the computation most efficient, then verify the units or sign."
+        "The cost of one item is the total shared equally. Which number do you divide by?"
       ],
       "solutionReview": {
         "headline": "Cost per item is total cost divided by the number of items: {{rate}} dollars.",
@@ -40286,7 +40286,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:ratioProportionPercent:proportional-recipe",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -40309,7 +40309,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Use the numerical relationship or property that makes the computation most efficient, then verify the units or sign."
+        "How much flour does one batch need? Use that for the new number of batches."
       ],
       "solutionReview": {
         "headline": "The batches are multiplied by {{k}}, so the flour is too: {{ans}} cups.",
@@ -40734,7 +40734,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:ratioProportionPercent:percent-of",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -40757,7 +40757,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Use the numerical relationship or property that makes the computation most efficient, then verify the units or sign."
+        "Percent means out of a hundred. Write the percent as a decimal or a fraction first."
       ],
       "solutionReview": {
         "headline": "{{p}}% means {{p}} hundredths, so multiply: {{ans}}.",
@@ -41182,7 +41182,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:ratioProportionPercent:reverse-percent",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -41205,7 +41205,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Use the numerical relationship or property that makes the computation most efficient, then verify the units or sign."
+        "The sale price is only part of the original. What percent of it is left after the discount?"
       ],
       "solutionReview": {
         "headline": "The sale price is {{rest}}% of the original, so divide: {{orig}} dollars.",
@@ -41636,7 +41636,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:ratioProportionPercent:percent-change",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -41659,7 +41659,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Use the numerical relationship or property that makes the computation most efficient, then verify the units or sign."
+        "How much did the quantity grow? Compare that growth with the starting amount."
       ],
       "solutionReview": {
         "headline": "Percent increase is the change divided by the original amount: ${{p}}\\%$.",
@@ -42088,7 +42088,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:ratioProportionPercent:challenge-successive-percent-changes",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -42112,7 +42112,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Use the numerical relationship or property that makes the computation most efficient, then verify the units or sign."
+        "Work out the price after the increase first. The decrease uses that new price."
       ],
       "solutionReview": {
         "headline": "Apply the two changes one after the other: {{ans}} dollars.",
@@ -42553,7 +42553,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:ratioProportionPercent:challenge-ratio-partition-percent",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -42577,7 +42577,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Use the numerical relationship or property that makes the computation most efficient, then verify the units or sign."
+        "Add the ratio parts to find how many parts there are in all. What share is red?"
       ],
       "solutionReview": {
         "headline": "Red is {{r}} of every {{rb}} markers: ${{pct}}\\%$.",
@@ -43013,7 +43013,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:ratioProportionPercent:challenge-discount-then-tax",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -43037,7 +43037,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Use the numerical relationship or property that makes the computation most efficient, then verify the units or sign."
+        "Find the price after the discount first. The tax is a percent of that smaller price."
       ],
       "solutionReview": {
         "headline": "Discount first, then tax on the discounted price: {{ans}} dollars.",
@@ -45473,7 +45473,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:simpleEquationsInequalities:two-step-equation",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -45496,7 +45496,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Translate the stated relationship into mathematics, keep units or constraints attached to the quantities, and verify the result in the original context."
+        "Undo the constant first. Then undo the number multiplying x."
       ],
       "solutionReview": {
         "headline": "Undo the constant, then divide by {{a}}: $x={{x}}$.",
@@ -45842,7 +45842,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:simpleEquationsInequalities:one-step-inequality",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -45865,7 +45865,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Translate the stated relationship into mathematics, keep units or constraints attached to the quantities, and verify the result in the original context."
+        "Take the added number away from both sides. Which choice is on the correct side of the result?"
       ],
       "solutionReview": {
         "headline": "Undo the ${{k}}$, then pick a value strictly above the boundary: ${{good}}$.",
@@ -46201,7 +46201,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:simpleEquationsInequalities:context-equation",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -46224,7 +46224,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Translate the stated relationship into mathematics, keep units or constraints attached to the quantities, and verify the result in the original context."
+        "Take the fixed fee out of the total first. What does the rest pay for?"
       ],
       "solutionReview": {
         "headline": "Subtract the fixed fee, then divide by the rate per mile: {{m}} miles.",
@@ -46567,7 +46567,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:simpleEquationsInequalities:capacity-inequality",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -46590,7 +46590,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Translate the stated relationship into mathematics, keep units or constraints attached to the quantities, and verify the result in the original context."
+        "Write the weight already there plus the weight of b boxes. What does “at most” allow?"
       ],
       "solutionReview": {
         "headline": "Load plus boxes must be at most the capacity: ${{L}}+{{w}}b\\le {{C}}$.",
@@ -46926,7 +46926,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:simpleEquationsInequalities:two-variable-substitution",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -46949,7 +46949,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Translate the stated relationship into mathematics, keep units or constraints attached to the quantities, and verify the result in the original context."
+        "Put the value of x into the equation first. Then only y is unknown."
       ],
       "solutionReview": {
         "headline": "Substitute $x={{x}}$, then solve for $y$: $y={{y}}$.",
@@ -47299,7 +47299,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:simpleEquationsInequalities:challenge-distributed-equation",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -47323,7 +47323,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Translate the stated relationship into mathematics, keep units or constraints attached to the quantities, and verify the result in the original context."
+        "Work from the outside in. Undo the subtraction before you deal with the parentheses."
       ],
       "solutionReview": {
         "headline": "Undo the subtraction, then the multiplication, then the addition: $x={{x}}$.",
@@ -47674,7 +47674,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:simpleEquationsInequalities:challenge-least-integer-constraint",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -47698,7 +47698,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Translate the stated relationship into mathematics, keep units or constraints attached to the quantities, and verify the result in the original context."
+        "The seats already taken do not count again. How many are still open?"
       ],
       "solutionReview": {
         "headline": "Room left is the capacity minus the riders already on: {{ans}}.",
@@ -48035,7 +48035,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:simpleEquationsInequalities:challenge-break-even-linear",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -48059,7 +48059,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Translate the stated relationship into mathematics, keep units or constraints attached to the quantities, and verify the result in the original context."
+        "Each ticket brings in the same amount. How many of those amounts make up the rent?"
       ],
       "solutionReview": {
         "headline": "Revenue equals cost when ${{p}}t={{F}}$: {{n}} tickets.",
@@ -48248,7 +48248,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:surfaceAreaVolume:rectangular-prism-volume",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -48271,7 +48271,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "Find how many cubes cover the bottom layer. How many layers are there?"
       ],
       "solutionReview": {
         "headline": "Volume is length times width times height: {{ans}} cubic units.",
@@ -48463,7 +48463,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:surfaceAreaVolume:cylinder-volume",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -48486,7 +48486,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "Find the area of the circle at the bottom. Then multiply by the height."
       ],
       "solutionReview": {
         "headline": "Volume is $\\pi r^2h$: ${{coef}}\\pi$.",
@@ -48673,7 +48673,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:surfaceAreaVolume:rectangular-prism-surface-area",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -48696,7 +48696,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "The faces come in matching pairs. Find the area of one face from each pair."
       ],
       "solutionReview": {
         "headline": "Add the areas of all six faces: {{ans}} square units.",
@@ -48891,7 +48891,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:surfaceAreaVolume:cube-volume",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -48914,7 +48914,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "Length, width and height are all the same. Multiply all of them, not add."
       ],
       "solutionReview": {
         "headline": "Volume of a cube is the edge cubed: {{ans}} cubic units.",
@@ -49096,7 +49096,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:surfaceAreaVolume:cube-surface-area",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -49119,7 +49119,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "Find the area of one square face. How many faces does a cube have?"
       ],
       "solutionReview": {
         "headline": "Six square faces: {{ans}} square units.",
@@ -49302,7 +49302,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:surfaceAreaVolume:challenge-composite-prism-volume",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -49326,7 +49326,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "Find the volume of each prism on its own. Then put the two together."
       ],
       "solutionReview": {
         "headline": "Add the two volumes: {{ans}} cubic units.",
@@ -49536,7 +49536,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:surfaceAreaVolume:challenge-missing-prism-height",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -49560,7 +49560,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "Volume is the base area times the height. Which operation undoes that?"
       ],
       "solutionReview": {
         "headline": "Volume is base area times height, so divide: {{h}} units.",
@@ -49752,7 +49752,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:surfaceAreaVolume:challenge-surface-area-material-cost",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -49776,7 +49776,7 @@
         "Use the geometric relationships and measurements in the question to determine the requested value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "Find the area of all the outside faces first. Then use the price for each square foot."
       ],
       "solutionReview": {
         "headline": "Surface area times the price per square foot: {{ans}} dollars.",
@@ -50083,7 +50083,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:writingAlgebraicExpressions:fixed-plus-variable-cost",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -50106,7 +50106,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Translate the stated relationship into mathematics, keep units or constraints attached to the quantities, and verify the result in the original context."
+        "Which amount is paid only once? Which one is paid again for every hour?"
       ],
       "solutionReview": {
         "headline": "Fixed fee plus the hourly rate times the hours: ${{f}}+{{r}}h$.",
@@ -50393,7 +50393,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:writingAlgebraicExpressions:verbal-product-sum",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -50416,7 +50416,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Translate the stated relationship into mathematics, keep units or constraints attached to the quantities, and verify the result in the original context."
+        "Write the product first. “More than” tells you what to add to it."
       ],
       "solutionReview": {
         "headline": "Form the product first, then add {{a}}: ${{b}}x+{{a}}$.",
@@ -50701,7 +50701,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:writingAlgebraicExpressions:three-consecutive-sum",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -50724,7 +50724,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Translate the stated relationship into mathematics, keep units or constraints attached to the quantities, and verify the result in the original context."
+        "Consecutive integers go up by one. Write all of them before you add."
       ],
       "solutionReview": {
         "headline": "Consecutive integers go up by 1: their sum is $3n+{{c}}$.",
@@ -51004,7 +51004,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:writingAlgebraicExpressions:mean-expression",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -51027,7 +51027,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Translate the stated relationship into mathematics, keep units or constraints attached to the quantities, and verify the result in the original context."
+        "An average is a total shared equally. How many values share it?"
       ],
       "solutionReview": {
         "headline": "Average is the sum of all three values divided by 3.",
@@ -51311,7 +51311,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:writingAlgebraicExpressions:rectangle-perimeter-expression",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -51334,7 +51334,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Translate the stated relationship into mathematics, keep units or constraints attached to the quantities, and verify the result in the original context."
+        "Go around the rectangle and write every side. Then combine like terms."
       ],
       "solutionReview": {
         "headline": "Two widths plus two lengths: $4x+{{twok}}$.",
@@ -51610,7 +51610,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:writingAlgebraicExpressions:challenge-ticket-revenue-expression",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -51634,7 +51634,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Translate the stated relationship into mathematics, keep units or constraints attached to the quantities, and verify the result in the original context."
+        "Find the money from each kind of ticket. Each price goes with its own number of tickets."
       ],
       "solutionReview": {
         "headline": "Each kind of ticket times its own price, then add.",
@@ -51925,7 +51925,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:writingAlgebraicExpressions:challenge-distance-rate-expression",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -51949,7 +51949,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Translate the stated relationship into mathematics, keep units or constraints attached to the quantities, and verify the result in the original context."
+        "Distance is speed times time. Write one distance for each part of the trip."
       ],
       "solutionReview": {
         "headline": "Distance is rate times time for each leg, then add.",
@@ -52240,7 +52240,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:writingAlgebraicExpressions:challenge-remaining-budget-expression",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -52264,7 +52264,7 @@
         "Combine the essential skills in the question and check that each step answers the quantity actually requested."
       ],
       "supportHints": [
-        "Translate the stated relationship into mathematics, keep units or constraints attached to the quantities, and verify the result in the original context."
+        "Both costs come out of the starting money. Which cost depends on x?"
       ],
       "solutionReview": {
         "headline": "Start with the budget, subtract the shirts and the one fee.",
@@ -52805,7 +52805,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:numberQuantity:rational-exponent-value",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -52877,7 +52877,7 @@
         "Use the stated numerical relationships and operations to determine the requested quantity."
       ],
       "supportHints": [
-        "Track signs, exponents, units, and matrix or vector positions carefully."
+        "The bottom of the exponent is a root, and the top is a power. Do the root first."
       ],
       "solutionReview": {
         "headline": "Take the cube root, then square: {{answer}}.",
@@ -53366,7 +53366,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:numberQuantity:identify-irrational",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -53432,7 +53432,7 @@
         "Use the stated numerical relationships and operations to determine the requested quantity."
       ],
       "supportHints": [
-        "Track signs, exponents, units, and matrix or vector positions carefully."
+        "Look for a value you cannot write as a fraction. Which roots come out exactly?"
       ],
       "solutionReview": {
         "headline": "{{p}} is not a perfect square, so $\\sqrt{{{p}}}$ is irrational.",
@@ -53921,7 +53921,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:numberQuantity:complex-addition",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -54010,7 +54010,7 @@
         "Use the stated numerical relationships and operations to determine the requested quantity."
       ],
       "supportHints": [
-        "Track signs, exponents, units, and matrix or vector positions carefully."
+        "Add the parts without i. Then add the parts with i, and watch the signs."
       ],
       "solutionReview": {
         "headline": "Add the real parts and the imaginary parts separately.",
@@ -54499,7 +54499,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:numberQuantity:matrix-product-entry",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -54590,7 +54590,7 @@
         "Use the stated numerical relationships and operations to determine the requested quantity."
       ],
       "supportHints": [
-        "Track signs, exponents, units, and matrix or vector positions carefully."
+        "Use a row of A and a column of B. Which row and which column does the question name?"
       ],
       "solutionReview": {
         "headline": "Row 1 of $A$ times column 2 of $B$: {{answer}}.",
@@ -55078,7 +55078,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:numberQuantity:vector-magnitude",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -55147,7 +55147,7 @@
         "Use the stated numerical relationships and operations to determine the requested quantity."
       ],
       "supportHints": [
-        "Track signs, exponents, units, and matrix or vector positions carefully."
+        "The two parts are the legs of a right triangle. The length is its longest side."
       ],
       "solutionReview": {
         "headline": "Magnitude is $\\sqrt{x^2+y^2}$: {{answer}}.",
@@ -55636,7 +55636,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:numberQuantity:challenge-complex-conjugates",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -55718,7 +55718,7 @@
         "Use the stated numerical relationships and operations to determine the requested quantity."
       ],
       "supportHints": [
-        "Track signs, exponents, units, and matrix or vector positions carefully."
+        "Multiply every part by every part. What happens to the terms with a single i?"
       ],
       "solutionReview": {
         "headline": "Conjugates multiply to $a^2+b^2$: {{answer}}.",
@@ -56206,7 +56206,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:numberQuantity:challenge-matrix-vector-product",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -56275,7 +56275,7 @@
         "Use the stated numerical relationships and operations to determine the requested quantity."
       ],
       "supportHints": [
-        "Track signs, exponents, units, and matrix or vector positions carefully."
+        "The second entry uses the second row. Multiply it by the column, part by part."
       ],
       "solutionReview": {
         "headline": "Second row of the matrix times the vector: {{answer}}.",
@@ -56763,7 +56763,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:numberQuantity:challenge-unit-conversion",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -56830,7 +56830,7 @@
         "Use the stated numerical relationships and operations to determine the requested quantity."
       ],
       "supportHints": [
-        "Track signs, exponents, units, and matrix or vector positions carefully."
+        "Change the miles to feet first. How many minutes share that distance?"
       ],
       "solutionReview": {
         "headline": "Miles to feet, then hours to minutes: {{answer}} feet.",
@@ -57073,7 +57073,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:statisticsProbability:mean-missing-value",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -57096,7 +57096,7 @@
         "Use the data, probability, or sampling information in the question to determine the requested value or conclusion."
       ],
       "supportHints": [
-        "Distinguish observed data from summaries, and identify the correct sample space or sampling condition before calculating."
+        "What total must the numbers have to give this average? Take away the ones you know."
       ],
       "solutionReview": {
         "headline": "The four numbers must total $4\\cdot {{M}}$: $x={{answer}}$.",
@@ -57407,7 +57407,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:statisticsProbability:compare-spread",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -57430,7 +57430,7 @@
         "Use the data, probability, or sampling information in the question to determine the requested value or conclusion."
       ],
       "supportHints": [
-        "Distinguish observed data from summaries, and identify the correct sample space or sampling condition before calculating."
+        "Standard deviation measures how far values sit from the average. Which set is more spread out?"
       ],
       "solutionReview": {
         "headline": "Set B's values sit farther from the shared average: B has more spread.",
@@ -57727,7 +57727,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:statisticsProbability:representative-sampling-method",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -57750,7 +57750,7 @@
         "Use the data, probability, or sampling information in the question to determine the requested value or conclusion."
       ],
       "supportHints": [
-        "Distinguish observed data from summaries, and identify the correct sample space or sampling condition before calculating."
+        "Every student should have the same chance of being picked. Which plan does that?"
       ],
       "solutionReview": {
         "headline": "A random sample from everyone gives every student the same chance.",
@@ -58030,7 +58030,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:statisticsProbability:bivariate-prediction-error",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -58053,7 +58053,7 @@
         "Use the data, probability, or sampling information in the question to determine the requested value or conclusion."
       ],
       "supportHints": [
-        "Distinguish observed data from summaries, and identify the correct sample space or sampling condition before calculating."
+        "You are asked for a difference. Which height is the larger one?"
       ],
       "solutionReview": {
         "headline": "Observed minus predicted: {{answer}} centimeters.",
@@ -58350,7 +58350,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:statisticsProbability:sample-space-probability",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -58373,7 +58373,7 @@
         "Use the data, probability, or sampling information in the question to determine the requested value or conclusion."
       ],
       "supportHints": [
-        "Distinguish observed data from summaries, and identify the correct sample space or sampling condition before calculating."
+        "Count the marbles that fit “not green”. Compare that count with all the marbles."
       ],
       "solutionReview": {
         "headline": "Count the marbles that are not green: $\\dfrac{{{non}}}{{{total}}}$.",
@@ -58674,7 +58674,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:statisticsProbability:challenge-expected-net-value",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -58698,7 +58698,7 @@
         "Use the data, probability, or sampling information in the question to determine the requested value or conclusion."
       ],
       "supportHints": [
-        "Distinguish observed data from summaries, and identify the correct sample space or sampling condition before calculating."
+        "Find the average win for each play: the prize times its chance. Then take away the cost."
       ],
       "solutionReview": {
         "headline": "Expected winnings minus the cost to play: {{answer}} dollar{{answer|plural}}.",
@@ -59003,7 +59003,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:statisticsProbability:challenge-conditional-table",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -59027,7 +59027,7 @@
         "Use the data, probability, or sampling information in the question to determine the requested value or conclusion."
       ],
       "supportHints": [
-        "Distinguish observed data from summaries, and identify the correct sample space or sampling condition before calculating."
+        "Only students who answered yes can be picked. How many of them are there in both groups?"
       ],
       "solutionReview": {
         "headline": "Only the yes answers count: $\\dfrac{{{ay}}}{{{yes}}}$.",
@@ -59335,7 +59335,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:statisticsProbability:challenge-shift-distribution",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -59359,7 +59359,7 @@
         "Use the data, probability, or sampling information in the question to determine the requested value or conclusion."
       ],
       "supportHints": [
-        "Distinguish observed data from summaries, and identify the correct sample space or sampling condition before calculating."
+        "Every value moves by the same amount. Does that change how far apart the values are?"
       ],
       "solutionReview": {
         "headline": "Adding {{k}} shifts the average but not the spread: $({{newmu}},{{sd}})$.",

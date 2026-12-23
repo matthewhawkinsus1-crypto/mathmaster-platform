@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7B:v2-zeros-from-factors",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -33,7 +33,7 @@
         "Connect each linear factor to the x-value that makes that factor equal zero."
       ],
       "supportHints": [
-        "A factor x-r produces the zero x=r; the sign inside the factor is opposite the zero's sign."
+        "A product is zero when one factor is zero. Solve for both zeros, then compare them."
       ],
       "generator": {
         "parameters": {
@@ -66,7 +66,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7B:v2-factor-from-zeros",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -88,7 +88,7 @@
         "Connect each linear factor to the x-value that makes that factor equal zero."
       ],
       "supportHints": [
-        "A factor x-r produces the zero x=r; the sign inside the factor is opposite the zero's sign."
+        "Write one factor for each zero. Which parts of the factors multiply to make the constant?"
       ],
       "generator": {
         "parameters": {
@@ -191,7 +191,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7B:v2-context-roots",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -213,7 +213,7 @@
         "Connect each linear factor to the x-value that makes that factor equal zero."
       ],
       "supportHints": [
-        "A factor x-r produces the zero x=r; the sign inside the factor is opposite the zero's sign."
+        "The height is 0 when one factor is 0. Which factor gives a time after the start?"
       ],
       "generator": {
         "parameters": {
@@ -246,7 +246,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7B:v2-check-factor",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -268,7 +268,7 @@
         "Connect each linear factor to the x-value that makes that factor equal zero."
       ],
       "supportHints": [
-        "A factor x-r produces the zero x=r; the sign inside the factor is opposite the zero's sign."
+        "Set the factor equal to zero and solve. Does your x make the factor 0?"
       ],
       "generator": {
         "parameters": {
@@ -296,7 +296,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7B:v2-missing-root-from-sum",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -318,7 +318,7 @@
         "Connect each linear factor to the x-value that makes that factor equal zero."
       ],
       "supportHints": [
-        "A factor x-r produces the zero x=r; the sign inside the factor is opposite the zero's sign."
+        "The two zeros add to the given sum. What must you add to the known zero to reach it?"
       ],
       "generator": {
         "parameters": {

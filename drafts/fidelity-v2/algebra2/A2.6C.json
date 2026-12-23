@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6C:v2-combined-effects",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -333,7 +333,10 @@
           "A downward-opening absolute-value graph with vertex height {{k}} has range $y\\le {{k}}$."
         ],
         "answerSummary": "Vertical scale {{va}}, horizontal scale {{hb}}, x-axis reflection, vertex $({{h}},{{k}})$, opens down, range $y\\le {{k}}$."
-      }
+      },
+      "supportHints": [
+        "The outside number changes heights, and the inside number changes widths. Find the x that makes the inside 0."
+      ]
     },
     {
       "id": "mm_A2_6C_v2_negative-b-point-map",
@@ -343,7 +346,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6C:v2-negative-b-point-map",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -560,7 +563,10 @@
           "The horizontal scale is $1/4$. Because $|x|$ is even, the negative inside factor swaps the two arms without creating a visibly different reflection."
         ],
         "answerSummary": "Images $({{hp1}},{{ay}})$, $({{h}},{{k}})$, $({{hm1}},{{ay}})$; horizontal scale $1/4$; no distinct visible reflection."
-      }
+      },
+      "supportHints": [
+        "Set the inside equal to each parent x, and solve for x. Then work out the height."
+      ]
     },
     {
       "id": "mm_A2_6C_v2_graph-horizontal-stretch",
@@ -570,7 +576,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6C:v2-graph-horizontal-stretch",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -656,7 +662,10 @@
           "For an absolute-value graph the arm slope magnitude is $|ab|=0.5(0.5)=0.25$."
         ],
         "answerSummary": "Horizontal stretch 2, vertical scale 0.5, vertex $({{h}},{{k}})$, arm slope magnitude 0.25."
-      }
+      },
+      "supportHints": [
+        "Width and height change separately. The inside number sets the width: is it more or less than 1?"
+      ]
     },
     {
       "id": "mm_A2_6C_v2_reverse-sequence",
@@ -666,7 +675,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6C:v2-reverse-sequence",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -740,7 +749,10 @@
           "The vertex is $({{h}},{{k}})$ and the arm slope magnitude is $|ab|=6$. For $|x|$, negative b only swaps symmetric arms."
         ],
         "answerSummary": "$a=-3$, $b=-2$, vertex $({{h}},{{k}})$, arm slope magnitude 6, no distinct visible inside reflection."
-      }
+      },
+      "supportHints": [
+        "Outside numbers change heights, and inside numbers change widths. Which clues tell you a sign?"
+      ]
     },
     {
       "id": "mm_A2_6C_v2_negative-b-error",
@@ -750,7 +762,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6C:v2-negative-b-error",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -841,7 +853,10 @@
           "For the even parent $|x|$, negative b swaps the arms rather than producing a second visible reflection. The arm slope magnitude is $|-2(-3)|=6$ and the vertex is $({{h}},{{k}})$."
         ],
         "answerSummary": "Horizontal scale $1/3$, vertical scale 2, opens down, arm slope magnitude 6, vertex $({{h}},{{k}})$."
-      }
+      },
+      "supportHints": [
+        "Does an absolute value change when its inside changes sign? Use that to test each claimed reflection."
+      ]
     }
   ]
 }

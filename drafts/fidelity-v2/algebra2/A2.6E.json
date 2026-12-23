@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6E:v2-two-case-complete",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -156,7 +156,10 @@
           "Solving ${{h|xshift}}={{d}}$ and ${{h|xshift}}=-{{d}}$ gives the two symmetric solutions {{right}} and {{left}}."
         ],
         "answerSummary": "Cases ${{h|xshift}}={{d}}$ and ${{h|xshift}}=-{{d}}$; solutions {{left}} and {{right}}."
-      }
+      },
+      "supportHints": [
+        "The inside is that far from zero, on either side. Write one equation for each side."
+      ]
     },
     {
       "id": "mm_A2_6E_v2_scaled-linear-inside",
@@ -166,7 +169,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6E:v2-scaled-linear-inside",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -370,7 +373,10 @@
           "Solving the two linear equations gives {{left}} and {{right}}."
         ],
         "answerSummary": "$|{{m|coef}}x{{b|term}}|={{D}}$; solutions {{left}} and {{right}}."
-      }
+      },
+      "supportHints": [
+        "Undo the numbers outside the bars before you split. Start with what was added or subtracted."
+      ]
     },
     {
       "id": "mm_A2_6E_v2_zero-distance-one-solution",
@@ -380,7 +386,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6E:v2-zero-distance-one-solution",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -485,7 +491,10 @@
           "That equation gives the one real solution $x={{h}}$."
         ],
         "answerSummary": "One real solution: $x={{h}}$."
-      }
+      },
+      "supportHints": [
+        "Get the bars alone, then look at the number on the other side. How far from zero is it?"
+      ]
     },
     {
       "id": "mm_A2_6E_v2_context-two-times",
@@ -495,7 +504,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6E:v2-context-two-times",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -584,7 +593,10 @@
           "The two solutions are times {{early}} and {{late}}, both of which satisfy the original reading target."
         ],
         "answerSummary": "Earlier time {{early}}; later time {{late}}."
-      }
+      },
+      "supportHints": [
+        "Set the model equal to the target reading. Get the bars alone before you write two cases."
+      ]
     },
     {
       "id": "mm_A2_6E_v2_negative-isolated-error",
@@ -594,7 +606,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6E:v2-negative-isolated-error",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -692,7 +704,10 @@
           "Therefore splitting into two linear cases would be invalid and the real solution set is empty."
         ],
         "answerSummary": "No real solutions."
-      }
+      },
+      "supportHints": [
+        "Look at the isolated equation. Can a distance be equal to that number?"
+      ]
     }
   ]
 }

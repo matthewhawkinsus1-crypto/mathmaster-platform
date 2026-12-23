@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "compilerSchemaVersion": 2,
   "releaseLine": "course",
-  "releaseId": "course-path-v2-019f563f43dcaa67",
-  "contentHash": "019f563f43dcaa671e3a88101cfa91a02a610abb635ad1cbf0393ce39ef80362",
+  "releaseId": "course-path-v2-6e3353892414f158",
+  "contentHash": "6e3353892414f15853f62037192c867ed7fc4d8a3a5266c5d227b8cd41c83ddb",
   "questionCount": 1161,
   "courses": [
     "grade6",
@@ -42,14 +42,14 @@
     {
       "courseId": "algebra1",
       "file": "algebra1_pathQuestionBank_seed.json",
-      "sha256": "b69d07e734f23833ebe72c8fa69a76ddd9886f66af2410cdac0156ca12b1b5b4",
-      "bytes": 964042
+      "sha256": "6af0afdb1c945e9a9906faf12623368253b178d3b8cf97509e126ca8977d4762",
+      "bytes": 962957
     },
     {
       "courseId": "algebra2",
       "file": "algebra2_pathQuestionBank_seed.json",
-      "sha256": "5f696743fcba727f6b442da6ad386ae014d7717c26d2c7509610b6a5bfc97918",
-      "bytes": 1179816
+      "sha256": "f13ba0543843f6d959e5b357761096092d750f4b8a46f8394be7a39695fa2011",
+      "bytes": 1184384
     }
   ],
   "documents": [
@@ -967,210 +967,210 @@
       "id": "mm_A2_6C_v2_combined-effects",
       "familyId": "mathmaster:A2.6C:v2-combined-effects",
       "courseId": "algebra2",
-      "contentHash": "e5906d2ecb4689f929e7b543091597e3532f901756e026b2f0100d488bc951ed",
+      "contentHash": "082f6c88dc09e5601f3a328a308b314882d451b488d731e573cc14cbe3404565",
       "samples": 12
     },
     {
       "id": "mm_A2_6C_v2_graph-horizontal-stretch",
       "familyId": "mathmaster:A2.6C:v2-graph-horizontal-stretch",
       "courseId": "algebra2",
-      "contentHash": "c3f0a6396d0dca9c51d43a9e9392e77eb21bc08b2b753e0c5d74bb6a4cd19eb5",
+      "contentHash": "742820da6fa7dd4a216700141a56357303dd4c14826e5f10d56e68398512b2ed",
       "samples": 12
     },
     {
       "id": "mm_A2_6C_v2_negative-b-error",
       "familyId": "mathmaster:A2.6C:v2-negative-b-error",
       "courseId": "algebra2",
-      "contentHash": "0dfc55eba289874a6c8eb630d8774d1ed501ede41a5f5d5ebfab779496179989",
+      "contentHash": "58408a9292449cb364c3fce64b795dbc3c41ec98818432ba41569a92c3d37b2a",
       "samples": 12
     },
     {
       "id": "mm_A2_6C_v2_negative-b-point-map",
       "familyId": "mathmaster:A2.6C:v2-negative-b-point-map",
       "courseId": "algebra2",
-      "contentHash": "50deb472aad6381113ea3f9beac44b9e8617a6105969ccfdc899baaedc4639bd",
+      "contentHash": "ba515b49d5cd04ae392605e500b38720351be933e546a76f10d79dfd8414e72e",
       "samples": 12
     },
     {
       "id": "mm_A2_6C_v2_reverse-sequence",
       "familyId": "mathmaster:A2.6C:v2-reverse-sequence",
       "courseId": "algebra2",
-      "contentHash": "d4a1a09f18dcf1c6ff14c540115179688b49421ebf8ffdad050f6b6274adfd92",
+      "contentHash": "ff04f4ede3378cf3263df01b106bdff766c5eb6ee835d01ea74c4b69937efdf6",
       "samples": 12
     },
     {
       "id": "mm_A2_6D_v2_distance-context",
       "familyId": "mathmaster:A2.6D:v2-distance-context",
       "courseId": "algebra2",
-      "contentHash": "616a74389ea233b3ed6f221b9a5869353907db63aaf59cdb9bb8a2e30bcdb5fe",
+      "contentHash": "5eba9b71e5983624f465030980ce0770a0c981a4b96d3e774fdc360130f998e8",
       "samples": 12
     },
     {
       "id": "mm_A2_6D_v2_linear-reading-deviation",
       "familyId": "mathmaster:A2.6D:v2-linear-reading-deviation",
       "courseId": "algebra2",
-      "contentHash": "e85d6a4d7e9053cbaddf8b79f7cbfed88583dd3cec5aabc30728e8133f585590",
+      "contentHash": "de9454d3d5733d651292865fd5028f74ca8824a62a2c8c20f8410addc09f4ebd",
       "samples": 12
     },
     {
       "id": "mm_A2_6D_v2_missing-absolute-error-repair",
       "familyId": "mathmaster:A2.6D:v2-missing-absolute-error-repair",
       "courseId": "algebra2",
-      "contentHash": "4c4e755769428877d9c88fb7b4bd0c6fd5342f9138708e9a400e60e9a96b635a",
+      "contentHash": "6b6a1a8414e3664ef9e530d5099943d9f70aad91e04d7d9ac58d4fccc98e21f0",
       "samples": 12
     },
     {
       "id": "mm_A2_6D_v2_pair-midpoint-reverse",
       "familyId": "mathmaster:A2.6D:v2-pair-midpoint-reverse",
       "courseId": "algebra2",
-      "contentHash": "3d8d3b45195157dbb6220dda8154bb9345514c6680a8d6ca6f9a8f946dd0bd98",
+      "contentHash": "1cfc346050462af3c658397dbad2504df00a79b2b8cfc9a99d4ede8697be880b",
       "samples": 12
     },
     {
       "id": "mm_A2_6D_v2_scaled-equation-from-two-solutions",
       "familyId": "mathmaster:A2.6D:v2-scaled-equation-from-two-solutions",
       "courseId": "algebra2",
-      "contentHash": "5c5a2cacc22a1127675b8b0f79d87f3f8c548c7f2f90cfdf5e13d67ed6d1529e",
+      "contentHash": "ac26a382d9aea68342394b6ce123598c53a161464fe494bbbdcd7e598f2c5627",
       "samples": 12
     },
     {
       "id": "mm_A2_6E_v2_context-two-times",
       "familyId": "mathmaster:A2.6E:v2-context-two-times",
       "courseId": "algebra2",
-      "contentHash": "456d8f04168e8cdb6ec0ace2e507c53c1f94ee2307cc0ab819b80c95815d3882",
+      "contentHash": "a0f41ddd7aedf08114b2f1989aee0762b559d5e2af349baff3da48b7f6942534",
       "samples": 12
     },
     {
       "id": "mm_A2_6E_v2_negative-isolated-error",
       "familyId": "mathmaster:A2.6E:v2-negative-isolated-error",
       "courseId": "algebra2",
-      "contentHash": "978bb3a75ccdf41ea72e12aa8c337874d20d1f8bd22ed4118d5a0c7f0c1d6570",
+      "contentHash": "1f9ef29f1529626b118cee7d04068cac17f90dc21cb7e30013e007ecc5f489db",
       "samples": 12
     },
     {
       "id": "mm_A2_6E_v2_scaled-linear-inside",
       "familyId": "mathmaster:A2.6E:v2-scaled-linear-inside",
       "courseId": "algebra2",
-      "contentHash": "1ddc2170b7542f8f4c7a5982d67c5ebfdff0c2bc8ffcb303c3abb9c1e4905b15",
+      "contentHash": "cfabdc4c234d79e111b3615b25c985b5937e0acb3f57a95a1577be7fbf639aad",
       "samples": 12
     },
     {
       "id": "mm_A2_6E_v2_two-case-complete",
       "familyId": "mathmaster:A2.6E:v2-two-case-complete",
       "courseId": "algebra2",
-      "contentHash": "7ccca838e92f01b283f3ae6e955baf6e887469f10b62b4205091f6a21b58a807",
+      "contentHash": "c0574af0b7313308354921c84e480e7e626e56c0986440c299d5446986b9efa1",
       "samples": 12
     },
     {
       "id": "mm_A2_6E_v2_zero-distance-one-solution",
       "familyId": "mathmaster:A2.6E:v2-zero-distance-one-solution",
       "courseId": "algebra2",
-      "contentHash": "9f049f73d462afae7889de2180a491ef534248f0db3c95ac9a3e681e13bbc62d",
+      "contentHash": "6145498fc9f9311e5ab1657916d14bb6ddaf4badf3a8fd8b7f1dbdfc84800a14",
       "samples": 12
     },
     {
       "id": "mm_A2_6F_v2_and-or-error-repair",
       "familyId": "mathmaster:A2.6F:v2-and-or-error-repair",
       "courseId": "algebra2",
-      "contentHash": "c912e16fbb4e9ff1feda8f9aa45f384a52a31f014e5f048e780f7210064d6f24",
+      "contentHash": "d2d3c8f9df1b5557f7fd65ed028a0174353807d0d3453d00240ae08e94807ebb",
       "samples": 12
     },
     {
       "id": "mm_A2_6F_v2_context-linear-tolerance",
       "familyId": "mathmaster:A2.6F:v2-context-linear-tolerance",
       "courseId": "algebra2",
-      "contentHash": "7b066d8e6ecd610d2d3e45697a024ce5a0c9b5fbcdc28915b3540dd5fc794e36",
+      "contentHash": "dc0313fc50b39047332fc639a7a7f39ac73fe8d3a72c9146c1ca0c494b128eef",
       "samples": 12
     },
     {
       "id": "mm_A2_6F_v2_negative-bound-contrast",
       "familyId": "mathmaster:A2.6F:v2-negative-bound-contrast",
       "courseId": "algebra2",
-      "contentHash": "5c0a6c20420a2cb32b9ea2a5090b09e53c615feebd0071ad30896aed8db1be92",
+      "contentHash": "c24e534f6ab7989abd0bed6db9399f40c53675068a0f7e79886956430c19a6ae",
       "samples": 12
     },
     {
       "id": "mm_A2_6F_v2_negative-outside-and-interval",
       "familyId": "mathmaster:A2.6F:v2-negative-outside-and-interval",
       "courseId": "algebra2",
-      "contentHash": "e30857fcaa7e84d277d270c9b3d6acc06e0c8bb417bec182c46d4de443d6c9b9",
+      "contentHash": "a559a6132134e4ffb3e88b18278e8f6a555bfbdbb83448f12b82e87525a9170d",
       "samples": 12
     },
     {
       "id": "mm_A2_6F_v2_strict-or-two-rays",
       "familyId": "mathmaster:A2.6F:v2-strict-or-two-rays",
       "courseId": "algebra2",
-      "contentHash": "16a04c664fb8b2b96d7f96a6d635fc42ea3ebfbf23fe59b2b0f30b3b31e4e817",
+      "contentHash": "fe080e07be650eda326bc41c465b64608e4b27feb304a448b3758c09de81fc02",
       "samples": 12
     },
     {
       "id": "mm_A2_6G_v2_combined-symbolic-effects",
       "familyId": "mathmaster:A2.6G:v2-combined-symbolic-effects",
       "courseId": "algebra2",
-      "contentHash": "43a20e23ccdfc1141f4974b1ce4de4826930b048d753256eb2dddcc3a5edd947",
+      "contentHash": "99dcdcea749161d81e82ab9d708b8cd4132a354ae6b0d041c29ee1bb83e26ecd",
       "samples": 12
     },
     {
       "id": "mm_A2_6G_v2_graph-horizontal-stretch",
       "familyId": "mathmaster:A2.6G:v2-graph-horizontal-stretch",
       "courseId": "algebra2",
-      "contentHash": "23676f1ac9e812fbc03ab904cfb3d309e3836a18d53e3c75217619ab8b5bd4f3",
+      "contentHash": "48f500bfae90379fb5b92c0c289376748881abafe0fd4bdf64647d70b2b034ea",
       "samples": 12
     },
     {
       "id": "mm_A2_6G_v2_inside-factor-error",
       "familyId": "mathmaster:A2.6G:v2-inside-factor-error",
       "courseId": "algebra2",
-      "contentHash": "fae67d740d6193acca5571bb49162aa14bc4f73f527faf6c91485be7756cf2e2",
+      "contentHash": "15b064b02f6a1b2b90b37fd048a394c05ad7be8114edf5d5e20f0ee5c8052993",
       "samples": 12
     },
     {
       "id": "mm_A2_6G_v2_negative-b-point-map",
       "familyId": "mathmaster:A2.6G:v2-negative-b-point-map",
       "courseId": "algebra2",
-      "contentHash": "0093c6fcb9080092a5fb7c27363cdf5d0a3ec952907faab648952f5a767768cb",
+      "contentHash": "844bdba65e9a8153af5f24ed48600b9fc019bef9fbc555d7e67c105dff01717f",
       "samples": 12
     },
     {
       "id": "mm_A2_6G_v2_reverse-specified-sequence",
       "familyId": "mathmaster:A2.6G:v2-reverse-specified-sequence",
       "courseId": "algebra2",
-      "contentHash": "0876510ccca67376b8ce16b08680ebdbbe5da24213e0006c3d61ec0029ce4e91",
+      "contentHash": "4d58e0a069cfdbdfe1856c5fa1a779b155c8a7fa389f98d405e471179541a2dc",
       "samples": 12
     },
     {
       "id": "mm_A2_6H_v2_average-speed-equation",
       "familyId": "mathmaster:A2.6H:v2-average-speed-equation",
       "courseId": "algebra2",
-      "contentHash": "6ea45e00be5e2086be60e282b23775320dbaea498f037f56875d83aa1b32ce2d",
+      "contentHash": "69afa2ca1c6b513929e84ba60d7c20de7115a1ba084a971446c20e36e6b6cfe1",
       "samples": 12
     },
     {
       "id": "mm_A2_6H_v2_combined-work-equation",
       "familyId": "mathmaster:A2.6H:v2-combined-work-equation",
       "courseId": "algebra2",
-      "contentHash": "7eab78a5f72446e1507a6b1361337e2ab091b3ac97f607d9c48f37b592cc639c",
+      "contentHash": "183cedefd3426365b8cbd5bd4c4e9cc41c64027635ce4de5237d0b08822f6b5b",
       "samples": 12
     },
     {
       "id": "mm_A2_6H_v2_dilution-equation",
       "familyId": "mathmaster:A2.6H:v2-dilution-equation",
       "courseId": "algebra2",
-      "contentHash": "34e61ae611d289907f6aa17d4b8e88f1e3252623ab5eb9a738cb1584b3d6d227",
+      "contentHash": "fc157bd4377b03764174f2e33fe0d1db232e03bea5ccc83a2b78c6f81e099aa6",
       "samples": 12
     },
     {
       "id": "mm_A2_6H_v2_opposing-rates-error-repair",
       "familyId": "mathmaster:A2.6H:v2-opposing-rates-error-repair",
       "courseId": "algebra2",
-      "contentHash": "9d6dbe2658f350e9bc329b38389cb6b4a7a0d2577e25298f09a39d3e0a4716ce",
+      "contentHash": "a631fa96e3e451fcfd5193341ba87b225128f835242cb65bb7ccf225e3e14ea5",
       "samples": 12
     },
     {
       "id": "mm_A2_6H_v2_round-trip-current-equation",
       "familyId": "mathmaster:A2.6H:v2-round-trip-current-equation",
       "courseId": "algebra2",
-      "contentHash": "8381f4e22f03c485733d79d0d8e1dec30e597d2c792fa810f24b3c741a3b8638",
+      "contentHash": "c061bdc04f407c743c17f6d4006b53d26941a90b5aac36289f71c76c56add8d9",
       "samples": 12
     },
     {
@@ -1709,28 +1709,28 @@
       "id": "mm_A2_8C_v2_critical-judgment-model-variants",
       "familyId": "mathmaster:A2.8C:v2-critical-judgment-model-variants",
       "courseId": "algebra2",
-      "contentHash": "6caef82a69ab63d8e73735f807c89b13f04c2310797630188e55e0698a5dfbd0",
+      "contentHash": "2018080fe8caf4279da68742cf0e26345e8ce1fab73be4e9d4003d70894133a9",
       "samples": 12
     },
     {
       "id": "mm_A2_8C_v2_decision-model-variants",
       "familyId": "mathmaster:A2.8C:v2-decision-model-variants",
       "courseId": "algebra2",
-      "contentHash": "8c2eefd39f1826575072a8335b7475bb52e39f563193e1c05a46f21db2e67d55",
+      "contentHash": "f8fa564636286e468c1df621daaeea5a48ec230b7ca7ee2a8fefae57cf7624d3",
       "samples": 12
     },
     {
       "id": "mm_A2_8C_v2_interpolation-extrapolation-model-variants",
       "familyId": "mathmaster:A2.8C:v2-interpolation-extrapolation-model-variants",
       "courseId": "algebra2",
-      "contentHash": "d9c56601426909249143468b519d547ea10cd2b71eded9a45891728b5c4fa26b",
+      "contentHash": "db14882f2979ce19735d8db2dfda63d21df224e8138c73f076f3ccc03050f707",
       "samples": 12
     },
     {
       "id": "mm_A2_8C_v2_prediction-model-variants",
       "familyId": "mathmaster:A2.8C:v2-prediction-model-variants",
       "courseId": "algebra2",
-      "contentHash": "9942c4e27718fde47c1ac4e094ee040ab85f8e42aa6c65eb31277b140da3b40d",
+      "contentHash": "73f08dbe76046dcf80ea72e271e9106624f5b52193dd2d71161a6758200bd65a",
       "samples": 12
     },
     {
@@ -2052,35 +2052,35 @@
       "id": "mm_A_12B_v2_composition-input-shift",
       "familyId": "mathmaster:A.12B:v2-composition-input-shift",
       "courseId": "algebra1",
-      "contentHash": "3c33b6ac542f5a0f121456f78e0f7fa723d959f7f598978eb1e3e8d0d3d86bdc",
+      "contentHash": "9696834547a6c9826c46f4eef998231b38d545df22714a8326085934a37aac7a",
       "samples": 12
     },
     {
       "id": "mm_A_12B_v2_evaluate-linear",
       "familyId": "mathmaster:A.12B:v2-evaluate-linear",
       "courseId": "algebra1",
-      "contentHash": "498c314d61a1142e1f3d460a10ccd6f0a24bdd960684cc74460b06155395738c",
+      "contentHash": "16feac7343a4f7076fa3f3a647e4f91e043eb60243e4ed1d87c7e2c0ae0a9dc2",
       "samples": 12
     },
     {
       "id": "mm_A_12B_v2_evaluate-negative-input",
       "familyId": "mathmaster:A.12B:v2-evaluate-negative-input",
       "courseId": "algebra1",
-      "contentHash": "1fbcacedc8f804ba8e0aaf0f6bc435bfd86076ea56b606384ad5f6f51fafcb71",
+      "contentHash": "ad1d512e15345f012133cc628842e851ffb48206f02a7f8d511d24e2c1d9f209",
       "samples": 12
     },
     {
       "id": "mm_A_12B_v2_evaluate-quadratic",
       "familyId": "mathmaster:A.12B:v2-evaluate-quadratic",
       "courseId": "algebra1",
-      "contentHash": "5a4ec988dd2c1450c119cb80e57907129794a8dc7b87a9bee67f7e0ec5c4c9b7",
+      "contentHash": "c1af89ca89329635da5fb59db53139739130658e8ae76a85aa7dcaa8391b5b5a",
       "samples": 12
     },
     {
       "id": "mm_A_12B_v2_fare-context",
       "familyId": "mathmaster:A.12B:v2-fare-context",
       "courseId": "algebra1",
-      "contentHash": "95ba9deafd4ee6c0701151cb87bd52fb381e508f77c1c11db73e137fa7169d2f",
+      "contentHash": "cfdf728a7a9836ddc0fc43e0d159fbeeee78ae55be978083d0525b9e12f2e9be",
       "samples": 12
     },
     {
@@ -2157,35 +2157,35 @@
       "id": "mm_A_12E_v2_factor-target-variable",
       "familyId": "mathmaster:A.12E:v2-factor-target-variable",
       "courseId": "algebra1",
-      "contentHash": "5f89bff9ab9db5541b4f1ca6b5de00011597bc18a4a09bb043eecad5e363dd6a",
+      "contentHash": "88b822b6c1b7413d5a684807ab0a4ad5fbdf22388eec954b2412e89cdd6ff99d",
       "samples": 12
     },
     {
       "id": "mm_A_12E_v2_solve-area-height",
       "familyId": "mathmaster:A.12E:v2-solve-area-height",
       "courseId": "algebra1",
-      "contentHash": "a79aa91c76300c10f1767fa2506a86418fbde31f00d568266a0ed5cbb273c12c",
+      "contentHash": "7ead58a947899c9c75112748975f50b88d4a23dd75d8b703eb1b6c0888a58011",
       "samples": 12
     },
     {
       "id": "mm_A_12E_v2_solve-linear-literal",
       "familyId": "mathmaster:A.12E:v2-solve-linear-literal",
       "courseId": "algebra1",
-      "contentHash": "2d3d158df46ea121fa3443b8b2d994af519df982d0a752cfae98a5a9f0205402",
+      "contentHash": "da8ccb5dfa4a59ea3105e5d8a237014edebb9cc9ce3da0108c80c98aa253afcc",
       "samples": 12
     },
     {
       "id": "mm_A_12E_v2_solve-product-literal",
       "familyId": "mathmaster:A.12E:v2-solve-product-literal",
       "courseId": "algebra1",
-      "contentHash": "431b58bd1cc9cfd9361c43a38672aff9daa6c69ce98e9a36440e8f4f6be98d10",
+      "contentHash": "c2530b3721d12797d023706dcb915379fff68fe95abad9d55733ec7bda9625d8",
       "samples": 12
     },
     {
       "id": "mm_A_12E_v2_temperature-style",
       "familyId": "mathmaster:A.12E:v2-temperature-style",
       "courseId": "algebra1",
-      "contentHash": "c843f80f9d8392f50a4221d443d3528a2d9df2a25513d77698defafb35f7cbb3",
+      "contentHash": "b3d892bb871828fc9054d26911e37bd85283cf52aa9536a639bfc3a7f1f52db9",
       "samples": 12
     },
     {
@@ -2542,14 +2542,14 @@
       "id": "mm_A_3B_v2_distance-rate",
       "familyId": "mathmaster:A.3B:v2-distance-rate",
       "courseId": "algebra1",
-      "contentHash": "d2785cf8eb77c91fb5362a55ac119db0d05550cb78b503eff4f3aba1bbde20d6",
+      "contentHash": "ab39c01ab376e8caa8abe847853064b0ae571b5df24bf3f548ca01f9259587df",
       "samples": 12
     },
     {
       "id": "mm_A_3B_v2_recover-change",
       "familyId": "mathmaster:A.3B:v2-recover-change",
       "courseId": "algebra1",
-      "contentHash": "d5bd65307a3d0536600225dcd38f74d16ff54702fb1e42ca8df5dda10b796f6a",
+      "contentHash": "56dadfc63b9e7e9262cdf486f8207c0968327da3c2c385f7c50a2aa876fbefe8",
       "samples": 12
     },
     {
@@ -2570,7 +2570,7 @@
       "id": "mm_A_3B_v2_unit-rate",
       "familyId": "mathmaster:A.3B:v2-unit-rate",
       "courseId": "algebra1",
-      "contentHash": "9b0f2684d8eb138f56475457f39b1b7a45c4b079e7aeb62ecc45ca8d99225a8e",
+      "contentHash": "7724b449628325476e8a0fb77f1e306f422605391bd79e2e9c6e27fc1966f62b",
       "samples": 12
     },
     {
@@ -2619,63 +2619,63 @@
       "id": "mm_A_3D_v2_graph-dashed-above",
       "familyId": "mathmaster:A.3D:v2-graph-dashed-above",
       "courseId": "algebra1",
-      "contentHash": "e6e1d83db5f335e178777a000ad7f2a1144155216194958ad4b21a56c8e0e88e",
+      "contentHash": "f9feba0daba4902505a1bd11881a3377b867386b43d8b5d546a2f50ec3875aec",
       "samples": 12
     },
     {
       "id": "mm_A_3D_v2_graph-dashed-below",
       "familyId": "mathmaster:A.3D:v2-graph-dashed-below",
       "courseId": "algebra1",
-      "contentHash": "773395fa83dd7b1af4381f52783cf93535f829d5f84db3ad5a244bcece4dedc7",
+      "contentHash": "8dee56028318a26ef2dd60976190460462df43956234bd5c3fbda5370dd0a500",
       "samples": 12
     },
     {
       "id": "mm_A_3D_v2_graph-solid-above",
       "familyId": "mathmaster:A.3D:v2-graph-solid-above",
       "courseId": "algebra1",
-      "contentHash": "3fb6b91aa76992b54bd4acd78e792ea62bad89d39f2dca28446c89a8626eeb83",
+      "contentHash": "1ef98946d20988d239c7c403c4f2a5bc12277475a25732d9fd6be6c39997cb02",
       "samples": 12
     },
     {
       "id": "mm_A_3D_v2_graph-solid-below",
       "familyId": "mathmaster:A.3D:v2-graph-solid-below",
       "courseId": "algebra1",
-      "contentHash": "b15bd9a0a39bebd2f81592320f605cca1b86ea77329fd6c384433fbdc625536a",
+      "contentHash": "27200c1938a86b09b2c92b06e81d5b9976aba770fdfc33114f0f1aa733874469",
       "samples": 12
     },
     {
       "id": "mm_A_3E_v2_context-shift",
       "familyId": "mathmaster:A.3E:v2-context-shift",
       "courseId": "algebra1",
-      "contentHash": "163e11fc8a15880d127f1fbbbfba1ff6b5bd0fdbfc0731cb85fcc158bfc680c3",
+      "contentHash": "40209654db6bdc0645e4de37b83d54b2b446e992085c8702bfc9c801b665aecc",
       "samples": 12
     },
     {
       "id": "mm_A_3E_v2_recover-shift",
       "familyId": "mathmaster:A.3E:v2-recover-shift",
       "courseId": "algebra1",
-      "contentHash": "4b1bfef45cd5dd6dfd3cc17d38299221f114cece623e42863d06c9658b0b003a",
+      "contentHash": "5a964ce2554451f0a3ce14117d0c50383a26e69280a098f543552a64ee894faa",
       "samples": 12
     },
     {
       "id": "mm_A_3E_v2_reflection-slope",
       "familyId": "mathmaster:A.3E:v2-reflection-slope",
       "courseId": "algebra1",
-      "contentHash": "58be8079ac56544de136830a657659d5a1455dbcd8d3f02e056a75a9cfa07baa",
+      "contentHash": "3203c754dac2d497810b8bf092ea18060e0ffba24809ab28d00ab01075aa066a",
       "samples": 12
     },
     {
       "id": "mm_A_3E_v2_vertical-shift",
       "familyId": "mathmaster:A.3E:v2-vertical-shift",
       "courseId": "algebra1",
-      "contentHash": "5ba207328fe26ecf13a1f519bb0fda5fb530026e64375d83346abcaa401aae29",
+      "contentHash": "5364bb62382ab1ee11711c94a1f24862df2eea0d004a18342580036a9293b66a",
       "samples": 12
     },
     {
       "id": "mm_A_3E_v2_vertical-stretch",
       "familyId": "mathmaster:A.3E:v2-vertical-stretch",
       "courseId": "algebra1",
-      "contentHash": "3a6e2e6c8fd628668363ad45c00c41ebe5a342bc7ae3347653e626bfa19ef665",
+      "contentHash": "24ae77682d26aba04a96ce7b8a836cc4da6bbe2e5f03861e304c13b0a55f677d",
       "samples": 12
     },
     {
@@ -2689,98 +2689,98 @@
       "id": "mm_A_3F_v2_context-system",
       "familyId": "mathmaster:A.3F:v2-context-system",
       "courseId": "algebra1",
-      "contentHash": "ea4227732c250e0dfc2cfe3bd6c1d6c94b38e479a610cb010900bfdd40b52a09",
+      "contentHash": "626071d4536818fc19282a15b42343129ef355b6cacc02b9626422ba9c248029",
       "samples": 12
     },
     {
       "id": "mm_A_3F_v2_recover-intercept",
       "familyId": "mathmaster:A.3F:v2-recover-intercept",
       "courseId": "algebra1",
-      "contentHash": "7893eef9c2b0d1b4c0ac27e979f9e794ad15b7bee1efc8fc392bd550e294b73a",
+      "contentHash": "d5dc9297fe423cf2b53d828784dec78024ac74eef522d688ba079dd6fa5a1a17",
       "samples": 12
     },
     {
       "id": "mm_A_3F_v2_substitution",
       "familyId": "mathmaster:A.3F:v2-substitution",
       "courseId": "algebra1",
-      "contentHash": "eed8795acda39ff9e0f9d0575db32387a14b4d5ca5bb3921af90a8735de4adfb",
+      "contentHash": "3cb8a14a594ab08dc9180da0ce521460aba32dc67a0395bf3d76413e3eeb25c8",
       "samples": 12
     },
     {
       "id": "mm_A_3F_v2_workspace-solve",
       "familyId": "mathmaster:A.3F:v2-workspace-solve",
       "courseId": "algebra1",
-      "contentHash": "ded5dbfa68a49b2083f3f594063da47904ec8ec27783caaf0e187050c5349503",
+      "contentHash": "a0bdb34c89f47da48501e52980beb93deb4173d6c15c00eb719c18cb3d2273f2",
       "samples": 12
     },
     {
       "id": "mm_A_3G_v2_error-read-intersection",
       "familyId": "mathmaster:A.3G:v2-error-read-intersection",
       "courseId": "algebra1",
-      "contentHash": "269115c788a0aa6ba0fa69ca98deab5f7f5ea11d78ec303f80f1cda62d5bc2a8",
+      "contentHash": "8d18be45b41b1a8b3836c6fb2f1dc45d7405a40b6ce118ae50fd330f0b7116a9",
       "samples": 12
     },
     {
       "id": "mm_A_3G_v2_graph-then-verify",
       "familyId": "mathmaster:A.3G:v2-graph-then-verify",
       "courseId": "algebra1",
-      "contentHash": "2369ba83fe7311a38926976ebff157ea790dc9b886ea89f45ba9348deafd8de0",
+      "contentHash": "6b38d7d2fd7484bd419278eb59f304cc0b72b426d818879d844688a6b7439487",
       "samples": 12
     },
     {
       "id": "mm_A_3G_v2_pricing-estimate",
       "familyId": "mathmaster:A.3G:v2-pricing-estimate",
       "courseId": "algebra1",
-      "contentHash": "41a72f5227c3bf97e7edf65a0797597ff338b7692c8b91d5a31bbeba2c710306",
+      "contentHash": "8e610cc69d7b4b8d4323961091a198b9ad8083483b9db3f5bf644baa6a8d6337",
       "samples": 12
     },
     {
       "id": "mm_A_3G_v2_savings-estimate",
       "familyId": "mathmaster:A.3G:v2-savings-estimate",
       "courseId": "algebra1",
-      "contentHash": "2f574559dd60fe925f42dd3d824eab558b362e89e1e09c46f9d035029368c910",
+      "contentHash": "d649a8cb4b90dd327926a397d3b54503531ae53e37ff41c27435c0d4b9590464",
       "samples": 12
     },
     {
       "id": "mm_A_3G_v2_transport-estimate",
       "familyId": "mathmaster:A.3G:v2-transport-estimate",
       "courseId": "algebra1",
-      "contentHash": "8b5804ea50590c8dc0c543157a32c4344f26aff53eabbcdada1afd3998ab032f",
+      "contentHash": "6cc60526a1d0d2174d7448d0ce54f2c5ce289d4cc9576f9965f7dfaba399b093",
       "samples": 12
     },
     {
       "id": "mm_A_3H_v2_system-context-feasible-region",
       "familyId": "mathmaster:A.3H:v2-system-context-feasible-region",
       "courseId": "algebra1",
-      "contentHash": "8c906d1e5eeeb62f0daec6139b07eb56e2742d0e7cc3437c5123931451d2607e",
+      "contentHash": "6cd10406dfb88795eb8ec85416e22f1aabad3249255ad5681dd703ad3baf8b6c",
       "samples": 12
     },
     {
       "id": "mm_A_3H_v2_system-dashed-overlap",
       "familyId": "mathmaster:A.3H:v2-system-dashed-overlap",
       "courseId": "algebra1",
-      "contentHash": "0d412066655b173c72f32ecb25f4ae178b395b49f2e45eda36c7a5962ec279d9",
+      "contentHash": "85541e108e7da3e3d424cbf2a4b536967b1aa4f5702a46542fd9e87db7e1922d",
       "samples": 12
     },
     {
       "id": "mm_A_3H_v2_system-error-no-overlap",
       "familyId": "mathmaster:A.3H:v2-system-error-no-overlap",
       "courseId": "algebra1",
-      "contentHash": "f838a399c3c2e6198483fc73660c72e409f07bc68175e6aeaf25f806a01a1cc2",
+      "contentHash": "b69bc08427637fe87ca68f94f09460900588c0e0ea4d96ef9a90ef631293809a",
       "samples": 12
     },
     {
       "id": "mm_A_3H_v2_system-mixed-boundaries",
       "familyId": "mathmaster:A.3H:v2-system-mixed-boundaries",
       "courseId": "algebra1",
-      "contentHash": "24e7e00d2fd74277687bd52a58602f0579c4d08c051d5e32850ac9832e47f385",
+      "contentHash": "1d11d12eab68bb15fa67327ff526bab2f1989271a67ab5d9c72baa0b559faf12",
       "samples": 12
     },
     {
       "id": "mm_A_3H_v2_system-solid-overlap",
       "familyId": "mathmaster:A.3H:v2-system-solid-overlap",
       "courseId": "algebra1",
-      "contentHash": "e98dc6debad187b61fc61e0f5e8d4c1193c74c523b411522eba18e61771276f1",
+      "contentHash": "4fae6bf0c8a5e9631d816d28d6045a2f3b26296398cc98f289136a3811fa35f4",
       "samples": 12
     },
     {
@@ -2822,84 +2822,84 @@
       "id": "mm_A_4B_v2_confounder-season",
       "familyId": "mathmaster:A.4B:v2-confounder-season",
       "courseId": "algebra1",
-      "contentHash": "cecdce635dbdba262ec3abb8cc47853fe1553adaaf519092020e052e97e311ef",
+      "contentHash": "26c86fc6d4b6eb42c29513b45c4077bf10fa138de7449bfba457225fceaeb25b",
       "samples": 12
     },
     {
       "id": "mm_A_4B_v2_headline-error",
       "familyId": "mathmaster:A.4B:v2-headline-error",
       "courseId": "algebra1",
-      "contentHash": "c2c69ab7ac1b9f8e896518c0ddb2663af79a7c3bfe9fee5561cfb6e6717932df",
+      "contentHash": "d0a1d97cc8ba152dcf1bee714c25a0057c56bdf1e7c3153023f2a20ed8af0014",
       "samples": 12
     },
     {
       "id": "mm_A_4B_v2_improve-evidence",
       "familyId": "mathmaster:A.4B:v2-improve-evidence",
       "courseId": "algebra1",
-      "contentHash": "feb102fb68e554b07eb1430a38c5926f1320bb830d775ca8310c4573a6599d27",
+      "contentHash": "7bf75451f65ead7644fc38766d8c19ece2cdc127b4f283e68b50cadac958fcfd",
       "samples": 12
     },
     {
       "id": "mm_A_4B_v2_observational-limit",
       "familyId": "mathmaster:A.4B:v2-observational-limit",
       "courseId": "algebra1",
-      "contentHash": "efae29d05f4ef7f86fe99d32fea93f37d1f030019670e3693576b31621019bc0",
+      "contentHash": "9a2be48092dfe24c60343b134349e459e85cbe565a22d9f6550acc750127c82a",
       "samples": 12
     },
     {
       "id": "mm_A_4B_v2_random-assignment",
       "familyId": "mathmaster:A.4B:v2-random-assignment",
       "courseId": "algebra1",
-      "contentHash": "95831bb80de695a53d58eb3ae7dbff83c2d4c2f32c2dc097fd6284629f1fe054",
+      "contentHash": "2a231f7f6e273bb42fc3a13ee29baeb32237af6aff18a323fc087790fec8d1a7",
       "samples": 12
     },
     {
       "id": "mm_A_4C_v2_linear-regression-clean",
       "familyId": "mathmaster:A.4C:v2-linear-regression-clean",
       "courseId": "algebra1",
-      "contentHash": "ccd5925ec2a847f0c1eaf38659f43f7ad9b0f6c099c8aaf803f8798ec49e4ad8",
+      "contentHash": "c02aa4d8608d485ce95783594389ee87123acaf286923f5242d7f327915d4d7c",
       "samples": 12
     },
     {
       "id": "mm_A_4C_v2_linear-regression-context-extrapolation",
       "familyId": "mathmaster:A.4C:v2-linear-regression-context-extrapolation",
       "courseId": "algebra1",
-      "contentHash": "1af1ed3a98f63a9b99fd3a7439587e507b97d29841d99290f2ed981775bcc3bf",
+      "contentHash": "4891c5b686acef25175b742e0a5653c984bb950e412e9b84011f96a1d0163e15",
       "samples": 12
     },
     {
       "id": "mm_A_4C_v2_linear-regression-error-two-points",
       "familyId": "mathmaster:A.4C:v2-linear-regression-error-two-points",
       "courseId": "algebra1",
-      "contentHash": "800658b8cfc58f6a4f456f6d47ce696c50a1958842373f1fdc8536ef79a1e35d",
+      "contentHash": "dff11b672d790d8483b1e252f49f29f1034cca8e5a7e63b2bfb4c45bf51d41bf",
       "samples": 12
     },
     {
       "id": "mm_A_4C_v2_linear-regression-interpolation",
       "familyId": "mathmaster:A.4C:v2-linear-regression-interpolation",
       "courseId": "algebra1",
-      "contentHash": "f6f86393865329efe87f62e00aad6dd5db6df2f744087930f2f05a4db5b921e5",
+      "contentHash": "6f59b5cc7c68cfd774615aec07345691be4658fb7519c0d100f9bf0db14f655b",
       "samples": 12
     },
     {
       "id": "mm_A_4C_v2_linear-regression-noisy",
       "familyId": "mathmaster:A.4C:v2-linear-regression-noisy",
       "courseId": "algebra1",
-      "contentHash": "f35be3fee5c046c433bfb11d152c88111ff1e08adf5ed209f2495bb10b746d13",
+      "contentHash": "3b4baa36f08390b96eb88c803d039b89bb13b0cd6fbedd0221181ef2eced09e5",
       "samples": 12
     },
     {
       "id": "mm_A_5A_v2_balance-workspace",
       "familyId": "mathmaster:A.5A:v2-balance-workspace",
       "courseId": "algebra1",
-      "contentHash": "879a6cda8e0bcdcf6a2d670d784198815c8e2d667eda7ba5058bce4c8b2ce1d7",
+      "contentHash": "d8e6c0d1a848d671f5cec03697e5099fdcf6bde6797de275a875c4e512d67506",
       "samples": 12
     },
     {
       "id": "mm_A_5A_v2_context-equation",
       "familyId": "mathmaster:A.5A:v2-context-equation",
       "courseId": "algebra1",
-      "contentHash": "cf12a55dfa6f318f3261f7a70bac1e3c335a2d4d909c4c6001527fa845e45740",
+      "contentHash": "5095b3ed4b715ef296e307d19f20f9351c95bda19aadadb872664268f7e4ed95",
       "samples": 12
     },
     {
@@ -2913,14 +2913,14 @@
       "id": "mm_A_5A_v2_reverse-constant",
       "familyId": "mathmaster:A.5A:v2-reverse-constant",
       "courseId": "algebra1",
-      "contentHash": "1e22a915624491bc1d198c11bc03626b7265ccab681953028f6b059e3b8e75b0",
+      "contentHash": "c9f2cd5b8426b803e268371600d11b87708dc0d2ae01473e61b9fc4dd1ea4f5d",
       "samples": 12
     },
     {
       "id": "mm_A_5A_v2_two-step",
       "familyId": "mathmaster:A.5A:v2-two-step",
       "courseId": "algebra1",
-      "contentHash": "c8b60723ea0fa7503920391f3ec1f897fa9c2b506bfa8686f0946120310a74e8",
+      "contentHash": "972dab33ac75f0f144978d659f4374c83f8699ce85296d68121cb1961b41ee55",
       "samples": 12
     },
     {
@@ -2969,28 +2969,28 @@
       "id": "mm_A_5C_v2_context-system",
       "familyId": "mathmaster:A.5C:v2-context-system",
       "courseId": "algebra1",
-      "contentHash": "0b36e431665e7b27a002aa6f927f2647e7888fa5d3f892ad3fe5c0da5a053d4f",
+      "contentHash": "145b2699c1416796c107bd5ab1a61a5e7dade876c42d1eac0bcbf1155f094b8c",
       "samples": 12
     },
     {
       "id": "mm_A_5C_v2_recover-second-intercept",
       "familyId": "mathmaster:A.5C:v2-recover-second-intercept",
       "courseId": "algebra1",
-      "contentHash": "3b4f93ca949c09db0935ccdf52e8b96161d92fa1c5a1349e9d75b20154ab368a",
+      "contentHash": "636b1d6b2176857bf5ebaa88e8d9f12c5952e4cd000b30aadc96020360e1fb7b",
       "samples": 12
     },
     {
       "id": "mm_A_5C_v2_substitution-system",
       "familyId": "mathmaster:A.5C:v2-substitution-system",
       "courseId": "algebra1",
-      "contentHash": "e454351028b5d143819cf01ffec00c7803ace248bf83b13a857bae703dc6e9e5",
+      "contentHash": "04c860bef3b25ed0536253e11e16d1e5301bca1531279ba1fd0484f5be91b0bc",
       "samples": 12
     },
     {
       "id": "mm_A_5C_v2_systems-workspace",
       "familyId": "mathmaster:A.5C:v2-systems-workspace",
       "courseId": "algebra1",
-      "contentHash": "cbfc59ce6a4611d32189ace11aca01d3a6b3f395f0a9f5fde5855449969a37f6",
+      "contentHash": "87d59692ce516ef901ab446b331f73ba1fda8cff16521f2da76f606c5c43b424",
       "samples": 12
     },
     {
@@ -3137,70 +3137,70 @@
       "id": "mm_A_7B_v2_check-factor",
       "familyId": "mathmaster:A.7B:v2-check-factor",
       "courseId": "algebra1",
-      "contentHash": "203eb7c8ea08982931098cd08b3a6bab7b47ca3d4fc35b3979e6c424c207e05d",
+      "contentHash": "e1299b73df43c59ee45927301a255aecf3ca4f06936c5bb96249c695389b266b",
       "samples": 12
     },
     {
       "id": "mm_A_7B_v2_context-roots",
       "familyId": "mathmaster:A.7B:v2-context-roots",
       "courseId": "algebra1",
-      "contentHash": "3c4a6286f1f525e7450dba176a73fc3c3c1b04b42b3ff0791d540dffc14ec2f9",
+      "contentHash": "d9296c3e07573f0b8cc0c4da3aef673dfd34722ae0ceb15478859b79f8a696d8",
       "samples": 12
     },
     {
       "id": "mm_A_7B_v2_factor-from-zeros",
       "familyId": "mathmaster:A.7B:v2-factor-from-zeros",
       "courseId": "algebra1",
-      "contentHash": "ad401a016277dac022c97b927bd13ebbad8330649de1a2bcf487041790e26ac1",
+      "contentHash": "e2b2fdb6741a8d1142792408f423a6987c8027d8d4a5b03abf72087a12757551",
       "samples": 12
     },
     {
       "id": "mm_A_7B_v2_missing-root-from-sum",
       "familyId": "mathmaster:A.7B:v2-missing-root-from-sum",
       "courseId": "algebra1",
-      "contentHash": "35056b9d6ed617d3d84d617a6939be7356c1e4b72b84ba404c0cde98f23999f1",
+      "contentHash": "fe670044ffbca832f3f2db90be511f05dbcb7d39aae93cc14964dd39a6ed0552",
       "samples": 12
     },
     {
       "id": "mm_A_7B_v2_zeros-from-factors",
       "familyId": "mathmaster:A.7B:v2-zeros-from-factors",
       "courseId": "algebra1",
-      "contentHash": "0481942b0eeb0a7791b0b6f2844f0c06b2726fef9886a6472f64ebecf885cd8d",
+      "contentHash": "ab3daea94d602b33c6a30cc60f04fc54d9180f6e74e583d407378c021d2df887",
       "samples": 12
     },
     {
       "id": "mm_A_7C_v2_horizontal-shift",
       "familyId": "mathmaster:A.7C:v2-horizontal-shift",
       "courseId": "algebra1",
-      "contentHash": "1caaeb93ecce3777fc44b249dc5e91030fb17cbf694c3871985d55167f310d69",
+      "contentHash": "2508978389d0d3780b5caea3fd182a3126e986fd37617418c898af097a861d1c",
       "samples": 12
     },
     {
       "id": "mm_A_7C_v2_recover-shift",
       "familyId": "mathmaster:A.7C:v2-recover-shift",
       "courseId": "algebra1",
-      "contentHash": "91ddc36c86a2a6d33026755fa5714afda1726e3fc9f14c2b54d38de5364741e4",
+      "contentHash": "ff6169ba99b6647850c9535859e127e51827b56243a6332b7ef001c1fdd362e4",
       "samples": 12
     },
     {
       "id": "mm_A_7C_v2_reflection",
       "familyId": "mathmaster:A.7C:v2-reflection",
       "courseId": "algebra1",
-      "contentHash": "a254773627aadd76500a4a96f74569bd49712848e48179a87eb0bb712d60d661",
+      "contentHash": "51f96ed53bcb522e3e3b025680fd23bba0fd648ad440a4fd4d48acfbf49604e7",
       "samples": 12
     },
     {
       "id": "mm_A_7C_v2_transform-graph",
       "familyId": "mathmaster:A.7C:v2-transform-graph",
       "courseId": "algebra1",
-      "contentHash": "8cb9c761b0cbdd201506fcf3383f6ce9d2303a257fc9724655328f2dc70aa2f2",
+      "contentHash": "e38ae5ef1b7c53d6dacca31029647f268b757157adca628cc44cbb883ec555ca",
       "samples": 12
     },
     {
       "id": "mm_A_7C_v2_vertical-context",
       "familyId": "mathmaster:A.7C:v2-vertical-context",
       "courseId": "algebra1",
-      "contentHash": "a8a16fbc10dcd4f221dc8cebcee72c5cdf70f0c17c5d3cdec8ec8855688c1727",
+      "contentHash": "16888408bfc4b2904c45da5cb26659f5bed0f6376fb57bc2e1f8ec81cea8c486",
       "samples": 12
     },
     {
@@ -3242,35 +3242,35 @@
       "id": "mm_A_8B_v2_quadratic-regression-context-projectile",
       "familyId": "mathmaster:A.8B:v2-quadratic-regression-context-projectile",
       "courseId": "algebra1",
-      "contentHash": "fb5de23223444b485853ebc49fe268e81ce098e5a0912dd30f9c3b561c8a64df",
+      "contentHash": "8e1da967a25affce8fe999eb3a9beb9c6966b6a68765b05cff9c64d153d3068c",
       "samples": 12
     },
     {
       "id": "mm_A_8B_v2_quadratic-regression-downward",
       "familyId": "mathmaster:A.8B:v2-quadratic-regression-downward",
       "courseId": "algebra1",
-      "contentHash": "e0c0a1c09def9e775d0cecdeebffa1e8a97e58b45c9acf638022dcee5801d89b",
+      "contentHash": "d8ec724890d1f152cb6c9aa42ffa682cba4995ec55a4e0d2b6e260a411cb8f51",
       "samples": 12
     },
     {
       "id": "mm_A_8B_v2_quadratic-regression-error-linear-fit",
       "familyId": "mathmaster:A.8B:v2-quadratic-regression-error-linear-fit",
       "courseId": "algebra1",
-      "contentHash": "0b238622832fbc6794d136e5902b2428bda18416ffa59ee2f7783ee9715b9029",
+      "contentHash": "1f1a312e9eb0f99916ec763f79cfa141bc4b1dc0d4f3c3c71b037c3728efd21f",
       "samples": 12
     },
     {
       "id": "mm_A_8B_v2_quadratic-regression-interpolation",
       "familyId": "mathmaster:A.8B:v2-quadratic-regression-interpolation",
       "courseId": "algebra1",
-      "contentHash": "80a80bc263d3483b820d8e3e36939c4a06707a82612c9d2fb1389c8da5f5a90a",
+      "contentHash": "e2cc007400c7b0c2d4afc69fc9e346d8ee822314b16b03356e2171efb4e46b4c",
       "samples": 12
     },
     {
       "id": "mm_A_8B_v2_quadratic-regression-upward",
       "familyId": "mathmaster:A.8B:v2-quadratic-regression-upward",
       "courseId": "algebra1",
-      "contentHash": "4559b560edf24478c25193754c48b2fbdf44b915c0a938f7811b5f39386ddcc2",
+      "contentHash": "06b0b6dbb9be264fbcfd5a5eed5d747c1fe942a3bf238650a53323ed54f0c3c3",
       "samples": 12
     },
     {
@@ -3312,35 +3312,35 @@
       "id": "mm_A_9B_v2_decay-percent",
       "familyId": "mathmaster:A.9B:v2-decay-percent",
       "courseId": "algebra1",
-      "contentHash": "c79f3547c67e9130e98e0be76d51acd919457b9bf18becf0b0d56630b5597057",
+      "contentHash": "dc4fcb3a11bf79a009c55698f757f967405a6e4baf8ea514bbf759a1cda68dbe",
       "samples": 12
     },
     {
       "id": "mm_A_9B_v2_growth-factor",
       "familyId": "mathmaster:A.9B:v2-growth-factor",
       "courseId": "algebra1",
-      "contentHash": "3ad218df1d5909720f3c6cd5cb5350c02d0d852fa2e1426ad4af4a2cc681a604",
+      "contentHash": "7256d04e6e9a18fed638d9070e2234c68b2bb5c1a037a1ce7a1db7845163f3cd",
       "samples": 12
     },
     {
       "id": "mm_A_9B_v2_growth-rate",
       "familyId": "mathmaster:A.9B:v2-growth-rate",
       "courseId": "algebra1",
-      "contentHash": "5eee19a824945fc5013d786802c40a76f1b04d6d68bec4a0c816093a78fd3b10",
+      "contentHash": "52b3ad62e86c0715cfa8720bec24ba0e5d2606a65cc6d2929085c58417545dfb",
       "samples": 12
     },
     {
       "id": "mm_A_9B_v2_initial-value",
       "familyId": "mathmaster:A.9B:v2-initial-value",
       "courseId": "algebra1",
-      "contentHash": "799a3a51e6c4b7fc46418fddc04d83b9452b522233ef6d6aa4e20c399a523539",
+      "contentHash": "b86853167894f934043ff0ba6fb40a7a4f51fcadea75f6297c4a4975024dc9e9",
       "samples": 12
     },
     {
       "id": "mm_A_9B_v2_recover-start",
       "familyId": "mathmaster:A.9B:v2-recover-start",
       "courseId": "algebra1",
-      "contentHash": "74c2c2739fd4b89f0f94bd557e0a15aba3530eef3d29483e0f9b2ce64e9b706d",
+      "contentHash": "6cf72dae2942d82201ebde7d32854cf4e4617019f5ed9a90b7775f9b51a82424",
       "samples": 12
     },
     {
@@ -3417,35 +3417,35 @@
       "id": "mm_A_9E_v2_exponential-regression-context-decay",
       "familyId": "mathmaster:A.9E:v2-exponential-regression-context-decay",
       "courseId": "algebra1",
-      "contentHash": "1152478027c21eb66f1b0b201d7a7913c7f6f8cab924b3ace8450733497a3de7",
+      "contentHash": "3e923458377cf67418f5a1c321354d85aef9c9922102aad3cbe8da80c9957799",
       "samples": 12
     },
     {
       "id": "mm_A_9E_v2_exponential-regression-decay",
       "familyId": "mathmaster:A.9E:v2-exponential-regression-decay",
       "courseId": "algebra1",
-      "contentHash": "586a35235abc973d5d4aecf41b477382216b5cc34aa7906c1b838d4efe34dced",
+      "contentHash": "086828009c0095ce862bcc5f5a50269d438f344782a6fa7a8e4395aa2b210b9a",
       "samples": 12
     },
     {
       "id": "mm_A_9E_v2_exponential-regression-error-linear",
       "familyId": "mathmaster:A.9E:v2-exponential-regression-error-linear",
       "courseId": "algebra1",
-      "contentHash": "53152dc70bdf659428edae2003e0825627f775957c0e0fce92a5b1466e171313",
+      "contentHash": "0e8ddd58bcb1ed4968ccc5ac33239df6094f00053e656c7f722052299c9cdbba",
       "samples": 12
     },
     {
       "id": "mm_A_9E_v2_exponential-regression-growth",
       "familyId": "mathmaster:A.9E:v2-exponential-regression-growth",
       "courseId": "algebra1",
-      "contentHash": "a52f678aca9b0af567651ab1db310c08cbcfe2822fa7617835414762ce4f6c60",
+      "contentHash": "5f1c9456a4e62f48d43a06ad33991291325937f996fc9d88c7bd70c09609b3e1",
       "samples": 12
     },
     {
       "id": "mm_A_9E_v2_exponential-regression-interpolation",
       "familyId": "mathmaster:A.9E:v2-exponential-regression-interpolation",
       "courseId": "algebra1",
-      "contentHash": "ee3056fc4722e2867906f6ea713a623604d933f2f0f2599c864688fbcfcbf968",
+      "contentHash": "9bb9457c070a30bed93f222547cd6ccac8beb205ecabdb303f2fed61a0321f08",
       "samples": 12
     },
     {
@@ -8182,10 +8182,10 @@
     }
   ],
   "build": {
-    "builtAt": "2026-12-23T01:52:57.456Z",
+    "builtAt": "2026-12-23T07:14:31.996Z",
     "builtBy": "scripts/build-course-path-release-v2.mjs",
-    "gitCommit": "28394773b9e0d8b19cf818500ad14d7f12fc68c0",
+    "gitCommit": "c9d587b81fc66510590c97ce6022f515ee76db74",
     "nodeVersion": "v22.24.0",
-    "certificationMs": 2158
+    "certificationMs": 1392
   }
 }

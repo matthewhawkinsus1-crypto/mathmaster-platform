@@ -1457,7 +1457,7 @@
         {
           "questionId": "srh-p-8",
           "familyId": "mathmaster:sat:A2.4G:ccmr-challenge-parameter-from-valid-root",
-          "familyVersion": 1,
+          "familyVersion": 2,
           "standard": "A2.4G",
           "prompt": "The equation $\\sqrt{x+k}=x-{{b}}$ has $x={{p}}$ as a solution. What is the value of $k$?",
           "studentActions": [
@@ -1562,7 +1562,7 @@
             "Squaring can introduce a candidate that does not satisfy the original radical equation. Check every candidate in the unsquared equation."
           ],
           "supportHints": [
-            "After squaring, substitute each candidate into the original equation and check that the nonradical side is nonnegative where required."
+            "Put the solution in for x on both sides. Then square to find k."
           ],
           "ccmrSource": {
             "source": "auditedBank",
@@ -1571,7 +1571,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A2_4G_challenge_parameter-from-valid-root_v21",
             "familyId": "mathmaster:sat:A2.4G:ccmr-challenge-parameter-from-valid-root",
-            "familyVersion": 1
+            "familyVersion": 2
           },
           "questionFamily": {
             "scope": "assignment"
@@ -1795,7 +1795,7 @@
         {
           "questionId": "srh-p-12",
           "familyId": "mathmaster:sat:A2.6B:ccmr-challenge-nested-linear-cuberoot",
-          "familyVersion": 1,
+          "familyVersion": 2,
           "standard": "A2.6B",
           "prompt": "What is the solution to $\\sqrt[3]{ {{m}}x {{a|signed}} }+{{c}}={{n}}$?",
           "studentActions": [
@@ -1893,7 +1893,7 @@
             "Use the inverse relationship between cubing and taking a cube root, then verify the result in the original equation."
           ],
           "supportHints": [
-            "Isolate the cube-root expression before cubing both sides. Odd roots allow real positive and negative values."
+            "Move the number outside the root first. Then cube both sides."
           ],
           "ccmrSource": {
             "source": "auditedBank",
@@ -1902,7 +1902,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A2_6B_challenge_3_nested-linear-cuberoot_v21",
             "familyId": "mathmaster:sat:A2.6B:ccmr-challenge-nested-linear-cuberoot",
-            "familyVersion": 1
+            "familyVersion": 2
           },
           "questionFamily": {
             "scope": "assignment"

@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5C:v2-systems-workspace",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -33,7 +33,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Graph both lines, starting from each y-intercept. The solution has to be on both."
       ],
       "generator": {
         "parameters": {
@@ -80,7 +80,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5C:v2-substitution-system",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -102,7 +102,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Each equation is already solved for y. Replace y in one equation with the other expression."
       ],
       "generator": {
         "parameters": {
@@ -149,7 +149,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5C:v2-context-system",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -171,7 +171,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Write two equations: one counts the items, and one adds their costs. Then solve them together."
       ],
       "generator": {
         "parameters": {
@@ -486,7 +486,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5C:v2-recover-second-intercept",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -508,7 +508,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "The solution makes every equation in the system true. Put its x and y into this line."
       ],
       "generator": {
         "parameters": {

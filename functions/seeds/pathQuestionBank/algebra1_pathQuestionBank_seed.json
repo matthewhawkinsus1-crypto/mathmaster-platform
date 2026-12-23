@@ -6862,7 +6862,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3B:v2-unit-rate",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -6884,7 +6884,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "“Per minute” means for one minute. Share the parts equally among the minutes."
       ],
       "generator": {
         "parameters": {
@@ -7110,7 +7110,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3B:v2-distance-rate",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -7132,7 +7132,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Speed is the distance covered in one hour. Which number should you divide by?"
       ],
       "generator": {
         "parameters": {
@@ -7354,7 +7354,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3B:v2-recover-change",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -7376,7 +7376,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "The same change happens every hour. How many times does it happen?"
       ],
       "generator": {
         "parameters": {
@@ -8088,7 +8088,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3D:v2-graph-solid-above",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -8131,7 +8131,7 @@
         "Check the boundary points first, then line style, then which side is shaded."
       ],
       "supportHints": [
-        "For $y>mx+b$ or $y\\ge mx+b$, shade above; for $y<mx+b$ or $y\\le mx+b$, shade below."
+        "Plot the y-intercept, then use the slope. Does this symbol include points on the line?"
       ],
       "generator": {
         "parameters": {
@@ -8163,7 +8163,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3D:v2-graph-dashed-below",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -8206,7 +8206,7 @@
         "Check the boundary points first, then line style, then which side is shaded."
       ],
       "supportHints": [
-        "For $y>mx+b$ or $y\\ge mx+b$, shade above; for $y<mx+b$ or $y\\le mx+b$, shade below."
+        "Draw the boundary first. Then test a point beside it: does it make the inequality true?"
       ],
       "generator": {
         "parameters": {
@@ -8238,7 +8238,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3D:v2-graph-solid-below",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -8281,7 +8281,7 @@
         "Check the boundary points first, then line style, then which side is shaded."
       ],
       "supportHints": [
-        "For $y>mx+b$ or $y\\ge mx+b$, shade above; for $y<mx+b$ or $y\\le mx+b$, shade below."
+        "Is a point on the line a solution? Answer that first, then test a point on one side."
       ],
       "generator": {
         "parameters": {
@@ -8386,7 +8386,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3D:v2-graph-dashed-above",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -8429,7 +8429,7 @@
         "Check the boundary points first, then line style, then which side is shaded."
       ],
       "supportHints": [
-        "For $y>mx+b$ or $y\\ge mx+b$, shade above; for $y<mx+b$ or $y\\le mx+b$, shade below."
+        "Can y equal the line's value here? That decides the boundary style before you shade."
       ],
       "generator": {
         "parameters": {
@@ -8606,7 +8606,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3E:v2-vertical-shift",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -8628,7 +8628,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Every point moves up by the same amount. Where does the point on the y-axis land?"
       ],
       "generator": {
         "parameters": {
@@ -8672,7 +8672,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3E:v2-vertical-stretch",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -8694,7 +8694,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Every output is multiplied by the same number. What does that do to the rise?"
       ],
       "generator": {
         "parameters": {
@@ -8797,7 +8797,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3E:v2-context-shift",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -8819,7 +8819,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "The initial value is the output at the start. The revision changes every output, that one included."
       ],
       "generator": {
         "parameters": {
@@ -8860,7 +8860,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3E:v2-reflection-slope",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -8882,7 +8882,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Reflecting across the x-axis changes the sign of every output. What does that do to the rise?"
       ],
       "generator": {
         "parameters": {
@@ -9024,7 +9024,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3E:v2-recover-shift",
-      "familyVersion": 6,
+      "familyVersion": 7,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -9046,7 +9046,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Start at the old intercept. How far, and in which direction, do you move to reach the new one?"
       ],
       "generator": {
         "parameters": {
@@ -9190,7 +9190,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3F:v2-workspace-solve",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -9212,7 +9212,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Plot each line from its y-intercept and slope. Look for the one point on both lines."
       ],
       "generator": {
         "parameters": {
@@ -9259,7 +9259,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3F:v2-substitution",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -9281,7 +9281,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Both expressions equal y, so set them equal to each other. Solve that equation for x first."
       ],
       "generator": {
         "parameters": {
@@ -9328,7 +9328,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3F:v2-context-system",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -9350,7 +9350,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Equal costs means the two expressions have the same value. Write that as one equation."
       ],
       "generator": {
         "parameters": {
@@ -9566,7 +9566,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3F:v2-recover-intercept",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -9588,7 +9588,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "The crossing point is on both lines. Put its x and y into the equation with b."
       ],
       "generator": {
         "parameters": {
@@ -9736,7 +9736,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3G:v2-pricing-estimate",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -9775,7 +9775,7 @@
         "Read both coordinates from the crossing point, not from where either line crosses an axis."
       ],
       "supportHints": [
-        "Trace both lines to their intersection, then project to the x- and y-axes."
+        "Find the point where the two lines cross. Move straight down to read the hours first."
       ],
       "generator": {
         "parameters": {
@@ -9824,7 +9824,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3G:v2-savings-estimate",
-      "familyVersion": 6,
+      "familyVersion": 7,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -9863,7 +9863,7 @@
         "Read both coordinates from the crossing point, not from where either line crosses an axis."
       ],
       "supportHints": [
-        "Trace both lines to their intersection, then project to the x- and y-axes."
+        "The balances are equal where the lines cross. Read the weeks below it and the dollars beside it."
       ],
       "generator": {
         "parameters": {
@@ -10000,7 +10000,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3G:v2-transport-estimate",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -10039,7 +10039,7 @@
         "Read both coordinates from the crossing point, not from where either line crosses an axis."
       ],
       "supportHints": [
-        "Trace both lines to their intersection, then project to the x- and y-axes."
+        "Equal cost means the lines meet. From that point, go down for miles and across for dollars."
       ],
       "generator": {
         "parameters": {
@@ -10088,7 +10088,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3G:v2-error-read-intersection",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -10127,7 +10127,7 @@
         "Read both coordinates from the crossing point, not from where either line crosses an axis."
       ],
       "supportHints": [
-        "Trace both lines to their intersection, then project to the x- and y-axes."
+        "Equal models share one point. Is the student's point on both lines, or only on one?"
       ],
       "generator": {
         "parameters": {
@@ -10176,7 +10176,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3G:v2-graph-then-verify",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -10215,7 +10215,7 @@
         "Read both coordinates from the crossing point, not from where either line crosses an axis."
       ],
       "supportHints": [
-        "Trace both lines to their intersection, then project to the x- and y-axes."
+        "Read the crossing point between the grid lines. Then put your x into both equations to check it."
       ],
       "generator": {
         "parameters": {
@@ -10345,7 +10345,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3H:v2-system-solid-overlap",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -10394,7 +10394,7 @@
         "Do not stop after one inequality; the final region must satisfy both at once."
       ],
       "supportHints": [
-        "Build one boundary and shade first, then repeat for the second inequality and keep only the overlap."
+        "Graph the first inequality completely. Then ask which part of its shading also works in the second."
       ],
       "generator": {
         "parameters": {
@@ -10508,7 +10508,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3H:v2-system-dashed-overlap",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -10557,7 +10557,7 @@
         "Do not stop after one inequality; the final region must satisfy both at once."
       ],
       "supportHints": [
-        "Build one boundary and shade first, then repeat for the second inequality and keep only the overlap."
+        "Check each symbol: does it include its boundary? Then test one point in both inequalities."
       ],
       "generator": {
         "parameters": {
@@ -10713,7 +10713,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3H:v2-system-mixed-boundaries",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -10762,7 +10762,7 @@
         "Do not stop after one inequality; the final region must satisfy both at once."
       ],
       "supportHints": [
-        "Build one boundary and shade first, then repeat for the second inequality and keep only the overlap."
+        "The two symbols are not alike. Decide which boundary points belong before you draw either line."
       ],
       "generator": {
         "parameters": {
@@ -10803,7 +10803,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3H:v2-system-context-feasible-region",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -10852,7 +10852,7 @@
         "Do not stop after one inequality; the final region must satisfy both at once."
       ],
       "supportHints": [
-        "Build one boundary and shade first, then repeat for the second inequality and keep only the overlap."
+        "A plan works only if it meets both limits. Shade for one limit, then keep what the other allows."
       ],
       "generator": {
         "parameters": {
@@ -10893,7 +10893,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3H:v2-system-error-no-overlap",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -10943,7 +10943,7 @@
         "Do not stop after one inequality; the final region must satisfy both at once."
       ],
       "supportHints": [
-        "Build one boundary and shade first, then repeat for the second inequality and keep only the overlap."
+        "The student kept points that work in only one inequality. Which points work in both?"
       ],
       "generator": {
         "parameters": {
@@ -11520,7 +11520,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.4B:v2-confounder-season",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -11545,7 +11545,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Does either one have to cause the other? Ask what else changes in the hot months."
       ],
       "generator": {
         "parameters": {
@@ -11604,7 +11604,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.4B:v2-random-assignment",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -11629,7 +11629,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Who decides which students get tutoring in each design? Look for groups that start out alike."
       ],
       "generator": {
         "parameters": {
@@ -11698,7 +11698,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.4B:v2-observational-limit",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -11723,7 +11723,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Did anyone assign the habit, or did students only report it? What does that leave unproven?"
       ],
       "generator": {
         "parameters": {
@@ -11779,7 +11779,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.4B:v2-headline-error",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -11804,7 +11804,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "The study only watched people. Which word in the headline says more than watching can show?"
       ],
       "generator": {
         "parameters": {
@@ -11957,7 +11957,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.4B:v2-improve-evidence",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -11982,7 +11982,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "The groups should differ in only one way. Which plan lets the researchers control that?"
       ],
       "generator": {
         "parameters": {
@@ -12137,7 +12137,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.4C:v2-linear-regression-clean",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -12185,7 +12185,7 @@
         "Do not predict until you have written both regression coefficients."
       ],
       "supportHints": [
-        "Use all data points in the regression; a line through only two selected points is not the requested fitted model."
+        "Enter every point from the table before you run linear regression. Then use your equation for the prediction."
       ],
       "generator": {
         "parameters": {
@@ -12220,7 +12220,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.4C:v2-linear-regression-noisy",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -12268,7 +12268,7 @@
         "Do not predict until you have written both regression coefficients."
       ],
       "supportHints": [
-        "Use all data points in the regression; a line through only two selected points is not the requested fitted model."
+        "The points do not sit on one line. Enter them all, and let the technology find m and b."
       ],
       "generator": {
         "parameters": {
@@ -12395,7 +12395,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.4C:v2-linear-regression-interpolation",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -12446,7 +12446,7 @@
         "Do not predict until you have written both regression coefficients."
       ],
       "supportHints": [
-        "Use all data points in the regression; a line through only two selected points is not the requested fitted model."
+        "Run linear regression on the whole table first. Then put 2.5 in for x in your equation."
       ],
       "generator": {
         "parameters": {
@@ -12481,7 +12481,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.4C:v2-linear-regression-context-extrapolation",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -12532,7 +12532,7 @@
         "Do not predict until you have written both regression coefficients."
       ],
       "supportHints": [
-        "Use all data points in the regression; a line through only two selected points is not the requested fitted model."
+        "Which column holds the inputs, and which the outcomes? Enter both before you run the regression."
       ],
       "generator": {
         "parameters": {
@@ -12567,7 +12567,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.4C:v2-linear-regression-error-two-points",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -12615,7 +12615,7 @@
         "Do not predict until you have written both regression coefficients."
       ],
       "supportHints": [
-        "Use all data points in the regression; a line through only two selected points is not the requested fitted model."
+        "Two points ignore the rest of the data. Which rows did the student leave out?"
       ],
       "generator": {
         "parameters": {
@@ -12650,7 +12650,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5A:v2-balance-workspace",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -12672,7 +12672,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Get the x terms on one side first. Do the same thing to both sides each time."
       ],
       "generator": {
         "parameters": {
@@ -12719,7 +12719,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5A:v2-two-step",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -12741,7 +12741,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Undo the constant first, then the number multiplying x. Do each step to both sides."
       ],
       "generator": {
         "parameters": {
@@ -12785,7 +12785,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5A:v2-context-equation",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -12807,7 +12807,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Take the fixed fee out of the bill first. What does the rest of the money pay for?"
       ],
       "generator": {
         "parameters": {
@@ -13006,7 +13006,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5A:v2-reverse-constant",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -13028,7 +13028,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "You know x, so put it into the equation. Then b is the only unknown left."
       ],
       "generator": {
         "parameters": {
@@ -13813,7 +13813,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5C:v2-systems-workspace",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -13835,7 +13835,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Graph both lines, starting from each y-intercept. The solution has to be on both."
       ],
       "generator": {
         "parameters": {
@@ -13882,7 +13882,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5C:v2-substitution-system",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -13904,7 +13904,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Each equation is already solved for y. Replace y in one equation with the other expression."
       ],
       "generator": {
         "parameters": {
@@ -13951,7 +13951,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5C:v2-context-system",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -13973,7 +13973,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Write two equations: one counts the items, and one adds their costs. Then solve them together."
       ],
       "generator": {
         "parameters": {
@@ -14288,7 +14288,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5C:v2-recover-second-intercept",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -14310,7 +14310,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "The solution makes every equation in the system true. Put its x and y into this line."
       ],
       "generator": {
         "parameters": {
@@ -17113,7 +17113,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7B:v2-zeros-from-factors",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -17135,7 +17135,7 @@
         "Connect each linear factor to the x-value that makes that factor equal zero."
       ],
       "supportHints": [
-        "A factor x-r produces the zero x=r; the sign inside the factor is opposite the zero's sign."
+        "A product is zero when one factor is zero. Solve for both zeros, then compare them."
       ],
       "generator": {
         "parameters": {
@@ -17168,7 +17168,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7B:v2-factor-from-zeros",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -17190,7 +17190,7 @@
         "Connect each linear factor to the x-value that makes that factor equal zero."
       ],
       "supportHints": [
-        "A factor x-r produces the zero x=r; the sign inside the factor is opposite the zero's sign."
+        "Write one factor for each zero. Which parts of the factors multiply to make the constant?"
       ],
       "generator": {
         "parameters": {
@@ -17293,7 +17293,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7B:v2-context-roots",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -17315,7 +17315,7 @@
         "Connect each linear factor to the x-value that makes that factor equal zero."
       ],
       "supportHints": [
-        "A factor x-r produces the zero x=r; the sign inside the factor is opposite the zero's sign."
+        "The height is 0 when one factor is 0. Which factor gives a time after the start?"
       ],
       "generator": {
         "parameters": {
@@ -17348,7 +17348,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7B:v2-check-factor",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -17370,7 +17370,7 @@
         "Connect each linear factor to the x-value that makes that factor equal zero."
       ],
       "supportHints": [
-        "A factor x-r produces the zero x=r; the sign inside the factor is opposite the zero's sign."
+        "Set the factor equal to zero and solve. Does your x make the factor 0?"
       ],
       "generator": {
         "parameters": {
@@ -17398,7 +17398,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7B:v2-missing-root-from-sum",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -17420,7 +17420,7 @@
         "Connect each linear factor to the x-value that makes that factor equal zero."
       ],
       "supportHints": [
-        "A factor x-r produces the zero x=r; the sign inside the factor is opposite the zero's sign."
+        "The two zeros add to the given sum. What must you add to the known zero to reach it?"
       ],
       "generator": {
         "parameters": {
@@ -17578,7 +17578,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7C:v2-transform-graph",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -17600,7 +17600,7 @@
         "Use vertex form to separate horizontal shift, vertical shift, reflection, and vertical stretch/compression."
       ],
       "supportHints": [
-        "In y=a(x-h)^2+k, (h,k) is the vertex and the sign/magnitude of a controls opening and vertical scale."
+        "Find the x that makes the squared part zero. The vertex is at that x."
       ],
       "generator": {
         "parameters": {
@@ -17669,7 +17669,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7C:v2-horizontal-shift",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -17691,7 +17691,7 @@
         "Use vertex form to separate horizontal shift, vertical shift, reflection, and vertical stretch/compression."
       ],
       "supportHints": [
-        "In y=a(x-h)^2+k, (h,k) is the vertex and the sign/magnitude of a controls opening and vertical scale."
+        "The parent has its vertex where x is 0. Which x makes this squared part 0?"
       ],
       "generator": {
         "parameters": {
@@ -17790,7 +17790,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7C:v2-vertical-context",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -17812,7 +17812,7 @@
         "Use vertex form to separate horizontal shift, vertical shift, reflection, and vertical stretch/compression."
       ],
       "supportHints": [
-        "In y=a(x-h)^2+k, (h,k) is the vertex and the sign/magnitude of a controls opening and vertical scale."
+        "Every point on the graph moves by the same amount. The vertex is one of those points."
       ],
       "generator": {
         "parameters": {
@@ -17840,7 +17840,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7C:v2-reflection",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -17862,7 +17862,7 @@
         "Use vertex form to separate horizontal shift, vertical shift, reflection, and vertical stretch/compression."
       ],
       "supportHints": [
-        "In y=a(x-h)^2+k, (h,k) is the vertex and the sign/magnitude of a controls opening and vertical scale."
+        "A reflection across the x-axis changes the sign of every output. Apply that to the whole right side."
       ],
       "generator": {
         "parameters": {
@@ -18006,7 +18006,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7C:v2-recover-shift",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -18028,7 +18028,7 @@
         "Use vertex form to separate horizontal shift, vertical shift, reflection, and vertical stretch/compression."
       ],
       "supportHints": [
-        "In y=a(x-h)^2+k, (h,k) is the vertex and the sign/magnitude of a controls opening and vertical scale."
+        "Where is the parent's vertex? Compare only how high the two vertices are."
       ],
       "generator": {
         "parameters": {
@@ -18722,7 +18722,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.8B:v2-quadratic-regression-upward",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -18770,7 +18770,7 @@
         "Record $a$, $b$, and $c$ from the regression before making the prediction."
       ],
       "supportHints": [
-        "Choose quadratic regression rather than fitting a line or reading one supplied equation."
+        "Predict from your equation, not from the table. Run quadratic regression first, and copy a, b and c."
       ],
       "generator": {
         "parameters": {
@@ -18890,7 +18890,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.8B:v2-quadratic-regression-downward",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -18938,7 +18938,7 @@
         "Record $a$, $b$, and $c$ from the regression before making the prediction."
       ],
       "supportHints": [
-        "Choose quadratic regression rather than fitting a line or reading one supplied equation."
+        "Run quadratic regression on every point. Since the curve opens down, what sign should a have?"
       ],
       "generator": {
         "parameters": {
@@ -19088,7 +19088,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.8B:v2-quadratic-regression-interpolation",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -19139,7 +19139,7 @@
         "Record $a$, $b$, and $c$ from the regression before making the prediction."
       ],
       "supportHints": [
-        "Choose quadratic regression rather than fitting a line or reading one supplied equation."
+        "Enter the whole table and choose quadratic regression. Then put 1.5 in for every x in your equation."
       ],
       "generator": {
         "parameters": {
@@ -19180,7 +19180,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.8B:v2-quadratic-regression-context-projectile",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -19231,7 +19231,7 @@
         "Record $a$, $b$, and $c$ from the regression before making the prediction."
       ],
       "supportHints": [
-        "Choose quadratic regression rather than fitting a line or reading one supplied equation."
+        "No formula is given, so build one from the table. Which regression type gives an x² term?"
       ],
       "generator": {
         "parameters": {
@@ -19273,7 +19273,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.8B:v2-quadratic-regression-error-linear-fit",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -19321,7 +19321,7 @@
         "Record $a$, $b$, and $c$ from the regression before making the prediction."
       ],
       "supportHints": [
-        "Choose quadratic regression rather than fitting a line or reading one supplied equation."
+        "Look at how the y-values change from row to row. A line would change by equal steps."
       ],
       "generator": {
         "parameters": {
@@ -20141,7 +20141,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9B:v2-growth-rate",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -20163,7 +20163,7 @@
         "Separate the initial value from the multiplicative factor, then convert between growth/decay factor and percent change."
       ],
       "supportHints": [
-        "In a(b)^x, a is the initial value and b is the multiplicative factor; growth percent is 100(b-1) and decay percent is 100(1-b)."
+        "Look inside the parentheses. What is added to the 1 each period, written as a percent?"
       ],
       "generator": {
         "parameters": {
@@ -20196,7 +20196,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9B:v2-initial-value",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -20218,7 +20218,7 @@
         "Separate the initial value from the multiplicative factor, then convert between growth/decay factor and percent change."
       ],
       "supportHints": [
-        "In a(b)^x, a is the initial value and b is the multiplicative factor; growth percent is 100(b-1) and decay percent is 100(1-b)."
+        "Put 0 in for x. What is any positive number raised to the power 0?"
       ],
       "generator": {
         "parameters": {
@@ -20251,7 +20251,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9B:v2-decay-percent",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -20273,7 +20273,7 @@
         "Separate the initial value from the multiplicative factor, then convert between growth/decay factor and percent change."
       ],
       "supportHints": [
-        "In a(b)^x, a is the initial value and b is the multiplicative factor; growth percent is 100(b-1) and decay percent is 100(1-b)."
+        "The 1 stands for the whole value. What is taken away from it each period?"
       ],
       "generator": {
         "parameters": {
@@ -20306,7 +20306,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9B:v2-growth-factor",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -20328,7 +20328,7 @@
         "Separate the initial value from the multiplicative factor, then convert between growth/decay factor and percent change."
       ],
       "supportHints": [
-        "In a(b)^x, a is the initial value and b is the multiplicative factor; growth percent is 100(b-1) and decay percent is 100(1-b)."
+        "A factor is what you multiply by. Does multiplying by it need a percent sign?"
       ],
       "generator": {
         "parameters": {
@@ -20379,7 +20379,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9B:v2-recover-start",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -20401,7 +20401,7 @@
         "Separate the initial value from the multiplicative factor, then convert between growth/decay factor and percent change."
       ],
       "supportHints": [
-        "In a(b)^x, a is the initial value and b is the multiplicative factor; growth percent is 100(b-1) and decay percent is 100(1-b)."
+        "Put 0 in for x in the model. What does the power become?"
       ],
       "generator": {
         "parameters": {
@@ -21932,7 +21932,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9E:v2-exponential-regression-growth",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -21980,7 +21980,7 @@
         "Write both $a$ and the base $b$ from the regression output before predicting."
       ],
       "supportHints": [
-        "Do not replace a decay base with a negative number; exponential decay uses $0<b<1$."
+        "Choose exponential regression and enter every row of the table. Then use your a and b to predict."
       ],
       "generator": {
         "parameters": {
@@ -22195,7 +22195,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9E:v2-exponential-regression-decay",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -22243,7 +22243,7 @@
         "Write both $a$ and the base $b$ from the regression output before predicting."
       ],
       "supportHints": [
-        "Do not replace a decay base with a negative number; exponential decay uses $0<b<1$."
+        "The outputs shrink, so which two numbers must b be between? Check the regression's b against that."
       ],
       "generator": {
         "parameters": {
@@ -22281,7 +22281,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9E:v2-exponential-regression-interpolation",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -22332,7 +22332,7 @@
         "Write both $a$ and the base $b$ from the regression output before predicting."
       ],
       "supportHints": [
-        "Do not replace a decay base with a negative number; exponential decay uses $0<b<1$."
+        "Run exponential regression on the whole table first. Then put 2.5 in for x in your equation."
       ],
       "generator": {
         "parameters": {
@@ -22368,7 +22368,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9E:v2-exponential-regression-context-decay",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -22419,7 +22419,7 @@
         "Write both $a$ and the base $b$ from the regression output before predicting."
       ],
       "supportHints": [
-        "Do not replace a decay base with a negative number; exponential decay uses $0<b<1$."
+        "Enter every row, then run exponential regression. Does your b make the quantity shrink as x grows?"
       ],
       "generator": {
         "parameters": {
@@ -22456,7 +22456,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9E:v2-exponential-regression-error-linear",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -22504,7 +22504,7 @@
         "Write both $a$ and the base $b$ from the regression output before predicting."
       ],
       "supportHints": [
-        "Do not replace a decay base with a negative number; exponential decay uses $0<b<1$."
+        "Divide each output by the one before it. Is this a repeated sum or a repeated product?"
       ],
       "generator": {
         "parameters": {
@@ -28207,7 +28207,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12B:v2-evaluate-linear",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -28229,7 +28229,7 @@
         "Treat everything inside the function's parentheses as the input and substitute it everywhere the variable appears."
       ],
       "supportHints": [
-        "Function notation is substitution: first identify the complete input, then evaluate the rule at that input."
+        "Replace x with the number in the parentheses. Multiply before you add or subtract."
       ],
       "generator": {
         "parameters": {
@@ -28273,7 +28273,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12B:v2-evaluate-quadratic",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -28295,7 +28295,7 @@
         "Treat everything inside the function's parentheses as the input and substitute it everywhere the variable appears."
       ],
       "supportHints": [
-        "Function notation is substitution: first identify the complete input, then evaluate the rule at that input."
+        "Replace every x with the input. Square it before you multiply by the number in front."
       ],
       "generator": {
         "parameters": {
@@ -28344,7 +28344,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12B:v2-fare-context",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -28366,7 +28366,7 @@
         "Treat everything inside the function's parentheses as the input and substitute it everywhere the variable appears."
       ],
       "supportHints": [
-        "Function notation is substitution: first identify the complete input, then evaluate the rule at that input."
+        "The number in the parentheses is the miles. Put it in for m in the rule."
       ],
       "generator": {
         "parameters": {
@@ -28407,7 +28407,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12B:v2-composition-input-shift",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -28429,7 +28429,7 @@
         "Treat everything inside the function's parentheses as the input and substitute it everywhere the variable appears."
       ],
       "supportHints": [
-        "Function notation is substitution: first identify the complete input, then evaluate the rule at that input."
+        "The whole expression in the parentheses is the input. Find its value before you use the rule."
       ],
       "generator": {
         "parameters": {
@@ -28479,7 +28479,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12B:v2-evaluate-negative-input",
-      "familyVersion": 7,
+      "familyVersion": 8,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -28501,7 +28501,7 @@
         "Treat everything inside the function's parentheses as the input and substitute it everywhere the variable appears."
       ],
       "supportHints": [
-        "Function notation is substitution: first identify the complete input, then evaluate the rule at that input."
+        "Put the negative input in parentheses when you replace x. Then watch the sign when you multiply."
       ],
       "generator": {
         "parameters": {
@@ -30137,7 +30137,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12E:v2-solve-linear-literal",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -30159,7 +30159,7 @@
         "Isolate the requested variable symbolically while treating every other letter as a known quantity."
       ],
       "supportHints": [
-        "If the target variable appears in more than one term, factor it first; divide by the entire coefficient or factor multiplying it."
+        "Treat P and w like numbers. First move the term that has no l."
       ],
       "generator": {
         "parameters": {
@@ -30190,7 +30190,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12E:v2-solve-product-literal",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -30212,7 +30212,7 @@
         "Isolate the requested variable symbolically while treating every other letter as a known quantity."
       ],
       "supportHints": [
-        "If the target variable appears in more than one term, factor it first; divide by the entire coefficient or factor multiplying it."
+        "Everything next to t is multiplying it. Divide both sides by all of it at once."
       ],
       "generator": {
         "parameters": {
@@ -30243,7 +30243,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12E:v2-temperature-style",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -30265,7 +30265,7 @@
         "Isolate the requested variable symbolically while treating every other letter as a known quantity."
       ],
       "supportHints": [
-        "If the target variable appears in more than one term, factor it first; divide by the entire coefficient or factor multiplying it."
+        "What was done to F last? Undo that first, on both sides."
       ],
       "generator": {
         "parameters": {
@@ -30370,7 +30370,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12E:v2-solve-area-height",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -30392,7 +30392,7 @@
         "Isolate the requested variable symbolically while treating every other letter as a known quantity."
       ],
       "supportHints": [
-        "If the target variable appears in more than one term, factor it first; divide by the entire coefficient or factor multiplying it."
+        "Name everything that multiplies h. The student undid only part of it."
       ],
       "generator": {
         "parameters": {
@@ -30434,7 +30434,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12E:v2-factor-target-variable",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -30456,7 +30456,7 @@
         "Isolate the requested variable symbolically while treating every other letter as a known quantity."
       ],
       "supportHints": [
-        "If the target variable appears in more than one term, factor it first; divide by the entire coefficient or factor multiplying it."
+        "Both terms count X's, so combine them first. How many X's are there in all?"
       ],
       "generator": {
         "parameters": {

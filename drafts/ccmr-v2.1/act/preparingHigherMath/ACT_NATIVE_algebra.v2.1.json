@@ -14,7 +14,7 @@
       "alignments": [{"framework": "act", "domainId": "preparingHigherMath", "role": "primary", "evidenceMode": "direct"}],
       "assessmentContext": {"framework": "act", "examStyle": true, "domainId": "preparingHigherMath", "nativeSkillId": "algebra", "actSubcategory": "algebra", "modeling": false},
       "familyId": "mathmaster:act:native:algebra:linear-distribution",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -32,7 +32,7 @@
       "choices": [{"id": "act-correct", "label": "${{answer}}$"}, {"id": "act-d1", "label": "${{d1}}$"}, {"id": "act-d2", "label": "${{d2}}$"}, {"id": "act-d3", "label": "${{d3}}$"}],
       "responseFields": [{"id": "answer", "label": "Choose the correct answer", "inputProfile": "choice", "expected": "act-correct"}],
       "attemptFeedback": ["Use the algebraic relationships in the question to determine the requested value."],
-      "supportHints": ["Track equivalent operations and any restrictions introduced by roots, denominators, or systems."],
+      "supportHints": ["What happens to the parentheses if you divide both sides by the number in front?"],
       "solutionReview": {"headline": "Divide by {{a}}, then add {{b}}: $x={{answer}}$.", "reasoning": ["Divide both sides by {{a}}: $x-{{b}}=\\frac{ {{c}} }{ {{a}} }={{k}}$.", "Add {{b}}: $x={{k}}+{{b}}={{answer}}$."], "commonError": "Stopping at $x-{{b}}={{k}}$ and giving {{k}} as $x$.", "answerSummary": "$x={{answer}}$"}
     },
     {
@@ -42,7 +42,7 @@
       "alignments": [{"framework": "act", "domainId": "preparingHigherMath", "role": "primary", "evidenceMode": "direct"}],
       "assessmentContext": {"framework": "act", "examStyle": true, "domainId": "preparingHigherMath", "nativeSkillId": "algebra", "actSubcategory": "algebra", "modeling": false},
       "familyId": "mathmaster:act:native:algebra:quadratic-larger-root",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -60,7 +60,7 @@
       "choices": [{"id": "act-correct", "label": "${{answer}}$"}, {"id": "act-d1", "label": "${{d1}}$"}, {"id": "act-d2", "label": "${{d2}}$"}, {"id": "act-d3", "label": "${{d3}}$"}],
       "responseFields": [{"id": "answer", "label": "Choose the correct answer", "inputProfile": "choice", "expected": "act-correct"}],
       "attemptFeedback": ["Use the algebraic relationships in the question to determine the requested value."],
-      "supportHints": ["Track equivalent operations and any restrictions introduced by roots, denominators, or systems."],
+      "supportHints": ["Find two numbers that multiply to the last number. They must also add to the number with x."],
       "solutionReview": {"headline": "Find two numbers with sum {{S}} and product {{P}}: the greater is {{answer}}.", "reasoning": ["If $x^2-{{S}}x+{{P}}=(x-m)(x-n)$, then $m+n={{S}}$ and $mn={{P}}$.", "${{p}}+{{q}}={{S}}$ and ${{p}}\\cdot {{q}}={{P}}$, so $x^2-{{S}}x+{{P}}=(x-{{p}})(x-{{q}})$.", "The solutions are {{p}} and {{q}}; the greater is {{answer}}."], "commonError": "Giving the sum {{S}} or the product {{P}} instead of a solution.", "answerSummary": "${{answer}}$"}
     },
     {
@@ -70,7 +70,7 @@
       "alignments": [{"framework": "act", "domainId": "preparingHigherMath", "role": "primary", "evidenceMode": "direct"}],
       "assessmentContext": {"framework": "act", "examStyle": true, "domainId": "preparingHigherMath", "nativeSkillId": "algebra", "actSubcategory": "algebra", "modeling": false},
       "familyId": "mathmaster:act:native:algebra:radical-equation",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -88,7 +88,7 @@
       "choices": [{"id": "act-correct", "label": "${{answer}}$"}, {"id": "act-d1", "label": "${{d1}}$"}, {"id": "act-d2", "label": "${{d2}}$"}, {"id": "act-d3", "label": "${{d3}}$"}],
       "responseFields": [{"id": "answer", "label": "Choose the correct answer", "inputProfile": "choice", "expected": "act-correct"}],
       "attemptFeedback": ["Use the algebraic relationships in the question to determine the requested value."],
-      "supportHints": ["Track equivalent operations and any restrictions introduced by roots, denominators, or systems."],
+      "supportHints": ["Square both sides to undo the square root. Then solve what is left."],
       "solutionReview": {"headline": "Square both sides, then subtract {{a}}: $x={{answer}}$.", "reasoning": ["Square both sides: $x+{{a}}={{b}}^2={{b2}}$.", "Subtract {{a}}: $x={{b2}}-{{a}}={{answer}}$.", "Check: $\\sqrt{ {{answer}}+{{a}} }=\\sqrt{ {{b2}} }={{b}}$."], "commonError": "Subtracting {{a}} from {{b}} without squaring first.", "answerSummary": "$x={{answer}}$"}
     },
     {
@@ -98,7 +98,7 @@
       "alignments": [{"framework": "act", "domainId": "preparingHigherMath", "role": "primary", "evidenceMode": "direct"}],
       "assessmentContext": {"framework": "act", "examStyle": true, "domainId": "preparingHigherMath", "nativeSkillId": "algebra", "actSubcategory": "algebra", "modeling": false},
       "familyId": "mathmaster:act:native:algebra:exponential-same-base",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -116,7 +116,7 @@
       "choices": [{"id": "act-correct", "label": "${{answer}}$"}, {"id": "act-d1", "label": "${{d1}}$"}, {"id": "act-d2", "label": "${{d2}}$"}, {"id": "act-d3", "label": "${{d3}}$"}],
       "responseFields": [{"id": "answer", "label": "Choose the correct answer", "inputProfile": "choice", "expected": "act-correct"}],
       "attemptFeedback": ["Use the algebraic relationships in the question to determine the requested value."],
-      "supportHints": ["Track equivalent operations and any restrictions introduced by roots, denominators, or systems."],
+      "supportHints": ["The bases match. What must be true about the exponents?"],
       "solutionReview": {"headline": "Same base, so the exponents are equal: $x={{answer}}$.", "reasoning": ["Both sides are powers of 2, so the exponents must match: $x{{a|term}}={{b}}$.", "$x={{b}}-{{a}}={{answer}}$."], "commonError": "Giving the exponent {{b}} itself as $x$, forgetting the $+{{a}}$.", "answerSummary": "$x={{answer}}$"}
     },
     {
@@ -126,7 +126,7 @@
       "alignments": [{"framework": "act", "domainId": "preparingHigherMath", "role": "primary", "evidenceMode": "direct"}],
       "assessmentContext": {"framework": "act", "examStyle": true, "domainId": "preparingHigherMath", "nativeSkillId": "algebra", "actSubcategory": "algebra", "modeling": false},
       "familyId": "mathmaster:act:native:algebra:two-equation-system",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -144,7 +144,7 @@
       "choices": [{"id": "act-correct", "label": "${{answer}}$"}, {"id": "act-d1", "label": "${{d1}}$"}, {"id": "act-d2", "label": "${{d2}}$"}, {"id": "act-d3", "label": "${{d3}}$"}],
       "responseFields": [{"id": "answer", "label": "Choose the correct answer", "inputProfile": "choice", "expected": "act-correct"}],
       "attemptFeedback": ["Use the algebraic relationships in the question to determine the requested value."],
-      "supportHints": ["Track equivalent operations and any restrictions introduced by roots, denominators, or systems."],
+      "supportHints": ["One equation has +y and the other has \u2212y. What happens when you add the equations?"],
       "solutionReview": {"headline": "Add the equations to eliminate $y$: $x={{answer}}$.", "reasoning": ["Adding $x+y={{S}}$ and $2x-y={{D}}$ cancels $y$: $3x={{S}}+{{D}}={{SD}}$.", "$x=\\frac{ {{SD}} }{3}={{answer}}$.", "Check: $y={{S}}-{{answer}}={{y}}$, and $2\\cdot {{answer}}-{{y}}={{D}}$."], "commonError": "Giving $y$ instead of $x$.", "answerSummary": "$x={{answer}}$"}
     },
     {
@@ -154,7 +154,7 @@
       "alignments": [{"framework": "act", "domainId": "preparingHigherMath", "role": "primary", "evidenceMode": "direct"}],
       "assessmentContext": {"framework": "act", "examStyle": true, "domainId": "preparingHigherMath", "nativeSkillId": "algebra", "actSubcategory": "algebra", "modeling": false},
       "familyId": "mathmaster:act:native:algebra:challenge-rational-equation",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -172,7 +172,7 @@
       "choices": [{"id": "act-correct", "label": "${{answer}}$"}, {"id": "act-d1", "label": "${{d1}}$"}, {"id": "act-d2", "label": "${{d2}}$"}, {"id": "act-d3", "label": "${{d3}}$"}],
       "responseFields": [{"id": "answer", "label": "Choose the correct answer", "inputProfile": "choice", "expected": "act-correct"}],
       "attemptFeedback": ["Use the algebraic relationships in the question to determine the requested value."],
-      "supportHints": ["Track equivalent operations and any restrictions introduced by roots, denominators, or systems."],
+      "supportHints": ["Two fractions with the same top are equal. What must be true about their bottoms?"],
       "solutionReview": {"headline": "Equal fractions with numerator 1 have equal denominators: $x={{answer}}$.", "reasoning": ["Both fractions have numerator 1, so the denominators are equal: $x-{{a}}={{b}}$.", "$x={{b}}+{{a}}={{answer}}$, and $x\\ne {{a}}$, so the fraction is defined."], "commonError": "Subtracting {{b}} instead of adding it.", "answerSummary": "$x={{answer}}$"}
     },
     {
@@ -182,7 +182,7 @@
       "alignments": [{"framework": "act", "domainId": "preparingHigherMath", "role": "primary", "evidenceMode": "direct"}],
       "assessmentContext": {"framework": "act", "examStyle": true, "domainId": "preparingHigherMath", "nativeSkillId": "algebra", "actSubcategory": "algebra", "modeling": false},
       "familyId": "mathmaster:act:native:algebra:challenge-polynomial-parameter",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -200,7 +200,7 @@
       "choices": [{"id": "act-correct", "label": "${{answer}}$"}, {"id": "act-d1", "label": "${{d1}}$"}, {"id": "act-d2", "label": "${{d2}}$"}, {"id": "act-d3", "label": "${{d3}}$"}],
       "responseFields": [{"id": "answer", "label": "Choose the correct answer", "inputProfile": "choice", "expected": "act-correct"}],
       "attemptFeedback": ["Use the algebraic relationships in the question to determine the requested value."],
-      "supportHints": ["Track equivalent operations and any restrictions introduced by roots, denominators, or systems."],
+      "supportHints": ["Multiply the two factors and find the x terms. Then match them with \u2212kx."],
       "solutionReview": {"headline": "Expand: the middle coefficient is the sum of {{p}} and {{q}}, so $k={{answer}}$.", "reasoning": ["$(x-{{p}})(x-{{q}})=x^2-{{p}}x-{{q}}x+{{product}}$.", "Combine the middle terms: $-({{p}}+{{q}})x$, and ${{p}}+{{q}}={{answer}}$.", "Matching $x^2-kx+{{product}}$ gives $k={{answer}}$."], "commonError": "Taking the constant term {{product}} as $k$.", "answerSummary": "$k={{answer}}$"}
     },
     {
@@ -210,7 +210,7 @@
       "alignments": [{"framework": "act", "domainId": "preparingHigherMath", "role": "primary", "evidenceMode": "direct"}],
       "assessmentContext": {"framework": "act", "examStyle": true, "domainId": "preparingHigherMath", "nativeSkillId": "algebra", "actSubcategory": "algebra", "modeling": true},
       "familyId": "mathmaster:act:native:algebra:challenge-service-plan-intersection",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -228,7 +228,7 @@
       "choices": [{"id": "act-correct", "label": "${{answer}}$"}, {"id": "act-d1", "label": "${{d1}}$"}, {"id": "act-d2", "label": "${{d2}}$"}, {"id": "act-d3", "label": "${{d3}}$"}],
       "responseFields": [{"id": "answer", "label": "Choose the correct answer", "inputProfile": "choice", "expected": "act-correct"}],
       "attemptFeedback": ["Use the algebraic relationships in the question to determine the requested value."],
-      "supportHints": ["Track equivalent operations and any restrictions introduced by roots, denominators, or systems."],
+      "supportHints": ["Write each plan's cost for h hours. Then set the two costs equal."],
       "solutionReview": {"headline": "Set the two totals equal and solve: {{answer}} hours.", "reasoning": ["With $h$ hours: ${{f1}}+{{r1}}h={{f2}}+{{r2}}h$.", "Collect terms: $({{r1}}-{{r2}})h={{f2}}-{{f1}}$, so $2h={{df}}$.", "$h=\\frac{ {{df}} }{2}={{answer}}$ hours.", "Check: ${{f1}}+{{r1}}\\cdot {{answer}}={{tot}}$ and ${{f2}}+{{r2}}\\cdot {{answer}}={{tot}}$."], "commonError": "Dividing the fee difference by one of the hourly rates instead of by the difference of the rates.", "answerSummary": "${{answer}}$ hours"}
     }
   ]

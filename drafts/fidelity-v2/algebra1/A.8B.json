@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.8B:v2-quadratic-regression-upward",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -59,7 +59,7 @@
         "Record $a$, $b$, and $c$ from the regression before making the prediction."
       ],
       "supportHints": [
-        "Choose quadratic regression rather than fitting a line or reading one supplied equation."
+        "Predict from your equation, not from the table. Run quadratic regression first, and copy a, b and c."
       ],
       "generator": {
         "parameters": {
@@ -179,7 +179,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.8B:v2-quadratic-regression-downward",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -227,7 +227,7 @@
         "Record $a$, $b$, and $c$ from the regression before making the prediction."
       ],
       "supportHints": [
-        "Choose quadratic regression rather than fitting a line or reading one supplied equation."
+        "Run quadratic regression on every point. Since the curve opens down, what sign should a have?"
       ],
       "generator": {
         "parameters": {
@@ -377,7 +377,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.8B:v2-quadratic-regression-interpolation",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -428,7 +428,7 @@
         "Record $a$, $b$, and $c$ from the regression before making the prediction."
       ],
       "supportHints": [
-        "Choose quadratic regression rather than fitting a line or reading one supplied equation."
+        "Enter the whole table and choose quadratic regression. Then put 1.5 in for every x in your equation."
       ],
       "generator": {
         "parameters": {
@@ -469,7 +469,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.8B:v2-quadratic-regression-context-projectile",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -520,7 +520,7 @@
         "Record $a$, $b$, and $c$ from the regression before making the prediction."
       ],
       "supportHints": [
-        "Choose quadratic regression rather than fitting a line or reading one supplied equation."
+        "No formula is given, so build one from the table. Which regression type gives an x² term?"
       ],
       "generator": {
         "parameters": {
@@ -562,7 +562,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.8B:v2-quadratic-regression-error-linear-fit",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -610,7 +610,7 @@
         "Record $a$, $b$, and $c$ from the regression before making the prediction."
       ],
       "supportHints": [
-        "Choose quadratic regression rather than fitting a line or reading one supplied equation."
+        "Look at how the y-values change from row to row. A line would change by equal steps."
       ],
       "generator": {
         "parameters": {

@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6F:v2-negative-outside-and-interval",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -97,7 +97,10 @@
           "Solving those bounds gives the closed interval $[{{left}},{{right}}]$."
         ],
         "answerSummary": "$[{{left}},{{right}}]$."
-      }
+      },
+      "supportHints": [
+        "Move the constant, then divide by the negative number. What must the inequality sign do then?"
+      ]
     },
     {
       "id": "mm_A2_6F_v2_strict-or-two-rays",
@@ -107,7 +110,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6F:v2-strict-or-two-rays",
-      "familyVersion": 7,
+      "familyVersion": 8,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -360,7 +363,10 @@
           "Because the inequality is strict, both interval endpoints are open."
         ],
         "answerSummary": "$(-\\infty,{{left}})\\cup({{right}},\\infty)$."
-      }
+      },
+      "supportHints": [
+        "Get the bars alone first. Is the inside farther from zero than the bound, or closer?"
+      ]
     },
     {
       "id": "mm_A2_6F_v2_negative-bound-contrast",
@@ -370,7 +376,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6F:v2-negative-bound-contrast",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -465,7 +471,10 @@
           "An absolute value is always greater than any strictly negative number, so the '> negative' inequality is true for every real x."
         ],
         "answerSummary": "First inequality: no real solutions. Second inequality: $(-\\infty,\\infty)$."
-      }
+      },
+      "supportHints": [
+        "Every absolute value is zero or more. Compare that with the negative number in each row."
+      ]
     },
     {
       "id": "mm_A2_6F_v2_context-linear-tolerance",
@@ -475,7 +484,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6F:v2-context-linear-tolerance",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -559,7 +568,10 @@
           "The resulting compound inequality keeps t between {{early}} and {{late}}, inclusive."
         ],
         "answerSummary": "Acceptable interval $[{{early}},{{late}}]$."
-      }
+      },
+      "supportHints": [
+        "“Within” means the distance from the target is at most the tolerance. Subtract the target from R(t) first."
+      ]
     },
     {
       "id": "mm_A2_6F_v2_and-or-error-repair",
@@ -569,7 +581,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6F:v2-and-or-error-repair",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -734,7 +746,10 @@
           "The corrected union is $(-\\infty,{{left}})\\cup({{right}},\\infty)$."
         ],
         "answerSummary": "$x<{{left}}$ or $x>{{right}}$."
-      }
+      },
+      "supportHints": [
+        "Test a point between the two boundaries in the inequality. Does it work?"
+      ]
     }
   ]
 }

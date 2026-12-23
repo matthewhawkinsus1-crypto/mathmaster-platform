@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.4B:v2-confounder-season",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -36,7 +36,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Does either one have to cause the other? Ask what else changes in the hot months."
       ],
       "generator": {
         "parameters": {
@@ -95,7 +95,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.4B:v2-random-assignment",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -120,7 +120,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Who decides which students get tutoring in each design? Look for groups that start out alike."
       ],
       "generator": {
         "parameters": {
@@ -189,7 +189,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.4B:v2-observational-limit",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -214,7 +214,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Did anyone assign the habit, or did students only report it? What does that leave unproven?"
       ],
       "generator": {
         "parameters": {
@@ -270,7 +270,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.4B:v2-headline-error",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -295,7 +295,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "The study only watched people. Which word in the headline says more than watching can show?"
       ],
       "generator": {
         "parameters": {
@@ -448,7 +448,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.4B:v2-improve-evidence",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -473,7 +473,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "The groups should differ in only one way. Which plan lets the researchers control that?"
       ],
       "generator": {
         "parameters": {

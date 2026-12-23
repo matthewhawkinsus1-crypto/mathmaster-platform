@@ -1624,7 +1624,7 @@
         {
           "questionId": "reh-p-8",
           "familyId": "mathmaster:sat:A2.7G:ccmr-challenge-radical-exponent-parameter",
-          "familyVersion": 2,
+          "familyVersion": 3,
           "standard": "A2.7G",
           "prompt": "For $x>0$, $\\sqrt{x^n}=x{{k|pow}}\\sqrt{x{{m|pow}}}$, where $n$ is a positive integer. What is the value of $n$?",
           "studentActions": [
@@ -1732,7 +1732,7 @@
             "Use the algebraic structure of the expression and preserve equivalence."
           ],
           "supportHints": [
-            "Combine like terms, distribute, factor, or simplify the radical structure as appropriate."
+            "Put the outside x back under the root. What happens to its exponent when you square it?"
           ],
           "ccmrSource": {
             "source": "auditedBank",
@@ -1741,7 +1741,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A2_7G_challenge_3_radical-exponent-parameter_v21",
             "familyId": "mathmaster:sat:A2.7G:ccmr-challenge-radical-exponent-parameter",
-            "familyVersion": 2
+            "familyVersion": 3
           },
           "questionFamily": {
             "scope": "assignment"
