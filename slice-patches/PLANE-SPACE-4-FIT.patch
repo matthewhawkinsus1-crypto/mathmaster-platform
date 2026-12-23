@@ -1,4 +1,4 @@
-From 7b8000696ee2530ab313d772162a034e1806a81a Mon Sep 17 00:00:00 2001
+From c675d7f3fe4c739c9372a199c80fed221018c6d8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 20:15:16 +0000
 Subject: [PATCH 1/4] PLANE-SPACE-4-FIT: fits 1366x768 with the app's bars;
@@ -19,27 +19,34 @@ Still behind PLANE_SPACE, which ships off.
 
 https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
 ---
- src/tools/planeSpace/PlaneSpace.jsx           |  18 +-
- src/tools/planeSpace/planeSpace.css           |  24 +-
+ src/tools/planeSpace/PlaneSpace.jsx           |  22 +-
+ src/tools/planeSpace/PlaneSpacePicture.jsx    |   9 +-
+ src/tools/planeSpace/planeSpace.css           |  26 +-
+ src/tools/planeSpace/planeSpaceControls.jsx   |  15 +-
  src/tools/planeSpace/planeSpacePersistence.js |   1 +
  src/tools/planeSpace/planeSpaceSound.js       |  37 ++
  tests/browser/planeSpaceFit.mjs               | 339 ++++++++++++++++++
- tests/browser/planeSpaceMain.jsx              |  83 ++++-
- 6 files changed, 479 insertions(+), 23 deletions(-)
+ tests/browser/planeSpaceMain.jsx              |  85 ++++-
+ tests/browser/planeSpaceScreen.mjs            | 239 ++++++++++++
+ 9 files changed, 738 insertions(+), 35 deletions(-)
  create mode 100644 src/tools/planeSpace/planeSpaceSound.js
  create mode 100644 tests/browser/planeSpaceFit.mjs
+ create mode 100644 tests/browser/planeSpaceScreen.mjs
 
 diff --git a/src/tools/planeSpace/PlaneSpace.jsx b/src/tools/planeSpace/PlaneSpace.jsx
-index cf09a228f..48cb8f082 100644
+index cf09a228f..9f850b942 100644
 --- a/src/tools/planeSpace/PlaneSpace.jsx
 +++ b/src/tools/planeSpace/PlaneSpace.jsx
-@@ -1,4 +1,4 @@
+@@ -1,6 +1,7 @@
 -import React, { useState } from 'react';
 +import React, { useEffect, useRef, useState } from 'react';
  import ToolShell, { ResultPill, TaskCard } from '../shared/ToolShell';
  import usePersistentToolState from '../shared/usePersistentToolState.js';
++import FocusSafeButton from '../../components/common/FocusSafeButton.jsx';
  import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
-@@ -30,6 +30,7 @@ import {
+ import useToolSubmission from '../shared/useToolSubmission';
+ import useReportToolWork from '../shared/useReportToolWork.js';
+@@ -30,6 +31,7 @@ import {
  } from '../../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs';
  import PlaneSpacePicture from './PlaneSpacePicture.jsx';
  import { BuildControls, MoveLog, PlaneChooser, TurnControls, nudgedPlane } from './planeSpaceControls.jsx';
@@ -47,7 +54,7 @@ index cf09a228f..48cb8f082 100644
  import './planeSpace.css';
  
  /*
-@@ -56,6 +57,9 @@ import './planeSpace.css';
+@@ -56,6 +58,9 @@ import './planeSpace.css';
   *
   * The point where all three meet is a dot with no numbers on it, and is not
   * drawn at all where the activity withholds verdicts.
@@ -57,7 +64,7 @@ index cf09a228f..48cb8f082 100644
   */
  
  const BUILD_TASKS = {
-@@ -106,6 +110,15 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
+@@ -106,6 +111,15 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
    const [renamed, setRenamed] = useState(null);
    const [note, setNote] = useState('');
    const [said, setSaid] = useState('');
@@ -73,7 +80,7 @@ index cf09a228f..48cb8f082 100644
    // Undo is the work bar's (one Undo for one history); the tool keeps only Start over.
    useFieldUndoHistory({
      questionData,
-@@ -144,6 +157,7 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
+@@ -144,6 +158,7 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
      clearFeedback();
      setNote('');
      setPlanes(next);
@@ -81,7 +88,7 @@ index cf09a228f..48cb8f082 100644
    };
    const step = (column, delta) => {
      const next = nudgedPlane(planes[selected], column, delta);
-@@ -162,6 +176,7 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
+@@ -162,6 +177,7 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
      setNote('');
      setDial(0);
      setMoves([...moves, move]);
@@ -89,16 +96,54 @@ index cf09a228f..48cb8f082 100644
      if (move.type !== 'add') setRenamed((last) => ({ index: move.target, count: (last?.count || 0) + 1 }));
      const alone = soloCount(done.rows);
      setSaid(`Move ${moves.length + 1}: ${moveText(move)}. Plane ${PLANE_NAMES[move.target]} is now ${equationText(done.rows[move.target])}. ${alone} of 3 equations ${alone === 1 ? 'names' : 'name'} one letter alone.`);
-@@ -250,6 +265,7 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
+@@ -198,6 +214,7 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
+         className="mm-plane-space"
+         data-plane-space-mode={mode}
+         data-plane-space-meeting={meeting.all}
++        data-plane-space-dot={String(showMeetingPoint)}
+         data-plane-space-planes={JSON.stringify(shown)}
+         data-plane-space-moves={turning ? moves.length : undefined}
+       >
+@@ -249,7 +266,8 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
+           {turning ? <MoveLog moves={moves} /> : null}
            <div className="ps-row">
              <button type="button" className="ps-submit" data-mm-enter-action="submit" data-plane-space-submit="" disabled={locked} onClick={check}><SubmitText>Submit</SubmitText></button>
-             <button type="button" data-plane-space-reset="" disabled={locked || untouched} onClick={startOver}>Start over</button>
+-            <button type="button" data-plane-space-reset="" disabled={locked || untouched} onClick={startOver}>Start over</button>
++            <FocusSafeButton data-plane-space-reset="" enabled={!locked && !untouched} onClick={startOver}>Start over</FocusSafeButton>
 +            <button type="button" data-plane-space-sound="" aria-pressed={soundOn} style={{ marginLeft: 'auto' }} onClick={() => setSoundOn((on) => !on)}>Sound: {soundOn ? 'on' : 'off'}</button>
            </div>
            <p className="ps-note" role="alert" data-plane-space-note="">{note}</p>
            {feedback ? (
+diff --git a/src/tools/planeSpace/PlaneSpacePicture.jsx b/src/tools/planeSpace/PlaneSpacePicture.jsx
+index d7da6b6c1..16ec1c4cb 100644
+--- a/src/tools/planeSpace/PlaneSpacePicture.jsx
++++ b/src/tools/planeSpace/PlaneSpacePicture.jsx
+@@ -89,7 +89,10 @@ export default function PlaneSpacePicture({ planes, selected, onSelect, editable
+       }
+       if (!state.editable) { drag = { kind: 'view', x, y }; return; }
+       const base = state.planes[index];
+-      drag = hit.onKnob ? { kind: 'tilt', x, y, index, base, pivot: scene.pivot() } : { kind: 'slide', x, y, index, base };
++      // The planes as they were when the drag began. While it goes on, the planes handed in are the dragged ones,
++      // so a move is measured against these, not against what is shown.
++      const start = copyPlanes(state.planes);
++      drag = hit.onKnob ? { kind: 'tilt', x, y, index, base, start, pivot: scene.pivot() } : { kind: 'slide', x, y, index, base, start };
+     };
+     const move = (event) => {
+       if (!drag) return;
+@@ -106,9 +109,9 @@ export default function PlaneSpacePicture({ planes, selected, onSelect, editable
+         const through = drag.pivot ? Math.round(facing[0] * drag.pivot[0] + facing[1] * drag.pivot[1] + facing[2] * drag.pivot[2]) : drag.base[3];
+         next = [...facing, clamp(through, BUILD_LIMITS.constant)];
+       }
+-      const all = copyPlanes(live.current.planes);
++      const all = copyPlanes(drag.start);
+       all[drag.index] = next;
+-      made = samePlaneNumbers(all, live.current.planes) ? null : all;
++      made = samePlaneNumbers(all, drag.start) ? null : all;
+       live.current.onDrag?.(made);
+     };
+     const up = (event) => {
 diff --git a/src/tools/planeSpace/planeSpace.css b/src/tools/planeSpace/planeSpace.css
-index cc42eebe8..d819dad8f 100644
+index cc42eebe8..d89bc9692 100644
 --- a/src/tools/planeSpace/planeSpace.css
 +++ b/src/tools/planeSpace/planeSpace.css
 @@ -18,7 +18,15 @@
@@ -118,9 +163,12 @@ index cc42eebe8..d819dad8f 100644
    gap: 14px;
    align-items: start;
    text-align: left;
-@@ -97,13 +105,17 @@
+@@ -95,15 +103,19 @@
+   font-weight: 700;
+   cursor: pointer;
  }
- .mm-plane-space button:disabled { opacity: 0.45; cursor: not-allowed; }
+-.mm-plane-space button:disabled { opacity: 0.45; cursor: not-allowed; }
++.mm-plane-space button:disabled, .mm-plane-space button[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
  .mm-plane-space button:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
 -.mm-plane-space .ps-planes { display: grid; gap: 4px; margin: 0 0 8px; }
 +.mm-plane-space .ps-planes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 0 8px; }
@@ -150,6 +198,54 @@ index cc42eebe8..d819dad8f 100644
  .mm-plane-space fieldset { border: 1px solid var(--mm-border); border-radius: 10px; margin: 0 0 8px; padding: 4px 10px 8px; min-width: 0; }
  .mm-plane-space legend { font-weight: 800; font-size: calc(13 * var(--mm-px)); padding: 0 4px; color: var(--mm-text-strong); }
  .mm-plane-space .ps-steppers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; }
+diff --git a/src/tools/planeSpace/planeSpaceControls.jsx b/src/tools/planeSpace/planeSpaceControls.jsx
+index 18cb12acf..83a7c9556 100644
+--- a/src/tools/planeSpace/planeSpaceControls.jsx
++++ b/src/tools/planeSpace/planeSpaceControls.jsx
+@@ -1,4 +1,5 @@
+ import React from 'react';
++import FocusSafeButton from '../../components/common/FocusSafeButton.jsx';
+ import {
+   BUILD_LIMITS,
+   PLANE_NAMES,
+@@ -52,9 +53,9 @@ export const BuildControls = ({ plane, letter, disabled, onStep }) => (
+         return (
+           <div className="ps-stepper" key={name} data-plane-space-stepper={column === 3 ? 'd' : PLANE_VARIABLES[column]}>
+             <span className="ps-name" aria-hidden="true">{name}</span>
+-            <button type="button" data-step="down" aria-label={`${spoken}: 1 less. It is ${plane[column]}.`} disabled={!nudgedPlane(plane, column, -1)} onClick={() => onStep(column, -1)}>{MINUS}</button>
++            <FocusSafeButton data-step="down" aria-label={`${spoken}: 1 less. It is ${plane[column]}.`} enabled={Boolean(nudgedPlane(plane, column, -1))} onClick={() => onStep(column, -1)}>{MINUS}</FocusSafeButton>
+             <output aria-hidden="true">{shownNumber(plane[column])}</output>
+-            <button type="button" data-step="up" aria-label={`${spoken}: 1 more. It is ${plane[column]}.`} disabled={!nudgedPlane(plane, column, 1)} onClick={() => onStep(column, 1)}>+</button>
++            <FocusSafeButton data-step="up" aria-label={`${spoken}: 1 more. It is ${plane[column]}.`} enabled={Boolean(nudgedPlane(plane, column, 1))} onClick={() => onStep(column, 1)}>+</FocusSafeButton>
+           </div>
+         );
+       })}
+@@ -88,10 +89,10 @@ export const TurnControls = ({ rows, target, partner, dial, preview, disabled, o
+           <button key={PLANE_NAMES[index]} type="button" data-plane-space-partner={PLANE_NAMES[index]} aria-pressed={index === partner} aria-label={`Add plane ${PLANE_NAMES[index]}`} onClick={() => onPartner(index)}>{PLANE_NAMES[index]}</button>
+         ))}
+         <span className="ps-label" aria-hidden="true">times</span>
+-        <button type="button" data-plane-space-dial="down" aria-label={`Multiple of plane ${PLANE_NAMES[partner]}: 1 less. It is ${dial}.`} disabled={dial <= -TURN_LIMITS.multiplier} onClick={() => onDial(dial - 1)}>{MINUS}</button>
++        <FocusSafeButton data-plane-space-dial="down" aria-label={`Multiple of plane ${PLANE_NAMES[partner]}: 1 less. It is ${dial}.`} enabled={dial > -TURN_LIMITS.multiplier} onClick={() => onDial(dial - 1)}>{MINUS}</FocusSafeButton>
+         <output data-plane-space-dial-value="" aria-hidden="true">{shownNumber(dial)}</output>
+-        <button type="button" data-plane-space-dial="up" aria-label={`Multiple of plane ${PLANE_NAMES[partner]}: 1 more. It is ${dial}.`} disabled={dial >= TURN_LIMITS.multiplier} onClick={() => onDial(dial + 1)}>+</button>
+-        <button type="button" className="ps-do" data-plane-space-lock="" disabled={dial === 0 || !preview} onClick={onLockIn}>Do this move</button>
++        <FocusSafeButton data-plane-space-dial="up" aria-label={`Multiple of plane ${PLANE_NAMES[partner]}: 1 more. It is ${dial}.`} enabled={dial < TURN_LIMITS.multiplier} onClick={() => onDial(dial + 1)}>+</FocusSafeButton>
++        <FocusSafeButton className="ps-do" data-plane-space-lock="" enabled={dial !== 0 && Boolean(preview)} onClick={onLockIn}>Do this move</FocusSafeButton>
+       </div>
+       <p className="ps-note" data-plane-space-preview="" aria-live="polite">
+         {dial === 0
+@@ -105,9 +106,9 @@ export const TurnControls = ({ rows, target, partner, dial, preview, disabled, o
+         <button type="button" data-plane-space-scale="-1" aria-label={`Multiply plane ${letter} by negative 1`} onClick={() => onRename({ type: 'scale', target, k: -1 })}>× ({MINUS}1)</button>
+         <button type="button" data-plane-space-scale="2" aria-label={`Multiply plane ${letter} by 2`} onClick={() => onRename({ type: 'scale', target, k: 2 })}>× 2</button>
+         <button type="button" data-plane-space-scale="3" aria-label={`Multiply plane ${letter} by 3`} onClick={() => onRename({ type: 'scale', target, k: 3 })}>× 3</button>
+-        <button type="button" data-plane-space-divide="" aria-label={Math.abs(tidy) === 1 ? `Plane ${letter} has no common factor to divide by` : `Divide plane ${letter} by ${tidy}`} disabled={Math.abs(tidy) === 1} onClick={() => onRename({ type: 'divide', target, k: tidy })}>
++        <FocusSafeButton data-plane-space-divide="" aria-label={Math.abs(tidy) === 1 ? `Plane ${letter} has no common factor to divide by` : `Divide plane ${letter} by ${tidy}`} enabled={Math.abs(tidy) !== 1} onClick={() => onRename({ type: 'divide', target, k: tidy })}>
+           {Math.abs(tidy) === 1 ? '÷' : `÷ ${tidy < 0 ? `(${shownNumber(tidy)})` : tidy}`}
+-        </button>
++        </FocusSafeButton>
+         <span className="ps-label" aria-hidden="true">(the plane stays put)</span>
+       </div>
+     </fieldset>
 diff --git a/src/tools/planeSpace/planeSpacePersistence.js b/src/tools/planeSpace/planeSpacePersistence.js
 index b6d48d200..5e216d625 100644
 --- a/src/tools/planeSpace/planeSpacePersistence.js
@@ -551,10 +647,14 @@ index 000000000..f16f3f19c
 +await browser.close();
 +console.log('Plane Space at 1366x768 with the app\'s bars: fit, keyboard, themes, forced colours, reduced motion, sound and words all passed.');
 diff --git a/tests/browser/planeSpaceMain.jsx b/tests/browser/planeSpaceMain.jsx
-index b69456cab..cbae4034e 100644
+index b69456cab..6844dc26f 100644
 --- a/tests/browser/planeSpaceMain.jsx
 +++ b/tests/browser/planeSpaceMain.jsx
-@@ -7,12 +7,18 @@
+@@ -4,15 +4,22 @@
+ // Driven by tests/browser/planeSpace.mjs.
+ //
+ //   ?item=onePoint|throughPoint|noSolutionNoParallel|sharedLine|turn   which item (default onePoint)
++//   ?next=1   the question has a next one, as in an assignment: the app's own Next button is drawn when it closes
  //   ?role=<role>      the activity role (default practice)
  //   ?theme=dark       the dark theme
  //   ?contrast=high    the high-contrast support
@@ -573,7 +673,7 @@ index b69456cab..cbae4034e 100644
  import '../../src/index.css';
  import '../../src/App.css';
  
-@@ -43,25 +49,70 @@ const question = ITEMS[item] || ITEMS.onePoint;
+@@ -43,25 +50,71 @@ const question = ITEMS[item] || ITEMS.onePoint;
  
  window.__mmGraded = [];
  
@@ -588,8 +688,9 @@ index b69456cab..cbae4034e 100644
 +    assignmentCalculatorMode={null}
 +    executionScope="student"
 +    studentProfile={{}}
-+    onGrade={async (isCorrect, details, parts, supportUsage) => {
-+      window.__mmGraded.push({ isCorrect, details: JSON.parse(JSON.stringify(details ?? null)), parts: JSON.parse(JSON.stringify(parts ?? null)), supportUsage: JSON.parse(JSON.stringify(supportUsage ?? null)) });
++    onNextQuestion={params.get('next') ? () => { window.__mmNext = (window.__mmNext || 0) + 1; } : null}
++    onGrade={async (isCorrect, details, parts, supportUsage, responseKey, facts) => {
++      window.__mmGraded.push({ isCorrect, details: JSON.parse(JSON.stringify(details ?? null)), parts: JSON.parse(JSON.stringify(parts ?? null)), supportUsage: JSON.parse(JSON.stringify(supportUsage ?? null)), responseKey: responseKey ?? null, toolResponse: JSON.parse(JSON.stringify(facts?.toolResponse ?? null)) });
 +      return { isCorrect, status: isCorrect ? 'correct' : 'attempted', attemptCount: 1, remainingAttempts: 2 };
 +    }}
 +  />
@@ -660,11 +761,256 @@ index b69456cab..cbae4034e 100644
        </main>
      </div>
    );
+diff --git a/tests/browser/planeSpaceScreen.mjs b/tests/browser/planeSpaceScreen.mjs
+new file mode 100644
+index 000000000..2328912f9
+--- /dev/null
++++ b/tests/browser/planeSpaceScreen.mjs
+@@ -0,0 +1,239 @@
++#!/usr/bin/env node
++/*
++ * Plane Space: WHAT THE SCREEN OWES A STUDENT, beyond the three routes. Chromium at 1366x768.
++ *
++ *   npx vite --config tests/browser/planeSpaceOn.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort &
++ *   node tests/browser/planeSpaceScreen.mjs
++ *
++ * A button that turns itself off on the press that uses it up must not drop
++ * focus to the page: a keyboard or screen-reader user would lose their place
++ * and have to Tab back from the top. Found by the screen auditor on patch 2.
++ * Each case is driven by keyboard alone and asks where focus is afterwards:
++ *
++ *   - a number stepped to its limit (x: 1 more, until 3): focus stays on it;
++ *   - Start over, which has nothing left to do once pressed: focus stays on it;
++ *   - Turn the planes: "Do this move", which sets the multiple back to 0, and
++ *     the multiple stepped to its limit: focus stays;
++ *   - Submit on a right answer, which closes the question: the app locks the tool and puts
++ *     focus on its own Next button, and the tool does not get in the way.
++ *
++ * And three things the screen auditor planted faults in and found no check red:
++ *
++ *   - the words follow the picture during a drag, not only after it;
++ *   - the dot where the planes meet is not drawn where verdicts are withheld
++ *     (an exit ticket), and is drawn in practice;
++ *   - what is sent is the twelve numbers and nothing else (a list of moves and
++ *     nothing else, for Turn the planes): not which plane was chosen.
++ */
++import assert from 'node:assert/strict';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const origin = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5198';
++const launchOptions = {};
++if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launchOptions);
++
++const ROOT = '.mm-plane-space';
++const open = async (query) => {
++  const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
++  const errors = [];
++  page.on('pageerror', (error) => errors.push(String(error?.message || error)));
++  await page.goto(`${origin}/tests/browser/planeSpace.html?${query}`, { waitUntil: 'networkidle' });
++  await page.locator(`${ROOT} canvas`).waitFor();
++  await page.waitForTimeout(300);
++  return { page, errors };
++};
++const settle = (page) => page.waitForTimeout(350);
++const tabTo = async (page, selector) => {
++  for (let press = 0; press < 90; press += 1) {
++    if (await page.evaluate((wanted) => document.activeElement?.matches(wanted) === true, selector)) return;
++    await page.keyboard.press('Tab');
++  }
++  assert.fail(`Tab never reached ${selector}`);
++};
++/** Where focus is: on an element matching `selector`, and not on the page. */
++const focusIsOn = async (page, selector, words) => {
++  const found = await page.evaluate((wanted) => {
++    const active = document.activeElement;
++    return { onPage: !active || active === document.body, matches: active?.matches?.(wanted) === true, off: active?.disabled === true, tag: active?.outerHTML?.slice(0, 120) };
++  }, selector);
++  assert.equal(found.onPage, false, `${words}: focus fell to the page`);
++  assert.equal(found.matches, true, `${words}: focus is on ${found.tag}`);
++  // A natively disabled button cannot hold focus: the browser may still name it, but the next key goes nowhere.
++  assert.equal(found.off, false, `${words}: the button that has focus is disabled, so focus is lost`);
++};
++const planes = async (page) => JSON.parse(await page.locator(ROOT).getAttribute('data-plane-space-planes'));
++
++/* ---------------------------------------------------------------- Build it */
++{
++  const { page, errors } = await open('item=onePoint');
++  const up = '[data-plane-space-stepper="x"] [data-step="up"]';
++  await tabTo(page, up);
++  // The chosen plane's x number goes 0, 1, 2, 3; at 3 the button has nothing more to do.
++  for (let press = 0; press < 3; press += 1) { await page.keyboard.press('Enter'); await settle(page); }
++  assert.equal((await planes(page))[0][0], 3);
++  await focusIsOn(page, up, 'x stepped to its limit');
++  assert.equal(await page.locator(up).getAttribute('aria-disabled'), 'true', 'it says it is unavailable');
++  // A press while unavailable does nothing.
++  await page.keyboard.press('Enter'); await settle(page);
++  assert.equal((await planes(page))[0][0], 3);
++  // Moving on, it is disabled as any other; coming back by Shift+Tab is not needed to keep working.
++  await page.keyboard.press('Shift+Tab');
++  assert.equal(await page.locator(up).isDisabled(), true);
++
++  const reset = '[data-plane-space-reset]';
++  await tabTo(page, reset);
++  await page.keyboard.press('Enter'); await settle(page);
++  assert.equal((await planes(page))[0][0], 0, 'Start over put the planes back');
++  await focusIsOn(page, reset, 'Start over, with nothing left to do');
++  await page.close();
++  assert.deepEqual(errors, []);
++}
++
++/* -------------------------------------------- Build it, right, then closed */
++// When a right Submit closes the question the app locks the whole tool (a disabled group round every
++// tool, QuestionEngine.jsx), so nothing inside it can hold focus. The app then puts focus on its own
++// "Next question" button. The tool must not get in the way of that: this drives it with a next question.
++{
++  const { page, errors } = await open('item=onePoint&next=1');
++  const step = async (letter, stepper, direction, times) => {
++    await tabTo(page, `[data-plane-space-choose="${letter}"]`);
++    await page.keyboard.press('Enter');
++    await tabTo(page, `[data-plane-space-stepper="${stepper}"] [data-step="${direction}"]`);
++    for (let press = 0; press < times; press += 1) { await page.keyboard.press('Enter'); await settle(page); }
++  };
++  // Three floors become x + z = -3, y + z = 0 and z = 3: one point.
++  await step('A', 'x', 'up', 1);
++  await step('B', 'y', 'up', 1);
++  assert.equal(await page.locator(ROOT).getAttribute('data-plane-space-meeting'), 'point');
++  await tabTo(page, '[data-plane-space-submit]');
++  await page.keyboard.press('Enter');
++  await page.locator('[data-plane-space-result]').waitFor();
++  await page.waitForTimeout(600);
++  assert.equal((await page.evaluate(() => window.__mmGraded)).at(-1).isCorrect, true);
++  const where = await page.evaluate(() => ({ onPage: !document.activeElement || document.activeElement === document.body, inTool: Boolean(document.activeElement?.closest?.('.mm-plane-space')), words: document.activeElement?.innerText || '' }));
++  assert.equal(where.onPage, false, 'after a right Submit closes the question, focus fell to the page');
++  assert.equal(where.inTool, false, 'focus is outside the locked tool');
++  assert.match(where.words, /Next/, `focus is on the app's Next button (it is on "${where.words}")`);
++  // Every control of the tool is off: a press reaches nothing.
++  assert.equal(await page.locator('[data-plane-space-stepper="x"] [data-step="up"]').isDisabled(), true);
++  assert.equal(await page.locator('[data-plane-space-submit]').isDisabled(), true);
++  await page.close();
++  assert.deepEqual(errors, []);
++}
++
++/* --------------------------------------------------------- Turn the planes */
++{
++  const { page, errors } = await open('item=turn');
++  const up = '[data-plane-space-dial="up"]';
++  const lock = '[data-plane-space-lock]';
++  await tabTo(page, up);
++  await page.keyboard.press('Enter'); await settle(page);
++  await tabTo(page, lock);
++  await page.keyboard.press('Enter'); await settle(page);
++  assert.equal(await page.locator('[data-plane-space-dial-value]').innerText(), '0', 'the multiple is back at 0');
++  await focusIsOn(page, lock, 'Do this move, with the multiple back at 0');
++  // The multiple stepped to its limit, 12.
++  await page.keyboard.press('Shift+Tab');
++  await focusIsOn(page, up, 'one Shift+Tab back from Do this move');
++  for (let press = 0; press < 12; press += 1) await page.keyboard.press('Enter');
++  await settle(page);
++  assert.equal(await page.locator('[data-plane-space-dial-value]').innerText(), '12');
++  await focusIsOn(page, up, 'the multiple stepped to its limit');
++  await page.close();
++  assert.deepEqual(errors, []);
++}
++
++/* ------------------------------------------ the words follow a drag as it goes */
++{
++  const { page, errors } = await open('item=noSolutionNoParallel');
++  const canvas = page.locator(`${ROOT} canvas`);
++  const words = () => page.locator('[data-plane-space-description]').innerText();
++  const pressedPlane = () => page.locator('[data-plane-space-choose][aria-pressed="true"]').getAttribute('data-plane-space-choose');
++  let box = await canvas.boundingBox();
++  let at = null;
++  for (let y = 0.2; y < 0.85 && !at; y += 0.05) {
++    for (let x = 0.2; x < 0.85 && !at; x += 0.05) {
++      await page.mouse.click(box.x + box.width * x, box.y + box.height * y);
++      if (await pressedPlane() === 'B') at = [x, y];
++    }
++  }
++  assert.ok(at, 'a press on the picture chose plane B');
++  await settle(page);
++  box = await canvas.boundingBox();
++  const from = [box.x + box.width * at[0], box.y + box.height * at[1]];
++  const before = { planes: await planes(page), words: await words() };
++  await page.mouse.move(from[0], from[1]);
++  await page.mouse.down();
++  // Slide B, a little at a time, until it lies on plane A (z = -3): how the planes meet has changed.
++  let y = from[1];
++  for (let moved = 0; moved < 60 && (await planes(page))[1][3] !== before.planes[0][3]; moved += 1) {
++    y += (await planes(page))[1][3] > before.planes[0][3] ? 6 : -6;
++    await page.mouse.move(from[0], y, { steps: 2 });
++    await page.waitForTimeout(40);
++  }
++  await settle(page);
++  // Still held: the picture shows the plane where the drag has it, and the words say the same.
++  const during = { planes: await planes(page), words: await words(), label: await canvas.getAttribute('aria-label') };
++  assert.equal(during.planes[1][3], before.planes[0][3], 'the picture follows the drag: B is on A');
++  assert.notEqual(during.words, before.words, 'the words follow the drag');
++  assert.match(during.words, /A and B are the same plane/, during.words);
++  assert.match(during.label, /A and B are the same plane/, 'the picture\'s own label says the same');
++  assert.ok(during.label.includes(`Plane B: z = \u2212${Math.abs(before.planes[0][3])}.`), `the label names plane B where the drag has it: ${during.label}`);
++  await page.mouse.up();
++  await settle(page);
++  assert.deepEqual(await planes(page), during.planes, 'letting go keeps what was shown');
++  assert.equal(await words(), during.words);
++  await page.close();
++  assert.deepEqual(errors, []);
++}
++
++/* ------------------------ the dot, and what is sent, in practice and an exit ticket */
++for (const role of ['practice', 'dol']) {
++  const { page, errors } = await open(`item=onePoint&role=${role}&next=1`);
++  const step = async (letter, stepper) => {
++    await tabTo(page, `[data-plane-space-choose="${letter}"]`);
++    await page.keyboard.press('Enter');
++    await tabTo(page, `[data-plane-space-stepper="${stepper}"] [data-step="up"]`);
++    await page.keyboard.press('Enter');
++    await settle(page);
++  };
++  await step('A', 'x');
++  await step('B', 'y');
++  assert.equal(await page.locator(ROOT).getAttribute('data-plane-space-meeting'), 'point');
++  // Drawn in practice; never where verdicts are withheld.
++  assert.equal(await page.locator(ROOT).getAttribute('data-plane-space-dot'), role === 'practice' ? 'true' : 'false', `the meeting dot in ${role}`);
++  const built = await planes(page);
++  await tabTo(page, '[data-plane-space-submit]');
++  await page.keyboard.press('Enter');
++  await page.waitForFunction(() => window.__mmGraded.length > 0);
++  await settle(page);
++  assert.equal(await page.locator(ROOT).getAttribute('data-plane-space-dot'), role === 'practice' ? 'true' : 'false', `the meeting dot in ${role}, after Submit`);
++  const sent = (await page.evaluate(() => window.__mmGraded)).at(-1);
++  const work = sent.toolResponse?.response ?? JSON.parse(sent.toolResponse?.value ?? sent.responseKey);
++  assert.deepEqual(work, { planes: built }, 'what is sent is the twelve numbers and nothing else');
++  await page.close();
++  assert.deepEqual(errors, []);
++}
++{
++  const { page, errors } = await open('item=turn');
++  await tabTo(page, '[data-plane-space-dial="up"]');
++  await page.keyboard.press('Enter');
++  await tabTo(page, '[data-plane-space-lock]');
++  await page.keyboard.press('Enter');
++  await settle(page);
++  await tabTo(page, '[data-plane-space-submit]');
++  await page.keyboard.press('Enter');
++  await page.waitForFunction(() => window.__mmGraded.length > 0);
++  const sent = (await page.evaluate(() => window.__mmGraded)).at(-1);
++  const work = sent.toolResponse?.response ?? JSON.parse(sent.toolResponse?.value ?? sent.responseKey);
++  assert.deepEqual(Object.keys(work), ['moves'], 'what is sent is the list of moves and nothing else');
++  assert.equal(work.moves.length, 1);
++  assert.deepEqual(Object.keys(work.moves[0]).sort(), ['k', 'source', 'target', 'type'], 'a move is its kind, its two planes and its multiple');
++  await page.close();
++  assert.deepEqual(errors, []);
++}
++
++await browser.close();
++console.log('Plane Space screen checks passed at 1366x768: focus stays with a keyboard user (a number at its limit, Start over, Do this move, the Next button after a right Submit); the words follow a drag; the dot is withheld in an exit ticket; only the work is sent.');
 -- 
 2.43.0
 
 
-From a92aa55dbe9bd9007305c3bb8c153d72ede0a7a3 Mon Sep 17 00:00:00 2001
+From b195aadaebef483f87f739256b62fc360bd0f6b0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 20:17:12 +0000
 Subject: [PATCH 2/4] PLANE-SPACE-4-FIT: one lint warning in the fit check
@@ -691,7 +1037,7 @@ index f16f3f19c..6719fa88e 100644
 2.43.0
 
 
-From 1fa5119493a60fcfd4d79b5a1e8521a8fc274b9d Mon Sep 17 00:00:00 2001
+From d6aeca618fbfd5feeb780b9ff935f014aaf0d295 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 20:17:13 +0000
 Subject: [PATCH 3/4] PLANE-SPACE-4-FIT: switch-ledger records and the lane's
@@ -821,19 +1167,22 @@ index 000000000..b1c338ebc
 2.43.0
 
 
-From 94c2c76b66d1d2c22427defb331514eb2d1db44b Mon Sep 17 00:00:00 2001
+From 6831c4fc603d3bee835586a3df6eeb09eb6ccd7c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 00:30:41 +0000
+Date: Wed, 23 Dec 2026 02:31:10 +0000
 Subject: [PATCH 4/4] PLANE-SPACE-4-FIT: ledger records keyed against the patch
  it lands on
 
 https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
 ---
- .../switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json     | 3 ---
- 1 file changed, 3 deletions(-)
+ .../src/tools/planeSpace/PlaneSpace.jsx.json             | 7 +++----
+ .../src/tools/planeSpace/PlaneSpacePicture.jsx.json      | 5 ++++-
+ .../src/tools/planeSpace/planeSpace.css.json             | 3 ++-
+ .../src/tools/planeSpace/planeSpaceControls.jsx.json     | 9 ++++++++-
+ 4 files changed, 17 insertions(+), 7 deletions(-)
 
 diff --git a/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json b/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json
-index 0a06eec29..640a043e2 100644
+index 0a06eec29..ab659ca97 100644
 --- a/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json
 +++ b/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json
 @@ -1,14 +1,11 @@
@@ -851,6 +1200,68 @@ index 0a06eec29..640a043e2 100644
  {"key":"32c7df745fec9993","at":"+60,3","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: + * Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
  {"key":"33e0f6f66def2bef","at":"+159","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +    play('tick'); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
  {"key":"3bbb35c9ce2f492d","at":"+100","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +  const [moves, setMoves] = usePersistentToolState('moves', [], { normalize: restoreMoves(system) }); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+@@ -30,18 +27,20 @@
+ {"key":"8ced3f4146364ce7","at":"+41,15","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: - * Two equal routes to every action. By mouse: press a plane to choose it, Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"8d3b63cf43cc833f","at":"+113,9","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +  const [soundOn, setSoundOn] = useState(false); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"9633076071dee194","at":"+248","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +          {turning ? <MoveLog moves={moves} /> : null} Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"965c8a5cdce37b04","at":"+4","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +import FocusSafeButton from '../../components/common/FocusSafeButton.jsx'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"9936ac3b2871259e","at":"+120,15","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -  const goal = buildGoalOf(questionData); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"9f37a9c6a5fbe994","at":"+184","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -  const letter = PLANE_NAMES[selected]; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"a162867b8710034a","at":"+1","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -import React, { useEffect, useRef, useState } from 'react'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"a23abc1bb6d5e58b","at":"+257,5","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -              <ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? 'Your planes meet the way the task as Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"a7d8559995a25763","at":"+269,2","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -            <button type=\"button\" data-plane-space-reset=\"\" disabled={locked || untouched} onClick={startOver Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"b148cd14b3f8b8fd","at":"+94","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +  const turning = mode === 'turn'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"c6480201abe64c62","at":"+146,0","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -  live.current.change = change; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"cdc096992749c23a","at":"+217,17","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -          <div className=\"ps-planes\" role=\"group\" aria-label=\"Choose a plane\"> Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"ce9d4d0324f13bfe","at":"+9","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -import { planeSpaceGrader, PLANE_SPACE_EVIDENCE_PART } from '../../../functions/shared/serverGrading/tools/pl Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"cefa0637b208266b","at":"+139,0","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -  const locked = questionTerminal === true; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"cfc31857c7979344","at":"+137,2","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +  const goal = buildGoalOf(questionData); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"d7aaa72a13d7d264","at":"+217","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +        data-plane-space-dot={String(showMeetingPoint)} Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"dcbce6e34fcb93ab","at":"+148","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -    const next = nudged(planes[selected], column, delta); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"dd8f7131467ad1bf","at":"+268","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +            <button type=\"button\" data-plane-space-sound=\"\" aria-pressed={soundOn} style={{ marginLeft: 'auto Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"e7342d0ee0ed8380","at":"+152","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -    change(all); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"ebb35d19676b6d1a","at":"+98","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +  const system = turnSystemOf(questionData); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"f3fd6412ad98ad53","at":"+11,0","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -  BUILD_LIMITS, Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+diff --git a/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpacePicture.jsx.json b/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpacePicture.jsx.json
+index 634366594..1ff24fbd0 100644
+--- a/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpacePicture.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpacePicture.jsx.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"8acf820760686305","at":"+1,171 (added)","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the picture and its view buttons, imported only by the tool's component, so it is in no file of an off build. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++{"key":"66291c4ec824b9f0","at":"+114","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the picture and its view buttons, imported only by the tool's component, so it is in no file of an off build. This hunk: -      made = samePlaneNumbers(all, live.current.planes) ? null : all; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"8acf820760686305","at":"+1,171 (added)","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the picture and its view buttons, imported only by the tool's component, so it is in no file of an off build. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"a12e93fa4266c796","at":"+92,4","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the picture and its view buttons, imported only by the tool's component, so it is in no file of an off build. This hunk: -      drag = hit.onKnob ? { kind: 'tilt', x, y, index, base, pivot: scene.pivot() } : { kind: 'slide', x, y,  Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"c3194efd43ef5631","at":"+112","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the picture and its view buttons, imported only by the tool's component, so it is in no file of an off build. This hunk: -      const all = copyPlanes(live.current.planes); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/planeSpace/planeSpace.css.json b/docs/plans/switch-ledger/src/tools/planeSpace/planeSpace.css.json
+index aeb480f79..2cf18fdda 100644
+--- a/docs/plans/switch-ledger/src/tools/planeSpace/planeSpace.css.json
++++ b/docs/plans/switch-ledger/src/tools/planeSpace/planeSpace.css.json
+@@ -11,5 +11,6 @@
+ {"key":"8c2f9b744964b0f7","at":"+1,145 (added)","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's stylesheet, imported only by the tool's component, so it is in no file of an off build. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"a835130981d0df90","at":"+120","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's stylesheet, imported only by the tool's component, so it is in no file of an off build. This hunk: -.mm-plane-space fieldset { border: 1px solid var(--mm-border); border-radius: 10px; margin: 0 0 10px; padding Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"b53d00425063481e","at":"+127,2","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's stylesheet, imported only by the tool's component, so it is in no file of an off build. This hunk: -  margin: 0 0 10px; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"fa74bdc50730dbf6","at":"+118","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's stylesheet, imported only by the tool's component, so it is in no file of an off build. This hunk: +  line-height: 1.25; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++{"key":"fa74bdc50730dbf6","at":"+118","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's stylesheet, imported only by the tool's component, so it is in no file of an off build. This hunk: +  line-height: 1.25; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"fb7b34c33df36c55","at":"+106","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's stylesheet, imported only by the tool's component, so it is in no file of an off build. This hunk: -.mm-plane-space button:disabled { opacity: 0.45; cursor: not-allowed; } Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/planeSpace/planeSpaceControls.jsx.json b/docs/plans/switch-ledger/src/tools/planeSpace/planeSpaceControls.jsx.json
+index f2e4df05c..e1a29fc5a 100644
+--- a/docs/plans/switch-ledger/src/tools/planeSpace/planeSpaceControls.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/planeSpace/planeSpaceControls.jsx.json
+@@ -1,3 +1,10 @@
+ [
+-{"key":"be5f88e86f1becd2","at":"+1,123 (added)","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's buttons, imported only by the tool's component, so it is in no file of an off build. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++{"key":"042a16bbed8c517e","at":"+2","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's buttons, imported only by the tool's component, so it is in no file of an off build. This hunk: +import FocusSafeButton from '../../components/common/FocusSafeButton.jsx'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"6b755f74957407d2","at":"+111","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's buttons, imported only by the tool's component, so it is in no file of an off build. This hunk: -        </button> Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"7c484c0067c9183a","at":"+109","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's buttons, imported only by the tool's component, so it is in no file of an off build. This hunk: -        <button type=\"button\" data-plane-space-divide=\"\" aria-label={Math.abs(tidy) === 1 ? `Plane ${letter}  Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"829931bbc59b97ef","at":"+92","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's buttons, imported only by the tool's component, so it is in no file of an off build. This hunk: -        <button type=\"button\" data-plane-space-dial=\"down\" aria-label={`Multiple of plane ${PLANE_NAMES[partn Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"853d6ed2fd62c1ae","at":"+56","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's buttons, imported only by the tool's component, so it is in no file of an off build. This hunk: -            <button type=\"button\" data-step=\"down\" aria-label={`${spoken}: 1 less. It is ${plane[column]}.`}  Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"be5f88e86f1becd2","at":"+1,123 (added)","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's buttons, imported only by the tool's component, so it is in no file of an off build. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"d95920f12ca4bbec","at":"+94,2","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's buttons, imported only by the tool's component, so it is in no file of an off build. This hunk: -        <button type=\"button\" data-plane-space-dial=\"up\" aria-label={`Multiple of plane ${PLANE_NAMES[partner Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"f9705bf238810578","at":"+58","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's buttons, imported only by the tool's component, so it is in no file of an off build. This hunk: -            <button type=\"button\" data-step=\"up\" aria-label={`${spoken}: 1 more. It is ${plane[column]}.`} di Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
 -- 
 2.43.0
 

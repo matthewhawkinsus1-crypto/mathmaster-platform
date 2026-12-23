@@ -28,8 +28,8 @@ Patch 1 is a run of commits on the branch as it stands. Patches 2 to 7 are in de
 |---|---|---|---|---|---|---|
 | `PLANE-SPACE-1-SWITCH.patch` | main `32a5b9bb41f4` | `32a5b9bb4..44bf2ffac` | `e8efa1fd451f36cc603946b3c32e532d391bafce` | `ac8ac5406d41c424407f1dfae4db536bc5e41ce54acb78ec139ea52e7922fa6f` | 3 | 22117 tests, 22115 pass, 0 fail, 2 skipped |
 | `PLANE-SPACE-2-BUILD.patch` | `PLANE-SPACE-1-SWITCH` | `44bf2ffac..c23c7e352`, `b3a9f836c`, `5291bf28d` , `ebe544735` and `0acface7f` (the parts for this patch) | `11d8a5fbacbd621b35757bc20cea50a9f2c55e15` | `48956ac12a216f3c5b964f997b8c95c104c1ead996e611ec5cb71bf2e99e69ee` | 6 | 22117 tests, 22115 pass, 0 fail, 2 skipped |
-| `PLANE-SPACE-3-TURN.patch` | `PLANE-SPACE-2-BUILD` | `c23c7e352..e16b6aee6`, `5291bf28d` , `ebe544735` and `0acface7f` (the parts for this patch) | `28279800e92f40af13946b4d70b1f0c797a2dc12` | `2b40f53132135d3d0b4e3373d3ba072a8808883b58928ea277f8f5e94eb18048` | 3 | not run yet |
-| `PLANE-SPACE-4-FIT.patch` | `PLANE-SPACE-3-TURN` | `e16b6aee6..eee58c04d` | `afd37e6cd7416923587fa92ff1a6eb08faa8aa58` | `5a6ddfab4c1dc69c89a8acb6c2ca174bb123e2729d202b755e3cf73f8e20300e` | 4 | not run yet |
+| `PLANE-SPACE-3-TURN.patch` | `PLANE-SPACE-2-BUILD` | `c23c7e352..e16b6aee6`, `5291bf28d` , `ebe544735` and `0acface7f` (the parts for this patch) | `28279800e92f40af13946b4d70b1f0c797a2dc12` | `2b40f53132135d3d0b4e3373d3ba072a8808883b58928ea277f8f5e94eb18048` | 3 | 22117 tests, 22115 pass, 0 fail, 2 skipped |
+| `PLANE-SPACE-4-FIT.patch` | `PLANE-SPACE-3-TURN` | `e16b6aee6..eee58c04d` | `3b91e707cda498208ac6427a207a8ad27728274b` | `73053cc83b7d5d81fa92d460ede586f9971611b1518296510109eb1e48bd3ecf` | 4 | not run yet |
 
 Patches 1 to 6 are the tool and its tests. Patch 7 is the lesson, lands last, and can be left out: the tool lands without it.
 
@@ -97,6 +97,7 @@ In a browser (Chromium, 1366 by 768, a dev server with the switch on, the item m
 
 - `tests/browser/planeSpace.mjs`: Build it by keyboard alone, then by mouse alone, and the starred point.
 - `tests/browser/planeSpaceTurn.mjs`: Turn the planes by keyboard alone, then by mouse alone.
+- `tests/browser/planeSpaceScreen.mjs` (patch 4 on): by keyboard, focus stays on a button that turns itself off, and goes to the app's Next button when a right Submit closes the question; by mouse, the words and the label follow a drag while it is held; the dot is not drawn in an exit ticket and is drawn in practice; what is sent is the work and nothing else.
 - `tests/browser/planeSpaceFit.mjs`: inside the assignment's header, sticky navigator and support bar, the picture and every control including Submit are on screen at once, in the light, dark and high-contrast themes; Tab alone reaches every control and none is under a bar; plane colours against the background and ink (3 to 1 and 4.5 to 1); forced colours; reduced motion; sound silent until turned on; the picture's text alternative and the live description; the teacher's note. The fit and contrast checks were each broken on purpose once and failed.
 - `tests/browser/planeSpaceLesson.mjs`: the real lesson, imported as a teacher's paste is. Classwork 1 built by keyboard alone and marked right; practice 4 solved in eight moves by mouse alone and marked right; both fit between the app's bars.
 
@@ -138,7 +139,7 @@ A fourth fault came from a full run on the final tree: the move log put a label 
 
 ### The browser checks, on each patch's own tree
 
-Every browser check that exists at a patch was run against a dev server built from that patch's tree, at 1366×768: Build it (keyboard alone, mouse alone) on patches 2 to 7; Turn the planes (keyboard alone, mouse alone) on 3 to 7; the fit, themes, forced colours, reduced motion and sound check on 4 to 7; the real lesson on 7. All passed.
+Every browser check that exists at a patch was run against a dev server built from that patch's tree, at 1366×768: Build it (keyboard alone, mouse alone) on patches 2 to 7; Turn the planes (keyboard alone, mouse alone) on 3 to 7; the fit, themes, forced colours, reduced motion and sound check on 4 to 7; the screen check (focus, a drag, the dot, what is sent) on 4 to 7; the real lesson on 7. All passed.
 
 Getting there found a slip in the mouse check itself, not in the tool: it saved the picture's position once, and a line of words coming or going above the picture moves the picture a little, so a later press could miss the knob and slide the plane. The check now finds the picture afresh before each press. The small move of the picture is in the Polish notes.
 
@@ -151,6 +152,20 @@ The first full run on patch 2's tree failed 3 of 22,117 tests. All three were re
 3. **No scene opened the tool's draft fields.** The damaged-draft sweep (`toolDraftRestoreSweep.test.mjs`) reaches a switched tool through `tests/platform/fixtures/toolDraftScenes.mjs` and the switch's define in `tests/platform/helpers/toolDraftRender.mjs`. Two scenes and one define are added, each on its own line. The sweep then held the tool's `planes` and `moves` to every kind of damaged draft, and they passed.
 
 These three are existing test files this lane had not touched before: one added line in the first, two scenes in the second, one line in the third. Other lanes that add a switched tool add lines beside them.
+
+## From the screen audit of patch 2
+
+Audit eleven took patch 2 for the screen with the switch off, and asked for three changes before the switch goes on. They are in **patch 4**, the keyboard patch, so patches 2 and 3 stay as gated. On the trees of patches 2 and 3 alone the faults below are still there; the switch is off, so no one can reach them.
+
+1. **Focus lost when a button turned itself off.** By keyboard, pressing "x: 1 more" until it reached 3, or pressing Start over, left focus on the page with nothing chosen. The same was true of "Do this move" and the multiple in Turn the planes. Those buttons are now the app's own focus-safe button (`FocusSafeButton.jsx`): while it has focus it stays there and says it is unavailable.
+2. **Focus after a right Submit.** This one is the app's, for every tool: when a question closes, the question engine locks the whole tool inside a disabled group, so nothing in the tool can hold focus, and then puts focus on its own "Next question" button (`QuestionEngine.jsx`, "focus goes where the student goes next"). The auditor saw focus on nothing because the test page had no next question. The test page can now have one (`?next=1`), and the check confirms focus lands on Next and that the tool does not get in the way. A tool that grabbed focus for itself there would stop the app's move, so the tool does nothing.
+3. **Four planted faults that no check caught.** Each now turns `tests/browser/planeSpaceScreen.mjs` red: the dot drawn where verdicts are withheld; the words, and the picture's label, reading the planes from before a drag; and the work sent carrying more than the twelve numbers. The fourth, the tool's own group not disabled when locked, cannot be shown to fail: the app's group round every tool already disables every control, so the tool's is a second guard behind it. Said plainly, not tested.
+
+**A fault of my own that the new check found.** During a drag the picture compared each step with the planes on screen, which by then were the dragged ones. So on every other mouse move the picture flicked back to where it started, and a drag that ended on the wrong step was dropped. The earlier "A is tilted" failure in the mouse check, which I put down to the picture shifting by a line, was more likely this. A drag is now measured from where it began. Planted back, the check is red.
+
+Ten faults planted against the new check, ten red: a plain button in place of each focus-safe one (stepper, Start over, Do this move, the multiple), the drag measured against the screen, the dot shown where withheld, the words reading the old planes, the label reading the old planes, and the chosen plane sent with the work.
+
+**For a ruling, sent to the integrator by audit eleven:** where verdicts are withheld the dot is not drawn, but the words "All three meet in one point." are on screen before Submit. For the one-point task those words are the verdict. This is the same matter as the owner's Q226: Pre-Flight already refuses the tool in every one-try section until the words are reworked, and that rework is the later patch.
 
 ## From the grading audit of patch 1
 
@@ -227,7 +242,24 @@ finished 01:28:04Z
 
 ### PLANE-SPACE-3-TURN
 
-The gates for this patch have not finished yet. This page is updated when they do.
+```
+PATCH PLANE-SPACE-3-TURN  head 66f2ba6bf2c002f82b9bef0fdbb337a5037ec678  tree 28279800e92f40af13946b4d70b1f0c797a2dc12
+started 01:33:41Z
+lint: exit 0 ; lines naming planeSpace: 0
+tests/tools: exit 0 ; # tests 2073 # pass 2073 # fail 0 # skipped 0 
+off build: exit 0 ; files 783
+off build against main's, every file: diff exit 0 ; lines of difference 0
+first load, off: exit 0 ; signIn: 133.7 KB gzip in 19 files studentHome: 691.0 KB gzip in 193 files teacherHome: 802.0 KB gzip in 232 files First-load budget: within baseline. 
+on build: exit 0 ; files 788
+first load, on: exit 0 ; signIn: 133.7 KB gzip in 19 files studentHome: 691.2 KB gzip in 194 files teacherHome: 802.3 KB gzip in 233 files First-load budget: within baseline. 
+on build, files naming the tool: 5 ; PlaneSpace-4ZPZn8XQ.js 24184B PlaneSpace-zLFFyL0C.css 4862B planeSpace-CRbatQst.js 1965B planeSpace-DzU5UBiK.js 221B planeSpaceMath-DOZmM4eq.js 8425B 
+build:firebase: exit 0
+functions manifest against main: exit 0 ; functions: 280 function(s) at origin/main, 280 in this checkout. Every function's definition is identical. 
+check:writing: exit 0 ; Every text over a limit is on the list (7899 lines).
+audit:theme-colors: exit 0 ; Theme color audit passed (133 black/white, 82 light-palette and 41 indirect legacy groups; reductions are allowed).
+test:platform: exit 0 ; # tests 22117 # pass 22115 # fail 0 # cancelled 0 # skipped 2 # todo 0  ; real	52m14.591s
+finished 02:29:52Z
+```
 
 ### PLANE-SPACE-4-FIT
 
