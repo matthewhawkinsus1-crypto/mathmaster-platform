@@ -22,6 +22,8 @@ for (const size of fs.readdirSync(`${root}/chromium`)) {
       else if (same(c.saw) !== same(o.saw)) out(engine, size, name, 'ANSWERS DIFFER', `chromium ${plain(c.saw).slice(0, 160)}`, `here ${plain(o.saw).slice(0, 160)}`);
       const news = (o.problems || []).filter((p) => !(c.problems || []).includes(p)); if (news.length) out(engine, size, name, 'PAGE ERROR HERE ONLY', news[0]);
       if (!c.layout || !o.layout) continue;
+      // Not differences between engines: the minute the school was opened, a message that comes and goes, the hidden skip link.
+      const steady = (l) => l.filter(([n]) => !/:(Dismiss notification|Skip to main content)$/.test(n)).map(([n, ...box]) => [n.replace(/\d{1,2}:\d\d( [AP]M)?/g, 't'), ...box]); c.layout.controls = steady(c.layout.controls); o.layout.controls = steady(o.layout.controls);
       if ((o.layout.sideways > 1) !== (c.layout.sideways > 1)) out(engine, size, name, 'SCROLLS SIDEWAYS', `chromium ${c.layout.sideways}px`, `here ${o.layout.sideways}px`);
       const count = (l) => l.reduce((m, [n]) => m.set(n, (m.get(n) || 0) + 1), new Map()); const a = count(c.layout.controls), b = count(o.layout.controls);
       const missing = [...a].filter(([n, k]) => (b.get(n) || 0) < k).map(([n]) => n), extra = [...b].filter(([n, k]) => (a.get(n) || 0) < k).map(([n]) => n);
