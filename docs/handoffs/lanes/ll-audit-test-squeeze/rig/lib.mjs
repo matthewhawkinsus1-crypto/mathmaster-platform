@@ -1,5 +1,5 @@
 import fs from 'node:fs'; const { chromium } = await import(`${process.env.RIG}/engine.mjs`);
-export const PORT = { main: 5410, p1: 5411, p12: 5412, f1: 5412, f2: 5413, f2c: 5414 };
+export const PORT = { main: 5410, p1: 5411, p12: 5412, f1: 5412, f2: 5413, f2c: 5414, as: 5415, asf2: 5416 };
 export const LAUNCH = { calc: '[data-graphing-calculator-launcher]', sheet: '[data-sat-reference-launcher]' };
 export const PANEL = { calc: '[data-exam-tool-panel="graphingCalculator"]', sheet: '[data-exam-tool-panel="referenceSheet"]' };
 export const launch = (text = 1) => chromium.launch({ args: ['--no-sandbox', `--blink-settings=defaultFontSize=${16 * text}`] });

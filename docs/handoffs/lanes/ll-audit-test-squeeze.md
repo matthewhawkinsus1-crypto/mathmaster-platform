@@ -1,7 +1,7 @@
 # Audit: the question beside the calculator and the reference sheet
 
-- **State (2026-12-23):** verdicts on both forms are below. My full suite run on form 2 is still going.
-- **Read:** `claude/lane-secure-test-squeeze` @ `ce78bb7d1042`, on main `e9327740ce0d`.
+- **State (2026-12-23):** verdicts on both forms and on the assignment sheet patch are below. My full suite run on form 2 is still going.
+- **Read:** `claude/lane-secure-test-squeeze` @ `a75eb3af5667`, on main `e9327740ce0d`.
 
 ## Verdicts
 
@@ -10,6 +10,7 @@
 | 1. `TEST-TOOLS-ROOM-REMEASURED` | `b5e6b8a6ec24` | `66afc57c80a8` | **TAKE** (audit three's verdict; it still applies and passes the ledger) |
 | Form 1. `TEST-QUESTION-KEEPS-READABLE-WIDTH` | `82482607924d` | `2102b1f6f5f0` | **DO NOT TAKE.** It works as written, but it hides the whole question from students who need to copy numbers from it, most often those with large text in a teacher's own Test |
 | Form 2. `TEST-ONE-TOOL-FOR-LARGE-TEXT` | `ba0cc3d8e232` | `5fcbd3d82bd1` | **TAKE**, once the owner says yes |
+| `ASSIGNMENT-SHEET-BESIDE-QUESTION` (stands alone) | `d64ab76431fa` | `e094a0e7ad41` | **TAKE**, once the owner says yes |
 
 Both trees on `44403d0d1fe9` are the lane's too. Take one form, never both, in a pull request of its own after patch 1.
 
@@ -33,6 +34,24 @@ In every row the student can see the clock. "No question" means no task, no numb
 Suggested words: "For students using large text on a Chromebook, may one tool be open at a time, in tests and on assignments, so the question or the calculator is not squeezed or covered?"
 
 Pictures: [tablet and 175% zoom, three ways](ll-audit-test-squeeze/shots/07-three-ways-tablet-and-zoom.jpg), [large text, three ways](ll-audit-test-squeeze/shots/08-three-ways-large-text.jpg).
+
+## `ASSIGNMENT-SHEET-BESIDE-QUESTION`
+
+On an ordinary assignment, the reference sheet now sits beside the question on small screens instead of over half of it. The table shows what the student can bring into sight with the sheet open. It is the same at text 100%, 150% and 200%, and the same with form 2 added.
+
+| Window | Today | With the patch |
+| --- | --- | --- |
+| Upright tablet, 768 by 1024 | 4 of 8 numbers; the task, answer box and Submit cut off | everything |
+| Chromebook at 175% zoom, 781 by 439 | none of the 8 numbers; the answer box cut off | everything |
+| Phone held sideways, 844 by 390 | 2 of 8 numbers at ordinary text, none at large; the answer box cut off | everything |
+| 1366, 1024, 125% and 150% zoom | beside the question | the same |
+
+[Picture](ll-audit-test-squeeze/shots/10-assignment-sheet-patch.jpg)
+
+- **Nothing lost:** a typed answer stays through opening, turning both ways and Escape. The question gets its full width and its own style back when the sheet closes. After a turn, Escape does not put focus back on the References button; main does the same.
+- **Tests:** the 299 tests nearest the change pass. I broke the patch three ways and each was caught. Lint and the ledger pass. First load is 0 bytes by content. No security file is touched. I did not run the full suite on it; the lane's was still going.
+- **With other patches:** the save-retry draft gives `814a0d424318` and the storage patch `656863271520`, in both orders. **With either form it does not apply plainly:** a three-way merge leaves one conflict, in the ledger record `AssignmentReferenceSheet.jsx.json`. Keep both entries. The product code merges by itself.
+- **Not tried:** a graphing or drawing question in the narrower space, Safari, Firefox, a real device.
 
 ## Found on the way, already on main: the Test's scratchpad loses its drawing
 
@@ -61,7 +80,7 @@ It needs a lane of its own.
 
 These are the lane's trees, the same in both orders. Applied only, not run. **The save-retry draft and the storage patch conflict with each other** in one ledger record (`SecureExamContainer.jsx.json`), with or without these forms.
 
-**Not run on the new cuts:** Safari, Firefox, real devices, real full screen, the browser's own zoom, STAAR mode, dark mode, forced colours, and the lane's own browser checks. The lane's separate patch for the assignment sheet lying over the question has not reached me.
+**Not run on the new cuts:** Safari, Firefox, real devices, real full screen, the browser's own zoom, STAAR mode, dark mode, forced colours, and the lane's own browser checks.
 
 # Earlier: patch 2 as first cut (`82723d9050e9`), device by device
 
