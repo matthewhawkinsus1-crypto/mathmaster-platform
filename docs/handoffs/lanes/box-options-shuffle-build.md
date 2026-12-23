@@ -5,6 +5,14 @@
 
 ## Latest, newest first
 
+### 2026-12-23 15:30 UTC: on main `dc8f618d28a3`; 1 and its 2 land as ONE pull request
+
+- **Main moved to `dc8f618d28a3` (#936, #946).** Patch 1, 2C-MIN and 2C apply unchanged, same sha256. None of their files is among those that changed. Trees: 1 + 2C-MIN `a55dd56544a8e85a30fbfc111af42733b3f2fab7`; 1 + 2C `bbbf252dd1293872aa47a1065bfbc80f198479c8`.
+- **Ledger: exit 0 for each pair against main. Exit 1 for 2C-MIN or 2C measured on patch 1 alone.** Both change a line of `src/QuestionEngine.jsx` that patch 1 has just recorded. **So patch 1 and its 2 must land as one pull request.** As two, the second would need its ledger rows written again. This was not tested before now; the earlier "exit 0" for these two forms was always against main. 2A does not have this.
+- **The browser list moves to this main,** under a quarter done. What it gave on 1 + 2C, main `0d0883f236ff`, in CI's fonts: 4 passed (`secured-tool-browser-contract`, `student-runtime-2`, `student-runtime-4`, `pass3-student-screens`), 2 red (`student-runtime`, `student-runtime-3`, both described below), 2 stopped before they ended. The re-runs had not begun.
+- **Running on this main, in this order:** lint, `tests/tools`, the nearest platform tests, the plain checks and `test:path-release` on 1 + 2C-MIN; the nearest tests on 1 + 2C; then CI's browser jobs on 1 + 2C with the rig at `0464cf0ad`, which warms each driver's first page. The two red jobs and `pass3-student-screens-2` go first, one at a time, with nothing beside them.
+- **Not run on this main:** the full platform suite, build and first load.
+
 ### 2026-12-23 15:20 UTC: the full suite passes on 1 + 2C-MIN, main `0d0883f236ff`
 
 | Ran on 1 + 2C-MIN, tree `3740848f251326eb461d06ea8f16c76a78f9a6bc` | Exit |
