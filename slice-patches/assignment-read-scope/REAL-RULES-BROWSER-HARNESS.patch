@@ -1,0 +1,595 @@
+From 90d442b94ad51e51d4807745592fa38e5e44e18d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 16:54:01 +0000
+Subject: [PATCH] A real browser signs a student in and opens a lesson under
+ the real rules
+
+The rules tests ask the rules one request at a time. The browser journeys run
+the app on rules that allow everything, or on no Firestore at all. Neither
+shows whether the app a student loads still works when a rule starts refusing
+something. This harness does, and later journeys can build on it.
+
+tests/browser/realRules/ serves the real app with one module replaced
+(tests/browser/emulator/firebaseRealRules.js, for src/firebase.js and
+src/firebaseApp.js): Auth, Firestore and Functions are the real SDKs, each on
+an emulator. The Firestore emulator holds the repository's own firestore.rules.
+The callables are the deployed functions, hosted as the callable-boundary suite
+hosts them. The school is the teacher harness's synthetic one.
+
+The first journey (npm run test:real-rules-browser:emulator): a student types
+their ID and PIN into the app's own sign-in screen, the real studentSignIn
+mints the token, and they open the day's lesson to its first question. Twice:
+with the two assignment read switches absent, as the live project is, and with
+both on. Each time it also asks the rules, from the student's own browser, what
+a student may read, so a run on the wrong rules or with a switch never read
+cannot pass.
+
+Tests only: no file of src/ or functions/ changes, and no workflow runs it yet.
+
+https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
+---
+ package.json                                  |   1 +
+ tests/browser/emulator/firebaseRealRules.js   |  70 ++++++++
+ tests/browser/realRules/realRulesSchool.mjs   | 165 ++++++++++++++++++
+ .../realRules/studentLessonJourney.mjs        | 129 ++++++++++++++
+ tests/browser/realRules/vite.config.mjs       |  65 +++++++
+ tests/platform/harnessModuleSwap.test.mjs     |   2 +
+ .../platform/realRulesBrowserHarness.test.mjs |  64 +++++++
+ 7 files changed, 496 insertions(+)
+ create mode 100644 tests/browser/emulator/firebaseRealRules.js
+ create mode 100644 tests/browser/realRules/realRulesSchool.mjs
+ create mode 100644 tests/browser/realRules/studentLessonJourney.mjs
+ create mode 100644 tests/browser/realRules/vite.config.mjs
+ create mode 100644 tests/platform/realRulesBrowserHarness.test.mjs
+
+diff --git a/package.json b/package.json
+index 6917f0c8..bc64f99a 100644
+--- a/package.json
++++ b/package.json
+@@ -84,6 +84,7 @@
+     "test:district-export-purge:emulator": "firebase emulators:exec --only firestore,auth,storage --project demo-district-export-purge --config tests/integration/districtExportPurge/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/districtExportPurge/*.test.mjs\"",
+     "test:account-merge:emulator": "firebase emulators:exec --only firestore,auth --project demo-account-merge --config tests/integration/studentAccountMerge/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/studentAccountMerge/*.test.mjs\"",
+     "test:two-district-rehearsal:emulator": "firebase emulators:exec --only firestore,auth,storage --project demo-two-district-rehearsal --config tests/integration/twoDistrictRehearsal/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs\"",
++    "test:real-rules-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/studentLessonJourney.mjs\"",
+     "test:callable-boundaries:emulator": "firebase emulators:exec --only firestore,auth --project demo-callable-boundaries --config tests/integration/callableBoundaries/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/callableBoundaries/*.test.mjs\"",
+     "test:callable-isolation:emulator": "firebase emulators:exec --only firestore,auth --project demo-callable-isolation --config tests/integration/callableIsolation/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/callableIsolation/*.test.mjs\"",
+     "test:persistence-v3": "node --test tests/platform/persistenceV3.test.mjs",
+diff --git a/tests/browser/emulator/firebaseRealRules.js b/tests/browser/emulator/firebaseRealRules.js
+new file mode 100644
+index 00000000..c030c5cd
+--- /dev/null
++++ b/tests/browser/emulator/firebaseRealRules.js
+@@ -0,0 +1,70 @@
++/*
++ * Stands in for src/firebase.js AND src/firebaseApp.js in the real-rules
++ * harness ONLY (tests/browser/realRules/).
++ *
++ * The other harnesses give the app no sign-in at all (firebaseEmulator.js:
++ * `auth = null`, rules that allow everything) or fake every Firebase module
++ * (teacherWorkflow/). This one gives it the real SDKs, each pointed at an
++ * emulator: Auth at the Auth emulator, Firestore at the Firestore emulator
++ * holding the repository's own firestore.rules, and Functions at the harness's
++ * own page address, which the dev server passes on to the real callables
++ * hosted beside it (vite.config.mjs there). So a sign-in is a real token, and
++ * every read is decided by the rules a student's browser meets.
++ *
++ * Where the emulators are comes from the dev server (a build-time constant):
++ * a `demo-` project id, which the Firebase tools never take to a real project,
++ * on this machine. Anything else and this module refuses to load.
++ */
++import { initializeApp, getApps, getApp } from 'firebase/app';
++import { connectAuthEmulator, getAuth, onIdTokenChanged } from 'firebase/auth';
++import { connectFunctionsEmulator, getFunctions } from 'firebase/functions';
++import {
++  collection, connectFirestoreEmulator, doc, getDoc, getDocs, initializeFirestore, persistentLocalCache,
++  persistentMultipleTabManager, query, where,
++} from 'firebase/firestore';
++import { carryCallerDistrict } from '../../../src/platform/district/browserCarriesDistrict.js';
++
++const place = globalThis.__REAL_RULES_HARNESS__ || {};
++const LOCAL = /^(127\.0\.0\.1|localhost):\d+$/;
++if (!String(place.project || '').startsWith('demo-')) throw new Error('The real-rules harness runs only under a demo- project id.');
++for (const name of ['firestore', 'auth']) {
++  if (!LOCAL.test(String(place[name] || ''))) throw new Error(`The real-rules harness needs the ${name} emulator on this machine.`);
++}
++if (!LOCAL.test(window.location.host)) throw new Error('The real-rules harness is served from this machine only.');
++
++const app = getApps().length ? getApp() : initializeApp({ projectId: place.project, apiKey: 'emulator-only' });
++
++export const auth = getAuth(app);
++connectAuthEmulator(auth, `http://${place.auth}`, { disableWarnings: true });
++
++// The app asks for a callable at {host}/{project}/us-central1/{name}. The host
++// is this page's own: the dev server hands those paths to the callables.
++export const functions = getFunctions(app);
++connectFunctionsEmulator(functions, window.location.hostname, Number(window.location.port));
++
++// The cache the app really runs on (src/firebase.js).
++export const db = initializeFirestore(app, {
++  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
++});
++const [firestoreHost, firestorePort] = place.firestore.split(':');
++connectFirestoreEmulator(db, firestoreHost, Number(firestorePort));
++export { app };
++
++// As src/firebase.js ends: off, as shipped, unless the dev server was asked for a switch.
++if (globalThis.__BROWSER_CARRIES_DISTRICT__ || globalThis.__QUERIES_ASK_BY_DISTRICT__) carryCallerDistrict(db, auth, onIdTokenChanged, where);
++
++/*
++ * WHAT THE RULES ANSWER THIS BROWSER, asked with the app's own Firestore and
++ * the token the sign-in left it. A journey uses it to show which rules are
++ * loaded: an answer the permissive harness rules would never give.
++ */
++const answer = (promise, read) => promise.then(read, (error) => ({ refused: String(error?.code || error) }));
++window.__realRulesProbe = Object.freeze({
++  signedInAs: () => auth.currentUser?.uid || null,
++  readOne: (path) => answer(getDoc(doc(db, path)), (snapshot) => ({ exists: snapshot.exists() })),
++  listAll: (name) => answer(getDocs(collection(db, name)), (snapshot) => ({ ids: snapshot.docs.map((entry) => entry.id).sort() })),
++  listLessonsOfClass: (classId) => answer(
++    getDocs(query(collection(db, 'assignments'), where('assignedClassIds', 'array-contains', classId))),
++    (snapshot) => ({ ids: snapshot.docs.map((entry) => entry.id).sort() }),
++  ),
++});
+diff --git a/tests/browser/realRules/realRulesSchool.mjs b/tests/browser/realRules/realRulesSchool.mjs
+new file mode 100644
+index 00000000..638f78c6
+--- /dev/null
++++ b/tests/browser/realRules/realRulesSchool.mjs
+@@ -0,0 +1,165 @@
++/*
++ * A SCHOOL IN THE EMULATORS THAT A REAL BROWSER SIGNS IN TO, UNDER THE
++ * REPOSITORY'S OWN firestore.rules. For journeys to build on.
++ *
++ * Run inside `firebase emulators:exec --only firestore,auth --project demo-…`
++ * with the repository's root firebase.json (npm run
++ * test:real-rules-browser:emulator). `openRealRulesSchool()` then:
++ *
++ *   rules      uploads the rules file it is given to the Firestore emulator
++ *              (firestore.rules unless a journey names the district draft),
++ *              and reads back that a signed-out read is refused;
++ *   callables  loads the deployed functions in this process and serves them
++ *              over HTTP exactly as tests/integration/callableBoundaries does
++ *              (callableHost.mjs: real tokens, the real onCall wrapper,
++ *              Google Classroom a recording stub), so the sign-in screen's
++ *              studentSignIn is the real one;
++ *   app        starts the dev server of vite.config.mjs here: the real app
++ *              with one module replaced (emulator/firebaseRealRules.js);
++ *   school     seeds the teacher-workflow harness's synthetic school
++ *              (teacherWorkflow/fixture.js: invented names only) through the
++ *              Admin SDK, and gives each student asked for a PIN.
++ *
++ * A journey then drives the app's own sign-in screen (`signInStudent`), and
++ * sets the two assignment read switches the rules read
++ * (`setAssignmentReadScope`: platformFlags/assignmentReadScope, written as
++ * the Admin SDK writes it for the root administrator's callable).
++ *
++ * WHAT IS NOT REAL. The browser's clock is the school morning every teacher
++ * harness uses (teacherWorkflow/schoolClock.mjs), so the school is seeded for
++ * that morning; the functions and the emulators keep this machine's clock.
++ * No Firestore trigger fires (the functions are hosted here, not in the
++ * Functions emulator), and there is no Storage emulator.
++ */
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { newSchoolContext, schoolNow } from '../teacherWorkflow/schoolClock.mjs';
++import { buildTeacherWorkflowFixture } from '../teacherWorkflow/fixture.js';
++
++const here = path.dirname(fileURLToPath(import.meta.url));
++export const repo = path.resolve(here, '../../..');
++
++export const PROJECT = String(process.env.GCLOUD_PROJECT || '');
++const FIRESTORE = String(process.env.FIRESTORE_EMULATOR_HOST || '');
++const AUTH = String(process.env.FIREBASE_AUTH_EMULATOR_HOST || '');
++assert.match(PROJECT, /^demo-/, 'run under a demo- project id (firebase emulators:exec --project demo-…), which never reaches a real project');
++assert.ok(FIRESTORE && AUTH, 'run inside firebase emulators:exec --only firestore,auth: both emulator hosts must be set');
++
++const PORT = Number(process.env.REAL_RULES_PORT || 5186);
++const CALLABLES_PORT = Number(process.env.REAL_RULES_CALLABLES_PORT || 5187);
++export const ORIGIN = `http://127.0.0.1:${PORT}`;
++export const PIN = '2468';
++export const READ_SCOPE_FLAG = 'platformFlags/assignmentReadScope';
++
++const requireFromFunctions = createRequire(path.join(repo, 'functions/package.json'));
++
++/** Firestore refuses `undefined`; the fixture leaves some fields so. Dates and Timestamps are kept as they are. */
++const withoutUndefined = (value) => {
++  if (Array.isArray(value)) return value.map(withoutUndefined);
++  if (!value || typeof value !== 'object' || Object.getPrototypeOf(value) !== Object.prototype) return value;
++  return Object.fromEntries(Object.entries(value).filter(([, entry]) => entry !== undefined).map(([key, entry]) => [key, withoutUndefined(entry)]));
++};
++
++const emulatorRequest = async (url, options, what) => {
++  const response = await fetch(url, options);
++  assert.ok(response.ok, `${what}: the Firestore emulator answered ${response.status} ${await response.text()}`);
++  return response;
++};
++
++/**
++ * @param {object} [options]
++ * @param {string} [options.rulesFile] the rules to load, relative to the repository
++ * @param {string} [options.questions] the fixture's lesson (`?questions=` in the teacher harness)
++ * @param {string[]} [options.pinStudents] students given the PIN
++ */
++export async function openRealRulesSchool({ rulesFile = 'firestore.rules', questions = 'real', pinStudents = [] } = {}) {
++  // The functions' own port, fixed so the dev server can pass callables on to it.
++  process.env.CALLABLE_BOUNDARIES_FUNCTIONS_PORT = String(CALLABLES_PORT);
++  const host = await import('../../integration/callableBoundaries/callableHost.mjs');
++  assert.equal(host.functionsHost.port, CALLABLES_PORT);
++  const { db, adminAuth, writeDocuments } = host;
++  const { Timestamp } = requireFromFunctions('firebase-admin/firestore');
++  const authLib = requireFromFunctions('./lib/auth.js');
++
++  const loadRules = async (file) => {
++    await emulatorRequest(`http://${FIRESTORE}/emulator/v1/projects/${PROJECT}:securityRules`, {
++      method: 'PUT',
++      headers: { 'Content-Type': 'application/json' },
++      body: JSON.stringify({ rules: { files: [{ name: 'firestore.rules', content: readFileSync(path.join(repo, file), 'utf8') }] } }),
++    }, `loading ${file}`);
++  };
++  await loadRules(rulesFile);
++
++  const seed = async () => {
++    await emulatorRequest(`http://${FIRESTORE}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' }, 'emptying the emulator');
++    const fixture = buildTeacherWorkflowFixture({ now: schoolNow(), Timestamp, params: new URLSearchParams({ questions }) });
++    await writeDocuments(Object.entries(fixture).map(([docPath, data]) => [docPath, withoutUndefined(data)]));
++    await writeDocuments(pinStudents.map((studentId) => [
++      `${authLib.CREDENTIALS_COLLECTION}/${authLib.studentIdKey(authLib.normalizeStudentId(studentId))}`,
++      { studentIdKey: authLib.studentIdKey(authLib.normalizeStudentId(studentId)), ...authLib.hashPasscode(PIN), resetRequired: false },
++    ]));
++    return fixture;
++  };
++
++  const { createServer } = await import('vite');
++  const server = await createServer({ configFile: path.join(here, 'vite.config.mjs'), logLevel: 'warn' });
++  await server.listen();
++
++  return {
++    db,
++    adminAuth,
++    origin: ORIGIN,
++    loadRules,
++    /** Empty the database and seed the school again, as it is on the school morning. */
++    seed,
++    /** The two switches the rules read. `null` removes the record: the state the live project is in today. */
++    setAssignmentReadScope: async (flags) => {
++      if (flags === null) await db.doc(READ_SCOPE_FLAG).delete();
++      else await db.doc(READ_SCOPE_FLAG).set({ studentListScoped: flags.studentListScoped === true, studentGetScoped: flags.studentGetScoped === true });
++    },
++    close: async () => {
++      await server.close();
++      await host.shutdown();
++    },
++  };
++}
++
++/**
++ * A school Chromebook's page: the school's clock and zone, and no request leaves this machine
++ * (anything else is refused and recorded in `page.realRules.blocked`).
++ */
++export async function newSchoolPage(browser, options = {}) {
++  const context = await newSchoolContext(browser, { viewport: { width: 1280, height: 800 }, ...options });
++  const page = await context.newPage();
++  const seen = { blocked: [], pageErrors: [], refusals: [] };
++  await context.route(() => true, (route) => {
++    const { hostname } = new URL(route.request().url());
++    if (hostname === '127.0.0.1' || hostname === 'localhost') return route.continue();
++    seen.blocked.push(route.request().url());
++    return route.abort();
++  });
++  page.on('pageerror', (error) => seen.pageErrors.push(String(error?.message || error)));
++  // What the app itself logs when the rules refuse it something (a refusal, or a rule that could not be
++  // evaluated, which refuses too). A refusal the app swallows without a word is not seen here.
++  page.on('console', (message) => {
++    const text = message.text();
++    if (/permission-denied|insufficient permissions|evaluation error|FirebaseError/i.test(text)) seen.refusals.push(text.replace(/\s+/g, ' ').slice(0, 300));
++  });
++  page.realRules = seen;
++  return { context, page };
++}
++
++/** The app's own sign-in screen: student ID and PIN, then the signed-in app. */
++export async function signInStudent(page, { studentId, pin = PIN, origin = ORIGIN }) {
++  await page.goto(`${origin}/`, { timeout: 180_000 });
++  await page.getByPlaceholder('e.g. S1042').first().fill(studentId, { timeout: 180_000 });
++  await page.getByLabel('PIN', { exact: true }).fill(pin);
++  await page.locator('.mm-login__submit').first().click();
++  await page.getByText('Log Out').first().waitFor({ timeout: 120_000 });
++}
++
++/** What the rules answer this browser (emulator/firebaseRealRules.js). */
++export const probe = (page, call, argument) => page.evaluate(([name, value]) => window.__realRulesProbe[name](value), [call, argument]);
+diff --git a/tests/browser/realRules/studentLessonJourney.mjs b/tests/browser/realRules/studentLessonJourney.mjs
+new file mode 100644
+index 00000000..554e64af
+--- /dev/null
++++ b/tests/browser/realRules/studentLessonJourney.mjs
+@@ -0,0 +1,129 @@
++// A STUDENT SIGNS IN AND OPENS A LESSON, IN A REAL BROWSER, UNDER THE REAL firestore.rules.
++//
++//   npm run test:real-rules-browser:emulator
++//
++// The rules tests (tests/rules) ask the rules one request at a time, and the
++// browser journeys run the app on rules that allow everything or on no
++// Firestore at all. Neither shows whether the app a student really loads still
++// works when a rule starts refusing something. This does, for the two
++// assignment read switches (firestore.rules: studentAssignmentListScoped,
++// studentAssignmentGetScoped), which REMOVE access when they are turned on:
++//
++//   student 910002 (Algebra II, Period 3) types their ID and PIN into the
++//   app's own sign-in screen; studentSignIn (the real callable) mints the
++//   token; the app loads their roster row, their class's lessons and the
++//   lesson of the day, and they open it to its first question.
++//
++// Twice, on a school seeded afresh each time: with the switch record absent
++// (the live project today) and with both switches on. Each time the journey
++// also asks the rules, with the app's own Firestore and the student's own
++// token, what a student may read, so that a run on the wrong rules or with a
++// switch that was never read cannot pass:
++//
++//                                     switches off      both on
++//   another class's lesson, by id     allowed           REFUSED
++//   every lesson, listed              allowed           REFUSED
++//   another class's lessons, listed   allowed           REFUSED
++//   their own class's lessons, listed allowed           allowed (the same four)
++//   their own lesson, by id           allowed           allowed
++//   another student's PIN record      REFUSED           REFUSED
++//   anything, signed out              REFUSED           REFUSED
++//
++// Exit code 1 on any finding. REAL_RULES_SHOTS=<dir> saves a screenshot of each lesson.
++import { mkdirSync } from 'node:fs';
++import { newSchoolPage, openRealRulesSchool, probe, signInStudent } from './realRulesSchool.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++
++const SHOTS = process.env.REAL_RULES_SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++
++const STUDENT = '910002';
++const OWN_CLASS = 'c-alg2-p3';
++const OTHER_CLASS = 'c-alg1-p5';
++const OWN_LESSON = 'a-today';
++const OTHER_LESSON = 'a-p5';
++const OWN_CLASS_LESSONS = ['a-lastweek', 'a-mp1', 'a-today', 'a-yesterday'];
++const EVERY_LESSON = ['a-lastweek', 'a-library', 'a-mp1', 'a-p1-ready', 'a-p5', 'a-today', 'a-yesterday'];
++const REFUSED = { refused: 'permission-denied' };
++
++const STATES = [
++  { name: 'switches off (no switch record)', flags: null, narrowed: false },
++  { name: 'both switches on', flags: { studentListScoped: true, studentGetScoped: true }, narrowed: true },
++];
++
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail ? ` — ${detail}` : ''}`);
++  if (!ok) failures.push(`${label}${detail ? `: ${detail}` : ''}`);
++  return Boolean(ok);
++};
++const same = (actual, expected, label) => check(JSON.stringify(actual) === JSON.stringify(expected), label, `rules answered ${JSON.stringify(actual)}`);
++
++const school = await openRealRulesSchool({ pinStudents: [STUDENT] });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++const browser = await chromium.launch(launch);
++const refusalsSeen = {};
++
++try {
++  for (const state of STATES) {
++    console.log(`\n== ${state.name}`);
++    const fixture = await school.seed();
++    await school.setAssignmentReadScope(state.flags);
++    const { context, page } = await newSchoolPage(browser);
++    try {
++      // Signed out, on the sign-in screen: the rules give nothing away.
++      await page.goto(`${school.origin}/`, { timeout: 180_000 });
++      await page.getByPlaceholder('e.g. S1042').first().waitFor({ timeout: 180_000 });
++      same(await probe(page, 'readOne', `assignments/${OWN_LESSON}`), REFUSED, `${state.name}: signed out, a lesson is refused`);
++
++      await signInStudent(page, { studentId: STUDENT });
++      check(await probe(page, 'signedInAs') === `student:${STUDENT}`, `${state.name}: the sign-in screen signed the student in`, String(await probe(page, 'signedInAs')));
++
++      const title = fixture[`assignments/${OWN_LESSON}`].title;
++      await page.getByText(title).first().waitFor({ timeout: 60_000 }).then(
++        () => check(true, `${state.name}: the student's lesson is on their screen`),
++        () => check(false, `${state.name}: the student's lesson is on their screen`, `"${title}" never appeared`),
++      );
++
++      // What the rules answer the student's own browser.
++      const open = (ids) => (state.narrowed ? REFUSED : { ids });
++      same(await probe(page, 'readOne', `assignments/${OWN_LESSON}`), { exists: true }, `${state.name}: their own lesson, by id`);
++      same(await probe(page, 'listLessonsOfClass', OWN_CLASS), { ids: OWN_CLASS_LESSONS }, `${state.name}: their own class's lessons, listed`);
++      same(await probe(page, 'readOne', `assignments/${OTHER_LESSON}`), state.narrowed ? REFUSED : { exists: true }, `${state.name}: another class's lesson, by id`);
++      same(await probe(page, 'listAll', 'assignments'), open(EVERY_LESSON), `${state.name}: every lesson, listed`);
++      same(await probe(page, 'listLessonsOfClass', OTHER_CLASS), open([OTHER_LESSON]), `${state.name}: another class's lessons, listed`);
++      same(await probe(page, 'readOne', 'studentCredentials/910003'), REFUSED, `${state.name}: another student's PIN record`);
++
++      // The lesson opens to its first question.
++      await page.getByRole('button', { name: /^(Continue|Resume Question|Start)/ }).first().click({ timeout: 60_000 });
++      await page.locator('.mathmaster-question-stage').first().waitFor({ timeout: 60_000 }).then(
++        () => check(true, `${state.name}: the lesson opens to a question`),
++        () => check(false, `${state.name}: the lesson opens to a question`, 'no question appeared'),
++      );
++      await page.waitForTimeout(2500);
++      if (SHOTS) await page.screenshot({ path: `${SHOTS}/${state.narrowed ? 'on' : 'off'}-lesson.png` });
++
++      check(page.realRules.pageErrors.length === 0, `${state.name}: no error on the page`, page.realRules.pageErrors.slice(0, 3).join(' | '));
++      check(page.realRules.blocked.length === 0, `${state.name}: the page asked for nothing off this machine`, page.realRules.blocked.slice(0, 3).join(' | '));
++      refusalsSeen[state.name] = [...new Set(page.realRules.refusals)].sort();
++      console.log(`     refusals the app logged: ${refusalsSeen[state.name].length ? '' : 'none'}`);
++      refusalsSeen[state.name].forEach((line) => console.log(`       ${line}`));
++    } finally {
++      await context.close();
++    }
++  }
++  // Turning the switches on takes nothing away that the app, for a rostered student, asks for.
++  const [off, on] = STATES.map((state) => refusalsSeen[state.name] || []);
++  const added = on.filter((line) => !off.includes(line));
++  check(added.length === 0, 'with the switches on the app logs no refusal it did not log with them off', added.join(' | '));
++} catch (error) {
++  check(false, 'the journey ran to its end', String(error?.stack || error));
++} finally {
++  await browser.close();
++  await school.close();
++}
++
++console.log(failures.length ? `\n${failures.length} finding(s):\n${failures.map((line) => `  - ${line}`).join('\n')}` : '\nA student signs in and opens their lesson under the real rules, switches off and on.');
++process.exit(failures.length ? 1 : 0);
+diff --git a/tests/browser/realRules/vite.config.mjs b/tests/browser/realRules/vite.config.mjs
+new file mode 100644
+index 00000000..08078e6d
+--- /dev/null
++++ b/tests/browser/realRules/vite.config.mjs
+@@ -0,0 +1,65 @@
++/*
++ * THE REAL APP, SIGNED IN FOR REAL, UNDER THE REAL firestore.rules.
++ *
++ *   npm run test:real-rules-browser:emulator
++ *
++ * The app's own index.html and every module of src/, with exactly one module
++ * replaced: tests/browser/emulator/firebaseRealRules.js stands in for
++ * src/firebase.js and src/firebaseApp.js (it says what it connects to).
++ * Nothing else is faked: the sign-in screen, AuthProvider, the student's
++ * listeners and the services that call functions are the shipped ones.
++ *
++ * A callable is asked for at this server's own address
++ * (/{project}/us-central1/{name}) and passed on to the functions the journey
++ * hosts in its own process (realRulesSchool.mjs), so the browser makes no
++ * cross-origin request for one.
++ *
++ * REAL_RULES_BROWSER_SWITCHES names build switches to read as on, comma
++ * separated, for a later journey that needs one (BROWSER_CARRIES_DISTRICT,
++ * QUERIES_ASK_BY_DISTRICT). Unset, the build is as shipped: every one off.
++ */
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { defineConfig } from 'vite';
++import react from '@vitejs/plugin-react';
++import { swapModules } from '../emulator/swapModules.mjs';
++import { skipOpenedExample } from '../teacherWorkflow/skipOpenedExample.mjs';
++
++const here = path.dirname(fileURLToPath(import.meta.url));
++const repo = path.resolve(here, '../../..');
++const standIn = path.join(repo, 'tests/browser/emulator/firebaseRealRules.js');
++
++const project = String(process.env.GCLOUD_PROJECT || '');
++const port = Number(process.env.REAL_RULES_PORT || 5186);
++const callablesPort = Number(process.env.REAL_RULES_CALLABLES_PORT || 5187);
++const SWITCHES = { BROWSER_CARRIES_DISTRICT: '__BROWSER_CARRIES_DISTRICT__', QUERIES_ASK_BY_DISTRICT: '__QUERIES_ASK_BY_DISTRICT__' };
++const asked = String(process.env.REAL_RULES_BROWSER_SWITCHES || '').split(',').map((name) => name.trim()).filter(Boolean);
++const unknown = asked.filter((name) => !Object.hasOwn(SWITCHES, name));
++if (unknown.length) throw new Error(`REAL_RULES_BROWSER_SWITCHES names no such switch: ${unknown.join(', ')}`);
++
++export default defineConfig({
++  root: repo,
++  cacheDir: path.join(repo, 'node_modules/.vite-real-rules-harness'),
++  plugins: [
++    swapModules('mm-real-rules-harness', [
++      [path.join(repo, 'src/firebase.js'), standIn],
++      [path.join(repo, 'src/firebaseApp.js'), standIn],
++    ]),
++    react(),
++    skipOpenedExample(),
++  ],
++  define: {
++    'globalThis.__REAL_RULES_HARNESS__': JSON.stringify({
++      project,
++      firestore: String(process.env.FIRESTORE_EMULATOR_HOST || ''),
++      auth: String(process.env.FIREBASE_AUTH_EMULATOR_HOST || ''),
++    }),
++    ...Object.fromEntries(asked.map((name) => [`globalThis.${SWITCHES[name]}`, 'true'])),
++  },
++  server: {
++    host: '127.0.0.1',
++    port,
++    strictPort: true,
++    proxy: project ? { [`^/${project}/us-central1/`]: { target: `http://127.0.0.1:${callablesPort}` } } : {},
++  },
++});
+diff --git a/tests/platform/harnessModuleSwap.test.mjs b/tests/platform/harnessModuleSwap.test.mjs
+index 91429f9d..a96b610b 100644
+--- a/tests/platform/harnessModuleSwap.test.mjs
++++ b/tests/platform/harnessModuleSwap.test.mjs
+@@ -116,6 +116,8 @@ const FIREBASE_SWAPPING_CONFIGS = [
+   '../secureExamNavigation.vite.config.mjs',
+   '../liveChallengeTeachingQa.vite.config.mjs',
+   '../forcedColors.vite.config.mjs',
++  // The one harness with a real sign-in: its stand-in connects Auth, Functions and Firestore to emulators.
++  '../realRules/vite.config.mjs',
+ ];
+ 
+ test('every harness that swaps firebase.js swaps firebaseApp.js, however the sign-in path imports it', { timeout: 180_000 }, async () => {
+diff --git a/tests/platform/realRulesBrowserHarness.test.mjs b/tests/platform/realRulesBrowserHarness.test.mjs
+new file mode 100644
+index 00000000..aa386139
+--- /dev/null
++++ b/tests/platform/realRulesBrowserHarness.test.mjs
+@@ -0,0 +1,64 @@
++// THE REAL-RULES BROWSER HARNESS CANNOT REACH A REAL PROJECT, AND RUNS ON THE RULES THAT SHIP.
++//
++// tests/browser/realRules/ signs a real browser in to the real app, against emulators, under the repository's own
++// firestore.rules (npm run test:real-rules-browser:emulator). It is the one browser harness with a real sign-in,
++// so what stands between it and a real project is held here:
++//
++//   - its stand-in for the app's Firebase modules loads only under a demo- project id, with both emulators on this
++//     machine, from a page served by this machine, and names no real project;
++//   - its script starts the Firestore and Auth emulators of the root firebase.json (the one that pairs Firestore
++//     with firestore.rules) under a demo- project id;
++//   - the school it opens loads firestore.rules unless a journey names another file, and refuses to start without
++//     the emulators or under any other project id.
++//
++// That its dev server replaces BOTH Firebase modules, however they are imported, is asserted through Vite itself in
++// harnessModuleSwap.test.mjs (FIREBASE_SWAPPING_CONFIGS). The journey itself runs in the emulators, not here.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const read = (file) => readFileSync(path.join(repo, file), 'utf8');
++const standIn = executableSource(read('tests/browser/emulator/firebaseRealRules.js'));
++const school = executableSource(read('tests/browser/realRules/realRulesSchool.mjs'));
++
++test('the stand-in loads only under a demo- project, on emulators and a page of this machine, and names no real project', () => {
++  assert.match(standIn, /if \(!String\(place\.project \|\| ''\)\.startsWith\('demo-'\)\) throw new Error\(/);
++  assert.match(standIn, /const LOCAL = \/\^\(127\\\.0\\\.0\\\.1\|localhost\):\\d\+\$\/;/);
++  assert.match(standIn, /for \(const name of \['firestore', 'auth'\]\) \{\s*if \(!LOCAL\.test\(String\(place\[name\] \|\| ''\)\)\) throw new Error\(/);
++  assert.match(standIn, /if \(!LOCAL\.test\(window\.location\.host\)\) throw new Error\(/);
++  // Every service is connected to an emulator before it is exported for use.
++  assert.match(standIn, /connectAuthEmulator\(auth, `http:\/\/\$\{place\.auth\}`/);
++  assert.match(standIn, /connectFirestoreEmulator\(db, firestoreHost, Number\(firestorePort\)\)/);
++  assert.match(standIn, /connectFunctionsEmulator\(functions, window\.location\.hostname, Number\(window\.location\.port\)\)/);
++  assert.match(standIn, /initializeApp\(\{ projectId: place\.project, apiKey: 'emulator-only' \}\)/);
++  const production = read('src/firebaseApp.js');
++  for (const value of [...production.matchAll(/(?:apiKey|authDomain|projectId|storageBucket|messagingSenderId|appId): '([^']+)'/g)].map((match) => match[1])) {
++    for (const file of ['tests/browser/emulator/firebaseRealRules.js', 'tests/browser/realRules/realRulesSchool.mjs', 'tests/browser/realRules/vite.config.mjs', 'tests/browser/realRules/studentLessonJourney.mjs']) {
++      assert.ok(!read(file).includes(value), `${file} names the production project's ${value}`);
++    }
++  }
++});
++
++test('the script runs the root configuration\'s Firestore and Auth emulators under a demo- project', () => {
++  const { scripts } = JSON.parse(read('package.json'));
++  assert.equal(
++    scripts['test:real-rules-browser:emulator'],
++    'firebase emulators:exec --only firestore,auth --project demo-real-rules-browser "node tests/browser/realRules/studentLessonJourney.mjs"',
++  );
++  // No --config: the root firebase.json, whose Firestore emulator is paired with the rules that deploy.
++  assert.equal(JSON.parse(read('firebase.json')).firestore.rules, 'firestore.rules');
++});
++
++test('the school loads firestore.rules unless told otherwise, and will not start outside the emulators', () => {
++  assert.match(school, /export async function openRealRulesSchool\(\{ rulesFile = 'firestore\.rules', /);
++  assert.match(school, /await loadRules\(rulesFile\);/);
++  assert.match(school, /content: readFileSync\(path\.join\(repo, file\), 'utf8'\)/);
++  assert.match(school, /assert\.match\(PROJECT, \/\^demo-\/,/);
++  assert.match(school, /assert\.ok\(FIRESTORE && AUTH,/);
++  // Nothing leaves the machine from a journey's page.
++  assert.match(school, /if \(hostname === '127\.0\.0\.1' \|\| hostname === 'localhost'\) return route\.continue\(\);\s*seen\.blocked\.push\(route\.request\(\)\.url\(\)\);\s*return route\.abort\(\);/);
++});
+-- 
+2.43.0
+

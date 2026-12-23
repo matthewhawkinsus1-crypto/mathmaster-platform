@@ -1,0 +1,6 @@
+REAL-RULES-BROWSER-HARNESS: planted faults, each run against the journey (tests/browser/realRules/studentLessonJourney.mjs) on the emulators. All four turn it red.
+H1 the harness loads rules other than the repository's own firestore.rules -> RED (exit 1, 7 findings)
+H2 the two switches are never written where the rules read them -> RED (exit 1, 3 findings)
+H3 only one of the two switches is turned on -> RED (exit 1, 1 finding)
+H4 the student's stored class id has a stray space -> RED (exit 1, 1 finding: the journey does not reach its end)
+The platform test that keeps the harness honest (tests/platform/realRulesBrowserHarness.test.mjs): 12 planted faults, P1 to P12, each red.

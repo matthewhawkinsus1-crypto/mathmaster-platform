@@ -1,8 +1,10 @@
-3d9980872079ef930d55c4f9359c8467e2133efc969034817aaaabba46b7c6fa  ./README.md
+e5656aa606018d2c65b2ef7afbbbb2687c901c29292404d4053c859b2c4dd072  ./README.md
 461860fdd6615a242c22c35f3f41927fe31de275371b76f0fdac56f433ad90e1  ./assignment-read-scope/COUNT-READ-SCOPE-STUDENTS.patch
 1a27f6b8c6a477b8a343d10b3df395261fa7c97968fa7b0981fccdd46249c4dc  ./assignment-read-scope/READ-ASSIGNMENT-READ-SCOPE.patch
+a500bff95e4201d15c820127572cf6baba519c1b693d3a371d23d8a9ea49ab9a  ./assignment-read-scope/REAL-RULES-BROWSER-HARNESS.patch
 5c0a9c34889cb4dac68ae8514bb59edaea2b7d9cc77d3bbf87f63c819cf11377  ./assignment-read-scope/count-by-hand-on-the-emulator.txt
 71b2c53810d8506c703ec74f7e12952c7a84058daca711043cbfcec59c6ee7a4  ./assignment-read-scope/count-planted-faults.txt
+138e97808dcebf782e0189c9107cdff0346011cc28d2026a4ac413a6a0c9eb84  ./assignment-read-scope/harness-planted-faults.txt
 d9a023ab5ee662401fe01ac5efbb66500e1c6bb873e0cd4924e7fac5bc855c97  ./base-seeds-on-630dbeb6/BASE-SEEDS.patch
 d837c17026dec57db5b9d26124160c8be8ab0926f756d8b7390dd34fc812770c  ./base-seeds-on-630dbeb6/drivers-on-the-base.txt
 433d889fff9af812e8d05bb9ef1dad184b0d8db969757064a490f6eff585006f  ./base-seeds-on-630dbeb6/emulators.txt
