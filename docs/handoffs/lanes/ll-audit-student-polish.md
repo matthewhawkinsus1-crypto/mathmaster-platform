@@ -4,6 +4,112 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### Batch 4 of the student screens, read 2026-12-23 on the new main `c9734b4b6bbe`: four read right, checks owed; one TAKE WITH CHANGE
+
+Each patch was applied alone to the new main. All five trees are as stated, the switch ledger and lint exit 0, and nothing outside each patch's row changed. The files are the ones at `76f48bd1a`, still the same at the lane's push `3b8645d9a`.
+
+**Only HISTORY needs a change. The other four are TAKE once the owner says yes and the lane's full suite and CI list are in.**
+
+| Patch | sha256 | Tree | First load, gzip, by content: sign-in / student Home / teacher Home | Faults planted | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| HISTORY-NO-ANSWERS-YET | `602bc31db373…380f` | `b0884f44aaa0` | 0 / 0 / 0 | 3 red, 2 passed | **TAKE WITH CHANGE**, once the owner says yes |
+| PATH-MENU-AT-THE-LEFT | `8574f87aa588…c5ce` | `4f821fd91a8f` | 0 / 0 / 0 | 2, both red | read right, checks owed |
+| HINT-LINES-AT-THE-LEFT | `af0b8277cd9b…84dc` | `6633f298c75f` | 0 / **+3** / **+3** | 2, both red | read right, checks owed |
+| REWARDS-WAITING-BUTTON | `ac2ffb1cb496…ecba` | `02fbb066c569` | 0 / **+4** / **+4** | 2, both red | read right, checks owed |
+| LABEL-BY-ITS-BOX | `4b7d4b60fa9f…3f26` | `6c24c752fbd6` | 0 / 0 / 0 | 1, red | read right, checks owed |
+| the same, to go on after ROW-24 | `a3ddbd3c2ab6…d6ec` | `9cde9b15865a` | as above | as above | as above; one or the other |
+
+**HISTORY-NO-ANSWERS-YET: three faults, one change.**
+
+1. **It makes main's own platform suite red.** `tests/platform/texasLogicGuard.test.mjs`, "the table is a ratchet", exits 1 on the patch alone and 0 on plain main: the file "decides by a Texas word 2 times; its pinned count is 1". The new `teksFilter === 'all'` is the second. The count must not be raised.
+2. **When history fails to load, the page contradicts itself.** It shows the red "Practice history is temporarily unavailable." and beneath it "No answers yet. Each answer you check appears here." That can be untrue for a student with months of answers. Main's words there, "No answers match this view yet", are vaguer but not false.
+3. **With a skill chosen and only the latest 300 answers loaded,** "No answers for this skill yet." can be untrue. I read this in the code and did not see it on a screen.
+
+The change, in `src/components/student/StudentPracticeHistory.jsx`:
+
+- `{!report.totalEvents ? (` becomes `{!report.totalEvents ? !error && (`
+- the sentence becomes `{evidenceEvents.length ? 'No answers for this skill in this list.' : 'No answers yet. Each answer you check appears here.'}`
+
+I tried it in a scratch tree: the guard passes 4 of 4, the lane's browser check exits 0, lint 0, first load 0 / 0 / 0. The failed scene then shows only the red line, and the empty scene keeps its sentence. "In this list" is my suggestion; the words are the owner's.
+
+**Its check has two gaps.** The skill sentence never being drawn passes, and so does the "%" being lost from the score (main's check does not hold the "%" either). A scene with a failed load and one with a skill chosen would hold them. A teacher's read-only view shows the same words.
+
+*Question for the owner:* when a student has not answered anything yet, Practice History says "No answers match this view yet" and "0%". May it say "No answers yet. Each answer you check appears here." and "—" instead, and "No answers for this skill in this list." when a chosen skill has none?
+
+**PATH-MENU-AT-THE-LEFT.** On a phone the menu starts 21px from the left edge, where it started at 115px, and the title has 8px above it. The note leaves out two things. **The header is 16px taller** (261px, was 245). **Tablets change too:** at 768 and 820 the header is 157px, was 141, with the menu and tabs at the same place across. At 1024 and 1366, light and dark, nothing moves. At 200% text nothing runs off the side.
+
+*Question for the owner:* on a phone, may the My Math Path menu start at the left like every other student page, with a little space above the title? The header is 16px taller on phones and tablets.
+
+**HINT-LINES-AT-THE-LEFT.** "Late work is still open…" on Home and "Active work…" on Assignments go from centred to the left, at every size, in the dark, and at 200% text. It adds a setting to a helper in `findWorkJourneys.mjs`; no expectation there changes.
+
+*Question for the owner:* two grey lines on Home and Assignments are centred while everything round them starts at the left. May they start at the left too? It costs every student and teacher 3 bytes on first load.
+
+**REWARDS-WAITING-BUTTON.** A button that cannot be pressed yet goes from faded purple to plain grey, the same size. **It reaches further than the student's "Trade" button:** the rule covers every disabled rewards button, teachers' screens and "Saving…" included. I measured all five kinds, in both themes:
+
+| Disabled button | Contrast on main | With the patch |
+| --- | --- | --- |
+| Light: main, small, outlined, quiet, red | 3.10, 3.10, 3.10, 2.97, 2.74 | 5.44, all five |
+| Dark: the same | 3.67, 3.67, 3.67, 4.60, 3.03 | 7.77, all five |
+
+Buttons that can be pressed do not change. While a teacher's red "remove" button is working it now turns the same grey as the others. I drew these from the two stylesheets on a page of the app; I did not open the teacher's rewards screen itself.
+
+*Question for the owner:* may a rewards button that cannot be pressed yet be plain grey, which is easier to read, on students' and teachers' screens? It costs 4 bytes on first load.
+
+**LABEL-BY-ITS-BOX.** On a laptop "y =" sat 249px to the left of the answer box; it now sits beside it. [Main left, patch right, at 1366 by 768](ll-audit-student-polish-pictures/label-by-its-box.jpg). I compared the pictures pixel by pixel: at 1366 (light and dark) and at 820 only the label moves, and on phones (390, 360, and 390 at 200% text) not one pixel differs. The form that goes on after ROW-24 exits 0 in the ledger when compared with main; compared with main and ROW-24 together it exits 1, because the record holds both.
+
+*Question for the owner:* on a laptop, may "y =" sit right beside the answer box? Nothing else moves.
+
+**The bytes.** I tried several other ways of writing HINT and REWARDS; none came to 0. Their +3 and +4 are their own and lean on no other patch's saving. Whether that is allowed is for the lead and the owner.
+
+**Checks I ran on the five together:** `tests/tools`, the sixteen plain checks, and the 240 platform test files that scan the source tree are still running; their counts follow here. Of those I have so far run `texasLogicGuard` on each patch alone (HISTORY red, the other four green). Their own browser checks (`myMathPathProgress`, `myMathPathLandmarks`, `literalAnswerRow`, `findWorkJourneys` for the glance and the waiting reward) all exit 0. All five only add to existing checks.
+
+**Not run by me:** the whole platform suite on the five, CI, the emulator and rules suites, Firefox, Safari. The lane reports 19 of 19 plain checks at exit 0 on its stack of 26 and says itself that nothing is ready until the platform suite and browser jobs have run on this main. The platform suite will go red on HISTORY until it is cut again.
+
+### The standing patches on the new main `c9734b4b6bbe`, 2026-12-23: every verdict carries over except FILL-THE-WINDOW and POLISH-33, which need a new cut
+
+**Unchanged file, applies clean, ledger 0, its own platform tests pass. The verdict carries over with the same conditions.** Trees are each patch alone on the new main, unless said.
+
+| Patch | Tree | Patch | Tree |
+| --- | --- | --- | --- |
+| ROW-24 | `c6fc8857da53` | ROW-168 | `ec42dc15514c` |
+| ROW-55 | `a834114b3c62` | ROW-246 | `827c15e9cf3d` |
+| INTERVAL | `36bd85e14198` | ROW-368 | `3693def184fe` |
+| ROW-180 | `2f377c8a1d3f` | ROW-109 | `eab2da1700a9` |
+| ROW-235 | `974f5408b3ee` | TIED-MEDAL | `17f600ffaf35` |
+| SHARES | `93f8740ccf0b` | ROW-210 | `72a9fc7d3251` |
+| ROW-266 | `0622bc415e13` | ROW-212 | `817dd74fa436` |
+| PHONE-TASK-FRACTION | `1b812939de7c` | GRADES-BOXES-APART | `128f7e6416b9` |
+| WORDS-START-AT-THE-LEFT | `aca07bb88ed7` | F57 | `c734e157dd61` |
+| BLANK-POWER | `1a50499cd743` | GRADES-CAUGHT-UP, third cut | `e2bd8c0cb07c` |
+| BOXES second form, after CAUGHT-UP | `458a43c8a755` | Row 167 B | `4ee3bdd0bb15` |
+| Sheet 1 | `39ab519297d6` | Sheets 1 and 2 | `b1859edc2fb7` |
+| Sheets 1, 2 and 3 | `4af5c847e3aa` | | |
+
+**Cut again, read as a difference.** The old files clash only in the ledger record of `QuestionEngine.jsx`. Each new cut has the same product code, note and tests as the one I read, and ledger 0. The verdict carries over to the new file.
+
+| Patch | New sha256 | Tree |
+| --- | --- | --- |
+| ROW-23 | `a28a9fdc6688…7705` | `01cbfbb1d39c` |
+| FOCUS-ON-ONE-BOX | `361e576e52fb…3a1d` | `d096ac80140a` |
+| Row 167 A | `2c66b6dcf519…475f` | `9f32fbcd7d25`; with B `87cb8acb10c4` |
+| Row 167 C, alone | `a84751ecc688…59a6` | `122c791d7466` |
+| Row 167 C, after A | `94e9106a6075…9f9d` | with A and B `143fc967b332` |
+| Row 167 B2, alone | `fb2c67c47a08…be08` | `06c528fd32f5` |
+| Row 167 B2, after A | `8bbdaec448a9…8703` | `4b09bb4d8360` |
+| Row 167 C, after A and B2 | `b373bc9cbab9…7951` | `198951d864cd` |
+
+**FILL-THE-WINDOW `b259d26e…a365` does not go on, and its verdict does not carry over.** Its base, POLISH-33 `7611b7ad…`, adds a ledger record for `TeacherWorkspace.jsx` that the new main already has. Its code and tests still go on clean. Both need cutting again; I have received neither.
+
+**Which had `tests/tools` before now?** None that anyone told me of. I had not asked, and my verdicts did not say so. I have now run them, and the plain checks of `full-platform-suite.yml`, on all 29 together (tree `c60cdac02d9a`, without the ledger records) and on plain new main:
+
+- `tests/tools`: 2,029 of 2,029 on both, exit 0.
+- Sixteen plain checks, each exit 0 on both: release:path:verify; build-algebra-fidelity-v2 --check; audit-algebra1-path-release-authority --strict; audit-challenge-dok-difficulty-v2 --strict; audit-challenge-quality-v2 --strict; audit-algebra-challenge-dok-difficulty; build-digital-sat, build-act and build-tsia2 v2-1 --release --check; build-ccmr-v2-1 --check; build-tsia2-production-seed --check; validate:authoring-v5; audit:assignment-authoring-boundary; audit:legacy-assignment-source; audit:theme-colors; audit:answer-acceptance.
+- The switch ledger was run on each patch by itself.
+- **This is for the 29 together, not each alone.** The set has B and not B2, and one of the two forms of GRADES-BOXES-APART. The code and tests of FILL-THE-WINDOW and its base POLISH-33 are in it; only their ledger record will not go on.
+- First load of the 29 together against the new main: −67 sign-in, −745 student Home, −752 teacher Home. Each patch's own bytes are in its own entry.
+- The whole `tests/platform` on the 29 together: still running, in 12 parts; parts 1 to 5 each exit 0. The rest follows here.
+- Not run: any emulator or rules suite, CI.
+
 ### Three small readings, 2026-12-23: an edited line in a secure Test patch, row 167's cuts for each landing order, and a correction
 
 **1. TEST-ONE-TOOL-FOR-LARGE-TEXT ("form 2") `ba0cc3d8…ec1e`: its edited check is as strict as main's.** I read that line and what it holds, by the lead's request. I did not audit the whole patch again; its first audit is archived.
