@@ -1,0 +1,149 @@
+diff --git a/scripts/count-roster-id-shapes.mjs b/scripts/count-roster-id-shapes.mjs
+new file mode 100644
+index 000000000..5d0242347
+--- /dev/null
++++ b/scripts/count-roster-id-shapes.mjs
+@@ -0,0 +1,37 @@
++#!/usr/bin/env node
++/*
++ * COUNT what the roster's student ids look like. READS ONLY, and prints NUMBERS ONLY: no id, no name.
++ *
++ *   node scripts/count-roster-id-shapes.mjs --project <project-id> --confirm-project <project-id>
++ *
++ * It reads the roster once (each row's id and its name fields, nothing else of it) and writes nothing, in the database
++ * or on this computer. What the numbers are for: scripts/lib/rosterIdShapes.mjs.
++ */
++import './lib/operatorLoadGuard.mjs';
++
++import { decideBackend, openDatabase, readArguments } from './lib/districtDataCli.mjs';
++import { NAME_FIELDS, rosterIdShapeLines, rosterIdShapes } from './lib/rosterIdShapes.mjs';
++
++console.log('READS ONLY: this writes nothing, and prints numbers only, never an id or a name.');
++const args = readArguments(process.argv.slice(2), { flags: [], values: ['--project', '--confirm-project'] });
++const project = args.values['--project'] ?? '';
++const problems = [...args.problems];
++if (!project) problems.push('--project <project-id> is needed, typed out.');
++if (project && args.values['--confirm-project'] !== project) problems.push('--confirm-project <project-id> is needed: the same project typed a second time.');
++if (!problems.length) problems.push(...decideBackend({ project, services: ['firestore'] }).problems);
++if (problems.length) {
++  problems.forEach((problem) => console.error(problem));
++  console.error('\nNothing was read. See the top of scripts/count-roster-id-shapes.mjs.');
++  process.exit(2);
++}
++
++try {
++  console.log(decideBackend({ project, services: ['firestore'] }).notice);
++  const { db } = openDatabase(project);
++  const roster = await db.collection('grades').select(...NAME_FIELDS).get();
++  rosterIdShapeLines(rosterIdShapes(roster.docs.map((doc) => ({ id: doc.id, data: doc.data() })))).forEach((line) => console.log(line));
++} catch (error) {
++  // The database's own message is not printed: it could name a record.
++  console.error(`Stopped: the roster could not be read (code ${String(error?.code ?? 'none').replace(/[^\w/-]/g, '').slice(0, 40)}). Nothing was written. If it is about signing in, run: gcloud auth application-default login`);
++  process.exit(1);
++}
+diff --git a/scripts/lib/rosterIdShapes.mjs b/scripts/lib/rosterIdShapes.mjs
+new file mode 100644
+index 000000000..de04e0cfe
+--- /dev/null
++++ b/scripts/lib/rosterIdShapes.mjs
+@@ -0,0 +1,46 @@
++// HOW MANY ROSTER IDS LOOK LIKE A WORD, A NUMBER OR PART OF ONE ANOTHER. Pure, and it gives numbers only.
++//
++// A deletion's check looks for a student's id in every record. An id that is also a name or an ordinary number would be
++// found in other people's records. These counts say whether that can happen, without showing an id or a name.
++
++/** The roster row's fields that hold a name (a row of `name: { first, last }` has both). */
++export const NAME_FIELDS = Object.freeze(['firstName', 'lastName', 'displayName', 'googleName', 'studentName', 'name']);
++
++const plain = (value) => String(value ?? '').trim().toLowerCase();
++const namesOf = (data) => NAME_FIELDS.flatMap((field) => (data?.[field] && typeof data[field] === 'object' ? [data[field].first, data[field].last] : [data?.[field]])).map(plain).filter(Boolean);
++
++/** `rows`: [{ id, data }]. Every value given back is a number (or null: there is no digits-only id). */
++export const rosterIdShapes = (rows) => {
++  const ids = rows.map(({ id }) => plain(id));
++  const words = new Set(rows.flatMap(({ data }) => namesOf(data)).flatMap((name) => [name, ...name.split(/[^\p{L}\p{N}]+/u)]).filter(Boolean));
++  const digits = ids.filter((id) => /^[0-9]+$/.test(id)).map((id) => id.length);
++  const count = (test) => ids.filter(test).length;
++  return {
++    total: ids.length,
++    digitsOnly: digits.length,
++    digitsShortest: digits.length ? Math.min(...digits) : null,
++    digitsLongest: digits.length ? Math.max(...digits) : null,
++    withALetter: count((id) => /\p{L}/u.test(id)),
++    underSix: count((id) => id.length < 6),
++    alsoAName: count((id) => words.has(id)),
++    holdsAnother: count((id) => ids.some((other) => other && other !== id && id.includes(other))),
++    withTwoUnderscores: count((id) => id.includes('__')),
++    withSlash: count((id) => id.includes('/')),
++    withDot: count((id) => id.includes('.')),
++    withDash: count((id) => id.includes('-')),
++  };
++};
++
++/** The lines to print, one number (or two) each. */
++export const rosterIdShapeLines = (shapes) => [
++  `Student ids on the roster: ${shapes.total}`,
++  `  digits only: ${shapes.digitsOnly}${shapes.digitsOnly ? ` (shortest ${shapes.digitsShortest} digits, longest ${shapes.digitsLongest})` : ''}`,
++  `  with a letter: ${shapes.withALetter}`,
++  `  shorter than 6 characters: ${shapes.underSix}`,
++  `  the same as a first name, a last name or a whole word of any name on the roster: ${shapes.alsoAName}`,
++  `  with another student's whole id inside: ${shapes.holdsAnother}`,
++  `  with two underscores together: ${shapes.withTwoUnderscores}`,
++  `  with a slash: ${shapes.withSlash}`,
++  `  with a dot: ${shapes.withDot}`,
++  `  with a dash: ${shapes.withDash}`,
++];
+diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
+index 89f79a4bf..5a56162cd 100644
+--- a/tests/platform/operatorToolDefaults.test.mjs
++++ b/tests/platform/operatorToolDefaults.test.mjs
+@@ -51,6 +51,7 @@ export const OPERATOR_TOOLS = Object.freeze({
+   'scripts/purge-district-accounts.mjs': 'refuses',
+   'scripts/purge-district-data.mjs': 'refuses',
+   'scripts/count-leftover-accounts.mjs': 'refuses',
++  'scripts/count-roster-id-shapes.mjs': 'refuses',
+   'scripts/purge-students.mjs': 'refuses',
+   // An offline dry run from the lesson file, which writes its report under
+   // recovery-reports/ (git-ignored) in this repository: not run here, so the
+diff --git a/tests/platform/rosterIdShapes.test.mjs b/tests/platform/rosterIdShapes.test.mjs
+new file mode 100644
+index 000000000..89444a14d
+--- /dev/null
++++ b/tests/platform/rosterIdShapes.test.mjs
+@@ -0,0 +1,36 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { rosterIdShapeLines, rosterIdShapes } from '../../scripts/lib/rosterIdShapes.mjs';
++
++const ROWS = [
++  { id: '900001', data: { firstName: 'Quill', lastName: 'Vantress' } },
++  { id: '9000012', data: { displayName: 'Mary-Ann Okoro' } },
++  { id: 'QUILL', data: { firstName: 'Tamsin' } },
++  { id: 'okoro', data: {} },
++  { id: 'mary-ann', data: { name: { first: 'Mary-Ann', last: 'Ruiz' } } },
++  { id: 'zz.one__b', data: null },
++  { id: 'zz.one', data: { name: 'Solo' } },
++];
++
++test('what the ids look like, in numbers', () => {
++  assert.deepEqual(rosterIdShapes(ROWS), {
++    total: 7, digitsOnly: 2, digitsShortest: 6, digitsLongest: 7, withALetter: 5, underSix: 2, alsoAName: 3, holdsAnother: 2,
++    withTwoUnderscores: 1, withSlash: 0, withDot: 2, withDash: 1,
++  });
++  assert.deepEqual([rosterIdShapes([]).total, rosterIdShapes([]).digitsShortest], [0, null]);
++});
++
++test('no id and no name is in what is printed', () => {
++  const printed = rosterIdShapeLines(rosterIdShapes(ROWS)).join('\n').toLowerCase();
++  for (const word of ['900001', 'quill', 'vantress', 'okoro', 'mary', 'tamsin', 'ruiz', 'zz.one', 'solo']) assert.equal(printed.includes(word), false, word);
++  assert.equal(rosterIdShapeLines(rosterIdShapes(ROWS)).length, 10);
++});
++
++test('the script only reads: one read of the roster, no write of any kind, and its first line says so', () => {
++  const source = fs.readFileSync(new URL('../../scripts/count-roster-id-shapes.mjs', import.meta.url), 'utf8');
++  assert.deepEqual(source.match(/\bdb\.[^;]*/g), ["db.collection('grades').select(...NAME_FIELDS).get()"]);
++  assert.doesNotMatch(source, /\.(set|update|delete|create|add|batch|commit|recursiveDelete|bulkWriter|runTransaction)\(|node:fs|writeFile/);
++  assert.match(source.slice(source.indexOf("*/")), /^\*\/\nimport [^\n]+\n\nimport [^\n]+\nimport [^\n]+\n\nconsole\.log\('READS ONLY: this writes nothing/);
++  assert.doesNotMatch(source, /error\?*\.message|\.stack/);
++});
