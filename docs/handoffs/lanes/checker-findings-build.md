@@ -52,7 +52,10 @@ Newest first. Raised only, unless the row is in this lane's own files.
   - **Mutations:** 17 of 17, 17 of 17 and 12 of 12 caught.
   - **First load against main, with file names held still:** A1 0; A1 and A2 -21 bytes; all three -229 bytes on the student and teacher homes, 0 at sign-in. Build and budget exit 0. Ledger exit 0 against each parent and main. Lint: no error.
   - **Applies** on top of `GRADER-READER-KNOWS-FUNCTIONS` with no conflict in a three-way apply; no test was run on that combination.
-  - **Running now:** the full platform suite on all three together, then twelve emulator suites.
+  - **Full platform suite, all three together (`38c4b91e3`, on main `06dfdc163`):** 22,167 tests, 22,165 pass, 0 fail, 2 skipped. The two skipped are the grade-export callable transaction tests, which skip themselves in this run.
+  - **Twelve emulator suites, same commit:** 959 tests, all pass. callable-boundaries 101, canonical-persistence 35, challenge-finish 699, grade-authority 14, line-graph-launch 4, live-challenge-launch 11, my-path-journey 12, path-release 4, secure-exam-auto-finalize 11, secure-exam-navigation 26, test-cycle-certification 41, warmup-reopen 1.
+  - **Main is now `44403d0d1`.** It changes none of these files and all three patches still apply, so there is no recut.
+  - **Not run:** no browser check on a screen, and no full suite on A1 alone or on A1 with A2.
 
 - **2026-12-23, about 02:30 UTC: the three drafts are recut on main `06dfdc163`, and none of them touches Q260.**
   - **Q260** (an answer such as `2/x + 1` is read in the normal order of operations; the integrator's side builds it). I graded 205,800 pairs of such answers and keys on main and with each draft: every verdict is the same. On main it is the `equivalentExpression` setting that takes `2/x+1` for `2/(x+1)`. No draft touches `equivalentExpression.mjs`, and neither does group B or the plan for group C.
