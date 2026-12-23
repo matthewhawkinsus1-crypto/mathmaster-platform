@@ -1,6 +1,6 @@
 # Polish top twenty, first set: how each patch sits beside the other lanes' patches
 
-NOT DELIVERED YET: `docs/handoffs/lanes/polish-top-twenty.md` says when. Hashes, bases and trees are there.
+Five are for audit; `inspector-question` is held as a draft. Hashes, bases, trees and what ran are in `docs/handoffs/lanes/polish-top-twenty.md`.
 
 Each pair was applied to main `5f52032a5` with `git apply --3way`, in both orders. "Record only" means the one file that conflicts is the switch ledger's record of the shared source file: keep both entries (`AGENTS.md`, "The switch ledger"). "Theirs is not on this main" means the other patch does not apply to `5f52032a5` by itself, so the pair says little until it is recut.
 

@@ -2,9 +2,11 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
-## 2026-12-23: first set cut, NOT DELIVERED YET
+## 2026-12-23: five patches delivered for audit; one held as a draft
 
-The full platform suite on the six together is still running. Do not audit or take these until this page says delivered. Every one waits for the owner's yes. Base of each: `5f52032a5`. Server functions touched: none.
+**For audit:** the five below that are not `inspector-question`. **Held, a finished draft:** `inspector-question.patch` (row 333), because the integrator's Grab the Graph lane has that row now.
+
+**Not in yet:** the full platform suite. It is running on all six together (tree `b7b714efad20bd584f82c48fc95eb7ed56b5e4d7`), and its counts go here when it ends. The first-load measurement of the exact five is also owed. Every patch waits for the owner's yes. Base of each: `5f52032a5`. Server functions touched: none.
 
 | Patch (`slice-patches/polish-top-twenty/`) | Rows | sha256 | Tree after |
 | --- | --- | --- | --- |
@@ -23,7 +25,7 @@ Browser checks: `slice-patches/polish-top-twenty/checks/check.mjs` (red on main,
 
 ## 2026-12-23: the 20 rows, and row 334
 
-- row 334: reproduced
+- row 334: reproduced. The integrator's lane builds it.
 - Seen on main, on made-up data: 137, 50, 333, 352, 320, 53, 321, 36, 35, 34, 162, 143, 159, 160, 152, 161, 165, 339, 153. Row 163 is read in the code only.
 - Row 161 needs no patch: the live project already leaves that tab out. The walk saw it because a test school is not the live project, and there the tab is still shown. Reserve 153 takes its place.
 - Held for an answer: 50, 352, 137, 162. Row 163 stops with the integrator.
