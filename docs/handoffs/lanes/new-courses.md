@@ -25,7 +25,7 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 | `BLANK-SUBMIT-NEW-COURSES` | on PRECALCULUS-E2 with BLANK-SUBMIT-SPENDS-NO-TRY joined, which lands first: a pasted unfinished rule keeps Submit marked closed; an untouched proof or figure is refused, by test with the courses on; a line added to a proof takes the keyboard even when the page was drawn again just before the press | delivered; full run clean; audits eight and ten: TAKE |
 | `NEW-COURSES-BROWSER-CHECKS` | on BLANK-SUBMIT-NEW-COURSES with GEOMETRY-C2: a CI workflow runs the five browser checks with the switches on, about 14 runner minutes | delivered; full run clean; audit eight: TAKE |
 | `GEOMETRY-A8-AUDIT-FIXES` | on NEW-COURSES-BROWSER-CHECKS: a printed grid has whole numbers with room for each; the Proof Builder's browser check waits for the keyboard and sees a hidden Given | delivered; full run clean; audit eight: TAKE |
-| `PRECALCULUS-E3-ENDINGS` | on GEOMETRY-A8: "where n is an integer." is read as a sentence; the CI page names what the browser checks leave out | checked; full suite queued |
+| `PRECALCULUS-E3-ENDINGS` | on GEOMETRY-A8: "where n is an integer." is read as a sentence; the CI page names what the browser checks leave out | delivered; full run clean; with audits eight and ten |
 
 - **Before `NEW_COURSES` is turned on:** a student's first load would be 695.4 KB, 2.4 KB over its limit, mostly the text of the 106 standards. That text has to load later than the first page. The public page's "272 Texas math expectations, Grade 6 to Algebra II" also needs new words that day; a test fails until it has them.
 - **GRADER-FUNCTION-NAME-FORMS** (a right answer marked wrong: `\sin x`, `\frac{\ln3}{\ln2}`): audit ten: TAKE; its full run is clean.
