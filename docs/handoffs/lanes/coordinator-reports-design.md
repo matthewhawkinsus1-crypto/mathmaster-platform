@@ -32,6 +32,12 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 | The rig's own server on 5188 (`contrastReview.mjs`, `studentShellLargeText.mjs`, my measures of the line) | Its config allows linked folders, for this reason. Not asked directly | Stand |
 | My two new checks, each with a server of its own on a linked folder | Would probably be refused. Not asked | Stand: neither page draws a formula (searched the files they are drawn from) |
 
+### The lanes lead on a fault in the rig and on which tree a job runs, 16:55 UTC
+
+> THE SHARED RIG HAD A FAULT THAT CAN CAUSE FALSE REDS [...] commit 5b720c821 [...]. Two jobs at once shared the harnesses' build caches [...]. TAKE THE NEW RIG FOR YOUR NEXT RUN; do not stop a running list. A PASS STANDS. A RED made two-at-a-time on an older rig [...]: run it again on the new rig before believing it [...]. THE RULE ON MOVING, as it now stands: a job already finished keeps its result on its tree. A job NOT YET STARTED that would need the newest main anyway runs once there; so a list may rest on two trees, each job labelled with its own in your status file. Do not run a job twice to keep a list on one tree.
+
+**No red of mine rests on that fault.** The two reds found two at a time were each made again by one check alone (the page off a phone; the 20-pixel stop). The browser list had not started, so all of it runs on the cured rig.
+
 ### CR-1's suites are in, 16:50 UTC
 
 **On `dc8f618d28a3`, all five, `CR-1` at `fc6886e5d53a`** (tree `dd1331261c64`), each exit 0: full suite 22,367 tests, 22,365 passed, 0 failed, 2 skipped; `tests/tools` 2,031 passed; 20 other plain checks; rules 481 passed; switched off, the build is `main`'s byte for byte. Sent to the lanes lead and audit three.
