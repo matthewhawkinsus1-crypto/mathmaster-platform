@@ -2,43 +2,28 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
-## 23 December 2026: the class page's "Check delivered rigor" button (HELD patch)
+## Offered to the integrator: the class page's rigor button
 
-**Reads:** 0 to open the page. 343 when pressed, for a made-up class of 30 with 10 students' answers kept. At most 300 a student, so **9,000 for a class of 30**.
+**For the integrator, who is building this button. Nothing here is a delivery.** Finished 23 December 2026, on `main` `e9327740ce0d`.
 
-**For the owner, in one sentence:** the class page gets the "Check delivered rigor" button it was meant to have; nothing extra is read until a teacher presses it.
+**The fault.** Classes → Algebra II, Period 3 has no "Check delivered rigor" button. In its place: "Live class mode… does not keep every student's historical grade record in memory" ([picture](demo-evidence-screens/24-class-page-no-button.jpg)). The class page of the new teacher view is the same screen.
 
-| | |
-| --- | --- |
-| Patch | `slice-patches/CLASS-PAGE-RIGOR-CHECK.patch`. **Held:** `src/ClassesWorkspace.jsx` waits for the integrator's word by file; then the audit and the owner's yes |
-| sha256 | `d657d1c59c05d018622793bf3146cfcb0742b515e36199727526a34f2c5863f1` |
-| Base, tree after | `main` `e9327740ce0d`, tree `5a369bb34ea9a165c4a6f67b34c6a2b5e60695dc` |
-| Files | `src/ClassesWorkspace.jsx` (draws it); new `src/components/teacher/ClassRigorCheck.jsx`; **`src/app/teacher/controls/gradebookNavigation.js`** (one line, below); its test, notes and ledger records |
-| Server functions | None |
+**Why.** The button is inside the Class overview (`src/ClassesWorkspace.jsx:140`), which is drawn only when full student records are loaded. They load only on the tabs named in `src/app/screenScopes.js:43`, and `classesWorkspace` is not one. **So the whole Class overview never shows there, not only the button.**
 
-**No class list and no student is fetched, filtered or listed another way.** The button takes the ids of the students the page already shows.
+| Way to cure it | What it loads | Reads, measured in the made-up school |
+| --- | --- | --- |
+| 1. Name `classesWorkspace` in `src/app/screenScopes.js:43` | Every student of **all** the teacher's classes, kept live, each time a teacher comes in from Home | 102 for 51 students, before anyone presses anything. 2 a student at least, more with more lessons |
+| 2. Draw the button on the class page without the full records | Nothing until pressed | **0** to open. **343** when pressed, for 30 students, 10 of them with kept answers. At most 300 a student, so **9,000** for a class of 30 |
 
-**The one line in `gradebookNavigation.js`:** a history that failed to load was kept as an empty one, so a failure would have read as "no answered question". It is now kept as unread. The Gradebook reads the two the same way, and a test holds that.
+**Why not way 1:** it changes how a teacher's students are fetched, and costs its reads on every visit, during class. **Way 2** needs only the students' ids, which the page already has. One file draws it: `src/ClassesWorkspace.jsx`. Neither the rest of the Class overview nor its other findings come with it.
 
-| What a teacher sees | Words |
-| --- | --- |
-| Before pressing | See whether MathMaster changed the difficulty of any question this class was given. **Check delivered rigor** |
-| While it reads | Reading the delivery history of 30 students… **Reading…** (cannot be pressed twice) |
-| The answer | The Class overview's own sentence, unchanged |
-| Nothing recorded | No answered question is on record for this class yet. |
-| Some could not be read | …The history of 2 students was not read and is not counted. **Try again** |
-| None could be read | The delivery history could not be read just now. Nothing was changed. Try again in a moment. **Try again** |
+**Two things to know when building it**
+- **A history that failed to load is kept as an empty one** by the loader the button uses (`handleLoadDeliveredRigor`, `src/app/teacher/controls/gradebookNavigation.js`). A failed read then says "no answered question". Keeping it as unread is one more file; the Gradebook reads the two the same way.
+- The class page's sentence comes from another rule than the Gradebook's (`rigorReach`: how many questions were adapted), so the false "Rigor varied" of claim 1 is not on this page.
 
-| Check | Result |
-| --- | --- |
-| New tests | 7 of 7 |
-| Planted faults | 8, all red |
-| On screen, behind the block | [The button](demo-evidence-screens/25-class-page-button.jpg) and [its answer](demo-evidence-screens/26-class-page-answer.jpg) in today's view; the button in the new view and at 390 wide. **The two failure messages were not seen on screen**, only in the test. The one line in the loader was shortened after the walk |
-| Ledger, lint, build, first-load check | Exit 0 each |
-| First load, by content, names held still | Nothing added: sign-in 135,293 and student home 698,445, the same; teacher home 808,997, 14 fewer |
-| Full platform suite | With the other five, below: **still running** |
+**A working example, not for taking:** `slice-patches/CLASS-PAGE-RIGOR-CHECK.patch`, sha256 `d657d1c59c05d018622793bf3146cfcb0742b515e36199727526a34f2c5863f1`. I had cut way 2 before the word not to arrived, and **withdrew it as a delivery**. It has the words for progress and for a failed read, 7 tests, and the loader's line. Seen on screen: [the button](demo-evidence-screens/25-class-page-button.jpg), [its answer](demo-evidence-screens/26-class-page-answer.jpg). Not seen on screen: its two failure messages. No full suite ran on it.
 
-## 23 December 2026: CCMR Readiness (HELD patch), and why the class page had no button
+## 23 December 2026: CCMR Readiness (HELD patch)
 
 ### CCMR Readiness counts the exam-style questions a class answered in its lessons
 
@@ -74,24 +59,9 @@ Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest f
 | On screen, behind the block | The made-up school has no exam-style question. In the test browser only, I marked six questions the class had really answered as SAT-style. [Before](demo-evidence-screens/22-ccmr-before.jpg): "30 students have met no exam-style question". [After](demo-evidence-screens/23-ccmr-after.jpg): 25 students with 6 each and their share right, and 5 who had not answered any |
 | Ledger, lint, build, first-load check | Exit 0 each |
 | First load, by content, names held still | 0 bytes more: 135,293, 698,445 and 809,011. My first two cuts added 4 to 29, so they were changed |
-| Full platform suite | One run on all six patches together, on `e9327740ce0d`, tree `40280851bfdd8a64f1aec669cbf86fdbb3b585bf`: **still running** |
+| Full platform suite | One run on the five patches together, on `e9327740ce0d`, tree `5377d925134f3d5df7910411e6f203da0f9c5dcb`: **still running** |
 
 It adds the same ledger file as `TEKS-COUNTS-SUBMITTED-WORK`, `docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json`. Whichever lands second: join the two lists, sorted by key. The product files merge.
-
-### Why the class page's "Check delivered rigor" button never appeared (now cut, way 2)
-
-**Reproduced.** Classes → Algebra II, Period 3: no button. In its place, "Live class mode… does not keep every student's historical grade record in memory" ([picture](demo-evidence-screens/24-class-page-no-button.jpg)). The same tab holds the class page of the new teacher view.
-
-**Why:** the button is inside the Class overview (`src/ClassesWorkspace.jsx:140`), which is drawn only when full student records are loaded. They load only on the tabs named in `src/app/screenScopes.js:43`, and `classesWorkspace` is not one. So the whole Class overview never shows there, not only the button.
-
-| Way to cure it | What it loads | Reads, measured in the made-up school |
-| --- | --- | --- |
-| 1. Name `classesWorkspace` in `src/app/screenScopes.js:43`; `src/app/teacher/useTeacherRosterData.js` then loads the records | Every student of **all** the teacher's classes, kept live, each time a teacher comes in from Home | 102 for 51 students, before anyone presses anything. 2 a student at least, more with more lessons |
-| 2. Draw the button on the class page without the full records | Nothing until pressed | 0 to open. 343 when pressed, for 30 students, 10 of them with kept answers. At most 300 a student, so 9,000 for a class of 30 |
-
-**Way 1 is not to be cut** (the lanes lead). It changes how a teacher's students are fetched, which is the integrator's. **I recommend way 2:** the button needs only the students' ids, which the page already has, and the page stays light during class, as its own words promise. It would change `src/ClassesWorkspace.jsx` only. Way 2 does not bring the rest of the Class overview.
-
-**Settle first:** the class page's sentence comes from another rule than the Gradebook's (`rigorReach`: how many questions were adapted), so claim 1's false "Rigor varied" is not on this page.
 
 ## 23 December 2026: the three simulator and Honors patches, cut again after audit two
 
@@ -470,6 +440,7 @@ No test suite, lint, build of `main`, emulator or first-load measure: no product
 
 ## Verdicts and rulings received
 
+- **23 December 2026, 04:03 UTC, the lanes lead:** the integrator builds the class page's button itself, so way 2 is not mine to cut; the finding is offered above. New work: walk the evidence screens again on `e9327740ce0d` as a visiting coordinator.
 - **23 December 2026, 04:02 UTC, the lanes lead:** the class page's button: way 2, cut held, with progress and a plain sentence on failure; way 1 not to be cut. Audit one's point stays on the page, not in the patch. CCMR goes to an audit when its suite is in.
 - **23 December 2026, 03:52 UTC, the lanes lead:** `TEKS-COUNTS-SUBMITTED-WORK` is audit one's TAKE, on the owner's yes by number. CCMR: write it up and cut it held. The class page's button: take the claim, and stop if the cure is in how students are fetched. Bytes by content on everything.
 - **The owner's answers**, read at `claude/lane-legal-research` @ `c2659d840`: EV1 to EV4 are yes. The teachers' screens are built by the coordinator reports lane, behind a switch, off. The CCMR fix was not one of the questions.
