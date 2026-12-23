@@ -36,6 +36,20 @@ The lane's full suite is in, on the exact tree I confirmed, `5327278cb4ca` (main
 
 **Platform tests near FORMULAS-FIT and the strip,** 317 files, on `dc8f618d28a3`: 3,229 of 3,229. Their verdict words still wait for the lane's full suite on `5327278cb4ca`.
 
+### Every tree on main `7ce89961f5ce`, 2026-12-23, 19:20 UTC
+
+Main moved: step credit is now for progress toward the answer. Three step-algebra screens, two marking files, their ledger records and notes, six test files. **No patch shares a file or a ledger record with it. Every standing patch applies with the same file, and every verdict carries over,** except FILL-THE-WINDOW and POLISH-33, as before.
+
+| Step | Tree | Step | Tree |
+| --- | --- | --- | --- |
+| the 26, `65a9933c…` | `cc74c092faba` | the four sheets, `3294c590…` | `082ceaef5895` |
+| 167 A, `bdccc315…` | `da3d6c18a6ac` | the strip, `c4eeaecd…` | `1d73a31df128` |
+| 167 B, `185975bf…` | `4eded399d4f1` | TEST-TOOLS-ROOM-REMEASURED, `b5e6b8a6…` | `ae9b51d44d18` |
+| the bar patch, `039301c2…` | `10a4d60df6d2` | form 2 after the sheets, `520a9775…` | `18dd15745616` |
+| 167 L, `b51a6fc9…` | `191d9e97daca` | | |
+
+The ledger is 0 against the step before at each; against main, 0 up to the four sheets and 1 from the strip on, as before. The six test files main changed, with all of them applied: 126 of 126. **Not run on this main:** the rest of the platform suite, a build, a browser, the emulator and rules suites, CI.
+
 ### Every tree on main `716113f5d045`, 2026-12-23, 18:25 UTC
 
 Main moved by two marking files (odd root powers), their ledger records and note, and one new test. No patch touches them. **Every standing patch applies with the same file, and every verdict carries over,** except FILL-THE-WINDOW and POLISH-33, as before.
