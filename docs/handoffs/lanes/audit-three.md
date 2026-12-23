@@ -2,6 +2,43 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Main moved to `c31cb695c453`: one stack needs a re-cut, the rest stand (23 December 2026, 16:52 UTC)
+
+**Covers:** every stack I have taken, applied from scratch on main `c31cb695c453` (hash from git), each whole stack through the switch ledger against main. No verdict changes, except that the solver set cannot land as cut.
+
+**No longer applies: SOLVER-SUPPORT.** Three of its patches clash with the reopened Warm-Up change (#948), none of them in meaning:
+
+| Patch | Where | What clashes |
+| --- | --- | --- |
+| 3A `ecd86ebd335e` | ledger record of `functions/shared/submissionIngestion.mjs` | both add rows: main's 15 plus the patch's 7, none twice |
+| 3B `0130b70d5432` | `functions/gradingFunctions.js`, the first line of `ingestOneSubmission`; and that file's ledger record | main changed the `sectionDeadline` import three lines below |
+| 5E `7d828217c2c1` | `tests/browser/teacherWorkflow/fakeServer.js`, the `laterScreenOn` import | main changed the import four lines below |
+
+I joined them in scratch from main's files with the patches' own lines on top, both sides whole. Tree `488fa4e6e5f3`, ledger 0, 1,073 related plain tests pass, and on the emulators 113 (callable boundaries, the new reopened Warm-Up checks included), 1 (Warm-Up reopen) and 67 (late Test answer, solver records, overrides, extensions, secure Test) pass. That shows the join works; the re-cut is the lane's, and I read it as a delta.
+
+**The late answers** apply unchanged, tree `ee66a45592df` with what goes with them, ledger 0. They sit beside the changed deadline files, so I ran the same emulator sets: 113, 1 and 64 pass.
+
+**Apply unchanged, ledger 0:**
+
+| Stack | Tree on `c31cb695c453` |
+| --- | --- |
+| EV-1 and CR-1 (CR-1 withdrawn by its lane) | `c430403af912` |
+| the five that land together | `ae8232c1b5e0` |
+| landing 01 + 02; with the five | `3bf6810ba2d1`; `d56ebe0c25e8` |
+| keyboard link | `dab2dd4d2be3` |
+| late answers, four slices | `65356bae0f28` |
+| exit tickets and join | `19b37574d983` |
+| failure notices; needs review; open grades names | `cd42e2235672`; `3e6a97ea527c`; `ba46e9b43ba0` |
+| attendance: keeps place; history; first mark | `9104a0e041fa`; `eb4bcf018b6b`; `14294faaadea` |
+| grades caught up; bell schedule words; live room four | `ed0201e61cd3`; `34ea380a12be`; `56a05e988bcb` |
+| rewards two; discipline with records join | `cd64fb53afc3`; `5b7514b24168` |
+| answer box; step keeps the cursor; own numbers | `8701dba78354`; `97337857855d`; `8d7556fa488c` |
+| classes before repairs; teacher data N; B | `59d09730d0bd`; `307c0ddd056d`; `f89fe3ce6e3a` |
+
+**Browser jobs:** the one built file under `src/` that differs is the generated Path manifest: an id, a hash and a time, each the same length as before.
+
+**Not run on this main:** full suites, browser jobs, and the first load again. The emulators ran behind the block; all it refused was their own look for a cloud machine. The earlier content-fix and hint patches I read are not in the table: part of them is in main now, and the rest is for their lanes to re-cut.
+
 ## `newStudentViewSecureTest` goes red by chance on main alone (23 December 2026, 16:30 UTC)
 
 **Not a verdict on a patch.** The student Chromebook lane saw this check red once and suspected chance. I ran it on main `dc8f618d28a3` with no patch, nothing else running, CI's fonts, a real `node_modules`:
