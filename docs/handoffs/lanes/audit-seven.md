@@ -288,6 +288,20 @@ Read at main `dc8f618d2`; run in the emulators with made-up students in several 
 
 **The in-app deletion of one student leaves the same.** Same code; I ran both on the same world. The end states matched, apart from random labels and the digest made from one.
 
+### The fix for the plan: take it, with one test owed
+
+`PURGE-SHARED-RECORDS.patch`, sha256 `d0e19e44da46`, on main `0d0883f23`: tree `fd0f189de171` as stated. It also applies on `dc8f618d2`.
+
+- **Plan equals run** in every mix I tried: two planned and one outside, either order, the whole roster with and without kept records, one alone, an unknown student in the plan, doubled awards, an award with no student, one address on two rows, and forced rows in all three TEAMS copies.
+- **The race is closed.** I paid one award and added another for a student outside the plan in the moment between the read and the write. Both survived.
+- **The real tool:** plan, run and `--verify` all pass. With a job that has no student list, the plan warns, and line 3 fails.
+- **Suites:** deletion 55 of 55, purge 40 of 40, the two changed platform files 67 of 67. The full platform suite was not run by me.
+- **Owed, one test:** the run must end with a failure when it deleted a job that held an outsider's award. I removed that stop from `scripts/purge-students.mjs`; the deletion and purge suites and the platform tests that use these files stayed green (one test fell, for a different fault put in at the same time).
+- **Suggested, one test:** the warning for a job whose list names a planned student with no award. I removed that half and nothing went red.
+- **Line 4 should keep failing** when a run deleted more than its plan. The plan is now right, so a difference is a real one.
+
+It does not touch what the deletion leaves behind, in the section above.
+
 ## Not run
 
 A real Chromebook, a screen reader, a live account. The browser checks used the development build. My faults for 05-A were judged by its own platform tests.
