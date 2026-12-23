@@ -302,6 +302,10 @@ Read at main `dc8f618d2`; run in the emulators with made-up students in several 
 
 It does not touch what the deletion leaves behind, in the section above.
 
+### The fix for what is left behind: not yet, sent by message
+
+`PURGE-DELETION-LEFTOVERS.patch`, sha256 `e0855dabe621`, on main `dc8f618d2`: tree `3440c7fa0ce0` as stated. Two points are owed before it is taken. The verdict went to the lane and the lead by message.
+
 ## Not run
 
 A real Chromebook, a screen reader, a live account. The browser checks used the development build. My faults for 05-A were judged by its own platform tests.
