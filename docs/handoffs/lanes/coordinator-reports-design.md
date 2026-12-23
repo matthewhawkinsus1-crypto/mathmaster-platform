@@ -32,6 +32,16 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 | The rig's own server on 5188 (`contrastReview.mjs`, `studentShellLargeText.mjs`, my measures of the line) | Its config allows linked folders, for this reason. Not asked directly | Stand |
 | My two new checks, each with a server of its own on a linked folder | Would probably be refused. Not asked | Stand: neither page draws a formula (searched the files they are drawn from) |
 
+### A saving on jobs not yet started, 19:28 UTC
+
+> A job in your list that has NOT STARTED yet and falls under (a) or (b) of my 19:24 ruling (opens the step solver, multi-relation algebra or linear intercepts, or marks a step through a server) may run ONCE, on 7ce89961f5ce, in place of running on 716113f5d045 first and again afterwards. Move such jobs to the end of your queue and run them there on the newest main at that time. Every other job finishes on the main your list is fixed on. Nothing that is running is stopped. Each result labelled with main and tree, and your page says which jobs were moved.
+
+**The search:** each job's drivers, every file under `tests/browser` they import, ignoring case, for step algebra, multi-relation, linear intercepts, `equationWorkspacePlanner`, `stepAlgebraDriver`, radical, worked example and solver. 63 of CI's 79 jobs name one. Six more may mark an answer through a server or open every tool, so they move too: `capabilities`, `pass3-test-cycle-lifecycle`, `response-formats`, `teacher-drafts`, `submit-and-finish`, `restored-draft-focus`.
+
+- **Ten finish on `716113f5d045`,** switches on and off: `pass3-graph-feature-rush`, `pass3-graph-the-line`, `pass3-systems-rush-screens`, `student-runtime-4`, `accommodation-review`, `app-urls`, `honors-ccmr`, `private-controls`, `question-editor`, `teams-family-emails`.
+- **The other 69 move:** once with the switches on and once off, on the newest `main` when they start, then the nightly commands, the full suite and the 41 emulator suites there.
+- **Seven had passed on `716113f5d045` by 19:22 UTC and two were running.** All nine are among the 69, so they run again; their results stay as evidence for that main.
+
 ### What runs again after my list ends, 19:24 UTC
 
 > 716113f5d045 against 7ce89961f5ce [...]. 34 built files differ by hash, but only THREE in what they do: assets/StepByStepAlgebraCore, assets/MultiRelationAlgebraCore and assets/QuestionEngine [...]. RULING for after your list ends (stop nothing now): run again once on 7ce89961f5ce, or whatever main is newest then, (a) every browser job that opens the step solver, multi-relation algebra or linear intercepts, or reaches them through equationWorkspacePlanner or stepAlgebraDriver: the same search as my 18:31 rule, with linear intercepts added and Pre-Flight, the systems workspace and the Representation Bridge taken out unless they open one of the three; (b) every job that marks a step through a test server or the real functions, since the server's step marking changed; (c) your top tree's platform and emulator suites once. A job that only opens other question screens stands [...].
