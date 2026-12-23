@@ -40,6 +40,27 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-23 11:00 UTC: the forms for the preview, head `6816b351a`
+
+**Order on the preview:** given week, then the teacher's heading on top of it; the planned list goes anywhere. All three applied: tree `7b11144f1ebfa3e110121ba7e7041b4e0f5f80d3`, ledger exit 0, 570 near tests pass.
+
+| patch | file to use on the preview | sha256 | tree |
+| --- | --- | --- | --- |
+| given week | `given-week/on-preview/WEEKLY-PATH-TEACHER-SEES-THE-GIVEN-WEEK-ON-PREVIEW-6816b351a.patch` | `eca02b5eafe6b275223afc1251a96b126743e9468097ff0f7b16a786453936c4` | `45ab0fca6be42938d74aca4f60edc2dfe1efbbaf` |
+| teacher's heading, on top of it | `given-week/on-preview/TEACHER-IS-NOT-GREETED-AS-THE-STUDENT-ON-PREVIEW-6816b351a.patch` | `4114a5ae7691cc9c3ccea3047675dcde705fe6d3c3b4fce687da19f05d6e3c99` | `2c7789e8e75a100cb73f23a1184030a3152b292e` |
+| planned list | **the main form applies as it is**: `given-week/PLANNED-IS-NOT-THE-GIVEN-WEEK.patch` | `4521595a27e2363112a884093410a6397f26d2465df29c0790e769a6afbbee3b` | `e5ef7c72f0c27843adb37afd792abf83c1774f1e` |
+
+**Product code:** every change under `src/` is the same in both forms (equal `git patch-id --stable`: `02f9ec0b735c755f`, `907f844570f58400`). Nothing under `functions/`.
+
+**What differs, given week:**
+1. `fakeFunctions.js`: the stand-in keeps the preview's `truncated: harness.weeklyPathCut`, where main has `false`.
+2. `inertFirebase.mjs`: a made-up answer is looked for first, then the preview's own `__appModuleCallables`, then it refuses.
+3. The ledger record `MyMathPathApp.jsx.json` keeps the preview's existing row.
+
+**What differs, teacher's heading:** the ledger record only.
+
+The main forms stay as they are. No browser check has run on the preview forms yet; the given week's own check runs there once the suites are finished.
+
 ## 2026-12-23 10:45 UTC: fault 4's browser jobs on `2e9ff54b9927` are finished
 
 `WEEKLY-PATH-SETTINGS-STAY-WITH-THEIR-CLASS`, sha256 `55ed974b8c059a3fa352bf6c641df66bb40f4268be7cc91c27c5463aa8d81537`. **60 of 62 commands exit 0; 20 of 22 jobs pass.** The two red commands are both `forcedColorsSelfTest.mjs`, on `math-fixed-colour`, light, and nothing else. `KNOWN-LOCAL-RESULTS.md` has that red on main alone in this kind of container; CI passes it. `forcedColorsCertification.mjs`, red on desktop the moment my stray copy was stopped, exits 0 on the rerun: that red was my slip.
