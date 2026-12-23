@@ -28,23 +28,23 @@ Raised only; none of these holds a patch unless its row says so.
 | Classic Home, "Live classroom ready" | "Home is using the lightweight live roster so it does not keep every student's historical grade record in memory" | It describes how the page is built | Every teacher on Classic |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
-## The new Home says when late answers wait: TAKE WITH CHANGES
+## The new Home says when late answers wait: TAKE WITH CHANGES, one left
 
-`claude/lane-blank-submit` at `ee84e6f8c`, `slice-patches/HOME-SAYS-LATE-ANSWERS-WAIT.patch`, sha256 `3228468649c4`. Tree `bdc679ef0630` on the join with #958 last (`ac983cf65b58`); on main `716113f5d045` it applies as it is and gives `1c8168760a13`. New view only. It needs the owner's yes, which has not been asked for yet.
+**Second cut:** `claude/lane-blank-submit` at `f4459ff9d`, `slice-patches/HOME-SAYS-LATE-ANSWERS-WAIT.patch`, sha256 `a6258fc11f8c`. Tree `460f5ff606d8` on the join with #958 last (`ac983cf65b58`); on main `716113f5d045` it applies as it is and gives `b5a202e2b9a2`. New view only. It needs the owner's yes.
 
 **Owed**
 
-1. **The Grading card above the row says the opposite.** With two late answers waiting it reads, in bold, "No review, question or retest waiting", and the row under it sends the teacher to a tab of Grading. Each sentence is true; together they read as a mistake. Count the late answers on the card, or name them there.
-2. **Two rules no test holds.** With each taken out, the new test file still passes: the limit of 30 classes (the server refuses more), and asking again when a class starts or ends while Home stays open (without it, the row stays up during class).
-3. **The full suite** on the new cut. Nobody has run it on this patch.
+1. **The Grading card must open To review on all classes.** The card counts every class. With Period 1 chosen and two late answers in Period 3, it says "Late answers: 2", and pressing it shows "Answers that arrived after the close (0) · No answer is waiting." I pressed it. With the card opening all classes, as the row does, both answers are listed. Three tests fix the card's old target and need the new one. The owner should be told that the card then opens all classes for reviews and questions too.
+2. **The full suite** on the last cut.
 
-**Right as it is**
+**The first cut's findings are mended**
 
-- The count is To review's own: the same grouping, the same classes (this teacher's own, not archived, 30 at most), and the button opens every class.
-- Nothing is asked during class, and no student is named.
-- When the late answers cannot be read, Home says so and offers "Try again". "Nothing is waiting for you." cannot appear on Home, because Home never holds the full records that sentence needs. The sentence Home does use names only what it checked.
+- `3228468649c4` said "No review, question or retest waiting" above the new row. The card now counts the late answers, and says when they are being read or could not be read.
+- The limit of 30 classes, and asking again when a class starts or ends, now have tests.
 
-**Ran:** ledger, lint, build exit 0; 623 related tests pass, 0 fail; the late-answer and held journeys with CI's fonts at 1366, 834, 768 and 390 wide, light and dark: 16 pass, 0 findings. Seven faults of mine: four caught (asks during class, opens one class only, a silent failure, counts answers instead of rows), two not (above), and one, asking for archived classes, was not planted properly and shows nothing. **Not run:** the full suite, the whole parity file.
+**Right as it is:** the count is To review's own; nothing is asked during class; no student is named; a failed read is said, with "Try again".
+
+**Ran on the second cut:** ledger exit 0 on both bases; lint, build exit 0; 624 related tests pass, 0 fail; the late-answer and held journeys with CI's fonts at 1366, 834, 768 and 390 wide, light and dark: 16 pass, 0 findings. Five faults of mine, all caught: no limit of 30; not asked again around a class; archived classes asked for; late answers left out of the card's number; a failed read not counted as a failure. **Not run:** the full suite, the whole parity file (the lane reports 100 of 100).
 
 ## Layout checks and fonts: polish layout results wait for a rerun
 
