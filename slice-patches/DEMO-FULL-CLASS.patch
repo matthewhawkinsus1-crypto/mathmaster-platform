@@ -1,0 +1,272 @@
+diff --git a/tests/browser/teacherWorkflow/demoEveryScreen.mjs b/tests/browser/teacherWorkflow/demoEveryScreen.mjs
+index 82ed6b3778513dd7ddaa228b45136739b990c1dd..920e1313bb07145426163c1c2640539108742149 100644
+--- a/tests/browser/teacherWorkflow/demoEveryScreen.mjs
++++ b/tests/browser/teacherWorkflow/demoEveryScreen.mjs
+@@ -28,8 +28,6 @@ const records = Object.entries(buildTeacherWorkflowFixture({ now: Date.now(), Ti
+ const students = records.filter(([key]) => /^grades\/[^/]+$/.test(key)).map(([, data]) => data).filter((student) => student.classId !== 'c-lab-p3');
+ const ROSTER = new Set(students.flatMap(({ firstName, lastName }) => [`${firstName} ${lastName}`, `${lastName}, ${firstName}`]));
+ const CLASS = 'Algebra II — Period 3';
+-const CLASS_NOW = 'Algebra I — Period 1'; // the one in session as the school opens; one teacher is in one room
+-const IN_THE_ROOM = ['home', 'classesWorkspace', 'discipline', 'Home', 'Classes', 'Discipline Tracker'];
+ const CLASS_SIZE = students.filter((student) => student.classId === 'c-alg2-p3').length;
+ 
+ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+@@ -185,7 +183,6 @@ const walkPlaces = async (places, { opening = false } = {}) => {
+   for (const place of places) {
+     for (const screen of place.tabs) {
+       await attempt(`new ${screen.key}`, async () => {
+-        await page.locator('select').first().selectOption({ label: IN_THE_ROOM.includes(screen.key) ? CLASS_NOW : CLASS });
+         await press(page.locator('nav').first(), place.label);
+         if (place.tabs.length > 1) await press(page.locator('nav').nth(1), screen.label);
+         if (screen.key === 'grades') await chooseLesson(page);
+@@ -220,12 +217,11 @@ const walkClassic = async (part, parts) => {
+   for (const label of labels.filter((_, index) => index % parts === part)) {
+     await attempt(`classic ${label}`, async () => {
+       if (label !== 'Home') await rail.locator(`button[title="${label}"]`).click({ timeout: 8000 });
+-      if (label === 'Classes') await page.getByRole('button', { name: new RegExp(CLASS_NOW) }).first().click({ timeout: 8000 });
+-      if (label === 'Discipline Tracker') await page.getByRole('button', { name: new RegExp(CLASS_NOW) }).first().click({ timeout: 8000 });
++      if (label === 'Classes') await page.getByRole('button', { name: new RegExp(CLASS) }).first().click({ timeout: 8000 });
++      if (label === 'Discipline Tracker') await page.getByRole('button', { name: new RegExp(CLASS) }).first().click({ timeout: 8000 });
+       if (label === 'Grades') { await page.getByRole('button', { name: new RegExp(CLASS) }).first().click({ timeout: 8000 }); await chooseLesson(page); }
+       if (label === 'TEKS & Mastery') await page.getByRole('button', { name: 'Algebra II', exact: true }).first().click();
+       await judge(session, 'classic', label, SCREENS.classic[label], label === 'Home' ? ' (as it opens)' : '');
+-      if (label === 'Classes') await page.reload({ waitUntil: 'networkidle' }); // the class chosen there stays chosen on the next screens
+       if (label === 'Math Tools Lab') await page.reload({ waitUntil: 'networkidle' }); // an open tool can cover the sidebar
+     });
+   }
+diff --git a/tests/browser/teacherWorkflow/demoWork/build.mjs b/tests/browser/teacherWorkflow/demoWork/build.mjs
+index d367b489904d50399b02d490c191f9643d9dd1e8..bdc347bc3bd78472fef75a0eb4c74bf08260f721 100644
+--- a/tests/browser/teacherWorkflow/demoWork/build.mjs
++++ b/tests/browser/teacherWorkflow/demoWork/build.mjs
+@@ -21,7 +21,7 @@ import { planSeatAdditions, resolveGenerationAllocation, resolveLearnerSeat } fr
+ import { zonedTimeOnDate } from '../../../../functions/shared/instructionalCalendar.mjs';
+ import { SCHOOL_TIME_ZONE } from '../../../../functions/shared/sectionDeadline.mjs';
+ import { getSectionAccessState, recordAssignmentActivity } from '../../../../src/assignmentLifecycle.js';
+-import { DEMO_ALGEBRA1_CLASS, DEMO_ASSIGNMENTS } from '../demoSchool.js';
++import { DEMO_ALGEBRA1_CLASS, DEMO_ALGEBRA2_CLASS, DEMO_ASSIGNMENTS } from '../demoSchool.js';
+ import { exportGrades, liveFrom } from '../demoSchoolAlgebraTwo.js';
+ import { compileLesson } from '../demoSchoolLessons.js';
+ import { STATES_ASSIGNMENTS } from '../demoSchoolStates.js';
+@@ -29,7 +29,7 @@ import { closed } from '../schoolClock.mjs';
+ import { answerTo } from './answers.js';
+ import { teacherSteps } from './classroom.js';
+ import { EXAM_PRACTICE } from './examPractice.js';
+-import { BELLS, GRADE_CHANGED_TWICE, HONORS_CLASS, LESSONS, STATE_WORK, TODAY, workOn } from './plan.js';
++import { BELLS, GRADE_CHANGED_TWICE, HONORS_CLASS, LESSONS, STATE_WORK, FREE, earlyWarmup, threeBy3Work, workOn } from './plan.js';
+ import { chooseGoal, goalSteps } from './goals.js';
+ import { DISTRICT, openDemoServer } from './server.mjs';
+ 
+@@ -126,19 +126,21 @@ const statesWork = ({ school, now }) => STATE_WORK.flatMap(({ name, daysAgo, stu
+   });
+ });
+ 
+-/** Period 1 today: the Warm-Up is open, and most of the class has it. Each is then in the live room where their work left them. */
++/** Today's two lessons under way. Each student at work is then in the live room where their own answers left them. */
+ const todayWork = ({ school, now }) => {
+-  const assignment = stored(school, STATES_ASSIGNMENTS.toDo);
+-  const entries = flat(assignment.sections);
+-  const here = { pageVisible: true, __simulated: true };
+-  const plan = ({ id }) => (TODAY.free.includes(id) ? [] : [TODAY.stuck[id] ? Array(TODAY.stuck[id]).fill(false) : [true]]);
+-  const answers = classWork({ school, assignment, entries, classId: DEMO_ALGEBRA1_CLASS, starts: (place) => ({ warmup: now - (4.5 - place * 0.3) * MINUTE }), planOf: (student) => ({ tries: plan(student) }) });
+-  const enter = () => studentsOf(school, DEMO_ALGEBRA1_CLASS).forEach(({ id }, place) => {
+-    if (TODAY.free.includes(id)) return;
+-    const live = { ...here, assignmentId: assignment.id, assignmentTitle: assignment.title, startedAt: now - (5 - place * 0.3) * MINUTE, lastInteractionAt: now - 5000, updatedAt: now };
++  const under = [
++    { id: DEMO_ASSIGNMENTS.threeBy3, classId: DEMO_ALGEBRA2_CLASS, work: threeBy3Work, starts: (place) => ({ warmup: now - (39 - place * 0.1) * MINUTE, classwork: now - (26 - place * 0.4) * MINUTE }) },
++    { id: STATES_ASSIGNMENTS.toDo, classId: DEMO_ALGEBRA1_CLASS, work: earlyWarmup, starts: (place) => ({ warmup: now - (4 - place * 0.3) * MINUTE }) },
++  ].map((lesson) => ({ ...lesson, assignment: stored(school, lesson.id) }));
++  const answers = under.flatMap(({ assignment, classId, work, starts }) => classWork({
++    school, assignment, entries: flat(assignment.sections), classId, starts, planOf: (student, place) => ({ tries: work(place, student.id) }),
++  }));
++  const enter = () => under.forEach(({ assignment, classId, work, starts }) => studentsOf(school, classId).forEach(({ id }, place) => {
++    if (!work(place, id).length) return;
++    const live = { pageVisible: true, __simulated: true, assignmentId: assignment.id, assignmentTitle: assignment.title, startedAt: Math.round(starts(place).warmup - MINUTE / 2), lastInteractionAt: now - 5000, updatedAt: now };
+     liveFrom(live, assignment, school[`grades/${id}`]);
+     school[`presence/${id}`] = live;
+-  });
++  }));
+   return { answers, enter };
+ };
+ 
+@@ -183,7 +185,7 @@ export const buildDemoWork = async ({ school, now, Timestamp }) => {
+   const remainder = school[`assignments/${DEMO_ASSIGNMENTS.remainder}`];
+   lessonDays.set('remainder', { day: at(Date.parse(remainder.releaseAt) + DAY / 2, '15:50'), classes: remainder.assignedClassIds });
+   lessonDays.set('yesterday', { day: at(now - DAY, '15:50'), classes: [DEMO_ALGEBRA1_CLASS, ...remainder.assignedClassIds] });
+-  const goals = goalSteps({ taught: (key) => lessonDays.get(key).day, classOf: (key) => lessonDays.get(key).classes, studentsOf: (classId) => studentsOf(school, classId), free: TODAY.free, now })
++  const goals = goalSteps({ taught: (key) => lessonDays.get(key).day, classOf: (key) => lessonDays.get(key).classes, studentsOf: (classId) => studentsOf(school, classId), free: FREE, now })
+     .map(({ when, ...goal }) => ({ when, goal }));
+   const teacher = teacherSteps({ now, studentsOf: (classId) => studentsOf(school, classId) }).map(({ when, ...does }) => ({ when, does }));
+   const steps = [...answers, ...kept, ...goals, ...teacher].sort((left, right) => left.when - right.when);
+diff --git a/tests/browser/teacherWorkflow/demoWork/classroom.js b/tests/browser/teacherWorkflow/demoWork/classroom.js
+index 753f2e6cf67a36633ee5811645ad92faae2b1c72..b2d4fb5a1c076e75328488c203b29c129e0433a1 100644
+--- a/tests/browser/teacherWorkflow/demoWork/classroom.js
++++ b/tests/browser/teacherWorkflow/demoWork/classroom.js
+@@ -7,18 +7,20 @@
+  *   5.5  the small Algebra II Lab class is not here
+  *   5.6  one class has a TEAMS section number its teacher typed, and nothing was read back
+  *
+- * And one teacher is in one room at a time (the lanes lead, the same day): Period 1 now, Period 3 after it, Period 5 then.
++ * And one teacher is in one room at a time (the lanes lead, the same day): Period 3, the class of thirty, is at
++ * work as the school opens, at 11:00; Period 1 is next, and its Warm-Up is open already, as a Warm-Up is before the bell;
++ * Period 5 is after lunch.
+  */
+ import { buildRevisionDocument, buildSupportProjection, normalizeSupportRevisionInput } from '../../../../functions/shared/supportProfileModel.mjs';
+-import { DEMO_ALGEBRA1_CLASS, DEMO_ALGEBRA2_CLASS, DEMO_ASSIGNMENTS } from '../demoSchool.js';
++import { DEMO_ALGEBRA2_CLASS, DEMO_ASSIGNMENTS } from '../demoSchool.js';
+ import { STATES_ASSIGNMENTS } from '../demoSchoolStates.js';
+ import { OAKLEY } from './plan.js';
+ 
+ export const LAB_CLASS = 'c-lab-p3';
+-/** The day's bells. The Warm-Up of Period 1 is open as the school opens, at 11:00, until 11:15, and then its exit ticket. */
+-const TODAY = Object.freeze({ 'Period 1': ['10:55', '11:50'], 'Period 3': ['11:55', '12:45'], 'Period 5': ['13:00', '14:00'] });
+-/** Period 1's late arrivals: minutes after its bell. */
+-export const TARDIES = Object.freeze([{ place: 5, minutes: 1 }, { place: 8, minutes: 2 }]);
++/** The day's bells. Period 1's Warm-Up is open from 10:55 until 11:20, and then its exit ticket, so a visitor can do both in one sitting. */
++const BELLS_TODAY = Object.freeze({ 'Period 3': ['10:15', '11:10'], 'Period 1': ['11:15', '12:10'], 'Period 5': ['13:00', '14:00'] });
++/** Period 3's late arrivals: minutes after its bell. */
++export const TARDIES = Object.freeze([{ place: 12, minutes: 2 }, { place: 21, minutes: 4 }]);
+ export const TEAMS_SECTION = Object.freeze({ classId: DEMO_ALGEBRA2_CLASS, sectionRef: '21013/03', label: 'Algebra II, Period 3' });
+ 
+ const isStudent = (path) => /^grades\/[^/]+$/.test(path);
+@@ -63,11 +65,11 @@ export const arrangeClassroom = (school) => {
+   });
+   const schedule = school['settings/classSchedule'];
+   school['settings/classSchedule'] = { ...schedule, modifiedSchedules: Object.fromEntries(Object.entries(schedule.modifiedSchedules).map(([day, entry]) => [day, {
+-    ...entry, periods: Object.fromEntries(Object.entries(TODAY).map(([period, [start, end]]) => [period, { enabled: true, start, end }])),
++    ...entry, periods: Object.fromEntries(Object.entries(BELLS_TODAY).map(([period, [start, end]]) => [period, { enabled: true, start, end }])),
+   }])) };
+-  // Five minutes in, so five more than demoSchoolStates.js's fifteen: it closes at the same moment.
+   const today = school[`assignments/${STATES_ASSIGNMENTS.toDo}`];
+-  school[`assignments/${STATES_ASSIGNMENTS.toDo}`] = { ...today, warmup: { ...today.warmup, closeMinutesAfterStart: 20 } };
++  school[`assignments/${STATES_ASSIGNMENTS.toDo}`] = { ...today, warmup: { ...today.warmup, minutesBeforeStart: 20, closeMinutesAfterStart: 5 }, dol: { ...today.dol, minutesBeforeEnd: 45 } };
++  // Period 3's work of today is made again, at the times of its bell (build.mjs).
+   notBegun(school, DEMO_ASSIGNMENTS.threeBy3);
+   onePlan(school);
+ };
+@@ -75,8 +77,8 @@ export const arrangeClassroom = (school) => {
+ /** What the teacher did, through the server's own functions. */
+ export const teacherSteps = ({ now, studentsOf }) => [
+   ...TARDIES.map(({ place, minutes }, index) => ({
+-    when: now - (5 - minutes) * 60_000, file: 'disciplineFunctions.js', name: 'recordDisciplineIncident',
+-    data: { classId: DEMO_ALGEBRA1_CLASS, studentId: studentsOf(DEMO_ALGEBRA1_CLASS)[place].id, type: 'tardy', tapId: `demo-tardy-${index + 1}` },
++    when: now - (45 - minutes) * 60_000, file: 'disciplineFunctions.js', name: 'recordDisciplineIncident',
++    data: { classId: DEMO_ALGEBRA2_CLASS, studentId: studentsOf(DEMO_ALGEBRA2_CLASS)[place].id, type: 'tardy', tapId: `demo-tardy-${index + 1}` },
+   })),
+   { when: now - 26 * 3600_000, file: 'gradingFunctions.js', name: 'setTeamsSyncSections', data: { classId: TEAMS_SECTION.classId, sections: [{ sectionRef: TEAMS_SECTION.sectionRef, label: TEAMS_SECTION.label }] } },
+ ];
+diff --git a/tests/browser/teacherWorkflow/demoWork/plan.js b/tests/browser/teacherWorkflow/demoWork/plan.js
+index bcf9c3b14c4c4b4b5ec9c21aaf3f253856c9c768..bb112d9bcfcdd92d6a47cee21f0b1c1d08ab4397 100644
+--- a/tests/browser/teacherWorkflow/demoWork/plan.js
++++ b/tests/browser/teacherWorkflow/demoWork/plan.js
+@@ -35,8 +35,17 @@ export const STATE_WORK = Object.freeze([
+   { name: 'held', daysAgo: [1], students: { [DEVON]: [R, [false]], [OAKLEY]: [R, [false]] } },
+ ]);
+ 
+-/** Period 1 now: who has the Warm-Up right, and who is still on it after a wrong try or two. Devon and Yael are left free: a visitor plays them. */
+-export const TODAY = Object.freeze({ free: [DEVON, YAEL], stuck: Object.freeze({ 910026: 2, 910028: 1 }) });
++/**
++ * Today, as the school opens at 11:00. Period 3 has been in class since 10:15, on 3×3 Systems: all but four at work, by how far
++ * each has got ([warm-up marks], [classwork marks]). Four of Period 1 have done their Warm-Up before their bell. Devon,
++ * Yael and Oakley are left free: a visitor plays them.
++ */
++export const FREE = Object.freeze([DEVON, YAEL, OAKLEY]);
++const X = [false];
++const XX = [false, false];
++const PATHS = Object.freeze([[R, R], [R, R, R], [R, [false, true], R, R], [R, R, R, XX], [R, R, R, R], [R, R, [false, true]], [R, R, R, X]]);
++export const threeBy3Work = (place, studentId) => (place % 9 === 8 || FREE.includes(studentId) ? [] : PATHS[place % PATHS.length]);
++export const earlyWarmup = (place, studentId) => (place % 3 === 0 && !FREE.includes(studentId) ? [R] : []);
+ 
+ /** A grade the teacher changed, and then changed again: the first Classwork question of that lesson someone ran out of tries on,
+  * on the two class days after late work closed. */
+diff --git a/tests/platform/demoSchoolClassroom.test.mjs b/tests/platform/demoSchoolClassroom.test.mjs
+index 96fa65bfa5f6ef855502c332d26ea1bc8b3935a7..b5e003ee8bbb660195a5405f2a0a996b666c11da 100644
+--- a/tests/platform/demoSchoolClassroom.test.mjs
++++ b/tests/platform/demoSchoolClassroom.test.mjs
+@@ -9,6 +9,8 @@ const at = (path) => new URL(`../browser/teacherWorkflow/${path}`, import.meta.u
+ const { makePreviewSchool } = await import(at('demoWork/school.mjs'));
+ const NOW = Date.parse('2026-12-16T17:00:00Z');
+ const { school } = await makePreviewSchool({ now: NOW });
++const { DEMO_ASSIGNMENTS } = await import(at('demoSchool.js'));
++const { getDOLState, getWarmupState } = await import('../../src/assignmentLifecycle.js');
+ const { STATES_ASSIGNMENTS } = await import(at('demoSchoolStates.js'));
+ const { supportById } = await import('../../functions/shared/supportCatalog.mjs');
+ const { zonedTimeOnDate } = await import('../../functions/shared/instructionalCalendar.mjs');
+@@ -30,12 +32,14 @@ test('5.3: one student has supports, by name; each is a classroom support, and n
+ 
+ test('5.4: Conduct holds two tardies of today, in the class that is in session, and nothing else', () => {
+   const incidents = under('disciplineIncidents/').map(([, incident]) => incident);
+-  assert.deepEqual(incidents.map((incident) => [incident.type, incident.classId, incident.dateKey, incident.source]), Array(2).fill(['tardy', 'c-alg1-p1', '2026-12-16', 'teacher']));
++  assert.deepEqual(incidents.map((incident) => [incident.type, incident.classId, incident.dateKey, incident.source]), Array(2).fill(['tardy', 'c-alg2-p3', '2026-12-16', 'teacher']));
+   assert.equal(new Set(incidents.map((incident) => incident.studentId)).size, 2);
+   incidents.forEach(({ studentId, occurredAtMs }) => {
+     const { gradesByAssignment } = school[`grades/${studentId}`];
+-    assert.ok(occurredAtMs > zonedTimeOnDate(NOW, '10:55', 'America/Chicago') && occurredAtMs < NOW, 'after the bell');
+-    Object.values(gradesByAssignment[STATES_ASSIGNMENTS.toDo] || {}).forEach((mark) => assert.ok(Date.parse(mark.lastAttemptAt) > occurredAtMs, 'nobody answers before they arrive'));
++    assert.ok(occurredAtMs > zonedTimeOnDate(NOW, '10:15', 'America/Chicago') && occurredAtMs < NOW, 'after the bell');
++    const marks = Object.values(gradesByAssignment[DEMO_ASSIGNMENTS.threeBy3]);
++    assert.ok(marks.length, 'and is at work');
++    marks.forEach((mark) => assert.ok(Date.parse(mark.lastAttemptAt) > occurredAtMs, 'nobody answers before they arrive'));
+   });
+ });
+ 
+@@ -50,12 +54,26 @@ test('5.6: one class has a typed TEAMS section, and nothing was read back or sen
+   ['targets', 'targetsPublishedAt', 'lastSyncAt', 'mirror'].forEach((key) => assert.equal(link[key], undefined, key));
+ });
+ 
+-test('one teacher is in one room at a time, and a class that has not met has done nothing today', () => {
++test('one teacher is in one room at a time, and it is the class of thirty as the school opens', () => {
+   const [{ periods }] = Object.values(school['settings/classSchedule'].modifiedSchedules);
+-  const times = Object.values(periods).map(({ start, end }) => [start, end]).sort();
++  const times = Object.entries(periods).map(([period, { start, end }]) => [start, end, period]).sort();
+   assert.equal(times.length, 3);
+   times.slice(1).forEach(([start], index) => assert.ok(start > times[index][1], `${start} is after ${times[index][1]}`));
+-  under('presence/').forEach(([place]) => assert.equal(school[`grades/${place.split('/')[1]}`].classId, 'c-alg1-p1'));
+-  const threeBy3 = Object.entries(school).find(([, data]) => data.title?.startsWith('3×3 Systems'))[0].split('/')[1];
+-  assert.deepEqual(Object.entries(school).filter(([place, data]) => !place.startsWith('assignments/') && JSON.stringify(data).includes(threeBy3)).map(([place]) => place), []);
++  assert.deepEqual(times.filter(([start, end]) => start <= '11:00' && end > '11:00').map(([, , period]) => period), ['Period 3']);
++  const inRoom = under('presence/').map(([place, live]) => ({ student: school[`grades/${place.split('/')[1]}`], live }));
++  assert.ok(inRoom.filter(({ student }) => student.classId === 'c-alg2-p3').length >= 24);
++  inRoom.forEach(({ student, live }) => assert.deepEqual(
++    [...live.questionStates].flatMap((state, index) => (state === '.' ? [] : [`${index} ${state}`])),
++    Object.entries(student.gradesByAssignment[live.assignmentId]).map(([index, mark]) => `${index} ${{ correct: 'c', attempted: 'a', expired: 'x' }[mark.status]}`),
++  ));
++});
++
++test('a visitor can be Devon at once: Period 1\'s Warm-Up is open before its bell, and its exit ticket follows it', () => {
++  const at11 = { assignment: { ...school[`assignments/${STATES_ASSIGNMENTS.toDo}`], id: STATES_ASSIGNMENTS.toDo }, schedule: school['settings/classSchedule'], classId: 'c-alg1-p1', classPeriod: 'Period 1' };
++  const later = (minutes) => ({ ...at11, nowValue: NOW + minutes * 60_000 });
++  assert.equal(getWarmupState(later(0)).status, 'active');
++  assert.equal(getWarmupState(later(19)).status, 'active');
++  assert.equal(getWarmupState(later(21)).status, 'closed');
++  assert.equal(getDOLState(later(19)).status, 'waiting');
++  assert.equal(getDOLState(later(21)).status, 'active');
+ });
+diff --git a/tests/platform/demoSchoolWork.test.mjs b/tests/platform/demoSchoolWork.test.mjs
+index 1adfe25d18a6ba6f8e1ca76ca972736fdd31ea28..6303984adff7ed29d695445aadc7cecbe569c039 100644
+--- a/tests/platform/demoSchoolWork.test.mjs
++++ b/tests/platform/demoSchoolWork.test.mjs
+@@ -129,16 +129,14 @@ test('the lessons in every state were marked by the server too, for both classes
+   assert.deepEqual(['reopenable', 'done', 'late', 'held'].map((name) => statusOf(OAKLEY, name)), [[], ['correct', 'correct', 'correct'], [], ['correct', 'expired']]);
+ });
+ 
+-test('Period 1 is at work now, where its own answers left it, and the two a visitor plays are free', () => {
+-  const live = classOf('c-alg1-p1').map((student) => ({ student, live: school[`presence/${student.id}`] }));
+-  assert.deepEqual(live.filter((entry) => !entry.live).map(({ student }) => student.id).sort(), [YAEL, DEVON]);
+-  live.filter((entry) => entry.live).forEach(({ student, live: room }) => {
+-    const [mark] = Object.values(student.gradesByAssignment[STATES_ASSIGNMENTS.toDo]);
+-    assert.equal(room.questionStates[0], mark.status === 'correct' ? 'c' : 'a', student.id);
+-    assert.equal(room.currentAttempts, mark.status === 'correct' ? 0 : mark.attemptCount);
+-    assert.ok(Date.parse(mark.lastAttemptAt) <= NOW, `${student.id} answered before now`);
+-  });
+-  assert.equal(live.filter((entry) => entry.live?.questionStates[0] === 'a').length, 2);
++test('today\'s work was marked by the server, inside each section\'s window, and the three a visitor plays are free', () => {
++  const marksOf = (id, name) => Object.values(school[`grades/${id}`].gradesByAssignment[name] || {});
++  const [threeBy3, toDo] = [DEMO_ASSIGNMENTS.threeBy3, STATES_ASSIGNMENTS.toDo];
++  const today = [...classOf('c-alg2-p3').flatMap(({ id }) => marksOf(id, threeBy3)), ...classOf('c-alg1-p1').flatMap(({ id }) => marksOf(id, toDo))];
++  assert.ok(today.length >= 60, `${today.length} questions`);
++  today.forEach((mark) => { assert.equal(mark.gradedBy, 'server'); assert.ok(Date.parse(mark.lastAttemptAt) <= NOW, 'before now'); });
++  assert.ok(today.some((mark) => mark.status === 'attempted'), 'some are on a second or third try');
++  [DEVON, YAEL, OAKLEY].forEach((id) => { assert.equal(school[`presence/${id}`], undefined, id); assert.deepEqual([...marksOf(id, toDo), ...marksOf(id, threeBy3)], [], id); });
+ });
+ 
+ test('every Algebra II student keeps the evidence of last week\'s lesson, not ten of them', () => {

@@ -1,5 +1,5 @@
 diff --git a/docs/preview/README.md b/docs/preview/README.md
-index 4ddf331be34eb8e429a94c36f35518722d2b1e18..f28d67dd915d4bde1cb27604efc282768c9cf371 100644
+index 4ddf331be34eb8e429a94c36f35518722d2b1e18..b4042168cfb8560bf7fad93625ffab59b287853a 100644
 --- a/docs/preview/README.md
 +++ b/docs/preview/README.md
 @@ -28,9 +28,9 @@ npm ci
@@ -19,8 +19,9 @@ index 4ddf331be34eb8e429a94c36f35518722d2b1e18..f28d67dd915d4bde1cb27604efc28276
  4. **Use a Late Pass.** Can reopen → Variables on Both Sides → **Use a Late Pass**. Devon has two. The work opens again for 24 hours, and **Home** then shows the open pass.
  5. **The new question page.** On a laptop, the task is on the left, the work in the middle and the tools on the right. On a phone, the tools are behind the **Tools** button. **Full screen** is at the top right (in Tools on a phone). The question also says when the work is due. On a phone, **Log Out** is under **More** at the top.
 -6. **Everything in One Lesson.** One whole day of class, with every part a lesson can have. Class starts when you press Start fresh:
-+6. **Everything in One Lesson.** One whole day of class, with every part a lesson can have. Period 1 has just begun when you press Start fresh:
-    - **A Warm-Up**, open for the first 15 minutes. **An exit ticket** opens after that, for 30 minutes. If you miss them, press Start fresh again.
+-   - **A Warm-Up**, open for the first 15 minutes. **An exit ticket** opens after that, for 30 minutes. If you miss them, press Start fresh again.
++6. **Everything in One Lesson.** One whole day of class, with every part a lesson can have. Period 1 is the next class, and its Warm-Up is open already:
++   - **A Warm-Up**, open for the first 20 minutes. **An exit ticket** opens after that, for 45 minutes. If you miss them, press Start fresh again.
     - **Fill-in notes** at the start of Classwork. Choose a word for each blank, or press **Go to Classwork**.
     - **Two examples that move**, one solving an equation and one drawing a graph. Each opens by itself before Question 1 and Question 2. Press **Next** or **Play**.
     - **Eleven questions**: solve step by step, graph an inequality, typed, pick one, pick two, a drop-down, tiles in boxes, a table, graph a line, the balance board, and a longer one in steps.
@@ -34,32 +35,37 @@ index 4ddf331be34eb8e429a94c36f35518722d2b1e18..f28d67dd915d4bde1cb27604efc28276
  11. **The new Grades page**, with **Hide grade** (it now also hides My Path's "Grade so far" and a Test Cycle's scores), what is missing, and Late Passes in one place. The new look also reaches **My Path**, **Rewards**, **Tests** and Recovery. During a secure Test the side menu is gone until the test is turned in. On a phone, Rewards and Tests are under **More**.
  12. **Ten teacher guides, for you to check.** Press **Teacher: new view**, then the **?** at the top. Type what you want to do, or pick a guide. **Take me there** opens the right screen, and the steps stay beside it. Each one is marked "Draft" until you say it is right; no teacher sees a guide before that.
 diff --git a/scripts/lib/demoSchoolPreviewPage.mjs b/scripts/lib/demoSchoolPreviewPage.mjs
-index 99f973270618b61d337ab114d609b01226805373..9faadd5151fd99386ba1d1ec94115b6860e819c8 100644
+index 99f973270618b61d337ab114d609b01226805373..b169236e77f6e1f2cdcc1b3801bd8a4e5ed96013 100644
 --- a/scripts/lib/demoSchoolPreviewPage.mjs
 +++ b/scripts/lib/demoSchoolPreviewPage.mjs
-@@ -16,7 +16,7 @@
+@@ -15,7 +15,7 @@
+  * (src/platform/student/nextView/studentViewPreference.js).
   */
  export const PREVIEW_STUDENTS = Object.freeze([
-   Object.freeze({ id: '910029', name: 'Devon Hale', about: 'Algebra I, Period 1 (class is going on now)' }),
--  Object.freeze({ id: '910002', name: 'Oakley Garza', about: 'Algebra II, Period 3 (class is going on now)' }),
-+  Object.freeze({ id: '910002', name: 'Oakley Garza', about: 'Algebra II, Period 3 (class starts at 11:55)' }),
+-  Object.freeze({ id: '910029', name: 'Devon Hale', about: 'Algebra I, Period 1 (class is going on now)' }),
++  Object.freeze({ id: '910029', name: 'Devon Hale', about: 'Algebra I, Period 1 (class starts at 11:15, and its Warm-Up is open)' }),
+   Object.freeze({ id: '910002', name: 'Oakley Garza', about: 'Algebra II, Period 3 (class is going on now)' }),
  ]);
  
- export const SAME_SCHOOL = 'fullClass=1&demo=1&questions=systems&states=1';
 @@ -46,10 +46,10 @@ a.main{background:#2a4fa8;color:#fff}
  </style></head><body><main>
  <h1>MathMaster demo school</h1>
  <p>A made-up school with made-up people. Nothing here reaches the real MathMaster. Each button opens in a new tab.</p>
 -<section><h2>First: start the school fresh</h2><p>Do this once each day, and after every update. Class starts now: the Warm-Up is open for 15 minutes, and then the exit ticket. It undoes everything done so far.</p>
-+<section><h2>First: start the school fresh</h2><p>The school always opens on an ordinary school day: the most recent school Wednesday, at 11:00 in the morning, Texas time. Period 1 has just begun: its Warm-Up is open for 15 minutes, and then its exit ticket. Press this after every update, or to begin the day again. It undoes everything done so far. The next day, the school starts fresh by itself.</p>
++<section><h2>First: start the school fresh</h2><p>The school always opens on an ordinary school day: the most recent school Wednesday, at 11:00 in the morning, Texas time. Period 3 is in class until 11:10. Period 1 is next: its Warm-Up is open for the first 20 minutes, and then its exit ticket. Press this after every update, or to begin the day again. It undoes everything done so far. The next day, the school starts fresh by itself.</p>
  ${link(teacherQuery({ fresh: true }), 'Start fresh', '', 'data-teacher-view="on" ')}</section>
  <section><h2>1. The teacher plans the day</h2><p>Elena Navarro teaches Algebra I and II.</p>
 -<ol><li><b>Home</b>: the classes meeting now, and today's lesson.</li>
-+<ol><li><b>Home</b>: the class meeting now, today's lesson, and who is working.</li>
++<ol><li><b>Home</b>: Algebra II, Period 3 at work, thirty students, and who is stuck.</li>
  <li><b>Plan</b> → <b>Assignments</b> → <b>Create and Assign</b>: how a new lesson is built.</li>
  <li><b>Plan</b> → <b>Library</b> → search <b>Practice</b> → <b>Assign to class</b>. Tick Algebra I, Period 1, press <b>Save Dates</b>, look over the review, then <b>Create &amp; Assign</b>.</li></ol>
  ${teacherButtons}</section>
-@@ -63,7 +63,8 @@ ${studentButtons(PREVIEW_STUDENTS[0])}</section>
+@@ -59,11 +59,12 @@ ${teacherButtons}</section>
+ <li><b>My Path</b> → <b>My Progress</b> → <b>Set a goal</b>.</li></ol>
+ ${studentButtons(PREVIEW_STUDENTS[0])}</section>
+ <section><h2>3. The teacher watches, grades and reports</h2><p>What Devon turned in shows here.</p>
+-<ol><li><b>Home</b> → <b>Live room</b>: the class as it works.</li>
++<ol><li><b>Home</b> → <b>Live room</b>: Period 3 as it works, until 11:10. From 11:15 it is Devon's class.</li>
  <li><b>Grading</b> → <b>Gradebook</b> → choose Everything in One Lesson.</li>
  <li>Choose Algebra II, Period 3 at the top, then <b>Remainder &amp; Factor Theorems</b>: a whole class's grades for last week's lesson, with work finished, part done and late, and one Recovery (marked R).</li>
  <li><b>Grading</b> → <b>Mastery</b>, and <b>Students</b> → Devon Hale.</li>

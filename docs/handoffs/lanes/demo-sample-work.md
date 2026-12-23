@@ -2,6 +2,53 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 23 December 2026, 06:15 UTC: the class of thirty is at work as the demo opens
+
+**Ruled by the lanes lead:** different times for Periods 1 and 3 stay, and the class a visitor finds at work must be the full one.
+
+| | |
+| --- | --- |
+| Home, at 11:00 | Algebra II, Period 3 (10:15 to 11:10): 30 students, 26 at work, 4 not started |
+| Period 1 | 11:15 to 12:10. **Its Warm-Up is open already,** from 10:55 to 11:20, and then its exit ticket, so Devon's walk on the start page still works at once |
+| Conduct | The two tardies are Period 3's, at 10:17 and 10:19, before those students answered anything |
+
+**Why not simply swap the two:** a Warm-Up cannot be opened outside its own class period, not even by the teacher (`resolveWarmupClose`). Devon's first step would have failed. A Warm-Up may open some minutes before the bell, so Period 1's does.
+
+**The cost:** the big class has 10 minutes left when the demo opens. From 11:15 Home shows Period 1, with four of twelve started.
+
+### All the patches now, in order
+
+Base `19a69d6ac337a8436b14f5acb0e360b5da55474e`, tree `2218ea57057229eabe2fd875af909754431afdaa`. The first four are unchanged. **`HELD-DEMO-WORDS` is cut again; its hash in the sections below is out of date.** The other two held patches have the same hashes and new trees.
+
+| Patch (`slice-patches/`) | sha256 | Tree after |
+| --- | --- | --- |
+| `DEMO-TRUE-SCREENS-2` | `fad337501ef821d219dc48224fbcb8815bd495b17f84e00aaa89ee49beb97d77` | `8be2b67d0342317310b3ece665fcba40f62a6e3b` |
+| `DEMO-WORK` | `d3ad1cbdef0c474c03fbd868e1e2d23e81455ae9b51c74049d6cbda7659355f8` | `9ac7420e5a14008194b489cd19ae6e6a4eeca9bf` |
+| `DEMO-GOALS` | `da5f1bc7cb5797db7df928680f5806f4baa5d037267df5272b717a444e454b8a` | `7def53f690d789837459b72fdbf65c8fb4512e69` |
+| `DEMO-CLASSROOM` | `052b5a1bee4bec22fc07659c72cd38b271c8d21d89ae2cc2d44dff3cbce8859a` | `cc43451faf397a656c2542f72128c5d305e7436d` |
+| `DEMO-FULL-CLASS` | `dc85d1bca27aeba7ac900ff4718a97eadbe14426ba125cc028185713a72d4510` | `90cec631c48bdf7cffe76d43cc2c2b69543ec624` |
+| `HELD-DEMO-WORDS` | `2df7d09d6b40dc94d9168b35092986e388734f597b6c98c99fc6b6622ac9acc2` | `ef0014d9ac5eb4094c58f7845df2ac2007c6012b` |
+| `HELD-DEMO-CI-LIST` | `c631f302f942f69bcfab2a742de4a5dd7e14f5f272fab7ebb2a3f5b9d72caad3` | `ec986c1ef4392986716d8b5ab0b5bb8fca3e580e` |
+| `HELD-DEMO-RESULTS` | `87cb3c6c06996618afc48bfeded30bc4b6b689c4d507095c78fe4f7a7ec51fb4` | `c280a7746c7703b94dba0022b6994f3c4c72c815` |
+
+### The supports count on the Class page reads 0, not 1
+
+I opened it, as asked. The two counts measure different things:
+- **Readiness, "Students with supports": 1.** It counts any support.
+- **Class page, "Inclusion supports": 0.** It counts only students marked for **inclusion** (`inclusionStatus`).
+
+Making it read 1 would mean marking Oakley Garza for inclusion, which the ruling on 5.3 took out. **Recommended: leave it. 0 is true.**
+
+### What ran
+
+| Run | Result |
+| --- | --- |
+| `demoEveryScreen.mjs`, 62 screens, 1366 by 768 | Green |
+| The preview's own driver, Live Challenge included | Passes |
+| `demoSchoolClassroom` 6, `demoSchoolWork` 13, `demoSchoolGoals` 5, `demoSchoolResults` 1, `demoSchoolSupportWords` 3 | All pass. The video school's records are unchanged |
+| The two classes swapped back; the early Warm-Up taken out; the exit ticket opened too soon | Red each time |
+| Full platform suite, on all eight | 22,502 tests: 22,500 pass, 0 fail, 2 skipped |
+
 ## 23 December 2026, 05:55 UTC: two faults the lanes lead passed on
 
 | Patch, on top of the six below | sha256 | Tree after |
@@ -308,6 +355,7 @@ The last two show nothing until product fixes land: the evidence lane's patches 
 
 ## Verdicts and rulings received
 
+- **23 December 2026, 05:54 UTC, the lanes lead, on group 5:** "(1) Periods 1 and 3 keep different times, but the class a visitor finds AT WORK when the demo opens should be the full one, 30 students, not the 12: move the times so the 30-student class is the one in session at the demo's clock, as a small change on top of DEMO-CLASSROOM, unless that breaks something you can name. (2) The video school stays untouched until the owner says yes; I ask him about the one flag. (3) The two held patches and the fourth file under scripts/ (scripts/preview-new-student-view-drive.mjs) go on my board for the integrator together with the four […] (4) Two demo faults sent to you earlier belong in the next slice […] Say which slice takes each. (5) Open the supports count on the Class page and confirm it reads 1, as Readiness does. Then go on in your order."
 - **23 December 2026, 05:31 UTC, the lanes lead:** "(1) Families, "Message a family": a red programmer's error is shown […] the stand-in needs an answer for that call, one that sends nothing. (2) TEAMS: no class is linked, so five of its six tabs are empty […] make that one class linked in the preview so the tabs read true and say plainly what a real district would see there. Also the placeholder students in no class under Failure notices are already on your page: keep them in the list. Tell your audit."
 - **23 December 2026, 05:13 UTC, the lanes lead, from the Recovery lane:** a student's results page says "Your answers could not be loaded right now". "The fix belongs in scripts/lib/previewReviewMyWork.mjs on the preview branch. Take it into your next slice (add that file to your ask if it is not cleared), with a check that opens every closed lesson's results for every demo student and fails on that sentence. Tell your audit."
 - **23 December 2026, 04:14 UTC, the lanes lead, from the audit of the demo school** (`claude/lane-ll-audit-demo-school` at `9777bf284`): "Slice 1 (b16400051eec) changes the owner's VIDEO school in six stored texts (for example a plan's title). The owner's answer is preview school only; the video school does not change. Re-cut so those six texts change only in the preview school, with a test that the video school's records are byte for byte main's. I am telling the owner he may instead accept the better words for the video school; until he says so, preview only." "Second student's supports (910005, fixture.js line 1100): already ruled, clear in the preview only; Readiness and the Class page must then both count 1, held by a test." "Add to slice 2 or the next slice, your order: Student > Tests still shows the red "This is not part of the demo school."; Home says class is in session late at night with "30 all here" while Attendance says the class does not meet (5.1's most-recent-school-Wednesday should cure both; prove it at an evening clock); the support report's "Inclusion / support status: No" above inclusion minutes (goes away with the inclusion line, check it reads true after); Periods 1 and 3 meet at the same time under one teacher even after the Lab class is removed, so give them different times. Send each slice to the audit with sha256, base and trees." **Done, all of it.** (The video school is not on `main`; it is held to the preview at `19a69d6ac`.)
