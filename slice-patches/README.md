@@ -155,6 +155,20 @@ On an ordinary assignment on a phone, the reference sheet covers the whole quest
 
 **The number keypad depends on the window, not on touch.** It exists at 768 wide or less, and at 500 tall or less up to 1024 wide, so a Chromebook zoomed to 175% gets it with a mouse. At 1024 by 768 and 1366 by 768 it never opens.
 
+**Student-polish audit: TAKE**, once the owner says yes, with the other two sheet patches.
+
+**On small phones very little of the work shows while the sheet is open** (the audit's measurements). The header and the task take most of what the sheet leaves. No worse than main, where the sheet covers everything.
+
+| Phone | Height left for the work |
+| --- | --- |
+| 390 by 844 | 197 |
+| 390 by 700 | 114 |
+| 360 by 740 | 43 |
+| 375 by 667 | 19 |
+| 360 by 640; and 390, 412 or 360 wide with 200% text | 16 |
+
+At the last sizes the answer box is out of sight until the student scrolls or closes the sheet. At 360 by 640 with 200% text the sheet also covers most of Submit.
+
 **Landing rule, from the lead:** the three `ASSIGNMENT-SHEET-` patches land together: beside the question, on a phone, beside Work View.
 
 - **Mutations, each caught by an automatic test:** covering the phone again; over the keypad; over Work View's keypad; the sheet and its room set to different sizes; wide screens changed; the docked sheet over the keypad.
@@ -171,8 +185,8 @@ On an ordinary assignment on a phone, the reference sheet covers the whole quest
 | | |
 | --- | --- |
 | Base | main `e9327740ce0d` with `ASSIGNMENT-SHEET-BESIDE-QUESTION` and `ASSIGNMENT-SHEET-ON-A-PHONE` |
-| sha256 | `a9582a9a711aa53306fb46af9c7dfe3a6d7796071b754711473587d75d0c7e27` |
-| Tree after | `adfa08e5e894cd87a8a89dc3dc312323391ed8af` |
+| sha256 | `865cb9ee33998454b7b5ef1d3719f57a80ed9686403a6f2e295c0bee52b16122` (replaces `a9582a9a711a`: one more test, same product code) |
+| Tree after | `ce08054a60353e0b3f994f12ebbaea2908f07a33` |
 | File under `src/` | `components/assessment/AssignmentReferenceSheet.jsx` only |
 | Server functions | none |
 | First load, by content | 0 bytes on all three pages, all three sheet patches on |
@@ -198,7 +212,7 @@ On an ordinary assignment on a phone, the reference sheet covers the whole quest
 **The narrowest box, 86 pixels,** shows about five digits. It is 121 with no sheet, because the tool sets two boxes side by side.
 
 - **`assignmentReferenceSheetRoom.mjs`** (by hand, about two minutes) now walks Work View too: 36 checks, all pass. It goes red if the sheet covers Close, Submit, the answer box or any key, if a box is too narrow, or if Work View does not get its window back. On the parent, all 16 Work View cases fail.
-- **Mutations:** the room for the keypad taken out: 3 misses. The single column taken out: 3 misses, boxes 42 and 69 wide.
+- **Mutations:** the sheet no longer hearing the phone turn: the automatic test goes red. The room for the keypad taken out: 3 misses. The single column taken out: 3 misses, boxes 42 and 69 wide.
 - **Full suite:** running.
 - **With the question-screen lane's waiting patches** (`ONE-SUBMIT-IN-WORK-VIEW`, the landing group 7, `COMBINED-NINETEEN`): no conflict, and the same product code in either order. With `ONE-SUBMIT-IN-WORK-VIEW` merged in, all 16 Work View cases pass too. With form 2 the product code is also the same in either order, and the clash is the one ledger record already named.
 - **Not checked:** a real phone, Safari, Firefox.
@@ -254,7 +268,7 @@ On an ordinary assignment on a phone, the reference sheet covers the whole quest
 | Save-retry draft V3 alone | the same both ways | the same clash |
 | Sign-in storage patch; patch 1 with form 2; the assignment sheet patch | the same both ways | no clash |
 
-Save-retry V5 is not out yet, so it was not tried.
+Save-retry V5 alone: the same product code both ways, and the same clash in the ledger record. V5 on top of the late answers is not tried yet.
 
 # CI's browser checks
 

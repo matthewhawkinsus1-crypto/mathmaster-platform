@@ -205,7 +205,7 @@ index 25e118615..3cc44d260 100644
  await browser.close();
  process.exit(misses ? 1 : 0);
 diff --git a/tests/platform/referenceSheetShell.test.mjs b/tests/platform/referenceSheetShell.test.mjs
-index d4c392ee3..993a9fa28 100644
+index d4c392ee3..ad494b452 100644
 --- a/tests/platform/referenceSheetShell.test.mjs
 +++ b/tests/platform/referenceSheetShell.test.mjs
 @@ -240,7 +240,7 @@ test('on a phone the sheet leaves the question the rest of the screen, and never
@@ -217,7 +217,7 @@ index d4c392ee3..993a9fa28 100644
    assert.match(sheet, /const phoneSide = open && narrow \? \(phone\.sideways \? 'right' : 'bottom'\) : null;/, 'a phone only');
    // The keypad's own layers, read from the files that set them.
    const layer = (name) => Number(sheet.match(new RegExp(`const ${name} = (\\d+);`))?.[1]);
-@@ -255,3 +255,31 @@ test('on a phone the sheet leaves the question the rest of the screen, and never
+@@ -255,3 +255,35 @@ test('on a phone the sheet leaves the question the rest of the screen, and never
    assert.match(sheet, /\.\.\.\(phone\.typing \? \{ zIndex: phone\.workView \? PHONE_LAYER_IN_WORK_VIEW : UNDER_THE_KEYPAD \} : null\)/);
    assert.match(sheet, /zIndex: phone\.workView \? PHONE_LAYER_IN_WORK_VIEW : PHONE_LAYER,/);
  });
@@ -243,6 +243,10 @@ index d4c392ee3..993a9fa28 100644
 +  // A short sideways screen puts a tool in two columns; beside the sheet its boxes were 42px wide.
 +  assert.match(read('student/MathToolMobileLayout.css'), /mode-landscape \.mathmaster-tool-split,\s*\.mathmaster-question-container\.mode-landscape \.mathmaster-tool-grid \{[^}]*grid-template-columns: minmax\(0, 1\.5fr\) minmax\(0, 1fr\) !important;/, 'the rule this answers');
 +  assert.match(sheet, /:is\(\.mathmaster-tool-split, \.mathmaster-tool-grid\) \{ grid-template-columns: minmax\(0, 1fr\) !important; \}/);
++  // Turning the phone moves the sheet from the side to the bottom, and Work View with it.
++  assert.match(sheet, /const heldSideways = \(\) => window\.innerWidth > window\.innerHeight;/);
++  assert.match(sheet, /const next = \{ sideways: heldSideways\(\),/);
++  assert.match(sheet, /window\.addEventListener\('resize', read\);/, 'heard while the sheet is open');
 +  // The names Work View reads its own height and the keypad's size by.
 +  for (const name of ['--mm-work-view-height, 100dvh', '--mm-mobile-keypad-width, 0px', '--mm-mobile-keypad, 0px']) assert.ok(css.includes(`var(${name})`), name);
 +  // Its buttons and an answer box wide enough to read are kept, whatever the window.
