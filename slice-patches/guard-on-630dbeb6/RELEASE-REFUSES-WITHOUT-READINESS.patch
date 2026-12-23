@@ -1,15 +1,18 @@
-From 62d762aa834b4d32872e89757147450615abfe75 Mon Sep 17 00:00:00 2001
+From cda2ee95a5c50aa70eaab31c6b299a31e48c04a2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 19:47:40 +0000
+Date: Tue, 22 Dec 2026 22:02:47 +0000
 Subject: [PATCH] RELEASE-REFUSES-WITHOUT-READINESS: the release that turns
  claimRequired on needs the readiness report
 
 No switch changes value. The release tool (scripts/release-firebase.mjs) refuses,
-before anything deploys, the one release whose checkout has claimRequired on while
-the commit released over has it off, unless --readiness names that project's
+before anything deploys, the one release that ships functions from a checkout
+with claimRequired on while the commit the deployed functions run (asked of
+platformBuildInfo, never Hosting's commit or --since) is not known to have it on,
+unless --readiness names that project's
 readiness report for the current district: made within a day, judged with
 claimRequired on, READY, lines 21 and 24 READY and line 23 READY or NOTED
-(scripts/lib/releaseReadinessGate.mjs, pure, with its test). Every other release
+(scripts/lib/releaseReadinessGate.mjs, pure, with its test; and the tool run as a
+program in tests/platform/releaseReadinessToolRuns.test.mjs). Every other release
 is asked for nothing and runs the code it ran before. The readiness report says
 what claimRequired was judged as (judgedWith), and gains line 25: the seven
 indexes the scoped walks ask by, judged from the project's own list when handed
@@ -18,18 +21,23 @@ ruling of 2026-12-22; cutting is not a yes to merge or to release.
 
 https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
 ---
- scripts/district-readiness.mjs               |  14 +-
- scripts/lib/districtReadiness.mjs            |  36 +++-
- scripts/lib/releaseReadinessGate.mjs         |  90 ++++++++
- scripts/lib/scopedWalkIndexes.mjs            |  50 +++++
- scripts/release-firebase.mjs                 |  47 ++++-
- tests/platform/districtReadiness.test.mjs    |  40 ++++
- tests/platform/releaseReadinessGate.test.mjs | 211 +++++++++++++++++++
- tests/platform/scopedWalkIndexes.test.mjs    |  78 +++++++
- 8 files changed, 563 insertions(+), 3 deletions(-)
+ scripts/district-readiness.mjs                |  14 +-
+ scripts/lib/districtReadiness.mjs             |  36 ++-
+ scripts/lib/releaseReadinessGate.mjs          | 121 +++++++++
+ scripts/lib/scopedWalkIndexes.mjs             |  50 ++++
+ scripts/release-firebase.mjs                  |  56 +++-
+ .../districtReadiness.test.mjs                |  56 ++++
+ tests/platform/districtReadiness.test.mjs     |  40 +++
+ .../helpers/releaseToolNetworkStub.mjs        |  23 ++
+ tests/platform/releaseReadinessGate.test.mjs  | 248 ++++++++++++++++++
+ .../releaseReadinessToolRuns.test.mjs         | 204 ++++++++++++++
+ tests/platform/scopedWalkIndexes.test.mjs     |  78 ++++++
+ 11 files changed, 923 insertions(+), 3 deletions(-)
  create mode 100644 scripts/lib/releaseReadinessGate.mjs
  create mode 100644 scripts/lib/scopedWalkIndexes.mjs
+ create mode 100644 tests/platform/helpers/releaseToolNetworkStub.mjs
  create mode 100644 tests/platform/releaseReadinessGate.test.mjs
+ create mode 100644 tests/platform/releaseReadinessToolRuns.test.mjs
  create mode 100644 tests/platform/scopedWalkIndexes.test.mjs
 
 diff --git a/scripts/district-readiness.mjs b/scripts/district-readiness.mjs
@@ -148,10 +156,10 @@ index eea877f8..5d176b64 100644
        valid: record.found === true && !(record.problems?.length),
 diff --git a/scripts/lib/releaseReadinessGate.mjs b/scripts/lib/releaseReadinessGate.mjs
 new file mode 100644
-index 00000000..1d0615e7
+index 00000000..ff437a00
 --- /dev/null
 +++ b/scripts/lib/releaseReadinessGate.mjs
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,121 @@
 +/*
 + * THE RELEASE THAT TURNS claimRequired ON IS REFUSED WITHOUT THE DISTRICT'S READINESS REPORT
 + * (scripts/release-firebase.mjs, before its first deploy).
@@ -162,12 +170,19 @@ index 00000000..1d0615e7
 + * requestDistrictFromAccount on (line 21). The readiness tool already says NOT READY for each. Nothing made
 + * an operator run it: the release tool shipped whatever the checkout held. This is that check.
 + *
-+ * Asked for one release only: the one whose checkout has claimRequired on while the commit it releases over
-+ * has it off (or cannot be read), and only when it ships functions. With claimRequired off in the checkout,
-+ * or already on in the commit released over, nothing is asked and the release tool does what it did before.
++ * Asked for one release only: the one whose checkout has claimRequired on, that ships functions, while the
++ * commit the deployed functions run has it off or is not known here. With claimRequired off in the checkout
++ * nothing is asked, of the operator or of the deployed functions, and the release tool does what it did
++ * before. Once the functions are known to run a commit with it on, no later release is asked.
 + *
-+ * PURE: no file, no network, no clock but the one handed in. The release tool reads the two sources by git
-+ * and the report from the file the operator names (--readiness <file>).
++ * PURE: no file, no network, no clock but the one handed in. The release tool asks the functions their
++ * commit (platformBuildInfo), reads the two sources by git, and the report from the file the operator names
++ * (--readiness <file>).
++ *
++ * platformBuildInfo answers for itself. It ships with every functions release, so it is the newest commit
++ * any function was released from; a release that stopped part-way can leave other functions on an older one.
++ * Then this reads "on" while some function is still off, and that function's later release is not asked.
++ * The report it would have asked for was required to start the release that stopped.
 + *
 + * WHAT IT CANNOT SEE, so it stays a step for a person (the readiness tool says the same on line 24): an
 + * address the deployed functions let in with no staff record and no label, INITIAL_TEACHER_EMAILS, and the
@@ -198,13 +213,37 @@ index 00000000..1d0615e7
 +};
 +
 +/**
-+ * Whether this release needs the report: it ships functions, this checkout has claimRequired on, and the
-+ * commit released over does not have it on. A checkout whose file does not say is not asked (it has no such
-+ * switch to turn on); a base whose file does not say is read as off, so the report is asked for.
++ * Whether the question arises at all: the release ships functions and this checkout has claimRequired on.
++ * Only then does the release tool ask the deployed functions which commit they run. A checkout whose file
++ * does not say is not asked (it has no such switch to turn on).
 + */
-+export const readinessNeededForRelease = ({ headSource, baseSource, shipsFunctions }) => shipsFunctions === true
-+  && claimRequiredIn(headSource) === true
-+  && claimRequiredIn(baseSource) !== true;
++export const readinessInQuestion = ({ headSource, shipsFunctions }) => shipsFunctions === true
++  && claimRequiredIn(headSource) === true;
++
++/**
++ * The commit the deployed functions say they run, from platformBuildInfo's answer as the release tool's
++ * callBuildInfo resolves it ({ reachable, status, body }); null unless they answered, named a whole commit
++ * id, and were deployed from a clean tree (a dirty tree may run switches its commit does not have).
++ */
++export const functionsCommitFrom = (answer) => {
++  if (!answer || answer.reachable !== true || !(answer.status >= 200 && answer.status < 300)) return null;
++  const result = answer.body?.result;
++  if (!result || typeof result !== 'object' || result.treeClean !== true) return null;
++  const sha = String(result.gitSha ?? '').trim().toLowerCase();
++  return /^[0-9a-f]{40}$/.test(sha) ? sha : null;
++};
++
++/**
++ * Whether this release needs the report: the question arises, and the FUNCTIONS as deployed are not known to
++ * have claimRequired on already. The switch lives in the functions, so it is the commit they run that is
++ * read, never the commit Hosting is on or the one named by --since: the site can be released alone from a
++ * checkout that has the switch on, and would then read "on" while the functions are still off (audit four,
++ * 22 December 2026). `functionsSource` is the switches file as the functions' commit has it; null when that
++ * commit is not known here (no answer, a dirty tree, not a commit in this checkout). Unknown is read as off,
++ * so the report is asked for.
++ */
++export const readinessNeededForRelease = ({ headSource, functionsSource, shipsFunctions }) => readinessInQuestion({ headSource, shipsFunctions })
++  && claimRequiredIn(functionsSource) !== true;
 +
 +/**
 + * The report judged for this release. Returns the problems, each a sentence; none means the release may go.
@@ -299,7 +338,7 @@ index 00000000..5f052bdc
 +  return { readable: true, missing, building };
 +};
 diff --git a/scripts/release-firebase.mjs b/scripts/release-firebase.mjs
-index 65be4cba..e66e1a52 100644
+index 65be4cba..d93446eb 100644
 --- a/scripts/release-firebase.mjs
 +++ b/scripts/release-firebase.mjs
 @@ -30,6 +30,8 @@
@@ -311,12 +350,14 @@ index 65be4cba..e66e1a52 100644
   *   --project <id>        default FIREBASE_PROJECT or mathmaster-aleks
   *   --whats-live          print the commit Hosting, the functions (platformBuildInfo)
   *                         and, when gcloud is on PATH, every function's mm-git-sha
-@@ -52,6 +54,13 @@
+@@ -52,6 +54,15 @@
   * (scripts/verify-callable-access.mjs). A callable a browser still cannot
   * reach stops the release the same way.
   *
-+ * The release that turns claimRequired on (this checkout has it on, the commit
-+ * released over does not) is refused, before anything deploys, unless
++ * The release that turns claimRequired on (this checkout has it on, it ships
++ * functions, and the commit the deployed functions run is not known to have it
++ * on: platformBuildInfo is asked, never Hosting's commit or --since) is
++ * refused, before anything deploys, unless
 + * --readiness names that project's readiness report for the current district,
 + * made within a day, judged with claimRequired on, READY, with lines 21, 23 and
 + * 24 in order (scripts/lib/releaseReadinessGate.mjs). No other release is
@@ -325,7 +366,7 @@ index 65be4cba..e66e1a52 100644
   * The plan, the order, the verify decision and the retry rules live in
   * scripts/lib/releasePlan.mjs and scripts/lib/releaseExecutor.mjs and are
   * unit-tested without Firebase or a network (tests/platform/releasePlan.test.mjs).
-@@ -62,7 +71,7 @@
+@@ -62,7 +73,7 @@
  
  import './lib/operatorLoadGuard.mjs';
  import { spawn, spawnSync } from 'node:child_process';
@@ -334,29 +375,36 @@ index 65be4cba..e66e1a52 100644
  import path from 'node:path';
  import readline from 'node:readline/promises';
  import { fileURLToPath } from 'node:url';
-@@ -88,6 +97,8 @@ import {
+@@ -88,6 +99,8 @@ import {
    summarizeFunctionLabels,
  } from './lib/releasePlan.mjs';
  import { executeReleasePlan } from './lib/releaseExecutor.mjs';
-+import { TENANCY_SOURCE_FILE, readinessCommandFor, readinessNeededForRelease, readinessProblemsForRelease } from './lib/releaseReadinessGate.mjs';
++import { TENANCY_SOURCE_FILE, functionsCommitFrom, readinessCommandFor, readinessInQuestion, readinessNeededForRelease, readinessProblemsForRelease } from './lib/releaseReadinessGate.mjs';
 +import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
  import { releaseAccessVerdict } from './lib/callableAccess.mjs';
  import { ensureCallableAccess } from './verify-callable-access.mjs';
  
-@@ -361,11 +372,45 @@ if (shipsFirst.length) console.log(`  First, each alone: ${shipsFirst.join(', ')
+@@ -361,11 +374,52 @@ if (shipsFirst.length) console.log(`  First, each alone: ${shipsFirst.join(', ')
  if (shipsEarly.length) console.log(`  Then, before the functions that write what they read: ${shipsEarly.join(', ')}. If one does not deploy, no later function group does.`);
  if (shipsAfterChecks.length) console.log(`  After both checks, each alone, and only if every other function shipped and both passed: ${shipsAfterChecks.join(', ')}.`);
  
 +// READINESS GATE, the plan's note: begin
 +// The release that turns claimRequired on needs the district's readiness report (releaseReadinessGate.mjs).
-+const readinessNeeded = readinessNeededForRelease({
++// "Turns on" is judged by the commit the FUNCTIONS run (they hold the switch), not by Hosting's or --since.
++// They are asked only when this checkout has the switch on and functions ship; no other release asks.
++const readinessAsked = readinessInQuestion({ headSource: fileAt('HEAD', TENANCY_SOURCE_FILE), shipsFunctions: plannedFunctions.length > 0 });
++const functionsRun = readinessAsked ? functionsCommitFrom(await callBuildInfo({ region: BUILD_INFO_REGION })) : null;
++const readinessNeeded = readinessAsked && readinessNeededForRelease({
 +  headSource: fileAt('HEAD', TENANCY_SOURCE_FILE),
-+  baseSource: fileAt(base, TENANCY_SOURCE_FILE),
++  functionsSource: functionsRun ? fileAt(functionsRun, TENANCY_SOURCE_FILE) : null,
 +  shipsFunctions: plannedFunctions.length > 0,
 +});
 +if (readinessNeeded) {
 +  const CURRENT_DISTRICT_ID = resolveDistrictProfile().id;
-+  console.log(`\n  This release turns claimRequired on. --execute is refused without --readiness <file>, made by:\n    ${readinessCommandFor({ project: PROJECT, district: CURRENT_DISTRICT_ID })}`);
++  const why = !functionsRun ? 'the commit the deployed functions run could not be read here (no answer, a dirty tree, or not a whole commit id), so they are taken to have it off'
++    : fileAt(functionsRun, TENANCY_SOURCE_FILE) === null ? `the deployed functions run ${functionsRun.slice(0, 12)}, which this checkout does not have, so they are taken to have it off`
++      : `the deployed functions run ${functionsRun.slice(0, 12)}, which does not have it on`;
++  console.log(`\n  This release turns claimRequired on: ${why}. --execute is refused without --readiness <file>, made by:\n    ${readinessCommandFor({ project: PROJECT, district: CURRENT_DISTRICT_ID })}`);
 +}
 +// READINESS GATE, the plan's note: end
 +
@@ -389,6 +437,70 @@ index 65be4cba..e66e1a52 100644
  if (!flag('yes')) {
    const prompt = readline.createInterface({ input: process.stdin, output: process.stdout });
    const answer = await prompt.question(`\nThis deploys to PRODUCTION (${PROJECT}). Type the project id to continue: `);
+diff --git a/tests/integration/districtReadiness/districtReadiness.test.mjs b/tests/integration/districtReadiness/districtReadiness.test.mjs
+index fb9e6761..c33971cc 100644
+--- a/tests/integration/districtReadiness/districtReadiness.test.mjs
++++ b/tests/integration/districtReadiness/districtReadiness.test.mjs
+@@ -496,3 +496,59 @@ test('12. line 24, every staff account\'s own staff record (audit four\'s R5 ver
+   }
+   assert.deepEqual(await staffOf(), baseline, 'as it was');
+ });
++
++test('15. line 25, the scoped walks\' indexes, through the tool itself (audit four on the release guard): --indexes <file> is handed on and judged; without it the line is only noted', async () => {
++  const { SCOPED_WALK_INDEXES } = await import('../../../scripts/lib/scopedWalkIndexes.mjs');
++  const LINE_25 = 'the scoped walks\' indexes are built';
++  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'readiness-indexes-'));
++  const listed = (state = () => 'READY') => SCOPED_WALK_INDEXES.map(({ collectionGroup, fields }, at) => ({
++    name: `projects/${PROJECT}/databases/(default)/collectionGroups/${collectionGroup}/indexes/CICAgOjXh4E${at}`,
++    queryScope: 'COLLECTION',
++    fields: [...fields.map((fieldPath) => ({ fieldPath, order: 'ASCENDING' })), { fieldPath: '__name__', order: 'ASCENDING' }],
++    state: state(collectionGroup),
++  }));
++  const withList = (name, content) => {
++    const file = path.join(folder, name);
++    fs.writeFileSync(file, typeof content === 'string' ? content : JSON.stringify(content));
++    return ['--district', CURRENT, '--project', PROJECT, '--indexes', file];
++  };
++  try {
++    const before = await everything();
++    assert.equal(DISTRICT_TENANCY.scopeJobWalks, true, 'this checkout scopes the walks, so a missing index is NOT READY');
++
++    // Not handed in: noted, and it says how to have it judged.
++    const none = byTopic(json(['--district', CURRENT, '--project', PROJECT]).report)[LINE_25];
++    assert.equal(none.number, 25);
++    assert.equal(none.status, 'noted');
++    assert.match(none.why, /^not read: the tool reads no index\. Hand in the project's own list \(--indexes <file>\) to have the 7 judged$/);
++
++    // All seven, built.
++    const all = byTopic(json(withList('all.json', listed())).report)[LINE_25];
++    assert.equal(all.status, 'ready');
++    assert.equal(all.why, 'all 7 are in the project\'s list and built');
++    assert.match(run(withList('all.json', listed())).stdout, /^READY\s+25\. the scoped walks' indexes are built: all 7 are in the project's list and built$/m);
++
++    // One missing, one still building: NOT READY, each named; and the tool's exit says so.
++    const partial = listed((collectionGroup) => (collectionGroup === 'examSessions' ? 'CREATING' : 'READY')).filter(({ name }) => !name.includes('/collectionGroups/presence/'));
++    const short = json(withList('partial.json', partial));
++    const entry = byTopic(short.report)[LINE_25];
++    assert.equal(entry.status, 'not ready');
++    assert.match(entry.why, /^missing: presence; not built yet: examSessions \(CREATING\)\. /);
++    assert.equal(short.report.ready, false);
++    assert.equal(short.status, 1);
++
++    // A file that is JSON and not an index list: NOT READY. A file that is not JSON, or is not there: refused before anything is read.
++    assert.equal(byTopic(json(withList('other.json', { indexes: [] })).report)[LINE_25].status, 'not ready');
++    const unreadable = run(withList('broken.json', '{ not json'));
++    assert.equal(unreadable.status, 2);
++    assert.match(unreadable.stderr, /^--indexes .*broken\.json cannot be read as JSON\.$/m);
++    assert.equal(unreadable.stdout, '');
++    const absent = run(['--district', CURRENT, '--project', PROJECT, '--indexes', path.join(folder, 'no-such-file.json')]);
++    assert.equal(absent.status, 2);
++    assert.equal(absent.stdout, '');
++
++    assert.deepEqual(await everything(), before, 'nothing was written');
++  } finally {
++    fs.rmSync(folder, { recursive: true, force: true });
++  }
++});
 diff --git a/tests/platform/districtReadiness.test.mjs b/tests/platform/districtReadiness.test.mjs
 index 1157dbcf..6cfe763b 100644
 --- a/tests/platform/districtReadiness.test.mjs
@@ -444,12 +556,41 @@ index 1157dbcf..6cfe763b 100644
 +    assert.deepEqual([entry.status, entry.why], [READINESS.NOT_READY, "the file handed in (--indexes) is not the project's index list"]);
 +  }
 +});
+diff --git a/tests/platform/helpers/releaseToolNetworkStub.mjs b/tests/platform/helpers/releaseToolNetworkStub.mjs
+new file mode 100644
+index 00000000..23467386
+--- /dev/null
++++ b/tests/platform/helpers/releaseToolNetworkStub.mjs
+@@ -0,0 +1,23 @@
++// A preload for tests/platform/releaseReadinessToolRuns.test.mjs: the release tool run as a program, with no
++// network. Every fetch is answered here or refused, and each address asked is noted, one per line, in
++// RELEASE_TOOL_STUB_LOG.
++//   RELEASE_TOOL_STUB_HOSTING    the site's mathmaster-build.json as JSON text; unset answers 404
++//   RELEASE_TOOL_STUB_FUNCTIONS  platformBuildInfo's answer as JSON text { status, body }; unset is no answer at all
++import fs from 'node:fs';
++
++const LOG = process.env.RELEASE_TOOL_STUB_LOG;
++const json = (status, body) => new Response(typeof body === 'string' ? body : JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
++
++globalThis.fetch = async (address) => {
++  const url = String(address?.url ?? address);
++  if (LOG) fs.appendFileSync(LOG, `${url.replace(/\?ts=\d+$/, '')}\n`);
++  if (/\.web\.app\/mathmaster-build\.json(?:\?|$)/.test(url)) {
++    return process.env.RELEASE_TOOL_STUB_HOSTING ? json(200, process.env.RELEASE_TOOL_STUB_HOSTING) : json(404, {});
++  }
++  if (url.endsWith('.cloudfunctions.net/platformBuildInfo')) {
++    if (!process.env.RELEASE_TOOL_STUB_FUNCTIONS) throw new Error('release tool network stub: the functions do not answer');
++    const { status, body } = JSON.parse(process.env.RELEASE_TOOL_STUB_FUNCTIONS);
++    return json(status, body);
++  }
++  throw new Error(`release tool network stub: no network in this test (${url})`);
++};
 diff --git a/tests/platform/releaseReadinessGate.test.mjs b/tests/platform/releaseReadinessGate.test.mjs
 new file mode 100644
-index 00000000..6f6e6273
+index 00000000..42b8a936
 --- /dev/null
 +++ b/tests/platform/releaseReadinessGate.test.mjs
-@@ -0,0 +1,211 @@
+@@ -0,0 +1,248 @@
 +// The release that turns claimRequired on is refused without the district's readiness report
 +// (scripts/lib/releaseReadinessGate.mjs, called by scripts/release-firebase.mjs before its first deploy).
 +// Every condition is held here: no report, not a report, another project, another district, stale, dated
@@ -464,7 +605,7 @@ index 00000000..6f6e6273
 +
 +import {
 +  READINESS_MAX_AGE_MS, READINESS_MAX_AHEAD_MS, READINESS_REPORT_KIND, REQUIRED_LINES, TENANCY_SOURCE_FILE,
-+  claimRequiredIn, readinessCommandFor, readinessNeededForRelease, readinessProblemsForRelease,
++  claimRequiredIn, functionsCommitFrom, readinessCommandFor, readinessInQuestion, readinessNeededForRelease, readinessProblemsForRelease,
 +} from '../../scripts/lib/releaseReadinessGate.mjs';
 +import { READINESS, READINESS_REPORT_KIND as THE_REPORTS_OWN_KIND } from '../../scripts/lib/districtReadiness.mjs';
 +import { DISTRICT_TENANCY } from '../../functions/shared/districtTenancy.mjs';
@@ -503,20 +644,48 @@ index 00000000..6f6e6273
 +});
 +
 +test('only the release that turns claimRequired on is asked for the report', () => {
-+  const needed = (headSource, baseSource, shipsFunctions = true) => readinessNeededForRelease({ headSource, baseSource, shipsFunctions });
++  const needed = (headSource, functionsSource, shipsFunctions = true) => readinessNeededForRelease({ headSource, functionsSource, shipsFunctions });
 +  assert.equal(needed(ON, OFF), true, 'off before, on now, functions ship');
-+  assert.equal(needed(ON, null), true, 'a base that does not say is read as off');
++  assert.equal(needed(ON, null), true, 'functions whose commit does not say, or is not known, are read as off');
 +  assert.equal(needed(ON, 'no switches here'), true);
-+  assert.equal(needed(ON, ON), false, 'already on in the commit released over: every later release is as before');
++  assert.equal(needed(ON, ON), false, 'already on in the commit the functions run: every later release is as before');
 +  assert.equal(needed(ON, OFF, false), false, 'no function ships, so the switch does not');
 +  // With claimRequired off in the checkout, nothing is asked, whatever the base and whatever ships.
 +  for (const base of [ON, OFF, null, 'x']) {
 +    for (const ships of [true, false]) assert.equal(needed(OFF, base, ships), false);
 +  }
 +  assert.equal(needed(null, OFF), false, 'a checkout with no such switch has none to turn on');
++  // The question arises (and the deployed functions are asked their commit) only for a checkout with the
++  // switch on that ships functions.
++  const inQuestion = (headSource, shipsFunctions) => readinessInQuestion({ headSource, shipsFunctions });
++  assert.equal(inQuestion(ON, true), true);
++  for (const [head, ships] of [[ON, false], [OFF, true], [OFF, false], [null, true], ['x', true], [ON, undefined], [ON, 'yes']]) assert.equal(inQuestion(head, ships), false);
 +});
 +
-+test('a checkout several commits past the live build: asked when the switch went on anywhere in between, read by git as the tool reads it', (t) => {
++test('the commit the functions run is taken only from a whole, clean answer; anything else is unknown, and unknown is asked', () => {
++  const SHA = 'a'.repeat(40);
++  const answer = (result, over = {}) => ({ reachable: true, status: 200, body: { result }, ...over });
++  assert.equal(functionsCommitFrom(answer({ gitSha: SHA, treeClean: true })), SHA);
++  assert.equal(functionsCommitFrom(answer({ gitSha: ` ${SHA.toUpperCase()}\n`, treeClean: true })), SHA);
++  for (const unknown of [
++    null, undefined, {},
++    answer({ gitSha: SHA, treeClean: true }, { reachable: false }),
++    answer({ gitSha: SHA, treeClean: true }, { status: 404 }),
++    answer({ gitSha: SHA, treeClean: true }, { status: 500 }),
++    answer({ gitSha: SHA, treeClean: true }, { status: null }),
++    answer({ gitSha: SHA, treeClean: false }), // deployed from a dirty tree: its commit does not say what runs
++    answer({ gitSha: SHA }),
++    answer({ gitSha: SHA.slice(0, 12), treeClean: true }),
++    answer({ gitSha: 'unknown', treeClean: true }),
++    answer({ treeClean: true }),
++    answer(null), answer('text'),
++    { reachable: true, status: 200, body: null },
++  ]) assert.equal(functionsCommitFrom(unknown), null, JSON.stringify(unknown));
++  // Unknown reaches the question as no source at all, and is asked.
++  assert.equal(readinessNeededForRelease({ headSource: ON, functionsSource: null, shipsFunctions: true }), true);
++});
++
++test('a checkout several commits past the commit the functions run: asked when the switch went on anywhere in between, read by git as the tool reads it', (t) => {
 +  // A history of six commits. The switch goes on in the fourth; other files change before and after it.
 +  const repo = mkdtempSync(path.join(os.tmpdir(), 'release-readiness-'));
 +  t.after(() => rmSync(repo, { recursive: true, force: true }));
@@ -548,9 +717,9 @@ index 00000000..6f6e6273
 +    commit({ 'README.md': 'three\n' }, 'something else after'),
 +    commit({ [TENANCY_SOURCE_FILE]: `${ON}// a later comment\n` }, 'the file touched again, the switch still on'),
 +  ];
-+  const needed = (live, head) => readinessNeededForRelease({ headSource: fileAt(head, TENANCY_SOURCE_FILE), baseSource: fileAt(live, TENANCY_SOURCE_FILE), shipsFunctions: true });
++  const needed = (live, head) => readinessNeededForRelease({ headSource: fileAt(head, TENANCY_SOURCE_FILE), functionsSource: fileAt(live, TENANCY_SOURCE_FILE), shipsFunctions: true });
 +  const expected = [
-+    // [the live build's commit, this checkout's commit, asked]
++    // [the commit the functions run, this checkout's commit, asked]
 +    [0, 5, true], [1, 5, true], [2, 5, true], // live before the switch went on, the checkout five, four and three commits past it
 +    [0, 3, true], [1, 3, true], [2, 3, true], [2, 4, true],
 +    [3, 5, false], [4, 5, false], [3, 4, false], [5, 5, false], // live already has it on
@@ -559,7 +728,7 @@ index 00000000..6f6e6273
 +    [5, 2, false], [3, 1, false], // releasing an older commit over a newer one turns nothing on
 +  ];
 +  for (const [live, head, asked] of expected) assert.equal(needed(commits[live], commits[head]), asked, `live ${live}, checkout ${head}`);
-+  // A live commit this clone does not have reads as "does not say", so the report is asked for.
++  // A functions commit this clone does not have reads as "does not say", so the report is asked for.
 +  assert.equal(needed('0'.repeat(40), commits[5]), true);
 +});
 +
@@ -640,17 +809,26 @@ index 00000000..6f6e6273
 +  assert.match(refusal, /readinessProblemsForRelease\(\{ report: readiness, project: PROJECT, district: CURRENT_DISTRICT_ID, now: new Date\(\) \}\)/);
 +  // Inside the gate, the one statement that runs for every release is the question itself; all else is under it.
 +  const statements = (block) => executableSource(block).split('\n').filter((text) => /^\S/.test(text));
-+  assert.deepEqual(statements(note).map((text) => text.replace(/\s+/g, ' ').trim()), ['const readinessNeeded = readinessNeededForRelease({', '});', 'if (readinessNeeded) {', '}']);
++  assert.deepEqual(statements(note).map((text) => text.replace(/\s+/g, ' ').trim()), [
++    "const readinessAsked = readinessInQuestion({ headSource: fileAt('HEAD', TENANCY_SOURCE_FILE), shipsFunctions: plannedFunctions.length > 0 });",
++    'const functionsRun = readinessAsked ? functionsCommitFrom(await callBuildInfo({ region: BUILD_INFO_REGION })) : null;',
++    'const readinessNeeded = readinessAsked && readinessNeededForRelease({',
++    '});',
++    'if (readinessNeeded) {',
++    '}',
++  ]);
++  // What is read is the commit the functions run, never Hosting's commit or --since (`base`).
++  assert.doesNotMatch(executableSource(note), /\bbase\b|liveBuild/);
++  assert.doesNotMatch(executableSource(refusal), /\bbase\b|liveBuild|callBuildInfo/);
 +  assert.deepEqual(statements(refusal).map((text) => text.replace(/\s+/g, ' ').trim()), ['if (readinessNeeded) {', '}']);
-+  assert.match(note, /shipsFunctions: plannedFunctions\.length > 0,/);
-+  assert.match(note, /headSource: fileAt\('HEAD', TENANCY_SOURCE_FILE\),\n  baseSource: fileAt\(base, TENANCY_SOURCE_FILE\),/);
++  assert.match(note, /headSource: fileAt\('HEAD', TENANCY_SOURCE_FILE\),\n  functionsSource: functionsRun \? fileAt\(functionsRun, TENANCY_SOURCE_FILE\) : null,\n  shipsFunctions: plannedFunctions\.length > 0,/);
 +  // Outside the gate nothing names it but the two imports: with the gate's two blocks taken out, the tool's
 +  // running code is the code it was before this patch, plus imports it does not use.
 +  const outside = executableSource(`${source.slice(0, at[0])}${source.slice(at[1], at[2])}${source.slice(at[3])}`);
 +  const naming = outside.split('\n').filter((text) => /readiness|CURRENT_DISTRICT_ID|resolveDistrictProfile|districtProfile|TENANCY_SOURCE_FILE|readFileSync/i.test(text));
 +  assert.deepEqual(naming, [
 +    "import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';",
-+    "import { TENANCY_SOURCE_FILE, readinessCommandFor, readinessNeededForRelease, readinessProblemsForRelease } from './lib/releaseReadinessGate.mjs';",
++    "import { TENANCY_SOURCE_FILE, functionsCommitFrom, readinessCommandFor, readinessInQuestion, readinessNeededForRelease, readinessProblemsForRelease } from './lib/releaseReadinessGate.mjs';",
 +    "import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';",
 +  ]);
 +  // The district is asked of the profile module, under the question, in each block: never of the raw records
@@ -660,6 +838,216 @@ index 00000000..6f6e6273
 +    assert.equal(block.split('resolveDistrictProfile').length, 2);
 +  }
 +  assert.doesNotMatch(source, /districtProfileData/);
++});
+diff --git a/tests/platform/releaseReadinessToolRuns.test.mjs b/tests/platform/releaseReadinessToolRuns.test.mjs
+new file mode 100644
+index 00000000..e49d17b8
+--- /dev/null
++++ b/tests/platform/releaseReadinessToolRuns.test.mjs
+@@ -0,0 +1,204 @@
++// THE RELEASE TOOL, RUN AS A PROGRAM, REFUSES THE RELEASE THAT TURNS claimRequired ON WITHOUT THE REPORT
++// (scripts/release-firebase.mjs; the judging is scripts/lib/releaseReadinessGate.mjs, held in
++// releaseReadinessGate.test.mjs). Those tests read the tool's text; these run it (audit four, 22 December 2026).
++//
++// How: a clone of this checkout in a temporary folder, with this checkout's scripts/ as they are on disk laid
++// over it, and two commits made there: the switches file with claimRequired off, then on. The tool is started
++// from the clone with --execute against a made-up project id, behind a preload that answers its two network
++// questions (the site's build file, the functions' platformBuildInfo) and refuses every other address. No run
++// gets past the tool's own question for the project id: the refusal comes before it, and the runs that are
++// not refused answer it wrongly, so the tool stops with "not confirmed; nothing was deployed" before any gate or deploy.
++import assert from 'node:assert/strict';
++import { spawnSync } from 'node:child_process';
++import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import test, { after, before } from 'node:test';
++import { fileURLToPath } from 'node:url';
++
++import { READINESS_REPORT_KIND, TENANCY_SOURCE_FILE, claimRequiredIn } from '../../scripts/lib/releaseReadinessGate.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
++
++const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const STUB = path.join(repoRoot, 'tests/platform/helpers/releaseToolNetworkStub.mjs');
++const PROJECT = 'demo-release-gate';
++const DISTRICT = resolveDistrictProfile().id;
++const IDENTITY = { GIT_AUTHOR_NAME: 'T', GIT_AUTHOR_EMAIL: 't@example.test', GIT_COMMITTER_NAME: 'T', GIT_COMMITTER_EMAIL: 't@example.test' };
++
++let clone;
++let scratch;
++let OFF_COMMIT;
++let ON_COMMIT;
++let LATER_COMMIT;
++
++const git = (...args) => {
++  const result = spawnSync('git', args, { cwd: clone, encoding: 'utf8', env: { ...process.env, ...IDENTITY } });
++  assert.equal(result.status, 0, `git ${args.join(' ')}: ${result.stderr}`);
++  return result.stdout.trim();
++};
++
++before(() => {
++  scratch = mkdtempSync(path.join(os.tmpdir(), 'release-tool-runs-'));
++  clone = path.join(scratch, 'clone');
++  // Only what the release tool loads is checked out: the tools, the functions it lists, and the root's files.
++  const made = spawnSync('git', ['clone', '-q', '--shared', '--no-checkout', repoRoot, clone], { encoding: 'utf8' });
++  assert.equal(made.status, 0, made.stderr);
++  git('sparse-checkout', 'set', '--no-cone', '/*', '!/*/', '/scripts/', '/functions/', '/functions-path-admin/');
++  git('checkout', '-q', '--detach', 'HEAD');
++  // The tools as they are on disk here, so a change not yet committed is the one that runs.
++  cpSync(path.join(repoRoot, 'scripts'), path.join(clone, 'scripts'), { recursive: true });
++  for (const modules of ['node_modules', 'functions/node_modules', 'functions-path-admin/node_modules']) {
++    if (existsSync(path.join(repoRoot, modules)) && !existsSync(path.join(clone, modules))) symlinkSync(path.join(repoRoot, modules), path.join(clone, modules));
++  }
++  const file = path.join(clone, TENANCY_SOURCE_FILE);
++  const switchTo = (value) => {
++    const source = readFileSync(file, 'utf8');
++    const line = /^([ \t]*claimRequired:[ \t]*)(?:true|false)([ \t]*,)/m;
++    assert.match(source, line);
++    writeFileSync(file, source.replace(line, `$1${value}$2`));
++    assert.equal(claimRequiredIn(readFileSync(file, 'utf8')), value);
++  };
++  const commit = (message) => {
++    git('add', '-A', '--sparse', '--', 'scripts', TENANCY_SOURCE_FILE);
++    git('commit', '-q', '--allow-empty', '-m', message);
++    return git('rev-parse', 'HEAD');
++  };
++  switchTo(false);
++  OFF_COMMIT = commit('claimRequired off, the tools as on disk');
++  switchTo(true);
++  ON_COMMIT = commit('claimRequired on');
++  // A later change that is code, so the functions that load the file ship again.
++  writeFileSync(file, `${readFileSync(file, 'utf8')}export const A_LATER_CHANGE = 1;\n`);
++  LATER_COMMIT = commit('the switches file changed again, claimRequired still on');
++});
++
++after(() => {
++  if (scratch) rmSync(scratch, { recursive: true, force: true });
++});
++
++const functionsAnswer = (gitSha, treeClean = true) => JSON.stringify({ status: 200, body: { result: { gitSha, treeClean } } });
++
++/** One run of the release tool in the clone, at `head`. Returns what it printed, its exit code and the addresses it asked. */
++const run = ({ head, args, functions = null, hosting = null, typed = 'not-the-project\n' }) => {
++  git('checkout', '-q', '--detach', head);
++  const log = path.join(scratch, `asked-${Math.random().toString(16).slice(2)}.log`);
++  writeFileSync(log, '');
++  const env = { ...process.env, RELEASE_TOOL_STUB_LOG: log, FIREBASE_PROJECT: '' };
++  delete env.RELEASE_TOOL_STUB_FUNCTIONS;
++  delete env.RELEASE_TOOL_STUB_HOSTING;
++  if (functions) env.RELEASE_TOOL_STUB_FUNCTIONS = functions;
++  if (hosting) env.RELEASE_TOOL_STUB_HOSTING = JSON.stringify({ gitSha: hosting });
++  const ran = spawnSync(process.execPath, ['--import', STUB, 'scripts/release-firebase.mjs', '--project', PROJECT, ...args], { cwd: clone, encoding: 'utf8', env, input: typed, timeout: 240_000 });
++  const asked = readFileSync(log, 'utf8').split('\n').filter(Boolean);
++  return { status: ran.status, out: `${ran.stdout}\n${ran.stderr}`, asked, askedFunctions: asked.filter((url) => /platformBuildInfo/.test(url)).length };
++};
++
++const REFUSED = /release-firebase: this release turns claimRequired on, and it is refused: ([^\n]*)\. Nothing was deployed\./;
++const NOT_CONFIRMED = /release-firebase: not confirmed; nothing was deployed\./;
++const CONFIRM = `This deploys to PRODUCTION (${PROJECT}). Type the project id to continue:`;
++const assertRefused = (ran, why) => {
++  assert.match(ran.out, REFUSED, ran.out.slice(-1500));
++  assert.match(ran.out.match(REFUSED)[1], why);
++  assert.equal(ran.status, 2);
++  assert.ok(!ran.out.includes(CONFIRM), 'refused before the project is confirmed');
++  assert.ok(!/==\s*(Deploy|Gate|Step)|npx firebase deploy --only [a-z:,A-Za-z]+\s*\n\s*\$/.test(ran.out.split('Nothing was deployed.')[1] || ''), 'nothing runs after the refusal');
++};
++const assertNotAsked = (ran) => {
++  assert.ok(!/readiness/i.test(ran.out), ran.out.slice(-1500));
++  assert.ok(!/turns claimRequired on/.test(ran.out));
++  assert.ok(ran.out.includes(CONFIRM), `the tool goes on to its usual question: ${ran.out.slice(-800)}`);
++  assert.match(ran.out, NOT_CONFIRMED);
++};
++
++test('the site already names a commit with the switch on, the functions still run one with it off: asked, and refused without the report', () => {
++  // Hosting was released alone from the checkout with the switch on (--only hosting is not asked, rightly).
++  // The next release ships functions. Neither Hosting's commit nor --since may answer for the functions.
++  for (const args of [['--only', 'functions', '--execute'], ['--since', 'HEAD', '--only', 'functions', '--execute'], ['--since', ON_COMMIT, '--execute']]) {
++    const ran = run({ head: LATER_COMMIT, args, hosting: ON_COMMIT, functions: functionsAnswer(OFF_COMMIT) });
++    assertRefused(ran, /^no readiness report was given$/);
++    assert.match(ran.out, new RegExp(`the deployed functions run ${OFF_COMMIT.slice(0, 12)}, which does not have it on`));
++    assert.equal(ran.askedFunctions, 1, 'the functions were asked their commit, once');
++  }
++});
++
++test('the functions already run a commit with the switch on: not asked, whatever the site names', () => {
++  for (const hosting of [ON_COMMIT, OFF_COMMIT]) {
++    const ran = run({ head: LATER_COMMIT, args: ['--since', hosting, '--only', 'functions', '--execute'], hosting, functions: functionsAnswer(ON_COMMIT) });
++    assertNotAsked(ran);
++    assert.equal(ran.askedFunctions, 1);
++  }
++});
++
++test('the commit the functions run is not known here: asked', () => {
++  const unknown = [
++    [null, /could not be read here/], // no answer at all
++    [JSON.stringify({ status: 404, body: { error: { status: 'NOT_FOUND' } } }), /could not be read here/],
++    [functionsAnswer(ON_COMMIT, false), /could not be read here/], // on, but deployed from a dirty tree
++    [functionsAnswer(ON_COMMIT.slice(0, 12)), /could not be read here/], // not a whole commit id
++    [functionsAnswer('f'.repeat(40)), /which this checkout does not have/],
++  ];
++  for (const [functions, why] of unknown) {
++    const ran = run({ head: ON_COMMIT, args: ['--since', OFF_COMMIT, '--only', 'functions', '--execute'], hosting: OFF_COMMIT, functions });
++    assertRefused(ran, /^no readiness report was given$/);
++    assert.match(ran.out, why);
++  }
++});
++
++test('the report decides: a good one is accepted and the tool goes on; a bad, stale, foreign or unreadable one is refused', () => {
++  const report = (over = {}) => ({
++    kind: READINESS_REPORT_KIND,
++    district: DISTRICT,
++    project: PROJECT,
++    checkedAt: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
++    ready: true,
++    judgedWith: { claimRequired: true },
++    lines: [21, 23, 24].map((number) => ({ number, topic: '', status: 'ready', why: '' })),
++    ...over,
++  });
++  const withReport = (content) => {
++    const file = path.join(scratch, `readiness-${Math.random().toString(16).slice(2)}.json`);
++    writeFileSync(file, typeof content === 'string' ? content : JSON.stringify(content));
++    return run({ head: ON_COMMIT, args: ['--since', OFF_COMMIT, '--only', 'functions', '--execute', '--readiness', file], hosting: OFF_COMMIT, functions: functionsAnswer(OFF_COMMIT) });
++  };
++  const good = withReport(report());
++  assert.doesNotMatch(good.out, REFUSED);
++  assert.match(good.out, new RegExp(`== Readiness report for "${DISTRICT}" accepted \\(`));
++  assert.ok(good.out.indexOf('accepted (') < good.out.indexOf(CONFIRM), 'accepted, then the usual question');
++  assert.match(good.out, NOT_CONFIRMED);
++
++  assertRefused(withReport(report({ ready: false })), /the report says NOT READY/);
++  assertRefused(withReport(report({ project: 'another-project' })), /another-project/);
++  assertRefused(withReport(report({ district: 'tx-elsewhere' })), /tx-elsewhere/);
++  assertRefused(withReport(report({ checkedAt: new Date(Date.now() - 25 * 60 * 60 * 1000).toISOString() })), /./);
++  assertRefused(withReport(report({ judgedWith: { claimRequired: false } })), /claimRequired/);
++  assertRefused(withReport(report({ lines: report().lines.map((line) => (line.number === 23 ? { ...line, status: 'not-ready' } : line)) })), /line 23/);
++  assertRefused(withReport('not json'), /./);
++  const missing = run({ head: ON_COMMIT, args: ['--since', OFF_COMMIT, '--only', 'functions', '--execute', '--readiness', path.join(scratch, 'no-such-file.json')], hosting: OFF_COMMIT, functions: functionsAnswer(OFF_COMMIT) });
++  assertRefused(missing, /./);
++});
++
++test('the plan alone says the report will be asked for, and deploys nothing', () => {
++  const ran = run({ head: ON_COMMIT, args: ['--since', OFF_COMMIT, '--only', 'functions'], hosting: OFF_COMMIT, functions: functionsAnswer(OFF_COMMIT) });
++  assert.match(ran.out, /This release turns claimRequired on: [^\n]*\. --execute is refused without --readiness <file>, made by:\n\s+node scripts\/district-readiness\.mjs --district /);
++  assert.match(ran.out, /Plan only\. Re-run with --execute to deploy\./);
++  assert.equal(ran.status, 0);
++});
++
++test('a release that does not turn the switch on is the tool it was: nothing is asked of the operator, and the functions are not asked their commit', () => {
++  const cases = [
++    // The checkout has the switch off, whatever the functions and the site say.
++    { head: OFF_COMMIT, args: ['--since', 'HEAD', '--only', 'functions', '--execute'], hosting: OFF_COMMIT, functions: functionsAnswer(OFF_COMMIT) },
++    { head: OFF_COMMIT, args: ['--since', 'HEAD', '--only', 'functions', '--execute'], hosting: ON_COMMIT, functions: functionsAnswer(ON_COMMIT) },
++    { head: OFF_COMMIT, args: ['--since', 'HEAD', '--only', 'functions', '--execute'], hosting: OFF_COMMIT, functions: null },
++    // The checkout has it on and no function ships.
++    { head: ON_COMMIT, args: ['--since', OFF_COMMIT, '--only', 'hosting', '--execute'], hosting: OFF_COMMIT, functions: functionsAnswer(OFF_COMMIT) },
++  ];
++  for (const each of cases) {
++    const ran = run(each);
++    assertNotAsked(ran);
++    assert.equal(ran.askedFunctions, 0, 'the deployed functions are not asked before the project is confirmed');
++    // A --readiness option handed to such a release is not read: a file that does not exist changes nothing.
++    const withOption = run({ ...each, args: [...each.args, '--readiness', path.join(scratch, 'no-such-file.json')] });
++    assertNotAsked(withOption);
++  }
 +});
 diff --git a/tests/platform/scopedWalkIndexes.test.mjs b/tests/platform/scopedWalkIndexes.test.mjs
 new file mode 100644

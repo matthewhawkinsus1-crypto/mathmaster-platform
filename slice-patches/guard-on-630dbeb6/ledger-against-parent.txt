@@ -1,4 +1,4 @@
-Off-means-off ledger: 62d762aa against the merge base 01f58d7a (01f58d7a9ba518d97ec258873d788305cc18435b), stamp call and request wrapper taken out.
+Off-means-off ledger: cda2ee95 against the merge base 01f58d7a (01f58d7a9ba518d97ec258873d788305cc18435b), stamp call and request wrapper taken out.
 0 files, 0 hunks.
   (a) owner-approved visible change: 0
   (b) behind a switch that is off, or loaded by nothing: 0
@@ -95,7 +95,7 @@ ON THE BASE: src/platform/liveChallenge/challengeFinalRepair.js +1,107 (added) [
 ON THE BASE: src/platform/liveChallenge/challengeFinalStandingsRead.js +1,39 (added) [4fb8aa6ab8c72c80] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
 ON THE BASE: src/platform/student/studentErrorWords.js +16,12 [7650bf34432ca6ef] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
 
-### The answer: `62d762aa` against the merge base `01f58d7a` (01f58d7a9ba518d97ec258873d788305cc18435b)
+### The answer: `cda2ee95` against the merge base `01f58d7a` (01f58d7a9ba518d97ec258873d788305cc18435b)
 
 **Nothing under `functions/` or `src/` is beyond `main`.**
 
