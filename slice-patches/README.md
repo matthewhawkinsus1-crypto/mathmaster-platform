@@ -88,8 +88,8 @@ The run on this last tree is queued: tests/tools, the plain checks, the tests ne
 
 | Full gates on `c9734b4b6` | A, B and the sentence together | A alone |
 |---|---|---|
-| tests/platform | 22,223 tests, 22,221 pass, 0 fail, 2 skipped | running |
-| tests/tools, the plain checks, the ledger, the writing check, lint, build, first-load budget | all exit 0 | exit 0 so far |
+| tests/platform | 22,223 tests, 22,221 pass, 0 fail, 2 skipped | 22,219 tests, 22,217 pass, 0 fail, 2 skipped |
+| tests/tools, the plain checks, the ledger, the writing check, lint, build, first-load budget | all exit 0 | all exit 0 |
 
 `main` alone is green on that commit in CI (run 51305968648).
 
