@@ -8,15 +8,17 @@ Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest f
 
 **In short**
 - **Nothing that was empty has filled.** Every empty row of step 1's table reads the same on this `main`. Most wait for EV1.
-- **Ten places where a screen contradicts another, or itself.** Three are cut below. Seven are claims: their files or their words are not mine.
+- **Ten places where a screen contradicts another, or itself.** Two are cut below. One more was cut here and by another lane, and mine is withdrawn. Seven are claims: their files or their words are not mine.
 
-### Three held patches
+### Two held patches, and one withdrawn
+
+**`STUDENT-ASSIGNMENTS-OPENS-DATE` is WITHDRAWN; its row is kept as a record.** The teacher data lane had already delivered the same line (`src/components/teacher/StudentAssignmentsList.jsx:68`) as `STUDENT-ASSIGNMENTS-OPENS`, sha256 `7812a5ab86c8…`. Theirs is the better one: it gives the day it opens and the day it is due.
 
 Each is on its own on `e9327740ce0d` and **waits for the audit and the owner's yes by number**. No server functions. Nothing added to the first load (by content, names held still: 0 bytes each).
 
 | Patch | A visitor sees today | With it | sha256 | Tree after |
 | --- | --- | --- | --- | --- |
-| `STUDENT-ASSIGNMENTS-OPENS-DATE` | "Opens Dec 20, 11:59 PM" on a student's page. That is the due date; the class page says it opens Dec 18 ([picture](demo-evidence-screens/27-opens-before.jpg)) | "Opens Dec 18, 12:00 AM" ([picture](demo-evidence-screens/28-opens-after.jpg)) | `d0c7a822fffcaa2e030501fa14c4656c505e396a96372ae32ff420b67dc4ff0e` | `546bcf39faf9890c0e1e997a29f0fbcab7d8282c` |
+| `STUDENT-ASSIGNMENTS-OPENS-DATE`, **withdrawn** | "Opens Dec 20, 11:59 PM" on a student's page. That is the due date; the class page says it opens Dec 18 ([picture](demo-evidence-screens/27-opens-before.jpg)) | "Opens Dec 18, 12:00 AM" ([picture](demo-evidence-screens/28-opens-after.jpg)) | `d0c7a822fffcaa2e030501fa14c4656c505e396a96372ae32ff420b67dc4ff0e` | `546bcf39faf9890c0e1e997a29f0fbcab7d8282c` |
 | `RECEIVED-COUNTS-QUESTIONS` | "39 questions delivered", for a student who answered 33: each second try was counted as a question ([picture](demo-evidence-screens/29-received-before.jpg)) | "33 questions delivered (39 answers)" ([picture](demo-evidence-screens/30-received-after.jpg)) | `37a522df6aae1ef1d423c755033a0e217bc1123ccf6bb97bcc6dc0a9e627aff8` | `a7126b2607b3e14420dbb78c3255f1da5a39bb85` |
 | `CASE-REVIEW-UNFINISHED-COUNT` | "6 incomplete or missing assignments", on the page whose tiles say 1 incomplete and 1 missing. Four of the six are still open or not open yet ([picture](demo-evidence-screens/31-case-before.jpg)) | "6 assignments not finished: 1 missing, 1 partly answered, 3 not started, 1 not open yet" ([picture](demo-evidence-screens/32-case-after.jpg)) | `96bd1c59a34c8c63ae34e762a192257f853137d9698a7f0afc614352c47f07b5` | `fd3c14fa107fb6a26a4138ad0ba1d28c13656b96` |
 
@@ -26,16 +28,16 @@ Each is on its own on `e9327740ce0d` and **waits for the audit and the owner's y
 | Planted faults | 3, 4 and 3, all red |
 | Ledger, lint, build, first-load check | Exit 0 for each patch |
 | On screen, behind the block | Before and after, as pictured; the first two also at 390 wide |
-| Full platform suite | One run on all eight standing patches together, tree `ad265aacc3b1534fcb6a5420c0d9693f18b0132e`: **still running** |
+| Full platform suite | One run on the seven standing patches together, tree `9591f9dd504094c9250f4ea654be26a8f4abfa2b`: **still running** |
 
 ### Seven claims, not cut
 
 | Where | What contradicts | Why | Whose |
 | --- | --- | --- | --- |
 | **Home** (new view), Algebra I Period 1 | "GRADING: Nothing waiting" ([picture](demo-evidence-screens/33-home-nothing-waiting.jpg)), while Grade Export has two lessons to export ([picture](demo-evidence-screens/34-export-two-ready.jpg)) and Action Center lists both | The card counts reviews, questions and retests only: `src/platform/teacher/nextView/homeModel.js:240` | The integrator's |
-| **Class & Bell Schedule** → Course & rigor | Period 3 is "Algebra I" ([picture](demo-evidence-screens/35-schedule-course.jpg)). Its classes are Algebra II everywhere else | The school has no saved course settings, so every period shows the default as if chosen (`src/platform/rigor/courseProfiles.js:37`). A class's own course is not read here | The integrator's: the classes come from `TeacherWorkspace.jsx` |
+| **Class & Bell Schedule** → Course & rigor | Period 3 is "Algebra I" ([picture](demo-evidence-screens/35-schedule-course.jpg)). Its classes are Algebra II everywhere else | The school has no saved course settings, so every period shows the default as if chosen (`src/platform/rigor/courseProfiles.js:37`). A class's own course is not read here | **Cured in words** by the top twenty lane's `course-table-says-what-it-does` (`08c86981a186…`, with audit three): the table is then headed "Course for students who are not in a class yet". The row still reads Algebra I, truly. It and `HONORS-MIX-READS-SECTIONS` both add `docs/plans/switch-ledger/src/components/teacher/ClassCourseSettings.jsx.json`: the second to land joins the lists. The product files merge |
 | **Class page** and **Analytics** | "Inclusion supports 1" and "Students with supports… 2" for the same class | One counts the inclusion mark only (`src/ClassesWorkspace.jsx:94`); the other counts any support. The student it leaves out has five | The integrator's |
-| **Learning Profile**, and the student's own week | "Review, after how your recent work on this went", beside "0 of 12 usable pieces of evidence" | "Review" is what is left when nothing else fits, so it is said with no recent work (`src/platform/path/recommendationV2.js:173`) | My Math Path. A student reads it too |
+| **Learning Profile**, and the student's own week | "Review, after how your recent work on this went", beside "0 of 12 usable pieces of evidence" | "Review" is what is left when nothing else fits, so it is said with no recent work (`src/platform/path/recommendationV2.js:173`) | The integrator's: `src/platform/path/recommendationV2.js` is not under `functions/`, but it is My Math Path's planner. A student reads it too. It stays a finding |
 | **My Math Path**, next focus | "Transformations of exponential and logarithmic graphs. Your class is working on this now." The class is on 3×3 systems | Read in code: it follows the pacing calendar, and the school has no pacing of its own | The made-up school's files (a) |
 | **Grade Export**, Algebra II Period 3 | "To export 0" above a button "Select all 1 exportable" | The button also counts a lesson already exported (`src/components/teacher/GradeTransferCenter.jsx:959`) | Grade export. Proposed words: "Select all 1, already exported" |
 | **Mastery** and **Case review**, one student, A2.7D | 92% on one; 93% and 89% on the other | Three right answers to three questions: a weighted score, right in the end, and right first time. Mastery does not say its figure is weighted | Words, for the owner |
@@ -482,6 +484,7 @@ No test suite, lint, build of `main`, emulator or first-load measure: no product
 
 ## Verdicts and rulings received
 
+- **23 December 2026, 05:24 UTC, the lanes lead:** the "Opens" row: one patch for one fault, so mine is withdrawn. The other two go to audit two with the suite. Home's card, the inclusion count and the course default go on the lead's board, Home first. Before any further cut, search the other lanes' patches for the row.
 - **23 December 2026, 04:11 UTC, the lanes lead:** the class page's button stays a finished draft, unchanged unless the integrator asks. Counts to the lead, CCMR to audit two. Then the second walk, with a polish row for anything still empty or contradicting another screen.
 - **23 December 2026, 04:03 UTC, the lanes lead:** the integrator builds the class page's button itself, so way 2 is not mine to cut; the finding is offered above. New work: walk the evidence screens again on `e9327740ce0d` as a visiting coordinator.
 - **23 December 2026, 04:02 UTC, the lanes lead:** the class page's button: way 2, cut held, with progress and a plain sentence on failure; way 1 not to be cut. Audit one's point stays on the page, not in the patch. CCMR goes to an audit when its suite is in.
