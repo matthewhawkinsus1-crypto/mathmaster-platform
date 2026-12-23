@@ -7,7 +7,7 @@ Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 - **No patch here touches a file `main` changed** since `dc8f618d28a3`, `fakeServer.js` and the lesson files among them.
 - **But the demo school is built from some of them:** four of its lessons changed, and so did the Path bank and the server's answer intake. With `main`'s changes since `0d0883f236ff` laid on the twenty: eleven demo test files, 67 of 67, so the school still builds and every mark is as planned. The twelfth, `demoSchoolOneAtATime`, was not run there. One file clashes, the ledger record `LiveChallengeStudent.jsx.json`, which is not in these patches.
 - **The preview's `228a31147a2d` adds a patch for the audits and no change to the app.** All twenty apply there, same sha256, ending at `b05fa009b74276f998584146e1bf76db5838ca0a`.
-- The full suite on the twenty finishes on `68fc34b566df`, which holds `main` `0d0883f236ff`. **To run again when the preview takes the new `main`:** `demoEveryScreen.mjs` and the preview's driver, because the generated Path manifest is in the pages they load.
+- The full suite on the twenty finishes on `68fc34b566df`, which holds `main` `0d0883f236ff`. **To run again when the preview takes the new `main`:** `demoEveryScreen.mjs` and the preview's driver, for a better reason than the one I first gave. The lanes lead (16:52 UTC): one built file differs, Administration's Path coverage, which neither opens. But the demo school is made from the changed lessons and Path bank, and its pages mark answers with the changed `functions/shared` code: the ruling's kinds (b) and (c).
 
 ## 23 December 2026, 16:50 UTC: `DEMO-ONE-AT-A-TIME`, the twentieth
 
