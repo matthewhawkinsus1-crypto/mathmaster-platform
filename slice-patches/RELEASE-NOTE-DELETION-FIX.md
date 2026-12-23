@@ -1,0 +1,90 @@
+# Release note, DRAFT: the corrected student deletion
+
+For the owner's terminal. Nothing here has been done. Four separate yeses: the merge, the release, the rehearsal's result, the live purge.
+
+Words in `<...>` are to be filled in. `<live>` is the live project's id, `<scratch>` a scratch project that has **no functions of its own**. Keep every `--out` folder outside the repository and never copy one into it: they name students.
+
+Work inside `tmux`, so a closed browser tab does not stop a run.
+
+## 1. Release
+
+From a clean checkout of `main` at the merged commit:
+
+```
+git fetch origin && git checkout <merged-commit> && git status --porcelain
+node scripts/release-firebase.mjs
+node scripts/release-firebase.mjs --execute
+```
+
+`git status --porcelain` must print nothing. The second command only prints the plan; the third deploys, and asks for the project id.
+
+- **Functions and Hosting go out together in this one command**, Hosting last. For this change alone the plan is 7 functions, the build-info function, the path-admin group and Hosting, about 5 minutes of planned time and more if Google slows it. If the live build is older than the commit just before the merge, the plan lists more.
+- One function changes how it is set up: the administrator's "delete a student" may now take 9 minutes and use 1 GiB of memory (before: 1 minute and the usual memory), because it now goes through every old game.
+- No database rules and no indexes change.
+
+**Checks after:**
+
+1. The command ends without a failed step. If one failed, it prints the command that finishes the release.
+2. `node scripts/release-firebase.mjs --whats-live` shows the merged commit for Hosting and for the functions.
+3. Open the app as administrator: the student list opens as before.
+
+**New words on screen.** Only the administrator can see them, after deleting a student, and only when needed: *"One entry in the administrators' log is about something else and still has "..." in it. It was left alone, because it may be an ordinary word there."* (With more than one: *"3 entries ... They were left alone, ..."*)
+
+**Do not release anything else until the purge is done.** The purge runs only from the exact commit the live functions report. After another release, check out that commit; if it changed the deletion or the purge, rehearse again.
+
+## 2. A fresh scratch copy
+
+The copy used before is no good: its students are already gone. Use an empty scratch project.
+
+```
+gcloud firestore export gs://<bucket>/<folder> --project <live>
+gcloud firestore import gs://<bucket>/<folder> --project <scratch>
+```
+
+Write down the export's operation name: step 4 asks for it. The export is kept until 30 June 2027.
+
+## 3. Rehearsal: the plan (deletes nothing)
+
+```
+node scripts/purge-students.mjs --project <scratch> --confirm-project <scratch> \
+  --checkout-vouched-by <live> --district <district> --assume-current-district \
+  --delete-kept-records --out <new-folder-scratch>
+```
+
+It prints two long codes: the plan's and its dry-run file's. Write both down. Open `student-purge-plan.json` in the folder and check that the students are this semester's, and only those.
+
+## 4. Rehearsal: the run
+
+The same command, with these added:
+
+```
+  --execute --plan <plan code> --dry-run-sha256 <dry-run code> --i-understand-this-deletes \
+  --operator "<you>" --operator-email <your email> --managed-export "<operation name>" \
+  --kept-records-confirmation "DELETE KEPT RECORDS OF <n> STUDENTS"
+```
+
+**The commit check happens here:** the tool asks the live functions which commit they run, and refuses if this checkout is not exactly it. It then writes nothing. If the run is cut off, run the same command again with `--resume` added.
+
+It must end `DONE: <n> of <n> student(s) finished; 0 failed.` and say yes to every "actual equals planned".
+
+## 5. Rehearsal: the check (only reads)
+
+```
+node scripts/purge-students.mjs --project <scratch> --confirm-project <scratch> \
+  --checkout-vouched-by <live> --district <district> --assume-current-district \
+  --out <new-folder-scratch> --verify --plan <plan code>
+```
+
+- Every line must say PASS. The last one says `PASS: the plan's purge is complete.`
+- **FAIL:** stop, and send the output.
+- **REVIEW:** not a pass yet. It lists places that hold only a student's name, or an id in a sentence of the administrators' log, in `student-purge-names-to-review.json` (private). Look at each one, then run the check again with `--reviewed-name-matches <the number it gave>`.
+
+## 6. The live purge
+
+Only after the rehearsal passed and the owner said yes to it. Steps 3, 4 and 5 again with `<live>` in place of `<scratch>`, **without** `--checkout-vouched-by`, and with a new folder. Compare the plan's counts with the rehearsal's. The owner's yes for the run is given on those counts, between step 3 and step 4.
+
+The full runbook, with every case, is `docs/plans/2026-12-12-fresh-start-runbook-DRAFT.md`, step 4.
+
+## How long
+
+Without the speed patch, by the last measure: the plan about 14 hours, the run about 23, and the check an estimated 7 to 14, each time. With it: to be measured; the figure goes here.
