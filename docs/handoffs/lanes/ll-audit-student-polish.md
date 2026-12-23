@@ -4,6 +4,12 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### The three sheet patches, 2026-12-23: on hold until a patch that fits the formulas lands with them
+
+**ASSIGNMENT-SHEET-ON-A-PHONE `0ee4b1bc…`: my TAKE missed a fault.** The squeeze lane found it and I have confirmed it, with CI's text fonts and the real math fonts: with a phone held sideways, 667 by 375, at 200% text, the sheet cuts eight of its sixteen formulas, by 18 to 88 pixels. Main cuts none there. The patch halves the sheet's width. At 100% and 150% nothing is cut.
+
+The lane is making a small patch that draws such a formula smaller, so that it fits, in every shape of the sheet. **The three sheet patches should land only together with it.** Their files need not change. The strip's fourth cut, `6a685f7f…`, is stopped; a new one goes on top of the fitting patch.
+
 ### BAR-CLEAR-OF-THE-LAST-TRY-LINE, second cut `e8004ab9cb40c7c67995f328c12e935496488379d559ee67764600d0795fcbb5` (after B: `039301c24a2dea9e5f5e3a0bb9b8cfd328d9935a4cd2f2aea30f4b87fe7a3686`), 2026-12-23: read right, checks owed. TAKE once the owner says yes and the lane's full suite on it is in
 
 - **Read as a difference:** the function is now `keepActionBarHeight` in all three files. With the name put back, the three are the same as the first cut, line for line; only its ledger records change besides.
