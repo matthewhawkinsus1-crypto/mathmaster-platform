@@ -217,7 +217,8 @@ Checked against main `e9327740ce0d`, the rows' HELD BY words, and 1,083 patch fi
 21 files differ from `5e709c6d28ac`, all server functions, rules, their records and tests. **None is a file of mine, and no patch of mine touches `functions/` or the rules.** Two patches do change words or scores on Test screens (ROW-212, ROW-266), so the emulator-backed checks run again here.
 
 - **All 26 apply unchanged**, no new hash. Stacked: tree `e7522e1be077`, `npm run ledger:switches` exit 0. `ALL-26-STACKED.patch` applies too and gives the same tree.
-- **Running or queued here:** CI's plain checks with `tests/tools`; the platform tests near the patches; `test:rules`; the emulator suites of `tests/integration`; the emulator-backed browser jobs.
+- **Ran here on the stack, all exit 0:** CI's 19 plain checks with `tests/tools`; the 30 platform test files my patches or the merges changed (374 of 374); `test:rules` (481 of 481); `test:challenge-finish`, which is all of `tests/integration`'s top level (708 of 708); `test:secure-exam-auto-finalize` (11 of 11).
+- **Queued here:** the emulator-backed browser jobs, after the 82 below.
 - **CI's 82 browser jobs** finish on `5e709c6d28ac` and are labelled so. That commit will never have a CI run of its own.
 - **Main alone:** CI run 51305968648 on `c9734b4b6bbe` is green (101 passed, 0 failed, 3 skipped, reported by the lanes lead). It is the main-alone leg for the full platform suite below.
 
@@ -231,7 +232,9 @@ Main moved again, by four files (`functionOperationsMath.mjs`, its ledger record
 - **`ALL-26-STACKED.patch`: join CONFIRMED by the audit** (12:12 UTC): it differs from the 26 patches in ledger record files only.
 - **Landing them one after another needs six records joined by hand.** ROW-180, ROW-210, FOCUS-ON-ONE-BOX, WORDS-START-AT-THE-LEFT, BLANK-POWER-RAISED and HINT-LINES-AT-THE-LEFT each write to a ledger record an earlier patch also writes. No code clashes. [`ALL-26-STACKED.patch`](../../../slice-patches/student-screens/ALL-26-STACKED.patch) has them joined: sha256 `e388b4fbfbe05c51c6ef8f280ab71fca6d89a8663128a6a185c7f4ab79f5026f`, one patch on `5e709c6d28ac`, giving exactly tree `69a88669b16e`. It is all or nothing: if the owner says no to any of the 26, do not use it.
 - **Ran here on the stack, all exit 0:** CI's 19 plain checks with `tests/tools`; `switchLedger`, `texasLogicGuard` and `algebra2RichReviewTools` (25 of 25); `npm run build`; `check-first-load-budget.mjs` (sign-in 133.7, student Home 686.0, teacher Home 797.5 KB).
-- **Running here:** CI's 82 browser jobs, nearest the patches first. The first two, both accessibility, passed.
+- **Running here:** CI's 82 browser jobs, nearest the patches first. 17 done at 13:20 UTC, 15 pass, two red so far:
+  - `pass3-graph-feature-rush`: exactly the row in the runner's `KNOWN-LOCAL-RESULTS.md` (scenario `inequality-phones` only).
+  - `student-runtime-3`: `unansweredChoiceGates.mjs`, its first page only, `page.goto: Timeout 8000ms exceeded`; the job's other checks pass. Run again twice on the stack: red once on a cold server, then green in full. That page's first cold load, timed three times each at the same load: main 5.5, 5.6, 4.8 s; the stack 4.9, 4.9, 4.9 s. So the patches do not slow it; the machine was busy with my other checks. Not yet a pass: the job runs again.
 - **The full platform suite** ran on `c9734b4b6bbe` (stack `ba1a359a8459`), 0 fail. It has not run on this base.
 - Main's own CI run on neither commit is green yet, so neither is cited.
 
