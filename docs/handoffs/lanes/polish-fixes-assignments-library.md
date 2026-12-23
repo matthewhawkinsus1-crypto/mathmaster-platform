@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-23, 16:58 UTC: the newer rig for everything after the layout jobs
+
+The lead, 16:54 UTC, in short: (1) the shared rig let two jobs share build caches, which can give a false red; mended at `5b720c821`; take it for the next run, do not stop a running list; a pass stands; a red made two at a time on an older rig is run again on the new one before it is believed; never two checkouts at once on one `node_modules`. (2) Jobs that run the real server functions, and accessibility jobs that open Administration's Path coverage, also need the newest main. (3) A finished job keeps its result on its own tree; a list may rest on two trees, each job labelled; no job runs twice to keep a list on one tree.
+
+- The layout jobs now running are on the older rig, `0464cf0ad`, from one checkout. A red there is run again on the new rig first. Everything after them runs on `5b720c821`. No stray link in my `node_modules`.
+- By (3), `question-editor` keeps its pass on `dc8f618d28a3`: it is on neither list of jobs that submit work. `teacher`, `honors-ccmr`, `app-urls` and `pass3-student-journeys` run again on `c31cb695c453`. Every other browser job runs once, there. This replaces "all five run again" below.
+
 ## 2026-12-23, 16:45 UTC: main is `c31cb695c453`
 
 The lead, 16:40 UTC, in short: main moved at 16:32 UTC (#948, a reopened Warm-Up; #941, content fixes 1). Say whether each patch applies, its tree and ledger; say at once if a patch touches the server's marking and deadline files, the Path bank or its release, a lesson file, or `fakeServer.js`; a list already running finishes on its base; then run again only the jobs that load a built file that differs. A red at `newStudentViewSecureTest.mjs`, "a course Test at 1366", is a chance red on main alone: run it again on main alone and report both. A first-page timeout under load in `afterLastMiss.mjs` or `unansweredChoiceGates.mjs` is not a verdict.
