@@ -1,4 +1,4 @@
-From f1c74638dc5d6a4144b94961dc96ad8ff20b2b9f Mon Sep 17 00:00:00 2001
+From 4a35542b266ded55e541f966c69e9d4ab63789c7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 09:31:19 +0000
 Subject: [PATCH] On a laptop the verdict stays in sight when a question closes
@@ -11,13 +11,13 @@ It waits for the owner's yes.
 Claude-Session: https://claude.ai/code/session_01L3q7PNbVUnWVwL3FwMPm7U
 ---
  .../notes/verdict-in-sight-on-a-laptop.md     |  17 ++
- .../switch-ledger/src/QuestionEngine.jsx.json |   4 +-
+ .../switch-ledger/src/QuestionEngine.jsx.json |   2 +
  .../student/closedVerdictReveal.js.json       |   3 +
  src/QuestionEngine.jsx                        |   3 +
  src/platform/student/closedVerdictReveal.js   |  48 +++++
  .../teacherWorkflow/closedVerdictInSight.mjs  | 190 ++++++++++++++++++
  tests/platform/closedVerdictReveal.test.mjs   |  72 +++++++
- 7 files changed, 336 insertions(+), 1 deletion(-)
+ 7 files changed, 335 insertions(+)
  create mode 100644 docs/plans/switch-ledger/notes/verdict-in-sight-on-a-laptop.md
  create mode 100644 docs/plans/switch-ledger/src/platform/student/closedVerdictReveal.js.json
  create mode 100644 src/platform/student/closedVerdictReveal.js
@@ -48,17 +48,17 @@ index 000000000..4c2c3fd88
 +
 +Held by `tests/platform/closedVerdictReveal.test.mjs`, and by `tests/browser/teacherWorkflow/closedVerdictInSight.mjs` in the real app, which is in no workflow.
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index abb21f7f4..540865ff6 100644
+index eea6d80e9..3d1221202 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -1,5 +1,7 @@
- [
- {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
+@@ -4,6 +4,8 @@
  {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
--{"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"}
+ {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
+ {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
 +{"key":"70b77b23984cdd73","at":"+59","box":"a","what":"On a laptop the verdict stays in sight when a question closes, for the owner's yes (notes/verdict-in-sight-on-a-laptop.md)"},
-+{"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
-+{"key":"9e6fef4bb3a3ace1","at":"+2712,2","box":"a","what":"On a laptop the verdict stays in sight when a question closes, for the owner's yes (notes/verdict-in-sight-on-a-laptop.md)"}
+ {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
++{"key":"9e6fef4bb3a3ace1","at":"+2712,2","box":"a","what":"On a laptop the verdict stays in sight when a question closes, for the owner's yes (notes/verdict-in-sight-on-a-laptop.md)"},
+ {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/student/closedVerdictReveal.js.json b/docs/plans/switch-ledger/src/platform/student/closedVerdictReveal.js.json
 new file mode 100644
@@ -70,7 +70,7 @@ index 000000000..a0c995206
 +{"key":"385cf3ca07d96fbb","at":"+1,48 (added)","box":"a","what":"On a laptop the verdict stays in sight when a question closes, for the owner's yes (notes/verdict-in-sight-on-a-laptop.md)"}
 +]
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 361b41612..eccb1b94b 100644
+index 743d586d3..627325f8e 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
 @@ -56,6 +56,7 @@ import { backUpStepFor, backUpStepWritten } from './platform/supports/feedback/b
@@ -81,7 +81,7 @@ index 361b41612..eccb1b94b 100644
  import { prefersReducedMotion, scrollMotion } from './motionPreference.js';
  import { isReplacementNotQueued, isSubmissionNotQueued } from './platform/student/submissionNotQueued.js';
  import { parseFamilyGenerationKey } from './problemGenerator';
-@@ -2708,6 +2709,8 @@ function QuestionEngineBody({
+@@ -2714,6 +2715,8 @@ function QuestionEngineBody({
      if (!resultToReveal || typeof window === 'undefined') return undefined;
      const frame = window.requestAnimationFrame(() => {
        revealAttemptResult(attemptResultsRef.current, { reducedMotion: prefersReducedMotion() });

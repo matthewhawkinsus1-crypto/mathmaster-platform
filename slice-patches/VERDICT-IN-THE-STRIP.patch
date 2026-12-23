@@ -1,4 +1,4 @@
-From d745851c404e2a7da93f701bfb0840e84e735f1d Mon Sep 17 00:00:00 2001
+From 503c54ac2447b457758b8d06a2aece0dd2f8fe2a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 08:42:11 +0000
 Subject: [PATCH] The strip over the work says how a closed question ended
@@ -53,16 +53,16 @@ index 000000000..1a154f8f8
 +
 +Held by `tests/platform/closedVerdictInStrip.test.mjs` and `tests/browser/closedVerdictChip.mjs`, which CI runs.
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index abb21f7f4..e3b01725c 100644
+index eea6d80e9..ec2b26bb6 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -1,5 +1,7 @@
- [
- {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
- {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
--{"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"}
-+{"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
+@@ -5,5 +5,7 @@
+ {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
+ {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
+ {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
+-{"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
 +{"key":"98c542bba5db13af","at":"+3571,7","box":"a","what":"The strip over the work says how a closed question ended, for the owner's yes (notes/verdict-in-the-strip.md)"},
++{"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"},
 +{"key":"f7a013f149846e25","at":"+138","box":"a","what":"The strip over the work says how a closed question ended, for the owner's yes (notes/verdict-in-the-strip.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/student/endedByAGrade.js.json b/docs/plans/switch-ledger/src/platform/student/endedByAGrade.js.json
@@ -75,7 +75,7 @@ index 000000000..829185b6e
 +{"key":"b9bcc1d365de145d","at":"+1,10 (added)","box":"a","what":"The strip over the work says how a closed question ended, for the owner's yes (notes/verdict-in-the-strip.md)"}
 +]
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 361b41612..10d7038e6 100644
+index 743d586d3..ed059c110 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
 @@ -135,6 +135,7 @@ import QuestionSupplementBoundary from './QuestionSupplementBoundary';
@@ -86,7 +86,7 @@ index 361b41612..10d7038e6 100644
  import { normalizeQuestionStandards } from './questionMetadata';
  import ReferenceInfoCard from './ReferenceInfoCard';
  import { resolveReferenceInfo } from './referenceInfo';
-@@ -3567,6 +3568,13 @@ function QuestionEngineBody({
+@@ -3581,6 +3582,13 @@ function QuestionEngineBody({
                      ? (assignmentLockedMessage || 'This assignment is closed. Your saved response is available for review.')
                      : triesLeftText({ maximumAttempts: resolvedMaximumAttempts, remainingAttempts })}
            </strong>

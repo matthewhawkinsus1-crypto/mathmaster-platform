@@ -1,4 +1,4 @@
-From 2772dd22facb07fc61ee199feca515454808b2e6 Mon Sep 17 00:00:00 2001
+From aa360dacd0c52a24f1f3824fde6833142dc7a47c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 09:31:19 +0000
 Subject: [PATCH] On a laptop the verdict stays in sight when a question closes
@@ -48,20 +48,20 @@ index 000000000..4c2c3fd88
 +
 +Held by `tests/platform/closedVerdictReveal.test.mjs`, and by `tests/browser/teacherWorkflow/closedVerdictInSight.mjs` in the real app, which is in no workflow.
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index f940563e3..d9703ca6b 100644
+index 3f7b270e7..12ca417ab 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -1,8 +1,10 @@
- [
- {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
+@@ -4,8 +4,10 @@
  {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
+ {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
+ {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
 +{"key":"70b77b23984cdd73","at":"+59","box":"a","what":"On a laptop the verdict stays in sight when a question closes, for the owner's yes (notes/verdict-in-sight-on-a-laptop.md)"},
  {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
  {"key":"98c542bba5db13af","at":"+3571,7","box":"a","what":"The strip over the work says how a closed question ended, for the owner's yes (notes/verdict-in-the-strip.md)"},
 +{"key":"9e6fef4bb3a3ace1","at":"+2712,2","box":"a","what":"On a laptop the verdict stays in sight when a question closes, for the owner's yes (notes/verdict-in-sight-on-a-laptop.md)"},
  {"key":"ef7301df79ec6cd4","at":"+4074","box":"a","what":"The verdict on a closed question takes its ground from the theme, for the owner's yes (notes/verdict-readable-in-dark.md)"},
+ {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"},
  {"key":"f7a013f149846e25","at":"+138","box":"a","what":"The strip over the work says how a closed question ended, for the owner's yes (notes/verdict-in-the-strip.md)"}
- ]
 diff --git a/docs/plans/switch-ledger/src/platform/student/closedVerdictReveal.js.json b/docs/plans/switch-ledger/src/platform/student/closedVerdictReveal.js.json
 new file mode 100644
 index 000000000..a0c995206
@@ -72,7 +72,7 @@ index 000000000..a0c995206
 +{"key":"385cf3ca07d96fbb","at":"+1,48 (added)","box":"a","what":"On a laptop the verdict stays in sight when a question closes, for the owner's yes (notes/verdict-in-sight-on-a-laptop.md)"}
 +]
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 342c74c55..4bb134007 100644
+index cc9ec4b6c..f1e420e80 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
 @@ -56,6 +56,7 @@ import { backUpStepFor, backUpStepWritten } from './platform/supports/feedback/b
@@ -83,7 +83,7 @@ index 342c74c55..4bb134007 100644
  import { prefersReducedMotion, scrollMotion } from './motionPreference.js';
  import { isReplacementNotQueued, isSubmissionNotQueued } from './platform/student/submissionNotQueued.js';
  import { parseFamilyGenerationKey } from './problemGenerator';
-@@ -2709,6 +2710,8 @@ function QuestionEngineBody({
+@@ -2715,6 +2716,8 @@ function QuestionEngineBody({
      if (!resultToReveal || typeof window === 'undefined') return undefined;
      const frame = window.requestAnimationFrame(() => {
        revealAttemptResult(attemptResultsRef.current, { reducedMotion: prefersReducedMotion() });

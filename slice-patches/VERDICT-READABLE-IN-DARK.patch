@@ -1,4 +1,4 @@
-From 42cac50e89596ec18f53f486f5f513c796f1d81e Mon Sep 17 00:00:00 2001
+From 65dd34e429a2c699bb6dcb4b3e1bb13a0944a6f6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 07:54:03 +0000
 Subject: [PATCH] The verdict on a closed question can be read in the dark
@@ -11,11 +11,11 @@ It waits for the owner's yes.
 Claude-Session: https://claude.ai/code/session_01L3q7PNbVUnWVwL3FwMPm7U
 ---
  .../notes/verdict-readable-in-dark.md         | 11 +++++++
- .../switch-ledger/src/QuestionEngine.jsx.json |  3 +-
+ .../switch-ledger/src/QuestionEngine.jsx.json |  1 +
  src/QuestionEngine.jsx                        |  2 +-
  tests/browser/closedVerdictChip.mjs           | 22 ++++++++++++++
  tests/platform/closedVerdictColours.test.mjs  | 29 +++++++++++++++++++
- 5 files changed, 65 insertions(+), 2 deletions(-)
+ 5 files changed, 64 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/notes/verdict-readable-in-dark.md
  create mode 100644 tests/platform/closedVerdictColours.test.mjs
 
@@ -37,22 +37,21 @@ index 000000000..e653a269c
 +
 +Held by `tests/platform/closedVerdictColours.test.mjs` and `tests/browser/closedVerdictChip.mjs`, which CI runs.
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index abb21f7f4..4d6c9566f 100644
+index eea6d80e9..c59bc4835 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -1,5 +1,6 @@
- [
- {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
- {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
--{"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"}
-+{"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
-+{"key":"ef7301df79ec6cd4","at":"+4074","box":"a","what":"The verdict on a closed question takes its ground from the theme, for the owner's yes (notes/verdict-readable-in-dark.md)"}
+@@ -5,5 +5,6 @@
+ {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
+ {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
+ {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
++{"key":"ef7301df79ec6cd4","at":"+4074","box":"a","what":"The verdict on a closed question takes its ground from the theme, for the owner's yes (notes/verdict-readable-in-dark.md)"},
+ {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
  ]
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 361b41612..d7bab3170 100644
+index 743d586d3..db055c304 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
-@@ -4071,7 +4071,7 @@ function QuestionEngineBody({
+@@ -4085,7 +4085,7 @@ function QuestionEngineBody({
                  padding: '8px 12px',
                  borderRadius: '999px',
                  border: `2px solid ${expiredAlmost ? '#f9ab00' : '#d93025'}`,

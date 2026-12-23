@@ -6,6 +6,10 @@
 
 ## Ready
 
+**These two wait for the integrator's new landing cut.** The set they were built on says "Do not land this cut" in its own README, and main has moved to `c9734b4b6`. On that main alone `BELL-SCHEDULE-PHONE` goes on as it is (tree `6548a8c7332a1073e7340764a53a5484311b0c18`), and so does `ACTION-CENTER-PHONE-ROWS-ON-MAIN` (tree `ba0f141c981fdc923d5ab26934d768cb487d38e4`).
+
+**What they need from the new cut:** if it still holds the teacher data lane's three Action Center patches at the same lines, `ACTION-CENTER-PHONE-ROWS-AFTER-GROUP-4` goes on after it, and I check it as soon as the cut is pushed. If those three are left out, use the `-ON-MAIN` one. The bell schedule needs nothing from it.
+
 **The polish groups the owner said yes to on 23 December hold three of the Action Center patches in one landing file, `04-GROUP-4` (`c5adfb2f`). When that lands, use the first patch here.** The next two do not apply after it.
 
 | Patch file in `slice-patches/` | Goes on | sha256 | Tree after |
@@ -76,16 +80,16 @@ The layout, build and first-load checks ran on main `e9327740c`; since then main
 
 ## A question that closes on a miss: cut, NOT delivered yet
 
-**HELD, each on its own yes. Still running: the full platform suite on the trees with B2 and with C, and every browser check CI runs, on main and on the tree that would land.** Base main `2e9ff54b9`.
+**HELD, each on its own yes. Base main `c9734b4b6`, which moved at 10:08 UTC on 23 December.** A, B2 and C were cut again for it: `QuestionEngine.jsx` moved in four other places and only their ledger record changed. B goes on as it was. **Still to run on the new main with A and B:** the full suite with the tool tests and plain checks, then the browser checks CI runs.
 
 | | Patch file in `slice-patches/` | sha256 | Tree on main |
 | --- | --- | --- | --- |
-| A | `VERDICT-READABLE-IN-DARK` | `fdacc968d1bec5d8b0cf40819d26e78ac58cb9a83f293ce82098b224167c5415` | `c45f58e42fbbb7680cf97df17ce3bc20452e7e8f` |
-| B | `VERDICT-IN-SIGHT-ON-A-PHONE`, the re-cut | `185975bf8859f507db1720bf8a6db9e20f1dc683e265a6485d605c1d0bdf2655` | `d97a1e172a39813d0f200715da293ab9c4596129` |
-| B2 | `VERDICT-IN-THE-STRIP` | `a6887fdc5f2ded8263f6aad8c06ac425fe2416919905e22c73a675fc8f83ed68` | `52cee66c675ed8b3870c5a4e41fed73516aa58a7` |
-| C | `VERDICT-IN-SIGHT-ON-A-LAPTOP` | `8f40878bf481fda086cda001ce33f994fa3007a6fba86db30fca1d9da0239c38` | `60b7128c0ab2855eb0ad99b3e0840d3f4001e0ee` |
+| A | `VERDICT-READABLE-IN-DARK` | `2c66b6dcf519c388a022d9ec6beac16b3eefea4523c7e77cd43fb9275d74475f` | `9f32fbcd7d256ebe815054442a77898bb860ad06` |
+| B | `VERDICT-IN-SIGHT-ON-A-PHONE`, the re-cut | `185975bf8859f507db1720bf8a6db9e20f1dc683e265a6485d605c1d0bdf2655` | `4ee3bdd0bb152ce29fa0f991b01e3f310458dbbb` |
+| B2 | `VERDICT-IN-THE-STRIP` | `fb2c67c47a08ba2190e31359ebe2003510460d18ea4cb8351e2550a0aa34be08` | `06c528fd32f50bfbb8b44bacc11d902f43dbb0e1` |
+| C | `VERDICT-IN-SIGHT-ON-A-LAPTOP` | `a84751ecc688457669efd1ed4fa8030a4e78e9d220d584d10c4c56af93f459a6` | `122c791d7466653bed1a99370a489c807a2e179c` |
 
-**B or B2, never both.** A and C stand with either, or alone. Withdrawn: the first cut of B, `003ec383`.
+**B or B2, never both.** A and C stand with either, or alone. Withdrawn: the first cut of B, `003ec383`, and the cuts for the older main `2e9ff54b9`: A `fdacc968`, B2 `a6887fdc`, C `8f40878b`, and the three order cuts `30ae07fb`, `da4c9a8a` and `eb01091a`.
 
 ### Which cut to use
 
@@ -93,15 +97,18 @@ The layout, build and first-load checks ran on main `e9327740c`; since then main
 
 | Patch file | Goes on after | sha256 |
 | --- | --- | --- |
-| `VERDICT-IN-SIGHT-ON-A-LAPTOP-AFTER-A` (C) | A, with or without B | `30ae07fbbfe6c30751e010c5940198ccafb5164185bc0e90527c0567aeab6be3` |
-| `VERDICT-IN-THE-STRIP-AFTER-A` (B2) | A | `da4c9a8a3824103a03bb5393d7438343a8da32453e878763812aac9b2bef7b57` |
-| `VERDICT-IN-SIGHT-ON-A-LAPTOP-AFTER-A-AND-B2` (C) | A, then B2 | `eb01091afe93defb1bb4163e3097a4d7a5f1713df721684bae02b8292a35fb6e` |
+| `VERDICT-IN-SIGHT-ON-A-LAPTOP-AFTER-A` (C) | A, with or without B | `94e9106a6075bef32719a57cc80989e4cd9f092fce12d8770f23266c299f9f9d` |
+| `VERDICT-IN-THE-STRIP-AFTER-A` (B2) | A | `8bbdaec448a9472b2efe55d4c8a09ea50cb88c8cc4e8ed5f8751178f607c8703` |
+| `VERDICT-IN-SIGHT-ON-A-LAPTOP-AFTER-A-AND-B2` (C) | A, then B2 | `b373bc9cbab9b4cd291fc093989b413049a8d16ac5d2935aa2797b41285c7951` |
 
-| Order, with plain `git am` | Tree on main | Tree on the landing set |
-| --- | --- | --- |
-| A, B, C (or A, C, B) | `18d7faffef700666a7d2650986b27ea7475a3e51` | `129eb9981db4e93880115b5dcd0e2349a6a8c7fc` |
-| A, B2 | `b6091425f9c26bcca07f1d1231b5242d0786742d` | `3eda387a6c415aba2af3b737c2d744a0e998b2fe` |
-| A, B2, C | `f09c2999514b105a6336d362f1d1d2ef566573f5` | `3ce997cba2c48e3eac618febf1d2e6fd79ffc1cc` |
+| Order, with plain `git am` on main | Tree |
+| --- | --- |
+| A, B (or B, A) | `87cb8acb10c42060ef45737a016580d8c5fe90d3` |
+| A, B, C (or A, C, B) | `143fc967b332cd47fda1386f8580467b848ba42c` |
+| A, B2 | `4b09bb4d836018bb8d10a31e4249e0c7c9a28bb6` |
+| A, B2, C | `198951d864cdebb026039dc6d8fe23d645998916` |
+
+**Everything reported below ran on the older main `2e9ff54b9`,** and the trees named there are on it.
 
 ### What a student sees change
 
@@ -178,6 +185,8 @@ In the real app, on the last miss. "Hidden" means that "Incorrect — review bel
 **Chromium only.** That B's stop ends the smooth scroll the submit began has not been seen in Safari or Firefox.
 
 **Full platform suite with A and B**, on the eight landing files and my two phone patches (tree `b5b848fc51824644a414c2a28d1b8e0477a071c9`), finished 09:28 UTC, 23 December: **22,270 run, 22,268 pass, 0 fail, 2 skipped**, in 24 parts, each exit 0. The two skipped are the Teams grade tests, as before.
+
+**The same with A and B2** (tree `3eda387a6c415aba2af3b737c2d744a0e998b2fe`), finished 09:59 UTC: **22,269 run, 22,267 pass, 0 fail, 2 skipped**, in 24 parts, each exit 0.
 
 **`closedVerdictChip.mjs` in CI:** B's longer check adds a little over a minute. Its job has a 30 minute limit and took 19 to 22 in the last three successful runs (October).
 
