@@ -2,6 +2,56 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 05:12 UTC: two small cuts, HELD for the owner's yes; the "could not be loaded" page is the demo's fault, not the product's
+
+**Neither cut has the owner's yes, on words or to a merge.** They go on top of the four approved patches, whose hashes are unchanged. Base: main `e9327740c` with cuts 1, 2, 3 and 4 in that order (tree `ba4eda619f96f18243453c7b3192537ac33747ea`).
+
+| Cut | Patch, in `slice-patches/held/` | sha256 | Tree after, alone on the four |
+|---|---|---|---|
+| 5: a heading for each part of the lesson; the exit-ticket note under its own heading | `cut-5-HELD-gradebook-part-headings.patch` | `429aa9247e3555bdc0e778955b54e78c55ed4c73a6dcefdacc6cf7f752d86c66` | `96996f09d88ae9859afc5a9aa34db28e4e3e2cf8` |
+| 6: the student is told why 100% became 90% | `cut-6-HELD-recovery-limit-said.patch` | `85d523712414f28f157dbc067c1505fd0ef2789f750c7f760e4506c7ededc62a` | `931348f3466483812735329c17987aa02712e71d` |
+
+All six in order on main `e9327740c`: every `git apply` exit 0, tree `89036b8e774f11a3946beb076c7eca631a82469f`, the tree tested below. No server function changes in either.
+
+**The new words, for the owner:**
+
+- Cut 5, headings over the question cards in a student's Details: "Warm-Up", "Classwork", "Practice", "Exit ticket (DOL)", "Quiz", "Test", "Review", "Corrections". The approved Recovery sentence is unchanged; only its place moves.
+- Cut 6, on the student's result card and on the finished page, only when the limit lowered the score: "A Recovery counts up to 90%."
+
+**What ran:**
+
+| Check | Cut 5 | Cut 6 | Both on the four |
+|---|---|---|---|
+| Its own test file | exit 0, 8 pass | exit 0, 15 pass | in the full suite |
+| Code broken on purpose | 7 of 7 red | 4 of 4 red | |
+| `npm run lint` | exit 0 | exit 0 | not run |
+| Switch ledger, base: the four | exit 0 | exit 0 | exit 0 |
+| Full platform suite, four parts | | | exit 0 each: 22,187 pass, 0 fail, 2 skipped |
+| Build | exit 0 | exit 0 | exit 0 |
+| First load against the four, all three pages | 0 bytes | 0 bytes | 0 bytes |
+| First load against main, names held still | | | sign-in 39, student 77, teacher 160 bytes smaller |
+
+- **For the integrator:** cut 5 rewrites rows of cut 2, so with cut 2 and cut 5 in ONE pull request the switch ledger against main exits 1. Merged one after the other it exits 0. As one pull request, cut 5's ledger rows need a re-cut.
+- **Not run:** the rules and emulator suites; neither cut touches anything they read.
+
+**Pictures**, `pictures/held/`: `headings-*`, `results-*`, `finished-*`. Laptop 1366 by 768 and phone 390 by 844, and the phone at 200% text. The script scrolled each heading to 120 pixels below the top of the window and the limit sentence to the middle; `finished-*` is at the top of the page. No page scrolls sideways, no page errors. The two gradebook and result pages are the demo school (preview `19a69d6ac` with all six cuts), student Quinn Adler; the finished page is the test school's student `910975`, who answered three questions and pressed Submit. All behind the shared rig, "proved" first; the browser's block log holds only the proof's own ten lines.
+
+**"Your answers could not be loaded right now": the demo is broken, the product is not.**
+
+- **The real server answers.** The demo school's 703 records were put on the emulators and the real `loadMyReviewWork` was called with the same student's sign-in: 29 questions came back for Remainder & Factor Theorems. An open lesson was refused in the right words. The call was made directly; the page itself was not opened on the emulators.
+- **The visitors' demo fails.** Run with its own command (`scripts/demo-school.mjs --new-student-view`, unchanged preview `19a69d6ac`), the page shows the sentence for Quinn Adler (`pictures/held/row-5-real-demo.jpg`). Of 13 lesson results opened as Devon Hale, Oakley Garza and Quinn Adler in today's view, this was the only one that failed.
+- **Why.** `functions/lib/reviewMyWork.js:723` asks for a Practice Pass id, which is made with `createHash` from `node:crypto`. A browser page has none: "createHash is not a function". It is reached only for a closed lesson that has Practice questions and is past every other check.
+- **Where the fix goes:** `scripts/lib/previewReviewMyWork.mjs`, in `STAND_INS`, on the preview branch. Not my file; not changed.
+- **I was wrong before** that the demo has no answer for this call. It has one, and it breaks.
+
+**Rows 1, 2 and the teacher half of row 4 need files I am not cleared for:**
+
+| Row | Files |
+|---|---|
+| 1, green "Ready" on a closed lesson | `src/platform/recovery/recoveryReadinessCopy.js`, `src/components/teacher/RecoveryReadinessPanel.jsx`, `src/components/teacher/AssignmentHub.jsx` |
+| 2, "its own Question Family" | `src/platform/recovery/recoveryReadinessCopy.js` |
+| 4, teacher half: the 90% limit in "Finished." | `src/platform/recovery/teacherRecoveryRoster.js` |
+
 ## 2026-12-23, 04:26 UTC: every picture taken again behind the block; the old ones are gone
 
 **`pictures/` now holds only pictures taken behind the block**, 87 of them: "before" is main `761c10b81bf7`, "after" is the same with the four approved patches. **Entries below this one speak of the older pictures.** Those were taken on emulators with a made-up project, without the block and without a log; they are removed from this folder and stay only in this branch's history. The dropped wordings have no picture any more.
@@ -505,15 +555,17 @@ No file joins or leaves. Cut 3 does not grow because the new words are shorter a
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 |---|---|---|---|---|---|
+| Student, a Recovery just turned in, phone, 200% text | "Original", "Recovery" and "Final" run into each other above the scores: "OriginaRecoveryFinal" (`recovery-turn-in-build/pictures/held/finished-phone-large-text.jpg`) | no | student | `src/components/student/SectionRecoveryRunner.jsx`, the three columns on the finished page | test school, tests/browser/teacherWorkflow fixture, behind the proved block |
+| Grades, any class, Details for a student, the question cards | Our own code names in each card's title: "Question 28 · polynomialWorkshop · Grade ×1.75", "Question 29 · multiAnswer". At 200% text on a phone the long one runs out of its card (`recovery-turn-in-build/pictures/held/headings-last-laptop.jpg`, `headings-last-phone-large-text.jpg`) | yes | teacher, visitor | `src/app/teacher/gradebookTabView.jsx` | demo school: preview `19a69d6ac` with my six cuts, behind the proved block |
 | Grades, Algebra II — Period 3, Remainder & Factor Theorems, Assignment details, Warm-Up & DOL Recovery | In green: "Ready: a student who needs it can recover the Warm-Up and the DOL with fresh questions." The lesson closed on Dec 18, so nobody can. Press "Show who can recover" and the numbers right below say 30 closed and 29 closed (`recovery-turn-in-build/visitor-walk/15-hub-roster.jpg`) | yes | teacher, visitor | `src/platform/recovery/recoveryReadinessCopy.js:64` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
 | Same place, press the Completed number | "Adler, Quinn. Finished. The higher of the original and the Recovery is recorded." The student's Recovery was 100% and 90% is recorded: the 90% cap is not mentioned (`recovery-turn-in-build/visitor-walk/18-hub-roster-end.jpg`) | yes | teacher, visitor | `src/platform/recovery/teacherRecoveryRoster.js` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
 | Same place, the list under "Ready" | "Warm-Up Q1: ready — its own Question Family", five times: our own word, which no visitor knows | yes | teacher, visitor | `src/platform/recovery/recoveryReadinessCopy.js:32` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
 | Grades, same lesson, Details for Adler, Quinn | The first thing in a good student's record is "Academic integrity consequence", with "Prohibited cellphone use" already chosen. The Recovery and the answers are below it (`recovery-turn-in-build/visitor-walk/12-details-recovery.jpg`) | yes | teacher, visitor | `src/app/teacher/gradebookTabView.jsx`, `AssignmentGradeOverrideControls` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
-| Same Details, the question cards | The note says "Exit ticket: ... The questions below show the original answers." It stands above Question 1, a Warm-Up question. The exit ticket is Questions 28 and 29, at the far end, and no card says which part of the lesson it belongs to. The missing labels are on main; the note is my cut 2 (`recovery-turn-in-build/visitor-walk/13-details-questions.jpg`) | yes | teacher, visitor | `src/app/teacher/gradebookTabView.jsx` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
+| Same Details, the question cards | The note says "Exit ticket: ... The questions below show the original answers." It stands above Question 1, a Warm-Up question. The exit ticket is Questions 28 and 29, at the far end, and no card says which part of the lesson it belongs to. The missing labels are on main; the note is my cut 2. Now cut 5, held (`recovery-turn-in-build/visitor-walk/13-details-questions.jpg`) | yes | teacher, visitor | `src/app/teacher/gradebookTabView.jsx` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
 | Same Details, "Back to class list" | A plain grey browser button among styled ones | no | teacher | `src/app/teacher/gradebookTabView.jsx` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
 | Grades, class table, the DOL column | A small "R" touching the next column's "Standard". What it means shows only when a mouse rests on it (`recovery-turn-in-build/visitor-walk/11-gradebook-row.jpg`) | no | teacher | `src/app/teacher/gradebookTabView.jsx` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
-| As the student Quinn Adler: Grades, See results, Remainder & Factor Theorems | "Original 21%, Recovery 100%, Final 90%", with no word on why 100% became 90% (`recovery-turn-in-build/visitor-walk/22-student-results.jpg`) | yes | student, visitor | `src/components/student/SectionRecoveryPanel.jsx:141` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
-| Same page, "Your answers and solutions" | "Your answers could not be loaded right now. Try again." Pressing Try again three times changes nothing. Seen in the demo school only, whose stand-in server seems to have no answer for it; not checked on the real one (`recovery-turn-in-build/visitor-walk/22-student-results.jpg`) | yes | visitor | `src/platform/student/reviewMyWorkModel.js:55`; the demo school's `fakeFunctions.js` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
+| As the student Quinn Adler: Grades, See results, Remainder & Factor Theorems | "Original 21%, Recovery 100%, Final 90%", with no word on why 100% became 90%. Now cut 6, held (`recovery-turn-in-build/visitor-walk/22-student-results.jpg`) | yes | student, visitor | `src/components/student/SectionRecoveryPanel.jsx:141` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
+| Same page, "Your answers and solutions" | "Your answers could not be loaded right now. Try again." Pressing Try again three times changes nothing. Checked: the demo only; the real server answers. Any closed lesson with Practice questions is affected (`recovery-turn-in-build/visitor-walk/22-student-results.jpg`) | yes | visitor | `scripts/lib/previewReviewMyWork.mjs`, preview branch: `createHash` is not there in a page | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
 | The whole demo school | One student has a finished Recovery and none has one open, so a visitor can never be shown a student taking one | no | visitor | `tests/browser/teacherWorkflow/demoSchoolAlgebraTwo.js:300` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
 | Student, any page just after signing in, with two Recoveries open; phone, large text | The "2 Recovery opportunities" pop-up covers 53% of the window for 10 seconds, the sentence being read included (claim and pictures: entry of 2026-12-23, "a pop-up covers half the page") | no | student | `src/platform/recovery/studentRecoveryNotices.js:133`, `src/ui/uiKit.css:15` | invented school, tests/browser/teacherWorkflow fixture |
 | Teacher dashboard, top of every page | "Assignments, eight class periods, DOL schedules, inclusion supports, and evidence reports" under the title, whatever the class or school | yes | teacher, visitor | `src/app/teacher/TeacherWorkspace.jsx:1042` | invented school, tests/browser/teacherWorkflow fixture |

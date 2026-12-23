@@ -1,0 +1,98 @@
+diff --git a/docs/plans/switch-ledger/notes/recovery-limit-said.md b/docs/plans/switch-ledger/notes/recovery-limit-said.md
+new file mode 100644
+index 000000000..81096595c
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/recovery-limit-said.md
+@@ -0,0 +1,9 @@
++# A Recovery says why its final score is lower
++
++A visiting teacher's walk of the demo school (2026-12-23). A student read "Original 21%, Recovery 100%, Final 90%" with nothing about the 90% limit.
++
++- When the limit lowered the score, the results card and the page that finishes a Recovery now add "A Recovery counts up to 90%." The number is the limit that Recovery was taken under.
++- Nothing is added when the score was within the limit. No score changes.
++- The teacher's list on the assignment page ("The higher of the original and the Recovery is recorded.") has the same gap. It is in `src/platform/recovery/teacherRecoveryRoster.js`, not in this cut.
++- **Box (a): the sentence needs the owner's yes, which is not given yet.**
++- Test: `tests/platform/sectionRecoveryTurnIn.test.mjs`. This cut goes on top of the Recovery turn-in cut.
+diff --git a/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json b/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json
+index cc5afe1ce..44b884fa0 100644
+--- a/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"2fd3b5a49a96ac30","at":"+787","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. \"A Recovery counts up to 90%.\" when the limit lowered the score; no score changes (tests/platform/sectionRecoveryTurnIn.test.mjs)"},
+ {"key":"3d3c4cf389dcf92f","at":"+592,17","box":"a","what":"Q196: the page knows when time ends; the words are shown to the owner in the lane's status page and still need the yes"},
+ {"key":"8b409e8d6de2f007","at":"+54,5","box":"c","what":"imports the words and the five minutes"},
+ {"key":"9b2df41a0c0ebc43","at":"+640,2","box":"a","what":"Q196: the page knows when time ends, and when the server has had its minutes"},
+diff --git a/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryModel.js.json b/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryModel.js.json
+index b8f747fd9..ee0876735 100644
+--- a/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryModel.js.json
+@@ -1,5 +1,7 @@
+ [
++{"key":"13404c8e660f8a71","at":"+362,2","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. \"A Recovery counts up to 90%.\" when the limit lowered the score; no score changes (tests/platform/sectionRecoveryTurnIn.test.mjs)"},
+ {"key":"7222ff1250ac0763","at":"+339","box":"a","what":"Q196: the result says saved answers were turned in (tests/platform/sectionRecoveryTurnIn.test.mjs); the words are shown to the owner in the lane's status page and still need the yes"},
+ {"key":"8f7a578ffc1bb7a5","at":"+194,23","box":"a","what":"Q196: the closing line and the time-up words (tests/platform/sectionRecoveryTurnIn.test.mjs); the words are shown to the owner in the lane's status page and still need the yes"},
++{"key":"a0d299db9c1a5294","at":"+347,2","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. \"A Recovery counts up to 90%.\" when the limit lowered the score; no score changes (tests/platform/sectionRecoveryTurnIn.test.mjs)"},
+ {"key":"d1ffae7aff040ccd","at":"+368,2","box":"a","what":"Q196: whether this Recovery will be turned in, read from its record (tests/platform/sectionRecoveryTurnIn.test.mjs)"}
+ ]
+diff --git a/src/components/student/SectionRecoveryRunner.jsx b/src/components/student/SectionRecoveryRunner.jsx
+index 92fdfab69..9b35aa80f 100644
+--- a/src/components/student/SectionRecoveryRunner.jsx
++++ b/src/components/student/SectionRecoveryRunner.jsx
+@@ -784,6 +784,7 @@ function AssessmentRunner({ assignment, entry, studentId, studentProfile, onExit
+               <div><dt style={{ color: 'var(--mm-text-muted)' }}>Final</dt><dd style={{ margin: 0, fontWeight: 900, fontSize: 'calc(18 * var(--mm-px))' }}>{entry.result.final}</dd></div>
+             </dl>
+           )}
++          {entry.limit && <p data-recovery-limit="true" style={{ margin: 0, color: 'var(--mm-text-muted)' }}>{entry.limit}</p>}
+           {entry.note && <p data-recovery-note="true" style={{ margin: 0, color: 'var(--mm-text-muted)' }}>{entry.note}</p>}
+           <div><button type="button" onClick={onExit} style={actionButton(true)}>Done</button></div>
+         </div>
+diff --git a/src/platform/recovery/studentRecoveryModel.js b/src/platform/recovery/studentRecoveryModel.js
+index 5f32ffd9e..deee00fc7 100644
+--- a/src/platform/recovery/studentRecoveryModel.js
++++ b/src/platform/recovery/studentRecoveryModel.js
+@@ -344,6 +344,8 @@ export const buildStudentRecoverySummary = ({
+       : completedState
+         ? [record.turnedInAtClose ? RECOVERY_TURNED_IN_NOTE : null, excludedRecoveryNote(excludedCount)].filter(Boolean).join(' ') || null
+         : repaired ? REPLACEMENT_ISSUED_NOTE : null;
++    // Why a 100% Recovery records 90%.
++    const limit = completedState?.capApplied ? `A Recovery counts up to ${completedState.cap}%.` : '';
+     return {
+       section,
+       label: SECTION_RECOVERY_LABEL[section],
+@@ -357,7 +359,8 @@ export const buildStudentRecoverySummary = ({
+           countingText: practice.countingText,
+           countingNumbers: practice.countingNumbers,
+         })
+-        : copy.message,
++        : limit ? `${copy.message} ${limit}` : copy.message,
++      limit,
+       // Which practice counts, and how much of the meter each kind filled.
+       assignmentPractice: practice,
+       masterySources: mastery.sources || null,
+diff --git a/tests/platform/sectionRecoveryTurnIn.test.mjs b/tests/platform/sectionRecoveryTurnIn.test.mjs
+index 58674e5dc..0b55f8efb 100644
+--- a/tests/platform/sectionRecoveryTurnIn.test.mjs
++++ b/tests/platform/sectionRecoveryTurnIn.test.mjs
+@@ -154,6 +154,21 @@ test('a turned-in Recovery says so to the student and the teacher; a submitted o
+   assert.equal(teacherSees(done, AFTER).statusLabel, 'Completed');
+ });
+ 
++test('a Recovery above its limit tells the student why the final score is lower; one within it says nothing', () => {
++  const seen = (record) => studentSees({ status: 'completed', ...record }, AFTER);
++  const over = seen({ rawScore: 100 });
++  assert.equal(over.result.final, '90%');
++  assert.equal(over.limit, 'A Recovery counts up to 90%.');
++  assert.match(over.message, /Your result is below\. A Recovery counts up to 90%\.$/, 'on the results card');
++  assert.equal(seen({ rawScore: 100, cap: 80 }).limit, 'A Recovery counts up to 80%.', 'the limit it was taken under');
++  for (const within of [{ rawScore: 90 }, { rawScore: 100, cap: 100 }]) {
++    assert.equal(seen(within).limit, '');
++    assert.match(seen(within).message, /Your result is below\.$/);
++  }
++  const runner = executableSource(readFileSync(new URL('../../src/components/student/SectionRecoveryRunner.jsx', import.meta.url), 'utf8'));
++  assert.match(region(runner, 'data-recovery-runner="complete"', 'data-recovery-runner="held"'), /\{entry\.limit && <p data-recovery-limit="true"/, 'and on the page that finishes one');
++});
++
+ test('the teacher is not told "original stands" in the minutes before the turn-in has run', () => {
+   const open = { status: 'inProgress', savedAnswersTurnIn: true };
+   assert.equal(teacherSees(open, AFTER).statusLabel, 'Time ended — any saved answers are being turned in');
