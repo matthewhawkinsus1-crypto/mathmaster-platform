@@ -14,7 +14,7 @@
 
 All five together: `2791b17b85282ecd733428895f3e01d32c884314`, in the order above.
 
-**Fonts.** CI draws in DejaVu Sans; these containers drew in the narrower Inter until the lanes lead's ruling of 14:12 UTC. What follows was run again in CI's fonts on `0d0883f236ff`, with the shared rig at `933dde7ac`. Pictures drawn in CI's fonts: the two of the learning profile, [the District tab](pictures/cr-1-district-chromebook.jpg) and [the tab on a phone at 200% text, before and after](pictures/cr-1-district-large-text-phone.jpg). **Every other picture here is drawn in Inter.**
+**Fonts.** CI draws most teacher screens in Liberation Sans and `system-ui` text in DejaVu Sans; these containers drew both in Inter until the lanes lead's ruling of 14:12 UTC. What follows was run again in CI's fonts on `0d0883f236ff`, with the shared rig at `933dde7ac`. Pictures drawn in CI's fonts: the two of the learning profile, [the District tab](pictures/cr-1-district-chromebook.jpg) and [the tab on a phone at 200% text, before and after](pictures/cr-1-district-large-text-phone.jpg). **Every other picture here is drawn in Inter.**
 
 **`CR-1` changed, 23 December. Audit three has not read this cut yet.** At 200% text on a phone, which I had not tried before, the six-week chart, the campus table and the words in the day cards ran past their space; on a Chromebook at 200%, "Wednesday" did. Now the chart is two rows of three, the day cards widen with the text, long words break, and the campus table scrolls in its own box. At the usual text size it looks as it did. Held by `tests/browser/sampleDistrictFits.mjs`: nine sizes, both teacher views, light and dark; exit 0 on this cut, exit 1 on the last one and with each of the five changes taken out. **No CI job runs it yet.**
 

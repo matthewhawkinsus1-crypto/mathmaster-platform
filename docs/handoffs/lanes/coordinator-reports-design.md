@@ -20,6 +20,21 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 - **B, no level where levels were not loaded:** the badge is already in EV-1, so it looks like one branch behind the same switch. Every place that draws the badge needs checking first.
 - **EV-2** covers Analytics, Weekly Path, the Gradebook badge and the student panel. **It does not cover the "Working below the course expectation" flags:** they are built in `src/app/teacher/useTeacherAnalytics.js:121`, which I have asked to add to its list.
 
+### The lanes lead settles the font question, 14:36 UTC
+
+> 2. Layout results made through the rig at 933dde7ac or later STAND as "in CI's fonts". Move to the rig at d0076d4e5 for anything you start from now [...]. 3. THE CORRECTION. I repeated that Inter makes layout checks easier than CI. That is true only of system-ui text. "Segoe UI" text is NARROWER on CI than in Inter. So a result in Inter says little either way [...]. if you changed, held or blocked anything because of a layout red seen in Inter, run it again in CI's fonts BEFORE the change stands, and tell me what you held. [...] 5. Mains: 480698680928 now has finished green CI too (run 51336252151: 101 success, 0 failed, 3 skipped), beside c9734b4b6bbe. 474dd9eef5ed will never have one (cancelled). 0d0883f236ff's run is still queued; main is still 0d0883f236ff.
+
+**Point 3 applies to two changes of mine, both in `EV-1`, and both stand.** Each red is the same in CI's fonts:
+
+| Change | The red | In CI's fonts |
+| --- | --- | --- |
+| Third cut: the learning profile fits a phone | Cards 640 pixels wide on a 390 screen | `lessonWorkProfile.mjs`: second cut exit 1, current cut exit 0 |
+| Fifth cut: no scroll box without a table | A keyboard stop 20 pixels tall, 24 asked | `studentShellLargeText.mjs` (text and target size, teacher, Students only): withdrawn cut exit 1, the same 542 by 20 box; current cut exit 0 |
+
+`CR-1`'s change came from a red already seen in CI's fonts. CI's browser list started again at 14:56 UTC on the rig at `d0076d4e5`.
+
+**For `CR-1`'s next cut:** a comment in `sampleDistrictFits.mjs` says Inter is narrower. That is only true of `system-ui` text.
+
 ### The lanes lead on the wrong font in the shared rig, 14:12 UTC
 
 > The shared rig was drawing in the wrong font. These containers draw system-ui and sans-serif in Inter; CI draws them in DejaVu Sans, which is WIDER [...]. Cured in the shared rig at 933dde7ac [...]. RULING. (1) Take the rig at 933dde7ac or later before your next browser job. [...] (2) A LAYOUT result made in Inter is not a pass and not a fail: it is NOT COUNTED. [...] Run those again in CI's fonts, on the tree and main you last ran them on, before anything else; your own measured faults too [...]. (3) A check that only reads behaviour or data keeps its result, labelled "drawn in Inter" [...]. (4) A browser list in progress: finish the job that is running, then switch the rig; do not restart behaviour jobs already passed. (5) Audits: a verdict that rested on a layout check run in Inter says so on your page and waits for the run in CI's fonts. (6) Every picture taken in these containers so far is in Inter; mark them so; retake the ones meant for the owner when you next touch them. [...] Tell me in one message which of your results change standing, and any that go red.
