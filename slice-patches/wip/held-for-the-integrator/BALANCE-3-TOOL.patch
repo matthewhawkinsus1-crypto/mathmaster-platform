@@ -99,12 +99,12 @@ index 000000000..ad87f2229
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScalePicture.jsx.json b/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScalePicture.jsx.json
 new file mode 100644
-index 000000000..b1e7ed0a8
+index 000000000..2ac98dc43
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScalePicture.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"72e5168d8b32d440","at":"+1,74 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
++{"key":"ff73355542b6b4c1","at":"+1,76 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/balanceScale/balanceScale.css.json b/docs/plans/switch-ledger/src/tools/balanceScale/balanceScale.css.json
 new file mode 100644
@@ -840,10 +840,10 @@ index 000000000..257bba585
 +}
 diff --git a/src/tools/balanceScale/BalanceScalePicture.jsx b/src/tools/balanceScale/BalanceScalePicture.jsx
 new file mode 100644
-index 000000000..5c6ebf7ce
+index 000000000..25c5f05fe
 --- /dev/null
 +++ b/src/tools/balanceScale/BalanceScalePicture.jsx
-@@ -0,0 +1,74 @@
+@@ -0,0 +1,76 @@
 +import React from 'react';
 +import { sideText } from '../../../functions/shared/toolMath/balanceScale/balanceScaleMath.mjs';
 +import { SCENE, beamAngle, endDrop, labelSize, layoutPan, pieceLabel } from './balanceScaleScene.js';
@@ -853,6 +853,8 @@ index 000000000..5c6ebf7ce
 + *
 + * Holds no answer and decides nothing. A pan can be pressed with the mouse,
 + * which does what its button beside the picture does (the keyboard's route).
++ * A pan is no control of its own: the picture is one image to a screen reader,
++ * so the press is marked as part of the drawing and Tab never stops on it.
 + *
 + *   pans      { left, right } as they stand (one of them already changed while a step is half done)
 + *   pending   { side, move } while one pan has been changed and the other has not
@@ -884,7 +886,7 @@ index 000000000..5c6ebf7ce
 +const Strings = ({ pieces }) => <path className="bs-string bs-ties" d={pieces.filter((piece) => piece.worth < 0).map((piece) => `M${piece.x + piece.w / 2} ${piece.y + piece.h}V0`).join('')} />;
 +
 +const Pan = ({ name, side, x, drop, changed, canPress, onPress }) => (
-+  <g className={`bs-pan${canPress ? ' can-press' : ''}`} style={{ transform: `translate(${x}px, ${SCENE.pivotY + drop}px)` }} onClick={canPress ? () => onPress(name) : undefined} data-balance-pan={name}>
++  <g className={`bs-pan${canPress ? ' can-press' : ''}`} style={{ transform: `translate(${x}px, ${SCENE.pivotY + drop}px)` }} role="presentation" onClick={canPress ? () => onPress(name) : undefined} data-balance-pan={name}>
 +    <rect className="bs-press" x={-SCENE.panWidth / 2 - 10} y={0} width={SCENE.panWidth + 20} height={SCENE.drop + 52} rx="10" />
 +    <path className="bs-string" d={`M${-SCENE.panWidth / 2} ${SCENE.drop}L0 0L${SCENE.panWidth / 2} ${SCENE.drop}`} />
 +    <rect className="bs-plate" x={-SCENE.panWidth / 2 - 6} y={SCENE.drop} width={SCENE.panWidth + 12} height="9" rx="4.5" />
@@ -2178,10 +2180,10 @@ index 000000000..c3f5a6fb6
 +});
 diff --git a/tests/platform/balanceScaleRegistration.test.mjs b/tests/platform/balanceScaleRegistration.test.mjs
 new file mode 100644
-index 000000000..722eabcb5
+index 000000000..7c3274cff
 --- /dev/null
 +++ b/tests/platform/balanceScaleRegistration.test.mjs
-@@ -0,0 +1,144 @@
+@@ -0,0 +1,147 @@
 +/*
 + * THE BALANCE, REGISTERED, AND THE TEACHER'S SIDE: WITH THE SWITCH ON.
 + *
@@ -2324,6 +2326,9 @@ index 000000000..722eabcb5
 +  // CI's draft sweep (tests/browser/toolDraftSyncSweep.mjs) works a tool by the buttons that say what they do: check, add,
 +  // place, submit. A pan's button that said "Put" was never pressed, so this tool's saved work was never read there.
 +  assert.match(component, />Place on the \{side\} pan</);
++  // Pressing a pan is a mouse's way to press its button. It is drawn as part of the picture, and both do the same thing.
++  assert.match(read('src/tools/balanceScale/BalanceScalePicture.jsx'), /<g className=\{`bs-pan[^>]*role="presentation" onClick=\{canPress \? \(\) => onPress\(name\)/);
++  assert.match(component, /onPress=\{put\}[^]*onClick=\{\(\) => put\(side\)\}>Place on/);
 +  assert.match(component, /data-math-state=\{JSON\.stringify\(\[moves, half\]\)\}/);
 +});
 diff --git a/tests/platform/balanceScaleSwitch.test.mjs b/tests/platform/balanceScaleSwitch.test.mjs
