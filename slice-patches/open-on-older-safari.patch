@@ -1,8 +1,3 @@
-HELD DRAFT. Not for merging without the owner's yes: it decides which iPads are supported, and adds bytes to the first load.
-Base commit: e9327740ce0d4e8ab2805dd6f0a304740c2a7eb0
-Tree after:  7753abae73ad68cb04307c2b3f23e0ba2de6557e
-Details: docs/handoffs/lanes/safari-firefox-walk/older-safari.md
-
 diff --git a/index.html b/index.html
 index 9ae264178..6fd222c1c 100644
 --- a/index.html
@@ -215,10 +210,10 @@ index 000000000..9fef7636e
 +}(typeof window === 'undefined' ? globalThis : window));
 diff --git a/tests/platform/lookBehindForOldSafari.test.mjs b/tests/platform/lookBehindForOldSafari.test.mjs
 new file mode 100644
-index 000000000..d03db92b7
+index 000000000..c15820c40
 --- /dev/null
 +++ b/tests/platform/lookBehindForOldSafari.test.mjs
-@@ -0,0 +1,177 @@
+@@ -0,0 +1,180 @@
 +/*
 + * A LOOK-BEHIND THE BROWSER CANNOT READ MUST NOT STOP THE APP FROM OPENING.
 + *
@@ -279,10 +274,12 @@ index 000000000..d03db92b7
 +const COEFFICIENT = String.raw`(?:${NUMBER}|\(${SIGNS}${NUMBER}\)|\{${SIGNS}${NUMBER}\})`;
 +const TERM = String.raw`^(${SIGNS})(?:(${COEFFICIENT})\*?(i)|(i)\*?(?:${COEFFICIENT}|(?<=\*)[+-]${NUMBER})|(i)|(${COEFFICIENT}))`;
 +const isTerm = (one) => one.file === 'functions/shared/answerFormRules.mjs' && one.source.startsWith('^(x)');
++const FUNCTION_NAME = '(?<![a-zA-Z])(?:(?:arc)?(?:sin|cos|tan|csc|sec|cot)|log|ln|exp|sqrt|cbrt|root|abs|pi)(?![a-zA-Z])';
 +const PATTERNS = [
 +  ...read_.flatMap(({ found }) => found).filter((one) => !isTerm(one)),
 +  { file: 'functions/shared/answerFormRules.mjs', source: TERM, flags: '' },
 +  { file: 'src/platform/contract/relationGivenProducts.js', source: '(?<![A-Za-z_\\\\])([A-Za-z])\\s*[*·]', flags: 'g' },
++  { file: 'functions/shared/functionNotation.mjs', source: `\\\\[a-zA-Z]+|${FUNCTION_NAME}|([a-zA-Z])(\\^\\{-1\\})?(\\s*\\()?`, flags: 'g' },
 +  // Not in the source today: a match of nothing, which moves on by one character. (With the u flag V8 can find
 +  // such an empty match in the middle of a two-part character; the standard steps over it, and so does the stand-in.)
 +  { file: '(made up)', source: '(?<=[,x])', flags: '' }, { file: '(made up)', source: '(?<!a)b*', flags: 'g' }, { file: '(made up)', source: '(?<![a-z])', flags: 'g' }, { file: '(made up)', source: '(?<=\\s)(?<word>[a-z])?', flags: 'g' },
@@ -300,7 +297,7 @@ index 000000000..d03db92b7
 +const WRITTEN = [
 +  '', ' ', 'x', 'sqrt(5) and \\sqrt(5) and xroot(3) and ab root(3)(x) root(3)(8) cbrt(27)', 'log_2(8) \\log_2(8) ylog_2(8) log_{10}(x)', '(1/2)x 3(1/2) .(1/2)',
 +  'x-7 - 50/(x-5)', '-3 - -4', '  - 5', 'a  -b', 'x − y', '\uE022 a \uE023  b  \uE022', 'x\uE022', '  \uE023 ', '3, 4 or 5', '3)or 4', '3 or 4 and 5', 'x = 1;y = 2 and z', 'color and', '5or6',
-+  '3x - 4', 'ax - b', '2 x', 'x-1', '9i', '9*i', '(-9)*i', 'i*-9', 'i-9', 'i*9', 'i9', 'i(-9)', '-i', '+-3i', '\\frac{1}{2}i', 'f(x) = 2x', 'pf(x)', 'g⁻¹(x)', '-0', '1.-0', '10-0', '1x', '11x', 'πr', 'pi', 'spi', 'e^2', 'exp', 'é and è', '𝑥or𝑦 -𝑧',
++  '3x - 4', 'ax - b', '2 x', 'x-1', '9i', '9*i', '(-9)*i', 'i*-9', 'i-9', 'i*9', 'i9', 'i(-9)', '-i', '+-3i', '\\frac{1}{2}i', 'f(x) = 2x', 'pf(x)', 'g⁻¹(x)', 'f^{-1}(x)', 'arcsin(x) + asin(x)', '\\sin x', '-0', '1.-0', '10-0', '1x', '11x', 'πr', 'pi', 'spi', 'e^2', 'exp', 'é and è', '𝑥or𝑦 -𝑧',
 +  '$5 off, $x$', 'a != b', 'sin x cos(θ)', 'x|y |z|', 'Line one.\nLine -two or 3',
 +  // What stands before may be a long way back: 40 spaces.
 +  ...['7', '.', ')', ']', 'a', ''].flatMap((one) => ['-3', '(-3)', '- 3', '+3', '3'].map((two) => `${one}${' '.repeat(40)}${two}`)),
@@ -334,8 +331,9 @@ index 000000000..d03db92b7
 +
 +test('the source still holds look-behinds, and every one of them is read by this test', () => {
 +  assert.ok(PATTERNS.length > 80, `${PATTERNS.length} found`);
-+  // One text is named before it is used (relationGivenProducts.js, tried above by hand). Another would be one nobody tries.
-+  assert.deepEqual(read_.flatMap(({ unread }) => unread), ['(?<![A-Za-z_\\\\])']);
++  // Two texts are named before they are used (functionNotation.mjs, relationGivenProducts.js), and are tried above as they are
++  // when the app runs. Another would be one nobody tries.
++  assert.deepEqual(read_.flatMap(({ unread }) => unread), [FUNCTION_NAME, '(?<![A-Za-z_\\\\])']);
 +});
 +
 +test('without the stand-in this browser refuses them, so what follows is tried where it matters', () => {
@@ -397,10 +395,10 @@ index 000000000..d03db92b7
 +  assert.ok(build.cssTarget.includes('safari16.4'), 'the styles are built as before');
 +});
 diff --git a/vite.config.js b/vite.config.js
-index 06c878d4c..738a00721 100644
+index 16c5e9072..3893f59e9 100644
 --- a/vite.config.js
 +++ b/vite.config.js
-@@ -66,6 +66,11 @@ export default defineConfig(() => {
+@@ -72,6 +72,11 @@ export default defineConfig(() => {
        // dot-directories, so it is never deployed.
        manifest: true,
        modulePreload: { resolveDependencies: preload.resolveDependencies },

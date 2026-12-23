@@ -14,9 +14,9 @@
 
 | | |
 |---|---|
-| sha256 | `528e9489e13a6f516a2de10f83a913a03ffc4cc7eabd562dc7a4f3f475aa72de` |
-| Base | `e9327740ce0d` (main) |
-| Tree after | `7753abae73ad68cb04307c2b3f23e0ba2de6557e` |
+| sha256 | `a0bbac88b485162f23e5ecd927083f42cdf8fea6740104f5d8b552b592f6c913` (re-cut 23 December; until then `528e9489e13a…`, same app files, one test entry more) |
+| Base | `dc8f618d28a3` (main) |
+| Tree after | `02fadccf64f70a85d3d6ecc65e572132dd8f41a8`; with the notice over it `1c9879e11523d4bcb2be3f24549c4bba9433b397` |
 | Files | `vite.config.js` (two settings), `index.html` (two lines), new `public/look-behind-for-old-safari.js`, new `tests/platform/lookBehindForOldSafari.test.mjs` |
 | Server functions touched | none |
 | First load, by content, names held still | sign-in 0; student Home +93; teacher Home +93. `index.html` itself +107, which the budget does not count |
