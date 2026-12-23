@@ -14,13 +14,13 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 The check it saw go red once is on this lane's record as a known weak point: a red at "scrolled while the cart was rolling" (OWN, by finger) on a busy machine is run again alone before it is believed. It has not gone red here.
 
-**The last round of suites, on main `5083a3cd6`, tree `d68dc796faf39b287282ac4b340c434635cd9c4d`, as of 22:16 UTC.** Whole stack with the join, switch off:
+**The last round of suites, on main `5083a3cd6`, tree `d68dc796faf39b287282ac4b340c434635cd9c4d`, as of 23:20 UTC.** Whole stack with the join, switch off:
 
 - 31 more emulator suites, 362 of 362 tests; `build:firebase` exit 0; security rules 481 of 481; the other six emulator suites 858 of 858.
 - `tests/tools` 2,062 of 2,062. All 18 plain checks exit 0.
 - Switch off, the built site is main's byte for byte (785 files). Switch on, the first load against `5083a3cd6` is +11 bytes at sign-in, +212 on the student home, +220 on the teacher home; the budget check passes both ways.
-- **The platform suite has no result there yet.** The task that ran it reached its two-hour limit and was cut off at 21,785 tests, none of them failed. It is running again from the start since 22:16 UTC, with no limit.
-- After it: the same tests with the switch on, to name every one that goes red by design.
+- **Platform suite 22,544 tests: 22,542 pass, 0 fail, 2 skipped, exit 0** (22:16 to 23:20 UTC). The first try had reached a two-hour limit and was cut off at 21,785 tests, none failed; this is a whole run from the start. **Every suite owed on `5083a3cd6` is now in.**
+- Running since 23:20 UTC: the same tests with the switch on, to name every one that goes red by design.
 
 **The 37 browser jobs on `7ce89961f`, tree `1dd9fd74319c…`, are done: 37 of 37 pass, 0 fail, 0 not run (seen 22:57 UTC).** The 38 on `5083a3cd6` started at 23:07 UTC.
 
