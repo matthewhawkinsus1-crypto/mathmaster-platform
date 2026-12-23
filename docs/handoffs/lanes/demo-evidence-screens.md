@@ -28,9 +28,19 @@ Full hash `5083a3cd6aac95c48951c8bc15d2cf4bf755cd4c`. It keeps a colleague's cla
 3. 81 of the 85 browser jobs, teacher side first (24), then the rest (41), then the push-only ones (16).
 4. CI's 38 emulator suites, one at a time.
 
-**No result yet.** Four browser jobs stay on `716113f5d045`: graph feature rush, graph the line and systems rush screens (passed), and `response-formats` (running).
+| Check, all twelve together on `5083a3cd6aac` | Result |
+| --- | --- |
+| Ledger of the whole stack, and CI's other plain checks (21 commands) | Exit 0 for each |
+| Tool tests | 2,031 run, 2,031 pass, exit 0 |
+| `tests/platform/switchLedger.test.mjs` | 14 run, 14 pass, exit 0 |
+| The test files these patches add or edit, and the platform tests that moved | 78 run, 78 pass, exit 0 |
+| First load by content, names held still, against `main` `5083a3cd6aac` | 0 at sign-in; +3 bytes at each Home (696,176 to 696,179; 807,182 to 807,185), from the CCMR patch as before |
+| Full platform suite | Running. Shards 1 and 2 of 4: exit 0 |
+| Browser jobs and emulator suites | Not started |
 
-**The list on `716113f5d045`, as it ended** (tree `640c047b20f6`): 17 finished, 17 pass. The 12 named in the next section, and `student-runtime-2`, `student-runtime-3`, `student-runtime-4`, `pass3-student-screens`, `accommodation-review`. `teacher` and `response-formats` were still running at 19:35 UTC and end there.
+Four browser jobs stay on `716113f5d045`, and passed there: graph feature rush, graph the line, systems rush screens, `response-formats`.
+
+**The list on `716113f5d045` is closed** (tree `640c047b20f6`): 19 finished, 19 pass. The 12 named in the next section, and `student-runtime-2`, `student-runtime-3`, `student-runtime-4`, `pass3-student-screens`, `accommodation-review`, `response-formats`, `teacher`.
 
 ## 23 December 2026, 19:25 UTC: `main` moved a tenth time, to `7ce89961f5ce`
 
