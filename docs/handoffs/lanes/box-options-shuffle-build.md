@@ -5,6 +5,16 @@
 
 ## Latest, newest first
 
+### 2026-12-23 17:45 UTC: audit one reads both forms right
+
+**Audit one: patch 1 with 2C, or with 2C-MIN, read right; no changes asked.** It takes the pair once the browser list is in and the owner has decided. It prefers 2C. On main `6cfea1a5890e` it got the same trees and the same ledger results as this lane, the one-pull-request rule with them. It found that the two guards 2C removes cannot fire, and that taking out the prop or the key turns the two edited tests red. First load for 2C on `0d0883f236ff`: it measured 4 compressed bytes fewer on each Home, this lane 5. The one-byte difference has not been looked into.
+
+**Emulator suites: not run.** By the lanes lead's word all 38 commands of `full-platform-suite.yml` run here once, on 1 + 2C, main `6cfea1a5890e`, after the browser list, one at a time and with no way out to the internet. Then, on the same tree: lint, `tests/tools`, the plain checks and the whole platform suite. One small suite was tried to prove the set-up (`test:schools:emulator`, 6 of 6); it runs again with the rest.
+
+**Browser jobs:** 6 of the 58 on `c31cb695c453` passed, no red.
+
+**Still needed before it can land:** the runs above, the integrator's word on 2C or 2C-MIN, and the owner's yes with the date and "per student or per class".
+
 ### 2026-12-23 17:20 UTC: the patches hold on main `6cfea1a5890e`; what of CI has not run
 
 **Main moved to `6cfea1a5890eb515ea1d28558202664943730452` (#952).** Patch 1, 2C-MIN and 2C apply unchanged, same sha256. They touch none of its six files. Trees: 1 + 2C-MIN `71266ed5284e7c5bd0cfdabf075d95bfe951ed31`; 1 + 2C `66d571d5829fa4b4466dcdf949e9fffa9a57eb67`. Ledger against this main: exit 0 for patch 1 alone and for each pair; exit 1 for 2C-MIN or 2C on patch 1 alone, as before. The three platform test files that changed pass on 1 + 2C: 29 of 29. Nothing else has run on this main. The browser jobs stay on the mains named below.
