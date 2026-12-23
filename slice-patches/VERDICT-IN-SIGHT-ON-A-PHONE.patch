@@ -1,0 +1,264 @@
+From e274a6e265978835968e2ff6a0c9a2f37efa76dd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:54:04 +0000
+Subject: [PATCH] On a phone the verdict stays in sight when a question closes
+
+The page moved to the worked solution and took the verdict off the top.
+
+It waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNbVUnWVwL3FwMPm7U
+---
+ .../notes/verdict-in-sight-on-a-phone.md      | 13 ++++
+ .../mobile/mobileFocusViewport.js.json        |  4 ++
+ src/platform/mobile/mobileFocusViewport.js    | 36 ++++++++++
+ tests/browser/closedVerdictChip.mjs           | 40 ++++++++++-
+ tests/platform/closedVerdictInSight.test.mjs  | 69 +++++++++++++++++++
+ 5 files changed, 161 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/verdict-in-sight-on-a-phone.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/mobile/mobileFocusViewport.js.json
+ create mode 100644 tests/platform/closedVerdictInSight.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/verdict-in-sight-on-a-phone.md b/docs/plans/switch-ledger/notes/verdict-in-sight-on-a-phone.md
+new file mode 100644
+index 000000000..9edb16815
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/verdict-in-sight-on-a-phone.md
+@@ -0,0 +1,13 @@
++# On a phone the verdict stays in sight when a question closes (lane: polish row 167)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** when a question closed on a miss, the page moved down to the worked solution and "Incorrect — review below" went off the top. The first thing a student saw was "This question is closed".
++
++**What changes, on a screen narrower than 768 only:** the page moves toward the solution only as far as keeps the verdict on the screen. After a tall tool it goes back up to the verdict.
++
++**The cost:** the solution is further away. After a short question at 390 its first lines still show; at 360 it starts just under the screen; after a graph it is about two screens down. The verdict says "review below".
++
++**What does not change:** 768 and wider, every word, what is graded, and where the keyboard goes. Once the page has stopped it is the student's: touching the solution later moves nothing.
++
++Held by `tests/platform/closedVerdictInSight.test.mjs` and `tests/browser/closedVerdictChip.mjs`, which CI runs.
+diff --git a/docs/plans/switch-ledger/src/platform/mobile/mobileFocusViewport.js.json b/docs/plans/switch-ledger/src/platform/mobile/mobileFocusViewport.js.json
+new file mode 100644
+index 000000000..5ed8fe934
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/mobile/mobileFocusViewport.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"3a584d64a3d02e39","at":"+207,23","box":"a","what":"On a phone the verdict stays in sight when a question closes, for the owner's yes (notes/verdict-in-sight-on-a-phone.md)"},
++{"key":"7aa64cb40e1d5652","at":"+284,13","box":"a","what":"On a phone the verdict stays in sight when a question closes, for the owner's yes (notes/verdict-in-sight-on-a-phone.md)"}
++]
+diff --git a/src/platform/mobile/mobileFocusViewport.js b/src/platform/mobile/mobileFocusViewport.js
+index efd1dd798..ccad51a7f 100644
+--- a/src/platform/mobile/mobileFocusViewport.js
++++ b/src/platform/mobile/mobileFocusViewport.js
+@@ -204,6 +204,29 @@ const revealBelowByPage = (target, { screenBottom, screenTop, windowObject }) =>
+   return true;
+ };
+ 
++/*
++ * A QUESTION THAT CLOSES ON A MISS KEEPS ITS VERDICT IN SIGHT (a phone).
++ *
++ * Focus goes to the closed card (the worked solution), and the reveal below
++ * then brought the whole card up: "Incorrect — review below", the first row of
++ * the work, went off the top, and the first thing a student saw was "This
++ * question is closed". The work now goes toward the solution only as far as
++ * the verdict allows, or back up to the verdict from the foot of a tall tool.
++ *
++ * Once for each card: from then on the page is the student's, and a touch on
++ * the solution (which gives the card focus again) moves nothing. A phone only,
++ * by width; a wider screen is as it was.
++ */
++const CLOSED_CARD = '.mathmaster-closed-question-card';
++const CLOSED_VERDICT = '.mathmaster-closed-verdict';
++const PHONE_QUERY = '(max-width: 767.98px)';
++const cardsPlaced = new WeakSet();
++const closedVerdictFor = (target, scroller, windowObject) => (
++  target.matches?.(CLOSED_CARD) && windowObject?.matchMedia?.(PHONE_QUERY)?.matches
++    ? scroller.querySelector?.(CLOSED_VERDICT) || null
++    : null
++);
++
+ export const scrollFocusedControlVertically = (
+   target,
+   {
+@@ -258,6 +281,19 @@ export const scrollFocusedControlVertically = (
+     deltaY = targetRect.bottom - safeBottom;
+   }
+ 
++  const verdict = closedVerdictFor(target, scroller, windowObject);
++  if (verdict) {
++    if (!cardsPlaced.has(target)) {
++      cardsPlaced.add(target);
++      const allowed = numberOrZero(verdict.getBoundingClientRect().top) - safeTop;
++      // Always asked for, even with nowhere to go: it ends the smooth scroll
++      // to the result that the submit began (attemptResultsReveal.js).
++      scroller.scrollTo({ top: numberOrZero(scroller.scrollTop) + Math.min(deltaY, allowed), left: numberOrZero(scroller.scrollLeft), behavior: 'auto' });
++    }
++    stabilizeHorizontalViewport({ root, windowObject, documentObject });
++    return true;
++  }
++
+   if (Math.abs(deltaY) > 0.5) {
+     const originalLeft = numberOrZero(scroller.scrollLeft);
+     try {
+diff --git a/tests/browser/closedVerdictChip.mjs b/tests/browser/closedVerdictChip.mjs
+index 9cb0c3306..123a7e350 100644
+--- a/tests/browser/closedVerdictChip.mjs
++++ b/tests/browser/closedVerdictChip.mjs
+@@ -12,6 +12,8 @@
+ //             chip whose rectangle intersects no visible button
+ //             (the "⤢ Open Work View" opener among them) and no heading
+ //             ("Complete Each Part" among them).
++//             On a phone, 390 and 360 wide, light and dark, the chip is on
++//             the screen, under nothing, when the question closes.
+ //   dol       a submitted DOL item never shows the chip (no outcome feedback).
+ //
+ // Exits non-zero on any failure. Screenshots: tests/browser/artifacts/closedVerdictChip.
+@@ -36,17 +38,22 @@ const check = (ok, label, detail = '') => {
+ const DEVICES = [
+   { name: 'desktop', viewport: { width: 1366, height: 768 } },
+   { name: 'phone', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
++  { name: 'phone dark', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: 'dark' },
++  { name: 'small phone', viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true },
++  { name: 'small phone dark', viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true, colorScheme: 'dark' },
+ ];
+ 
+ let run = 0;
+ const open = async (device, query) => {
+   run += 1;
+-  const context = await browser.newContext({ viewport: device.viewport, isMobile: device.isMobile || false, hasTouch: device.hasTouch || false });
++  const context = await browser.newContext({ viewport: device.viewport, colorScheme: device.colorScheme || 'light', isMobile: device.isMobile || false, hasTouch: device.hasTouch || false });
+   const page = await context.newPage();
+   page.setDefaultTimeout(8000);
+   page.on('pageerror', (error) => check(false, `${device.name} ${query}: page error`, error.message));
+   await page.goto(`${ORIGIN}/tests/browser/feedbackTeaches.html?${query}&run=verdict-${Date.now()}-${run}`, { waitUntil: 'networkidle' });
+   await page.locator('[data-feedback-fixture]').waitFor();
++  // This page does not start the app's theme, so it is set here, as the app sets it.
++  await page.evaluate((theme) => { document.documentElement.dataset.theme = theme; }, device.colorScheme || 'light');
+   await page.waitForTimeout(700);
+   return { page, context };
+ };
+@@ -111,6 +118,20 @@ const collisions = (page) => chip(page).first().evaluate((element) => {
+   return hits;
+ });
+ 
++// The chip's place as a student sees it: whole inside the screen and every box that scrolls or clips, and on top.
++const inSight = (page) => chip(page).first().evaluate((element) => {
++  const rect = element.getBoundingClientRect();
++  const room = { top: 0, bottom: window.innerHeight };
++  for (let up = element.parentElement; up && up !== document.documentElement; up = up.parentElement) {
++    if (getComputedStyle(up).overflowY === 'visible') continue;
++    const box = up.getBoundingClientRect();
++    room.top = Math.max(room.top, box.top);
++    room.bottom = Math.min(room.bottom, box.bottom);
++  }
++  const over = [0.1, 0.5, 0.9].map((across) => document.elementFromPoint(rect.left + rect.width * across, rect.top + rect.height / 2)).find((hit) => !hit || !(element.contains(hit)));
++  return { top: rect.top, bottom: rect.bottom, room, whole: rect.top >= room.top - 0.5 && rect.bottom <= room.bottom + 0.5, uncovered: over === undefined, over: over ? `${over.tagName} ${String(over.className).slice(0, 60)}` : '' };
++});
++
+ for (const device of DEVICES) {
+   {
+     const { page, context } = await open(device, 'q=multi&role=practice');
+@@ -135,6 +156,23 @@ for (const device of DEVICES) {
+     const verdict = chip(page);
+     check(await verdict.count() === 1 && await verdict.isVisible(), `${device.name}: the closed question shows its verdict chip`);
+     check((await verdict.textContent()).trim() === 'Incorrect — review below', `${device.name}: worded "Incorrect — review below"`, (await verdict.textContent()).trim());
++    if (device.isMobile) {
++      // As the question closes, before anything here scrolls it: the whole verdict is on the screen, inside the box the
++      // work scrolls in, with nothing over it. The page has stopped moving when two looks agree.
++      const at = async () => verdict.evaluate((element) => element.getBoundingClientRect().top);
++      for (let last = null, now = await at(); last !== now; last = now, now = await at()) await page.waitForTimeout(400);
++      const place = await inSight(page);
++      check(place.whole, `${device.name}: the verdict is on the screen when the question closes`, JSON.stringify(place));
++      check(place.uncovered, `${device.name}: nothing covers the verdict`, place.over);
++      // A touch on the solution gives its card focus again. The page is the student's by then: it stays.
++      const card = page.locator('[data-closed-question-card]');
++      await card.evaluate((element) => { element.scrollIntoView({ block: 'start' }); document.activeElement.blur(); });
++      await page.waitForTimeout(300);
++      const before = await at();
++      await card.evaluate((element) => element.focus({ preventScroll: true }));
++      await page.waitForTimeout(400);
++      check(Math.abs(await at() - before) < 1, `${device.name}: a touch on the solution later moves nothing`, `${before} -> ${await at()}`);
++    }
+     // A screen reader hears the verdict once: from the closed card's region,
+     // not again from the chip.
+     check(await verdict.getAttribute('role') === null && await page.locator('[data-closed-question-card] [role="status"]').count() === 1, `${device.name}: the verdict is announced once, by the closed card`);
+diff --git a/tests/platform/closedVerdictInSight.test.mjs b/tests/platform/closedVerdictInSight.test.mjs
+new file mode 100644
+index 000000000..07354c634
+--- /dev/null
++++ b/tests/platform/closedVerdictInSight.test.mjs
+@@ -0,0 +1,69 @@
++// ON A PHONE A QUESTION THAT CLOSES ON A MISS KEEPS ITS VERDICT IN SIGHT.
++//
++// Focus goes to the closed card (the worked solution); bringing the whole card up took "Incorrect — review below" off
++// the top. The real layout is checked by tests/browser/closedVerdictChip.mjs; here, how far the work is moved.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { scrollFocusedControlVertically } from '../../src/platform/mobile/mobileFocusViewport.js';
++
++// The work scrolls in a box from 300 to 700. Things are placed by where they start in the work, and move with it.
++const page = ({ scrolled = 0, verdictAt = 0, cardAt, cardHeight = 400, width = 390, verdict = true, card = true }) => {
++  const moves = [];
++  const rect = (at, height) => () => ({ top: 300 + at - scroller.scrollTop, bottom: 300 + at + height - scroller.scrollTop, left: 0, right: 300 });
++  const scroller = {
++    scrollTop: scrolled,
++    scrollLeft: 0,
++    getBoundingClientRect: () => ({ top: 300, bottom: 700, left: 0, right: 300 }),
++    querySelector: (selector) => (verdict && selector === '.mathmaster-closed-verdict' ? { getBoundingClientRect: rect(verdictAt, 44) } : null),
++    scrollTo: ({ top }) => { moves.push('to'); scroller.scrollTop = Math.max(0, top); },
++    scrollBy: ({ top }) => { moves.push('by'); scroller.scrollTop = Math.max(0, scroller.scrollTop + top); },
++  };
++  const target = {
++    getBoundingClientRect: rect(cardAt, cardHeight),
++    matches: (selector) => card && selector === '.mathmaster-closed-question-card',
++    closest: (selector) => (selector.includes('.math-tool-workspace') ? scroller : null),
++  };
++  const windowObject = { innerHeight: 844, getComputedStyle: () => ({ overflowY: 'auto' }), matchMedia: (query) => ({ matches: width <= Number(query.match(/max-width: ([\d.]+)px/)[1]) }) };
++  const focus = () => scrollFocusedControlVertically(target, { windowObject, documentObject: null, margin: 12 });
++  return { scroller, moves, focus, verdictTop: () => 300 + verdictAt - scroller.scrollTop };
++};
++
++test('the work goes toward the solution, and stops while the verdict is still whole at the top', () => {
++  const short = page({ verdictAt: 60, cardAt: 380 });
++  short.focus();
++  assert.equal(short.verdictTop(), 312, 'the verdict is at the top of the box, clear of its edge');
++  const fits = page({ verdictAt: 60, cardAt: 200, cardHeight: 230 });
++  fits.focus();
++  assert.equal(fits.scroller.scrollTop, 42, 'no further than the whole card needs');
++});
++
++test('from the foot of a tall tool the work goes back up to the verdict', () => {
++  const tall = page({ scrolled: 1500, verdictAt: 20, cardAt: 1400 });
++  tall.focus();
++  assert.equal(tall.verdictTop(), 312);
++});
++
++test('it always asks for a place, which ends the smooth scroll the submit began', () => {
++  const still = page({ verdictAt: 12, cardAt: 380 });
++  still.focus();
++  assert.equal(still.scroller.scrollTop, 0);
++  assert.deepEqual(still.moves, ['to']);
++});
++
++test('once for each card: a touch on the solution later moves nothing', () => {
++  const read = page({ verdictAt: 60, cardAt: 380 });
++  read.focus();
++  read.scroller.scrollTop = 350;
++  read.focus();
++  assert.equal(read.scroller.scrollTop, 350);
++  assert.equal(read.moves.length, 1);
++});
++
++test('at 768 and wider, for anything but the closed card, and with no verdict drawn, it is as it was', () => {
++  for (const other of [{ width: 768 }, { width: 1366 }, { card: false }, { verdict: false }]) {
++    const view = page({ verdictAt: 60, cardAt: 380, ...other });
++    view.focus();
++    assert.equal(view.scroller.scrollTop, 392, JSON.stringify(other));
++    assert.deepEqual(view.moves, ['by']);
++  }
++});
+-- 
+2.43.0
+

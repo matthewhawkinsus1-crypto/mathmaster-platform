@@ -70,6 +70,37 @@ The layout, build and first-load checks ran on main `e9327740c`; since then main
 | `BELL-SCHEDULE-PHONE`, first cut `bb009332` | Take with changes (`f4db12bd4`): the keyboard ring round the time boxes was cut off, and no test saw it | The audit's cure is in, for the time boxes on a phone only; the shared rule at `src/index.css:298` is not touched. The browser check now Tabs through all 48 boxes and asks for a whole ring; with the cure out it is red, and so is the platform test |
 | `BELL-SCHEDULE-PHONE`, the re-cut `8c5e8caa` | **Take** (`d1f61e389`), nothing left to change | |
 
+## Two patches for a question that closes on a miss: cut, NOT delivered yet
+
+**HELD, and each on its own yes. Still running: every browser check CI runs, on main and on the tree that would land. The full platform suite on these two has not been run yet.** Base main `2e9ff54b9`.
+
+| Patch file in `slice-patches/` | What a student sees change | sha256 | Tree on main |
+| --- | --- | --- | --- |
+| `VERDICT-READABLE-IN-DARK` | In the dark theme "Incorrect — review below" can be read: 8.89 to 1, was 1.34. "Almost" had the same fault. In light, "Incorrect" looks the same (6.68 to 1) | `fdacc968d1bec5d8b0cf40819d26e78ac58cb9a83f293ce82098b224167c5415` | `c45f58e42fbbb7680cf97df17ce3bc20452e7e8f` |
+| `VERDICT-IN-SIGHT-ON-A-PHONE` | Narrower than 768 only: the page stops while the verdict is still on the screen | `003ec383f306ced09dd3482770f370a75f8a3904be4938ec1575f6000208cef6` | `5dc0792fcc1553747f33133c5ea945912ea85389` |
+
+![Main and both patches, at 390, 390 dark and 360](polish-row-167/verdict.jpg)
+
+**The cost of the second one, for the owner:** the solution is further away. After a short question at 390 its first lines still show. At 360, and with the browser's text at 200%, it starts below the screen. After a graph closed on its third miss it was about 960 pixels below the verdict, two or three screens; on main the page went to the solution and the verdict was about 2,000 pixels above. The two cannot both be on a phone's screen after a tall tool by scrolling. **The other way is to say the verdict in the strip that is always in sight, which now reads "This question is closed": that changes words, so it is the owner's.**
+
+**A correction to my finding:** at 768 upright the verdict is hidden too. I first read it as on the screen, but the box the work scrolls in cuts it off. As ruled, 768 is not changed; taking the width test out of the patch would cure it there.
+
+| Check | Dark | Phone |
+| --- | --- | --- |
+| `tests/browser/closedVerdictChip.mjs`, which CI runs, extended | Red on main, green with the patch | Red on main at 390 and 360, light and dark; green with the patch |
+| New platform test | 1 pass | 5 pass |
+| Planted faults | 3 of 3 red | 7 of 7 red |
+| Ledger against main | Exit 0 | Exit 0 |
+| First load by content | 0 bytes; no file changed | The same |
+
+**Where they meet other patches** (looked up in every lane's patch files and pull requests #923 and #925):
+
+- **No product line of either is in another patch.** The dark patch is one line, `QuestionEngine.jsx:4074`; the nearest are 4091 and 4095, both in other lanes' work. The phone patch is in `src/platform/mobile/mobileFocusViewport.js`, which nobody else changes. `COMBINED-NINETEEN` changes `attemptResultsReveal.js`; I left that file alone.
+- **Tried in both orders** with `COMBINED-NINETEEN`, student screens' `ROW-23-ONE-CONTINUE` and `FOCUS-ON-ONE-BOX`, `NO-STAMP-OVER-ANSWER`, `TEST-TOOL-DIRECTIONS-NAMED`, `A11Y-I-ANSWER-BOX` and #923. The phone patch goes on clean every time. The dark patch's only clash is the ledger record `docs/plans/switch-ledger/src/QuestionEngine.jsx.json`, which must be re-made by whichever lands second.
+- **On #925's branch** the product and tests of both go on.
+- **After the eight landing files and my two phone patches,** both go on with `git am` (tree `92c26a764dd6e0e89e548171ab7a4bb3321123c3`). They go on in either order with each other.
+- **Not tried:** accessibility groups 2 and 3 and `COMBINED-FOURTEEN` and `-FIFTEEN`, which do not go on this main by themselves.
+
 ## The same fault on other screens: who holds the file
 
 Looked up on 23 December in every lane's patch files and status pages and in the open pull requests. **None is free, so none is cut here.** The same method would cure each.
@@ -126,7 +157,7 @@ Walked on main `2e9ff54b9`, today's student view, at 360, 390 and 768, at 390 in
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
 | **1.** A question, wrong on the last try, in dark mode | "Incorrect — review below" is pale pink on pale pink and cannot be read (contrast 1.4). Its background is a fixed light colour. "Almost" is built the same way (read in the code) | yes | student, visitor | `src/QuestionEngine.jsx:4073` (file held by pull requests #923 and #925 and the accessibility lane; none of the patch files I searched changes this line) | a choice question with one try |
-| **2.** The same, on a phone, light or dark | The page moves down to the solution, so "Incorrect" is behind the bars at 390 and above the screen at 360. The first thing seen is "This question is closed" | yes | student, visitor | the same | the same |
+| **2.** The same, on a phone, light or dark | The page moves down to the solution, so "Incorrect" is out of sight above the work at 390 and 360 (and at 768 upright: seen later). The first thing seen is "This question is closed" | yes | student, visitor | the same | the same |
 | **3.** Sign-in, "First time here?", PINs that differ or a wrong class code, at 360 or with text at 200% | The message is above the screen, so pressing "Set my PIN and sign in" seems to do nothing. At 200% every message I tried is out of sight. The same fault as P50 on a short laptop | yes | student, teacher | `src/LoginScreen.jsx`; pull request #928 scrolls to the error (read, not run). It does not do so for the notices, such as "First time here? Enter your class code" | the made-up class |
 | **4.** Sign-in, teacher, "Reset password" with a long email, text at 200% on a phone | The sentence repeats the email, which does not wrap. The whole form is pushed off the right edge and cut | no | teacher | `src/LoginScreen.css:475` (pull request #928 changes the page, not this rule that I saw) | an invented address of 26 letters |
 | **5.** Administration, Classes & rosters, a class's list, text at 200% on a phone | The card is wider than the screen: teacher's name, "Move to" and "Remove from class" are cut at the right, and the page does not scroll sideways | no | administrator | `src/components/admin/ClassesAdmin.jsx` (held by polish fixes, polish top twenty, first release readiness and district roles) | a class of 6 |
