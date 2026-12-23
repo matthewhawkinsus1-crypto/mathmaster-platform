@@ -1,9 +1,9 @@
 diff --git a/docs/plans/switch-ledger/notes/grades-caught-up.md b/docs/plans/switch-ledger/notes/grades-caught-up.md
 new file mode 100644
-index 000000000..03fef49f0
+index 000000000..8501672af
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/grades-caught-up.md
-@@ -0,0 +1,17 @@
+@@ -0,0 +1,19 @@
 +# Grades says "all caught up" only when no work is open (review of a new teacher's second hour)
 +
 +**All hunks box a. HELD: the sentence needs the owner's yes.** No switch.
@@ -18,35 +18,45 @@ index 000000000..03fef49f0
 +
 +**A browser check changed: a wrong expectation put right, not a check loosened.** `tests/browser/studentGradesRaise.mjs` hands the screen an empty list for a sample student whose lessons are open and unfinished, and expected "all caught up": the very fault. It now expects "nothing to make up right now" and fails if "all caught up" is there too, so it asks for more than before. "All caught up" for a student with no open work is held by `gradesCaughtUp.test.mjs`.
 +
++**A second test names the new property.** `studentGradeCenterActions.test.mjs` pins the exact line that draws the list. The line now carries `openWork`, and the test pins it with that, as strictly as before.
++
 +**First load, by content**, on `e9327740ce0d`: 0 bytes on all three.
 +
 +**Test.** `tests/platform/gradesCaughtUp.test.mjs`. Eight mutations red.
 diff --git a/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
 new file mode 100644
-index 000000000..c8cdc6c2b
+index 000000000..034141eab
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
-@@ -0,0 +1,5 @@
+@@ -0,0 +1,6 @@
 +[
++{"key":"741368b8c486d8f3","at":"+207,6","box":"a","what":"NEEDS THE OWNER'S YES to the words, not yet given: on Grades, with work still open, \"Nothing to make up right now. You still have open work in Assignments.\" in place of \"You're all caught up — nothing to make up right now.\", which stays for a student with no open work. Test: gradesCaughtUp.test.mjs"},
 +{"key":"a7e7e6777bd26107","at":"+662,5","box":"a","what":"NEEDS THE OWNER'S YES to the words, not yet given: on Grades, with work still open, \"Nothing to make up right now. You still have open work in Assignments.\" in place of \"You're all caught up — nothing to make up right now.\", which stays for a student with no open work. Test: gradesCaughtUp.test.mjs"},
 +{"key":"c991b083679260d9","at":"+236","box":"a","what":"NEEDS THE OWNER'S YES to the words, not yet given: on Grades, with work still open, \"Nothing to make up right now. You still have open work in Assignments.\" in place of \"You're all caught up — nothing to make up right now.\", which stays for a student with no open work. Test: gradesCaughtUp.test.mjs"},
-+{"key":"e83a14081984d2b3","at":"+215,7","box":"a","what":"NEEDS THE OWNER'S YES to the words, not yet given: on Grades, with work still open, \"Nothing to make up right now. You still have open work in Assignments.\" in place of \"You're all caught up — nothing to make up right now.\", which stays for a student with no open work. Test: gradesCaughtUp.test.mjs"}
++{"key":"dc8749a5de87e288","at":"+221","box":"a","what":"NEEDS THE OWNER'S YES to the words, not yet given: on Grades, with work still open, \"Nothing to make up right now. You still have open work in Assignments.\" in place of \"You're all caught up — nothing to make up right now.\", which stays for a student with no open work. Test: gradesCaughtUp.test.mjs"}
 +]
 diff --git a/src/components/student/StudentGradeCenter.jsx b/src/components/student/StudentGradeCenter.jsx
-index 994c99256..93b813e0b 100644
+index 994c99256..5d471863a 100644
 --- a/src/components/student/StudentGradeCenter.jsx
 +++ b/src/components/student/StudentGradeCenter.jsx
-@@ -212,7 +212,13 @@ function GradeMath({ summary }) {
-  * the way back to App, which opens the screen that enforces the rule.
-  * Not wired (undefined) renders nothing; an empty list says so kindly.
-  */
--function WaysToRaise({ ways, onWayAction }) {
+@@ -204,6 +204,12 @@ function GradeMath({ summary }) {
+   );
+ }
+ 
 +// Work this student can do now, by the rule Home uses. "Graded" work with
 +// tries left counts: Home says Continue on it.
 +const hasOpenWork = (entry, today) => (today && !today.testCycle
 +  ? !entry.closedByTeacher && !entry.teacherGrade && today.actionable === true && today.finished !== true && today.excused !== true
 +  : Boolean(entry.actions?.start));
 +
+ /*
+  * "WAYS TO RAISE YOUR GRADE."
+  *
+@@ -212,7 +218,7 @@ function GradeMath({ summary }) {
+  * the way back to App, which opens the screen that enforces the rule.
+  * Not wired (undefined) renders nothing; an empty list says so kindly.
+  */
+-function WaysToRaise({ ways, onWayAction }) {
 +function WaysToRaise({ ways, openWork, onWayAction }) {
    if (!Array.isArray(ways)) return null;
    return (
@@ -142,3 +152,16 @@ index 000000000..299183ff4
 +    await server.close();
 +  }
 +});
+diff --git a/tests/platform/studentGradeCenterActions.test.mjs b/tests/platform/studentGradeCenterActions.test.mjs
+index 895113501..e125b9ac5 100644
+--- a/tests/platform/studentGradeCenterActions.test.mjs
++++ b/tests/platform/studentGradeCenterActions.test.mjs
+@@ -244,7 +244,7 @@ test('Ways to raise your grade renders the list prop and hands the chosen way ba
+   assert.match(code, /ways\.map\(\(way\) =>[\s\S]*?onClick=\{\(\) => onWayAction\?\.\(way\)\}/);
+   assert.match(code, /minHeight: MIN_TOUCH_TARGET_PX/);
+   assert.match(code, /ways\.length === 0 \?/);
+-  assert.match(screen, /<WaysToRaise ways=\{waysToRaise\} onWayAction=\{onWayAction\} \/>/);
++  assert.match(screen, /<WaysToRaise\s+ways=\{waysToRaise\}\s+openWork=\{gradeCenter\?\.entries\?\.some\(\(entry\) => hasOpenWork\(entry, todayByAssignment\?\.\[entry\.assignmentId\]\)\)\}\s+onWayAction=\{onWayAction\}\s+\/>/);
+ });
+ 
+ test('the grade math is an expandable button under the summary, reading describeGradeMath', () => {
