@@ -4,11 +4,15 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
-| ASVAB-FIVE-ON-MAIN `4bef3a5c0e7a…` | **CONFIRMED**; the owner's yes as for the five |
+| WEEKLY-PATH-SETTINGS-STAY-WITH-THEIR-CLASS `55ed974b8c05…` | **TAKE**, once CI's checks on the new main are in |
+| WEEKLY-PATH-TEACHER-SEES-THE-GIVEN-WEEK `05bde29887c0…`; on it TEACHER-IS-NOT-GREETED-AS-THE-STUDENT `127cb922e6fe…`; PLANNED-IS-NOT-THE-GIVEN-WEEK `4521595a27e2…` | **TAKE**, each, once the owner says yes and CI's checks on the new main are in |
+| LETTER-ALONE-FINISHES, re-cut `cebaa97c8c26…`, and the words after it `8ca1e400c053…` | **TAKE**, once the owner says yes to the wider rule and CI's checks on the new main are in |
+| ASVAB-FIVE-ON-MAIN, re-cut `3bcfc241797f…` | **CONFIRMED**; the owner's yes as for the five |
+| Look-back, part 2 | **Two more weaker checks**, in WORKSHEET-2's first cut and REVIEW-ASKS-FIRST. The second is now TAKE WITH CHANGES |
 | Look-back at edited checks, part 1 | **Two weaker checks found**, in ANSWER-BOX-EMPTY-UNDER-EXAMPLE and COMBINED-NINETEEN. Those two are now TAKE WITH CHANGES |
 | COMBINED-NINETEEN, re-cut `a5dd4c57e5d8…`, and ONE-SUBMIT-IN-WORK-VIEW, re-cut `e16dd83925d3…` | **TAKE WITH CHANGES** (one, tried: the mark moves along its line in two files, or two `tests/tools` tests go red in CI), once the owner says yes |
 | STAAR-TASK-CARD-PINNED, re-cut `3cbf63317788…`, and POINT-CARD-SAYS-X-ONCE, re-cut `2ae343eab437…` | **CONFIRMED: TAKE**, each, once the owner says yes |
-| LETTER-ALONE-FINISHES `c78b921aa4dd…` (and the words after it `8ca1e400c053…`) | **NOT YET.** Three `tests/tools` tests go red in CI. My earlier TAKE missed them |
+| LETTER-ALONE-FINISHES `c78b921aa4dd…` (and the words after it `8ca1e400c053…`) | NOT YET (three `tests/tools` tests red); replaced by the re-cut |
 | COMBINED-NINETEEN, first cut `39db6ce5765e…`, and ONE-SUBMIT-IN-WORK-VIEW, first cut `40f4b45a279f…` | TAKE WITH CHANGES (one); replaced by the re-cuts |
 | ANSWER-BOX-EMPTY-UNDER-EXAMPLE `405cbffd3c91…` | **TAKE WITH CHANGES** (one check made as strict as main's, tried), once the owner says yes. Was TAKE |
 | CORRECT-KEEPS-THE-WORK `2b894445c360…`, STAAR-TASK-CARD-PINNED `51d82a0b9d87…`, MAPPING-CIRCLES-IN-THE-OVAL `c30bea02705f…`, REGRESSION-TABLE-DRAWN `5a57a842ab4b…`, CALCULATOR-POINT-HINT `89da455a3fc4…`, POINT-CARD-SAYS-X-ONCE `292995bed9ba…`, LOADING-THE-TOOL `62c422071892…`, BUILDER-OPENS-EMPTY `70435f03cc42…`, MATH-SAMPLE-PALE-IN-DARK `446db9f26801…` | **TAKE**, each, once the owner says yes |
@@ -48,7 +52,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 | Design page: the parent login, corrected (`390fbba45cc5`) | **CONFIRMED but for two sentences** |
 | The same page, first read (`ebf63a25ce1e`) | Corrections; all made but for the two above |
 | PACING-PLAIN-WORDS, re-cut `dcaa79376df0…` | **TAKE, words to the owner** |
-| REVIEW-ASKS-FIRST, re-cut `1aeaba4d5d9b…` | **CONFIRMED: TAKE**, once the owner says yes to the layout |
+| REVIEW-ASKS-FIRST, re-cut `1aeaba4d5d9b…` | **TAKE WITH CHANGES** (one check made as strict as main's, tried), once the owner says yes to the layout; and it no longer applies on `c9734b4b6bbe`. Was CONFIRMED |
 | OLDER-LESSON-WORDS, re-cut `e3ec1512ebf3…` | **CONFIRMED: TAKE, words to the owner** |
 | REVIEW-TITLE-ONCE `3876bcf5b039…` | **TAKE**, once the owner says yes to the look |
 | SOLVER-SUPPORT 5B, second re-cut `8a678eb6305f…` on `870b3d78` | **CONFIRMED**: the TAKE stands |
@@ -76,6 +80,90 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## Edited checks, the look-back, part 2, and a correction to part 1
+
+**WORKSHEET-2, first cut `13b236a05448…`: weaker, and part 1 said it was not.** Its audit found this and I did not. Three of main's tests were pointed at a plain function beside the export the app calls. I had broken the plain function. Broken in the export instead (the student's name dropped and the first question lost), all 19 tests pass on the first cut, and `answerKeyAnswersEveryQuestion` passes too. On the re-cut, `3acdf64ebbfb…`, 4 go red. Outside `tests/` the two cuts are the same. The first cut is withdrawn by its lane.
+
+**REVIEW-ASKS-FIRST `1aeaba4d5d9b…`: weaker.** `accessibilityNamedControls.test.mjs` used to read the level of the heading inside `RepresentationAudit.jsx`. The new expectation reads only the level that panel is given. With the panel ignoring it, the edited check passes; the same kind of fault on main is red. The patch's own new test does catch it, so it would not have got through. *Change*, just before the comment "A part of a step, drawn by a component of its own":
+
+`assert.deepEqual([...read('src/components/teacher/RepresentationAudit.jsx').matchAll(/<h[1-6]\b[^>]*>/g)].map(([tag]) => /aria-level=\{headingLevel\}/.test(tag)), [true], 'RepresentationAudit draws its heading at that level');`
+
+Tried on its own base: 27 pass; with the fault, red.
+
+**As strict as before**
+
+| Patch | Edited check | Main's copy on the patched app | Broken alone |
+| --- | --- | --- | --- |
+| LOADING-THE-TOOL `62c422071892…` | `draftEditTime`, `draftPersistence`, `warmupReopenDraft`, `workViewMatrix`, `everyQuestionRenders`, `warmupReopenJourneys` | not run | a tool that never loads: exit 1 each. As delivered: four exit 0; `draftPersistence` red on one timing limit, with other work on the machine; `workViewMatrix` did not finish in 200 seconds |
+| | `familyPinContainment` | not run | passes with that fault, because its wait forgives a timeout. So does main's |
+| | `workViewOpenerCover` | | a comment only |
+| OLDER-LESSON-WORDS `e3ec1512ebf3…` | `repairCenterLegacyAssignment`, `storedAssignmentV5` | 1 red each | sentence changed: red each |
+| REVIEW-FIRST-BOX-WORDS `c8b54a4b7a7f…` | `districtDOL2Import` | passes: it asks that old words are absent | the new sentence gone: red. Stricter than main's |
+| | `threePlaneWorkspacePreflight` | | a message only |
+
+ASSIGNMENT-MENU-EDIT-QUESTIONS edits a comment and adds a test. ASSIGNMENT-MENU-FITS and GRAB-THE-GRAPH 02 only add lines. PACING-PLAIN-WORDS, REVIEW-FIRST-BOX-QUIET and SOLVED-BOARD-WORDS edit none. REVIEW-TITLE-ONCE changes one line of a test helper that copies the app's own call; I read it and did not break it. The solver-support cuts are listed in their lane's `EDITED-CHECKS.md`, and audit three has them now; I did not break those again.
+
+## CI's tool tests and plain checks, on what I had marked not run
+
+All 17 steps of `full-platform-suite.yml` from the tool tests to `audit:answer-acceptance`. "All 0" means every one exits 0.
+
+| Tree | Result |
+| --- | --- |
+| Main `2e9ff54b9927` | all 0 |
+| Solver support to 5C `09041faadbee`, to 5D `694539840d70`, to 5E `16c13a5f0874` | all 0, each |
+| Worksheets 1 and 2.R2 `4952ced42d87`; 1, 2.R2, 2B and 3 `7d77245adf71`, and the same four on `2e9ff54b9927` | all 0, each |
+| WHOLE-BANK-CHECKER, TEST-SCRATCHPAD, CCMR, RECEIVED-COUNTS, CASE-REVIEW, Q253, ASVAB-FIVE-ON-MAIN, HONORS-MIX and both QUESTION-BENCH, together | all 0 |
+| ASVAB-FIVE-OVER-CONTENT-FIXES on the content-fixes stack | **tool tests: 1 red**, "the gym question (DOL1 Classwork)"; the other 16 are 0 |
+| The same content-fixes stack without it | the same 1 red, so it is not the ASVAB patch's |
+
+## Which patches still apply on the new main, `c9734b4b6bbe`
+
+Unchanged and clean, each alone: WHOLE-BANK-CHECKER (`ba4a9c4bf46c`), TEST-SCRATCHPAD (`adb35b929da9`), CCMR (`a60b68c4840c`), RECEIVED-COUNTS (`55b1259f6054`), CASE-REVIEW (`414554efdf19`), Q253 (`124eaad0f8c4`), HONORS-MIX (`16d72399602e`), QUESTION-BENCH-READS-SECTIONS (`0cbb3a9b276c`), COMBINED-SEVEN (`afc3cd15209d`), CORRECT-KEEPS-THE-WORK (`b0c8fc0ebe74`), MAPPING-CIRCLES (`ced8bb6fc86e`), REGRESSION-TABLE (`57a7420246e9`), CALCULATOR-POINT-HINT (`66849bb9696e`), BUILDER-OPENS-EMPTY (`b3c2a38912a4`), MATH-SAMPLE (`ccac43db817d`), STAAR-TASK-CARD (`c16f9d8d44c8`), POINT-CARD (`d8be9eb9f04d`), OLDER-LESSON-WORDS (`4c18fb6aa5ff`), ASSIGNMENT-MENU-EDIT-QUESTIONS (`ba840b0ee698`), PACING (`791e00ec2f2c`), REVIEW-FIRST-BOX-QUIET (`e0c83d96d5ec`), REVIEW-FIRST-BOX-WORDS (`749f8db14451`).
+
+**Do not apply alone:** LOADING-THE-TOOL, ASSIGNMENT-MENU-FITS, REVIEW-ASKS-FIRST, REVIEW-TITLE-ONCE, GRAB-THE-GRAPH 02 (it goes on 01), and QUESTION-BENCH-SUBMIT-COUNTS (I did not try it on its partner there). Applying clean is all this says; the checks on that main are running for some of them.
+
+## WEEKLY-PATH-SETTINGS-STAY-WITH-THEIR-CLASS: TAKE, once CI's checks on the new main are in
+
+**Covers:** `claude/lane-goal-setting-build` at `329e480f7`, sha256 `55ed974b8c059a3fa352bf6c641df66bb40f4268be7cc91c27c5463aa8d81537`. My tree on main `c9734b4b6bbe` is the lane's: `811fbae5e0046aaf2b882bf5d3b979c7f43c0af1`.
+
+**The fault is real and I made it happen,** in the made-up school at 1366 by 768: teacher, Weekly Path, Period 3, turn on Intervention mode; change the class to Period 1; press 5 sessions. On main, Period 1 shows Intervention mode on before anything is pressed, and is saved with it. With the patch it shows off, and only the sessions change. No call left the machine.
+
+**The cure is right:** the last edit remembers its class. My four faults are all red (no class check, edit never shown, saved under the wrong class, second edit drops the first). Ledger 0. First load 0 bytes. It edits no existing check.
+
+It is a fix with no new words and no switch. One thing for the owner to know: classes already overwritten are not put right, and nothing records which they are.
+
+## The given week, and two wording patches: TAKE, each, once the owner says yes and CI's checks are in
+
+**Covers:** the same branch, on main `c9734b4b6bbe`. WEEKLY-PATH-TEACHER-SEES-THE-GIVEN-WEEK, sha256 `05bde29887c0fcd6c7631c3dc354b0275f47b48a0ee264c1cc9a34416a10396d`, my tree `c3c59f5251cacb04a83f6f938818332aa2b4bf05`, the lane's. On it, TEACHER-IS-NOT-GREETED-AS-THE-STUDENT, sha256 `127cb922e6fed0f5daaaaccd7a8f4a393e01a3d724829dac59f94ce8394e43ff`, tree `167f118e6069`. Alone, PLANNED-IS-NOT-THE-GIVEN-WEEK, sha256 `4521595a27e2363112a884093410a6397f26d2465df29c0790e769a6afbbee3b`, tree `361402747b80`.
+
+- **What it cures.** Students, a student, My Math Path. With two of three given sessions done, a teacher's tab that ignores the given week says "0 of 4 sessions complete, grade 0"; with the patch it says "2 of 3" and 67.33, the same as the student's own page. When the server refuses it says nothing. Seen at both sizes in the real app on made-up records.
+- **The student's own screen does not change.** The teacher's answer is not asked for there, and two of my faults that let it in are red.
+- **A student moved in mid-week** keeps the week they were given: the server finds it by student and week, not by class. Read in the code, not tried.
+- **Seven faults of mine:** six red. The seventh, letting a late answer in after the screen is closed, no test sees; it shows nothing to anyone.
+- **Edited checks.** `weeklyPathSwapWiring`: main's copy is red at that one line; the new one is stricter, and three faults turn it red. `accessibilityTeacherStudentDetailTabs`: lines added only; main's copy exits 0 on the patched app; the new lines go red with the given week ignored. `fakeFunctions.js` and `inertFirebase.mjs` answer from made-up records, and as before with none.
+- **One gap, not a condition.** A student the server does not count in that class (no class, or a disabled account) still reads "0 of 4", as on main, because no answer is taken as none done. The patch's own rule, say nothing when the count is not known, would fit there too.
+- Ledger 0 for each; first load 0 bytes. Not read: the two forms cut for the preview branch.
+
+**The owner's questions.**
+1. On a student's My Math Path, may a teacher see the count and grade of the week the student was really given, and no weekly box while the server has not answered?
+2. For a teacher, may the heading say "Dunn, Harper" and "Algebra II skills, and what to work on next." in place of "Welcome back, Dunn, Harper!" and "Your Algebra II skills, and what to work on next."?
+3. On the Learning Profile, may "This week" become "Planned from today's evidence", with "What MathMaster would choose now. The sessions this student was given this week can be different."?
+
+## LETTER-ALONE-FINISHES, the re-cut: TAKE, once the owner says yes to the wider rule and CI's checks are in
+
+**Covers:** `claude/lane-solver-anywhere-design`, sha256 `cebaa97c8c26d8fae8ceeb70c36361fbf5417674e988500d6e74a323a6559e06`. On `2e9ff54b9927` my tree is the lane's, `da5e95a58720`, and with the words patch `8ca1e400c053…` `679f8d342219`. On the new main: `7a25df510165` and `c2666f4d5aca`.
+
+- **The rule's code is unchanged;** the difference is the notes and tests.
+- **The three expectations.** Main's copies on the patched app: exactly those three red. The new ones pass, 54 of 54, and say why. Broken alone, with the rule undone, the same three go red; with the "not alone" reason misnamed, one does. The lines that guard old saved answers are unchanged and run again.
+- **New, and the owner should hear it: the board can write the 1 itself.** ½x = 5, times 2, leaves (1)(x) = 10. That is finished today; with the patch the student needs one more Simplify, though they did not write the 1. The board says so and accepts it. The lane found this and wrote it down.
+- Not looked at: whether anything marks saved finished work again with the new rule. Old answers saved as a line of text are held by the tests above.
+
+**The owner's question.** May an equation count as solved only when the letter stands alone as written? That covers formulas too, and it asks for one more Simplify where the board itself leaves (1)(x). Land it when no class is working.
+
+## ASVAB-FIVE-ON-MAIN, the re-cut: CONFIRMED
+
+**Covers:** sha256 `3bcfc241797f29cbc499351d6de7bd21ec7f2eb3385157fa311fc3ef643669e9`, on `2e9ff54b9927`; my tree is the lane's, `5c26f28ca42c`. On the new main it applies clean, `6d4c3bbda774`, ledger 0. The difference from `4bef3a5c0e7a…` is one line in each of five notes, saying My Math Path keeps the old ASVAB questions until a root administrator presses "Refresh ASVAB release". Nothing else moved.
 
 ## Edited checks, the look-back, part 1
 
@@ -112,7 +200,7 @@ No product fault was found behind either. `answerExampleHeard.test.mjs` and `emp
 | | `phoneOpenerLane` (a reason's words only) | passes | nothing to break |
 | WHOLE-BANK-CHECKER `236c7528e8dd…` | `operatorToolsOneOpener`, a list of named tools from 15 to 20 | 1 red | an unlisted tool: red; a listed tool that is not there: red |
 | CCMR re-cut `73f6db796908…` | `ccmrReadiness`, the sentence | 1 red | sentence turned round: red |
-| WORKSHEET-2 `13b236a05448…` | `currentContentExport`, `reducedWorkloadTeacherSurfaces`, `teacherAssignmentWorksheetExport`: the function's name only | 2, 1 and 3 red | a section lost: 2, 1 and 3 red |
+| WORKSHEET-2 `13b236a05448…` | **I was wrong here: weaker. See part 2.** `currentContentExport`, `reducedWorkloadTeacherSurfaces`, `teacherAssignmentWorksheetExport` | 2, 1 and 3 red | I broke the wrong function |
 | | `questionEditorPreflightFindings` | 2 red | a third starter: red; the worker answers nothing: red |
 
 `attemptResultsInWorkArea`, `enterContract` and `submitAndFinish`, and WORKSHEET-3's `worksheetPrintsNoAnswer`, only gain checks: their earlier copies pass. RECEIVED-COUNTS, CASE-REVIEW, WEEKLY-PATH-PRACTICE-EXISTS, WORKSHEET-1, QUESTION-BENCH, HONORS-MIX and ASVAB edit no existing check. TEST-SCRATCHPAD adds a scenario to a test page and changes none.
