@@ -564,6 +564,17 @@ Point 2 finds nothing here: every patch applies on `7ce89961f` and none shares a
 
 The runner here was paused when this came. It was stopped and the list of 37 started afresh at 19:47. Many of the 37 build their lesson with `preflightV5Review.js`; #901 does not change that source file, and they do not open the Pre-Flight window, so they stand on `7ce89961f`. First-load figures in this lane's papers name the main they were measured on.
 
+**23 December, 19:58 UTC, the lanes lead, in full:**
+
+> From the lanes lead, 19:58 UTC 23 Dec. The assignments lane was asked at 19:55, but NOT simply for a new cut: the integrator's open pull request #962 (head d4cfb8e93233, "exit ticket timing never set") changes the same files as EXIT-TICKET-TIMING-ENDS (exitTicketTimingSetting.js, workspaceAssignmentActions.js, TeacherWorkspace.jsx, QuestionEngine.jsx, SectionRecoveryRunner.jsx). The lane compares the two first. If #962 carries the fix, your patch 5 and the join are re-laid on #962's result, not on bd7687ec. So: keep your scratch join as scratch; run the 37 jobs on 7ce89961f5ce that do not need the exit-ticket patch; hold the jobs that do until I tell you which base. In a pause, fetch #962's head read-only and tell me whether your patch 5 and the join apply on main 5083a3cd6aac with #962's changes laid on, and what clashes.
+
+**Tried in scratch only, on main `5083a3cd6` with #962 (`d4cfb8e93`) laid on:**
+
+- #962 itself clashes with that main in two ledger records, `TeacherWorkspace.jsx` and `workspaceAssignmentActions.js`, no code. Joined by key: tree `1994bcfb758d9a3f6b6e3b13222a37759671bbaa`, ledger 0.
+- 1 to 9D, 5 and the join apply on it unchanged, ledger 0.
+- **#962 does not carry the fix.** Without EXIT-TICKET-TIMING-ENDS, patch 5's test is red: the teacher leaves the Exit Ticket question out, and Gate Rider is timed in its place. #962 is about a lesson whose timing was never set; in this test it was set on.
+- EXIT-TICKET-TIMING-ENDS goes on over #962: its code as it is, one ledger record joined. With it, 5 and the join (tree `2d369343aa2cd80564646f32771635e46e91507e`), ledger 0, and both patches' own tests, patch 5's, this tool's platform tests and the ledger test pass, 90 of 90.
+
 **Main `2e9ff54b9`: 50 of 65 jobs done, then stopped, because main moved.** The list is every CI check whose own page or driver imports or names a file the patches change. The first 23 jobs ran on plain main and on that main with patches 1 to 8, EXIT-TICKET-TIMING-ENDS and 5. The others ran with 9A to 9D as well; for their main side this page cites CI's own run on that commit, 51261092933, which passed. No check but `gateRider.mjs` opens a file 9A to 9D change.
 
 **Red: two, and both are red on main in a container like this one** (the shared rig's `KNOWN-LOCAL-RESULTS.md`). `secureExamNavigation.mjs`: the browser will not resize its window; the same 2 of 564 fail on both sides, seen here. `forcedColorsSelfTest.mjs`: this Chromium recolours a planted formula.
