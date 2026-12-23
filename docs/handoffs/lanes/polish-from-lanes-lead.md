@@ -12,6 +12,122 @@ Made-up demo school and local builds only; no real name of a district, school or
 
 All 25 lanes with a pushed page now have the heading `## Polish notes` spelled exactly, and every row below is in the one shape: 232 rows from 24 lanes (together-tester two has the heading and no row yet), plus six sent by my first audit by message, whose verdict file is not pushed. **Most lanes rewrote their earlier notes into the shape, so this gather REPLACES the first gather's copy of the same lane** rather than adding to it: where a lane appears here, read it here and not below. Rows new since the first gather are not marked apart; each section carries the lane's commit. I have struck nothing and added no judgement.
 
+## Ninth gather, 05:19 UTC on 2026-12-23: 49 rows new since the eighth gather
+
+### lane-review-teacher-first-hour @ `f6b39846b` (3 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| P49. Grades, a student's name, then "Worth a conversation" in the side panel | "Nothing from Stone, Ben's attempts needs attention." The name is turned round in the middle of a sentence | no | teacher | `WorthAConversation.jsx:196` | "Stone, Ben" |
+| P48. Student's Home, side panel, "THIS WEEK" | "A.12A Review … after how your recent work on this went." beside "no evidence yet" | no | student | not looked up | Ben Stone |
+| P47. Setup, Class & Bell Schedule Settings, on a B Day | Opens on the A Day tab, so I saved my times on the wrong day | no | teacher | not looked up | made-up school |
+
+### lane-review-accessibility @ `d6a9a873e` (11 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| P46. New teacher view, Home, the class in session, "+ Points" beside a student | The window says "Award this student" and "Name unavailable · ID 910003", though the button pressed was "Give Class Points to Val Jensen" (F58). The teacher cannot check who gets the points. The classic Home says "Award Gray Ellis". | yes | teacher, visitor | src/components/teacher/next/NewTeacherHome.jsx:323 passes the student without `name`; StudentPageParts.jsx:44 is written the same way, not opened | made-up school of the test harness |
+| P47. TEKS & Mastery (new view: Grading, Mastery), view Item Analysis | A table of the program's own code words on every row: "freeResponse", "gradeLevel · B3", "guidedPractice". | yes | teacher, administrator, visitor | src/TexasStandardsDashboard.jsx:513, 516, 517 | made-up school of the test harness |
+| P48. TEKS & Mastery, the top of the screen | The four export buttons and the six view buttons are the browser's bare grey bevelled buttons, beside styled rounded ones. "Full JSON" is offered to a teacher. | yes | teacher, administrator, visitor | src/TexasStandardsDashboard.jsx:346-349, 363 | made-up school of the test harness |
+| P49. Library, a lesson's title ("Open Quadratics — Lesson 1 in Assignments") | It opens the Assignments list, not the lesson. For Quadratics the lesson is not in sight: it is inside a closed group, "Library copies" (F56). | yes | teacher, visitor | src/AssignmentLibraryBase.jsx:399-400 (it is given the folder, not the lesson) | made-up school of the test harness |
+| P50. Sign-in on a short laptop screen (1366 by 633), any failed try | The message is above the top of the window. The person presses Sign in and sees nothing change (F4, again on the real build). Draft #928 has a fix for it. | yes | student, teacher, visitor | src/LoginScreen.jsx:487 | made-up school of the test harness |
+| P51. Gradebook, the score table at 1366 wide | Headings run into each other, "ClassworkPracticeDOL"; the badge "0/6 answered" breaks onto two lines in its pill. | yes | teacher, visitor | src/app/teacher/gradebookTabView.jsx:213 | made-up school of the test harness |
+| P52. TEKS & Mastery, under the course buttons | "56 TEKS expectations loaded · current STAAR readiness/supporting metadata available"; for other courses "tracked without inventing Algebra I STAAR readiness/supporting labels". Notes to a developer. | yes | teacher, administrator, visitor | src/TexasStandardsDashboard.jsx:357-358 | made-up school of the test harness |
+| P53. TEKS & Mastery, TEKS Pathway | "TEKS loaded", "planned registry", "Auto-differentiation may change generator band…". The program talks about itself. | yes | teacher, administrator, visitor | src/TexasStandardsDashboard.jsx:561, 598 | made-up school of the test harness |
+| P54. Step-by-step algebra, "Start over" | The browser's own plain question box, not the product's. | no | student | src/StepByStepAlgebraCore.jsx:1592 | made-up school of the test harness |
+| P55. Library, the folder list | A folder with no folders inside has a tiny "·" button beside it that does nothing, and that is its whole name to a screen reader. | no | teacher | src/AssignmentLibraryBase.jsx:84 | made-up school of the test harness |
+| P56. Student Access, class join codes | Four buttons all named "Create code"; heard or listed, they do not say which class. | no | teacher | src/SignInAccess.jsx:375 | made-up school of the test harness |
+
+### lane-goal-setting-build @ `cd393c59d` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Teacher: a class, Weekly Path, "Who selects the standards", choose "You select every session" | Nothing on any screen lets the teacher pick the skills, and nothing says so. Each student whose week is not frozen yet then gets no sessions: "MathMaster could not build any weekly Path sessions for this week" is the server's answer | yes | teacher; student | `src/components/teacher/WeeklyPathControls.jsx:173`, `src/platform/path/weeklyPathGoal.js:301` (main `e9327740ce0d`). Raised: not this lane's file | made-up students run through the real planner and freeze; not clicked through in a browser |
+
+### lane-recovery-turn-in-build @ `5101173c0` (5 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Student, a Recovery just turned in, phone, 200% text | "Original", "Recovery" and "Final" run into each other above the scores: "OriginaRecoveryFinal" (`recovery-turn-in-build/pictures/held/finished-phone-large-text.jpg`) | no | student | `src/components/student/SectionRecoveryRunner.jsx`, the three columns on the finished page | test school, tests/browser/teacherWorkflow fixture, behind the proved block |
+| Grades, any class, Details for a student, the question cards | Our own code names in each card's title: "Question 28 · polynomialWorkshop · Grade ×1.75", "Question 29 · multiAnswer". At 200% text on a phone the long one runs out of its card (`recovery-turn-in-build/pictures/held/headings-last-laptop.jpg`, `headings-last-phone-large-text.jpg`) | yes | teacher, visitor | `src/app/teacher/gradebookTabView.jsx` | demo school: preview `19a69d6ac` with my six cuts, behind the proved block |
+| Same Details, the question cards | The note says "Exit ticket: ... The questions below show the original answers." It stands above Question 1, a Warm-Up question. The exit ticket is Questions 28 and 29, at the far end, and no card says which part of the lesson it belongs to. The missing labels are on main; the note is my cut 2. Now cut 5, held (`recovery-turn-in-build/visitor-walk/13-details-questions.jpg`) | yes | teacher, visitor | `src/app/teacher/gradebookTabView.jsx` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
+| As the student Quinn Adler: Grades, See results, Remainder & Factor Theorems | "Original 21%, Recovery 100%, Final 90%", with no word on why 100% became 90%. Now cut 6, held (`recovery-turn-in-build/visitor-walk/22-student-results.jpg`) | yes | student, visitor | `src/components/student/SectionRecoveryPanel.jsx:141` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
+| Same page, "Your answers and solutions" | "Your answers could not be loaded right now. Try again." Pressing Try again three times changes nothing. Checked: the demo only; the real server answers. Any closed lesson with Practice questions is affected (`recovery-turn-in-build/visitor-walk/22-student-results.jpg`) | yes | visitor | `scripts/lib/previewReviewMyWork.mjs`, preview branch: `createHash` is not there in a page | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
+
+### lane-build-gate-rider @ `477565ea3` (2 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Gate Rider with its switch on, a question closed after the last miss, 1366 by 768 (local test page) | The student's own answer is labelled "The track the student built", words meant for the teacher | yes | student, visitor | `functions/shared/serverGrading/tools/gateRider.mjs:49` in patch 2 (this lane's own; not changed, because patch 2 is audited) | made-up question |
+| Same page and moment | "There is no worked solution for this question yet. Your teacher can go over it with you.", when the author wrote no steps: this tool has none of its own | yes | student, visitor | `src/platform/supports/review/closedQuestionReview.js:223` | made-up question |
+
+### lane-polish-fixes-assignments-library @ `24e856e1e` (3 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Library, the folder list (All, Uncategorized, each folder), main `e9327740c`, 2026-12-23 | The chosen folder is told by colour and weight alone, as the filters were | no | teacher | `src/AssignmentLibraryBase.jsx:96` and the two buttons above the folders | made-up school |
+| A student in an exit ticket whose timing is off, at the usual close, main `44403d0d1`, 2026-12-23 | An answer only chosen is handed in, marked wrong and closed, and the exit ticket's grade is 0. No word why. [The note](polish-fixes-assignments-library/exit-ticket-closed-with-timing-off.md) | yes | student, teacher | `functions/shared/sectionDeadline.mjs:532`, the integrator's | made-up class and lesson |
+| Teacher review (View as Student, Teacher review), after Stage Pasted Repair | What it answers is small grey text at the foot of a long panel, far from the button | no | teacher | `src/components/teacher/TeacherQuestionReviewPanel.jsx` | made-up lesson |
+
+### lane-worksheet-whole @ `f5cde54a1` (8 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Teacher copy or answer key of a lesson on exponents | "n²/n¹⁰" prints with its exponent in pieces, n^1^0 | yes | teacher | `src/platform/resources/assignmentWorksheetPdf.js`, `appendRichText`; fixed by patch 7 | built-in lesson L3_Rational_Exponents |
+| The same | An answer written with a caret prints it: "= 1/n^8", "x^4" | yes | teacher | `src/platform/resources/assignmentWorksheetPdfModel.js`, answer lines; fixed by patch 9 | built-in lesson L3_Rational_Exponents |
+| The worksheet, a step-by-step inequality | The "Given" box says the same line twice, as "Equation" and as "Inequality" | yes | teacher, student, visitor | `src/platform/resources/assignmentWorksheetPdfModel.js`, `structuredGivenLinesFromResolvedQuestion`; fixed by patch 9 | built-in question m3l3-cw-14 |
+| Any worksheet PDF, "Given" box | An inequality is printed twice, once as "Equation" and once as "Inequality" (44 questions); 21 show `>=` or `<=` for ≥ or ≤ | yes | student, teacher | same file, `structuredGivenLinesFromResolvedQuestion`; the inequality printed twice is fixed by patch 9 | same |
+| Worksheet PDF, steep exponential graph | Axis numbers such as 42.333333 | yes | student, teacher | `src/platform/resources/assignmentWorksheetVisuals.js`, `ticks`; fixed by patch 5 | same |
+| Worksheet PDF, matrices | Each row of numbers sits in a full box, not between brackets | no | student, teacher | same file, `matrixNode`; fixed by patch 10 | same |
+| Answer Key and Teacher Copy, the table of a modeling question (Modeling and Solving Linear Inequalities, classwork 1, and its honors version; Function Attributes Day 2, classwork 7) | A decimal shows as a fraction: (10, 125/2) where a teacher would write $62.50, and (0.5, 9/10) | yes | teacher | `src/platform/resources/assignmentAnswerKeyLines.js`, `relationshipTable` (patch 2B, not on `main`); fixed by patch 9 | built-in lessons, made-up viewer |
+| Bringing in a lesson whose questions hold a picture (`image` or `imageUrl`), or a `scenario` on a question in parts | The lesson is accepted with no warning, and the picture or story is gone from the screen and the paper: "Use the picture. How tall is the tree?" and no picture | yes | teacher, student | the lesson reader, `src/platform/contract/authoringIntentV5Core.js` (outside this lane) | made-up lesson "Made-up lesson with pictures" |
+
+### lane-polish-top-twenty @ `7f8e0cf8d` (7 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| AD-8. Administration, Accounts & sign-in, a student with no PIN | "Reset PIN" is switched off but looks like a live button | no | administrator | `src/SignInAccess.jsx:509` | the in-memory test school |
+| AD-15. Administration, Accounts & sign-in, Paste a list, Preview, phone size (switched off on main) | Names and headings break inside words: "Av / ery" | yes | administrator | `src/components/admin/PastedRosterDialog.jsx` | the in-memory test school |
+| AD-16. The same, Preview with no class chosen | Every good row turns red and the button reads "Create 0 accounts…" | no | administrator | `src/components/admin/PastedRosterDialog.jsx` | the in-memory test school |
+| AD-17. The same, every step | The period is said twice | no | administrator | `src/components/admin/PastedRosterDialog.jsx` | the in-memory test school |
+| AD-18. Administration, Accounts & sign-in and AI health, phone size | Long paragraphs are centred | no | administrator | `src/SignInAccess.jsx, AssignmentAiHealth.jsx` | the in-memory test school |
+| AD-19. Administration, Accounts & sign-in, phone size | 28 students make a page 16,708 px long | yes | administrator | `src/SignInAccess.jsx` | the in-memory test school |
+| AD-20. Administration, Path content coverage, phone size | Code names break inside words | yes | administrator | `src/components/teacher/PathCoverageAudit.jsx` | the in-memory test school |
+
+### lane-safari-firefox-walk @ `162ee41b0` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Library, Assign to class, Save Dates, at 1024x768 | Two pop-up messages sit over the blue "Create & Assign" button on the last step. It cannot be seen or pressed until they go, about 9 seconds, or for as long as a mouse rests on them. Picture: `pictures/ipad-assign-button-covered.png` | yes | teacher | the message stack; `LessonPreflightModal.jsx` for the button | demo school, Two-Step Equations — Practice |
+
+### lane-secure-test-squeeze @ `ae57b8295` (2 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Ordinary assignment, upright tablet, 175% zoom or a phone held sideways, press References | The sheet lies over half the task, the table and the answer box | yes | student | `src/components/student/MathToolMobileLayout.css:53` clears the room; the cure is in `AssignmentReferenceSheet.jsx` (patch `ASSIGNMENT-SHEET-BESIDE-QUESTION`) | found by this lane's audit, made-up lesson |
+| Phone, ordinary assignment, press References | The sheet covers the whole question, so formulas and numbers are never seen together | no | student | `src/components/assessment/AssignmentReferenceSheet.jsx` | made-up lesson |
+
+### lane-polish-student-screens @ `2dd596ca9` (3 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Any equation question on a laptop | "y =" stands far to the left of its answer box, with a wide gap between | yes | student, visitor | `src/LiteralGrader.jsx:52` | demo school |
+| Any question that is not the section's last, after it closes | A big blue "Next Question" card, and "Next question →" in the bar just under it | yes | student | `src/QuestionEngine.jsx:3825`; read in the code | none |
+| My Math Path, a skill's name | "Recognising linear data": British spelling | no | student | `functions/shared/pathSkillLabels.mjs:90` | none; read in the code |
+
+### lane-ll-audit-browser-walk @ `886f24f2c` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Sign in on an iPad or Mac with Safari older than 16.4 (imitated in Chromium) | After signing in: "Something went wrong on this screen", and again after every reload | yes | student, teacher | the five first-load files named in the second verdict | emulator, made-up student and teacher |
+
+### lane-ll-audit-test-squeeze @ `aa294aad8` (2 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Secure Test, More or work bar, Scratchpad: draw, Save & Close, open again | The drawing is gone | yes | student | `src/QuestionEngine.jsx:2117` | made-up student and question |
+| Ordinary assignment, upright tablet or 175% zoom, press References | The sheet covers half of the task, the table and the answer box | yes | student | `src/App.css:1091` at 768 upright; at 781, `src/components/student/MathToolMobileLayout.css:53` (found by the lane) | made-up lesson with a table |
+
 ## Eighth gather, 04:30 UTC on 2026-12-23: 86 rows new since the seventh gather
 
 Includes the first rows from the six audits opened at 04:05 and the top-twenty lane's Administration walk.
