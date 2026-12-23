@@ -1,0 +1,105 @@
+diff --git a/docs/plans/switch-ledger/notes/teacher-is-not-greeted-as-the-student.md b/docs/plans/switch-ledger/notes/teacher-is-not-greeted-as-the-student.md
+new file mode 100644
+index 000000000..1f0567e9c
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teacher-is-not-greeted-as-the-student.md
+@@ -0,0 +1,7 @@
++# A teacher reading a student's My Math Path is not greeted in the student's words
++
++HELD for the owner's yes. Goes on top of the given-week patch, never without it.
++
++**Where.** Students, a student, My Math Path, the heading.
++
++**Old words:** "Welcome back, Dunn, Harper!" and "Your Algebra II skills, and what to work on next." **New words, for a teacher only:** "Dunn, Harper" and "Algebra II skills, and what to work on next." The student's own page is unchanged, and a test holds it. "Your weekly target" further down is left: the screen says it is the student's own view.
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+index b34500a2f..97b1d091a 100644
+--- a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+@@ -2,6 +2,6 @@
+ {"key":"26eab9ead194d53f","at":"+384,2","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+ {"key":"640dea30b7c8984b","at":"+417,10","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+ {"key":"6fbe81081b54cd05","at":"+488,3","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+-{"key":"7660f2e9ef93d5c0","at":"+912","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+-{"key":"a3a9a7e5a419bf6d","at":"+477,4","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."}
++{"key":"a3a9a7e5a419bf6d","at":"+477,4","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
++{"key":"c50707f01f029f59","at":"+912","box":"d","what":"A teacher reading a student's My Math Path sees the student's name and the course, not the student's own greeting; also the lines that patch shares with the given-week fix. The student's page is unchanged."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathDashboard.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathDashboard.jsx.json
+index 005049f42..79664f22e 100644
+--- a/docs/plans/switch-ledger/src/components/student/MyMathPathDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathDashboard.jsx.json
+@@ -1,4 +1,5 @@
+ [
+-{"key":"56c8eb79c7da8360","at":"+35,2","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+-{"key":"78d88c50dccd2992","at":"+84","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."}
++{"key":"78d88c50dccd2992","at":"+84","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
++{"key":"7a3a9ed85f97781f","at":"+76,2","box":"d","what":"A teacher reading a student's My Math Path sees the student's name and the course, not the student's own greeting; also the lines that patch shares with the given-week fix. The student's page is unchanged."},
++{"key":"d730ef503631526e","at":"+35,4","box":"d","what":"A teacher reading a student's My Math Path sees the student's name and the course, not the student's own greeting; also the lines that patch shares with the given-week fix. The student's page is unchanged."}
+ ]
+diff --git a/src/components/student/MyMathPathApp.jsx b/src/components/student/MyMathPathApp.jsx
+index 79c1e6c47..39b61b904 100644
+--- a/src/components/student/MyMathPathApp.jsx
++++ b/src/components/student/MyMathPathApp.jsx
+@@ -909,7 +909,7 @@ export const MyMathPathExperience = ({
+           />
+         </div>
+       )}
+-      {activeTab === 'dashboard' && <MyMathPathDashboard studentName={studentName || 'Student'} masteryProfilesByTEKS={masteryData.masteryProfilesByTEKS} retentionSchedulesByTEKS={masteryData.retentionSchedulesByTEKS} retentionReport={retentionReport} skillProgressByTEKS={skillProgressByTEKS} recommendedTeks={recommendedTeks} courseId={courseId} pathOptions={pathOptions} assessmentContext={assessmentContextWithCoverage} weeklyGoal={weeklyGoalWithChoices} weeklyCountUnknown={countUnknown} weeklyProgress={weeklyProgress} weeklyCompletions={weeklyCompletions} completedSlots={completedSlots} weeklyInProgress={weeklyInProgress} onPracticeAs={({ skillId, framework }) => { const code = teksCodeFromSkillId(skillId); if (code) startSession(code, { framework }); }} onStartSession={startSession} onStartWeeklySession={startWeeklySession} onOpenPath={() => setActiveTab('path')} />}
++      {activeTab === 'dashboard' && <MyMathPathDashboard studentName={studentName || 'Student'} masteryProfilesByTEKS={masteryData.masteryProfilesByTEKS} retentionSchedulesByTEKS={masteryData.retentionSchedulesByTEKS} retentionReport={retentionReport} skillProgressByTEKS={skillProgressByTEKS} recommendedTeks={recommendedTeks} courseId={courseId} pathOptions={pathOptions} assessmentContext={assessmentContextWithCoverage} weeklyGoal={weeklyGoalWithChoices} weeklyCountUnknown={countUnknown} teacherView={readOnly} weeklyProgress={weeklyProgress} weeklyCompletions={weeklyCompletions} completedSlots={completedSlots} weeklyInProgress={weeklyInProgress} onPracticeAs={({ skillId, framework }) => { const code = teksCodeFromSkillId(skillId); if (code) startSession(code, { framework }); }} onStartSession={startSession} onStartWeeklySession={startWeeklySession} onOpenPath={() => setActiveTab('path')} />}
+       {activeTab === 'progress' && (
+         <MyMathPathProgress
+           loadMasteryHistory={loadMasteryHistory}
+diff --git a/src/components/student/MyMathPathDashboard.jsx b/src/components/student/MyMathPathDashboard.jsx
+index 2ce6eb92b..f210ad112 100644
+--- a/src/components/student/MyMathPathDashboard.jsx
++++ b/src/components/student/MyMathPathDashboard.jsx
+@@ -34,6 +34,8 @@ export const MyMathPathDashboard = ({
+   weeklyProgress = null,
+   // A teacher's view before the server has answered, or when it cannot: no weekly box, rather than "0 of 4".
+   weeklyCountUnknown = false,
++  // A teacher is looking: the heading names the student instead of greeting them.
++  teacherView = false,
+   weeklyCompletions = null,
+   completedSlots = [],
+   weeklyInProgress = [],
+@@ -71,8 +73,8 @@ export const MyMathPathDashboard = ({
+   return (
+     <section style={{ maxWidth: '980px', margin: '0 auto', padding: '24px 18px 42px' }}>
+       <header style={{ marginBottom: '20px', textAlign: 'left' }}>
+-        <h1 style={{ margin: 0, fontSize: 'calc(28 * var(--mm-px))', lineHeight: 1.2, color: 'var(--mm-text-strong)' }}>Welcome back, {studentName}!</h1>
+-        <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)' }}>Your {courseLabel} skills, and what to work on next.</p>
++        <h1 style={{ margin: 0, fontSize: 'calc(28 * var(--mm-px))', lineHeight: 1.2, color: 'var(--mm-text-strong)' }}>{teacherView ? studentName : `Welcome back, ${studentName}!`}</h1>
++        <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)' }}>{teacherView ? courseLabel : `Your ${courseLabel}`} skills, and what to work on next.</p>
+       </header>
+ 
+       <RetentionQuickCheckBanner pendingProbes={report.pendingProbes} onLaunchQuickCheck={onStartSession} />
+diff --git a/tests/platform/teacherSeesTheGivenWeek.test.mjs b/tests/platform/teacherSeesTheGivenWeek.test.mjs
+index 7c5ce7741..810a41f13 100644
+--- a/tests/platform/teacherSeesTheGivenWeek.test.mjs
++++ b/tests/platform/teacherSeesTheGivenWeek.test.mjs
+@@ -48,6 +48,9 @@ const open = async (reply, { studentId = 'student-1', ...over } = {}) => {
+ };
+ /** Whether the overview, drawn with what it was handed, has the weekly box. */
+ const hasBox = (props) => Boolean(findElement(mount(Dashboard, props).output, (node) => node.type === Panel));
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++/** The overview's heading and the line under it. */
++const heading = (props) => words(findElement(mount(Dashboard, props).output, (node) => node.type === 'header'));
+ const answered = (over = {}) => async () => ({ byStudentId: { 'student-1': FINISHED }, goalsByStudentId: { 'student-1': GIVEN, 'student-2': { ...GIVEN, goalSessions: 6 } }, truncated: false, ...over });
+ 
+ test('the count is of the week the student was given', async () => {
+@@ -57,6 +60,7 @@ test('the count is of the week the student was given', async () => {
+   assert.deepEqual([now().weeklyProgress.completed, now().weeklyProgress.required], [2, 3]);
+   assert.deepEqual(now().completedSlots, [1, 2]);
+   assert.equal(hasBox(now()), true);
++  assert.equal(heading(now()), 'Sample StudentAlgebra I skills, and what to work on next.', 'the teacher is not greeted in the student\'s words');
+ });
+ 
+ test('a student with no week yet sees the planned one, and never a classmate\'s', async () => {
+@@ -91,6 +95,7 @@ test('nothing changes for the student: their own week shows while its sessions l
+     const { before: first, now } = await open(answered(), { readOnly: false, weeklyPathFacts });
+     for (const shown of [first, now()]) assert.equal(hasBox(shown), true);
+     for (const shown of [first, now()]) assert.deepEqual(shown.weeklyGoal.sessions.map((session) => session.weeklySlotKey), ['given:1', 'given:2', 'given:3']);
++    assert.equal(heading(now()), 'Welcome back, Sample Student!Your Algebra I skills, and what to work on next.');
+     assert.equal(now().weeklyProgress, null, 'the sessions have not answered');
+     assert.equal(asked.length, 0, 'and the teacher\'s question is not asked');
+   } finally { globalThis.window = here; }

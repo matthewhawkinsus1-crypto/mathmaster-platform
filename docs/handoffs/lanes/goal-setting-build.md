@@ -19,8 +19,8 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
 | Teacher: Students, a student, My Math Path | "0 of 4 sessions complete" and "Grade so far 0 / 100" for a student who has done sessions this week. Weekly Path shows the right count | yes | teacher, visitor | `src/components/student/MyMathPathApp.jsx:467` (main `2e9ff54b9927`). This lane's held patch `WEEKLY-PATH-TEACHER-SEES-THE-GIVEN-WEEK` | made-up school in the real app, in the browser |
-| Teacher: Students, a student, Learning Profile (and the student drawer), "This week" | It lists a newly planned week, not the one the student was given. No count is shown, so nothing contradicts it on the same screen. Read in the code, not seen | no | teacher | `src/components/teacher/StudentsRoster.jsx:296`, `src/app/teacher/useTeacherAnalytics.js:273`. Raised | none |
-| Teacher: Students, a student, My Math Path, the greeting | "Welcome back, Dunn, Harper!" and "Your weekly target": the student's own words, name turned round, on a teacher's screen | yes | teacher, visitor | `src/components/student/MyMathPathDashboard.jsx`. Raised | made-up school in the real app, in the browser |
+| Teacher: Students, a student, Learning Profile (and the student drawer), "This week" | It lists a newly planned week under "This week", not the one the student was given: a student given A.2A, A.3B and A.5A was shown A2.5A and A2.8A | yes | teacher, visitor | `src/components/teacher/StudentLearningProfileView.jsx:204`. This lane's held patch `PLANNED-IS-NOT-THE-GIVEN-WEEK` | made-up school in the real app, in the browser; the drawer seen for another student |
+| Teacher: Students, a student, My Math Path, the greeting | "Welcome back, Dunn, Harper!" and "Your weekly target": the student's own words, name turned round, on a teacher's screen | yes | teacher, visitor | `src/components/student/MyMathPathDashboard.jsx:72-73`. This lane's held patch `TEACHER-IS-NOT-GREETED-AS-THE-STUDENT` | made-up school in the real app, in the browser |
 | Teacher: Weekly Path, "Sessions per week", choose 5 or 6 for a regular class; then a student opens My Math Path and presses Start session 1 | The student reads "This skill could not start. This weekly commitment has not been assigned yet." and can start none of the week. The teacher sees 0% for everyone, and no reason | yes | teacher; student | `src/App.jsx:2282` (main `e9327740ce0d`). Raised to the integrator | made-up school on the emulators, in the browser |
 | Teacher: Weekly Path, change something for one class, then move to another class | The second class shows the FIRST class's settings, and the next click saves them all onto it: due day, readiness, intervention mode | yes | teacher | `src/components/teacher/WeeklyPathControls.jsx:79`. This lane's held patch `WEEKLY-PATH-SETTINGS-STAY-WITH-THEIR-CLASS` | made-up school on the emulators, in the browser |
 | Teacher: Weekly Path, "Who selects the standards", choose "You select every session" | No screen lets the teacher pick the skills, and nothing says so. MathMaster goes on choosing. (This row first said the class gets no sessions; that was wrong) | yes | teacher | `src/components/teacher/WeeklyPathControls.jsx:173`. This lane's held patch `WEEKLY-PATH-NO-EMPTY-CHOICE` | made-up school on the emulators, in the browser |
@@ -39,6 +39,27 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page, with "All classes" in the top bar. Needs goals on | The bar says all classes; the page shows the first one | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx`) | harness school |
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
+
+## 2026-12-23 10:38 UTC: two small wording patches beside the given-week fix, both HELD for the owner
+
+Neither is a delivery yet: suites, plain checks and browser jobs are queued on the joined tree.
+
+**1. `slice-patches/given-week/PLANNED-IS-NOT-THE-GIVEN-WEEK.patch`,** sha256 `4521595a27e2363112a884093410a6397f26d2465df29c0790e769a6afbbee3b`, tree `361402747b808ff0c88306fb7fe50aa3ea45b20a` on main `c9734b4b6bbe`.
+- **Seen on main, real app:** Students, a student, Learning Profile lists a newly planned week under "This week". A student given A.2A, A.3B and A.5A is shown A2.5A and A2.8A. The student drawer draws the same list.
+- **Does the given-week cure reach them? No.** Neither screen holds the given week. The server call that has it reads every Path session finished that week in all classes, too much for each student opened. The page does hold it for a class whose Weekly Path, Home or Grades was opened, but handing it on needs `src/App.jsx`, the integrator's.
+- **So the patch names the list for what it is.** Old: "This week". New: "Planned from today's evidence", then "What MathMaster would choose now. The sessions this student was given this week can be different."
+- 2 tests, 1 red on main; 3 mutants, all red; ledger exit 0.
+
+**2. `slice-patches/given-week/TEACHER-IS-NOT-GREETED-AS-THE-STUDENT.patch`,** sha256 `127cb922e6fed0f5daaaaccd7a8f4a393e01a3d724829dac59f94ce8394e43ff`, tree `167f118e6069ffc34f5505f2f2e470a072f926bd`. **It goes on top of the given-week patch, never without it.**
+- Old, on a teacher's screen: "Welcome back, Dunn, Harper!" and "Your Algebra II skills, and what to work on next." New, for a teacher only: "Dunn, Harper" and "Algebra II skills, and what to work on next." The student's page is unchanged, and a test holds it.
+- Left as it is: "Your weekly target" and "Your skills map" lower down. The screen says it is the student's own view.
+- Two assertions added to the given-week test; 6 mutants, all red; ledger exit 0.
+
+Pictures of both, before and after, laptop and phone: `slice-patches/given-week/pictures/` (`profile-`, `drawer-`, `greet-`).
+
+**All six held patches join on `c9734b4b6bbe`:** tree `8cefe98c456d3d9c6ebec2090a75599c7d4d31de`, ledger exit 0, 1,005 near tests pass. The queued suites and browser jobs run on this tree, not on `a11985c0…`.
+
+**Fault 4 on `2e9ff54b9927`, so far 20 of 22 browser jobs pass,** `browser-readability` among them on its rerun. The two forced-colours jobs are being run again. `forcedColorsSelfTest.mjs` is red here on one case, `math-fixed-colour` light: `KNOWN-LOCAL-RESULTS.md` has the same red on main alone in this kind of container.
 
 ## 2026-12-23 10:25 UTC: main moved to `c9734b4b6bbe`; all four held patches apply to it unchanged
 
