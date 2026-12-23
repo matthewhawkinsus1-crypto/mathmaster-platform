@@ -376,7 +376,7 @@ classic Home already shows them.
 
 It goes on after #901, the wording, #925, #926 and #958 (tree `ac983cf65b58`) and gives tree `8e0d266900a4`; on main
 `716113f5d045` with the same five (tree `19ab1854d9b6`) it gives `b05291caa8fa`. Patch
-sha256 `7451f549ce1f`: the third cut, after audit nine's two readings. Its browser journeys and full suite are still running.
-Measured on the first cut: the first load of sign-in, the student's Home and the teacher's Home does not grow (133.8,
-690.4 and 802.4 KB before and after); the new Home's own file, fetched only in the new view, grows by 0.5 KB before
+sha256 `7451f549ce1f`: the third cut, after audit nine's two readings. Its browser journeys pass (100 runs,
+laptop and phone, light and dark), and so does the full suite: 22,550 tests, 22,548 pass, 2 skipped, 0 fail. The first load of sign-in, the student's Home and the teacher's Home does not grow (133.8,
+690.4 and 802.4 KB before and after); the new Home's own file, fetched only in the new view, grows by 0.4 KB before
 compression.
