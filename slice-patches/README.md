@@ -58,13 +58,15 @@ Apply these in this order on `main` `5e709c6d2`. The trees from PR-2 on are the 
 | `PR-5-TEST-PREP.patch` | 2-EXAM and 3-TO-5-EXAM, which have to land together | `3da5c2792` | `c5de64208` | `3b344eb0a0f760a8d8ff0f99037fe16900176247f6a1b1b6d9298bfd5b97eee0` |
 | `PR-6-TOOLS.patch` | 6-OWN-POINT, 7-AXIS-STEPS, 8-ROW-ORDER, 14-TOOL-TESTS and 15-MARKED-POINT, without the hint patches | `7c6ebf884` | `4f63d0ec3` | `a7454dce8fd116f21a9babc0ffbc8bc6d13f1a525cf686811d3ced321b10e3a8` |
 | `PR-7-HINTS.patch` | 9-HINTS-ALGEBRA, 10-HINTS-ACT-TSIA2, 11-HINTS-SAT-1 to 5 and 16-HINT-WORDS | `c46da1f7d` | `37914fcad` | `63d197397cf1cbc27267923ff4ee3703034fb8dbd2b386a79b9e1b9968db462c` |
-| `PR-8-NUMBERS-AND-BOXES.patch` | 12-NUMBERS and 13-EMPTY-BOXES | `c82294cb2` | `d319e6020` | `478eb597102b55c8548cbbcbebdbec69a8d3e421f50723e3962cd8258692b880` |
+| `PR-8-NUMBERS-AND-BOXES.patch` | 12-NUMBERS and 13-EMPTY-BOXES | `c0c355dff` | `e33dc0bee` | `542569f43db16d14a88a428ce78932b442803b4ad988d8471462f57c5d3f80cc` |
 
 **PR-3 was cut again.** Its first cut, `c35b4dc3fc75`, must not land. In the Absolute Value Transformations Bridge lesson, practice question 8 gives each student their own numbers, but the worked answer was written for one set. It was wrong for 33 of 40 students. Audit two found it. PR-7 was cut again too, for line positions only; PR-4, 5, 6 and 8 are the same files. `CONTENT-FIXES-4-EXPLANATIONS` in the first list still has the fault: land PR-3, not that file.
 
 **Files 4, 5 and 7 were cut again on 23 December, and file 1 has a fix commit.** A test that runs only against an emulator (`answerFormKeyServerUnchanged`) keeps a stored copy of one lesson and a recording of what four server calls answer, write and read with it. These files correct that lesson, and another test makes the stored copy follow. The recording had not followed. It does now. On the code before the answer-form check (`cbd6565cf^`) and on today's code, the recordings are the same, byte for byte. Against the old recording, files 1 and 4 change only the fingerprints of the stored lesson. Files 5 and 7 also correct question 14, which the test sends, so the `planHash` in the answers and the fingerprints of the version event and the repair history change too. Audit ten takes the fix and all three recordings. The trees from PR-2 on are now on `main` `5e709c6d2` with file 1 and its fix.
 
-**Gates.** On the tree of PR-8 (`d319e6020`), which holds all eight files and the fix, on `main` `5e709c6d2`:
+**PR-8 was cut again on 23 December, to land after the tool-sample lane's patch 14.** The two edit one test file, `algebra1Module3InequalityLessons.test.mjs`. Only that file differs from the cut before (`478eb597102b`): it now reads the example above a box, as patch 14 shows it. PR-8's tree in the table is on `main` `0d0883f23` with files 1 to 7 and patch 14 (`1f2faadd45e9`), whose tree is `33b442481`. A full run on it is going.
+
+**Gates.** On the tree of the PR-8 before that cut (`d319e6020`), which holds all eight files and the fix, on `main` `5e709c6d2`:
 
 - `npm run -s test:platform`: 22,622 tests, 22,620 pass, 0 fail, 2 skipped as on `main`.
 - Every other test command of `full-platform-suite.yml`, the emulator suites included: 38 commands, 1,654 tests, 0 fail. They ran on the same tree without the last comment in file 5.
@@ -75,5 +77,4 @@ The browser suites were not run here. They run in each pull request's own checks
 
 ## For the tool-sample lane
 
-- **`TOOL-SAMPLE-14-TEST-AFTER-PR-8.patch`** is not a content fix. The tool-sample lane's patch 14 and PR-8 both edit `algebra1Module3InequalityLessons.test.mjs`. This is patch 14's part of that file, cut to apply after PR-8. If patch 14 lands first, PR-8 needs a new cut instead.
-- **`ROW-343.patch` must not land with PR-3.** PR-3 already corrects that question (`mm_A_3C_v2_multi-feature-intercepts`): the student plots both intercepts, and the six boxes that were never marked are gone. ROW-343 takes away the graph and keeps the boxes. With both, the student has nothing to answer.
+The integrator ruled that ROW-343 is dropped, because PR-3 already corrects that question, and that patch 14 lands before PR-8.
