@@ -10,8 +10,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | --- | --- |
 | CLIENT-VERDICT-NEVER-KEPT-ON-REPLACEMENT `ce00e34aba2c…` | **TAKE**; full run clean |
 | REPLACEMENT-ASKS-THE-SECTION `a42f90dc88c7…`, on CLIENT-VERDICT | **TAKE**. The server's rule and the screen's agree on every question in the repository |
-| DOL-QUIZ-SERVER-MARKED-ONLY, third cut `89825882fde4…` | **TAKE**, once a full run on this cut is clean. Do not land `dd587c6469b7…`: it fails three Pre-Flight test files. Owner's yes, teachers see it |
-| AUDIT-SERVER-MARKED-ONLY, recut `6220acbbe6da…`, on top of it | **TAKE**, with that cut of DOL-QUIZ, on the same condition |
+| DOL-QUIZ-SERVER-MARKED-ONLY, third cut `89825882fde4…` | **TAKE, FINAL.** My full run is clean. Do not land `dd587c6469b7…`: it fails three Pre-Flight test files. Owner's yes, teachers see it |
+| AUDIT-SERVER-MARKED-ONLY, recut `6220acbbe6da…`, on top of it | **TAKE, FINAL**, with that cut of DOL-QUIZ |
 | SERVER-DECIDES-EVERY-MARK, second cut `c46d2edcebda…`, on CLIENT-VERDICT | **TAKE**, once a full run on this cut is clean. Nothing owed |
 | GREYED-SUBMIT-IS-REACHABLE `6547ac985199…`, on BLANK-SUBMIT | **TAKE**; the lane's full run is clean |
 | TEST-REGRADE-BLANK-FIXTURE `9a6d1d3f32b6…` | **TAKE**, and land it with BLANK-SUBMIT: without it five emulator tests fail |
@@ -28,7 +28,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | GEOMETRY-A6-SHAPES-SWITCH `5fc176f828f8…`, on GEOMETRY-B2 | **TAKE** for the marking, both switches off |
 | PLANE-SPACE-2 to 7, cut again (`48956ac12a21…`, `2b40f5313213…`, `f2e2618de3be…`, `6b5bef1e2bc8…`, `f2c966955c89…`, `0412110b0709…`) | **TAKE** for the marking, switch off, each once its full run is clean. **Patches 2 and 3 are final**: the lane reports 22,117 tests, 0 fail, 2 skipped on each (their runs, not mine). 4 to 7 were cut again for the screens; every line they change in server code and emulator tests is the same as in the cut I read. The owed change is made: the off build is main's, file for file. The screens are audit eight's |
 | ADDITIVE-INVERSE-QUESTION `fbce7ccd2416…`, on main `870b3d781` | **TAKE**, final: the lane reports a clean full run (22,112 tests, 0 fail) |
-| ANSWER-CHECK `97d5c7d44137…` and ANSWER-CHECK-2 `9134298edc59…` | **TAKE** both: nothing loads them. The first four things are mended; four new ones are owed before any screen shows "checked" |
+| ANSWER-CHECK `97d5c7d44137…` and ANSWER-CHECK-2 `9134298edc59…` | **TAKE** both: nothing loads them. What was owed is in ANSWER-CHECK-3 |
+| ANSWER-CHECK-3 `f255823de046…`, after ANSWER-CHECK-2 | **TAKE**: nothing loads it. Two things are owed before any screen shows "checked": guided notes, and hints that name a wrong answer in words |
 | CARDS-PREDICT `70076406cdfa…` | **TAKE**, switch off |
 | CARDS-CORRECTIONS `e8d9de5d46ad…` | **TAKE**, switch off. One action to add to its list of faults before the switch goes on |
 | CONTENT-FIXES-3-WORDING, recut `e6867112f622…`, and 5-TAGS, recut `9f0936baad55…` | **TAKE** for the keys, final: the lane reports a clean full run (22,290 pass, 0 fail, 2 skipped). **My TAKE on the earlier cut of 3-WORDING was wrong:** it broke a key. Do not use `fcf3825ec402…` |
@@ -899,3 +900,20 @@ It mends the fault it is for: `-f(x)` is wrong for `f(-x)`, and `4f(x)` for `f(4
 - **4** is a new file. Apart from one ledger record, every line is the third cut's. Ledger 0 from main, lint 0, 1,201 of 1,201 grading tests pass.
 - **4 and 5 on one key:** 25,000 random keys with fractions, each letter in either case, seven answers each, checked by putting in numbers. No unequal answer became right. For `A/a+1`, `a/A+1` is wrong and `1+\frac{A}{a}` right, in lessons and in My Math Path. The few equal answers lost (229 of about 90,000) swap the case inside a fraction that cancels to 1. Not owed.
 - **Not run by me:** the full suite on either, the build, the emulator. My clean full run on 4 was on its third cut, without 5.
+
+## DOL-QUIZ third cut with AUDIT: the full run
+
+Both patches together, tree `c2d7f0e20949`: 22,109 tests, 22,107 pass, 0 fail, 2 skipped, exit 0. Both are final.
+
+## ANSWER-CHECK-3 (`f255823de046…`, after ANSWER-CHECK-2, tree `50856a9704bd`): TAKE
+
+- **The four things owed are done, with one part left** (below). None of my earlier sentences that ask for something else is "checked" now.
+- **The phrase list:** I tried 38 sentences on an equation, 10 on a system and 4 on an inequality. No sentence that asks for a different answer was called "checked".
+- **The answer that came with the question:** 55 of them, right and wrong, in many spellings. No wrong value was called "checked". Those it cannot read say so.
+- **The committed lessons, my sweep:** 150 checked and 1,699 need a look, the same questions as with ANSWER-CHECK-2; none refused.
+- **Faults:** 13 of 13 planted by me turn its tests red. 39 of 39 pass. Ledger 0 from main, lint 0. Only `lessonSecondWay.mjs` names the module.
+- **Owed before any screen shows "checked":**
+  1. **Guided notes are not read.** `guidedNotes.steps` ending "So x = 5." beside the solution 2 is "checked". They are on the harmless list, and students see them.
+  2. **A hint that names a wrong answer another way passes:** "The answer is 5.", "x is 5", "x = 10/2 = 5", "x = 5 (check it)", "There is no solution."
+- **Smaller:** "Solve 2x + 3 = 7. No solution." is "checked". Those words are plain only inside "decide whether it has…". The answer `x = 2 (x = 2 is extraneous)` is "checked" too.
+- **Not run by me:** the full suite on this tree (the lane's: 22,202 tests, 0 fail), the build.
