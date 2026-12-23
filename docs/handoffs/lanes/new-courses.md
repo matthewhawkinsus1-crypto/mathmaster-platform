@@ -40,6 +40,8 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 - **Reading trig, logs and sums:** design page `docs/plans/2026-12-22-reading-trig-logs-and-sums.md`. The owner accepted all five recommendations (Q190). Built as piece E. One part of the design is not in it: a secure Test refuses these boxes until a teacher has a place to see one held answer.
 - **AP Calculus AB:** checked against the College Board's own document on 2026-12-22, with page numbers. No number was wrong. Topic-by-topic verdicts are still to do.
 - **Built, not delivered:** PRECALCULUS-F4-WAVES, sine and cosine graphs. Its full run failed one test: `siteClaimsNoTracking.test.mjs` bans the word "amplitude", which is also an analytics company's name. The change to that test (Q331) waits for a person's approval in this lane's session; the lead reports the owner's yes.
+- **Being tested:** PRECALCULUS-F5-PIECEWISE, step and piecewise graphs, on PRECALCULUS-F3B-KEY-CHECK and not on the waves.
+- **For the waves before they are delivered:** numbers of 1,000 or more on the y-axis would be cut off, and a dot on the left axis touches its number. Both are put right in the piecewise tool.
 - **Next:** the rest of piece F: piecewise and step graphs, then reading a drawn wave (the rest of P.2F to P.2I); audit findings; held exact answers on a secure Test; the "Mark the Parts" item; topic-by-topic AP Calculus verdicts.
 
 ## Facts that differ from the brief

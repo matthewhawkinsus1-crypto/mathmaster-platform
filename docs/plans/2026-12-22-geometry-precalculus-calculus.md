@@ -296,7 +296,9 @@ There is an example set of ten questions, which needs a teacher's review before 
 
 **Built, not turned on: the circle.** Students turn to an angle, or mark every angle that fits. The circle prints on a worksheet, and the key shows the answer.
 
-**Built, in testing: the waves.** Students graph a sine or cosine wave by placing two points. Step and piecewise graphs come next.
+**Built, waiting: the waves.** Students graph a sine or cosine wave by placing two points. One privacy test must first be told that "amplitude" is a math word.
+
+**Built, in testing: step and piecewise graphs.** Students draw each piece and choose a filled dot, an open dot or an arrow for each end. Straight pieces only.
 
 #### As a Live Challenge round
 
