@@ -20,7 +20,25 @@ All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Eve
 | CI's | missing | `viewer-one`, other lesson ids | 1084 | 1279 | 739 |
 
 - **The fonts move no sheet.** The titles move 4 sheets by a page, the viewer 1. The lane's 1,083 and 1,280 fit that: each student gets their own numbers, so an exact total holds for one viewer only.
-- **My page counts above and below this section were made without the real titles and in Inter.** They compare one patch with another; they are not totals for the board. The runs in CI's fonts with real titles, on `main` and after 4E, 13, 16, 18 and 4C, are under way. No box at or over the foot's line in the four runs of this table.
+- **My page counts in the sections below were made without the real titles and in Inter.** They compare one patch with another; the table that follows is the one to use.
+
+**The layout again, in CI's fonts and with the real titles,** all 171 sheets, `main` `0d0883f236ff` and the cuts at `2532476b7`:
+
+| Tree | Student | Teacher | Key | Sheets that cannot be printed | Box at or over the foot's line | Student questions that go on without their graph |
+| --- | --- | --- | --- | --- | --- | --- |
+| `main` | 751 | 902 | 627 | 8 | 0 | 0 |
+| after 4E | 1034 | 1441 | 788 | 0 | 0 | 23 |
+| after 16 | 1086 | 1282 | 739 | 0 | 0 | 21 |
+| 13 on 16 | 1086 | 1282 | 739 | 0 | 0 | 21 |
+| 18 on 16 | 1086 | 1284 | 741 | 0 | 0 | 21 |
+| 4B.R7 and 4C on 16 | 1086 | 1282 | 739 | 0 | 0 | 21 |
+
+- `main`'s totals are for the 163 sheets it can print, and without the parts and most of the answers.
+- **Between answer lines,** from the ink of the 57 keys after 16, printed again in CI's fonts: the same 3,833 pairs and the same one under 3 pixels. Pages of the DOL1 and DOL5 reviews read again, the long titles on two lines among them: clean.
+- **The mathematics is drawn in its own fonts here.** My worktrees share one `node_modules` through a symbolic link, which the lead warns of. Asked of the browser on a built sheet, on `main` and after 16: every formula is set in the KaTeX files the page loads, and no request failed. My pages are built, not served by the development server.
+- **Not run again in CI's fonts:** the trees between, the comparison with the student's screen, light against dark, and nothing lost where a question splits. They read words, order and colours, not sizes. 17 was measured in Inter only; it moves the answer lines alone, whose font is the same in both.
+- **Nothing was held for a layout red seen in Inter alone.** The crowded roots and fractions stand in the body's font and the formulas', the same in both.
+- The next 9 changes these lines, so the key's pages and gaps are measured once more on it.
 
 ## 9.R10 and all laid on it, at `2532476b7`: the TAKE of 9 is withdrawn, see above
 
