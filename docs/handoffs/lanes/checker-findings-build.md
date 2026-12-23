@@ -86,6 +86,11 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 
 ## Audit verdicts
 
+- **2026-12-23, 17:43 UTC, audit one, on the files as they are now.** "all ten (A2 at 72868ca1, A4 at 6a3ab12f) and both joins (132f2c2b, ac6cf3b2) READ RIGHT. TAKE when your full CI browser list is in and the owner says yes." "No changes asked."
+  - "On main 6cfea1a5890e: A2 df3d8983d458, A4 dbfd64be67f9, B6 6cb0bc723a17, first join 633a8a3d44c8, second 633139fc1f0c. Ledger 0 per patch; first join against main 0; second join on landed A 0." These are this lane's trees too.
+  - "My sweep of about 932,000 answers: on dc8f618d2 your stack gives the same verdict as your old stack on every one. On 6cfea1a58 the patches change the same kinds of answer."
+  - "A2: new example red without it; the known-gap test goes red when the radical reader learns the comma."
+  - "Platform suite with the first join, on dc8f618d2, before the new A2: 22,352 pass, 16 fail, all in lessonDraftFunction and lessonPdfText. pdfjs-dist is missing on my machine; plain main fails the same 16." In this lane's own full run on `dc8f618d28a3`, with that package present, nothing failed.
 - **2026-12-23, 08:46 UTC, audit one on the last recut (`3ff4ee430`).** DIFFERENCE CONFIRMED for B2 `6019d02b`, B3 `2e224146`, B4 `d4268e25`, B5 `41827351` and B6 `ae999711`; B1 unchanged. All six trees match and the ledger exits 0. The 931,993 graded answers and 1,400,000 random inequality comparisons are the same as on the cut before. 1,120 tests pass. First load against group A: -24, -50, -62, -64, -67, -67. "Nothing to change." The TAKE waits only for the browser list and the owner's yes.
 - **2026-12-23, 08:15 UTC, audit one on the group B recut (`6d76eee5d`).** "All six trees match, ledger exit 0 each, and all three changes are right. Nothing to change in the patches." The TAKE waits for the list of CI browser checks. It graded the same 931,993 answers: no key's own spelling lost, no natural answer newly wrong. The compound-inequality reader: 1,400,000 random comparisons, no difference from main. B6: 23,684 comparisons, only unsolved inequalities and unnatural spellings changed. 1,523 tests pass.
   - **For the owner's note, no code change:** with B4, `9+16=25` is wrong for a teacher's key `3^2+4^2=5^2`, because every power in the key must be in the answer. Not reached, as on main: `4=4` for `16^(1/2)=4`, and `y-2=-\frac{x}{2}+3` for `y-2=-(1/2)(x-6)`.
@@ -108,6 +113,18 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
   - I had only the lead's summary: the branch it named for the full text, `claude/lane-audit-one`, is not on GitHub.
 
 ## Latest, newest first
+
+### 23 December, 17:44 UTC: audit one's verdict, and more results on `c31cb695c453`
+
+**Audit one reads all ten patches and both joins right, with no changes asked. TAKE waits for the full browser list and the owner's yes.** The integrator's go-ahead by name is also still missing for the files named in the README. The verdict is above, in full.
+
+| On `c31cb695c453`, all ten patches and join A1 to B6 | Result |
+|---|---|
+| Rules suite and the first 12 emulator suites | exit 0 each |
+| Platform suite, parts 1 to 3 of 4 (stack with the old A2) | 16,810 tests, one red: the old A2 row 11 test, since replaced |
+| First load by content, file names held still | sign-in 0 bytes, no file changed; student home and teacher home 109 bytes fewer each (gzip) |
+
+Still to come: part 4, `tests/tools`, the plain checks, the 29 emulator suites, then the 70 browser jobs.
 
 ### 23 December, 17:19 UTC: main moved to `6cfea1a5890e`; this lane's emulator list was short
 
