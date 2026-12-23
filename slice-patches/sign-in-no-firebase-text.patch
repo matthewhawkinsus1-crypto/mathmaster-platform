@@ -1,0 +1,97 @@
+diff --git a/docs/plans/switch-ledger/notes/sign-in-no-firebase-text.md b/docs/plans/switch-ledger/notes/sign-in-no-firebase-text.md
+new file mode 100644
+index 000000000..649796ed6
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/sign-in-no-firebase-text.md
+@@ -0,0 +1,13 @@
++# Sign-in never shows the library's own error text (review of a new teacher's first hour, P36)
++
++**All hunks box a. WAITS FOR THE OWNER'S YES: the words and the bytes.** No switch: it acts at once.
++
++**Before.** "I'm a teacher", an email, no password, "Sign in": "Firebase: Error (auth/missing-password)."
++
++**After.** "Enter your password." Any other failure that has no sentence of its own says "Something went wrong. Try again.", which the app already says elsewhere, and never a text that starts "Firebase:".
++
++**What does not change.** Every sentence already in the list, and every sentence the server writes ("3 attempts left before a short lockout").
++
++**First load, by content.** 25 compressed bytes (74 raw) more on sign-in, the student's Home and the teacher's Home: the three share this file.
++
++**Test.** `tests/platform/signInErrorText.test.mjs` walks every code the installed Firebase Auth lists, and one it does not know. Red without the change; three mutations turn it or `studentErrorText.test.mjs` red.
+diff --git a/docs/plans/switch-ledger/src/auth/authErrorText.js.json b/docs/plans/switch-ledger/src/auth/authErrorText.js.json
+new file mode 100644
+index 000000000..f101b77c4
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/auth/authErrorText.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"93a72f169705e4fd","at":"+37,3","box":"a","what":"NEEDS THE OWNER'S YES to the words and the bytes, not yet given: sign-in never shows a text that starts \"Firebase:\". With no password typed it says \"Enter your password.\"; a code with no sentence of its own says \"Something went wrong. Try again.\" Test: signInErrorText.test.mjs"},
++{"key":"d290a418e4447790","at":"+9","box":"a","what":"NEEDS THE OWNER'S YES to the words and the bytes, not yet given: sign-in never shows a text that starts \"Firebase:\". With no password typed it says \"Enter your password.\"; a code with no sentence of its own says \"Something went wrong. Try again.\" Test: signInErrorText.test.mjs"}
++]
+diff --git a/src/auth/authErrorText.js b/src/auth/authErrorText.js
+index 9d2992ceb..85600d4ea 100644
+--- a/src/auth/authErrorText.js
++++ b/src/auth/authErrorText.js
+@@ -6,6 +6,7 @@
+ export const FRIENDLY_ERRORS = {
+   'auth/invalid-email': 'That does not look like a valid email address.',
+   'auth/invalid-credential': 'That email and password do not match an account.',
++  'auth/missing-password': 'Enter your password.',
+   'auth/wrong-password': 'That email and password do not match an account.',
+   'auth/user-not-found': 'That email and password do not match an account.',
+   'auth/user-disabled': 'That account has been disabled. Ask your school administrator.',
+@@ -33,7 +34,9 @@ export function describeAuthError(error) {
+   // unless it is only the code again ("internal", "unavailable"), which is
+   // what the SDK puts there when no server answered (NAV-11).
+   const message = typeof error.message === 'string' ? error.message.trim() : '';
+-  const bareCode = !/\s/.test(message) || message.toLowerCase() === code.replace(/^functions\//, '').toLowerCase();
++  // "Firebase: Error (auth/…)." is the library talking to a programmer: never
++  // shown, whatever the code.
++  const bareCode = !/\s/.test(message) || message.startsWith('Firebase:') || message.toLowerCase() === code.replace(/^functions\//, '').toLowerCase();
+   if (code.startsWith('functions/') && message && !message.startsWith('INTERNAL') && !bareCode) {
+     return message;
+   }
+diff --git a/tests/platform/signInErrorText.test.mjs b/tests/platform/signInErrorText.test.mjs
+new file mode 100644
+index 000000000..35c0d341f
+--- /dev/null
++++ b/tests/platform/signInErrorText.test.mjs
+@@ -0,0 +1,39 @@
++/*
++ * NO SIGN-IN FAILURE SHOWS THE LIBRARY'S OWN TEXT (review of a new teacher's first hour, P36).
++ *
++ * "I'm a teacher", an email, no password, "Sign in" said "Firebase: Error (auth/missing-password)."
++ * Any auth code without a sentence of its own fell through to that text. Walked here: every code
++ * the installed Firebase Auth lists, and one it does not know, in both shapes the library writes.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { AuthErrorCodes } from 'firebase/auth';
++
++import { describeAuthError, FRIENDLY_ERRORS } from '../../src/auth/authErrorText.js';
++
++const FALLBACK = 'Something went wrong. Try again.';
++// The released app's text ("Error"), and the longer one of a development build.
++const shapes = (code) => [`Firebase: Error (${code}).`, `Firebase: A longer sentence for a programmer. (${code}).`];
++
++test('an empty password is asked for', () => {
++  for (const message of shapes('auth/missing-password')) {
++    assert.equal(describeAuthError({ code: 'auth/missing-password', message }), 'Enter your password.');
++  }
++});
++
++test('every code Firebase Auth lists, and an unknown one, says a plain sentence', () => {
++  const codes = [...new Set(Object.values(AuthErrorCodes))];
++  assert.ok(codes.length > 90, `the library lists its codes (${codes.length})`);
++  for (const code of [...codes, 'auth/a-code-nobody-knows', 'functions/a-code-nobody-knows']) {
++    for (const message of shapes(code)) {
++      const said = describeAuthError({ code, message });
++      assert.equal(said, FRIENDLY_ERRORS[code] || FALLBACK, code);
++      assert.doesNotMatch(said, /Firebase|auth\/|functions\//, code);
++    }
++  }
++});
++
++test('a sentence the server wrote is still the one shown', () => {
++  const message = 'That student ID and PIN do not match. 3 attempts left before a short lockout.';
++  assert.equal(describeAuthError({ code: 'functions/permission-denied', message }), message);
++});

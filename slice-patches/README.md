@@ -9,6 +9,7 @@ None is applied to main by this lane. Details, trees and exit codes: `docs/hando
 | `open-administration-form-f-over-901.patch` | `eddd1a0fd9ed` | Open Administration (finding 3) | **USE**, after #901, never with it | Yes: TAKE | Yes to the words, Q166 and Q170 |
 | `new-view-no-class-says-why-BAR-with-check.patch` | `cf44a94db9cb` | No class: the new view says why (finding 51), with the class bar, 34 bytes | **USE** after #901; all gates 0. The integrator's choice under Q224 | Yes: TAKE | Yes, Q224 |
 | `weekly-path-no-class-words.patch` | `01d5bf4b5b20` | Weekly Path with no class: new words (finding 52), 0 bytes | **USE**; all gates 0; any order | Yes: TAKE | Yes, Q222 |
+| `sign-in-no-firebase-text.patch` | `593f41583bf4` | Sign-in never shows "Firebase: Error (…)" (P36), 25 bytes on every first load | Waits for the owner's yes and its gates; any order | No | **Not yet: words and bytes** |
 | `teacher-first-hour-no-bell-times-test.patch` | `0156515950f1` | Tests only (finding 5): shows the fault | Not for merging: it fails until finding 5 is fixed | No | Not needed |
 | `assign-to-class-focus.patch` | `75645374940d` | As the focus patch above, for a main without #901 | Do not use once #901 is in: it does not apply | Yes: TAKE | Not yet |
 | `open-administration-form-f.patch` | `68965c9adcaf` | Form F before #901 | Record only: replaced | Yes: TAKE | As above |
