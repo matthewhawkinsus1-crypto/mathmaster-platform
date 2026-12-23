@@ -32,13 +32,13 @@ Already on the preview: `harnessSchoolClock.test.mjs` line 33 (`DEMO-WORK`). Old
 | `DEMO-CLASSROOM` | Lab students' names allowed | Not allowed, nor the Lab class, nor a condition on a student's page | Stricter |
 | `DEMO-CLASSROOM`, undone by `DEMO-FULL-CLASS` | The class looked at: Period 3, then Period 1 for the live screens | Period 3 again | Same as first written |
 | `DEMO-KEEP-ON-RELOAD` | | A reload keeps the work | Adds |
-| `DEMO-PATH`, not delivered | Weekly Path and one student tab could be empty | Weekly Path must show 15 students with a session; the tab still waits, for a stated product fault. The pattern that counts them now allows any white space | Stricter, but for the looser white space |
+| `DEMO-PATH` | Weekly Path and one student tab could be empty | Weekly Path must show 15 students with a session; the tab still waits, for a stated product fault. The pattern that counts them now allows any white space | Stricter, but for the looser white space |
 
-**The lanes lead also asked for the full suite on the eleven.** It is queued behind the one now running.
+**The lanes lead also asked for the full suite on the eleven.** It is running now.
 
-## 23 December 2026: `DEMO-PATH`, My Math Path sessions. NOT YET DELIVERED: the full suite is still running
+## 23 December 2026, 10:00 UTC: `DEMO-PATH`, My Math Path sessions. DELIVERED, to go after `DEMO-TWO-CHECKS`
 
-One patch, after the ten below. sha256 `f944660402862dd923f8e0897f1453d5232d4d1047be729bbc34efbe82f73003`. Nine files, all under `tests/`; no server function changes, no first-load change.
+One patch. **Its trees with `DEMO-TWO-CHECKS` under it are in the section above;** the table here is on the ten alone. sha256 `f944660402862dd923f8e0897f1453d5232d4d1047be729bbc34efbe82f73003`. Nine files, all under `tests/`; no server function changes, no first-load change.
 
 | Base, with the ten applied | Tree before | Tree after |
 | --- | --- | --- |
@@ -47,7 +47,10 @@ One patch, after the ten below. sha256 `f944660402862dd923f8e0897f1453d5232d4d10
 
 - 184 sessions on 16 December, planned, dealt and marked by the server's own functions (`resolveWeeklyPathGoalSnapshot`, `startMyMathPathSession`, `issueNextQuestion`, `submitPathResponse`; read by the rules of `getTeacherWeeklyPathCompletions`). 160 on 13 January and 157 on 24 March.
 - **Ran:** `demoSchoolPath.test.mjs`, 5 of 5. Six mutations red. A seventh, another publish day, changed nothing because the product always publishes on a Monday; the value itself removed is red. `demoEveryScreen.mjs` passes, 62 screens at 1366 by 768. Lint and the switch ledger exit 0.
-- **Not finished:** the full platform suite.
+- **Full platform suite, on the ten and this patch:** 22,508 tests, 22,506 pass, 0 fail, 2 skipped. It was not run with `DEMO-TWO-CHECKS` under it; the two test files that patch changes were (3 of 3 and 7 of 7).
+- **The edited pattern was broken by itself:** the new `demoEveryScreen.mjs`, on an earlier build of the school without sessions, is red on Weekly Path in both views, "1 students with a session done, at least 15 expected". So the looser white space counts one student too many at most there. (That build also lacks the later patches, and the check is red for those too.)
+- **Not run:** Firefox, Safari, phone sizes, the emulator suites, and Weekly Path's own buttons.
+- **Still empty after it:** the teacher's My Math Path tab for one student (a product fault, in the polish notes), tests, contacts, questions, points.
 
 **The audit's verdict on the ten, 23 December, in full:** "all ten are TAKE, read at 5ac5f6ef7. DEMO-KEEP-ON-RELOAD works on screen: a goal set as Devon stays through two reloads and the Back button, and Start fresh still begins a new day. HELD-DEMO-LAST-TWO is my patch line for line. Nothing is left from me. The lanes lead has the verdicts."
 
