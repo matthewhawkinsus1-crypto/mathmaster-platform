@@ -2,6 +2,12 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-23, 02:05 UTC: the container restarted; the driver control goes on
+
+- **`captureToolResponses` was red because of my runner, not the product.** CI gives it a tool name and my runner dropped it. Run as CI runs it, both ways pass. The runner now takes every command, argument and setting from the workflows (`rig/jobs.py`).
+- The walk on the merged rig: 71 of 72 steps in Chromium at each size, the same one failing (finding 1).
+- The restart stopped the drivers part-way. The 38 passes so far are kept and the rest are running; no totals yet.
+
 ## 2026-12-23, third entry: one rig for every lane
 
 **`safari-firefox-walk/rig/`, one command: `bash start.sh`.** Its `README.md` has the rules, what stops what, and the limits. It joins my sealed network and real build with audit three's and the first-hour lane's guards, and the question-screen lane's network card. It replaces the files the entries below describe.
