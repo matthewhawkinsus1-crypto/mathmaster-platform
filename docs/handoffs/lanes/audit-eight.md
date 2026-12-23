@@ -38,7 +38,7 @@ Found while auditing GEOMETRY-B2. It is on main today (`5f52032a5`; the three fi
 
 ### The fix for that guard
 
-**Third cut, `4e9baa68da98`, on main `44403d0d1`, tree `2633f8b6fa40`: TAKE, with the owner's yes on its sentences, once the lane's full suite is clean. It needs Functions and Hosting deployed together.** From `claude/lane-grades-6-8-tools`, no switch.
+**Third cut, `4e9baa68da98`, on main `44403d0d1`, tree `2633f8b6fa40`: TAKE, with the owner's yes on its sentences.** The lane's full suite is clean: 22,170 tests, 22,168 pass, 0 fail, 2 skipped. **It needs Functions and Hosting deployed together.** From `claude/lane-grades-6-8-tools`, no switch.
 
 - **New in it: a student who has moved to another teacher still counts,** as the integrator ruled. The browser may not read that student, so the server answers yes or no, with no name and no count.
 - **On the Firestore emulator, which the lane does not have,** I called the real function with 301 records and a lesson id with spaces and full stops. It finds the moved student. It finds each of the other five kinds of work alone. It says no when there is none.
@@ -62,7 +62,7 @@ Found while auditing GEOMETRY-B2. It is on main today (`5f52032a5`; the three fi
 
 ### The fix for the Honors save fault (`setup-review-own-changes`, no switch)
 
-**Third base, `94fe576fadaf`, tree `24360edc14b0`, on the third cut above: TAKE, once the lane's full suite is clean.** The same code as its second cut (`ed117e4d9d54`).
+**Now `fad93c1039f2`, tree `efacaa81c0b5`, on the third cut above: TAKE, once the lane's full suite is clean.** Only 11 lines of tests are new since `94fe576fadaf` (tree `24360edc14b0`). They are the two tests I asked of the guard, and both of my faults are red now.
 
 - **What I owed it is done.** The first cut (`04563ac0f4ad`) let Save open on a saved Test the server would refuse. That half is out, with its row in the note, and nothing else changed. A Test waits for the server again, as on main.
 - Two of the tests I asked for are in: a late date after its due date moves, and errors the lesson already had.
@@ -116,14 +116,17 @@ From `claude/lane-content-fixes`, on the exam patches. All need the owner's yes.
 
 | Patch | Verdict |
 | --- | --- |
-| `6-OWN-POINT` `e163e8e30a12` with `15-MARKED-POINT` `b17f68882a36` | **TAKE, together,** once the lane's full run with 15 is clean |
+| `6-OWN-POINT` `e163e8e30a12` with `15-MARKED-POINT` `b17f68882a36` | **TAKE, together.** The lane's full run with 15: 22,493 tests, 22,491 pass, 0 fail, 2 skipped |
 | `7-AXIS-STEPS` `7636f45679b1`, `8-ROW-ORDER` `15c990d873d0` | TAKE |
 | `9-HINTS-ALGEBRA` `fe41a86407b3`, `10-HINTS-ACT-TSIA2` `a208902aa63f` | TAKE |
-| `11-HINTS-SAT-1` `01c1708596c0`, `11-HINTS-SAT-2` `fa018c109685` | **TAKE WITH CHANGES** |
+| `11-HINTS-SAT-1` `01c1708596c0`, `11-HINTS-SAT-2` `fa018c109685` | **TAKE, only together with 16** |
 | `11-HINTS-SAT-3` `1e028b0f60e2`, `-4` `e2e21190bdd4`, `-5` `551ab87b8dbf` | TAKE |
 | `12-NUMBERS` `805410aeafb7`, `13-EMPTY-BOXES` `5f488a4d4872`, `14-TOOL-TESTS` `5fd4ec307bad` | TAKE |
+| `16-HINT-WORDS` `67dce39eb362`, on 15, tree `fcce8f2f513e` | **TAKE,** once its full run is clean |
 
-**Owed: three hints that do not fit all the numbers drawn.**
+**16 pays what I owed.** The three hints below now fit every number drawn, and so do two I had only raised. Five hints change and nothing else in the questions. The test I asked for is in. Ledger 0.
+
+**Owed until 16: three hints that do not fit all the numbers drawn.**
 
 - SAT-1, `sat:A.11B:product-exponent-law`: "Write out what each power means. How many x's are multiplied in all?" The exponents run from -8 to 8, and nobody can write out a negative number of x's.
 - SAT-1, `sat:A.11B:quotient-exponent-law`: "Each x on the bottom cancels one on the top. How many are left?" The same.
@@ -140,6 +143,44 @@ What I ran:
 - Not run by me: a full suite on 6 to 15, a list of the built files that differ, and `8-ROW-ORDER` in a browser. The lane's full run on 2 to 13: 22,460 tests, 22,458 pass, 0 fail, 2 skipped.
 
 Raised, not owed: once a point is placed, the instruction in the enlarged view no longer says it must be a solution. `sat:A.3B:psda-greatest-interval-rate` says "how much y rises" where y can fall. One TSIA2 hint says "car" for the question's "vehicle". The ASVAB option "added, not multiplied" still has the error tag for a ratio turned over.
+
+### Accessibility: the gaps found while writing the report (no switch)
+
+From `claude/lane-accessibility-fixes` (`cdf48eefc`), three patches on main `2e9ff54b9`. Together they give tree `1ba53f0976e3`, as the note says. Ledger 0 for each, lint 0, 33 of 33 of the changed platform tests. The lane's full run on the three is still to come.
+
+| Patch | Verdict |
+| --- | --- |
+| `A11Y-CERTIFY-SIGN-IN`, second cut `c549086bb10b` (tests only) | **TAKE,** once the full suite is clean |
+| `A11Y-LESSON-NOTES-PDF-TEXT`, second cut `5e705836ee25` | **TAKE,** once the full suite is clean, with the owner's yes |
+| `A11Y-REPORT-GAPS` `8a124668ba27` | **TAKE,** once the full suite is clean, with the owner's yes |
+
+**Certify sign-in.** The first cut (`da0a73f7a9cc`) is void: one platform test started a browser run by importing its driver, so it could never pass in CI. The second cut reads the driver as text. The certification of the sign-in screen, run by me: 6 states, desktop and phone, 0 violations.
+
+**Lesson notes as a PDF with text.**
+
+- The first cut (`fafba95c3dce`) is void: its text font was not in the file, and its map from codes to characters was not valid. The second cut holds a small font of blanks and a valid map.
+- I gave it awkward notes: Spanish, Chinese, an emoji, brackets, backslashes, a system of equations, an empty bullet and more than 230 different characters. Title, language, order and text all come out right.
+- The PDF/UA-1 checker now reports one thing: the file does not say that it is PDF/UA. The lane left that out on purpose. **The report must not claim PDF/UA.**
+- The first cut's text also read correctly in Chrome's own PDF engine and two other readers. I read the second cut in Chrome's engine again. Nobody has tried Acrobat or a real screen reader on it.
+- Seven faults of mine, five red. **Asked, not owed: two tests.** Text placed upside down on the page is green, and so is a page whose marks point at another page's parts.
+
+**The report's gaps.**
+
+- Marks that pulsed without end now stop. All eight are done in under five seconds, by my own sum. The low clocks keep one class for their last ten seconds, so by the code the pulse does not start again each second. I did not watch one in a Live Challenge.
+- The area model names its wrong cells in words. **The lane asked if this gives anything away. It does not:** the words use the same list as the red edges and show only when they do.
+- Its browser check passes, 3 of 3. Six faults of mine, five red. Asked, not owed: a test for the short sentence shown when every cell is wrong.
+- Raised: when every cell is right and only the product is wrong, the message still opens "Multiply the signs and the numbers".
+- Not run by me: a full suite, a list of the built files that differ, and the area model in dark or on a phone.
+
+### Precalculus: what E and B2 owed (`NEW_COURSES`, off)
+
+`PRECALCULUS-E2-AUDIT-FIXES` (`6095c64cbea3`), on GEOMETRY-B3 (tree `e5f112cc9ec4`), gives tree `2ee79ff58285`. **TAKE** for its screens and the switched-off build. The marking is audit ten's.
+
+- **All I owed is paid, on both patches.** My Math Path, a Live Challenge round and a Test's Corrections now take their keys from the question's words. A test holds that an import keeps the setting for naming lines. The sentence that said the tick "cannot change" is gone, and the tick is grey where Pre-Flight knows a student has work.
+- **Seen on a phone:** sin θ made with the keys alone, on My Math Path and in Corrections, with the line about how to write the answer under each.
+- Off build: 783 of 783 files the same as its base. Ledger 0 against main, lint 0. The seven changed test files, 56 of 56. The browser checks for exact answers and for the worksheet pass.
+- Nine faults of mine on the screens, eight red. Asked, not owed: in Corrections, a hint sent by the server should win over the general line. That code is right, but nothing tests it.
+- The lane's full suite: 22,261 tests, 22,259 pass, 0 fail, 2 skipped. Not run by me: a full suite, and the Live Challenge box in a browser, which the lane has not run either.
 
 ### Fourth batch of polish fixes, eleven patches (no switch)
 
@@ -417,7 +458,7 @@ Read at the integrator's request. The answer keys are audit ten's. Both need the
 - **The third join with patch W (`d06748929048`, tree `dc606cab3940`):** trees match, ledger 0, lint 0. The join's lines are the fix's own, but for two that keep #926's wording. **Browser checks pass on both sides.**
   - All 28 accessibility cases pass on the two together. #926's journeys: 24 of 24 at 1366 light and 24 of 24 at 390 dark. The first join failed 3 at 1366. Nine of my own attempts from the fix also pass.
   - Build 0. Ten built files differ from #926 alone, all of them files that group 1 or W changes or that carry them, besides the list of files.
-  - **`A11Y-W-ASSIGN-FROM-LIBRARY` (`d06748929048`): TAKE, with the owner's yes, once a full suite on it is clean.** Its product code is the code I took before. With the line that moves the keyboard to the form taken out, and then the line that brings it back, its cases go red.
+  - **`A11Y-W-ASSIGN-FROM-LIBRARY` (`d06748929048`): TAKE, with the owner's yes.** The lane's full suite on this tree is clean: 22,148 pass, 0 fail, 2 skipped. Its product code is the code I took before. With the line that moves the keyboard to the form taken out, and then the line that brings it back, its cases go red.
   - **The join: TAKE as the right way to put group 1, its fix and #926 together,** once a full suite on it is clean. It is for reading, not for merging as it is.
   - Not run by me: the journeys at 1366 dark and 390 light, and a full suite on either.
 
@@ -500,7 +541,7 @@ The first cut; the one to take is in group 1 above, with the same lines. `A11Y-K
 
 ### Precalculus: exact answers (`NEW_COURSES`, off)
 
-`PRECALCULUS-E-EXACT-ANSWERS` (`be561ffd8fba`), on GEOMETRY-C and three patches from other lanes. **TAKE WITH CHANGES** for its screens. The marking is audit ten's.
+`PRECALCULUS-E-EXACT-ANSWERS` (`be561ffd8fba`), on GEOMETRY-C and three patches from other lanes. **TAKE WITH CHANGES** for its screens; what it owes is in `PRECALCULUS-E2`, below. The marking is audit ten's.
 
 - **Owed: on a phone, some questions cannot be answered.** On My Math Path and in the Live Challenge, the keys take their letters from the box's label only, never from the question. A question in θ or t whose box is labelled "Answer" gets x and y keys and no θ. A phone opens no other keyboard there. In a lesson the same question has its θ. Give both places the question's words too. The other way is for Pre-Flight to refuse a box whose label leaves out a letter the answer needs.
 - **Asked: two tests.** With the lesson's pad taking its keys from the answer again, all 27 tests stay green, and that could give an answer away. With the hint taken off My Math Path's box, they stay green too. Seven other planted faults are red.
