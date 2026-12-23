@@ -1,8 +1,8 @@
-From 51e514930516a59c95d474eb58aeb13419517fc2 Mon Sep 17 00:00:00 2001
+From 4c92ed320f748f0cbb585703fac739fca2c584a5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 20:29:06 +0000
-Subject: [PATCH 1/9] PLANE-SPACE-5-TEACHER: review before assigning, and View
- Student Work
+Subject: [PATCH 01/10] PLANE-SPACE-5-TEACHER: review before assigning, and
+ View Student Work
 
 Review before assigning. A lesson question that carries a planeSpace
 block is compiled to the tool, with the block's own words and nothing of
@@ -825,10 +825,10 @@ index 215e2c259..c9b556eaa 100644
 2.43.0
 
 
-From ce7b1ce8251383557a22497958f0e88cc8b0f58d Mon Sep 17 00:00:00 2001
+From a47ed74cdb8fe2ad253a4e8137f9d0544b7ff74e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 20:29:21 +0000
-Subject: [PATCH 2/9] PLANE-SPACE-5-TEACHER: switch-ledger records and the
+Subject: [PATCH 02/10] PLANE-SPACE-5-TEACHER: switch-ledger records and the
  lane's notes
 
 https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
@@ -984,10 +984,10 @@ index c757463f7..3115b0917 100644
 2.43.0
 
 
-From 7076a4fca4d05d7c296aa9bbaea5e5d88770818b Mon Sep 17 00:00:00 2001
+From b60ccf2149c17dd795670c6a325f6c7d024e4801 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:15:28 +0000
-Subject: [PATCH 3/9] PLANE-SPACE-5-TEACHER: the tool's item takes its hints
+Subject: [PATCH 03/10] PLANE-SPACE-5-TEACHER: the tool's item takes its hints
  and reviews from the block, not from the multiple-choice form
 
 A hint such as "hide and show one plane at a time", or a review of the
@@ -1050,11 +1050,11 @@ index 7fc5adc71..8e69b5f85 100644
 2.43.0
 
 
-From b77747046d6662ca1bccf2f388be5f82cf280ece Mon Sep 17 00:00:00 2001
+From 5120fc0c7a4afce0b9295fff3a93cdf6665572c1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:21:39 +0000
-Subject: [PATCH 4/9] PLANE-SPACE-5-TEACHER: Plane Space is refused in an Exit
- Ticket, a Quiz or a Test
+Subject: [PATCH 04/10] PLANE-SPACE-5-TEACHER: Plane Space is refused in an
+ Exit Ticket, a Quiz or a Test
 
 The owner's decision (Q226): keep the tool out of exit tickets, and any
 other graded check with one try, until its screen-reader words describe
@@ -1188,10 +1188,10 @@ index 8e69b5f85..802da6873 100644
 2.43.0
 
 
-From ac650895ced9db9c22ba46bd51d315b2615b228e Mon Sep 17 00:00:00 2001
+From 035cb6ba5f7416566e96b2d77c516f6e093660cf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:36:50 +0000
-Subject: [PATCH 5/9] PLANE-SPACE-5-TEACHER: Pre-Flight gives no Turn the
+Subject: [PATCH 05/10] PLANE-SPACE-5-TEACHER: Pre-Flight gives no Turn the
  planes system unless a way to finish it is known
 
 Asked for by the grading auditor: an answer holds 40 moves with
@@ -1415,10 +1415,10 @@ index 000000000..90f5c1c3f
 2.43.0
 
 
-From 654c0151352c8ebacc3fb44cf2c5cebe1008f87e Mon Sep 17 00:00:00 2001
+From 99fba694663112d3bf5af7267525c9cdbb2af61f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:43:08 +0000
-Subject: [PATCH 6/9] PLANE-SPACE-5-TEACHER: the one-try refusal reads every
+Subject: [PATCH 06/10] PLANE-SPACE-5-TEACHER: the one-try refusal reads every
  variant, the role as the app reads it, and the tool's capability
 
 Found by the screen auditor, who ran both ways round the rule:
@@ -1622,10 +1622,10 @@ index 802da6873..64bc2fa9e 100644
 2.43.0
 
 
-From 6b983b2393ae6255795dc18d76359b4d2ca69324 Mon Sep 17 00:00:00 2001
+From ab88cbfb7b407259cc7565a81e6b9beb20877253 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:28:05 +0000
-Subject: [PATCH 7/9] PLANE-SPACE-5-TEACHER: Section Recovery counts as a
+Subject: [PATCH 07/10] PLANE-SPACE-5-TEACHER: Section Recovery counts as a
  one-try section
 
 The owner's decision (Q237). A Warm-Up a student missed can come back
@@ -1743,10 +1743,160 @@ index 64bc2fa9e..001b68724 100644
 2.43.0
 
 
-From aac270317163e1a2c5daef29c0f604ae25fb71e2 Mon Sep 17 00:00:00 2001
+From 7e4d805ef4a40a0337ac49169a297f1ff6bd62ae Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 00:30:43 +0000
-Subject: [PATCH 8/9] PLANE-SPACE-5-TEACHER: one Undo (the work bar's), the
+Date: Wed, 23 Dec 2026 00:43:27 +0000
+Subject: [PATCH 08/10] PLANE-SPACE-5-TEACHER: Pre-Flight no longer pulls the
+ capability file into the switch-off build; a system may not open with a
+ letter alone
+
+Found by the grading auditor: with the switch off, 450 of 783 built
+files differed from main's, because Pre-Flight imported
+toolCapabilities.js, which registers tools as it loads. Pre-Flight now
+reads one constant in the maths module, and a test holds the declared
+capability equal to it. The switch-off build is main's again, file for
+file.
+
+Also raised by the auditor: a Turn the planes system that opens with a
+letter already alone would have that part marked right after any one
+move. Pre-Flight refuses such a system.
+
+https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
+---
+ .../toolMath/planeSpace/planeSpaceMath.mjs    |  9 +++++++
+ src/platform/preflight/planeSpacePreflight.js | 25 ++++++++++---------
+ tests/platform/planeSpaceTeacherSide.test.mjs | 11 +++++---
+ tests/tools/planeSpaceRoute.test.mjs          |  9 +++++++
+ 4 files changed, 39 insertions(+), 15 deletions(-)
+
+diff --git a/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs b/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs
+index e2533398e..061daf50d 100644
+--- a/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs
++++ b/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs
+@@ -41,6 +41,13 @@ export const TURN_LIMITS = /* @__PURE__ */ Object.freeze({ moves: 40, multiplier
+ /** A question's own planes may be a little larger than what the build controls reach. */
+ const QUESTION_ENTRY_LIMIT = 99;
+ 
++/**
++ * Is the tool fit for a graded check with one try (an Exit Ticket, a Quiz, a Test, a Section Recovery)?
++ * Not yet: as the student works it says how the planes meet (the owner, Q226). Pre-Flight reads this, and a
++ * test holds the tool's declared capability (toolCapabilities.js, supportsAssessmentMode) equal to it.
++ */
++export const PLANE_SPACE_FIT_FOR_GRADED_CHECKS = false;
++
+ export const BUILD_GOALS = /* @__PURE__ */ Object.freeze(['onePoint', 'throughPoint', 'noSolutionNoParallel', 'sharedLine']);
+ export const PLANE_SPACE_MODES = /* @__PURE__ */ Object.freeze(['build', 'turn']);
+ 
+@@ -548,6 +555,8 @@ export const planeSpaceQuestionProblems = (question = {}) => {
+   if (point.some((coordinate) => coordinate.denominator !== 1)) problems.push('planeSpace system must have a whole-number solution, so the last form can be written with whole numbers.');
+   else if (point.some((coordinate) => Math.abs(coordinate.numerator) > PLANE_SPACE_BOX)) problems.push(`planeSpace system's solution must be inside the picture (each of x, y, z from ${-PLANE_SPACE_BOX} to ${PLANE_SPACE_BOX}).`);
+   if (isSolvedForm(system)) problems.push('planeSpace system is already solved: the student would have nothing to turn.');
++  // Each equation that names one letter alone is a part of the answer, so one given at the start would be marked right for nothing.
++  else if (soloCount(system) > 0) problems.push('planeSpace system must not start with a letter already alone in an equation (such as x = 4): that part of the answer would be given away. Use a system where every equation has at least two letters.');
+   if (!problems.length && !findTurnRoute(system)) problems.push(`planeSpace system could not be finished in ${TURN_LIMITS.moves} moves by any route the tool knows. Use a system with smaller numbers.`);
+   return problems;
+ };
+diff --git a/src/platform/preflight/planeSpacePreflight.js b/src/platform/preflight/planeSpacePreflight.js
+index 087813c11..fd837e57d 100644
+--- a/src/platform/preflight/planeSpacePreflight.js
++++ b/src/platform/preflight/planeSpacePreflight.js
+@@ -43,21 +43,16 @@
+  *     Space item. A Warm-Up Plane Space question with fixed numbers is not
+  *     dealt again: a Recovery of that Warm-Up either leaves it out or deals
+  *     the bound family's question, which is not Plane Space;
+- *   - the refusal is the tool's own declared capability
+- *     (toolCapabilities.js, supportsAssessmentMode: false). When the words
+- *     are reworked for graded use, that one line is what changes.
+- *
+- * Nothing here needs an answer key, because the item has none: the server
+- * works the verdict out from what the student builds or the moves they make.
+- *
+- * Pure: no React, no Firestore.
++ *   - the refusal is one constant, PLANE_SPACE_FIT_FOR_GRADED_CHECKS
++ *     (planeSpaceMath.mjs), which a test holds equal to the tool's declared
++ *     capability (toolCapabilities.js, supportsAssessmentMode: false). When
++ *     the words are reworked for graded use, those two change together.
+  */
+ import { PLANE_SPACE_TOOL, isPlaneSpaceItem } from '../../../functions/shared/learningDesignSwitches.mjs';
+-import { planeSpaceQuestionProblems } from '../../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs';
++import { PLANE_SPACE_FIT_FOR_GRADED_CHECKS, planeSpaceQuestionProblems } from '../../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs';
+ import { isTestCycleAssignment } from '../../../functions/shared/testCyclePolicy.mjs';
+ import { ACTIVITY_POLICIES, getEffectiveActivityPolicy, isActivityRole } from '../../../functions/shared/activityPolicies.mjs';
+ import { resolveQuestionActivityRole } from '../policies/activityPolicies.js';
+-import { getToolCapabilities } from '../../tools/toolCapabilities.js';
+ import { RECOVERY_SECTIONS } from '../../../functions/shared/recoveryPolicy.mjs';
+ import { isFamilyBackedQuestion } from '../../../functions/shared/questionFamilySlot.mjs';
+ import { assessRecoverySlot } from '../../../functions/shared/sectionRecoveryReadiness.mjs';
+@@ -71,8 +66,14 @@ const GIVEN_WORDS = 'Warm-Up, Classwork and Practice';
+ const SECTION_WORDS = /* @__PURE__ */ Object.freeze({ dol: 'an Exit Ticket', quiz: 'a Quiz', test: 'a Test' });
+ const sectionWords = (role) => SECTION_WORDS[role] || `a ${ACTIVITY_POLICIES[role]?.name || role}`;
+ 
+-/** Is the tool declared fit for a graded check with one try? (toolCapabilities.js) */
+-export const planeSpaceFitForGradedChecks = () => getToolCapabilities(PLANE_SPACE_TOOL).supportsAssessmentMode === true;
++/**
++ * Is the tool fit for a graded check with one try? One constant says so
++ * (planeSpaceMath.mjs), and a test holds the tool's declared capability
++ * (toolCapabilities.js, supportsAssessmentMode) equal to it. That file is not
++ * imported here: it registers tools as it loads, so importing it would put it
++ * in the built app of a switch-off build.
++ */
++export const planeSpaceFitForGradedChecks = () => PLANE_SPACE_FIT_FOR_GRADED_CHECKS === true;
+ 
+ /** Could a Section Recovery deal this Plane Space item again? Read as Recovery reads it (sectionRecoveryReadiness.mjs). */
+ export const planeSpaceComesBackInRecovery = (question = {}, { assignment = {}, role = '' } = {}) => {
+diff --git a/tests/platform/planeSpaceTeacherSide.test.mjs b/tests/platform/planeSpaceTeacherSide.test.mjs
+index 001b68724..d68f2b810 100644
+--- a/tests/platform/planeSpaceTeacherSide.test.mjs
++++ b/tests/platform/planeSpaceTeacherSide.test.mjs
+@@ -270,12 +270,17 @@ test('Section Recovery counts as one try: a Warm-Up Plane Space item that a Reco
+   assert.ok(model.errors.some((error) => error.startsWith('Question 1 is a Plane Space item that can come back in Section Recovery')), model.errors.join(' | '));
+ });
+ 
+-test('the refusal is the tool\'s own declared capability, and something reads it', async () => {
++test('the refusal is one constant that Pre-Flight reads, held equal to the tool\'s declared capability', async () => {
+   const { getToolCapabilities } = await import('../../src/tools/toolCapabilities.js');
+   const { planeSpaceFitForGradedChecks } = await import('../../src/platform/preflight/planeSpacePreflight.js');
+-  assert.equal(getToolCapabilities('planeSpace').supportsAssessmentMode, false);
++  const { PLANE_SPACE_FIT_FOR_GRADED_CHECKS } = await import('../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs');
++  assert.equal(PLANE_SPACE_FIT_FOR_GRADED_CHECKS, false);
++  assert.equal(getToolCapabilities('planeSpace').supportsAssessmentMode, PLANE_SPACE_FIT_FOR_GRADED_CHECKS, 'the declared capability and the constant change together');
+   assert.equal(planeSpaceFitForGradedChecks(), false);
+-  assert.match(readFileSync(new URL('../../src/platform/preflight/planeSpacePreflight.js', import.meta.url), 'utf8'), /getToolCapabilities\(PLANE_SPACE_TOOL\)\.supportsAssessmentMode === true/);
++  const source = readFileSync(new URL('../../src/platform/preflight/planeSpacePreflight.js', import.meta.url), 'utf8');
++  assert.match(source, /planeSpaceFitForGradedChecks = \(\) => PLANE_SPACE_FIT_FOR_GRADED_CHECKS === true/);
++  // Pre-Flight is in the built app whatever the switch is, so it must not import a file that registers tools as it loads.
++  assert.doesNotMatch(source, /^import [^\n]*toolCapabilities/m);
+ });
+ 
+ test('Pre-Flight blocks an item no student could do, in the item\'s own terms', () => {
+diff --git a/tests/tools/planeSpaceRoute.test.mjs b/tests/tools/planeSpaceRoute.test.mjs
+index 90f5c1c3f..dbbfe5037 100644
+--- a/tests/tools/planeSpaceRoute.test.mjs
++++ b/tests/tools/planeSpaceRoute.test.mjs
+@@ -87,6 +87,15 @@ test('Pre-Flight refuses a system with no known route, and tells the teacher wha
+   assert.deepEqual(planeSpaceQuestionErrors(turn(TOO_LONG), { questionNumber: 4 }), ['Question 4: planeSpace system could not be finished in 40 moves by any route the tool knows. Use a system with smaller numbers.']);
+ });
+ 
++test('Pre-Flight refuses a system that opens with a letter already alone: that part would be marked right for nothing', () => {
++  // x = 1 is given. The other two still need work, so the system is not solved.
++  const given = [[1, 0, 0, 1], [3, -2, 2, -3], [1, 4, 3, 6]];
++  assert.deepEqual(planeSpaceQuestionErrors(turn(given), { questionNumber: 2 }), ['Question 2: planeSpace system must not start with a letter already alone in an equation (such as x = 4): that part of the answer would be given away. Use a system where every equation has at least two letters.']);
++  // One letter with a number in front (2x = 2) is not yet alone, and is allowed.
++  assert.deepEqual(planeSpaceQuestionErrors(turn([[2, 0, 0, 2], [3, -2, 2, -3], [1, 4, 3, 6]])), []);
++  assert.deepEqual(planeSpaceQuestionErrors(turn(LESSON)), []);
++});
++
+ test('an already solved system needs no moves, and something that is not a system has no route', () => {
+   assert.deepEqual(findTurnRoute([[1, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, -1]]), []);
+   assert.equal(findTurnRoute([[1, 0, 0, 1]]), null);
+-- 
+2.43.0
+
+
+From 39b0cad176c657afebb1d53e3bf1437e10e7b5b7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 00:43:35 +0000
+Subject: [PATCH 09/10] PLANE-SPACE-5-TEACHER: one Undo (the work bar's), the
  canvas listed for contrast themes, and the draft sweep opens the tool
 
 What the full suite asked of this patch's tree: no Undo button of the
@@ -1779,32 +1929,36 @@ index 3d647dce2..9ad640c19 100644
 2.43.0
 
 
-From a1817a6627c3f03ab0de2ccb7cf186a76e4a95f9 Mon Sep 17 00:00:00 2001
+From 865c830baad85c96a0845bf661510e37691eee97 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 00:30:44 +0000
-Subject: [PATCH 9/9] PLANE-SPACE-5-TEACHER: ledger records keyed against the
+Date: Wed, 23 Dec 2026 00:43:38 +0000
+Subject: [PATCH 10/10] PLANE-SPACE-5-TEACHER: ledger records keyed against the
  patch it lands on
 
 https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
 ---
- .../shared/toolMath/planeSpace/planeSpaceMath.mjs.json          | 2 ++
- .../src/platform/contract/authoringIntentV5Core.js.json         | 2 +-
- .../src/platform/preflight/planeSpacePreflight.js.json          | 2 +-
- 3 files changed, 4 insertions(+), 2 deletions(-)
+ .../shared/toolMath/planeSpace/planeSpaceMath.mjs.json         | 3 +++
+ .../src/platform/contract/authoringIntentV5Core.js.json        | 2 +-
+ .../src/platform/preflight/planeSpacePreflight.js.json         | 2 +-
+ 3 files changed, 5 insertions(+), 2 deletions(-)
 
 diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs.json
-index 2e5f9d8d2..16d6a91d4 100644
+index 2e5f9d8d2..01786bd9f 100644
 --- a/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs.json
-@@ -1,6 +1,8 @@
+@@ -1,9 +1,12 @@
  [
  {"key":"2bc0b3c9008f7f12","at":"+333,4","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The exact whole-number arithmetic of three planes. Imported by the tool schema's switched check and by the tool; no top-level effect, so an off build drops it whole. This hunk: -export const turnSystemOf = (question = {}) => ( Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
-+{"key":"4829fd55f3fd487e","at":"+551","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The exact whole-number arithmetic of three planes. Imported by the tool schema's switched check and by the tool; no top-level effect, so an off build drops it whole. This hunk: +  if (!problems.length && !findTurnRoute(system)) problems.push(`planeSpace system could not be finished in $ Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
  {"key":"49909d8bb72df6b8","at":"+272,6","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The exact whole-number arithmetic of three planes. Imported by the tool schema's switched check and by the tool; no top-level effect, so an off build drops it whole. This hunk: +const startPlanesOf = (question = {}) => { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
-+{"key":"4d8d0bebb91850d9","at":"+444,79","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The exact whole-number arithmetic of three planes. Imported by the tool schema's switched check and by the tool; no top-level effect, so an off build drops it whole. This hunk: +const PIVOT_ORDERS = /* @__PURE__ */ Object.freeze([[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2 Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"4d8d0bebb91850d9","at":"+451,79","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The exact whole-number arithmetic of three planes. Imported by the tool schema's switched check and by the tool; no top-level effect, so an off build drops it whole. This hunk: +const PIVOT_ORDERS = /* @__PURE__ */ Object.freeze([[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2 Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"570b1052dbbf1eed","at":"+44,7","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The exact whole-number arithmetic of three planes. Imported by the tool schema's switched check and by the tool; no top-level effect, so an off build drops it whole. This hunk: +export const PLANE_SPACE_FIT_FOR_GRADED_CHECKS = false; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
  {"key":"733e234a25fa274f","at":"+249,21","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The exact whole-number arithmetic of three planes. Imported by the tool schema's switched check and by the tool; no top-level effect, so an off build drops it whole. This hunk: +export const namedPlanes = (value) => { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
  {"key":"881d23dbabb8b717","at":"+466","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The exact whole-number arithmetic of three planes. Imported by the tool schema's switched check and by the tool; no top-level effect, so an off build drops it whole. This hunk: -  if (!system) return [`planeSpace system must be three planes [a, b, c, d] of whole numbers no larger than $ Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
  {"key":"91788438703d4f05","at":"+280","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The exact whole-number arithmetic of three planes. Imported by the tool schema's switched check and by the tool; no top-level effect, so an off build drops it whole. This hunk: -  isPlaneTriple(question.startPlanes) && question.startPlanes.every(isBuildablePlane) Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"d6aa806485b157ef","at":"+453,2","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The exact whole-number arithmetic of three planes. Imported by the tool schema's switched check and by the tool; no top-level effect, so an off build drops it whole. This hunk: -    if (question.startPlanes != null && !(isPlaneTriple(question.startPlanes) && question.startPlanes.every(i Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"e101d949ed2cb95a","at":"+558,3","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The exact whole-number arithmetic of three planes. Imported by the tool schema's switched check and by the tool; no top-level effect, so an off build drops it whole. This hunk: +  else if (soloCount(system) > 0) problems.push('planeSpace system must not start with a letter already alone Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"fca8bb03b15a1dec","at":"+243","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the exact whole-number arithmetic of three planes. Imported by the tool schema's switched check and by the tool; no top-level effect, so an off build drops it whole. Tests: tests/tools/planeSpaceMath.test.mjs. This hunk: -    return `A flat wall: only ${PLANE_VARIABLES[kept]} is left.`; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
 diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
 index d78377c2d..7e61ede6e 100644
 --- a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
@@ -1817,13 +1971,13 @@ index d78377c2d..7e61ede6e 100644
  {"key":"4b86e88fb6161359","at":"+1205,5","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The `planeSpace` block on a lesson question is read only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`, in the destination rule and in the compile step; off, neither runs and the question compiles as before. This hunk: +  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && isObject(q.planeSpace)) return 'planeSpace'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/preflight/planeSpacePreflight.js.json b/docs/plans/switch-ledger/src/platform/preflight/planeSpacePreflight.js.json
-index 6c381f2d1..3e82f7802 100644
+index 6c381f2d1..f7d423296 100644
 --- a/docs/plans/switch-ledger/src/platform/preflight/planeSpacePreflight.js.json
 +++ b/docs/plans/switch-ledger/src/platform/preflight/planeSpacePreflight.js.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"951420c73baae1c2","at":"+1,67 (added)","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the Pre-Flight check; imported only for the switched line in assignmentV5PreflightModel.js, so an off build drops it. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
-+{"key":"b015057a499057e3","at":"+1,132 (added)","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the Pre-Flight check; imported only for the switched line in assignmentV5PreflightModel.js, so an off build drops it. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++{"key":"ec76fdc95cba56dc","at":"+1,133 (added)","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the Pre-Flight check; imported only for the switched line in assignmentV5PreflightModel.js, so an off build drops it. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
  ]
 -- 
 2.43.0

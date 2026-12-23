@@ -13,7 +13,7 @@ No answer key exists in the browser for either. The picture is a plain 2D canvas
 
 The design and the prototype it grew from are `docs/plans/2026-12-22-tools-reimagined.md` (concept 1) and `prototypes/tools-reimagined/` on the branch `claude/lane-tools-think-tank`. The new files' headers cite that plan; it is not on main at this base.
 
-**Where it may be given (the owner, Q226, 22 December).** Warm-Up, Classwork and Practice. It is kept out of exit tickets, and any other graded check with one try, until its screen-reader words describe the picture without saying how the planes meet. Pre-Flight refuses a Plane Space item in any section whose role gives one try (Exit Ticket, Quiz, Test), reading the number of tries from the role's own policy, and tells the teacher to move the question or use the written one. The screen auditor found two ways round the first form of this rule, and both are closed in patch 5: every one of a question's `variants` is checked as the question it becomes (the app lays one over the question when a student opens it), and the role is the one the app's own resolver gives, with an unknown role word refused outright. The refusal reads the tool's declared `supportsAssessmentMode: false`, so that one line is what changes when the tool is fit for graded checks. The repair routes that write questions without Pre-Flight are covered by the server rule in another lane, not here. Reworking the words for graded use is a later patch, to go to audit eleven before the tool is offered there. It is not in these seven.
+**Where it may be given (the owner, Q226, 22 December).** Warm-Up, Classwork and Practice. It is kept out of exit tickets, and any other graded check with one try, until its screen-reader words describe the picture without saying how the planes meet. Pre-Flight refuses a Plane Space item in any section whose role gives one try (Exit Ticket, Quiz, Test), reading the number of tries from the role's own policy, and tells the teacher to move the question or use the written one. The screen auditor found two ways round the first form of this rule, and both are closed in patch 5: every one of a question's `variants` is checked as the question it becomes (the app lays one over the question when a student opens it), and the role is the one the app's own resolver gives, with an unknown role word refused outright. The refusal reads one constant, `PLANE_SPACE_FIT_FOR_GRADED_CHECKS` in the maths module, and a test holds the tool's declared `supportsAssessmentMode: false` equal to it, so the two change together when the tool is fit for graded checks. The repair routes that write questions without Pre-Flight are covered by the server rule in another lane, not here. Reworking the words for graded use is a later patch, to go to audit eleven before the tool is offered there. It is not in these seven.
 
 **Section Recovery counts as one try (the owner, Q237).** A Warm-Up or Exit Ticket a student missed can come back as a Recovery, dealt again from a question family and answered once. An Exit Ticket is refused already. Pre-Flight also refuses a Warm-Up Plane Space item that a Recovery could deal again: one built from a question family (`questionFamily`), or one whose Recovery slot, read with Recovery's own `assessRecoverySlot`, is a Plane Space item. A Warm-Up Plane Space question with fixed numbers stays, because a Recovery does not deal it again: it either leaves that question out or deals the bound family's question, and no question family builds a Plane Space item. What Pre-Flight cannot know, and the server rule must hold: a replacement question a teacher issues inside a held Recovery, and any question written by a route that does not run Pre-Flight.
 
@@ -91,7 +91,7 @@ For every patch, on a clean checkout of the tree it leaves: lint; all of `tests/
 
 The switch ledger: each patch's records are keyed against the patch before it, which is the tree it lands on. Checked with `node scripts/switch-ledger.mjs --base <patch before> --head <this patch>`; every hunk has a box.
 
-Each patch has tests that fail without it. They are in `tests/tools/planeSpace*.test.mjs` and `tests/platform/planeSpace*.test.mjs` (98 tests by patch 7). For the lesson, the tests were run against the lesson as it was and six failed.
+Each patch has tests that fail without it. They are in `tests/tools/planeSpace*.test.mjs` and `tests/platform/planeSpace*.test.mjs` (99 tests by patch 7). For the lesson, the tests were run against the lesson as it was and six failed.
 
 In a browser (Chromium, 1366 by 768, a dev server with the switch on, the item mounted through the app's own question engine):
 
@@ -119,9 +119,18 @@ All four pass on the final tree.
 
 These are written for the off state and pass. When the owner turns the switch on, they will need Plane Space added to a fixture or a count, the same as for any new tool: the `toolDraftSyncContract` and `enterContractSurvey` fixtures; the count of 26 tools in `accessibilityCertificationContract` and `studentFocusNotObscured`; the gates that read `toolRegistry.js` as text (`toolDraftPersistenceContract`, `serverGradingCoverageGate`, `drawnQuestionKind`); the example in `assignmentKeySplitCoverageGate`; `SERVER_GRADING_COVERAGE.md`; and `SWITCH_DEFINES` and `TOOL_DRAFT_SWITCHED_SCENES` in `tests/platform/helpers/toolDraftRender.mjs`.
 
-## The lesson patch and the built app
+## The switch-off build, measured on patches 5, 6 and 7
 
-The lesson file is bundled into the app, so any change to it changes the built files. The content fixes lane's lesson patch alone changes 450 of the 783 built files against main (one data chunk, and the names of the files that point to it). With that patch in place, adding PLANE-SPACE-7-LESSON changes none: the switch-off build of (patches 1 to 6 + the content lane's patch) and of (the same + patch 7) are the same in all 783 files. The `planeSpace` blocks are dropped when the lesson is read with the switch off, before anything is bundled. So patch 7's gate compares its off build against the content lane's tree, not against main; patches 1 to 6 are compared against main.
+**A fault of mine, found by the grading auditor, and a wrong statement of mine, corrected.** For a time patch 5's switch-off build differed from main's in 450 of 783 files. The cause was one line: Pre-Flight imported `toolCapabilities.js`, which registers tools as it loads, so it was pulled into the built app. I had measured the off build before adding that line and not after, and I then blamed the difference on the content fixes lane's lesson patch. That was wrong: their patch changes no built file.
+
+Fixed in patch 5: Pre-Flight reads one constant in the maths module, and a test holds the tool's declared capability equal to it and fails if Pre-Flight imports that file again. Measured after the fix, each built with the switch off and compared file by file:
+
+- patches 1 to 5 against main: 0 of 783 files differ;
+- patches 1 to 6 against main: 0;
+- patches 1 to 6 plus the content lane's lesson patch against main: 0;
+- the same plus patch 7 against main: 0.
+
+Every gate below makes the same comparison against main.
 
 ## What the full suite found, and the fixes
 
@@ -149,6 +158,7 @@ Audit ten took patch 1 (switch off) with nothing owed, and asked for three thing
 
 1. **Patch 2:** a test that misses the point on each plane in turn (`tests/tools/planeSpaceThroughPoint.test.mjs`). The planes still meet in one point each time, so only the per-plane check can catch it. It fails when plane C's check is skipped.
 2. **Patch 5:** a system with large numbers may need more than the 40 moves an answer holds. Rather than a smaller number limit, Pre-Flight now gives no Turn the planes system unless a way to finish it inside the limit is known (`findTurnRoute` in `planeSpaceMath.mjs`; `tests/tools/planeSpaceRoute.test.mjs`). The grader and the screen never read the route.
+4. **Patch 5, raised later:** a Turn the planes system that opens with a letter already alone would have that part marked right after any one move. Pre-Flight refuses such a system.
 3. **Landing:** `vite.config.js` must end with ONE import of `CALCULATOR_TECHNIQUES`. This lane's line there is a separate import of `PLANE_SPACE`. When it is merged with another lane's change to the same lines, keeping both sides as they are imports `CALCULATOR_TECHNIQUES` twice.
 
 ## Polish notes
