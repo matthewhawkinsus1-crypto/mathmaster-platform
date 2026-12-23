@@ -2,6 +2,39 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## The keyboard link is not printed: every check in (23 December 2026, 12:25 UTC)
+
+**Covers:** `no-skip-link-on-paper` (`4c8cc7176ca5`), unchanged since I read it. Tree `342cf0de4f8f` on main `c9734b4b6bbe`, `ce805e5fb052` on main `5e709c6d28ac`, both from scratch.
+
+**Verdict: TAKE once the owner says yes.** The question: "When a page is printed from the browser, may the words *Skip to main content* no longer be printed on it?"
+
+**CI's large-text and accessibility jobs, on `c9734b4b6bbe`: all eight pass, every command exit 0.** This is where the first cut failed.
+
+| Job | Seconds |
+| --- | --- |
+| `browser-accessibility-contrast-and-targets` | 1,427 |
+| `browser-large-text` 1, 2, 3 | 363, 251, 653 |
+| `browser-teacher-large-text` 1, 2, 3 | 860, 1,120, 923 |
+| `browser-focus-not-obscured` | 998 |
+
+**On `5e709c6d28ac`:** `tests/tools` 2,031 pass, 0 fail, 0 skipped; 17 of CI's plain checks exit 0, lint among them; switch ledger exit 0; its own test and the ledger test, 15 pass.
+
+**Edited checks:** none. **Not run by me:** the full platform suite, the emulator suites, and the eight browser jobs again on `5e709c6d28ac`, which differs from the main they ran on in four files about a quotient of functions.
+
+## The double-click cure, with my change in it (23 December 2026, 12:25 UTC)
+
+**Covers:** `claude/lane-review-accessibility` at `acf2a5487`, on main `5e709c6d28ac`. Both trees are the lane's.
+
+| Patch | sha256 | Tree | Verdict |
+| --- | --- | --- | --- |
+| `QUESTION-TAKES-NO-EARLY-PRESS` | `6b7eff81b5ac` | `39996815c197` | **TAKE** once the owner says yes to its bytes |
+| `TEST-QUESTION-TAKES-NO-EARLY-PRESS-AFTER-QUESTION` | `2bece80ad579` | `0084c7c9bbeb` | **CONFIRMED**, with it |
+
+- The change is in as I wrote it, with a unit test and a check in journey P7 that taps Cancel every 300 ms and wants the question gone by the third tap. That check is new and strict enough: the old cut took four. Putting the old line back turns the unit test red.
+- 254 related tests, 0 fail, 0 skipped; ledger exit 0 on each and on both together.
+- Bytes on the first load, both together: 142 on sign-in, 147 on Student Home, 143 on Teacher Home. The owner's question is in the section on the smaller form.
+- **Owed:** CI's whole private-controls job with landing 01 and 02 under both (tree `03a6becf583d`), running here now; the lane's suites and other browser jobs.
+
 ## Six records-only joins for the accessibility lane's stacks: TAKE (23 December 2026, 12:13 UTC)
 
 **Covers:** `claude/lane-review-accessibility` at `dfc712a69`, `slice-patches/records-joins/`, on main `5e709c6d28ac`. I rebuilt each group from nothing, in the lane's order. Every tree is the lane's, and the switch ledger on the whole group is exit 0.
