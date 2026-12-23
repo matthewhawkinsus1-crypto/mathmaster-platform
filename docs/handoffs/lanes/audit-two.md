@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| DEMO-TRUE-SCREENS `b16400051eec…`, on the preview branch | **TAKE** |
 | QUESTION-BENCH-READS-SECTIONS `f0923eed236d…` | **TAKE WITH CHANGES** (one line), once the owner says yes |
 | QUESTION-BENCH-SUBMIT-COUNTS `66d6fa801d00…`, HONORS-MIX-READS-SECTIONS `a7bc72f2222c…` | **TAKE**, once the owner says yes |
 | LETTER-ALONE-FINISHES `35e275483f5c…` and the words after it `7764c44e2183…` | **TAKE**, once the owed suites and the owner's yes to the merge are in |
@@ -50,6 +51,39 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## THE DEMO SCHOOL'S TRUE SCREENS (demo sample work, slice 1): TAKE, for the preview branch
+
+**Covers:** `claude/lane-demo-sample-work` at `db32d90879d2`, `slice-patches/DEMO-TRUE-SCREENS.patch`, sha256 `b16400051eec6ffc8304aeaf0fbe7f777259ff65e160af5d74ec824dfccd1a17`, on `claude/preview-new-student-view` at `adf44521d739` (not main: the demo school is not there). Applied by me from scratch: tree `52466468d700`, the lane's. On the preview's newer head `e8a998768344`: tree `14173b32e303`, also the lane's; I did not run it there.
+
+- **Nothing under `src/`, `functions/`, the rules or the workflows changes.** One script line in `package.json`, five demo files, a new check and a new test.
+- **The ordinary test school is untouched.** I built its records three ways, before and after: the same, byte for byte.
+
+### Do the four screens now say what is true?
+
+I ran the lane's new check on both versions, and opened three of the four screens myself, at 1366x768 as the demo teacher.
+
+| Screen | On the old demo, by the check | Now |
+| --- | --- | --- |
+| Tests | our test tool's error, with "harness" and "fake" | "No secure exam sessions yet". Create a session says "This is not part of the demo school." |
+| Goals | 12 students in a class of 30, 10 of them not in the school | "30 students in the class. 0 set a goal", and 12 students for Period 1. True, and empty |
+| Failure notices | three people not in the school, and a TEAMS reading | "This class is not linked to TEAMS yet" |
+| A support plan | "synthetic" | the check and the new test pass: no such word, and no condition named. I did not reach this screen in my own drive |
+
+**The check is real.** On the old demo it exits 1 and names all of these. On the new one it opens 62 screens, exits 0, and lists 19 still empty, each with what it waits for. No workflow runs it yet, so it guards nothing until one does.
+
+**My faults:** 4 of 4 red (a condition in the plan's name, the old note, the old provider name, our machinery in the visitor's sentence).
+
+### The three suite failures
+
+- **Two I confirmed on the untouched base:** "every lesson a browser driver… is in DRIVER_LESSONS", and "over past pull requests…". Both fail the same way before and after.
+- **The third I could not find.** The lane puts it down to a built demo folder on its machine and does not name the test. With such a folder present, the 29 test files nearest the demo and 11 that scan the repository gave no third failure, before or after. The lane should name it.
+
+### Change with it, not after it
+
+The preview's start page (`scripts/lib/demoSchoolPreviewPage.mjs`) and `docs/preview/README.md` still tell visitors that Goals shows a made-up class. This patch makes that untrue. The lane says so and was not cleared to touch them. Whoever applies this should change those words in the same step.
+
+**How the pages were opened:** the built demo school, in the sealed, blocked and logged browser. No outside host tried. **Not run by me:** the full suite, and the demo's own journeys (the lane reports that Shot 1 fails the same way on the untouched base).
 
 ## THREE DEMO EVIDENCE PATCHES: the Question bench and the Honors mix
 
