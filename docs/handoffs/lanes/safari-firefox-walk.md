@@ -2,6 +2,41 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-23, second entry: the Chromium control, ready for the other two engines
+
+**Still no Safari or Firefox result.** Firefox and WebKit are not in the container; the download waits for a person's yes. Everything below is Chromium.
+
+**Correction:** the Chromium here is 159.0.8154.112. The entry below says 153, which I read from Playwright's list and had not checked.
+
+### What is ready
+
+- **The walk**, 72 steps at each of 1366x768, 1024x768 and 390x844, takes an engine name: `rig/run.sh firefox`. It first shows the block holds in that engine. 64 steps are the demo school (fake Firebase modules), 8 are real sign-in on the emulators.
+- **The comparison**, `rig/differences.mjs`, prints only what differs from Chromium. Checked: the control against itself gives 0 differences; a copy with five planted faults gives five.
+- **The control:** 71 of 72 steps work at every size. The one that fails is finding 1.
+- **The network block:** no request reached a real host in any of these runs. In the app's own walk it refused one kind, Google's sign-in script.
+
+### Findings so far (Chromium, so not differences between engines)
+
+| # | Severity | What | Steps | Picture | Where, my guess |
+|---|---|---|---|---|---|
+| 1 | SERIOUS for whoever has it, probably few | **With site storage refused, a student with the right ID and PIN cannot get in.** The server accepts the PIN. With session storage refused the form stays as it was and says nothing. With local storage refused the app opens, then shows "Something went wrong on this screen". With only the database refused, sign-in works. | Make `localStorage` or `sessionStorage` throw, as a browser set to block all site data does; sign in with ID and PIN | `pictures/storage-refused-silent.png`, `pictures/storage-refused-crash.png` | `src/auth/authService.js:134` (`setPersistence`), whose comment expects the session "simply will not persist"; `src/firebase.js:16` (the multi-tab cache) |
+
+I made the refusal by script. Ordinary private windows usually allow storage, so I expect this only where a person or a policy blocks all cookies. What Safari itself does with that setting is not checked.
+
+### The repository's drivers
+
+CI runs 196 drivers that open a browser. **47 use CDP, Chromium's debugging session, themselves** and cannot run whole on another engine: `driver-cdp.txt` lists every driver and the commands it uses. A few more may use it through `tests/browser/support/touchEmulation.mjs`; the runner notes that as it happens.
+
+The Chromium control over the drivers is **still running**, so there are no totals yet. Left out on purpose: the accessibility, contrast, theme, large-text and speed drivers. An earlier run was thrown away in part, because my dev server refused to serve fonts and one driver counted that as page errors. Two others were red in that run (`captureToolResponses`, and `questionFamilyCases`, which passed my ten-minute limit); both run again before I say anything about them.
+
+### Not walked, or only in part
+
+- **Google sign-in:** the block refuses the script it needs. Third-party cookies therefore were not tested.
+- **The secure Test:** left to the repository's own drivers, not in my walk.
+- **Tools:** all 27 in Math Tools Lab open and draw. Beyond opening I used only the math box, the graphing grid, the balance board, the scratchpad and the calculator.
+- **Sound** and read-aloud: only whether the engine offers them. Nothing was listened to.
+- **Printing** makes a PDF file; I checked that it is one, not how it looks.
+
 ## 2026-12-23, 01:00 UTC: the rig is safe to use; the two engines are not here
 
 **No Safari or Firefox result exists yet.** No difference has been looked for, and no journey has been walked in any engine.
@@ -41,7 +76,7 @@ Log: `safari-firefox-walk/rig/proof-requests.jsonl`. Picture: `safari-firefox-wa
 
 ### Not done, and known limits
 
-- The demo school's data is not in this rig yet: one made-up teacher, no class, no student.
+- At this entry the rig held one made-up teacher, no class, no student.
 - Google sign-in has not been tried here. Firebase's pop-up normally loads a script from a Google address, which the block refuses, so it may not be walkable in this rig.
 - No repository browser driver has been run on any engine.
 - The Storage emulator is not running.
@@ -54,3 +89,5 @@ None recorded: not looked for yet.
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 |---|---|---|---|---|---|
+| Library, Assign to class, Save Dates, at 1024x768 | Two pop-up messages sit over the blue "Create & Assign" button on the last step. It cannot be seen or pressed until they are closed; still covered after 9 seconds. Picture: `pictures/ipad-assign-button-covered.png` | yes | teacher | the message stack; `LessonPreflightModal.jsx` for the button | demo school, Two-Step Equations — Practice |
+| Math Tools Lab, Graphing, at 1024x768 | The tool is drawn over the list of tools, so the names under it cannot be pressed. Picture: `pictures/ipad-tool-over-list.png` | yes | teacher | not looked up | demo school |

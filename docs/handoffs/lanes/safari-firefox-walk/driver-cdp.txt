@@ -1,0 +1,197 @@
+driver	uses CDP itself	commands
+tests/browser/accessibilityKeyboardReachSelfTest.mjs	no	
+tests/browser/accessibilityTeacherAdminTabs.mjs	no	
+tests/browser/accessibilityTeacherLandmarks.mjs	no	
+tests/browser/accessibilityTeacherLiveClassTabs.mjs	no	
+tests/browser/accessibilityTeacherMenus.mjs	no	
+tests/browser/accessibilityTeacherStudentDetailTabs.mjs	no	
+tests/browser/accessiblePrimitives.mjs	no	
+tests/browser/accommodationReviewQa.mjs	no	
+tests/browser/afterLastMiss.mjs	yes	Emulation.setCPUThrottlingRate
+tests/browser/algebra1Module2Topic2.mjs	no	
+tests/browser/algebra2RadicalStepAlgebra.mjs	no	
+tests/browser/algebraicSubstitutionHandoff.mjs	no	
+tests/browser/algebraicSystems3x3.mjs	yes	Page.setFontSizes
+tests/browser/assessmentLeakGates.mjs	no	
+tests/browser/assignmentGraphingCalculator.mjs	no	
+tests/browser/assignmentMobile.mjs	no	
+tests/browser/calculatorKeyboard.mjs	no	
+tests/browser/captureRegistryToolResponses.mjs	no	
+tests/browser/captureToolResponses.mjs	no	
+tests/browser/clickMapLetterbox.mjs	no	
+tests/browser/closedQuestionEnter.mjs	no	
+tests/browser/closedVerdictChip.mjs	no	
+tests/browser/colourAloneCues.mjs	yes	Page.setFontSizes
+tests/browser/composedDraftRestore.mjs	no	
+tests/browser/composedOutcomePolicy.mjs	no	
+tests/browser/contrastReviewSelfTest.mjs	no	
+tests/browser/day1SystemsJourney.mjs	no	
+tests/browser/day2NonuniqueJourneys.mjs	no	
+tests/browser/divisionReplay.mjs	yes	Page.setFontSizes
+tests/browser/dolCloseCopy.mjs	no	
+tests/browser/draftEditTime.mjs	no	
+tests/browser/duplicateTabs.mjs	no	
+tests/browser/durableOutboxRecovery.mjs	no	
+tests/browser/errorRecovery.mjs	no	
+tests/browser/everyQuestionRenders.mjs	yes	Accessibility.enable Accessibility.getFullAXTree DOM.resolveNode Runtime.callFunctionOn Page.setFontSizes
+tests/browser/familyPinContainment.mjs	yes	Emulation.setCPUThrottlingRate
+tests/browser/feedbackReasons2.mjs	no	
+tests/browser/feedbackTeaches.mjs	no	
+tests/browser/feedbackTeachesHintPlace.mjs	no	
+tests/browser/figureDescriptions.mjs	yes	DOM.getDocument DOM.querySelector Accessibility.getPartialAXTree
+tests/browser/focusSafeToolControls.mjs	no	
+tests/browser/forcedColorsCertification.mjs	no	
+tests/browser/forcedColorsSelfTest.mjs	no	
+tests/browser/fractionTemplateGrading.mjs	no	
+tests/browser/gradeCenterMobile.mjs	no	
+tests/browser/graphDescription.mjs	yes	DOM.getDocument DOM.querySelector Accessibility.getPartialAXTree Accessibility.enable
+tests/browser/graphFeatureRushGame.mjs	yes	Emulation.setCPUThrottlingRate
+tests/browser/graphKeyboardRoute.mjs	yes	Accessibility.getFullAXTree
+tests/browser/graphPointCheck.mjs	yes	Input.dispatchTouchEvent
+tests/browser/graphingCalculatorDesmos.mjs	no	
+tests/browser/hintsThatFit.mjs	no	
+tests/browser/hostAccessibility.mjs	yes	DOM.getDocument DOM.querySelector Accessibility.getPartialAXTree
+tests/browser/keyboardSweep.mjs	yes	Runtime.evaluate DOM.describeNode Accessibility.getPartialAXTree Accessibility.enable DOM.enable
+tests/browser/lineGraphGame.mjs	yes	Input.dispatchTouchEvent
+tests/browser/linearMultipleRepresentations.mjs	yes	Page.setFontSizes
+tests/browser/liveChallengeChoiceKeyboard.mjs	no	
+tests/browser/liveChallengeShellQa.mjs	yes	HeapProfiler.collectGarbage Performance.enable Performance.getMetrics Runtime.evaluate Runtime.queryObjects Runtime.callFunctionOn Runtime.releaseObject Page.setWebLifecycleState Emulation.setCPUThrottlingRate HeapProfiler.takeHeapSnapshot Network.enable Runtime.getHeapUsage
+tests/browser/lmrProcessMode.mjs	no	
+tests/browser/mathBoxFocus.mjs	yes	Input.imeSetComposition Input.insertText
+tests/browser/mathEntryContract.mjs	no	
+tests/browser/mathFontsProduction.mjs	no	
+tests/browser/mathKeypadToolbar.mjs	no	
+tests/browser/mathSpeech.mjs	no	
+tests/browser/matrixLabFeedback.mjs	no	
+tests/browser/moduleRecoveryLock.mjs	no	
+tests/browser/myMathPathLandmarks.mjs	no	
+tests/browser/myMathPathProgress.mjs	no	
+tests/browser/myPathFreezeFailure.mjs	no	
+tests/browser/newStudentViewBarText.mjs	yes	Page.setFontSizes
+tests/browser/pathProgressTruth.mjs	no	
+tests/browser/pathSessionEnd.mjs	no	
+tests/browser/pathTopicBrowser.mjs	no	
+tests/browser/phoneToolPanelReach.mjs	no	
+tests/browser/planePhoneReach.mjs	no	
+tests/browser/planeReadoutEscape.mjs	no	
+tests/browser/planeReplay.mjs	yes	Page.setFontSizes
+tests/browser/plotInteraction.mjs	yes	Input.dispatchTouchEvent
+tests/browser/questionEditorPreflight.mjs	yes	Page.setFontSizes Page.enable Emulation.setCPUThrottlingRate HeapProfiler.enable HeapProfiler.collectGarbage
+tests/browser/questionEditorSupersession.mjs	no	
+tests/browser/questionFamilyCases.mjs	no	
+tests/browser/radicalReplay.mjs	yes	Page.setFontSizes
+tests/browser/radicalWorkshop.mjs	no	
+tests/browser/readAloudTranslate.mjs	yes	DOM.getDocument DOM.querySelector Accessibility.getPartialAXTree
+tests/browser/referenceCards.mjs	yes	Page.setFontSizes
+tests/browser/regressionCalculatorPhone.mjs	no	
+tests/browser/relationPlotGrading.mjs	no	
+tests/browser/renderStability.mjs	no	
+tests/browser/representationBridgePhoneStages.mjs	yes	Page.setFontSizes
+tests/browser/responseFormats.mjs	no	
+tests/browser/reviewMyWork.mjs	no	
+tests/browser/secureAccessParity.mjs	yes	Accessibility.enable Accessibility.getFullAXTree
+tests/browser/secureExamNavigation.mjs	no	
+tests/browser/secureExamToolFocus.mjs	no	
+tests/browser/secureResults.mjs	no	
+tests/browser/showTheStep.mjs	yes	Page.setFontSizes
+tests/browser/stagedQuestion.mjs	no	
+tests/browser/staleTabRecord.mjs	no	
+tests/browser/stepAlgebraFirstOperand.mjs	yes	Emulation.setCPUThrottlingRate
+tests/browser/stepAlgebraReplay.mjs	yes	Page.setFontSizes
+tests/browser/stepNotQueued.mjs	no	
+tests/browser/studentAccessibleNames.mjs	yes	Accessibility.enable Accessibility.getFullAXTree
+tests/browser/studentGradesRaise.mjs	no	
+tests/browser/studentHomeToday.mjs	no	
+tests/browser/studentResultUpNext.mjs	no	
+tests/browser/studentShellLargeText.mjs	yes	Page.setFontSizes Page.enable
+tests/browser/studentUxPlatform.mjs	yes	Emulation.setCPUThrottlingRate Page.enable Page.setFontSizes
+tests/browser/studentWhatChanged.mjs	no	
+tests/browser/submitNotQueued.mjs	no	
+tests/browser/systemsBackSubstitution.mjs	no	
+tests/browser/systemsRushScreens.mjs	no	
+tests/browser/systemsWorkspaceStudio.mjs	yes	Input.dispatchTouchEvent
+tests/browser/targetSizePinnedBar.mjs	no	
+tests/browser/teacherScreensA11ySweep.mjs	yes	Page.setFontSizes Page.enable
+tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs	no	
+tests/browser/teacherWorkflow/appUrlJourneys.mjs	yes	HeapProfiler.collectGarbage
+tests/browser/teacherWorkflow/askMyTeacherJourneys.mjs	no	
+tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs	no	
+tests/browser/teacherWorkflow/caseReviewJourneys.mjs	no	
+tests/browser/teacherWorkflow/districtIdJourneys.mjs	no	
+tests/browser/teacherWorkflow/dol2ReviewHonorsJourneys.mjs	no	
+tests/browser/teacherWorkflow/dolExtraTimeJourneys.mjs	no	
+tests/browser/teacherWorkflow/draftCrossDeviceJourneys.mjs	no	
+tests/browser/teacherWorkflow/draftSaveNoticeReloadJourneys.mjs	no	
+tests/browser/teacherWorkflow/enduranceJourneys.mjs	yes	Performance.enable Runtime.enable Runtime.discardConsoleEntries HeapProfiler.collectGarbage Performance.getMetrics
+tests/browser/teacherWorkflow/familyListReloadJourneys.mjs	no	
+tests/browser/teacherWorkflow/familyPinCrossDeviceJourneys.mjs	no	
+tests/browser/teacherWorkflow/findWorkJourneys.mjs	no	
+tests/browser/teacherWorkflow/honorsCcmrJourneys.mjs	no	
+tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs	no	
+tests/browser/teacherWorkflow/journeys.mjs	no	
+tests/browser/teacherWorkflow/latePassStepJourneys.mjs	no	
+tests/browser/teacherWorkflow/longGameJourneys.mjs	no	
+tests/browser/teacherWorkflow/matrixLabPhoneJourneys.mjs	yes	Page.setFontSizes
+tests/browser/teacherWorkflow/phoneSaveLineJourneys.mjs	yes	Page.setFontSizes Page.enable
+tests/browser/teacherWorkflow/practicePassSwitchJourneys.mjs	no	
+tests/browser/teacherWorkflow/practicePassTeamsJourneys.mjs	no	
+tests/browser/teacherWorkflow/prerequisiteEarlyJourneys.mjs	no	
+tests/browser/teacherWorkflow/privateControlsJourneys.mjs	no	
+tests/browser/teacherWorkflow/radicalServerGradingJourneys.mjs	no	
+tests/browser/teacherWorkflow/recoveryDraftCrossDeviceJourneys.mjs	no	
+tests/browser/teacherWorkflow/recoveryHoldJourneys.mjs	yes	Emulation.setCPUThrottlingRate Network.emulateNetworkConditions
+tests/browser/teacherWorkflow/resizeLoopJourneys.mjs	yes	Page.setFontSizes
+tests/browser/teacherWorkflow/responseInspectorJourneys.mjs	no	
+tests/browser/teacherWorkflow/restoredDraftFocusRaceJourneys.mjs	yes	Emulation.setCPUThrottlingRate Network.enable Network.emulateNetworkConditions
+tests/browser/teacherWorkflow/sectionDoorJourneys.mjs	no	
+tests/browser/teacherWorkflow/staarModeJourneys.mjs	no	
+tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs	yes	Emulation.setCPUThrottlingRate
+tests/browser/teacherWorkflow/studentNameJourneys.mjs	no	
+tests/browser/teacherWorkflow/studentScreenChange.mjs	no	
+tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs	no	
+tests/browser/teacherWorkflow/supportEvidenceJourneys.mjs	no	
+tests/browser/teacherWorkflow/teacherCodeRecovery.mjs	no	
+tests/browser/teacherWorkflow/teacherSignalsJourneys.mjs	no	
+tests/browser/teacherWorkflow/teamsExtraCreditJourneys.mjs	no	
+tests/browser/teacherWorkflow/teamsGradeJourneys.mjs	no	
+tests/browser/teacherWorkflow/teamsMakeupRulesJourneys.mjs	no	
+tests/browser/teacherWorkflow/teamsMakeupSetJourneys.mjs	no	
+tests/browser/teacherWorkflow/teamsNextStepsJourneys.mjs	no	
+tests/browser/teacherWorkflow/teamsOutlookJourneys.mjs	no	
+tests/browser/teacherWorkflow/teamsPassesJourneys.mjs	no	
+tests/browser/teacherWorkflow/teamsRemovalJourneys.mjs	no	
+tests/browser/teacherWorkflow/walkthroughJourneys.mjs	no	
+tests/browser/teacherWorkflow/warmupReopenJourneys.mjs	yes	Emulation.setCPUThrottlingRate Network.emulateNetworkConditions
+tests/browser/teamsEmailPage.mjs	no	
+tests/browser/teamsFailureNotices.mjs	no	
+tests/browser/teamsReportCardPage.mjs	no	
+tests/browser/testCycleLifecycleQa.mjs	no	
+tests/browser/testCycleRichToolQa.mjs	no	
+tests/browser/toolAttemptOutcome.mjs	no	
+tests/browser/toolChoiceGroups.mjs	no	
+tests/browser/toolDraftSyncSweep.mjs	no	
+tests/browser/toolFocusAndUndo.mjs	no	
+tests/browser/toolKeyboardDataModelingAndSystemsCss.mjs	no	
+tests/browser/toolKeyboardDragAlternatives.mjs	no	
+tests/browser/toolKeyboardNumberLine.mjs	no	
+tests/browser/toolKeyboardRegression.mjs	no	
+tests/browser/toolKeyboardRelationMapping.mjs	no	
+tests/browser/toolKeyboardThreePlane.mjs	no	
+tests/browser/toolOutcomeReach.mjs	no	
+tests/browser/toolPolicyGates.mjs	no	
+tests/browser/touchAfterScreenshot.mjs	no	
+tests/browser/typedEntryRefusal.mjs	no	
+tests/browser/unansweredChoiceGates.mjs	no	
+tests/browser/unchangedConfirmWorkView.mjs	no	
+tests/browser/undoTyping.mjs	no	
+tests/browser/warmupReopenDraft.mjs	yes	Emulation.setCPUThrottlingRate Network.emulateNetworkConditions
+tests/browser/wheelEscape.mjs	no	
+tests/browser/workBarPrimaryLabel.mjs	yes	DOM.enable CSS.enable DOM.getDocument DOM.querySelector CSS.getPlatformFontsForNode
+tests/browser/workViewCertification.mjs	no	
+tests/browser/workViewHelpReach.mjs	no	
+tests/browser/workViewMatrix.mjs	no	
+tests/browser/workViewOpenerCover.mjs	yes	Page.enable Page.setFontSizes
+tests/browser/workViewReference.mjs	no	
+tests/browser/workViewTerminalTransition.mjs	no	
+tests/browser/workedExamplePlayer.mjs	yes	Page.setFontSizes
+tests/browser/workflowStepEnter.mjs	no	
