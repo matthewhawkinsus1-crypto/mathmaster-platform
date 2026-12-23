@@ -40,6 +40,24 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-23 11:35 UTC: main moved again, to `5e709c6d28ac` (#940); every held patch applies unchanged
+
+It moved four files, all about function operations. None is touched by these patches.
+
+| patch | tree on `5e709c6d28ac` |
+| --- | --- |
+| given week `05bde298…` | `fbdc9b6dc9629def4fa3f58b6ec78f9a4ae3708c` |
+| teacher not greeted `127cb922…`, on top of it | `f8b64a5bb59e70a7fdb9e9fcccc2e7dee79d4522` |
+| planned is not the given week `4521595a…` | `1d3a21be4522c3fa1915730ac7fab01aeb8435a7` |
+| settings stay with their class `55ed974b…` | `788dd620643ff43c2d6d294754aacbc93fa280e4` |
+| list patch `838bdd71…` | `2905b7698ae6a5667caa028916a952df14904154` |
+| Q253 `8d75f615…` | `1160b7f62c83150cba0a57e99e98dd3f869a5671` |
+| all six joined, ledger exit 0 | `be24315a8da0ce029b0b34e92ff52433bfc10ff6` |
+
+**The browser run goes on, on `c9734b4b6bbe`, and will be labelled with that base.** When it ends, these start by themselves on the joined tree above: tests/tools, the 16 plain checks, build, budget, build:firebase, lint, ledger, the switch-ledger tests, and the tests near the moved file and near these patches. The whole of tests/platform is not run again for this base.
+
+Main's CI runs 51305968648 (`c9734b4b6bbe`) and 51319766208 (`5e709c6d28ac`) had not finished when last looked at; neither is cited as green.
+
 ## 2026-12-23 11:31 UTC: audit two says TAKE on four patches, once their conditions are met
 
 From `claude/lane-audit-two` at `ca5bafd2a`. All on `c9734b4b6bbe`.
