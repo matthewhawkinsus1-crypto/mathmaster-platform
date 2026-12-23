@@ -52,6 +52,20 @@ Patch A comes in two forms, because it and patch 1 both start the lab's switch l
 
 Main has since moved to `44403d0d1`. A still applies there. Patch 1 needs a small re-cut in one table of `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`; no code conflicts.
 
+### One more test, asked for by audit eight
+
+Audit eight's verdict on A and on patch 5 of Grab the Graph is TAKE, A with the owner's yes. It misspelt one of the measured bars' names and every test stayed green. `lab-equal-units/LAB-EQUAL-UNITS-bar-names-test.patch` closes that. It changes one test file and goes on after either form of A.
+
+| | |
+| --- | --- |
+| sha256 | `53ebc31ea676f151efc67b5e7b6368af4f4964963882fee0c91ba1a2549e9881` |
+| Tree after, on A alone | `de6550bd2795bedbf0b9fe40281d406b1a046753` |
+| Tree after, on everything | `3ca260dfc7b6189507b849933ff9432dc5f4ccc9` |
+
+The file's 4 tests pass, and each of the three names misspelt, or the setting renamed in `App.css`, turns it red. The full suites were not run again for it.
+
+**When merging:** A and the patch GREYED-SUBMIT-IS-REACHABLE both start the ledger record `TransformationsLab.jsx.json`. The code does not clash; whichever lands second needs the two records joined (audit eight).
+
 ## Checks
 
 | Check | Result |
