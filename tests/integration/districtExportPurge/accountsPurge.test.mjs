@@ -121,13 +121,18 @@ test('the sign-in accounts and stored files the export proves are an ended distr
   }, { project: PROJECT });
   await accountsOf('south-test');
   await accountsOf('north-test');
+  // South's second student also signs in with Google, linked as linkGoogleAccount leaves it.
+  const googleEmail = 'kid.two@south-test.example.org';
+  await db.doc(`studentDirectory/${googleEmail}`).set({ email: googleEmail, uid: 'g-south-kid', studentId: 'south-test-stu-2', district: 'south-test' });
+  await auth.createUser({ uid: 'g-south-kid', email: googleEmail });
+  await auth.setCustomUserClaims('g-south-kid', { role: 'student', studentId: 'south-test-stu-2' });
   // An account that names one of south's students in its claims but is not that student's sign-in: unproven, left.
   await auth.createUser({ uid: 'stray-account' });
   await auth.setCustomUserClaims('stray-account', { role: 'student', studentId: 'south-test-stu-1' });
   await auth.createUser({ uid: 'nobody', email: 'nobody@example.org' });
   await bucket.file('elsewhere/notes.txt').save('not a classroom resource');
   const databaseBefore = await everything();
-  const southAccounts = ['student:SOUTH-TEST-STU-1', 'student:SOUTH-TEST-STU-2', 't-south-test'];
+  const southAccounts = ['g-south-kid', 'student:SOUTH-TEST-STU-1', 'student:SOUTH-TEST-STU-2', 't-south-test'];
   const southFile = 'classroomResources/t-south-test/south-test-assignment-1/handout.txt';
   const accountsBefore = await accounts();
   const filesBefore = await files();
@@ -151,8 +156,9 @@ test('the sign-in accounts and stored files the export proves are an ended distr
   // Audit finding 6: --execute without --plan writes the list for review, names nobody on the terminal, and deletes nothing.
   const planning = script('purge-district-accounts.mjs', execute);
   assert.equal(planning.status, 0, planning.stdout + planning.stderr);
-  assert.match(planning.stdout, /^PLAN WRITTEN\. Nothing was deleted\.\n\nWould delete 2 student and 1 teacher sign-in accounts and 1 stored files of district "south-test"\./);
+  assert.match(planning.stdout, /^PLAN WRITTEN\. Nothing was deleted\.\n\nWould delete 3 student and 1 teacher sign-in accounts and 1 stored files of district "south-test"\./);
   const planSha256 = /--plan ([0-9a-f]{64})/.exec(planning.stdout)[1];
+  assert.match(planning.stdout, /--acknowledge-unlabelled-accounts 4\n/);
   assert.ok(!southAccounts.some((uid) => (planning.stdout + planning.stderr).includes(uid)), 'no account is named on the terminal');
   assert.deepEqual([await accounts(), await files()], [accountsBefore, filesBefore], 'planning deletes nothing');
   const plan = JSON.parse(fs.readFileSync(path.join(out, 'account-purge-plan.json'), 'utf8'));
@@ -175,8 +181,13 @@ test('the sign-in accounts and stored files the export proves are an ended distr
   assert.match(edited.stderr, /was edited, reordered or cut after it was written\. Nothing was deleted\./);
   assert.deepEqual([await accounts(), await files()], [accountsBefore, filesBefore], 'the spared student, and everyone else, is still there');
   fs.writeFileSync(planFile, original);
+  // Unlabelled accounts not acknowledged: refused.
+  const unacknowledged = script('purge-district-accounts.mjs', [...execute, '--plan', planSha256]);
+  assert.equal(unacknowledged.status, 1, unacknowledged.stdout + unacknowledged.stderr);
+  assert.match(unacknowledged.stderr, /carry no district label[\s\S]*Nothing was deleted\./);
+  assert.deepEqual([await accounts(), await files()], [accountsBefore, filesBefore]);
   // The reviewed plan: deleted.
-  const run = script('purge-district-accounts.mjs', [...execute, '--plan', planSha256]);
+  const run = script('purge-district-accounts.mjs', [...execute, '--plan', planSha256, '--acknowledge-unlabelled-accounts', '4']);
   assert.equal(run.status, 0, run.stdout + run.stderr);
   assert.match(run.stderr, new RegExp(`^Backend: the EMULATORS \\(Firestore at [^,]+, Auth at [^,]+, Storage at [^)]+\\) for ${PROJECT}, not a real project\\.$`, 'm'));
 
@@ -187,7 +198,7 @@ test('the sign-in accounts and stored files the export proves are an ended distr
   assert.deepEqual(await everything(), databaseBefore, 'this step writes nothing to the database');
   const certificate = JSON.parse(fs.readFileSync(path.join(out, ACCOUNT_CERTIFICATE_FILE), 'utf8'));
   assert.equal(certificate.complete, true);
-  assert.deepEqual([certificate.deleted.studentAccounts, certificate.deleted.teacherAccounts, certificate.deleted.files, certificate.remaining], [2, 1, 1, []]);
+  assert.deepEqual([certificate.deleted.studentAccounts, certificate.deleted.teacherAccounts, certificate.deleted.files, certificate.remaining], [3, 1, 1, []]);
   assert.ok(certificate.notDeleted.unproven.some((entry) => /stray-account/.test(entry.what)), 'the account that only looks like the district\'s is named, not deleted');
 });
 

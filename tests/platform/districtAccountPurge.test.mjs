@@ -57,7 +57,8 @@ const TEACHER = { uid: 'google-uid-teacher-1', email: 'teacher.one@school.exampl
 const ADMIN_UID = 'google-uid-admin';
 
 /** The district's records: two students, a teacher, the administrator in the directory, one assignment. */
-const school = (record = endedRecord()) => new FakeDistrictDatabase({
+const school = (record = endedRecord(), extra = {}) => new FakeDistrictDatabase({
+  ...extra,
   'grades/stu-1': { name: 'Ada' },
   'grades/Stu-2': { name: 'Ben' },
   'grades/stu-1/attemptSignals/sig-1': { kind: 'pause' },
@@ -114,7 +115,7 @@ const run = async (services, exportDir, options = {}) => {
   const outDir = options.outDir ?? newDirectory('certificate');
   const planned = await once(services, exportDir, { ...options, outDir });
   assert.equal(planned.outcome, 'planned');
-  return once(services, exportDir, { ...options, outDir, plan: planned.planSha256 });
+  return once(services, exportDir, { acknowledgedUnlabelled: planned.counts.unlabelledAccounts || null, ...options, outDir, plan: planned.planSha256 });
 };
 const world = (record) => ({ db: school(record), auth: accounts(), bucket: files() });
 
@@ -279,6 +280,71 @@ test('whose an account is: only what the export proves; the administrator never'
   assert.equal(accountVerdict({ uid: 'any', email: ROOT_ADMIN_EMAIL.toUpperCase() }, identities).verdict, 'protected');
 });
 
+test('a student\'s Google account is proven by the exported studentDirectory record of it, and only when everything agrees', async () => {
+  const directory = {};
+  const link = (email, uid, studentId) => { directory[`studentDirectory/${email}`] = { email, uid, studentId }; };
+  link('ada@school.example.org', 'g-ada', 'stu-1');
+  link('wrong-claims@school.example.org', 'g-claims', 'Stu-2');
+  link('moved@school.example.org', 'g-moved', 'Stu-2');
+  link('gone@school.example.org', 'g-gone', 'stu-404');
+  link(TEACHER.email, 'g-teacher-address', 'stu-1');
+  link('twice-a@school.example.org', 'g-twice', 'stu-1');
+  link('twice-b@school.example.org', 'g-twice', 'Stu-2');
+  link('role@school.example.org', 'g-role', 'stu-1');
+  const db = school(endedRecord(), directory);
+  const exportDir = newDirectory('export');
+  await exportDistrictData({ db, district: CURRENT, outDir: exportDir, execute: true, project: PROJECT, assumeSingleDistrict: true, currentDistrictId: CURRENT, operator: 'Test Operator' });
+  const identities = districtIdentitiesFromExport(exportDir, verifyDistrictExport(exportDir).manifest);
+  const student = (uid, email, studentId) => ({ uid, email, customClaims: { role: 'student', studentId } });
+
+  assert.deepEqual(accountVerdict(student('g-ada', 'Ada@school.example.org', 'stu-1'), identities), { verdict: 'district', kind: 'student' });
+  for (const user of [
+    student('g-claims', 'wrong-claims@school.example.org', 'stu-1'),
+    { uid: 'g-claims', email: 'wrong-claims@school.example.org', customClaims: {} },
+    student('g-moved', 'someone-else@school.example.org', 'Stu-2'),
+    student('g-gone', 'gone@school.example.org', 'stu-404'),
+    student('g-teacher-address', TEACHER.email, 'stu-1'),
+    student('g-twice', 'twice-a@school.example.org', 'stu-1'),
+    student('g-twice', 'twice-b@school.example.org', 'Stu-2'),
+    { uid: 'g-role', email: 'role@school.example.org', customClaims: { role: 'teacher', studentId: 'stu-1' } },
+  ]) assert.equal(accountVerdict(user, identities).verdict, 'unproven', `${user.uid} ${user.email}`);
+});
+
+test('an account labelled with another district is never deleted: a student\'s PIN account, a teacher\'s and a Google account', async () => {
+  const db = school(endedRecord(), { 'studentDirectory/ada@school.example.org': { email: 'ada@school.example.org', uid: 'g-ada', studentId: 'stu-1' } });
+  const exportDir = await exportOf(db);
+  const identities = districtIdentitiesFromExport(exportDir, verifyDistrictExport(exportDir).manifest);
+  for (const user of [
+    { uid: 'student:STU-1', customClaims: { role: 'student', studentId: 'stu-1' } },
+    { uid: TEACHER.uid, email: TEACHER.email, customClaims: { role: 'teacher' } },
+    { uid: 'g-ada', email: 'ada@school.example.org', customClaims: { role: 'student', studentId: 'stu-1' } },
+  ]) {
+    const labelled = (district) => ({ ...user, customClaims: { ...user.customClaims, district } });
+    assert.equal(accountVerdict(user, identities).verdict, 'district', user.uid);
+    assert.equal(accountVerdict(labelled(CURRENT), identities).verdict, 'district', user.uid);
+    for (const other of ['north-test', '', 7]) assert.equal(accountVerdict(labelled(other), identities).verdict, 'unproven', `${user.uid} ${other}`);
+  }
+});
+
+test('accounts with no district label are deleted only when their number is typed back; labelled ones need no acknowledgement', async () => {
+  const services = world();
+  const exportDir = await exportOf(services.db);
+  const outDir = newDirectory('certificate');
+  const planned = await once(services, exportDir, { outDir });
+  assert.equal(planned.counts.unlabelledAccounts, 3);
+  for (const acknowledgedUnlabelled of [null, 2, 4]) {
+    await assert.rejects(once(services, exportDir, { outDir, plan: planned.planSha256, acknowledgedUnlabelled }), /--acknowledge-unlabelled-accounts 3\. Nothing was deleted/);
+  }
+  assert.equal(services.auth.calls.filter((call) => call.op === 'deleteUser').length, 0);
+  const done = await once(services, exportDir, { outDir, plan: planned.planSha256, acknowledgedUnlabelled: 3 });
+  assert.equal(done.certificate.unlabelledAccountsAcknowledged, 3);
+
+  const labelled = world();
+  for (const user of labelled.auth.users.values()) user.customClaims = { ...user.customClaims, district: CURRENT };
+  const second = await run(labelled, await exportOf(labelled.db));
+  assert.deepEqual([second.outcome, second.certificate.unlabelledAccountsAcknowledged], ['deleted', 0]);
+});
+
 test('whose a stored file is: only one filed under an exported assignment whose labels agree', async () => {
   const services = world();
   const exportDir = await exportOf(services.db);
@@ -352,7 +418,7 @@ test('the certificate: counts, when, by whom, what was not proven and why, and w
   const text = fs.readFileSync(path.join(outDir, ACCOUNT_CERTIFICATE_TEXT_FILE), 'utf8');
   assert.match(text, /2 student sign-in accounts, 1 teacher sign-in accounts, 1 stored files/);
   assert.match(text, /account legacy-uid-ada: Its claims name the district's student "stu-1"/);
-  assert.match(text, /No sign-in account carries a district claim/);
+  assert.match(text, /An account with no label is deleted only when the operator acknowledged/);
   // A finished run is never run over.
   await refused(world(), exportDir, { outDir }, /already holds a certificate/);
   assert.ok(fs.existsSync(path.join(outDir, ACCOUNT_CERTIFICATE_FILE)));
@@ -446,7 +512,7 @@ test('--execute without --plan writes the list for review and deletes nothing; w
   const outDir = newDirectory('certificate');
   const authBefore = services.auth.dump();
   const planned = await once(services, exportDir, { outDir });
-  assert.deepEqual([planned.executed, planned.outcome, planned.counts], [false, 'planned', { studentAccounts: 2, teacherAccounts: 1, files: 1 }]);
+  assert.deepEqual([planned.executed, planned.outcome, planned.counts], [false, 'planned', { studentAccounts: 2, teacherAccounts: 1, files: 1, unlabelledAccounts: 3 }]);
   assert.match(planned.planSha256, /^[0-9a-f]{64}$/);
   assert.deepEqual(services.auth.dump(), authBefore, 'nothing was deleted');
   assert.equal(services.auth.calls.filter((call) => call.op === 'deleteUser' || call.op === 'revokeRefreshTokens').length, 0);
@@ -497,7 +563,7 @@ test('--execute without --plan writes the list for review and deletes nothing; w
     list.planSha256 = sha256(canonicalJson(rest));
   }), /was edited, reordered or cut/);
   // The plan's own directory, with the plan's sha256: deleted, exactly the list.
-  const done = await once(services, exportDir, { outDir, plan: planned.planSha256 });
+  const done = await once(services, exportDir, { outDir, plan: planned.planSha256, acknowledgedUnlabelled: 3 });
   assert.equal(done.outcome, 'deleted');
   assert.ok(plan.accounts.every((uid) => !services.auth.users.has(uid)));
   // A directory holding anything but the plan is refused even with a plan.
