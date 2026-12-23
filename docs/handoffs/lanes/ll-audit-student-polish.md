@@ -4,6 +4,49 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### Every tree on main `c31cb695c453`, 2026-12-23, 16:40 UTC
+
+Main moved again: 157 files, lesson content, answer checking and their tests. **Every patch applies with the same file, and every verdict carries over,** except FILL-THE-WINDOW and POLISH-33, which still need new cuts. The whole order, one step at a time, the ledger 0 at each:
+
+| Step | Tree |
+| --- | --- |
+| the 26, `65a9933c…` | `b404ade08991` |
+| 167 A, `bdccc315…` | `6245512d94f8` |
+| 167 B, `185975bf…` | `aae83f9dfef0` |
+| the bar patch, `039301c2…` | `7e9419baec97` |
+| 167 L, `b51a6fc9…` | `ff999f3812c1` |
+| ASSIGNMENT-SHEET-BESIDE-QUESTION | `98128386e982` |
+| ASSIGNMENT-SHEET-ON-A-PHONE | `686b01c4d6c0` |
+| ASSIGNMENT-SHEET-BESIDE-WORK-VIEW | `08eaa7dfe56f` |
+| ASSIGNMENT-SHEET-FORMULAS-FIT | `9863644d6303` |
+| the strip, if the owner chooses it | `4fbf57652c68` |
+
+`tests/tools`, the plain checks and the platform tests near these patches are running on the last of these; the counts follow.
+
+**The squeeze lane's tree for all eight of its patches, `458b8924ecb7`, is confirmed.** It has now pushed the join, `9381f5a9…`, for checking only. On `dc8f618d28a3` it gives that tree, ledger 0. Against my own rebuild it differs in two ledger records and one named edit to form 2's hand-run check, `secureExamToolRoom.mjs`. The edit keeps the size, 700 by 700, and what is expected; it reads whichever element scrolls. It is as strict as before.
+
+**Suites reported by the lanes on `dc8f618d28a3`:** the whole order through L, `20d09d1732c8`: 22,361 run, 22,359 passed, 0 failed, 2 skipped. The 26 alone, `a9f7a54f7263`: 22,343 run, 22,341 passed, 0 failed, 2 skipped. Browser jobs are still owed for both.
+
+Trees, each patch alone unless said:
+
+| Patch | Tree | Patch | Tree | Patch | Tree |
+| --- | --- | --- | --- | --- | --- |
+| ROW-24 | `119ea1a407ed` | ROW-168 | `f6d357a45eb6` | ROW-55 | `f24a2ffe9d1b` |
+| ROW-246 | `e0c99faae429` | INTERVAL-KEEPS-BOTH-ENDS | `8a888ccad0d7` | ROW-368 | `76a319d21145` |
+| ROW-180 | `5550ac00ec95` | ROW-109 | `3298f9398ad8` | ROW-235 | `748a4b800929` |
+| TIED-MEDAL | `9045d30c7e72` | SHARES-ADD-TO-100 | `53f30215150f` | ROW-210 | `9988311fc062` |
+| ROW-266 | `0822d451478e` | ROW-212 | `539bd69f0f51` | PHONE-TASK-FRACTION | `ab1a506b618a` |
+| GRADES-BOXES-APART | `4f3ecc1275c4` | WORDS-START-AT-THE-LEFT | `6e294611cdab` | F57-TAB-WHILE-LOADING | `40221ab1a831` |
+| BLANK-POWER-RAISED | `c14ebb552823` | GRADES-CAUGHT-UP | `ed0201e61cd3` | SHEET-BESIDE-QUESTION | `4083e5ea07f3` |
+| SHEET-ON-A-PHONE, after the first | `e0ec61ab9378` | SHEET-BESIDE-WORK-VIEW, after the two | `a3f8093fbb0a` | BOXES, after CAUGHT-UP | `ee8d205685da` |
+| ROW-23 | `99136f4d3b01` | FOCUS-ON-ONE-BOX | `74379f831dd7` | PATH-MENU-AT-THE-LEFT | `8125cf5c0ebb` |
+| HINT-LINES-AT-THE-LEFT | `b0789ad1f34f` | REWARDS-WAITING-BUTTON | `1c05ea61c1b2` | LABEL-BY-ITS-BOX | `ad6fc2c1f654` |
+| HISTORY, second cut | `267898f5640f` | LABEL, after ROW-24 | `8f7b69fa4b90` | 167 A | `85bfdca7df71` |
+| 167 B | `a246549999fa` | 167 A, B | `86db55066046` | 167 B2 | `5bc489da0afa` |
+| 167 A, B2 | `c9734c7b6c31` | 167 C | `b4e866503fe3` | 167 A, B, C | `1d01e4c8f8a9` |
+| 167 A, B2, C | `2ec629ffa9f3` | 167 L | `b97ffac1ee4e` | 167 A, B, L | `ebdaeb41804c` |
+| the bar patch | `25ba8095a545` | 167 B, bar | `35bf01c01d70` |  |  |
+
 ### ASSIGNMENT-SHEET-FORMULAS-FIT and the strip's fifth cut, read 2026-12-23, 16:35 UTC: no fault found. No verdict word until the lane's full suite is in, by the lead's request
 
 **1. ASSIGNMENT-SHEET-FORMULAS-FIT `9722ae5fed551e0822f08e0eadc39e2ebf61cbdca49a261c321b795406f8f0a1`,** on the three sheet patches. Tree `3fd46b4a2708` on `dc8f618d28a3`, as stated. Ledger 0 on its step, lint 0. A formula too wide for its card is drawn smaller, to fit, and never under its ordinary 18 pixels.
@@ -46,7 +89,7 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 The first four belong together: ON-A-PHONE without FORMULAS-FIT cuts eight formulas on a sideways phone at 200%. As one pull request the ledger record has to be redone.
 
-**The lane's tree for all eight, `458b8924ecb7`: not rebuilt byte for byte.** It holds a ledger record redone by hand and one edit to form 2's check, and is not pushed. What I can confirm: the eight files give the same code, tests and notes whether the secure-Test patches or the sheets go first. One ledger record needs joining by hand; the scratchpad patch needs `git apply --3way`.
+**The lane's tree for all eight, `458b8924ecb7`: since confirmed, see above. When this was written:** not rebuilt byte for byte. It holds a ledger record redone by hand and one edit to form 2's check, and is not pushed. What I can confirm: the eight files give the same code, tests and notes whether the secure-Test patches or the sheets go first. One ledger record needs joining by hand; the scratchpad patch needs `git apply --3way`.
 
 ### The landing order on main `dc8f618d28a3`, and the font hold lifted, 2026-12-23, 15:40 UTC
 
