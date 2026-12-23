@@ -258,7 +258,7 @@ P20 and P21 were also seen to be gone on the preview (no "Content V1", no large 
 - On the ten screens there is no BLOCKER. Every task tried could be finished with the keyboard alone: sign in, open a
   lesson, type a math answer, submit, sit a secure test, answer a Live Challenge round, answer a Path question, read
   a grade, review a lesson before assigning it.
-- **Nineteen SERIOUS findings, 41 MINOR**, all parts together. The automated rules find none of those on the ten screens: axe reports 0 failures on all the
+- **Twenty-two SERIOUS findings, 41 MINOR**, all parts together. The automated rules find none of those on the ten screens: axe reports 0 failures on all the
   scenes re-run here. They appear only when a key is pressed, a colour is compared with what is behind it, or the
   page is zoomed.
 - **The conformance report draft overclaims at the level on six criteria** (2.4.3, 2.4.7, 3.2.2, 3.3.1, 1.4.4 and
@@ -1055,57 +1055,119 @@ What had finished on `2e9ff54b9927` (tree `6cbf5af3597e`), evidence for that com
 
 # Part 18: a question answered by the press that asked it (23 December)
 
-Found by audit three on main; cut here as `slice-patches/QUESTION-TAKES-NO-EARLY-PRESS.patch`. **HELD: `src/ui/Toast.jsx` is every screen's, so it lands only on the integrator's word.** Box d. No words change and nothing looks different.
+Two held patches, on main `5e709c6d28ac`. **F64 waits for the integrator's word (`src/ui/Toast.jsx` is every screen's) and the owner's word on its bytes. F65 waits for the integrator's word on the file.** No words change, nothing looks different, nothing on the server.
 
-| Cut on | sha256 | Tree after | On all eleven held patches |
+| Patch in `slice-patches/` | Finding | sha256 | Tree |
 |---|---|---|---|
-| main `c9734b4b6bbe` | `0361ca9c7f7122cee3a3267809b692d1079b5f62bd21681f56da538255b30974` | `b7d323d97cc1` | applies, tree `ace78b874006` |
+| `QUESTION-TAKES-NO-EARLY-PRESS.patch` (cut again, smaller) | F64 | `54c384f925bab565a405702818c89b6c0abea1eccb2b843bb16e83c9782f18c6` | `bc85a267132c` |
+| `TEST-QUESTION-TAKES-NO-EARLY-PRESS-AFTER-QUESTION.patch`, on the one above | F65 | `5f10fca1b977e9f0577b554fa679b278ed77c177ac714593911904749d35a050` | `eb05ac185840` |
 
-**The fault, seen on main** (`c9734b4b6bbe`, real app, made-up class, teacher's Grades, "Grant +1 DOL attempt"; 1366x768 with a mouse, 390x844 as a phone):
+The first cut of F64 (`0361ca9c7f71`, on `c9734b4b6bbe`) is replaced. It stays in this branch's history at `da6325815`.
 
-| What the hand does | Question's part over the button | Main | With the patch |
-|---|---|---|---|
-| Double-click; double tap on the phone | "yes" | **answers yes, the grant is sent** | question stays open, nothing sent |
-| The same | Cancel | question gone unread | stays open |
-| The same | the space around it | stays open | stays open |
-| Enter held on the button | (the keyboard is on Cancel) | question gone unread | stays open |
-| Space held on the button | (the same) | stays open | stays open |
-| Phone: a finger down before the question is drawn, lifted after | "yes" | not run on main | stays open |
-| The same | Cancel | not run on main | stays open |
+| # | Severity | WCAG | How it is known | Who is affected | Fix |
+|---|---|---|---|---|---|
+| F64 | SERIOUS | 3.3.4 | **SHOWN** on main, real app. "Are you sure?" is answered yes by the double-click that asked it, when the button lies under its "yes". Found by audit three | Everyone, most of all people whose hands shake or who double-click by habit | The first patch |
+| F65 | SERIOUS, the worst of these | 3.3.4 | **SHOWN** on main, real app, with nothing moved: one double-click on "Reset Test session" discards a passed student's released Test | Teachers, and the student whose Test it is | The second patch |
+| F66 | SERIOUS | 3.3.4 | **SHOWN**: Live Challenge and family texts do the same on a phone, after scrolling alone. Not cut | Teachers | The same rule, in each file |
 
-The finger row was found while cutting. A first version of this patch, which already refused the second press of a double-click, still sent the grant there: that press is the browser's first, so its count is 1. The two-line change on audit three's page rests on the same count.
+## F65: resetting a Test
 
-**What was chosen, and why.** No waiting time: a wait slows every honest answer and is still too short for a slow double-click. The press itself is judged (`src/ui/confirmPress.js`):
+Secure Exams, a student's Actions. The question is drawn in place of the buttons, so its "yes" lands on the button just pressed. How much of the button "yes" covers, measured on a stand-in page; the real teacher app agrees on which ones are covered:
 
-- **Mouse:** the browser counts the presses of one double-click. Anything after the first is not an answer.
-- **Touch:** not every browser is sure to count taps that way, so a tap within half a second and 40 px of the one before is also a second tap. So is a finger already down when the question is drawn.
-- **Keyboard:** a held Enter, Space or Escape does nothing more. Space counts only if it went down on the question.
-- **Screen reader or script:** a press the browser counts as 0 is always taken.
+| The student | Button | 1366 and 1440 | 820 (iPad) | 390 (phone) |
+|---|---|---|---|---|
+| Passed | Reset Test session | **34%** | 31% | 8% |
+| Taking the retest, no home window set | Reset Retest session | **40%** | 36% | none |
+| Ready for the retest, home window set | Reset Test session | **34%** | 31% | none on the stand-in; covered in the real app |
+| Waiting for a result | Reset Test session | 5% | 26% | none |
+| In the retest or ready for it | Close retest | none | none | 5% on the stand-in; none in the real app |
 
-The two buttons themselves are unchanged, and no existing test was edited. The guard sits on the layer around the question.
+A double-click there sends the action. On most of the rest of the button it lands on Cancel, and the question goes unread. A held Enter also cancels it unread. A student in the middle of the Test itself: no overlap where I looked, but "yes" is taken if the button is brought under it.
 
-**Its limits.** Someone who knows the question and presses the very same spot again within a double-click's time must press once more: it cannot be told from a double-click. Two separate quick presses of Enter still answer Cancel, never yes, as on main. Tried in Chromium only; Safari on an iPad and Firefox were not.
+Pictures (made-up students, 1366 wide): [before the press](review-accessibility/f65-reset-test-before-the-press.png), [where "yes" lands](review-accessibility/f65-reset-test-yes-lands-on-the-button.png).
 
-**How far the fault reached: 27 places,** every one that asks through this component:
+**Can a teacher put a discarded score back? Not the Test. (Read in the code, not tried.)** No action on the screen undoes a reset: the score is cleared from the student's record, and they are given a new Test. The old session is marked `force_submitted` and kept on the server, and the reset is written in the record's history. A teacher who knows the number can use "Set this grade by hand" to record it as the grade, with a note; that does not bring back the Test or its answers, and the new Test stays open to the student.
 
-| Who | Where | Questions |
+## F64: the shared question, 27 places
+
+| Kind | How many | Hard or impossible to undo |
 |---|---|---|
-| Teacher (14) | Exit ticket (DOL) controls, `dolClassControls.js:34, 107, 184, 225, 365` | release feedback; unlock, open, restart or reopen the DOL; one more attempt for a class; one more attempt for chosen students; move the DOL or put it back on schedule |
-| | Warm-Up and sections, `warmupSectionControls.js:78, 191` | open, close, reopen or time the Warm-Up; open or close a section for a class |
-| | Library, `assignmentLibraryControls.js:74, 93, 154` | archive or unarchive; pause or resume for students; the same for many at once |
-| | Lesson repair, `workspaceAssignmentActions.js:1318` | repair corrupted questions |
-| | Escape on typed work: Response Inspector, lesson review, Library folder (`escapeAsksFirst.js:27`, counted as 3) | close without keeping what you typed |
-| Teacher, question editor (8) | `AssignmentQuestionEditorBase.jsx:191, 280, 289, 335, 520, 557, 597, 635` | load AI weights; throw a question out; **remove a question for good**; start a live repair; apply repairs; swap an Honors extension; recalculate mastery reports; recalculate live grades |
-| Student (5) | `QuestionEngine.jsx:2014, 2063, 2084` | new problem; start fresh; start over |
-| | `SectionRecoveryRunner.jsx:696, 711` | submit anyway, twice |
+| Question editor (`AssignmentQuestionEditorBase.jsx`) | 8 | **Remove a question for good.** Also: throw a question out, recalculate live grades, recalculate mastery reports, apply live repairs |
+| Exit ticket (DOL) and Warm-Up: open, close, reopen, time, move the day | 4 | |
+| **Grants:** one more exit-ticket attempt, for a class or for chosen students | 2 | **Yes** |
+| Release feedback to students | 1 | **Yes:** what they have seen, they have seen |
+| Library: archive, pause, the same for many at once | 3 | No, each has its opposite |
+| Repair a lesson's damaged questions | 1 | Not checked |
+| Close without keeping what you typed (Escape) | 3 | **Yes,** the typing is lost |
+| Student: new problem, start fresh, start over | 3 | **Yes,** the work on screen is cleared |
+| Student: submit anyway | 2 | **Yes** |
 
-Only the grant to one student was pressed for real; the other 26 share its component and were read, not tried. **Not in this component, so neither at fault here nor covered:** ending or managing a test (`TestCycleControls.jsx`, `TestCycleManagement.jsx`), Live Challenge, family messages, TEAMS notices and student log out draw their own questions; `ClassroomManagerV2.jsx`, `DisciplineTracker.jsx:296` and `StepByStepAlgebraCore.jsx:1592` use the browser's own box. Whether their own questions share the fault was not looked at.
+No question here deletes a whole assignment or a Test. Only the grant to one student was pressed; the other 26 share its component and were read, not tried.
 
-**F63 is the same file, another part.** The message that covers buttons is `ToastRow` and its place in `uiKit.css`; the question is a separate layer. One reader can read both, but nothing in this patch moves or changes the message.
+## Every question that takes an early yes, worst first
 
-**Checked so far.** Unit test 8 of 8; 29 deliberate breaks of the code, all caught. The new journey, P7 in `privateControlsJourneys.mjs` (CI's own private-controls job runs that file): main's component exit 1, patched exit 0. Main's leg was run before the finger rows were added to it. Switch ledger, theme colors: exit 0.
+Main `c9734b4b6bbe`, at 1366 with a mouse and 390 as a phone; the scrolling column also at 820. "By itself" means nothing moved, or by scrolling alone, on the pages I used; a longer real page may scroll further. In every one, a held Enter makes the question vanish unread.
 
-**Still owed:** private-controls whole at CI's four sizes, on main alone and patched; CI's other browser jobs that open this component; `tests/platform`; `tests/tools`; the plain checks; first load by content; the pair with landing file 02, which is not on a branch this lane can see.
+| Question | Takes a double-click or double tap on "yes" | Finger already down (390) | Can it happen by itself? |
+|---|---|---|---|
+| **Reset a Test or Retest, close a retest** | yes | yes | **Yes, at every size, with nothing moved** |
+| **The shared question** (27 places above) | yes | yes | **Yes, by scrolling** (audit three: 390 and 1366) |
+| Text families, "Send 2 texts" | yes | yes | At 390, over 20% of the button. Not at 820 or 1366 |
+| Live Challenge, "End Game" | yes | yes | At 390, over 12%. Not at 820 or 1366 |
+| Live Challenge, "Cancel Session" (the lobby) | yes | yes | At 390, over 59%. Not at 820 or 1366 |
+| Live Challenge, "End Round Now" | yes | yes | Only Cancel can be reached, at 390 |
+| TEAMS notice, "Send" | yes | yes | Not seen |
+| Log out with unsent work, today's view | yes | yes | Not seen: both are pinned to the top |
+| Log out with unsent work, new student view | yes | yes | Only "Stay" can be reached, at every size |
+| Whole-class Waive Review | yes, only when moved there | yes, only when moved there | No: the question opens below the button |
+| Whole-class release of results | not settled: my moved button stayed on top | not settled | No, for the same reason |
+
+A mouse button already down never answered yes in any of them. Not looked at: the scratchpad's "Discard", the assignment repair warnings, the STAAR and unchanged-answer questions, and the browser's own boxes. Deleting a Test asks for its title to be typed.
+
+## What was chosen, and the bytes
+
+A press is judged by what it is (`src/ui/confirmPress.js`): the later presses of a double-click, a held key, and any press that began before the question are not answers. A mouse press or a key of its own is taken at once.
+
+| First load, compressed, by content with names held still | Sign-in | Student Home | Teacher Home | What it gives up |
+|---|---|---|---|---|
+| First form (`0361ca9c7f71`) | +339 | +339 | +339 | nothing found |
+| **Smaller form (this one)** | **+114** | **+114** | **+114** | On a touch screen, a tap in the question's first half second is ignored anywhere on it, not only where the finger was. The next tap counts |
+| Smaller form **and the Test patch** | +123 | +128 | +124 | nothing more: the Test patch adds 9, 14 and 10 |
+
+Loading the rule only when a question is first drawn was not done: the press it must catch comes a tenth of a second later, before a file could be relied on to arrive. The two buttons are unchanged and no existing test was edited.
+
+**Its limits.** Someone who knows the question and double-clicks on purpose must press once more. A screen reader that reports a click with no pointer may have to press twice. Chromium only: not tried in Safari, on an iPad, or in Firefox.
+
+## Checked
+
+- **Unit tests:** 6 and 1. 16 deliberate breaks of the code, all caught.
+- **Real app, CI's private-controls file, two new journeys** (P7 the shared question, P8 the Test's), at 1440, 1366, 820 and 390. Patched: 138 checks, 0 findings. Main's Test screen: red at all four sizes. Main's shared question: red at 1366 and 390 with the first form's journey; the finger rows were not run on main for that one.
+- P8 needed three calls answered in the test app's stand-in (`fakeTestCycleService.js`), only when a page asks for them.
+- **CI's private-controls job, whole, on `c9734b4b6bbe`:** main alone 872 checks, exit 0. Main with landing file 02: **exit 1, 4 findings**, the same four audit three saw. First form alone: 934 checks, exit 0.
+- **First form only, on `c9734b4b6bbe`:** `tests/tools` 2,029 pass, 0 fail; CI's 20 plain checks exit 0.
+- Switch ledger and lint on both patches: exit 0.
+
+**Running now on `5e709c6d28ac`:** private-controls whole on the first patch, the first patch with landing file 02, and both patches. **Owed:** `tests/platform`, `tests/tools`, the plain checks, and the other browser jobs that open these questions.
+
+**F63 is the same file as F64, another part:** the message (`ToastRow` and `uiKit.css`), not the question. One reader can read both; neither patch touches it.
+
+# Part 19: main moved to `5e709c6d28ac` (23 December)
+
+**The eleven earlier patches apply unchanged, and all thirteen go together:** tree `15a4aa4416e2258a19799f7b222641e8e6dadc83`, switch ledger, lint and theme colors exit 0. The browser run on `c9734b4b6bbe` for the eleven goes on and is labelled with that commit.
+
+| Patch | Tree on `5e709c6d28ac` |
+|---|---|
+| TEKS-COURSE-CHOSEN-SAID | `b1f834949f0c` |
+| TEKS-PATHWAY-KEEPS-PLACE | `550ea6fc3b6d` |
+| TEKS-PATHWAY-WORDS | `81116e23e24c` |
+| DISCIPLINE-PRESS-SAID | `da2b042f86f5` |
+| DISCIPLINE-HELD-KEY-ONCE, after it | `60777ee01be4` |
+| DISCIPLINE-UNDO-KEEPS-PLACE, after PRESS-SAID | `24c7fe96476e` |
+| ATTENDANCE-FIRST-MARK-WORDS | `93ecd85f9954` |
+| ADD-A-REWARD-NOT-IN-ERROR | `cf10dc52fa22` |
+| REWARD-SUGGESTION-KEEPS-PLACE, after it | `5dde84d245a8` |
+| LIVE-ATTENDANCE-KEEPS-PLACE | `fb9840802165` |
+| ATTENDANCE-HISTORY-KEEPS-PLACE | `616eab410778` |
 
 # Comparison, all parts
 

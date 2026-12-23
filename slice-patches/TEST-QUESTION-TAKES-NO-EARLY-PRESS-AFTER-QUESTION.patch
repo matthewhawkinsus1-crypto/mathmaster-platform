@@ -1,0 +1,222 @@
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
+new file mode 100644
+index 000000000..77a40c6a0
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"27e1a8740ffc5fd4","at":"+42","box":"d","what":"The Test screen's questions (Reset Test session, Close retest and the rest) are no longer answered by the double-click that asked them."},
++{"key":"d5fdb976860a0e9a","at":"+434","box":"d","what":"The Test screen's questions (Reset Test session, Close retest and the rest) are no longer answered by the double-click that asked them."},
++{"key":"eab3c8083fc54f28","at":"+200,4","box":"d","what":"The Test screen's questions (Reset Test session, Close retest and the rest) are no longer answered by the double-click that asked them."}
++]
+diff --git a/src/components/teacher/TestCycleControls.jsx b/src/components/teacher/TestCycleControls.jsx
+index 26e49ff96..e6480e0b6 100644
+--- a/src/components/teacher/TestCycleControls.jsx
++++ b/src/components/teacher/TestCycleControls.jsx
+@@ -39,6 +39,7 @@ import {
+   TestCycleStudentWindowForm,
+   TestCycleWindowsPanel,
+ } from './TestCycleManagement.jsx';
++import { newPressOnly } from '../../ui/confirmPress.js';
+ import { STUDENT_NAME_UNAVAILABLE, formatStudentLabel, resolveRosterStudentName, studentIdOf } from '../../platform/studentName.js';
+ 
+ // The secure Test item analysis (the recommendations switch): its own chunk,
+@@ -196,6 +197,10 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+   // not at the top of a 40-student table.
+   const [rowOutcome, setRowOutcome] = useState(null);
+   const [pendingConfirm, setPendingConfirm] = useState(null);
++  // The question is drawn where the button that asked it was, so its "yes" can land under the hand still pressing:
++  // one double-click on Reset Test session threw out a released Test. One for each question asked.
++  // eslint-disable-next-line react-hooks/exhaustive-deps
++  const press = useMemo(newPressOnly, [pendingConfirm]);
+   const [editingPolicy, setEditingPolicy] = useState(false);
+   const [bucketFilter, setBucketFilter] = useState('all');
+   const [openActionsFor, setOpenActionsFor] = useState(null);
+@@ -426,6 +431,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+     // around it (the assignment hub), which ignores a handled Escape.
+     <div
+       role="alertdialog"
++      {...press}
+       aria-labelledby="test-cycle-confirm-title"
+       onKeyDown={(event) => { if (event.key === 'Escape') { event.preventDefault(); setPendingConfirm(null); } }}
+       style={{ margin: '12px 0', padding: 14, borderRadius: 10, border: '2px solid var(--mm-warning-border)', background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)' }}>
+diff --git a/tests/browser/teacherWorkflow/fakeTestCycleService.js b/tests/browser/teacherWorkflow/fakeTestCycleService.js
+index 3f02dba16..753dfde8d 100644
+--- a/tests/browser/teacherWorkflow/fakeTestCycleService.js
++++ b/tests/browser/teacherWorkflow/fakeTestCycleService.js
+@@ -10,8 +10,11 @@
+ import {
+   getStudentTestCycle as realGetStudentTestCycle,
+   issueTestCycleCorrectionQuestion as realIssueTestCycleCorrectionQuestion,
++  listTeacherTestCycleRecords as realListTeacherTestCycleRecords,
++  preflightTestCycleAssignment as realPreflightTestCycleAssignment,
+   previewTestCycleSecureItems as realPreviewTestCycleSecureItems,
+   submitTestCycleCorrectionResponse as realSubmitTestCycleCorrectionResponse,
++  teacherTestCycleAction as realTeacherTestCycleAction,
+ } from '../../../src/services/testCycleService.js';
+ import { harnessStore } from './fakeFirestore.js';
+ import {
+@@ -47,3 +50,19 @@ export const submitTestCycleCorrectionResponse = (args = {}) => (scenarioCycle(a
+ export const previewTestCycleSecureItems = (args = {}) => (scenarioCycle(args.assignmentId)
+   ? answer(previewTestCycleItems({ stage: args.stage, draw: args.draw, title: INNER_SCREENS_TEST_CYCLE_TITLE }))
+   : realPreviewTestCycleSecureItems(args));
++
++// The teacher's table of that Test Cycle. A page that writes `harness/testActions` ({ rows }, as the server sends
++// them) has those students in it, and finds what the teacher then sent in `window.__mmTestActions`
++// (privateControlsJourneys.mjs P8).
++const teacherRows = (assignmentId) => scenarioCycle(assignmentId) && harnessStore.get('harness/testActions')?.rows;
++export const listTeacherTestCycleRecords = (args = {}) => (teacherRows(args.assignmentId)
++  ? answer({ success: true, rows: teacherRows(args.assignmentId), summary: {}, readyToRelease: { test: 0, retest: 0 }, policy: null })
++  : realListTeacherTestCycleRecords(args));
++export const preflightTestCycleAssignment = (args = {}) => (teacherRows(args.assignmentId)
++  ? answer({ success: true, preflight: { errors: [], warnings: [], checks: [], blocked: false } })
++  : realPreflightTestCycleAssignment(args));
++export const teacherTestCycleAction = (args = {}) => {
++  if (!teacherRows(args.assignmentId)) return realTeacherTestCycleAction(args);
++  window.__mmTestActions = [...(window.__mmTestActions || []), args];
++  return answer({ success: true });
++};
+diff --git a/tests/browser/teacherWorkflow/privateControlsJourneys.mjs b/tests/browser/teacherWorkflow/privateControlsJourneys.mjs
+index 30fd169ce..b01a1db27 100644
+--- a/tests/browser/teacherWorkflow/privateControlsJourneys.mjs
++++ b/tests/browser/teacherWorkflow/privateControlsJourneys.mjs
+@@ -40,6 +40,10 @@
+ //       under the question's "yes", its Cancel and the space around it, a
+ //       double-click (a double tap on a phone) and a held Enter or Space leave
+ //       the question open and send nothing; one press after that answers.
++//   P8  the same for a Test: "Reset" and "Close retest" ask in the place of the
++//       button pressed, so the question's "yes" can be under a double-click with
++//       nothing moved. For a student who passed, one taking the retest, one ready
++//       for it and one waiting for a result, each question is still asked.
+ //   P5  the administrator's staged workflow: the stages, the backfill, the
+ //       cutover (attested), retirement refused until the gates pass and then
+ //       only typed and attested, the strip's dry run and — separately — the
+@@ -562,6 +566,96 @@ const earlyPressJourney = async (viewport) => {
+   await context.close();
+ };
+ 
++/* --------------------------------------------------------------- P8 */
++
++const testQuestionJourney = async (viewport) => {
++  const label = `P8 ${viewport.width}`;
++  const context = await deviceContext(viewport);
++  const { page, errors } = await openTeacher(context, 'retired', '&innerScreens=1');
++  const touch = viewport.width < 1024;
++  const released = { state: 'released', examSessionId: 't1' };
++  const corrected = { required: true, complete: true, completedTargets: 2, total: 2 };
++  const none = { state: 'none', examSessionId: null };
++  const rows = [
++    ['passed', { stage: 'passed', bucket: 'passed', test: released }],
++    ['taking the retest', { stage: 'retest', bucket: 'retestOpen', test: released, corrections: corrected, retest: { state: 'inProgress', examSessionId: 'r1', answeredQuestions: 5, totalQuestions: 20 }, schedule: { followUp: { state: 'unset' } } }],
++    ['ready for the retest', { stage: 'retest', bucket: 'retestOpen', test: released, corrections: corrected, retest: { state: 'assigned', examSessionId: 'r2' } }],
++    ['waiting for a result', { stage: 'test', bucket: 'awaitingRelease', test: { state: 'submitted', examSessionId: 't2' } }],
++  ].map(([who, row], index) => ({ studentId: `test-${index}`, studentName: who, review: { complete: true }, retest: none, corrections: {}, teacherControls: {}, ...row }));
++  await page.evaluate((value) => window.__mmHarnessStore.set('harness/testActions', { rows: value }), rows);
++  await sidebar(page, /Secure Exams$/);
++  const table = page.locator('[data-test-cycle-teacher="a-unit4-test-cycle"]');
++  await table.waitFor({ timeout: 30_000 });
++  const dialog = table.getByRole('alertdialog');
++  const sent = () => page.evaluate(() => (window.__mmTestActions || []).length);
++  const actions = table.locator('tr', { has: page.locator('li') });
++  let inPlace = 0;
++  let pressed = 0;
++  for (const { studentName: who } of rows) {
++    const toggle = table.locator('tr').filter({ hasText: who }).first().getByRole('button').last();
++    await toggle.scrollIntoViewIfNeeded();
++    await toggle.click();
++    await actions.first().waitFor();
++    for (const name of (await actions.locator('li button').allInnerTexts()).filter((words) => /^(Reset|Close)/.test(words))) {
++      const button = actions.getByRole('button', { name, exact: true });
++      await button.evaluate((node) => node.scrollIntoView({ block: 'center' }));
++      await settle(page, 200);
++      const from = await button.boundingBox();
++      await button.focus();
++      await page.keyboard.press('Enter');
++      await dialog.waitFor();
++      await settle(page, 200);
++      const yes = await dialog.getByRole('button').last().boundingBox();
++      await dialog.getByRole('button').first().press('Enter');
++      await button.waitFor();
++      await button.evaluate((node) => node.scrollIntoView({ block: 'center' }));
++      await settle(page, 700);
++      const left = Math.max(from.x, yes.x);
++      const top = Math.max(from.y, yes.y);
++      const over = { width: Math.min(from.x + from.width, yes.x + yes.width) - left, height: Math.min(from.y + from.height, yes.y + yes.height) - top };
++      let at = { x: left + over.width / 2, y: top + over.height / 2 };
++      const natural = over.width > 1 && over.height > 1;
++      if (natural) inPlace += 1;
++      else {
++        // Not under it on this screen: the button is brought there.
++        at = { x: yes.x + yes.width / 2, y: yes.y + yes.height / 2 };
++        await button.evaluate((node, by) => { node.style.cssText += `;position:relative;z-index:5;transform:translate(${by.x}px,${by.y}px)`; }, { x: at.x - from.x - from.width / 2, y: at.y - from.y - from.height / 2 });
++      }
++      const already = await sent();
++      if (touch) { await page.touchscreen.tap(at.x, at.y); await page.touchscreen.tap(at.x, at.y); } else await page.mouse.dblclick(at.x, at.y, { delay: 30 });
++      await settle(page, 500);
++      pressed += 1;
++      expect(label, (await dialog.count()) === 1 && (await sent()) === already, `${who}, "${name}", ${touch ? 'double tap' : 'double-click'} ${natural ? 'where "yes" comes by itself' : 'with "yes" over it'}: still asked, nothing sent (${await dialog.count()} open, ${await sent() - already} sent)`);
++      if (await dialog.count()) await dialog.getByRole('button').first().press('Enter');
++      else if (!(await actions.count())) await toggle.click();
++      await button.waitFor();
++      await settle(page, 200);
++      if (!natural) await button.evaluate((node) => { node.style.transform = ''; });
++      for (let times = 0; times < 5; times += 1) { if (!times) await button.focus(); await page.keyboard.down('Enter'); await settle(page, 50); }
++      await page.keyboard.up('Enter');
++      expect(label, (await dialog.count()) === 1, `${who}, "${name}", Enter held: still asked`);
++      if (await dialog.count()) await dialog.getByRole('button').first().press('Enter');
++      await button.waitFor();
++    }
++    await toggle.click();
++  }
++  console.log(`${label}: ${pressed} questions, "yes" under the button by itself in ${inPlace}`);
++  expect(label, pressed === 8, `every question was asked (${pressed})`);
++  // One press of its own on "yes" is taken.
++  await table.locator('tr').filter({ hasText: 'passed' }).first().getByRole('button').last().click();
++  const already = await sent();
++  await actions.getByRole('button', { name: 'Reset Test session', exact: true }).click();
++  await dialog.waitFor();
++  if (touch) await settle(page, 500);
++  const yes = await dialog.getByRole('button').last().boundingBox();
++  if (touch) await page.touchscreen.tap(yes.x + yes.width / 2, yes.y + yes.height / 2);
++  else await page.mouse.click(yes.x + yes.width / 2, yes.y + yes.height / 2);
++  await settle(page, 400);
++  expect(label, (await sent()) === already + 1, `one press on "yes" is taken (${await sent() - already})`);
++  expect(label, errors.length === 0, `no page errors (${errors.slice(0, 2).join(' | ')})`);
++  await context.close();
++};
++
+ /* --------------------------------------------------------------- P6 */
+ 
+ const extraTimeJourney = async (mode, viewport) => {
+@@ -725,6 +819,7 @@ for (const viewport of VIEWPORTS) {
+   }
+   runs.push([`P5 ${viewport.width}`, () => adminJourney(viewport)]);
+   runs.push([`P7 ${viewport.width}`, () => earlyPressJourney(viewport)]);
++  runs.push([`P8 ${viewport.width}`, () => testQuestionJourney(viewport)]);
+ }
+ const only = process.env.ONLY ? new RegExp(process.env.ONLY) : null;
+ for (const [name, run] of runs) {
+diff --git a/tests/platform/testQuestionTakesNoEarlyPress.test.mjs b/tests/platform/testQuestionTakesNoEarlyPress.test.mjs
+new file mode 100644
+index 000000000..aa14c1dd0
+--- /dev/null
++++ b/tests/platform/testQuestionTakesNoEarlyPress.test.mjs
+@@ -0,0 +1,18 @@
++// "RESET TEST SESSION?" IS NOT ANSWERED BY THE PRESS THAT ASKED IT (src/components/teacher/TestCycleControls.jsx).
++//
++// The question is drawn in the place of the buttons, so its "yes" lands on the button just pressed: one double-click
++// reset a released Test. The presses themselves are in tests/browser/teacherWorkflow/privateControlsJourneys.mjs (P8),
++// and the rule in confirmTakesNoEarlyPress.test.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++const screen = readFileSync(new URL('../../src/components/teacher/TestCycleControls.jsx', import.meta.url), 'utf8');
++
++test('each question of the Test screen refuses the press that asked it', () => {
++  assert.match(screen, /^import \{ newPressOnly \} from '\.\.\/\.\.\/ui\/confirmPress\.js';$/m);
++  assert.match(screen, /const press = useMemo\(newPressOnly, \[pendingConfirm\]\);/);
++  const box = screen.slice(screen.indexOf('const confirmBox = (pending) => ('), screen.indexOf('<strong id="test-cycle-confirm-title">'));
++  assert.match(box, /role="alertdialog"\s+\{\.\.\.press\}/);
++  assert.equal((screen.match(/role="alertdialog"/g) || []).length, 1, 'and there is no other question on it');
++});
