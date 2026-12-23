@@ -159,6 +159,6 @@ Devon's Home in today's view, to compare: ![](laptop-devon-6-home-in-todays-view
 | The new teacher view | teacher view lane, the iPad fix (T1) and P1 to P25 | no |
 | Live Challenge sound (not listened to by the script) | Live Challenge sound lane | see that lane |
 
-All of it sits on `main` at `d542afea7`. The one thing left out is the teacher lane's switch that would make the new view the default.
+All of it sits on `main` at `5f52032a5`. Left out: the teacher lane's switch that would make the new view the default, and the "?" that opens the ten teacher guides, which has to be cut again to fit the new teacher view.
 
 (For whoever updates this: `node scripts/preview-new-student-view-drive.mjs`, with the school running, tries all of the above and retakes the pictures; `node scripts/preview-elements-walk.mjs` does the same for elements.md (run it again with `--phone`).)
