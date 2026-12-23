@@ -60,7 +60,37 @@ CI draws in DejaVu Sans and Liberation Sans; these containers drew in Inter unti
 - **PASTED-QUESTION-KEEPS-ITS-SECTION, measured again in CI's fonts:** the refusal is wholly in sight under the Paste button at 1366 and at 1024 by 768, and nothing covers its last line. ![The refusal](pictures/pasted-question-refused-ci-fonts.jpg)
 - **Retaken in CI's fonts:** the five pictures of the six new cuts. **Still in Inter:** every other picture below.
 
-## On main `0d0883f236ff` (23 December), the base now
+## On main `dc8f618d28a3` (23 December, 15:09 UTC), the base now
+
+#936 and #946 changed 61 files, none of them ours. **Every patch applies as it is; no hash changes.** Columns: patch, tree, ledger, `switchLedger.test.mjs`.
+
+| Patch | Tree | Ledger | Test |
+| --- | --- | --- | --- |
+| ASSIGNMENT-MENU-FITS | `c36a904fed3e` | 0 | 0 |
+| ASSIGNMENT-MENU-EDIT-QUESTIONS | `d208de74bad5` | 0 | 0 |
+| REVIEW-FIRST-BOX-QUIET | `b4f0b41ea428` | 0 | 0 |
+| REVIEW-FIRST-BOX-WORDS | `770862eba9c2` | 0 | 0 |
+| PACING-PLAIN-WORDS | `a3f84fa631ec` | 0 | 0 |
+| REVIEW-ASKS-FIRST | `1dbddf0a4aac` | 0 | 0 |
+| OLDER-LESSON-WORDS | `6e586e1272db` | 0 | 0 |
+| REVIEW-TITLE-ONCE | `a9131eba7af4` | 0 | 0 |
+| EXIT-TICKET-TIMING-ENDS | `8389077616b5` | 0 | 0 |
+| EXIT-TICKET-BACK-UNTIMED | `de9c2960b477` | 0 | 0 |
+| HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE | `f9fff584ecf2` | 0 | 0 |
+| PASTED-QUESTION-KEEPS-ITS-SECTION | `c02d2f30931d` | 0 | 0 |
+| REPAIR-IMPORT-KEEPS-SECTION | `b81b85cd042b` | 0 | 0 |
+| LIBRARY-FILTERS-SAID | `48d3a9c15231` | 0 | 0 |
+| HELD-LIBRARY-OPENS-ITS-LESSON | `56c0f6b5730b` | 0 | 0 |
+| HELD-EDITOR-SHOWS-THE-QUESTION | `7ef563e4761f` | 0 | 0 |
+| HELD-CLIPBOARD-REFUSED-IN-WORDS | `04c6d23d7348` | 0 | 0 |
+| HELD-REPAIR-SAYS-WHAT-CHANGED | `efb87c4e33c7` | 0 | 0 |
+| HELD-REPAIR-CENTER-PLAIN-WORDS | `a27ee45c1210` | 0 | 0 |
+| HELD-EDITOR-COUNTS-QUESTIONS | `8b21e982605a` | 0 | 0 |
+| HELD-EDITOR-NAMES-GRADE-EXPORT | `d17337e96c58` | 0 | 0 |
+
+With their joins, against main itself: the repair pair `14ee9102b4ae`, the exit ticket pair `a77a07fe7ae9`, `ledger:switches` 0 for both. All twenty-one with both joins: tree `52e13ac97cc8`, `ledger:switches` 0, the test 0.
+
+## On main `0d0883f236ff` (23 December)
 
 **#944 moved the ledger records of six of these files, so they are re-cut. In all six, no line outside the ledger's JSON differs from the cut before.** The files here are the new cuts; the hashes in the sections below are the cuts before them.
 

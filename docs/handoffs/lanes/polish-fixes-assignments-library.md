@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-23, 15:27 UTC: main is `dc8f618d28a3`
+
+The lead, 15:20 UTC, in short: main moved at 15:09 UTC (#936, Live Challenge on a shared device; #946, function notation, literal formulas and capital letters in answers; 61 files). Say what applies and the trees; a browser list under a quarter done moves to the new main; tell at once if a patch touches answer checking, Live Challenge, sign-in, device storage or authoring; two jobs at most and one rig at a time.
+
+- **All twenty-one apply unchanged; no hash changes; none touches any file on the lead's list.** Trees in the README. Whole stack: `ledger:switches` 0.
+- **On `0d0883f236ff`, all twenty-one joined, in CI's fonts: 5 of 5 journey jobs pass**, every command exit 0: `teacher`, `question-editor`, `honors-ccmr`, `app-urls`, `pass3-student-journeys` (with #944's `setupGuardJourneys` and `proctorSubmitJourneys`).
+- That list was at 5 of about 72, so it moves here. The two layout jobs that had been running for ten minutes were stopped; they had given no result.
+- **Queued on `dc8f618d28a3`, in this order:** the five journey jobs; tests/tools and the plain checks; first load; all of tests/platform; the layout jobs; the emulator suites; the rest.
+
 ## 2026-12-23, 15:01 UTC: the math fonts were right
 
 The lead, 14:58 UTC, in short: a tree whose `node_modules` is a symlink can make the harness's dev server refuse the math fonts (403), so formulas are drawn in another size; a layout result made that way is not counted; answer if you use symlinks.
