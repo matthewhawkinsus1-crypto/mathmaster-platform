@@ -2,6 +2,16 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## The answer box, in CI's fonts: CONFIRMED again (23 December 2026, 16:01 UTC)
+
+**Covers:** `ANSWER-BOX-EMPTY-UNDER-EXAMPLE`, `fab13362e842`, tree `83cd21005f23` on main `0d0883f236ff`; it applies on `dc8f618d28a3`, tree `004eb2de02d8`. My CONFIRMED had to wait because its browser jobs were drawn in the wrong font.
+
+All three of CI's jobs, whole, on the shared runner in CI's fonts: **pass.** `browser-accessibility-keyboard-and-names` (1,208 seconds), `student-runtime-4` with `figureDescriptions.mjs` (900), `pass3-student-journeys` with `assignmentChromeJourneys.mjs`. On the newest main its related tests pass, with those of two other patches: 2,720, 0 fail.
+
+It lands once the owner says yes: may the example leave the answer box, now that the line above the box says it?
+
+**Checked on every patch I have taken that touches a browser check:** `touchSurvivesScreenshots.test.mjs`, the test that caught the sample district cut. All pass.
+
 ## Late answers, a browser check that could go red or green by chance: CONFIRMED (23 December 2026, 15:58 UTC)
 
 **Covers:** `claude/lane-review-student-chromebook-day` at `3b47537b3`, `slice-patches/on-dc8f618d/`, on main `dc8f618d28a3`. Every tree is the lane's.
