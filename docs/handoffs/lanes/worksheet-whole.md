@@ -2,6 +2,12 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-23 (UTC): patch 8 is cut, held for the owner
+
+Questions answered step by step print every step. **All 1,729 built-in questions now print whole** by this lane's rule; what the rule can and cannot say is in `slice-patches/README.md`. Its full suite has not run yet. Next: the wording of the answer key, a teacher's own lessons, and the page itself measured.
+
+![Four questions before and after](worksheet-whole/2026-12-23-steps.png)
+
 ## 2026-12-23 (UTC): patch 7 is cut, held for the owner
 
 Cards to sort, figures to match, and the tiles, drop-downs and tables of the response formats are on the paper: 91 more questions, **1,659** of 1,729 whole. Its full suite has not run yet. The rest is in `slice-patches/README.md`.

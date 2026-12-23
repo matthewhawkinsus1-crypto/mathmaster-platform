@@ -15,6 +15,7 @@ Every patch here **waits for the owner's yes**.
 | `WORKSHEET-5B-GRAPHS-SAY-ALL.HELD.patch` | **Held for the owner.** Full suite not run yet. | patch 5 | `a49855898fcf605b368937f67c7904c7029178a4` | `9725b95f91e4ed8a22ac0573e6fe9ba9ab3acddfa2c79b42c7f8c4f33d0fae4b` |
 | `WORKSHEET-6-FIRST-PDF.HELD.patch` | **Held for the owner.** Full suite not run yet. | patch 5B | `14a048aac02128482d46f123f0ec12a3b0f5e572` | `df0e08aa38c8dca929baf9e55ca276109c60507c0ccc9e6a7b670f3bfa9ac99e` |
 | `WORKSHEET-7-CARDS.HELD.patch` | **Held for the owner.** Full suite not run yet. | patch 6 | `07f2de645a1bc2863e74040d9b4d080c34d58409` | `f917c143835f377ff5af66799b0213ab95a8e483855aa0c74e86606a3736d414` |
+| `WORKSHEET-8-STEPS.HELD.patch` | **Held for the owner.** Full suite not run yet. | patch 7 | `b1d984770248744bd96a423dd2a9ca3d00279108` | `0ed701414fec0e2a320d49870c71b771be98a41e762a54bd13df43ca0d533411` |
 
 Patch 1 applies unchanged to `main` at `5f52032a5c5c`: the tree there is `b473c6fd9c059978141b9a03f6efbe52475f8aac`. Its full suite ran on the older base above.
 
@@ -150,7 +151,8 @@ On `main` at `44403d0d1fe9`, the newest when this was written, all three apply u
 | with patch 4 | 1,318 |
 | with patch 5 | 1,521 |
 | with patch 5B | 1,568 |
-| with patch 7 | **1,659** |
+| with patch 7 | 1,659 |
+| with patch 8 | **1,729** |
 
 - **5.** A question that has the student graph printed nothing to graph on: 125 lost their plane or the graph they ask about, 42 their number line, and 2 had a plane too small for their answer. The sheet now prints what the screen has, by the screen's own rules.
   - **A plane or line the screen fits to the answer prints without numbers,** and says "Number the line yourself." The screen draws the line for "m > 80" around 80, so its numbers would give the answer away. An author's own window prints with its numbers.
@@ -176,3 +178,13 @@ On `main` at `44403d0d1fe9`, the newest when this was written, all three apply u
 - **Run so far:** 98 tests of the worksheet, the answer key, the sort board and the response formats; seventeen mutations, each red, one of them printing the cards in the key's order and one the figures as written; all 57 lessons laid out in the three exports: none stopped, none over a page foot, no notices. Lint and switch ledger exit 0.
 - **Not run yet:** the full platform suite, the build, the first-load budget and the first-load measure by content.
 - **Still not whole, 63 questions** (70 by the count above, which includes the seven with an internal title only): function characteristics (14), relationship models (11), the four-representation board (9), linear tables (8), mappings (5), context statements (5), data modeling (4), matrices (3), expression meaning (2) and function graphs (2).
+
+**Worksheet 8, questions answered step by step.** Pages before and after: `docs/handoffs/lanes/worksheet-whole/2026-12-23-steps.png`.
+
+- The last 63 questions printed their first sentence and none of their steps: "A gym charges a one-time sign-up fee …", and no question. Every step is now on the sheet in the screen's words, with its choices in the screen's order, its tables to fill in, its data, and what it gives. Steps the student sees only after an earlier answer say so: "If Yes: …".
+- **All 1,729 built-in questions now print whole by this lane's rule.** What the rule can and cannot say: it compares what each question holds with what is on the sheet. It flagged 11 at the end, and each was read: three offer quantities no step asks about, on screen either, and eight print their graph, matrix or named elements where the rule did not look. The seven transformation questions counted earlier lack only an internal title, "General graph". It does not judge how a page looks, or a teacher's own lesson: those are next.
+- A relationship model, and the board of a line in every form, print a plane only where a step asks for a graph. Before, every relationship model printed one.
+- Paper: the student sheets go from 1,103 pages to 1,149. From patch 4 to here it is 1,002 to 1,149, 15% more.
+- Server functions touched: none. One grading file is read for two small helpers that say what a relation question asks (`functions/shared/serverGrading/tools/relationMapping.mjs`); it is not changed.
+- **Run so far:** the worksheet and answer key tests; nineteen mutations, each red (one got through at first, "a data point lost", and the test was made to hold it); all 57 lessons laid out in the three exports: none stopped, none over a page foot, no notices. Lint and switch ledger exit 0.
+- **Not run yet:** the full platform suite, the build, the first-load budget and the first-load measure by content.
