@@ -111,6 +111,33 @@ From `claude/lane-polish-fixes` (`1c4b0fd3c`), eight files on main `e9327740c` w
 - My own full run on the last tree, in 12 parts: 22,254 tests, 22,252 pass, 0 fail, 2 skipped.
 - **The set is still not ready to land.** The lane says "The keyboard link is not printed" in file 04, one of audit nine's, fails the large-text browser walk that CI runs. My run has only the platform tests, so it could not show this. The set will be cut again.
 
+### The landing files for polish batches five to twelve (no switch)
+
+`slice-patches/landing-five-to-twelve/` on `claude/lane-polish-fixes` (`ab3914ee2559`). **TAKE for all eight, in order, with the owner's yes.** They still apply on main `480698680928`.
+
+| File | sha256 | Verdict | Patches, and who audited them | Tree on main `480698680928` | A program file clashes if this lands first |
+| --- | --- | --- | --- | --- | --- |
+| `01-BATCH-FIVE` | `95ea0af2ee84` | **TAKE** | 6, audit nine | `e3253b35ffea` | #944, #901 |
+| `02-BATCH-SIX` | `93ca3c10f044` | **TAKE** | 4, audit nine | `23ca65506860` | none |
+| `03-BATCH-SEVEN` | `bb98aca68acd` | **TAKE** | 3, mine | `a4ad440019da` | none |
+| `04-BATCH-EIGHT` | `b80bb3edc4d1` | **TAKE** | 4, audit nine | `0095e1b32def` | #926, #901 |
+| `05-BATCH-NINE` | `6c2f20d72c40` | **TAKE** | 6, mine | `885a9cd67b59` | none |
+| `06-BATCH-TEN` | `8b2fa3b3d890` | **TAKE** | 6, audit nine | `e50f10696a1d` | #926 |
+| `07-BATCH-ELEVEN` | `5cbaa0976bd8` | **TAKE** | 6, mine | `daeaca3bf6c4` | none |
+| `08-BATCH-TWELVE` | `3443b89619e9` | **TAKE** | 6, audit nine | `93928ec137bf` | none |
+
+- **Unchanged:** all 41 sha256 are the ones audit nine and I gave a TAKE to, second cuts included. File by file, the lines added and taken away are the patches' own, except commas and brackets in switch-ledger records.
+- **The joins lose nothing:** I joined the 41 patches again myself, from the separate files. Every file came out the same as in the lane's tree `40ed712c5f5b`, but for the ledger records, which I compared line by line.
+- **On today's main:** the three pull requests since `c9734b4b6bbe` touch none of the set's files. The change is the same, line for line.
+- **After each of the eight files:** ledger 0, lint 0, the build works, first load within its limits, and the file's own platform tests pass. After all eight, Home is 686.0 KB for a student and 797.8 for a teacher.
+- **The set's 41 browser checks** all pass on today's main, on the first run.
+- No function, rule, package or build setting changes.
+- **Full platform suite:** the lane's, on `40ed712c5f5b`: 22,273 pass, 0 fail, 2 skipped. Mine, on `93928ec137bf`, is running; its numbers go here. Not run by me: the shared walks. The lane's all exit 0, on the older main.
+
+**If #944 lands first, file 1 needs a new cut.** The lane's list leaves #944 out. Both change the bottom of the Pre-Flight window (`LessonPreflightModal.jsx`): #944 puts its "could not save" message just above the buttons, and file 1 lifts notices to just above the buttons. Keep both, then check that a notice does not cover #944's message.
+
+**Other open pull requests:** #925 and #934 meet it only at the workflow file, its test and ledger records. #928 and #947 meet it only at ledger records. Tried as a merge against all 28 that are open; those not named here meet it nowhere, or clash with main already.
+
 ### Home: a level only when it is known (`HOME-LEVEL-ONLY-WHEN-KNOWN`, no switch)
 
 `54bafdab6622` (tree `b478824d1299`), on main `c9734b4b6bbe`. sha256, base and tree match. **TAKE, with the owner's yes,** once the lane's full platform run on it is clean. Nothing is owed.
