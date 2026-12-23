@@ -1,6 +1,6 @@
 # Small polish fixes waiting for your yes
 
-23 December 2026, 14:44 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 32, 127 rows.** Groups 17 to 32 are new; 32 was added at 14:44. **Ten rows were answered since by your numbered questions:** the eight wording rows in group 20 (Q291) and rows 493 and 507 in group 28 (Q302). They are not counted here. **Two rows are on hold, 159 and 346: a yes to their groups does not cover them yet.** Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
+23 December 2026, 15:47 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 33, 129 rows.** Groups 17 to 33 are new; 33 was added at 15:47. **Ten rows were answered since by your numbered questions:** the eight wording rows in group 20 (Q291) and rows 493 and 507 in group 28 (Q302). They are not counted here. **Four rows are on hold, 346, 411, 495 and 496: a yes to their groups does not cover them yet.** Row 159 is off hold. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
 
 **To answer:** "Yes to polish group 1", or "Yes to polish group 1, but not row 38". Words in quotes are new words on the screen. Where no words are quoted, only the look changes.
 
@@ -38,6 +38,7 @@
 | 30 | New: My Math Path on a phone, failure notices, a screen reader | 4 | nothing for rows 416 and 479; the other two not looked up |
 | 31 | New: Edit Questions, Pacing, Failure notices, case review, Administration | 6 | nothing |
 | 32 | New: the search box in College & Career | 1 | nothing |
+| 33 | New: "Are you sure?" questions, and messages while marking attendance | 2 | about 230 bytes for students, 251 for teachers |
 
 For size: a teacher's first page is about 800,000 bytes, a student's about 690,000. The student's page has only about 1,000 bytes left before our own size check fails, so the four sign-in fixes use a sixth of that.
 
@@ -177,7 +178,7 @@ Merging these changes nothing a class sees. **Your yes also covers bringing the 
 
 | Row | Today | After | Check |
 |---|---|---|---|
-| 159 | Administration opens on repair buttons; "Create a class" is far below. | Classes come first, then the repairs, then crash reports. A crash that needs a look today is said at the top. New words: "Crash counts could not be read:" and the reason. | **On hold:** the cut audit three took, `83274c2c246b`, failed a check with large text. The new cut, `55db92441fe7`, needs a second look |
+| 159 | Administration opens on repair buttons; "Create a class" is far below. | Classes come first, then the repairs, then crash reports. A crash that needs a look today is said at the top. New words: "Crash counts could not be read:" and the reason. | `55db92441fe7`, audit three. A new cut: the first failed a check with large text |
 | 162 | Math Tools Lab opens straight into a full-screen tool, with program code behind it. | It opens on the list: "Choose a tool from the list to try it." The code is folded under "Technical details". Goes in after a teacher view patch (P18). | `b3b610b65dee`, audit three |
 | 203 | "Assignment AI health" speaks of credentials and entitlements, and answers a failure with a command to type. | "AI for building lessons", "Check the AI now", then "The AI is working." or "The AI is not working right now." On a failure: "Teachers can still build lessons by hand." The command is folded under "Technical details". | `3cf5c144dbdb`, audit three |
 
@@ -195,7 +196,7 @@ Merging these changes nothing a class sees. **Your yes also covers bringing the 
 | Row | Today | After | Check |
 |---|---|---|---|
 | 409 | In a browser that blocks all site data, pressing Sign in does nothing. | The person gets in, and reads: "This browser is not keeping you signed in. You will need to sign in again if you close or reload this tab." Goes in after two other sign-in patches. | `be522d92`, audit one |
-| 411 | On an upright tablet, the reference sheet covers half the question. | The question and the sheet stand side by side. **To know:** it is merged only together with two more sheet fixes: the phone version (group 24), and the Work View one (row 495, group 26). | `d64ab76431fa`, the squeeze lane's audit |
+| 411 | On an upright tablet, the reference sheet covers half the question. | The question and the sheet stand side by side. **To know:** it is merged only together with two more sheet fixes: the phone version (group 24), and the Work View one (row 495, group 26). | `d64ab76431fa`, the squeeze lane's audit. **On hold since 15:47:** with very large text, on a phone held sideways, the sheet cuts eight of its formulas |
 | 420 (part) | A Recovery shows 100%, then a final 90%, with no reason. | The student reads "A Recovery counts up to 90%." when the limit lowered the score. The teacher's list has the same gap; group 27 mends it. | `85d523712414`, audit one |
 
 ## Group 16 (new): printed worksheets and answer keys
@@ -313,7 +314,7 @@ The polish fixes lane ran the whole test suite on these: no failures. "Audit" is
 | Row | Today | After | Check |
 |---|---|---|---|
 | 33 (rest) | On a laptop, student pages sit in a middle column with blank strips down both sides. | They fill the window. The words stay in the middle at about today's width. **To know:** on a very wide screen, My Math Path's title and buttons move out to the two edges. It goes in only on top of row 33 in group 12. | `b259d26e7eb0`, the student polish audit |
-| 496 | On a phone, the reference sheet covers the whole question. | It takes the lower part of the screen, or the right half when the phone is held sideways, and the question stays in sight. It goes in only with row 411 in group 15. | `0ee4b1bc550c`, the student polish audit |
+| 496 | On a phone, the reference sheet covers the whole question. | It takes the lower part of the screen, or the right half when the phone is held sideways, and the question stays in sight. It goes in only with row 411 in group 15. | `0ee4b1bc550c`, the student polish audit. **On hold since 15:47:** with very large text, on a phone held sideways, the sheet cuts eight of its formulas |
 
 ## Group 25 (new): attendance, class names, small teacher fixes
 
@@ -340,7 +341,7 @@ Audits eight and nine wrote "take" for all twelve, and the lane's whole test sui
 |---|---|---|---|
 | 475 | In the dark theme, "Incorrect — review below" is pale pink on pale pink after the last try. | It can be read. | `2c66b6dcf519`, the student polish audit (note 15) |
 | 476, **choose one** | On a phone, when a question closes on a miss, the page runs past the words "Incorrect — review below". | **A:** the page stops where the student sees those words and their own answer, and they scroll down to the solution. **B:** the page stops where it does today, and the bar above the work also says "Incorrect", "Almost" or "Correct". The audit would choose A. | A `185975bf8859`, B `fb2c67c47a08`, the student polish audit (note 15) |
-| 495 | In an ordinary assignment, the reference sheet covers Close, Submit and part of the answer box in Work View. | They stand side by side. It goes in only with rows 411 and 496. | `865cb9ee3399`, the student polish audit |
+| 495 | In an ordinary assignment, the reference sheet covers Close, Submit and part of the answer box in Work View. | They stand side by side. It goes in only with rows 411 and 496. | `865cb9ee3399`, the student polish audit. **On hold since 15:47:** with very large text, on a phone held sideways, the sheet cuts eight of its formulas |
 | 451 (part) | A teacher saves bell times for a period not ticked "Meets", and reads "A/B schedule saved". No Warm-Up opens. If the save fails, nothing is said. | "Saved, but "Meets" is not ticked for Period 3. Those bell times are not used yet. Tick "Meets" on each day the class meets, then save again." On a failure: "Could not save the A/B schedule. Your changes are still here. Save again." | `908cc0bfa406`, audit three |
 
 ## Group 27 (new): five faults that two lanes had each mended
@@ -413,10 +414,19 @@ Audit eleven wrote "take", and the one test line it asked for is in. The lane's 
 |---|---|---|---|
 | 480 | My Math Path, College & Career: four of the five examples in the search box find nothing. | Each example finds something: "Try ASVAB MK or equations". On a phone the words fit the box; today they are cut off. | `920cfd33` |
 
+## Group 33 (new): "Are you sure?" questions, and messages while marking attendance
+
+Audit three wrote "take" for both. They go in together with row 469 (group 22) and two small companions. **A yes here is also a yes to their bytes**, on every first page: about 230 for students and 251 for teachers, for all five. One whole browser check of GitHub's is still owed on the five together.
+
+| Row | Today | After | Check |
+|---|---|---|---|
+| 510 | On an "Are you sure?" question, the second click of a double-click answers yes before anyone has read it. One double tap can end a student's Test. | The question takes no answer in its first moment. | `6b7eff81b5ac` and `024987bce24c` |
+| 521 | While a teacher marks attendance, each mark puts up its own message. Four in three seconds cover half or more of the buttons in view. | A plain "saved" message takes the place of the last one. A mark that failed, and every warning about a student's extension, keeps its own message. | `6fa67f91f007` |
+
 ## Left out
 
 - **Row 341** (Submit ends a student's test without asking): you said yes with Q280. It is in pull request #944.
-- **Next, when their checks are clean:** rows 157, 415, 439, 442, 462, 477, 482, 498 and 516. Row 499 has two fixes, and the lead chooses one first.
+- **Next, when their checks are clean:** rows 83, 127, 157, 244, 248, 252, 254, 390, 415, 439, 442, 462, 477, 482, 494, 498, 499, 516 and 526.
 
 ## Notes
 
@@ -437,5 +447,5 @@ Audit eleven wrote "take", and the one test line it asked for is in. The lane's 
 15. **Rows 475 and 476** were cut again on the newest `main`; the audit read the cuts just before. The clean full run was on row 475 with choice A; the run with choice B is still to come.
 16. **`main` moved at 10:08 UTC** (eight pull requests), and once more at 11:21 UTC (#940). The lanes are running their tests again on it. Nothing is released yet.
 17. **Group 28:** the browser checks that GitHub runs are still going. For a student who is in no class, the tab can still say "0 of 4"; the lane keeps that for a small later fix.
-18. **The font, since 14:12 UTC.** The lanes' test computers drew the letters in a narrower font than GitHub's checks do. So every result about what fits on a line or on the screen is being measured again, and some pictures are being retaken. What a screen says is not affected. For fixes whose whole point is that something fits, such as rows 249, 416 and 496, the audit's "take" waits for the new measurement. Your yes can come first.
-19. **Bytes:** your yes to Q304 accepted the first-load bytes of five fixes that are not on this page yet (rows 232, 233 with 236, 405, 459 and 516). Their words still need your yes.
+18. **The font, since 14:12 UTC.** The lanes' test computers drew the letters in another font than GitHub's checks do. So every result about what fits on a line or on the screen is being measured again, and some pictures are being retaken. What a screen says is not affected. For fixes whose whole point is that something fits, such as rows 249 and 416, a small change may still come. Your yes can come first.
+19. **Bytes:** your yes to Q304 accepted the first-load bytes of five fixes that are not on this page yet (rows 232, 233 with 236, 405, 459 and 516). For row 232 you have said yes to the words too (Q306). The words of the others still need your yes.
