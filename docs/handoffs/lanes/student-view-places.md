@@ -137,8 +137,12 @@ applies with the checksum its audit read.
 
 **New in this copy:** the frame lane's `SV-2g`: a browser that refuses full screen keeps the button and says so.
 
-**Next copy:** `main` `44403d0d1`, which changes the same switch list again, so `SV-M` is cut again for it; and the screens lane's `SV-4-4-first-load` (`8d28565b`), once gated:
-by its lane's measure the switched-on Home comes under the first-load limit. `SV-2e` and `05-G` wait for `A11Y-M`.
+**Next copy, 34 rows, tree `4e999ce6c4a3`:** `main` `44403d0d1`, which adds a row to the same switch list again; the 33 rows above; and last the screens lane's
+`SV-4-4-first-load` (`8d28565b`), held until its lane calls it gated. All clean. `next/SV-M-make-room.patch` (`c7b807baf1d7a75002de0f369f1bc0eea80b59ce9aabe9f3057d8526ac412532`)
+takes `SV-M`'s place on that `main`, and `slice-patches/make-room.mjs` cuts it again on any later one. Lint 0, ledger 0, switch off exact, 480 of 480 browser checks; the full suite is running.
+
+**The first load, on that next copy: the new view downloads less than today's.** 702,408 bytes against 708,613, as downloaded; the check's limit is 709,627, and with the
+switch on it passes. Measured here, on the screens lane's `SV-4-4`. The timings are not made again yet. `SV-2e` and `05-G` wait for `A11Y-M`.
 
 **Audit eleven, final, 23 December: `SV-M` and `SV-6-1` to `SV-6-5`: TAKE.** Nothing owed. Its own full suite: 22,280 pass, 1 fail, `testsAffected.test.mjs`, which it saw
 fail the same way on plain `main` in its shallow clone; it passes here. It had asked for one check. With the two rules that keep the top bar in its own column taken out,
