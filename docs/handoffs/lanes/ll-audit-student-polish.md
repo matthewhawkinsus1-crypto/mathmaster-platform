@@ -4,6 +4,18 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### NOTICE, 2026-12-23, 14:20 UTC: my browser results until now were drawn in the wrong font
+
+These containers draw the app's text in Inter. CI draws it in DejaVu Sans, which is wider: one sentence measures 228 pixels here in Inter and 246 in CI's font. A word that wraps, clips or is covered on CI could fit in my runs. I had not set CI's fonts.
+
+**On hold until run again in CI's fonts,** because the verdict rested partly on a box that was measured: row 167 A (its chip check), B, B2, C and L; the three sheet patches and the strip; PATH-MENU-AT-THE-LEFT, HINT-LINES-AT-THE-LEFT, LABEL-BY-ITS-BOX; and those of the earlier batches whose patch moves or fits something on the screen. Read "TAKE" on any of them below as "TAKE, on hold for CI's fonts".
+
+**Not affected,** and labelled "drawn in Inter": words, marks and data read off a screen; contrast worked out from colours; counts; what a screen reader hears. Trees, the ledger, platform tests, `tests/tools`, plain checks and first load do not depend on a font.
+
+**Every picture on this page so far is drawn in Inter.**
+
+The runs in CI's fonts are going now, on the whole landing order. The results go above this notice.
+
 ### Row 167 "L", VERDICT-IN-THE-LAST-TRY-LINE, fourth cut `6d5d8b834fe74a92e37a304360484e63d608d847d6b1112e5a0a2844aa875978`, 2026-12-23: read right, checks owed. TAKE once the owner says yes and the lane's full suite on this cut is in
 
 It is instead of C, never with it. The first three cuts are dead. The cuts for the landing order are confirmed in the entry below: after the 26 and A `b51a6fc93602…dc06`, after the 26 without A `fbeff6a79a34…e4b5`.
