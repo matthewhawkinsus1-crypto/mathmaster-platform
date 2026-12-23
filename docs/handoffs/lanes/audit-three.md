@@ -2,6 +2,53 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## The secure step check waits for the cursor: TAKE. And the fault on main behind it (23 December 2026, 13:21 UTC)
+
+**Covers:** `secure-step-check-waits-for-the-cursor`, the new-teacher lane's branch at `f2b536b9f`, sha256 `1be9df0239c5`. Trees from scratch: `1c87db58538c` on `5e709c6d28ac`, the lane's; `7a1fd2cb1a3d` on `480698680928`; `5ad710cfbc0b` on `474dd9eef5ed`. It edits one check CI runs, `tests/browser/secureExamNavigation.mjs`, one journey.
+
+**Verdict on the patch: TAKE.** Nothing old is removed or loosened; three checks are added. I ran that journey on `480698680928` at both sizes: it passes. The red "no console errors" lines in my runs are my own network block's, on main too.
+
+- **My break:** a corrected rise is dropped. The new check is red first at the rise and run boxes, then on the reopened Test, then at the record. Main's is red only at the record, so it blamed the wrong thing.
+- **The lane's weak spot:** I made the answer box take the cursor 0.9 seconds late. The check still passed, because it fills its boxes at once.
+- Switch ledger exit 0.
+
+**But the check went red for a real reason, and this patch steps round it.** On a secure Test, a part can ask for a step first (pick two points, then rise and run). The answer box opens as soon as the step counts as done, **and takes the cursor**. A run of 125 counts as done at its first digit. I typed it on main, with 0.06, 0.15 and 0.3 seconds between keys, at 1366 by 768 and as a phone:
+
+| Box | Typed | On main | With the change below |
+| --- | --- | --- | --- |
+| Rise | -12 | -12 | -12 |
+| Run | 125 | **1** | 125 |
+| Answer | nothing | **25** | empty |
+
+So the step is recorded wrong and a stray number sits in the answer. It happened every time.
+
+**Where it can be met:** a secure Test whose part has a typed step. No Test in the repository has one; what teachers have stored I cannot see. Ordinary lessons are not touched: their answer boxes do not take the cursor. The My Math Path fields (`PathResponseFields.jsx:328, 341`) have the same line, read and not driven.
+
+**The change I tried, for a lane to cut,** `src/components/question/RichQuestionRuntime.jsx:494`: put `!step && ( … )` round the value of `autoFocus`. The step already says "Now answer the part below." With it the table's last column, and main's own journey passes. One platform test, "shared student runtimes use the answer-entry behavior", names that line and goes red: it has to move, with its reason. The new check should type a run of two digits.
+
+## The answer box: both breaks are caught, or named
+
+The browser job on the tree with my two breaks is red, at "an empty box says the line that gives its example": the math box not given the line's words is caught by `studentAccessibleNames.mjs`. The other, the graph's line losing its name, is still being tried in the second job.
+
+## Main is `474dd9eef5ed` now (#942)
+
+Applied from scratch, whole stacks, ledger exit 0 on each that applies.
+
+**Does not apply, all where #942 added its own switch:** solver support at `5C`, and `EV-1-VITE`, in `vite.config.js`; `CR-1`, in the register of switches (`2026-12-11-what-changes-with-every-switch-off.md`), and `CR-1-VITE` with it. `EV-1` (`ab63f58c0ff8`) and `EV-1C` on it (`d8ba412b5825`) apply. The late answers still wait for their new cut.
+
+| Stack | Tree |
+| --- | --- |
+| Double-click cure and the Test questions | `73753a155d98` |
+| Landing 01, 02, then those two | `7abc0d408cc4` |
+| The keyboard link is not printed | `bc48492246e8` |
+| The answer box | `58053e412b7f` |
+| Exit-ticket pair with its join | `fc24ea81266d` |
+| Failure notices; needs review words; open grades names | `23407d6bb6b3`; `60e2435a04d3`; `dcf1986e4ec5` |
+| Live attendance; attendance history; first mark words | `85c38304b511`; `e8ec51fbd15d`; `6995d56d26f6` |
+| Add a reward and reward suggestion | `80e846a80ab8` |
+| Discipline press said and undo, with their join | `3e4538dff9d8` |
+| Grades caught up; bell schedule words; live room four | `05dce0c5d463`; `43bce2d92dd8`; `da60d3b4c18a` |
+
 ## An answer box is empty under its example, new cut: CONFIRMED (23 December 2026, 13:00 UTC)
 
 **Covers:** `ANSWER-BOX-EMPTY-UNDER-EXAMPLE`, `claude/lane-polish-fixes-question-screen` at `3fd579ad06e4`, sha256 `fab13362e842` (from `64127eca9395`, which I took). Trees from scratch: `51662ade968d` on `c9734b4b6bbe`, the lane's; `207d772cc053` on `5e709c6d28ac`; `41d3fc320e58` on `480698680928`.
