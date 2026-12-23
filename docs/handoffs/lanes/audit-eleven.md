@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| LC-PACE-RACE-CLOCK-NAME, what a screen reader hears for the Pace Race clock (Live Challenge lane) | `5423084d34e6d45b277f1b865e3ca8cb78db8a2eecfe8dbb95cbc3b49737a987` | the banner's second cut (`2e55898a5472`), on main `c9734b4b6bbe` with pull request 936 | `f0426c2524c9` (matches) | **TAKE**; it lands after the banner, after 936. No switch: one spoken label, new words "seconds elapsed" for the owner. Full suite is the lane's own run as the lane reports it: 22,227 tests, 22,225 pass, 0 fail, 2 skipped; I ran none. Not heard in a browser or a screen reader (twenty-ninth round) |
 | ROW-480, the College and Career search box (screens lane; it replaces ROW-500) | `b7160608199bdf92de052e59e25f8f472e437be4ff2c0180d8065b9899c8fc87` | main `5e709c6d28ac` | `35f82e16b0b1` (matches) | **TAKE WITH CHANGES**: one test line owed, which may follow (twenty-eighth round). No switch; the new example words need the owner's yes. First load: 0 bytes of content (as built student Home +3, sign-in -2). Full suite is the lane's own run as the lane reports it: 22,219 tests, 0 fail, 2 skipped; I ran none |
 | A11Y-LESSON-NOTES-PDF-ONE-GREY-ON-947, the colour audit on pull request 947 (accessibility fixes lane) | `ed1fbbc83602611aaeb3c0b6b4cc16866f011d3a827c608a5f2694f7040a65a5` | pull request 947's head `cb0974ad8bc8` | `07247e0185dd` (matches) | **TAKE**. The colour audit is red on the head and green with the fix; the baseline is not touched. No full suite run on this tree by the lane or by me (twenty-seventh round) |
 | STUDENT-ACCESS-READS-LEFT, row 157 (polish fixes lane, batch fourteen) | `8b946fdb03786b5726aabd1b7b0b372a36a3d62a17edef1e177472befac9b13c` | main `480698680928`, alone | `966241fd7545` (matches) | **TAKE when a full suite on its tree is clean**; the lane has not run one and nor have I. No switch, so it waits for the owner's yes. First load: 0 bytes of content (twenty-sixth round) |
@@ -1677,6 +1678,28 @@ unchanged. With hash names normalised all three are unchanged. **0 bytes of cont
 
 **Not checked:** the teacher's Path Simulator, which uses the same search and so also finds more (the lane did not open
 it either); dark theme; a screen reader; the patch after EXAM-PRACTICE-COMES-LATER. I ran no full suite on this tree.
+
+## Twenty-ninth round, 23 December: LC-PACE-RACE-CLOCK-NAME
+
+`5423084d34e6` on my tree of the banner's second cut gives `f0426c2524c9`, as the lane says. One product line in
+`LiveChallengeStudent.jsx`: the clock's spoken label. In a round with no deadline (a Pace Race before its closing
+countdown) it said "0 seconds left" while the screen showed the time elapsed; it now says "32 seconds elapsed". With a
+deadline, and before GO, it says what it said.
+
+- Ledger against main with 936 merged: exit 0. Lint 0.
+- Its tests and the three files beside them: 24 of 24. With the base's file: 3 fail.
+- Two existing tests change by one line each (`axeNeedsReviewRoles`, `liveChallengeQuestionStyle`). Both pin the
+  label's source text and now pin the new text; `liveChallengeQuestionStyle` pins the whole new line. Neither is
+  loosened.
+- Faults planted: 3, all red. "Elapsed" said even with a deadline (4 fail); elapsed counted in minutes (2); the words
+  "left" and "elapsed" swapped (2).
+- The new test draws the real round screen to markup and reads the label from it.
+
+**Verdict: TAKE.** No switch; a label only, nothing seen changes. "seconds elapsed" is new for the owner.
+
+**Not checked:** the label in a browser's accessibility tree or with a screen reader; how often a screen reader repeats
+a timer that changes every second (unchanged by this patch); the byte count (the file is not in the first load, as
+measured for the banner patch). I ran no full suite on this tree.
 
 ## Polish notes
 
