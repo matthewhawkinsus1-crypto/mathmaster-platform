@@ -213,7 +213,8 @@ At the last sizes the answer box is out of sight until the student scrolls or cl
 
 - **`assignmentReferenceSheetRoom.mjs`** (by hand, about two minutes) now walks Work View too: 36 checks, all pass. It goes red if the sheet covers Close, Submit, the answer box or any key, if a box is too narrow, or if Work View does not get its window back. On the parent, all 16 Work View cases fail.
 - **Mutations:** the sheet no longer hearing the phone turn: the automatic test goes red. The room for the keypad taken out: 3 misses. The single column taken out: 3 misses, boxes 42 and 69 wide.
-- **Full suite:** running.
+- **Full suite,** four shards, alone, on the exact tree: 22,162 run, 22,160 passed, 0 failed, 2 skipped; all four exit 0.
+- **Student-polish audit: TAKE**, once the owner says yes and CI's browser checks are in.
 - **With the question-screen lane's waiting patches** (`ONE-SUBMIT-IN-WORK-VIEW`, the landing group 7, `COMBINED-NINETEEN`): no conflict, and the same product code in either order. With `ONE-SUBMIT-IN-WORK-VIEW` merged in, all 16 Work View cases pass too. With form 2 the product code is also the same in either order, and the clash is the one ledger record already named.
 - **Not checked:** a real phone, Safari, Firefox.
 
@@ -269,6 +270,22 @@ At the last sizes the answer box is out of sight until the student scrolls or cl
 | Sign-in storage patch; patch 1 with form 2; the assignment sheet patch | the same both ways | no clash |
 
 Save-retry V5 alone: the same product code both ways, and the same clash in the ledger record. V5 on top of the late answers is not tried yet.
+
+# Existing checks these patches edit
+
+**One expectation of main's is changed,** by form 2 (`TEST-ONE-TOOL-FOR-LARGE-TEXT`):
+
+| | |
+| --- | --- |
+| Where | `tests/platform/examToolLayout.test.mjs:96` on main (line 104 with form 2), for both tools |
+| Old | each tool steps aside by `examToolYieldsTo(TOOL, event?.detail?.tool, window.innerWidth)` |
+| New | the same call with `readTextScale()` as a fourth argument |
+| Why | it is the change itself: whether both tools fit depends on the text size too. The new pattern is as exact as the old |
+| Main's own copy, on all the patches | exit 1, red at line 96 only; the other 8 tests pass |
+
+- `tests/platform/referenceSheetShell.test.mjs`: main's own copy passes, 7 of 7. The phone and Work View patches each reword one line that a sheet patch before them added.
+- Test pages, not checks: `assignmentGraphingCalculatorMain.jsx` can show a reference sheet and sets the text size as the app does; `secureExamNavigationMain.jsx` gains a scenario. CI drives both.
+- The other patches edit no line of a check that is on main.
 
 # CI's browser checks
 
