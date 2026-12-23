@@ -1423,6 +1423,17 @@ export function createAssignmentActions(scope) {
       : [];
     const editedPeriods = [...new Set(editedClassRecords.map((entry) => entry.period).filter(Boolean))];
 
+    // With no class ticked there is nobody to give it to: say so, and leave the boxes open. It used to put the
+    // dates on the Library copy and close, so the teacher believed the class had the lesson.
+    if (isLibraryAssignment(assignment) && !editedClassRecords.length) {
+      const hasClass = classes.some((entry) => entry?.classId && entry.status !== 'archived');
+      toastError(
+        hasClass ? 'Choose a class' : 'You have no classes yet',
+        hasClass ? 'Tick at least one class, then press Save Dates again. Nothing is saved yet.' : 'Add a class first, then assign this lesson. Nothing is saved yet.',
+      );
+      return;
+    }
+
     // A library item is a reusable source, not a half-published assignment.
     // Selecting classes launches the same Preflight/new-destination path used by
     // fresh V5 authoring. The library template remains untouched and reusable.
