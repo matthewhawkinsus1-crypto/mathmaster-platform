@@ -17,6 +17,25 @@ Ran on the last tree: 3 of 3 and 7 of 7. The throw made a message, commented out
 
 **An edited check, named:** the preview's own copy of `harnessSchoolClock.test.mjs`, before these patches, is red on this tree (exit 1), for `demoEveryScreen.mjs` only. That test wants every browser journey on the harness's school clock, or its own clock with a stated reason. `demoEveryScreen.mjs` sets no clock on purpose: it opens the preview as a visitor does, and stops unless the page itself reads a Wednesday at 11. So it is entered in the test's own list of exceptions, which is what the test asks for. Nothing else in the test is changed.
 
+**Edits to checks, named patch by patch** (the lanes lead's rule of 09:21 UTC, "EDITING A CHECK").
+
+Already on the preview: `harnessSchoolClock.test.mjs` line 31 (`DEMO-WORK`). Old: every browser journey uses the harness's school clock. New: `demoEveryScreen.mjs` may instead stop unless the page reads a Wednesday at 11, matched as a whole statement by `DEMO-TWO-CHECKS`. The preview's own copy on this tree: exit 1, at that one file and nowhere else.
+
+`demoEveryScreen.mjs` is new in `DEMO-TRUE-SCREENS-2`, and these edit it:
+
+| Patch | Old | New | As strict? |
+| --- | --- | --- | --- |
+| `DEMO-WORK` | Opened on the harness's clock | Opened on the real date; stops unless the page reads a Wednesday at 11 | Stricter: it checks the school's own clock |
+| `DEMO-WORK` | Home in both views and Class grid could be empty | They must show their fact | Stricter |
+| `DEMO-GOALS` | Goals could be empty | It must show its fact | Stricter |
+| `DEMO-CLASSROOM` | Discipline: at least 20 students' names | "2 violations", and one tardy | **Different, not stricter: the names are no longer counted there** |
+| `DEMO-CLASSROOM` | Lab students' names allowed | Not allowed, nor the Lab class, nor a condition on a student's page | Stricter |
+| `DEMO-CLASSROOM`, undone by `DEMO-FULL-CLASS` | The class looked at: Period 3, then Period 1 for the live screens | Period 3 again | Same as first written |
+| `DEMO-KEEP-ON-RELOAD` | | A reload keeps the work | Adds |
+| `DEMO-PATH`, not delivered | Weekly Path and one student tab could be empty | Weekly Path must show 15 students with a session; the tab still waits, for a stated product fault. The pattern that counts them now allows any white space | Stricter, but for the looser white space |
+
+**The lanes lead also asked for the full suite on the eleven.** It is queued behind the one now running.
+
 ## 23 December 2026: `DEMO-PATH`, My Math Path sessions. NOT YET DELIVERED: the full suite is still running
 
 One patch, after the ten below. sha256 `f944660402862dd923f8e0897f1453d5232d4d1047be729bbc34efbe82f73003`. Nine files, all under `tests/`; no server function changes, no first-load change.
