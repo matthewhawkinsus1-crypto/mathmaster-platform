@@ -100,3 +100,17 @@ Walked on main `e9327740c`, today's teacher view, at 390 by 844 and 360 by 740: 
 | Analytics, on a phone | The strand table's figures are off the edge | yes | teacher | `src/components/analytics/DistrictAnalyticsView.jsx:8` (held, see above) | the plain test school |
 | Secure Exams, on a phone | The Test progress and proctor tables are cut. With no rows, even "No students are assigned this Test Cycle yet" is cut | yes | teacher | `TestCycleControls.jsx:849`, `ProctorLiveMonitor.jsx:48` (held, see above) | the test school with `innerScreens=1` |
 | Action Center, Status "Completed" | A finished retest is never listed, though finished follow-ups and check-ins are | no | teacher | `src/platform/teacher/teacherActionCenter.js`, the retest rows' `actionRequired` filter | a made-up finished retest |
+
+### Screens without a table of their own
+
+Walked on main `2e9ff54b9`, today's teacher view, at 360, 390 and 768: Home, its live room (Room, Walkthrough, Attention), a class page and its lesson drawer, Assignments with its action menu and Create and Assign, the four steps of the review before assigning, and Parent Contacts. **No button, box or link is off the screen, covered or out of reach at any of the three.** The first screen of each only, with nothing pressed further. These are cut or crowded:
+
+![The live room, the review's Delivery step and Parent Contacts at 360](polish-row-167/no-table-screens-360.jpg)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Review before assigning, Delivery, on a phone | The "Adaptive preview by question" table is cut at "Developing": 294 of 620 pixels show, and nothing says it scrolls. The same fault as row 167 | yes | teacher | `src/components/teacher/AdaptivePreview.jsx:66` (held by pull requests #925 and #928) | a lesson file from the repository |
+| Home, the live room, a student's tile, at 360, 390 and 768 | The lesson's name is cut to "Systems of Equations…", so Lesson 2 and Lesson 3 read the same | yes | teacher | `src/components/teacher/LiveClassMonitor.jsx:263` (held by pull request #926) | the test school with a full class |
+| Review before assigning, every step, on a phone | The assignment's name is cut in the blue bar, and the file's name after it does not show | no | teacher | `src/components/teacher/LessonPreflightModal.jsx:2680` (held by pull requests #901, #923, #926 and #928) | a lesson file from the repository |
+| Review before assigning, every step, on a phone | The bar at the foot, with two sentences and two buttons, takes about a quarter of a 740 pixel screen, so little of the review shows at once | no | teacher | the same file | the same |
+| Parent Contacts, Record contact, at 360 | The two date boxes stick out of their card's right edge by 3 pixels | yes | teacher | `src/components/teacher/ParentContactCenter.jsx:161` (`PARENT-CONTACTS-FORM`, in landing file 04, changes this form; not checked whether it cures this) | the plain test school |
