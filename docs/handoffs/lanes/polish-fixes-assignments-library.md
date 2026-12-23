@@ -2,7 +2,7 @@
 
 Newest first.
 
-## 2026-12-23, 20:25 UTC: pull request #962 is not my exit ticket fix, and the two agree
+## 2026-12-23, 20:17 UTC: pull request #962 is not my exit ticket fix, and the two agree
 
 The lead, 19:46, 19:50, 20:05 and 20:07 UTC, in short: #962 (head `d4cfb8e93233`, "exit ticket timing never set") changes the same files; is it my patch, and do mine and the UPGRADE add anything on top? Cut TIMING-ENDS, BACK-UNTIMED, their join, REVIEW-ASKS-FIRST and REVIEW-TITLE-ONCE again on `5083a3cd6aac` from main's records, no code line changed; one list of every patch; hashes to audits two and three, Gate Rider, The Balance and the lead. If #962 lands first, the record is joined once more on main after it. Gate Rider and audit three (19:46 and 20:00 UTC) found the same: only the record clashes; audit three's own join gives tree `4f0153980d1c`, the same as mine.
 
