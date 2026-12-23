@@ -1,0 +1,21 @@
+Built once from main 716113f5d045 and once from the patch (tree b3a123688eb1), the shipped configuration (every switch off).
+Each first-load file compared byte for byte, with hashed file names, the build time and the commit id set aside; gzip at level 9, as scripts/check-first-load-budget.mjs measures.
+
+signIn: files 19 -> 19; gzip total 137096 -> 137097 (+1); identical apart from hashed names: 17
+  assets/mathLiveCompat.js: raw 2125 -> 2125, gzip 1114 -> 1114
+  assets/buildInfo.js: raw 1856 -> 1856, gzip 847 -> 845
+studentHome: files 191 -> 191; gzip total 705884 -> 705895 (+11); identical apart from hashed names: 188
+  assets/questionDraftStorage.js: raw 15257 -> 15257, gzip 5630 -> 5630
+  assets/mathLiveCompat.js: raw 2125 -> 2125, gzip 1114 -> 1114
+  assets/buildInfo.js: raw 1856 -> 1856, gzip 847 -> 845
+teacherHome: files 40 -> 40; gzip total 114311 -> 114275 (-36); identical apart from hashed names: 39
+  assets/executionMode.js: raw 2079 -> 2079, gzip 900 -> 901
+
+Every first-load file is the same raw size as main's; the ones listed differ only in the build time and the short commit id stamped into every build, and the gzip totals move by those bytes.
+
+Built files, patch against main (bytes; every other file is the same size):
+< 20632 ./assets/ClassesWorkspace.js
+> 22785 ./assets/ClassesWorkspace.js
+
+assets/ClassesWorkspace.js is fetched when a teacher opens Classes; it is in no first-load set. gzip 6,124 -> 6,496.
+Files in the build: main 785, patch 785.

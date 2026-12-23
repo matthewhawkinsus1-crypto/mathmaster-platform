@@ -1,4 +1,4 @@
-5f56367b9f89594d513cd98f3d3ed422a96f9b77c8e01fb699f9b89e3dcc1d25  ./README.md
+b7650ac53eb8d35c9bcab2bcfc1b20766e3d962d161d01386694cc321ea4fe83  ./README.md
 461860fdd6615a242c22c35f3f41927fe31de275371b76f0fdac56f433ad90e1  ./assignment-read-scope/COUNT-READ-SCOPE-STUDENTS.patch
 1a27f6b8c6a477b8a343d10b3df395261fa7c97968fa7b0981fccdd46249c4dc  ./assignment-read-scope/READ-ASSIGNMENT-READ-SCOPE.patch
 a500bff95e4201d15c820127572cf6baba519c1b693d3a371d23d8a9ea49ab9a  ./assignment-read-scope/REAL-RULES-BROWSER-HARNESS.patch
@@ -10,6 +10,9 @@ d837c17026dec57db5b9d26124160c8be8ab0926f756d8b7390dd34fc812770c  ./base-seeds-o
 433d889fff9af812e8d05bb9ef1dad184b0d8db969757064a490f6eff585006f  ./base-seeds-on-630dbeb6/emulators.txt
 9715c18441dda4a4e0b49f46e0d1c45f6873019c80714cc6be6a5aa5439785bc  ./base-seeds-on-630dbeb6/ledger-against-parent.txt
 94f7029c0a2b6b2b7a741ae01f194d49019179ab6a1166388026e148cbd57892  ./base-seeds-on-630dbeb6/the-eight-on-base-seeds.txt
+ff9f7345fb6b3b4eb66700930d38cba609e247b06537c583357c02674d25e7c8  ./check-delivered-rigor/CHECK-DELIVERED-RIGOR.patch
+23765f3382a4e0bf166f05a1008910d67ed68ec7cffe5c70cc829bcda1d0403d  ./check-delivered-rigor/build-proof.txt
+ccb0b746a7a9aec94fe4434761938a3792363b620403371109f7a2552561a3a6  ./check-delivered-rigor/planted-faults.txt
 b88c43d137d08cd40783ad6e7fe359329ce13f26fe800d32024fc7326dae928c  ./fixes-on-f3156b0b3/README.md
 773ab1ca1feb35794aa0406d7f383bdc537ca28067a17ce6ac4f5fe53865a2fb  ./fixes-on-f3156b0b3/emulators.txt
 ae2ce844d9c44f55779265cf7f21ce1555b67a1cb9a4fa4f968803ad34a06106  ./fixes-on-f3156b0b3/ledger-tip-against-main.txt

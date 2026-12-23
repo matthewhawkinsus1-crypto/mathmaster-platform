@@ -1,0 +1,22 @@
+Planted faults in the unit tests (tests/platform), each put in alone and taken out again:
+G1 Classes does not draw the check -> RED: 1 of 8 fail
+G2 the fix is to load every full record on Classes -> RED: 1 of 8 fail
+G3 another class's history is shown as this class's -> RED: 2 of 8 fail
+G4 the press asks for nobody -> RED: 1 of 8 fail
+G5 nothing delivered says nothing -> RED: 1 of 8 fail
+G6 the button stays beside its answer -> RED: 2 of 8 fail
+G7 the button is not disabled while reading -> RED: 1 of 8 fail
+G8 a class with no student is offered the check -> RED: 1 of 8 fail
+G9 the overview words its rigor finding apart -> RED: 1 of 8 fail
+G10 nothing delivered is worded as not adapted -> RED: 2 of 8 fail
+G11 a name every object has counts as a student -> RED: 1 of 8 fail
+G12 the component reads the history itself when drawn -> RED: 1 of 8 fail
+G13 the share counts every class in memory -> RED: 1 of 8 fail
+G14 it is drawn only when full records are loaded -> RED: 1 of 8 fail
+
+Planted faults in the browser journey (tests/browser/teacherWorkflow/classRigorJourneys.mjs):
+RJ1 Classes does not draw the check (as on main) -> RED (exit 1; R1: "Check delivered rigor" is on the screen 0 times)
+RJ2 the fix is to load every full record on Classes -> RED (exit 1, 6 findings; first: R1: the line beside the button does not say that delivered rigor is not loaded)
+RJ4 the press reads every student of the school -> RED (exit 1, 4 findings; first: R2: the histories read were ["910001","910002","910003","910004","910005","910006","910007","910008","910009","910010","910011","910012","910013","910014","910015","910016","910017","910018","910020",)
+RJ5 nothing delivered says nothing -> RED (exit 1, 1 findings; first: R4: a class with nothing delivered reads "RIGOR DELIVERED")
+NOT CAUGHT BY THE JOURNEY, and why: "another class's history is shown as this class's" in the component. The app already clears the loaded history when the class changes (src/App.jsx), so the journey cannot reach that state; the component's own guard is held by the platform test (G3, G13 red there).
