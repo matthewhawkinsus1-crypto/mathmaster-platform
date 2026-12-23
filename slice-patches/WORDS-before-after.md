@@ -40,6 +40,12 @@ The title of the Grades page (row 9). Row 9 stays with the integrator's polish f
 
 The same label is on every teacher screen that shows a student's level, so all of them change together.
 
+**For the owner with this one:**
+
+- **It adds a few bytes to the first page load, landed by itself:** 5 for a student and 8 for a teacher, compressed (audit three, main `5083a3cd6aac`). The text is shorter; it only compresses a little worse. With this lane's fixes landed as well, both first loads are smaller than today. **Recommendation:** yes, and land it after the fixes.
+- **"Not enough work yet" can stand beside a student with a lot of work.** A level needs 12 pieces of work, on 3 standards, of 2 kinds. A student with 40 pieces of one kind reads "Not enough work yet". Today's "Establishing baseline" has the same limit, but does not say why. **Recommendation:** keep the short words; the student's own page says what is missing.
+- **One line elsewhere keeps the old words:** Home's class summary says "3 students are still establishing a baseline" (`classOverview.js:211`). It is not in this patch.
+
 ## E. Students (row 155)
 
 | Today | Proposed |

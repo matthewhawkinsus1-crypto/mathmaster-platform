@@ -2,6 +2,21 @@
 
 Newest first.
 
+## 2026-12-23, 20:27 UTC: every patch of this lane has now been read; all accepted
+
+- **Verdict, audit three, 20:25 UTC, in full:** "Audit three: all seven word patches and both second cuts (a393a3daf399, 1f5662145623): TAKE once the owner says yes. Each new sentence is true of what stands beside it. The seven joined on 5083a3cd6aac: ecc4ef2d5cd2, ledger 0, 3,075 related tests pass; first load sign-in 0, Student Home +5, Teacher Home +8, all from NOT-ENOUGH-WORK-YET-WORDS, so your page should ask the owner for those bytes. Raise only: (1) no test holds "1 student has": I made it "1 students have" and all stayed green. (2) "Not enough work yet" also shows for a student with 40 pieces of one kind of work, since a level needs 3 standards and 2 kinds. (3) In the weekly Path table it can stand twice, "Not enough work yet · Not enough work yet", as the old label did. (4) Home's class summary still says "still establishing a baseline" (classOverview.js:211). Clashes, second to land cut again: GRADE-EXPORT-REASON-WORDS with GRADE-EXPORT-OPEN-GRADES-NAMES; PRACTICE-TEST-MESSAGE-WORDS with SECURE-EXAMS-BUTTONS; NOT-ENOUGH-WORK-YET-WORDS with EV-1."
+- **The correction below is closed:** the seven are read, their bytes unchanged. With them, each of the 41 patch files is on an audit's page by its present hash, or in this verdict. Two are not for landing as they are: `GRADE-EXPORT-SELECT-WORDS` is withdrawn, and `ACTION-CENTER-WORDS-AFTER-GROUP-4` waits for a new cut.
+- **The question about the bytes, and raise 2, are now on the owner's page** (`slice-patches/WORDS-before-after.md`, part D), each with a recommendation. The rule is that nothing is added to the first load, so `NOT-ENOUGH-WORK-YET-WORDS` does not land by itself without the owner's yes to them.
+- **Raises 1, 3 and 4 are not changed here.** The patches are read as they stand; a change means another cut and another read. 3 and 4 are in the polish notes.
+
+| Lands first | Must then be cut again |
+| --- | --- |
+| `GRADE-EXPORT-REASON-WORDS` or `GRADE-EXPORT-OPEN-GRADES-NAMES` | the other |
+| `PRACTICE-TEST-MESSAGE-WORDS` or `SECURE-EXAMS-BUTTONS` | the other |
+| `NOT-ENOUGH-WORK-YET-WORDS` or `EV-1` (coordinator reports lane) | the other |
+| `STUDENT-PROFILE-WORDS` or `EV-1` | the other |
+| `SECURE-EXAMS-BUTTONS` or `PROCTOR-MONITOR-WORDS` | none: both second forms are ready |
+
 ## 2026-12-23, 20:24 UTC: CORRECTION: seven wording patches have been read by no audit
 
 - **This lane told the lanes lead at 20:20 that every first-form patch has an audit's verdict. That was wrong.** Only some had been looked up. Now all 41 patch files have been, by their present hash, on every audit's branch. Seven are on none, by hash or by name:
@@ -881,6 +896,8 @@ Raised, not fixed. Newest at the top. All seen on main `3c11bfcef` in today's te
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Home, the class summary (audit three, 23 December, from the code) | "3 students are still establishing a baseline", when other screens would say "Not enough work yet" | no | teacher | `src/platform/teacher/classOverview.js` 211 | none: read in code |
+| Weekly Path, the table (audit three, 23 December) | The label can stand twice in one cell: "Not enough work yet · Not enough work yet"; today "Establishing baseline" does the same | not judged | teacher | not given | none: read in code |
 | A student's profile, "My Math Path" (raised by audit three on 23 December from the code, main `5083a3cd6aac`; not seen on screen by this lane) | "Scaffold / repair" or "Establishing baseline" beside the name; no test holds which value stands there | not judged | teacher | `src/components/teacher/StudentLearningProfileView.jsx`, per audit three | none: read in code |
 | Class, TEAMS, Families and Weekly Path, both views | 17 rows, ranked | see there | see there | in the table "The walk, ranked", at the top of this page | the demo school |
 | Students, a student, Assignments, a lesson that has not opened yet. **Cut: `STUDENT-ASSIGNMENTS-OPENS`** | "Opens" followed by the day it is due | yes | teacher | `src/components/teacher/StudentAssignmentsList.jsx` 68 | the test school, with one lesson moved two days ahead |
