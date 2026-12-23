@@ -12,6 +12,22 @@ Made-up demo school and local builds only; no real name of a district, school or
 
 All 25 lanes with a pushed page now have the heading `## Polish notes` spelled exactly, and every row below is in the one shape: 232 rows from 24 lanes (together-tester two has the heading and no row yet), plus six sent by my first audit by message, whose verdict file is not pushed. **Most lanes rewrote their earlier notes into the shape, so this gather REPLACES the first gather's copy of the same lane** rather than adding to it: where a lane appears here, read it here and not below. Rows new since the first gather are not marked apart; each section carries the lane's commit. I have struck nothing and added no judgement.
 
+## Twenty-second gather, 18:17 UTC on 2026-12-23: 4 rows new since the twenty-first gather
+
+### lane-answer-checker-survey @ `f283d9e09` (3 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Any lesson question that asks for a set, with a fraction in the answer. Type `{3, 1/2, -2}` as the box's own example is written, with spaces | the curly brackets close after the 3 and the fraction swallows them: {3,}1 over 2, then −2}. Marked wrong. Without spaces, a set that ends in a fraction gets a second closing brace | yes | student, teacher (preview) | `src/MathInput.jsx`, the space key; `src/platform/math/typedFractionEntry.js`, `AFTER_FRACTION_KEY` | the lesson's own question `rfh-cw-4`, typed in the app's question component in the sealed rig, main `c31cb695c` |
+| Any lesson question that asks for a set | The empty box shows `1, 2, 3` as its example. Typed that way, without curly brackets, a right answer is marked wrong. The sentence above the box does say curly brackets | yes | student, teacher (preview) | `describeBoxPlaceholder`, `src/platform/interaction/answerFormatHints.js`, line 260 | the same question and rig |
+| My Math Path, any question that asks for a point | `-2, 0` without brackets is marked wrong; the same answer is right in every lesson | no | student | not traced | the bank's own questions, marked by the server's code |
+
+### lane-review-student-chromebook-day @ `909c5dac7` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| ~~A Warm-Up question after the Warm-Up closed, for a student with large text~~ | **No longer so on main `0d0883f236ff`** (measured in CI's fonts): the sentence now sits above the answer box, in full view and clear of the toolbar (`shots/warmup-closed-large-text-ci-fonts.png`) | no | student |  | demo school, first seen on main `32a5b9bb` |
+
 ## Twenty-first gather, 17:18 UTC on 2026-12-23: no rows new since the twentieth gather
 
 Every lane page was read again; none has a new polish row.
