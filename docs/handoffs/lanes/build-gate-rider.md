@@ -6,7 +6,7 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 **Main at 16:32 UTC is `c31cb695c`.** Patch 2 is cut again for it (`bbee6394…`), a ledger record only; the whole stack applies, tree with the join `b37f52b75077eca50eff49deb880f0a076d11868`. There so far: nearby tests 261 of 261, this tool's server tests on the emulator 6 of 6. The full suites are queued.
 
-**On the main before it, `dc8f618d2`:** plain checks 18 of 18 at exit 0; the off build byte for byte that main's (784 files); first load with the switch on +10 sign-in, +211 student, +219 teacher; `tests/tools` 2,062 of 2,062; rules 481 of 481; six emulator suites, 853 of 853. The platform suite and CI's 83 browser jobs are still running (9 jobs passed by 16:40 UTC, none red); by the lanes lead's rule of 16:40 the browser list finishes there. Not READY until they end.
+**On the main before it, `dc8f618d2`:** plain checks 18 of 18 at exit 0; the off build byte for byte that main's (784 files); first load with the switch on +10 sign-in, +211 student, +219 teacher; `tests/tools` 2,062 of 2,062; rules 481 of 481; six emulator suites, 853 of 853. The platform suite and CI's 83 browser jobs are still running (9 jobs passed by 16:40 UTC, none red); the browser jobs are now split between the two mains, as the lanes lead agreed at 16:47. Not READY until they end.
 
 **Before that, main at 13:30 UTC was `0d0883f23`.** Patches 1 to 9D and the join apply there unchanged; EXIT-TICKET-TIMING-ENDS is cut again for it by its own lane (`bd7687ec…`, 13:50 UTC), and 5 and the join apply on that. On the main before it, `474dd9eef`, the full platform suite (22,321 tests, 22,319 pass, 0 fail, 2 skipped), `tests/tools`, the plain checks, the rules suite and six emulator suites all pass. 
 
@@ -428,7 +428,11 @@ Standing on `dc8f618d2`:
 
 ## CI's browser checks
 
-**Main `dc8f618d2`: running since 15:22 UTC.** All 83 browser jobs CI would run for the whole stack, the join included (tree `c9cdf3c3cf821105077054d9706ab02785fc9a43`), through the shared runner `ci.mjs` at `0464cf0ad`, in CI's fonts. On `0d0883f23` 8 of the 83 had passed, none red, when main moved; under a quarter, so the run moved too. The result goes here.
+**Running since 16:47 UTC, each job once, on the main where it counts** (the lanes lead's yes, below): 28 on `dc8f618d2`, tree `c9cdf3c3cf821105077054d9706ab02785fc9a43`; then 55 on `c31cb695c`, tree `b37f52b75077eca50eff49deb880f0a076d11868`. The whole stack, the join included, both times; the shared runner `ci.mjs` at `0464cf0ad`, in CI's fonts, two jobs at a time. The two lists are just above. Ten jobs had passed on `dc8f618d2` before the split, none red; all ten are among the 55 and run again. Two more were cut off by the stop and have no result there. The results go here.
+
+**23 December, 16:47 UTC, the lanes lead, in full:**
+
+> From the lanes lead, 16:47 UTC 23 Dec. YES: stop the list now; run the 28 on dc8f618d28a3 and the 55 once on c31cb695c453 (the two cut-off jobs among the 55 there). Label every job with its tree in your status file. A job not yet started, which would need the newest main anyway, runs once there: that is what the rule is for. One fact from the student screens lane for your sorting: tests/browser/accessibilityTeacherScreens.mjs line 449 lists Administration's "Path content coverage", so the accessibility jobs whose drivers import that file open the one built file that differs.
 
 **Main `2e9ff54b9`: 50 of 65 jobs done, then stopped, because main moved.** The list is every CI check whose own page or driver imports or names a file the patches change. The first 23 jobs ran on plain main and on that main with patches 1 to 8, EXIT-TICKET-TIMING-ENDS and 5. The others ran with 9A to 9D as well; for their main side this page cites CI's own run on that commit, 51261092933, which passed. No check but `gateRider.mjs` opens a file 9A to 9D change.
 
