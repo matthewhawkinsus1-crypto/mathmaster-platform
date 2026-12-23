@@ -34,13 +34,26 @@ Each is on its own on `e9327740ce0d` and **waits for the audit and the owner's y
 
 | Where | What contradicts | Why | Whose |
 | --- | --- | --- | --- |
-| **Home** (new view), Algebra I Period 1 | "GRADING: Nothing waiting" ([picture](demo-evidence-screens/33-home-nothing-waiting.jpg)), while Grade Export has two lessons to export ([picture](demo-evidence-screens/34-export-two-ready.jpg)) and Action Center lists both | The card counts reviews, questions and retests only: `src/platform/teacher/nextView/homeModel.js:240` | The integrator's |
+| **Home** (new view), Algebra I Period 1. **Cured in words** by the new teacher view lane's `P19-owed` (held pull request 926) | "GRADING: Nothing waiting" ([picture](demo-evidence-screens/33-home-nothing-waiting.jpg)), while Grade Export has two lessons to export ([picture](demo-evidence-screens/34-export-two-ready.jpg)) and Action Center lists both | The card counts reviews, questions and retests only: `src/platform/teacher/nextView/homeModel.js:240` | Nobody's now. With those words the card no longer says that nothing waits. It still does not count exports |
 | **Class & Bell Schedule** → Course & rigor | Period 3 is "Algebra I" ([picture](demo-evidence-screens/35-schedule-course.jpg)). Its classes are Algebra II everywhere else | The school has no saved course settings, so every period shows the default as if chosen (`src/platform/rigor/courseProfiles.js:37`). A class's own course is not read here | **Cured in words** by the top twenty lane's `course-table-says-what-it-does` (`08c86981a186…`, with audit three): the table is then headed "Course for students who are not in a class yet". The row still reads Algebra I, truly. It and `HONORS-MIX-READS-SECTIONS` both add `docs/plans/switch-ledger/src/components/teacher/ClassCourseSettings.jsx.json`: the second to land joins the lists. The product files merge |
 | **Class page** and **Analytics** | "Inclusion supports 1" and "Students with supports… 2" for the same class | One counts the inclusion mark only (`src/ClassesWorkspace.jsx:94`); the other counts any support. The student it leaves out has five | The integrator's |
 | **Learning Profile**, and the student's own week | "Review, after how your recent work on this went", beside "0 of 12 usable pieces of evidence" | "Review" is what is left when nothing else fits, so it is said with no recent work (`src/platform/path/recommendationV2.js:173`) | The integrator's: `src/platform/path/recommendationV2.js` is not under `functions/`, but it is My Math Path's planner. A student reads it too. It stays a finding |
 | **My Math Path**, next focus | "Transformations of exponential and logarithmic graphs. Your class is working on this now." The class is on 3×3 systems | Read in code: it follows the pacing calendar, and the school has no pacing of its own | The made-up school's files (a) |
 | **Grade Export**, Algebra II Period 3 | "To export 0" above a button "Select all 1 exportable" | The button also counts a lesson already exported (`src/components/teacher/GradeTransferCenter.jsx:959`) | Grade export. Proposed words: "Select all 1, already exported" |
 | **Mastery** and **Case review**, one student, A2.7D | 92% on one; 93% and 89% on the other | Three right answers to three questions: a weighted score, right in the end, and right first time. Mastery does not say its figure is weighted | Words, for the owner |
+
+### Which build each row was seen on
+
+This walk was **not** on the preview's own build: it was `main` with the made-up school's files, built with `npm run demo:school -- --production`, so stand-ins the preview adds were missing. By the lanes lead's build rule I checked every row that rests on the school's data against my first walk, which **was** on the preview's own build (`npm run demo:school -- --new-student-view`, `adf44521d`).
+
+| Row | On the preview's own build |
+| --- | --- |
+| The opens date; 39 questions delivered; 6 incomplete or missing | The same |
+| Period 3 is Algebra I; supports 1 and 2; "Review, after how your recent work…"; "Your class is working on this now"; "To export 0" and "Select all 1"; two exports in Action Center; the Gradebook opens on a lesson nobody started; "Welcome back, Garza, Morgan!"; "1 students" | The same |
+| **Home, "Nothing waiting"** | **Differs: "No review, question or retest waiting".** The new teacher view lane changed the words (`P19-owed`, in held pull request 926) |
+| Case review, "not open yet · still open" | Not captured there. It is the app's own words, so it does not depend on the build |
+
+Every row of step 1's table and the first seven polish rows were seen on the preview's own build.
 
 ### What this walk did not cover
 
@@ -492,6 +505,7 @@ No test suite, lint, build of `main`, emulator or first-load measure: no product
 
 ## Verdicts and rulings received
 
+- **23 December 2026, 06:03 UTC, the lanes lead, build rule:** a row that rests on the made-up school's data stands only if it was seen on the preview's own build. Mark which build each was seen on.
 - **23 December 2026, 05:45 UTC, the lanes lead, with audit two's verdict:** CCMR `8f80f5ac…` TAKE WITH CHANGES (one), on the owner's yes. Cut it again with the change and a test for each exam choice.
 - **23 December 2026, 05:38 UTC, the coordinator reports lane:** `EV-1` does not fill CCMR Readiness's course column; `EV-1C` does. When `TEKS-COUNTS-SUBMITTED-WORK` lands with `EV-1`, `studentAsTeksDashboardReads` in `src/platform/mastery/lessonEvidenceProfiles.js` must hand the student through `teksDashboardStudents`.
 - **23 December 2026, 05:24 UTC, the lanes lead:** the "Opens" row: one patch for one fault, so mine is withdrawn. The other two go to audit two with the suite. Home's card, the inclusion count and the course default go on the lead's board, Home first. Before any further cut, search the other lanes' patches for the row.
@@ -523,7 +537,7 @@ Raised only. Seen at 1366 by 768. Rows already on another lane's page are left o
 | Path Simulator → Question bench → Submit | A right answer is recorded as skipped | yes, once the bench opens | teacher, visitor | `src/components/teacher/PathSimulator.jsx:965` | a made-up lesson, in a test |
 | Path Simulator → Question bench, the question list | Raw math marks, such as "Factor completely: $8c^3 - g^3$" | no | teacher, visitor | `src/components/teacher/PathSimulator.jsx`, the question list | demo school, preview `adf44521d` with the bench patch |
 | Mastery matrix, A2.7E | "100%" above "Insufficient" for most students: there are only a few questions on it, and nothing says so | yes | teacher, visitor | `src/masteryEngine.js:56` | demo school, preview `adf44521d` |
-| Home (new view), a class with grades to export → the Grading card | "Nothing waiting", with two lessons ready to export | yes | teacher, visitor | `src/platform/teacher/nextView/homeModel.js:240` | demo school on `main` `e9327740c` |
+| Home (new view), a class with grades to export → the Grading card. On `main` only: cured by `P19-owed` | "Nothing waiting", with two lessons ready to export | yes, until that lands | teacher, visitor | `src/platform/teacher/nextView/homeModel.js:240` | demo school on `main` `e9327740c` |
 | Class & Bell Schedule → Course & rigor by class | Period 3 says Algebra I; its classes are Algebra II | yes | teacher, visitor | `src/platform/rigor/courseProfiles.js:37` | the same |
 | Class page → Inclusion supports; Analytics → Students with supports | 1 on one, 2 on the other | yes | teacher, visitor | `src/ClassesWorkspace.jsx:94` | the same |
 | A student → Learning Profile → This week | "Review, after how your recent work on this went", with no evidence yet | yes | student, teacher, visitor | `src/platform/path/recommendationV2.js:173` | the same |
