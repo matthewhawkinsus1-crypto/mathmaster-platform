@@ -1,0 +1,37 @@
+diff --git a/tests/platform/algebra1Module3InequalityLessons.test.mjs b/tests/platform/algebra1Module3InequalityLessons.test.mjs
+index 00a0604bd..810cc37e1 100644
+--- a/tests/platform/algebra1Module3InequalityLessons.test.mjs
++++ b/tests/platform/algebra1Module3InequalityLessons.test.mjs
+@@ -251,7 +251,7 @@ for (const entry of ALGEBRA1_M3_INEQUALITY_LESSONS.filter((candidate) => lessonO
+     assert.ok(boxes.length >= 13, `${boxes.length} graph boxes`);
+     const oneLetter = questions.find((question) => question.questionId === `${P}-${ONE_LETTER_GRAPH_ITEM}`);
+     assert.deepEqual(
+-      oneLetter.answerFields.map((field) => describeBoxPlaceholder(field, { inferredFormat: 'inequality', prompt: oneLetter.prompt }).placeholder),
++      oneLetter.answerFields.map((field) => describeBoxPlaceholder(field, { inferredFormat: 'inequality', prompt: oneLetter.prompt })).map((box) => box.example || box.placeholder),
+       ['a ≤ x ≤ b', 'a ≤ x ≤ b'],
+     );
+     assert.deepEqual(
+@@ -259,8 +259,8 @@ for (const entry of ALGEBRA1_M3_INEQUALITY_LESSONS.filter((candidate) => lessonO
+       [],
+       'a box with an example of its own',
+     );
+-    // What each empty box shows, asked as MultiAnswerGrader asks it.
+-    const shown = new Set(boxes.map(({ field, prompt }) => describeBoxPlaceholder(field, { inferredFormat: 'inequality', prompt }).placeholder));
++    // The example above each box, or the author's own words in it, asked as MultiAnswerGrader asks it.
++    const shown = new Set(boxes.map(({ field, prompt }) => describeBoxPlaceholder(field, { inferredFormat: 'inequality', prompt })).map((box) => box.example || box.placeholder));
+     assert.equal(shown.size, 1, [...shown].join(' | '));
+     const [example] = shown;
+     // One relation between x and y, and no longer than the platform's own
+@@ -307,8 +307,10 @@ for (const entry of ALGEBRA1_M3_INEQUALITY_LESSONS.filter((candidate) => ['Lesso
+       const key = String(field.answer);
+       if (!(/x/.test(key) && /y/.test(key))) return;
+       boxes += 1;
+-      // What the empty box shows, asked as MultiAnswerGrader asks it.
+-      const shown = describeBoxPlaceholder(field, { inferredFormat: 'inequality', prompt: question.prompt }).placeholder || '';
++      // What the student is shown (the example above the box, or the author's
++      // own words in it), asked as MultiAnswerGrader asks it.
++      const box = describeBoxPlaceholder(field, { inferredFormat: 'inequality', prompt: question.prompt });
++      const shown = box.example || box.placeholder || '';
+       if (!(/x/.test(shown) && /y/.test(shown))) problems.push(`${question.questionId} ${field.id} ("${field.label}") shows "${shown}"`);
+       versionsOf(question).filter((version) => version.type === 'multiAnswer').forEach((version) => {
+         const part = gradeMultiAnswerResponse(version, { [field.id]: shown }).parts.find((candidate) => candidate.id === field.id);

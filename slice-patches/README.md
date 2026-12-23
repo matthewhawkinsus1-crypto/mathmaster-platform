@@ -72,3 +72,8 @@ Apply these in this order on `main` `5e709c6d2`. The trees from PR-2 on are the 
 - The ledger exits 0 for each file on the one before it.
 
 The browser suites were not run here. They run in each pull request's own checks.
+
+## For the tool-sample lane
+
+- **`TOOL-SAMPLE-14-TEST-AFTER-PR-8.patch`** is not a content fix. The tool-sample lane's patch 14 and PR-8 both edit `algebra1Module3InequalityLessons.test.mjs`. This is patch 14's part of that file, cut to apply after PR-8. If patch 14 lands first, PR-8 needs a new cut instead.
+- **`ROW-343.patch` must not land with PR-3.** PR-3 already corrects that question (`mm_A_3C_v2_multi-feature-intercepts`): the student plots both intercepts, and the six boxes that were never marked are gone. ROW-343 takes away the graph and keeps the boxes. With both, the student has nothing to answer.
