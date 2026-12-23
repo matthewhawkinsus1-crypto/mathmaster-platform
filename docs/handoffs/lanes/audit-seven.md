@@ -182,9 +182,13 @@ Patches from `claude/lane-content-fixes` at `d98330be2`. I rebuilt the chain on 
 | 3-WORDING | `e6867112f622` | **TAKE** |
 | 4-EXPLANATIONS | `fe6c079eb7ba` | **TAKE** |
 | 2-EXAM | `55da3012f078` | **TAKE, only together with 3-TO-5-EXAM** |
-| 3-TO-5-EXAM, cut again | `d12a05502937` | **TAKE** once its full suite passes |
+| 3-TO-5-EXAM, cut again | `d12a05502937` | **TAKE**, with 2-EXAM |
 
 The earlier 3-TO-5-EXAM, `cb8cab550dcc`, is void.
+
+**Full suite.** I ran it on 3-TO-5-EXAM's own tree, `c10508885`: 22,378 tests, 22,376 pass, 0 fail, 2 skipped. The lane ran it on the tree with patches 6 to 13 as well and reports 22,460 tests, 22,458 pass, 0 fail, 2 skipped. I rebuilt that tree and it matches (`426fd3b94`), but I did not repeat that run.
+
+**A second right answer I missed.** In `mm_asvab_mk_A_2D_constant_taken_upside_down`, the option "the two letters should be swapped" gives the right rule. It is on `main` today, and 2-EXAM and 3-TO-5-EXAM leave it there. 12-NUMBERS `805410aeafb7` corrects it. I had read this question and passed it. I then read the other worded wrong options in the question banks that speak of swapping or reversing, and found no other that is true.
 
 **Why 2-EXAM cannot land alone.** By itself it leaves two ASVAB questions, 8.5F and 8.6B, with two right answers. The new 3-TO-5-EXAM corrects both. I missed those second answers on my first reading; the lane's page credits the audits for one, and the lane told me of the other.
 
@@ -209,13 +213,9 @@ The earlier 3-TO-5-EXAM, `cb8cab550dcc`, is void.
 
 **First reading, on the earlier cuts:** one draw of each of the 1,005 question versions whose words changed, with figure, choices, key, hints and feedback, and every changed line in the lesson files. Also 2,361 identities with letters and 15,083 number equalities.
 
-**Old faults still there, for a later patch; none holds these**
+**The three old faults I listed are fixed in 12-NUMBERS `805410aeafb7`:** `mm_A2_7A_v2_conjugate-product-minus-real-pure-real`, `mm_gen_7_7_9C_decomposition-choice` and `mm_A_12B_v2_evaluate-negative-input`. I drew every version of these and of the ASVAB question above 400 times, and none of the old faults came up.
 
-- `mm_A2_7A_v2_conjugate-product-minus-real-pure-real`: in about a third of draws the prompt shows "+8", calls it subtraction, and the solution says "Subtract -8".
-- `mm_gen_7_7_9C_decomposition-choice`: the solution uses w, h, b and t, which the question never names.
-- `mm_A_12B_v2_evaluate-negative-input`, version 4: "1(-6)+ 10" in 70 of 400 draws.
-
-**Not done:** the full suite on this chain (the lane's run, still to come), the questions on a real screen, or a full reading of patches 5 to 13.
+**Not done:** the questions on a real screen, or a full reading of patches 5 to 13.
 
 ## Former teachers (23 December)
 
