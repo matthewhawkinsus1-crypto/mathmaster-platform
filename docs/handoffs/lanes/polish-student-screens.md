@@ -8,7 +8,7 @@ Base main `2e9ff54b9927`. `slice-patches/student-screens/batch-4/`. Each stands 
 
 | Patch | sha256 | Tree after | Bytes on each Home |
 | --- | --- | --- | --- |
-| HISTORY-NO-ANSWERS-YET | `602bc31db373f9b848665f6bc6863892fa7ec65adcdf63e513e45b298faf380f` | `c58b54cfecf9` | 0 |
+| HISTORY-NO-ANSWERS-YET (second cut, on `c9734b4b6bbe`; the first, `602bc31db373`, is withdrawn) | `72c1f0e9cbb2595ee66c664462c781e74dd090fcc9c6fc81dc9896bc22924df7` | `5ecaf62c0366` | not yet measured on this cut |
 | PATH-MENU-AT-THE-LEFT | `8574f87aa588abd4b19bbaa32080f09688e0c860efa0835469868a3be2c0c5ce` | `59f7d87ee793` | 0 |
 | HINT-LINES-AT-THE-LEFT | `af0b8277cd9b0d7954814ea4c60d83007d6ed2e9ccd95434fc213e849ede84dc` | `d95dbddce014` | +3 |
 | REWARDS-WAITING-BUTTON | `ac2ffb1cb4962296aa8fcccbf83926985035a0d5c36b755e192e06186dd3ecba` | `a24ddd3cc148` | +4 |
@@ -18,7 +18,7 @@ None adds to sign-in. The +3 and the +4 could not be brought to 0 (seven other f
 
 | Patch | What a student sees change | Browser check, red on main and green on the cut | Pictures |
 | --- | --- | --- | --- |
-| HISTORY-NO-ANSWERS-YET | My Math Path, Practice History, before any answer: "Correct —" and "No answers yet. Each answer you check appears here." It said "0%" and "No answers match this view yet. New answers appear here automatically." With a skill chosen: "No answers for this skill yet." | `myMathPathProgress.mjs` | laptop: [before](polish-student-screens/batch-4/history-laptop-before.jpg), [after](polish-student-screens/batch-4/history-laptop-after.jpg) phone: [before](polish-student-screens/batch-4/history-phone-before.jpg), [after](polish-student-screens/batch-4/history-phone-after.jpg) |
+| HISTORY-NO-ANSWERS-YET | My Math Path, Practice History, before any answer: "Correct —" and "No answers yet. Each answer you check appears here." It said "0%" and "No answers match this view yet. New answers appear here automatically." With a skill chosen that has none of the loaded answers: "No answers for this skill in this list." ([before](polish-student-screens/batch-4/history-skill-phone-before.jpg), [after](polish-student-screens/batch-4/history-skill-phone-after.jpg)). When the history could not be loaded, only the red message, with no sentence about answers ([before](polish-student-screens/batch-4/history-not-loaded-phone-before.jpg), [after](polish-student-screens/batch-4/history-not-loaded-phone-after.jpg)). | `myMathPathProgress.mjs` | laptop: [before](polish-student-screens/batch-4/history-laptop-before.jpg), [after](polish-student-screens/batch-4/history-laptop-after.jpg) phone: [before](polish-student-screens/batch-4/history-phone-before.jpg), [after](polish-student-screens/batch-4/history-phone-after.jpg) |
 | PATH-MENU-AT-THE-LEFT | My Math Path on a phone: the menu starts at the left, as on every other screen, and the title has room above it | `myMathPathLandmarks.mjs` | phone: [before](polish-student-screens/batch-4/path-phone-before.jpg), [after](polish-student-screens/batch-4/path-phone-after.jpg) |
 | HINT-LINES-AT-THE-LEFT | Home, under "Past due", and Assignments, under the tabs: one line was centred on a page where all else starts at the left | `findWorkJourneys.mjs`, `ONLY=glance` | laptop: [before](polish-student-screens/batch-4/assignments-laptop-before.jpg), [after](polish-student-screens/batch-4/assignments-laptop-after.jpg) phone: [before](polish-student-screens/batch-4/assignments-phone-before.jpg), [after](polish-student-screens/batch-4/assignments-phone-after.jpg) |
 | REWARDS-WAITING-BUTTON | My Rewards: "Trade 100 points for a pass" can be read while it waits. Contrast 3.09 before; 5.44 light, 7.77 dark after. **A teacher's rewards screens use the same buttons** | `findWorkJourneys.mjs`, `ONLY=waitingReward` | laptop: [before](polish-student-screens/batch-4/rewards-laptop-before.jpg), [after](polish-student-screens/batch-4/rewards-laptop-after.jpg) phone: [before](polish-student-screens/batch-4/rewards-phone-before.jpg), [after](polish-student-screens/batch-4/rewards-phone-after.jpg) |
@@ -221,9 +221,21 @@ Everything lower on this page that names a tree or a test result was measured on
   - ROW-23-ONE-CONTINUE: sha256 `a28a9fdc66881fa13b80888d13768dac54948a5d9ac63082fbd3459b71c37705`, tree `01cbfbb1d39c`, ledger exit 0
   - FOCUS-ON-ONE-BOX: sha256 `361e576e52fbab4834197f21687feca9c7a93c4f0fd28c4694a0e589e2103a1d`, tree `d096ac80140a`, ledger exit 0
 - **Of the files the patches touch, two moved:** `src/QuestionEngine.jsx` and its ledger record.
-- **All 26 stacked:** tree `1d9a9f03f292`, ledger exit 0, lint exit 0, and the same changed lines in `src` and `tests` as the old stack.
+- **All 26 stacked, first time:** tree `1d9a9f03f292`, ledger exit 0, lint exit 0, and the same changed lines in `src` and `tests` as the old stack.
 - **CI's plain checks, on the stack:** 19 of 19 exit 0, `tests/tools` 2,029 of 2,029 among them. Run from `full-platform-suite.yml`; the build, its first-load check and that workflow's emulator suites are not in this count.
 - **Not yet run on this base:** the platform suite, CI's browser jobs, the build, first-load bytes, the emulator suites. No patch is READY here until they have.
+
+### The first full suite here, and the second cut of HISTORY-NO-ANSWERS-YET
+
+**Platform suite on the 26, tree `1d9a9f03f292`, alone:** 22,236 run, 22,233 pass, **1 fail**, 2 skipped. The failure is `texasLogicGuard.test.mjs`, "the table is a ratchet", from the first cut of HISTORY-NO-ANSWERS-YET. The audit found it first, with two sentences that could be untrue: "No answers yet" under the message that the history could not be loaded, and "No answers for this skill yet" when only the newest 300 answers are loaded. That cut is withdrawn.
+
+**Second cut:** `texasLogicGuard` 4 of 4, `switchLedger` 14 of 14, ledger exit 0. `myMathPathProgress.mjs`: exit 0 with the patch, exit 1 on main (the three new or changed scenes, both sizes), and exit 0 for main's own copy against the patch. Five mutations, each red in the scene that holds it: the sentence back under the red message, the skill sentence lost, the "yet" sentence lost, the "%" lost, "0%" for no answers.
+
+**Left as it is on main:** when the history could not be loaded, the boxes above still read "Answers 0" and "Independent 0".
+
+**`switchLedger.test.mjs`** (rows in key order): 14 of 14 for each re-cut alone, for GRADES-BOXES-APART-AFTER-CAUGHT-UP, and for the stack.
+
+**New stack of 26:** tree `ba1a359a8459`, ledger exit 0, lint exit 0. The full suite is running on it.
 
 ### CI's browser checks on the old main `2e9ff54b9927`, all 26 stacked (evidence for that base only)
 

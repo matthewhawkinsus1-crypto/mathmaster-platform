@@ -137,6 +137,8 @@ LABEL-BY-ITS-BOX was run in the form that goes after ROW-24; both forms add new 
 - `tests/platform/mathDisplayFormat.test.mjs`: main's own copy against the patch, exit 0. Lines added only.
 
 **HISTORY-NO-ANSWERS-YET**
+Second cut, on `c9734b4b6bbe`. In `myMathPathProgress.mjs`, one line gains "Correct 67%" (it asks for more than before) and the rest is added.
+
 - `tests/browser/myMathPathProgress.mjs`: main's own copy against the patch, exit 0. Lines added only.
 - `tests/browser/myMathPathProgressMain.jsx`: main's own copy against the patch, exit 0 (the page its driver opens, run with it). Lines added only.
 
