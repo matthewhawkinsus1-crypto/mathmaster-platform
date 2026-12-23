@@ -91,6 +91,8 @@ Against the files `PR-3` to `PR-7`, only ledger records differ. No other line do
 
 `PR-8-NUMBERS-AND-BOXES.patch` is now `9e3157ab3827439ff37d7935d64ca324dbed21ed01e51441e891f3cf3aed2496`, to land after 959 and 954. Again only ledger records differ from the cut audit ten took (`542569f43db1`). On both of them (tree `bb64e74b7`) its tree is `84964d12a`. A full run on that tree is clean: 22,799 tests, 22,797 pass, 0 fail, 2 skipped as on `main`; lint, build, first load and ledger too. Merged with `main` `6cfea1a58`, the three emulator suites that use lessons or Path banks pass, 129 of 129.
 
+**With pull request 954 as it stood later that day** (`96ae078d0`, twenty more commits) and `main` `6cfea1a58`: PR-8 applies unchanged, on tree `93af76c1c88e`, and gives `573ff5351c6d`. A full run on it is clean: 22,844 tests, 22,842 pass, 0 fail, 2 skipped as on `main`; lint, build, first load and ledger too.
+
 ## For the tool-sample lane
 
 The integrator ruled that ROW-343 is dropped, because PR-3 already corrects that question, and that patch 14 lands before PR-8.
