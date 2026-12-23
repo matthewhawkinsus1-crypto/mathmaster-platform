@@ -33,6 +33,13 @@ None now. If the owner says yes, the list by slice is in page 1, section 4. Slic
 
 ## Verdicts and rulings
 
+- **2026-12-23, the owner, about 03:45 UTC:** "Accept 261-271 and group 1,2,4". What it means for this lane is section 1 of `docs/handoffs/lanes/owner-answers-groups-1-2-4.md` (`claude/lane-legal-research`, `c2659d840`), sent on by the lanes lead:
+  - 1.1: the two published secure Tests are held until they have new numbers. Nothing to build. The Tests are not named in this repository.
+  - 1.2: new secure Test questions live only in the closed database. **This lane may build option E:** the server also looks there, and a loading script that is a dry run by default and refuses an item that fails its checks.
+  - 1.3: lesson files and Path banks move to a private place later, as its own project. Not yet.
+  - 1.4: the repository stays public for now. Nothing to build.
+  - **Not granted:** loading anything into production; the private repository; the small check that refuses new secure items here; any pull request, merge, release or switch. Group 3 (answers off the student's device) is not answered, so none of it is built. New numbers are never written in this repository.
+- **2026-12-23, lanes lead:** the build plan for option E goes to the lead by message first, with every file named. **Nothing under `functions/` or `scripts/` is cut until the integrator answers by file.** Plan sent; waiting.
 - **2026-12-22, audit three's fact-check** (`docs/handoffs/lanes/audit-three.md` on `claude/lane-audit-three`, `da9c0fa2c`), sent on by the lanes lead: **not yet for the owner; five facts to correct. All five are corrected on the pages.**
   1. Page 1, "0 break" was wrong: 126 the same, 7 usable with a difference, 3 broken until repaired, all in one DOL review lesson. The graph disappears. I confirmed the cause in the code: the graph is drawn from the stored answer (`src/platform/workflow/questionRecipes.js:407`). Repair in slices 3 and 4.
   2. Page 1, of the three answer-box cases, two lose the row of symbol keys and only one is a changed example. My own saved results show the same.
@@ -49,6 +56,8 @@ None now. If the owner says yes, the list by slice is in page 1, section 4. Slic
 - **2026-12-22, lanes lead:** audit three confirms both pages at `a1928ce56`. Three small edits asked for and made: a count on page 1, this section, and one sentence cut from page 2.
 
 ## Questions for the owner
+
+Page 2's four are answered (23 December, above). Page 1's five, section 6, are not.
 
 Page 1, section 6 (five) and page 2, section 5 (four). Each has a recommendation, and the recommended answer to every one is yes.
 
