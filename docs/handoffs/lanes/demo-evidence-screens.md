@@ -4,11 +4,31 @@ Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest f
 
 ## 23 December 2026: CI's browser checks on the twelve patches (part way)
 
-New rule from the lanes lead: run every browser check CI would run for a patch, on `main` alone and with the patch. All twelve together, tree `8c38a1de3e330c0312ba2f98a2da05fe10252063`, on `main` `2e9ff54b9927`.
+All twelve together, tree `8c38a1de3e330c0312ba2f98a2da05fe10252063`, on `main` `2e9ff54b9927`, with the shared runner (`ci.mjs`), which runs each job as CI's workflow writes it. CI's planner picks **69 browser jobs**. For `main` alone the leg is CI's green run `51261092933` on that commit, cited, not run here.
 
-**Done: 13 teacher checks, exit 0 on `main` and exit 0 with the twelve:** `caseReviewJourneys`, `teacherSignalsJourneys`, `journeys`, `actionCenterReopenJourneys`, `supportEvidenceJourneys`, `walkthroughJourneys`, `districtIdJourneys`, `teamsRemovalJourneys`, `practicePassTeamsJourneys`, `teamsExtraCreditJourneys`, `honorsCcmrJourneys`, `dol2ReviewHonorsJourneys`, `privateControlsJourneys`.
+**At 09:53 UTC: 18 jobs done, 17 pass, 1 red that is this container's and not the patches'.** No fault from a patch so far.
 
-**Not done:** the rest of the 69 browser jobs CI's own planner picks for these files. They run now on the shared runner, teacher screens first. For `main` alone, the leg is CI's green run `51261092933` on that commit.
+| Job | Exit with the twelve |
+| --- | --- |
+| Accessibility: ratchet; contrast and targets; contrast dark; keyboard and names; new teacher view | 0 each |
+| Accessibility: teacher large text, 3 parts; teacher screen sweep, 3 parts | 0 each |
+| Journeys: `accommodation-review`, `teacher`, `teacher-case-review`, `teacher-drafts`, `question-editor`, `district-id`, `honors-ccmr` | 0 each |
+| Journeys: `teams-family-emails` | 1. `teamsEmailPage.mjs` and `teamsReportCardPage.mjs` exit 9 with every check `ok`: exactly the row in the runner's `KNOWN-LOCAL-RESULTS.md`. `teamsFailureNotices.mjs`, in the same job, exit 0 |
+
+**Not done:** the other 51 jobs. They are running, teacher screens first, then the student screens.
+
+My own earlier round (13 teacher checks, exit 0 on both) ran on Chicago time, by a fault of the older rig since cured. It is not counted. The runner has always been on CI's clock; 12 of the 13 have passed again there, and `privateControlsJourneys` is running.
+
+### Existing tests these patches edit
+
+Two lines in two unit tests. **No browser check is edited.** `main`'s own copy of each was run on the patched code: exit 1, red at that one place and nowhere else.
+
+| File and line on `main` | Patch | Old expectation | New expectation | Why | `main`'s copy on the patched code |
+| --- | --- | --- | --- | --- | --- |
+| `tests/platform/ccmrReadiness.test.mjs:49` | `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` | `/has not met any exam-style question/` | `/has not answered an exam-style question/` | Words on screen: "met" was not what is counted. The owner's yes covers them | Exit 1: 13 run, 12 pass, 1 fail, at line 49 |
+| `tests/platform/serverMasteryRecord.test.mjs:59` | `TEKS-COUNTS-SUBMITTED-WORK` | The call is `buildClassMasteryProfiles({ students, assignments: masteryAssignments })`, with `[students, masteryAssignments]` | The same call with `students: masteryStudents` and `[masteryStudents, masteryAssignments]`, **and** a second line that `masteryStudents` is made by `teksDashboardStudents(students)` from the students alone | The screen leaves out work only started. What the test guards is unchanged: the server record never enters the call | Exit 1: 2 run, 1 pass, 1 fail, at line 59 |
+
+The `TEKS` patch note names its edit. The `CCMR` patch note lists the file but not the changed words; they are named here, so that the audited hash stays.
 
 ## 23 December 2026: the map for decision 69 (B)
 
