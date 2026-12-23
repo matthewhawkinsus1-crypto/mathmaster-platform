@@ -212,6 +212,17 @@ Checked against main `e9327740ce0d`, the rows' HELD BY words, and 1,083 patch fi
 
 **Looked at and not taken:** 231, 232, 233, 318, 322, 324, 325 and the open halves of 166 and 256 are drawn from `src/app/student` or `src/App.jsx` (the integrator's). 236 is in `SecureExamContainer.jsx`, where three lanes already are. 237 and 238 are Recovery. 387 is held: `LC-SHARED-DEVICE.patch`, `claude/lane-live-challenge-game-design`. The white letters A to D on My Math Path are held: `A11Y-K`. 343 is question content.
 
+## NOT COUNTED: every browser result and picture drawn in Inter (14:15 UTC, 23 December)
+
+These containers drew text in Inter. CI draws it in DejaVu Sans, which is wider, so a layout that fits here could clip or wrap on CI. **Every browser result and every picture of mine below was drawn in Inter.** By the lanes lead's ruling a check that measures layout is then neither a pass nor a fail.
+
+- **Run again in CI's fonts, first:** my patches' own 16 browser checks, on the stack and on main. Those that measure layout: GRADES-BOXES-APART, LABEL-BY-ITS-BOX, PHONE-TASK-FRACTION, ROW-246-RADICAL-FACTORS, WORDS-START-AT-THE-LEFT, HINT-LINES-AT-THE-LEFT, PATH-MENU-AT-THE-LEFT, BLANK-POWER-RAISED, INTERVAL-KEEPS-BOTH-ENDS. Pixels quoted for them below may change.
+- **Then all 82 of CI's browser jobs**, on tree `835fc339357f`, from the start.
+- **Then the pictures** meant for the owner.
+- **Keep their result, "drawn in Inter":** `pass3-test-cycle-lifecycle`, `pass3-test-cycle-rich-tools`, `path-tool-browser-contract`.
+- **Withdrawn:** calling the Graph Feature Rush red a "known local row". It was the font.
+- **Not affected,** because they draw nothing: the platform suite, `tests/tools`, the plain checks, the rules and emulator suites, first-load bytes.
+
 ## Main moved a fourth and fifth time: `474dd9eef5ed`, then `0d0883f236ff` (13:22 UTC, 23 December)
 
 - **All 26 apply unchanged on `0d0883f236ff`**, no new hash. Stacked: tree `835fc339357f`, `npm run ledger:switches` exit 0. `ALL-26-STACKED.patch` gives the same tree.
