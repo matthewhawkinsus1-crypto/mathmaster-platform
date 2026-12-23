@@ -239,3 +239,83 @@ test('Pre-Flight names every static question whose grade will rely on the studen
   // A notice, not a warning: an existing assignment is not newly flagged.
   assert.equal(audit.warnings.some((entry) => /student's device/.test(entry)), false);
 });
+
+test('a DOL and a Quiz hold only questions MathMaster marks itself: one that cannot be is refused, with what to do', () => {
+  const words = (label, section, fix) => `${label} cannot be in a ${section}: MathMaster cannot check its answer, so the score would come from the student's device. ${fix}`;
+  const OTHER_TYPE = 'Use another question type, or move this question to Classwork or Practice.';
+  const GENERATED = 'Use a Question Family, write one question with its answer, or move this question to Classwork or Practice.';
+  const literal = { type: 'literal', prompt: 'Solve A = bh for h.', equation: 'A = bh', solveFor: 'h', acceptedAnswers: ['A/b'] };
+  const onTheDevice = [
+    [{ type: 'numberLine', prompt: 'Plot the point.', choices: ['1', '2'] }, OTHER_TYPE],
+    [{ type: 'fraction', prompt: 'Add the fractions.' }, OTHER_TYPE],
+    [{ ...literal, generator: { kind: 'literalLinear' } }, GENERATED],
+    [{ ...literal, variants: [{ prompt: 'one' }, { prompt: 'two' }] }, GENERATED],
+    [{ ...literal, differentiation: { mode: 'auto' } }, GENERATED],
+  ];
+  const audit = (role, question) => auditAssignmentQuestionGeneration({ id: 'A1' }, [{ ...literal, questionId: 'first', activityRole: role }, { ...question, questionId: 'second', activityRole: role }]);
+  const aboutTheDevice = (entries) => entries.filter((entry) => /student's device/.test(entry));
+
+  for (const [question, fix] of onTheDevice) {
+    for (const [role, section] of [['dol', 'DOL'], ['quiz', 'Quiz']]) {
+      const { errors, notes, warnings } = audit(role, question);
+      assert.deepEqual(aboutTheDevice(errors), [words(`Question 2 (${section} Q2)`, section, fix)], `${question.type} in ${role}`);
+      assert.deepEqual(aboutTheDevice([...notes, ...warnings]), [], 'said once');
+    }
+    // Everywhere else it stays the note it was.
+    for (const role of ['classwork', 'practice', 'warmup']) {
+      const { errors, notes } = audit(role, question);
+      assert.deepEqual(errors, [], `${question.type} in ${role}`);
+      assert.equal(aboutTheDevice(notes).length, 1, `${question.type} in ${role}`);
+    }
+  }
+  // One the server marks is not stopped, and neither is one the teacher left out.
+  for (const role of ['dol', 'quiz']) {
+    assert.deepEqual(audit(role, literal).errors, []);
+    const excluded = { ...onTheDevice[0][0], questionId: 'x', activityRole: role, teacherExcluded: true };
+    assert.deepEqual(auditAssignmentQuestionGeneration({ id: 'A1' }, [excluded], { deliveredOnly: true }).errors, []);
+  }
+});
+
+test('a generated question whose type MathMaster cannot mark is refused in a DOL and a Quiz, and warned about elsewhere', () => {
+  const template = { questionId: 't', type: 'numberLine', questionFamily: { scope: 'assignment' }, prompt: 'Plot {{n}}.', choices: ['{{n}}', '99'], generator: { parameters: { n: { min: 1, max: 40 } } } };
+  for (const role of ['dol', 'quiz', 'classwork']) {
+    const { errors, warnings } = auditAssignmentQuestionGeneration({ id: 'A1' }, [{ ...template, activityRole: role }]);
+    const refused = errors.filter((entry) => /cannot be in a (DOL|Quiz): MathMaster cannot check its answer/.test(entry));
+    const warned = warnings.filter((entry) => /its grade will rely on the student's device/.test(entry));
+    assert.deepEqual([refused.length, warned.length], role === 'classwork' ? [0, 1] : [1, 0], `${role}: ${JSON.stringify({ errors, warnings })}`);
+  }
+});
+
+test('the refusal reaches the review: an assignment with such a DOL question is not valid, and the same one in Classwork is', () => {
+  const sample = JSON.parse(readFileSync(new URL('../../SAMPLE_QUESTION_FAMILY_RECOVERY.json', import.meta.url), 'utf8'));
+  const withDrill = (role) => {
+    const document = structuredClone(sample);
+    document.sections.find((section) => section.role === role).questions.push({ questionId: 'drill', type: 'fraction', prompt: 'Add the fractions.', activityRole: role });
+    return buildAssignmentV5PreflightModel(document, { classSize: 30 });
+  };
+  assert.equal(withDrill('classwork').isValid, true);
+  const refused = withDrill('dol');
+  assert.equal(refused.isValid, false);
+  assert.equal(refused.errors.length, 1);
+  assert.match(refused.errors[0], /^Question \d+ \(DOL Q\d+\) cannot be in a DOL: MathMaster cannot check its answer/);
+});
+
+test('a DOL or Quiz takes only what the server can mark: no readable key and an unknown type are refused as well', () => {
+  const kinds = {
+    'a formula whose key is only in `answer`': { type: 'literal', prompt: 'Solve A = lw for w.', solveFor: 'w', answer: 'A/l' },
+    'an equation left out': { type: 'algebra', prompt: 'Solve.' },
+    'an expression where an equation belongs': { type: 'algebra', prompt: 'Solve.', equation: '2x+3', answer: '2' },
+    'a type MathMaster does not know': { type: 'notAType', prompt: 'Do it.', answer: '2' },
+  };
+  const quiet = {
+    'one it marks': { type: 'literal', prompt: 'Solve A = lw for w.', solveFor: 'w', acceptedAnswers: ['A/l'] },
+    'one the teacher left out': { type: 'algebra', prompt: 'Solve.', teacherExcluded: true },
+    'a secure one': { type: 'algebra', prompt: 'Solve.', secure: true },
+  };
+  const refusals = (role, question) => {
+    const assignment = { id: 'A1', schemaVersion: 5, sections: [{ id: 's', role, questions: [{ ...question, questionId: 'q1' }] }] };
+    return auditAssignmentQuestionGeneration(assignment, [{ ...question, questionId: 'q1', activityRole: role }]).errors.filter((entry) => /MathMaster cannot check its answer/.test(entry)).length;
+  };
+  for (const [kind, question] of Object.entries(kinds)) assert.deepEqual(['dol', 'quiz', 'classwork'].map((role) => refusals(role, question)), [1, 1, 0], kind);
+  for (const [kind, question] of Object.entries(quiet)) assert.deepEqual(['dol', 'quiz'].map((role) => refusals(role, question)), [0, 0], kind);
+});
