@@ -219,7 +219,7 @@ Main moved again, by four files (`functionOperationsMath.mjs`, its ledger record
 - **All 26 apply unchanged**, as do LABEL-BY-ITS-BOX alone and GRADES-BOXES-APART-AFTER-CAUGHT-UP on `6882617213ae`. No new cut, no new hash.
 - **All 26 stacked:** tree `69a88669b16e`, ledger exit 0.
 - **Still to run here:** CI's plain checks with `tests/tools`, `switchLedger.test.mjs`, the build and its first-load check, then CI's 82 browser jobs. The browser jobs had not started when main moved, so they run on this base only.
-- **The full platform suite** in progress is on `c9734b4b6bbe` (stack `ba1a359a8459`) and will be labelled so.
+- **The full platform suite** ran on `c9734b4b6bbe` (stack `ba1a359a8459`), 0 fail. It has not run on this base.
 - Main's own CI run on neither commit is green yet, so neither is cited.
 
 ## On the new main, `c9734b4b6bbe` (10:20 UTC, 23 December)
@@ -245,7 +245,7 @@ Everything lower on this page that names a tree or a test result was measured on
 
 **`switchLedger.test.mjs`** (rows in key order): 14 of 14 for each re-cut alone, for GRADES-BOXES-APART-AFTER-CAUGHT-UP, and for the stack.
 
-**New stack of 26:** tree `ba1a359a8459`, ledger exit 0, lint exit 0. The full suite is running on it.
+**New stack of 26:** tree `ba1a359a8459`, ledger exit 0, lint exit 0. **Full platform suite on it, alone, on `c9734b4b6bbe`: 22,236 run, 22,234 pass, 0 fail, 2 skipped** (11:45 UTC).
 
 ### CI's browser checks on the old main `2e9ff54b9927`, all 26 stacked (evidence for that base only)
 
