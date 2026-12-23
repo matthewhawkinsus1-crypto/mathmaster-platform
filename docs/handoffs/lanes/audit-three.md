@@ -2,6 +2,31 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Main moved to `5e709c6d28ac`: what still applies (23 December 2026, 11:40 UTC)
+
+Main differs from `c9734b4b6bbe` in four files, all about the order of a quotient of functions. None of the patches below names that code. Each patch file is unchanged and applies clean from scratch; the verdicts stand. **Applied only:** I ran no test on this main yet.
+
+| Patches, in order | Tree on `5e709c6d28ac` |
+| --- | --- |
+| Solver support, all thirteen | `37d522ab0396` |
+| `EV-1`, `EV-1-VITE`, `EV-1C`, `CR-1`, `CR-1-VITE` | `abd20f6ad20c` |
+| A question takes no early press | `5e45f877c48b` |
+| Landing 01, 02, then the one above | `4cd6700c426e` |
+| The keyboard link is not printed | `ce805e5fb052` |
+| Failure notices | `c999fce77b5c` |
+| Needs review words | `8de722d6d8bf` |
+| Open grades names | `3e9e581c8ee5` |
+| Discipline press said | `da2b042f86f5` |
+| Live attendance keeps place | `fb9840802165` |
+| Attendance history keeps place | `616eab410778` |
+| Attendance first mark words | `93ecd85f9954` |
+| Add a reward | `cf10dc52fa22` |
+| Grades caught up | `36c1cbbe4e26` |
+| Bell schedule save words | `ce90cd8e45dd` |
+| The live room four | `55028b2e863a` |
+
+The large-text jobs for the keyboard link finish on `c9734b4b6bbe` and will be labelled so.
+
 ## Private controls, whole, with the double-click cure: passes (23 December 2026, 11:35 UTC)
 
 **Covers:** main `c9734b4b6bbe`, landing files 01 (`af16b8459680`) and 02 (`c3549cfc34b2`), then `QUESTION-TAKES-NO-EARLY-PRESS` (`0361ca9c7f71`). Tree `658757302953`.
