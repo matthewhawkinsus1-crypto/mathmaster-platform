@@ -8,6 +8,8 @@ Cut on `main` `e9327740ce0d`, on which `SV-0` and `TV-1` have landed (#924). Pla
   A hunk that got a new record says "Changed by <patch>, inside what is boxed as: <the words as read>".
 - After every group, with the switch off, the build is `main`'s byte for byte (784 files), lint 0. The ledger exits 0 after every patch, against the group before.
 - **Land the groups in order, and check the next one again if `main` moved.** If the switch list or `vite.config.js`'s imports clash, run `slice-patches/make-room.mjs`.
+- **On the end tree:** full platform suite 22,315 pass, 0 fail, 2 skipped, exit 0; this lane's 480 browser checks pass. **Audit eleven confirmed the cut** (its page, sixteenth round).
+- **If `FL-1` (screens lane, not in this set) lands first,** every line outside the ledger's records still applies; the records are cut again by this lane's script.
 
 | Group | What | Patches | Size | Tree after |
 | --- | --- | --- | --- | --- |
