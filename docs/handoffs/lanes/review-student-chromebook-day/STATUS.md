@@ -1,7 +1,7 @@
 # Status: the Chromebook-day review lane
 
 As of 2026-12-23 13:46 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
-applied nowhere.
+applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
 
 **`main` is `0d0883f236ff`** (from `git ls-remote`), after `480698680928` (#902, #943) and `474dd9eef5ed` (#942). The held retry draft, the join, the
 Q215 words and the own-numbers fix apply to all three unchanged. The late-answer slices did not: their rows in one ledger file met #943's. They are cut
@@ -13,6 +13,11 @@ on `0d0883f236ff`: tree `27e6e5c4f89a`, ledger 0.
 
 **The new student view (#942)** draws questions with the same engine. Driven with its switch on in a local build: findings 28 and 29 are there on `main`, and gone with the
 own-numbers fix.
+
+**Fonts (from 14:14 UTC).** Until then this lane's browsers drew in Inter; CI draws in DejaVu Sans, which is wider. `rig/inside.sh` now draws in CI's
+fonts, says so in its log, and refuses to run if it cannot. **Not counted until run again:** every check that measures layout made before that, and the measured
+parts of findings 18 and 23 and of "Chrome's own zoom" (rows of toolbar, what covers what). Letter sizes in pixels do not depend on the font. Every
+picture in `shots/` so far is in Inter. Checks that read behaviour or data keep their result, "drawn in Inter".
 
 *Corrected:* this file and the first line of the own-numbers patch wrote that commit as "48069868092b", which is no commit; it is `480698680928`.
 
