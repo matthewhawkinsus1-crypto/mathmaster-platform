@@ -3157,7 +3157,8 @@ export default function StepByStepAlgebra({
                           : (cancellationModel.pairs.length > 1
                             ? `Cancel ${cancellationModel.pairs.length} matching factor pairs. Click, tap or slash one factor from each pair, or ${CANCEL_KEYS}; its matching factor is crossed out with it.`
                             : `Click, tap or slash either matching factor once, or ${CANCEL_KEYS}. MathMaster crosses out its partner with it.`))
-                        : 'Cancellation is active directly on the equation.'}
+                        // Hints are off: how to cross out, not what cancels.
+                        : `You can cross out parts of the equation that cancel. Click, tap or slash one, or ${CANCEL_KEYS}.`}
                     </div>
                   </div>
                 )}
