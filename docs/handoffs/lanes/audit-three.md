@@ -2,6 +2,54 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Seven word patches of teacher data, and two second cuts: TAKE once the owner says yes (23 December 2026, 20:24 UTC)
+
+**Covers:** `claude/lane-polish-fixes-teacher-data`, on main `5083a3cd6aac`, each alone, trees rebuilt from scratch, ledger 0 each. For the seven the lane gave me no trees on this main; for the last two they are the lane's.
+
+| Patch | sha256 | Tree |
+| --- | --- | --- |
+| `ANALYTICS-WORDS` | `2153a90419a6` | `b8dfb11ebbc9` |
+| `CASE-REVIEW-WORDS` | `f07ff2f95263` | `613b2dd5eceb` |
+| `GRADE-EXPORT-REASON-WORDS` | `a0e649c3ebc6` | `5cb60ade6f85` |
+| `NOT-ENOUGH-WORK-YET-WORDS` | `0cfa2335fc70` | `45dee52dae76` |
+| `PARENT-CONTACTS-WORDS` | `3ae5370f92a2` | `d05b3d347d99` |
+| `PRACTICE-TEST-MESSAGE-WORDS` | `5155a757ff3b` | `1bf06f977632` |
+| `STUDENTS-INTRO-WORDS` | `53561c8f5c36` | `0d5e697ff2e8` |
+| `PROCTOR-MONITOR-WORDS-AFTER-SECURE-EXAMS-BUTTONS` | `a393a3daf399` | `9a6e46d52fff` |
+| `SECURE-EXAMS-BUTTONS-AFTER-PROCTOR-MONITOR-WORDS` | `1f5662145623` | `0723d276ce50` |
+
+All seven joined: tree `ecc4ef2d5cd2`, ledger 0, 3,075 related tests pass, none skipped.
+
+**Is each sentence true of what stands beside it? Yes.**
+
+- **Analytics,** "12 students have enough work to count": the number is the students whose work covers enough of the exam to be judged.
+- **Case review:** a pull request's number is gone from ten labels, and nothing else is said.
+- **Grade Export,** "No final grade yet" and "This grade needs your review": only what the screen writes changes. The stored reason, which the server compares letter for letter, does not; changing that turns a test red.
+- **"Not enough work yet"** for "Establishing Baseline", on teachers' screens only. True, with one remark below.
+- **Parent contacts,** "All classes. Contacts follow a student who changes class.": the server moves a contact's readers to the new class's teacher.
+- **Practice test,** "It is in the monitor below.": the monitor is drawn anew at once after a test is made. The session's id is no longer shown.
+- **Students,** "Open a student to see their work, supports and progress.": the page that opens has all three.
+
+**The two second cuts** give the same files whichever lands first; only the words of one ledger record differ. Their tests pass.
+
+**First load by content, the seven joined, against `5083a3cd6aac`:** sign-in 0, Student Home +5 bytes, Teacher Home +8. It comes from `NOT-ENOUGH-WORK-YET-WORDS`, whose label sits in files every Home loads.
+
+**Edited checks of main's:** eight files, each still as exact. One is stricter: `weeklyPathPlan` now asks for the state itself, not a word on its label.
+
+**My breaks:** five red: the stored reason changed; the new reason words not used; one label left old; the success message drawn as an error; a pull request's number back. One green: "1 students have" in Analytics, which no test holds.
+
+**Raise only**
+
+- "Not enough" also means not enough kinds: a level needs 12 pieces of work, on 3 standards, from 2 kinds of work. A student with 40 pieces of one kind reads "Not enough work yet".
+- In the weekly Path grade table that label can stand twice, "Not enough work yet · Not enough work yet", as the old one did.
+- Home's class summary still says "still establishing a baseline".
+
+**Order:** `GRADE-EXPORT-REASON-WORDS` clashes with `GRADE-EXPORT-OPEN-GRADES-NAMES` or `GRADE-EXPORT-NEEDS-REVIEW-WORDS`, `PRACTICE-TEST-MESSAGE-WORDS` with `SECURE-EXAMS-BUTTONS`, and `NOT-ENOUGH-WORK-YET-WORDS` with EV-1, each in a ledger record at least. The second to land is cut again.
+
+**Not looked at on screen by me. The lane's:** full suites, browser jobs.
+
+**For the owner:** may teachers read these words? And may each Home grow by 5 and 8 bytes for "Not enough work yet"?
+
 ## Exit tickets and the Library's lesson, re-cut for main `5083a3cd6aac`: CONFIRMED (23 December 2026, 20:18 UTC)
 
 **Covers:** `claude/lane-polish-fixes-assignments-library` at `ecfba12f5`, on main `5083a3cd6aac`. Every tree from scratch is the lane's. Line by line, no added or removed line differs from the forms I took: only main's rows around them in the ledger records.
