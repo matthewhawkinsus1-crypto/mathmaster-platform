@@ -12,6 +12,77 @@ Made-up demo school and local builds only; no real name of a district, school or
 
 All 25 lanes with a pushed page now have the heading `## Polish notes` spelled exactly, and every row below is in the one shape: 232 rows from 24 lanes (together-tester two has the heading and no row yet), plus six sent by my first audit by message, whose verdict file is not pushed. **Most lanes rewrote their earlier notes into the shape, so this gather REPLACES the first gather's copy of the same lane** rather than adding to it: where a lane appears here, read it here and not below. Rows new since the first gather are not marked apart; each section carries the lane's commit. I have struck nothing and added no judgement.
 
+## Twelfth gather, 08:22 UTC on 2026-12-23: 39 rows new since the eleventh gather
+
+### lane-review-accessibility @ `e17483141` (2 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| P57. New teacher view, Families, Points & passes, "Add a reward" | The new form opens already showing a red error, "Give the reward a name.", before anything is typed, and the button that was pressed slides out of sight below (F61). Held patch: `ADD-A-REWARD-NOT-IN-ERROR.patch`. | yes | teacher, visitor | src/components/rewards/ClassRewardCatalogEditor.jsx:248 | the made-up demo school, the preview's own build |
+| P58. New teacher view, Class, Attendance, the first mark of the day | "Attendance correction saved. The prior mark stays in the record; any earned extension was reconciled." There was no prior mark: the student was "Not marked". It comes up for every student marked. Held patch, waiting for the owner's words: `ATTENDANCE-FIRST-MARK-WORDS.patch`. | yes | teacher, visitor | src/app/teacher/controls/attendanceExtensionControls.js:253-256 | the made-up demo school, the preview's own build |
+
+### lane-recovery-turn-in-build @ `e3795a9bb` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| A teacher whose lesson is also given to another teacher's class: Assignments, press the lesson | A button for the other teacher's class, and the page may open on it: "Students · live now, 0 in class", all zeros, as if the class were empty | no | teacher | `src/components/teacher/AssignmentHub.jsx`, `assignedClasses` | two made-up teachers sharing a lesson, on the emulators |
+
+### lane-build-gate-rider @ `58475abcd` (23 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| **Switch on only.** Any Gate Rider question, 1024x768 and 768x1024; also 1366x768 with the reference sheet open | "Stretch" is cut to "Stretc" by its own − button, and "Peg 1", "Peg 2", "Peg 3" break onto two lines | yes | student, visitor | `src/tools/gateRider/gateRider.css` (.gr-steppers, .gr-name) | made-up lesson, made-up student |
+| **Switch on only.** Any size, just after Submit | "The cart stopped." or "Every gate cleared." shows while the cart is still rolling, up to 3 seconds | yes | student, visitor | `src/tools/gateRider/GateRider.jsx` (.gr-result) | made-up lesson, made-up student |
+| **Switch on only.** Any size, during a ride | Where the track is above or below the picture, the cart slides along the edge with no track under it; after a right answer it can end half cut off in the corner | yes | student, visitor | `src/tools/gateRider/gateRiderScene.js` (cartAt) | made-up lesson, made-up student |
+| **Switch on only.** Right answer, 1366x768 (1024x768: a sliver shows) | The platform's "Correct! This question is complete." is behind the bottom bar, which grows a second row when a question closes | yes | student, visitor | `src/tools/gateRider/GateRider.jsx`, patch 6; the bar is shared | made-up lesson, made-up student |
+| **Switch on only.** 844x390 | The "+" of Peg 2 and of Stretch is off the right side, with p(…) at each gate and part of "Start over"; no sideways scroll reaches them. Work View shows them all | yes | student, visitor on a phone | `src/tools/gateRider/gateRider.css` (columns change at 760px of window, not of the tool's own width) | made-up lesson, made-up student |
+| **Switch on only.** 390x844, after Submit | The top of the picture is behind the "tries left" label; after the first miss the result is below the edge; after the last miss the closed card shows while the cart is still rolling; after a right answer the cart ends out of sight | yes | student, visitor on a phone | `src/tools/gateRider/GateRider.jsx`, patch 6 | made-up lesson, made-up student |
+| **Switch on only.** Reduced motion, 1366x768, three misses on one question | Only the first line of the closed card shows; the page does not go on to the rest | yes, for a visitor with reduced motion on | student, visitor | `src/tools/gateRider/GateRider.jsx`, patch 6 (what comes next is read before the question has closed) | made-up lesson, made-up student |
+| **Switch on only.** 200% text, 1366, 1024 and 390 wide | "Peg 1" to "Peg 3" and "Stretch" are covered by the − buttons; the numbers on the pegs are cut; after a miss the picture is under the task box | yes, if text size is shown | student, visitor | `src/tools/gateRider/gateRider.css` | made-up lesson, made-up student |
+| **Switch on only.** 390x844, Submit before anything is moved | Nothing seems to happen; "Nothing has been moved yet…" is below the edge (it is said to a screen reader). At 844x390 half of it shows | yes, on a phone | student, visitor on a phone | `src/tools/gateRider/GateRider.jsx` (.gr-note) | made-up lesson, made-up student |
+| **Switch on only.** 390x844 and 768x1024 | The numbers and gate names in the picture are about 7 to 8 pixels high | no | student, visitor | `src/tools/gateRider/gateRider.css` (.gr-number, .gr-gate-words) | made-up lesson, made-up student |
+| **Switch on only.** The first question, any size | Nothing on the screen says how to begin: that a peg slides, or what a gate is. The three steps are behind the Notes button | yes | student, visitor | `src/tools/gateRider/GateRider.jsx` (STEPS, drawn by the shared TaskCard) | made-up lesson, made-up student |
+| **Switch on only.** Five gates, 1024x768 | "Sound: off" is under the bottom bar until the page is scrolled; one fact takes two lines | no | student, visitor | `src/tools/gateRider/gateRider.css` | made-up lesson, made-up student |
+| **Switch on only.** Closed question, any size | "The track" breaks onto two lines beside the polynomial, though there is room | no | student, visitor | the shared closed card draws it; the label is patch 7's | made-up lesson, made-up student |
+| **Switch on only.** After a miss, any size | The missed fact is written three times: in the list, under "The cart stopped.", and after "Focus on:" | no | student, visitor | `src/tools/gateRider/GateRider.jsx` (.gr-why) beside the shared result line | made-up lesson, made-up student |
+| **Switch on only.** Last miss, by keyboard or screen reader | Only "That was your last try (3 in all)." is said, not which fact was missed; and while the cart rolls the focus is on the closed card, which is still below the edge | no | student using a screen reader or keyboard | `src/tools/gateRider/GateRider.jsx`; the words are the shared card's | made-up lesson, made-up student |
+| **Switch on only.** On a phone, Notes, step 1 | It says to slide a peg "with the arrow keys"; a phone has none | no | student on a phone | `src/tools/gateRider/GateRider.jsx` (STEPS) | made-up lesson, made-up student |
+| **On main today.** After any miss, before the answer is changed | "This is the same answer as your last try. Submitting it again uses another try." shows under the tool at once, though the student has not tried again | no | student, visitor | `src/platform/student/submitCost.js:138` | made-up lesson, made-up student |
+| **On main today.** Reference sheet, any size | "× Close" runs over the right edge of its own button | yes | student, visitor | not traced | made-up lesson, made-up student |
+| **On main today.** Graphing calculator, 1366x768 | It opens over the tool's controls and Submit; it can be moved | no | student, visitor | not traced | made-up lesson, made-up student |
+| **On main today.** 844x390, and 200% text at 1366 and 1024 wide | In the lesson's top bar, "Question 1 of 4" is cut by "Previous", and "More" reads "Mo…"; at 200% on a 390 phone "Show progress" is cut off | no | student on a phone or with large text | not traced | made-up lesson, made-up student |
+| **On main today.** Scratchpad opened from a tool question | "Current question" says "Gate Rider work in progress." and not the question | no | student, visitor | `src/QuestionEngine.jsx:1812` | made-up lesson, made-up student |
+| **On main today.** Lesson opened, or Next question used, by keyboard | The focus goes to the top of the page, so it takes 8 presses of Tab to reach the tool. The new question is said | no | student using a keyboard | not traced | made-up lesson, made-up student |
+| Any tool question answered right, 1366 by 768 (same page) | "Correct! This question is complete." appears under the tool, and the page scrolls so the top of the picture goes under the pinned task (for Gate Rider, patch 6 keeps the picture; see the walk's row on "Correct!"; not looked at in other tools) | no | student, visitor | `src/platform/student/attemptResultsReveal.js:37` | made-up question |
+
+### lane-demo-evidence-screens @ `30309a609` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Home (today's view) and the live room, the badge by each student | "Establishing Baseline" for everyone, however much they have done: the levels are not loaded there | yes | teacher, visitor | `src/components/common/StudentPerformanceBadge.jsx:54` | demo school on `main` `2e9ff54b9`, not the preview's own build |
+
+### lane-ll-audit-student-polish @ `5fc9337d0` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| The screen shown when an account does not load | The heading "MathMaster could not load your account" takes two lines, and the lines overlap | yes | student, visitor | `src/app/shell/SessionGate.jsx:26` | the rig's made-up school, main `2e9ff54b9` with row 33 |
+
+### lane-polish-row-167-action-center-phone @ `dc2d556a2` (11 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| **1.** A question, wrong on the last try, in dark mode | "Incorrect — review below" is pale pink on pale pink and cannot be read (contrast 1.4). Its background is a fixed light colour. "Almost" is built the same way (read in the code) | yes | student, visitor | `src/QuestionEngine.jsx:4073` (file held by pull requests #923 and #925 and the accessibility lane; none of the patch files I searched changes this line) | a choice question with one try |
+| **2.** The same, on a phone, light or dark | The page moves down to the solution, so "Incorrect" is out of sight above the work at 390 and 360 (and at 768 upright: seen later). The first thing seen is "This question is closed" | yes | student, visitor | the same | the same |
+| **3.** Sign-in, "First time here?", PINs that differ or a wrong class code, at 360 or with text at 200% | The message is above the screen, so pressing "Set my PIN and sign in" seems to do nothing. At 200% every message I tried is out of sight. The same fault as P50 on a short laptop | yes | student, teacher | `src/LoginScreen.jsx`; pull request #928 scrolls to the error (read, not run). It does not do so for the notices, such as "First time here? Enter your class code" | the made-up class |
+| **4.** Sign-in, teacher, "Reset password" with a long email, text at 200% on a phone | The sentence repeats the email, which does not wrap. The whole form is pushed off the right edge and cut | no | teacher | `src/LoginScreen.css:475` (pull request #928 changes the page, not this rule that I saw) | an invented address of 26 letters |
+| **5.** Administration, Classes & rosters, a class's list, text at 200% on a phone | The card is wider than the screen: teacher's name, "Move to" and "Remove from class" are cut at the right, and the page does not scroll sideways | no | administrator | `src/components/admin/ClassesAdmin.jsx` (held by polish fixes, polish top twenty, first release readiness and district roles) | a class of 6 |
+| **6.** Any question at 360 | "Show progress" drops to a row of its own. With the task and the tools, about 400 of 740 pixels are left for the work. Seen before in the new view only | yes | student | `src/app/student/assignmentWorkspaceView.jsx` (the integrator's file) | four question kinds |
+| **7.** A question on a phone, Calculator open | It covers the answer box and most of the number keys. With text at 200% it covers nearly all the work and part of the task. It has a handle to move it | no | student | `src/components/CalculatorPanel.jsx` (held by classroom faults and the two student view frame lanes) | the same |
+| **8.** A graph question, text at 200% on a phone | The instruction is a tall blue oval, with "0/2" run up against its words and its edge. The graph starts below the middle of the screen | no | student | `src/tools/graphing2/Graphing2.jsx:83` (file held by the accessibility, blank submit, grades 6 to 8 tools and question screen polish lanes) | "Graph the line y = −2x + 3" |
+| **9.** Grades, a lesson's details, text at 200% on a phone | "CLASSWORK" sticks out of its box | no | student | `src/components/student/StudentAssignmentResult.jsx` (held by pull request #937 and the accessibility lane) | a closed lesson |
+| **10.** Buttons under 44 pixels high on a phone | Sign-in: "First time here?", "Reset password" and "Back to Google" are 35. Administration: "Teacher View" is 27, "Log Out" 35, its tabs 40, and most buttons 38 to 42. The calculator's keys are 42 | no | student, teacher, administrator | the files above | none needed |
+| **11.** Any student page, text at 200% on a phone | The student's name is cut to "Harper D…" and the period does not show | no | student | `src/components/student/StudentIdentityBar.jsx` (held by the accessibility lane) | an invented student |
+
 ## Eleventh gather, 07:21 UTC on 2026-12-23: 73 rows new since the tenth gather
 
 ### lane-review-teacher-first-hour @ `f4032d1a5` (22 new)
