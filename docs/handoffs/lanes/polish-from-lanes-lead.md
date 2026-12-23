@@ -12,6 +12,21 @@ Made-up demo school and local builds only; no real name of a district, school or
 
 All 25 lanes with a pushed page now have the heading `## Polish notes` spelled exactly, and every row below is in the one shape: 232 rows from 24 lanes (together-tester two has the heading and no row yet), plus six sent by my first audit by message, whose verdict file is not pushed. **Most lanes rewrote their earlier notes into the shape, so this gather REPLACES the first gather's copy of the same lane** rather than adding to it: where a lane appears here, read it here and not below. Rows new since the first gather are not marked apart; each section carries the lane's commit. I have struck nothing and added no judgement.
 
+## Twenty-fourth gather, 20:17 UTC on 2026-12-23: 3 rows new since the twenty-third gather
+
+### lane-answer-checker-survey @ `78d2d2393` (2 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Any lesson question that asks for a set, with a fraction in the answer. Type `{3, 1/2, -2}` as the box's own example is written, with spaces | The curly brackets close after the 3 and the fraction swallows them: {3,}1 over 2, then −2}. Marked wrong. Without spaces, a set that ends in a fraction gets a second closing brace | yes | student, teacher (preview) | `src/MathInput.jsx`, the space key; `src/platform/math/typedFractionEntry.js`, `AFTER_FRACTION_KEY` | the lesson's own question `rfh-cw-4`, typed in the app's question component in the sealed rig, main `c31cb695c` |
+| Any lesson question that asks for a set | The empty box shows `1, 2, 3` as its example. Typed that way, without curly brackets, a right answer is marked wrong. The sentence above the box does say curly brackets | yes | student, teacher (preview) | `describeBoxPlaceholder`, `src/platform/interaction/answerFormatHints.js`, line 260 | the same question and rig |
+
+### lane-polish-fixes-teacher-data @ `e176472b2` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| A student's profile, "My Math Path" (raised by audit three on 23 December from the code, main `5083a3cd6aac`; not seen on screen by this lane) | "Scaffold / repair" or "Establishing baseline" beside the name; no test holds which value stands there | not judged | teacher | `src/components/teacher/StudentLearningProfileView.jsx`, per audit three | none: read in code |
+
 ## Twenty-third gather, 19:17 UTC on 2026-12-23: 4 rows new since the twenty-second gather
 
 ### lane-answer-checker-survey @ `7a9654d8e` (2 new)
