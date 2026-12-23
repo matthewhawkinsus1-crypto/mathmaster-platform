@@ -60,5 +60,5 @@ Production harness builds, processor slowed four times, nothing cached, medians,
 - **Firestore reads:** the places lane's check compares every read, query, listener and call with today's in eight places: the same. It failed on my first version (five more reads opening My Path by its address, one more opening Tests), which is why steps 2 and 5 are as they are.
 - **The two tests audit eleven asked for:** a frame file that cannot be fetched still signs the student in, at once; and a Home that could not load, today's or the new one, does not offer "Back to Home", while Assignments does. Each goes red for the auditor's fault.
 - Planted faults: 16 of 16 caught, and the four for the Class Points message and Live Challenge invite (audit seven's suggested tests, added here).
-- `npm run test:platform`: running on this cut. On `8410e667`, which lacks only the two tests: 22,255 tests, 22,253 pass, 0 fail, 2 skipped.
+- `npm run test:platform`: 22,257 tests, 22,255 pass, 0 fail, 2 skipped (tree `037595f7`).
 - Not checked: a real Chromebook, the real server, a screen reader.
