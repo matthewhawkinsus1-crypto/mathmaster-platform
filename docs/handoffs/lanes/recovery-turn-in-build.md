@@ -2,6 +2,12 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 17:44 UTC: audit one CONFIRMS both re-cut files of cut 1
+
+`b33881b1…` (cut 1) and `99496769…` (the one-pull-request form) differ from the old forms only in the ledger record of `functions/gradingFunctions.js`. Built by the audit on main `6cfea1a5890e`: cut 1 `29e65beac41f`; then 1C, 1D and the test `2f8ab03de9d0`; the one-pull-request form `b111fec26bfd`, with the test `9bafb622e4c6`. `switchLedger.test.mjs` passes at every step. No changes asked.
+
+**For the integrator: if cut 1, 1C and 1D land in one pull request, use the one-pull-request file.** The audit read ledger exit 0 for it with the test patch; the separate files as one change read exit 1, though each is 0 on its parent.
+
 ## 2026-12-23, 17:30 UTC: the turn-in tests pass the way CI runs them
 
 `npm run test:challenge-finish`, CI's own command, on the whole stack (main `6cfea1a5890e`, tree `ea40e93129fb`): **exit 0, 737 of 737**, 500 seconds, all top-level integration files side by side on one emulator. CI's log for main `dc8f618d28a3` counts 710; the other 27 are the turn-in file. One run.
