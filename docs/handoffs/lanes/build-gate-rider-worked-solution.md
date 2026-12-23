@@ -8,7 +8,7 @@
 
 **The recommendation.** Two pieces, in this order.
 
-1. **The method, on the device.** What each fact tells you to do. It names no finished track, so it needs no server and replaces the sentence at once, offline too.
+1. **The method, on the device.** What each fact tells you to do. It is written from the facts on the screen alone, so it needs no server and replaces the sentence at once, offline too. For some questions the lines together name every peg; they are shown only once the question is closed for that student.
 2. **One finished track, from the server.** Worked out only when asked, and only after the server's own record says this student's question is closed.
 
 Piece 1 alone makes the card fit for a demo.
@@ -30,7 +30,11 @@ The example is "(x − 2) is a factor, and dividing by x leaves remainder 4". Th
 | Condition | How it is met | The test |
 | --- | --- | --- |
 | The lines show only on a question closed for that student: not with no try used, one miss, two misses, or once a teacher has reopened it | The closed card is the only place that draws them. It asks whether the question is closed at every drawing | `tests/platform/gateRiderMethodOnlyWhenClosed.test.mjs`, written ahead: the real question screen drawn in each of those states, with the result held back, after the last miss and after a right answer |
-| No line gives a finished track, or helps a student work back to one, beyond what the question already showed | Each line is written from its own fact alone. The file cannot see the other facts together, the student's track or the search | `tests/tools/gateRiderMethod.test.mjs`: the same words whatever else the question holds; every number is one the fact gave; no right track in words |
+| The lines say nothing beyond what the question's own facts already show | Each line is written from its own fact alone. The file cannot see the student's track or the search. **The lines can still add up to a full answer** (below) | `tests/tools/gateRiderMethod.test.mjs`: the same words whatever else the question holds; every number is one the fact gave; no right track written as p(x) = …; and the question whose lines name all three pegs, held as it is |
+
+**The lines can be a full answer.** Audit one found this, and the lanes lead ruled on it (23 December). Take "x is a factor", "(x − 1) is a factor" and "dividing by (x − 2) leaves remainder 0". The lines say to put a peg at 0, at 1 and at 2. With no height to meet, any stretch works, so that is a finished track. Of 645 made-up questions that can be solved, 22 had all three pegs named, and 15 of those had no height to meet. **Ruling: accepted.** The question is closed for that student, and the facts already say the same to anyone who can read a factor. This page used to say the lines never name a finished track. That was wrong.
+
+It is point 4 for the design check, under "What piece 1 changes besides the card". The test written ahead holds the closed-only rule on that very question.
 
 **The test written ahead is red on purpose:** its two "closed" cases fail until a screen calls the lines. In a scratch copy with the one line of piece 1 added, all seven cases passed. With the lines also shown early, the four open cases failed; with them shown while the result was held back, that case failed.
 
@@ -70,7 +74,7 @@ The words are the owner's to change.
 | --- | --- |
 | `tests/integration/gateRiderClosedReview.test.mjs`, new, the real callable on the emulator | Refused with no try, one miss and two misses. Given after the third miss and after a right answer. Refused again once a teacher adds a try. Refused for another student's closed question, another class, held feedback, a section it is not allowed in, and with the switch off. **Mutation: remove step 4 and the first three turn red** |
 | The same file | A record or status the browser sends is ignored |
-| `tests/platform/gateRiderNothingGivenAway.test.mjs`, extended | No module the student's screens load imports the search or the new builder, and piece 1's lines hold no right track, for a question with one and for a question with many |
+| `tests/platform/gateRiderNothingGivenAway.test.mjs`, extended | No module the student's screens load imports the search or the new builder |
 | `tests/tools/gateRiderWorkedSolution.test.mjs`, new | Every track it shows clears every gate, by a second method. It is the closest one. A question with one right track does not claim others |
 | `tests/browser/gateRider.mjs`, extended | The whole card at 1366 by 768; the page still moves on to it; the waiting and offline words |
 
@@ -81,6 +85,7 @@ Found by adding the line in scratch. Each needs a yes or no in the design check.
 1. **Other words on the closed card.** The platform would treat the method as a worked solution. The card's heading stays "Worked solution", its first line becomes "Compare each step of your work with the worked solution.", and the verdict adds "The worked solution is below." The lines are a method, not a solution. I recommend accepting the heading and adding the tool's own title, "How to use each fact", under it. Changing those sentences means changing shared files.
 2. **Pre-Flight would stop telling the teacher** that a Gate Rider question has no worked steps, because it would count these. I recommend that it keeps telling them: an author's own steps are still better.
 3. **Review My Work would show the lines too.** It uses the same panel, and only after the assignment has closed for the whole class. I recommend yes.
+4. **A closed question's lines can be a full answer,** as any worked solution is (above). The lanes lead has accepted it; the integrator says yes or no. I recommend yes.
 
 ## Files
 
@@ -103,7 +108,7 @@ Found by adding the line in scratch. Each needs a yes or no in the design check.
 
 ## What to decide
 
-1. **The integrator: may piece 1 be called from the closed card?** The one line in `toolSolutionReview.js`, and the three points above.
+1. **The integrator: may piece 1 be called from the closed card?** The one line in `toolSolutionReview.js`, and the four points above.
 2. Answered by the lanes lead, 23 December: piece 1 yes, on the two conditions; piece 2 not now.
 3. **For piece 2, later: classmates.** A student whose question has closed would see a finished track while a classmate may still be working. That is how authored solutions behave today in classwork and practice. If the owner wants it later than that, step 4 can wait for the class's last deadline, as Review My Work does.
 
