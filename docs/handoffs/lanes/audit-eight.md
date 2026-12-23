@@ -113,6 +113,24 @@ From `claude/lane-polish-fixes` (`1c4b0fd3c`), eight files on main `e9327740c` w
 - My own full run on the last tree, in 12 parts: 22,254 tests, 22,252 pass, 0 fail, 2 skipped.
 - **The set is still not ready to land.** The lane says "The keyboard link is not printed" in file 04, one of audit nine's, fails the large-text browser walk that CI runs. My run has only the platform tests, so it could not show this. The set will be cut again.
 
+### New courses: the Unit Circle on paper (`PRECALCULUS-F3-CIRCLE-ON-PAPER`, switch off)
+
+sha256 `ef18be474a7c`, on `5d537ebc6b1b` (the head of `PRECALCULUS-F2-UNIT-CIRCLE-FIXES`), tree `6ca81088ff08`. **TAKE while the switch is off. One thing is owed before `NEW_COURSES` goes on.** Nothing I saw printed is wrong.
+
+**Owed before the switch goes on: a check of what the key draws.** A teacher marks from that drawing. The browser check counts the marks filled in on the key, but not which ones, nor where the turn goes. Three of my faults stay green in it: the wrong mark filled, the turn drawn the other way round, and the terminal side drawn three marks off. Each circle on the key should be compared with its question: which marks are filled, where the side ends, and which way the arrow goes.
+
+**What I ran**
+
+- **A student's copy holds nothing of the answer.** Seven circles printed empty, and the ten example questions, brought in as a teacher would import them, pass on only the labels.
+- **The key** has the right answer in words for all ten examples, and the right drawing for the seven I looked at on the page.
+- **The screen's circle is drawn exactly as before:** the same markup in 12 views (six questions, 1366 and 390 wide), with a turn of more than one whole turn on the turning ones.
+- Off build the same as the base, file by file (784 files). Ledger 0 against main `32a5b9bb41f4`; lint 0.
+- `newCourseWorksheet` and `unitCircle` browser checks exit 0, in GitHub's font. The 29 related platform test files: 353 tests, 353 pass.
+- Nine faults of mine, 5 red. Three greens are above. The fourth is small: an empty answer box printed again under a student's circle is not noticed.
+- Not run by me: the full suite on this tree (the lane's: 22,318 tests, 22,316 pass, 0 fail, 2 skipped), courses-on first load (the lane says unchanged), or a real printer.
+
+**For the owner:** the four new sentences on the paper, which the owner has not seen, are printed under the heading "Given", though they say what to do. Each circle question I printed took a page of its own, as the figure questions around it did.
+
 ### Edit Setup says the title once (`SETUP-TITLE-ONCE`, no switch)
 
 sha256 `5681f7a34826`, tree `d4ee682500d7`, on main `716113f5d045` with the open pull request #901 merged (tree `e5071da8307f`, rebuilt by me). **No verdict yet: the lane's full platform suite and tool tests on it are still running, and it asked me to wait for them. I have found nothing wrong.** It will need the owner's yes.
