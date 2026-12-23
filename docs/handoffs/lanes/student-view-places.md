@@ -131,8 +131,12 @@ over a running practice test. The one Rewards file that differed before no longe
 **What this copy brings:** the screens lane's faster Home (`SV-4-3`, gated by them), slice 6 with audit eleven's changes, Live Challenge's way out, and
 the question lane's `05-H`. The first load and the timings below were measured on it.
 
-**Next copy:** the screens lane's `SV-4-3` with two more tests (`ccafdc25`, one test file), once its count is in; and `main` `5f52032a5`, which moved after this one was
-gated. On that `main`, `SV-3-2-mount-after-TV-1` clashes in one list, `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`. `SV-2e` and `05-G` wait for `A11Y-M`.
+**Next copy: `main` `5f52032a5`.** That `main` added a switch right beside ours in two lists, and seven of the patches then clash. `SV-M-make-room.patch`
+(`516ae8eff65e5ba508582b9507432879a5862bef4b1d33d9e22675afc0cd557d`), first in the row, moves main's new line in
+`docs/plans/2026-12-11-what-changes-with-every-switch-off.md` and its import in `vite.config.js` a few lines up. Nothing else, and the build is
+`main`'s byte for byte. After it **all 31 patches apply with the checksums the audits read**, with the screens lane's newest `SV-4-3` (`ccafdc25`) in row 28's place.
+Tree `3b2d46875e46` after it, `c737dd82c185` at the end. Lint 0, ledger 0, switch off exact against `main` + TV-1. The full suite and the browser driver are running.
+`SV-2e` and `05-G` wait for `A11Y-M`.
 
 `latePassFinish.test.mjs` needs `functions/node_modules`. In a fresh container, `node --test tests/platform/latePassFinish.test.mjs`
 stops with `ERR_MODULE_NOT_FOUND: Cannot find package 'firebase-admin'`; after `npm ci --prefix functions` it passes. Nobody's code.
