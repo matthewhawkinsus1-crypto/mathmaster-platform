@@ -234,6 +234,14 @@ On `0d0883f236ff`: the stack of 26 (tree `835fc339357f`), and main's own `src` w
 - **The lead's correction of 14:36 UTC:** text in "Segoe UI" is narrower on CI than in Inter, so a layout red seen in Inter may be false too. **No layout patch of mine rests on such a red any more:** each is red on main in CI's fonts, above.
 - **Still seen in Inter only, so neither confirmed nor refuted:** the two findings under "Seen on this walk, not cut" (the CCMR search box and the Arial buttons). To be looked at again in CI's fonts before anyone acts on them.
 
+### The second font fault: maths fonts in a tree with linked packages (15:00 UTC)
+
+Asked of the teacher-workflow dev server here: a tree with a real copy of `node_modules` serves the KaTeX fonts (200); a tree with a link refuses them (403).
+
+- **Not affected:** the 16 checks in CI's fonts above (both trees hold a real copy) and the 82 jobs now running (the runner binds the packages into the checkout).
+- **Affected, and already not counted because they were drawn in Inter:** the checks and pictures I made while cutting each patch, in small trees with linked packages. The owner's pictures are retaken with both kinds of font right.
+- **Still to run again:** GRADES-BOXES-APART-AFTER-CAUGHT-UP, the second form, whose browser check ran once, in a linked tree and in Inter. Its screen has no formula, but its result waits.
+
 ## Main moved a fourth and fifth time: `474dd9eef5ed`, then `0d0883f236ff` (13:22 UTC, 23 December)
 
 - **All 26 apply unchanged on `0d0883f236ff`**, no new hash. Stacked: tree `835fc339357f`, `npm run ledger:switches` exit 0. `ALL-26-STACKED.patch` gives the same tree.
