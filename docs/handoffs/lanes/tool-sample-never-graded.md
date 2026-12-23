@@ -121,13 +121,19 @@ The combined fix is commit `ffb0148502af`, base `3c11bfcef`, sha256 `ba00b6810b1
 
 | Patch | Base | Resulting tree | sha256 | State |
 |---|---|---|---|---|
-| `1-solveliteral-keeps-its-key.patch` | `3c11bfcef` | `952a5f1d1ad5` | `c191d80d85c5119b6beb446aeef00ae8401ec409119f73f4df1944ca8bee0eda` | gated: 22,117 tests, 0 fail, 2 skipped; emulator 701/701 |
+| `1-solveliteral-keeps-its-key.patch` | `3c11bfcef` | `952a5f1d1ad5` | `c191d80d85c5119b6beb446aeef00ae8401ec409119f73f4df1944ca8bee0eda` | gated: 22,117 tests, 0 fail, 2 skipped; emulator 701/701; audit ten: take |
 
 Built, gates still to finish, not here yet: the import keeps `h`; `analyzeData` keeps its named model; Pre-Flight asks for the model (needs the one before it); exact fractions and square roots are right; empty answer boxes hold no sample.
 
 Several of these write the same switch-ledger record file, so whichever lands second must have it regenerated.
 
 Raised by audit ten on the combined fix, not a fault today: leaving `targetN` (sequence explorer) or `parentPoint` (transformations lab) out of the list of number fields turns no test red. The code reads both.
+
+Raised by audit ten on the solveLiteral patch, not fixed:
+
+- A key written `w = A/l` keeps only `A/l`, so a student who types `w = A/l` is marked wrong. A key written `A/l = w` is not turned round, so `A/l` is wrong there.
+- The literal grader compares writing, not algebra. For `5/9*(F-32)`, `5(F-32)/9` and `5/9(F-32)` are wrong; for `A/l`, `A÷l` is wrong. True on main already, but students will now meet it.
+- Two planted faults stay green: a key with two equals signs cut short, and `solveForLatex` dropped.
 
 ## The 93 actions
 
