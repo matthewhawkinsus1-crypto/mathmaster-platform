@@ -1,8 +1,8 @@
 From 9bdfb07da6d2f787eead9d08ba0e0138c9d57b2d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 05:25:29 +0000
-Subject: [PATCH] Review / Edit Setup: Save is held only by what this review
- changes
+Subject: [PATCH 1/2] Review / Edit Setup: Save is held only by what this
+ review changes
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
 ---
@@ -367,6 +367,51 @@ index 000000000..3adba565e
 +  assert.match(modal, /&& \(!testCyclePreview \|\| \(serverCyclePreflight\?\.loading === false && serverCyclePreflight\.blocked !== true\)\)/);
 +  assert.match(modal, /openedReview\.current\.draft === draft && openedReview\.current\.source === workingAssignmentV5/, 'the opening state stops moving at the first change');
 +});
+-- 
+2.43.0
+
+
+From e70e34e0801c56e29b6fb4aaebb292996acb633f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:51:03 +0000
+Subject: [PATCH 2/2] Edit Setup guard: two more faults held by tests
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ tests/platform/setupEditGuard.test.mjs      | 7 +++++++
+ tests/platform/studentWorkAnywhere.test.mjs | 4 ++++
+ 2 files changed, 11 insertions(+)
+
+diff --git a/tests/platform/setupEditGuard.test.mjs b/tests/platform/setupEditGuard.test.mjs
+index c09f45593..40120d31e 100644
+--- a/tests/platform/setupEditGuard.test.mjs
++++ b/tests/platform/setupEditGuard.test.mjs
+@@ -119,3 +119,10 @@ test('a refused save is said in the review, which stays open', () => {
+   assert.match(readFileSync('src/app/teacher/TeacherWorkspace.jsx', 'utf8'), /saveProblem=\{assignmentPreflight\.saveProblem\}/);
+   assert.match(readFileSync('src/components/teacher/LessonPreflightModal.jsx', 'utf8'), /<div role="alert" data-preflight-save-problem/);
+ });
++
++test('question repairs stay locked until the server has said no student has work', () => {
++  const actions = readFileSync('src/app/teacher/workspaceAssignmentActions.js', 'utf8');
++  const settle = actions.slice(actions.indexOf('const settleQuestionLock = async'), actions.indexOf('const confirmAssignmentPreflight = async'));
++  assert.match(settle, /let questionLock = 'unknown';\s*try \{\s*questionLock = await lessonHasStudentWork\(/, 'a check that fails leaves them locked');
++  assert.equal((settle.match(/questionLock = /g) || []).length, 2, 'nothing else sets it');
++});
+diff --git a/tests/platform/studentWorkAnywhere.test.mjs b/tests/platform/studentWorkAnywhere.test.mjs
+index 7bd170ab8..72182d4de 100644
+--- a/tests/platform/studentWorkAnywhere.test.mjs
++++ b/tests/platform/studentWorkAnywhere.test.mjs
+@@ -67,6 +67,10 @@ test('what could not all be read is not called empty', async () => {
+ test('a teacher of any one of the lesson\'s classes may ask; another teacher may not', async () => {
+   school({ s1: { classId: 'c1' } });
+   assert.equal((await ask('co.teacher@harness.example')).hasStudentWork, false);
++  // An address is the same address in any letter case, on either side.
++  store.classes = { ...classes, c2: { teacherOfRecord: 'Co.Teacher@Harness.example ' } };
++  assert.equal((await ask('co.teacher@harness.example')).hasStudentWork, false);
++  assert.equal((await ask('CO.Teacher@harness.example')).hasStudentWork, false);
+   masks = [];
+   await assert.rejects(ask('new.teacher@harness.example'), (error) => error.code === 'permission-denied');
+   assert.equal(masks.length, 0, 'refused before a student record is read');
 -- 
 2.43.0
 

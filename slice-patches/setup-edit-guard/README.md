@@ -16,11 +16,15 @@ Audit eight's fault, "Found on main".
 **Checks.**
 
 - Faults planted on this cut: 14 of 14 make a unit test fail.
-- `studentWorkAnywhere.test.mjs` runs the real callable on a database in memory. It was not run against the Firestore emulator, which this container does not have.
+- `studentWorkAnywhere.test.mjs` runs the real callable on a database in memory. Audit eight ran it against the Firestore emulator; this container has none.
 - The walk has a new step, G2-moved: the only student with work belongs to another teacher now, and the change is still refused.
 - `setupGuardJourneys.mjs`: passes on desktop and phone, and is in the workflow. `practicePassSwitchJourneys` and `dol2ReviewHonorsJourneys` pass. All three walks ran on this cut.
 - Three standing tests quoted the old code and now hold the new code to the same rule.
 - First load against `44403d0d1`: teacher's Home about +84 compressed bytes, within the baseline. The student's Home gains no code.
 - Lint has no errors, the build passes, and the switch ledger exits 0.
 
-**Full test run:** in progress; the result is added here when it finishes.
+**Audit eight: TAKE**, with the owner's yes on the words. It ran the real callable on the Firestore emulator with 301 records and found the moved student.
+
+**For the owner:** a teacher of none of a lesson's classes can no longer add their own class to it here.
+
+**Full test run:** 22,170 tests, 22,168 passed, 0 failed, 2 skipped, on tree `2633f8b6fa40`.

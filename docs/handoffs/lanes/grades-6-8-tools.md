@@ -40,7 +40,7 @@ Separate patches, in any order. The first three come from the review of a new te
 - Edit Setup, refused, title: "Nothing was saved"
 - Edit Setup, refused, text: "Students already have work in this lesson, so its calculator and tools cannot change. To use the new setup, duplicate the lesson and change the copy. To save anything else here, first put back what cannot change." The middle names what changed: question versions, Standard and Honors settings, student supports, calculator and tools, delivery, grading, evidence rules, classes, questions.
 - Edit Setup, when the server cannot be reached: "MathMaster could not check whether students have work in this lesson. Check your internet connection and save again."
-- Edit Setup, for a teacher of none of the lesson's classes: "Only a teacher of one of this lesson’s classes can change its rules, classes or questions."
+- Edit Setup, for a teacher of none of the lesson's classes: "Only a teacher of one of this lesson’s classes can change its rules, classes or questions." This means such a teacher can no longer add their own class to the lesson here.
 - Edit Setup, when only a test's own settings fail: "The setup was saved, but its test settings were not", with the server's reason
 - Edit Setup, when the list does not reload after a save: "Saved, but the list did not refresh" and "Refresh the page to see the change."
 - Edit Setup, on locked question repairs: "MathMaster is checking whether students have work in this lesson. Its questions stay locked until it knows." and "MathMaster could not check whether students have work in this lesson, so its questions stay locked. Close this review and open it again."
