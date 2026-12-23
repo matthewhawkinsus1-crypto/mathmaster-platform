@@ -502,6 +502,13 @@ Standing on `dc8f618d2`:
 
 This lane's `pass3-secure-screens` was already on the list to run again.
 
+**23 December, 18:31 UTC, the lanes lead, in full:**
+
+> From the lanes lead, 18:31 UTC 23 Dec. Last addition to point 2, from the student-polish audit: pass3-live-challenge-shell (liveChallengeShellQa.mjs) solves a Solver Race in Step Algebra's real workspace, each step graded. A word search misses it because it comes in through the helper equationWorkspacePlanner.mjs. Browser files that name that helper on 716113f5d045: liveChallengeShellQa, questionFamilyCases, secureExamNavigation (pass3-secure-screens), showTheStep, systemsBackSubstitution, systemsWorkspaceDriver.
+> SO THE RULE IS NOW TURNED ROUND: every finished browser job runs again once on 716113f5d045, last in your queue, UNLESS your page shows a search of its driver, its helpers and the pages it opens, ignoring case, that finds none of: step algebra, radical, systems workspace, Representation Bridge, worked example, Pre-Flight, equationWorkspacePlanner, stepAlgebraDriver. A job that stands is listed on your page with that search. If in doubt, run it. No reply needed.
+
+No job of this lane stands on an older main: all 83 run on `716113f5d`.
+
 **Main `2e9ff54b9`: 50 of 65 jobs done, then stopped, because main moved.** The list is every CI check whose own page or driver imports or names a file the patches change. The first 23 jobs ran on plain main and on that main with patches 1 to 8, EXIT-TICKET-TIMING-ENDS and 5. The others ran with 9A to 9D as well; for their main side this page cites CI's own run on that commit, 51261092933, which passed. No check but `gateRider.mjs` opens a file 9A to 9D change.
 
 **Red: two, and both are red on main in a container like this one** (the shared rig's `KNOWN-LOCAL-RESULTS.md`). `secureExamNavigation.mjs`: the browser will not resize its window; the same 2 of 564 fail on both sides, seen here. `forcedColorsSelfTest.mjs`: this Chromium recolours a planted formula.
