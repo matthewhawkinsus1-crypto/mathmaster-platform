@@ -1,12 +1,13 @@
 /*
- * WHAT DIFFERS FROM CHROMIUM.  node differences.mjs <walk folder> [engine ...]   (default firefox webkit)
+ * WHAT DIFFERS FROM CHROMIUM.  node differences.mjs [walk folder] [engine ...]   (default firefox webkit)
  * One line per difference: a step that works in one engine and not the other, a different answer, a page error only
  * one has, a control that is missing or extra, a page that scrolls sideways in one only, a control whose size or
  * place moved by more than MOVED px (fonts differ between engines, so small moves are not reported).
  * A step Chromium itself fails is listed apart: it is no difference between engines. Exit 1 if nothing was compared.
  */
 import fs from 'node:fs';
-const [root, ...asked] = process.argv.slice(2); const engines = asked.length ? asked : ['firefox', 'webkit']; const MOVED = Number(process.env.MOVED || 24);
+import { work } from './where.mjs';
+const [root = `${work}/walk`, ...asked] = process.argv.slice(2); const engines = asked.length ? asked : ['firefox', 'webkit']; const MOVED = Number(process.env.MOVED || 24);
 const read = (engine, size) => { const dir = `${root}/${engine}/${size}`; return fs.existsSync(dir) ? new Map(fs.readdirSync(dir).filter((f) => /^steps.*\.json$/.test(f)).sort().flatMap((f) => JSON.parse(fs.readFileSync(`${dir}/${f}`))).map((r) => [`${r.part} / ${r.step}`, r])) : null; };
 const plain = (v) => (v === undefined ? '' : typeof v === 'string' ? v : JSON.stringify(v));
 const same = (v) => plain(v).replace(/"bytes":\d+/g, '').replace(/"(width|height)":\d+/g, '').replace(/\d+:\d\d( left)?/g, 't');

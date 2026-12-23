@@ -2,6 +2,16 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-23, third entry: one rig for every lane
+
+**`safari-firefox-walk/rig/`, one command: `bash start.sh`.** Its `README.md` has the rules, what stops what, and the limits. It joins my sealed network and real build with audit three's and the first-hour lane's guards, and the question-screen lane's network card. It replaces the files the entries below describe.
+
+- **Lanes must use the sealed network and the page block, and must not rely on a browser switch.** The Chromium here is a wrapper that sends traffic through the machine's proxy; another lane saw five requests get out past a switch.
+- **A block must be proved by a refused call before any page opens.** `start.sh` does it, each lock on its own, web sockets and Java included.
+- **My first proof (the 01:00 entry) had the offline fault.** The browser called itself offline then. Sign-in did reach the emulators and Home did open, with no class because none existed, but it did not show that a screen holding data opens. The new proof does: Students and Grades open on a made-up class.
+- **Real functions or fakes:** only the 8 sign-in steps, and the proof, run on the real rules and functions. The other 64 steps are the demo school with fake Firebase modules: they test screens, typing, files and layout, not the server.
+- **Not proved:** Firefox and WebKit are still missing, so the page block has been proved in Chromium only. `run.sh` proves it in each engine before the walk.
+
 ## 2026-12-23, second entry: the Chromium control, ready for the other two engines
 
 **Still no Safari or Firefox result.** Firefox and WebKit are not in the container; the download waits for a person's yes. Everything below is Chromium.

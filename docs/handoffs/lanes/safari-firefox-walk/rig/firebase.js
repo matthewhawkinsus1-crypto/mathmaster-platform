@@ -2,7 +2,7 @@
 import { onIdTokenChanged } from 'firebase/auth';
 import { initializeFirestore, connectFirestoreEmulator, persistentLocalCache, persistentMultipleTabManager, where } from 'firebase/firestore';
 import { app, auth, functions } from './firebaseApp.js';
-import { carryCallerDistrict } from '../tree/src/platform/district/browserCarriesDistrict.js';
+import { carryCallerDistrict } from '/src/platform/district/browserCarriesDistrict.js';
 export const db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
 connectFirestoreEmulator(db, '127.0.0.1', 8382);
 export { app, auth, functions };

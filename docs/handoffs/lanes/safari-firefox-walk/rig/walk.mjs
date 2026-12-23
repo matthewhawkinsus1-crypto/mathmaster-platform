@@ -1,14 +1,15 @@
 /*
- * THE WALK, ONE ENGINE AT ONE SIZE.  ENGINE=chromium|firefox|webkit SIZE=1366x768 node walk.mjs <out folder> [parts regexp]
+ * THE WALK, ONE ENGINE AT ONE SIZE.  ENGINE=chromium|firefox|webkit SIZE=1366x768 node walk.mjs [parts regexp] [out folder]
  * Demo school (fake Firebase modules, so no real sign-in here; signin.mjs is that), its own production build, served
  * at ORIGIN. Each step writes: did it work, what it saw, page errors, a picture, and where every control stood.
  * differences.mjs then lists only what differs from the Chromium control. A step that fails never stops the next part.
  */
 import fs from 'node:fs';
 import { chromium, engineName } from './engine.mjs';
-import { newSchoolContext } from '../demo/tests/browser/teacherWorkflow/schoolClock.mjs';
+import { schoolTree, work } from './where.mjs';
+const { newSchoolContext } = await import(`${schoolTree}/tests/browser/teacherWorkflow/schoolClock.mjs`);
 const size = process.env.SIZE || '1366x768'; const [width, height] = size.split('x').map(Number); const phone = width < 500;
-const [outRoot, only = '.'] = process.argv.slice(2); const out = `${outRoot}/${engineName}/${size}`; fs.mkdirSync(out, { recursive: true });
+const [only = '.', outRoot = `${work}/walk`] = process.argv.slice(2); const out = `${outRoot}/${engineName}/${size}`; fs.mkdirSync(out, { recursive: true });
 const ORIGIN = process.env.ORIGIN || 'http://127.0.0.1:5420'; const PAGE = '/tests/browser/teacherWorkflow/index.html';
 const DEMO = 'fullClass=1&demo=1&questions=systems'; const REAL = 'questions=real';
 const browser = await chromium.launch({ args: ['--no-sandbox'] }); const rows = []; let part = '';

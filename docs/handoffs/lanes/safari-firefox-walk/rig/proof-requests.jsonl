@@ -1,8 +1,0 @@
-{"at":"2026-12-23T00:59:36.031Z","blocked":"https://identitytoolkit.googleapis.com/v1/projects","method":"GET","from":"http://127.0.0.1:5410/favicon.svg"}
-{"at":"2026-12-23T00:59:36.039Z","blocked":"https://firestore.googleapis.com/v1/projects/none","method":"GET","from":"http://127.0.0.1:5410/favicon.svg"}
-{"at":"2026-12-23T00:59:36.044Z","blocked":"https://us-central1-none.cloudfunctions.net/none","method":"GET","from":"http://127.0.0.1:5410/favicon.svg"}
-{"at":"2026-12-23T00:59:36.053Z","blocked":"https://securetoken.googleapis.com/v1/token","method":"GET","from":"http://127.0.0.1:5410/favicon.svg"}
-{"at":"2026-12-23T00:59:36.057Z","blocked":"https://firebasestorage.googleapis.com/v0/b","method":"GET","from":"http://127.0.0.1:5410/favicon.svg"}
-{"at":"2026-12-23T00:59:36.061Z","blocked":"https://apis.google.com/js/api.js","method":"GET","from":"http://127.0.0.1:5410/favicon.svg"}
-{"at":"2026-12-23T00:59:36.068Z","blocked":"https://firestore.googleapis.com/","method":"GET","from":"http://127.0.0.1:5410/favicon.svg"}
-{"at":"2026-12-23T00:59:36.146Z","mark":"the build opens here"}

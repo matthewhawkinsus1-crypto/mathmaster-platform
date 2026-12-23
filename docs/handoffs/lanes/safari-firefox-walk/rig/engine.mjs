@@ -8,17 +8,22 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { guard } from './block.mjs';
+import { work } from './where.mjs';
+
+// NO BROWSER STARTS WHERE THERE IS A WAY OUT. The sealed network has one route, to its own dead-end card, and no gateway.
+const routes = fs.readFileSync('/proc/net/route', 'utf8').trim().split('\n').slice(1).map((l) => l.split(/\s+/));
+if (routes.length !== 1 || routes[0][0] !== 'rig0' || routes[0][2] !== '00000000') throw new Error('REFUSED: this is not the sealed network. Run it through in.sh.');
 
 const name = process.env.ENGINE || 'chromium';
 if (!['chromium', 'firefox', 'webkit'].includes(name)) throw new Error(`no such engine: ${name}`);
 if (name !== 'chromium' && process.env.PW_ENGINES) process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PW_ENGINES;
 const real = createRequire('/opt/node-tools/node_modules/')('playwright');
 const note = (text) => { if (process.env.ENGINE_NOTES) fs.appendFileSync(process.env.ENGINE_NOTES, `${text}\n`); };
-const LOG = process.env.REQUEST_LOG || '/dev/null';
+const LOG = process.env.REQUEST_LOG || `${work}/logs/browser.jsonl`;
 // Chromium-only options the other two refuse outright.
 const contextOptions = (options = {}) => {
-  if (name === 'chromium') return options;
-  const next = { ...options };
+  const next = { serviceWorkers: 'block', ...options }; // a service worker's requests would not pass the block
+  if (name === 'chromium') return next;
   if (name === 'firefox' && 'isMobile' in next) { delete next.isMobile; note('left out: isMobile (Firefox has none)'); }
   if (next.permissions) { note(`left out: permissions ${next.permissions}`); delete next.permissions; }
   return next;
@@ -39,7 +44,10 @@ const launch = async (options = {}) => {
   note(`engine: ${name} ${browser.version()}`);
   return browser;
 };
-const engine = new Proxy(real[name], { get: (target, key) => (key === 'launch' ? launch : typeof target[key] === 'function' ? target[key].bind(target) : target[key]) });
+// launchPersistentContext gets the same block; connect and the rest would not, so they are refused.
+const persistent = async (dir, options = {}) => { const { executablePath, args, channel, ...rest } = contextOptions(options); return withGuard(await real[name].launchPersistentContext(dir, name === 'chromium' ? { ...rest, executablePath, args, channel } : rest)); };
+const refused = (key) => () => { throw new Error(`REFUSED: ${key} would go round the block`); };
+const engine = new Proxy(real[name], { get: (target, key) => (key === 'launch' ? launch : key === 'launchPersistentContext' ? persistent : ['connect', 'connectOverCDP', 'launchServer'].includes(key) ? refused(key) : typeof target[key] === 'function' ? target[key].bind(target) : target[key]) });
 export const chromium = engine;
 export const { devices, errors, selectors, request } = real;
 export const engineName = name;

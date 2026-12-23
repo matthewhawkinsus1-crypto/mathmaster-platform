@@ -1,3 +1,5 @@
-// the repository's own demo-school dev server, allowed to serve node_modules through this checkout's link (fonts were refused: 403)
-import base from '../tree/tests/browser/teacherWorkflow/vite.config.mjs';
-export default { ...base, root: base.root || new URL('../tree', import.meta.url).pathname, server: { ...base.server, fs: { strict: false } } };
+// The repository's demo-school dev server (port 5188), for its drivers. strict: false, or a linked node_modules has its fonts refused (403).
+import { pathToFileURL } from 'node:url';
+import { tree, work } from './where.mjs';
+const { default: base } = await import(pathToFileURL(`${tree}/tests/browser/teacherWorkflow/vite.config.mjs`).href);
+export default { ...base, root: tree, cacheDir: `${work}/.vite-school-dev`, server: { ...base.server, fs: { strict: false } } };

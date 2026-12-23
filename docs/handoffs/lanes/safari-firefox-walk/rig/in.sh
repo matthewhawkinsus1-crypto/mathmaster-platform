@@ -1,3 +1,5 @@
-#!/bin/sh
-# in.sh <pid file> command...: run inside that namespace, with no proxy settings
-P=$(cat <scratch>/rig/$1); shift; exec nsenter -t $P -n env -u HTTPS_PROXY -u https_proxy -u HTTP_PROXY -u http_proxy "$@"
+#!/usr/bin/env bash
+# in.sh <command...>: runs it inside the rig's sealed network, with the same guards.
+RIG=$(cd "$(dirname "$0")" && pwd); export RIG_TREE=${RIG_TREE:-$(cd "$RIG/../../../../.." && pwd)} RIG_WORK=${RIG_WORK:-/tmp/mathmaster-rig}
+P=$(head -1 "$RIG_WORK/pids" 2>/dev/null); kill -0 "$P" 2>/dev/null || { echo "the rig is not running: bash $RIG/start.sh"; exit 1; }
+. "$RIG/clean.sh"; exec nsenter -t "$P" -n "$@"
