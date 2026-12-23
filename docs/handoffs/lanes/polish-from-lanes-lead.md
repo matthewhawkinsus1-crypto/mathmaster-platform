@@ -12,6 +12,33 @@ Made-up demo school and local builds only; no real name of a district, school or
 
 All 25 lanes with a pushed page now have the heading `## Polish notes` spelled exactly, and every row below is in the one shape: 232 rows from 24 lanes (together-tester two has the heading and no row yet), plus six sent by my first audit by message, whose verdict file is not pushed. **Most lanes rewrote their earlier notes into the shape, so this gather REPLACES the first gather's copy of the same lane** rather than adding to it: where a lane appears here, read it here and not below. Rows new since the first gather are not marked apart; each section carries the lane's commit. I have struck nothing and added no judgement.
 
+## Seventh gather, 03:22 UTC on 2026-12-23: 8 rows new since the sixth gather
+
+Copied as written by each lane, no judgement.
+
+### lane-polish-fixes-assignments-library @ `341f44966` (2 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| The content update screen (Assignments, ⋮, Upgrade to a newer version), "Retire flawed question only" on a lesson's last exit ticket questions | Nothing is said. The exit ticket timing stays on, and another question is timed in its place (Classwork 18 in the lesson tried). Found by audit three; reproduced by running the real functions on main `06dfdc163`, not on a screen | yes | teacher, student | `functions/authoringFunctions.js:942`; the lead has it | Solving Linear Equations, from the repository's files |
+| Question editor, an exit ticket put back while its timing is off | Nothing says students can open it at any time. Raised by audit three; a small patch is drafted | no | teacher | `src/app/teacher/workspaceAssignmentActions.js` | Solving Linear Equations, in a test |
+
+### lane-together-tester-two @ `71f7e60e7` (3 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Edit questions on a Library lesson, ↓ on the last question of a section | The card moves below the next section's question; Save puts it back and says nothing | no | teacher | `AssignmentQuestionEditorBase.jsx:320` | Elena Navarro; a made-up two-section lesson; all on |
+| Edit questions, after an AI reply is pasted | The green "Question replacement accepted" notice, which says to save, lies over Save Assignment Questions. [Picture](together-tester-two/pictures/F6-pasted-main.png) | yes | teacher | | Elena Navarro; plain `main`, all off |
+| Last question of a section, new student view, after Submit | "Continue to your results" is cut off in the right-hand column: "Continue to your re" | yes | student | | Kai Adler; all on; one look |
+
+### lane-secure-test-squeeze @ `be2964f99` (3 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Digital SAT practice test with a wide tool in it, 1400 wide and up, tools left open while moving (row 353) | The question is one word a line, or a tool covers its start | yes | student, once a practice test has such a question | `src/components/assessment/examToolDrawerHooks.js` (patch 1) | made-up student and question |
+| Digital SAT practice test, one tool open, upright tablet | The question is a thin column, two to four words a line | yes | student | `src/platform/assessment/examToolLayout.js` (patch 2) | made-up student, long question |
+| Digital SAT practice test, both tools open, text at 200% | Two words a line between the tools | no | student | the same file (patch 2) | the same |
+
 ## Sixth gather, 02:40 UTC on 2026-12-23: 12 rows new since the fifth gather
 
 Copied as written by each lane, no judgement.
