@@ -2,6 +2,35 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 23 December 2026, 12:15 UTC: the last of the sixteen is now `DEMO-WRITTEN-WEEK`. FINAL
+
+**The lanes lead's ruling, 12:05 UTC, in full:** "keep 67.33. The hand-written week and its picture are the integrator's on the preview; our patches go on top of its files and do not undo them or put one of its pictures out of date. Take the audit's approach (the server skips that one student; the preview's two sessions stay), cut it as your own last patch in place of DEMO-GIVEN-WEEK 31de0ac81489 (withdrawn), keep the stricter demoEveryScreen edit, and say in the note plainly that this one student's sessions are written by the preview, not by the server's functions."
+
+**Use the table in the next section, with its last row replaced by this one:**
+
+| Patch | sha256 | Tree after, on `58fc4d254` |
+| --- | --- | --- |
+| `DEMO-WRITTEN-WEEK` | `fdb9aaf068fba1be39e81403fad85ac5e0c032e9ebde2ead634608a2514dcbaa` | `b9cef88c9c5c81d813f0b6578a91ca1a20057e31` |
+
+`DEMO-GIVEN-WEEK` is withdrawn and taken off the branch.
+
+- It is the audit's `CHANGE-7-QUINN.patch`, byte for byte.
+- **Plainly: Quinn Tran's two My Math Path sessions of this week are written by the preview, not by the server's functions.** Every other session in the school is the server's own.
+- **One file differs from the audit's `affaebbd76da`:** `scripts/lib/demoSchoolPreviewPage.mjs`, the order of one line. "Waiting for your yes" stays where the preview has it, first of the three; the audit has it last. The words are the same.
+- **The preview's picture `laptop-teacher-sees-the-given-week.jpg` goes out of date all the same,** and not through this patch. The count and 67.33 stay. But the set gives Quinn the work of a whole class, so the page now also shows a filled skills map, "Quick retention check due", and a skill to verify. The picture shows an empty map. Any landing of the set needs the preview's pictures retaken.
+
+| Ran on `b9cef88c9c5c` | Result |
+| --- | --- |
+| The ten demo test files | 59 of 59 |
+| The server not skipping Quinn; the sessions' old skill name | Red, each |
+| `demoEveryScreen.mjs`, 1366 by 768 | exit 0, 62 screens |
+| Its edit by itself: the same check on a build where that tab still has the fault | exit 1, on "A student, My Math Path" only |
+| The preview's own driver | exit 0 |
+| `ledger:switches`, the sixteen as one | exit 0 |
+| Full platform suite, `tests/tools`, plain checks | running now |
+
+`DEMO-PRACTICE-TESTS` will be cut again after this patch; the copy on the branch is for the withdrawn one.
+
 ## 23 December 2026, 12:00 UTC: SIXTEEN, on the preview's head `58fc4d254`
 
 **Use this table.** Head `58fc4d2547b62203fd741772b99082a004cbbe2c`: the goal lane's given-week corrections are on it now, for trying. Take all sixteen together, in this order.
