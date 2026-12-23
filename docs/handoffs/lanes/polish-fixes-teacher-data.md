@@ -2,6 +2,39 @@
 
 Newest first.
 
+## 2026-12-23, 05:35 UTC: a visiting coordinator's walk of Class, TEAMS, Families and Weekly Path
+
+- **Task, lanes lead, 05:00 UTC:** "(1) a row with no owner, from the accessibility pass: the Gradebook at 1366 wide runs its headings together, "ClassworkPracticeDOL" (gradebookTabView.jsx:213). Reproduce behind the rig (41504acce or later), check no other lane or open pull request holds that file, and cut a one-row held patch with a test red on main, for audit three. (2) Then walk, as a visiting coordinator on the made-up school at 1366 by 768 and at 1024, the teacher screens nobody has walked tonight: Families, TEAMS and grade transfer up to but not past any real send or export, Weekly Path, Class. Rows into your Polish notes, ranked; cut only rows in files you already hold; anything in src/components/teacher/next or TeacherWorkspace.jsx is a finding for the integrator."
+- **(1) Not cut: the row has an owner.** `GRADEBOOK-TABLE` on `claude/lane-polish-fixes` names the same "ClassworkPracticeDOL" and changes that line; its audit says take once its full run is clean. Pull requests #928 and #901 also change the file. Not reproduced by this lane.
+- **(2) How it was walked.** The shared rig (`517cb7392`), started fresh, its last line "proved". The demo school of `claude/preview-new-student-view` at `19a69d6ac`, which carries work not yet on main; file and line below are main's. Made-up teacher, both teacher views, 1366 by 768 and 1024 by 768. Every tab under Class, TEAMS, Families and Weekly Path in the new view; Classes, Weekly Path, Parent Contacts, Grade Export and Attendance History in the usual one. A made-up TEAMS section number was saved, to see the linked screens. "Send now", "Send through TEAMS" and every export were left alone.
+- **Good on both widths:** no page error, nothing scrolls sideways, no column heads run together. Attendance, Conduct, Routes and the class page read well.
+- **TEAMS with grades in it was not seen:** the demo school has no linked class and no TEAMS reading, so Differences, Outlook and TEAMS gradebook showed only their empty state.
+- **Cut from the walk:** `GRADE-EXPORT-SELECT-WORDS`, wording patch P. Its full suite is running.
+
+### The walk, ranked
+
+| Rank | Screen | What a visitor sees | Embarrassing | File and line | Whose |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Families, Contact, "Message a family" (both views) | In red: "The teacher harness has no fake for the callable "familyOutreach"… Add one to tests/browser/teacherWorkflow/fakeFunctions.js" | yes, very | `tests/browser/teacherWorkflow/fakeFunctions.js`, on main and the preview | the demo school's lane. The real app is not affected |
+| 2 | TEAMS, all tabs | Every class "Not linked to TEAMS" and five empty tabs. This is the sync a district will ask about first | yes | demo data | the demo school's lane: link one class and give it a TEAMS reading |
+| 3 | Families, Failure notices | "Example, Avery", "Sample, Jordan", "Placeholder, Kai", who are in no class, with TEAMS averages for a class that is not linked | yes | `tests/browser/teacherWorkflow/fakeAdminScreens.js` | already on the demo sample work lane's page |
+| 4 | Weekly Path, "This week" | Everyone 0 of 4, 0% in amber, and "On Track" | yes | `src/platform/path/weeklyPathGoal.js` 468 | cured by `WEEKLY-PATH-WEEK` on `claude/lane-polish-fixes`, waiting for the owner |
+| 5 | Families, Contact | Two titles, "Families to contact" and "Parent Contact Center"; centred labels; boxes past the edge of their card; "canonical student ID" | yes | `src/components/teacher/ParentContactCenter.jsx` | the form and the words are cured by this lane's `PARENT-CONTACTS-FORM` and wording patch M. The second title, and "Failure notices" offered three times on one page, are not: `next/FamiliesContact.jsx` 78, for the integrator |
+| 6 | Class page, one class | "Live class mode. This screen stays lightweight during class and does not keep every student's historical grade record in memory" | yes | `src/ClassesWorkspace.jsx` 159 | cured by `PLAIN-HOME-WORDS` on `claude/lane-polish-fixes` |
+| 7 | Grade Export, and TEAMS, Files | "Select all 1 exportable" under "To export 0" | yes | `src/components/teacher/GradeTransferCenter.jsx` 967 | **cut by this lane: wording patch P** |
+| 8 | Class, Class page, with a class already chosen at the top | Still the list of all classes, with no mark on the chosen one, and that class's rewards and passes below. Pressing its card opens it | yes | `src/ClassesWorkspace.jsx` 53; the class chosen comes from `TeacherWorkspace.jsx` | nobody; for the integrator |
+| 9 | TEAMS, Differences, Routes, Outlook and TEAMS gradebook, not linked | "Enter this class's TEAMS section to start", with no box to enter it in; the next line says it is on Sync | no | `src/platform/gradeTransfer/teamsSyncPanelModel.js` 71 | nobody |
+| 10 | TEAMS gradebook, linked, not read yet | "Not read from TEAMS yet" said 11 times on one page, on 8 lesson rows and 3 times above. At 1024 each row takes two lines | no | `src/components/teacher/TeamsSyncClassCard.jsx` and the gradebook panel under it | nobody |
+| 11 | TEAMS, Routes and TEAMS gradebook | "#Count 0", "MU: …", "Assignment for Extra Credit Only? set to Y": the gradebook company's own codes | no: a district that uses TEAMS knows them | the same | nobody |
+| 12 | Points & passes, and the class page | "MathMaster checks the words you type, but it cannot read your mind" | no, but the tone is off | `src/components/rewards/ClassRewardCatalogEditor.jsx` 229 | nobody |
+| 13 | Class page, roster | "WARMUP · Q1" and "CLASSWORK · Q2" in capitals; the page says "Warm-Up" elsewhere | no | `src/ClassesWorkspace.jsx` 279 | nobody |
+| 14 | Weekly Path and Attendance History (usual view) | Names first name first; every other list is last name first. Attendance History is also in first-name order | no | `src/components/teacher/AttendanceHistoryPanel.jsx` 170; Weekly Path's table | nobody |
+| 15 | Weekly Path goal | The choice "MathMaster selects" has "MathMaster selects" as its explanation; the three lists are three heights | no | `src/platform/path/weeklyPathGoal.js` 81; `src/components/teacher/WeeklyPathControls.jsx` | nobody |
+| 16 | Grade Export | "29 students in this scope" | no | `src/components/teacher/GradeTransferCenter.jsx` | nobody |
+| 17 | Failure notices | The title twice; the Subject box in the browser's own bevelled style beside a styled one | no | `next/FamiliesFailureNotices.jsx` 26, for the integrator; `src/components/teacher/TeamsFailureNotices.jsx` | nobody |
+
+- **Row 167, Action Center on a phone, belongs to another lane** (`claude/lane-polish-row-167-action-center-phone`), by the owner's order. It builds on `ACTION-CENTER-TABLE`, patch O and `ACTION-CENTER-STILL-CHECKING`. This lane cuts nothing there. `ACTION-CENTER-NAMES-THE-LESSON` and wording patch G go after it, re-cut by this lane.
+
 ## 2026-12-23, 05:02 UTC: nothing is running
 
 - **Waiting for:** audit three on batch five and on the re-cuts; the integrator on `GRADES-DETAILS-WORDS` (`vite.config.js`); the owner's yes on the rest.
@@ -252,6 +285,7 @@ Raised, not fixed. Newest at the top. All seen on main `3c11bfcef` in today's te
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Class, TEAMS, Families and Weekly Path, both views | 17 rows, ranked | see there | see there | in the table "The walk, ranked", at the top of this page | the demo school |
 | Students, a student, Assignments, a lesson that has not opened yet. **Cut: `STUDENT-ASSIGNMENTS-OPENS`** | "Opens" followed by the day it is due | yes | teacher | `src/components/teacher/StudentAssignmentsList.jsx` 68 | the test school, with one lesson moved two days ahead |
 | Action Center, retests, when another teacher has a Test too, or a Test has no class. **Cut: in `ACTION-CENTER-STILL-CHECKING`** | None of the teacher's own retest rows; nothing says so | yes | teacher | `src/app/teacher/useTeacherActionCenterData.js` 222 | the test school with `innerScreens=1` and a second teacher's Test |
 | Side menu, the count beside Action Center. **Claimed by this lane, 03:45 UTC; not built: it needs the workspace, which is the integrator's** | The number is short while family follow-ups, support events, discipline rows or retests are late or have failed, and nothing says so. Only grade exports hold the last full count until they are in | yes | teacher | `src/app/teacher/useTeacherActionCenterData.js` 166 to 177 | none: read in the code |

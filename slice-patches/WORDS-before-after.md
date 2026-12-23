@@ -135,6 +135,15 @@ While grade exports are still being checked it says neither, as before.
 
 The first cut said "Nothing is waiting here right now." Audit three showed that this can be false: when family follow-ups load late or fail, the screen is not told. The new sentence says only what is on the screen.
 
+## P. Grade Export, a class with nothing waiting (this lane's walk)
+
+| A class where | Today | Proposed |
+| --- | --- | --- |
+| Every lesson that can be exported already was | Select all 1 exportable, under "To export 0" | Select all 1 already exported |
+| Any lesson is waiting | Select all 2 exportable | The same |
+
+What the button selects does not change. In the new teacher view it is under TEAMS, Files (CSV).
+
 ## The patches
 
 | | Patch | sha256 | Tree on main `5f52032a5` | Meets, of the seven looks and behaviour patches |
@@ -153,6 +162,7 @@ The first cut said "Nothing is waiting here right now." Audit three showed that 
 | M | `PARENT-CONTACTS-WORDS` | `3ae5370f92a24cd663280d2799fa21208f0029092e3cacb0b2f432c9eecea6bf` | `d9c07b93356a2296373d85014013cfd0fa9741b1` | none of the seven; `PARENT-CONTACTS-FORM` of batch three (product lines) |
 | N | `GRADES-DETAILS-WORDS` | `d998129e3db5902f674062402ce7d0abd68d8aee4711fee4005387cdf80d59cc` | `53273eaa55f8ba386f5e9c5cd85ba2731f4cf3e7` | none of the seven; `GRADES-DETAILS-QUESTION-TEXT` (product lines); B (one ledger record) |
 | O | `ACTION-CENTER-EMPTY-WORDS` | `2e02a29506c3dd829340e8d8a22796ec547364e42e160fab5e40dea96a093c18` | `be20cbc8c2e8b00d054c84db9d339366a7ce43d3`, on `44403d0d1` after `ACTION-CENTER-TABLE` | It goes on top of `ACTION-CENTER-TABLE` (product line) |
+| P | `GRADE-EXPORT-SELECT-WORDS` | `b81d64493ecc3285eaa99a307b71fdf75eaa68b9b1b08f7543c744eb15cd3f20` | `e3902195520dc1a915229ca30a500f1d7fa9d16f`, on `e9327740c` | none; K (one ledger record) |
 
 Where a patch meets product lines, the second of the two to land is re-cut by this lane.
 
@@ -238,6 +248,10 @@ D's label is in files a student's page also loads. Its text is shorter; it compr
 | Full platform suite, on this patch's own tree | 22,164 run, 22,162 pass, 0 fail, 2 skipped. In 24 parts, counts added up. Lint exit 0 |
 | Network | Every outside address blocked and logged; six real hosts were refused first, on both ways the scripts open pages; nothing else tried to leave |
 
+### P, checked by itself
+
+Its own test: 2 pass, three planted faults, all red. The 255 tests in the files that read this screen pass. The repository's Grade Export journey (J) passes at 1366 by 768; it presses this button. Ledger exit 0. First load 0 on all three pages. On screen in the demo school at 1366 and 1024 by 768, in the shared rig, proved first. Full suite running.
+
 ## Pictures
 
 The plain test school of `tests/browser/teacherWorkflow`, today's teacher view, 1366 by 768, through the side menu. The patches were applied together, so a picture can show more than one.
@@ -285,3 +299,9 @@ Reached by Grades, Algebra I Period 1, Slope Foundations, Details. "Not answered
 The test school always has rows here, so for this picture alone the list was emptied in a scratch copy. That is why the side menu still says (3). The rest is the real screen, reached by the side menu.
 
 ![Before and after](pictures/words-action-center-empty.jpg)
+
+**P, Grade Export**
+
+The demo school. Before has one class chosen, after has all classes; look at the button on the right.
+
+![Before and after](pictures/words-grade-export-select.jpg)

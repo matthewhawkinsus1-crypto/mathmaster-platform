@@ -1,0 +1,109 @@
+From 17de3597cd2ca55d0d52bf32e453fd31d050ba03 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 05:12:20 +0000
+Subject: [PATCH 1/2] Grade Export does not call a finished export "exportable"
+
+Words only. It waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../notes/grade-export-select-words.md        | 14 ++++++++++
+ .../teacher/GradeTransferCenter.jsx           |  2 +-
+ .../platform/gradeExportSelectWords.test.mjs  | 26 +++++++++++++++++++
+ 3 files changed, 41 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/grade-export-select-words.md
+ create mode 100644 tests/platform/gradeExportSelectWords.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/grade-export-select-words.md b/docs/plans/switch-ledger/notes/grade-export-select-words.md
+new file mode 100644
+index 000000000..8c312281f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/grade-export-select-words.md
+@@ -0,0 +1,14 @@
++# Grade Export does not call a finished export "exportable" (lane: polish fixes, teacher data)
++
++Box **a**, a visible change of words with no switch. **It waits for the owner's yes**, by number, to merge.
++
++**Where:** Grade Export; in the new teacher view, TEAMS, Files (CSV).
++
++| A class where | Today | Proposed |
++| --- | --- | --- |
++| Every lesson that can be exported already was | Select all 1 exportable (under "To export 0") | Select all 1 already exported |
++| Any lesson is waiting | Select all 2 exportable | The same |
++
++What the button selects does not change.
++
++Held by `tests/platform/gradeExportSelectWords.test.mjs`.
+diff --git a/src/components/teacher/GradeTransferCenter.jsx b/src/components/teacher/GradeTransferCenter.jsx
+index 7e2734801..2e969f7a3 100644
+--- a/src/components/teacher/GradeTransferCenter.jsx
++++ b/src/components/teacher/GradeTransferCenter.jsx
+@@ -964,7 +964,7 @@ export default function GradeTransferCenter({
+             <span className="tw-small tw-muted">{group.units.length} assignment{group.units.length === 1 ? '' : 's'}</span>
+             <span className="tw-spacer" />
+             <button type="button" className="tw-btn tw-btn--sm" disabled={!exportable.length || busy} onClick={() => selectAll(exportable)}>
+-              {exportable.length ? `Select all ${exportable.length} exportable` : 'Nothing ready to export'}
++              {exportable.length ? `Select all ${exportable.length} ${exportable.some((unit) => groupOf(summaries.get(unit.key)?.status) === 'toExport') ? 'exportable' : 'already exported'}` : 'Nothing ready to export'}
+             </button>
+           </div>
+           {group.units.map((unit) => (
+diff --git a/tests/platform/gradeExportSelectWords.test.mjs b/tests/platform/gradeExportSelectWords.test.mjs
+new file mode 100644
+index 000000000..d160731be
+--- /dev/null
++++ b/tests/platform/gradeExportSelectWords.test.mjs
+@@ -0,0 +1,26 @@
++// GRADE EXPORT: A CLASS WITH NOTHING WAITING DOES NOT OFFER "SELECT ALL 1 EXPORTABLE" UNDER "TO EXPORT 0".
++//
++// An export already made can be made again, so the button is still there. It now says that is what it selects.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { EXPORT_STATUS } from '../../src/platform/gradeTransfer/gradeTransferHistory.js';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const screen = executableSource(readFileSync(new URL('../../src/components/teacher/GradeTransferCenter.jsx', import.meta.url), 'utf8'));
++// The screen's own groups and its own label, run on made-up lines.
++const groups = region(screen, 'const STATUS_GROUPS = [', 'const GROUP_ORDER', 'the status groups');
++const button = region(screen, 'onClick={() => selectAll(exportable)}>', '</button>', 'the class button');
++const label = new Function('EXPORT_STATUS', 'exportable', 'summaries', `${groups}\nreturn ${button.slice(button.indexOf('{exportable.length') + 1, button.lastIndexOf('}'))};`);
++const says = (...statuses) => label(EXPORT_STATUS, statuses.map((_, key) => ({ key })), new Map(statuses.map((status, key) => [key, { status }])));
++
++test('nothing waiting: the button says those are already exported', () => {
++  assert.equal(says(EXPORT_STATUS.UPLOADED), 'Select all 1 already exported');
++  assert.equal(says(EXPORT_STATUS.EXPORTED, EXPORT_STATUS.UPLOADED), 'Select all 2 already exported');
++});
++
++test('one waiting is enough to read as before, and none at all still says so', () => {
++  assert.equal(says(EXPORT_STATUS.READY), 'Select all 1 exportable');
++  assert.equal(says(EXPORT_STATUS.UPLOADED, EXPORT_STATUS.CHANGED), 'Select all 2 exportable');
++  assert.equal(says(), 'Nothing ready to export');
++});
+-- 
+2.43.0
+
+
+From 0b719ac530d829e26b1dff918b5d782b0d3c7cfe Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 05:12:21 +0000
+Subject: [PATCH 2/2] Ledger: Grade Export does not call a finished export
+ "exportable"
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../src/components/teacher/GradeTransferCenter.jsx.json        | 3 +++
+ 1 file changed, 3 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+new file mode 100644
+index 000000000..8af46d100
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"fee115d7b2558cbd","at":"+967","box":"a","what":"Grade Export does not call a finished export \"exportable\", words for the owner's yes (notes/grade-export-select-words.md)"}
++]
+-- 
+2.43.0
+
