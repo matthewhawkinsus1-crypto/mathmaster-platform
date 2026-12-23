@@ -36,7 +36,7 @@ Full hash `716113f5d0452951832e8eec3ae37fb07db82e22`. **All twelve apply unchang
 1. 40 browser jobs: the 36 that had no result, and 4 finished ones that fall under the ruling: `question-editor` and `honors-ccmr` (Pre-Flight), `teacher` and `app-urls` (their student lesson has the systems workspace).
 2. The 16 push-only browser jobs.
 3. CI's 38 emulator suites, one at a time.
-4. 24 finished jobs that open those tools or the Pre-Flight review without marking a step: ratchet; contrast and targets; contrast dark; keyboard and names; math tools lab, contrast dark; teacher large text, 3 parts; teacher screen sweep, 3 parts; large text, 3 parts; focus not obscured; keyboard sweep, 4 parts; readability; forced colours, 4 jobs. They are last because the ruling can also be read as letting them stand.
+4. 24 finished jobs that open those tools or the Pre-Flight review without marking a step: ratchet; contrast and targets; contrast dark; keyboard and names; math tools lab, contrast dark; teacher large text, 3 parts; teacher screen sweep, 3 parts; large text, 3 parts; focus not obscured; keyboard sweep, 4 parts; readability; forced colours, 4 jobs. The lead's addition of 18:27 settles that they run again; none is left out. Their earlier results stay above as evidence for their own mains.
 
 Five finished jobs stand where they are: `teacher-case-review`, `district-id`, `teams-family-emails`, `accommodation-review`, new teacher view.
 
