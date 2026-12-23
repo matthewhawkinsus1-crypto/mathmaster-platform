@@ -34,7 +34,7 @@
 | `EXIT-TICKET-BACK-UNTIMED` | `44403d0d1` with `EXIT-TICKET-TIMING-ENDS` (tree `7d862e310da7`) | `2d3fe252e63eab0f1ff2e5bbce483ca4fc1395327b981cf48ce78ef2c3d4624e` | `da4bb647041df908adf9051529198fab7c152b87` |
 | `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` | `44403d0d1` | `5c376d7314e69fec5d3c4d0f16165dcb86a2328a1d6717c42a84b5630f304ecf` | `8fc68202acd4dcdc5f5cad7ac2eb8dfea0f1db2f` |
 | `PASTED-QUESTION-KEEPS-ITS-SECTION` | `44403d0d1` | `eea3453187879b2574559b0fa90105b405294c8f94f1a1fed1dbaea43a4a6b51` | `42fe62f5031fae904ee457c325b8656b0077ba1d` |
-| `REPAIR-IMPORT-KEEPS-SECTION` | `44403d0d1` with `PASTED-QUESTION-KEEPS-ITS-SECTION` | `61d042a417770c496c38ade32ddb22020269a06afede62e18db8114be0df92c2` | `9a5aedfd77d01006c8e45785b818570faa7f7404` |
+| `REPAIR-IMPORT-KEEPS-SECTION` | `44403d0d1` with `PASTED-QUESTION-KEEPS-ITS-SECTION` | `bfa839ec05aebf0ed4a2b67211673f030520e3d400bbaa5ec9c0631eba20a9ae` | `1f560abf60e6d992224b87b66680d287c3eb55c9` |
 | `LIBRARY-FILTERS-SAID` | `e9327740c` | `7ef5acc1114298ed7d299917207ae7585fd636c0503b93477ee58330a852af1d` | `a271fd1b69ad107266b66fbd334610ec27e920d7` |
 | `HELD-LIBRARY-OPENS-ITS-LESSON` | `e9327740c` | `1b5cb9e01d385b24d7ac9e7cf042f33e232241ebabe11f92b61212dec61100ba` | `0719d6d475bb2ff4665d849fbad99b3b1ca13f52` |
 
@@ -99,7 +99,8 @@ Done on the real app with its real functions on emulators, on the shared sealed 
 - **On main:** a reply brought into the Repair Center that marks a Quiz question "practice" is taken. The question stays in the Quiz and follows Practice's rules.
 - **With the patch:** refused before anything is staged: "Question 2: This replacement would take the question out of its section, Quiz. Nothing was changed. Ask the AI to keep the question in the same section, then paste its answer again." One such question refuses the whole reply, as any unsafe one does. A reply that keeps the section, or leaves it out, is staged exactly as before. A reply cannot set or remove `isDOL`.
 - **It serves three screens**, because they share the import: the question editor's Repair Center, the teacher's review of a lesson, and the repair of an unfinished upload.
-- **Tests:** `repairImportKeepsSection.test.mjs`, 4; six planted faults, each red.
+- **Tests:** `repairImportKeepsSection.test.mjs`, 6; eight planted faults, each red.
+- **Re-cut for audit three** (its first cut was `61d042a41777`): that one also refused the reply that puts damage right. A question already marked with another section's role is mended by a reply, or by an earlier version from its history, that names its own section's role. The screens below were on the first cut; the restore is still to be driven, and **this cut is not delivered before the full suite ends**.
 - **On the real app, 1366 by 768** (Assignments, ⋮, Edit Questions, Repair Center, "Paste JSON instead of uploading a file"; the teacher's flag was put there by script): without this patch "1 repaired question staged", and after Apply Repairs the quiz question is stored as practice. With it, refused in the words above; a reply that names no role is staged, applied, and stays quiz.
 - **The other two doors, opened behind the block at the lead's word**, on the real app, 1366 by 768:
 

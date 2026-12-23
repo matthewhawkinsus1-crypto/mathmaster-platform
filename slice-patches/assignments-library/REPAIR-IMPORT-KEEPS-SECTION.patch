@@ -1,25 +1,25 @@
-From a3ad7bb177761e9874f7eb80854824ea74d5478c Mon Sep 17 00:00:00 2001
+From 150d27c982ccdbf89740f730a96f071268978749 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:53:53 +0000
+Date: Wed, 23 Dec 2026 05:10:38 +0000
 Subject: [PATCH 1/2] The Repair Center's import refuses a reply that would
  move a question
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 ---
- .../notes/repair-import-keeps-section.md      | 13 +++++
- .../questionReplacementPlacement.js           | 12 ++--
- .../preflight/questionRepairImport.js         | 24 ++++++++
- .../repairImportKeepsSection.test.mjs         | 56 +++++++++++++++++++
- 4 files changed, 101 insertions(+), 4 deletions(-)
+ .../notes/repair-import-keeps-section.md      | 15 ++++
+ .../questionReplacementPlacement.js           | 12 ++-
+ .../preflight/questionRepairImport.js         | 27 ++++++
+ .../repairImportKeepsSection.test.mjs         | 85 +++++++++++++++++++
+ 4 files changed, 135 insertions(+), 4 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/repair-import-keeps-section.md
  create mode 100644 tests/platform/repairImportKeepsSection.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/repair-import-keeps-section.md b/docs/plans/switch-ledger/notes/repair-import-keeps-section.md
 new file mode 100644
-index 000000000..a319a7332
+index 000000000..2f38c8788
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/repair-import-keeps-section.md
-@@ -0,0 +1,13 @@
+@@ -0,0 +1,15 @@
 +# The Repair Center's import refuses a reply that would move a question (lane: polish fixes, assignments and Library)
 +
 +Box **a**, a visible change with no switch. **Waits for the owner's yes.** Goes on top of [pasted-question-keeps-its-section.md](pasted-question-keeps-its-section.md), and uses its words.
@@ -29,6 +29,8 @@ index 000000000..a319a7332
 +**What changes:** such a reply, or one that names another section of the lesson, is refused, with the question's number: "Question 2: This replacement would take the question out of its section, Quiz. Nothing was changed. Ask the AI to keep the question in the same section, then paste its answer again." One such question refuses the whole reply, as any unsafe one does. The same check serves the three screens that bring in such a reply: the question editor's Repair Center, the teacher's review of a lesson, and the repair of an upload that is not finished.
 +
 +A reply cannot mark a question as an exit ticket either, which would have had it timed as one; the mark stays as the question had it.
++
++A question that was already marked this way can be put right: a reply, or an earlier version from its history, that names its own section's role is taken.
 +
 +**What does not:** a reply that keeps the section or leaves it out is staged exactly as before.
 +
@@ -58,7 +60,7 @@ index 0a8e0a948..69fd1f5f0 100644
    for (const field of PLACEMENT_FIELDS) {
      if (Object.hasOwn(existing, field)) placed[field] = existing[field];
 diff --git a/src/platform/preflight/questionRepairImport.js b/src/platform/preflight/questionRepairImport.js
-index 189c9f635..4c4601bfb 100644
+index 189c9f635..aa9204de7 100644
 --- a/src/platform/preflight/questionRepairImport.js
 +++ b/src/platform/preflight/questionRepairImport.js
 @@ -3,6 +3,7 @@ import { preservePlatformOwnedFields } from '../contract/platformOwnedFields.js'
@@ -69,7 +71,7 @@ index 189c9f635..4c4601bfb 100644
  import { teacherFlagNeedsReview } from './assignmentAuthoringState.js';
  import {
    markTeacherFlagPotentiallyAddressed,
-@@ -81,6 +82,24 @@ const requireReplacementIdentity = (replacementQuestion, questionId) => {
+@@ -81,6 +82,27 @@ const requireReplacementIdentity = (replacementQuestion, questionId) => {
    }
  };
  
@@ -84,8 +86,11 @@ index 189c9f635..4c4601bfb 100644
 +});
 +const requireSameSection = (assignmentV5, row, replacementQuestion) => {
 +  const rows = questionRows(assignmentV5);
++  // A question already marked with another section's role is put right by a reply that names its own section's.
++  const named = text(replacementQuestion?.activityRole).toLowerCase();
++  const home = named && named === text(row.section?.role).toLowerCase();
 +  try {
-+    refuseQuestionMove(placeOf(row), replacementQuestion, rows.map(placeOf));
++    refuseQuestionMove(home ? { ...placeOf(row), activityRole: row.section.role } : placeOf(row), replacementQuestion, rows.map(placeOf));
 +  } catch (error) {
 +    throw new Error(`Question ${rows.findIndex((entry) => entry.questionId === row.questionId) + 1}: ${error.message}`);
 +  }
@@ -94,7 +99,7 @@ index 189c9f635..4c4601bfb 100644
  const diagnosticKey = (diagnostic) => [
    text(diagnostic?.severity),
    text(diagnostic?.source),
-@@ -215,12 +234,17 @@ const stageSingle = ({
+@@ -215,12 +237,17 @@ const stageSingle = ({
    const base = requireRevisionMatch({ baseRevision, currentRevision });
    const row = rowForQuestionId(assignmentV5, questionId);
    requireReplacementIdentity(replacementQuestion, row.questionId);
@@ -114,10 +119,10 @@ index 189c9f635..4c4601bfb 100644
    });
 diff --git a/tests/platform/repairImportKeepsSection.test.mjs b/tests/platform/repairImportKeepsSection.test.mjs
 new file mode 100644
-index 000000000..a66aa2152
+index 000000000..c428e9771
 --- /dev/null
 +++ b/tests/platform/repairImportKeepsSection.test.mjs
-@@ -0,0 +1,56 @@
+@@ -0,0 +1,85 @@
 +/*
 + * THE REPAIR CENTER'S IMPORT REFUSES A REPLY THAT WOULD MOVE A QUESTION.
 + *
@@ -129,6 +134,7 @@ index 000000000..a66aa2152
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +
++import { prepareQuestionRevisionRestore } from '../../src/platform/preflight/assignmentRepairHistory.js';
 +import { stageBatchQuestionRepairImport, stageSingleQuestionRepairImport } from '../../src/platform/preflight/questionRepairImport.js';
 +
 +const REFUSED = 'Question 2: This replacement would take the question out of its section, Quiz. Nothing was changed. Ask the AI to keep the question in the same section, then paste its answer again.';
@@ -174,13 +180,41 @@ index 000000000..a66aa2152
 +  const staged = stageSingleQuestionRepairImport({ assignmentV5: marked, questionId: 'q1', replacementQuestion: solve('q1', 'Solve 5x = 15.'), baseRevision: 1, currentRevision: 1 });
 +  assert.equal(staged.replacementQuestion.isDOL, true);
 +});
++
++// A Quiz question that an earlier reply marked "practice", as main took it.
++const damaged = () => {
++  const lesson = structuredClone(LESSON);
++  lesson.sections[1].questions[0].activityRole = 'practice';
++  return lesson;
++};
++const onDamaged = (extra) => stageSingleQuestionRepairImport({ assignmentV5: damaged(), questionId: 'q1', replacementQuestion: solve('q1', 'Solve 5x = 15.', extra), baseRevision: 1, currentRevision: 1 });
++
++test('a question already marked with another section\'s role is put right by a reply that names its own', () => {
++  const staged = onDamaged({ activityRole: 'Quiz' });
++  assert.equal(staged.canCommit, true);
++  assert.equal(staged.candidateAssignmentV5.sections[1].questions[0].activityRole, 'Quiz');
++  assert.equal(onDamaged({}).canCommit, true, 'one that names no role is still taken');
++  assert.equal(onDamaged({ activityRole: 'practice' }).canCommit, true, 'one that repeats the mark it has moves nothing');
++  assert.throws(() => onDamaged({ activityRole: 'warmup' }), { message: REFUSED });
++  assert.throws(() => onDamaged({ activityRole: 'quiz', sectionId: 'practice-a' }), { message: REFUSED }, 'its own role, but another section');
++});
++
++test('a version from its history, from before the damage, can be restored', () => {
++  const { restoredQuestion, questionId } = prepareQuestionRevisionRestore({
++    assignmentV5: damaged(), questionId: 'q1', currentRevision: 2,
++    historyEntry: { fromRevision: 1, toRevision: 2, questions: [{ questionId: 'q1', beforeQuestion: solve('q1', 'Solve 3x = 9.', { activityRole: 'quiz' }), afterQuestion: damaged().sections[1].questions[0] }] },
++  });
++  const staged = stageSingleQuestionRepairImport({ assignmentV5: damaged(), questionId, replacementQuestion: restoredQuestion, baseRevision: 2, currentRevision: 2 });
++  assert.equal(staged.canCommit, true);
++  assert.equal(staged.candidateAssignmentV5.sections[1].questions[0].activityRole, 'quiz');
++});
 -- 
 2.43.0
 
 
-From 9db7be7db5f0ca10ac6441e948ba70c5dd2e6eb1 Mon Sep 17 00:00:00 2001
+From 5603e86eabb764f3f3e6fdcfe9c6c5982f32fbc3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:53:54 +0000
+Date: Wed, 23 Dec 2026 05:10:39 +0000
 Subject: [PATCH 2/2] Switch ledger: The Repair Center's import refuses a reply
  that would move a question
 
@@ -203,14 +237,14 @@ index ed9af0a5e..7e5d94f13 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/preflight/questionRepairImport.js.json b/docs/plans/switch-ledger/src/platform/preflight/questionRepairImport.js.json
 new file mode 100644
-index 000000000..73972561a
+index 000000000..3770d5427
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/preflight/questionRepairImport.js.json
 @@ -0,0 +1,6 @@
 +[
-+{"key":"5156c27183f36026","at":"+237","box":"a","what":"The Repair Center's import refuses a reply that names another role or section, in the question editor's words, for the owner's yes"},
-+{"key":"98042ce51672f789","at":"+85,18","box":"a","what":"The Repair Center's import refuses a reply that names another role or section, in the question editor's words, for the owner's yes"},
-+{"key":"a484ff4e492c3890","at":"+244,4","box":"a","what":"The Repair Center's import refuses a reply that names another role or section, in the question editor's words, for the owner's yes"},
++{"key":"44f99e08d6780486","at":"+85,21","box":"a","what":"The Repair Center's import refuses a reply that names another role or section, in the question editor's words, for the owner's yes"},
++{"key":"5156c27183f36026","at":"+240","box":"a","what":"The Repair Center's import refuses a reply that names another role or section, in the question editor's words, for the owner's yes"},
++{"key":"a484ff4e492c3890","at":"+247,4","box":"a","what":"The Repair Center's import refuses a reply that names another role or section, in the question editor's words, for the owner's yes"},
 +{"key":"c84121afb2fc75ae","at":"+6","box":"a","what":"The Repair Center's import refuses a reply that names another role or section, in the question editor's words, for the owner's yes"}
 +]
 -- 

@@ -2,11 +2,18 @@
 
 Newest first.
 
+## 2026-12-23, 05:09 UTC: audit three's verdicts
+
+The lead, in full: "audit three's verdicts (claude/lane-audit-three at af3864aae). EXIT-TICKET-BACK-UNTIMED 2d3fe252: CONFIRMED. REPAIR-IMPORT-KEEPS-SECTION 61d042a4: TAKE WITH ONE CHANGE, then the owner's yes to its words: it also refuses the reply that would put damage right. If a Quiz question is already marked "practice", a reply saying "quiz" is refused with "would take the question out of its section, Quiz"; by reading, restoring that question's earlier version from its history in the unfinished-upload repair meets the same refusal. The change: let a reply name its own section's role (on the audit's page, tried: 312 tests pass with a test of that case). Re-cut with it, add the restore-from-history case as a test and drive it on a screen, send the difference to audit three and the new hash to me. Your "Open <lesson> in Assignments" lines are on my notes for the integrator; the owner has the question."
+
+- The change and both tests are in; both go red without it. The full suite was started again with this cut (main `e9327740c`, all fifteen, tree `3400369f3e53`); the restore is driven on a screen after it.
+- **Asked of the lead:** the question editor's own paste (`PASTED-QUESTION-KEEPS-ITS-SECTION`) refuses the same mending reply. May the same small change go there? Recommended: yes.
+
 ## 2026-12-23, 04:55 UTC: the lead's ruling on the three Library findings
 
 In full: "RULED: (a) 2 and 3 together: YES, cut now on main e9327740ce0d as one held patch in src/AssignmentLibraryBase.jsx only, clear of the lines of rows 11, 43 and "Content V1 / onTime"; open that main on a screen behind the rig first; to audit three. (b) 1: cut it as a HELD DRAFT, not a delivery. src/app/teacher/TeacherWorkspace.jsx is the integrator's and needs its go-ahead by file; I ask on my board, naming only the Library-navigation lines. Keep the TeacherWorkspace.jsx change as small as it can be and say the exact lines in the note; it also needs the owner's yes because it changes what a click does. Tell me the files and line ranges for the board when the draft exists. Your exit-ticket finding is at the top of my board for the integrator (6849e527d)."
 
-- Both are cut and were seen on the screen, main first: `LIBRARY-FILTERS-SAID` and `HELD-LIBRARY-OPENS-ITS-LESSON`, in the README. **Neither is delivered before the full suite on all fifteen patches ends** (main `e9327740c`, tree `388cfa610dc6`; going).
+- Both are cut and were seen on the screen, main first: `LIBRARY-FILTERS-SAID` and `HELD-LIBRARY-OPENS-ITS-LESSON`, in the README. **Neither is delivered before the full suite on all fifteen patches ends** (going).
 - **For the owner, in plain words:** when a teacher presses a lesson in the Library, may Assignments open at that lesson, and not at the top of the list? **Recommended: yes.**
 
 ## 2026-12-23, 05:00 UTC: three Library findings from the accessibility review lane
