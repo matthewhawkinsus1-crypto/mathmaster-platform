@@ -11,6 +11,18 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
+## FONTS (lanes lead, 14:12 UTC, 23 Dec): what of ours was drawn in the wrong one
+
+These containers draw in Inter; CI draws in DejaVu Sans, which is wider. A layout check that passed here in Inter is **not counted**. From 14:12 every browser job here uses CI's fonts (`tests/browser/support/ciFonts.conf`), and no step runs without them (`$S/ci/inner.py`; each job writes `fonts.txt`).
+
+- **Kept, "drawn in Inter", they measure no box:** `submit-and-finish`, `step-algebra-operand` (thirteen, `c9734b4b6bbe`).
+- **Not counted, running again:** the other 23 browser jobs finished before 14:12 on `c9734b4b6bbe`, and `teacher` and `teacher-case-review`, which were in flight. All browser jobs of `2e9ff54b9927` are not counted either; the same jobs run on the newer base.
+- **Not counted, running again first:** our own `solverSupportNewStudentView.mjs` (16 scenes: Start on the screen, nothing over it, no sideways scroll, large text). 5F's proof that its fix holds at large text rests on it.
+- **Not touched:** platform and tools tests, first load, ledger, server suites. No browser job of the letter pair had started.
+- **Pictures:** every picture of this lane, in `solver-anywhere-design/`, `slice-patches/letter-alone/` and `slice-patches/solved-board-words/`, is drawn in Inter. The ones for the owner are to be taken again.
+
+**The queue is now `$S/ci/chain5.sh`** (it replaced `chain4.sh`; same order after the browser list): `listF13.txt`, results `progressF13.tsv`, outputs `out/f13/`.
+
 ## NEWEST MAIN: `0d0883f236ff` (#944). The chain to use is `slice-patches/restack-0d0883f2/`
 
 - **4 did not apply** (one ledger record) and is cut again, sha256 `a95cf48761d7`, with a note and a test on what #944 means for the setting: once students have work, a teacher can turn the solver neither on nor off in that lesson. No product line changed. With audit three, who asked for it. All else applies as the same files. Trees: thirteen `a0aba4045ab1`, alternative `c7656e6ba86d`, letter pair on main `39074a521730`.
