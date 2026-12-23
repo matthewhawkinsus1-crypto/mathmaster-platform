@@ -1,0 +1,602 @@
+From e4eff5002c84ca409ba7de45725f4a7c97451490 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 04:33:36 +0000
+Subject: [PATCH 1/2] Work View has one Submit
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/one-submit-in-work-view.md          | 21 ++++++
+ src/components/common/EnlargeableFigure.jsx   | 17 ++---
+ src/components/common/WorkViewShell.css       | 13 ++++
+ src/platform/interaction/answerEntryUx.js     | 11 ++-
+ src/tools/graphing2/Graphing2.jsx             |  2 +-
+ src/tools/stepAlgebra2/RewriteLinearForm.jsx  |  2 +-
+ src/tools/stepAlgebra2/StepAlgebra2.jsx       |  2 +-
+ .../systemsWorkspace/AlgebraicSystemMode.jsx  |  2 +-
+ .../EliminationReductionMode.jsx              |  2 +-
+ .../EquationByEquationMode.jsx                |  2 +-
+ .../SubstitutionReductionMode.jsx             |  2 +-
+ .../systemsWorkspace/SystemsWorkspace.jsx     |  5 +-
+ .../systemsWorkspace/ThreePlaneWorkspace.jsx  |  2 +-
+ .../assignmentChromeJourneys.mjs              | 67 +++++++++++++++++++
+ tests/platform/enterContract.test.mjs         | 19 ++++++
+ .../questionEngineUniversalWorkView.test.mjs  |  3 +-
+ tests/platform/submitAndFinish.test.mjs       |  3 +
+ .../platform/systemsWorkspace3x3Mode.test.mjs |  3 +-
+ 18 files changed, 157 insertions(+), 21 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/one-submit-in-work-view.md
+
+diff --git a/docs/plans/switch-ledger/notes/one-submit-in-work-view.md b/docs/plans/switch-ledger/notes/one-submit-in-work-view.md
+new file mode 100644
+index 000000000..c8fbbf529
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/one-submit-in-work-view.md
+@@ -0,0 +1,21 @@
++# Work View has one Submit (lane: polish fixes, question screen; polish walk row 346)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** in Work View, 23 of 51 kinds of question had Submit twice, in the side list and in the work. The Modeling Lab patch (`MODELING-LAB-SUBMIT-IN-WORK-VIEW`) makes a twenty-fourth, and the rule covers it.
++
++**What changes:** a tool that puts its Submit in the side list shows that one, always in view, and its own steps aside while Work View is open. Enter in an answer box goes to the side list's: one Enter submits where the box is the only answer, as before, and otherwise brings Submit into focus.
++
++**The side list's Submit now always says so.** On six kinds (transformations, function builder, sequences, function features, equation steps and three planes) it read "Check graph" or "Check this model" on a press that uses a try, while the tool's own button read "Submit" with the cost. Hiding the tool's own would have hidden the cost. Both now carry the same words (`EnlargeableFigure.jsx`). A nested check that uses no try keeps its own word.
++
++**The tool's own button is unseen, not taken away.** For most tools the side list's button works by finding the tool's own on the screen and pressing it (`toolCheckMirror.js`). Taken off the page, the side list's would go, or do nothing. The check presses it.
++
++**Nine tool files change by one attribute** on their Submit, `data-submit-in-side-list`, because nothing marked it before.
++
++**What does not:** the page with Work View closed, a tool with no Submit in the side list, marking, tries.
++
++**Two expectations moved,** each with its reason beside it: `systemsWorkspace3x3Mode.test.mjs` names that button's attributes, and `questionEngineUniversalWorkView.test.mjs` names what a nested figure hands on.
++
++Also held by `enterContract.test.mjs` and `submitAndFinish.test.mjs`.
++
++Held by `oneSubmitInWorkView` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
+diff --git a/src/components/common/EnlargeableFigure.jsx b/src/components/common/EnlargeableFigure.jsx
+index b51b6f823..7254d354b 100644
+--- a/src/components/common/EnlargeableFigure.jsx
++++ b/src/components/common/EnlargeableFigure.jsx
+@@ -197,13 +197,21 @@ export default function EnlargeableFigure({
+ }) {
+   const nestedWorkView = useHasParentWorkView();
+   const nestedPublisherId = useId();
++  // Inside a registry tool, its final action in the rail carries the same
++  // words as its button: Submit and its cost, or the host's (RUN-4, D9),
++  // whether this shell draws the rail or hands its actions to the one around it.
++  const { submitLabel: hostSubmitLabel, submitCost } = useToolRuntimeContext();
++  const toolCapabilities = useMemo(
++    () => relabelToolPrimaryActions(capabilities, { submitLabel: hostSubmitLabel, submitCost }),
++    [capabilities, hostSubmitLabel, submitCost],
++  );
+   // A QuestionEngine shell owns the whole interaction. Legacy fixture shells
+   // inside it become capability publishers instead of creating a second modal.
+   // Their children stay at the exact same React position, so graph cameras,
+   // plotted points, staged answers, and undo history remain single instances.
+   usePublishWorkViewCapabilities(
+     nestedWorkView ? `nested-work-view-${nestedPublisherId}` : null,
+-    nestedWorkView ? capabilities : null,
++    nestedWorkView ? toolCapabilities : null,
+   );
+   const { terminal: questionTerminal } = useQuestionLifecycle();
+   // `forceClosed` remains a supported escape hatch for non-QuestionEngine
+@@ -248,14 +256,7 @@ export default function EnlargeableFigure({
+     () => combinePublishedCapabilities(publishedByChild),
+     [publishedByChild],
+   );
+-  // Inside a registry tool, its final action in the rail carries the same
+-  // words as its button: Submit and its cost, or the host's (RUN-4, D9).
+-  const { submitLabel: hostSubmitLabel, submitCost } = useToolRuntimeContext();
+   const methodWithheld = useMethodWithheld();
+-  const toolCapabilities = useMemo(
+-    () => relabelToolPrimaryActions(capabilities, { submitLabel: hostSubmitLabel, submitCost }),
+-    [capabilities, hostSubmitLabel, submitCost],
+-  );
+   // Reviewing a closed question (TOOL-13 review R2): no tool's own actions in
+   // the rail — nothing there can be checked or changed, and a tool's live-looking
+   // "Check" pressed nothing. The question's own (platform) actions stay as they
+diff --git a/src/components/common/WorkViewShell.css b/src/components/common/WorkViewShell.css
+index 1d7937705..ff768719b 100644
+--- a/src/components/common/WorkViewShell.css
++++ b/src/components/common/WorkViewShell.css
+@@ -513,6 +513,19 @@ html[data-work-view-open="true"] .mathmaster-question-container .mathmaster-desk
+   display: none !important;
+ }
+ 
++/* And one Submit. A tool that puts its Submit in the side list has it there, always in view, so its own button in the
++   work steps aside while Work View is open. A tool whose side list has none keeps its own. It is unseen, not taken
++   away: for most tools the side list's button finds this one and presses it, and takes its words from it
++   (toolCheckMirror.js reads its client rects), so with `display: none` the side list's would go, or do nothing. Enter in
++   an answer box goes to the one in the side list (answerEntryUx.js). */
++.mathmaster-work-view-host[data-open="true"]:has(.mathmaster-work-view-actions [data-action-emphasis="primary"]) :is(
++  .mathmaster-tool-shell :is(button[data-mm-enter-action="submit"], button[data-primary-answer-action="true"], button[data-work-view-check="true"], button[data-submit-in-side-list]),
++  .mathmaster-interactive-lab > button
++) {
++  position: absolute !important;
++  visibility: hidden !important;
++}
++
+ /*
+  * QUESTION WORK VIEW IS A WORKFLOW, NOT A TALL DOCUMENT.
+  *
+diff --git a/src/platform/interaction/answerEntryUx.js b/src/platform/interaction/answerEntryUx.js
+index b195b63a3..fd01904ff 100644
+--- a/src/platform/interaction/answerEntryUx.js
++++ b/src/platform/interaction/answerEntryUx.js
+@@ -108,6 +108,9 @@ const answerFieldsIn = (scope) => (
+     : []
+ );
+ 
++const workViewSubmitsFor = (shell) => [...(shell.closest?.('.mathmaster-work-view-host[data-open="true"]')
++  ?.querySelectorAll?.('[data-action-emphasis="primary"]') || [])].filter(visiblyFocusable);
++
+ const fieldIsEmpty = (element) => String(element?.value ?? '').trim() === '';
+ 
+ /*
+@@ -161,7 +164,13 @@ export const resolveToolEnterAction = ({ field, shell } = {}) => {
+     if (here.length === 1) { button = here[0]; local = true; }
+   }
+   if (!button) {
+-    const everywhere = declaredIn(shell);
++    let everywhere = declaredIn(shell);
++    // In Work View the tool's own Submit steps aside for the one in the side
++    // list (WorkViewShell.css): that is the one Enter means there.
++    if (!everywhere.length) {
++      everywhere = workViewSubmitsFor(shell);
++      local = everywhere.length === 1 && Boolean(localScope?.querySelector('button[data-mm-enter-action="submit"], button[data-primary-answer-action="true"]'));
++    }
+     if (everywhere.length !== 1) return none;
+     [button] = everywhere;
+   }
+diff --git a/src/tools/graphing2/Graphing2.jsx b/src/tools/graphing2/Graphing2.jsx
+index ee748b885..907c2a3d0 100644
+--- a/src/tools/graphing2/Graphing2.jsx
++++ b/src/tools/graphing2/Graphing2.jsx
+@@ -527,7 +527,7 @@ export default function Graphing2({ questionData = {}, onAction }) {
+           </dl>
+ 
+           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 16 }}>
+-            <button type="button" onClick={check} disabled={constructionIncomplete} style={{ ...primaryButton, opacity: constructionIncomplete ? 0.5 : 1, cursor: constructionIncomplete ? 'not-allowed' : 'pointer' }}>
++            <button type="button" data-submit-in-side-list="" onClick={check} disabled={constructionIncomplete} style={{ ...primaryButton, opacity: constructionIncomplete ? 0.5 : 1, cursor: constructionIncomplete ? 'not-allowed' : 'pointer' }}>
+               {checkLabel}
+             </button>
+             {/* "Undo last point" used to sit here. Universal Undo covers it
+diff --git a/src/tools/stepAlgebra2/RewriteLinearForm.jsx b/src/tools/stepAlgebra2/RewriteLinearForm.jsx
+index fd5160d1c..f85e82172 100644
+--- a/src/tools/stepAlgebra2/RewriteLinearForm.jsx
++++ b/src/tools/stepAlgebra2/RewriteLinearForm.jsx
+@@ -233,7 +233,7 @@ export default function RewriteLinearForm({ questionData = {}, onAction, draftKe
+         />
+       </div>
+ 
+-      <button type="button" onClick={check} style={{ ...primaryButton, marginTop: 8, width: '100%', background: complete ? '#137333' : '#1a73e8' }}>
++      <button type="button" data-submit-in-side-list="" onClick={check} style={{ ...primaryButton, marginTop: 8, width: '100%', background: complete ? '#137333' : '#1a73e8' }}>
+         <SubmitText>Check equation</SubmitText>
+       </button>
+ 
+diff --git a/src/tools/stepAlgebra2/StepAlgebra2.jsx b/src/tools/stepAlgebra2/StepAlgebra2.jsx
+index 3f1b9d8d1..5e4c180e4 100644
+--- a/src/tools/stepAlgebra2/StepAlgebra2.jsx
++++ b/src/tools/stepAlgebra2/StepAlgebra2.jsx
+@@ -247,7 +247,7 @@ function BalanceSolver({ questionData = {}, onAction }) {
+             <button className="mm-button-neutral" type="button" onClick={() => { if (history.length) startOver(); }} {...startOverAvailability} style={{ ...secondaryButton, opacity: history.length ? 1 : 0.5 }}>Start over</button>
+           </div>
+ 
+-          <button type="button" onClick={check} style={{ ...primaryButton, marginTop: 12, width: '100%', background: solved ? '#137333' : '#1a73e8' }}>
++          <button type="button" data-submit-in-side-list="" onClick={check} style={{ ...primaryButton, marginTop: 12, width: '100%', background: solved ? '#137333' : '#1a73e8' }}>
+             <SubmitText>Check solution</SubmitText>
+           </button>
+ 
+diff --git a/src/tools/systemsWorkspace/AlgebraicSystemMode.jsx b/src/tools/systemsWorkspace/AlgebraicSystemMode.jsx
+index c4d945dc1..dea78e6d0 100644
+--- a/src/tools/systemsWorkspace/AlgebraicSystemMode.jsx
++++ b/src/tools/systemsWorkspace/AlgebraicSystemMode.jsx
+@@ -2200,7 +2200,7 @@ export default function AlgebraicSystemMode({ questionData = {}, onAction, draft
+           {readyToSubmit ? (
+             // A reduced subsystem submits nothing: its solution goes up to the
+             // 3×3 workflow, which verifies in the original equations.
+-            subsystem ? null : <button type="button" onClick={check} style={actionStyle}><SubmitText>Check my work</SubmitText></button>
++            subsystem ? null : <button type="button" data-submit-in-side-list="" onClick={check} style={actionStyle}><SubmitText>Check my work</SubmitText></button>
+           ) : null}
+           {feedback ? (
+             <div style={{ marginTop: 14 }}>
+diff --git a/src/tools/systemsWorkspace/EliminationReductionMode.jsx b/src/tools/systemsWorkspace/EliminationReductionMode.jsx
+index a8a55d82c..bf3cbb4e5 100644
+--- a/src/tools/systemsWorkspace/EliminationReductionMode.jsx
++++ b/src/tools/systemsWorkspace/EliminationReductionMode.jsx
+@@ -617,7 +617,7 @@ export default function EliminationReductionMode({ questionData = {}, onAction,
+                     ? apply(classifyEliminationOutcome(elimination, system, choice, kind))
+                     : setSubsystemClassification({ identity: outcomeIdentity, choice, kind })}
+                 /> : null}
+-                {readyToSubmit ? <button type="button" onClick={check} style={actionStyle}><SubmitText>Check my work</SubmitText></button> : null}
++                {readyToSubmit ? <button type="button" data-submit-in-side-list="" onClick={check} style={actionStyle}><SubmitText>Check my work</SubmitText></button> : null}
+                 {feedback ? (
+                   <div style={{ marginTop: 14 }}>
+                     <ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? 'Correct' : 'Not yet'}</ResultPill>
+diff --git a/src/tools/systemsWorkspace/EquationByEquationMode.jsx b/src/tools/systemsWorkspace/EquationByEquationMode.jsx
+index 3da9aa106..cce2a8f04 100644
+--- a/src/tools/systemsWorkspace/EquationByEquationMode.jsx
++++ b/src/tools/systemsWorkspace/EquationByEquationMode.jsx
+@@ -250,7 +250,7 @@ export default function EquationByEquationMode({ questionData = {}, config, rows
+             {verificationNote ? <p className="mathmaster-systems-substitution-feedback is-error" role="status">{verificationNote}</p> : null}
+ 
+             {readyToSubmit ? <AlgebraicOutcome questionData={questionData} solution={solution} onAction={onAction} /> : null}
+-            {readyToSubmit ? <button type="button" onClick={checkWork} style={actionStyle}><SubmitText>Check my work</SubmitText></button> : null}
++            {readyToSubmit ? <button type="button" data-submit-in-side-list="" onClick={checkWork} style={actionStyle}><SubmitText>Check my work</SubmitText></button> : null}
+             {feedback ? (
+               <div style={{ marginTop: 14 }}>
+                 <ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? 'Correct' : 'Not yet'}</ResultPill>
+diff --git a/src/tools/systemsWorkspace/SubstitutionReductionMode.jsx b/src/tools/systemsWorkspace/SubstitutionReductionMode.jsx
+index 6ce01b26c..525d6f66c 100644
+--- a/src/tools/systemsWorkspace/SubstitutionReductionMode.jsx
++++ b/src/tools/systemsWorkspace/SubstitutionReductionMode.jsx
+@@ -835,7 +835,7 @@ export default function SubstitutionReductionMode({ questionData = {}, onAction,
+                   />
+                 ) : null}
+                 {!outcome && readyToSubmit ? <AlgebraicOutcome questionData={questionData} solution={solution} onAction={onAction} /> : null}
+-                {readyToSubmit ? <button type="button" onClick={check} style={actionStyle}><SubmitText>Check my work</SubmitText></button> : null}
++                {readyToSubmit ? <button type="button" data-submit-in-side-list="" onClick={check} style={actionStyle}><SubmitText>Check my work</SubmitText></button> : null}
+                 {feedback ? (
+                   <div style={{ marginTop: 14 }}>
+                     <ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? 'Correct' : 'Not yet'}</ResultPill>
+diff --git a/src/tools/systemsWorkspace/SystemsWorkspace.jsx b/src/tools/systemsWorkspace/SystemsWorkspace.jsx
+index 665408d75..556194b1e 100644
+--- a/src/tools/systemsWorkspace/SystemsWorkspace.jsx
++++ b/src/tools/systemsWorkspace/SystemsWorkspace.jsx
+@@ -486,7 +486,7 @@ function ClassicInequalityMode({ questionData, onAction }) {
+       ) : null}
+ 
+       <div className="mm-ineq-actions">
+-        <button type="button" className="mm-ineq-action" onClick={check} disabled={!choicesMade}>{checkLabel}</button>
++        <button type="button" data-submit-in-side-list="" className="mm-ineq-action" onClick={check} disabled={!choicesMade}>{checkLabel}</button>
+       </div>
+       {!choicesMade ? <p className="mm-ineq-note">{[
+         constructionChoicesMade ? null : 'Choose a boundary style and a side to shade for every inequality.',
+@@ -677,7 +677,7 @@ function LinearConstructMode({ questionData, onAction }) {
+       <Field label="How many solutions does this system have?"><select value={classification} onChange={(e)=>setClassification(e.target.value)} style={inputStyle}><option value={UNANSWERED}>Choose…</option><option value="one">Exactly one solution</option><option value="none">No solution</option><option value="infinite">Infinitely many solutions</option></select></Field>
+       {classification === 'one' ? <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10}}><Field label={names.x}><input type="number" inputMode="decimal" value={x} onChange={(e)=>setX(e.target.value)} style={inputStyle}/></Field><Field label={names.y}><input type="number" inputMode="decimal" value={y} onChange={(e)=>setY(e.target.value)} style={inputStyle}/></Field></div> : null}
+       <div className="mm-ineq-actions">
+-        <button type="button" className="mm-ineq-action" onClick={check} disabled={!ready}>{checkSystemLabel}</button>
++        <button type="button" data-submit-in-side-list="" className="mm-ineq-action" onClick={check} disabled={!ready}>{checkSystemLabel}</button>
+       </div>
+       {!ready ? <p className="mm-ineq-note">{[
+         pointsTyped ? null : 'Plot two points on each line.',
+@@ -897,6 +897,7 @@ function MatrixMode({ questionData, onAction }) {
+       </div>:null}
+       <button
+         type="button"
++        data-submit-in-side-list=""
+         onClick={check}
+         disabled={!ready}
+         style={{...actionStyle,opacity:ready?1:0.5}}
+diff --git a/src/tools/systemsWorkspace/ThreePlaneWorkspace.jsx b/src/tools/systemsWorkspace/ThreePlaneWorkspace.jsx
+index baeec65be..c561f8411 100644
+--- a/src/tools/systemsWorkspace/ThreePlaneWorkspace.jsx
++++ b/src/tools/systemsWorkspace/ThreePlaneWorkspace.jsx
+@@ -620,7 +620,7 @@ export default function ThreePlaneWorkspace({ questionData = {}, onAction, earne
+               />
+             </label>
+           )))}
+-          <button type="button" onClick={check} style={{ marginTop: 14, padding: '11px 18px', border: 0, borderRadius: 9, background: '#1a73e8', color: '#fff', fontWeight: 800, cursor: 'pointer', minHeight: 44 }}>
++          <button type="button" data-submit-in-side-list="" onClick={check} style={{ marginTop: 14, padding: '11px 18px', border: 0, borderRadius: 9, background: '#1a73e8', color: '#fff', fontWeight: 800, cursor: 'pointer', minHeight: 44 }}>
+             <SubmitText>Check my answer</SubmitText>
+           </button>
+           {feedback ? (
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index 1996c4fa9..7853b6202 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -49,6 +49,7 @@
+ //
+ // ONLY=room,warmup runs some. Exit code 1 on any failure.
+ 
++import { QUESTION_TYPE_CATALOG } from '../../../src/platform/contract/questionTypeCatalog.js';
+ import { newSchoolContext } from './schoolClock.mjs';
+ 
+ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+@@ -116,6 +117,8 @@ const tapReaches = (page, selector) => page.evaluate((target) => {
+   const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+   return Boolean(hit && (hit === element || element.contains(hit)));
+ }, selector);
++// A Chromebook's window, and about what Chrome's and ChromeOS's bars leave of it.
++const CHROMEBOOK_HEIGHTS = [768, 633];
+ const clearLesson = ({ lesson, student }) => {
+   const grades = window.__mmHarnessStore.get(`grades/${student}`) || {};
+   window.__mmHarnessStore.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
+@@ -516,6 +519,70 @@ if (wanted('dolTimer')) {
+   }
+ }
+ 
++/* ----------------------------------------------- oneSubmitInWorkView */
++// oneSubmitInWorkView: in Work View a tool whose Submit is in the side list shows no second one in the work, and the one
++// in the side list works: it is pressed. Closed again, the tool's own is back. Every kind of tool that puts a Submit in
++// the side list, at both heights of a Chromebook.
++if (wanted('oneSubmitInWorkView')) {
++  const three = { equations: ['x + y + z = 6', 'x - y + z = 2', '2x + y - z = 1'], variables: ['x', 'y', 'z'] };
++  const kinds = [...['dataModelingLab', 'regressionCalculator', 'functionOperationsLab', 'systemsWorkspace', 'inverseCompositionLab', 'parabolaGeometryLab', 'polynomialWorkshop', 'signSolutionAnalyzer',
++    'complexPlaneLab', 'exponentialLogBridge', 'representationMatch', 'graphing2', 'intervalNumberLine', 'relationMapping', 'openSortBoard', 'linearTableWorkbench', 'expressionMeaning',
++    'representationBridge', 'matrixLab', 'radicalWorkshop', 'responseFormats', 'transformationsLab', 'constraintFunctionBuilder', 'sequenceExplorer', 'functionInvestigation2', 'stepAlgebra2', 'modelingLab'].map((type) => ({ type })),
++  { type: 'systemsWorkspace', name: 'inequalities', spec: { mode: 'inequalities', inequalities: [{ m: 1, b: 1, relation: '>=' }, { m: -0.5, b: 6, relation: '<' }], studentBuild: { boundary: true, lineStyle: true, shading: true } } },
++  { type: 'systemsWorkspace', name: 'matrix', spec: { mode: 'matrix', matrix: { a11: 2, a12: 1, b1: 7, a21: 1, a22: -1, b2: -1 } } },
++  { type: 'systemsWorkspace', name: 'three planes', spec: { mode: 'spatial', ...three, answerFields: [{ id: 'c', type: 'choice', inputProfile: 'choice', label: 'What does the model confirm?', answer: 'One point', options: ['One point', 'No point'] }] } }];
++  const read = (page) => page.evaluate(() => {
++    const seen = (element) => { const box = element.getBoundingClientRect(); return box.width > 2 && box.height > 2 && getComputedStyle(element).visibility !== 'hidden'; };
++    const submits = (root) => [...(root?.querySelectorAll('button') || [])].filter((button) => seen(button) && /^\s*Submit/.test(button.innerText));
++    const side = submits(document.querySelector('.mathmaster-work-view-host[data-open="true"] .mathmaster-work-view-actions'));
++    return { own: submits(document.querySelector('.mathmaster-tool-shell, .mathmaster-interactive-lab')).length, side: side.length, live: side.some((button) => !button.disabled && button.getAttribute('aria-disabled') !== 'true') };
++  });
++  let pressed = 0;
++  for (const { type, name = '', spec = null } of kinds) {
++    const tool = `${type}${name ? ` (${name})` : ''}`;
++    const { context, page } = await openLesson(CHROMEBOOK, { params: { p3StartMin: '40' }, prepareArgs: { type, spec: spec || null, example: QUESTION_TYPE_CATALOG[type]?.example || null }, prepare: async ({ lesson, student, type: kind, spec: own, example }) => {
++      // The sample question the Math Tools Lab opens this tool with.
++      const { SAMPLE_SPECS } = await import('/src/dev/MathToolsLab.jsx');
++      const store = window.__mmHarnessStore;
++      const question = { prompt: 'Complete the activity.', ...(own || SAMPLE_SPECS[kind] || example || {}), type: kind, questionId: `${lesson}-only`, activityRole: 'classwork' };
++      store.update(`assignments/${lesson}`, { sections: store.get(`assignments/${lesson}`).sections.map((section) => (section.role === 'classwork' ? { ...section, questions: [question] } : section)) });
++      const grades = store.get(`grades/${student}`) || {};
++      store.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
++    } });
++    await page.locator('.mathmaster-tool-shell, .mathmaster-interactive-lab').first().waitFor({ timeout: 60_000 });
++    await page.waitForTimeout(700);
++    const before = await read(page);
++    await page.getByRole('button', { name: /Open Work View/ }).first().click();
++    await page.waitForTimeout(700);
++    let open = null;
++    for (const height of CHROMEBOOK_HEIGHTS) {
++      await page.setViewportSize({ width: 1366, height });
++      await page.waitForTimeout(250);
++      open = await read(page);
++      // The Modeling Lab has none in the side list until MODELING-LAB-SUBMIT-IN-WORK-VIEW; there it must keep its own.
++      check(open.own + open.side === 1 && (open.side === 1 || type === 'modelingLab'), `${tool}, ${height}: one Submit${open.side ? ', in the side list' : ', its own'}`, JSON.stringify({ before, open }));
++    }
++    if (process.env.SCREENSHOTS && type === 'complexPlaneLab') await page.screenshot({ path: `${process.env.SCREENSHOTS}/346.png`, caret: 'initial' });
++    await page.locator('.mathmaster-work-view-header').getByRole('button', { name: /Close/ }).first().click();
++    await page.waitForTimeout(700);
++    const after = await read(page);
++    check(after.own === before.own && after.side === 0, `${tool}: closed again, the tool has its own Submit as before`, JSON.stringify({ before, after }));
++    if (open.live) {
++      const words = () => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
++      await page.getByRole('button', { name: /Open Work View/ }).first().click();
++      await page.waitForTimeout(700);
++      const was = await words();
++      await page.locator('.mathmaster-work-view-actions [data-action-emphasis="primary"]').first().click();
++      await page.waitForTimeout(900);
++      const now = await words();
++      pressed += 1;
++      check(now !== was, `${tool}: pressed in the side list, it does something`, `the page still says ${now.slice(0, 80)}`);
++    }
++    await context.close();
++  }
++  check(pressed >= 10, `Submit could be pressed as the question opens on ${pressed} kinds`);
++}
++
+ /* --------------------------------------------------------- lobbyInvite */
+ if (wanted('lobbyInvite')) {
+   // What the teacher's "Open lobby" writes for this student (as the
+diff --git a/tests/platform/enterContract.test.mjs b/tests/platform/enterContract.test.mjs
+index 886c5ffeb..f3703922a 100644
+--- a/tests/platform/enterContract.test.mjs
++++ b/tests/platform/enterContract.test.mjs
+@@ -53,6 +53,25 @@ test('the one answer box keeps Enter-to-submit', () => {
+ 
+ // Platform quirks audit: driving every registry tool, Enter in the only TYPED
+ // box spent an attempt while another part of the answer was still unset.
++test('in Work View, Enter goes to the Submit in the side list, which stands for the tool\'s own', () => {
++  // The tool's own steps aside there (WorkViewShell.css), so nothing in the shell is on the screen to press.
++  const build = (sideSubmits, boxes = 1) => {
++    const fields = Array.from({ length: boxes }, () => h('input', { type: 'text', value: '7' }));
++    const own = h('button', { 'data-mm-enter-action': 'submit' });
++    own.hidden = true;
++    const shell = shellOf(h('section', { class: 'mathmaster-tool-panel' }, ...fields, own));
++    const side = Array.from({ length: sideSubmits }, () => h('button', { 'data-action-emphasis': 'primary' }));
++    h('div', { class: 'mathmaster-work-view-host', 'data-open': 'true' }, shell, h('aside', { class: 'mathmaster-work-view-actions' }, ...side));
++    return { field: fields[0], shell, side };
++  };
++  const one = build(1);
++  assert.deepEqual(resolveToolEnterAction(one), { kind: 'press', target: one.side[0] }, 'the only answer: one Enter submits, as in the page');
++  const many = build(1, 2);
++  assert.deepEqual(resolveToolEnterAction(many), { kind: 'focus', target: many.side[0] }, 'one of several: Enter brings Submit into focus');
++  assert.equal(resolveToolEnterAction(build(0)).kind, 'none');
++  assert.equal(resolveToolEnterAction(build(2)).kind, 'none', 'two are ambiguous, so neither');
++});
++
+ test('a typed box beside a choice, a plane or another panel\'s box is not the whole answer', () => {
+   const check = () => h('button', { 'data-mm-enter-action': 'submit' });
+ 
+diff --git a/tests/platform/questionEngineUniversalWorkView.test.mjs b/tests/platform/questionEngineUniversalWorkView.test.mjs
+index 42346154d..5cfe3d5df 100644
+--- a/tests/platform/questionEngineUniversalWorkView.test.mjs
++++ b/tests/platform/questionEngineUniversalWorkView.test.mjs
+@@ -32,7 +32,8 @@ test('QuestionEngine exposes a universal reset that remounts the current tool wi
+ test('nested fixture figures publish capabilities instead of opening another shell', () => {
+   const source = read('src/components/common/EnlargeableFigure.jsx');
+   assert.match(source, /const nestedWorkView = useHasParentWorkView\(\)/);
+-  assert.match(source, /usePublishWorkViewCapabilities\([\s\S]*nestedWorkView \? capabilities : null/);
++  // The same capabilities, with the final action in its button's own words (Submit and its cost).
++  assert.match(source, /usePublishWorkViewCapabilities\([\s\S]*nestedWorkView \? toolCapabilities : null/);
+   assert.match(source, /if \(nestedWorkView\)[\s\S]*data-work-view-nested="true"[\s\S]*\{children\}/);
+   assert.match(source, /shouldForceClose = forceClosed \|\| questionTerminal \|\| nestedWorkView/);
+ });
+diff --git a/tests/platform/submitAndFinish.test.mjs b/tests/platform/submitAndFinish.test.mjs
+index 44bc0b292..90ef51bb3 100644
+--- a/tests/platform/submitAndFinish.test.mjs
++++ b/tests/platform/submitAndFinish.test.mjs
+@@ -127,6 +127,9 @@ test('a registry tool\'s final action says Submit and its cost where it spends a
+   assert.deepEqual(relabelToolPrimaryActions(actions, { submitCost: 'uses 1 of 3 tries' }).primaryActions.map((action) => action.label), ['Submit — uses 1 of 3 tries', 'Check x-intercept']);
+   assert.equal(relabelToolPrimaryActions(actions, {}), actions, 'nothing to say: untouched');
+   assert.match(code('src/components/common/EnlargeableFigure.jsx'), /const toolCapabilities = useMemo\(\s*\(\) => relabelToolPrimaryActions\(capabilities, \{ submitLabel: hostSubmitLabel, submitCost \}\)/);
++  // A tool inside a question hands its actions to the question's own Work View: those are the relabelled ones too, or its
++  // rail read "Check graph" on a press that spends a try.
++  assert.match(code('src/components/common/EnlargeableFigure.jsx'), /nestedWorkView \? toolCapabilities : null,/);
+   // The relabelled actions are what reach the rail (outside a closed question's
+   // review, TOOL-13 R2, they pass through unchanged).
+   assert.match(code('src/components/common/EnlargeableFigure.jsx'), /const railToolCapabilities = useMemo\(\(\) => \(reviewingClosed \? withoutRailActions\(toolCapabilities\) : toolCapabilities\)/);
+diff --git a/tests/platform/systemsWorkspace3x3Mode.test.mjs b/tests/platform/systemsWorkspace3x3Mode.test.mjs
+index a6317c2bc..f4b77a4d0 100644
+--- a/tests/platform/systemsWorkspace3x3Mode.test.mjs
++++ b/tests/platform/systemsWorkspace3x3Mode.test.mjs
+@@ -124,7 +124,8 @@ test('the reduced 2×2 IS the existing 2×2 workflow, under its own draft scope
+ test('in its subsystem role the 2×2 submits nothing, verifies nothing, and reports its solution up', () => {
+   assert.match(twoByTwo, /export default function AlgebraicSystemMode\(\{ questionData = \{\}, onAction, draftKey = null, subsystem = null \}\)/);
+   // On its own its final action says Submit and its cost (SubmitText, D9).
+-  assert.match(twoByTwo, /subsystem \? null : <button type="button" onClick=\{check\} style=\{actionStyle\}><SubmitText>Check my work<\/SubmitText><\/button>/);
++  // It names itself for Work View's rule of one Submit (data-submit-in-side-list, polish walk row 346).
++  assert.match(twoByTwo, /subsystem \? null : <button type="button" data-submit-in-side-list="" onClick=\{check\} style=\{actionStyle\}><SubmitText>Check my work<\/SubmitText><\/button>/);
+   assert.match(twoByTwo, /\{subsystem \? null : <HintPanel/);
+   const report = region(twoByTwo, 'const onSubsystemSolutionChange = subsystem?.onSolutionChange;', 'const bothPlaced = ', 'subsystem report');
+   assert.match(report, /onSubsystemSolutionChange\(solution \? \{/);
+-- 
+2.43.0
+
+
+From 9abb913efbe924818ef883efcc3a79824c0e2d2c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 04:33:37 +0000
+Subject: [PATCH 2/2] Ledger: Work View has one Submit, box a
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../src/components/common/EnlargeableFigure.jsx.json        | 6 ++++++
+ .../src/components/common/WorkViewShell.css.json            | 3 +++
+ .../src/platform/interaction/answerEntryUx.js.json          | 4 ++++
+ .../switch-ledger/src/tools/graphing2/Graphing2.jsx.json    | 3 +++
+ .../src/tools/stepAlgebra2/RewriteLinearForm.jsx.json       | 3 +++
+ .../src/tools/stepAlgebra2/StepAlgebra2.jsx.json            | 3 +++
+ .../src/tools/systemsWorkspace/AlgebraicSystemMode.jsx.json | 3 +++
+ .../systemsWorkspace/EliminationReductionMode.jsx.json      | 3 +++
+ .../tools/systemsWorkspace/EquationByEquationMode.jsx.json  | 3 +++
+ .../systemsWorkspace/SubstitutionReductionMode.jsx.json     | 3 +++
+ .../src/tools/systemsWorkspace/SystemsWorkspace.jsx.json    | 5 +++++
+ .../src/tools/systemsWorkspace/ThreePlaneWorkspace.jsx.json | 3 +++
+ 12 files changed, 42 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/common/EnlargeableFigure.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/common/WorkViewShell.css.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/interaction/answerEntryUx.js.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/graphing2/Graphing2.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/stepAlgebra2/RewriteLinearForm.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/stepAlgebra2/StepAlgebra2.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/systemsWorkspace/AlgebraicSystemMode.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/systemsWorkspace/EliminationReductionMode.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/systemsWorkspace/EquationByEquationMode.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/systemsWorkspace/SubstitutionReductionMode.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/systemsWorkspace/SystemsWorkspace.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/systemsWorkspace/ThreePlaneWorkspace.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/components/common/EnlargeableFigure.jsx.json b/docs/plans/switch-ledger/src/components/common/EnlargeableFigure.jsx.json
+new file mode 100644
+index 000000000..36c595c2e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/common/EnlargeableFigure.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"3ad0cc4e5223d065","at":"+214","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"},
++{"key":"57f7782119238f2c","at":"+259,0","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"},
++{"key":"b04f8d5508e044c5","at":"+258,0","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"},
++{"key":"f828d7a7a0c7ead4","at":"+200,8","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/common/WorkViewShell.css.json b/docs/plans/switch-ledger/src/components/common/WorkViewShell.css.json
+new file mode 100644
+index 000000000..21d47ac39
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/common/WorkViewShell.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"89638378b87a4817","at":"+516,13","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/answerEntryUx.js.json b/docs/plans/switch-ledger/src/platform/interaction/answerEntryUx.js.json
+new file mode 100644
+index 000000000..5d76e216b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/interaction/answerEntryUx.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"156f220a24d6a6a0","at":"+111,3","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"},
++{"key":"34adccf5031fae6c","at":"+167,7","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/graphing2/Graphing2.jsx.json b/docs/plans/switch-ledger/src/tools/graphing2/Graphing2.jsx.json
+new file mode 100644
+index 000000000..08faf0235
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/graphing2/Graphing2.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"6faca266bfadc6cf","at":"+530","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/stepAlgebra2/RewriteLinearForm.jsx.json b/docs/plans/switch-ledger/src/tools/stepAlgebra2/RewriteLinearForm.jsx.json
+new file mode 100644
+index 000000000..fd06101e5
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/stepAlgebra2/RewriteLinearForm.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"aa595878de744803","at":"+236","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/stepAlgebra2/StepAlgebra2.jsx.json b/docs/plans/switch-ledger/src/tools/stepAlgebra2/StepAlgebra2.jsx.json
+new file mode 100644
+index 000000000..dc6cf9287
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/stepAlgebra2/StepAlgebra2.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d0e94b4e3f5b3cb6","at":"+250","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/systemsWorkspace/AlgebraicSystemMode.jsx.json b/docs/plans/switch-ledger/src/tools/systemsWorkspace/AlgebraicSystemMode.jsx.json
+new file mode 100644
+index 000000000..64ba67a82
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/systemsWorkspace/AlgebraicSystemMode.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d9723b3958a49719","at":"+2203","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/systemsWorkspace/EliminationReductionMode.jsx.json b/docs/plans/switch-ledger/src/tools/systemsWorkspace/EliminationReductionMode.jsx.json
+new file mode 100644
+index 000000000..0096b1227
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/systemsWorkspace/EliminationReductionMode.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"52980d07fcc9f5eb","at":"+620","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/systemsWorkspace/EquationByEquationMode.jsx.json b/docs/plans/switch-ledger/src/tools/systemsWorkspace/EquationByEquationMode.jsx.json
+new file mode 100644
+index 000000000..f50a5ce20
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/systemsWorkspace/EquationByEquationMode.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ec07bc125b78e3fa","at":"+253","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/systemsWorkspace/SubstitutionReductionMode.jsx.json b/docs/plans/switch-ledger/src/tools/systemsWorkspace/SubstitutionReductionMode.jsx.json
+new file mode 100644
+index 000000000..662266abb
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/systemsWorkspace/SubstitutionReductionMode.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"334c1c24f06bdfb9","at":"+838","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/systemsWorkspace/SystemsWorkspace.jsx.json b/docs/plans/switch-ledger/src/tools/systemsWorkspace/SystemsWorkspace.jsx.json
+new file mode 100644
+index 000000000..ed000bea8
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/systemsWorkspace/SystemsWorkspace.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"137880383557bb87","at":"+900","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"},
++{"key":"ac04c633e80c20cd","at":"+489","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"},
++{"key":"f1729884d57772fc","at":"+680","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/systemsWorkspace/ThreePlaneWorkspace.jsx.json b/docs/plans/switch-ledger/src/tools/systemsWorkspace/ThreePlaneWorkspace.jsx.json
+new file mode 100644
+index 000000000..a9a9d408c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/systemsWorkspace/ThreePlaneWorkspace.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"fad825b546452f11","at":"+623","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
++]
+-- 
+2.43.0
+

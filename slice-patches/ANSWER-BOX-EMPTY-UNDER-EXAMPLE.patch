@@ -1,33 +1,37 @@
-From da8ffdf163e167558d39f6b17dad9de4db55179d Mon Sep 17 00:00:00 2001
+From e1407ec5fc1800fb1a990258050897cadc794c9b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 01:32:53 +0000
-Subject: [PATCH 1/4] The answer box is empty where the line above gives the
+Date: Wed, 23 Dec 2026 03:56:48 +0000
+Subject: [PATCH 1/2] The answer box is empty where the line above gives the
  example
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- .../switch-ledger/notes/empty-answer-box.md   | 23 ++++++
+ .../switch-ledger/notes/empty-answer-box.md   | 26 ++++++
+ src/InteractiveGraphWorkspace.jsx             | 13 ++-
  src/MathInput.jsx                             |  5 +-
- src/MultiAnswerGrader.jsx                     | 17 ++++-
+ src/MultiAnswerGrader.jsx                     | 17 +++-
  src/platform/interaction/answerFormatHints.js | 12 +--
  src/platform/math/mathFieldDescription.js     |  3 +-
+ tests/browser/accessibilityCertification.mjs  | 10 ++-
  tests/browser/studentAccessibleNames.mjs      | 16 ++--
- .../assignmentChromeJourneys.mjs              | 74 +++++++++++++++++++
+ .../assignmentChromeJourneys.mjs              | 83 +++++++++++++++++++
+ ...ccessibilityCertificationContract.test.mjs |  4 +-
  .../algebra1Module3InequalityLessons.test.mjs |  7 +-
- tests/platform/answerExampleHeard.test.mjs    | 61 +++++++++++++++
- tests/platform/answerPlaceholderFits.test.mjs | 35 +++++----
+ tests/platform/answerExampleHeard.test.mjs    | 61 ++++++++++++++
+ tests/platform/answerPlaceholderFits.test.mjs | 35 ++++----
+ .../graphWorkspacePresentation.test.mjs       |  4 +-
  tests/platform/inequalityExample.test.mjs     |  7 +-
  tests/platform/mathFieldDescription.test.mjs  |  4 +-
- 12 files changed, 227 insertions(+), 37 deletions(-)
+ 16 files changed, 261 insertions(+), 46 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/empty-answer-box.md
  create mode 100644 tests/platform/answerExampleHeard.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/empty-answer-box.md b/docs/plans/switch-ledger/notes/empty-answer-box.md
 new file mode 100644
-index 000000000..e3499d925
+index 000000000..4d05de2b0
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/empty-answer-box.md
-@@ -0,0 +1,23 @@
+@@ -0,0 +1,26 @@
 +# The answer box is empty where the line above gives the example (lane: polish fixes, question screen)
 +
 +Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
@@ -38,19 +42,74 @@ index 000000000..e3499d925
 +
 +**What changes:** where the line above gives an example, the box is empty.
 +
-+**What does not:** the example itself; a box with no example above it ("Type your answer"); an author's own words in a box, which are in about 1,300 lesson and bank fields; marking; the name a screen reader gives the box. The graph questions' own boxes and "(x, y)" in Ordered Pair and Systems are other files and are not in this patch.
++**What does not:** the example itself; a box with no example above it ("Type your answer"); an author's own words in a box, which are in about 1,300 lesson and bank fields; marking; the name a screen reader gives the box. The boxes under a graph question (domain, range and the rest) are emptied too, in `InteractiveGraphWorkspace.jsx`.
 +
 +**A screen reader still hears the example.** The line above is tied to each box it empties. A plain text box used to offer the example on focus and now points at the line (`aria-describedby`). A math box is given the line's words as well, because an id cannot reach the element focus lands on inside it: while it is empty it says the line, and once it holds something it says that, as before. Once an answer is marked, the mark is said first. A box with no example above it, or with an author's own words, is described as before.
 +
-+**The nine expectations that moved, and why.** Eight held the example inside the box; each has its reason beside it.
++**The expectations that moved, and why.** Eight held the example inside the box. Two more hold what a math box says of itself. Each has its reason beside it.
 +
 +- `answerPlaceholderFits.test.mjs`, three: the format's example, the length of every example, and the box whose input kind implies a format. They now read the example from the line above and hold the box empty.
 +- `inequalityExample.test.mjs`, one: the inequality box with and without x and y. The example is the same; the box is empty.
 +- `algebra1Module3InequalityLessons.test.mjs`, one test that runs on four lessons: it read the box alone. It now reads the author's words in the box, or else the line above, which is what the student is shown.
++- `graphWorkspacePresentation.test.mjs`, one: the box under a graph question held the example. It is now empty and described by the line.
 +- `mathFieldDescription.test.mjs`, one: how a math box's description is put together. An empty box now says the line above it. A filled box still says only what it holds, and a closed question's box nothing.
 +- `tests/browser/studentAccessibleNames.mjs`: an empty math box describes nothing but that line. What a filled box says did not move.
 +
++**The accessibility scene `math-box-placeholder` opens another question, and the integrator should see it, because it owns that certification.** The scene checks that the sample in an empty math box can be read. It opened a slope box, which this patch empties. **Math boxes a student can meet still show a sample when empty, because no line above says it:** "(x, y)" on an ordered pair, a system and a pair of intercepts, "(x, y) or DNE" for a point typed under a graph, "type expression for y" on an equation to solve, "Type your answer" where there is no example above, and an author's own words. The scene now opens the ordered pair, with its real "(x, y)". What it waits for and checks is the same. The test that names the question, in `accessibilityCertificationContract.test.mjs`, moved with it.
++
 +Held by `answerExampleHeard.test.mjs` and `emptyAnswerBox` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`, at 1366 by 768 and at an inner height of 633.
+diff --git a/src/InteractiveGraphWorkspace.jsx b/src/InteractiveGraphWorkspace.jsx
+index 4c49f10e2..34f3d0772 100644
+--- a/src/InteractiveGraphWorkspace.jsx
++++ b/src/InteractiveGraphWorkspace.jsx
+@@ -1,4 +1,4 @@
+-import { useEffect, useMemo, useRef, useState } from 'react';
++import { useEffect, useId, useMemo, useRef, useState } from 'react';
+ import { selfCheckCostSentence } from './platform/supports/hints/hintCopy.js';
+ import { zoomedWindow } from './graphWorkspaceViewport.js';
+ import { clientPointToViewBox, viewBoxRenderScale } from './utils/responsiveCoordinates.js';
+@@ -271,7 +271,8 @@ const analysisAnswerFormatFor = (part) => {
+  * example, the only informative part, was clipped away.
+  *
+  * The sentence and the example now live above the field, where they wrap, and
+- * the placeholder keeps only the short form. The wording itself comes from
++ * the field is empty: the example inside it read as an answer already typed.
++ * The wording itself comes from
+  * answerFormatHints, the same source the multi-answer fields use, so the two
+  * surfaces cannot drift into describing the same format differently.
+  */
+@@ -361,6 +362,7 @@ export default function InteractiveGraphWorkspace({
+   onSupportEvidence = null,
+ }) {
+   const mobileInteraction = useMobileInteractionMode();
++  const exampleBase = useId();
+   const svgRef = useRef(null);
+   const drawingRef = useRef([]);
+   // The browser follows a drag with a click on the same plane. When the drag
+@@ -1648,10 +1650,13 @@ export default function InteractiveGraphWorkspace({
+                 const offersAllRealNumbers = ['domain', 'range'].includes(part.kind)
+                   && String(part.notation || '').toLowerCase() === 'inequality';
+                 const answerShape = analysisAnswerShape(part);
++                // The line above the box says the example, so the box is empty and the
++                // line is its description, as in MultiAnswerGrader.
++                const exampleId = answerShape.hint && answerShape.example ? `${exampleBase}-${part.id}-example` : '';
+                 return <div key={part.id} className={`mathmaster-analysis-part mathmaster-analysis-part-${part.kind}`} style={{ marginTop: '9px', padding: '10px', borderRadius: '9px', border: `2px solid ${grade ? (grade.isCorrect ? '#188038' : '#d93025') : activeAnalysisPartId === part.id ? '#1a73e8' : 'var(--mm-tint-border)'}`, background: grade && !grade.isCorrect ? 'var(--mm-error-subtle)' : 'var(--mm-surface)' }}>
+                   <button type="button" onClick={() => setActiveAnalysisPartId(part.id)} style={{ width: '100%', border: 'none', background: 'transparent', textAlign: 'left', fontWeight: 'bold', color: 'var(--mm-text-strong)' }}><MathText>{part.label}</MathText></button>
+                   {answerShape.hint && !['point', 'inversePoint'].includes(part.kind) && (
+-                    <p style={{ margin: '5px 0 0', fontSize: 'calc(11.5 * var(--mm-px))', lineHeight: 1.4, color: 'var(--mm-text-muted)' }}>
++                    <p id={exampleId || undefined} style={{ margin: '5px 0 0', fontSize: 'calc(11.5 * var(--mm-px))', lineHeight: 1.4, color: 'var(--mm-text-muted)' }}>
+                       {answerShape.hint}
+                       {answerShape.example ? <> For example <strong style={{ color: 'var(--mm-text)' }}>{answerShape.example}</strong>.</> : null}
+                     </p>
+@@ -1688,7 +1693,7 @@ export default function InteractiveGraphWorkspace({
+                     {/* Named by its part, as the point cards are. Without a name of
+                         its own the field was called by its placeholder — the
+                         format example "[2, ∞)" — or, with none, "Math answer". */}
+-                    <MathInput value={analysis.answers[part.id] || ''} onChange={(value) => analysisHistory.setValue((current) => ({ ...current, answers: { ...current.answers, [part.id]: value } }))} toolProfile={analysisKeypadProfile(part)} answerFormat={analysisAnswerFormatFor(part)} showToolsInitially compact={analysisKeypadProfile(part) === 'interval'} fieldOwnRow={analysisKeypadProfile(part) === 'interval'} ariaLabel={toPlainMath(part.label)} placeholder={answerShape.example} inputStatus={grade ? (grade.isCorrect ? 'correct' : 'incorrect') : 'neutral'} />
++                    <MathInput value={analysis.answers[part.id] || ''} onChange={(value) => analysisHistory.setValue((current) => ({ ...current, answers: { ...current.answers, [part.id]: value } }))} toolProfile={analysisKeypadProfile(part)} answerFormat={analysisAnswerFormatFor(part)} showToolsInitially compact={analysisKeypadProfile(part) === 'interval'} fieldOwnRow={analysisKeypadProfile(part) === 'interval'} ariaLabel={toPlainMath(part.label)} placeholder={exampleId ? '' : answerShape.example} ariaDescribedBy={exampleId} describedAs={exampleId ? `${answerShape.hint} For example ${answerShape.example}.` : ''} inputStatus={grade ? (grade.isCorrect ? 'correct' : 'incorrect') : 'neutral'} />
+                   </div>}
+                 </div>;
+               })}
 diff --git a/src/MathInput.jsx b/src/MathInput.jsx
 index 04e3d2386..b5c9a79f3 100644
 --- a/src/MathInput.jsx
@@ -185,6 +244,28 @@ index e566a2cbd..798796091 100644
   *   - a closed question's box has none either: nothing in it can change, and
   *     where it can be reached its NAME carries the answer (AX01), so it is
   *     never said twice;
+diff --git a/tests/browser/accessibilityCertification.mjs b/tests/browser/accessibilityCertification.mjs
+index d8a60831a..cd3fece26 100644
+--- a/tests/browser/accessibilityCertification.mjs
++++ b/tests/browser/accessibilityCertification.mjs
+@@ -168,10 +168,14 @@ const uxQuestion = (questionId, ready) => async (page, origins, { first }) => {
+ // paints that hint #bdbdbd, which axe measured at 1.66:1 (pass 3, A11Y-7) while
+ // no scene rendered one, so nothing could fail (AX17). The scene waits for the
+ // placeholder itself: a box that stopped drawing it cannot pass by being absent.
+-const openMathBoxPlaceholder = async (page, origins, state) => {
+-  await uxQuestion('ux-simple', '.mathmaster-question-engine')(page, origins, state);
++// It is the ordered-pair question's "(x, y)". It was a slope box's "-4", which is
++// empty now that the line above such a box gives the example (polish walk, row 13).
++const openMathBoxPlaceholder = async (page, origins) => {
++  await page.goto(`${origins.audit}/tests/browser/studentUxPlatform.html?legacy=1&q=legacy-orderedPair&run=placeholder-${Date.now()}`, { timeout: 180_000 });
++  await page.waitForFunction(() => window.__ux && document.querySelector('[data-question-id="legacy-orderedPair"]'), null, { timeout: 180_000 });
++  await page.waitForTimeout(2500);
+   await page.waitForFunction(
+-    () => document.querySelector('[data-question-id="ux-simple"] math-field')?.shadowRoot?.querySelector('[part="placeholder"]'),
++    () => document.querySelector('[data-question-id="legacy-orderedPair"] math-field')?.shadowRoot?.querySelector('[part="placeholder"]'),
+     null,
+     { timeout: 30_000 },
+   );
 diff --git a/tests/browser/studentAccessibleNames.mjs b/tests/browser/studentAccessibleNames.mjs
 index c8730a3b0..bccee113f 100644
 --- a/tests/browser/studentAccessibleNames.mjs
@@ -241,7 +322,7 @@ index c8730a3b0..bccee113f 100644
  
  const runMathBoxes = async (page, viewport) => {
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index 1996c4fa9..25b154afe 100644
+index 1996c4fa9..d9bd39734 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 @@ -116,6 +116,26 @@ const tapReaches = (page, selector) => page.evaluate((target) => {
@@ -271,7 +352,7 @@ index 1996c4fa9..25b154afe 100644
  const clearLesson = ({ lesson, student }) => {
    const grades = window.__mmHarnessStore.get(`grades/${student}`) || {};
    window.__mmHarnessStore.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
-@@ -516,6 +536,60 @@ if (wanted('dolTimer')) {
+@@ -516,6 +536,69 @@ if (wanted('dolTimer')) {
    }
  }
  
@@ -327,11 +408,35 @@ index 1996c4fa9..25b154afe 100644
 +  const text = await heard();
 +  check(typed.above && typed.words === '' && text.description.endsWith('For example (2, -5).'), 'a plain text box is empty too, and is heard with the example above it', JSON.stringify({ typed, text }));
 +  await context.close();
++  // The boxes under a graph question have a line of their own above them, and are empty and heard the same way.
++  const graph = await openOnly({ type: 'graphAnalysis', prompt: 'Give the domain and the range of the graph.', functionSpec: { type: 'quadratic', a: 1, h: 2, k: -3 }, analysisRequests: [{ id: 'd', kind: 'domain' }, { id: 'r', kind: 'range' }] });
++  const under = await graph.page.evaluate(() => [...document.querySelectorAll('.mathmaster-analysis-part math-field')].map((box) => ({
++    words: String(box.placeholder || '').replace(/^\\text\{|\}$/g, ''),
++    line: document.getElementById(box.getAttribute('aria-describedby') || '')?.innerText.trim() || '',
++    heard: box.shadowRoot.querySelector('[part="keyboard-sink"]')?.getAttribute('aria-description') || '',
++  })));
++  check(under.length === 2 && under.every(({ words, line, heard }) => words === '' && /For example /.test(line) && heard === line), 'under a graph the boxes are empty, and heard with the example above them', JSON.stringify(under));
++  await graph.context.close();
 +}
 +
  /* --------------------------------------------------------- lobbyInvite */
  if (wanted('lobbyInvite')) {
    // What the teacher's "Open lobby" writes for this student (as the
+diff --git a/tests/platform/accessibilityCertificationContract.test.mjs b/tests/platform/accessibilityCertificationContract.test.mjs
+index d2b410346..7f7960895 100644
+--- a/tests/platform/accessibilityCertificationContract.test.mjs
++++ b/tests/platform/accessibilityCertificationContract.test.mjs
+@@ -73,7 +73,9 @@ test('an empty math box with its placeholder showing is among the audited scenes
+   assert.ok(tools.scenes.some((scene) => scene.id === 'math-box-placeholder'), 'the assignment tools audit an empty math box');
+   const source = executableSource(readFileSync(new URL('../browser/accessibilityCertification.mjs', import.meta.url), 'utf8'));
+   const scene = region(source, 'const openMathBoxPlaceholder', '\n};', 'the placeholder scene');
+-  assert.match(scene, /uxQuestion\('ux-simple'/, 'a question whose answer box is empty');
++  // Moved from 'ux-simple': the line above that box gives its example and the box is empty (polish walk, row 13). The
++  // ordered-pair question draws its own sample, "(x, y)", in the box every student who meets one sees.
++  assert.match(scene, /q=legacy-orderedPair/, 'a question whose empty answer box draws a sample');
+   assert.match(scene, /\[part="placeholder"\]/, 'and waits until the placeholder is drawn, so it audits what it names');
+ });
+ 
 diff --git a/tests/platform/algebra1Module3InequalityLessons.test.mjs b/tests/platform/algebra1Module3InequalityLessons.test.mjs
 index c2afb15f1..989aa2b32 100644
 --- a/tests/platform/algebra1Module3InequalityLessons.test.mjs
@@ -485,6 +590,21 @@ index c57880ce8..80b896a7e 100644
    assert.equal(describeBoxPlaceholder({ id: 'solution' }, { inferredFormat: 'inequality' }).example, 'a ≤ x ≤ b');
    // What a field declares outranks what its input kind implies.
    assert.equal(describeBoxPlaceholder({ answerFormat: 'number' }, { inferredFormat: 'set' }).example, '-4');
+diff --git a/tests/platform/graphWorkspacePresentation.test.mjs b/tests/platform/graphWorkspacePresentation.test.mjs
+index f7cb9e68d..de074b121 100644
+--- a/tests/platform/graphWorkspacePresentation.test.mjs
++++ b/tests/platform/graphWorkspacePresentation.test.mjs
+@@ -21,7 +21,9 @@ test('the example is no longer the part that gets cut off', () => {
+   // survived and the example, the only informative part, was clipped.
+   const source = codeOf('src/InteractiveGraphWorkspace.jsx');
+   assert.doesNotMatch(source, /for example x ≥ 2|for example \[2, ∞\)|analysisPlaceholderFor/);
+-  assert.match(source, /placeholder=\{answerShape\.example\}/);
++  // Moved from the example itself: the line above the box says it, and inside the box it read as an answer already
++  // typed (polish walk, row 13). The box is empty, and that line is its description.
++  assert.match(source, /placeholder=\{exampleId \? '' : answerShape\.example\} ariaDescribedBy=\{exampleId\}/);
+   // The words move above the field, where they can wrap.
+   assert.match(source, /answerShape\.hint &&/);
+   assert.match(source, /For example <strong/);
 diff --git a/tests/platform/inequalityExample.test.mjs b/tests/platform/inequalityExample.test.mjs
 index 10012883e..25c4817c6 100644
 --- a/tests/platform/inequalityExample.test.mjs
@@ -522,24 +642,40 @@ index 24b0a6b5d..5e73a48d0 100644
 2.43.0
 
 
-From 9156f79bd9ff0eff725ad65a2658f1c72e0b5403 Mon Sep 17 00:00:00 2001
+From 6dbf94d5dcb942a65f0178557e1a2ecf6b51869d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 01:32:53 +0000
-Subject: [PATCH 2/4] Ledger: The answer box is empty where the line above
+Date: Wed, 23 Dec 2026 03:56:49 +0000
+Subject: [PATCH 2/2] Ledger: The answer box is empty where the line above
  gives the example, box a
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
+ .../switch-ledger/src/InteractiveGraphWorkspace.jsx.json  | 8 ++++++++
  docs/plans/switch-ledger/src/MathInput.jsx.json           | 4 ++++
  docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json   | 8 ++++++++
  .../src/platform/interaction/answerFormatHints.js.json    | 5 +++++
  .../src/platform/math/mathFieldDescription.js.json        | 3 +++
- 4 files changed, 20 insertions(+)
+ 5 files changed, 28 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/InteractiveGraphWorkspace.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/MathInput.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/interaction/answerFormatHints.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/math/mathFieldDescription.js.json
 
+diff --git a/docs/plans/switch-ledger/src/InteractiveGraphWorkspace.jsx.json b/docs/plans/switch-ledger/src/InteractiveGraphWorkspace.jsx.json
+new file mode 100644
+index 000000000..f81a07a09
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/InteractiveGraphWorkspace.jsx.json
+@@ -0,0 +1,8 @@
++[
++{"key":"0eba3b106337d6cf","at":"+274,2","box":"a","what":"The example is said once, above the box, and heard when focus lands in the box; the box is empty (waits for the owner's yes: reverses an earlier choice) (notes/empty-answer-box.md)"},
++{"key":"27d11bf0ccea7756","at":"+1696","box":"a","what":"The example is said once, above the box, and heard when focus lands in the box; the box is empty (waits for the owner's yes: reverses an earlier choice) (notes/empty-answer-box.md)"},
++{"key":"70928755f6eb62cd","at":"+1659","box":"a","what":"The example is said once, above the box, and heard when focus lands in the box; the box is empty (waits for the owner's yes: reverses an earlier choice) (notes/empty-answer-box.md)"},
++{"key":"9e4e3da1de00810c","at":"+1653,3","box":"a","what":"The example is said once, above the box, and heard when focus lands in the box; the box is empty (waits for the owner's yes: reverses an earlier choice) (notes/empty-answer-box.md)"},
++{"key":"b1eda8e4b7d1e8a1","at":"+1","box":"a","what":"The example is said once, above the box, and heard when focus lands in the box; the box is empty (waits for the owner's yes: reverses an earlier choice) (notes/empty-answer-box.md)"},
++{"key":"e5adc9496091a6d2","at":"+365","box":"a","what":"The example is said once, above the box, and heard when focus lands in the box; the box is empty (waits for the owner's yes: reverses an earlier choice) (notes/empty-answer-box.md)"}
++]
 diff --git a/docs/plans/switch-ledger/src/MathInput.jsx.json b/docs/plans/switch-ledger/src/MathInput.jsx.json
 new file mode 100644
 index 000000000..44b8e0779
@@ -584,75 +720,6 @@ index 000000000..8c5669ba6
 +[
 +{"key":"94e157e741825ff6","at":"+15,2","box":"a","what":"The example is said once, above the box, and heard when focus lands in the box; the box is empty (waits for the owner's yes: reverses an earlier choice) (notes/empty-answer-box.md)"}
 +]
--- 
-2.43.0
-
-
-From 0c435eed21cf28eb46f1971002d175212bbab386 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 01:34:35 +0000
-Subject: [PATCH 3/4] Note: which expectations moved with the empty answer box
-
-Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
----
- docs/plans/switch-ledger/notes/empty-answer-box.md | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
-
-diff --git a/docs/plans/switch-ledger/notes/empty-answer-box.md b/docs/plans/switch-ledger/notes/empty-answer-box.md
-index e3499d925..2254db1b8 100644
---- a/docs/plans/switch-ledger/notes/empty-answer-box.md
-+++ b/docs/plans/switch-ledger/notes/empty-answer-box.md
-@@ -12,7 +12,7 @@ Box **a**, a visible change with no switch. It waits for the owner's own yes to
- 
- **A screen reader still hears the example.** The line above is tied to each box it empties. A plain text box used to offer the example on focus and now points at the line (`aria-describedby`). A math box is given the line's words as well, because an id cannot reach the element focus lands on inside it: while it is empty it says the line, and once it holds something it says that, as before. Once an answer is marked, the mark is said first. A box with no example above it, or with an author's own words, is described as before.
- 
--**The nine expectations that moved, and why.** Eight held the example inside the box; each has its reason beside it.
-+**The expectations that moved, and why.** Eight held the example inside the box. Two more hold what a math box says of itself. Each has its reason beside it.
- 
- - `answerPlaceholderFits.test.mjs`, three: the format's example, the length of every example, and the box whose input kind implies a format. They now read the example from the line above and hold the box empty.
- - `inequalityExample.test.mjs`, one: the inequality box with and without x and y. The example is the same; the box is empty.
--- 
-2.43.0
-
-
-From 67516c123da1773e27a979e32c4bdb9126ade557 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 02:43:14 +0000
-Subject: [PATCH 4/4] The scene that audits a math box's sample keeps one to
- audit
-
-Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
----
- docs/plans/switch-ledger/notes/empty-answer-box.md | 2 ++
- tests/browser/studentUxPlatformMain.jsx            | 4 +++-
- 2 files changed, 5 insertions(+), 1 deletion(-)
-
-diff --git a/docs/plans/switch-ledger/notes/empty-answer-box.md b/docs/plans/switch-ledger/notes/empty-answer-box.md
-index 2254db1b8..f355c0f97 100644
---- a/docs/plans/switch-ledger/notes/empty-answer-box.md
-+++ b/docs/plans/switch-ledger/notes/empty-answer-box.md
-@@ -20,4 +20,6 @@ Box **a**, a visible change with no switch. It waits for the owner's own yes to
- - `mathFieldDescription.test.mjs`, one: how a math box's description is put together. An empty box now says the line above it. A filled box still says only what it holds, and a closed question's box nothing.
- - `tests/browser/studentAccessibleNames.mjs`: an empty math box describes nothing but that line. What a filled box says did not move.
- 
-+**One test page changed.** The accessibility scene that audits the sample in an empty math box (`math-box-placeholder`) used a box this patch empties. That question now has words of the author's own, so there is still a sample to audit.
-+
- Held by `answerExampleHeard.test.mjs` and `emptyAnswerBox` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`, at 1366 by 768 and at an inner height of 633.
-diff --git a/tests/browser/studentUxPlatformMain.jsx b/tests/browser/studentUxPlatformMain.jsx
-index 4471960f9..ca2fb257e 100644
---- a/tests/browser/studentUxPlatformMain.jsx
-+++ b/tests/browser/studentUxPlatformMain.jsx
-@@ -166,7 +166,9 @@ const UX_PASS = {
-           ...teks('A.3A'),
-           prompt: 'What is the slope of the line through (1, 2) and (4, 8)?',
-           studentActions: ['multipleResponses'],
--          responses: [{ id: 'm', label: 'Slope', answer: '2' }],
-+          // Words of the author's own, which stay in an empty box: the scene math-box-placeholder
-+          // (accessibilityCertification.mjs) audits a sample, and a box whose example is said above it has none.
-+          responses: [{ id: 'm', label: 'Slope', answer: '2', placeholder: 'rise over run' }],
-         },
-       ],
-     },
 -- 
 2.43.0
 

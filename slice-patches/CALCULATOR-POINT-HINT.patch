@@ -1,0 +1,136 @@
+From 8cc75ec097774122f2b03b32a4865b0638d82b6a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 03:57:14 +0000
+Subject: [PATCH 1/2] The calculator says "Tap a point", not "a gray point"
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/calculator-point-hint.md            | 11 +++++++++
+ .../assessment/graphingCalculatorPoints.js    |  2 +-
+ .../assignmentChromeJourneys.mjs              | 24 +++++++++++++++++++
+ .../graphingCalculatorPoints.test.mjs         |  3 ++-
+ .../graphingCalculatorSolutionHints.test.mjs  |  3 ++-
+ 5 files changed, 40 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/calculator-point-hint.md
+
+diff --git a/docs/plans/switch-ledger/notes/calculator-point-hint.md b/docs/plans/switch-ledger/notes/calculator-point-hint.md
+new file mode 100644
+index 000000000..f90488e30
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/calculator-point-hint.md
+@@ -0,0 +1,11 @@
++# The calculator says "Tap a point", not "a gray point" (lane: polish fixes, question screen; polish walk row 326)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** the graphing calculator says "Tap a gray point on line 1". A STAAR colour choice, such as Yellow on Blue, draws the points in that colour.
++
++**What changes:** "Tap a point on line 1 to see its coordinates."
++
++**The two expectations that moved,** each with its reason beside it: `graphingCalculatorPoints.test.mjs` and `graphingCalculatorSolutionHints.test.mjs` held the old words.
++
++Held by `calculatorPointHint` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
+diff --git a/src/platform/assessment/graphingCalculatorPoints.js b/src/platform/assessment/graphingCalculatorPoints.js
+index 1e82023e1..5c33bdcfb 100644
+--- a/src/platform/assessment/graphingCalculatorPoints.js
++++ b/src/platform/assessment/graphingCalculatorPoints.js
+@@ -207,7 +207,7 @@ export const pointHint = (entries, selected, points, { solutions = false } = {})
+     if (relation === 'never-meet') return `The two sides of line ${line} never meet, wherever you look: the equation has no solution.`;
+     if (relation === 'same') return `The two sides of line ${line} are the same line: every x is a solution (infinitely many solutions).`;
+   }
+-  if (Array.isArray(points) && points.length) return `Tap a gray point on line ${line} to see its coordinates.`;
++  if (Array.isArray(points) && points.length) return `Tap a point on line ${line} to see its coordinates.`;
+   if (solutions !== true && entry.kind === ENTRY_KINDS.EQUATION) return `Both sides of line ${line} are graphed. Make each side its own line to see its intercepts.`;
+   return solutions === true
+     ? `Line ${line} has no intercepts, turns or crossings on screen. Move or zoom to look somewhere else.`
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index 1996c4fa9..39259d869 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -516,6 +516,30 @@ if (wanted('dolTimer')) {
+   }
+ }
+ 
++/* ----------------------------------------------- calculatorPointHint */
++// calculatorPointHint: the calculator asks for a point by name and not by a colour, which a STAAR colour choice changes.
++if (wanted('calculatorPointHint')) {
++  const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 } });
++  const page = await context.newPage();
++  await page.goto(`${ORIGIN}/assignments/a-today/practice/1?as=student&studentId=910003&questions=staar&p3StartMin=40`);
++  await page.locator('.mathmaster-question-stage').first().waitFor({ timeout: 60_000 });
++  await page.waitForTimeout(1200);
++  await page.getByRole('button', { name: /System Settings/ }).click();
++  await page.locator('input[name=staar-color-scheme][value=yellowOnBlue]').check({ force: true });
++  await page.keyboard.press('Escape');
++  await page.getByRole('button', { name: /^Calculator/ }).first().click();
++  await page.getByRole('button', { name: /Graphing/ }).first().click();
++  await page.waitForTimeout(2000);
++  await page.keyboard.type('x^2', { delay: 60 });
++  await page.keyboard.press('ArrowRight');
++  await page.keyboard.type('-4', { delay: 60 });
++  await page.locator('[data-graphing-point]').first().waitFor({ timeout: 15_000 });
++  const hint = await page.locator('[data-graphing-point-hint]').innerText();
++  check(hint === 'Tap a point on line 1 to see its coordinates.', 'with yellow points it says "Tap a point"', hint);
++  if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/326.png` });
++  await context.close();
++}
++
+ /* --------------------------------------------------------- lobbyInvite */
+ if (wanted('lobbyInvite')) {
+   // What the teacher's "Open lobby" writes for this student (as the
+diff --git a/tests/platform/graphingCalculatorPoints.test.mjs b/tests/platform/graphingCalculatorPoints.test.mjs
+index f9d6f9330..221e0e443 100644
+--- a/tests/platform/graphingCalculatorPoints.test.mjs
++++ b/tests/platform/graphingCalculatorPoints.test.mjs
+@@ -267,7 +267,8 @@ test('an equation with no solution, or every x a solution, says so instead of "m
+   const hintFor = (text) => pointHint(parseGraphEntries([text]), 0, pointsFor([text]), PRACTICE);
+   assert.equal(hintFor('2x + 1 = 2x + 3'), 'The two sides of line 1 never meet, wherever you look: the equation has no solution.');
+   assert.equal(hintFor('2(x + 1) = 2x + 2'), 'The two sides of line 1 are the same line: every x is a solution (infinitely many solutions).');
+-  assert.equal(hintFor('2x + 3 = 7'), 'Tap a gray point on line 1 to see its coordinates.');
++  // It said "a gray point": a STAAR colour choice draws them in another colour (polish walk, row 326).
++  assert.equal(hintFor('2x + 3 = 7'), 'Tap a point on line 1 to see its coordinates.');
+   // The line's own caption agrees (with keyPoints and solutions on): it never says "they cross at the solution" when they do not.
+   const on = { keyPoints: true, solutions: true };
+   assert.equal(equationCaption(parseGraphEntry('2x + 1 = 2x + 3'), 'blue solid line', on), 'Both sides graphed as the blue solid line. They never meet: no solution.');
+diff --git a/tests/platform/graphingCalculatorSolutionHints.test.mjs b/tests/platform/graphingCalculatorSolutionHints.test.mjs
+index beb5b23d0..d805f6332 100644
+--- a/tests/platform/graphingCalculatorSolutionHints.test.mjs
++++ b/tests/platform/graphingCalculatorSolutionHints.test.mjs
+@@ -131,7 +131,8 @@ test('assessment work keeps graph, table and one line\'s intercepts where key po
+   const points = pointsOfInterest(parseGraphEntries(SYSTEM), 0, VIEW, { solutions: flags.keyPoints && flags.solutionHints });
+   assert.deepEqual(points.map(({ x, y, kinds }) => [x, y, kinds.join(' ')]), [[-1.5, 0, 'x-intercept'], [0, 3, 'y-intercept']]);
+   assert.deepEqual(tableOfValues(parseGraphEntry('y = 2x + 3'), { start: 0, step: 1, rows: 3 }).map(({ x, y }) => [x, y]), [[0, 3], [1, 5], [2, 7]], 'the table still reads the line');
+-  assert.match(pointHint(parseGraphEntries(SYSTEM), 0, points, { solutions: false }), /^Tap a gray point on line 1/);
++  // It said "a gray point": a STAAR colour choice draws them in another colour (polish walk, row 326).
++  assert.match(pointHint(parseGraphEntries(SYSTEM), 0, points, { solutions: false }), /^Tap a point on line 1/);
+   assert.equal(pointHint(parseGraphEntries([NO_SOLUTION]), 0, [], { solutions: false }), 'Both sides of line 1 are graphed. Make each side its own line to see its intercepts.', 'an equation: no hint at its solution count');
+ });
+ 
+-- 
+2.43.0
+
+
+From 640f72af3c655907ffd5ee80427755689ea487bb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 03:57:15 +0000
+Subject: [PATCH 2/2] Ledger: The calculator says "Tap a point", not "a gray
+ point", box a
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../src/platform/assessment/graphingCalculatorPoints.js.json   | 3 +++
+ 1 file changed, 3 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/platform/assessment/graphingCalculatorPoints.js.json
+
+diff --git a/docs/plans/switch-ledger/src/platform/assessment/graphingCalculatorPoints.js.json b/docs/plans/switch-ledger/src/platform/assessment/graphingCalculatorPoints.js.json
+new file mode 100644
+index 000000000..396c0ae63
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/assessment/graphingCalculatorPoints.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"1a96e3288727f704","at":"+210","box":"a","what":"The calculator says \"Tap a point\", not \"a gray point\" (waits for the owner's yes) (notes/calculator-point-hint.md)"}
++]
+-- 
+2.43.0
+

@@ -1,0 +1,144 @@
+From 7315109f07d9a93dce49937a584da544a60435c5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 03:57:07 +0000
+Subject: [PATCH 1/2] A STAAR question's task card is pinned right under the
+ question's header
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/staar-task-card-pinned.md           | 15 +++++++
+ src/components/staar/StaarShell.css           | 11 ++++-
+ .../assignmentChromeJourneys.mjs              | 40 +++++++++++++++++++
+ 3 files changed, 65 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/staar-task-card-pinned.md
+
+diff --git a/docs/plans/switch-ledger/notes/staar-task-card-pinned.md b/docs/plans/switch-ledger/notes/staar-task-card-pinned.md
+new file mode 100644
+index 000000000..492c98dd0
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/staar-task-card-pinned.md
+@@ -0,0 +1,15 @@
++# A STAAR question's task card is pinned right under the question's header (lane: polish fixes, question screen; polish walk row 285)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** in STAAR view the task card stayed 45 pixels below the question's header as a student scrolled, and the work slid past in the gap.
++
++**Why:** the card left room for the bars of the ordinary screen, 99 pixels. In STAAR view only the question's own header is above it, 54 pixels.
++
++**What changes:** the card is right under that header. Anything else that is pinned under the card in STAAR view moves up with it. The header is now drawn over the card, because its menu opens across it.
++
++**With another lane's patch:** the lines that lift the header are the same, word for word, as in the polish fixes lane's `STAAR-QUESTION-MENU`, so the two merge.
++
++**What does not:** the ordinary screen, and the test's own bars.
++
++Held by `staarTaskPinned` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
+diff --git a/src/components/staar/StaarShell.css b/src/components/staar/StaarShell.css
+index 15beac01e..5f92c138c 100644
+--- a/src/components/staar/StaarShell.css
++++ b/src/components/staar/StaarShell.css
+@@ -295,6 +295,13 @@ body.mm-staar-active [data-teacher-question-review] { z-index: 21600 !important;
+   background: var(--staar-bg);
+   -webkit-overflow-scrolling: touch;
+ }
++/* The question's pinned things (the task card, a comparison that follows the
++   scroll) sit right under the question's header, which is 54px tall at every
++   text size and is pinned at the top of this scroller. They left the 99px that
++   the ordinary screen's bars take, and the work scrolled past in the gap. */
++@media (min-width: 769px) {
++  .staar-question { --mm-sticky-task-top: 54px; }
++}
+ .staar-column {
+   box-sizing: border-box;
+   width: 100%;
+@@ -307,7 +314,9 @@ body.mm-staar-active [data-teacher-question-review] { z-index: 21600 !important;
+ .staar-qheader {
+   position: sticky;
+   top: 0;
+-  z-index: 5;
++  /* Over the question's pinned task card (72) and work bar (70): the header's
++     menu opens across them. */
++  z-index: 80;
+   display: flex;
+   align-items: flex-end;
+   gap: 8px;
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index 1996c4fa9..8ff5a0f1c 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -516,6 +516,46 @@ if (wanted('dolTimer')) {
+   }
+ }
+ 
++/* --------------------------------------------------- staarTaskPinned */
++// staarTaskPinned: in a STAAR section the task card is pinned right under the question's header, at both heights of a
++// Chromebook, with no gap for the work to show through; and the header, its number and its menu are never under the card.
++if (wanted('staarTaskPinned')) {
++  for (const height of [768, 633]) {
++    const context = await newSchoolContext(browser, { viewport: { width: 1366, height } });
++    const page = await context.newPage();
++    await page.goto(`${ORIGIN}/assignments/a-today/practice/1?as=student&studentId=910003&questions=staar&p3StartMin=40`);
++    await page.locator('.staar-scroll .mathmaster-desktop-question-anchor').waitFor({ timeout: 60_000 });
++    await page.waitForTimeout(800);
++    // A long question: the shortest of these fits a window whole and never scrolls.
++    await page.evaluate(() => {
++      const long = document.createElement('div');
++      long.style.height = '1200px';
++      document.querySelector('.staar-scroll .mathmaster-desktop-question-anchor').parentElement.append(long);
++    });
++    for (const scrolled of [0, 400]) {
++      const seen = await page.evaluate(async (top) => {
++        const scroller = document.querySelector('.staar-scroll');
++        scroller.scrollTop = top;
++        await new Promise((resolve) => { setTimeout(resolve, 400); });
++        const header = scroller.querySelector('.staar-qheader').getBoundingClientRect();
++        const card = scroller.querySelector('.mathmaster-desktop-question-anchor').getBoundingClientRect();
++        const number = scroller.querySelector('.staar-badge');
++        const box = number.getBoundingClientRect();
++        return { gap: Math.round(card.top - header.bottom), number: number.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)) };
++      }, scrolled);
++      check(seen.number && seen.gap >= 0 && (scrolled === 0 || seen.gap <= 4), `1366×${height}, scrolled ${scrolled}: the task card is right under the question's header`, JSON.stringify(seen));
++      await page.locator('.staar-qmenu-button').click();
++      const covered = await page.locator('.staar-qmenu-list button').evaluateAll((all) => all.filter((element) => {
++        const box = element.getBoundingClientRect();
++        return !element.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2));
++      }).map((element) => element.innerText));
++      check(covered.length === 0, `1366×${height}, scrolled ${scrolled}: every line of the question's menu can be pressed`, JSON.stringify(covered));
++      if (process.env.SCREENSHOTS && scrolled) { await page.keyboard.press('Escape'); await page.screenshot({ path: `${process.env.SCREENSHOTS}/285-${height}.png` }); } else await page.keyboard.press('Escape');
++    }
++    await context.close();
++  }
++}
++
+ /* --------------------------------------------------------- lobbyInvite */
+ if (wanted('lobbyInvite')) {
+   // What the teacher's "Open lobby" writes for this student (as the
+-- 
+2.43.0
+
+
+From 0f17fbead86ee4f6d19420c9ad19d9b6531c097a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 03:57:08 +0000
+Subject: [PATCH 2/2] Ledger: A STAAR question's task card is pinned right
+ under the question's header, box a
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../switch-ledger/src/components/staar/StaarShell.css.json    | 4 ++++
+ 1 file changed, 4 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
+
+diff --git a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
+new file mode 100644
+index 000000000..b9dfe3338
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
+@@ -0,0 +1,4 @@
++[
++{"key":"3f978f2a248a5252","at":"+317,3","box":"a","what":"A STAAR question's task card is pinned right under the question's header (waits for the owner's yes) (notes/staar-task-card-pinned.md)"},
++{"key":"8dba8c90275590b3","at":"+298,7","box":"a","what":"A STAAR question's task card is pinned right under the question's header (waits for the owner's yes) (notes/staar-task-card-pinned.md)"}
++]
+-- 
+2.43.0
+

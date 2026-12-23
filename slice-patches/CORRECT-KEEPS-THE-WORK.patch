@@ -1,0 +1,238 @@
+From 4a32de30422cdfc85da67ca123bdafd458c6b750 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 03:56:50 +0000
+Subject: [PATCH 1/2] After a correct answer the page stops at the tool's own
+ Correct
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/correct-keeps-the-work.md           | 11 ++++
+ src/platform/student/attemptResultsReveal.js  | 23 ++++++-
+ .../assignmentChromeJourneys.mjs              | 61 +++++++++++++++++++
+ .../attemptResultsInWorkArea.test.mjs         | 32 +++++++++-
+ 4 files changed, 125 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/correct-keeps-the-work.md
+
+diff --git a/docs/plans/switch-ledger/notes/correct-keeps-the-work.md b/docs/plans/switch-ledger/notes/correct-keeps-the-work.md
+new file mode 100644
+index 000000000..7461e2ba9
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/correct-keeps-the-work.md
+@@ -0,0 +1,11 @@
++# After a correct answer the page stops at the tool's own "Correct" (lane: polish fixes, question screen)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** a student who matched a graph and pressed Check was scrolled past it. The page went on to the platform's "Correct! This question is complete.", which is under the whole tool, and none of the graph was left on the screen.
++
++**What changes:** a tool that says "Correct" itself is where the page stops, so the finished work stays in view. "Correct! This question is complete.", "See why it works" and the section milestone are still there, further down. The way on is in the work bar, as before.
++
++**What does not:** a question whose tool says nothing itself; a wrong answer; the last miss, which still goes on to the worked solution; a submit that was refused, which still goes to its reason; marking; where the keyboard focus goes; what a screen reader hears.
++
++Held by `attemptResultsInWorkArea.test.mjs`, and by `correctKeepsWork` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`, at 1366 by 768, at an inner height of 633, and on a phone.
+diff --git a/src/platform/student/attemptResultsReveal.js b/src/platform/student/attemptResultsReveal.js
+index 2d9c2d0da..bf3da4c19 100644
+--- a/src/platform/student/attemptResultsReveal.js
++++ b/src/platform/student/attemptResultsReveal.js
+@@ -10,6 +10,13 @@
+  * inside the scrolling work area, and the element that carries the result is
+  * marked so it can be brought into view once per submit.
+  *
++ * A tool that shows its own verdict on a correct answer ("✓ Correct" just
++ * under its graph) is where the page stops: the platform's words are under the
++ * whole tool, and going on to them took the finished graph off the screen. A
++ * miss in such a tool never comes here: the tool brings its own result into
++ * view (ToolShell AttemptOutcome). A closed question goes on to its card, which
++ * holds the worked solution, and a submit that was refused to its reason.
++ *
+  * `nearest` does nothing when the result is already visible, and both scroll
+  * containers already keep it clear of the sticky chrome: the page's scroll
+  * padding on a desktop (App.css, from the measured action bar and task card),
+@@ -25,6 +32,20 @@ export const attemptResultTarget = (region) => {
+   return region.querySelector(`[${ATTEMPT_RESULT_FOCUS_ATTRIBUTE}]`);
+ };
+ 
++// The area for the attempt's outcome that every tool draws right after its own
++// verdict (ToolShell ResultPill). A check of one stage has none, so a stage's
++// "Correct" is never taken for the question's.
++const TOOL_OUTCOME_AREA = '.mathmaster-question-tool-workspace .mathmaster-tool-attempt-outcome';
++const NOT_THE_TOOLS_TO_SAY = '[role="alert"], .mathmaster-closed-question-card';
++
++/** The verdict a tool in this question drew for itself, where the page can stop at it; else null. */
++export const toolVerdictFor = (region, target) => {
++  if (target?.closest?.(NOT_THE_TOOLS_TO_SAY)) return null;
++  const areas = region?.parentElement?.querySelectorAll?.(TOOL_OUTCOME_AREA) || [];
++  const verdict = [...areas].at(-1)?.previousElementSibling;
++  return verdict?.getClientRects?.().length ? verdict : null;
++};
++
+ /**
+  * Scrolls the result into view. Returns whether there was a result to show.
+  * Never moves focus: focus already went where the next action is (Submit
+@@ -34,6 +55,6 @@ export const attemptResultTarget = (region) => {
+ export const revealAttemptResult = (region, { reducedMotion = false } = {}) => {
+   const target = attemptResultTarget(region);
+   if (!target || typeof target.scrollIntoView !== 'function') return false;
+-  target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' });
++  (toolVerdictFor(region, target) || target).scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' });
+   return true;
+ };
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index 1996c4fa9..c2128dfe3 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -116,6 +116,26 @@ const tapReaches = (page, selector) => page.evaluate((target) => {
+   const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+   return Boolean(hit && (hit === element || element.contains(hit)));
+ }, selector);
++// The lesson's Classwork is one question of the journey's own (merged over what a stored question carries), and nothing is answered yet.
++const askOnly = ({ lesson, student, question }) => {
++  const store = window.__mmHarnessStore;
++  const sections = store.get(`assignments/${lesson}`).sections.map((section) => (section.role === 'classwork'
++    ? { ...section, questions: [{ prompt: 'Complete the activity.', ...question, questionId: `${lesson}-only`, activityRole: 'classwork' }] }
++    : section));
++  store.update(`assignments/${lesson}`, { sections });
++  const grades = store.get(`grades/${student}`) || {};
++  store.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
++};
++// One question in Classwork, the Warm-Up over, on a Chromebook.
++const openOnly = (question) => openLesson(CHROMEBOOK, { params: { p3StartMin: '40' }, prepare: askOnly, prepareArgs: { question } });
++// A Chromebook's window, and about what Chrome's and ChromeOS's bars leave of it.
++const CHROMEBOOK_HEIGHTS = [768, 633];
++const setHeight = async (page, height) => {
++  await page.setViewportSize({ width: 1366, height });
++  await page.evaluate(() => window.scrollTo(0, 0));
++  await page.waitForTimeout(400);
++};
++
+ const clearLesson = ({ lesson, student }) => {
+   const grades = window.__mmHarnessStore.get(`grades/${student}`) || {};
+   window.__mmHarnessStore.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
+@@ -516,6 +536,47 @@ if (wanted('dolTimer')) {
+   }
+ }
+ 
++/* --------------------------------------------------- correctKeepsWork */
++// correctKeepsWork: after a correct answer in a tool that says "Correct" itself, the page stops there, so the finished
++// work stays on the screen. It used to go on to the platform's words under the whole tool, and a matched graph was gone.
++if (wanted('correctKeepsWork')) {
++  for (const [name, device, heights] of [['laptop', CHROMEBOOK, CHROMEBOOK_HEIGHTS], ['phone', PHONE, [844]]]) {
++    for (const height of heights) {
++      const { context, page } = await openLesson(device, { params: { p3StartMin: '40' }, prepare: askOnly, prepareArgs: { question: {
++        type: 'transformationsLab', prompt: 'The dashed graph is y = |x|. Set a, h and k so your graph matches the target.',
++        mode: 'match', family: 'absolute', target: { a: 1, h: 2, k: -1 }, graphBounds: { xMin: -8, xMax: 8, yMin: -8, yMax: 8 },
++      } } });
++      if (device === CHROMEBOOK) await setHeight(page, height);
++      const boxes = page.locator('.mathmaster-tool-shell input[type=number]');
++      for (const [index, value] of ['1', '2', '-1'].entries()) await boxes.nth(index).fill(value);
++      const submit = page.getByRole('button', { name: /^Submit/ });
++      await (device === CHROMEBOOK ? page.locator('.mathmaster-tool-shell').getByRole('button', { name: /^Submit/ }).first() : submit.last()).click();
++      await page.waitForTimeout(1800);
++      const seen = await page.evaluate(() => {
++        // A finished tool is inert, and a point in an inert element is answered by what is behind it.
++        document.querySelectorAll('[inert]').forEach((element) => element.removeAttribute('inert'));
++        const shown = (element) => {
++          const box = element.getBoundingClientRect();
++          // What is not under a bar: the points a person could press, down the middle of it.
++          let points = 0;
++          for (let step = 0; step < 20; step += 1) {
++            const hit = document.elementFromPoint(box.left + box.width / 2, box.top + (box.height * (step + 0.5)) / 20);
++            if (hit && (hit === element || element.contains(hit) || hit.contains(element) || hit.closest('[data-correct-watermark]'))) points += 1;
++          }
++          return points / 20;
++        };
++        const pill = [...document.querySelectorAll('.mathmaster-tool-shell .mathmaster-result-pill')].at(-1);
++        const plane = document.querySelector('.mathmaster-tool-shell svg.mathmaster-responsive-canvas');
++        return { says: pill?.innerText.trim() || '', verdict: pill ? shown(pill) : 0, graph: shown(plane) };
++      });
++      check(/Correct/.test(seen.says) && seen.verdict > 0.9, `${name} ${height}: the tool's own "Correct" is on the screen`, JSON.stringify(seen));
++      if (device === CHROMEBOOK) check(seen.graph >= (height > 700 ? 0.6 : 0.3), `${name} ${height}: and so is the graph just matched`, JSON.stringify(seen));
++      if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/correct-${name}-${height}.png` });
++      await context.close();
++    }
++  }
++}
++
+ /* --------------------------------------------------------- lobbyInvite */
+ if (wanted('lobbyInvite')) {
+   // What the teacher's "Open lobby" writes for this student (as the
+diff --git a/tests/platform/attemptResultsInWorkArea.test.mjs b/tests/platform/attemptResultsInWorkArea.test.mjs
+index cf70b3220..0408d88b2 100644
+--- a/tests/platform/attemptResultsInWorkArea.test.mjs
++++ b/tests/platform/attemptResultsInWorkArea.test.mjs
+@@ -22,7 +22,7 @@ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+ 
+ import { executableSource, region } from './helpers/sourceContract.mjs';
+-import { ATTEMPT_RESULT_FOCUS_ATTRIBUTE, attemptResultTarget, revealAttemptResult } from '../../src/platform/student/attemptResultsReveal.js';
++import { ATTEMPT_RESULT_FOCUS_ATTRIBUTE, attemptResultTarget, revealAttemptResult, toolVerdictFor } from '../../src/platform/student/attemptResultsReveal.js';
+ import { displayGradingSurface } from '../../src/platform/grading/displayGradingSurface.js';
+ import { diagnoseMiss } from '../../src/platform/supports/feedback/missDiagnosis.js';
+ import { studentMisconceptionMessage } from '../../functions/shared/misconceptionStudentMessages.mjs';
+@@ -51,6 +51,36 @@ test('the result of a submit is brought into view, only as far as needed, and st
+   assert.equal(attemptResultTarget(fakeRegion(target)), target);
+ });
+ 
++// Raised by a tester on Transformations Lab: after a correct match the page went on to the platform's words under the
++// whole tool, and the graph the student had just matched left the screen. The real pages are read by
++// `correctKeepsWork` in tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs.
++test('after a correct answer the page stops at the verdict the tool shows itself', () => {
++  const scrolled = [];
++  const box = (name, { drawn = true, inside = '' } = {}) => ({
++    scrollIntoView: () => scrolled.push(name),
++    getClientRects: () => (drawn ? [{}] : []),
++    closest: (selector) => (inside && selector.includes(inside) ? {} : null),
++  });
++  // Every tool draws an area for the outcome right after its verdict; a check of one stage has none (ToolShell ResultPill).
++  const regionOf = (target, verdicts) => ({
++    ...fakeRegion(target),
++    parentElement: { querySelectorAll: (selector) => (selector === '.mathmaster-question-tool-workspace .mathmaster-tool-attempt-outcome' ? verdicts.map((verdict) => ({ previousElementSibling: verdict })) : []) },
++  });
++  const reveal = (target, verdicts) => { scrolled.length = 0; revealAttemptResult(regionOf(target, verdicts)); return scrolled.join(); };
++
++  assert.equal(reveal(box('platform'), [box('tool')]), 'tool');
++  assert.equal(reveal(box('platform'), [box('first'), box('last')]), 'last', 'the latest of several');
++  assert.equal(reveal(box('platform'), []), 'platform', 'a question whose tool shows none, as before');
++  assert.equal(reveal(box('platform'), [box('tool', { drawn: false })]), 'platform', 'one that is not on the screen is no place to stop');
++  assert.equal(reveal(box('closed', { inside: '.mathmaster-closed-question-card' }), [box('tool')]), 'closed', 'the last miss goes on to the worked solution');
++  assert.equal(reveal(box('refused', { inside: '[role="alert"]' }), [box('tool')]), 'refused', 'a refused submit goes on to its reason');
++  assert.equal(toolVerdictFor(null, null), null);
++
++  const shell = executableSource(readFileSync(new URL('../../src/tools/shared/ToolShell.jsx', import.meta.url), 'utf8'));
++  assert.match(shell, /\{message \? <p className="mathmaster-result-message"[^\n]*\n\s*\{stageCheck \? null : <AttemptOutcome /, 'the area follows the verdict, and a stage has none');
++  assert.match(shell, /className="mathmaster-tool-attempt-outcome"\s+data-attempt-outcome=\{outcome \? 'shown' : 'waiting'\}/);
++});
++
+ test('the engine reveals the result once per submit, unless a tool shows it in its own result area', () => {
+   assert.match(engine, /const resultToReveal = feedback && !outcomeInTool \? feedback : null;/);
+   const effect = region(engine, 'const resultToReveal = feedback && !outcomeInTool ? feedback : null;', '}, [resultToReveal]);', 'the reveal effect');
+-- 
+2.43.0
+
+
+From 86765a1da313c0ea787885b0ef3b2d971e7538f6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 03:56:51 +0000
+Subject: [PATCH 2/2] Ledger: After a correct answer the page stops at the
+ tool's own Correct, box a
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../src/platform/student/attemptResultsReveal.js.json        | 5 +++++
+ 1 file changed, 5 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/platform/student/attemptResultsReveal.js.json
+
+diff --git a/docs/plans/switch-ledger/src/platform/student/attemptResultsReveal.js.json b/docs/plans/switch-ledger/src/platform/student/attemptResultsReveal.js.json
+new file mode 100644
+index 000000000..b22d842eb
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/attemptResultsReveal.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"30ba81a0c8771438","at":"+13,7","box":"a","what":"After a correct answer the page stops at the tool's own verdict, so the finished work stays in view (waits for the owner's yes) (notes/correct-keeps-the-work.md)"},
++{"key":"6c44989100715fb1","at":"+35,14","box":"a","what":"After a correct answer the page stops at the tool's own verdict, so the finished work stays in view (waits for the owner's yes) (notes/correct-keeps-the-work.md)"},
++{"key":"c1f950774824edd4","at":"+58","box":"a","what":"After a correct answer the page stops at the tool's own verdict, so the finished work stays in view (waits for the owner's yes) (notes/correct-keeps-the-work.md)"}
++]
+-- 
+2.43.0
+

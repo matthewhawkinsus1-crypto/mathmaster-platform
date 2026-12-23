@@ -1,6 +1,6 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
-- **State (2026-12-23, 04:20 UTC):** waiting for the owner, after audit three: COMBINED-SEVEN. For audit: the Powers panel's z². **Row 13 is held** until its new cut is delivered. Cut on main `761c10b81`, not delivered, every check running: row 13, the jump after Submit, and rows 285, 295, 148, 326, 88, 356, 85, 346 and 229. One full suite runs on all of them together before any hash goes out. Row 33's student half waits for its suite. Row 350 is a held draft on PLANES-FIT. Row 336 is dropped. Claims 7 and 9 are held.
+- **State (2026-12-23, 06:35 UTC):** `COMBINED-NINETEEN` is delivered for audit: the seven, the Powers panel's z², and eleven more (row 13, the jump after Submit, rows 285, 295, 148, 326, 88, 356, 85, 346 and 229). Every visible change waits for the owner's yes. Next: row 33's student half, then row 350, a held draft on PLANES-FIT. Row 336 is dropped. Claims 7 and 9 are held.
 - **Row 346, found by its own check at 04:25 UTC and mended:** on six kinds of tool the side list's button read "Check graph" or "Check this model" on a press that uses a try, and the first cut hid the tool's own button, the only one that said "Submit" and the cost. Both now say the same. Its earlier hash is void.
 - **Main has moved to `e9327740c`.** The cuts on `761c10b81` apply to it as they are.
 - **Main walked:** `3c11bfcef`.
@@ -41,7 +41,8 @@ All nine change what students see today, so each needs the owner's yes. First-lo
 | When | What | Where | State |
 | --- | --- | --- | --- |
 | 2026-12-22, 23:08 UTC | Seven patches and COMBINED-SEVEN, on main `870b3d781` | `slice-patches/README.md` | **Audit three: TAKE, all seven.** Land COMBINED-SEVEN, once the owner says yes. Full suite on the final tree: 22,107 pass, 0 fail, 2 skipped |
-| 2026-12-22 | Row 13, `ANSWER-BOX-EMPTY-UNDER-EXAMPLE` | `slice-patches/README.md` | For audit. **Audit three: TAKE**, once the owner says yes. Being cut again so a screen reader still hears the example |
+| 2026-12-23, 06:35 UTC | Eleven patches, each alone, and `COMBINED-NINETEEN`, on main `761c10b81` | `slice-patches/README.md` | For audit. Combined: sha256 `39db6ce5765e08444e580181666581de9797a0f4bc2b6fdf63c786806cbf8d85`, tree `c955c9a90d008289fa0c07271aca84eb4a413c6a`. Full suite on it: 22,162 run, 22,160 pass, 0 fail, 2 skipped. First load: 0 bytes, for each and for all |
+| 2026-12-22 | Row 13, the first two cuts | | Replaced by the row above. Audit three had said TAKE to the first |
 | 2026-12-23 | `MODELING-LAB-TEACHER-LINE-CHECK`, a test only, on COMBINED-SEVEN | `slice-patches/README.md` | **Audit three: TAKE** |
 | 2026-12-23 | `COMPLEX-PLANE-POWERS-NOTATION`, on COMBINED-SEVEN, to land after it | `slice-patches/README.md` | For audit. Full suite: 22,107 pass, 0 fail, 2 skipped. Waits for the owner's yes |
 | 2026-12-23 | Row 33, student half: `STUDENT-PAGES-FILL-THE-WINDOW`, on the teacher view lane's `POLISH-33-PAGE-WIDTH` | `slice-patches/README.md` | sha256 `17ef8ebfccd1`, tree `f20a68c8a13e`. **Not for audit yet:** first load and the full suite still to come |
@@ -204,9 +205,11 @@ In dark mode the black strips go. [picture](polish-fixes-question-screen/shots/1
 | 226 | The accessibility lane's STAAR colours |
 | 230 | Seen: the graph is white in dark mode. The code marks it as deliberate, so it is a question below |
 
-## Question for the owner
+## Questions for the owner
 
-**In dark mode the Function Investigation graph stays white, on purpose, like graph paper. Keep it, or darken it like the other graphs?** Recommendation: darken it, so the tools match. Its drawing colours would need checking too. [picture](polish-fixes-question-screen/shots/10-dark-graph.jpg)
+**1. Do you say yes to how these nineteen changes look?** Each has a before and an after picture in `slice-patches/README.md`. Recommendation: yes to all. Row 13 needs the most thought, because it reverses an earlier choice: the answer box is now empty where the line above it already gives the example.
+
+**2. In dark mode the Function Investigation graph stays white, on purpose, like graph paper. Keep it, or darken it like the other graphs?** Recommendation: darken it, so the tools match. Its drawing colours would need checking too. [picture](polish-fixes-question-screen/shots/10-dark-graph.jpg)
 
 ## How it was walked
 
@@ -225,6 +228,7 @@ The scripts and the measurements are beside the pictures, in `polish-fixes-quest
 
 ## Verdicts and rulings
 
+- **06:07 UTC, the solver lane, by the lead's order: three faults on main today, with pictures on `claude/lane-solver-anywhere-design` at `170346ba6a4b`.** (1) In dark mode the sample in an empty number box is as white as a typed answer. This is row 229, `MATH-SAMPLE-PALE-IN-DARK`. The step solver's box is a math box with the same sample, so the same rule covers it; that is read in the code, not seen on a page. (2) With text at 200% the pinned bars leave about a third of a laptop's window, and the work slides under the task card. Not started: it touches claim 7, which is held, so the lead is asked. (3) After a move on both sides the step solver loses the keyboard's place (`StepByStepAlgebraCore.jsx`). Not started: the lead is asked whose it is.
 - **04:23 UTC, the lanes lead (rig rule), in full:** "after ANY container restart, run 'bash start.sh' in the shared rig again and see "proved" before using in.sh. The rig's audit found in.sh trusts a saved process number and after a restart can run your command on the real network; a fix is being made on claude/lane-safari-firefox-walk. A clean browser log alone is not proof. Rule is on docs/handoffs/lanes/lane-rules.md, claude/lanes-lead at 02fae3b98. If you used in.sh after a restart without start.sh, tell me by message what ran. No reply needed otherwise." This lane has not used that rig: its own box makes a new closed network for every command and saves no process number.
 Newest first.
 

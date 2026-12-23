@@ -57,37 +57,122 @@ Each browser check is a case in `tests/browser/teacherWorkflow/assignmentChromeJ
 | `MODELING-LAB-SUBMIT-IN-WORK-VIEW` | `labSubmitRail` | 5 of 5 fail | 5 pass |
 | `MODELING-LAB-NO-TEKS-LINE` | `labTeksLine` | 2 of 4 fail | 4 pass |
 
-## Two more, ready for audit
+## Eleven more, for audit, and one patch with all nineteen
+
+Every one is cut on main `761c10b81bf7` (tree `b31ee12713ad`) and also applies to main `e9327740ce0d`. Every one changes what a student sees and **waits for the owner's own yes**.
+
+`COMBINED-NINETEEN` is `COMBINED-SEVEN`, `COMPLEX-PLANE-POWERS-NOTATION` and these eleven. **It is the one to land:** taken one after another, the eleven collide in one test driver, `assignmentChromeJourneys.mjs`, where each adds its case in the same place. It holds one more moved expectation: `comparisonInView` asked for a Submit that now steps aside in Work View, so it asks for the comparison itself.
+
+| Patch | Walk row | What a student sees | sha256 | Tree it gives |
+| --- | --- | --- | --- | --- |
+| `ANSWER-BOX-EMPTY-UNDER-EXAMPLE` | 13 | The answer box is empty where the line above gives the example. A screen reader still hears the example. | `405cbffd3c910a53cc544ad94fc62aaee77c41afc0fdcdbf64ce0a32c2a04367` | `2ac3896b71d6284f0f9ed30e96483d0ec9c3e88e` |
+| `CORRECT-KEEPS-THE-WORK` | added by the walk | After a correct answer the page stops at the tool's own "Correct", so the finished graph stays on the screen. | `2b894445c360995da3b9f2987225ef15d9e6a93bf6d8b08b85abc764040dca19` | `5cd4db84088c5c3eaa7f3a0b6b83192cc46ce0de` |
+| `STAAR-TASK-CARD-PINNED` | 285 | In STAAR view the task card is pinned right under the question's header, not 45 pixels below it. | `51d82a0b9d87bd49883ea59066b1336a2e800228313dd8f3ad7389d4aa711e44` | `f956ca9f8b2ff38b1c8adfdeeecab2bb7b3c1836` |
+| `MAPPING-CIRCLES-IN-THE-OVAL` | 295 | The mapping diagram's circles sit in the middle of the oval. | `c30bea02705f88a6765dd4f8a3f760f666afdfc90619569862cdfa8b440cfdd6` | `2af78704d05d0e362a77e317ae32899ff2f4c14e` |
+| `REGRESSION-TABLE-DRAWN` | 148 | The linear regression table has the page's own boxes and button. | `5a57a842ab4ba941ede2d454d3e808daff4f60b4a83833da54eeb51da3204491` | `0db64225eba06cd47d82c76e5f1136e4fc6e4116` |
+| `CALCULATOR-POINT-HINT` | 326 | The calculator says "Tap a point", not "Tap a gray point". | `89da455a3fc46cd51a1770b4542067db5a426b47f2d70bcc1f207f1a79775e5e` | `30bcdbc2ad84904fac222ef21ded6a49b37b21e8` |
+| `POINT-CARD-SAYS-X-ONCE` | 88 | A point card says its x once. | `292995bed9baf0f180f4bb50298c836f21e9af7b432f3ffb1bbbed2910327b73` | `1569e81094912db2885753aa2c0d6c188fedd1e3` |
+| `LOADING-THE-TOOL` | 356 | A tool that is loading says "Loading the tool…". | `62c422071892b8bd26f53a935e0034ad7e999ff4eef43d7356c95ef2ee178916` | `e9b3bd2d7121f35c444d267346cd79e600790d67` |
+| `BUILDER-OPENS-EMPTY` | 85 | The function builder opens on an empty plane, not a flat line called a quadratic. | `70435f03cc4203a8d25f80083e840e2502b7bb14354756903d0b91fb25c5064e` | `7ab6f31ea334756a1e77292fe5a57aa1a9d01fda` |
+| `ONE-SUBMIT-IN-WORK-VIEW` | 346 | Work View has one Submit, in the side list, and it always says what it costs. | `40f4b45a279fbe724706280082885bbaf58f5d1e91d5d21210ebb8bc9578f1ec` | `24b68d997782b09fa46ce07e703cd7abf14ae65e` |
+| `MATH-SAMPLE-PALE-IN-DARK` | 229 | In dark mode the sample in an empty math box is paler than an answer. | `446db9f2680124c069f5fce4ebe17251e39095c7f23d49bc9b72e795163280e9` | `5637ebf068ffbe6176e8ed3f9648ce691ee28035` |
+| **`COMBINED-NINETEEN`** | | All of the above | `39db6ce5765e08444e580181666581de9797a0f4bc2b6fdf63c786806cbf8d85` | `c955c9a90d008289fa0c07271aca84eb4a413c6a` |
+
+### What ran on the combined tree
+
+| Check | Result |
+| --- | --- |
+| Full platform suite, alone | 22,162 run: 22,160 pass, 0 fail, 2 skipped. An earlier full run found two faults in tests, rows 88 and 295; both are mended |
+| The 27 browser cases of `assignmentChromeJourneys` | 0 fail, in two runs: 25 cases with 162 checks, then `oneSubmitInWorkView` and `sampleIsPaleInDark` with 109. The first run stopped there because my combined driver lacked an import. That was mended. `mappingCircles` and `pointCardSaysXOnce` ran again on the final tree: 4 pass. No product file changed after the first run |
+| `staarModeJourneys` | 279 pass |
+| `submitAndFinishJourneys` | 51 pass |
+| `toolAttemptOutcome`, `toolOutcomeReach` | 109 pass, 84 pass |
+| `everyQuestionRenders`, `draftPersistence`, `warmupReopenDraft` | Exit 0 |
+| First load by content, file names held still: this patch, and each of the eleven alone | 0 bytes on sign-in, student Home and teacher Home; no file's content changed |
+| `npm run check:first-load` | Within baseline, exit 0 |
+| Switch ledger, on every tree; lint | Exit 0; exit 0 |
+| Server functions, rules, stored values | None change |
+
+Every page was opened in a closed network with every outside request blocked and logged. None was attempted. The full suite was not run on each of the eleven alone.
+
+### Each patch's own check
+
+Each ran with its patch and on main, at 1366 by 768 and, where height matters, 633. The case is in `assignmentChromeJourneys.mjs`.
+
+| Patch | Result |
+| --- | --- |
+| `ANSWER-BOX-EMPTY-UNDER-EXAMPLE` | `emptyAnswerBox`: 9 pass; on main 5 fail. Forced colours 16, accessibility 8, names 118, student screens 16: all pass |
+| `CORRECT-KEEPS-THE-WORK` | `correctKeepsWork`: 5 pass; on main 4 fail |
+| `STAAR-TASK-CARD-PINNED` | `staarTaskPinned`: 8 pass; on main 4 fail |
+| `MAPPING-CIRCLES-IN-THE-OVAL` | `mappingCircles`: 2 pass; on main 2 fail |
+| `REGRESSION-TABLE-DRAWN` | `regressionBoxes`: 3 pass; on main 1 fails |
+| `CALCULATOR-POINT-HINT` | `calculatorPointHint`: 1 passes; on main 1 fails |
+| `POINT-CARD-SAYS-X-ONCE` | `pointCardSaysXOnce`: 2 pass; on main 1 fails |
+| `LOADING-THE-TOOL` | `toolLoadingWords`: 2 pass; on main 1 fails |
+| `BUILDER-OPENS-EMPTY` | `builderOpensEmpty`: 4 pass; on main 2 fail |
+| `ONE-SUBMIT-IN-WORK-VIEW` | `oneSubmitInWorkView`: 107 pass on 30 tool setups; on main 58 fail |
+| `MATH-SAMPLE-PALE-IN-DARK` | `sampleIsPaleInDark`: 2 pass; on main 1 fails |
+
+### For the auditor
+
+- **Row 13** opens a different question in the accessibility scene `math-box-placeholder`, because this patch empties the box it used. The integrator owns that certification. The note `empty-answer-box.md` lists the math boxes that still show a sample.
+- **Row 13 and row 295** merge with the even-shuffle patch, `EVEN-CHOICE-SHUFFLE-1.HELD`, in either order, with the same tree both ways: `45df1517641b` and `8a31212ef407`.
+- **Row 285** holds the same lines, word for word, as `STAAR-QUESTION-MENU`. The two merge except for the ledger's JSON record: keep both.
+- **Row 346** changes `EnlargeableFigure.jsx`. On six kinds of tool the side list said "Check graph" or "Check this model" on a press that uses a try. Its first cut hid the one button that said so; its own check caught that before delivery.
+- **Row 88** moved the expected line in `statedTaskX.test.mjs`, with its reason beside it: a card still states its x whenever the plane holds the point to it.
+- **Row 336 is dropped:** `ONLY-THE-CHOSEN-OPTION` on another lane does the same.
+
+### Before (left) and after (right)
+
+**ANSWER-BOX-EMPTY-UNDER-EXAMPLE**
+
+![The answer box is empty where the line above gives the example. A screen reader still hears the example.](pictures/answer-box-empty-under-example.jpg)
+
+**CORRECT-KEEPS-THE-WORK**
+
+![After a correct answer the page stops at the tool's own "Correct", so the finished graph stays on the screen.](pictures/correct-keeps-the-work.jpg)
+
+**STAAR-TASK-CARD-PINNED**
+
+![In STAAR view the task card is pinned right under the question's header, not 45 pixels below it.](pictures/staar-task-card-pinned.jpg)
+
+**MAPPING-CIRCLES-IN-THE-OVAL**
+
+![The mapping diagram's circles sit in the middle of the oval.](pictures/mapping-circles-in-the-oval.jpg)
+
+**REGRESSION-TABLE-DRAWN**
+
+![The linear regression table has the page's own boxes and button.](pictures/regression-table-drawn.jpg)
+
+**CALCULATOR-POINT-HINT**
+
+![The calculator says "Tap a point", not "Tap a gray point".](pictures/calculator-point-hint.jpg)
+
+**POINT-CARD-SAYS-X-ONCE**
+
+![A point card says its x once.](pictures/point-card-says-x-once.jpg)
+
+**LOADING-THE-TOOL**
+
+![A tool that is loading says "Loading the tool…".](pictures/loading-the-tool.jpg)
+
+**BUILDER-OPENS-EMPTY**
+
+![The function builder opens on an empty plane, not a flat line called a quadratic.](pictures/builder-opens-empty.jpg)
+
+**ONE-SUBMIT-IN-WORK-VIEW**
+
+![Work View has one Submit, in the side list, and it always says what it costs.](pictures/one-submit-in-work-view.jpg)
+
+**MATH-SAMPLE-PALE-IN-DARK**
+
+![In dark mode the sample in an empty math box is paler than an answer.](pictures/math-sample-pale-in-dark.jpg)
+
+## Earlier deliveries on main `870b3d781`
 
 | Patch | Base | sha256 | Tree it gives |
 | --- | --- | --- | --- |
-| `ANSWER-BOX-EMPTY-UNDER-EXAMPLE` | main `870b3d781` | `0887c1caa53e8befecc1a4e39fff39cf8fa36bc98bd2d8bf9cbd8c9c681ffd65` | `cae02a5eca5334cc34f7ab801d5757eb1e3e0db2` |
 | `MODELING-LAB-TEACHER-LINE-CHECK` (a test only) | `COMBINED-SEVEN`'s tree, `414a60f53a6c` | `c1906d45a819c504185a068a03794bd67a1ce31f0b818ac145cc5dbac0de1b5b` | `b5bb5ed5949062280f975fde56e84d056c34092f` |
-
-### `ANSWER-BOX-EMPTY-UNDER-EXAMPLE` (polish walk row 13)
-
-**Waits for the owner's yes: it reverses an earlier choice.** Where the line above an answer box says "For example -7", the box is empty. Before, it held -7 as well, in the size of an answer. An author's own words in a box stay, and a box with no example above it still says "Type your answer".
-
-**Cut again on 23 December, as the lead ordered after audit three.** A screen reader used to be offered the example inside a plain text box, and lost it when the box was emptied. The line above is now tied to each box it empties, with `aria-describedby`. An id cannot reach the element focus lands on inside a math box, so an empty math box is also given the line's words; once it holds an answer it says the answer, as before. After marking, the mark is said first.
-
-It is not part of `COMBINED-SEVEN`; it applies on top of it with `git am -3`.
-
-| Check, on its own tree | Result |
-| --- | --- |
-| Full platform suite, run alone, before the test page was mended | 22,110 run: 22,108 pass, 0 fail, 2 skipped, exit 0 |
-| Browser case `emptyAnswerBox`, at 768 and 633, with what Chromium's accessibility tree says of each box | 8 pass |
-| `studentAccessibleNames`, laptop and phone | 118 pass, as on main |
-| Forced colours, laptop | 192 pass. One scene, `math-box-placeholder`, could not be reached: it audits the sample in a box this patch empties. That test question now has words of its own. **Being run again; not for audit until this line has its result** |
-| Each of four parts of the new tie taken out by hand | A test fails each time |
-| First load, by content | 0 bytes; no file's content changed |
-| Switch ledger; lint | Exit 0; clean |
-| Server functions | None change |
-
-**The expectations that moved,** each with its reason beside it in the test and in the ledger note `empty-answer-box.md`: eight that held the example inside the box (three in `answerPlaceholderFits.test.mjs`, one in `inequalityExample.test.mjs`, one in `algebra1Module3InequalityLessons.test.mjs` that runs on four lessons), and what a math box says of itself in `mathFieldDescription.test.mjs` and `studentAccessibleNames.mjs`.
-
-Not covered: the graph questions' own boxes, and "(x, y)" in Ordered Pair and Systems, which are other files.
-
-![Before, -7 sits in the box; after, the box is empty](pictures/answer-box-empty-under-example.jpg)
 
 ### `MODELING-LAB-TEACHER-LINE-CHECK`
 

@@ -1,0 +1,165 @@
+From 60fa19f95bc52d46914a23ff757c4609c91f92d8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 03:57:21 +0000
+Subject: [PATCH 1/2] The function builder opens on an empty plane
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/builder-opens-empty.md              | 13 +++++++
+ .../ConstraintFunctionBuilder.jsx             | 17 ++++++---
+ .../assignmentChromeJourneys.mjs              | 38 +++++++++++++++++++
+ 3 files changed, 63 insertions(+), 5 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/builder-opens-empty.md
+
+diff --git a/docs/plans/switch-ledger/notes/builder-opens-empty.md b/docs/plans/switch-ledger/notes/builder-opens-empty.md
+new file mode 100644
+index 000000000..019a918d0
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/builder-opens-empty.md
+@@ -0,0 +1,13 @@
++# The function builder opens on an empty plane (lane: polish fixes, question screen; polish walk row 85)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** the builder opened on a "quadratic" that was a flat line, f(x) = 0(x)².
++
++**Why it does that:** on purpose. It opens on zeros so that it never opens on a finished answer. Those values are in `functions/shared/toolMath`, beside grading code, and are not changed.
++
++**What changes:** while every value is zero nothing is drawn, and the line under the plane says "Give a, h or k a value to draw your relation." The first value the student gives draws the model and its equation.
++
++**What does not:** the values, what is sent, marking, an opening model the author gave, a vertical line, and y = 0 for a linear model the student has touched.
++
++Held by `builderOpensEmpty` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
+diff --git a/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx b/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx
+index fe8e83495..41de6dc58 100644
+--- a/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx
++++ b/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx
+@@ -80,10 +80,17 @@ export default function ConstraintFunctionBuilder({ questionData = {}, onAction
+     for (let x = low; x <= high && values.length < 40; x += 1) values.push(x);
+     return values;
+   }, [model.domainMin, model.domainMax]);
+-  const discretePoints = model.domainMode === 'discrete' && model.family !== 'verticalLine'
++  // It opens on zeros so that it never opens on a finished answer, and zeros
++  // draw a flat line under the name of a parabola. Nothing is drawn until the
++  // student gives a value. y = 0 is a line, so a linear model they have touched
++  // is drawn, and so is an opening model the author gave.
++  const noValueYet = model.family !== 'verticalLine' && [model.a, model.h, model.k].every((value) => Number(value) === 0)
++    && !(questionData.initialModel && typeof questionData.initialModel === 'object')
++    && !(model.family === 'linear' && hasEdited);
++  const discretePoints = !noValueYet && model.domainMode === 'discrete' && model.family !== 'verticalLine'
+     ? discreteXs.map((x) => [x, evaluateBuilderModel(model, x)]).filter(([, y]) => Number.isFinite(y))
+     : [];
+-  const functions = model.domainMode === 'continuous' && model.family !== 'verticalLine'
++  const functions = !noValueYet && model.domainMode === 'continuous' && model.family !== 'verticalLine'
+     ? [(x) => evaluateBuilderModel(model, x)]
+     : [];
+   const verticalLines = model.family === 'verticalLine' ? [model.verticalX] : [];
+@@ -135,7 +142,7 @@ export default function ConstraintFunctionBuilder({ questionData = {}, onAction
+   const workspaceCapabilities = {
+     undo: undoHistory.capability,
+     numericControls: { label: 'Family and parameters', studentState: true },
+-    equationInput: { label: builderEquation(model), studentState: true },
++    equationInput: { label: noValueYet ? 'Your equation' : builderEquation(model), studentState: true },
+     // The controls and the finish line, no route (W6-4): kept on a DOL.
+     instruction: { text: 'Adjust the family and its parameters until every constraint in the checklist is satisfied.', controlsOnly: true },
+     task: { text: questionData.prompt || 'Build any relation that satisfies every stated characteristic.' },
+@@ -186,9 +193,9 @@ export default function ConstraintFunctionBuilder({ questionData = {}, onAction
+             ariaLabel="Graph of the relation you are constructing"
+             enlargeable={false}
+           />
+-          <div style={{ marginTop: 12, padding: '10px 12px', borderRadius: 9, background: 'var(--mm-surface-tint)', color: 'var(--mm-primary-text)', fontWeight: 900, overflowWrap: 'anywhere' }}>{builderEquation(model)}</div>
++          <div style={{ marginTop: 12, padding: '10px 12px', borderRadius: 9, background: 'var(--mm-surface-tint)', color: 'var(--mm-primary-text)', fontWeight: 900, overflowWrap: 'anywhere' }}>{noValueYet ? `Give ${model.family === 'linear' ? 'm or b' : model.family === 'exponential' ? 'a or k' : 'a, h or k'} a value to draw your relation.` : builderEquation(model)}</div>
+           {model.domainMode === 'discrete' && <div style={{ marginTop: 7, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Discrete integer domain shown from {Math.min(model.domainMin, model.domainMax)} through {Math.max(model.domainMin, model.domainMax)}.</div>}
+-          {model.domainMode === UNANSWERED && model.family !== 'verticalLine' && <div style={{ marginTop: 7, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Choose a graph type to draw your relation.</div>}
++          {!noValueYet && model.domainMode === UNANSWERED && model.family !== 'verticalLine' && <div style={{ marginTop: 7, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Choose a graph type to draw your relation.</div>}
+         </Panel>
+ 
+         <Panel title="Build the relation">
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index 1996c4fa9..5ae28d12d 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -116,6 +116,18 @@ const tapReaches = (page, selector) => page.evaluate((target) => {
+   const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+   return Boolean(hit && (hit === element || element.contains(hit)));
+ }, selector);
++// The lesson's Classwork is one question of the journey's own (merged over what a stored question carries), and nothing is answered yet.
++const askOnly = ({ lesson, student, question }) => {
++  const store = window.__mmHarnessStore;
++  const sections = store.get(`assignments/${lesson}`).sections.map((section) => (section.role === 'classwork'
++    ? { ...section, questions: [{ prompt: 'Complete the activity.', ...question, questionId: `${lesson}-only`, activityRole: 'classwork' }] }
++    : section));
++  store.update(`assignments/${lesson}`, { sections });
++  const grades = store.get(`grades/${student}`) || {};
++  store.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
++};
++// One question in Classwork, the Warm-Up over, on a Chromebook.
++const openOnly = (question) => openLesson(CHROMEBOOK, { params: { p3StartMin: '40' }, prepare: askOnly, prepareArgs: { question } });
+ const clearLesson = ({ lesson, student }) => {
+   const grades = window.__mmHarnessStore.get(`grades/${student}`) || {};
+   window.__mmHarnessStore.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
+@@ -516,6 +528,32 @@ if (wanted('dolTimer')) {
+   }
+ }
+ 
++/* ------------------------------------------------- builderOpensEmpty */
++// builderOpensEmpty: the function builder opens on an empty plane, not a flat line called a quadratic; the first value the student
++// gives draws the model, and what is graded is that model.
++if (wanted('builderOpensEmpty')) {
++  const { context, page } = await openOnly({
++    type: 'constraintFunctionBuilder', prompt: 'Build a quadratic that opens up.', allowedFamilies: ['quadratic', 'absolute', 'linear'],
++    constraints: [{ id: 'family', kind: 'family', value: 'quadratic', label: 'A quadratic relation' }], graph: { xMin: -8, xMax: 8, yMin: -8, yMax: 8 },
++  });
++  const shell = page.locator('.mathmaster-tool-shell');
++  const curves = () => page.evaluate(() => [...document.querySelectorAll('.mathmaster-tool-shell svg[data-mm-plane] path, .mathmaster-tool-shell svg[data-mm-plane] polyline')]
++    .filter((element) => element.closest('[data-mm-plane]') && !element.closest('defs, marker') && element.getBoundingClientRect().width > 100).length);
++  const words = async () => (await shell.innerText()).replace(/\s+/g, ' ');
++  const none = await curves();
++  check(!/f\(x\) = 0/.test(await words()) && /Give a, h or k a value to draw your relation/.test(await words()), 'it opens by saying what to do, not "f(x) = 0(x)²"', (await words()).slice(0, 200));
++  if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/85-open.png` });
++  await shell.getByLabel('a', { exact: true }).fill('1');
++  await page.waitForTimeout(400);
++  check(await curves() === none + 1, 'the first value draws one curve', JSON.stringify({ before: none, after: await curves() }));
++  check(/f\(x\) = /.test(await words()), 'and its equation', (await words()).match(/f\(x\)[^A-Z]*/)?.[0]);
++  await shell.getByRole('button', { name: /^Submit|^Check this model/ }).first().click();
++  await page.waitForTimeout(1200);
++  check(/Correct/.test(await page.locator('.mathmaster-question-stage').innerText()), 'the model on the plane is the one graded');
++  if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/85-given.png` });
++  await context.close();
++}
++
+ /* --------------------------------------------------------- lobbyInvite */
+ if (wanted('lobbyInvite')) {
+   // What the teacher's "Open lobby" writes for this student (as the
+-- 
+2.43.0
+
+
+From b419515d9382fdb0a965636ce794f5dd0f831320 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 03:57:22 +0000
+Subject: [PATCH 2/2] Ledger: The function builder opens on an empty plane, box
+ a
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../ConstraintFunctionBuilder.jsx.json                     | 7 +++++++
+ 1 file changed, 7 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx.json b/docs/plans/switch-ledger/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx.json
+new file mode 100644
+index 000000000..c433b23f0
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx.json
+@@ -0,0 +1,7 @@
++[
++{"key":"1cb14f6d7d1ac08f","at":"+196","box":"a","what":"The function builder opens on an empty plane (waits for the owner's yes) (notes/builder-opens-empty.md)"},
++{"key":"6f615f713fcb23c2","at":"+83,8","box":"a","what":"The function builder opens on an empty plane (waits for the owner's yes) (notes/builder-opens-empty.md)"},
++{"key":"78a467c555eb7e2f","at":"+198","box":"a","what":"The function builder opens on an empty plane (waits for the owner's yes) (notes/builder-opens-empty.md)"},
++{"key":"898e1a22a74861dc","at":"+145","box":"a","what":"The function builder opens on an empty plane (waits for the owner's yes) (notes/builder-opens-empty.md)"},
++{"key":"f3fcd33fbec432ee","at":"+93","box":"a","what":"The function builder opens on an empty plane (waits for the owner's yes) (notes/builder-opens-empty.md)"}
++]
+-- 
+2.43.0
+

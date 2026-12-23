@@ -1,0 +1,159 @@
+From 789af7d203d89d55efb1c6725a720515f88ccf32 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 05:48:07 +0000
+Subject: [PATCH 1/2] A point card says its x once
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/point-card-says-x-once.md           | 13 ++++++++
+ src/InteractiveGraphWorkspace.jsx             |  7 +++--
+ .../assignmentChromeJourneys.mjs              | 31 +++++++++++++++++++
+ tests/platform/statedTaskX.test.mjs           |  5 ++-
+ 4 files changed, 53 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/point-card-says-x-once.md
+
+diff --git a/docs/plans/switch-ledger/notes/point-card-says-x-once.md b/docs/plans/switch-ledger/notes/point-card-says-x-once.md
+new file mode 100644
+index 000000000..0c4a40bcb
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/point-card-says-x-once.md
+@@ -0,0 +1,13 @@
++# A point card says its x once (lane: polish fixes, question screen; polish walk row 88)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** "Plot the point where x = 2: x = 2".
++
++**What changes:** a card whose words already name its x does not add it again. A card whose words do not still gets it. On an exit ticket, quiz or test the line of help now reads "Once it is drawn, Clear Sketch lets you move a point again", because that button comes only after a curve is drawn. The exit ticket's line was read in the code, not seen on a page.
++
++**What does not:** where a point goes, marking, what a screen reader hears.
++
++**One expectation moved,** with its reason beside it: `statedTaskX.test.mjs` names the line that prints x. A card still states its x exactly when the plane holds the point to it.
++
++Held by `pointCardSaysXOnce` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
+diff --git a/src/InteractiveGraphWorkspace.jsx b/src/InteractiveGraphWorkspace.jsx
+index 4c49f10e2..d13986da8 100644
+--- a/src/InteractiveGraphWorkspace.jsx
++++ b/src/InteractiveGraphWorkspace.jsx
+@@ -64,6 +64,9 @@ import { useDrawnUnit } from './platform/graph/useDrawnUnit.js';
+ import FocusSafeButton from './components/common/FocusSafeButton.jsx';
+ import { START_OVER } from './platform/student/studentWords.js';
+ 
++// "Plot the point where x = 2" already says it: the card does not add ": x = 2".
++const labelStatesX = (task) => new RegExp(`\\bx\\s*=\\s*${String(task.x).trim().replace('.', '\\.')}(?![\\d.])`).test(toPlainMath(task.label).replace(/−/g, '-'));
++
+ // Matched to CoordinatePlane's zoom buttons so the two planes a student meets
+ // in one assignment do not have different-looking controls for the same act.
+ const ZOOM_BUTTON = {
+@@ -1571,7 +1574,7 @@ export default function InteractiveGraphWorkspace({
+                           The aria-label above deliberately keeps the plain string —
+                           a screen reader should hear the source, not markup — but
+                           the visible label is mathematics and renders as such. */}
+-                      <strong style={{ color: 'var(--mm-text-strong)' }}><MathText>{task.label}</MathText>{taskStatesX(task) ? `: x = ${task.x}` : ''}</strong>
++                      <strong style={{ color: 'var(--mm-text-strong)' }}><MathText>{task.label}</MathText>{taskStatesX(task) && !labelStatesX(task) ? `: x = ${task.x}` : ''}</strong>
+                       <span style={{ display: 'block', color: placement ? 'var(--mm-primary-text)' : 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', marginTop: '3px' }}>{taskPlacementLabel(placement)}</span>
+                     </button>
+                     {task.studentChoosesX && <label style={{ display: 'block', marginTop: '7px', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 'bold', color: 'var(--mm-text-muted)' }}>Choose x<input type="number" step={xSnapStep} value={xValue} onChange={(event) => constructionHistory.setValue((current) => ({ ...current, chosenXValues: { ...current.chosenXValues, [task.id]: event.target.value }, placements: { ...current.placements, [task.id]: undefined } }))} style={{ width: '100%', marginTop: '4px', padding: '7px', boxSizing: 'border-box', borderRadius: '6px', border: '1px solid var(--mm-primary-border)' }} /></label>}
+@@ -1583,7 +1586,7 @@ export default function InteractiveGraphWorkspace({
+                     <p data-points-graded-on-submit style={{ margin: '12px 0 0', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.45, color: 'var(--mm-text-muted)' }}>
+                       {pointOnly
+                         ? 'Your points are graded when you submit. You can move any of them until then.'
+-                        : 'Your points and your curve are graded when you submit. Place every point, then draw your curve through them. Clear Sketch lets you move a point again.'}
++                        : 'Your points and your curve are graded when you submit. Place every point, then draw your curve through them. Once it is drawn, Clear Sketch lets you move a point again.'}
+                       {pointOnly && analysisEnabled && ` When they are all placed, go on to ${inverseReflectionEnabled ? '2. Build Inverse' : '2. Analyze Function'}.`}
+                     </p>
+                   )}
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index 1996c4fa9..ca662cb59 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -116,6 +116,18 @@ const tapReaches = (page, selector) => page.evaluate((target) => {
+   const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+   return Boolean(hit && (hit === element || element.contains(hit)));
+ }, selector);
++// The lesson's Classwork is one question of the journey's own (merged over what a stored question carries), and nothing is answered yet.
++const askOnly = ({ lesson, student, question }) => {
++  const store = window.__mmHarnessStore;
++  const sections = store.get(`assignments/${lesson}`).sections.map((section) => (section.role === 'classwork'
++    ? { ...section, questions: [{ prompt: 'Complete the activity.', ...question, questionId: `${lesson}-only`, activityRole: 'classwork' }] }
++    : section));
++  store.update(`assignments/${lesson}`, { sections });
++  const grades = store.get(`grades/${student}`) || {};
++  store.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
++};
++// One question in Classwork, the Warm-Up over, on a Chromebook.
++const openOnly = (question) => openLesson(CHROMEBOOK, { params: { p3StartMin: '40' }, prepare: askOnly, prepareArgs: { question } });
+ const clearLesson = ({ lesson, student }) => {
+   const grades = window.__mmHarnessStore.get(`grades/${student}`) || {};
+   window.__mmHarnessStore.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
+@@ -516,6 +528,25 @@ if (wanted('dolTimer')) {
+   }
+ }
+ 
++/* ------------------------------------------------ pointCardSaysXOnce */
++// pointCardSaysXOnce: a point card whose words name its x does not say it again, and a card whose words do not still does.
++if (wanted('pointCardSaysXOnce')) {
++  const { context, page } = await openOnly({
++    type: 'functionInvestigation', prompt: 'Graph this function, then give its domain.', functionSpec: { type: 'quadratic', a: 1, h: 2, k: -3 }, construction: { enabled: true },
++    pointTasks: [{ id: 'p1', label: 'Plot the point where $x = 2$', x: 2 }, { id: 'p2', label: 'Plot the next point', x: 3 }, { id: 'p3', label: 'Plot the point where $x = 1$', x: 1 }],
++    analysisRequests: [{ id: 'd', kind: 'domain' }],
++  });
++  const cards = await page.locator('.mathmaster-question-stage button strong').evaluateAll((all) => all.map((element) => {
++    const copy = element.cloneNode(true);
++    copy.querySelectorAll('.katex-mathml, .ML__sr-only, [class*="sr-only"]').forEach((hidden) => hidden.remove());
++    return copy.textContent.replace(/\s+/g, ' ').trim();
++  }).filter((text) => /^Plot/.test(text)));
++  check(cards.length === 3 && !/: x = /.test(cards[0]) && !/: x = /.test(cards[2]), 'a card that names its x says it once', JSON.stringify(cards));
++  check(/: x = 3$/.test(cards[1] || ''), 'a card that does not name it still gets it', JSON.stringify(cards));
++  if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/88.png` });
++  await context.close();
++}
++
+ /* --------------------------------------------------------- lobbyInvite */
+ if (wanted('lobbyInvite')) {
+   // What the teacher's "Open lobby" writes for this student (as the
+diff --git a/tests/platform/statedTaskX.test.mjs b/tests/platform/statedTaskX.test.mjs
+index 4b3172d62..14d3a3980 100644
+--- a/tests/platform/statedTaskX.test.mjs
++++ b/tests/platform/statedTaskX.test.mjs
+@@ -55,7 +55,10 @@ test('an x the student chooses, or no x at all, is never held', () => {
+ 
+ test('the card prints x exactly when the plane holds it, and every placement route holds it', () => {
+   const workspace = executableSource(readFileSync('src/InteractiveGraphWorkspace.jsx', 'utf8'));
+-  assert.match(workspace, /<MathText>\{task\.label\}<\/MathText>\{taskStatesX\(task\) \? `: x = \$\{task\.x\}` : ''\}/);
++  // The card still states a held x every time, and now says it once: ": x = 2" is left off only where the card's own
++  // words already say "x = 2" ("Plot the point where x = 2").
++  assert.match(workspace, /<MathText>\{task\.label\}<\/MathText>\{taskStatesX\(task\) && !labelStatesX\(task\) \? `: x = \$\{task\.x\}` : ''\}/);
++  assert.match(workspace, /const labelStatesX = \(task\) => new RegExp\(`\\\\bx\\\\s\*=\\\\s\*\$\{String\(task\.x\)/, 'the words it looks for are this task\'s own x');
+   // placeTask is the funnel for click, drag, keyboard and typed coordinates.
+   const place = region(workspace, 'const placeTask = ', 'const nearestEndpoint', 'placeTask');
+   const held = place.indexOf('const point = withStatedTaskX(task, rawPoint);');
+-- 
+2.43.0
+
+
+From 2daab9159db845225b0471ed29f6affe0feccfb1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 05:48:08 +0000
+Subject: [PATCH 2/2] Ledger: A point card says its x once, box a
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../switch-ledger/src/InteractiveGraphWorkspace.jsx.json     | 5 +++++
+ 1 file changed, 5 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/InteractiveGraphWorkspace.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/InteractiveGraphWorkspace.jsx.json b/docs/plans/switch-ledger/src/InteractiveGraphWorkspace.jsx.json
+new file mode 100644
+index 000000000..52b64d4d9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/InteractiveGraphWorkspace.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"0a183890c9a0a943","at":"+1589","box":"a","what":"A point card says its x once (waits for the owner's yes) (notes/point-card-says-x-once.md)"},
++{"key":"67be7034646a01d5","at":"+1577","box":"a","what":"A point card says its x once (waits for the owner's yes) (notes/point-card-says-x-once.md)"},
++{"key":"c44f1ba4021e4c0d","at":"+67,3","box":"a","what":"A point card says its x once (waits for the owner's yes) (notes/point-card-says-x-once.md)"}
++]
+-- 
+2.43.0
+
