@@ -1,0 +1,198 @@
+From bcfaed1dc1a107d556203873207ce41c932edb47 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 08:31:24 +0000
+Subject: [PATCH 1/2] Sessions per week: each button says its own number
+
+A label around a row of buttons names, and presses, the first one.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../notes/sessions-per-week-named.md          | 11 ++++
+ src/components/teacher/WeeklyPathControls.jsx |  9 ++-
+ .../sessionsPerWeekNamedJourneys.mjs          | 66 +++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 5 files changed, 90 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/sessions-per-week-named.md
+ create mode 100644 tests/browser/teacherWorkflow/sessionsPerWeekNamedJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16aa0b1c8ec47cd59677f9e9100bdde23..1bbba1bb50dca77b55aba75578bff290c8a5ab3b 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: Sessions per week: each button says its own number
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/sessionsPerWeekNamedJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/sessions-per-week-named.md b/docs/plans/switch-ledger/notes/sessions-per-week-named.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..da76252475e84e702905a1aca7357c6c486cefb2
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/sessions-per-week-named.md
+@@ -0,0 +1,11 @@
++# Sessions per week: each button says its own number (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** on Weekly Path, a press on the words "Sessions per week" set the class to 3 sessions, and that was saved at once. A screen reader also read the first button, 3, as "Sessions per week" and the sentence below it.
++
++**What changes, for a teacher setting a class's week:** a press on the words does nothing. Each button is read as its number, in a group named "Sessions per week".
++
++**What does not:** nothing looks different. The buttons choose what they did, and are saved as they were.
++
++Held by `tests/browser/teacherWorkflow/sessionsPerWeekNamedJourneys.mjs`.
+diff --git a/src/components/teacher/WeeklyPathControls.jsx b/src/components/teacher/WeeklyPathControls.jsx
+index 3ace89d854747baa4553480a8029dcf0e014052e..c5dcd03ff77b57a264a9a518079d43d7c8e7ea48 100644
+--- a/src/components/teacher/WeeklyPathControls.jsx
++++ b/src/components/teacher/WeeklyPathControls.jsx
+@@ -51,13 +51,15 @@ const CCMR_LABEL = {
+   [CCMR_EXPECTATION.REQUIRED]: 'Required',
+ };
+ 
+-function Field({ label, hint, children }) {
++// `group`: a row of buttons is named by the words above it. A <label> would name, and press, its first button.
++function Field({ label, hint, children, group = false }) {
++  const Tag = group ? 'div' : 'label';
+   return (
+-    <label style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 5 }}>
++    <Tag {...(group ? { role: 'group', 'aria-label': label } : null)} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 5 }}>
+       <span style={{ fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text)' }}>{label}</span>
+       {children}
+       {hint && <span style={{ fontSize: 'calc(11.5 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.5 }}>{hint}</span>}
+-    </label>
++    </Tag>
+   );
+ }
+ 
+@@ -135,6 +137,7 @@ export default function WeeklyPathControls({
+ 
+         <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))' }}>
+           <Field
++            group
+             label="Sessions per week"
+             hint="A commitment about the student's time. It is not a number of standards — a standard is never used up."
+           >
+diff --git a/tests/browser/teacherWorkflow/sessionsPerWeekNamedJourneys.mjs b/tests/browser/teacherWorkflow/sessionsPerWeekNamedJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..645b32c778afb348556b94abbafcc7f690b3e7b6
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/sessionsPerWeekNamedJourneys.mjs
+@@ -0,0 +1,66 @@
++// SESSIONS PER WEEK: EACH BUTTON SAYS ITS OWN NUMBER.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/sessionsPerWeekNamedJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// Weekly Path. The words "Sessions per week" were a label around the row of
++// buttons, so a screen reader read the first button, 3, as the whole label, and a
++// press on the words chose 3, saved at once for the class. Here: each button is named by its number, the row is
++// named "Sessions per week", and a press on the words changes nothing.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const open = async (name) => {
++    const item = page.locator('nav, aside').getByRole('button', { name }).first();
++    if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++    await item.click();
++  };
++  await open(/Weekly Path/);
++  const words = page.getByText('Sessions per week', { exact: true }).first();
++  await words.waitFor({ timeout: 60000 });
++  const row = words.locator('xpath=..').getByRole('button');
++  const pressed = () => row.evaluateAll((buttons) => buttons.filter((button) => button.getAttribute('aria-pressed') === 'true').map((button) => button.innerText.trim()).join(' '));
++  check(await page.getByRole('button', { name: '3', exact: true }).count() === 1, `${label}: the first button is named "3"`);
++  check(await page.getByRole('group', { name: 'Sessions per week' }).count() === 1, `${label}: the row is named "Sessions per week"`);
++  await row.last().click();
++  const chosen = await pressed();
++  await page.waitForTimeout(800);
++  const saves = () => page.evaluate(() => window.__mmHarnessStore.stats().clientWrites.filter((write) => JSON.stringify(write).includes('sessions')).length);
++  const before = await saves();
++  await words.click();
++  check(chosen !== '3' && await pressed() === chosen, `${label}: a press on the words changes nothing`, `${chosen} became ${await pressed()}`);
++  await page.waitForTimeout(800);
++  check(before > 0 && await saves() === before, `${label}: and saves nothing`, `${before} saves became ${await saves()}`);
++  await words.evaluate((node) => node.scrollIntoView({ block: 'center' }));
++  await shot(page, `sessions-${label}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nEach button says its own number.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871eed9985f8c60028db78f950409fc81ee..0767a8ae35b00b348b9b071276447efea3cd96e2 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // A press on the words saved 3 sessions.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/sessionsPerWeekNamedJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From 71b6b950b3557048a6ce64964118cede53c8ae56 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 08:31:25 +0000
+Subject: [PATCH 2/2] Ledger: The words Sessions per week no longer press the
+ first button, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../src/components/teacher/WeeklyPathControls.jsx.json      | 6 ++++++
+ 1 file changed, 6 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..669b5314870ff86f27d9d1783ad562c385c5e19e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"63ca2f7349a74852","at":"+62","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"},
++{"key":"7d8f97e84fc4c138","at":"+54,3","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"},
++{"key":"8b9884083a3fa35c","at":"+58","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"},
++{"key":"f20dad21878fa5ab","at":"+140","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"}
++]
+-- 
+2.43.0
+

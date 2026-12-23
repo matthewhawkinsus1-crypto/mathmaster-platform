@@ -1,0 +1,174 @@
+From a82b3f57411daca5094e2cbf2d908be6da699fbb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 08:27:22 +0000
+Subject: [PATCH 1/2] The bell times follow the day just chosen
+
+The tab below kept the day it opened on.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../notes/bell-times-follow-the-day.md        | 11 ++++
+ .../teacher/ClassScheduleSettings.jsx         |  6 +-
+ .../bellTimesFollowTheDayJourneys.mjs         | 59 +++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 5 files changed, 82 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/bell-times-follow-the-day.md
+ create mode 100644 tests/browser/teacherWorkflow/bellTimesFollowTheDayJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16aa0b1c8ec47cd59677f9e9100bdde23..31e7777efdc498e6432e4760996836090644aab9 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: The bell times follow the day just chosen
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/bellTimesFollowTheDayJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/bell-times-follow-the-day.md b/docs/plans/switch-ledger/notes/bell-times-follow-the-day.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..a31d0727cbdc73068673ded9e890e0d0445e46e1
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/bell-times-follow-the-day.md
+@@ -0,0 +1,11 @@
++# The bell times follow the day just chosen (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** on Class & Bell Schedule, after "Use B Day Today" the times below stayed on A Day, so B Day times could be typed into A Day.
++
++**What changes, for a teacher setting bell times:** the times below move to the day just chosen.
++
++**What does not:** the teacher can still press either tab. What is saved is the same.
++
++Held by `tests/browser/teacherWorkflow/bellTimesFollowTheDayJourneys.mjs`.
+diff --git a/src/components/teacher/ClassScheduleSettings.jsx b/src/components/teacher/ClassScheduleSettings.jsx
+index 085ed30eddb227f9dd8a1f50c6cd57d61d7ec801..612ecdf7cccba4458bfd5a12fce11e4a3af366e8 100644
+--- a/src/components/teacher/ClassScheduleSettings.jsx
++++ b/src/components/teacher/ClassScheduleSettings.jsx
+@@ -88,7 +88,11 @@ export default function ClassScheduleSettings({
+ 
+   const push = (next) => onChange?.(normalizeSchedule(next));
+ 
+-  const setTodayDayType = (dayType) => push(setScheduleDayTypeOverride(schedule, today, dayType));
++  // The times below follow the day just chosen, so they are not typed into the other day.
++  const setTodayDayType = (dayType) => {
++    push(setScheduleDayTypeOverride(schedule, today, dayType));
++    if (dayType) setEditingDayType(dayType);
++  };
+ 
+   const updateDayPeriod = (period, field, value) => {
+     push({
+diff --git a/tests/browser/teacherWorkflow/bellTimesFollowTheDayJourneys.mjs b/tests/browser/teacherWorkflow/bellTimesFollowTheDayJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..8c8cc8436c39d73261291e75aa0252ee426a88e2
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/bellTimesFollowTheDayJourneys.mjs
+@@ -0,0 +1,59 @@
++// THE BELL TIMES FOLLOW THE DAY JUST CHOSEN.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/bellTimesFollowTheDayJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// Class & Bell Schedule: after "Use B Day Today" the times below stayed on A Day, so
++// they could be typed into the wrong day. Here: they follow the day just chosen, and
++// a teacher can still pick either tab.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const open = async (name) => {
++    const item = page.locator('nav, aside').getByRole('button', { name }).first();
++    if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++    await item.click();
++  };
++  const day = (name) => page.getByRole('button', { name: `${name} Day`, exact: true });
++  const shown = async () => page.evaluate(() => [...document.querySelectorAll('button')].filter((button) => /^[AB] Day$/.test(button.innerText.trim()) && getComputedStyle(button).borderTopWidth === '2px').map((button) => button.innerText.trim()).join(' '));
++  await open(/Class & Bell/);
++  await day('A').waitFor({ timeout: 60000 });
++  for (const [today, other] of [['B', 'A'], ['A', 'B']]) {
++    await day(other).click();
++    check(await shown() === `${other} Day`, `${label}: a tab the teacher picks is shown`, await shown());
++    await page.getByRole('button', { name: `Use ${today} Day Today` }).click();
++    await page.waitForTimeout(400);
++    check(await shown() === `${today} Day`, `${label}: after "Use ${today} Day Today" the times are for ${today} Day`, await shown());
++    if (today === 'B') { await day('B').evaluate((node) => node.scrollIntoView({ block: 'center' })); await shot(page, `bell-${label}`); }
++  }
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nThe times follow the day.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871eed9985f8c60028db78f950409fc81ee..bd60f56aa83c861f5383f016b93d1cd4a4a8d2c1 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // The times stayed on the other day.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/bellTimesFollowTheDayJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From c50b7fdf69ee350ff921a9e684ea2b1e2465d2ea Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 08:27:24 +0000
+Subject: [PATCH 2/2] Ledger: After Use B Day Today the times shown are for B
+ Day, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../src/components/teacher/ClassScheduleSettings.jsx.json      | 3 +++
+ 1 file changed, 3 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..be933e23995a259a2d292c537ade61c085d05cdb
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"5f573f6decf9a9b9","at":"+91,5","box":"a","what":"After Use B Day Today the times shown are for B Day, for the owner's yes (notes/bell-times-follow-the-day.md)"}
++]
+-- 
+2.43.0
+

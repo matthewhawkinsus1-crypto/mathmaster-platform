@@ -1,0 +1,180 @@
+From c2d646fb712b54aeae412825ba5e471ee8e26189 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 08:27:14 +0000
+Subject: [PATCH 1/2] The Section menu of the student preview has a name
+
+The label had no htmlFor.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../notes/preview-section-named.md            | 11 +++
+ .../teacher/LessonPreflightModal.jsx          |  4 +-
+ .../previewSectionNamedJourneys.mjs           | 67 +++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 5 files changed, 87 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/preview-section-named.md
+ create mode 100644 tests/browser/teacherWorkflow/previewSectionNamedJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16aa0b1c8ec47cd59677f9e9100bdde23..5a63410560d19871e32e022666f9bd1a3bb97533 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: The Section menu of the student preview has a name
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/previewSectionNamedJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/preview-section-named.md b/docs/plans/switch-ledger/notes/preview-section-named.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..8eda711d9f348ac8179f638c22b8d5a7a084c744
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/preview-section-named.md
+@@ -0,0 +1,11 @@
++# The Section menu of the student preview has a name (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** in the review before assigning, the word "Section" stood above the preview's menu but was not tied to it, so the menu had no name for a screen reader.
++
++**What changes, for a teacher who uses a screen reader, or presses the word:** the menu is named "Section", and a press on the word goes to it.
++
++**What does not:** nothing looks different, and the preview shows the same.
++
++Held by `tests/browser/teacherWorkflow/previewSectionNamedJourneys.mjs`.
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index 5a13afb5ff3ec1073a94bdbe7f53661e7ef1e6ad..4c1f9c7f2568c1df60b60aa7fcc3e7174c7b1c10 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -1985,8 +1985,8 @@ export const LessonPreflightModal = ({
+ 
+   const demoControls = (
+     <>
+-      <label style={{ display: 'block', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, marginBottom: 4 }}>Section</label>
+-      <select value={demoActivityIndex} onChange={(event) => { setDemoActivityIndex(Number(event.target.value)); setDemoQuestionIndex(0); }} style={{ ...inputStyle, marginBottom: 14 }}>
++      <label style={{ display: 'block', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, marginBottom: 4 }} htmlFor="preview-section">Section</label>
++      <select id="preview-section" value={demoActivityIndex} onChange={(event) => { setDemoActivityIndex(Number(event.target.value)); setDemoQuestionIndex(0); }} style={{ ...inputStyle, marginBottom: 14 }}>
+         {previewActivities.map((activity, index) => <option key={activity.id || activity.sectionId} value={index}>{activity.title} ({activity.role.toUpperCase()})</option>)}
+       </select>
+       {currentPolicy && (
+diff --git a/tests/browser/teacherWorkflow/previewSectionNamedJourneys.mjs b/tests/browser/teacherWorkflow/previewSectionNamedJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..2d3a6c60d30632559b8dc82977707c6c4d63145f
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/previewSectionNamedJourneys.mjs
+@@ -0,0 +1,67 @@
++// THE STUDENT PREVIEW'S SECTION MENU HAS A NAME.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/previewSectionNamedJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// The review before assigning, student preview: the word "Section" stood above its
++// menu but was not tied to it, so a screen reader read the menu with no name. Here:
++// the menu is named "Section", a press on the word goes to it, and it still works.
++//
++// Exit code 1 on any finding.
++import { mkdirSync, readFileSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++const LESSON = readFileSync(new URL('../../../teacher-import-jsons/algebra2-honors-module1/L1_Day1_Interval_Domain_Range.json', import.meta.url));
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const open = async (name) => {
++    const item = page.locator('nav, aside').getByRole('button', { name }).first();
++    if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++    await item.click();
++  };
++  await open(/Assignments/);
++  const creator = page.locator('summary', { hasText: 'Create and Assign' }).first();
++  if (!(await creator.evaluate((summary) => summary.parentElement.open))) await creator.click();
++  await page.locator('input[type="file"][accept="application/json,.json"]').setInputFiles({ name: 'lesson.json', mimeType: 'application/json', buffer: LESSON });
++  const review = page.locator('[aria-label="Lesson pre-flight review"]');
++  await review.waitFor({ timeout: 300000 });
++  await review.getByRole('navigation', { name: 'Review steps' }).getByRole('button', { name: /Check/ }).click();
++  const more = review.getByRole('button', { name: /Preview controls/ });
++  const words = review.getByText('Section', { exact: true });
++  await review.getByRole('button', { name: /Open the student preview/ }).click();
++  if (width < 700) await more.click();
++  await words.waitFor({ timeout: 60000 });
++  const menu = review.getByRole('combobox', { name: 'Section', exact: true });
++  check(await menu.count() === 1, `${label}: the menu is named "Section"`);
++  await words.click();
++  check(await page.evaluate(() => document.activeElement.tagName) === 'SELECT', `${label}: a press on the word goes to the menu`);
++  await words.locator('xpath=following-sibling::select[1]').selectOption({ index: 1 });
++  check(await words.locator('xpath=following-sibling::select[1]').inputValue() === '1', `${label}: another section can be chosen`);
++  await shot(page, `preview-${label}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nThe section menu has a name.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871eed9985f8c60028db78f950409fc81ee..41f1748a8708dcaa3016598113c6c8e60c7dcdba 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // A menu with no name.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/previewSectionNamedJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From bf2e0c985d706d4c907463caba6504850437d0b5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 08:27:16 +0000
+Subject: [PATCH 2/2] Ledger: The Section menu is tied to its word, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../src/components/teacher/LessonPreflightModal.jsx.json         | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index 2386ec03102c8c130ee5b045878d645b534833e6..8a7b39dd08483d4d719140e6b23ccbea51efff29 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"24c86f7f7c825cc5","at":"+1635","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): -              {AI_BUILD_OFFERED && ("},
++{"key":"39112a225d7e474e","at":"+1988,2","box":"a","what":"The Section menu is tied to its word, for the owner's yes (notes/preview-section-named.md)"},
+ {"key":"54d141e383271356","at":"+1797","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -          <legend style={legendStyle}>Guided Notes by section</legend>"},
+ {"key":"60ed0c75195c149f","at":"+1804","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                {humanRole(role)} Guided Notes"},
+ {"key":"75233d852b5fa0af","at":"+1807","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                  <option value=\"authoredOnly\">Only when meaningful notes are authored</option>"},
+-- 
+2.43.0
+

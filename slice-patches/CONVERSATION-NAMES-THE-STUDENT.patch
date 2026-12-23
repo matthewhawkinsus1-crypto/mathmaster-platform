@@ -1,0 +1,171 @@
+From be8b91de19101e060a0521ed6d2cce86c0a3ce93 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 08:27:12 +0000
+Subject: [PATCH 1/2] Worth a conversation names the student as a person would
+
+The name was in list order inside a sentence.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../notes/conversation-names-the-student.md   | 11 ++++
+ src/components/teacher/WorthAConversation.jsx |  3 +-
+ .../conversationNamesTheStudentJourneys.mjs   | 53 +++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 5 files changed, 73 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/conversation-names-the-student.md
+ create mode 100644 tests/browser/teacherWorkflow/conversationNamesTheStudentJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16aa0b1c8ec47cd59677f9e9100bdde23..130f2f1ccff5c6b685b9b1fc7fa099c6fc578dea 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: Worth a conversation names the student as a person would
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/conversationNamesTheStudentJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/conversation-names-the-student.md b/docs/plans/switch-ledger/notes/conversation-names-the-student.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..2d93bf1b0cc5a1a4382ffdf97ff1627e3a54ccc7
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/conversation-names-the-student.md
+@@ -0,0 +1,11 @@
++# Worth a conversation names the student as a person would (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** for a student with nothing to look at, "Worth a conversation" read "Nothing from Ellis, Gray's attempts needs attention."
++
++**What changes, for a teacher who opens a student from Home or Grades:** it reads "Nothing from Gray Ellis's attempts needs attention."
++
++**What does not:** lists and headings still write the last name first.
++
++Held by `tests/browser/teacherWorkflow/conversationNamesTheStudentJourneys.mjs`.
+diff --git a/src/components/teacher/WorthAConversation.jsx b/src/components/teacher/WorthAConversation.jsx
+index e8f36aded58b5bf05cf2abdcbc420085158ff2a0..5a6ed8e6a7c2e52280f163f127e6300e943be2c4 100644
+--- a/src/components/teacher/WorthAConversation.jsx
++++ b/src/components/teacher/WorthAConversation.jsx
+@@ -1,5 +1,6 @@
+ import { useEffect, useMemo, useState } from 'react';
+ import { db } from '../../firebase.js';
++import { formatStudentName } from '../../platform/studentName.js';
+ import { reviewAttemptSignal, watchAttemptSignals } from '../../platform/teacher/attemptSignalsStore.js';
+ import {
+   NOT_CONCLUSIVE, REVIEW_NOTE_MAX, TEACHER_NOTE_HEADING, WORTH_A_CONVERSATION, WORTH_A_CONVERSATION_NOTE, describeAttemptSignals,
+@@ -136,7 +137,7 @@ export default function WorthAConversation({
+   const open = all.filter((signal) => !signal.reviewed);
+   const reviewed = all.filter((signal) => signal.reviewed);
+ 
+-  const who = studentName || 'this student';
++  const who = studentName ? formatStudentName({ name: studentName }, { lastFirst: false }) : 'this student';
+   const card = (signal) => (
+     <li key={signal.id} data-attempt-signal={signal.kind} style={cardStyle}>
+       <SignalFacts signal={signal} />
+diff --git a/tests/browser/teacherWorkflow/conversationNamesTheStudentJourneys.mjs b/tests/browser/teacherWorkflow/conversationNamesTheStudentJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..31901716f91ec8486880738ef69459f778f3d83e
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/conversationNamesTheStudentJourneys.mjs
+@@ -0,0 +1,53 @@
++// "WORTH A CONVERSATION" NAMES A STUDENT AS A PERSON WOULD.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/conversationNamesTheStudentJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// A student with nothing to look at read "Nothing from Ellis, Gray's attempts needs
++// attention." Here: "Nothing from Gray Ellis's attempts needs attention."
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const open = async (name) => {
++    const item = page.locator('nav, aside').getByRole('button', { name }).first();
++    if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++    await item.click();
++  };
++  await page.locator('[data-live-tile="910008"]').first().getByRole('button').first().click();
++  const line = page.locator('[data-student-profile-drawer="910008"] [data-worth-a-conversation]').getByText(/^Nothing from/);
++  await line.waitFor({ timeout: 60000 });
++  const said = (await line.innerText()).trim();
++  check(said === "Nothing from Gray Ellis's attempts needs attention.", `${label}: the name reads first name first`, said);
++  await line.evaluate((node) => node.scrollIntoView({ block: 'center' }));
++  await shot(page, `conversation-${label}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nIt names the student as a person would.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871eed9985f8c60028db78f950409fc81ee..a28f7010bdfee5b51453c91d0eaa3b62d168b203 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // "Nothing from Ellis, Gray's attempts"
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/conversationNamesTheStudentJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From f57e6fad6726f5adf5aa7f9b17563ee9baef513f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 08:27:13 +0000
+Subject: [PATCH 2/2] Ledger: The sentence reads the first name first, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../src/components/teacher/WorthAConversation.jsx.json        | 4 ++++
+ 1 file changed, 4 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/WorthAConversation.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/WorthAConversation.jsx.json b/docs/plans/switch-ledger/src/components/teacher/WorthAConversation.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..5a4493594834736eb14b409031ef3577325f3249
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/WorthAConversation.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"14884970c93bf939","at":"+140","box":"a","what":"The sentence reads the first name first, for the owner's yes (notes/conversation-names-the-student.md)"},
++{"key":"1f982cbadcc8608a","at":"+3","box":"a","what":"The sentence reads the first name first, for the owner's yes (notes/conversation-names-the-student.md)"}
++]
+-- 
+2.43.0
+

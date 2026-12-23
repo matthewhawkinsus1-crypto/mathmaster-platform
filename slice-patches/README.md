@@ -2,13 +2,79 @@
 
 **Every patch here changes what people see today, so each needs the owner's own yes before it merges** (box (a) in the switch ledger). Each stands alone on its base. Apply with `git am`, or `git am -3` where another patch here is already in.
 
+## Batch eleven
+
+Six patches on main `2e9ff54b9927`. No new words.
+
+| Patch | Walk row | What a person sees change | Who sees it |
+| --- | --- | --- | --- |
+| `SESSIONS-PER-WEEK-NAMED` | 457 | On Weekly Path, a press on the words "Sessions per week" does nothing. Before, it set the class to 3 sessions and saved that at once. A screen reader now reads each button as its number. | Teachers, laptop and phone |
+| `BELL-TIMES-FOLLOW-THE-DAY` | 429 | On Class & Bell Schedule, after "Use B Day Today" the times below are for B Day. Before, they stayed on A Day. | Teachers, laptop and phone |
+| `AWARD-BUTTON-SAYS-AWARD` | N66 | In "+ Points", pressing "Award +1" with no reason chosen no longer turns the button into "Retry". | Teachers, laptop and phone |
+| `CONVERSATION-NAMES-THE-STUDENT` | 434 | "Worth a conversation" reads "Nothing from Gray Ellis's attempts needs attention." Before, "Ellis, Gray's attempts". | Teachers, laptop and phone |
+| `STATUS-UNDER-ITS-HEADING` | 309 | On Google Classroom, step 1, "Not connected" starts where its heading starts. | Teachers, laptop and phone |
+| `PREVIEW-SECTION-NAMED` | 310 | In the student preview of the review before assigning, a press on the word "Section" goes to its menu, and a screen reader reads the menu by that name. | Teachers, laptop and phone |
+
+| Patch | sha256 | Tree it gives on `2e9ff54b9927` |
+| --- | --- | --- |
+| `SESSIONS-PER-WEEK-NAMED` | `17cf9bfd0aa007ddf99ce6e198a29b34dd1575be35c7c12c49793d6d820fa01f` | `2ce361d360b3` |
+| `BELL-TIMES-FOLLOW-THE-DAY` | `4d94343c80f1f9db11895780a2a8bd25d282fdb815fb41c85762439faa02c347` | `d6152d927cfc` |
+| `AWARD-BUTTON-SAYS-AWARD` | `a6dbbea1e9be2bc2ae03ffef60f69769207d227e370cd8dac47e84dba410d667` | `d585db24a0e2` |
+| `CONVERSATION-NAMES-THE-STUDENT` | `d2e0e45f45be087f3e07f1ea494467f4bce4abdf636052a7cb3a199d2fa4b2d3` | `31e9a3fa2fad` |
+| `STATUS-UNDER-ITS-HEADING` | `5fb38ff024f3ef19b977845e323c9ccb8e6421bba1185a06cd4751e890395276` | `a5de6b31830a` |
+| `PREVIEW-SECTION-NAMED` | `f7a3e1b3a1faea9d41e93241aec18bcf92864cbbbd213e329df825f150d6c049` | `5d53d07365f7` |
+
+The full run and the joined checks are in the table of batch ten: that tree holds both batches. Each patch alone: ledger 0, lint 0, its browser check passes, failed on the old code and failed on a planted fault.
+
+**First load:** `CONVERSATION-NAMES-THE-STUDENT` adds 8 bytes to teacher home. Everything else is 0.
+
+**Tested in today's teacher view only.** The "after" pictures were taken with batches seven to eleven together, so they also show "Ctrl K" from batch ten.
+
+**`BELL-TIMES-FOLLOW-THE-DAY`:** the row says the page opens on A Day on a B Day. That did not happen here. What did: after "Use B Day Today" the times stayed on A Day.
+
+**`AWARD-BUTTON-SAYS-AWARD`:** the test school has no server for awards, so the check sees the award sent again after a failure, not the points arriving.
+
+| Patch | Browser check |
+| --- | --- |
+| `SESSIONS-PER-WEEK-NAMED` | `sessionsPerWeekNamedJourneys.mjs` |
+| `BELL-TIMES-FOLLOW-THE-DAY` | `bellTimesFollowTheDayJourneys.mjs` |
+| `AWARD-BUTTON-SAYS-AWARD` | `awardButtonSaysAwardJourneys.mjs` |
+| `CONVERSATION-NAMES-THE-STUDENT` | `conversationNamesTheStudentJourneys.mjs` |
+| `STATUS-UNDER-ITS-HEADING` | `statusUnderItsHeadingJourneys.mjs` |
+| `PREVIEW-SECTION-NAMED` | `previewSectionNamedJourneys.mjs` |
+
+**SESSIONS-PER-WEEK-NAMED**
+
+![On Weekly Path, a press on the words "Sessions per week" does nothing. Before, it set the class to 3 sessions and saved that at once. A screen reader now reads each button as its number](pictures/sessions-per-week-named.jpg)
+
+**BELL-TIMES-FOLLOW-THE-DAY**
+
+![On Class & Bell Schedule, after "Use B Day Today" the times below are for B Day. Before, they stayed on A Day](pictures/bell-times-follow-the-day.jpg)
+
+**AWARD-BUTTON-SAYS-AWARD**
+
+![In "+ Points", pressing "Award +1" with no reason chosen no longer turns the button into "Retry"](pictures/award-button-says-award.jpg)
+
+**CONVERSATION-NAMES-THE-STUDENT**
+
+!["Worth a conversation" reads "Nothing from Gray Ellis's attempts needs attention." Before, "Ellis, Gray's attempts"](pictures/conversation-names-the-student.jpg)
+
+**STATUS-UNDER-ITS-HEADING**
+
+![On Google Classroom, step 1, "Not connected" starts where its heading starts](pictures/status-under-its-heading.jpg)
+
+**PREVIEW-SECTION-NAMED**
+
+![In the student preview of the review before assigning, a press on the word "Section" goes to its menu, and a screen reader reads the menu by that name](pictures/preview-section-named.jpg)
+
+
 ## Batch ten
 
 Six patches on main `2e9ff54b9927`. No new sentences: "Ctrl K" is what the new teacher view already says.
 
 | Patch | Walk row | What a person sees change | Who sees it |
 | --- | --- | --- | --- |
-| `ATTENDANCE-KEEPS-PLACE` | 179 | After a mark made by keyboard, the button just pressed keeps its blue outline and the keyboard stays on it. Before, nothing was marked. In the live room and Attendance History. | Teachers who use the keyboard, laptop and phone |
+| `ATTENDANCE-KEEPS-PLACE` | 179 | After a mark made by keyboard, the button just pressed keeps its blue outline and the keyboard stays on it. Before, nothing was marked. While a mark saves in Attendance History, the buttons fade. In the live room and Attendance History. | Teachers who use the keyboard, laptop and phone |
 | `ATTENDANCE-BY-LAST-NAME` | 220 | The live attendance list and Attendance History go by last name, as the roster does. Before, by first name. | Teachers, laptop and phone |
 | `CLASSES-SAID-ONCE` | 200 | On Classes, a card whose name holds its period says it once, and the line "Showing the class across all classes" is gone. | Teachers, laptop and phone |
 | `CLASS-MEMBERSHIP-IS-TEXT` | 190 | "Class membership is managed in Administration" is a line of text. Before, it was a button that did nothing. | Teachers who are not administrators, laptop and phone |
@@ -17,21 +83,21 @@ Six patches on main `2e9ff54b9927`. No new sentences: "Ctrl K" is what the new t
 
 | Patch | sha256 | Tree it gives on `2e9ff54b9927` |
 | --- | --- | --- |
-| `ATTENDANCE-KEEPS-PLACE` | `bef0d6a115547515686668d04ddb393c8eb2a1736f97f8ab914425281713e87e` | `5d5b842f56af` |
+| `ATTENDANCE-KEEPS-PLACE` | `befb89474e9210725418da92bac7cc2a25217f1c364dd23ef9f0f7da4c24df21` | `80880280eb40` |
 | `ATTENDANCE-BY-LAST-NAME` | `c4bb0c877291f2dd9ac03b0261c0ba70ba2b6f1d4cf36af65b0c22b03c8075a9` | `0012e706e747` |
 | `CLASSES-SAID-ONCE` | `dc7913f753a20a50fa735a3d3123ee643eade2e886eb5f60fa0eec0610a05860` | `25f56676766a` |
 | `CLASS-MEMBERSHIP-IS-TEXT` | `153ea5df0b399fef525de398d45bf780a4f763ee7b6b34596e14ae0746abd1bf` | `d3847a30ea9a` |
 | `FIND-KEY-FOR-THIS-COMPUTER` | `2063f3c0522a317c0fd676e072f2604c6a379c53cbc31851068d4476c1f14c0e` | `4042fe345f5e` |
 | `PERIOD-ONCE-IN-CHOICES` | `5de0397ab53249c490251b2b7f01765258f59ec67b988a651865f8ea33048511` | `8a46c31e2c99` |
 
-| Check, on batches seven to ten together, on main `2e9ff54b9927` (tree `5b15a925d96a`) | Result |
+| Check, on batches seven to eleven together, on main `2e9ff54b9927` (tree `e20c43d0f704`) | Result |
 | --- | --- |
-| Platform tests | Waiting for the run before it |
+| Platform tests | Running |
 | Lint, build, switch ledger | Clean; built; exit 0 |
 | Browser checks | Each patch's own passes, failed on the old code, and failed on a planted fault |
-| Shared walks (forced colors, large text, teacher screens, accessibility), on the same `src` as this tree; only a note, two browser checks and a comment changed after they began | Running |
+| Shared walks (forced colors, large text, teacher screens, accessibility) | Running on batches seven to ten, before the second cut below. Forced colors: exit 0. Batch eleven's are owed |
 
-This tree holds the second cut of `CLOSED-RECOVERY-NOT-READY`.
+This tree holds the second cuts of `CLOSED-RECOVERY-NOT-READY` and `ATTENDANCE-KEEPS-PLACE`.
 
 | First load, bytes as written | Student home | Teacher home |
 | --- | --- | --- |
@@ -44,7 +110,9 @@ Sign-in does not change.
 
 **Tested in today's teacher view only.** The new view draws the same attendance, Classes and student pages, but they were not opened there.
 
-**`ATTENDANCE-KEEPS-PLACE`:** the row says Tab starts again from the top of the page. In Chromium it does not: Tab went on to the next button before this patch too. What was lost was the outline and the focus. Other browsers and screen readers were not tried.
+**`ATTENDANCE-KEEPS-PLACE` is a second cut,** as audit nine asked: it tests that more presses while a mark is saving save nothing more, and it fades the buttons in Attendance History. The first cut is void.
+
+**The row for it:** the row says Tab starts again from the top of the page. In Chromium it does not: Tab went on to the next button before this patch too. What was lost was the outline and the focus. Other browsers and screen readers were not tried.
 
 **`ATTENDANCE-BY-LAST-NAME`:** names still read first name first ("Oakley Garza"), because existing tests hold that.
 
@@ -59,7 +127,7 @@ Sign-in does not change.
 
 **ATTENDANCE-KEEPS-PLACE**
 
-![After a mark made by keyboard, the button just pressed keeps its blue outline and the keyboard stays on it. Before, nothing was marked. In the live room and Attendance History](pictures/attendance-keeps-place.jpg)
+![After a mark made by keyboard, the button just pressed keeps its blue outline and the keyboard stays on it. Before, nothing was marked. While a mark saves in Attendance History, the buttons fade. In the live room and Attendance History](pictures/attendance-keeps-place.jpg)
 
 **ATTENDANCE-BY-LAST-NAME**
 
@@ -106,10 +174,10 @@ Six patches on main `2e9ff54b9927`. No new words: two sentences are said less of
 
 | Check, on batches seven, eight and nine together, on main `2e9ff54b9927` (tree `d3d7c27cdc2d`) | Result |
 | --- | --- |
-| Platform tests | Running |
+| Platform tests | 22,194 run, 22,192 passed, 0 failed, 2 skipped |
 | Lint, build, switch ledger | Clean; built; exit 0 |
 | Browser checks | Each patch's own passes and failed on the old code. Each but `TEAMS-TAB-WITHOUT-CLASSES` also failed on a planted fault |
-| Shared walks (forced colors, large text, teacher screens, accessibility) | Running |
+| Shared walks (forced colors, large text, teacher screens, accessibility) | Running, with batch ten added. Forced colors: exit 0 |
 
 **First load:** 0 bytes on sign-in, student home and teacher home, each patch and all six together.
 
@@ -171,10 +239,10 @@ Four patches on main `2e9ff54b9927`. Every word in them is already in the produc
 
 | Check, on batches seven, eight and nine together, on main `2e9ff54b9927` (tree `d3d7c27cdc2d`) | Result |
 | --- | --- |
-| Platform tests | Running |
+| Platform tests | 22,194 run, 22,192 passed, 0 failed, 2 skipped |
 | Lint, build, switch ledger | Clean; built; exit 0 |
 | Browser checks | Each patch's own passes and failed on the old code. Each but `TEAMS-TAB-WITHOUT-CLASSES` also failed on a planted fault |
-| Shared walks (forced colors, large text, teacher screens, accessibility) | Running |
+| Shared walks (forced colors, large text, teacher screens, accessibility) | Running, with batch ten added. Forced colors: exit 0 |
 
 | First load, bytes as written | Student home | Teacher home |
 | --- | --- | --- |

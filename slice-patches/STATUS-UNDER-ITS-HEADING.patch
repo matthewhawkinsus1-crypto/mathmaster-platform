@@ -1,0 +1,167 @@
+From ffdaee7cfc50116b7a244c904a5f20731ce13dec Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 08:27:17 +0000
+Subject: [PATCH 1/2] The Google Classroom status stands under its heading
+
+The line took the page's centered text.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../notes/status-under-its-heading.md         | 11 ++++
+ src/ClassroomManagerV2.jsx                    |  2 +-
+ .../statusUnderItsHeadingJourneys.mjs         | 56 +++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 5 files changed, 75 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/status-under-its-heading.md
+ create mode 100644 tests/browser/teacherWorkflow/statusUnderItsHeadingJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16aa0b1c8ec47cd59677f9e9100bdde23..4add82585f4d6aefb68c6bcd57845e69798830d5 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: The Google Classroom status stands under its heading
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/statusUnderItsHeadingJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/status-under-its-heading.md b/docs/plans/switch-ledger/notes/status-under-its-heading.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..36fc1a43843e75b23f35af6d04501b1394715470
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/status-under-its-heading.md
+@@ -0,0 +1,11 @@
++# The Google Classroom status stands under its heading (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** on Google Classroom, step 1, "Not connected" was centered under a longer heading, so it looked indented.
++
++**What changes, for a teacher:** the status starts where its heading starts.
++
++**What does not:** the words, the button and the connection are the same.
++
++Held by `tests/browser/teacherWorkflow/statusUnderItsHeadingJourneys.mjs`.
+diff --git a/src/ClassroomManagerV2.jsx b/src/ClassroomManagerV2.jsx
+index 989daab2da3a4f2a576444a0c86e148701c7fcf4..fd466db6971cc3ea36ff4ceca0b6d2f925006e07 100644
+--- a/src/ClassroomManagerV2.jsx
++++ b/src/ClassroomManagerV2.jsx
+@@ -636,7 +636,7 @@ export default function ClassroomManagerV2({
+ 
+       <section style={card}>
+         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+-          <div>
++          <div style={{ textAlign: 'left' }}>
+             <h3 style={sectionTitle}>1. Classroom connection</h3>
+             <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', marginTop: 4 }}>
+               {connection.connected ? 'Connected' : 'Not connected'}
+diff --git a/tests/browser/teacherWorkflow/statusUnderItsHeadingJourneys.mjs b/tests/browser/teacherWorkflow/statusUnderItsHeadingJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..36aac212325ca05070c8da7da12b8d30698dadf4
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/statusUnderItsHeadingJourneys.mjs
+@@ -0,0 +1,56 @@
++// THE GOOGLE CLASSROOM STATUS STANDS UNDER ITS HEADING.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/statusUnderItsHeadingJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// Google Classroom, step 1: "Not connected" was centred under a longer heading, so
++// it looked indented. Here: both start at the same place, at both widths.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const open = async (name) => {
++    const item = page.locator('nav, aside').getByRole('button', { name }).first();
++    if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++    await item.click();
++  };
++  await open(/Google Classroom/);
++  const heading = page.getByRole('heading', { name: '1. Classroom connection' });
++  await heading.waitFor({ timeout: 60000 });
++  const starts = await heading.evaluate((node) => {
++    const at = (element) => { const range = document.createRange(); range.selectNodeContents(element); return Math.round(range.getBoundingClientRect().left); };
++    return [at(node), at(node.nextElementSibling), node.nextElementSibling.innerText];
++  });
++  check(/^(Not connected|Connected)/.test(starts[2]), `${label}: the status is the line under the heading`, starts[2]);
++  check(starts[0] === starts[1], `${label}: both start at the same place`, starts.join(' '));
++  await shot(page, `status-${label}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nThe status stands under its heading.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871eed9985f8c60028db78f950409fc81ee..f5e13f088ae65eb7df3f0dbd2f776db9b4889c2d 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // The status looked indented.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/statusUnderItsHeadingJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From a1803871dfe00c846b9288dd4782c84c1b05c0e6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 08:27:18 +0000
+Subject: [PATCH 2/2] Ledger: Not connected starts where its heading starts,
+ box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json | 3 +++
+ 1 file changed, 3 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json b/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..9516d358275da4596e209c079d7764d1dbec31a0
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"93d0e4e0f244f30c","at":"+639","box":"a","what":"Not connected starts where its heading starts, for the owner's yes (notes/status-under-its-heading.md)"}
++]
+-- 
+2.43.0
+

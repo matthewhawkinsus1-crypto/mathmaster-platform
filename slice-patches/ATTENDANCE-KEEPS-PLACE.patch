@@ -1,6 +1,6 @@
-From b9f4c43ff7fc113f35c2d94791e19bb888f882e0 Mon Sep 17 00:00:00 2001
+From efbda449f9a1b5e7f1f1549ef6d6fb45daae17d5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 08:09:14 +0000
+Date: Wed, 23 Dec 2026 08:30:27 +0000
 Subject: [PATCH 1/2] Marking attendance keeps your place
 
 The pressed button was disabled while saving, which drops the keyboard focus.
@@ -8,12 +8,12 @@ The pressed button was disabled while saving, which drops the keyboard focus.
 Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
 ---
  .../workflows/student-teacher-journeys.yml    |  5 ++
- .../notes/attendance-keeps-place.md           | 11 +++
- .../teacher/AttendanceHistoryPanel.jsx        |  5 +-
+ .../notes/attendance-keeps-place.md           | 13 +++
+ .../teacher/AttendanceHistoryPanel.jsx        |  7 +-
  .../teacher/LiveAttendancePanel.jsx           |  5 +-
- .../attendanceKeepsPlaceJourneys.mjs          | 70 +++++++++++++++++++
+ .../attendanceKeepsPlaceJourneys.mjs          | 89 +++++++++++++++++++
  .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
- 6 files changed, 94 insertions(+), 4 deletions(-)
+ 6 files changed, 116 insertions(+), 5 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/attendance-keeps-place.md
  create mode 100644 tests/browser/teacherWorkflow/attendanceKeepsPlaceJourneys.mjs
 
@@ -35,10 +35,10 @@ index 791125b16aa0b1c8ec47cd59677f9e9100bdde23..822bd25cb12ea353156b9c1390a03003
        # says what it can still earn and until when ("Reopened: earn up to 50
 diff --git a/docs/plans/switch-ledger/notes/attendance-keeps-place.md b/docs/plans/switch-ledger/notes/attendance-keeps-place.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..68e4f340b8de1267b3c7a9479931b8cced84c17d
+index 0000000000000000000000000000000000000000..2d189507991acfdc709395fe245425fcf2e9d588
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/attendance-keeps-place.md
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,13 @@
 +# Marking attendance keeps your place (lane: polish fixes)
 +
 +Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
@@ -47,27 +47,32 @@ index 0000000000000000000000000000000000000000..68e4f340b8de1267b3c7a9479931b8cc
 +
 +**What changes, for a teacher who uses the keyboard:** the button just pressed keeps its blue outline, and the keyboard stays on it, in the live room and on Attendance History.
 +
++While a mark is saving in Attendance History, the buttons fade as they do in the live room; before, their words went gray.
++
 +**What does not:** a second press while a mark is saving still does nothing. What is saved is the same.
 +
 +Held by `tests/browser/teacherWorkflow/attendanceKeepsPlaceJourneys.mjs`.
 diff --git a/src/components/teacher/AttendanceHistoryPanel.jsx b/src/components/teacher/AttendanceHistoryPanel.jsx
-index 1ee18ef0c54de889bc69431c9ea9ff35539e5ce4..d23fc393ff59241d3920b12d40dce2bc9ca78e47 100644
+index 1ee18ef0c54de889bc69431c9ea9ff35539e5ce4..66646011741f2928de5e2608c6bcd720cdd9e269 100644
 --- a/src/components/teacher/AttendanceHistoryPanel.jsx
 +++ b/src/components/teacher/AttendanceHistoryPanel.jsx
-@@ -307,8 +307,9 @@ export default function AttendanceHistoryPanel({
+@@ -307,10 +307,11 @@ export default function AttendanceHistoryPanel({
                      <button
                        key={option.value}
                        type="button"
 -                      disabled={busyStudentId === id}
 -                      onClick={() => submitCorrection(student, option.value)}
-+                      // Not `disabled`: that throws the keyboard back to the top of the page after every mark.
++                      // Not `disabled`: that drops the keyboard's focus after every mark.
 +                      aria-disabled={busyStudentId === id || undefined}
 +                      onClick={() => { if (busyStudentId !== id) submitCorrection(student, option.value); }}
                        aria-pressed={effective?.mark === option.value}
-                       style={{ ...smallButtonStyle, background: effective?.mark === option.value ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', borderColor: effective?.mark === option.value ? '#1a73e8' : 'var(--mm-border)' }}
+-                      style={{ ...smallButtonStyle, background: effective?.mark === option.value ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', borderColor: effective?.mark === option.value ? '#1a73e8' : 'var(--mm-border)' }}
++                      style={{ ...smallButtonStyle, background: effective?.mark === option.value ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', borderColor: effective?.mark === option.value ? '#1a73e8' : 'var(--mm-border)', opacity: busyStudentId === id ? 0.55 : 1 }}
                      >
+                       {option.label}
+                     </button>
 diff --git a/src/components/teacher/LiveAttendancePanel.jsx b/src/components/teacher/LiveAttendancePanel.jsx
-index 63db22af7a7414f5a3550be33c45a72e6c385e10..2a7c0690f539c50987627bc3e615cb16b5fb5550 100644
+index 63db22af7a7414f5a3550be33c45a72e6c385e10..af7b0ac90ac59cc5d0668561c48c7cf94073ccde 100644
 --- a/src/components/teacher/LiveAttendancePanel.jsx
 +++ b/src/components/teacher/LiveAttendancePanel.jsx
 @@ -53,8 +53,9 @@ export default function AttendancePanel({ roster, attendanceByStudentId, onMark,
@@ -76,7 +81,7 @@ index 63db22af7a7414f5a3550be33c45a72e6c385e10..2a7c0690f539c50987627bc3e615cb16
                      type="button"
 -                    disabled={busy}
 -                    onClick={() => onMark(student, value)}
-+                    // Not `disabled`: that throws the keyboard back to the top of the page after every mark.
++                    // Not `disabled`: that drops the keyboard's focus after every mark.
 +                    aria-disabled={busy || undefined}
 +                    onClick={() => { if (!busy) onMark(student, value); }}
                      aria-pressed={mark === value || (value === LIVE_ATTENDANCE_MARK.ABSENT && attendanceIsAbsent(mark))}
@@ -84,10 +89,10 @@ index 63db22af7a7414f5a3550be33c45a72e6c385e10..2a7c0690f539c50987627bc3e615cb16
                    >
 diff --git a/tests/browser/teacherWorkflow/attendanceKeepsPlaceJourneys.mjs b/tests/browser/teacherWorkflow/attendanceKeepsPlaceJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..7920a4d4658199e3f8068eb47004ee720b26bef2
+index 0000000000000000000000000000000000000000..d4396018dae5dad036219a6ad7b8d1ab363a8f03
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/attendanceKeepsPlaceJourneys.mjs
-@@ -0,0 +1,70 @@
+@@ -0,0 +1,89 @@
 +// A KEYBOARD USER KEEPS THEIR PLACE WHILE MARKING ATTENDANCE.
 +//
 +//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
@@ -100,7 +105,9 @@ index 0000000000000000000000000000000000000000..7920a4d4658199e3f8068eb47004ee72
 +// the keyboard's place: no button was marked as the one in use.
 +// (In Chromium the next Tab still found
 +// its way to the next button.) Here, in the live room and on Attendance History: the mark is saved, the
-+// keyboard is still on the button pressed, and Tab goes on to the next one.
++// keyboard is still on the button pressed, and Tab goes on to the next one. And
++// while a mark is saving, the student's buttons are faded and more presses save
++// nothing more.
 +//
 +// Exit code 1 on any finding.
 +import { mkdirSync } from 'node:fs';
@@ -152,6 +159,23 @@ index 0000000000000000000000000000000000000000..7920a4d4658199e3f8068eb47004ee72
 +    await shot(page, `keeps-place-${place === 'the live room' ? 'room' : 'history'}-${label}`);
 +    await page.keyboard.press('Tab');
 +    check(/^BUTTON (Absent|Excused)$/.test(await where()), `${label}, ${place}: Tab goes on to the next one`, await where());
++    // Three presses at once, before the first is saved.
++    const events = () => page.evaluate(() => window.__mmHarnessStore.paths('').filter((entry) => /upport|ttendance/.test(entry)).length);
++    const before = await events();
++    const faded = await page.getByRole('button', { name: 'Present', exact: true }).first().evaluate(async (button) => {
++      // The page redraws right after each press, and the save takes longer.
++      const redrawn = () => new Promise((resolve) => { queueMicrotask(resolve); });
++      button.click();
++      await redrawn();
++      const { opacity } = getComputedStyle(button);
++      button.click();
++      await redrawn();
++      button.click();
++      return opacity;
++    });
++    await page.waitForTimeout(1500);
++    check(faded === '0.55', `${label}, ${place}: the buttons are faded while a mark is saving`, faded);
++    check(await events() === before + 1, `${label}, ${place}: three presses save one mark`, `${await events() - before} records`);
 +  }
 +  await context.close();
 +}
@@ -175,37 +199,38 @@ index d7a4a871eed9985f8c60028db78f950409fc81ee..c14788bf25d058ddef79cd1389df2dbb
 2.43.0
 
 
-From a526bd698b381808c1b80699745eb00835fb44dc Mon Sep 17 00:00:00 2001
+From 32ef8c5058abed12ee96f0fd696aeb759f7a0140 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 08:09:16 +0000
+Date: Wed, 23 Dec 2026 08:30:28 +0000
 Subject: [PATCH 2/2] Ledger: The keyboard stays on the mark just pressed, box
  a
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
 ---
- .../src/components/teacher/AttendanceHistoryPanel.jsx.json     | 3 +++
- .../src/components/teacher/LiveAttendancePanel.jsx.json        | 3 +++
- 2 files changed, 6 insertions(+)
+ .../src/components/teacher/AttendanceHistoryPanel.jsx.json    | 4 ++++
+ .../src/components/teacher/LiveAttendancePanel.jsx.json       | 3 +++
+ 2 files changed, 7 insertions(+)
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json
 
 diff --git a/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..38831f77c31b2891ef1651a1e46d98d1d25bb888
+index 0000000000000000000000000000000000000000..0119d0c41ad68eb46b06f52353173d9e3478a703
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json
-@@ -0,0 +1,3 @@
+@@ -0,0 +1,4 @@
 +[
-+{"key":"0324f945d3d30351","at":"+310,3","box":"a","what":"The keyboard stays on the mark just pressed, for the owner's yes (notes/attendance-keeps-place.md)"}
++{"key":"aa5dab45d3b16277","at":"+314","box":"a","what":"The keyboard stays on the mark just pressed, for the owner's yes (notes/attendance-keeps-place.md)"},
++{"key":"d6c2eda49f7718c1","at":"+310,3","box":"a","what":"The keyboard stays on the mark just pressed, for the owner's yes (notes/attendance-keeps-place.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..4c1724279489dae7b448270ae5a4440e502a7685
+index 0000000000000000000000000000000000000000..7b6ede91dffa753cd7b2a013c8a61f7a466e8854
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"546fe5e8617d3482","at":"+56,3","box":"a","what":"The keyboard stays on the mark just pressed, for the owner's yes (notes/attendance-keeps-place.md)"}
++{"key":"d2b82b53776e1870","at":"+56,3","box":"a","what":"The keyboard stays on the mark just pressed, for the owner's yes (notes/attendance-keeps-place.md)"}
 +]
 -- 
 2.43.0
