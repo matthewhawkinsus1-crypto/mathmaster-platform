@@ -2,6 +2,27 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 23 December 2026: `main` moved a sixth time, to `dc8f618d28a3`
+
+Full hash `dc8f618d28a3abd9c4eacbcfd8cffc52409ca311`. **All twelve apply unchanged, alone and together; every hash stays.** 61 files moved, none of them one these patches touch: no patch here touches answer checking, Live Challenge, sign-in, device storage or authoring. All twelve together: tree `27f9f2558bf079414c2c5ccf808b972c378a2b09`. Ledger: 0 on `main` alone, 0 on the whole stack.
+
+| Patch | Tree after, alone on `dc8f618d28a3` |
+| --- | --- |
+| `QUESTION-BENCH-READS-SECTIONS` | `e36f57a44088` |
+| `QUESTION-BENCH-SUBMIT-COUNTS` | `6ee12ff81d59` |
+| `HONORS-MIX-READS-SECTIONS` | `0c489d7aabc1` |
+| `TEKS-COUNTS-SUBMITTED-WORK` | `2028b4983a0d` |
+| `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` | `365d0f0221d2` |
+| `RECEIVED-COUNTS-QUESTIONS` | `45eba8c4a921` |
+| `CASE-REVIEW-UNFINISHED-COUNT` | `67439e829167` |
+| `CLASS-PAGE-COUNTS-ALL-SUPPORTS` | `e276de8aa3b2` |
+| `GRADE-EXPORT-ALREADY-EXPORTED` | `2ae19792087e` |
+| `MASTERY-MATRIX-SAYS-WEIGHTED` | `7b8521b839ca` |
+| `CASE-REVIEW-NOT-OPEN-YET` | `e8ce1345af47` |
+| `ACTION-CENTER-GRADE-EXPORT-NAME` | `6bf04d5bd171` |
+
+**Running there, in this order, one thing at a time, no result yet:** CI's plain checks, the tool tests and first load; the full platform suite; then all 69 browser jobs in CI's fonts, teacher side first.
+
 ## 23 December 2026, 14:12 UTC: the browser results below were drawn in the wrong font
 
 These containers drew the app's text in Inter. CI draws some of it in DejaVu Sans, which is wider, and most student and teacher screens in Liberation Sans, which is narrower. So a layout pass in Inter may fail on CI, and a layout red in Inter may be false. **So no browser job that measures anything counts until it has run again in CI's fonts.** One red here was probably the font: `pass3-graph-feature-rush` failed with the twelve, and the runner's lane saw the same job fail on `main` alone in Inter and pass whole in CI's fonts. It is in the list to run again.
@@ -17,7 +38,10 @@ These containers drew the app's text in Inter. CI draws some of it in DejaVu San
 
 **Nothing in this lane was changed, held or blocked because of a layout red**, so no decision has to be looked at again.
 
-**Running again now, in CI's fonts:** 67 of the 69 jobs, on the twelve together on `c9734b4b6bbe`, teacher side first.
+**Run again in CI's fonts, on the twelve together on `c9734b4b6bbe`: 13 jobs, 13 pass.** Then stopped, because `main` moved and the list was under a quarter done. Evidence for that base only.
+
+- Accessibility: ratchet; contrast and targets; contrast dark; keyboard and names; new teacher view; math tools lab, contrast dark; teacher large text, 3 parts; teacher screen sweep, 3 parts.
+- Journeys: `accommodation-review`.
 
 ## 23 December 2026: `main` moved a fifth time, to `0d0883f236ff`
 
