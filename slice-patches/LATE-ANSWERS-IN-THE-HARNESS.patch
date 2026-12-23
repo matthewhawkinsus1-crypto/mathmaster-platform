@@ -1,0 +1,20 @@
+diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
+index de659cff2aac097277a528428087849ac94a18f5..cd3273115aea6851741b1b77a4f04b3e56b2a2c5 100644
+--- a/tests/browser/teacherWorkflow/fakeFunctions.js
++++ b/tests/browser/teacherWorkflow/fakeFunctions.js
+@@ -1207,6 +1207,15 @@ const handlers = {
+     });
+     return change.response;
+   },
++  // Answers that arrived after an assignment closed: none wait, unless a journey sets
++  // `harness.lateAnswers` (rows as reviewLateAnswers lists them). A decision takes its rows out.
++  reviewLateAnswers: async ({ action, classIds = [], receiptIds = [], count } = {}) => {
++    const waiting = harness.lateAnswers || [];
++    if (action === 'list') return { answers: waiting.filter((row) => classIds.includes(row.classId)), truncated: false };
++    harness.lateAnswers = waiting.filter((row) => !receiptIds.includes(row.receiptId));
++    return { results: receiptIds.map((receiptId) => ({ receiptId, disposition: count ? 'accepted' : 'permanently-invalid', reason: null })) };
++  },
++
+   // The Student Case Review's read-only callable, with the real request
+   // validation, teacher-of-record decision and response projection
+   // (functions/shared/caseReviewEvidence.mjs) over the in-memory store.
