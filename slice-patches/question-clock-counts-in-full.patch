@@ -1,0 +1,318 @@
+diff --git a/docs/plans/switch-ledger/notes/ci-repair-question-clock.md b/docs/plans/switch-ledger/notes/ci-repair-question-clock.md
+new file mode 100644
+index 000000000..936784732
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/ci-repair-question-clock.md
+@@ -0,0 +1,31 @@
++# The clock on a question counts in full (lane ci-repair)
++
++Slice `slice-patches/question-clock-counts-in-full.patch`, on main `5f52032a5`. Given to this lane by the
++integrator on 23 December 2026; the fault was found by the accessibility lane and confirmed by audit eight.
++**It needs the owner's yes**, because a stored figure becomes larger.
++
++All five hunks are box **(d) a fix**.
++
++**The fault.** `useActiveTimeClock.js` took a question's stored time whenever the lesson's records were a new
++object. With nothing saved yet in a lesson, `App.jsx` hands it `tracker[activeAssignmentId] || {}`, a new empty
++object on every draw. So every redraw put the clock back to 0. Reproduced with the real hook: sixteen seconds on
++a question, drawn again four times, read 8, 1, 2, 3, 2; a first answer would have been saved with 2 seconds.
++The same happened, less often, once something was saved: a new copy of the records put the clock back to the
++stored time and dropped the seconds since.
++
++**The fix.** `src/app/student/activeTimeCarry.js`: another question or lesson takes its stored time; a stored
++time that went down is a reset (a teacher's reset writes an empty record) and is followed; otherwise the larger
++of the clock and the stored time stands.
++
++**The stored field whose meaning changes.** `grades/{studentId}.gradesByAssignment[assignmentId][questionIndex].timeSpent`:
++it was "at least the seconds since the last redraw before a save"; it becomes "the active seconds on the
++question since it was first shown". Larger or equal, never smaller. Nothing already stored is changed.
++Copies of the same figure: `studentResponseCheckpoints/{id}.clientMetadata.timeSpentSeconds`, and
++`elapsedSeconds` in the answer history (off today).
++
++**What reads it** is listed in `slice-patches/question-clock-counts-in-full.md`. The lesson's own seconds
++(`assignmentActivity.totalTimeSeconds`, `sessionActiveSeconds`) were never wrong and do not change: the
++interval and its idle and hidden checks are untouched.
++
++**The test that pins it.** `tests/platform/studentQuestionClockKeepsCounting.test.mjs`, with the real hook
++kept from draw to draw.
+diff --git a/docs/plans/switch-ledger/src/app/student/activeTimeCarry.js.json b/docs/plans/switch-ledger/src/app/student/activeTimeCarry.js.json
+new file mode 100644
+index 000000000..775c37bab
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/activeTimeCarry.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"7aa72721db653fdb","at":"+1,34 (added)","box":"d","what":"a fix (it needs the owner's yes, asked through the integrator on 23 December 2026: a student's time on a question is saved larger than before): new, imported only by useActiveTimeClock.js: what the question clock reads after a draw: another question or lesson takes its stored time, a stored time that went down is a reset, otherwise the larger of the clock and the stored time; tests/platform/studentQuestionClockKeepsCounting.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/student/useActiveTimeClock.js.json b/docs/plans/switch-ledger/src/app/student/useActiveTimeClock.js.json
+new file mode 100644
+index 000000000..f2f39e739
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/useActiveTimeClock.js.json
+@@ -0,0 +1,6 @@
++[
++{"key":"988124f017ebf0bb","at":"+21,2","box":"d","what":"a fix (it needs the owner's yes, asked through the integrator on 23 December 2026: a student's time on a question is saved larger than before): comment only: why the stored time is not simply taken on each new records object; tests/platform/studentQuestionClockKeepsCounting.test.mjs"},
++{"key":"de1a06197e0bd2d0","at":"+24,8","box":"d","what":"a fix (it needs the owner's yes, asked through the integrator on 23 December 2026: a student's time on a question is saved larger than before): the clock no longer goes back to the stored time (0 while nothing is saved) on every redraw; it asks activeTimeCarry.js, so the seconds since the question was shown are kept. The effect runs when it did; tests/platform/studentQuestionClockKeepsCounting.test.mjs"},
++{"key":"e443f4e5d11db8b3","at":"+18,2","box":"d","what":"a fix (it needs the owner's yes, asked through the integrator on 23 December 2026: a student's time on a question is saved larger than before): a ref holding what the last draw saw (which question, and its stored time); tests/platform/studentQuestionClockKeepsCounting.test.mjs"},
++{"key":"eaa0dc04d8a4485f","at":"+10","box":"d","what":"a fix (it needs the owner's yes, asked through the integrator on 23 December 2026: a student's time on a question is saved larger than before): the import of the rule; tests/platform/studentQuestionClockKeepsCounting.test.mjs"}
++]
+diff --git a/src/app/student/activeTimeCarry.js b/src/app/student/activeTimeCarry.js
+new file mode 100644
+index 000000000..f9a3257d6
+--- /dev/null
++++ b/src/app/student/activeTimeCarry.js
+@@ -0,0 +1,34 @@
++/*
++ * WHAT A STUDENT'S CLOCK ON A QUESTION READS AFTER THE PAGE IS DRAWN.
++ *
++ * The clock (useActiveTimeClock.js) counts seconds on the question on screen,
++ * starting from the time already stored for it. It used to take the stored
++ * time whenever the lesson's records were a new object. With nothing saved yet
++ * App hands it a new empty object on every draw, so every draw put the clock
++ * back to 0, and the time saved with a first answer was only the seconds since
++ * the last draw.
++ *
++ * The rule, in order:
++ *   - another question or another lesson is on screen: its stored time;
++ *   - the stored time for this question went down since the last draw: the
++ *     record was started again (a teacher's reset, the preview clearing its
++ *     own): the stored time;
++ *   - otherwise the larger of the clock and the stored time, so the seconds
++ *     counted since the question was shown are kept.
++ *
++ * `last` is what the previous draw saw ({ shown, stored }), or null.
++ */
++const seconds = (value) => {
++  const number = Number(value);
++  return Number.isFinite(number) && number > 0 ? number : 0;
++};
++
++export const activeTimeAfterDraw = ({ shown, stored, clock, last }) => {
++  const kept = seconds(stored);
++  const sameQuestion = Boolean(last) && last.shown === shown;
++  const startedAgain = sameQuestion && kept < seconds(last.stored);
++  return {
++    clock: sameQuestion && !startedAgain ? Math.max(seconds(clock), kept) : kept,
++    last: { shown, stored: kept },
++  };
++};
+diff --git a/src/app/student/useActiveTimeClock.js b/src/app/student/useActiveTimeClock.js
+index 537f865e1..bc171faaa 100644
+--- a/src/app/student/useActiveTimeClock.js
++++ b/src/app/student/useActiveTimeClock.js
+@@ -7,6 +7,7 @@
+  */
+ import { useEffect, useRef, useState } from 'react';
+ import { subscribeToReadingActivity } from '../../components/common/readingActivity.js';
++import { activeTimeAfterDraw } from './activeTimeCarry.js';
+ 
+ export function useActiveTimeClock({
+   user, activeView, activeAssignmentId, currentQuestionIndex, lastActivityRef, liveSessionActiveSecondsRef,
+@@ -14,9 +15,20 @@ export function useActiveTimeClock({
+ }) {
+   const [isIdle, setIsIdle] = useState(false);
+   const lastPointerRef = useRef(null);
++  // What the last draw saw: which question, and the time stored for it.
++  const lastDrawRef = useRef(null);
+ 
++  // The records are a new object on many draws (always, while nothing is
++  // saved), so the stored time is not simply taken: activeTimeCarry.js.
+   useEffect(() => {
+-    activeTimeRef.current = getModuleTime(activeWorkingTracker, currentQuestionIndex);
++    const next = activeTimeAfterDraw({
++      shown: `${activeAssignmentId}|${currentQuestionIndex}`,
++      stored: getModuleTime(activeWorkingTracker, currentQuestionIndex),
++      clock: activeTimeRef.current,
++      last: lastDrawRef.current,
++    });
++    lastDrawRef.current = next.last;
++    activeTimeRef.current = next.clock;
+   }, [activeAssignmentId, currentQuestionIndex, activeWorkingTracker]);
+ 
+   useEffect(() => {
+diff --git a/tests/platform/studentQuestionClockKeepsCounting.test.mjs b/tests/platform/studentQuestionClockKeepsCounting.test.mjs
+new file mode 100644
+index 000000000..5890fb164
+--- /dev/null
++++ b/tests/platform/studentQuestionClockKeepsCounting.test.mjs
+@@ -0,0 +1,180 @@
++// A STUDENT'S CLOCK ON A QUESTION COUNTS FROM WHEN THE QUESTION IS FIRST SHOWN.
++//
++// The clock (src/app/student/useActiveTimeClock.js) took its start from the
++// stored record whenever "the tracker" was a new object. With nothing saved
++// yet in a lesson, App hands it `tracker[assignmentId] || {}`: a new empty
++// object on every draw. So each redraw put the clock back to 0, and the time
++// saved with a student's first answer was only the seconds since the last
++// redraw (the accessibility lane's finding; audit eight read 8 s, then 1, 2,
++// 3, 1 in a 16 second visit).
++//
++// Here the real hook keeps its effects between draws (rerenderingHookShim.mjs),
++// one second at a time is counted by hand, and the page is drawn again in
++// between as App draws it.
++import test, { after, before, beforeEach } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++import { activeTimeAfterDraw } from '../../src/app/student/activeTimeCarry.js';
++
++let loader = null;
++let useActiveTimeClock = null;
++let mount = null;
++let tick = null;
++const realWindow = globalThis.window;
++const realDocument = globalThis.document;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ useActiveTimeClock } = await loader.ssrLoadModule('/src/app/student/useActiveTimeClock.js'));
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => {
++  await loader?.close();
++  globalThis.window = realWindow;
++  globalThis.document = realDocument;
++});
++beforeEach(() => {
++  tick = null;
++  // The page: listeners are taken and dropped, and the one-second count is ours to run.
++  globalThis.document = { hidden: false, addEventListener() {}, removeEventListener() {} };
++  globalThis.window = {
++    document: globalThis.document,
++    addEventListener() {},
++    removeEventListener() {},
++    setInterval(run) { tick = run; return 1; },
++    clearInterval() { tick = null; },
++  };
++});
++
++// A student on a question, as App draws it: the stored time is read from the tracker by index.
++const student = { role: 'student', id: 's-made-up' };
++const open = ({ tracker, assignmentId = 'lesson-made-up', index = 0 } = {}) => {
++  const refs = {
++    lastActivityRef: { current: Date.now() },
++    liveSessionActiveSecondsRef: { current: { assignmentId, seconds: 0 } },
++    activeTimeRef: { current: 0 },
++    pendingAssignmentSecondsRef: { current: 0 },
++  };
++  const propsFor = (next) => ({
++    user: student,
++    activeView: 'assignment',
++    activeAssignmentId: next.assignmentId ?? assignmentId,
++    currentQuestionIndex: next.index ?? index,
++    getModuleTime: (records, at) => Number(records?.[at]?.timeSpent) || 0,
++    activeSupportPresentation: { disableIdleTimer: false },
++    activeWorkingTracker: next.tracker,
++    ...refs,
++  });
++  const Host = (props) => { useActiveTimeClock(props); return null; };
++  const view = mount(Host, propsFor({ tracker }));
++  const seconds = (count) => { for (let second = 0; second < count; second += 1) { refs.lastActivityRef.current = Date.now(); tick(); } };
++  return { refs, seconds, draw: (next) => view.update(propsFor(next)), clock: () => refs.activeTimeRef.current, close: () => view.unmount() };
++};
++
++test('with nothing saved yet, redrawing the page does not put the clock back to 0', () => {
++  // App's own expression: `tracker[activeAssignmentId] || {}` is a new empty object on each draw.
++  const stored = {};
++  const page = open({ tracker: stored['lesson-made-up'] || {} });
++  page.seconds(8);
++  assert.equal(page.clock(), 8);
++  page.draw({ tracker: stored['lesson-made-up'] || {} });
++  assert.equal(page.clock(), 8, 'a redraw keeps the 8 seconds');
++  page.seconds(1);
++  page.draw({ tracker: stored['lesson-made-up'] || {} });
++  page.seconds(2);
++  page.draw({ tracker: stored['lesson-made-up'] || {} });
++  page.seconds(3);
++  page.draw({ tracker: stored['lesson-made-up'] || {} });
++  page.seconds(2);
++  // Sixteen seconds on the question: that is what a first answer would be saved with.
++  assert.equal(page.clock(), 16);
++  // The lesson's own seconds were never the fault, and count as before.
++  assert.equal(page.refs.pendingAssignmentSecondsRef.current, 16);
++  assert.equal(page.refs.liveSessionActiveSecondsRef.current.seconds, 16);
++  page.close();
++});
++
++test('with something saved, a redraw with a new copy of the same records keeps the seconds since', () => {
++  const page = open({ tracker: { 0: { timeSpent: 40 } } });
++  assert.equal(page.clock(), 40, 'a question opened again starts from its stored time');
++  page.seconds(5);
++  // The records arrive again as a new object (another question saved, or the server's copy came back).
++  page.draw({ tracker: { 0: { timeSpent: 40 }, 1: { timeSpent: 12 } } });
++  assert.equal(page.clock(), 45);
++  // The stored time catches up, or passes the clock (another tab): the larger stands.
++  page.draw({ tracker: { 0: { timeSpent: 45 } } });
++  assert.equal(page.clock(), 45);
++  page.draw({ tracker: { 0: { timeSpent: 90 } } });
++  assert.equal(page.clock(), 90);
++  page.close();
++});
++
++test('another question, or another lesson, starts from its own stored time', () => {
++  const records = { 0: { timeSpent: 40 }, 1: { timeSpent: 7 } };
++  const page = open({ tracker: records });
++  page.seconds(5);
++  page.draw({ tracker: records, index: 1 });
++  assert.equal(page.clock(), 7, 'the second question does not inherit the first one\'s 45');
++  page.seconds(3);
++  page.draw({ tracker: records, index: 2 });
++  assert.equal(page.clock(), 0, 'a question never opened starts at 0');
++  page.draw({ tracker: {}, index: 2, assignmentId: 'another-lesson' });
++  page.seconds(4);
++  page.draw({ tracker: { 0: { timeSpent: 40 } }, index: 0, assignmentId: 'lesson-made-up' });
++  assert.equal(page.clock(), 40, 'coming back reads what was stored, not what the other lesson counted');
++  page.close();
++});
++
++test('with nothing saved anywhere, the next question and the next lesson still start at 0', () => {
++  // Nothing stored for either, so only which question is on screen tells them apart.
++  const page = open({ tracker: {} });
++  page.seconds(5);
++  page.draw({ tracker: {}, index: 1 });
++  assert.equal(page.clock(), 0, 'the next question does not inherit 5 seconds');
++  page.seconds(4);
++  page.draw({ tracker: {}, index: 1, assignmentId: 'another-lesson' });
++  assert.equal(page.clock(), 0, 'the same number of question in another lesson does not inherit 4');
++  page.seconds(3);
++  page.draw({ tracker: {}, index: 1, assignmentId: 'another-lesson' });
++  assert.equal(page.clock(), 3);
++  page.close();
++});
++
++test('a stored time that goes down is a reset, and the clock follows it', () => {
++  // A teacher's reset of the question, or the preview's own clearing: the record starts again.
++  const page = open({ tracker: { 0: { timeSpent: 300 } } });
++  page.seconds(10);
++  page.draw({ tracker: { 0: { timeSpent: 0 } } });
++  assert.equal(page.clock(), 0);
++  page.seconds(6);
++  page.draw({ tracker: { 0: { timeSpent: 0 } } });
++  assert.equal(page.clock(), 6, 'and it counts in full from there');
++  page.close();
++});
++
++test('the rule, by itself: what the clock reads after a draw', () => {
++  const first = activeTimeAfterDraw({ shown: 'a|0', stored: 0, clock: 0, last: null });
++  assert.deepEqual(first, { clock: 0, last: { shown: 'a|0', stored: 0 } });
++  // The same question, nothing stored: the clock stands.
++  assert.equal(activeTimeAfterDraw({ shown: 'a|0', stored: 0, clock: 8, last: first.last }).clock, 8);
++  // Another question: its stored time, whatever the clock read.
++  assert.equal(activeTimeAfterDraw({ shown: 'a|1', stored: 3, clock: 8, last: first.last }).clock, 3);
++  // The same question, more stored than counted: the stored time.
++  assert.equal(activeTimeAfterDraw({ shown: 'a|0', stored: 20, clock: 8, last: first.last }).clock, 20);
++  // The same question, the stored time went down: a reset.
++  assert.equal(activeTimeAfterDraw({ shown: 'a|0', stored: 5, clock: 60, last: { shown: 'a|0', stored: 50 } }).clock, 5);
++  // The same stored time again is not a reset.
++  assert.equal(activeTimeAfterDraw({ shown: 'a|0', stored: 50, clock: 60, last: { shown: 'a|0', stored: 50 } }).clock, 60);
++  // What is not a number counts as 0, and the result is always a whole count of seconds or the stored figure.
++  assert.deepEqual(activeTimeAfterDraw({ shown: 'a|0', stored: undefined, clock: NaN, last: null }), { clock: 0, last: { shown: 'a|0', stored: 0 } });
++  assert.equal(activeTimeAfterDraw({ shown: 'a|0', stored: null, clock: 4, last: { shown: 'a|0', stored: 0 } }).clock, 4);
++});
++
++test('the clock asks the rule on each draw, and App still hands it the same things', () => {
++  const clock = readFileSync(new URL('../../src/app/student/useActiveTimeClock.js', import.meta.url), 'utf8');
++  assert.match(clock, /import \{ activeTimeAfterDraw \} from '\.\/activeTimeCarry\.js';/);
++  assert.doesNotMatch(clock, /activeTimeRef\.current = getModuleTime\(activeWorkingTracker, currentQuestionIndex\);/, 'the stored time is no longer taken on every new tracker object');
++  assert.match(clock, /\}, \[activeAssignmentId, currentQuestionIndex, activeWorkingTracker\]\);/, 'the effect runs when it did');
++  const app = readFileSync(new URL('../../src/App.jsx', import.meta.url), 'utf8');
++  assert.match(app, /: tracker\[activeAssignmentId\] \|\| \{\};/, 'App still makes a new empty object when nothing is saved: the clock must not depend on its identity');
++});

@@ -325,7 +325,34 @@ them (twelve hunks, box (a), Q229) and the ledger notes; code and tests are unch
 integrator).** For the second cut (`54b8d9e0…`), as audit eleven measured it in exact gzip bytes:
 sign-in 5 more, student 21 fewer, teacher 38 fewer, and the lazy Live Challenge chunk 69 more.
 
-## Where each patch stands (23 December 2026, 01:27 UTC): all five taken
+## 6. The clock on a question (a new job, 23 December 2026)
+
+Given by the integrator; found by the accessibility lane, confirmed by audit eight.
+
+**The fault, reproduced on main `5f52032a5`.** While nothing is saved yet in a lesson, the clock
+on a question went back to 0 at every redraw: `App.jsx` hands the clock a new empty object each
+draw, and `useActiveTimeClock.js` took the stored time (0) whenever that object was new. With
+the real hook and made-up data, sixteen seconds on a question read 8, 1, 2, 3, 2: a first
+answer would have been saved with 2 seconds.
+
+**The patch.** `slice-patches/question-clock-counts-in-full.patch`, on main `5f52032a5`; its
+`.md` has the tree after, the sha256, the checks, and the full list of readers. The clock now
+keeps the seconds since the question was first shown; another question starts from its own
+stored time; a stored time that goes down (a teacher's reset) is followed.
+
+**The stored field that changes meaning.**
+`grades/{studentId}.gradesByAssignment[assignmentId][questionIndex].timeSpent`: from now on the
+whole active time on the question. Larger than before, never smaller. Nothing stored is
+repaired. Read by: the gradebook's "Time:" per question, the "rapid correct" count behind
+"unusually fast" in the live monitor, support dashboard and student drawer, and "viewed" in
+case review.
+
+**First load.** The main `App` chunk grows about 0.14 kB gzip; sign-in is unchanged.
+
+**It needs the owner's yes** (the sentence for him is at the top of the patch's `.md`), and it
+is at audit eleven.
+
+## Where each patch stands (23 December 2026, 01:27 UTC): five taken, one at audit
 
 | Patch (`slice-patches/`) | sha256 | Audit |
 | --- | --- | --- |
@@ -334,6 +361,7 @@ sign-in 5 more, student 21 fewer, teacher 38 fewer, and the lazy Live Challenge 
 | `browser-driver-page-trail.patch` | `33ebcaef…` | audit four: take |
 | `browser-driver-page-trail-2.patch` | `f185ff74…` | audit four: take |
 | `tests-affected-shallow-clone.patch` (second cut) | `89212a65…` | audit four: take |
+| `question-clock-counts-in-full.patch` | `82ea56b1…` | at audit eleven; needs the owner's yes |
 
 Nothing is on main. Each reaches main only as a pull request the integrator opens on the owner's
 yes; the queue patch changes a workflow, and the counts patch needs a Functions deploy to count.
