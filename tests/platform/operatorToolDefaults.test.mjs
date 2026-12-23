@@ -40,6 +40,7 @@ export const OPERATOR_TOOLS = Object.freeze({
   'scripts/backfill-mastery-scoring.mjs': 'refuses',
   'scripts/backfill-test-cycle-evidence.mjs': 'refuses',
   'scripts/copy-district-settings.mjs': 'plan',
+  'scripts/count-late-arrivals.mjs': 'refuses',
   'scripts/district-readiness.mjs': 'refuses',
   'scripts/export-district-data.mjs': 'refuses',
   'scripts/grant-late-passes.mjs': 'refuses',
