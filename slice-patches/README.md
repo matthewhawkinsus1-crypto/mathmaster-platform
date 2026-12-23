@@ -4,7 +4,7 @@ Bases: `main` is `c9734b4b6` for the checker and `e9327740c` for the ASVAB files
 
 | Patch | Base (tree) | Tree after | sha256 | State |
 |---|---|---|---|---|
-| `WHOLE-BANK-CHECKER.patch` | main, then SECURE-TEST-FACTORED-FORM-ACCEPTED, then SECURE-TEST-FACTOR-BOX-KEY (`e191eccd2695`) | `1dc3770afa9b` | `d3d76b7b7b8c03fe3289e6470241b02f83731f9024b5dc5ed32936bab425a63f` | **Cut again on `c9734b4b6`**, for the grade 6 question that has landed: one line out of the known faults, one answer recorded again. No code changed since `236c7528e8dd…`. **Audit two: CONFIRMED, TAKE.** audit two read it twice: TAKE WITH CHANGES, two each time. All four are made here. Nothing visible changes. **It adds five names to a safety test's list, so it needs a yes that is not this lane's** |
+| `WHOLE-BANK-CHECKER.patch` | main `6cfea1a58`, then SECURE-TEST-FACTORED-FORM-ACCEPTED, then SECURE-TEST-FACTOR-BOX-KEY (`b456ab5bf9f5`) | `b32b86c749b7` | `430bdf8fcfe47c4f4f25e1f1067201ae1b9baf1830b5865b26d3309c59b29e71` | **Cut again after #941**, which changed 132 answers nobody had read; the check went red, as it should. They were read by one AI session, the lane that wrote the check, and no fault was found. Only the record and a table of who read what have changed since `d3d76b7b7b8c…`, which audit two confirmed up to `dc8f618d2`. It adds five names to a safety test's list, so it needs a yes that is not this lane's. Nothing visible changes |
 | `ASVAB-1-ACROSS-A-BRACKET.patch` | main (`d66b9a01062e`) | `dd2569aee814` | `cd2942f8bb35a7c41f63bcab22dbb9850d99c06aa35b81d8e987be163332eee7` | audit two: TAKE, on the owner's yes |
 | `ASVAB-2-SECOND-DRUM.patch` | on ASVAB-1 | `3bed4319d67c` | `66ace9a426a9c30a2eb3eeeec105082e3a9c6ae297aac2bee077f4f4075bc4a0` | audit two: TAKE, on the owner's yes |
 | `ASVAB-3-FRACTION-QUOTIENT.patch` | on ASVAB-2 | `04ffd1ffa446` | `c03350d075084adc9f3929596e322090fe7fde31f3aa7fc14a35b485a933540a` | audit two: TAKE, on the owner's yes |
@@ -44,20 +44,20 @@ Each was checked against the server's own function in the emulator, and each has
 - One line is added to a safety list, `tests/platform/operatorToolDefaults.test.mjs`: the tool refuses when run with no flags.
 - No server function and no page changes. First load: 0 bytes, since nothing the app loads is touched.
 
-### On `main` `dc8f618d2`
+### On `main` `6cfea1a58`
 
-`main` moved a sixth time (15:09, 23 December), and this time the grading code changed with it. Nothing had to be cut again.
+`main` moved twice more (16:32 and 17:09, 23 December). #941 changed the course questions, so WHOLE-BANK-CHECKER was cut again. Nothing else had to be cut again.
 
-| Patch | Tree on `dc8f618d2` |
+| Patch | Tree on `6cfea1a58` |
 |---|---|
-| ASVAB-1, 2, 3, 5, 6, in that order | `09ab8fd3fdbd`, `6d1d14dffd70`, `3fb6b5da83ac`, `90573455e0f2`, `cc43b163234d` |
-| ASVAB-FIVE-ON-MAIN | `2c59bb4618fd` |
-| The two SECURE-TEST patches, then WHOLE-BANK-CHECKER | `9444bc20d2a4`. The checker run there, through the changed grader: 0 new faults, 0 changed answers |
-| PATH-A, then PATH-B, then EXAM-PRACTICE-COMES-LATER | `08de76e2e0da`, `8c10bb8ccb75`, `5e6ee5d8445c` |
-| EXAM-PRACTICE-COMES-LATER alone; REPORT-SAVED-PATH-SETTINGS alone | `58f4e7929175`; `6a4427d7a415` |
-| All of them together, with the answer record written again | `fb43c14dae55`. The switch ledger is clean |
+| ASVAB-1, 2, 3, 5, 6, in that order | `3ac1ae5f05e3`, `5c784c40e8c4`, `250ac3ec3685`, `fb40e9b45997`, `9e286120f4f9` |
+| ASVAB-FIVE-ON-MAIN | `720e3145e14a` |
+| The two SECURE-TEST patches, then WHOLE-BANK-CHECKER | `b32b86c749b7` (new cut). 0 new faults |
+| PATH-A, then PATH-B, then EXAM-PRACTICE-COMES-LATER | `675d2cfac9ba`, `6bea8a1915fd`, `93c42b439725` |
+| EXAM-PRACTICE-COMES-LATER alone; REPORT-SAVED-PATH-SETTINGS alone | `3095b88d0d20`; `4518202035f6` |
+| All of them together, with the answer record written again | `8b2d04fca43d`. The switch ledger is clean |
 
-The full stack was run on `0d0883f23` (tree `4b6a69160dbc`, with the report's third cut): tests/tools, every plain check, the tests near these patches, first load by content (0 bytes), the three My Math Path emulator suites, Test Cycle certification, the two callable suites and the rules suite all exit 0. CI's browser jobs nearest these patches pass there in CI's fonts, 12 of 12. On `dc8f618d2`, on the last tree in the table, tests/tools (2,031 pass), every plain check, the ledger, the writing check, lint, build, the first-load budget, 110 tests near these patches and the three My Math Path suites all exit 0. The same 12 browser jobs are running again there.
+The full stack was run on `0d0883f23` (tree `4b6a69160dbc`, with the report's third cut): tests/tools, every plain check, the tests near these patches, first load by content (0 bytes), the three My Math Path emulator suites, Test Cycle certification, the two callable suites and the rules suite all exit 0. CI's browser jobs nearest these patches pass there in CI's fonts, 12 of 12. On `dc8f618d2` (tree `fb43c14dae55`), tests/tools (2,031 pass), every plain check, the ledger, the writing check, lint, build, the first-load budget, 110 tests near these patches and the three My Math Path suites all exit 0. The browser jobs there were lost when the machine restarted. **Running now on `6cfea1a58`:** the full platform suite, every emulator suite CI runs, and all of CI's browser jobs for these files, not a chosen few.
 
 ### HELD: My Math Path practice that will not open
 
