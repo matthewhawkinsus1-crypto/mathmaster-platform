@@ -1,3 +1,3 @@
 [
-{"key":"67c57140616623be","at":"+1,186 (added)","box":null,"what":"NEEDS A BOX: +.sv-g { box-sizing: border-box; padding: 0 16px 48px; color: var(--mm-text); font-size: calc(14 * var(--mm-px)); line-height: 1.45; text-al"}
+{"key":"67c57140616623be","at":"+1,186 (added)","box":"b","what":"Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."}
 ]

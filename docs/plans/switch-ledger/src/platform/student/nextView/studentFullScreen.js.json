@@ -1,3 +1,3 @@
 [
-{"key":"3dc6165226c68441","at":"+1,162 (added)","box":null,"what":"NEEDS A BOX: +import { useCallback, useEffect, useRef, useState } from 'react';"}
+{"key":"3dc6165226c68441","at":"+1,162 (added)","box":"b","what":"Slice 2g: where the browser refuses full screen, the top bar's button stays, keeps focus and says so. A later file; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLiveAndFullScreen.test.mjs, tests/browser/newStudentViewFrame.mjs --only=refused"}
 ]
