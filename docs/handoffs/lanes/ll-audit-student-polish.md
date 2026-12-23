@@ -91,6 +91,8 @@ Asked for by the lead after GRADES-CAUGHT-UP. I took the 29 patches that hold a 
 | Row 167 B, and B2 with the same line | `closedVerdictChip.mjs:123` | no Work View button on any phone it tries | none under 768 wide, and there must be one on the wider screens it adds | 2 on B, 2 red | yes: main never tried the wider screens |
 | GRADES-CAUGHT-UP, third cut | `studentGradesRaise.mjs:229`, `studentGradeCenterActions.test.mjs:247` | see its entry | see its entry | 5, 5 red | yes, stricter |
 
+**Checked against the lane's own list.** The student screens lane has since listed every existing check its 26 patches edit (`edited-checks.md` at `1c68de61f`), with the exit code of main's own copy for each. For the 21 of them on this page it names the same changed lines as mine, and I missed none. That includes the two that take something out, ROW-109 and ROW-235, which I had already broken by themselves. Its other five are not on this page, because no one has sent them to me: HISTORY-NO-ANSWERS-YET, PATH-MENU-AT-THE-LEFT, HINT-LINES-AT-THE-LEFT, REWARDS-WAITING-BUTTON and LABEL-BY-ITS-BOX.
+
 **Not run, only read:** `testCycleLifecycleQa.mjs`, because it needs the emulator. Its one change is the name of a button to press, "Start practicing", so it stops if the word is wrong. B2's copy of the opener line was broken on B only.
 
 **One gap on main, not from any patch:** in `liveChallengeGameRender.test.mjs` the points are read safely in two places and the test is content with one, so taking the safety off one of them does not turn it red.
