@@ -2,7 +2,7 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
-## 23 December 2026, 12:20 UTC: SIXTEEN, on the preview's head `58fc4d254`
+## 23 December 2026, 12:00 UTC: SIXTEEN, on the preview's head `58fc4d254`
 
 **Use this table.** Head `58fc4d2547b62203fd741772b99082a004cbbe2c`: the goal lane's given-week corrections are on it now, for trying. Take all sixteen together, in this order.
 
@@ -39,6 +39,14 @@ Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 | `tests/tools` (2,031), CI's plain checks, `switchLedger.test.mjs` (14), `algebra2RichReviewTools.test.mjs` (7, the one platform test that names `functionOperationsMath`) | the sixteen, with the four files of `main` `5e709c6d28ac` laid on: tree `35147643f01762cea1f64a3e36e302ac3e1bea26` | exit 0, each, but `audit:theme-colors` |
 
 `audit:theme-colors` is red on `58fc4d254` by itself. **Base change:** `main` moved to `5e709c6d28ac`; the preview does not hold it yet. No patch here touches its four files.
+
+**The audit's verdict on `58fc4d254`, 11:52 UTC, in short** (in full on its page): twelve of the fifteen TAKE as they are. `HELD-DEMO-WORDS-ON-115ca35d2` and `HELD-DEMO-LAST-TWO`: TAKE WITH CHANGE, "cut both again, for scripts/lib/demoSchoolPreviewPage.mjs only. Keep the lane's Class grid and Goals lines and the preview's new line; the preview's old Goals line goes." `DEMO-PATH`: TAKE WITH CHANGE, "needs CHANGE-7-QUINN.patch (fdb9aaf068fb) after the fifteen". Its tree: `affaebbd76da`. The lanes lead asked for the change folded into my own cut, or the reason for a difference.
+
+**My tree is `4655ff5645ef`, not `affaebbd76da`, on purpose.** The two crossed. All the audit asked for is met, by another way:
+- **The start page** is as asked. `HELD-DEMO-LAST-TWO` needed no new cut: it applies as it is once the words patch is cut again.
+- **Quinn's week.** `CHANGE-7` keeps the two sessions written by hand and has the server skip Quinn. `DEMO-GIVEN-WEEK` keeps the week as given, takes the two hand-written sessions out, and has the server do them, so every session in the school is still the server's own. There is one record of each, not two.
+- **What a visitor sees differently:** the count is "2 of 3" both ways. Quinn's grade so far is 73.33, as both sessions were all right, where the hand-written ones made 67.33. No words of the preview state that grade, but its picture `laptop-teacher-sees-the-given-week.jpg` may show it; the driver retakes it.
+- **The moved expectation, broken:** with `DEMO-GIVEN-WEEK`'s two demo files taken out, 4 of 6 tests are red, among them the new one, which wants exactly slots 1 and 2 done and no hand-written record.
 
 **Next, cut and not delivered: `DEMO-PRACTICE-TESTS`,** sha256 `e9f5af100c5ebc3596d9f5dcc44dad7815e95f2be6f16f4df5deaabc0070a212`, from `4655ff5645ef` to `45eec0e36bce76fd663c82ce6cd15824626bfe16`. The full suite is running on all seventeen.
 
