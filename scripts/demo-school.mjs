@@ -96,10 +96,12 @@ const announce = () => {
 };
 
 const { build, createServer } = await import('vite');
-// The switches the preview turns on, in this build only: the new student view, moving examples, fill-in notes, My goal.
+// The switches the preview turns on, in this build only: the new student view, moving examples, fill-in notes, My goal, teacher help.
 const previewSwitches = newStudentView ? {
   ...(await import('../tests/browser/teacherWorkflow/movingNotesNewView.vite.config.mjs')).default.define,
   'globalThis.__STUDENT_GOALS__': 'true',
+  // Every teacher guide, the ones the owner has not checked marked so (teacherGuidesSwitch.js, which stays false).
+  'globalThis.__TEACHER_GUIDES__': JSON.stringify('preview'),
 } : null;
 // The harness closes a worked example that opens by itself, for its own checks. A person trying the preview
 // should see it open, as a student does. A check that wants it closed sets this to false first.
@@ -156,7 +158,7 @@ if (!production) {
   const TYPES = {
     '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.html': 'text/html',
     '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff',
-    '.ttf': 'font/ttf', '.png': 'image/png', '.ico': 'image/x-icon', '.mp3': 'audio/mpeg', '.wav': 'audio/wav',
+    '.ttf': 'font/ttf', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon', '.mp3': 'audio/mpeg', '.wav': 'audio/wav',
   };
   const page = path.join(outDir, HARNESS_PAGE);
   http.createServer((request, response) => {

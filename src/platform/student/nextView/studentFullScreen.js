@@ -16,8 +16,10 @@
  * - Never during a secure exam: that screen has its own locked full screen
  *   (SecureExamContainer.jsx). While one is in progress this asks for
  *   nothing, and what the exam's full screen does changes no saved choice.
- * - A browser that has no full screen, or that refuses a press (a district's
- *   device policy), gets no button; the page still uses the whole window.
+ * - A browser that has no full screen gets no button; the page still uses the
+ *   whole window. One that refuses a press (a district's device policy) keeps
+ *   it: a button that goes away when pressed drops the student's focus. The
+ *   top bar's says so in words, and the next press asks again.
  * - THE ONE OWNER of full screen in the new view: the top bar's button and the
  *   question's (slice 5) both use this hook, so there is one saved choice, and
  *   what one of them asked for the other can end.
@@ -75,11 +77,11 @@ let entering = null;
  * { offered, on, toggle, leave }
  *
  * `blocked`: a secure exam is in progress. `leave({ keep })` leaves full
- * screen; with `keep` the saved choice stays.
+ * screen; with `keep` the saved choice stays. `toggle` answers false when the
+ * browser refused.
  */
 export const useStudentFullScreen = ({ studentId = null, blocked = false } = {}) => {
   const [on, setOn] = useState(isFullScreen);
-  const [refused, setRefused] = useState(false);
   const blockedRef = useRef(blocked);
   blockedRef.current = blocked;
   if (blocked) ours = false;
@@ -113,10 +115,13 @@ export const useStudentFullScreen = ({ studentId = null, blocked = false } = {})
       ours = false;
       saveStudentFullScreen(studentId, false);
       leave();
-      return;
+      return true;
     }
-    if (await enter()) saveStudentFullScreen(studentId, true);
-    else if (!blockedRef.current) setRefused(true);
+    if (await enter()) {
+      saveStudentFullScreen(studentId, true);
+      return true;
+    }
+    return blockedRef.current;
   }, [enter, leave, studentId]);
 
   useEffect(() => {
@@ -153,5 +158,5 @@ export const useStudentFullScreen = ({ studentId = null, blocked = false } = {})
     return stop;
   }, [blocked, enter, studentId]);
 
-  return { offered: fullScreenOffered() && !refused && !blocked, on, toggle, leave };
+  return { offered: fullScreenOffered() && !blocked, on, toggle, leave };
 };

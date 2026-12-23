@@ -137,6 +137,12 @@ others.push(...SIZES.map(([size, options]) => run(`The teacher's new view, ${siz
       await settle(teacher, 1500);
       await look(teacher, `laptop-teacher-new-${name}`);
     }
+    await teacher.getByRole('button', { name: 'Help', exact: true }).click();
+    await teacher.getByRole('button', { name: 'Set your bell times' }).last().click();
+    await teacher.getByRole('button', { name: 'Take me there' }).click();
+    await teacher.getByText('A/B Bell Schedule').first().waitFor();
+    await settle(teacher, 1500);
+    await look(teacher, 'laptop-teacher-new-5-guide');
   }
   await context.close();
 })));

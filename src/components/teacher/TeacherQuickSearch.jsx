@@ -4,6 +4,7 @@ import {
   RESULT_KIND, RESULT_KIND_LABEL, searchTeacherWorkspace,
 } from '../../platform/teacher/teacherSearch.js';
 import { findScreens } from '../../platform/teacher/nextView/teacherPlaces.js';
+import useGuidesInFind, { withGuides } from './guides/useGuidesInFind.js';
 
 /*
  * ONE BOX, AND THE KEYBOARD.
@@ -31,6 +32,10 @@ const KIND_TONE = {
 const SCREEN_KIND = 'screen';
 const kindLabel = (kind) => (kind === SCREEN_KIND ? 'Screen' : RESULT_KIND_LABEL[kind]);
 
+// Help guides among the results of the new teacher view (part B of docs/plans/2026-12-22-built-in-ai-design.md).
+// Off, as shipped (src/platform/teacher/guides/teacherGuidesSwitch.js), the build drops this whole statement.
+if (globalThis.__TEACHER_GUIDES__) KIND_TONE.guide = { bg: 'var(--mm-primary-soft)', fg: 'var(--mm-primary-text)', label: 'Guide' };
+
 export default function TeacherQuickSearch({
   open = false,
   students = [],
@@ -48,7 +53,7 @@ export default function TeacherQuickSearch({
   const [cursor, setCursor] = useState(0);
   const inputRef = useRef(null);
 
-  const results = useMemo(
+  const found = useMemo(
     () => {
       const found = searchTeacherWorkspace({ query, students, classes, assignments, standards });
       if (!withScreens) return found;
@@ -61,6 +66,10 @@ export default function TeacherQuickSearch({
     },
     [query, students, classes, assignments, standards, withScreens],
   );
+
+  // The switch is a constant of the build, so the hook is called on every render or on none.
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  const results = globalThis.__TEACHER_GUIDES__ ? withGuides(found, useGuidesInFind(query, open && withScreens)) : found;
 
   useEffect(() => { setCursor(0); }, [query]);
 
@@ -77,7 +86,8 @@ export default function TeacherQuickSearch({
 
   const choose = (result) => {
     if (!result) return;
-    onSelect?.(result);
+    if (globalThis.__TEACHER_GUIDES__ && result.open) result.open();
+    else onSelect?.(result);
     onClose?.();
   };
 
@@ -156,7 +166,7 @@ export default function TeacherQuickSearch({
                   }}
                 >
                   <span style={{ padding: '2px 8px', borderRadius: 999, background: tone.bg, color: tone.fg, fontSize: 'calc(10.5 * var(--mm-px))', fontWeight: 900, whiteSpace: 'nowrap' }}>
-                    {kindLabel(result.kind)}
+                    {globalThis.__TEACHER_GUIDES__ && tone.label ? tone.label : kindLabel(result.kind)}
                   </span>
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: 'block', fontWeight: 800, color: 'var(--mm-text-strong)' }}>{result.title}</span>

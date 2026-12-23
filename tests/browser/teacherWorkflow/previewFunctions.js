@@ -14,6 +14,7 @@ import { loadMyReviewWorkHandler, recordClosedPracticeHandler } from 'mathmaster
 import { harnessStore } from './fakeFirestore.js';
 import { TEACHER_EMAIL } from './fixture.js';
 import { httpsCallable as goalCallable } from './goalFunctions.js';
+import { httpsCallable as guideCallable } from '../teacherGuides/guideFunctions.js';
 import { keepEachPlayersOwn } from './onePlayerATab.js';
 
 export * from './goalFunctions.js';
@@ -63,6 +64,10 @@ const REVIEW_CALLABLES = {
   recordClosedPractice: (data) => recordClosedPracticeHandler({ db, auth: { studentId: studentId() }, data }),
 };
 
+// What four of the teacher guides ask a teacher to do, as the guides' own walk stands in for them. The lesson is always
+// the sample one: no AI is called.
+const GUIDE_CALLABLES = new Set(['issueClassJoinCode', 'resetStudentPasscode', 'familyOutreach', 'authorAssignmentWithAI']);
+
 const LIVE_CHALLENGE_CALLABLES = /LiveChallenge|ChallengeDryRun|GraphFeatureRush|InequalityRush|SystemsRush|LineGraph/;
 const school = { get: (path) => harnessStore.exportDoc(path), paths: (prefix) => harnessStore.paths(prefix), save: (docs) => harnessStore.importDocs(docs) };
 const callAsMe = async (name, data) => {
@@ -82,5 +87,5 @@ export const httpsCallable = (functions, name) => {
   if (LIVE_CHALLENGE_CALLABLES.test(name)) {
     return async (data) => ({ data: await navigator.locks.request('demo-school-live-challenge', () => callAsMe(name, data || {})) });
   }
-  return goalCallable(functions, name);
+  return (GUIDE_CALLABLES.has(name) ? guideCallable : goalCallable)(functions, name);
 };

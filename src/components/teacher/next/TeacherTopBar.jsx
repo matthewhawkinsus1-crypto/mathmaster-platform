@@ -12,13 +12,18 @@
  * where the screen can answer for all of them (app/screenScopes.js
  * `allowAllClasses`), as the classic class bar.
  */
-import { useEffect, useRef } from 'react';
+import { Suspense, lazy, useEffect, useRef } from 'react';
 import { formatBuildStamp } from '../../../platform/runtime/buildInfo.js';
 import { classToOpenOn, orderClassesForChooser, placeForTab } from '../../../platform/teacher/nextView/teacherPlaces.js';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
 
 const ALL = '__all__';
+
+// Teacher help (docs/plans/2026-12-22-built-in-ai-design.md, part B): the "?" beside Find and the panel it opens.
+// Declared only while the build's switch is on (src/platform/teacher/guides/teacherGuidesSwitch.js), so with it off
+// the build drops the button, the guides and their pictures, and this bar builds to exactly what it was.
+const TeacherHelp = globalThis.__TEACHER_GUIDES__ ? lazy(() => import('../guides/TeacherHelp.jsx')) : null;
 
 export default function TeacherTopBar({
   activeTab, activeView = null, onSelectTab, classes = [], activeClassId = null, onSelectClass, onFind, allowAllClasses = true,
@@ -62,7 +67,7 @@ export default function TeacherTopBar({
     return () => events.forEach((name) => window.removeEventListener(name, close));
   }, []);
 
-  return (
+  const bar = (
     <header className="tn-top">
       <label className="tn-class">
         <span className="tw-sr-only">Class</span>
@@ -119,4 +124,9 @@ export default function TeacherTopBar({
       </div>
     </header>
   );
+  // Folded here, around the whole bar: an `&& <TeacherHelp />` among the bar's children leaves its `false` in the
+  // built file with the switch off. The button puts itself beside Find (../guides/TeacherHelp.jsx).
+  return globalThis.__TEACHER_GUIDES__
+    ? <>{bar}<Suspense fallback={null}><TeacherHelp activeTab={activeTab} activeView={activeView} onOpenScreen={openTab} /></Suspense></>
+    : bar;
 }

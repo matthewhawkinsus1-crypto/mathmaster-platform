@@ -1,0 +1,3 @@
+[
+{"key":"6a047fbbea3b8f0b","at":"+1,50 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"}
+]

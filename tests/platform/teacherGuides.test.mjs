@@ -1,8 +1,10 @@
 // TEACHER HELP: ITS SWITCH, THE OWNER'S CHECK, AND THE SHAPE OF A GUIDE
 // (docs/plans/2026-12-22-built-in-ai-design.md, part B; decisions AI-5, AI-6).
 //
-// With the switch off the build must be byte for byte main's. The proof is the
-// build: each slice's report carries the two-build diff.
+// With the switch off the build must be byte for byte main's. That holds for
+// these shapes of the fold and not for others that look the same (a folded `&&`
+// inside the bar leaves its `false` behind), so the shapes are held here. The
+// proof is still the build: each slice's report carries the two-build diff.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -15,6 +17,8 @@ import { ALL_TEACHER_PLACES, TEACHER_PLACES, hasScreen } from '../../src/platfor
 
 const root = new URL('../../', import.meta.url);
 const raw = (file) => readFileSync(new URL(file, root), 'utf8');
+const squash = (text) => text.replace(/\s+/g, ' ');
+const SWITCH = 'globalThis.__TEACHER_GUIDES__';
 
 // 'preview' shows unchecked guides, so it is for the owner's own machine; true needs every guide checked.
 const mayShip = (value, checks) => value === false || (value === true && Object.values(checks).every(Boolean));
@@ -38,6 +42,32 @@ test('the owner\'s check has one line for each guide: a date or null', () => {
     assert.match(date, /^\d{4}-\d\d-\d\d$/, id);
     assert.ok(new Date(`${date}T12:00:00Z`).toISOString().startsWith(date), `${id}: ${date} is not a day`);
   });
+});
+
+test('the help is reached only through the folds that leave nothing behind', () => {
+  const bar = raw('src/components/teacher/next/TeacherTopBar.jsx');
+  const find = raw('src/components/teacher/TeacherQuickSearch.jsx');
+  const code = (source) => source.split('\n').map((line) => line.trim()).filter((line) => line.includes(SWITCH) && !line.startsWith('//'));
+  assert.deepEqual(code(bar), [
+    `const TeacherHelp = ${SWITCH} ? lazy(() => import('../guides/TeacherHelp.jsx')) : null;`,
+    `return ${SWITCH}`,
+  ]);
+  assert.ok(squash(bar).includes(`return ${SWITCH} ? <>{bar}<Suspense fallback={null}><TeacherHelp activeTab={activeTab} activeView={activeView} onOpenScreen={openTab} /></Suspense></> : bar; }`), 'the bar has one folded return, last');
+  assert.deepEqual(code(find), [
+    `if (${SWITCH}) KIND_TONE.guide = { bg: 'var(--mm-primary-soft)', fg: 'var(--mm-primary-text)', label: 'Guide' };`,
+    `const results = ${SWITCH} ? withGuides(found, useGuidesInFind(query, open && withScreens)) : found;`,
+    `if (${SWITCH} && result.open) result.open();`,
+    `{${SWITCH} && tone.label ? tone.label : kindLabel(result.kind)}`,
+  ]);
+  const others = readdirSync(new URL('src', root), { recursive: true })
+    .map((file) => `src/${file}`.replaceAll('\\', '/'))
+    .filter((file) => /\.(jsx?|mjs)$/.test(file) && !/\/guides\//.test(file) && !['src/components/teacher/next/TeacherTopBar.jsx', 'src/components/teacher/TeacherQuickSearch.jsx'].includes(file))
+    .filter((file) => /__TEACHER_GUIDES__|teacher\/guides\/|\/guides\/(TeacherHelp|useGuidesInFind|openHelp)/.test(raw(file)));
+  assert.deepEqual(others, [], 'nothing else in the app reaches the help');
+});
+
+test('a guide the owner has not checked says so, first thing', () => {
+  assert.match(squash(raw('src/components/teacher/guides/TeacherHelpPanel.jsx')), /<article className="tg-guide" data-guide=\{guide\.id\}> \{!checked && <p className="tg-mark">Draft\. /);
 });
 
 test('every guide has what a teacher in a hurry needs, in short sentences', () => {

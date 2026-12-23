@@ -10,6 +10,7 @@
  *   full      full screen is the whole page's, only on a press; remembered on the device and taken up on the first press
  *             after a reload; Up leaves it and goes up, keeping the choice; the button ends it for good
  *   round     a Live Challenge round covers the places: Tab skips them, and the account menu opens over it;
+ *   refused   a browser that refuses full screen: the button stays, keeps focus and says so
  *   notices   the pack-up line, a Spotlight request and a Live Challenge invite are full-width rows under the bar; a
  *             student who declutters sees one
  *   phone     More holds Rewards, Tests, the account and Log Out; Escape closes it and focus is back on More; no target
@@ -153,6 +154,34 @@ const scenes = {
     await page.waitForTimeout(400);
     check(!(await inFullScreen(page)) && await saved(page, PLAIN) === null, 'full: the button ends it, and it is forgotten');
     await context.close();
+  },
+  // A browser that refuses: the button stays, keeps focus and says so, until the student moves on from it.
+  refused: async () => {
+    const said = (page) => page.locator('.sv-top [role="status"]').filter({ hasText: 'Full screen is not available here' });
+    for (const [studentId, theme] of [[PLAIN, 'light'], [SUPPORTED, 'dark']]) {
+      const { context, page, errors } = await openStudent({ studentId, params: WARM_UP_OPEN, ...LAPTOP, colorScheme: theme });
+      await page.evaluate(() => { window.asked = 0; document.documentElement.requestFullscreen = () => { window.asked += 1; return Promise.reject(new TypeError('not granted')); }; });
+      const button = page.locator('[data-student-full-screen]');
+      const before = await button.boundingBox();
+      const focused = () => button.evaluate((node) => node === document.activeElement);
+      check(await said(page).count() === 0, `refused ${theme}: nothing said before a press`);
+      await button.focus();
+      for (const [key, asked] of [['Enter', 1], ['Space', 2]]) {
+        await page.keyboard.press(key);
+        await page.waitForTimeout(200);
+        check(await page.evaluate(() => window.asked) === asked && await said(page).count() === 1 && await focused(), `refused ${theme}: ${key} asks, the button says it is not available and keeps focus`);
+      }
+      const words = await said(page).evaluate((node) => { const r = node.getBoundingClientRect(); return { inside: r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, cut: node.scrollWidth > node.clientWidth + 1, height: r.height }; });
+      check(words.inside && !words.cut && words.height > 20 && JSON.stringify(await button.boundingBox()) === JSON.stringify(before), `refused ${theme}: the words are whole and on screen, and the bar does not move`, words);
+      await shot(page, `laptop-full-screen-refused-${theme}`);
+      await page.keyboard.press('Tab');
+      check(await said(page).count() === 0 && await button.count() === 1, `refused ${theme}: the words go when the student moves on, and the button stays`);
+      await button.click();
+      await page.waitForTimeout(200);
+      check(await said(page).count() === 1 && await focused(), `refused ${theme}: the same for a click`);
+      check(errors.length === 0, `refused ${theme}: no page error`, errors);
+      await context.close();
+    }
   },
   notices: async () => {
     // On Grades: Home draws the Live Challenge as a card of its own.

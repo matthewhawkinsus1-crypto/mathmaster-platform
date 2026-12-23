@@ -1,3 +1,3 @@
 [
-{"key":"2c1609bb718053ef","at":"+1,157 (added)","box":"b","what":"Slices 1c and 1d, a new later file: full screen on a press, remembered on the device per student, one state for the top bar's button and the question's. Imported only by the chrome; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLiveAndFullScreen.test.mjs, tests/browser/newStudentViewFrame.mjs"}
+{"key":"3dc6165226c68441","at":"+1,162 (added)","box":"b","what":"Slice 2g: where the browser refuses full screen, the top bar's button stays, keeps focus and says so. A later file; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLiveAndFullScreen.test.mjs, tests/browser/newStudentViewFrame.mjs --only=refused"}
 ]

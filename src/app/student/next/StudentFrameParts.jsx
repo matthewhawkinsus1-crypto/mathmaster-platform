@@ -206,13 +206,29 @@ export function StudentFramePoints({ points = null }) {
   );
 }
 
-/** Full screen, and the way out of it, in the same corner (studentFullScreen.js). */
+/**
+ * Full screen, and the way out of it, in the same corner (studentFullScreen.js).
+ * Where the browser refuses it, the button stays, focus with it, and the words
+ * are under it until the student moves on from the button.
+ */
 export function StudentFullScreenButton({ on = false, onToggle = null }) {
+  const button = useRef(null);
+  const [refused, setRefused] = useState(false);
+  const press = async () => {
+    // Safari does not focus a button that is clicked, and it is leaving the button that takes the words away.
+    button.current?.focus();
+    // Taken away first, so a second refusal is read out too.
+    setRefused(false);
+    setRefused(await onToggle?.() === false);
+  };
   return (
-    <button type="button" className="sv-tool" data-student-full-screen={on ? 'on' : 'off'} aria-label={on ? undefined : 'Full screen'} title={on ? undefined : 'Full screen'} onClick={onToggle}>
-      <StudentFrameIcon name={on ? 'leaveFullScreen' : 'fullScreen'} />
-      {on && <span>Exit full screen</span>}
-    </button>
+    <span className="sv-full">
+      <button ref={button} type="button" className="sv-tool" data-student-full-screen={on ? 'on' : 'off'} aria-label={on ? undefined : 'Full screen'} title={on ? undefined : 'Full screen'} onClick={press} onBlur={() => setRefused(false)}>
+        <StudentFrameIcon name={on ? 'leaveFullScreen' : 'fullScreen'} />
+        {on && <span>Exit full screen</span>}
+      </button>
+      <span className="sv-full__refused" role="status">{refused && !on ? 'Full screen is not available here' : ''}</span>
+    </span>
   );
 }
 

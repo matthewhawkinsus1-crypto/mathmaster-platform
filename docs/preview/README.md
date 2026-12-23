@@ -99,6 +99,10 @@ Start as **Devon Hale**, who has work in every state. Oakley Garza has extra tim
 9. **The new teacher view.** Press **Teacher: new view**. New here: **Class → Attendance** in one screen, **Setup → Class settings** in one list, one filter for Assignments and Library under **Plan**, and a layout for phones. The review before a lesson goes out names each question's TEKS. For a class with real grades, open **Grading** → **Gradebook** for Algebra II, Period 3, and choose **Remainder & Factor Theorems**; its export is under **TEAMS**. It is working, **not audited**. Attendance follows the real school calendar, so on a holiday it says the class does not meet: press **Class day before**.
 10. **See a student's work as the teacher.** As Devon, solve 4x + 7 = 31 in "Two-Step Equations on the Balance" (Classwork 1) and submit. Then open **Teacher: today's view** → **Students** → search **Hale** → **Two-Step Equations on the Balance** → **Work**: Question 2 says "Correct".
 11. **The new Grades page**, with **Hide grade** (it now also hides My Path's "Grade so far" and a Test Cycle's scores), what is missing, and Late Passes in one place. The new look also reaches **My Path**, **Rewards**, **Tests** and Recovery. During a secure Test the side menu is gone until the test is turned in. On a phone, Rewards and Tests are under **More**.
+12. **Ten teacher guides, for you to check.** Press **Teacher: new view**, then the **?** at the top. Type what you want to do, or pick a guide. **Take me there** opens the right screen, and the steps stay beside it. Each one is marked "Draft" until you say it is right; no teacher sees a guide before that.
+   - **Reset a student's PIN**: use **Yael Castillo**, the one student who has a PIN.
+   - **Build a new lesson** always hands back the same sample lesson. No AI is called here.
+   - **Email or text a family**: do not send anything. The families are made up.
 
 The full list of what a student meets, and what works, is in [elements.md](elements.md).
 
@@ -139,6 +143,8 @@ The teacher sees it: ![](laptop-teacher-sees-devon.jpg)
 
 The teacher's new view, Home, Attendance, Class settings, Assignments, and Home on a phone: ![](laptop-teacher-new-1-home.jpg) ![](laptop-teacher-new-2-attendance.jpg) ![](laptop-teacher-new-3-class-settings.jpg) ![](laptop-teacher-new-4-assignments.jpg) ![](phone-teacher-new-1-home.jpg)
 
+A teacher guide, beside the screen it is about: ![](laptop-teacher-new-5-guide.jpg)
+
 My goal: ![](elements/my-goal.jpg) ![](elements/my-goal-set.jpg)
 
 Answers and solutions after work closes: ![](elements/closed-work-answers.jpg)
@@ -153,12 +159,13 @@ Devon's Home in today's view, to compare: ![](laptop-devon-6-home-in-todays-view
 
 | Part | From | Audited |
 | --- | --- | --- |
-| Home, Assignments, one assignment, the question page, Grades, Late Passes, the top bar and More, My Path, Rewards, Tests, Recovery | the combined copy (places lane, `e5d551e61`), as it would merge | no |
+| Home, Assignments, one assignment, the question page, Grades, Late Passes, the top bar and More, My Path, Rewards, Tests, Recovery | the combined copy (places lane, `624ff4726`), as it would merge | no |
 | Moving examples, fill-in notes, and "Tips" | moving explanations lane, with MOVING-BACK and the newest NOTES-CLOZE | no, except "Tips" |
 | My goal, and the teacher's page of goals | goal setting lane, S1 corrections, E1, E2, E3, small numbers and its wording | the lane says E1 and E2 were; not checked here |
 | The new teacher view | teacher view lane, the iPad fix (T1) and P1 to P25 | no |
+| The ten teacher guides and the "?" | teacher guides lane; the "?" cut again by the teacher view lane to fit the new view | the original was; this cut is with the audit now |
 | Live Challenge sound (not listened to by the script) | Live Challenge sound lane | see that lane |
 
-All of it sits on `main` at `5f52032a5`. Left out: the teacher lane's switch that would make the new view the default, and the "?" that opens the ten teacher guides, which has to be cut again to fit the new teacher view.
+All of it sits on `main` at `06dfdc163`. The one thing left out is the teacher lane's switch that would make the new view the default.
 
 (For whoever updates this: `node scripts/preview-new-student-view-drive.mjs`, with the school running, tries all of the above and retakes the pictures; `node scripts/preview-elements-walk.mjs` does the same for elements.md (run it again with `--phone`).)

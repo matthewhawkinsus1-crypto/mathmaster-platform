@@ -84,7 +84,7 @@ const withFullScreen = async (run, { refuse = false, offered = true, saved = {} 
     await draw();
     await run({
       draw, say, hook: () => hook, other: () => other, asked: () => asked, saved: () => values.get(`${STUDENT_FULL_SCREEN_STORAGE_PREFIX}s1`) ?? null,
-      toggle: async () => { await React.act(async () => { await hook.toggle(); }); await say('fullscreenchange'); },
+      toggle: async () => { let answer; await React.act(async () => { answer = await hook.toggle(); }); await say('fullscreenchange'); return answer; },
       toggleOther: async () => { await React.act(async () => { await other.toggle(); }); await say('fullscreenchange'); },
       leave: async (options) => { await React.act(async () => { hook.leave(options); }); await say('fullscreenchange'); },
       escape: async () => { document.fullscreenElement = null; await say('fullscreenchange'); },
@@ -168,11 +168,15 @@ test('a secure exam has its own full screen: this one asks for nothing, offers n
   }, { saved: REMEMBERED });
 });
 
-test('a browser with no full screen, or one that refuses the press, gets no button', async () => {
+test('a browser with no full screen gets no button; one that refuses the press keeps it, says so, and is asked again', async () => {
   await withFullScreen(async (page) => { assert.equal(page.hook().offered, false); }, { offered: false });
   await withFullScreen(async (page) => {
     assert.equal(page.hook().offered, true);
-    await page.toggle();
-    assert.deepEqual([page.hook().offered, page.hook().on, page.saved()], [false, false, null]);
+    for (const presses of [1, 2]) {
+      assert.equal(await page.toggle(), false);
+      assert.deepEqual([page.hook().offered, page.hook().on, page.saved(), page.asked()], [true, false, null, presses]);
+    }
   }, { refuse: true });
+  // Only a refusal is told: not a press that worked, either way.
+  await withFullScreen(async (page) => { assert.deepEqual([await page.toggle(), await page.toggle()], [true, true]); });
 });
