@@ -1,9 +1,30 @@
 # Secure Test: the question beside the calculator and the reference sheet
 
-- **State (2026-12-23):** claim written and corrected at 01:45 UTC, waiting for the lead's word. **Nothing is cut and no file under `src/` has changed.**
+- **State (2026-12-23):** two patches cut on the lead's word and delivered for audit, in [`slice-patches/`](../../../slice-patches/README.md). Both **wait for the owner's yes**.
 - **Main measured:** `5f52032a5c5c`. Made-up students only, Firebase emulators, inside a network with no way out.
 
-## Correction, 01:45 UTC: a third fault, and row 33 does matter
+## Deliveries
+
+| Order | Patch | What it does | State |
+| --- | --- | --- | --- |
+| 1 | `TEST-TOOLS-ROOM-REMEASURED` | Fault C: the tools' room is measured again when the page widens | For audit |
+| 2 | `TEST-QUESTION-KEEPS-READABLE-WIDTH`, on top of 1 | Faults A and B: the question keeps a readable width | For audit |
+
+Shas, trees, tests and bytes are in the patches' README.
+
+## A teacher's own Test, seen on the emulators
+
+**No fault C there.** A made-up teacher's Test with a graphing calculator, a plain question and Data Modeling, opened by the real server functions. On main, moving to Data Modeling and back covered nothing and changed no width, at every size from 768 to 1920. The Test sits in its own frame, 880 pixels at most (`src/App.jsx:4523`), which does not widen. [picture](secure-test-squeeze/shots/07-teachers-test-before-after.jpg)
+
+So **fault C reaches nobody that was found today**, and its patch is a safeguard. My earlier "by reading a teacher's Test can show it" was wrong.
+
+**Fault A does reach it:** 271 pixels for the question at 768 wide and 323 at 820, before the patch.
+
+## Row 353, for the walk's list
+
+Open, reworded: **"1400 wide and up, after a question with a wide tool."** The picture behind it was made by a test script, but that case gives the same squeeze.
+
+## Correction, 01:33 UTC: a third fault, and row 33 does matter
 
 The first version of this page said the squeeze never happens to a student and that row 33 cures nothing. **Both are wrong in windows of 1400 and wider.** They hold at 1366 and below.
 
@@ -18,9 +39,9 @@ The first version of this page said the squeeze never happens to a student and t
 
 **With row 33 all twelve are right:** nothing is covered and the card has its full width. Measured with POLISH-33-PAGE-WIDTH, then STUDENT-PAGES-FILL-THE-WINDOW, on main `5f52032a5c5c`; both applied cleanly.
 
-**Who can meet it today:** the squeeze needs a wide tool in a Digital SAT practice test, and none of the 663 built-in SAT items uses a tool, so not today. The covering needs only the calculator, so by reading a teacher's own Test with Data Modeling and a graphing calculator can show it. That was measured on a practice test with a made-up Data Modeling question, not on a teacher's Test.
+**Who can meet it today:** the squeeze needs a wide tool in a Digital SAT practice test, and none of the 663 built-in SAT items uses a tool, so not today. The covering needs only the calculator, but a teacher's own Test was then walked and does not show it (above).
 
-**Proposed fix, not cut:** measure again whenever the question's column changes width, in `src/components/assessment/examToolDrawerHooks.js` alone. It uses no fixed page width, so it should hold with and without row 33; that is to be shown once it is cut.
+**Fixed by** patch 1, on main alone and over row 33.
 
 ## The main result
 
@@ -77,33 +98,16 @@ Share of the question on the screen, before anything is moved. Each window has a
 
 `src/platform/assessment/examToolLayout.js` promises the question at least 360 pixels, but checks that only when two tools are open. One tool docks from 720 up: 720 less the calculator's 480 leaves 240, and the card's margins take 36 more. The 360 is also a fixed number, so it does not grow with the student's text.
 
-## Proposed fix, not cut
+## The rule, for a teacher
 
-**The rule, for a teacher:** a tool sits beside the question only when the question keeps a readable width, about the width of a phone screen, and more when the student has made text bigger. If two tools do not both fit, opening one closes the other. If even one does not fit, it slides up from the bottom, as on a phone, and the student closes it to answer.
-
-| | |
-| --- | --- |
-| Files | `src/platform/assessment/examToolLayout.js` and `src/components/assessment/examToolDrawerHooks.js`; for B, also the line in each tool that asks whether to close (`SatReferenceSheet.jsx:371`, `GraphingCalculatorPanel.jsx:436`, `AssignmentReferenceSheet.jsx:129`) |
-| Not touched | `SecureExamContainer.jsx`, `QuestionEngine.jsx`, any stylesheet |
-| Also changes | The reference sheet on ordinary assignments, which uses the same rule |
-| The cost | From 720 to 839 wide a student can no longer see the question beside the tool. At 1366 with text at 150% or more, only one tool stays open |
-| STAAR windows patch | It changes `StaarShell.css` only, so no file is shared. Not applied here |
-| Not measured yet | First load, tests, and either change in a browser: nothing is written |
-
-**Recommendation:** cut C first, alone, since it changes nothing but the wrong cases. Then A and B as a second patch. Both wait for the owner's yes.
-
-**Decisions needed from the lead**
-
-1. Cut C? And A and B, only one, or neither?
-2. Should STAAR mode covering 86% to 97% of the question become its own row? It copies the real test, so I would leave it unless the owner says otherwise.
+A tool sits beside the question only when the question keeps a readable width: about the width of a phone screen, and more when the student has made text bigger. If two tools do not both fit, opening one closes the other. If even one does not fit, it slides up from the bottom, as on a phone, and the student closes it to answer.
 
 ## Not checked
 
-- A teacher's own secure Test on a page. By reading, it uses the same screen and rule but never offers a reference sheet, so only fault A could reach it.
 - A real Chromebook or tablet, Safari, Firefox.
 - STAAR mode ran on the repository's in-memory school, not the emulators, with one question, in light mode at ordinary text size.
+- Dark mode and forced colours with the patches on. They changed no width before, and the patches change no colour.
 - Work View on a phone: my script's click on the graphing question's button timed out. Not looked into.
-- No test suite, lint, build or switch ledger was run: nothing in the product changed.
 
 ## The rig
 
@@ -112,14 +116,14 @@ In `secure-test-squeeze/rig/`, built from the first-hour and Safari lanes' rigs.
 - **Shown first:** five real Google and Firebase addresses refused from Node and from a page (`prove.mjs`).
 - **The app's pages tried no outside address** in any run here.
 - **The emulators tried three at start**, all refused: two that ask "is this a Google machine?" and npm's version check.
-- `matrix.mjs` gives the widths, `wide-tool.mjs` fault C, `staar.mjs` the STAAR table, `not-a-student-fault.mjs` the two pictures.
+- `matrix.mjs` gives the widths, `wide-tool.mjs` fault C, `staar.mjs` the STAAR table, `not-a-student-fault.mjs` the two pictures, `teacher-test.mjs` and the two walks beside it the teacher's Test.
 
 ## Polish notes
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
-| Secure test, calculator open, Next to a Data Modeling question, 1440 wide | The calculator covers the start of the task | yes | student | `src/components/assessment/examToolDrawerHooks.js` (fault C) | made-up student and question |
-| Digital SAT practice test, one tool open, upright tablet | The question is a thin column, two to four words a line | yes | student | `src/platform/assessment/examToolLayout.js` (fault A) | made-up student, long question |
-| Digital SAT practice test, both tools open, text at 200% | Two words a line between the tools | no | student | the same file (fault B) | the same |
+| Digital SAT practice test with a wide tool in it, 1400 wide and up, tools left open while moving (row 353) | The question is one word a line, or a tool covers its start | yes | student, once a practice test has such a question | `src/components/assessment/examToolDrawerHooks.js` (patch 1) | made-up student and question |
+| Digital SAT practice test, one tool open, upright tablet | The question is a thin column, two to four words a line | yes | student | `src/platform/assessment/examToolLayout.js` (patch 2) | made-up student, long question |
+| Digital SAT practice test, both tools open, text at 200% | Two words a line between the tools | no | student | the same file (patch 2) | the same |
 | Digital SAT practice test, reference sheet open, text at 200% | "Close" touches the right edge of its button | no | student | `src/components/assessment/SatReferenceSheet.jsx` | the same |
 | STAAR mode, References and calculator both open, 1024 wide | The two windows hide nearly the whole question until one is moved or closed | yes | student | `src/components/staar/StaarShell.css` | the in-memory school's STAAR lesson |
