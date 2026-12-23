@@ -3186,6 +3186,34 @@ the lane's full run is on.
 files that both sides had changed without stopping, and I ran no test on it. The lane's full run is on
 `a4829086506c`.
 
+### Replaced again: the join had a failing test I did not find
+
+I confirmed `29a1c4f6fc05` without running a test on it, and said so. The Plane Space lane then found one red on
+it: `administrationPlainWords.test.mjs` looked for the "Administration" heading by an exact source line, and main's
+teacher view change (#958) gave that line a third title. On #954's head alone the test passes; on the join it
+failed. **I reproduced that: 0 of 1 on `29a1c4f6fc05`.** A merge that git makes without a conflict is not a tested
+merge, and here it was not.
+
+The recut: `JOIN-954-ON-958.patch` on `claude/lane-tool-sample-never-graded` at `865a3dac6`,
+sha256 `cddf6727bb34d31b16d5d81849d502b0df41db4c0f293bdafd8b907b602181f3`. Base unchanged, `272a602a8726`.
+
+| Check | Result |
+| --- | --- |
+| Same recipe (14 record conflicts, main's side, the patch) | tree `5484d6cba793`, as stated |
+| Against the join I confirmed | one file, that test: 2 lines added, 1 removed. It now finds the heading by `{adminMode ? 'Administration' :` and fails with a plain message if it is not there |
+| The test | 1 of 1 on the new tree |
+| Heading taken out of the screen | red |
+| The line's other two titles changed | green, as it should be |
+| Ledger against the base | exit 0 |
+
+**Confirmed.** The lane's other two planted faults (sentence missing, old wording) I did not repeat. A full run on
+the join with rows 533, 534 and 546 (`1ca38f591f7c`) is going at the lane; no result yet.
+
+**What this moves.** Every tree I confirmed on `29a1c4f6fc05` in the rounds below is now on a withdrawn base:
+Plane Space's line (fifty-first), the places set's fourth cut (forty-fifth), the joins of #934, #960 and #962
+(fifty-second) and ROW-405 on them (fifty-third). None of those patches or joins touches that test file, so they
+should apply unchanged and only the tree ids move; but the ids on this page for them no longer name what will land.
+
 ## Fifty-first round, 23 December: Plane Space in a straight line on #954 joined with main
 
 At the integrator's request, records only. The base is the join confirmed just above, tree `29a1c4f6fc05`. Lane
