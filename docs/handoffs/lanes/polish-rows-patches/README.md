@@ -149,7 +149,7 @@ Not repeated here: the smaller hover and error texts of 342 and 426; they are in
 
 ## Row 555: three typed lists that read no fractions
 
-`ROW-555.patch` (`8367c20feed4`), its own patch, on #954's join (tree `5484d6cba793`): tree `fe01cce19407`; after rows 533, 534, 546, 549 and 554, `16113345e079`. **Needs a Functions deploy, with or before Hosting. It waits for the owner's yes.** No switch, no stored work marked again.
+`ROW-555.patch` (`bba1e1a63585`), its own patch, on #954's join (tree `5484d6cba793`): tree `ddbdfc2e8dc1`; after rows 533, 534, 546, 549 and 554, `b3408d46fb1e`. **Needs a Functions deploy, with or before Hosting. It waits for the owner's yes.** No switch, no stored work marked again.
 
 - **True on main:** relation mapping's domain and range, function investigation's intercepts and function operations' excluded x-values mark "1/2" wrong and "0.5" right. For an exclusion of 1/3 no entry is right.
 - **The other half:** relation mapping and function operations skipped a fraction, so "1, 1/2" was right where only 1 is excluded. It is now wrong. "3/0" and "1 5/4" are not skipped either.
