@@ -52,6 +52,47 @@
 
 **On main `2e9ff54b9` (with #929):** all fifteen apply by plain `git am` as they are, each checked alone (`EXIT-TICKET-BACK-UNTIMED` and `REPAIR-IMPORT-KEEPS-SECTION` on the one they sit on), with the ledger at 0. The two Library patches together meet in one ledger record: the second needs it joined by hand, every entry kept.
 
+## On main `c9734b4b6bbe` (23 December, 10:08 UTC)
+
+Main moved with eight merges. **What ran on `2e9ff54b9927`, below, is evidence for that commit only.** The checks on the new main are running; nothing is READY until they are in.
+
+**Apply unchanged, each alone, ledger 0:**
+
+| Patch | New tree |
+| --- | --- |
+| ASSIGNMENT-MENU-EDIT-QUESTIONS | `ba840b0ee698` |
+| REVIEW-FIRST-BOX-QUIET | `e0c83d96d5ec` |
+| REVIEW-FIRST-BOX-WORDS | `749f8db14451` |
+| PACING-PLAIN-WORDS | `791e00ec2f2c` |
+| OLDER-LESSON-WORDS | `4c18fb6aa5ff` |
+| PASTED-QUESTION-KEEPS-ITS-SECTION | `d43a42271b51` |
+| REPAIR-IMPORT-KEEPS-SECTION, on PASTED | `10b3ce3ad3c8` |
+| LIBRARY-FILTERS-SAID | `a73f399d5706` |
+| HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE | `bff4af026107` |
+| HELD-EDITOR-SHOWS-THE-QUESTION | `9d3460568cad` |
+| HELD-CLIPBOARD-REFUSED-IN-WORDS | `a46ee8368e85` |
+| HELD-REPAIR-SAYS-WHAT-CHANGED | `93a8d0fdc712` |
+| HELD-REPAIR-CENTER-PLAIN-WORDS | `ca00604da92f` |
+| HELD-EDITOR-COUNTS-QUESTIONS | `7439efbacb53` |
+| HELD-EDITOR-NAMES-GRADE-EXPORT | `f62e803e0c3b` |
+
+**Re-cut on `c9734b4b6bbe`, ledger 0. The files here are the new cuts:**
+
+| Patch | sha256 | Tree | Why |
+| --- | --- | --- | --- |
+| ASSIGNMENT-MENU-FITS | `8303e9a1fd556bb57e3767959406df9f04d290b16229cd1a1fa0be412325926f` | `4c878ea55ced` | #922 took the letter L for its own journey in `journeys.mjs`; this one is M now. The product is the same |
+| REVIEW-ASKS-FIRST | `82de1151c60949fef1b57b2a009d84cfda3815805aa41d923c2a198cc2f7cdd3` | `76e8280ab665` | the ledger record only |
+| REVIEW-TITLE-ONCE | `a7e0900e8d42db0bfef954e4ee337e8d3f9692e893ff1734d071b1b1de7dfc7c` | `6f874aee36da` | the ledger record only |
+| EXIT-TICKET-TIMING-ENDS | `ec991bd71a0746d029ed3517098756ed819909054ed446582718e09fd6180ded` | `efa091c98108` | the ledger record only |
+| EXIT-TICKET-BACK-UNTIMED | `6b1f5f8e345fbd8c9a7c7f9c155fa010bfb70989a5fe42853e5f95d594f925fe` | `e35e0f26dc97` | on TIMING-ENDS; the ledger record only |
+| HELD-LIBRARY-OPENS-ITS-LESSON | `9b1d4eb99148c2e2ba7dace54e91912aa77a3173330e46102b401e5ea5719d02` | `978200b01e06` | **code:** #922 shows a Library lesson beside a class's list while it is assigned; this one shows it when it is opened. It now builds on #922's list, and a new test holds that one lesson, opened and then assigned, is drawn once. It needs its audit on this cut |
+
+All twenty-one joined: tree `846ba554852c`; the fifteen alone: `e4ab81907ae3`. No product or test file conflicts; the ledger records that meet need every entry kept.
+
+**#922 does nothing that one of these does.** It is about the "Assign to class" button; HELD-LIBRARY-OPENS-ITS-LESSON is about pressing a lesson's title. Before #922, both ended in a list without the lesson.
+
+**Files of these patches that moved:** `LessonPreflightModal.jsx`, `workspaceAssignmentActions.js`, `assignmentsTabView.jsx`, `tests/browser/teacherWorkflow/journeys.mjs`. **CI jobs whose files moved:** those of `student-teacher-journeys.yml`; and `vite.config.js`, which is in every build.
+
 ## Existing checks the fifteen edit
 
 Named by the lead's rule of 09:21 UTC ("EDITING A CHECK"). Every edit, against main `2e9ff54b9927`. "Main's copy" is main's own version of the check run on the code with all fifteen. The six held cuts of 23 December edit none.

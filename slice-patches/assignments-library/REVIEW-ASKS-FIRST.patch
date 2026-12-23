@@ -1,4 +1,4 @@
-From 27959f4e0005571ae0f50da0ecaa94b66377babe Mon Sep 17 00:00:00 2001
+From b5295e4f0bd7f67287f53f7ee9724b30625018f8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 03:46:32 +0000
 Subject: [PATCH 1/2] The review asks for title, dates and classes before it
@@ -35,10 +35,10 @@ index 000000000..a800076fc
 +
 +Held by `tests/platform/reviewAsksFirst.test.mjs` and `tests/platform/accessibilityNamedControls.test.mjs`.
 diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
-index 5a13afb5f..cbc2efd77 100644
+index e3be69b97..4440f7e3f 100644
 --- a/src/components/teacher/LessonPreflightModal.jsx
 +++ b/src/components/teacher/LessonPreflightModal.jsx
-@@ -1350,8 +1350,13 @@ export const LessonPreflightModal = ({
+@@ -1351,8 +1351,13 @@ export const LessonPreflightModal = ({
    const renderDetails = () => (
      <section aria-label="Details">
        {isNarrow && <StepBlockers blockers={blockersForStep(readiness, 'details')} />}
@@ -54,7 +54,7 @@ index 5a13afb5f..cbc2efd77 100644
  
        <div style={{ padding: '12px 14px', marginBottom: 16, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', border: '1px solid var(--mm-primary-border)', borderRadius: 9, fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
          <strong>AI-prepared Classroom and notes package.</strong> MathMaster carries the AI-written topic, post text, grade-passback settings, and two-page student-notes plan into the saved lesson. The teacher still chooses classes and dates here before anything is published.
-@@ -1405,14 +1410,6 @@ export const LessonPreflightModal = ({
+@@ -1406,14 +1411,6 @@ export const LessonPreflightModal = ({
            </div>
          )}
        </div>
@@ -69,7 +69,7 @@ index 5a13afb5f..cbc2efd77 100644
      </section>
    );
  
-@@ -2122,6 +2119,9 @@ export const LessonPreflightModal = ({
+@@ -2135,6 +2132,9 @@ export const LessonPreflightModal = ({
    const renderCheck = () => (
      <section aria-label="Check">
        {isNarrow && <StepBlockers blockers={blockersForStep(readiness, 'check')} />}
@@ -178,7 +178,7 @@ index 000000000..ad131edc5
 2.43.0
 
 
-From 493e1a000bae6452712ac2f1526194d190486dd1 Mon Sep 17 00:00:00 2001
+From 3403448f90233da573970ffad9b0bdd5da81f761 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 03:46:33 +0000
 Subject: [PATCH 2/2] Switch ledger: The review asks for title, dates and
@@ -192,21 +192,22 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/RepresentationAudit.jsx.json
 
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-index 2386ec031..a5861fda1 100644
+index 124dd3e23..0e4e5d08b 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-@@ -1,9 +1,12 @@
+@@ -1,4 +1,5 @@
  [
 +{"key":"2276205b714ca510","at":"+2122,3","box":"a","what":"The review's title, dates and classes come before its advice, for the owner's yes (notes/review-asks-first.md)"},
  {"key":"24c86f7f7c825cc5","at":"+1635","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): -              {AI_BUILD_OFFERED && ("},
  {"key":"54d141e383271356","at":"+1797","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -          <legend style={legendStyle}>Guided Notes by section</legend>"},
  {"key":"60ed0c75195c149f","at":"+1804","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                {humanRole(role)} Guided Notes"},
- {"key":"75233d852b5fa0af","at":"+1807","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                  <option value=\"authoredOnly\">Only when meaningful notes are authored</option>"},
- {"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "},
+@@ -7,5 +8,7 @@
  {"key":"96b784186f02b5d5","at":"+1629,5","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +            {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && ("},
--{"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"}
-+{"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"},
+ {"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"},
+ {"key":"b06fa1e68a6e5536","at":"+1796,12","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +      {globalThis.__CLASSWORK_NOTES__ && activityRoles.includes('classwork') ? ("},
+-{"key":"ea87034330d0104f","at":"+100","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';"}
 +{"key":"ba6f39c5e557ad28","at":"+1353,7","box":"a","what":"The review's title, dates and classes come before its advice, for the owner's yes (notes/review-asks-first.md)"},
++{"key":"ea87034330d0104f","at":"+100","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';"},
 +{"key":"ec085c3e8a920afc","at":"+1412,0","box":"a","what":"The review's title, dates and classes come before its advice, for the owner's yes (notes/review-asks-first.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/RepresentationAudit.jsx.json b/docs/plans/switch-ledger/src/components/teacher/RepresentationAudit.jsx.json

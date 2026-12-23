@@ -1,16 +1,16 @@
-From acc9fb6e3eecf391cfccd86532305572799c1036 Mon Sep 17 00:00:00 2001
+From 43719cbdfb8c60c4933a248cc7aab9db7d025458 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 06:00:30 +0000
+Date: Wed, 23 Dec 2026 10:21:17 +0000
 Subject: [PATCH 1/2] HELD: opening a lesson from the Library opens that lesson
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 ---
  .../notes/library-opens-its-lesson.md         |  11 ++
  src/AssignmentLibraryBase.jsx                 |   6 +-
- src/app/teacher/assignmentsTabView.jsx        |  42 ++++--
- tests/platform/libraryOpensItsLesson.test.mjs | 128 ++++++++++++++++++
+ src/app/teacher/assignmentsTabView.jsx        |  38 ++++-
+ tests/platform/libraryOpensItsLesson.test.mjs | 138 ++++++++++++++++++
  .../teacherScreensAccessibility.test.mjs      |   3 +-
- 5 files changed, 178 insertions(+), 12 deletions(-)
+ 5 files changed, 186 insertions(+), 10 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/library-opens-its-lesson.md
  create mode 100644 tests/platform/libraryOpensItsLesson.test.mjs
 
@@ -63,7 +63,7 @@ index 483d4fc1e..d5273f867 100644
                        // At least 24 px tall (WCAG 2.5.8): on a phone it was 23 px, beside the folder's open actions (a11y sweep 2026-11-28).
                        style={{ minHeight: 24, padding: 0, border: 0, background: 'transparent', color: 'inherit', font: 'inherit', letterSpacing: 'inherit', textRendering: 'inherit', textAlign: 'left', cursor: 'pointer' }}
 diff --git a/src/app/teacher/assignmentsTabView.jsx b/src/app/teacher/assignmentsTabView.jsx
-index f2d2260d6..d04edc642 100644
+index 140c77aaf..d7efca673 100644
 --- a/src/app/teacher/assignmentsTabView.jsx
 +++ b/src/app/teacher/assignmentsTabView.jsx
 @@ -28,9 +28,13 @@ import AssignmentCardMenu from '../../AssignmentCardMenu';
@@ -80,33 +80,26 @@ index f2d2260d6..d04edc642 100644
  
  export function renderAssignmentsTab(scope) {
    const {
-@@ -97,6 +101,16 @@ export function renderAssignmentsTab(scope) {
-     visibleAssignmentIds,
-     visibleAssignments,
-   } = scope;
+@@ -102,7 +106,17 @@ export function renderAssignmentsTab(scope) {
+   // card. It stays on screen until its editor closes.
+   const lessonBeingAssigned = assignments.find((assignment) => assignment.id === editingAssignmentId
+     && isLibraryAssignment(assignment) && !visibleAssignmentIds.includes(assignment.id));
+-  const shownAssignments = lessonBeingAssigned ? [...visibleAssignments, lessonBeingAssigned] : visibleAssignments;
++  const listAssignments = lessonBeingAssigned ? [...visibleAssignments, lessonBeingAssigned] : visibleAssignments;
 +  // THE LESSON THE LIBRARY WAS ASKED TO OPEN. The list may not have it: an old search hides it (cleared below, once),
 +  // or it is not the chosen class's. Then it is shown beside that class's lessons, and the banner says so, until the
 +  // teacher clears it or chooses another class.
 +  const askedId = libraryNavigation?.assignmentId;
 +  const chosenClass = activeClass?.classId || '';
-+  const showsExtra = askedId && !visibleAssignments.some(({ id }) => id === askedId)
++  const showsExtra = askedId && !listAssignments.some(({ id }) => id === askedId)
 +    && (!shownFromLibrary.has(libraryNavigation) || (chosenClass && !assignmentSearch.trim() && shownFromLibrary.get(libraryNavigation) === chosenClass));
 +  const extraLesson = showsExtra ? assignments.find(({ id }) => id === askedId) : undefined;
 +  const notThisClass = Boolean(extraLesson && chosenClass && !assignmentSearch);
-+  const shownAssignments = extraLesson ? [extraLesson, ...visibleAssignments] : visibleAssignments;
++  const shownAssignments = extraLesson ? [extraLesson, ...listAssignments] : listAssignments;
    return (
              <div>
                {/*
-@@ -121,7 +135,7 @@ export function renderAssignmentsTab(scope) {
-                 <h2 style={{ margin: 0 }}>
-                   Assignments
-                   <span style={{ marginLeft: '10px', fontSize: 'calc(14 * var(--mm-px))', fontWeight: 600, color: 'var(--mm-ink-muted)' }}>
--                    {visibleAssignments.length} {assignmentListIsFiltered ? 'shown' : 'total'}
-+                    {shownAssignments.length} {assignmentListIsFiltered ? 'shown' : 'total'}
-                   </span>
-                 </h2>
-                 <SearchField
-@@ -172,13 +186,13 @@ export function renderAssignmentsTab(scope) {
+@@ -178,9 +192,9 @@ export function renderAssignmentsTab(scope) {
                  </label>
                )}
  
@@ -118,22 +111,12 @@ index f2d2260d6..d04edc642 100644
                    <button type="button" onClick={() => setLibraryNavigation(null)} style={{ padding: '6px 10px', border: '1px solid #1a73e8', borderRadius: '6px', background: 'var(--mm-surface)', color: 'var(--mm-primary)', fontWeight: 'bold', cursor: 'pointer' }}>Clear filter</button>
                  </div>
                )}
--              {visibleAssignments.length === 0 && (
-+              {shownAssignments.length === 0 && (
-                 <EmptyState
-                   icon={assignmentSearch ? '🔍' : '📄'}
-                   title={assignmentSearch ? `No assignments match “${assignmentSearch}”` : 'No assignments here yet'}
-@@ -190,7 +204,7 @@ export function renderAssignmentsTab(scope) {
-                     : null}
-                 />
-               )}
--              {(() => {
-+              {((visibleAssignments) => {
-               const { inspectLibraryContentRepair, recoveryPreparationAvailable } = assignmentListKit;
-               const renderAssignmentCard = (assignment) => {
-                 const lifecycle = getAssignmentLifecycle(assignment, now);
-@@ -361,10 +375,21 @@ export function renderAssignmentsTab(scope) {
+@@ -365,13 +379,24 @@ export function renderAssignmentsTab(scope) {
+                 nowValue: now,
+                 gradingPeriodSettings,
                  flat: assignmentListIsFiltered,
+-                ...(lessonBeingAssigned && { assignments: shownAssignments }),
++                ...((lessonBeingAssigned || extraLesson) && { assignments: shownAssignments }),
                });
                return listGroups.map((group) => {
 +                const holdsAskedLesson = !shownFromLibrary.has(libraryNavigation) && group.assignments.some(({ id }) => id === askedId);
@@ -155,7 +138,7 @@ index f2d2260d6..d04edc642 100644
                        {listGroups.length > 1 && (
                          <h3 style={{ margin: '4px 0 10px', fontSize: 'calc(15 * var(--mm-px))', textAlign: 'left' }}>
                            {group.label} <span className="tw-pill">{group.assignments.length}</span>
-@@ -375,10 +400,11 @@ export function renderAssignmentsTab(scope) {
+@@ -382,10 +407,11 @@ export function renderAssignmentsTab(scope) {
                      </section>
                    );
                  }
@@ -168,21 +151,12 @@ index f2d2260d6..d04edc642 100644
                      className="tw-disclosure"
                      data-assignment-group={group.id}
                      open={open}
-@@ -393,7 +419,7 @@ export function renderAssignmentsTab(scope) {
-                   </details>
-                 );
-               });
--              })()}
-+              })(shownAssignments)}
-             </div>
-   );
- }
 diff --git a/tests/platform/libraryOpensItsLesson.test.mjs b/tests/platform/libraryOpensItsLesson.test.mjs
 new file mode 100644
-index 000000000..cf814ca4c
+index 000000000..bbeb03a2f
 --- /dev/null
 +++ b/tests/platform/libraryOpensItsLesson.test.mjs
-@@ -0,0 +1,128 @@
+@@ -0,0 +1,138 @@
 +/*
 + * "OPEN <LESSON> IN ASSIGNMENTS" OPENS THAT LESSON.
 + *
@@ -217,7 +191,7 @@ index 000000000..cf814ca4c
 +  const state = { groupsOpen: {}, search, chosen, navigation: libraryNavigation };
 +  const seen = [];
 +  const draw = () => view.renderAssignmentsTab({
-+    AssignmentIntake: 'x-intake', activeClass: { classId: state.chosen }, allStudents: [], assignmentFolderPaths: [], assignmentGroupOpen: state.groupsOpen,
++    AssignmentIntake: 'x-intake', activeClass: { classId: state.chosen }, allStudents: [], editingAssignmentId: state.editing || null, editingAssignmentDates: { dueAt: '', lateDueAt: '', classIds: [] }, assignmentFolderPaths: [], assignmentGroupOpen: state.groupsOpen,
 +    assignmentListIsFiltered: Boolean(state.search), assignmentListKit: kit, assignments: [GIVEN, ...COPIES], assignmentSearch: state.search, libraryNavigation: state.navigation, now: Date.parse('2026-12-23T15:00:00.000Z'),
 +    selectedAssignmentIds: new Set(), setAssignmentGroupOpen: (change) => { state.groupsOpen = change(state.groupsOpen); }, visibleAssignmentIds: [], visibleAssignments: state.search ? [] : listed,
 +    setAssignmentSearch: (value) => { state.search = value; seen.push(`search "${value}"`); }, setLibraryNavigation: (value) => { state.navigation = value; },
@@ -311,6 +285,16 @@ index 000000000..cf814ca4c
 +  assert.deepEqual(page.all(), ['given']);
 +  assert.equal(page.banner(), null);
 +});
++
++test('the lesson opened from the Library, then being assigned from its card, is drawn once', () => {
++  const page = screen({ folder: '', smartView: '', assignmentId: 'copy2' }, { chosen: 'c1', listed: [GIVEN] });
++  page.attach(page.group('library'));
++  page.state.editing = 'copy2';
++  assert.deepEqual(page.all(), ['given', 'copy2']);
++  // Another copy being assigned stays beside it.
++  page.state.editing = 'copy1';
++  assert.deepEqual(page.all().sort(), ['copy1', 'copy2', 'given']);
++});
 diff --git a/tests/platform/teacherScreensAccessibility.test.mjs b/tests/platform/teacherScreensAccessibility.test.mjs
 index cc6c8ebbc..31965e90b 100644
 --- a/tests/platform/teacherScreensAccessibility.test.mjs
@@ -329,19 +313,18 @@ index cc6c8ebbc..31965e90b 100644
 2.43.0
 
 
-From 0053f89b2d681400b11548298c90b3c5881e2844 Mon Sep 17 00:00:00 2001
+From ebbb20e02ea12b019e207a8b8351aa4bdc8930aa Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 06:00:31 +0000
+Date: Wed, 23 Dec 2026 10:21:18 +0000
 Subject: [PATCH 2/2] Switch ledger: HELD: opening a lesson from the Library
  opens that lesson
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 ---
- .../src/AssignmentLibraryBase.jsx.json            |  5 +++++
- .../src/app/teacher/assignmentsTabView.jsx.json   | 15 +++++++++++++++
- 2 files changed, 20 insertions(+)
+ .../switch-ledger/src/AssignmentLibraryBase.jsx.json |  5 +++++
+ .../src/app/teacher/assignmentsTabView.jsx.json      | 12 +++++++++++-
+ 2 files changed, 16 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
- create mode 100644 docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
 
 diff --git a/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
 new file mode 100644
@@ -355,26 +338,27 @@ index 000000000..7ece8c197
 +{"key":"fc57eeb8d74fe3d3","at":"+400","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
-new file mode 100644
-index 000000000..90dbe1f3f
---- /dev/null
+index 484948b45..6235db438 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
-@@ -0,0 +1,15 @@
-+[
-+{"key":"117123bd0462c9d9","at":"+207","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
+@@ -1,6 +1,16 @@
+ [
+ {"key":"1d52887822f3a122","at":"+100,6","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
 +{"key":"27a96b8383070b8d","at":"+31","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
-+{"key":"6974f2781567933f","at":"+191","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
-+{"key":"6fee0a319df82253","at":"+422","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
-+{"key":"78dd3aab44d483f0","at":"+189","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
-+{"key":"8ef23e9e3655817f","at":"+138","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
-+{"key":"a4344cf74dea7b12","at":"+403","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
-+{"key":"ad9833f3e03c477f","at":"+378,11","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
-+{"key":"b07ede8d6f40d9f4","at":"+392","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
-+{"key":"b6b7959ff82f21cd","at":"+104,10","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
-+{"key":"bab643e1a2198eae","at":"+407","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
-+{"key":"c344a58e7493e872","at":"+195","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
++{"key":"6974f2781567933f","at":"+197","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
++{"key":"72c32e50ca8a5ea6","at":"+382","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
++{"key":"78dd3aab44d483f0","at":"+195","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
++{"key":"84f1be911d12d828","at":"+109,11","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
+ {"key":"8ef23e9e3655817f","at":"+130","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
++{"key":"a4344cf74dea7b12","at":"+410","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
++{"key":"ad9833f3e03c477f","at":"+385,11","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
++{"key":"b07ede8d6f40d9f4","at":"+399","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
++{"key":"bab643e1a2198eae","at":"+414","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
+ {"key":"c344a58e7493e872","at":"+187","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
+-{"key":"cfb2bb48978f4f02","at":"+368","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"}
++{"key":"cfb2bb48978f4f02","at":"+368","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
 +{"key":"d99b9213ee301e30","at":"+35,3","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"}
-+]
+ ]
 -- 
 2.43.0
 

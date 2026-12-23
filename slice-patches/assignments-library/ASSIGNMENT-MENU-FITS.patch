@@ -1,4 +1,4 @@
-From 1c188c31b39b08f4f079c54089c85a790de2a82b Mon Sep 17 00:00:00 2001
+From f39c628f38a96d69c0d83254a3b6b42187d8e1b3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:58:00 +0000
 Subject: [PATCH 1/2] An assignment's menu opens where all of it can be seen
@@ -146,31 +146,31 @@ index 000000000..41bca5a84
 +  return above > below ? over : under;
 +};
 diff --git a/tests/browser/teacherWorkflow/journeys.mjs b/tests/browser/teacherWorkflow/journeys.mjs
-index c70aed9b5..683000943 100644
+index d64d5131b..2f8a7a839 100644
 --- a/tests/browser/teacherWorkflow/journeys.mjs
 +++ b/tests/browser/teacherWorkflow/journeys.mjs
 @@ -25,6 +25,7 @@
  //   I  the file is lost: download the exact file again
  //   J  export selected classes, not every class
  //   K  an assignment's "Export grades" arrives pre-scoped
-+//   L  every action of an assignment's ⋮ menu is on the screen
++//   M  every action of an assignment's ⋮ menu is on the screen
  //   +  a partial save failure stops the download and retries safely
  //
  // Exit code 1 on any finding. Screenshots in
-@@ -361,6 +362,39 @@ const journeys = {
-     expect('K', /Assignment: Linear Functions — Review/.test(await text(page.locator('[aria-label="Export scope"]'))), 'the scope names the assignment');
+@@ -391,6 +392,39 @@ const journeys = {
+     expect('L', await classBox.isChecked() && await card.getByRole('button', { name: 'Save Dates' }).isEnabled(), 'a class can be chosen and saved');
    },
  
 +  // The ⋮ menu opened wherever 260 px were free, so on a laptop it ran past the bottom of the window, or
 +  // cut its own last actions off (Delete among them). Its place is worked out in cardMenuPlacement.js.
-+  async L(page) {
++  async M(page) {
 +    const { width } = page.viewportSize();
 +    await page.setViewportSize({ width, height: 768 });
 +    await sidebar(page, 'Assignments');
 +    const buttons = page.getByRole('button', { name: /^More actions for/ });
 +    await buttons.first().waitFor();
 +    const count = await buttons.count();
-+    expect('L', count >= 3, `there are assignments to open the menu on (${count})`);
++    expect('M', count >= 3, `there are assignments to open the menu on (${count})`);
 +    for (let index = 0; index < count; index += 1) {
 +      for (const block of ['start', 'center', 'end']) {
 +        await buttons.nth(index).evaluate((element, place) => element.scrollIntoView({ block: place }), block);
@@ -187,7 +187,7 @@ index c70aed9b5..683000943 100644
 +        await settle(async () => (await cut()).length === 0);
 +        const missing = await cut();
 +        // One is enough to fail on: each more would wait its ten seconds.
-+        if (!expect('L', missing.length === 0, `lesson ${index + 1}, button at the ${block}: every action is on the screen (not: ${missing.join(', ')})`)) return;
++        if (!expect('M', missing.length === 0, `lesson ${index + 1}, button at the ${block}: every action is on the screen (not: ${missing.join(', ')})`)) return;
 +        await page.keyboard.press('Escape');
 +        await settle(async () => await menu.count() === 0);
 +      }
@@ -272,7 +272,7 @@ index 000000000..0d9f5633a
 2.43.0
 
 
-From e7adf409fba0979eed832301c4c398497e6537dd Mon Sep 17 00:00:00 2001
+From 45a81e33e18e32d5d925f58e745eca4b5ff7f6c4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:58:01 +0000
 Subject: [PATCH 2/2] Switch ledger: An assignment's menu opens where all of it

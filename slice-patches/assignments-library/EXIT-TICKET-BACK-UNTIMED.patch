@@ -1,4 +1,4 @@
-From 60963de29e57ecada6b6a690d34e3bdb27b6df92 Mon Sep 17 00:00:00 2001
+From ebee83953f0ab1e68fcaec59a7a4d2442de96a1a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 04:03:10 +0000
 Subject: [PATCH 1/2] Putting an exit ticket back says its timing is still off
@@ -41,10 +41,10 @@ index ebe08a895..40c1a8465 100644
 +
  Held by `tests/platform/exitTicketTimingAfterEdit.test.mjs`.
 diff --git a/src/app/teacher/workspaceAssignmentActions.js b/src/app/teacher/workspaceAssignmentActions.js
-index 31330e386..17a87b38f 100644
+index bb81c9152..70bfdfe93 100644
 --- a/src/app/teacher/workspaceAssignmentActions.js
 +++ b/src/app/teacher/workspaceAssignmentActions.js
-@@ -997,6 +997,11 @@ export function createAssignmentActions(scope) {
+@@ -1000,6 +1000,11 @@ export function createAssignmentActions(scope) {
      const exitTicketTimingEnds = questionEditorAssignment.dol?.enabled === true
        && hasExitTicket(questionEditorAssignment)
        && !hasExitTicket({ ...questionEditorAssignment, ...persistence });
@@ -56,7 +56,7 @@ index 31330e386..17a87b38f 100644
      const assignmentPatch = {
        ...persistence,
        'dol.questionIndex': dolIndex >= 0 && !exitTicketTimingEnds ? dolIndex : null,
-@@ -1215,6 +1220,12 @@ export function createAssignmentActions(scope) {
+@@ -1218,6 +1223,12 @@ export function createAssignmentActions(scope) {
          'This lesson no longer has an exit ticket (DOL), so its timing is turned off; if you add one back, turn the timing on again in Review / Edit Setup.',
        );
      }
@@ -117,7 +117,7 @@ index a22961415..483ac8101 100644
 2.43.0
 
 
-From a695ad8c2540ee04100de35ba9388c900ea41473 Mon Sep 17 00:00:00 2001
+From f1875b0ecedc5335a887c9b61905bc50a5e46b84 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 04:03:12 +0000
 Subject: [PATCH 2/2] Switch ledger: Putting an exit ticket back says its
@@ -129,12 +129,12 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
  1 file changed, 2 insertions(+)
 
 diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
-index 3bfce8370..e3620b628 100644
+index 91e7ef337..8fdca079e 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
-@@ -2,6 +2,8 @@
- {"key":"139cd9d9885b7e23","at":"+1212,6","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
+@@ -5,6 +5,8 @@
  {"key":"48ac196d0b600ab3","at":"+1002,2","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
+ {"key":"523a6a8190df00ca","at":"+403","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && teacherReview.classworkNotes ? { classworkNotes: classworkNotesSetting(teacherReview.classwor"},
  {"key":"6e49d08464f13e66","at":"+994,6","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
 +{"key":"7d2db684a2b7552a","at":"+1000,5","box":"a","what":"Saving a lesson that gets an exit ticket back while its timing is off tells the teacher that students can open it at any time, and where to turn the timing on"},
 +{"key":"9cb6994a96e1d9ab","at":"+1223,6","box":"a","what":"Saving a lesson that gets an exit ticket back while its timing is off tells the teacher that students can open it at any time, and where to turn the timing on"},

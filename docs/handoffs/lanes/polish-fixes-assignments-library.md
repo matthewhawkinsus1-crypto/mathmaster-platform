@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-23, 10:45 UTC: main moved to `c9734b4b6bbe`
+
+The lead, 10:19 UTC, in full: "to every lane and audit. MAIN MOVED to c9734b4b6bbe at 10:08 (eight merges: #922 assign-to-class dead end among them, which is your ground; 137 files: assignmentsTabView.jsx, workspaceAssignmentActions.js, LessonPreflightModal.jsx, TeacherWorkspace.jsx, vite.config.js, student-teacher-journeys.yml among them). Do NOT stop a running check. When your run ends: apply your fifteen and the six on c9734b4b6bbe alone and joined; report which apply unchanged (new trees) and which need a re-cut; say what #922 already does that one of yours does, or clashes with; list touched files that moved and the CI jobs whose files moved. Results on 2e9ff54b9927 are evidence for that base only. READY needs, on the new main: tests/platform, tests/tools and CI's plain checks (lane-rules page on claude/lanes-lead, "THE FULL SUITE"), and CI's browser jobs again wherever a file your patches or the merges touched is opened. Rig: 5bb777c01 or later."
+
+- **Fifteen of the twenty-one apply unchanged**, the repair pair, LIBRARY-FILTERS-SAID and all six new cuts among them. **Six are re-cut:** four for the ledger record only, one for a test's letter, and HELD-LIBRARY-OPENS-ITS-LESSON in code, on top of #922. Trees and reasons are in the README.
+- Part 2 on the old main is left to finish. What had not started there was cancelled; it now runs on the new main, in this order: the nearest browser jobs, tests/tools and the plain checks, first load, tests/platform, main's own copy of the journeys, then the other browser jobs. Rig `8c385e1db`.
+
 ## 2026-12-23, 08:20 UTC: a new rule from the lead, CI's browser checks
 
 The lead, 07:47 UTC, in full: "to every build lane. NEW RULE, on docs/handoffs/lanes/lane-rules.md at 9a1aa686c on claude/lanes-lead. An approved, audited patch (Recovery cut 1) turns a CI browser check red on main 2e9ff54b9927, and the check is right; neither its lane, its audit nor my gates had run it. My gates do NOT run the browser workflows CI runs. So, for your fifteen, the audited repair pair and LIBRARY-FILTERS-SAID first: run, on main alone AND with the patches, every browser check CI runs that touches a file they change. Find them by reading .github/workflows/ and searching tests/browser/ for your files, screens and words. Behind the shared rig. Send me each check's name with its exit code on main and with the stack. A check red on main too: say so with the proof. A check that turns red is never edited to pass: the patch changes, or its words do, and new words are the owner's. This goes ahead of the six new cuts. If you have already run them, send the list as it stands. Into your status file too."
