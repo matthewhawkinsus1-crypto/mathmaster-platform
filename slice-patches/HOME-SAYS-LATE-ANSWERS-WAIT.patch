@@ -1,61 +1,85 @@
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
-index 030813278464ffd3a389e8d16282fbae763c327e..7e9286fb6da17c2cf768cf84977e142a9a89c01b 100644
+index 030813278464ffd3a389e8d16282fbae763c327e..15a4c08e56817c83d075b72ac30a7fa83316fff0 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
-@@ -13,13 +13,18 @@
+@@ -4,8 +4,12 @@
+ {"key":"2dcd4e07c7df5389","at":"+321","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"320606c761935be9","at":"+306,14","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
+ {"key":"320b5d7dd8802cb5","at":"+258","box":"d","what":"A fix: \"+ Points\" in the new teacher view (off until a teacher presses \"Try the new teacher view\") names the student instead of \"Name unavailable\". Tests: newViewAwardNames.test.mjs, studentNameJourneys.mjs N5"},
++{"key":"34ab9b2aefba41ec","at":"+122","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
+ {"key":"3bd69cacb70c11f9","at":"+332","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"427885c43ce686d1","at":"+214","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
++{"key":"4345508da6087a75","at":"+37,4","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
++{"key":"4e17ecb11d5911c9","at":"+96,8","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
++{"key":"551607a41f8eb59d","at":"+355,2","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
+ {"key":"5e59b066fd60d10f","at":"+61,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home; and every class, for the not-on-a-roster row only"},
+ {"key":"6c0900521a343b61","at":"+300","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button"},
+ {"key":"718e158c66699602","at":"+28","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+@@ -13,6 +17,7 @@
  {"key":"93e47bfc18de2138","at":"+380,2","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
  {"key":"9d6c3907444000aa","at":"+96,3","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
  {"key":"a3a95d8c1aa7a21e","at":"+111,2","box":"a","what":"The new view only: Home says it does not know the held Recoveries"},
-+{"key":"a8b272f2a0c41987","at":"+95,7","box":"a","what":"The new teacher view's Home has one row when late answers wait; needs the owner's yes"},
-+{"key":"b8337566c35b5fe4","at":"+18,2","box":"a","what":"The new teacher view's Home has one row when late answers wait; needs the owner's yes"},
++{"key":"b8337566c35b5fe4","at":"+18,2","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
  {"key":"b86e57c5a31b41af","at":"+23","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
  {"key":"b9c9e91801546e4e","at":"+187,10","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
  {"key":"c26d87e45afd9e72","at":"+218,20","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
-+{"key":"d2fb870eb599a93c","at":"+37,3","box":"a","what":"The new teacher view's Home has one row when late answers wait; needs the owner's yes"},
-+{"key":"d61ed72db10a0eec","at":"+355","box":"a","what":"The new teacher view's Home has one row when late answers wait; needs the owner's yes"},
- {"key":"dacf0e3aa7f8e9b2","at":"+341","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+@@ -20,6 +25,7 @@
  {"key":"dcd89d20a5cff050","at":"+93,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button. Whether a student is on no roster is told by every class of the school, so a period shared with a colleague counts; every other row still reads only the teacher's own classes"},
  {"key":"df5f3c5587690247","at":"+20,0","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
  {"key":"ea87e0cb1434e17b","at":"+334","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
-+{"key":"eaee85d90e674693","at":"+103,2","box":"a","what":"The new teacher view's Home has one row when late answers wait; needs the owner's yes"},
++{"key":"eaee85d90e674693","at":"+103,2","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
  {"key":"eb4fb4697fee6bb9","at":"+161,4","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
  {"key":"ef8dd04d4b5d27af","at":"+34,2","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/lateAnswers.js.json b/docs/plans/switch-ledger/src/platform/teacher/lateAnswers.js.json
-index 26622d8d7d41199b51b9de73ef22bd64ce12c2ce..9e542ea63f1aba45b37939c6ce1f12696556b581 100644
+index 26622d8d7d41199b51b9de73ef22bd64ce12c2ce..b349491a3319e07f302df2fcf89d8686cad0e970 100644
 --- a/docs/plans/switch-ledger/src/platform/teacher/lateAnswers.js.json
 +++ b/docs/plans/switch-ledger/src/platform/teacher/lateAnswers.js.json
 @@ -1,3 +1,4 @@
  [
-+{"key":"284faa9da9890e94","at":"+25,3","box":"a","what":"The new teacher view's Home has one row when late answers wait; needs the owner's yes"},
++{"key":"284faa9da9890e94","at":"+25,3","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
  {"key":"6e13a079a2d284f5","at":"+1,42 (added)","box":"a","what":"The teacher decides a late answer; tries they did not count are counted by number, and an answer to a new version not on the record gets its own words"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
-index 410c98d3aa6eb8f7f2de740bc5db76afa958fc99..a1a1d66aee560c6b9a79b2201a790a31153ca330 100644
+index 410c98d3aa6eb8f7f2de740bc5db76afa958fc99..8f579b2520c9610503d3c311386f3cf667f5d9e0 100644
 --- a/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
 +++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
-@@ -4,7 +4,9 @@
+@@ -4,20 +4,33 @@
  {"key":"10fef65f88194e79","at":"+371","box":"a","what":"The new view only: the not-started box counts every row with that label; the Grading card claims only what Home read"},
  {"key":"18b381ff0999ca07","at":"+160","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
  {"key":"18ffc92f0a169add","at":"+372","box":"a","what":"The new view only: a teacher with no class is not a student to check on; classes with no bell times are found; the Run class card says when no class is on today's bells"},
-+{"key":"385a2158c43b5422","at":"+184,3","box":"a","what":"The new teacher view's Home has one row when late answers wait; needs the owner's yes"},
++{"key":"1af660bde1868e29","at":"+330","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
++{"key":"1c8a679d1a9904e5","at":"+300","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
++{"key":"385a2158c43b5422","at":"+184,3","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
  {"key":"41d7c00574264132","at":"+317,2","box":"a","what":"The new view only: the not-started box counts every row with that label; the Grading card claims only what Home read"},
-+{"key":"4c25b68dc3807a41","at":"+171","box":"a","what":"The new teacher view's Home has one row when late answers wait; needs the owner's yes"},
++{"key":"4c25b68dc3807a41","at":"+171","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
  {"key":"4d1e449f91232932","at":"+171,4","box":"a","what":"The new view only: a teacher with no class is not a student to check on; classes with no bell times are found; the Run class card says when no class is on today's bells"},
  {"key":"4f2dafdfe35ab9c9","at":"+180","box":"c","what":"The same rows from the same rule"},
  {"key":"610d6df1d6eb7922","at":"+153","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
-@@ -17,7 +19,9 @@
+ {"key":"6e31916ca47ec1c1","at":"+153","box":"a","what":"The new view only: the not-started box counts every row with that label; the Grading card claims only what Home read"},
++{"key":"871b961510d2a545","at":"+397","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
+ {"key":"879344b56c03b1ca","at":"+25,4","box":"c","what":"The same rows from the same rule"},
++{"key":"88cfcd4d6e3e401d","at":"+344","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
+ {"key":"89e74ca78ff039d3","at":"+142,2","box":"a","what":"The new view only: the not-started box counts every row with that label; the Grading card claims only what Home read"},
+ {"key":"8ac4436def270688","at":"+218,19","box":"a","what":"The new view only: a teacher who is not an administrator is told to ask one, in the words the class bar uses. Whether a student is on no roster is told by every class of the school, so a period shared with a colleague counts; every other row still reads only the teacher's own classes"},
++{"key":"8f18bde54439364b","at":"+389","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
+ {"key":"a68aa3238f05a3d5","at":"+232,4","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"},
+ {"key":"a8726d1c34196de3","at":"+281,2","box":"a","what":"The new view only: the not-started box counts every row with that label; the Grading card claims only what Home read"},
  {"key":"b32ca1737b2a2587","at":"+230","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"},
++{"key":"b75f2f915ae0459a","at":"+293,2","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
  {"key":"bbc6314216643c1e","at":"+23","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
++{"key":"be549b2d8125ceb3","at":"+325,3","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
  {"key":"c2110b4d43c8d96d","at":"+225,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"},
-+{"key":"c4ea169b51eb63d5","at":"+194,14","box":"a","what":"The new teacher view's Home has one row when late answers wait; needs the owner's yes"},
++{"key":"c429018a515b64c9","at":"+341,2","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
++{"key":"c4ea169b51eb63d5","at":"+194,14","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
++{"key":"c56da66da17d81b0","at":"+311,2","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
  {"key":"df2c180ccb108e2a","at":"+185","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster. Whether a student is on no roster is told by every class of the school, so a period shared with a colleague counts; every other row still reads only the teacher's own classes"},
-+{"key":"e3137514a9f7e4c0","at":"+188","box":"a","what":"The new teacher view's Home has one row when late answers wait; needs the owner's yes"},
++{"key":"e3137514a9f7e4c0","at":"+188","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
  {"key":"f0da89bec218cc70","at":"+29,0","box":"c","what":"The same rows from the same rule"},
  {"key":"fe92cc86127eaea5","at":"+365","box":"a","what":"The new view only: the not-started box counts every row with that label; the Grading card claims only what Home read"}
  ]
 diff --git a/src/components/teacher/next/NewTeacherHome.jsx b/src/components/teacher/next/NewTeacherHome.jsx
-index 2121e40d955bc4addd3739a120c19a52436418cb..259ccf599cc7ad8b116003f9cde911a68bfd22c1 100644
+index 2121e40d955bc4addd3739a120c19a52436418cb..4cb45d32f547b2a2b0f593fe060362e8c922c051 100644
 --- a/src/components/teacher/next/NewTeacherHome.jsx
 +++ b/src/components/teacher/next/NewTeacherHome.jsx
 @@ -15,7 +15,8 @@
@@ -68,18 +92,19 @@ index 2121e40d955bc4addd3739a120c19a52436418cb..259ccf599cc7ad8b116003f9cde911a6
   */
  import { useEffect, useMemo, useState } from 'react';
  import ClassLessonControls from '../ClassLessonControls.jsx';
-@@ -33,7 +34,9 @@ import { districtSwitchOn, isTestClass } from '../../../platform/teacher/nextVie
+@@ -33,7 +34,10 @@ import { districtSwitchOn, isTestClass } from '../../../platform/teacher/nextVie
  import useTeamsSyncStates from './useTeamsSyncStates.js';
  import { db } from '../../../firebase.js';
  import { watchWaitingQuestions } from '../../../platform/teacher/nextView/waitingReads.js';
 -import useWaitingRead from './useWaitingRead.js';
 +import useWaitingRead, { useServerRead } from './useWaitingRead.js';
++import useWaitedTooLong from './useWaitedTooLong.js';
 +import { listLateAnswers } from '../../../services/persistenceRecoveryService.js';
 +import { lateWorkWaiting } from '../../../platform/teacher/lateAnswers.js';
  import useRetestFollowUps from './useRetestFollowUps.js';
  import '../teacherWorkspace.css';
  import './teacherNext.css';
-@@ -89,9 +92,16 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+@@ -89,9 +93,17 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
    // What waits is read with its own queries, answered by the server (useWaitingRead.js): every open
    // integrity review and every family follow-up owed, of any age. The live support history is laid over it.
    const waiting = useWaitingRead({ teacherEmail, liveEvents: studentSupportEvents, withQuestions: true });
@@ -90,6 +115,7 @@ index 2121e40d955bc4addd3739a120c19a52436418cb..259ccf599cc7ad8b116003f9cde911a6
 +    async () => (current || !lateClassIds ? {} : lateWorkWaiting(await listLateAnswers({ classIds: lateClassIds.split('|') }))),
 +    [Boolean(current), lateClassIds, lateAsked],
 +  );
++  const lateSlow = useWaitedTooLong(late.status);
    const needsYou = useMemo(
 -    () => buildNeedsYou({ supportEvents: waiting.events, parentContacts: waiting.contacts, needsAttention, students: allStudents, classes, allClasses, isRootAdmin }),
 -    [waiting.events, waiting.contacts, needsAttention, allStudents, classes, allClasses, isRootAdmin],
@@ -98,11 +124,23 @@ index 2121e40d955bc4addd3739a120c19a52436418cb..259ccf599cc7ad8b116003f9cde911a6
    );
    // How many questions students left, live, for the Grading card, once the server has confirmed the count
    // (a first answer from the device's cache is not one). The panel below holds the questions themselves: it
-@@ -342,6 +352,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+@@ -107,7 +119,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+   const retests = useRetestFollowUps({ assignments, students: allStudents, classes, teacherEmail });
+   const said = {
+     needsYou, questions, reviews: waiting.status, reviewsComplete: waiting.eventsComplete, followUpsComplete: waiting.complete,
+-    slow: waiting.slow, questionsSlow: waiting.questionsSlow, retests,
++    slow: waiting.slow, questionsSlow: waiting.questionsSlow, retests, late: { ...late, slow: lateSlow },
+     // Home holds the light roster, so a held Recovery (listed in To review) is not known here.
+     heldKnown: false,
+   };
+@@ -340,8 +352,8 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+         </h3>
+         {/* "Nothing" is said only when every source of this list was read whole; else what was checked (homeModel.js needsYouEmptyLine). */}
          {emptyLine && <p className="tn-empty">{emptyLine}</p>}
-         {grading.status === 'loading' && <p role="status" className="tn-empty">{waiting.slow || waiting.questionsSlow || retests.slow ? 'Still loading…' : 'Checking what is waiting…'}</p>}
-         {grading.status === 'failed' && <p role="alert" className="tn-empty">{[grading.reviewStatus === 'failed' ? 'Reviews and follow-ups' : '', grading.questionStatus === 'failed' ? 'Questions from students' : '', grading.retestStatus === 'failed' ? 'Retest follow-ups' : ''].filter(Boolean).join(' and ')} could not be read. <button type="button" className="tw-link" onClick={waiting.reload}>Try again</button></p>}
-+        {late.status === 'failed' && <p role="alert" className="tn-empty">Late answers could not be read. <button type="button" className="tw-link" onClick={() => setLateAsked((value) => value + 1)}>Try again</button></p>}
+-        {grading.status === 'loading' && <p role="status" className="tn-empty">{waiting.slow || waiting.questionsSlow || retests.slow ? 'Still loading…' : 'Checking what is waiting…'}</p>}
+-        {grading.status === 'failed' && <p role="alert" className="tn-empty">{[grading.reviewStatus === 'failed' ? 'Reviews and follow-ups' : '', grading.questionStatus === 'failed' ? 'Questions from students' : '', grading.retestStatus === 'failed' ? 'Retest follow-ups' : ''].filter(Boolean).join(' and ')} could not be read. <button type="button" className="tw-link" onClick={waiting.reload}>Try again</button></p>}
++        {grading.status === 'loading' && <p role="status" className="tn-empty">{waiting.slow || waiting.questionsSlow || retests.slow || lateSlow ? 'Still loading…' : 'Checking what is waiting…'}</p>}
++        {grading.status === 'failed' && <p role="alert" className="tn-empty">{[grading.reviewStatus === 'failed' ? 'Reviews and follow-ups' : '', grading.questionStatus === 'failed' ? 'Questions from students' : '', grading.retestStatus === 'failed' ? 'Retest follow-ups' : '', grading.lateStatus === 'failed' ? 'Late answers' : ''].filter(Boolean).join(' and ')} could not be read. <button type="button" className="tw-link" onClick={() => { waiting.reload(); setLateAsked((value) => value + 1); }}>Try again</button></p>}
          <ul className="tn-needs__list">
            {shownNeeds.map((row) => (
              <li key={row.key} className="tn-needs__row">
@@ -121,7 +159,7 @@ index 4d4a778562e82d700898c4debfedd531db71cc9a..841cd8a6ac914d056a8b364d7c49850b
  
  /** What happened to one row's answers, in a sentence. */
 diff --git a/src/platform/teacher/nextView/homeModel.js b/src/platform/teacher/nextView/homeModel.js
-index 3b7c09d107d3b6832390ec4b2120d2d8c0e22d4d..e16fdaec2a23d23582f9420464e5e516af3a5891 100644
+index 3b7c09d107d3b6832390ec4b2120d2d8c0e22d4d..bc7e022cd39c586174fc94ef9883cc79bb321a12 100644
 --- a/src/platform/teacher/nextView/homeModel.js
 +++ b/src/platform/teacher/nextView/homeModel.js
 @@ -168,7 +168,7 @@ export const roomRowsFor = (room, filter) => {
@@ -165,11 +203,81 @@ index 3b7c09d107d3b6832390ec4b2120d2d8c0e22d4d..e16fdaec2a23d23582f9420464e5e516
    integrityReviewRows(events, openIntegrityReviews(events)).forEach((review) => {
      const classId = classIdOf(review.studentId);
      rows.push({
+@@ -273,12 +290,14 @@ export const buildNeedsYou = ({ supportEvents = [], parentContacts = [], needsAt
+  * it while To review listed them (re-review, finding 2).
+  */
+ const NO_RETESTS = Object.freeze({ status: WAITING.READY, count: 0, slow: false });
++/* `late`: the answers that arrived after the close ({ status, count, more, slow }), counted as To review lists them. */
++const NO_LATE = Object.freeze({ status: WAITING.READY, count: 0, more: false, slow: false });
+ export const FAMILIES_CARD_HOLDS = 'Follow-ups, failure notices, reward requests';
+ // For a district without failure notices (the failureNotices switch).
+ const FAMILIES_CARD_HOLDS_PLAIN = 'Follow-ups, reward requests';
+ 
+ export const gradingWaiting = ({
+-  needsYou = [], questions = null, reviews = WAITING.READY, reviewsComplete = true, slow = false, questionsSlow = false, retests = NO_RETESTS,
++  needsYou = [], questions = null, reviews = WAITING.READY, reviewsComplete = true, slow = false, questionsSlow = false, retests = NO_RETESTS, late = NO_LATE,
+   // Held Recoveries are read from each student's grades: false where only the light roster is held.
+   heldKnown = true,
+ } = {}) => {
+@@ -289,6 +308,8 @@ export const gradingWaiting = ({
+   const questionCount = questionStatus === WAITING.READY ? Math.max(0, Number(questions.count) || 0) : 0;
+   const retestStatus = known(retests?.status);
+   const retestCount = retestStatus === WAITING.READY ? Math.max(0, Number(retests.count) || 0) : 0;
++  const lateStatus = known(late?.status);
++  const lateCount = lateStatus === WAITING.READY ? Math.max(0, Number(late.count) || 0) : 0;
+   const olderUnread = reviewStatus === WAITING.READY && reviewsComplete !== true;
+   const parts = [
+     integrity ? `${integrity}${olderUnread ? '+' : ''} integrity review${integrity === 1 ? '' : 's'}` : '',
+@@ -301,9 +322,12 @@ export const gradingWaiting = ({
+     retestCount ? `${retestCount} retest or Recovery follow-up${retestCount === 1 ? '' : 's'}` : '',
+     retestStatus === WAITING.LOADING ? (retests?.slow ? 'Retests: still loading…' : 'Checking retests…') : '',
+     retestStatus === WAITING.FAILED ? 'Retest follow-ups could not be read' : '',
++    lateCount ? `Late answers: ${lateCount}${late.more ? '+' : ''}` : '',
++    lateStatus === WAITING.LOADING ? (late?.slow ? 'Late answers: still loading…' : 'Checking late answers…') : '',
++    lateStatus === WAITING.FAILED ? 'Late answers could not be read' : '',
+   ].filter(Boolean);
+   // A failure in either source is what the card says first; else loading while either is out.
+-  const statuses = [reviewStatus, questionStatus, retestStatus];
++  const statuses = [reviewStatus, questionStatus, retestStatus, lateStatus];
+   const status = statuses.includes(WAITING.FAILED) ? WAITING.FAILED : statuses.includes(WAITING.LOADING) ? WAITING.LOADING : WAITING.READY;
+   return {
+     status,
+@@ -314,9 +338,10 @@ export const gradingWaiting = ({
+     questions: questionStatus === WAITING.READY ? questionCount : null,
+     retestStatus,
+     retests: retestStatus === WAITING.READY ? retestCount : null,
+-    count: integrity + questionCount + retestCount,
++    lateStatus,
++    count: integrity + questionCount + retestCount + lateCount,
+     line: parts.length ? parts.join(' · ') : heldKnown ? 'Nothing waiting' : 'No review, question or retest waiting',
+-    nothingWaiting: heldKnown && status === WAITING.READY && !olderUnread && integrity + questionCount + retestCount === 0,
++    nothingWaiting: heldKnown && status === WAITING.READY && !olderUnread && integrity + questionCount + retestCount + lateCount === 0,
+   };
+ };
+ 
+@@ -361,7 +386,7 @@ export const teamsCardTarget = (attention = []) => {
+  */
+ export const buildHomeJobs = ({
+   day, needsYou = [], questions = null, reviews = WAITING.READY, reviewsComplete = true, followUpsComplete = true, slow = false, questionsSlow = false,
+-  retests = NO_RETESTS, teams = null,
++  retests = NO_RETESTS, late = NO_LATE, teams = null,
+   // The district's feature switches; left out, the current district's. Tests pass another district's.
+   switches = undefined, heldKnown = true,
+ } = {}) => {
+@@ -369,7 +394,7 @@ export const buildHomeJobs = ({
+   const failureNotices = districtSwitchOn('failureNotices', switches);
+   const current = day?.inSession?.[0] || null;
+   const next = day?.next || null;
+-  const grading = gradingWaiting({ needsYou, questions, reviews, reviewsComplete, slow, questionsSlow, retests, heldKnown });
++  const grading = gradingWaiting({ needsYou, questions, reviews, reviewsComplete, slow, questionsSlow, retests, late, heldKnown });
+   const family = needsYou.filter((row) => row.kind === NEEDS_YOU_KIND.FAMILY).length;
+   return [
+     {
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index d5879490c47a0d0f0562fd3c289c4a2f7b25d02d..dfefa21ee4c411258d6e1109b22f63f903875213 100644
+index d5879490c47a0d0f0562fd3c289c4a2f7b25d02d..e712f71c0454250cbd5dad0cc183ee618c840ab7 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-@@ -196,6 +196,31 @@ const JOURNEYS = [
+@@ -196,6 +196,32 @@ const JOURNEYS = [
      await page.locator('[data-job="grading"]', { hasText: 'No review, question or retest waiting' }).waitFor({ timeout: WAIT });
      await done('held-home');
    }, BASE.replace(/\?.*/, '?reset=1&recovery=p0&weeklyPath=ok&p3Over=1')],
@@ -190,6 +298,7 @@ index d5879490c47a0d0f0562fd3c289c4a2f7b25d02d..dfefa21ee4c411258d6e1109b22f63f9
 +    await place(page, 'home');
 +    await row.waitFor({ timeout: WAIT });
 +    if (!/^Answers that arrived after the close \(2\) · Not in the grade until you count them/.test(await page.locator('.tn-needs__row').first().innerText())) throw new Error(`the first row says: ${await page.locator('.tn-needs__row').first().innerText()}`);
++    await page.locator('[data-job="grading"]', { hasText: 'Late answers: 2' }).waitFor({ timeout: WAIT });
 +    await row.scrollIntoViewIfNeeded();
 +    await done('late-home');
 +    await row.getByRole('button', { name: 'Open To review' }).click();
@@ -216,17 +325,18 @@ index 603099fb3700d43d7b5c14ad7a624e587c49baa1..259d3d56f537902ffbe5230be223b026
  export const app = {};
 diff --git a/tests/platform/newTeacherViewLateAnswers.test.mjs b/tests/platform/newTeacherViewLateAnswers.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..d917f3b6b746a4ea8a9ab813975d5b5f719a32a5
+index 0000000000000000000000000000000000000000..8df4a0096a53eb4915a88efdce29dc382a8978e4
 --- /dev/null
 +++ b/tests/platform/newTeacherViewLateAnswers.test.mjs
-@@ -0,0 +1,100 @@
+@@ -0,0 +1,131 @@
 +// THE NEW HOME SAYS WHEN LATE ANSWERS WAIT: one row, with a count and the way
 +// to To review; nothing when none wait; nothing asked while a class is in session.
++// The Grading card counts them too.
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
 +import { RERENDERING_SHIM } from './helpers/rerenderingComponent.mjs';
-+import { NEEDS_YOU_KIND, buildNeedsYou, gradingWaiting, needsYouEmptyLine } from '../../src/platform/teacher/nextView/homeModel.js';
++import { NEEDS_YOU_KIND, buildHomeJobs, buildNeedsYou, gradingWaiting, needsYouEmptyLine } from '../../src/platform/teacher/nextView/homeModel.js';
 +import { groupLateAnswers, lateWorkWaiting } from '../../src/platform/teacher/lateAnswers.js';
 +
 +const TEACHER = 'teacher@school.test';
@@ -266,6 +376,18 @@ index 0000000000000000000000000000000000000000..d917f3b6b746a4ea8a9ab813975d5b5f
 +  assert.equal(needsYouEmptyLine({ needsYou, grading: gradingWaiting({ needsYou, questions: { status: 'ready', count: 0 } }), academicCoverage: true }), null, 'the list is not called empty');
 +});
 +
++test('the Grading card counts the late answers, and says so when they could not be read', () => {
++  const card = (late) => buildHomeJobs({ day: { inSession: [], next: null }, questions: { status: 'ready', count: 1 }, late, heldKnown: false }).find((job) => job.id === 'grading');
++  assert.deepEqual([card({ status: 'ready', count: 2 }).line, card({ status: 'ready', count: 2 }).count], ['1 question from students · Late answers: 2', 3]);
++  assert.match(card({ status: 'ready', count: 30, more: true }).line, /Late answers: 30\+$/);
++  assert.deepEqual([card({ status: 'failed' }).line, card({ status: 'failed' }).status], ['1 question from students · Late answers could not be read', 'failed']);
++  assert.match(card({ status: 'loading' }).line, /Checking late answers…$/);
++  assert.match(card({ status: 'loading', slow: true }).line, /Late answers: still loading…$/);
++  assert.equal(card({ status: 'ready' }).line, '1 question from students', 'not asked, as in class: not mentioned');
++  const nothing = (late) => gradingWaiting({ questions: { status: 'ready', count: 0 }, late }).nothingWaiting;
++  assert.deepEqual([nothing({ status: 'ready', count: 0 }), nothing({ status: 'ready', count: 1 }), nothing({ status: 'failed' }), nothing({ status: 'loading' })], [true, false, false, false]);
++});
++
 +test('Home asks for this teacher\'s own classes, draws the row, opens To review on every class, and asks nothing in class', async (t) => {
 +  const loader = await startAppModuleLoader({ components: true });
 +  const asked = [];
@@ -285,9 +407,9 @@ index 0000000000000000000000000000000000000000..d917f3b6b746a4ea8a9ab813975d5b5f
 +  const at = (hour) => new Date(2026, 11, 9, hour, 30).getTime();
 +  const classSchedule = { version: 2, periods: { 'Period 3': { enabled: true, start: '10:00', end: '11:00' } } };
 +  const opened = [];
-+  const home = (nowValue) => { views.push(mount(NewTeacherHome, {
-+    homeProps: { classes: CLASSES, classSchedule, teacherEmail: TEACHER, nowValue }, onOpenTab: (...args) => opened.push(args),
-+  })); return views.at(-1); };
++  const props = (nowValue, classes = CLASSES) => ({ homeProps: { classes, classSchedule, teacherEmail: TEACHER, nowValue }, onOpenTab: (...args) => opened.push(args) });
++  const home = (...given) => { views.push(mount(NewTeacherHome, props(...given))); return views.at(-1); };
++  const grading = (view) => text(all(view.output, (node) => node.props?.['data-job'] === 'grading'));
 +  const row = (view) => all(view.output, (node) => node.type === 'li' && /arrived after the close/.test(text(node)));
 +
 +  const before = home(at(8));
@@ -295,6 +417,7 @@ index 0000000000000000000000000000000000000000..d917f3b6b746a4ea8a9ab813975d5b5f
 +  assert.deepEqual(asked, [{ action: 'list', classIds: ['c3', 'c5'] }]);
 +  assert.equal(row(before).length, 1);
 +  assert.match(text(row(before)), /Answers that arrived after the close \(2\) · Not in the grade until you count them/);
++  assert.match(grading(before), /Late answers: 2/);
 +  all(row(before), (node) => node.type === 'button')[0].props.onClick();
 +  assert.deepEqual(opened, [['actionCenter', { classId: null, classPeriod: null }, null]]);
 +
@@ -302,6 +425,22 @@ index 0000000000000000000000000000000000000000..d917f3b6b746a4ea8a9ab813975d5b5f
 +  await settle();
 +  assert.equal(asked.length, 1, 'nothing is asked while a class is in session');
 +  assert.equal(row(during).length, 0);
++
++  // One Home left open from before the class until after it.
++  before.update(props(at(10)));
++  await settle();
++  assert.equal(asked.length, 1);
++  assert.equal(row(before).length, 0, 'the row leaves when the class begins');
++  assert.doesNotMatch(grading(before), /[Ll]ate answers/);
++  before.update(props(at(11)));
++  await settle();
++  assert.equal(asked.length, 2, 'asked again once the class is over');
++  assert.equal(row(before).length, 1);
++
++  // No more classes than the server and To review take.
++  home(at(8), Array.from({ length: 34 }, (_, index) => ({ classId: `m${index}`, name: `Class ${index}`, period: `Period ${index + 10}`, teacherOfRecord: TEACHER })));
++  await settle();
++  assert.equal(asked.at(-1).classIds.length, 30);
 +
 +  answers = () => ({ answers: [], truncated: false });
 +  const none = home(at(8));
@@ -313,6 +452,7 @@ index 0000000000000000000000000000000000000000..d917f3b6b746a4ea8a9ab813975d5b5f
 +  const failed = home(at(8));
 +  await settle();
 +  assert.match(text(failed.output), /Late answers could not be read\. Try again/);
++  assert.match(grading(failed), /Late answers could not be read/);
 +  answers = () => ({ answers: WAITING, truncated: true });
 +  const count = asked.length;
 +  all(all(failed.output, (node) => node.props?.role === 'alert' && /Late answers/.test(text(node))), (node) => node.type === 'button')[0].props.onClick();

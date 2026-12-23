@@ -369,9 +369,10 @@ classic Home already shows them.
 - No student is named: Home is often on the projector.
 - With none waiting there is no row. While a class is in session nothing is asked and nothing is shown.
 - If the server cannot be read: "Late answers could not be read. Try again".
-- Not changed: the number on the Grading card does not include late answers.
+- The Grading card counts them too: "Late answers: 2". The pictures above are from the cut before this; new ones follow.
 
-It goes on after #901, the wording, #925, #926 and #958 (tree `ac983cf65b58`) and gives tree `bdc679ef0630`. Patch
-sha256 `3228468649c4`. The first load of sign-in, the student's Home and the teacher's Home does not grow (133.8,
+It goes on after #901, the wording, #925, #926 and #958 (tree `ac983cf65b58`) and gives tree `460f5ff606d8`. Patch
+sha256 `a6258fc11f8c`: the second cut, after audit nine's reading. Its browser journeys and full suite are still running.
+Measured on the first cut: the first load of sign-in, the student's Home and the teacher's Home does not grow (133.8,
 690.4 and 802.4 KB before and after); the new Home's own file, fetched only in the new view, grows by 0.5 KB before
 compression.
