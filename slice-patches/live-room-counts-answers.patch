@@ -1,0 +1,199 @@
+diff --git a/docs/plans/switch-ledger/notes/live-room-counts-answers.md b/docs/plans/switch-ledger/notes/live-room-counts-answers.md
+new file mode 100644
+index 000000000..d8987188f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/live-room-counts-answers.md
+@@ -0,0 +1,21 @@
++# The live room counts what was answered (a new teacher's second hour, P51)
++
++**All hunks box a. HELD: visible numbers and a few words change.** No switch. It goes on top of `live-room-not-in-a-lesson`. **No grade is read or changed.**
++
++**What "class average" was computed from.** Not grades. For each student in a lesson now, the share of **finished** questions that are right: right, or out of tries. A question answered wrong with tries left was in nobody's count. Only students with three finished questions were averaged. So a student with three wrong answers read "0 of 4 answered", was not flagged, and the line said "class average 100%".
++
++**After.** An answer with tries left is an answer. The tile, the pace of the room ("Behind pace") and the average count it. In the sample that was Ben: "3 of 4 answered", "0% correct", in Attention; the average reads 67%.
++
++**Nothing right yet needs a look**, from three answers on, even when the whole room is wrong. One or two wrong answers are still too few.
++
++**Partial credit is not seen here.** A two-part answer that is half right counts as not right, as before, so this average can be lower than the Gradebook's.
++
++**The integrity look asks for no less than it did.** It needs five finished answers and read the same count. Left alone, this change would have made it easier to be flagged. It now reads the finished count by name (`studentSupportSignals.js`), and a test holds that. The archived one, on the server, has its own count and is unchanged.
++
++**A support record** a teacher makes from a tile stores these two numbers (`LiveClassMonitor.jsx:1055`), so new records use the new count.
++
++**An existing test changes.** `livePresence.test.mjs` pinned the old count for "ccxa..": answered 3, 67%. It now says 4 and 50%, and pins the finished count, 3 and 67%, beside it.
++
++**New words:** the suggestion for low accuracy says "Accuracy well below the class, or nothing right yet, on this assignment." "0% correct" is the existing form.
++
++**Tests.** `livePresence.test.mjs`, `studentSupportSignals.test.mjs`. Six mutations red.
+diff --git a/docs/plans/switch-ledger/src/livePresence.js.json b/docs/plans/switch-ledger/src/livePresence.js.json
+index 316a0bbfc..40e805cdf 100644
+--- a/docs/plans/switch-ledger/src/livePresence.js.json
++++ b/docs/plans/switch-ledger/src/livePresence.js.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"ad464d7388528d36","at":"+248,3","box":"a","what":"NEEDS THE OWNER'S YES to the words, not yet given: in the live room, a student in no lesson at this moment reads \"Not in a lesson now\" in place of \"Not started\" and \"Has not started\", with \"This screen shows only who is in a lesson now. Grades shows the work a student has done. If they should be working, check the device and the sign-in.\" Tests: livePresence.test.mjs, liveCoaching.test.mjs"}
++{"key":"3ce7bd6f172335b2","at":"+298,4","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: the live room counts a wrong answer with tries left as answered, on the tile, in the pace and in \"class average\", and a student with three answers and nothing right needs a look (\"0% correct\"). The integrity look keeps its old count of finished answers. No grade changes. Tests: livePresence.test.mjs, studentSupportSignals.test.mjs"},
++{"key":"ad464d7388528d36","at":"+248,3","box":"a","what":"NEEDS THE OWNER'S YES to the words, not yet given: in the live room, a student in no lesson at this moment reads \"Not in a lesson now\" in place of \"Not started\" and \"Has not started\", with \"This screen shows only who is in a lesson now. Grades shows the work a student has done. If they should be working, check the device and the sign-in.\" Tests: livePresence.test.mjs, liveCoaching.test.mjs"},
++{"key":"ded0a62d0b6b5f14","at":"+200,3","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: the live room counts a wrong answer with tries left as answered, on the tile, in the pace and in \"class average\", and a student with three answers and nothing right needs a look (\"0% correct\"). The integrity look keeps its old count of finished answers. No grade changes. Tests: livePresence.test.mjs, studentSupportSignals.test.mjs"},
++{"key":"fb5a3b8885223d1e","at":"+204,4","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: the live room counts a wrong answer with tries left as answered, on the tile, in the pace and in \"class average\", and a student with three answers and nothing right needs a look (\"0% correct\"). The integrity look keeps its old count of finished answers. No grade changes. Tests: livePresence.test.mjs, studentSupportSignals.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/liveCoaching.js.json b/docs/plans/switch-ledger/src/platform/teacher/liveCoaching.js.json
+index 07ffcaeee..9a8b01650 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/liveCoaching.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/liveCoaching.js.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"0784da6877cffd98","at":"+60,4","box":"a","what":"NEEDS THE OWNER'S YES to the words, not yet given: in the live room, a student in no lesson at this moment reads \"Not in a lesson now\" in place of \"Not started\" and \"Has not started\", with \"This screen shows only who is in a lesson now. Grades shows the work a student has done. If they should be working, check the device and the sign-in.\" Tests: livePresence.test.mjs, liveCoaching.test.mjs"}
++{"key":"0784da6877cffd98","at":"+60,4","box":"a","what":"NEEDS THE OWNER'S YES to the words, not yet given: in the live room, a student in no lesson at this moment reads \"Not in a lesson now\" in place of \"Not started\" and \"Has not started\", with \"This screen shows only who is in a lesson now. Grades shows the work a student has done. If they should be working, check the device and the sign-in.\" Tests: livePresence.test.mjs, liveCoaching.test.mjs"},
++{"key":"994f0416e39a67ea","at":"+105","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: the live room counts a wrong answer with tries left as answered, on the tile, in the pace and in \"class average\", and a student with three answers and nothing right needs a look (\"0% correct\"). The integrity look keeps its old count of finished answers. No grade changes. Tests: livePresence.test.mjs, studentSupportSignals.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/studentSupportSignals.js.json b/docs/plans/switch-ledger/src/platform/teacher/studentSupportSignals.js.json
+new file mode 100644
+index 000000000..3a4a70025
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/studentSupportSignals.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4af4fac167f24662","at":"+57,2","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: the live room counts a wrong answer with tries left as answered, on the tile, in the pace and in \"class average\", and a student with three answers and nothing right needs a look (\"0% correct\"). The integrity look keeps its old count of finished answers. No grade changes. Tests: livePresence.test.mjs, studentSupportSignals.test.mjs"}
++]
+diff --git a/src/livePresence.js b/src/livePresence.js
+index ee2890530..4ea0ca4e4 100644
+--- a/src/livePresence.js
++++ b/src/livePresence.js
+@@ -197,8 +197,14 @@ export const countQuestionStates = (questionStates) => {
+     else if (character === QUESTION_STATE_CHARS.ATTEMPTED) counts.attempted += 1;
+     else counts.untouched += 1;
+   }
+-  counts.answered = counts.correct + counts.incorrect;
++  // An answer that was wrong with tries left is an answer: left out, a student
++  // with everything wrong read "0 of 4 answered" and lowered no average.
++  counts.answered = counts.correct + counts.incorrect + counts.attempted;
+   counts.accuracy = counts.answered ? Math.round((counts.correct / counts.answered) * 100) : null;
++  // Questions that are over (right, or out of tries): what an integrity look
++  // still goes by, so it asks for no less than it did.
++  counts.finished = counts.correct + counts.incorrect;
++  counts.finishedAccuracy = counts.finished ? Math.round((counts.correct / counts.finished) * 100) : null;
+   return counts;
+ };
+ 
+@@ -289,8 +295,10 @@ export const classifyLiveStudent = (student, { classStats = null, nowValue = Dat
+     }
+     if (counts.answered >= MIN_ANSWERED_FOR_ACCURACY
+       && counts.accuracy !== null
+-      && classStats.meanAccuracy !== null
+-      && counts.accuracy <= classStats.meanAccuracy - ACCURACY_GAP_POINTS) {
++      // Nothing right yet is worth a look whatever the rest of the room did.
++      && (counts.correct === 0
++        || (classStats.meanAccuracy !== null
++          && counts.accuracy <= classStats.meanAccuracy - ACCURACY_GAP_POINTS))) {
+       flags.push(LIVE_FLAGS.STRUGGLING);
+     }
+   }
+diff --git a/src/platform/teacher/liveCoaching.js b/src/platform/teacher/liveCoaching.js
+index 17f7d1c11..59d53fe25 100644
+--- a/src/platform/teacher/liveCoaching.js
++++ b/src/platform/teacher/liveCoaching.js
+@@ -102,7 +102,7 @@ export const suggestMove = ({ row = null, profile = null } = {}) => {
+     return {
+       move: MOVE.NAME_THE_GOAL,
+       headline: 'Name what a finished answer looks like',
+-      why: 'Accuracy well below the class on this assignment. Students in this state often know how to work but not what they are working towards.',
++      why: 'Accuracy well below the class, or nothing right yet, on this assignment. Students in this state often know how to work but not what they are working towards.',
+     };
+   }
+ 
+diff --git a/src/platform/teacher/studentSupportSignals.js b/src/platform/teacher/studentSupportSignals.js
+index 4b8f7c27f..fa4bff9fb 100644
+--- a/src/platform/teacher/studentSupportSignals.js
++++ b/src/platform/teacher/studentSupportSignals.js
+@@ -54,8 +54,8 @@ const profileMismatch = (profile = null) => {
+ export const buildIntegrityReviewSignal = ({ row = null, profile = null } = {}) => {
+   if (!row?.live || !row.isOnline) return null;
+   const live = row.live;
+-  const answered = num(live.answeredCount ?? row.counts?.answered);
+-  const accuracy = num(live.accuracy ?? row.counts?.accuracy, -1);
++  const answered = num(live.answeredCount ?? row.counts?.finished);
++  const accuracy = num(live.accuracy ?? row.counts?.finishedAccuracy, -1);
+   const rapidCorrect = num(live.rapidCorrectCount);
+   const rapidDeepCorrect = num(live.rapidDeepCorrectCount);
+   const timedIndependentCorrect = num(live.timedIndependentCorrectCount);
+diff --git a/tests/platform/livePresence.test.mjs b/tests/platform/livePresence.test.mjs
+index a25fc63e6..e08ff0ac9 100644
+--- a/tests/platform/livePresence.test.mjs
++++ b/tests/platform/livePresence.test.mjs
+@@ -17,8 +17,9 @@ test('question states compress a whole assignment into a few bytes', () => {
+   assert.deepEqual(
+     { ...counts },
+     // `notRequired`: items a student's reduced-item-count accommodation omits
+-    // ('n'); counted as neither answered nor untouched.
+-    { correct: 2, incorrect: 1, attempted: 1, untouched: 2, notRequired: 0, answered: 3, accuracy: 67 },
++    // ('n'); counted as neither answered nor untouched. A wrong answer with
++    // tries left ('a') is answered; it is not finished.
++    { correct: 2, incorrect: 1, attempted: 1, untouched: 2, notRequired: 0, answered: 4, accuracy: 50, finished: 3, finishedAccuracy: 67 },
+   );
+   const reduced = countQuestionStates('cn.nx');
+   assert.equal(reduced.notRequired, 2);
+@@ -134,6 +135,31 @@ test('accuracy well below the class average flags as struggling', () => {
+   assert.equal(struggling.headline, '25% correct');
+ });
+ 
++test('a student with everything wrong so far is counted, lowers the average and needs a look', () => {
++  // Three wrong answers, each with tries left: "0 of 4 answered", no flag and
++  // "class average 100%" before.
++  const roster = [
++    student('ada', live({ questionStates: 'ccc.' })),
++    student('eli', live({ questionStates: 'ccc.' })),
++    student('ben', live({ questionStates: 'aaa.' })),
++  ];
++  const { rows, classStats, counts } = summarizeLiveClass(roster, { nowValue: NOW, assignmentId: 'a1' });
++  const ben = rows.find((row) => row.id === 'ben');
++  assert.equal(ben.counts.answered, 3);
++  assert.equal(ben.headline, '0% correct');
++  assert.equal(ben.severity, LIVE_SEVERITY.ALERT);
++  assert.equal(classStats.meanAccuracy, 67);
++  assert.equal(counts.needsAttention, 1);
++  assert.equal(rows[0].id, 'ben');
++});
++
++test('nothing right yet needs a look even when the whole room is wrong', () => {
++  const { rows } = summarizeLiveClass(['a', 'b', 'c'].map((id) => student(id, live({ questionStates: 'aax.' }))), { nowValue: NOW, assignmentId: 'a1' });
++  assert.ok(rows.every((row) => row.flags.includes(LIVE_FLAGS.STRUGGLING)));
++  const two = summarizeLiveClass([student('a', live({ questionStates: 'aa..' }))], { nowValue: NOW, assignmentId: 'a1' });
++  assert.ok(!two.rows[0].flags.includes(LIVE_FLAGS.STRUGGLING), 'two wrong answers are still too few');
++});
++
+ test('one or two answers is not enough to call a student struggling', () => {
+   const roster = [
+     student('a', live({ questionStates: 'cccccc....' })),
+diff --git a/tests/platform/studentSupportSignals.test.mjs b/tests/platform/studentSupportSignals.test.mjs
+index fedc46021..f8fb4bda8 100644
+--- a/tests/platform/studentSupportSignals.test.mjs
++++ b/tests/platform/studentSupportSignals.test.mjs
+@@ -1,7 +1,7 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ 
+-import { LIVE_FLAGS, LIVE_SEVERITY } from '../../src/livePresence.js';
++import { classifyLiveStudent, LIVE_FLAGS, LIVE_SEVERITY } from '../../src/livePresence.js';
+ import {
+   SUPPORT_EVENT_KIND,
+   SUPPORT_EVENT_STAGE,
+@@ -503,3 +503,18 @@ test('dismissed signals stay quiet for the same session but do not suppress a la
+     afterMs: Date.parse('2026-09-01T14:30:00.000Z'),
+   }), false);
+ });
++
++test('an integrity look still asks for five finished answers, whatever the live room counts as answered', () => {
++  // Four right and one wrong with tries left: five answers on the tile, four
++  // finished. The room's count changed; this must ask for no less than it did.
++  const live = (questionStates) => ({
++    assignmentId: 'a1', assignmentTitle: 'Lesson', questionStates, startedAt: NOW - 20 * 60000, updatedAt: NOW, lastInteractionAt: NOW,
++    rapidCorrectCount: 6, rapidDeepCorrectCount: 4, timedIndependentCorrectCount: 6, rapidCorrectShare: 1, focusLossCount: 5,
++  });
++  const signalFor = (states) => buildIntegrityReviewSignal({
++    row: classifyLiveStudent({ id: 's1', name: 'Student One', liveStatus: live(states) }, { nowValue: NOW }),
++  });
++  assert.equal(signalFor('cccca.'), null, 'four finished');
++  assert.ok(signalFor('ccccc.'), 'five finished');
++  assert.ok(signalFor('cccccaa'), 'and an unfinished answer does not hide five finished ones');
++});

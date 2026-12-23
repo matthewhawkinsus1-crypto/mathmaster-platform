@@ -1,0 +1,113 @@
+diff --git a/docs/plans/switch-ledger/notes/live-room-not-in-a-lesson.md b/docs/plans/switch-ledger/notes/live-room-not-in-a-lesson.md
+new file mode 100644
+index 000000000..d833a71ad
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/live-room-not-in-a-lesson.md
+@@ -0,0 +1,22 @@
++# The live room stops saying a student did nothing (a new teacher's second hour, P50; the smaller step)
++
++**All hunks box a. HELD: the words need the owner's yes.** No switch.
++
++**Before.** A student with Warm-Up and Classwork at 100% logs out in the middle of class. Home shows them in red: "Not started", "Has not started", "No activity recorded for this assignment. Check the device and the sign-in before assuming this is about the mathematics."
++
++**Why.** The student's live record is deleted when they leave a lesson (`src/App.jsx`, `clearLiveStatus`). Without one, a student who finished and left and a student who never came look the same here.
++
++**After.** "Not in a lesson now", and "This screen shows only who is in a lesson now. Grades shows the work a student has done. If they should be working, check the device and the sign-in."
++
++**For every student without a live record**, not only those with work recorded: Home does not hold the grade records, so it cannot tell the two apart.
++
++**Still wrong after this, in files this patch may not touch:**
++
++- The small label on the same tile still says "Not started" (`LiveClassMonitor.jsx:79`). **So the tile disagrees with itself until that one word changes too: land them together.**
++- Walkthrough still says "Not started" (`walkthroughMonitor.js:47`).
++- The new view counts and groups by the same flag (`nextView/homeModel.js:102`, `NewTeacherHome.jsx:157`, "not started").
++- The tile stays red and counts in "need a look".
++
++**First load, by content**, on `2e9ff54b9927`: see `slice-patches/README.md` on the lane's branch.
++
++**Tests.** `livePresence.test.mjs` (its test of this row now also pins the words) and `liveCoaching.test.mjs`. Three mutations red.
+diff --git a/docs/plans/switch-ledger/src/livePresence.js.json b/docs/plans/switch-ledger/src/livePresence.js.json
+new file mode 100644
+index 000000000..316a0bbfc
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/livePresence.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ad464d7388528d36","at":"+248,3","box":"a","what":"NEEDS THE OWNER'S YES to the words, not yet given: in the live room, a student in no lesson at this moment reads \"Not in a lesson now\" in place of \"Not started\" and \"Has not started\", with \"This screen shows only who is in a lesson now. Grades shows the work a student has done. If they should be working, check the device and the sign-in.\" Tests: livePresence.test.mjs, liveCoaching.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/liveCoaching.js.json b/docs/plans/switch-ledger/src/platform/teacher/liveCoaching.js.json
+new file mode 100644
+index 000000000..07ffcaeee
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/liveCoaching.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"0784da6877cffd98","at":"+60,4","box":"a","what":"NEEDS THE OWNER'S YES to the words, not yet given: in the live room, a student in no lesson at this moment reads \"Not in a lesson now\" in place of \"Not started\" and \"Has not started\", with \"This screen shows only who is in a lesson now. Grades shows the work a student has done. If they should be working, check the device and the sign-in.\" Tests: livePresence.test.mjs, liveCoaching.test.mjs"}
++]
+diff --git a/src/livePresence.js b/src/livePresence.js
+index 6953c7405..ee2890530 100644
+--- a/src/livePresence.js
++++ b/src/livePresence.js
+@@ -245,7 +245,9 @@ export const classifyLiveStudent = (student, { classStats = null, nowValue = Dat
+       idleMs: null,
+       flags: [LIVE_FLAGS.NOT_STARTED],
+       severity: LIVE_SEVERITY.ALERT,
+-      headline: 'Not started',
++      // The live record is deleted when a student leaves a lesson, so this row
++      // cannot tell one who finished and left from one who never came.
++      headline: 'Not in a lesson now',
+     };
+   }
+ 
+diff --git a/src/platform/teacher/liveCoaching.js b/src/platform/teacher/liveCoaching.js
+index 42a75d23d..17f7d1c11 100644
+--- a/src/platform/teacher/liveCoaching.js
++++ b/src/platform/teacher/liveCoaching.js
+@@ -57,8 +57,10 @@ export const suggestMove = ({ row = null, profile = null } = {}) => {
+   if (has(row, LIVE_FLAGS.NOT_STARTED)) {
+     return {
+       move: MOVE.RESTART_ACCESS,
+-      headline: 'Has not started',
+-      why: 'No activity recorded for this assignment. Check the device and the sign-in before assuming this is about the mathematics.',
++      // Said only of what this screen knows: a student who did the work and
++      // left the lesson reads the same as one who never opened it.
++      headline: 'Not in a lesson now',
++      why: 'This screen shows only who is in a lesson now. Grades shows the work a student has done. If they should be working, check the device and the sign-in.',
+     };
+   }
+ 
+diff --git a/tests/platform/liveCoaching.test.mjs b/tests/platform/liveCoaching.test.mjs
+index c411bce18..88e15d38a 100644
+--- a/tests/platform/liveCoaching.test.mjs
++++ b/tests/platform/liveCoaching.test.mjs
+@@ -141,3 +141,11 @@ test('not started is checked as access before it is treated as mathematics', ()
+   assert.equal(suggestion.move, MOVE.RESTART_ACCESS);
+   assert.match(suggestion.why, /device and the sign-in/);
+ });
++
++test('a student with no live record is never said to have done nothing', () => {
++  // The record goes when a student leaves the lesson, finished or not.
++  const { headline, why } = suggestMove({ row: row([LIVE_FLAGS.NOT_STARTED]), profile: null });
++  assert.equal(headline, 'Not in a lesson now');
++  assert.doesNotMatch(`${headline} ${why}`, /not started|no activity/i);
++  assert.match(why, /Grades shows the work a student has done\./);
++});
+diff --git a/tests/platform/livePresence.test.mjs b/tests/platform/livePresence.test.mjs
+index 494818b52..a25fc63e6 100644
+--- a/tests/platform/livePresence.test.mjs
++++ b/tests/platform/livePresence.test.mjs
+@@ -28,11 +28,13 @@ test('question states compress a whole assignment into a few bytes', () => {
+   assert.equal(countQuestionStates(null).untouched, 0);
+ });
+ 
+-test('a student with no live status reads as Not started', () => {
++test('a student with no live status is "Not in a lesson now": finished and left, or never came, the row cannot tell', () => {
+   const row = classifyLiveStudent(student('s1', null), { nowValue: NOW });
+   assert.deepEqual(row.flags, [LIVE_FLAGS.NOT_STARTED]);
+   assert.equal(row.severity, LIVE_SEVERITY.ALERT);
+   assert.equal(row.isOnline, false);
++  assert.equal(row.headline, 'Not in a lesson now');
++  assert.equal(classifyLiveStudent(student('s1', {}), { nowValue: NOW }).headline, row.headline);
+ });
+ 
+ test('a stale heartbeat reads as disconnected, not as away', () => {

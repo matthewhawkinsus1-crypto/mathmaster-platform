@@ -1,0 +1,146 @@
+diff --git a/docs/plans/switch-ledger/notes/bell-schedule-save-words.md b/docs/plans/switch-ledger/notes/bell-schedule-save-words.md
+new file mode 100644
+index 000000000..8cd4386ec
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/bell-schedule-save-words.md
+@@ -0,0 +1,17 @@
++# Saving the bell schedule says what happened (a new teacher's second hour, P58)
++
++**All hunks box a. HELD: the words need the owner's yes.** No switch. One function: `handleSaveClassSchedule` in `classSettingsControls.js`.
++
++**Before.** A teacher types Period 3's start and end, leaves "Meets" empty and saves: "A/B schedule saved". The times are stored with the period off, so no Warm-Up opens and Home says "0 classes today". And when the save itself fails, nothing is said at all.
++
++**After.**
++
++- Times for a period ticked "Meets" on **neither** day: "Saved, but "Meets" is not ticked for Period 3. Those bell times are not used yet. Tick "Meets" on each day the class meets, then save again." In the red message, so it is not missed.
++- A save that failed: "Could not save the A/B schedule. Your changes are still on this screen. Press Save A/B Schedule again."
++- Everything else: as before, word for word.
++
++**Not said when a period meets on one day** and has old times left on the other: that is ordinary. So a period ticked on A Day and forgotten on B Day is not caught.
++
++**What is stored does not change.** With no connection, the save waits and nothing is said until it returns, as before.
++
++**Test.** `bellScheduleSaveSaysWhatHappened.test.mjs`. Seven mutations red.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/classSettingsControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/classSettingsControls.js.json
+new file mode 100644
+index 000000000..c0003e037
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/controls/classSettingsControls.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"53a6840c3653e792","at":"+73,9","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: saving bell times for a period ticked \"Meets\" on neither day says so (\"Saved, but \\\"Meets\\\" is not ticked for Period 3\"), and a save that failed says it was not saved; before, the first said \"A/B schedule saved\" and the second nothing. Test: bellScheduleSaveSaysWhatHappened.test.mjs"},
++{"key":"740c998e4a766232","at":"+59,13","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: saving bell times for a period ticked \"Meets\" on neither day says so (\"Saved, but \\\"Meets\\\" is not ticked for Period 3\"), and a save that failed says it was not saved; before, the first said \"A/B schedule saved\" and the second nothing. Test: bellScheduleSaveSaysWhatHappened.test.mjs"}
++]
+diff --git a/src/app/teacher/controls/classSettingsControls.js b/src/app/teacher/controls/classSettingsControls.js
+index d3207692f..0d5c50987 100644
+--- a/src/app/teacher/controls/classSettingsControls.js
++++ b/src/app/teacher/controls/classSettingsControls.js
+@@ -56,13 +56,29 @@ export function createClassSettingsControls(
+ 
+   const handleSaveClassSchedule = async () => {
+     const scheduleRef = sharedSettingRef(db, 'classSchedule');
+-    // TC01 (the owner, 2026-10-23): each date whose A/B day this save changes
+-    // is stamped with the server's clock, so a Test day whose A/B day is set
+-    // only after its class met is never read as missed.
+-    const saved = await getDoc(scheduleRef);
+-    const normalized = withDayTypeSetAt(saved.exists() ? saved.data() : null, normalizeSchedule(classSchedule), serverTimestamp());
+-    await setDoc(scheduleRef, normalized);
++    let normalized;
++    try {
++      // TC01 (the owner, 2026-10-23): each date whose A/B day this save changes
++      // is stamped with the server's clock, so a Test day whose A/B day is set
++      // only after its class met is never read as missed.
++      const saved = await getDoc(scheduleRef);
++      normalized = withDayTypeSetAt(saved.exists() ? saved.data() : null, normalizeSchedule(classSchedule), serverTimestamp());
++      await setDoc(scheduleRef, normalized);
++    } catch (error) {
++      console.error(error);
++      toastError('Could not save the A/B schedule', 'Your changes are still on this screen. Press Save A/B Schedule again.');
++      return;
++    }
+     setClassSchedule(normalized);
++    // Times typed for a period that is ticked "Meets" on neither day are saved
++    // and do nothing: no Warm-Up opens, and Home says no class today.
++    const days = Object.values(normalized.daySchedules || {}).map((day) => day?.periods || {});
++    const unticked = CLASS_PERIODS.filter((period) => days.some((periods) => periods[period]?.start || periods[period]?.end)
++      && !days.some((periods) => periods[period]?.enabled));
++    if (unticked.length) {
++      toastError(`Saved, but "Meets" is not ticked for ${unticked.join(', ')}`, 'Those bell times are not used yet. Tick "Meets" on each day the class meets, then save again.');
++      return;
++    }
+     toastSuccess('A/B schedule saved', 'DOL windows now use the selected A/B day and any date-specific bell schedule.');
+   };
+ 
+diff --git a/tests/platform/bellScheduleSaveSaysWhatHappened.test.mjs b/tests/platform/bellScheduleSaveSaysWhatHappened.test.mjs
+new file mode 100644
+index 000000000..e32dff4c3
+--- /dev/null
++++ b/tests/platform/bellScheduleSaveSaysWhatHappened.test.mjs
+@@ -0,0 +1,67 @@
++// SAVING THE BELL SCHEDULE SAYS WHAT HAPPENED.
++//
++// A teacher typed a period's start and end, left "Meets" empty and read "A/B
++// schedule saved": the times were stored with the period off, no Warm-Up opened
++// and Home said "0 classes today". A save that failed said nothing at all.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createServer } from 'vite';
++
++const STAND_INS = [
++  [/firebase\/firestore$/, `export const getDoc = async () => ({ exists: () => false }); export const serverTimestamp = () => 'server-clock';
++    export const setDoc = async (ref, value) => { if (globalThis.__bell.refuse) throw new Error('permission-denied: raw words'); globalThis.__bell.written.push(value); };`],
++  [/\/firebase$/, 'export const db = {};'],
++  [/auth\/authService$/, 'export const teacherAdmin = {};'],
++  [/districtSettings\.js$/, 'export const sharedSettingRef = () => ({}); export const writeSharedSetting = async () => {};'],
++];
++
++test('saving the bell schedule: saved, saved but not in use, and not saved are told apart', async () => {
++  const server = await createServer({
++    server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent', ssr: { noExternal: [/^firebase/] },
++    plugins: [{
++      name: 'stand-ins',
++      enforce: 'pre',
++      resolveId: (id, from) => (from?.includes('classSettingsControls') && STAND_INS.some(([name]) => name.test(id)) ? `\0stand-in:${STAND_INS.findIndex(([name]) => name.test(id))}` : null),
++      load: (id) => (id.startsWith('\0stand-in:') ? STAND_INS[Number(id.split(':')[1])][1] : null),
++    }],
++  });
++  const quiet = console.error;
++  try {
++    const { createClassSettingsControls } = await server.ssrLoadModule('/src/app/teacher/controls/classSettingsControls.js');
++    const save = async (a, b, { refuse = false } = {}) => {
++      const said = [];
++      const kept = [];
++      globalThis.__bell = { refuse, written: [] };
++      const nothing = () => {};
++      const schedule = { version: 2, daySchedules: { A: { periods: a }, B: { periods: b } } };
++      const controls = createClassSettingsControls(
++        (...words) => said.push(['error', ...words]), (...words) => said.push(['success', ...words]),
++        nothing, { current: [] }, nothing, nothing, nothing, nothing, schedule, (value) => kept.push(value), {}, nothing, nothing, nothing,
++      );
++      await controls[3]();
++      return { said, kept, written: globalThis.__bell.written };
++    };
++    const at = (enabled) => ({ enabled, start: '10:24', end: '11:20' });
++
++    const forgotten = await save({ 'Period 3': at(false) }, { 'Period 3': at(false), 'Period 5': at(true) });
++    assert.deepEqual(forgotten.said, [['error', 'Saved, but "Meets" is not ticked for Period 3', 'Those bell times are not used yet. Tick "Meets" on each day the class meets, then save again.']]);
++    assert.equal(forgotten.written.length, 1, 'it is saved, as it says');
++    assert.equal(forgotten.kept.length, 1);
++    // Typed on one day only, or only a start: the same.
++    assert.match((await save({ 'Period 2': at(false), 'Period 3': { enabled: false, start: '10:24', end: '' } }, {})).said[0][1], /for Period 2, Period 3$/);
++
++    // Meets on one day, with times left on the other: nothing is wrong.
++    const saved = await save({ 'Period 3': at(true) }, { 'Period 3': at(false) });
++    assert.deepEqual(saved.said.map(([kind, title]) => [kind, title]), [['success', 'A/B schedule saved']]);
++    assert.equal((await save({}, {})).said[0][0], 'success', 'no times at all');
++
++    console.error = () => {};
++    const refused = await save({ 'Period 3': at(true) }, {}, { refuse: true });
++    assert.deepEqual(refused.said, [['error', 'Could not save the A/B schedule', 'Your changes are still on this screen. Press Save A/B Schedule again.']]);
++    assert.equal(refused.kept.length, 0);
++  } finally {
++    console.error = quiet;
++    delete globalThis.__bell;
++    await server.close();
++  }
++});
