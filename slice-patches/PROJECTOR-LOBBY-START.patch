@@ -1,6 +1,6 @@
-From 0280620e549c0ac2961a36d4b5ef0622da9ed549 Mon Sep 17 00:00:00 2001
+From 97d368148f77f81922cb298fe17e2cacb70a50ba Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 15:36:53 +0000
+Date: Wed, 23 Dec 2026 16:32:49 +0000
 Subject: [PATCH 1/2] Start Challenge can be reached at large text
 
 At large text the lobby's card cut both ends of what it holds, and Start Challenge
@@ -10,13 +10,13 @@ beside polish walk row 290. Waits for the owner's yes.
 Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
 ---
  .../workflows/student-teacher-journeys.yml    |  5 ++
- .../notes/projector-lobby-start.md            | 11 ++++
- .../LiveChallengeArenaProjector.jsx           | 17 +++--
+ .../notes/projector-lobby-start.md            | 11 +++
+ .../LiveChallengeArenaProjector.jsx           | 19 +++--
  .../teacherWorkflow/projectorLobby.html       |  3 +
  .../teacherWorkflow/projectorLobbyMain.jsx    | 18 +++++
- .../projectorLobbyStartJourneys.mjs           | 66 +++++++++++++++++++
+ .../projectorLobbyStartJourneys.mjs           | 78 +++++++++++++++++++
  .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
- 7 files changed, 115 insertions(+), 7 deletions(-)
+ 7 files changed, 129 insertions(+), 7 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/projector-lobby-start.md
  create mode 100644 tests/browser/teacherWorkflow/projectorLobby.html
  create mode 100644 tests/browser/teacherWorkflow/projectorLobbyMain.jsx
@@ -40,7 +40,7 @@ index f2f207e3b03bfb7b2e8eb2567b1248ea191727b2..fbbf834cb7982d9e7145877ee4f0fbb1
        # says what it can still earn and until when ("Reopened: earn up to 50
 diff --git a/docs/plans/switch-ledger/notes/projector-lobby-start.md b/docs/plans/switch-ledger/notes/projector-lobby-start.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..b3f16412ea390ac7aa877f5b120d1f7c6ce66f7a
+index 0000000000000000000000000000000000000000..978a0204f394c7f39fdcdf7bb80b86653959c947
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/projector-lobby-start.md
 @@ -0,0 +1,11 @@
@@ -50,16 +50,16 @@ index 0000000000000000000000000000000000000000..b3f16412ea390ac7aa877f5b120d1f7c
 +
 +**What was wrong:** on the projector's lobby, with the browser's text at 150% on a laptop, or at 150% or 200% on a phone, "Start Challenge" was cut off by its card and could not be scrolled to (found while fixing row 290).
 +
-+**What changes, for a teacher who enlarges text and starts a Live Challenge:** "Start Challenge" is always there. When the words above it do not fit, they scroll. At normal text size nothing looks different.
++**What changes, for a teacher who enlarges text and starts a Live Challenge:** "Start Challenge" is always there. When the words above it do not fit, they scroll. Tab stops on those words once, then on the button. At normal text size nothing looks different.
 +
 +**What does not:** the words, the count of students, and what the button does.
 +
 +Held by `tests/browser/teacherWorkflow/projectorLobbyStartJourneys.mjs`.
 diff --git a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
-index 65374d2ebc5b55ab089e158270580c53541d65ea..11cfac8b86b8b5bb59c0ef04c9ff9376d5857ea0 100644
+index 65374d2ebc5b55ab089e158270580c53541d65ea..9e73bd1e17a1996d190f11c1ef71a4713e1d233a 100644
 --- a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
 +++ b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
-@@ -498,10 +498,12 @@ function LobbyView({ room, leaderboard, joinedCount, busy, onStart }) {
+@@ -498,10 +498,14 @@ function LobbyView({ room, leaderboard, joinedCount, busy, onStart }) {
    const lines = rewardSummaryLines(room?.rewardSummary);
    return (
      <div className="mm-arena-lobby-grid" style={{ height: '100%', minHeight: 0, display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(min(100%, 320px),1.15fr)', gap: 'clamp(12px, 1.6vw, 22px)' }}>
@@ -69,12 +69,14 @@ index 65374d2ebc5b55ab089e158270580c53541d65ea..11cfac8b86b8b5bb59c0ef04c9ff9376
          <div className="mm-arena-orb mm-arena-orb-b" />
 -        <div style={{ position: 'relative', zIndex: 1 }}>
 +        {/* Taller than the card at large text: these words scroll and Start Challenge stays under them. All in one, both
-+            ends were cut and the button could not be reached. */}
-+        <div style={{ position: 'relative', zIndex: 1, minHeight: 0, overflowY: 'auto' }}>
++            ends were cut and the button could not be reached. A named stop, as the question's box is: the browser makes
++            words that scroll a stop of its own, and the projector's Tab order skipped the button after one it did not
++            know. */}
++        <div role="region" aria-label="Arena Lobby" tabIndex={0} style={{ position: 'relative', zIndex: 1, minHeight: 0, overflowY: 'auto' }}>
            <div style={labelStyle}>Arena Lobby</div>
            <div data-mm-lobby-count={joinedCount} style={{ marginTop: 8, fontSize: 'clamp(calc(76 * var(--mm-px)), calc(17vh * var(--mm-text-scale, 1)), calc(150 * var(--mm-px)))', lineHeight: 0.85, fontWeight: 1000, letterSpacing: '-.06em' }}>{joinedCount}</div>
            <div style={{ marginTop: 10, fontSize: 'clamp(calc(20 * var(--mm-px)), calc(2.2vw * var(--mm-text-scale, 1)), calc(28 * var(--mm-px)))', fontWeight: 900 }}>{joinedCount === 1 ? 'student ready' : 'students ready'}</div>
-@@ -513,12 +515,12 @@ function LobbyView({ room, leaderboard, joinedCount, busy, onStart }) {
+@@ -513,12 +517,12 @@ function LobbyView({ room, leaderboard, joinedCount, busy, onStart }) {
            <div style={{ marginTop: 18, display: 'inline-flex', alignItems: 'center', gap: 9, padding: '10px 14px', borderRadius: 999, background: 'rgba(99,226,255,.1)', border: '1px solid rgba(99,226,255,.28)', color: '#c8f6ff', fontWeight: 900 }}>
              <span className="mm-arena-pulse" data-mm-status-dot="" /> Waiting for teacher to start
            </div>
@@ -92,7 +94,7 @@ index 65374d2ebc5b55ab089e158270580c53541d65ea..11cfac8b86b8b5bb59c0ef04c9ff9376
        </section>
  
        <section style={{ ...glassPanel, padding: 'clamp(14px, 1.6vw, 22px)', overflow: 'hidden', display: 'grid', gridTemplateRows: 'auto minmax(0,1fr)', gap: 12 }}>
-@@ -1126,6 +1128,7 @@ export default function LiveChallengeArenaProjector({
+@@ -1126,6 +1130,7 @@ export default function LiveChallengeArenaProjector({
               controls took the whole height, squeezing the round to nothing and cutting the controls' last line. */
            .mm-arena-shell { overflow-y: auto !important; grid-template-rows: auto auto auto !important; }
            .mm-arena-running-grid { grid-auto-rows: max-content; }
@@ -135,10 +137,10 @@ index 0000000000000000000000000000000000000000..d01ebfc30e031b029abdfc1e4c68bbe2
 +createRoot(document.getElementById('root')).render(<LiveChallengeArenaProjector room={room} joinedCount={1} onExit={nothing} onStart={() => { document.body.dataset.started = "yes"; }} onToggleMute={nothing} onEnableAudio={nothing} />);
 diff --git a/tests/browser/teacherWorkflow/projectorLobbyStartJourneys.mjs b/tests/browser/teacherWorkflow/projectorLobbyStartJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..e220fc2374f50082e7b89114a522e8e5685c57cc
+index 0000000000000000000000000000000000000000..e996f8213482394203f3a464bf2fb1d615b9d352
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/projectorLobbyStartJourneys.mjs
-@@ -0,0 +1,66 @@
+@@ -0,0 +1,78 @@
 +// THE LOBBY'S START CHALLENGE CAN BE REACHED AT LARGE TEXT: the real
 +// LiveChallengeArenaProjector on a page of its own (projectorLobby.html).
 +//
@@ -146,7 +148,8 @@ index 0000000000000000000000000000000000000000..e220fc2374f50082e7b89114a522e8e5
 +//   node tests/browser/teacherWorkflow/projectorLobbyStartJourneys.mjs
 +//
 +// At each screen, with the browser's own text size at 100%, 150% and 200%: the
-+// count shows whole, and Start Challenge comes whole into view and is pressed.
++// count shows whole, and Start Challenge comes whole into view and is pressed,
++// by mouse and by keyboard alone.
 +// Exits non-zero on any failure. Pictures: SHOTS.
 +import { mkdirSync } from 'node:fs';
 +import path from 'node:path';
@@ -178,6 +181,7 @@ index 0000000000000000000000000000000000000000..e220fc2374f50082e7b89114a522e8e5
 +    await page.goto(PAGE, { waitUntil: 'domcontentloaded', timeout: 180000 });
 +    const start = page.getByRole('button', { name: 'Start Challenge' });
 +    await start.waitFor({ timeout: 60000 });
++    if (SHOTS) await page.waitForTimeout(2500); // the page settles first
 +    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `projector-lobby-${name.replace(' ', '-')}-${scale * 100}.png`) });
 +    // As a teacher does it: the wheel over the lobby, until the button is there or nothing moves any more.
 +    const inView = () => start.evaluate((element) => {
@@ -195,6 +199,16 @@ index 0000000000000000000000000000000000000000..e220fc2374f50082e7b89114a522e8e5
 +    check(reached, `${where}: Start Challenge can be brought whole into view`);
 +    if (reached) await start.click({ timeout: 3000 });
 +    check(await page.evaluate(() => document.body.dataset.started) === 'yes', `${where}: and pressed`);
++    // By keyboard alone, from the first button: Tab comes to Start Challenge, and Enter presses it.
++    await page.evaluate(() => { delete document.body.dataset.started; });
++    await page.getByRole('button', { name: 'Enable Audio' }).focus();
++    const stops = [];
++    for (let turn = 0; turn < 8 && stops.at(-1) !== 'Start Challenge'; turn += 1) {
++      await page.keyboard.press('Tab');
++      stops.push(await page.evaluate(() => document.activeElement.getAttribute('aria-label') || document.activeElement.innerText.trim().slice(0, 30)));
++    }
++    await page.keyboard.press('Enter');
++    check(await page.evaluate(() => document.body.dataset.started) === 'yes', `${where}: and reached and pressed by keyboard alone`, stops.join(' > '));
 +    await context.close();
 +  }
 +}
@@ -222,9 +236,9 @@ index d7a4a871eed9985f8c60028db78f950409fc81ee..c18b35169f9c9a2773ce76bc7515c929
 2.43.0
 
 
-From d5cbed9dbb921b25da4c2b12761dffe3264decff Mon Sep 17 00:00:00 2001
+From 85d908212b8ffeaab535d714df1bcfa76c175d83 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 15:36:55 +0000
+Date: Wed, 23 Dec 2026 16:32:51 +0000
 Subject: [PATCH 2/2] Ledger: Start Challenge can be reached at large text, box
  a
 
@@ -236,16 +250,16 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
 
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..5f1c3c9e24e8617f589c1549b73bcca700f29e22
+index 0000000000000000000000000000000000000000..36f9a5882905d6ccc5400a9fcf58703bdaf8b09a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
 @@ -0,0 +1,7 @@
 +[
 +{"key":"030e02b5bc4ca9ba","at":"+501","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"},
-+{"key":"3d929c5708a06a53","at":"+504,3","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"},
-+{"key":"b4deac53c4f6078a","at":"+519,5","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"},
-+{"key":"d6f1b76c63b80f37","at":"+1131","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"},
-+{"key":"dfa35df0b731e54d","at":"+517,0","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"}
++{"key":"9c7b26a4d2397698","at":"+504,5","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"},
++{"key":"b4deac53c4f6078a","at":"+521,5","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"},
++{"key":"d6f1b76c63b80f37","at":"+1133","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"},
++{"key":"dfa35df0b731e54d","at":"+519,0","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"}
 +]
 -- 
 2.43.0

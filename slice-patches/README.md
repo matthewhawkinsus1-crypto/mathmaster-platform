@@ -26,13 +26,15 @@ On main `0d0883f236ff`. Each patch stands alone and waits for the owner's yes. N
 | `CLEAR-FILTER-KEEPS-PLACE` | `cfda074225458b3d1bc26d36fd511eec735abce21bfa5a723f26e6dc160075dd` | `450f2910836719151640f02a45fe6b213661ba30` |
 | `COMBINE-HEADS-WHOLE` | `0c94dbb61d443fad5bb7311be3bc9f5a6fd9a457922fcbf514342f9d9a2bb43a` | `39412ae42013a4aff37a51d5d423e9155c450ce1` |
 | `PROJECTOR-TITLE-WHOLE` | `c891c313889263ef1cf4c9cd6c5de960fb8bbf182120c84c90c688dd57ad304a` | `875d99598cfcedd84d1027651102a6f78c5646e7` |
-| `PROJECTOR-LOBBY-START` | `ec72adf3535e2d1a32b7447e55c64ee1182ca169eb5f34b5712cb8abd2e848d0` | `f5f5e7165eb18a856a33079164e7b4cc6e49ad23` |
+| `PROJECTOR-LOBBY-START` | `776ba2afe433a12aaf7675f58ffdc98fd145ec5cfbc4a9ad952b51a704ffe081` | `0fe335ab0fa7b1333b495f51ef50023d1d3b6325` |
 
-First load as written is the same as main for each. Each has its own browser check, which passes with the patch, fails on main, and is in the workflow. Six planted faults, one or two in each patch, are red. Ledger exit 0 and lint clean on each. No existing test was changed.
+First load as written is the same as main for each. Each has its own browser check, which passes with the patch, fails on main, and is in the workflow. Planted faults are red in each patch, seven in all. Ledger exit 0 and lint clean on each. No existing test was changed.
 
 The full run and the shared walks on a tree with every batch from five to seventeen (`fe1fadceb08c`) are still to do.
 
 **A very long projector title** still ends in "…" on a wide screen, so that the round below keeps its height.
+
+**Audit eleven:** the first three TAKE once a full run is clean. `PROJECTOR-LOBBY-START` is a second cut and is back with the audit. In the first, Tab skipped "Start Challenge" where the words above it scroll. Now Tab stops once on those words, at every text size, then on the button. The browser check also presses the button by keyboard alone.
 
 **Row 116 waits.** The notice "Choose the class and dates" belongs in the form it covers, in the same words. `A11Y-W-ASSIGN-FROM-LIBRARY` and `assign-to-class-focus` (two other lanes) change that form, and one checks the notice. It is to be built once they land.
 

@@ -121,10 +121,10 @@
 | 83 | COUNTDOWN-IN-ITS-BOX | Batch fifteen: audited, TAKE once a full run is clean |
 | 244 | OFFLINE-WORDS-CLEAR-OF-BUTTONS | Batch fifteen: audited, TAKE once a full run is clean |
 | 177 | none | Not mine: polish top twenty holds part of it, and the rest needs words from the owner |
-| 290 | `PROJECTOR-TITLE-WHOLE` | Batch seventeen, with the audit |
-| none (beside 290) | `PROJECTOR-LOBBY-START` | Batch seventeen, with the audit. "Start Challenge" could not be reached at large text |
-| 490, first half | `COMBINE-HEADS-WHOLE` | Batch seventeen, with the audit. Second half not built: what the locked page should show is a decision |
-| 511 | `CLEAR-FILTER-KEEPS-PLACE` | Batch seventeen, with the audit |
+| 290 | `PROJECTOR-TITLE-WHOLE` | Batch seventeen: audited, TAKE once a full run is clean |
+| none (beside 290) | `PROJECTOR-LOBBY-START` | Batch seventeen, second cut, with the audit. "Start Challenge" could not be reached at large text |
+| 490, first half | `COMBINE-HEADS-WHOLE` | Batch seventeen: audited, TAKE once a full run is clean. Second half not built: what the locked page should show is a decision |
+| 511 | `CLEAR-FILTER-KEEPS-PLACE` | Batch seventeen: audited, TAKE once a full run is clean |
 | 116 | none yet | Waits for two other lanes' patches on the same form to land |
 | 124 | none | Given back: the hyphen is in the lesson's stored text |
 | 371 | | For the owner, below |
