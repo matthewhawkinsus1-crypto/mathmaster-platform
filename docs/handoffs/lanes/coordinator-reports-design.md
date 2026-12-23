@@ -32,6 +32,20 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 | The rig's own server on 5188 (`contrastReview.mjs`, `studentShellLargeText.mjs`, my measures of the line) | Its config allows linked folders, for this reason. Not asked directly | Stand |
 | My two new checks, each with a server of its own on a linked folder | Would probably be refused. Not asked | Stand: neither page draws a formula (searched the files they are drawn from) |
 
+### Which jobs need `716113f5d045`, 18:25 UTC
+
+> exactly TWO built files differ, assets/stepAlgebraEquationVerdict.js and assets/editorPreflightWorker.js [...]. 1. A job NOT YET STARTED runs once on 716113f5d045. [...] 2. A FINISHED browser job keeps its result on its tree UNLESS it [...] marks a step-algebra or radical step [...]; opens the step solver, multi-relation algebra, the systems workspace, the Representation Bridge, the worked-example player or the checkpoint words of step algebra; or runs the question editor's check or Pre-Flight. [...] Such a finished job runs again once on 716113f5d045. 3. A finished job that only opens a question screen [...] stands. [...] 4. [...] the top tree of your landing order still owes one run on the newest main before READY. [...] No reply needed unless a finished job of yours falls under 2: then say which.
+
+**14 jobs had finished on `c31cb695c453`** (tree `ba0ada04a988`), switches on, all exit 0. Sorted by what each job's log names:
+
+| Job, all in `accessibility-certification` | Standing |
+| --- | --- |
+| `browser-large-text/2`, `browser-teacher-a11y-sweep/1` and `/3`, `browser-teacher-large-text/2` and `/3` | **Stand** on `c31cb695c453` |
+| `browser-accessibility-ratchet`, `-contrast-and-targets`, `-contrast-dark`, `-keyboard-and-names`; `browser-teacher-a11y-sweep/2`; `browser-teacher-large-text/1` | Open Pre-Flight: run again |
+| `browser-accessibility-math-tools-lab`, `browser-large-text/1` and `/3` | Name step algebra or its tools: run again |
+
+**Now on `716113f5d045`** (tree `5fe516071ed7`), in this order: `tests/tools`, plain checks, rules, the builds; 38 jobs with the switches on; all 79 off; the other 36 on; the nightly commands on, off and on `main` alone; the full suite. With the five that stand, that is all 79 both ways.
+
 ### The base changed again, 18:20 UTC
 
 > MAIN MOVED AGAIN at 18:02 UTC (#949, odd root powers in step algebra). [...] it begins 716113f5d045 [...]. nothing moves. A started browser list stays where it is. Check that your patches apply [...] and write it in your status file. Tell me ONLY if a patch of yours touches one of those two files or their ledger records, or the new test goes red on your stack. [...] GREEN CI [...]: c9734b4b6bbe, 480698680928, 0d0883f236ff, dc8f618d28a3. [...]
