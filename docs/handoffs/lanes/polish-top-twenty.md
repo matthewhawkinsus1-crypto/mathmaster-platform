@@ -2,6 +2,31 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-23: every waiting patch on the new main `c9734b4b6bbe`
+
+**No recut needed: the patch files and their sha256 are unchanged.** Main changed none of the files they touch. Fourteen apply alone, each with ledger exit 0 and its own changed tests passing. The fifteenth, `math-tools-opens-on-its-list` (row 162), sits on P18, which is not on this main, so it is only in the stack.
+
+| Patch, alone on `c9734b4b6bbe` | Tree |
+| --- | --- |
+| `projector-whole-letters` | `b5ce8f2ed41ab0b9f2d7ee2f64b7423b682bff23` |
+| `tied-medal` | `7ceeab318fe140aea91378b68a84b28e5822080e` |
+| `integrity-box-aligned` | `e0d91150b47b1284d9ed695ac897248c3bf8e9ef` |
+| `section-shares-add-up` | `0231bcd47372599cf771ee7a0fa78afad6547b54` |
+| `no-skip-link-on-paper (recut)` | `342cf0de4f8f356edfa4e7ff1e8de525cf5011eb` |
+| `second-set/classes-before-repairs` | `9b95c9d0b08e78326b765e55c223d609aa814618` |
+| `second-set/demo-plain-words` | `62a550eccc479d93518a03be028a56fbe6462546` |
+| `second-set/graded-means-finished` | `368c137ea0afa1989b08c7c86f3ff2273c19bdd4` |
+| `second-set/path-coverage-words` | `3c019cb3ce0f5cb643c6290f5e0faac2a6e4ae6a` |
+| `second-set/this-week-for-a-teacher` | `a17be8e86b2c30fd6b8c209b05aecef470764e2f` |
+| `administration/ai-check-plain-words` | `75ec70c489fd83ff29594bf882e54098f11b8e20` |
+| `administration/course-table-says-what-it-does` | `2602133a57c9c8719b3f5f459efe49e544e4c999` |
+| `administration/reset-pin-looks-off` | `6240681641aba8c6ab883321d25cd0a356f22f56` |
+| `sign-in/google-sign-in-blocked` | `df15482732f95ad7e11d781a6f89a65a54f7c540` |
+
+- **The stack:** P18's `MathToolsLab.jsx` and all fifteen, tree `b8ece1815912a85329e9e722d5058a904d51f2b5`, ledger exit 0.
+- **Running on the stack, in this order:** the platform suite in four shards, `tests/tools`, CI's plain checks, then CI's 80 browser jobs. The browser run on the old main was stopped for this, with one job finished (`browser-accessibility-ratchet`, pass).
+- **Main's side:** to be cited from main's own CI on this commit, run 51305968648, which had not finished at 10:20 UTC.
+
 ## 2026-12-23: `no-skip-link-on-paper` RECUT: CI's own check was red with it
 
 **Take `4c8cc717`; `987266f0` is withdrawn.** The lead's new rule found it: `tests/browser/studentShellLargeText.mjs --check=text`, which CI runs on student and teacher screens, failed on nearly every screen with the patch. It moved the waiting link 600px off the left edge, and that check fails any words past either side. This lane had not run it, and neither the audit nor the full platform suite could show it.
