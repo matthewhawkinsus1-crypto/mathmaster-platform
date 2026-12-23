@@ -215,7 +215,8 @@ From `claude/lane-polish-fixes` (`fcf79b5ce`), each alone on main `2e9ff54b9`. *
 - `diagramLooks.mjs` now sees faint lines: with mine at 35% it stops at once and says "a line is 2.14 to 1".
 - Seven faults of mine, six red. The green one lets a step fail quietly (`continue-on-error`). No test forbids that in any workflow here, so it is raised, not owed.
 - **The lane asked me to judge what does not start it on a pull request.** I agree with leaving out `QuestionEngine.jsx` and `vite.config.js` while the courses are off: no student or teacher can meet the fault, and the push to main runs everything. By my count of main's last 300 changes it would have run on 17, and on 42 with those two.
-- **Asked, not owed: the note names two files, and there are more.** The exact answers are typed on `MultiAnswerGrader.jsx`, `PathSessionPlayer.jsx`, `PathResponseFields.jsx` and `secureAnswerEntry.js`, and none of them starts it either. With those four it would have run on 28 of 300. Say so in `docs/ci.md`, and add them before the switch is turned on.
+- **Said now, in `PRECALCULUS-E3-ENDINGS`** (`b4b601e85956`, tree `90b27bf9daf6`, on `GEOMETRY-A8`): **TAKE for my part,** one paragraph of `docs/ci.md`. It names all six files left out and says to add the four answer screens before the switches go on. No screen changes. The rest is marking, audit ten's. The lane's full suite: 22,285 tests, 22,283 pass, 0 fail, 2 skipped.
+- **Was asked, not owed: the note names two files, and there are more.** The exact answers are typed on `MultiAnswerGrader.jsx`, `PathSessionPlayer.jsx`, `PathResponseFields.jsx` and `secureAnswerEntry.js`, and none of them starts it either. With those four it would have run on 28 of 300. Say so in `docs/ci.md`, and add them before the switch is turned on.
 - The lane's full suite: 22,282 tests, 22,280 pass, 0 fail, 2 skipped. Not run by me: a full suite.
 
 ### New courses: a blank Submit (`NEW_COURSES`, `SHAPES_TOOL`, off)
