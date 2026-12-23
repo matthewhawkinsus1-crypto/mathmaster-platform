@@ -2,6 +2,12 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## A Test's checks (J), re-cut: TAKE once the owner says yes (23 December 2026, 20:06 UTC)
+
+**Covers:** `TEST-CHECKS-WORDS`, `claude/lane-polish-fixes-teacher-data`, sha256 `158bf53753b9` (replaces `39f8499c3cca`), alone on main `5083a3cd6aac`. Tree from scratch `6247eb52e06e`, the lane's; ledger 0. My one change is made in the code, the test and the note's table, and nothing else moved but that line's ledger row. The four platform files: 64 pass, none skipped. The emulator run was on the cut before; the sentence it reads is the same. **For the owner:** the words in the note's table.
+
+**Landing 02,** which still needs a re-cut, is `slice-patches/landing/02-GROUP-2-grades.patch` on `claude/lane-polish-fixes`. Only the ledger record of `src/app/teacher/gradebookTabView.jsx` clashes: main's 2 rows and its 7 make 9.
+
 ## Re-cuts for main `5083a3cd6aac`, and a student's profile (C) (23 December 2026, 20:06 UTC)
 
 **Covers:** main `5083a3cd6aac`. Every tree from scratch is the lane's; ledger 0 on each, and on the whole of the first two sets.
