@@ -4,7 +4,7 @@
 **Read from:** `main` at `3c11bfcef`. Statements about "today" were checked in that code. Nothing was checked on the live system, so "today" means what the code does, not what is deployed or switched on.
 **The legal parts are research, not legal advice.** Section 5 lists what an attorney must check.
 **Changed later on 2026-12-22,** after the research on the Texas parent-login law (`docs/commercial/legal-research/17-parent-login-26-006.md` on `claude/lane-legal-research` at `94760c7a058a`). Sections 6 and 7 are rewritten. The short answer and a few lines in sections 2, 3 and 5 are corrected to match.
-**Added after your yes to Q236** (about 23:24 UTC): section 8, the design of the parent login. Its statements about today were read on `main` at `870b3d781`. Building it waits for your approval (**PA17**). Corrected the same night after an independent audit (`docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two` at `e651d2daf`), and again on 2026-12-23 after the legal research lane read section 8. That second reading **changed my recommendation on PA14 and PA15**, and softened PA10.
+**Added after your yes to Q236** (about 23:24 UTC): section 8, the design of the parent login. Its statements about today were read on `main` at `870b3d781`. Building it waits for your approval (**PA17**). Corrected the same night after an independent audit (`docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two` at `e651d2daf`), and again on 2026-12-23 after the legal research lane read section 8. That second reading **changed my recommendation on PA14 and PA15**, and softened PA10. Later on 2026-12-23 the audit found three promises that today's records cannot keep. What each one needs is now in section 8, and the days went up.
 
 ## The short answer
 
@@ -58,7 +58,7 @@ Nothing directly: MathMaster has no parent account, role or screen.
 | **1. No account: a report the teacher prints or saves** | Nothing | **5 to 7** | Low: paper can be lost, or handed to the wrong person, as a report card can | **First**, but not as the answer to the parent-login law |
 | **2. A signed link** (a web address that opens one report) | A trusted address for each parent, so its email or messaging system | 8 to 12 | **High: a link can be forwarded.** Whoever holds it sees a child's grades. Needs a short life, a way to cancel, and a second check. | Not recommended alone |
 | **3. A code** (link plus a code sent another way) | The same, plus a second contact such as a phone | 12 to 16 | Medium | Only if a district needs it before accounts |
-| **4. A full account** | Its parent list from the student information system, one email per parent, and someone to handle "I can't get in" | 30 to 62, including the list (two estimates, section 8) | Medium to build, lowest to run: named, can be turned off, leaves a record | **Designed in section 8.** No parent signs in before district separation is enforced. |
+| **4. A full account** | Its parent list from the student information system, one email per parent, and someone to handle "I can't get in" | 55 to 87, including the list (the audit's estimate, section 8) | Medium to build, lowest to run: named, can be turned off, leaves a record | **Designed in section 8.** No parent signs in before district separation is enforced. |
 
 The days are planning estimates for one builder, with tests and review. They are not measured, and leave out the district's own time and an attorney's.
 
@@ -73,7 +73,7 @@ The days are planning estimates for one builder, with tests and review. They are
 
 ### Before any login
 
-Today's rules were written before parents; they are narrowed first (L1).
+The rules are updated for the new role first (L1).
 
 ## 3. What may they see?
 
@@ -259,7 +259,7 @@ Still open. PA13 to PA19 are new and belong to the login design in section 8.
 | **PA11** | Should each parent have their own login, and never the student's ID and PIN or a shared class code? *(new)* | **Yes.** |
 | **PA12** | If a district asks before logins exist, may we say: "MathMaster has no parent login today. Your attorney should decide what your district needs"? *(new)* | **Yes.** Since your yes to Q236 we may add "we are designing one," but no date. |
 | **PA13** | Should a parent sign in with the email address the district has on file, using a one-time link or Google, with no password to remember? *(new)* | **Yes.** For a parent with no email, the school office shows a one-time code to that person. No file of codes ever exists. |
-| **PA14** | Should exit tickets and quizzes stay hidden until they close for **everyone who has them**, but open **no later than the end of the marking period**? And should secure tests be reviewed only at school? *(changed)* | **Yes to both.** I added the latest date. **Why:** the law's exception is for tests not yet given to *that child*. Waiting for every classmate is our own choice, to protect the questions, and it could mean never. Until then, the school can show it. |
+| **PA14** | Should exit tickets and quizzes stay hidden until they close for **everyone who has them**, but open **no later than the end of the marking period**? And should secure tests be reviewed only at school? *(changed)* | **Yes to both.** I added the latest date. **Why:** the law's exception is for tests not yet given to *that child*. Waiting for every classmate is our own choice, to protect the questions, and it could mean never. **The district must give us the dates:** MathMaster stores no end date for a marking period today, and a school may have none set up. Without one, the latest date is the last day of the school year. Until then, the school can show it. |
 | **PA15** | For My Math Path, should a parent **start** with each skill and one example? *(changed)* | **Yes, but only as a help, and never described as meeting the law.** Before, I said a plain yes. **Why it changed:** the login must open what the child is *given*, and an example is not that. The child's own questions are, but they also show how the child is doing. So: start with examples, say so on the page, let the school show the child's own questions on request, and ask an attorney. If the answer is "not enough", the next step shows the questions the child was given, without answers or results. |
 | **PA16** | Should the parent screens' own words be in English and Spanish from the first day, with a person checking the Spanish? *(new)* | **Yes.** The lessons stay in the language the class uses. |
 | **PA17** | Do you approve the login design in section 8, so it can be **built** in slices behind a switch that is off? *(new)* | **Yes, with one condition.** Words and tables alone may not reach 95%, so the graphs must be completed too. The count is done (section 8): today's printed worksheet shows about 44% of questions whole, so the parent page must **not** simply reuse it. L4 adds the missing parts, completes the graphs, and repeats the count **with the graphs checked too**. It stops for you if fewer than 95% can be shown whole. Turning it on is a separate yes. |
@@ -296,14 +296,25 @@ A web page of its own, made for a phone first. Example, with made-up names:
 | | Shown? |
 | --- | --- |
 | Lesson notes, Warm-Up, Classwork and Practice, once open to the class | **Yes** |
-| Lessons the child was given earlier, even if the teacher has since archived them | **Yes**, until the year's access ends. Archiving is tidying up; the child was still given the lesson. |
-| Exit tickets (DOL) and quizzes | After they close for **everyone who has them**, counting extra time, absences and other periods, **and no later than the end of the marking period**. The wait is a security choice of ours, not the law's (PA14). |
+| Lessons the child was given earlier, even if the teacher has since archived them | **Yes**, until the year's access ends. Archiving is tidying up; the child was still given the lesson. **But lessons archived before the "Taken back" choice exists show only if the child has work in them** (see "Three records", below). |
+| Lessons that closed before the child joined the class | Only if the child has work in them |
+| Exit tickets (DOL) and quizzes | After they close for **everyone who has them**, counting extra time, absences and other periods, **and no later than the end of the marking period**, or the last day of the school year if the district gave no date. The wait is a security choice of ours, not the law's (PA14). |
 | Secure tests and retests | **Never.** The page says "Ask the school to review this test with you." |
-| Drafts, paused work, lessons not open yet, and lessons taken back as a mistake | No |
+| Drafts, paused work, lessons not open yet, and lessons marked "Taken back" | No |
 | Answer keys | **Never** |
 | Worked solutions and hints | **Not in this version.** They are stored beside the answer keys, so they need careful separating. We found no support for hiding ones the child was already shown, so the school can show those on request, and a later version should add them. |
 | The child's name, work, scores, supports, extra time or goals | **Never** in this version |
 | Other students, class lists, class games | **Never** |
+
+### Three records MathMaster does not keep today
+
+The audit found that three lines in the table above cannot be kept with what is stored now. Each needs something new, behind the same switch, off.
+
+| Promise | What is missing | What we add |
+| --- | --- | --- |
+| Quizzes open by the end of the marking period | A marking period has a name, an order and an "archived" mark, but **no end date**, and a school may have none (`src/platform/student/gradingPeriods.js`) | The district gives an end date for each. Until it does, we use **the last day of the school year**. |
+| After a move, the parent still sees the old class's lessons | A move **replaces** the class on the child's record (`setStudentClass`, `functions/accountsFunctions.js`). Only the administrators' log of actions has both. | **A dated class history:** which class, from when to when, written at every move and filled in once from that log. It also settles which lessons came before the child joined. |
+| Archived lessons show, lessons given by mistake do not | There is **one Archive mark** for both. A teacher who tries to delete a lesson with student work is told to archive it instead, so mistakes do land there. | **A "Taken back" choice** when a teacher archives. Lessons archived before that cannot be sorted, so the parent sees only those the child has work in. |
 
 ### How a parent gets in
 
@@ -348,17 +359,17 @@ The district's administrator gets a list for its own district, with one plain re
 
 ### Shared family computers
 
-Children and parents often use the same computer. By default a sign-in lasts for one browser tab, so the two would not meet. But it is shared by every tab when a student chose "Keep me signed in" or came from Google Classroom (`src/auth/authService.js:86-101`). Then a parent signing in could end the child's session in the middle of work. This was read in the code, not tried.
+Children and parents often use the same computer. By default a sign-in lasts for one browser tab, so the two would not meet. But it is shared by every tab when a student chose "Keep me signed in" or came from Google Classroom (`src/auth/authService.js:86-101`). Then a second person ends the child's session **as soon as they press sign in**, even if their own sign-in then fails, and perhaps in the middle of work. This was read in the code, not tried.
 
-- The families page keeps its sign-in **separate** from the student's and teacher's.
-- It ends when the browser closes. There is no "keep me signed in."
+- The families page uses **its own, separately named sign-in,** stored apart from the student's and teacher's. That avoids the problem.
+- There is no "keep me signed in." It is meant to end when the browser closes, but that is **not certain**: a browser set to reopen its last tabs can bring it back. So **the server also checks a time limit** and refuses after it. I suggest two hours.
 - **To prove first:** a trial on one computer that neither sign-in ends or changes the other.
 
 ### When things change
 
 | Change | What happens |
 | --- | --- |
-| The child moves to another class | The parent sees the new class, and still sees the lessons the child was given in the old one. The tie is to the child, and the class is looked up each time. |
+| The child moves to another class | The parent sees the new class, and still sees the lessons the child was given in the old one. The tie is to the child. The class is looked up each time, and the dated class history says which lessons came from the old one. |
 | The child leaves, or their account is turned off | Access ends. If no other child is tied to the parent, their provider account is removed too (see below). |
 | A court order, or a guardian changes | The district sets **no**. The next page refuses. We store no reason. |
 | The student turns 18 | The district decides and sends **no** or an end date. We hold no birth date. |
@@ -380,7 +391,7 @@ Children and parents often use the same computer. By default a sign-in lasts for
    - **Size:** the audit counted 252 server functions that a browser can call, and 4 more administrator functions in `functions-path-admin/`. Scheduled jobs are extra.
    - **Where the check goes:** the one wrapper in `functions/lib/districtRequest.js`. **That wrapper is written never to refuse anyone,** with one exception behind a switch, so refusing there changes its rule. **This is not agreed yet.** It waits for your yes to this design (PA17).
    - **Outside the wrapper:** three web addresses (`oauthCallback`, `resolveLaunchToken`, `resolveClassroomSectionLaunchToken`) and the 4 administrator functions. Each is tested on its own. A test already lists what sits outside (`tests/platform/districtRequestCoverage.test.mjs`), and L1 builds on it.
-2. **A parent's browser reads nothing from the database.** The rules are narrowed first, in **both** rules files.
+2. **A parent's browser reads nothing from the database.** The rules are updated for the new role first, in **both** rules files.
 3. **The server sends only what is on a list of allowed fields.** The allowed fields are named for **each type of question**. It does not take a lesson and strip the answers out, because a field someone adds later could slip through. Anything it does not recognize is not sent; the parent reads "This question can't be shown here yet. The school can show it to you."
 4. **Three things a list of fields cannot catch alone:**
    - In some questions the answer is the picture itself, or is in the description read aloud to a blind reader. The descriptions are tested as well as the keys.
@@ -408,13 +419,14 @@ Nothing below has been touched. New names are suggestions.
 
 | Kind | What |
 | --- | --- |
-| **Rules** (`firestore.rules` **and** `firestore.rules.district-draft`) | The rules are updated for the new role. Every change goes in both files, because the January step releases the draft and would undo a change made only in the first. Deny-all blocks for the three new collections. Cases in `tests/rules/`. |
+| **Rules** (`firestore.rules` **and** `firestore.rules.district-draft`) | The rules are updated for the new role. Every change goes in both files, because the January step releases the draft and would undo a change made only in the first. Deny-all blocks for the four new collections. Cases in `tests/rules/`. |
 | **Shared server code** | `functions/lib/districtRequest.js` (the check in the wrapper; **not agreed yet: it waits for the owner's yes to PA17**); the three web addresses and `functions-path-admin/`, which sit outside it; `functions/shared/districtServerFeatures.mjs` and `districtFeatureGate.mjs` (the switch, `parentLogin`; that file's own rule moves a switch to the shared list once it has a screen, so the integrator decides where it lives) |
 | **New callables** | Ten, listed with what each may return in the next table |
-| **Changed callables** | `resolveSignedInRole` and every account function: refuse a parent account. `permanentlyDeleteStudent`, `combineStudentAccounts` and `resetPreproductionTestData`: handle the new records. |
+| **Changed callables** | `resolveSignedInRole` and every account function: refuse a parent account. `permanentlyDeleteStudent`, `combineStudentAccounts` and `resetPreproductionTestData`: handle the new records. `setStudentClass`, and every other place that sets a child's class: write the class history. |
+| **One-time script** | Fills in the class history from the administrators' log. Dry run by default. |
 | **Operator steps** | The restore steps: parent logins off first |
 | **Existing tools** | District export and purge, the accounts purge, the tenancy inventory, the data-map notes |
-| **Screens** | A families page **with its own web entry**, meant to add nothing to what students and teachers download. That is to be measured: a second entry can move shared code between files. A "Parents" screen in Administration, with the list of students who have no login. A "What families see" button for teachers. |
+| **Screens** | A families page **with its own web entry**, meant to add nothing to what students and teachers download. That is to be measured: a second entry can move shared code between files. A "Parents" screen in Administration, with the list of students who have no login. A "What families see" button for teachers. A "Taken back" choice where a teacher archives. End dates where marking periods are set up. |
 | **Build and hosting** | `vite.config.js` and `firebase.json`: the second entry, left out of the build while the switch is off so the site matches `main` |
 
 ### The new functions, and what each may return
@@ -440,25 +452,34 @@ A lesson title is also typed by a teacher, so the same warning about names appli
 | `parentAccounts` | A parent: name, email, language, first and last sign-in, and the id of the sign-in provider's account | Until no child is tied to it |
 | `parentStudentLinks` | One parent and one child: yes or no, start and end dates, who loaded it | Through the school year and 30 days, then as the district's agreement says |
 | `parentSignInLinks` | A used-once sign-in link, stored scrambled | Minutes, then deleted |
+| `studentClassHistory` | One child and one class: from when to when | With the child's record; deleted with it |
 
-All three belong to the district. **This is new personal data about adults,** so the family privacy page, the agreement's data list and the questionnaire must change **before** the first parent signs in. No phone number, home address, custody note or birth date is stored.
+Marking periods gain an end date, and archived lessons gain a "Taken back" mark. Neither is personal data.
+
+All four belong to the district. **The class history is about students,** and combine, delete, export and purge must handle it. **The other three are new personal data about adults,** so the family privacy page, the agreement's data list and the questionnaire must change **before** the first parent signs in. No phone number, home address, custody note or birth date is stored.
 
 ### The build, in slices
 
-Each is a patch behind the switch, off, with its own review. **Two estimates, both judgment and neither measured.** The audit thinks mine is too low. **Plan on the audit's, and expect more:** neither counts the teacher preview, the list of students with no login, the restore rule or the shared-computer trial, which were added on 2026-12-23 (L2, L3, L4 and L5).
+Each is a patch behind the switch, off, with its own review. **Two estimates, both judgment and neither measured.** The audit thinks mine is too low. **Plan on the audit's: 55 to 87 days.** Mine does not count what was added on 2026-12-23.
 
 | Slice | What | Mine, days | The audit's, days |
 | --- | --- | --- | --- |
 | **L0** | The count: which questions can be shown whole. **Done 2026-12-23 UTC, below.** | done | done |
-| **L1** | Both rules files narrowed, and the check on who is let in | 4 to 6 | 5 to 8 |
+| **L1** | Both rules files updated for the new role, and the check on who is let in | 4 to 6 | 5 to 8 |
 | **L2** | The records, the district list tool, and deletion, combine, export and purge | 6 to 8 | 8 to 12 |
 | **L3** | Sign-in and sign-out, and the email trial | 5 to 7 | 8 to 11 |
 | **L4** | The server's view-only lesson, with the answer parts, choices, cards and pictures that the worksheet leaves out, and graphs completed with end dots and names. The days were judged before the graph finding. | 7 to 10 | 10 to 16 |
 | **L5** | The families page and the Parents screen, in English and Spanish | 5 to 7 | 6 to 9 |
 | **L6** | A full rehearsal with two made-up districts, plus phone, keyboard and screen-reader checks | 3 to 4 | 4 to 6 |
-| | **Total** | **30 to 42** | **41 to 62** |
+| | *First design* | *30 to 42* | *41 to 62* |
+| **L2** | Added: the restore rule, with a practice restore | not estimated | 3 to 5 |
+| **L2, L5** | Added: marking period dates, the class history and "Taken back" | not estimated | 6 to 11 |
+| **L3** | Added: the shared-computer trial and the time limit | not estimated | 1 to 2 |
+| **L4, L5** | Added: the teacher's preview | not estimated | 2 to 4 |
+| **L5** | Added: the list of students with no login | not estimated | 2 to 3 |
+| | **Total** | | **55 to 87** |
 
-**L1 is worth doing even if you wait on the rest.** It should change nothing a student or teacher sees, and its tests must prove that.
+**L1** should change nothing a student or teacher sees, and its tests must prove that.
 
 ### The count: how much can be shown (L0)
 
@@ -544,10 +565,12 @@ Each is a patch behind the switch, off, with its own review. **Two estimates, bo
 - **After a restore from a backup in which a parent was still allowed, that parent is refused,** and so is every other parent, until the list is loaded.
 - The teacher's preview and the parent's page return the same thing, for every built-in lesson. A teacher cannot preview another teacher's class.
 - A teacher and a parent are each refused the list of students with no login, and one district never sees another's.
-- On one computer, a parent signing in or out leaves a student's session as it was.
+- On one computer, a parent signing in or out, **or failing to sign in,** leaves a student's session as it was.
+- A parent's session past the time limit is refused by the server, also in a browser that reopened its old tabs.
 - One person who is both a teacher and a parent signs in both ways. Neither account changes the other.
-- A lesson the teacher archived still opens for a parent whose child was given it. One taken back as a mistake does not.
-- An exit ticket that one classmate never closed still opens at the end of the marking period.
+- A lesson the teacher archived still opens for a parent whose child was given it. One marked "Taken back" does not. One archived before that choice existed opens only if the child has work in it.
+- After a class move, the parent still sees the old class's lessons, **including one the child never opened**, and no lesson that closed before the child joined.
+- An exit ticket that one classmate never closed still opens at the end of the marking period, and on the last day of the school year when no date was given.
 - After the district says **no**, the next page refuses, in a session that is already open.
 - With the switch off, the built site matches `main`.
 
@@ -555,7 +578,7 @@ Each is a patch behind the switch, off, with its own review. **Two estimates, bo
 
 1. **The one-time email.** Today only password resets are emailed, by the sign-in provider (`src/auth/authService.js:187`). Whether that provider's own link email fits (limits, sender name, arriving in school inboxes, an address that is already a teacher's) needs a trial with made-up accounts. If it does not fit, an email company would be a **new outside service** and a decision for you.
 2. **Whether L4 really reaches 95%.** It is close: words and tables alone may fall short, so the graphs must be completed too. Nobody has built or tried it. The repeated count must check the graphs, or it could pass with the end dots still missing.
-3. **How to tell "archived" from "taken back as a mistake".** Nothing was checked for this. It may need a separate button for teachers.
+3. **Whether the administrators' log goes back far enough** to fill in the class history. Where it does not, a parent sees an old class's lesson only if the child has work in it. And will each district give end dates for its marking periods?
 4. **What the district's list really looks like,** and how many parents have no email.
 5. **The attorney's question** in section 7.
 

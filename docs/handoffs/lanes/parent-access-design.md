@@ -2,6 +2,19 @@
 
 Branch `claude/lane-parent-access-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 2026-12-23 UTC: three records added, days up to 55 to 87
+
+- **Verdict received** on `23a9d437b88e`: **CONFIRMED but for three things today's records cannot answer** (`docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two` at `a9cd22f26`). The audit read it and ran nothing. It did not check the law.
+- **The three, all added to section 8** under "Three records MathMaster does not keep today", with the slices, tests and data map:
+  1. **Marking periods have no end date.** The district gives the dates; until then, the last day of the school year (PA14).
+  2. **A class move replaces the old class.** A dated class history is added. It also settles lessons from before the child joined.
+  3. **"Archived" and "taken back" are one mark.** A "Taken back" choice is added. Lessons archived before it show only if the child has work in them.
+- **Shared computer:** a second person ends the child's sign-in on pressing sign in, before their own succeeds. The families page gets a separately named sign-in and a time limit the server checks.
+- **Days:** 41 to 62 becomes **55 to 87** (the audit's judgment, not measured). The table in section 2 moved with it.
+- **My own choices, for the owner to change:** a two-hour limit, and lessons that closed before the child joined show only if the child has work in them.
+- **Wording** changed as the lanes lead asked.
+- **Not run:** nothing. Documents only. The additions are not yet read by the audit.
+
 ## 2026-12-23 UTC, about 01:20: five gaps taken into section 8, so there is one plan
 
 - **Asked by the lanes lead.** The gaps were found by the legal research lane.
