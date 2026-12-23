@@ -2,6 +2,33 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Main is `dc8f618d28a3` now (#936, #946): what still applies (23 December 2026, 15:33 UTC)
+
+Hash from `git ls-remote`. It changes how answers are compared, the Live Challenge student screens, and what is kept on a shared device. **I rebuilt every tree below from scratch on it.** Every patch file is the same bytes and applies clean; the switch ledger on each whole stack against main is exit 0. The verdicts stand for the bytes, with whatever each one still waits for.
+
+| Stack | Tree |
+| --- | --- |
+| Solver support, thirteen, with its joined records | `1403527e3323` |
+| `EV-1` and `CR-1`, all five (`CR-1` has no verdict yet) | `b3f7e8245606` |
+| The five that land together (double-click, Test questions, messages) | `77e95a255ced` |
+| Landing 01 and 02; with the five on top | `2cadf89165c7`; `b38b3b1c0062` |
+| The keyboard link is not printed | `db279fc89067` |
+| The answer box | `004eb2de02d8` |
+| Own numbers keep the answer | `0c33076e19d8` |
+| A step being typed keeps the cursor | `e95189888a14` |
+| Late answers, slices 1 to 4 | `a1dba75a5ff7` |
+| Exit-ticket pair with its join | `a77a07fe7ae9` |
+| Administration opens on classes | `8c4b43fea56f` |
+| Grades words; TEKS words | `0c4f6b5816d4`; `c4291f75af27` |
+| Failure notices; needs review words; open grades names | `5c2580b62663`; `e7e9ab9fd737`; `3348fca103cb` |
+| Live attendance; attendance history | `61cd9f239b8a`; `754061a5887f` |
+| Reward pair; discipline pair with its join | `8d33e2336f98`; `1354aeacb05d` |
+| Grades caught up; bell schedule words; live room four | `5ce1070f63e1`; `983ac98243ac`; `70986358999e` |
+
+**Run here on this main so far:** solver support's related tests, with those of the answer comparison main changed: 2,231 pass, 0 fail, 0 skipped. More are running and will be added.
+
+**My browser jobs in CI's fonts** finish on the mains they began on and are labelled by them. Of the eight for the keyboard link, five have passed; of the three for the answer box, two.
+
 ## The math fonts: what of mine was drawn without them (23 December 2026, 15:06 UTC)
 
 My scratch trees shared one `node_modules` through a link, and in a tree like that the dev server refuses the math fonts (403). I asked all three servers I use by hand for one: the teacher harness, the secure Test harness and the plain server each refused it through the path a style sheet uses. Formulas in those runs were drawn in a stand-in. Some of the 403 lines I had put down to my own network block may have been this.
