@@ -2,6 +2,11 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-23 (UTC): `main` is `dc8f618d28a3`
+
+- #936 and #946 touch no file of this stack's; every patch file applies there unchanged. The browser list, 5 of 63 done and all passing, starts again there on the rig at `bbf2e9f94`.
+- Maths fonts: the tree the browser jobs run on has its own copy of `node_modules`, and so has the one the sheet is measured on; the browser reported the KaTeX faces in use. Nothing waits for that.
+
 ## 2026-12-23 (UTC): 9.R10 withdrawn, 9.R11; 1 to 4E green
 
 - **1 to 4E are green** on `0d0883f236ff`: the whole platform suite, `tests/tools` and the plain checks. CI's browser jobs on them still run.
