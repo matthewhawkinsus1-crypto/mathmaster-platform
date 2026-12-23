@@ -15,7 +15,7 @@ SHOWN = driven and seen. READ = from code only.
 
 ## Every picture and measure here is in the wrong font (added 23 December, 14:20 UTC)
 
-This container draws the app's text in Inter; CI draws it in DejaVu Sans, which is wider. **All 77 pictures (S01 to S77) are in Inter.** Words, numbers and behaviour stand. **Not counted until seen again in CI's fonts:** anything measured or judged by size, cut-off, wrapping or scrolling. On this page: findings 11 and 43 (page lengths) and 26 (558 px), the phone and picture checks that found "no page scrolled sideways" and "none was found", Polish notes P8, P12 and P16, and P42's button height. In the wider font a cut-off would more likely be worse than better, so the "none found" lines are the ones to doubt.
+This container draws the app's text in Inter; CI does not: it draws most student and teacher screens in Liberation Sans, which is narrower than Inter, and text that asks for the system font in DejaVu Sans, which is wider. **All 77 pictures (S01 to S77) are in Inter.** Words, numbers and behaviour stand. **Not counted until seen again in CI's fonts:** anything measured or judged by size, cut-off, wrapping or scrolling. On this page: findings 11 and 43 (page lengths) and 26 (558 px), the phone and picture checks that found "no page scrolled sideways" and "none was found", Polish notes P8, P12 and P16, and P42's button height. The error can go either way: a fault seen here may not be there on CI, and a clean check may hide one. (Corrected 14:37 UTC: this first said the faults would more likely be worse.) No patch of this lane was changed, held or blocked because of a layout fault seen in Inter.
 
 ## How it was driven
 
