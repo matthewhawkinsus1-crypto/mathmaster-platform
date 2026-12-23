@@ -1,11 +1,11 @@
 # Built-in AI: the patches
 
-From `claude/lane-built-in-ai-design`, cut on `main` `d542afea7b2f`. All five also apply, in the order below, on `main` `32a5b9bb4`, and give the tree `70d2e3460682`. No provider was called and no production project was read. Where a file here says "the owner said", the integrator passed it on.
+**Cut again on `main` `c9734b4b6bbe` on 23 December** ("The recut", below). The tree names and test runs in the older sections are those of the earlier cuts. No provider was called and no production project was read. Where a file here says "the owner said", the integrator passed it on.
 
 | Patch | Applies on | Switch | Does anyone see a change when it merges and is released? |
 | --- | --- | --- | --- |
-| HONORS-BUILDER-OFF | `main` | `platformSettings/honorsAiBuilder` and `HONORS_AI_BUILDER_ON`, both off | **Yes. It needs the owner's own yes to merge, and another to release.** Off is the change: in Pre-Flight, words stand where the button "Build Honors Depth with MathMaster AI" was |
-| PROVIDER-MOVE | the patch above | `platformSettings/aiProvider` and `ANTHROPIC_KEY_BOUND`, both off | No |
+| HONORS-BUILDER-OFF (**on `main` since #918**) | `main` | `platformSettings/honorsAiBuilder` and `HONORS_AI_BUILDER_ON`, both off | **Yes. It needs the owner's own yes to merge, and another to release.** Off is the change: in Pre-Flight, words stand where the button "Build Honors Depth with MathMaster AI" was |
+| PROVIDER-MOVE | `main` `c9734b4b6bbe` | `platformSettings/aiProvider` and `ANTHROPIC_KEY_BOUND`, both off | No |
 | LESSON-LINKS | HONORS-BUILDER-OFF, with or without PROVIDER-MOVE | `LESSON_LINK_CHECK`, off | No |
 | INSTRUCTION-ALARMS | `main`, alone or after the others | none: tests only | No. But see "For other lanes" |
 | TEST-NETWORK-GUARD | `main`, alone or after the others (cut on `53cb8403c`) | none: the test runner only | No. A test that reaches for the internet is refused |
@@ -20,13 +20,42 @@ From `claude/lane-built-in-ai-design`, cut on `main` `d542afea7b2f`. All five al
 | ANSWER-CHECK-6 (slice A5, part 6) | ANSWER-CHECK-5 | none: nothing loads it yet | No |
 | ANSWER-CHECK-7 (slice A5, part 7) | ANSWER-CHECK-6 | none: nothing loads it yet | No |
 
-**Not about AI, given to this lane by the integrator:** [`test-warning-after-added-time/`](test-warning-after-added-time/README.md), one patch on `main` `5f52032a5c5c` for a fault students meet in a Test. [`secure-test-on-hold/`](secure-test-on-hold/README.md): a secure Test whose questions are published cannot be given until they have new numbers. [`test-server-marked-only/`](test-server-marked-only/README.md): Pre-Flight refuses a Test question MathMaster cannot mark.
+**Not about AI, given to this lane by the integrator:** [`test-warning-after-added-time/`](test-warning-after-added-time/README.md), one patch on `main` `5f52032a5c5c` for a fault students meet in a Test. [`secure-test-on-hold/`](secure-test-on-hold/README.md): a secure Test whose questions are published cannot be given until they have new numbers. [`test-server-marked-only/`](test-server-marked-only/README.md): Pre-Flight refuses a Test question MathMaster cannot mark. [`corrections-on-hold/`](corrections-on-hold/README.md): while a Test is held, a student who never began it gets no Corrections question. [`odd-root-powers/`](odd-root-powers/README.md): the step solver marks -8 right for x^(1/3) = -2.
 
 Each has a note saying what it does and what its test covers: `docs/plans/switch-ledger/notes/` `honors-builder-off.md`, `provider-move.md`, `lesson-links.md`, `authoring-cards.md`. The owner's steps for the key: `docs/handoffs/lanes/anthropic-key-steps.md`, inside PROVIDER-MOVE.
 
+## The recut
+
+HONORS-BUILDER-OFF is on `main`, so the other fourteen were cut again on `main` `c9734b4b6bbe`, to apply in this order:
+
+| Patch | Tree after it | |
+| --- | --- | --- |
+| PROVIDER-MOVE | `ac08169a9fb2` | recut |
+| LESSON-LINKS | `cfe247dd332e` | recut |
+| INSTRUCTION-ALARMS | `e70426e73afa` | recut |
+| TEST-NETWORK-GUARD | `bd8717ac5c72` | recut |
+| AUTHORING-CARDS | `53a699ee9ba6` | recut |
+| CARDS-CORRECTIONS | `637465e82de6` | recut |
+| ANSWER-CHECK | `1a55fa042fc3` | recut |
+| ANSWER-CHECK-2 | `aa98a76667b8` | recut |
+| CARDS-PREDICT | `063f3f95e607` | recut |
+| ANSWER-CHECK-3 | `02a0f1990ca9` | recut |
+| ANSWER-CHECK-4 | `4007c3350905` | the same file |
+| ANSWER-CHECK-5 | `117381333c50` | the same file |
+| ANSWER-CHECK-6 | `0a10fc28a369` | the same file |
+| ANSWER-CHECK-7 | `208d7f2d8461` | the same file |
+
+**No line of code, test or note differs from the cuts the audit read.** I compared every added and removed line of the fourteen
+together, old against new. The only difference is three removed lines: `main` now holds HONORS-BUILDER-OFF, and PROVIDER-MOVE
+changes three of its lines. The rest of the change is in the switch ledger's own lists. After each patch the ledger exits 0 with
+nothing left without a box. Lint 0. Full run of all fourteen: going now.
+
+The three patches that are not about AI and wait beside these (SECURE-TEST-ON-HOLD, CORRECTIONS-ON-HOLD, ODD-ROOT-POWERS) also
+apply on top of all fourteen, and the ledger exits 0.
+
 ## What the owner is asked
 
-1. **Merge HONORS-BUILDER-OFF?** Then, **release it?** It stops the one builder that sends a lesson to Google's AI. **On the day it is released,** `docs/commercial/subprocessors-and-data-flows.md` must change too: it says Gemini is in use for the Honors repair, and that stops being true.
+1. **Release HONORS-BUILDER-OFF?** It is merged (#918). It stops the one builder that sends a lesson to Google's AI. **On the day it is released,** `docs/commercial/subprocessors-and-data-flows.md` must change too: it says Gemini is in use for the Honors repair, and that stops being true.
 2. **Put the Anthropic key in Secret Manager,** by the steps on the key page. Until then PROVIDER-MOVE cannot be turned on.
 3. **Which model?** The two options, in Anthropic's own words, are in `docs/plans/2026-12-22-built-in-ai-design.md`, "Which Anthropic model". An earlier version of this page said the older model keeps nothing by default. The pages do not settle that.
 4. **Turn Anthropic on?** Only after the key test, which also shows the real cost of a lesson and whether it is fast enough.
@@ -218,7 +247,7 @@ Two points audit ten raised on ANSWER-CHECK-6 are closed here: "all points on or
 
 **One older test changed.** It used √(x + 4) + 2 = x as an equation the check cannot read. It can now, so the test says so, and uses two roots and a square for the same guard.
 
-**Gates.** Tree `7796ee6ef03b`. Ledger 0, lint 0; the check is in no page. 67 of 67 planted faults fail a test, and the 76 of part 6 still do. Full run: going now.
+**Gates.** Tree `7796ee6ef03b`. Ledger 0, lint 0; the check is in no page. 67 of 67 planted faults fail a test, and the 76 of part 6 still do. Full run on that tree: 22,219 tests, 22,217 pass, 0 fail, 2 skipped (the Classroom emulator). Audit ten: take, once that run was clean.
 
 ## CARDS-PREDICT (after CARDS-CORRECTIONS)
 
@@ -254,16 +283,16 @@ sha256:
 
 ```
 45ff731ac6a28f3640b5445fced6418c0b3c2f74c91ab09d967ea8ead59683e0  HONORS-BUILDER-OFF.patch
-3cb53d5aba292b1348d477a0a8e825dc7fe7048d3f3db8b47256e9c54ef1fd8b  INSTRUCTION-ALARMS.patch
-ef30aef980a48fffe8e8e14d1af65c992e62d32cabe2316d1932821e4478c76f  LESSON-LINKS.patch
-a6dcc6c6edbc1637e575867a6260551ef0610b851fd6035bd31aa7d34841fa10  PROVIDER-MOVE.patch
-70f96d8e281f197122f63ac8855c76acc7dab43fdc87212c11ab4d96f48ad645  TEST-NETWORK-GUARD.patch
-4fa4932d6b612fba9cfe1403a6b4549e05c35e1c2a40200e9070fb316715667d  AUTHORING-CARDS.patch
-e8d9de5d46ad5fcadb71150142a883ce34a331a61369357c463dbb712ba27bb2  CARDS-CORRECTIONS.patch
-97d5c7d44137645b7571e97c642c70208563e024bf29a601dcfaba6b2a29407b  ANSWER-CHECK.patch
-9134298edc59916e28eeb143386eb6edaa015864d7e9228010732ed344f70d57  ANSWER-CHECK-2.patch
-70076406cdfa064df32768e19789d58322b91b529e4aeec2ba185c69f3db37eb  CARDS-PREDICT.patch
-f255823de046f07acd03f92394775b9c09f37c5dba7215e2571c8c1609cfc2c6  ANSWER-CHECK-3.patch
+c225d5b8baaf9942223a4b8c45ff2f0a91c5e693ecb2d7ab33071cf7672fddd6  INSTRUCTION-ALARMS.patch
+fdef4cad38731d13ac23177dadbf061d74a9d39b03e0b43a658e2f74f28f3e9a  LESSON-LINKS.patch
+4157d68aed2ca1fb9b192fc8fbc4e9ca0957a6dd8eb811baef68dcbe926272e4  PROVIDER-MOVE.patch
+41b00d6fba4fdab3571c5a636b9be9f555cbc77bb77206929ad77af19bb7d747  TEST-NETWORK-GUARD.patch
+cb3e79a5939a2cb635add966d7b05b2e98f07ece1bbfdf1a62e239f531a11644  AUTHORING-CARDS.patch
+7269a04fb00bcaeaef93d13ceb07e11b28f01d17ff981991f75da52fa2cd2b9c  CARDS-CORRECTIONS.patch
+36e6f060bb98fdd18369b5db0e3ddce8488ceae011c1221e68e3a94393498dd2  ANSWER-CHECK.patch
+9b779db8a8f87e4faeeb38e26fc3d7e9dd7d8c4064905ee763ff6e3c119935ff  ANSWER-CHECK-2.patch
+6640ff3b04c887e0e44b74550cc13ed251d102f5c65065f5d541bb6b1f5ecff6  CARDS-PREDICT.patch
+fb0ec6167b5410e36fbe2332b34bcd7b5e399cdf75a0db1300198a5c72d8d5f3  ANSWER-CHECK-3.patch
 389911bbe1949d33523ebd2b2cf37874a457b7d19abaf5c4fc7bdbb0e6fc911c  ANSWER-CHECK-4.patch
 5f292d839bd750549cba8422122b740d0d3ccf3e4beb5901e8b8725d69c0dae3  ANSWER-CHECK-5.patch
 450a9270dea62f460fbdc0046b0b2d9cd413163782f887aaca198d113cde6db1  ANSWER-CHECK-6.patch

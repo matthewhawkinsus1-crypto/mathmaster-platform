@@ -53,4 +53,19 @@ differently**.
 - On the balance, x^(2/3) = 25 takes 125 alone or -125 alone, because that screen holds one value.
 
 **Checks.** 8 tests of its own, 16 of 16 planted faults red, 991 related tests pass. Ledger 0, lint 0. First load: a student's Home is
-15 bytes smaller, the sign-in page 2 bytes smaller. I did not open the screen in a browser. Full run: going now.
+15 bytes smaller, the sign-in page 2 bytes smaller. Full run: going now.
+
+**On the student's own screen,** in a real browser on this machine only. The last line was put in as saved work, as after a reload,
+and Submit was pressed. No tool can write that line yet (above).
+
+| Equation | Last line | Before | After |
+| --- | --- | --- | --- |
+| x^{1/3} = -2 | x = -8 | Not quite | Correct |
+| x^{1/3} = -2 | no solution | Correct | Not quite |
+| x^{1/3} = -2 | x = 8 | Not quite | Not quite |
+| x^{1/2} = -2 | no solution | Correct | Correct |
+| x^{1/2} = -2 | x = 4 | Not quite | Not quite |
+| x^{2/3} = 25 | x = 125 | Correct | Not quite |
+| x^{2/3} = 25 | x = 125 or x = -125 | Not quite | Correct |
+
+The button "No solution" is still refused on x^{1/3} = -2, before and after. That is right.

@@ -1,5 +1,5 @@
 diff --git a/docs/plans/switch-ledger/notes/authoring-cards.md b/docs/plans/switch-ledger/notes/authoring-cards.md
-index 8430548e1..2b1257d57 100644
+index 8430548e151e12382bcea9670ba2eecc6f89a5bb..2b1257d577a2106bdd7d899b10ceb859b1c4c4cf 100644
 --- a/docs/plans/switch-ledger/notes/authoring-cards.md
 +++ b/docs/plans/switch-ledger/notes/authoring-cards.md
 @@ -14,9 +14,9 @@
@@ -15,7 +15,7 @@ index 8430548e1..2b1257d57 100644
  **The proof.** `tests/platform/authoringCards.test.mjs` imports every example, once for each action and in every course it suits. It marks a right and a wrong answer with the server's own marking; the right answers were worked out by hand. It changes each number in each example and checks that the question changes, so a number that is dropped is caught. Three actions are not marked by that path (`fractionAnswer`, `chooseNumberLine`, `modelingLab`), and the reasons are written beside them.
  
 diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json
-index 169386499..9d443dc1d 100644
+index 169386499cfd57b8700b34e5ca1df300d86e8529..9d443dc1dc86e5b101c7e10c503fd1d2072894e5 100644
 --- a/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json
 +++ b/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json
 @@ -1,3 +1,3 @@
@@ -24,7 +24,7 @@ index 169386499..9d443dc1d 100644
 +{"key":"ac4907213ce74784","at":"+1,501 (added)","box":"b","what":"the cards, behind AUTHORING_CARDS, off: one example has other numbers (notes/authoring-cards.md)"}
  ]
 diff --git a/src/platform/contract/authoringCards.js b/src/platform/contract/authoringCards.js
-index a57f54409..510c53544 100644
+index a57f54409c8fbd664926dde4610800b3c6300d89..510c535444d9bb3003a4f16f2b90778cdc0054d5 100644
 --- a/src/platform/contract/authoringCards.js
 +++ b/src/platform/contract/authoringCards.js
 @@ -402,7 +402,7 @@ export const ACTION_CARDS = Object.freeze([
@@ -37,7 +37,7 @@ index a57f54409..510c53544 100644
    },
    {
 diff --git a/tests/platform/fixtures/authoringCardWork.mjs b/tests/platform/fixtures/authoringCardWork.mjs
-index 753775061..741aa6e26 100644
+index 753775061c1cbe9812790197d1d82d26cf697ab1..741aa6e264a586f86100507d19a43e8d1a89b3ba 100644
 --- a/tests/platform/fixtures/authoringCardWork.mjs
 +++ b/tests/platform/fixtures/authoringCardWork.mjs
 @@ -103,7 +103,8 @@ export const CARD_WORK = Object.freeze({

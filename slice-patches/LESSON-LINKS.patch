@@ -1,8 +1,8 @@
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index f422a6280..9590b8705 100644
+index cb2edb5eafba853ca6c15d8a309d490da1704d11..7a848e32d9fa150850c8e4d56981f59325b327e4 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-@@ -167,6 +167,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+@@ -171,6 +171,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
  | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
  | `FAMILY_MESSAGE_CREATOR_READY` | `src/platform/teacher/nextView/familiesModel.js` | off | (on `main` too, unchanged) | the same value as `main` |
  | `MY_TEAMS_GRADES_WIRED` | `src/services/myTeamsGradesService.js` | on | (on `main` too, unchanged) | the same value as `main` |
@@ -12,7 +12,7 @@ index f422a6280..9590b8705 100644
  | `DISTRICT_FEATURES.attendanceMirror` | same | on | same | `districtFeatureGate.test.mjs` |
 diff --git a/docs/plans/switch-ledger/notes/lesson-links.md b/docs/plans/switch-ledger/notes/lesson-links.md
 new file mode 100644
-index 000000000..c533f5f4d
+index 0000000000000000000000000000000000000000..c533f5f4d30b4a4bba2b8480b98f241fd3f70680
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/lesson-links.md
 @@ -0,0 +1,19 @@
@@ -37,7 +37,7 @@ index 000000000..c533f5f4d
 +Tests: `tests/platform/lessonLinksPreflight.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonLinksPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonLinksPanel.jsx.json
 new file mode 100644
-index 000000000..2c9e0b997
+index 0000000000000000000000000000000000000000..2c9e0b997d6a6986b72ef4c3e77c01eb7bb93521
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/LessonLinksPanel.jsx.json
 @@ -0,0 +1,3 @@
@@ -45,10 +45,10 @@ index 000000000..2c9e0b997
 +{"key":"b446b0a7fb50d6e4","at":"+1,43 (added)","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-index 2386ec031..7e9e8e63d 100644
+index 124dd3e23dea35bace5ff54f178fc1622c6fd1fb..32219f99f0c0ec3220cee1f709bb410078b04170 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-@@ -1,9 +1,14 @@
+@@ -1,11 +1,16 @@
  [
 +{"key":"066aa6cf1b178c03","at":"+78,2","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
  {"key":"24c86f7f7c825cc5","at":"+1635","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): -              {AI_BUILD_OFFERED && ("},
@@ -59,14 +59,15 @@ index 2386ec031..7e9e8e63d 100644
  {"key":"75233d852b5fa0af","at":"+1807","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                  <option value=\"authoredOnly\">Only when meaningful notes are authored</option>"},
  {"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "},
  {"key":"96b784186f02b5d5","at":"+1629,5","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +            {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && ("},
--{"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"}
-+{"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"},
+ {"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"},
+ {"key":"b06fa1e68a6e5536","at":"+1796,12","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +      {globalThis.__CLASSWORK_NOTES__ && activityRoles.includes('classwork') ? ("},
 +{"key":"c46b57608a22391e","at":"+711","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
-+{"key":"cf04b3188b925dc9","at":"+378,21","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"}
++{"key":"cf04b3188b925dc9","at":"+378,21","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
+ {"key":"ea87034330d0104f","at":"+100","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/preflightSteps.js.json b/docs/plans/switch-ledger/src/components/teacher/preflightSteps.js.json
 new file mode 100644
-index 000000000..4d1783cbe
+index 0000000000000000000000000000000000000000..4d1783cbe94423066bdd48f5da50b581b16a9fbd
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/preflightSteps.js.json
 @@ -0,0 +1,4 @@
@@ -76,7 +77,7 @@ index 000000000..4d1783cbe
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/preflight/lessonLinksPreflight.js.json b/docs/plans/switch-ledger/src/platform/preflight/lessonLinksPreflight.js.json
 new file mode 100644
-index 000000000..468ab739c
+index 0000000000000000000000000000000000000000..468ab739c2515361563e7741f2dd9f948396cd30
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/preflight/lessonLinksPreflight.js.json
 @@ -0,0 +1,3 @@
@@ -85,7 +86,7 @@ index 000000000..468ab739c
 +]
 diff --git a/src/components/teacher/LessonLinksPanel.jsx b/src/components/teacher/LessonLinksPanel.jsx
 new file mode 100644
-index 000000000..7f9bb6648
+index 0000000000000000000000000000000000000000..7f9bb664826f54934ef76c3ab097784ee3f7cb49
 --- /dev/null
 +++ b/src/components/teacher/LessonLinksPanel.jsx
 @@ -0,0 +1,43 @@
@@ -133,7 +134,7 @@ index 000000000..7f9bb6648
 +  );
 +}
 diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
-index 5a13afb5f..63d806f92 100644
+index e3be69b97da9d4fbba6e7d3456324c6be473c455..584bde636c66a3d022c78371c011d1fc820af8c6 100644
 --- a/src/components/teacher/LessonPreflightModal.jsx
 +++ b/src/components/teacher/LessonPreflightModal.jsx
 @@ -75,6 +75,8 @@ import RecoveryReadinessPanel from './RecoveryReadinessPanel.jsx';
@@ -145,7 +146,7 @@ index 5a13afb5f..63d806f92 100644
  import { classworkExampleCoverage } from '../../platform/supports/workedExample/classworkCoverage.js';
  import { RECOVERY_REPAIR_INSTRUCTION } from '../../platform/recovery/recoveryReadinessCopy.js';
  import SectionBalanceRigorAudit from './SectionBalanceRigorAudit.jsx';
-@@ -373,6 +375,27 @@ export const LessonPreflightModal = ({
+@@ -374,6 +376,27 @@ export const LessonPreflightModal = ({
      [reviewedAssignmentV5, preflightClassSize, newAssignmentRules],
    );
    const effectiveAssignmentV5 = preflightModel.assignmentV5;
@@ -173,7 +174,7 @@ index 5a13afb5f..63d806f92 100644
    // WORKED EXAMPLES (WE-B): how many Classwork questions an example covers,
    // judged on the runtime view students are given. Information for the Check
    // step only, never a readiness finding; each question's built-in check is
-@@ -682,10 +705,10 @@ export const LessonPreflightModal = ({
+@@ -683,10 +706,10 @@ export const LessonPreflightModal = ({
      return key && findAssignmentKeyConflict({ assignments: existingAssignments, assignmentKey: key }) ? key : '';
    }, [reviewMode, existingAssignments, effectiveAssignmentV5]);
    const readiness = useMemo(() => summarizePreflightReadiness({
@@ -186,7 +187,7 @@ index 5a13afb5f..63d806f92 100644
  
    // The student preview shows either version, from the same object Create
    // publishes for it: the reviewed assignment, or the final Honors one.
-@@ -2123,6 +2146,8 @@ export const LessonPreflightModal = ({
+@@ -2136,6 +2159,8 @@ export const LessonPreflightModal = ({
      <section aria-label="Check">
        {isNarrow && <StepBlockers blockers={blockersForStep(readiness, 'check')} />}
  
@@ -196,7 +197,7 @@ index 5a13afb5f..63d806f92 100644
          <div data-question-generation-panel="true" style={{ marginBottom: 18, padding: 14, border: '1px solid var(--mm-info-border)', borderRadius: 10, background: 'var(--mm-info-bg)', color: 'var(--mm-text)' }}>
            <strong style={{ color: 'var(--mm-info-text)' }}>Question versions and Recovery</strong>
 diff --git a/src/components/teacher/preflightSteps.js b/src/components/teacher/preflightSteps.js
-index 25edf98a1..1e0f10f95 100644
+index 25edf98a19df136e03c59c0b3e51a61afd298e9f..1e0f10f95f7a9b5058b68a1ddac7bc26f6c3ad4c 100644
 --- a/src/components/teacher/preflightSteps.js
 +++ b/src/components/teacher/preflightSteps.js
 @@ -141,6 +141,9 @@ export const collectReviewBlockers = ({
@@ -220,7 +221,7 @@ index 25edf98a1..1e0f10f95 100644
  
 diff --git a/src/platform/preflight/lessonLinksPreflight.js b/src/platform/preflight/lessonLinksPreflight.js
 new file mode 100644
-index 000000000..2b506da59
+index 0000000000000000000000000000000000000000..2b506da5921f30ec76d6bc9325cbe5f74ed9734f
 --- /dev/null
 +++ b/src/platform/preflight/lessonLinksPreflight.js
 @@ -0,0 +1,108 @@
@@ -334,7 +335,7 @@ index 000000000..2b506da59
 +};
 diff --git a/tests/platform/lessonLinksPreflight.test.mjs b/tests/platform/lessonLinksPreflight.test.mjs
 new file mode 100644
-index 000000000..f75036b9d
+index 0000000000000000000000000000000000000000..f75036b9db9ba2044ef7ac82d1be6318603dc350
 --- /dev/null
 +++ b/tests/platform/lessonLinksPreflight.test.mjs
 @@ -0,0 +1,124 @@

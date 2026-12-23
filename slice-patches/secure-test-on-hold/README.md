@@ -44,7 +44,7 @@ in the patch and no question is copied. The hold ends by itself when every versi
 - **When the hold ends, a Test day that passed in the meantime counts as missed.** Those students go to the Retest, with its cap on the grade. To give them the Test itself, the teacher sets a new day, before they start the Retest.
 - The closing time for Corrections and the Retest is not moved by the hold. If it passes, the teacher sets a new one.
 - A Retest made before the hold still blocks the review of the first Test, as today, until that Retest is done.
-- **For the owner: a held question can still reach a student through Corrections.** They draw on the same question families. That includes a student who never began: if a teacher submits the Test for them and releases it, Corrections open. The owner was asked about the Test day and the Retest only.
+- **For the owner: a held question can still reach a student through Corrections.** They draw on the same question families. That includes a student who never began: if a teacher submits the Test for them and releases it, Corrections open. The owner was asked about the Test day and the Retest only. **The student who never began is now stopped by the patch `corrections-on-hold/`.** The rest is still for the owner.
 - The student's home page can still say a Test or Retest is ready. The card and the start both say it is on hold.
 - One changed number is new enough: a question whose words have one new number and the same answers is no longer held.
 - A teacher who edits an assignment that holds this Test, even its due date, is stopped until the questions have new numbers.

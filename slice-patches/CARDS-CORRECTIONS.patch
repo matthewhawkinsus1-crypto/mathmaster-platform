@@ -1,5 +1,5 @@
 diff --git a/docs/plans/switch-ledger/notes/authoring-cards.md b/docs/plans/switch-ledger/notes/authoring-cards.md
-index 588f51235..8430548e1 100644
+index 588f51235ba35efa69277f763ee5ce057d608505..8430548e151e12382bcea9670ba2eecc6f89a5bb 100644
 --- a/docs/plans/switch-ledger/notes/authoring-cards.md
 +++ b/docs/plans/switch-ledger/notes/authoring-cards.md
 @@ -8,14 +8,16 @@
@@ -24,7 +24,7 @@ index 588f51235..8430548e1 100644
  
  **Also here, tests only.** The alarm on the instructions now reads the whole list of actions (it missed `operateOnFunctions`). The amount held for one AI request is pinned to a number worked out by hand, 462,000 millionths of a dollar for 3,000 letters.
 diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json
-index 662b1a68c..169386499 100644
+index 662b1a68cd9dea8a7f82aa61e42632f3fec39b1b..169386499cfd57b8700b34e5ca1df300d86e8529 100644
 --- a/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json
 +++ b/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json
 @@ -1,3 +1,3 @@
@@ -33,7 +33,7 @@ index 662b1a68c..169386499 100644
 +{"key":"b277718d73fe564f","at":"+1,501 (added)","box":"b","what":"the cards that explain each action to the AI, behind AUTHORING_CARDS, off (notes/authoring-cards.md)"}
  ]
 diff --git a/src/platform/contract/authoringCards.js b/src/platform/contract/authoringCards.js
-index 6b2270c29..a57f54409 100644
+index 6b2270c295ce4e6cf105d077a3c02efef53a97a0..a57f54409c8fbd664926dde4610800b3c6300d89 100644
 --- a/src/platform/contract/authoringCards.js
 +++ b/src/platform/contract/authoringCards.js
 @@ -165,7 +165,7 @@ export const ACTION_CARDS = Object.freeze([
@@ -126,7 +126,7 @@ index 6b2270c29..a57f54409 100644
      courses: ALGEBRA_2,
    },
 diff --git a/tests/platform/authoringCards.test.mjs b/tests/platform/authoringCards.test.mjs
-index c71552ecf..99e4a8f9c 100644
+index c71552ecfd788ac24703ba98d5cbc69de307aebc..99e4a8f9c3b5a7110d164e79e4a62c454bd5a437 100644
 --- a/tests/platform/authoringCards.test.mjs
 +++ b/tests/platform/authoringCards.test.mjs
 @@ -14,7 +14,7 @@ import { buildAssignmentV5PreflightModel } from '../../src/platform/preflight/as
@@ -198,7 +198,7 @@ index c71552ecf..99e4a8f9c 100644
    assert.equal(AUTHORING_CARDS, false);
    for (const courseId of [null, ...COURSES]) {
 diff --git a/tests/platform/fixtures/authoringCardWork.mjs b/tests/platform/fixtures/authoringCardWork.mjs
-index aa9110a3f..753775061 100644
+index aa9110a3f868027dde79670f945a0ec20080a268..753775061c1cbe9812790197d1d82d26cf697ab1 100644
 --- a/tests/platform/fixtures/authoringCardWork.mjs
 +++ b/tests/platform/fixtures/authoringCardWork.mjs
 @@ -134,11 +134,41 @@ export const CARD_WORK = Object.freeze({
