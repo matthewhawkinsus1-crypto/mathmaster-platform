@@ -2784,6 +2784,29 @@ says; in all 27, every added and removed line outside the ledger's records is th
 **Records only, confirmed, for all six groups.** The lane expects groups 5 to 9 to be cut once more. The base is
 not main: it holds #926, which is not merged, so this stands only if #926 lands as that head.
 
+### Replaced again: on main `5083a3cd6aac` with #926 and #958 (lane branch at `1145ca5c4`)
+
+The integrator fixed the order (#926, #958, groups 2 to 4, #954, the rest), so the lane cut the set a third time
+today. This is the cut that counts; the two above are withdrawn.
+
+**The base.** I built it by the teacher-view lane's written recipe (`slice-patches/landing-5083a3cd6/README.md`):
+main merged with #926's head `5b741a6d9f5f` gives tree `74a92766b67d`; that merged into #958's head `8070abae66d5`,
+taking the earlier step's copy of the three files git stops at, then `5-pr958.diff`, gives **`272a602a8726`**, as
+both lanes say. A plain merge of #958 does not give it: it conflicts in `ToReview.jsx`.
+
+| Check | Result |
+| --- | --- |
+| Checksums and trees against the README | 27 of 27 |
+| Group ends | `ff7de4b19f3d`, `5cf2ac1b215f`, `04fdde1a465c`, `0a9c38cbb1ac`, `dbc06c8fd49d`, `4c6b63094bea` |
+| Ledger for each group against the one before | exit 0, all six |
+| Lines outside the ledger's records, against the first cut I confirmed | the same in all 27 (17 files differ in records, 10 are the same bytes) |
+| Records added | 278, all box b |
+| `950-join.diff` `3eb9de3c963d` (one record file) | #950's head `30b66369cfe4` merged with the base, main's copy of `App.jsx.json`, then the diff: tree `f2b728fa1641`, the same as after patch 23; ledger exit 0 |
+
+**Records only, confirmed, groups 2 to 4 and the rest.** It stands only if #926 and #958 land as those heads and
+by that recipe. The lane says the one full suite will be on the withdrawn middle cut's end tree `f07b76630f18`,
+not on this one; so no full suite will have run on this cut's trees unless one is added.
+
 **So: records only, confirmed.** The product code and tests are what was audited; the verdicts on those patches
 stand.
 
