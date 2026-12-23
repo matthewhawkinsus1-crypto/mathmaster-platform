@@ -212,6 +212,10 @@ Checked against main `e9327740ce0d`, the rows' HELD BY words, and 1,083 patch fi
 
 **Looked at and not taken:** 231, 232, 233, 318, 322, 324, 325 and the open halves of 166 and 256 are drawn from `src/app/student` or `src/App.jsx` (the integrator's). 236 is in `SecureExamContainer.jsx`, where three lanes already are. 237 and 238 are Recovery. 387 is held: `LC-SHARED-DEVICE.patch`, `claude/lane-live-challenge-game-design`. The white letters A to D on My Math Path are held: `A11Y-K`. 343 is question content.
 
+## Checks my patches edit
+
+Every existing test or CI check that any of the 26 patches edits, with old and new expectation and the exit code of main's own copy: [edited-checks.md](polish-student-screens/edited-checks.md).
+
 ## Polish notes
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
