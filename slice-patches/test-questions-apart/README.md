@@ -35,11 +35,11 @@ Secure Test questions stay out of practice and live games: the next two parts.
 
 | | -2 | -3 |
 | --- | --- | --- |
-| Base | main `c9734b4b6bbe`, then SECURE-TEST-ON-HOLD, CORRECTIONS-ON-HOLD, TEST-QUESTIONS-APART, WHOLE-SKILL-IS-READ (tree `249ca8861d76`) | -2 |
-| Tree after it | `7e67516a75a8` | `a70f8c957435` |
-| sha256 | `f9ff46c0ced929db5529c3e05b2528d09ee8808e5e7d294c73805249e5c056a9` | `3c01b20990f2a6860c15b62ce2a2c7685b460e9020c1474e3f5debd79526aa09` |
+| Base | main `dc8f618d28a3` with #957 merged (TEST-QUESTIONS-APART, then WHOLE-SKILL-IS-READ; tree `1cbb78ec1252`) | -2 |
+| Tree after it | `19e69e082dc2` | `20c64aecb20d` |
+| sha256 | `5c08ac70d695788de5202413a35cea96d91ed22f12187f35d1e3874c413bcb6c` | `c9351909dc350b62d1a69c8651232209ca9b6d3e8618e5c77b39399d1f4b242d` |
 | Switch ledger | box (d), a fix. No switch | the same |
-| Ledger files | Written for the whole set, in this order. If an earlier patch merges by itself, write them again | the same |
+| Ledger files | Written for a main that holds #957, with -2, -3 and -4 in one pull request. They fail before #957 is merged. If -2 merges by itself, write them again | the same |
 | Deploy | **Database rules**, then **Functions** and **Hosting** | **Functions** and **Hosting** |
 
 **Nothing changes for a teacher or a student when these are released.** Two steps come after, and each needs the owner's own yes:
@@ -58,7 +58,8 @@ Secure Test questions stay out of practice and live games: the next two parts.
 - Audit four on -2: TAKE, once the full run is clean. -3 was cut again after their first two readings. -4: TAKE, once the full run is clean.
 - Full run on the cut before (tree `a65577dccb19`), clean: 22,233 tests, 22,231 pass, 0 fail, 2 skipped (the Classroom emulator). Every
   integration file 714 of 714, My Math Path 49 of 49, callable isolation 5 of 5, rules 453 of 453, callable boundaries 108 of 108.
-- Audit ten: one change asked for on -2, made in this cut. A full run on this cut (tree `f8fdf03d19fa`) is going now.
+- Audit ten: one change asked for on -2, made in this cut. The code is the same in the cut for #957; only the
+  ledger files moved. A full run on it (tree `65a372ddbb53`) is going now.
 
 ## TEST-QUESTIONS-APART-4
 
@@ -66,9 +67,9 @@ The import refuses a known secure Test question that is not marked as one (`acti
 
 | | |
 | --- | --- |
-| Base | -3 (tree `a70f8c957435`) |
-| Tree after it | `f8fdf03d19fa` |
-| sha256 | `fa5e4239eb61cf25423b646b78a2fe05bb69bc60a2f55b94b588b6f683622100` |
+| Base | -3 (tree `20c64aecb20d`) |
+| Tree after it | `65a372ddbb53` |
+| sha256 | `d310dfc2e439cd16562fd2cbb5c6e092e855ea9bdd6bd1e48266ed39ab1d0a7a` |
 | Switch ledger | box (d), a fix. No switch |
 | Deploy | **Functions** and **Hosting** |
 
