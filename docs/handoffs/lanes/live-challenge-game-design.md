@@ -49,7 +49,8 @@ The owner accepted LC-1 to LC-20 as recommended (LC-7 option b; LC-15 later; LC-
 | A fix students see, no switch: the Pace Race banner | `slice-patches/LC-PACE-RACE-BANNER.patch` and its note, to go on after #936 | recut; audit eleven: TAKE; full suite clean |
 | A fix a screen reader hears, no switch: the Pace Race clock's name | `slice-patches/LC-PACE-RACE-CLOCK-NAME.patch` and its note, on the banner patch | full suite clean; audit eleven: TAKE |
 | Question changes keep the question-time table up to date | `slice-patches/LC-LANDING-3-TABLE-UPKEEP.patch`, on landing file 2 | audit eleven: TAKE once its full suite is clean |
-| Eleven small fixes before a demo, no switches | `slice-patches/LC-DEMO-01` to `11` and `LC-DEMO.md`; page `docs/plans/2026-12-23-live-challenge-demo.md` | written; full suite clean; audit eleven: ten TAKE; patch 3's extra test added and sent |
+| Eleven small fixes before a demo, no switches | `slice-patches/LC-DEMO-01` to `11` and `LC-DEMO.md`; page `docs/plans/2026-12-23-live-challenge-demo.md` | written; full suite clean; audit eleven: TAKE for all eleven; one landing file to be cut when the main is named |
+| The Live Challenge browser checks work again (test scripts only) | `slice-patches/LC-GAME-HARNESS.patch` and `.md` | written; with audit eleven |
 | Everything audited, in landing order | `slice-patches/LC-LANDING-1-PACE-RACE.patch`, then `LC-LANDING-2-CLOCKS.patch`; note `LC-LANDING.md` | the owner said yes to both, in order (Q318). File 1 is open as #956. File 2's table was refreshed on main `c31cb695c453`; audit eleven: TAKE once its full suite is clean. It lands after #959 and content PR-8 |
 
 - **The owner, 23 December, through the integrator:** yes to the Pace Race banner (Q285, after #936); yes to turning on the clock and the pace words together once merged and released, not the guessing repair (Q299); yes to the three No clock sentences (Q300).
