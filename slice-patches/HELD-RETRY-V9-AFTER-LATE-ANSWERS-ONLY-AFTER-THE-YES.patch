@@ -1,14 +1,14 @@
-HELD: two switch-ledger rows are open on purpose, until the owner says yes to the student's words. A Test answer whose save failed is tried again (finding 26), version 8. It makes the two-device fault rarer; only the server can close it. Base: LATE-TEST-ANSWERS 1 to 4 on main e9327740c.
+NOT TO BE USED BEFORE THE OWNER'S YES to the student's words: the same version 9 with its two word rows filled in. Nothing else differs. It makes the two-device fault rarer; only the server can close it. Base: LATE-TEST-ANSWERS 1 to 4 on main c9734b4b6bbe.
 
 diff --git a/docs/plans/switch-ledger/notes/retry-a-failed-save.md b/docs/plans/switch-ledger/notes/retry-a-failed-save.md
 new file mode 100644
-index 000000000..4ee24c2a9
+index 000000000..6f64bbe9e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/retry-a-failed-save.md
-@@ -0,0 +1,13 @@
+@@ -0,0 +1,25 @@
 +# A Test answer whose save failed is tried again (lane: student Chromebook day, finding 26)
 +
-+**The ledger check fails on two rows on purpose, until the owner says yes to the student's words.** They are the save line in `SecureExamContainer.jsx` (`SAVE_LABEL`) and the sentence on the finished screen in `secureExamNavigationModel.js` (`finishedSummary`). With the yes, both are box **a**; the patch with them filled in is beside this one.
++Two hunks are box **a**, words the owner said yes to: the save line in `SecureExamContainer.jsx` (`SAVE_LABEL`) and the sentence on the finished screen in `secureExamNavigationModel.js` (`finishedSummary`).
 +
 +Every other hunk is box **d (a fix)**. On main, a save that fails while the Wi-Fi stays connected is not sent again until the student types, because the browser never says "online". An answer typed before a short outage was lost at the end of the Test though the internet was back. It is now tried again after about 5, 10, 20 and then every 30 seconds, and once more 4 seconds before the end. A request with no answer after 12 seconds is given up, so that it does not hold back the saves behind it.
 +
@@ -19,8 +19,20 @@ index 000000000..4ee24c2a9
 +No switch: it changes nothing until a save has failed or hung. A save cannot count twice: the server keeps one draft a question and refuses a revision that is not newer (`staleDraftWrite`), and a late reply counts only for the answer it was sent with. The sandbox hook in `secureExamService.js` is reached only in the mock school. Nothing joins the first load.
 +
 +Tests: `tests/platform/saveAttempt.test.mjs`, `tests/browser/secureSaveRetry.mjs`. One line of `tests/platform/serialDraftSaves.test.mjs` follows the code: a save tried again also carries what the page last saw. Checked by mutation: the test still goes red when the stamp is dropped, and when the stamp and the flag change places.
++
++**For the integrator: no workflow runs this lane's browser test yet, so nothing in CI would hold this after it lands.** In `.github/workflows/student-runtime-browser-gates.yml`, job `pass3-secure-screens`, after the step "Moving through a secure test" (one device, 366 seconds on the lane's machine; the job's other steps took about 9 minutes there, of its 30):
++
++```yaml
++      - name: A Test answer whose save failed is tried again
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/secureSaveRetry.mjs
++```
++
++With the late-answer slices, the same step again for `tests/browser/secureLateAnswer.mjs` ("An answer that misses the end of a Test's time", 54 seconds). It has no step yet either.
 diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
-index 47bd4872f..02a85cbae 100644
+index 47bd4872f..f0aebba8f 100644
 --- a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
 @@ -1,21 +1,51 @@
@@ -36,7 +48,7 @@ index 47bd4872f..02a85cbae 100644
 +{"key":"491812a6a804441b","at":"+948","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 +{"key":"4a4186996d974ecb","at":"+213,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
  {"key":"529876a5c8e30072","at":"+123,0","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
-+{"key":"551879fb7c429714","at":"+194,5","box":null,"what":"NEEDS A BOX: the save line's words; box a once the owner says yes"},
++{"key":"551879fb7c429714","at":"+194,5","box":"a","what":"the save line's words when a save failed; the owner said yes (retry-a-failed-save)"},
 +{"key":"5bd79c48aef2379f","at":"+730,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 +{"key":"5da53e8a93c4c3e6","at":"+1152,4","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
  {"key":"64fab9a4b1d77ee9","at":"+551,5","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
@@ -95,7 +107,7 @@ index 000000000..3cb537326
 +{"key":"4c08babe38864619","at":"+1,97 (added)","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json b/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json
-index 9024b3eb9..cdca37f49 100644
+index 9024b3eb9..508313da2 100644
 --- a/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json
 +++ b/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json
 @@ -1,5 +1,8 @@
@@ -104,7 +116,7 @@ index 9024b3eb9..cdca37f49 100644
  {"key":"3b5909edea7468f5","at":"+558","box":"b","what":"behind lateTestAnswers, off for every district: a student whose last answer missed the end of a Test's time is told so (Q171, Q172, Q197; late-test-answers, slice 4)"},
 +{"key":"3e3a4f6e1314c706","at":"+558","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 +{"key":"43d151347c0508c3","at":"+595","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"5798da567570f947","at":"+583,4","box":null,"what":"NEEDS A BOX: the finished screen's sentence; box a once the owner says yes"},
++{"key":"5798da567570f947","at":"+583,4","box":"a","what":"the finished screen says when the last answer may be missing; the owner said yes (retry-a-failed-save)"},
  {"key":"d6ca858c4acc945d","at":"+591","box":"b","what":"behind lateTestAnswers, off for every district: a student whose last answer missed the end of a Test's time is told so (Q171, Q172, Q197; late-test-answers, slice 4)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/services/secureExamService.js.json b/docs/plans/switch-ledger/src/services/secureExamService.js.json
@@ -1097,10 +1109,10 @@ index 000000000..c0e096c25
 +process.exit(failures ? 1 : 0);
 diff --git a/tests/platform/saveAttempt.test.mjs b/tests/platform/saveAttempt.test.mjs
 new file mode 100644
-index 000000000..fa94167be
+index 000000000..d63643b94
 --- /dev/null
 +++ b/tests/platform/saveAttempt.test.mjs
-@@ -0,0 +1,102 @@
+@@ -0,0 +1,105 @@
 +// A Test answer's save: given up when no answer comes, and tried again (src/platform/assessment/saveAttempt.js).
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
@@ -1195,9 +1207,12 @@ index 000000000..fa94167be
 +test('what a harness can do to the sandbox, no real call can meet: every hook is inside `if (isMock())`', () => {
 +  const service = readFileSync(new URL('../../src/services/secureExamService.js', import.meta.url), 'utf8');
 +  assert.match(service, /^const isMock = \(\) => getExecutionMode\(\) === EXECUTION_MODES\.MOCK_LOCAL;$/m);
-+  for (const hook of ['__secureSandboxBeforeSave', '__secureSandboxStarted', '__secureSandboxBeforeFinalize', '__secureSandboxBeforeIssue']) {
-+    const at = service.indexOf(`globalThis.${hook}`);
-+    assert.ok(at > 0 && service.indexOf(`globalThis.${hook}`, at + 1) === -1, `${hook} is called in one place`);
++  // Every use in the file is counted, so that a new one has to be looked at and added here. (`Offline` sits in assertMockReachable, which only the sandbox calls.)
++  const uses = {};
++  for (const [name] of service.matchAll(/__secureSandbox\w*/g)) uses[name] = (uses[name] || 0) + 1;
++  assert.deepEqual(uses, { __secureSandboxBeforeFinalize: 1, __secureSandboxBeforeIssue: 1, __secureSandboxBeforeSave: 1, __secureSandboxDelays: 1, __secureSandboxLateAnswerReceived: 2, __secureSandboxLateUnreachable: 1, __secureSandboxOffline: 1, __secureSandboxStartReply: 1, __secureSandboxStarted: 1 });
++  for (const { index: at, 0: hook } of service.matchAll(/__secureSandbox\w*/g)) {
++    if (hook === '__secureSandboxOffline') continue;
 +    // The nearest `if (isMock()) {` before it is still open: no line back at that `if`'s own indent has closed it.
 +    const opened = service.lastIndexOf('\n  if (isMock()) {\n', at);
 +    assert.ok(opened > 0 && !/\n {0,2}\S/.test(service.slice(opened + '\n  if (isMock()) {'.length, at)), `${hook} runs in the sandbox only`);

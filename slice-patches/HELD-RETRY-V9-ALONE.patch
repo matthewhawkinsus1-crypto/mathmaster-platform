@@ -1,11 +1,11 @@
-HELD: two switch-ledger rows are open on purpose, until the owner says yes to the student's words. A Test answer whose save failed is tried again (finding 26), version 8. It makes the two-device fault rarer; only the server can close it. Base: main e9327740c.
+HELD: two switch-ledger rows are open on purpose, until the owner says yes to the student's words. A Test answer whose save failed is tried again (finding 26), version 9. It makes the two-device fault rarer; only the server can close it. Base: main c9734b4b6bbe.
 
 diff --git a/docs/plans/switch-ledger/notes/retry-a-failed-save.md b/docs/plans/switch-ledger/notes/retry-a-failed-save.md
 new file mode 100644
-index 000000000..4ee24c2a9
+index 000000000..1465aa56a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/retry-a-failed-save.md
-@@ -0,0 +1,13 @@
+@@ -0,0 +1,25 @@
 +# A Test answer whose save failed is tried again (lane: student Chromebook day, finding 26)
 +
 +**The ledger check fails on two rows on purpose, until the owner says yes to the student's words.** They are the save line in `SecureExamContainer.jsx` (`SAVE_LABEL`) and the sentence on the finished screen in `secureExamNavigationModel.js` (`finishedSummary`). With the yes, both are box **a**; the patch with them filled in is beside this one.
@@ -19,6 +19,18 @@ index 000000000..4ee24c2a9
 +No switch: it changes nothing until a save has failed or hung. A save cannot count twice: the server keeps one draft a question and refuses a revision that is not newer (`staleDraftWrite`), and a late reply counts only for the answer it was sent with. The sandbox hook in `secureExamService.js` is reached only in the mock school. Nothing joins the first load.
 +
 +Tests: `tests/platform/saveAttempt.test.mjs`, `tests/browser/secureSaveRetry.mjs`. One line of `tests/platform/serialDraftSaves.test.mjs` follows the code: a save tried again also carries what the page last saw. Checked by mutation: the test still goes red when the stamp is dropped, and when the stamp and the flag change places.
++
++**For the integrator: no workflow runs this lane's browser test yet, so nothing in CI would hold this after it lands.** In `.github/workflows/student-runtime-browser-gates.yml`, job `pass3-secure-screens`, after the step "Moving through a secure test" (one device, 366 seconds on the lane's machine; the job's other steps took about 9 minutes there, of its 30):
++
++```yaml
++      - name: A Test answer whose save failed is tried again
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/secureSaveRetry.mjs
++```
++
++With the late-answer slices, the same step again for `tests/browser/secureLateAnswer.mjs` ("An answer that misses the end of a Test's time", 54 seconds). It has no step yet either.
 diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
 index d3d9adc70..51d6320b8 100644
 --- a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
@@ -1014,10 +1026,10 @@ index 000000000..c0e096c25
 +process.exit(failures ? 1 : 0);
 diff --git a/tests/platform/saveAttempt.test.mjs b/tests/platform/saveAttempt.test.mjs
 new file mode 100644
-index 000000000..fa94167be
+index 000000000..0a7c1bc6e
 --- /dev/null
 +++ b/tests/platform/saveAttempt.test.mjs
-@@ -0,0 +1,102 @@
+@@ -0,0 +1,104 @@
 +// A Test answer's save: given up when no answer comes, and tried again (src/platform/assessment/saveAttempt.js).
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
@@ -1112,9 +1124,11 @@ index 000000000..fa94167be
 +test('what a harness can do to the sandbox, no real call can meet: every hook is inside `if (isMock())`', () => {
 +  const service = readFileSync(new URL('../../src/services/secureExamService.js', import.meta.url), 'utf8');
 +  assert.match(service, /^const isMock = \(\) => getExecutionMode\(\) === EXECUTION_MODES\.MOCK_LOCAL;$/m);
-+  for (const hook of ['__secureSandboxBeforeSave', '__secureSandboxStarted', '__secureSandboxBeforeFinalize', '__secureSandboxBeforeIssue']) {
-+    const at = service.indexOf(`globalThis.${hook}`);
-+    assert.ok(at > 0 && service.indexOf(`globalThis.${hook}`, at + 1) === -1, `${hook} is called in one place`);
++  // Every use in the file is counted, so that a new one has to be looked at and added here.
++  const uses = {};
++  for (const [name] of service.matchAll(/__secureSandbox\w*/g)) uses[name] = (uses[name] || 0) + 1;
++  assert.deepEqual(uses, { __secureSandboxBeforeFinalize: 1, __secureSandboxBeforeIssue: 1, __secureSandboxBeforeSave: 1, __secureSandboxDelays: 1, __secureSandboxStarted: 1 });
++  for (const { index: at, 0: hook } of service.matchAll(/__secureSandbox\w*/g)) {
 +    // The nearest `if (isMock()) {` before it is still open: no line back at that `if`'s own indent has closed it.
 +    const opened = service.lastIndexOf('\n  if (isMock()) {\n', at);
 +    assert.ok(opened > 0 && !/\n {0,2}\S/.test(service.slice(opened + '\n  if (isMock()) {'.length, at)), `${hook} runs in the sandbox only`);

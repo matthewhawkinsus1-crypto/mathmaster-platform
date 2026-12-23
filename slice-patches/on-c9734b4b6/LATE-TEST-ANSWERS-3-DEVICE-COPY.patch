@@ -567,6 +567,29 @@ index c617d2719..7252ab007 100644
  export const listProctorExamSessions = async (payload = {}) => {
    if (isMock()) {
      const values = [...mockSessions.values()].filter((session) => !payload.examType || session.examType === payload.examType);
+diff --git a/tests/browser/emulator/secureExamServiceStub.js b/tests/browser/emulator/secureExamServiceStub.js
+index 32b23a282..dec5093e0 100644
+--- a/tests/browser/emulator/secureExamServiceStub.js
++++ b/tests/browser/emulator/secureExamServiceStub.js
+@@ -43,5 +43,6 @@ export const saveSecureExamDraft = async () => ({ success: true, recorded: true
+ export const submitSecureExamResponse = async () => ({ success: true, recorded: true, correctnessReleased: false, needsNextQuestion: true, session: { ...session } });
+ export const recordSecureExamIntegrityEvent = async () => ({ success: true, status: 'in_progress', violationCount: 1 });
+ export const finalizeSecureExam = async () => ({ success: true, session: { ...session, status: 'submitted' } });
++export const sendLateSecureExamAnswer = async () => ({ success: true, stored: true, counted: false });
+ export const listProctorExamSessions = async () => ({ sessions: [] });
+ export const proctorExamAction = async () => ({ success: true, session: { ...session } });
+diff --git a/tests/browser/emulator/testCycleBridgeServices.js b/tests/browser/emulator/testCycleBridgeServices.js
+index e60c56b3f..342a6d124 100644
+--- a/tests/browser/emulator/testCycleBridgeServices.js
++++ b/tests/browser/emulator/testCycleBridgeServices.js
+@@ -95,6 +95,7 @@ export const submitSecureExamResponse = (payload = {}) => submitSecureExamRespon
+ });
+ export const recordSecureExamIntegrityEvent = call('recordSecureExamIntegrityEvent');
+ export const finalizeSecureExam = call('finalizeSecureExam');
++export const sendLateSecureExamAnswer = call('sendLateSecureExamAnswer');
+ export const listProctorExamSessions = call('listProctorExamSessions');
+ export const proctorExamAction = call('proctorExamAction');
+ 
 diff --git a/tests/browser/secureLateAnswer.mjs b/tests/browser/secureLateAnswer.mjs
 new file mode 100644
 index 000000000..bab21bbf8
@@ -676,6 +699,15 @@ index 000000000..bab21bbf8
 +await browser.close();
 +console.log(`${failures ? `${failures} finding(s)` : 'No findings'}`);
 +process.exit(failures ? 1 : 0);
+diff --git a/tests/browser/secureResultsSecureExamStub.js b/tests/browser/secureResultsSecureExamStub.js
+index 2d4ca3d74..f362d77af 100644
+--- a/tests/browser/secureResultsSecureExamStub.js
++++ b/tests/browser/secureResultsSecureExamStub.js
+@@ -220,3 +220,4 @@ export const saveSecureExamDraft = async () => ({ success: true });
+ export const submitSecureExamResponse = async () => { throw new Error('Not used.'); };
+ export const recordSecureExamIntegrityEvent = async () => ({ success: true, status: 'in_progress', violationCount: 0 });
+ export const finalizeSecureExam = async () => { throw new Error('Not used.'); };
++export const sendLateSecureExamAnswer = async () => { throw new Error('The results harness never sends a late answer.'); };
 diff --git a/tests/fixtures/lateTestAnswerReplies.mjs b/tests/fixtures/lateTestAnswerReplies.mjs
 new file mode 100644
 index 000000000..3c8147d14
@@ -851,4 +883,39 @@ index 000000000..c0c414d23
 +  const exact = size(); limited(() => exact);
 +  keepUnsentAnswers('s1', { over: true }); dropDrafts('s1');
 +  assert.deepEqual([kept('s1'), Object.keys(store)], [{ q: 'the only one' }, ['mm-secure-late:s1:q']]);
++});
+diff --git a/tests/platform/secureExamServiceStandIns.test.mjs b/tests/platform/secureExamServiceStandIns.test.mjs
+new file mode 100644
+index 000000000..0dda0de0c
+--- /dev/null
++++ b/tests/platform/secureExamServiceStandIns.test.mjs
+@@ -0,0 +1,29 @@
++// Several browser checks put a stand-in in place of src/services/secureExamService.js. A name the app imports and a
++// stand-in lacks leaves the page blank, and the check red, though the app is right. Found so with sendLateSecureExamAnswer.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const read = (file) => readFileSync(path.join(repo, file), 'utf8');
++const STAND_INS = [
++  'tests/browser/secureResultsSecureExamStub.js',
++  'tests/browser/emulator/secureExamServiceStub.js',
++  'tests/browser/emulator/testCycleBridgeServices.js',
++];
++
++test('every stand-in for the secure exam service has every name the app imports from it', () => {
++  const imported = new Set();
++  readdirSync(path.join(repo, 'src'), { recursive: true }).filter((file) => /\.jsx?$/.test(file)).forEach((file) => {
++    for (const [, names] of read(path.join('src', file)).matchAll(/import\s*\{([^}]*)\}\s*from\s*'[^']*\/secureExamService(?:\.js)?'/g)) {
++      names.split(',').map((name) => name.trim().split(/\s+as\s+/)[0]).filter(Boolean).forEach((name) => imported.add(name));
++    }
++  });
++  assert.ok(imported.has('saveSecureExamDraft') && imported.size > 5, 'the imports were found');
++  for (const file of STAND_INS) {
++    const source = read(file);
++    assert.deepEqual([...imported].filter((name) => !new RegExp(`^export (?:const|(?:async )?function) ${name}\\b`, 'm').test(source)), [], `${file} lacks`);
++  }
 +});
