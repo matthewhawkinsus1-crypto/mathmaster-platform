@@ -5,6 +5,7 @@ import {
   COURSES, COURSE_LEVELS, DEFAULT_PERIODS, REMOVAL_KINDS,
   courseLabel, courseLevelLabel, describeRemovalKinds,
 } from '../../../functions/shared/classModel.mjs';
+import { recordAccessVerdict } from '../../platform/admin/recordAccessVerdict.js';
 import StudentControlsMigrationCard from './StudentControlsMigrationCard.jsx';
 import { accountStatusMessage } from './accountStatusMessage.js';
 
@@ -244,9 +245,7 @@ export default function ClassesAdmin() {
             <div>Records {backfill.dryRun ? 'that need updating' : 'updated'}: <strong>{backfill.recordsUpdated}</strong></div>
             <div>Active students whose class has no teacher: <strong>{backfill.studentsWithNoTeacher?.length || 0}</strong></div>
             <p style={{ margin: '10px 0 0', fontWeight: 900, color: backfill.readyForScopedChildRules ? 'var(--mm-success-text)' : 'var(--mm-error-text)' }}>
-              {backfill.readyForScopedChildRules
-                ? 'Every record can be opened by the right teacher. The scoped evidence and mastery rules are safe to deploy.'
-                : 'Not ready — finish assigning teachers of record, then run this again.'}
+              {recordAccessVerdict(backfill)}
             </p>
           </div>
         )}
