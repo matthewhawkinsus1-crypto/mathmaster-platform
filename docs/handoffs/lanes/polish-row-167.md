@@ -153,6 +153,29 @@ There is no cut of L for after A and B2: it clashes there in that record only, a
 
 **Everything below, unless it says otherwise, ran on the older main `2e9ff54b9`,** and the trees named there are on it.
 
+### The bottom bar over "That was your last try": a patch of its own
+
+**HELD.** The lead ordered it apart from L. It is needed with L or without it: on main the bar covers "That was your last try".
+
+| Patch file | Goes on | sha256 | Tree |
+| --- | --- | --- | --- |
+| `BAR-CLEAR-OF-THE-LAST-TRY-LINE` | main `0d0883f236ff`, or the 26, or A | `c926761feed10969a2d75f4478477bb1472cd89e31826a813befe680bf1bb303` | on main `5f7380ab6641ece87386333dfded51979cd953f7` |
+| `BAR-CLEAR-OF-THE-LAST-TRY-LINE-AFTER-B` | after B, on any of those; L goes on before or after it | `8c7cb3727c1b44544b0cc700d9c4e076b288628be0d6b3b4a07cf464718aefae` | on main with B `b96cfd064b6b7899578d1c6cc6b9edda4a3dd34d` |
+
+- **What a student sees change:** on a short laptop screen the line is never under the bar. No words, no colours.
+- **How:** the bar's height is read again when what it holds changes, before the page is scrolled. A new file, `src/platform/layout/actionBarContents.js`, called from `MobileViewportContainer.jsx`. In `stickyHeightRef.js` it would have cost 78 bytes on the first load, so it is not there.
+- **Where it meets others:** B (line 310) and the question frame lane's `05-A` (near 510) change `MobileViewportContainer.jsx` too. No line is shared; all three write its ledger record.
+
+| Check | Result |
+| --- | --- |
+| `tests/browser/teacherWorkflow/closedLineClearOfBar.mjs`, new, in the real app at 1024 by 768, 1366 by 768, 1366 by 633 and 820 by 1180. It holds the bar's own height report back, so it does not depend on luck | Main: 5 of 12 red in every run. At each size the page is scrolled for a bar of 67 pixels that is 119 high; at 1366 by 633 the line rests at 506 and the bar starts at 514. With the patch: 12 of 12, twice, and the line rests at 469 |
+| New platform test | 5 pass; 8 of 8 planted faults red |
+| Platform tests that name the bars or the question screen | 348 pass |
+| `resizeLoopJourneys.mjs`, which CI runs | Passes on main and with the patch |
+| Ledger, `switchLedger.test.mjs`, first load | Exit 0; exit 0; 0 bytes |
+
+**Not run yet:** the full suite with it. The new browser check is in no workflow. Chromium only.
+
 ### What a student sees change
 
 - **A:** in the dark theme "Incorrect — review below" can be read: 8.89 to 1, was 1.34.
