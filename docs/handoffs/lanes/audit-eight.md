@@ -50,6 +50,18 @@ Found while auditing GEOMETRY-B2. It is on main today (`5f52032a5`; the three fi
 - In the build, seven files differ: the assignment actions, the review, and files that list or share them. Ledger 0, lint 0.
 - Not run by me: the full suite. The lane's is still to come.
 
+### The fix for the Honors save fault (`setup-review-own-changes`, no switch)
+
+`04563ac0f4ad`, from `claude/lane-grades-6-8-tools`, on `setup-edit-guard` `f29979c73717`, gives tree `3234834969ad`. **TAKE WITH CHANGES.** The Honors half does what it says. The secure Test half does not.
+
+**Owed: the secure Test half.** The patch lets Save open on a saved Test without waiting for the server's check. But pressing Save asks the server again, in `confirmAssignmentPreflight`. With a Test the server refuses, the footer says "Ready to save" beside a red "Test Cycle cannot be published", and pressing it answers "Nothing was saved". Nothing wrong is ever stored, so it is safe; the screen makes a promise it does not keep. Take `testCycleAsOpened` out, with its row in the note, or make the save match it. Taking it out is the smaller change, and Dates & Classes still moves a Test's date.
+
+- **Honors, in the browser:** an untouched review can be saved, and so can a new date. Adding any class holds Save, taking it off again frees it, and the lesson's own class off and on is not taken for a new one. A lesson in a Standard class that is given to the Honors class in the review is held. Create still refuses the lesson.
+- **The opening state, which the lane asked about:** sound. What Honors depth a lesson lacks is read from its questions alone, so a class list that arrives late does not change it.
+- The lane's browser check passes on desktop and phone. Its unit tests and the guard's, 13 of 13. Ledger 0, lint 0. Three built files differ: Pre-Flight, the Test preview model and the list of files.
+- Seven faults of mine, five red. Asked, not owed: a test for each of the green ones. They are a late date rule that no longer looks at the due date, and errors the lesson already had holding Save again.
+- Merges with main `e9327740c` without a clash. Not run by me: a full suite. The lane's is queued.
+
 ### Fourth batch of polish fixes, eleven patches (no switch)
 
 From `claude/lane-polish-fixes`. Every hash and tree matches; each patch's ledger exits 0 on its own base. All eleven are marked as visible changes, so all need the owner's yes.
@@ -157,9 +169,9 @@ From `claude/lane-build-grab-the-graph` at `1af62c3ce`, on main `06dfdc163`.
 | Patch | Verdict | What is owed |
 | --- | --- | --- |
 | PROJECTOR-EQUATION, second cut (`5c5bdfb8ba3c`, tree on `5f52032a5` `0e69bb2e58ff`) | TAKE, with the owner's yes, once my full run is clean | Nothing. `8cba2b135831` is void: DO NOT TAKE. |
-| CONTENT-FIXES-3-TO-5-EXAM, second cut (`d12a05502937`, tree on the content stack `c1050888569b`) | TAKE, with the owner's yes, **only together with** CONTENT-FIXES-2-EXAM (`55da3012f078`), and once the lane's full run is clean | Nothing. Keys are audit ten's. |
+| CONTENT-FIXES-3-TO-5-EXAM, second cut (`d12a05502937`, tree on the content stack `c1050888569b`) | TAKE, with the owner's yes, **only together with** CONTENT-FIXES-2-EXAM (`55da3012f078`), and and the lane's full run is clean: 22,460 tests, 22,458 pass, 0 fail, 2 skipped, both exam patches on it | Nothing. Keys are audit ten's. |
 | CONTENT-FIXES-2-EXAM (`55da3012f078`) | TAKE, **only together with** the patch above | Nothing: its question with two right answers is put right there. |
-| CONTENT-FIXES-5-TAGS, third cut (`9f0936baad55`, tree `4cf852f9c4dd`) | TAKE for wording and tags, once my full run is clean | Nothing. One test file is all that is new. |
+| CONTENT-FIXES-5-TAGS, third cut (`9f0936baad55`, tree `4cf852f9c4dd`) | TAKE for wording and tags | Nothing. One test file is all that is new. |
 | A11Y-GROUP-1-FIX-NEW-VIEW-SCREENS (`c2e94947adae`, on the third join, tree `d83ed845e38f`) | TAKE, with the owner's yes, once a full suite on it is clean | Nothing. |
 
 - **The projector.** I measured 7,406 different equations from the server's own maker: none is wider than its room (209 of 2,357 were before). The lane's check passes at all five sizes, 299 of 299, and I looked at the long one at 1024: "- 42" shows whole. Its check now measures the drawn signs: with a shorter count planted it goes red. Rounds of other games get no empty space. Ledger 0 alone and with the other six, lint 0.
@@ -173,7 +185,7 @@ From `claude/lane-build-grab-the-graph` (`f3dfb7950`), on main `5f52032a5`. Both
 | Patch | Verdict | What is owed |
 | --- | --- | --- |
 | INSPECT-A-RIGHT-ANSWER (`5eb2a379b7df`) | TAKE, with the owner's yes | Nothing. |
-| ONLY-THE-CHOSEN-OPTION (`2fb149127bda`) | **WITHDRAWN by its lane; do not merge** | The question-screen lane holds this row (336). I had found nothing wrong with it; the checks below are kept for that lane. |
+| ONLY-THE-CHOSEN-OPTION (`2fb149127bda`) | TAKE, with the owner's yes | Nothing. Withdrawn on 22 December and live again: the integrator gave row 336 back to this lane. The file is the one checked below; it applies to main `e9327740c` and gives tree `4be11607864a`, ledger 0. |
 
 - sha256s and all three trees match. Ledger 0 for each patch alone, all boxed (a). Lint 0. Every hunk read. Each also applies on top of the seven polish patches cut again.
 - **Built files that differ from main:** the response inspector, the question screen and the list of files. Nothing else, and nothing in the first load by name.
@@ -233,12 +245,14 @@ From `claude/lane-polish-fixes` (`922199798`), each alone on main `32a5b9bb4`. A
 
 ### Lesson and My Math Path content, patches 3 and 4 (no switch)
 
+**My full suite on patches 3, 4 and 5-TAGS together is clean** (tree `4cf852f9c4dd`, in twelve parts, every exit 0): 22,286 tests, 22,284 pass, 0 fail, 2 skipped. The three verdicts are final, with the owner's yes.
+
 **Cut again on 23 December (`24b207e00`).** I read every line that changed since the first cuts, and this is the verdict that counts. All need the owner's yes.
 
 | Patch | Verdict |
 | --- | --- |
-| `CONTENT-FIXES-3-WORDING` `e6867112f622` (tree `f03cd40c3`) | **TAKE, once my full run is clean** |
-| `CONTENT-FIXES-4-EXPLANATIONS` `fe6c079eb7ba` (tree `b45030837`) | **TAKE, once my full run is clean** |
+| `CONTENT-FIXES-3-WORDING` `e6867112f622` (tree `f03cd40c3`) | **TAKE** |
+| `CONTENT-FIXES-4-EXPLANATIONS` `fe6c079eb7ba` (tree `b45030837`) | **TAKE** |
 | `CONTENT-FIXES-5-TAGS` `1adaa33aafc0` (tree `6139c1f56`) | **TAKE for wording and tags, once my full run is clean**; its keys are audit ten's |
 
 - **What I owed them is done.** The inverse question takes a typed right answer for every h and k from -3 to 3, and refuses three wrong ones each time. No question shows two signs in a row. "0-(-7)" now makes 7.
