@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| STANDARDS-TEXT-AFTER-FIRST-PAINT, the standards' sentences load after Home (screens lane) | `e0a0c2e54e28879ab4df5b021dc9e3a2faf2a1bfc5eb81b70693944b52d9777d` | main `6cfea1a5890e` | `db407208180d` (matches) | **TAKE WITH CHANGES**: one test owed (forty-fourth round): the teacher's search needs its new import of the wording and no test notices when it is taken out. Also waits for the lane's full suite (queued) and the owner's yes by number. First load, exact gzip bytes as built: student Home **-7,214**, teacher Home **-7,100**, sign-in -7. No switch. The baseline is lowered, not raised |
 | PLANE-SPACE-8-LEDGER, records only, so the seven can sit in one branch (Plane Space lane) | `169034dd8a623a8a219b294928dbfa0fdebdfe03fc802f322d9a813d531add0c` | #954's head `96ae078d0775`, patches 1 to 6, the content lesson patch, patch 7, then main `6cfea1a5890e` merged in (tree `160415587fb9`) | `d37c94959a57` (matches) | **TAKE**: records only, and the ledger exits 0 for the whole branch (forty-third round). No build, suite or browser on the final tree by the lane or by me |
 | LC-DEMO-01-UNTOUCHED-PAYS-NOTHING (Live Challenge lane) | `b8d556ac158ca98ba561903513eba703315e7ed3201e5a671fc68fbbf9842789` | main `0d0883f236ff`, alone | `89fc1da8e8f5` (matches) | **TAKE**. It changes what a Solver Race pays (untouched work earns 0), so it needs the owner's yes. First load: student Home +17, teacher Home +17 gzip bytes of content, sign-in 0 (forty-second round). No switch. Not seen in a browser by me |
 | LC-DEMO-02-QUESTION-MATERIAL (Live Challenge lane) | `29108cb4897a92e2405b9f7e0813513fd82df3678c908d7b82088ba8b834f648` | main `0d0883f236ff`, alone | `3fb75d8f256c` (matches) | **TAKE**. As read, nothing reaches the class screen that every student's device does not already hold (forty-second round). No switch. Not seen in a browser by me |
@@ -2591,6 +2592,97 @@ the same lines patch by patch. Nothing moves out of box b, and no line of code o
 **Verdict: TAKE.** The verdicts on the seven stand. **Not checked:** a build with the switch off, a suite or a
 browser on the final tree. The off build was last compared on the earlier bases; the lane's suites for 7, 4 and 5 on
 the previous head are still to come.
+
+## Forty-fourth round, 23 December: STANDARDS-TEXT-AFTER-FIRST-PAINT
+
+`e0a0c2e54e28` on main `6cfea1a5890e` gives tree `db407208180d`, as the lane says. Ledger exit 0, lint exit 0. No
+switch. 56 files: the registry split in two (facts, and the 272 official sentences), readers moved, one small loader.
+
+**What it does.** A standard's sentence is put on the standard when the full registry loads. The first load takes
+only the facts; the sentences come after. Three values that used to be copied are now read when asked (a skill's
+title, a ranked row's label, a profile's description), and "Recommended for you" waits for the sentences before it
+draws.
+
+### Bytes, built by me with fixed stamps
+
+| gzip bytes | main `6cfea1a5890e` | patched | change |
+| --- | --- | --- | --- |
+| sign-in | 136,989 | 136,982 | -7 |
+| student Home | 705,686 | 698,472 | **-7,214** |
+| teacher Home | 819,937 | 812,837 | **-7,100** |
+
+The lane's numbers exactly. With hash names normalised: -4, -7,281, -7,227. Budget: within baseline with the
+patch's baseline, and with main's. **The baseline:** student Home 701,435 to 698,455, teacher Home 820,484 to
+812,815 and 231 files to 230; sign-in's line unchanged. Lowered only.
+
+### Is anything changed that should not be
+
+| Check, main against patched | Result |
+| --- | --- |
+| Every export of the seven registry, label, graph and plan modules, once the full registry is loaded | the same; three exports added, none removed |
+| 34 exported functions, each called with every standard code and skill id (540 inputs) | the same answers |
+| What depends on the sentences, all 272 standards, before and after they arrive | only a skill's `label`, `description` and `title`. **The name a student sees never changes, and none is empty or a code before they arrive** |
+
+**The lane's first worry: is a reader left on the sentence-free file that shows, searches or stores a sentence?** I
+scanned every file under `src` and `functions` outside both first loads that looks up a standard or a skill and
+reads a description, label or title, and asked whether its own imports bring the sentences. Two had none, and both
+are false alarms: `WeeklyPathExplainer.jsx` (its label is a gap's name, not a standard's) and
+`functions/mathPathFunctions.js` (it loads the full registry itself). On the server, the only code that stores a
+skill's sentence is `pathRemediationPlan.mjs`, which now imports the full registry; `pathSessionRouting.mjs` uses
+only the student's name for a skill.
+
+Inside the first load I read each place that looks up a standard. A copy made too early would keep a label without
+its sentence. I found two copies of a ranked row (`weeklyPathPlan.js`); the only reader of that label
+(`weeklyPathChoice.js`) uses it when a skill has no student name, and all 272 have one. Not a fault, as read.
+
+**Tests.** The new file and the two changed ones: 16 of 16. `recommendedSkillsCoverage.test.mjs` was rewritten from
+matching the panel's source to mounting the panel and reading its cards: stronger, not looser.
+`texasLogicGuard.test.mjs` moves one allowance to the file the logic moved to.
+
+### Faults planted: 10, 9 red
+
+| Fault | Result |
+| --- | --- |
+| the panel does not wait for the sentences | red |
+| the server's plan loses the sentences | red |
+| **the teacher's search loses its import of the sentences** | **green** |
+| a row copied with its label as it reads now | red |
+| a profile copies the sentence when built | red |
+| a ranked row copies its label when built | red |
+| the graph copies the title when built | red |
+| a first-load file imports the whole registry again | red, 4 |
+| one sentence changed | red |
+| one listed name no longer matches its sentence | red |
+
+**The green one.** The patch adds `import '../../texasStandards.js'` to nine files. Taking all nine out, three are
+caught, three are not needed (the sentences reach them another way), and **`TeacherQuickSearch.jsx` is needed and
+not caught**: without the line nothing in its imports brings the sentences, and all tests pass. The test finds
+readers by five names they import, and the search reads standards by another. This is the gap the lane named
+itself. **Owed: a test that fails when the teacher's search can run without the sentences.**
+
+### In a browser
+
+Chromium, the dev server of each tree, main beside patched:
+
+| | Result |
+| --- | --- |
+| The lane's `pathTopicBrowser.mjs`, patched | exit 0, all scenes |
+| "Recommended for you" (5 cards with their sentences), 1366x768 and 390 wide | the same text, character for character |
+| A Grade 8 topic wheel, both sizes | the same text |
+| The sentences held back 4 seconds, then read | the same text as main, no page error |
+| Keyboard only at 1366x768 | the first Tab lands on the first card, with a 3px outline |
+| Student Home and teacher Home in the teacher harness | the same but for the running clocks |
+
+### Verdict
+
+**TAKE WITH CHANGES**: the one test. Then it waits for the lane's full suite and the owner's yes by number. I found
+no fault in what a person sees or in what is stored.
+
+**Not checked:** the production build in a browser (mine was the dev server, where a page's files load one by one);
+the panel drawing once, not twice, while the sentences are on their way, and the sentences refused (the harness
+page loads them itself, so I could not hold them back from the panel alone: the lane's word only); PacingControls,
+the Path simulator and the skill inspector in a browser; the server emulators; a full suite; a real Chromebook or a
+slow network; the join with the 17 pull requests the lane lists.
 
 ## Polish notes
 
