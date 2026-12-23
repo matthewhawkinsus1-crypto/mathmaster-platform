@@ -1,5 +1,5 @@
 diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
-index b9edf5ab8ab0cde3e8443127ce4af5802cf24dc6..e4cebc2cbff15243e793354c0ca2c431ca421a95 100644
+index 6d841639ae013d16d8f6e5b15e151e3b292e732c..9d595dec9f906e9e324dff52c2acb19b776cfa9e 100644
 --- a/docs/plans/switch-ledger/notes/worksheet-whole.md
 +++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
 @@ -74,3 +74,5 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
@@ -9,18 +9,19 @@ index b9edf5ab8ab0cde3e8443127ce4af5802cf24dc6..e4cebc2cbff15243e793354c0ca2c431
 +
 +**Patch 4B, the screen's order for new assignments** (on top of patches 12, EVEN-CHOICE-SHUFFLE-1 and -2A). Every hunk is box (d) and **waits for the owner's yes**. The sheet hands the assignment's date and the question's key to the screen's own function, for every kind of question that has choices in an order: parts, graph choices, graphs to choose from, steps, relations and a line in every form. An assignment made before the date prints as it does today. Held by `tests/platform/worksheetPrintsWhole.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetCards.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetCards.js.json
-index 2d492de0b8e47b7c98f478498f986a05e81b9478..50d3c55fe031431f4ade0bcb965695252fbf9778 100644
+index c5964c8c2f45c146103ea982d8872d126222a008..19ac8cdc8762c700e8605d4741198843588e52ff 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetCards.js.json
 +++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetCards.js.json
 @@ -1,4 +1,9 @@
  [
-+{"key":"0189cefd1eb5e47e","at":"+107","box":"d","what":"Worksheet lane, patch 4B on patch 12: paper prints its choices in the screen's order for assignments made on or after the date in EVEN-CHOICE-SHUFFLE-1 too, for every kind of question with choices in an order. It hands the assignment's date and the question's key to the screen's own function. A fix: no switch of its own; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs."},
- {"key":"12d0f157ed08224e","at":"+123,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
-+{"key":"3aa9626816ab43a7","at":"+153","box":"d","what":"Worksheet lane, patch 4B on patch 12: paper prints its choices in the screen's order for assignments made on or after the date in EVEN-CHOICE-SHUFFLE-1 too, for every kind of question with choices in an order. It hands the assignment's date and the question's key to the screen's own function. A fix: no switch of its own; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs."},
-+{"key":"3d0acab7bc903e10","at":"+151","box":"d","what":"Worksheet lane, patch 4B on patch 12: paper prints its choices in the screen's order for assignments made on or after the date in EVEN-CHOICE-SHUFFLE-1 too, for every kind of question with choices in an order. It hands the assignment's date and the question's key to the screen's own function. A fix: no switch of its own; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs."},
++{"key":"0189cefd1eb5e47e","at":"+112","box":"d","what":"Worksheet lane, patch 4B on patch 12: paper prints its choices in the screen's order for assignments made on or after the date in EVEN-CHOICE-SHUFFLE-1 too, for every kind of question with choices in an order. It hands the assignment's date and the question's key to the screen's own function. A fix: no switch of its own; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs."},
+ {"key":"12d0f157ed08224e","at":"+129,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+-{"key":"3b290261429c4c94","at":"+1,159 (added)","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."}
++{"key":"3aa9626816ab43a7","at":"+159","box":"d","what":"Worksheet lane, patch 4B on patch 12: paper prints its choices in the screen's order for assignments made on or after the date in EVEN-CHOICE-SHUFFLE-1 too, for every kind of question with choices in an order. It hands the assignment's date and the question's key to the screen's own function. A fix: no switch of its own; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs."},
++{"key":"3b290261429c4c94","at":"+1,159 (added)","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
++{"key":"3d0acab7bc903e10","at":"+157","box":"d","what":"Worksheet lane, patch 4B on patch 12: paper prints its choices in the screen's order for assignments made on or after the date in EVEN-CHOICE-SHUFFLE-1 too, for every kind of question with choices in an order. It hands the assignment's date and the question's key to the screen's own function. A fix: no switch of its own; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs."},
 +{"key":"98b7ff68d4688659","at":"+13","box":"d","what":"Worksheet lane, patch 4B on patch 12: paper prints its choices in the screen's order for assignments made on or after the date in EVEN-CHOICE-SHUFFLE-1 too, for every kind of question with choices in an order. It hands the assignment's date and the question's key to the screen's own function. A fix: no switch of its own; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs."},
-+{"key":"bd8ad600f02c28c7","at":"+110","box":"d","what":"Worksheet lane, patch 4B on patch 12: paper prints its choices in the screen's order for assignments made on or after the date in EVEN-CHOICE-SHUFFLE-1 too, for every kind of question with choices in an order. It hands the assignment's date and the question's key to the screen's own function. A fix: no switch of its own; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs."},
- {"key":"eb7cb2b785a921ef","at":"+1,153 (added)","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."}
++{"key":"bd8ad600f02c28c7","at":"+115","box":"d","what":"Worksheet lane, patch 4B on patch 12: paper prints its choices in the screen's order for assignments made on or after the date in EVEN-CHOICE-SHUFFLE-1 too, for every kind of question with choices in an order. It hands the assignment's date and the question's key to the screen's own function. A fix: no switch of its own; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetModels.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetModels.js.json
 index 109e7afa2096d58a52ce16af162f1c6f77d079d3..faac816f766f79cfb2e1489dbd9033b7f82d7937 100644
@@ -55,7 +56,7 @@ index 06af2cbd70d1c2b454fbffdebaba3823ffef58d3..b99d4aff399663e6f7ce3f72aac07661
 +{"key":"badd6c68acc2dcef","at":"+45","box":"d","what":"Worksheet lane, patch 4B on patch 12: paper prints its choices in the screen's order for assignments made on or after the date in EVEN-CHOICE-SHUFFLE-1 too, for every kind of question with choices in an order. It hands the assignment's date and the question's key to the screen's own function. A fix: no switch of its own; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
-index 5639a805ab27624cd9378aed1fc456fe8d855cc6..9f77613539185befd8469ee4bd2307ceeeb266f8 100644
+index 80c7945a95b3ae1cba77bffa5e775b2e0c380c2d..71c0bbc19f47c04139a8e270755755b56d65f28a 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
 +++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
 @@ -17,15 +17,19 @@
@@ -75,9 +76,9 @@ index 5639a805ab27624cd9378aed1fc456fe8d855cc6..9f77613539185befd8469ee4bd2307ce
  {"key":"a0029cb3a07aeb9b","at":"+457","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
  {"key":"a2454c6fb14f53f1","at":"+511","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
 +{"key":"a26ddc767a8c32f3","at":"+453,2","box":"d","what":"Worksheet lane, patch 4B on patch 12: paper prints its choices in the screen's order for assignments made on or after the date in EVEN-CHOICE-SHUFFLE-1 too, for every kind of question with choices in an order. It hands the assignment's date and the question's key to the screen's own function. A fix: no switch of its own; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs."},
- {"key":"a328fbbc189eecc4","at":"+543,2","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
  {"key":"b81b8be10e09a504","at":"+450,7","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
  {"key":"bc8060a727ab5dc5","at":"+470","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+ {"key":"c845f25a7d13972d","at":"+488","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetWorkspaces.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetWorkspaces.js.json
 index 6276906180b8b38823d0432f3b3d8c95471fb132..3be0ab85339551821a13b72b2abf1b0ea33981c8 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetWorkspaces.js.json
@@ -112,7 +113,7 @@ index e47920ed294259ddd328d8671019614783ad7ab1..64c2fd25e77a0407b3a45f2069673f0b
 +{"key":"e53eef4773dbebab","at":"+123","box":"d","what":"Worksheet lane, patch 4B on patch 12: paper prints its choices in the screen's order for assignments made on or after the date in EVEN-CHOICE-SHUFFLE-1 too, for every kind of question with choices in an order. It hands the assignment's date and the question's key to the screen's own function. A fix: no switch of its own; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs."}
  ]
 diff --git a/src/platform/resources/assignmentWorksheetCards.js b/src/platform/resources/assignmentWorksheetCards.js
-index 84ce00b17cea3d241e9c8833f56777a0751e1632..e625ec5214ff69a7105fd4b5531e8eb94ed11049 100644
+index 9d149f10f8e9c8d6961ca6b1f82ce57fe8a1a847..0b0e4bca6d55a79842a3da990d0972bc7d109431 100644
 --- a/src/platform/resources/assignmentWorksheetCards.js
 +++ b/src/platform/resources/assignmentWorksheetCards.js
 @@ -10,6 +10,7 @@ import { choiceShowsMixedMath, resolveLabelFormat } from '../../labelFormat.js';
@@ -122,8 +123,8 @@ index 84ce00b17cea3d241e9c8833f56777a0751e1632..e625ec5214ff69a7105fd4b5531e8eb9
 +import { evenChoiceKey } from '../interaction/choiceOrder.js';
  import { withShuffledSortCards } from '../workflow/sortCardOrder.js';
  import { evaluateModelAt } from '../workflow/modelExpression.js';
- import { previewLayers } from '../../tools/openSortBoard/sortCardGraph.js';
-@@ -103,10 +104,10 @@ const figureMatch = (question) => {
+ import { workflowEndpointMarkers } from '../workflow/workflowGraphVisuals.js';
+@@ -108,10 +109,10 @@ const figureMatch = (question) => {
  
  /* ---- one choice, about a graph ---- */
  
@@ -136,7 +137,7 @@ index 84ce00b17cea3d241e9c8833f56777a0751e1632..e625ec5214ff69a7105fd4b5531e8eb9
    if (!choices.length) return [];
    const given = stage.previewOnGraph?.graph || stage.previewOnGraph;
    const view = windowOf(given, 10);
-@@ -147,8 +148,8 @@ const READERS = { openSortBoard: openSort, figureMatch, graphChoicePreview: grap
+@@ -153,8 +154,8 @@ const READERS = { openSortBoard: openSort, figureMatch, graphChoicePreview: grap
   * `cards` to sort, `tiles` to choose from, a `sentence` with boxes, a `grid`
   * to mark, a `graph` a choice is about. `told` says it asks for nothing.
   */
@@ -268,7 +269,7 @@ index f9fe5e3134e0cbe873e16d90e3f44590e5c32e4c..80189a4c52b6403905e26ac7d1b56d41
    return parts.length ? { parts } : {};
  };
 diff --git a/src/platform/resources/assignmentWorksheetPdfModel.js b/src/platform/resources/assignmentWorksheetPdfModel.js
-index c02efe3c41fb85efc40d2bcfb2c3d44106fdcc13..48be54c8581f66defa21852658860d4ce025afeb 100644
+index 50e6df2202fad8e6ec639ed178ad9d86078cce38..d8dde9e9c1e6c57a5182fe2de60d0ae2ace87ab0 100644
 --- a/src/platform/resources/assignmentWorksheetPdfModel.js
 +++ b/src/platform/resources/assignmentWorksheetPdfModel.js
 @@ -450,8 +450,8 @@ export const printableVisualsFromResolvedQuestion = (question = {}, { includeAns
@@ -360,7 +361,7 @@ index 1fc9c8da1be02384f198b96d5674db0c68f756b0..c19c07e9be0d5c848d07be9884cd2896
    }
  
 diff --git a/tests/platform/worksheetPrintsCards.test.mjs b/tests/platform/worksheetPrintsCards.test.mjs
-index ed761945aa72f58a6f78ca7ceadfe89a88f5b6d7..20779c9a9ffe82d04cbd4742409ca0c969411029 100644
+index 573f13a9310b97e794a498e004ff8ac027cc0cbf..e86fdbd6b899d0a864d82e2e307fcadd837a62f7 100644
 --- a/tests/platform/worksheetPrintsCards.test.mjs
 +++ b/tests/platform/worksheetPrintsCards.test.mjs
 @@ -107,7 +107,7 @@ test('the paper, the screen and the answer key mean the same figure by "Figure 2

@@ -2,6 +2,12 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-23 (UTC): the audit's second round, and patches 6 and 4T through the full suite
+
+- **6 and 4T, on 1 to 4:** 22,185 tests, 1 fail, and that one was a scratch folder of this lane's in the tree. The shard it was in, run again whole without the folder: 0 fail. The audit says take both.
+- **5 to 13, P, 4B and 4C are cut again** for what the audit found: a safety test that could not follow new loads, two tests that read code where it used to be, an answer rounded the wrong way (1.005 to 1.00), and arrowheads on patch 7's graphs. Names and hashes: `slice-patches/README.md`. They still wait for the integrator's word on patch P.
+- **4D** stands on the interval patch's newest cut and was looked at on a finished page.
+
 ## 2026-12-23 (UTC): the lead's rulings, and the stack in two parts
 
 - **What can stand now:** 1, 2, 2B, 3, 4, 6, 4T, 4E, and 4D once the student-screens lane's interval patch is in. **What waits for the integrator:** 5 to 13, because they need patch P, one line of `vite.config.js` with a small build plugin. By itself P leaves the built site the same, byte for byte. Names and hashes: `slice-patches/README.md`.

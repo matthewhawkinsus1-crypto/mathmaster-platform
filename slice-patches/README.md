@@ -4,8 +4,6 @@ Every patch here **waits for the owner's yes**.
 
 ## The stack from patch 6 on, re-cut 2026-12-23 (UTC)
 
-> **A new cut is being made, after the audit's second round.** Files named `.R4`, `WORKSHEET-P-PRINT-CODE-APART.R2` and `WORKSHEET-13-WRITING-LINES.R2` are not finished being checked: do not use them until the tables below name them. 5 to 13, 4B and 4C as named below are then withdrawn. 6, 4T, 4E and 4D stand as named.
-
 **Use these files, in this order.** They stand on `main` `e9327740ce0d` with patches 1, 2, 2B, 3 and 4, whose files and hashes are further down and do not change. Every one waits for the owner's yes.
 
 ### These stand without the build plugin
@@ -23,32 +21,33 @@ Every patch here **waits for the owner's yes**.
 
 ### These need the build plugin: P first, then the rest
 
-**None of these can be offered until the integrator clears P.** 5 asks for its new code with `?printed`, and all after it stand on 5.
+**None of these can be offered until the integrator clears P.** Without it, 5 and all after it add to the first load.
 
 | Patch | What it is | On | Tree after | sha256 |
 | --- | --- | --- | --- | --- |
-| `WORKSHEET-P-PRINT-CODE-APART.HELD.patch` | **The integrator's to clear:** one line of `vite.config.js` and a small plugin. | 4E | `71de548f5515ad48886b2f2daa350714433d67c2` | `c16a96103c873df97191c227be9023061e39581d99d3d817472f88cf3716149f` |
-| `WORKSHEET-5-ROOM-TO-DRAW.R3.HELD.patch` | Somewhere to draw. | P | `adedf02012d450b1b9d2222c2a3cc033299bc4dd` | `00e895f72c9449ca7bc5d7bfbfe4854901a1a4ae95a39b4ea91deecbca214fe5` |
-| `WORKSHEET-5B-GRAPHS-SAY-ALL.R3.HELD.patch` | Ends, arrowheads, names on a graph. | 5 | `bdae23538dd5b019167dd61e5ed85ca34d2c2f8d` | `10325a4b71e0922928daeea3c173f0d0dcc3170887b7d2098fae0984cfea1e21` |
-| `WORKSHEET-7-CARDS.R3.HELD.patch` | Cards, tiles, tables to fill in. | 5B | `f7dd181ba7e2fe063de261f7f2c7e17a152472fb` | `61f4a05fc02c6138f5e90a659f0c2077ff7c7bfd774738aad5e628c7e1db4e39` |
-| `WORKSHEET-8-STEPS.R3.HELD.patch` | Every step. | 7 | `bb6645c8530647e8a04bcf9ba322fb16b2fa52f1` | `0a2c559f8f7cbc139afa19277d8be06214dd7f5ced32e9e826b1d960abae8af6` |
-| `WORKSHEET-9-KEY-WORDS.R3.HELD.patch` | The key in a reader's words; now "x^?: 8" too. | 8 | `d4efac521860fa62df21000bb2ec945bdb448123` | `d14cfa893a541645f2ef799b873af89ffe6aceec332b5952d6f3f5fd94c90a29` |
-| `WORKSHEET-10-ANY-LESSON.R3.HELD.patch` | A teacher's own lesson. | 9 | `6d916188d07ec5d08d10d71e3aa17dc741a0a33d` | `f9227b3218ba8146415f0f6fc1fd7ad6440ce09bcc5e17500d457822df689b71` |
-| `WORKSHEET-11-THE-PAGE.R3.HELD.patch` | The page foot and breaks. **Without** the writing lines. | 10 | `cbd4f6571f3070dd9b8e680cb922e074f2e87b69` | `57b62699e0573ed484ab3a9e976baa751adae446a8ac902e9f6a2a366e1df484` |
-| `WORKSHEET-12-GRAPH-ORDER.R3.HELD.patch` | Graphs to choose from in the screen's order. | 11 | `1a00c3cf5db6b0aa0e1380da68f90969e2b42eae` | `b84ee609b58a62302559e7aea95661178deefebb1982f5fe845226a05ada2463` |
-| `WORKSHEET-13-WRITING-LINES.HELD.patch` | **A visible change for the owner to decide by itself:** lines in the work boxes. Before and after: `docs/handoffs/lanes/worksheet-whole/2026-12-23-writing-lines.png`. | 12 | `47faf5cb290cb0145285b4c7d84e4660ef448a86` | `9bd85e20dc4112bc0d1db0f503962628f955f777aedcac37c01bf7f443865ed0` |
-| `WORKSHEET-4B-SCREEN-ORDER.ON-12.R3.HELD.patch` | Lands together with the shuffle pair, never before it. | 12 with `EVEN-CHOICE-SHUFFLE-1` (`740599b1…2f66`) and `-2A-BARE-PROP` (`f2f1994a…157c`), tree `f20ed1025aee8302e45fa55d076f93ee8c2f3851` | `41aab10fab1f5e455d6b758b84f2b4d17040b83e` | `28831bed235835e0b5f1ad559a7fd197dbe5a205321762a7a22a867055aa90f9` |
-| `WORKSHEET-4C-ONE-VALUE.ON-4B-12.R3.HELD.patch` | Last. Waits for the integrator's word on `src/app/student/studentWorksheetExport.js` too. | 4B on 12 | `41598d47e27f98b0fd08f4a34b4acaa4c3de2aa0` | `d6b9cf6bc9e177aede000efaacbbb15e1a9575b1a6353ea1d560b123232b3e38` |
+| `WORKSHEET-P-PRINT-CODE-APART.R2.HELD.patch` | **The integrator's to clear:** one line of `vite.config.js` and a small plugin. | 4E | `cf5800a93e50c2ac338fd3eb3f6843a0a958f7cc` | `c267a4aea5c50c62c183016f9defba1918573d90a798a1722828c7d809f3139d` |
+| `WORKSHEET-5-ROOM-TO-DRAW.R4.HELD.patch` | Somewhere to draw. | P | `bb1f820f1131b31f4503172f86346a8d06479c08` | `ed1fc06a301fa153d247468e79f94abd5857ad2ad352de6bbb5275af9d27988a` |
+| `WORKSHEET-5B-GRAPHS-SAY-ALL.R4.HELD.patch` | Ends, arrowheads, names on a graph. | 5 | `bbdae3aceb62d6e3f68c2629d48271bb42d71c19` | `2515911473736d1a87aae3f851d70e956211a01eb12582943a57b074cea89247` |
+| `WORKSHEET-7-CARDS.R4.HELD.patch` | Cards, tiles, tables to fill in; now with the screen's arrowheads. | 5B | `574f5631a970ea6988c9f70039e9d1db9f321b02` | `5dde4c6bc5cc9b154bcbc8330570aba2bf3f04be5dd5487bb775c4782daa0bdb` |
+| `WORKSHEET-8-STEPS.R4.HELD.patch` | Every step. | 7 | `2312a469f2f92b84bbc45985aa0b3f38eec0905a` | `f6602fd83eadcc4391ed68719fe0580b50236c581cfa01061374ba95683c5b7d` |
+| `WORKSHEET-9-KEY-WORDS.R4.HELD.patch` | The key in a reader's words; rounded on decimal digits. | 8 | `54d1267a23216e2054a7648c47e58f3bd77ae78a` | `d45a8aa574616e581224cd9f5e2b94e5fa6f7f97251ad4c35ec709caecdc5839` |
+| `WORKSHEET-10-ANY-LESSON.R4.HELD.patch` | A teacher's own lesson. | 9 | `272225f7f055f0252edf92fde36b3e50af04a09d` | `592fca0871d49eade505f4f70e47c8c26e5ad61a11d27db7bbc48f462502188a` |
+| `WORKSHEET-11-THE-PAGE.R4.HELD.patch` | The page foot and breaks. | 10 | `986dcd242c8102ee647644e677e196b15be78d94` | `cdff90a5f282d2cf0315477c7177b66b7b9938886aad88a7b692a1483e820856` |
+| `WORKSHEET-12-GRAPH-ORDER.R4.HELD.patch` | Graphs to choose from in the screen's order. | 11 | `ac2f9de250e4aca5bec03aef2955e84cc9ca251d` | `be5f4b31fcfae50d9c75c2b40f285d70d1cc00dedc659c6edd0dee0e0ec088f3` |
+| `WORKSHEET-13-WRITING-LINES.R2.HELD.patch` | **A visible change for the owner to decide by itself:** lines in the work boxes. Before and after: `docs/handoffs/lanes/worksheet-whole/2026-12-23-writing-lines.png`. | 12 | `0f50eaad708c5dca4d73caac71647354b4900648` | `ad3498da5986b0560b56a29d821e7da010c6a3b092e0c4227238abc0dcbdd041` |
+| `WORKSHEET-4B-SCREEN-ORDER.ON-12.R4.HELD.patch` | Lands together with the shuffle pair, never before it. | 12 with `EVEN-CHOICE-SHUFFLE-1` (`740599b1…2f66`) and `-2A-BARE-PROP` (`f2f1994a…157c`), tree `7e3308206baeeee4e78a84fd602c5ed52ffbaa67` | `25c18ffcbd20edadc0510a2f1dbb3c8791b045b4` | `fc2eb0aecf704c89cc7246459d88d0ff0cc19bf0136eb759c5a38c49b239fd2e` |
+| `WORKSHEET-4C-ONE-VALUE.ON-4B-12.R4.HELD.patch` | Last. Waits for the integrator's word on `src/app/student/studentWorksheetExport.js` too. | 4B on 12 | `98cf6f074be16d61d7046c884cca1397979f5007` | `8ab02f80d13388cea1e889e0b3192484625ec9611316bd2925ddccea627b362a` |
 
 ### What the build plugin does to the site
 
-- **Patch P alone changes nothing.** The built site with it and without it is the same, byte for byte: nothing asks for `?printed` yet.
-- **Used by 5 to 12, it adds 351,096 bytes on disk,** counted with patch 12 against `main`. New files: `assignmentWorksheetWorkspaces` (81 KB), `assignmentWorksheetModels` (57 KB), `assignmentWorksheetCards` (22 KB), `assignmentWorksheetParts` (2 KB), `modelExpression` (2 KB), and the sheet's own copies of `relationSets` (80 KB), `choiceOptions` (15 KB) and `toolMath` (2 KB). The screens' own files of those names are unchanged in size.
+- It keeps a list of the loads that are the printed sheet's alone. The build gives those, and whatever they load in turn, files of their own, copied from the same source. **The source itself says plain paths:** Node, the tests and every reader of the repository follow them as any others, `operatorToolsOneOpener.test.mjs` among them, which is not touched.
+- **P alone** gives patch 4's on-demand file its own copy of what it reads. The site through P is 26,422 bytes more on disk than `main`. The first load does not move.
+- **With 5 to 12** it is 355,042 bytes more on disk than `main`. New files: `graphWorkspaceModel` (74 KB), `assignmentWorksheetModels` (38 KB), `assignmentWorksheetCards` (25 KB), `workflowStageWork` (19 KB), `assignmentWorksheetWorkspaces` (9 KB), `assignmentWorksheetParts` (2 KB), and the sheet's own copies of `questionWorkflow` (82 KB) and `choiceOptions` (15 KB). The screens' own files of the same names do not change in size.
 - **No new file is fetched before a PDF is asked for.** Only the sheet's own code asks for them, on demand, and only the PDF loader asks for that.
 - **Three files `main` already has, grow, and are fetched earlier today too:** `assignmentWorksheetVisuals` (11 to 30 KB) and `assignmentWorksheetPdfModel` (12 to 14 KB) also load with Pre-Flight, when a teacher opens a lesson's editor or import; and Pre-Flight's worker grows by 52 KB in 3.3 MB. None of them is in the first load.
 - **The first-load budget check passes at every patch,** and by content, names held still, each adds 0 bytes to sign-in, student Home and teacher Home, with no file changed. Each was built and measured by itself (4T, 4D and 13 were not: 4T is a test, 4D's base is another lane's patch, and 13 changes one print file).
 
-**Withdrawn, do not use:** every file of 5, 5B, 7, 8, 9, 10, 11 and 12 without `.R3`, every file named `.R2`, `WORKSHEET-6-FIRST-PDF.HELD` (`df0e08aa…`, the same code on the old order), and 4B and 4C cut `ON-11` or `ON-12` without `.R3`. The first cuts stay in the folder for the audit's reference.
+**Withdrawn, do not use:** anything of 5 to 13, P, 4B or 4C that the tables do not name. Files with `.R2` or `.R3` before these, and the first cuts without a number, are gone or kept only for the audit's reference (`WORKSHEET-6-FIRST-PDF.HELD`, `df0e08aa…`, is the same code as 6 above on the old order).
 
 **Two orders for 4B.** The lanes lead has ruled that 5 to 12 are taken to land before the even shuffle: then use the 4B and 4C in the table above. If the shuffle should land right after patch 4, the earlier `WORKSHEET-4B-SCREEN-ORDER.HELD.patch` (`a919f2b4…`) and `WORKSHEET-4C-ONE-VALUE.HELD.patch` (`53523d20…`) still fit there, and 5 to 12 would have to be cut again.
 
@@ -77,8 +76,11 @@ Before and after: `docs/handoffs/lanes/worksheet-whole/2026-12-23-recut.png`.
 - Some questions printed their situation twice, once above the question and once in it. It is printed once.
 - Pages less than half full remain, 117 of the 1,162 student pages: a question is not parted while it fits a page of its own.
 - Server functions touched by any of these patches: none.
-- **Run so far, for each patch:** its own tests and the worksheet tests; mutations, every one red (4T: 4, 4E: 4, 4D: 2, 5: 23, 5B: 11, 7: 21, 8: 21, 10: 23, 4B: 14, 4C: 1; run on the cut before this one where the code did not change since). 9, 11, 12 and 13 are being run again on this cut. Lint and switch ledger exit 0 for every patch.
-- **Not run yet:** the full platform suite on anything past 4T. It is queued on the stack to 4E, then to 12.
+- **The audit's second round, all mended in the cut above:** 5 no longer hides loads from the test that knows which scripts can open the live database; 7 has the screen's arrowheads on its figures and choice graphs (sort cards have none on screen, and none on paper); 9 rounds on the digits as written, a 5 going up, and never prints "−0.0" (1.005 to the nearest hundredth is 1.01); 10 leaves `noRawSlashFractionOnStudentSurface.test.mjs` and `pxToRemCodemod.test.mjs` as they are, and both pass.
+- **Run on this cut, for each patch:** its own tests, the worksheet and answer key tests and the three tests just named: all pass. Lint, switch ledger, build and first-load budget exit 0. First load by content 0 bytes for each (4B and 4C: 0 over their own base; the shuffle pair itself adds 13).
+- **Being run again on this cut:** every mutation of 5 to 13 and 4B. On the cuts before, all were red.
+- **Full platform suite on 1 to 4 with 6 and 4T** (tree `4dda47fca5d60ac427ce32bc46284825cc08c8a7`): 22,185 tests, 22,182 pass, **1 fail**, 2 skipped (they need the database emulator). Shards 1, 2 and 3 exit 0, shard 4 exit 1. The failure is `deploymentVouches.test.mjs`, which refuses a folder it does not know: a scratch folder of mine stood in the tree. Shown, not assumed: plain `main` passes it 13 of 13, and fails it the same way with that folder added. **Shard 4 run again whole, same tree, folder gone: 5,399 tests, 5,397 pass, 0 fail, 2 skipped, exit 0.**
+- **Not run yet:** the full platform suite past 4T. It is running on the stack to 4E, then runs on the stack to 12. Never run here: `test:rules`, `build:firebase`, the browser workflows. No full suite is queued for 4D, 13, 4B or 4C.
 
 ## Patches 1 to 4, and the withdrawn first cuts
 
