@@ -212,6 +212,16 @@ Checked against main `e9327740ce0d`, the rows' HELD BY words, and 1,083 patch fi
 
 **Looked at and not taken:** 231, 232, 233, 318, 322, 324, 325 and the open halves of 166 and 256 are drawn from `src/app/student` or `src/App.jsx` (the integrator's). 236 is in `SecureExamContainer.jsx`, where three lanes already are. 237 and 238 are Recovery. 387 is held: `LC-SHARED-DEVICE.patch`, `claude/lane-live-challenge-game-design`. The white letters A to D on My Math Path are held: `A11Y-K`. 343 is question content.
 
+## Main moved to `5083a3cd6aac` (19:45 UTC, 23 December)
+
+#901, a teacher sees their own classes: 40 files, teacher screens, `functions/shared/classModel.mjs` and the teacher test school. **None is mine; all 26 apply unchanged, same sha256.** Stacked: tree `31a7c19c3bce`, `npm run ledger:switches` exit 0. The platform tests #901 changed, with `switchLedger`: 29 of 29.
+
+**How the last full pass is ordered now,** so that each job not yet started runs once:
+
+- **On `7ce89961f5ce`, tree `cc74c092faba`, 28 jobs** that load no file #901 changed (followed through the imports of each driver and page): the keyboard sweeps, interactive capabilities, path tools, question families, `pass3-student-screens`, the radical jobs, `response-formats`, `accommodation-review`, `student-replays`, `every-question-renders`, `student-representations`, the Work View matrix and stage 4.
+- **On the newest main at that time, the other 54:** they load the changed test school, a changed teacher screen or `classModel.mjs`. A few had already finished on `7ce89961f5ce` and run again there.
+- **Results so far on `7ce89961f5ce`** (19:45 UTC): `accommodation-review`, `response-formats`, `teacher`, `teacher-case-review`, `question-editor` PASS. **`teams-family-emails` exit 1 here:** exactly the row in the runner's `KNOWN-LOCAL-RESULTS.md` (`teamsEmailPage.mjs` and `teamsReportCardPage.mjs`, exit 9, every check in both passed; the drivers answer the outside address themselves and the rig cannot tell). No patch of mine touches Teams or email. CI has to vouch for that job.
+
 ## Main moved to `7ce89961f5ce` (19:18 UTC, 23 December)
 
 #951, step credit is for progress toward the answer. It changes the step solver, multi-relation algebra, linear intercepts and the server's marking of a step. **None of its files is mine; all 26 apply unchanged, same sha256.** Stacked: tree `cc74c092faba`, `npm run ledger:switches` exit 0.
