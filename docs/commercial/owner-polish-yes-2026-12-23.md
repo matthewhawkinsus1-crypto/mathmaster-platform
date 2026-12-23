@@ -1,6 +1,6 @@
 # Small polish fixes waiting for your yes
 
-23 December 2026, 19:52 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 39, 159 rows.** Groups 17 to 39 are new; 39 was added at 19:52, 38 at 18:51, and 34 to 37 at 17:47. **Ten rows were answered since by your numbered questions:** the eight wording rows in group 20 (Q291) and rows 493 and 507 in group 28 (Q302). They are not counted here. **One row is on hold, 346: a yes to its group does not cover it yet.** Rows 159, 411, 495 and 496 are off hold. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
+23 December 2026, 20:53 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 41, 177 rows.** Groups 17 to 41 are new; 40 and 41 were added at 20:53, 39 at 19:52, 38 at 18:51, and 34 to 37 at 17:47. **Ten rows were answered since by your numbered questions:** the eight wording rows in group 20 (Q291) and rows 493 and 507 in group 28 (Q302). They are not counted here. **One row is on hold, 346: a yes to its group does not cover it yet.** Rows 159, 411, 495 and 496 are off hold. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
 
 **To answer:** "Yes to polish group 1", or "Yes to polish group 1, but not row 38". Words in quotes are new words on the screen. Where no words are quoted, only the look changes. **Please say "polish group" or "row" with the number.** The polish fixes lane has made a list of its own patches numbered 1 to 73, and those are not the same numbers.
 
@@ -45,6 +45,8 @@
 | 37 | New: Live Challenge before a demo | 7 | row 536: 17 bytes; the rest: not looked up |
 | 38 | New: an exit ticket whose timing is off | 1 | about 10 to 20 bytes; you accepted them in Q304 |
 | 39 | New: words in the question editor and the Repair Centers | 5 | nothing |
+| 40 | New: plainer words on eleven teacher screens | 16 | 5 bytes for students, 8 for teachers, all from row 47 |
+| 41 | New: a typed answer in the STAAR colors, and a lesson title said once | 2 | nothing counted against it |
 
 For size: a teacher's first page is about 800,000 bytes, a student's about 690,000. The student's page has only about 1,000 bytes left before our own size check fails, so the four sign-in fixes use a sixth of that.
 
@@ -499,12 +501,39 @@ Audit three wrote "take" for all six fixes. **The lane's whole test suite on the
 | 342, the last part | "37 included · 0 excluded · 37 stored · 59.5 total grade-weight units". | "37 questions · grade weights add up to 59.5". | `68511efb5e64` |
 | 53, a part | The editor says "Grade Transfer will mark anything already exported…". | "Grade Export will mark anything already exported…", the menu's own name. | `bdd4f1023a2b` |
 
+## Group 40 (new): plainer words on eleven teacher screens
+
+Only words change. No grade and no level changes. Audit three wrote "take" for all of them. The lane's full test run on an earlier version was clean. **Before and after pictures** are on the lane's page, `slice-patches/WORDS-before-after.md`. These are the words for rows whose look you have already approved, and some rows of their own. The lane gives each patch a letter.
+
+| Row | Today | After | Check |
+|---|---|---|---|
+| 4, 38 and 319, the words (letter B) | TEKS & Mastery: "Full JSON", "Active Texas course registry", "0% TEKS + DOK metadata coverage", "freeResponse", "gradeLevel · B3". | "Export everything", "Course", "0% have both a TEKS and a DOK level", "Typed answer", "Grade Level (band 3)". | `eed474506017` |
+| 41 (C) | A student's page: "Adaptive posture", "Classifying evidence", "Still establishing a baseline", and a long paragraph under it. | "My Math Path", "Pieces of work counted", "Not enough work yet to show a level", and "So far: 0 of 12 pieces of work, on 0 of 3 standards, from 0 of 2 kinds of work. A level shows here once there is enough. Practice is still suggested until then." | `5f67eff6e391` |
+| 47, the words (D) | "Establishing Baseline" beside each student. | "Not enough work yet". **To know:** a student with 40 pieces of one kind of work reads this too, because a level needs two kinds. The student's own page says what is missing. | `0cfa2335fc70` |
+| 155, the words (E) | Students: "Compact roster first. Open a student only when you need details." | "Open a student to see their work, supports and progress." | `53561c8f5c36` |
+| 154, the words (F) | Analytics: "n=0 evidence-qualified". | "0 students have enough work to count". | `2153a90419a6` |
+| 169, the words (G) | Action Center: "Authoritative workflow", "open". | "Where to finish it", "Open". | `42be09241860` |
+| 227 (H) | Case review: "Service log (PR #401)", and other lines ending the same way. | "Service log". | `f07ff2f95263` |
+| 151 (I) | "Secure session created for Parker Adler: exam_mock_8f9e1ce7-…" (a made-up student). | "Practice test created for Parker Adler. It is in the monitor below." | `5155a757ff3b` |
+| 147, the words (J) | A Test's checks: "Secure preflight passed", "No secure stage is authored as client-visible content". | "Ready to assign", "Students cannot see Test questions before the Test". **This one also needs a server update.** | `158bf53753b9` |
+| 197 (K) | Grade Export: "No finalized canonical grade". | "No final grade yet"; or "This grade needs your review". | `a0e649c3ebc6` |
+| 195 (L) | The live proctor monitor: "there is no browser-stored proctor PIN". | "See who is testing now. You can pause a test, add 5 minutes, or submit it." | `5e68de11cd2f` or `a393a3daf399`, by which lands first |
+| 158, the words (M) | Parent Contacts: "records stay connected by canonical student ID". | "All classes. Contacts follow a student who changes class." | `3ae5370f92a2` |
+| 10, a part, and 42, the words (N) | A student's grade details: "0% credit" on a question nobody answered, and "Question 1 · freeResponse · Grade ×1". | "Not answered", and "Question 1 · Typed answer · Counts 1×". A wrong answer still says "0% credit". | `83d96966317b` |
+
+## Group 41 (new): a typed answer in the STAAR colors, and a lesson title said once
+
+| Row | Today | After | Check |
+|---|---|---|---|
+| 491 | In three dark STAAR color choices, what a student types is almost invisible. | It takes the color the student chose, like the other words. | `3c7a8f2ddc20`, audit three |
+| 525 | Review / Edit Setup says a lesson's title twice: "title · Existing · title". | "title · Existing". | `5681f7a34826`, audit eight |
+
 ## Left out
 
 - **Row 341** (Submit ends a student's test without asking): you said yes with Q280. It is in pull request #944.
 - **You have said yes already, by number:** rows 494 (Q319), 516 (Q315), 522 (Q313), 232 (Q306), 194, 517, 518, 519 and 520 (Q322), and twenty rows from the tool-sample lane (Q316). They are not on this page.
 - **Two fixes for one fault:** settled. For row 83 (the 3-2-1 box in Live Challenge) and row 3 (no equation on the projector) the integrator chose the Live Challenge lane's fix. Both passed the audit and wait for a full test run. Rows 34, 35 and 36: the fixes you said yes to stand.
-- **Next, when their checks are clean:** rows 3, 83, 254, 525, 533, 534, 537 and 546, and 499 with 526.
+- **Next, when their checks are clean:** rows 3, 83, 233 with 236, 254, 533, 534, 537 and 546, and 499 with 526.
 
 ## Notes
 
