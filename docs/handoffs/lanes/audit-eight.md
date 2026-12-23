@@ -287,9 +287,10 @@ From `claude/lane-accessibility-fixes` (`cdf48eefc`), three patches on main `2e9
 
 | Patch | Verdict |
 | --- | --- |
-| `A11Y-CERTIFY-SIGN-IN`, second cut `c549086bb10b` (tests only) | **TAKE,** once the full suite is clean |
-| `A11Y-LESSON-NOTES-PDF-TEXT`, fourth cut `bd630bf6358f` | **TAKE,** once the full suite on tree `73d1e44c145d` is clean, with the owner's yes. The third cut (`cb65c1e72ae1`) is void: the lane's full suite found it fails `outboundServices.test.mjs`, which I had not run. The one change since adds `purl.org` to the names that are never contacted. `reference` is the right kind: it appears once, as the XML namespace of the PDF's title record. Alone it is tree `0109c881c310` on the lane's base `e9327740c`, and `a7e38158fa1c` on main `2e9ff54b9`, where all three together are `375a38cb4f9f`; ledger 0 on both, 136 of 136 related tests on the join |
-| `A11Y-REPORT-GAPS`, second cut `465365946652` | **TAKE,** once the full suite is clean, with the owner's yes |
+| `A11Y-CERTIFY-SIGN-IN`, second cut `c549086bb10b` (tests only) | **TAKE.** The lane's full suite on the three (tree `73d1e44c145d`, which I get too): 22,165 pass, 0 fail, 2 skipped |
+| `A11Y-LESSON-NOTES-PDF-TEXT`, fourth cut `bd630bf6358f` | **TAKE,** with the owner's yes. Full suite clean. The third cut (`cb65c1e72ae1`) is void: the lane's full suite found it fails `outboundServices.test.mjs`, which I had not run. The one change since adds `purl.org` to the names that are never contacted. `reference` is the right kind: it appears once, as the XML namespace of the PDF's title record. Alone it is tree `0109c881c310` on the lane's base `e9327740c`, and `a7e38158fa1c` on main `2e9ff54b9`, where all three together are `375a38cb4f9f`; ledger 0 on both, 136 of 136 related tests on the join |
+| `A11Y-REPORT-GAPS`, second cut `465365946652` | **TAKE,** with the owner's yes. Full suite clean. The three also go on newer mains: `c9734b4b6` (tree `3ec101158824`) and `5e709c6d2`; no full suite there yet |
+| `STAAR-WALK-WAITS-FOR-ITS-QUESTION` `0fae14defaa9`, on main `c9734b4b6` (tests only, one line) | **TAKE.** The STAAR walk could take question 3's plane for question 4's. Five walks side by side: on main 2 of 5 failed for me, with it 0 of 5. It can still fail: with a question 4 that draws no plane it is red. Ledger 0, lint 0; it goes on `5e709c6d2` too |
 
 **Certify sign-in.** The first cut (`da0a73f7a9cc`) is void: one platform test started a browser run by importing its driver, so it could never pass in CI. The second cut reads the driver as text. The certification of the sign-in screen, run by me: 6 states, desktop and phone, 0 violations.
 
@@ -595,7 +596,7 @@ Read at the integrator's request. The answer keys are audit ten's. Both need the
 - **The third join with patch W (`d06748929048`, tree `dc606cab3940`):** trees match, ledger 0, lint 0. The join's lines are the fix's own, but for two that keep #926's wording. **Browser checks pass on both sides.**
   - All 28 accessibility cases pass on the two together. #926's journeys: 24 of 24 at 1366 light and 24 of 24 at 390 dark. The first join failed 3 at 1366. Nine of my own attempts from the fix also pass.
   - Build 0. Ten built files differ from #926 alone, all of them files that group 1 or W changes or that carry them, besides the list of files.
-  - **`A11Y-W-ASSIGN-FROM-LIBRARY` (`d06748929048`): TAKE, with the owner's yes.** The lane's full suite on this tree is clean: 22,148 pass, 0 fail, 2 skipped. Its product code is the code I took before. With the line that moves the keyboard to the form taken out, and then the line that brings it back, its cases go red.
+  - **`A11Y-W-ASSIGN-FROM-LIBRARY` (`d06748929048`): no longer goes on main, since #922 changed the same screen. The lane will cut it again, and I will audit that cut. What follows is on the old one: TAKE, with the owner's yes.** The lane's full suite on this tree is clean: 22,148 pass, 0 fail, 2 skipped. Its product code is the code I took before. With the line that moves the keyboard to the form taken out, and then the line that brings it back, its cases go red.
   - **The join: TAKE as the right way to put group 1, its fix and #926 together,** once a full suite on it is clean. It is for reading, not for merging as it is.
   - Not run by me: the journeys at 1366 dark and 390 light, and a full suite on either.
 
