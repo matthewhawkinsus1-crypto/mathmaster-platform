@@ -45,17 +45,17 @@ index 000000000..182e3eb88
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx.json b/docs/plans/switch-ledger/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx.json
 new file mode 100644
-index 000000000..eeff8144f
+index 000000000..f0ab2c389
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx.json
 @@ -0,0 +1,8 @@
 +[
 +{"key":"3c7bf72899697bbe","at":"+488,3","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
 +{"key":"a5de51f1fef7f0a1","at":"+197","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
++{"key":"af0387fa6cab7fd2","at":"+1129","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
 +{"key":"d95aed743aac85ce","at":"+543","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
 +{"key":"d9b59ce55ffb8599","at":"+460,2","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
-+{"key":"dea91a77ea93e61d","at":"+633","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
-+{"key":"f59b446803743ef2","at":"+1129","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."}
++{"key":"dea91a77ea93e61d","at":"+633","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."}
 +]
 diff --git a/functions/shared/serverGrading/tools/systemsWorkspace/graphical.mjs b/functions/shared/serverGrading/tools/systemsWorkspace/graphical.mjs
 index b4250b770..cece46f50 100644
@@ -227,7 +227,7 @@ index bd6ff5878..9990e205d 100644
        { label: 'Your own test point (example)', value: pointText(example) },
        { label: `Your point: ${said('each inequality')}`, value: membership.map(yesNo).join(', ') },
 diff --git a/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx b/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx
-index 726fdd3c9..309804c97 100644
+index 726fdd3c9..c57bc3bfd 100644
 --- a/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx
 +++ b/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx
 @@ -194,7 +194,7 @@ export default function StudentBuildInequalityMode({ questionData, onAction, dra
@@ -282,7 +282,7 @@ index 726fdd3c9..309804c97 100644
            {combined && plan.reasoningSteps.includes('studentPoint') ? phaseCard('studentPoint', STEP_LABELS.studentPoint, (
              <>
 -              <p className="mm-ineq-instruction">{studentTestPoint ? `Your point: ${formatPoint(studentTestPoint[0], studentTestPoint[1])}. Click or tap the graph again to move it, or ${PLANE_KEYS}.` : `Pick your own test point: click or tap anywhere on the graph, or ${PLANE_KEYS}.`}</p>
-+              <p className="mm-ineq-instruction">{studentTestPoint ? `Your point: ${formatPoint(studentTestPoint[0], studentTestPoint[1])}. Click or tap the graph again to move it, or ${PLANE_KEYS}.` : `${studentPointMustSolve ? 'Pick a solution of your own: click or tap a point' : 'Pick your own test point: click or tap anywhere'} on the graph, or ${PLANE_KEYS}.`}</p>
++              <p className="mm-ineq-instruction">{studentTestPoint ? `Your point: ${formatPoint(studentTestPoint[0], studentTestPoint[1])}. Click or tap the graph again to move it, or ${PLANE_KEYS}.` : studentPointMustSolve ? `Pick a solution of your own: click or tap a point on the graph, or ${PLANE_KEYS}.` : `Pick your own test point: click or tap anywhere on the graph, or ${PLANE_KEYS}.`}</p>
                {studentTestPoint ? (
                  <>
                    <TestPointQuestions
@@ -544,3 +544,28 @@ index 000000000..c07b95c22
 +    assert.equal(partsOf(question, judged(task, outside)).right, !question.reasoning.ownPointIsSolution);
 +  });
 +});
+diff --git a/tests/platform/testPointSubstitution.test.mjs b/tests/platform/testPointSubstitution.test.mjs
+index f7075483e..8b277b2dc 100644
+--- a/tests/platform/testPointSubstitution.test.mjs
++++ b/tests/platform/testPointSubstitution.test.mjs
+@@ -111,7 +111,7 @@ test('each inequality asks for its value, then Yes / No — for the marked point
+ });
+ 
+ test('where outcomes are shown a missing or wrong value is named first; where withheld it is only part of "finished"', () => {
+-  const report = region(mode, 'const pointReport = (point, response, probeIndex = onBoundaryIndex(point)) => {', 'const vertexIncludedExpected', 'test point report');
++  const report = region(mode, 'const pointReport = (point, response, probeIndex = onBoundaryIndex(point), mustSolve = false) => {', 'const vertexIncludedExpected', 'test point report');
+   const withheld = report.indexOf('if (!buildGate.verdictsShown) {');
+   const valueCheck = report.indexOf('const worked = substitutions.map(');
+   assert.ok(withheld > -1 && valueCheck > withheld, 'no value is judged before the withheld return');
+diff --git a/tests/platform/toolDirectionsNameKeyboardRoute.test.mjs b/tests/platform/toolDirectionsNameKeyboardRoute.test.mjs
+index d14ac0c22..673cf5859 100644
+--- a/tests/platform/toolDirectionsNameKeyboardRoute.test.mjs
++++ b/tests/platform/toolDirectionsNameKeyboardRoute.test.mjs
+@@ -609,6 +609,7 @@ test('AX32: the lines only a later screen draws are there, and each names both r
+   // The reasoning steps: the test point of the student's own, and the corners.
+   const build = 'src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx';
+   bothRoutes(await lines(build, /^Pick your own test point: click or tap anywhere on the graph, or focus the grid and use the arrow keys and Enter\.$/));
++  bothRoutes(await lines(build, /^Pick a solution of your own: click or tap a point on the graph, or focus the grid and use the arrow keys and Enter\.$/));
+   bothRoutes(await lines(build, /Click or tap the graph again to move it, or focus the grid and use the arrow keys and Enter\.$/));
+   bothRoutes(await lines(build, /^Click or tap each point where two boundary lines meet at a corner of the solution region, or focus the grid and use the arrow keys and Enter\.$/));
+   // …and the line the enlarged view's header gives each of those two steps.

@@ -36,6 +36,13 @@ These questions say "choose a solution of your own". The grader counted the poin
 - The new field must be named in `docs/architecture/TOOL_QUESTION_FIELDS.md` if the tool-sample lane's patch lands first.
 - The blank-submit lane edits `SystemsWorkspace.jsx` and `StudentBuildInequalityMode.jsx` too, at other lines.
 
+## Two tests the first full run failed
+
+The first full run on the stack had 2 failures in 22,460 tests, both from this patch.
+
+- `toolDirectionsNameKeyboardRoute.test.mjs` checks that each direction names a keyboard route. The prompt for the student's own point was put together from pieces, so the test could not read it. Each prompt is now one whole line. The old check is unchanged, and the new prompt has a check of its own.
+- `testPointSubstitution.test.mjs` finds a function by its first line, which gained one input here. The test now looks for the new line. What it checks is the same.
+
 ## Gates
 
-Not yet gated: the full run, lint, build and first load are still to come. The switch ledger passes, and so do the tests that read the changed files.
+Not yet gated: its second full run is going. The switch ledger exits 0.
