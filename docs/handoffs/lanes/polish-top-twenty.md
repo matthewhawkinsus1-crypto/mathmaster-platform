@@ -14,6 +14,7 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 | **The recut alone on `480698680928`** | **0** |
 
 - **What was red:** in Administration, Classes & rosters, "Exactly what is sent, who can read it, and how long it is kept" read as cut off. It is a fold inside a closed fold, so nobody sees it; the check counts every fold's title. The patch had made that box the last on the page, so the unseen title was measured 189px below the end of the card (on main, 3,628px above it).
+- **Other folds inside a closed fold, on teacher screens:** counted with a scratch copy of the check (not pushed) on all 73 teacher scenes, at 1366 wide, at 200% text and at 320 wide, on the stack on `480698680928` with the recut. The check meets them in two places, and neither can be cut off as it stands: "Advanced" inside Create and Assign (three Assignments scenes: the page around it clips sideways only), and four in Rewards in a student's profile (that panel scrolls). The code has seven more places these scenes do not draw. Any of them could read as cut off if its box were moved to the end of a card that hides what runs past it.
 - **What changed:** the inner fold is drawn only while the outer one is open. No check was edited. The opened box is the same picture, byte for byte, with the old cut and the recut.
 - **Ran on the recut:** its three unit tests, the new one red with the old code; the four browser rows of 159, one of them new (`159-fold`: red on the old cut, green on main and on the recut); ledger exit 0.
 
