@@ -39,6 +39,7 @@ Newest first. Raised only, unless the row is in this lane's own files.
 
 ## Audit verdicts
 
+- **2026-12-23, 08:46 UTC, audit one on the last recut (`3ff4ee430`).** DIFFERENCE CONFIRMED for B2 `6019d02b`, B3 `2e224146`, B4 `d4268e25`, B5 `41827351` and B6 `ae999711`; B1 unchanged. All six trees match and the ledger exits 0. The 931,993 graded answers and 1,400,000 random inequality comparisons are the same as on the cut before. 1,120 tests pass. First load against group A: -24, -50, -62, -64, -67, -67. "Nothing to change." The TAKE waits only for the browser list and the owner's yes.
 - **2026-12-23, 08:15 UTC, audit one on the group B recut (`6d76eee5d`).** "All six trees match, ledger exit 0 each, and all three changes are right. Nothing to change in the patches." The TAKE waits for the list of CI browser checks. It graded the same 931,993 answers: no key's own spelling lost, no natural answer newly wrong. The compound-inequality reader: 1,400,000 random comparisons, no difference from main. B6: 23,684 comparisons, only unsolved inequalities and unnatural spellings changed. 1,523 tests pass.
   - **For the owner's note, no code change:** with B4, `9+16=25` is wrong for a teacher's key `3^2+4^2=5^2`, because every power in the key must be in the answer. Not reached, as on main: `4=4` for `16^(1/2)=4`, and `y-2=-\frac{x}{2}+3` for `y-2=-(1/2)(x-6)`.
 
