@@ -11,7 +11,13 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
-## NEWEST MAIN: `7ce89961f5ce` (#951, step credit is for progress; 19:13 UTC, 23 Dec)
+## NEWEST MAIN: `5083a3cd6aac` (#901, a teacher sees their own classes; 19:27 UTC, 23 Dec). The chain to use: `slice-patches/restack-5083a3cd/`
+
+- **4 did not apply** (one ledger record) and is cut again, `176029d02aab`; no line of ours changed. With audit three. All else applies as the same files, the letter pair too. Trees: thirteen `ea19c4e3a6cd`, alternative `3da93c06d959`, letter pair on main `427f3f89461f`.
+- **The queue is `$S/ci/chain12.sh`, log `$S/ci/chain12.progress`** (it replaced `chain11.sh`). Step 2 below goes on as it is: the six jobs on `716113f5d045`. Steps 3 and 4 had not started, so all of them run once on this main: `$S/n8a`, `$S/n8b`, `$S/light12/progress`, `out/m18`, `emu18A`, `emu18B`. **It is the last full pass** (lead, 19:45): later moves add only the jobs they truly reach, read from the driver, and the top tree's platform and emulator suites once.
+- **`browser-keyboard-sweep/phone-2` and `phone-3` on `716113f5d045` have no recorded result:** they ended, but my hand-over between scripts lost their exit codes. They are among the jobs that run on this main.
+
+## MAIN `7ce89961f5ce` (#951, step credit is for progress; 19:13 UTC, 23 Dec)
 
 - **The thirteen and the alternative records apply as the same files** (`slice-patches/restack-c31cb695/`), ledger exit 0; none touches a file #951 changed. Trees: thirteen `ffebfda2e869`, alternative `e0c4f4cbeeec`. Near tests with #951's own: 429 of 429.
 - **The letter pair: the words patch is cut again,** `997881f8c412`, for a ledger record both sides created; it shares `src/StepByStepAlgebraCore.jsx` with #951, in other lines. To audit two. Trees: on main `8ad221f1845a`, on the thirteen `248e14227899`. Tests 204 of 204. The last Simplify our rule asks for earns step credit (README there).

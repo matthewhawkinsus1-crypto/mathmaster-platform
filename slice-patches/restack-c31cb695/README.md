@@ -1,4 +1,6 @@
-# The solver chain on main `c31cb695c453` (23 December 2026): THE CHAIN TO USE
+> **Superseded by `../restack-5083a3cd/`: 4 here no longer applies on the newest main. The other files are the same there.**
+
+# The solver chain on main `c31cb695c453` (23 December 2026)
 
 Main took #948 (a reopened Warm-Up) and #941 (content fixes) at 16:32 UTC. Ten of the thirteen, the alternative records and the letter pair are the same files as in `../restack-0d0883f2/`. **Three are cut again: 3A, 3B and 5E.** Audit three CONFIRMED the three new files on this main at 17:02 UTC. No product line of ours changed in any of them.
 
