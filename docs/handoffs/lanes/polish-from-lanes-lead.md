@@ -12,6 +12,54 @@ Made-up demo school and local builds only; no real name of a district, school or
 
 All 25 lanes with a pushed page now have the heading `## Polish notes` spelled exactly, and every row below is in the one shape: 232 rows from 24 lanes (together-tester two has the heading and no row yet), plus six sent by my first audit by message, whose verdict file is not pushed. **Most lanes rewrote their earlier notes into the shape, so this gather REPLACES the first gather's copy of the same lane** rather than adding to it: where a lane appears here, read it here and not below. Rows new since the first gather are not marked apart; each section carries the lane's commit. I have struck nothing and added no judgement.
 
+## Thirteenth gather, 09:21 UTC on 2026-12-23: 11 rows new since the twelfth gather
+
+### lane-demo-sample-work @ `1cb5867be` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Students → a student → My Math Path | "0 of 4 sessions complete" for a student who has done sessions this week. The tab plans the week again instead of reading the one the student was given: 27 of the 32 students with a session this week no longer have it in the new plan. Weekly Path shows the right count | yes | teacher, visitor | `src/components/student/MyMathPathApp.jsx`, `readOnly` | demo school, with `DEMO-PATH` |
+
+### lane-polish-fixes-question-screen @ `73641add3` (2 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| STAAR view, standard colours, light browser, after a wrong answer | "Not quite. You have 2 tries left." and "Focus on" are faint, 4.05 to 1, and so is the scroll-down arrow, 3.36, where 4.5 is the least | no | student | `src/components/staar/StaarShell.css` for the arrow; the words' red is the ordinary screen's | the made-up STAAR lesson, 1366 by 768, main `2e9ff54b9` |
+| STAAR view, System Settings, Yellow on Blue | The words on the buttons are too faint: "Hide task", "Open Work View", "Vocabulary", "Undo", "Hint" and "More" at 2.04 to 1, the question's number at 1.07, where 4.5 is the least. The lead is asked whether to widen the held answer box patch to them | yes | student | `src/components/staar/StaarShell.css`, the block that recolours the question | the made-up STAAR lesson, 1366 by 768, main `2e9ff54b9`. Only this choice was measured |
+
+### lane-audit-two @ `2b563fbbb` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| STAAR view, System Settings, a color choice with light text (White on Black, Yellow on Blue, White on Red), then type in a math box | The typed answer is dark gray on black, dark blue or dark red: almost invisible | yes | student | the box keeps the ordinary text color `--mm-input-text`; the choices are set in `src/components/staar/StaarShell.css` lines 87 to 95; on main today | the made-up STAAR lesson of the browser drivers, "25" typed |
+
+### lane-secure-test-squeeze @ `d4d783c4c` (2 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| My Math Path, Corrections or Recovery: draw on the scratchpad, Save & Close, open it again | The drawing is gone | yes | student | `PathSessionPlayer.jsx`, `TestCycleCorrections.jsx` and `SectionRecoveryRunner.jsx:264` give the scratchpad nowhere to keep pages | made-up questions |
+| Ordinary assignment, reference sheet open, then Work View | The sheet covers Close, Submit and part of the answer box | yes | student | `src/components/assessment/AssignmentReferenceSheet.jsx` (patch `ASSIGNMENT-SHEET-BESIDE-WORK-VIEW`) | made-up question |
+
+### lane-ll-audit-student-polish @ `d282cab56` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| A lesson question with a reference sheet, laptop, References | On the sheet's own Close button the word "Close" runs out over the button's right edge | yes | student, visitor | `src/components/assessment/AssignmentReferenceSheet.jsx`, the header's button | the made-up school at 1366 by 768, main `2e9ff54b9`, with a sheet put on a question for the audit |
+
+### lane-ll-audit-demo-school @ `0cba1125b` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| **Fixed by `DEMO-KEEP-ON-RELOAD`.** The tab opened by Start fresh, reloaded | The whole day begins again, and everything done so far is gone, because its address keeps `reset=1` | yes | visitor | `teacherQuery({ fresh: true })`, `scripts/lib/demoSchoolPreviewPage.mjs` | whole school |
+
+### lane-ll-audit-worksheets @ `45bdad2a4` (3 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Answer Key, Your turn (Modeling and Solving Linear Inequalities, classwork 17), "Given" box, with patch 9 | "5x + 2 >= 3x − 10": typed signs, where the question above it has ≥ | yes | student, teacher | `src/platform/resources/assignmentWorksheetPdfModel.js`, `structuredGivenLinesFromResolvedQuestion` | built-in lesson |
+| Printed worksheet, Rewriting Square Roots (honors), classwork 2, part (d) | Of four choices, two are typeset with real root signs and two are plain text, "√(ab) = √a · √b" | no | student, teacher | `src/platform/resources/assignmentWorksheetParts.js`, `choiceText` | built-in lesson |
+| Answer Key, Solving Systems by Substitution (honors), classwork 18 | "Write the equation in x you get.: 2x + 1 = −x + 7": a full stop and then a colon | no | teacher | `src/platform/resources/answerLineWords.js` | built-in lesson |
+
 ## Twelfth gather, 08:22 UTC on 2026-12-23: 39 rows new since the eleventh gather
 
 ### lane-review-accessibility @ `e17483141` (2 new)
