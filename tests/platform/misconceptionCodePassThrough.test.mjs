@@ -26,9 +26,10 @@ const STUDENT_ID = 'S930001'; // synthetic
 const CAPTURED_AT = Date.parse('2026-09-22T15:10:00Z');
 const INGESTED_AT = CAPTURED_AT + 20_000;
 
-// A registry-tool question the server cannot re-mark: ingestion accepts the
-// browser's record, sanitized — the path a forged code used to ride.
-const toolQuestion = { questionId: 'q-graph-1', id: 'q-graph-1', type: 'graphing2', activityRole: 'classwork', prompt: 'Graph the line (synthetic).', standards: { primary: ['A.3C'] } };
+// A question generated on the device, which the server cannot re-mark:
+// ingestion accepts the browser's record, sanitized — the path a forged code
+// used to ride.
+const toolQuestion = { questionId: 'q-graph-1', id: 'q-graph-1', type: 'graphing2', activityRole: 'classwork', generator: { kind: 'synthetic' }, prompt: 'Graph the line (synthetic).', standards: { primary: ['A.3C'] } };
 const assignment = {
   id: 'a-synthetic-graphs',
   title: 'Graphing lines (synthetic)',

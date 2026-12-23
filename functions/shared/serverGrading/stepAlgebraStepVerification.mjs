@@ -452,18 +452,54 @@ const safe = (expression, budget) => typeof expression === 'string' && isSafeStu
  * simplification that brings the equation back inside the budget.
  *
  * So a state that is plain algebra but beyond the budget is not judged here:
- * the step is DECLINED ({ eligible: false }) and keeps the sanitized path a
- * step without step work takes (submissionIngestion.mjs). That path is
- * exactly as open to a forger as leaving stepWork out altogether, so
- * declining grants nothing new — and the two must be retired together. Text
- * that is not plain algebra, at any size, still earns nothing (unverified).
+ * the step is DECLINED ({ eligible: false }). Ingestion records the state it
+ * reached, from the step's own work, with no credit (`unchecked`). Text that
+ * is not plain algebra, at any size, is not recorded as a state (unverified).
+ *
+ * AN UNCHECKED STATE NEVER LEADS TO CREDIT. A step that starts from one is
+ * recorded the same way — its state, and nothing earned — until the work is
+ * back on a state the server checked or the question's own (startsFrom). The
+ * final answer is marked as always.
  */
 const UNBOUNDED_BUDGET = Object.freeze({ nodes: Infinity, depth: Infinity, chain: Infinity, reciprocalChain: Infinity, reciprocals: Infinity });
 const beyondBudget = (expression, budget) => typeof expression === 'string'
   && !isSafeStudentExpression(expression, budget)
   && isSafeStudentExpression(expression, UNBOUNDED_BUDGET);
 export const STEP_BEYOND_SERVER_BUDGET = 'step-beyond-server-budget';
-const declinedBeyondBudget = (action) => ({ eligible: false, verified: false, reason: STEP_BEYOND_SERVER_BUDGET, action });
+export const STEP_AFTER_UNCHECKED = 'step-after-unchecked';
+/** The kind of a step the server recorded without judging it: its state, and no credit. */
+export const UNCHECKED_STEP_KIND = 'unchecked-step';
+const plainAlgebra = (expression) => typeof expression === 'string' && isSafeStudentExpression(expression, UNBOUNDED_BUDGET);
+/*
+ * `unchecked` is what recordQuestionStep takes for a declined step: the state
+ * it reached, so the steps after it can still be judged, and nothing earned.
+ * Absent when the step does not start from a state the record holds.
+ */
+const declinedStep = (action, reason, state = null) => ({
+  eligible: false,
+  verified: false,
+  reason,
+  action,
+  ...(state?.beforeKey && state.afterKey ? {
+    unchecked: {
+      stepGrade: {
+        kind: UNCHECKED_STEP_KIND,
+        label: reason === STEP_AFTER_UNCHECKED ? 'Step after one the server could not check' : 'Step too long for the server to check',
+        productive: false,
+        accepted: true,
+        earned: 0,
+        possible: 0,
+        equationBefore: state.beforeKey,
+        equationAfter: state.afterKey,
+        expectedTotalPoints: 0,
+      },
+      countsAttempt: stepActionCountsAttempt(action),
+      // Marked on the state itself: the stored steps are capped, so the
+      // step that reached it can drop off the record before the state does.
+      statePatch: { ...state.statePatch, algebraState: { ...state.statePatch.algebraState, unchecked: true } },
+    },
+  } : {}),
+});
 
 /** An equation from the work, on the authoritative variable and objective. */
 const readEquation = (work, pristine, budget) => (
@@ -506,9 +542,7 @@ const relationKey = (state) => latexKey(() => relationStateToLatex(state));
  * of a comparison may hold its own). Products compose cheaply — two 10-factor
  * products compared cost ~0.2 s — and are measured as they are, never as a
  * sum. A step whose composition does not fit is DECLINED exactly like a state
- * beyond the budget (see beyondBudget): an honest student keeps the sanitized
- * path a step without work takes, and a forger gains nothing they could not
- * have by leaving the work out.
+ * beyond the budget (see beyondBudget).
  */
 const COMPOSED_CHAIN_HEADROOM = 2;
 // A relation step compares every expression it holds (up to 8 branches of
@@ -581,10 +615,24 @@ const chainsFrom = (step) => step?.accepted !== false
   && step?.kind !== UNVERIFIED_STEP_KIND
   && step?.kind !== 'linear-intercept';
 
-const recordedStateKeys = (record) => variantSteps(record)
-  .filter(chainsFrom)
+const recordedStateKeys = (record, unchecked) => variantSteps(record)
+  .filter((step) => chainsFrom(step) && (step.kind === UNCHECKED_STEP_KIND) === unchecked)
   .map((step) => compactStepStateKey(step.equationAfter))
   .filter(Boolean);
+
+const CHECKED = 'checked';
+const UNCHECKED = 'unchecked';
+/*
+ * What the state a step starts from is worth: CHECKED (`isChecked`, or one a
+ * verified step reached), UNCHECKED (reached only by unchecked steps), or null
+ * when the record does not hold it. `latestKey` is the record's latest state.
+ */
+const startsFrom = ({ key, record, isChecked, latestKey }) => {
+  if (!key) return null;
+  const latestUnchecked = record.algebraState?.unchecked === true;
+  if (recordedStateKeys(record, false).includes(key) || (!latestUnchecked && latestKey === key) || isChecked(key)) return CHECKED;
+  return recordedStateKeys(record, true).includes(key) || (latestUnchecked && latestKey === key) ? UNCHECKED : null;
+};
 
 const outcome = (fields) => ({ eligible: true, verified: true, reason: null, ...fields });
 
@@ -685,30 +733,40 @@ const verifyEquationStep = ({ work, pristine, question, record, stepNumberBase }
   const budget = stepBudget(pristine.left, pristine.right);
   const expressions = [work.before?.left, work.before?.right, work.after?.left, work.after?.right];
   if (isObject(work.operation)) expressions.push(operandExpression(work.operation.operand));
-  if (expressions.some((expression) => beyondBudget(expression, budget))) return declinedBeyondBudget(action);
-  const before = readEquation(work.before, pristine, budget);
-  if (!before) return unverified(action, 'step-state-unreadable');
-
+  const supportLevel = resolveSupportLevel({ workspaceDifficulty: work.supportLevel });
   // Continuity: the question's own equation, the record's latest equation, a
   // state an accepted step reached — or the first step the prefill-first-step
   // support applies to either of the first two (the workspace opens on one of
   // them). A prefilled start forgoes that step's credit, so accepting it
   // never earns more than starting from the question.
-  const beforeKey = equationKey(before);
-  const starts = [pristine];
   const latest = readEquation(record.algebraState?.equation, pristine, budget);
-  if (latest) starts.push(latest);
-  const continuous = Boolean(beforeKey) && (
-    recordedStateKeys(record).includes(beforeKey)
-    || starts.some((state) => equationKey(state) === beforeKey)
-    || starts.some((state) => {
-      const prefilled = prefilledFirstStep(state);
-      return Boolean(prefilled) && equationKey(prefilled.equation) === beforeKey;
-    })
-  );
-  if (!continuous) return unverified(action, 'step-not-continuous');
+  const starts = latest && record.algebraState.unchecked !== true ? [pristine, latest] : [pristine];
+  const isChecked = (key) => starts.some((state) => equationKey(state) === key) || starts.some((state) => {
+    const prefilled = prefilledFirstStep(state);
+    return Boolean(prefilled) && equationKey(prefilled.equation) === key;
+  });
+  const startOf = (key) => startsFrom({ key, record, isChecked, latestKey: latest ? equationKey(latest) : '' });
+  const decline = (reason = STEP_BEYOND_SERVER_BUDGET) => {
+    const plain = (state) => (isObject(state) && plainAlgebra(state.left) && plainAlgebra(state.right)
+      ? { ...pristine, left: state.left, right: state.right }
+      : null);
+    const start = plain(work.before);
+    const end = plain(work.after);
+    const startKey = start ? equationKey(start) : '';
+    if (!end || !startOf(startKey)) return declinedStep(action, reason);
+    return declinedStep(action, reason, {
+      beforeKey: startKey,
+      afterKey: equationKey(end),
+      statePatch: equationStatePatch({ equation: end, supportLevel, stepNumber: stepNumberBase + 1 }),
+    });
+  };
+  if (expressions.some((expression) => beyondBudget(expression, budget))) return decline();
+  const before = readEquation(work.before, pristine, budget);
+  if (!before) return unverified(action, 'step-state-unreadable');
+  const start = startOf(equationKey(before));
+  if (!start) return unverified(action, 'step-not-continuous');
+  if (start === UNCHECKED) return decline(STEP_AFTER_UNCHECKED);
 
-  const supportLevel = resolveSupportLevel({ workspaceDifficulty: work.supportLevel });
   const variable = pristine.variable;
 
   if (action === STEP_ACTIONS.BALANCED_MOVE || action === STEP_ACTIONS.INEFFICIENT_MOVE || action === STEP_ACTIONS.REJECTED_MOVE) {
@@ -717,7 +775,7 @@ const verifyEquationStep = ({ work, pristine, question, record, stepNumberBase }
     if (!isObject(work.operation) || !safeOperand(work.operation.operand, budget)) return unverified(action, 'step-operation-invalid');
     const operand = parseOperationOperand(work.operation.operand, before).expression;
     if (!moveCompositionFits(before, work.operation.operation, operand, budget)) {
-      return declinedBeyondBudget(action);
+      return decline();
     }
     let move = recomputeMove(before, work.operation);
     if (!move || !move.preservesSolution) return unverified(action, 'step-operation-invalid');
@@ -740,7 +798,7 @@ const verifyEquationStep = ({ work, pristine, question, record, stepNumberBase }
           if (produced === true) move = legacyMove;
         }
       }
-      if (produced === BEYOND) return declinedBeyondBudget(action);
+      if (produced === BEYOND) return decline();
       if (!produced) return unverified(action, 'step-not-from-operation');
     }
     return outcome({
@@ -764,7 +822,7 @@ const verifyEquationStep = ({ work, pristine, question, record, stepNumberBase }
     if (ONE_SIDE_REWRITES.has(kind) && changed.length !== 1) return unverified(action, 'step-not-one-side');
     for (const side of changed) {
       const equivalent = sidesEquivalent(after[side], before[side], variable, budget);
-      if (equivalent === BEYOND) return declinedBeyondBudget(action);
+      if (equivalent === BEYOND) return decline();
       if (!equivalent) return unverified(action, 'step-not-equivalent');
     }
     return outcome({
@@ -828,9 +886,24 @@ const verifyRelationStep = ({ work, question, record }) => {
   const pristineExpressions = (pristine.branches || []).flatMap((branch) => branch.expressions || []);
   const stateBudget = studentExpressionBudget(...pristineExpressions);
   const stateExpressions = [work.before, work.after].flatMap((state) => (state?.branches || []).flatMap((branch) => branch.expressions || []));
+  // Continuity: the question's relation (Reset returns to it), the record's
+  // latest relation, or a relation an accepted step reached (Undo).
+  const latest = isObject(record.algebraState?.relationState)
+    ? relationStateFromWork(pristine, relationWork(record.algebraState.relationState))
+    : null;
+  const startOf = (key) => startsFrom({
+    key, record, isChecked: (candidate) => candidate === relationKey(pristine), latestKey: latest ? relationKey(latest) : '',
+  });
+  const decline = (reason = STEP_BEYOND_SERVER_BUDGET) => {
+    const start = relationStateFromWork(pristine, work.before, UNBOUNDED_BUDGET);
+    const end = relationStateFromWork(pristine, work.after, UNBOUNDED_BUDGET);
+    const startKey = start ? relationKey(start) : '';
+    if (!end || !startOf(startKey)) return declinedStep(action, reason);
+    return declinedStep(action, reason, { beforeKey: startKey, afterKey: relationKey(end), statePatch: relationStatePatch(end) });
+  };
   if (stateExpressions.some((expression) => beyondBudget(expression, stateBudget))
     || (work.transition?.kind === 'balancedOperation' && beyondBudget(operandExpression(work.transition.operandExpression), stepBudget(...pristineExpressions)))) {
-    return declinedBeyondBudget(action);
+    return decline();
   }
   // Read exactly as the final-answer grader reads a relation: the question's
   // variable and original, plain algebra inside the question's budget.
@@ -838,16 +911,9 @@ const verifyRelationStep = ({ work, question, record }) => {
   const after = relationStateFromWork(pristine, work.after);
   if (!before || !after) return unverified(action, 'step-state-unreadable');
 
-  // Continuity: the question's relation (Reset returns to it), the record's
-  // latest relation, or a relation an accepted step reached (Undo).
-  const anchors = new Set(recordedStateKeys(record));
-  anchors.add(relationKey(pristine));
-  const latest = isObject(record.algebraState?.relationState)
-    ? relationStateFromWork(pristine, relationWork(record.algebraState.relationState))
-    : null;
-  if (latest) anchors.add(relationKey(latest));
-  anchors.delete('');
-  if (!anchors.has(relationKey(before))) return unverified(action, 'step-not-continuous');
+  const start = startOf(relationKey(before));
+  if (!start) return unverified(action, 'step-not-continuous');
+  if (start === UNCHECKED) return decline(STEP_AFTER_UNCHECKED);
 
   const transition = isObject(work.transition) ? work.transition : { kind: 'equivalentRewrite' };
   const composedBudget = stepBudget(...pristineExpressions);
@@ -857,7 +923,7 @@ const verifyRelationStep = ({ work, question, record }) => {
   // The gate below compares every expression of `after` with what the step
   // makes of its counterpart in `before` — never more than the engine may be
   // handed (see the composed budget above).
-  if (!relationCompositionFits(before, after, transition, composedBudget)) return declinedBeyondBudget(action);
+  if (!relationCompositionFits(before, after, transition, composedBudget)) return decline();
   // A tool's step only where the item offers the tool: the workspace shows no
   // other (relationToolsOffered).
   const tool = Object.hasOwn(RELATION_TOOL_TRANSITIONS, transition.kind) ? RELATION_TOOL_TRANSITIONS[transition.kind] : null;
@@ -918,8 +984,9 @@ const verifyInterceptCheck = ({ work, question, record }) => {
  * Returns { eligible: false, reason } when the question is not a Step Algebra
  * surface the server holds as delivered, or the step's states — or what its
  * checks would compose of them — are beyond the server's complexity budget
- * (STEP_BEYOND_SERVER_BUDGET) — the caller keeps
- * its sanitized path — else { eligible: true, verified, reason, action,
+ * (STEP_BEYOND_SERVER_BUDGET), or the step starts from a state only an
+ * unchecked step reached (STEP_AFTER_UNCHECKED; `unchecked` then holds the
+ * state to record, with no credit) — else { eligible: true, verified, reason, action,
  * stepGrade, countsAttempt, statePatch }: the arguments recordQuestionStep
  * takes.
  */
