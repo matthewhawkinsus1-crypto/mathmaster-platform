@@ -67,3 +67,15 @@ sha256 `ed1fbbc83602611aaeb3c0b6b4cc16866f011d3a827c608a5f2694f7040a65a5`, on #9
 `npm run audit:theme-colors` stopped #947: patch 2 wrote the grey `#5f6368` a third time. This lane had not run that audit. The theme token is wrong here: the PDF's page is a white sheet in either theme, and on the dark theme `--mm-text-muted` is `#b4bdca`, a pale grey. The three places share one value now. The baseline is as it was, and a two-page PDF is the same, byte for byte, before and after.
 
 Checked: every step of the job "Tool tests, audits, builds and lint" passes here except its `npm ci`, which was not run; the PDF's browser test; 362 related platform tests. The full platform suite was not run again.
+
+## #947 joined with main `dc8f618d2` (after #936 and #946)
+
+#947's head `399c3b7a7` stops in three files, all of them switch-ledger records; no code stops. Take main's copy of each, then put `join-947-on-main-dc8f618d2/947-conflicts.diff` on top (sha256 `4350691049f1d6c335f2a1e475f04d4e821fc454d6e1af5a1754ec89f3466546`). It adds one record to each:
+
+- `docs/plans/switch-ledger/src/components/liveChallenge/GraphFeatureRushRound.jsx.json`
+- `docs/plans/switch-ledger/src/components/liveChallenge/LineGraphRound.jsx.json`
+- `docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json`
+
+Expected tree: `3a5077b99267e6acbe47de5582feb46243c32750`. #947 still carried older records in these files (the sound on a student's own device, the final standings). Main has retired them, so they are not put back.
+
+Git joined the three rounds' code by itself: against main, #947 changes one line in each, the pulse that now ends. Ledger 0 against main; every step of "Tool tests, audits, builds and lint" passes except `npm ci`, which was not run.
