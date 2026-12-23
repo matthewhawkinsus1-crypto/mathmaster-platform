@@ -36,7 +36,7 @@ Full hash `5083a3cd6aac95c48951c8bc15d2cf4bf755cd4c`. It keeps a colleague's cla
 | The test files these patches add or edit, and the platform tests that moved | 78 run, 78 pass, exit 0 |
 | First load by content, names held still, against `main` `5083a3cd6aac` | 0 at sign-in; +3 bytes at each Home (696,176 to 696,179; 807,182 to 807,185), from the CCMR patch as before |
 | Full platform suite, alone, four shards | 22,533 run, 22,531 pass, 0 fail, 2 skipped; exit 0 for each shard |
-| Browser jobs, in CI's fonts | At 21:35 UTC 14 of 81 finished, 14 pass. This machine's two-hour limit then stopped the list; it was started again and keeps what passed. The two jobs it cut (`teacher`, `teacher-case-review`) run again from the start |
+| Browser jobs, in CI's fonts | At 23:35 UTC 39 of 81 finished: 38 pass; `teams-family-emails` exit 1, which is the known result on this machine (`teamsEmailPage.mjs` and `teamsReportCardPage.mjs` exit 9 with every check `ok`; `teamsFailureNotices.mjs` exit 0). The two-hour limit has stopped the list twice; started again each time, keeping what finished |
 | Emulator suites | Not started; they follow the browser jobs |
 
 Four browser jobs stay on `716113f5d045`, and passed there: graph feature rush, graph the line, systems rush screens, `response-formats`.
