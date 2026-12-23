@@ -17,7 +17,7 @@
 | `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` | the same fault by another road | **HELD: a draft.** Upgrading an assigned copy with "Retire flawed question only", when that takes out its last exit ticket, turns the timing off and says so. | behaviour, a server function, and **words: waits for the integrator, then the owner's yes** |
 | `PASTED-QUESTION-KEEPS-ITS-SECTION` | F6 of the together tester, by the lead | A question repaired by pasting an AI's reply stays in its section. A reply that names another section is refused, and why a reply was not taken shows under the Paste button. | behaviour, and **words: waits for the owner's yes** |
 | `REPAIR-IMPORT-KEEPS-SECTION` | the lead's yes, 03:45 UTC | The Repair Center's import refuses a reply that names another role or section, in the same words, with the question's number. | behaviour, **waits for the owner's yes** |
-| `LIBRARY-FILTERS-SAID` | F55, P55 of the accessibility review | Nothing to see. A screen reader hears which filter is on and how many lessons are left; the dead "·" button is a mark. **Not delivered before the full suite ends.** | what a screen reader hears |
+| `LIBRARY-FILTERS-SAID` | F55, P55 of the accessibility review | Nothing to see. A screen reader hears which filter is on and how many lessons are left; the dead "·" button is a mark. | what a screen reader hears |
 | `HELD-LIBRARY-OPENS-ITS-LESSON` | P49, F56 of the accessibility review | **HELD: a draft.** Pressing a lesson in the Library opens that lesson in Assignments, not the top of the list. | behaviour, and new words: **waits for the owner's yes.** It no longer touches `TeacherWorkspace.jsx` |
 
 | Patch | Base | sha256 | Tree it gives |
@@ -187,7 +187,7 @@ Reproduced in the demo school on this main, on the shared sealed rig (`claude/la
 | Full platform run, alone, on the final tree of all eight (`16371313990a`), 23 December 00:30 to 01:16 UTC | 22,127 run: **22,125 pass, 0 fail, 2 skipped** (exit 0), the same two skipped |
 | Full platform run, alone, on main `06dfdc163` with all nine (tree `5d2c95cc27d6`), 23 December 02:38 to 03:24 UTC | 22,180 run: **22,178 pass, 0 fail, 2 skipped** (exit 0), the same two skipped |
 | Full platform run on main `e9327740c` with all fifteen (tree `1351c8e6a90b`), 23 December 05:13 to 05:52 UTC | 22,217 run: 22,213 pass, **2 fail**, 2 skipped. Both reds were the first cuts of the two Library patches; none in the repair pair |
-| The same with the two Library patches mended and audit one's change (tree `5a4e7a0c617d`) | **Going. The repair pair's new cuts and the two Library patches are not delivered until it ends** |
+| **The final cuts:** full platform run, alone, on main `e9327740c` with all fifteen (tree `5a4e7a0c617d`), 23 December 06:08 to 06:48 UTC | 22,220 run: **22,218 pass, 0 fail, 2 skipped** (exit 0), main's own two |
 | Full platform run, alone, on main `44403d0d1` with all thirteen (tree `571396a5fe9c`), 23 December 03:54 to 04:38 UTC | 22,207 run: **22,205 pass, 0 fail, 2 skipped** (exit 0), the same two skipped. One test line was added to `EXIT-TICKET-BACK-UNTIMED` after it began; that file was run alone since, 13 of 13 |
 | Browser, all eight together, every request to another machine blocked and logged | `journeys.mjs`, all 13 journeys at 1366 x 768: pass. The pictures' screens opened again too. No request left for another machine but the rig's own proof calls, all refused |
 | `REVIEW-ASKS-FIRST`, `OLDER-LESSON-WORDS` | Not in the run on the six. The tests that name the files they change passed (646 and 674) before the last re-cut, and the tests changed by it pass after. First load measured again on these cuts |
@@ -211,7 +211,7 @@ Reproduced in the demo school on this main, on the shared sealed rig (`claude/la
 
 Measured with `compare.mjs`, both builds with the same commit and time, file names held still. For seven of the eight: sign-in, student Home and teacher Home **0 bytes, no file changed**. `OLDER-LESSON-WORDS`: student Home and teacher Home **40 bytes smaller** as written (4 compressed, names held still), sign-in 0; the one file is `storedAssignmentV5`.
 
-`EXIT-TICKET-BACK-UNTIMED`, `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` and `PASTED-QUESTION-KEEPS-ITS-SECTION`, each measured against main `06dfdc163`: **0 bytes, no file changed**, on all three pages. Measured again on `44403d0d1`, with `REVIEW-ASKS-FIRST`, `REVIEW-TITLE-ONCE` and `REPAIR-IMPORT-KEEPS-SECTION`: the same for all six.
+`EXIT-TICKET-BACK-UNTIMED`, `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` and `PASTED-QUESTION-KEEPS-ITS-SECTION`, each measured against main `06dfdc163`: **0 bytes, no file changed**, on all three pages. Measured again on `44403d0d1`, with `REVIEW-ASKS-FIRST`, `REVIEW-TITLE-ONCE` and `REPAIR-IMPORT-KEEPS-SECTION`: the same for all six. The final cuts of the repair pair on `44403d0d1`, and the two Library patches on `e9327740c`: the same.
 
 ## The pictures, before and after
 

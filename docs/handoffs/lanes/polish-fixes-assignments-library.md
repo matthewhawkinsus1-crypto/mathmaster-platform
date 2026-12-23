@@ -2,6 +2,20 @@
 
 Newest first.
 
+## 2026-12-23, 06:50 UTC: the full run is green; where everything stands
+
+All fifteen patches on main `e9327740c`, alone: 22,220 run, **22,218 pass, 0 fail, 2 skipped** (main's own). First load 0 bytes for the repair pair and both Library patches.
+
+| Patch | Waits for |
+| --- | --- |
+| PASTED-QUESTION-KEEPS-ITS-SECTION `cc5b33397b99`, REPAIR-IMPORT-KEEPS-SECTION `d1f79850bc56` | The owner's yes on the words. Both audits are done |
+| LIBRARY-FILTERS-SAID `627bef8f9b88` | Audit three: sent now |
+| HELD-LIBRARY-OPENS-ITS-LESSON `d13bec4af438` | The owner's yes, then an audit |
+| EXIT-TICKET-TIMING-ENDS, EXIT-TICKET-BACK-UNTIMED | The owner's yes on the words |
+| HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE | The integrator, by file; then the owner's yes |
+| The eight from 22 December | The owner's yes; REVIEW-TITLE-ONCE no longer needs #901 first |
+| The exit ticket closed with timing off (a note) | The integrator |
+
 ## 2026-12-23, 06:29 UTC: audit one's TAKE on PASTED-QUESTION-KEEPS-ITS-SECTION
 
 In full: "PASTED-QUESTION-KEEPS-ITS-SECTION cc5b3339…, tree 68c65220cbd7: TAKE, on the owner's yes. The difference is the guard and its test, nothing else; 8 of 8 pass, and taking the guard out turns the new test red. The verdict is with the lanes lead."
