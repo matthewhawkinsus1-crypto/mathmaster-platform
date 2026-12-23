@@ -79,7 +79,7 @@ The start page's steps, each tried by a script as they are written there:
 
 Start as **Devon Hale**, who has work in every state. Oakley Garza has extra time as a support, so Oakley's due dates are later and some of the work that is closed for Devon is still open for Oakley.
 
-1. **The new Home.** What to do next (the Warm-Up, while it is open), the week's work in one table, the grade, and My Math Path. It now opens straight to the page, with less waiting after sign-in.
+1. **The new Home.** What to do next (the Warm-Up, while it is open), the week's work in one table, the grade, and My Math Path. This copy is meant to open it sooner after sign-in.
 2. **The new Assignments list** (left side, or the bottom bar on a phone). Four tabs:
    - **To do**: "Solving for a Variable" is late but still open. "Two-Step Equations on the Balance" and "Everything in One Lesson" are waiting.
    - **Upcoming**: "Solving Inequalities" opens in two days.
