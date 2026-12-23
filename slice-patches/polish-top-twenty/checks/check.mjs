@@ -144,6 +144,25 @@ const CHECKS = {
     const align = await alert.evaluate((e) => getComputedStyle(e).textAlign);
     return [first < classes && classes < 768 && ['left', 'start'].includes(align), `the alert is ${first}px down (text ${align}); "Create a class" ${classes}px`];
   },
+  '159-fold': async (page) => {
+    // Closed, nothing of the inner fold is measured below the card's end; opened, everything in it is there to read.
+    await app(page, '&rootAdmin=1');
+    await page.getByRole('button', { name: 'Administration', exact: true }).first().click();
+    const outer = page.getByText('Change what devices send', { exact: true });
+    await outer.waitFor();
+    await page.getByText(/^(Create a class|Edit class)$/).first().waitFor();
+    await page.waitForTimeout(800);
+    const inner = page.locator('summary').filter({ hasText: 'Exactly what is sent' });
+    const past = await inner.evaluateAll((all) => all.map((e) => { let n = e.parentElement; while (n && !/hidden|clip/.test(getComputedStyle(n).overflowY)) n = n.parentElement; return n ? Math.round(e.getBoundingClientRect().bottom - n.getBoundingClientRect().bottom) : 0; }));
+    await outer.click();
+    await inner.click();
+    const list = page.getByText('Stored as one document of counts per day', { exact: false });
+    const read = await list.isVisible();
+    if (SHOTS) await page.locator('section[aria-labelledby="platform-health-reporting"]').screenshot({ path: path.join(SHOTS, 'fold-open.png') });
+    await outer.click();
+    const shut = !(await list.isVisible().catch(() => false));
+    return [past.every((px) => px <= 2) && read && shut, `closed: the inner title is ${past.length ? `${past[0]}px past the card's end` : 'not drawn'}; opened: its list can be read ${read}; closed again: gone ${shut}`];
+  },
   '159-unread': async (page) => {
     // The read of the crash counts is made to fail, on this machine only: the page must say so in view, once, and must
     // not say that nothing failed.

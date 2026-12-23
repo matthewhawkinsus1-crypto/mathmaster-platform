@@ -2,6 +2,53 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-23: `classes-before-repairs` RECUT: CI's own check was red with it. And main is now `474dd9eef5ed`
+
+**Take `55db9244`; `83274c2c` is withdrawn.** `slice-patches/polish-top-twenty/second-set/classes-before-repairs.patch`, on main `480698680928`. **Waits for the owner's yes.** sha256 `55db92441fe7bcf7bce106abf88bcc8fed6b693942d420e35fe7f0bdc5d9460a`, tree after `9cb28c578d518fcafb98ae4cc70f099ae1edd384`. Server functions touched: none.
+
+| `browser-teacher-large-text/3` (`studentShellLargeText.mjs --check=text,targetsize --teacher --shard=3/3`) | Exit |
+| --- | --- |
+| Main alone, `c9734b4b6bbe` | success, cited from CI run 51305968648 |
+| The stack on `c9734b4b6bbe`, old cut in it | 1 |
+| The old cut alone on `480698680928` | 1, the same five lines |
+| **The recut alone on `480698680928`** | **0** |
+
+- **What was red:** in Administration, Classes & rosters, "Exactly what is sent, who can read it, and how long it is kept" read as cut off. It is a fold inside a closed fold, so nobody sees it; the check counts every fold's title. The patch had made that box the last on the page, so the unseen title was measured 189px below the end of the card (on main, 3,628px above it).
+- **What changed:** the inner fold is drawn only while the outer one is open. No check was edited. The opened box is the same picture, byte for byte, with the old cut and the recut.
+- **Ran on the recut:** its three unit tests, the new one red with the old code; the four browser rows of 159, one of them new (`159-fold`: red on the old cut, green on main and on the recut); ledger exit 0.
+
+**On main `474dd9eef5ed`** every other patch file and its sha256 is unchanged. No patch here touches `src/App.jsx`, `src/app/lazyScreens.js` or `vite.config.js`. Each alone: ledger exit 0, its own changed platform tests exit 0.
+
+| Patch, alone on `474dd9eef5ed` | Tree |
+| --- | --- |
+| `projector-whole-letters` | `3821f875c898d6983f63c700827166f20e73efc1` |
+| `tied-medal` | `560bca268d7421cc9e7620247c0a7f860b72b199` |
+| `integrity-box-aligned` | `4fb8987706c966b9ca3101d30ab42c6c49945d6f` |
+| `section-shares-add-up` | `5aeefabf4cfdcee862f9b80d8bb3dd72b5a53268` |
+| `no-skip-link-on-paper` | `bc48492246e83a3874f4f1b9bbe8d35460b3ad24` |
+| `second-set/classes-before-repairs` (recut) | `f3c0f35bb94930c0a732649883c6ec80b92fe7df` |
+| `second-set/demo-plain-words` | `244ae222af44cd1290a5f65a90c4cc7e2f135f44` |
+| `second-set/graded-means-finished` | `45630ded9eadf8bd75544355cfd11841f70f15f9` |
+| `second-set/path-coverage-words` | `527c58706d9f55248ff5922d01af00f0c0f56f05` |
+| `second-set/this-week-for-a-teacher` | `925ad737d9380afeaae2942ec4a78ecdf804c834` |
+| `administration/ai-check-plain-words` | `ec50bf42a0a97b1f0a72a73aaa17eae3c26cd02d` |
+| `administration/course-table-says-what-it-does` | `89bc586c63991d202282298031c1076ec9e59ffa` |
+| `administration/reset-pin-looks-off` | `9f5c6f8d52be3d5396f09c53a0917c2f32885112` |
+| `sign-in/google-sign-in-blocked` | `e62bfa4b6a0b8fdd87092489db1a8b63613fb2a9` |
+
+| Ran on the stack, tree `82854c69f69d4dffe8626df311d19b57260cc258` (P18's `MathToolsLab.jsx` and all fifteen) | Result |
+| --- | --- |
+| The platform tests that name a file these patches touch, those they add or edit, and `switchLedger.test.mjs`: 160 files | exit 0: 1,714 of 1,714 |
+| `tests/tools/*.test.mjs` | exit 0: 2,031 of 2,031 |
+| CI's plain checks (the sixteen listed in the section below), `build`, `build:firebase`, `lint`, first-load budget | exit 0 each |
+| Switch ledger, above the P18 commit | exit 0 |
+| First load, by content, main to stack | 47 compressed bytes more on each of the three pages, all of it `google-sign-in-blocked` |
+
+- **Not run on this base:** the full platform suite (it ran on `c9734b4b6bbe`, with the old cut in the stack), the emulator suites and the emulator-backed browser jobs. These patches touch only `src/`, tests and pages.
+- **The browser jobs on `c9734b4b6bbe`** go on, on the stack with the old cut: at 13:35 UTC 17 passed and 1 was red (the one above). **After the recut only `browser-teacher-large-text/3` has been run again**, not the others that open this page.
+- **`no-skip-link-on-paper` (`4c8cc717`), all six large-text jobs:** student 1, 2, 3 and teacher 1, 2 exit 0 on the stack. Teacher 3 was red only by the five lines above.
+- **Main's green run to cite is now 51305968648 on `c9734b4b6bbe`:** 101 jobs passed, 3 skipped (nightly).
+
 ## 2026-12-23: main is now `5e709c6d28ac`: nothing recut, and the full suite's results
 
 **The patch files and their sha256 are unchanged on `5e709c6d28ac`.** It differs from `c9734b4b6bbe` in four files, and no patch here touches any of them. **CI's browser jobs are still running**, so nothing here is called ready.

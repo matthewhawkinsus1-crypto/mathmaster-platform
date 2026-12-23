@@ -1,9 +1,9 @@
 diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-classes-before-repairs.md b/docs/plans/switch-ledger/notes/polish-top-twenty-classes-before-repairs.md
 new file mode 100644
-index 000000000..15d8db362
+index 000000000..3f8c5ad78
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/polish-top-twenty-classes-before-repairs.md
-@@ -0,0 +1,14 @@
+@@ -0,0 +1,16 @@
 +# Administration opens on classes (lane: polish top twenty)
 +
 +Box **a**, a visible change with no switch. **Waits for the owner's yes.** From row 159.
@@ -18,6 +18,8 @@ index 000000000..15d8db362
 +| If the crash counts cannot be read: the reason alone, in the Crash reporting box, and "No failures have been reported." beside it | "Crash counts could not be read:" and the reason, above the classes, once; "No failures have been reported." is not said |
 +
 +**What does not change:** Every box, button and other word, and who can open the page. **The owner's other choice (form B), not built:** move the repairs to a page of their own.
++
++**One thing in the code that nobody sees:** in Crash reporting, the fold "Exactly what is sent…" sits inside the fold "Change what devices send". It is now drawn only while the outer one is open. Closed, it still took a place below the end of the page, because this box is now last, and CI's large-text check counted that as cut-off words.
 diff --git a/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json
 new file mode 100644
 index 000000000..38865fc0d
@@ -39,15 +41,19 @@ index 000000000..636953a72
 +]
 diff --git a/docs/plans/switch-ledger/src/components/admin/PlatformHealth.jsx.json b/docs/plans/switch-ledger/src/components/admin/PlatformHealth.jsx.json
 new file mode 100644
-index 000000000..1dde2e79e
+index 000000000..8597491b8
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/admin/PlatformHealth.jsx.json
-@@ -0,0 +1,6 @@
+@@ -0,0 +1,10 @@
 +[
++{"key":"25fe3f9c585cafbb","at":"+66","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"},
 +{"key":"3b7fc38aa9e18dd1","at":"+151","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"},
++{"key":"4862c581930ded60","at":"+221","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"},
 +{"key":"511454f37d071dd2","at":"+131,13","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"},
 +{"key":"7d11a99f7bd7e943","at":"+233","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"},
-+{"key":"a2191261b7ccfc0b","at":"+63","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"}
++{"key":"a2191261b7ccfc0b","at":"+63","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"},
++{"key":"c2b982e78a5e554e","at":"+209,2","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"},
++{"key":"d4fa87cf46786be5","at":"+198","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"}
 +]
 diff --git a/src/app/teacher/administrationView.jsx b/src/app/teacher/administrationView.jsx
 index a238a16da..e7480c2b2 100644
@@ -404,10 +410,10 @@ index 8f1cc49d8..f540d0c9f 100644
    );
  }
 diff --git a/src/components/admin/PlatformHealth.jsx b/src/components/admin/PlatformHealth.jsx
-index f4798498f..8a465483f 100644
+index f4798498f..43437dc8b 100644
 --- a/src/components/admin/PlatformHealth.jsx
 +++ b/src/components/admin/PlatformHealth.jsx
-@@ -60,7 +60,7 @@ const where = (issue) => [
+@@ -60,9 +60,10 @@ const where = (issue) => [
    issue.assignmentId ? `assignment ${issue.assignmentId}` : '',
  ].filter(Boolean).join(' · ') || 'not in a question';
  
@@ -415,8 +421,11 @@ index f4798498f..8a465483f 100644
 +export default function PlatformHealth({ children = null }) {
    const [mode, setMode] = useState(null);
    const [choice, setChoice] = useState('off');
++  const [changing, setChanging] = useState(false);
    const [days, setDays] = useState([]);
-@@ -128,6 +128,19 @@ export default function PlatformHealth() {
+   const [busy, setBusy] = useState('loading');
+   const [error, setError] = useState('');
+@@ -128,6 +129,19 @@ export default function PlatformHealth() {
  
    return (
      <div>
@@ -436,7 +445,7 @@ index f4798498f..8a465483f 100644
        <section style={panel} aria-labelledby="platform-health-today">
          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
            <h2 id="platform-health-today" style={{ margin: 0, fontSize: 'calc(19 * var(--mm-px))' }}>Failures, last {HEALTH_DAYS_SHOWN} days</h2>
-@@ -135,18 +148,7 @@ export default function PlatformHealth() {
+@@ -135,18 +149,7 @@ export default function PlatformHealth() {
          </div>
          <p style={{ ...muted, margin: '6px 0 12px' }}>Days are UTC. Today is {today}.</p>
  
@@ -456,7 +465,35 @@ index f4798498f..8a465483f 100644
            <p style={muted}>{mode === 'off' ? 'Reporting is off, so there is nothing here.' : 'No failures have been reported.'}</p>
          ) : null}
  
-@@ -228,7 +230,7 @@ export default function PlatformHealth() {
+@@ -192,7 +195,7 @@ export default function PlatformHealth() {
+           When it is on, a device that records a failure sends a <em>count</em> of it. It never sends who the student is, their
+           class, what they typed, the question&rsquo;s text, a stack trace or the time of day.
+         </p>
+-        <details style={{ marginTop: 10 }}>
++        <details style={{ marginTop: 10 }} onToggle={(event) => { if (event.target === event.currentTarget) setChanging(event.currentTarget.open); }}>
+           <summary style={{ cursor: 'pointer', fontWeight: 800, color: 'var(--mm-text)', minHeight: 32 }}>Change what devices send</summary>
+         <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
+           <legend style={{ fontWeight: 800, marginBottom: 6 }}>What devices send</legend>
+@@ -203,7 +206,8 @@ export default function PlatformHealth() {
+             </label>
+           ))}
+         </fieldset>
+-        <details style={{ ...muted, margin: '10px 0 0' }}>
++        {/* Drawn while the box around it is open: in a closed one it still takes a place, past the end of the page. */}
++        {changing ? <details style={{ ...muted, margin: '10px 0 0' }}>
+           <summary style={{ cursor: 'pointer', fontWeight: 700, color: 'var(--mm-text)' }}>Exactly what is sent, who can read it, and how long it is kept</summary>
+           <ul style={{ margin: '8px 0 0', paddingLeft: 20 }}>
+             <li>The build (a short commit id), the kind of failure, which boundary caught it, and whether the account is a student or a teacher.</li>
+@@ -214,7 +218,7 @@ export default function PlatformHealth() {
+             <li>To limit how often one account can report, the server keeps a per-day record named by a hash of the account. Nobody can read it and it is deleted after {CRASH_REPORT_LIMITS.reporterRetentionDays} days.</li>
+             <li>Each account can send at most {CRASH_REPORT_LIMITS.callsPerReporterPerDay} reports a day. No student screen reads anything for this.</li>
+           </ul>
+-        </details>
++        </details> : null}
+         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
+           <button type="button" style={primary} onClick={save} disabled={busy !== '' || mode === null || choice === mode}>{busy === 'saving' ? 'Saving…' : 'Save'}</button>
+           {confirmPurge ? (
+@@ -228,7 +232,7 @@ export default function PlatformHealth() {
          </div>
          </details>
          {notice ? <p role="status" style={{ ...muted, margin: '10px 0 0', color: 'var(--mm-success-text)' }}>{notice}</p> : null}
@@ -467,10 +504,10 @@ index f4798498f..8a465483f 100644
      </div>
 diff --git a/tests/platform/adminClassesBeforeRepairs.test.mjs b/tests/platform/adminClassesBeforeRepairs.test.mjs
 new file mode 100644
-index 000000000..acf8ac9b9
+index 000000000..3259b0454
 --- /dev/null
 +++ b/tests/platform/adminClassesBeforeRepairs.test.mjs
-@@ -0,0 +1,36 @@
+@@ -0,0 +1,47 @@
 +// Administration opens on classes; one-off checks and repairs come below them (polish walk row 159).
 +import test, { after } from 'node:test';
 +import assert from 'node:assert/strict';
@@ -506,4 +543,15 @@ index 000000000..acf8ac9b9
 +  // Counts that could not be read are not "no failures", and are said once.
 +  assert.match(health, /!summary\.issues\.length && busy === '' && mode !== null \?/);
 +  assert.match(health, /\{error && mode !== null \? <p role="alert"/);
++});
++
++test('the fold inside "Change what devices send" is drawn only while that one is open', async () => {
++  // The section now ends the page. Closed, the inner title kept a place below the page's end, where CI's large-text check found it.
++  const { default: Health } = await load('/src/components/admin/PlatformHealth.jsx');
++  const html = renderToStaticMarkup(React.createElement(Health));
++  assert.match(html, /Change what devices send/);
++  assert.doesNotMatch(html, /Exactly what is sent/);
++  const health = readFileSync(new URL('../../src/components/admin/PlatformHealth.jsx', import.meta.url), 'utf8');
++  assert.match(health, /onToggle=\{\(event\) => \{ if \(event\.target === event\.currentTarget\) setChanging\(event\.currentTarget\.open\); \}\}/);
++  assert.match(health, /\{changing \? <details[^]*?Exactly what is sent/);
 +});
