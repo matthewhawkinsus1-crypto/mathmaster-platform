@@ -4,12 +4,16 @@ Audits `claude/lane-polish-row-167-action-center-phone` for the lanes lead. Rule
 
 ## Verdicts
 
-| Patch | Verdict |
-| --- | --- |
-| `ACTION-CENTER-PHONE-ROWS-AFTER-GROUP-4` `dd0e1cd4` | **TAKE**, on the owner's yes. **The one to use once landing file 04 is in** |
-| `ACTION-CENTER-PHONE-ROWS`, re-cut `a801cfef` | **TAKE**, on the owner's yes |
-| `ACTION-CENTER-PHONE-ROWS-ON-MAIN`, re-cut `153c5979` | **TAKE**, on the owner's yes, and only instead of the one above |
-| `BELL-SCHEDULE-PHONE` `bb009332` | **TAKE WITH CHANGES**: the keyboard ring is cut off on the left |
+| Patch, newest cut, on main `2e9ff54b9` | sha256 | Tree I built, as the lane says | Verdict |
+| --- | --- | --- | --- |
+| `ACTION-CENTER-PHONE-ROWS-AFTER-GROUP-4`, after landing file 04 | `c74ca7383ddcd43d37ab9d11e847c8fc428d9c46b27b2caabcfdf65dcb124227` | `65a3839197fbdca3545f4f67cd709eac5445e073` | **TAKE. The one to use once landing file 04 is in** |
+| `ACTION-CENTER-PHONE-ROWS`, after `TABLE`, `EMPTY-WORDS`, `STILL-CHECKING` | `4c3b6ddddfaf397659fcd8e56015b8d80955c2181cac083dc918eb1ae740e6c4` | `a51fbc94efe06869740b38c3d126c2e1b2b3bd41` | **TAKE** |
+| `ACTION-CENTER-PHONE-ROWS-ON-MAIN`, plain main | `44feab18ece9d1941fe0d582b787184700b24ac6677c31c0e57d467ecbca03ae` | `e6a72a716d6a5f3d31bacfa71590f550f5cb89a4` | **TAKE** |
+| `BELL-SCHEDULE-PHONE`, plain main | `bb0093323fd4505b6a7e720243d1c81ea1ba4aba32a5769b1f7facf77a209231` | `02f0a6cb96e71c7033f50d83c4cccf460d457b2c` | **TAKE WITH CHANGES**: the keyboard ring is cut off on the left |
+
+Each needs the owner's yes. Use only one of the first three. The whole landing set, then the first, then the bell schedule: tree `bf3ac93ed3f8999447a367dfb2974e7539df9f7e`, as the lane says.
+
+**The newest cuts differ from the ones measured below by one line of one browser check,** `actionCenterPhoneRows.mjs`, which now finds the grade button named "Open Grade Transfer" or "Open Grade Export". I compared the trees before and after for all three. Ledger exit 0 on each. On the whole landing set that check passes with either name, at 390, at 360 with text at 200%, and at 1366. Nothing else was run again.
 
 ### ACTION-CENTER-PHONE-ROWS-AFTER-GROUP-4: TAKE
 
