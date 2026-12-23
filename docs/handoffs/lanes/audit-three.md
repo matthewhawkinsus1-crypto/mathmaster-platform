@@ -2,6 +2,21 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## A repair reply that would move a question, re-cut: CONFIRMED
+
+**Covers:** `claude/lane-polish-fixes-assignments-library` @ `a4d19bd03`, `REPAIR-IMPORT-KEEPS-SECTION` `d1f79850bc56`, on main `44403d0d1fe9` over `PASTED-QUESTION-KEEPS-ITS-SECTION` `cc5b33397b99`. My tree: `19567d5bdb7d`. I also read the cut before it (`7d0b16f64990`): every changed line is the same, so what I say holds for both.
+
+- **My change is in, in a better place.** The rule stands once, where the question editor's paste and the import both use it: a question already marked with another section's role is put right by a reply that names its own section's.
+- **Both new tests are red without it.** I took the rule out, and then stopped the import from handing the section over; two tests go red each time.
+- 321 related tests and the ledger pass.
+- **The patch under it** now also covers a lesson whose sections have no ids, which audit one asked for. I read that difference; its verdict is audit one's.
+
+**Raise only, as before:** a refused restore still says "Ask the AI". After this change that takes an earlier version from a section other than the question's own.
+
+**Not run:** the whole suite on this cut, a screen, first load. The lane ran them on the cut before.
+
+**A suite that was owed:** the accessibility lane reports the full suite on its three TEKS patches together, at the hashes I took: 22,164 tests, 0 failed, 2 skipped. That is the lane's run, not mine.
+
 ## The Action Center's missing rows, second re-cut: CONFIRMED
 
 **Covers:** `claude/lane-polish-fixes-teacher-data` @ `fb8f98660`, `ACTION-CENTER-STILL-CHECKING` `4a9b612bf4de`, on main `44403d0d1fe9` after `ACTION-CENTER-TABLE` and `ACTION-CENTER-EMPTY-WORDS`. My tree is the lane's: `3f8c72d73c07`.
