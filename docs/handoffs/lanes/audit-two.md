@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| SOLVED-BOARD-WORDS `f6b79031b312…` | **TAKE WITH CHANGES** (four), words to the owner; a live Solver Race marking fault found beside it |
 | SOLVER-SUPPORT 0, 3A, 3B, 4 (restack on `3c11bfce`) | **CONFIRMED** |
 | SOLVER-SUPPORT 1, 2, 1B, 5A | **TAKE** |
 | ASSIGNMENT-MENU-FITS `c6cbdd515e64…` | **TAKE**, once the owner says yes to the look |
@@ -36,12 +37,64 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Solver Race, a round with the letter on both sides: subtract, add, divide, and press Keep as written each time | The board says "solved" and "Solved — sending your answer…", then the server marks it wrong | yes | student, visitor | `gradeSolverRaceRelation` in `functions/shared/solverRaceEquivalence.mjs`; on main today | rounds as the race deals them, on the auto-submit test page |
 | The step solver, no patch needed: `3w + 9 = 2w − 16`, subtract 2w, then 9 | "The requested variable is isolated. The equation is solved" while the board still shows 3w − 2w = −9 − 16 | yes | student | `equationIsSolved` in `src/platform/algebra/committedEquationFacts.js` | an equation typed by hand on a test page |
 | The solver support panel (cut 5B, on no screen yet), after a finished move | "Your result: w = -(9)-(16)" where the board shows −9 − 16 | yes | student | `solverSupportResult` in `src/platform/algebra/solverSupport/SolverSupportPanel.jsx` (on the lane's branch); **mended in the re-cut of 5B** | the same |
 | Transformations Lab in the student app, Grab the Graph on: Continue on the assignment, before scrolling | The question opens part-way down: the equation, the boxes and the top of the grid are under the bars and the pinned task until the student scrolls | yes | student | not known | the in-memory school, one made-up absolute value match |
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## SOLVED-BOARD-WORDS: TAKE WITH CHANGES, words to the owner. And a live marking fault in Solver Race
+
+**Covers:** `claude/lane-solver-anywhere-design` at `17f0da577f54`, `slice-patches/solved-board-words/SOLVED-BOARD-WORDS.patch`, sha256 `f6b79031b3126e20662d7458dfdcb3cc02d727721d0552d138373849db5a2915`. Applied by me from scratch, my trees match the lane's:
+
+| Base | Tree | Ledger |
+| --- | --- | --- |
+| main `870b3d78159b` | `3b459892bf69` | 0 |
+| the nine solver cuts on it | `6e9c953b819f` | 0 |
+| today's main `5f52032a5c5c` (the lane did not try this one) | `3eaabce1e3ef` | 0 |
+
+### First: a live fault this patch did not make, and its words run into it
+
+**In a Solver Race, a board like (6x − 2x)/4 = (9 + 11)/4 is called solved, sent by itself, and marked WRONG by the server.** This is on main today.
+
+- **Seen in a browser** at 1366x768, on the repository's own auto-submit test page with rounds as issued. `6x − 9 = 2x + 11`: the board says "solved", then "Solved — sending your answer…", and sends `\frac{6x-2 x}{4} = \frac{9+11}{4}`. That page's server is a stand-in that always says yes.
+- **The server's own marker says no.** I gave what the browser sent to `gradePathResponse`, the function the live challenge calls: wrong, score 0.5. With `x = \frac{9+11}{4}` it is right, score 1. The same happens with `−7x − 9 = 3x − 59`: wrong, score 0.33.
+- **How wide:** I marked 186 finished race boards as the browser sends them. All 108 with the letter alone are right. **All 78 with the letter not alone are wrong.** The two "both sides" kinds are the common way in, but other linear and literal kinds can reach it by a longer route.
+- **Why:** the browser asks the shared grader, which simplifies first. A race is marked by `gradeSolverRaceRelation` (`functions/shared/solverRaceEquivalence.mjs`), which wants the letter written alone. A race round takes one answer.
+- **The lane's account says the grader marks both race kinds right.** That is the shared grader, not the one that scores a race.
+
+So in a race, "the equation is solved … optional" is not true today, and neither is main's sentence. The patch makes this no worse. **It needs its own patch, from whoever owns the marking:** either the race's marker accepts these boards, or the browser does not send them. If the marker accepts them, these words become true in a race as well.
+
+### The lead's questions
+
+- **(a) Marks: the same, everywhere I looked.** `functions/` is the same tree before and after. I wrote my own sweep over 231 questions (the built-in ones, with several versions of each dealt question, and every Solver Race kind). Those that open this board were solved from both sides, with steps kept as written and not. 1,996 boards were marked on main and on the patch by the server's grader, the browser's check and the race's marker. **No mark differs.** All 13 named questions are in it, and are marked right by the server's grader and the browser's check. My longer routes reach 7 more built-in questions, 20 in all.
+- **(b) Are the words true?** Over the 512 finished boards in that sweep: "isolated" appears only when the letter stands alone; the side named does equal the letter; "you can still simplify" is said of a number side exactly when there is arithmetic left. The words for a DOL, a quiz and a test never say "solved". Pressed in a browser for classwork, DOL, quiz and test.
+  - **Is "optional" true when the question asks for simplified final form? For the mark, yes. For the question, no.** The board says "Target: isolate w in simplified final form", and under 3w − 2w = −25 the patch says simplifying is "optional". A student gets there by typing 3w − 2w + 9 as their simplification, which is accepted. Main says something worse there ("isolated in simplified final form"). No built-in Step Algebra question sets this; the systems tool's back-substitution does, and a teacher's question can. See change 2.
+  - **On a DOL or a test,** the words do tell a student that the left side comes to w, and invite them to record. Main's "The variable is isolated" told them the same.
+- **(c) The fourth line** works. I factored w out of 3w − 2w: "Factored w from the left side. The left side simplifies to w, so the equation is solved. You can still simplify both sides, but it is optional." On a DOL the same line uses the DOL words. With the letter alone it still says "The equation is now in the target form", DOL included, as on main.
+- **(d) With `08-A11Y-P-YOUR-TURN`** (sha256 `7f4bf1764654…`): **neither order applies as cut.** Both patches add `docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json` as a new file. The code does not clash: leaving that one file out, both orders apply and give the same `src` and `tests`. See change 1.
+- **(e) First load:** 0 / 0 / 0 by content with names held still, and no file changed on the three pages.
+- **(f) Faults planted by me: 15 of 15 go red.** Among them: a DOL given the classwork words, the wrong side named, the fourth line forgetting that verdicts are withheld, and any arithmetic taken for one number.
+- **(g) Solver Race and the solver support panel show the same words,** pressed in a browser. In a race they show for about half a second before the answer goes, so "you can still simplify" is an offer the student cannot take.
+
+### The changes
+
+1. **The ledger file, for whichever of the two lands second.** `docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json` must hold both patches' rows, six in all. Tried: the ledger exits 0, and the accessibility patch's own test file passes, 20 of 20.
+2. **`src/platform/algebra/solvedBoardWords.js`, line 49:** do not say "optional" when the question asks for final form. Replace `, but it is optional.` with `${equation?.objective?.requireSimplifiedFinalForm ? '.' : ', but it is optional.'}`. The board then says "You can still simplify the left side." Tried in a browser; the lane's four tests pass.
+3. **The same file, first line of `solvedBoardWords`:** the patch still says "The requested variable is isolated" over 2x + 3y = 6 when the target is ax + by = c. I saw it in a browser; main says it too. Add `if (equation?.objective?.kind === 'linearStandardForm') return 'The equation is now in the target form.';`, words the board already uses. Tried in a browser; the four tests pass.
+4. **Say which grader.** In `tests/platform/solvedBoardWords.test.mjs`, the Solver Race test is named "each is marked right as before". It asks the shared grader, not the race's marker, which marks them wrong. Rename it "the browser's check calls each finished, as before". The comment at the top of `solvedBoardWords.js` and the ledger note ("is marked right") need "except in a Solver Race" until that fault is mended.
+
+Changes 2 and 3 each need a test line, and the ledger rows for that file written again.
+
+### For the owner
+
+Every student sees these words on merge; there is no switch. "When a student finishes with 3w − 2w = −9 − 16, may the board say: *The left side simplifies to w, so the equation is solved. You can still simplify both sides, but it is optional*? It is marked right today, except in a Solver Race."
+
+### Not run
+
+My full platform suite on this patch is still running; its result will be added here. I did not run the rules or callable tests (nothing under `functions/` changes), or a phone. The browser pages were test pages with made-up questions, not a signed-in student's lesson.
 
 ## THE PARENT LOGIN DESIGN, tip `05930ac4ff98`: CONFIRMED
 
