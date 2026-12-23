@@ -2,6 +2,29 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-23: main is now `716113f5d045`: nothing recut
+
+**The patch files and their sha256 are unchanged,** and no patch touches a file main changed. Each alone: ledger exit 0, its own changed platform tests exit 0. The stack with P18's `MathToolsLab.jsx` is tree `0efc2e76b793a1021d9d7c456956e0813940bb96`, ledger exit 0 above the P18 commit. Main's new `stepAlgebraOddRootPowers.test.mjs` passes on it, 8 of 8. Not run on this main: the full platform suite, the browser jobs.
+
+| Patch, alone on `716113f5d045` | Tree |
+| --- | --- |
+| `administration/ai-check-plain-words` | `4cae3075b588ecaaaf7b6dcf7f0121f42ff89e5d` |
+| `administration/course-table-says-what-it-does` | `81b917ac3856b29e5d127541f1be9974c04cb87b` |
+| `administration/reset-pin-looks-off` | `d43f79a16e861334902c02f4efd87545085e05fc` |
+| `integrity-box-aligned` | `c819743e08c9ecbe2a3e7cfc8a0acfa46c5fdef1` |
+| `no-skip-link-on-paper` | `762e48180f7a2048bdfa2595f2fa96cdb6f8283f` |
+| `projector-whole-letters` | `4a600f837b96ca001453579a4bafba619c129254` |
+| `second-set/classes-before-repairs` | `5de82c33cfa487aa56e6f8e7277004b8f60f3d0d` |
+| `second-set/demo-plain-words` | `d0524189ff5180abc518d19f4ea7ae7c9715e761` |
+| `second-set/graded-means-finished` | `feff1eb17be1ad0ee3df5750eb4f9ab75203229a` |
+| `second-set/path-coverage-words` | `f4df9b1a142d454482e6b09a44acaef65fab5e1a` |
+| `second-set/this-week-for-a-teacher` | `ed205509f3517ca2bc107506f0d0f6421b812fb9` |
+| `section-shares-add-up` | `c09edaaed8af5db4b721aa6165e33d3d421b83b2` |
+| `sign-in/google-sign-in-blocked` | `6e169ea326dc21f2a59f629d246d2dae0b4fd722` |
+| `tied-medal` | `bbd79600fd8e9751b745012cfbbf6840012f2aad` |
+
+**Main's own builds, `6cfea1a5890e` against `716113f5d045`,** name and time held still, all 740 files, name hashes left out: two assets differ, `stepAlgebraEquationVerdict.js` (52,612 to 52,731 bytes) and `editorPreflightWorker.js` (3,353,938 to 3,354,637). Neither is in the first load of sign-in, student home or teacher home: 0 bytes each.
+
 ## 2026-12-23: main is now `6cfea1a5890e`: nothing recut, the browser list stays on `c31cb695c453`
 
 **The patch files and their sha256 are unchanged.** Main changed six files, none of them touched here. Each patch alone: ledger exit 0, its own changed platform tests exit 0. The stack with P18's `MathToolsLab.jsx` is tree `84a4e66b616b81a3f2b7f125f73dbf2732ecf1d7`, ledger exit 0 above the P18 commit. The three platform test files main changed pass on it, 29 of 29. Not run on this main: the full platform suite, the browser jobs.
