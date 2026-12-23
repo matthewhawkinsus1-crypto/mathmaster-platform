@@ -1,0 +1,321 @@
+From 08119f6d777666f9ca4c2754088d5aca080cdce7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 04:58:23 +0000
+Subject: [PATCH 1/2] HELD: opening a lesson from the Library opens that lesson
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../notes/library-opens-its-lesson.md         |  13 +++
+ src/AssignmentLibraryBase.jsx                 |   6 +-
+ src/app/teacher/TeacherWorkspace.jsx          |   9 +-
+ src/app/teacher/assignmentsTabView.jsx        |  18 ++-
+ tests/platform/libraryOpensItsLesson.test.mjs | 105 ++++++++++++++++++
+ .../teacherScreensAccessibility.test.mjs      |   3 +-
+ 6 files changed, 147 insertions(+), 7 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/library-opens-its-lesson.md
+ create mode 100644 tests/platform/libraryOpensItsLesson.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/library-opens-its-lesson.md b/docs/plans/switch-ledger/notes/library-opens-its-lesson.md
+new file mode 100644
+index 000000000..0a1e02fd5
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/library-opens-its-lesson.md
+@@ -0,0 +1,13 @@
++# HELD: "Open <lesson> in Assignments" opens that lesson (lane: polish fixes, assignments and Library)
++
++Box **a**, a visible change with no switch. **HELD: a draft.** It waits for the integrator's go-ahead for `src/app/teacher/TeacherWorkspace.jsx`, then for the owner's yes, because it changes what a click does. Findings P49 and F56 of the accessibility review.
++
++**What was wrong:** pressing a lesson in the Library opened the Assignments list at the top. A Library copy was out of sight in the closed group "Library copies", and the keyboard's focus fell to the page. The Library's "Repair Center" button did the same.
++
++**What changes:** the lesson's group opens, its card comes into view and its title takes the focus. The group can be closed again. An old search is cleared. With a class chosen, a lesson that is not that class's is shown among all classes, because the class's list does not have it.
++
++**What does not:** "View N in Assignments", a folder or filter chosen in the Library, and a lesson of the chosen class, which stays in that class's list.
++
++**`TeacherWorkspace.jsx`:** only the property `onNavigateToAssignments` of the Library, one line that becomes eight. No class list is fetched or filtered differently.
++
++Held by `tests/platform/libraryOpensItsLesson.test.mjs`; `teacherScreensAccessibility.test.mjs` names the lesson's id now, with the reason beside it.
+diff --git a/src/AssignmentLibraryBase.jsx b/src/AssignmentLibraryBase.jsx
+index 483d4fc1e..d5273f867 100644
+--- a/src/AssignmentLibraryBase.jsx
++++ b/src/AssignmentLibraryBase.jsx
+@@ -374,7 +374,7 @@ export default function AssignmentLibrary({
+                 draggable
+                 onDragStart={() => setDraggedAssignmentId(assignment.id)}
+                 onDragEnd={() => setDraggedAssignmentId(null)}
+-                onClick={() => onNavigateToAssignments({ folder: selectedFolder, smartView })}
++                onClick={() => onNavigateToAssignments({ folder: selectedFolder, smartView, assignmentId: assignment.id })}
+                 style={{
+                   display: 'flex',
+                   justifyContent: 'space-between',
+@@ -389,7 +389,7 @@ export default function AssignmentLibrary({
+                 }}
+               >
+                 <div style={{ flex: '1 1 auto', minWidth: 0 }}>
+-                  {/* The row answers a click (it opens Assignments on this folder); its title is the keyboard's way
++                  {/* The row answers a click (it opens Assignments on this lesson); its title is the keyboard's way
+                       to the same (TT27), as the buttons beside it stop the row's press and its drag. A button does
+                       not inherit the page's letter spacing or text rendering, so they are named: the title reads
+                       exactly as it did before it was a button. */}
+@@ -397,7 +397,7 @@ export default function AssignmentLibrary({
+                     <button
+                       type="button"
+                       aria-label={`Open ${assignment.title} in Assignments`}
+-                      onClick={(event) => { event.stopPropagation(); onNavigateToAssignments({ folder: selectedFolder, smartView }); }}
++                      onClick={(event) => { event.stopPropagation(); onNavigateToAssignments({ folder: selectedFolder, smartView, assignmentId: assignment.id }); }}
+                       onMouseDown={(event) => event.stopPropagation()}
+                       // At least 24 px tall (WCAG 2.5.8): on a phone it was 23 px, beside the folder's open actions (a11y sweep 2026-11-28).
+                       style={{ minHeight: 24, padding: 0, border: 0, background: 'transparent', color: 'inherit', font: 'inherit', letterSpacing: 'inherit', textRendering: 'inherit', textAlign: 'left', cursor: 'pointer' }}
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 0b373d957..7b5795106 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -1217,7 +1217,14 @@ export default function TeacherWorkspace({
+               onDeleteFolder={handleDeleteFolder}
+               onMoveAssignment={handleMoveAssignmentToFolder}
+               onAssignAssignment={beginAssignLibraryAssignment}
+-              onNavigateToAssignments={(navigation) => { setLibraryNavigation(navigation); setTeacherTab('assignments'); }}
++              onNavigateToAssignments={(navigation) => {
++                setLibraryNavigation(navigation);
++                const lesson = assignments.find(({ id }) => id === navigation.assignmentId);
++                if (lesson) setAssignmentSearch('');
++                // A lesson that is not the chosen class's is looked for among all classes, or the list would not have it.
++                if (lesson && activeClass.classId && !assignmentIsForStudent(lesson, activeClass)) setActiveClass({ classId: null, classPeriod: null });
++                setTeacherTab('assignments');
++              }}
+               nowValue={now}
+               classSchedule={classSchedule}
+               classes={classes}
+diff --git a/src/app/teacher/assignmentsTabView.jsx b/src/app/teacher/assignmentsTabView.jsx
+index f2d2260d6..5aee7e8c8 100644
+--- a/src/app/teacher/assignmentsTabView.jsx
++++ b/src/app/teacher/assignmentsTabView.jsx
+@@ -28,9 +28,12 @@ import AssignmentCardMenu from '../../AssignmentCardMenu';
+ import { groupAssignmentList } from '../../platform/teacher/assignmentListGroups.js';
+ import { EmptyState, SearchField } from '../../ui/primitives';
+ import { districtScreenOn } from '../../platform/district/districtProfile.js';
++import { scrollMotion } from '../../motionPreference.js';
+ 
+ // Whether the district has a learning management system MathMaster publishes to (its lmsSync switch).
+ const DISTRICT_HAS_LMS = districtScreenOn('teacher.classroom');
++// The Library's requests whose lesson has been shown: each is answered once, so a group closed after it stays closed.
++const shownFromLibrary = new WeakSet();
+ 
+ export function renderAssignmentsTab(scope) {
+   const {
+@@ -361,10 +364,20 @@ export function renderAssignmentsTab(scope) {
+                 flat: assignmentListIsFiltered,
+               });
+               return listGroups.map((group) => {
++                // The lesson the Library was asked to open: its group opens, and its title takes the focus, once.
++                const holdsNamedLesson = !shownFromLibrary.has(libraryNavigation) && group.assignments.some((assignment) => assignment.id === libraryNavigation?.assignmentId);
++                const showNamedLesson = holdsNamedLesson ? (node) => {
++                  if (!node || shownFromLibrary.has(libraryNavigation)) return;
++                  shownFromLibrary.add(libraryNavigation);
++                  const card = [...node.querySelectorAll('[data-assignment-card]')].find((element) => element.dataset.assignmentCard === libraryNavigation.assignmentId);
++                  card?.scrollIntoView?.({ behavior: scrollMotion(), block: 'start' });
++                  card?.querySelector('button')?.focus({ preventScroll: true });
++                  if (group.folded) setAssignmentGroupOpen((current) => ({ ...current, [group.id]: true }));
++                } : undefined;
+                 const holdsOpenEditor = group.assignments.some((assignment) => assignment.id === editingAssignmentId || assignment.id === movingFolderAssignmentId);
+                 if (!group.folded) {
+                   return (
+-                    <section key={group.id} aria-label={group.label} data-assignment-group={group.id} style={{ marginBottom: '8px' }}>
++                    <section key={group.id} ref={showNamedLesson} aria-label={group.label} data-assignment-group={group.id} style={{ marginBottom: '8px' }}>
+                       {listGroups.length > 1 && (
+                         <h3 style={{ margin: '4px 0 10px', fontSize: 'calc(15 * var(--mm-px))', textAlign: 'left' }}>
+                           {group.label} <span className="tw-pill">{group.assignments.length}</span>
+@@ -375,10 +388,11 @@ export function renderAssignmentsTab(scope) {
+                     </section>
+                   );
+                 }
+-                const open = holdsOpenEditor || (assignmentGroupOpen[group.id] ?? false);
++                const open = holdsOpenEditor || holdsNamedLesson || (assignmentGroupOpen[group.id] ?? false);
+                 return (
+                   <details
+                     key={group.id}
++                    ref={showNamedLesson}
+                     className="tw-disclosure"
+                     data-assignment-group={group.id}
+                     open={open}
+diff --git a/tests/platform/libraryOpensItsLesson.test.mjs b/tests/platform/libraryOpensItsLesson.test.mjs
+new file mode 100644
+index 000000000..176caeb87
+--- /dev/null
++++ b/tests/platform/libraryOpensItsLesson.test.mjs
+@@ -0,0 +1,105 @@
++/*
++ * "OPEN <LESSON> IN ASSIGNMENTS" OPENS THAT LESSON.
++ *
++ * The Library named the folder and not the lesson, and the Assignments screen
++ * read no lesson's id, though the Library's Repair Center sent one: a Library
++ * copy stayed inside the closed group "Library copies" and the focus fell to
++ * the page. The screen's own drawing runs here, on a stand-in for its page.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++import { findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++import { region } from './helpers/sourceContract.mjs';
++
++let loader;
++let view;
++let kit;
++before(async () => {
++  loader = await startRerenderingLoader();
++  view = await loader.ssrLoadModule('/src/app/teacher/assignmentsTabView.jsx');
++  kit = { inspectLibraryContentRepair: () => ({ available: false }), recoveryPreparationAvailable: () => false };
++});
++after(() => loader?.close());
++
++const lesson = (id, extra = {}) => ({ id, title: `Lesson ${id}`, schemaVersion: 5, courseId: 'algebra1', sections: [], ...extra });
++const GIVEN = lesson('given', { assignedClassIds: ['c1'], dueAt: '2027-01-15T23:59:00.000Z' });
++const COPIES = [lesson('copy1'), lesson('copy2')];
++/** The screen, its folded groups kept from draw to draw, and what was shown and focused. */
++const screen = (libraryNavigation) => {
++  let groupsOpen = {};
++  const seen = [];
++  const draw = () => view.renderAssignmentsTab({
++    AssignmentIntake: 'x-intake', activeClass: { classId: null }, allStudents: [], assignmentFolderPaths: [], assignmentGroupOpen: groupsOpen,
++    assignmentListIsFiltered: false, assignmentListKit: kit, assignments: [GIVEN, ...COPIES], assignmentSearch: '', libraryNavigation, now: Date.parse('2026-12-23T15:00:00.000Z'),
++    selectedAssignmentIds: new Set(), setAssignmentGroupOpen: (change) => { groupsOpen = change(groupsOpen); }, visibleAssignmentIds: [], visibleAssignments: [GIVEN, ...COPIES],
++    classes: [], classesById: {}, gradingPeriodSettings: null, teacherStudentDataMode: 'summary',
++  });
++  const cardsIn = (node, ids = []) => {
++    if (Array.isArray(node)) node.forEach((child) => cardsIn(child, ids));
++    else if (node?.props) { if (node.props['data-assignment-card']) ids.push(node.props['data-assignment-card']); cardsIn(node.props.children, ids); }
++    return ids;
++  };
++  const group = (id) => findElement(draw(), (node) => node.props?.['data-assignment-group'] === id);
++  // What React does with a group once it is on the page.
++  const attach = (element) => {
++    const cards = cardsIn(element).map((id) => ({
++      dataset: { assignmentCard: id }, scrollIntoView: () => seen.push(`shown ${id}`), querySelector: () => ({ focus: () => seen.push(`focus ${id}`) }),
++    }));
++    (element.ref ?? element.props.ref)?.({ querySelectorAll: () => cards });
++  };
++  return { group, attach, seen, cardsIn };
++};
++
++test('a Library copy: its group opens, its card is shown and takes the focus, once', () => {
++  const page = screen({ folder: '', smartView: '', assignmentId: 'copy2' });
++  const library = page.group('library');
++  assert.equal(library.props.open, true);
++  assert.deepEqual(page.cardsIn(library), ['copy1', 'copy2']);
++  page.attach(library);
++  assert.deepEqual(page.seen, ['shown copy2', 'focus copy2']);
++  // Drawn again: still open, and the focus is not taken a second time.
++  const again = page.group('library');
++  assert.equal(again.props.open, true);
++  page.attach(again);
++  assert.equal(page.seen.length, 2);
++  // The teacher closes the group: it stays closed.
++  again.props.onToggle({ currentTarget: { open: false } });
++  assert.equal(page.group('library').props.open, false);
++});
++
++test('a lesson given to a class: its card is shown and takes the focus, and the other groups stay as they are', () => {
++  const page = screen({ folder: '', smartView: '', assignmentId: 'given' });
++  assert.equal(page.group('library').props.open, false);
++  const current = findElement(page.group('current') ?? page.group('active'), () => true);
++  page.attach(current);
++  assert.deepEqual(page.seen, ['shown given', 'focus given']);
++});
++
++test('no lesson named, or one that is not in the list: the screen opens as it did', () => {
++  for (const navigation of [null, { folder: '', smartView: '' }, { folder: '', smartView: '', assignmentId: 'gone' }]) {
++    const page = screen(navigation);
++    const library = page.group('library');
++    assert.equal(library.props.open, false);
++    page.attach(library);
++    assert.deepEqual(page.seen, []);
++  }
++});
++
++test('the workspace clears an old search, and leaves the chosen class only for a lesson that is not its own', () => {
++  const body = region(readFileSync('src/app/teacher/TeacherWorkspace.jsx', 'utf8'), 'onNavigateToAssignments={', '\n              }}', 'what the Library asks for');
++  const asked = (navigation, activeClass) => {
++    const did = [];
++    // eslint-disable-next-line no-new-func
++    new Function('navigation', 'assignments', 'activeClass', 'assignmentIsForStudent', 'setLibraryNavigation', 'setAssignmentSearch', 'setActiveClass', 'setTeacherTab', body.slice(body.indexOf('=> {') + 4, body.lastIndexOf("setTeacherTab('assignments');") + 29))(
++      navigation, [GIVEN, ...COPIES], activeClass, (assignment, { classId }) => (assignment.assignedClassIds || []).includes(classId),
++      () => did.push('asked'), (value) => did.push(`search "${value}"`), ({ classId }) => did.push(`class ${classId}`), (tab) => did.push(tab),
++    );
++    return did;
++  };
++  assert.deepEqual(asked({ folder: '', smartView: '' }, { classId: 'c1' }), ['asked', 'assignments'], 'no lesson named: as before');
++  assert.deepEqual(asked({ assignmentId: 'given' }, { classId: 'c1' }), ['asked', 'search ""', 'assignments']);
++  assert.deepEqual(asked({ assignmentId: 'copy1' }, { classId: 'c1' }), ['asked', 'search ""', 'class null', 'assignments']);
++  assert.deepEqual(asked({ assignmentId: 'copy1' }, { classId: null }), ['asked', 'search ""', 'assignments']);
++});
+diff --git a/tests/platform/teacherScreensAccessibility.test.mjs b/tests/platform/teacherScreensAccessibility.test.mjs
+index cc6c8ebbc..31965e90b 100644
+--- a/tests/platform/teacherScreensAccessibility.test.mjs
++++ b/tests/platform/teacherScreensAccessibility.test.mjs
+@@ -113,7 +113,8 @@ test('pressing a row\'s button opens Assignments on the same folder and view as
+   assert.ok(button, 'the shallow render has the row\'s button');
+   let stopped = 0;
+   button.props.onClick({ stopPropagation: () => { stopped += 1; } });
+-  assert.deepEqual(opened, [{ folder: '', smartView: '' }], 'the same call the row\'s own click makes');
++  // The lesson is named since "Open <lesson> in Assignments" opens that lesson: with the folder alone it opened the list.
++  assert.deepEqual(opened, [{ folder: '', smartView: '', assignmentId: 'a2' }], 'the same call the row\'s own click makes');
+   assert.equal(stopped, 1, 'and the row, which answers the same click, is not asked twice');
+   const row = elementsOf(tree).find((element) => element.props?.draggable === true && typeof element.props.onClick === 'function');
+   assert.ok(row, 'the row still answers a click, for a pointer');
+-- 
+2.43.0
+
+
+From 3d0c2ea28cb26d240a3da10d83b77c9e1eae0f41 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 04:58:24 +0000
+Subject: [PATCH 2/2] Switch ledger: HELD: opening a lesson from the Library
+ opens that lesson
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../switch-ledger/src/AssignmentLibraryBase.jsx.json      | 5 +++++
+ .../src/app/teacher/TeacherWorkspace.jsx.json             | 3 +++
+ .../src/app/teacher/assignmentsTabView.jsx.json           | 8 ++++++++
+ 3 files changed, 16 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
+new file mode 100644
+index 000000000..7ece8c197
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"1d2f10fcbb487fb9","at":"+377","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
++{"key":"48248ae451d60b14","at":"+392","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
++{"key":"fc57eeb8d74fe3d3","at":"+400","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+new file mode 100644
+index 000000000..1d8f51981
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d1b9710405912e21","at":"+1220,8","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+new file mode 100644
+index 000000000..d09c21df8
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+@@ -0,0 +1,8 @@
++[
++{"key":"067c8c4247f9d2b5","at":"+367,10","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
++{"key":"0accd475ee4e9528","at":"+391","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
++{"key":"0f0040f8acd1586c","at":"+35,2","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
++{"key":"27a96b8383070b8d","at":"+31","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
++{"key":"51a6be1776ba664e","at":"+395","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
++{"key":"e019381dfcc6cdb4","at":"+380","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"}
++]
+-- 
+2.43.0
+

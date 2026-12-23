@@ -2,15 +2,22 @@
 
 Newest first.
 
+## 2026-12-23, 04:55 UTC: the lead's ruling on the three Library findings
+
+In full: "RULED: (a) 2 and 3 together: YES, cut now on main e9327740ce0d as one held patch in src/AssignmentLibraryBase.jsx only, clear of the lines of rows 11, 43 and "Content V1 / onTime"; open that main on a screen behind the rig first; to audit three. (b) 1: cut it as a HELD DRAFT, not a delivery. src/app/teacher/TeacherWorkspace.jsx is the integrator's and needs its go-ahead by file; I ask on my board, naming only the Library-navigation lines. Keep the TeacherWorkspace.jsx change as small as it can be and say the exact lines in the note; it also needs the owner's yes because it changes what a click does. Tell me the files and line ranges for the board when the draft exists. Your exit-ticket finding is at the top of my board for the integrator (6849e527d)."
+
+- Both are cut and were seen on the screen, main first: `LIBRARY-FILTERS-SAID` and `HELD-LIBRARY-OPENS-ITS-LESSON`, in the README. **Neither is delivered before the full suite on all fifteen patches ends** (main `e9327740c`, tree `388cfa610dc6`; going).
+- **For the owner, in plain words:** when a teacher presses a lesson in the Library, may Assignments open at that lesson, and not at the top of the list? **Recommended: yes.**
+
 ## 2026-12-23, 05:00 UTC: three Library findings from the accessibility review lane
 
 Theirs in full: `docs/handoffs/lanes/review-accessibility.md` on `claude/lane-review-accessibility`, P49, P55, F55, F56. All three read true in the code of main `e9327740ce0d`; not opened on a screen by this lane, but for the last line of the first.
 
 | Finding | What it needs | State |
 | --- | --- | --- |
-| "Open <lesson> in Assignments" opens the list, not the lesson. The Library's "Repair Center" button does the same: it does pass the lesson's id, and on 23 December it still left the lesson inside the closed group "Library copies" (seen here on main `06dfdc163`) | The id passed from both; Assignments opens the lesson's group and puts focus on its card. `src/AssignmentLibraryBase.jsx:279, 377, 400`, and the Assignments screen's side in `src/app/teacher/` | **Waits for the lead's go** |
-| Eight filters show the chosen one by colour alone | `aria-pressed`, and "7 lessons" said politely when the list changes. `src/AssignmentLibraryBase.jsx:296` | **Waits for the lead's go** |
-| A folder with nothing inside has a "·" button that does nothing | A plain mark, not a button. `src/AssignmentLibraryBase.jsx:84` | **Waits for the lead's go** |
+| "Open <lesson> in Assignments" opens the list, not the lesson. The Library's "Repair Center" button does the same: it does pass the lesson's id, and on 23 December it still left the lesson inside the closed group "Library copies" (seen here on main `06dfdc163`) | The id passed from both; Assignments opens the lesson's group and puts focus on its card. `src/AssignmentLibraryBase.jsx:279, 377, 400`, and the Assignments screen's side in `src/app/teacher/` | Cut; see above |
+| Eight filters show the chosen one by colour alone | `aria-pressed`, and "7 lessons" said politely when the list changes. `src/AssignmentLibraryBase.jsx:296` | Cut; see above |
+| A folder with nothing inside has a "·" button that does nothing | A plain mark, not a button. `src/AssignmentLibraryBase.jsx:84` | Cut; see above |
 
 They wait because `AssignmentLibraryBase.jsx` is held with rows 11 and 43 until the integrator says main or P4-plan. **Recommended:** cut these on main now, as two small patches: they change no look and touch none of those rows' lines.
 
@@ -215,6 +222,7 @@ Raised only; nothing here is fixed. Newest at the top. All seen 2026-12-22 on ma
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Library, the folder list (All, Uncategorized, each folder), main `e9327740c`, 2026-12-23 | The chosen folder is told by colour and weight alone, as the filters were | no | teacher | `src/AssignmentLibraryBase.jsx:96` and the two buttons above the folders | made-up school |
 | A student in an exit ticket whose timing is off, at the usual close, main `44403d0d1`, 2026-12-23 | An answer only chosen is handed in, marked wrong and closed, and the exit ticket's grade is 0. No word why. [The note](polish-fixes-assignments-library/exit-ticket-closed-with-timing-off.md) | yes | student, teacher | `functions/shared/sectionDeadline.mjs:532`, the integrator's | made-up class and lesson |
 | Teacher review (View as Student, Teacher review), after Stage Pasted Repair | What it answers is small grey text at the foot of a long panel, far from the button | no | teacher | `src/components/teacher/TeacherQuestionReviewPanel.jsx` | made-up lesson |
 | The content update screen (Assignments, ⋮, Upgrade to Content V2), after the save, 1366 by 768, 2026-12-23, main `06dfdc163` | The pop-up "Upgraded to Content V2" covers the lower Done button and the end of the green box, still so six seconds later. The box says "Upgrade complete." twice | yes | teacher | `src/components/teacher/AssignmentContentUpgradeModal.jsx`; `src/app/teacher/TeacherWorkspace.jsx:783` | Solving Linear Equations, a made-up class |

@@ -17,6 +17,8 @@
 | `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` | the same fault by another road | **HELD: a draft.** Upgrading an assigned copy with "Retire flawed question only", when that takes out its last exit ticket, turns the timing off and says so. | behaviour, a server function, and **words: waits for the integrator, then the owner's yes** |
 | `PASTED-QUESTION-KEEPS-ITS-SECTION` | F6 of the together tester, by the lead | A question repaired by pasting an AI's reply stays in its section. A reply that names another section is refused, and why a reply was not taken shows under the Paste button. | behaviour, and **words: waits for the owner's yes** |
 | `REPAIR-IMPORT-KEEPS-SECTION` | the lead's yes, 03:45 UTC | The Repair Center's import refuses a reply that names another role or section, in the same words, with the question's number. | behaviour, **waits for the owner's yes** |
+| `LIBRARY-FILTERS-SAID` | F55, P55 of the accessibility review | Nothing to see. A screen reader hears which filter is on and how many lessons are left; the dead "·" button is a mark. **Not delivered before the full suite ends.** | what a screen reader hears |
+| `HELD-LIBRARY-OPENS-ITS-LESSON` | P49, F56 of the accessibility review | **HELD: a draft.** Pressing a lesson in the Library opens that lesson in Assignments, not the top of the list. | behaviour: **waits for the integrator (`TeacherWorkspace.jsx`), then the owner's yes** |
 
 | Patch | Base | sha256 | Tree it gives |
 | --- | --- | --- | --- |
@@ -33,6 +35,8 @@
 | `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` | `44403d0d1` | `5c376d7314e69fec5d3c4d0f16165dcb86a2328a1d6717c42a84b5630f304ecf` | `8fc68202acd4dcdc5f5cad7ac2eb8dfea0f1db2f` |
 | `PASTED-QUESTION-KEEPS-ITS-SECTION` | `44403d0d1` | `eea3453187879b2574559b0fa90105b405294c8f94f1a1fed1dbaea43a4a6b51` | `42fe62f5031fae904ee457c325b8656b0077ba1d` |
 | `REPAIR-IMPORT-KEEPS-SECTION` | `44403d0d1` with `PASTED-QUESTION-KEEPS-ITS-SECTION` | `61d042a417770c496c38ade32ddb22020269a06afede62e18db8114be0df92c2` | `9a5aedfd77d01006c8e45785b818570faa7f7404` |
+| `LIBRARY-FILTERS-SAID` | `e9327740c` | `7ef5acc1114298ed7d299917207ae7585fd636c0503b93477ee58330a852af1d` | `a271fd1b69ad107266b66fbd334610ec27e920d7` |
+| `HELD-LIBRARY-OPENS-ITS-LESSON` | `e9327740c` | `1b5cb9e01d385b24d7ac9e7cf042f33e232241ebabe11f92b61212dec61100ba` | `0719d6d475bb2ff4665d849fbad99b3b1ca13f52` |
 
 `870b3d781` is main (tree `64b45191617c`). `b73bf72a2` is #901's branch, as the lead asked for that file. It changes one line, in a place neither #901 nor #923 touches, and its product change also applies on main alone (its ledger record does not: #901 creates that file).
 
@@ -43,6 +47,30 @@
 **Re-cut on main `44403d0d1` (tree `217716fa846d`), 23 December, by the lead's order:** the five rows above that say so. Old patch against new, line for line: every added and removed line in products, tests and notes is the same in `REVIEW-ASKS-FIRST` and `REVIEW-TITLE-ONCE`, and in `EXIT-TICKET-BACK-UNTIMED` but for one test line that audit three asked for; only their ledger records were made again. `PASTED-QUESTION-KEEPS-ITS-SECTION` and `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` changed for audit one's points as well; each part below says how. The other seven patches apply cleanly on this main as they were. `REVIEW-TITLE-ONCE` is on main now, not on #901's branch: when #901 lands its ledger record will meet this one.
 
 **What the runs below were on:** the student's screens for the paste, the paste in the question editor, the Repair Center and the upgrade screen were all done again on the final cuts on `44403d0d1`. `EXIT-TICKET-BACK-UNTIMED` was seen on its cut on `06dfdc163`, whose product lines are the same.
+
+## `LIBRARY-FILTERS-SAID` and `HELD-LIBRARY-OPENS-ITS-LESSON`
+
+Both on main `e9327740c`, seen first on that main and then with each patch: the real app on the sealed rig, today's teacher view, 1366 and 1024 by 768. A made-up school with two classes and seven lessons. The new teacher view, where the accessibility review found them, was not opened. The two change different lines of `src/AssignmentLibraryBase.jsx`; the second of them to land meets the first in the ledger record only.
+
+**`LIBRARY-FILTERS-SAID`**
+- On main no filter says whether it is on, and nothing is said when the list changes. With the patch: "7 lessons", then "0 lessons" with Archived pressed, and Archived alone says it is on. Read from the page, not heard in a screen reader.
+- **The Library looks the same to the pixel** at both sizes, folders included.
+- **Lines:** `src/AssignmentLibraryBase.jsx` only: 78 to 85, 299, 354. Clear of rows 11 and 43 and of "Content V1 / onTime".
+- **Tests:** `libraryFiltersSaid.test.mjs`, 3; five planted faults, each red.
+
+**`HELD-LIBRARY-OPENS-ITS-LESSON`**
+
+| Pressed in the Library | On main | With the draft |
+| --- | --- | --- |
+| A Library copy | The top of the list; the copy is in a closed group; the focus is on the page | Its group is open, its card in view, the focus on its title. The next Tab is its own ⋮ |
+| A lesson given to a class | The top of the list; the focus is on the page | Its card, the focus on its title |
+| The Library's Repair Center button, with an old search left in Assignments | **An empty list** | The old search is cleared; the lesson, with the focus |
+| A Library copy, with a class chosen in Assignments | The class's list, which does not have it | All classes, and the lesson |
+| A lesson of the chosen class | The class's list | The same class, and the lesson |
+
+- **Lines, for the integrator:** `src/app/teacher/TeacherWorkspace.jsx:1220`, one line that becomes eight, all inside the Library's `onNavigateToAssignments`. It calls three things already there: `setAssignmentSearch`, `setActiveClass`, `assignmentIsForStudent`. No class list is fetched or filtered differently.
+- **The rest:** `src/app/teacher/assignmentsTabView.jsx` after 30 and 33, and 363 to 381; `src/AssignmentLibraryBase.jsx` 377, 392, 400.
+- **Tests:** `libraryOpensItsLesson.test.mjs`, 4; nine planted faults, each red. `teacherScreensAccessibility.test.mjs` expects the lesson's id in the call now, with the reason beside it.
 
 ## `PASTED-QUESTION-KEEPS-ITS-SECTION`
 
@@ -238,3 +266,7 @@ Before on the left, after on the right. "After" has all the patches in, so a pic
 **`REPAIR-IMPORT-KEEPS-SECTION`, the other two doors** (left: the teacher's review; right: an unfinished upload)
 
 ![](pictures/repair-other-two-doors.jpg)
+
+**`HELD-LIBRARY-OPENS-ITS-LESSON`** (after pressing "Lines, lesson 5" in the Library. Left: main; right: with the draft)
+
+![](pictures/library-opens-its-lesson.jpg)
