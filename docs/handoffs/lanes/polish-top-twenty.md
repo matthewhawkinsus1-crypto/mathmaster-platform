@@ -2,6 +2,21 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-23: the six large-text jobs, in CI's fonts: exit 0 with both recuts
+
+CI's own jobs, by `ci.mjs`, which mounts the packages, so the math fonts are not refused there. Stack with both recuts on `c9734b4b6bbe`, tree `3652477cec5d414a92da58a553ae9359e917ab28`, rig `933dde7ac`. The withdrawn cuts alone, rig `d0076d4e5`.
+
+| Job (`studentShellLargeText.mjs`) | Stack with the recuts | The withdrawn cut alone |
+| --- | --- | --- |
+| `browser-large-text/1` | exit 0 | `no-skip-link-on-paper` `987266f0`: **exit 1**, 25 failures; the first 18 read here, all of them the waiting link past the left edge |
+| `browser-large-text/2`, `/3` | exit 0, exit 0 | not run |
+| `browser-teacher-large-text/1`, `/2` | exit 0, exit 0 | not run |
+| `browser-teacher-large-text/3` | exit 0 | `classes-before-repairs` `83274c2c`: **exit 1**, the same five lines as in Inter |
+
+**Both reds were real, so both recuts stand:** `4c8cc717` and `55db9244`. Main alone passes all six: CI run 51305968648.
+
+**The second font fault (the lead, 14:58 UTC) was here too.** This lane's own checks ran from worktrees whose `node_modules` was a link: all 20 math font faces were refused. With a real copy all 20 load, and `checks/check.mjs` was run again on main and on the stack with both kinds of font right: every row reads exactly as in the table below. The pictures were taken with neither font right.
+
 ## 2026-12-23: the font. Every layout result below this section was drawn in Inter and is NOT COUNTED
 
 The shared rig drew in Inter; CI draws in DejaVu Sans, which is wider (the lead, 14:12 UTC; checked here with `fc-match`). **Not counted until run again:** every browser job named below that measures text, size or place, among them the recut's exit 0 on `browser-teacher-large-text/3`, the six large-text jobs for `no-skip-link-on-paper`, and the count of folds. All 19 pictures under `slice-patches/polish-top-twenty/` are in Inter too.

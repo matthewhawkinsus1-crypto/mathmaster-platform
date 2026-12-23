@@ -1,6 +1,8 @@
 // The browser checks of this lane's patches, at 1366x768 on made-up people. Red on main, green with the patches.
 //   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &      (TEACHER_HARNESS_PORT for another port)
 //   ORIGIN=http://127.0.0.1:5188 node slice-patches/polish-top-twenty/checks/check.mjs [ROW,ROW]
+// Fonts: set FONTCONFIG_FILE to the full path of tests/browser/support/ciFonts.conf, and have a real node_modules in the
+// checkout, not a link: through a link the dev server refuses the math fonts.
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
