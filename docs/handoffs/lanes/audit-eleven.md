@@ -10,6 +10,9 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| LC-DEMO-02, recut: a long equation is drawn smaller, not cut off (Live Challenge lane) | `b4c7fc626d5b9e6aa983992aabd35e2c2354751dedb90ef9a1356daaa7b36c29` | main `0d0883f236ff` | `0c974ca610df` (matches) | **TAKE when a full suite is clean** (forty-eighth round). Replaces my TAKE on the first cut `29108cb4897a`, which had a real fault I missed: under the new check 7 of 99 equations ran past the box at 1024 wide and 35 of 50 at 390. The recut: 299 of 299 whole in both fonts; two planted faults red. First load, exact gzip bytes with hash names normalised: student Home +17, teacher Home +17, sign-in 0 (as built: -22, -40, -4) |
+| LC-DEMO-10 and LC-DEMO-11 (Live Challenge lane) | | | | **Withdrawn by the lane**: another lane's patches mend the same faults. My TAKE on them no longer applies to anything |
+| LC landing file 2, third cut (Live Challenge lane) | `9d0bbd091a28…` (fortieth round) | main `c31cb695c453` | `fa9712d07063` | **TAKE.** The count I waited for, the lane's run on this tree: 22,512 tests, 22,510 pass, 0 fail, 2 skipped. The lane says it will be cut again after #959 |
 | PHONE-ROUND-LATE-FIRST-FRAME, the phone-round check waits for its first reading (screens lane) | `86a203fc28041c5093580b934de89a1a705717231737457f14f57cb92113b2d4` | main `6cfea1a5890e` | `09f606ccc353` (matches) | **TAKE** (forty-seventh round). Two test files only. Not loosened: an empty record is still a failure, under its true name, and a move of more than a pixel still fails. Three planted faults red. The browser check itself: exit 0, no findings. No full suite by anyone |
 | STANDARDS-TEXT-AFTER-FIRST-PAINT, second cut (screens lane) | `8dbf62a00b6de8ac4b67e44b963d2595db6e4b5e75414a34a4494599843e9a51` | main `6cfea1a5890e` | `9d302dac05a4` (matches) | **TAKE when the lane's full suite is clean, and with the owner's yes by number.** The owed test is in: my fault that stayed green is now red, 2 fail. Only the one test file differs from the first cut, so the bytes are the same: student Home -7,214, teacher Home -7,100, sign-in -7. Replaces the row below |
 | LC-GAME-HARNESS, the two Live Challenge browser scripts brought up to date (Live Challenge lane) | `3958063a8c19f0c9dc35959dd15587d460a18c23c1fa8efff304ef2bac59f312` | main `6cfea1a5890e` | `b823c9b58b87` (matches) | **TAKE** (forty-sixth round). Two test scripts only, no product file. 10 of 10 scenes on main with it (5 of 10 without); my planted fault red. No full suite by anyone |
@@ -2812,6 +2815,62 @@ run one on this tree either).
 mine: my worktrees link `node_modules` from the main checkout, and this check's dev server refuses files outside
 its own folder (403). In a worktree with its own copy it runs clean. Browser checks that start their own dev server
 need that; the ones I ran before through the teacher harness were not affected, as they loaded.
+
+## Forty-eighth round, 23 December: LC-DEMO-02 recut, and row 83's two fixes
+
+### LC-DEMO-02 recut `b4c7fc626d5b`
+
+Six commits on main `0d0883f236ff`, tree `0c974ca610df`, as the lane says. Ledger exit 0, lint exit 0. The first
+four commits are the cut I read; two are new: the equation's size is worked out from its length
+(`equationEms` in `roundEquationLatex.js`, used in `RoundQuestionMaterial.jsx`), a browser check with its page
+and its CI step, one fast test, and the ledger.
+
+**I passed a fault on the first cut.** I had not seen it in a browser (said so then). The new check, run by me
+against the first cut's screen:
+
+| Width | First cut: equations shown whole | Recut, Inter | Recut, CI's font |
+| --- | --- | --- | --- |
+| 1024 | 92 of 99 | 99 of 99 | 99 of 99 |
+| 1280 | 48 of 50 | 50 of 50 | 50 of 50 |
+| 1366 | 48 of 50 | 50 of 50 | 50 of 50 |
+| 1920 | 50 of 50 | 50 of 50 | 50 of 50 |
+| 390 | 15 of 50 | 50 of 50 | 50 of 50 |
+
+| Check on the recut | Result |
+| --- | --- |
+| `liveChallengeQuestionMaterial.test.mjs` and `pass3BrowserDriversInCi.test.mjs` | 43 of 43 |
+| Fault: a sign counted as narrow as a digit | fast test red (1 fail); browser check red (12 equations past the box) |
+| Fault: the equation is never made smaller | fast test red (1 fail); browser check red (12) |
+| First-load budget | within baseline |
+
+**TAKE when a full suite is clean.** The lane ran 928 game and CI-list tests, not the whole suite.
+
+**Not checked:** the student's own screen with the new sizing (the check drives the projector); the console at
+teacher widths in a browser; the join with the other nine LC-DEMO patches after this recut (my join was of the
+first cut); a Chromebook's own browser version (the sizing uses container units).
+
+### Row 83: LC-DEMO-06 or COUNTDOWN-IN-ITS-BOX
+
+The Live Challenge lane asks me to name one. Both mend the same fault and I took both. It is the integrator's
+decision; this is what I measured. The polish lane's browser check (`countdownInItsBoxJourneys.mjs`, 25 steps),
+run by me on main `0d0883f236ff`:
+
+| Tree | Inter | CI's font |
+| --- | --- | --- |
+| plain main | | exit 1, 20 ok, 5 fail |
+| LC-DEMO-06 `5c44ba133368` | exit 0, 25 ok | exit 0, 25 ok |
+| COUNTDOWN-IN-ITS-BOX `1d22e46b4aa8` | exit 0, 25 ok | exit 0, 25 ok |
+
+So both pass the stronger check. They differ in how:
+
+- LC-DEMO-06 puts the card and the empty box in one grid cell, so the taller one sets the height. Its own test only
+  reads the source.
+- COUNTDOWN-IN-ITS-BOX lays the card over the box with a margin of minus 220 pixels, which must stay equal to the
+  box's least height written elsewhere. It brings the browser check and its CI step.
+
+**My recommendation: LC-DEMO-06's product change with COUNTDOWN-IN-ITS-BOX's browser check and CI step added.**
+The grid cell has no number to keep in step, and the browser check is the only test of the two that measures the
+screen. That joined cut does not exist yet; I will read it when the lane sends it.
 
 ### Plane Space patch 7, the lane's counts (forty-third round)
 
