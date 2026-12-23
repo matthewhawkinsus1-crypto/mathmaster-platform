@@ -86,6 +86,9 @@ The browser suites were not run here. They run in each pull request's own checks
 | `PR-959-THEN-5-TEST-PREP.patch` | `e1caecfa6` | `3b344eb0a0f760a8d8ff0f99037fe16900176247f6a1b1b6d9298bfd5b97eee0` |
 | `PR-959-THEN-6-TOOLS.patch` | `4d3e71415` | `a7454dce8fd116f21a9babc0ffbc8bc6d13f1a525cf686811d3ced321b10e3a8` |
 | `PR-959-THEN-7-HINTS.patch` | `813f89e25` | `52834b51fa937e6d1d20673ae14cbfc028c868e2a471ce019e87834650d28da0` |
+| `PR-959-THEN-FIX-TOOL-TEST.patch`, on 959's head `81455e25d` | `443052eec` | `14c36660ad0b66ec2acb741d2d27d4cf81c66b17cce15846e168df3d9318c5f9` |
+
+**The last row fixes a red check.** `tests/tools/composedStageReasonAllowlist.test.mjs` found its question by the words "gym charges". File 2 made it a studio, because visits are whole numbers and the graph is a solid line. The key is the same. The test now looks for "charges a one-time sign-up fee" and wants exactly one such question. Every other check in it is as it was, and it fails when the reason it guards against is let through.
 
 Against the files `PR-3` to `PR-7`, only ledger records differ. No other line does. Files 5 and 6 are the same bytes. Where two files edit one spot, `main` sees one change, and it has one record that says so.
 

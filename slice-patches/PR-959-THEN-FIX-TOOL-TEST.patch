@@ -1,0 +1,44 @@
+diff --git a/tests/tools/composedStageReasonAllowlist.test.mjs b/tests/tools/composedStageReasonAllowlist.test.mjs
+index 00186cd12..09a468fcf 100644
+--- a/tests/tools/composedStageReasonAllowlist.test.mjs
++++ b/tests/tools/composedStageReasonAllowlist.test.mjs
+@@ -24,7 +24,7 @@ import { buildFigureMatchResponse } from '../../src/platform/workflow/figureMatc
+  * feature step (graphFeatureSelect, pointInput) shows nothing for any miss, so
+  * no outcome — "the graph has none", "it has one", a wrong point — can be told
+  * from another; roles and axes say one sentence whatever is wrong. And on
+- * real district Classwork (DOL1 review, the gym question) no reason says
++ * real district Classwork (DOL1 review, the sign-up fee question) no reason says
+  * whether the graph has an x-intercept while the student still has tries.
+  */
+ 
+@@ -201,15 +201,16 @@ const runner = (question, responses) => {
+ };
+ const EXISTENCE = /does (not )?have one|has none|\bnone\b|\d+ of \d+ correct/i;
+ 
+-test('the gym question (DOL1 Classwork): no reason says whether the graph has an x-intercept', () => {
++test('the sign-up fee question (DOL1 Classwork): no reason says whether the graph has an x-intercept', () => {
+   const classwork = DOL1.sections.find((section) => section.role === 'classwork');
+-  const gym = classwork.questions.find((question) => /gym charges a one-time sign-up fee/i.test(question.prompt || ''));
+-  assert.ok(gym, 'the gym question is in the Classwork');
+-  const { grading } = readComposedQuestion(gym);
++  const signUpFee = classwork.questions.filter((question) => /charges a one-time sign-up fee/i.test(question.prompt || ''));
++  assert.equal(signUpFee.length, 1, 'one sign-up fee question is in the Classwork');
++  const [studio] = signUpFee;
++  const { grading } = readComposedQuestion(studio);
+   assert.equal(grading.xIntercept?.none, true, 'its key: no x-intercept');
+   // The student says "Yes" and marks (2, 0) in both x-intercept steps.
+   const responses = { xInterceptExists: 'Yes', xIntercept: feature([[2, 0]]), xInterceptValue: '(2, 0)' };
+-  const state = runner(gym, responses);
++  const state = runner(studio, responses);
+   const marked = Object.fromEntries(state.parts.map((part) => [part.id, part.isCorrect]));
+   assert.equal(marked.xIntercept, false);
+   assert.equal(marked.xInterceptValue, false);
+@@ -217,7 +218,7 @@ test('the gym question (DOL1 Classwork): no reason says whether the graph has an
+   assert.equal(state.stageReasons.xInterceptValue, undefined);
+   Object.values(state.stageReasons).forEach((reason) => assert.doesNotMatch(reason, EXISTENCE, reason));
+   // The same through the shared Check the browser runs.
+-  const check = gradeComposedWorkflowCheck(gym, composedWorkflowWork(responses));
++  const check = gradeComposedWorkflowCheck(studio, composedWorkflowWork(responses));
+   assert.deepEqual(Object.keys(check.stageReasons).filter((id) => /Intercept|extreme/i.test(id)), []);
+ });
+ 
