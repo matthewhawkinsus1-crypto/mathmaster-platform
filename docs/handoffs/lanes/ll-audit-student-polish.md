@@ -4,6 +4,51 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### The landing order rebuilt, and every tree on main `0d0883f236ff`, 2026-12-23
+
+**The lead's order works from end to end.** On main `0d0883f236ff`, each put on after the one before, each with the ledger at 0 against the one before it, and the first four rows at 0 against main as well:
+
+| Step | sha256 | Tree |
+| --- | --- | --- |
+| `ALL-26-STACKED` | `e388b4fbfbe0…` | `835fc339357f` |
+| 167 A, cut for after the 26 | `bdccc3150c07…5377` | `9656ccbba07c` |
+| 167 B, the same file as before | `185975bf8859…2655` | `262bfe43162e` |
+| 167 L, fourth cut, for after the 26 and A | `b51a6fc93602…dc06` | `0fdccea3363f` |
+| the three sheets, then the strip's third cut `23a65101a0bf…265e`, one after another | as before | |
+
+167 L for after the 26 without A, `fbeff6a79a34…e4b5`: tree `6624edeb4215`.
+
+**The three new cuts are confirmed.** Each adds and removes exactly the same lines as the cut I read, in every file, the ledger record's own rows included. Only the unchanged lines around them in that record differ.
+
+**Every other verdict carries over.** Main has moved twice more, to `474dd9eef5ed` and then `0d0883f236ff`. Every patch applies on both with the same file. FILL-THE-WINDOW and POLISH-33 still need new cuts. Trees on `0d0883f236ff`, each patch alone unless said:
+
+| Patch | Tree | Patch | Tree | Patch | Tree |
+| --- | --- | --- | --- | --- | --- |
+| ROW-24 | `1cdb84258c02` | ROW-168 | `03153a29b671` | ROW-55 | `67f5ab77f406` |
+| ROW-246 | `146e94397c70` | INTERVAL-KEEPS-BOTH-ENDS | `5e3d810b0d11` | ROW-368 | `c68baadafadc` |
+| ROW-180 | `84779e1e0305` | ROW-109 | `cb77dc880677` | ROW-235 | `fdce2818f69d` |
+| TIED-MEDAL | `e1f5e8c77d50` | SHARES-ADD-TO-100 | `87cc826d6de5` | ROW-210 | `c63b4b05b262` |
+| ROW-266 | `cfce2d6beca9` | ROW-212 | `c2259c9a3155` | PHONE-TASK-FRACTION | `0f7ef12aeefa` |
+| GRADES-BOXES-APART | `11abc5f15ee4` | WORDS-START-AT-THE-LEFT | `83cec7d54cfb` | F57-TAB-WHILE-LOADING | `ca714702a879` |
+| BLANK-POWER-RAISED | `73861a5d6b01` | GRADES-CAUGHT-UP | `3e3d5a3dbe59` | SHEET-BESIDE-QUESTION | `aa5a496f6775` |
+| SHEET-ON-A-PHONE, after the first | `3e59f2b601fa` | SHEET-BESIDE-WORK-VIEW, after the two | `562f577c9000` | BOXES, after CAUGHT-UP | `2e644a66da43` |
+| ROW-23 | `39e920038901` | FOCUS-ON-ONE-BOX | `561b6e186918` | PATH-MENU-AT-THE-LEFT | `0507a6ef4c47` |
+| HINT-LINES-AT-THE-LEFT | `6d459cfba493` | REWARDS-WAITING-BUTTON | `9d39ac21a471` | LABEL-BY-ITS-BOX | `dfd598059ce6` |
+| HISTORY, second cut | `ccd76489eb94` | LABEL, after ROW-24 | `23e8cf7050b6` | 167 A | `6ab4143ec051` |
+| 167 B | `5dffde4def9e` | 167 A, B | `424260c41347` | 167 B2 | `33123c56bad2` |
+| 167 A, B2 | `3b5ada898e4f` | 167 C | `30428299e163` | 167 A, B, C | `0507174fa947` |
+| 167 A, B2, C | `3f84195389e0` | all four sheets, the strip third cut | `8c0b85025602` | the stack of 26 | `835fc339357f` |
+
+**Checks with everything together** (the 26, A, B, L, the four sheets), on `474dd9eef5ed`:
+
+- `tests/tools` 2,031 of 2,031; the sixteen plain checks each exit 0; `switchLedger.test.mjs` 14 of 14.
+- First load by content: 0 at sign-in, −74 on student Home, −74 on teacher Home.
+- 607 platform test files near these patches are running; the count follows.
+
+On `5e709c6d28ac` the same set, with the first cuts of L and the strip in it: `tests/tools` 2,031 of 2,031, plain checks 0, and 4,469 of 4,471 in the nearby platform tests. The two reds were those two first cuts, and both are cured.
+
+**L's fourth cut and the strip's third cut:** what I have so far is right, and the verdicts wait for the platform tests near them, which are running.
+
 ### Every tree on main `480698680928`, 2026-12-23: all verdicts carry over
 
 Main moved a third time, at 12:49 UTC. 21 files changed: two server functions files, one new shared file, the rules, their records, and tests. Nothing under `src/`. No patch I hold a verdict on touches any of them, and every file is the one I read. FILL-THE-WINDOW and POLISH-33 still need new cuts. These are src-only patches, so I ran no emulator or rules suite again; the lanes run their own checks on this base. The lead reports CI green on `c9734b4b6bbe` (run 51305968648); there is no CI result yet for this main.
@@ -105,7 +150,7 @@ Main moved again at 11:21 UTC. Four files changed, all about dividing functions;
 | 167 A, B2 | `e9ef709a9d6c` | 167 C | `f6a2ff598918` | 167 A, B, C | `9800276c1a3b` |
 | 167 A, B2, C | `49beb249ca97` | | | | |
 
-**Checks on the newest main:** with the 26, A, B, L and the four sheet patches together (ledger records left out), `tests/tools`, the sixteen plain checks, and the platform tests that scan the source tree or name the two changed files are running; the counts follow here. Not run: the full suite, CI, the emulator and rules suites, Firefox, Safari.
+**Checks on that main:** the counts are in the newest entry.
 
 ### Batch 4 of the student screens, read 2026-12-23 on the new main `c9734b4b6bbe`: all five read right, checks owed
 
