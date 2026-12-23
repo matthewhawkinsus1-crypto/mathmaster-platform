@@ -28,8 +28,8 @@ Patches 1 to 7 are one step each, behind a switch, off as shipped. The one marke
 | **dropped** | `LC-DEMO-11-TIED-MEDAL.patch` | none: a fix | main `0d0883f23` | `1bf8055183b0` | `4af3d58d4511` | `6698e113e9e6…` | the top twenty lane's patch does the same; do not land |
 | any time | `LC-GAME-HARNESS.patch` | none: test scripts | main `6cfea1a5890e` | `fafec75f8ef5` | `b823c9b58b87` | `3958063a8c19…` | `LC-GAME-HARNESS.md`; with audit eleven |
 | **landing 1** | `LC-LANDING-1-PACE-RACE.patch` | none: two fixes | main `c31cb695c453` | `e1221451f7fd` | `a482d4964fd6` | `ea3980440015…` | `LC-LANDING.md`; open as #956; audit eleven: TAKE |
-| **landing 2** | `LC-LANDING-2-CLOCKS.patch` | as its parts, all off | landing 1 | `68fff93590ff` | `fa9712d07063` | `9d0bbd091a28…` | `LC-LANDING.md`; table refreshed after #941; full suite queued; audit eleven: TAKE on the cut before |
-| **landing 3** | `LC-LANDING-3-TABLE-UPKEEP.patch` | none: a build tool | landing 2 | `5a4254fa40c6` | `b337f9f0cd08` | `7630ed2a8db4…` | `LC-LANDING.md`; full suite queued; with audit eleven |
+| **landing 2** | `LC-LANDING-2-CLOCKS.patch` | as its parts, all off | landing 1 | `68fff93590ff` | `fa9712d07063` | `9d0bbd091a28…` | `LC-LANDING.md`; table refreshed after #941; full suite clean; audit eleven: TAKE; one more table refresh due after #959 and PR-8 |
+| **landing 3** | `LC-LANDING-3-TABLE-UPKEEP.patch` | none: a build tool | landing 2 | `5a4254fa40c6` | `b337f9f0cd08` | `7630ed2a8db4…` | `LC-LANDING.md`; full suite running; audit eleven: TAKE once it is clean |
 | replaced | `LC-LANDING-AFTER-936.patch` | | | | | | use the two above |
 
 Full hashes are in the notes.

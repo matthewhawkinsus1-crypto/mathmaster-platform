@@ -37,7 +37,7 @@ Found by playing the games as a teacher from another district would, with 3 stud
 ## Putting them on
 
 - Any one of them applies alone on the base.
-- The nine apply in order. All eleven, before two were dropped, also applied on top of `LC-LANDING-1` and `LC-LANDING-2` on main `dc8f618d28a3` (tried here). **The product code never clashes.** The switch ledger's files do, from patch 4 on, because two patches add lines side by side: keep both sides' lines.
+- The nine apply in order on top of `LC-LANDING-1` and `LC-LANDING-2` on main `c31cb695c453` (tried here; ledger and lint pass). **The product code never clashes.** The switch ledger's files do, from patch 4 on, because two patches add lines side by side: keep both sides' lines.
 - On the landing files, run one ledger refresh at the end (`node scripts/switch-ledger.mjs --write-pending --prune`).
 
 ## Dropped, by the integrator's ruling of 23 December
