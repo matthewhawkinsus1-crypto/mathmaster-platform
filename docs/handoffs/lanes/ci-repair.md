@@ -418,6 +418,27 @@ with it, 19 of 19.
 **Not found:** the 18 scenes another lane saw not opening; every scene opened here. The job's
 uploaded report could not be read (its host is not allowed from this session).
 
+## 10. Night job 3: "Execution context was destroyed" in every-question-renders (23 December 2026)
+
+Seen on #914 and #923: one question of 508, a different one each time, on one of the four pages
+the driver runs at once. The page was reloaded under the driver through the dev server's
+live-reload socket. A file touched mid-run gives the message word for word; one page's socket
+closed on purpose reloads that page alone, which is CI's one-in-four pattern. Not reproduced
+unprovoked (40 runs on the lesson, 5 full cold-cache runs), so which of the two reloads CI saw is
+not proven.
+
+**Fix:** `slice-patches/every-question-holds-dev-server-socket.patch`, on main `c9734b4b6`: the
+driver answers that socket itself, so the page cannot be reloaded through it. Full CI-mode run
+passes, also with a file touched mid-run. **And** `every-question-server-log-on-failure.patch`
+(a workflow change, owner's yes needed): print the server's log when the job fails.
+
+## 11. The launch patch's second cut (23 December 2026)
+
+Audit four: take with changes. Both in: the wait now also covers a screen that has not yet heard
+the round close (it would attach as the finish commits), reading the server's room; and
+`finishSentAt` is taken after the wait. With the exact rule shipped, the emulator race lost 0 of
+60 trials (24 of 60 with no wait). Now on main `c9734b4b6`, sha256 `d7502b7a…`.
+
 ## Where each patch stands (23 December 2026, 01:27 UTC): six taken, one held
 
 | Patch (`slice-patches/`) | sha256 | Audit |
@@ -429,8 +450,10 @@ uploaded report could not be read (its host is not allowed from this session).
 | `tests-affected-shallow-clone.patch` (second cut) | `89212a65…` | audit four: take |
 | `question-clock-counts-in-full.patch` (second cut) | `a8a33341…` | audit eleven: NOT YET (no fault found in the code; held because nobody has shown a student can reach the fault on a production build) |
 | `platform-tests-full-history.patch` | `dda6c5aa…` | audit four: take; owner's yes given (Q255) |
-| `launch-finish-waits-for-standings.patch` | `6b50ea39…` | at audit four |
-| `keyboard-sweep-waits-for-panel-focus.patch` | `dffcaed6…` | at audit four |
+| `launch-finish-waits-for-standings.patch` (2nd cut) | `d7502b7a…` | at audit four (first cut: take with changes) |
+| `keyboard-sweep-waits-for-panel-focus.patch` | `dffcaed6…` | audit four: take, nothing owed |
+| `every-question-holds-dev-server-socket.patch` | `bade7060…` | at audit four |
+| `every-question-server-log-on-failure.patch` | `5d58dcd9…` | at audit four; a workflow change, owner's yes needed |
 
 Nothing is on main. Each reaches main only as a pull request the integrator opens on the owner's
 yes; the queue patch changes a workflow, and the counts patch needs a Functions deploy to count.

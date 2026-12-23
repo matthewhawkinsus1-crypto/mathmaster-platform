@@ -5,19 +5,63 @@ that fails at random, "Graph the Line Sprint, 30 students … a screen needed th
 repair after a normal finish (a lost delivery)" (#913 and #902, passed when run again).
 Tests and test harness only; no product code. Nothing here is applied to main.
 
+**This is the second cut.** It replaces the first (sha256 `6b50ea39…`, on `e9327740c`, tree
+`89ad16ddb…`, in this branch's history at `be5e959c6`), which audit four judged "take with
+changes": the cause right, the wait with a gap. Both changes it asked for are in; see "Second
+cut" below.
+
 | | |
 | --- | --- |
-| Base commit | `e9327740ce0d4e8ab2805dd6f0a304740c2a7eb0` (main, the merge of #913) |
-| Base tree | `d66b9a01062ed00867df051856a0d0fbb607e434` |
-| Tree after | `89ad16ddbaa113ddac20045b111497fc6b9f31f2` |
-| sha256 of the patch | `6b50ea391a02bee4573f734bc5ffcccd197df8f89a1d7c5fb8095beec03a2623` |
+| Base commit | `c9734b4b6bbe8f636b7e0d7e190248f4752cd60f` (main) |
+| Tree after | `b871387fcded84c069d215c5d841b2516b918524` |
+| sha256 of the patch | `d7502b7a390b550eb7e736729184f48626d63a9bd255e35459d5aa83c0520638` |
 
 ```
 sha256sum slice-patches/launch-finish-waits-for-standings.patch
-git checkout e9327740ce0d4e8ab2805dd6f0a304740c2a7eb0
+git checkout c9734b4b6bbe8f636b7e0d7e190248f4752cd60f
 git apply --index slice-patches/launch-finish-waits-for-standings.patch
-git write-tree          # 89ad16ddbaa113ddac20045b111497fc6b9f31f2
+git write-tree          # b871387fcded84c069d215c5d841b2516b918524
 ```
+
+## Second cut (23 December 2026, after audit four)
+
+**1. The gap.** The first cut waited only for screens whose standings listener was already
+attached. In a question-set game a screen attaches when it hears the round close; until then
+it has no listener, the wait passed it over, and it attached as the finish committed: the same
+race. Audit four measured it: 1 trial of 40 still lost the final on 16 clients.
+
+Now a screen is also waited for when the server's room says the round has closed and the
+screen's own room is not yet closed on that round at the server's version. The wait reads the
+server's room on every poll (`room: () => roomOf(roomId)`, required). Where the server has the
+round open (Graph Feature Rush finishes that way) nothing more is asked.
+
+**2. The timestamp.** In "a screen that never hears the final standings", `finishSentAt` was
+taken before the new wait, so the wait counted towards the time the screen took to show its
+final and made the lower limit easier to meet. It is now taken after the wait, on the line
+before the finish, and a test pins that.
+
+**The emulator race with the exact rule shipped** (`race.mjs` with `WAIT_SHIPPED=1` imports
+`waitForStandingsHeard` from the checkout; 30 web clients, 60 trials each way):
+
+| | Trials with at least one client that never heard the final |
+| --- | --- |
+| Finish 0 to 60 ms after the close | 24 of 60 |
+| Finish after the shipped wait | 0 of 60 |
+
+One thing that run showed besides: the room document's own listener can be caught by the same
+emulator fault. In a first try, three clients whose room listener was 150 ms old when the round
+closed never heard the close in 15 s, and the wait failed naming them ("close not heard")
+instead of going on. `race.mjs` now lets every client hear the room once before it closes the
+round, so the trial measures the standings listener alone.
+
+**Checks on the second cut** (worktree of `c9734b4b6` with the patch): the platform test 13 of
+13; 20 planted faults each red (each part of both rules, the wait's ends, the room reader
+missing or unread, the wiring in both certifications, the timestamp moved back above the wait,
+the repair assertion, the record); 58 tests that pin these files pass; Graph the Line
+certification 4 of 4; Live Challenge certification 11 of 11; lint passed. Not run: the full
+platform suite, a CI runner.
+
+The numbers under "The cause" and "Checks run" below are the first cut's, as they were.
 
 ## The cause: the Firestore emulator, not the product and not the web SDK
 

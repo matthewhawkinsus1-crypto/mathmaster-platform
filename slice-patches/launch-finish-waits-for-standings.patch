@@ -1,5 +1,5 @@
 diff --git a/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs b/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
-index 2e7f8f05c..70504d16c 100644
+index 2e7f8f05c..59b32f695 100644
 --- a/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
 +++ b/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
 @@ -50,6 +50,7 @@ import { createRequire } from 'node:module';
@@ -23,7 +23,7 @@ index 2e7f8f05c..70504d16c 100644
        closeAfterLastAnswerMs: close.at - lastAnswerAt,
        roundMs: millis(closed.roundClosedAt || closed.updatedAt) - startsAtMs,
      };
-+    await waitForStandingsHeard({ farm, roomId, label: 'sprint' });
++    await waitForStandingsHeard({ farm, roomId, label: 'sprint', room: () => roomOf(roomId) });
      await teacherCall(entry, 'finishLiveChallenge', { roomId });
      await assertFinished({ label: 'sprint', entry, roomId, farm, totals: sumStates([states]) });
      });
@@ -31,7 +31,7 @@ index 2e7f8f05c..70504d16c 100644
        reveals.push({ round: roundIndex + 1, ...facts, mistake: { students: facts.mistake.students, label: facts.mistake.label }, closeAfterLastAnswerMs: close.at - lastAnswerAt });
      }
      report.classic = { students: CLASSIC_CLASS, rounds: reveals };
-+    await waitForStandingsHeard({ farm, roomId, label: 'classic' });
++    await waitForStandingsHeard({ farm, roomId, label: 'classic', room: () => roomOf(roomId) });
      await teacherCall(entry, 'finishLiveChallenge', { roomId });
      await assertFinished({ label: 'classic', entry, roomId, farm, totals: sumStates(statesByRound) });
      });
@@ -39,12 +39,12 @@ index 2e7f8f05c..70504d16c 100644
        firstBatchBytesMax: Math.max(...[...views.values()].map((view) => lineRecord(view, roomId, 0).firstBatchBytes)),
        lateBatchesDropped: [...views.values()].filter((view) => lineRecord(view, roomId, 0).finalRefusal).length,
      };
-+    await waitForStandingsHeard({ farm, roomId, label: 'rush' });
++    await waitForStandingsHeard({ farm, roomId, label: 'rush', room: () => roomOf(roomId) });
      await teacherCall(entry, 'finishLiveChallenge', { roomId });
      await assertFinished({ label: 'rush', entry, roomId, farm, totals: sumStates([states]) });
      });
 diff --git a/tests/integration/liveChallengeLaunch/liveChallengeLaunchCertification.test.mjs b/tests/integration/liveChallengeLaunch/liveChallengeLaunchCertification.test.mjs
-index 2ccefc589..2226555ea 100644
+index 2ccefc589..5ef3999f9 100644
 --- a/tests/integration/liveChallengeLaunch/liveChallengeLaunchCertification.test.mjs
 +++ b/tests/integration/liveChallengeLaunch/liveChallengeLaunchCertification.test.mjs
 @@ -52,6 +52,7 @@ import { createRequire } from 'node:module';
@@ -68,7 +68,7 @@ index 2ccefc589..2226555ea 100644
  
        await playRounds(entry, farm, roomId);
        const privateAtLastClose = await privatePlayers(roomId);
-+      await waitForStandingsHeard({ farm, roomId, label });
++      await waitForStandingsHeard({ farm, roomId, label, room: () => roomOf(roomId) });
        await teacherCall(entry, 'finishLiveChallenge', { roomId });
        const views = await waitUntil(`${label}: not every screen reached the finished game`, async () => {
          const all = await farm.views();
@@ -76,31 +76,32 @@ index 2ccefc589..2226555ea 100644
        },
      });
      const privateAtLastClose = await privatePlayers(roomId);
-+    await waitForStandingsHeard({ farm, roomId, label });
++    await waitForStandingsHeard({ farm, roomId, label, room: () => roomOf(roomId) });
      await teacherCall(entry, 'finishLiveChallenge', { roomId });
      const views = await waitUntil(`${label}: finished on every screen`, async () => {
        const all = await farm.views();
-@@ -704,6 +707,7 @@ test('a screen that never hears the final standings shows them from one server r
+@@ -703,6 +706,8 @@ test('a screen that never hears the final standings shows them from one server r
+     await teacherCall(entry, 'startLiveChallenge', { roomId });
      await playRounds(entry, farm, roomId);
      const privateAtLastClose = await privatePlayers(roomId);
++    await waitForStandingsHeard({ farm, roomId, label, room: () => roomOf(roomId) });
++    // Taken after the wait: the time a screen takes to show its final is counted from the finish, not from the wait before it.
      const finishSentAt = Date.now();
-+    await waitForStandingsHeard({ farm, roomId, label });
      await teacherCall(entry, 'finishLiveChallenge', { roomId });
      const views = await waitUntil(`${label}: finished on every screen`, async () => {
-       const all = await farm.views();
-@@ -768,6 +772,7 @@ test(`Graph Feature Rush, ${RUSH_CLASS} students: every device gets its own grap
+@@ -768,6 +773,7 @@ test(`Graph Feature Rush, ${RUSH_CLASS} students: every device gets its own grap
        graphBatchBytesTotal: payloads.reduce((total, bytes) => total + bytes, 0),
        roundFetches: sum(views, (view) => view.stats.requests.getGraphFeatureRushRound),
      };
-+    await waitForStandingsHeard({ farm, roomId, label: 'rush' });
++    await waitForStandingsHeard({ farm, roomId, label: 'rush', room: () => roomOf(roomId) });
      await teacherCall(entry, 'finishLiveChallenge', { roomId });
      const finished = await waitUntil('rush finished on every screen, with its final standings', async () => {
        const all = await farm.views();
-@@ -866,6 +871,8 @@ test(`endurance: ${ENDURANCE_MATCHES} matches in a row for ${ENDURANCE_CLASS} st
+@@ -866,6 +872,8 @@ test(`endurance: ${ENDURANCE_MATCHES} matches in a row for ${ENDURANCE_CLASS} st
        // eslint-disable-next-line no-await-in-loop
        const privateAtLastClose = await privatePlayers(roomId);
        // eslint-disable-next-line no-await-in-loop
-+      await waitForStandingsHeard({ farm, roomId, label });
++      await waitForStandingsHeard({ farm, roomId, label, room: () => roomOf(roomId) });
 +      // eslint-disable-next-line no-await-in-loop
        await teacherCall(entry, 'finishLiveChallenge', { roomId });
        // eslint-disable-next-line no-await-in-loop
@@ -179,10 +180,10 @@ index a2a356b3c..7e2d8d5d3 100644
          inviteHeard: device.inviteHeard ? { ...device.inviteHeard } : null,
 diff --git a/tests/integration/support/screensHeardStandings.mjs b/tests/integration/support/screensHeardStandings.mjs
 new file mode 100644
-index 000000000..31b9de06c
+index 000000000..cb52ea408
 --- /dev/null
 +++ b/tests/integration/support/screensHeardStandings.mjs
-@@ -0,0 +1,43 @@
+@@ -0,0 +1,81 @@
 +/*
 + * FINISH ONLY ONCE EVERY SCREEN'S STANDINGS LISTENER HAS DELIVERED.
 + *
@@ -205,33 +206,71 @@ index 000000000..31b9de06c
 + * in 60. The server SDK, which opens a stream per listener, lost none.
 + *
 + * So the certifications wait here before they finish a match. It is a
-+ * condition, not a pause: it returns as soon as every screen on the room that
-+ * has a standings listener has heard from it, and it fails, naming the
-+ * screens, if one never does. What the finish must then do is unchanged.
++ * condition, not a pause: it returns as soon as no screen on the room can
++ * still be caught by that race, and it fails, naming the screens, if one
++ * stays so. What the finish must then do is unchanged.
++ *
++ * Two kinds of screen can be caught:
++ *
++ *   - one whose standings listener is attached and has delivered nothing;
++ *   - one that has not yet heard the round close, where the server's room
++ *     says it has closed. In a question-set game a screen attaches its
++ *     listener when it hears the close, so this screen is about to attach:
++ *     finishing now has it attach as the finish commits, which is the same
++ *     race (audit four, 23 December 2026: with only the first rule, 1 trial
++ *     of 40 still lost the final on 16 clients).
++ *
++ * The second rule reads the server's room and asks for nothing the server
++ * does not say: a match that finishes with its round open (Graph Feature
++ * Rush) has no close for a screen to be behind on.
 + */
 +
-+/** The screens on `roomId` whose standings listener is attached and has delivered nothing since. */
-+export const standingsNotYetHeard = (views, roomId) => [...(views?.values?.() || [])]
-+  .filter((view) => view && view.roomId === roomId && view.online !== false && view.frozen !== true && view.standingsHeard === false)
-+  .map((view) => view.studentId);
++const watchedOnRoom = (view, roomId) => Boolean(view) && view.roomId === roomId && view.online !== false && view.frozen !== true;
 +
-+export const waitForStandingsHeard = async ({ farm, roomId, label, timeoutMs = 15_000, pollMs = 50, now = Date.now, sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); }) }) => {
++/** Whether the screen's own room is on the round the server has closed. */
++export const screenHeardClose = (view, serverRoom) => Boolean(view?.room)
++  && view.room.roundState === 'closed'
++  && view.room.currentRound === serverRoom.currentRound
++  && Number(view.room.roundVersion || 0) >= Number(serverRoom.roundVersion || 0);
++
++/**
++ * The screens on `roomId` that finishing now could catch, each with why:
++ * 'listener silent' (attached, nothing delivered) or 'close not heard' (the
++ * server's room has closed its round and the screen's has not).
++ */
++export const standingsNotYetHeard = (views, roomId, serverRoom = null) => [...(views?.values?.() || [])]
++  .filter((view) => watchedOnRoom(view, roomId))
++  .map((view) => {
++    if (view.standingsHeard === false) return { studentId: view.studentId, why: 'listener silent' };
++    if (serverRoom?.roundState === 'closed' && !screenHeardClose(view, serverRoom)) return { studentId: view.studentId, why: 'close not heard' };
++    return null;
++  })
++  .filter(Boolean);
++
++/**
++ * Wait until no screen on the room can be caught. `room` reads the server's
++ * room (the certification's own `roomOf`); it is read on every poll, with the
++ * screens' views.
++ */
++export const waitForStandingsHeard = async ({ farm, roomId, label, room, timeoutMs = 15_000, pollMs = 50, now = Date.now, sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); }) }) => {
++  if (typeof room !== 'function') throw new Error(`${label}: waitForStandingsHeard needs the server's room (room: () => roomOf(roomId))`);
 +  const deadline = now() + timeoutMs;
 +  for (;;) {
 +    // eslint-disable-next-line no-await-in-loop
-+    const waiting = standingsNotYetHeard(await farm.views(), roomId);
++    const [views, serverRoom] = await Promise.all([farm.views(), room()]);
++    const waiting = standingsNotYetHeard(views, roomId, serverRoom);
 +    if (!waiting.length) return;
-+    if (now() >= deadline) throw new Error(`${label}: before the finish, ${waiting.length} screens' standings listeners had delivered nothing in ${timeoutMs} ms: ${waiting.slice(0, 10).join(', ')}`);
++    if (now() >= deadline) throw new Error(`${label}: before the finish, ${waiting.length} screens were not ready for it in ${timeoutMs} ms: ${waiting.slice(0, 10).map((entry) => `${entry.studentId} (${entry.why})`).join(', ')}`);
 +    // eslint-disable-next-line no-await-in-loop
 +    await sleep(pollMs);
 +  }
 +};
 diff --git a/tests/platform/launchFinishWaitsForStandingsListeners.test.mjs b/tests/platform/launchFinishWaitsForStandingsListeners.test.mjs
 new file mode 100644
-index 000000000..2eaafcf3d
+index 000000000..a98c60078
 --- /dev/null
 +++ b/tests/platform/launchFinishWaitsForStandingsListeners.test.mjs
-@@ -0,0 +1,119 @@
+@@ -0,0 +1,185 @@
 +// THE LAUNCH CERTIFICATIONS FINISH A MATCH ONLY ONCE EVERY SCREEN'S STANDINGS LISTENER HAS DELIVERED.
 +//
 +// "Graph the Line Sprint, 30 students" failed at random in CI (#913 and #902,
@@ -249,11 +288,13 @@ index 000000000..2eaafcf3d
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { readFileSync } from 'node:fs';
-+import { standingsNotYetHeard, waitForStandingsHeard } from '../integration/support/screensHeardStandings.mjs';
++import { screenHeardClose, standingsNotYetHeard, waitForStandingsHeard } from '../integration/support/screensHeardStandings.mjs';
 +
 +const read = (file) => readFileSync(new URL(`../integration/${file}`, import.meta.url), 'utf8');
 +const screens = (...list) => new Map(list.map((view) => [view.studentId, view]));
-+const view = (studentId, fields = {}) => ({ studentId, roomId: 'room-1', online: true, frozen: false, standingsHeard: true, ...fields });
++const CLOSED = Object.freeze({ status: 'running', currentRound: 2, roundState: 'closed', roundVersion: 7 });
++const OPEN = Object.freeze({ status: 'running', currentRound: 2, roundState: 'open', roundVersion: 6 });
++const view = (studentId, fields = {}) => ({ studentId, roomId: 'room-1', online: true, frozen: false, standingsHeard: true, room: { ...CLOSED }, ...fields });
 +
 +test('a screen is still waiting when its standings listener is attached and has delivered nothing', () => {
 +  const views = screens(
@@ -265,10 +306,53 @@ index 000000000..2eaafcf3d
 +    view('another-room', { standingsHeard: false, roomId: 'room-2' }),
 +    view('not-on-a-room', { standingsHeard: false, roomId: null }),
 +  );
-+  assert.deepEqual(standingsNotYetHeard(views, 'room-1'), ['attached-not-heard']);
-+  assert.deepEqual(standingsNotYetHeard(views, 'room-2'), ['another-room']);
++  assert.deepEqual(standingsNotYetHeard(views, 'room-1'), [{ studentId: 'attached-not-heard', why: 'listener silent' }]);
++  assert.deepEqual(standingsNotYetHeard(views, 'room-2'), [{ studentId: 'another-room', why: 'listener silent' }]);
 +  assert.deepEqual(standingsNotYetHeard(new Map(), 'room-1'), []);
 +  assert.deepEqual(standingsNotYetHeard(null, 'room-1'), []);
++});
++
++// Audit four's gap: in a question-set game a screen attaches its listener when
++// it hears the round close. Until then it has no listener (null), and a wait
++// that only looks at attached listeners passes it over; it then attaches as
++// the finish commits.
++test('a screen with no listener yet, whose room is still open where the server has closed the round, is still waiting', () => {
++  const views = screens(
++    view('on-the-close'),
++    view('still-open', { standingsHeard: null, room: { ...OPEN } }),
++    view('a-round-behind', { standingsHeard: null, room: { ...CLOSED, currentRound: 1 } }),
++    view('older-version', { standingsHeard: null, room: { ...CLOSED, roundVersion: 6 } }),
++    view('no-room-yet', { standingsHeard: null, room: null }),
++    view('offline-and-behind', { standingsHeard: null, room: { ...OPEN }, online: false }),
++    view('frozen-and-behind', { standingsHeard: null, room: { ...OPEN }, frozen: true }),
++    view('elsewhere', { standingsHeard: null, room: { ...OPEN }, roomId: 'room-2' }),
++    view('closed-no-listener', { standingsHeard: null }),
++  );
++  assert.deepEqual(standingsNotYetHeard(views, 'room-1', CLOSED), [
++    { studentId: 'still-open', why: 'close not heard' },
++    { studentId: 'a-round-behind', why: 'close not heard' },
++    { studentId: 'older-version', why: 'close not heard' },
++    { studentId: 'no-room-yet', why: 'close not heard' },
++  ]);
++  // A silent listener is named as that, whatever the room says.
++  assert.deepEqual(standingsNotYetHeard(screens(view('silent', { standingsHeard: false, room: { ...OPEN } })), 'room-1', CLOSED), [{ studentId: 'silent', why: 'listener silent' }]);
++});
++
++test('nothing is asked that the server does not say: a round the server has open has no close to be behind on', () => {
++  // Graph Feature Rush finishes with its round open.
++  const views = screens(view('playing', { standingsHeard: null, room: { ...OPEN } }), view('listening', { standingsHeard: true, room: { ...OPEN } }));
++  assert.deepEqual(standingsNotYetHeard(views, 'room-1', OPEN), []);
++  assert.deepEqual(standingsNotYetHeard(views, 'room-1', null), []);
++  assert.deepEqual(standingsNotYetHeard(views, 'room-1', {}), []);
++});
++
++test('a screen has heard the close when its room is closed on the same round at the server\'s version or later', () => {
++  assert.equal(screenHeardClose(view('a'), CLOSED), true);
++  assert.equal(screenHeardClose(view('a', { room: { ...CLOSED, roundVersion: 8 } }), CLOSED), true);
++  assert.equal(screenHeardClose(view('a', { room: { ...CLOSED, roundVersion: 6 } }), CLOSED), false);
++  assert.equal(screenHeardClose(view('a', { room: { ...CLOSED, currentRound: 3 } }), CLOSED), false);
++  assert.equal(screenHeardClose(view('a', { room: { ...OPEN, roundVersion: 7 } }), CLOSED), false);
++  assert.equal(screenHeardClose(view('a', { room: null }), CLOSED), false);
 +});
 +
 +// A farm whose screens hear their standings at given clock times; the clock moves only when the wait sleeps.
@@ -276,8 +360,11 @@ index 000000000..2eaafcf3d
 +  let nowMs = 0;
 +  const slept = [];
 +  let reads = 0;
++  let roomReads = 0;
 +  return {
 +    farm: { views: async () => { reads += 1; return screens(...Object.entries(heardAt).map(([id, at]) => view(id, { standingsHeard: nowMs >= at }))); } },
++    room: async () => { roomReads += 1; return { ...CLOSED }; },
++    roomReads: () => roomReads,
 +    now: () => nowMs,
 +    sleep: async (ms) => { slept.push(ms); nowMs += ms; },
 +    slept,
@@ -287,15 +374,16 @@ index 000000000..2eaafcf3d
 +
 +test('the wait returns the moment every screen has heard, and not before', async () => {
 +  const clock = heldClock({ a: 0, b: 120, c: 260 });
-+  await waitForStandingsHeard({ farm: clock.farm, roomId: 'room-1', label: 'sprint', pollMs: 50, now: clock.now, sleep: clock.sleep });
++  await waitForStandingsHeard({ farm: clock.farm, room: clock.room, roomId: 'room-1', label: 'sprint', pollMs: 50, now: clock.now, sleep: clock.sleep });
 +  assert.equal(clock.now(), 300, 'the first poll at or after 260 ms');
 +  assert.deepEqual(clock.slept, [50, 50, 50, 50, 50, 50]);
 +});
 +
 +test('with every screen already heard it reads once and does not sleep', async () => {
 +  const clock = heldClock({ a: 0, b: 0 });
-+  await waitForStandingsHeard({ farm: clock.farm, roomId: 'room-1', label: 'sprint', now: clock.now, sleep: clock.sleep });
++  await waitForStandingsHeard({ farm: clock.farm, room: clock.room, roomId: 'room-1', label: 'sprint', now: clock.now, sleep: clock.sleep });
 +  assert.equal(clock.reads(), 1);
++  assert.equal(clock.roomReads(), 1, "the server's room is read with the screens");
 +  assert.deepEqual(clock.slept, []);
 +});
 +
@@ -305,13 +393,25 @@ index 000000000..2eaafcf3d
 +  const sleep = clock.sleep;
 +  clock.sleep = async (ms) => { assert.ok(clock.now() < 5_000, 'the wait went on past its limit'); await sleep(ms); };
 +  await assert.rejects(
-+    waitForStandingsHeard({ farm: clock.farm, roomId: 'room-1', label: 'classic', timeoutMs: 1_000, pollMs: 100, now: clock.now, sleep: clock.sleep }),
++    waitForStandingsHeard({ farm: clock.farm, room: clock.room, roomId: 'room-1', label: 'classic', timeoutMs: 1_000, pollMs: 100, now: clock.now, sleep: clock.sleep }),
 +    (error) => {
-+      assert.match(error.message, /^classic: before the finish, 2 screens' standings listeners had delivered nothing in 1000 ms: never-1, never-2$/);
++      assert.match(error.message, /^classic: before the finish, 2 screens were not ready for it in 1000 ms: never-1 \(listener silent\), never-2 \(listener silent\)$/);
 +      return true;
 +    },
 +  );
 +  assert.equal(clock.now(), 1_000);
++});
++
++test('the wait covers a screen that hears the close late and only then attaches', async () => {
++  // The screen hears the close at 200 ms, attaches then, and its listener delivers at 320 ms.
++  let nowMs = 0;
++  const farm = { views: async () => screens(view('late', nowMs < 200 ? { standingsHeard: null, room: { ...OPEN } } : { standingsHeard: nowMs >= 320 })) };
++  await waitForStandingsHeard({ farm, room: async () => ({ ...CLOSED }), roomId: 'room-1', label: 'sprint', pollMs: 50, now: () => nowMs, sleep: async (ms) => { assert.ok(nowMs < 5_000); nowMs += ms; } });
++  assert.equal(nowMs, 350, 'not at 0 ms, when it had no listener; not at 200 ms, when it had just attached');
++});
++
++test('the wait refuses to run without the server\'s room', async () => {
++  await assert.rejects(waitForStandingsHeard({ farm: { views: async () => screens() }, roomId: 'room-1', label: 'rush' }), /rush: waitForStandingsHeard needs the server's room/);
 +});
 +
 +test('the simulated screen reports its standings listener: none, attached and silent, or heard', () => {
@@ -332,10 +432,15 @@ index 000000000..2eaafcf3d
 +    const finishLines = lines.map((line, index) => [line, index]).filter(([line]) => /await teacherCall\(entry, 'finishLiveChallenge', \{ roomId \}\);/.test(line));
 +    assert.equal(finishLines.length, finishes, 'the finishes this test knows of');
 +    for (const [, index] of finishLines) {
-+      const before = lines.slice(Math.max(0, index - 2), index).filter((line) => !/eslint-disable-next-line/.test(line)).at(-1);
-+      assert.match(before, /^\s*await waitForStandingsHeard\(\{ farm, roomId, label(?:: '\w+')? \}\);$/, `line ${index + 1}: the line before the finish`);
++      const before = lines.slice(Math.max(0, index - 4), index).filter((line) => !/eslint-disable-next-line|^\s*\/\/|const finishSentAt = Date\.now\(\);/.test(line)).at(-1);
++      assert.match(before, /^\s*await waitForStandingsHeard\(\{ farm, roomId, label(?:: '\w+')?, room: \(\) => roomOf\(roomId\) \}\);$/, `line ${index + 1}: the wait before the finish, reading the server's room`);
 +    }
 +    assert.equal((source.match(/waitForStandingsHeard\(/g) || []).length, finishes);
++    // A time measured from the finish is taken after the wait, so the wait is not counted in it.
++    for (const [index, line] of lines.entries()) {
++      if (!/const finishSentAt = Date\.now\(\);/.test(line)) continue;
++      assert.match(lines[index + 1], /await teacherCall\(entry, 'finishLiveChallenge', \{ roomId \}\);/, `line ${index + 1}: finishSentAt is taken on the line before the finish`);
++    }
 +    // What the finish must do is unchanged: no screen may need the repair.
 +    assert.match(source, /a screen needed the final standings repair after a normal finish \(a lost delivery\)/);
 +    // And a screen that did need it says what it heard.

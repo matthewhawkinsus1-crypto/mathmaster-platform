@@ -33,6 +33,7 @@ for (let t = 0; t < TRIALS; t += 1) {
   clients.forEach(({ db }, i) => {
     stops.push(watch(db, `rooms/t${t}`, (snap) => {
       const data = snap.data(); if (!data) return;
+      state[i].room = data;
       if (data.roundState === 'closed' && !state[i].attachedAt) {
         state[i].attachedAt = Date.now();
         stops.push(watch(db, `rooms/t${t}/standings/current`, (s) => { const k = s.data()?.kind; state[i].kinds.push(k); if (k === 'final' && !state[i].finalAt) state[i].finalAt = Date.now(); }));
@@ -40,8 +41,16 @@ for (let t = 0; t < TRIALS; t += 1) {
       if (data.status === 'finished' && !state[i].finishedAt) state[i].finishedAt = Date.now();
     }));
   });
+  // Every client has heard the room before it closes, so the room's own listener is not in the race under trial.
+  for (const until = Date.now() + 10000; state.some((x) => !x.room) && Date.now() < until;) await sleep(5);
   await sleep(150);
   const close = adb.batch(); close.set(room, { roundState: 'closed' }, { merge: true }); close.set(standings, { kind: 'roundClosed', v: 1 }); await close.commit();
+  if (process.env.WAIT_SHIPPED) {
+    // The rule the patch ships, imported from the checkout: each client as a screen's view, the server's room read by the server SDK.
+    const { waitForStandingsHeard } = await import(process.argv[2] + '/tests/integration/support/screensHeardStandings.mjs');
+    const farm = { views: async () => new Map(state.map((x, i) => [i, { studentId: `c${i}`, roomId: 'r', online: true, frozen: false, standingsHeard: x.attachedAt ? x.kinds.length > 0 : null, room: x.room || null }])) };
+    await waitForStandingsHeard({ farm, roomId: 'r', label: `trial ${t}`, room: async () => (await room.get()).data(), pollMs: 5 });
+  }
   if (process.env.WAIT_CURRENT) {
     // The fix under trial: finish only once every client's standings listener has delivered since it attached.
     const until = Date.now() + 10000;

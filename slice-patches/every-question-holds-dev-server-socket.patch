@@ -1,0 +1,146 @@
+diff --git a/tests/browser/everyQuestionRenders.mjs b/tests/browser/everyQuestionRenders.mjs
+index 771958cc0..03e28ffb7 100644
+--- a/tests/browser/everyQuestionRenders.mjs
++++ b/tests/browser/everyQuestionRenders.mjs
+@@ -43,6 +43,7 @@ import { spawn } from 'node:child_process';
+ import { mkdirSync, writeFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { holdDevServerSocket } from './support/devServerSocket.mjs';
+ import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+@@ -292,6 +293,8 @@ const openPage = async (device, { textScale = 1 } = {}) => {
+     hasTouch: device.hasTouch || false,
+     reducedMotion: 'reduce',
+   });
++  // No reload from the dev server under the driver (support/devServerSocket.mjs).
++  await holdDevServerSocket(context, ORIGIN);
+   const page = await context.newPage();
+   page.setDefaultTimeout(15000);
+   const state = { errors: [], current: null };
+diff --git a/tests/browser/support/devServerSocket.mjs b/tests/browser/support/devServerSocket.mjs
+new file mode 100644
+index 000000000..a66b11832
+--- /dev/null
++++ b/tests/browser/support/devServerSocket.mjs
+@@ -0,0 +1,47 @@
++/*
++ * A DRIVER'S PAGE TAKES NO RELOAD FROM THE DEV SERVER (everyQuestionRenders.mjs).
++ *
++ * A page served by the Vite dev server opens a socket back to it, for a
++ * developer's live reload. Through that socket the page is reloaded in two
++ * ways, neither of which a driver wants:
++ *
++ *   - the server tells every page to reload (a watched file changed, a
++ *     dependency was prepared late);
++ *   - the socket closes for ONE page, whose own script then waits for the
++ *     server to answer and reloads itself ("server connection lost").
++ *
++ * A reload under a driver destroys the page it is reading. Playwright says
++ * "Execution context was destroyed, most likely because of a navigation", the
++ * driver reports that the question could not be rendered, and the next run
++ * passes: #914 and #923 (22 and 23 December 2026), each one question of 508,
++ * each on one of the four pages the driver runs at once. One page of four is
++ * what a closed socket does; a server's reload reaches all four. Closing one
++ * page's socket on purpose reloaded that page alone and failed its question;
++ * touching a served file reloaded all four.
++ *
++ * So the driver answers the socket itself and never connects it to the
++ * server: the page's script finds its socket open, hears nothing, and is
++ * never told to reload or that the connection was lost. Everything a question
++ * needs comes over ordinary requests, which are untouched. Only sockets to
++ * the dev server's own host are held.
++ */
++
++/** A matcher for sockets to the host that serves `origin`. */
++export const isDevServerSocket = (origin) => {
++  const { host } = new URL(origin);
++  return (url) => {
++    try {
++      const parsed = url instanceof URL ? url : new URL(String(url));
++      return (parsed.protocol === 'ws:' || parsed.protocol === 'wss:') && parsed.host === host;
++    } catch {
++      return false;
++    }
++  };
++};
++
++/** Answer the dev server's socket for every page of `context`, without connecting it to the server. */
++export const holdDevServerSocket = (context, origin) => context.routeWebSocket(isDevServerSocket(origin), (socket) => {
++  // Not connected to the server (no connectToServer): Playwright keeps it open
++  // for the page. What the page sends goes nowhere.
++  socket.onMessage(() => {});
++});
+diff --git a/tests/platform/everyQuestionHoldsDevServerSocket.test.mjs b/tests/platform/everyQuestionHoldsDevServerSocket.test.mjs
+new file mode 100644
+index 000000000..26d3a1b00
+--- /dev/null
++++ b/tests/platform/everyQuestionHoldsDevServerSocket.test.mjs
+@@ -0,0 +1,66 @@
++// THE EVERY-QUESTION DRIVER'S PAGES TAKE NO RELOAD FROM THE DEV SERVER.
++//
++// every-question-renders failed one question of 508 with "Execution context
++// was destroyed, most likely because of a navigation" on #914 and on #923 and
++// passed when run again. The page had been reloaded through the dev server's
++// live-reload socket (tests/browser/support/devServerSocket.mjs says how that
++// was shown). The driver now answers that socket itself. Here: which sockets
++// it holds, that a held socket is never connected to the server, and that
++// every page the driver opens is held before it loads.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { holdDevServerSocket, isDevServerSocket } from '../browser/support/devServerSocket.mjs';
++
++test("only sockets to the dev server's own host are held", () => {
++  const held = isDevServerSocket('http://127.0.0.1:5199');
++  assert.equal(held(new URL('ws://127.0.0.1:5199/?token=abc')), true, "the dev server's socket");
++  assert.equal(held('ws://127.0.0.1:5199/'), true, 'given as text');
++  assert.equal(held(new URL('wss://127.0.0.1:5199/')), true);
++  assert.equal(held(new URL('ws://127.0.0.1:8080/')), false, 'another port is another server (an emulator)');
++  assert.equal(held(new URL('ws://localhost:5199/')), false, 'another host');
++  assert.equal(held(new URL('wss://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel')), false);
++  assert.equal(held(new URL('http://127.0.0.1:5199/tests/browser/everyQuestionRenders.html')), false, 'an ordinary request is not a socket');
++  assert.equal(held('not an address'), false);
++  // The matcher follows the origin it is given.
++  assert.equal(isDevServerSocket('http://127.0.0.1:5231')(new URL('ws://127.0.0.1:5231/')), true);
++  assert.equal(isDevServerSocket('http://127.0.0.1:5231')(new URL('ws://127.0.0.1:5199/')), false);
++});
++
++test('a held socket is answered for the page and never connected to the server', async () => {
++  const routed = [];
++  const context = { routeWebSocket: async (matcher, handler) => { routed.push({ matcher, handler }); } };
++  await holdDevServerSocket(context, 'http://127.0.0.1:5199');
++  assert.equal(routed.length, 1);
++  assert.equal(routed[0].matcher(new URL('ws://127.0.0.1:5199/?token=abc')), true);
++  assert.equal(routed[0].matcher(new URL('ws://127.0.0.1:9099/')), false);
++  const calls = [];
++  const socket = {
++    onMessage: (listener) => { calls.push('onMessage'); assert.equal(listener('{"type":"ping"}'), undefined, 'what the page sends goes nowhere'); },
++    connectToServer: () => { calls.push('connectToServer'); return {}; },
++    close: () => { calls.push('close'); },
++    send: () => { calls.push('send'); },
++  };
++  routed[0].handler(socket);
++  // Connected, the server could reload the page; closed, the page's own script would.
++  assert.deepEqual(calls, ['onMessage']);
++});
++
++test('the driver holds the socket for every page it opens, before the page exists', () => {
++  const driver = readFileSync(new URL('../browser/everyQuestionRenders.mjs', import.meta.url), 'utf8');
++  assert.match(driver, /^import \{ holdDevServerSocket \} from '\.\/support\/devServerSocket\.mjs';$/m);
++  // One place opens a context, and every page comes from it.
++  assert.equal((driver.match(/browser\.newContext\(/g) || []).length, 1);
++  assert.equal((driver.match(/\.newPage\(\)/g) || []).length, 1);
++  const open = driver.slice(driver.indexOf('const openPage = async (device'), driver.indexOf('return { page, context, state };'));
++  const contextAt = open.indexOf('const context = await browser.newContext({');
++  const holdAt = open.indexOf('await holdDevServerSocket(context, ORIGIN);');
++  const pageAt = open.indexOf('const page = await context.newPage();');
++  const gotoAt = open.indexOf('await page.goto(');
++  assert.ok(contextAt >= 0 && holdAt > contextAt && pageAt > holdAt && gotoAt > pageAt, 'context, then the hold, then the page, then its load');
++  // ORIGIN is the server the driver loads its page from.
++  assert.match(open, /await page\.goto\(`\$\{ORIGIN\}\/tests\/browser\/everyQuestionRenders\.html`/);
++  // A reload that does happen is still a finding: the driver does not catch and retry it.
++  assert.match(driver, /the driver could not render it: /);
++  assert.doesNotMatch(driver, /Execution context was destroyed/);
++});
