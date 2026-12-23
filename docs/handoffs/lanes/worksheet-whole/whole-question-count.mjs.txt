@@ -1,0 +1,96 @@
+/*
+ * THE COUNT (L0): how many built-in questions today's student worksheet shows whole.
+ * Section 8 of docs/plans/2026-12-22-parent-access-design.md. Read-only measurement; not product code, not a test.
+ *
+ *   Run it in a scratch checkout with its packages installed (npm ci), never in a checkout you will commit from:
+ *     cp whole-question-count.mjs.txt /tmp/count.mjs && node /tmp/count.mjs <path to the checkout> [made-up viewer id]
+ *
+ * It writes one temporary file into that checkout (a copy of teacherAssignmentWorksheetExport.js that also hands
+ * back the questions it prints) and removes it at the end. The rules (`judge`) compare what a question holds with
+ * the sheet's words, choices and pictures. Three results: whole; parts missing (labels or choices of the answer
+ * parts); cannot be done from the sheet (cards, table, data or picture missing).
+ *
+ * IT MEASURES TODAY'S SHEET, NOT A MENDED ONE. The rules know only the fields the sheet has at main 870b3d781, and
+ * some kinds are failed outright (figureMatch, transformationsLab identify, linearTableWorkbench with no table).
+ * After a fix that adds a field to the sheet, teach `text` and `judge` to read it, or the count will not move.
+ */
+import { readFileSync, readdirSync, writeFileSync, rmSync } from 'node:fs';
+import { join, basename, resolve } from 'node:path';
+
+const ROOT = resolve(process.argv[2] || '.');
+const VIEWER = process.argv[3] || 'family-view';
+const load = (p) => import(join(ROOT, p));
+
+/* ---- the rules ---- */
+const n=s=>String(s??'').replace(/[−–]/g,'-').replace(/\\(left|right|,|;|!|text|mathrm|dfrac|tfrac|frac)/g,'').replace(/[\s$\\{}*·]/g,'').toLowerCase();
+const text=o=>n([o.print.prompt,o.print.directions,o.print.scenario,...o.print.givens,...o.print.choices.map(c=>c.text)].join(' '));
+
+const kinds=o=>new Set(o.print.visuals.map(v=>v.kind));
+const lab=x=>x==null?'':typeof x==='object'?(x.label??x.text??x.title??x.latex??''):x;
+const ptIn=(t,p)=>t.includes(n(`(${p.x},${p.y})`));
+// Returns {need:[missing things the question cannot be done without], part:[answer parts/choices not on the sheet]}
+const judge=o=>{ const q=o.q,t=text(o),K=kinds(o),need=[],part=[]; const miss=(v)=>{const s=n(lab(v));return s&&!t.includes(s)};
+ const type=o.type;
+ if(type==='figureMatch') need.push('cards');
+ if(type==='graphChoicePreview'){ if((q.workflow?.[0]?.choices||[]).some(miss)) need.push('choices'); if(/graph shown|shown/i.test(q.prompt)&&!K.size) need.push('graph'); }
+ if(type==='functionGraph') part.push('stages');
+ if(type==='openSortBoard'){ if((q.items||[]).some(i=>[i.label,i.text,i.latex].filter(Boolean).some(miss)||i.graph||i.table||i.figure)) need.push('cards'); if((q.categories||[]).some(miss)) part.push('group names'); }
+ if(type==='relationMapping'&&!K.has('mapping')&&(q.pairs||[]).some(p=>!ptIn(t,Array.isArray(p)?{x:p[0],y:p[1]}:p))) need.push('pairs');
+ if(type==='linearTableWorkbench'&&!K.has('table')) need.push('table');
+ if(type==='representationBridge'){ const s=q.source||{}; if(s.prompt&&miss(s.prompt)) need.push('situation'); if((s.points||s.rows||[]).some(p=>!ptIn(t,p))&&!K.size) need.push(s.kind==='table'?'table':'graph'); if(s.equation&&miss(s.equation)) need.push('equation'); if(Object.values(q.context||{}).some(c=>c?.choices?.some(miss))) part.push('choices'); }
+ if(type==='responseFormats'){ const all=[...(q.tiles||[]),...(q.options||[]),...(q.choices||[]),...(q.rows||[]),...(q.columns||[]),...(q.lines||[]),...(q.blanks||[]).flatMap(b=>b.options||b.choices||[])]; if(all.some(miss)) need.push('tiles, choices or rows'); }
+ if(type==='dataModelingLab'&&(q.points||[]).some(p=>!ptIn(t,p))) need.push('data');
+ if(type==='transformationsLab'){ if(q.mode==='plotTransform'&&(q.sourcePoints||[]).some(p=>!ptIn(t,p))) need.push('labelled points'); if(q.mode==='identify') need.push('graph'); if(['describe','match'].includes(q.mode)&&!/[=]/.test(q.prompt)) need.push('graph'); if(q.mode==='match'&&/dashed graph is|target transformation/i.test(q.prompt)) need.push('graph'); }
+ if(type==='relationshipModel'&&(q.quantities||[]).some(miss)) part.push('choices');
+ if(type==='relationshipModel'&&q.scenario&&miss(q.scenario)) need.push('situation');
+ if(type==='expressionMeaning') part.push('choices');
+ if(type==='contextInterpretation'&&(q.quantityChoices||[]).some(miss)) part.push('choices');
+ if(type==='functionCharacteristics'&&(q.behaviorChoices||[]).some(miss)) part.push('choices');
+ (q.answerFields||[]).forEach(f=>{ if((f.options||[]).some(miss)) part.push('choices'); if(miss(f.label)) part.push('part label'); });
+ (q.analysisRequests||[]).forEach(f=>{ if(f.label&&miss(f.label)) part.push('part label'); });
+ return {need:[...new Set(need)],part:[...new Set(part)]};
+};
+
+const verdict = (o) => {
+  const j = judge(o);
+  if (o.type === 'matrixLab' && /already shown/.test(o.q.prompt) && !kinds(o).has('matrices')) j.need.push('matrix');
+  // One box labelled "Answer" or "n =" loses nothing.
+  if (o.type === 'multiAnswer' && (o.q.answerFields || []).length === 1 && !j.part.includes('choices')) j.part = [];
+  const drawn = (list) => (list || []).some((i) => i.graph || i.table || i.figure);
+  const picture = o.type === 'graphChoicePreview' || j.need.some((x) => ['graph', 'labelled points', 'data', 'matrix'].includes(x))
+    || (o.type === 'figureMatch' && drawn(o.q.workflow?.[0]?.items)) || (o.type === 'openSortBoard' && drawn(o.q.items));
+  return { type: o.type, role: o.role, ...j, picture, result: j.need.length ? 'cannot' : j.part.length ? 'parts' : 'whole' };
+};
+
+/* ---- the questions, through the platform's own importer and worksheet builder ---- */
+const source = join(ROOT, 'src/platform/resources/teacherAssignmentWorksheetExport.js');
+const temporary = join(ROOT, 'src/platform/resources/zzCountOnly.js');
+const patched = readFileSync(source, 'utf8').replace(/^  return buildAssignmentWorksheetModel\(\{/m, '  globalThis.countEntries = printableEntries;\n  return buildAssignmentWorksheetModel({');
+if (!patched.includes('countEntries')) throw new Error('The worksheet builder has changed: the copy could not be made.');
+writeFileSync(temporary, patched);
+const all = [];
+let files = [];
+try {
+  const { parseAssignmentBlueprintText } = await load('src/assignmentBlueprint.js');
+  const { buildTeacherAssignmentWorksheetModel } = await load('src/platform/resources/zzCountOnly.js');
+  const walk = (dir) => readdirSync(dir, { withFileTypes: true }).forEach((e) => (e.isDirectory() ? walk(join(dir, e.name)) : e.name.endsWith('.json') && files.push(join(dir, e.name))));
+  walk(join(ROOT, 'teacher-import-jsons'));
+  for (const file of files) {
+    const assignment = parseAssignmentBlueprintText(readFileSync(file, 'utf8')).assignmentV5;
+    const model = buildTeacherAssignmentWorksheetModel({ assignment: { id: `l0-${basename(file, '.json')}`, ...assignment }, student: { id: VIEWER } });
+    const sheet = new Map(model.sections.flatMap((s) => s.questions).map((q) => [q.sourceIndex, q]));
+    globalThis.countEntries.forEach((e) => {
+      const q = JSON.parse(JSON.stringify(e.question));
+      all.push(verdict({ q, type: q.type || q.toolId, role: e.sectionRole, print: sheet.get(e.sourceIndex) }));
+    });
+  }
+} finally { rmSync(temporary, { force: true }); }
+
+/* ---- the totals ---- */
+const tally = (list) => ({ all: list.length, whole: 0, parts: 0, cannot: 0, ...list.reduce((m, r) => ({ ...m, [r.result]: (m[r.result] || 0) + 1 }), {}) });
+console.log(`${files.length} lesson files`, tally(all));
+console.table(Object.fromEntries([...new Set(all.map((r) => r.type))].map((t) => [t, tally(all.filter((r) => r.type === t))])));
+const parts = all.filter((r) => r.result === 'parts');
+const cannot = all.filter((r) => r.result === 'cannot');
+console.log('parts missing: choices', parts.filter((r) => r.part.includes('choices')).length, '| labels only', parts.filter((r) => !r.part.includes('choices')).length);
+console.log('cannot: needs a picture', cannot.filter((r) => r.picture).length, '| words or a table', cannot.filter((r) => !r.picture).length);

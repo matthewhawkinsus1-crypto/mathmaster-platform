@@ -1,0 +1,66 @@
+# Lane: the printed worksheet, whole
+
+Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
+
+## 2026-12-23 (UTC): step 1, the claim. Nothing is cut yet.
+
+**The parent access lane's count is right for what it measured, and the real position is worse.** It counted words and choices. The printed pages also lose parts of graphs.
+
+| All 1,729 built-in questions | Their count | Mine, same rules | After looking at the pages |
+| --- | --- | --- | --- |
+| Whole | 772 | 772 | **583** |
+| Parts missing (labels or choices) | 806 | 806 | 806 |
+| Cannot be done from the sheet | 151 | 151 | 151 |
+| Words are whole, but the graph or the place to graph is not | not counted | not counted | **189** |
+
+What the 189 lose (a question can lose more than one):
+
+| Lost on paper | Questions |
+| --- | --- |
+| Told to graph, but no grid is printed (105 are systems of equations and inequalities) | 125 |
+| Told to solve and then graph, but no number line is printed | 42 |
+| The dots at the ends of a graph, open or closed, are not drawn | 18 |
+| The names on the axes are not drawn | 10 |
+| The names of points or lines are not drawn | 2 |
+| The grid runs from -10 to 10, but the line needs 0 to 700 | 2 |
+
+A student can sketch a grid by hand, so the first two rows are softer than the rest. The dots are not: in the 7 built-in questions with an open end, the dot decides the answer.
+
+![Four printed pages today](worksheet-whole/2026-12-23-before.png)
+
+Top left: questions 5 and 7 print the inequality the student is to work out. Top right: questions with no statements or choices to pick from. Bottom left: "The table shows", and no table. Bottom right: a restricted graph with no dots at its ends.
+
+### The five that print the answer
+
+Confirmed, exactly five: `m3l3-cw-5`, `m3l3-cw-7`, `m3l3h-cw-3`, `m3l3h-cw-4`, `m3l3h-cw-14`. All are number line questions in the lesson on modeling and solving inequalities, regular and honors. **The student's screen does not show that inequality;** only paper does. No other "Given" line states something the question's own words leave for the student.
+
+### A trap for the later slices
+
+Authors often write the right choice first. The screen shuffles choices for that reason. **Printing them in stored order would give the key away.** Every slice that prints choices or cards must use the screen's own order, and the test must check order as well as words.
+
+### How it was done
+
+- Their script, unchanged, with two made-up viewers: both gave the same table.
+- Every question also went through the importer and worksheet builder into one file, and `picture-loss-count.mjs.txt` compared it with what the sheet draws. The two wrong grids were counted by a separate check that compared the printed grid with the question's own.
+- 12 lessons were printed as real PDFs by the product's own renderer in Chromium, 196 pages. I looked at contact sheets of pages from 8 of them, not at every page.
+- The scripts are in `worksheet-whole/`. They write a temporary file into the checkout they are given, so use a scratch one.
+
+**Not checked:** teachers' own lessons, My Math Path questions, and paper from a real printer. No live system or student data was touched. No test suite was run, because no product code has changed.
+
+### Next
+
+1. The five number line questions, alone, with a test over every built-in question.
+2. Answer labels and choices (806 questions), then cards and simple tables, then pictures and grids.
+
+## Polish notes
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Answer Key PDF, exported from an assignment | 674 of the 1,729 built-in questions print no answer at all, among them every step-by-step algebra, systems and number line question | yes | teacher | `src/platform/resources/assignmentWorksheetPdfModel.js`, `answerLinesFromResolvedQuestion` | built-in lessons, made-up viewer |
+| Any worksheet PDF, "Given" box | An inequality is printed twice, once as "Equation" and once as "Inequality" (44 questions); 21 show `>=` or `<=` for ≥ or ≤ | yes | student, teacher | same file, `structuredGivenLinesFromResolvedQuestion` | same |
+| Worksheet PDF, radical equations (honors, step algebra) | `sqrt(x + 4)` or `nthRoot(3x + 4, 3)` in place of a root sign (10 questions); one shows bare dollar signs | yes | student, teacher | same function | same |
+| Any worksheet PDF, page ends | A section heading alone at the foot of a page, with its first question on the next | yes | student, teacher | `src/platform/resources/assignmentWorksheetPdf.js`, `buildPages` | same |
+| Any worksheet PDF, answer boxes | The boxes are written to have ruled lines, and print empty | no | student, teacher | same file, `linedWorkspace` | same |
+| Worksheet PDF, some relationship questions | The situation is printed twice, one copy above the other (3 questions) | yes | student, teacher | `assignmentWorksheetPdfModel.js`, `printableQuestionFromResolved` | same |
+| Worksheet PDF, steep exponential graph | Axis numbers such as 42.333333 | yes | student, teacher | `src/platform/resources/assignmentWorksheetVisuals.js`, `ticks` | same |
+| Worksheet PDF, matrices | Each row of numbers sits in a full box, not between brackets | no | student, teacher | same file, `matrixNode` | same |

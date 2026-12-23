@@ -1,0 +1,20 @@
+// node dump.mjs <checkout> <viewer> <outfile> : every built-in question with its sheets (student, teacher, key)
+import { readFileSync, readdirSync, writeFileSync, rmSync } from 'node:fs';
+import { join, basename, resolve, relative } from 'node:path';
+const ROOT=resolve(process.argv[2]), VIEWER=process.argv[3], OUT=process.argv[4];
+const src=join(ROOT,'src/platform/resources/teacherAssignmentWorksheetExport.js');
+const tmpName=`zzDump${process.pid}.js`; const tmp=join(ROOT,'src/platform/resources',tmpName);
+const p=readFileSync(src,'utf8').replace(/^  return buildAssignmentWorksheetModel\(\{/m,'  globalThis.countEntries = printableEntries;\n  return buildAssignmentWorksheetModel({');
+if(!p.includes('countEntries')) throw new Error('patch'); writeFileSync(tmp,p);
+const all=[]; const files=[];
+try{
+ const {parseAssignmentBlueprintText}=await import(join(ROOT,'src/assignmentBlueprint.js'));
+ const {buildTeacherAssignmentWorksheetModel:build}=await import(tmp);
+ const walk=d=>readdirSync(d,{withFileTypes:true}).forEach(e=>e.isDirectory()?walk(join(d,e.name)):e.name.endsWith('.json')&&files.push(join(d,e.name))); walk(join(ROOT,'teacher-import-jsons')); files.sort();
+ for(const f of files){ const a={id:`l0-${basename(f,'.json')}`,...parseAssignmentBlueprintText(readFileSync(f,'utf8')).assignmentV5};
+  const sheets={}; for(const m of ['student','teacher','answerKey']){ const model=build({assignment:a,student:{id:VIEWER},outputMode:m}); sheets[m]=model; }
+  const by=m=>new Map(sheets[m].sections.flatMap(s=>s.questions).map(q=>[q.sourceIndex,q])); const s=by('student'),t=by('teacher'),k=by('answerKey');
+  globalThis.countEntries.forEach(e=>all.push({file:relative(ROOT,f),title:sheets.student.title,i:e.sourceIndex,role:e.sectionRole,section:e.sectionLabel,q:JSON.parse(JSON.stringify(e.question)),print:s.get(e.sourceIndex),teacher:t.get(e.sourceIndex),key:k.get(e.sourceIndex)}));
+ }
+}finally{rmSync(tmp,{force:true})}
+writeFileSync(OUT,JSON.stringify(all)); console.log(files.length,'files',all.length,'questions');

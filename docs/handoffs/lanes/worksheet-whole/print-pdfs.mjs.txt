@@ -1,0 +1,10 @@
+// node pdf.mjs <port> <models.json> <outdir> [workers] : models = [{name, model}] -> real PDFs from the product's own renderer
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+const { chromium } = createRequire('/home/user/mathmaster-platform/')('playwright');
+const [port,file,out,w='3']=process.argv.slice(2); mkdirSync(out,{recursive:true});
+const jobs=JSON.parse(readFileSync(file)); const b=await chromium.launch(); const errs=[];
+await Promise.all(Array.from({length:Math.min(+w,jobs.length)},async()=>{ const p=await b.newPage({deviceScaleFactor:1}); p.on('pageerror',e=>errs.push(String(e)));
+ await p.goto(`http://127.0.0.1:${port}/scratchpdf/index.html`); await p.waitForFunction('window.ready',null,{timeout:60000});
+ for(let j;(j=jobs.shift());){ try{ const r=await p.evaluate(m=>window.makePdf(m),j.model); writeFileSync(`${out}/${j.name}.pdf`,Buffer.from(r.b64,'base64')); console.log('ok',j.name,r.pages,'pages'); }catch(e){ console.log('FAIL',j.name,String(e.message).split('\n')[0]); } } }));
+await b.close(); if(errs.length) console.log('page errors',[...new Set(errs)]);
