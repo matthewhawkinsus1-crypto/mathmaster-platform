@@ -11,7 +11,7 @@
 | 2 | `TEST-ONE-TOOL-FOR-LARGE-TEXT` (form 2) | Fault B. Tablets and zoomed Chromebooks stay as today. On assignments with large text the two tools also close each other | **Audit: TAKE**, once the owner says yes |
 | none | `TEST-QUESTION-KEEPS-READABLE-WIDTH` (form 1) | Its tool covers the question on small windows | **Withdrawn. Audit: DO NOT TAKE.** Kept on file |
 
-A separate patch, `ASSIGNMENT-SHEET-BESIDE-QUESTION`, puts the reference sheet beside an ordinary assignment's question on small screens. Its full suite is running.
+A separate patch, `ASSIGNMENT-SHEET-BESIDE-QUESTION`, puts the reference sheet beside an ordinary assignment's question on small screens. Its full suite passed. Sent to the audit.
 
 Form 2 was walked in a teacher's own Test at 14 window and text sizes: nothing is covered. All on main `44403d0d1fe9`. Shas, trees, tests, bytes and the table of the two forms are in the patches' README.
 
@@ -20,6 +20,10 @@ Form 2 was walked in a teacher's own Test at 14 window and text sizes: nothing i
 **The lead's ruling, 04:20 UTC:** test form 2 in a teacher's Test too, add the assignment fault below as a polish row, and send patch 1 and the form as two pull requests: joined, they fail the ledger.
 
 **The lead's ruling, 03:14 UTC:** add audit three's test, and cut the second form, because students copy numbers from the question into the calculator.
+
+## A secure Test's scratchpad loses its drawing: reproduced, not cut
+
+On main, in the secure Test's sandbox page: a line is drawn (1,698 dots of ink), "Save & Close" is pressed, and the scratchpad opens again with none. The same after moving to another question and back. Found by this lane's audit; the design is with the lead.
 
 ## A teacher's own Test, seen on the emulators
 
@@ -136,6 +140,7 @@ In `secure-test-squeeze/rig/`, built from the first-hour and Safari lanes' rigs.
 | Digital SAT practice test with a wide tool in it, 1400 wide and up, tools left open while moving (row 353) | The question is one word a line, or a tool covers its start | yes | student, once a practice test has such a question | `src/components/assessment/examToolDrawerHooks.js` (patch 1) | made-up student and question |
 | Ordinary assignment, upright tablet, 175% zoom or a phone held sideways, press References | The sheet lies over half the task, the table and the answer box | yes | student | `src/components/student/MathToolMobileLayout.css:53` clears the room; the cure is in `AssignmentReferenceSheet.jsx` (patch `ASSIGNMENT-SHEET-BESIDE-QUESTION`) | found by this lane's audit, made-up lesson |
 | Phone, ordinary assignment, press References | The sheet covers the whole question, so formulas and numbers are never seen together | no | student | `src/components/assessment/AssignmentReferenceSheet.jsx` | made-up lesson |
+| Secure test, a question with a tool: draw on the scratchpad, Save & Close, open it again | The drawing is gone | yes | student | the Test gives `src/QuestionEngine.jsx` (`openScratchpad`) nowhere to keep pages; design with the lead | sandbox Test, made-up question |
 | Digital SAT practice test, one tool open, upright tablet | The question is a thin column, two to four words a line | yes | student | `src/platform/assessment/examToolLayout.js` (form 1; form 2 leaves it) | made-up student, long question |
 | Digital SAT practice test, both tools open, text at 200% | Two words a line between the tools | no | student | the same file (either form) | the same |
 | Digital SAT practice test, reference sheet open, text at 200% | "Close" touches the right edge of its button | no | student | `src/components/assessment/SatReferenceSheet.jsx` | the same |

@@ -112,7 +112,7 @@ A real Chromebook or tablet, Safari, Firefox, dark mode and forced colours with 
 | 390 by 844 | the sheet covers the question | the same |
 
 - **Tests:** a new one in `tests/platform/referenceSheetShell.test.mjs`, red when either half of the cure is taken out. The new hand-run `tests/browser/assignmentReferenceSheetRoom.mjs` gives 3 of 6 sizes right on main and 6 of 6 with the patch.
-- **Full suite:** still running.
+- **Full suite,** four shards, alone, on the exact tree: 22,160 run, 22,158 passed, 0 failed, 2 skipped; all four exit 0.
 - **With the two forms above:** either order gives the same product code. They conflict in one ledger record only (`AssignmentReferenceSheet.jsx.json`). Keep both entries.
 - **With row 33:** applies.
 - **Not checked:** larger text, a real device, Safari, Firefox.
