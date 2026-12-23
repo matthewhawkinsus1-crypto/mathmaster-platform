@@ -2,21 +2,21 @@
 
 **HELD. Nothing here is on `main` or in a pull request.** The owner accepted EV1 to EV4 and CR1 on 23 December 2026. That is a yes to build, not to merge or to turn anything on.
 
-**For `main` at `0d0883f236ff`** (tree `1eceb491a920edc4ce6dc1cf94ad81f366c38628`). Apply with `git apply --index`.
+**For `main` at `dc8f618d28a3`** (tree `b37019eb21590450b7625f5476b7ff85884978aa`). Apply with `git apply --index`.
 
 | Patch | sha256 | Tree after it | Since the cuts audit three confirmed on `c9734b4b6bbe` |
 | --- | --- | --- | --- |
-| `EV-1` | `36a0fefdb5e9e1677a79ec9a4130f4fc8d5d6dca2e2bfa9e8bba6fbd85759d30` | `0700e10c10547ba278ffef8e647e5699b9293f6a` | **Changed**, fifth cut, below |
-| `EV-1-VITE`, on `EV-1` | `fe997039248ad9598c721a3a0add3d8aa099784acdd03ab42ba97ae63930d6ce` | `11145feabf9fa19ce5636302874fbf8c4a1f5d1a` | Moved only: import lines changed place in `vite.config.js` |
-| `EV-1C`, on `EV-1` | `1d096b288aa3d69cf01f0f42e3bac1aa08f006e8488d7905b91064ebc7100ba2` | `66c70163ddbdfed3e69922ab65f6d02a4afd8c7b` | Same bytes |
-| `CR-1` | `cfb4a9a6fe2a39b368496c27040ac9f1400d46378c22502652a6de9db74ded45` | `e83d89f4de5b020611fc3222b96649548936ddc2` | Moved beside a changed row in the register of switches, and the tighter test the audit asked for is in. **Then changed again**, below |
-| `CR-1-VITE`, on `CR-1` | `e8536a47ae077122ae0647abf125ee801ec8e265ddbab32deaa0e71b7711e010` | `77df1431b4574f8b42e7a5a3e39bfdbcd76e9b2f` | Moved only, as `EV-1-VITE` |
+| `EV-1` | `36a0fefdb5e9e1677a79ec9a4130f4fc8d5d6dca2e2bfa9e8bba6fbd85759d30` | `0372be3a97dee50d7c4cc506f81d4f958e7cf662` | **Changed**, fifth cut, below |
+| `EV-1-VITE`, on `EV-1` | `fe997039248ad9598c721a3a0add3d8aa099784acdd03ab42ba97ae63930d6ce` | `99f161b2dcba7fc943e96d13fd0c73070e1308c3` | Moved only: import lines changed place in `vite.config.js` |
+| `EV-1C`, on `EV-1` | `1d096b288aa3d69cf01f0f42e3bac1aa08f006e8488d7905b91064ebc7100ba2` | `b3a16e5ce221aad790ca97639bf3c40dc29733de` | Same bytes |
+| `CR-1` | `fc6886e5d53a99a938a042755b39c34b1b448410504d3397505869638d83fde3` | `499dd230cbbd612c29c0f58a1884b45cadb502a4` | Moved beside a changed row in the register of switches, and the tighter test the audit asked for is in. **Then changed again**, below |
+| `CR-1-VITE`, on `CR-1` | `e8536a47ae077122ae0647abf125ee801ec8e265ddbab32deaa0e71b7711e010` | `d4a1ccb65007a6611840d57a3025a6a4e5045f1d` | Moved only, as `EV-1-VITE` |
 
-All five together: `2791b17b85282ecd733428895f3e01d32c884314`, in the order above.
+All five together: `dd1331261c6427b6a4c7053b3f76e904ed245c65`, in the order above.
 
 **Fonts.** CI draws most teacher screens in Liberation Sans and `system-ui` text in DejaVu Sans; these containers drew both in Inter until the lanes lead's ruling of 14:12 UTC. What follows was run again in CI's fonts on `0d0883f236ff`, with the shared rig at `933dde7ac`. Pictures drawn in CI's fonts: the two of the learning profile, [the District tab](pictures/cr-1-district-chromebook.jpg) and [the tab on a phone at 200% text, before and after](pictures/cr-1-district-large-text-phone.jpg). **Every other picture here is drawn in Inter.**
 
-**`CR-1` changed, 23 December. Not confirmed yet: audit three found nothing against it and waits for the suites on this cut.** At 200% text on a phone, which I had not tried before, the six-week chart, the campus table and the words in the day cards ran past their space; on a Chromebook at 200%, "Wednesday" did. Now the chart is two rows of three, the day cards widen with the text, long words break, and the campus table scrolls in its own box. At the usual text size it looks as it did. Held by `tests/browser/sampleDistrictFits.mjs`: nine sizes, both teacher views, light and dark; exit 0 on this cut, exit 1 on the last one and with each of the five changes taken out. **No CI job runs it yet.**
+**`CR-1` changed, 23 December. Not confirmed: the last cut turned one test of the full suite red (a plain screenshot in a touch context, in my own browser check). This cut mends that and stands the six bars on one line. Its suites are running.** At 200% text on a phone, which I had not tried before, the six-week chart, the campus table and the words in the day cards ran past their space; on a Chromebook at 200%, "Wednesday" did. Now the chart is two rows of three, the day cards widen with the text, long words break, and the campus table scrolls in its own box. At the usual text size it looks as it did. Held by `tests/browser/sampleDistrictFits.mjs`: nine sizes, both teacher views, light and dark; exit 0 on this cut, exit 1 on the last one and with each of the five changes taken out. **No CI job runs it yet.**
 
 **`EV-1` in CI's fonts:** `lessonWorkProfile.mjs` exit 0 on this cut and 1 on the second cut; `contrastReview.mjs` on the learning profile exit 0, light and dark, on `main` alone, switched off and switched on; the new line is 5.74 to 1 in light and 9.37 in dark. Switched off, the page's four pictures are the same files as `main`'s.
 

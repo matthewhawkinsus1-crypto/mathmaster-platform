@@ -32,6 +32,14 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 | The rig's own server on 5188 (`contrastReview.mjs`, `studentShellLargeText.mjs`, my measures of the line) | Its config allows linked folders, for this reason. Not asked directly | Stand |
 | My two new checks, each with a server of its own on a linked folder | Would probably be refused. Not asked | Stand: neither page draws a formula (searched the files they are drawn from) |
 
+### The full suite went red on CR-1, 15:46 UTC
+
+**One failure, mine:** `touchSurvivesScreenshots.test.mjs`. My new `sampleDistrictFits.mjs` took a plain screenshot in a touch context, which switches touch off; the repository asks for its own helper. No screen was wrong. `CR-1` `cfb4a9a6fe2a` is withdrawn.
+
+On `0d0883f236ff`, all five (tree `2791b17b8528`): 22,329 tests, 22,326 passed, 1 failed, 2 skipped; `tests/tools` 2,031 passed; plain checks and rules exit 0.
+
+**The next cut** uses the helper, and stands the six bars on one line, audit three's point of 14:57: they were uneven on a phone at the usual text size too. `sampleDistrictFits.mjs` checks that now: exit 0, and exit 1 with the change taken out. sha256 `fc6886e5d53a`, tree `499dd230cbbd` on `dc8f618d28a3`; all five `dd1331261c64`. **It goes to the lanes lead and the audit only when the full suite has passed on it.**
+
 ### The base changed again, 15:20 UTC
 
 > MAIN MOVED at 15:09 UTC. [...] it begins dc8f618d28a3 [...]. (1) every patch of yours: does it still apply on the new main, same sha256, and what tree; ledger on parent and on the whole stack. (2) A browser list under a quarter done moves to the new main; a list further on finishes where it is and then runs again, on the new main, only the jobs that load a built file that differs. (3) If a patch of yours touches one of the files above [...], tell me at once [...]. Mains with finished green CI: c9734b4b6bbe and 480698680928. [...] the rig at 0464cf0ad refuses to start a driver when the math font is not served [...]. TWO JOBS AT MOST AND ONE RIG AT A TIME on a machine [...].

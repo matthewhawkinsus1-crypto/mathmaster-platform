@@ -56,12 +56,12 @@ index 000000000..3476b0217
 +]
 diff --git a/docs/plans/switch-ledger/src/components/demo/sampleDistrictView.css.json b/docs/plans/switch-ledger/src/components/demo/sampleDistrictView.css.json
 new file mode 100644
-index 000000000..e6db7d998
+index 000000000..dfef459d7
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/demo/sampleDistrictView.css.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"b44bb2bc20fc9730","at":"+1,44 (added)","box":"b","what":"for the owner, off: a sample district report in the free demonstration (notes/sample-district-view.md)"}
++{"key":"54f53d80738c4917","at":"+1,44 (added)","box":"b","what":"for the owner, off: a sample district report in the free demonstration (notes/sample-district-view.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/demo/sampleDistrict.js.json b/docs/plans/switch-ledger/src/demo/sampleDistrict.js.json
 new file mode 100644
@@ -291,7 +291,7 @@ index 000000000..857c46287
 +}
 diff --git a/src/components/demo/sampleDistrictView.css b/src/components/demo/sampleDistrictView.css
 new file mode 100644
-index 000000000..806bac668
+index 000000000..4e82b23a8
 --- /dev/null
 +++ b/src/components/demo/sampleDistrictView.css
 @@ -0,0 +1,44 @@
@@ -323,7 +323,7 @@ index 000000000..806bac668
 +.sdv-weeks { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 10px 0; padding: 0; list-style: none; text-align: center; }
 +/* Two rows of three on a narrow phone, or a wider one with large text: "weeks" does not fit a sixth of it. */
 +@media (max-width: 24em) { .sdv-weeks { grid-template-columns: repeat(3, 1fr); } }
-+.sdv-weeks li { display: grid; gap: 3px; align-content: end; }
++.sdv-weeks li { display: grid; gap: 3px; align-content: start; }
 +.sdv-column { display: flex; align-items: flex-end; height: 72px; border-bottom: 1px solid var(--mm-border); }
 +.sdv-column > span { width: 70%; margin: 0 auto; border-radius: 4px 4px 0 0; background: var(--mm-primary); }
 +.sdv-big { font-size: calc(26 * var(--mm-px)); color: var(--mm-text-strong); }
@@ -599,10 +599,10 @@ index 000000000..f1f097f9e
 +export const SAMPLE_DISTRICT_VIEW = false;
 diff --git a/tests/browser/sampleDistrictFits.mjs b/tests/browser/sampleDistrictFits.mjs
 new file mode 100644
-index 000000000..e978a5ba3
+index 000000000..7a086d049
 --- /dev/null
 +++ b/tests/browser/sampleDistrictFits.mjs
-@@ -0,0 +1,113 @@
+@@ -0,0 +1,119 @@
 +// THE SAMPLE DISTRICT TAB FITS THE SCREEN, AT EVERY WIDTH AND TEXT SIZE A VISITOR MAY HAVE.
 +//
 +//   TEACHER_HARNESS_PORT=5186 npx vite --config tests/browser/sampleDistrictFits.vite.config.mjs &
@@ -611,15 +611,17 @@ index 000000000..e978a5ba3
 +// The switch is on in that server and nowhere else. Demo Experience, District, at each size below, first as it opens and
 +// then with one course and one campus chosen:
 +//
++//   the bars in one row of the six-week chart stand on one line, however long their labels are;
 +//   no card passes the edge of the screen, nothing in a card passes the card, no list entry's words pass the entry;
 +//   a table wider than its card scrolls in its own box, reached by the Tab key; the campus table is, only at 200% text.
 +//
-+// Run it in CI's fonts (FONTCONFIG_FILE, tests/browser/support/ciFonts.conf): Inter is narrower.
++// Run it in CI's fonts (FONTCONFIG_FILE, tests/browser/support/ciFonts.conf): another font has other widths.
 +// Exits non-zero on any failure. Pictures: tests/browser/artifacts/sampleDistrictFits.
 +import { mkdirSync } from 'node:fs';
 +import path from 'node:path';
 +import { fileURLToPath } from 'node:url';
 +import { openNewTeacherView, openTeacherApp } from './accessibilityTeacherScreens.mjs';
++import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
 +
 +const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
 +const ARTIFACTS = path.join(path.dirname(fileURLToPath(import.meta.url)), 'artifacts/sampleDistrictFits');
@@ -662,8 +664,11 @@ index 000000000..e978a5ba3
 +      if (element.tagName === 'LI' && element.scrollWidth > element.clientWidth + 1) past.push(`the words of "${element.textContent.slice(0, 20)}" in "${name}"`);
 +    }
 +  }
++  // Bars side by side (tops within a bar's height of each other) must end at the same height on the page.
++  const bars = [...document.querySelectorAll('.sdv-column')].map((bar) => bar.getBoundingClientRect());
++  const uneven = bars.some((bar) => bars.some((other) => Math.abs(bar.bottom - other.bottom) > 1 && Math.abs(bar.bottom - other.bottom) < bar.height));
 +  const boxes = [...document.querySelectorAll('.sdv-scroll')].map((box) => ({ name: box.getAttribute('aria-label'), wider: box.scrollWidth > box.clientWidth }));
-+  return { panels: panels.length, past, boxes, pageScrolls: document.documentElement.scrollWidth > screen, rootFont: parseFloat(getComputedStyle(document.documentElement).fontSize) };
++  return { panels: panels.length, past, boxes, uneven, pageScrolls: document.documentElement.scrollWidth > screen, rootFont: parseFloat(getComputedStyle(document.documentElement).fontSize) };
 +};
 +
 +for (const { name, textScale = 1, newView = false, ...options } of SIZES) {
@@ -696,6 +701,7 @@ index 000000000..e978a5ba3
 +    const seen = await page.evaluate(measure);
 +    check(seen.panels === 5 && seen.rootFont >= 16 * textScale, `${name}, ${chosen}: five cards, text at ${textScale * 100}%`);
 +    check(seen.past.length === 0, `${name}, ${chosen}: nothing passes its edge`, seen.past.slice(0, 4).join('; '));
++    check(!seen.uneven, `${name}, ${chosen}: the bars stand on one line`);
 +    check(!seen.pageScrolls, `${name}, ${chosen}: the page does not scroll sideways`);
 +    if (chosen === 'as it opens') {
 +      check(seen.boxes.length === 2 && (textScale > 1 || !seen.boxes[0].wider), `${name}: the campus table needs no scrolling at the usual text size`);
@@ -710,7 +716,7 @@ index 000000000..e978a5ba3
 +      await page.evaluate(() => { document.activeElement?.blur(); });
 +    }
 +  }
-+  await page.locator('.sdv').screenshot({ path: path.join(ARTIFACTS, `${name.replace(/[^\w]+/g, '-')}.png`) });
++  await screenshotKeepingTouch(page.locator('.sdv'), { path: path.join(ARTIFACTS, `${name.replace(/[^\w]+/g, '-')}.png`) });
 +  await context.close();
 +}
 +await browser.close();
