@@ -1,0 +1,696 @@
+diff --git a/docs/plans/switch-ledger/notes/lesson-work-on-teacher-screens.md b/docs/plans/switch-ledger/notes/lesson-work-on-teacher-screens.md
+new file mode 100644
+index 000000000..cb2cecd9c
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/lesson-work-on-teacher-screens.md
+@@ -0,0 +1,24 @@
++# Teachers' screens count today's lessons (lane: coordinator reports)
++
++Every hunk is box **b**: behind `LESSON_WORK_ON_TEACHER_SCREENS` (`src/platform/mastery/lessonWorkSwitch.js`), **false**.
++The owner accepted EV1 to EV4 on 23 December 2026. That is a yes to build, not to merge or to turn it on.
++Design: `docs/plans/2026-12-22-evidence-read-from-sections-design.md` on `claude/lane-coordinator-reports-design`.
++
++**For the owner, in one sentence:** when it is turned on, Students and Demand & Complexity count finished lessons, as TEKS & Mastery already does; nothing a student sees changes.
++
++| With the switch on | Before | After |
++| --- | --- | --- |
++| Students, and a student's page | "Establishing Baseline" beside finished lessons | "On Level", "Below Level" |
++| Demand & Complexity | "Never asked of this class" | The answers Item Analysis counts |
++| Analytics: SAT, ACT and TSIA2 cards | A figure, once there is enough work | A dash, for every class, and "Lesson work does not count toward this." |
++| The level beside a name, everywhere it is drawn | "On Level" and "Masters" | "On Level" only |
++
++**What does not change:** My Math Path, the skill wheel, the week's plan, the difficulty of a question, every grade, every stored record. `src/masteryEngine.js` is not touched. On a student's page the plan is still built from the levels it was always built from, and the Path tab from the same lessons.
++
++**Analytics, Weekly Path, the Gradebook and the student panel** are handed the counted levels by a later patch (EV-2), because their callers are the teacher workspace and the gradebook.
++
++**The join with TEKS-COUNTS-SUBMITTED-WORK** (demo evidence lane): one line, `studentAsTeksDashboardReads` in `lessonEvidenceProfiles.js`. When that patch lands, it hands the student through `teksDashboardStudents`, or these screens will count questions only started.
++
++**A question for the owner:** how many exam-style answers should fill an exam card? If one were enough, the ACT card would go straight back to 100%, because its figure is worked out from lesson work. Until he says, the three cards stay blank for everyone.
++
++Held by `lessonEvidenceProfiles.test.mjs`, `lessonWorkScreens.test.mjs` and `lessonWorkLeavesPathAlone.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+new file mode 100644
+index 000000000..60772c102
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"70c7e5228f49f476","at":"+1","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
++{"key":"b136a8afd38004c2","at":"+495,2","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
++{"key":"ea43828b8d6159db","at":"+29,4","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json b/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json
+new file mode 100644
+index 000000000..b75b75e77
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"2a79a28824e0ccfb","at":"+13","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
++{"key":"bab11c28b10eed88","at":"+5,5","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/common/StudentPerformanceBadge.jsx.json b/docs/plans/switch-ledger/src/components/common/StudentPerformanceBadge.jsx.json
+new file mode 100644
+index 000000000..047c68273
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/common/StudentPerformanceBadge.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ee9e6c322b03e972","at":"+74,2","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+new file mode 100644
+index 000000000..4499c8c77
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+@@ -0,0 +1,11 @@
++[
++{"key":"47c72ff72c1f8b76","at":"+302","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
++{"key":"49529a1ea3b3b2d2","at":"+1","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
++{"key":"4dc128e7b53d5c44","at":"+243","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
++{"key":"55ec5f2207480289","at":"+297","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
++{"key":"5fbe478df6941dc0","at":"+24,4","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
++{"key":"6fe99754ac3dd462","at":"+362","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
++{"key":"cbf838a979cb9630","at":"+316","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
++{"key":"d2c196246e003818","at":"+249,2","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
++{"key":"e3e098cf22174e9c","at":"+228,4","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/mastery/lessonEvidenceProfiles.js.json b/docs/plans/switch-ledger/src/platform/mastery/lessonEvidenceProfiles.js.json
+new file mode 100644
+index 000000000..aa50e82cb
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/mastery/lessonEvidenceProfiles.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"3694eabdd61e488d","at":"+1,65 (added)","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/mastery/lessonWorkSwitch.js.json b/docs/plans/switch-ledger/src/platform/mastery/lessonWorkSwitch.js.json
+new file mode 100644
+index 000000000..e1690193b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/mastery/lessonWorkSwitch.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"bc45c6e6e3b998b3","at":"+1,19 (added)","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"}
++]
+diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
+index 8605e87bb..53e6ea2a2 100644
+--- a/src/TexasStandardsDashboard.jsx
++++ b/src/TexasStandardsDashboard.jsx
+@@ -1,4 +1,4 @@
+-import { useEffect, useMemo, useState } from 'react';
++import { useEffect, useMemo, useState, use } from 'react';
+ import {
+   ALGEBRA_I_REPORTING_CATEGORIES,
+   TEXAS_MATH_ACTIVE_COURSES,
+@@ -26,6 +26,10 @@ import { teksDashboardAssignments } from './platform/mastery/teksDashboardAssign
+ import CognitiveDemandView from './components/teacher/CognitiveDemandView.jsx';
+ import CcmrDashboard from './components/teacher/CcmrDashboard.jsx';
+ 
++// Today's lessons, counted for the levels a teacher reads (lessonWorkSwitch.js). Fetched with this screen and only
++// with the switch on; if it cannot be fetched, the levels are the ones shown without it.
++const lessonWork = globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? import('./platform/mastery/lessonEvidenceProfiles.js').then((module) => module.lessonEvidenceProfiles, () => null) : null;
++
+ const pct = (value) => `${Math.round(Number(value) || 0)}%`;
+ const escapeCsv = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
+ const csv = (rows) => rows.map((row) => row.map(escapeCsv).join(',')).join('\n');
+@@ -488,7 +492,8 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+       {view === 'demand' && (
+         <CognitiveDemandView
+           students={students}
+-          profilesByStudentId={learningProfilesByStudentId}
++          // The work Item Analysis counts, or this says "never asked" of questions the class has answered (EV1).
++          profilesByStudentId={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? use(lessonWork)?.({ students, assignments }).learning || learningProfilesByStudentId : learningProfilesByStudentId}
+           className={className}
+         />
+       )}
+diff --git a/src/components/analytics/DistrictAnalyticsView.jsx b/src/components/analytics/DistrictAnalyticsView.jsx
+index 07830d4fa..70749cc50 100644
+--- a/src/components/analytics/DistrictAnalyticsView.jsx
++++ b/src/components/analytics/DistrictAnalyticsView.jsx
+@@ -2,10 +2,15 @@ import React from 'react';
+ 
+ const Card = ({ label, value, note }) => <article style={{ border: '1px solid var(--mm-border)', borderRadius: 12, padding: 17, background: 'var(--mm-surface)' }}><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, textTransform: 'uppercase' }}>{label}</div><div style={{ fontSize: 'calc(30 * var(--mm-px))', fontWeight: 900, margin: '5px 0', color: 'var(--mm-primary-text)' }}>{value}</div>{note && <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{note}</div>}</article>;
+ 
++// THE THREE EXAM CARDS STAY BLANK (the owner's EV2). Their figure is worked out from lesson work: one finished Algebra
++// lesson covers enough of the ACT's main domain to read "100% on track" for a whole class. How many exam-style answers
++// should fill a card is the owner's to say; until then no class gets a figure.
++const EXAM_CARD_HELD = 'Lesson work does not count toward this.';
++
+ export const DistrictAnalyticsView = ({ analytics, title = 'College & mastery readiness' }) => {
+   if (!analytics) return null;
+   const readiness = analytics.collegeReadiness;
+-  return <section><h2>{title}</h2><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 170px),1fr))', gap: 12 }}><Card label="Students" value={analytics.totalStudents} /><Card label="SAT Math on track" value={readiness.digitalSAT.readyRate == null ? '—' : `${readiness.digitalSAT.readyRate}%`} note={`n=${readiness.digitalSAT.sampleSize} evidence-qualified`} /><Card label="ACT Math on track" value={readiness.act.readyRate == null ? '—' : `${readiness.act.readyRate}%`} note={`n=${readiness.act.sampleSize} evidence-qualified`} /><Card label="TSIA2 CRC on track" value={readiness.tsia2.readyRate == null ? '—' : `${readiness.tsia2.readyRate}%`} note={`n=${readiness.tsia2.sampleSize}; Diagnostic Level 6 is an alternate official pathway`} /><Card label="Students with supports" value={`${analytics.specialPrograms.supportedPercentage}%`} note={`${analytics.specialPrograms.supportedUniqueCount} unique students`} /></div><p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>{readiness.note}</p><div role="region" aria-label="Estimated mastery by Algebra I strand" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', minWidth: 540, borderCollapse: 'collapse' }}><thead><tr><th style={{ textAlign: 'left', padding: 8 }}>Algebra I strand</th><th style={{ textAlign: 'left', padding: 8 }}>Estimated mastery</th><th style={{ textAlign: 'left', padding: 8 }}>Evidence points</th></tr></thead><tbody>{Object.entries(analytics.strandAverages).map(([id, strand]) => <tr key={id}><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.title}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.estimate == null ? 'Not enough evidence' : `${strand.estimate}%`}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.evidenceCount}</td></tr>)}</tbody></table></div></section>;
++  return <section><h2>{title}</h2><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 170px),1fr))', gap: 12 }}><Card label="Students" value={analytics.totalStudents} /><Card label="SAT Math on track" value={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? '—' : readiness.digitalSAT.readyRate == null ? '—' : `${readiness.digitalSAT.readyRate}%`} note={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? EXAM_CARD_HELD : `n=${readiness.digitalSAT.sampleSize} evidence-qualified`} /><Card label="ACT Math on track" value={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? '—' : readiness.act.readyRate == null ? '—' : `${readiness.act.readyRate}%`} note={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? EXAM_CARD_HELD : `n=${readiness.act.sampleSize} evidence-qualified`} /><Card label="TSIA2 CRC on track" value={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? '—' : readiness.tsia2.readyRate == null ? '—' : `${readiness.tsia2.readyRate}%`} note={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? EXAM_CARD_HELD : `n=${readiness.tsia2.sampleSize}; Diagnostic Level 6 is an alternate official pathway`} /><Card label="Students with supports" value={`${analytics.specialPrograms.supportedPercentage}%`} note={`${analytics.specialPrograms.supportedUniqueCount} unique students`} /></div><p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>{readiness.note}</p><div role="region" aria-label="Estimated mastery by Algebra I strand" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', minWidth: 540, borderCollapse: 'collapse' }}><thead><tr><th style={{ textAlign: 'left', padding: 8 }}>Algebra I strand</th><th style={{ textAlign: 'left', padding: 8 }}>Estimated mastery</th><th style={{ textAlign: 'left', padding: 8 }}>Evidence points</th></tr></thead><tbody>{Object.entries(analytics.strandAverages).map(([id, strand]) => <tr key={id}><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.title}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.estimate == null ? 'Not enough evidence' : `${strand.estimate}%`}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.evidenceCount}</td></tr>)}</tbody></table></div></section>;
+ };
+ 
+ export default DistrictAnalyticsView;
+diff --git a/src/components/common/StudentPerformanceBadge.jsx b/src/components/common/StudentPerformanceBadge.jsx
+index d03f62d85..7a4e21a83 100644
+--- a/src/components/common/StudentPerformanceBadge.jsx
++++ b/src/components/common/StudentPerformanceBadge.jsx
+@@ -71,7 +71,8 @@ export default function StudentPerformanceBadge({
+       <span style={chip(BAND_TONE[band] || BAND_TONE[BASELINE], size)}>
+         {profile.instructionalBandLabel}
+       </span>
+-      {established && (
++      {/* Our own level words only: the second chip says "Masters" or "Meets", a state test's words (EV4). */}
++      {!globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ && established && (
+         <span style={chip(PROJECTION_TONE[projection] || PROJECTION_TONE[BASELINE], size)}>
+           {profile.performanceProjectionLabel}
+         </span>
+diff --git a/src/components/teacher/StudentsRoster.jsx b/src/components/teacher/StudentsRoster.jsx
+index e24758b24..3fa4ee566 100644
+--- a/src/components/teacher/StudentsRoster.jsx
++++ b/src/components/teacher/StudentsRoster.jsx
+@@ -1,4 +1,4 @@
+-import { useEffect, useMemo, useState } from 'react';
++import { useEffect, useMemo, useState, use } from 'react';
+ import { deriveDomainReadiness, resolveAdaptiveRigorFromProfile } from '../../platform/rigor/courseRigor.js';
+ import { courseLabel, courseLevelLabel, resolveStudentCourseContext } from '../../../functions/shared/classModel.mjs';
+ import { collectStudentEvidence } from '../../masteryEngine.js';
+@@ -21,6 +21,10 @@ import StudentAssignmentsList from './StudentAssignmentsList.jsx';
+ import { tabKeyTarget } from '../../platform/interaction/tabListKeys.js';
+ import './teacherWorkspace.css';
+ 
++// Today's lessons, counted for the levels a teacher reads (lessonWorkSwitch.js). Fetched with this screen and only
++// with the switch on; if it cannot be fetched, the levels are the ones shown without it.
++const lessonWork = globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? import('../../platform/mastery/lessonEvidenceProfiles.js').then((module) => module.lessonEvidenceProfiles, () => null) : null;
++
+ const tabButton = (active) => ({
+   padding: '8px 11px', border: active ? '1px solid #1a73e8' : '1px solid var(--mm-border)', borderRadius: 8,
+   background: active ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', color: active ? 'var(--mm-primary-text)' : 'var(--mm-text)', fontWeight: 800, cursor: 'pointer',
+@@ -221,6 +225,10 @@ export default function StudentsRoster({
+     return byId;
+   }, [students, assignments, masteryProfilesByStudentId, courseProfiles, classesById]);
+ 
++  // WHAT IS SHOWN, AND WHAT PLANS. With the switch on, a level drawn here counts today's lessons, as TEKS & Mastery does
++  // (EV1). `learningProfiles` and `masterySummary` stay as they were: the week's plan below is built from them, and must
++  // be the plan the student gets (EV3).
++  const counted = globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? use(lessonWork)?.({ students, assignments, courseIdOf: (student) => courseContextFor(student).courseId }) : null;
+   const masterySummary = (student) => masteryProfilesByStudentId[student.id] || {};
+   // ONE VERDICT PER STUDENT.
+   //
+@@ -232,12 +240,14 @@ export default function StudentsRoster({
+   // Profile the badge does; only the class level is still a class fact.
+   const pathLabel = (student) => resolveAdaptiveRigorFromProfile({
+     courseLevel: courseContextFor(student).courseLevel,
+-    profile: learningProfiles[student.id],
++    profile: globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? (counted?.learning || learningProfiles)[student.id] : learningProfiles[student.id],
+   }).label;
+ 
+   if (selected) {
+     const mastery = masterySummary(selected);
+     const domains = deriveDomainReadiness(mastery);
++    // `domains` also says what My Math Path is doing for this student, on its own tab, so that stays as planned.
++    const shownDomains = globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? deriveDomainReadiness(counted?.mastery[selected.id] || mastery) : null;
+     const classRecord = classesById[selected.classId] || null;
+     // The resolver answers from the class when there is one and falls back to
+     // the period-keyed legacy profile only for a student who has not been
+@@ -284,12 +294,12 @@ export default function StudentsRoster({
+         <StudentDetailTabs active={detailTab} onSelect={setDetailTab} />
+ 
+         <div id={STUDENT_DETAIL_PANEL_ID} role="tabpanel" aria-labelledby={studentDetailTabId(detailTab)}>
+-        {detailTab === 'overview' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><h3 style={{ marginTop: 0 }}>Overview</h3><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 170px), 1fr))', gap: 10 }}><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Academic profile</div><StudentPerformanceBadge profile={learningProfiles[selected.id]} studentName={formatStudentName(selected)} onClick={() => setDetailTab('profile')} /></div><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Evidence confidence</div><strong>{confidenceLabel(learningProfiles[selected.id])}</strong></div><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Supports</div><strong>{supportStatusLabel(selected.profile)}</strong></div><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Adaptive path</div><strong>{pathLabel(selected)}</strong></div></div></section>}
++        {detailTab === 'overview' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><h3 style={{ marginTop: 0 }}>Overview</h3><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 170px), 1fr))', gap: 10 }}><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Academic profile</div><StudentPerformanceBadge profile={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? (counted?.learning || learningProfiles)[selected.id] : learningProfiles[selected.id]} studentName={formatStudentName(selected)} onClick={() => setDetailTab('profile')} /></div><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Evidence confidence</div><strong>{confidenceLabel(globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? (counted?.learning || learningProfiles)[selected.id] : learningProfiles[selected.id])}</strong></div><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Supports</div><strong>{supportStatusLabel(selected.profile)}</strong></div><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Adaptive path</div><strong>{pathLabel(selected)}</strong></div></div></section>}
+ 
+         {detailTab === 'profile' && (
+           <StudentLearningProfileView
+             studentName={formatStudentName(selected)}
+-            profile={learningProfiles[selected.id]}
++            profile={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? (counted?.learning || learningProfiles)[selected.id] : learningProfiles[selected.id]}
+             // The SAME plan the student's own screen is built from. If the two
+             // ever disagree, a teacher is being shown a recommendation the
+             // student never received, which is worse than showing nothing.
+@@ -303,7 +313,7 @@ export default function StudentsRoster({
+           />
+         )}
+ 
+-        {detailTab === 'progress' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><h3 style={{ marginTop: 0 }}>Domain readiness</h3><p style={{ color: 'var(--mm-text-muted)' }}>Advanced is evidence-driven by domain and never changes this student&apos;s Standard/Honors enrollment.</p>{domains.length === 0 ? <p>Not enough tagged evidence yet.</p> : domains.map((domain) => <div key={domain.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '9px 0', borderBottom: '1px solid var(--mm-border-soft)' }}><span>{domain.title}</span><strong>{domain.readiness === 'advanced' ? 'Advanced' : domain.readiness === 'developing' ? 'Developing' : 'On Track'}{domain.score ? ` · ${domain.score}%` : ''}</strong></div>)}</section>}
++        {detailTab === 'progress' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><h3 style={{ marginTop: 0 }}>Domain readiness</h3><p style={{ color: 'var(--mm-text-muted)' }}>Advanced is evidence-driven by domain and never changes this student&apos;s Standard/Honors enrollment.</p>{(globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? shownDomains : domains).length === 0 ? <p>Not enough tagged evidence yet.</p> : (globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? shownDomains : domains).map((domain) => <div key={domain.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '9px 0', borderBottom: '1px solid var(--mm-border-soft)' }}><span>{domain.title}</span><strong>{domain.readiness === 'advanced' ? 'Advanced' : domain.readiness === 'developing' ? 'Developing' : 'On Track'}{domain.score ? ` · ${domain.score}%` : ''}</strong></div>)}</section>}
+ 
+         {detailTab === 'assignments' && (
+           <div>
+@@ -349,7 +359,7 @@ export default function StudentsRoster({
+           </select>
+         </label>
+       </div></div>
+-      <div role="region" aria-label="Students" tabIndex={0} style={{ overflowX: 'auto', border: '1px solid var(--mm-border)', borderRadius: 10 }}><table style={{ width: '100%', borderCollapse: 'collapse' }}><thead><tr style={{ background: 'var(--mm-surface-sunken)' }}><th style={{ textAlign: 'left', padding: 11 }}>Student</th><th style={{ textAlign: 'left' }}>Class</th><th>Mastery</th><th>Supports</th><th style={{ textAlign: 'left' }}>Math Path</th><th style={{ position: 'relative' }}><span className="mm-visually-hidden">Actions</span></th></tr></thead><tbody>{filtered.map((student) => { const rowContext = courseContextFor(student); return <tr key={student.id} style={{ borderTop: '1px solid var(--mm-border-soft)' }}><td style={{ padding: 11 }}><StudentNameLink studentId={student.id} studentName={formatStudentName(student)} showMissingId={false} profile={learningProfiles[student.id]} onOpen={onOpenProfileDrawer || ((id) => { setSelectedId(id); setDetailTab('profile'); })} /><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>ID {student.id}</div></td><td><div>{classesById[student.classId]?.name || student.classPeriod || 'Unassigned'}</div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>{courseLabel(rowContext.courseId)}{rowContext.courseLevel === 'honors' ? ' · Honors' : ''}</div></td><td style={{ textAlign: 'center' }}><StudentPerformanceBadge profile={learningProfiles[student.id]} size="small" studentName={formatStudentName(student)} onClick={() => { setSelectedId(student.id); setDetailTab('profile'); }} /></td><td style={{ textAlign: 'center' }}>{hasActiveSupports(student.profile) ? <span style={pill('var(--mm-accent-soft)', 'var(--mm-accent-text)')}>{supportStatusLabel(student.profile)}</span> : '—'}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))' }}>{pathLabel(student)}</td><td style={{ textAlign: 'right', paddingRight: 10 }}><button type="button" onClick={() => { setSelectedId(student.id); setDetailTab('overview'); }} style={{ padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: 7, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 900 }}>Open</button></td></tr>; })}</tbody></table></div>
++      <div role="region" aria-label="Students" tabIndex={0} style={{ overflowX: 'auto', border: '1px solid var(--mm-border)', borderRadius: 10 }}><table style={{ width: '100%', borderCollapse: 'collapse' }}><thead><tr style={{ background: 'var(--mm-surface-sunken)' }}><th style={{ textAlign: 'left', padding: 11 }}>Student</th><th style={{ textAlign: 'left' }}>Class</th><th>Mastery</th><th>Supports</th><th style={{ textAlign: 'left' }}>Math Path</th><th style={{ position: 'relative' }}><span className="mm-visually-hidden">Actions</span></th></tr></thead><tbody>{filtered.map((student) => { const rowContext = courseContextFor(student); return <tr key={student.id} style={{ borderTop: '1px solid var(--mm-border-soft)' }}><td style={{ padding: 11 }}><StudentNameLink studentId={student.id} studentName={formatStudentName(student)} showMissingId={false} profile={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? (counted?.learning || learningProfiles)[student.id] : learningProfiles[student.id]} onOpen={onOpenProfileDrawer || ((id) => { setSelectedId(id); setDetailTab('profile'); })} /><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>ID {student.id}</div></td><td><div>{classesById[student.classId]?.name || student.classPeriod || 'Unassigned'}</div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>{courseLabel(rowContext.courseId)}{rowContext.courseLevel === 'honors' ? ' · Honors' : ''}</div></td><td style={{ textAlign: 'center' }}><StudentPerformanceBadge profile={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? (counted?.learning || learningProfiles)[student.id] : learningProfiles[student.id]} size="small" studentName={formatStudentName(student)} onClick={() => { setSelectedId(student.id); setDetailTab('profile'); }} /></td><td style={{ textAlign: 'center' }}>{hasActiveSupports(student.profile) ? <span style={pill('var(--mm-accent-soft)', 'var(--mm-accent-text)')}>{supportStatusLabel(student.profile)}</span> : '—'}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))' }}>{pathLabel(student)}</td><td style={{ textAlign: 'right', paddingRight: 10 }}><button type="button" onClick={() => { setSelectedId(student.id); setDetailTab('overview'); }} style={{ padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: 7, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 900 }}>Open</button></td></tr>; })}</tbody></table></div>
+       {!filtered.length && <p style={{ color: 'var(--mm-text-muted)' }}>No students match that search.</p>}
+     </div>
+   );
+diff --git a/src/platform/mastery/lessonEvidenceProfiles.js b/src/platform/mastery/lessonEvidenceProfiles.js
+new file mode 100644
+index 000000000..39a8411b3
+--- /dev/null
++++ b/src/platform/mastery/lessonEvidenceProfiles.js
+@@ -0,0 +1,65 @@
++/*
++ * A STUDENT'S LEVEL FOR A TEACHER TO READ, WITH TODAY'S LESSONS COUNTED.
++ *
++ * masteryEngine.js reads an assignment's questions from the flat list a lesson
++ * published today no longer carries, so Analytics, Students and Demand &
++ * Complexity said "no evidence" beside a class full of finished lessons. This
++ * builds the same two profiles they already read, from the same copy of the
++ * lessons TEKS & Mastery reads (teksDashboardAssignments.js, decision 69 (A)),
++ * so the screens agree on what work there is.
++ *
++ * FOR DISPLAY ONLY. Nothing a student gets may be built from these: not My Math
++ * Path, the skill wheel, the week's plan, a worksheet or a generated question
++ * (the owner's EV3). Counted there, "Mastered" would rest on two or three
++ * questions. tests/platform/lessonWorkLeavesPathAlone.test.mjs holds who may
++ * import this file.
++ *
++ * Pure: nothing is read or written.
++ */
++import { buildStudentMasteryProfile, collectStudentEvidence } from '../../masteryEngine.js';
++import { evidenceRowsToEvents } from '../profile/legacyEvidenceAdapter.js';
++import { adaptLegacyMasteryToPhase5 } from '../profile/legacyMasteryAdapter.js';
++import { buildStudentLearningProfile } from '../profile/studentLearningProfile.js';
++import { teksDashboardAssignments } from './teksDashboardAssignments.js';
++// FOR THE BUILD ONLY: nothing from it is used. This file is fetched on its own, and the build cuts up files the first load
++// shares with it. Reaching the same modules the first load reaches keeps them whole: about 6 bytes with the switch on
++// where it was 433 (measured on main e9327740ce0d).
++import '../path/studentPathOptions.js';
++
++// THE JOIN with TEKS-COUNTS-SUBMITTED-WORK: when TEKS & Mastery reads its own copy of the students
++// (teksDashboardStudents.js), this one line hands the student through the same copy.
++const studentAsTeksDashboardReads = (student) => student;
++
++// Built once for each student and list of lessons: a screen draws again on every key typed in its search box.
++const built = new WeakMap();
++
++/** { learning, mastery } for one student: a Student Learning Profile, and the per-standard summary it rests on. */
++export const lessonEvidenceFor = ({ student, assignments, courseId = 'algebra1' }) => {
++  if (!built.has(assignments)) built.set(assignments, { lessons: teksDashboardAssignments(assignments), students: new WeakMap() });
++  const { lessons, students } = built.get(assignments);
++  const known = students.get(student);
++  if (known?.courseId === courseId) return known;
++  const counted = studentAsTeksDashboardReads(student);
++  const evidenceRows = collectStudentEvidence({ student: counted, assignments: lessons });
++  const mastery = buildStudentMasteryProfile({ student: counted, assignments: lessons });
++  const learning = buildStudentLearningProfile({
++    courseId,
++    evidenceEvents: evidenceRowsToEvents(evidenceRows).events,
++    masteryProfilesByTeks: adaptLegacyMasteryToPhase5({ legacyProfile: mastery, evidenceRows }),
++  });
++  const entry = { courseId, learning, mastery };
++  students.set(student, entry);
++  return entry;
++};
++
++/** The same for a class: { learning: { [id]: profile }, mastery: { [id]: summary } }. */
++export const lessonEvidenceProfiles = ({ students = [], assignments = [], courseIdOf = () => 'algebra1' } = {}) => {
++  const learning = {};
++  const mastery = {};
++  students.forEach((student) => {
++    const entry = lessonEvidenceFor({ student, assignments, courseId: courseIdOf(student) });
++    learning[student.id] = entry.learning;
++    mastery[student.id] = entry.mastery;
++  });
++  return { learning, mastery };
++};
+diff --git a/src/platform/mastery/lessonWorkSwitch.js b/src/platform/mastery/lessonWorkSwitch.js
+new file mode 100644
+index 000000000..397202901
+--- /dev/null
++++ b/src/platform/mastery/lessonWorkSwitch.js
+@@ -0,0 +1,19 @@
++/*
++ * TEACHERS' SCREENS COUNT TODAY'S LESSONS: ITS ONE SWITCH
++ * (docs/plans/2026-12-22-evidence-read-from-sections-design.md, choice B; the
++ * owner accepted EV1 to EV4 on 23 December 2026).
++ *
++ * OFF as shipped. The build turns it into the constant
++ * globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ (vite.config.js). The teacher
++ * screens ask that constant where they draw a level, so set to false the built
++ * files are byte for byte what they were before. In node, where nothing
++ * defines it, it reads undefined: off as well.
++ *
++ * On, the levels a teacher reads come from lessonEvidenceProfiles.js. What a
++ * student gets does not change: My Math Path, the skill wheel, the week's plan
++ * and every stored record never ask this switch.
++ *
++ * Turning it on is the owner's decision.
++ * tests/platform/lessonWorkScreens.test.mjs holds it false.
++ */
++export const LESSON_WORK_ON_TEACHER_SCREENS = false;
+diff --git a/tests/platform/helpers/lessonWorkClass.mjs b/tests/platform/helpers/lessonWorkClass.mjs
+new file mode 100644
+index 000000000..6b96caea5
+--- /dev/null
++++ b/tests/platform/helpers/lessonWorkClass.mjs
+@@ -0,0 +1,31 @@
++// A MADE-UP CLASS WITH FINISHED LESSONS, AS TODAY'S LESSONS ARE STORED: questions in sections, no flat list. Shared by the
++// lessonWork*.test.mjs files. Every name is invented.
++const question = (questionId, code, dok) => ({
++  questionId, type: 'literal', prompt: `${questionId}: solve for x.`, solveFor: 'x', acceptedAnswers: ['6'],
++  standard: code, alignments: [{ framework: 'teks', code, role: 'primary' }], dok,
++});
++const CODES = ['A2.3A', 'A2.7D', 'A2.7E'];
++const section = (role, count, dok) => ({ id: role, role, title: role, questions: Array.from({ length: count }, (_, index) => question(`${role}-${index + 1}`, CODES[index % 3], dok)) });
++
++export const LESSON = Object.freeze({
++  id: 'lesson-1', title: 'Remainder & Factor Theorems', schemaVersion: 5, assignedClassIds: ['c1'],
++  sections: [section('classwork', 9, 1), section('practice', 6, 2), section('dol', 3, 3)],
++});
++export const QUESTIONS_BY_DOK = Object.freeze({ 1: 9, 2: 6, 3: 3 });
++const QUESTION_COUNT = 18;
++export const CLASS = Object.freeze({ classId: 'c1', name: 'Algebra II, Period 3', course: 'algebra2', courseLevel: 'standard', period: 'Period 3', status: 'active' });
++
++const answer = (right) => ({
++  status: right ? 'correct' : 'expired', totalAttempts: right ? 1 : 3, attemptCount: right ? 1 : 3,
++  partialCredit: right ? 100 : 0, bestPartialCredit: right ? 100 : 0, lastAttemptAt: '2026-12-15T16:00:00.000Z',
++});
++const student = (id, firstName, lastName, rightAt) => ({
++  id, firstName, lastName, classId: 'c1', classPeriod: 'Period 3', profile: {},
++  gradesByAssignment: rightAt ? { 'lesson-1': Object.fromEntries(Array.from({ length: QUESTION_COUNT }, (_, index) => [index, answer(rightAt(index))])) } : {},
++});
++// One finished it all right, one missed everything, one has not started.
++export const STUDENTS = Object.freeze([
++  student('9001', 'Ana', 'Marlow', () => true),
++  student('9002', 'Ben', 'Okafor', () => false),
++  student('9003', 'Cleo', 'Prentiss', null),
++]);
+diff --git a/tests/platform/helpers/rerenderingHookShim.mjs b/tests/platform/helpers/rerenderingHookShim.mjs
+index a4ecee5e5..98146e130 100644
+--- a/tests/platform/helpers/rerenderingHookShim.mjs
++++ b/tests/platform/helpers/rerenderingHookShim.mjs
+@@ -87,6 +87,14 @@ export const useDeferredValue = (value) => value;
+ export const useSyncExternalStore = (subscribe, getSnapshot) => getSnapshot();
+ export const createContext = (defaultValue) => ({ _currentValue: defaultValue, Provider: Fragment, Consumer: Fragment });
+ export const useContext = (context) => context?._currentValue;
++// use(): a promise the test has already awaited gives its value; one still waiting is an error, not a wait.
++const settled = new WeakMap();
++export const use = (source) => {
++  if (typeof source?.then !== 'function') return source?._currentValue;
++  if (!settled.has(source)) { settled.set(source, null); source.then((value) => settled.set(source, { value })); }
++  if (!settled.get(source)) throw new Error('use() was handed a promise that has not settled: await it, then render again');
++  return settled.get(source).value;
++};
+ export const memo = (component) => component;
+ export const forwardRef = (render) => (props) => render(props, null);
+ export const lazy = (load) => load;
+diff --git a/tests/platform/lessonEvidenceProfiles.test.mjs b/tests/platform/lessonEvidenceProfiles.test.mjs
+new file mode 100644
+index 000000000..2369a5fc4
+--- /dev/null
++++ b/tests/platform/lessonEvidenceProfiles.test.mjs
+@@ -0,0 +1,67 @@
++// THE LEVELS A TEACHER READS COUNT THE WORK TEKS & MASTERY COUNTS (the owner's EV1, 23 December 2026;
++// docs/plans/2026-12-22-evidence-read-from-sections-design.md, choice B).
++//
++// A lesson published today keeps its questions in sections. The engine reads a flat list, so these levels said "no
++// evidence" beside a finished lesson. Checked here on a made-up class: the counts equal Item Analysis' own, the levels
++// follow the answers, an older flat lesson counts as before, and new work is never hidden by the cache.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { buildItemAnalytics, buildClassMasteryProfiles } from '../../src/masteryEngine.js';
++import { teksDashboardAssignments } from '../../src/platform/mastery/teksDashboardAssignments.js';
++import { lessonEvidenceFor, lessonEvidenceProfiles } from '../../src/platform/mastery/lessonEvidenceProfiles.js';
++import { classDemandProfile } from '../../src/platform/teacher/cognitiveDemand.js';
++import { LESSON, QUESTIONS_BY_DOK, STUDENTS } from './helpers/lessonWorkClass.mjs';
++
++const lessons = () => [structuredClone(LESSON)];
++const plain = (value) => JSON.parse(JSON.stringify(value));
++
++test('Demand & Complexity and Item Analysis count the same answers', () => {
++  const assignments = lessons();
++  const { learning } = lessonEvidenceProfiles({ students: STUDENTS, assignments });
++  const demand = classDemandProfile({ students: STUDENTS, profilesByStudentId: learning });
++  const items = buildItemAnalytics({ students: STUDENTS, assignments: teksDashboardAssignments(assignments) });
++  for (const { dok, attempts, students } of demand) {
++    const answered = items.filter((row) => row.dok === dok).reduce((sum, row) => sum + row.responseCount, 0);
++    assert.equal(attempts, answered, `DOK ${dok}`);
++    assert.equal(attempts, QUESTIONS_BY_DOK[dok] * 2, `DOK ${dok}: two students answered every question`);
++    assert.equal(students, 2);
++  }
++});
++
++test('the per-standard summary is the Student Matrix\'s own', () => {
++  const assignments = lessons();
++  const { mastery } = lessonEvidenceProfiles({ students: STUDENTS, assignments });
++  const matrix = buildClassMasteryProfiles({ students: STUDENTS, assignments: teksDashboardAssignments(assignments) });
++  matrix.forEach((profile) => assert.deepEqual(plain(mastery[profile.studentId]), plain(profile)));
++  assert.ok(Object.keys(mastery['9001'].teks).length === 3);
++});
++
++test('a finished lesson gives a level, by the answers; no work gives none', () => {
++  const { learning } = lessonEvidenceProfiles({ students: STUDENTS, assignments: lessons(), courseIdOf: () => 'algebra2' });
++  assert.equal(learning['9001'].instructionalBandLabel, 'On Level');
++  assert.equal(learning['9002'].instructionalBandLabel, 'Below Level');
++  assert.equal(learning['9003'].baseline.established, false);
++  assert.equal(learning['9003'].baseline.events, 0);
++  assert.equal(learning['9001'].courseId, 'algebra2');
++});
++
++test('an older lesson with a flat list still counts, and nothing handed in is changed', () => {
++  const [{ sections, schemaVersion: _v5, ...rest }] = lessons();
++  const flat = [{ ...rest, questions: sections.flatMap((part) => part.questions.map((question) => ({ ...question, activityRole: part.role }))) }];
++  const before = JSON.stringify([flat, STUDENTS]);
++  const { learning } = lessonEvidenceProfiles({ students: STUDENTS, assignments: flat });
++  assert.equal(learning['9001'].baseline.events, 18);
++  assert.equal(JSON.stringify([flat, STUDENTS]), before);
++});
++
++test('built once for the same student and lessons, and again for new work, other lessons or another course', () => {
++  const assignments = lessons();
++  const [ana, ben] = STUDENTS;
++  const first = lessonEvidenceFor({ student: ana, assignments });
++  assert.equal(lessonEvidenceFor({ student: ana, assignments }), first);
++  // New work reaches a screen as a new student record.
++  const undone = lessonEvidenceFor({ student: { ...ana, gradesByAssignment: ben.gradesByAssignment }, assignments });
++  assert.equal(undone.learning.instructionalBandLabel, 'Below Level');
++  assert.equal(lessonEvidenceFor({ student: ana, assignments: [] }).learning.baseline.events, 0);
++  assert.equal(lessonEvidenceFor({ student: ana, assignments, courseId: 'algebra2' }).learning.courseId, 'algebra2');
++});
+diff --git a/tests/platform/lessonWorkLeavesPathAlone.test.mjs b/tests/platform/lessonWorkLeavesPathAlone.test.mjs
+new file mode 100644
+index 000000000..067f498ac
+--- /dev/null
++++ b/tests/platform/lessonWorkLeavesPathAlone.test.mjs
+@@ -0,0 +1,109 @@
++// MY MATH PATH AND THE SKILL WHEEL DO NOT CHANGE (the owner's EV3, 23 December 2026).
++//
++// A teacher's levels may count today's lessons; what a student gets may not be built from that count. The server's record
++// already counts lesson work, by a stricter rule. Counted this way too, "Mastered" went from 15 to 71 on a made-up class of
++// 30, every new one on 3 questions or fewer (docs/plans/2026-12-22-evidence-read-from-sections-design.md, part 2).
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync } from 'node:fs';
++import { teksDashboardAssignments } from '../../src/platform/mastery/teksDashboardAssignments.js';
++import { buildUnifiedMasteryProfiles } from '../../src/platform/mastery/unifiedMastery.js';
++import { buildStudentMasteryProfile } from '../../src/masteryEngine.js';
++import { buildStudentPathOptions } from '../../src/platform/path/studentPathOptions.js';
++import { buildWeeklyPathPlan } from '../../src/platform/path/weeklyPathPlan.js';
++import { executableSource } from './helpers/sourceContract.mjs';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++import { CLASS, LESSON, STUDENTS } from './helpers/lessonWorkClass.mjs';
++
++const SWITCH = '__LESSON_WORK_ON_TEACHER_SCREENS__';
++const root = new URL('../../', import.meta.url);
++const NOW = Date.parse('2026-12-16T18:00:00.000Z');
++const plain = (value) => JSON.parse(JSON.stringify(value));
++
++// Everything a student gets from their assignment record: the wheel, the Path's map and choices, the week, the band.
++const whatAStudentGets = (assignments) => STUDENTS.map((student) => {
++  const options = buildStudentPathOptions({ student, assignments, courseId: 'algebra2', nowValue: NOW });
++  return plain({
++    wheel: buildUnifiedMasteryProfiles({ student, assignments }),
++    options,
++    week: buildWeeklyPathPlan({ options, courseId: 'algebra2', now: NOW }).sessions,
++    band: buildStudentMasteryProfile({ student, assignments }).adaptiveInstruction,
++  });
++});
++
++test('the wheel, My Math Path, the week and the question band are the same with the switch on', () => {
++  const off = whatAStudentGets([LESSON]);
++  globalThis[SWITCH] = true;
++  try { assert.deepEqual(whatAStudentGets([LESSON]), off); } finally { delete globalThis[SWITCH]; }
++  assert.deepEqual(off[0].wheel, {}, 'the lesson adds nothing to the assignment record, as before');
++  assert.deepEqual(off[0].options.mastered, []);
++  // And the check can fail: handed the teacher screens' copy of the lesson, a student's Path does move.
++  assert.notDeepEqual(whatAStudentGets(teksDashboardAssignments([LESSON])), off);
++});
++
++const filesUnder = (directory) => readdirSync(new URL(directory, root), { recursive: true, withFileTypes: true })
++  .filter((entry) => entry.isFile() && /\.(js|jsx|mjs|cjs)$/.test(entry.name) && !/node_modules|\/vendor\//.test(entry.parentPath))
++  .map((entry) => `${entry.parentPath}/${entry.name}`.slice(new URL('.', root).pathname.length));
++
++// The screens a teacher reads, and no other file. EV-2 adds the teacher workspace, the gradebook and the student panel.
++const MAY_READ = ['src/TexasStandardsDashboard.jsx', 'src/components/teacher/StudentsRoster.jsx'];
++const MAY_ASK = [...MAY_READ, 'src/components/analytics/DistrictAnalyticsView.jsx', 'src/components/common/StudentPerformanceBadge.jsx'];
++test('only the teacher screens may read the counted lessons or ask the switch', () => {
++  const read = [];
++  const ask = [];
++  for (const file of [...filesUnder('src'), ...filesUnder('functions')]) {
++    const source = executableSource(readFileSync(new URL(file, root), 'utf8'));
++    if (/lessonEvidenceProfiles\.js['"]/.test(source)) read.push(file);
++    if (source.includes(SWITCH)) ask.push(file);
++  }
++  assert.deepEqual(read.sort(), [...MAY_READ].sort());
++  assert.deepEqual(ask.sort(), [...MAY_ASK].sort());
++});
++
++let loader;
++let mount;
++let Roster;
++before(async () => {
++  globalThis[SWITCH] = true;
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  Roster = (await loader.ssrLoadModule('/src/components/teacher/StudentsRoster.jsx')).default;
++  delete globalThis[SWITCH];
++});
++after(async () => { await loader?.close(); });
++
++test('a student\'s page shows the counted level beside the plan the student really gets', async (t) => {
++  globalThis[SWITCH] = true;
++  t.after(() => { delete globalThis[SWITCH]; });
++  const props = { students: STUDENTS, classes: [CLASS], assignments: [LESSON], courseProfiles: {}, masteryProfilesByStudentId: {}, onChangeClassPeriod() {}, onOpenAdministration() {}, onGenerateIEPReport() {} };
++  const page = async () => {
++    for (let turn = 0; ; turn += 1) {
++      try { return mount(Roster, props); } catch (error) {
++        if (turn > 200 || !/has not settled/.test(error.message)) throw error;
++        await new Promise((resolve) => { setTimeout(resolve, 5); });
++      }
++    }
++  };
++  const screen = await page();
++  const open = findElement(screen.output, (element) => element.type === 'button' && [].concat(element.props.children).join('') === 'Open');
++  open.props.onClick();
++  const tabs = findElement(screen.output, (element) => typeof element.type === 'function' && element.type.name === 'StudentDetailTabs');
++  assert.ok(tabs, 'the student\'s page is open');
++  tabs.props.onSelect('profile');
++  const view = findElement(screen.output, (element) => typeof element.type === 'function' && element.type.name === 'StudentLearningProfileView');
++  assert.equal(view.props.profile.baseline.events, 18, 'the level counts the lesson');
++  tabs.props.onSelect('path');
++  const path = findElement(screen.output, (element) => typeof element.type === 'function' && element.type.name === 'MyMathPathApp');
++  assert.ok(path, 'the student\'s own Path is drawn');
++  assert.deepEqual(path.props.assignments, [LESSON], 'handed the lessons as the student\'s app holds them');
++  assert.deepEqual(path.props.pathOptions.mastered, [], 'and options that count nothing more than the student\'s do');
++});
++
++test('the plan on that page is built from the levels it was always built from', () => {
++  const source = executableSource(readFileSync(new URL('src/components/teacher/StudentsRoster.jsx', root), 'utf8'));
++  const start = source.indexOf('plan={buildWeeklyPathPlan({');
++  const plan = source.slice(start, source.indexOf('})}', start));
++  assert.ok(start > 0 && plan.length > 80);
++  assert.match(plan, /profile: learningProfiles\[selected\.id\],/);
++  assert.doesNotMatch(plan, /counted|LESSON_WORK/);
++});
+diff --git a/tests/platform/lessonWorkScreens.test.mjs b/tests/platform/lessonWorkScreens.test.mjs
+new file mode 100644
+index 000000000..e6b3e5f7d
+--- /dev/null
++++ b/tests/platform/lessonWorkScreens.test.mjs
+@@ -0,0 +1,108 @@
++// THE TEACHER SCREENS WITH THE SWITCH ON: LESSONS COUNTED, EXAM CARDS BLANK, OUR OWN LEVEL WORDS
++// (the owner's EV1, EV2 and EV4, 23 December 2026). As shipped the switch is off and each screen is as it was.
++//
++// The real components, drawn with the build's constant set as the build sets it.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { LESSON_WORK_ON_TEACHER_SCREENS } from '../../src/platform/mastery/lessonWorkSwitch.js';
++import { USER_ROLES, calculateMultiStakeholderAnalytics } from '../../src/platform/analytics/multiStakeholderAnalytics.js';
++import { lessonEvidenceProfiles } from '../../src/platform/mastery/lessonEvidenceProfiles.js';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++import { CLASS, LESSON, STUDENTS } from './helpers/lessonWorkClass.mjs';
++
++const SWITCH = '__LESSON_WORK_ON_TEACHER_SCREENS__';
++const assignments = [LESSON];
++let real;
++let shim;
++let kit;
++before(async () => {
++  const { createServer } = await import('vite');
++  // Loaded with the switch on, so each screen has asked for the lesson reader; each test then draws with it on or off.
++  globalThis[SWITCH] = true;
++  real = await createServer({ configFile: false, server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'silent', optimizeDeps: { noDiscovery: true, include: [] }, esbuild: { jsx: 'automatic' } });
++  shim = await startRerenderingLoader();
++  kit = {
++    mount: (await shim.ssrLoadModule(RERENDERING_SHIM)).mount,
++    Analytics: (await real.ssrLoadModule('/src/components/analytics/DistrictAnalyticsView.jsx')).default,
++    Badge: (await real.ssrLoadModule('/src/components/common/StudentPerformanceBadge.jsx')).default,
++    Roster: (await shim.ssrLoadModule('/src/components/teacher/StudentsRoster.jsx')).default,
++    Teks: (await shim.ssrLoadModule('/src/TexasStandardsDashboard.jsx')).default,
++  };
++  delete globalThis[SWITCH];
++});
++after(async () => { await real?.close(); await shim?.close(); });
++
++const withSwitch = async (on, run) => {
++  if (on) globalThis[SWITCH] = true;
++  try { return await run(kit); } finally { delete globalThis[SWITCH]; }
++};
++// The lesson reader is fetched beside the screen, so the first drawing can come before it: draw until it has.
++const drawn = async (draw) => {
++  for (let turn = 0; ; turn += 1) {
++    try { return draw(); } catch (error) {
++      if (turn > 200 || !/has not settled/.test(error.message)) throw error;
++      await new Promise((resolve) => { setTimeout(resolve, 5); });
++    }
++  }
++};
++const words = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
++const everyBadge = (node, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => everyBadge(child, found));
++  else if (node && typeof node === 'object' && 'props' in node) {
++    if (typeof node.type === 'function' && node.type.name === 'StudentPerformanceBadge') found.push(node.props.profile);
++    everyBadge(node.props?.children, found);
++  }
++  return found;
++};
++
++test('it ships off', () => {
++  assert.equal(LESSON_WORK_ON_TEACHER_SCREENS, false, 'turning it on is the owner\'s decision, asked by number');
++});
++
++const rosterProps = { students: STUDENTS, classes: [CLASS], assignments, courseProfiles: {}, masteryProfilesByStudentId: {}, onChangeClassPeriod() {}, onOpenProfile() {}, onOpenAdministration() {}, onGenerateIEPReport() {}, onSupportProfileSaved() {} };
++test('Students: a finished lesson shows a level with the switch on, and none with it off', async () => {
++  const labels = (on) => withSwitch(on, async ({ mount, Roster }) => everyBadge((await drawn(() => mount(Roster, rosterProps))).output)
++    .map((profile) => profile?.instructionalBandLabel));
++  assert.deepEqual(await labels(false), ['Establishing Baseline', 'Establishing Baseline', 'Establishing Baseline']);
++  assert.deepEqual((await labels(true)).sort(), ['Below Level', 'Establishing Baseline', 'On Level']);
++});
++
++test('Demand & Complexity: the answers Item Analysis counts, never "never asked" of a question the class answered', async () => {
++  const props = { allStudents: STUDENTS, assignments, classes: [CLASS], learningProfilesByStudentId: {}, loadServerMastery: async () => [] };
++  const events = (on) => withSwitch(on, async ({ mount, Teks }) => {
++    const screen = mount(Teks, props);
++    const button = findElement(screen.output, (element) => element.type === 'button' && [].concat(element.props.children).join('').includes('Demand'));
++    await drawn(() => { button.props.onClick(); return screen; });
++    const view = findElement(screen.output, (element) => typeof element.type === 'function' && element.type.name === 'CognitiveDemandView');
++    assert.ok(view, 'the Demand & Complexity view is drawn');
++    return STUDENTS.map(({ id }) => view.props.profilesByStudentId[id]?.baseline.events ?? 0);
++  });
++  assert.deepEqual(await events(false), [0, 0, 0]);
++  assert.deepEqual(await events(true), [18, 18, 0]);
++});
++
++test('Analytics: SAT, ACT and TSIA2 stay blank for every class, whatever the lessons show', async () => {
++  const { mastery } = lessonEvidenceProfiles({ students: STUDENTS, assignments });
++  const analytics = calculateMultiStakeholderAnalytics({ role: USER_ROLES.TEACHER, studentProfiles: [{ studentId: '9001', profile: {}, teks: mastery['9001'].teks }] });
++  assert.equal(analytics.collegeReadiness.act.readyRate, 100, 'one finished lesson works out as "ACT 100%": the figure that must not be shown');
++  // As if enough work of every kind were in: each card would have a figure of its own to show.
++  const ready = { readyCount: 1, sampleSize: 1, excludedForLimitedEvidence: 0, readyRate: 100 };
++  Object.assign(analytics.collegeReadiness, { digitalSAT: ready, tsia2: ready });
++  const page = (on) => withSwitch(on, ({ Analytics }) => words(renderToStaticMarkup(React.createElement(Analytics, { analytics }))));
++  assert.equal((await page(false)).match(/100%/g).length, 3, 'off: as it was');
++  const shown = await page(true);
++  for (const exam of ['SAT Math', 'ACT Math', 'TSIA2 CRC']) assert.match(shown, new RegExp(`${exam} on track — Lesson work does not count toward this\\.`));
++  assert.doesNotMatch(shown, /100%|evidence-qualified/);
++  assert.match(shown, /Students 1/, 'the other cards are as they were');
++});
++
++test('a level is said in our own words: "On Level", with no "Masters", "Meets" or "Approaches"', async () => {
++  const { learning } = lessonEvidenceProfiles({ students: STUDENTS, assignments });
++  const badge = (on, id) => withSwitch(on, ({ Badge }) => words(renderToStaticMarkup(React.createElement(Badge, { profile: learning[id] }))));
++  assert.equal(await badge(false, '9001'), 'On Level Masters', 'off: as it was');
++  assert.equal(await badge(true, '9001'), 'On Level');
++  assert.equal(await badge(true, '9002'), 'Below Level');
++  assert.equal(await badge(true, '9003'), 'Establishing Baseline');
++});

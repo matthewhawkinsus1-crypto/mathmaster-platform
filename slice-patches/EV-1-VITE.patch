@@ -1,0 +1,41 @@
+diff --git a/tests/platform/lessonWorkBuildLine.test.mjs b/tests/platform/lessonWorkBuildLine.test.mjs
+new file mode 100644
+index 000000000..2772174b4
+--- /dev/null
++++ b/tests/platform/lessonWorkBuildLine.test.mjs
+@@ -0,0 +1,14 @@
++// THE BUILD TURNS LESSON_WORK_ON_TEACHER_SCREENS INTO ITS CONSTANT (vite.config.js).
++//
++// Without this line the screens still behave as they did, but their unused branches stay in the built files and are
++// downloaded. With it, and the switch off, the built site is byte for byte what it was: the proof is the two-build
++// comparison in the patch's note.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++test('the build folds the switch from its one file', () => {
++  const config = readFileSync(new URL('../../vite.config.js', import.meta.url), 'utf8');
++  assert.match(config, /^import \{ LESSON_WORK_ON_TEACHER_SCREENS \} from '\.\/src\/platform\/mastery\/lessonWorkSwitch\.js'$/m);
++  assert.match(config, /^\s*'globalThis\.__LESSON_WORK_ON_TEACHER_SCREENS__': JSON\.stringify\(LESSON_WORK_ON_TEACHER_SCREENS\),$/m);
++});
+diff --git a/vite.config.js b/vite.config.js
+index 06c878d4c..da83b88d1 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -7,6 +7,7 @@ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platfor
+ import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
+ import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
+ import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitch.js'
++import { LESSON_WORK_ON_TEACHER_SCREENS } from './src/platform/mastery/lessonWorkSwitch.js'
+ import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
+ 
+ /*
+@@ -56,6 +57,8 @@ export default defineConfig(() => {
+       'globalThis.__NEW_STUDENT_VIEW__': JSON.stringify(NEW_STUDENT_VIEW),
+       // Teacher help (src/platform/teacher/guides/teacherGuidesSwitch.js), OFF as shipped.
+       'globalThis.__TEACHER_GUIDES__': JSON.stringify(TEACHER_GUIDES),
++      // Teachers' screens count today's lessons (src/platform/mastery/lessonWorkSwitch.js), OFF as shipped.
++      'globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__': JSON.stringify(LESSON_WORK_ON_TEACHER_SCREENS),
+       // Calculator technique items (functions/shared/learningDesignSwitches.mjs), OFF
+       // as shipped: the tool and every technique branch fold out of the build.
+       'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),

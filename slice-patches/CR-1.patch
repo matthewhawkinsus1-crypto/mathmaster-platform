@@ -1,0 +1,904 @@
+diff --git a/docs/plans/switch-ledger/notes/sample-district-view.md b/docs/plans/switch-ledger/notes/sample-district-view.md
+new file mode 100644
+index 000000000..b51108ac6
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/sample-district-view.md
+@@ -0,0 +1,15 @@
++# A sample district report in the free demonstration (lane: coordinator reports)
++
++Every hunk is box **b**: behind `SAMPLE_DISTRICT_VIEW` (`src/platform/demo/sampleDistrictViewSwitch.js`), **false**.
++The owner accepted CR1 on 23 December 2026: slice 1 only. That is a yes to build, not to merge or to turn it on.
++Design: `docs/plans/2026-12-22-coordinator-reports-design.md` on `claude/lane-coordinator-reports-design`.
++
++**For the owner, in one sentence:** when it is turned on, a visitor to the free demonstration gets a fifth tab, District, that shows the report a coordinator would open, filled with a made-up district.
++
++**What it reads:** nothing but a made-up district written in `src/demo/sampleDistrict.js`. No student record, no server, no account; it stores nothing. It opens no real report and gives no one access to anything. CR2 to CR7 are not built.
++
++**The printing rule it keeps** (`src/platform/coordinator/coordinatorReport.js`): a figure is printed only with ten or more students and two or more teachers behind it, is rounded to the nearest 5, and never says that none or all of a group did something. A district total is the sum of the printed campus figures, so taking one from another gives nothing away.
++
++**Where it differs from the drawing:** there is no Print button and no link to the questions students met; the weeks are labelled by how long ago they were.
++
++Held by `coordinatorReport.test.mjs`, `coordinatorReportPrintingRule.test.mjs` and `sampleDistrictView.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json b/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json
+new file mode 100644
+index 000000000..fa3ea0b9a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"7438830a1f7aa60b","at":"+271","box":"b","what":"for the owner, off: a sample district report in the free demonstration (notes/sample-district-view.md)"},
++{"key":"8aee352471ce051b","at":"+1","box":"b","what":"for the owner, off: a sample district report in the free demonstration (notes/sample-district-view.md)"},
++{"key":"e271a158008936b9","at":"+8,3","box":"b","what":"for the owner, off: a sample district report in the free demonstration (notes/sample-district-view.md)"},
++{"key":"f85e07da15543956","at":"+279","box":"b","what":"for the owner, off: a sample district report in the free demonstration (notes/sample-district-view.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/demo/SampleDistrictView.jsx.json b/docs/plans/switch-ledger/src/components/demo/SampleDistrictView.jsx.json
+new file mode 100644
+index 000000000..7e9c35b88
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/demo/SampleDistrictView.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f9216960d55d89e1","at":"+1,153 (added)","box":"b","what":"for the owner, off: a sample district report in the free demonstration (notes/sample-district-view.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/demo/sampleDistrictView.css.json b/docs/plans/switch-ledger/src/components/demo/sampleDistrictView.css.json
+new file mode 100644
+index 000000000..2af77e5a3
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/demo/sampleDistrictView.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"695cda57a8b9adcf","at":"+1,37 (added)","box":"b","what":"for the owner, off: a sample district report in the free demonstration (notes/sample-district-view.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/demo/sampleDistrict.js.json b/docs/plans/switch-ledger/src/demo/sampleDistrict.js.json
+new file mode 100644
+index 000000000..bd307f853
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/demo/sampleDistrict.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"196e69435338ef5e","at":"+1,80 (added)","box":"b","what":"for the owner, off: a sample district report in the free demonstration (notes/sample-district-view.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/coordinator/coordinatorReport.js.json b/docs/plans/switch-ledger/src/platform/coordinator/coordinatorReport.js.json
+new file mode 100644
+index 000000000..8e1903538
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/coordinator/coordinatorReport.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c691327f958efd60","at":"+1,142 (added)","box":"b","what":"for the owner, off: a sample district report in the free demonstration (notes/sample-district-view.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/demo/sampleDistrictViewSwitch.js.json b/docs/plans/switch-ledger/src/platform/demo/sampleDistrictViewSwitch.js.json
+new file mode 100644
+index 000000000..3144abfe3
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/demo/sampleDistrictViewSwitch.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c58afcac8ac23981","at":"+1,18 (added)","box":"b","what":"for the owner, off: a sample district report in the free demonstration (notes/sample-district-view.md)"}
++]
+diff --git a/src/components/demo/DemoExperience.jsx b/src/components/demo/DemoExperience.jsx
+index bec00508b..cafda1b7a 100644
+--- a/src/components/demo/DemoExperience.jsx
++++ b/src/components/demo/DemoExperience.jsx
+@@ -1,10 +1,13 @@
+-import { useMemo, useState } from 'react';
++import { Suspense, lazy, useMemo, useState } from 'react';
+ import QuestionEngine from '../../QuestionEngine.jsx';
+ import PathSessionPlayer from '../student/PathSessionPlayer.jsx';
+ import { emptyQuestionRecord, getQuestionCardState, normalizeQuestionRecord, recordQuestionAttempt } from '../../attemptPolicy.js';
+ import { getAssignmentLifecycle, formatDateTime } from '../../assignmentLifecycle.js';
+ import { createDemoSeed, loadDemoSeed, resetDemoSeed, saveDemoSeed } from '../../demo/demoExperienceData.js';
+ 
++// The sample District view (sampleDistrictViewSwitch.js): a made-up district, fetched when its tab is opened.
++const SampleDistrictView = globalThis.__SAMPLE_DISTRICT_VIEW__ ? lazy(() => import('./SampleDistrictView.jsx')) : null;
++
+ const card = { border: '1px solid var(--mm-border)', borderRadius: 12, padding: 16, background: 'var(--mm-surface)' };
+ const pill = (background, color) => ({ display: 'inline-block', padding: '3px 8px', borderRadius: 999, background, color, fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 });
+ const button = { padding: '9px 13px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-text)', fontWeight: 800, cursor: 'pointer' };
+@@ -265,7 +268,7 @@ export default function DemoExperience() {
+ 
+       {presentationStep != null && <section style={{ ...card, marginBottom: 18, border: '3px solid #9334e6', background: 'var(--mm-accent-subtle)' }}><div style={{ color: 'var(--mm-accent-text)', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>GUIDED PRESENTATION · {presentationStep + 1} OF {PRESENTATION_STEPS.length}</div><h2 style={{ margin: '6px 0' }}>{PRESENTATION_STEPS[presentationStep].title}</h2><p style={{ color: 'var(--mm-text-muted)', lineHeight: 1.55 }}>{PRESENTATION_STEPS[presentationStep].body}</p>{presentationStep === 1 && <button type="button" onClick={() => openStudent('fresh', { assignmentId: 'equations-classwork', tab: 'assignments' })} style={primaryButton}>Open blank student&apos;s live assignment</button>}{presentationStep === 2 && <button type="button" onClick={() => openStudent('alex', { tab: 'path' })} style={primaryButton}>Open Alex&apos;s live My Math Path</button>}{presentationStep === 3 && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{['morgan', 'taylor', 'riley'].map((id) => <button type="button" key={id} onClick={() => openStudent(id, { tab: 'progress' })} style={button}>View {demoState.students.find((entry) => entry.id === id)?.name}</button>)}</div>}<div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 16 }}><button type="button" disabled={presentationStep === 0} onClick={() => setPresentationStep((value) => Math.max(0, value - 1))} style={{ ...button, opacity: presentationStep === 0 ? 0.45 : 1 }}>← Previous</button><button type="button" disabled={presentationStep === PRESENTATION_STEPS.length - 1} onClick={() => setPresentationStep((value) => Math.min(PRESENTATION_STEPS.length - 1, value + 1))} style={{ ...primaryButton, opacity: presentationStep === PRESENTATION_STEPS.length - 1 ? 0.45 : 1 }}>Next →</button></div></section>}
+ 
+-      <nav aria-label="Demo teacher account sections" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 18 }}>{[['overview', 'Overview'], ['students', 'Students'], ['assignments', 'Assignments'], ['paths', 'Student Paths']].map(([key, label]) => <button key={key} type="button" onClick={() => setTeacherSection(key)} style={{ ...button, background: teacherSection === key ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', color: teacherSection === key ? 'var(--mm-primary-text)' : 'var(--mm-text)', borderColor: teacherSection === key ? '#1a73e8' : 'var(--mm-border)' }}>{label}</button>)}</nav>
++      <nav aria-label="Demo teacher account sections" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 18 }}>{(globalThis.__SAMPLE_DISTRICT_VIEW__ ? [['overview', 'Overview'], ['students', 'Students'], ['assignments', 'Assignments'], ['paths', 'Student Paths'], ['district', 'District']] : [['overview', 'Overview'], ['students', 'Students'], ['assignments', 'Assignments'], ['paths', 'Student Paths']]).map(([key, label]) => <button key={key} type="button" onClick={() => setTeacherSection(key)} style={{ ...button, background: teacherSection === key ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', color: teacherSection === key ? 'var(--mm-primary-text)' : 'var(--mm-text)', borderColor: teacherSection === key ? '#1a73e8' : 'var(--mm-border)' }}>{label}</button>)}</nav>
+ 
+       {teacherSection === 'overview' && <><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: 10, marginBottom: 18 }}>{[[demoState.students.length, 'Demo students'], [demoState.assignments.length, 'Live JSON assignments'], [activeAssignments.length, 'Current assignments'], [seededResults, 'Seeded results backed by answers']].map(([value, label]) => <div key={label} style={card}><div style={{ fontSize: 'calc(28 * var(--mm-px))', fontWeight: 1000, color: 'var(--mm-primary-text)' }}>{value}</div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{label}</div></div>)}</div><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: 10 }}>{demoState.classes.map((classItem) => <button key={classItem.id} type="button" onClick={() => { setSelectedClass((value) => value === classItem.id ? 'all' : classItem.id); setTeacherSection('students'); }} style={{ ...card, textAlign: 'left', cursor: 'pointer' }}><strong>{classItem.name}</strong><div style={{ marginTop: 8, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{classItem.courseLevel === 'honors' ? 'Honors rigor contract' : 'Standard course'} · {demoState.students.filter((entry) => entry.classId === classItem.id).length} students</div></button>)}</div></>}
+ 
+@@ -273,7 +276,7 @@ export default function DemoExperience() {
+ 
+       {teacherSection === 'assignments' && <section style={card}><h3 style={{ marginTop: 0 }}>Prebuilt live assignment JSON</h3><p style={{ color: 'var(--mm-text-muted)' }}>Every card below has a real question set. Open a student to run the same QuestionEngine used by the platform.</p><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))', gap: 9 }}>{demoState.assignments.map((assignment) => { const lifecycle = getAssignmentLifecycle(assignment, Date.now()); return <div key={assignment.id} style={{ padding: 12, border: '1px solid var(--mm-border-soft)', borderRadius: 9 }}><strong>{assignment.title}</strong><div style={{ marginTop: 4, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{assignment.type} · {assignment.questions.length} questions · TEKS {assignment.teks}</div><div style={{ marginTop: 6 }}><span style={pill(lifecycle.isClosed ? 'var(--mm-surface-control)' : 'var(--mm-success-bg)', lifecycle.isClosed ? 'var(--mm-text)' : 'var(--mm-success-text)')}>{lifecycle.isClosed ? 'Practice after deadline' : 'Current'}</span></div></div>; })}</div></section>}
+ 
+-      {teacherSection === 'paths' && <section style={card}><h3 style={{ marginTop: 0 }}>Live student paths</h3><p style={{ color: 'var(--mm-text-muted)' }}>Each path has five interactive questions. The demo runner never imports the production path-session service and never sends path attempts to the server.</p><div style={{ display: 'grid', gap: 9 }}>{demoState.students.map((entry) => <div key={entry.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center', flexWrap: 'wrap', borderBottom: '1px solid var(--mm-border-soft)', padding: '10px 0' }}><div><strong>{entry.name}</strong><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{entry.mathPath.current} · {entry.mathPath.questions.length} live questions</div></div><button type="button" onClick={() => openStudent(entry.id, { tab: 'path' })} style={button}>Open Path</button></div>)}</div></section>}
++      {globalThis.__SAMPLE_DISTRICT_VIEW__ && teacherSection === 'district' ? <Suspense fallback={<p role="status">Opening the sample district…</p>}><SampleDistrictView onOpenClassroom={() => setTeacherSection('overview')} /></Suspense> : teacherSection === 'paths' && <section style={card}><h3 style={{ marginTop: 0 }}>Live student paths</h3><p style={{ color: 'var(--mm-text-muted)' }}>Each path has five interactive questions. The demo runner never imports the production path-session service and never sends path attempts to the server.</p><div style={{ display: 'grid', gap: 9 }}>{demoState.students.map((entry) => <div key={entry.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center', flexWrap: 'wrap', borderBottom: '1px solid var(--mm-border-soft)', padding: '10px 0' }}><div><strong>{entry.name}</strong><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{entry.mathPath.current} · {entry.mathPath.questions.length} live questions</div></div><button type="button" onClick={() => openStudent(entry.id, { tab: 'path' })} style={button}>Open Path</button></div>)}</div></section>}
+     </div>
+   );
+ }
+diff --git a/src/components/demo/SampleDistrictView.jsx b/src/components/demo/SampleDistrictView.jsx
+new file mode 100644
+index 000000000..2b06e4a6a
+--- /dev/null
++++ b/src/components/demo/SampleDistrictView.jsx
+@@ -0,0 +1,153 @@
++import { useMemo, useState } from 'react';
++import { buildCoordinatorReport } from '../../platform/coordinator/coordinatorReport.js';
++import { SAMPLE_COURSES, buildSampleDistrict, contentStandards } from '../../demo/sampleDistrict.js';
++import './sampleDistrictView.css';
++
++/*
++ * THE SAMPLE DISTRICT VIEW: THE FIVE QUESTIONS A COORDINATOR BRINGS TO A FIRST LOOK
++ * (docs/plans/2026-12-22-coordinator-reports-design.md, slice 1).
++ *
++ * A made-up district, and it says so. Every number is worked out by
++ * coordinatorReport.js, which decides what may be printed. This file only draws
++ * it. Where the product has no honest answer yet, the panel says that.
++ */
++const ALL = 'All campuses';
++const NOT_SHOWN = 'Not shown';
++const share = (figure) => (figure ? `${figure.percent}%` : NOT_SHOWN);
++
++function Panel({ title, note, wide = false, children }) {
++  return (
++    <section className={`sdv-panel${wide ? ' sdv-wide' : ''}`}>
++      <h3>{title}</h3>
++      {note && <p className="sdv-note">{note}</p>}
++      {children}
++    </section>
++  );
++}
++
++// The number is always beside its bar in words, so the bar itself is not read out.
++const Bar = ({ percent }) => <span className="sdv-bar" aria-hidden="true"><span style={{ width: `${percent}%` }} /></span>;
++
++function Cell({ figure }) {
++  if (!figure) return <td className="sdv-note">{NOT_SHOWN}</td>;
++  return <td><strong>{figure.percent}%</strong> <span className="sdv-note">{figure.count} of {figure.of}</span><Bar percent={figure.percent} /></td>;
++}
++
++function DoingTheWork({ report }) {
++  const last = report.weekly[report.weekly.length - 1];
++  return (
++    <Panel title="Are students doing the work?" note="Students who answered at least one question that week">
++      <ol className="sdv-weeks">
++        {report.weekly.map(({ week, all }) => (
++          <li key={week}>
++            <strong>{share(all)}</strong>
++            <span className="sdv-column" aria-hidden="true"><span style={{ height: `${all?.percent || 0}%` }} /></span>
++            <span className="sdv-note">{week}</span>
++          </li>
++        ))}
++      </ol>
++      <table>
++        <thead><tr><th scope="col">Campus</th><th scope="col">Active last week</th><th scope="col">Assigned work finished</th></tr></thead>
++        <tbody>
++          {[[ALL, last.all, report.finished.all], ...report.shown.map((name) => [name, last.byCampus[name], report.finished.byCampus[name]])].map(([name, active, finished]) => (
++            <tr key={name}><th scope="row">{name}</th><Cell figure={active} /><td><strong>{share(finished)}</strong></td></tr>
++          ))}
++        </tbody>
++      </table>
++    </Panel>
++  );
++}
++
++function Standards({ report }) {
++  return (
++    <Panel title="Which standards need another look?" note="Students who are Secure or Mastered, of those with enough work to judge. Lowest first.">
++      <div className="sdv-scroll" role="region" aria-label="Standards that need another look, by campus" tabIndex={0}>
++        <table>
++          <thead><tr><th scope="col">Standard</th><th scope="col">{ALL}</th>{report.shown.map((name) => <th scope="col" key={name}>{name}</th>)}</tr></thead>
++          <tbody>
++            {report.standards.slice(0, 4).map((row) => (
++              <tr key={row.code}>
++                <th scope="row">{row.code}<span className="sdv-note">{row.description}</span></th>
++                <Cell figure={row.all} />
++                {report.shown.map((name) => <Cell key={name} figure={row.byCampus[name]} />)}
++              </tr>
++            ))}
++          </tbody>
++        </table>
++      </div>
++    </Panel>
++  );
++}
++
++function Content({ content, courseLabel }) {
++  return (
++    <Panel title="Does the work match our standards?">
++      <p><strong className="sdv-big">{content.assigned} of {content.total}</strong> {courseLabel} content standards have had work assigned</p>
++      <ul className="sdv-groups">
++        {content.groups.map(({ group, assigned, total }) => (
++          <li key={group}><span>{group}</span><span className="sdv-note">{assigned} of {total}</span><Bar percent={(assigned / total) * 100} /></li>
++        ))}
++      </ul>
++      <p className="sdv-empty"><strong>Your scope and sequence is not loaded.</strong> This says what was assigned, not whether it was on time.</p>
++      <details>
++        <summary>See all {content.total} standards</summary>
++        <ul className="sdv-list">
++          {content.standards.map(({ code, description, assigned }) => <li key={code}><strong>{code}</strong> {description} <em>{assigned ? 'Work assigned' : 'No work yet'}</em></li>)}
++        </ul>
++      </details>
++    </Panel>
++  );
++}
++
++const EXAMPLE_WEEK = [
++  ['Monday', ['Warm-Up', 'Classwork', 'Practice']],
++  ['Tuesday', ['Warm-Up', 'Classwork', 'DOL']],
++  ['Wednesday', ['Warm-Up', 'Classwork', 'Practice']],
++  ['Thursday', ['Warm-Up', 'Classwork', 'DOL']],
++  ['Friday', ['Warm-Up', 'Live Challenge', 'My Math Path']],
++];
++
++export default function SampleDistrictView({ onOpenClassroom = null }) {
++  const [course, setCourse] = useState(SAMPLE_COURSES[0].id);
++  const [campus, setCampus] = useState('');
++  const district = useMemo(() => buildSampleDistrict(), []);
++  const report = useMemo(
++    () => buildCoordinatorReport({ ...district, course, campus: campus || null, standards: contentStandards(course) }),
++    [district, course, campus],
++  );
++  const courseLabel = SAMPLE_COURSES.find((entry) => entry.id === course).label;
++  const { practice, notShown } = report;
++
++  return (
++    <div className="sdv">
++      <header className="sdv-top">
++        <h2>District view</h2>
++        <label>Course <select value={course} onChange={(event) => { setCourse(event.target.value); setCampus(''); }}>{SAMPLE_COURSES.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}</select></label>
++        <label>Campus <select value={campus} onChange={(event) => setCampus(event.target.value)}><option value="">{ALL}</option>{report.campuses.map((name) => <option key={name} value={name}>{name}</option>)}</select></label>
++        <strong className="sdv-sample">Sample district: every number here is made up</strong>
++      </header>
++
++      <div className="sdv-grid">
++        <DoingTheWork report={report} />
++        <Standards report={report} />
++        <Content content={report.content} courseLabel={courseLabel} />
++        <Panel title="What evidence of growth is there?">
++          <p className="sdv-empty"><strong>None yet.</strong> Growth is shown only from a start check and an end check on the same standards. No check has been given.</p>
++          {practice.now != null && practice.before != null && (
++            <p><strong>Practice so far, which is not growth.</strong> The typical student has enough work to judge on <strong>{practice.now}</strong> standards. Four weeks ago it was <strong>{practice.before}</strong>.</p>
++          )}
++        </Panel>
++        <Panel wide title="What does a teacher's week look like?" note="An example week in one made-up class. It is not a report on any teacher.">
++          <ol className="sdv-days">{EXAMPLE_WEEK.map(([day, parts]) => <li key={day}><strong>{day}</strong>{parts.map((part) => <span key={part}>{part}</span>)}</li>)}</ol>
++          <p className="sdv-note">DOL is the short check at the end of a lesson.</p>
++          {onOpenClassroom && <button type="button" onClick={onOpenClassroom}>Open the sample classroom</button>}
++        </Panel>
++      </div>
++
++      <footer className="sdv-note">
++        {notShown.length > 0 && <p><strong>Not shown or counted: {notShown.join(', ')}.</strong> Fewer than 2 teachers there teach {courseLabel}, or fewer than 10 students take it.</p>}
++        <p>Student counts are rounded to 5. Nothing is shown about fewer than 10 students, or when it would be true of every student. No student or teacher is named here, and this is not a rating of anyone.</p>
++      </footer>
++    </div>
++  );
++}
+diff --git a/src/components/demo/sampleDistrictView.css b/src/components/demo/sampleDistrictView.css
+new file mode 100644
+index 000000000..06eda2a0b
+--- /dev/null
++++ b/src/components/demo/sampleDistrictView.css
+@@ -0,0 +1,37 @@
++/* The sample District view (SampleDistrictView.jsx). Colours are the theme's own, so the dark theme needs nothing more. */
++.sdv { color: var(--mm-text); text-align: left; font-size: calc(14 * var(--mm-px)); line-height: 1.45; }
++.sdv-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 12px; }
++.sdv-top h2 { margin: 0; font-size: calc(20 * var(--mm-px)); color: var(--mm-text-strong); }
++.sdv-top label { font-weight: 700; }
++.sdv-top select { min-height: 32px; margin-left: 4px; padding: 4px 8px; border: 1px solid var(--mm-border); border-radius: 8px; background: var(--mm-surface); color: var(--mm-text); font: inherit; }
++.sdv-sample { margin-left: auto; padding: 5px 11px; border: 2px solid currentColor; border-radius: 8px; background: var(--mm-accent-subtle); color: var(--mm-accent-text); }
++.sdv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 12px; }
++.sdv-panel { min-width: 0; padding: 14px 16px; border: 1px solid var(--mm-border); border-radius: 12px; background: var(--mm-surface); }
++.sdv-wide { grid-column: 1 / -1; }
++.sdv-panel h3 { margin: 0; font-size: calc(16 * var(--mm-px)); color: var(--mm-text-strong); }
++.sdv p { margin: 6px 0; }
++.sdv-note { color: var(--mm-text-muted); font-size: calc(12.5 * var(--mm-px)); font-weight: 400; }
++.sdv-scroll { overflow-x: auto; }
++.sdv table { width: 100%; border-collapse: collapse; }
++.sdv th, .sdv td { padding: 7px 8px 7px 0; border-bottom: 1px solid var(--mm-border-soft); text-align: left; vertical-align: top; }
++.sdv thead th { color: var(--mm-text-muted); font-size: calc(12.5 * var(--mm-px)); }
++.sdv tbody th .sdv-note { display: block; }
++.sdv-bar { display: block; height: 7px; margin-top: 4px; overflow: hidden; border-radius: 4px; background: var(--mm-surface-control); }
++.sdv-bar > span { display: block; height: 100%; border-radius: 4px; background: var(--mm-primary); }
++.sdv-weeks { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 10px 0; padding: 0; list-style: none; text-align: center; }
++.sdv-weeks li { display: grid; gap: 3px; align-content: end; }
++.sdv-column { display: flex; align-items: flex-end; height: 72px; border-bottom: 1px solid var(--mm-border); }
++.sdv-column > span { width: 70%; margin: 0 auto; border-radius: 4px 4px 0 0; background: var(--mm-primary); }
++.sdv-big { font-size: calc(26 * var(--mm-px)); color: var(--mm-text-strong); }
++.sdv-groups, .sdv-list { margin: 8px 0; padding: 0; list-style: none; }
++.sdv-groups li { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; margin-top: 7px; }
++.sdv-groups .sdv-bar { grid-column: 1 / -1; }
++.sdv-list { max-height: 260px; overflow-y: auto; }
++.sdv-list li { padding: 5px 0; border-bottom: 1px solid var(--mm-border-soft); }
++.sdv-list em { color: var(--mm-text-muted); }
++.sdv summary { min-height: 24px; color: var(--mm-primary-text); font-weight: 700; cursor: pointer; }
++.sdv-empty { padding: 9px 11px; border: 1px dashed var(--mm-border); border-radius: 8px; background: var(--mm-surface-sunken); }
++.sdv-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 10px 0; padding: 0; list-style: none; }
++.sdv-days li { display: grid; padding: 8px 10px; border: 1px solid var(--mm-border); border-radius: 8px; background: var(--mm-surface-sunken); }
++.sdv button { min-height: 36px; padding: 7px 13px; border: 1px solid var(--mm-border); border-radius: 8px; background: var(--mm-surface); color: var(--mm-primary-text); font: inherit; font-weight: 700; cursor: pointer; }
++.sdv footer { margin-top: 10px; }
+diff --git a/src/demo/sampleDistrict.js b/src/demo/sampleDistrict.js
+new file mode 100644
+index 000000000..c6eea101b
+--- /dev/null
++++ b/src/demo/sampleDistrict.js
+@@ -0,0 +1,80 @@
++/*
++ * A MADE-UP DISTRICT FOR THE SAMPLE DISTRICT VIEW. Nobody in it is real.
++ *
++ * No student has a name, only a number; no teacher has more than a letter; and
++ * the campuses are North, South and West. The records are shaped like the
++ * product's (classes, students' weeks and statuses, assignments), and every
++ * figure on the screen is worked out from them by coordinatorReport.js: none is
++ * typed in. The same numbers come out each time.
++ *
++ * West has one Algebra I teacher, so the screen shows what it does with a
++ * campus it may not report on.
++ */
++import { getTexasStandardsForCourse } from '../texasStandards.js';
++
++export const SAMPLE_COURSES = Object.freeze([
++  Object.freeze({ id: 'algebra1', label: 'Algebra I' }),
++  Object.freeze({ id: 'algebra2', label: 'Algebra II' }),
++]);
++export const SAMPLE_WEEKS = Object.freeze(['6 weeks ago', '5 weeks ago', '4 weeks ago', '3 weeks ago', '2 weeks ago', 'Last week']);
++
++/** A course's content standards (its process standards are not taught as lessons), in the course's own order. */
++export const contentStandards = (courseId) => getTexasStandardsForCourse(courseId)
++  .filter((standard) => standard.classification !== 'process')
++  .map(({ code, description, strandLabel }) => ({ code, description, group: strandLabel }));
++
++// The course, the campus, one entry for each teacher (students taught), how often they work, and how much they finish.
++const TEAMS = [
++  ['algebra1', 'North', [52, 47, 43], 0.82, 0.74],
++  ['algebra1', 'South', [49, 44], 0.75, 0.66],
++  ['algebra1', 'West', [24], 0.8, 0.7],
++  ['algebra2', 'North', [41, 38], 0.84, 0.78],
++  ['algebra2', 'South', [36, 33], 0.79, 0.7],
++];
++// What has been taught so far, and how many students in 100 have it: made up, with a few harder ones.
++const TAUGHT = {
++  algebra1: { 'A.5A': 80, 'A.5B': 66, 'A.2A': 71, 'A.2B': 63, 'A.2C': 54, 'A.2D': 68, 'A.2E': 61, 'A.3A': 72, 'A.3B': 64, 'A.3C': 47, 'A.3D': 58, 'A.3F': 57, 'A.5C': 41, 'A.2I': 52, 'A.4A': 69, 'A.12A': 74, 'A.12B': 67 },
++  algebra2: { 'A2.2A': 62, 'A2.2B': 57, 'A2.2C': 64, 'A2.3A': 59, 'A2.3B': 42, 'A2.3C': 66, 'A2.4A': 61, 'A2.4B': 49, 'A2.4D': 55, 'A2.4F': 70, 'A2.7A': 78, 'A2.7B': 72, 'A2.7D': 51, 'A2.7E': 63 },
++};
++// Assigned, but not yet by enough work to judge anyone on.
++const ASSIGNED_ONLY = {
++  algebra1: ['A.2F', 'A.2G', 'A.2H', 'A.3E', 'A.3G', 'A.3H', 'A.4B', 'A.4C', 'A.12C', 'A.12D'],
++  algebra2: ['A2.2D', 'A2.3D', 'A2.4C', 'A2.4E', 'A2.7C'],
++};
++const ASSIGNMENTS_GIVEN = 18;
++
++// The same sequence every time (Park and Miller's), so the sample never changes under a presenter.
++const sequence = (seed) => {
++  let state = seed;
++  return () => { state = (state * 48271) % 2147483647; return state / 2147483647; };
++};
++
++export const buildSampleDistrict = () => {
++  const next = sequence(20261223);
++  const classes = [];
++  const students = [];
++  const assignments = [];
++  TEAMS.forEach(([course, campus, sizes, works, finishes]) => sizes.forEach((size, index) => {
++    const classId = `${course}-${campus.toLowerCase()}-${index + 1}`;
++    classes.push({ classId, course, campus, teacherOfRecord: `${campus} teacher ${String.fromCharCode(65 + index)}` });
++    assignments.push({ classIds: [classId], standards: [...Object.keys(TAUGHT[course]), ...ASSIGNED_ONLY[course]] });
++    for (let number = 1; number <= size; number += 1) {
++      const standards = Object.fromEntries(Object.entries(TAUGHT[course]).map(([code, share]) => {
++        if (next() > 0.88) return [code, 'Not Enough Evidence'];
++        const has = next() * 100 < share + (campus === 'South' ? -5 : 3);
++        return [code, has ? (next() < 0.4 ? 'Mastered' : 'Secure') : (next() < 0.6 ? 'Developing' : 'Needs Attention')];
++      }));
++      const judged = Object.values(standards).filter((status) => status !== 'Not Enough Evidence').length;
++      students.push({
++        studentId: `${classId}-${number}`,
++        classId,
++        activeWeeks: SAMPLE_WEEKS.filter(() => next() < works),
++        given: ASSIGNMENTS_GIVEN,
++        finished: Array.from({ length: ASSIGNMENTS_GIVEN }, next).filter((value) => value < finishes).length,
++        standards,
++        judgedBefore: Math.max(0, judged - 4 - Math.floor(next() * 3)),
++      });
++    }
++  }));
++  return { classes, students, assignments, weeks: SAMPLE_WEEKS };
++};
+diff --git a/src/platform/coordinator/coordinatorReport.js b/src/platform/coordinator/coordinatorReport.js
+new file mode 100644
+index 000000000..f95e25a92
+--- /dev/null
++++ b/src/platform/coordinator/coordinatorReport.js
+@@ -0,0 +1,142 @@
++/*
++ * WHAT AN INSTRUCTIONAL COORDINATOR MAY READ: COUNTS BY COURSE, STANDARD AND CAMPUS
++ * (docs/plans/2026-12-22-coordinator-reports-design.md, parts 1 and 2).
++ *
++ * No student, no class and no teacher is in the answer, and no goal, support
++ * plan or grade is asked for. It is worked out from records shaped like the
++ * product's own, so the sample cannot show a figure the product could not make.
++ *
++ * THE PRINTING RULE (the pilot report's, with three lines more):
++ *   - a count of students is rounded to the nearest 5, and a share is a whole
++ *     percent worked out from the rounded counts;
++ *   - nothing is said about fewer than 10 students;
++ *   - nothing is said about a campus where fewer than 2 teachers are behind the
++ *     figure: it would be a report on one teacher under a campus's name;
++ *   - a share that rounds to none or all is not shown: it would say something
++ *     about every student;
++ *   - WHAT IS NOT SHOWN IS NOT IN THE TOTAL. Each "all campuses" figure is the
++ *     sum of the campus counts AS PRINTED for that same figure. So the rows add
++ *     up, a total never falls outside its campuses, and it says nothing the
++ *     rows did not: nobody can subtract their way to a hidden campus.
++ *
++ * Campuses come in name order, never in order of their figures.
++ *
++ * Pure: no database, no clock, nothing stored.
++ */
++export const ROUND_TO = 5;
++export const SMALL_GROUP = 10;
++export const FEWEST_TEACHERS = 2;
++/** The two mastery words that count as "has it"; and the one that means there is too little work to judge. */
++export const HAS_IT = Object.freeze(['Secure', 'Mastered']);
++export const TOO_LITTLE_WORK = 'Not Enough Evidence';
++
++const round = (count) => ROUND_TO * Math.round(count / ROUND_TO);
++const unique = (values) => [...new Set(values)];
++const byName = (left, right) => left.localeCompare(right);
++
++/** { count, of, percent } as it may be printed, or null when it may not. */
++export const printed = ({ count, of }) => {
++  if (!(of >= SMALL_GROUP)) return null;
++  const [top, bottom] = [round(count), round(of)];
++  if (top <= 0 || top >= bottom) return null;
++  return { count: top, of: bottom, percent: Math.round((top / bottom) * 100) };
++};
++
++/**
++ * One figure for each campus and for all the campuses shown. `measure(student)` answers { count, of } for one student, or
++ * null when the student is not part of the figure. A figure of work given (many for each student) says `students: false`:
++ * its own numbers are not counts of students, so only its share is printed.
++ */
++const figure = ({ campuses, studentsAt, teacherOf, measure, students = true }) => {
++  const total = { count: 0, of: 0 };
++  const byCampus = {};
++  campuses.forEach((campus) => {
++    const part = { count: 0, of: 0 };
++    const teachers = new Set();
++    let people = 0;
++    studentsAt(campus).forEach((student) => {
++      const one = measure(student);
++      if (!one) return;
++      part.count += one.count;
++      part.of += one.of;
++      people += 1;
++      teachers.add(teacherOf(student));
++    });
++    const shown = people >= SMALL_GROUP && teachers.size >= FEWEST_TEACHERS ? printed(part) : null;
++    byCampus[campus] = shown && !students ? { percent: shown.percent } : shown;
++    if (shown) { total.count += shown.count; total.of += shown.of; }
++  });
++  const all = printed(total);
++  return { all: all && !students ? { percent: all.percent } : all, byCampus };
++};
++
++/** The middle student's number, for 10 or more students; or null. */
++const typical = (numbers) => {
++  if (numbers.length < SMALL_GROUP) return null;
++  const sorted = [...numbers].sort((left, right) => left - right);
++  return Math.round((sorted[Math.floor((sorted.length - 1) / 2)] + sorted[Math.ceil((sorted.length - 1) / 2)]) / 2);
++};
++
++/**
++ * classes     [{ classId, course, campus, teacherOfRecord }]
++ * students    [{ studentId, classId, activeWeeks: [week], given, finished, standards: { [code]: status }, judgedBefore }]
++ *             `given` and `finished`: assignments given and finished. `judgedBefore`: on how many standards there was
++ *             enough work to judge four weeks earlier.
++ * assignments [{ classIds, standards: [code] }]
++ * standards   the course's content standards, in the course's own order: [{ code, description, group }]
++ * weeks       the weeks counted, oldest first
++ */
++export const buildCoordinatorReport = ({ classes = [], students = [], assignments = [], standards = [], weeks = [], course, campus = null } = {}) => {
++  const classById = new Map(classes.filter((entry) => entry.course === course).map((entry) => [entry.classId, entry]));
++  const inCourse = students.filter((student) => classById.has(student.classId));
++  const campusOf = (student) => classById.get(student.classId).campus;
++  const teacherOf = (student) => classById.get(student.classId).teacherOfRecord;
++  const studentsAt = (name) => inCourse.filter((student) => campusOf(student) === name);
++
++  // A campus is shown for the course, or it is not in anything below.
++  const everyCampus = unique([...classById.values()].map((entry) => entry.campus)).sort(byName);
++  const mayShow = (name) => studentsAt(name).length >= SMALL_GROUP && new Set(studentsAt(name).map(teacherOf)).size >= FEWEST_TEACHERS;
++  const campuses = everyCampus.filter(mayShow);
++  const chosen = campus ? campuses.filter((name) => name === campus) : campuses;
++  const asked = { campuses: chosen, studentsAt, teacherOf };
++
++  const active = (week) => figure({ ...asked, measure: (student) => ({ count: student.activeWeeks.includes(week) ? 1 : 0, of: 1 }) });
++  const judged = (student) => Object.values(student.standards).filter((status) => status !== TOO_LITTLE_WORK).length;
++  const people = chosen.flatMap(studentsAt);
++
++  const worked = new Set(assignments
++    .filter((entry) => entry.classIds.some((classId) => chosen.includes(classById.get(classId)?.campus)))
++    .flatMap((entry) => entry.standards));
++  const content = standards.map((standard) => ({ ...standard, assigned: worked.has(standard.code) }));
++
++  return {
++    course,
++    campuses,
++    shown: chosen,
++    notShown: everyCampus.filter((name) => !campuses.includes(name)),
++    weekly: weeks.map((week) => ({ week, ...active(week) })),
++    finished: figure({ ...asked, students: false, measure: (student) => (student.given ? { count: student.finished, of: student.given } : null) }),
++    // Lowest first, and only a standard with a figure for all the campuses shown.
++    standards: standards.map((standard) => ({
++      ...standard,
++      ...figure({
++        ...asked,
++        measure: (student) => {
++          const status = student.standards[standard.code];
++          return !status || status === TOO_LITTLE_WORK ? null : { count: HAS_IT.includes(status) ? 1 : 0, of: 1 };
++        },
++      }),
++    })).filter((row) => row.all).sort((left, right) => left.all.percent - right.all.percent || byName(left.code, right.code)),
++    content: {
++      total: content.length,
++      assigned: content.filter((standard) => standard.assigned).length,
++      standards: content,
++      groups: unique(content.map((standard) => standard.group)).map((group) => {
++        const own = content.filter((standard) => standard.group === group);
++        return { group, total: own.length, assigned: own.filter((standard) => standard.assigned).length };
++      }),
++    },
++    // Practice, never growth: these rise with practice whether or not anyone learned more.
++    practice: { now: typical(people.map(judged)), before: typical(people.map((student) => student.judgedBefore)) },
++  };
++};
+diff --git a/src/platform/demo/sampleDistrictViewSwitch.js b/src/platform/demo/sampleDistrictViewSwitch.js
+new file mode 100644
+index 000000000..f1f097f9e
+--- /dev/null
++++ b/src/platform/demo/sampleDistrictViewSwitch.js
+@@ -0,0 +1,18 @@
++/*
++ * THE SAMPLE DISTRICT VIEW: ITS ONE SWITCH
++ * (docs/plans/2026-12-22-coordinator-reports-design.md, slice 1; the owner
++ * accepted CR1 on 23 December 2026).
++ *
++ * OFF as shipped. The build turns it into the constant
++ * globalThis.__SAMPLE_DISTRICT_VIEW__ (vite.config.js). Demo Experience asks
++ * that constant for one tab, so set to false the built files are byte for byte
++ * what they were before. In node, where nothing defines it, it reads undefined:
++ * off as well.
++ *
++ * On, every teacher who can open Demo Experience has a District tab: a made-up
++ * district, labeled as one. It reads no student record and stores nothing.
++ *
++ * Turning it on is the owner's decision.
++ * tests/platform/sampleDistrictView.test.mjs holds it false.
++ */
++export const SAMPLE_DISTRICT_VIEW = false;
+diff --git a/tests/platform/coordinatorReport.test.mjs b/tests/platform/coordinatorReport.test.mjs
+new file mode 100644
+index 000000000..0a98d0fa5
+--- /dev/null
++++ b/tests/platform/coordinatorReport.test.mjs
+@@ -0,0 +1,85 @@
++// THE COORDINATOR'S COUNTS, ON A DISTRICT SMALL ENOUGH TO COUNT BY HAND
++// (docs/plans/2026-12-22-coordinator-reports-design.md, part 2; src/platform/coordinator/coordinatorReport.js).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { buildCoordinatorReport, printed } from '../../src/platform/coordinator/coordinatorReport.js';
++
++const STANDARDS = ['A.1', 'A.2', 'A.3'].map((code, index) => ({ code, description: `Standard ${code}`, group: index < 2 ? 'Linear' : 'Quadratics' }));
++// `count` students of one class, each made by `make(index)` over a student who did nothing.
++const students = (classId, count, make = () => ({})) => Array.from({ length: count }, (_, index) => ({
++  studentId: `${classId}-${index}`, classId, activeWeeks: [], given: 10, finished: 0, standards: {}, judgedBefore: 0, ...make(index),
++}));
++const klass = (classId, campus, teacherOfRecord, course = 'algebra1') => ({ classId, course, campus, teacherOfRecord });
++const secure = (code, has) => ({ standards: { [code]: has ? 'Secure' : 'Developing' } });
++
++const twoCampuses = () => ({
++  classes: [klass('s1', 'South', 'c'), klass('n1', 'North', 'a'), klass('n2', 'North', 'b'), klass('s2', 'South', 'd'), klass('x', 'North', 'a', 'algebra2')],
++  students: [
++    ...students('n1', 20, (index) => ({ activeWeeks: ['w1', 'w2'], finished: 8, ...secure('A.1', index < 15) })),
++    ...students('n2', 20, (index) => ({ activeWeeks: index < 10 ? ['w1'] : [], finished: 6, ...secure('A.1', index < 5) })),
++    ...students('s1', 10, (index) => ({ activeWeeks: ['w1'], finished: 5, standards: { 'A.1': index < 5 ? 'Mastered' : 'Needs Attention', 'A.2': 'Not Enough Evidence' } })),
++    ...students('s2', 10, () => ({ finished: 5, ...secure('A.1', false) })),
++    ...students('x', 30, () => ({ activeWeeks: ['w1'] })),
++  ],
++  assignments: [{ classIds: ['n1'], standards: ['A.1'] }, { classIds: ['s1', 'x'], standards: ['A.3'] }],
++  standards: STANDARDS, weeks: ['w1', 'w2'], course: 'algebra1',
++});
++
++test('active students, by campus and together: only this course is counted', () => {
++  const [w1, w2] = buildCoordinatorReport(twoCampuses()).weekly;
++  assert.deepEqual(w1, { week: 'w1', byCampus: { North: { count: 30, of: 40, percent: 75 }, South: { count: 10, of: 20, percent: 50 } }, all: { count: 40, of: 60, percent: 67 } });
++  assert.deepEqual(w2.byCampus.North, { count: 20, of: 40, percent: 50 });
++  assert.equal(w2.byCampus.South, null, 'nobody at South worked that week: it would be true of every student');
++  assert.deepEqual(w2.all, w2.byCampus.North, 'so South is not in the total either');
++});
++
++test('finished work is a share, with no count that could be read as students', () => {
++  const { finished } = buildCoordinatorReport(twoCampuses());
++  assert.deepEqual(finished, { all: { percent: 63 }, byCampus: { North: { percent: 70 }, South: { percent: 50 } } });
++});
++
++test('a standard: Secure or Mastered, of those with enough work to judge; none without any', () => {
++  const { standards } = buildCoordinatorReport(twoCampuses());
++  assert.deepEqual(standards.map((row) => row.code), ['A.1'], 'A.2 has too little work to judge, A.3 has none');
++  assert.deepEqual(standards[0].byCampus, { North: { count: 20, of: 40, percent: 50 }, South: { count: 5, of: 20, percent: 25 } });
++  assert.deepEqual(standards[0].all, { count: 25, of: 60, percent: 42 });
++});
++
++test('standards come lowest first; campuses in name order, whatever their figures', () => {
++  const district = twoCampuses();
++  district.students.forEach((student, index) => { student.standards['A.3'] = index % 4 ? 'Developing' : 'Secure'; });
++  const report = buildCoordinatorReport(district);
++  assert.deepEqual(report.standards.map((row) => [row.code, row.all.percent]), [['A.3', 25], ['A.1', 42]]);
++  assert.deepEqual(report.shown, ['North', 'South']);
++  assert.deepEqual(Object.keys(report.standards[1].byCampus), ['North', 'South']);
++});
++
++test('content: which of the course\'s standards had work assigned, by group', () => {
++  const { content } = buildCoordinatorReport(twoCampuses());
++  assert.deepEqual([content.assigned, content.total], [2, 3]);
++  assert.deepEqual(content.groups, [{ group: 'Linear', total: 2, assigned: 1 }, { group: 'Quadratics', total: 1, assigned: 1 }]);
++  assert.deepEqual(content.standards.map((standard) => standard.assigned), [true, false, true]);
++});
++
++test('one campus chosen: its own figures, and only its own work', () => {
++  const report = buildCoordinatorReport({ ...twoCampuses(), campus: 'North' });
++  assert.deepEqual(report.shown, ['North']);
++  assert.deepEqual(report.campuses, ['North', 'South'], 'the other campuses can still be chosen');
++  assert.deepEqual(report.weekly[0].all, { count: 30, of: 40, percent: 75 });
++  assert.equal(report.content.assigned, 1);
++});
++
++test('practice is the middle student\'s number of standards with enough work', () => {
++  const district = twoCampuses();
++  const report = buildCoordinatorReport(district);
++  assert.deepEqual(report.practice, { now: 1, before: 0 });
++  assert.deepEqual(buildCoordinatorReport({ ...district, students: district.students.slice(0, 5) }).practice, { now: null, before: null });
++});
++
++test('what may be printed: rounded to 5, from 10 students, never none and never all', () => {
++  assert.deepEqual(printed({ count: 41, of: 58 }), { count: 40, of: 60, percent: 67 });
++  assert.equal(printed({ count: 5, of: 9 }), null);
++  assert.equal(printed({ count: 2, of: 40 }), null, 'rounds to none');
++  assert.equal(printed({ count: 38, of: 40 }), null, 'rounds to all');
++  assert.equal(printed({ count: 0, of: 0 }), null);
++});
+diff --git a/tests/platform/coordinatorReportPrintingRule.test.mjs b/tests/platform/coordinatorReportPrintingRule.test.mjs
+new file mode 100644
+index 000000000..28b1505c3
+--- /dev/null
++++ b/tests/platform/coordinatorReportPrintingRule.test.mjs
+@@ -0,0 +1,118 @@
++// THE COORDINATOR'S PRINTING RULE, HELD OVER MANY MADE-UP DISTRICTS
++// (docs/plans/2026-12-22-coordinator-reports-design.md, "The printing rule").
++//
++// Each district is counted a second time here, from the rule as the design says it, sharing no code with the calculation.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { buildCoordinatorReport } from '../../src/platform/coordinator/coordinatorReport.js';
++
++const sequence = (seed) => { let state = seed; return () => { state = (state * 48271) % 2147483647; return state / 2147483647; }; };
++const STATUSES = ['Mastered', 'Secure', 'Developing', 'Needs Attention', 'Not Enough Evidence'];
++const STANDARDS = ['S1', 'S2', 'S3'].map((code) => ({ code, description: code, group: 'G' }));
++const WEEKS = ['w1', 'w2'];
++
++const makeDistrict = (seed) => {
++  const next = sequence(seed);
++  const classes = [];
++  const students = [];
++  for (const campus of ['Ash', 'Birch', 'Cedar', 'Dogwood'].slice(0, 2 + Math.floor(next() * 3))) {
++    const teachers = 1 + Math.floor(next() * 3);
++    for (let index = 0; index < 1 + Math.floor(next() * 4); index += 1) {
++      const classId = `${campus}-${index}`;
++      classes.push({ classId, campus, course: next() < 0.85 ? 'algebra1' : 'algebra2', teacherOfRecord: `${campus}-${index % teachers}` });
++      const leaning = next();
++      for (let number = 0; number < 1 + Math.floor(next() * 24); number += 1) {
++        students.push({
++          studentId: `${classId}-${number}`, classId, given: 4, finished: Math.floor(next() * 5), judgedBefore: 1,
++          activeWeeks: WEEKS.filter(() => next() < leaning),
++          standards: Object.fromEntries(STANDARDS.filter(() => next() < 0.8).map(({ code }) => [code, STATUSES[Math.floor((next() < leaning ? 0 : 2) + next() * 3) % 5]])),
++        });
++      }
++    }
++  }
++  return { classes, students, assignments: [], standards: STANDARDS, weeks: WEEKS, course: 'algebra1' };
++};
++const DISTRICTS = Array.from({ length: 900 }, (_, index) => makeDistrict(index + 11));
++
++const five = (value) => Math.round(value / 5) * 5;
++// The second count: everyone at one campus a figure is about, as yes or no.
++const answersAt = ({ classes, students }, campus, ask) => students.flatMap((student) => {
++  const own = classes.find((entry) => entry.classId === student.classId);
++  if (own.course !== 'algebra1' || own.campus !== campus) return [];
++  const answer = ask(student);
++  return answer === null ? [] : [{ yes: answer, teacher: own.teacherOfRecord }];
++});
++const expected = (answers) => {
++  const yes = five(answers.filter((entry) => entry.yes).length);
++  const of = five(answers.length);
++  if (answers.length < 10 || new Set(answers.map((entry) => entry.teacher)).size < 2 || yes === 0 || yes >= of) return null;
++  return { count: yes, of, percent: Math.round((100 * yes) / of) };
++};
++const ASKS = [
++  ...WEEKS.map((week) => [(report) => report.weekly.find((row) => row.week === week), (student) => student.activeWeeks.includes(week)]),
++  ...STANDARDS.map(({ code }) => [
++    (report) => report.standards.find((row) => row.code === code),
++    (student) => (!student.standards[code] || student.standards[code] === 'Not Enough Evidence' ? null : ['Secure', 'Mastered'].includes(student.standards[code])),
++  ]),
++];
++
++test('every campus figure is the one the rule allows, or is not there', () => {
++  let shown = 0;
++  let hidden = 0;
++  DISTRICTS.forEach((district) => {
++    const report = buildCoordinatorReport(district);
++    const campuses = [...new Set(district.classes.filter((entry) => entry.course === 'algebra1').map((entry) => entry.campus))];
++    ASKS.forEach(([pick, ask]) => campuses.forEach((campus) => {
++      const want = expected(answersAt(district, campus, ask));
++      assert.deepEqual(pick(report)?.byCampus[campus] ?? null, want, campus);
++      if (want) shown += 1; else hidden += 1;
++    }));
++  });
++  assert.ok(shown > 500 && hidden > 500, `both cases are met many times: ${shown} shown, ${hidden} not`);
++});
++
++test('a total is the sum of the campuses shown for it, so a hidden one cannot be worked out', () => {
++  let withHidden = 0;
++  DISTRICTS.forEach((district) => {
++    const report = buildCoordinatorReport(district);
++    [...report.weekly, ...report.standards].forEach(({ all, byCampus }) => {
++      const rows = Object.values(byCampus).filter(Boolean);
++      if (!rows.length) { assert.equal(all, null); return; }
++      assert.equal(all.count, rows.reduce((sum, row) => sum + row.count, 0));
++      assert.equal(all.of, rows.reduce((sum, row) => sum + row.of, 0));
++      const shares = rows.map((row) => row.percent);
++      assert.ok(all.percent >= Math.min(...shares) - 1 && all.percent <= Math.max(...shares) + 1, 'a total falls among its campuses');
++      if (rows.length < Object.keys(byCampus).length) withHidden += 1;
++    });
++  });
++  assert.ok(withHidden > 100, `figures with a campus left out: ${withHidden}`);
++});
++
++test('a campus with one teacher of the course, or fewer than 10 students, is named as not shown and is in nothing', () => {
++  let left = 0;
++  DISTRICTS.forEach((district) => {
++    const report = buildCoordinatorReport(district);
++    const own = district.classes.filter((entry) => entry.course === 'algebra1');
++    [...new Set(own.map((entry) => entry.campus))].forEach((campus) => {
++      const there = answersAt(district, campus, () => true);
++      const small = there.length < 10 || new Set(there.map((entry) => entry.teacher)).size < 2;
++      assert.equal(report.notShown.includes(campus), small, campus);
++      assert.equal(report.shown.includes(campus), !small, campus);
++      if (small) {
++        left += 1;
++        assert.ok(![...report.weekly, ...report.standards, report.finished].some((row) => campus in row.byCampus));
++        assert.deepEqual(buildCoordinatorReport({ ...district, campus }).shown, [], 'asking for it by name shows nothing');
++      }
++    });
++    assert.deepEqual(report.shown, [...report.shown].sort());
++  });
++  assert.ok(left > 100, `campuses left out: ${left}`);
++});
++
++test('the answer names no student, class or teacher', () => {
++  DISTRICTS.slice(0, 60).forEach((district) => {
++    const printedReport = JSON.stringify(buildCoordinatorReport(district));
++    [...district.students.map((student) => student.studentId), ...district.classes.flatMap((entry) => [entry.classId, entry.teacherOfRecord])]
++      .forEach((name) => assert.ok(!printedReport.includes(`"${name}"`), name));
++  });
++});
+diff --git a/tests/platform/sampleDistrictView.test.mjs b/tests/platform/sampleDistrictView.test.mjs
+new file mode 100644
+index 000000000..89922b889
+--- /dev/null
++++ b/tests/platform/sampleDistrictView.test.mjs
+@@ -0,0 +1,108 @@
++// THE SAMPLE DISTRICT VIEW: OFF AS SHIPPED, LABELLED AS MADE UP, AND WITH NO WAY TO A REAL RECORD
++// (the owner's CR1, 23 December 2026; docs/plans/2026-12-22-coordinator-reports-design.md, slice 1).
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { existsSync, readFileSync } from 'node:fs';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { SAMPLE_DISTRICT_VIEW } from '../../src/platform/demo/sampleDistrictViewSwitch.js';
++import { SAMPLE_COURSES, buildSampleDistrict, contentStandards } from '../../src/demo/sampleDistrict.js';
++import { buildCoordinatorReport } from '../../src/platform/coordinator/coordinatorReport.js';
++import { executableSource } from './helpers/sourceContract.mjs';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++const root = new URL('../../', import.meta.url);
++const SWITCH = '__SAMPLE_DISTRICT_VIEW__';
++const reportOn = (course, extra = {}) => buildCoordinatorReport({ ...buildSampleDistrict(), course, standards: contentStandards(course), ...extra });
++let vite;
++let shim;
++let mount;
++let html;
++before(async () => {
++  const { createServer } = await import('vite');
++  vite = await createServer({ configFile: false, server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'silent', optimizeDeps: { noDiscovery: true, include: [] }, esbuild: { jsx: 'automatic' } });
++  shim = await startRerenderingLoader();
++  ({ mount } = await shim.ssrLoadModule(RERENDERING_SHIM));
++  const View = (await vite.ssrLoadModule('/src/components/demo/SampleDistrictView.jsx')).default;
++  html = renderToStaticMarkup(React.createElement(View, { onOpenClassroom() {} }));
++});
++after(async () => { await vite?.close(); await shim?.close(); });
++const words = () => html.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, '\'').replace(/\s+/g, ' ');
++
++test('it ships off', () => {
++  assert.equal(SAMPLE_DISTRICT_VIEW, false, 'turning it on is the owner\'s decision, asked by number');
++});
++
++test('Demo Experience has a District tab only with the switch on, and it opens the sample', async () => {
++  const tabs = (screen) => {
++    const nav = findElement(screen.output, (element) => element.type === 'nav');
++    return nav.props.children.map((tab) => tab.props.children);
++  };
++  const Demo = (await shim.ssrLoadModule('/src/components/demo/DemoExperience.jsx')).default;
++  const off = mount(Demo, {});
++  assert.deepEqual(tabs(off), ['Overview', 'Students', 'Assignments', 'Student Paths']);
++  globalThis[SWITCH] = true;
++  try {
++    const on = mount((await shim.ssrLoadModule('/src/components/demo/DemoExperience.jsx?on')).default, {});
++    assert.deepEqual(tabs(on), ['Overview', 'Students', 'Assignments', 'Student Paths', 'District']);
++    const tab = () => findElement(on.output, (element) => element.type === 'button' && element.props.children === 'District');
++    const sample = () => findElement(on.output, (element) => typeof element.props.onOpenClassroom === 'function');
++    assert.equal(sample(), null);
++    tab().props.onClick();
++    assert.ok(sample(), 'the sample is drawn under its tab');
++    sample().props.onOpenClassroom();
++    assert.equal(sample(), null, 'and its button goes to the sample classroom');
++  } finally { delete globalThis[SWITCH]; }
++});
++
++test('the screen says it is made up, asks the five questions, and says where there is no answer', () => {
++  assert.match(words(), /Sample district: every number here is made up/);
++  for (const question of ['Are students doing the work?', 'Which standards need another look?', 'Does the work match our standards?', 'What does a teacher\'s week look like?', 'What evidence of growth is there?']) assert.ok(words().includes(question), question);
++  assert.match(words(), /Your scope and sequence is not loaded\./);
++  assert.match(words(), /None yet\. Growth is shown only from a start check and an end check/);
++  assert.match(words(), /Not shown or counted: West\./);
++});
++
++test('every figure drawn is the calculation\'s own', () => {
++  const report = reportOn('algebra1');
++  const { all } = report.weekly.at(-1);
++  assert.ok(words().includes(`All campuses ${all.percent}% ${all.count} of ${all.of} ${report.finished.all.percent}%`));
++  report.standards.slice(0, 4).forEach((row) => assert.ok(words().includes(`${row.description} ${row.all.percent}% ${row.all.count} of ${row.all.of}`), row.code));
++  assert.ok(words().includes(`${report.content.assigned} of ${report.content.total} Algebra I content standards`));
++  assert.ok(words().includes(`enough work to judge on ${report.practice.now} standards. Four weeks ago it was ${report.practice.before}`));
++});
++
++test('it names no test, no rating and no real place, and does not call practice growth', () => {
++  assert.doesNotMatch(words(), /STAAR|T-TESS|\bMeets\b|\bMasters\b|Approaches|on track|goal/i);
++  assert.doesNotMatch(words(), /\bISD\b|High School|Middle School|teacher [A-C]\b/);
++});
++
++test('the sample is the same every time, fills both courses, and uses only standards that exist', () => {
++  assert.deepEqual(buildSampleDistrict(), buildSampleDistrict());
++  SAMPLE_COURSES.forEach(({ id }) => {
++    const report = reportOn(id);
++    const known = new Set(contentStandards(id).map((standard) => standard.code));
++    buildSampleDistrict().assignments.filter((entry) => entry.classIds[0].startsWith(id)).flatMap((entry) => entry.standards).forEach((code) => assert.ok(known.has(code), code));
++    assert.deepEqual(report.shown, ['North', 'South']);
++    assert.ok(report.weekly.every((week) => week.all && week.byCampus.North && week.byCampus.South), 'no empty week');
++    assert.ok(report.standards.length >= 4);
++  });
++  assert.equal(contentStandards('algebra1').length, 49);
++});
++
++test('nothing it is made of can read a real record or store anything', () => {
++  const seen = new Set();
++  const follow = (file) => {
++    if (seen.has(file) || file.endsWith('.css')) return;
++    seen.add(file);
++    const source = executableSource(readFileSync(new URL(file, root), 'utf8'));
++    assert.doesNotMatch(source, /firebase|firestore|httpsCallable|fetch\(|localStorage|sessionStorage|indexedDB/, file);
++    for (const [, target] of source.matchAll(/(?:from|import)\s*\(?\s*['"](\.[^'"]+)['"]/g)) {
++      const next = new URL(target, new URL(file, root)).pathname.slice(new URL('.', root).pathname.length);
++      assert.ok(existsSync(new URL(next, root)), next);
++      follow(next);
++    }
++  };
++  follow('src/components/demo/SampleDistrictView.jsx');
++  assert.ok(seen.has('src/platform/coordinator/coordinatorReport.js') && seen.has('src/demo/sampleDistrict.js'));
++});
