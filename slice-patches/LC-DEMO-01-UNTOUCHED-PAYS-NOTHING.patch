@@ -1,0 +1,157 @@
+From 9fd3d8c2aff8eea2232316afeeee18d76c95f065 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:25:10 +0000
+Subject: [PATCH 1/2] Solver Race: a problem nobody touched earns nothing
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ functions/shared/solverRaceEquivalence.mjs    | 23 +++++-
+ .../solverRaceUntouchedEarnsNothing.test.mjs  | 72 +++++++++++++++++++
+ 2 files changed, 94 insertions(+), 1 deletion(-)
+ create mode 100644 tests/platform/solverRaceUntouchedEarnsNothing.test.mjs
+
+diff --git a/functions/shared/solverRaceEquivalence.mjs b/functions/shared/solverRaceEquivalence.mjs
+index 126bedbec..ec23c1922 100644
+--- a/functions/shared/solverRaceEquivalence.mjs
++++ b/functions/shared/solverRaceEquivalence.mjs
+@@ -430,10 +430,31 @@ export const gradeSolverRaceRelation = ({ family, expected, variable = 'x', actu
+   return false;
+ };
+ 
++/*
++ * One spelling for one written relation. A question is stored as `3*x = -18`
++ * and `|x-6| = 5`; the workspaces send the same line back as `3x = -18` and
++ * `abs(x - 6) = 5`. Multiplication signs, brackets, spacing and the ways to
++ * write a fraction or an absolute value are notation, not work.
++ */
++const asWritten = (value) => {
++  const plain = String(value ?? '')
++    .replace(/\\left|\\right/g, '')
++    .replace(/\\leq?(?![A-Za-z])|≤/g, '<=')
++    .replace(/\\geq?(?![A-Za-z])|≥/g, '>=')
++    .replace(/\\[lr]vert(?![A-Za-z])/g, '|');
++  let text = normalizeAlgebraicText(plain) ?? plain.replace(/\s+/g, '');
++  for (let next = text; ; text = next) {
++    next = text.replace(/(abs)?\(([^()]*)\)/g, (match, absolute, inside) => (absolute ? `|${inside}|` : inside));
++    if (next === text) break;
++  }
++  return text.replace(/\*/g, '');
++};
++
++/** Whether the student's line differs from the problem as given, by more than how it is written. */
+ export const solverRaceRelationChanged = (actual, initial) => {
+   const current = String(actual ?? '').trim();
+   const starting = String(initial ?? '').trim();
+-  return Boolean(current && starting && normalizeAlgebraicText(current) !== normalizeAlgebraicText(starting));
++  return Boolean(current && starting && asWritten(current) !== asWritten(starting));
+ };
+ 
+ /**
+diff --git a/tests/platform/solverRaceUntouchedEarnsNothing.test.mjs b/tests/platform/solverRaceUntouchedEarnsNothing.test.mjs
+new file mode 100644
+index 000000000..b66b5e2c2
+--- /dev/null
++++ b/tests/platform/solverRaceUntouchedEarnsNothing.test.mjs
+@@ -0,0 +1,72 @@
++// A SOLVER RACE PROBLEM NOBODY TOUCHED EARNS NOTHING.
++//
++// Three students left a round alone and each was paid 900 points and shared 1st. At the buzzer the student screen sends
++// the line on its workspace, which for them was the problem itself. The grader gives an unchanged problem 0, but it
++// compared spellings: the question is stored as `3*x = -18` and the workspace writes the same line `3x = -18` (and
++// `|x-6| = 5` as `abs(x - 6) = 5`), so the problem as given read as progress. Here every structure's opening line goes
++// through the workspace's own writer and the grader the room uses.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { SOLVER_RACE_CATALOG, generateSolverRaceQuestion } from '../../functions/shared/solverRace.mjs';
++import { solverRaceRelationChanged } from '../../functions/shared/solverRaceEquivalence.mjs';
++import { buildPrivateToolGrading, gradePathResponse } from '../../functions/shared/pathToolContracts.mjs';
++import { equationToLatex, parseEquationInput } from '../../functions/shared/algebra/algebraAstEngine.mjs';
++import { parseRelationSource, relationStateToText } from '../../functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs';
++
++const EQUATION_WORKSPACE = new Set(['linearEquation', 'literalEquation']);
++const SEEDS = ['a', 'b', 'c', 'd', 'e'];
++
++/** What the student screen sends for a workspace nobody has touched. */
++const openingLine = (question) => (EQUATION_WORKSPACE.has(question.challengeFamily)
++  ? { finalEquation: equationToLatex(parseEquationInput(question)) }
++  : { finalRelation: relationStateToText(parseRelationSource(question.equation, question.variable || 'x')) });
++
++const gradeRaw = (question, raw) => gradePathResponse({ privateGrading: buildPrivateToolGrading(question), raw });
++
++test('every Solver Race structure left as given scores 0', () => {
++  let respelled = 0;
++  for (const structure of SOLVER_RACE_CATALOG) {
++    for (const seed of SEEDS) {
++      const question = generateSolverRaceQuestion(structure, `untouched-${seed}`);
++      const raw = openingLine(question);
++      const sent = raw.finalEquation ?? raw.finalRelation;
++      if (sent !== question.equation) respelled += 1;
++      const result = gradeRaw(question, raw);
++      assert.equal(result.rejected, false, `${question.id} is graded`);
++      assert.equal(result.score, 0, `${question.id}: ${question.equation} sent back as ${sent}`);
++      assert.equal(result.isCorrect, false, question.id);
++    }
++  }
++  // The workspace does write most of them another way; without that this test would prove nothing.
++  assert.ok(respelled > 100, `${respelled} opening lines are spelled differently from the stored question`);
++});
++
++test('a real step and a full answer are paid as before', () => {
++  const linear = { ...SOLVER_RACE_CATALOG.find((entry) => entry.id.endsWith('linearEquation_two_step')) };
++  assert.ok(gradeRaw(linear, { finalEquation: '3x = 15' }).score > 0, 'one step of two');
++  for (const structure of SOLVER_RACE_CATALOG) {
++    for (const seed of SEEDS) {
++      const question = generateSolverRaceQuestion(structure, `untouched-${seed}`);
++      assert.equal(gradeRaw(question, { finalRelation: question.expectedFinalRelation }).score, 1, `${question.id}: ${question.expectedFinalRelation}`);
++    }
++  }
++});
++
++test('only notation is ignored: a line that says something else has changed', () => {
++  for (const [given, sent] of [
++    ['3*x = -18', '3x = -18'],
++    ['2*(x+3)-6 = 6', '2\\left( x+3\\right)-6 = 6'],
++    ['(x-5)/3 = 4', '\\frac{ x-5}{3} = 4'],
++    ['2*|x-6|-5 >= 5', '2 * abs(x - 6) - 5 >= 5'],
++    ['|(x-6)/2| <= 5/2', '\\left|\\frac{x-6}{2}\\right| \\le \\frac{5}{2}'],
++  ]) assert.equal(solverRaceRelationChanged(sent, given), false, `${sent} is ${given}`);
++  for (const [given, sent] of [
++    ['3*x = -18', 'x = -6'],
++    ['3*x+4 = 10', '3x = 6'],
++    ['2*(x+3) = 6', 'x+3 = 3'],
++    ['|x-6| = 5', 'x-6 = 5 OR x-6 = -5'],
++    ['|x| < 3', '|x| <= 3'],
++    ['-x > 4', 'x > 4'],
++  ]) assert.equal(solverRaceRelationChanged(sent, given), true, `${sent} is not ${given}`);
++});
+
+base-commit: 0d0883f236ff09ea0276b275b392b8e7cb9c8619
+-- 
+2.43.0
+
+
+From a0797030601f645edf13d2cb7c61afbb79204418 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:26:11 +0000
+Subject: [PATCH 2/2] Switch ledger: the untouched Solver Race fix
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../functions/shared/solverRaceEquivalence.mjs.json           | 4 ++++
+ 1 file changed, 4 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/solverRaceEquivalence.mjs.json
+
+diff --git a/docs/plans/switch-ledger/functions/shared/solverRaceEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/solverRaceEquivalence.mjs.json
+new file mode 100644
+index 000000000..4fc82b120
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/solverRaceEquivalence.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"95fa853300bbaa9b","at":"+457","box":"d","what":"Solver Race: the unchanged-problem check reads notation, so a problem left as given earns 0"},
++{"key":"d497e1f30c20c5e1","at":"+433,21","box":"d","what":"Solver Race: the unchanged-problem check reads notation, so a problem left as given earns 0"}
++]
+-- 
+2.43.0
+

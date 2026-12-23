@@ -1,0 +1,128 @@
+From a773629203279647c486d48618d809158f3bddf2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:34:33 +0000
+Subject: [PATCH 1/2] Live Challenge: the student's countdown card holds what
+ it says
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../liveChallenge/LiveChallengeStudent.jsx    |  7 ++++---
+ .../liveChallenge/grandPrixTheme.js           |  3 +++
+ .../liveChallengeCountdownCard.test.mjs       | 20 +++++++++++++++++++
+ 3 files changed, 27 insertions(+), 3 deletions(-)
+ create mode 100644 tests/platform/liveChallengeCountdownCard.test.mjs
+
+diff --git a/src/components/liveChallenge/LiveChallengeStudent.jsx b/src/components/liveChallenge/LiveChallengeStudent.jsx
+index c714799c3..2834da2a5 100644
+--- a/src/components/liveChallenge/LiveChallengeStudent.jsx
++++ b/src/components/liveChallenge/LiveChallengeStudent.jsx
+@@ -692,14 +692,15 @@ export function ChallengeRound({
+         )}
+       </section>
+ 
+-      <div style={{ position: 'relative' }}>
++      <div className={roundStarted ? undefined : 'mm-gp-count-stack'} style={{ position: 'relative' }}>
+       {/* 3 · 2 · 1 off the round's authoritative start (this device's
+           monotonic anchor of it). The question is mounted only at GO (SI08):
+           until then it is not in the page at all, so neither the inspector
+           nor a screen reader can read it during the countdown. An empty box
+-          keeps the countdown's size; GO never blocks a tap. */}
++          keeps the countdown's least size, in one cell with the card, which is
++          as tall as what it says; GO never blocks a tap. */}
+       {(!roundStarted || elapsedMs < GO_FLASH_MS) && (
+-        <div data-mm-round-countdown={roundStarted ? 'go' : 'counting'} style={{ position: 'absolute', inset: 0, zIndex: 2, display: 'grid', placeItems: 'center', borderRadius: 14, pointerEvents: roundStarted ? 'none' : 'auto', background: roundStarted ? 'transparent' : 'radial-gradient(120% 90% at 50% 0%, #2a0f5c 0%, #0c1446 60%, #080c2a 100%)', border: roundStarted ? 0 : '1px solid rgba(53,227,255,.35)', minHeight: 220 }}>
++        <div data-mm-round-countdown={roundStarted ? 'go' : 'counting'} style={{ ...(roundStarted ? { position: 'absolute', inset: 0 } : { position: 'relative' }), zIndex: 2, display: 'grid', placeItems: 'center', borderRadius: 14, pointerEvents: roundStarted ? 'none' : 'auto', background: roundStarted ? 'transparent' : 'radial-gradient(120% 90% at 50% 0%, #2a0f5c 0%, #0c1446 60%, #080c2a 100%)', border: roundStarted ? 0 : '1px solid rgba(53,227,255,.35)', minHeight: 220 }}>
+           <ChallengeCountdown
+             look="student"
+             clock={{ countdownStep: roundStarted ? null : Math.min(3, Math.max(1, Math.ceil(startsInMs / 1000))), showGo: roundStarted }}
+diff --git a/src/components/liveChallenge/grandPrixTheme.js b/src/components/liveChallenge/grandPrixTheme.js
+index c402d77e1..d38456cb1 100644
+--- a/src/components/liveChallenge/grandPrixTheme.js
++++ b/src/components/liveChallenge/grandPrixTheme.js
+@@ -220,6 +220,9 @@ export const GP_RACE_CSS = `
+ .mm-gp-light { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #3a3f55, #15182a 70%); }
+ .mm-gp-light[data-on="red"] { background: radial-gradient(circle at 35% 30%, #ffe3e7 0%, #ff3d5a 42%, #b3122c 78%); box-shadow: 0 0 0 3px rgba(255,61,90,.4); }
+ .mm-gp-light[data-on="green"] { background: radial-gradient(circle at 35% 30%, #e6fff0 0%, #45ff8a 42%, #12a148 78%); box-shadow: 0 0 0 3px rgba(69,255,138,.4); }
++/* The countdown card and the empty box under it share one cell: the taller one sets the height. */
++.mm-gp-count-stack { display: grid; }
++.mm-gp-count-stack > * { grid-area: 1 / 1; min-width: 0; }
+ .mm-gp-go { font-style: italic; font-weight: 1000; text-transform: uppercase; display: inline-block; transform: skewX(-8deg); color: ${GP.green}; text-shadow: 3px 3px 0 rgba(53,227,255,.55), 0 6px 0 #06301a; }
+ /* As big as what it shows, centred on the screen it covers: a small layer.
+    It ends at opacity 0 and stays (the compositor draws nothing for it). */
+diff --git a/tests/platform/liveChallengeCountdownCard.test.mjs b/tests/platform/liveChallengeCountdownCard.test.mjs
+new file mode 100644
+index 000000000..31f29f816
+--- /dev/null
++++ b/tests/platform/liveChallengeCountdownCard.test.mjs
+@@ -0,0 +1,20 @@
++// THE STUDENT'S 3 · 2 · 1 CARD HOLDS WHAT IT SAYS.
++//
++// The countdown was laid over an empty box 220 pixels tall; its lights, number and line of words need more, and spilled
++// over the card's edges. While it counts it now shares one grid cell with that box, so the taller sets the height. GO
++// is laid over the question as before and moves nothing.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++const page = readFileSync('src/components/liveChallenge/LiveChallengeStudent.jsx', 'utf8');
++const theme = readFileSync('src/components/liveChallenge/grandPrixTheme.js', 'utf8');
++
++test('the countdown is in the flow while it counts, and laid over the question only at GO', () => {
++  const card = page.match(/<div data-mm-round-countdown=[^\n]*/)?.[0] || '';
++  assert.match(card, /roundStarted \? \{ position: 'absolute', inset: 0 \} : \{ position: 'relative' \}/);
++  assert.match(page, /className=\{roundStarted \? undefined : 'mm-gp-count-stack'\}/);
++  assert.match(page, /data-mm-question-at-go="1" style=\{\{ minHeight: 220 \}\}/, 'never shorter than it was');
++  assert.match(theme, /\.mm-gp-count-stack \{ display: grid; \}/);
++  assert.match(theme, /\.mm-gp-count-stack > \* \{ grid-area: 1 \/ 1; min-width: 0; \}/);
++});
+
+base-commit: 0d0883f236ff09ea0276b275b392b8e7cb9c8619
+-- 
+2.43.0
+
+
+From b1655a9f69cd19892baa5bb0b04c7920470ae9bd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:34:34 +0000
+Subject: [PATCH 2/2] Switch ledger: countdown
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../components/liveChallenge/LiveChallengeStudent.jsx.json   | 5 ++++-
+ .../src/components/liveChallenge/grandPrixTheme.js.json      | 3 +++
+ 2 files changed, 7 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/src/components/liveChallenge/grandPrixTheme.js.json
+
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+index cc0cfea63..84087351a 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"04b31b019fad7f0a","at":"+1172,20","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"4f6e8589b37c6199","at":"+80,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound only from student computers); tests/platform/liveChallengeSoundScreens.test.mjs"},
++{"key":"4f9484fc4b440d33","at":"+700,2","box":"d","what":"Student countdown: the card is as tall as its words"},
+ {"key":"8cdcea0a2d1ef0b0","at":"+1565","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"a21d40b28d75aa7a","at":"+30,3","box":"d","what":"a fix: the imports of the final standings repair (challengeFinalRepair.js), its one server read (challengeFinalStandingsRead.js) and the app's database it reads with; owner's yes of 2026-12-21 (the lead's Q110, build only); tests/platform/liveChallengeFinalStandingsRepair.test.mjs"},
+ {"key":"a2ad42ce341f7d19","at":"+1208,14","box":"d","what":"a fix: the 2.5 s ensureLiveChallengeFinalStandings call moved into the repair unchanged, then one server read of the final 5 s after it answers, only while finalMissing; nothing in a normal finish (no timer, no read); tests/platform/liveChallengeFinalStandingsRepair.test.mjs; tests/integration/liveChallengeLaunch (a screen that never hears the final standings)"},
+@@ -8,5 +9,7 @@
+ {"key":"b2ab4ecf99e3fa87#2","at":"+1551","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"b9d4d0a5921a36f8","at":"+12,2","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"c4ff19ce73b37e5c","at":"+1492,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+-{"key":"dcafd7943cb538a1","at":"+1199,6","box":"d","what":"a fix: the comment on the repair now names the screen whose listener missed the final the server holds; the one-step timer's ref replaced by the repair's; finalMissing is unchanged (held by tests/platform/liveChallengeFinalStandingsRepair.test.mjs)"}
++{"key":"d4360da3d620a47f","at":"+695","box":"d","what":"Student countdown: the card is as tall as its words"},
++{"key":"dcafd7943cb538a1","at":"+1199,6","box":"d","what":"a fix: the comment on the repair now names the screen whose listener missed the final the server holds; the one-step timer's ref replaced by the repair's; finalMissing is unchanged (held by tests/platform/liveChallengeFinalStandingsRepair.test.mjs)"},
++{"key":"dd6156f6e5de84ae","at":"+703","box":"d","what":"Student countdown: the card is as tall as its words"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/grandPrixTheme.js.json b/docs/plans/switch-ledger/src/components/liveChallenge/grandPrixTheme.js.json
+new file mode 100644
+index 000000000..3a13544d2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/grandPrixTheme.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"8ea3eee64357e25f","at":"+223,3","box":"d","what":"Student countdown: the card is as tall as its words"}
++]
+-- 
+2.43.0
+

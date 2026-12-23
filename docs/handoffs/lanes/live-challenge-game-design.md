@@ -48,6 +48,7 @@ The owner accepted LC-1 to LC-20 as recommended (LC-7 option b; LC-15 later; LC-
 | #936's red accessibility check: a test that read the old storage key | `slice-patches/LC-SHARED-DEVICE-CI-FIX.patch` and its note, on #936 head `a2a7c7f78` | applied to #936 by the integrator |
 | A fix students see, no switch: the Pace Race banner | `slice-patches/LC-PACE-RACE-BANNER.patch` and its note, to go on after #936 | recut; audit eleven: TAKE; full suite clean |
 | A fix a screen reader hears, no switch: the Pace Race clock's name | `slice-patches/LC-PACE-RACE-CLOCK-NAME.patch` and its note, on the banner patch | full suite clean; with audit eleven |
+| Ten small fixes before a demo, no switches | `slice-patches/LC-DEMO-01` to `10` and `LC-DEMO.md`; page `docs/plans/2026-12-23-live-challenge-demo.md` | written; full suite running; not yet with audit eleven |
 
 - Patches live in `slice-patches/` on this branch, with a README. The product code is only in the patches, never on this branch's own tree.
 - Both steps change `functions/functionsCommon.js` and the switch file, so step 2's ledger records assume step 1.

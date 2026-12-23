@@ -1,0 +1,363 @@
+From 10e2ee89623c50ea0b674b1a9ac19409631f1c30 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:31:48 +0000
+Subject: [PATCH 1/2] Live Challenge: a round shows its question's table,
+ graph, steps or equation
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../LiveChallengeArenaProjector.jsx           |   5 +-
+ .../LiveChallengeFieldQuestion.jsx            |   4 +
+ .../liveChallenge/LiveChallengeTeacher.jsx    |   2 +
+ .../liveChallenge/RoundQuestionMaterial.jsx   |  32 +++++
+ .../liveChallenge/roundEquationLatex.js       |  30 +++++
+ .../liveChallengeQuestionMaterial.test.mjs    | 112 ++++++++++++++++++
+ 6 files changed, 184 insertions(+), 1 deletion(-)
+ create mode 100644 src/components/liveChallenge/RoundQuestionMaterial.jsx
+ create mode 100644 src/platform/liveChallenge/roundEquationLatex.js
+ create mode 100644 tests/platform/liveChallengeQuestionMaterial.test.mjs
+
+diff --git a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
+index 65374d2eb..523acd6a1 100644
+--- a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
++++ b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
+@@ -4,6 +4,7 @@ import { useModalDialog } from '../../ui/Dialog.jsx';
+ import { RushRaceBoard, rushBadges, rushSettingsLine } from './GraphFeatureRushHost.jsx';
+ import { lineSettingsLine } from './LineGraphHost.jsx';
+ import RevealedLine from './RevealedLine.jsx';
++import RoundQuestionMaterial from './RoundQuestionMaterial.jsx';
+ import {
+   ChallengeClockText,
+   ChallengeCountdown,
+@@ -572,7 +573,8 @@ function RunningView({ room, clock, clockOffsetMs, leaderboard, presentation, jo
+   const liveRows = standingsRows(leaderboard);
+   const liveBoard = publicStandingsRows(room, liveRows, { spaceForRows: rows });
+   const prompt = String(room?.currentQuestion?.prompt || '');
+-  const promptSize = prompt.length > 220 ? 'clamp(calc(20 * var(--mm-px)), calc(3vh * var(--mm-text-scale, 1)), calc(30 * var(--mm-px)))' : prompt.length > 120 ? 'clamp(calc(24 * var(--mm-px)), calc(3.8vh * var(--mm-text-scale, 1)), calc(38 * var(--mm-px)))' : 'clamp(calc(28 * var(--mm-px)), calc(5vh * var(--mm-text-scale, 1)), calc(48 * var(--mm-px)))';
++  // A question with a table, a graph or steps under it is written at the long question's size, so both are on screen.
++  const promptSize = prompt.length > 220 || room?.currentQuestion?.stimulus ? 'clamp(calc(20 * var(--mm-px)), calc(3vh * var(--mm-text-scale, 1)), calc(30 * var(--mm-px)))' : prompt.length > 120 ? 'clamp(calc(24 * var(--mm-px)), calc(3.8vh * var(--mm-text-scale, 1)), calc(38 * var(--mm-px)))' : 'clamp(calc(28 * var(--mm-px)), calc(5vh * var(--mm-text-scale, 1)), calc(48 * var(--mm-px)))';
+   const answeredShare = joinedCount > 0 ? Math.min(100, Math.round((answeredCount / joinedCount) * 100)) : 0;
+   return (
+     <div className="mm-arena-running-grid" style={{ height: '100%', minHeight: 0, display: 'grid', gridTemplateColumns: 'minmax(0,1.45fr) minmax(min(100%, 320px),.85fr)', gap: 'clamp(12px, 1.6vw, 20px)' }}>
+@@ -594,6 +596,7 @@ function RunningView({ room, clock, clockOffsetMs, leaderboard, presentation, jo
+           >
+             {room?.currentQuestion?.prompt}
+           </MathText>
++          <RoundQuestionMaterial question={room?.currentQuestion} projector />
+         </div>
+         <div>
+           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 'clamp(calc(14 * var(--mm-px)), calc(1.4vw * var(--mm-text-scale, 1)), calc(19 * var(--mm-px)))', fontWeight: 900, color: 'rgba(236,241,255,.78)' }}>
+diff --git a/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx b/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx
+index 4e157cca1..abf098e08 100644
+--- a/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx
++++ b/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx
+@@ -1,6 +1,7 @@
+ import { useEffect, useId, useMemo, useRef, useState } from 'react';
+ import MathInput from '../../MathInput.jsx';
+ import MathText from '../common/MathText.jsx';
++import { PathQuestionStimulus } from '../student/PathQuestionStimulus.jsx';
+ import { liveChallengeResponseReadiness } from '../../../functions/shared/liveChallenge.mjs';
+ import { radioGroupKeyAction, radioTabStopIndex } from '../../platform/interaction/radioGroupKeys.js';
+ import TypedEntryNotice from '../common/TypedEntryNotice.jsx';
+@@ -286,6 +287,9 @@ function LiveChallengeFieldQuestionView({ question, disabled, onSubmit }) {
+       <MathText as="h2" style={{ margin: '8px 0 18px', whiteSpace: 'pre-wrap', lineHeight: 1.45, fontSize: 'calc(22 * var(--mm-px))' }}>
+         {question?.prompt}
+       </MathText>
++      {/* The table, graph, pairs or steps the question is about: My Math Path draws
++          the same card for the same question (PathSessionPlayer.jsx). */}
++      <PathQuestionStimulus stimulus={question?.stimulus} headingLevel={3} />
+       <div style={{ display: 'grid', gap: 15 }}>
+         {fields.map((field, fieldIndex) => {
+           const locked = disabled || busy;
+diff --git a/src/components/liveChallenge/LiveChallengeTeacher.jsx b/src/components/liveChallenge/LiveChallengeTeacher.jsx
+index fc6a4bd75..6aa970c66 100644
+--- a/src/components/liveChallenge/LiveChallengeTeacher.jsx
++++ b/src/components/liveChallenge/LiveChallengeTeacher.jsx
+@@ -6,6 +6,7 @@ import { LineGraphHostStatus, LineGraphReport, lineSettingsLine } from './LineGr
+ import { GameReportTable } from './GameReportTable.jsx';
+ import LiveChallengeArenaProjector from './LiveChallengeArenaProjector.jsx';
+ import { ChallengeClockText, ChallengeCountdown, ChallengeShellStyles, ConfirmDialog, StandingsBoard, useLowTime } from './ChallengeShellParts.jsx';
++import RoundQuestionMaterial from './RoundQuestionMaterial.jsx';
+ import { HostControlBar, HostRosterPanel, HostRoundResultsPanel, HostSolutionPanel, NotJoinedLine, StagePill } from './ChallengeHostConsole.jsx';
+ import MathText from '../common/MathText.jsx';
+ import { SR_ONLY_STYLE } from '../../ui/srOnly.js';
+@@ -268,6 +269,7 @@ export function ChallengeLiveStatus({ room, clockOffsetMs = 0, answeredCount = 0
+         <div style={{ flex: '1 1 320px', minWidth: 0 }}>
+           <div style={{ color: 'var(--mm-primary-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 1000, textTransform: 'uppercase' }}>{clock.isReplay ? `Second Chance round ${clock.replayNumber}` : `Round ${(room.currentRound || 0) + 1} of ${room.roundCount}`} · {room.currentQuestion?.teksCode || 'Mixed review'}</div>
+           <MathText as="div" style={{ marginTop: 8, whiteSpace: 'pre-wrap', fontSize: 'calc(20 * var(--mm-px))', lineHeight: 1.45, fontWeight: 700 }}>{room.currentQuestion?.prompt}</MathText>
++          <RoundQuestionMaterial question={room.currentQuestion} />
+         </div>
+         <div style={{ minWidth: 150, textAlign: 'center', padding: 12, borderRadius: 12, background: low || locked ? 'var(--mm-error-bg)' : 'var(--mm-primary-soft)', color: low || locked ? 'var(--mm-error-text)' : 'var(--mm-primary-text)' }}>
+           <div style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase' }}>{timerLabel}</div>
+diff --git a/src/components/liveChallenge/RoundQuestionMaterial.jsx b/src/components/liveChallenge/RoundQuestionMaterial.jsx
+new file mode 100644
+index 000000000..e727bedd3
+--- /dev/null
++++ b/src/components/liveChallenge/RoundQuestionMaterial.jsx
+@@ -0,0 +1,32 @@
++import MathText from '../common/MathText.jsx';
++import { PathQuestionStimulus } from '../student/PathQuestionStimulus.jsx';
++import { roundEquationLatex } from '../../platform/liveChallenge/roundEquationLatex.js';
++
++/*
++ * WHAT A CLASSIC ROUND'S QUESTION ASKS ABOUT, under its prompt on the
++ * projector and the teacher's console: the equation of a round solved in the
++ * algebra workspace (its prompt says only "Solve for x"), and the table,
++ * graph, pairs, steps or list the question refers to. A student's own screen
++ * draws the same card through the same PathQuestionStimulus.
++ *
++ * The card has the page's own colours, so on the dark arena its text colour
++ * is set here too: what inherits it (a graph's curve) would otherwise be
++ * drawn white on white.
++ */
++export default function RoundQuestionMaterial({ question, projector = false }) {
++  const latex = roundEquationLatex(question);
++  const stimulus = question?.stimulus || null;
++  if (!latex && !stimulus) return null;
++  return (
++    <>
++      {latex && (
++        <div data-mm-round-equation="1" style={{ marginTop: projector ? 18 : 8, fontWeight: 700, fontSize: projector ? 'clamp(calc(34 * var(--mm-px)), calc(7vh * var(--mm-text-scale, 1)), calc(68 * var(--mm-px)))' : 'calc(26 * var(--mm-px))' }}><MathText>{`$${latex}$`}</MathText></div>
++      )}
++      {stimulus && (
++        <div data-mm-round-stimulus="1" style={{ marginTop: 10, textAlign: 'left', color: 'var(--mm-text-strong)', ...(projector ? { zoom: stimulus.graph || stimulus.panels?.length ? 1 : 1.2 } : null) }}>
++          <PathQuestionStimulus stimulus={stimulus} headingLevel={3} />
++        </div>
++      )}
++    </>
++  );
++}
+diff --git a/src/platform/liveChallenge/roundEquationLatex.js b/src/platform/liveChallenge/roundEquationLatex.js
+new file mode 100644
+index 000000000..06d410364
+--- /dev/null
++++ b/src/platform/liveChallenge/roundEquationLatex.js
+@@ -0,0 +1,30 @@
++/*
++ * THE EQUATION OF A ROUND SOLVED IN THE ALGEBRA WORKSPACE, as mathematics.
++ *
++ * A Solver Race question's prompt is "Solve for x using the algebra
++ * workspace." and its equation travels beside it, written for the workspace to
++ * parse (`2*(x+3)-6 = 6`, `|x-6| <= 5`). The student's workspace draws it; the
++ * projector and the console had only the prompt. A question whose own prompt
++ * already writes its equation gets nothing more.
++ *
++ * Pure: no React, no I/O.
++ */
++const TERM = String.raw`(?:\([^()]*\)|[A-Za-z]|\d+(?:\.\d+)?)`;
++const FRACTION = new RegExp(String.raw`(${TERM}(?:\*${TERM})*)\/(${TERM})`, 'g');
++const bare = (part) => (/^\([^()]*\)$/.test(part) ? part.slice(1, -1) : part);
++
++export const plainEquationToLatex = (value) => String(value ?? '').trim()
++  .replace(FRACTION, (match, top, bottom) => `\\frac{${bare(top)}}{${bare(bottom)}}`)
++  .replace(/(\d)\s*\*\s*(?=\d)/g, '$1 \\cdot ')
++  .replace(/\s*\*\s*/g, '')
++  .replace(/<=/g, '\\le ')
++  .replace(/>=/g, '\\ge ');
++
++/** The round's equation in LaTeX, or '' when it has none or its prompt already shows one. */
++export const roundEquationLatex = (question) => {
++  if (question?.pathToolId !== 'stepAlgebra') return '';
++  if (/[=<>≤≥]|\\(?:le|ge|lt|gt)(?![A-Za-z])/.test(String(question.prompt ?? ''))) return '';
++  const written = String(question.tool?.equationLatex || question.tool?.equation || '').trim();
++  if (!written) return '';
++  return written.includes('\\') ? written : plainEquationToLatex(written);
++};
+diff --git a/tests/platform/liveChallengeQuestionMaterial.test.mjs b/tests/platform/liveChallengeQuestionMaterial.test.mjs
+new file mode 100644
+index 000000000..d529b4566
+--- /dev/null
++++ b/tests/platform/liveChallengeQuestionMaterial.test.mjs
+@@ -0,0 +1,112 @@
++// A LIVE CHALLENGE ROUND SHOWS THE WHOLE QUESTION.
++//
++// "The table lists points on a line. What is the slope?" with no table. A Standard Challenge drew a question's prompt
++// and its answer boxes and nothing else: the table, graph, ordered pairs or steps the prompt refers to reached the
++// room (mathPath.sanitizeStimulus) and no screen of the game read them, on the student's device, the projector or the
++// teacher's console. My Math Path draws the same questions with PathQuestionStimulus. In a Solver Race the projector
++// and the console said "Solve for x using the algebra workspace." and never which equation.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++
++import { SOLVER_RACE_CATALOG, generateSolverRaceQuestion } from '../../functions/shared/solverRace.mjs';
++import { plainEquationToLatex, roundEquationLatex } from '../../src/platform/liveChallenge/roundEquationLatex.js';
++
++let vite = null;
++before(async () => {
++  const { createServer } = await import('vite');
++  vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++});
++after(async () => { await vite?.close(); });
++
++const markup = async (file, exportName, props) => {
++  const module = await vite.ssrLoadModule(file);
++  return renderToStaticMarkup(React.createElement(module[exportName], props));
++};
++
++const TABLE_QUESTION = {
++  questionInstanceId: 'q1',
++  prompt: 'The table lists points on a line. What is the slope?',
++  teksCode: 'A.3A',
++  responseFields: [{ id: 'slope', label: 'Slope', inputProfile: 'number' }],
++  stimulus: { kind: 'table', title: 'Points on the line', table: { headers: ['x', 'y'], rows: [{ cells: ['4', '91'] }, { cells: ['6', '97'] }] } },
++};
++const STEPS_QUESTION = { ...TABLE_QUESTION, prompt: 'Which step has the mistake?', stimulus: { kind: 'steps', steps: [{ id: 's1', label: 'Step 1', work: 'Subtract eleven' }] } };
++const SOLVER_QUESTION = { questionInstanceId: 'q2', prompt: 'Solve for x using the algebra workspace.', pathToolId: 'stepAlgebra', tool: { equation: '3*x = -18', challengeFamily: 'linearEquation' } };
++
++const room = (currentQuestion) => {
++  const startsAt = Date.now() - 2000;
++  return {
++    roomId: 'r', title: 'Period 1', status: 'running', roundState: 'open', currentRound: 0, roundCount: 3, roundVersion: 1,
++    startsAt, endsAt: startsAt + 600_000, roundStartedAt: startsAt, roundEndsAt: startsAt + 600_000, currentQuestion,
++  };
++};
++const SCREENS = {
++  student: (question) => markup('/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx', 'default', { question, disabled: false, onSubmit() {} }),
++  projector: (question) => markup('/src/components/liveChallenge/LiveChallengeArenaProjector.jsx', 'default', { room: room(question), joinedCount: 3, answeredCount: 0, onExit() {} }),
++  console: (question) => markup('/src/components/liveChallenge/LiveChallengeTeacher.jsx', 'ChallengeLiveStatus', { room: room(question), joinedCount: 3 }),
++};
++
++for (const [screen, draw] of Object.entries(SCREENS)) {
++  test(`the ${screen} shows the table and the steps a question is about`, async () => {
++    const table = await draw(TABLE_QUESTION);
++    assert.match(table, /The table lists points on a line/, 'the prompt');
++    assert.match(table, /<table[\s\S]*91[\s\S]*97[\s\S]*<\/table>/, 'and its table');
++    assert.match(await draw(STEPS_QUESTION), /<ol[\s\S]*Step 1[\s\S]*Subtract eleven[\s\S]*<\/ol>/, 'and its steps');
++    assert.doesNotMatch(await draw({ ...TABLE_QUESTION, stimulus: null }), /<table|Question information/, 'and nothing for a question with none');
++  });
++}
++
++test('the table is read after the prompt and before the answer boxes on the student screen', async () => {
++  const page = await SCREENS.student(TABLE_QUESTION);
++  assert.ok(page.indexOf('The table lists') < page.indexOf('<table') && page.indexOf('</table>') < page.indexOf('Slope</'), 'prompt, table, box');
++});
++
++test('a Solver Race round shows its equation on the projector and the console', async () => {
++  for (const screen of ['projector', 'console']) {
++    const page = await SCREENS[screen](SOLVER_QUESTION);
++    assert.match(page, /data-mm-round-equation="1"/, screen);
++    assert.match(page, /18/, `${screen}: its numbers`);
++  }
++});
++
++// Both spellings as arithmetic, so the LaTeX is checked by what it says and not by how this repository writes it.
++const toJs = (text) => {
++  let js = text;
++  for (let guard = 0; guard < 6; guard += 1) js = js.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '(($1)/($2))');
++  js = js.replace(/\\cdot/g, '*').replace(/\\le(?![A-Za-z])/g, '<=').replace(/\\ge(?![A-Za-z])/g, '>=').replace(/\s+/g, '');
++  js = js.replace(/\|([^|]*)\|/g, '§($1)');
++  for (let guard = 0; guard < 2; guard += 1) js = js.replace(/([0-9A-Za-z)])(?=[A-Za-z(§])/g, '$1*');
++  return js.replace(/§/g, 'Math.abs').replace(/([A-Za-z])\*(?=[a-z]+\()/g, '$1');
++};
++const VALUES = Object.freeze(Object.fromEntries([...'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'].map((letter, index) => [letter, 1.7 + index * 0.31])));
++const sides = (text) => toJs(text).split(/<=|>=|=|<|>/).map((side) => {
++  const js = side.replace(/Math\.abs|[A-Za-z]/g, (token) => (token === 'Math.abs' ? token : String(VALUES[token])));
++  assert.match(js.replace(/Math\.abs/g, ''), /^[-+*/().0-9e]+$/, `${text} -> ${js}`);
++  // eslint-disable-next-line no-new-func
++  return Number(new Function(`return (${js});`)());
++});
++const signs = (text) => text.replace(/\\le(?![A-Za-z])/g, '<=').replace(/\\ge(?![A-Za-z])/g, '>=').match(/<=|>=|=|<|>/g);
++
++test('every Solver Race equation is written as mathematics and says the same thing', () => {
++  for (const structure of SOLVER_RACE_CATALOG) {
++    for (const seed of ['a', 'b', 'c']) {
++      const { equation, id } = generateSolverRaceQuestion(structure, `shown-${seed}`);
++      const latex = plainEquationToLatex(equation);
++      assert.doesNotMatch(latex, /\*|\//, `${id}: ${latex}`);
++      assert.deepEqual(signs(latex), signs(equation), `${id}: ${latex}`);
++      const [stored, shown] = [sides(equation), sides(latex)];
++      assert.equal(shown.length, stored.length, id);
++      stored.forEach((value, index) => assert.ok(Math.abs(value - shown[index]) < 1e-9, `${id}: ${equation} shown as ${latex}`));
++    }
++  }
++});
++
++test('a prompt that already writes its equation gets no second copy, and other questions none', () => {
++  assert.equal(roundEquationLatex(SOLVER_QUESTION), '3x = -18');
++  assert.equal(roundEquationLatex({ ...SOLVER_QUESTION, prompt: 'Solve $3x = -18$.' }), '');
++  assert.equal(roundEquationLatex({ ...SOLVER_QUESTION, tool: { equationLatex: '\\frac{x}{3} = 5' } }), '\\frac{x}{3} = 5');
++  assert.equal(roundEquationLatex(TABLE_QUESTION), '');
++  assert.equal(roundEquationLatex(null), '');
++});
+
+base-commit: 0d0883f236ff09ea0276b275b392b8e7cb9c8619
+-- 
+2.43.0
+
+
+From c619b2b57190bcfc49323ef51c08a7d3d1d5e955 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:31:49 +0000
+Subject: [PATCH 2/2] Switch ledger: the question material on the three screens
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../liveChallenge/LiveChallengeArenaProjector.jsx.json       | 5 +++++
+ .../liveChallenge/LiveChallengeFieldQuestion.jsx.json        | 4 ++++
+ .../components/liveChallenge/LiveChallengeTeacher.jsx.json   | 4 +++-
+ .../components/liveChallenge/RoundQuestionMaterial.jsx.json  | 3 +++
+ .../src/platform/liveChallenge/roundEquationLatex.js.json    | 3 +++
+ 5 files changed, 18 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/liveChallenge/RoundQuestionMaterial.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/liveChallenge/roundEquationLatex.js.json
+
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
+new file mode 100644
+index 000000000..e19b0467e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"b82cdaa8ee225afd","at":"+576,2","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
++{"key":"c39bdd04a07589f8","at":"+7","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
++{"key":"c6a28df8a05f126c","at":"+599","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json
+new file mode 100644
+index 000000000..e1675b2a7
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"e2e76238f11b194d","at":"+4","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
++{"key":"fa1cdd733b55551d","at":"+290,3","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+index 1e14b4a8c..43b42b09b 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+@@ -3,6 +3,8 @@
+ {"key":"24a4760115effc83","at":"+509","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
+ {"key":"40da97ccd7b3d8a0","at":"+507","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
+ {"key":"53d2797ef1267d34","at":"+75","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
++{"key":"94f76116941af0a0","at":"+272","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+ {"key":"bf99de141d9f1ae2","at":"+330","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
+-{"key":"d54c1420dd851a94","at":"+334","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"}
++{"key":"d54c1420dd851a94","at":"+334","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
++{"key":"f4b1d08498d45bc0","at":"+9","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/RoundQuestionMaterial.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/RoundQuestionMaterial.jsx.json
+new file mode 100644
+index 000000000..bc043d5ef
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/RoundQuestionMaterial.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"520eb21242743f80","at":"+1,32 (added)","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/roundEquationLatex.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/roundEquationLatex.js.json
+new file mode 100644
+index 000000000..1220cc511
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/liveChallenge/roundEquationLatex.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4f85ddefe91d1e94","at":"+1,30 (added)","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"}
++]
+-- 
+2.43.0
+

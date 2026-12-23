@@ -15,6 +15,16 @@ Patches 1 to 7 are one step each, behind a switch, off as shipped. The one marke
 | on #936 | `LC-SHARED-DEVICE-CI-FIX.patch` | none: a test only | #936 head `a2a7c7f78` | `ed255d2a4996` | `4873b50e687f` | `a159f8733974…` | #936's red accessibility check; applied to #936 by the integrator |
 | after #936 | `LC-PACE-RACE-BANNER.patch` | none: a fix students see | main `c9734b4b6` with #936 | `1d31f58841b9` | `2e55898a5472` | `41f5ae800a2d…` | recut for the integrator; audit eleven: TAKE; full suite clean |
 | after the banner | `LC-PACE-RACE-CLOCK-NAME.patch` | none: a fix a screen reader hears | the banner patch | `9cfd51d0e1fb` | `f0426c2524c9` | `5423084d34e6…` | full suite clean; with audit eleven |
+| alone, or in order | `LC-DEMO-01-UNTOUCHED-PAYS-NOTHING.patch` | none: a fix | main `0d0883f23` | `a0797030601f` | `89fc1da8e8f5` | `b8d556ac158c…` | `LC-DEMO.md`; full suite running; not yet with audit eleven |
+| alone, or in order | `LC-DEMO-02-QUESTION-MATERIAL.patch` | none: a fix | main `0d0883f23` | `c619b2b57190` | `d482115f1c11` | `26605e9741e5…` | `LC-DEMO.md`; full suite running; not yet with audit eleven |
+| alone, or in order | `LC-DEMO-03-NEW-LEADER.patch` | none: a fix | main `0d0883f23` | `b382d93943d5` | `43f91edf12be` | `f98dc07e7d94…` | `LC-DEMO.md`; full suite running; not yet with audit eleven |
+| alone, or in order | `LC-DEMO-04-PROJECTOR-DIALOG.patch` | none: a fix | main `0d0883f23` | `657fb98b48be` | `8144904c554a` | `3e85090f5252…` | `LC-DEMO.md`; full suite running; not yet with audit eleven |
+| alone, or in order | `LC-DEMO-05-STUDENT-SCENE-TOP.patch` | none: a fix | main `0d0883f23` | `6db0351027bc` | `2cce8ec90a26` | `aafec45c91d0…` | `LC-DEMO.md`; full suite running; not yet with audit eleven |
+| alone, or in order | `LC-DEMO-06-COUNTDOWN-CARD.patch` | none: a fix | main `0d0883f23` | `b1655a9f69cd` | `a4b05c0a6607` | `5c44ba133368…` | `LC-DEMO.md`; full suite running; not yet with audit eleven |
+| alone, or in order | `LC-DEMO-07-REPORT-STANDARD.patch` | none: a fix | main `0d0883f23` | `4b9b38990dd3` | `4cc2d55759ea` | `d1b0a058143a…` | `LC-DEMO.md`; full suite running; not yet with audit eleven |
+| alone, or in order | `LC-DEMO-08-SMALL-CLASS-WORDS.patch` | none: a fix | main `0d0883f23` | `d873c73d0164` | `5ddec905a8d9` | `33525fd3dcdd…` | `LC-DEMO.md`; full suite running; not yet with audit eleven |
+| alone, or in order | `LC-DEMO-09-LINE-TASK-WORDS.patch` | none: a fix | main `0d0883f23` | `824496657da6` | `4573b565ee5e` | `35e71fd895ba…` | `LC-DEMO.md`; full suite running; not yet with audit eleven |
+| alone, or in order | `LC-DEMO-10-PROJECTOR-LETTERS.patch` | none: a fix | main `0d0883f23` | `392d0b324f47` | `8e13e1c8cdac` | `7f96c4778e2a…` | `LC-DEMO.md`; full suite running; not yet with audit eleven |
 
 Full hashes are in the notes.
 

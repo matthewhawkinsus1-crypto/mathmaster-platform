@@ -1,0 +1,116 @@
+From f3b32e65c99b9f939930623762ce0a9e507e29fa Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:34:58 +0000
+Subject: [PATCH 1/2] Live Challenge report: a standard is shown as teachers
+ write it
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../liveChallenge/LiveChallengeTeacher.jsx    |  5 +--
+ .../liveChallengeReportStandard.test.mjs      | 32 +++++++++++++++++++
+ 2 files changed, 35 insertions(+), 2 deletions(-)
+ create mode 100644 tests/platform/liveChallengeReportStandard.test.mjs
+
+diff --git a/src/components/liveChallenge/LiveChallengeTeacher.jsx b/src/components/liveChallenge/LiveChallengeTeacher.jsx
+index fc6a4bd75..d8c0416cb 100644
+--- a/src/components/liveChallenge/LiveChallengeTeacher.jsx
++++ b/src/components/liveChallenge/LiveChallengeTeacher.jsx
+@@ -5,6 +5,7 @@ import { RushHostStatus, RushRaceBoard, RushReport, rushSettingsLine } from './G
+ import { LineGraphHostStatus, LineGraphReport, lineSettingsLine } from './LineGraphHost.jsx';
+ import { GameReportTable } from './GameReportTable.jsx';
+ import LiveChallengeArenaProjector from './LiveChallengeArenaProjector.jsx';
++import { toDisplayCode } from '../../utils/teksUtils.js';
+ import { ChallengeClockText, ChallengeCountdown, ChallengeShellStyles, ConfirmDialog, StandingsBoard, useLowTime } from './ChallengeShellParts.jsx';
+ import { HostControlBar, HostRosterPanel, HostRoundResultsPanel, HostSolutionPanel, NotJoinedLine, StagePill } from './ChallengeHostConsole.jsx';
+ import MathText from '../common/MathText.jsx';
+@@ -166,7 +167,7 @@ export function ChallengeReport({ report }) {
+       {report.weakestStandard && (
+         <div style={{ padding: '12px 14px', borderRadius: 10, background: 'var(--mm-warning-soft)', border: '1px solid #f9ab00', marginBottom: 14 }}>
+           <div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--mm-warning-text)' }}>Hardest for this class</div>
+-          <strong style={{ display: 'block', marginTop: 4, fontSize: 'calc(17 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{report.weakestStandard.standard} — {pct(report.weakestStandard.accuracyPercent)} correct</strong>
++          <strong style={{ display: 'block', marginTop: 4, fontSize: 'calc(17 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{toDisplayCode(report.weakestStandard.standard)} — {pct(report.weakestStandard.accuracyPercent)} correct</strong>
+         </div>
+       )}
+       <ul style={{ display: 'flex', gap: 18, flexWrap: 'wrap', margin: '0 0 14px', padding: 0, listStyle: 'none', fontSize: 'calc(14 * var(--mm-px))', color: 'var(--mm-text)' }}>
+@@ -185,7 +186,7 @@ export function ChallengeReport({ report }) {
+           style={{ marginBottom: 14 }}
+           title="By standard, hardest first"
+           columns={['Standard', 'Results']}
+-          rows={report.standards.map((entry) => ({ ...entry, key: entry.standard, label: entry.standard }))}
++          rows={report.standards.map((entry) => ({ ...entry, key: entry.standard, label: toDisplayCode(entry.standard) }))}
+           value={(entry) => `${entry.correct}/${entry.answered} correct · ${pct(entry.accuracyPercent)}`}
+           rule="var(--mm-border-soft)"
+         />
+diff --git a/tests/platform/liveChallengeReportStandard.test.mjs b/tests/platform/liveChallengeReportStandard.test.mjs
+new file mode 100644
+index 000000000..c67d0e818
+--- /dev/null
++++ b/tests/platform/liveChallengeReportStandard.test.mjs
+@@ -0,0 +1,32 @@
++// THE TEACHER'S REPORT NAMES A STANDARD AS TEACHERS WRITE IT.
++//
++// "Hardest for this class: texas:A.3E — 0% correct". The game stores a standard under its catalog key; the report
++// printed the key. The stored report keeps it (evidence is matched on it): only what is read changes.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++
++import { summarizeRounds, summarizeStandards } from '../../functions/shared/liveChallengeReport.mjs';
++
++let vite = null;
++before(async () => {
++  const { createServer } = await import('vite');
++  vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++});
++after(async () => { await vite?.close(); });
++
++test('the hardest standard and the table by standard show the code without its catalog name', async () => {
++  const standards = summarizeStandards(summarizeRounds({
++    scheduledRoundCount: 2, answeredCounts: { 0: 3, 1: 3 }, roundMisses: { 0: 3, 1: 1 }, roundStandards: { 0: 'texas:A.3E', 1: 'texas:A2.7I' },
++  }));
++  assert.equal(standards[0].standard, 'texas:A.3E', 'what is stored is unchanged');
++  const { ChallengeReport } = await vite.ssrLoadModule('/src/components/liveChallenge/LiveChallengeTeacher.jsx');
++  const page = renderToStaticMarkup(React.createElement(ChallengeReport, {
++    report: { weakestStandard: standards[0], standards, playedCount: 3, eligibleCount: 3, classAccuracyPercent: 33, scheduledRoundCount: 2, playedRoundCount: 2, rounds: [], players: [] },
++  }));
++  const text = page.replace(/<[^>]*>/g, ' ');
++  assert.doesNotMatch(text, /texas:/);
++  assert.equal(text.match(/A\.3E/g)?.length, 2, 'in the box and in the table');
++  assert.match(text, /A2\.7I/);
++});
+
+base-commit: 0d0883f236ff09ea0276b275b392b8e7cb9c8619
+-- 
+2.43.0
+
+
+From 4b9b38990dd311afd645d51b3c2da1853cebd5c8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:35:00 +0000
+Subject: [PATCH 2/2] Switch ledger: report
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../src/components/liveChallenge/LiveChallengeTeacher.jsx.json | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+index 1e14b4a8c..e67693dc1 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+@@ -1,8 +1,11 @@
+ [
++{"key":"146eeb253ff4e983","at":"+189","box":"d","what":"Report: a standard is shown without its catalog name"},
+ {"key":"1dc8bac2efff78d5","at":"+514","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
+ {"key":"24a4760115effc83","at":"+509","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
+ {"key":"40da97ccd7b3d8a0","at":"+507","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
++{"key":"49566a9c46151bd7","at":"+170","box":"d","what":"Report: a standard is shown without its catalog name"},
+ {"key":"53d2797ef1267d34","at":"+75","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
++{"key":"b2e54a82048e3147","at":"+8","box":"d","what":"Report: a standard is shown without its catalog name"},
+ {"key":"bf99de141d9f1ae2","at":"+330","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"d54c1420dd851a94","at":"+334","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"}
+ ]
+-- 
+2.43.0
+

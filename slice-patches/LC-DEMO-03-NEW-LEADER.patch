@@ -1,0 +1,139 @@
+From ca4b31e9387f3db585effd4a3e637dfe372d5b07 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:34:18 +0000
+Subject: [PATCH 1/2] Live Challenge sound: New leader is said of a student in
+ the lead
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../liveChallenge/liveChallengeAudio.js       | 15 +++++-
+ .../platform/liveChallengeNewLeader.test.mjs  | 48 +++++++++++++++++++
+ 2 files changed, 62 insertions(+), 1 deletion(-)
+ create mode 100644 tests/platform/liveChallengeNewLeader.test.mjs
+
+diff --git a/src/platform/liveChallenge/liveChallengeAudio.js b/src/platform/liveChallenge/liveChallengeAudio.js
+index d0f73f5a6..d464241a0 100644
+--- a/src/platform/liveChallenge/liveChallengeAudio.js
++++ b/src/platform/liveChallenge/liveChallengeAudio.js
+@@ -91,6 +91,19 @@ export const cooldownReady = ({ lastPlayedAt = 0, nowMs = Date.now(), cooldownMs
+   !Number(lastPlayedAt) || Number(nowMs) - Number(lastPlayedAt) >= Math.max(0, Number(cooldownMs) || 0)
+ );
+ 
++/**
++ * Who is in the lead, or null when nobody is: the first row, with points, and
++ * nobody sharing its place. Everyone on 0 after an unanswered round is not a
++ * lead, and calling one spent the round's announcement on it, so the student
++ * who then really took the lead was never announced.
++ */
++export const soleLeaderKey = (leaderboard = []) => {
++  const [top, next] = Array.isArray(leaderboard) ? leaderboard : [];
++  if (!top || !(Number(top.liveScore ?? top.score) > 0)) return null;
++  if (next && Number.isFinite(Number(top.rank)) && Number(next.rank) === Number(top.rank)) return null;
++  return top.playerKey || top.alias || null;
++};
++
+ export const nextLeaderHoldState = (state = {}, leaderKey = null, nowMs = Date.now(), holdMs = NEW_LEADER_HOLD_MS) => {
+   const announcedLeaderKey = state?.announcedLeaderKey || null;
+   const incoming = leaderKey || null;
+@@ -385,7 +398,7 @@ export class LiveChallengeAudioDirector {
+     }
+     if (room.status === 'finished' && previousRoom?.status !== 'finished') { this.playSfx('victorySparkle'); this.announce('complete'); }
+ 
+-    const leaderKey = leaderboard?.[0]?.playerKey || leaderboard?.[0]?.alias || null;
++    const leaderKey = soleLeaderKey(leaderboard);
+     // Leader changes are evaluated only after solving closes. Announcing a
+     // transient lead while classmates are still working is distracting and can
+     // produce several announcements in one round.
+diff --git a/tests/platform/liveChallengeNewLeader.test.mjs b/tests/platform/liveChallengeNewLeader.test.mjs
+new file mode 100644
+index 000000000..cedb19f1a
+--- /dev/null
++++ b/tests/platform/liveChallengeNewLeader.test.mjs
+@@ -0,0 +1,48 @@
++// "NEW LEADER" IS SAID OF A LEADER.
++//
++// The teacher's computer announced the first row of the board at the end of a round. After a first round nobody got
++// right, that row was simply the first of a class on 0: the voice said "New leader", and the student who took the
++// lead in the next round, being the same first row, was never announced.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { LiveChallengeAudioDirector } from '../../src/platform/liveChallenge/liveChallengeAudio.js';
++
++const NEW_LEADER = 'new_leader.wav';
++const rows = (...entries) => entries.map(([playerKey, rank, score]) => ({ playerKey, rank, score }));
++
++const host = async (t) => {
++  const heard = [];
++  class FakeAudio {
++    constructor(src) { this.src = src; }
++    addEventListener() {}
++    play() { heard.push(this.src.split('/').pop()); return Promise.resolve(); }
++    pause() {}
++  }
++  let now = 0;
++  const director = new LiveChallengeAudioDirector({ AudioClass: FakeAudio, fetchImpl: async () => ({ ok: false }), now: () => now, locks: null });
++  t.after(() => director.dispose());
++  await director.prime();
++  const see = (room, leaderboard, remainingMs) => { now += 3000; director.sync({ room: { roomId: 'r', roundCount: 4, status: 'running', ...room }, leaderboard, remainingMs, nowMs: now }); };
++  return (round, board) => {
++    const from = heard.length;
++    see({ currentRound: round, roundState: 'open', roundEndsAt: { seconds: 10 + round } }, board, 5000);
++    see({ currentRound: round, roundState: 'closed', roundEndsAt: { seconds: 10 + round } }, board, 0);
++    see({ currentRound: round, roundState: 'closed', roundEndsAt: { seconds: 10 + round } }, board, 0);
++    return heard.slice(from).filter((file) => file === NEW_LEADER).length;
++  };
++};
++
++test('a round that leaves everyone on 0 announces no leader, and the first real one is announced', async (t) => {
++  const playRound = await host(t);
++  assert.equal(playRound(0, rows(['a', 1, 0], ['b', 1, 0], ['c', 1, 0])), 0, 'nobody has a point');
++  assert.equal(playRound(1, rows(['a', 1, 900], ['b', 2, 0], ['c', 2, 0])), 1, 'a takes the lead');
++  assert.equal(playRound(2, rows(['a', 1, 1800], ['b', 2, 900], ['c', 3, 0])), 0, 'and keeps it');
++  assert.equal(playRound(3, rows(['b', 1, 2700], ['a', 2, 1800], ['c', 3, 0])), 1, 'b passes them');
++});
++
++test('a shared first place is nobody\'s lead', async (t) => {
++  const playRound = await host(t);
++  assert.equal(playRound(0, rows(['a', 1, 900], ['b', 1, 900], ['c', 3, 0])), 0, 'tied for first');
++  assert.equal(playRound(1, rows(['b', 1, 1800], ['a', 2, 900], ['c', 3, 0])), 1, 'the tie is broken');
++});
+
+base-commit: 0d0883f236ff09ea0276b275b392b8e7cb9c8619
+-- 
+2.43.0
+
+
+From b382d93943d5c1e7697426a14c5a169f4d616ea7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:34:19 +0000
+Subject: [PATCH 2/2] Switch ledger: the leader announcement
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../src/platform/liveChallenge/liveChallengeAudio.js.json     | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/liveChallengeAudio.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/liveChallengeAudio.js.json
+index 25744770b..6809dc2b6 100644
+--- a/docs/plans/switch-ledger/src/platform/liveChallenge/liveChallengeAudio.js.json
++++ b/docs/plans/switch-ledger/src/platform/liveChallenge/liveChallengeAudio.js.json
+@@ -3,6 +3,7 @@
+ {"key":"21d65dd5a8c2fb4a","at":"+442,3","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"32ec39cf8e7662b4","at":"+348,2","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"404b2e1feee6d8be","at":"+142","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
++{"key":"45bc40b0155fea76","at":"+401","box":"d","what":"New leader is announced only for one student with points in the lead"},
+ {"key":"55e2ce520f5d8ba3","at":"+399","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"63c06f5f3a9ccf69","at":"+120,6","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"aa515b0d94760b3b","at":"+3,3","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
+@@ -11,5 +12,6 @@
+ {"key":"b98edacd6eefc3be","at":"+368,3","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"c3ba5aba32c045a6","at":"+160,31","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"c92c00e8f91f6342","at":"+335","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
+-{"key":"cbbda94a8adfccde","at":"+247","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"}
++{"key":"cbbda94a8adfccde","at":"+247","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
++{"key":"e660e95f54323ef6","at":"+94,13","box":"d","what":"New leader is announced only for one student with points in the lead"}
+ ]
+-- 
+2.43.0
+

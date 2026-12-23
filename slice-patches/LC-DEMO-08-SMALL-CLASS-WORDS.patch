@@ -1,0 +1,153 @@
+From 0fe774b781ce659c0ce04304540c50be0d2d34f0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:35:01 +0000
+Subject: [PATCH 1/4] Live Challenge setup: what a class of three sees is said
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../liveChallenge/LiveChallengeTeacher.jsx    |  2 +-
+ .../liveChallengeSmallClassSetup.test.mjs     | 22 +++++++++++++++++++
+ 2 files changed, 23 insertions(+), 1 deletion(-)
+ create mode 100644 tests/platform/liveChallengeSmallClassSetup.test.mjs
+
+diff --git a/src/components/liveChallenge/LiveChallengeTeacher.jsx b/src/components/liveChallenge/LiveChallengeTeacher.jsx
+index fc6a4bd75..7d0e246de 100644
+--- a/src/components/liveChallenge/LiveChallengeTeacher.jsx
++++ b/src/components/liveChallenge/LiveChallengeTeacher.jsx
+@@ -1389,7 +1389,7 @@ export default function LiveChallengeTeacher({
+                 </select>
+                 <span style={{ display: 'block', marginTop: 6, fontWeight: 500, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{standingsDisplay === STANDINGS_DISPLAY.FULL
+                   ? 'Every player the screen has room for, last place included. Each student still sees their own place on their device.'
+-                  : 'Nobody is shown in last place: the class sees the top 5, and each student sees their own place on their device.'}</span>
++                  : 'Nobody is shown in last place: the class sees the top 5 at most, and each student sees their own place on their device. With 3 players or fewer the projector names nobody; choose Full standings to show the board and the podium.'}</span>
+               </label>
+               {!ownSettingsGame && <label style={{ fontWeight: 800 }}>Scoring
+                 <select data-mm-classic-scoring="1" value={classicStrategyId} onChange={(event) => setClassicScoringId(event.target.value)} style={field}>
+diff --git a/tests/platform/liveChallengeSmallClassSetup.test.mjs b/tests/platform/liveChallengeSmallClassSetup.test.mjs
+new file mode 100644
+index 000000000..10efdf473
+--- /dev/null
++++ b/tests/platform/liveChallengeSmallClassSetup.test.mjs
+@@ -0,0 +1,22 @@
++// WHAT THE SETUP SAYS OF "TOP 5 ONLY" IS TRUE OF A SMALL CLASS.
++//
++// "The class sees the top 5." A first game with three students shows no names at all: the public rule (LC22) never
++// lets the class work out who is last. The rule stands; the setup says so, and says which choice shows the board.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++import { publicStandingsRows } from '../../functions/shared/liveChallengePrivacy.mjs';
++
++const board = (count) => Array.from({ length: count }, (_, index) => ({ playerKey: `p${index}`, alias: `P${index}`, rank: index + 1, score: 1000 - index * 100 }));
++const named = (count) => publicStandingsRows({}, board(count), { spaceForRows: 10 }).rows.length;
++
++test('three players or fewer are not named, four are, and the setup says it', () => {
++  assert.deepEqual([1, 2, 3].map(named), [0, 0, 0]);
++  assert.ok(named(4) > 0);
++  const setup = readFileSync('src/components/liveChallenge/LiveChallengeTeacher.jsx', 'utf8');
++  const sentence = setup.match(/'(Nobody is shown in last place:[^']*)'/)?.[1] || '';
++  assert.match(sentence, /top 5 at most/);
++  assert.match(sentence, /With 3 players or fewer the projector names nobody/);
++  assert.match(sentence, /choose Full standings/);
++});
+
+base-commit: 0d0883f236ff09ea0276b275b392b8e7cb9c8619
+-- 
+2.43.0
+
+
+From 82b1925dc11400740cd3f9215aae36cd230ccf16 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:35:03 +0000
+Subject: [PATCH 2/4] Switch ledger: words
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../src/components/liveChallenge/LiveChallengeTeacher.jsx.json   | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+index 1e14b4a8c..781ae054c 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+@@ -3,6 +3,7 @@
+ {"key":"24a4760115effc83","at":"+509","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
+ {"key":"40da97ccd7b3d8a0","at":"+507","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
+ {"key":"53d2797ef1267d34","at":"+75","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
++{"key":"6a94956342bf33ed","at":"+1392","box":"d","what":"Setup: says what the projector shows a class of three"},
+ {"key":"bf99de141d9f1ae2","at":"+330","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"d54c1420dd851a94","at":"+334","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"}
+ ]
+-- 
+2.43.0
+
+
+From 9041bd48fdd4ed784162a8f7c4e4eb611586657c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:44:12 +0000
+Subject: [PATCH 3/4] Live Challenge setup: speak of the standings only; the
+ podium is the owner's Q180
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ src/components/liveChallenge/LiveChallengeTeacher.jsx | 2 +-
+ tests/platform/liveChallengeSmallClassSetup.test.mjs  | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/components/liveChallenge/LiveChallengeTeacher.jsx b/src/components/liveChallenge/LiveChallengeTeacher.jsx
+index 7d0e246de..c4490510e 100644
+--- a/src/components/liveChallenge/LiveChallengeTeacher.jsx
++++ b/src/components/liveChallenge/LiveChallengeTeacher.jsx
+@@ -1389,7 +1389,7 @@ export default function LiveChallengeTeacher({
+                 </select>
+                 <span style={{ display: 'block', marginTop: 6, fontWeight: 500, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{standingsDisplay === STANDINGS_DISPLAY.FULL
+                   ? 'Every player the screen has room for, last place included. Each student still sees their own place on their device.'
+-                  : 'Nobody is shown in last place: the class sees the top 5 at most, and each student sees their own place on their device. With 3 players or fewer the projector names nobody; choose Full standings to show the board and the podium.'}</span>
++                  : 'Nobody is shown in last place: the class sees the top 5 at most, and each student sees their own place on their device. With 3 players or fewer the standings show no names; choose Full standings to show them.'}</span>
+               </label>
+               {!ownSettingsGame && <label style={{ fontWeight: 800 }}>Scoring
+                 <select data-mm-classic-scoring="1" value={classicStrategyId} onChange={(event) => setClassicScoringId(event.target.value)} style={field}>
+diff --git a/tests/platform/liveChallengeSmallClassSetup.test.mjs b/tests/platform/liveChallengeSmallClassSetup.test.mjs
+index 10efdf473..e75aae72c 100644
+--- a/tests/platform/liveChallengeSmallClassSetup.test.mjs
++++ b/tests/platform/liveChallengeSmallClassSetup.test.mjs
+@@ -17,6 +17,6 @@ test('three players or fewer are not named, four are, and the setup says it', ()
+   const setup = readFileSync('src/components/liveChallenge/LiveChallengeTeacher.jsx', 'utf8');
+   const sentence = setup.match(/'(Nobody is shown in last place:[^']*)'/)?.[1] || '';
+   assert.match(sentence, /top 5 at most/);
+-  assert.match(sentence, /With 3 players or fewer the projector names nobody/);
++  assert.match(sentence, /With 3 players or fewer the standings show no names/);
+   assert.match(sentence, /choose Full standings/);
+ });
+-- 
+2.43.0
+
+
+From d873c73d0164c58ba661808634741c8d1169da20 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:44:14 +0000
+Subject: [PATCH 4/4] Switch ledger: the setup sentence
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../components/liveChallenge/LiveChallengeTeacher.jsx.json    | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+index 781ae054c..c94480019 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+@@ -3,7 +3,7 @@
+ {"key":"24a4760115effc83","at":"+509","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
+ {"key":"40da97ccd7b3d8a0","at":"+507","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
+ {"key":"53d2797ef1267d34","at":"+75","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
+-{"key":"6a94956342bf33ed","at":"+1392","box":"d","what":"Setup: says what the projector shows a class of three"},
+ {"key":"bf99de141d9f1ae2","at":"+330","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
+-{"key":"d54c1420dd851a94","at":"+334","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"}
++{"key":"d54c1420dd851a94","at":"+334","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
++{"key":"fcec839702161994","at":"+1392","box":"d","what":"Setup: says what the standings show a class of three"}
+ ]
+-- 
+2.43.0
+
