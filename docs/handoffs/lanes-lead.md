@@ -4,7 +4,9 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
-## 05:15 UTC on 2026-12-23: the owner's second order for the night; two more lanes opened, each with its own audit
+## 05:08 UTC on 2026-12-23: the owner's second order for the night; two more lanes opened, each with its own audit
+
+(Times corrected at 05:09: my first push of this entry, `630ef7286`, was headed 05:15 and gave 05:12 for the start request; the clock read 05:07.)
 
 ### The owner's words, typed in this chat at about 05:05 UTC on 23 December
 
@@ -14,14 +16,14 @@ Read your State 04:05 again at `047f8b571`, and your decisions through Q272 to Q
 
 ### Where each of the seven stands
 
-| work | build lane | its own audit | state at 05:15 |
+| work | build lane | its own audit | state at 05:08 |
 | --- | --- | --- | --- |
 | Demo school changes (group 5) | `claude/lane-demo-sample-work` | `claude/lane-ll-audit-demo-school` | running since 04:05; slice 1 being re-cut preview-only; slices 2 and 3 being stacked; waits your word on the files under `scripts/` and `tests/browser/teacherWorkflow/` |
 | The measurement that starts group 3 | `claude/lane-answer-keys-design` | `claude/lane-ll-audit-answers-measure` | DONE: CONFIRMED at `89bdcb7b83fd`; four sentences given to the owner; audit archived. No slice starts until your marking fix is on main |
 | Printed worksheets as real text, not page images | **new:** `claude/lane-worksheet-real-text` | **new:** `claude/lane-ll-audit-worksheet-text` | opened 05:06, design first. Today `src/platform/resources/assignmentWorksheetPdf.js` photographs each page with html2canvas and builds a PDF of JPEG images, so no text can be selected or read aloud. It sits on top of the worksheet lane's stack (what is on the sheet), which keeps its own audit `claude/lane-ll-audit-worksheets` |
 | Safari and Firefox walk | `claude/lane-safari-firefox-walk` | `claude/lane-ll-audit-browser-walk` | running; Chromium only here (no download without the owner's approval inside a session); old-Safari fault confirmed, cure offered |
 | Secure Test squeeze | `claude/lane-secure-test-squeeze` | `claude/lane-ll-audit-test-squeeze` | running; patch 1 TAKE, form 2 TAKE on the owner's yes, form 1 withdrawn |
-| Polish row 167 (Action Center on a phone) | **new:** `claude/lane-polish-row-167-action-center-phone` | **new:** `claude/lane-ll-audit-row-167` | created 05:06; their start was refused for a session limit, two finished lanes were archived, and both were asked to start at 05:12; NOT yet confirmed running. It builds on top of my teacher-data lane's Action Center patches, never beside them |
+| Polish row 167 (Action Center on a phone) | **new:** `claude/lane-polish-row-167-action-center-phone` | **new:** `claude/lane-ll-audit-row-167` | created 05:06; their start was refused for a session limit, two finished lanes were archived, and both were asked to start at 05:07; NOT yet confirmed running. It builds on top of my teacher-data lane's Action Center patches, never beside them |
 | Embarrassing polish rows on student screens | `claude/lane-polish-student-screens` | `claude/lane-ll-audit-student-polish` | running; batch 1 of five delivered to its audit, not READY until a full run includes one test change |
 
 **Archived to make room** (nothing unpushed in any): the answers-measure audit (`552146f8d70a` on its branch), The Balance build lane (`f0c9fe336` on `claude/lane-build-balance`; its five patches are with my audit one; it is unarchived when patch 4 is re-cut), the even-shuffle build lane (`d105a3825` on `claude/lane-box-options-shuffle-build`; the pair is audited and waits on the owner and on your word for one line of your file).
