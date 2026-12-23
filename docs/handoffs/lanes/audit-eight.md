@@ -50,6 +50,36 @@ Found while auditing GEOMETRY-B2. It is on main today (`5f52032a5`; the three fi
 - In the build, seven files differ: the assignment actions, the review, and files that list or share them. Ledger 0, lint 0.
 - Not run by me: the full suite. The lane's is still to come.
 
+### Fourth batch of polish fixes, eleven patches (no switch)
+
+From `claude/lane-polish-fixes`. Every hash and tree matches; each patch's ledger exits 0 on its own base. All eleven are marked as visible changes, so all need the owner's yes.
+
+| Patch | Verdict |
+| --- | --- |
+| `LIVE-TILE-MATH` `1d9591b26ca5` | **TAKE WITH CHANGES** (below) |
+| `NO-STAMP-OVER-ANSWER` `59c3babfa76a` | TAKE |
+| `REVIEW-FILLED-EXAMPLE` `dbdd30f679a1`, after `COMBINED-FOURTEEN` | TAKE |
+| `WEEKLY-PATH-WEEK` `c0412f64e661` | TAKE |
+| `PLAIN-HOME-WORDS` `f6840348f723` | TAKE |
+| `GAME-OVER-PRIZE-LINE` `13d29cf32939` | TAKE |
+| `SIGN-CHART-WORDS` `7b59f650e0d6` | TAKE |
+| `REGRESSION-HEADER` `571af19472cd` | TAKE |
+| `INTEGRITY-BOX-AFTER-WORK` `38f7f453e619` | TAKE |
+| `WEEKLY-PATH-READY` `073c3d9efe22` | TAKE |
+| `PRINT-FROM-DARK-THEME` `2b35d3573a92` | TAKE |
+
+**Owed on `LIVE-TILE-MATH`: a price cuts the question off.** A tile drops everything from an unpaired "$", taking it for half a formula. "Diego and Isabella each have $40 left. Diego still saves" reads "Diego and Isabella each have…", on screen too. Main shows the whole line. By my count 25 of the 2,239 questions in the lesson files do this. An amount of money must stay; a rule that leaves a "$" followed by a plain number alone passes the patch's own five tests and kept the prices I looked at. A test with one price is owed with it.
+
+Raised on the same patch, not owed: a fraction with a root or power inside it reads wrongly ("\frac√2x²"), and 90 of the 2,239 still show some code. Main shows code there too.
+
+- **Together** on main `5f52032a5` with the fourteen: the source joins by itself; only the ledger's records, the workflow and one test's list needed joining. Lint 0, build 0, their unit tests 332 of 332. After the join two hunks of `adaptivePreview.js` need new ledger records, because two patches change the same lines.
+- On main `e9327740c`, `COMBINED-FOURTEEN` itself no longer applies: `docs/plans/switch-ledger/src/App.jsx.json` is there already.
+- All eleven browser checks pass on the joined tree. First load is within the baseline, with none raised. 22 built files differ and one is new, each a screen named above, a file that loads one, or the shared style sheet.
+- Thirteen faults of mine, one or two for ten of the patches: twelve red. The green one put back the old heading "Live classroom ready" on Home. Asked, not owed: one line that holds the new heading.
+- Weekly Path does not flash "could not be read" while it loads. A session already opened loses its Resume button if its practice is not published; the app refused to open it before as well.
+- Nothing graded changes in any of them.
+- Not run by me: a full suite on this batch. The lane's: 22,161 tests, 22,159 pass, 0 fail, 2 skipped, with batch three.
+
 ### Honors: Save Setup stays grey on an existing lesson (reproduced for the integrator)
 
 - **It reproduces, and #918 did not cause it.** Same result on main `e9327740c` with #918's switch off, on it with the switch on, and on `0ea178906a32`, before #918: "1 thing still to fix", before and after a new due date.
@@ -621,6 +651,7 @@ Raised only; none of these holds a patch unless its row says so.
 - Library, "Assign to class" with one class chosen: the teacher lands on Assignments with a small message and no form when the lesson is not that class's (main).
 - My Math Path graphs: the screen reader hears the marked point in the graph's name, then "Positions are not read out while this question can be answered" (main).
 - Gradebook, one student's answers: each question is headed by its internal type name, such as "planeFigures"; the response window asks "Why was this marked wrong?" on a right answer; and "View Student Work" opens only the scratchpad (main).
+- My Math Path, a week with a skill whose practice is not published: the card still says "Finish 4 more sessions to earn at least 80", and the week's grade still counts the session nobody can start (main; `WEEKLY-PATH-READY` makes it easier to see).
 
 ## The base I compare against
 
