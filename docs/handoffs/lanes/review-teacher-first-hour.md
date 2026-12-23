@@ -368,7 +368,12 @@ Ranked, worst first.
 
 **Third cut, `370ca6153741`, on main `2e9ff54b9927`** (tree `cae79d599c54`), after the audit's TAKE WITH CHANGE: a Test whose Review is done, waiting for the teacher to open it, is not open work. The test now walks eight stages of a Test through the app's own rules. Ledger, lint and 117 Grades tests at 0; first load 0, 0, 0. **Its full gates:** lint, build, budget, build:firebase and `journeys.mjs` 0; four shards 0, 22,165 pass, 2 skipped.
 
-**It edits a check that CI runs, so it does not meet the rule of 23 December** ("a check that turns red is never edited to pass"). `tests/browser/studentGradesRaise.mjs` expects "all caught up" from a sample student who has open lessons, which is finding 63 itself; the patch changes that expected sentence. Run with main's own copy of the check, the patched app is red, exit 1, on that one sentence, laptop and phone; every other part of it passes. The lead decides.
+**Fourth cut, `6882617213ae`** (tree `6fa8cc1ab264`): the app's code is the same; what changed is the check it edits. The lead's ruling of 23 December: a check may not be edited so that a breakage passes, but an expectation that is itself the fault may be changed, on conditions.
+
+- **The edit:** `tests/browser/studentGradesRaise.mjs`, line 229 on main. Old: "all caught up", from a sample student with open lessons. New: for that student the section reads exactly "Nothing to make up right now. You still have open work in Assignments."; and a second sample student, with nothing open, must still read exactly "You're all caught up — nothing to make up right now."
+- **Exit codes:** main's copy on the patched app 1, red at this one place (laptop and phone) and nowhere else; the new copy on the patched app 0; the new copy on main's app 1.
+- **Broken on purpose, three ways, all red:** the old sentence for everyone, the new sentence for everyone, the new sentence cut short.
+- **A unit test too:** `studentGradeCenterActions.test.mjs`, line 247 on main, pins the line that draws the list; it now pins it with `openWork`. With main's copy that one test fails, 18 pass.
 
 The second cut, for the record: **`grades-caught-up`** applies alone with the switch ledger at 0. **Full gates, second cut `8065012a6e39`** (tree `143559eb305e`): lint, build, budget, build:firebase and journeys 0; four shards 0, 22,158 pass, 2 skipped; `studentGradesRaise.mjs` passes. The first cut, `1bd135c5b560`, failed one test: `studentGradeCenterActions.test.mjs` pins the exact line that draws the list, and the patch adds a property to it. The pin now names the property, as strictly as before. On the newer main `2e9ff54b9` it applies (tree `5744e22607a9`), with the ledger and its own tests at 0; no full suite there.
 

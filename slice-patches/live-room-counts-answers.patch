@@ -1,9 +1,9 @@
 diff --git a/docs/plans/switch-ledger/notes/live-room-counts-answers.md b/docs/plans/switch-ledger/notes/live-room-counts-answers.md
 new file mode 100644
-index 000000000..bf293d339
+index 000000000..a217f09b0
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/live-room-counts-answers.md
-@@ -0,0 +1,23 @@
+@@ -0,0 +1,29 @@
 +# The live room counts what was answered (a new teacher's second hour, P51)
 +
 +**All hunks box a. HELD: visible numbers and a few words change.** No switch. It goes on top of `live-room-not-in-a-lesson`. **No grade is read or changed.**
@@ -20,7 +20,13 @@ index 000000000..bf293d339
 +
 +**A support record** a teacher makes from a tile stores these two numbers (`LiveClassMonitor.jsx:1055`), so new records use the new count.
 +
-+**An existing test changes.** `livePresence.test.mjs` pinned the old count for "ccxa..": answered 3, 67%. It now says 4 and 50%, and pins the finished count, 3 and 67%, beside it.
++**THIS PATCH CHANGES AN EXPECTATION IN AN EXISTING TEST** (allowed by the lead on 23 December, on conditions, because the old one pins the behaviour this patch is asked to change). `livePresence.test.mjs`, "question states compress a whole assignment into a few bytes", line 20 on main, for the answers `ccxa..`: two right, one out of tries, one wrong with tries left, two untouched.
++
++- `answered`, old 3, new 4: the question answered wrong with tries left has been answered, and is now counted.
++- `accuracy`, old 67, new 50: two right of the four answered, not of the three finished.
++- `finished` 3 and `finishedAccuracy` 67 are added: the old two numbers, still held, under names that say what they are.
++
++With the test as it was before this patch, the patched app fails that one test and no other in the file.
 +
 +**New words:** the suggestion for low accuracy says "Accuracy well below the class, or nothing right yet, on this assignment." "0% correct" is the existing form.
 +

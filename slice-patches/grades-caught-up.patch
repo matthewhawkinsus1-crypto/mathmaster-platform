@@ -1,9 +1,9 @@
 diff --git a/docs/plans/switch-ledger/notes/grades-caught-up.md b/docs/plans/switch-ledger/notes/grades-caught-up.md
 new file mode 100644
-index 000000000..91b576b84
+index 000000000..36fe9260d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/grades-caught-up.md
-@@ -0,0 +1,19 @@
+@@ -0,0 +1,25 @@
 +# Grades says "all caught up" only when no work is open (review of a new teacher's second hour)
 +
 +**All hunks box a. HELD: the sentence needs the owner's yes.** No switch.
@@ -16,9 +16,15 @@ index 000000000..91b576b84
 +
 +**The list is not changed**: its rows and their order are the same, so the count on Home is too.
 +
-+**A browser check changed: a wrong expectation put right, not a check loosened.** `tests/browser/studentGradesRaise.mjs` hands the screen an empty list for a sample student whose lessons are open and unfinished, and expected "all caught up": the very fault. It now expects "nothing to make up right now" and fails if "all caught up" is there too, so it asks for more than before. "All caught up" for a student with no open work is held by `gradesCaughtUp.test.mjs`.
++**THIS PATCH CHANGES A BROWSER CHECK THAT CI RUNS** (allowed by the lead on 23 December, on four conditions, because the old expectation pins the fault).
 +
-+**A second test names the new property.** `studentGradeCenterActions.test.mjs` pins the exact line that draws the list. The line now carries `openWork`, and the test pins it with that, as strictly as before.
++- **Where:** `tests/browser/studentGradesRaise.mjs`, line 229 on main `2e9ff54b9927`.
++- **Old expectation:** `/all caught up/i`, of a sample student whose lessons are open and unfinished.
++- **New expectation:** for that student the whole section reads exactly "Ways to raise your grade" and "Nothing to make up right now. You still have open work in Assignments." It fails if "all caught up" is shown there.
++- **Added:** a second student, with nothing open (`gradesNothingOpen` in `studentGradesRaiseMain.jsx`), must still read exactly "You're all caught up — nothing to make up right now."
++- **With main's own copy of the check the patched app is red at this one place and nowhere else**: exit 1, laptop and phone. With the new copy, exit 0. Main alone with main's copy, exit 0; main alone with the new copy, exit 1.
++
++**It changes a unit test's expectation too, under the same ruling.** `studentGradeCenterActions.test.mjs`, line 247 on main, pins the exact line that draws the list. Old: `ways` and `onWayAction`. New: those two and `openWork`, with the whole expression that works it out, so it holds more than before. With main's own copy the patched app fails that one test and no other in the file.
 +
 +**First load, by content**, on `2e9ff54b9927`: 0 bytes on all three.
 +
@@ -85,18 +91,58 @@ index 994c99256..50da3cdae 100644
          {currentGroup && (
            <PeriodGroup group={currentGroup} extensionWordsByAssignmentId={extensionWordsByAssignmentId} exitTicketSpelledOutOn={exitTicketSpelledOutOn} hidden={hidden} onOpenResult={onOpenResult} onPractice={onPractice} onStart={onStart} todayByAssignment={todayByAssignment} headingLevel={2} revealMissing={missingRequest} latePassRow={latePassRow} />
 diff --git a/tests/browser/studentGradesRaise.mjs b/tests/browser/studentGradesRaise.mjs
-index 08703fb21..36d2cdcc0 100644
+index 08703fb21..f8fadb4d3 100644
 --- a/tests/browser/studentGradesRaise.mjs
 +++ b/tests/browser/studentGradesRaise.mjs
-@@ -226,7 +226,7 @@ for (const viewport of VIEWPORTS) {
-   await page.evaluate(() => window.__mmGradesScene('gradesNothingToRaise'));
-   await page.waitForTimeout(200);
-   const empty = await page.evaluate(() => document.getElementById('ways-to-raise-heading')?.closest('section')?.innerText || '');
+@@ -222,12 +222,19 @@ for (const viewport of VIEWPORTS) {
+     await screenshotKeepingTouch(page, { path: path.join(SHOTS, `grades-${viewport.name}-full.png`), fullPage: true });
+   }
+ 
+-  /* SCENE: nothing to raise — a kind line, not an empty box. */
+-  await page.evaluate(() => window.__mmGradesScene('gradesNothingToRaise'));
+-  await page.waitForTimeout(200);
+-  const empty = await page.evaluate(() => document.getElementById('ways-to-raise-heading')?.closest('section')?.innerText || '');
 -  if (!/all caught up/i.test(empty)) fail('gradesNothingToRaise', `empty list reads "${empty}"`);
-+  if (!/nothing to make up right now/i.test(empty) || /all caught up/i.test(empty)) fail('gradesNothingToRaise', `empty list reads "${empty}"`);
-   await layout('gradesNothingToRaise');
+-  await layout('gradesNothingToRaise');
++  /* SCENES: nothing to raise — a kind line, not an empty box. The whole
++     section is held word for word: "all caught up" is for the student with no
++     open work, never for the one whose lessons are still open. */
++  for (const [scene, line] of [
++    ['gradesNothingToRaise', 'Nothing to make up right now. You still have open work in Assignments.'],
++    ['gradesNothingOpen', "You're all caught up — nothing to make up right now."],
++  ]) {
++    await page.evaluate((name) => window.__mmGradesScene(name), scene);
++    await page.waitForTimeout(200);
++    const empty = await page.evaluate(() => (document.getElementById('ways-to-raise-heading')?.closest('section')?.innerText || '').replace(/\s+/g, ' ').trim());
++    if (empty !== `Ways to raise your grade ${line}`) fail(scene, `empty list reads "${empty}"`);
++    await layout(scene);
++  }
  
    /* SCENE: not wired — no section at all. */
+   await page.evaluate(() => window.__mmGradesScene('gradesNotWired'));
+diff --git a/tests/browser/studentGradesRaiseMain.jsx b/tests/browser/studentGradesRaiseMain.jsx
+index 61e9296a8..17497d89d 100644
+--- a/tests/browser/studentGradesRaiseMain.jsx
++++ b/tests/browser/studentGradesRaiseMain.jsx
+@@ -27,6 +27,10 @@ const waysToRaise = buildWaysToRaise({
+   practicePassEligibleAssignmentIds: practicePassEligibleAssignments,
+   nowValue: NOW,
+ });
++// The same student, once every lesson that could be started is gone from the list.
++const startable = new Set(gradeCenter.entries.filter((entry) => entry.actions?.start).map((entry) => entry.assignmentId));
++const options = gradeCenterOptions();
++const nothingOpen = buildStudentGradeCenter({ ...options, assignments: options.assignments.filter(({ id }) => !startable.has(id)) });
+ 
+ window.__mmGrades = {
+   summaryScore: gradeCenter.currentSummary.score,
+@@ -59,6 +63,7 @@ const screen = (props) => (
+ const SCENES = {
+   grades: () => screen({ waysToRaise, whatChangedPanel: whatChanged }),
+   gradesNothingToRaise: () => screen({ waysToRaise: [] }),
++  gradesNothingOpen: () => screen({ gradeCenter: nothingOpen, waysToRaise: [] }),
+   gradesNotWired: () => screen({}),
+ };
+ 
 diff --git a/tests/platform/gradesCaughtUp.test.mjs b/tests/platform/gradesCaughtUp.test.mjs
 new file mode 100644
 index 000000000..eaf2ea4c9
