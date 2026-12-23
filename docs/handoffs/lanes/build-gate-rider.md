@@ -4,7 +4,7 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 ## State (23 December 2026)
 
-**Main at 13:30 UTC is `0d0883f23`.** Patches 1 to 9D and the join apply there unchanged; EXIT-TICKET-TIMING-ENDS is cut again for it by its own lane (`bd7687ec…`, 13:50 UTC), and 5 and the join apply on that. The full checks are running on the main before it, `474dd9eef`. Not READY yet.
+**Main at 13:30 UTC is `0d0883f23`.** Patches 1 to 9D and the join apply there unchanged; EXIT-TICKET-TIMING-ENDS is cut again for it by its own lane (`bd7687ec…`, 13:50 UTC), and 5 and the join apply on that. On the main before it, `474dd9eef`, the full platform suite (22,321 tests, 22,319 pass, 0 fail, 2 skipped), `tests/tools`, the plain checks, the rules suite and six emulator suites all pass. CI's 83 browser jobs started on `0d0883f23` at 14:31 UTC. Not READY until they end.
 
 **The nine faults of the walk that are this lane's to fix are fixed in 9A, 9B and 9C, held, switch off.** 9A corrects patch 6, which had been audited: patch 6 must not go in without it. 9D corrects the note and test of patch 8, as ruled. Row 1, the worked solution, waits for the integrator. The lanes lead's record stands: with patches 1 to 8 alone Gate Rider is not fit to switch on for a visit. Whether it is with 9A to 9C is the leads' and the owner's to say.
 
