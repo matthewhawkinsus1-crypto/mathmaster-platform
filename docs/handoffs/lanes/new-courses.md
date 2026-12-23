@@ -12,15 +12,16 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 | Patch | What | State on 2026-12-22 |
 |---|---|---|
 | `GEOMETRY-A-SHAPES-ON-THE-PLANE`, second cut | place an image, name the moves, write the rule; assigned from an example set of ten | delivered; **TAKE** from audit eight (screen) and audit ten (grader, with GEOMETRY-A-TESTS) |
-| `GEOMETRY-A2-ISSUED-AND-STANDARDS` | the server keeps the answer; the 106 standards; items made in three tiers for a Live Challenge round | delivered; audit ten: TAKE; audit eight: TAKE once its own full run is clean |
+| `GEOMETRY-A2-ISSUED-AND-STANDARDS` | the server keeps the answer; the 106 standards; items made in three tiers for a Live Challenge round | delivered; audit ten: TAKE; audit eight: TAKE |
 | `GEOMETRY-B-PROOF-BUILDER` | write a proof, put its lines in order, say which lines a step uses | delivered; audit ten: TAKE; audit eight: TAKE WITH CHANGES, made in GEOMETRY-B3-AUDIT-FIXES |
 | `GEOMETRY-C-DRAWINGS` | a diagram for any answer-box question and for a proof | delivered; audit eight: TAKE WITH CHANGES, made in GEOMETRY-B3-AUDIT-FIXES and GEOMETRY-A7-PRINT |
-| `PRECALCULUS-E-EXACT-ANSWERS` | a typed box marked by exact maths: trig, logs, exact values, all solutions, sums | delivered, on main `32a5b9bb4` with three other lanes' patches; with audit ten (grading) and audit eight (screen) |
+| `PRECALCULUS-E-EXACT-ANSWERS` | a typed box marked by exact maths: trig, logs, exact values, all solutions, sums | delivered, on main `32a5b9bb4` with three other lanes' patches; audits eight and ten: TAKE WITH CHANGES, made in PRECALCULUS-E2-AUDIT-FIXES |
 | `GEOMETRY-B2-PROOF-LINES` | Q200: the teacher may let students leave out the lines each step uses; the Proof Builder's blank-answer rule | checked; full suite queued |
-| `GEOMETRY-A6-SHAPES-SWITCH` | Shapes on the Plane has a switch of its own, for grade 8 before the new courses; a typed rule is guarded like any typed box | checked; full suite queued |
+| `GEOMETRY-A6-SHAPES-SWITCH` | Shapes on the Plane has a switch of its own, for grade 8 before the new courses; a typed rule is guarded like any typed box | its first full run failed one test (the switch had no row in the switch document); fixed, full suite queued again |
 | `GEOMETRY-C2-DRAWING-LOOKS` | tests only, on GEOMETRY-C: every diagram measured in the light, dark, high-contrast and contrast themes and on the three printed copies | passes, nothing to fix in the drawings; full suite queued |
 | `GEOMETRY-A7-PRINT` | on GEOMETRY-A6: the printed worksheet shows a proof's lines and a figure's grid and moves, and a key shows the answer; before, both printed the prompt alone | checked; full suite queued |
 | `GEOMETRY-B3-AUDIT-FIXES` | on GEOMETRY-A7: everything audits eight and ten owed on GEOMETRY-B and GEOMETRY-C | checked; full suite queued |
+| `PRECALCULUS-E2-AUDIT-FIXES` | on GEOMETRY-B3: the letters of the question on a phone's keypad on every screen; √(x²) is not x; words after a list of solutions are never dropped unread | checked; full suite queued |
 
 - **Before `NEW_COURSES` is turned on:** a student's first load would be 695.4 KB, 2.4 KB over its limit, mostly the text of the 106 standards. That text has to load later than the first page. The public page's "272 Texas math expectations, Grade 6 to Algebra II" also needs new words that day; a test fails until it has them.
 - **GRADER-FUNCTION-NAME-FORMS** (a right answer marked wrong: `\sin x`, `\frac{\ln3}{\ln2}`): audit ten: TAKE; its full run is clean.

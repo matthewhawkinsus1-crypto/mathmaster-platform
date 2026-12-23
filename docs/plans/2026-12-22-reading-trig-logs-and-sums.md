@@ -36,6 +36,7 @@ An answer that is equal but in the wrong form is not right. The student sees "eq
 Each kind of answer is turned into something whose equality can be decided with whole numbers.
 
 - **Roots and fractions.** A number is a sum of fractions times square roots: ½√2 + ⅓√6. Two are equal when every part matches.
+- **Roots of letters.** √(x²) is |x|, not x, because x may be negative. A question that says its letters are positive takes x.
 - **π** is treated as a letter. That is safe: π is not the solution of any equation with fraction coefficients, so π never cancels by accident.
 - **Special angles.** Sine and cosine of every multiple of 15° come from a table of exact roots. Any other angle, such as sin 20°, stays as written.
 - **Trig.** Everything becomes sin and cos of one angle, or of x and y for sums of angles. tan, cot, sec and csc are fractions of those. Fractions are cleared by cross-multiplying. Then every cos² is replaced by 1 − sin². Two answers are equal exactly when what is left is zero. This settles every identity in the course; it does not test values.
@@ -57,6 +58,7 @@ Each kind of answer is turned into something whose equality can be decided with 
 
 ## What it will not do
 
+- Words that change a list of solutions, such as "for n = 1". The student is asked to write only the solutions. "Where n is any integer" is fine.
 - Inverse trig identities, such as sin(arccos x) = √(1 − x²). They would stay as written.
 - Equations. "sin²x + cos²x = 1" as an answer is compared side by side.
 - Products of trig functions of unrelated angles beyond x and y.
