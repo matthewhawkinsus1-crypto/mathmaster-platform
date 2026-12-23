@@ -8,7 +8,48 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 ## Verdicts
 
-### 23 December 2026, 14:20 UTC: the font. Read this one
+### 23 December 2026, 16:11 UTC: `DEMO-PRACTICE-TESTS`, and THE NINETEEN. Read this one
+
+**`DEMO-PRACTICE-TESTS` (`9d0e492417f0ce1f45f40dbbcc5066c00020fdada50873473873d29cc13525e9`): TAKE, only together with `DEMO-ONE-PLACE`** (`963eedc7f70dfbd387f5258fee27c43d37355362ba79ab09443c32df6abb983f`), the nineteenth. I wrote `DEMO-ONE-PLACE`, so audit two reads that one. `DEMO-ONE-SKIP` and the sixteen stay TAKE.
+
+| Preview | Tree, rebuilt here |
+| --- | --- |
+| `ed15adbac2ef` (holds `main` `0d0883f236ff`) | Sixteen `7fca5343541c`, seventeen `de142f11a502`, eighteen `4033372bb9ef`, **nineteen `4ec66e77fb745b0303448b072a967f2342a03d1c`**: the lane's, each |
+| `68fc34b566df`, the newest | Nineteen: `c7d827a7d656e5d4ab47fc87b4a5936aeb716066`, the lane's |
+
+**`main` `dc8f618d28a3`:** not rebuilt. The nineteen share no file with it, but it does not go onto the preview as it is, with or without them: `LiveChallengeStudent.jsx.json` in the ledger clashes. The integrator settles that first.
+
+**The fault that `DEMO-ONE-PLACE` cures.** Two students were in two places. Devon Mercer started a test at 10:40:00 and answered a Period 3 lesson question at 10:40:18; Gray Ellis started one at 10:38. The Live room showed both at work on the lesson. The tests are now Devon Ellis's and Casey Brooks's, who have not started it.
+
+| The lane's three asks | Result |
+| --- | --- |
+| Break the edit to `demoEveryScreen.mjs` | Exit 0 with the tests; on a build without them exit 1, on the two Tests screens and nothing else |
+| The proctor's buttons, and a test as Devon, on screen, in CI's font | Unlock, Pause and Release work. A five-question TSIA2 test was set for Devon Hale, taken, submitted, and read back by the teacher: 5/5, Released. No page error |
+| No session or mark written by hand | True on reading: every write is a call to `functions/testCycleFunctions.js`. It runs over the demo's in-memory stand-in. **Not run on the emulator** |
+
+- **Questions and answers:** the patch adds none. The four practice banks it reads are on `main`, byte for byte.
+- **Nothing** under `src/`, `functions/`, the rules or workflows changes. `ledger:switches`, the whole stack against `main`: exit 0.
+- **Seven faults of my own:** six red. The seventh is the first of the follow-ups above.
+
+| Ran | On | Result |
+| --- | --- | --- |
+| Whole platform suite, four parts | The eighteen, `4033372bb9ef` | 22,616 tests: 22,614 pass, 0 fail, 2 skipped |
+| The same, run by the lane | The nineteen, `4ec66e77fb74` | 22,617: 22,615 pass, 0 fail, 2 skipped, as its page says |
+| `tests/tools`; plain checks and lint | The eighteen | 2,031 of 2,031; all exit 0 but `audit:theme-colors`, the same output on the preview alone |
+| The demo's test files and their neighbours | The nineteen | 77 of 77 |
+
+**`forced-colours`, side by side, in CI's font, on `ed15adbac2ef`:**
+
+| Job | Preview alone | With the nineteen |
+| --- | --- | --- |
+| desktop, phone, lab desktop | `math-fixed-colour`, light: red. The rest passes | The same |
+| lab phone | The same | The same red; its second half still running |
+
+So the red is the known local row, not the set's.
+
+**CI's layout jobs, on the seventeen at `2c206ff76`:** both work view jobs and `browser-readability` pass. **Not run yet:** accessibility, student runtime, and the layout part of `student-teacher-journeys`. They go on `68fc34b566df` with the nineteen. No verdict here rests on them.
+
+### 23 December 2026, 14:20 UTC: the font
 
 **All seventeen stay TAKE. The fuller screens fit in CI's font.** Until 14:14 UTC my browsers drew in Inter, not CI's wider DejaVu Sans. By the lead's ruling:
 
