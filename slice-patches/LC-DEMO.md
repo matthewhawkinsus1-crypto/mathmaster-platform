@@ -29,7 +29,7 @@ Found by playing the games as a teacher from another district would, with 3 stud
 | 3 | `LC-DEMO-03-NEW-LEADER.patch` | `2018f6838fc87a0f893e1903a1722113efe0ccad` | `9178aa6c63f0dd347eea327bef80dd3e9fb5a19d` | `5ae6a026be2a8e09fb7c98caa0b095dbcb8507065d8faee89001467b2fcaccf2` |
 | 4 | `LC-DEMO-04-PROJECTOR-DIALOG.patch` | `657fb98b48becbe83cc4a3fe5f4db17fda602bde` | `8144904c554a2a3e608b65a1b9fc08d39fa17875` | `3e85090f5252b97e7ddfcb9375a1638c41d1719b4820033a39d77556b68dde4b` |
 | 5 | `LC-DEMO-05-STUDENT-SCENE-TOP.patch` | `edb5d481e4c365900b0a3f59855f0d59c1e0b5c2` | `364b3f13856633c44e40ddfae6e9befd828572ea` | `4f570254b5ab338ba3e2d7e7a0e34b36e75d27a08db2d73b0dfe58da8c429128` |
-| 6 | `LC-DEMO-06-COUNTDOWN-CARD.patch` | `b1655a9f69cd19892baa5bb0b04c7920470ae9bd` | `a4b05c0a660727d05d1d2914ad452951488b7b51` | `5c44ba133368ea1e13a773fba63db30be8d8d2b213a67dce58bd2fdd1de328b4` |
+| 6 | `LC-DEMO-06-COUNTDOWN-CARD.patch` | `d9eb4154f03964596fedf40317455bb566f2263f` | `f55fc671bdae2d96fcce22e3b0f8328051279ed8` | `e9ed8dd079bb18d6cb34b5527817ae65155c31709dfc94b5fea1c95e466854ba` |
 | 7 | `LC-DEMO-07-REPORT-STANDARD.patch` | `4b9b38990dd311afd645d51b3c2da1853cebd5c8` | `4cc2d55759eac617f06c9ed24736adf0e63b1beb` | `d1b0a058143ab31554f645f8d4b73c7e47039ce1ce6d996eb913bd881949ad87` |
 | 8 | `LC-DEMO-08-SMALL-CLASS-WORDS.patch` | `d873c73d0164c58ba661808634741c8d1169da20` | `5ddec905a8d954cde1bd49056c2aa0b8121baad7` | `33525fd3dcdd28428283a74d4d29a03c6776458e9adaf6641973d7de82553888` |
 | 9 | `LC-DEMO-09-LINE-TASK-WORDS.patch` | `824496657da6b29604ad689848011f77cf0cb7ed` | `4573b565ee5e26f329292b8d356c9de22f6fbcdb` | `35e71fd895ba6465884a06cbfe0255a5935c7ffb00728d0a35bc9c1e7e15bd2e` |
@@ -44,7 +44,7 @@ Found by playing the games as a teacher from another district would, with 3 stud
 
 - **10, whole letters, and 11, the tied medal:** the top twenty lane's `projector-whole-letters` and `tied-medal` mend the same faults, and the owner has said yes to those. 10 changes the same three places and 11 the same medal; neither fixes anything more. The two files stay here for the record. **Do not land them.**
 - **The polish fixes lane's `PROJECTOR-EQUATION` is replaced by patch 2.** Patch 2 now has its fit to the width, its browser check and its CI step, with thanks: without them patch 2 cut off long equations.
-- **6, the countdown card, or that lane's `COUNTDOWN-IN-ITS-BOX`:** audit eleven names one.
+- **6 and that lane's `COUNTDOWN-IN-ITS-BOX`:** both work. Audit eleven recommends 6's change with that lane's browser check and CI step added, and 6 is now cut that way, with thanks. The integrator has the last word; the other one is then dropped.
 
 ## Checks
 
