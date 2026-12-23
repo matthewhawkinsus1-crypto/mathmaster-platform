@@ -1,6 +1,6 @@
-From eb357492bc7a2a048c469aca5438c81e98bb8f10 Mon Sep 17 00:00:00 2001
+From f6d43bdba26ef833cbb44e00d48354c9a7b5c6e3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 02:49:34 +0000
+Date: Wed, 23 Dec 2026 03:46:38 +0000
 Subject: [PATCH 1/2] HELD: a content upgrade that takes out the last exit
  ticket turns its timing off
 
@@ -35,10 +35,10 @@ index 000000000..f3afbe204
 +
 +Held by `tests/platform/exitTicketTimingAfterContentUpgrade.test.mjs`.
 diff --git a/functions/authoringFunctions.js b/functions/authoringFunctions.js
-index e1c3c7d33..2a2d0e090 100644
+index d0044ea9d..9cbde9972 100644
 --- a/functions/authoringFunctions.js
 +++ b/functions/authoringFunctions.js
-@@ -899,6 +899,8 @@ exports.commitAssignmentContentUpgrade = onCall(withCallerDistrict("commitAssign
+@@ -870,6 +870,8 @@ exports.commitAssignmentContentUpgrade = onCall(withCallerDistrict("commitAssign
          plan,
          fundamentalChoices,
        });
@@ -47,7 +47,7 @@ index e1c3c7d33..2a2d0e090 100644
        const correctedAt = new Date().toISOString();
        // Recovery the upgrade adds without changing a question: certified
        // against the questions as this upgrade leaves them, stored beside them.
-@@ -951,6 +953,7 @@ exports.commitAssignmentContentUpgrade = onCall(withCallerDistrict("commitAssign
+@@ -922,6 +924,7 @@ exports.commitAssignmentContentUpgrade = onCall(withCallerDistrict("commitAssign
            upgradedBy: request.auth.uid,
          },
          ...(recoveryUpdate ? { recoveryContent: recoveryUpdate.content } : {}),
@@ -55,7 +55,7 @@ index e1c3c7d33..2a2d0e090 100644
          updatedAt: FieldValue.serverTimestamp(),
        });
  
-@@ -1019,6 +1022,7 @@ exports.commitAssignmentContentUpgrade = onCall(withCallerDistrict("commitAssign
+@@ -990,6 +993,7 @@ exports.commitAssignmentContentUpgrade = onCall(withCallerDistrict("commitAssign
          migratedStudentCount: migratedStudents,
          gradeReconciliationRequested,
          recoveryBindingsAdded: recoveryUpdate ? [...recoveryUpdate.added, ...recoveryUpdate.replaced] : [],
@@ -309,9 +309,9 @@ index 000000000..57acc2bf8
 2.43.0
 
 
-From 8bcf56d3dfde4d19ccd9735bcd00af97022ef85a Mon Sep 17 00:00:00 2001
+From afa689b607781e664c891f05ed31975de8a44229 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 02:49:35 +0000
+Date: Wed, 23 Dec 2026 03:46:39 +0000
 Subject: [PATCH 2/2] Switch ledger: HELD: a content upgrade that takes out the
  last exit ticket turns its timing off
 
@@ -325,20 +325,22 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
 
 diff --git a/docs/plans/switch-ledger/functions/authoringFunctions.js.json b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
-index ab11e0443..e933808af 100644
+index 1b04abe74..d071eb358 100644
 --- a/docs/plans/switch-ledger/functions/authoringFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
-@@ -1,9 +1,12 @@
+@@ -1,11 +1,14 @@
  [
  {"key":"2ac151c56e6604d1","at":"+428","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
  {"key":"2ac151c56e6604d1#2","at":"+1645","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
-+{"key":"36490e6528598b7b","at":"+895,2","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"},
++{"key":"36490e6528598b7b","at":"+866,2","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"},
  {"key":"5c5e06de3af3e3e4","at":"+1391","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
  {"key":"5e4e4cd0fafb08c4","at":"+439,4","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
  {"key":"7bd21c13c366c2f8","at":"+1463,11","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"8d0fef12dac029b8","at":"+264,0","box":"c","what":"three metering helpers moved word for word to lib/assignmentAiMeter.js (assignmentAiMetering.test.mjs unchanged): -let aiPolicyModule = null;"},
+ {"key":"a78237b745d05a80","at":"+10,2","box":"c","what":"three metering helpers moved word for word to lib/assignmentAiMeter.js (assignmentAiMetering.test.mjs unchanged): -const { assertAiAllowed, reserveAiSpend, settleAiSpend } = require(\"./lib/aiSpend\");"},
  {"key":"b973141c947c8f16","at":"+1670,4","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
-+{"key":"d2314ed69b61edb9","at":"+949","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"},
-+{"key":"ec546263612727c2","at":"+1018","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"},
++{"key":"d2314ed69b61edb9","at":"+920","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"},
++{"key":"ec546263612727c2","at":"+989","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"},
  {"key":"ed7cd48517eb8867","at":"+24,17","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/functions/lib/assignmentContentVersion.js.json b/docs/plans/switch-ledger/functions/lib/assignmentContentVersion.js.json

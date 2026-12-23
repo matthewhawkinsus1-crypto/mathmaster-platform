@@ -1,23 +1,23 @@
-From c3978e7970edd13c98543ed9975f8429a33a6f19 Mon Sep 17 00:00:00 2001
+From 4ae0fe8a3459444fd9d0885c3cd854e813a33ad7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:41:32 +0000
+Date: Wed, 23 Dec 2026 03:49:34 +0000
 Subject: [PATCH 1/2] A pasted AI replacement keeps the question in its section
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 ---
  .../pasted-question-keeps-its-section.md      |  17 +++
- src/AssignmentQuestionEditorBase.jsx          |  21 ++-
+ src/AssignmentQuestionEditorBase.jsx          |  22 +++-
  .../questionReplacementPlacement.js           |  40 ++++++
  .../questionReplacementPlacement.test.mjs     | 124 ++++++++++++++++++
  tests/platform/reducedMotionSites.test.mjs    |   5 +-
- 5 files changed, 202 insertions(+), 5 deletions(-)
+ 5 files changed, 202 insertions(+), 6 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/pasted-question-keeps-its-section.md
  create mode 100644 src/platform/assignments/questionReplacementPlacement.js
  create mode 100644 tests/platform/questionReplacementPlacement.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/pasted-question-keeps-its-section.md b/docs/plans/switch-ledger/notes/pasted-question-keeps-its-section.md
 new file mode 100644
-index 000000000..f92ccfac4
+index 000000000..9a3d35a91
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/pasted-question-keeps-its-section.md
 @@ -0,0 +1,17 @@
@@ -25,13 +25,13 @@ index 000000000..f92ccfac4
 +
 +Box **a**, a visible change with no switch, and new words. **Waits for the owner's yes.**
 +
-+**What was wrong:** in the question editor, a teacher pastes an AI's replacement for one question. When the reply left out the question's role, the editor said "Question replacement accepted", and Save put the question in a new Practice section and left the Quiz empty. A student is then offered a hint, may get up to three tries, and sees the right answer and the worked solution at once. In a quiz they see nothing until the teacher shares the results.
++**What was wrong, first in a lesson already given to a class:** students' work is kept by the question's place in the lesson. When a teacher copied a question and, in the same sitting, repaired the copy by pasting an AI's reply that left out the question's role, Save put the copy in front of questions the class already had. Their saved work would then sit beside the wrong question. A question students already have was safe by itself: a live repair may not change its role.
++
++**And in a lesson not yet given:** the same paste was accepted, and Save put the question in a new Practice section and left the Quiz empty. A student is then offered a hint, may get up to three tries, and sees the right answer and the worked solution at once. In a quiz they see nothing until the teacher shares the results.
 +
 +**What changes:** the replacement always takes its place from the question it replaces. A reply that names another role, or another section of the lesson, is refused: "This replacement would take the question out of its section, Quiz. Nothing was changed. Ask the AI to keep the question in the same section, then paste its answer again."
 +
-+A replacement that is not taken, for this or any other reason, now says why under the Paste button, and is brought into view. It was at the foot of the list of questions, out of sight on a school laptop.
-+
-+**In a lesson already given to a class:** a question students already have was safe, because a live repair may not change its role. A question copied in the same sitting and then repaired was not: it could land in front of the others, and students' saved work, which is kept by position, would then sit beside the wrong question. It stays last now. A safe live repair whose only fault was a left-out role is now taken.
++A replacement that is not taken, for this or any other reason, now says why under the Paste button, and is brought into view. It was at the foot of the list of questions, out of sight on a school laptop. In a class copy, a copied question stays last. A safe live repair whose only fault was a left-out role is now taken.
 +
 +**What does not change:** what the lesson review does with a paste (it kept the section already), which tools a quiz may use, grading, and the Repair Center's import of a reply.
 +
@@ -39,7 +39,7 @@ index 000000000..f92ccfac4
 +
 +Held by `tests/platform/questionReplacementPlacement.test.mjs`.
 diff --git a/src/AssignmentQuestionEditorBase.jsx b/src/AssignmentQuestionEditorBase.jsx
-index 13d3ac2e5..18528bad5 100644
+index 13d3ac2e5..932fbbdda 100644
 --- a/src/AssignmentQuestionEditorBase.jsx
 +++ b/src/AssignmentQuestionEditorBase.jsx
 @@ -29,6 +29,7 @@ import {
@@ -72,18 +72,19 @@ index 13d3ac2e5..18528bad5 100644
    };
  
    const copyRepairRequest = async () => {
-@@ -378,8 +387,9 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+@@ -377,9 +386,9 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+   const acceptRepairReplacement = async (replacement) => {
      const existing = questions[repairIndex];
      // A repair changes content, never the grade value (questionValue.mjs), and
-     // never which question this one replaces: the link is the existing one.
-+    // Nor its section: a reply that names another is refused here.
+-    // never which question this one replaces: the link is the existing one.
++    // never its section or the question it replaces: both stay the existing one's.
      const nextQuestion = {
 -      ...keepSupersessionLink(existing, carryQuestionValue(existing, replacement)),
 +      ...keepSupersessionLink(existing, carryQuestionValue(existing, keepQuestionPlacement(existing, replacement, questions))),
        questionId: existing.questionId || replacement.questionId || newQuestionId(),
        teacherExcluded: existing.teacherExcluded === true,
      };
-@@ -431,6 +441,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+@@ -431,6 +440,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
      if (repairIndex == null) return;
      setRepairBusy(true);
      setError('');
@@ -91,7 +92,7 @@ index 13d3ac2e5..18528bad5 100644
      try {
        const request = buildQuestionRepairRequest({
          assignment,
-@@ -443,9 +454,9 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+@@ -443,9 +453,9 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
      } catch (repairError) {
        if (assignmentAiFallbackRecommended(repairError)) {
          const diagnostics = assignmentAiDiagnostics(repairError);
@@ -103,7 +104,7 @@ index 13d3ac2e5..18528bad5 100644
        }
      } finally {
        setRepairBusy(false);
-@@ -456,6 +467,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+@@ -456,6 +466,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
      if (repairIndex == null) return;
      setRepairBusy(true);
      setError('');
@@ -111,7 +112,7 @@ index 13d3ac2e5..18528bad5 100644
      try {
        if (!navigator.clipboard?.readText) {
          throw new Error('This browser cannot read the clipboard automatically. Allow clipboard access, then try again.');
-@@ -463,7 +475,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+@@ -463,7 +474,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
        const text = await navigator.clipboard.readText();
        await acceptRepairReplacement(parseQuestionRepairResponse(text));
      } catch (repairError) {
@@ -120,7 +121,7 @@ index 13d3ac2e5..18528bad5 100644
      } finally {
        setRepairBusy(false);
      }
-@@ -886,6 +898,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+@@ -886,6 +897,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
                              Cancel
                            </button>
                          </div>
@@ -325,9 +326,9 @@ index 398d4ab03..6f8ea37f9 100644
 2.43.0
 
 
-From bb7282b2f25971d4188416edf9d14a60bd7610bc Mon Sep 17 00:00:00 2001
+From 77048aeb39fa9023636284e505aa2ba708f35b10 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:41:33 +0000
+Date: Wed, 23 Dec 2026 03:49:36 +0000
 Subject: [PATCH 2/2] Switch ledger: A pasted AI replacement keeps the question
  in its section
 
@@ -341,21 +342,21 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 
 diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
 new file mode 100644
-index 000000000..786acdf73
+index 000000000..4de8996a3
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
 @@ -0,0 +1,13 @@
 +[
 +{"key":"0c90e6d8351d5277","at":"+106,7","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
-+{"key":"2dfa630f5caa4eae","at":"+459","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
-+{"key":"6a7aec177028eefc","at":"+901","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
-+{"key":"87bf3e435cfb1bbc","at":"+457","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
-+{"key":"947d50d36efa3bbc","at":"+390","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
-+{"key":"c338c8254500a58c","at":"+478","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
-+{"key":"c70e53d27931cf6a","at":"+392","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
++{"key":"2dfa630f5caa4eae","at":"+458","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
++{"key":"6a7aec177028eefc","at":"+900","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
++{"key":"87bf3e435cfb1bbc","at":"+456","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
++{"key":"c338c8254500a58c","at":"+477","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
++{"key":"c70e53d27931cf6a","at":"+391","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
++{"key":"c791220cdfd7f4be","at":"+389","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
 +{"key":"fd0648f71145abac","at":"+358","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
-+{"key":"fd0648f71145abac#2","at":"+444","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
-+{"key":"fd0648f71145abac#3","at":"+470","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
++{"key":"fd0648f71145abac#2","at":"+443","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
++{"key":"fd0648f71145abac#3","at":"+469","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
 +{"key":"feeb27c184a1e997","at":"+32","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/assignments/questionReplacementPlacement.js.json b/docs/plans/switch-ledger/src/platform/assignments/questionReplacementPlacement.js.json

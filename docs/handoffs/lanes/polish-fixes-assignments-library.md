@@ -2,19 +2,23 @@
 
 Newest first.
 
-## 2026-12-23: three patches delivered; what each needs
+## 2026-12-23, 03:45 UTC: the lead's ruling, the re-cuts, and one patch more
+
+In full: "All three received. Yes to the Repair Center check as its own small patch. Yes, re-cut on main 44403d0d1fe9: the three that clash in ledger records, and move these three new ones there too (they are on 06dfdc163), so the audit and my gates read one main; product lines unchanged, say so line for line; new hashes to me. 1 and 2 go to audits now on the hashes you sent, with the difference checked when the re-cuts arrive. In patch 1's note put first what you found about a lesson already given to a class (work kept by place would sit beside the wrong question), since that is the serious half."
 
 | Patch | State | Waits for |
 | --- | --- | --- |
-| PASTED-QUESTION-KEEPS-ITS-SECTION (F6) | Ready for audit | The owner's yes on the words |
-| EXIT-TICKET-BACK-UNTIMED | Ready for audit three | The owner's yes on the words; goes on top of EXIT-TICKET-TIMING-ENDS |
-| HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE | **HELD draft** | The integrator, by file: `functions/authoringFunctions.js`, `functions/lib/assignmentContentVersion.js`. Then the owner's yes, then a deploy of `commitAssignmentContentUpgrade` |
+| PASTED-QUESTION-KEEPS-ITS-SECTION (F6) | Re-cut on `44403d0d1`. **The first cut had one red test, found by the full run**; mended by a shorter comment, the test untouched | Audit, then the owner's yes on the words |
+| REPAIR-IMPORT-KEEPS-SECTION | New, on top of it. The on-screen check is still to come | Audit, then the owner's yes |
+| EXIT-TICKET-BACK-UNTIMED | Re-cut, lines the same; on top of EXIT-TICKET-TIMING-ENDS | Audit three, then the owner's yes on the words |
+| HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE | **HELD draft**, re-cut, lines the same | The integrator, by file: `functions/authoringFunctions.js`, `functions/lib/assignmentContentVersion.js`. Then the owner's yes, then a deploy of `commitAssignmentContentUpgrade` |
+| REVIEW-ASKS-FIRST, REVIEW-TITLE-ONCE | Re-cut, lines the same | As before |
 
-Hashes, what was seen before and after, and what was not done are in `slice-patches/assignments-library/README.md`. A full run with all twelve is going.
+Hashes and details are in `slice-patches/assignments-library/README.md`. A full run with all thirteen on the new main is going.
+
+**Learned:** I picked the "related" tests by searching for file names, and one that reads the file through a helper was missed. From now on `scripts/tests-affected.mjs` picks them, and the full run comes first.
 
 **For the owner, in plain words:** when an AI's answer would move a quiz question into another section, may the editor refuse it and say "This replacement would take the question out of its section, Quiz. Nothing was changed. Ask the AI to keep the question in the same section, then paste its answer again."? **Recommended: yes.** Without it a quiz can become practice, and students see the answers.
-
-**Asked of the lead:** the Repair Center's import takes a role a reply names. May the same check go there, as its own small patch? Recommended: yes.
 
 ## 2026-12-23, 03:24 UTC: the full run on all nine
 
@@ -177,7 +181,7 @@ Raised only; nothing here is fixed. Newest at the top. All seen 2026-12-22 on ma
 | --- | --- | --- | --- | --- | --- |
 | The content update screen (Assignments, ⋮, Upgrade to Content V2), after the save, 1366 by 768, 2026-12-23, main `06dfdc163` | The pop-up "Upgraded to Content V2" covers the lower Done button and the end of the green box, still so six seconds later. The box says "Upgrade complete." twice | yes | teacher | `src/components/teacher/AssignmentContentUpgradeModal.jsx`; `src/app/teacher/TeacherWorkspace.jsx:783` | Solving Linear Equations, a made-up class |
 | The same screen | "Fundamental correction", "Solve {{equation}}." and "m3l1-dol-1" are shown to the teacher as they are | yes | teacher | `src/components/teacher/AssignmentContentUpgradeModal.jsx` | the same |
-| Repair Center import, a reply that names another role | Taken with no word in plain language: the question stays in the Quiz and follows Practice's rules. Shown by running the code, not on a screen | no | teacher, student | `src/platform/preflight/questionRepairImport.js:206` | made-up lesson |
+| Repair Center import, a reply that names another role | Taken with no word in plain language: the question stays in the Quiz and follows Practice's rules. Shown by running the code, not on a screen. Now REPAIR-IMPORT-KEEPS-SECTION | no | teacher, student | `src/platform/preflight/questionRepairImport.js:206` | made-up lesson |
 | The content update screen (Assignments, ⋮, Upgrade to a newer version), "Retire flawed question only" on a lesson's last exit ticket questions | Nothing is said. The exit ticket timing stays on, and another question is timed in its place (Classwork 18 in the lesson tried). Found by audit three; reproduced by running the real functions on main `06dfdc163`, not on a screen | yes | teacher, student | `functions/authoringFunctions.js:942`; the lead has it | Solving Linear Equations, from the repository's files |
 | Question editor, an exit ticket put back while its timing is off | Nothing says students can open it at any time. Raised by audit three; now EXIT-TICKET-BACK-UNTIMED | no | teacher | `src/app/teacher/workspaceAssignmentActions.js` | Solving Linear Equations, in a test |
 | A student in an exit ticket question that the teacher excludes and saves | The question vanishes and the student is on another question, with no word why. Seen on main `06dfdc163`, 2026-12-23 | no | student | the file is not known | demo school, 3×3 Systems |

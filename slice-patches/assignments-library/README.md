@@ -16,6 +16,7 @@
 | `EXIT-TICKET-BACK-UNTIMED` | audit three's point, by the lead | A save that puts an exit ticket back while its timing is off says that students can open it at any time, and where to turn the timing on. | **words: waits for the owner's yes** |
 | `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` | the same fault by another road | **HELD: a draft.** Upgrading an assigned copy with "Retire flawed question only", when that takes out its last exit ticket, turns the timing off and says so. | behaviour, a server function, and **words: waits for the integrator, then the owner's yes** |
 | `PASTED-QUESTION-KEEPS-ITS-SECTION` | F6 of the together tester, by the lead | A question repaired by pasting an AI's reply stays in its section. A reply that names another section is refused, and why a reply was not taken shows under the Paste button. | behaviour, and **words: waits for the owner's yes** |
+| `REPAIR-IMPORT-KEEPS-SECTION` | the lead's yes, 03:45 UTC | The Repair Center's import refuses a reply that names another role or section, in the same words, with the question's number. | behaviour, **waits for the owner's yes** |
 
 | Patch | Base | sha256 | Tree it gives |
 | --- | --- | --- | --- |
@@ -24,13 +25,14 @@
 | `REVIEW-FIRST-BOX-QUIET` | `870b3d781` | `f613ec960deb34dd827f8d6a02f5a8352fd572accc562464c1264e219113186a` | `f107b91c76303c59d4b3ab47567aae5661ebe623` |
 | `REVIEW-FIRST-BOX-WORDS` | `870b3d781` | `c8b54a4b7a7fa7eaada4d686baee4dde948cc67235cca1e14b70d2e5667e1acd` | `b1a7d163099291b1d42315f3f00d7db1b1b42210` |
 | `PACING-PLAIN-WORDS` | `870b3d781` | `dcaa79376df054e74ca9b8733c93d3beca724890878ff6fd016c3edb34d7d26b` | `f273387676d8fd8d7ff74bac81bbfb0cd81bb015` |
-| `REVIEW-ASKS-FIRST` | `870b3d781` | `1aeaba4d5d9b6cf5bf60449a1723ebd8fa80fd3f7cb874af9a0bf09f0c7c53ba` | `a817c4d8f6f521e493fc434db76615bf3698cba0` |
+| `REVIEW-ASKS-FIRST` | `44403d0d1` | `2fc0674915e51cde0fecc75db3e8a48e4328854786ca6603ff024a9964a07f10` | `94886d05394db9d88d8803dbbaec8e386595fe06` |
 | `OLDER-LESSON-WORDS` | `870b3d781` | `e3ec1512ebf347ecc0aa2001bfc87be7a55473f58d64a07ff604673397386ab6` | `db066fb5e64a01e5376a67fffeb92501f7cd2957` |
-| `REVIEW-TITLE-ONCE` | `b73bf72a2` | `3876bcf5b0397f2db37011980bca84d04b8512209a8943ac8ff1f2e5a4bfd913` | `1cbcd71e232b4c7b5d38ced91a3884ef9d531920` |
+| `REVIEW-TITLE-ONCE` | `44403d0d1` | `e367349e20952124c22d615f3d8975bc3607ee851edcd537081f424231e3b30c` | `7826125dcd3dbe6e7f43eda6d2787d75c8ddad8c` |
 | `EXIT-TICKET-TIMING-ENDS` | `06dfdc163` | `864c9a38683a55e7a1c9dbfec26bc58dbff9bbea2760efb919fe8d270f7104d0` | `1c0f5a8766aad850b703586be492623a8f311441` |
-| `EXIT-TICKET-BACK-UNTIMED` | `06dfdc163` with `EXIT-TICKET-TIMING-ENDS` (tree `1c0f5a8766aa`) | `024f605158ade3c1da14351c8a4c9829fcfd11547e6066795ddd5d7e103d6116` | `4fb874a9faaff280abc2e0ce507b9c8880228270` |
-| `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` | `06dfdc163` | `f56ed8e324a800fed5fde563a490a25ac049e0a49fa378841e87294b03872736` | `f01a1cc0132a626f8339d656a2f64a4c31cec593` |
-| `PASTED-QUESTION-KEEPS-ITS-SECTION` | `06dfdc163` | `98383e847c3891ac001759c58726889f80e9663cb6c0655b62adaceb704f70d8` | `d0dc01086cbfb925b3f8c108a0d9281f89e8c3fa` |
+| `EXIT-TICKET-BACK-UNTIMED` | `44403d0d1` with `EXIT-TICKET-TIMING-ENDS` (tree `7d862e310da7`) | `df9d2be50a15153d4d586cb661f00921c594520721484cd0f38aa492ddcc485e` | `f1f2ff40b05de95084b513f5717a4b31f159b3f8` |
+| `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` | `44403d0d1` | `d229c23666ee4e898da55086bf67badd5998bdebbed445c1fc18a1d2b29b9930` | `8b1ffd01e6d59e627ce3f5359e8185c77fdef4ea` |
+| `PASTED-QUESTION-KEEPS-ITS-SECTION` | `44403d0d1` | `36bd9a5f39f81545d839c544697890ebeec3adf18c21320306a7bc6330cf4d4b` | `b42393f8f282f17216bbdc6541301f5e7d261846` |
+| `REPAIR-IMPORT-KEEPS-SECTION` | `44403d0d1` with `PASTED-QUESTION-KEEPS-ITS-SECTION` | `6130de03d31dff173b3bed79d1bd60032e284dd647d4a4141687d54faa022e76` | `39c3a5103f5b0ef10911e5654ef52ea2c845da18` |
 
 `870b3d781` is main (tree `64b45191617c`). `b73bf72a2` is #901's branch, as the lead asked for that file. It changes one line, in a place neither #901 nor #923 touches, and its product change also applies on main alone (its ledger record does not: #901 creates that file).
 
@@ -38,7 +40,9 @@
 
 **On main `06dfdc163` (tree `27839cff8fbb`):** the seven patches cut on `870b3d781` apply cleanly, one at a time. `REVIEW-TITLE-ONCE` still needs #901 first.
 
-**On main `44403d0d1` (tree `217716fa846d`, with #911 and #918):** nine of the twelve apply cleanly. `REVIEW-ASKS-FIRST`, `REVIEW-TITLE-ONCE` and `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` do not by plain `git am`, for their ledger records only: every product change applies. The held one goes on with `git am -3`; the other two need their record joined by hand (keep every entry), and `REVIEW-TITLE-ONCE` waits for #901 anyway.
+**Re-cut on main `44403d0d1` (tree `217716fa846d`), 23 December, by the lead's order:** the five rows above that say so. Old patch against new, line for line: every added and removed line in products, tests and notes is the same in `REVIEW-ASKS-FIRST`, `REVIEW-TITLE-ONCE`, `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` and `EXIT-TICKET-BACK-UNTIMED`; only their ledger records were made again. `PASTED-QUESTION-KEEPS-ITS-SECTION` differs in two places: its note puts the class copy first, as the lead asked, and one comment in `src/AssignmentQuestionEditorBase.jsx` is one line shorter (see its own part). The other seven patches apply cleanly on this main as they were. `REVIEW-TITLE-ONCE` is on main now, not on #901's branch: when #901 lands its ledger record will meet this one.
+
+**What the runs below were on:** the on-screen checks were done on the cuts on `06dfdc163`.
 
 ## `PASTED-QUESTION-KEEPS-ITS-SECTION`
 
@@ -53,13 +57,22 @@ Done on the real app with its real functions on emulators, on the shared sealed 
 
 - **Tries:** this question has four choices, so it had one try either way. By the platform's own rules a question that is typed or built gets three tries in Practice and one in a Quiz; that was read from the rules, not seen on a screen.
 - **How the student got the quiz:** the saved Library quiz's questions were given to the class by script, not through Assign to class.
+- **The first cut (`98383e847c38`) turned one test red**, found by the full run and not by the tests I had picked: `assignmentAiStudentDataBoundary.test.mjs` reads the first 900 characters of the function that takes a replacement, and a comment of mine pushed the last line past them. The live protection was never touched. The comment is shorter; the test is as it was.
 - **A lesson already given to a class: yes, by one road.** A question students already have is safe: a live repair may not change its role (checked by running that rule, not on a screen). But a question **copied in the same sitting** and then repaired was not. On main it was saved in Practice, **in front of the quiz question the class already had**, so that question moved from place 2 to place 3. Students' work is kept by place, so it would then sit beside the wrong question. No student had answered in this trial. With the patch the copy stays last.
 - **"Unless the teacher changes it on purpose":** no control in the editor changes a question's section, so nothing had to be left open for it.
 - **Tools as a "version":** not touched, and still so.
 - **Also changed:** why a reply was not taken, for any reason, now shows under the Paste button and is brought into view. It was at the foot of the question list, under the fold at 1366 by 768. And a safe live repair whose only fault was a left-out role is now taken.
-- **Left, for the lead to say:** the Repair Center's own import of a reply keeps the section, but takes a role the reply names. A quiz question marked "practice" there stays in the Quiz and follows Practice's rules. Shown by running its code, not on a screen. The same few lines would close it.
+- **The Repair Center's own import** had a smaller version of this: see `REPAIR-IMPORT-KEEPS-SECTION`.
 - **Files:** `src/AssignmentQuestionEditorBase.jsx`, a new `src/platform/assignments/questionReplacementPlacement.js`, tests, the ledger. No server function.
 - **Tests:** `questionReplacementPlacement.test.mjs`, 5, running the editor's real Repair, Paste and Save; eight planted faults, each red. `reducedMotionSites.test.mjs` counts one more scroll in this editor, with the reason beside it; it follows the reduced-motion setting. 115 tests in the files that name this code pass.
+
+## `REPAIR-IMPORT-KEEPS-SECTION`
+
+- **On main:** a reply brought into the Repair Center that marks a Quiz question "practice" is taken. The question stays in the Quiz and follows Practice's rules.
+- **With the patch:** refused before anything is staged: "Question 2: This replacement would take the question out of its section, Quiz. Nothing was changed. Ask the AI to keep the question in the same section, then paste its answer again." One such question refuses the whole reply, as any unsafe one does. A reply that keeps the section, or leaves it out, is staged exactly as before.
+- **It serves three screens**, because they share the import: the question editor's Repair Center, the teacher's review of a lesson, and the repair of an unfinished upload.
+- **Tests:** `repairImportKeepsSection.test.mjs`, 3; four planted faults, each red. 39 tests in the files that name this code pass.
+- **The on-screen check is still to come.**
 
 ## `EXIT-TICKET-BACK-UNTIMED`
 
@@ -129,7 +142,7 @@ Reproduced in the demo school on this main, on the shared sealed rig (`claude/la
 | Full platform run, alone, on the final tree of the six (`77d5f172cf90`), 22 December 23:40 to 00:30 UTC | 22,125 run: **22,123 pass, 0 fail, 2 skipped** (exit 0). The two skipped are main's own (`real callable…`, marked SKIP) |
 | Full platform run, alone, on the final tree of all eight (`16371313990a`), 23 December 00:30 to 01:16 UTC | 22,127 run: **22,125 pass, 0 fail, 2 skipped** (exit 0), the same two skipped |
 | Full platform run, alone, on main `06dfdc163` with all nine (tree `5d2c95cc27d6`), 23 December 02:38 to 03:24 UTC | 22,180 run: **22,178 pass, 0 fail, 2 skipped** (exit 0), the same two skipped |
-| Full platform run with the three newest too (tree `1b9776642b94`) | Going; counts to come |
+| Full platform run on main `44403d0d1` with all thirteen, final cuts (tree `bf6686d7c74a`) | Going; counts to come. It takes the place of a run on twelve (tree `1b9776642b94`), stopped at 3,126 tests with the one red told below |
 | Browser, all eight together, every request to another machine blocked and logged | `journeys.mjs`, all 13 journeys at 1366 x 768: pass. The pictures' screens opened again too. No request left for another machine but the rig's own proof calls, all refused |
 | `REVIEW-ASKS-FIRST`, `OLDER-LESSON-WORDS` | Not in the run on the six. The tests that name the files they change passed (646 and 674) before the last re-cut, and the tests changed by it pass after. First load measured again on these cuts |
 | Each patch alone | Its own tests pass; lint of the combined tree, and of the re-cut pacing patch, is clean; switch ledger exit 0; build and first-load check exit 0 |
