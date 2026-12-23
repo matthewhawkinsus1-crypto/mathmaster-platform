@@ -80,6 +80,8 @@ Each browser check is a case in `tests/browser/teacherWorkflow/assignmentChromeJ
 | `MATH-SAMPLE-PALE-IN-DARK` | 229 | In dark mode the sample in an empty math box is paler than an answer. | `597c6c91ad44df4a359d69ad8ed07a895d56171647f3044c133dedad33fd961b` | `ccac43db817d40f28286600fccdd45d3fd2268f8` |
 | **`COMBINED-NINETEEN`** | | All of the above | `d2a546340d01cede533ccb49b0049abf1ca28f99d659bc4511d834431d4b28b6` | `a2f3eca139df8c92860b8e610e16df90fcdc201d` |
 
+**Audit two: TAKE on `COMBINED-NINETEEN` (`d2a546340d01`) and `ONE-SUBMIT-IN-WORK-VIEW` (`f74d7552c546`),** once the owner says yes to the look and the 70 CI jobs still to run on the newest main are green. If one is red, the TAKE is off until the auditor has read it.
+
 ### What changed since audit two read them
 
 Audit two said TAKE to ten and TAKE WITH CHANGES to one, then found three more things. CI's own checks found two. All are made:
