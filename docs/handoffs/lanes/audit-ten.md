@@ -8,7 +8,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 
 | Patch | State |
 | --- | --- |
-| CLIENT-VERDICT-NEVER-KEPT-ON-REPLACEMENT `ce00e34aba2c…` | **TAKE**, if my full run is clean (waiting its turn). The hole is real and closed |
+| CLIENT-VERDICT-NEVER-KEPT-ON-REPLACEMENT `ce00e34aba2c…` | **TAKE**; full run clean. The hole is real and closed |
 | REPLACEMENT-ASKS-THE-SECTION `a42f90dc88c7…`, on CLIENT-VERDICT | **TAKE**. The server's rule and the screen's agree on every question in the repository |
 | DOL-QUIZ-SERVER-MARKED-ONLY `3f26757b406a…` | **TAKE WITH CHANGES**: three kinds of question MathMaster cannot mark still pass. Owner's yes, teachers see it |
 | AUDIT-SERVER-MARKED-ONLY `c72e643ed861…`, on top of it | **TAKE** with the same change, which is in the shared rule |
@@ -20,6 +20,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | ADDITIVE-INVERSE-QUESTION `fbce7ccd2416…`, on main `870b3d781` | **TAKE**, once the lane's full run is clean |
 | ANSWER-CHECK `97d5c7d44137…` | **TAKE**: nothing loads it. Four things owed before any screen shows its "checked" |
 | CARDS-CORRECTIONS `e8d9de5d46ad…` | **TAKE**, switch off. One action to add to its list of faults before the switch goes on |
+| CONTENT-FIXES-2-EXAM `55da3012f078…` and CONTENT-FIXES-3-TO-5-EXAM `3fdced84e4c9…` | **TAKE** for the keys. They will be recut with patch 3 of that lane; this carries over if the questions are the same |
 | GEOMETRY-B-PROOF-BUILDER `0db07ae4ef65…`, on GEOMETRY-A2 | **TAKE**, switch off. One thing owed before the switch goes on: a blank row makes the message name the wrong line |
 | CONTENT-FIXES-2-COURSE `70b131577ec0…`, answer keys | **TAKE**. Its note lists one change that is not in the patch |
 | CONTENT-FIXES-5-TAGS `8adae35af667…`, and the answer keys in CONTENT-FIXES-3-WORDING `fcf3825ec402…` | **TAKE** for the keys. No test holds a new key; one is suggested |
@@ -36,7 +37,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | GEOMETRY-A-SHAPES-ON-THE-PLANE, server grader | **TAKE** with GEOMETRY-A-TESTS `12dd004d4d3d…`; full run clean. One thing owed before its switch goes on, see GEOMETRY-A2 |
 | GEOMETRY-A2-ISSUED-AND-STANDARDS `ec2dcc41375c…` | **TAKE**, switch off. The same thing owed before the switch goes on |
 | SYSTEMS-3X3-LESSON `968f4b89dca5…`, keys only | **TAKE**. The words are with audit eight |
-| GRAB-THE-GRAPH `b5f1e00a8a3e…`, with patches 2 `35f2d278e973…` and 3 `2350efb2d4fc…`, grading half | **TAKE**, switch off. The one thing owed is in patch 3. The screen is with audit eleven |
+| GRAB-THE-GRAPH `b5f1e00a8a3e…`, with patches 2 `35f2d278e973…` and 3 `2350efb2d4fc…`, grading half | **TAKE**, switch off; full run clean. The one thing owed is in patch 3. The screen is with audit eleven |
 | AUTHORING-CARDS `4fa4932d6b61…`, on main `3c11bfcef` with the five AI patches | **TAKE**, switch off; full run clean. Four things owed before the switch goes on |
 | GRADES-6-8-5-circle-graphs, fourth cut `b8d54e3ab7b5…`, on Grades 6–8 patches 1 to 3 | **TAKE** for the keys and the server half, switch off. Both things I raised are in |
 | GRADES-6-8-4-shapes-8-10C-drafts, second cut `a353d51bc672…`, on GEOMETRY-A2 | **TAKE**. Drafts only: no student can get one. All three notes on the first cut are in |
@@ -215,6 +216,18 @@ The rest of this section is the first cut, `8164a218e821…`.
 - INSTRUCTION-ALARMS: a new action, a new name for one, a new question field, a new tool and a new section role each turn it red, 5 of 5.
 - TEST-NETWORK-GUARD: 2 planted faults, 1 red. The green one lets a connection that names both a socket file and a port through; raised, not owed.
 
+## CONTENT-FIXES-2-EXAM and CONTENT-FIXES-3-TO-5-EXAM (sha256 `55da3012f078…`, `3fdced84e4c9…`, trees `4f769cc8e`, `51f801c67`): TAKE for the keys
+
+641 exam questions change between them (some in both). The words are with audit eight.
+
+- **The lane's claim holds:** no typed key changes, and no option that stays goes from right to wrong or back. 52 right answers have new text. All but three say the same thing in better words or signs, such as `x + 3` for `x + +3`. The three are the ones it names. I worked them by hand and all are right: b from R = ab/(a + b); x⁴ − a⁴ = (x − a)(x + a)(x² + a²); and which of two parabolas is above and narrower. No rule that works out a right answer's number changed for the others.
+- **38,460 drawn questions** (60 of each). No blank left unfilled, no `+ −`, no two options with the same words. By an evaluator of my own, five questions can show two options of equal value. In four, both are wrong. In the fifth the question asks for the simplest form, and only one is. No student is marked wrong for a right choice.
+- **The real Path marker:** four draws of each choice question, every option sent, 9,568 answers: exactly one is right each time. 258 typed draws: every right answer taken, no wrong one.
+- **A lesson file:** one wrong option in nth Roots, `x√(k²m)`, could be read as right. It is now `kx√(k²m)`, which is wrong.
+- **Planted faults:** 6. 5 red in the lane's own tests; the sixth, a moved key in the ASVAB bank, is caught by the test that builds the bank again from its drafts.
+- **Gates here:** each ledger 0 with that patch checked out, lint 0, 154 of 154. **Not run by me:** the full suite; the lane's is clean on the last tree.
+- **Work in progress:** a question a student already has open keeps the key it was served with.
+
 ## ADDITIVE-INVERSE-QUESTION (sha256 `fbce7ccd2416…`, on main `870b3d781`, tree `dc2dc0b78`): TAKE once the full run is clean
 
 Grade 6 students are asked today for the multiplicative inverse property of a number, and none of the three choices shows it. The patch asks for the additive one, which the key and the solution were always about.
@@ -385,7 +398,9 @@ In order: TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, BLANK-SUBMIT-SPENDS-NO-TRY, BLANK-ATT
 
 **Full platform suite of the four with the ten patches, on tree `4b2a4566b5bb`: 22,284 tests, 22,282 passed, 0 failed, 2 skipped; exit 0.** The test over its time limit in the lane's own run passed here. Item 1 above is in the emulator suite, which this run does not include, so it is still owed.
 
-## CLIENT-VERDICT-NEVER-KEPT-ON-REPLACEMENT (sha256 `ce00e34aba2c…`, on main `32a5b9bb4`, tree `a2c916d35918`): TAKE, if my full run is clean
+## CLIENT-VERDICT-NEVER-KEPT-ON-REPLACEMENT (sha256 `ce00e34aba2c…`, on main `32a5b9bb4`, tree `a2c916d35918`): TAKE
+
+**Full platform suite, with GRAB-THE-GRAPH patches 1 to 3 on top (tree `b9cf5af8a317`):** 22,123 tests, 22,121 pass, 0 fail, 2 skipped, exit 0.
 
 When a student asks for a new version of a question, the page sends a record with the request. On main, if the server does not agree that the old question was used up, it **stores the page's record as sent**. A hostile page can claim full marks that way, with no answer.
 
