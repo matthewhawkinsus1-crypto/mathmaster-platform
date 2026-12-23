@@ -40,6 +40,28 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-23 12:56 UTC: main moved a third time, to `48069868092b` (#943, #902); every held patch applies unchanged
+
+21 files differ from `5e709c6d28ac`. None of them is touched by these patches: not `functions/functionsCommon.js`, not `functions/testCycleFunctions.js`, not `firestore.rules`.
+
+| patch | tree on `48069868092b` |
+| --- | --- |
+| given week `05bde298…` | `ad273c12e3d0f9aae0e03c141c9f9519539e095d` |
+| teacher not greeted `127cb922…`, on top of it | `50abde62146f5617d908735ca709a1dde33bbe00` |
+| planned is not the given week `4521595a…` | `b19b4957bfa474364f5220edcd21b9fbd6228d51` |
+| settings stay with their class `55ed974b…` | `90f288f073e1b0133d732530c9832de8e535db19` |
+| list patch `838bdd71…` | `647fa06a050ca75a3489b439ed06b61a247f4146` |
+| Q253 `8d75f615…` | `2c311e5e4c0e4779281dc159e84deee824948751` |
+| all six joined, `npm run ledger:switches` against this main exit 0 | `dcdbefd9f6f75985bb24e6730f3a57db7f70d7f9` |
+
+**Where the patches meet the server.** Five of the six change nothing under `functions/`. Q253 changes one server file, `functions/lib/weeklyPathServerPlan.js`.
+
+**The browser run goes on, on `c9734b4b6bbe`** (17 of 48 jobs passed, none failed, at 12:55), and is labelled with that base. Main alone on that commit is green in CI: run 51305968648, 101 passed, 0 failed, 3 skipped (reported by the lanes lead).
+
+**When it ends, these start by themselves on the joined tree above:** tests/tools, the 16 plain checks, build, budget, build:firebase, lint, ledger, 2436 platform test files near the patches and the moved files, the rules suite, and the emulator suites my-path-journey, path-release, path-choice-report, district-jobs, callable-boundaries and callable-isolation. They replace the run that was planned on `5e709c6d28ac`, which will have no result from this lane or from CI. The whole of tests/platform is not run again.
+
+**Emulator-backed browser jobs:** I searched the pass 3 emulator drivers and `tests/browser/teacherWorkflow` for the weekly path screens these patches change. Only `recoveryHoldJourneys.mjs` names one, and it is a nightly job. No emulator-backed browser job is run again.
+
 ## 2026-12-23 11:35 UTC: main moved again, to `5e709c6d28ac` (#940); every held patch applies unchanged
 
 It moved four files, all about function operations. None is touched by these patches.
