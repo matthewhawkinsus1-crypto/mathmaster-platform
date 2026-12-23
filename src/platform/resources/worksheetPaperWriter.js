@@ -32,8 +32,10 @@ const POINTS = 0.75;
 const PAGE_HEIGHT = 792;
 const PLACE = `${POINTS} 0 0 -${POINTS} 0 ${PAGE_HEIGHT} cm`;
 const CURVE = 0.5522847498;
-// Letters in one of the fonts behind pictures: a simple font counts to 255.
-const BEHIND = 250;
+// The fonts behind pictures: 90 letters each, from code 33. Chrome's own reader
+// drops a letter whose code has no shape in Helvetica, and those below 33 have none.
+const BEHIND = 90;
+const FIRST_BEHIND = 33;
 
 const number = (value) => {
   if (!Number.isFinite(value)) throw new Error('A place on the page is not a number.');
@@ -179,7 +181,7 @@ export const writeWorksheetPaper = async ({ title = '', language = 'en-US', font
   const behindFor = (letter, width) => {
     if (!behind.has(letter)) behind.set(letter, { place: behind.size, width });
     const { place, width: given } = behind.get(letter);
-    return { set: Math.floor(place / BEHIND), code: (1 + (place % BEHIND)).toString(16).padStart(2, '0'), off: width - given };
+    return { set: Math.floor(place / BEHIND), code: (FIRST_BEHIND + (place % BEHIND)).toString(16).padStart(2, '0'), off: width - given };
   };
 
   const textAt = ({ x, y, matrix }) => {
@@ -286,8 +288,8 @@ export const writeWorksheetPaper = async ({ title = '', language = 'en-US', font
   put('%PDF-1.7\n%\u00e2\u00e3\u00cf\u00d3\n');
   const [catalog, pageList, info, resources, treeRoot, parents] = Array.from({ length: 6 }, reserve);
 
-  const readsAs = async (id, letters, digits) => {
-    const rows = letters.map((letter, index) => `<${(index + 1).toString(16).padStart(digits, '0')}> <${hex16(letter)}>`);
+  const readsAs = async (id, letters, digits, first = 1) => {
+    const rows = letters.map((letter, index) => `<${(index + first).toString(16).padStart(digits, '0')}> <${hex16(letter)}>`);
     const blocks = Array.from({ length: Math.ceil(rows.length / 100) }, (_, index) => rows.slice(index * 100, index * 100 + 100)).map((block) => `${block.length} beginbfchar\n${block.join('\n')}\nendbfchar\n`);
     await stream(id, '', ascii(`/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n/CMapName /Reads def\n/CMapType 2 def\n1 begincodespacerange\n<${'0'.repeat(digits)}> <${'f'.repeat(digits)}>\nendcodespacerange\n${blocks.join('')}endcmap\nend\nend\n`));
   };
@@ -297,8 +299,8 @@ export const writeWorksheetPaper = async ({ title = '', language = 'en-US', font
     const letters = [...behind.keys()].slice(set * BEHIND, (set + 1) * BEHIND);
     const [font, reads] = [reserve(), reserve()];
     fontNames.push(`/Behind${set} ${font} 0 R`);
-    object(font, `<</Type/Font/Subtype/Type1/BaseFont/Helvetica/FirstChar 1/LastChar ${letters.length}/Widths[${letters.map((letter) => behind.get(letter).width).join(' ')}]/ToUnicode ${reads} 0 R>>`);
-    await readsAs(reads, letters, 2);
+    object(font, `<</Type/Font/Subtype/Type1/BaseFont/Helvetica/FirstChar ${FIRST_BEHIND}/LastChar ${FIRST_BEHIND + letters.length - 1}/Widths[${letters.map((letter) => behind.get(letter).width).join(' ')}]/ToUnicode ${reads} 0 R>>`);
+    await readsAs(reads, letters, 2, FIRST_BEHIND);
   }
   for (const [key, face] of faces) {
     if (!face.codes.size) continue;

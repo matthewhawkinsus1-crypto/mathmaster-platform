@@ -113,6 +113,8 @@ test('a sheet with no font at all, and more letters than one simple font can hol
   const text = Array.from({ length: 600 }, (_, index) => String.fromCodePoint(0x4E00 + index)).join('');
   const file = readPdf(await write({ fonts: {}, pages: [{ marks: [words('ask', text, 100, { stencil: stencil() })] }] }));
   assert.equal(file.text, text);
+  // Chrome's own reader drops a letter whose code has no shape in the built-in font.
+  assert.ok(file.pages[0].runs.every((run) => run.codes.every((code) => parseInt(code, 16) >= 33 && parseInt(code, 16) <= 126)));
 });
 
 test('a letter inside a formula that is drawn as a picture leaves the formula one formula', async () => {
@@ -192,18 +194,26 @@ const sameOutline = (cut, whole, glyph, what) => {
 };
 
 test('each letter is drawn with the very outline its font has, accents and all, and no other font letters travel', async () => {
-  const text = 'Señé';
+  const text = 'Señ≤';
   const { pages: [sheet] } = readPdf(await write({ pages: [{ marks: [words('ask', text, 100)] }] }));
   const carried = [...sheet.fonts.values()].find(({ name }) => name.endsWith('WorksheetWords-Regular'));
   const [cut, whole] = [outlinesIn(carried.file), outlinesIn(FONTS.words)];
   assert.ok(whole.parts(carried.glyphs.readUInt16BE(6)).length > 1, 'ñ is made of parts, or this tests nothing');
   [...text].forEach((letter, index) => sameOutline(cut, whole, carried.glyphs.readUInt16BE((index + 1) * 2), letter));
+  assert.ok(carried.glyphs.readUInt16BE(8) > 255, 'the last letter needs a two-byte number, or this tests half of it');
   assert.ok(cut.size < whole.size / 3, `${cut.size} of ${whole.size} bytes`);
   Object.entries(cut.tables).forEach(([name, { at, sum, length }]) => {
     let total = 0;
     for (let word = at; word < at + length; word += 4) total = (total + Buffer.concat([cut.bytes.subarray(word, Math.min(word + 4, at + length)), Buffer.alloc(4)]).readUInt32BE(0)) >>> 0;
     assert.equal(total, sum, `the check sum of ${name}`);
   });
+});
+
+test('each part of a font has a tag of its own', async () => {
+  const names = async (text) => [...readPdf(await write({ pages: [{ marks: [words('ask', text, 100), words('ask', text, 120, { font: 'bold' })] }] })).pages[0].fonts.values()].map(({ name }) => name);
+  const all = [...await names('ab'), ...await names('abc')];
+  all.forEach((name) => assert.match(name, /^[A-Z]{6}\+Worksheet/));
+  assert.equal(new Set(all.map((name) => name.slice(0, 6))).size, 4);
 });
 
 test('each letter is as wide as the page took it to be', async () => {
