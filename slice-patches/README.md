@@ -6,11 +6,11 @@ Every patch here **waits for the owner's yes**.
 | --- | --- | --- | --- | --- |
 | `WORKSHEET-1-NUMBER-LINE.patch` | **Delivered 2026-12-23 (UTC). Waits for the owner's yes.** | `870b3d78159b` | `1ac30618f296e25a8c0f7f2520fe41dc3e5a0f00` | `2852ebe6b9d3aa278e772b0aca752aeb66c26d1af344f603cf18517fa15dafae` |
 | `WORKSHEET-2-ANSWER-KEY.patch` | **Delivered 2026-12-23 (UTC). Waits for the owner's yes.** Land it right behind patch 1. | `main` `5f52032a5c5c` with patch 1 (tree `b473c6fd9c059978141b9a03f6efbe52475f8aac`) | `9c378c26e7161774a58e30f38c9cd52bbe83e1ce` | `13b236a05448a5a0c2f88164d3acca6c9ef013c687a5e605ba883fcdd597a937` |
-| `WORKSHEET-3-PAGE-FLOW.patch` | **Not delivered yet: the full platform suite is running on it.** | patch 2 (tree `9c378c26e7161774a58e30f38c9cd52bbe83e1ce`) | `3cdc347f5bad266198b8c31b5be15aee5acfa215` | `a9c934d1bdd8a6b1337f0caace7275580e4c65f8c5331454e8e164e0e11df5e2` |
+| `WORKSHEET-3-PAGE-FLOW.patch` | **Delivered 2026-12-23 (UTC). Waits for the owner's yes.** | patch 2 (tree `9c378c26e7161774a58e30f38c9cd52bbe83e1ce`) | `3cdc347f5bad266198b8c31b5be15aee5acfa215` | `a9c934d1bdd8a6b1337f0caace7275580e4c65f8c5331454e8e164e0e11df5e2` |
 
 Patch 1 applies unchanged to `main` at `5f52032a5c5c`: the tree there is `b473c6fd9c059978141b9a03f6efbe52475f8aac`. Its full suite ran on the older base above.
 
-On `main` at `06dfdc16382a`, the newest when this was written, both apply unchanged: after patch 1 the tree is `e297bdc7afec5e2e3e49ef1f9e8fa1110717a7e2`, after patch 2 `ba9996df22a2fad6743c01dddefa9e59b8dc4070`. No suite was run there.
+On `main` at `44403d0d1fe9`, the newest when this was written, all three apply unchanged, one after the other: `5fed6a00442c735ba079c6420429d23ab8519dcb`, then `04079a05d889317c293a8de0e535558cac7d5bad`, then `4b079599dc563dbc670e237ca2c25d137388bce8`. No suite was run there.
 
 **Worksheet 1.** A number line question no longer prints the inequality the student is to work out (five built-in questions).
 
@@ -89,4 +89,6 @@ On `main` at `06dfdc16382a`, the newest when this was written, both apply unchan
 - **The browser check over the 57 lessons is not in CI:** a browser job needs `.github/`, which is not this lane's. CI holds the flow itself on 400 made-up sheets of random sizes.
 - **If a question cannot be drawn, or one piece of it is taller than a page,** the sheet says "This question could not be printed whole. Open it in MathMaster to see all of it." No built-in question needs that.
 - Server functions touched: none. First load by content: 0 bytes. Site on disk: 1,072 bytes more than patch 2.
-- Run so far: its own 4 tests, and the 2 gaps audit two named in patch 1's test, closed here; eight mutations, all red (one passed at first, and the test was made stronger); 99 related tests; lint, build, budget and ledger exit 0.
+- **Full platform suite, on exactly this tree:** 22,142 tests, 22,140 pass, 0 fail, 2 skipped (they need the database emulator); all four shards exit 0. (Shard 1: 5,618 and the 2 skipped. Shard 2: 5,494. Shard 3: 5,464. Shard 4: 5,564.)
+- **Not run:** `npm run test:rules`, `npm run build:firebase` and the browser workflows.
+- Also run: its own 4 tests, and the 2 gaps audit two named in patch 1's test, closed here; eight mutations, all red (one passed at first, and the test was made stronger); 99 related tests; lint, build, budget and ledger exit 0.

@@ -7,6 +7,12 @@ Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest firs
 - **Patch 1 was not yet delivered at this point.** Shard 4 of its full suite had finished with exit 0. Shards 1 to 3 were cut off, so their counts are thrown away and they are running again from the start.
 - **A draft is saved, not delivered:** `worksheet-whole/DRAFT-parts-not-run.patch.txt`, the labels and choices of questions answered in parts, on top of patch 1. **None of it has been run.** Do not apply it.
 
+## 2026-12-23 (UTC): patch 3 is delivered
+
+`slice-patches/WORKSHEET-3-PAGE-FLOW.patch`: a question taller than a page goes on over the next, and no question stops the export. On `main`, four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. Full suite 22,142 tests, 22,140 pass, 0 fail, 2 skipped, four shards at exit 0. First load by content: 0 bytes. **It waits for the owner's yes.**
+
+![A tall question before its answers, and the answers on the next page](worksheet-whole/2026-12-23-page-flow.png)
+
 ## 2026-12-23 (UTC): patch 2 is delivered
 
 `slice-patches/WORKSHEET-2-ANSWER-KEY.patch`: the teacher's answer key prints an answer in words for every one of the 1,729 built-in questions; on `main`, 674 have none. Full suite 22,137 tests, 22,135 pass, 0 fail, 2 skipped, four shards at exit 0. First load by content: 0 bytes. The rest is in `slice-patches/README.md`. **It waits for the owner's yes, and should land right behind patch 1.**
