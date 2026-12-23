@@ -49,6 +49,14 @@ The lead's ruling (17:20 UTC): nothing moves, a running list stays. All five pat
 
 **Is the list complete?** (asked at 17:20 UTC) Browser side, yes: the rig's list with no filter names 83 jobs for this stack, and this lane runs the same 83 with every driver in them, and the three release-tier capability shards besides. **Node side, it was short:** this lane had run eight of the emulator suites. All of them in `full-platform-suite.yml` run after the browser list (`build-balance-checks/allemu.sh`).
 
+### A ninth time: `716113f5d045` (#949)
+
+The lead's ruling (18:20 UTC): nothing moves. All five patches apply with the same bytes. Trees after 1 to 4: `0f10aa71b30778e9e419031f12fb32f682b065f7`, `ad69e8920025fa2d3f4d70a328973315e5fa5a28`, `8d8131c44dd011ca77f4d793bc21810234e2136c`, `971216b84e31455ac557b17f7fd02313412e4c51`; after EXIT-TICKET-TIMING-ENDS `51d53bc5592659a6ba1d2f90606a440a79acbfad`; after patch 5 `91339b3668bdddef306d370cc818ba3da83935bc`. Ledger 0 on each parent and on the whole stack; the new step algebra test is green on it.
+
+**Built files that differ from `6cfea1a5890e`:** `stepAlgebraEquationVerdict.js` and `editorPreflightWorker.js`, with the build's own list; the first load is unchanged.
+
+**Which job ran where:** the three Lab accessibility and contrast jobs on `dc8f618d28a3`; the Lab's forced colours, Work View stage 4, the Work View matrix and opener jobs, and student-runtime 1 to 3 on `c31cb695c453`, all exit 0 switch off and on but for the known self-test; every later job on `716113f5d045`.
+
 ## CI's browser checks (23 December 2026, being run)
 
 **The lead's rule (07:46 UTC):** run, on main alone and with the patches (switch off, and switch on in the rig), every browser check CI runs that touches a file they change, and send each check's name with its exit code. A check that turns red is never edited to pass.
