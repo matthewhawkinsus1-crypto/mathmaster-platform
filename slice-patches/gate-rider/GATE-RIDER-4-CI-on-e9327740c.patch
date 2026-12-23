@@ -1,0 +1,29 @@
+diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
+index 4ec78c60b..8ba209d4e 100644
+--- a/.github/workflows/student-runtime-browser-gates.yml
++++ b/.github/workflows/student-runtime-browser-gates.yml
+@@ -669,6 +669,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/newStudentViewSecureTest.mjs
++      - name: Gate Rider by mouse and by keyboard alone (the build switch forced on for this test only)
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/gateRider.mjs
+ 
+   # The secure screens (results, navigation, access parity, the tools' Tab
+   # round) against stubbed services. secureResults and secureExamNavigation
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index 342c8073a..c2109183f 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -315,6 +315,8 @@ export const CI_AREAS = {
+     'tests/browser/teacherWorkflow/fakeTestCycleService.js',
+     'tests/browser/teacherWorkflow/innerScreensFixture.js',
+     'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
++    // Gate Rider: the driver, its page and its config, the switch forced on.
++    'tests/browser/gateRider*',
+     'functions/shared/**',
+     'tests/browser/mathEntryContract*',
+     // mathEntryContract grades typed radicals on these lessons' own keys,

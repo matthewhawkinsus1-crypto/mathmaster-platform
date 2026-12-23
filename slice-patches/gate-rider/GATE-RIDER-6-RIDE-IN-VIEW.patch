@@ -1,0 +1,222 @@
+diff --git a/docs/plans/switch-ledger/notes/gate-rider.md b/docs/plans/switch-ledger/notes/gate-rider.md
+index 54635a23e..681654a9f 100644
+--- a/docs/plans/switch-ledger/notes/gate-rider.md
++++ b/docs/plans/switch-ledger/notes/gate-rider.md
+@@ -11,3 +11,5 @@ How "off changes nothing" was checked:
+ 3. Two builds with the same fixed stamp, main and main plus this change, have no difference under `diff -r` (783 files), and no built file names the tool.
+ 
+ On the server, the only line that runs while the switch is off is the hold in `submissionIngestion.mjs`. No question of today's meets it, because the tool schema refuses the id while off.
++
++**The ride stays in view.** When a verdict comes the page scrolls to its words, which took the top of the picture under the app's bars. The tool now lends those words a scroll margin that reaches up to the picture while a cart is on the track. It is all in the tool's own two files, so off is unchanged. `tests/browser/gateRider.mjs`, section INVIEW.
+diff --git a/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json b/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
+index 7d19e1ea0..ab85a2589 100644
+--- a/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
+@@ -1,3 +1,7 @@
+ [
+-{"key":"c3d794229710cb09","at":"+1,269 (added)","box":"b","what":"New file of the tool itself, reached only through the switched loader or the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++{"key":"02723fee9be15bc1","at":"+131,23","box":"b","what":"Keeps the picture on screen when the verdict comes, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"349ef65340d7a110","at":"+1","box":"b","what":"Keeps the picture on screen when the verdict comes, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"53c33ea9c8aba3ef","at":"+200","box":"b","what":"Keeps the picture on screen when the verdict comes, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"c3d794229710cb09","at":"+1,269 (added)","box":"b","what":"New file of the tool itself, reached only through the switched loader or the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"e361208a814a9e0a","at":"+105","box":"b","what":"Keeps the picture on screen when the verdict comes, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/gateRider/gateRider.css.json b/docs/plans/switch-ledger/src/tools/gateRider/gateRider.css.json
+index 7fe608655..748abff9d 100644
+--- a/docs/plans/switch-ledger/src/tools/gateRider/gateRider.css.json
++++ b/docs/plans/switch-ledger/src/tools/gateRider/gateRider.css.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"0c0fbc157d388eab","at":"+1,144 (added)","box":"b","what":"New file of the tool itself, reached only through the switched loader or the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++{"key":"0c0fbc157d388eab","at":"+1,144 (added)","box":"b","what":"New file of the tool itself, reached only through the switched loader or the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"8104ef83a936c405","at":"+141,8","box":"b","what":"Keeps the picture on screen when the verdict comes, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
+ ]
+diff --git a/src/tools/gateRider/GateRider.jsx b/src/tools/gateRider/GateRider.jsx
+index fc370626a..d0215c8dc 100644
+--- a/src/tools/gateRider/GateRider.jsx
++++ b/src/tools/gateRider/GateRider.jsx
+@@ -1,4 +1,4 @@
+-import React, { useEffect, useMemo, useRef, useState } from 'react';
++import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+ import ToolShell, { ResultPill, TaskCard } from '../shared/ToolShell';
+ import usePersistentToolState from '../shared/usePersistentToolState.js';
+ import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
+@@ -102,6 +102,7 @@ export default function GateRider({ questionData = {}, onAction }) {
+   const [soundOn, setSoundOn] = useState(false);
+   const soundRef = useRef(null);
+   const rides = useRef(0);
++  const toolRef = useRef(null);
+   useEffect(() => () => soundRef.current?.close(), []);
+   const play = (which) => {
+     if (!soundOn) return;
+@@ -127,6 +128,29 @@ export default function GateRider({ questionData = {}, onAction }) {
+     return () => clearTimeout(timer);
+   }, [words, said]);
+ 
++  /*
++   * THE RIDE STAYS ON SCREEN WHEN THE VERDICT COMES. The page scrolls to the
++   * words of a verdict: the platform's box under the tool for a right answer or
++   * a last miss (attemptResultsReveal.js), the line beside the tool's own
++   * verdict for any other (ToolShell AttemptOutcome). That took the picture off
++   * the top. While a cart is on the track those words are given a scroll margin
++   * that reaches up to the picture's top (gateRider.css), so the browser brings
++   * the two in together, and keeps the picture when they do not both fit.
++   */
++  const riding = ride !== null;
++  useLayoutEffect(() => {
++    const tool = toolRef.current;
++    if (!riding || !tool) return undefined;
++    const page = document.documentElement;
++    // After every render while it is out: the verdict makes the tool taller, and the words arrive with it.
++    const places = [document.querySelector('[data-attempt-results] [data-attempt-result-focus]'), tool.querySelector('.mathmaster-tool-attempt-outcome')];
++    const names = ['--gr-reach-from-box', '--gr-reach-from-line'];
++    const { top } = tool.getBoundingClientRect();
++    places.forEach((element, index) => { if (element) page.style.setProperty(names[index], `${Math.ceil(element.getBoundingClientRect().top - top)}px`); });
++    page.setAttribute('data-gate-rider-ride', '');
++    return () => { page.removeAttribute('data-gate-rider-ride'); names.forEach((name) => page.style.removeProperty(name)); };
++  });
++
+   if (gateRiderQuestionProblems(questionData).length) {
+     return (
+       <ToolShell title="Gate Rider" subtitle="A track shaped by a polynomial.">
+@@ -173,7 +197,7 @@ export default function GateRider({ questionData = {}, onAction }) {
+   return (
+     <ToolShell title="Gate Rider" subtitle="A track shaped by a polynomial. Each fact about the polynomial is a gate the track must pass." badge="Build the track" widthProfile="wide">
+       <TaskCard question={questionData} task={TASK} steps={STEPS} stepsAreControls />
+-      <div className="mm-gate-rider" data-gate-rider="" data-gate-rider-track-now={JSON.stringify(shown)}>
++      <div ref={toolRef} className="mm-gate-rider" data-gate-rider="" data-gate-rider-track-now={JSON.stringify(shown)}>
+         <GateRiderPicture
+           track={shown}
+           gates={gates}
+diff --git a/src/tools/gateRider/gateRider.css b/src/tools/gateRider/gateRider.css
+index 4afb82e9b..5700c66c5 100644
+--- a/src/tools/gateRider/gateRider.css
++++ b/src/tools/gateRider/gateRider.css
+@@ -138,6 +138,14 @@
+ .mm-gate-rider .gr-note:empty { margin: 0; }
+ .mm-gate-rider .gr-teacher { margin: 8px 0 0; padding: 8px 10px; border: 1px dashed var(--mm-border); border-radius: 10px; font-size: calc(13 * var(--mm-px)); line-height: 1.45; color: var(--mm-text); background: var(--mm-surface-sunken); }
+ .mm-gate-rider .gr-sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
++/*
++ * Only while a cart is on the track (GateRider.jsx): the words the page scrolls
++ * to count the picture above them as their own. 52px less, because the page
++ * keeps 56px clear under its bars for a field's label (App.css) and the picture
++ * has none: it stops a few pixels under the bars, and more of the words show.
++ */
++:root[data-gate-rider-ride] [data-attempt-results] [data-attempt-result-focus] { scroll-margin-top: calc(var(--gr-reach-from-box, 52px) - 52px); }
++:root[data-gate-rider-ride] .mm-gate-rider .mathmaster-tool-attempt-outcome { scroll-margin-top: calc(var(--gr-reach-from-line, 52px) - 52px); }
+ @media (max-width: 760px) {
+   .mm-gate-rider { grid-template-columns: minmax(0, 1fr); }
+   .mm-gate-rider .gr-controls { grid-column: 1; grid-row: auto; }
+diff --git a/tests/browser/gateRider.mjs b/tests/browser/gateRider.mjs
+index 5560709a0..af0d097a9 100644
+--- a/tests/browser/gateRider.mjs
++++ b/tests/browser/gateRider.mjs
+@@ -15,6 +15,9 @@
+  *   KEYBOARD  built with Tab and arrow keys alone, and marked right
+  *   MOUSE     built with the buttons, then by dragging pegs and the track; one drag is one Undo
+  *   RIDE      the cart stops at the first gate missed; it can be skipped; still under reduced motion
++ *   INVIEW    the whole picture stays between the app's bars, with the tool's
++ *             verdict, while the cart rides and after: a right answer, a first
++ *             miss, a miss that offers a hint, and the miss that closes the question
+  *   FIT       the picture and every control are between the app's bars before
+  *             Submit, and the result and picture after it, in three themes
+  *   THEMES    contrast of the pegs, gates and track; forced colours
+@@ -266,6 +269,46 @@ sections.push(['RIDE', async () => {
+ }
+ }]);
+ 
++/* -------------------------------------------------------------------- INVIEW */
++sections.push(['INVIEW', async () => {
++const seen = (page) => page.evaluate(() => {
++  const box = (name) => document.querySelector(name)?.getBoundingClientRect();
++  const top = Math.max(box('.mathmaster-assignment-unified-nav').bottom, box('.mathmaster-desktop-question-anchor')?.bottom ?? 0);
++  const bottom = box('.mathmaster-desktop-action-bar').top;
++  const share = (at) => (at ? Math.floor((100 * Math.max(0, Math.min(bottom, at.bottom + 1) - Math.max(top, at.top - 1))) / at.height) : 0);
++  return { picture: Math.min(100, share(box('.gr-picture'))), verdict: Math.min(100, share(box('.gr-result > :first-child'))), platform: Math.min(100, share(box('[data-attempt-result-focus]') || box('[data-attempt-outcome="shown"]'))), at: Math.round(window.scrollY) };
++});
++const outcomes = [
++  ['right', 0, 'You got it|Correct|cleared'], ['a first miss', 0, '2 tries left'], ['a miss that offers a hint', 1, 'Show a hint'], ['the miss that closes it', 2, 'last try'],
++];
++const wrong = [];
++for (const [name, tried, words] of outcomes) {
++  for (const from of ['the top of the page', 'the tool brought up']) {
++    const { page, close } = await open(`item=many&shell=app&tried=${tried}`);
++    await step(page, 'peg-1', 'up').click();
++    if (name === 'right') { await step(page, 'peg-3', 'down').click(); await step(page, 'peg-3', 'down').click(); }
++    if (from === 'the tool brought up') await bringUp(page); else await page.evaluate(() => window.scrollTo(0, 0));
++    await submitButton(page).click();
++    const label = `${name}, from ${from}`;
++    const look = [];
++    await page.waitForTimeout(700);
++    for (let count = 0; count < 4; count += 1) { look.push(await seen(page)); await page.waitForTimeout(500); }
++    ok(await page.locator('[data-gate-rider-cart]').count() === 1, `${label}: there is a cart`);
++    ok(new RegExp(words).test(await page.locator('.mathmaster-question-stage').innerText()), `${label}: the platform says so`);
++    equal((await graded(page)).length, 1, `${label}: one try was sent`);
++    await settled(page);
++    await page.waitForTimeout(400);
++    look.push(await seen(page));
++    if (process.env.SAY) console.log(label, JSON.stringify(look[0]), JSON.stringify(look.at(-1)));
++    if (look.some((now) => now.picture < 100 || now.verdict < 100)) wrong.push(`${label}: ${JSON.stringify(look)}`);
++    checks += look.length * 2;
++    await shot(page, `inview-${name.replace(/ /g, '-')}-${from.split(' ').at(-1)}`);
++    await close();
++  }
++}
++equal(wrong, [], 'the whole picture and the verdict are between the bars, during the ride and after it');
++}]);
++
+ /* ----------------------------------------------------------------------- FIT */
+ sections.push(['FIT', async () => {
+ const assertFits = async (page, label, selector) => {
+diff --git a/tests/browser/gateRiderMain.jsx b/tests/browser/gateRiderMain.jsx
+index 94e4e09d3..2bac1ff1b 100644
+--- a/tests/browser/gateRiderMain.jsx
++++ b/tests/browser/gateRiderMain.jsx
+@@ -8,6 +8,7 @@
+ //   ?view=teacher     the teacher's preview of the item, as before assigning
+ //   ?theme=dark       the dark theme
+ //   ?contrast=high    the high-contrast support
++//   ?tried=<n>        tries already used, of three (default 0)
+ //   ?shell=app        the assignment's own bars around the question, as
+ //                     src/app/student/assignmentWorkspaceView.jsx draws them,
+ //                     with the app's own style sheet
+@@ -47,13 +48,17 @@ window.__mmQuestion = JSON.parse(JSON.stringify(question));
+ 
+ window.__mmGraded = [];
+ 
+-const engine = (
++// The question's record moves on after each try, as the app's own does, so a third miss closes the question.
++const TRIES = 3;
++function Engine() {
++  const [record, setRecord] = React.useState(() => { const tried = Number(params.get('tried')) || 0; return { status: tried ? 'attempted' : 'unattempted', attemptCount: tried }; });
++  return (
+   <QuestionEngine
+     question={question}
+-    questionRecord={{ status: 'unattempted', attemptCount: 0 }}
++    questionRecord={record}
+     generationKey={`rider|${item}|${role}`}
+     activityRole={role}
+-    maximumAttempts={3}
++    maximumAttempts={TRIES}
+     assignmentId="assignment-gate-rider"
+     draftKey={`gate-rider-${item}-${role}`}
+     assignmentCalculatorMode={null}
+@@ -61,10 +66,16 @@ const engine = (
+     studentProfile={{}}
+     onGrade={async (isCorrect, details, parts, supportUsage) => {
+       window.__mmGraded.push({ isCorrect, details: JSON.parse(JSON.stringify(details ?? null)), parts: JSON.parse(JSON.stringify(parts ?? null)), supportUsage: JSON.parse(JSON.stringify(supportUsage ?? null)) });
+-      return { isCorrect, status: isCorrect ? 'correct' : 'attempted', attemptCount: 1, remainingAttempts: 2 };
++      const attemptCount = record.attemptCount + 1;
++      const expired = !isCorrect && attemptCount >= TRIES;
++      const status = isCorrect ? 'correct' : expired ? 'expired' : 'attempted';
++      setRecord({ status, attemptCount });
++      return { isCorrect, status, expired, attemptCount, remainingAttempts: TRIES - attemptCount };
+     }}
+   />
+-);
++  );
++}
++const engine = <Engine />;
+ const contrast = params.get('contrast') === 'high' ? ' mathmaster-support-high-contrast' : '';
+ 
+ // The assignment's own bars (assignmentWorkspaceView.jsx): the same elements, class names and

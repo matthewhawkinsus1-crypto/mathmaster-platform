@@ -2,6 +2,12 @@
 
 Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71496c258b475c64` (tree `ea6e56bc51e647ce90790fb5f3c47aa49bab9f8b`). Newest first. Nothing here is merged or deployed, and nothing is written to production data.
 
+## State (23 December 2026)
+
+**Fixed: after Submit the page scrolled to the verdict and the picture lost its top.** This lane claimed the integrator's row (State 03:50) and reproduced it behind the block at 1366 by 768: 95% of the picture in view after a right answer, 71% after the second miss, 87% after the miss that closes the question. It is now 100% in all of them, during the ride and after it. It is a sixth patch, `GATE-RIDER-6-RIDE-IN-VIEW.patch`; patches 1 to 5 are unchanged. The cost: on the closing miss, the closed card with the worked solution is now just below the edge of the screen.
+
+**Main moved to `e9327740c`**, where patch 4 no longer applies. A cut of it for that main is beside it. Patch 5 applies on `761c10b81bf7` and `e9327740c`. The full platform suite on that stack is still running; no result yet. Hashes, trees and what ran: `slice-patches/gate-rider/README.md`.
+
 ## State (22 December 2026)
 
 **Built, with the integrator's go-ahead by file.** Five patches in `slice-patches/gate-rider/`, cut on main `44403d0d1fe9`; its README has each sha256, base and tree, what was run on that cut, and how the tool is kept out of Exit Tickets, Quizzes and Tests. Every check passes on that cut; the full platform suite: 22,204 tests, 22,202 pass, 0 fail, 2 skipped. The table below is the earlier cut of the same change on main `3c11bfcef` (scratch commit `b85af855e`, tree `39f4ee84cee48bd317e454cae92d63bbfe3c57b0`).
@@ -134,6 +140,10 @@ Plane Space's patches edit 1 to 3 and 5 to 13 too. Whichever lands second may ne
 
 **23 December, 02:59 UTC, the lanes lead:** `FullAssignmentAudit.jsx` may be cut, kept switched, the off build proved again; the fifth patch for the timing case agreed, stacked after `864c9a38`, with the README sentence; add the "Apply Corrected Question" test; what the Balance lane needs goes through the lead; re-cut on main `44403d0d1fe9`, one suite, there.
 
+**23 December, 03:52 UTC, the lanes lead, in full:**
+
+> Lanes lead. Suite result received (22,204 / 22,202 / 0 / 2 on 44403d0d1fe9, patches 1 to 4); audit one: TAKE all five, on the condition you already state. From the integrator's State 03:50, a row for you: after Submit the page scrolls to the verdict, and at 1366 by 768 the picture and the ride can leave the screen. Reproduce behind your block, claim it, and cut a small fix on top of patch 3 (switch on only; off build stays main's), with a browser check at 1366 by 768 that the ride stays in view when the verdict shows. Also: the student Home has only 989 compressed first-load bytes left on main before the check fails, and with the switch on you add about 199: put that sentence and number in the first lines of your README. main is 761c10b81bf7; you showed 1 to 4 apply; show 5 too.
+
 ## Questions for the owner
 
 1. **When Gate Rider is turned on, may it add about 0.2 KB to the first load?** Switched off, it adds nothing. Switched on, the tool itself still loads only when a question needs it, but its name and registration add about 200 bytes to the student's first load, 210 to the teacher's and 11 to the sign-in page (downloaded size, by content). I recommend yes, answered when the switch is considered.
@@ -144,5 +154,5 @@ Plane Space's patches edit 1 to 3 and 5 to 13 too. Whichever lands second may ne
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
 | Any tool question, scrolled to work on it, 1366 by 768 (local test page with a copy of the lesson's bars) | The pinned task box covers part of the tool's title row and of the "Open Work View" button | no | student, visitor | not traced | made-up question |
-| Any tool question answered right, 1366 by 768 (same page) | "Correct! This question is complete." appears under the tool, and the page scrolls so the top of the picture goes under the pinned task | no | student, visitor | `src/platform/student/attemptResultsReveal.js:37` | made-up question |
+| Any tool question answered right, 1366 by 768 (same page) | "Correct! This question is complete." appears under the tool, and the page scrolls so the top of the picture goes under the pinned task (fixed for Gate Rider by its patch 6; not looked at in other tools) | no | student, visitor | `src/platform/student/attemptResultsReveal.js:37` | made-up question |
 | Any tool question answered wrong (same page) | The message says "Not quite." and how many tries are left, and "Read" sits in a tall box of its own beside it, so a one-line message takes 88 pixels | no | student, visitor | not traced | made-up question |
