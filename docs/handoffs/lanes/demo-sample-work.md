@@ -2,6 +2,21 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 23 December 2026, 09:45 UTC: the audit's look back, `DEMO-TWO-CHECKS`
+
+**Verdict, in full:** "Two of yours are weaker than they should be; tests only. One patch tightens both: CHANGE-4-TWO-CHECKS.patch, sha256 284f5044b040. It goes on last, on d69e00384b0c or fcb2b669ff6f. 1. harnessSchoolClock.test.mjs (DEMO-WORK): the entry for demoEveryScreen.mjs matches only the comparison's words, so turning the throw into a message, commenting it out, or adding '&& false' all pass. The patch matches the whole statement. 2. demoSchoolClassroom.test.mjs (DEMO-FULL-CLASS): the check that the live room shows each student's own tries was dropped. The patch puts it back. Please also name on your page that the preview's own copy of harnessSchoolClock.test.mjs is red on your tree (exit 1, demoEveryScreen.mjs only), and why the edit is the asked change. DEMO-WORK and DEMO-FULL-CLASS are TAKE WITH CHANGE until that patch is on; the other eight are TAKE."
+
+**Both are right, and the patch is taken as it is.** Dropping the tries check was my mistake. The order is now: the ten, `DEMO-TWO-CHECKS`, then `DEMO-PATH`.
+
+| Patch | sha256 | Tree on `19a69d6ac337` | Tree on `e8dc866bb163` |
+| --- | --- | --- | --- |
+| `DEMO-TWO-CHECKS` | `284f5044b04076a39b4220ee55278449cb3536088d2ce9abe0e175b1c3ce2d95` | `191390083c9839afa5e7a8e354cc5151ba72950f` | `eea9762b1497f169bdefeab6925d15003c7e6a73` |
+| `DEMO-PATH` (same bytes) | `f944660402862dd923f8e0897f1453d5232d4d1047be729bbc34efbe82f73003` | `96a048edba2ce8309bedf1a2cafd676f639aa9cd` | `d3593f35f608d1b651d30b80165676ed03ca216b` |
+
+Ran on the last tree: 3 of 3 and 7 of 7. The throw made a message, commented out, or given `&& false`: red each time. One try added to what the live room shows: red.
+
+**An edited check, named:** the preview's own copy of `harnessSchoolClock.test.mjs`, before these patches, is red on this tree (exit 1), for `demoEveryScreen.mjs` only. That test wants every browser journey on the harness's school clock, or its own clock with a stated reason. `demoEveryScreen.mjs` sets no clock on purpose: it opens the preview as a visitor does, and stops unless the page itself reads a Wednesday at 11. So it is entered in the test's own list of exceptions, which is what the test asks for. Nothing else in the test is changed.
+
 ## 23 December 2026: `DEMO-PATH`, My Math Path sessions. NOT YET DELIVERED: the full suite is still running
 
 One patch, after the ten below. sha256 `f944660402862dd923f8e0897f1453d5232d4d1047be729bbc34efbe82f73003`. Nine files, all under `tests/`; no server function changes, no first-load change.
