@@ -2,6 +2,27 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## The question editor's words, two re-cuts: all six now TAKE once the owner says yes (23 December 2026, 19:12 UTC)
+
+**Covers:** `claude/lane-polish-fixes-assignments-library` at `5cedc24ac`, on main `716113f5d045`, each tree from scratch and the lane's, ledger 0:
+
+| Patch | sha256 | Tree | Verdict |
+| --- | --- | --- | --- |
+| `HELD-REPAIR-SAYS-WHAT-CHANGED` | `93ea12a25912` (replaces `488dd881787d`) | `8efbfee0d11a` | **TAKE once the owner says yes:** both changes are made |
+| `HELD-EDITOR-SHOWS-THE-QUESTION` | `8a0f0d0d5e36` (replaces `963978b91d42`) | `ddcbc8e84b4b` | **CONFIRMED,** still for the owner: one new test and one line of a note, no product line |
+
+The other four stand as they were. **All six joined:** tree `d234a4559c19`, ledger 0, no clash in a product or test file.
+
+- **On screen,** in the question editor's own Repair Center, with a flagged question and a pasted repair: a changed equation reads "Question 10", "Changes the mathematics in it."; a lost role reads "Changes the part of the lesson it is in."; the same question back reads "Changes nothing: it is the same as the saved question."
+- **"Other parts of the question"** is still what a teacher reads for some mathematics or choices, by my count in 122 of the 1,729 built-in questions (527 before). It is true, only less exact. No change asked.
+- **The number:** the one new function gives the same number as the line it replaces, and as the card, for all 1,729 built-in questions.
+- **My breaks, each red:** the section's role not returned; a lost role always said; the old fallback words; the row for mathematics gone; the number one too high; the editor's fallback taken out, which no test held before.
+- 192 tests that name these files pass, none skipped. CI's `question-editor` job on the runner, on the joined tree: exit 0. First load, names held still: 0 bytes on all three pages.
+
+**For the owner, besides the words already listed:** "the mathematics in it", "the table", "the choices", "other parts of the question".
+
+**Still the lane's:** the full platform suite and the other browser jobs on these cuts, and the forced-colours case in CI.
+
 ## Main `716113f5d045` (#949): everything taken applies; the edited checks of teacher data N (23 December 2026, 18:54 UTC)
 
 **Covers:** every stack I have taken, from scratch on main `716113f5d045` (hash from git), whole-stack ledger against main: all exit 0. No patch of mine touches the two files #949 changed. Its new test passes on the solver set, with 299 related tests, none failed or skipped. No verdict changes.
