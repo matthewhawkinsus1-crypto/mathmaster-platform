@@ -2,6 +2,18 @@
 
 Newest first.
 
+## 2026-12-23, 05:00 UTC: three Library findings from the accessibility review lane
+
+Theirs in full: `docs/handoffs/lanes/review-accessibility.md` on `claude/lane-review-accessibility`, P49, P55, F55, F56. All three read true in the code of main `e9327740ce0d`; not opened on a screen by this lane, but for the last line of the first.
+
+| Finding | What it needs | State |
+| --- | --- | --- |
+| "Open <lesson> in Assignments" opens the list, not the lesson. The Library's "Repair Center" button does the same: it does pass the lesson's id, and on 23 December it still left the lesson inside the closed group "Library copies" (seen here on main `06dfdc163`) | The id passed from both; Assignments opens the lesson's group and puts focus on its card. `src/AssignmentLibraryBase.jsx:279, 377, 400`, and the Assignments screen's side in `src/app/teacher/` | **Waits for the lead's go** |
+| Eight filters show the chosen one by colour alone | `aria-pressed`, and "7 lessons" said politely when the list changes. `src/AssignmentLibraryBase.jsx:296` | **Waits for the lead's go** |
+| A folder with nothing inside has a "·" button that does nothing | A plain mark, not a button. `src/AssignmentLibraryBase.jsx:84` | **Waits for the lead's go** |
+
+They wait because `AssignmentLibraryBase.jsx` is held with rows 11 and 43 until the integrator says main or P4-plan. **Recommended:** cut these on main now, as two small patches: they change no look and touch none of those rows' lines.
+
 ## 2026-12-23, 05:10 UTC: the closing time with timing off, and the other two doors
 
 The lead, 04:45 UTC, in full: "six cuts read. Routed: EXIT-TICKET-BACK-UNTIMED (difference) and REPAIR-IMPORT-KEEPS-SECTION (new) to audit three; PASTED (difference) and the held upgrade draft to audit one. Open the other two doors that share the import on a screen behind the block and tell audit three what you saw. REVIEW-ASKS-FIRST and REVIEW-TITLE-ONCE stand as audited. On the closing time with timing off: send what teacher and student see from the emulator; functions/shared/sectionDeadline.mjs is the integrator's, so write the finding and the smallest change as a note, no patch. Hashes and verdicts in your status file."
