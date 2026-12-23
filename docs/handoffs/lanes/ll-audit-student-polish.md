@@ -4,6 +4,54 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### STUDENT-PAGES-FILL-THE-WINDOW (question screen lane, row 33, student half), read 2026-12-23: TAKE WITH CHANGE, once the owner says yes
+
+- sha256 read: `a25556cb0cf81fe933fea587f80ab564f2acd47cad8f5959d85d90151b584030`. It stands on the teacher half, POLISH-33-PAGE-WIDTH `7611b7ad…09a5`, and cannot land without it. On main `2e9ff54b9` plus that half (tree `7548b7816997`), the tree after is `27bd9d4e1ebb457a5f6e7b44ba7608e3e563905b`, as stated.
+- Ledger 0 against the teacher half, lint 0. First load by content, its own bytes: **19 more on sign-in, 1 more on each Home**. The budget passes.
+- The product change is two style rules. No grade, no word, no server function.
+
+**Why a change is needed.** The note says windows of 1126px or less and phones do not change. They do: the 1px line at each side of the page goes, so every page gains 2px, and some lines of text break in new places. At 390 by 844, against the teacher half:
+
+| Page | Height before and after | Things that moved |
+| --- | --- | --- |
+| My Math Path, Practice History | 5725 to 5785 | 145 |
+| My Math Path | 4210 to 4190 | 40 |
+| My Math Path, Mastery Overview | 2 more | 50 |
+| My Rewards | 1056 to 1038 | 10 |
+
+Nothing scrolls sideways and nothing is cut, but the brief is that nothing moves at phone width. The teacher half does the same to sign-in and the teacher's screen, because it is one rule.
+
+**The exact change**, in `src/index.css`: put the rule inside a width limit.
+
+```css
+@media (min-width: 1127px) {
+  #root:has(.mm-dashboard-shell, .mm-login, [data-authenticated-student-shell]) {
+    width: auto;
+    border-inline: 0;
+  }
+}
+```
+
+I built this and walked it. At 390 by 844 light and dark, 768 by 1024 and 820 by 1180, **nothing moved and nothing changed size** on any page both walks reached. At 1366 by 768 it matches the patch as sent. Both edited tests and the 85 related test files still pass (794 of 794). It costs 12 more bytes on each of the three first loads, so the patch's own would be 31, 13 and 13. The ledger will ask for the hunk to be recorded again. If the lane would rather keep the 2px, the note has to say so and the owner has to be told phones move.
+
+**What I looked at**, teacher half against this patch, on the made-up school: Home, Assignments, Grades, a result, My Rewards, Tests, My Math Path with its five tabs, browse and a session's start page, Warm-Up, Classwork and Practice questions, the Live Challenge lobby and a round, the Recovery card and a Recovery question, a secure Test, and the teacher's "View as Student".
+
+- **1366 by 768, 1366 by 633 and 1920 by 1080, light; 1366 by 768 dark; 1366 by 768 at 200% text:** the page reaches both edges, nothing scrolls sideways, nothing is newly cut. What is on the page keeps its width, except a lesson question, 36px wider.
+- **Secure Test** at 1366, 1440 and 1920, with no tool, the reference sheet, the calculator, and both: no word is under a tool in any of the twelve. At 1366 with both open the question is the same width as before. **One thing to know:** the question now centres in what is left of the whole window, so opening one tool moves it further: at 1920 by about 220px to 240px, where it was about 20px to 40px.
+- **A wide tool at 1920:** the page was 1560px, now 1920px. The tool keeps its own limit of 1480px.
+- **My Math Path at 1920:** the title goes to the far left and the buttons to the far right, while the page under them stays in the middle. [Before, above; after, below](ll-audit-student-polish-pictures/fill-the-window-path-1920.png).
+
+**Tests and faults**
+
+- The lane's `pageFillsWindow` in the browser: 4 of 4 fail without the patch, 4 of 4 pass with it. `secureExamToolFocus`: 79 of 79.
+- Faults planted: 5, and 4 went red. The one that did not: putting the side lines back. No test I ran holds that they are gone.
+- **The edited tests are not looser.** The names in the rule are still held exactly, three instead of two. The 1560px check became a check that no page limit comes back, and the 1126px column is still held for every other screen.
+- Two comments are now out of date and should be put right with this patch or the squeeze lane's: `src/platform/assessment/examToolLayout.js:17` and `tests/platform/examToolLayout.test.mjs:31` still say the app is a 1126px column at 1366.
+
+**Not run:** the whole suite, the rules suite, build:firebase, Firefox, Safari, 200% text with my change, the secure Test on a phone by picture (only by its keyboard test), and the new student view, read in the code only: it already sets the same full width itself.
+
+**The question to put to the owner:** on a laptop or a large screen, may a student's pages fill the window from edge to edge, with no blank strip down each side? What is on the page stays in the middle at about today's width. On a very wide screen the My Math Path title and buttons move out to the two edges.
+
 ### GRADES-CAUGHT-UP (teacher first hour lane), recut, read 2026-12-23: TAKE, once the owner says yes
 
 - sha256 read: `370ca61537410a90c89f49e0406ad3999e1bf41a65b122d86b822eac8c9074b4`. Tree on main `2e9ff54b9`: `cae79d599c546e48633b364ea40bf9c1aa14d34e`, as stated. It replaces `8065012a…e480`, whose verdict is further down.
@@ -290,3 +338,4 @@ Seen on main `e9327740c`, in the demo school (`fullClass=1&demo=1&questions=real
 | Tests & Exams | The page title is at the left; "My Course Tests" and "College & Career Practice Tests" under it are centred, and the row of buttons starts further left than the title | yes | student, visitor | `src/components/assessment/StudentSecureExamDashboard.jsx:145` | the same school, no tests given |
 | My Rewards, phone | The page has a different header from Grades and Assignments: the title is in a card above the buttons, and the student's name is said twice | no | student | not looked up | the same school |
 | Read aloud and screen readers, any question with an open interval among its choices | (0, 5) is spoken as "the point 0, 5", while [0, 5) beside it is spoken as an interval. Found while reading the interval patch, by running the app's own wording code; not heard on a screen | no | student using Read aloud or a screen reader | `src/platform/language/mathSpeechLabel.js` | made-up intervals; no build needed |
+| The screen shown when an account does not load | The heading "MathMaster could not load your account" takes two lines, and the lines overlap | yes | student, visitor | `src/app/shell/SessionGate.jsx:26` | the rig's made-up school, main `2e9ff54b9` with row 33 |
