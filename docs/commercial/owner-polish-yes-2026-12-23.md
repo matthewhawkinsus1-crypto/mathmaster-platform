@@ -420,7 +420,7 @@ Audit three wrote "take" for both. They go in together with row 469 (group 22) a
 
 | Row | Today | After | Check |
 |---|---|---|---|
-| 510 | On an "Are you sure?" question, the second click of a double-click answers yes before anyone has read it. One double tap can end a student's Test. | The question takes no answer in its first moment. | `6b7eff81b5ac` and `024987bce24c` |
+| 510 | On an "Are you sure?" question, the second click of a double-click answers yes before anyone has read it. One double tap can end a student's Test. | The press that opened the question can no longer answer it: not the second half of a double-click, a held Enter, or a finger already down. A new press can. | `6b7eff81b5ac` and `024987bce24c` |
 | 521 | While a teacher marks attendance, each mark puts up its own message. Four in three seconds cover half or more of the buttons in view. | A plain "saved" message takes the place of the last one. A mark that failed, and every warning about a student's extension, keeps its own message. | `6fa67f91f007` |
 
 ## Left out
