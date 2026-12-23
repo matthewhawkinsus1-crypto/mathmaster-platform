@@ -45,7 +45,7 @@ Each has a note saying what it does and what its test covers: `docs/plans/switch
 | ANSWER-CHECK-5 | `d2a5c821614a` | the same code |
 | ANSWER-CHECK-6 | `124664b1f2dc` | the same code |
 | ANSWER-CHECK-7 | `43ef899d2094` | the same code |
-| ANSWER-CHECK-8 | `a05c789b5274` | new, not audited yet |
+| ANSWER-CHECK-8 | `a05c789b5274` | new. Audit ten asked for changes; **do not take it yet** |
 
 **What differs, outside the switch ledger and the notes.** I compared every added and removed line.
 
@@ -56,7 +56,7 @@ Each has a note saying what it does and what its test covers: `docs/plans/switch
   wrongly today. The test asked for that. **`analyzeData` and `predictFromModel` are still on the list, so `AUTHORING_CARDS` stays off.**
 
 After each patch the ledger exits 0 with nothing left without a box. Lint 0, build 0. First load: no bytes added.
-Full run of all fourteen on tree `43ef899d2094`: going now.
+Full run of all fourteen on tree `43ef899d2094`: clean. 22,559 tests, 22,557 pass, 0 fail, 2 skipped (the Classroom emulator). With the emulator: My Path 12 of 12, isolation 5 of 5, rules 481 of 481, challenge finish 710 of 710, callable boundaries 113 of 113. Audit ten: take, switches off, once this run was clean.
 
 The five Test-question and practice patches go on top without a clash.
 
