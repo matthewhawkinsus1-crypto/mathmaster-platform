@@ -53,7 +53,8 @@ differently**.
 - On the balance, x^(2/3) = 25 takes 125 alone or -125 alone, because that screen holds one value.
 
 **Checks.** 8 tests of its own, 16 of 16 planted faults red, 991 related tests pass. Ledger 0, lint 0. First load: a student's Home is
-15 bytes smaller, the sign-in page 2 bytes smaller. Full run: going now.
+15 bytes smaller, the sign-in page 2 bytes smaller. Full run on tree `3ecf2e515adf`: 22,225 tests,
+22,223 pass, 0 fail, 2 skipped (the Classroom emulator). Audit ten: take, once that run was clean.
 
 **On the student's own screen,** in a real browser on this machine only. The last line was put in as saved work, as after a reload,
 and Submit was pressed. No tool can write that line yet (above).
