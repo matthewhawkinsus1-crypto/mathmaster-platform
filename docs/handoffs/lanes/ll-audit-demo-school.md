@@ -4,6 +4,25 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 ## Verdicts
 
+### 23 December 2026, 10:55 UTC: THE FIFTEEN. Read this one
+
+**All fifteen are TAKE, together, in the lane's order.** Branch `claude/lane-demo-sample-work` at `b5fa5be89`; the table with every sha256 is at the top of its page, and each is as I read it.
+
+| Preview | Tree with the fifteen, rebuilt here |
+| --- | --- |
+| `115ca35d2`, the lane's | `7d23a7ed04611989064997dd34813c4cb8098d55`, as stated; every step of the fifteen too |
+| **`6816b351a`, the newest, which holds `main` `c9734b4b6`** | `c57a795bc1d2bc323f3c33bdaea4c078cdf6ac07`. All fifteen apply with nothing to mend |
+
+- **`HELD-DEMO-WORDS-ON-115ca35d2`** (`fed0aebc5e178dc7e77bdfd434bb11794cda515d0ad54c70f509cd7b6ef22c2d`): **TAKE.** Compared with the cut I read, every added and removed line is the same.
+- **`DEMO-REAL-MIX`** (`da4b916796e7884eb7db592a1ccc9a55f293abd48e5f053233b7ed409150e8f4`): **TAKE.** It only adds, to one test. My fault that survived, every student planned the whole week, is now red.
+- **The other thirteen** are the files I read. `DEMO-CLASSROOM`, `DEMO-PATH`, `DEMO-WORK` and `DEMO-FULL-CLASS` each have the change they needed, as patches 11, 13 and 14.
+
+**On the newest preview, `6816b351a`, on its own build.** The demo's whole screen check: exit 0 in both views. 66 of 67 teacher screens read the same as before the preview moved; the other was still loading on the earlier walk. A reload keeps the work. The ten demo test files, 67 of 67. The video school's 702 records and the ordinary school's nine forms are the same with and without the fifteen.
+
+**CI's `student-teacher-journeys`, on the ten at `e8dc866bb`, is finished: 21 of 22 jobs pass.** The other, `teams-family-emails`, is the row in `KNOWN-LOCAL-RESULTS.md`: exit 9 twice, with every check ok.
+
+**Running now, on `6816b351a` with the fifteen:** the platform suite in four parts, then `tests/tools` and CI's plain checks. After them, CI's browser jobs on this head.
+
 ### 23 December 2026, 10:40 UTC: what CI would run, on the fourteen
 
 The fourteen: the twelve patches, `CHANGE-5` and `CHANGE-6`, tree `a906856a2cb38e431bcd489615478a185149b77f` on `e8dc866bb`.
