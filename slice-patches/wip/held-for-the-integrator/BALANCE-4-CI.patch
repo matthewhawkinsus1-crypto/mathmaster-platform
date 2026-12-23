@@ -1,11 +1,11 @@
 diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
-index 01f19a0f2..f4ac394b2 100644
+index 4ec78c6..1d1c80a 100644
 --- a/.github/workflows/student-runtime-browser-gates.yml
 +++ b/.github/workflows/student-runtime-browser-gates.yml
-@@ -664,6 +664,11 @@ jobs:
+@@ -669,6 +669,11 @@ jobs:
          env:
            PLAYWRIGHT_MODULE: playwright
-         run: node tests/browser/newStudentViewBarText.mjs
+         run: node tests/browser/newStudentViewSecureTest.mjs
 +      - name: The Balance by mouse and by keyboard alone (the build switch forced on for this test only)
 +        if: ${{ !cancelled() }}
 +        env:
@@ -15,12 +15,12 @@ index 01f19a0f2..f4ac394b2 100644
    # The secure screens (results, navigation, access parity, the tools' Tab
    # round) against stubbed services. secureResults and secureExamNavigation
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index 345e6a6b9..bf0022942 100644
+index 342c807..55b6a82 100644
 --- a/scripts/lib/ciAreas.mjs
 +++ b/scripts/lib/ciAreas.mjs
-@@ -310,6 +310,8 @@ export const CI_AREAS = {
-     // The new student view's phone bar at large text (pass3-student-screens-2) and its harness, the switch forced on.
-     'tests/browser/newStudentViewBarText.mjs',
+@@ -315,6 +315,8 @@ export const CI_AREAS = {
+     'tests/browser/teacherWorkflow/fakeTestCycleService.js',
+     'tests/browser/teacherWorkflow/innerScreensFixture.js',
      'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
 +    // The Balance: the driver, its page and its config, the switch forced on.
 +    'tests/browser/balanceScale*',

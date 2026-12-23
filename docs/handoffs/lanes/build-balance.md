@@ -6,6 +6,10 @@ Branch `claude/lane-build-balance`, cut from main `3c11bfcefb1f3108f362378d71496
 
 ## Where it stands (23 December 2026)
 
+**Re-cut on main `2e9ff54b9927`** (23 December, about 07:55 UTC). Patches 1, 3 and 5 are the same bytes. Patch 2: code unchanged, records only. Patch 4: the same added lines, re-placed. Hashes and trees: `slice-patches/wip/held-for-the-integrator/README.md`. CI's own browser checks are being run on main and with the patches; until they are listed here, that rule is not met.
+
+The rest of this section is about the cut before it.
+
 The integrator's go-ahead by file has come. Patches 1 to 4 are re-cut on main `44403d0d1fe9` (tree after them: `a1b2f1cb5`). **Ready for audit.** Every check ran on that cut and passed: the full platform suite, 22,191 tests with 22,189 pass, 0 fail and 2 skipped; `tests/tools`, 2,051 pass; the emulator test, 6 pass; the browser check, 9 of 9; the off build the same as main's, 784 files; 0 bytes added to the first load. The whole table, and what was not checked, are in `slice-patches/wip/held-for-the-integrator/README.md`.
 
 A fifth patch is one test that goes on after EXIT-TICKET-TIMING-ENDS. **The switch must not go on before that patch is on main.**
@@ -138,6 +142,8 @@ The three conditions of A, and what holds each:
 **Lanes lead, 23 December 2026, 02:56 UTC, in full:** "main moved again: 44403d0d1fe9 (#911 CHALLENGE-ROOM-GONE, #918 HONORS-BUILDER-OFF, which changes Pre-Flight). Make the re-cut you owe me (Object.hasOwn, the two extra cases, README) on 44403d0d1fe9, not 06dfdc16382a, and run the suites once, there." Re-cut; patches 2 to 4 are the same bytes, and patch 1 has its row in the switch table placed again.
 
 **Lanes lead, 23 December 2026, 02:59 UTC, in short:** from audit one's reading of Gate Rider. (1) The Full Assignment Audit sends pasted repairs to the server with no Pre-Flight: add the same switched line Gate Rider adds in `FullAssignmentAudit.jsx`, and show both orders with its patch. (2) The exit ticket timing case is fixed for every tool by EXIT-TICKET-TIMING-ENDS (`864c9a38…04d0`): do not fix it here, say in the README that the switch must not go on before it lands, and put the test that needs it in a separate last patch. Also test "Apply Corrected Question". All done.
+
+**Lanes lead, 23 December 2026, 06:25 UTC, in short:** its own gates on patches 1 to 3 on `e9327740ce0d` pass (22,191 tests, 22,189 pass, 0 fail, 2 skipped). On `2e9ff54b9927` patch 2 no longer applies, because main now has the ledger file it creates: re-cut it, code unchanged, and check 3 to 5. **07:48 UTC:** a new rule for every build lane: run every browser check CI runs that touches a file the patches change, on main alone and with them, switch off and on, and send each one's exit code. A check that turns red is never edited to pass.
 
 ## Questions for the owner
 
