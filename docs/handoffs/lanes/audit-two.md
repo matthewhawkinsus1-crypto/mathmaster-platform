@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| COMBINED-NINETEEN `d2a546340d01…` and ONE-SUBMIT-IN-WORK-VIEW `f74d7552c546…` | **TAKE**, once the owner says yes to the look and the 70 browser jobs still to run on `5083a3cd6aac` are green |
 | LETTER-ALONE-FINISHES `3f9f5fec53fa…` and its words `66224dc54f1a…`, new cut on `5083a3cd6aac` | **TAKE WITH CHANGES**, two, both tried here. The marking rule is as confirmed. The owner's yes and CI's browser jobs still stand |
 | REVIEW-ASKS-FIRST `bc55a033d922…`, REVIEW-TITLE-ONCE `43c23a6a2379…`, re-cut on `5083a3cd6aac`; ASSIGNMENT-MENU-FITS `8303e9a1fd55…` unchanged | **CONFIRMED: TAKE, each**, once the owner says yes to the look |
 | LETTER-ALONE-FINISHES `cebaa97c8c26…` and its words, re-cut `997881f8c412…` | **CONFIRMED: TAKE**, once the owner says yes to the wider rule and CI's browser jobs are in |
@@ -11,7 +12,6 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 | WHOLE-BANK-CHECKER, new cut `430bdf8fcfe4…` on `6cfea1a5890e` | **CONFIRMED: TAKE** |
 | PATH-BANK-REGRESSION-TOLERANCE on SIMILAR-PROBLEM `4992ef0dcf00…` | **TAKE**, once the owner says yes (it marks more strictly) and CI's browser jobs are in |
 | WHOLE-BANK-CHECKER `d3d76b7b7b8c…` on the newest main `c31cb695c453` | Red there: 132 answers were not in its record. Replaced by the new cut |
-| COMBINED-NINETEEN, third re-cut `d2a546340d01…`, and ONE-SUBMIT-IN-WORK-VIEW, re-cut `f74d7552c546…` | **Read right. No verdict yet:** it waits for CI's browser jobs on the new main |
 | LETTER-ALONE-FINISHES re-cut and its words, WHOLE-BANK-CHECKER, on `dc8f618d28a3` | Both hold on the new main, whose marking changed |
 | DEMO-ONE-PLACE `963eedc7f70d…`, the nineteenth demo patch | **TAKE.** But the search it asked for found two more overlaps, older than this patch |
 | Every browser result before 14:20 UTC, 23 December | **Drawn in Inter, not in CI's font.** What I ran again and what still waits is in "The font" below. One verdict waits: WORKSHEET-3 |
@@ -107,6 +107,23 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## COMBINED-NINETEEN and ONE-SUBMIT: the verdict held before, now given. TAKE, once the owner says yes and the last browser jobs are green
+
+**Covers** (polish fixes, question screen lane; files unchanged from the cuts read under "read right, the verdict held"):
+
+| Patch | sha256 | Tree on `716113f5d045` | Tree on `5083a3cd6aac` |
+| --- | --- | --- | --- |
+| COMBINED-NINETEEN | `d2a546340d01cede533ccb49b0049abf1ca28f99d659bc4511d834431d4b28b6` | `a60829a5afb1` | `713b72e7a251` |
+| ONE-SUBMIT-IN-WORK-VIEW | `f74d7552c546733dc8b18d30c490ed98bdcba371a108393eaaffc7e9fab4ad6d` | `150b1526d1d2` | `4a7cc5246c35` |
+
+Rebuilt here; the lane's two trees for COMBINED-NINETEEN are the same as mine.
+
+**What the verdict waited for.** The first cut to be called ready was red in CI's Stage 4 job, so I asked for CI's own jobs before giving the word. The lane reports the first part: 18 jobs on `a60829a5afb1`, 89 steps, every job exit 0, none skipped, all eight sizes of Stage 4 among them. **This is the lane's run, not mine.** What I ran myself on that same tree, and again on `7ce89961f5ce`, agrees with it: Stage 4 at chromebook, laptop and tablet-portrait, and `oneSubmitInWorkView` (178 checks).
+
+**What must still come, from the lane, before either lands:** 70 browser jobs on `5083a3cd6aac`, among them every one that opens the step solver or marks a step, and the six emulator suites. One red there, and this TAKE is off until it is read. ONE-SUBMIT is covered by these jobs only as part of COMBINED-NINETEEN; alone, it has my own runs.
+
+**The owner's:** the visible changes, which have no switch.
 
 ## LETTER-ALONE-FINISHES and its words, the cut that mends two sentences: TAKE WITH CHANGES
 
