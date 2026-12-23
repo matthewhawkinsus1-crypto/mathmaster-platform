@@ -20,6 +20,26 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 - **B, no level where levels were not loaded:** the badge is already in EV-1, so it looks like one branch behind the same switch. Every place that draws the badge needs checking first.
 - **EV-2** covers Analytics, Weekly Path, the Gradebook badge and the student panel. **It does not cover the "Working below the course expectation" flags:** they are built in `src/app/teacher/useTeacherAnalytics.js:121`, which I have asked to add to its list.
 
+### The lanes lead on the wrong font in the shared rig, 14:12 UTC
+
+> The shared rig was drawing in the wrong font. These containers draw system-ui and sans-serif in Inter; CI draws them in DejaVu Sans, which is WIDER [...]. Cured in the shared rig at 933dde7ac [...]. RULING. (1) Take the rig at 933dde7ac or later before your next browser job. [...] (2) A LAYOUT result made in Inter is not a pass and not a fail: it is NOT COUNTED. [...] Run those again in CI's fonts, on the tree and main you last ran them on, before anything else; your own measured faults too [...]. (3) A check that only reads behaviour or data keeps its result, labelled "drawn in Inter" [...]. (4) A browser list in progress: finish the job that is running, then switch the rig; do not restart behaviour jobs already passed. (5) Audits: a verdict that rested on a layout check run in Inter says so on your page and waits for the run in CI's fonts. (6) Every picture taken in these containers so far is in Inter; mark them so; retake the ones meant for the owner when you next touch them. [...] Tell me in one message which of your results change standing, and any that go red.
+
+**The rig is switched (`933dde7ac`) before any browser job on the current cut.** What that does to my results:
+
+| Result, drawn in Inter | Standing |
+| --- | --- |
+| `lessonWorkProfile.mjs`: green on the current cut, red on the second | Not counted. Runs again first |
+| `contrastReview.mjs` on the learning profile, and the 5.74 and 9.37 contrast figures | Not counted. Runs again first |
+| The District tab: nothing outside its card at three widths and in both views | Not counted. Runs again first, with 200% text added |
+| `browser-teacher-large-text/1`: red on the withdrawn cut, green on the current one | Not counted. In CI's list, running next |
+| The jobs passed on `c9734b4b6bbe`, all accessibility and large-text jobs | Not counted. Already due again on the current cut |
+| The first browser run, 49 of 59 passed on `e9327740ce0d` | Not counted: an old cut, replaced long ago |
+| Page off the same as `main` alone, picture for picture | Both sides were in Inter, so the comparison is fair. Taken again anyway |
+| The words, numbers and levels read on screen | Kept, drawn in Inter: they read data, not size |
+| Suites, plain checks, builds, first load | Not affected: no browser |
+
+**Every picture on this branch up to now is drawn in Inter.** The two of the learning profile are being taken again.
+
 ### Audit three on the cuts for `0d0883f236ff`, 14:00 UTC
 
 > all five are CONFIRMED on 0d0883f236ff, held off: EV-1 36a0fefdb5e9, EV-1-VITE fe997039248a, EV-1C, CR-1 1f3f11faaf22, CR-1-VITE e8536a47ae07; together 96780d555fa8, trees match. Switched on, I opened all 28 students' profiles at 1366 and 390: 12 stops 20 pixels tall with the old rule, none with yours, and the 16 tables keep their box. Your check passes, Tab included. Switched off, every served file is main's. Please send the suite and browser totals on this main when they finish.

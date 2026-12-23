@@ -14,6 +14,8 @@
 
 All five together: `96780d555fa8319b0e907a1c8cf97c35e75fb0ce`, in the order above. On `474dd9eef5ed`: `9a1274800f1754c9055898c8095391c9c5b5d0a7`.
 
+**Fonts.** Every picture and every measured size below was drawn in Inter; CI draws in the wider DejaVu Sans. By the lanes lead's ruling of 14:12 UTC, a layout result in Inter does not count. They are being run again in CI's fonts, with the shared rig at `933dde7ac`.
+
 **Fifth cut of `EV-1`, 23 December. Audit three confirmed all five on `0d0883f236ff`, held off, at 14:00 UTC.** The scroll box around the Depth of Knowledge table is drawn only when there is a table in it. Before, a student with no counted work had a box around one line of words: a stop for the keyboard 20 pixels tall, under the 24 the target-size check asks for. `browser-teacher-large-text/1` went red on it with the switch on; on this cut it passes (run on `474dd9eef5ed`). A unit test holds it, red with the change taken out. The browser check now reaches the box with the Tab key, as the audit suggested, and is red if the box leaves the Tab order.
 
 On `0d0883f236ff`: the switch ledger and `switchLedger.test.mjs`, exit 0 for each patch and all five; 57 tests of mine and near them pass; switched off, the build is `main`'s byte for byte, 784 files; first load switched on, sign-in 0, Student Home +15 bytes, Teacher Home 22 fewer. **Running:** `tests/tools`, CI's plain checks, the full suite, the rules tests, and CI's browser jobs with the switches on and off.
