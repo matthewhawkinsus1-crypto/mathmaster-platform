@@ -2,6 +2,26 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 23 December 2026: a new rule, CI's browser checks; two evidence questions wait for the owner
+
+**Running, one after another:** the full suite, the rules tests, the emulator suites, then CI's browser checks on `main` `2e9ff54b9927` alone, with the switches off, and with them on. 76 checks can reach a changed file. All five patches apply on that `main` in the listed order: tree `f5b3cc2a25b0`.
+
+**The first browser run stopped at its two-hour limit** (switches off, first cut, `main` `e9327740ce0d`): 49 of 59 passed; 2 reached my 10-minute limit; 1 failed because the test setup did not start a second server that check needs; 7 did not run. The new run covers all of them.
+
+**My answer on the [evidence map](https://github.com/matthewhawkinsus1-crypto/mathmaster-platform/blob/claude/lane-demo-evidence-screens/docs/handoffs/lanes/demo-evidence-screens/lesson-evidence-map.md)** (read in the code; nothing new run). I agree with it.
+
+- **A, "Below Level" part way through a lesson:** a few lines in `lessonEvidenceProfiles.js`, with tests. The rule My Math Path shares stays as it is. **The cost:** a student who gets easy questions wrong and stops there would not be called "Below Level" either.
+- **B, no level where levels were not loaded:** the badge is already in EV-1, so it looks like one branch behind the same switch. Every place that draws the badge needs checking first.
+- **EV-2** covers Analytics, Weekly Path, the Gradebook badge and the student panel. **It does not cover the "Working below the course expectation" flags:** they are built in `src/app/teacher/useTeacherAnalytics.js:121`, which I have asked to add to its list.
+
+### The lanes lead's message, 07:48 UTC, its three points
+
+> (1) NEW RULE for every build lane [...]: an approved, audited patch of another lane turned a CI browser check red that nobody had run; my gates do NOT run CI's browser workflows. For EV-1, EV-1C and CR-1: run, on main 2e9ff54b9927 alone AND with them (switch off, and on in the rig), every browser check CI runs that touches a file they change (read .github/workflows/ and search tests/browser/), and send me each check's name with its exit code both ways. A check that turns red is never edited to pass.
+>
+> (2) Where do the re-cuts of EV-1 and CR-1 (audit three: TAKE WITH ONE CHANGE each) stand? Send hashes or say what stops you.
+>
+> (3) The demo evidence lane has mapped every reader of the old flat question list [...]: with lessons read, a made-up class of 30 goes from 30 "Establishing Baseline" to 17 On Level, 5 Below, 8 baseline, and EV-1 gives the same level for all 51 students. It raises two questions that touch EV-1 and are now with the owner: (A) a student part way through a lesson called "Below Level" at 82% because lessons run from easy to hard (it recommends "Establishing Baseline" until 3 answers at the course's own level); (B) Home and the live room say "Establishing Baseline" for everyone even with EV-1, because levels are not loaded there. Read the map; tell me in a few lines whether you agree, what EV-1 would need for A, and whether EV-2 as you designed it covers Analytics, Weekly Path, the Gradebook badge and the student panel. No cut until the owner answers A and B.
+
 ## 23 December 2026: EV-1 and CR-1 re-cut after audit three; the last suites are running
 
 **Changed:** two lines of behaviour, each with a test. Table in [`slice-patches/README.md`](../../../slice-patches/README.md). **Running, one after another:** browser journeys, the full platform suite, the rules tests, the emulator suites.
