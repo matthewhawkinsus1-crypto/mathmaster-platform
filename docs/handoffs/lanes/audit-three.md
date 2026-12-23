@@ -2,6 +2,72 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## The font: which of my results count, and one verdict that was wrong (23 December 2026, 14:39 UTC)
+
+This container draws ordinary text in Inter. CI draws it in DejaVu Sans, which is wider. I checked both. So every check of mine that measures where things are, or whether they fit, was made in the wrong font, and by the lanes lead's ruling it is not counted. My rig and the shared runner (`933dde7ac`) now draw in CI's fonts.
+
+**Landing file 02: my NOT YET was wrong. It is not blocked.** The red in private-controls, journey P4 on a phone, comes only in Inter. On main `0d0883f236ff` with landing 01 and 02 (tree `2669b6ee6d1d`):
+
+| Font | P4 |
+| --- | --- |
+| Inter | red, both modes, at 390 |
+| CI's | 44 checks pass, at 390 and at 1366 by 768 |
+
+It does not need the double-click cure before it or with it. The whole job on that tree is queued here.
+
+**The fault on main is real all the same.** In CI's font, main alone, 1366 by 768: one double-click grants the extra attempt and nobody has read the question. In CI's font too, one double-click on "Reset Test session" resets a released Test, at every size. Where a button lands depends on the font, and each device has its own.
+
+| Verdict | What it rested on | Now |
+| --- | --- | --- |
+| The keyboard link is not printed, `4c8cc7176ca5` | eight large-text and accessibility jobs | **waits;** the eight are running again |
+| The answer box, `fab13362e842` | three browser jobs, some of which measure | **waits;** queued |
+| Classes before repairs, `55db92441fe7` | `browser-teacher-large-text/3`, passed in Inter | **no verdict yet;** running again |
+| Double-click cure and the Test questions | private-controls | see the next section |
+| `EV-1`, held off | its profile check | **stands:** all 34 pass in CI's font. The count of small stops over 28 students was in Inter; a 20-pixel line is one line of text in either |
+| Teacher data batch six | 11 browser jobs on an old main | those that measure are not counted; the lane's list in CI's fonts replaces them |
+| Repeated message | counts messages | stands; its picture of what is covered was in Inter |
+
+Kept, drawn in Inter, because they read what the page does and not where it is: own numbers, the save retry's checks, late answers, the secure step journeys, the response inspector's journey.
+
+## The Test questions' new check would go red on CI: TAKE WITH CHANGES
+
+**Covers:** `TEST-QUESTION-TAKES-NO-EARLY-PRESS-AFTER-QUESTION`, `2bece80ad579`, on main `0d0883f236ff` with landing 01, 02, the cure `6b7eff81b5ac` and the repeated message `980fc0664d75`, tree `6526b5252297`. CI's whole private-controls job in CI's fonts: 1,031 checks pass, **1 red,** the same each time: journey P8 at 390, "ready for the retest", "Close retest".
+
+**The patch is right; its check is not.** In CI's font that button and the question's "yes" touch by 8 by 2 pixels at a rounded corner. The check taps there, presses neither, and finds no question open.
+
+**The change, `tests/browser/teacherWorkflow/privateControlsJourneys.mjs`, in `testQuestionJourney`:** call it natural only when the button is really there to press:
+
+`const natural = over.width > 1 && over.height > 1 && await button.evaluate((node, point) => node.contains(document.elementFromPoint(point.x, point.y)), at);`
+
+With it, P8 in CI's fonts passes at all four sizes, 76 checks, and with main's Test screen put back it is red at every size, 64 findings. The other two patches: nothing red.
+
+## A step being typed keeps the cursor: TAKE
+
+**Covers:** `step-keeps-the-cursor`, the new-teacher lane at `62fbd4794`, sha256 `f049628af943`. Trees `f6a24c7469a8` on `474dd9eef5ed`, the lane's; `720df707b670` on `0d0883f236ff`. It replaces `secure-step-check-waits-for-the-cursor`.
+
+**It cures the fault I found, and better than my one line,** which would also have kept the cursor from boxes that should have it. The step itself says whether the box may take it.
+
+- **On `0d0883f236ff`,** Chromebook and phone: the step and backtrack journeys, 174 steps pass; with main's app 8 red, "-12|1" in the step and "25" in the answer. `showTheStep.mjs`: every check passes; with main's app 2 red.
+- **Main's own copy** of the secure journeys on the patched app: nothing red.
+- **My breaks:** only typing counts, and Step Algebra's moves lose the cursor: red. The box never takes the cursor: red at the lane's new check, which nothing in a browser held before.
+- 581 related tests, 0 fail, 0 skipped; ledger exit 0.
+- **Edited checks:** `answerEntryUx.test.mjs` pins the same expression behind the new condition. In the two browser files `fill` became typing key by key, which asks more, and nothing old is gone.
+- **Safari and a real screen reader:** not tried by anyone. By reading, a pressed button that takes no focus leaves the cursor nowhere, so the box still opens with it.
+
+**Owed by the lane:** first load by content, the full suite, and CI's browser jobs in CI's fonts.
+
+## Solver slice 4, cut again: CONFIRMED
+
+**Covers:** `claude/lane-solver-anywhere-design` at `3c72b50b9`, sha256 `a95cf48761d7`. Trees: slice 4 `a4064b92ee3b`, the thirteen `a0aba4045ab1`, with the joined records `c7656e6ba86d`, all the lane's; ledger exit 0 on the whole with the joined records. No product line changed.
+
+**What #944 means for it:** once students have work in a lesson, a teacher can neither turn the solver on nor off there. The save is refused, nothing is changed, and the words say "calculator and tools". I think that is right: the rule a student worked under should not move. The new test asks main's own rule, and goes red when that rule stops holding the tools. 780 related tests, 0 fail, 0 skipped.
+
+**Raise:** those words do not name the solver, so a teacher who only moved that switch may not see what is meant. For the owner when the switch is turned on, not now.
+
+## Grades and TEKS words, new cut: TAKE once the owner says yes
+
+**Covers:** `f301cd506083`, tree `46372ecda6a1`; `eed474506017`, tree `7e5f7687711c`, on `0d0883f236ff`. My raise is mended: all 55 kinds have words, one nobody listed reads "Other kind" and never its code, and a test fails when a new kind has none. The two patches carry the same file of words. 99 related tests, 0 fail; ledger exit 0 on each. The lane ran the edited inspector check in CI's fonts: exit 0. Its other two edited checks are running again there.
+
 ## Main `0d0883f236ff` (#944): EV-1 and CR-1, the late answers, the exit tickets, two word patches (23 December 2026, 14:00 UTC)
 
 Everything here is on main `0d0883f236ff`, every tree rebuilt from scratch.
