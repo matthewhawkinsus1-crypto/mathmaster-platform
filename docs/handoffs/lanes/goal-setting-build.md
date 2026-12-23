@@ -40,6 +40,24 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-23 15:21 UTC: main moved a sixth time, to `dc8f618d28a3` (#936, #946); every held patch applies, no file in common
+
+61 files differ from `0d0883f236ff`. These patches touch none of them: not the answer checking, not Live Challenge, not sign-in or device storage, not authoring. Same six patch files, same sha256.
+
+| patch | tree on `dc8f618d28a3` | ledger against this main |
+| --- | --- | --- |
+| given week `05bde298…` | `a30f210003a85d5024935d9140facfcf07426ebe` | 0 |
+| teacher not greeted `127cb922…`, on top of it | `e9058beb946fde2038655ae8640cbe8714928a61` | in the joined tree |
+| planned is not the given week `4521595a…` | `0f18c0db1e20d16430bee98db271226e72e20a99` | 0 |
+| settings stay with their class `55ed974b…` | `39cfe2070df8824e98dc61f6964ed0317d77ae90` | 0 |
+| list patch `838bdd71…` | `30ea6017b1cbad7f959f676593d8ceafd8b1036c` | 0 |
+| Q253 `8d75f615…` | `b790674778f5edae96deecf69d4f059d8ee598be` | 0 |
+| all six joined | `bbf8f844731059472736b5746b403a04fa4aaedb` | 0 |
+
+**The browser list on `0d0883f236ff` was stopped under a quarter done, by the rule.** 8 of its 57 jobs had passed in CI's fonts, none was red, 2 were running and have no result: `browser-accessibility-ratchet`, `-contrast-and-targets`, `-contrast-dark`, `-keyboard-and-names`, `browser-large-text` 1 to 3, `browser-teacher-large-text/1`.
+
+**Running now on the joined tree above,** the rig at `0464cf0ad`, two jobs at most, one rig: first tools, plain checks, builds, first load by content, lint, ledger, 99 platform test files, the rules suite and six emulator suites; then all 57 browser jobs, with the secure exam job also with `--still-window`. The node checks go first this time because they are short, and main has moved before the browser list could end each time today.
+
 ## 2026-12-23 15:00 UTC: the maths fonts load in the running browser jobs; no result of this lane waits for the second font fault
 
 - **The shared rig is not affected, checked and not assumed.** This lane gives it checkouts whose `node_modules` is a symlink, but the rig resolves the link and mounts the real folder in each job's copy. I asked the servers inside the two running jobs for `mathlive/fonts/KaTeX_Main-Regular.woff2`, by the teacher harness's `/@fs/` path: 200, `font/woff2`, 26,272 bytes, the file's own size, on 5188 (teacher harness) in both and on 5199 in the one that has it.
