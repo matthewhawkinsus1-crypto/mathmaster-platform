@@ -62,7 +62,7 @@ Each changes the usual view, so each also needs the owner's yes.
 
 ## The landing order on main `c9734b4b6bbe`: #901, #925, #926 and #928 TAKE, in that order, once CI's full run passes on each
 
-**Newest: main `c31cb695c453` (#948 and #941 are in). My trees, for the teacher view lane to compare:**
+**Newest: main `c31cb695c453` (#948 and #941 are in). These are the trees that count now; the teacher view lane has the same four:**
 
 | Step | Tree |
 | --- | --- |
