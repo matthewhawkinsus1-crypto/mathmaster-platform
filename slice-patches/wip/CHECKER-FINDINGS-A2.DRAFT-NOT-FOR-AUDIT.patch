@@ -36,10 +36,10 @@ index 5a0fe4bf9..02f5f8922 100644
  ]
 diff --git a/docs/plans/switch-ledger/notes/checker-findings-a2.md b/docs/plans/switch-ledger/notes/checker-findings-a2.md
 new file mode 100644
-index 000000000..b48cc928b
+index 000000000..630c97a04
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/checker-findings-a2.md
-@@ -0,0 +1,9 @@
+@@ -0,0 +1,10 @@
 +# CHECKER-FINDINGS-A2: why each box
 +
 +Row 11 of `docs/plans/2026-12-22-checker-findings-triage.md`. On top of CHECKER-FINDINGS-A1; it needs nothing from it.
@@ -47,6 +47,7 @@ index 000000000..b48cc928b
 +Box d (a fix to live grading; the hunks that are only comments are box c). `functions/shared/answerEquivalence.mjs`. No switch is possible: the lesson screen, the server, My Math Path and the secure tests share this file.
 +
 +- **The fix.** `7x+5y=2,768` is right for `7x+5y=2768`; the page prints $2,768. Only a correctly grouped number, only in an entry with a letter or `=`, and only outside brackets. Lists, points, intervals and sets keep their commas.
++- **Not in a box marked by simplest radical form.** That box has a reader of its own, which this change does not touch. One shipped box is affected, `a2r2-cw-8`: `1,000a^3` is still refused for `1000a^3`, as it is on main. A test pins it as a known gap.
 +- **Only the typed answer, never the key** (audit one). A key with a comma of its own outside brackets is a list, so `x=-5,100` is still right for `x=-5, 100`, and `x=2500` is still wrong for `x=2,500`. 150,000 random answers and keys against main: none right becomes wrong.
 +- **Three second copies are gone, and no verdict changes with them.** `braceGroupEnd` did part of what `closingGroupEnd` does, `wrappedInOnePair` was `wholeBracketBody` again, and `invertInequalityOperator` was four entries of `REVERSED_RELATION`. The bracket helpers were compared with main's on every text of up to eight characters made from `( ) { }`, `x` and a space: 2,015,539 texts, no difference. That pays for the fix: 21 bytes fewer on the student and teacher homes, on main `06dfdc163`.
 diff --git a/functions/shared/answerEquivalence.mjs b/functions/shared/answerEquivalence.mjs
@@ -225,10 +226,10 @@ index 84c8d96d9..f7444029a 100644
    if (!arithmetic && looksLikeArithmetic(left)) return false;
 diff --git a/tests/platform/thousandsCommaInEquation.test.mjs b/tests/platform/thousandsCommaInEquation.test.mjs
 new file mode 100644
-index 000000000..04176f9a8
+index 000000000..a254cd29c
 --- /dev/null
 +++ b/tests/platform/thousandsCommaInEquation.test.mjs
-@@ -0,0 +1,148 @@
+@@ -0,0 +1,162 @@
 +/*
 + * A THOUSANDS COMMA INSIDE AN EQUATION (row 11 of
 + * docs/plans/2026-12-22-checker-findings-triage.md): `7x+5y=2,768` for
@@ -288,10 +289,24 @@ index 000000000..04176f9a8
 +  }
 +  const band = question('m3t2l2-cw-15');
 +  for (const value of ['2,800x+1,200y=236,000', '2,800x+1200y=236000']) assert.equal(verdict(band, 'sales', value), 'right', value);
-+  assert.equal(verdict(question('a2r2-cw-8'), 'radicand', '1,000a^3'), 'right');
++  // An expression, from Unit 3's radicals lesson. Until 2026-12-23 this line used
++  // a2r2-cw-8, which is now marked by simplest radical form: see the known gap below.
++  assert.equal(verdict(question('rx-cw-6'), 'product', '1,000a^3'), 'right');
 +  assert.equal(await onPath({ inputProfile: 'equation', expected: '10^r=10000' }, '10^r=10,000'), true);
 +  assert.equal(await onPath({ inputProfile: 'inequality', expected: 'x>=1250' }, 'x>=1,250'), true);
 +  assert.equal(await onPath({ inputProfile: 'equation', expected: 'y=1234567.5x' }, 'y=1,234,567.5x'), true);
++});
++
++test('KNOWN GAP, not a wanted result: a box marked by simplest radical form still refuses 1,000a^3 for 1000a^3', () => {
++  // The only shipped box this touches. The reader in simplestRadicalFormEquivalence.mjs
++  // does not read a thousands comma, with this change or without it. The day it
++  // does, this test goes red: turn the two 'wrong' lines round to 'right', and keep it.
++  const asked = question('a2r2-cw-8');
++  const radicand = asked.answerFields.find((field) => field.id === 'radicand');
++  assert.equal(radicand.gradingMode, 'simplestRadicalForm', 'the reader this gap is about');
++  assert.equal(verdict(asked, 'radicand', '1000a^3'), 'right');
++  assert.equal(verdict(asked, 'radicand', '1,000a^3'), 'wrong');
++  assert.equal(verdict(asked, 'radicand', '1{,}000a^3'), 'wrong');
 +});
 +
 +test('…and another number, a wrong grouping or a space is still wrong', () => {

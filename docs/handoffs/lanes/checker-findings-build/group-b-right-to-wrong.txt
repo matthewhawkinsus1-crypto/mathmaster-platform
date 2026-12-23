@@ -432,7 +432,7 @@ B4 | mm_A2_5C_v2_numeric-log-to-exp.rewrite | 2^4=16 | 16=16 | wrong | path
 B4 | mm_A2_5C_v2_numeric-log-to-exp.rewrite | 5^2=25 | 25=25 | wrong | path
 B4 | mm_A2_5C_v2_numeric-log-to-exp.rewrite | 7^2=49 | 49=49 | wrong | path
 B4 | mm_A2_5C_v2_role-error-repair-both-directions.exp-rewrite | 2^2=4 | 4=4 | wrong | path
-B4 | mm_A2_5C_v2_role-error-repair-both-directions.exp-rewrite | 3^4=81 | 81=81 | wrong | path
+B4 | mm_A2_5C_v2_role-error-repair-both-directions.exp-rewrite | 5^4=625 | 625=625 | wrong | path
 B4 | mm_A2_5C_v2_role-error-repair-both-directions.exp-rewrite | 4^4=256 | 256=256 | wrong | path
 B4 | mm_A2_5E_v2_common-log-valid-candidate.exponential-check | 10^1=10 | 10=10 | wrong | path
 B4 | mm_A2_5E_v2_common-log-valid-candidate.exponential-check | 10^3=1000 | 1000=1000 | wrong | path

@@ -80,6 +80,7 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 - **2026-12-23, 16:40 UTC, the lanes lead, to every lane and audit.** Main moved at 16:32 UTC to `c31cb695c453` (#948 a reopened Warm-Up, #941 content fixes 1). A browser list already running finishes on its base and is not restarted. Check now, and say only what changed: (1) does every patch still apply, same sha256, what tree, ledger on its parent and on the whole stack; (2) does a patch touch the server files, the Path bank or its release identity, a lesson file or `fakeServer.js`; (3) after the running list ends, run again on the newest main only the jobs that load a built file that differs. Mains with finished green CI: `c9734b4b6bbe`, `480698680928`, `0d0883f236ff`. The run on `dc8f618d28a3` was not finished at 16:15. Two chance reds to know: `newStudentViewSecureTest.mjs`, "a course Test at 1366: trying every way out is as many integrity events as today", is red on main alone two times in three, so run it again on main alone and report both; and the first-page timeout in `afterLastMiss.mjs` and `unansweredChoiceGates.mjs` under load is not a verdict, so run it alone on a warmed rig.
 - **2026-12-23, 16:43 UTC, the lanes lead, to every lane and audit.** Which browser jobs need the newest main after a running list ends. Between `dc8f618d28a3` and `c31cb695c453` one built file differs, `assets/PathCoverageAudit.js` (Administration, "Path coverage"), and it is not in the first load; found by the goal lane and the row 167 lane, all 740 files compared. Run again only: (a) jobs that open Path coverage; (b) jobs that drive the demo school or the teacher-workflow harness through a submit or a mark, since `fakeServer.js` runs the changed marking code; (c) jobs that read a lesson file, a draft or the Path bank that changed. Name the jobs and why. Everything else stands on `dc8f618d28a3`.
 - **2026-12-23, 16:45 UTC, the lanes lead.** "Yes: stop the list (no job has finished) and run all 70 once on c31cb695c453, after your answer sweep and the whole suite there, two jobs at most. The rule exists to save work, not to spend it; where nearly every job would run twice and nothing is finished, moving is right. Write the reason in your status file. Once it has started there it stays there, whatever main does."
+- **2026-12-23, 16:49 UTC, the lanes lead.** "Choice 1, with conditions, because choice 2 changes a grading file that is the integrator's by name and A2 must not grow to get its own test green." (a) A2's product code unchanged. (b) The expression example comes from a real shipped box A2 still repairs, shown red without A2. (c) `a2r2-cw-8` is pinned as it is on main, in a test whose name says it is a known gap and not a wanted result; when the radical reader learns the comma the test is turned round, not deleted. "This narrows what A2 claims; it does not loosen a check on main: say so, with old and new line, in the README." (d) A2's words for the owner gain the limit, in plain words a teacher would understand. (e) Row 11's count is taken again on this main and stated. New sha256 to audit one. Teaching the radical reader the comma changes `simplestRadicalFormEquivalence.mjs`, and is the integrator's and the owner's to order.
 
 ## Audit verdicts
 
@@ -105,6 +106,24 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
   - I had only the lead's summary: the branch it named for the full text, `claude/lane-audit-one`, is not on GitHub.
 
 ## Latest, newest first
+
+### 23 December, 16:53 UTC: A2 re-cut by the ruling, and the sweep on `c31cb695c453`
+
+**A2 has a new sha256, `72868ca1cad8acfd1446c3182a84d92530d419a7d5ea6526c0e2ee2d80230b8a`.** Only its test and its note changed; its product code and ledger records are the same. The other nine patches and both joins are the same files. The trees, the old and new line, and A2's words for the owner are in `slice-patches/wip/README.md`.
+
+| What ran on `c31cb695c453` | Result |
+|---|---|
+| A2's test file, 7 tests | pass |
+| The same with A2's product change taken out | 3 fail, the row 11 test among them; the known-gap test passes, as it should on main |
+| The radical reader taught the comma, in scratch | the known-gap test fails, as it should |
+| A2's 17 mutations | all caught |
+| Switch ledger, each patch on its parent and all three landing routes, with A4 and without | exit 0 each |
+| The answer sweep, 214,662 answers, main against all ten | 0 keys refused; the screen and the server never differ |
+| Answers that stop being right | 483 rows, 436 different, as before. #941 gave one Path question new numbers, so `81=81` for `3^4=81` left the list and `625=625` for `5^4=625` joined it, by the same rule (B4) |
+| Answers that become right | 388 rows. Only `a2r2-cw-8`'s two left since `dc8f618d28a3`, and none is new |
+| Row 11 | 24 answers in 17 boxes of 16 questions; 25 in 18 of 17 before |
+
+The full suites are still running, on the stack with the old A2. The two stacks differ only in A2's test file and note, so the old test is expected to fail there once more. The new A2 is what the plain checks and the browser list will run on.
 
 ### 23 December, 16:49 UTC: one red on `c31cb695c453`, in A2's own test
 

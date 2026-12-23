@@ -2,49 +2,42 @@
 
 **Nothing may apply these files.** The audit may read them. They are not delivered: the table says what each still waits for.
 
-## The current files: all on main `dc8f618d28a3`, in this order
+## The current files: all on main `c31cb695c453`, in this order
 
-**This table replaces every tree and sha256 further down for A1 to B6.** Main's #946 changed the same functions, so seven were cut again. The older files are in this branch's history and fit only main `480698680928` to `0d0883f236ff`.
+**This table replaces every tree and sha256 further down for A1 to B6.** Base tree `f1f3c37a2a5fcf82981e07cae70ddbf71d32d3f6`. Each patch goes on the one before it. Seven of them were cut again on `dc8f618d28a3` to meet #946. The new A2 needs `c31cb695c453`: its known-gap test names a setting that #941 added.
 
-Base tree `b37019eb21590450b7625f5476b7ff85884978aa`. Each patch goes on the one before it.
-
-| Patch | File | Tree it gives | sha256 of the file |
+| Patch | File, against the last cut | Tree it gives | sha256 of the file |
 |---|---|---|---|
-| A1 | re-cut | `47e369b00d426da3de71feaeec338fc1a6cfa5ca` | `bcf1c87c6c315a3b3fee3c15415fe1988d092097c3c1a7c149cb8ec14e727cde` |
-| A2 | re-cut | `7a6bff6654c0fa3fe9510e8c157e37e1431505da` | `1b218d79230a09f81d6f3ee5b890303d00423ef333e8caa5c9fc08e2977e2b5b` |
-| A3 | the same file | `d8b00be8a3ee860869e7e168efc3c19438e3cafb` | `b426ca804dff43840f8123064b445bdd4f7cd7f1fe4b3c29ffc1d5684f26c3d9` |
-| A4 | re-cut | `4ed5afed6318cf9c13cbed352faccf171bb9b213` | `6a3ab12f0ef9f1675af2a9fd84979d56e0fced3c100d23ab462e6394319839ee` |
-| B1 | the same file | `b408b8498784caf0eb1a2789562f97b25392ff22` | `33e8f1882b43cea49a016c6b20eb0cdb134c3190300fa85860b189cbf4180f5e` |
-| B2 | re-cut | `ebdefd2ad82ded7cda264f5c0548d6727b844dc2` | `8e4ed6daefa769e99c360482ef97f8490d3bd451d3f0a3dc6de50206e4153d9c` |
-| B3 | re-cut | `c22a4a77076c038ac0c2c95b701d52c1eea036a6` | `7097dfb9d3a05dd8df565672dca2f163af362040fdd61ce37f6fbd7bcf402314` |
-| B4 | re-cut | `8e19366a60e9148f0073f59644b2b7f50e1ef33f` | `7bb3c659f811234709c5dc293c9ce712819f4d31d370c8430ef238a8d700b359` |
-| B5 | re-cut | `34057652c62f8036c2aae60c0c3e1b4fdcb3357b` | `a182e541e296d46c7cf52fee891aa90720e744c609497f8388dbeadf1ce2f995` |
-| B6 | the same file | `716a35965eb8c9e21be7b52f1d42f30945aa7e73` | `ae99971128522075b81d40d831c26d64d1e3db329880240988241cd708295ec5` |
+| A1 | the same file | `c47032a87121323d7479cef30d2100fb8208c1d2` | `bcf1c87c6c315a3b3fee3c15415fe1988d092097c3c1a7c149cb8ec14e727cde` |
+| A2 | **re-cut 23 December: its test and note** | `43b07ca3f141efe0d87107f60fda7943a4d64a61` | `72868ca1cad8acfd1446c3182a84d92530d419a7d5ea6526c0e2ee2d80230b8a` |
+| A3 | the same file | `93626dacb8d4ff6154d9768ae22dafb2524b7b56` | `b426ca804dff43840f8123064b445bdd4f7cd7f1fe4b3c29ffc1d5684f26c3d9` |
+| A4 | the same file | `8ca54b6b3383d7428b7f307247ae62078a7da456` | `6a3ab12f0ef9f1675af2a9fd84979d56e0fced3c100d23ab462e6394319839ee` |
+| B1 | the same file | `f429970467e4fa3f8c45575c30ce144d06c234eb` | `33e8f1882b43cea49a016c6b20eb0cdb134c3190300fa85860b189cbf4180f5e` |
+| B2 | the same file | `3f02ba82bb5c281cc2e5772adabb83004e67d3ac` | `8e4ed6daefa769e99c360482ef97f8490d3bd451d3f0a3dc6de50206e4153d9c` |
+| B3 | the same file | `cd534d2c9152e91bb8aeaa29f7bea69ec380546b` | `7097dfb9d3a05dd8df565672dca2f163af362040fdd61ce37f6fbd7bcf402314` |
+| B4 | the same file | `a3bca754e3861470f944fc32c20c8dd0b7354a34` | `7bb3c659f811234709c5dc293c9ce712819f4d31d370c8430ef238a8d700b359` |
+| B5 | the same file | `d32e631b1dd5f2c4e9b013e542020b0a55c05cdc` | `a182e541e296d46c7cf52fee891aa90720e744c609497f8388dbeadf1ce2f995` |
+| B6 | the same file | `ffe04059ddab041fb10802fc25f235475bd61270` | `ae99971128522075b81d40d831c26d64d1e3db329880240988241cd708295ec5` |
 
-- **What changed in the code: one name.** The changed lines of all ten together are the same as before, except that B3's new argument goes on `sameValueAsProducts`, main's new name for that function. The rest is where the lines sit, and the ledger records.
-- **A4 also applies on A1 alone.**
+### What A2 claims now, and what changed
 
-### The same files on main `c31cb695c453`
+#941 marks the lesson box `a2r2-cw-8` ("100a² · 10a =", key `1000a^3`) by simplest radical form. That reader does not read a thousands comma, so A2 no longer repairs the box. By the lead's ruling A2's product code is unchanged and its claim is narrower. **This does not loosen any check that is on main.**
 
-Every file above, and both ledger joins, apply here unchanged, with the same sha256. The switch ledger passes for each patch and on every landing route. Base tree `f1f3c37a2a5fcf82981e07cae70ddbf71d32d3f6`.
-
-| On | Tree it gives |
+| In `thousandsCommaInEquation.test.mjs` | Line |
 |---|---|
-| A1 | `c47032a87121323d7479cef30d2100fb8208c1d2` |
-| A2 | `56f0aa70199678562ae40b3e63ef7ec66d2cb79b` |
-| A3 | `c9bbd71ecdec7a6c8d97dc76b8f9175abac30ab4` |
-| A4 | `616c036224f426fcfe4b87f61b7715a325161515` |
-| B1 | `a168d9f4b3095d585f7139af42acf743afb49c9c` |
-| B2 | `c0eaeb12f5cb657d7718dfcf3ae1e2699480198d` |
-| B3 | `101d3f260e2fd9a882ab7258f8337c81d8d91bff` |
-| B4 | `6965f39bdb44830c4a4f61cf7cf3220178fdf485` |
-| B5 | `ac82d0f1b92e7b4b97453fbdea759ae3845f0745` |
-| B6 | `24537c574c3cccf3fc3c9bfbf99b5ede3c57e60f` |
-| B6 without A4 | `3dc08e6b46cb427330bb5eef639a2f6d30a7b5d7` |
-| Join A1 to B6, with A4 | `5926111cf70e5702426bc4235d41fbed52829dd4` |
-| Join A1 to B6, without A4 | `25e140d1b83464adc40a4a5cac2393e94b6bc972` |
-| Join B1 to B6, with A4 | `4456994ef145d110efea801cb6cf37d5f067269c` |
-| Join B1 to B6, without A4 | `a660ccfae961452eb2bff0babed06a8d174c54b2` |
+| Old | `assert.equal(verdict(question('a2r2-cw-8'), 'radicand', '1,000a^3'), 'right');` |
+| New | `assert.equal(verdict(question('rx-cw-6'), 'product', '1,000a^3'), 'right');` |
+| New test, "KNOWN GAP, not a wanted result: …" | `a2r2-cw-8` still refuses `1,000a^3` and `1{,}000a^3`, as on main. When the radical reader learns the comma, this test goes red, and it is to be turned round and kept |
+
+- **`rx-cw-6` is a shipped box** (`3_Radical_Expressions`, key `1000a^3`). Asked directly, it refuses `1,000a^3` on main alone and takes it with A2.
+- **Row 11, counted again on this main: 24 answers in 17 boxes of 16 questions become right** (11 lesson boxes, 6 on My Math Path). It was 25 in 18 boxes of 17 questions. Each was tried as typed (`7x+5y=2,768`) and as the maths editor saves it, so the sweep has 48 rows, 50 before. The one that left is `a2r2-cw-8`.
+
+**A2's words for the owner:** "A student who types a big number with its comma, such as 7x + 5y = 2,768, is marked right, the same as 2768. This does not reach boxes marked for simplest radical form. One lesson question has such a box today: there 1,000a³ is still marked wrong, as it is now, and 1000a³ is right."
+
+### Notes on the cut
+
+- **What changed in the code when they were cut for #946: one name.** The changed lines of all ten together are the same as before, except that B3's new argument goes on `sameValueAsProducts`, main's new name for that function. The rest is where the lines sit, and the ledger records.
+- **A4 also applies on A1 alone.**
 
 ### How each patch meets #946
 
@@ -118,7 +111,7 @@ Six more, on main `e9327740ce0d` with A1, A2 and A3 applied, in this order. **Ea
 
 ## Ledger joins, held: records only, no product code
 
-Made on main `dc8f618d28a3`. Each goes on last, over B6, in the same pull request. Each is the same file with or without A4.
+Made on main `dc8f618d28a3`; the same files fit `c31cb695c453` with the new A2. Each goes on last, over B6, in the same pull request. Each is the same file with or without A4.
 
 | Join | For | Changes | sha256 of the file |
 |---|---|---|---|
@@ -127,9 +120,9 @@ Made on main `dc8f618d28a3`. Each goes on last, over B6, in the same pull reques
 
 | Join | A4 in the stack | Base tree | Tree it gives |
 |---|---|---|---|
-| A1 to B6 | yes | `716a35965eb8c9e21be7b52f1d42f30945aa7e73` | `7f6b9170816ec34598b0c4345d8fb91a5f8219a9` |
-| A1 to B6 | no | `285b23ac53da9705d0a29a858d6bb9440fbca2f9` | `148af73d7b348bbd8a63b1976ccc058a5c2da951` |
-| B1 to B6 | yes | `716a35965eb8c9e21be7b52f1d42f30945aa7e73` | `bac3a1c7ab36afdd642c3b6975b7148957190946` |
-| B1 to B6 | no | `285b23ac53da9705d0a29a858d6bb9440fbca2f9` | `4f69f172c4aa81e56986d4140d76b57997ecd38c` |
+| A1 to B6 | yes | `ffe04059ddab041fb10802fc25f235475bd61270` | `9d4bc74ad1a442cb454a2d9d8cd1b2227f8ce5e7` |
+| A1 to B6 | no | `e7dae24200729114bdaf345c5d76560d72ee613d` | `6b5801287e243d71029f234cad857f3df456ab88` |
+| B1 to B6 | yes | `ffe04059ddab041fb10802fc25f235475bd61270` | `e857a765710409de3a8bf1dee0e4845893800bda` |
+| B1 to B6 | no | `e7dae24200729114bdaf345c5d76560d72ee613d` | `93a557ad8239924048d9a1ae51cef5a592dfb89f` |
 
 **Neither fits another shape.** If only some of B1 to B6 are taken, or one of these files changes on main first, make the join again: `docs/handoffs/lanes/checker-findings-build/ledger-join.py` shows how these were made.
