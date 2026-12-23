@@ -4,7 +4,25 @@ Branch `claude/lane-ll-audit-worksheets`. The patches are on `claude/lane-worksh
 
 All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Every sha256 matched, and each tree from patch 4 on is the one the lane's README names.
 
-## Newest: 9.R10 and all laid on it, at `2532476b7`, 23 December (read this first)
+## Newest: 9.R10 is withdrawn, 23 December (read this first)
+
+**9-KEY-WORDS.R10: NOT YET. I gave it TAKE before my full suite had ended, and it is red.** `main`'s own test "no module outside the adapter reaches into MathLive internals" (`tests/platform/mathLiveCompat.test.mjs`) fails: 9's rule reads MathLive's markup in `assignmentWorksheetPdf.js`, which only `src/platform/math/mathLiveCompat.js` may do. Exit 0 on `main`, on 8 and on 9.R9; exit 1 on 9.R10 and all above it. **Nothing from 9 up can land on this cut.** The code of 10 to 18, 13, 4D, 4B and 4C stays as read; they need laying again on a new 9.
+
+**4B.R7 (`ce27c18b`) and 4C.R6 on the shuffle pair's 2C-MIN:** the two test lines are in, 14 of 14, red with the prop taken out; code unchanged. TAKE once 9 is, and only with that pair.
+
+**Page counts, and why they differ from the lane's.** Tree after 16 at `2532476b7`, `main` `0d0883f236ff`, 171 sheets, one setting changed at a time:
+
+| Fonts | Lesson titles | Made-up viewer | Student | Teacher | Key |
+| --- | --- | --- | --- | --- | --- |
+| CI's | real | `sample-viewer` | 1086 | 1282 | 739 |
+| Inter | real | `sample-viewer` | 1086 | 1282 | 739 |
+| CI's | missing, as in my runs until now | `sample-viewer` | 1085 | 1279 | 739 |
+| CI's | missing | `viewer-one`, other lesson ids | 1084 | 1279 | 739 |
+
+- **The fonts move no sheet.** The titles move 4 sheets by a page, the viewer 1. The lane's 1,083 and 1,280 fit that: each student gets their own numbers, so an exact total holds for one viewer only.
+- **My page counts above and below this section were made without the real titles and in Inter.** They compare one patch with another; they are not totals for the board. The runs in CI's fonts with real titles, on `main` and after 4E, 13, 16, 18 and 4C, are under way. No box at or over the foot's line in the four runs of this table.
+
+## 9.R10 and all laid on it, at `2532476b7`: the TAKE of 9 is withdrawn, see above
 
 **9-KEY-WORDS.R10: TAKE. With it TAKE:** 10.R10, 11.R10, 12.R9, 14.R7, 15.R6, 16.R5, 13.ON-16.R9, 4D.ON-16.R7, 17.R2, 18.R2 and the joins 1 to 15 and 1 to 16, under the conditions already named. **4B.R6: still NOT YET** on the shuffle pair's new form, for its two test lines; 4C waits with it.
 
