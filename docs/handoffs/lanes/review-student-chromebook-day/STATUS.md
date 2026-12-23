@@ -14,7 +14,8 @@ on `0d0883f236ff`: tree `27e6e5c4f89a`, ledger 0.
 **The new student view (#942)** draws questions with the same engine. Driven with its switch on in a local build: findings 28 and 29 are there on `main`, and gone with the
 own-numbers fix.
 
-**Fonts (from 14:14 UTC).** Until then this lane's browsers drew in Inter; CI draws in DejaVu Sans, which is wider. `rig/inside.sh` now draws in CI's
+**Fonts (from 14:14 UTC).** Until then this lane's browsers drew in Inter; CI draws `system-ui` in DejaVu Sans (wider) and
+"Segoe UI" text, most screens, in Liberation Sans (narrower), so a layout result in Inter says little either way. No patch was changed or held for a layout red seen in Inter. `rig/inside.sh` now draws in CI's
 fonts, says so in its log, and refuses to run if it cannot. **Not counted until run again:** every check that measures layout made before that, and the measured
 parts of findings 18 and 23 and of "Chrome's own zoom" (rows of toolbar, what covers what). Letter sizes in pixels do not depend on the font. Every
 picture in `shots/` so far is in Inter. Checks that read behaviour or data keep their result, "drawn in Inter".

@@ -9,6 +9,6 @@ for name in system-ui sans-serif "Segoe UI"; do
   drawn="$([ -f "$FONTCONFIG_FILE" ] && fc-match -f '%{family}' "$name")"
   [ "$drawn" = "DejaVu Sans" ] || { echo "REFUSED: $name would be drawn in '$drawn', not CI's DejaVu Sans" >&2; exit 97; }
 done
-echo "font: CI's (DejaVu Sans), $(date -u +%H:%M:%S) UTC" >&2
+echo "font: CI's (ciFonts.conf), $(date -u +%H:%M:%S) UTC" >&2
 export FIREBASE_CLI_DISABLE_UPDATE_CHECK=1 TZ=America/Chicago
 exec unshare -n python3 "$(dirname "$0")/netns.py" "$@"
