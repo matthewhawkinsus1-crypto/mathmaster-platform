@@ -15,15 +15,16 @@ The owner's words: "Yes open the 6-8 tools lane." Build now, behind switches; de
 | 5 | Ten 8.10C drafts for Shapes on the Plane | Written, in neither bank; needs the new courses lane's two tool patches first | `slice-patches/GRADES-6-8-4-shapes-8-10C-drafts-delivery.md` |
 | 6 | Circle graphs (7.6G), and 5 questions | Built, off (`PATH_DATA_DISPLAYS`, the same switch as piece 2); lands after patch 3; both audits take it, final | `slice-patches/GRADES-6-8-5-circle-graphs-delivery.md` |
 
-## Three teacher faults (from the review of a new teacher's first hour)
+## Four teacher faults
 
-Separate patches, each on `main` `5f52032a5c5c`, in any order. All three were seen happening in the demo school before the fix, in a local build with every outside request blocked. None has a switch, because they fix what a teacher already uses. None adds a byte to the first load.
+Separate patches, in any order. The first three come from the review of a new teacher's first hour and sit on `main` `5f52032a5c5c`. The fourth was found by audit eight and sits on `44403d0d1`. None has a switch, because they fix what a teacher already uses. The first three add nothing to the first load; the fourth adds about 54 compressed bytes to the teacher's Home.
 
 | Finding | What changes | Patch and note |
 |---|---|---|
 | 57 | "Submit" on the proctor monitor asks before it ends a student's test | `slice-patches/proctor-submit-asks/` |
 | 56 | "+ Points" in the new teacher view names the student | `slice-patches/new-view-points-name/` |
 | 58 | Emptying a class's TEAMS section and saving asks before it unlinks the class | `slice-patches/teams-unlink-asks/` |
+| Audit eight | "Review / Edit Setup" refuses to change a lesson's rules, classes or questions once students have work in it, and says why | `slice-patches/setup-edit-guard/` |
 
 **New words for the owner to approve.** 56 adds none.
 
@@ -35,6 +36,12 @@ Separate patches, each on `main` `5f52032a5c5c`, in any order. All three were se
 - 58, text: "It is linked to 15001/01. MathMaster stops sending this class's grades to TEAMS until you type a section and save again."
 - 58, buttons: "Keep it linked" and "Unlink"
 - 58, when nothing is linked and the box is empty: "Type a TEAMS section first."
+- Edit Setup, refused, title: "Nothing was saved"
+- Edit Setup, refused, text: "Students already have work in this lesson, so its calculator and tools cannot change. To use the new setup, duplicate the lesson and change the copy. To save anything else here, first put back what cannot change." The middle names what changed: question versions, Standard and Honors settings, student supports, calculator and tools, delivery, grading, evidence rules, classes, questions.
+- Edit Setup, when the server cannot be reached: "MathMaster could not check whether students have work in this lesson. Check your internet connection and save again."
+- Edit Setup, when only a test's own settings fail: "The setup was saved, but its test settings were not", with the server's reason
+- Edit Setup, when the list does not reload after a save: "Saved, but the list did not refresh" and "Refresh the page to see the change."
+- Edit Setup, on locked question repairs: "MathMaster is checking whether students have work in this lesson. Its questions stay locked until it knows." and "MathMaster could not check whether students have work in this lesson, so its questions stay locked. Close this review and open it again."
 
 ## How to turn on data displays or place a point
 
