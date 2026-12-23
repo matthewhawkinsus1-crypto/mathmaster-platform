@@ -79,8 +79,8 @@ keeps no step record, so there the rule sees one step at a time. The locked answ
 
 ## Checks
 
-- Full platform suite, with all of these patches together: running; the result is added here when it ends.
-- Emulator suites: running on this cut; the result is added here when they end.
+- Full platform suite, with the step-credit and late-answer patches together: 22,207 tests, 22,205 pass, 2 skipped, none failed.
+- Signed-in callable suite 108 of 108; the other emulator files that go through submission 136 of 136.
 - Its own tests: `stepProgress.test.mjs`. 48 planted faults, each turns the tests red.
 - The browser run of the first cut (five journeys on the real relation board, no difference between screen and
   server) was not repeated: the boards' own code is the same in both cuts.

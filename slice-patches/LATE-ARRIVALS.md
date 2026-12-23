@@ -56,7 +56,7 @@ reviewLateAnswers, sweepStudentResponseCheckpoints`.
 - Signed-in callable suite 123 of 123. Other emulator files that go through submission 136 of 136.
 - Two emulator files changed what they expect, as this rule means them to: late work with no saved draft is held, and
   counts once the teacher says so. No test was removed.
-- Full platform suite, with all of these patches together: running; the result is added here when it ends.
+- Full platform suite, with the step-credit and late-answer patches together: 22,207 tests, 22,205 pass, 2 skipped, none failed.
 - The teacher's panel in a browser at 1366 by 768 and 390 by 844, against a stand-in server: list, count, do not
   count, nothing waiting, and a failure. No sideways scroll.
 - First load, gzip as the budget counts it: student home 692.6 KB, teacher home 804.2 KB. The check passes.

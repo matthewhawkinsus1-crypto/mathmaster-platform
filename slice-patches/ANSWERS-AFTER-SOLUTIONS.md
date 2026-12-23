@@ -44,6 +44,6 @@ revokeRewardGrant, setLatePassClassPolicy, undoLatePassUse, undoPracticePassRede
 - Its own tests: `tests/platform/answersAfterSolutions.test.mjs`, and seven through the signed-in callables on the
   emulator (`tests/integration/callableBoundaries/answersAfterSolutions.test.mjs`). 11 planted faults, each red.
 - Signed-in callable suite 115 of 115. Other emulator files that go through submission: 136 of 136.
-- Full platform suite, with all of these patches together: running; the result is added here when it ends.
+- Full platform suite, with the step-credit and late-answer patches together: 22,207 tests, 22,205 pass, 2 skipped, none failed.
 - First load, student home, gzip as the budget counts it: 708,978 bytes; the budget is 709,627. The check passes.
 - The page's wait was tested without a browser.
