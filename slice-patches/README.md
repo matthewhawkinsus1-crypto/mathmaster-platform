@@ -64,10 +64,11 @@ Apply these in this order on `main` `06dfdc163` with pull request 931 merged. Ea
 
 **Files 4, 5 and 7 were cut again on 23 December, and file 1 has a fix commit.** A test that runs only against an emulator (`answerFormKeyServerUnchanged`) keeps a stored copy of one lesson and a recording of what four server calls answer, write and read with it. These files correct that lesson, and another test makes the stored copy follow. The recording had not followed. It does now. On the code before the answer-form check (`cbd6565cf^`) and on today's code, the recordings are the same, byte for byte. Against the old recording, files 1 and 4 change only the fingerprints of the stored lesson. Files 5 and 7 also correct question 14, which the test sends, so the `planHash` in the answers and the fingerprints of the version event and the repair history change too. Audit ten takes the fix and all three recordings. The trees from PR-2 on are now on `main` `5e709c6d2` with file 1 and its fix.
 
-**Gates.** These runs did not include the emulator suites. Those, and a new full run on the new tree of PR-8, are going now. The first two runs below were on the trees before that change, which is one lesson and one new test file:
+**Gates.** On the tree of PR-8 (`d319e6020`), which holds all eight files and the fix, on `main` `5e709c6d2`:
 
-- PR-1 to PR-4: 22,348 tests, 0 fail.
-- PR-5: 22,440 tests, 0 fail.
-- PR-3 to PR-8 as they are now: one full run on the tree of PR-8, which holds all eight. 22,560 tests, 22,558 pass, 0 fail, 2 skipped as on `main`. Lint and build exit 0, and first load is within the baseline.
+- `npm run -s test:platform`: 22,622 tests, 22,620 pass, 0 fail, 2 skipped as on `main`.
+- Every other test command of `full-platform-suite.yml`, the emulator suites included: 38 commands, 1,654 tests, 0 fail. They ran on the same tree without the last comment in file 5.
+- Lint and build exit 0, and first load is within the baseline.
+- The ledger exits 0 for each file on the one before it.
 
-The ledger and the writing check exit 0 for each file.
+The browser suites were not run here. They run in each pull request's own checks.
