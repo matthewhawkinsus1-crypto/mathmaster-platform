@@ -47,6 +47,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | ANSWER-CHECK-3 `f255823de046…`, after ANSWER-CHECK-2 | **TAKE**: nothing loads it. Two things are owed before any screen shows "checked": guided notes, and hints that name a wrong answer in words |
 | ANSWER-CHECK-6, second cut `450a9270dea6…`, after ANSWER-CHECK-5 | **TAKE**, final: the lane's full run is clean, 22,213 tests, 0 fail. Nothing loads it. A screen that shows "checked" must say that the hints still need reading. Replaces `217e691fd7de…` |
 | ODD-ROOT-POWERS `e774ac45d8c0…`, on main `c9734b4b6bbe` | **TAKE**, once its full run is clean. It mends the step solver fault on main. Live on deploy: Functions and the site |
+| WRITE-IT-AS-A-ROOT `4417748bb759…`, on main `c9734b4b6bbe` | **TAKE**, once its full run is clean. A warning for teachers before publishing; no mark changes. The look of it is for the screen audit |
 | ANSWER-CHECK-7, second cut `b09e8cd31b83…`, after ANSWER-CHECK-6 | **TAKE**, final: the lane's full run is clean, 22,219 tests, 0 fail. Nothing loads it. Replaces `18d1d22a5c78…` |
 | CORRECTIONS-ON-HOLD `abad7c4cc585…`, on SECURE-TEST-ON-HOLD | **TAKE**, once a full run holds it. Live on deploy: Functions |
 | The built-in AI patches, cut again on main `c9734b4b6bbe`: PROVIDER-MOVE `4157d68aed2c…`, LESSON-LINKS `fdef4cad3873…`, INSTRUCTION-ALARMS `c225d5b8baaf…`, TEST-NETWORK-GUARD `41b00d6fba4f…`, AUTHORING-CARDS `cb3e79a5939a…`, CARDS-CORRECTIONS `7269a04fb00b…`, ANSWER-CHECK `36e6f060bb98…`, -2 `9b779db8a8f8…`, CARDS-PREDICT `6640ff3b04c8…`, ANSWER-CHECK-3 `fb0ec6167b54…`; -4 to -7 are the same files | My earlier verdict on each **carries over**, once the full run of all fourteen is clean. Off, or loaded by nothing |
@@ -1179,6 +1180,14 @@ The rule is the right one, and the server and both boards use the same code. Its
 - **Owed:** (1) writing a perfect square as a square is progress, and so is the arithmetic beside it; (2) dividing by a common factor in two goes ends where one go does; (3) working out a fraction beside a finished letter earns; (4) the note for the owner names the work that still ends lower.
 - **Tests:** 6 of my 10 faults stay green, the three allowances among them. The lane has the list.
 - Ledger 0 on its base, lint 0, 120 of 120 tests of these steps pass. **Not run:** the full suite, the emulator, a browser.
+
+## WRITE-IT-AS-A-ROOT (`4417748bb759…`, on main `c9734b4b6bbe`, tree `70737323d3ed`): TAKE, once its full run is clean
+
+- **Can it tell a teacher to write a different equation?** I tried 12,000 random ones. It quoted a root for 2,861: 2,804 are the same equation at every point I tried, and none is different. My own reader cannot take the other 57, one way of writing brackets, `{(x + 1)}`; those I looked at are right. Every root quoted opens the tool that undoes it.
+- **False alarms:** 26,573 question entries in the repository's files give the same messages with and without it.
+- Broken input does not stop it. It stays silent for some ways of writing a power, such as square brackets. The teacher is then where they are today.
+- 1,621 nearby tests, 0 fail. 8 of 8 faults of mine red. Ledger 0, lint 0, build 0, a student's Home 686.0 KB. It also applies on ODD-ROOT-POWERS, the tool-sample set and the fourteen AI patches.
+- **Not looked at:** the warning in a browser, by the lane or by me.
 
 ## CORRECTIONS-ON-HOLD (`abad7c4cc585…`, on SECURE-TEST-ON-HOLD, tree `85ec784ce673`): TAKE, once a full run holds it
 
