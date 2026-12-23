@@ -4,7 +4,7 @@
 
 **The switch must not go on before EXIT-TICKET-TIMING-ENDS is on main** (sha256 `864c9a38…04d0`, `claude/lane-polish-fixes-assignments-library`). Without it, taking out a lesson's exit ticket leaves its timing on, and the app times another question as the exit ticket. That could be a Balance question.
 
-**State: the integrator's go-ahead by file has come (State, 01:10 UTC, 23 December 2026). Not for audit yet: the full suites are running on this cut.**
+**State: ready for audit.** The integrator's go-ahead by file came on 23 December 2026 (State, 01:10 UTC). Every check ran on this cut; the counts are at the end.
 
 Base: main `44403d0d1fe9c7bdb7b7d87ab6cc6a39e4b5615e`. Switch: `BALANCE_THAT_BREAKS`, off. Apply patches 1 to 4 in order with `git apply --index`; `git write-tree` after each gives the tree shown (replayed and checked).
 
@@ -54,4 +54,21 @@ Tried on this base with Gate Rider's patches 1 to 4 at `4dbf20c93`, applied befo
 - **Keep both sides:** `FullAssignmentAudit.jsx`, the workflow, `ciAreas.mjs`, the switch table, `MathToolsLab.jsx`, `mobileToolProfiles.js`, `workViewInventory.js`, `forcedColorsStylesheet.test.mjs`, and the shared switch-ledger records.
 - **Need a hand:** `responseInspectorView.mjs` (both change the one `facts` line, which must ask for each tool in turn) and `toolSchemas.js` (one closing brace).
 
-Results, and what was not checked: `docs/handoffs/lanes/build-balance.md`.
+## What ran, on patches 1 to 4 (tree `a1b2f1cb5`)
+
+| Check | Result |
+| --- | --- |
+| Full platform suite, in six parts, alone, with history fetched | 22,191 tests: 22,189 pass, 0 fail, 2 skipped |
+| `tests/tools` | 2,051 pass, 0 fail |
+| The tool's own tests (in the two suites above) | 54 pass |
+| Mutations | 57 broken one at a time, all red |
+| The real `ingestStudentSubmissions` on the Firestore emulator | 6 pass |
+| Browser check, Chromium, 1366 by 768, the question engine inside a copy of the lesson's bars, every request off this machine refused | 9 of 9; the page tried none |
+| Off build against main's | no difference, 784 files |
+| First load by content, off | 0 bytes on all three paths |
+| First load by content, on (never shipped) | sign-in +14, student +235, teacher +246 bytes |
+| First-load budget, lint, writing, theme colours | pass |
+| Functions | 280, every definition the same as main's |
+| Switch ledger | exit 0 for each patch on the one before |
+
+**Not checked:** a real Chromebook, a real screen reader, touch; the signed-in app; the teacher's screens in a browser, the Full Assignment Audit's buttons among them; patch 4's step on GitHub; the full suites after each patch alone, or with patch 5 on; the rules suite (no rules file changed).

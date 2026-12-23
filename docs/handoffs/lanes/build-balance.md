@@ -6,7 +6,7 @@ Branch `claude/lane-build-balance`, cut from main `3c11bfcefb1f3108f362378d71496
 
 ## Where it stands (23 December 2026)
 
-The integrator's go-ahead by file has come. Patches 1 to 4 are re-cut on main `44403d0d1fe9` (tree after them: `a1b2f1cb5`). The browser check, the emulator test, the builds and both full suites are running on that cut, one after the other. Until their counts are here, the patches are not for audit.
+The integrator's go-ahead by file has come. Patches 1 to 4 are re-cut on main `44403d0d1fe9` (tree after them: `a1b2f1cb5`). **Ready for audit.** Every check ran on that cut and passed: the full platform suite, 22,191 tests with 22,189 pass, 0 fail and 2 skipped; `tests/tools`, 2,051 pass; the emulator test, 6 pass; the browser check, 9 of 9; the off build the same as main's, 784 files; 0 bytes added to the first load. The whole table, and what was not checked, are in `slice-patches/wip/held-for-the-integrator/README.md`.
 
 A fifth patch is one test that goes on after EXIT-TICKET-TIMING-ENDS. **The switch must not go on before that patch is on main.**
 
