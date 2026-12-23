@@ -1,0 +1,31 @@
+Built once from main 716113f5d045 and once from the patch (tree f3139750c609), the shipped configuration (every switch off).
+Each first-load file compared byte for byte, with hashed file names, the build time and the commit id set aside; gzip at level 9, as scripts/check-first-load-budget.mjs measures.
+
+signIn: files 19 -> 19; gzip total 137096 -> 137098 (+2); identical apart from hashed names: 17
+  assets/mathLiveCompat.js: raw 2125 -> 2125, gzip 1114 -> 1113
+  assets/buildInfo.js: raw 1856 -> 1856, gzip 847 -> 845
+studentHome: files 191 -> 191; gzip total 705884 -> 705937 (+53); identical apart from hashed names: 186
+  assets/unifiedMastery.js: raw 37967 -> 38085, gzip 10292 -> 10342
+  assets/questionDraftStorage.js: raw 15257 -> 15257, gzip 5630 -> 5631
+  assets/studentPathOptions.js: raw 4917 -> 4990, gzip 2081 -> 2091
+  assets/mathLiveCompat.js: raw 2125 -> 2125, gzip 1114 -> 1113
+  assets/buildInfo.js: raw 1856 -> 1856, gzip 847 -> 845
+teacherHome, beyond studentHome: files 40 -> 40; gzip total 114311 -> 114290 (-21); identical apart from hashed names: 39
+  assets/executionMode.js: raw 2079 -> 2079, gzip 900 -> 900
+
+The files listed above at the same raw size (mathLiveCompat, buildInfo, questionDraftStorage, executionMode) differ only in the build time and the short commit id stamped into every build. The sign-in entry file, assets/index.js (238,706 bytes), is among the 17 identical ones. The gzip totals move by a few bytes either way because the hashed names of changed files are spelt inside other files.
+
+Built files, patch against main (bytes; every other file is the same size):
+< 240151 ./assets/MyMathPathApp.js
+> 240152 ./assets/MyMathPathApp.js
+< 12402 ./assets/PacingControls.js
+> 12611 ./assets/PacingControls.js
+< 11727 ./assets/districtProfile.js
+> 12002 ./assets/districtProfile.js
+< 4917 ./assets/studentPathOptions.js
+> 4990 ./assets/studentPathOptions.js
+< 37967 ./assets/unifiedMastery.js
+> 38085 ./assets/unifiedMastery.js
+
+Files in the build: main 785, patch 785.
+Files in the patch's build that hold the words sessionPacingCalendar: 0. That hold __BROWSER_CARRIES_DISTRICT__: 0.

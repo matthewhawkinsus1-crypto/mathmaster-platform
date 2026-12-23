@@ -1,4 +1,4 @@
-c7a33c97fc88b24fd1140163bc53027d85aaffd701c2a6422c494aa820cc0073  ./README.md
+5f56367b9f89594d513cd98f3d3ed422a96f9b77c8e01fb699f9b89e3dcc1d25  ./README.md
 461860fdd6615a242c22c35f3f41927fe31de275371b76f0fdac56f433ad90e1  ./assignment-read-scope/COUNT-READ-SCOPE-STUDENTS.patch
 1a27f6b8c6a477b8a343d10b3df395261fa7c97968fa7b0981fccdd46249c4dc  ./assignment-read-scope/READ-ASSIGNMENT-READ-SCOPE.patch
 a500bff95e4201d15c820127572cf6baba519c1b693d3a371d23d8a9ea49ab9a  ./assignment-read-scope/REAL-RULES-BROWSER-HARNESS.patch
@@ -20,6 +20,9 @@ e38610bb141e64608f6fe1ae2977d59faa98f26b5de6d35b627adb1a102e06be  ./guard-on-630
 be93b05a65ac2b7f479c6c227d8ad830f451bb6e8ae49c66f68293c9ba002c2b  ./guard-on-630dbeb6/mutations.txt
 1a33bcef8079a53381ccf80b37dde6176f7ba7efda037d1cb5cce6e1d9d21e53  ./on-track-nothing-done/ON-TRACK-NOTHING-DONE.patch
 c2cbbc0344fefdb390141ae489696768cfa1aad884f8ef78f03d1433c26fa4d5  ./on-track-nothing-done/planted-faults.txt
+d19016e5314f0dcf6593101c2396bff50d995807440304e707b28e27685411fd  ./pacing-calendar-by-district/PACING-CALENDAR-BY-DISTRICT.patch
+c2f68d6564d3673a9f7ea707743bfc5148b3056185d2207b69b0b33a03a50492  ./pacing-calendar-by-district/build-proof.txt
+643aadb03e72cae3098a24689f00f0202f8e53918ab5e86bf20bc57f7d592f45  ./pacing-calendar-by-district/planted-faults.txt
 dcbbf63a4719a030a09259c3fcb806b69f84adff34fd24d96aecb1734e0eb005  ./parked-sign-in-no-district-words/SIGN-IN-NO-DISTRICT-WORDS.patch
 f69e9c1ce6d2f3302c38d2d50254d96f1d4e40736a53b9dcd7b4e1233d43c9eb  ./parked-sign-in-no-district-words/first-load-bytes-of-the-withdrawn-browser-cuts.txt
 556f7337c43ac15b56f311765ed6f6e7bf7bffbc00dc4c02417e956f84075e99  ./parked-sign-in-no-district-words/mutations.txt

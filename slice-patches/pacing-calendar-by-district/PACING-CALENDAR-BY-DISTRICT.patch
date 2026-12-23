@@ -1,0 +1,1043 @@
+From ccb6b1c7471917f099fc21c5ebee8453ba5b9caa Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 18:26:46 +0000
+Subject: [PATCH] A district is paced by its own teaching calendars, or by none
+
+The calendars the program ships are one district's 2026-27 dates, and the
+look-up chose one by course alone: any district's Algebra class would have
+been timed by them, in the browser and in the server's weekly plan, and its
+teacher told "2026-27 district calendar is active."
+
+A district's profile now names the set of calendars it paces by
+(settings.pacingCalendar): the shipped set for the current district, "none"
+by default. With none, every look-up answers "no calendar", pacing is the
+even spread a course without a calendar already has, and the Pacing screen
+says so in the owner's words (Q324).
+
+The server names the set of the record's own district on every call, from
+the stamp on records already in hand. The browser holds the signed-in
+person's set once at sign-in, only in a build that carries its district;
+off, as shipped, that is folded away.
+
+Nothing changes for the current district: a caller that names no set gets
+the shipped set, and the current district is answered from the program's own
+list whatever its stored record lacks.
+
+https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
+---
+ .../functions/lib/favourableMastery.js.json   |   4 +
+ .../lib/weeklyPathServerPlan.js.json          |  11 +
+ .../functions/shared/districtProfile.mjs.json |   6 +
+ .../shared/districtProfileData.mjs.json       |   3 +
+ .../functions/shared/districtTenancy.mjs.json |   3 +
+ .../notes/pacing-calendar-by-district.md      |  58 ++++
+ .../src/auth/AuthProvider.jsx.json            |   1 +
+ .../teacher/PacingControls.jsx.json           |   5 +
+ .../district/sessionPacingCalendar.js.json    |   3 +
+ .../src/platform/path/districtUnits.js.json   |   9 +
+ .../platform/path/studentPathOptions.js.json  |  11 +
+ functions/lib/favourableMastery.js            |   3 +-
+ functions/lib/weeklyPathServerPlan.js         |  27 +-
+ functions/shared/districtProfile.mjs          |  23 ++
+ functions/shared/districtProfileData.mjs      |   3 +
+ functions/shared/districtTenancy.mjs          |  17 ++
+ src/auth/AuthProvider.jsx                     |   6 +
+ src/components/teacher/PacingControls.jsx     |  14 +-
+ .../district/sessionPacingCalendar.js         |  20 ++
+ src/platform/path/districtUnits.js            |  46 ++-
+ src/platform/path/studentPathOptions.js       |  30 +-
+ .../platform/browserCarriesDistrict.test.mjs  |  11 +-
+ tests/platform/districtProfile.test.mjs       |   5 +-
+ tests/platform/districtRecord.test.mjs        |   6 +-
+ .../pacingCalendarByDistrict.test.mjs         | 277 ++++++++++++++++++
+ 25 files changed, 567 insertions(+), 35 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/lib/favourableMastery.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/lib/weeklyPathServerPlan.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/districtProfile.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/districtProfileData.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/pacing-calendar-by-district.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/district/sessionPacingCalendar.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/path/districtUnits.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/path/studentPathOptions.js.json
+ create mode 100644 src/platform/district/sessionPacingCalendar.js
+ create mode 100644 tests/platform/pacingCalendarByDistrict.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/lib/favourableMastery.js.json b/docs/plans/switch-ledger/functions/lib/favourableMastery.js.json
+new file mode 100644
+index 00000000..e0ef83a0
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/favourableMastery.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"9108a5d7a736219c","at":"+135","box":"c","what":"the Challenge rule's Path is built on the set of the record's own district; the current district's is the shipped set, as today. notes/pacing-calendar-by-district.md"},
++{"key":"cd84fab93aced433","at":"+122","box":"c","what":"the Challenge rule's Path is built on the set of the record's own district; the current district's is the shipped set, as today. notes/pacing-calendar-by-district.md"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/weeklyPathServerPlan.js.json b/docs/plans/switch-ledger/functions/lib/weeklyPathServerPlan.js.json
+new file mode 100644
+index 00000000..688bd012
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/weeklyPathServerPlan.js.json
+@@ -0,0 +1,11 @@
++[
++{"key":"0d2577f4807abfa1","at":"+195","box":"c","what":"the server names the set of the record's own district on every call; an unstamped or current-district record gets the shipped set, as today, with no read added. notes/pacing-calendar-by-district.md"},
++{"key":"224857860ca1bac5","at":"+341","box":"c","what":"the server names the set of the record's own district on every call; an unstamped or current-district record gets the shipped set, as today, with no read added. notes/pacing-calendar-by-district.md"},
++{"key":"4cde38aec9a260a1","at":"+326","box":"c","what":"the server names the set of the record's own district on every call; an unstamped or current-district record gets the shipped set, as today, with no read added. notes/pacing-calendar-by-district.md"},
++{"key":"6679c338ef3f882f","at":"+226","box":"c","what":"the server names the set of the record's own district on every call; an unstamped or current-district record gets the shipped set, as today, with no read added. notes/pacing-calendar-by-district.md"},
++{"key":"6679c338ef3f882f#2","at":"+298","box":"c","what":"the server names the set of the record's own district on every call; an unstamped or current-district record gets the shipped set, as today, with no read added. notes/pacing-calendar-by-district.md"},
++{"key":"76b3513c441e12a1","at":"+350","box":"c","what":"the server names the set of the record's own district on every call; an unstamped or current-district record gets the shipped set, as today, with no read added. notes/pacing-calendar-by-district.md"},
++{"key":"7d5cf9c8f5db3ddc","at":"+280,2","box":"c","what":"the server names the set of the record's own district on every call; an unstamped or current-district record gets the shipped set, as today, with no read added. notes/pacing-calendar-by-district.md"},
++{"key":"9204ca68159c7d41","at":"+260,13","box":"c","what":"the server names the set of the record's own district on every call; an unstamped or current-district record gets the shipped set, as today, with no read added. notes/pacing-calendar-by-district.md"},
++{"key":"b1c12329e74dac52","at":"+187,3","box":"c","what":"the server names the set of the record's own district on every call; an unstamped or current-district record gets the shipped set, as today, with no read added. notes/pacing-calendar-by-district.md"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/districtProfile.mjs.json b/docs/plans/switch-ledger/functions/shared/districtProfile.mjs.json
+new file mode 100644
+index 00000000..f87d9313
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/districtProfile.mjs.json
+@@ -0,0 +1,6 @@
++[
++{"key":"0e28b11114b8184a","at":"+306","box":"c","what":"the setting pacingCalendar, default none, and the program's answer for a district; the current district's is the shipped set. notes/pacing-calendar-by-district.md"},
++{"key":"43a2f5debaa586c1","at":"+385,16","box":"c","what":"the setting pacingCalendar, default none, and the program's answer for a district; the current district's is the shipped set. notes/pacing-calendar-by-district.md"},
++{"key":"8659c813a579280a","at":"+134,2","box":"c","what":"the setting pacingCalendar, default none, and the program's answer for a district; the current district's is the shipped set. notes/pacing-calendar-by-district.md"},
++{"key":"e04a5cdddd400bb3","at":"+125,4","box":"c","what":"the setting pacingCalendar, default none, and the program's answer for a district; the current district's is the shipped set. notes/pacing-calendar-by-district.md"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/districtProfileData.mjs.json b/docs/plans/switch-ledger/functions/shared/districtProfileData.mjs.json
+new file mode 100644
+index 00000000..82bf1cca
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/districtProfileData.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ba4e41dfe6edd2c5","at":"+120,3","box":"c","what":"the current district names the shipped calendars as its own: the answer it already had. notes/pacing-calendar-by-district.md"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
+new file mode 100644
+index 00000000..53652629
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d469a994b6cb8dfc","at":"+269,17","box":"c","what":"the server's answer for a district's set of calendars: the current district's is the shipped set, from the program's list. notes/pacing-calendar-by-district.md"}
++]
+diff --git a/docs/plans/switch-ledger/notes/pacing-calendar-by-district.md b/docs/plans/switch-ledger/notes/pacing-calendar-by-district.md
+new file mode 100644
+index 00000000..2f27a56e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/pacing-calendar-by-district.md
+@@ -0,0 +1,58 @@
++# A district is paced by its own calendars, or by none
++
++Board row 196/334. The owner's yes to the sentence a district with no calendar reads: Q324, 23 December 2026.
++No new switch.
++
++## The fault
++
++The teaching calendars the program ships are one district's 2026-27 dates. The look-up
++(`src/platform/path/districtUnits.js`) chose a calendar by course alone. Any district's Algebra I or
++Algebra II class would have been timed by those dates, in the browser and in the server's weekly plan, and its
++teacher would have read "2026-27 district calendar is active."
++
++## What changed
++
++- A profile setting, `settings.pacingCalendar` (`functions/shared/districtProfile.mjs`): the name of a set of
++  calendars the program ships, or `none`, the default. The current district's profile names the shipped set
++  (`functions/shared/districtProfileData.mjs`).
++- The look-up takes the set. Anything but the shipped set's name is "no calendar": pacing is the even spread
++  every course without a calendar already has, and no unit, window or date of another district is shown.
++- The server names the set of the record's own district on every call (`functions/lib/weeklyPathServerPlan.js`
++  `pacingCalendarFor`): the class's district stamp, else the student's; a record with neither is the current
++  district's, as every record is today. No read is added.
++- The Pacing screen says, to a district with none: "This district has no teaching calendar in MathMaster yet.
++  Windows are spread evenly across the year until one is added."
++- The browser holds the signed-in person's set once, before the session is ready
++  (`src/auth/AuthProvider.jsx`), and only in a build that carries its district (`BROWSER_CARRIES_DISTRICT`,
++  off as shipped). Off, the build folds the question away and `sessionPacingCalendar.js` is fetched by nobody.
++
++## A guard of another lane's is replaced (the owner's to see, by number, with the merge)
++
++`tests/platform/browserCarriesDistrict.test.mjs` held that `src/auth/AuthProvider.jsx` never names the browser's
++district switch. It now holds this instead, which the lead ruled must be no weaker and audit nine is asked to
++confirm: AuthProvider.jsx names nothing of the switch's module or its helpers, never the second switch, and asks
++the constant exactly once, in one whole statement pinned word for word, whose only act is to hold the calendar
++set. A second use, anything else inside the statement, an import of the module, or the other switch turns it
++red (four planted faults). Not caught, before or after: the constant asked under a name built from pieces.
++
++## What a person in the current district sees change
++
++Nothing. A caller that names no set gets the shipped set, which is what every caller got. The current district
++is answered from the program's own list, on the server too, stamped or not.
++
++## A stored record that lacks the setting
++
++The current district's stored record was written before the setting existed and does not store it. Read alone,
++such a record says `none`. It is never read alone: a district of the program's own list is answered from the
++list (`districtTenancy.mjs` `districtProfileOf`, which this follows), with `knownDistrictsFromRecords` on or
++off. A record written from now on stores the setting for the current district.
++
++## Known limits
++
++- A district the program knows only by its stored record is answered from the record on the server, and reads
++  `none` in the browser until the browser reads a district's settings from its record (the browser district
++  module's stage B). If such a record named the shipped set, the two would differ.
++- The unit titles inside the rows of the server's own Path still come from the look-up's default. The server
++  uses only the count of sessions and a row's status; it returns no title.
++- The school year's closed days (due dates, discipline, the live monitor) are still one district's for every
++  district. That is its own row.
+diff --git a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
+index 1fb20c44..6bcdaeac 100644
+--- a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
++++ b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"2b3a450d1948c179","at":"+22","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"5f8e636e2faefa7e","at":"+161,6","box":"b","what":"the set of calendars the signed-in person's district paces by, held at sign-in only in a build that carries its district (BROWSER_CARRIES_DISTRICT, off as shipped): folded away, the sign-in file is byte for byte today's. notes/pacing-calendar-by-district.md"},
+ {"key":"a17b0828aa46cb4f","at":"+87","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"a17b0828aa46cb4f#2","at":"+102","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
+new file mode 100644
+index 00000000..7bda99c9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"290b71731f0e42c0","at":"+28,3","box":"c","what":"the owner's sentence (Q324) for a district with no teaching calendar; the current district has one and reads what it read. notes/pacing-calendar-by-district.md"},
++{"key":"a2c9e8b581787baa","at":"+221,7","box":"c","what":"the owner's sentence (Q324) for a district with no teaching calendar; the current district has one and reads what it read. notes/pacing-calendar-by-district.md"},
++{"key":"b7eae592ed8f1677","at":"+7","box":"c","what":"the owner's sentence (Q324) for a district with no teaching calendar; the current district has one and reads what it read. notes/pacing-calendar-by-district.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/district/sessionPacingCalendar.js.json b/docs/plans/switch-ledger/src/platform/district/sessionPacingCalendar.js.json
+new file mode 100644
+index 00000000..8e8927e9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/district/sessionPacingCalendar.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"e602ea960027bd77","at":"+1,20 (added)","box":"b","what":"fetched only by a build that carries its district (off as shipped): loaded by nothing. notes/pacing-calendar-by-district.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/path/districtUnits.js.json b/docs/plans/switch-ledger/src/platform/path/districtUnits.js.json
+new file mode 100644
+index 00000000..785eb99d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/path/districtUnits.js.json
+@@ -0,0 +1,9 @@
++[
++{"key":"29756d4dc2579b57","at":"+150","box":"c","what":"the look-up takes the district's set of calendars; a caller that names none gets the shipped set, which is every caller's answer today. notes/pacing-calendar-by-district.md"},
++{"key":"5b1773f2ba794b74","at":"+152,4","box":"c","what":"the look-up takes the district's set of calendars; a caller that names none gets the shipped set, which is every caller's answer today. notes/pacing-calendar-by-district.md"},
++{"key":"78f1653b74a00f14","at":"+52,27","box":"c","what":"the look-up takes the district's set of calendars; a caller that names none gets the shipped set, which is every caller's answer today. notes/pacing-calendar-by-district.md"},
++{"key":"c839cca911451c6a","at":"+164","box":"c","what":"the look-up takes the district's set of calendars; a caller that names none gets the shipped set, which is every caller's answer today. notes/pacing-calendar-by-district.md"},
++{"key":"e4186c54f2843693","at":"+171","box":"c","what":"the look-up takes the district's set of calendars; a caller that names none gets the shipped set, which is every caller's answer today. notes/pacing-calendar-by-district.md"},
++{"key":"ec7e49fdf93b6655","at":"+174","box":"c","what":"the look-up takes the district's set of calendars; a caller that names none gets the shipped set, which is every caller's answer today. notes/pacing-calendar-by-district.md"},
++{"key":"f949cfd708c597d2","at":"+80","box":"c","what":"the look-up takes the district's set of calendars; a caller that names none gets the shipped set, which is every caller's answer today. notes/pacing-calendar-by-district.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/path/studentPathOptions.js.json b/docs/plans/switch-ledger/src/platform/path/studentPathOptions.js.json
+new file mode 100644
+index 00000000..3e044d6a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/path/studentPathOptions.js.json
+@@ -0,0 +1,11 @@
++[
++{"key":"14fc418328ae300a","at":"+203,2","box":"c","what":"the set of calendars handed on to the look-up; left out, the shipped set, as today. notes/pacing-calendar-by-district.md"},
++{"key":"30d4ea8b1b0c9c98","at":"+132","box":"c","what":"the set of calendars handed on to the look-up; left out, the shipped set, as today. notes/pacing-calendar-by-district.md"},
++{"key":"3f6bf0a250091432","at":"+125","box":"c","what":"the set of calendars handed on to the look-up; left out, the shipped set, as today. notes/pacing-calendar-by-district.md"},
++{"key":"42af624290a761b6","at":"+137","box":"c","what":"the set of calendars handed on to the look-up; left out, the shipped set, as today. notes/pacing-calendar-by-district.md"},
++{"key":"550629ecb55202af","at":"+12","box":"c","what":"the set of calendars handed on to the look-up; left out, the shipped set, as today. notes/pacing-calendar-by-district.md"},
++{"key":"759e03d6d687be84","at":"+186,2","box":"c","what":"the set of calendars handed on to the look-up; left out, the shipped set, as today. notes/pacing-calendar-by-district.md"},
++{"key":"b4cd03486b2daf8a","at":"+17,5","box":"c","what":"the set of calendars handed on to the look-up; left out, the shipped set, as today. notes/pacing-calendar-by-district.md"},
++{"key":"defcf7b1e0162b1a","at":"+41,3","box":"c","what":"the set of calendars handed on to the look-up; left out, the shipped set, as today. notes/pacing-calendar-by-district.md"},
++{"key":"f95595355e056b14","at":"+127","box":"c","what":"the set of calendars handed on to the look-up; left out, the shipped set, as today. notes/pacing-calendar-by-district.md"}
++]
+diff --git a/functions/lib/favourableMastery.js b/functions/lib/favourableMastery.js
+index 4c1cf6c2..ff87c876 100644
+--- a/functions/lib/favourableMastery.js
++++ b/functions/lib/favourableMastery.js
+@@ -119,7 +119,7 @@ async function courseChallengeEarnedByOneRule({
+     const code = text(targetDisplayCode);
+     const course = text(courseId || classRecord?.course);
+     if (!planner || !code || !course) return false;
+-    const { pacing, teacherOverrides, assignments } = await loadServerPathInputs({ db, studentId, classRecord, planner, now });
++    const { pacing, teacherOverrides, assignments, calendarSet } = await loadServerPathInputs({ db, studentId, classRecord, studentData, planner, now });
+     // Every record whole: its detail is stored beside the grades document.
+     const wholeData = await wholeStudentRecord(db, studentId, studentData);
+     const record = wholeData && typeof wholeData === "object" ? wholeData : {};
+@@ -132,6 +132,7 @@ async function courseChallengeEarnedByOneRule({
+       teacherOverrides,
+       serverMasteryProfiles: serverProfiles || {},
+       nowValue: now,
++      calendarSet,
+     });
+     const { teksSkillId } = await import("../shared/pathSkillGraph.mjs");
+     const skillId = teksSkillId(code);
+diff --git a/functions/lib/weeklyPathServerPlan.js b/functions/lib/weeklyPathServerPlan.js
+index dab582fc..c973216c 100644
+--- a/functions/lib/weeklyPathServerPlan.js
++++ b/functions/lib/weeklyPathServerPlan.js
+@@ -184,12 +184,15 @@ function planWeeklySessions(planner, {
+   serverProfiles = {},
+   retentionSchedules = {},
+   now,
++  // The set of calendars the record's own district paces by (pacingCalendarFor below). Named on every call:
++  // the planner's own default is the shipped set, which is one district's dates.
++  calendarSet,
+ } = {}) {
+   const course = text(courseId);
+   if (!planner || !course || !(Number(requestedSessions) > 0)) return null;
+   // Provisional pacing with nothing saved is anchored to the class's open
+   // assignments, which the server does not read.
+-  if (!planner.districtUnits.districtCalendarFor(course) && !(pacing && typeof pacing === "object")) return null;
++  if (!planner.districtUnits.districtCalendarFor(course, calendarSet) && !(pacing && typeof pacing === "object")) return null;
+   const { normalizeWeeklyGoalConfig, weeklyPlanClassInputs, buildWeeklyGoal } = planner.goal;
+   // As App.jsx hands the class's settings to My Math Path
+   // (storedWeeklyGoalForClassContext), asked for the count the server grades.
+@@ -220,6 +223,7 @@ function planWeeklySessions(planner, {
+     teacherOverrides,
+     serverMasteryProfiles: serverProfiles,
+     nowValue: now,
++    calendarSet,
+   });
+   const profile = planner.profile.buildStudentLearningProfile({
+     courseId: course,
+@@ -253,6 +257,19 @@ async function loadClassAssignments(db, classRecord = null) {
+   return (snapshot?.docs || []).map((entry) => ({ id: entry.id, ...entry.data() }));
+ }
+ 
++/**
++ * The set of teaching calendars the plan is timed by: the one the record's own district names
++ * (settings.pacingCalendar, districtTenancy.mjs pacingCalendarOfDistrict). The district is the class's own
++ * stamp, else the student's; a record with neither is the current district's, as every record is today.
++ * A district with no calendar, or one nobody knows, is "none": it is never timed by another district's dates.
++ * No read: the stamp is on records already in hand.
++ */
++async function pacingCalendarFor({ classRecord = null, studentData = null } = {}) {
++  const { DISTRICT_FIELD, pacingCalendarOfDistrict } = await import("../shared/districtTenancy.mjs");
++  const stamped = (record) => (record && typeof record === "object" && typeof record[DISTRICT_FIELD] === "string" && record[DISTRICT_FIELD] ? record[DISTRICT_FIELD] : null);
++  return pacingCalendarOfDistrict(stamped(classRecord) ?? stamped(studentData));
++}
++
+ /**
+  * Everything the student's Path options are built from that the server
+  * reads, as the student client reads it: the class's saved pacing, its skill
+@@ -260,7 +277,8 @@ async function loadClassAssignments(db, classRecord = null) {
+  * assignments. Shared by the short-week plan and the one-rule decisions
+  * (favourableMastery.js). Throws on a failed read; callers decide.
+  */
+-async function loadServerPathInputs({ db, studentId, classRecord = null, planner, now = Date.now() } = {}) {
++async function loadServerPathInputs({ db, studentId, classRecord = null, studentData = null, planner, now = Date.now() } = {}) {
++  const calendarSet = await pacingCalendarFor({ classRecord, studentData });
+   const [pacingSnapshot, overridesSnapshot, interventionSnapshot, assignments] = await Promise.all([
+     getSharedSetting(db, PACING_DOC),
+     getSharedSetting(db, OVERRIDES_DOC),
+@@ -277,6 +295,7 @@ async function loadServerPathInputs({ db, studentId, classRecord = null, planner
+     pacing,
+     teacherOverrides: personal ? [...classOverrides, personal] : classOverrides,
+     assignments,
++    calendarSet,
+   };
+ }
+ 
+@@ -304,7 +323,7 @@ async function loadServerPlannedSessions({
+       console.warn("weeklyPathServerPlan: the weekly planner is not deployed; a short week is refused.");
+       return null;
+     }
+-    const { pacing, teacherOverrides, assignments } = await loadServerPathInputs({ db, studentId, classRecord, planner, now });
++    const { pacing, teacherOverrides, assignments, calendarSet } = await loadServerPathInputs({ db, studentId, classRecord, studentData, planner, now });
+     const wholeRecord = await wholeStudentRecord(db, studentId, studentData);
+     return planWeeklySessions(planner, {
+       studentId,
+@@ -319,6 +338,7 @@ async function loadServerPlannedSessions({
+       serverProfiles,
+       retentionSchedules,
+       now,
++      calendarSet,
+     });
+   } catch (error) {
+     console.warn("weeklyPathServerPlan: could not plan the week; a short week is refused.", error?.message || error);
+@@ -327,6 +347,7 @@ async function loadServerPlannedSessions({
+ }
+ 
+ module.exports = {
++  pacingCalendarFor,
+   wholeStudentRecord,
+   PLANNER_ENTRIES,
+   REPO_ROOT,
+diff --git a/functions/shared/districtProfile.mjs b/functions/shared/districtProfile.mjs
+index 35f15c90..7f9bef5a 100644
+--- a/functions/shared/districtProfile.mjs
++++ b/functions/shared/districtProfile.mjs
+@@ -122,11 +122,17 @@ export const PLATFORM_DEFAULT_PROFILE = Object.freeze({
+     // not to be turned on for any district until the readiness report reads the
+     // time-to-live policy that deletes the words as ACTIVE (line 14).
+     studentGoalOwnWords: false,
++    // The set of teaching calendars the district paces by: the name of a set the program ships
++    // (src/platform/path/districtUnits.js SHIPPED_CALENDAR_SET), or "none" for a district with no calendar in
++    // MathMaster, which is paced by the even spread and is never given another district's dates.
++    pacingCalendar: 'none',
+   }),
+   // Every switch off. A stored record that names none of the server-only ones reads them as off and stays valid.
+   features: Object.freeze(Object.fromEntries([...DISTRICT_FEATURE_IDS, ...SERVER_ONLY_FEATURE_IDS].map((id) => [id, false]))),
+ });
+ 
++const PACING_CALENDAR = /^[a-z0-9][a-z0-9-]{0,39}$/;
++
+ export class DistrictProfileError extends Error {
+   constructor(message, problems = []) {
+     super(message);
+@@ -297,6 +303,7 @@ export const districtProfileProblems = (profile) => {
+   disciplineFormProblems(settings.disciplineForm ?? null).forEach(say);
+   if (settings.disciplineForm === undefined) say('settings.disciplineForm must be an object, or null for a district with no form.');
+   if (typeof settings.studentGoalOwnWords !== 'boolean') say('settings.studentGoalOwnWords must be true or false.');
++  if (typeof settings.pacingCalendar !== 'string' || !PACING_CALENDAR.test(settings.pacingCalendar)) say('settings.pacingCalendar must name a set of calendars (lowercase letters, digits and hyphens, at most 40), or "none".');
+ 
+   Object.keys(features).filter((key) => !DISTRICT_FEATURES[key] && !SERVER_ONLY_FEATURES[key]).forEach((key) => say(`Unknown feature switch "${key}". Add it to DISTRICT_FEATURES first.`));
+   SERVER_ONLY_FEATURE_IDS.forEach((id) => {
+@@ -375,6 +382,22 @@ export const districtFeatureOn = (feature, profile = resolveDistrictProfile()) =
+   return profile.features[feature] === true;
+ };
+ 
++/**
++ * The set of calendars a district of the program's own list paces by; with no id, the current district's.
++ * A district the list does not have is answered "none": it is never read as another district.
++ * The browser asks this (src/platform/district/sessionPacingCalendar.js); the server asks
++ * pacingCalendarOfDistrict (districtTenancy.mjs), which also knows the districts kept as records.
++ */
++export const NO_PACING_CALENDAR = 'none';
++export const programPacingCalendar = (districtId = null, { data = null } = {}) => {
++  try {
++    return resolveDistrictProfile({ districtId, data }).settings.pacingCalendar;
++  } catch (error) {
++    if (error instanceof DistrictProfileError) return NO_PACING_CALENDAR;
++    throw error;
++  }
++};
++
+ /** A setting's value for a district (its override, or the platform default). */
+ export const districtSetting = (name, profile = resolveDistrictProfile()) => {
+   if (!Object.prototype.hasOwnProperty.call(PLATFORM_DEFAULT_PROFILE.settings, name)) throw new DistrictProfileError(`Unknown setting "${name}".`);
+diff --git a/functions/shared/districtProfileData.mjs b/functions/shared/districtProfileData.mjs
+index 7a994359..1df5ac19 100644
+--- a/functions/shared/districtProfileData.mjs
++++ b/functions/shared/districtProfileData.mjs
+@@ -117,6 +117,9 @@ export const DISTRICT_PROFILE_DATA = Object.freeze({
+ 
+     // Every other setting is the platform default today.
+     settings: {
++      // The 2026-27 teaching calendars the program ships are this district's
++      // (src/platform/path/districtUnits.js SHIPPED_CALENDAR_SET).
++      pacingCalendar: 'calendars-2026-2027',
+       /*
+        * The district's "Campus Violation Tracker" Google Form (read
+        * 2026-11-27). Anyone with the link can respond: no sign-in, so
+diff --git a/functions/shared/districtTenancy.mjs b/functions/shared/districtTenancy.mjs
+index f415dafa..8b524790 100644
+--- a/functions/shared/districtTenancy.mjs
++++ b/functions/shared/districtTenancy.mjs
+@@ -266,6 +266,23 @@ export const districtProfileOf = (districtId) => {
+   }
+ };
+ 
++/**
++ * The set of teaching calendars a district paces by (settings.pacingCalendar); with no district (a record not
++ * stamped with one), the current district's. A district of the program's own list is answered from the list,
++ * so the current district keeps its calendars whatever its stored record lacks: a record written before the
++ * setting existed does not store it, and that must never read as "none". A district known only by its active
++ * record (knownDistrictsFromRecords) is answered from the record. A district nobody knows is answered "none":
++ * it is never given another district's dates.
++ */
++export const pacingCalendarOfDistrict = (districtId = null) => {
++  if (districtId === null || districtId === undefined || districtId === '') return resolveDistrictProfile().settings.pacingCalendar;
++  try {
++    return districtProfileOf(districtId).settings.pacingCalendar;
++  } catch {
++    return 'none';
++  }
++};
++
+ /**
+  * The district a signed-in caller belongs to. `auth` is a callable's
+  * `request.auth`; left out (a scheduled job, a trigger), as a caller with no
+diff --git a/src/auth/AuthProvider.jsx b/src/auth/AuthProvider.jsx
+index 0b8cb8a5..59d60042 100644
+--- a/src/auth/AuthProvider.jsx
++++ b/src/auth/AuthProvider.jsx
+@@ -158,6 +158,12 @@ export function AuthProvider({ children }) {
+ 
+       writeLoginHints({ role: claims.role });
+       markStartupStage('session', claims.role);
++      // The set of teaching calendars this person's district paces by, held before any screen draws
++      // (districtUnits.js reads it). Folded away while the browser does not carry its district: then every
++      // look-up uses the shipped set, as today, and sessionPacingCalendar.js is never fetched.
++      if (globalThis.__BROWSER_CARRIES_DISTRICT__) {
++        globalThis.__PACING_CALENDAR_SET__ = (await import('../platform/district/sessionPacingCalendar.js')).sessionPacingCalendar(toSession(firebaseUser, claims).district);
++      }
+       sessionUidRef.current = firebaseUser.uid;
+       setState({ status: 'ready', session: toSession(firebaseUser, claims), linkRequest: null });
+     } catch (caught) {
+diff --git a/src/components/teacher/PacingControls.jsx b/src/components/teacher/PacingControls.jsx
+index d7543b5e..6fb02983 100644
+--- a/src/components/teacher/PacingControls.jsx
++++ b/src/components/teacher/PacingControls.jsx
+@@ -4,6 +4,7 @@ import { getSkillGraph, describeSkill } from '../../platform/path/skillGraph';
+ import { explainForStudent } from '../../platform/path/recommendationEngine';
+ import { buildStudentPathOptions, deriveAutomaticClassPacing, resolvePacingProvider } from '../../platform/path/studentPathOptions';
+ import { describeToday, loadCalendar } from '../../platform/path/curriculumCalendar';
++import { districtHasNoCalendar } from '../../platform/path/districtUnits';
+ import {
+   OVERRIDE_ACTIONS, normalizePacingByClass, overridesForClassContext, removeOverride, upsertOverride,
+ } from '../../platform/path/pathStore';
+@@ -24,6 +25,9 @@ import {
+ // Algebra II Honors period must not be shown one course's skill graph for both,
+ // so the course is resolved from the selected class rather than fixed here.
+ 
++// What a teacher in a district with no teaching calendar reads, in the owner's words (Q324).
++export const NO_DISTRICT_CALENDAR_SENTENCE = 'This district has no teaching calendar in MathMaster yet. Windows are spread evenly across the year until one is added.';
++
+ const panel = { border: '1px solid var(--mm-border)', borderRadius: 12, background: 'var(--mm-surface)', padding: 16, marginBottom: 16 };
+ const heading = { margin: '0 0 4px', fontSize: 'calc(15 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-primary-text)' };
+ const note = { color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55, margin: '0 0 14px' };
+@@ -214,9 +218,13 @@ export default function PacingControls({
+         </div>
+         {isProvisional ? (
+           <div style={{ padding: '10px 12px', borderRadius: 8, background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, marginBottom: 14 }}>
+-            <strong>Provisional pacing.</strong> No district scope-and-sequence is loaded for this
+-            course, so windows are spread evenly as a placeholder. Positions you set here are real;
+-            the skill-to-window map underneath is not.
++            {districtHasNoCalendar() ? NO_DISTRICT_CALENDAR_SENTENCE : (
++              <>
++                <strong>Provisional pacing.</strong> No district scope-and-sequence is loaded for this
++                course, so windows are spread evenly as a placeholder. Positions you set here are real;
++                the skill-to-window map underneath is not.
++              </>
++            )}
+           </div>
+         ) : (
+           <div style={{ padding: '10px 12px', borderRadius: 8, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, marginBottom: 14 }}>
+diff --git a/src/platform/district/sessionPacingCalendar.js b/src/platform/district/sessionPacingCalendar.js
+new file mode 100644
+index 00000000..bcff9066
+--- /dev/null
++++ b/src/platform/district/sessionPacingCalendar.js
+@@ -0,0 +1,20 @@
++/*
++ * THE SET OF TEACHING CALENDARS THE SIGNED-IN PERSON'S DISTRICT PACES BY, for the browser
++ * (src/platform/path/districtUnits.js says what a set is and what "none" means).
++ *
++ * Asked once, at sign-in, by src/auth/AuthProvider.jsx, and only by a browser that carries its district
++ * (BROWSER_CARRIES_DISTRICT, off as shipped: the build folds the question away, this file is fetched by nobody
++ * and every look-up uses the shipped set, as today). The file is fetched on its own, because it brings the
++ * district profile with it, which no first load pays for.
++ *
++ *   no district on the sign-in     the current district's set: what every person has today;
++ *   a district of the program      the set its profile names;
++ *   any other district             "none". It is never given another district's dates.
++ *
++ * A district the program knows only by its stored record reads "none" here until the browser reads a district's
++ * settings from its record (the browser district module's stage B). The server already answers such a district
++ * from its record (pacingCalendarOfDistrict, beside the tenancy switches in functions/shared).
++ */
++import { programPacingCalendar } from '../../../functions/shared/districtProfile.mjs';
++
++export const sessionPacingCalendar = (district) => programPacingCalendar(typeof district === 'string' && district !== '' ? district : null);
+diff --git a/src/platform/path/districtUnits.js b/src/platform/path/districtUnits.js
+index 664cabb5..3c482b7c 100644
+--- a/src/platform/path/districtUnits.js
++++ b/src/platform/path/districtUnits.js
+@@ -49,9 +49,35 @@ export const DISTRICT_CALENDAR_COURSES = Object.freeze({
+   'algebra2-honors': ALGEBRA_II,
+ });
+ 
+-export const districtCalendarFor = (courseId) => DISTRICT_CALENDAR_COURSES[courseId] || null;
++/**
++ * WHOSE CALENDARS THESE ARE. The calendars this file ships are one district's dates. A district's profile says
++ * which set of calendars it teaches by (settings.pacingCalendar, functions/shared/districtProfile.mjs): the name
++ * of the set shipped here, or "none", the default, for a district with no calendar in MathMaster. A district
++ * with none is never given another district's dates: every look-up below answers "no calendar", and its pacing
++ * is the even spread every course without a calendar already has.
++ */
++export const SHIPPED_CALENDAR_SET = 'calendars-2026-2027';
++export const NO_CALENDAR_SET = 'none';
++
++/**
++ * The set a look-up uses when its caller names none: the shipped one, which is every caller's answer today.
++ * A browser that carries its district (BROWSER_CARRIES_DISTRICT, off as shipped, folded away by the build)
++ * uses the set the signed-in person's district names, held once at sign-in (src/auth/AuthProvider.jsx).
++ * The server never relies on this: it names the set of the record's own district on every call
++ * (functions/lib/weeklyPathServerPlan.js).
++ */
++const calendarSetHere = () => (globalThis.__BROWSER_CARRIES_DISTRICT__ && typeof globalThis.__PACING_CALENDAR_SET__ === 'string'
++  ? globalThis.__PACING_CALENDAR_SET__
++  : SHIPPED_CALENDAR_SET);
++
++export const districtCalendarFor = (courseId, calendarSet = calendarSetHere()) => (
++  (calendarSet === SHIPPED_CALENDAR_SET && DISTRICT_CALENDAR_COURSES[courseId]) || null
++);
++
++/** Whether the district paces by no set of calendars at all: the Pacing screen says so in the owner's words. */
++export const districtHasNoCalendar = (calendarSet = calendarSetHere()) => calendarSet !== SHIPPED_CALENDAR_SET;
+ 
+-export const hasDistrictUnits = (courseId) => Boolean(districtCalendarFor(courseId));
++export const hasDistrictUnits = (courseId, calendarSet) => Boolean(districtCalendarFor(courseId, calendarSet));
+ 
+ const WINDOW_BOOKKEEPING = /\s*\((?:second window|continued)\)\s*$/i;
+ 
+@@ -121,12 +147,12 @@ export const buildDistrictUnitIndex = ({ calendar, links = {} } = {}) => {
+ };
+ 
+ const INDEX_CACHE = new Map();
+-const indexFor = (courseId) => {
++const indexFor = (courseId, calendarSet) => {
+   if (!courseId) return null;
+-  if (!INDEX_CACHE.has(courseId)) {
+-    const entry = districtCalendarFor(courseId);
+-    INDEX_CACHE.set(courseId, entry ? buildDistrictUnitIndex({ calendar: entry.calendar, links: entry.links() }) : null);
+-  }
++  // Asked first, on every call: a district with no calendar must never be answered from another's cached index.
++  const entry = districtCalendarFor(courseId, calendarSet);
++  if (!entry) return null;
++  if (!INDEX_CACHE.has(courseId)) INDEX_CACHE.set(courseId, buildDistrictUnitIndex({ calendar: entry.calendar, links: entry.links() }));
+   return INDEX_CACHE.get(courseId);
+ };
+ 
+@@ -135,15 +161,15 @@ const indexFor = (courseId) => {
+  * by their first day, then units the calendar only reviews, then units taught
+  * throughout the year. Empty for a course with no district calendar.
+  */
+-export const getDistrictUnits = (courseId) => indexFor(courseId)?.units || [];
++export const getDistrictUnits = (courseId, calendarSet) => indexFor(courseId, calendarSet)?.units || [];
+ 
+ /**
+  * The unit a skill belongs to, or null. Without a course, the skill's own
+  * course is used — an Algebra I student's grade-8 prerequisite has no Algebra I
+  * unit, and saying so is the truthful answer.
+  */
+-export const districtUnitForSkill = (skillId, courseId = null) => {
++export const districtUnitForSkill = (skillId, courseId = null, calendarSet) => {
+   if (!skillId) return null;
+   const course = courseId || describeSkill(skillId)?.courseId || null;
+-  return indexFor(course)?.unitBySkill.get(skillId) || null;
++  return indexFor(course, calendarSet)?.unitBySkill.get(skillId) || null;
+ };
+diff --git a/src/platform/path/studentPathOptions.js b/src/platform/path/studentPathOptions.js
+index 42f4ab39..e5022d61 100644
+--- a/src/platform/path/studentPathOptions.js
++++ b/src/platform/path/studentPathOptions.js
+@@ -9,16 +9,16 @@
+ import { getSkillGraph, teksSkillId } from './skillGraph.js';
+ import { DEFAULT_CLASS_PACING, normalizeClassPacing, sequenceProvider } from './curriculumPacing.js';
+ import { calendarPacingProvider, toEngineTiming } from './curriculumCalendar.js';
+-import { DISTRICT_CALENDAR_COURSES } from './districtUnits.js';
++import { districtCalendarFor } from './districtUnits.js';
+ import { getStudentPathOptions } from './recommendationEngine.js';
+ import { buildMasteryBySkillForStudent, collectAssignmentSkillIds } from './masteryAdapter.js';
+ import { toDisplayCode } from '../../utils/teksUtils.js';
+ 
+-// Courses with a real district calendar and a skill crosswalk. Anything not
+-// listed falls back to the provisional even spread, and says so. The table
+-// lives with the district units (districtUnits.js) so the unit a skill is
+-// browsed under and the window that times it come from the same calendar.
+-const CALENDAR_COURSES = DISTRICT_CALENDAR_COURSES;
++// Courses with a real district calendar and a skill crosswalk, for a district
++// that teaches by the shipped set. Anything else falls back to the provisional
++// even spread, and says so. The table and the look-up live with the district
++// units (districtUnits.js districtCalendarFor) so the unit a skill is browsed
++// under and the window that times it come from the same calendar.
+ 
+ /**
+  * The pacing provider for a course: the real calendar where one exists, the
+@@ -38,8 +38,9 @@ export const calendarHasStarted = (calendar, nowValue = Date.now()) => {
+   return nowValue >= Math.min(...candidates);
+ };
+ 
+-export const resolvePacingProvider = ({ courseId, skills, pacing, nowValue = Date.now() }) => {
+-  const configured = CALENDAR_COURSES[courseId];
++export const resolvePacingProvider = ({ courseId, skills, pacing, nowValue = Date.now(), calendarSet }) => {
++  // The calendar of the district's own set, or none (districtUnits.js: a district is never given another's dates).
++  const configured = districtCalendarFor(courseId, calendarSet);
+ 
+   // A CALENDAR THAT HAS NOT STARTED YET MUST NOT EMPTY THE PATH.
+   //
+@@ -121,18 +122,19 @@ export const collectRequiredSkillIds = (assignments = [], nowValue = Date.now())
+  * mastery evidence immediately adapts from there.
+  */
+ export const deriveAutomaticClassPacing = ({
+-  courseId = 'algebra1', assignments = [], skills = null, nowValue = Date.now(),
++  courseId = 'algebra1', assignments = [], skills = null, nowValue = Date.now(), calendarSet,
+ } = {}) => {
++  const hasCalendar = Boolean(districtCalendarFor(courseId, calendarSet));
+   const courseSkills = Array.isArray(skills) ? skills : getSkillGraph(courseId);
+   const base = normalizeClassPacing({
+     ...DEFAULT_CLASS_PACING,
+     pacingFramework: 'automatic',
+-    pacingVariant: CALENDAR_COURSES[courseId] ? 'district-calendar' : 'assignment-anchored-provisional',
++    pacingVariant: hasCalendar ? 'district-calendar' : 'assignment-anchored-provisional',
+     automatic: true,
+   });
+ 
+   // Calendar-backed courses derive timing from dates inside the provider.
+-  if (CALENDAR_COURSES[courseId]) return base;
++  if (hasCalendar) return base;
+ 
+   const provisional = sequenceProvider({ skills: courseSkills, windowCount: base.windowCount });
+   const assignedWindows = collectRequiredSkillIds(assignments, nowValue)
+@@ -181,6 +183,8 @@ export const buildStudentPathOptions = ({
+   // locks and Challenge unlocks read the same mastery the wheel reads.
+   serverMasteryProfiles = null,
+   nowValue = Date.now(),
++  // The set of calendars the district teaches by (districtUnits.js). The server names it on every call.
++  calendarSet,
+ } = {}) => {
+   // A saved teacher position is an override, not an ignition switch. When it
+   // is absent MathMaster derives an automatic position from the real calendar
+@@ -196,8 +200,8 @@ export const buildStudentPathOptions = ({
+   const skills = getSkillGraph(courseId);
+   const effectivePacing = pacing && typeof pacing === 'object'
+     ? normalizeClassPacing(pacing)
+-    : deriveAutomaticClassPacing({ courseId, assignments: safeAssignments, skills, nowValue });
+-  const pacingProvider = resolvePacingProvider({ courseId, skills, pacing: effectivePacing, nowValue });
++    : deriveAutomaticClassPacing({ courseId, assignments: safeAssignments, skills, nowValue, calendarSet });
++  const pacingProvider = resolvePacingProvider({ courseId, skills, pacing: effectivePacing, nowValue, calendarSet });
+   return withAdjustedAnswerCounts(getStudentPathOptions({
+     courseId,
+     masteryBySkill: buildMasteryBySkillForStudent({ student: safeStudent, assignments: safeAssignments, serverProfiles: serverMasteryProfiles || {} }),
+diff --git a/tests/platform/browserCarriesDistrict.test.mjs b/tests/platform/browserCarriesDistrict.test.mjs
+index e619568f..98e101c9 100644
+--- a/tests/platform/browserCarriesDistrict.test.mjs
++++ b/tests/platform/browserCarriesDistrict.test.mjs
+@@ -221,7 +221,16 @@ test('the switch\'s module imports nothing and runs nothing when it loads; only
+   assert.match(read('src/firebase.js'), /\nif \(globalThis\.__BROWSER_CARRIES_DISTRICT__ \|\| globalThis\.__QUERIES_ASK_BY_DISTRICT__\) carryCallerDistrict\(db, auth, onIdTokenChanged, where\);\n/,
+     'the helpers are hung on db, and the token followed, only while a district switch is on');
+   assert.equal((read('src/firebase.js').match(/carryCallerDistrict|onIdTokenChanged/g) || []).length, 4, 'imported once each, used once');
+-  assert.doesNotMatch(read('src/auth/AuthProvider.jsx'), /browserCarriesDistrict|__BROWSER_CARRIES_DISTRICT__/, 'never from AuthProvider.jsx');
++  // AuthProvider.jsx never imports or names the switch's module, and hangs nothing on db. It asks the constant
++  // exactly once, in one statement that does one thing: hold the set of teaching calendars the signed-in
++  // person's district paces by (tests/platform/pacingCalendarByDistrict.test.mjs holds what that is). Off, the
++  // build folds that statement away, so the sign-in file is byte for byte what it was. A second use is refused.
++  const provider = read('src/auth/AuthProvider.jsx');
++  assert.doesNotMatch(provider, /browserCarriesDistrict|carryCallerDistrict|callerDistrict(?:Field|Ready|Where)|withCallerDistrict|__QUERIES_ASK_BY_DISTRICT__/, 'nothing of the switch\'s module, from AuthProvider.jsx');
++  assert.equal((provider.match(/__BROWSER_CARRIES_DISTRICT__/g) || []).length, 1, 'the constant is asked exactly once in AuthProvider.jsx');
++  assert.match(provider, /\n {6}if \(globalThis\.__BROWSER_CARRIES_DISTRICT__\) \{\n {8}globalThis\.__PACING_CALENDAR_SET__ = \(await import\('\.\.\/platform\/district\/sessionPacingCalendar\.js'\)\)\.sessionPacingCalendar\(toSession\(firebaseUser, claims\)\.district\);\n {6}\}\n/,
++    'and only to hold the calendar set: the whole statement, nothing else inside it');
++  assert.doesNotMatch(provider.replace(/\/\/.*$/gm, ''), /BROWSER_CARRIES_DISTRICT(?!__)/, 'never by another name');
+ });
+ 
+ test('every create or whole save of the 17 collections asks the switch, in one of its two forms', () => {
+diff --git a/tests/platform/districtProfile.test.mjs b/tests/platform/districtProfile.test.mjs
+index 40931348..fdee6ae6 100644
+--- a/tests/platform/districtProfile.test.mjs
++++ b/tests/platform/districtProfile.test.mjs
+@@ -70,7 +70,10 @@ test('each setting default is the value the platform uses today, so routing a co
+   // overrides (disciplineTracker.test.mjs pins it to what the program held).
+   assert.equal(PLATFORM_DEFAULT_PROFILE.settings.disciplineForm, null);
+   assert.equal(buildDistrictProfile('plain-district', {}).settings.disciplineForm, null);
+-  assert.deepEqual(Object.keys(DISTRICT_PROFILE_DATA[CURRENT_DISTRICT_ID].settings), ['disciplineForm']);
++  // Two settings are its own: the calendars it paces by (the ones the program ships), and its conduct form.
++  assert.deepEqual(Object.keys(DISTRICT_PROFILE_DATA[CURRENT_DISTRICT_ID].settings), ['pacingCalendar', 'disciplineForm']);
++  assert.equal(districtSetting('pacingCalendar'), 'calendars-2026-2027');
++  assert.equal(PLATFORM_DEFAULT_PROFILE.settings.pacingCalendar, 'none', 'a district with no calendar is the default');
+   assert.equal(districtSetting('disciplineForm').title, 'Campus Violation Tracker');
+   assert.ok(Object.isFrozen(districtSetting('disciplineForm').fields.studentId), 'a setting that is an object cannot be changed by its reader');
+   // The form is a setting of the tracker: without the tracker it is refused; with it, accepted whole.
+diff --git a/tests/platform/districtRecord.test.mjs b/tests/platform/districtRecord.test.mjs
+index 6427882d..5367fcf2 100644
+--- a/tests/platform/districtRecord.test.mjs
++++ b/tests/platform/districtRecord.test.mjs
+@@ -52,10 +52,10 @@ test('the record is the platform\'s part and the settings are the district\'s; o
+   assert.equal(record.endedAt, null, 'no end date until the contract has one');
+   assert.deepEqual([record.version, record.id, record.status], [DISTRICT_RECORD_VERSION, current.id, 'active']);
+   assert.deepEqual(Object.keys(record.connectors), DISTRICT_SLOT_IDS);
+-  // The current district overrides no identity, rostering or lockdown default, and one setting:
+-  // its own conduct form (priorities item 14), stored whole.
++  // The current district overrides no identity, rostering or lockdown default, and two settings:
++  // the calendars it paces by, and its own conduct form (priorities item 14), stored whole.
+   assert.deepEqual([record.connectors.identity, record.connectors.rostering, record.connectors.lockdown], [{}, {}, {}]);
+-  assert.deepEqual(settings, { version: DISTRICT_RECORD_VERSION, values: { disciplineForm: current.settings.disciplineForm } });
++  assert.deepEqual(settings, { version: DISTRICT_RECORD_VERSION, values: { pacingCalendar: 'calendars-2026-2027', disciplineForm: current.settings.disciplineForm } });
+   assert.equal(current.settings.disciplineForm.title, 'Campus Violation Tracker');
+   // Its gradebook connector's facts and safety capabilities are in the record, whole.
+   assert.equal(record.connectors.gradebook.adapter, current.gradebook.adapter);
+diff --git a/tests/platform/pacingCalendarByDistrict.test.mjs b/tests/platform/pacingCalendarByDistrict.test.mjs
+new file mode 100644
+index 00000000..1082057c
+--- /dev/null
++++ b/tests/platform/pacingCalendarByDistrict.test.mjs
+@@ -0,0 +1,277 @@
++// A DISTRICT IS PACED BY ITS OWN CALENDARS, OR BY NONE: NEVER BY ANOTHER DISTRICT'S DATES.
++//
++// The teaching calendars the program ships are one district's 2026-27 dates. The look-up chose a calendar by
++// COURSE alone, so any district's Algebra I class was timed by them, and its teacher read "2026-27 district
++// calendar is active." Now a district's profile names the set of calendars it paces by
++// (settings.pacingCalendar): the shipped set for the current district, "none" by default. With none, every
++// look-up answers "no calendar", pacing is the even spread, and the Pacing screen says so in the owner's words.
++//
++// What must NOT change: a caller that names no set gets exactly what it got (the shipped set), and so does the
++// current district on the server, stamped or not, whatever its stored record lacks.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import path from 'node:path';
++import { createRequire } from 'node:module';
++import { fileURLToPath } from 'node:url';
++
++import {
++  DISTRICT_CALENDAR_COURSES, NO_CALENDAR_SET, SHIPPED_CALENDAR_SET,
++  districtCalendarFor, districtHasNoCalendar, districtUnitForSkill, getDistrictUnits, hasDistrictUnits,
++} from '../../src/platform/path/districtUnits.js';
++import { buildStudentPathOptions, deriveAutomaticClassPacing, resolvePacingProvider } from '../../src/platform/path/studentPathOptions.js';
++import { getSkillGraph } from '../../src/platform/path/skillGraph.js';
++import { sessionPacingCalendar } from '../../src/platform/district/sessionPacingCalendar.js';
++import {
++  NO_PACING_CALENDAR, PLATFORM_DEFAULT_PROFILE, buildDistrictProfile, districtProfileProblems, mergeDistrictProfile,
++  programPacingCalendar, resolveDistrictProfile,
++} from '../../functions/shared/districtProfile.mjs';
++import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileData.mjs';
++import { districtRecordFromProfile, profileOverridesFromRecord } from '../../functions/shared/districtRecord.mjs';
++import {
++  DISTRICT_FIELD, pacingCalendarOfDistrict, setDistrictRecordProfiles, standInDistrictTenancyForTest,
++} from '../../functions/shared/districtTenancy.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const require = createRequire(import.meta.url);
++const serverPlan = require('../../functions/lib/weeklyPathServerPlan.js');
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const read = (file) => readFileSync(path.join(repo, file), 'utf8');
++const COURSES = ['algebra1', 'algebra1-honors', 'algebra2', 'algebra2-honors'];
++// A school day inside the shipped calendars' year.
++const OCTOBER = Date.parse('2026-10-06T15:00:00Z');
++const OTHER = 'zz-other-district';
++
++test('the look-up: no set named is the shipped set, exactly as before; "none" or any other name is no calendar', () => {
++  assert.equal(NO_CALENDAR_SET, 'none');
++  assert.deepEqual(Object.keys(DISTRICT_CALENDAR_COURSES), COURSES);
++  for (const course of COURSES) {
++    assert.equal(districtCalendarFor(course), DISTRICT_CALENDAR_COURSES[course], `${course}: the very table entry`);
++    assert.equal(districtCalendarFor(course, undefined), DISTRICT_CALENDAR_COURSES[course]);
++    assert.equal(districtCalendarFor(course, SHIPPED_CALENDAR_SET), DISTRICT_CALENDAR_COURSES[course]);
++    for (const set of [NO_CALENDAR_SET, 'calendars-2027-2028', '', null, 0, 'CALENDARS-2026-2027']) {
++      assert.equal(districtCalendarFor(course, set), null, `${course} / ${JSON.stringify(set)}`);
++    }
++  }
++  assert.equal(districtCalendarFor('grade8'), null, 'a course with no calendar has none, as before');
++});
++
++test('units: a district with no calendar has no units, even after another district\'s were built and cached', () => {
++  const units = getDistrictUnits('algebra1');
++  assert.ok(units.length > 3);
++  const skill = units[0].skillIds[0];
++  assert.equal(districtUnitForSkill(skill, 'algebra1'), units[0]);
++  // The shipped index is now cached. A district with none must not be answered from it.
++  assert.deepEqual(getDistrictUnits('algebra1', NO_CALENDAR_SET), []);
++  assert.equal(districtUnitForSkill(skill, 'algebra1', NO_CALENDAR_SET), null);
++  assert.equal(districtUnitForSkill(skill, null, NO_CALENDAR_SET), null);
++  assert.equal(hasDistrictUnits('algebra1', NO_CALENDAR_SET), false);
++  assert.equal(hasDistrictUnits('algebra1'), true);
++  assert.equal(getDistrictUnits('algebra1'), units, 'and the shipped answer is still the cached one');
++  assert.equal(districtHasNoCalendar(NO_CALENDAR_SET), true);
++  assert.equal(districtHasNoCalendar(SHIPPED_CALENDAR_SET), false);
++  assert.equal(districtHasNoCalendar(), false);
++});
++
++test('pacing: with no calendar a class is paced by the even spread, and says it is provisional', () => {
++  for (const courseId of COURSES) {
++    const skills = getSkillGraph(courseId);
++    const today = resolvePacingProvider({ courseId, skills, pacing: null, nowValue: OCTOBER });
++    assert.equal(today.isProvisional, false, `${courseId}: the calendar times it today`);
++    assert.ok(today.loaded, 'the calendar itself is in hand');
++    const none = resolvePacingProvider({ courseId, skills, pacing: null, nowValue: OCTOBER, calendarSet: NO_CALENDAR_SET });
++    assert.notEqual(none.isProvisional, false, `${courseId}: provisional with no calendar`);
++    assert.equal(none.loaded, undefined, 'no calendar is handed on, so no date of another district\'s can be shown');
++    assert.equal(deriveAutomaticClassPacing({ courseId, nowValue: OCTOBER }).pacingVariant, 'district-calendar');
++    assert.equal(deriveAutomaticClassPacing({ courseId, nowValue: OCTOBER, calendarSet: NO_CALENDAR_SET }).pacingVariant, 'assignment-anchored-provisional');
++  }
++});
++
++test('a student\'s Path: naming no set, or the shipped set, is the same Path as before; none is a different one', () => {
++  const args = { student: { id: 's1', gradesByAssignment: {} }, assignments: [], courseId: 'algebra1', nowValue: OCTOBER };
++  const today = buildStudentPathOptions(args);
++  assert.deepEqual(buildStudentPathOptions({ ...args, calendarSet: SHIPPED_CALENDAR_SET }), today);
++  assert.deepEqual(buildStudentPathOptions({ ...args, calendarSet: undefined }), today);
++  const none = buildStudentPathOptions({ ...args, calendarSet: NO_CALENDAR_SET });
++  assert.notDeepEqual(none, today, 'timed by the even spread, not by the calendar');
++  // With a position the teacher saved, automatic pacing is not asked: the provider alone decides, and it too
++  // must be the district's own.
++  const saved = { ...args, pacing: { currentWindow: 3 } };
++  assert.deepEqual(buildStudentPathOptions({ ...saved, calendarSet: SHIPPED_CALENDAR_SET }), buildStudentPathOptions(saved));
++  assert.notDeepEqual(buildStudentPathOptions({ ...saved, calendarSet: NO_CALENDAR_SET }), buildStudentPathOptions(saved));
++  // A course that never had a calendar is untouched by the set.
++  const grade8 = { ...args, courseId: 'grade8' };
++  assert.deepEqual(buildStudentPathOptions({ ...grade8, calendarSet: NO_CALENDAR_SET }), buildStudentPathOptions(grade8));
++});
++
++test('the profile: "none" is the default, the current district names the shipped set, and a bad name is refused', () => {
++  assert.equal(PLATFORM_DEFAULT_PROFILE.settings.pacingCalendar, 'none');
++  assert.equal(NO_PACING_CALENDAR, NO_CALENDAR_SET);
++  assert.equal(DISTRICT_PROFILE_DATA[CURRENT_DISTRICT_ID].settings.pacingCalendar, SHIPPED_CALENDAR_SET, 'the name in the profile is the name the look-up ships');
++  assert.equal(resolveDistrictProfile().settings.pacingCalendar, SHIPPED_CALENDAR_SET);
++  const problems = (pacingCalendar) => districtProfileProblems(mergeDistrictProfile({ settings: { pacingCalendar } }));
++  assert.deepEqual(problems('none'), []);
++  assert.deepEqual(problems('calendars-2027-2028'), []);
++  for (const bad of ['', 'Calendars', 'a b', null, 7, true, 'x'.repeat(41), '-x']) {
++    assert.equal(problems(bad).filter((line) => /settings\.pacingCalendar must name a set of calendars/.test(line)).length, 1, JSON.stringify(bad));
++  }
++  assert.equal(buildDistrictProfile(OTHER, {}).settings.pacingCalendar, 'none', 'a new district has no calendar until it is given one');
++});
++
++test('whose set: the program\'s list answers its own districts; a district it does not have is "none"', () => {
++  assert.equal(programPacingCalendar(), SHIPPED_CALENDAR_SET);
++  assert.equal(programPacingCalendar(null), SHIPPED_CALENDAR_SET);
++  assert.equal(programPacingCalendar(CURRENT_DISTRICT_ID), SHIPPED_CALENDAR_SET);
++  assert.equal(programPacingCalendar(OTHER), 'none');
++  assert.equal(programPacingCalendar('Not A District'), 'none');
++  const data = { [OTHER]: {}, 'zz-third': { settings: { pacingCalendar: 'calendars-2027-2028' } } };
++  assert.equal(programPacingCalendar(OTHER, { data }), 'none');
++  assert.equal(programPacingCalendar('zz-third', { data }), 'calendars-2027-2028');
++  // The browser's question, from the sign-in's district.
++  assert.equal(sessionPacingCalendar(null), SHIPPED_CALENDAR_SET, 'no district on the sign-in: what everyone has today');
++  assert.equal(sessionPacingCalendar(undefined), SHIPPED_CALENDAR_SET);
++  assert.equal(sessionPacingCalendar(''), SHIPPED_CALENDAR_SET);
++  assert.equal(sessionPacingCalendar(CURRENT_DISTRICT_ID), SHIPPED_CALENDAR_SET);
++  assert.equal(sessionPacingCalendar(OTHER), 'none');
++  assert.equal(sessionPacingCalendar(7), SHIPPED_CALENDAR_SET, 'not a text: no district on the sign-in');
++});
++
++test('the server\'s answer: a stored record that lacks the setting never reads as "none" for the current district', () => {
++  // The current district's record as it was written BEFORE the setting existed: no pacingCalendar stored.
++  const { record, settings } = districtRecordFromProfile(resolveDistrictProfile());
++  const before = { record, settings: { ...settings, values: Object.fromEntries(Object.entries(settings.values).filter(([name]) => name !== 'pacingCalendar')) } };
++  assert.equal(Object.hasOwn(before.settings.values, 'pacingCalendar'), false);
++  const fromOldRecord = buildDistrictProfile(CURRENT_DISTRICT_ID, profileOverridesFromRecord(before));
++  assert.equal(fromOldRecord.settings.pacingCalendar, 'none', 'read alone, the old record would say none: the trap');
++  const thirdRecord = buildDistrictProfile('zz-third', { settings: { pacingCalendar: 'calendars-2027-2028' } });
++  const restore = standInDistrictTenancyForTest({ knownDistrictsFromRecords: true });
++  try {
++    setDistrictRecordProfiles({ [CURRENT_DISTRICT_ID]: fromOldRecord, 'zz-third': thirdRecord, [OTHER]: buildDistrictProfile(OTHER, {}) });
++    assert.equal(pacingCalendarOfDistrict(CURRENT_DISTRICT_ID), SHIPPED_CALENDAR_SET, 'the list answers the current district, records on or not');
++    assert.equal(pacingCalendarOfDistrict(), SHIPPED_CALENDAR_SET);
++    assert.equal(pacingCalendarOfDistrict(null), SHIPPED_CALENDAR_SET);
++    assert.equal(pacingCalendarOfDistrict(''), SHIPPED_CALENDAR_SET);
++    assert.equal(pacingCalendarOfDistrict('zz-third'), 'calendars-2027-2028', 'a district kept only as a record is answered from it');
++    assert.equal(pacingCalendarOfDistrict(OTHER), 'none');
++    assert.equal(pacingCalendarOfDistrict('zz-nobody'), 'none', 'a district nobody knows is never another district');
++  } finally {
++    setDistrictRecordProfiles(null);
++    restore();
++  }
++  // Records off (as shipped): only the list is known.
++  assert.equal(pacingCalendarOfDistrict(CURRENT_DISTRICT_ID), SHIPPED_CALENDAR_SET);
++  assert.equal(pacingCalendarOfDistrict('zz-third'), 'none');
++});
++
++test('the server plans by the record\'s own district: the class\'s stamp, else the student\'s, else the current district', async () => {
++  const set = (classRecord, studentData) => serverPlan.pacingCalendarFor({ classRecord, studentData });
++  assert.equal(await set(null, null), SHIPPED_CALENDAR_SET, 'unstamped, as every record is today');
++  assert.equal(await set({ classId: 'c1' }, { name: 'x' }), SHIPPED_CALENDAR_SET);
++  assert.equal(await set({ [DISTRICT_FIELD]: CURRENT_DISTRICT_ID }, null), SHIPPED_CALENDAR_SET);
++  assert.equal(await set({ [DISTRICT_FIELD]: OTHER }, { [DISTRICT_FIELD]: CURRENT_DISTRICT_ID }), 'none', 'the class\'s stamp first');
++  assert.equal(await set({ classId: 'c1' }, { [DISTRICT_FIELD]: OTHER }), 'none', 'else the student\'s');
++  assert.equal(await set({ [DISTRICT_FIELD]: '' }, { [DISTRICT_FIELD]: 7 }), SHIPPED_CALENDAR_SET, 'an empty or non-text stamp is no stamp');
++  assert.equal(await serverPlan.pacingCalendarFor(), SHIPPED_CALENDAR_SET);
++
++  const planner = await serverPlan.loadWeeklyPlanner();
++  const args = { studentId: 'S1', courseId: 'algebra1', requestedSessions: 4, now: OCTOBER };
++  const today = serverPlan.planWeeklySessions(planner, args);
++  assert.ok(today > 0, 'the current district\'s week is planned from its calendar with nothing saved');
++  assert.equal(serverPlan.planWeeklySessions(planner, { ...args, calendarSet: SHIPPED_CALENDAR_SET }), today);
++  // A district with no calendar and nothing saved is timed by open assignments, which the server does not read:
++  // no plan, exactly as for a course that never had a calendar. It is not planned from another district's dates.
++  assert.equal(serverPlan.planWeeklySessions(planner, { ...args, calendarSet: 'none' }), null);
++  assert.ok(serverPlan.planWeeklySessions(planner, { ...args, calendarSet: 'none', pacing: { currentWindow: 1 } }) > 0, 'with a saved position it is planned on the even spread');
++
++  // The whole server path, from the records to the plan: the same class and student, stamped and not.
++  const db = {
++    collection: () => ({
++      doc: () => ({ get: async () => ({ exists: false, data: () => undefined }), collection: () => ({ get: async () => ({ docs: [], empty: true, size: 0 }) }) }),
++      where: () => ({ get: async () => ({ docs: [] }) }),
++    }),
++  };
++  const planned = (classRecord, studentData = {}) => serverPlan.loadServerPlannedSessions({
++    db, studentId: 'S1', classRecord: { classId: 'class-1', period: 'Period 3', course: 'algebra1', ...classRecord }, requestedSessions: 4, studentData, now: OCTOBER,
++  });
++  assert.equal(await planned({}), today, 'unstamped: the current district\'s calendar, as today');
++  assert.equal(await planned({ [DISTRICT_FIELD]: CURRENT_DISTRICT_ID }), today);
++  assert.equal(await planned({ [DISTRICT_FIELD]: OTHER }), null, 'a class of a district with no calendar is not planned from another district\'s dates');
++  assert.equal(await planned({}, { [DISTRICT_FIELD]: OTHER }), null, 'nor is a student of one');
++});
++
++test('every server call names the set, and it comes from the records already in hand', () => {
++  const plan = executableSource(read('functions/lib/weeklyPathServerPlan.js'));
++  assert.match(plan, /if \(!planner\.districtUnits\.districtCalendarFor\(course, calendarSet\) && !\(pacing && typeof pacing === "object"\)\) return null;/);
++  assert.equal((plan.match(/districtCalendarFor\(/g) || []).length, 1);
++  assert.match(plan, /nowValue: now,\s*calendarSet,\s*\}\);/, 'the Path options are built on the named set');
++  assert.equal((plan.match(/buildStudentPathOptions\(/g) || []).length, 1);
++  assert.match(plan, /async function loadServerPathInputs\(\{ db, studentId, classRecord = null, studentData = null, planner, now = Date\.now\(\) \} = \{\}\) \{\s*const calendarSet = await pacingCalendarFor\(\{ classRecord, studentData \}\);/);
++  assert.match(plan, /const \{ pacing, teacherOverrides, assignments, calendarSet \} = await loadServerPathInputs\(\{ db, studentId, classRecord, studentData, planner, now \}\);/);
++  assert.match(plan, /return pacingCalendarOfDistrict\(stamped\(classRecord\) \?\? stamped\(studentData\)\);/);
++  assert.doesNotMatch(plan.slice(plan.indexOf('async function pacingCalendarFor('), plan.indexOf('async function loadServerPathInputs(')), /\.get\(|collection\(/, 'no read');
++  const favourable = executableSource(read('functions/lib/favourableMastery.js'));
++  assert.match(favourable, /const \{ pacing, teacherOverrides, assignments, calendarSet \} = await loadServerPathInputs\(\{ db, studentId, classRecord, studentData, planner, now \}\);/);
++  assert.match(favourable, /nowValue: now,\s*calendarSet,\s*\}\);/);
++  assert.equal((favourable.match(/buildStudentPathOptions\(/g) || []).length, 1);
++  assert.equal((favourable.match(/loadServerPathInputs\(/g) || []).length, 1);
++  // Nothing else on the server builds a Path or asks for a calendar.
++  for (const file of ['functions/lib/weeklyPathFreezeInputs.js', 'functions/mathPathFunctions.js']) {
++    assert.doesNotMatch(executableSource(read(file)), /buildStudentPathOptions\(|districtCalendarFor\(|resolvePacingProvider\(/, file);
++  }
++});
++
++test('the browser: the set held at sign-in is used only by a browser that carries its district', () => {
++  const held = (carries, set) => {
++    const before = [globalThis.__BROWSER_CARRIES_DISTRICT__, globalThis.__PACING_CALENDAR_SET__];
++    try {
++      globalThis.__BROWSER_CARRIES_DISTRICT__ = carries;
++      globalThis.__PACING_CALENDAR_SET__ = set;
++      return [Boolean(districtCalendarFor('algebra1')), hasDistrictUnits('algebra2'), getDistrictUnits('algebra1').length > 0, districtHasNoCalendar()];
++    } finally {
++      [globalThis.__BROWSER_CARRIES_DISTRICT__, globalThis.__PACING_CALENDAR_SET__] = before;
++      if (before[0] === undefined) delete globalThis.__BROWSER_CARRIES_DISTRICT__;
++      if (before[1] === undefined) delete globalThis.__PACING_CALENDAR_SET__;
++    }
++  };
++  const SHIPPED = [true, true, true, false];
++  const NONE = [false, false, false, true];
++  assert.deepEqual(held(undefined, undefined), SHIPPED, 'as the tests and the server run it');
++  assert.deepEqual(held(false, 'none'), SHIPPED, 'off as shipped: whatever is held is not read');
++  assert.deepEqual(held(true, undefined), SHIPPED, 'on, nothing held yet');
++  assert.deepEqual(held(true, SHIPPED_CALENDAR_SET), SHIPPED);
++  assert.deepEqual(held(true, 'none'), NONE);
++  assert.deepEqual(held(true, 'calendars-2027-2028'), NONE, 'a set the program does not ship is no calendar');
++  assert.deepEqual(held(true, 7), SHIPPED, 'not a text: nothing held');
++  // A named set always wins over what is held.
++  globalThis.__BROWSER_CARRIES_DISTRICT__ = true;
++  globalThis.__PACING_CALENDAR_SET__ = 'none';
++  try {
++    assert.ok(districtCalendarFor('algebra1', SHIPPED_CALENDAR_SET));
++  } finally {
++    delete globalThis.__BROWSER_CARRIES_DISTRICT__;
++    delete globalThis.__PACING_CALENDAR_SET__;
++  }
++});
++
++test('the browser holds the set once, before the session is ready, and only behind the build\'s switch', () => {
++  const provider = executableSource(read('src/auth/AuthProvider.jsx'));
++  assert.match(provider, /if \(globalThis\.__BROWSER_CARRIES_DISTRICT__\) \{\s*globalThis\.__PACING_CALENDAR_SET__ = \(await import\('\.\.\/platform\/district\/sessionPacingCalendar\.js'\)\)\.sessionPacingCalendar\(toSession\(firebaseUser, claims\)\.district\);\s*\}\s*sessionUidRef\.current = firebaseUser\.uid;\s*setState\(\{ status: 'ready'/);
++  assert.equal((provider.match(/__PACING_CALENDAR_SET__/g) || []).length, 1);
++  assert.equal((provider.match(/sessionPacingCalendar/g) || []).length, 2, 'fetched on its own, never imported with the sign-in screen');
++  assert.doesNotMatch(provider, /^import .*sessionPacingCalendar/m);
++  // Nothing else in the browser sets it or fetches the file.
++  const units = executableSource(read('src/platform/path/districtUnits.js'));
++  assert.match(units, /const calendarSetHere = \(\) => \(globalThis\.__BROWSER_CARRIES_DISTRICT__ && typeof globalThis\.__PACING_CALENDAR_SET__ === 'string'\s*\? globalThis\.__PACING_CALENDAR_SET__\s*: SHIPPED_CALENDAR_SET\);/);
++  assert.doesNotMatch(units, /^import .*(?:district\/|districtProfile|firebase)/m, 'the look-up imports nothing of the district\'s or the database\'s: the server runs this very file');
++  const holder = read('src/platform/district/sessionPacingCalendar.js');
++  assert.deepEqual(holder.match(/^import .*$/gm), ["import { programPacingCalendar } from '../../../functions/shared/districtProfile.mjs';"]);
++});
++
++test('the Pacing screen says the owner\'s sentence, word for word, to a district with no calendar', async () => {
++  const source = executableSource(read('src/components/teacher/PacingControls.jsx'));
++  assert.match(source, /export const NO_DISTRICT_CALENDAR_SENTENCE = 'This district has no teaching calendar in MathMaster yet\. Windows are spread evenly across the year until one is added\.';/);
++  // In the provisional box, in place of the course's sentence; the green "calendar is active" line is the other branch.
++  assert.match(source, /\{isProvisional \? \([\s\S]{0,400}\{districtHasNoCalendar\(\) \? NO_DISTRICT_CALENDAR_SENTENCE : \(\s*<>\s*<strong>Provisional pacing\.<\/strong> No district scope-and-sequence is loaded for this/);
++  assert.equal((source.match(/2026-27 district calendar is active\./g) || []).length, 1);
++  assert.ok(source.indexOf('NO_DISTRICT_CALENDAR_SENTENCE : (') < source.indexOf('2026-27 district calendar is active.'), 'never beside the green line');
++});
+-- 
+2.43.0
+
