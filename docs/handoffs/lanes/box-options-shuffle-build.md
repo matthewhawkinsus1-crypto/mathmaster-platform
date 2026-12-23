@@ -5,6 +5,22 @@
 
 ## Latest, newest first
 
+### 2026-12-23 10:35 UTC: the choice shuffle is made even: cut again on main `c9734b4b6bbe`, HELD
+
+- **PATH-BOX-OPTIONS-SHUFFLED landed whole in #930.** Every file in it is byte for byte the final cut.
+- **Audit one's look-back:** one edited test expectation in patch 1 must be at least as strict as main's. It now names the argument. The product code is unchanged.
+- **Patch 1** `070c01df…4f09dfe1`, tree `ed091c2a435c`. **Patch 2A, the one offered,** `c1ea450a…cc13231f`, tree `f37464853f07`. Full hashes, and 2B's, are in `slice-patches/README.md`.
+- **Existing tests edited, two, both in patch 1.** Main's own copy of each exits 1 on the patched code, at that one test and nowhere else:
+
+| File | Old | New |
+| --- | --- | --- |
+| `tests/platform/packetToolPolishBoardTableLab.test.mjs`, line 35 | the call ends after the seed, `key\)\)/` | the call ends after the named key, `key\), evenChoiceKey\)/` |
+| `tests/platform/questionFamilyPinContainment.test.mjs`, test 14 | the question body is the only child of its error boundary | the body is the only child of one named provider, which is the boundary's only child; nothing else may stand there |
+
+- **First load by content, on the pair:** sign-in 0, each Home +12. Budget exit 0.
+- **Ledger:** exit 0 for each patch, and for the pair against main.
+- **Running:** the full platform suite, `tests/tools` and CI's plain checks.
+
 ### 2026-12-23 04:20 UTC: the choice shuffle is made even: cut again after audit one, HELD
 
 - **Audit one's verdict:** patch 1, TAKE WITH ONE CHANGE, in a test; patch 2A and patch 2B, safe. The lanes lead rules that 2A is the one offered and 2B stays on file.

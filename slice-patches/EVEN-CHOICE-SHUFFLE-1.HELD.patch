@@ -1,9 +1,9 @@
 diff --git a/docs/plans/switch-ledger/notes/even-choice-shuffle.md b/docs/plans/switch-ledger/notes/even-choice-shuffle.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..7508649bdf3f4a8742b0c2e4a555465c4428694f
+index 0000000000000000000000000000000000000000..ecb981baee7bcb2de261c74faeec1861f3765baf
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/even-choice-shuffle.md
-@@ -0,0 +1,43 @@
+@@ -0,0 +1,53 @@
 +# The choice shuffle is made even
 +
 +**How to land it.** Take this patch and one form of the second patch together.
@@ -43,10 +43,20 @@ index 0000000000000000000000000000000000000000..7508649bdf3f4a8742b0c2e4a555465c
 +
 +Every hunk is **(a)**, a visible change for the owner's yes. The patch is held until he gives it.
 +
-+## Two existing tests are edited
++## Two existing tests are edited, one expectation in each
 +
-+- `tests/platform/packetToolPolishBoardTableLab.test.mjs` read the graph board's call to the end of its last bracket. The call now has one more argument. The test still holds that the meanings are shuffled with the question's and the field's seed.
-+- `tests/platform/questionFamilyPinContainment.test.mjs`, test 14, held that the question body is the only child of its error boundary. One provider now stands between them, still inside the boundary, because the body itself reads the key for Read aloud. The test names that one provider and allows nothing else.
++**1. `tests/platform/packetToolPolishBoardTableLab.test.mjs`, line 35.** The graph board gives the shuffle one more argument.
++
++- Old: `/stableShuffleChoices\(authored, choiceSeed\(meaningsSeedOwner, 'lmr-meaning', key\)\)/`
++- New: `/stableShuffleChoices\(authored, choiceSeed\(meaningsSeedOwner, 'lmr-meaning', key\), evenChoiceKey\)/`
++- The argument is named, so the call can hold nothing else.
++
++**2. `tests/platform/questionFamilyPinContainment.test.mjs`, test 14.** One provider now stands between the question body and its error boundary, still inside the boundary, because the body itself reads the key for Read aloud.
++
++- Old: the body is the boundary's only child.
++- New: the body is the only child of `EvenChoiceKeyProvider`, with its exact value, which is the boundary's only child. The test also lists every component the wrapper draws: those three and nothing else.
++
++Main's own copy of each file, run on this patch, exits 1 at that one test and nowhere else.
 diff --git a/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json b/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..809523dfec0430e8f48bbf8e5a412ec919864654
@@ -62,34 +72,37 @@ index 0000000000000000000000000000000000000000..809523dfec0430e8f48bbf8e5a412ec9
 +{"key":"e803fc9e9dc2de91","at":"+236","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."}
 +]
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index abb21f7f4184c98a4b2ce8f1274803c64a047af3..cdb0fe59d6c65b66ce10ba5419a3641e105c46c6 100644
+index eea6d80e99a50149bc13ea9fe0ffca5fd73f3346..f1d78c25483f13809084f32087d416aa3c56c7ce 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -1,5 +1,10 @@
+@@ -1,9 +1,14 @@
  [
-+{"key":"03df3fae6b94d66c","at":"+1464","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
++{"key":"03df3fae6b94d66c","at":"+1470","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
+ {"key":"0795f0fe0c927f5f","at":"+208,4","box":"b","what":"Classwork notes: +const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')"},
  {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
  {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
--{"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"}
-+{"key":"64d9a087c6017d99","at":"+4453,4","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
-+{"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
-+{"key":"9358f2a61a1faa4c","at":"+1451","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
+ {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
+ {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
++{"key":"64d9a087c6017d99","at":"+4468,4","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
+ {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
++{"key":"9358f2a61a1faa4c","at":"+1457","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
 +{"key":"c50b267c0b5f45c6","at":"+173","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
-+{"key":"e8968edf7c83c74d","at":"+1462","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."}
++{"key":"e8968edf7c83c74d","at":"+1468","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
+ {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/interaction/choiceOptions.js.json b/docs/plans/switch-ledger/src/platform/interaction/choiceOptions.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..cf5f9898ef37adaedb6a525d844fc35c3b8c077e
+index 0000000000000000000000000000000000000000..11b9e35230975415ecf98e2054a36a2c93adc95c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/interaction/choiceOptions.js.json
 @@ -0,0 +1,8 @@
 +[
-+{"key":"175bb5497307b5b5","at":"+94","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
-+{"key":"1ba7e8e6120cf15d","at":"+85,5","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
++{"key":"175bb5497307b5b5","at":"+97","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
++{"key":"1ba7e8e6120cf15d","at":"+88,5","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
 +{"key":"32430d6925963ae2","at":"+4,3","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
-+{"key":"384c98ffeb9188e3","at":"+179","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
-+{"key":"3b0bd01572418df4","at":"+104,2","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
-+{"key":"a254ed214766acc4","at":"+174","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."}
++{"key":"384c98ffeb9188e3","at":"+182","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
++{"key":"3b0bd01572418df4","at":"+107,2","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
++{"key":"a254ed214766acc4","at":"+177","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/interaction/choiceOrder.js.json b/docs/plans/switch-ledger/src/platform/interaction/choiceOrder.js.json
 new file mode 100644
@@ -199,7 +212,7 @@ index 235987549679085c1bc4d7e342d8690ff06228af..d6671b097d028e4fbc353946c4f00a82
    // PART BY PART (above). A part is done when it has an answer its box would
    // let the engine submit: an answer that breaks its shape keeps it open,
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 361b41612737fc6d40f181debb4ebe4d1c65225c..f9888c5044e59f647af00e42567b4a1ebd7d2397 100644
+index 743d586d333e4f7091ee3e8f10f7389e1c454040..00ba0d1ed27e1781cbd88f1c1e9526b7ec72b2d6 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
 @@ -170,6 +170,7 @@ import { useFocusReturnAfterLock } from './components/common/useFocusReturnAfter
@@ -210,7 +223,7 @@ index 361b41612737fc6d40f181debb4ebe4d1c65225c..f9888c5044e59f647af00e42567b4a1e
  import { KeypadConstantsProvider, keypadConstantsFor } from './platform/interaction/keypadConstants.js';
  import { readTechniqueSnapshot } from './platform/calculatorTechnique/techniqueObserverBus.js';
  import { testTheAnswerChoicesEvidence } from '../functions/shared/calculatorTechniques/testTheAnswerChoices.mjs';
-@@ -1447,6 +1448,7 @@ function QuestionEngineBody({
+@@ -1453,6 +1454,7 @@ function QuestionEngineBody({
      ? JSON.stringify(Object.fromEntries((answerState.parts || []).map((part) => [String(part?.id ?? ''), String(part?.response ?? '')])))
      : '';
    const readingAnswers = useMemo(() => (readingAnswersKey ? JSON.parse(readingAnswersKey) : null), [readingAnswersKey]);
@@ -218,7 +231,7 @@ index 361b41612737fc6d40f181debb4ebe4d1c65225c..f9888c5044e59f647af00e42567b4a1e
    const everyReadingPart = useMemo(
      () => questionReadingParts(processedQuestion, {
        referenceInfo,
-@@ -1457,8 +1459,9 @@ function QuestionEngineBody({
+@@ -1463,8 +1465,9 @@ function QuestionEngineBody({
        figurePack,
        answers: readingAnswers,
        followThrough: followThrough.rules,
@@ -229,7 +242,7 @@ index 361b41612737fc6d40f181debb4ebe4d1c65225c..f9888c5044e59f647af00e42567b4a1e
    );
    // PART BY PART (SP-1c): Read aloud reads the open part and the answered
    // lines, never a part the screen does not show yet.
-@@ -4447,7 +4450,10 @@ export default function QuestionEngine(props) {
+@@ -4462,7 +4465,10 @@ export default function QuestionEngine(props) {
        savedWorkNote={props.resolutionSavedWorkNote || ''}
        draftKey={props.draftKey || null}
      >
@@ -643,7 +656,7 @@ index 0000000000000000000000000000000000000000..0951d5ff1ec76234f803413f60087bb3
 +  }
 +});
 diff --git a/tests/platform/packetToolPolishBoardTableLab.test.mjs b/tests/platform/packetToolPolishBoardTableLab.test.mjs
-index ff678d3180a86cd4851c2faa345280db7bbe20eb..67b8f0f577a4218a6a1bcbe15bea8bedd343bcc2 100644
+index ff678d3180a86cd4851c2faa345280db7bbe20eb..9e1a088a693a53b43daee4bd67e6098200992a63 100644
 --- a/tests/platform/packetToolPolishBoardTableLab.test.mjs
 +++ b/tests/platform/packetToolPolishBoardTableLab.test.mjs
 @@ -32,7 +32,7 @@ test('board: with unlimited tries, an unfinished board is not offered "Submit an
@@ -651,7 +664,7 @@ index ff678d3180a86cd4851c2faa345280db7bbe20eb..67b8f0f577a4218a6a1bcbe15bea8bed
    const source = board();
    const choices = region(source, 'const contextChoices = useMemo(', '}, [contextData', 'meaning choices');
 -  assert.match(choices, /stableShuffleChoices\(authored, choiceSeed\(meaningsSeedOwner, 'lmr-meaning', key\)\)/);
-+  assert.match(choices, /stableShuffleChoices\(authored, choiceSeed\(meaningsSeedOwner, 'lmr-meaning', key\)[,)]/);
++  assert.match(choices, /stableShuffleChoices\(authored, choiceSeed\(meaningsSeedOwner, 'lmr-meaning', key\), evenChoiceKey\)/);
    // The select shows the shuffled list and records the meaning's words: the
    // order cannot change a verdict.
    assert.match(source, /choices\.map\(\(option\) => <option key=\{option\} value=\{option\}>/);

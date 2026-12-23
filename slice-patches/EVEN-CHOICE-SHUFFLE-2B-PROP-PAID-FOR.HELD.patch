@@ -1,11 +1,11 @@
 diff --git a/docs/plans/switch-ledger/notes/even-choice-shuffle.md b/docs/plans/switch-ledger/notes/even-choice-shuffle.md
-index 7508649bdf3f4a8742b0c2e4a555465c4428694f..bf7e439caa5f4939468b44b0e835589e11f50896 100644
+index ecb981baee7bcb2de261c74faeec1861f3765baf..7e54d025e145b0c3f8662699c1751662b79b7400 100644
 --- a/docs/plans/switch-ledger/notes/even-choice-shuffle.md
 +++ b/docs/plans/switch-ledger/notes/even-choice-shuffle.md
-@@ -41,3 +41,24 @@ Every hunk is **(a)**, a visible change for the owner's yes. The patch is held u
+@@ -51,3 +51,24 @@ Every hunk is **(a)**, a visible change for the owner's yes. The patch is held u
+ - New: the body is the only child of `EvenChoiceKeyProvider`, with its exact value, which is the boundary's only child. The test also lists every component the wrapper draws: those three and nothing else.
  
- - `tests/platform/packetToolPolishBoardTableLab.test.mjs` read the graph board's call to the end of its last bracket. The call now has one more argument. The test still holds that the meanings are shuffled with the question's and the field's seed.
- - `tests/platform/questionFamilyPinContainment.test.mjs`, test 14, held that the question body is the only child of its error boundary. One provider now stands between them, still inside the boundary, because the body itself reads the key for Read aloud. The test names that one provider and allows nothing else.
+ Main's own copy of each file, run on this patch, exits 1 at that one test and nowhere else.
 +
 +## The last patch: one prop
 +
@@ -28,28 +28,31 @@ index 7508649bdf3f4a8742b0c2e4a555465c4428694f..bf7e439caa5f4939468b44b0e835589e
 +| `\|\| ''`, the next question's section label | No next question | This can occur, and reads the same: the question screen's own default is `''`, and it only asks whether there is a label |
 +| `\|\| ''`, "Continue to ..." | No section to hand on to | This can occur, and reads the same: the default is `''`, and it is only read as `continueSectionLabel \|\| 'next section'` |
 diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..bdbb3b9e647f9f6f4931148bf98ae02e5731530b
---- /dev/null
+index 8ab21295ad8bffee85d4131ebe7bd329c8bae2d3..14138ce9a52f269854d597a85d7cdd77f4ea327f 100644
+--- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-@@ -0,0 +1,12 @@
-+[
-+{"key":"18d065817284f8d7","at":"+468","box":"c","what":"A fallback that never changes what is shown is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
-+{"key":"442b865eabc40ec5","at":"+1019","box":"c","what":"A fallback that never changes what is shown is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
-+{"key":"49b8e66566b99d6b","at":"+337","box":"c","what":"A fallback that never changes what is shown is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
-+{"key":"4e2ebbe5dd044b2b","at":"+1231","box":"c","what":"A fallback that never changes what is shown is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
-+{"key":"59012d8cc2607b9b","at":"+1332,2","box":"c","what":"A fallback that never changes what is shown is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
-+{"key":"5c67536fc9b5e5a3","at":"+608","box":"c","what":"A fallback that never changes what is shown is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
-+{"key":"61d3176bfe182f27","at":"+1558","box":"c","what":"A fallback that never changes what is shown is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
-+{"key":"a16cfdda8f6bea02","at":"+1489","box":"a","what":"The choice shuffle is made even: the question screen is given the assignment's date. Held for the owner's yes."},
-+{"key":"b140262731706d36","at":"+554","box":"c","what":"A fallback that never changes what is shown is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
-+{"key":"dcd06c20345baa07","at":"+1554","box":"c","what":"A fallback that never changes what is shown is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."}
-+]
+@@ -1,5 +1,15 @@
+ [
++{"key":"18d065817284f8d7","at":"+469","box":"c","what":"A fallback that never changes what is shown is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
++{"key":"442b865eabc40ec5","at":"+1038","box":"c","what":"A fallback that never changes what is shown is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
++{"key":"49b8e66566b99d6b","at":"+338","box":"c","what":"A fallback that never changes what is shown is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
++{"key":"4e2ebbe5dd044b2b","at":"+1250","box":"c","what":"A fallback that never changes what is shown is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
++{"key":"59012d8cc2607b9b","at":"+1351,2","box":"c","what":"A fallback that never changes what is shown is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
++{"key":"5c67536fc9b5e5a3","at":"+609","box":"c","what":"A fallback that never changes what is shown is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
++{"key":"61d3176bfe182f27","at":"+1578","box":"c","what":"A fallback that never changes what is shown is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
++{"key":"a16cfdda8f6bea02","at":"+1508","box":"a","what":"The choice shuffle is made even: the question screen is given the assignment's date. Held for the owner's yes."},
+ {"key":"af863de14e6cd7be","at":"+13,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): -import { buildQuestionDraftKey } from '../../questionDraftStorage';"},
++{"key":"b140262731706d36","at":"+555","box":"c","what":"A fallback that never changes what is shown is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
+ {"key":"b8ac53a411643298","at":"+833,18","box":"b","what":"CLASSWORK_NOTES (off as shipped): +    const classworkNotes = globalThis.__CLASSWORK_NOTES__ ? renderMemo('classworkNotes', ["},
+-{"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"}
++{"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"},
++{"key":"dcd06c20345baa07","at":"+1574","box":"c","what":"A fallback that never changes what is shown is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."}
+ ]
 diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
-index a8365ef1bfffcf035997e06eacf1ab6249c36205..78aeebb05b54870f8ec59d93693f55344b4003c8 100644
+index f2aced2c57b92a80475c46af6c1eecee148946f8..c0e354a45ca9da149998ab3276f9e2f54e05808c 100644
 --- a/src/app/student/assignmentWorkspaceView.jsx
 +++ b/src/app/student/assignmentWorkspaceView.jsx
-@@ -334,7 +334,7 @@ export function createAssignmentWorkspaceView(
+@@ -335,7 +335,7 @@ export function createAssignmentWorkspaceView(
        background: 'var(--mm-surface-control)', color: 'var(--mm-text)', border: 'var(--mm-border-strong)',
      };
      // Practice keeps Guided Notes off by default: the owner's decision (FB20, 2026-10-23).
@@ -58,7 +61,7 @@ index a8365ef1bfffcf035997e06eacf1ab6249c36205..78aeebb05b54870f8ec59d93693f5534
        || (activeQuestionRole === 'classwork' ? 'automatic' : 'off');
  
      const assignmentHasClasswork = visibleQuestionEntries.some((entry) => entry.role === 'classwork');
-@@ -465,7 +465,7 @@ export function createAssignmentWorkspaceView(
+@@ -466,7 +466,7 @@ export function createAssignmentWorkspaceView(
      // never on one out of tries while a workable one is left; with nothing
      // workable, a closed section opens for review.
      const sectionNavigationTarget = (section) => sectionLandingEntry({
@@ -67,7 +70,7 @@ index a8365ef1bfffcf035997e06eacf1ab6249c36205..78aeebb05b54870f8ec59d93693f5534
          ...entry,
          viewable: entryIsAvailable(entry),
          workable: entryIsWorkableNow(entry),
-@@ -551,7 +551,7 @@ export function createAssignmentWorkspaceView(
+@@ -552,7 +552,7 @@ export function createAssignmentWorkspaceView(
        if (entry?.isTimedDOLQuestion && dolState.enabled) return dolState.status === 'active';
        return true;
      }
@@ -76,7 +79,7 @@ index a8365ef1bfffcf035997e06eacf1ab6249c36205..78aeebb05b54870f8ec59d93693f5534
        .find((entry) => entryIsWorkableNow(entry) && !sectionQuestionIsComplete(entry.index)) || null;
      const nextAvailableIncompleteSection = laterNavigationSections.find((section) => sectionWorkTarget(section));
      // Only a section with work left: "Continue to Practice" with Practice
-@@ -605,7 +605,7 @@ export function createAssignmentWorkspaceView(
+@@ -606,7 +606,7 @@ export function createAssignmentWorkspaceView(
            text,
            questionIndex: currentQuestionIndex,
            questionLabel: `${currentSectionMeta.label} · Question ${currentSectionQuestionNumber}`,
@@ -85,7 +88,7 @@ index a8365ef1bfffcf035997e06eacf1ab6249c36205..78aeebb05b54870f8ec59d93693f5534
          })
          : null,
      });
-@@ -1016,7 +1016,7 @@ export function createAssignmentWorkspaceView(
+@@ -1035,7 +1035,7 @@ export function createAssignmentWorkspaceView(
                <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
                  <h1 style={{ margin: 0, color: 'var(--mm-text-strong)', fontSize: 'calc(23 * var(--mm-px))' }}>{assignment.title}</h1>
                  {lifecycleBadge.label && <span style={{ padding: '4px 9px', borderRadius: '999px', background: lifecycleBadge.background, color: lifecycleBadge.color, fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase' }}>{lifecycleBadge.label}</span>}
@@ -94,7 +97,7 @@ index a8365ef1bfffcf035997e06eacf1ab6249c36205..78aeebb05b54870f8ec59d93693f5534
                  {/* Which version a section hands out is the teacher's setting,
                      not something a student acts on (pass 3, RUN-16). */}
                  {preview && <span style={{ padding: '4px 9px', borderRadius: '999px', background: currentSectionVariantMode === 'shared' ? 'var(--mm-success-bg)' : 'var(--mm-accent-soft)', color: currentSectionVariantMode === 'shared' ? 'var(--mm-success-text)' : 'var(--mm-accent-text)', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>{currentSectionVariantMode === 'shared' ? `${currentSectionMeta.label.toUpperCase()} · SAME VERSION` : `${currentSectionMeta.label.toUpperCase()} · PERSONALIZED VERSIONS`}</span>}
-@@ -1228,7 +1228,7 @@ export function createAssignmentWorkspaceView(
+@@ -1247,7 +1247,7 @@ export function createAssignmentWorkspaceView(
                    <small>Question {currentSectionQuestionNumber} of {currentSectionQuestionCount}</small>
                  </div>
                  <div className="mathmaster-question-number-strip" role="group" aria-label={`${compactSectionLabel(currentNavigationSection || { role: activeQuestionRole })} questions`}>
@@ -103,7 +106,7 @@ index a8365ef1bfffcf035997e06eacf1ab6249c36205..78aeebb05b54870f8ec59d93693f5534
                      const shown = navigatorQuestionFor(entry);
                      const current = entry.index === currentQuestionIndex;
                      const available = shown.status !== QUESTION_STATUS.LOCKED;
-@@ -1329,8 +1329,8 @@ export function createAssignmentWorkspaceView(
+@@ -1348,8 +1348,8 @@ export function createAssignmentWorkspaceView(
              {navigationSections.map((section) => {
                const sectionMeta = activitySectionMeta[section.role] || { label: section.role, background: 'var(--mm-surface-control)', color: 'var(--mm-text)', border: 'var(--mm-border-strong)' };
                const sectionName = compactSectionLabel(section);
@@ -114,7 +117,7 @@ index a8365ef1bfffcf035997e06eacf1ab6249c36205..78aeebb05b54870f8ec59d93693f5534
                const sectionHeld = section.entries.some((entry) => entryFeedbackHeld(entry));
                const sectionScoreLine = preview
                  ? `Section score ${sectionGrade?.score ?? 0}% · ${sectionGrade?.attempted ?? 0}/${sectionGrade?.total ?? 0} answered`
-@@ -1486,6 +1486,7 @@ export function createAssignmentWorkspaceView(
+@@ -1505,6 +1505,7 @@ export function createAssignmentWorkspaceView(
                question={questions[currentQuestionIndex]}
                questionRecord={workingTracker?.[currentQuestionIndex]}
                generationKey={`${activeAssignmentId}|${generationStudentKey}|${currentQuestionIndex}|variant:${currentRecord.variantIndex}`}
@@ -122,7 +125,7 @@ index a8365ef1bfffcf035997e06eacf1ab6249c36205..78aeebb05b54870f8ec59d93693f5534
                familyContext={currentFamilyContext}
                adaptation={currentAdaptation}
                // Rebuilt with every tracker change (the mastery profile under
-@@ -1550,11 +1551,11 @@ export function createAssignmentWorkspaceView(
+@@ -1570,11 +1571,11 @@ export function createAssignmentWorkspaceView(
                assignmentId={activeAssignmentId}
                executionScope={preview ? 'teacherPreview' : lifecycle.isPracticeOnly ? 'postDuePractice' : 'student'}
                nextQuestionLabel={nextQuestionDestinationLabel}
