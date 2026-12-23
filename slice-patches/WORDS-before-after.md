@@ -160,7 +160,7 @@ What the button selects does not change. In the new teacher view it is under TEA
 | G | `ACTION-CENTER-WORDS` | `7b20df2d3c81e47c21891c24e47a4ed5770a09618b0fdc5a11697c202af7b99c` | `21d7867c990332e6dd634d9f422b7287597395af` | `ACTION-CENTER-TABLE` (product lines) |
 | H | `CASE-REVIEW-WORDS` | `f07ff2f95263e469d405fefd00f44497c3782452a83bf0e92ece90f9f60db503` | `d7b31e1bd059f9a9530be257abec13c0a23b30db` | none |
 | I | `PRACTICE-TEST-MESSAGE-WORDS` | `5155a757ff3b94d3c6214489e52e389ba74e4debc8d4799e804fb628b7704cd2` | `920cdb50a10111deaa222d212a6cb58240b7332b` | `SECURE-EXAMS-BUTTONS` (ledger or tests only) |
-| J | `TEST-CHECKS-WORDS` | `f8c8adb7bb49a020307ab8a97e09386f32240d0d5dd0cd88496ae1e659c20354` | `3ea281f5c39be4c7a10b17f53d5ae07cd3afefc8` | none |
+| J | `TEST-CHECKS-WORDS` (cut again 23 December on `7ce89961f5ce`; the words are the same) | `39f8499c3ccaaaeb0b909b98e7a5c4b9ad591cc1c423d3f43c76192cceb5c7f4` | `6c0d10aebfeda1e232849e4554cd1f692907dc19` | none |
 | K | `GRADE-EXPORT-REASON-WORDS` | `a0e649c3ebc6f47ac6a9686e2d94c39975603380c2395dee97057634d62eaca7` | `f1349b002cdb5164c1e9840751d501d6550bc344` | none |
 | L | `PROCTOR-MONITOR-WORDS` | `5e68de11cd2f4b828407d7c9e0b8b4c22b0b34ad8113ec279d407ab5d40185c1` | `f9852691d9d88c4b00e2ea9f9ed014caef1e279d` on main `0d0883f236ff` (cut again for main's new question before Submit; the words are the same) | `SECURE-EXAMS-BUTTONS` (product lines) |
 | M | `PARENT-CONTACTS-WORDS` | `3ae5370f92a24cd663280d2799fa21208f0029092e3cacb0b2f432c9eecea6bf` | `d9c07b93356a2296373d85014013cfd0fa9741b1` | none of the seven; `PARENT-CONTACTS-FORM` of batch three (product lines) |
@@ -405,3 +405,12 @@ The four patches carry the same two files, so take N and B from the same cut.
 - **Main's own copy on the patched app exits 1:** its journey R1 finds no card, at both sizes. R2, which does not use the heading, passes.
 - **As strict:** the same five cards and the same checks inside each. The heading is now held one word further. Audit three read the cut before this one: "as strict as main's". Lines 146 and 147 have new words since.
 - **The changed check on the patched app exits 0,** in CI's fonts, with the rest of its job: tree `788dbc85242e` on main `c9734b4b6bbe`, 14:22 UTC.
+
+### J, `TEST-CHECKS-WORDS`, cut again on main `7ce89961f5ce`
+
+The words the owner is asked about are the same. The first cut left one of main's tests expecting an old sentence; CI would have gone red.
+
+- **Named test edit:** `tests/integration/testCycleRichToolCertification.test.mjs:202`. Old: "All 7 secure questions can render using their required MathMaster tools". New: "All 7 questions can be shown with the tools they need". It compares the whole sentence, as before.
+- Main's own copy on the patched app: exit 1, 7 of 8, at that line only. The new copy: exit 0, 8 of 8.
+- `docs/architecture/secure-rich-question-runtime.md` quotes the sentence and changes with it. The switch-ledger note names all four edited tests.
+- It still changes `functions/shared/testCyclePreflight.mjs` and needs a functions deploy.

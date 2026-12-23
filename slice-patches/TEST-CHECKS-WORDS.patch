@@ -1,4 +1,4 @@
-From 5966466308c2817d7e10cb0ecc04aba7589bf2f8 Mon Sep 17 00:00:00 2001
+From fba6adf3412e381d497f000cc5753a46550cbad1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:17:14 +0000
 Subject: [PATCH 1/2] A Test's checks are in a teacher's words
@@ -7,24 +7,39 @@ Words only. It waits for the owner's yes.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 ---
- .../switch-ledger/notes/test-checks-words.md  | 23 +++++
+ .../secure-rich-question-runtime.md           |  2 +-
+ .../switch-ledger/notes/test-checks-words.md  | 25 ++++++
  functions/shared/testCyclePreflight.mjs       | 22 ++---
  src/components/teacher/TestCycleControls.jsx  |  2 +-
  src/platform/teacher/testCycleCallErrors.js   |  4 +-
+ .../testCycleRichToolCertification.test.mjs   |  2 +-
  .../platform/secureRichToolPreflight.test.mjs |  3 +-
  tests/platform/testChecksWords.test.mjs       | 90 +++++++++++++++++++
  .../testCycleAuthoringPreflight.test.mjs      |  3 +-
  .../testCycleTeacherActionsPanel.test.mjs     |  6 +-
- 8 files changed, 135 insertions(+), 18 deletions(-)
+ 10 files changed, 139 insertions(+), 20 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/test-checks-words.md
  create mode 100644 tests/platform/testChecksWords.test.mjs
 
+diff --git a/docs/architecture/secure-rich-question-runtime.md b/docs/architecture/secure-rich-question-runtime.md
+index ab7c05f83..3a1e1a3f7 100644
+--- a/docs/architecture/secure-rich-question-runtime.md
++++ b/docs/architecture/secure-rich-question-runtime.md
+@@ -142,7 +142,7 @@ parallel family; preview shows the teacher the error a student would meet.
+ certifies generated instances), judging the approved families coverage and
+ issuance draw from — a retired family a blueprint still names never blocks:
+ 
+-- `✓ All 18 secure questions can render using their required MathMaster tools`
++- `✓ All 18 questions can be shown with the tools they need`
+ - `TEST_CYCLE_TOOL_NOT_CERTIFIED: Target A.5C contains a Transformations Lab family (…) that has not been certified for Secure Test, Secure Retest or Corrections mode: …`
+ - `TEST_CYCLE_TOOL_REQUIREMENT_MISMATCH: Target A.3C requires Graphing, but family F renders with response fields.`
+ - warnings: a target whose families mix tools (set the target's tool to make it
 diff --git a/docs/plans/switch-ledger/notes/test-checks-words.md b/docs/plans/switch-ledger/notes/test-checks-words.md
 new file mode 100644
-index 000000000..5100ffe64
+index 000000000..538e77805
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/test-checks-words.md
-@@ -0,0 +1,23 @@
+@@ -0,0 +1,25 @@
 +# A Test's checks are in a teacher's words (lane: polish fixes, teacher data)
 +
 +Box **a**, a visible change of words with no switch. **It waits for the owner's yes**, by number, to merge.
@@ -48,6 +63,8 @@ index 000000000..5100ffe64
 +| Every secure question can render using its required MathMaster tool | Every question can be shown with the tool it needs |
 +
 +Nothing but the words on the screen changes. Held by `tests/platform/testChecksWords.test.mjs`.
++
++Four of main's tests compare these words, and each now expects the new ones, as exactly: `secureRichToolPreflight`, `testCycleAuthoringPreflight` and `testCycleTeacherActionsPanel` under `tests/platform`, and `tests/integration/testCycleRichToolCertification.test.mjs:202`, which runs in `npm run test:challenge-finish` against the emulator. `docs/architecture/secure-rich-question-runtime.md` quotes the same sentence and is changed with it.
 diff --git a/functions/shared/testCyclePreflight.mjs b/functions/shared/testCyclePreflight.mjs
 index bda2daebb..f6bbc04fe 100644
 --- a/functions/shared/testCyclePreflight.mjs
@@ -112,6 +129,19 @@ index 5695a2023..9acad0c60 100644
    }
    // What the callable wrapper sends for an exception the handler did not catch.
    if (code === 'internal' && message === 'INTERNAL') {
+diff --git a/tests/integration/testCycleRichToolCertification.test.mjs b/tests/integration/testCycleRichToolCertification.test.mjs
+index d11f63f32..0b711933d 100644
+--- a/tests/integration/testCycleRichToolCertification.test.mjs
++++ b/tests/integration/testCycleRichToolCertification.test.mjs
+@@ -199,7 +199,7 @@ test('preflight: every secure question can render with its required MathMaster t
+   assert.equal(preflight.blocked, false, preflight.errors.join('\n'));
+   const check = preflight.checks.find((entry) => entry.id === 'secureRendering');
+   assert.equal(check.passed, true);
+-  assert.equal(check.label, `All ${TOOLS.length} secure questions can render using their required MathMaster tools`);
++  assert.equal(check.label, `All ${TOOLS.length} questions can be shown with the tools they need`);
+   assert.deepEqual(preflight.secureRendering.map((entry) => entry.requiredToolLabel).filter(Boolean).length, TOOLS.length);
+   preflight.secureRendering.forEach((entry) => {
+     assert.deepEqual(entry.modes, { secureTest: true, secureRetest: true, corrections: true }, entry.targetId);
 diff --git a/tests/platform/secureRichToolPreflight.test.mjs b/tests/platform/secureRichToolPreflight.test.mjs
 index 6a48dfa4b..8c0c5663d 100644
 --- a/tests/platform/secureRichToolPreflight.test.mjs
@@ -255,7 +285,7 @@ index bff0d410c..ddd42773c 100644
 2.43.0
 
 
-From 211721d7e8ea906149b75797abf1cc432b62ae14 Mon Sep 17 00:00:00 2001
+From 7b045b003a79c9554dd3f632d5c0db246c10d7c6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:17:15 +0000
 Subject: [PATCH 2/2] Ledger: A Test's checks are in a teacher's words
