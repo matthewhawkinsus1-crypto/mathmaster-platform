@@ -4,6 +4,12 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 ## Verdicts
 
+### 23 December 2026, 10:25 UTC: the newer `main`, tried in scratch
+
+`main` at `c9734b4b6bbe` merged into the preview at `e8dc866bb`: **22 files conflict, the same 22 with or without the fourteen** (the twelve patches, and changes 5 and 6). Text only: nothing was resolved, run or pushed.
+
+One of the fourteen touches a conflicted file: `HELD-DEMO-CI-LIST`, in `scripts/lib/ciAreas.mjs`. Its own four lines merge cleanly; the conflict is lower down and is the preview's own. `package.json` changed on both sides and merges cleanly.
+
 ### 23 December 2026, 10:10 UTC: the twelfth, `DEMO-PATH`
 
 Read at `abd678b42`. sha256 `f944660402862dd923f8e0897f1453d5232d4d1047be729bbc34efbe82f73003`. After the eleven it gives `d3593f35f608d1b651d30b80165676ed03ca216b` on `e8dc866bb` and `96a048edba2ce8309bedf1a2cafd676f639aa9cd` on `19a69d6ac`, as stated.
