@@ -1,0 +1,3 @@
+[
+{"key":"430592cca56d8346","at":"+348,2","box":"d","what":"EMPTY-BOX-IS-EMPTY (polish walk row 13): an answer box no longer repeats the example that the line above it gives, because it looked like an answer already typed. No mark and no words change. Tests: tests/platform/answerPlaceholderFits.test.mjs."}
+]
