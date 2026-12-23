@@ -1435,6 +1435,37 @@ The patches on top of it apply unchanged (REPEATED-MESSAGE: tree `8882342da072`)
 
 Contrast, keyboard, names, focus and saved records do not depend on a formula's size and keep their results.
 
+# Part 28: main moved to `dc8f618d28a3` (23 December)
+
+**All fifteen apply unchanged, every sha256 the same.** No file they touch moved. The five that land together: tree `77e95a255ced`, ledger exit 0. All fifteen with the two joins: tree `206696f23ea48beccf670ebbadc191f07b107f48`, `ledger:switches` exit 0, lint exit 0.
+
+| Patch | Tree on `dc8f618d28a3` |
+|---|---|
+| TEKS-COURSE-CHOSEN-SAID | `05f509a65c98` |
+| TEKS-PATHWAY-KEEPS-PLACE | `f97a5b1da933` |
+| TEKS-PATHWAY-WORDS | `b0767bf2aa94` |
+| DISCIPLINE-PRESS-SAID | `73cd6f6bfe11` |
+| ATTENDANCE-FIRST-MARK-WORDS | `ca637fc06aa3` |
+| ADD-A-REWARD-NOT-IN-ERROR | `265ff42fe86a` |
+| LIVE-ATTENDANCE-KEEPS-PLACE | `61cd9f239b8a` |
+| ATTENDANCE-HISTORY-KEEPS-PLACE | `754061a5887f` |
+| QUESTION-TAKES-NO-EARLY-PRESS | `abbc81663bf4` |
+| DISCIPLINE-HELD-KEY-ONCE, after PRESS-SAID | `22ac1cc32999` |
+| DISCIPLINE-UNDO-KEEPS-PLACE, after PRESS-SAID | `a24e771583ec` |
+| REWARD-SUGGESTION-KEEPS-PLACE, after ADD-A-REWARD | `8d33e2336f98` |
+| TEST-QUESTION, after QUESTION | `1dfff45cbb26` |
+| REPEATED-MESSAGE, after both QUESTION patches | `4c2f6befa9df` |
+| ATTENDANCE-MARKS-SHARE-ONE-MESSAGE, after those four | `77e95a255ced` |
+| STAAR-REFERENCES-WINDOW-FITS-ALONE | `e0508acb145b` |
+
+**The browser list on the fourteen was stopped at 10 of 38: 10 passed, 0 failed** (tree `d318b1e43175`, main `0d0883f236ff`, CI's fonts, math fonts right): accessibility ratchet; contrast and targets; contrast dark; keyboard and names; teacher large text 1 to 3; teacher screens sweep 1 to 3. The merge changed the answer checking that nearly every page is built with, so nearly every job would have had to run again. All 38 now run on the fifteen and `dc8f618d28a3`, two at a time.
+
+**The two patches that waited for CI's fonts:**
+- **`DISCIPLINE-PRESS-SAID` stands.** Its scene is in the teacher screens sweep, whose three jobs pass above.
+- **`STAAR-REFERENCES-WINDOW-FITS-ALONE` stands** (same sha256, `8fc692281bf8`). Its own check on `dc8f618d28a3`, both kinds of font right, at 1366 wide and 560, 633, 768 and 900 tall. Main: exit 1, the last formula is cut at 560 and 633. With the patch: exit 0, in view at all four.
+
+**Running on the fifteen:** `tests/tools`, the plain checks, first load by content, `tests/platform` by itself, then the 38 jobs.
+
 # Comparison, all parts
 
 ## Against the conformance report draft
