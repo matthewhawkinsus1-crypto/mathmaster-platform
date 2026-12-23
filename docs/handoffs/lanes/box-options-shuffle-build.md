@@ -5,6 +5,16 @@
 
 ## Latest, newest first
 
+### 2026-12-23 18:25 UTC: the patches hold on main `716113f5d045`; what is left of the browser list moves there
+
+**Main moved to `716113f5d0452951832e8eec3ae37fb07db82e22` (#949, odd root powers).** Patch 1, 2C-MIN and 2C apply unchanged, same sha256, no file in common. Trees: 1 + 2C-MIN `e8bd5adbfd56ce2beb3e8df181b9116b9c4bd7e3`; 1 + 2C `9a1d04fbf47a3cc3e95882146e7b10e61cfd3e21`. Ledger against this main: exit 0 for patch 1 and for each pair; exit 1 for the second patch on patch 1 alone, as before. The new test `stepAlgebraOddRootPowers` passes on 1 + 2C, 8 of 8.
+
+**What differs between the builds of `6cfea1a5890e` and `716113f5d045`** (784 files each, build name and time held still, name hashes left out): two files, `stepAlgebraEquationVerdict` and `editorPreflightWorker`. No first-load file. The first is loaded by every screen that draws a question.
+
+**Browser jobs:** 13 of the 58 on `c31cb695c453` passed so far, no red. Nearly every job not yet started names step algebra or radicals somewhere, so all jobs without a pass when the present run reaches its limit (about 18:50) run once on this main. A job that has passed keeps its result on its own main. The lists by main further down are replaced by what is recorded as each job ends.
+
+**The emulator suites and the whole platform suite** will run on this main too, on 1 + 2C, after the browser list. Not run yet.
+
 ### 2026-12-23 17:45 UTC: audit one reads both forms right
 
 **Audit one: patch 1 with 2C, or with 2C-MIN, read right; no changes asked.** It takes the pair once the browser list is in and the owner has decided. It prefers 2C. On main `6cfea1a5890e` it got the same trees and the same ledger results as this lane, the one-pull-request rule with them. It found that the two guards 2C removes cannot fire, and that taking out the prop or the key turns the two edited tests red. First load for 2C on `0d0883f236ff`: it measured 4 compressed bytes fewer on each Home, this lane 5. The one-byte difference has not been looked into.
