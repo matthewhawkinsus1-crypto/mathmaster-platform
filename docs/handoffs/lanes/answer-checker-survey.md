@@ -122,6 +122,21 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-23 15:23 UTC: back from the archive. Nothing was unpushed;** this branch was at `4310b0ef1` here and on GitHub. The container is new, so the old working copies are gone; every patch file is here with the sha256 the README gives. The night survey of answer forms was never started: its message reached me only now.
+  - **My patches on main `dc8f618d2`** (#946 and before; the unit patch merged with #930):
+
+  | Patch | On this main |
+  | --- | --- |
+  | Regression | Its content applies, on SIMILAR-PROBLEM. #946 does not affect it: its tests pass on the new checking. The release identity and the ledger rows need a new cut, because #931 and #944 changed the bank. Tried in a trial: release build and verify, path release, family versions and answer acceptance all exit 0; 53 of 53 related tests |
+  | SIMILAR-PROBLEM | Applies as it is, tree `e51df3047`, ledger exit 0 |
+  | Factored form, factor box | Apply as they are, tree `5e7b8eeb0`, ledger exit 0, 26 of 26 tests |
+  | NUMBER-BOX-KEEPS-TYPED-WORDS | Applies as it is, tree `81da3c2fe`, ledger exit 0, 4 of 4 tests |
+  | Bank keys | Needs a new cut. #931 has already repaired one of its families, the grade 6 inverse question, in its own words. That family comes out of the patch; the rest of the content applies |
+  | Sentence, labels | Go on top of keys, so they follow its new cut. The content of labels applies |
+  | Live Challenge | One ledger record file collides, `functions/testCycleFunctions.js.json`. No other file does |
+
+  - **The worked-example guard:** the exact files are with the lead. Nothing is cut.
+
 - **2026-12-23 03:36 UTC: NUMBER-BOX-KEEPS-TYPED-WORDS has a clean full suite.** `6c08c163…`, head `3e7594c62` on main `06dfdc163`: 5,465, 5,536, 5,283 and 5,872 tests, **22,156 in all, 0 fail, 2 skipped**; lint, build and first load exit 0. The container restarted between shards 2 and 3; all four ran on the same head. It waits for the audit to read the change, and for the owner's yes.
 
 - **2026-12-23 03:00 UTC: NUMBER-BOX-KEEPS-TYPED-WORDS, audit verdict on `01cc006f…`: take with one change. Made.** My claim that no answer becomes wrong was false: "1.5 times 10^3" and "3 times pi" were right on main and wrong with the patch. "times" stays a sign now.
