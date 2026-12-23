@@ -5,6 +5,39 @@
 
 ## Latest, newest first
 
+### 2026-12-23 13:45 UTC: the choice shuffle is made even: two forms on main `474dd9eef5ed`, HELD
+
+**Base change.** Main moved to `480698680928` and then to `474dd9eef5ed` (#942). Patches 1, 2A and 2C apply to both unchanged. The patches touch none of `src/App.jsx`, `src/app/lazyScreens.js` and `vite.config.js`. **Everything in this entry is on `474dd9eef5ed`.**
+
+**The lanes lead's ruling:** 2C is the lane's proposal, subject to audit one and to the integrator's word on its file. Until then **2C-MIN**, the one line with the two guards left alone, is the one that could land.
+
+| Form | Tree after | Sign-in | Student Home | Teacher Home |
+| --- | --- | --- | --- | --- |
+| 1 alone | `be7305587712` | 0 (0) | 0 (0) | 0 (0) |
+| 1 + 2A | `a12c5fab8392` | 0 (0) | +12 (+22) | +12 (+22) |
+| 1 + 2C, `3a71548a…b4e5c4a9` | `e1ff3101b203` | 0 (0) | −5 (−1) | −5 (−1) |
+| 1 + 2C-MIN, `39ca8017…f88caecd` | `8e9b6efb4e8e` | 0 (0) | +1 (+13) | +1 (+13) |
+
+First load by content, file names held still, compressed bytes (uncompressed in brackets). Build and budget check: exit 0 for main and all four. Ledger: exit 0 for all four. 2C-MIN: lint exit 0; two mutations, both red.
+
+**The order on screen, in the real app.** Main, 1 + 2A, 1 + 2C and 1 + 2C-MIN, each opened in Chromium in the rig's sealed network, on the repository's in-memory harness. Made-up questions, all of four written choices, and the harness's made-up students.
+
+| Compared | Assignment made before the date | Made after it |
+| --- | --- | --- |
+| 2C against 2A, today's view, 8 students | the same on 44 of 44 screens | the same on 44 of 44 |
+| 2C-MIN against 2A, the same | 44 of 44 | 44 of 44 |
+| 2A against main, the same | 44 of 44 | 2 of 44, as it should be: the new order is on |
+| 2C and 2C-MIN against 2A, the new student view, 4 students | 16 of 16 each | 16 of 16 each |
+| The new student view against today's, each of the three forms | 16 of 16 | 16 of 16 |
+
+- **How it was reached:** window 1366 by 1000, never resized. The script pressed the first Continue or Start on Home, read the choices top to bottom, and pressed Next until there was none. It did not scroll, and gave no answer.
+- **The new student view** draws its questions through today's assignment screen, so it takes the same order. The picture of it shows its side rail, so it was on.
+- **Not covered:** a phone, a teacher's View as Student, workflow steps, the relation tool, the graph board, and the setting `class`.
+
+**Running:** the nearest platform tests, `tests/tools` and the plain checks on both forms, and CI's 81 browser jobs on 1 + 2C. Two of those have passed, `secured-tool-browser-contract` and `student-runtime`. The first of them was red once, because the checkout had been set up wrongly and git could not read its history; set up again, it passes. The run on 1 + 2A at `c9734b4b6bbe` was stopped on the lead's word at 18 passed.
+
+**CI on main alone:** `c9734b4b6bbe` is green, run `51305968648`. There is no result to cite for any later main.
+
 ### 2026-12-23 13:20 UTC: the choice shuffle is made even: a form that adds nothing to the first load, HELD
 
 **First load by content, against main `5e709c6d28ac`,** each built with the same fixed commit and time, file names held still. In bytes, compressed (uncompressed in brackets):
