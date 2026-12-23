@@ -10,8 +10,9 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| SV-4-5, the test owed on SV-4-4: an open assignment is never mounted again (screens lane) | `23a800ab2fca3dca0b32dac41e3e588053edd205197723be11c315d4edd548c2` | the landing set's end, `86cdc22228d8` | `b65914de8d58` (matches) | **TAKE**. One test file, no product line. No full suite run with it by anyone |
 | LC-SHARED-DEVICE-CI-FIX, the keyboard driver reads the new storage name (Live Challenge lane) | `a159f87339745aa3df7c702b651ca7cc54d18a3cca3425e5a5aaa3b115278b4a` | pull request 936's head `a2a7c7f78f94` | `4873b50e687f` (matches) | **TAKE**. One test file, no app line. No full suite run on it by anyone |
-| SV-4-4, the new view's first load (screens lane; the places lane's group 9) | landing file `2ea8fc462359f9c877af39d89ef2613f65a667df9b16383aa2c92202fc202d8f`; as its lane wrote it `1bff40b81537` (same lines outside the ledger records) | main `c9734b4b6bbe` with groups 1 to 8 (`661dd5dc0d09`) | `86cdc22228d8` (matches) | **TAKE WITH CHANGES**, switch off: one test owed (eighteenth round), which may follow. Waits on a clean full suite on this tree; the lane's is running, mine is not made. Switch off the build is main's. **For the owner, exact gzip bytes with the switch ON against today's:** student first load +696 (702,519 to 703,215; it was +30,768 before this patch), sign-in +322, teacher 28,914 fewer |
+| SV-4-4, the new view's first load (screens lane; the places lane's group 9) | landing file `2ea8fc462359f9c877af39d89ef2613f65a667df9b16383aa2c92202fc202d8f`; as its lane wrote it `1bff40b81537` (same lines outside the ledger records) | main `c9734b4b6bbe` with groups 1 to 8 (`661dd5dc0d09`) | `86cdc22228d8` (matches) | **TAKE**, switch off. The one test owed is made, in SV-4-5 (row above). Full suite on this exact tree, the places lane's own run as the lane reports it: 22,386 tests, 22,384 pass, 0 fail, 2 skipped, and its browser driver 480 of 480; I ran no full suite on it. Switch off the build is main's. **For the owner, exact gzip bytes with the switch ON against today's:** student first load +696 (702,519 to 703,215; it was +30,768 before this patch), sign-in +322, teacher 28,914 fewer |
 | LC-19 step 3 follow-up: No clock, the class-memory test, the calm bar (Live Challenge lane) | `6b06592a1a4e551799d65c813fbb736e06363a5b427de3ed3d561e5689f20a16` | the step 2 follow-up (`a2fb415cde72`) on main `3c11bfcef` | `21346b641f71` (matches) | **TAKE WITH CHANGES**, switch off: one test owed (nineteenth round), which may follow. It closes both changes I asked of step 3. Full suite on this exact tree, the lane's own run as the lane reports it: 22,164 tests, 22,162 pass, 0 fail, 2 skipped; mine is queued on this tree, which holds all six Live Challenge patches. Three new sentences the owner has not seen |
 | LC-PACE-RACE-BANNER, the red bar in a Pace Race (Live Challenge lane) | `b3c771e83b685b7f5d47ab85179dd4d147c8a1c2ee2eb192032dd58b5c29c86f` | main `2e9ff54b9927` | `ef8bf3c00af5` (matches) | **TAKE**. No switch: a fix students will see. **The fault is reproduced on main here**, in a test and in a browser. Full suite on this exact tree, the lane's own run as the lane reports it: 22,167 tests, 22,165 pass, 0 fail, 2 skipped; I ran none. First load: no code added (identical with hash names set aside); as built, gzip bytes sign-in +4, student +53, teacher +63, all from changed file names |
 | 05-A question frame and Tools sheet | `6148989e975355ee32b4b2a3d8198d36cc83b85e4a095d60bb5bf1a2cbcbd3d2` | main `53cb8403c` | `e055086f6b57` (matches the lane's) | **TAKE WITH CHANGES** (four, below) |
@@ -1205,6 +1206,19 @@ suite on tree `86cdc22228d8`; the lane's is running and I have run none on this 
 **Not checked:** a production build in a browser (the drive used the dev harness with the same swaps); the lane's other
 browser checks (480 by its count; I ran the screens one); the teacher's preview of an assignment with the switch on,
 which now waits for the same file (held by a test, not driven); the lane's 35 new ledger records, word by word.
+
+### SV-4-5, the test owed (screens lane at `77442f376`)
+
+`23a800ab2fca` on `86cdc22228d8` gives `b65914de8d58`, as the lane says. One file, `tests/platform/studentHomeFirstLoad.test.mjs`
+(+31, -1); no product line. Ledger 0, lint 0. With the real line the file passes 8 of 8, three runs of three; with my
+fault (`const Screen = here || Later`) its fifth test is red, three runs of three. The five files of the new view's Home
+and screens pass 63 of 63. **The change asked of SV-4-4 is closed; SV-4-4 is TAKE.**
+
+The lane's own note, which I did not test: in React's production build the held draw begins again, so today the fault
+would not lose a student's typing; the line guards against a later React. Not run: the full suite with this patch.
+
+The places lane's counts on `86cdc22228d8`, as it reports them: full suite 22,386 tests, 22,384 pass, 0 fail, 2 skipped;
+its browser driver 480 of 480.
 
 ## Nineteenth round, 23 December: LC-19 step 3 follow-up (Live Challenge lane)
 
