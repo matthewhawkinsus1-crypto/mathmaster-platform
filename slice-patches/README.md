@@ -52,9 +52,9 @@ On main `0d0883f236ff`. Each patch is one row, stands alone, and waits for the o
 | Patch | sha256 | Tree it gives on `0d0883f236ff` |
 | --- | --- | --- |
 | `TEKS-AND-TEST-BUTTONS` | `3098827b523808594349460b38450682996d58285ac7252792a0822c0cd021b4` | `03a11166aa8e1670c5ea648e87a65d02570841f0` |
-| `TOOL-BENCH-TITLE` | `b2c4c605e33b61cf30cc0c28a87dad002b426cadec7425d43b5ce47eaa59851d` | `45b78c0749a8625cf2c306db5b4d57fbb3dbf6de` |
+| `TOOL-BENCH-TITLE` | `4ffcd9b5a6546922275743ce95d3fffdf036d3a03426a02b0e04d6909265c4b4` | `dd635de063afe34cb7ca5303d8f1700e22cb9840` |
 | `TIMERS-NAME-THEIR-LESSONS` | `b8e733522b3b08fa635abe17eaf0ef9e660cd46e23e9b6aabdb852ce507b9eb0` | `bcb2bf3d3aad946c2a649ca3d5a61c68245ff854` |
-| `LOWEST-DOLS-BELOW-FULL` | `dd2bc9ba85df75ad2e158bc8efb761a98956a6c7e8f6340f3337a6998753027a` | `6a27365b2a646ac6744a9a9cd7d713e51de8e6e3` |
+| `LOWEST-DOLS-BELOW-FULL` | `113be64e8c8f1f7f7962dc4ca127f99f9521124f6ee9055f7aa321f947dde175` | `7f2c7d5d391f72dae2b61603160fd9e44c6d1f64` |
 | `COUNTDOWN-IN-ITS-BOX` | `1d22e46b4aa8334bb2aa498da3f743f5112c1151e17fad43a54262851d440ca6` | `c763c4b678ff74c3c621534c8927f59ed682f555` |
 | `OFFLINE-WORDS-CLEAR-OF-BUTTONS` | `0f6db06ce58dc928f7f1ee749ed1e5eb99a456f107d0909f8e2ef8cdecdad425` | `a52230a90e76151835414727497e7c0a73dd8dce` |
 
@@ -64,6 +64,8 @@ On main `0d0883f236ff`. Each patch is one row, stands alone, and waits for the o
 | Each of the other five | 0 | 0 | 0 |
 
 Each has its own browser check, which passes with the patch, fails on main, and is in the workflow. Planted faults are red for all but `TOOL-BENCH-TITLE`, whose fault is main's own code (one line). Ledger exit 0 and lint clean on each. The full run and the shared walks are still to do. The Live Challenge emulator check was not run for rows 83 and 244; the platform tests for Live Challenge pass (885).
+
+Audit eleven: seven of these nine (batches fifteen and sixteen) TAKE, once a full run is clean. `LOWEST-DOLS-BELOW-FULL` and `TOOL-BENCH-TITLE` are second cuts and are back with the audit. The first gained a test of where the line is (99 and 99.6 are listed, 100 is not). The second lost a test file that belonged to another patch. The program is the same in both.
 
 ### New words in `LOWEST-DOLS-BELOW-FULL`, for the owner to choose
 

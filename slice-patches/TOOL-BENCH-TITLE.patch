@@ -1,6 +1,6 @@
-From 314e36f89cde574e5883e9e9c4968af252dcad2c Mon Sep 17 00:00:00 2001
+From 2cd368b02631f7c9333c99876a5fb8d3b7d756c0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 13:54:59 +0000
+Date: Wed, 23 Dec 2026 14:46:53 +0000
 Subject: [PATCH 1/2] The Math Tools bench's title does not lie over itself
 
 On a phone the title takes two lines, and the second lay over the first. The
@@ -9,14 +9,12 @@ lines now have room. Polish walk, row 252. Waits for the owner's yes.
 Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
 ---
  .../workflows/student-teacher-journeys.yml    |  5 ++
- .../switch-ledger/notes/tool-bench-title.md   | 11 +++
+ .../switch-ledger/notes/tool-bench-title.md   | 11 ++++
  src/dev/MathToolsLab.jsx                      |  2 +-
- .../timersNameTheirLessonsJourneys.mjs        | 67 +++++++++++++++++++
- .../toolBenchTitleJourneys.mjs                | 59 ++++++++++++++++
+ .../toolBenchTitleJourneys.mjs                | 59 +++++++++++++++++++
  .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
- 6 files changed, 145 insertions(+), 1 deletion(-)
+ 5 files changed, 78 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/notes/tool-bench-title.md
- create mode 100644 tests/browser/teacherWorkflow/timersNameTheirLessonsJourneys.mjs
  create mode 100644 tests/browser/teacherWorkflow/toolBenchTitleJourneys.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
@@ -65,79 +63,6 @@ index 43244db0d5ac8a72a816d1cc5c14f4edf6c49ad8..d8feffcc9274bbb5fbe2a5d7b67aaad0
          <div style={{background:'rgba(0,0,0,.2)',border:'1px solid rgba(255,255,255,.28)',padding:'10px 14px',borderRadius:12,fontWeight:800}}>Teacher preview</div>
        </div>
      </header>
-diff --git a/tests/browser/teacherWorkflow/timersNameTheirLessonsJourneys.mjs b/tests/browser/teacherWorkflow/timersNameTheirLessonsJourneys.mjs
-new file mode 100644
-index 0000000000000000000000000000000000000000..85b0edbc076d141a6f207cb4eae57ba9f99727d4
---- /dev/null
-+++ b/tests/browser/teacherWorkflow/timersNameTheirLessonsJourneys.mjs
-@@ -0,0 +1,67 @@
-+// TWO TIMERS OF ONE KIND SAY WHICH LESSON EACH IS (polish walk, row 127), in
-+// the real App (in-memory Firebase, synthetic school).
-+//
-+//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
-+//   node tests/browser/teacherWorkflow/timersNameTheirLessonsJourneys.mjs
-+//
-+//   one     one Warm-Up under way: "Warm-Up" and its time, as before
-+//   two     a second lesson's Warm-Up as well: each names its lesson
-+//
-+// Laptop and phone; nothing leaves the screen. Exits non-zero on any failure.
-+// Pictures: SHOTS.
-+import { mkdirSync } from 'node:fs';
-+import path from 'node:path';
-+import { newSchoolContext } from './schoolClock.mjs';
-+
-+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
-+const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
-+const SHOTS = process.env.SHOTS || '';
-+if (SHOTS) mkdirSync(SHOTS, { recursive: true });
-+const launch = { args: ['--no-sandbox'] };
-+if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
-+else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
-+const browser = await chromium.launch(launch);
-+
-+const failures = [];
-+const check = (ok, label, detail = '') => {
-+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? ` — ${detail}` : ''}`);
-+  if (!ok) failures.push(label);
-+};
-+
-+const SECOND = 'Systems of Equations — Lesson 4: Word Problems';
-+for (const [name, viewport] of [['laptop', { width: 1366, height: 768 }], ['phone', { width: 390, height: 844 }]]) {
-+  const context = await newSchoolContext(browser, { viewport });
-+  const page = await context.newPage();
-+  page.on('pageerror', (error) => check(false, `${name}: page error`, error.message));
-+  const timers = async (count) => {
-+    await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 60000 });
-+    const list = page.getByRole('group', { name: 'Active class timers' }).locator('> span');
-+    await list.nth(count - 1).waitFor({ timeout: 15000 }).catch(() => {});
-+    return { list, words: (await list.allInnerTexts()).map((text) => text.replace(/\s+/g, ' ').trim()) };
-+  };
-+  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
-+  const one = await timers(1);
-+  check(one.words.length === 1 && /^Warm-Up · \d+:\d\d$/.test(one.words[0]), `${name}, one: the kind and the time, as before`, JSON.stringify(one.words));
-+
-+  const first = await page.evaluate((title) => {
-+    const store = window.__mmHarnessStore;
-+    const today = store.get('assignments/a-today');
-+    store.set('assignments/a-second', { ...today, title });
-+    return today.title;
-+  }, SECOND);
-+  await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
-+  const two = await timers(2);
-+  check(two.words.length === 2 && [first, SECOND].every((title) => two.words.some((text) => text.startsWith(`Warm-Up · ${title} · `) && /\d+:\d\d$/.test(text))), `${name}, two: each names its lesson`, JSON.stringify(two.words));
-+  const boxes = await two.list.evaluateAll((spans) => spans.map((span) => { const box = span.getBoundingClientRect(); return [box.left, box.right, span.scrollWidth > span.clientWidth + 1]; }));
-+  check(boxes.every(([left, right, cut]) => left >= 0 && right <= viewport.width && !cut), `${name}, two: both are whole and inside the screen`, JSON.stringify(boxes));
-+  await two.list.first().evaluate((span) => span.scrollIntoView({ block: 'center' }));
-+  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `two-timers-${name}.png`) });
-+  await context.close();
-+}
-+
-+await browser.close();
-+if (failures.length) {
-+  console.error(`\n${failures.length} failure(s):\n- ${failures.join('\n- ')}`);
-+  process.exit(1);
-+}
-+console.log('\nTimers name their lessons: all checks pass.');
 diff --git a/tests/browser/teacherWorkflow/toolBenchTitleJourneys.mjs b/tests/browser/teacherWorkflow/toolBenchTitleJourneys.mjs
 new file mode 100644
 index 0000000000000000000000000000000000000000..f4bd80dffc4cb39402ae526c1e31cb6a8967c488
@@ -220,9 +145,9 @@ index d7a4a871eed9985f8c60028db78f950409fc81ee..612f5d5bae6d3ab7f203c7c224afdc55
 2.43.0
 
 
-From 975186c8c78b0358e44b1601d7633140a7d98302 Mon Sep 17 00:00:00 2001
+From 9086c1ff93d9aff8d17d2658b0d59d53865e4d61 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 13:55:00 +0000
+Date: Wed, 23 Dec 2026 14:46:55 +0000
 Subject: [PATCH 2/2] Ledger: The Math Tools bench's title does not lie over
  itself, box a
 

@@ -113,13 +113,13 @@
 | 482 | REFERENCE-CLOSE-FITS | Batch fourteen: audited, TAKE once a full run is clean |
 | 442 | ONE-UNIQUE-STUDENT | Batch fourteen: audited, TAKE once a full run is clean. The table is in landing group 1. The program words need the owner |
 | 462 | INSPECTOR-SAYS-WHO-GRADED | Batch fourteen: audited, TAKE once a full run is clean |
-| 378 | CONDUCT-FORM-WORDS, GRADE-EXPORT-WORDS | Batch sixteen: the owner's words (Q292, Q293); with audit eleven |
-| 254 | TEKS-AND-TEST-BUTTONS | Batch fifteen: with audit eleven |
-| 252 | TOOL-BENCH-TITLE | Batch fifteen: with audit eleven |
-| 127, 390 | TIMERS-NAME-THEIR-LESSONS | Batch fifteen: with audit eleven |
-| 248 | LOWEST-DOLS-BELOW-FULL | Batch fifteen: with audit eleven. Two sentences for the owner |
-| 83 | COUNTDOWN-IN-ITS-BOX | Batch fifteen: with audit eleven |
-| 244 | OFFLINE-WORDS-CLEAR-OF-BUTTONS | Batch fifteen: with audit eleven |
+| 378 | CONDUCT-FORM-WORDS, GRADE-EXPORT-WORDS | Batch sixteen: the owner's words (Q292, Q293); audited, TAKE once a full run is clean |
+| 254 | TEKS-AND-TEST-BUTTONS | Batch fifteen: audited, TAKE once a full run is clean |
+| 252 | TOOL-BENCH-TITLE | Batch fifteen: second cut, with audit eleven |
+| 127, 390 | TIMERS-NAME-THEIR-LESSONS | Batch fifteen: audited, TAKE once a full run is clean |
+| 248 | LOWEST-DOLS-BELOW-FULL | Batch fifteen: second cut, with audit eleven. Two sentences for the owner |
+| 83 | COUNTDOWN-IN-ITS-BOX | Batch fifteen: audited, TAKE once a full run is clean |
+| 244 | OFFLINE-WORDS-CLEAR-OF-BUTTONS | Batch fifteen: audited, TAKE once a full run is clean |
 | 177 | none | Not mine: polish top twenty holds part of it, and the rest needs words from the owner |
 | 116, 124, 290, 490, 511 | none yet | Batch seventeen: claimed 23 December, one patch each |
 | 371 | | For the owner, below |
