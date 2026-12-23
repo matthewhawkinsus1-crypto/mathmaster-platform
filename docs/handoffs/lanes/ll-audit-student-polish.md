@@ -4,6 +4,28 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### STUDENT-PAGES-FILL-THE-WINDOW, new cut (question screen lane, row 33, student half), read 2026-12-23: TAKE, once the owner says yes
+
+- sha256 read: `b259d26e7eb0d02d4ff01f7d8443a6cd8ef791a1ec28c6e449e1c13e0434a365`. It stands on the teacher half, POLISH-33-PAGE-WIDTH `7611b7ad…09a5` (tree `7548b7816997` on main `2e9ff54b9`), and cannot land without it. Tree after: `ee097a6f5bedc820eb18c66f7af8f1a9dbbb2df3`, as stated. It replaces the withdrawn `a25556cb…4030`, further down.
+- First load by content, its own bytes: **0 on sign-in, 27 fewer on each Home**. Ledger 0 against the teacher half, lint 0. Style rules only: no word, no grade, no server function.
+
+**Both things I found are put right, by measurement.**
+
+- **Phones and tablets do not move.** At 390 by 844 and 820 by 1180, not one item on any page moved or changed size.
+- **A secure Test's question stays where it was.** With no tool, the sheet, the calculator, and both, at 1366, 1440 and 1920, the words are at the same places as before, to the pixel, in all twelve. The old cut moved the question about 240px at 1920.
+
+**What I walked**, teacher half against this patch, on the made-up school: Home, Assignments, Grades, a result, My Rewards, Tests, My Math Path with its five tabs and browse, Warm-Up, Classwork and Practice questions, the Live Challenge lobby and a round, at 1366 by 768 light, dark and at 200% text, 1366 by 633, and 1920 by 1080; and a Recovery question at 390, 1366 and 1920.
+
+- The page reaches both edges, nothing scrolls sideways, nothing is newly cut, and only a lesson question is wider, by 36px. At 200% text My Math Path is about 61px shorter, because its header needs fewer rows.
+- A question with a wide tool, at 1366, 1440, 1500, 1700 and 1920: nothing scrolls sideways. At 1700 and 1920 the tool and its task are exactly where they were; at 1440 and 1500 the tool is 2px wider; at 1366 it is 36px wider and the page is 93px shorter.
+- My Math Path's title still goes to the far left and its buttons to the far right on a very wide screen. The picture under the old cut still shows it.
+
+**Tests and faults:** 796 of 796 tests in the 85 related files. In the browser: `pageFillsWindow` and `testColumnHeld` 16 of 16, `secureExamToolFocus` 79 of 79, and a course Test in the new student view beside today's at 1366, 84 of 84. Faults planted: 7, all red, among them the side lines coming back, which nothing held before. The changed tests are not looser: the names are still held exactly, and the 1560px page limit is replaced by a check that no limit returns. The lane reports the whole suite on this tree: 22,168 run, 22,166 passed, 0 failed, 2 skipped; I did not run it again.
+
+**Not run:** the whole suite, the full list of CI browser jobs (the lane says they are queued), the STAAR journeys, the rules suite, build:firebase, Firefox, Safari, dark or 200% text on a phone with this cut, and My Math Path's session start page and the teacher's "View as Student" with this cut.
+
+**The question to put to the owner** is unchanged: on a laptop or a large screen, may a student's pages fill the window from edge to edge, with no blank strip down each side? What is on the page stays in the middle at about today's width. On a very wide screen the My Math Path title and buttons move out to the two edges.
+
 ### ASSIGNMENT-SHEET-ON-A-PHONE (secure Test squeeze lane), read 2026-12-23: TAKE, once the owner says yes
 
 **The three sheet patches land together**, by the lead's rule. This verdict is for the second. The third, ASSIGNMENT-SHEET-BESIDE-WORK-VIEW, is held by its lane and I have not read it, so nothing lands on this verdict alone.
