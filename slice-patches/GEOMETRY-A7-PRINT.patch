@@ -1,0 +1,567 @@
+From 2981f6afa2038a2188281dc970a6e9f935913b6f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 23:24:47 +0000
+Subject: [PATCH 1/2] A proof and a figure to move print what they ask, and
+ their answers, behind the switch
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../resources/assignmentWorksheetPdfModel.js  |  24 +++-
+ .../resources/assignmentWorksheetVisuals.js   |  13 ++
+ src/platform/resources/newCourseWorksheet.js  | 127 ++++++++++++++++++
+ tests/browser/newCourseWorksheet.html         |   7 +
+ tests/browser/newCourseWorksheet.mjs          |  40 ++++++
+ tests/browser/newCourseWorksheetMain.jsx      |  52 +++++++
+ tests/platform/newCourseWorksheet.test.mjs    | 120 +++++++++++++++++
+ 7 files changed, 382 insertions(+), 1 deletion(-)
+ create mode 100644 src/platform/resources/newCourseWorksheet.js
+ create mode 100644 tests/browser/newCourseWorksheet.html
+ create mode 100644 tests/browser/newCourseWorksheet.mjs
+ create mode 100644 tests/browser/newCourseWorksheetMain.jsx
+ create mode 100644 tests/platform/newCourseWorksheet.test.mjs
+
+diff --git a/src/platform/resources/assignmentWorksheetPdfModel.js b/src/platform/resources/assignmentWorksheetPdfModel.js
+index 6d5c262b8..84573e8e7 100644
+--- a/src/platform/resources/assignmentWorksheetPdfModel.js
++++ b/src/platform/resources/assignmentWorksheetPdfModel.js
+@@ -2,6 +2,8 @@ import { readDisplayMatrices } from '../math/displayMatrices.js';
+ import { PRINT_OUTPUT_MODES } from './printOutputModes.js';
+ import { matrixLabAnswerLines } from '../../../functions/shared/toolMath/matrixLab/matrixLabModel.mjs';
+ import { polynomialWorkshopAnswerLines } from '../../../functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs';
++import { NEW_COURSES, SHAPES_TOOL } from '../../../functions/shared/newCoursesSwitch.mjs';
++import { proofWorksheet, shapesWorksheet } from './newCourseWorksheet.js';
+ 
+ const clean = (value) => String(value ?? '').trim();
+ const asArray = (value) => Array.isArray(value) ? value : value == null ? [] : [value];
+@@ -441,7 +443,23 @@ export const printableVisualsFromResolvedQuestion = (question = {}, { includeAns
+   return visuals;
+ };
+ 
+-export const printableQuestionFromResolved = (question = {}, {
++/* A new course's tool prints what its screen shows (newCourseWorksheet.js), each behind its own switch. */
++const newCoursePrint = (question, includeAnswers) => {
++  const type = clean(question.type || question.toolId);
++  if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && type === 'proofBuilder') return proofWorksheet(question, { includeAnswers });
++  if (((globalThis.__NEW_COURSES__ ?? NEW_COURSES) || (globalThis.__SHAPES_TOOL__ ?? SHAPES_TOOL)) && type === 'planeFigures') return shapesWorksheet(question, { includeAnswers });
++  return { givens: [], visuals: [], answerLines: [] };
++};
++
++const withNewCoursePrint = (printed, question, includeAnswers) => {
++  const { givens, visuals, answerLines, figureScale } = newCoursePrint(question, includeAnswers);
++  return {
++    ...printed, givens: [...printed.givens, ...givens], visuals: [...printed.visuals.map((visual) => (figureScale && visual.kind === 'figure' ? { ...visual, scale: figureScale } : visual)), ...visuals],
++    ...(includeAnswers ? { answerLines: [...answerLines, ...printed.answerLines] } : {}),
++  };
++};
++
++const printedQuestion = (question = {}, {
+   sourceIndex = 0,
+   number = 1,
+   sectionRole = 'practice',
+@@ -465,6 +483,10 @@ export const printableQuestionFromResolved = (question = {}, {
+   ...(includeSolutions ? { solutionLines: solutionLinesFromResolvedQuestion(question) } : {}),
+ });
+ 
++export const printableQuestionFromResolved = ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) || (globalThis.__SHAPES_TOOL__ ?? SHAPES_TOOL))
++  ? (question = {}, options = {}) => withNewCoursePrint(printedQuestion(question, options), question, options.includeAnswers === true)
++  : printedQuestion;
++
+ export const buildAssignmentWorksheetModel = ({
+   assignment = {},
+   student = {},
+diff --git a/src/platform/resources/assignmentWorksheetVisuals.js b/src/platform/resources/assignmentWorksheetVisuals.js
+index 2560458cd..ce454aaaf 100644
+--- a/src/platform/resources/assignmentWorksheetVisuals.js
++++ b/src/platform/resources/assignmentWorksheetVisuals.js
+@@ -6,6 +6,7 @@ import {
+ } from '../../graphSpecUtils.js';
+ import { readGraphPointCoordinates } from '../../graphPointUtils.js';
+ import { normalizeIntervals } from '../../tools/intervalNumberLine/intervalMath.js';
++import { NEW_COURSES, SHAPES_TOOL } from '../../../functions/shared/newCoursesSwitch.mjs';
+ import { SHADE_OPACITY, shadingPolygon, shadingRegions } from '../graph/halfPlaneShading.js';
+ 
+ // A dashed line on paper (N38): the screen's 10 6, at the printed plot's scale.
+@@ -230,6 +231,13 @@ const graphVisual = (visual = {}, { blank = false, compact = false } = {}) => {
+         cx: xTo(coordinates[0]), cy: yTo(coordinates[1]), r: compact ? 3.5 : 4.5,
+         fill: '#d93025', stroke: '#fff', 'stroke-width': 1.5,
+       });
++      // A figure's corner is named (newCourseWorksheet.js), outside the figure, over the grid lines.
++      if (((globalThis.__NEW_COURSES__ ?? NEW_COURSES) || (globalThis.__SHAPES_TOOL__ ?? SHAPES_TOOL)) && point.corner) {
++        addSvg(svg, 'text', {
++          x: xTo(coordinates[0]) + (point.corner.right ? 7 : -7), y: yTo(coordinates[1]) + (point.corner.up ? -6 : 14), 'text-anchor': point.corner.right ? 'start' : 'end',
++          'font-size': 12, 'font-weight': 700, fill: '#202124', stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke', 'data-corner': point.corner.text,
++        }, point.corner.text);
++      }
+     });
+   }
+ 
+@@ -252,6 +260,8 @@ const tableVisual = (visual = {}) => {
+       padding: '7px 6px', borderBottom: '1px solid #c7cdd4', borderRight: '1px solid #e2e6ea',
+       background: '#f3f6fa', textAlign: 'center', fontWeight: '800',
+     }, column.label || column.key);
++    // A proof's columns (newCourseWorksheet.js): a narrow one for the number, room for the words.
++    if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && column.width) th.style.width = column.width;
+     headRow.appendChild(th);
+   });
+   head.appendChild(headRow);
+@@ -267,6 +277,7 @@ const tableVisual = (visual = {}) => {
+         borderBottom: '1px solid #e2e6ea', borderRight: '1px solid #e2e6ea',
+         fontWeight: value === '' || value == null ? '400' : '600',
+       }, value === '' || value == null ? '' : String(value));
++      if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && column.width) Object.assign(td.style, { height: `${table.rowHeight}px`, minHeight: '0', padding: '3px 6px', boxSizing: 'border-box', fontWeight: '400', lineHeight: '1.25' });
+       tr.appendChild(td);
+     });
+     body.appendChild(tr);
+@@ -452,6 +463,8 @@ const figureVisual = (visual = {}) => {
+   const layout = layoutQuestionFigure(visual.figure);
+   if (!layout) return null;
+   const wrap = make('div', { margin: '10px auto 4px', maxWidth: `${layout.width}px`, breakInside: 'avoid' });
++  // Beside a long proof the picture is smaller, so the question fits on its page (newCourseWorksheet.js).
++  if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && visual.scale) wrap.style.maxWidth = `${layout.width * visual.scale}px`;
+   wrap.innerHTML = figureSvgMarkup(layout);
+   return wrap;
+ };
+diff --git a/src/platform/resources/newCourseWorksheet.js b/src/platform/resources/newCourseWorksheet.js
+new file mode 100644
+index 000000000..3b45cd27f
+--- /dev/null
++++ b/src/platform/resources/newCourseWorksheet.js
+@@ -0,0 +1,127 @@
++/*
++ * A PROOF AND A FIGURE TO MOVE, ON THE PRINTED WORKSHEET
++ * (docs/plans/2026-12-22-geometry-precalculus-calculus.md, pieces A and B).
++ *
++ * On screen the tool shows what the question is about: a proof's lines and
++ * reasons, a figure on a grid and the moves. The worksheet printed the prompt
++ * alone, so a student could not do the question on paper, and a key had no
++ * answer. assignmentWorksheetPdfModel.js asks here, behind the tool's switch.
++ *
++ * Everything comes from the tool's own reader, so paper shows what the screen
++ * shows: a proof to put in order is printed in the screen's mixed order, and a
++ * student's copy never holds a move, a rule or a step the student must find.
++ */
++import { MAX_PROOF_LINES, readProof } from '../../../functions/shared/toolMath/proofBuilder/proofMath.mjs';
++import { pointText, readPlaneFigure, ruleOf } from '../../../functions/shared/toolMath/planeFigures/planeFigureMath.mjs';
++
++const NOTHING = { givens: [], visuals: [], answerLines: [] };
++const inWords = (numbers) => (numbers.length > 1 ? `${numbers.slice(0, -1).join(', ')} and ${numbers[numbers.length - 1]}` : String(numbers[0]));
++
++/* One right proof, as the saved steps make it: only the lines the last one needs. */
++const oneProof = (read) => {
++  const steps = [];
++  const placed = new Set();
++  const shown = read.mode !== 'writeProof';
++  for (let grew = true; grew && !placed.has(read.prove);) {
++    grew = false;
++    for (const { key, text, because, reason } of read.statements) {
++      const way = placed.has(key) ? null : because.find((entry) => (!shown || entry.reason === reason) && entry.from.every((from) => placed.has(from)));
++      if (way) { placed.add(key); steps.push({ key, text, ...way }); grew = true; }
++    }
++  }
++  const needed = new Set([read.prove]);
++  [...steps].reverse().forEach(({ key, from }) => { if (needed.has(key)) from.forEach((entry) => needed.add(entry)); });
++  return steps.filter(({ key }) => needed.has(key));
++};
++
++const WIDTHS = { Line: '44px', Order: '52px', Reason: '324px', 'Lines it uses': '76px' };
++const WRITING_ROW = 34;
++/* A proof's table: one with words to read is tighter than one with lines to write on. */
++const table = (columns, rows, rowHeight = 26) => ({ kind: 'table', table: { rowHeight, columns: columns.map((label, index) => ({ key: `c${index + 1}`, label, width: WIDTHS[label] || 'auto' })), rows } });
++
++// Labels stay over 11 px at this size.
++const scaleFor = (statements) => (statements.length > 8 ? 0.75 : 1);
++
++/*
++ * What a Proof Builder question prints: its lines in a table, and on a key the
++ * same table filled in, so a key is no longer than the student's page.
++ */
++const proofPrint = (question, includeAnswers) => {
++  const read = readProof(question);
++  if (!read.ok) return NOTHING;
++  const { mode, statements, nameLines } = read;
++  const textOf = new Map(statements.map(({ key, text }) => [key, text]));
++  const goal = [`Given: ${read.given.map((key) => textOf.get(key)).join('; ')}`, `Prove: ${textOf.get(read.prove)}`];
++  const proof = mode === 'linkSteps' ? statements : oneProof(read);
++  const place = new Map(proof.map(({ key }, index) => [key, index + 1]));
++  const numbers = (from) => (from.length ? inWords(from.map((key) => place.get(key)).sort((a, b) => a - b)) : '–');
++  if (mode === 'linkSteps') {
++    const uses = ({ key, because, reason }) => {
++      if (!read.asked.includes(key)) return '–';
++      return includeAnswers ? because.filter((way) => way.reason === reason).map(({ from }) => numbers(from)).join(', or ') : '';
++    };
++    return {
++      givens: goal, visuals: [table(['Line', 'Statement', 'Reason', 'Lines it uses'], statements.map((entry, index) => [index + 1, entry.text, entry.reason, uses(entry)]))],
++      answerLines: ['The table shows the lines each step uses.'],
++    };
++  }
++  const answerLines = ['The table shows one right proof. Another can be right too.'];
++  if (mode === 'orderProof') {
++    return { givens: goal, visuals: [table(['Order', 'Statement', 'Reason'], statements.map(({ key, text, reason }) => [includeAnswers ? place.get(key) : '', text, reason]))], answerLines };
++  }
++  const columns = ['Line', 'Statement', 'Reason', ...(nameLines ? ['Lines it uses'] : [])];
++  if (includeAnswers) {
++    return { givens: goal, visuals: [table(columns, proof.map(({ text, reason, from }, index) => [index + 1, text, reason, ...(nameLines ? [numbers(from)] : [])]))], answerLines };
++  }
++  const givens = [...goal, `Statements to choose from: ${statements.map(({ text }) => text).join('; ')}`, `Reasons to choose from: ${read.reasons.join('; ')}`];
++  // As many empty lines as there are statements to choose from, so the count tells nothing about the proof,
++  // and no more than the page has room for: a question must fit on one page (assignmentWorksheetPdf.js).
++  const above = 160 + (question.figure ? 30 + 280 * scaleFor(statements) : 0) + [question.prompt, ...givens, ' '].reduce((sum, text) => sum + 24 * Math.ceil(String(text || '').length / 85), 0);
++  const count = Math.min(statements.length, MAX_PROOF_LINES, Math.max(3, Math.floor((880 - above) / WRITING_ROW)));
++  const rows = Array.from({ length: count }, (_, index) => columns.map((_label, column) => (column ? '' : index + 1)));
++  if (count < Math.min(statements.length, MAX_PROOF_LINES)) givens.push('If you need more lines, use the back of the page.');
++  return { givens, visuals: [table(columns, rows, WRITING_ROW)], answerLines };
++};
++
++/** The same, with the size its picture is printed at. */
++export const proofWorksheet = (question, { includeAnswers = false } = {}) => ({ ...proofPrint(question, includeAnswers), figureScale: scaleFor(question.statements || []) });
++
++/* A figure's sides and named corners. A name sits away from the middle of the figure. */
++const outline = (entries, marks, dashed) => {
++  const middle = [0, 1].map((axis) => entries.reduce((sum, { point }) => sum + point[axis], 0) / entries.length);
++  return {
++    segments: entries.map(({ point }, index) => ({ from: point, to: entries[(index + 1) % entries.length].point, ...(dashed ? { dashed: true } : {}) })),
++    points: entries.map(({ name, point }) => ({ x: point[0], y: point[1], corner: { text: `${name}${marks}`, right: point[0] >= middle[0], up: point[1] >= middle[1] } })),
++  };
++};
++
++const xy = ([a, b, c]) => {
++  const term = (value, letter) => (value === 0 ? '' : `${value < 0 ? '−' : '+'}${Math.abs(value) === 1 ? '' : Math.abs(value)}${letter}`);
++  const text = `${term(a, 'x')}${term(b, 'y')}${c ? `${c < 0 ? '−' : '+'}${Math.abs(c)}` : ''}`.replace(/^\+/, '');
++  return (text || '0').replace(/(?!^)([+−])/g, ' $1 ');
++};
++
++/** What a Shapes on the Plane question prints: its grid, and on a key the answer, drawn and in words. */
++export const shapesWorksheet = (question, { includeAnswers = false } = {}) => {
++  const read = readPlaneFigure(question);
++  if (!read.ok) return NOTHING;
++  const { mode, figure, image, given, moves, moveWords, primes, window } = read;
++  const placing = mode === 'placeImage';
++  const both = !placing || includeAnswers;
++  const drawn = [
++    ...(both || given === 'figure' ? [outline(figure, '', false)] : []),
++    ...(both || given === 'image' ? [outline(image, primes, true)] : []),
++  ];
++  const [asked, marks] = given === 'image' ? [figure, ''] : [image, primes];
++  // A line at every unit while they can be told apart, so a corner sits where two lines cross.
++  const step = window.xMax - window.xMin <= 20 && window.yMax - window.yMin <= 20 ? { xStep: 1, yStep: 1 } : {};
++  return {
++    givens: placing ? moveWords.map((words, index) => (moveWords.length > 1 ? `${index + 1}. ${words}` : words)) : [],
++    visuals: [{ kind: 'graph', label: 'Grid', graph: { ...window, ...step, segments: drawn.flatMap(({ segments }) => segments), points: drawn.flatMap(({ points }) => points) } }],
++    answerLines: {
++      placeImage: () => [asked.map(({ name, point }) => `${name}${marks}${pointText(point)}`).join(', ')],
++      nameMoves: () => [...moveWords.map((words, index) => `${index + 1}. ${words}`), 'Other moves can be right too.'],
++      writeRule: () => [`(x, y) → (${ruleOf(moves).map(xy).join(', ')})`],
++    }[mode](),
++  };
++};
+diff --git a/tests/browser/newCourseWorksheet.html b/tests/browser/newCourseWorksheet.html
+new file mode 100644
+index 000000000..4aedbfc55
+--- /dev/null
++++ b/tests/browser/newCourseWorksheet.html
+@@ -0,0 +1,7 @@
++<!doctype html>
++<html>
++  <head><meta charset="utf-8" /><title>The new courses' tools on the printed worksheet</title></head>
++  <body>
++    <script type="module" src="/tests/browser/newCourseWorksheetMain.jsx"></script>
++  </body>
++</html>
+diff --git a/tests/browser/newCourseWorksheet.mjs b/tests/browser/newCourseWorksheet.mjs
+new file mode 100644
+index 000000000..b2e4beb46
+--- /dev/null
++++ b/tests/browser/newCourseWorksheet.mjs
+@@ -0,0 +1,40 @@
++/*
++ * PROOFS AND FIGURES ON THE PRINTED WORKSHEET, WITH THE SWITCH ON:
++ *
++ *   npx vite --config tests/browser/newCoursesOn.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort &
++ *   node tests/browser/newCourseWorksheet.mjs      (SHOTS=<folder> to write the pages)
++ *
++ * Every kind of Proof Builder and Shapes on the Plane question, the example
++ * proofs, and a proof with the most statements and long words, in each of the
++ * three printed copies: the PDF is made (a question taller than a page stops
++ * it), no word of a table is cut off, and every corner is named inside its grid.
++ * What the lines say is tests/platform/newCourseWorksheet.test.mjs.
++ */
++import assert from 'node:assert/strict';
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const origin = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5198';
++const shots = process.env.SHOTS || null;
++const launchOptions = {};
++if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launchOptions);
++if (shots) mkdirSync(shots, { recursive: true });
++
++for (const mode of ['student', 'answerKey', 'teacher']) {
++  const page = await browser.newPage({ viewport: { width: 900, height: 1100 } });
++  await page.goto(`${origin}/tests/browser/newCourseWorksheet.html?mode=${mode}`);
++  await page.waitForFunction(() => window.__mmPrinted || window.__mmPrintError, null, { timeout: 240000 });
++  assert.equal(await page.evaluate(() => window.__mmPrintError || ''), '', mode);
++  const { questions, pageCount, wrong, corners } = await page.evaluate(() => window.__mmPrinted);
++  assert.deepEqual(wrong, [], mode);
++  assert.ok(['A', 'B', 'C', 'A′', 'B′', 'C′', 'A′′'].every((name) => name === 'A′′' ? corners.includes(name) === (mode !== 'student') : corners.includes(name)), `${mode}: the corners named are ${corners.join(' ')}`);
++  const pages = page.locator('img[data-printed-page]');
++  assert.equal(await pages.count(), pageCount);
++  if (shots) for (let index = 0; index < pageCount; index += 1) await pages.nth(index).screenshot({ path: path.join(shots, `${mode}-${index + 1}.png`) });
++  console.log(`${mode}: ${questions} questions on ${pageCount} pages, nothing cut off`);
++  await page.close();
++}
++await browser.close();
+diff --git a/tests/browser/newCourseWorksheetMain.jsx b/tests/browser/newCourseWorksheetMain.jsx
+new file mode 100644
+index 000000000..78530b544
+--- /dev/null
++++ b/tests/browser/newCourseWorksheetMain.jsx
+@@ -0,0 +1,52 @@
++// THE PROOF BUILDER AND SHAPES ON THE PLANE ON THE PRINTED WORKSHEET, through
++// the real worksheet model and PDF (assignmentWorksheetPdf.js), on a dev server
++// whose build constant has NEW_COURSES ON (newCoursesOn.vite.config.mjs).
++// Driven by newCourseWorksheet.mjs. ?mode=student|answerKey|teacher
++import { buildAssignmentWorksheetModel } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
++import { generateAssignmentWorksheetPdfBlob } from '../../src/platform/resources/assignmentWorksheetPdf.js';
++import examples from '../../docs/plans/new-courses/teacher-import/Proof_Builder.json';
++import { PLANE_FIGURE_ITEMS } from './planeFiguresItems.mjs';
++import { PROOF_ITEMS } from './proofBuilderItems.mjs';
++import '../../src/index.css';
++
++const outputMode = new URLSearchParams(window.location.search).get('mode') || 'student';
++const long = { ...PROOF_ITEMS.write, questionId: 'proof-long', statements: [...PROOF_ITEMS.write.statements, ...Array.from({ length: 9 }, (_, index) => ({ id: `more${index}`, text: `The measure of angle ${index + 1} is equal to the measure of the angle that is across from it in the other triangle` }))] };
++// The most lines a proof can have, to put in order, with its drawing.
++const chain = Array.from({ length: 12 }, (_, index) => ({ id: `s${index}`, text: `The measure of angle ${index + 1} is ${index + 20}°`, because: [index ? { reason: 'Corresponding parts of congruent triangles are congruent', from: [`s${index - 1}`] } : { reason: 'Given' }] }));
++const twelve = { ...PROOF_ITEMS.order, questionId: 'proof-twelve', prove: 's11', statements: chain };
++const questions = [...Object.values(PROOF_ITEMS), twelve, { ...twelve, mode: 'linkSteps', asked: ['s4', 's9'] }, { ...twelve, mode: 'writeProof' }, { ...PROOF_ITEMS.write, nameLines: false }, long, ...Object.values(PLANE_FIGURE_ITEMS), ...examples.sections.flatMap((section) => section.questions.map((question) => ({ ...question, type: 'proofBuilder' })))];
++
++(async () => {
++  const model = buildAssignmentWorksheetModel({
++    assignment: { title: 'Proofs and figures' }, outputMode,
++    entries: questions.map((question, sourceIndex) => ({ question, sourceIndex, sectionRole: 'practice', sectionLabel: 'Practice', available: true })),
++  });
++  // What is wrong with the laid-out pages, read while the PDF is made (they are taken away after).
++  const wrong = new Set();
++  const corners = new Set();
++  const watch = setInterval(() => {
++    document.querySelectorAll('article td, article th').forEach((cell) => { if (cell.scrollWidth > cell.clientWidth + 1) wrong.add(`cut off: ${cell.textContent}`); });
++    document.querySelectorAll('article svg').forEach((svg) => {
++      const board = svg.getBoundingClientRect();
++      svg.querySelectorAll('[data-corner]').forEach((name) => {
++        const box = name.getBoundingClientRect();
++        corners.add(name.textContent);
++        if (box.left < board.left || box.right > board.right || box.top < board.top || box.bottom > board.bottom) wrong.add(`outside the grid: ${name.textContent}`);
++      });
++    });
++  }, 20);
++  const { blob, pageCount } = await generateAssignmentWorksheetPdfBlob(model);
++  clearInterval(watch);
++  // The pages are JPEGs inside the PDF: each is cut out and shown.
++  const bytes = new Uint8Array(await blob.arrayBuffer());
++  for (const match of new TextDecoder('latin1').decode(bytes).matchAll(/\/Filter \/DCTDecode \/Length (\d+) >>\nstream\n/g)) {
++    const start = match.index + match[0].length;
++    const page = document.createElement('img');
++    page.dataset.printedPage = '';
++    page.src = URL.createObjectURL(new Blob([bytes.slice(start, start + Number(match[1]))], { type: 'image/jpeg' }));
++    page.style.cssText = 'display:block;width:816px';
++    document.body.append(page);
++    await page.decode();
++  }
++  window.__mmPrinted = { questions: questions.length, pageCount, wrong: [...wrong], corners: [...corners].sort() };
++})().catch((error) => { window.__mmPrintError = String(error); });
+diff --git a/tests/platform/newCourseWorksheet.test.mjs b/tests/platform/newCourseWorksheet.test.mjs
+new file mode 100644
+index 000000000..83a3119fe
+--- /dev/null
++++ b/tests/platform/newCourseWorksheet.test.mjs
+@@ -0,0 +1,120 @@
++/*
++ * WHAT A PROOF AND A FIGURE TO MOVE PRINT ON THE WORKSHEET
++ * (src/platform/resources/newCourseWorksheet.js). Off as shipped: the prompt
++ * and its picture, as before. Each state is a process of its own, because the
++ * worksheet model asks for the switch when it loads. The pages themselves are
++ * tests/browser/newCourseWorksheet.mjs.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { spawnSync } from 'node:child_process';
++
++const root = new URL('../../', import.meta.url);
++const run = (switches, body) => {
++  const { stdout, stderr, status } = spawnSync(process.execPath, ['--input-type=module', '-e', `
++    ${switches}
++    const { printableQuestionFromResolved } = await import('${new URL('src/platform/resources/assignmentWorksheetPdfModel.js', root)}');
++    const { PROOF_ITEMS: P } = await import('${new URL('tests/browser/proofBuilderItems.mjs', root)}');
++    const { PLANE_FIGURE_ITEMS: F } = await import('${new URL('tests/browser/planeFiguresItems.mjs', root)}');
++    const { compileTeacherImport } = await import('${new URL('scripts/check-teacher-import.mjs', root)}');
++    const { readFileSync } = await import('node:fs');
++    const student = (q) => printableQuestionFromResolved(q);
++    const key = (q) => printableQuestionFromResolved(q, { includeAnswers: true });
++    const tableOf = (printed) => printed.visuals.find((visual) => visual.kind === 'table')?.table;
++    const graphOf = (printed) => printed.visuals.find((visual) => visual.kind === 'graph')?.graph;
++    process.stdout.write(JSON.stringify(await (async () => { ${body} })()));`], { encoding: 'utf8', cwd: root });
++  assert.equal(status, 0, stderr);
++  return JSON.parse(stdout);
++};
++const ON = 'globalThis.__NEW_COURSES__ = true;';
++const names = (graph) => graph.points.map((point) => `${point.corner.text}(${point.x}, ${point.y})`).sort();
++
++test('off: a proof and a figure to move print as they do today, with nothing added', () => {
++  const found = run('', 'return [...Object.values(P), ...Object.values(F)].map((q) => [student(q), key(q)]).flat().map(({ givens, visuals, answerLines }) => [givens.length, visuals.filter(({ kind }) => kind !== "figure").length, answerLines?.length || 0]);');
++  found.forEach((counts) => assert.deepEqual(counts, [0, 0, 0]));
++});
++
++test('Shapes on the Plane alone: it prints, and a proof does not', () => {
++  const [shape, proof] = run('globalThis.__SHAPES_TOOL__ = true;', 'return [Boolean(graphOf(student(F.image))), student(P.order).givens.length];');
++  assert.deepEqual([shape, proof], [true, 0]);
++});
++
++test('a proof to write: what to choose from and empty lines; the key is one right proof', () => {
++  const { paper, full, free, answer } = run(ON, 'return { paper: student(P.write), full: tableOf(student(P.write)), free: tableOf(student({ ...P.write, nameLines: false })), answer: key(P.write) };');
++  assert.deepEqual(paper.givens.slice(0, 2), ['Given: BD bisects ∠ABC; AB = CB', 'Prove: △ABD ≅ △CBD']);
++  for (const words of ['∠ADB ≅ ∠ABD', '∠A ≅ ∠C', 'BD = BD']) assert.ok(paper.givens[2].includes(words), words);
++  for (const words of ['Given', 'SSS congruence', 'Definition of midpoint']) assert.ok(paper.givens[3].includes(words), words);
++  assert.deepEqual(full.columns.map(({ label }) => label), ['Line', 'Statement', 'Reason', 'Lines it uses']);
++  assert.ok(full.rows.length >= 5 && full.rows.every((row) => row.slice(1).every((cell) => cell === '')), 'the lines are empty');
++  assert.deepEqual(free.columns.map(({ label }) => label), ['Line', 'Statement', 'Reason'], 'a teacher who does not ask for the lines');
++  assert.equal('answerLines' in paper, false);
++  assert.match(paper.givens.at(-1), /back of the page/, 'seven statements and room for six lines');
++  // Only the lines the last one needs, each after the lines it uses.
++  assert.deepEqual(answer.visuals.at(-1).table.rows, [
++    [1, 'BD bisects ∠ABC', 'Given', '–'], [2, '∠ABD ≅ ∠CBD', 'Definition of angle bisector', '1'], [3, 'AB = CB', 'Given', '–'],
++    [4, 'BD = BD', 'Reflexive property', '–'], [5, '△ABD ≅ △CBD', 'SAS congruence', '2, 3 and 4'],
++  ]);
++  assert.match(answer.answerLines[0], /Another can be right too/);
++});
++
++test('a proof to put in order: the screen\'s mixed order with no numbers; the key numbers an order the grader takes', () => {
++  const { paper, answer, screen, grade } = run(ON, `
++    const { readProof } = await import('${new URL('functions/shared/toolMath/proofBuilder/proofMath.mjs', root)}');
++    const { gradeServerResponse } = await import('${new URL('functions/shared/serverGrading/serverResponseGrading.mjs', root)}');
++    const { buildToolResponse } = await import('${new URL('functions/shared/serverGrading/toolResponseContract.mjs', root)}');
++    const read = readProof(P.order);
++    const rows = tableOf(key(P.order)).rows;
++    const order = [...rows].sort((a, b) => a[0] - b[0]).map((row) => read.statements.find(({ text }) => text === row[1]).key);
++    const marked = (list) => gradeServerResponse({ question: P.order, response: buildToolResponse({ question: P.order, toolId: 'proofBuilder', work: { mode: 'orderProof', order: list } }) });
++    return { paper: tableOf(student(P.order)).rows, answer: rows, screen: read.statements.map(({ text }) => text), grade: [marked(order), marked([...order].reverse())].map((entry) => entry.isCorrect) };`);
++  assert.deepEqual(paper.map((row) => row[1]), screen);
++  assert.ok(paper.every((row) => row[0] === ''));
++  assert.deepEqual(answer.map((row) => row[0]).sort(), [1, 2, 3, 4, 5, 6]);
++  assert.deepEqual(grade, [true, false]);
++});
++
++test('a proof to link: the marked lines are left empty on paper and filled in on the key', () => {
++  const [paper, answer] = run(ON, 'return [tableOf(student(P.link)).rows, tableOf(key(P.link)).rows].map((rows) => rows.map((row) => row[3]));');
++  assert.deepEqual(paper, ['–', '–', '', '–', '']);
++  assert.deepEqual(answer, ['–', '–', '2', '–', '1, 3 and 4']);
++});
++
++test('a long proof prints a smaller picture; a short one its own size', () => {
++  const [short, long] = run(ON, `
++    const more = Array.from({ length: 4 }, (_, index) => ({ id: 'more' + index, text: 'Extra line ' + index }));
++    return [P.write, { ...P.write, statements: [...P.write.statements, ...more] }].map((q) => student(q).visuals.find(({ kind }) => kind === 'figure').scale);`);
++  assert.deepEqual([short, long], [1, 0.75]);
++});
++
++test('a figure to move: the moves and the given figure; the key draws and says the image', () => {
++  const { image, imageKey, back, backKey } = run(ON, 'return { image: student(F.image), imageKey: key(F.image), back: student(F.preimage), backKey: key(F.preimage) };');
++  const graph = (printed) => printed.visuals.find((visual) => visual.kind === 'graph').graph;
++  assert.deepEqual(image.givens, ['1. Reflect over the y-axis', '2. Translate 3 down']);
++  assert.deepEqual(names(graph(image)), ['A(1, 2)', 'B(4, 2)', 'C(1, 6)'], 'a student sees the given figure alone');
++  assert.deepEqual(names(graph(imageKey)), ['A(1, 2)', 'A′′(-1, -1)', 'B(4, 2)', 'B′′(-4, -1)', 'C(1, 6)', 'C′′(-1, 3)']);
++  assert.deepEqual(imageKey.answerLines, ['A′′(−1, −1), B′′(−4, −1), C′′(−1, 3)']);
++  assert.deepEqual([graph(image).xStep, graph(image).yStep], [1, 1]);
++  assert.deepEqual(names(graph(back)), ['A′(-4, 2)', 'B′(-4, 6)', 'C′(2, 2)']);
++  assert.deepEqual(backKey.answerLines, ['A(−2, 1), B(−2, 3), C(1, 1)']);
++});
++
++test('naming the moves and writing the rule: both figures, and only the key has the answer', () => {
++  const found = run(ON, 'return ["moves", "rule", "turn"].map((name) => [student(F[name]), key(F[name])]);');
++  const answers = [['1. Rotate 90° counterclockwise about (0, 0)', 'Other moves can be right too.'], ['(x, y) → (x − 5, y + 1)'], ['(x, y) → (y, −x)']];
++  found.forEach(([paper, answer], index) => {
++    assert.equal(paper.visuals.at(-1).graph.points.length, 6);
++    assert.equal(paper.visuals.at(-1).graph.segments.filter(({ dashed }) => dashed).length, 3, 'the image is dashed, so the two are told apart in black and white');
++    assert.deepEqual([paper.givens, 'answerLines' in paper], [[], false], 'a student\'s copy says nothing of the moves');
++    assert.deepEqual(answer.answerLines, answers[index]);
++    assert.ok(!JSON.stringify(paper).includes(answers[index][0]));
++  });
++});
++
++test('the example proofs print their lines once a teacher imports them', () => {
++  const counts = run(ON, `
++    const compiled = compileTeacherImport(readFileSync('docs/plans/new-courses/teacher-import/Proof_Builder.json', 'utf8'));
++    const list = []; const walk = (node) => { if (Array.isArray(node)) node.forEach(walk); else if (node && typeof node === 'object') { if (Array.isArray(node.statements) && node.prove) list.push(node); else Object.values(node).forEach(walk); } };
++    walk(compiled); return [...new Map(list.map((q) => [q.questionId || q.id, q])).values()].map((q) => [tableOf(student(q))?.rows.length || 0, tableOf(key(q))?.rows.length || 0]);`);
++  assert.equal(counts.length, 6);
++  counts.forEach(([paper, answer]) => assert.ok(paper >= 3 && answer >= 3, String([paper, answer])));
++});
+
+base-commit: 30ce9a4750bd3febf3d987c5f50a79153dc6e0f6
+-- 
+2.43.0
+
+
+From 7ad3f5d6cb5d1d4ff3206282816576c32fa2617e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 23:30:38 +0000
+Subject: [PATCH 2/2] Switch ledger: the printed proof and figure
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ docs/plans/switch-ledger/notes/geometry-a7-print.md        | 3 +++
+ .../platform/resources/assignmentWorksheetPdfModel.js.json | 5 +++++
+ .../platform/resources/assignmentWorksheetVisuals.js.json  | 7 +++++++
+ .../src/platform/resources/newCourseWorksheet.js.json      | 3 +++
+ 4 files changed, 18 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/geometry-a7-print.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+
+diff --git a/docs/plans/switch-ledger/notes/geometry-a7-print.md b/docs/plans/switch-ledger/notes/geometry-a7-print.md
+new file mode 100644
+index 000000000..568017802
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/geometry-a7-print.md
+@@ -0,0 +1,3 @@
++# GEOMETRY-A7-PRINT: the boxes
++
++Every hunk is box **(b)**: behind `NEW_COURSES` (a proof) or either switch (Shapes on the Plane), both off as shipped. Off, `printableQuestionFromResolved` is the function it was, the table, graph and picture on paper are drawn as they were, and the build is the same file for file.
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
+new file mode 100644
+index 000000000..04ee9a697
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"9a8db996f19437d4","at":"+5,2","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
++{"key":"a5e39f413949bceb","at":"+486,4","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
++{"key":"aadf31ae70f6181a","at":"+446,17","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+new file mode 100644
+index 000000000..44ad7f085
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+@@ -0,0 +1,7 @@
++[
++{"key":"1581f36b2cc056b5","at":"+280","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
++{"key":"494562df1fb79de3","at":"+234,7","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
++{"key":"66e728a28205388b","at":"+9","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
++{"key":"6be12db1cb6e9667","at":"+263,2","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
++{"key":"89f4fd11f0503a95","at":"+466,2","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+new file mode 100644
+index 000000000..a3b12de01
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"399d2421d546ad98","at":"+1,127 (added)","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"}
++]
+-- 
+2.43.0
+
