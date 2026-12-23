@@ -36,7 +36,13 @@ It is instead of C, never with it. The first three cuts are dead. The cuts for t
 2. After a short question the word is then on the screen twice. Is that fine? I would say yes.
 3. Are "Incorrecto." and "Casi." the right words in Spanish?
 
-### ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE, third cut `23a65101a0bf7e6f25228459e516a4c1ee784015c5e8ca2511a429b9ef76265e`, 2026-12-23: TAKE, once the owner says yes and CI's browser jobs are in
+### ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE, third cut `23a65101a0bf7e6f25228459e516a4c1ee784015c5e8ca2511a429b9ef76265e`, 2026-12-23: WITHDRAWN by its lane, and my TAKE with it
+
+**The fourth cut, `6a685f7f8d12b0f84b72c47a51878124d5a87709914ecb7c47b7b14714c02581`: TAKE WITH CHANGE.** What it adds is right: closed and opened again, the strip shows the formula it was left on. Tree `27c175e941bd` on `0d0883f236ff`, ledger 0, lint 0, its check 35 of 35 here in CI's fonts, and three faults planted on the new lines all red.
+
+**The change is for a fault in every cut, which I had missed:** at 150% text the strip cuts a formula so that it reads as a different, wrong one. "a² + 2ab + b² = (a + b)²" is shown without the last square, and nothing says there is more. At 390 by 664 it cuts formulas 1, 2 and 3; at 360 by 640 formulas 1, 2, 3, 14 and 15; at 200% more. None at 125%. The taller sheet has room. **In the strip, a formula too wide for its room should be drawn smaller, just enough to fit, and never below its size at ordinary text;** only then should it go sideways. Tried by hand: at 390 and 360 wide, at 150% and 200%, all 16 fit, the smallest drawn at 20 pixels where ordinary text gives 18.
+
+What follows is the entry for the third cut.
 
 It lands after the three sheet patches. The first two cuts are dead.
 
