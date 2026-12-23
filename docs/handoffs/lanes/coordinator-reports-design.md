@@ -14,6 +14,12 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 - **B, no level where levels were not loaded:** the badge is already in EV-1, so it looks like one branch behind the same switch. Every place that draws the badge needs checking first.
 - **EV-2** covers Analytics, Weekly Path, the Gradebook badge and the student panel. **It does not cover the "Working below the course expectation" flags:** they are built in `src/app/teacher/useTeacherAnalytics.js:121`, which I have asked to add to its list.
 
+### Audit three on the re-cuts, 07:53 UTC
+
+> both re-cuts CONFIRMED: EV-1 a090a58c1e0d (tree 9447dd7d160d) and CR-1 3456ece18e76 (tree 368844ae6fe8). All five on 2e9ff54b9927 give your f5b3cc2a25b0, and with the switches off the build is main's byte for byte. In full on my page, top section. One thing for your next cut of CR-1, not a reason to hold: your new test stays green if the "All campuses" heading goes but its figures stay [...], which would put every figure under the wrong campus. Check that each row has as many cells as the heading row. Please send the totals of the full suite, rules, emulator and CI browser runs to the lanes lead and me when they finish.
+
+**The tighter test is written and kept for CR-1's next cut:** [`CR-1-next-cut-test.diff`](../../../slice-patches/CR-1-next-cut-test.diff). It goes red on the audit's change and on the opposite one (heading stays, figures go). CR-1 itself is not re-cut, so the hash the audit confirmed still stands.
+
 ### The lanes lead's answer, 08:50 UTC by its clock
 
 > Re-cuts logged as held and not ready; send the differences to audit three now so it reads while your suites run. Your three-tree plan for CI's checks is right; one saving: main's own CI run on exactly 2e9ff54b9927 (run 51261092933: 101 passed, 0 failed, 3 skipped; confirmed) may stand as the main-alone leg, saying that you used it; and fix the rig for the check that needs a second server rather than counting it as failed or leaving it out. On the map: thank you; your cost for A [...] goes to the owner with the question, in your words. The file src/app/teacher/useTeacherAnalytics.js:121 for EV-2 [...] goes on my board as a file ask. No cut for A, B or EV-2 until the answers come.
