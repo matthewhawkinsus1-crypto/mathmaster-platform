@@ -1,0 +1,12 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+const [,, T, O] = process.argv; const { writeWorksheetPaper } = await import(`${T}/src/platform/resources/worksheetPaperWriter.js`);
+const K = { rgb: [0, 0, 0], alpha: 1 }; const tree = [{ id: 'd', tag: 'Document' }, { id: 'p', tag: 'P', parent: 'd' }];
+const f = readFileSync(`${T}/src/platform/resources/worksheetFonts/WorksheetWords-Regular.ttf`); const words = f.buffer.slice(f.byteOffset, f.byteOffset + f.byteLength);
+const st = (px, size, scale = 4, pad = 2) => { const W = Math.ceil((px + pad * 2) * scale), H = Math.ceil(size * 1.4 * scale), row = Math.ceil(W / 8); return { width: W, height: H, bits: new Uint8Array(row * H).fill(0xCC), left: pad * scale, top: Math.ceil(size * 1.05 * scale), scale }; };
+const w = (text, x, y, per, size = 16, more = {}) => ({ kind: 'text', node: 'p', text, x, y, size, font: 'words', color: K, stencil: st([...text].length * per, size), ...more });
+const go = async (name, marks, fonts) => writeFileSync(`${O}/${name}.pdf`, await writeWorksheetPaper({ title: 'x', tree, fonts, pages: [{ marks }] }));
+await go('nofont', [w('Solve 3x = 6 for x.', 60, 100, 8), w('Name: Sam', 60, 140, 8, 16)], {});
+await go('nofont-small', [w('Solve 3x = 6 for x.', 60, 100, 5.5, 11)], {});
+await go('name', [w('Name: ', 60, 100, 8, 16, { stencil: null }), w('王小明', 110, 100, 16), w(' ok', 160, 100, 8, 16, { stencil: null })], { words });
+await go('one', [w('Cube root ', 60, 100, 8, 16, { stencil: null }), w('∛', 135, 100, 9), w('8', 146, 100, 9, 16, { stencil: null })], { words });
+await go('turned', [w('Height', 0, 0, 6, 10, { matrix: [0, -1, 1, 0, 100, 300] })], {});

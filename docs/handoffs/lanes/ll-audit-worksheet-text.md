@@ -6,12 +6,37 @@ Audits `claude/lane-worksheet-real-text`. Newest first. Made-up data only; every
 
 | What | Commit | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- | --- |
+| `PAPER-1-WRITER.patch`: the writer, corrected | `slice-patches/` on the lane's branch | `d1921eaaa4466c5d0e161b9232e7d65404c7b1458db09a390529c1a28fc093c3` | `main` `2e9ff54b9927` | `841d2a327cc6bedcad5bcac0002dacb77e92ecee` | **TAKE WITH CHANGES:** one fault to mend; my full suite is still running |
 | The PDF writer and its fonts, called by nothing (commits `0e11584`, `723433d`; no patch file yet) | `723433dfe721` | no patch file yet | `main` `e9327740ce0d` | `567778b6bcb159fafa7ec01d142ab5190e98f65a` | **TAKE WITH CHANGES** |
 | Design, version 3, same file | `85280679dab8` | `4515eb321df8d32b8e2eecc1fa478a45f6cdf7671a9dfdd550f517fb71f045c2` | `main` `e9327740ce0d` | not a patch | **CONFIRMED,** with four things the patches must show |
 | Design, version 2, same file | `bc42c6f` | `59e38c9583dec15d051470cf1f3f96d8d019193da68c0e85a9ff3ffd95f3655a` | `main` `e9327740ce0d` | not a patch | **CONFIRMED WITH GAPS.** The red tests and the PDF writer can start |
 | Design, `docs/plans/2026-12-23-worksheet-real-text.md` | `f16ab5f176f8` | `bc55f5b1c8dbcb53a0cedb96a1bf86ed2b2b4a82716b3450bc1ca83010003feb` | `main` `e9327740ce0d` | not a patch | **CONFIRMED WITH GAPS** |
 
-## The PDF writer and its fonts: TAKE WITH CHANGES
+## PAPER-1, the corrected writer: TAKE WITH CHANGES
+
+All five earlier findings were worked on, and four are closed. The fifth has a new fault. Nothing calls the writer yet.
+
+**Must be mended: Chrome's PDF engine cannot find or copy any word drawn as a picture.** Those are words no font has, and every word when no font arrives. PDFium returns nothing for them; Poppler, pypdf and pdfminer are right. The first version did work in PDFium.
+
+- **Cause:** the letters behind a picture use codes from 1 up, in the built-in Helvetica, which has no shapes for codes 1 to 32. PDFium drops them.
+- **Mend, tried here:** start at code 33, with 90 letters to a font instead of 250 (`BEHIND`, `behindFor`, `FirstChar`, `LastChar` and `readsAs`). Then PDFium, Poppler and pypdf all read back a Chinese name, a cube root, turned words and a sheet with no font; 300 different letters came back whole in PDFium and Poppler; and its 34 tests still pass.
+- **Its own reader cannot see this.** A test should hold that no letter behind a picture uses a code below 33.
+
+Two smaller gaps in its tests: a letter whose place in its font is above 255 is not checked, and the different name tags of the part fonts are not held.
+
+| Ran here, on its tree | Result |
+| --- | --- |
+| sha256, base and tree | as stated |
+| Its own tests | 34 of 34 |
+| Faults planted by me, adapted and added to | 51 planted; 49 red, 2 green (above) |
+| Ledger; lint; build and budget | exit 0; exit 0 with 2 warnings in a test helper; within the baseline |
+| First load, by content | **0 bytes;** the built site is identical to `main`'s, file for file |
+| Scales, the page on an error, image pages as a Figure, font tags, no tree given | mended, each seen in a file I wrote with it |
+| Full platform suite | still running |
+
+**Not run:** `npm run test:rules`, `npm run build:firebase`, the browser workflows, the script that makes the fonts, a PDF standard checker. PDFium was used by itself, not inside Chrome.
+
+## The first writer (723433dfe721): TAKE WITH CHANGES
 
 Nothing calls it, so nothing a person sees can change yet. The changes are wanted before anything does.
 
