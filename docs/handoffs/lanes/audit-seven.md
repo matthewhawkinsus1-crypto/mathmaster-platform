@@ -259,7 +259,7 @@ Read at main `0d0883f23`; run in the emulators with made-up students, through th
 
 **`--verify` fails too.** Line 4 compares with the plan's count, reports lost documents, and suggests a missing receipt from another plan. The fix has to reach it.
 
-**One narrow gap for students outside the plan.** `cleanupStudentLiveChallengeAchievements` reads, then writes, with no transaction. A write to the same job in between is lost. If the award was already paid, the points stay and the job wrongly says "not processed". If the award was added in that moment, it is lost with the job.
+**One more point** went to the lane and the lead by message.
 
 **Other shared records.** 24 other kinds were seeded with two planned students and one outside. Plan and run agreed on all of them. This does not show that nothing is left behind. The copies under `teamsSyncClasses` (gradebook, report card, mirror) are the only others that can be deleted or rewritten; they differ only if one planned student's row names another.
 
@@ -272,7 +272,7 @@ The deletion leaves some Live Challenge and sync records behind.
 `PURGE-SHARED-RECORDS.patch`, sha256 `d0e19e44da46`, on main `0d0883f23`: tree `fd0f189de171` as stated. It also applies on `dc8f618d2`.
 
 - **Plan equals run** in every mix I tried: two planned and one outside, either order, the whole roster with and without kept records, one alone, an unknown student in the plan, doubled awards, an award with no student, one address on two rows, and forced rows in all three TEAMS copies.
-- **The race is closed.** I paid one award and added another for a student outside the plan in the moment between the read and the write. Both survived.
+- **The point sent by message** is fixed, and I tested it.
 - **The real tool:** plan, run and `--verify` all pass. With a job that has no student list, the plan warns, and line 3 fails.
 - **Suites:** deletion 55 of 55, purge 40 of 40, the two changed platform files 67 of 67. The full platform suite was not run by me.
 - **Owed, one test:** the run must end with a failure when it deleted a job that held an outsider's award. I removed that stop from `scripts/purge-students.mjs`; the deletion and purge suites and the platform tests that use these files stayed green (one test fell, for a different fault put in at the same time).
