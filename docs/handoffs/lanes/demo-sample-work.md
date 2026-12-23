@@ -19,7 +19,7 @@ Ran on the last tree: 3 of 3 and 7 of 7. The throw made a message, commented out
 
 **Edits to checks, named patch by patch** (the lanes lead's rule of 09:21 UTC, "EDITING A CHECK").
 
-Already on the preview: `harnessSchoolClock.test.mjs` line 31 (`DEMO-WORK`). Old: every browser journey uses the harness's school clock. New: `demoEveryScreen.mjs` may instead stop unless the page reads a Wednesday at 11, matched as a whole statement by `DEMO-TWO-CHECKS`. The preview's own copy on this tree: exit 1, at that one file and nowhere else.
+Already on the preview: `harnessSchoolClock.test.mjs` line 33 (`DEMO-WORK`). Old: every browser journey uses the harness's school clock. New: `demoEveryScreen.mjs` may instead stop unless the page reads a Wednesday at 11, matched as a whole statement by `DEMO-TWO-CHECKS`. The preview's own copy on this tree: exit 1, at that one file and nowhere else.
 
 `demoEveryScreen.mjs` is new in `DEMO-TRUE-SCREENS-2`, and these edit it:
 
