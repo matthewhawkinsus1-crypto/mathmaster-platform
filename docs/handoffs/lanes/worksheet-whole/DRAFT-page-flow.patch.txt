@@ -1,0 +1,383 @@
+diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
+index b5ec77a40..14452f66b 100644
+--- a/src/platform/resources/assignmentWorksheetPdf.js
++++ b/src/platform/resources/assignmentWorksheetPdf.js
+@@ -5,6 +5,7 @@ import { isMathSegment, splitMathSegments, splitProseFractionRuns, unwrapMathSeg
+ import { braceScriptGroups, latexFunctionNames } from '../../mathDisplayFormat.js';
+ import { PRINT_OUTPUT_MODES, worksheetFileName } from './assignmentWorksheetPdfModel.js';
+ import { renderWorksheetVisual } from './assignmentWorksheetVisuals.js';
++import { flowQuestionsOntoPages } from './worksheetPageFlow.js';
+ 
+ const PAGE_WIDTH = 816;
+ const PAGE_HEIGHT = 1056;
+@@ -84,20 +85,37 @@ const linedWorkspace = (height = 118) => {
+   return box;
+ };
+ 
+-const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
+-  question = { ...question, outputMode };
++// A question's card: its border and its number. `title` says which piece it is.
++const cardShell = (question, title = 'Question') => {
+   const card = el('article', {
+     border: '1px solid #d7dce2', borderRadius: '10px', padding: '14px 16px', margin: '0 0 14px',
+     breakInside: 'avoid', background: '#fff', color: '#202124', boxSizing: 'border-box',
+   });
++  card.dataset.worksheetCard = 'true';
+   const header = el('div', { display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' });
+   header.appendChild(el('div', {
+     width: '28px', height: '28px', borderRadius: '50%', background: '#e8f0fe', color: '#174ea6',
+     display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '800', fontSize: '13px', flex: '0 0 auto',
+   }, String(question.number)));
+-  header.appendChild(el('div', { fontSize: '11px', fontWeight: '800', color: '#5f6368', textTransform: 'uppercase', letterSpacing: '.06em' }, 'Question'));
++  header.appendChild(el('div', { fontSize: '11px', fontWeight: '800', color: '#5f6368', textTransform: 'uppercase', letterSpacing: '.06em' }, title));
+   card.appendChild(header);
+ 
++  return card;
++};
++
++const continuedCard = (question) => cardShell(question, 'Question · continued');
++
++// In place of a question that could not be drawn or fitted (worksheetPageFlow.js).
++const noticeCard = (question) => {
++  const card = cardShell(question);
++  appendRichText(card, 'This question could not be printed whole. Open it in MathMaster to see all of it.', { size: 14, weight: 650 });
++  return card;
++};
++
++const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
++  question = { ...question, outputMode };
++  const card = cardShell(question);
++
+   if (question.directions) appendRichText(card, question.directions, { size: 12, weight: 650 });
+   if (question.scenario) {
+     const scenario = el('div', { margin: '7px 0 9px', padding: '9px 11px', background: '#f8f9fa', borderLeft: '4px solid #9aa0a6', borderRadius: '0 6px 6px 0' });
+@@ -112,6 +130,7 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
+       marginTop: '10px', padding: '9px 11px', border: '1px solid #d7dce2', borderRadius: '8px',
+       background: '#fbfcfe',
+     });
++    givenBox.dataset.flowLead = '1';
+     givenBox.appendChild(el('div', {
+       fontSize: '10.5px', fontWeight: '900', color: '#5f6368',
+       textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '4px',
+@@ -122,6 +141,7 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
+ 
+   if (question.choices?.length) {
+     const choices = el('div', { display: 'grid', gap: '7px', marginTop: '11px' });
++    choices.dataset.flowLead = '0';
+     question.choices.forEach((choice) => {
+       const row = el('div', { display: 'flex', gap: '8px', alignItems: 'flex-start', fontSize: '14px' });
+       row.appendChild(el('div', {
+@@ -149,6 +169,7 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
+       marginTop: '12px', padding: '10px 12px', border: '1px solid #81c995', borderRadius: '8px',
+       background: '#e6f4ea', color: '#137333',
+     });
++    answerBox.dataset.flowLead = '1';
+     answerBox.appendChild(el('div', { fontWeight: '900', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '5px' }, 'Answer'));
+     answerLines.forEach((line) => appendRichText(answerBox, line, { size: 13, weight: 700 }));
+     card.appendChild(answerBox);
+@@ -158,6 +179,7 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
+       marginTop: '9px', padding: '10px 12px', border: '1px solid #c5d5ef', borderRadius: '8px',
+       background: '#f8fbff', color: '#3c4043',
+     });
++    solutionBox.dataset.flowLead = '1';
+     solutionBox.appendChild(el('div', { fontWeight: '900', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '5px', color: '#174ea6' }, 'Solution / explanation'));
+     solutionLines.forEach((line, index) => appendRichText(solutionBox, `${index + 1}. ${line}`, { size: 12, weight: 500 }));
+     card.appendChild(solutionBox);
+@@ -241,37 +263,19 @@ const buildPages = async (model) => {
+   };
+ 
+   try {
+-    for (const section of model.sections || []) {
+-      let heading = el('h2', { fontSize: '17px', color: '#174ea6', margin: '10px 0 9px', lineHeight: '1.2' }, section.label);
+-      current.content.appendChild(heading);
+-      await waitForPaint();
+-      if (current.content.getBoundingClientRect().bottom > current.page.getBoundingClientRect().top + CONTENT_BOTTOM) {
+-        heading.remove();
+-        newPage();
+-        heading = el('h2', { fontSize: '17px', color: '#174ea6', margin: '10px 0 9px', lineHeight: '1.2' }, section.label);
+-        current.content.appendChild(heading);
+-      }
+-
+-      for (const question of section.questions || []) {
+-        const node = questionNode(question, model.outputMode);
+-        current.content.appendChild(node);
++    await flowQuestionsOntoPages({
++      sections: (model.sections || []).map((section) => ({ label: section.label, questions: section.questions || [] })),
++      card: (question) => questionNode(question, model.outputMode),
++      continuedCard,
++      notice: noticeCard,
++      heading: (text) => el('h2', { fontSize: '17px', color: '#174ea6', margin: '10px 0 9px', lineHeight: '1.2' }, text),
++      content: () => current.content,
++      newPage,
++      overflows: async () => {
+         await waitForPaint();
+-        const overflow = current.content.getBoundingClientRect().bottom > current.page.getBoundingClientRect().top + CONTENT_BOTTOM;
+-        if (overflow && current.content.children.length > 2) {
+-          node.remove();
+-          newPage();
+-          current.content.appendChild(el('h2', { fontSize: '17px', color: '#174ea6', margin: '10px 0 9px', lineHeight: '1.2' }, `${section.label} · continued`));
+-          current.content.appendChild(node);
+-          await waitForPaint();
+-          const stillOverflows = current.content.getBoundingClientRect().bottom > current.page.getBoundingClientRect().top + CONTENT_BOTTOM;
+-          if (stillOverflows) {
+-            throw new Error(
+-              `Question ${question.number || '?'} in "${section.label}" is taller than one printable page. Shorten the prompt/solution or reduce the visual/table size before exporting.`,
+-            );
+-          }
+-        }
+-      }
+-    }
++        return current.content.getBoundingClientRect().bottom > current.page.getBoundingClientRect().top + CONTENT_BOTTOM;
++      },
++    });
+     pages.forEach((page, index) => {
+       const footer = page.querySelector('[data-worksheet-footer="true"]');
+       if (footer?.lastChild) footer.lastChild.textContent = `Page ${index + 1} of ${pages.length}`;
+diff --git a/src/platform/resources/assignmentWorksheetVisuals.js b/src/platform/resources/assignmentWorksheetVisuals.js
+index 2560458cd..05760b69e 100644
+--- a/src/platform/resources/assignmentWorksheetVisuals.js
++++ b/src/platform/resources/assignmentWorksheetVisuals.js
+@@ -437,6 +437,8 @@ const graphChoicesVisual = (visual = {}) => {
+     gap: '9px',
+     alignItems: 'start',
+   });
++  // Taller than a page, the graphs may be parted, never one graph (worksheetPageFlow.js).
++  wrap.dataset.flowLead = '0';
+   (visual.graphs || []).forEach((entry) => {
+     const card = make('div', { border: '1px solid #d7dce2', borderRadius: '7px', padding: '6px' });
+     card.appendChild(graphVisual({ kind: 'graph', graph: entry.graph, label: entry.label }, { compact: true }));
+diff --git a/src/platform/resources/worksheetPageFlow.js b/src/platform/resources/worksheetPageFlow.js
+new file mode 100644
+index 000000000..1d2b8095e
+--- /dev/null
++++ b/src/platform/resources/worksheetPageFlow.js
+@@ -0,0 +1,95 @@
++/*
++ * A WORKSHEET'S QUESTIONS, LAID ONTO PAGES.
++ *
++ * A question goes whole on the page it starts on, else whole on the next. One
++ * taller than a page (or the first page's room, under the sheet's title) flows over as many as it needs, under "Question ·
++ * continued": block by block (its words, a graph, its answers), and inside a
++ * block only where the block says it may be cut (`data-flow-lead`: how many of
++ * its first children, a title, stay with every piece).
++ *
++ * One question never stops the sheet. A question that cannot be drawn, or has
++ * a single piece taller than a page, leaves a notice that says so, after any
++ * pieces of it that did fit.
++ *
++ * It measures nothing and draws nothing itself (assignmentWorksheetPdf.js does
++ * both), so it is tested without a browser: worksheetPageFlow.test.mjs.
++ */
++const leadOf = (block) => (block.dataset?.flowLead === undefined ? null : Number(block.dataset.flowLead));
++
++/**
++ * Move what does not fit off the end of `card` into `rest`, in order. False
++ * when even the first piece of the first block is too tall, with nothing lost.
++ */
++const carryOver = async (card, rest, overflows) => {
++  const after = rest.children.length;
++  const putBack = () => { while (rest.children.length > after) card.appendChild(rest.children[after]); };
++  // The first child is the question's own number and title.
++  while (card.children.length > 2) {
++    rest.insertBefore(card.lastElementChild, rest.children[after] ?? null);
++    if (!(await overflows())) return true;
++  }
++  const block = card.lastElementChild;
++  const lead = leadOf(block);
++  if (lead === null) { putBack(); return false; }
++  const more = block.cloneNode(false);
++  for (let index = 0; index < lead; index += 1) more.appendChild(block.children[index].cloneNode(true));
++  rest.insertBefore(more, rest.children[after] ?? null);
++  while (block.children.length > lead + 1) {
++    more.insertBefore(block.lastElementChild, more.children[lead] ?? null);
++    if (!(await overflows())) return true;
++  }
++  while (more.children.length > lead) block.appendChild(more.children[lead]);
++  more.remove();
++  putBack();
++  return false;
++};
++
++/**
++ * `sections`  [{ label, questions }]
++ * `card(question)`, `continuedCard(question)`, `notice(question)`, `heading(text)`  new nodes
++ * `content()` the page being filled; `newPage()` starts the next
++ * `overflows()` whether the page being filled is over its foot
++ */
++export const flowQuestionsOntoPages = async ({ sections, card, continuedCard, notice, heading, content, newPage, overflows }) => {
++  for (const section of sections) {
++    let begun = false;
++    let title = heading(section.label);
++    content().appendChild(title);
++    // Cards on this page, and whether it is the sheet's first, which gives part of its room to the title.
++    let cards = [...content().children].filter((node) => node.dataset?.worksheetCard).length;
++    const turnPage = () => {
++      // A heading is not left alone at the foot of a page.
++      if (content().lastElementChild === title) title.remove();
++      else begun = true;
++      newPage();
++      title = heading(!begun ? section.label : `${section.label} · continued`);
++      content().appendChild(title);
++      cards = 0;
++    };
++    const place = (node) => { content().appendChild(node); cards += 1; return node; };
++    const unplace = (node) => { node.remove(); cards -= 1; };
++    if (await overflows()) turnPage();
++
++    for (const question of section.questions) {
++      let node = null;
++      try { node = place(card(question)); } catch { place(notice(question)); }
++      let ownPage = false;
++      while (await overflows()) {
++        const current = node ?? content().lastElementChild;
++        if (cards > 1) { unplace(current); turnPage(); ownPage = true; place(current); continue; }
++        const rest = node && continuedCard(question);
++        if (rest && await carryOver(node, rest, overflows)) {
++          turnPage();
++          ownPage = true;
++          node = place(rest);
++          continue;
++        }
++        if (!node) break;
++        if (!ownPage) { unplace(node); turnPage(); ownPage = true; place(node); continue; }
++        unplace(node);
++        node = null;
++        place(notice(question));
++      }
++    }
++  }
++};
+diff --git a/tests/platform/worksheetPageFlow.test.mjs b/tests/platform/worksheetPageFlow.test.mjs
+new file mode 100644
+index 000000000..e0956fb45
+--- /dev/null
++++ b/tests/platform/worksheetPageFlow.test.mjs
+@@ -0,0 +1,128 @@
++/*
++ * A QUESTION TALLER THAN A PAGE FLOWS ONTO THE NEXT, and no question stops the
++ * sheet (src/platform/resources/worksheetPageFlow.js). On main, one question a
++ * little too tall stopped the whole Answer Key of two built-in lessons.
++ *
++ * The flow asks only "is this page over its foot?", so it runs here on small
++ * stand-ins for page elements, each a height, at any page size.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { flowQuestionsOntoPages } from '../../src/platform/resources/worksheetPageFlow.js';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++class Piece {
++  constructor(name, height = 0, { lead, children = [], card = false } = {}) {
++    Object.assign(this, { name, own: height, children: [], parent: null, dataset: {} });
++    if (lead !== undefined) this.dataset.flowLead = String(lead);
++    if (card) this.dataset.worksheetCard = 'true';
++    children.forEach((child) => this.appendChild(child));
++  }
++  get height() { return this.own + this.children.reduce((sum, child) => sum + child.height, 0); }
++  get lastElementChild() { return this.children.at(-1) ?? null; }
++  remove() { if (this.parent) this.parent.children.splice(this.parent.children.indexOf(this), 1); this.parent = null; }
++  insertBefore(node, next) {
++    node.remove();
++    this.children.splice(next ? this.children.indexOf(next) : this.children.length, 0, node);
++    node.parent = this;
++  }
++  appendChild(node) { this.insertBefore(node, null); }
++  cloneNode(deep) {
++    const copy = new Piece(this.name, this.own, { children: deep ? this.children.map((child) => child.cloneNode(true)) : [] });
++    copy.dataset = { ...this.dataset };
++    return copy;
++  }
++  leaves() { return this.children.length ? this.children.flatMap((child) => child.leaves()) : [this.name]; }
++}
++
++const TITLE_ROOM = 60;
++const layOut = async (sections, pageHeight) => {
++  const pages = [];
++  const newPage = () => pages.push(new Piece('page', 0, { children: pages.length ? [] : [new Piece('sheet title', TITLE_ROOM)] }));
++  newPage();
++  const shell = (question, title) => new Piece('card', 4, { card: true, children: [new Piece(`${title} ${question.number}`, 10)] });
++  await flowQuestionsOntoPages({
++    sections,
++    card: (question) => {
++      if (question.breaks) throw new Error('cannot be drawn');
++      const card = shell(question, '#question');
++      question.blocks().forEach((block) => card.appendChild(block));
++      return card;
++    },
++    continuedCard: (question) => shell(question, '#continued'),
++    notice: (question) => { const card = shell(question, '#question'); card.appendChild(new Piece(`notice ${question.number}`, 10)); return card; },
++    heading: (text) => new Piece(`=${text}`, 12),
++    content: () => pages.at(-1),
++    newPage,
++    overflows: async () => pages.at(-1).height > pageHeight,
++  });
++  return pages;
++};
++const printed = (pages) => pages.flatMap((page) => page.leaves()).filter((name) => !/^[#=]|title/.test(name));
++
++// The same numbers every run.
++const dice = (seed) => { let state = seed; return (sides) => { state = (state * 48271) % 2147483647; return state % sides; }; };
++
++test('every piece of every question is printed once, in order, and no page runs over its foot', async () => {
++  let flowed = 0;
++  let noticed = 0;
++  for (let seed = 1; seed <= 400; seed += 1) {
++    const roll = dice(seed);
++    const pageHeight = 200 + roll(300);
++    let number = 0;
++    const sections = ['Warm-Up', 'Practice'].map((label) => ({
++      label,
++      questions: Array.from({ length: 1 + roll(5) }, () => {
++        number += 1;
++        const id = number;
++        const shapes = Array.from({ length: 1 + roll(5) }, (_, block) => ({ block, height: 10 + roll(160), lines: roll(3) ? 0 : 1 + roll(25), lead: roll(2) }));
++        const blocks = () => shapes.map(({ block, height, lines, lead }) => (lines
++          ? new Piece(`q${id}b${block}`, 6, { lead, children: [...Array(lead)].map(() => new Piece('box title', 8)).concat(Array.from({ length: lines }, (_, line) => new Piece(`q${id}b${block}l${line}`, 12 + roll(6)))) })
++          : new Piece(`q${id}b${block}`, height)));
++        const [first] = [blocks()];
++        return { number: id, blocks, wanted: first.flatMap((block) => block.leaves()).filter((name) => name !== 'box title') };
++      }),
++    }));
++    const pages = await layOut(sections, pageHeight);
++    const where = `seed ${seed}`;
++    pages.forEach((page, index) => assert.ok(page.height <= pageHeight, `${where}: page ${index + 1} is ${page.height} of ${pageHeight}`));
++    const out = printed(pages);
++    const wanted = sections.flatMap(({ questions }) => questions).flatMap((question) => (
++      out.includes(`notice ${question.number}`) ? [`notice ${question.number}`] : question.wanted));
++    assert.deepEqual(out, wanted, where);
++    pages.forEach((page) => assert.doesNotMatch(page.lastElementChild.name, /^=/, `${where}: a heading alone at the foot of a page`));
++    flowed += pages.flatMap((page) => page.leaves()).filter((name) => name.startsWith('#continued')).length;
++    noticed += out.filter((name) => name.startsWith('notice')).length;
++  }
++  assert.ok(flowed > 200, `${flowed} continued cards`);
++  assert.equal(noticed, 0, 'every piece here fits a page of its own, so none needs a notice');
++});
++
++const block = (name, height, options) => new Piece(name, height, options);
++
++test('a question that fits a page is never cut, and a heading says when it is continued', async () => {
++  const question = (number, height) => ({ number, blocks: () => [block(`a${number}`, height / 2), block(`b${number}`, height / 2)] });
++  const pages = await layOut([{ label: 'Practice', questions: [question(1, 80), question(2, 150), question(3, 150)] }], 200);
++  assert.deepEqual(pages.map((page) => page.leaves()), [
++    ['sheet title', '=Practice', '#question 1', 'a1', 'b1'],
++    ['=Practice · continued', '#question 2', 'a2', 'b2'],
++    ['=Practice · continued', '#question 3', 'a3', 'b3'],
++  ]);
++});
++
++test('a question that cannot be drawn or fitted leaves a notice, and the rest of the sheet prints', async () => {
++  const good = (number) => ({ number, blocks: () => [block(`q${number}`, 40)] });
++  const pages = await layOut([{ label: 'Practice', questions: [
++    good(1), { number: 2, breaks: true }, good(3), { number: 4, blocks: () => [block('words', 20), block('one tall picture', 900)] }, good(5),
++  ] }], 200);
++  // What fits of question 4 is printed, and the notice after it says there is more.
++  assert.deepEqual(printed(pages), ['q1', 'notice 2', 'q3', 'words', 'notice 4', 'q5']);
++  pages.forEach((page) => assert.ok(page.height <= 200));
++});
++
++test('the PDF lays its questions with this flow, and no question throws the sheet away', () => {
++  const source = executableSource(readFileSync(new URL('../../src/platform/resources/assignmentWorksheetPdf.js', import.meta.url), 'utf8'));
++  assert.match(source, /await flowQuestionsOntoPages\(\{/);
++  assert.doesNotMatch(source, /taller than one printable page/);
++});
