@@ -1,5 +1,24 @@
 # Plane Space: the patches
 
+## Cut for the joined tree (23 December, evening): a straight line, no merge step
+
+Pull request 954 is to be joined with main once pull requests 925, 926 and 958 are on it (joined tree `29a1c4f6fc05d3c5e0627e929a9b9e672d97c8a7`, rebuilt here from the teacher view lane's and the tool-sample lane's own recipes). On that tree only patch 1 needed cutting again, in its ledger records only: two records that main now also writes (`src/dev/MathToolsLab.jsx.json`, which pull request 926 adds, and `functions/shared/submissionIngestion.mjs.json`). The base's entries are kept byte for byte (43 entries in the shared records, none lost). Patches 2 to 8 are the same files as before. No source line and no test changed: the lines added and removed outside the ledger are the same, patch 1 alone and all seven together, as on the cut before.
+
+Apply with `git am`, in order, straight onto the joined tree. This replaces the section below: the merge step is no longer needed.
+
+| Patch | sha256 of the file | Tree after |
+|---|---|---|
+| 1 (cut again, records only) | `cbe333241a8a8a6b42067ff93199746cfb1d4d9f389ef01597cd3e26b4f1d516` | `07b8baead841b30fdfefbd9cdb3424193a1ff013` |
+| 2 | `f6e876cf80ad…` unchanged | `a52373cc8e32c4de4b4a2caf63c9c9c2c220a6f7` |
+| 3 | `14ee94e7a328…` unchanged | `0b3e30ac515a6220088c6156f8176bb30aaa2f05` |
+| 4 | `72b11d6a8943…` unchanged | `f8de2d928ac42b72430f8a816e44b5b18c24f4d7` |
+| 5 | `15597f51272e…` unchanged | `91c7e49db2605f470e7459f2bd50e2cbe75a7f4c` |
+| 6 | `c75a56d51eda…` unchanged | `17b763f3f7f9016254574236efe71d154840c3ba` |
+| 7, after the content fixes lane's lesson patch `968f4b89…` | `0b78e0074698…` unchanged | `a8a1423eb3c7cad2af9a3aaacba2ec41ecf1840c` |
+| 8 | `169034dd8a62…` unchanged | `5d9404240ce76b70d8eebe056b36a1cb419fe98e` |
+
+Checked on these trees: the ledger check passes patch to patch, and for the whole branch against the joined tree it exits 0 after patch 8; its test passes 14 of 14. Not run on these trees: the build, the full suite, the browser checks, the emulator. The earlier patch 1 file (`e184ca11…`) is superseded and does not apply here.
+
 ## How the seven land: one pull request (23 December, latest)
 
 The integrator's decision: all seven go in ONE pull request, with the content fixes lane's lesson patch in its place before patch 7, and one more patch at the end, `PLANE-SPACE-8-LEDGER.patch`. The seven files and their sha256s are unchanged; the switch stays off.
