@@ -208,3 +208,8 @@ Raised, not changed. Seen in the new view at 1366 and 390 wide, light and dark, 
 | Class → Attendance | Keyboard focus is lost after each press (Classic too) | The next press starts from the top | Keyboard users |
 | Live room | A question's unfilled code is printed | Code on the teacher's screen | Every teacher |
 | Lesson review, the student preview | The "Section" menu has no name for a screen reader (Classic too) | Its label is beside it but not tied to it | Blind teachers |
+
+## 2026-12-23: two faults the preview lane saw
+
+1. "Open full student record" only closes the panel: true on main `5e709c6d28ac`, mended by #925. No patch.
+2. A teacher reads the student's own words in My Math Path: true on main. One held patch, `slice-patches/teacher-reads-the-week/`, on top of the goals lane's given-week and greeting patches. **Needs the owner's yes.**
