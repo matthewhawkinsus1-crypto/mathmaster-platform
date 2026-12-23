@@ -42,7 +42,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | GEOMETRY-A7-PRINT `99d77211a4a6…`, on GEOMETRY-A6 | **TAKE**: what it owed is in PRECALCULUS-E2-AUDIT-FIXES. A7 may land first; its switch stays off until E2 is in |
 | GEOMETRY-B3-AUDIT-FIXES `09db71c6c847…`, on GEOMETRY-A7 | **TAKE** (the grading half), final: the lane's full run is clean, 22,250 tests, 0 fail. Its switch stays off |
 | PRECALCULUS-E2-AUDIT-FIXES `6095c64cbea3…`, on GEOMETRY-B3 | **TAKE** (the marking half), final: the lane's full run is clean, 22,261 tests, 0 fail. Switch off |
-| PLANE-SPACE-2 to 7, cut again (`48956ac12a21…`, `2b40f5313213…`, `f2e2618de3be…`, `6d081171ab62…`, `1cba3a22311e…`, `47aaae9acdef…`) | **TAKE** for the marking, switch off, each once its full run is clean. **Patches 2 to 6 are final** (5: 22,137 tests, 0 fail; 6: 22,140 tests, 0 fail, and 26 of 26 on the emulator, by the lane): the lane reports 22,117 tests, 0 fail, 2 skipped on each (their runs, not mine). 4 to 7 were cut again for the screens; every line they change in server code and emulator tests is the same as in the cut I read. The owed change is made: the off build is main's, file for file. The screens are audit eight's |
+| PLANE-SPACE-2 to 7, cut again (`48956ac12a21…`, `2b40f5313213…`, `f2e2618de3be…`, `6d081171ab62…`, `1cba3a22311e…`, `47aaae9acdef…`) | **TAKE** for the marking, switch off. **All six are final** (5: 22,137 tests, 0 fail; 6: 22,140 tests, 0 fail; 7: 22,151 tests, 0 fail; 6 and 7 each 26 of 26 on the emulator, by the lane): the lane reports 22,117 tests, 0 fail, 2 skipped on each (their runs, not mine). 4 to 7 were cut again for the screens; every line they change in server code and emulator tests is the same as in the cut I read. The owed change is made: the off build is main's, file for file. The screens are audit eight's |
 | PLANE-SPACE-6-SERVER, the earlier cut `1cb4d9daacbb…` | **DO NOT LAND.** It carried eight files that are not part of the tool. Use `1cba3a22311e…`, which also replaces `66a7e73b4ef2…` |
 | ADDITIVE-INVERSE-QUESTION `fbce7ccd2416…`, on main `870b3d781` | **TAKE**, final: the lane reports a clean full run (22,112 tests, 0 fail) |
 | ANSWER-CHECK `97d5c7d44137…` and ANSWER-CHECK-2 `9134298edc59…` | **TAKE** both: nothing loads them. What was owed is in ANSWER-CHECK-3 |
@@ -53,6 +53,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PR-1-FIX-RECORD `24b1162daedc…`, for pull request 941 (`4242f0328`) | **TAKE**. The test's new recording is right |
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
 | ANSWER-CHECK-7, second cut `b09e8cd31b83…`, after ANSWER-CHECK-6 | **TAKE**, final: the lane's full run is clean, 22,219 tests, 0 fail. Nothing loads it. Replaces `18d1d22a5c78…` |
+| SUBMIT-STAYS-READY `b04d7e50c85a…` (polish fixes), on main `5e709c6d2` | **TAKE** the engine code, once the owner says yes and a full run is clean. Two tests owed, no code. The site only |
 | CORRECTIONS-ON-HOLD `abad7c4cc585…`, on SECURE-TEST-ON-HOLD | **DO NOT LAND this cut.** The full run found two tests it turns red. The lane is cutting it again. Live on deploy: Functions |
 | The built-in AI patches, cut again on main `c9734b4b6bbe`: PROVIDER-MOVE `4157d68aed2c…`, LESSON-LINKS `fdef4cad3873…`, INSTRUCTION-ALARMS `c225d5b8baaf…`, TEST-NETWORK-GUARD `41b00d6fba4f…`, AUTHORING-CARDS `cb3e79a5939a…`, CARDS-CORRECTIONS `7269a04fb00b…`, ANSWER-CHECK `36e6f060bb98…`, -2 `9b779db8a8f8…`, CARDS-PREDICT `6640ff3b04c8…`, ANSWER-CHECK-3 `fb0ec6167b54…`; -4 to -7 are the same files | My earlier verdict on each **carries over**, once the full run of all fourteen is clean. Off, or loaded by nothing |
 | PRECALCULUS-E3-ENDINGS `b4b601e85956…`, on GEOMETRY-A8 | **TAKE** for the marking. Behind NEW_COURSES, off |
@@ -1204,6 +1205,16 @@ A test compares what four server calls answer, read and write with a recording m
 - Broken input does not stop it. It stays silent for some ways of writing a power, such as square brackets. The teacher is then where they are today.
 - 1,621 nearby tests, 0 fail. 8 of 8 faults of mine red. Ledger 0, lint 0, build 0, a student's Home 686.0 KB. It also applies on ODD-ROOT-POWERS, the tool-sample set and the fourteen AI patches.
 - **Not looked at:** the warning in a browser, by the lane or by me.
+
+## SUBMIT-STAYS-READY (`b04d7e50c85a…`, on `5e709c6d2`, tree `f7d08c201d6d`): TAKE the engine code
+
+- **The question asked:** can an answer be carried over to a truly different question? I found no way. The patch keeps the old context only while the whole dealt question is equal, its slot, variant and fingerprint included.
+- **Every family:** 83 slots, 15,936 deals (fresh, pinned from the record, pinned on the device, another student, version, place or assignment, a bad pin). Whenever two deals compared equal they were identical in full. The one difference allowed is the place in the assignment of the same question, and each place has its own engine.
+- **Main and the patch side by side, in the real app:** three wrong tries, the same answer sent twice, the question closed, a new version asked for and answered. Every line is the same but the one being fixed: after the first save Submit is off on main and on with the patch.
+- The lane's browser checks pass. Ledger 0, lint 0, build 0, Home 686.1 KB. 3,183 nearby tests, 0 fail. It goes on the new main `474dd9eef`.
+- **Owed, tests only.** 1 of 4 faults of mine is red. The reset when an input changes has no test; audit eleven found it too, and the lane is writing one. And comparing the words alone stays green: the test needs a new version whose words are the same and whose numbers are not, such as a graph.
+- **Collision:** PLANE-SPACE-6 and 7 and this one both change the ledger record `src/QuestionEngine.jsx.json`; whoever lands second writes it again. The tool-sample, built-in AI and blank-submit sets take it as it is.
+- **Not shown:** my try at a change from another device did not reach the open page.
 
 ## CORRECTIONS-ON-HOLD (`abad7c4cc585…`, on SECURE-TEST-ON-HOLD, tree `85ec784ce673`): my TAKE is taken back; a new cut is coming
 
