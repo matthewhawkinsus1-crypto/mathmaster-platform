@@ -95,14 +95,14 @@ Each changes the usual view, so each also needs the owner's yes.
 | the wording pull request | `7ed1c811ae6d` | #901, with `2242a2e8eb9d` | `5ef05328beeb` |
 | #925, with `02ab7d522360` | `33720451221e` | the wording pull request | `536c8eb6ff96` |
 | #926, with `39c601287589` | `964c60d1acb7` | #925, with `02ab7d522360` | `ce64ee590904` |
-| #958, with `f3d350566794` | `e00d34eab1a6` | #926, with `938f432030cf` | `873f890beca9` |
+| #958, with `574f59f48f4e` | `19ab1854d9b6` | #926, with `05e4eae7ad76` | `1b90c71b71d5` |
 
 - **The join with #958 is right.** I rebuilt both orders on `6cfea1a5890e` and got the teacher view lane's trees (`ac983cf65b58`, `4c79ccecf867`), then carried them here with no stop. #949 changes none of our files, and not `firestore.rules`.
 - **Read:** To review keeps both new sections, in the order Integrity reviews, Held Recoveries, late answers, Questions. The browser harness learns the call #958 adds. The two last trees differ only in the ledger records of one comment.
 - **Ran on `e00d34eab1a6`:** ledger exit 0 at each of the ten steps; lint and build exit 0 on the last. With the fonts CI draws: `newTeacherViewParity` 96 journeys, 0 findings; `plainDistrictWalk` 72 screens, 0 findings; `colleagueClass` passes. On `ac983cf65b58`: 778 related tests pass, 0 fail.
 - **Faults of mine, each caught by the "held" journey:** late answers put after Questions; no class passed to the list; a harness call that lists nothing.
-- **A correction to the lane's note.** It says the root administrator's To review always reads "Late answers could not be read". That is the harness only: on the server, `requireClassTeacher` lets the root administrator through.
-- **Not run:** the full suite. The lane is running it on `ac983cf65b58`. I read only the join; #958 itself was audited by another lane.
+- **The two last trees are the second cut of the join.** They replace `e00d34eab1a6` and `873f890beca9`. One line of the browser harness changed, with its comment: the harness refused the root administrator where the server (`requireClassTeacher`) lets them through. I rebuilt both. No product code changed, so the runs above stand; on `19ab1854d9b6` ledger and lint exit 0, and the held journey and `colleagueClass` pass again with CI's fonts. The teacher view lane has all ten trees the same.
+- **Full suite, by the lane,** on `ac983cf65b58` (the join on the main before, without that line): 24,576 pass, 0 fail, 2 skipped. I did not repeat it. I read only the join; #958 itself was audited by another lane.
 
 **Before that, main `c31cb695c453` (#948 and #941 are in):**
 
