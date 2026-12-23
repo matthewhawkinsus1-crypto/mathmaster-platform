@@ -1,0 +1,416 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/literalFormulaEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/literalFormulaEquivalence.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..fe6e48b03aa93b608599fefef7db2cb448ef15a4
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/literalFormulaEquivalence.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"48d460a317724c4c","at":"+1,212 (added)","box":"d","what":"an equal formula is right in solveLiteral"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..069a276cd4ac2c50353d52cadb90afb678924937
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"57d23957f7e4b87b","at":"+20","box":"d","what":"an equal formula is right in solveLiteral"},
++{"key":"9f0dff0f29f94bc9","at":"+143,3","box":"d","what":"an equal formula is right in solveLiteral"}
++]
+diff --git a/docs/plans/switch-ledger/notes/import-literal-key.md b/docs/plans/switch-ledger/notes/import-literal-key.md
+index c3e95b16d421c88032b8f41bdffe2a4bcf8dbe5e..38db0c83d79247550d96025a5cf9e1409ee42c4e 100644
+--- a/docs/plans/switch-ledger/notes/import-literal-key.md
++++ b/docs/plans/switch-ledger/notes/import-literal-key.md
+@@ -3,3 +3,5 @@
+ Box d (always on, a real change): a question the import used to store wrongly is stored right. It runs only when a lesson is imported. No stored question is read or changed by it, no switch is behind it, and no committed lesson has the shape, so every one of them compiles as before.
+ 
+ Proof: `tests/platform/literalImportKeepsItsKey.test.mjs`. The owner's read-only count of questions already stored is `scripts/report-literal-questions-without-a-key.mjs`; repairing them is his choice.
++
++No lesson committed here uses `solveLiteral`, and the authoring card for it must stay off until LITERAL-SAME-ALGEBRA is on main (`literal-same-algebra.md`): until then a right formula written another way is marked wrong.
+diff --git a/docs/plans/switch-ledger/notes/literal-same-algebra.md b/docs/plans/switch-ledger/notes/literal-same-algebra.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..03da460d1a548be55aeb4c69bbdc62a50beca8ee
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/literal-same-algebra.md
+@@ -0,0 +1,11 @@
++# LITERAL-SAME-ALGEBRA: why the boxes
++
++Box d (always on, a real change to a mark): an answer to a "solve for w" question that is the same formula as the key, written another way, is right. Nothing marked right before is marked wrong. Device and server call the one function, `gradeLiteralResponse`. Nothing stored is read again or marked again.
++
++It runs only when the question names the letter solved for and the key has a letter in it. A key that is a number is marked as before; every literal question committed in this repository is one of those.
++
++`solveLiteral` must stay off in the authoring cards until this is on main: without it a right formula is marked wrong for the way it is written. No lesson committed here uses the action. Whether a teacher has published one is not known from the repository; the owner's read-only count is `scripts/report-literal-questions-without-a-key.mjs`.
++
++Proof: `tests/platform/literalSameAlgebra.test.mjs`.
++
++One existing assertion changed: `tests/platform/responseInspectorReasons.test.mjs` had `2(x+1)` refused for the key `2x+2` on a question solved for h. That answer is now right. The teacher's "right in another form" reason is still held there, on a question that names no letter.
+diff --git a/functions/shared/literalFormulaEquivalence.mjs b/functions/shared/literalFormulaEquivalence.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f363ac7264d3ad85106a476619b89a9401bf627b
+--- /dev/null
++++ b/functions/shared/literalFormulaEquivalence.mjs
+@@ -0,0 +1,212 @@
++/*
++ * A FORMULA SOLVED FOR A LETTER IS RIGHT HOWEVER IT IS WRITTEN
++ * (LITERAL-SAME-ALGEBRA).
++ *
++ * "Solve A = lw for w" was marked by its writing: against the key A/l, the
++ * same answer typed `w = A/l` or `A ÷ l` was wrong, and against 5/9*(F-32) so
++ * was the 5/9(F-32) the keypad writes. Two formulas are the same when they are
++ * equal for every value of their letters.
++ *
++ * What stays wrong, besides every formula that is not equal:
++ *   - an answer that still holds the letter solved for, or a letter the key
++ *     does not have (the work is not finished);
++ *   - an equation with neither side the letter solved for;
++ *   - a decimal near a fraction (0.56 for 5/9).
++ *
++ * It refuses, rather than guesses, what can be read two ways: `A/2l` is A/(2l)
++ * to one reader and (A/2)l to another, in a key as in an answer. A key with no
++ * letter is a number, and numbers keep their own comparison.
++ */
++import { normalizeStructuralMathLive } from './answerEquivalence.mjs';
++
++const MAX_LENGTH = 200;
++const FUNCTION_NAMES = /(?:sin|cos|tan|log|ln|abs|exp|mod)/i;
++const GREEK = /^\\(alpha|beta|gamma|delta|theta|lambda|mu|pi|rho|sigma|tau|phi|omega|Delta|Omega)(?![A-Za-z])/;
++const GREEK_LETTERS = { π: 'pi', θ: 'theta', α: 'alpha', β: 'beta', λ: 'lambda', μ: 'mu', ρ: 'rho', Δ: 'Delta', ω: 'omega', σ: 'sigma', φ: 'phi' };
++
++const tokenize = (value) => {
++  let rest = normalizeStructuralMathLive(value).replace(/\\left|\\right|\\[,;:! ]/g, '').trim();
++  if (!rest || rest.length > MAX_LENGTH) return null;
++  const tokens = [];
++  while (rest) {
++    const gap = /^\s+/.exec(rest);
++    if (gap) {
++      rest = rest.slice(gap[0].length);
++      continue;
++    }
++    let match;
++    if ((match = /^(?:\d+(?:\.\d+)?|\.\d+)/.exec(rest))) tokens.push({ kind: 'number', value: Number(match[0]) });
++    else if ((match = /^\\(frac|sqrt)(?![A-Za-z])/.exec(rest))) tokens.push({ kind: match[1] });
++    else if ((match = /^\\(?:cdot|times|ast)(?![A-Za-z])|^[*·×⋅]/.exec(rest))) tokens.push({ kind: '*' });
++    else if ((match = /^\\div(?![A-Za-z])|^[/÷]/.exec(rest))) tokens.push({ kind: '/' });
++    else if ((match = /^[-−]/.exec(rest))) tokens.push({ kind: '-' });
++    else if ((match = /^[+^(){}[\]=]/.exec(rest))) tokens.push({ kind: match[0] });
++    else {
++      let name;
++      if ((match = GREEK.exec(rest))) [, name] = match;
++      else if ((match = /^[πθαβλμρΔωσφ]/.exec(rest))) name = GREEK_LETTERS[match[0]];
++      else if ((match = /^[A-Za-z]/.exec(rest)) && !new RegExp(`^${FUNCTION_NAMES.source}`, 'i').test(rest)) [name] = match;
++      else return null;
++      let taken = match[0];
++      const subscript = /^_(?:\{\s*([A-Za-z0-9]+)\s*\}|([A-Za-z0-9]))/.exec(rest.slice(taken.length));
++      if (subscript) {
++        taken += subscript[0];
++        name += `_${subscript[1] ?? subscript[2]}`;
++      }
++      tokens.push({ kind: 'letter', name });
++      rest = rest.slice(taken.length);
++      continue;
++    }
++    rest = rest.slice(match[0].length);
++  }
++  return tokens;
++};
++
++const STARTS_FACTOR = new Set(['letter', '(', 'frac', 'sqrt']);
++
++/** Tokens to a function of the letters' values; throws on anything it will not read. */
++const compile = (tokens) => {
++  let position = 0;
++  const peek = () => tokens[position]?.kind;
++  const take = (kind) => {
++    if (peek() !== kind) throw new Error('unreadable');
++    position += 1;
++  };
++  const group = (open, close) => {
++    take(open);
++    const value = sum();
++    take(close);
++    return value;
++  };
++  const primary = () => {
++    const token = tokens[position];
++    if (token?.kind === 'number') { position += 1; return () => token.value; }
++    if (token?.kind === 'letter') { position += 1; return (values) => values[token.name]; }
++    if (token?.kind === '(') return group('(', ')');
++    if (token?.kind === '{') return group('{', '}');
++    if (token?.kind === 'frac') {
++      position += 1;
++      const top = group('{', '}');
++      const bottom = group('{', '}');
++      return (values) => top(values) / bottom(values);
++    }
++    if (token?.kind === 'sqrt') {
++      position += 1;
++      const index = peek() === '[' ? group('[', ']') : () => 2;
++      const inside = group('{', '}');
++      return (values) => inside(values) ** (1 / index(values));
++    }
++    throw new Error('unreadable');
++  };
++  const power = () => {
++    const base = primary();
++    if (peek() !== '^') return base;
++    position += 1;
++    const negative = peek() === '-';
++    if (negative) position += 1;
++    const exponent = primary();
++    return (values) => base(values) ** (negative ? -exponent(values) : exponent(values));
++  };
++  const signed = () => {
++    if (peek() === '-') { position += 1; const value = signed(); return (values) => -value(values); }
++    if (peek() === '+') { position += 1; return signed(); }
++    return power();
++  };
++  const product = () => {
++    let value = signed();
++    // The one factor just divided by, when nothing has followed it yet.
++    let dividedBy = null;
++    let before = tokens[position - 1]?.kind;
++    for (;;) {
++      const left = value;
++      if (peek() === '*' || peek() === '/') {
++        const divides = peek() === '/';
++        position += 1;
++        const start = position;
++        const right = signed();
++        value = divides ? (values) => left(values) / right(values) : (values) => left(values) * right(values);
++        // `5/9(F-32)`: two plain numbers and a bracket read one way only.
++        dividedBy = divides ? { plain: before === 'number' && position === start + 1 && tokens[start].kind === 'number' } : null;
++      } else if (STARTS_FACTOR.has(peek())) {
++        if (dividedBy && !(dividedBy.plain && peek() === '(')) throw new Error('two readings');
++        const right = power();
++        value = (values) => left(values) * right(values);
++        dividedBy = null;
++      } else return value;
++      before = tokens[position - 1]?.kind;
++    }
++  };
++  function sum() {
++    let value = product();
++    while (peek() === '+' || peek() === '-') {
++      const sign = peek() === '+' ? 1 : -1;
++      position += 1;
++      const left = value;
++      const right = product();
++      value = (values) => left(values) + sign * right(values);
++    }
++    return value;
++  }
++  const value = sum();
++  if (position !== tokens.length) throw new Error('unreadable');
++  return value;
++};
++
++const lettersOf = (tokens) => new Set(tokens.filter(({ kind }) => kind === 'letter').map(({ name }) => name));
++
++/** The formula an answer or a key gives for the letter: itself, or the other side of `w = …` or `… = w`. */
++const formulaFor = (value, variable) => {
++  const tokens = tokenize(value);
++  if (!tokens) return null;
++  const equals = tokens.flatMap(({ kind }, index) => (kind === '=' ? [index] : []));
++  let formula = tokens;
++  if (equals.length) {
++    const sides = [tokens.slice(0, equals[0]), tokens.slice(equals[0] + 1)];
++    const own = sides.findIndex((side) => side.length === 1 && side[0].name === variable);
++    if (own < 0) return null;
++    formula = sides[1 - own];
++  }
++  if (!formula.length || lettersOf(formula).has(variable)) return null;
++  try {
++    return { letters: lettersOf(formula), at: compile(formula) };
++  } catch {
++    return null;
++  }
++};
++
++// Values with nothing in common, so formulas that differ do not meet by chance.
++// The first eight are positive, as lengths and rates are; the rest mix signs,
++// where the square root of a square is not the number itself.
++const SAMPLES = 16;
++const sampleValue = (letter, sample) => {
++  const size = 0.37 + ((Math.sqrt(2 + letter * 3) * (sample + 1.7) * 7.31) % 9);
++  return sample >= 8 && (letter + sample) % 2 ? -size : size;
++};
++const close = (left, right) => Math.abs(left - right) <= 1e-9 * Math.max(1e-6, Math.abs(left), Math.abs(right));
++
++/**
++ * Is `typed` the same formula for `solveFor` as `key`? False for anything
++ * either cannot be read as.
++ */
++export const sameLiteralFormula = (typed, key, solveFor) => {
++  const named = tokenize(solveFor);
++  if (named?.length !== 1 || named[0].kind !== 'letter') return false;
++  const variable = named[0].name;
++  const expected = formulaFor(key, variable);
++  if (!expected?.letters.size) return false;
++  const answer = formulaFor(typed, variable);
++  if (!answer || [...answer.letters].some((letter) => !expected.letters.has(letter))) return false;
++  const letters = [...expected.letters];
++  let compared = 0;
++  for (let sample = 0; sample < SAMPLES; sample += 1) {
++    const values = Object.fromEntries(letters.map((letter, index) => [letter, sampleValue(index, sample)]));
++    const [left, right] = [answer.at(values), expected.at(values)];
++    if (Number.isFinite(left) && Number.isFinite(right)) {
++      if (!close(left, right)) return false;
++      compared += 1;
++    } else if (sample < 8 && Number.isFinite(left) !== Number.isFinite(right)) return false;
++  }
++  return compared >= 4;
++};
++
++export default sameLiteralFormula;
+diff --git a/functions/shared/ordinaryResponseGrading.mjs b/functions/shared/ordinaryResponseGrading.mjs
+index be021baebced06203a801e9de6e28dca43e5c4de..6697096ceecf6d286ccf5f5c83ecc39fadbc2eaf 100644
+--- a/functions/shared/ordinaryResponseGrading.mjs
++++ b/functions/shared/ordinaryResponseGrading.mjs
+@@ -17,6 +17,7 @@
+  * caller has an `isCorrect` in hand, it is an output of this module or it is
+  * not authoritative.
+  */
++import { sameLiteralFormula } from './literalFormulaEquivalence.mjs';
+ import {
+   compareMathAnswer,
+   compareOrderedPair,
+@@ -139,7 +140,9 @@ export const gradeLiteralResponse = (question = {}, rawAnswer) => {
+   // matchesFieldAnswer or sameValue: a grouped number and a pair are read
+   // by their own parsers.)
+   const isCorrect = isComplete && !refusesTypedEntry(answer, accepted) && (matchesAnyAnswer(answer, accepted)
+-    || matchesAnyNumberWithThousandsSeparators(answer, accepted));
++    || matchesAnyNumberWithThousandsSeparators(answer, accepted)
++    // The same formula written another way (literalFormulaEquivalence.mjs).
++    || accepted.some((key) => sameLiteralFormula(answer, key, question.solveFor)));
+   return {
+     isComplete,
+     isCorrect,
+diff --git a/tests/platform/literalSameAlgebra.test.mjs b/tests/platform/literalSameAlgebra.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..b5714ee0b987bba109228ba5a5557db69b0e6b08
+--- /dev/null
++++ b/tests/platform/literalSameAlgebra.test.mjs
+@@ -0,0 +1,97 @@
++/*
++ * LITERAL-SAME-ALGEBRA: an answer to solveLiteral that is the same formula as
++ * the key is right however it is written, on the device and the server, and
++ * nothing else is. Every question goes through the real import.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { gradeLiteralResponse } from '../../functions/shared/ordinaryResponseGrading.mjs';
++import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import { sameLiteralFormula } from '../../functions/shared/literalFormulaEquivalence.mjs';
++import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
++
++const imported = (equation, solveFor, answer) => parseAssignmentBlueprintText(JSON.stringify({
++  schemaVersion: 5, assignment: { title: 'P', courseId: 'algebra1' },
++  sections: [{ role: 'classwork', title: 'C', questions: [{ prompt: `Solve for ${solveFor}.`, primaryStandard: 'A.12E', studentActions: ['solveLiteral'], equation, solveFor, answer }] }],
++})).questions[0];
++const marked = (question, typed) => {
++  const device = gradeLiteralResponse(question, typed).isCorrect;
++  const server = gradeServerResponse({ question, response: { value: typed } });
++  assert.deepEqual([server.graded, server.isCorrect], [true, device], `device and server: ${typed}`);
++  return device;
++};
++
++const CASES = [
++  { ask: ['A = l*w', 'w'], keys: ['A/l', 'w = A/l', 'A/l = w'],
++    right: ['A/l', 'w = A/l', 'w=A/l', 'A/l = w', 'A÷l', 'A \\div l', '\\frac{A}{l}', 'w=\\frac{A}{l}', 'A*(1/l)', '\\frac{1}{l}A', 'Al^{-1}', '(2A)/(2l)', '-A/(-l)'],
++    wrong: ['l/A', '-A/l', 'A-l', 'A*l', 'l = A/w', 'A = lw', 'A/w', '(2A)/l', 'A/(l+w)', '(A+w-w)/l', 'w', 'w = w', 'A/l = A/l', 'w = A/l = 2', 'A/l + h - h', 'w: A/l', 'A/', '3'] },
++  { ask: ['F = 9/5*C + 32', 'C'], keys: ['5/9*(F-32)', 'C = 5(F-32)/9', '\\frac{5}{9}(F-32)'],
++    right: ['5/9*(F-32)', '5(F-32)/9', '5/9(F-32)', '\\frac{5}{9}(F-32)', '\\frac{5}{9}\\left(F-32\\right)', '\\frac{5(F-32)}{9}', '(5F-160)/9', '(F-32)/(9/5)', 'C = 5/9(F−32)', '10(F-32)/18'],
++    wrong: ['5(F+32)/9', '9(F-32)/5', '5F-32/9', '5(F-32)/18', '10(F-32)/9', '0.56(F-32)', '0.5555556(F-32)', '-5(F-32)/9', '5/9(32-F)', 'F = 9/5C+32'] },
++  { ask: ['P = 2*l + 2*w', 'w'], keys: ['(P-2l)/2'],
++    right: ['P/2-l', '\\frac{P}{2}-l', '\\frac{P-2l}{2}', '-l+P/2', 'w = 0.5P - l'],
++    wrong: ['P-l', 'P-2l/2', '(P-2l)', '(2l-P)/2', '\\frac{P-l}{2}', 'P/2+l', '(P-2w)/2'] },
++  { ask: ['A = 1/2*h*(b_1+b_2)', 'h'], keys: ['2A/(b_1+b_2)'],
++    right: ['\\frac{2A}{b_1+b_2}', '\\frac{2A}{b_{2}+b_{1}}', 'A/(0.5(b_1+b_2))'],
++    wrong: ['2A/b_1+b_2', '2A/(b_1+b_1)', '2A/(b_1-b_2)', '2A/(b+b)', 'A/(b_1+b_2)'] },
++  { ask: ['A = π*r^2', 'r'], keys: ['sqrt(A/π)'],
++    right: ['√(A/π)', '\\sqrt{\\frac{A}{\\pi}}', '\\frac{\\sqrt{A}}{\\sqrt{\\pi}}'],
++    wrong: ['A/π', '-√(A/π)', '\\sqrt{A}/\\pi', '√(A/3.14)', '√(π/A)'] },
++];
++
++test('an equal formula is right against the key written any way, and a near miss is wrong', () => {
++  for (const { ask: [equation, solveFor], keys, right, wrong } of CASES) {
++    for (const key of keys) {
++      const question = imported(equation, solveFor, key);
++      for (const typed of right) assert.equal(marked(question, typed), true, `key ${key}: ${typed}`);
++      for (const typed of wrong) assert.equal(marked(question, typed), false, `key ${key}: ${typed}`);
++    }
++  }
++});
++
++test('what can be read two ways is not read, in an answer or in a key', () => {
++  const question = imported('A = 1/2*b*h', 'h', '2A/b');
++  assert.equal(marked(question, 'A/(b/2)'), true);
++  for (const typed of ['1/2bA', '4A/2b', '2A/b(1)']) assert.equal(marked(question, typed), false, typed);
++  // An author's `A/2l` is never taken for (A/2)l, nor for A/(2l).
++  for (const typed of ['A*l/2', '(A/2)*l', 'A/(2l)']) assert.equal(sameLiteralFormula(typed, 'A/2l', 'w'), false, typed);
++});
++
++test('letters are letters: a capital is another quantity, and a function name is not a product', () => {
++  assert.equal(sameLiteralFormula('R-r+0', 'R-r', 'd'), true);
++  assert.equal(sameLiteralFormula('r-R', 'R-r', 'd'), false);
++  assert.equal(sameLiteralFormula('R-R', 'R-r', 'd'), false);
++  assert.equal(sameLiteralFormula('b*a*s', 'abs', 'd'), false);
++  assert.equal(sameLiteralFormula('\\sqrt{x^2}', 'x', 'y'), false, 'the root of a square is not always the number');
++  assert.equal(sameLiteralFormula('\\sqrt[3]{x^3}', 'x', 'y'), true);
++  assert.equal(sameLiteralFormula('x/(x-x)', 'x', 'y'), false);
++});
++
++test('an unfinished, unreadable or never-defined formula is not the same as anything', () => {
++  const refused = [
++    ['l*w', 'w*l', 'w'], ['w = l*w', 'l*w', 'w'], // the letter solved for is still there
++    ['A/l*h^0', 'A/l', 'w'], // a letter the key does not have, even to no effect
++    ['A/l)', 'A/l', 'w'], ['A/l = 2 = w', 'A/l', 'w'], ['x^2^3', 'x^6', 'y'], ['A/5 5', 'A*5/5', 'w'],
++    ['\\sqrt{-x^2-1}', '\\sqrt{-x^2-2}', 'y'], // no value anywhere
++    ['\\sqrt{x-4}^2', 'x-4', 'y'], // no value where the key has one
++  ];
++  for (const [typed, key, letter] of refused) assert.equal(sameLiteralFormula(typed, key, letter), false, `${typed} for ${key}`);
++});
++
++test('a key that is a number, and a question that names no letter, are marked as before', () => {
++  const number = { type: 'literal', acceptedAnswers: ['3'], solveFor: 'x' };
++  assert.deepEqual(['3', 'x=3', '2+1', '3=x', '4', '3y'].map((typed) => marked(number, typed)), [true, true, true, false, false, false]);
++  const unnamed = { type: 'literal', acceptedAnswers: ['A/l'] };
++  assert.deepEqual(['A/l', 'A÷l'].map((typed) => marked(unnamed, typed)), [true, false]);
++  assert.equal(sameLiteralFormula('x'.repeat(300), 'x', 'y'), false);
++});
++
++test('the import keeps a key with two equals signs whole, and the letter as the author typeset it', () => {
++  const question = imported('A = l*w', 'w', 'w = A/l = 5');
++  assert.deepEqual(question.acceptedAnswers, ['w = A/l = 5'], 'never cut short to one side');
++  const typeset = parseAssignmentBlueprintText(JSON.stringify({
++    schemaVersion: 5, assignment: { title: 'P', courseId: 'algebra1' },
++    sections: [{ role: 'classwork', title: 'C', questions: [{ prompt: 'Solve.', primaryStandard: 'A.12E', studentActions: ['solveLiteral'], equation: 'A = l*w', solveFor: 'w', solveForLatex: '\\mathbf{w}', answer: 'A/l' }] }],
++  })).questions[0];
++  assert.equal(typeset.solveForLatex, '\\mathbf{w}');
++});
+diff --git a/tests/platform/responseInspectorReasons.test.mjs b/tests/platform/responseInspectorReasons.test.mjs
+index a760355be7979235a0a16012bd46b346727e7052..ded89b114839e4305d8701ff583a408046ebebc0 100644
+--- a/tests/platform/responseInspectorReasons.test.mjs
++++ b/tests/platform/responseInspectorReasons.test.mjs
+@@ -119,12 +119,19 @@ test('a line in another form is refused by the line-form rule only when the ques
+ 
+ test('a literal answer in another form is named, read at the literal grader\'s own tolerance', () => {
+   const model = inspect({
+-    question: { questionId: 'q-literal', type: 'literal', prompt: 'Solve for h.', solveFor: 'h', acceptedAnswers: ['2x+2'] },
++    question: { questionId: 'q-literal', type: 'literal', prompt: 'Write it.', acceptedAnswers: ['2x+2'] },
+     response: scalarResponse('literal', '2(x+1)'),
+   });
+   assert.deepEqual(reason(model, 'equivalent-answer-rejected')?.parts.map(({ id, label, rules }) => ({ id, label, rules })), [
+-    { id: 'literal', label: 'Expression for h', rules: ['written-form'] },
++    { id: 'literal', label: 'Your answer', rules: ['written-form'] },
+   ]);
++  // Solved for a named letter, the same formula is right (LITERAL-SAME-ALGEBRA), so there is no refusal to explain.
++  const solved = inspect({
++    question: { questionId: 'q-literal', type: 'literal', prompt: 'Solve for h.', solveFor: 'h', acceptedAnswers: ['2x+2'] },
++    response: scalarResponse('literal', '2(x+1)'),
++  });
++  assert.equal(solved.automaticResult.isCorrect, true);
++  assert.equal(reason(solved, 'equivalent-answer-rejected'), null);
+   // 1/3 for 0.3333333 is 3.3e-8 apart: wrong at the literal grader's 1e-9, so it is not "the key's value".
+   const near = inspect({
+     question: { questionId: 'q-literal', type: 'literal', prompt: 'Write it.', acceptedAnswers: ['0.3333333'] },
