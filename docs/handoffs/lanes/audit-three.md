@@ -2,7 +2,7 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
-## A question takes no early press (23 December 2026, 11:35 UTC)
+## A question takes no early press (23 December 2026, 11:23 UTC)
 
 **Covers:** `slice-patches/QUESTION-TAKES-NO-EARLY-PRESS.patch` on `claude/lane-review-accessibility` at `da6325815`, sha256 `0361ca9c7f71`, on main `c9734b4b6bbe`. My tree from scratch is the lane's, `b7d323d97cc1`. With landing files 01 and 02 under it, tree `658757302953`.
 
