@@ -1,12 +1,12 @@
 diff --git a/docs/plans/switch-ledger/notes/live-room-counts-answers.md b/docs/plans/switch-ledger/notes/live-room-counts-answers.md
 new file mode 100644
-index 000000000..33994ad56
+index 000000000..5ea42982a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/live-room-counts-answers.md
 @@ -0,0 +1,33 @@
 +# The live room counts what was answered (a new teacher's second hour, P51)
 +
-+**All hunks box a. HELD: visible numbers and a few words change.** No switch. It goes on top of `live-room-not-in-a-lesson`. **No grade is read or changed.**
++**All hunks box a. HELD: visible numbers and a few words change.** No switch. **The four live room patches land at once**, in this order: `live-room-off-the-students-download`, `live-room-not-in-a-lesson`, `live-room-label`, this one. The switch ledger is 0 for the four together against main; for this one alone over the other three it is 1, because its records are written for the four. **No grade is read or changed.**
 +
 +**What "class average" was computed from.** Not grades. For each student in a lesson now, the share of **finished** questions that are right: right, or out of tries. A question answered wrong with tries left was in nobody's count. Only students with three finished questions were averaged. So a student with three wrong answers read "0 of 4 answered", was not flagged, and the line said "class average 100%".
 +

@@ -618,7 +618,7 @@ Three CI jobs, 23 commands, each with CI's own command, sealed from the network,
 
 ### On main `c9734b4b6bbe`
 
-All nine patches applied unchanged (tree `2dcf1c27469b`; `tests/tools` and all 21 plain checks of `full-platform-suite.yml` exit 0 there). The audit then asked for one change in `live-room-counts-answers`, now `1b46c1f8bf5a`, so every check runs again on the new tree, **`c2aa1907607c`**. **Running:** `tests/tools` and the plain checks, the four unit shards, and the 77 browser jobs CI would run for these files, through the shared runner.
+All nine patches applied unchanged (tree `2dcf1c27469b`; `tests/tools` and all 21 plain checks of `full-platform-suite.yml` exit 0 there). The audit then asked for one change in `live-room-counts-answers`, then `1b46c1f8bf5a`, so every check runs again on the new tree, **`c2aa1907607c`**. One sentence was added to that patch's note afterwards (`2c532d826727`); no code and no test. `tests/tools` and all 21 plain checks: 0. **Running:** the four unit shards, and the 77 browser jobs CI would run for these files, through the shared runner.
 
 ## Patches asked for by the lead
 
