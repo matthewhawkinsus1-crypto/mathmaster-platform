@@ -44,7 +44,7 @@ Found by playing the games as a teacher from another district would, with 3 stud
 
 - **10, whole letters, and 11, the tied medal:** the top twenty lane's `projector-whole-letters` and `tied-medal` mend the same faults, and the owner has said yes to those. 10 changes the same three places and 11 the same medal; neither fixes anything more. The two files stay here for the record. **Do not land them.**
 - **The polish fixes lane's `PROJECTOR-EQUATION` is replaced by patch 2.** Patch 2 now has its fit to the width, its browser check and its CI step, with thanks: without them patch 2 cut off long equations.
-- **6 and that lane's `COUNTDOWN-IN-ITS-BOX`:** both work. Audit eleven recommends 6's change with that lane's browser check and CI step added, and 6 is now cut that way, with thanks. The integrator has the last word; the other one is then dropped.
+- **6 and that lane's `COUNTDOWN-IN-ITS-BOX`:** both work. The integrator ruled on audit eleven's recommendation: 6's change stands, with that lane's browser check and CI step added, with thanks. 6 is cut that way. `COUNTDOWN-IN-ITS-BOX` is withdrawn.
 
 ## Checks
 
