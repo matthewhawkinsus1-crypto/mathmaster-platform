@@ -220,6 +220,13 @@ test('the teacher sees every page, not the first third of an answer', () => {
   assert.match(source, /Page \{index \+ 1\} of \{all\.length\}/);
 });
 
+test('work that could not be opened is never called work that was not saved', () => {
+  const opener = teacherControlsSource('createTeacherScratchpadControls');
+  assert.match(opener.slice(opener.indexOf('catch (error)')), /error: error\.message/, 'a failed read is told apart from an empty one');
+  const source = codeOf(teacherControlsSeam('createTeacherDialogViews').path);
+  assert.match(source, /\{teacherScratchpadDialog\.error\s*\? 'This work could not be opened, [^']*'\s*: 'No saved scratchpad is available for this question\.'\}/);
+});
+
 test('a page that will not delete never fails the save', () => {
   // A stale extra page is a nuisance; a save that reports failure after the
   // work is already written tells a student to redo work that is safe.
