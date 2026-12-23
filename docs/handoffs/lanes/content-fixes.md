@@ -28,8 +28,8 @@ Every patch is on this branch. [`slice-patches/README.md`](../../../slice-patche
 | CONTENT-FIXES-10 and 11, six patches | a hint of its own for 723 SAT, ACT and TSIA2 families | gated; with audit eight |
 | CONTENT-FIXES-12-NUMBERS | the last "1x" and "+ 0" in 31 course questions, five Grade 8 explanations that named the wrong option, and audit ten's two wording points | gated; with audit eight |
 | CONTENT-FIXES-13-EMPTY-BOXES | sample answers out of 40 empty boxes in Algebra 1 M3 T2 Lessons 4 and 5 (polish row 13) | gated; with audit eight |
-| CONTENT-FIXES-14-TOOL-TESTS | the test audit ten asked for on 7, and one on 6 | passed by audit ten; its full run is going |
-| CONTENT-FIXES-15-MARKED-POINT | the marked point is refused as a student's own point | passed by audit ten; its full run is going |
+| CONTENT-FIXES-14-TOOL-TESTS | the test audit ten asked for on 7, and one on 6 | gated; passed by audit ten |
+| CONTENT-FIXES-15-MARKED-POINT | the marked point is refused as a student's own point | gated; passed by audit ten |
 | PR-1 to PR-4 | marking, 2-COURSE, 3 with 4, and 5, cut again for pull requests on `main` with #931 | gated: one full run on the last, which holds all four |
 | PR-5-TEST-PREP | 2-EXAM and 3-TO-5-EXAM as one file, on PR-4 | gated: its own full run is clean |
 | PR-6-TOOLS | 6, 7, 8, 14 and 15 as one file, on PR-5 | passed by audit ten as separate patches; its own full run is to come |

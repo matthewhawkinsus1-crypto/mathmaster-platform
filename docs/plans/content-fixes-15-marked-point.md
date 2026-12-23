@@ -59,4 +59,9 @@ The deploy marks nothing again. New work is marked by the new rule, a second try
 
 ## Gates
 
-Not yet gated: its full run is queued. The switch ledger and lint exit 0, and 363 tests of this tool pass.
+The run covers 14-TOOL-TESTS too: it ran on the tree with both.
+
+- `npm run -s test:platform`: 22,493 tests, 22,491 pass, 0 fail, 2 skipped. The two skipped run only against an emulator, and are skipped on `main` too.
+- `npm run lint` and `npm run build` exit 0.
+- First load is within the baseline: sign-in 133.7 KB, student home 691.0 KB, teacher home 802.1 KB.
+- `node scripts/switch-ledger.mjs --base 145d09011 --head HEAD` exits 0.

@@ -15,4 +15,4 @@
 
 ## Gates
 
-The 3 checks pass, lint exits 0 and the switch ledger exits 0. Its full run comes with the next one on this stack.
+The 3 checks pass, lint exits 0 and the switch ledger exits 0. Its full run is the one named in the note for 15-MARKED-POINT: 0 failures.
