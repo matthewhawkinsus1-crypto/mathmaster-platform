@@ -17,6 +17,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | SERVER-DECIDES-EVERY-MARK, second cut `c46d2edcebda…`, on CLIENT-VERDICT | **TAKE, FINAL.** The lane's full run on this tree is clean: 22,166 tests, 0 fail. Nothing owed |
 | STEP-CREDIT-FOR-PROGRESS, second cut `87446024a70f…`, on SERVER-DECIDES-EVERY-MARK | **TAKE**, once the owner says yes to the rule: the lane's full runs are clean, the newest on main `c9734b4b6bbe`, 22,272 tests, 0 fail. It changes step credit from the deploy on. Replaces `e6dede758ba4…` |
 | REOPENED-WARM-UP, second cut `f7b5cfe59056…`, on main `c9734b4b6bbe` | **TAKE**, final. Audit four takes it too, and its full run on this cut is clean: 22,224 tests, 0 fail, 2 skipped. Needs a Functions deploy. Replaces `2af53d5195f3…` |
+| ANSWERS-AFTER-SOLUTIONS, second cut `ddb1e6634c90…`, on REOPENED-WARM-UP | **TAKE WITH CHANGES**, one, sent to the lane by message |
+| LATE-ARRIVALS, second cut `33d623850666…`, on ANSWERS-AFTER-SOLUTIONS | **TAKE WITH CHANGES**, one, sent to the lane by message |
 | BLANK-SUBMIT-NEW-COURSES `adaa36ace8ab…`, on PRECALCULUS-E2, TOOL-FEEDBACK and BLANK-SUBMIT | **TAKE**, final: the lane's full run is clean, 22,280 tests, 0 fail. Off with the new courses |
 | GREYED-SUBMIT-IS-REACHABLE `6547ac985199…`, on BLANK-SUBMIT | **TAKE**; the lane's full run is clean |
 | TEST-REGRADE-BLANK-FIXTURE `9a6d1d3f32b6…` | **TAKE**, and land it with BLANK-SUBMIT: without it five emulator tests fail |
@@ -1246,6 +1248,7 @@ All 14 trees are the ones the lane names, the last one `208d7f2d8461`. For each 
 - **STEP-CREDIT-FOR-PROGRESS:** the same file, tree `e192ce39cde8`. Every product file and test it leaves behind is byte for byte the one I audited. Ledger 0, lint 0. It still waits for the owner's yes.
 - **REOPENED-WARM-UP:** tree `b1cecbe7e645`, ledger 0, lint 0. 4,565 nearby tests, 0 fail. On the emulator, 112 of 112 signed in and 128 of 128 in the other files that send answers. 11 of 11 faults of mine red. It needs a Functions deploy.
 - **REOPENED-WARM-UP, second cut** (tree `c7e30f6340f0`): the change asked for, and nothing else. Ledger 0, lint 0, 4,566 nearby tests, 0 fail, 113 of 113 signed in on the emulator, 13 of 13 faults of mine red.
+- **ANSWERS-AFTER-SOLUTIONS and LATE-ARRIVALS, second cuts** (trees `ed97497d55f2`, `b3329e6730be`): each does what it was cut for, in my own cases with signed-in students and a teacher on the emulator. No mark was gained by a false time, a claimed mark or a repeated decision. Ledger 0 and lint 0 on each. On both together: 2,328 nearby tests, 0 fail; 129 of 129 signed in on the emulator; build 0; a student's Home 686.4 KB, a teacher's 798.0 KB; 18 of 18 faults of mine red. One change is owed on each, sent by message. Both need a Functions deploy before the site. I did not look at the teacher's new panel in a browser.
 - **Not run by me:** the full suite, which the lane is running with all of them together.
 
 ## The tool-sample set on the new main (`c9734b4b6bbe`)
