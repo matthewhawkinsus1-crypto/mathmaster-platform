@@ -4,7 +4,7 @@
 **Read from:** `main` at `3c11bfcef`. Statements about "today" were checked in that code. Nothing was checked on the live system, so "today" means what the code does, not what is deployed or switched on.
 **The legal parts are research, not legal advice.** Section 5 lists what an attorney must check.
 **Changed later on 2026-12-22,** after the research on the Texas parent-login law (`docs/commercial/legal-research/17-parent-login-26-006.md` on `claude/lane-legal-research` at `94760c7a058a`). Sections 6 and 7 are rewritten. The short answer and a few lines in sections 2, 3 and 5 are corrected to match.
-**Added after your yes to Q236** (about 23:24 UTC): section 8, the design of the parent login. Its statements about today were read on `main` at `870b3d781`. Building it waits for your approval (**PA17**). Corrected the same night after an independent audit (`docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two` at `e651d2daf`).
+**Added after your yes to Q236** (about 23:24 UTC): section 8, the design of the parent login. Its statements about today were read on `main` at `870b3d781`. Building it waits for your approval (**PA17**). Corrected the same night after an independent audit (`docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two` at `e651d2daf`), and again on 2026-12-23 after the legal research lane read section 8. That second reading **changed my recommendation on PA14 and PA15**, and softened PA10.
 
 ## The short answer
 
@@ -255,16 +255,16 @@ Still open. PA13 to PA17 are new and belong to the login design in section 8.
 | **PA6** | Should the report leave out an overall average and point to the gradebook? | **Yes.** Two averages would cause arguments. |
 | **PA8** | Must district separation be enforced before any parent signs in? *(changed: designing no longer waits, only signing in does)* | **Yes.** |
 | **PA9** | May the **printed report** be built now, as a patch behind a switch that is off? | **Yes.** Turning it on is a separate yes. |
-| **PA10** | Should the first login show lessons and practice only, with grades added later? *(new)* | **Yes.** It fits the law and holds the least private data. |
+| **PA10** | Should the first login show lessons and practice only, with grades added later? *(new)* | **Yes.** It is the best fit with the law we found (probably enough, medium confidence; nobody was found to have decided it), and it holds the least private data. |
 | **PA11** | Should each parent have their own login, and never the student's ID and PIN or a shared class code? *(new)* | **Yes.** |
 | **PA12** | If a district asks before logins exist, may we say: "MathMaster has no parent login today. Your attorney should decide what your district needs"? *(new)* | **Yes.** Since your yes to Q236 we may add "we are designing one," but no date. |
 | **PA13** | Should a parent sign in with the email address the district has on file, using a one-time link or Google, with no password to remember? *(new)* | **Yes.** For a parent with no email, the school office shows a one-time code to that person. No file of codes ever exists. |
-| **PA14** | Should exit tickets and quizzes stay hidden until they close for **everyone who has them**, and secure tests be reviewed only at school? *(new)* | **Yes.** |
-| **PA15** | For My Math Path, should a parent see each skill with one example, not the child's own questions? *(new)* | **Yes.** The child's own questions show how the child is doing. |
+| **PA14** | Should exit tickets and quizzes stay hidden until they close for **everyone who has them**, but open **no later than the end of the marking period**? And should secure tests be reviewed only at school? *(changed)* | **Yes to both.** I added the latest date. **Why:** the law's exception is for tests not yet given to *that child*. Waiting for every classmate is our own choice, to protect the questions, and it could mean never. Until then, the school can show it. |
+| **PA15** | For My Math Path, should a parent **start** with each skill and one example? *(changed)* | **Yes, but only as a help, and never described as meeting the law.** Before, I said a plain yes. **Why it changed:** the login must open what the child is *given*, and an example is not that. The child's own questions are, but they also show how the child is doing. So: start with examples, say so on the page, let the school show the child's own questions on request, and ask an attorney. If the answer is "not enough", the next step shows the questions the child was given, without answers or results. |
 | **PA16** | Should the parent screens' own words be in English and Spanish from the first day, with a person checking the Spanish? *(new)* | **Yes.** The lessons stay in the language the class uses. |
 | **PA17** | Do you approve the login design in section 8, so it can be **built** in slices behind a switch that is off? *(new)* | **Yes, with one condition.** Words and tables alone may not reach 95%, so the graphs must be completed too. The count is done (section 8): today's printed worksheet shows about 44% of questions whole, so the parent page must **not** simply reuse it. L4 adds the missing parts, completes the graphs, and repeats the count **with the graphs checked too**. It stops for you if fewer than 95% can be shown whole. Turning it on is a separate yes. |
 
-**For an attorney, still worth asking:** is MathMaster a "learning management system or any online learning portal" under §26.006(e), and is a view-only login that opens lessons and practice enough? The research notes that a district can also put this to its own attorney or to the state agency.
+**For an attorney, still worth asking:** is MathMaster a "learning management system or any online learning portal" under §26.006(e), and is a view-only login that opens lessons and practice enough? If so, must it also open the My Math Path questions the child was given? The research notes that a district can also put this to its own attorney or to the state agency.
 
 One decision is yours alone: whether parent logins are included for every district or a paid option. **I would include them,** because Texas districts may need them to follow the law. The printed report should be included too.
 
@@ -284,9 +284,9 @@ A web page of its own, made for a phone first. Example, with made-up names:
 > *You are looking at what the class was given. Some students get different numbers or fewer questions. For grades or your child's work, contact the school.*
 
 - Opening a lesson shows each question the way a printed worksheet does: the words, the picture or table, and any choices. There is no box to type in and no Submit.
-- **Everyone sees one fixed version** of each question, never the child's own version, which could show changed or shortened work.
+- **Everyone sees one fixed version** of each question, never the child's own version, which could show changed or shortened work. The parent then sees *like* material, not always the *same* material. We think that can be defended (medium confidence). **That is our reasoning, not something a court or agency has said.**
 - **Everyone sees that same line** about different numbers or fewer questions. It says nothing about any one child.
-- **My Math Path lists every skill in the course,** not the ones this child is working on. That would show how the child is doing.
+- **My Math Path lists every skill in the course,** not the ones this child is working on. That would show how the child is doing. The page says: *"These are examples, not your child's own questions. Ask the school to see those."* **This part does not meet the parent-login law** (PA15).
 - The child is named by **course, teacher and period**. The class's own name is never sent, because a teacher types it and it can hint at supports. A parent with two children sees two classes.
 
 ### What it shows and hides
@@ -294,10 +294,12 @@ A web page of its own, made for a phone first. Example, with made-up names:
 | | Shown? |
 | --- | --- |
 | Lesson notes, Warm-Up, Classwork and Practice, once open to the class | **Yes** |
-| Exit tickets (DOL) and quizzes | After they close for **everyone who has them**, counting extra time, absences and other periods |
+| Lessons the child was given earlier, even if the teacher has since archived them | **Yes**, until the year's access ends. Archiving is tidying up; the child was still given the lesson. |
+| Exit tickets (DOL) and quizzes | After they close for **everyone who has them**, counting extra time, absences and other periods, **and no later than the end of the marking period**. The wait is a security choice of ours, not the law's (PA14). |
 | Secure tests and retests | **Never.** The page says "Ask the school to review this test with you." |
-| Drafts, paused or archived work, and lessons not open yet | No |
-| Answer keys, worked solutions and hints | **Never** |
+| Drafts, paused work, lessons not open yet, and lessons taken back as a mistake | No |
+| Answer keys | **Never** |
+| Worked solutions and hints | **Not in this version.** They are stored beside the answer keys, so they need careful separating. We found no support for hiding ones the child was already shown, so the school can show those on request, and a later version should add them. |
 | The child's name, work, scores, supports, extra time or goals | **Never** in this version |
 | Other students, class lists, class games | **Never** |
 
@@ -329,13 +331,13 @@ A web page of its own, made for a phone first. Example, with made-up names:
 
 | Change | What happens |
 | --- | --- |
-| The child moves to another class | The parent sees the new class. The tie is to the child, and the class is looked up each time. |
+| The child moves to another class | The parent sees the new class, and still sees the lessons the child was given in the old one. The tie is to the child, and the class is looked up each time. |
 | The child leaves, or their account is turned off | Access ends. If no other child is tied to the parent, their provider account is removed too (see below). |
 | A court order, or a guardian changes | The district sets **no**. The next page refuses. We store no reason. |
 | The student turns 18 | The district decides and sends **no** or an end date. We hold no birth date. |
 | Two student accounts are combined | The ties move to the account that is kept. |
 | A student is deleted | Their ties go too. A parent account with no child left is deleted, and so is its provider account (see below). |
-| The school year ends | Stays open until 30 days after, unless the district ends it sooner. |
+| The school year | Access opens when the child is placed in a class, and stays open until 30 days after the year ends, unless the district ends it sooner. **The law's window for reviewing materials also starts 30 days *before* the year.** We cannot show a child's lessons before the child has a class, so we tell districts plainly, and they cover that time another way. |
 | The district's contract ends | Parent records leave with the district's export and are deleted with its data. The provider accounts are removed in the same step (see below). |
 
 **Removing the provider account**
@@ -349,7 +351,7 @@ A web page of its own, made for a phone first. Example, with made-up names:
 
 1. **We name who is let in, not who is kept out.** A parent may use only the functions on a short list. Teachers, students and administrators keep what they have. An account with no role yet gets no more than it needs to finish signing in.
    - **Size:** the audit counted 252 server functions that a browser can call, and 4 more administrator functions in `functions-path-admin/`. Scheduled jobs are extra.
-   - **Where the check goes:** the one wrapper in `functions/lib/districtRequest.js`. **That wrapper is written never to refuse anyone,** with one exception behind a switch, so refusing there changes its rule. **It needs the integrator's yes by name.**
+   - **Where the check goes:** the one wrapper in `functions/lib/districtRequest.js`. **That wrapper is written never to refuse anyone,** with one exception behind a switch, so refusing there changes its rule. **This is not agreed yet.** It waits for your yes to this design (PA17).
    - **Outside the wrapper:** three web addresses (`oauthCallback`, `resolveLaunchToken`, `resolveClassroomSectionLaunchToken`) and the 4 administrator functions. Each is tested on its own. A test already lists what sits outside (`tests/platform/districtRequestCoverage.test.mjs`), and L1 builds on it.
 2. **A parent's browser reads nothing from the database.** The rules are narrowed first, in **both** rules files.
 3. **The server sends only what is on a list of allowed fields.** The allowed fields are named for **each type of question**. It does not take a lesson and strip the answers out, because a field someone adds later could slip through. Anything it does not recognize is not sent; the parent reads "This question can't be shown here yet. The school can show it to you."
@@ -380,7 +382,7 @@ Nothing below has been touched. New names are suggestions.
 | Kind | What |
 | --- | --- |
 | **Rules** (`firestore.rules` **and** `firestore.rules.district-draft`) | Narrow the reads to known roles; list with the lanes lead. Every change goes in both files, because the January step releases the draft and would undo a change made only in the first. Deny-all blocks for the three new collections. Cases in `tests/rules/`. |
-| **Shared server code** | `functions/lib/districtRequest.js` (the check in the wrapper; **the integrator's yes by name**); the three web addresses and `functions-path-admin/`, which sit outside it; `functions/shared/districtServerFeatures.mjs` and `districtFeatureGate.mjs` (the switch, `parentLogin`; that file's own rule moves a switch to the shared list once it has a screen, so the integrator decides where it lives) |
+| **Shared server code** | `functions/lib/districtRequest.js` (the check in the wrapper; **not agreed yet: it waits for the owner's yes to PA17**); the three web addresses and `functions-path-admin/`, which sit outside it; `functions/shared/districtServerFeatures.mjs` and `districtFeatureGate.mjs` (the switch, `parentLogin`; that file's own rule moves a switch to the shared list once it has a screen, so the integrator decides where it lives) |
 | **New callables** | Eight, listed with what each may return in the next table |
 | **Changed callables** | `resolveSignedInRole` and every account function: refuse a parent account. `permanentlyDeleteStudent`, `combineStudentAccounts` and `resetPreproductionTestData`: handle the new records. |
 | **Existing tools** | District export and purge, the accounts purge, the tenancy inventory, the data-map notes |
@@ -506,10 +508,12 @@ Each is a patch behind the switch, off, with its own review. **Two estimates, bo
 - **Every kind of account,** a parent and one with no role yet included, calls **every** function by a generated list, those outside the wrapper too. Each gets only what it is named for.
 - A parent account reads **every** collection, against both rules files. All refuse.
 - A made-up child is given a name, scores, supports, a goal, extra time and a classmate. **None appears** in anything sent to the parent.
-- Every lesson file in the repository is sent through the view. No answer key, hint or solution comes out, in the picture descriptions either, and the share of questions that cannot be shown is **counted and reported to you**.
+- Every lesson file in the repository is sent through the view. No answer key, hint or solution comes out in this version, in the picture descriptions either, and the share of questions that cannot be shown is **counted and reported to you**.
 - District A's parent cannot reach District B, even with the same email in both.
 - An address on the list and one that is not get the same answer in the same time, even when the email fails.
 - One person who is both a teacher and a parent signs in both ways. Neither account changes the other.
+- A lesson the teacher archived still opens for a parent whose child was given it. One taken back as a mistake does not.
+- An exit ticket that one classmate never closed still opens at the end of the marking period.
 - After the district says **no**, the next page refuses, in a session that is already open.
 - With the switch off, the built site matches `main`.
 
@@ -517,8 +521,9 @@ Each is a patch behind the switch, off, with its own review. **Two estimates, bo
 
 1. **The one-time email.** Today only password resets are emailed, by the sign-in provider (`src/auth/authService.js:187`). Whether that provider's own link email fits (limits, sender name, arriving in school inboxes, an address that is already a teacher's) needs a trial with made-up accounts. If it does not fit, an email company would be a **new outside service** and a decision for you.
 2. **Whether L4 really reaches 95%.** It is close: words and tables alone may fall short, so the graphs must be completed too. Nobody has built or tried it. The repeated count must check the graphs, or it could pass with the end dots still missing.
-3. **What the district's list really looks like,** and how many parents have no email.
-4. **The attorney's question** in section 7.
+3. **How to tell "archived" from "taken back as a mistake".** Nothing was checked for this. It may need a separate button for teachers.
+4. **What the district's list really looks like,** and how many parents have no email.
+5. **The attorney's question** in section 7.
 
 ## What was not checked
 

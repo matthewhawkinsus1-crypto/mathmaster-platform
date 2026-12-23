@@ -2,6 +2,24 @@
 
 Branch `claude/lane-parent-access-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 2026-12-23 UTC, about 01:15: seven points from the legal research lane
+
+Relayed by the lanes lead, from that lane's reading of section 8. All seven are in. Not yet read by the audit.
+
+| # | Point | What the page says now |
+| --- | --- | --- |
+| 1 | PA10, "It fits the law" is too strong | "the best fit with the law we found", medium confidence |
+| 2 | A My Math Path example is not what the child was given | **PA15's recommendation changed:** start with examples, only as a help, never described as meeting the law; ask an attorney |
+| 3 | Hints and worked solutions "never" is not supported for ones the child was shown | "Not in this version"; the school can show them |
+| 4 | Hiding archived lessons is not supported where the child was given them | They stay visible until the year's access ends |
+| 5 | Exit tickets and quizzes: the wait is a security choice, not the law's | **PA14's recommendation changed:** no later than the end of the marking period |
+| 6 | One fixed version for everyone | "can be defended (medium confidence)", our reasoning, not a finding |
+| 7 | The law's window also starts 30 days before the year | Said, with what we cannot do |
+
+- **Also corrected:** letting the shared wrapper refuse a caller is **not agreed**. It waits for the owner's yes to the design.
+- **Added by me:** after a class move, the parent still sees lessons given in the old class; how to tell "archived" from "taken back" is an open point.
+- **Not run:** nothing. Documents only.
+
 ## 2026-12-23 UTC: CONFIRMED, idle
 
 - **Verdict received** on `05930ac4ff98`: **CONFIRMED** (`docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two` at `f2b445f06`). One wording point, done: PA17 says "may not reach 95%".
@@ -54,7 +72,7 @@ Branch `claude/lane-parent-access-design`, from `main` at `3c11bfcef`. Reports t
 - **Verdict received:** "a sound design, with corrections" (**Corrections, not CONFIRMED**), on `ebf63a25ce1e`. In full: `docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two` at `e651d2daf`, "THE PARENT LOGIN DESIGN, section 8".
 - **Corrected, every point:** the function counts; the wrapper's file, its own rule and what sits outside it; both rules files; who is let in rather than kept out; a parent identity the server makes, with no email in it; the missing functions; what each function may return; exit tickets; one fixed version; the question count; both estimates (30 to 42 mine, 41 to 62 the audit's).
 - **Changed for the owner:** PA17 now recommends waiting for the count (L0) first.
-- **Needed by name from the integrator before any build:** a yes to letting the wrapper in `functions/lib/districtRequest.js` refuse a caller. Its rule today is that it does not.
+- **Not agreed yet** (corrected 2026-12-23): letting the wrapper in `functions/lib/districtRequest.js` refuse a caller. Its rule today is that it does not. It waits for the owner's yes to the design (PA17).
 - **Not run:** nothing. The audit's counts were not repeated.
 
 ## 2026-12-22, night: the parent login is designed (section 8)
