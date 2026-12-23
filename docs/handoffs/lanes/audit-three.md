@@ -2,6 +2,39 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## EV-1, teachers' screens count lessons, fourth cut on the new main (23 December 2026, 11:15 UTC)
+
+**Covers:** branch `claude/lane-coordinator-reports-design` at `c8447978e`, applied from scratch on main `c9734b4b6bbe`, in this order. Every tree is the lane's.
+
+| Patch | sha256 | Tree | Verdict |
+| --- | --- | --- | --- |
+| `EV-1` | `8bbb304d9b64` | `43674e8099e7` | **CONFIRMED, held off** |
+| `EV-1-VITE` | `f2ef78c5a7f4` | `5b9d53f87e9b` | **CONFIRMED** |
+| `EV-1C` | `1d096b288aa3` | `656cc6ba3554` | unchanged, carries over |
+| `CR-1` | `3456ece18e76` | `1f57432b3ff8` | unchanged, carries over |
+| `CR-1-VITE` | `b7112933531d` | `eaaedb573184` | unchanged, carries over |
+
+**What changed since the third cut:** one new browser check with a server of its own, and words in one ledger note. No line of `src/` differs. `EV-1-VITE`'s own lines are the same.
+
+**The new check does its job.** Exit 0 on this cut: Students, a student, Learning Profile, at 390, at 360, at 360 with 200% text, and at 1366 by 768 at both text sizes. My breaks:
+
+| Break | New browser check |
+| --- | --- |
+| The cards no longer shrink | red, 3 |
+| The table loses its scrolling box | red, 6 |
+| The sentence saying what a level needs is taken out | red, 5 |
+| The scrolling box taken out of the Tab order | **stays green** |
+
+The last one is caught elsewhere: `lessonWorkScreens.test.mjs` goes red. So it holds nothing up. The browser check puts the focus on the box itself, so it does not show that Tab reaches it; pressing Tab to it would.
+
+**What else I ran on this main:** 211 related tests, 0 fail, 0 skipped; the switch ledger on each of the five, exit 0; the build with the switches off after `EV-1-VITE`, and after all five, the same as main's byte for byte, 784 files.
+
+**Not run:** the first load with the switch on, on this main (the lane reports +15 bytes on Student Home). **The lane's:** the full suite, `tests/tools`, plain checks, rules and emulators, CI's browser jobs, all now running there. **The integrator's:** no CI job runs the new check until a line is added to a workflow.
+
+**Edited checks:** none that was on main.
+
+The questions for the owner are the ones already on this page. Nothing changes for anyone until the switch is turned on.
+
 ## The joined morning patches: one red, from two patches together, and a fault already on main (23 December 2026, 10:59 UTC)
 
 **Covers:** the landing files in order on main `2e9ff54b9`, then the two Action Center patches (`e4a1e109293b`, `7ce4c36f7a96`), tree `77113452cb65`; and landing file `02-GROUP-2-grades` (`c3549cfc34b2`) by itself on the new main `c9734b4b6bbe`.
