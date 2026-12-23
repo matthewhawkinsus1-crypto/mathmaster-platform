@@ -2,7 +2,7 @@
 
 Lane of the lanes lead. Branch `claude/lane-polish-student-screens`. Rules: `docs/handoffs/lanes/lane-rules.md` on `claude/lanes-lead`. Every patch here changes what a student sees, so every one is HELD for the owner's yes.
 
-## Batch 4, 23 December: six patches from a second walk of the student's day, each HELD for the owner's yes
+## Batch 4, 23 December: five patches from a second walk of the student's day, each HELD for the owner's yes
 
 Base main `2e9ff54b9927`. `slice-patches/student-screens/batch-4/`. Each stands alone on that main.
 
@@ -13,9 +13,8 @@ Base main `2e9ff54b9927`. `slice-patches/student-screens/batch-4/`. Each stands 
 | HINT-LINES-AT-THE-LEFT | `af0b8277cd9b0d7954814ea4c60d83007d6ed2e9ccd95434fc213e849ede84dc` | `d95dbddce014` | +3 |
 | REWARDS-WAITING-BUTTON | `ac2ffb1cb4962296aa8fcccbf83926985035a0d5c36b755e192e06186dd3ecba` | `a24ddd3cc148` | +4 |
 | LABEL-BY-ITS-BOX | `4b7d4b60fa9f1fcd38a526f5f024113b7e9e88bb97ae64d261af153d77213f26` | `468834ddebc0` | 0 |
-| SOLID-TASK-BAND | `75227f79771c9f65729db2729c09724fda5fb04fab74a1f6e895b04eba4e3369` | `214214da8c25` | -1 |
 
-None adds to sign-in. The +3 and the +4 could not be brought to 0 (nine other forms tried): the owner's yes to each is the yes to its bytes.
+None adds to sign-in. The +3 and the +4 could not be brought to 0 (seven other forms tried): the owner's yes to each is the yes to its bytes.
 
 | Patch | What a student sees change | Browser check, red on main and green on the cut | Pictures |
 | --- | --- | --- | --- |
@@ -24,15 +23,25 @@ None adds to sign-in. The +3 and the +4 could not be brought to 0 (nine other fo
 | HINT-LINES-AT-THE-LEFT | Home, under "Past due", and Assignments, under the tabs: one line was centred on a page where all else starts at the left | `findWorkJourneys.mjs`, `ONLY=glance` | laptop: [before](polish-student-screens/batch-4/assignments-laptop-before.jpg), [after](polish-student-screens/batch-4/assignments-laptop-after.jpg) phone: [before](polish-student-screens/batch-4/assignments-phone-before.jpg), [after](polish-student-screens/batch-4/assignments-phone-after.jpg) |
 | REWARDS-WAITING-BUTTON | My Rewards: "Trade 100 points for a pass" can be read while it waits. Contrast 3.09 before; 5.44 light, 7.77 dark after. **A teacher's rewards screens use the same buttons** | `findWorkJourneys.mjs`, `ONLY=waitingReward` | laptop: [before](polish-student-screens/batch-4/rewards-laptop-before.jpg), [after](polish-student-screens/batch-4/rewards-laptop-after.jpg) phone: [before](polish-student-screens/batch-4/rewards-phone-before.jpg), [after](polish-student-screens/batch-4/rewards-phone-after.jpg) |
 | LABEL-BY-ITS-BOX | A "solve for y" question on a laptop: "y =" is 15px from its box; it was 249px away | `literalAnswerRow.mjs` (new) | laptop: [before](polish-student-screens/batch-4/label-laptop-before.jpg), [after](polish-student-screens/batch-4/label-laptop-after.jpg) |
-| SOLID-TASK-BAND | A lesson on a laptop, scrolled: words no longer show faintly through the band beside the fixed task | `assignmentChromeJourneys.mjs`, `ONLY=room` | laptop: [before](polish-student-screens/batch-4/band-laptop-before.jpg), [after](polish-student-screens/batch-4/band-laptop-after.jpg) |
 
 **One clash in product code.** LABEL-BY-ITS-BOX and batch 1's ROW-24 change the same line of `src/LiteralGrader.jsx`. If ROW-24 lands first, use `LABEL-BY-ITS-BOX-AFTER-ROW-24.patch`, sha256 `a3ddbd3c2ab67972a55de33e1ae9dd7b2069cc0067a3d74cac63bf03cec6d6ec`, the same change on top of it.
 
-**All twenty-seven together** make tree `e9a09fa23397` on this main (with the after-ROW-24 form). One more clash in ledger records: `StudentAssignmentsCenter`. Ledger 0. No server function.
+**With the question screen lane's `COMBINED-NINETEEN`** (`39db6ce5…8d85`), which changes that file too: all twenty-six of mine and its nineteen, in both orders. The product code comes out the same either way, clashes are in ledger records only (join both sides, then `--write-pending --prune`), 961 of 961 tests that name the two files pass, and "y =" is 15px from its box.
 
-**Not run yet:** the full platform suite on the twenty-seven; it is under way. **Batch 4 is not READY until its result is here.** Not run: mutations beyond red on main, the rules suite, build:firebase, the other browser workflows.
+**All twenty-six together** (batches 1 to 4 and the interval) make tree `8e56c3db8e55` on this main (with the after-ROW-24 form). One more clash in ledger records: `StudentAssignmentsCenter`. Ledger 0. No server function.
 
-**Seen on this walk and not claimed:** the example words in the CCMR search box are cut off; some buttons on My Math Path are in a different typeface from the rest. **Not walked:** the Live Challenge join screen and a finished lesson's result page.
+**Not run yet:** the full platform suite on the twenty-six; it is under way. **Batch 4 is not READY until its result is here.** Not run: mutations beyond red on main, the rules suite, build:firebase, the other browser workflows.
+
+**Given to the question screen lane, whose file it is** (lanes lead's ruling): on a laptop, words that scroll under the fixed task card show faintly through the band beside it. [Before](polish-student-screens/batch-4/band-laptop-before.jpg), [with a solid band](polish-student-screens/batch-4/band-laptop-after.jpg).
+
+**Seen on this walk, not cut:**
+
+| Where | What a visitor sees | Embarrassing | Who sees it | File |
+| --- | --- | --- | --- | --- |
+| My Math Path, CCMR, the search box | its example words are cut off: "…TSIA2 Algebraic Reasoning, or ASVAB M" on a laptop, "Try ACT F 502, recursive sequence, S" on a phone | yes | students | `src/components/student/CCMRHub.jsx` |
+| My Math Path, the tabs, "Go to this week's Path", "View and continue this week's Path" | the buttons are in Arial, the words round them in Inter | a little | students | `MyMathPathApp.jsx` and the screens it draws; mine next |
+
+**Not walked:** the Live Challenge join screen and a finished lesson's result page.
 
 ## Batch 3, 23 December: five patches, each HELD for the owner's yes
 
