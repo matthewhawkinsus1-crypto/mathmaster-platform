@@ -6,7 +6,7 @@ Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest firs
 
 - **Each fix removed once, its tests run: every one goes red.** 5: 23, 5B: 11, 7: 21, 8: 21, 9: 16, 10: 25 (with the two older tests it had broken), 11: 10, 12: 5, 13: 3, 4B: 14, 4C: 1; the guard PT: 6. One of patch 8's looked for a mark that is now the build plugin's; it was planted there instead, on the stack to 12 with PT, and goes red.
 - **PT, the guard on the plugin's list, stands before 5.** The whole set was put together again from the pushed files, with no conflict; trees as in `slice-patches/README.md`.
-- **Full suites:** the stack to 4E is running, the stack to 12 is next. 4D, 13, 4B and 4C have had their own tests only.
+- **Full suites:** the stack to 4E, 22,187 tests, 0 fail, 2 skipped (emulator): **4E is delivered, for the owner's yes.** The stack to 12 is running. 4D, 13, 4B and 4C have had their own tests only.
 
 ## 2026-12-23 (UTC): the audit's second round, and patches 6 and 4T through the full suite
 
