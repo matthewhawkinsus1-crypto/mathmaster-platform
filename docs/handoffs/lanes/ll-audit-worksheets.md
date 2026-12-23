@@ -4,7 +4,16 @@ Branch `claude/lane-ll-audit-worksheets`. The patches are on `claude/lane-worksh
 
 All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Every sha256 matched, and each tree from patch 4 on is the one the lane's README names.
 
-## Newest: patch 17, and `main` at `0d0883f236ff`, 23 December (read this first)
+## Newest: P cut again, on `main` `0d0883f236ff`, 23 December (read this first)
+
+**P-PRINT-CODE-APART.R5 (`dbe2aafd`): TAKE, with the integrator's yes to `vite.config.js`.** With it, every patch in the lane's README at `3183e2bd2` is TAKE again, under the conditions in the sections below. The lane has set 17 aside, outside the order; its verdict stands if it comes back.
+
+- Every file applies strictly on `0d0883f236ff`, and every tree is the README's: after 16 `151f58adc6f0`.
+- My tree with P added by hand differs from the lane's in one thing: the place of one import line. The two built sites are the same, file for file, 792 files. So what I ran on the tree joined by hand stands for this cut.
+- First load by content after 16: 0 bytes, no file changed. Build and budget exit 0.
+- `audit:theme-colors`, the ledger against the patch before, and `switchLedger.test.mjs` exit 0 on P, PT, 9 and 16. The same for 13, 4D, 4B, 4C and the joins, the worksheet tests, `tests/tools` and CI's plain checks are running there.
+
+## Patch 17, earlier the same day
 
 **17-FRACTIONS-APART (`eafd8b15`, on 16): TAKE,** the owner's to decide, with its join 1 to 17. One line: 4 pixels of air above and below an answer line that holds a fraction, from 2.
 
