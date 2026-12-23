@@ -2,6 +2,34 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 07:02 UTC: cut 8B, held; the full suite is green with all ten on main `2e9ff54b9927`
+
+**Cut 8B** (ruled by the lanes lead): under the grey "Ended" a question no longer says "ready".
+
+| | |
+|---|---|
+| Patch | `slice-patches/held/cut-8B-HELD-no-ready-under-ended-ON-TOP-OF-CUT-8.patch` |
+| sha256 | `b56a37cad0c1a44ae48499842a983ede7e6e85355767c86621671878d6c07490` |
+| Base | main `e9327740c`, the four approved patches, cuts 7 and 8 (tree `303cf52c21d8796669f28fbc3c3b62c525d31135`) |
+| Tree after | `a989ab09d43c32cf20defc34342f50b5befc1092` |
+
+**The exact words after it, for the owner,** on a closed lesson only:
+
+- "Warm-Up Q1: MathMaster makes fresh versions of this question"
+- "Warm-Up Q1: prepared Recovery versions", for a question whose versions were prepared
+
+Unchanged, word for word: an open lesson, Pre-Flight, a lesson with no final date, a section that is not ready, and a question that is not ready. The same function decides it as for the heading and the panel.
+
+- **Ran:** its test was red before the change; now exit 0, 14 pass. 5 of 5 faults red. Lint exit 0. Ledger exit 0 on its own base. Build exit 0. First load 0 bytes against the four.
+- **All eleven on main `2e9ff54b9927`:** `git apply` exit 0, tree `4a56aac1448279504756dfbbdcf8fe20113f6a9d`. The 1,145 platform tests in the files that name this panel, the assignment page or Pre-Flight all pass.
+- **For the integrator:** cut 8B rewrites rows of cut 8, so in one pull request with it the ledger exits 1. Merged after it, 0.
+
+**Full platform suite, all ten (without 8B) on main `2e9ff54b9927`,** tree `1ab7277a6697`: exit 0 in each of four parts, 22,198 pass, 0 fail, 2 skipped. This is the first full run with cut 1C in it. It was not run again with 8B.
+
+**Audit one has TAKEN** cuts 7 and 8 as they stand. With 1C, 5, 6 and 9 that is all six; cuts 5 to 9 still need the owner's yes to their words. Cut 8B is not audited yet.
+
+**Pictures:** `closed-lesson-after-8B-*`, taken the same way on the visitors' own demo build with all eleven. No sideways scroll, no page errors.
+
 ## 2026-12-23, 06:22 UTC: cuts 7 and 8 again, now with the grey heading; all ten apply on main `2e9ff54b9927`
 
 **The hashes of cuts 7 and 8 in the entry below are replaced by these.** Same base: main `e9327740c` with the four approved patches (tree `ba4eda619f96`). Both are held: no owner's yes, not yet audited.
@@ -23,7 +51,7 @@ Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its 
 | The four approved | `bafa8b88e1cfc84590fb11da2b68e7507c174e4f` | exit 0 |
 | All ten: the four, 1C, 5, 6, 7, 8, 9 | `1ab7277a66971226ea9181758ab62d6adb2b9661` | exit 0 against the four |
 
-That main (#929) touches no file of mine. All ten there: build exit 0; first load against that main 39, 77 and 160 bytes smaller (sign-in, student, teacher). **The full platform suite on all ten there is still running.**
+That main (#929) touches no file of mine. All ten there: build exit 0; first load against that main 39, 77 and 160 bytes smaller (sign-in, student, teacher). The full platform suite on all ten there: see the entry above.
 
 **Pictures:** the `-after` pictures of `closed-lesson` and `class-list` are taken again the same way (visitors' own demo build, proved block), with the phone at 200% text added. No sideways scroll, no page errors.
 

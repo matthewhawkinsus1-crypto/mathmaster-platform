@@ -1,0 +1,111 @@
+diff --git a/docs/plans/switch-ledger/notes/recovery-ended-questions-words.md b/docs/plans/switch-ledger/notes/recovery-ended-questions-words.md
+new file mode 100644
+index 000000000..ea795efd2
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/recovery-ended-questions-words.md
+@@ -0,0 +1,9 @@
++# Under "Ended", a question does not say "ready" (cut 8B)
++
++Audit one's suggestion on cut 7, ruled by the lanes lead (2026-12-23). On a closed lesson each question still read "ready — MathMaster makes fresh versions of this question" under the grey "Ended".
++
++- Under "Ended" it now reads "Warm-Up Q1: MathMaster makes fresh versions of this question", or, for a question whose versions were prepared, "Warm-Up Q1: prepared Recovery versions".
++- The same function decides it as for the heading and the panel (`recoveryEndedOn`).
++- Unchanged, word for word: an open lesson, Pre-Flight, a lesson with no final date, a section that is not ready, and a question that is not ready.
++- **Box (a): the words need the owner's yes, which is not given yet.**
++- Test: `tests/platform/recoveryV2Visibility.test.mjs`. This cut goes on top of cuts 7 and 8.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/RecoveryReadinessPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/RecoveryReadinessPanel.jsx.json
+index f7165dbf5..038a4667d 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/RecoveryReadinessPanel.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/RecoveryReadinessPanel.jsx.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"465da88bb0ee89a7","at":"+78","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. A closed lesson says Recovery has ended, not \"Ready\" in green; no grade is read or changed (tests/platform/recoveryV2Visibility.test.mjs)"},
+ {"key":"51d2b9f36ef2e249","at":"+53,3","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. A closed lesson says Recovery has ended, not \"Ready\" in green; no grade is read or changed (tests/platform/recoveryV2Visibility.test.mjs)"},
++{"key":"805f16b7929fd036","at":"+89","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. Under \"Ended\" each question leaves out the word \"ready\" (tests/platform/recoveryV2Visibility.test.mjs)"},
+ {"key":"a07f56ce8484b79c","at":"+15","box":"c","what":"the import"},
+ {"key":"c31a12dd213ab8e9","at":"+72,2","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. A closed lesson says Recovery has ended, not \"Ready\" in green; no grade is read or changed (tests/platform/recoveryV2Visibility.test.mjs)"},
+ {"key":"d3874ba164d6653c","at":"+62","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. A closed lesson says Recovery has ended, not \"Ready\" in green; no grade is read or changed (tests/platform/recoveryV2Visibility.test.mjs)"}
+diff --git a/docs/plans/switch-ledger/src/platform/recovery/recoveryReadinessCopy.js.json b/docs/plans/switch-ledger/src/platform/recovery/recoveryReadinessCopy.js.json
+index 79cb106dc..7f58f54af 100644
+--- a/docs/plans/switch-ledger/src/platform/recovery/recoveryReadinessCopy.js.json
++++ b/docs/plans/switch-ledger/src/platform/recovery/recoveryReadinessCopy.js.json
+@@ -2,9 +2,14 @@
+ {"key":"291c6891e1a1c682","at":"+61,2","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. A closed lesson says Recovery has ended, not \"Ready\" in green; no grade is read or changed (tests/platform/recoveryV2Visibility.test.mjs)"},
+ {"key":"2dc0fa5bbf865406","at":"+44","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. Plain words for a question that has its own Question Family (tests/platform/recoveryV2Visibility.test.mjs)"},
+ {"key":"83cd77939d90178a","at":"+63","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. A closed lesson says Recovery has ended, not \"Ready\" in green; no grade is read or changed (tests/platform/recoveryV2Visibility.test.mjs)"},
++{"key":"919094ad6b518bcb","at":"+44","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. Under \"Ended\" each question leaves out the word \"ready\" (tests/platform/recoveryV2Visibility.test.mjs)"},
+ {"key":"a5f3c5cb9192eb03","at":"+64","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. A closed lesson says Recovery has ended, not \"Ready\" in green; no grade is read or changed (tests/platform/recoveryV2Visibility.test.mjs)"},
++{"key":"b2d0b4e0a61a1257","at":"+47","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. Under \"Ended\" each question leaves out the word \"ready\" (tests/platform/recoveryV2Visibility.test.mjs)"},
+ {"key":"d205df4a17121df5","at":"+19,12","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. A closed lesson says Recovery has ended, not \"Ready\" in green; no grade is read or changed (tests/platform/recoveryV2Visibility.test.mjs)"},
++{"key":"d2e6cf8d347d3579","at":"+39,2","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. Under \"Ended\" each question leaves out the word \"ready\" (tests/platform/recoveryV2Visibility.test.mjs)"},
+ {"key":"e27ccddbf785a769","at":"+7","box":"c","what":"the import"},
++{"key":"ea3ec3201dd65272","at":"+49","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. Under \"Ended\" each question leaves out the word \"ready\" (tests/platform/recoveryV2Visibility.test.mjs)"},
+ {"key":"ebacdd1f9c0250f3","at":"+60,2","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. A closed lesson says Recovery has ended, not \"Ready\" in green; no grade is read or changed (tests/platform/recoveryV2Visibility.test.mjs)"},
+-{"key":"f1cd3bd81db4a946","at":"+67,3","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. A closed lesson says Recovery has ended, not \"Ready\" in green; no grade is read or changed (tests/platform/recoveryV2Visibility.test.mjs)"}
++{"key":"f1cd3bd81db4a946","at":"+67,3","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. A closed lesson says Recovery has ended, not \"Ready\" in green; no grade is read or changed (tests/platform/recoveryV2Visibility.test.mjs)"},
++{"key":"fb4306caf920d0ef","at":"+42","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. Under \"Ended\" each question leaves out the word \"ready\" (tests/platform/recoveryV2Visibility.test.mjs)"}
+ ]
+diff --git a/src/components/teacher/RecoveryReadinessPanel.jsx b/src/components/teacher/RecoveryReadinessPanel.jsx
+index 52ef6f213..eef568962 100644
+--- a/src/components/teacher/RecoveryReadinessPanel.jsx
++++ b/src/components/teacher/RecoveryReadinessPanel.jsx
+@@ -86,7 +86,7 @@ export default function RecoveryReadinessPanel({
+               <ul style={{ margin: 0, paddingLeft: 18, fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5 }}>
+                 {rows.map((row) => (
+                   <li key={`${section}-${row.storageIndex}`} data-recovery-readiness-row={row.status}>
+-                    <span>{row.label}: {recoveryRowLabel(row, context)}</span>
++                    <span>{row.label}: {recoveryRowLabel(row, context, Boolean(endedOn) && entry.status === 'ready')}</span>
+                     {row.status === 'unavailable' && row.issues?.[0] && (
+                       <div style={{ color: 'var(--mm-warning-text)' }}>
+                         {row.issues[0].message}
+diff --git a/src/platform/recovery/recoveryReadinessCopy.js b/src/platform/recovery/recoveryReadinessCopy.js
+index cc66e6a8a..5c4e2c4ef 100644
+--- a/src/platform/recovery/recoveryReadinessCopy.js
++++ b/src/platform/recovery/recoveryReadinessCopy.js
+@@ -36,14 +36,17 @@ export const recoveryReadinessLabel = (status, ended = false) => (
+  * creation stores it, so it is ready the moment the lesson exists) or 'live'
+  * (an assignment students already have — nothing is stored until the teacher
+  * approves Prepare Recovery, so it is not ready yet).
++ *
++ * `ended`: listed under "Ended", so the word "ready" is left out.
+  */
+-export const recoveryRowLabel = (row = {}, context = 'authoring') => {
++export const recoveryRowLabel = (row = {}, context = 'authoring', ended = false) => {
+   const live = context === 'live';
++  const ready = ended ? '' : 'ready — ';
+   switch (row.status) {
+     case 'family':
+-      return 'ready — MathMaster makes fresh versions of this question';
++      return `${ready}MathMaster makes fresh versions of this question`;
+     case 'kept':
+-      return 'ready — prepared Recovery versions';
++      return `${ready}prepared Recovery versions`;
+     case 'add':
+       return live
+         ? 'not ready yet — MathMaster can add Recovery versions without changing the question (Prepare Recovery)'
+diff --git a/tests/platform/recoveryV2Visibility.test.mjs b/tests/platform/recoveryV2Visibility.test.mjs
+index 1d3e2bd31..5d156fb30 100644
+--- a/tests/platform/recoveryV2Visibility.test.mjs
++++ b/tests/platform/recoveryV2Visibility.test.mjs
+@@ -119,6 +119,13 @@ test('once the lesson has closed, nothing says "Ready": Recovery has ended for t
+   assert.deepEqual(recoveryReadinessLabel('unavailable', true), recoveryReadinessLabel('unavailable'));
+   assert.deepEqual(recoveryReadinessLabel('ready'), { text: 'Ready', tone: 'success' }, 'an open lesson reads as before');
+ 
++  // Each question under a grey "Ended": the same words without "ready".
++  assert.equal(recoveryRowLabel({ status: 'family' }, 'live', true), 'MathMaster makes fresh versions of this question');
++  assert.equal(recoveryRowLabel({ status: 'kept' }, 'live', true), 'prepared Recovery versions');
++  ['add', 'replace', 'unavailable'].forEach((status) => {
++    assert.equal(recoveryRowLabel({ status }, 'live', true), recoveryRowLabel({ status }, 'live'), `${status}: not ready, and still said`);
++  });
++
+   // One fact for the panel and the grey heading above it: the lesson's shared final date, in school time.
+   const lesson = { dueAt: '2026-12-17T05:59:00.000Z', lateDueAt: '2026-12-19T05:59:00.000Z' };
+   const close = Date.parse(lesson.lateDueAt);
+@@ -134,6 +141,7 @@ test('once the lesson has closed, nothing says "Ready": Recovery has ended for t
+   assert.match(panel, /const endedOn = recoveryEndedOn\(assignment, nowValue\);/);
+   assert.match(panel, /recoveryVerdict\(sections, Boolean\(fullyReady\), endedOn\)/);
+   assert.match(panel, /recoveryReadinessLabel\(entry\.status, Boolean\(endedOn\)\)/);
++  assert.match(panel, /recoveryRowLabel\(row, context, Boolean\(endedOn\) && entry\.status === 'ready'\)/, 'only under "Ended": a section that is not ready reads as before');
+   assert.match(panel, /color: !fullyReady \? 'var\(--mm-warning-text\)' : endedOn \? 'var\(--mm-text-strong\)' : 'var\(--mm-success-text\)'/);
+   assert.match(componentSource('src/components/teacher/AssignmentHub.jsx'), /<RecoveryReadinessPanel [^>]*assignment=\{assignment\} nowValue=\{nowValue\} \/>/);
+   assert.match(componentSource('src/components/teacher/AssignmentHub.jsx'), /\{recoveryReadinessSummary\(sections, \{ assignment, nowValue \}\)\}/);
