@@ -1,0 +1,145 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/polynomialWorkshop.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/polynomialWorkshop.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..41c04731e18bdb2f1f7a7b09c567b508ccea1ca7
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/polynomialWorkshop.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"eea4214ab09acc2c","at":"+10","box":"d","what":"a comment: coefficient lists read fractions too"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..13085ddb103c8bf1f0eb04f39474caabfd87f236
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"20f94d94db7dd6db","at":"+290","box":"d","what":"a piece of a coefficient list is read as the workshop's one-number boxes read theirs, so 3/2, -1/4 is right where 1.5, -0.25 was: a right answer marked wrong; a fraction was skipped before, so a list with a fraction too many (1, 1/2, 2 for x + 2) is now wrong; polynomialCoefficientListFractions.test.mjs"},
++{"key":"fb9cd43114638f19","at":"+271,6","box":"d","what":"a comment: how each piece of the list is read"}
++]
+diff --git a/docs/plans/switch-ledger/notes/coefficient-list-fractions.md b/docs/plans/switch-ledger/notes/coefficient-list-fractions.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..964198ea337d8ddb9932011f3c6eb092371a91f8
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/coefficient-list-fractions.md
+@@ -0,0 +1,7 @@
++# A coefficient list reads fractions (polish row 554): the boxes
++
++Every hunk is box **(d), a fix**, with no switch. In the polynomial workshop, the Division view's quotient and remainder boxes and the area model's "Expanded coefficients" box read each number of the list as a decimal only. For (3x² + x + 1) ÷ (2x + 1), "3/2, -1/4" was marked wrong and "1.5, -0.25" right. Each number is now read as the workshop's one-number boxes already read theirs: a decimal, a fraction or a mixed number, within the same 0.01.
++
++**One list turns from right to wrong, and should.** A fraction used to be skipped, so "1, 1/2, 2" was right for x + 2. It is now an extra term. A list with no fraction in it reads exactly as before.
++
++**Needs a Functions deploy, with or before Hosting.** No stored work is marked again. **It waits for the owner's yes.**
+diff --git a/functions/shared/serverGrading/tools/polynomialWorkshop.mjs b/functions/shared/serverGrading/tools/polynomialWorkshop.mjs
+index b31222c2e1c0489d41007160ca276dfd3b783e08..e16a126c6a3805b23535c792f905143486ea340f 100644
+--- a/functions/shared/serverGrading/tools/polynomialWorkshop.mjs
++++ b/functions/shared/serverGrading/tools/polynomialWorkshop.mjs
+@@ -7,7 +7,7 @@
+  * for an unauthored question (POLYNOMIAL_WORKSHOP_DEFAULTS, the table the
+  * views draw from), the same polynomial mathematics (polynomialMath.mjs), the
+  * same number reading (matchesNumericAnswer / parseNumericAnswer: fractions
+- * and the U+2212 minus; coefficient lists read with Number()), the same
++ * and the U+2212 minus, in a coefficient list too), the same
+  * tolerances (0.01 everywhere, 1e-9 for "P(r) is zero"), and the same score —
+  * the share of checks that are right (factor pair and rational feature are
+  * single all-or-nothing checks).
+diff --git a/functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs b/functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs
+index 650bc487214628fe25a60941fc6040c9dcce3793..ed06791086d1a8f9b45ce0f05adb6ea1adb942a9 100644
+--- a/functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs
++++ b/functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs
+@@ -268,10 +268,12 @@ export const POLYNOMIAL_WORKSHOP_PRESELECTED_SELECTIONS = Object.freeze({
+ 
+ /*
+  * A coefficient list a student typed: comma-separated numbers, highest degree
+- * first. Each piece is read exactly as the workshop always read it — Number()
+- * of the trimmed piece, an unreadable piece skipped, and an EMPTY piece
+- * between two commas ("1,,-4") a 0 coefficient holding its degree's place —
+- * with two exceptions:
++ * first. Each piece is read as the workshop's one-number boxes read theirs
++ * (parseNumericAnswer: a decimal, a fraction, a mixed number), an unreadable
++ * piece is skipped, and an EMPTY piece between two commas ("1,,-4") is a 0
++ * coefficient holding its degree's place. Number() read the pieces once, so
++ * "3/2, -1/4" was skipped whole and marked wrong where "1.5, -0.25" was right.
++ * And:
+  *
+  *   - a blank box is NO answer, never the list [0]. `Number('')` is 0, so a
+  *     blank remainder box used to read as the remainder 0 and was marked right
+@@ -285,7 +287,7 @@ export const POLYNOMIAL_WORKSHOP_PRESELECTED_SELECTIONS = Object.freeze({
+ export const parseCoefficientList = (text) => {
+   const pieces = String(text ?? '').replace(/[−–—]/g, '-').split(',').map((value) => value.trim());
+   while (pieces.length && pieces[pieces.length - 1] === '') pieces.pop();
+-  return pieces.map(Number).filter(Number.isFinite);
++  return pieces.map((piece) => (piece === '' ? 0 : parseNumericAnswer(piece))).filter((value) => value !== null);
+ };
+ 
+ /** Two coefficient lists name the same polynomial term by term, in order. */
+diff --git a/tests/platform/polynomialCoefficientListFractions.test.mjs b/tests/platform/polynomialCoefficientListFractions.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..05688f13c3c1fe1136bf748fb47dd4271145a686
+--- /dev/null
++++ b/tests/platform/polynomialCoefficientListFractions.test.mjs
+@@ -0,0 +1,64 @@
++/*
++ * A FRACTION IS A COEFFICIENT, IN A LIST AS IN A BOX OF ITS OWN.
++ *
++ * (3x² + x + 1) ÷ (2x + 1) = (3/2)x − 1/4, remainder 5/4. The Division view's
++ * quotient and remainder boxes read each piece with Number(), so "3/2, -1/4"
++ * was marked wrong and "1.5, -0.25" right, while every one-number box of the
++ * same workshop reads both. Checked through the grader the browser's Check
++ * runs and the one the server runs.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import grader from '../../functions/shared/serverGrading/tools/polynomialWorkshop.mjs';
++import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import { gradeToolCheck } from '../../src/tools/shared/sharedToolGrading.js';
++import { parseCoefficientList } from '../../functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs';
++
++const DIVISION = { type: 'polynomialWorkshop', mode: 'division', dividend: [3, 1, 1], divisor: [2, 1] };
++const AREA = { type: 'polynomialWorkshop', mode: 'multiplyArea', leftBinomial: [1, 0.5], rightBinomial: [1, -1.5] };
++
++const verdict = (question, work) => {
++  const browser = gradeToolCheck(grader, question, work);
++  const server = gradeServerResponse({ question, response: JSON.parse(JSON.stringify(browser.toolResponse)) });
++  assert.equal(server.graded, true, JSON.stringify(work));
++  assert.equal(server.isCorrect, browser.isCorrect, `browser and server agree on ${JSON.stringify(work)}`);
++  return browser.isCorrect;
++};
++
++test('division: the quotient and remainder may be typed as fractions', () => {
++  for (const quotient of ['1.5, -0.25', '3/2, -1/4', '3/2,-1/4', ' 3 / 2 , -1 / 4 ', '1 1/2, -1/4', '3/2, −1/4', '3/2, –1/4', '6/4, -.25', '1.5, -1/4', '3/2, -1/4,']) {
++    assert.equal(verdict(DIVISION, { quotient, remainder: '1.25' }), true, `quotient "${quotient}"`);
++  }
++  for (const remainder of ['1.25', '5/4', ' 5/4 ', '1 1/4', '5/4,']) {
++    assert.equal(verdict(DIVISION, { quotient: '3/2, -1/4', remainder }), true, `remainder "${remainder}"`);
++  }
++});
++
++test('division: a wrong fraction, a wrong sign, a missing or an extra term stay wrong', () => {
++  for (const quotient of ['2/3, -1/4', '3/2, 1/4', '-1/4, 3/2', '3/2', '3/2, 0, -1/4', '3/0, -1/4', '3/2/1, -1/4', '1 3/2, -1/4', '11/2, -1/4', '']) {
++    assert.equal(verdict(DIVISION, { quotient, remainder: '5/4' }), false, `quotient "${quotient}"`);
++  }
++  for (const remainder of ['-5/4', '4/5', '14/4', '1 5/4', '5/4, 0', '']) {
++    assert.equal(verdict(DIVISION, { quotient: '3/2, -1/4', remainder }), false, `remainder "${remainder}"`);
++  }
++  // A fraction used to be skipped, so a list with one too many still passed.
++  const whole = { type: 'polynomialWorkshop', mode: 'division', dividend: [1, 0, -4], divisor: [1, -2] };
++  assert.equal(verdict(whole, { quotient: '1, 2', remainder: '0' }), true);
++  assert.equal(verdict(whole, { quotient: '1, 1/2, 2', remainder: '0' }), false);
++});
++
++test('the area model reads its expanded coefficients the same way', () => {
++  const cells = ['1', '-3/2', '1/2', '-3/4'];
++  for (const expanded of ['1, -1, -0.75', '1, -1, -3/4', '1, -2/2, −3/4']) {
++    assert.equal(verdict(AREA, { cells, expanded }), true, expanded);
++  }
++  assert.equal(verdict(AREA, { cells, expanded: '1, -1, 3/4' }), false);
++});
++
++test('what the list reader read before, it still reads', () => {
++  assert.deepEqual(parseCoefficientList('1,,-4'), [1, 0, -4]);
++  assert.deepEqual(parseCoefficientList('1, x, -4'), [1, -4]);
++  assert.deepEqual(parseCoefficientList('1e2, +3, .5, 4.'), [100, 3, 0.5, 4]);
++  assert.deepEqual(parseCoefficientList(''), []);
++  assert.deepEqual(parseCoefficientList(' , '), []);
++});

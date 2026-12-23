@@ -136,3 +136,13 @@ Not repeated here: the smaller hover and error texts of 342 and 426; they are in
 - **It is one more comparison after all the others have refused,** so no answer that is right today can become wrong. Checked for the other fault: 164,005 pairs of key and answer compared with their real values, none wrongly accepted; 553 answers typed as their key, 63 right before and 553 now; the 61 built-in answers with bars against each other, no verdict changes.
 - **Seen, not changed:** the key `1/2|x|` still refuses |x| over 2, because the same characters can mean 1 over 2|x|.
 - **Raised by audit ten, still refused as on main:** `||x|-3|/2` and `|x|(x+1)/2` as the box writes them.
+
+## Row 554: a coefficient list that reads no fractions
+
+`ROW-554.patch` (`363033d4161d`), its own patch, on #954's join (tree `29a1c4f6fc05`): tree `beb0cb2ba493`; after rows 533, 534, 546 and 549, `f40ccd07b4f3`. **Needs a Functions deploy, with or before Hosting. It waits for the owner's yes.** No switch, no stored work marked again.
+
+- **True on main:** in the polynomial workshop's Division view, for (3x² + x + 1) ÷ (2x + 1), "3/2, -1/4" is marked wrong and "1.5, -0.25" right. The area model's "Expanded coefficients" box has the same reader.
+- **The fix is one line:** each number of the list is read as the workshop's one-number boxes read theirs.
+- **One kind of list turns from right to wrong, and should:** a fraction used to be skipped, so "1, 1/2, 2" was right for x + 2. In 16,900 made-up lists, only lists with a fraction read differently.
+- **Built-in questions:** the one built-in Division question has whole-number answers, so today only teacher-written questions meet this.
+- **The other tools' boxes:** [SWEEP-TYPED-NUMBERS.md](SWEEP-TYPED-NUMBERS.md). Three more text boxes have the same fault; not fixed.
