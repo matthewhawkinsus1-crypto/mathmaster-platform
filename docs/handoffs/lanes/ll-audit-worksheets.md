@@ -4,7 +4,28 @@ Branch `claude/lane-ll-audit-worksheets`. The patches are on `claude/lane-worksh
 
 All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Every sha256 matched, and each tree from patch 4 on is the one the lane's README names.
 
-## Round four: the finished cut, R4 (read this first)
+## Look-back at edited checks, 23 December (read this first)
+
+The lead asked every audit to go back over each EXISTING test a TAKE edits: run `main`'s own copy against the patched code, break the edited check by itself, and say whether it is as strict. Done on `main` `2e9ff54b9927` (1 to 4E is tree `82627f833675`, through 4D `a05a3c92852f`). **Two of my TAKEs hold a weaker edit. I had passed both as harmless.**
+
+| Patch and file | Old | New | `main`'s own copy on the patched code | Broken by itself |
+| --- | --- | --- | --- | --- |
+| **4** (`ccd65b15…`), `tests/platform/assignmentWorksheetPdf.test.mjs` lines 4, 61, 96, 101, 106 | calls `buildAssignmentWorksheetModel`, which the export calls | calls `assignmentWorksheetModel`, a new inner function | exit 1, 2 red of 11, only the tests that call it | **WEAKER** |
+| **4**, `tests/platform/assignmentV5LifecycleSmoke.test.mjs` lines 26, 273, 279 | the same | the same | exit 1, 1 red of 6 | **WEAKER** |
+| **5B** (`25159114…`), `tests/platform/assignmentToolFidelity.test.mjs` line 414 | reads `GraphDisplay.jsx` | reads it joined with `staticGraphEnds.js` | exit 1, 1 red of 13 | **WEAKER** at one fault |
+| 5B, `tests/platform/assignmentGraphAnalysisV5Repair.test.mjs` line 36 | reads `GraphDisplay.jsx` | reads `staticGraphEnds.js`, and holds that the screen calls and imports it | exit 1, 1 red of 5 | stricter: 4 of 4 faults red, `main`'s 2 of 4 |
+| 7 (`5dde4c6b…`), `tests/platform/openSortStudentClarity.test.mjs` line 38 | reads `previewLayers` in the board | reads it in `sortCardGraph.js`, and holds that the board imports and uses it | exit 1, 1 red of 8 | stricter: 4 of 4 faults red, `main`'s 3 of 4 |
+
+**2B, 6, 4T, 4E, 4D.R2, P, PT, 5, 8, 9, 10, 11, 12, 13, 4B and 4C edit no test that is on `main`,** and nothing in `.github/`.
+
+- **4, what gets through.** The export became an async wrapper, and the edited tests no longer touch it. Broken four ways, they stay green each time. The stack's own new tests catch three (a student sheet built as the teacher's, answers on it; title and student lost; questions reversed). **None catches the fourth:** entries marked not available let through.
+- **4, the strict edit.** `main`'s tests with `await` added pass on the patched code (11 and 6), and all four faults turn them red.
+- **5B, what gets through.** `GraphDisplay.jsx` calls neither the open and closed ends nor the arrows: `main`'s copy goes red, the edited one stays green, because the words it looks for are now in the other file. The second edited test does catch it. The strict edit reads `GraphDisplay.jsx` alone and asks for the two calls.
+- **2 (`13b236a0…`, the other audit's) has the same swap** in `currentContentExport`, `reducedWorkloadTeacherSurfaces` and `teacherAssignmentWorksheetExport`. With the wrong student's sheet printed, a question lost, or the sections named wrongly, the first three edited files stay green. `main`'s first two with `await` go red on all three faults. Of three new worksheet tests run on patch 2's stack through patch 3, only the lost question is caught. The third file also needs the answers handed in: there is no `Worker` in Node. Patch 2's two edits to `questionEditorPreflightFindings` hold: a worker that answers the editor with nothing, and a third file that starts the worker, each turn it red.
+- **Within the stack,** later patches also change tests that earlier ones brought. One floor is lowered: 8 asks for 55 planes without numbers where 5 asked for 58, because it prints none where no step asks for a graph. Patch 4 makes the same swap to the inner function in two of the stack's own tests.
+- **Verdicts now: 4 and 5B are TAKE WITH CHANGES, tests only.** Their code is as audited. The other TAKEs stand, but everything from 7 on waits behind 5B.
+
+## Round four: the finished cut, R4
 
 Rebuilt on 4E, in the README's order. Every sha256 and tree matches it. **Every patch in it has a verdict.**
 
@@ -13,7 +34,7 @@ Rebuilt on 4E, in the README's order. Every sha256 and tree matches it. **Every 
 | P-PRINT-CODE-APART.R2 | **TAKE, only with the integrator's yes** to `vite.config.js` | `c267a4aea5c50c62c183016f9defba1918573d90a798a1722828c7d809f3139d` | `cf5800a93e50` |
 | PT-LOADS-ARE-LISTED (a test; replaces 12T) | **TAKE**, with P | `a8cc5361b061ef85ca1660056fb4ac7f8b060095151c83e53128e08fbd357419` | `f21e9ed3d5c4` |
 | 5.R4 | **TAKE**, behind P and PT | `ed1fc06a301fa153d247468e79f94abd5857ad2ad352de6bbb5275af9d27988a` | `425ba985c424` |
-| 5B.R4 | **TAKE**, behind P and PT | `2515911473736d1a87aae3f851d70e956211a01eb12582943a57b074cea89247` | `f0f3ea4023af` |
+| 5B.R4 | **TAKE WITH CHANGES**, a test only: see the look-back | `2515911473736d1a87aae3f851d70e956211a01eb12582943a57b074cea89247` | `f0f3ea4023af` |
 | 7.R4 | **TAKE**, behind P and PT | `5dde4c6bc5cc9b154bcbc8330570aba2bf3f04be5dd5487bb775c4782daa0bdb` | `7d8eafbe1369` |
 | 8.R4 | **TAKE**, behind P and PT | `f6602fd83eadcc4391ed68719fe0580b50236c581cfa01061374ba95683c5b7d` | `bdd4bdb16f1f` |
 | 9.R4 | **TAKE**, behind P and PT | `d45a8aa574616e581224cd9f5e2b94e5fa6f7f97251ad4c35ec709caecdc5839` | `c827d6440886` |
@@ -56,7 +77,7 @@ The lane re-cut once more. Every R2 file below is withdrawn. All sha256s and tre
 | 4D-INTERVAL-ENDS.R2 (replaces `e9ab59fc…`) | **TAKE**, behind the interval patch | `f629434960037fda1e2e830b5fb4c6e233d5e765df37f184653de1001432ee46` | `8dc68b032d71`, on `INTERVAL-KEEPS-BOTH-ENDS` `b56985893d5c43bf123b2d8369c8b93cef7dfecbeba01506d906805ad3f026f4` |
 
 - **Full suite on 1, 2, 2B, 3, 4, 6, 4T, 4E, the interval patch and 4D** (tree `2ba140695e71`): 24,224 tests, 24,221 pass, 0 fail, 3 skipped; four shards at exit 0. 4D.R2's tree differs in two test files, which were run on it and pass.
-- **Patch 4 is TAKE when 4D and the interval patch land with it.** They are the change it was waiting for. The interval patch itself is the student-screens lane's; I checked what it does here, not everything it touches.
+- **Patch 4 (corrected: see the look-back, its edits to two tests are weaker) was TAKE when 4D and the interval patch land with it.** They are the change it was waiting for. The interval patch itself is the student-screens lane's; I checked what it does here, not everything it touches.
 - **Which interval patch.** 4D was cut on `INTERVAL-KEEPS-BOTH-ENDS` `42d5776b…` (tree `ecf9223ddeed`, as the README says). The student-screens lane has replaced that with `d7e5a7de81ba…`, and then with `b5698589…`, which adds only test cases. **Use the newest:** by its own notes the older draws mended brackets a little heavier than the rest, which can point at one choice. The code I audited, `e9ab59fc…` on `d7e5a7de…`, is the same in 4D.R2 on `b5698589…`; two test files differ.
 - **4D:** every half-open interval among the built-in choices prints right, and shows right on the student's screen. Of 890 typeset labels and choices, only the five broken ones changed.
 - **4E:** the first questions of one lesson, printed in all three exports, are the same file byte for byte in the light and the dark theme. Before, all three differed; on the student sheet looked at, the title was nearly invisible in dark.
