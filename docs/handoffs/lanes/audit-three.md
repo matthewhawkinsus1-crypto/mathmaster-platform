@@ -2,6 +2,27 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Late answers, a browser check that could go red or green by chance: CONFIRMED (23 December 2026, 15:58 UTC)
+
+**Covers:** `claude/lane-review-student-chromebook-day` at `3b47537b3`, `slice-patches/on-dc8f618d/`, on main `dc8f618d28a3`. Every tree is the lane's.
+
+| Patch | sha256 | Tree |
+| --- | --- | --- |
+| Slice 1, unchanged | `1ccae5cb8ff9` | `f8df59f66757` |
+| Slice 2, unchanged | `b238ae0a6f21` | `d6bb0a53ecee` |
+| `LATE-TEST-ANSWERS-3-DEVICE-COPY` | `dc906f842a66` | `bb5565e2ac0d` |
+| `LATE-TEST-ANSWERS-4-STUDENT-WORDS` | `b75b00e38cae` | `eb195af48c0a` |
+
+No product line changed. The held save patch that goes on top changed in the same one check only; with it and the joined records the switch ledger is exit 0 on the whole.
+
+**The edited check, `secureLateAnswer.mjs`: stricter.** It looked for the digits 47 anywhere in the server's reply, and a question's random id can hold them. Now it wants one answer, and exactly "47".
+
+- As cut: 19 of 19 pass.
+- The rule "the first copy stays" taken out: 2 red.
+- A longer answer sent, "479": 3 red, the third being the one the lane had not broken. The old third check would have passed it, since "479" holds "47".
+
+**The lane's:** the full suites and emulators on this main, and one red it is still looking into: `newStudentViewSecureTest`, 1 of 192, where the same tree had passed an hour before.
+
 ## Main is `dc8f618d28a3` now (#936, #946): what still applies (23 December 2026, 15:33 UTC)
 
 Hash from `git ls-remote`. It changes how answers are compared, the Live Challenge student screens, and what is kept on a shared device. **I rebuilt every tree below from scratch on it.** Every patch file is the same bytes and applies clean; the switch ledger on each whole stack against main is exit 0. The verdicts stand for the bytes, with whatever each one still waits for.
