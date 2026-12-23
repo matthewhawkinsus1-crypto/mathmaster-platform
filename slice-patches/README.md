@@ -59,4 +59,4 @@ A separate fix on main `5f52032a5c5c` is in `slice-patches/two-small-faults/`. I
 
 ## A step keeps the cursor
 
-`slice-patches/step-keeps-the-cursor/STEP-KEEPS-THE-CURSOR.patch`, on main `0d0883f236ff`. Its sha256, tree and checks are in `docs/handoffs/lanes/step-keeps-the-cursor.md`.
+This lane's patch is withdrawn in favour of `step-keeps-the-cursor` on `claude/lane-review-teacher-first-hour`. What is left here is a test to go on top of it, `slice-patches/step-keeps-the-cursor/STEP-CURSOR-platform-test.patch`. See `docs/handoffs/lanes/step-keeps-the-cursor.md`.
