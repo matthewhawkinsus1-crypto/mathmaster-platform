@@ -1505,7 +1505,7 @@ First load is one byte more on each page than part 25 says (+230, +235, +251, on
 
 **All 38 browser jobs load a file this merge changed.** The app's own pages import `sectionDeadline.mjs`, `studentSubmissionDisposition.mjs` and `submissionIngestion.mjs` from `functions/shared`, so the change reaches the browser although nothing under `src/` but the Path manifest moved. Counted by following the imports of the 132 test pages: 110 reach a changed file, and every job opens at least one of them. The count follows import lines only and matches pages to jobs by name, so it may count a job too many.
 
-# Part 30: the second run on `c31cb695c453`: 30 of the 38 browser jobs (23 December)
+# Part 30: the second run on `c31cb695c453`: which browser jobs need it (23 December)
 
 **The lanes lead's call.** The goal lane built both mains and compared all 740 built files: only `assets/PathCoverageAudit.js` differs. So a job on built pages stands. After the running list ends, two kinds of job run again: (a) those that run the changed server code through `fakeServer.js`, and (b) those that open a screen the fifteen patches change. This narrows what part 29 says.
 
@@ -1524,11 +1524,20 @@ First load is one byte more on each page than part 25 says (+230, +235, +251, on
 | `pass3-test-cycle-rich-tools`, `pass3-test-cycle-lifecycle` | (b) the Test controls |
 | `student-runtime`, `student-runtime-4` | (c) `mathEntryContract.mjs` and `closedQuestionEnter.mjs` read lesson files that changed |
 
-**(c) was added at the lead's second message: jobs that read a changed lesson file or the Path bank.** It also covers these (b) jobs, whose checks or the screen lists they share name the Path bank: the teacher sweep, large text, ratchet, both contrast jobs, keyboard and names, new teacher view, readability, forced colours, Live Challenge and both Test Cycle jobs. No check in the 38 opens Administration's Path coverage screen by name.
+**(c) was added at the lead's second message: jobs that read a changed lesson file or the Path bank.** It also covers these (b) jobs, whose checks or the screen lists they share name the Path bank: the teacher sweep, large text, ratchet, both contrast jobs, keyboard and names, new teacher view, readability, forced colours, Live Challenge and both Test Cycle jobs. The one built file that differs, Administration's Path content coverage, is one of the certified teacher scenes (`accessibilityTeacherScreens.mjs`, line 449), so jobs that walk those scenes load it.
 
 **Not run again (8); their results on `dc8f618d28a3` stand:** `student-runtime-2`, `student-runtime-3`, `pass3-student-screens`, `student`, `student-representations`, `accommodation-review`, `work-view-opener-cover`, `browser-accessibility-math-tools-lab-contrast-dark`. Most of their pages load the shared message box (`Toast.jsx`), which a patch changes, but the merge did not touch it. `work-view-opener-cover` opens the teacherWorkflow app only to measure where things are.
 
 This was sorted by reading the checks and their imports, not by recording what each job calls. The list was checked against the runner: 30 jobs, 141 commands, tree `d9d1fb5622dc`.
+
+**Changed at 16:55 UTC, on the lead's later rule: no job is run twice.** A job that has finished keeps its result on the tree it ran on; a job that had not started runs once, on the newest main. So the 38 rest on two trees, and the table above says only why a job needs the newest one:
+
+| Jobs | Main | Tree of the fifteen | Rig |
+|---|---|---|---|
+| Finished before the change: `browser-accessibility-ratchet`, `-contrast-and-targets`, `-contrast-dark`, `-keyboard-and-names`, all four passed; and `browser-teacher-large-text` 1 and 2 if they pass (running at 16:55) | `dc8f618d28a3` | `206696f23ea4` | `0464cf0ad` |
+| Every other job, the eight that did not need it among them | `c31cb695c453` | `d9d1fb5622dc` | `5b720c821` |
+
+The newer rig cures a fault that could make a false red when two jobs run at once: they shared build caches. It cannot make a false pass. Any red on the older rig is run again on the newer one before it is believed.
 
 # Comparison, all parts
 
