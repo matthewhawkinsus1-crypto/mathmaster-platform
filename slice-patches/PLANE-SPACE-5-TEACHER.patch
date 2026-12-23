@@ -1,7 +1,7 @@
-From 499e418f0352b59b927dc54523ca799bd8d3aeff Mon Sep 17 00:00:00 2001
+From b2f146b3640e324e4280e93045677c1fae44d44a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 20:29:06 +0000
-Subject: [PATCH 01/10] PLANE-SPACE-5-TEACHER: review before assigning, and
+Subject: [PATCH 01/11] PLANE-SPACE-5-TEACHER: review before assigning, and
  View Student Work
 
 Review before assigning. A lesson question that carries a planeSpace
@@ -230,7 +230,7 @@ index 000000000..6fa68cb90
 +  }
 +};
 diff --git a/src/platform/contract/authoringIntentV5Core.js b/src/platform/contract/authoringIntentV5Core.js
-index 3d6fd9034..d736b9cf6 100644
+index 4374e483b..356ff6a8c 100644
 --- a/src/platform/contract/authoringIntentV5Core.js
 +++ b/src/platform/contract/authoringIntentV5Core.js
 @@ -25,6 +25,7 @@ import { radicalReplayErrors } from '../supports/workedExample/radicalReplay.js'
@@ -241,7 +241,7 @@ index 3d6fd9034..d736b9cf6 100644
  
  const asArray = (value) => Array.isArray(value) ? value : value == null ? [] : [value];
  const isObject = (value) => value && typeof value === 'object' && !Array.isArray(value);
-@@ -1201,6 +1202,11 @@ const resolveIntentType = (q, actions) => {
+@@ -1228,6 +1229,11 @@ const resolveIntentType = (q, actions) => {
    // A calculator technique item: the student solves on the question's own graphing calculator, by a
    // named routine (functions/shared/calculatorTechniques/catalog.mjs). Only with the switch on.
    if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) && actions.includes('solveByGraphingEachSide')) return 'calculatorTechnique';
@@ -253,7 +253,7 @@ index 3d6fd9034..d736b9cf6 100644
    // Matrix work is its own lab. It is decided before the systems rules below,
    // which would otherwise send a system written as A·X = B to the Systems
    // Workspace or to a symbolic answer box.
-@@ -2452,6 +2458,12 @@ const compileOne = (q, index, repairs) => {
+@@ -2479,6 +2485,12 @@ const compileOne = (q, index, repairs) => {
          out = copyCommon(q, { type, toolId: type, calculatorTechnique: q.calculatorTechnique });
          break;
        }
@@ -825,10 +825,10 @@ index 215e2c259..c9b556eaa 100644
 2.43.0
 
 
-From 2eb2ac79c6c1c64a3a8753d068d976b639c1f68e Mon Sep 17 00:00:00 2001
+From 06dabc11272bd40c35eed75d36c01fa2b4c2213d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 20:29:21 +0000
-Subject: [PATCH 02/10] PLANE-SPACE-5-TEACHER: switch-ledger records and the
+Subject: [PATCH 02/11] PLANE-SPACE-5-TEACHER: switch-ledger records and the
  lane's notes
 
 https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
@@ -837,17 +837,16 @@ https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
  .../toolMath/planeSpace/planeSpaceMath.mjs.json  |  6 ++++++
  .../toolMath/planeSpace/planeSpaceView.mjs.json  |  3 +++
  .../switch-ledger/notes/build-plane-space.md     |  8 ++++++++
- .../contract/authoringIntentV5Core.js.json       |  5 +++++
+ .../contract/authoringIntentV5Core.js.json       |  5 +++--
  .../preflight/assignmentV5PreflightModel.js.json |  4 ++++
  .../preflight/planeSpacePreflight.js.json        |  3 +++
  .../src/tools/planeSpace/PlaneSpace.jsx.json     | 16 ++++++++--------
  .../src/tools/planeSpace/planeSpace.css.json     |  1 +
  .../planeSpace/planeSpaceToolLoader.js.json      |  1 +
  tests/platform/fixtures/toolDraftScenes.mjs      |  4 ++--
- 11 files changed, 45 insertions(+), 10 deletions(-)
+ 11 files changed, 43 insertions(+), 12 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/shared/responseInspectorView.mjs.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceView.mjs.json
- create mode 100644 docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/preflight/planeSpacePreflight.js.json
 
@@ -901,16 +900,17 @@ index 9c399eca3..cef2815c3 100644
 +- Off is proved two ways: `tests/platform/planeSpaceTeacherSideOff.test.mjs` (a lesson with the block compiles, stores and passes Pre-Flight exactly as the same lesson without it), and the two-build comparison (783 files, no difference from main).
 +- Recorded against PLANE-SPACE-4-FIT's last commit.
 diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
-new file mode 100644
-index 000000000..d78377c2d
---- /dev/null
+index b9540a033..d78377c2d 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
 +++ b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
-@@ -0,0 +1,5 @@
-+[
+@@ -1,4 +1,5 @@
+ [
+-{"key":"6eae516b962529ce","at":"+311,27","box":"d","what":"SOLVELITERAL-KEEPS-ITS-KEY: an imported \"solve for a letter\" question keeps its key (acceptedAnswers), its formula and the balance workspace; every answer to one was marked wrong. Always on, at import only: no stored question changes, and no committed lesson has the shape. Tests: tests/platform/literalImportKeepsItsKey.test.mjs."},
+-{"key":"ecdc8ee4fd9de59a","at":"+1812","box":"d","what":"SOLVELITERAL-KEEPS-ITS-KEY: an imported \"solve for a letter\" question keeps its key (acceptedAnswers), its formula and the balance workspace; every answer to one was marked wrong. Always on, at import only: no stored question changes, and no committed lesson has the shape. Tests: tests/platform/literalImportKeepsItsKey.test.mjs."}
 +{"key":"03286327aa77d9a1","at":"+28","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The `planeSpace` block on a lesson question is read only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`, in the destination rule and in the compile step; off, neither runs and the question compiles as before. This hunk: +import { PLANE_SPACE } from '../../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
 +{"key":"2983fba6c37e0029","at":"+2461,6","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The `planeSpace` block on a lesson question is read only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`, in the destination rule and in the compile step; off, neither runs and the question compiles as before. This hunk: +      if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && type === 'planeSpace') { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
 +{"key":"4b86e88fb6161359","at":"+1205,5","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The `planeSpace` block on a lesson question is read only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`, in the destination rule and in the compile step; off, neither runs and the question compiles as before. This hunk: +  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && isObject(q.planeSpace)) return 'planeSpace'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
-+]
+ ]
 diff --git a/docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json b/docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json
 new file mode 100644
 index 000000000..f64e8a0a9
@@ -1035,10 +1035,10 @@ index 3d647dce2..9ad640c19 100644
 2.43.0
 
 
-From 9423634351b03e46cd5b28fb2e460529b683b713 Mon Sep 17 00:00:00 2001
+From 6b87ddc458da891e2c5d8c0c82416167f01d9c7c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:15:28 +0000
-Subject: [PATCH 03/10] PLANE-SPACE-5-TEACHER: the tool's item takes its hints
+Subject: [PATCH 03/11] PLANE-SPACE-5-TEACHER: the tool's item takes its hints
  and reviews from the block, not from the multiple-choice form
 
 A hint such as "hide and show one plane at a time", or a review of the
@@ -1053,10 +1053,10 @@ https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
  2 files changed, 20 insertions(+), 2 deletions(-)
 
 diff --git a/src/platform/contract/authoringIntentV5Core.js b/src/platform/contract/authoringIntentV5Core.js
-index d736b9cf6..06d24f588 100644
+index 356ff6a8c..0f4c2c4f8 100644
 --- a/src/platform/contract/authoringIntentV5Core.js
 +++ b/src/platform/contract/authoringIntentV5Core.js
-@@ -2459,9 +2459,11 @@ const compileOne = (q, index, repairs) => {
+@@ -2486,9 +2486,11 @@ const compileOne = (q, index, repairs) => {
          break;
        }
        if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && type === 'planeSpace') {
@@ -1101,10 +1101,10 @@ index 7fc5adc71..8e69b5f85 100644
 2.43.0
 
 
-From 1d20a6ff1845703d7ab08fe65c5fcafd77b1ae41 Mon Sep 17 00:00:00 2001
+From 69eb929b7d06718c6e3012a1bdd4dbf7959726ff Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:21:39 +0000
-Subject: [PATCH 04/10] PLANE-SPACE-5-TEACHER: Plane Space is refused in an
+Subject: [PATCH 04/11] PLANE-SPACE-5-TEACHER: Plane Space is refused in an
  Exit Ticket, a Quiz or a Test
 
 The owner's decision (Q226): keep the tool out of exit tickets, and any
@@ -1239,10 +1239,10 @@ index 8e69b5f85..802da6873 100644
 2.43.0
 
 
-From 7ae331070441385e2251a99b45ad4e0b4b47d23f Mon Sep 17 00:00:00 2001
+From e3052f59fc9e68c448bca569f992808e001ec74c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:36:50 +0000
-Subject: [PATCH 05/10] PLANE-SPACE-5-TEACHER: Pre-Flight gives no Turn the
+Subject: [PATCH 05/11] PLANE-SPACE-5-TEACHER: Pre-Flight gives no Turn the
  planes system unless a way to finish it is known
 
 Asked for by the grading auditor: an answer holds 40 moves with
@@ -1466,10 +1466,10 @@ index 000000000..90f5c1c3f
 2.43.0
 
 
-From ee3b03011bf43576e2d4b8acecb96b32ed90a355 Mon Sep 17 00:00:00 2001
+From f442cf387db0eac67fbd2f59ea10877b303e3f8d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:43:08 +0000
-Subject: [PATCH 06/10] PLANE-SPACE-5-TEACHER: the one-try refusal reads every
+Subject: [PATCH 06/11] PLANE-SPACE-5-TEACHER: the one-try refusal reads every
  variant, the role as the app reads it, and the tool's capability
 
 Found by the screen auditor, who ran both ways round the rule:
@@ -1673,10 +1673,10 @@ index 802da6873..64bc2fa9e 100644
 2.43.0
 
 
-From 4e76b2409a900de42391a49d8cf941970a5f1f5a Mon Sep 17 00:00:00 2001
+From 04ee8ac7f8369cb7753af3e515f9f619995d4a4e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:28:05 +0000
-Subject: [PATCH 07/10] PLANE-SPACE-5-TEACHER: Section Recovery counts as a
+Subject: [PATCH 07/11] PLANE-SPACE-5-TEACHER: Section Recovery counts as a
  one-try section
 
 The owner's decision (Q237). A Warm-Up a student missed can come back
@@ -1794,10 +1794,10 @@ index 64bc2fa9e..001b68724 100644
 2.43.0
 
 
-From 440b98e5bde01027a2b5282055036898d578e708 Mon Sep 17 00:00:00 2001
+From 7a89f3033cb6251356ab800ef8de960971299c5a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 00:43:27 +0000
-Subject: [PATCH 08/10] PLANE-SPACE-5-TEACHER: Pre-Flight no longer pulls the
+Subject: [PATCH 08/11] PLANE-SPACE-5-TEACHER: Pre-Flight no longer pulls the
  capability file into the switch-off build; a system may not open with a
  letter alone
 
@@ -1944,10 +1944,10 @@ index 90f5c1c3f..dbbfe5037 100644
 2.43.0
 
 
-From 7b2f3939386a398ce97d938fe9fbff7862624eb1 Mon Sep 17 00:00:00 2001
+From 40c7ea569fd1a41f366d368cd6de0c5082e6bcbf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 06:14:17 +0000
-Subject: [PATCH 09/10] PLANE-SPACE-5-TEACHER: the graded-check constant has
+Subject: [PATCH 09/11] PLANE-SPACE-5-TEACHER: the graded-check constant has
  its row among the switches
 
 The full suite on patch 5's tree failed one test of 22,137: the switch
@@ -1977,10 +1977,38 @@ index 931f6473a..4163325e1 100644
 2.43.0
 
 
-From ea55ea5c688c8cdcf8688f0669fd8b1e54c9b1b6 Mon Sep 17 00:00:00 2001
+From 56f8c33ee3a25902817d1384a65805c52ea834f7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 13:21:55 +0000
-Subject: [PATCH 10/10] PLANE-SPACE-5-TEACHER: ledger records keyed against the
+Date: Wed, 23 Dec 2026 13:28:16 +0000
+Subject: [PATCH 10/11] PLANE-SPACE-5-TEACHER: the ledger entries of the patch
+ it lands on, kept byte for byte
+
+https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
+---
+ .../src/platform/contract/authoringIntentV5Core.js.json       | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
+index d78377c2d..3be1f3765 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
+@@ -1,5 +1,7 @@
+ [
+ {"key":"03286327aa77d9a1","at":"+28","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The `planeSpace` block on a lesson question is read only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`, in the destination rule and in the compile step; off, neither runs and the question compiles as before. This hunk: +import { PLANE_SPACE } from '../../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"2983fba6c37e0029","at":"+2461,6","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The `planeSpace` block on a lesson question is read only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`, in the destination rule and in the compile step; off, neither runs and the question compiles as before. This hunk: +      if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && type === 'planeSpace') { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"4b86e88fb6161359","at":"+1205,5","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The `planeSpace` block on a lesson question is read only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`, in the destination rule and in the compile step; off, neither runs and the question compiles as before. This hunk: +  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && isObject(q.planeSpace)) return 'planeSpace'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++{"key":"4b86e88fb6161359","at":"+1205,5","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The `planeSpace` block on a lesson question is read only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`, in the destination rule and in the compile step; off, neither runs and the question compiles as before. This hunk: +  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && isObject(q.planeSpace)) return 'planeSpace'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"6eae516b962529ce","at":"+311,27","box":"d","what":"SOLVELITERAL-KEEPS-ITS-KEY: an imported \"solve for a letter\" question keeps its key (acceptedAnswers), its formula and the balance workspace; every answer to one was marked wrong. Always on, at import only: no stored question changes, and no committed lesson has the shape. Tests: tests/platform/literalImportKeepsItsKey.test.mjs."},
++{"key":"ecdc8ee4fd9de59a","at":"+1812","box":"d","what":"SOLVELITERAL-KEEPS-ITS-KEY: an imported \"solve for a letter\" question keeps its key (acceptedAnswers), its formula and the balance workspace; every answer to one was marked wrong. Always on, at import only: no stored question changes, and no committed lesson has the shape. Tests: tests/platform/literalImportKeepsItsKey.test.mjs."}
+ ]
+-- 
+2.43.0
+
+
+From 7d386fd780ac70b141a24c11b9e05e55a4639888 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 13:28:19 +0000
+Subject: [PATCH 11/11] PLANE-SPACE-5-TEACHER: ledger records keyed against the
  patch it lands on
 
 https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
@@ -2009,16 +2037,17 @@ index 2e5f9d8d2..01786bd9f 100644
  {"key":"fca8bb03b15a1dec","at":"+243","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the exact whole-number arithmetic of three planes. Imported by the tool schema's switched check and by the tool; no top-level effect, so an off build drops it whole. Tests: tests/tools/planeSpaceMath.test.mjs. This hunk: -    return `A flat wall: only ${PLANE_VARIABLES[kept]} is left.`; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
-index d78377c2d..7e61ede6e 100644
+index 3be1f3765..07ac70c5c 100644
 --- a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
 +++ b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
-@@ -1,5 +1,5 @@
+@@ -1,6 +1,6 @@
  [
  {"key":"03286327aa77d9a1","at":"+28","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The `planeSpace` block on a lesson question is read only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`, in the destination rule and in the compile step; off, neither runs and the question compiles as before. This hunk: +import { PLANE_SPACE } from '../../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
 -{"key":"2983fba6c37e0029","at":"+2461,6","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The `planeSpace` block on a lesson question is read only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`, in the destination rule and in the compile step; off, neither runs and the question compiles as before. This hunk: +      if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && type === 'planeSpace') { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
-+{"key":"18736dc9698b7776","at":"+2461,8","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The `planeSpace` block on a lesson question is read only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`, in the destination rule and in the compile step; off, neither runs and the question compiles as before. This hunk: +      if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && type === 'planeSpace') { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
- {"key":"4b86e88fb6161359","at":"+1205,5","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The `planeSpace` block on a lesson question is read only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`, in the destination rule and in the compile step; off, neither runs and the question compiles as before. This hunk: +  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && isObject(q.planeSpace)) return 'planeSpace'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
- ]
++{"key":"18736dc9698b7776","at":"+2488,8","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The `planeSpace` block on a lesson question is read only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`, in the destination rule and in the compile step; off, neither runs and the question compiles as before. This hunk: +      if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && type === 'planeSpace') { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"4b86e88fb6161359","at":"+1205,5","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The `planeSpace` block on a lesson question is read only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`, in the destination rule and in the compile step; off, neither runs and the question compiles as before. This hunk: +  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && isObject(q.planeSpace)) return 'planeSpace'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"6eae516b962529ce","at":"+311,27","box":"d","what":"SOLVELITERAL-KEEPS-ITS-KEY: an imported \"solve for a letter\" question keeps its key (acceptedAnswers), its formula and the balance workspace; every answer to one was marked wrong. Always on, at import only: no stored question changes, and no committed lesson has the shape. Tests: tests/platform/literalImportKeepsItsKey.test.mjs."},
+ {"key":"ecdc8ee4fd9de59a","at":"+1812","box":"d","what":"SOLVELITERAL-KEEPS-ITS-KEY: an imported \"solve for a letter\" question keeps its key (acceptedAnswers), its formula and the balance workspace; every answer to one was marked wrong. Always on, at import only: no stored question changes, and no committed lesson has the shape. Tests: tests/platform/literalImportKeepsItsKey.test.mjs."}
 diff --git a/docs/plans/switch-ledger/src/platform/preflight/planeSpacePreflight.js.json b/docs/plans/switch-ledger/src/platform/preflight/planeSpacePreflight.js.json
 index 6c381f2d1..f7d423296 100644
 --- a/docs/plans/switch-ledger/src/platform/preflight/planeSpacePreflight.js.json
