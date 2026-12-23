@@ -35,6 +35,12 @@ Patches 1, 2, 4 and 5 apply with the same bytes. Patch 3 needed its ledger recor
 
 `functions/shared/submissionIngestion.mjs` moved, which patch 2 touches. It does not clash: main changed `decideSubmissionIngestion`, this patch adds one import and the hold in `buildIngestedAttempt`. Patch 2's code lines are the same; only its ledger record is joined with main's. Patches 1, 3, 4 and 5 are the same bytes. Ledger on the whole stack 0; the tool's tests with the ingestion and deadline tests, 121 pass. No other server file, Path bank, lesson file or `fakeServer.js` is touched. The browser list had only the three Lab jobs done, so the rest runs on this main.
 
+**The full platform suite on the whole stack** (tree `abd84307a969a3f448193cd134105b52f470ec27`, `dc8f618d28a3`, switch off): exit 0 four times; 22,370 tests, 22,368 pass, 0 fail, 2 skipped. The five hashes went to the lead for audit one.
+
+**On `c31cb695c453`:** off, 784 built files the same as main's by content, first load 0 bytes; on, +12 at sign-in, +246 student, +257 teacher; the budget check 0 both ways.
+
+**Which jobs count where** (the lead, 16:52 and 16:55 UTC). One built file differs between the last two mains, Administration's Path coverage screen. The three Lab jobs do not open it, so they stand on `dc8f618d28a3`; every other job runs once, on `c31cb695c453`. The shared rig's build-cache fault is not this lane's: each checkout has its own packages and caches, and one job runs in it at a time. Each job now also starts with an empty build cache, as on CI.
+
 ## CI's browser checks (23 December 2026, being run)
 
 **The lead's rule (07:46 UTC):** run, on main alone and with the patches (switch off, and switch on in the rig), every browser check CI runs that touches a file they change, and send each check's name with its exit code. A check that turns red is never edited to pass.
