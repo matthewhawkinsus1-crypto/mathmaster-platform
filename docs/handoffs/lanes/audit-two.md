@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| LETTER-ALONE-FINISHES `35e275483f5c…` and the words after it `7764c44e2183…` | **TAKE**, once the owed suites and the owner's yes to the merge are in |
 | SOLVER-SUPPORT 5C, 5D, 5E on `5f52032a` | **TAKE**, each |
 | WORKSHEET-1-NUMBER-LINE `2852ebe6b9d3…` | **TAKE**, once the owner says yes |
 | SOLVED-BOARD-WORDS `f6b79031b312…` | **TAKE WITH CHANGES** (four), words to the owner; a live Solver Race marking fault found beside it |
@@ -47,6 +48,47 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## THE LETTER ALONE FINISHES AN EQUATION (the solver's fix B): TAKE, both patches, once the owed suites and the owner's yes to the merge are in
+
+**Covers:** `claude/lane-solver-anywhere-design` at `b1e8c7342e24`, `slice-patches/letter-alone/`, on main `5f52032a5c5c`. Both applied by me from scratch; my trees match the lane's.
+
+| Patch | sha256 | Tree | Ledger |
+| --- | --- | --- | --- |
+| 1, `LETTER-ALONE-FINISHES`, the rule. **Changes marks** | `35e275483f5c1f963a338fb9dd8e7a246113d6f5ef98387ea71090ea76ef36dd` | `aa7bf84402d3` | 0 |
+| 2, `SOLVED-BOARD-WORDS-AFTER-LETTER-ALONE`, words only, on 1 | `7764c44e21830abd58777bd74420ca5070d3e2fef19af94ec1655cd7e93b91c0` | `ec6e7570b779` | 0 |
+
+**Still owed before it lands:** the lane's full suite and its grading emulators. My own full platform suite on both patches is running; I will add its result here.
+
+### The questions
+
+I marked 1,996 boards under main's rule and under this one, by three markers: the lesson's grader on the server, the browser's check, and the race's marker given exactly what the browser sends.
+
+1. **Does any board say solved, offer Submit or send itself when a marker would mark it wrong? None.** On main, 78 race boards did. With the patch all 78 wait. The 108 right ones still go, and are still right. Letters and answers in one or two pairs of brackets agree too. My Math Path's marker also wants the letter alone, so there the board and the marker now agree as well.
+2. **Is any board stuck? None.** 300 boards that main calls finished no longer are. All 300 say what is left. In all 300 Simplify takes the letter, and the work is then marked right, by the race's marker too.
+   - **The hardest case is not a trap, but it could mislead.** On (5x − 3x)/2 = (−14 + 18)/2 the message says "Use Simplify to finish that side", meaning the left. Simplify then highlights only the *right* side's fraction. The left is offered lower down, as "Or type a simpler version of … the left side". I did it in a browser and it works. A later change should point at the side the message names.
+3. **Does anything right on main become wrong, beyond what was accepted? Yes, a little wider than "13 questions".**
+   - **20 built-in questions, not 13,** can reach such a board: the lane's 13, and 7 more when the student moves the letter to the other side (`m3l1-wu-1`, and `tg-u6-q1`, `q2` and `q3` in both Thanksgiving packets). The lane does say 13 is a lower bound.
+   - **The rule is wider than "like terms not combined".** 1w, w/1, w + 0, −(−w) and (−1)(−w) no longer finish an equation either. One comes up naturally: −w = 5, multiplied by −1 on both sides, leaves (−1)(−w) = −5. It says what is left, and Simplify finishes it. I think this is right: the letter is not alone. The owner should hear it in those words.
+   - In a race nothing right becomes wrong. No board went from wrong to right.
+4. **A page opened before the change:** it still says "solved" and lets the student submit. The server does not mark it right, and a try is spent. **On a question that allows one try, that is the only try.** Work saved but not sent is marked by the new rule at its deadline. So land it when no class is working, as the lane says, and with nothing due that night.
+
+### In a browser (sealed, blocked and logged; no outside host tried)
+
+At 1366x768, on test pages: classwork, DOL and test; the sum over a number; the Rewrite tool's factoring; final form asked; and both race kinds. Every unfinished board showed no Submit and said what was left. After Simplify, Submit came back, and the answer I submitted was marked right. Each race waited, then sent itself once x was alone.
+
+### Patch 2, the words
+
+True over what they are said of. My changes 3 and 4 are in, and change 2 fell away with the sentence it was about. On a DOL or a test the words never say "solved".
+
+### Faults, first load, tests
+
+- **Mine: 9 of 11 go red.** Two stay green in these tests and in the 19 test files nearest the rule. Each is worth one line, not a condition: (a) an equation with the letter on *both* sides, such as 5 + w = w, taken as finished; (b) the words lost for a slope-intercept question, such as 2y − y = 2x + 3, which would then wait in silence.
+- **First load:** 0 / 0 / 0 by content, no file changed.
+
+### For the owner
+
+"You said an equation with like terms not combined is not solved. This makes the letter have to stand alone as written, so 1w = 5 and −(−w) = 5 are not finished either. 20 built-in questions can meet it. Nothing already marked changes. May it merge, at a time when no class is working?"
 
 ## THE SOLVER CHAIN'S LAST THREE CUTS: 5C, 5D and 5E, TAKE
 
@@ -92,7 +134,7 @@ Red, among them: the switch set on, an address that turns it on, the attempt not
 1. **Over 3w − 2w = −9 − 16 the board says "solved", but the panel gives no result line** and does not say "done with help", though the try is marked. The panel wants the letter alone. The letter-alone patch the lane is cutting should settle it.
 2. **Work closed by the deadline without Submit carries no solver mark.** The lane says so itself. Settle it before a district turns this on.
 
-**Run:** 776 of 776 in the solver, calculator, district and switch tests, and 754 of 754 in the question screen, submission and outbox tests. **Still running:** my full platform suite on `aa3bd655c90e`; the result will be added here. **Not run by me:** rules, callable tests, and the owner's preview branch.
+**Run:** 776 of 776 in the solver, calculator, district and switch tests, and 754 of 754 in the question screen, submission and outbox tests. **Not run by me:** the full platform suite on `aa3bd655c90e` (stopped when these cuts moved to audit three; this is a second reading), rules, callable tests, and the owner's preview branch.
 
 ## WORKSHEET-1-NUMBER-LINE: TAKE, once the owner says yes
 
@@ -100,7 +142,7 @@ Red, among them: the switch set on, an address that turns it on, the attempt not
 
 - **(a) The five are mended.** I printed both lessons as real PDFs, before and after, as student sheet, answer key and teacher copy, and looked at the pages. On the student sheet the "Given" box with `0 ≤ b ≤ 420`, `b > 420` or `80 < m < 140` is gone; the words and the empty number line stay. The sheets get one page shorter.
 - **Nothing else changed.** I compared the full content of 342 sheets, old against new: all 57 lessons, two made-up viewers, three kinds of sheet. The only difference is that "Given" line.
-- **It leaves 12 questions, not five.** The other seven say the same inequality in their own words, so the box only repeated it. Their sheets lose nothing. The lane's notes should say 12.
+- **It leaves 17 questions, not five.** The other 12 say the same inequality in their own words, so the box only repeated it. Their sheets lose nothing. (I first wrote 12 in all. I had counted by question number, and numbers start again in each section. The lane's 17 is right.)
 - **(b) The test is real.** An answer, a hint, the answer's intervals, a graph target, an answer added to the prompt, the direction steps, answer lines and a solved number line were each planted in the student sheet: each goes red, in all 1,729 built-in questions for two viewers. The hidden Matrix Lab system printed: red.
   - **What it does not see:** it reads each question, not the finished sheet. A student sheet made as a teacher copy passes this file, but another worksheet test goes red. No built-in question holds a written solution, so solution lines on a student sheet pass it. A key kept in a field it does not name is caught only in a "Given" line.
 - **(c) Pre-Flight: nothing that was refused is now accepted.** The check used to ask that a number line's inequality be printed, and it always was. Without this change, these lessons could not be published with a PDF. An inequality to solve is still asked for and still printed. **One case to know:** a teacher's number line question that keeps its inequality only in that field, with words such as "Graph the inequality", passed before and passes now, but its sheet no longer says which inequality. The student's screen never showed it either, so the question is already broken there.
