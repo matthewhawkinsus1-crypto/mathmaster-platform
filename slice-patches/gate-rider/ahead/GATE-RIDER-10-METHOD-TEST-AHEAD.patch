@@ -1,14 +1,14 @@
 diff --git a/tests/platform/gateRiderMethodOnlyWhenClosed.test.mjs b/tests/platform/gateRiderMethodOnlyWhenClosed.test.mjs
 new file mode 100644
-index 000000000..bfefbee5f
+index 000000000..76f6863a8
 --- /dev/null
 +++ b/tests/platform/gateRiderMethodOnlyWhenClosed.test.mjs
-@@ -0,0 +1,100 @@
+@@ -0,0 +1,109 @@
 +/*
 + * GATE RIDER'S METHOD LINES SHOW ON A CLOSED QUESTION, AND ON NO OTHER.
 + *
 + * WRITTEN AHEAD OF THE SCREEN. Until a screen calls gateRiderMethodLines, the
-+ * two "closed" tests are red on purpose, so this file is not to land before
++ * "closed" tests are red on purpose, so this file is not to land before
 + * the change that calls them. The "open" tests are green already, and are the
 + * ones that must stay green when it does.
 + *
@@ -31,7 +31,11 @@ index 000000000..bfefbee5f
 +  gates: [{ type: 'factor', at: 2 }, { type: 'remainder', at: 0, value: 4 }],
 +  startTrack: { roots: [-3, 1, 4], halves: 2 },
 +};
-+const LINES = gateRiderMethodLines(QUESTION);
++// Its lines name all three pegs, and with no height to meet any stretch works: read together they are a full answer.
++const ALL_PEGS = {
++  ...QUESTION, id: 'rider-all-pegs', questionId: 'rider-all-pegs', prompt: 'Build any cubic track that makes every fact true.',
++  gates: [{ type: 'factor', at: 0 }, { type: 'factor', at: 1 }, { type: 'remainder', at: 2, value: 0 }],
++};
 +
 +let server = null;
 +let QuestionEngine = null;
@@ -52,14 +56,14 @@ index 000000000..bfefbee5f
 +  const values = new Map();
 +  return { get length() { return values.size; }, key: (index) => [...values.keys()][index] ?? null, getItem: (key) => values.get(key) ?? null, setItem: (key, value) => { values.set(key, String(value)); }, removeItem: (key) => { values.delete(key); } };
 +};
-+const draw = async ({ record, maximumAttempts = 3, role = 'classwork' }) => {
++const draw = async (question, { record, maximumAttempts = 3, role = 'classwork' }) => {
 +  const previous = globalThis.window;
 +  globalThis.window = { localStorage: storage(), sessionStorage: storage(), addEventListener() {}, removeEventListener() {} };
 +  try {
 +    const { prelude } = await prerenderToNodeStream(React.createElement(QuestionEngine, {
-+      question: QUESTION, questionRecord: record, generationKey: 'rider-method|0', onGrade: async () => null,
++      question, questionRecord: record, generationKey: `${question.id}|0`, onGrade: async () => null,
 +      activityRole: role, activityPolicy: getEffectiveActivityPolicy(role), maximumAttempts,
-+      draftKey: `rider-method-${role}-${record.status}-${record.attemptCount}`, assignmentId: 'rider-method-assignment', executionScope: 'student',
++      draftKey: `${question.id}-${role}-${record.status}-${record.attemptCount}`, assignmentId: 'rider-method-assignment', executionScope: 'student',
 +    }));
 +    let html = '';
 +    for await (const chunk of prelude) html += chunk;
@@ -68,7 +72,7 @@ index 000000000..bfefbee5f
 +    if (previous === undefined) delete globalThis.window; else globalThis.window = previous;
 +  }
 +};
-+const shown = (html) => LINES.filter((line) => html.includes(line)).length;
++const shown = (html, question) => gateRiderMethodLines(question).filter((line) => html.includes(line)).length;
 +
 +const OPEN = {
 +  'no try used': { record: { status: 'unattempted', attemptCount: 0 } },
@@ -76,31 +80,36 @@ index 000000000..bfefbee5f
 +  'two misses, the last try left': { record: { status: 'attempted', attemptCount: 2 } },
 +  'closed, then given one more try by the teacher': { record: { status: 'expired', attemptCount: 3 }, maximumAttempts: 4 },
 +};
-+for (const [state, given] of Object.entries(OPEN)) {
-+  test(`open (${state}): no method line`, async () => {
-+    const html = await draw(given);
++const QUESTIONS = { 'a peg and a height': QUESTION, 'all three pegs named': ALL_PEGS };
++const each = (states, check) => { for (const [state, given] of Object.entries(states)) for (const [name, question] of Object.entries(QUESTIONS)) check(state, given, name, question); };
++
++each(OPEN, (state, given, name, question) => {
++  test(`open (${state}), ${name}: no method line`, async () => {
++    const html = await draw(question, given);
 +    assert.match(html, /data-gate-rider=""/, 'the tool itself was drawn');
 +    assert.doesNotMatch(html, /data-closed-question-card/, 'the question is open');
-+    assert.equal(shown(html), 0);
++    assert.equal(shown(html, question), 0);
 +    assert.doesNotMatch(html, /Put (a peg|two pegs) at/);
 +  });
-+}
++});
 +
-+test('closed, with the result held back: no method line', async () => {
-+  const html = await draw({ record: { status: 'expired', attemptCount: 1 }, maximumAttempts: 1, role: 'test' });
-+  assert.match(html, /data-gate-rider=""/);
-+  assert.equal(shown(html), 0);
++each({ 'closed, with the result held back': { record: { status: 'expired', attemptCount: 1 }, maximumAttempts: 1, role: 'test' } }, (state, given, name, question) => {
++  test(`${state}, ${name}: no method line`, async () => {
++    const html = await draw(question, given);
++    assert.match(html, /data-gate-rider=""/);
++    assert.equal(shown(html, question), 0);
++  });
 +});
 +
 +const CLOSED = {
 +  'the last try missed': { status: 'expired', attemptCount: 3 },
 +  'answered right': { status: 'correct', attemptCount: 1 },
 +};
-+for (const [state, record] of Object.entries(CLOSED)) {
-+  test(`closed (${state}): every method line, in place of "no worked solution"`, async () => {
-+    const html = await draw({ record });
++each(CLOSED, (state, record, name, question) => {
++  test(`closed (${state}), ${name}: every method line, in place of "no worked solution"`, async () => {
++    const html = await draw(question, { record });
 +    assert.match(html, /data-work-read-only="true"/, 'the question is closed');
-+    assert.equal(shown(html), LINES.length);
++    assert.equal(shown(html, question), question.gates.length);
 +    assert.doesNotMatch(html, /There is no worked solution for this question yet/);
 +  });
-+}
++});

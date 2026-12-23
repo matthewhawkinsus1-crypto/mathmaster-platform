@@ -1,14 +1,18 @@
-# Gate Rider: eight patches
+# Gate Rider: twelve patches
 
-**First load: the student Home has only 989 compressed bytes left on main before the first-load check fails, and Gate Rider with the switch on adds about 199 of them** (off, it adds none). The 989 is the lanes lead's figure, 23 December.
+**Patch 6 must not go in without 9A.** Audit one took patch 6 on what this lane's test page showed; in the real app it was wrong in two cases. 9A corrects them. Audit one has withdrawn its TAKE of 6 on its own until 9A is in.
 
-**The switch must not go on before both of these have landed: patch 3 here, and EXIT-TICKET-TIMING-ENDS** (sha256 `864c9a38683a55e7a1c9dbfec26bc58dbff9bbea2760efb919fe8d270f7104d0`, branch `claude/lane-polish-fixes-assignments-library`). Without the second, a teacher who leaves the Exit Ticket question out of a timed lesson can have a Gate Rider question timed as the Exit Ticket.
+**First load: the student Home has only 989 compressed bytes left on main before the first-load check fails, and Gate Rider with the switch on adds about 199 of them** (off, it adds none). The 989 is the lanes lead's figure, 23 December, before main `c9734b4b6`, whose student Home is about 6,100 bytes smaller by content. On that main the switch adds +11 to sign-in, +213 to the student's first load and +223 to the teacher's.
+
+**The switch must not go on before both of these have landed: patch 3 here, and EXIT-TICKET-TIMING-ENDS** (sha256 `864c9a38683a55e7a1c9dbfec26bc58dbff9bbea2760efb919fe8d270f7104d0`, or on main `c9734b4b6` its new cut `ec991bd7…0ded`, branch `claude/lane-polish-fixes-assignments-library`). Without the second, a teacher who leaves the Exit Ticket question out of a timed lesson can have a Gate Rider question timed as the Exit Ticket.
 
 Nothing here is applied to this branch's tree. The integrator gave its go-ahead by file on 23 December 2026, 01:10 UTC. Audit one took patches 1, 2 and 4, and patch 3 switched off, at `ed75f6a2d`; patches 3 and 4 have changed since, and patch 1 only in its place in the switch table.
 
 Base commit: main `44403d0d1fe9c7bdb7b7d87ab6cc6a39e4b5615e`. Switch: `GATE_RIDER`, off. Landing order is the order below. Apply each with `git apply --index`; `git write-tree` then gives the tree. In `submissionIngestion.mjs` Gate Rider lands after #929, TOOL-FEEDBACK, BLANK-SUBMIT-SPENDS-NO-TRY, REPLACEMENT-ASKS-THE-SECTION, the server guard 2A, Grab the Graph and Plane Space, so another re-cut is likely.
 
-**What to take on main `2e9ff54b9`, the newest at the time of writing, in this order:** 1, `GATE-RIDER-2-GRADING-on-2e9ff54b9.patch`, 3, `GATE-RIDER-4-CI-on-e9327740c.patch`, 6, 7, then EXIT-TICKET-TIMING-ENDS and 5. Patch 8 goes on any time after 7. **Do not take the patch in `ahead/`:** it holds a test that is red on purpose. The first patch 4 stopped applying at `e9327740c`, where another step was added at the same place. The first patch 2 stopped applying at `2e9ff54b9` (#929), which adds the same ledger file; the code in it is the same, line for line.
+**What to take on main `c9734b4b6`, the newest at the time of writing (23 December, 10:30 UTC), in this order:** `GATE-RIDER-1-SWITCH-on-c9734b4b6.patch`, `GATE-RIDER-2-GRADING-on-c9734b4b6.patch`, 3, `GATE-RIDER-4-CI-on-e9327740c.patch`, 6, 7, 8, 9A, 9B, 9C, 9D. The first two are new cuts for two record files only: main added other lines at the same places in the switch table and in one ledger file. Their code is the same, line for line. Then, EXIT-TICKET-TIMING-ENDS as re-cut by its own lane for this main (`ec991bd71a0746d029ed3517098756ed819909054ed446582718e09fd6180ded`), tree `a4c4478383b5addd15a13d4f08cb44e657de3175`, and 5, tree `52df5a6396734015546a6a8928aee997b7ff4047`. Of this lane's files the merges touched two of code: `functions/shared/submissionIngestion.mjs` and `vite.config.js`. **What was run on this main so far is little (see What was run); READY needs the full list there.**
+
+**On main `2e9ff54b9`, in this order:** 1, `GATE-RIDER-2-GRADING-on-2e9ff54b9.patch`, 3, `GATE-RIDER-4-CI-on-e9327740c.patch`, 6, 7, then EXIT-TICKET-TIMING-ENDS and 5. Then 8, 9A, 9B, 9C and 9D, in that order, held; they may also go on before EXIT-TICKET-TIMING-ENDS and 5. **Do not take the patch in `ahead/`:** it holds a test that is red on purpose. The first patch 4 stopped applying at `e9327740c`, where another step was added at the same place. The first patch 2 stopped applying at `2e9ff54b9` (#929), which adds the same ledger file; the code in it is the same, line for line.
 
 | Patch | Goes on | What it holds | Tree after | sha256 |
 | --- | --- | --- | --- | --- |
@@ -20,11 +24,19 @@ Base commit: main `44403d0d1fe9c7bdb7b7d87ab6cc6a39e4b5615e`. Switch: `GATE_RIDE
 | `GATE-RIDER-6-RIDE-IN-VIEW.patch` | main `761c10b81bf7` + patches 1 to 4 | The picture stays on screen while the cart rides, and then the page moves on to what comes next; its browser check. Needs only patch 3 under it, and goes before or after 4 and 5 | `5a655d7035773aadd9be9374910113680ea5ef77` | `934e1f1561596d078321cd66b5a8de8a4fa58800898e1e0e917d7262ccdb4b56` |
 | `GATE-RIDER-7-YOUR-OWN-TRACK.patch` | main `761c10b81bf7` + patches 1 to 4 and 6 | **Integrator's file:** one label in `functions/shared/serverGrading/tools/gateRider.mjs`. **And the tool's own `GateRider.jsx`:** no dead "Skip the ride" on a closed question. Their tests. After 6 | `8f1820bc8c9bb5070f7898bc7cc0056fdbba99b3` | `4206e51cd3eb5aac89aa30fc54167524caa5db0f502418ea6c29573111ac9b4b` |
 | `GATE-RIDER-8-METHOD-LINES.patch` | main `2e9ff54b9` + 1 to 4, 6 and 7 as listed above | **Held.** The method lines for a closed question, written and called by nothing; their test. Both builds, switch off and on, are byte for byte the same with it and without | `c7fcb55205fcdcf4f4bd2f7bf33c1dbfbe9ed9d9` | `18f31659f8a1517748c2f82fbc827932089358a2f568025004798110619f319c` |
-| `ahead/GATE-RIDER-9-METHOD-TEST-AHEAD.patch` | the same + 8 | **Not to be taken.** One test, red until a screen calls the lines | `9d30d183bee04ef78a1fe9487b5f88c46b0931d5` | `111c0eacb811e7c2ebf16d0697298d195554f48f75b928bedadf5fa84c77e47d` |
+| `GATE-RIDER-9A-REAL-APP.patch` | the same + 8 | **Held. Corrects patch 6, which was audited.** After the third miss with reduced motion the page goes on to the closed card, and after a right answer to "Correct!". The browser check in the real app | `d0e4eae53f893f77ca757226e332859ee4b3a042` | `632d0c58d277e47ef6e782d60f6a6dfab1b6bac4bf5a0f44312ef6934a68e31a` |
+| `GATE-RIDER-9B-THE-RIDE.patch` | the same + 9A | **Held.** The cart only where the track is; the result seen when the cart has stopped | `16c1a126c6c7bd76a3758adfaa5af1ba1b59fd7f` | `e1fb0494d20500ad201760304ae23622a91a3770261c70d8846d49dc5031cffa` |
+| `GATE-RIDER-9C-ROOM.patch` | the same + 9B | **Held.** The layout at all five sizes, with the reference sheet and at 200% text; the ride on a phone; the "nothing moved" sentence brought into view | `3bc89673f5eedd1e519cb72f0fcc5fb0a778a441` | `2bc0e322d3da602affaa0bdf063205adb4f0cbc5f0a3493b9f42fc7fb93c16c8` |
+| `GATE-RIDER-9D-METHOD-NOTE.patch` | the same + 9C | **Held.** The note and test of patch 8, corrected as ruled. No code | `1cf512f5ec801a410e408948e339d3c1ade98235` | `9716ac8aedbb6fef260aeb525d9ca2dd8985fbc8a0853114702512af81d2381d` |
+| `ahead/GATE-RIDER-10-METHOD-TEST-AHEAD.patch` | the same + 9D | **Not to be taken.** One test, red until a screen calls the lines. Was number 9; now also holds a question whose lines name all three pegs | `a3ee9253f2f187c34b4d042a2ff4491d97c95a08` | `f7ecc282c511f0b857c66c82e58ced516eedc95c2d0e58b2e47e1e71b8bf63fd` |
 | `GATE-RIDER-2-GRADING-on-2e9ff54b9.patch` | main `2e9ff54b9` + patch 1 | Patch 2 for that main: its two ledger lines join #929's file | `4adfc8d291c9ed84483470ad3b1b6825470a4b0d` | `dbcdf439b4c8a78476e566ed68138565c58af2ce0a52588ccc51c834b0b018bc` |
+| `GATE-RIDER-1-SWITCH-on-c9734b4b6.patch` | main `c9734b4b6` | Patch 1 for that main: its line joins two new ones in the switch table | `680b32c6109035690795338e1bc9cfbcd37cb41a` | `f3e914cab4afc8ae177e0465c3d2b8e9b54a385c246d8d96807d8e1f34edc035` |
+| `GATE-RIDER-2-GRADING-on-c9734b4b6.patch` | the same + that patch 1 | Patch 2 for that main: its two ledger lines join main's new ones | `96769296893a717f4e30bab6798f315d552feabe` | `faf3d360dbefcbcf9a965c18018f7099ec2dab9ae3f90a53a9c42d13cba94460` |
 | `GATE-RIDER-4-CI-on-e9327740c.patch` | main `e9327740c` + patches 1 to 3 | Patch 4 for that main and later | `dc3496781ce220cce9652546f78cfed5e71bbc3e` | `c3f3843aaf67f9aa330baaef52a2bc04929044fd212d543495a345cd50c612f0` |
 
-Trees after each, on the three later mains. The switch ledger exits 0 at every step on `2e9ff54b9`; on the two earlier mains it was run up to patch 6.
+Trees after each on `c9734b4b6`, each with the switch ledger at exit 0: 1 `680b32c6109035690795338e1bc9cfbcd37cb41a`; 2 `96769296893a717f4e30bab6798f315d552feabe`; 3 `14d6f242150fa9fce789329e5d5ac1244cbf724d`; 4 `2e9ffb9ea1881723353d2ee4f9626551b7bc01f4`; 6 `7d46f1184459ead8ad1502f34523e713997c7bbe`; 7 `f1ddc32ce744a26eaf9287df867915d2759bf0d9`; 8 `bf50c6c3aaab8c8f038b288ff2cab35c8778133b`; 9A `624c8dee34ee42a6b496217a01d6654715378cab`; 9B `6cb1aa14c8afe59505083f4ac45f743c284bc3ae`; 9C `1af3143d0e8f984b655e0af541f12614d2cb2584`; 9D `a3ad18fdafa390ab49e0e28ceab4aed84e5e57db`. On `2e9ff54b9`: 8 `c7fcb55205fcdcf4f4bd2f7bf33c1dbfbe9ed9d9`, then 9A to 9D as in the table above, then EXIT-TICKET-TIMING-ENDS `b91be989231d36dc0dd7d1ba13ebced4ba1d69c7` and 5 `3187b68e11d7a0189ae99af3b49e4505fb532790`.
+
+Trees after each of 1 to 7, on the three mains before it. The switch ledger exits 0 at every step on `2e9ff54b9`; on the two earlier mains it was run up to patch 6.
 
 | After | on `761c10b81bf7` | on `e9327740c` | on `2e9ff54b9` |
 | --- | --- | --- | --- |
@@ -45,7 +57,7 @@ Do not take the earlier cuts: `d13c723b…`, `1aa5d169…` and `edd40bc4…`. No
 
 After Submit the page scrolls to the words of the verdict, and at 1366 by 768 that took the top of the picture under the app's bars. Now the picture and the tool's own verdict stay in view while the cart rides. When it stops, the page goes as far as it must to show what comes next (the lanes lead's ruling, 23 December, 04:43 UTC). Measured on the test page with a copy of the lesson's bars (`gateRider.html?shell=app`), the same from the top of the page and with the tool scrolled up to work on it:
 
-**Two limits, found later in the real app** (the walk of 23 December, `docs/handoffs/lanes/build-gate-rider.md`). The test page lacks the second row the lesson's bottom bar grows when a question closes: in the real app, at 1366 by 768, the platform's "Correct!" is hidden behind it, not 92% in view as below. And with reduced motion on, a question missed three times stops at the first line of its closed card. Neither is fixed yet.
+**Wrong in two cases, found later in the real app; patch 9A corrects both.** The test page lacks the second row the lesson's bottom bar grows when a question closes: in the real app, at 1366 by 768, the platform's "Correct!" was hidden behind it, not 92% in view as below. And with reduced motion on, a question missed three times stopped at the first line of its closed card.
 
 | Outcome | Picture during the ride, before this patch | Picture during the ride, now | The tool's verdict during the ride | The platform's words during the ride, then after it | What comes next, and is it in view after the ride |
 | --- | --- | --- | --- | --- | --- |
@@ -79,7 +91,36 @@ It touches two product files: the grader, for the label, and `GateRider.jsx`, fo
 The design and its two conditions: [build-gate-rider-worked-solution.md](../../docs/handoffs/lanes/build-gate-rider-worked-solution.md). It waits for the integrator's design check before a screen may call the lines.
 
 - **Patch 8** adds `functions/shared/toolMath/gateRider/gateRiderMethod.mjs` and its six tests. Three mutations each turned them red. `tests/tools`, whole folder: 2,058 of 2,058. On `2e9ff54b9` with patches 1 to 8 and EXIT-TICKET-TIMING-ENDS (tree `acf2712ef1c8221452a41f02868861cf58027b45`): the full platform suite, once, alone: 22,224 tests, 22,222 pass, 0 fail, 2 skipped.
-- **`ahead/GATE-RIDER-9`**: 5 of its 7 cases pass and 2 fail, on purpose. In a scratch copy that calls the lines, 7 of 7 pass; shown too early, the four open cases fail; shown while the result is held back, that case fails.
+- **`ahead/GATE-RIDER-10`** (was number 9): 10 of its 14 cases pass and 4 fail, on purpose. Each state is tried on two questions, one of them the question whose lines name all three pegs. In a scratch copy that calls the lines, 14 of 14 pass; shown too early, the eight open cases fail; shown while the result is held back as well, all ten fail.
+
+## Patches 9A to 9D: what the walk in the real app found
+
+**9A corrects patch 6, which had been audited.** The two cases audit one's own run could not see, because this lane's test page could open on the third try and its bottom bar never grew:
+
+1. **Three misses from the first, with reduced motion on.** The tool is told of a miss that offers a hint, and a moment later of a question that has closed. The page went to the hint and stayed, with one line of the closed card showing. It now goes on.
+2. **A right answer at 1366 by 768.** The lesson's bottom bar grows a second row as the question closes, over "Correct!". The page now moves on to it.
+
+**9B, the ride.** The cart is drawn only where all of it stands on the track inside the picture. "The cart stopped." and "Every gate cleared." are seen once it has stopped; a screen reader has them at once, as before. The page then rests one second before it moves on. A ride lasts between 1.2 and 3 seconds.
+
+**9C, room.** The layout follows the tool's own width and the student's text size. No name is cut and every button can be pressed at all five sizes, at 200% text at all five, and with the reference sheet open. Below 1000 pixels wide the app lays the sheet over the work of every tool, so there it was opened and closed again. On a phone the picture stays in view while the cart rides, though the lesson itself scrolls back to Submit.
+
+**No new words.** A student who presses Submit with nothing moved is told what they were told before: "Nothing has been moved yet. Slide a peg or change the stretch first." It is now brought into view each time.
+
+**What 9C does not fix, on a phone held sideways (844 by 390).** The lesson's own bars leave about 150 to 175 pixels. The closed card and the platform's "Not quite" box with "Show a hint" are taller than that, so they show from their first line and the rest needs a scroll. After the last miss the row of numbers under the picture is cut while the cart rides.
+
+**9D** changes the note and the test of patch 8, and no code: the lines of some questions together name every peg.
+
+Pictures after the change: [laptop](../../docs/handoffs/lanes/build-gate-rider-walk/after-laptop.png), [phone](../../docs/handoffs/lanes/build-gate-rider-walk/after-phone.png), [phone held sideways](../../docs/handoffs/lanes/build-gate-rider-walk/after-phone-sideways.png). The pictures before are in the same folder.
+
+### Existing checks these patches edit
+
+| Check | Patch | What changed | Main's own copy on the patched code |
+| --- | --- | --- | --- |
+| `tests/platform/forcedColorsStylesheet.test.mjs` | 3 | One line added to the list of drawings: Gate Rider's picture. No expectation changed | exit 0, 28 of 28 |
+| `tests/platform/fixtures/toolDraftScenes.mjs` and `helpers/toolDraftRender.mjs` | 3 | A scene for Gate Rider, and its switch. No expectation changed | `toolDraftRestoreSweep`: exit 1, one of 4: "every field a tool keeps in its draft is rendered by a scene". That is the test asking for the scene. `toolDraftDamagedRestore` and `moduleDraftDamagedRestore`: exit 0 |
+| `tests/browser/gateRider.mjs`, this lane's own, not on main | 9A | The section INVIEW is retired, as the lanes lead ruled: its page could start at the third try. The same things and more are now checked in `gateRiderApp.mjs` | Not on main. Patch 8's copy of INVIEW on the patched code: exit 1, at its first miss, "the cart was still rolling at every look", because 9B makes a short ride shorter. It stops there; its later cases were not reached |
+| `tests/browser/gateRiderApp.mjs`, this lane's own | 9C | Three more sizes, a new section, more checks. At 844 by 390 only, "all in view" became "from its first line, as much as fits", for the reason above | Not on main |
+| `tests/tools/gateRiderMethod.test.mjs`, this lane's own | 9D | One title, "no line holds a right track" to "no line writes out a right track", and one new test | Not on main |
 
 ## Exit Tickets, Quizzes and Tests (the owner, Q257)
 
@@ -117,6 +158,19 @@ The check reads titles only to catch a section that was mistyped or named as a t
 - Exit ticket timing: see the top of this page.
 
 ## What was run
+
+**With patches 9A to 9D** (23 December, main `2e9ff54b9`):
+
+- **The real app** (`tests/browser/gateRiderApp.mjs`; `gateRider.mjs` runs it too, so CI's step does): the platform's own signed-in student screen on the repository's made-up school, a lesson of made-up Gate Rider questions, every try sent from the first, at 1366x768, 1024x768, 768x1024, 390x844 and 844x390: 299 checks, 0 failed. No request left the machine. The database there is the repository's in-memory stand-in, not the emulators.
+- The older test page at 1366 by 768: 828 checks, 0 failed.
+- **Mutations.** 9A: ten, each red. 9B: five, each red. 9C: thirteen, each red; seven of them ran before the last simplification, which left the code they break as it was. Three more did not turn a check red, and the code they touched was taken out.
+- Off build with everything: byte for byte main's (784 files). First load by content, switch on: +10 sign-in, +198 student, +207 teacher, as before 9A; off, 0. The budget check passes on both builds.
+- This tool's tests in node, 78 of 78. `tests/tools`, whole folder: 2,060 of 2,060. The full platform suite with EXIT-TICKET-TIMING-ENDS and 5 (tree `3187b68e11d7a0189ae99af3b49e4505fb532790`): 22,224 tests, 22,222 pass, 0 fail, 2 skipped, run beside the browser jobs.
+- The plain checks of `full-platform-suite.yml`, on that tree: 17 commands, each exit 0 (Path release, Algebra seeds, release authority, the three Challenge audits, SAT, ACT, TSIA2 and CCMR seeds, the authoring validator, the authoring boundary, legacy source, theme colours, answer acceptance, lint). On main alone they were not run here; CI's run 51261092933 on that commit passed. The ledger exits 0 for each patch.
+- Not run for 9A to 9D: the emulator suites and the functions manifest. No server file changes; 9D changes a comment in one shared file nothing calls.
+- **On main `c9734b4b6`**, patches 1 to 9D: this tool's tests with main's own `serverDecidesEveryMark`, the forced-colours test and `testsAffected`, 119 of 119; the emulator tests, 6 of 6; the off build byte for byte that main's (784 files); first load by content, switch on, +11, +213 and +223, off 0; lint exit 0; with the re-cut EXIT-TICKET-TIMING-ENDS and 5, 59 of 59. The full suite, `tests/tools`, the plain checks and the browser checks have not been run on this main yet. Its new rule, that the server keeps no device's mark for a question it can mark, suits Gate Rider: the server marks every try, and holds work it cannot read.
+- **CI's browser jobs**: the table is in the [status page](../../docs/handoffs/lanes/build-gate-rider.md#cis-browser-checks).
+
 
 **With patches 6 and 7** (23 December):
 

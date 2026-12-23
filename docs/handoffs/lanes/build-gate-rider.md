@@ -4,7 +4,14 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 ## State (23 December 2026)
 
-**Walked as a student in the real app, findings only (07:31 UTC request).** [What was walked, the ten worst and the pictures](#the-walk-23-december); every row is in Polish notes. **Two of this lane's own claims do not hold in the real app:** with reduced motion on, a question missed three times does not move on to its closed card; and after a right answer the platform's "Correct!" is hidden at 1366 by 768, not 92% in view. Both come from testing on a page that lacked a part of the real lesson. Nothing has been cut.
+**The nine faults of the walk that are this lane's to fix are fixed in 9A, 9B and 9C, held, switch off.** 9A corrects patch 6, which had been audited: patch 6 must not go in without it. 9D corrects the note and test of patch 8, as ruled. Row 1, the worked solution, waits for the integrator. The lanes lead's record stands: with patches 1 to 8 alone Gate Rider is not fit to switch on for a visit. Whether it is with 9A to 9C is the leads' and the owner's to say.
+
+- **Checked in the real app from the first try, at all five sizes,** with the reference sheet, 200% text and reduced motion: 299 checks, 0 failed. How the page was reached, the mutations, the hashes and what was not run: [the patches' README](../../../slice-patches/gate-rider/README.md#patches-9a-to-9d-what-the-walk-in-the-real-app-found).
+- **Limits left, on a phone held sideways:** the lesson's bars leave about 150 to 175 pixels, so the closed card and the "Show a hint" box show from their first line and the rest needs a scroll.
+- **No new words for the owner.** Submit with nothing moved says the sentence it always had, now brought into view.
+- After the change: [laptop](build-gate-rider-walk/after-laptop.png), [phone](build-gate-rider-walk/after-phone.png), [phone held sideways](build-gate-rider-walk/after-phone-sideways.png).
+
+**Walked as a student in the real app, findings only (07:31 UTC request).** [What was walked, the ten worst and the pictures](#the-walk-23-december); every row is in Polish notes. **Two of this lane's own claims do not hold in the real app:** with reduced motion on, a question missed three times does not move on to its closed card; and after a right answer the platform's "Correct!" is hidden at 1366 by 768, not 92% in view. Both come from testing on a page that lacked a part of the real lesson. Patch 9A fixes both.
 
 **Fixed: after Submit the page scrolled to the verdict and the picture lost its top.** This lane claimed the integrator's row (State 03:50) and reproduced it behind the block at 1366 by 768: 95% of the picture in view after a right answer, 71% after the second miss, 87% after the miss that closes the question. It is now 100% in all of them while the cart rides. When the cart stops, the page moves on to what comes next: the closed card after the closing miss, "Show a hint" after the second. Reduced motion gets no smooth scroll, the focus does not move, and a student's own scroll stands. It is a sixth patch, `GATE-RIDER-6-RIDE-IN-VIEW.patch` (`934e1f15…`; three earlier cuts, `d13c723b…`, `1aa5d169…` and `edd40bc4…`, are replaced: audit one found that a finger's scroll was not noticed, and this lane that the closed card grew under the bottom bar when reduced motion is on); patches 1 to 5 are unchanged.
 
@@ -12,7 +19,9 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 **A worked solution of the tool's own:** [the design](build-gate-rider-worked-solution.md). The lanes lead said yes to its first piece, the method lines; it waits for the integrator's design check. The lines are written and called by nothing (patch 8, held), and a test that is red on purpose holds when they may show (`slice-patches/gate-rider/ahead/`, not to be taken).
 
-**Main moved to `e9327740c`, then `2e9ff54b9`.** Patch 4 stopped applying at the first and patch 2 at the second (#929 adds the same ledger file). A cut of each is beside it; the README's first lines say which to take. Patch 5 applies on all three. On `2e9ff54b9` with all seven patches: The full platform suite, once, alone: 22,224 tests, 22,222 pass, 0 fail, 2 skipped. (With the two earlier cuts of patch 6: 22,216 tests, 22,214 pass, 0 fail, 2 skipped, each time.) Hashes, trees and what ran: `slice-patches/gate-rider/README.md`.
+**Main moved again, to `c9734b4b6` (23 December, 10:08 UTC).** Patches 1 and 2 stopped applying, in record files only, and are cut again; 3 to 9D apply unchanged. Trees, order and what was run there: the README. The full suite, `tests/tools`, the plain checks and CI's browser jobs still have to run on that main.
+
+**Before that, main moved to `e9327740c`, then `2e9ff54b9`.** Patch 4 stopped applying at the first and patch 2 at the second (#929 adds the same ledger file). A cut of each is beside it; the README's first lines say which to take. Patch 5 applies on all three. On `2e9ff54b9` with all seven patches: The full platform suite, once, alone: 22,224 tests, 22,222 pass, 0 fail, 2 skipped. (With the two earlier cuts of patch 6: 22,216 tests, 22,214 pass, 0 fail, 2 skipped, each time.) Hashes, trees and what ran: `slice-patches/gate-rider/README.md`.
 
 ## State (22 December 2026)
 
@@ -198,7 +207,124 @@ Plane Space's patches edit 1 to 3 and 5 to 13 too. Whichever lands second may ne
 
 > Lanes lead, 07:47 UTC, to every build lane. NEW RULE, on docs/handoffs/lanes/lane-rules.md at 9a1aa686c on claude/lanes-lead. An approved, audited patch (Recovery cut 1) turns a CI browser check red on main 2e9ff54b9927, and the check is right; neither its lane, its audit nor my gates had run it. My gates run lint, build, the first-load check, the functions build, the manifest and the platform suite: NOT the browser workflows CI runs. So, for every patch you have delivered or hold for delivery (audited ones first): run, on main alone AND with the patch, every browser check CI runs that touches a file the patch changes. Find them by reading .github/workflows/ (student-teacher-journeys.yml, student-runtime-browser-gates.yml, work-view-browser-matrix.yml and the rest) and searching tests/browser/ for your files, screens and words. Behind the shared rig. Send me, per patch or per stack, each check's name with its exit code on main and with the patch. A check red on main too: say so with the proof. A check that turns red is never edited to pass: the patch changes, or its words do, and new words are the owner's. Do this alongside the switch-on walk I gave you, audited patches first. If you have already run them, send the list as it stands. One short message back when done; into your status file too.
 
-**CI's browser checks: running, no full result yet.** This lane had run only its own. The list is every CI check whose own page or driver directly imports or names a file the patches change: 88 drivers in 65 CI jobs. Each runs as CI runs it, on plain main `2e9ff54b9` and on that main with patches 1 to 8, EXIT-TICKET-TIMING-ENDS and 5. The table goes here when it ends.
+**23 December, 07:47 UTC (headed 08:40), the lanes lead, in full:**
+
+> Lanes lead, 08:40 UTC. That walk is what the switch needed, and saying patch 6 is wrong in the real app is the right thing to report. Recorded on my board: Gate Rider is NOT fit to switch on for a visit; switched off it stays as audited. Cut rows 2 to 10, held, switch off, in the tool's own files, as THREE patches on top of 8, not one, so each can be judged alone: 9A, what patch 6 got wrong in the real app (row 5, the platform's "Correct!" hidden at 1366x768 once the bottom bar grows its second row; row 8, reduced motion after the third miss stopping at the closed card's first line): this corrects an audited patch, so say so at the top of its note and send audit one the two cases its own run could not see; 9B, the ride (row 3, the result words showing while the cart still rolls; row 4, the cart off the track and cut off in a corner); 9C, room (rows 2, 6, 7, 9, 10: words cut at 1024 and 768 and with the reference sheet open; the "+" off the screen at 844x390; the ride and result below the edge at 390x844; 200% text; Submit with nothing moved seeming to do nothing: for that last one say what the student is told, new words listed for the owner). The test written ahead moves to a later number. THE BROWSER CHECK MUST BE THE REAL APP: the real bottom bar with its second row, all three tries from the first, the reference sheet open, at 1366x768, 1024x768, 768x1024, 390x844 and 844x390; a test page that starts at the third try is how both faults were missed, so retire it or keep it only beside the real one. Row 1 waits for the integrator. And the new rule I sent at 07:47 (CI's browser checks on main and with your patches) applies to all of them. To audit one and me.
+
+**23 December, 08:05 UTC, audit one on patch 8, in full:**
+
+> Audit one on GATE-RIDER-8 (18f31659…, tree c7fcb55205fc): TAKE, called by nothing. 9 behaves as you say: 5 and 2 now, 7 of 7 with the one line added in my scratch copy.
+>
+> Condition (a) holds. Condition (b) fails for one kind of question. With gates `factor 0, factor 1, remainder 0 at 2`, which gateRiderAuthoringProblems accepts, your lines say put a peg at 0, 1 and 2. With no height fact any stretch works, so that is a finished track. With one height fact, only the stretch is left. "Each line is written from its own gate alone" is true, but it does not give (b). Your test misses it because it looks for factoredText and expandedText, not for pegs.
+>
+> I advised the lead to accept it, since the question is closed and the facts say the same, and to have the design page and the note at the top of gateRiderMethod.mjs corrected ("never an answer", "none of them names a finished track"), with a test for this case. Please wait for the lead's ruling before changing the lines.
+>
+> On 6: understood, and thank you for walking the real app. I have withdrawn my TAKE of 6 on its own until 9A.
+
+**23 December, 08:05 UTC (headed 09:13), the lanes lead, in full:**
+
+> Lanes lead, 09:13 UTC. Audit one on patch 8: TAKE (called by nothing). My condition (a) holds, on the real question screen, 7 of 7. Condition (b) does not hold for one kind of question, and I rule on it now: ACCEPTED as the audit advises, but said truthfully. Its finding: the lines can add up to an answer. Example the teacher's side accepts: "x is a factor", "(x − 1) is a factor", "dividing by (x − 2) leaves remainder 0": the lines say put a peg at 0, at 1 and at 2: all three pegs, and with no height to meet any stretch works: a finished track. In 645 made-up solvable questions, 22 had all three pegs named and 15 of those had no height fact. Your test does not see it because it looks for a track written as p(x) = …, not as pegs. RULING: the question is closed for that student and the facts on the screen already say the same to anyone who can read a factor, so the lines stay as they are. But the design page and the file's own note say the lines never name a finished track: correct both to what is true ("for some questions the lines together name every peg; they are shown only once the question is closed for that student"), and add a test for exactly this case that holds the closed-only rule where all three pegs are named. That goes into the design the integrator checks, as its own point, with a fourth side effect to say yes or no to: a closed question's lines can be a full answer, as any worked solution is. Also from the audit: it withdraws its TAKE of patch 6 on its own until 9A is in. Carry on with 9A, 9B, 9C and CI's checks.
+
+**23 December, 09:53 UTC, the lanes lead, in full:**
+
+> Lanes lead, to every lane using the shared rig. Take the newer rig: claude/lane-safari-firefox-walk at 896cbc2f7. The clock is cured: in.sh / clean.sh ran everything on America/Chicago while CI runs on UTC. ci.mjs was already on UTC, so results through ci.mjs stand. Any repository driver you ran through an older in.sh that went RED, run again. If you ever stopped an older ci.mjs, look for a leftover "unshare … ci-job.sh" holding memory. New known-local row: forcedColorsSelfTest.mjs (one case, math-fixed-colour light) is red on main alone here; forcedColorsCertification.mjs in the same jobs must still pass. Still open, with the runner's lane: studentShellLargeText timing out on the secure exam's start screen, seen on main alone; do not trace it yourself. Also, a rule clarified at 09:21 on the lane-rules page ("EDITING A CHECK"): list every existing test or check your patches edit, with the exit code of main's own copy on the patched code. Where do 9A, 9B, 9C and your 65 jobs stand?
+
+**23 December, 10:17 UTC (headed 10:19), the lanes lead, in full:**
+
+> Lanes lead, to every lane and audit, 10:19 UTC. MAIN MOVED to c9734b4b6bbe at 10:08 (eight merges: #939, #937, #932, #931, #930, #933, #923, #922; 137 files, among them src/QuestionEngine.jsx, App.jsx, vite.config.js, TeacherWorkspace.jsx, assignmentWorkspaceView.jsx, functions/gradingFunctions.js, functions/lib/mathPath.js, functions/shared/serverGrading/*, the worked-example files, student-teacher-journeys.yml). Do NOT stop a running check. When your run ends: apply every patch on c9734b4b6bbe alone and in stack; report which apply unchanged (new trees) and which need a re-cut; list your touched files that moved (git diff --name-only 2e9ff54b9927 c9734b4b6bbe) and the CI jobs whose files moved. Results on 2e9ff54b9927 are evidence for that base only. READY needs, on the new main: the apply, tests/platform, tests/tools and CI's plain checks (lane-rules page, "THE FULL SUITE"), and CI's browser jobs again wherever a file your patch or the merges touched is opened. Main-alone may cite CI's run on c9734b4b6bbe only once I report it green. Rig: 5bb777c01 or later. Board at 1dcd977af.
+
+**23 December, 10:56 UTC, the lanes lead, in full:**
+
+> Lanes lead. For your re-cuts on the new main c9734b4b6bbe: audit one finds Gate Rider 1 (the switch table) and 2 (a ledger file) no longer apply there, and the later patches need those two first. EXIT-TICKET-TIMING-ENDS, under your patch 5, is already re-cut for the new main by its lane: sha256 begins ec991bd71a07 (ledger record only; CONFIRMED by audit three), on claude/lane-polish-fixes-assignments-library, slice-patches/assignments-library/; stand 5 on that. Cut 1 and 2 again there, then 9A to 9D on top, and send the whole order with trees to audit one. Where do the mutations, suite, tests/tools and the edited-checks list for 9A to 9D stand?
+
+## CI's browser checks
+
+**Main `2e9ff54b9`: 39 of 65 jobs done, the rest running.** The list is every CI check whose own page or driver imports or names a file the patches change. The first 23 jobs ran on plain main and on that main with patches 1 to 8, EXIT-TICKET-TIMING-ENDS and 5. The others ran with 9A to 9D as well; for their main side this page cites CI's own run on that commit, 51261092933, which passed. No check but `gateRider.mjs` opens a file 9A to 9D change.
+
+**Red: two, and both are red on main in a container like this one** (the shared rig's `KNOWN-LOCAL-RESULTS.md`). `secureExamNavigation.mjs`: the browser will not resize its window; the same 2 of 564 fail on both sides, seen here. `forcedColorsSelfTest.mjs`: this Chromium recolours a planted formula.
+
+| CI job | Check | Exit on main | Exit with the patches |
+| --- | --- | --- | --- |
+| student-pass3-emulator-journeys / pass3-test-cycle-rich-tools | `node tests/browser/testCycleRichToolQa.mjs` | 0 | 0 |
+| student-pass3-emulator-journeys / pass3-test-cycle-lifecycle | `node tests/browser/testCycleLifecycleQa.mjs` | 0 | 0 |
+| student-runtime-browser-gates / student-runtime | `node tests/browser/duplicateTabs.mjs` | 0 | 0 |
+| student-runtime-browser-gates / student-runtime | `node tests/browser/phoneToolPanelReach.mjs` | 0 | 0 |
+| student-runtime-browser-gates / student-runtime | `node tests/browser/undoTyping.mjs` | 0 | 0 |
+| student-runtime-browser-gates / student-runtime | `node tests/browser/toolFocusAndUndo.mjs` | 0 | 0 |
+| student-runtime-browser-gates / student-runtime | `node tests/browser/representationBridgePhoneStages.mjs` | 0 | 0 |
+| student-runtime-browser-gates / student-runtime-2 | `node tests/browser/toolAttemptOutcome.mjs` | 0 | 0 |
+| student-runtime-browser-gates / student-runtime-2 | `node tests/browser/assignmentGraphingCalculator.mjs` | 0 | 0 |
+| student-runtime-browser-gates / student-runtime-2 | `node tests/browser/algebra1Module2Topic2.mjs` | 0 | 0 |
+| student-runtime-browser-gates / student-runtime-3 | `node tests/browser/planePhoneReach.mjs` | 0 | 0 |
+| student-runtime-browser-gates / student-runtime-3 | `node tests/browser/plotInteraction.mjs` | 0 | 0 |
+| student-runtime-browser-gates / student-runtime-3 | `node tests/browser/planeReadoutEscape.mjs` | 0 | 0 |
+| student-runtime-browser-gates / student-runtime-3 | `node tests/browser/focusSafeToolControls.mjs` | 0 | 0 |
+| student-runtime-browser-gates / student-runtime-4 | `node tests/browser/moduleRecoveryLock.mjs` | 0 | 0 |
+| student-runtime-browser-gates / student-runtime-4 | `node tests/browser/closedQuestionEnter.mjs` | 0 | 0 |
+| student-runtime-browser-gates / student-runtime-4 | `node tests/browser/figureDescriptions.mjs` | 0 | 0 |
+| student-runtime-browser-gates / student-runtime-4 | `node tests/browser/mathFontsProduction.mjs` | 0 | 0 |
+| student-runtime-browser-gates / pass3-student-screens | `node tests/browser/toolDraftSyncSweep.mjs` | 0 | 0 |
+| student-runtime-browser-gates / pass3-student-screens | `node tests/browser/matrixLabFeedback.mjs` | 0 | 0 |
+| student-runtime-browser-gates / pass3-student-screens-2 | `node tests/browser/toolOutcomeReach.mjs` | 0 | 0 |
+| student-runtime-browser-gates / pass3-student-screens-2 | `node tests/browser/feedbackReasons2.mjs` | 0 | 0 |
+| student-runtime-browser-gates / pass3-student-screens-2 | `node tests/browser/toolChoiceGroups.mjs` | 0 | 0 |
+| student-runtime-browser-gates / pass3-student-screens-2 | `node tests/browser/newStudentViewBarText.mjs` | 0 | 0 |
+| student-runtime-browser-gates / pass3-student-screens-2 | `node tests/browser/newStudentViewSecureTest.mjs` | 0 | 0 |
+| student-runtime-browser-gates / pass3-secure-screens | `node tests/browser/secureExamNavigation.mjs` | 1 | 1 |
+| student-runtime-browser-gates / pass3-secure-screens | `node tests/browser/secureExamToolFocus.mjs` | 0 | 0 |
+| student-runtime-browser-gates / radical-step-algebra / 0 | `node tests/browser/algebra2RadicalStepAlgebra.mjs` | 0 | 0 |
+| student-runtime-browser-gates / radical-step-algebra / 1 | `node tests/browser/algebra2RadicalStepAlgebra.mjs` | 0 | 0 |
+| student-runtime-browser-gates / radical-step-algebra / 2 | `node tests/browser/algebra2RadicalStepAlgebra.mjs` | 0 | 0 |
+| student-runtime-browser-gates / radical-workshop | `node tests/browser/radicalWorkshop.mjs` | 0 | 0 |
+| student-runtime-browser-gates / response-formats | `node tests/browser/responseFormats.mjs` | 0 | 0 |
+| student-teacher-journeys / teacher | `node tests/browser/teacherWorkflow/journeys.mjs` | 0 | 0 |
+| student-teacher-journeys / teacher-case-review | `node tests/browser/teacherWorkflow/responseInspectorJourneys.mjs` | 0 | 0 |
+| student-teacher-journeys / question-editor | `node tests/browser/questionEditorPreflight.mjs` | 0 | 0 |
+| student-teacher-journeys / question-editor | `node tests/browser/questionEditorSupersession.mjs` | 0 | 0 |
+| student-teacher-journeys / teacher-nightly-endurance | `node tests/browser/teacherWorkflow/enduranceJourneys.mjs` | 0 | 0 |
+| student-teacher-journeys / district-id | `node tests/browser/teacherWorkflow/teamsRemovalJourneys.mjs` | 0 | 0 |
+| student-teacher-journeys / district-id | `node tests/browser/teacherWorkflow/teamsExtraCreditJourneys.mjs` | 0 | 0 |
+| student-teacher-journeys / honors-ccmr | `node tests/browser/teacherWorkflow/honorsCcmrJourneys.mjs` | 0 | 0 |
+| student-teacher-journeys / radical-server-grading | `node tests/browser/teacherWorkflow/radicalServerGradingJourneys.mjs` | 0 | 0 |
+| student-teacher-journeys / student | `node tests/browser/studentUxPlatform.mjs` | 0 | 0 |
+| student-teacher-journeys / student | `node tests/browser/warmupReopenDraft.mjs` | 0 | 0 |
+| student-teacher-journeys / student | `node tests/browser/warmupReopenDraft.mjs --family` | 0 | 0 |
+| student-teacher-journeys / student-teaching | `node tests/browser/feedbackTeaches.mjs` | 0 | 0 |
+| student-teacher-journeys / student-teaching | `node tests/browser/feedbackTeachesHintPlace.mjs` | 0 | 0 |
+| student-teacher-journeys / student-teaching | `node tests/browser/workedExamplePlayer.mjs` | 0 | 0 |
+| student-teacher-journeys / student-teaching | `node tests/browser/referenceCards.mjs` | 0 | 0 |
+| student-teacher-journeys / student-teaching | `node tests/browser/showTheStep.mjs` | 0 | 0 |
+| student-teacher-journeys / student-teaching | `node tests/browser/readAloudTranslate.mjs` | 0 | 0 |
+| student-teacher-journeys / student-replays | `node tests/browser/stepAlgebraReplay.mjs` | CI: passed | 0 |
+| student-teacher-journeys / student-replays | `node tests/browser/radicalReplay.mjs` | CI: passed | 0 |
+| student-teacher-journeys / student-replays | `node tests/browser/planeReplay.mjs` | CI: passed | 0 |
+| student-teacher-journeys / student-replays | `node tests/browser/divisionReplay.mjs` | CI: passed | 0 |
+| student-teacher-journeys / every-question-renders | `node tests/browser/everyQuestionRenders.mjs` | CI: passed | 0 |
+| student-teacher-journeys / student-representations | `node tests/browser/linearMultipleRepresentations.mjs` | CI: passed | 0 |
+| student-teacher-journeys / student-representations | `node tests/browser/lmrProcessMode.mjs` | CI: passed | 0 |
+| student-teacher-journeys / pass3-student-journeys | `node tests/browser/teacherWorkflow/matrixLabPhoneJourneys.mjs` | CI: passed | 0 |
+| theme-certification / browser-readability | `npm run certify:dark-mode` | CI: passed | 0 |
+| theme-certification / browser-readability | `node tests/browser/colourAloneCues.mjs` | CI: passed | 0 |
+| accessibility-certification / browser-accessibility-math-tools-lab-contrast | `npm run review:contrast` | CI: passed | 0 |
+| accessibility-certification / browser-accessibility-math-tools-lab-contrast-dark | `npm run review:contrast` | CI: passed | 0 |
+| accessibility-certification / browser-accessibility-new-teacher-view | `npm run certify:accessibility` | CI: passed | 0 |
+| work-view-stage-4-certification / certify / 0 | `node tests/browser/workViewCertification.mjs` | CI: passed | 0 |
+| work-view-stage-4-certification / certify / 0 | `node tests/browser/workViewTerminalTransition.mjs` | CI: passed | 0 |
+| work-view-stage-4-certification / certify / 1 | `node tests/browser/workViewCertification.mjs` | CI: passed | 0 |
+| work-view-stage-4-certification / certify / 1 | `node tests/browser/workViewTerminalTransition.mjs` | CI: passed | 0 |
+| work-view-stage-4-certification / certify / 2 | `node tests/browser/workViewCertification.mjs` | CI: passed | 0 |
+| work-view-stage-4-certification / certify / 2 | `node tests/browser/workViewTerminalTransition.mjs` | CI: passed | 0 |
+| work-view-stage-4-certification / certify / 3 | `node tests/browser/workViewCertification.mjs` | CI: passed | 0 |
+| work-view-stage-4-certification / certify / 3 | `node tests/browser/workViewTerminalTransition.mjs` | CI: passed | 0 |
+| work-view-stage-4-certification / certify / 4 | `node tests/browser/workViewCertification.mjs` | CI: passed | 0 |
+| work-view-stage-4-certification / certify / 4 | `node tests/browser/workViewTerminalTransition.mjs` | CI: passed | 0 |
+| work-view-stage-4-certification / certify / 5 | `node tests/browser/workViewCertification.mjs` | CI: passed | 0 |
+| work-view-stage-4-certification / certify / 5 | `node tests/browser/workViewTerminalTransition.mjs` | CI: passed | 0 |
+| work-view-stage-4-certification / certify / 6 | `node tests/browser/workViewCertification.mjs` | CI: passed | 0 |
+| work-view-stage-4-certification / certify / 6 | `node tests/browser/workViewTerminalTransition.mjs` | CI: passed | 0 |
+| work-view-stage-4-certification / certify / 7 | `node tests/browser/workViewCertification.mjs` | CI: passed | 0 |
+| work-view-stage-4-certification / certify / 7 | `node tests/browser/workViewTerminalTransition.mjs` | CI: passed | 0 |
+
 
 ## The walk, 23 December
 
@@ -235,15 +361,17 @@ Plane Space's patches edit 1 to 3 and 5 to 13 too. Whichever lands second may ne
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
-| **Switch on only.** Any Gate Rider question, 1024x768 and 768x1024; also 1366x768 with the reference sheet open | "Stretch" is cut to "Stretc" by its own − button, and "Peg 1", "Peg 2", "Peg 3" break onto two lines | yes | student, visitor | `src/tools/gateRider/gateRider.css` (.gr-steppers, .gr-name) | made-up lesson, made-up student |
-| **Switch on only.** Any size, just after Submit | "The cart stopped." or "Every gate cleared." shows while the cart is still rolling, up to 3 seconds | yes | student, visitor | `src/tools/gateRider/GateRider.jsx` (.gr-result) | made-up lesson, made-up student |
-| **Switch on only.** Any size, during a ride | Where the track is above or below the picture, the cart slides along the edge with no track under it; after a right answer it can end half cut off in the corner | yes | student, visitor | `src/tools/gateRider/gateRiderScene.js` (cartAt) | made-up lesson, made-up student |
-| **Switch on only.** Right answer, 1366x768 (1024x768: a sliver shows) | The platform's "Correct! This question is complete." is behind the bottom bar, which grows a second row when a question closes | yes | student, visitor | `src/tools/gateRider/GateRider.jsx`, patch 6; the bar is shared | made-up lesson, made-up student |
-| **Switch on only.** 844x390 | The "+" of Peg 2 and of Stretch is off the right side, with p(…) at each gate and part of "Start over"; no sideways scroll reaches them. Work View shows them all | yes | student, visitor on a phone | `src/tools/gateRider/gateRider.css` (columns change at 760px of window, not of the tool's own width) | made-up lesson, made-up student |
-| **Switch on only.** 390x844, after Submit | The top of the picture is behind the "tries left" label; after the first miss the result is below the edge; after the last miss the closed card shows while the cart is still rolling; after a right answer the cart ends out of sight | yes | student, visitor on a phone | `src/tools/gateRider/GateRider.jsx`, patch 6 | made-up lesson, made-up student |
-| **Switch on only.** Reduced motion, 1366x768, three misses on one question | Only the first line of the closed card shows; the page does not go on to the rest | yes, for a visitor with reduced motion on | student, visitor | `src/tools/gateRider/GateRider.jsx`, patch 6 (what comes next is read before the question has closed) | made-up lesson, made-up student |
-| **Switch on only.** 200% text, 1366, 1024 and 390 wide | "Peg 1" to "Peg 3" and "Stretch" are covered by the − buttons; the numbers on the pegs are cut; after a miss the picture is under the task box | yes, if text size is shown | student, visitor | `src/tools/gateRider/gateRider.css` | made-up lesson, made-up student |
-| **Switch on only.** 390x844, Submit before anything is moved | Nothing seems to happen; "Nothing has been moved yet…" is below the edge (it is said to a screen reader). At 844x390 half of it shows | yes, on a phone | student, visitor on a phone | `src/tools/gateRider/GateRider.jsx` (.gr-note) | made-up lesson, made-up student |
+| **Switch on only.** 844x390, once a question has closed or a hint is offered | The closed card and the "Not quite" box are taller than the room between the lesson's bars, so "Show a hint" and the end of the card need a scroll; the label "This question is closed" alone takes 70 pixels | no | student on a phone held sideways | the shared lesson screen; `src/QuestionEngine.jsx:3546` for the label | made-up lesson, made-up student |
+| **Switch on only.** 1366x768 with the reference sheet open | The numbers on the picture's edges are very small, because the picture shrinks to make room for the buttons | no | student, visitor | `src/tools/gateRider/gateRider.css` | made-up lesson, made-up student |
+| **Fixed in 9C, held.** **Switch on only.** Any Gate Rider question, 1024x768 and 768x1024; also 1366x768 with the reference sheet open | "Stretch" is cut to "Stretc" by its own − button, and "Peg 1", "Peg 2", "Peg 3" break onto two lines | yes | student, visitor | `src/tools/gateRider/gateRider.css` (.gr-steppers, .gr-name) | made-up lesson, made-up student |
+| **Fixed in 9B, held.** **Switch on only.** Any size, just after Submit | "The cart stopped." or "Every gate cleared." shows while the cart is still rolling, up to 3 seconds | yes | student, visitor | `src/tools/gateRider/GateRider.jsx` (.gr-result) | made-up lesson, made-up student |
+| **Fixed in 9B, held.** **Switch on only.** Any size, during a ride | Where the track is above or below the picture, the cart slides along the edge with no track under it; after a right answer it can end half cut off in the corner | yes | student, visitor | `src/tools/gateRider/gateRiderScene.js` (cartAt) | made-up lesson, made-up student |
+| **Fixed in 9A, held.** **Switch on only.** Right answer, 1366x768 (1024x768: a sliver shows) | The platform's "Correct! This question is complete." is behind the bottom bar, which grows a second row when a question closes | yes | student, visitor | `src/tools/gateRider/GateRider.jsx`, patch 6; the bar is shared | made-up lesson, made-up student |
+| **Fixed in 9C, held.** **Switch on only.** 844x390 | The "+" of Peg 2 and of Stretch is off the right side, with p(…) at each gate and part of "Start over"; no sideways scroll reaches them. Work View shows them all | yes | student, visitor on a phone | `src/tools/gateRider/gateRider.css` (columns change at 760px of window, not of the tool's own width) | made-up lesson, made-up student |
+| **Fixed in 9C, held.** **Switch on only.** 390x844, after Submit | The top of the picture is behind the "tries left" label; after the first miss the result is below the edge; after the last miss the closed card shows while the cart is still rolling; after a right answer the cart ends out of sight | yes | student, visitor on a phone | `src/tools/gateRider/GateRider.jsx`, patch 6 | made-up lesson, made-up student |
+| **Fixed in 9A, held.** **Switch on only.** Reduced motion, 1366x768, three misses on one question | Only the first line of the closed card shows; the page does not go on to the rest | yes, for a visitor with reduced motion on | student, visitor | `src/tools/gateRider/GateRider.jsx`, patch 6 (what comes next is read before the question has closed) | made-up lesson, made-up student |
+| **Fixed in 9C, held.** **Switch on only.** 200% text, 1366, 1024 and 390 wide | "Peg 1" to "Peg 3" and "Stretch" are covered by the − buttons; the numbers on the pegs are cut; after a miss the picture is under the task box | yes, if text size is shown | student, visitor | `src/tools/gateRider/gateRider.css` | made-up lesson, made-up student |
+| **Fixed in 9C, held.** **Switch on only.** 390x844, Submit before anything is moved | Nothing seems to happen; "Nothing has been moved yet…" is below the edge (it is said to a screen reader). At 844x390 half of it shows | yes, on a phone | student, visitor on a phone | `src/tools/gateRider/GateRider.jsx` (.gr-note) | made-up lesson, made-up student |
 | **Switch on only.** 390x844 and 768x1024 | The numbers and gate names in the picture are about 7 to 8 pixels high | no | student, visitor | `src/tools/gateRider/gateRider.css` (.gr-number, .gr-gate-words) | made-up lesson, made-up student |
 | **Switch on only.** The first question, any size | Nothing on the screen says how to begin: that a peg slides, or what a gate is. The three steps are behind the Notes button | yes | student, visitor | `src/tools/gateRider/GateRider.jsx` (STEPS, drawn by the shared TaskCard) | made-up lesson, made-up student |
 | **Switch on only.** Five gates, 1024x768 | "Sound: off" is under the bottom bar until the page is scrolled; one fact takes two lines | no | student, visitor | `src/tools/gateRider/gateRider.css` | made-up lesson, made-up student |
