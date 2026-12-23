@@ -8,5 +8,7 @@ P=$(head -1 "$RIG_WORK/pids" 2>/dev/null); [[ "$P" =~ ^[0-9]+$ ]] && kill -0 "$P
 # The clock. The repository's own drivers run on UTC, as on CI: the browser takes the machine's zone unless a driver names
 # one. Your own script, and the walk, get the school's zone, as a visitor's browser has it. RIG_TZ=<zone> overrides both.
 case " $* " in *tests/browser/*|*scripts/certify-interactive*|*" npm "*) ;; *) TZ=America/Chicago;; esac; export TZ=${RIG_TZ:-$TZ}
+# And in CI's fonts (this container's own are narrower), if the folder you stand in, or the rig's checkout, has the file for them.
+case " $* " in *tests/browser/*|*" npm "*) for at in "$PWD" "$RIG_TREE"; do f=$at/tests/browser/support/ciFonts.conf; [ -z "${FONTCONFIG_FILE:-}" ] && [ -f "$f" ] && export FONTCONFIG_FILE=$f; done;; esac
 case " $* " in *tests/browser/*) echo "[rig] CI starts particular servers for its drivers: ci.mjs starts the same. Here, 5199 is the plain server; the accessibility drivers (secure exam pages) need AUDIT_ORIGIN=http://127.0.0.1:5197" >&2;; esac
 exec nsenter -t "$P" -n env -u NODE_OPTIONS bash "$RIG/sealed.sh" env NODE_OPTIONS="$NODE_OPTIONS" "$@"

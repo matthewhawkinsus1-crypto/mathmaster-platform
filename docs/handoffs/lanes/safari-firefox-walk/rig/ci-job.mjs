@@ -8,6 +8,11 @@ const tried = await page.evaluate(async () => ({ out: await fetch('https://contr
 if (tried.out || !tried.online || !/control\.example\/job/.test(fs.readFileSync(process.env.REQUEST_LOG, 'utf8'))) { console.log(`REFUSED: the page block is not proved (${JSON.stringify(tried)}). No step was run.`); process.exit(97); }
 console.log('[rig] sealed network and page block proved'); if (job.pretend) console.log(`[rig] NOT CI'S CONDITION: the browser is made to pretend: ${job.pretend}`);
 const base = { ...process.env, PATH: `/mnt/rig/ci-node:${process.env.PATH}`, RIG_NODE: process.execPath, RIG_LIMIT: String(job.limit), TZ: job.zone, CI: 'true', GITHUB_ACTIONS: 'true', GITHUB_EVENT_NAME: job.context.github.event_name, RUNNER_TEMP: '/tmp', GITHUB_WORKSPACE: '/mnt/copy', GITHUB_ENV: '/tmp/github-env', GITHUB_OUTPUT: '/tmp/github-output', GITHUB_STEP_SUMMARY: '/tmp/github-summary' };
+// CI draws system-ui and sans-serif in DejaVu Sans; this container has Inter, which is narrower, so words that wrap or clip on CI fit here.
+// The checkout's own file (tests/browser/support/ciFonts.conf) puts that right.
+const fonts = '/mnt/copy/tests/browser/support/ciFonts.conf'; if (fs.existsSync(fonts)) base.FONTCONFIG_FILE = fonts;
+const drawn = ['system-ui', 'sans-serif'].map((f) => spawnSync('fc-match', ['-f', '%{family[0]}', f], { env: base, encoding: 'utf8' }).stdout); console.log(`[rig] system-ui and sans-serif are drawn in: ${drawn.join(', ')}`);
+if (drawn.some((f) => f !== 'DejaVu Sans')) { console.log("REFUSED: these are not CI's fonts, so no layout check would mean what it means on CI. No step was run."); process.exit(97); }
 if (fs.existsSync('/mnt/job/passed')) base.RIG_PASSED = '/mnt/job/passed';
 for (const f of ['env', 'output', 'summary']) fs.writeFileSync(`/tmp/github-${f}`, '');
 let failed = false;

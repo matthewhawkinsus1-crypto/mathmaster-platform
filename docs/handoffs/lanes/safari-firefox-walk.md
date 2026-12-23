@@ -2,6 +2,15 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-23, 14:09 UTC: the rig drew in the wrong fonts
+
+**This container draws text in Inter; CI draws it in DejaVu Sans, which is wider. Until now `ci.mjs` and my drivers used the container's.** So layout checks that passed here were easier than CI's: large text, sideways scrolling, clipped words, button sizes.
+
+- **Found by** testing the known-red row for `graphFeatureRushGame.mjs`. In CI's fonts the whole job passes on `main` `c9734b4b6bbe`, so the row is gone: the cause was the font, now proved.
+- **Cured** in `ci.mjs`, `drivers.mjs` and `in.sh`, with the repository's own font file. Checked: with that file taken away, `ci.mjs` refuses to run the job.
+- **The run of `main` alone starts again**, in CI's fonts. It had finished 62 of 85 jobs in Inter; the only reds were the known ones.
+- **My own walk of the demo school was drawn in Inter too.** Its findings stand as what was seen; a screen that looked fine may be tighter in another font. It has not been walked again.
+
 ## 2026-12-23, 13:22 UTC: my two patches on `main` `474dd9eef5ed`
 
 `main` moved a fourth time and changed `vite.config.js`, which my first patch also changes. Both patches still apply, files unchanged, same sha256. Trees: `open-on-older-safari` `12e3e5b75720`, `device-too-old-notice` over it `a57e669a6a5b`.

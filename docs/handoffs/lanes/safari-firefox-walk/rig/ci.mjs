@@ -25,7 +25,7 @@ const read = await readJobs({ tree, modules, event, files, baseSha: from || '' }
 // The second run of a job is a job of its own, with a name, a folder and a result of its own: it can never stand in for the plain one.
 const jobs = flag('--still-window') ? read.jobs.flatMap((j) => [j, { ...j, plain: j.name, name: `${j.name} STILL WINDOW, NOT CI`, pretend: 'stillwindow' }]) : read.jobs;
 const only = new RegExp(value('--only', '.')); const chosen = jobs.filter((j) => j.runs && (only.test(j.name) || j.steps.some((s) => s.commands.some((c) => only.test(c)))));
-const out = `${work}/ci/${state.slice(0, 12)}${event === 'schedule' ? '-nightly' : event === 'push' ? '-main' : ''}`; const folder = (j) => `${out}/${j.name.replace(/[^\w.-]+/g, '-')}`;
+const out = `${work}/ci/${state.slice(0, 12)}${event === 'schedule' ? '-nightly' : event === 'push' ? '-main' : ''}-cifonts`; /* results from before the runner drew in CI's fonts are not taken for these */ const folder = (j) => `${out}/${j.name.replace(/[^\w.-]+/g, '-')}`;
 const rows = (file) => { try { return fs.readFileSync(file, 'utf8').trim().split('\n').filter(Boolean).map((l) => l.split('\t')); } catch { return []; } };
 const status = (j) => { try { return fs.readFileSync(`${folder(j)}/exit`, 'utf8').trim(); } catch { return ''; } };
 console.log(`checkout ${head.slice(0, 9)}, files as they are now ${state.slice(0, 12)}, as CI's ${event}${base ? `: ${files.length} file(s) changed since ${from.slice(0, 9)}` : ''}`);
