@@ -4,7 +4,42 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 ## Verdicts
 
-### 23 December 2026, 10:55 UTC: THE FIFTEEN. Read this one
+### 23 December 2026, 11:52 UTC: THE NEWEST PREVIEW, `58fc4d254`. Read this one
+
+**The fifteen do not go onto `58fc4d254` as they are.** They stay TAKE on `115ca35d2` and `6816b351a`.
+
+| On `58fc4d254` | Verdict |
+| --- | --- |
+| `HELD-DEMO-WORDS-ON-115ca35d2` and `HELD-DEMO-LAST-TWO` | **TAKE WITH CHANGE:** cut both again, for `scripts/lib/demoSchoolPreviewPage.mjs` only. The preview added a "Waiting for your yes" line where they write. Keep the lane's Class grid and Goals lines and the preview's new line; the preview's old Goals line goes |
+| `DEMO-PATH` | **TAKE WITH CHANGE:** it applies once those two do, and needs `ll-audit-demo-school/CHANGE-7-QUINN.patch` (`fdb9aaf068fba1be39e81403fad85ac5e0c032e9ebde2ead634608a2514dcbaa`) after the fifteen |
+| The other twelve | **TAKE**, as they are |
+
+All of it together, rebuilt here: tree `affaebbd76dacf68dbf8ec9eacf2ff969acad74d`.
+
+**What clashes.** The preview now writes out one My Math Path week, Quinn Tran's: two of three sessions done, 4 of 5 and 3 of 5 right. `DEMO-PATH` then has Quinn do the same two sessions again, 5 of 5 each.
+
+- The records hold both. Teacher and student still read the same thing, 2 of 3, but the grade so far is 73.33, not the 67.33 of the week written out.
+- Three of the five tests in `demoSchoolPath.test.mjs` are red.
+- `demoEveryScreen.mjs` ends with exit 1: a teacher's My Math Path "shows its fact now, so take it out of WAITING". The preview now holds a cure for the "0 of 4" fault, so the line has done its work.
+
+**The change, tried here on its own build.** The server run leaves Quinn's current week alone. The two sessions written out name their skill as the product does (`texas:`). The test sets those two apart, and gains a check that Quinn's week holds nothing else. The waiting line goes.
+
+- Teacher's My Math Path, Quinn's own page and the Weekly Path table: 2 of 3, and 67.33 (67% in the table).
+- `demoEveryScreen.mjs`: exit 0, 62 screens. Demo and preview tests: 76 of 76.
+- The ordinary school's nine forms and the video school's 702 records are the same as on `58fc4d254` alone.
+
+**On `6816b351a` with the fifteen:**
+
+| Check | Result |
+| --- | --- |
+| Whole platform suite, in four parts | 22,563 tests: 22,561 pass, 0 fail, 2 skipped |
+| `tests/tools` | 2,029 of 2,029 |
+| CI's plain checks and lint | All exit 0 but `audit:theme-colors`, red with the same output on `6816b351a` alone |
+| CI's `student-teacher-journeys` | Running, 22 jobs |
+
+**Not run on `58fc4d254`:** the whole platform suite, `tests/tools`, CI's plain checks and its browser jobs. They wait for the lane's new cuts.
+
+### 23 December 2026, 10:55 UTC: THE FIFTEEN
 
 **All fifteen are TAKE, together, in the lane's order.** Branch `claude/lane-demo-sample-work` at `b5fa5be89`; the table with every sha256 is at the top of its page, and each is as I read it.
 
@@ -21,7 +56,7 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 **CI's `student-teacher-journeys`, on the ten at `e8dc866bb`, is finished: 21 of 22 jobs pass.** The other, `teams-family-emails`, is the row in `KNOWN-LOCAL-RESULTS.md`: exit 9 twice, with every check ok.
 
-**Running now, on `6816b351a` with the fifteen:** the platform suite in four parts, then `tests/tools` and CI's plain checks. After them, CI's browser jobs on this head.
+**The suite and CI's checks on `6816b351a`:** finished; the results are in the section above.
 
 ### 23 December 2026, 10:40 UTC: what CI would run, on the fourteen
 

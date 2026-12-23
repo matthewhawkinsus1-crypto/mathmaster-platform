@@ -1,0 +1,72 @@
+diff --git a/tests/browser/teacherWorkflow/demoEveryScreen.mjs b/tests/browser/teacherWorkflow/demoEveryScreen.mjs
+index a8a7c5f09..ab320750c 100644
+--- a/tests/browser/teacherWorkflow/demoEveryScreen.mjs
++++ b/tests/browser/teacherWorkflow/demoEveryScreen.mjs
+@@ -88,9 +88,7 @@ SCREENS.classic = {
+ 
+ // Empty today, and what each waits for. Only emptiness can wait; what is untrue cannot.
+ const PRODUCT = 'decision 69 (B): the product does not count graded lessons here';
+-const REPLANNED = 'the product plans the week again on this tab, instead of reading the one the student was given (MyMathPathApp.jsx, readOnly)';
+ const WAITING = {
+-  'new A student → My Math Path': REPLANNED,
+   'new exams': 'slice 4', 'classic Secure Exams': 'slice 4',
+   'new actionCenter': 'slice 5', 'new parentContacts': 'slice 5', 'classic Parent Contacts': 'slice 5', 'new rewards': 'slice 5',
+   'new analytics': PRODUCT, 'classic Analytics': PRODUCT, 'new students': PRODUCT, 'classic Students': PRODUCT,
+diff --git a/tests/browser/teacherWorkflow/demoSchoolStates.js b/tests/browser/teacherWorkflow/demoSchoolStates.js
+index d22ba3c05..1d9d25d29 100644
+--- a/tests/browser/teacherWorkflow/demoSchoolStates.js
++++ b/tests/browser/teacherWorkflow/demoSchoolStates.js
+@@ -130,7 +130,7 @@ const addWeeklyPath = (fixture, now) => {
+   [4, 3].forEach((correctQuestions, index) => {
+     fixture[`pathSessions/demo-${studentId}-${index + 1}`] = {
+       studentId, status: 'completed', completedAt: now, weekKey, weeklySlotKey: sessions[index].weeklySlotKey, weeklySlot: index + 1,
+-      sessionKind: 'practice', target: { alignmentKey: sessions[index].skillId }, summary: { completedQuestions: 5, correctQuestions },
++      sessionKind: 'practice', target: { alignmentKey: `texas:${sessions[index].teksCode}` }, summary: { completedQuestions: 5, correctQuestions },
+     };
+   });
+ };
+diff --git a/tests/browser/teacherWorkflow/demoWork/path.js b/tests/browser/teacherWorkflow/demoWork/path.js
+index 761daaf5e..490b50d97 100644
+--- a/tests/browser/teacherWorkflow/demoWork/path.js
++++ b/tests/browser/teacherWorkflow/demoWork/path.js
+@@ -10,6 +10,7 @@ import { createRequire } from 'node:module';
+ import { readFileSync } from 'node:fs';
+ import { slips } from './answers.js';
+ import { FREE } from './plan.js';
++import { STATES_WEEKLY_PATH_STUDENT_ID } from '../demoSchoolStates.js';
+ 
+ const ROOT = new URL('../../../../', import.meta.url);
+ const requireFunctions = createRequire(new URL('functions/entry-of-the-demo.js', ROOT));
+@@ -31,7 +32,7 @@ const RIGHT = [0.92, 0.78, 0.6, 0.8, 0.5, 0.9, 0.75, 0.62, 0.78, 0.92];
+ /** The weeks as steps in time: `monday` is this week's. A visitor plays Devon, Yael and Oakley, so this week is theirs to begin. */
+ export const pathSteps = ({ classIds, studentsOf, monday, now }) => classIds.flatMap((classId) => studentsOf(classId).flatMap((student, place) => [
+   { week: monday - 7 * DAY, sessions: LAST_WEEK[(place * 5) % LAST_WEEK.length], days: [0, 1, 2, 3] },
+-  { week: monday, sessions: FREE.includes(student.id) ? 0 : THIS_WEEK[(place * 5) % THIS_WEEK.length], days: [0, 0, 1, 1] },
++  { week: monday, sessions: [...FREE, STATES_WEEKLY_PATH_STUDENT_ID].includes(student.id) ? 0 : THIS_WEEK[(place * 5) % THIS_WEEK.length], days: [0, 0, 1, 1] },
+ ].flatMap(({ week, sessions, days }) => Array.from({ length: sessions }, (_, slot) => ({
+   when: week + days[slot] * DAY + (19 * 60 + (slot % 2) * 45 + ((place * 13) % 40)) * MINUTE, path: { student, classId, slot, right: RIGHT[place % RIGHT.length], place },
+ })).filter(({ when }) => when < now))));
+diff --git a/tests/platform/demoSchoolPath.test.mjs b/tests/platform/demoSchoolPath.test.mjs
+index add8e62c4..83c7d9a47 100644
+--- a/tests/platform/demoSchoolPath.test.mjs
++++ b/tests/platform/demoSchoolPath.test.mjs
+@@ -15,7 +15,9 @@ const { pathSteps, typedBank } = await import(at('demoWork/path.js'));
+ const CLASSES = ['c-alg2-p3', 'c-alg1-p1', 'c-alg1-p5'];
+ const [THIS_WEEK, LAST_WEEK] = ['2026-12-14', '2026-12-07'];
+ const pageSchool = { get: (path) => school[path], paths: (prefix) => Object.keys(school).filter((path) => path.startsWith(prefix)) };
+-const sessions = Object.entries(school).filter(([path]) => path.startsWith('pathSessions/')).map(([, session]) => session);
++// Quinn Tran's two of this week are written out (demoSchoolStates.js addWeeklyPath), so that a teacher's count can be read against the student's.
++const WRITTEN_OUT = ['pathSessions/demo-910013-1', 'pathSessions/demo-910013-2'];
++const sessions = Object.entries(school).filter(([path]) => path.startsWith('pathSessions/') && !WRITTEN_OUT.includes(path)).map(([, session]) => session);
+ 
+ test('the page answers what the server answers, for every class, this week and last', async () => {
+   const server = await openDemoServer({ school });
+@@ -61,3 +63,8 @@ test('a school made early in the week holds no session that has not happened yet
+   assert.ok(stepsAt(onMonday).every(({ when }) => when < onMonday));
+   assert.ok(stepsAt(onFriday).length > stepsAt(onMonday).length, 'and the week fills as it goes');
+ });
++
++test('the student whose week is written out has that week and nothing else in it', () => {
++  const week = Object.entries(school).filter(([path, session]) => path.startsWith('pathSessions/') && session.studentId === '910013' && session.weekKey === THIS_WEEK).map(([path]) => path);
++  assert.deepEqual(week.sort(), WRITTEN_OUT);
++});
