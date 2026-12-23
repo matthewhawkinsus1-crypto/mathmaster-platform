@@ -1,6 +1,6 @@
 # Polish walk: what a visiting district would see as unfinished
 
-- **Found:** 643 things (496 of them raised first by other lanes): 558 in list 1, 85 in list 2.
+- **Found:** 644 things (496 of them raised first by other lanes): 559 in list 1, 85 in list 2.
 - **Embarrassing in a demo:** 277: 256 in list 1 and 21 in list 2 (8 of those are fixed but not merged).
 - **Not walked yet:** a real post to Google Classroom; Live Challenge sound by ear; a teacher opening a student's drawn scratchpad when it cannot be read; a number box with its unit; credit for steps, merged this evening (#951). Walked at 20:57 UTC and found working: a Warm-Up opened again after it closed, and a teacher seeing only their own classes (#901).
 - **Walked at 17:50 UTC on 23 December**, in the font GitHub's checks use, on the newest `main`: the new question before a teacher submits a student's test, the new question before a class is unlinked from TEAMS, and the refusal when a started lesson's setup is changed. The first two look finished, on a laptop and a phone. The third has one fault, row 545. **At 18:55 UTC:** two students sharing one computer in a Live Challenge. In five kinds of round, nothing of the first student's was shown or sent as the second's.
@@ -8,7 +8,7 @@
 ## Are the findings being worked on?
 
 <!--held-->
-**Of the 277 rows marked embarrassing, 2 have NOBODY working on them.** (0 of these are fixed only in a new view that is still switched off.) The other 275: 60 are in an open pull request, 168 have a fix built or audited, 19 are claimed with nothing built yet, and 28 are held only in part. Over the whole page, 222 of 643 rows have nobody.
+**Of the 277 rows marked embarrassing, 2 have NOBODY working on them.** (0 of these are fixed only in a new view that is still switched off.) The other 275: 60 are in an open pull request, 168 have a fix built or audited, 19 are claimed with nothing built yet, and 28 are held only in part. Over the whole page, 223 of 644 rows have nobody.
 <!--/held-->
 
 **The worst that nobody holds:** two. Row N72: a cut button in the new student view; it belongs to the lane whose waiting patch draws it. Row 425: there is no page for the school or district itself, which is a question for the owner, not a repair.
@@ -682,6 +682,7 @@ Today's teacher view and today's student view. A fault that is in both today's v
 | 557 | Student: opening a question | The step solver by keyboard, after a move that leaves terms to cancel | The keyboard's place falls back to the top of the page. | polish fixes, question screen: STEP-SOLVER-KEEPS-THE-KEYBOARD (audited, waits for the owner's yes) | One more hunt for a student who does not use a mouse. | Yes, shared (not reopened) | students who work by keyboard | minor |  |  | from polish-fixes-question-screen |
 | 558 | Student: opening a question | A lesson on a laptop, scrolled, the gray band beside the fixed task | Words from the page show faintly through the band. | polish fixes, question screen: SOLID-TASK-BAND (audited, waits for the owner's yes) | Ghost words beside the question. | Yes, shared (not reopened) | students on a laptop | minor |  |  | from polish-student-screens |
 | 559 | Teacher: Home and the live room | Weekly Path, the table | The level can stand twice in one cell: "Establishing baseline · Establishing baseline". With the new words (row 47) it will read "Not enough work yet" twice. | NOBODY | Said twice. Read in the code, not seen on screen. | Yes, shared (not reopened) | every teacher | minor |  |  | from polish-fixes-teacher-data |
+| 560 | Student: opening a question | The step solver, the "Step credit" badge | Hover text: "Credit earned from valid algebra steps so far." Since #951 (merged, not released) a correct step that gets no closer adds nothing, and nothing on the screen says so. | NOBODY | A student who takes a longer way sees the number stand still and cannot tell why. Read in the code, not seen on screen. | Yes, shared (not reopened) | some students in step questions | minor | src/StepByStepAlgebraCore.jsx |  | this one |
 
 ## List 2: before a new view is switched on
 
