@@ -227,6 +227,18 @@ What I ran:
 - First load with courses on: student Home 695.6 KB, teacher Home 811.7 KB, as the lane says. Both are over the limit on this base, as before, and need a main with #937.
 - Not run by me: the full suite (the lane's: 22,332 tests, 22,330 pass, 0 fail, 2 skipped); a real phone, Safari or a screen reader. The owner has not seen the tool's words.
 
+### Escape on the calculator's own button closes it (`CALCULATOR-ESCAPE-FROM-ITS-BUTTON`, no switch)
+
+sha256 `0613ca3df469`, on main `5083a3cd6aac`, tree `87778f602c43`. A plain diff: `git apply`, not `git am`. **TAKE, with the owner's yes.** Nothing is owed.
+
+- **One built program file differs,** the one that holds the calculator (`StandardBadge`), and the build manifest. The other files are the same.
+- **My Math Path and a secure test, which the lane had not checked.** I gave each real screen a question with the keypad calculator, at 1366x768 and 390x844, and held focus back. Escape closes the calculator and focus stays on its button. On main it stays open.
+- On both screens: a typed answer is kept; the calculator still calculates; Enter and Space on its button work as before; Escape in the answer box leaves the calculator open; with the calculator closed, Escape is the page's again. The secure test stays in progress, with no warning and no window opened.
+- The listener is on one button, only while the calculator is open, and is taken away when it closes.
+- Its own check passes in GitHub's font. Five faults of mine, all red: the page hears that Escape too; it listens while closed; it is never taken away; it answers from any button; focus is dropped.
+- 160 platform test files that mention the calculator: 1,904 tests, 1,904 pass. Ledger 0, lint 0, workflow files parse, all 96 jobs kept.
+- Not run by me: the full suite (the lane's: 22,483 pass, 0 fail, 2 skipped), a real phone, Safari or a screen reader.
+
 ### The keyboard gate names the panel that stayed open (`KEYBOARD-GATE-NAMES-THE-OPEN-PANEL`, tests only)
 
 sha256 `4b21ea2627eb`, on main `5083a3cd6aac`, tree `0e68cf50ad37`. A plain diff: `git apply`, not `git am`. **TAKE.** Nothing is owed. No file of the app changes.
