@@ -30,8 +30,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Tool-sample 6, IMPORT-REFUSES-ANOTHER-CURVE, third cut `595d09836d78…` | **TAKE**, final, after tool-sample 2: the lane's full run is clean, 22,186 tests, 0 fail, emulator 699 of 699, Home 692.1 KB on its base. It does not need 9. On the newer main one ledger record shared with 2 must be written again. Only the one test line changed; 7 of 7 pass |
 | Tool-sample 2 `e29e7572a018…` and 6 `1c41429e7c13…`, cut again for main `c9734b4b6bbe` | **TAKE**, once the whole set's full run is clean. Only their ledger records differ from the cuts taken before |
 | Tool-sample 10 `c6ea3e34870e…`, 11 `d5fed15c21df…` and 12 `46e78f945cdf…`, in order on the landing set, 2 and 6 | **TAKE**, each, once the full run is clean. Nothing owed |
-| Tool-sample 13, DATA-MODEL-IS-NAMED `43e6fd26d09f…`, on 12 | **TAKE WITH CHANGES**: an assignment already saved must not be stopped by an old question that nobody is editing |
-| Tool-sample 14, EMPTY-BOX-IS-EMPTY `c00a766f7982…`, on 13 | **TAKE WITH CHANGES**: one older test goes red and must be brought up to date. The marking is unchanged. The look of the screens is for audit eight |
+| Tool-sample 13, DATA-MODEL-IS-NAMED, second cut `a3066295ef7f…`, on 12 | **TAKE**, once the full run is clean. The one thing owed is paid. Replaces `43e6fd26d09f…` |
+| Tool-sample 14, EMPTY-BOX-IS-EMPTY, second cut `1f2faadd45e9…`, on 13 | **TAKE**, once the full run is clean. The older test is brought up to date and is no looser. The look of the screens is for audit eight. Replaces `c00a766f7982…` |
 | Tool-sample 15, INVERSE-SAME-ALGEBRA `4be44ebf47ec…`, on 14 | **TAKE**, once the owner says yes to the added marks and the full run is clean. It adds no wrong one |
 | Tool-sample 9, `81ffd12b78d2…`, on main `c9734b4b6bbe` and 7 | **TAKE**, once the whole set's full run is clean. The seventh cut, `6af33460aad5…`, with its ledger records written for the new main |
 | Tool-sample 4b, sixth cut `ed812357b79c…`, on 9, 1 and 3 | **TAKE**, once the whole set's full run is clean. The same file goes on the new main |
@@ -40,11 +40,12 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | GEOMETRY-A7-PRINT `99d77211a4a6…`, on GEOMETRY-A6 | **TAKE**: what it owed is in PRECALCULUS-E2-AUDIT-FIXES. A7 may land first; its switch stays off until E2 is in |
 | GEOMETRY-B3-AUDIT-FIXES `09db71c6c847…`, on GEOMETRY-A7 | **TAKE** (the grading half), final: the lane's full run is clean, 22,250 tests, 0 fail. Its switch stays off |
 | PRECALCULUS-E2-AUDIT-FIXES `6095c64cbea3…`, on GEOMETRY-B3 | **TAKE** (the marking half), final: the lane's full run is clean, 22,261 tests, 0 fail. Switch off |
-| PLANE-SPACE-2 to 7, cut again (`48956ac12a21…`, `2b40f5313213…`, `f2e2618de3be…`, `6d081171ab62…`, `1cb4d9daacbb…`, `6555d45b1f9d…`) | **TAKE** for the marking, switch off, each once its full run is clean. **Patches 2, 3 and 4 are final**: the lane reports 22,117 tests, 0 fail, 2 skipped on each (their runs, not mine). 4 to 7 were cut again for the screens; every line they change in server code and emulator tests is the same as in the cut I read. The owed change is made: the off build is main's, file for file. The screens are audit eight's |
+| PLANE-SPACE-2 to 7, cut again (`48956ac12a21…`, `2b40f5313213…`, `f2e2618de3be…`, `6d081171ab62…`, `1cb4d9daacbb…`, `6555d45b1f9d…`) | **TAKE** for the marking, switch off, each once its full run is clean. **Patches 2, 3, 4 and 5 are final** (5: 22,137 tests, 0 fail, by the lane): the lane reports 22,117 tests, 0 fail, 2 skipped on each (their runs, not mine). 4 to 7 were cut again for the screens; every line they change in server code and emulator tests is the same as in the cut I read. The owed change is made: the off build is main's, file for file. The screens are audit eight's |
 | ADDITIVE-INVERSE-QUESTION `fbce7ccd2416…`, on main `870b3d781` | **TAKE**, final: the lane reports a clean full run (22,112 tests, 0 fail) |
 | ANSWER-CHECK `97d5c7d44137…` and ANSWER-CHECK-2 `9134298edc59…` | **TAKE** both: nothing loads them. What was owed is in ANSWER-CHECK-3 |
 | ANSWER-CHECK-3 `f255823de046…`, after ANSWER-CHECK-2 | **TAKE**: nothing loads it. Two things are owed before any screen shows "checked": guided notes, and hints that name a wrong answer in words |
 | ANSWER-CHECK-6, second cut `450a9270dea6…`, after ANSWER-CHECK-5 | **TAKE**, final: the lane's full run is clean, 22,213 tests, 0 fail. Nothing loads it. A screen that shows "checked" must say that the hints still need reading. Replaces `217e691fd7de…` |
+| ODD-ROOT-POWERS `e774ac45d8c0…`, on main `c9734b4b6bbe` | **TAKE**, once its full run is clean. It mends the step solver fault on main. Live on deploy: Functions and the site |
 | ANSWER-CHECK-7, second cut `b09e8cd31b83…`, after ANSWER-CHECK-6 | **TAKE**, once its full run is clean. Both things owed are paid. Nothing loads it. Replaces `18d1d22a5c78…` |
 | PRECALCULUS-E3-ENDINGS `b4b601e85956…`, on GEOMETRY-A8 | **TAKE** for the marking. Behind NEW_COURSES, off |
 | ANSWER-CHECK-4 `389911bbe194…` and ANSWER-CHECK-5 `5f292d839bd7…`, after ANSWER-CHECK-3 | **TAKE** both, final: the lane's full run is clean, 22,206 tests, 0 fail, with all thirteen AI patches. Nothing loads them. The worked example is closed in 5. A screen that shows "checked" must say that the hints still need reading |
@@ -1175,6 +1176,23 @@ The rule is the right one, and the server and both boards use the same code. Its
 - **Owed:** (1) writing a perfect square as a square is progress, and so is the arithmetic beside it; (2) dividing by a common factor in two goes ends where one go does; (3) working out a fraction beside a finished letter earns; (4) the note for the owner names the work that still ends lower.
 - **Tests:** 6 of my 10 faults stay green, the three allowances among them. The lane has the list.
 - Ledger 0 on its base, lint 0, 120 of 120 tests of these steps pass. **Not run:** the full suite, the emulator, a browser.
+
+## ODD-ROOT-POWERS (`e774ac45d8c0…`, on main `c9734b4b6bbe`, tree `3ecf2e515adf`): TAKE, once its full run is clean
+
+- **700 random equations with a power p/q, against my own solving.** With an odd root, all 465 right answers are now right; 320 were wrong. 320 answers that were wrongly taken, or half an answer taken as the whole, are now refused. With an even root nothing changes. No wrong answer is taken.
+- **On the balance:** 320 right values that were wrong are now right. 1,378 wrong values: none taken.
+- **616 inequalities:** 552 were judged right before, all 616 are now. 2,464 wrong ones: none taken.
+- **Formulas, the claim the lane asked me to break:** I could not. Of 2,922 false answers none is taken. 89 answers become right: 81 are true everywhere, and 8 are true wherever they have a value.
+- 7 of 7 faults of mine red. 3,234 nearby tests, 0 fail. Ledger 0, lint 0, build 0, a student's Home 686.0 KB. It also applies on the tool-sample set, STEP-CREDIT, DOL-QUIZ with AUDIT, and ANSWER-CHECK-7.
+- **What a release does:** nothing stored is marked again. No question in the repository is marked differently.
+- **Still open, not from this patch:** by the lane's reading of the code, a student cannot finish such a question on the screen, because no tool undoes a power written as a fraction. The lane would have the check before publishing say "write it as a root". I agree. Neither of us opened a browser.
+
+## Tool-sample 13 and 14, second cuts (trees `987e89948439` and `5a3c56104809`; 15 on top gives `67803533c5dc`): TAKE, once the full run is clean
+
+- **13:** a data question without a model name stops a new assignment, and a question being added or changed. Any other saved question only warns, so a repair to one question is no longer refused for another.
+- The lane asks whether any change should ask for the name on an assignment that is not live, even a change of weight. Yes: nobody has worked on it yet, and the message says what to add.
+- **14:** the older test still counts 3, and now also checks that the domain box is described by its example and its reason.
+- The 25 test files the set changes pass, one of them on the emulator. 6 of 6 faults of mine in 13 red. 1,829 committed questions import the same. Ledger 0, lint 0, build 0, a student's Home 689.1 KB.
 
 ## Blank-submit lane's patches on the new main (`c9734b4b6bbe`)
 
