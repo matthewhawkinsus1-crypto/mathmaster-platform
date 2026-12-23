@@ -1,6 +1,11 @@
 # Five ASVAB questions put right
 
-**Every patch here waits for the owner's yes.** ASVAB practice takes a new question with the next functions deploy. There is no publish step, so a practice exam already open can get the new wording in its next question. Nothing already marked is marked again. No content-fixes patch touches any of the five.
+**Every patch here waits for the owner's yes.** ASVAB questions reach a student by two routes, and the fixes arrive differently on each:
+
+- **College & Career practice tests** take them with the next functions deploy. An exam already open can get the new wording in its next question.
+- **ASVAB practice in My Math Path** keeps the old questions, wrong answers included, until a root administrator presses "Refresh ASVAB release" after the deploy. An earlier version of this page said there was no publish step. That was wrong, and so are the notes inside the patches that say only "with the next functions deploy".
+
+Nothing already marked is marked again. No content-fixes patch touches any of the five.
 
 ## ASVAB-1-ACROSS-A-BRACKET: a wrong answer was marked right
 

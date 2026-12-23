@@ -34,6 +34,24 @@
 
 No choice box in the nine banks, the lessons, the generated families or the drafts has a key that names none of its options.
 
+## Every changed question, on a screen (23 December)
+
+The real app was opened in the sealed rig with made-up students, at 1366 and 390 wide. It ran `main` `2e9ff54b9` with every patch here. Each changed question was met the way a student meets it, except where the table says otherwise.
+
+| Route | Questions | Screens or answers | Draws and fits | Right answer marked right, wrong one wrong |
+|---|---:|---:|---|---|
+| College & Career practice test | 5 ASVAB | 60 | all | all: right students 5 of 5, wrong students 0 of 5 |
+| My Math Path, ASVAB practice (set up by hand, see below) | 5 ASVAB | 38 | all; 10 of 10 solutions fit | all: 18 right, 20 wrong |
+| Secure Test through a Test Cycle | 2 changed | 40 | all | sent to the lead by message |
+
+The five are `mk_8_8C_solve_across_a_bracket`, `mk_6_2D_least_of_four_negatives`, `mk_8_7A_second_drum_of_the_same_height`, `mk_8_8D_third_angle_from_an_exterior_one` and `mk_6_2E_fraction_written_as_a_quotient`. No picture is on the branch.
+
+**On the My Math Path route a student cannot reach them on `main` today.** In the emulator I corrected the stored coverage index and put each changed question first in line. Three things follow, none caused by the patches:
+
+1. **Exam practice in My Math Path is refused for every exam.** `rebuildStoredPathCoverage` (`functions/mathPathFunctions.js:535`) keeps only course questions, so the index it stores counts no published ASVAB, SAT, ACT or TSIA2 question. The page then says the practice is not available for the skill. Given the whole bank, the same builder finds 34 of 45 grade 8 and 40 of 52 grade 6 ASVAB skills published. What production holds is not known. Not fixed here.
+2. **Three grade 8 skills stay shut even with the index corrected.** 8.7A, 8.8C and 8.8D say "This skill is not part of ASVAB math practice", though the crosswalk lists them. The cause was not looked for.
+3. **The fixes need a button pressed.** After the deploy a root administrator must press "Refresh ASVAB release", or My Math Path keeps the old questions. This lane said before that there was no publish step. That was wrong.
+
 ## The five ASVAB questions no other lane touches
 
 | Question | What is wrong | How often | Patch |
@@ -142,6 +160,9 @@ All twenty faults audit three found by reading are in `tests/platform/fixtures/w
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 |---|---|---|---|---|---|
+| My Math Path, a skill's College & Career page | "ASVAB practice is not available for this skill", and, by the code, the same for SAT, ACT and TSIA2 on every skill | yes | student | `functions/mathPathFunctions.js:535` | made-up students in the emulator, 1366 and 390 |
+| My Math Path, multiple choice: pick a wrong option | The wrong option the student picked carries a ✓, and the right option is not marked. The solution below does give the right answer | yes | student | not traced | made-up students in the emulator, 1366 and 390 |
+| Secure Test player, large headings | Letters are set so close that the words of a heading seem to run together | no | student | not traced | made-up students in the emulator |
 | My Math Path, grade 7 or 8: answer a multiple-choice question, then read the solution | The answer line reads "correctOrder", "piSmaller" or "planA" instead of the answer. 102 questions | yes | student; teacher in the Path preview | `functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json`, `answerSummary`. Fixed in a content-fixes patch, not yet on `main` | none: read from the bank, not in a browser |
 | ASVAB practice, `mk_6_2D_least_of_four_negatives` | A right answer is marked wrong: −76 is refused, −75.75 is taken as the least | yes | student | `scripts/author-asvab-mk.mjs`, `least-of-four-negatives`. Fixed in ASVAB-5 | none: read from the bank, not in a browser |
 | My Math Path, Algebra II, `A2_7G_v2_radical-quotient-variable-powers` | x to the 10th is shown as x¹0 | yes | student | fixed in a content-fixes patch, not yet on `main` | none: read from the bank and the display code, not in a browser |

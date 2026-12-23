@@ -20,9 +20,13 @@ There is no ASVAB-4: those questions belong to the content-fixes lane.
 
 **Landing order.** SECURE-TEST-FACTORED-FORM-ACCEPTED, then SECURE-TEST-FACTOR-BOX-KEY (both on `claude/lane-answer-checker-survey`), then WHOLE-BANK-CHECKER. Without the first two the checker's own test is red. The ASVAB patches can go before or after all three.
 
-- **Server functions touched:** none by name. The ASVAB patches change the seed file that the functions deploy carries. The checker reads and calls the server's grader and changes none of it.
+- **Server functions touched:** none by name. The ASVAB patches change the seed file that the functions deploy carries. **After the deploy, a root administrator must press "Refresh ASVAB release"**, or My Math Path keeps the old ASVAB questions. The checker reads and calls the server's grader and changes none of it.
 - **What each does, before and after:** [the five ASVAB questions](../docs/plans/whole-bank-asvab-fixes.md), [the checker](../docs/platform/WHOLE_BANK_CHECK.md), [the draft](../docs/plans/content-fixes-4-replacement.md).
 - **After an ASVAB patch lands beside the checker,** run `node scripts/check-whole-bank.mjs --accept-keys`, read what it prints (two answers it cannot work out, two it can), and commit the record. Until then the platform suite is red. Take the fixed lines out of `scripts/whole-bank-known-faults.json`.
+
+## Every changed question on a screen
+
+Done on 23 December in the sealed rig with made-up students, at 1366 and 390 wide. The counts are in [the status file](../docs/handoffs/lanes/whole-bank-checker.md).
 
 ## CI's browser checks, on `main` alone and with every patch here
 
