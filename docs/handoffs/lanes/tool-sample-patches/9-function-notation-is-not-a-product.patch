@@ -60,15 +60,15 @@ index 0000000000000000000000000000000000000000..28642bdf653d78d81ac2835d0974c23a
 +{"key":"ed40148540748bed","at":"+208,4","box":"d","what":"a function's value is not the letter times the bracket"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/rationalExpressionEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/rationalExpressionEquivalence.mjs.json
-index a20d99bb524cf24c7b290d8fdf61a26e2856b4cc..717df9eb6909d777ebb2a7e9f4d84bb04ab19d71 100644
+index a20d99bb524cf24c7b290d8fdf61a26e2856b4cc..57c79a2ff0437002f92c28586890d8b0ede864c8 100644
 --- a/docs/plans/switch-ledger/functions/shared/rationalExpressionEquivalence.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/rationalExpressionEquivalence.mjs.json
 @@ -1,4 +1,6 @@
  [
++{"key":"290e7c1af1d36300","at":"+79","box":"d","what":"a function's value is not the letter times the bracket"},
  {"key":"4183459e2eca6df1","at":"+15","box":"d","what":"a fraction in a sum is read in the usual order of operations"},
 -{"key":"820f0b0d8260a43f","at":"+79,3","box":"d","what":"a fraction in a sum is read in the usual order of operations"}
 +{"key":"83f1ecf78a02201b","at":"+9","box":"d","what":"a function's value is not the letter times the bracket"},
-+{"key":"c038ab827a6b1559","at":"+79,4","box":"d","what":"a function's value is not the letter times the bracket"},
 +{"key":"e6c9e4a5d2c1234b","at":"+108,4","box":"d","what":"a function's value is not the letter times the bracket"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/simplestRadicalFormEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/simplestRadicalFormEquivalence.mjs.json

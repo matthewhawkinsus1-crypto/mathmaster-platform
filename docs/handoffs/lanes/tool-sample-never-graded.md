@@ -117,6 +117,19 @@ The gate numbers go to the reviewer with the patch, so the commit they were run 
 
 ## Later patches, each on its own
 
+**To land now, in this order, on main `c9734b4b6` + 7 (#940, tree `ea945049b2ea`).** Full run of the whole set going.
+
+| Patch file | Base tree | Resulting tree | sha256 | Against the audited cut |
+|---|---|---|---|---|
+| `9-function-notation-is-not-a-product.patch` | `ea945049b2ea` | `e4a881b32d72` | `81ffd12b78d2bb79fca432b4a54635ac656dd1e5b01855f11c3f5656b60bbdff` | new cut: only its ledger record changed |
+| `1-solveliteral-keeps-its-key.patch` | `e4a881b32d72` | `962417b24d5a` | `c191d80d85c5119b6beb446aeef00ae8401ec409119f73f4df1944ca8bee0eda` | as audited |
+| `3-literal-same-algebra.patch` | `962417b24d5a` | `bf23dd5fd180` | `e16f4b2a35d3c64524e093ef9e0ad87f3fdda729c4b16e2b2efd3fd0b6042906` | as audited |
+| `4b-capitals-on-function-notation.patch` | `bf23dd5fd180` | `941060603147` | `ed812357b79cf7ab295d7f61dad30a8dc0752f6745cbe5f92a9965171001c702` | as audited |
+| `2-import-keeps-every-number.patch` | `941060603147` | `d9724602921a` | `e29e7572a0183a17e2a6b0f7258985a57586204fb85b61334313a51093a967c1` | new cut: only its ledger record changed |
+| `6-import-refuses-another-curve.patch` | `d9724602921a` | `e325c89e0378` | `1c41429e7c13fa146d486c53c42ce15c554b9b629e6db2884586f165205311fe` | new cut: only its ledger record changed |
+
+The table below gives each patch as it was audited; its 2, 6 and 9 rows name the cuts before these.
+
 Audit ten: the combined fix is TAKE, switch off, and final (full run 22,266 tests, 22,264 pass, 2 skipped).
 
 The combined fix is commit `ffb0148502af`, base `3c11bfcef`, sha256 `ba00b6810b101155fe73732704712dc3427b0228449383b5499a5def22b6fd22`. Commits after it on this branch add only this page and patch files under `docs/handoffs/lanes/tool-sample-patches/`; land the commit, not the branch head. A patch's sha256 is that of its file, which is `git diff --binary --full-index` from its base.

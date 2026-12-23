@@ -30,24 +30,26 @@ index 0000000000000000000000000000000000000000..4bee580bfcff411d0e07ab90dead9e8a
 +{"key":"d7ef07d477e249da","at":"+112","box":"d","what":"the import refuses a curve or mode it would lose"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
-index 8bbe97e6239ad8c1c34e0e1fd2a2feae92b05306..26ba55ed678b39b8631ed732fe318586ecf66fb3 100644
+index 9678d9fb9622677e762f0b7a4cde0015320cbbc4..1e35829fbd99319d8910c930fa722c0850744ad1 100644
 --- a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
 +++ b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
-@@ -1,7 +1,11 @@
+@@ -1,9 +1,13 @@
  [
--{"key":"184aca8d5e7bc955","at":"+1526,9","box":"d","what":"IMPORT-KEEPS-EVERY-NUMBER: a line written a(x - h) + k is imported as that line (h was dropped); numbers that do not settle one line are refused. Always on, at import only: no stored lesson changes, and every committed lesson compiles as before. Tests: tests/platform/importKeepsEveryNumber.test.mjs."},
--{"key":"a9e26bc63f0d6f93","at":"+340,30","box":"d","what":"IMPORT-KEEPS-EVERY-NUMBER: a line written a(x - h) + k is imported as that line (h was dropped); numbers that do not settle one line are refused. Always on, at import only: no stored lesson changes, and every committed lesson compiles as before. Tests: tests/platform/importKeepsEveryNumber.test.mjs."},
--{"key":"cbf89efa827de67d","at":"+372,5","box":"d","what":"IMPORT-KEEPS-EVERY-NUMBER: a line written a(x - h) + k is imported as that line (h was dropped); numbers that do not settle one line are refused. Always on, at import only: no stored lesson changes, and every committed lesson compiles as before. Tests: tests/platform/importKeepsEveryNumber.test.mjs."},
-+{"key":"3876c41e92e2e53d","at":"+391,6","box":"d","what":"the import refuses a curve or mode it would lose"},
-+{"key":"3e59d9a8d0febcfd","at":"+1546,27","box":"d","what":"the import refuses a curve or mode it would lose"},
-+{"key":"4fa3b3a3926943de","at":"+1574,12","box":"d","what":"the import refuses a curve or mode it would lose"},
-+{"key":"71dc7db0fd506beb","at":"+2352","box":"d","what":"the import refuses a curve or mode it would lose"},
-+{"key":"8b12ff7126f0bdc2","at":"+478","box":"d","what":"the import refuses a curve or mode it would lose"},
-+{"key":"a532e10ad17f8961","at":"+2332","box":"d","what":"the import refuses a curve or mode it would lose"},
- {"key":"ed9514f521e6fd60","at":"+380,3","box":"d","what":"IMPORT-KEEPS-EVERY-NUMBER: a line written a(x - h) + k is imported as that line (h was dropped); numbers that do not settle one line are refused. Always on, at import only: no stored lesson changes, and every committed lesson compiles as before. Tests: tests/platform/importKeepsEveryNumber.test.mjs."},
--{"key":"f0f7b7243b0b4e5d","at":"+384","box":"d","what":"IMPORT-KEEPS-EVERY-NUMBER: a line written a(x - h) + k is imported as that line (h was dropped); numbers that do not settle one line are refused. Always on, at import only: no stored lesson changes, and every committed lesson compiles as before. Tests: tests/platform/importKeepsEveryNumber.test.mjs."}
-+{"key":"f0f7b7243b0b4e5d","at":"+384","box":"d","what":"IMPORT-KEEPS-EVERY-NUMBER: a line written a(x - h) + k is imported as that line (h was dropped); numbers that do not settle one line are refused. Always on, at import only: no stored lesson changes, and every committed lesson compiles as before. Tests: tests/platform/importKeepsEveryNumber.test.mjs."},
-+{"key":"f5dcfc26ca27cefc","at":"+340,51","box":"d","what":"the import refuses a curve or mode it would lose"}
+-{"key":"184aca8d5e7bc955","at":"+1553,9","box":"d","what":"IMPORT-KEEPS-EVERY-NUMBER: a line written a(x - h) + k is imported as that line (h was dropped); numbers that do not settle one line are refused. Always on, at import only: no stored lesson changes, and every committed lesson compiles as before. Tests: tests/platform/importKeepsEveryNumber.test.mjs."},
++{"key":"3876c41e92e2e53d","at":"+419,6","box":"d","what":"the import refuses a curve or mode it would lose"},
++{"key":"3e59d9a8d0febcfd","at":"+1573,27","box":"d","what":"the import refuses a curve or mode it would lose"},
++{"key":"4fa3b3a3926943de","at":"+1601,12","box":"d","what":"the import refuses a curve or mode it would lose"},
+ {"key":"6eae516b962529ce","at":"+311,27","box":"d","what":"SOLVELITERAL-KEEPS-ITS-KEY: an imported \"solve for a letter\" question keeps its key (acceptedAnswers), its formula and the balance workspace; every answer to one was marked wrong. Always on, at import only: no stored question changes, and no committed lesson has the shape. Tests: tests/platform/literalImportKeepsItsKey.test.mjs."},
+-{"key":"a9e26bc63f0d6f93","at":"+367,30","box":"d","what":"IMPORT-KEEPS-EVERY-NUMBER: a line written a(x - h) + k is imported as that line (h was dropped); numbers that do not settle one line are refused. Always on, at import only: no stored lesson changes, and every committed lesson compiles as before. Tests: tests/platform/importKeepsEveryNumber.test.mjs."},
+-{"key":"cbf89efa827de67d","at":"+399,5","box":"d","what":"IMPORT-KEEPS-EVERY-NUMBER: a line written a(x - h) + k is imported as that line (h was dropped); numbers that do not settle one line are refused. Always on, at import only: no stored lesson changes, and every committed lesson compiles as before. Tests: tests/platform/importKeepsEveryNumber.test.mjs."},
++{"key":"71dc7db0fd506beb","at":"+2394","box":"d","what":"the import refuses a curve or mode it would lose"},
++{"key":"8b12ff7126f0bdc2","at":"+506","box":"d","what":"the import refuses a curve or mode it would lose"},
++{"key":"a532e10ad17f8961","at":"+2374","box":"d","what":"the import refuses a curve or mode it would lose"},
+ {"key":"ecdc8ee4fd9de59a","at":"+1812","box":"d","what":"SOLVELITERAL-KEEPS-ITS-KEY: an imported \"solve for a letter\" question keeps its key (acceptedAnswers), its formula and the balance workspace; every answer to one was marked wrong. Always on, at import only: no stored question changes, and no committed lesson has the shape. Tests: tests/platform/literalImportKeepsItsKey.test.mjs."},
+ {"key":"ed9514f521e6fd60","at":"+407,3","box":"d","what":"IMPORT-KEEPS-EVERY-NUMBER: a line written a(x - h) + k is imported as that line (h was dropped); numbers that do not settle one line are refused. Always on, at import only: no stored lesson changes, and every committed lesson compiles as before. Tests: tests/platform/importKeepsEveryNumber.test.mjs."},
+-{"key":"f0f7b7243b0b4e5d","at":"+411","box":"d","what":"IMPORT-KEEPS-EVERY-NUMBER: a line written a(x - h) + k is imported as that line (h was dropped); numbers that do not settle one line are refused. Always on, at import only: no stored lesson changes, and every committed lesson compiles as before. Tests: tests/platform/importKeepsEveryNumber.test.mjs."}
++{"key":"f0f7b7243b0b4e5d","at":"+411","box":"d","what":"IMPORT-KEEPS-EVERY-NUMBER: a line written a(x - h) + k is imported as that line (h was dropped); numbers that do not settle one line are refused. Always on, at import only: no stored lesson changes, and every committed lesson compiles as before. Tests: tests/platform/importKeepsEveryNumber.test.mjs."},
++{"key":"f5dcfc26ca27cefc","at":"+367,51","box":"d","what":"the import refuses a curve or mode it would lose"}
  ]
 diff --git a/src/platform/contract/authoringIntentV5.js b/src/platform/contract/authoringIntentV5.js
 index 9d131bb944ca73a264514a8ddfaf1be70a14fed9..280e7a386943e1b77cd6c3a9b80abf15e29c377a 100644
@@ -102,10 +104,10 @@ index 9d131bb944ca73a264514a8ddfaf1be70a14fed9..280e7a386943e1b77cd6c3a9b80abf15
  
        const decision = asArray(compiledResult.decisions).find((entry) => (
 diff --git a/src/platform/contract/authoringIntentV5Core.js b/src/platform/contract/authoringIntentV5Core.js
-index 3f4a4f9b0219fc1e533c715d67f6bb7ee5dc7fbf..b2be01443a7cfdd24273e4693ec276942de43fbd 100644
+index 6f32efbd341d76ffcb2fe46fe93085b2bdc7cc68..81f4a7a060f4804d028a09c87ffee2906d84d237 100644
 --- a/src/platform/contract/authoringIntentV5Core.js
 +++ b/src/platform/contract/authoringIntentV5Core.js
-@@ -367,8 +367,29 @@ const linearIntercept = (f, m) => {
+@@ -394,8 +394,29 @@ const linearIntercept = (f, m) => {
    return Number(shifted.toFixed(10)) || 0;
  };
  
@@ -136,7 +138,7 @@ index 3f4a4f9b0219fc1e533c715d67f6bb7ee5dc7fbf..b2be01443a7cfdd24273e4693ec27694
    // a, h, k and a base belong to every family, so they do not say which. m or
    // b says a line, and a function with no numbers yet is one, as it was.
    if (!clean(f.family || f.type) && ['a', 'h', 'k', 'base'].some((key) => f[key] != null) && ['m', 'slope', 'b', 'intercept'].every((key) => f[key] == null)) {
-@@ -455,7 +476,7 @@ const exponentialLogFunctionWarnings = (question = {}, label = 'question') => {
+@@ -482,7 +503,7 @@ const exponentialLogFunctionWarnings = (question = {}, label = 'question') => {
  
  const staticFunctionSpec = (raw = {}) => {
    if (!hasFunctionIntent(raw)) return null;
@@ -145,7 +147,7 @@ index 3f4a4f9b0219fc1e533c715d67f6bb7ee5dc7fbf..b2be01443a7cfdd24273e4693ec27694
    if (core.type === 'linear') return { type: 'line', m: core.m, b: core.b, ...(core.domain ? { domain: core.domain } : {}) };
    return core;
  };
-@@ -1522,9 +1543,39 @@ const stampWorkflowProvenance = (out, source) => {
+@@ -1549,9 +1570,39 @@ const stampWorkflowProvenance = (out, source) => {
    };
  };
  
@@ -186,7 +188,7 @@ index 3f4a4f9b0219fc1e533c715d67f6bb7ee5dc7fbf..b2be01443a7cfdd24273e4693ec27694
    } catch (error) {
      if (error instanceof FunctionNumbersError) throw new Error(`V5 question ${index + 1}: ${error.message}`);
      throw error;
-@@ -2293,6 +2344,7 @@ const compileIntent = (q, index, repairs) => {
+@@ -2320,6 +2371,7 @@ const compileIntent = (q, index, repairs) => {
        const transformationFunction = q.function
          ? { ...q.function, type: q.function.type || q.function.family }
          : t.function;
@@ -194,7 +196,7 @@ index 3f4a4f9b0219fc1e533c715d67f6bb7ee5dc7fbf..b2be01443a7cfdd24273e4693ec27694
        out = copyCommon(q, {
          type,
          mode: q.mode || t.mode || 'identify',
-@@ -2312,6 +2364,7 @@ const compileIntent = (q, index, repairs) => {
+@@ -2339,6 +2391,7 @@ const compileIntent = (q, index, repairs) => {
      }
      case 'representationMatch': {
        const r = q.representations || {};
