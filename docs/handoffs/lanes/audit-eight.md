@@ -210,9 +210,25 @@ sha256 `4a36f4319b94`, on `bbd1feda0876` (the head of `COURSES-FIRST-LOAD`), tre
 - Fourteen faults of mine: 11 red. Two of the greens are item 4. The third put only a mark's number in the "not marked" label; the same fault with the angle written out is red.
 - Not run by me: the full suite on this tree (the lane's: 22,316 tests, 22,314 pass, 0 fail, 2 skipped), a real phone (touch was sent through the browser), a real screen reader, and other controls pressed while a slow verdict is on its way.
 
+### Two small fixes for a teacher's Home and class bar (no switch)
+
+Each is cut alone on main `5083a3cd6aac`. **TAKE for both, with the owner's yes.** Nothing is owed.
+
+| Patch | sha256 | Tree | What a teacher sees |
+| --- | --- | --- | --- |
+| `NO-CLASS-TO-CHOOSE` | `42db73ba0675` | `a625635b3bc2` | On Home, a teacher who teaches none of the school's classes is no longer told to "Choose a class above", where there is none |
+| `NO-ROSTER-NOTICE-SPACE` | `2bbef1563b2c` | `54dfdaf30c5f` | A space between two sentences in the class bar's notice about a student on no roster |
+
+- The two together give the tree the lane states, `77d02bbc640a`. Two built files differ from main, `TeacherHome` and `ClassContextBar`, and Vite's own list.
+- **What the lane asked me to weigh:** the first patch also adds "or overdue path work" to the sentence that says nothing needs attention, once full records are loaded. For a teacher with no students that is true, and it is not asked of anyone else.
+- In GitHub's font, `noClassToChooseJourneys` and `colleagueClassJourneys` exit 0. Each is red, at laptop and phone or for both kinds of teacher, with its old line back. The first is also red if the sentence is taken from every teacher.
+- The 43 platform test files that read what they touch: 619 tests, 619 pass. Ledger 0, lint 0. The workflow files parse; all 96 jobs are kept, no step is lost, one is added.
+- The lane's full run on the two together: 22,486 tests, 22,484 pass, 0 fail, 2 skipped. Neither of us ran the shared walks on them.
+- **Order:** they clash with the fourth cut of the landing files in no program line, only in the workflow file, its test and one ledger record. Whichever lands second needs those joined.
+
 ### The landing files for polish batches five to twelve, fourth cut (no switch)
 
-`slice-patches/landing-five-to-twelve/` on `claude/lane-polish-fixes` (`2af7145c8`), cut on main `5083a3cd6aac`, which has #901. **TAKE for all eight, in order, with the owner's yes, once the lane's full platform run and the five shared walks on this cut are clean.** Nothing else is owed. This is the cut to land; every earlier one is void.
+`slice-patches/landing-five-to-twelve/` on `claude/lane-polish-fixes` (`2af7145c8`), cut on main `5083a3cd6aac`, which has #901. **TAKE for all eight, in order, with the owner's yes, once the last two shared walks (student large text and forced colours) are clean.** Nothing else is owed. This is the cut to land; every earlier one is void.
 
 | File | sha256 | Tree after it |
 | --- | --- | --- |
@@ -233,6 +249,7 @@ sha256 `4a36f4319b94`, on `bbd1feda0876` (the head of `COURSES-FIRST-LOAD`), tre
 - Ledger 0 after each file and on the whole; lint 0.
 - **Browser checks, in GitHub's font:** 44 of 44 exit 0 on the first run: the set's 41, and `colleagueClassJourneys` (#901's), `setupGuardJourneys` and `practicePassSwitchJourneys`.
 - **Platform tests:** the 560 files that name a file changed by the set or by main since `6cfea1a5890e`, or that read the workflows: 5,689 tests, 5,689 pass.
+- **The lane's runs,** on this cut with batches thirteen to seventeen and row 525 on top (`ca140d18f088`): platform suite 22,567 tests, 22,565 pass, 0 fail, 2 skipped; tool tests 2,031 of 2,031; 66 of 66 browser checks in GitHub's font. Of the walks, the accessibility sweep, certification and teacher large text exit 0; student large text and forced colours are still running.
 - **Not run by me:** the full platform suite on this cut, and the five walks. All five walks passed, the lane says, on the third cut's tree in GitHub's font.
 
 ### The landing files for polish batches five to twelve, third cut (no switch)
