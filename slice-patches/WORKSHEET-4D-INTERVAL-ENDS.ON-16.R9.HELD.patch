@@ -9,26 +9,26 @@ index 580d712465fad78fab84eb5a6be816c20d2eccd3..38d2b5d7eee2415f7fa134dc7776da40
 +
 +**Patch 4D, both ends of an interval** (on top of patch 4E and the student-screens lane's INTERVAL-KEEPS-BOTH-ENDS). Every hunk is box (d) and **waits for the owner's yes**. The sheet calls `intervalEndsToMathMarkup`, the screen's own mend, last before MathLive reads the text. Held by `tests/platform/worksheetPrintsIntervals.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
-index 6c9da9235d5c30117935576a8f625319eca433ca..257404968940dd3b0ff579df92bc8b4078300490 100644
+index 4adc57c87f4cb3726634e711bdfd993311f7a740..075eeda7b9594ef5c33e7361404ff07c25d6a961 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
 +++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
-@@ -65,6 +65,7 @@
- {"key":"9e39898c909e791f","at":"+294","box":"d","what":"Worksheet lane, patch 11: the printed page's foot stands clear of the printer's edge, and a question ends above it. Paper only. Tests: worksheetPageFlow.test.mjs, worksheetPagesAsRead.test.mjs."},
- {"key":"9e4fd0c36bb1adaf","at":"+65,4","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
- {"key":"a79293f75c41f8f5","at":"+505","box":"d","what":"Worksheet lane, patch 11: the printed page's foot stands clear of the printer's edge, and a question ends above it. Paper only. Tests: worksheetPageFlow.test.mjs, worksheetPagesAsRead.test.mjs."},
+@@ -64,6 +64,7 @@
+ {"key":"9e39898c909e791f","at":"+295","box":"d","what":"Worksheet lane, patch 11: the printed page's foot stands clear of the printer's edge, and a question ends above it. Paper only. Tests: worksheetPageFlow.test.mjs, worksheetPagesAsRead.test.mjs."},
+ {"key":"9e4fd0c36bb1adaf","at":"+66,4","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"a79293f75c41f8f5","at":"+506","box":"d","what":"Worksheet lane, patch 11: the printed page's foot stands clear of the printer's edge, and a question ends above it. Paper only. Tests: worksheetPageFlow.test.mjs, worksheetPagesAsRead.test.mjs."},
 +{"key":"aa7df624687b8090","at":"+5","box":"d","what":"Worksheet lane, patch 4D: an interval such as [0, ∞) prints with both its ends, by the mend the screen uses. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsIntervals.test.mjs."},
  {"key":"af7d62ed935dcbfd","at":"+9","box":"d","what":"Worksheet lane, patch 6: a page waits for its fonts, and for the regular weight html2canvas stands letters on, so the first PDF's mathematics is not drawn low like a subscript. 8 seconds at most. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
  {"key":"b00f73f697917137","at":"+17,3","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
  {"key":"b4f1298992762f2b","at":"+327,2","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
 @@ -92,5 +93,6 @@
  {"key":"f9288429903e635a","at":"+85","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
- {"key":"fa06ff3ca26591dc","at":"+548","box":"d","what":"Worksheet lane, patch 11: the printed page's foot stands clear of the printer's edge, and a question ends above it. Paper only. Tests: worksheetPageFlow.test.mjs, worksheetPagesAsRead.test.mjs."},
- {"key":"fa9687a2047c5f67","at":"+298,11","box":"d","what":"Worksheet lane, patch 11: the printed page's foot stands clear of the printer's edge, and a question ends above it. Paper only. Tests: worksheetPageFlow.test.mjs, worksheetPagesAsRead.test.mjs."},
-+{"key":"fbd3b60b2387c22c","at":"+127","box":"d","what":"Worksheet lane, patch 4D: an interval such as [0, ∞) prints with both its ends, by the mend the screen uses. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsIntervals.test.mjs."},
+ {"key":"fa06ff3ca26591dc","at":"+549","box":"d","what":"Worksheet lane, patch 11: the printed page's foot stands clear of the printer's edge, and a question ends above it. Paper only. Tests: worksheetPageFlow.test.mjs, worksheetPagesAsRead.test.mjs."},
+ {"key":"fa9687a2047c5f67","at":"+299,11","box":"d","what":"Worksheet lane, patch 11: the printed page's foot stands clear of the printer's edge, and a question ends above it. Paper only. Tests: worksheetPageFlow.test.mjs, worksheetPagesAsRead.test.mjs."},
++{"key":"fbd3b60b2387c22c","at":"+128","box":"d","what":"Worksheet lane, patch 4D: an interval such as [0, ∞) prints with both its ends, by the mend the screen uses. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsIntervals.test.mjs."},
  {"key":"fcc97debc628a57e","at":"+79","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."}
  ]
 diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
-index 48a09109ba24ed4c2474ba7fe3431df96230be09..32c7fe0c8f307d06f12c3175ce849dfecd1e10f2 100644
+index e5bd854fb6a8dfcf394dce869905647597dc963b..d44d97e257912147917c72a0f25795af7ee87080 100644
 --- a/src/platform/resources/assignmentWorksheetPdf.js
 +++ b/src/platform/resources/assignmentWorksheetPdf.js
 @@ -2,7 +2,7 @@ import html2canvas from 'html2canvas';
@@ -40,7 +40,7 @@ index 48a09109ba24ed4c2474ba7fe3431df96230be09..32c7fe0c8f307d06f12c3175ce849dfe
  import { stackDivisions } from '../../../functions/shared/stackDivisions.mjs';
  import { PRINT_OUTPUT_MODES, worksheetFileName } from './assignmentWorksheetPdfModel.js';
  import { graphsAcross, renderWorksheetVisual } from './assignmentWorksheetVisuals.js';
-@@ -124,7 +124,7 @@ const appendPrinted = (parent, { text, format } = {}, style) => {
+@@ -125,7 +125,7 @@ const appendPrinted = (parent, { text, format } = {}, style) => {
    const source = stackDivisions(words.replace(/^\$+|\$+$/g, '').replace(/\^\?/g, '^(?)'), { unicodeMath: true });
    const kind = resolveMathDisplayFormat(source, format);
    const markup = latexEllipsis(unicodeSuperscriptsToMathMarkup(unicodeSubscriptsToMathMarkup(source, kind), kind), kind);

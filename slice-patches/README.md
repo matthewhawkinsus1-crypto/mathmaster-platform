@@ -1,6 +1,6 @@
 # Worksheet lane: patches
 
-**NOT READY: 9.R11 and everything laid on it (10 to 18, 4B, 4C, 4D, joins 15 and 16). The whole platform suite is still running on them; do not take them until this line is gone.**
+**NOT READY: 9.R12 and everything laid on it (10 to 18, 4B, 4C, 4D, joins 15 and 16). The whole platform suite is still running on them; do not take them until this line is gone.**
 
 **Every patch here waits for the owner's yes.** Laid in this order on `main` `dc8f618d28a3`; each tree was made again from these files, strictly, and matches. Server functions touched: none. Earlier cuts and how they were checked: `EARLIER-CUTS.md`.
 
@@ -32,24 +32,24 @@ They are cut on 4E.
 | 7 | `WORKSHEET-7-CARDS.R6.HELD.patch` | Cards, tiles, tables to fill in | `e65ac848347ed261b6bd459dafd7133b931733ee` | `adbd871bc81c218e9ad577ecfc6d367604a9429e2fb9e61069189930e77ab842` |
 | **7G** | `WORKSHEET-7G-GRAPH-WITH-PARTS.R3.HELD.patch` | **New.** A graph stands with the parts asked about it, on every page they reach; a question that goes on says how it begins | `2625b7ca28d44d1556f4f32951dddbe712294e21` | `b7a3ef15b793db23f8ed0d0467757216ee6f78e9b9886efad040f710fa6255cf` |
 | 8 | `WORKSHEET-8-STEPS.R7.HELD.patch` | Every step. Cut again on 7G, same code | `d79730f583ea83c1d88764035c3a51f64ae8436f` | `1748bb7a259710f6cc7ca070c3ce09a34c884fae06cb58bd2264e0c293d7e7c3` |
-| 9 | `WORKSHEET-9-KEY-WORDS.R11.HELD.patch` | The key in a reader's words. **New in it:** "figures 1, 4", not "cards 1, 4"; "9: False", not "9.: False"; "≥", not ">=" | `adbcf959e705678f23134b5218a7f8c15c2065cf` | `470359f6131c3dfe296ddd96c0cc052de46de76fd358b9554febc1a6d1b4a880` |
-| 10 | `WORKSHEET-10-ANY-LESSON.R11.HELD.patch` | A teacher's own lesson. Cut again, same code | `4bccf200459a2f5c210230b8642905ce9bcae3cc` | `d13639363c660b520949ec39a2d46c89cd01ee4392feb3c54588f39e5fd01780` |
-| 11 | `WORKSHEET-11-THE-PAGE.R11.HELD.patch` | The page foot. **New in it:** a question ends above the foot, by a limit read off the foot itself | `6ad2430c5845c3879db01c490d6f0822e4f45f4e` | `da02d16e9b653287f911a0cb01f55288a984723912620d32efd271befb14e828` |
-| 12 | `WORKSHEET-12-GRAPH-ORDER.R10.HELD.patch` | Graphs to choose from in the screen's order. Same code | `1efb6e2812bb4596faad331b8dbc6eefcad9765f` | `bb0a9cd26a7b4c70557dc36a4d74273bcf87efd0bed2018f4448f397b60b4271` |
-| **14** | `WORKSHEET-14-NO-EMPTY-BOX.R8.HELD.patch` | No empty working box under a printed answer. `main` prints it too: **by itself, the owner's to take or leave** | `061b671fe096047833bb0619e7d47edd173a77fa` | `d546b440523ac45e17dbf23ed7f813e28844278f0ae12e96366d201f0116ec58` |
-| **15** | `WORKSHEET-15-GRAPHED-SYSTEM.R7.HELD.patch` | A system "graphed for you" is graphed. The paper had an empty plane | `1a4e579b39d729544b5c3b38a6e80326f773b801` | `4c3fa652de16bb721cc191e9a9c26d2780e1eb85863c86defe71f96bd5520f6b` |
-| **16** | `WORKSHEET-16-FEWER-PAGES.R6.HELD.patch` | The same questions on fewer pages: a graph by itself stands beside its work box or its answer, a key prints no empty plane, and no heading says only "Graph" | `bdf0f2d18edf3240da7b6e84c44558491306349e` | `fc9b94c42fc90d807327f17d254cfd3d0eb874945b77f069162e9909e2cae5e5` |
+| 9 | `WORKSHEET-9-KEY-WORDS.R12.HELD.patch` | The key in a reader's words. **New in it:** "figures 1, 4", not "cards 1, 4"; "9: False", not "9.: False"; "≥", not ">=" | `75fe8d83b83b98fb43cc4e46475000a11b410c3a` | `37b0edc5439fa7908b7e742b3080c5732b038e35e20bf3c33dde17176bae20c0` |
+| 10 | `WORKSHEET-10-ANY-LESSON.R12.HELD.patch` | A teacher's own lesson. Cut again, same code | `c91c0bd8a3fa2dd42adef55b7870e915973419c5` | `bcf7fd3db8b12908f99da6838d7b09ce63d9815024a8e35a4777ff40a4e36163` |
+| 11 | `WORKSHEET-11-THE-PAGE.R12.HELD.patch` | The page foot. **New in it:** a question ends above the foot, by a limit read off the foot itself | `d62d0642bfcc6276dc3494d4a667da46354718c8` | `803dd8fe86577bccb91a7d3c3d4543ce0112867f46478becbb8daca838059c44` |
+| 12 | `WORKSHEET-12-GRAPH-ORDER.R11.HELD.patch` | Graphs to choose from in the screen's order. Same code | `c8518cee301f59fa1b0b2913b1469906ad78a519` | `bb0a9cd26a7b4c70557dc36a4d74273bcf87efd0bed2018f4448f397b60b4271` |
+| **14** | `WORKSHEET-14-NO-EMPTY-BOX.R9.HELD.patch` | No empty working box under a printed answer. `main` prints it too: **by itself, the owner's to take or leave** | `f0a90590fb157c197746f4592d14e35022a37637` | `0fea7a55eec8240f21407e1fbb43641c61bbdce318851597ee9c01faca56c47f` |
+| **15** | `WORKSHEET-15-GRAPHED-SYSTEM.R8.HELD.patch` | A system "graphed for you" is graphed. The paper had an empty plane | `acc116b5d53e1913b4b3dc3586c5d129a1586cbd` | `4c3fa652de16bb721cc191e9a9c26d2780e1eb85863c86defe71f96bd5520f6b` |
+| **16** | `WORKSHEET-16-FEWER-PAGES.R7.HELD.patch` | The same questions on fewer pages: a graph by itself stands beside its work box or its answer, a key prints no empty plane, and no heading says only "Graph" | `f613fdb854e77bb8eb0b5702698e55d1ed9a3ad0` | `3497fce39e9b62838f1507522de393072fc949adf9e3ba082f159176892c3548` |
 
 ## On top of 16, each by itself
 
 | | File | What it is, and what it stands on | Tree after | sha256 |
 | --- | --- | --- | --- | --- |
-| 13 | `WORKSHEET-13-WRITING-LINES.ON-16.R10.HELD.patch` | Lines in the work boxes: **by itself, the owner's to decide** | `d463d913edabbf4a58ec52f5b3a4b5fa32f32ee4` | `b950d0db87bf2be715259469754e816f7c08107ffffb5cc954517412603bb860` |
-| 4D | `WORKSHEET-4D-INTERVAL-ENDS.ON-16.R8.HELD.patch` | "[0, ∞)" prints with both ends. On 16 with the student-screens lane's `INTERVAL-KEEPS-BOTH-ENDS` (`b5698589…`, tree `5924e826a0fc`), never before it | `fde759d832674abd08b69d36fe2b85cd7319eafc` | `f34b129cc0ac518d5b4c2f66d3a819ea119d02a81e3e2c8562bde8a88c28d762` |
-| 4B | `WORKSHEET-4B-SCREEN-ORDER.ON-16.R8.HELD.patch` | The sheet prints in the screen's order. On 16 with `EVEN-CHOICE-SHUFFLE-1` (`070c01df…`) and `-2C-MIN-ONE-LINE` (`39ca8017…`), tree `6839f3f8c043`; lands together with them, never before. **Cut again,** its own test alone: two lines name the prop the shuffle pair now hands the question screen. The same file serves the pair's other form, 2C | `3d1e3be65ef0c07d613832de14195c548ca72416` | `f09897c2be8840e6a5ee5fc75e9dbf102893ed760a332d90106edd93e749628b` |
-| 4C | `WORKSHEET-4C-ONE-VALUE.ON-4B-16.R6.HELD.patch` | Last, on 4B. Waits for the integrator's word on `src/app/student/studentWorksheetExport.js` too | `7bfd1aa5418eee8bb6b035db21820ed5636fd95a` | `f9a5a9816c13fb62b76358ec1d5812a1ca91fc210ef0f4452403cfee36780a18` |
-| 17 | `WORKSHEET-17-FRACTIONS-APART.R3.HELD.patch` | **Optional, held, outside the order.** The tightest three without it: `fractions-tightest-at-2px.png`. On the key, two stacked fractions one under the other stand 8.5 px apart, where they had 4.5; under 1 px without the air | `c1454d668fd3f8c40cb6e745674cfeee9ec0a11e` | `722bd6a037287ac2b6da22b911c6b82398f64edbd5b139172b0991fd8b31e5ff` |
-| 18 | `WORKSHEET-18-KEY-GRAPHS-IT.R3.HELD.patch` | **New.** Where a question says "Then graph its solution", the key says the graph too: "Number-line graph: open circle at 3, shaded left". 42 questions; the key gave the inequality alone, and `main` does | `ea52ee1bfaf26b37bcd8fa7a72f61f531c23a48c` | `4db91d99dffd73f6b9ff8bfb6cde05ddf1d12abc8dd2b580d1506609a5b5058d` |
+| 13 | `WORKSHEET-13-WRITING-LINES.ON-16.R11.HELD.patch` | Lines in the work boxes: **by itself, the owner's to decide** | `c47354971c6ee1d0f5ffdc58e6c3c71a4d2f3843` | `3cb05563970e56cc1950fda7a0cc9c234ad98381df3d842da1230858cd59c521` |
+| 4D | `WORKSHEET-4D-INTERVAL-ENDS.ON-16.R9.HELD.patch` | "[0, ∞)" prints with both ends. On 16 with the student-screens lane's `INTERVAL-KEEPS-BOTH-ENDS` (`b5698589…`, tree `90655f75c1c1`), never before it | `465e2a9a67753e06cd36795ca045b00fbf1c2702` | `8d65882364c94c986ab9feac1814209de8a5980d57ea19d6bdf38acf517af35f` |
+| 4B | `WORKSHEET-4B-SCREEN-ORDER.ON-16.R9.HELD.patch` | The sheet prints in the screen's order. On 16 with `EVEN-CHOICE-SHUFFLE-1` (`070c01df…`) and `-2C-MIN-ONE-LINE` (`39ca8017…`), tree `82cf6b2dffa4`; lands together with them, never before. **Cut again,** its own test alone: two lines name the prop the shuffle pair now hands the question screen. The same file serves the pair's other form, 2C | `84f783617075e66ea15a70d2b8041de186510699` | `f09897c2be8840e6a5ee5fc75e9dbf102893ed760a332d90106edd93e749628b` |
+| 4C | `WORKSHEET-4C-ONE-VALUE.ON-4B-16.R6.HELD.patch` | Last, on 4B. Waits for the integrator's word on `src/app/student/studentWorksheetExport.js` too | `800cc6d8c24b046152747cec25895d48bc5fbdea` | `f9a5a9816c13fb62b76358ec1d5812a1ca91fc210ef0f4452403cfee36780a18` |
+| 17 | `WORKSHEET-17-FRACTIONS-APART.R4.HELD.patch` | **Optional, held, outside the order.** The tightest three without it: `fractions-tightest-at-2px.png`. On the key, two stacked fractions one under the other stand 8.5 px apart, where they had 4.5; under 1 px without the air | `18f978ca7d359eaeac42210f1f7678bcbe0dacbe` | `ae4667304990cf7e9365cfb82235e27d6ba83c5773616060802cad2619ba535c` |
+| 18 | `WORKSHEET-18-KEY-GRAPHS-IT.R4.HELD.patch` | **New.** Where a question says "Then graph its solution", the key says the graph too: "Number-line graph: open circle at 3, shaded left". 42 questions; the key gave the inequality alone, and `main` does | `674be6633b8cc610ac6f4dfaade29eb239c13166` | `4db91d99dffd73f6b9ff8bfb6cde05ddf1d12abc8dd2b580d1506609a5b5058d` |
 
 13, 4D and 4B each stand on 16, not on one another: the second to land has its change-ledger notes cut again. 4B now edits no test of `main`'s; the shuffle pair's own version of `packetToolPolishBoardTableLab` is the stricter one and stays.
 
@@ -63,8 +63,8 @@ They are cut on 4E.
 | | File | For | Tree after | sha256 |
 | --- | --- | --- | --- | --- |
 | join | `WORKSHEET-JOIN-1-TO-4E.RECORDS-ONLY.patch` | 1 to 4E as one pull request, on 4E | `6fe71373a92477dc06ade1d01707dc5a5a71d46b` | `877518b9fe9fa76f41b2b7d290562b83906e00db4f6c5d0d6b4395fe3b115c5d` |
-| join | `WORKSHEET-JOIN-1-TO-15.RECORDS-ONLY.patch` | 1 to 15 as one pull request, on 15 | `83e02cef59273eec676375c583e553ac1bc24def` | `27f40a9cc70b351a4e9146357013d5b619cee70c0d898987e42e08efa75b1936` |
-| join | `WORKSHEET-JOIN-1-TO-16.RECORDS-ONLY.patch` | 1 to 16 as one pull request, on 16 | `1449728cf5c1a148640f6873c8c0b7fe324fcb03` | `3b14e7d52b0c2deef5a6e65cdc0f7a2949f2afa8130e812941d5d560321851cf` |
+| join | `WORKSHEET-JOIN-1-TO-15.RECORDS-ONLY.patch` | 1 to 15 as one pull request, on 15 | `457b5bdb21ea436a1fbd6f8331964de0762574d6` | `38e3201d33528865a77238c2a1cd9027b214df554711c8e47f1dabad2977dca7` |
+| join | `WORKSHEET-JOIN-1-TO-16.RECORDS-ONLY.patch` | 1 to 16 as one pull request, on 16 | `1a9261caf7b3873f9746f22f18d90fd0a42d8660` | `b532ed72f90b0ea14eba700c48443007fb66c55e9c848af0fb4f35e1a618cc3b` |
 
 ## Laid out in a browser: all 57 built-in lessons, 171 sheets
 
@@ -90,13 +90,13 @@ They are cut on 4E.
   - Thanksgiving Packet: 9; its Honors: 10; Algebra 2 Honors Packet: 4
   - On 18 it is a plane, cards or a table the student works on, which must not be printed twice. On the four of T2 L5 it is four graphs in two rows, which would fill every page. A few words, "its graph is on the page before", would help on all 22; they are new words, so they wait for the owner and nothing is built.
 - **Page counts, after 9, after 15, after 16.** Student 1,163, 1,151, **1,083**; teacher 1,584, 1,328, **1,280**; key 823, 845, **738**. The table above is from before the answer lines were mended in 9. 9 brought 137 key pages at first: 117 from a line taller than its type, 20 from a pixel of air above and below every line. Both are out. It adds 4 now, over 8's 819: the air round a line with a fraction, which would touch the next one's. Student pages less than half full: 128 after 15, 114 after 16. No box over the foot's line, no notice.
-- **Air on the key's tall lines (9.R11).** 9.R9 gave air to a line with a fraction and none to a root, whose bar then touched the line above: √y over √(15a) read as y over 15a. Now any answer line drawn taller than its type has the 2 px. The height of the line's box does not tell, since a root's is a plain line's; so each formula is measured with no line height, on its page, once its fonts are here. **9.R10 is withdrawn:** it read MathLive's own class names, which `mathLiveCompat.test.mjs` forbids outside one file. Some 60 lines that are a product of brackets measure as high as a root and have air they could do without. Over all 171 sheets, 3,754 pairs of neighbouring answer lines, ink to ink, on the tree after 16. Picture: `docs/handoffs/lanes/worksheet-whole/roots-apart.png`.
+- **Air on the key's tall lines (9.R12).** 9.R9 gave air to a line with a fraction and none to a root, whose bar then touched the line above: √y over √(15a) read as y over 15a. Now any answer line drawn taller than its type has the 2 px. The height of the line's box does not tell, since a root's is a plain line's; so each formula is measured with no line height, on its page, once its fonts are here. **9.R10 and 9.R11 are withdrawn.** 9.R10 read MathLive's own class names, which `mathLiveCompat.test.mjs` forbids outside one file; 9.R11 measured between the wait for the fonts and the reading of the page, whose order `worksheetPageFlow.test.mjs` of patch 6 holds. 9.R12 measures as part of that reading. Some 60 lines that are a product of brackets measure as high as a root and have air they could do without. Over all 171 sheets, 3,754 pairs of neighbouring answer lines, ink to ink, on the tree after 16. Picture: `docs/handoffs/lanes/worksheet-whole/roots-apart.png`.
 
   | | Touch | Under 2 px | Under 3 px | Least | Key pages | Teacher pages |
   | --- | --- | --- | --- | --- | --- | --- |
   | No air | 20 | 162 | 214 | -1.0 px | 736 | 1,277 |
   | 9.R9, fractions only | 0 | 6, on 6 keys | 16 | 0.0 px | 738 | 1,280 |
-  | **9.R11** | **0** | **0** | **3** | **2.7 px** | **738** | **1,281** |
+  | **9.R12** | **0** | **0** | **3** | **2.7 px** | **738** | **1,281** |
   | 17 on 9.R10 | 0 | 0 | 0 | 3.6 px | 743 | 1,288 |
 
   The student sheet stays at 1,083. The table under 17 below was measured on 9.R9.
@@ -121,27 +121,27 @@ Only 2, 4, 5B and 7: the table is in `EARLIER-CUTS.md` and has not changed. Of t
 
 CI's `audit:theme-colors` went red on 4E (found by the lead's gates), and it would have on 5, 7, 7G, 10 and 13 too. None of us had run it. **The audit is not touched and no baseline is raised.** It has no allowance for paper. It did not need one: the page sets its ink once, and the title, captions and headings of a matrix now inherit it; the thin line round a box is written once; the grey behind a table's head and the white behind its cells are gone, so the head of a table to fill in is told by its bold type alone. On paper some captions are a little darker. Every text on all 171 sheets has the same colour in the light and the dark theme. The audit is 0 at every patch from 4E on.
 
-## 9.R9 to 9.R11: old and new, side by side
+## 9.R9 to 9.R12: old and new, side by side
 
 The code of 12, 13, 14, 15, 16, 18, 4B, 4C and 4D has not changed. Where a sum changes too, it is by the lines round a hunk or by the ledger's records.
 
-| Patch | At `7c7ed11b8` (on 9.R9) | At `2532476b7` (on 9.R10, withdrawn) | Now (on 9.R11) |
+| Patch | At `7c7ed11b8` (on 9.R9) | At `2532476b7` (on 9.R10, withdrawn) | Now (on 9.R12) |
 | --- | --- | --- | --- |
-| 9 | R9 5c020f2b | R10 451ed992 | R11 470359f6 |
-| 10 | R9 4e5d72c5 | R10 f37c281a | R11 d1363936 |
-| 11 | R9 04b929a4 | R10 e45b5921 | R11 da02d16e |
-| 12 | R8 78e330ba | R9 a51af380 | R10 bb0a9cd2 |
-| 14 | R6 cdc02226 | R7 beb37f2e | R8 d546b440 |
-| 15 | R5 750fb772 | R6 238cf33d | R7 4c3fa652 |
-| 16 | R4 d204bab7 | R5 31e7fd06 | R6 fc9b94c4 |
-| 13 | R8 b713cb58 | R9 7ab7ae54 | R10 b950d0db |
-| 4D | R6 2b746953 | R7 ba2ed33b | R8 f34b129c |
-| 17 | R1 eafd8b15 | R2 844dbde4 | R3 722bd6a0 |
-| 18 | not cut yet | R2 b943b9a9 | R3 4db91d99 |
-| 4B | R6 c9cd7f5a | R6 c9cd7f5a | R8 f09897c2 |
+| 9 | R9 5c020f2b | R10 451ed992 | R12 37b0edc5 |
+| 10 | R9 4e5d72c5 | R10 f37c281a | R12 bcf7fd3d |
+| 11 | R9 04b929a4 | R10 e45b5921 | R12 803dd8fe |
+| 12 | R8 78e330ba | R9 a51af380 | R11 bb0a9cd2 |
+| 14 | R6 cdc02226 | R7 beb37f2e | R9 0fea7a55 |
+| 15 | R5 750fb772 | R6 238cf33d | R8 4c3fa652 |
+| 16 | R4 d204bab7 | R5 31e7fd06 | R7 3497fce3 |
+| 13 | R8 b713cb58 | R9 7ab7ae54 | R11 3cb05563 |
+| 4D | R6 2b746953 | R7 ba2ed33b | R9 8d658823 |
+| 17 | R1 eafd8b15 | R2 844dbde4 | R4 ae466730 |
+| 18 | not cut yet | R2 b943b9a9 | R4 4db91d99 |
+| 4B | R6 c9cd7f5a | R6 c9cd7f5a | R9 f09897c2 |
 | 4C | R6 f9a5a981 | R6 f9a5a981 | R6 f9a5a981 |
-| JOIN-1-TO-15 | 5efed2ae | 24a61f10 | 27f40a9c |
-| JOIN-1-TO-16 | c08a9d60 | 5612f0aa | 3b14e7d5 |
+| JOIN-1-TO-15 | 5efed2ae | 24a61f10 | 38e3201d |
+| JOIN-1-TO-16 | c08a9d60 | 5612f0aa | b532ed72 |
 ## What ran
 
 - **At every cut from 4E on:** lint, switch ledger, `switchLedger.test.mjs` and `audit:theme-colors` exit 0, and no baseline is touched. The joins: ledger 1 without, 0 with.
@@ -149,7 +149,7 @@ The code of 12, 13, 14, 15, 16, 18, 4B, 4C and 4D has not changed. Where a sum c
 - **1 to 4E, tree `ee8ad997`, on `main` `5e709c6d28ac`:** platform suite 22,245 tests, 22,243 pass, 0 fail, 2 skipped for want of the emulator; `tests/tools` 2,031, all pass; every plain check exits 0 but the change ledger, which wants the records-only join for the stack as one, and passes with it.
 - **17:** lint, change ledger, `switchLedger.test.mjs` and `audit:theme-colors` exit 0; the sheet's tests, 105 in the files named for the worksheet, pass. With the air put back to 2 px its test is red. Not run on 17: the platform suite, the build and the first load.
 - **18:** lint, change ledger, `switchLedger.test.mjs` and `audit:theme-colors` exit 0; 126 key and worksheet tests pass, one of which puts every graph the key says back into its question's inequality; 4 planted faults, all red. No student sheet changes; the key goes from 738 pages to 740, the teacher copy from 1,280 to 1,281. Not run on 18 yet: the platform suite, the build and the first load.
-- **9.R11 and all laid on it:** 12, 14 to 16, 13, 4D, 4B and 18 are the same code; 10 and 11 join their line beside the new one; 17 changes the same rule. Lint, change ledger, `switchLedger.test.mjs` and `audit:theme-colors` exit 0 at each. The new test holds seven kinds of tall line and six plain ones, their heights read from MathLive's own markup, in the test file alone. Five faults planted, all red: the limit at 1.25 and at 0.95, the line height left on, the measuring not called, the air not given. With 9.R9's rule a root, a root of a number and a power on a power come out wrong.
+- **9.R12 and all laid on it:** 12, 14 to 16, 13, 4D, 4B and 18 are the same code; 10 and 11 carry the one new call in the step that reads the page; 17 changes the same rule. Lint, change ledger, `switchLedger.test.mjs` and `audit:theme-colors` exit 0 at each. The new test holds seven kinds of tall line and six plain ones, their heights read from MathLive's own markup, in the test file alone. Five faults planted, all red: the limit at 1.25 and at 0.95, the line height left on, the measuring not called, the air not given. With 9.R9's rule a root, a root of a number and a power on a power come out wrong.
 - **4B.R7 and 4C on it:** lint, change ledger, `switchLedger.test.mjs` and `audit:theme-colors` exit 0 for 4B, change ledger 0 for 4C; `worksheetPrintsWhole` 14 of 14, and red with the prop taken away.
 - **Fonts.** The formulas are set in the KaTeX faces the repository carries. **The words are set in the machine's fonts,** and nothing is embedded: a page of the PDF is a picture, so it looks the same to every reader, but how it is laid out depends on the machine that made it. Read from the browser itself, over every letter of all 171 sheets (`docs/handoffs/lanes/worksheet-whole/fonts/`):
   - The body names Arial. Here and in CI's fonts that is Liberation Sans, made to Arial's widths.

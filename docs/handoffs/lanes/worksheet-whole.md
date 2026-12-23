@@ -2,6 +2,10 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-23 (UTC): 9.R12
+
+- 9.R11 went red on a test of patch 6's own, before it was offered to anyone: its new call stood between the wait for the fonts and the reading of the page. The call is part of that reading now. The test is not touched.
+
 ## 2026-12-23 (UTC): `main` is `dc8f618d28a3`
 
 - #936 and #946 touch no file of this stack's; every patch file applies there unchanged. The browser list, 5 of 63 done and all passing, starts again there on the rig at `bbf2e9f94`.
