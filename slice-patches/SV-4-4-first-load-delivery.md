@@ -1,6 +1,6 @@
 # Delivery: the new student Home under the first-load ceiling (SV-4-4)
 
-**Gated; with audit eleven.** Behind `NEW_STUDENT_VIEW`, off. Needs `FL-1` first. The cut to land is the places lane's `slice-patches/landing/91-SV-4-4-first-load.patch` (group 9, sha256 `701e66af09ac…`): this patch with its ledger records joined on `main` `2e9ff54b9`. The earlier cut, without `FL-1`, is `8d28565b`, in this file's history at `f6710b8f2`.
+**Gated. Audit eleven: take, with one test owed; that test is `SV-4-5` (below).** Behind `NEW_STUDENT_VIEW`, off. Needs `FL-1` first. The cut to land is the places lane's `slice-patches/landing/91-SV-4-4-first-load.patch` (group 9, sha256 `701e66af09ac…`): this patch with its ledger records joined on `main` `2e9ff54b9`. The earlier cut, without `FL-1`, is `8d28565b`, in this file's history at `f6710b8f2`.
 
 With the switch on, the student Home downloaded 720.9 KB first; the ceiling is 693.0 KB (the 685.0 KB baseline and its 8 KB allowance). With `FL-1` and this patch it is **684.7 KB**. With Shapes and Plane Space on as well (the tester's +4.9 KB) it comes to about **689.5 KB**, by adding up: that build was not made. Nothing is changed in what a student sees; two moments come slightly differently, below.
 
@@ -77,3 +77,12 @@ My first version of cut 2 made that press 0.4 to 0.6 s slower. The cause was tha
 - Not checked: a real Chromebook, the real server, a screen reader, a build with every switch on.
 
 `tests/browser/teacherWorkflow/newStudentView.vite.config.mjs` makes every swap now. Any other config that turns the switch on, such as the places lane's `time-to-home.config.mjs`, should use `NEW_STUDENT_VIEW_ON_DEMAND` in place of `STUDENT_HOME_ON_DEMAND`; with only the old one it still works, but measures the larger Home.
+
+## SV-4-5: the test audit eleven asked for
+
+`slice-patches/SV-4-5-never-mounted-again.patch`, sha256 `23a800ab2fca3dca0b32dac41e3e588053edd205197723be11c315d4edd548c2`. Goes on the landing set's end tree `86cdc22228d8`; tree after `b65914de8d586d12e013cd180b47a9233304b6a3`. One test file, no `src` change, so no build changes.
+
+- **What it holds:** the open assignment's screen is chosen once for each visit. With `const Screen = here || Later` instead, the student's input is mounted again, empty. The test was red 6 times of 6 with that line and green 6 of 6 with the real one.
+- **Why nothing was red before:** React usually begins a held draw again once the code is here, and both lines then choose the same thing. It goes on with the draw it had begun only when the code arrives while the browser is too busy to continue. The test makes that moment with React's own scheduler.
+- **Can a student meet it today, if the line were changed?** By reading React 19.2.8: no. Only its development build marks the arrived file in the way that lets the draw go on. The production build begins again. The line guards against a later React.
+- Checks: 87 tests of the new view's files, 0 fail; ledger 0; lint 0. The full suite was not run with it.
