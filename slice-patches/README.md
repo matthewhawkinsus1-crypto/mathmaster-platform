@@ -413,20 +413,22 @@ On main alone the secure Test patches give `79b8f3a187d2`, `d52596e804d5` (on th
 
 If the owner refuses the strip, the four alone (`a1cb9750debb`) need a full suite of their own before they are ready: the lead's rule.
 
-**Main is now `7ce89961f5ce`** (19:13 UTC; step credit). No file of this lane's or of the order's changed since `c31cb695c453`. The whole order applies unchanged there, ledger exit 0 at each of this lane's steps, and for the four against main:
+**Main is now `5083a3cd6aac`** (19:27 UTC; a teacher's own classes). Before it came `7ce89961f5ce` (step credit). No file of this lane's or of the order's changed since `c31cb695c453`. The whole order applies unchanged on both, ledger exit 0 at each of this lane's steps, and for the four against main:
 
-| Step | on `716113f5d045`, where the browser jobs run | on `7ce89961f5ce` |
-| --- | --- | --- |
-| after L | `74b60151db11` | `191d9e97daca` |
-| the four sheets joined | `eb464987df64` | `082ceaef5895` |
-| the strip | `3e9343563d63` | `1d73a31df128` |
-| `TEST-TOOLS-ROOM-REMEASURED` | `8f74735f4f4c` | `ae9b51d44d18` |
-| form 2, after sheets | `229992404229` | `18dd15745616` |
-| scratchpad, after sheets | `4a53edbbedaf` | `ac17edc3ff4c` |
+| Step | on `716113f5d045` | on `7ce89961f5ce`, where this pass runs | on `5083a3cd6aac` |
+| --- | --- | --- | --- |
+| after L | `74b60151db11` | `191d9e97daca` | `494627bb618f` |
+| the four sheets joined | `eb464987df64` | `082ceaef5895` | `c00cac3c7c9e` |
+| the strip | `3e9343563d63` | `1d73a31df128` | `f65920f80845` |
+| `TEST-TOOLS-ROOM-REMEASURED` | `8f74735f4f4c` | `ae9b51d44d18` | `d66c883bd2a1` |
+| form 2, after sheets | `229992404229` | `18dd15745616` | `7045563f75b9` |
+| scratchpad, after sheets | `4a53edbbedaf` | `ac17edc3ff4c` | `0d22625da9b5` |
 
-**Browser jobs:** after main's step-credit change the lead lets every job not yet started that may touch step algebra run once, on the newest main. This lane searched each job's driver, its helpers and the test pages it opens. Only one of the 82 (`certify/capabilities`) shows none of the words, so **all 82 run on `1d73a31df128`** (main `7ce89961f5ce`), in CI's fonts, and so do the emulator suites.
+**Browser jobs, the last full pass** (the lead's rule of 19:45 UTC), in CI's fonts. On `1d73a31df128` (main `7ce89961f5ce`): the radical and step-algebra jobs, response-formats, student-replays, the Work View jobs, the keyboard sweeps, Work View stage 4, `certify/capabilities`, `student-runtime` to `-4`, `pass3-student-screens` and `-2`.
 
-Evidence for main `716113f5d045` only (tree `3e9343563d63`), 7 pass, 0 fail by 19:18 UTC: `student-runtime`, `-2`, `-3`, `-4`, `pass3-student-screens`, `pass3-secure-screens`, `pass3-test-cycle-rich-tools`. They run again at the end.
+**Moved to the end, once, on the newest main then,** because #901 changed the teacher test school or a server file they run: the rest of `accessibility-certification`, `theme-certification`, all of `student-teacher-journeys`, the emulator-backed journeys, `live-challenge-option-b`, `path-tool-browser-contract`, `question-family-cases-browser`, `pass3-secure-screens` and `work-view-opener-cover`.
+
+Evidence for main `716113f5d045` only (tree `3e9343563d63`), 9 pass, 0 fail: `student-runtime`, `-2`, `-3`, `-4`, `pass3-student-screens`, `pass3-secure-screens`, `pass3-test-cycle-rich-tools`, `pass3-student-screens-2`, `radical-step-algebra/solves`. They run again too.
 
 ## Where the secure Test patches go: after the sheets (proposed)
 
