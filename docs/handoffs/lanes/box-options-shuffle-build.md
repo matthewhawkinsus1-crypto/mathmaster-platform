@@ -5,6 +5,12 @@
 
 ## Latest, newest first
 
+### 2026-12-23 21:36 UTC: 23 of 66 passed on main `5083a3cd6aac`, no red
+
+**1 + 2C, main `5083a3cd6aac`, rig `5b720c821`:** 23 of the 66 moved jobs passed and none is red. All 13 accessibility jobs in the list passed, then `secured-tool-browser-contract`, five `student-pass3-emulator-journeys` jobs, `student-runtime`, `-2`, `-3` and `pass3-student-screens`.
+
+The run was stopped at 21:35 by its two-hour limit, not by a fault, and started again at 21:35 with the same line; the 23 are kept. The known red job `teams-family-emails` is left out of the second start. **Still to run:** 43 moved jobs, then 13 repeats, then the emulator suites and the whole platform suite, both **not run** on 1 + 2C. Main had not moved at 21:35.
+
 ### 2026-12-23 19:46 UTC: one red, the shared rig's known one
 
 **`teams-family-emails`, on 1 + 2C, main `716113f5d045`: exit 1, by the row for it in the rig's `KNOWN-LOCAL-RESULTS.md`.** Two of its drivers, `teamsEmailPage.mjs` and `teamsReportCardPage.mjs`, end with exit 9 because they answer an outside address themselves, inside the browser, and the rig cannot tell that from a real answer. Every check in both passed, and in `teamsFailureNotices.mjs` too (exit 0). The log says the network was sealed. It was not run again and not run on main alone. CI has no such block and is where this job can end green.
