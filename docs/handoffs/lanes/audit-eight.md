@@ -25,6 +25,20 @@ Every patch below: sha256 and resulting tree match the lane's note on base `d542
 | Grades 6 to 8, patch 5 (`b8d54e3ab7b5`, third cut; circle graphs, off) | **TAKE** | Nothing. The first two cuts (`ed29b266ca7d`, `1907600ffb59`) are void. |
 | Shapes on the plane, second cut (`744a37b42413`, off) | TAKE | Nothing. The first cut (`5f031622f093`) was TAKE WITH CHANGES, then on hold. Its marking under `functions/shared` is audit six's. |
 
+### Recut and follow-up patches, read 23 December (no switch)
+
+| Patch | Verdict | What is owed |
+| --- | --- | --- |
+| PROJECTOR-EQUATION, second cut (`5c5bdfb8ba3c`, tree on `5f52032a5` `0e69bb2e58ff`) | TAKE, with the owner's yes, once my full run is clean | Nothing. `8cba2b135831` is void: DO NOT TAKE. |
+| CONTENT-FIXES-3-TO-5-EXAM, second cut (`d12a05502937`, tree on the content stack `c1050888569b`) | TAKE, with the owner's yes, **only together with** CONTENT-FIXES-2-EXAM (`55da3012f078`), and once the lane's full run is clean | Nothing. Keys are audit ten's. |
+| CONTENT-FIXES-2-EXAM (`55da3012f078`) | TAKE, **only together with** the patch above | Nothing: its question with two right answers is put right there. |
+| CONTENT-FIXES-5-TAGS, third cut (`9f0936baad55`, tree `4cf852f9c4dd`) | TAKE for wording and tags, once my full run is clean | Nothing. One test file is all that is new. |
+| A11Y-GROUP-1-FIX-NEW-VIEW-SCREENS (`c2e94947adae`, on the third join, tree `d83ed845e38f`) | TAKE, with the owner's yes, once a full suite on it is clean | Nothing. |
+
+- **The projector.** I measured 7,406 different equations from the server's own maker: none is wider than its room (209 of 2,357 were before). The lane's check passes at all five sizes, 299 of 299, and I looked at the long one at 1024: "- 42" shows whole. Its check now measures the drawn signs: with a shorter count planted it goes red. Rounds of other games get no empty space. Ledger 0 alone and with the other six, lint 0.
+- **The exam content.** I compared every changed question with the cut I read before: 13 families differ, and nothing else in the banks. All that I asked for is done, and the "1x" draws and the option about similar triangles too. I worked through the sums and options of the nine whose choices, numbers or hints changed: one right answer each. No key changed. Ledger 0 for each patch, lint 0, and the built site is the same, 783 of 783 files. The bank, explanation, author script, SAT and ASVAB tests: 263 of 263. Planted faults, 3 of 3 red: the bracket lost again, two options alike, a draft that no longer matches its script.
+- **The new view's screens.** One line: a class chosen on Points & passes or Attendance while another screen opens is now that screen's class. With the line, 29 of 29 accessibility cases pass; without it, the new case shows all four classes. The lane asked about callers that set a class and then open a screen. While TEAMS was opening, I pressed all four of Home's class cards, Pacing in Class settings and Outlook in Failure notices: the last press won each time, on the right class. Home's class filter and Attendance's class button put TEAMS on that class. Two built files differ, the teacher workspace and the list of files. **Not driven:** "Outlook for this class" on a student's page, which needs a class linked to TEAMS; by reading, the last press wins there too.
+
 ### Two small faults from the polish walk (no switch)
 
 From `claude/lane-build-grab-the-graph` (`f3dfb7950`), on main `5f52032a5`. Both change what people see as soon as they merge.
