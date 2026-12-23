@@ -2,7 +2,7 @@
 
 **Every patch here changes what people see today, so each needs the owner's own yes before it merges** (box (a) in the switch ledger). Each stands alone on its base. Apply with `git am`, or `git am -3` where another patch here is already in.
 
-**On main `dc8f618d28a3`** (after #936 and #946), 23 December: every patch and landing file applies cleanly, except two that clash in one ledger record file each: `COUNTDOWN-IN-ITS-BOX` (`LiveChallengeStudent.jsx.json`) and `GRADES-OPENS-ON-WORK` (`TeacherWorkspace.jsx.json`). Keep both sides' records, sorted by key; the ledger check then exits 0. The program files do not clash. Batches five to twelve were tried in order, each other patch alone. No tests were run on this main.
+**On main `dc8f618d28a3`** (after #936 and #946), 23 December: every patch and landing file applies cleanly, except two that clash in one ledger record file each: `COUNTDOWN-IN-ITS-BOX` (`LiveChallengeStudent.jsx.json`) and `GRADES-OPENS-ON-WORK` (`TeacherWorkspace.jsx.json`). For the first, keep main's records and add only the patch's own two; keeping both sides whole brings back ten records that #936 removed. For the second, keep both sides. Records stay sorted by key. Merged so, the ledger check exits 0 for each: trees `368aade6d987` and `96d4bfa4c03b`. The program files do not clash. Batches five to twelve were tried in order, each other patch alone. No tests were run on this main.
 
 ## Batches five to twelve, as landing files
 
