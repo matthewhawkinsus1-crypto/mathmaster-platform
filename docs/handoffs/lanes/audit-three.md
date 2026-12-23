@@ -2,6 +2,88 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Secure Test: two patches for the open tools
+
+| Patch | sha256 | Tree on `5f52032a5c5c` | On `06dfdc16382a` | On `44403d0d1fe9` | Verdict |
+|---|---|---|---|---|---|
+| 1. `TEST-TOOLS-ROOM-REMEASURED` | `b5e6b8a6ec24` | `1120cf39c5e7` | `5c639ef16460` | `88bb2374d433` | **TAKE** |
+| 2. `TEST-QUESTION-KEEPS-READABLE-WIDTH` | `82723d9050e9` | `da083d7fcf6c` | `3081e29094de` | `ab4c4bcfbc1b` | **TAKE WITH ONE CHANGE** (tests only), then once the owner says yes |
+
+**Covers:** `claude/lane-secure-test-squeeze` @ `be2964f99`. The trees on `5f52032a5c5c` are the lane's. **Both apply cleanly on both newer mains.** I ran them on `06dfdc16382a`; on `44403d0d1fe9` only the three tests nearest the change, which pass.
+
+### Nothing a student did is lost
+I walked a secure Test in the browser with patch 1 alone, then with both, behind my network block: 768 by 1024, 820 by 1180, and 1366 by 768 at 150% text. I worked in a tool question, opened the calculator, typed a graph, turned the screen and back, closed it, went on, typed an answer, opened the calculator over it and closed it.
+
+| | Result, the same with and without patch 2 |
+| --- | --- |
+| The three answers in the tool question | kept |
+| The calculator's line, through both turns and on the next question | kept |
+| A typed answer with the calculator opened over it | kept, and saved as the draft |
+| Keyboard focus after turning the screen | still in the calculator |
+| Escape | closes it, focus back on its button |
+| Tab, with the calculator over the question | goes round the calculator and the Test's bar, never onto the hidden question |
+| Violations recorded | 0, and the Test stays in progress |
+
+The lane's own checks repeat for me: 12 of 12 moves, 354 of 354 widths, 86 of 86 keyboard checks. The last includes "no departure from the test is recorded".
+
+### What a secure Test allows or records does not change
+Neither patch touches full screen, leaving, saving, or which calculator is offered. Four files of the built site change, all of them the tools' own. First load by content: 0 on all three pages.
+
+### With other patches
+- **Row 33, before and after:** both orders give `37bef069d326`, the lane's tree. On it, 12 of 12 and 354 of 354.
+- **`STAAR-REFERENCES-WINDOW-FITS-ALONE`, before and after:** both orders give `790a417be056`, the lane's.
+- **STAAR mode itself:** by reading, it has its own windows and takes only the sheet's contents from these files, so nothing there moves. I did not open it.
+
+### The change to patch 2
+Three things it promises are held only by a check that is run by hand: the sheet's scroll place, one tool staying when two stop fitting, and the assignment calculator still floating. I broke them four ways and every automatic test stayed green. At the end of `tests/platform/examToolLayout.test.mjs`, add:
+
+```js
+test('what a student keeps when a tool gives way: the sheet\'s place, the tool in use, and a calculator that floats', () => {
+  const read = (name) => executableSource(readFileSync(new URL(`../../src/components/assessment/${name}`, import.meta.url), 'utf8'));
+  // Drawn in a browser by tests/browser/secureExamToolRoom.mjs, which is run by hand.
+  const kept = region(HOOKS, 'export const useKeptScroll = (panelRef, open) => {', '\n};\n', 'useKeptScroll');
+  assert.match(kept, /if \(!settling\) placeRef\.current = panel\.scrollTop;/, 'the place is kept as the student scrolls');
+  assert.match(kept, /if \(settling\) panel\.scrollTop = wanted;/, 'and set again on opening');
+  for (const name of ['SatReferenceSheet.jsx', 'AssignmentReferenceSheet.jsx']) assert.match(read(name), /useKeptScroll\(panelRef, open\);/, name);
+  const room = region(HOOKS, 'export const useExamToolRoom = (', '\n};\n', 'useExamToolRoom');
+  assert.match(room, /if \(examToolsFitSideBySide\(window\.innerWidth, readTextScale\(\)\)\) return;[\s\S]*document\.activeElement\?\.closest\?\.\(EXAM_TOOL_PANEL_SELECTOR\)[\s\S]*lastOpenedRef\.current;\s*window\.dispatchEvent\(new CustomEvent\(EXAM_TOOL_OPEN_EVENT, \{ detail: \{ tool \} \}\)\);/, 'two that stop fitting leave the one in use');
+  assert.match(read('GraphingCalculatorPanel.jsx'), /const narrow = useNarrowScreen\(layout === 'floating'\);/, 'an ordinary assignment\'s calculator still floats from 720');
+});
+```
+
+Tried: it passes, and goes red on all four breaks. Two other breaks of mine were already caught.
+
+### The upright tablet, plainly
+I opened a question that gives four data points and asks for a number worked out from them, at 768 by 1024.
+
+- **Today:** the calculator takes the left 480 pixels. The question is a thin column beside it, but the student can read the task, see the points and type the answer while the calculator is open.
+- **With the patch:** the calculator fills everything under the black bar. The student sees the clock, the question number, Mark for review and the calculator's button. **They see none of the question: not the task, not the points, not the answer box.** They must remember the numbers, or close and open the calculator for each. Nothing they entered is lost.
+
+**It is not only tablets.** A Chromebook zoomed to 175% in the browser has a window about 780 wide and would get the same. A student who zooms because they see poorly would then lose sight of the question. Text size set in MathMaster is different: at 1366 wide the tool stays beside the question, and the question gets wider.
+
+**For the owner,** as two questions, because the answers may differ:
+1. "For students using large text on a Chromebook, may one tool be open at a time, so the question stays wide enough to read?" I would say yes.
+2. "On an upright tablet, or a Chromebook zoomed far in, should the calculator cover the whole question until it is closed? Today the question stays beside it as a thin column that can still be read." I would say no: copying numbers into the calculator is what it is for. A no needs another cut.
+
+Both also apply to the reference sheet on ordinary assignments.
+
+### Not run
+STAAR mode on screen, a teacher's own Test on the emulators, Safari, Firefox, a real tablet or Chromebook. The Test's long navigation walk gave 531 passes and 33 misses: 2 are the full-screen stop the lane describes, which I did not run on main, and 31 are font files my scratch copy could not serve. The ledger passes for each patch, and 430 related tests pass.
+
+## Teacher data: three re-cuts
+
+| Patch | sha256 | Tree on `06dfdc16382a` | Verdict |
+|---|---|---|---|
+| `TEST-CHECKS-FOLD` | `a0b95c2dde23` | `f601b4c2b4d0` | **CONFIRMED** |
+| `ANALYTICS-FITS-THE-CLASS` | `37d4340a88d4` | `e119fb021cf3` | **CONFIRMED** |
+| `GRADES-DETAILS-QUESTION-TEXT` | `f5eba2b77e3d` | `0b087c25a2cc` | **CONFIRMED** (a note only) |
+
+**Covers:** `claude/lane-polish-fixes-teacher-data` @ `0211fb7fb`. The trees are the lane's. Difference only; each is still TAKE once the owner says yes.
+
+- **`TEST-CHECKS-FOLD`** has my change. Its new test runs the screen's own rule on real preflight results, which is better than the pattern I gave. On screen: an all-passed Test folds, the ✗ on an optional Review is in view, and a blocked Test is open.
+- **`ANALYTICS-FITS-THE-CLASS`** has my change and a test for it. On screen, an Algebra II class with no Algebra I evidence has no table and an Algebra I class has one. I could not show the third case on screen, an Algebra II class with real numbers: the made-up school has no such evidence and my attempt to add some did not register. The new test covers it.
+- Tests and the ledger pass for all three.
+
 ## Six patches for the teacher's data screens
 
 | Patch | sha256 | Tree on `06dfdc16382a` | Tree on `5f52032a5c5c` | Verdict |
