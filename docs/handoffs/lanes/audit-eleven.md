@@ -32,6 +32,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 | TEST-WARNING-AFTER-ADDED-TIME (built-in AI lane) | `cecb1888ade371176dc15bcd1606d3d80490d22870c379d00fa0e5ffa7f8281b` | main `5f52032a5` | `977751518f45` (matches) | **TAKE** when a full suite ends (queued here; the lane's is queued too). No switch: a fix. +3 gzip bytes on a student's first load |
 | QUESTION-OPENS-IN-PLACE, second cut (polish fixes lane) | `72cb22cef75ca938dce36aa29e21dcdff8d030626c2d96dfb78a6ab20f8922f2` (first cut `b9f67071af79`) | main `5f52032a5` | `39760e9cbefc` (matches) | **TAKE** when the full suite queued here ends; the check owed is made (thirteenth round). No switch: a student sees a question open in place on a slow computer. +67 gzip bytes on a student's first load, for the owner |
 | LC-SHARED-DEVICE (Live Challenge lane) | `324706421b5dc9ee6f7b794a048996a6d8deef224e9dc6837ff6fecd4155b35a` | main `06dfdc163` | `ae2f4d02481d` (matches) | **TAKE** when a full suite ends (queued here; the lane's is running). No switch: a fix. **The fault is reproduced on main here** (fourteenth round). First load, gzip bytes: sign-in +147, student +121, teacher +85, for the owner |
+| FL-1, bytes off today's student Home (screens lane), the cut to land | `bdbbf151f5e1e4d3ad1517fa8e496ee1508bbb5791db4936bc28e37ab50d9659` (gated cut `5f453c2b27b5` on main `44403d0d1`, tree `b1b65a6a534b`, matches) | main `e9327740c` | `a22517f78a15` (matches) | **TAKE** when a full suite ends on this cut (queued here; the lane's ran on the gated cut). No switch. First load, gzip bytes: **student 6,961 fewer**, teacher 6,908 fewer, sign-in 44 fewer (seventeenth round) |
 | question-clock-counts-in-full, second cut (CI repair lane) | `a8a33341327b7e3be62d9b3f0af49587aec111c442fb2e8eab217f36ca9c83d9` (first cut `82ea56b114c2`) | main `5f52032a5` | `efa1b4a0981b` (matches) | **NOT YET** (one: nobody has shown the fault on a production build, and the lane has withdrawn its browser result; tenth round). The code itself I found no fault in. It would add 167 gzip bytes to a student's first load and change what a stored field means |
 | LC-19 step 3, the pace (Live Challenge lane) | `e9d4e33dfaa45a735522d6e9784e58f5d18b0690451e0a377f9f042f5ef70492` | step 2 on main `3c11bfcef` | `23a385d473e9` (matches) | **TAKE WITH CHANGES**, switch off (two, eleventh round). Switch off: 0 bytes, the build is main's |
 | LC-23, the game's length (Live Challenge lane) | `a1e5141418914e7ad383f88fb30d28997416d332b0205485ba3ca1a108fbd73d` | step 3 | `0ce3159028a3` (matches) | **TAKE** when the full suite queued here on `a2fb415cde72` ends. Switch off: 0 bytes |
@@ -1049,6 +1050,36 @@ The lead asked for a check that the landing cut is what was audited. `slice-patc
 new ledger records' words one by one; the ledger accepts them. I ran no browser check and no suite on this base (the lane
 reports 480 of 480 and has a suite running); the switch-on first-load count (+30,645 on the earlier base) was not measured
 again here.
+
+## Seventeenth round, 23 December: FL-1, bytes off today's student Home (screens lane)
+
+`claude/lane-student-view-screens` at `c8eaf516f`. Two files: the cut that was gated (on main `44403d0d1`) and the cut to
+land (on main `e9327740c`). Both checksums match; both trees match the lane's. Between the two, section by section, only the
+ledger record for `App.jsx` and one line of `studentOpenPaths.test.mjs` differ: the product code is the same. **Not behind a
+switch: the build changes for everyone.** Checks below are on the cut to land.
+
+| Check | Result |
+| --- | --- |
+| Switch ledger against main `e9327740c` | exit 0 |
+| Lint | exit 0 |
+| The three test files it changes | 35 of 35 |
+| First load, exact gzip bytes, main `e9327740c` then the patch | sign-in 136,886 then 136,842 (44 fewer); **student 708,689 then 701,728 (6,961 fewer)**; teacher 822,801 then 815,893 (6,908 fewer). The lane's 701,728 is the same |
+| `studentResultUpNext.mjs`, the result page at 1366x768 and 390x844 | exit 0, all scenes clean |
+
+**Read, all three product hunks.** `frameworkLabels.js` writes its four keys out instead of importing the exam registry (a
+test holds the keys to the registry's). The result page now works out the skill for "Practice this skill" itself, from the
+same assignment, question and section App used; App hands it the three and a handler that takes the skill's code. The
+button shows under the same conditions as before. No grading, no stored data, no secure Test screen.
+
+**Planted faults: 8, 7 red** in the node tests (a label under the wrong key; the button offered with no skill; no skill
+handed on; a whole assignment sent with its section; the wrong question; the exam registry brought back to Home; the skill
+not handed to My Math Path). In the browser check, "no skill handed on" and "button never offered" are each red (laptop and
+phone). **Green, one:** the page working the skill out when App gave no handler; App always gives one, so no student can
+reach it. Nothing owed.
+
+Not checked: the lane's before-and-after walk and its picture that followed build order; the other shared walks it lists
+(one of which it says fails the same on main); Firestore reads (none by reading); a real Chromebook; the full suite on this
+cut (queued here).
 
 ## Polish notes
 
