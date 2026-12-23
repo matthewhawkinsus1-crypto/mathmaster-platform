@@ -33,7 +33,7 @@ The question engine already held the pages it had just saved, and dropped them o
 - `tests/platform/scratchpadKept.test.mjs`: 2 pass; with main's code put back, 2 fail. They read the source; the behaviour is held by the browser driver, which is not in CI.
 - Ledger exit 0, its test 14 of 14, lint 0.
 - First load, compressed / written: student Home +4 / 0 bytes, teacher Home -9 / 0, sign-in -3 / 0.
-- Full platform suite: see the lane's status page.
+- Full platform suite: 22,219 tests, 22,217 pass, 0 fail, 2 skipped (the two always skipped).
 - Firestore reads added: none.
 
 ## Meets other patches

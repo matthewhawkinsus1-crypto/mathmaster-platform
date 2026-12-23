@@ -9,6 +9,7 @@ Polish walk row 232. Waits for the owner's yes. No server change.
 | Patch | `ROW-232-closed-unanswered.patch` |
 | sha256 | `b827124008e5956ac2eb0ffcf18601168d0872f3a91a7bcc4debb2eb52341f10` |
 | Base | `main` `5e709c6d28ac` |
+| On main `dc8f618d28a3` | applies cleanly, tree `ca66a1e6009fae74a7dca95fc1cbf1c4dc7f926d`; 2,581 related tests pass, browser check clean; the full suite was not run there |
 | Resulting tree | `c4c5aab39705fc45c96c6d368241dc2700f1673c` |
 | Changed | `assignmentWorkspaceView.jsx`, `assignmentNavigator.js`, `dolCloseCopy.js` |
 
@@ -36,6 +37,8 @@ The words do not say "you did not answer", because just after the bell the serve
 - Firestore reads added: none.
 
 ## Meets other patches
+
+The blank-submit lane's `REOPENED-WARM-UP` (#948), `ANSWERS-AFTER-SOLUTIONS` and `LATE-ARRIVALS`: no shared file, and either order gives the same tree.
 
 `WARMUP-CLOSED-WORDS` and `BELL-OFFLINE-ANSWER-WORDS`: source applies cleanly, one ledger record each conflicts. `VERDICT-IN-THE-STRIP`: applies cleanly. Pull requests #925 and #934 were not tried. `QuestionEngine.jsx` is not touched: its own fallback sentence is never reached from an assignment.
 
