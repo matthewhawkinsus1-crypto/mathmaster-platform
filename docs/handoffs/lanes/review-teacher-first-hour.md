@@ -660,6 +660,8 @@ No file the nine change was touched by any merge since `c9734b4b6bbe`, and none 
 
 **Main moved once more, to `0d0883f236ff` (#944).** The nine and the fix below apply unchanged together, tree `0c21fd3dcc57`, `ledger:switches` 0; no file in common.
 
+**Main moved again, to `dc8f618d28a3` (#936, #946).** The nine and `step-keeps-the-cursor` apply unchanged together, tree `bdeaa83c73d3`; `ledger:switches` 0; the unit files they change 219 pass; no file in common. `teacher-form-after-failed-sign-in` clashed on its ledger record only and is re-cut, `314d15b9a377`. CI's browser list moves to this main, on all ten together.
+
 ### Which browser results stand after the font correction
 
 - **Again in CI's fonts, on `474dd9eef5ed`, same exit codes:** `studentGradesRaise.mjs` with `grades-caught-up`: new check on the patched app 0; main's check on the patched app 1, at the one sentence, laptop and phone, and nowhere else; main's check on main 0; new check on main 1.
