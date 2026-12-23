@@ -27,6 +27,8 @@ The shared rig drew in Inter; CI draws in DejaVu Sans, which is wider (the lead,
 
 **On main `0d0883f236ff`** no patch file changes; main changed no file they touch. Each alone: ledger exit 0, its own changed platform tests exit 0. The stack with P18 is tree `dca6acd778f917714d4d5d9336d014267ee169e5`, ledger exit 0 above the P18 commit.
 
+**Ran on that stack, exit 0 each:** `tests/tools` (2,031 of 2,031), the same 160 nearby platform test files as on `474dd9eef5ed` (1,714 of 1,714), `switchLedger.test.mjs` (14 of 14), CI's sixteen plain checks, both builds, lint and the first-load budget. First load by content: 47 compressed bytes more on each page, all of it `google-sign-in-blocked`. Not run there: the full platform suite, the emulator suites, the browser jobs.
+
 | Patch, alone on `0d0883f236ff` | Tree |
 | --- | --- |
 | `projector-whole-letters` | `7189d95fb74de5099779246c1e63c5e14b7bd2ce` |
