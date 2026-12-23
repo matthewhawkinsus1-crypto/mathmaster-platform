@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| LETTER-ALONE-FINISHES `3f9f5fec53fa…` and its words `66224dc54f1a…`, new cut on `5083a3cd6aac` | **TAKE WITH CHANGES**, two, both tried here. The marking rule is as confirmed. The owner's yes and CI's browser jobs still stand |
 | REVIEW-ASKS-FIRST `bc55a033d922…`, REVIEW-TITLE-ONCE `43c23a6a2379…`, re-cut on `5083a3cd6aac`; ASSIGNMENT-MENU-FITS `8303e9a1fd55…` unchanged | **CONFIRMED: TAKE, each**, once the owner says yes to the look |
 | LETTER-ALONE-FINISHES `cebaa97c8c26…` and its words, re-cut `997881f8c412…` | **CONFIRMED: TAKE**, once the owner says yes to the wider rule and CI's browser jobs are in |
 | SECURE-TEST-FACTOR-BOX-KEY, re-cut `98497a891cb6…` | **TAKE**; the owner has said yes to the fix (Q204, by the lane's note) |
@@ -106,6 +107,78 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## LETTER-ALONE-FINISHES and its words, the cut that mends two sentences: TAKE WITH CHANGES
+
+**Covers** (solver build lane, commit `824a4944a`, base main `5083a3cd6aac`; rebuilt here from scratch, trees the same as the lane's):
+
+| Patch | sha256 | Tree |
+| --- | --- | --- |
+| LETTER-ALONE-FINISHES | `3f9f5fec53fa73c881c9b360ba3ee10ce85f296733815813c53320548aac0324` | `0fbe40c8f288` |
+| SOLVED-BOARD-WORDS-AFTER-LETTER-ALONE, after it | `66224dc54f1ac9550c94cb37d0dee9ead3267abbda802ed6534e053023715bf9` | `0fa3b5da3fcc` |
+
+Ledger 0 at each step. Trees on the thirteen were not rebuilt here.
+
+**What holds.** No line of the marking rule moved from the cut confirmed before. The click-through passes at the lane's own window: the board says "the left side is −2w + 3w", as it is drawn, and credit goes 67% to 83% on the last Simplify. A closed question is no longer told its letter is "not alone yet".
+
+**Change 1: a main test is red.** With the second patch on, `tests/platform/systemsBackSubstitutionStall.test.mjs` fails one of its 8 tests ("Step Algebra says what is left in place of …"). It passes 8 of 8 on main and on the first patch alone. It pins the line `const finalFormProblem = useMemo(() => (… finalFormIssue(equation)`, which the patch splits in two. No edit of the test is needed. In `src/StepByStepAlgebraCore.jsx`, lines 2364 to 2366, in place of `formIssue` and `finalFormProblem`:
+
+```js
+  // Never "not alone yet" over a closed question: work finished before that rule was finished, and none can be done now.
+  const finalFormProblem = useMemo(() => (equation?.left && equation?.right ? [finalFormIssue(equation)].find((issue) => !(disabled && issue?.kind === 'notAlone')) ?? null : null), [equation, disabled]);
+```
+
+**Change 2: the new sentence is garbled after a right first move.** On −(1/4)w = 12, multiply both sides by −4 and press "Keep as written". Seen on the real board at 1366 by 768: "the left side is −4 · (−)(1/4) w". The cut before this one says "−4 · (−1/4w)" there, which can be read. The cause is the pattern that puts brackets after a sign: it also matches a minus with nothing after it. Two smaller faults in the same helper:
+- An amount of 100,000 or more can read as a power of ten: 236000w is written "2.36e+5w", while the board draws 236000w. The cut before this one does it too; it is mended here because this cut's aim is to write the side as the board draws it.
+- A half written beside its letter reads "1/2 w", not "1/2 · w" as the lane says.
+
+In `functions/shared/algebra/algebraAstEngine.mjs`, `sideInWords`, from `const sideInWords` to the line before `.replace(/\s*\*\s*/g, ' · ')`, becomes:
+
+```js
+const sideAsText = (node) => {
+  // A part that starts with a minus straight after another sign keeps its brackets, round all of it:
+  // 3 − (−w), −4 · (−(1/4) · w). It stands in as one letter while the rest is written.
+  const parts = [];
+  const text = node.transform((part, path, parent) => {
+    if (!parent?.isOperatorNode || parent.fn === 'divide' || path !== `args[${parent.args.length - 1}]`) return part;
+    const inner = sideAsText(part);
+    if (!inner.startsWith('-')) return part;
+    parts.push(`(${inner})`);
+    return parse(`part_${parts.length - 1}_`);
+  }).toString({
+    parenthesis: 'auto',
+    implicit: 'hide',
+    lowerExp: -9,
+    upperExp: 15,
+    handler: (part, options) => (part.isOperatorNode && part.fn === 'divide'
+      ? `${sideOfBar(part.args[0], options, false)}/${sideOfBar(part.args[1], options, true)}` : undefined),
+  });
+  return text.replace(/ ?part_(\d+)_/g, (name, index) => (name.startsWith(' ') ? ' ' : '') + parts[index]);
+};
+const sideInWords = (expression) => sideAsText(presentationNode(expression))
+```
+
+and, straight after `.replace(/\s*\*\s*/g, ' · ')`:
+
+```js
+  // (1/2)w reads 1/2 · w, never 1/2 w.
+  .replace(/(\/\d+\)?) (?=[A-Za-z(])/g, '$1 · ')
+```
+
+The lane may write it another way. What it must meet: the sentence, read back as mathematics, equals the side. Add to the test's list: `(-4)*(-(1/4)w)`, `(0) - (-(3*w/3))`, `(236000 w)/(236000)`, `(0) + ((1/2)w + (1/2)w)`. The record rows need cutting again for both files.
+
+**What I tried.**
+
+| Check | As cut | With both changes |
+| --- | --- | --- |
+| Random sides that come to w, the sentence read back as mathematics | 403 of 1,373 wrong (a wide net, squares included) | 0 of 1,169 wrong |
+| Sides reached by playing moves on 19 kinds of equation | 12 of 48 wrong | 0 of 37 wrong |
+| The −(1/4)w board, same clicks | "−4 · (−)(1/4) w" | "−4 · (−(1/4) · w)" |
+| All 1,225 tests that name these files | 1 red | 0 red |
+
+The two columns of the first two rows are separate runs of the same search, so the counts differ. The lane's own twelve stored forms pass with the changes as written. I broke the mended code twice: with the closed-question part out, the lane's drawn-board test goes red; with the brackets out, "the rule, one by one" goes red. No outside call was made in any browser run.
+
+**Not run here:** first load, the 17 plain checks and CI's browser jobs on this cut. They are for the next cut. Until it comes, the pair confirmed before (`cebaa97c8c26…`, `997881f8c412…`) has neither the red test nor the garbled sentence. It has the two milder faults this cut set out to mend, and the power of ten.
 
 ## The two review patches, re-cut on `5083a3cd6aac`: CONFIRMED, TAKE each once the owner says yes to the look
 
