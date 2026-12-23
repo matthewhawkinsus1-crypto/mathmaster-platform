@@ -32,6 +32,15 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 | The rig's own server on 5188 (`contrastReview.mjs`, `studentShellLargeText.mjs`, my measures of the line) | Its config allows linked folders, for this reason. Not asked directly | Stand |
 | My two new checks, each with a server of its own on a linked folder | Would probably be refused. Not asked | Stand: neither page draws a formula (searched the files they are drawn from) |
 
+### The base changed again, 17:20 UTC, and a check for a short list
+
+> MAIN MOVED AGAIN at 17:09 UTC (#952, delete sees moved students). [...] it begins 6cfea1a5890e [...]. nothing moves. A running or started browser list stays where it is. Check that your patches apply on the new main [...] and write it in your status file; tell me ONLY if a patch of yours touches functions/authoringFunctions.js or its ledger record, or one of those three tests goes red on your stack. [...] MAINS WITH FINISHED GREEN CI [...]: c9734b4b6bbe, 480698680928, 0d0883f236ff, and now dc8f618d28a3 [...]. c31cb695c453 will never have one (its run was cancelled). [...] "all of CI's browser jobs" means the list the rig gives with NO filter [...] and no --only. [...] Compare yours now, and tell me if yours was short; nothing is ready on a short list.
+
+- **All five apply unchanged on `6cfea1a5890e`.** Trees there: `EV-1` `ba4cf2775f5c`; with `EV-1-VITE` `4b7504df8fda`; `EV-1` with `EV-1C` `48f7e6551f23`; `CR-1` `643d64fe1cc1`; with `CR-1-VITE` `fa3ccf5103d8`; all five `3ebf9cdbf40c8e1e55f81c3103158be66b071b27`. Ledger and its order test: exit 0 for each and for all five. The three tests named: 29 of 29 on all five. No patch of mine touches `authoringFunctions.js`.
+- **My list, compared:** switches off, all 79 of CI's jobs, no filter. **Switches on it was short:** 43 of 79, the jobs whose pages or test build can load a changed file. The other 36 are now queued, last.
+- **`main` alone:** `c31cb695c453` will have no CI result of its own, so any red there is run again on `main` alone here. `dc8f618d28a3`, one step earlier, is green.
+- **Emulator suites:** all 42 (rules among them) ran on `c9734b4b6bbe`, not six.
+
 ### Audit three confirms CR-1, 17:02 UTC
 
 > CR-1 fc6886e5d53a CONFIRMED, held off. All five on c31cb695c453: ba0ada04a988, ledger 0. Your check passes 90 of 90 here in CI's fonts, and goes red with the old alignment (8) and with my own break (18). touchSurvivesScreenshots passes, and goes red with the plain screenshot back. Switched off, the build is main's byte for byte. Send me the browser jobs' totals, 43 on and 79 off, when they end.
