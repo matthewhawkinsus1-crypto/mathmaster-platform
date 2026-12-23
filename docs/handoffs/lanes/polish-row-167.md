@@ -25,11 +25,11 @@ All were applied with `git am` to a fresh checkout and gave these trees. Withdra
 
 **Every patch still applies, same sha256; none touches a file main changed; ledger exits 0 on each and on the whole stack.** Main's new test, `stepAlgebraOddRootPowers`, and `switchLedger` pass on the whole order, 22 of 22. Trees: A `00ba2e916a2f`, B `26ad6bf1d4fe`, B2 `2a5c3635f8d4`, C `32f32d1c8171`, the bar patch `3b888e20d3fa`, L `3a2bed77e107`; A, B, bar, L `760bb44c12be`; **the whole ruled order `74b60151db11`**; bell schedule `af75bd68ae54`, Action Center `e71131704a67`.
 
-**47 of the 51 browser jobs run on this main,** tree `74b60151db11`, by the lead's ruling of 18:25. Two built files differ from the main before: `stepAlgebraEquationVerdict` and `editorPreflightWorker`.
+**All 51 browser jobs run on this main,** tree `74b60151db11`, by the lead's ruling of 18:25. Two built files differ from the main before: `stepAlgebraEquationVerdict` and `editorPreflightWorker`.
 
 - **31 that had not finished run once, here:** the 10 Work View jobs, the 6 keyboard sweeps, the 3 student large-text jobs, focus not obscured, `radical-workshop`, `response-formats`, `student-teaching`, `student-grade-journeys`, `pass3-student-journeys`, `student`, `every-question-renders`, `student-representations`, `question-family-cases`, `capabilities` and `secured-tool-browser-contract`.
 - **16 that had passed run again here,** because their drivers mark a step or open the step solver, the systems workspace, the Representation Bridge or a worked example: `radical-step-algebra` (3), `radical-server-grading`, `step-algebra-operand`, `student-replays`, the keyboard and names job, `student-runtime` 1 to 4, `pass3-student-screens` 1 and 2, `contrast-and-targets`, `live-challenge-option-b` and `pass3-live-challenge-shell`. Where I could not tell, I run it.
-- **4 keep their earlier pass:** `pass3-secure-screens`, `pass3-test-cycle-lifecycle`, `submit-and-finish` and `restored-draft-focus`. They do none of that. This is the lead's narrower reading, a judgement and not something the build proves.
+- **The other 4 run again too, last:** `pass3-secure-screens`, whose driver makes moves in Step Algebra inside a secure test (the lead, 18:29; **I had written that it does not, which was wrong**), and `submit-and-finish`, `restored-draft-focus` and `pass3-test-cycle-lifecycle`, about eight minutes together, so that nothing rests on my reading of a driver.
 
 ## The main before it, `6cfea1a5890eb515ea1d28558202664943730452` (17:09 on 23 December)
 
