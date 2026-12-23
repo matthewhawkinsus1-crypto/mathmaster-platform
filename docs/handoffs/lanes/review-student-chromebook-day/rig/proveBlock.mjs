@@ -8,7 +8,8 @@ const browser = await chromium.launch({ args: ['--no-sandbox'] }); let through =
 for (const layer of ['browser block', 'network namespace alone']) {
   const context = await browser.newContext({ serviceWorkers: 'block' }); if (layer === 'browser block') await guard(context);
   const page = await context.newPage(); await page.goto(empty);
+  if (!await page.evaluate(() => navigator.onLine)) { through += 1; console.log(`${layer}: THE BROWSER THINKS IT IS OFFLINE: nothing that waits for "back online" will run`); }
   for (const url of URLS) { const got = await page.evaluate((u) => fetch(u, { mode: 'no-cors' }).then(() => 'REACHED', (e) => `refused (${e.message})`), url); if (got === 'REACHED') through += 1; console.log(`${layer}: ${got}  ${url}`); }
   await context.close();
 }
-console.log('request log:', REQUEST_LOG); await browser.close(); if (through) console.log('BLOCK FAILED: do not open the app'); process.exit(through ? 1 : 0);
+console.log('request log:', REQUEST_LOG); await browser.close(); if (through) console.log('PROOF FAILED: do not open the app'); process.exit(through ? 1 : 0);

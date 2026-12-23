@@ -104,6 +104,9 @@ The earlier cuts (on `32a5b9bb` and `870b3d781`, named below by sha256) are no l
 **The odd result, run down** (a student back online 10 seconds before the end, marked late once): not the slices and not `main`, but this lane's
 new closed network, in which the browser always believed it was offline and so never saved on coming back. With the rig mended the save
 leaves at once and is graded: 9 of 9 with the slices, 6 of 6 on `main`. The slices are not held by it.
+The shared rig (`claude/lane-safari-firefox-walk`, `e502f146b`) and this lane's now agree: a closed network where the browser says it is online and
+nothing can leave. They differ only in the dead-end card (theirs a bridge, this one a tap), and this lane has taken over their check
+that the browser says it is online (`rig/proveBlock.mjs`).
 
 **Owed to the data map:** `hasLateAnswer` on the session, `scripts/lib/districtDataMapNotes.mjs` line 410; asked of the integrator by line (`README.md`).
 
