@@ -1,0 +1,331 @@
+diff --git a/docs/plans/switch-ledger/notes/step-keeps-the-cursor.md b/docs/plans/switch-ledger/notes/step-keeps-the-cursor.md
+new file mode 100644
+index 000000000..40a0c0777
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/step-keeps-the-cursor.md
+@@ -0,0 +1,37 @@
++# A step being typed keeps the cursor (a new teacher's first hour, finding 77)
++
++**A fix, all hunks box d. HELD.** No switch, no new words. Found by audit three while it read a patch to a browser check.
++
++**Before.** On a secure Test, a part that asks "First, show the step" counts its step as done at the first digit of the run. The answer box opened then and took the cursor. A student who typed Rise -12, Tab, 125 had 1 in the run box and 25 in the answer box, every time.
++
++**After.** The step tells the answer box whether it may take the cursor as it opens (`takesCursor`, `ShowTheStep.jsx`):
++
++- **Yes** when a part or question opens with its box already open, and after "Check my step" or "Answer without this step". As before.
++- **No** on a secure Test when the student's own work opens the box, in the points, the rise and run, or Step Algebra's moves. Tab goes on to it.
++- **No** anywhere else while the cursor is in a box or on the graph of the step.
++- An answer box that is already open never asks again.
++
++**With the keyboard:** the cursor stays in the run box and Tab goes to the answer. **With a screen reader:** by the code, the step's own status line is announced as before, "Step recorded. Now answer the part below.", and the reader is no longer moved in the middle of a number. Not tried with a real screen reader.
++
++**My Math Path** draws its boxes with another file, `PathResponseFields.jsx`. There the box waits for "Check my step", so a run of 125 was always whole. One case was the same fault: after a right step, type a digit and take it back, and the box opened and took the cursor. Cured too.
++
++**Reach.** No question in the repository has a typed step on a secure Test (the lead's count); a teacher's own could.
++
++**THIS PATCH CHANGES CHECKS OF MAIN'S**
++
++- `tests/platform/answerEntryUx.test.mjs`, line 172 on main, pins the `autoFocus` line of the secure field. Old: `walkFields ? (walk.focus === 0 && field.id === openFieldId) : fieldIndex === 0`. New: the same expression, and only when the step has not said no. With main's own copy the patched app fails that one test. That a box still takes the cursor when it should is now held in a browser, which nothing did before.
++- `tests/browser/secureExamNavigation.mjs`: the step's rise and run are typed key by key (runs of three digits and of two), read back after typing and after the Test is reopened. It takes the place of `secure-step-check-waits-for-the-cursor` (`1be9df0239c5`): with this fix there is nothing to wait for. Also new: a question with one box opens with the cursor in it; Tab from the step reaches the answer; Step Algebra's moves keep the cursor.
++- `tests/browser/showTheStep.mjs`: the same for My Math Path.
++- No old expectation is removed in the two browser checks.
++
++**Exit codes**, on main `474dd9eef5ed`, Chromebook and phone:
++
++| | Main's app | This patch |
++|---|---|---|
++| New `secureExamNavigation.mjs` (step and backtrack journeys) | 1: "-12\|1" in the step, "25" in the answer | 0 |
++| New `showTheStep.mjs` | 1, only at the digit typed and taken back | 0 |
++| Main's own copies of the two | 0 | 0 |
++
++Five faults planted, all red: the secure box never takes the cursor; the Path's never does; typing is ignored; Step Algebra's moves are not covered; an open box asks again.
++
++**First load, by content:** 0, 0, 0.
+diff --git a/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json b/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
+new file mode 100644
+index 000000000..0921eb95c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"45632666f71bd515","at":"+302,3","box":"d","what":"A fix: the answer box no longer takes the cursor from a student still typing in its step (secure Test; My Math Path after a digit is typed and taken back). It still takes it as a part opens and after Check my step. No new words. Tests: secureExamNavigation.mjs, showTheStep.mjs, answerEntryUx.test.mjs"},
++{"key":"530f018c1218dc69","at":"+496","box":"d","what":"A fix: the answer box no longer takes the cursor from a student still typing in its step (secure Test; My Math Path after a digit is typed and taken back). It still takes it as a part opens and after Check my step. No new words. Tests: secureExamNavigation.mjs, showTheStep.mjs, answerEntryUx.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/PathResponseFields.jsx.json b/docs/plans/switch-ledger/src/components/student/PathResponseFields.jsx.json
+new file mode 100644
+index 000000000..769d3f941
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/PathResponseFields.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"b21611250ab83751","at":"+343","box":"d","what":"A fix: the answer box no longer takes the cursor from a student still typing in its step (secure Test; My Math Path after a digit is typed and taken back). It still takes it as a part opens and after Check my step. No new words. Tests: secureExamNavigation.mjs, showTheStep.mjs, answerEntryUx.test.mjs"},
++{"key":"eaecc93348450bac","at":"+297,3","box":"d","what":"A fix: the answer box no longer takes the cursor from a student still typing in its step (secure Test; My Math Path after a digit is typed and taken back). It still takes it as a part opens and after Check my step. No new words. Tests: secureExamNavigation.mjs, showTheStep.mjs, answerEntryUx.test.mjs"},
++{"key":"f1d4c546135cec65","at":"+330","box":"d","what":"A fix: the answer box no longer takes the cursor from a student still typing in its step (secure Test; My Math Path after a digit is typed and taken back). It still takes it as a part opens and after Check my step. No new words. Tests: secureExamNavigation.mjs, showTheStep.mjs, answerEntryUx.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/showTheStep/ShowTheStep.jsx.json b/docs/plans/switch-ledger/src/platform/supports/showTheStep/ShowTheStep.jsx.json
+new file mode 100644
+index 000000000..78d14ea06
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/showTheStep/ShowTheStep.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"615f7751092b52ba","at":"+284,2","box":"d","what":"A fix: the answer box no longer takes the cursor from a student still typing in its step (secure Test; My Math Path after a digit is typed and taken back). It still takes it as a part opens and after Check my step. No new words. Tests: secureExamNavigation.mjs, showTheStep.mjs, answerEntryUx.test.mjs"},
++{"key":"6c35e7b57b64ced9","at":"+272,2","box":"d","what":"A fix: the answer box no longer takes the cursor from a student still typing in its step (secure Test; My Math Path after a digit is typed and taken back). It still takes it as a part opens and after Check my step. No new words. Tests: secureExamNavigation.mjs, showTheStep.mjs, answerEntryUx.test.mjs"},
++{"key":"f0083ad76e304078","at":"+275,8","box":"d","what":"A fix: the answer box no longer takes the cursor from a student still typing in its step (secure Test; My Math Path after a digit is typed and taken back). It still takes it as a part opens and after Check my step. No new words. Tests: secureExamNavigation.mjs, showTheStep.mjs, answerEntryUx.test.mjs"},
++{"key":"f743eafcccb21494","at":"+310","box":"d","what":"A fix: the answer box no longer takes the cursor from a student still typing in its step (secure Test; My Math Path after a digit is typed and taken back). It still takes it as a part opens and after Check my step. No new words. Tests: secureExamNavigation.mjs, showTheStep.mjs, answerEntryUx.test.mjs"}
++]
+diff --git a/src/components/question/RichQuestionRuntime.jsx b/src/components/question/RichQuestionRuntime.jsx
+index 5c0d21f1c..44532367f 100644
+--- a/src/components/question/RichQuestionRuntime.jsx
++++ b/src/components/question/RichQuestionRuntime.jsx
+@@ -299,7 +299,9 @@ const FieldItem = ({ question, policy, calculatorPolicy, studentSupportProfile,
+   const stepOf = (field) => (closed ? null : checkpointOf(field));
+   const stepIsOpen = (field) => everyPartAtOnce || !stepOf(field) || answeredOnOpen.has(field.id) || stepStatus[field.id]?.open === true;
+   const reportStep = useCallback((id, status) => setStepStatus((current) => (
+-    current[id]?.open === status.open && current[id]?.done === status.done ? current : { ...current, [id]: status }
++    current[id]?.open === status.open && current[id]?.done === status.done ? current
++      // Settled as the box opens: an open box never asks for the cursor later.
++      : { ...current, [id]: current[id]?.open && status.open ? { ...status, takesCursor: current[id].takesCursor } : status }
+   )), []);
+   const complete = fields.every((field) => String(responses[field.id] ?? '').trim() && stepIsOpen(field)) && !Object.values(entryProblems).some(Boolean);
+ 
+@@ -491,7 +493,7 @@ const FieldItem = ({ question, policy, calculatorPolicy, studentSupportProfile,
+                       value={responses[field.id] ?? ''}
+                       onChange={(next) => updateResponse(field.id, next)}
+                       readOnly={locked}
+-                      autoFocus={walkFields ? (walk.focus === 0 && field.id === openFieldId) : fieldIndex === 0}
++                      autoFocus={stepStatus[field.id]?.takesCursor !== false && (walkFields ? (walk.focus === 0 && field.id === openFieldId) : fieldIndex === 0)}
+                       // Part by part: Enter in the open box is Next part once
+                       // it has an answer (the math editor routes Enter only
+                       // to a handler it is given). Otherwise nothing, as before.
+diff --git a/src/components/student/PathResponseFields.jsx b/src/components/student/PathResponseFields.jsx
+index a56cd7e0b..6622c0345 100644
+--- a/src/components/student/PathResponseFields.jsx
++++ b/src/components/student/PathResponseFields.jsx
+@@ -294,7 +294,9 @@ export const PathResponseFields = ({
+   const stepOf = (field) => (stepsClosed ? null : checkpointOf(field));
+   const stepIsOpen = (field) => stepsOptional || !stepOf(field) || stepStatus[field.id]?.open === true;
+   const reportStep = useCallback((id, status) => setStepStatus((current) => (
+-    current[id]?.open === status.open && current[id]?.done === status.done ? current : { ...current, [id]: status }
++    current[id]?.open === status.open && current[id]?.done === status.done ? current
++      // Settled as the box opens: an open box never asks for the cursor later.
++      : { ...current, [id]: current[id]?.open && status.open ? { ...status, takesCursor: current[id].takesCursor } : status }
+   )), []);
+   const allOpen = resolved.every(stepIsOpen);
+   const onStepsOpenChangeRef = useRef(onStepsOpenChange);
+@@ -325,7 +327,7 @@ export const PathResponseFields = ({
+           onChange={(next) => onChangeField(field.id, next)}
+           onSubmit={onSubmit}
+           disabled={disabled}
+-          autoFocus={index === 0}
++          autoFocus={index === 0 && stepStatus[field.id]?.takesCursor !== false}
+         />
+       );
+     }
+@@ -338,7 +340,7 @@ export const PathResponseFields = ({
+         onChange={(next) => onChangeField(field.id, next)}
+         onSubmit={onSubmit}
+         disabled={disabled}
+-        autoFocus={index === 0}
++        autoFocus={index === 0 && stepStatus[field.id]?.takesCursor !== false}
+       />
+     );
+   };
+diff --git a/src/platform/supports/showTheStep/ShowTheStep.jsx b/src/platform/supports/showTheStep/ShowTheStep.jsx
+index 239066112..adf43a2cc 100644
+--- a/src/platform/supports/showTheStep/ShowTheStep.jsx
++++ b/src/platform/supports/showTheStep/ShowTheStep.jsx
+@@ -269,10 +269,20 @@ export default function ShowTheStep({
+   const offerSkip = !verdictsWithheld && !optional && !open && refusals >= 2;
+   const onStatusRef = useRef(onStatus);
+   onStatusRef.current = onStatus;
++  const rootRef = useRef(null);
++  const opening = useRef(true);
+   useEffect(() => {
++    // `takesCursor`: may the answer box this step opens take the cursor? Yes
++    // as the part opens, and after Check my step. Never while the student is
++    // still in the step: where verdicts are withheld it counts as done at the
++    // first digit of a run of 125, and "25" went into the answer.
++    const active = document.activeElement;
++    const typing = kind !== CHECKPOINT_KIND.STEP_MOVES && rootRef.current?.contains(active) && !active.closest('button');
++    const takesCursor = opening.current || !(verdictsWithheld || typing);
++    opening.current = false;
+     // A step whose tool cannot read it never holds the answer box shut.
+-    onStatusRef.current?.({ open, done: !source.ok || check.done });
+-  }, [open, check.done, source.ok]);
++    onStatusRef.current?.({ open, done: !source.ok || check.done, takesCursor });
++  }, [open, check.done, source.ok, kind, verdictsWithheld]);
+ 
+   // Stable for the tools below (Step Algebra reports its steps from an effect
+   // keyed on this), and silent when the line has not changed.
+@@ -297,7 +307,7 @@ export default function ShowTheStep({
+   const shared = { source, work, onWork, disabled };
+   const verdict = !verdictsWithheld && check.done && (asksForCheck ? isChecked : true) && !(skipped && !check.ok);
+   return (
+-    <div role="group" aria-label={headingText} data-show-the-step={kind} data-step-open={open ? 'true' : 'false'} style={BOX}>
++    <div ref={rootRef} role="group" aria-label={headingText} data-show-the-step={kind} data-step-open={open ? 'true' : 'false'} style={BOX}>
+       <h4 style={HEADING}>First, show the step</h4>
+       <p style={TEXT} data-step-instruction="">{stepInstruction(source)}</p>
+       {kind !== CHECKPOINT_KIND.STEP_MOVES && kind !== CHECKPOINT_KIND.PICK_POINTS ? (
+diff --git a/tests/browser/secureExamNavigation.mjs b/tests/browser/secureExamNavigation.mjs
+index 9d38b4d2f..982f63b81 100644
+--- a/tests/browser/secureExamNavigation.mjs
++++ b/tests/browser/secureExamNavigation.mjs
+@@ -1036,9 +1036,10 @@ const backtrackJourney = async (context, device) => {
+     check(await focusIn(page, '[data-secure-navigator]'), name, focusAfterResize);
+   };
+ 
+-  // A typed answer.
++  // A typed answer. Its box has no step, and takes the cursor as it opens.
+   await next(page);
+   await atQuestion(page, 'Question 2 of 3');
++  check(await page.waitForFunction(() => Boolean(document.activeElement?.closest('[data-secure-answer-editor]')), null, { timeout: 8000 }).then(() => true).catch(() => false), label('a question with one box to type in opens with the cursor in it'));
+   await typedAnswer(page).fill('6');
+   await waitSaved(page);
+   await reviewAndBack('Question 2 of 3');
+@@ -1279,6 +1280,12 @@ const stepJourney = async (context, device) => {
+   await page.getByRole('button', { name: 'Start Test' }).click();
+   await page.waitForSelector('[data-secure-navigator-toggle]');
+   await theStep().waitFor({ timeout: 20000 });
++  // A step's own boxes: typed in key by key, as a student does, and read back,
++  // so a key that went elsewhere fails here and is not blamed on the record.
++  const entry = (name) => theStep().locator(`[data-step-entry="${name}"]`);
++  const typeEntry = async (value) => { await page.keyboard.press('ControlOrMeta+A'); await page.keyboard.type(value, { delay: 60 }); };
++  const riseAndRun = async () => `${await entry('rise').inputValue()}|${await entry('run').inputValue()}`;
++  const cursorIn = (selector) => page.evaluate((sel) => Boolean(document.activeElement?.closest(sel)), selector);
+   check(await theStep().getAttribute('data-show-the-step') === 'pickPoints', label('the first part opens on its step'));
+   check(await answerEditors() === 0, label('there is no answer box before the step'));
+   check(await theStep().locator('[data-step-check], [data-step-skip]').count() === 0, label('no Check my step and no way round it on a secure Test'));
+@@ -1291,6 +1298,25 @@ const stepJourney = async (context, device) => {
+   await theStep().locator('svg[data-mm-plane]').focus();
+   await pickFrom([0, 3]);
+   await pickFrom([1, 2], [0, 3]);
++  // The step counts as done at the first digit of the run, and the answer box
++  // opens under it. It took the cursor, and the other digits.
++  await entry('rise').click();
++  await typeEntry('-12');
++  await page.keyboard.press('Tab');
++  await typeEntry('125');
++  check(await boxOpens(), label('the box opens while the run is being typed'));
++  await wait(300);
++  check(await riseAndRun() === '-12|125', label('a run of three digits stays in its own box'), await riseAndRun());
++  check(await typedAnswer(page).inputValue() === '', label('and none of it is in the answer'), await typedAnswer(page).inputValue());
++  check(await cursorIn('[data-step-entry="run"]'), label('the cursor stays where the student is typing'));
++  await typeEntry('');
++  await page.keyboard.press('Backspace');
++  await page.waitForFunction(() => document.querySelector('main [data-show-the-step]')?.getAttribute('data-step-open') === 'false', null, { timeout: 8000 });
++  await typeEntry('12');
++  await wait(300);
++  check(await riseAndRun() === '-12|12' && await typedAnswer(page).inputValue() === '', label('and a run of two, once the box has shut and opened again'), await riseAndRun());
++  await page.keyboard.press('Tab');
++  check(await cursorIn('[data-secure-answer-editor]'), label('Tab from the step goes to the answer box'));
+   await theStep().locator('[data-step-entry="rise"]').fill('-1');
+   await theStep().locator('[data-step-entry="run"]').fill('1');
+   check(await boxOpens(), label('the box opens once the step is done'));
+@@ -1302,8 +1328,12 @@ const stepJourney = async (context, device) => {
+   await theStep().locator('svg[data-mm-plane]').focus();
+   await press('Enter');
+   await pickFrom([1, 1], [1, 2]);
+-  await theStep().locator('[data-step-entry="rise"]').fill('-2');
+-  await theStep().locator('[data-step-entry="run"]').fill('1');
++  // At once, while the answer box is opening again.
++  await entry('rise').click();
++  await typeEntry('-2');
++  await page.keyboard.press('Tab');
++  await typeEntry('1');
++  check(await riseAndRun() === '-2|1', label('the corrected rise and run are in their own boxes'), await riseAndRun());
+   await judged('the step done right');
+   // The parts, typed as the other journeys type a secure field.
+   const fillPart = async (box, value) => {
+@@ -1324,9 +1354,12 @@ const stepJourney = async (context, device) => {
+   await theStep().locator('.algebra-embedded').waitFor({ timeout: 20000 });
+   check(await answerEditors() === 0, label('no answer box before a move'));
+   await judged('Step Algebra before a move');
++  // The box opens at the first move, with the rest of the solving still to do.
++  await page.evaluate(() => document.addEventListener('focusin', (event) => { if (event.target.closest?.('[data-secure-answer-editor]')) window.__answerTookCursor = true; }));
+   await solveLinearInEquationWorkspace(page, theStep());
+   check(await boxOpens(), label('the box opens once a move is made'));
+   check(await stepStatus() === 'Step recorded. Now answer the part below.', label('the moves are recorded with no verdict'), await stepStatus());
++  check(await page.evaluate(() => window.__answerTookCursor !== true), label('the answer box never took the cursor from the moves'));
+   await judged('Step Algebra after the moves');
+   await typedAnswer(page).fill('-5');
+   await waitSaved(page);
+@@ -1344,6 +1377,7 @@ const stepJourney = async (context, device) => {
+   await theStep().waitFor({ timeout: 20000 });
+   const pointsAgain = (await theStep().locator('[data-step-points]').innerText()).trim();
+   check(pointsAgain === 'Your points: (0, 3) and (1, 1).', label('a reopened Test brings the step back'), pointsAgain);
++  check(await riseAndRun() === '-2|1', label('with its corrected rise and run'), await riseAndRun());
+   check(await boxOpens(), label('and the box with it'));
+ 
+   // Submit: the record keeps each step beside its answer; the score is the answers'.
+diff --git a/tests/browser/showTheStep.mjs b/tests/browser/showTheStep.mjs
+index a3eebe1ec..a25eeaf33 100644
+--- a/tests/browser/showTheStep.mjs
++++ b/tests/browser/showTheStep.mjs
+@@ -451,6 +451,14 @@ for (const device of [DESKTOP, PHONE]) {
+   await step(page).locator('svg[data-mm-plane]').focus();
+   await pickFromOrigin(page, [0, 3]);
+   await pickFromOrigin(page, [1, 2], [0, 3]);
++  // Typed key by key: the Path's box waits for Check my step, so no digit can go into it.
++  const entries = async () => (await Promise.all(['rise', 'run'].map((name) => step(page).locator(`[data-step-entry="${name}"]`).inputValue()))).join('|');
++  const cursorIn = (selector) => page.evaluate((sel) => Boolean(document.activeElement?.closest(sel)), selector);
++  await step(page).locator('[data-step-entry="rise"]').click();
++  await page.keyboard.type('-12', { delay: 60 });
++  await page.keyboard.press('Tab');
++  await page.keyboard.type('125', { delay: 60 });
++  check(await entries() === '-12|125' && !(await isOpen(page)), `${where}: a run of three digits stays in its own box, and the answer box waits for Check my step`, await entries());
+   await step(page).locator('[data-step-entry="rise"]').fill('-1');
+   await step(page).locator('[data-step-entry="run"]').fill('1');
+   await step(page).locator('[data-step-check]').click();
+@@ -465,6 +473,17 @@ for (const device of [DESKTOP, PHONE]) {
+   check(/^Your points \(0, 3\) and \(1, 1\) are on the line, and your rise and run match them\./.test(await status(page)), `${where}: the engine accepts the step`, await status(page));
+   const opened = await page.waitForFunction(() => document.querySelectorAll('[data-show-the-step-path] :is(math-field, input[type="text"]):not([data-show-the-step] *)').length === 2, null, { timeout: 5000 }).then(() => true).catch(() => false);
+   check(opened, `${where}: and its box opens`);
++  check(await page.waitForFunction(() => Boolean(document.activeElement?.closest('math-field')) && !document.activeElement.closest('[data-show-the-step]'), null, { timeout: 5000 }).then(() => true).catch(() => false), `${where}: after Check my step the answer box takes the cursor`);
++  // A second digit shuts the box; taking it back is the accepted step again,
++  // and opens it. The student is still typing in the step.
++  await step(page).locator('[data-step-entry="run"]').click();
++  await page.keyboard.press('End');
++  await page.keyboard.type('2');
++  await page.waitForFunction(() => document.querySelector('[data-show-the-step]')?.getAttribute('data-step-open') === 'false', null, { timeout: 5000 });
++  await page.keyboard.press('Backspace');
++  await page.waitForFunction(() => document.querySelector('[data-show-the-step]')?.getAttribute('data-step-open') === 'true', null, { timeout: 5000 });
++  await page.waitForTimeout(400);
++  check(await cursorIn('[data-step-entry="run"]') && await entries() === '-2|1', `${where}: a digit typed and taken back leaves the cursor in the step`, await entries());
+   await noSidewaysScroll(page, where);
+   const typeInto = async (index, value) => {
+     const box = page.locator('[data-show-the-step-path] math-field:not([data-show-the-step] *)').nth(index);
+@@ -513,6 +532,18 @@ for (const device of [DESKTOP, PHONE]) {
+   const { page, context } = await openPath(DESKTOP, 'kind=pickPoints&supports=everyPart');
+   const where = 'desktop path, See every part at once';
+   check(await pathBoxes(page) === 2 && /^This step is optional for you\./.test(await status(page)), `${where}: every box is open from the start`, await status(page));
++  // Its box is open beside the step, and does not ask for the cursor again.
++  await step(page).locator('svg[data-mm-plane]').focus();
++  await pickFromOrigin(page, [0, 3]);
++  await pickFromOrigin(page, [1, 2], [0, 3]);
++  await step(page).locator('[data-step-entry="rise"]').click();
++  await page.keyboard.type('-1', { delay: 60 });
++  await page.keyboard.press('Tab');
++  await page.keyboard.type('12', { delay: 60 });
++  check(await step(page).locator('[data-step-entry="run"]').inputValue() === '12', `${where}: a run of two digits stays in its own box`);
++  await step(page).getByRole('button', { name: 'Clear my points' }).click();
++  await page.waitForTimeout(400);
++  check(await page.evaluate(() => !document.activeElement?.closest('math-field')), `${where}: clearing the points does not send the cursor to the answer box`);
+   await context.close();
+ }
+ 
+diff --git a/tests/platform/answerEntryUx.test.mjs b/tests/platform/answerEntryUx.test.mjs
+index cfb9aa8c8..cd0aa092c 100644
+--- a/tests/platform/answerEntryUx.test.mjs
++++ b/tests/platform/answerEntryUx.test.mjs
+@@ -169,7 +169,9 @@ test('shared student runtimes use the answer-entry behavior', () => {
+   assert.match(secureExam, /<RichQuestionRuntime\b/);
+   // The secure field item focuses its first box: the first field when every
+   // field is drawn, the open part on mount when it goes part by part (SP-1b).
+-  assert.match(region(secureRuntime, 'const FieldItem = (', 'const ToolItem = (', 'the secure field renderer'), /autoFocus=\{walkFields \? \(walk\.focus === 0 && field\.id === openFieldId\) : fieldIndex === 0\}/);
++  // Not a box its own step has just opened (takesCursor, ShowTheStep.jsx): the
++  // student is still typing there, and their next digits went into the answer.
++  assert.match(region(secureRuntime, 'const FieldItem = (', 'const ToolItem = (', 'the secure field renderer'), /autoFocus=\{stepStatus\[field\.id\]\?\.takesCursor !== false && \(walkFields \? \(walk\.focus === 0 && field\.id === openFieldId\) : fieldIndex === 0\)\}/);
+   assert.match(live, /autoFocus=\{fieldIndex === 0\}/);
+   assert.match(shell, /resolveToolEnterAction\(\{ field: event\.target, shell: shellRef\.current \}\)/);
+   assert.match(engine, /shouldAdvanceOnEnter/);
