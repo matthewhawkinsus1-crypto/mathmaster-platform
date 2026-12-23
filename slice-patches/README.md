@@ -44,13 +44,13 @@ Cut on main `716113f5d` with pull request #901 merged (tree `e5071da8307fc923c94
 
 sha256 `5681f7a348267c5014ee5a3c00f58281c61465c2dc452f0041e6c25567464d3e`, tree `d4ee682500d78cd7f8cdb805fe7d5d3022823b45`. First load as written: teacher home −14, the other two 0.
 
-Its browser check, in GitHub's fonts, passes at both sizes and fails at both on the old code. `setupGuardJourneys` and `practicePassSwitchJourneys`, main's own checks of this review, pass. Ledger exit 0, lint clean. The full run is still to do.
+Its browser check, in GitHub's fonts, passes at both sizes and fails at both on the old code. `setupGuardJourneys` and `practicePassSwitchJourneys`, main's own checks of this review, pass. Ledger exit 0, lint clean. Platform tests: 22,469 run, 22,467 pass, 0 fail, 2 skipped. Tool tests: 2,031 run, 2,031 pass.
 
 The program line also goes on main alone, on #926 and on batches five to seventeen. There, the ledger record file `TeacherWorkspace.jsx.json` clashes (keep both sides' records), and on #926 the workflow file does too. On a base other than this one the ledger must be checked again.
 
 **On a phone** a long title is cut short before "Existing", with this patch and without it. The change shows there only for short titles. The patch's own note does not say so.
 
-**Audit eight:** nothing wrong; its verdict waits for the full run. Beside the eight landing files it clashes only in that ledger record.
+**Audit eight:** nothing wrong; its verdict waited for the full run, which is clean. Beside the eight landing files it clashes only in that ledger record.
 
 The Library's review had the same slip (row 340, in landing group 3). It is mended the same way there.
 
