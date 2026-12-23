@@ -9,7 +9,7 @@ Each row goes on the one before it. The trees were made by applying these files 
 | | Patch | Tree after | sha256 | Waits for |
 | --- | --- | --- | --- | --- |
 | 1 | `SIMILAR-PROBLEM-AVOIDS-ANSWER-FRACTION.patch` | `b70155c8cbf2` | `11dff8c75780bd90503bed1f8415ece108da3dd95375a5dbde25126acf7b1a6b` | |
-| 2 | `PATH-BANK-REGRESSION-TOLERANCE.on-similar-problem.patch` (M47) | `2a6b321e23dd` | `4992ef0dcf002f7128c82ea68fd54689b448d75d8754b18d39e7691330c8e4c5` | audit two |
+| 2 | `PATH-BANK-REGRESSION-TOLERANCE.on-similar-problem.patch` (M47) | `2a6b321e23dd` | `4992ef0dcf002f7128c82ea68fd54689b448d75d8754b18d39e7691330c8e4c5` | audit two: **TAKE**, once the owner says yes and CI's browser jobs are in |
 | 3 | `PATH-BANK-KEYS-SENTENCE-LABELS.on-regression.patch`: three families whose key was wrong (M12, M90, M91), the release-note sentence, two labels | `bdef5626462f` | `38b2b5816c76ebcc71a77fd8b183a93ee08430e9f916e535096a869d6332a09d` | |
 | 4 | `PATH-BANK-REGRESSION-KEYS-LEDGER-JOIN.one-pull-request.patch`: ledger records only. **Only if 1 to 3 go as one pull request;** skip it if each lands alone | `dcd7a7b5cba4` | `fc6c0313e427228cecffc7cb03d15ab28262211c8edc80e1c52572f74e170d93` | |
 | 5 | `WORKED-EXAMPLE-NUMBERS-ARE-NOT-ANSWERS.on-similar-problem.patch`: the guard that picks a worked example allows a line's intercept as much as the marking does. Needs only row 1 | `ca21562daa64` | `088595b2b55e8341c8dddfa65d09e1604520bafebb8fa87fb1151beba92ef779` | an audit |

@@ -125,6 +125,8 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-23 19:22 UTC: audit two's verdict on `PATH-BANK-REGRESSION-TOLERANCE.on-similar-problem.patch` `4992ef0d…` is TAKE, once the owner says yes and CI's browser jobs are in.** Neither is in yet. The lead has been asked whether the owner has already answered for this one.
+
 - **2026-12-23 19:20 UTC: audit two's verdict on `SECURE-TEST-FACTOR-BOX-KEY.patch` `98497a89…` is TAKE,** and `SECURE-TEST-FACTOR-BOX-KEY-LEDGER.landing-second.patch` `c7cd56a2…` works. It noted that the patch's ledger note still says 3,258 choice boxes; there are 3,260 now. Left as it is, so that the hash stays the one audited. On the regression patch it waits for the clean suite, which it now has.
   - **Main moved to `7ce89961f` (#951).** Every patch applies unchanged and none shares a file with it; ledger exit 0 on the whole stack. Trees in landing order: `c8807c5baeb6`, `9bd151661072`, `fa98337db829`, `8c0b059c2b08`, `121ec955db49`, `d063d93f6790`, `e45284bc4650` and `17ba4ea0b719`, `962cafb20010`.
   - **Done on `43ad4e7bdd20`:** `tests/tools`, 2,031 pass; the 16 plain checks and lint, exit 0. The emulator suites go on. CI's browser jobs follow on `fcc22b00db22`, main `716113f5d`, then what #951 names, and the whole suite again on the newest main.
