@@ -25,6 +25,29 @@ Every patch below: sha256 and resulting tree match the lane's note on base `d542
 | Grades 6 to 8, patch 5 (`b8d54e3ab7b5`, third cut; circle graphs, off) | **TAKE** | Nothing. The first two cuts (`ed29b266ca7d`, `1907600ffb59`) are void. |
 | Shapes on the plane, second cut (`744a37b42413`, off) | TAKE | Nothing. The first cut (`5f031622f093`) was TAKE WITH CHANGES, then on hold. Its marking under `functions/shared` is audit six's. |
 
+### Found on main: Pre-Flight's guard for lessons students have started does not work
+
+Found while auditing GEOMETRY-B2. It is on main today (`5f52032a5`; the three files are the same on `06dfdc163`), and no patch I have read causes or fixes it.
+
+- **What should happen:** Assignments, a lesson's menu, "Review / Edit Setup". Once a student has work in the lesson, saving a change to its calculator rule, class list, questions, delivery or grading rules is refused: "Student records already exist...".
+- **What happens:** it saves. I assigned a made-up lesson, a student submitted, I added the grade record the made-up school leaves out, and then changed the calculator rule to none and added a class. Both were saved, with "Assignment setup updated".
+- **Why:** the guard (`workspaceAssignmentActions.js`, `hasStudentData`) looks for grades in the student list the page holds. On Assignments that list is the short one, with no grades (`TEACHER_FULL_STUDENT_DATA_TABS` in `screenScopes.js` leaves Assignments out). So it always finds none. The same test sets `allowQuestionRepair` in `TeacherWorkspace.jsx`, so question repairs there are not locked either; that part I read and did not run.
+- **Control:** with Assignments added to that list for the test, the same steps are refused and nothing is saved.
+- **A second fault, on the same button:** when the save is refused, the screen says nothing. The review stays open and the reason goes only to the browser's console. A teacher also meets this on a lesson assigned to classes of another course.
+- Not run: production, or the database rules. As I read the rules, they do not refuse a teacher's change to these fields.
+
+### Geometry: naming the earlier lines of a proof (`NEW_COURSES`, off)
+
+`GEOMETRY-B2-PROOF-LINES` (`03cce235b997`), on PRECALCULUS-E (tree `4a4930af868e`), gives tree `fc8101acbe5c`. **TAKE WITH CHANGES** for the screens; the marking is audit ten's.
+
+- **Owed: a sentence that is not true.** The tick says "This cannot change once a student has started." It can: a student submitted, I put the tick back on, and it saved. The cause is the fault on main above. Either that is fixed first, or the sentence goes. It matters here, because a proof written without line numbers is marked wrong once they are asked for again.
+- **Asked: one test** that the setting is kept through an import. With `nameLines` taken out of `proofFields`, all 28 Proof Builder tests stay green.
+- **Raised:** the sentence that tells students they need not name lines is inside the closed "How to do this (3 steps)". The numbers are simply gone, so nothing is lost; but Pre-Flight says "Students are told".
+- **In the real Pre-Flight window, which the lane had not driven,** at 1366 light and 390 dark: the tick shows for a lesson with a proof to write and not for one without. Tab reaches it with a clear ring, Space changes it, it holds when you leave the step and come back, and nothing scrolls sideways. Assigned, the setting is stored on both written proofs and not on the ordering one. A student then wrote the proof with no line named and got "Correct".
+- The lane's keyboard check passes at both sizes, authored and issued. Ledger 0, lint 0. With the switch off the build is the same as its base, 783 of 783 files.
+- Planted faults, 4 of 5 red: the order rule dropped, the issued question without the setting, the tick leaving its value behind, the setting put on other question types. The fifth is the test I ask for.
+- Not run by me: the full suite. The lane's: 22,220 pass, 0 fail, 2 skipped.
+
 ### Recut and follow-up patches, read 23 December (no switch)
 
 | Patch | Verdict | What is owed |
