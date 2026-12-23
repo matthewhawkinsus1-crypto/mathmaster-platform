@@ -30,7 +30,7 @@ The real scheduled job (`finalizeStudentResponseCheckpoints`) on the Firestore e
 - Against the cut before (`aeb621c6`) only the ledger record and its note differ, to say the owner's yes. No code or test line changed.
 - The patch file is unchanged since it was cut on tree `6ef1fced69ab` (result `f787b9ade55b`), where the checks above were made. #954's join has since repaired one test file, which gives the trees in the table.
 - Full platform suite on this cut, on the new tree: queued.
-- Audit eleven: take on this cut, once the full suite is clean.
+- Audits four and eleven: take on this cut, once the full suite is clean. Audit four ran the emulator files again on this code: 21 files, 159 tests, 0 fail.
 - Full platform suite, the cut before with row 494, the CI check and the timing patch, tree `0aa998792886`: 22,459 tests, 22,457 pass, 0 fail, 2 skipped. Audit four ran the emulator files: 159 of 159.
 - Full platform suite, on the earlier cut: 22,221 tests, 22,219 pass, 0 fail, 2 skipped (the two always skipped).
 
