@@ -1,0 +1,305 @@
+From f13ee5764488456bf40b750dd73f2e5d71788c26 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 09:54:01 +0000
+Subject: [PATCH 1/2] The question arrows stay inside their section
+
+Edit Questions let a teacher move a question across a section's edge; Save rebuilt the sections, so the move was lost with no word. The arrows are now off at a section's edges.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../notes/question-arrows-in-section.md       | 11 +++
+ src/AssignmentQuestionEditorBase.jsx          | 14 +++-
+ .../assignments/questionCopyPlacement.js      | 13 ++-
+ .../reorderWithinTheSectionJourneys.mjs       | 79 +++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ .../platform/questionArrowsInSection.test.mjs | 31 ++++++++
+ 7 files changed, 150 insertions(+), 5 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/question-arrows-in-section.md
+ create mode 100644 tests/browser/teacherWorkflow/reorderWithinTheSectionJourneys.mjs
+ create mode 100644 tests/platform/questionArrowsInSection.test.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16aa0b1c8ec47cd59677f9e9100bdde23..36b0bac161673b7770dd5d7af2adcf33d062d6eb 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: The question arrows stay inside their section
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/reorderWithinTheSectionJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/question-arrows-in-section.md b/docs/plans/switch-ledger/notes/question-arrows-in-section.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..4477945f81179d3f85bd36fe0d4830d2c179408d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/question-arrows-in-section.md
+@@ -0,0 +1,11 @@
++# The question arrows stay inside their section (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** In Edit Questions, before any student work, the down arrow on the last question of a section moved the card past the next section's first question. Save put it back and said nothing.
++
++**What changes, for teachers who reorder a lesson's questions:** the up arrow is off on a section's first question and the down arrow is off on its last, so every move the screen offers is one that Save keeps.
++
++**What does not:** No question moves on its own, and a move inside a section works as before. Once students have work, both arrows stay off, as now. To move a question to another section was never possible here and still is not; nothing on the screen says so. No new words.
++
++Held by tests/browser/teacherWorkflow/reorderWithinTheSectionJourneys.mjs and tests/platform/questionArrowsInSection.test.mjs.
+diff --git a/src/AssignmentQuestionEditorBase.jsx b/src/AssignmentQuestionEditorBase.jsx
+index 13d3ac2e5e0f6266d58ee7a7734d4803bbbcbe35..25169489cfd46ea7fd4db7558a0366b9a5bff879 100644
+--- a/src/AssignmentQuestionEditorBase.jsx
++++ b/src/AssignmentQuestionEditorBase.jsx
+@@ -28,7 +28,7 @@ import {
+   supersessionCardSummary,
+   withoutSupersessionLink,
+ } from './platform/assignments/questionSupersession.js';
+-import { placeQuestionCopy } from './platform/assignments/questionCopyPlacement.js';
++import { placeQuestionCopy, savedSectionOf } from './platform/assignments/questionCopyPlacement.js';
+ import { buildAssignmentV5PreflightModel } from './platform/preflight/assignmentV5PreflightModel.js';
+ import { preflightClassSizeFor } from './platform/preflight/questionPreflightFindings.js';
+ import useQuestionPreflightFindings from './components/teacher/useQuestionPreflightFindings.js';
+@@ -98,6 +98,12 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+     () => withAppendedQuestionSections(assignment, appendedSections),
+     [assignment, appendedSections],
+   );
++  // The arrows move a question inside its section only: Save puts any other move back.
++  const sectionOf = useMemo(() => savedSectionOf({ assignment: candidateSource, questions }), [candidateSource, questions]);
++  const canMove = (index, direction) => {
++    const target = questions[index + direction];
++    return Boolean(target) && sectionOf.get(target) === sectionOf.get(questions[index]);
++  };
+   const [repairIndex, setRepairIndex] = useState(null);
+   const [metadataEditingIndex, setMetadataEditingIndex] = useState(null);
+   const [repairInstruction, setRepairInstruction] = useState('');
+@@ -320,7 +326,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+   const moveQuestion = (index, direction) => {
+     if (hasLiveProtection) return;
+     const target = index + direction;
+-    if (target < 0 || target >= questions.length) return;
++    if (!canMove(index, direction)) return;
+     setQuestions((current) => {
+       const next = [...current];
+       [next[index], next[target]] = [next[target], next[index]];
+@@ -787,8 +793,8 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+                           Suggest ×{suggestedQuestionWeight(question)}
+                         </button>
+                       )}
+-                      <button type="button" onClick={() => moveQuestion(index, -1)} disabled={hasLiveProtection || index === 0} title={hasLiveProtection ? 'Reordering is disabled because student data exists.' : 'Move up'}>↑</button>
+-                      <button type="button" onClick={() => moveQuestion(index, 1)} disabled={hasLiveProtection || index === questions.length - 1} title={hasLiveProtection ? 'Reordering is disabled because student data exists.' : 'Move down'}>↓</button>
++                      <button type="button" onClick={() => moveQuestion(index, -1)} disabled={hasLiveProtection || !canMove(index, -1)} title={hasLiveProtection ? 'Reordering is disabled because student data exists.' : 'Move up'}>↑</button>
++                      <button type="button" onClick={() => moveQuestion(index, 1)} disabled={hasLiveProtection || !canMove(index, 1)} title={hasLiveProtection ? 'Reordering is disabled because student data exists.' : 'Move down'}>↓</button>
+                       <button type="button" onClick={() => duplicateQuestion(index)}>Duplicate</button>
+                       <button
+                         type="button"
+diff --git a/src/platform/assignments/questionCopyPlacement.js b/src/platform/assignments/questionCopyPlacement.js
+index c088cbb10a8975b5a5e0dfbe5435441a64e9f371..835175505b2e6e601eca5e662aa90cab42629b33 100644
+--- a/src/platform/assignments/questionCopyPlacement.js
++++ b/src/platform/assignments/questionCopyPlacement.js
+@@ -22,7 +22,7 @@
+  *     The copy used to keep its source's section, so Save put it inside that
+  *     section and moved every later stored question one index on.
+  */
+-import { V5_SECTION_TITLES } from '../contract/assignmentSchemaV5.js';
++import { V5_SECTION_TITLES, rebuildV5SectionsFromQuestions } from '../contract/assignmentSchemaV5.js';
+ import { withAppendedQuestionSections } from '../rigor/honorsExtensionSwap.js';
+ 
+ const clean = (value) => String(value ?? '').trim();
+@@ -59,3 +59,14 @@ export const placeQuestionCopy = ({ questions = [], index, copy, assignment = {}
+     appendedSections: [...appended, section],
+   };
+ };
++
++/**
++ * Which section Save stores each question in: a Map from the question (the
++ * same object) to its section's place. A question can change places only with
++ * one of its own section: Save puts any other move back, so the editor does
++ * not offer it.
++ */
++export const savedSectionOf = ({ assignment = {}, questions = [] } = {}) => new Map(
++  rebuildV5SectionsFromQuestions(assignment, questions)
++    .flatMap((section, place) => section.questions.map((question) => [question, place])),
++);
+diff --git a/tests/browser/teacherWorkflow/reorderWithinTheSectionJourneys.mjs b/tests/browser/teacherWorkflow/reorderWithinTheSectionJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..59f1b98c10e4cab933a5f013218bb0cab5664267
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/reorderWithinTheSectionJourneys.mjs
+@@ -0,0 +1,79 @@
++// THE QUESTION ARROWS STAY INSIDE THEIR SECTION.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/reorderWithinTheSectionJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// Edit Questions, no student work yet. The down arrow on a section's last question
++// moved the card past the next section's first question; Save put it back and said
++// nothing. Here: the arrow is off at the section's edge, and a move inside a
++// section is what Save stores.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { editorPreflightAssignment } from '../../platform/helpers/editorPreflightFixtures.mjs';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++const LESSON = editorPreflightAssignment();
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const open = async (name) => {
++    const item = page.locator('nav, aside').getByRole('button', { name }).first();
++    if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++    await item.click();
++  };
++  // A whole lesson, in the place of the harness's thin library copy.
++  await page.evaluate((lesson) => {
++    const store = window.__mmHarnessStore;
++    store.importDoc('assignments/a-library', { ...lesson, ...store.exportDoc('assignments/a-library'), id: 'a-library', sections: lesson.sections });
++  }, LESSON);
++  await page.goto(PAGE, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  await open(/Assignments/);
++  await page.locator('[data-assignment-group]').filter({ hasText: 'Library copies' }).locator('summary, button').first().click();
++  await page.getByRole('button', { name: /^More actions for Quadratics/ }).click();
++  await page.getByRole('menuitem', { name: /Edit Questions/ }).click();
++  await page.locator('[data-question-card="1"]').waitFor({ timeout: 60000 });
++  const stored = () => page.evaluate(() => window.__mmHarnessStore.get('assignments/a-library').sections.map((section) => section.questions.map((question) => question.questionId)));
++  const before = await stored();
++  const firsts = []; const lasts = [];
++  before.reduce((at, ids) => { firsts.push(at + 1); lasts.push(at + ids.length); return at + ids.length; }, 0);
++  check(before.length > 2, `${label}: the lesson has sections`, JSON.stringify(before.map((ids) => ids.length)));
++  const off = (sign) => page.locator('[data-question-card]').evaluateAll((cards, wanted) => cards.filter((card) => [...card.querySelectorAll('button')].find((button) => button.innerText === wanted).disabled).map((card) => card.dataset.questionCard).join(), sign);
++  check(await off('↑') === firsts.join(), `${label}: up is off on each section's first question, and only there`, `${await off('↑')} for ${firsts}`);
++  check(await off('↓') === lasts.join(), `${label}: down is off on each section's last question, and only there`, `${await off('↓')} for ${lasts}`);
++  const down = (card) => page.locator(`[data-question-card="${card}"]`).getByRole('button', { name: '↓', exact: true });
++  await down(lasts[0]).evaluate((node) => node.scrollIntoView({ block: 'center' }));
++  await shot(page, `reorder-${label}`);
++  await down(firsts[1]).click();
++  await page.getByRole('button', { name: 'Save Assignment Questions', exact: true }).click();
++  await page.locator('[data-question-card="1"]').waitFor({ state: 'detached', timeout: 60000 }).catch(() => {});
++  const [one, two, ...rest] = before[1];
++  const wanted = JSON.stringify(before.map((ids, index) => (index === 1 ? [two, one, ...rest] : ids)));
++  check(JSON.stringify(await stored()) === wanted, `${label}: a move inside a section is what Save stores`, JSON.stringify((await stored())[1]));
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nThe arrows stay inside their section.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871eed9985f8c60028db78f950409fc81ee..cbdb76c6d4a0700220d2aff3d4bc210095f040a0 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // Edit Questions: the arrows offer only a move that Save keeps.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/reorderWithinTheSectionJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+diff --git a/tests/platform/questionArrowsInSection.test.mjs b/tests/platform/questionArrowsInSection.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..44086a3ed9f20f715fdabea5897eeff50da51783
+--- /dev/null
++++ b/tests/platform/questionArrowsInSection.test.mjs
+@@ -0,0 +1,31 @@
++/*
++ * THE QUESTION ARROWS OFFER ONLY A MOVE THAT SAVE KEEPS.
++ *
++ * Save builds the assignment again from each question's section, so a question
++ * moved past its section's edge went back and nothing said so. For each two
++ * neighbours of a whole lesson: savedSectionOf says they share a section
++ * exactly when Save stores the two changed over.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { editorPreflightAssignment } from './helpers/editorPreflightFixtures.mjs';
++import { getStoredAssignmentQuestions, storedAssignmentToV5 } from '../../src/platform/contract/storedAssignmentV5.js';
++import { flattenV5Sections } from '../../src/platform/contract/assignmentSchemaV5.js';
++import { savedSectionOf } from '../../src/platform/assignments/questionCopyPlacement.js';
++
++test('two neighbours share a section exactly when Save keeps their new order', () => {
++  const assignment = editorPreflightAssignment();
++  const questions = getStoredAssignmentQuestions(assignment);
++  const sectionOf = savedSectionOf({ assignment, questions });
++  const ids = (list) => list.map((question) => question.questionId).join();
++  let edges = 0;
++  questions.slice(1).forEach((after, index) => {
++    const next = [...questions];
++    [next[index], next[index + 1]] = [after, questions[index]];
++    const kept = ids(flattenV5Sections(storedAssignmentToV5(assignment, { questions: next }))) === ids(next);
++    assert.equal(sectionOf.get(questions[index]) === sectionOf.get(after), kept, `questions ${index + 1} and ${index + 2}`);
++    if (!kept) edges += 1;
++  });
++  assert.equal(edges, assignment.sections.length - 1, 'one edge between each two sections');
++});
+-- 
+2.43.0
+
+
+From eb4618c2b509ad5fe469558ea6645d1715276dcd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 09:54:02 +0000
+Subject: [PATCH 2/2] Ledger: Batch twelve, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../switch-ledger/src/AssignmentQuestionEditorBase.jsx.json | 6 ++++++
+ .../src/platform/assignments/questionCopyPlacement.js.json  | 4 ++++
+ 2 files changed, 10 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/assignments/questionCopyPlacement.js.json
+
+diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..15611a2e8107031f6bd75f238e443d9956336e35
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"1ec307a87275ead8","at":"+796,2","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
++{"key":"9a3d19a2c3070142","at":"+329","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
++{"key":"bdebead9b9889926","at":"+31","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
++{"key":"f5eb98d29776918b","at":"+101,6","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/assignments/questionCopyPlacement.js.json b/docs/plans/switch-ledger/src/platform/assignments/questionCopyPlacement.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..1f65c3c5b423696e406cd6924ebeaa1d952cfd9d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/assignments/questionCopyPlacement.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"3da04828a5a6b599","at":"+25","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
++{"key":"645cea294afa8424","at":"+62,11","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"}
++]
+-- 
+2.43.0
+

@@ -1,0 +1,168 @@
+From 17dea1a10869114a6e3fd0e2d42af0b15762f6fd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 09:55:58 +0000
+Subject: [PATCH 1/2] The case review's grades table fits its window
+
+Thirteen columns with one-line headings were 11 px wider than a 1366 laptop gives them, so the last was cut. The three date headings may now take two lines.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../switch-ledger/notes/grades-table-fits.md  | 11 ++++
+ .../teacher/caseReview/caseReview.css         |  2 +
+ .../gradesTableFitsJourneys.mjs               | 58 +++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 5 files changed, 78 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/grades-table-fits.md
+ create mode 100644 tests/browser/teacherWorkflow/gradesTableFitsJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16aa0b1c8ec47cd59677f9e9100bdde23..b2d02d79509027279c30a009220fd2de59e1b9d2 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: The case review's grades table fits its window
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/gradesTableFitsJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/grades-table-fits.md b/docs/plans/switch-ledger/notes/grades-table-fits.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..b6a9fe51db8c4d10982324225827a1cd2bda0f81
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/grades-table-fits.md
+@@ -0,0 +1,11 @@
++# The case review's grades table fits its window (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** In a student's case review, Grades, on a laptop the last column was cut: "Exporte", "Not exportec".
++
++**What changes, for teachers who open a case review on a laptop:** the three date headings may take two lines, which leaves room for the whole last column at 1366 and at 1280 wide.
++
++**What does not:** The same thirteen columns, in the same order, with the same values. On a phone each row is still a card. In a narrower window the table still scrolls sideways. No new words.
++
++Held by tests/browser/teacherWorkflow/gradesTableFitsJourneys.mjs.
+diff --git a/src/components/teacher/caseReview/caseReview.css b/src/components/teacher/caseReview/caseReview.css
+index 355209bae2b91dc4d6b30e52547758106913f937..d16694a2086232f3afbf8624b769860574c97cab 100644
+--- a/src/components/teacher/caseReview/caseReview.css
++++ b/src/components/teacher/caseReview/caseReview.css
+@@ -59,6 +59,8 @@
+ .cr-table th, .cr-table td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--mm-divider, var(--mm-border)); }
+ .cr-table th { font-size: calc(10.5 * var(--mm-px)); font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; color: var(--mm-text-muted); white-space: nowrap; }
+ .cr-table td.cr-num { text-align: right; white-space: nowrap; }
++/* Thirteen columns: the three date headings may take two lines, so that the last column is not cut on a laptop. */
++.cr-table[data-case-grades] th:nth-child(n + 4):nth-child(-n + 6) { white-space: normal; }
+ .cr-table td:first-child { min-width: 140px; }
+ .cr-table tr[data-clickable='true'] { cursor: pointer; }
+ .cr-table tr[data-clickable='true']:hover td { background: var(--mm-surface-muted); }
+diff --git a/tests/browser/teacherWorkflow/gradesTableFitsJourneys.mjs b/tests/browser/teacherWorkflow/gradesTableFitsJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e9fc78755d96e6ae8b8e7dd1732d8acb1ad2083a
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/gradesTableFitsJourneys.mjs
+@@ -0,0 +1,58 @@
++// THE CASE REVIEW GRADES TABLE FITS ITS WINDOW.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/gradesTableFitsJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// Case review, Grades, on a laptop: the last column was cut ("Exporte"). Here: the
++// table is no wider than the space it has, at 1366 and at 1280, and on a phone each row is still a card.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++for (const [label, width, height] of [['laptop', 1366, 900], ['small laptop', 1280, 720], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const open = async (name) => {
++    const item = page.locator('nav, aside').getByRole('button', { name }).first();
++    if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++    await item.click();
++  };
++  await open(/Students/);
++  await page.getByPlaceholder('Search student or class').fill('Garza');
++  await page.getByRole('button', { name: 'Garza, Oakley' }).first().click();
++  await page.locator('[data-case-review-entry]').getByRole('button', { name: 'Open case review' }).click();
++  const review = page.locator('[data-case-review]');
++  await review.getByRole('button', { name: /^Build case review$/ }).click();
++  await review.getByRole('tab', { name: /Grades/ }).click();
++  const box = review.getByRole('region', { name: 'Grades by assignment' });
++  await box.waitFor({ timeout: 30000 });
++  const widths = await box.evaluate((node) => [node.scrollWidth, node.clientWidth]);
++  check(widths[0] <= widths[1] + 1, `${label}: the table fits`, widths.join(' in '));
++  await shot(page, `grades-${label}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nThe table fits.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871eed9985f8c60028db78f950409fc81ee..54b45d6e4b7cdb97aba121f15c3ac9827f864d19 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // Case review, Grades: the last column is not cut on a laptop.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/gradesTableFitsJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From 65684d6762464cabdb14707f43458811c278a336 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 09:56:00 +0000
+Subject: [PATCH 2/2] Ledger: Batch twelve, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../src/components/teacher/caseReview/caseReview.css.json      | 3 +++
+ 1 file changed, 3 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..4f02c642c003be494664e24d1be5cb586d7df2a4
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"916f841d0c66c1dd","at":"+62,2","box":"a","what":"Batch twelve, for the owner's yes (notes/grades-table-fits.md)"}
++]
+-- 
+2.43.0
+

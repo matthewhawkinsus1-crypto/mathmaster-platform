@@ -2,6 +2,79 @@
 
 **Every patch here changes what people see today, so each needs the owner's own yes before it merges** (box (a) in the switch ledger). Each stands alone on its base. Apply with `git am`, or `git am -3` where another patch here is already in.
 
+## Batch twelve
+
+Six patches on main `2e9ff54b9927`. No new words.
+
+| Patch | Walk row | What a person sees change | Who sees it |
+| --- | --- | --- | --- |
+| `QUESTION-ARROWS-IN-SECTION` | 400 | In Edit Questions, before any student work, the arrows are off at a section's edges. Before, a question could be moved past the next section's; Save put it back and said nothing. | Teachers, laptop and phone |
+| `PACING-PREVIEW-IN-WORDS` | N67 | In Curriculum Pacing, "Show preview" no longer says "Confidence: low" or "(score 0.42)". | Teachers, laptop and phone |
+| `FAILURE-NOTICES-TITLED-ONCE` | 202 | Families, Failure notices shows its title once. | Teachers and coordinators in the new view, laptop and phone |
+| `GRADES-TABLE-FITS` | 249 | In a case review, Grades, the last column is whole. Before, "Exporte". | Teachers, laptop, 1366 and 1280 wide |
+| `COMBINE-SAME-NUMBER` | 453 | When two accounts are combined and the district ID stays, the plan says "District ID: 1234567." Before, "changes from 1234567 to 1234567". | Root administrators, laptop and phone |
+| `REPAIR-ANSWER-BESIDE-BUTTON` | 431 | In Teacher review, the answer to "Stage Pasted Repair" is just under that button. Before, about 450 pixels lower, at the foot of the panel. | Teachers, laptop and phone |
+
+| Patch | sha256 | Tree it gives on `2e9ff54b9927` |
+| --- | --- | --- |
+| `QUESTION-ARROWS-IN-SECTION` | `3213d91e5aa663a804b7b86959aa2f211d6da1271943c6fb307e7a4f2f2a2425` | `8f6761b50d55914aaca333381a133a108f36fb73` |
+| `PACING-PREVIEW-IN-WORDS` | `17c1855303f4eb58544ccdca6da917bf93e964929462131e7e6833c62f792958` | `8e479055d5edf8dda9cf02b7ee309c6a15f237e9` |
+| `FAILURE-NOTICES-TITLED-ONCE` | `4fe8d0ac55cc06f3e22331a28bb2b32d84556f01b9e1bc111d5933ab0e138912` | `6c5758b3aa32455cdb090b277110d52fb6ede8ce` |
+| `GRADES-TABLE-FITS` | `050f2a63625be67bf50eefc308fdc3b94787f9d2d70f21259f7bba040fd0c1b6` | `273004cff1956c3d5298032eb8eee61ca8464def` |
+| `COMBINE-SAME-NUMBER` | `690b15a16819b4ab6da3dc8bfe24dcbb1554ac87dc089c75deaa09588c82c180` | `c0c2b25388368b8a4905f31a4cc85113f02ed233` |
+| `REPAIR-ANSWER-BESIDE-BUTTON` | `cce791e14a73dbe24b2ea071fd552e02ed7bab75757915c6b1a3779ce7063528` | `6da18414bb5028640683a06f41bcdc8fecd641e0` |
+
+| Check, on batches seven to twelve together, on main `2e9ff54b9927` (tree `5e5fa0d531d8`) | Result |
+| --- | --- |
+| Platform tests | Running |
+| Lint, build, switch ledger | Clean; built; exit 0 |
+| Browser checks | Each patch's own passes, failed on the old code, and failed on a planted fault |
+| Shared walks (forced colors, large text, teacher screens, accessibility) | Owed; they start when those on batches seven to eleven finish |
+
+**First load:** nothing added or taken away.
+
+**`QUESTION-ARROWS-IN-SECTION`:** a question could never be moved to another section here, and still cannot; nothing on the screen says so. A sentence that did would be the owner's to write.
+
+**`FAILURE-NOTICES-TITLED-ONCE`:** the row also names the red box and "Tick all / Untick all". They are not changed. Under the page's title (level 2) the next headings are level 4, where a level 3 stood before.
+
+**`COMBINE-SAME-NUMBER`:** only that part of the row. Deleting an empty class on one press, and "was moved" when nothing changed, are not touched. The test school has no server for combining, so the check answers for it.
+
+**`GRADES-TABLE-FITS`:** in a window narrower than 1280 the table can still scroll sideways.
+
+| Patch | Browser check |
+| --- | --- |
+| `QUESTION-ARROWS-IN-SECTION` | `reorderWithinTheSectionJourneys.mjs` |
+| `PACING-PREVIEW-IN-WORDS` | `pacingPreviewInWordsJourneys.mjs` |
+| `FAILURE-NOTICES-TITLED-ONCE` | `failureNoticesTitledOnceJourneys.mjs` |
+| `GRADES-TABLE-FITS` | `gradesTableFitsJourneys.mjs` |
+| `COMBINE-SAME-NUMBER` | `combineSameNumberJourneys.mjs` |
+| `REPAIR-ANSWER-BESIDE-BUTTON` | `repairAnswerBesideButtonJourneys.mjs` |
+
+**QUESTION-ARROWS-IN-SECTION**
+
+![In Edit Questions, before any student work, the arrows are off at a section's edges. Before, a question could be moved past the next section's; Save put it back and said nothing](pictures/question-arrows-in-section.jpg)
+
+**PACING-PREVIEW-IN-WORDS**
+
+![In Curriculum Pacing, "Show preview" no longer says "Confidence: low" or "(score 0.42)"](pictures/pacing-preview-in-words.jpg)
+
+**FAILURE-NOTICES-TITLED-ONCE**
+
+![Families, Failure notices shows its title once](pictures/failure-notices-titled-once.jpg)
+
+**GRADES-TABLE-FITS**
+
+![In a case review, Grades, the last column is whole. Before, "Exporte"](pictures/grades-table-fits.jpg)
+
+**COMBINE-SAME-NUMBER**
+
+![When two accounts are combined and the district ID stays, the plan says "District ID: 1234567." Before, "changes from 1234567 to 1234567"](pictures/combine-same-number.jpg)
+
+**REPAIR-ANSWER-BESIDE-BUTTON**
+
+![In Teacher review, the answer to "Stage Pasted Repair" is just under that button. Before, about 450 pixels lower, at the foot of the panel](pictures/repair-answer-beside-button.jpg)
+
+
 ## Batch eleven
 
 Six patches on main `2e9ff54b9927`. No new words.
@@ -97,7 +170,7 @@ Six patches on main `2e9ff54b9927`. No new sentences: "Ctrl K" is what the new t
 | Platform tests | 22,206 run, 22,204 passed, 0 failed, 2 skipped |
 | Lint, build, switch ledger | Clean; built; exit 0 |
 | Browser checks | Each patch's own passes, failed on the old code, and failed on a planted fault |
-| Shared walks (forced colors, large text, teacher screens, accessibility) | Running on this tree. Large text on student screens (batches seven to ten): exit 0 |
+| Shared walks (forced colors, large text, teacher screens, accessibility) | Teacher screens: exit 0, 1,260 checks. Accessibility: exit 0, no new violations. Large text on student screens (batches seven to ten): exit 0. Large text on teacher screens, and forced colors: running |
 
 This tree holds the second cuts of `CLOSED-RECOVERY-NOT-READY`, `ATTENDANCE-KEEPS-PLACE` and `BELL-TIMES-FOLLOW-THE-DAY`.
 

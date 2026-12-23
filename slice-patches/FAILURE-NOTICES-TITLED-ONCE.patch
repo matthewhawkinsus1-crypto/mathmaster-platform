@@ -1,0 +1,164 @@
+From b86b4088c5b6e3428cf7f5906970c3026fd1c00a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 09:54:51 +0000
+Subject: [PATCH 1/2] Failure notices has one title
+
+The new view drew Failure notices' own title under the page's. The page's stays; the inner one is kept only as the part's name.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../notes/failure-notices-titled-once.md      | 11 ++++
+ src/components/teacher/next/teacherNext.css   |  2 +
+ .../failureNoticesTitledOnceJourneys.mjs      | 54 +++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 5 files changed, 74 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/failure-notices-titled-once.md
+ create mode 100644 tests/browser/teacherWorkflow/failureNoticesTitledOnceJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16aa0b1c8ec47cd59677f9e9100bdde23..78813d1d9756b144b77d6ae0d478187a7b0aab5c 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: Failure notices has one title
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/failureNoticesTitledOnceJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/failure-notices-titled-once.md b/docs/plans/switch-ledger/notes/failure-notices-titled-once.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..5eab4f58c795deba3307288a09845fa9a69cab45
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/failure-notices-titled-once.md
+@@ -0,0 +1,11 @@
++# Failure notices has one title (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** In the new teacher view, Families, Failure notices showed its title twice, one above the other.
++
++**What changes, for teachers and coordinators in the new view:** the title shows once, at the top of the page.
++
++**What does not:** The usual view's Parent Contacts keeps its title, because it has no other. The notices, the switch and what can be sent are the same, and a screen reader still names that part of the page "Failure notices". No new words.
++
++Held by tests/browser/teacherWorkflow/failureNoticesTitledOnceJourneys.mjs.
+diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
+index d05cd1071b8551b5bda519dc29ffe24c24b6a1cf..f682507e5adb60f0b1df862f3b4e62128de0423d 100644
+--- a/src/components/teacher/next/teacherNext.css
++++ b/src/components/teacher/next/teacherNext.css
+@@ -125,6 +125,8 @@ html[data-teacher-view='new'] { scroll-padding-top: 80px; }
+ .tn-home { text-align: left; display: grid; gap: 14px; }
+ .tn-home__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+ .tn-home__title { margin: 0; font-size: calc(22 * var(--mm-px)); color: var(--mm-text-strong); }
++/* Families > Failure notices: the page has said the title. The notices keep theirs as their name only. */
++.tn-home__head ~ [data-teams-notices] #teams-notices-heading { display: none; }
+ .tn-day { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+ .tn-day__class {
+   flex: 1 1 0; min-width: 118px; min-height: 52px; padding: 6px 10px; display: grid; gap: 1px; text-align: left;
+diff --git a/tests/browser/teacherWorkflow/failureNoticesTitledOnceJourneys.mjs b/tests/browser/teacherWorkflow/failureNoticesTitledOnceJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e0f49042b6818d246aea58c03da81786abf81fe1
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/failureNoticesTitledOnceJourneys.mjs
+@@ -0,0 +1,54 @@
++// FAILURE NOTICES HAS ONE TITLE.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/failureNoticesTitledOnceJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// The new view, Families, Failure notices: the title stood twice, one above the
++// other. Here: once, the screen's own part is still named by it, and the usual
++// view's Parent Contact keeps its title.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.addInitScript(() => localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.locator('nav[aria-label="Teacher places"]').first().waitFor({ timeout: 180000 });
++  const go = async (place, tab) => {
++    await page.locator(`nav[aria-label="Teacher places"] [data-place="${place}"]`).first().evaluate((button) => button.click());
++    if (tab) await page.locator('.tn-tabs button').filter({ hasText: tab }).first().click();
++  };
++  await go('families', 'Failure notices');
++  const part = page.locator('[data-teams-notices]');
++  await part.waitFor({ timeout: 60000 });
++  const titles = page.getByRole('heading', { name: 'Failure notices', exact: true });
++  check(await titles.count() === 1, `${label}: one title`, String(await titles.count()));
++  check(await page.getByRole('region', { name: 'Failure notices' }).count() === 1, `${label}: the part is still named by it`);
++  await shot(page, `notices-${label}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nOne title.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871eed9985f8c60028db78f950409fc81ee..8e967aa1eb286066eef21cf6149e9d4a52bf8e6f 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // The new view, Families: Failure notices is titled once.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/failureNoticesTitledOnceJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From 2412d09d1061ddee446671605da37f3e36098aa6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 09:54:52 +0000
+Subject: [PATCH 2/2] Ledger: Batch twelve, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../src/components/teacher/next/teacherNext.css.json           | 3 +++
+ 1 file changed, 3 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..3c826114afbd47380c89b5857749b206fdabd3b4
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"bc608d169df61141","at":"+128,2","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"}
++]
+-- 
+2.43.0
+
