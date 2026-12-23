@@ -187,7 +187,7 @@ The lead's order of 23 Dec 00:36 UTC. Polish walk row 354 and audit two's row ar
 
 **Two fixes, not the same decision:**
 - **A. The words only,** marking unchanged: `src/StepByStepAlgebraCore.jsx`, the message after a move (shown and withheld), with a small text-only "stands alone" check beside `equationIsSolved`. For example: "Solved: the left side simplifies to w. Combine the like terms to see w alone." It says what is left without telling a student that accepted work is wrong.
-- **B. The rule itself,** the integrator's: `expressionIsVariable` reads the side as written (brackets aside). Then 3w − 2w = −9 − 16 is not finished and Submit waits; w = −9 − 16 stays finished, as the owner's rule has it. It changes marks, and needs a decision on work already stored.
+- **B. The rule itself,** the integrator's: `expressionIsVariable` reads the side as written (brackets aside). Then 3w − 2w = −9 − 16 is not finished and Submit waits; w = −9 − 16 stays finished, as the engine's own note wants (x = 21 − 6 is solved). It changes marks, and needs a decision on work already stored.
 
 **The nine cuts:** none touches either function. 5B does not rely on it: its result line shows only when the letter stands alone as written.
 
