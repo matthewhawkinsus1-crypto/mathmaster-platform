@@ -66,6 +66,8 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 
 - **2026-12-23, 13:16 UTC, the lanes lead, to every lane.** Main moved to `474dd9eef5ed` (#942, the new student view's first group). Take the hash from `git ls-remote`, not from a message. Do not restart a run in progress; label it by its base. On the new main: apply, record the tree, run `tests/tools`, CI's plain checks, `ledger:switches` on the whole stack, the first-load check by content and the platform tests near the patches. The only green main to cite is still `c9734b4b6bbe` (run 51305968648).
 
+- **2026-12-23, 14:12 UTC, the lanes lead, to every lane and audit.** The shared rig drew in Inter; CI draws in DejaVu Sans, which is wider. Take the rig at `933dde7ac` or later. A layout result made in Inter is **not counted**, neither pass nor fail: text size, clipping, wrapping, overlap, position, contrast, target size, focus, keyboard sweeps, forced colours, rush and Live Challenge screens. Run those again in CI's fonts first, on the tree they last ran on. A check that reads only behaviour or data keeps its result, labelled "drawn in Inter". Mark every picture taken so far as drawn in Inter, and retake the ones meant for the owner when next touched.
+
 ## Audit verdicts
 
 - **2026-12-23, 08:46 UTC, audit one on the last recut (`3ff4ee430`).** DIFFERENCE CONFIRMED for B2 `6019d02b`, B3 `2e224146`, B4 `d4268e25`, B5 `41827351` and B6 `ae999711`; B1 unchanged. All six trees match and the ledger exits 0. The 931,993 graded answers and 1,400,000 random inequality comparisons are the same as on the cut before. 1,120 tests pass. First load against group A: -24, -50, -62, -64, -67, -67. "Nothing to change." The TAKE waits only for the browser list and the owner's yes.
@@ -90,6 +92,16 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
   - I had only the lead's summary: the branch it named for the full text, `claude/lane-audit-one`, is not on GitHub.
 
 ## Latest, newest first
+
+### 23 December, 14:15 UTC: the browser results so far do not count
+
+**22 browser jobs had passed on `c9734b4b6bbe` with all ten patches. None counts now.** All 22 are `accessibility-certification` jobs, and all were drawn in Inter. No behaviour job had run, so there is none to label.
+
+- **Stopped:** the old run, with two more accessibility jobs in it. They would not have counted either.
+- **Running since 14:12 UTC, with the rig at `933dde7ac`:** all 70 jobs again on the same tree, `cd28d0c943d8`. The 30 layout jobs go first (accessibility, theme and Live Challenge). The log says the fonts are DejaVu Sans.
+- **Not affected:** the platform suite, `tests/tools`, the emulator suites, the plain checks and the answer sweep. None draws a page.
+- **The two pictures of B2's hold sentence are drawn in Inter.** They show which words come and when, and that stands. How the sentence wraps on a phone does not. They are to be retaken before the owner sees them.
+- **Submit going grey after a reload, in Polish notes, was seen in Inter.** It is behaviour, not layout, so it stands.
 
 ### 23 December, 13:20 UTC: main moved to `474dd9eef5ed`
 
@@ -224,7 +236,7 @@ On main `480698680928`. The integrator chooses. All of it still waits for the go
 - **While typing:** nothing shows for `2`, `2x` or `2x>`. The sentence comes with the first digit after the sign. `x>9` and `4<x` never show it.
 - **On main:** the same `2x>18` is marked "Correct", for a student whose lines cross at 9.
 - **For the owner:** this question reads a graph, so there is nothing to solve in it, and the sentence still begins "Solve it:". The new words are his.
-- **Pictures**, made-up student: `checker-findings-build/pictures/b2-hold-before-and-after-phone.png` (main left, patched right; the two students have different numbers, and both graphs cross at 9) and `b2-hold-after-wide.png`.
+- **Pictures, drawn in Inter and not in CI's font, to be retaken**, made-up student: `checker-findings-build/pictures/b2-hold-before-and-after-phone.png` (main left, patched right; the two students have different numbers, and both graphs cross at 9) and `b2-hold-after-wide.png`.
 
 ### 23 December, 10:04 UTC: the suites on group B's last cut
 
