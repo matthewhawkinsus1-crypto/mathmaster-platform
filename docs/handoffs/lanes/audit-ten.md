@@ -36,7 +36,11 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | CARDS-PREDICT `70076406cdfa…` | **TAKE**, switch off |
 | CARDS-CORRECTIONS `e8d9de5d46ad…` | **TAKE**, switch off. One action to add to its list of faults before the switch goes on |
 | CONTENT-FIXES-3-WORDING, recut `e6867112f622…`, and 5-TAGS, recut `9f0936baad55…` | **TAKE** for the keys, final: the lane reports a clean full run (22,290 pass, 0 fail, 2 skipped). **My TAKE on the earlier cut of 3-WORDING was wrong:** it broke a key. Do not use `fcf3825ec402…` |
-| CONTENT-FIXES-2-EXAM `55da3012f078…` and CONTENT-FIXES-3-TO-5-EXAM, recut `d12a05502937…` | **TAKE** for the keys, once the lane's full run on the new base is clean |
+| CONTENT-FIXES-2-EXAM `55da3012f078…` and CONTENT-FIXES-3-TO-5-EXAM, recut `d12a05502937…` | **TAKE**, final for the keys: the lane's full run is clean (22,460 tests, 0 failed) |
+| CONTENT-FIXES-6-OWN-POINT `e163e8e30a12…`, on 3-TO-5-EXAM | **TAKE**. It changes marks from the deploy on: a point that is asked for and not placed now costs marks |
+| CONTENT-FIXES-7-AXIS-STEPS `7636f45679b1…`, on patch 6 | **TAKE**. One test is owed and may follow: nothing fails if the tool stops passing the y step to the graph |
+| CONTENT-FIXES-8-ROW-ORDER `15c990d873d0…`, on patch 7 | **TAKE** |
+| CONTENT-FIXES-12-NUMBERS `805410aeafb7…`, the one replaced option only | **TAKE** for that option |
 | IMPORT-KEEPS-EVERY-NUMBER `f56dbc08b00d…`, on main `3c11bfcef` | **TAKE**. Not covered, and already on main: a line's slope or intercept typed as a fraction is lost at import |
 | GEOMETRY-B-PROOF-BUILDER `0db07ae4ef65…`, on GEOMETRY-A2 | **TAKE**, switch off. One thing owed before the switch goes on: a blank row makes the message name the wrong line |
 | CONTENT-FIXES-2-COURSE `70b131577ec0…`, answer keys | **TAKE**. Its note lists one change that is not in the patch |
@@ -949,3 +953,30 @@ It refuses, and never opens anything. Every opening its note lists is refused on
 - On main `e9327740c`, AUDIT needs `git apply --3way`: one ledger record moved. The trees are then the lane's, `cbcbc0ce5b32`, and `4a35f2382eea` with the hold.
 
 **Both together:** 2,868 of 2,868 related tests, 163 of 163 on the emulator, ledger 0, lint 0. 13 of my 14 faults red; the other drops the rule for a question the teacher left out, which other code already skips. The hold alone changes no built file. **Not run:** the full suite, and the build of the second.
+
+## CONTENT-FIXES 6, 7 and 8, and one option in 12
+
+Rebuilt from main `4d3a1e29f` through every patch before them. Each tree is the lane's: `ef4c75f09`, `681a4dfaa`, `ecadb00e6`, and `426fd3b94` after 13. The ledger exits 0 for 6, 7 and 8, each on its own; on patch 8's tree lint and the build exit 0. All three also apply on main `e9327740c`, ledger records apart. I read the lane's full run and did not repeat it. I opened no browser.
+
+**6, a point of the student's own.** All 16 questions, with everything else right, through the grader the server and the screen share:
+
+| Work | Before | Published copy, after | Imported again, after |
+| --- | --- | --- | --- |
+| A solution, judged correctly | 100% | 100% | 100% |
+| No point | 100% | 50% to 75% | 50% to 75% |
+| A point that is no solution, judged correctly (14 questions) | 100% | 100% | 75% to 88% |
+| The same in the 2 questions that take any point | 100% | 100% | 100% |
+
+- Over a 21 by 21 grid in each of the 14 questions, every solution is right and no other point is. A broken point (text, empty, a wrong shape) counts as no point; before, it scored 100%.
+- **Work in progress.** The step was always on the screen. A student who skipped it and submits after the deploy loses the marks for it. Nothing already marked changes.
+- **To know:** where the marked point is itself a solution, it is accepted as the student's own. In `cw-14`, which asks for "another solution", that is (−4, 10), the point in the prompt.
+
+**7, a step for each axis.** After import, only the two steps differ in nine questions; the tenth also has its shorter y-axis, one hint and one line of its worked answer. No key changes. The steps reach the student's copy. By reading, a graph without the new fields behaves as before.
+
+- **Owed:** I removed the line that hands the y step to the graph (`SystemsWorkspace.jsx`), and 531 tests stayed green. The fault this patch fixes would be back with nothing to say so.
+
+**8, row order.** The title now follows the order the grader reads, also for a table written from the largest x down. **To know:** an interval recorded before the deploy is still listed as "Row 4 → Row 1"; opened for editing, its panel says "Row 1 → Row 4".
+
+**12, one option.** "The constant is right, but it should be added to x, not multiplied" is wrong for every draw, and the keyed option is the only right one. Its error label still says the ratio was reversed, which was the old option's error; no code I found shows it to anyone.
+
+**Faults:** 20 of mine, 11 red. Of the nine others, the one above matters. Two change nothing the screen can send. The other six are words or drawing with no test: the screen's sentence for a point that is no solution, the review's words about the student's own point and its example point, the grid lines, the keyboard help and the spoken description.
