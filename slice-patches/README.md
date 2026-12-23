@@ -396,7 +396,7 @@ The lead's order is on `dc8f618d28a3`: the student 26, then row 167's A, B, bar 
 | `ASSIGNMENT-SHEET-FOUR-JOINED` (beside the question, on a phone, beside Work View, formulas fit) | `3294c5909dbacb13854c0b22dbb0bce877ac5a236d61a1e6815a6c6628eaa2be` | `20d09d1732c8` | `1193e16608a95e827fbc2de14f29336564a2a952` |
 | `ASSIGNMENT-SHEET-STRIP-AFTER-THE-FOUR-JOINED`, only if the owner chooses the strip | `c4eeaecd69c3f783470fd2223a2ab1b8918d2dc84ae6b74613fa5a55b743b4a6` | the row above | `d1a551d662fc18fce4ab6bc312513571f644e6de` |
 
-Both: ledger exit 0 against the step before and against main. The strip's ordinary file does not apply after the join, because the record it changes was redone; that is the only reason for the second file.
+Ledger: the four exit 0 against `20d09d1732c8` and against main. The strip exits 0 against the four; **against main it exits 1**, because it changes the same file again: it must be a pull request after the four, not one with them. The strip's ordinary file does not apply after the join, because the record it changes was redone; that is the only reason for the second file.
 
 **The full suite, the tools tests and the plain checks run on the last tree in this table.**
 
