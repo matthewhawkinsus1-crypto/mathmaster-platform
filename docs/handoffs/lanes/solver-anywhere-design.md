@@ -175,6 +175,22 @@ Patches in `slice-patches/restack-d542afea/`. **Only cut 4 is re-cut;** the othe
 6. **What to assert:** the button in Classwork and Practice; none on a DOL, a test or with the setting off; board, Close and Submit reachable above the phone's two bottom bars; the large-text student 910005; both views. Wait a moment after a scripted scroll before a picture.
 7. **The owner must look as a student.** A teacher's preview never draws the new view, and it hands the question no course, which our resolver refuses.
 
+## CLAIM ONLY, nothing cut: "the variable is isolated" while it is not (main `870b3d78159b`, 23 Dec 2026)
+
+The lead's order of 23 Dec 00:36 UTC. Polish walk row 354 and audit two's row are this fault.
+
+**Seen on main in a browser.** `3w + 9 = 2w − 16`, subtract 2w, subtract 9, each kept as written: the board shows 3w − 2w = −9 − 16 and says "The requested variable is isolated. The equation is solved; further simplification is optional." Submit marks it **right, full credit**. The same with a lesson question, `m3l1-cw-3` (−3x + 14 = 18 − 5x): it ends at (−3x + 5x)/2 = (−14 + 18)/2, "solved", right.
+
+**It is marking.** `equationIsSolved` (`src/platform/algebra/committedEquationFacts.js`) feeds only the board's words and hint, but it is a cached copy of `isSolvedEquation` (`functions/shared/algebra/algebraAstEngine.mjs`), which the shared grader calls (`gradeEquationObjective`, `functions/shared/serverGrading/stepAlgebraEquationVerdict.mjs`): lesson credit, Solver Race and its auto-submit. The cause is one line under it: `expressionIsVariable` simplifies the side first, so 3w − 2w reads as w. A question that asks for simplified final form takes 3w − 2w = −25 too. "Done with help" does not use it.
+
+**How many can reach it**, by one route (variable terms to one side, numbers off it, divide, each step kept as written), so a lower bound: 13 of the 52 Step Algebra questions in the built-in lessons that open this board, in 4 lessons; the grader marks all 13 right. In Solver Race, both "variable on both sides" kinds; that is from the grader, not pressed in a browser. The path bank: 0 of 3.
+
+**Two fixes, not the same decision:**
+- **A. The words only,** marking unchanged: `src/StepByStepAlgebraCore.jsx`, the message after a move (shown and withheld), with a small text-only "stands alone" check beside `equationIsSolved`. For example: "Solved: the left side simplifies to w. Combine the like terms to see w alone." It says what is left without telling a student that accepted work is wrong.
+- **B. The rule itself,** the integrator's: `expressionIsVariable` reads the side as written (brackets aside). Then 3w − 2w = −9 − 16 is not finished and Submit waits; w = −9 − 16 stays finished, as the owner's rule has it. It changes marks, and needs a decision on work already stored.
+
+**The nine cuts:** none touches either function. 5B does not rely on it: its result line shows only when the letter stands alone as written.
+
 ## Polish notes
 
 Raise only; seen on made-up data in the local harness. Newest at the top.
