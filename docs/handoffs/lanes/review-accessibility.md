@@ -1595,7 +1595,19 @@ They run on the fifteen after the present list, on the same main and tree (`c31c
 
 **Browser jobs: 21 of CI's 72 passed, 0 failed (18:18 UTC).** Six on `dc8f618d28a3` (part 30) and 15 on `c31cb695c453`, tree `d9d1fb5622dc`: `browser-teacher-large-text/3`, `browser-teacher-a11y-sweep` 1 to 3, `browser-accessibility-math-tools-lab-contrast-dark`, `browser-accessibility-new-teacher-view`, `live-challenge-option-b/browser`, both `pass3-test-cycle` jobs, `student-runtime` 1 to 4, `pass3-student-screens`, `accommodation-review`.
 
-The list goes on where it is until its time limit, about 18:55. **What has not finished by then runs once on `716113f5d045`,** the 34 jobs of part 31 among them. If `radical-server-grading` finishes before that, it is run again there, because it marks through the changed files.
+**Which jobs need this main, on the lead's ruling of 18:21 (18:22 UTC).** Eight lanes compared the builds: two built files differ, `stepAlgebraEquationVerdict.js` and `editorPreflightWorker.js`, neither in the first load. A job not yet started runs once on `716113f5d045`. A finished job stands, unless it marks a step-algebra or radical step, opens one of the named step tools, or runs the question editor's check or Pre-Flight.
+
+| Finished on an older main, runs again on `716113f5d045` | Why |
+|---|---|
+| `browser-accessibility-ratchet`, `browser-accessibility-contrast-and-targets`, `browser-accessibility-contrast-dark`, `browser-teacher-large-text/1`, `browser-teacher-a11y-sweep/2` | walk the Pre-Flight review, its Check step too; the first two also open step algebra |
+| `browser-accessibility-keyboard-and-names` | works the systems workspace by keyboard |
+| `browser-accessibility-math-tools-lab-contrast-dark` | opens nearly every tool in the lab |
+| `pass3-test-cycle-rich-tools` | works step algebra in a Test |
+| `student-runtime` 1 to 4, `pass3-student-screens`, `pass3-student-screens-2` (still running when this was written) | step algebra, the Representation Bridge, the systems workspace |
+
+**These stand where they ran:** `browser-teacher-large-text` 2 (`dc8f618d28a3`) and 3, `browser-teacher-a11y-sweep` 1 and 3, `browser-accessibility-new-teacher-view`, `live-challenge-option-b/browser`, `pass3-test-cycle-lifecycle`, `accommodation-review` (all `c31cb695c453`), and `teacher`, running there now, if it passes. That a job which only opens a question screen may stand is the lead's judgement, not something the build proves.
+
+So 63 of the 72 run on `716113f5d045`, tree `cff6f5a84561`, as soon as the two running jobs end. Which jobs walk Pre-Flight was read in their own logs; the rest was sorted by reading the checks.
 
 # Comparison, all parts
 
