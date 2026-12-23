@@ -5,6 +5,33 @@
 
 ## Latest, newest first
 
+### 2026-12-23 13:20 UTC: the choice shuffle is made even: a form that adds nothing to the first load, HELD
+
+**First load by content, against main `5e709c6d28ac`,** each built with the same fixed commit and time, file names held still. In bytes, compressed (uncompressed in brackets):
+
+| Form | Sign-in | Student Home | Teacher Home |
+| --- | --- | --- | --- |
+| Patch 1 alone, tree `ea4585683e8b` | 0 (0) | 0 (0) | 0 (0) |
+| 1 + 2A, tree `bd7f258c5d8d` | 0 (0) | +12 (+22) | +12 (+22) |
+| **1 + 2C, tree `bf346e221600`** | **0 (0)** | **−5 (−1)** | **−5 (−1)** |
+
+- **The budget check** exits 0 for main and for all three. Each says "First-load budget: within baseline."
+- **Where the 12 bytes come from:** one line, `createdAt={assignment.createdAt}`, in `src/app/student/assignmentWorkspaceView.jsx`. That file is in the first load. The shuffle code itself is not.
+- **Moved out to the question's own files instead:** built twice, and it adds more, not less: +38 and +37 on student Home, +49 and +36 on teacher Home. The first load lists the names of the files that come after it, and the move adds to those lists.
+- **2C, `3a71548a…b4e5c4a9`:** the line becomes `assignment={assignment}`, a name that file already repeats. Alone that is +1. Two `(section?.entries || [])` guards that cannot fire come out with it. It reads the same date as 2A, so the order on screen should be the same; that is from the code, not from a screen check.
+- **Without file names held still,** the plain sum for 1 + 2C reads +12 and +19 on the two Homes. No content is behind that: file names change with every build, and compress a little better or worse.
+
+| Ran on 1 + 2C, main `5e709c6d28ac` | Exit |
+| --- | --- |
+| Ledger against main; lint; build; first-load budget | 0, 0, 0, 0 |
+| The 209 `tests/platform` and `tests/tools` files that name what it touches: 2335 tests, 0 failed | 0 |
+| Mutations of the three edited checks: 7 of 7 red, controls green | 1 each |
+
+- **Existing checks followed the new name,** `props.createdAt` to `props.assignment?.createdAt`, nothing else in them changed: test 14 of `questionFamilyPinContainment.test.mjs`, and one line of this lane's own `evenChoiceOrder.test.mjs`. Test 14 was red once before it was updated, for that reason.
+- **Not run on 1 + 2C:** the full platform suite, all of `tests/tools`, CI's other plain checks and the browser jobs. It has not been audited.
+
+**Browser jobs on 1 + 2A, main `c9734b4b6bbe`:** 18 of 81 passed. One is red, `pass3-secure-screens`, exit 1: in `secureExamNavigation.mjs` two journeys stop at `page.setViewportSize: Protocol error (Browser.setWindowBounds)`, 562 checks passed. It is the row in the rig's `KNOWN-LOCAL-RESULTS.md`, word for word: this container's browser refuses the resize. Its other three drivers passed. The steps after the resize did not run here. The run was stopped once at its two-hour limit and carries on from there.
+
 ### 2026-12-23 10:35 UTC: the choice shuffle is made even: cut again on main `c9734b4b6bbe`, HELD
 
 - **PATH-BOX-OPTIONS-SHUFFLED landed whole in #930.** Every file in it is byte for byte the final cut.

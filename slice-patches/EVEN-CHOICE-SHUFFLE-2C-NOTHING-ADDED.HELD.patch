@@ -1,0 +1,131 @@
+diff --git a/docs/plans/switch-ledger/notes/even-choice-shuffle.md b/docs/plans/switch-ledger/notes/even-choice-shuffle.md
+index ecb981baee7bcb2de261c74faeec1861f3765baf..aa1ef6e0ae6e33572415c35654a8f2e332ceeb6d 100644
+--- a/docs/plans/switch-ledger/notes/even-choice-shuffle.md
++++ b/docs/plans/switch-ledger/notes/even-choice-shuffle.md
+@@ -51,3 +51,16 @@ Every hunk is **(a)**, a visible change for the owner's yes. The patch is held u
+ - New: the body is the only child of `EvenChoiceKeyProvider`, with its exact value, which is the boundary's only child. The test also lists every component the wrapper draws: those three and nothing else.
+ 
+ Main's own copy of each file, run on this patch, exits 1 at that one test and nowhere else.
++
++## The last patch: one prop, and nothing added to the first load
++
++`src/app/student/assignmentWorkspaceView.jsx` gives the question screen the assignment, which it reads for its date alone. It is its own patch because the file is the integrator's. **Without it nothing changes on any screen.**
++
++The file is part of the first load, so the same patch takes out two guards there that cannot fire. The view builds `navigationSections` once, and every section in it has an `entries` list.
++
++| Taken out | Why it cannot fire |
++| --- | --- |
++| `(section?.entries \|\| [])`, where a section tab lands | It is called for each of `navigationSections`, and for the section named in a "locked" note only once that is found |
++| `(section?.entries \|\| [])`, a section's next question to work on | It is called inside a search of `navigationSections`, and for the section that search found |
++
++Two checks name what the question screen reads, and follow it here from `props.createdAt` to `props.assignment?.createdAt`, nothing else in them changed: test 14 of `tests/platform/questionFamilyPinContainment.test.mjs`, and the last test but one of `tests/platform/evenChoiceOrder.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index f1d78c25483f13809084f32087d416aa3c56c7ce..c9f4135a0f1de7ebd66afd7b7553c8d8bf5526ef 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -1,11 +1,11 @@
+ [
+ {"key":"03df3fae6b94d66c","at":"+1470","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
+ {"key":"0795f0fe0c927f5f","at":"+208,4","box":"b","what":"Classwork notes: +const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')"},
++{"key":"178c940254b8c07e","at":"+4468,4","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
+ {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
+ {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
+ {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
+ {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
+-{"key":"64d9a087c6017d99","at":"+4468,4","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
+ {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
+ {"key":"9358f2a61a1faa4c","at":"+1457","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
+ {"key":"c50b267c0b5f45c6","at":"+173","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
+diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+index 8ab21295ad8bffee85d4131ebe7bd329c8bae2d3..123701dbd0239a1c145c375b966b450062ff6aca 100644
+--- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+@@ -1,5 +1,8 @@
+ [
++{"key":"18d065817284f8d7","at":"+469","box":"c","what":"A guard that cannot fire is taken out: every navigation section is built with its list of entries. No change on any screen."},
++{"key":"33f43e6f641ea145","at":"+1520","box":"a","what":"The choice shuffle is made even: the question screen is given the assignment, for its date. Held for the owner's yes."},
+ {"key":"af863de14e6cd7be","at":"+13,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): -import { buildQuestionDraftKey } from '../../questionDraftStorage';"},
++{"key":"b140262731706d36","at":"+555","box":"c","what":"A guard that cannot fire is taken out: every navigation section is built with its list of entries. No change on any screen."},
+ {"key":"b8ac53a411643298","at":"+833,18","box":"b","what":"CLASSWORK_NOTES (off as shipped): +    const classworkNotes = globalThis.__CLASSWORK_NOTES__ ? renderMemo('classworkNotes', ["},
+ {"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"}
+ ]
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index 00ba0d1ed27e1781cbd88f1c1e9526b7ec72b2d6..072630be9b75f743a45dd4ea952b44cbc8582d4d 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -4465,8 +4465,8 @@ export default function QuestionEngine(props) {
+       savedWorkNote={props.resolutionSavedWorkNote || ''}
+       draftKey={props.draftKey || null}
+     >
+-      {/* `createdAt`, the assignment's: which order the choices take (choiceOrder.js). */}
+-      <EvenChoiceKeyProvider value={evenChoiceKeyFor({ createdAt: props.createdAt, generationKey })}>
++      {/* The assignment is read for its date alone: which order the choices take (choiceOrder.js). */}
++      <EvenChoiceKeyProvider value={evenChoiceKeyFor({ createdAt: props.assignment?.createdAt, generationKey })}>
+         <QuestionEngineBody key={resolutionAttempt} {...props} explicitActivityRole={activityRole ?? null} onResolutionRetry={retry} {...staarPresentationProps(staarHost, props)} />
+       </EvenChoiceKeyProvider>
+     </QuestionResolutionBoundary>
+diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
+index f2aced2c57b92a80475c46af6c1eecee148946f8..a76038bb89ce15c82d303aa94440a069ab657ad4 100644
+--- a/src/app/student/assignmentWorkspaceView.jsx
++++ b/src/app/student/assignmentWorkspaceView.jsx
+@@ -466,7 +466,7 @@ export function createAssignmentWorkspaceView(
+     // never on one out of tries while a workable one is left; with nothing
+     // workable, a closed section opens for review.
+     const sectionNavigationTarget = (section) => sectionLandingEntry({
+-      entries: (section?.entries || []).map((entry) => ({
++      entries: section.entries.map((entry) => ({
+         ...entry,
+         viewable: entryIsAvailable(entry),
+         workable: entryIsWorkableNow(entry),
+@@ -552,7 +552,7 @@ export function createAssignmentWorkspaceView(
+       if (entry?.isTimedDOLQuestion && dolState.enabled) return dolState.status === 'active';
+       return true;
+     }
+-    const sectionWorkTarget = (section) => (section?.entries || [])
++    const sectionWorkTarget = (section) => section.entries
+       .find((entry) => entryIsWorkableNow(entry) && !sectionQuestionIsComplete(entry.index)) || null;
+     const nextAvailableIncompleteSection = laterNavigationSections.find((section) => sectionWorkTarget(section));
+     // Only a section with work left: "Continue to Practice" with Practice
+@@ -1517,6 +1517,7 @@ export function createAssignmentWorkspaceView(
+               studentProfile={preview ? null : renderMemo('studentProfile', [adaptiveStudentProfile || user?.profile], () => adaptiveStudentProfile || user?.profile, sameStableValue)}
+               guidedMode={['classwork', 'practice'].includes(runtimeActivityRole) && currentGuidedNotesMode !== 'off'}
+               guidedNotesMode={currentGuidedNotesMode}
++              assignment={assignment}
+               classworkNotes={classworkNotes}
+               assignmentLocked={!preview && ((currentIsDOL && dolState.status === 'ended') || (currentIsWarmup && warmupState.status !== 'active') || currentSectionManuallyLocked)}
+               assignmentLockedMessage={!preview && currentIsDOL && dolState.status === 'ended'
+diff --git a/tests/platform/evenChoiceOrder.test.mjs b/tests/platform/evenChoiceOrder.test.mjs
+index 0951d5ff1ec76234f803413f60087bb3c3e6aba7..9da82cf8dbcd042a9facf2436291b8976723fff0 100644
+--- a/tests/platform/evenChoiceOrder.test.mjs
++++ b/tests/platform/evenChoiceOrder.test.mjs
+@@ -124,7 +124,7 @@ test('Read aloud says the choices in the order on the screen', () => {
+ 
+ test('every screen that shuffles choices takes the key, and the question screen gives it', () => {
+   const engine = source('src/QuestionEngine.jsx');
+-  assert.match(engine, /<EvenChoiceKeyProvider value=\{evenChoiceKeyFor\(\{ createdAt: props\.createdAt, generationKey \}\)\}>/);
++  assert.match(engine, /<EvenChoiceKeyProvider value=\{evenChoiceKeyFor\(\{ createdAt: props\.assignment\?\.createdAt, generationKey \}\)\}>/);
+   assert.match(region(engine, 'questionReadingParts(processedQuestion, {', '}),', 'the reading'), /\n\s*evenChoiceKey,/);
+   for (const [file, calls] of [
+     ['src/MultiAnswerGrader.jsx', 2], ['src/platform/workflow/WorkflowRunner.jsx', 1], ['src/tools/relationMapping/RelationMapping.jsx', 2],
+@@ -141,3 +141,8 @@ test('every screen that shuffles choices takes the key, and the question screen
+     }
+   }
+ });
++
++test('the student assignment screen gives the question screen its assignment', () => {
++  const view = source('src/app/student/assignmentWorkspaceView.jsx');
++  assert.match(region(view, 'questionRecord={workingTracker?.[currentQuestionIndex]}', 'classworkNotes={classworkNotes}', 'the student\'s question'), /\n {14}assignment=\{assignment\}\n/);
++});
+diff --git a/tests/platform/questionFamilyPinContainment.test.mjs b/tests/platform/questionFamilyPinContainment.test.mjs
+index b6c8876403fae2b97bfebb67f0000c8e0180c3e7..b95d698047a57f23865063a7078ccf732e3a33e7 100644
+--- a/tests/platform/questionFamilyPinContainment.test.mjs
++++ b/tests/platform/questionFamilyPinContainment.test.mjs
+@@ -655,7 +655,7 @@ test('14. question resolution runs INSIDE a question-level boundary: the default
+   // but for one provider: the body reads the even-choice key from context for
+   // Read aloud, so the provider has to stand above it. It draws nothing, and
+   // it is inside the boundary too.
+-  assert.match(wrapper, /\n  return \(\s*<QuestionResolutionBoundary\b[^]*?>\s*(?:\{\s*\}\s*)?<EvenChoiceKeyProvider value=\{evenChoiceKeyFor\(\{ createdAt: props\.createdAt, generationKey \}\)\}>\s*<QuestionEngineBody\b[^>]*\/>\s*<\/EvenChoiceKeyProvider>\s*<\/QuestionResolutionBoundary>\s*\);\s*$/, 'the body (and its generation memo) renders inside the boundary');
++  assert.match(wrapper, /\n  return \(\s*<QuestionResolutionBoundary\b[^]*?>\s*(?:\{\s*\}\s*)?<EvenChoiceKeyProvider value=\{evenChoiceKeyFor\(\{ createdAt: props\.assignment\?\.createdAt, generationKey \}\)\}>\s*<QuestionEngineBody\b[^>]*\/>\s*<\/EvenChoiceKeyProvider>\s*<\/QuestionResolutionBoundary>\s*\);\s*$/, 'the body (and its generation memo) renders inside the boundary');
+   assert.deepEqual(wrapper.match(/<[A-Z]\w*/g), ['<QuestionResolutionBoundary', '<EvenChoiceKeyProvider', '<QuestionEngineBody'], 'nothing else stands between them');
+   assert.equal((wrapper.match(/<QuestionEngineBody\b/g) || []).length, 1, 'the body is never rendered outside it');
+   assert.match(live, /import QuestionResolutionBoundary, \{[^}]*QuestionResolutionFailure[^}]*\} from '\.\/QuestionResolutionBoundary(\.jsx)?'/);

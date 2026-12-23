@@ -29,7 +29,8 @@ The choice shuffle is made even. **Held for the owner's yes; do not apply.**
 | Patch | Base | Tree after | sha256 |
 | --- | --- | --- | --- |
 | `EVEN-CHOICE-SHUFFLE-1.HELD.patch` | main `c9734b4b6bbe` | `ed091c2a435c204139c346699e2d4c94b7e4f430` | `070c01df9e9f6675fd5d19496991b4148e0b59caa614f66ec903d20b4f09dfe1` |
+| `EVEN-CHOICE-SHUFFLE-2C-NOTHING-ADDED.HELD.patch`: one line, and two guards that cannot fire taken out | patch 1 | `9cd4e24a495ef235fa3765c25f27175e30f4b37a` | `3a71548a68957a3033c394f90082cff0e81b2f97b6bf6f5a591a5968b4e5c4a9` |
 | `EVEN-CHOICE-SHUFFLE-2A-BARE-PROP.HELD.patch`: one line | patch 1 | `f37464853f077ec3426ec1dd8d6d9206c63b671b` | `c1ea450af31088cbd61922f94f55fe40d5ff8d199fa0b46dcec6067dcc13231f` |
 | `EVEN-CHOICE-SHUFFLE-2B-PROP-PAID-FOR.HELD.patch`: the same line, and ten fallbacks taken out | patch 1 | `be6184bbce6c4b5cef358fb37595eefea9607cb7` | `e6a089234e8c73610d562d2ee6fdcc1c054723f40e457b8f92a6691d06ab679e` |
 
-**Take 1, then 2A.** 2B is kept on file as the alternative to 2A; never take both. If the worksheet lane's patch 4 is on main by then, its `WORKSHEET-4B-SCREEN-ORDER` lands in the same step.
+**Take 1, then one of the 2s, never two.** The lane proposes **2C**: it adds nothing to the first load, where 2A adds 12 bytes to each Home. The lanes lead's ruling so far is 2A; whether 2C takes its place is the lead's word. On main `5e709c6d28ac` the tree after 1 + 2C is `bf346e2216003345da8ec6edae57a2d1520fc7a1`. If the worksheet lane's patch 4 is on main by then, its `WORKSHEET-4B-SCREEN-ORDER` lands in the same step.
