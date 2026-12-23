@@ -1038,6 +1038,14 @@ jobs:
           AUDIT_ORIGIN: "http://127.0.0.1:5199"
           EVERY_QUESTION_MODE: ci
         run: node tests/browser/everyQuestionRenders.mjs
+      # A page reloaded under the driver fails a question with "Execution context was destroyed, most likely because of
+      # a navigation" and nothing else (#914, 22 December 2026: once in 508 questions, passing when run again, and not
+      # reproduced in 46 local runs). Whether the dev server sent that reload (a dependency found late, a file changed,
+      # a restart) is in the server's own log and nowhere else, so a failed run prints it. Only on failure; it changes
+      # nothing that passes or fails.
+      - name: The harness server's log, when the job failed
+        if: failure()
+        run: tail -n 400 /tmp/student-harness.log
 
   # The representations board, and its Process Mode (see student).
   student-representations:
