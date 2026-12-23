@@ -25,7 +25,38 @@ It adds F49 to F52 and **corrects F38**: the invisible letters are there for eve
 
 Eleventh part added 22 December 2026, 17:25 UTC: the support ticks a teacher is likeliest to use, in the new student view. It adds F53 and explains F52.
 
-## Current delivery (22 December 2026, 21:16 UTC)
+## Current delivery (23 December 2026, 01:22 UTC)
+
+**Base: main `5f52032a5c5c39744a0ab0a6c81463e450dfc3f5`.** Nothing is applied to main. In this order, each on top of the one before:
+
+| # | `slice-patches/` | sha256 of the file | Tree after it | Ledger against its parent |
+| --- | --- | --- | --- | --- |
+| first | `STAAR-REFERENCES-WINDOW-FITS-ALONE.patch` (box d, unchanged) | `8fc692281bf8e60621bdf18ed123f213e253756268351983bf4d7c401000aa86` | `8f372881b24a5d20b9e97189adafefb202459da6` | exit 0 |
+| 1 | `STAAR-COLOUR-CHOICES-INPUT-CONTRAST-AFTER-REFERENCES.patch` (box a) | `4f10b0706e7f04a04ea77396fdf2067a809215d210577f2d298ee25cc106880e` | `b94a7cd54eb51f7d1cf6faf879dd42b377f43195` | exit 0 |
+| 2 | `STAAR-COLOUR-CHOICES-LABELS-AND-DIALOGS-AFTER-REFERENCES.patch` (box a) | `bfa406e26754c533452e43226bbb183cbf4f2b50432b51b417c4ad61aeaaf0ac` | `9ad23cde22c54b5c33253ca20a77427545409091` | exit 0 |
+| 3 | `STAAR-COLOUR-CHOICES-COMPLETE-AFTER-CALCULATOR-AFTER-REFERENCES.patch` (box a) | `98977331eca1cf3a30a9505ec1d081e98aa93fe041a7ccd19c0e777a4b999b8a` | `a09ffb5744b841bc6f945e15e6a8d26e18407d9c` | exit 0 |
+
+**None of the three is byte for byte the file the audit read; what differs is one ledger record.** In each, only the hunk of `docs/plans/switch-ledger/src/components/staar/StaarShell.css.json` changed (patch 1 adds a line to that file and no longer
+makes it), with git's own index lines. Every added entry says the same words under the same key. No line of product code, test or note changed. The finished stylesheet and the finished record are the same, blob for blob, as after the four stacked
+patches the audit confirmed (`08f56963d`, `d90b3d12c`). Patches 1 to 3 still wait for the owner (Q225).
+
+On the final tree: the complete colour test exits 0 (22,960 pairs, 0 failing, 31 listed); the set's other three browser tests and `assignmentGraphingCalculator.mjs` exit 0; ledger for the set against main, lint, theme-colour audit and 145 STAAR and
+calculator platform tests exit 0. The full platform suite and the build were not run here on this base.
+
+**These browser runs were blocked and logged.** They ran in a network namespace with only this machine in it, behind the `block.mjs` of the lane `safari-firefox-walk`: 65 pages' contexts, no outside request tried. The rig was proved first (three outside
+addresses and one web socket refused and logged; with the first block taken away, no network at all).
+
+**My earlier browser runs, plainly: not all were blocked.**
+
+- **One run had no block at all.** `tests/browser/assignmentGraphingCalculator.mjs` (the repository's own test) refuses nothing, and its page loads the real `src/firebase.js` and `src/firebaseApp.js`, which hold the production project's settings. I
+  ran it to the end once on 22 December about 19:12 UTC, on a machine with a way out. It signs nobody in. Run again behind the rig, with every attempt logged, the same test tried **no** outside address. So I believe nothing reached production, but
+  for that first run it is an inference, not a record.
+- Every other run of mine, by my own scripts and this set's tests, refused each outside http and https request, but **wrote no log and did not cover web sockets**. They used the in-memory stand-in for Firebase or the local emulator.
+- From now on every page I open is behind the rig.
+
+**Superseded:** the forms of patches 1 to 3 without `-AFTER-REFERENCES`, and `STAAR-REFERENCES-WINDOW-FITS.patch` (stacked), once the alone form is on main. **No patch here stands on accessibility group 1 (#928)**: they share no file.
+
+## Delivery on main 3c11bfce (22 December 2026, 21:19 UTC)
 
 **Base: main `3c11bfcefb1f3108f362378d71496c258b475c64`** (tree `ea6e56bc51e647ce90790fb5f3c47aa49bab9f8b`). Nothing is applied to main.
 

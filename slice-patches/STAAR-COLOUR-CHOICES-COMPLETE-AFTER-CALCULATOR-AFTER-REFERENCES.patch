@@ -1,0 +1,835 @@
+diff --git a/docs/plans/switch-ledger/notes/staar-colour-choices-complete.md b/docs/plans/switch-ledger/notes/staar-colour-choices-complete.md
+new file mode 100644
+index 000000000..af364e1ff
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/staar-colour-choices-complete.md
+@@ -0,0 +1,22 @@
++# The STAAR screen's colour choices, finished (lane: accessibility review, F32 to F35)
++
++Box **a**: it changes how the STAAR screen looks, so it waits for the owner's yes. It goes on top of `staar-colour-choices.md` (F21) and `staar-colour-choices-labels.md` (F22, F27). There is no switch: it acts at once. No screen but the STAAR one changes.
++
++**In a colour choice**
++
++- Select-two, drop-down, tile and table questions take the choice's two colours. In the dark theme with a light choice, a ticked box and an empty one were both near-black (1.13:1). A ticked box is now filled and carries a tick; an empty one is an outline: told apart by shape, not by colour alone. A tile in hand has a thick edge, a used one a dashed edge.
++- The focus ring, the edges of boxes, System Settings' round buttons, Work View's buttons, the calculator chooser and the keypad calculator's Close follow the choice.
++- On White on Red the answer box's edge is white in every state; its blue and its red were 2.2:1 there. The words say how it was marked.
++- A choice picked while the graphing calculator is open reaches its graph. Opened after the choice, it was already right.
++
++**In Default, on the STAAR screen only**
++
++- Dark theme: the teal is lighter and the words on it dark (white on it was 3.66:1).
++- Light theme: "Not quite" and the keypad's C are a darker red (they were 4.05:1).
++- Both: the edges of boxes a student types in are the grey of the test's own controls (they were 1.37:1 and 1.6:1); the small lines on Next Question are not faded; the 0 at a graph's origin is the label's colour, not the axis's magenta; the ring on a title bar's Close can be seen.
++
++**Left, for the owner** (named in the test, with the reasons): the graph's teal line and points and its magenta axes (F28, lowest 1.42:1), which are known to match the released test on its white page only: how it draws a graph in its colour choices was not recorded; and, in Default, a used tile's fade (F36, lowest 1.62:1): the released test fades a used tile, by how much was not recorded, and the 35% is our own number. Computed from the colours, not drawn by the test: a system's second line, purple (#7b2d8e), is 1.24 to 2.61:1 in Default's dark theme, White on Black, White on Red and Yellow on Blue.
++
++`tests/browser/staarColourChoicesComplete.mjs` (by hand, about five minutes) reads every pair on 37 surfaces, in all ten choices and both themes: on main 3,530 of 22,960 fail; with the three patches none does but the 31 left. Those 31 are listed one by one, each with its ratio as a floor: a new one, a worse one or a mended one is an error. The number of pairs on each surface is pinned, and every choice must show the same words, so a pair that is not read is an error. Not opened by it: the on-screen maths keyboard, Step Algebra and the other Work View tools, and pop-up messages. `tests/platform/staarColourChoicesComplete.test.mjs` keeps the rules in CI.
++
++The same test closes the graphing calculator and opens it again in every choice, types nothing, and fails if the line is not drawn. That part needs `graph-calculator-redraws-on-reopen.md`, which this patch goes on top of.
+diff --git a/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json b/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
+index 80dc78178..ecf98554e 100644
+--- a/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
++++ b/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"8020b448c36bfb69","at":"+489,11","box":"a","what":"The same, for the colours of its lines; acts only when the STAAR screen's choice changes (F32). Waits for the owner's yes; notes/staar-colour-choices-complete.md"},
+ {"key":"ff649347b8a89f32","at":"+649,4","box":"d","what":"A closed graphing calculator is not ready, so a reopened one draws its lines (graph-calculator-redraws-on-reopen)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/calculator/graphing/graphingCalculator.css.json b/docs/plans/switch-ledger/src/components/calculator/graphing/graphingCalculator.css.json
+new file mode 100644
+index 000000000..3e1ac02db
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/calculator/graphing/graphingCalculator.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ff4413dde7ae9c56","at":"+215,7","box":"a","what":"On the STAAR screen, the graphing calculator's axes, numbers and grid follow a colour choice picked while it is open (F32). Waits for the owner's yes; notes/staar-colour-choices-complete.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
+index 27ca30aa5..d90b3d12c 100644
+--- a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
++++ b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
+@@ -1,5 +1,9 @@
+ [
+ {"key":"304ce30a2d1c08f9","at":"+85,10","box":"a","what":"The STAAR screen's colour choices reach the answer box (accessibility review, F21): its text, surface, placeholder, caret and marked tints take the choice's own two colours. Acts only on the STAAR screen with a colour choice picked. Visible to a student there, no switch; waits for the owner's yes; notes/staar-colour-choices.md"},
++{"key":"4ba48456ed3a8cfb","at":"+57,4","box":"a","what":"The STAAR screen's dark theme, Default: a lighter teal with dark words on it (F35). Waits for the owner's yes; notes/staar-colour-choices-complete.md"},
++{"key":"5b86d330e077ef33","at":"+22","box":"a","what":"A comment: the badge's words are white in the light theme only, now (F35). Waits for the owner's yes; notes/staar-colour-choices-complete.md"},
++{"key":"6d0b66e2b36ca01b","at":"+803","box":"a","what":"The graphing calculator's focus ring follows a STAAR colour choice (F34). Waits for the owner's yes; notes/staar-colour-choices-complete.md"},
+ {"key":"c078015141e1853c","at":"+107,43","box":"a","what":"The STAAR screen's colour choices reach its dialogs, menus, Items strip, notices, header, labels and messages (accessibility review, F22 and F27). Visible in a colour choice only; waits for the owner's yes; notes/staar-colour-choices-labels.md"},
++{"key":"cdde432753cd078e","at":"+159,95","box":"a","what":"The rest of the STAAR screen in a colour choice (answer formats, tick marks, focus rings, edges, calculator chooser, round buttons: F33, F34), and Default's red words, box edges, origin 0 and Next Question lines on that screen (F35). Waits for the owner's yes; notes/staar-colour-choices-complete.md"},
+ {"key":"d28894e49b8bea3d","at":"+554","box":"d","what":"The STAAR screen's References window ends on screen in a window under 722px tall (accessibility review, F30); at 722px and up, and on the phone sheet, nothing changes; notes/staar-references-window.md"}
+ ]
+diff --git a/src/components/assessment/GraphingCalculatorPanel.jsx b/src/components/assessment/GraphingCalculatorPanel.jsx
+index 908ee3672..32e3085b1 100644
+--- a/src/components/assessment/GraphingCalculatorPanel.jsx
++++ b/src/components/assessment/GraphingCalculatorPanel.jsx
+@@ -486,6 +486,17 @@ export default function GraphingCalculatorPanel({
+   useEffect(() => {
+     if (open && panelRef.current) setDark(isDarkSurface(panelRef.current));
+   }, [open]);
++  // ...and a STAAR colour choice picked while it is open (StaarShell.jsx puts the choice on the body). Only
++  // the lines' colours are chosen again: the axes and their numbers follow in StaarShell.css, and the graph
++  // is not made again, so nothing the student typed or moved is lost.
++  useEffect(() => {
++    if (!open || typeof MutationObserver === 'undefined') return undefined;
++    const observer = new MutationObserver(() => {
++      if (panelRef.current) setDark(isDarkSurface(panelRef.current));
++    });
++    observer.observe(document.body, { attributes: true, attributeFilter: ['data-staar-scheme'] });
++    return () => observer.disconnect();
++  }, [open]);
+   const tone = useCallback((line) => (dark ? rowColor(line?.color).dark : rowColor(line?.color).light), [dark]);
+ 
+   // WHERE THE FOCUS GOES NEXT, once the row it is for is on the page. A row added by Enter, by the Add menu
+diff --git a/src/components/calculator/graphing/graphingCalculator.css b/src/components/calculator/graphing/graphingCalculator.css
+index 7f06461fc..41cdfd6be 100644
+--- a/src/components/calculator/graphing/graphingCalculator.css
++++ b/src/components/calculator/graphing/graphingCalculator.css
+@@ -212,3 +212,10 @@
+ 
+ /* ------------------------------------------------------- a fit to a table */
+ .gc-fit { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 2px 0; font-size: calc(15 * var(--mm-px)); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--mm-text-strong); }
++
++/* On the STAAR screen (body.mm-staar-active, StaarShell.jsx) a student can pick a
++   colour choice with the calculator open. The graph is drawn in colours read when
++   it opens; these keep its axes, their numbers and its grid in step. */
++body.mm-staar-active [data-graphing-calculator] svg text { fill: var(--mm-text) !important; }
++body.mm-staar-active [data-graphing-calculator] svg [data-mm-plane-part='axis'] { stroke: var(--mm-text-muted) !important; }
++body.mm-staar-active [data-graphing-calculator] svg [data-mm-plane-part='grid'] { stroke: var(--mm-border) !important; }
+diff --git a/src/components/staar/StaarShell.css b/src/components/staar/StaarShell.css
+index 64a4e6c32..08f56963d 100644
+--- a/src/components/staar/StaarShell.css
++++ b/src/components/staar/StaarShell.css
+@@ -19,7 +19,7 @@
+   --staar-chrome-fg: var(--mm-text-strong);
+   --staar-muted: #666666;
+   --staar-control: #ebebeb;
+-  /* Text on the teal badge, menus' headers and Submit: white in every theme. */
++  /* Text on the teal badge, menus' headers and Submit: white in the light theme. */
+   --staar-on-teal: #fff;
+   /* Dark text on a control that stays light in every theme (Items, Help, Pause). */
+   --staar-ink: #000;
+@@ -54,7 +54,10 @@
+   --staar-muted: var(--mm-text-muted);
+   --staar-control: var(--mm-surface-control);
+   --staar-panel: var(--mm-surface-raised, #202124);
+-  --staar-teal: #3b8fb0;
++  /* Dark text on a lighter teal: white on the old one was 3.66:1, and the teal
++     as text 4.03:1. */
++  --staar-teal: #4fb3d9;
++  --staar-on-teal: var(--mm-on-primary);
+   --staar-link: #8ab4f8;
+   --staar-ring: var(--mm-border-strong);
+   --staar-ink: var(--mm-text-strong);
+@@ -153,6 +156,101 @@ body.mm-staar-active { overflow: hidden; }
+    flag or fix a question while previewing a STAAR-mode section. */
+ body.mm-staar-active [data-teacher-question-review] { z-index: 21600 !important; }
+ 
++/* THE REST OF THE SCREEN, SO THE COLOUR CHOICES ARE WHOLE (F32 to F35). The
++   blocks above left out: the focus ring and the edges of the boxes a student
++   types in, outside the question; the calculator chooser; and the STAAR answer
++   formats, whose tick, tile and drop-down colours are their own. Every pair is
++   read by tests/browser/staarColourChoicesComplete.mjs. */
++.staar-shell:not([data-staar-scheme='default']) .staar-chooser {
++  --staar-panel: var(--staar-bg);
++  --staar-muted: var(--staar-fg);
++  --staar-link: var(--staar-fg);
++  --staar-teal: var(--staar-fg);
++  --staar-on-teal: var(--staar-bg);
++}
++.staar-shell:not([data-staar-scheme='default']) :is(.staar-notices, .staar-items-strip, .staar-scroll, .staar-floating, .staar-modal, .staar-tools-menu, .staar-chooser, .staar-line-reader, .staar-scroll-cue) {
++  --mm-focus: var(--staar-fg);
++  --mm-focus-ring: var(--staar-fg);
++  --mm-primary: var(--staar-fg);
++  --mm-on-primary: var(--staar-bg);
++  --mm-border: var(--staar-fg);
++  --mm-control-border: var(--staar-fg);
++  --mm-input-text: var(--staar-fg);
++  --mm-input-bg: var(--staar-bg);
++  --mm-input-placeholder: var(--staar-fg);
++}
++/* A ring on a filled title bar is drawn on the bar, so it takes the bar's own text colour. */
++.staar-shell .staar-floating-title { --mm-focus: var(--staar-on-teal); --staar-link: var(--staar-on-teal); }
++.staar-shell:not([data-staar-scheme='default']) .staar-scroll [aria-label='Close calculator'] { color: var(--staar-fg); }
++/* The answer box's edge is blue, and red when marked wrong, in every choice; on
++   dark red neither can be seen (2.2:1), so there it is white. The words under
++   the box say how it was marked. */
++.staar-shell[data-staar-scheme='whiteOnRed'] .staar-question math-field { border-color: var(--staar-fg) !important; }
++/* The STAAR answer formats (ResponseFormats.css): the choice's two colours in
++   both themes. A ticked box is filled and carries a tick in the background's
++   colour; an empty one is an outline: shape as well as colour (WCAG 1.4.1). */
++.staar-shell:not([data-staar-scheme='default']) .staar-scroll .mm-rf.mm-rf {
++  --rf-ink: var(--staar-fg);
++  --rf-muted: var(--staar-fg);
++  --rf-bg: var(--staar-bg);
++  --rf-card-bg: var(--staar-bg);
++  --rf-card-border: var(--staar-fg);
++  --rf-card-selected-bg: var(--staar-bg);
++  --rf-card-selected-border: var(--staar-fg);
++  --rf-card-shadow: var(--staar-fg);
++  --rf-control-bg: var(--staar-bg);
++  --rf-control-border: var(--staar-fg);
++  --rf-control-ink: var(--staar-fg);
++  --rf-accent: var(--staar-fg);
++  --rf-accent-ink: var(--staar-bg);
++  --rf-focus: var(--staar-fg);
++  --rf-check-border: var(--staar-fg);
++  --rf-check-on: var(--staar-fg);
++  --rf-check-mark: var(--staar-bg);
++  --rf-chevron: var(--staar-fg);
++  --rf-menu-border: var(--staar-fg);
++  --rf-tile-bg: var(--staar-bg);
++  --rf-tile-border: var(--staar-fg);
++  --rf-tile-shadow: transparent;
++  --rf-held: var(--staar-fg);
++  --rf-box-bg: var(--staar-bg);
++  --rf-box-border: var(--staar-fg);
++  --rf-filled-bg: var(--staar-bg);
++  --rf-target-bg: var(--staar-bg);
++  --rf-placed-border: var(--staar-fg);
++  --rf-table-border: var(--staar-fg);
++  --rf-right: var(--staar-fg);
++  --rf-wrong: var(--staar-fg);
++}
++/* System Settings' own round buttons: the browser draws them in the theme's
++   greys, which are lost on dark red and thin on the pale choices. */
++.staar-shell:not([data-staar-scheme='default']) .staar-scheme-option input {
++  flex: 0 0 auto;
++  width: 18px;
++  height: 18px;
++  margin: 0;
++  appearance: none;
++  border: 2px solid var(--staar-fg);
++  border-radius: 50%;
++  background: var(--staar-bg);
++}
++.staar-shell:not([data-staar-scheme='default']) .staar-scheme-option input:checked { background: radial-gradient(circle, var(--staar-fg) 0 38%, var(--staar-bg) 44%); }
++/* A tile in hand has a thick edge, and one already used a dashed edge, where
++   the test's own look has a colour and a fade. */
++.staar-shell:not([data-staar-scheme='default']) .staar-scroll .mm-rf .mm-rf-tile.is-held { border-width: 3px; }
++.staar-shell:not([data-staar-scheme='default']) .staar-scroll .mm-rf .mm-rf-tile.is-used { border-style: dashed; opacity: 1; }
++.staar-shell:not([data-staar-scheme='default']) .staar-scroll .mm-rf .mm-rf-bank.is-complete { opacity: 1; }
++
++/* Default, too (F35). In both themes: the words of "Not quite" and the keypad's
++   C, the small lines of the Next Question button, the origin's 0 on a graph (it
++   was the axis's magenta), and the edge of each box a student types in, which
++   takes the grey the test's own controls have. */
++.staar-shell[data-staar-scheme='default'] .staar-scroll { --mm-danger: var(--mm-error-text); }
++.staar-shell .staar-question .mathmaster-success-next-question span { opacity: 1 !important; }
++.staar-question[data-staar-question-type='graphing2'] svg[data-mm-plane] text[style*='--mm-graph-axis'],
++.staar-question[data-staar-question-type='systemsWorkspace'] svg[data-mm-plane] text[style*='--mm-graph-axis'] { fill: var(--mm-graph-label) !important; }
++.staar-shell[data-staar-scheme='default'] :is(input, select, textarea, math-field) { --mm-border: var(--staar-muted); --mm-tint-border: var(--staar-muted); --mm-control-border: var(--staar-muted); }
++
+ .staar-shell button { font-family: inherit; }
+ .staar-shell :focus-visible { outline: 2px dashed var(--staar-link); outline-offset: 2px; }
+ /* A control drawn smaller than a finger is still a finger's size to press. */
+@@ -702,6 +800,7 @@ body[data-staar-scheme]:not([data-staar-scheme='default']) [data-graphing-calcul
+   --mm-tint-border: var(--staar-fg);
+   --mm-control-border: var(--staar-fg);
+   --mm-focus-ring: var(--staar-fg);
++  --mm-focus: var(--staar-fg);
+ }
+ 
+ /* ------------------------------------------------------------------ phone */
+diff --git a/tests/browser/staarColourChoicesComplete.mjs b/tests/browser/staarColourChoicesComplete.mjs
+new file mode 100644
+index 000000000..4cdb14e8a
+--- /dev/null
++++ b/tests/browser/staarColourChoicesComplete.mjs
+@@ -0,0 +1,536 @@
++/*
++ * EVERY COLOUR CHOICE, IN BOTH THEMES, ON EVERY STAAR SURFACE (accessibility
++ * review, F21, F22, F27, F28, F32 to F35).
++ *
++ *   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++ *   node tests/browser/staarColourChoicesComplete.mjs            the table, then every failing pair
++ *   node tests/browser/staarColourChoicesComplete.mjs --only=tiles,review --theme=dark
++ *   (TEACHER_HARNESS_ORIGIN if not http://127.0.0.1:5188; PLAYWRIGHT_MODULE, CHROMIUM_PATH)
++ *
++ * The real app with firebase/* faked, today's Practice in STAAR mode, with four
++ * stand-in questions put in front of the lesson's own (select two, drop-downs,
++ * tiles, a table), so every kind of answer is read. Each of the ten choices is
++ * picked in System Settings, as a student picks it, in the light theme and the
++ * dark. On each surface (JOBS, below) it measures:
++ *
++ *   text     every visible word, 4.5:1 (3:1 when large: 24px, or 18.66px bold)
++ *   icon     a sign or drawing that stands alone in a control, 3:1
++ *   edge     the edge of a box a student types in or ticks, 3:1
++ *   ring     the focus ring of every control that can take focus, 3:1
++ *   caret    3:1
++ *   tick     a ticked box: its tick against its own fill, 3:1, and no tick in an
++ *            empty one, so the two differ by shape and not by colour alone. A
++ *            round button is the browser's own drawing, so it is read from its
++ *            pixels: an outline against the page, and a dot in the picked one only
++ *   graph    axes, lines and points against the graph's page, 3:1
++ *
++ * A control that is switched off is not judged (WCAG 1.4.3 and 1.4.11 leave it
++ * out), nor is an emoji. Over a gradient, the worst of its colours counts.
++ *
++ * WHAT IS READ IS PINNED. READ holds how many pairs each surface has, and all
++ * twenty readings of a surface (ten choices, two themes) must have that number
++ * and the same words. A surface that was late, or a word that came and went,
++ * is an error and not a smaller count: a pair that is not read cannot fail.
++ * When the screen gains or loses something on purpose, change its number here.
++ *
++ * LEFT lists what still fails and why, for the owner to decide: each pair by
++ * theme, choice and item, with the ratio it has as its floor. A pair that is
++ * not on the list, one that is worse than its floor, and one on the list that
++ * no longer fails are each an error, so the list can neither hide a new fault
++ * nor go stale. Exit 0: exactly the listed pairs fail, none worse than listed. Hand-run, about five minutes.
++ */
++import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const AS = 'as=student&studentId=910004&questions=staar&server=1';
++const CHOICES = ['default', 'blackOnWhite', 'grayOnGreen', 'lightBlue', 'lightMagenta', 'lightYellow', 'redOnWhite', 'whiteOnBlack', 'whiteOnRed', 'yellowOnBlue'];
++const argument = (name) => process.argv.find((one) => one.startsWith(`--${name}=`))?.split('=')[1]?.split(',');
++
++/* What still fails, on purpose: [theme, choice, words, floor], one row a pair. */
++const LEFT = [
++  { id: 'F28, the graph\'s own colours', kind: 'graph', surface: 'graph a line',
++    why: 'A student\'s line and points are teal (#1e6264) and the axes magenta (#e41674) on every page. They are known to match the released test on its white page only; how it draws a graph in its colour choices was not recorded. Whether to change them on the dark pages is the owner\'s call. Computed, not drawn here: a system\'s second line, purple (#7b2d8e), is 1.24 to 2.61:1 in Default\'s dark theme, White on Black, White on Red and Yellow on Blue.',
++    pairs: [
++      ['light', 'whiteOnBlack', 'line', 2.99], ['light', 'whiteOnBlack', 'point', 2.99], ['light', 'whiteOnBlack', 'point', 2.99],
++      ['light', 'whiteOnRed', 'line', 1.42], ['light', 'whiteOnRed', 'point', 1.42], ['light', 'whiteOnRed', 'point', 1.42],
++      ['light', 'yellowOnBlue', 'line', 2.28], ['light', 'yellowOnBlue', 'point', 2.28], ['light', 'yellowOnBlue', 'point', 2.28],
++      ['dark', 'default', 'line', 2.37], ['dark', 'default', 'point', 2.37], ['dark', 'default', 'point', 2.37],
++      ['dark', 'whiteOnBlack', 'line', 2.99], ['dark', 'whiteOnBlack', 'point', 2.99], ['dark', 'whiteOnBlack', 'point', 2.99],
++      ['dark', 'whiteOnRed', 'line', 1.42], ['dark', 'whiteOnRed', 'point', 1.42], ['dark', 'whiteOnRed', 'point', 1.42],
++      ['dark', 'yellowOnBlue', 'line', 2.28], ['dark', 'yellowOnBlue', 'point', 2.28], ['dark', 'yellowOnBlue', 'point', 2.28],
++    ] },
++  { id: 'F28, the axes: graph a line', kind: 'graph', surface: 'graph a line',
++    why: 'The same magenta (#e41674), on White on Red.',
++    pairs: [
++      ['light', 'whiteOnRed', 'axis', 2.22], ['dark', 'whiteOnRed', 'axis', 2.22],
++    ] },
++  { id: 'F28, the axes: graph a system', kind: 'graph', surface: 'graph a system',
++    why: 'The same magenta (#e41674), on White on Red.',
++    pairs: [
++      ['light', 'whiteOnRed', 'axis', 2.22], ['dark', 'whiteOnRed', 'axis', 2.22],
++    ] },
++  { id: 'F28, the axes: graph inequalities', kind: 'graph', surface: 'graph inequalities',
++    why: 'The same magenta (#e41674), on White on Red.',
++    pairs: [
++      ['light', 'whiteOnRed', 'axis', 2.22], ['dark', 'whiteOnRed', 'axis', 2.22],
++    ] },
++  { id: 'F36, a used tile', kind: 'text', surface: 'tiles: one placed, one held',
++    why: 'A tile already placed is faded to 35%, though it can still be picked up. The released test fades a used tile too, by how much was not recorded: the 35% is our own number. In a colour choice it has a dashed edge and full-strength words instead; how far to fade it in Default is the owner\'s call.',
++    pairs: [
++      ['light', 'default', '0', 2.41], ['dark', 'default', '0', 2.77],
++    ] },
++  { id: 'F36, a used tile\'s focus ring', kind: 'ring', surface: 'tiles: one placed, one held',
++    why: 'The same fade takes the ring with it.',
++    pairs: [
++      ['light', 'default', 'Tile 0, used', 1.62], ['dark', 'default', 'Tile 0, used', 2.36],
++    ] },
++];
++
++/* How many pairs each surface has, the same in every choice and theme. */
++const READ = {
++  'the page and an empty answer': 73,
++  'a typed answer': 3,
++  'marked wrong': 34,
++  'marked right': 25,
++  'System Settings': 42,
++  'the not-answered warning': 6,
++  'Help': 18,
++  'Pause': 6,
++  'Notepad': 15,
++  'the question menu': 4,
++  'the Items strip': 21,
++  'References': 179,
++  'Line Reader': 4,
++  'Choose a Calculator': 7,
++  'the keypad calculator': 63,
++  'the graphing calculator, choice changed while open': 59,
++  'the graphing calculator, opened in the choice': 40,
++  'Work View': 27,
++  'Work View, Task': 1,
++  'Work View, Help': 6,
++  'Work View, Language tools': 5,
++  'select two, one ticked': 53,
++  'select two, marked': 49,
++  'drop-downs, closed': 36,
++  'a drop-down, open': 3,
++  'a drop-down, chosen': 6,
++  'tiles: one placed, one held': 42,
++  'a table, one ticked': 46,
++  'graph a line': 72,
++  'graph a system': 65,
++  'graph inequalities': 82,
++  'the review page': 26,
++  'the Submit Test confirmation': 6,
++  'Hint, a hint shown and a hand raised': 8,
++  'the More menu': 3,
++  Vocabulary: 8,
++  'Read aloud': 5,
++};
++
++const STAND_INS = `
++  { questionId: 'staar-select-two', ...teks('A.5A'), prompt: 'Which two say the same as 2w = 22?', studentActions: ['selectMultiple'], options: ['w = 11', 'w = 5', '$3w = 33$', 'w = 8'], correctChoices: ['w = 11', '$3w = 33$'], selectCount: 2 },
++  { questionId: 'staar-drop-down', ...teks('A.5A'), prompt: 'Complete the statement about 2w = 22.', studentActions: ['chooseFromDropdown'], sentence: 'The value of w is [[a]] and it is [[b]].', dropdowns: [{ id: 'a', options: ['11', '5'], correctOption: '11' }, { id: 'b', options: ['positive', 'negative'], correctOption: 'positive' }] },
++  { questionId: 'staar-tiles', ...teks('A.5A'), prompt: 'Place the tiles to show where w is.', studentActions: ['placeTiles'], tiles: ['0', '20', '30'], lines: ['[[a]] < w < [[b]]'], boxes: [{ id: 'a', correctTile: '0' }, { id: 'b', correctTile: '20' }] },
++  { questionId: 'staar-table', ...teks('A.5A'), prompt: 'Is each value a solution of 2w = 22?', studentActions: ['matchTableGrid'], columns: ['Yes', 'No'], rows: [{ id: 'p', label: 'w = 11', correctColumn: 'Yes' }, { id: 'q', label: 'w = 5', correctColumn: 'No' }] },`;
++
++/* eslint-disable no-undef */
++// RUNS IN THE PAGE: every pair drawn under `roots`, as [kind, words, ratio, needed, colours].
++const measure = ({ roots, rings }) => {
++  const parse = (value) => {
++    if (!value || value === 'none' || value === 'transparent') return [0, 0, 0, 0];
++    const srgb = /color\(srgb ([^)]+)\)/.exec(value);
++    const inside = srgb ? srgb[1] : /\(([^)]+)\)/.exec(value)?.[1];
++    if (!inside) return [0, 0, 0, 0];
++    const parts = inside.split(/[ ,/]+/).filter(Boolean).map(Number);
++    return [...parts.slice(0, 3).map((part) => (srgb ? part * 255 : part)), parts[3] ?? 1];
++  };
++  const over = (top, under) => [0, 1, 2].map((index) => top[index] * top[3] + under[index] * (1 - top[3]));
++  const hex = (colour) => `#${colour.slice(0, 3).map((part) => Math.round(part).toString(16).padStart(2, '0')).join('')}`;
++  const luminance = (colour) => colour.map((part) => part / 255).map((part) => (part <= 0.03928 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4))
++    .reduce((sum, part, index) => sum + part * [0.2126, 0.7152, 0.0722][index], 0);
++  const ratio = (one, two) => {
++    const [light, dark] = [luminance(one), luminance(two)].sort((a, b) => b - a);
++    return Math.round(((light + 0.05) / (dark + 0.05)) * 100) / 100;
++  };
++  const up = (node) => node.parentElement || node.getRootNode().host || null;
++  // The colours a thing may be drawn on: one, or each stop of a gradient.
++  const surfaces = (element) => {
++    const layers = [];
++    for (let node = element; node; node = up(node)) {
++      const style = getComputedStyle(node);
++      // (Work View's rail draws its scroll shadow with `local` gradients at its ends: not a surface.)
++      const stops = /gradient/.test(style.backgroundImage) && !/local/.test(style.backgroundAttachment) && !node.matches('.staar-divider') ? (style.backgroundImage.match(/(?:rgba?|color)\([^()]*\)/g) || []).map(parse) : [];
++      const fill = parse(style.backgroundColor);
++      if (stops.length) layers.push(stops);
++      if (fill[3] > 0) layers.push([fill]);
++      if (fill[3] === 1 || (stops.length && stops.every((stop) => stop[3] === 1))) break;
++    }
++    return layers.reverse().reduce((unders, layer) => unders.flatMap((under) => layer.map((one) => over(one, under))), [[255, 255, 255]]).slice(0, 64);
++  };
++  const faded = (element) => { let all = 1; for (let node = element; node; node = up(node)) all *= Number(getComputedStyle(node).opacity); return all; };
++  const against = (colour, element, from = element) => {
++    const shown = [...colour.slice(0, 3), colour[3] * faded(element)];
++    return surfaces(from).map((under) => { const drawn = over(shown, under); return [ratio(drawn, under), hex(drawn), hex(under)]; }).sort((a, b) => a[0] - b[0])[0];
++  };
++  const off = (element) => { for (let node = element; node; node = up(node)) if (node.matches?.(':disabled, [aria-disabled="true"]') || node.querySelector?.(':scope > :disabled') && node.matches('label')) return true; return false; };
++  // (A straight line on a graph has a box with no width or no height: it is judged by the other side.)
++  const shown = (element) => { const box = element.getBoundingClientRect(); const straight = element.matches('[data-mm-plane-part]'); return element.checkVisibility({ visibilityProperty: true }) && (straight ? Math.max(box.width, box.height) > 2 : box.width > 2 && box.height > 2) && !element.closest?.('.mm-math-spoken, .mm-sr-only, .mm-rf-sr'); };
++  const named = (element) => (element.getAttribute?.('aria-label') || element.textContent || element.value || element.tagName).trim().replace(/\s+/g, ' ').slice(0, 32);
++  const found = [];
++  const add = (kind, words, [value, ink, page], needed) => found.push([kind, words, value, needed, `${ink} on ${page}`]);
++  const seen = new Set();
++  const axes = new Map();
++  const visit = (root) => {
++    const all = [root, ...root.querySelectorAll('*')].filter((node) => node.nodeType === 1);
++    for (const element of all) {
++      if (seen.has(element)) continue;
++      seen.add(element);
++      if (/^(STYLE|SCRIPT|OPTION|TITLE|DESC)$/i.test(element.tagName)) continue;
++      if (element.shadowRoot) visit(element.shadowRoot);
++      if (!shown(element) || off(element) || element.closest('[data-correct-watermark]')) continue; // (a wash behind the answer; the words are beside it)
++      const style = getComputedStyle(element);
++      const words = [...element.childNodes].filter((node) => node.nodeType === 3).map((node) => node.data.trim()).join(' ').trim();
++      const vector = element instanceof SVGElement;
++      if (words && !/^[\p{Extended_Pictographic}\uFE0F\u200D\s\u200B\u2060]+$/u.test(words)) {
++        const size = parseFloat(style.fontSize);
++        const large = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
++        const sign = !/[\p{L}\p{N}?=+\-−×÷<>≤≥]/u.test(words);
++        add(sign ? 'icon' : 'text', words.replace(/\s+/g, ' ').slice(0, 32), against(parse(vector ? style.fill : style.color), element), sign || large ? 3 : 4.5);
++      }
++      if (/^(INPUT|TEXTAREA)$/.test(element.tagName) && !/radio|checkbox|range|color/.test(element.type)) {
++        const empty = !element.value && element.placeholder;
++        // (The graphing calculator types into an unseen box and draws the expression itself, read as text.)
++        if ((element.value || empty) && parse(style.color)[3] > 0 && faded(element) > 0) add('text', empty ? `placeholder ${element.placeholder.slice(0, 20)}` : `typed ${element.value.slice(0, 20)}`, against(parse(empty ? getComputedStyle(element, '::placeholder').color : style.color), element), 4.5);
++      }
++      if (element.tagName === 'SELECT') add('text', `list ${element.selectedOptions[0]?.textContent.slice(0, 20)}`, against(parse(style.color), element), 4.5);
++      // An edge: of the box itself, or, with no border, the box's own fill against the page round it.
++      if (faded(element) > 0 && parse(style.color)[3] > 0 && element.matches('math-field, input:not([type="radio"]):not([type="checkbox"]):not([type="range"]), textarea, select, .mm-rf-checkbox, .mm-rf-cell-check, .mm-rf-dropdown-button, .mm-rf-box')) {
++        const outside = up(element);
++        const border = parseFloat(style.borderTopWidth) > 0 && style.borderTopStyle !== 'none' ? against(parse(style.borderTopColor), element, outside) : [0];
++        const fill = against(parse(style.backgroundColor), element, outside);
++        add('edge', named(element) || 'answer box', border[0] >= fill[0] ? border : fill, 3);
++      }
++      if (element.matches('.mm-rf-checkbox, .mm-rf-cell-check')) {
++        const ticked = element.previousElementSibling?.checked;
++        const mark = getComputedStyle(element, '::after');
++        const visible = Number(mark.opacity) > 0;
++        if (ticked) add('tick', 'a ticked box', visible ? against(parse(mark.borderRightColor), element) : [1, 'none', 'none'], 3);
++        else add('tick', 'an empty box has no tick', visible ? [1, 'a tick', 'none'] : [21, 'none', 'none'], 3);
++      }
++      if (vector && element.tagName === 'svg' && !element.matches('[data-mm-plane]')) {
++        const control = element.closest('button, [role="button"]');
++        if (control && !off(control) && !/[\p{L}\p{N}]/u.test(control.textContent.trim())) add('icon', named(control), against(parse(style.color), element), 3);
++      }
++      if (vector && element.matches('[data-mm-plane-part]') && /^(axis|line|point|held|curve)$/.test(element.dataset.mmPlanePart)) {
++        const paint = parse(/point|held/.test(element.dataset.mmPlanePart) ? style.fill : style.stroke);
++        const part = element.dataset.mmPlanePart;
++        const pair = against(paint, element, element.closest('svg'));
++        // The two axes and their many ticks are one pair a graph, for each colour they have.
++        const once = part === 'axis' ? `${pair[1]} axis` : null;
++        const drawn = element.closest('svg');
++        if (paint[3] > 0 && !(once && axes.get(drawn)?.has(once))) add('graph', part, pair, 3);
++        if (once) axes.set(drawn, (axes.get(drawn) || new Set()).add(once));
++      }
++      if (element.matches('.ML__caret, .ML__text-caret')) add('caret', 'caret', against(parse(getComputedStyle(element, '::after').borderRightColor), element.getRootNode().host), 3);
++    }
++    if (root.nodeType !== 1) return;
++    root.querySelectorAll('math-field').forEach((field) => {
++      const hint = field.shadowRoot?.querySelector('[part="placeholder"]');
++      if (hint && !field.value && shown(field)) add('text', 'placeholder', against(parse(getComputedStyle(hint).color), field), 4.5);
++    });
++  };
++  const places = roots.flatMap((selector) => [...document.querySelectorAll(selector)]).filter((element) => element.checkVisibility());
++  places.forEach(visit);
++  if (rings) {
++    const back = document.activeElement;
++    const stops = places.flatMap((place) => [...place.querySelectorAll('button, a[href], input, select, textarea, [tabindex="0"], math-field')]);
++    for (const stop of new Set(stops)) {
++      const native = stop.matches('.mm-rf-native');
++      if (off(stop) || stop.tabIndex < 0 || (!native && !shown(stop))) continue;
++      stop.focus({ preventScroll: true });
++      if (document.activeElement !== stop) continue;
++      let ring = null;
++      for (let node = stop, steps = 0; node && steps < (native ? 3 : stop.closest('.gc-row') ? 8 : 2) && !ring; node = up(node), steps += 1) {
++        const style = getComputedStyle(node);
++        if (Number(style.opacity) === 0) continue;
++        // (A row of the graphing calculator draws its ring as an inset edge.)
++        const inset = node.matches('.gc-row') ? getComputedStyle(node, '::after') : null;
++        if (inset && parseFloat(inset.borderTopWidth) >= 2) ring = against(parse(inset.borderTopColor), node);
++        else if (style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 1 && parse(style.outlineColor)[3] > 0) ring = against(parse(style.outlineColor), node, up(node));
++      }
++      add('ring', named(stop), ring || [1, 'no ring', 'none'], 3);
++    }
++    back?.focus?.({ preventScroll: true });
++    if (document.activeElement !== back) document.activeElement?.blur?.();
++  }
++  return found;
++};
++// RUNS IN THE PAGE: a round button's picture, as [outline against the page, widest contrast inside it].
++const readRadio = async (picture) => {
++  const image = new Image();
++  await new Promise((done, fail) => { image.onload = done; image.onerror = fail; image.src = `data:image/png;base64,${picture}`; });
++  const canvas = document.createElement('canvas');
++  canvas.width = image.width; canvas.height = image.height;
++  const paint = canvas.getContext('2d');
++  paint.drawImage(image, 0, 0);
++  const row = Math.floor(image.height / 2);
++  const line = Array.from({ length: image.width }, (_, x) => [...paint.getImageData(x, row, 1, 1).data].slice(0, 3).map((part) => part / 255)
++    .map((part) => (part <= 0.03928 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4)).reduce((sum, part, index) => sum + part * [0.2126, 0.7152, 0.0722][index], 0));
++  const widest = (from, against) => Math.max(...from.map((one) => (Math.max(one, against) + 0.05) / (Math.min(one, against) + 0.05)));
++  const middle = Math.floor(image.width / 2);
++  const reach = Math.round(image.width * 0.24); // inside the outline, past the dot
++  const inside = line.slice(middle - reach, middle + reach + 1);
++  return [widest(line, line[0]), widest(inside, line[middle])].map((value) => Math.round(value * 100) / 100);
++};
++/* eslint-enable no-undef */
++
++/* ------------------------------------------------------------ the surfaces */
++
++const SHELL = '[data-staar-shell]';
++const tool = (page, id) => page.locator(`[data-staar-tool="${id}"]`).first().click();
++const field = (page) => page.locator(`${SHELL} .staar-question math-field`).first();
++const shut = async (page) => { await page.keyboard.press('Escape'); await page.locator('.staar-modal').waitFor({ state: 'detached' }); };
++const submit = (page) => page.getByRole('button', { name: /^Submit/ }).first().click();
++const PAGE = [SHELL];
++const QUESTION = ['.staar-scroll'];
++
++// One page load each: the question it opens, what is done once, and what is
++// opened and read in every choice. `read(surface, roots, rings)`.
++const JOBS = {
++  typed: { at: 5, each: async (page, read) => {
++    await read('the page and an empty answer', PAGE, true);
++    await field(page).click();
++    await page.keyboard.type('11');
++    await page.waitForTimeout(150);
++    await read('a typed answer', ['.staar-question math-field']);
++    await page.keyboard.press('Control+a');
++    await page.keyboard.press('Backspace');
++    await page.evaluate(() => document.activeElement?.blur?.()); // eslint-disable-line no-undef
++  } },
++  wrong: { at: 5, once: async (page) => { await field(page).click(); await page.keyboard.type('5'); await submit(page); await page.waitForTimeout(1200); }, each: (page, read) => read('marked wrong', QUESTION) },
++  right: { at: 5, once: async (page) => { await field(page).click(); await page.keyboard.type('11'); await submit(page); await page.waitForTimeout(1200); }, each: (page, read) => read('marked right', QUESTION) },
++  dialogs: { at: 5, each: async (page, read) => {
++    await tool(page, 'settings'); await read('System Settings', ['.staar-modal'], true); await read.radios('System Settings', '.staar-scheme-option input'); await shut(page);
++    await tool(page, 'next'); await read('the not-answered warning', ['.staar-modal'], true); await page.locator('[data-staar-warning="no"]').click();
++    await page.locator('.staar-help-button').click(); await read('Help', ['.staar-modal'], true); await shut(page);
++    await page.locator('.staar-pause-button').click(); await read('Pause', ['.staar-modal'], true); await shut(page);
++    await tool(page, 'notepad'); await page.locator('.staar-notepad-area').fill('2w = 22'); await read('Notepad', ['.staar-modal'], true); await shut(page);
++    await page.locator('.staar-qmenu-button').click(); await read('the question menu', ['.staar-qmenu-list'], true); await page.locator('.staar-qmenu-button').click();
++    await page.locator('.staar-items-button').click(); await read('the Items strip', ['.staar-items-strip'], true); await page.locator('.staar-items-button').click();
++  } },
++  tools: { at: 5, each: async (page, read) => {
++    await tool(page, 'references'); await page.waitForTimeout(250); await read('References', ['.staar-floating'], true); await page.locator('.staar-floating-close').first().click();
++    await tool(page, 'lineReader'); await read('Line Reader', ['.staar-line-reader'], true); await tool(page, 'lineReader');
++    await tool(page, 'calculator'); await page.locator('.staar-chooser').waitFor(); await read('Choose a Calculator', ['.staar-chooser'], true);
++    await page.locator('[data-staar-calculator-choice="keypad"]').click(); await page.locator('[data-calculator-expression]').waitFor(); await page.waitForTimeout(250);
++    await page.evaluate(() => { document.querySelector('[data-calculator-move]').parentElement.parentElement.parentElement.dataset.keypad = ''; }); // eslint-disable-line no-undef
++    await read('the keypad calculator', ['[data-keypad]'], true);
++    await page.getByRole('button', { name: 'Close calculator' }).click();
++  } },
++  graphing: { at: 5, once: async (page) => {
++    await tool(page, 'calculator'); await page.locator('[data-staar-calculator-choice="graphing"]').click();
++    await page.locator('[data-graphing-calculator] svg text').first().waitFor({ state: 'attached' });
++    await page.keyboard.type('y=2x+1'); await page.waitForTimeout(500);
++  }, each: async (page, read) => {
++    // The choice has just been changed with the calculator open; then the calculator is closed and opened in it.
++    const drawn = () => page.locator('[data-graphing-calculator] svg [data-mm-plane-part="line"]').first().waitFor({ state: 'attached' });
++    await drawn(); await page.waitForTimeout(400);
++    await read('the graphing calculator, choice changed while open', ['[data-graphing-calculator]'], true);
++    await page.getByRole('button', { name: 'Close graphing calculator' }).click();
++    await tool(page, 'calculator'); await page.locator('[data-staar-calculator-choice="graphing"]').click();
++    await page.locator('[data-graphing-calculator] svg text').first().waitFor({ state: 'attached' }); await page.waitForTimeout(400);
++    // Opened a second time, the calculator keeps the equation and draws its line by itself: nothing is typed
++    // here, so a graph that comes back without its line fails (graph-calculator-redraws-on-reopen.md).
++    await drawn().catch(() => { throw new Error('the calculator, closed and opened again, did not draw its line (nothing was typed)'); });
++    await page.waitForTimeout(200);
++    await read('the graphing calculator, opened in the choice', ['[data-graphing-calculator]']);
++  } },
++  help: { at: 5, once: async (page) => {
++    await page.getByRole('button', { name: /^\W*Hint/ }).first().click(); await page.getByRole('button', { name: 'Show a hint' }).click();
++    await page.getByRole('button', { name: /Ask my teacher/ }).first().click(); await page.locator('[data-ask-teacher-status]').filter({ visible: true }).first().waitFor(); await page.getByRole('button', { name: /^\W*Hint/ }).first().click();
++  }, each: async (page, read) => {
++    for (const [name, surface, root] of [
++      [/^\W*Hint/, 'Hint, a hint shown and a hand raised', '.mathmaster-top-panel-row'], [/^\W*More/, 'the More menu', '[data-work-bar-more-menu]'],
++      [/^\W*Vocabulary/, 'Vocabulary', '.staar-question [role="region"][aria-label="Vocabulary"]'], [/^\W*Read aloud/, 'Read aloud', '.staar-question [role="region"][aria-label="Read a part"]'],
++    ]) {
++      const button = page.locator('.staar-question').getByRole('button', { name }).first();
++      if (await button.getAttribute('aria-expanded') !== 'true') await button.click();
++      await page.locator(root).first().waitFor(); await read(surface, [root], true);
++      if (await button.getAttribute('aria-expanded') === 'true') await button.click();
++    }
++  } },
++  work: { at: 5, once: async (page) => { await page.getByRole('button', { name: /Open Work View/ }).first().click(); await page.locator('.mathmaster-work-view-host[data-open="true"]').waitFor(); }, each: async (page, read) => {
++    const host = '.mathmaster-work-view-host[data-open="true"]';
++    await read('Work View', [host], true);
++    for (const name of ['Task', 'Help', 'Language tools']) {
++      const button = page.locator(`${host} .mathmaster-work-view-header`).getByRole('button', { name, exact: true });
++      if (!(await button.count())) continue;
++      await button.click(); await page.waitForTimeout(150);
++      await read(`Work View, ${name}`, [`${host} .mathmaster-work-view-drawer[data-open="true"]`], true);
++      await button.click();
++    }
++  } },
++  select: { at: 1, once: (page) => page.locator('.mm-rf-card').nth(1).click(), each: (page, read) => read('select two, one ticked', QUESTION, true) },
++  selectWrong: { at: 1, once: async (page) => { await page.locator('.mm-rf-card').filter({ hasText: 'w = 5' }).click(); await page.locator('.mm-rf-card').filter({ hasText: 'w = 11' }).click(); await submit(page); await page.waitForTimeout(1200); }, each: (page, read) => read('select two, marked', QUESTION) },
++  dropDown: { at: 2, each: async (page, read) => {
++    const buttons = page.locator('.mm-rf-dropdown-button');
++    await read('drop-downs, closed', QUESTION, true);
++    await buttons.first().click(); await page.keyboard.press('End'); await page.waitForTimeout(100);
++    await read('a drop-down, open', ['.mm-rf-menu']);
++    await page.keyboard.press('Enter');
++    await read('a drop-down, chosen', ['.mm-rf-sentences']);
++  } },
++  tiles: { at: 3, once: async (page) => { await page.locator('.mm-rf-tile').first().click(); await page.locator('.mm-rf-box').first().click(); await page.locator('.mm-rf-tile').nth(1).click(); }, each: (page, read) => read('tiles: one placed, one held', QUESTION, true) },
++  table: { at: 4, once: (page) => page.locator('.mm-rf-table td').first().click(), each: (page, read) => read('a table, one ticked', QUESTION, true) },
++  graph: { at: 7, once: async (page) => {
++    const plane = page.locator('.staar-question svg[data-mm-plane]').first();
++    await plane.scrollIntoViewIfNeeded(); const box = await plane.boundingBox();
++    await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.4); await page.mouse.click(box.x + box.width * 0.65, box.y + box.height / 2);
++    // The draft is saved a few seconds after the last point, and the page then says so in two places.
++    await page.locator('[data-staar-saved]').waitFor(); await page.getByText('Draft saved.', { exact: true }).first().waitFor();
++  }, each: (page, read) => read('graph a line', QUESTION, true) },
++  system: { at: 8, each: (page, read) => read('graph a system', QUESTION) },
++  inequalities: { at: 9, each: (page, read) => read('graph inequalities', QUESTION) },
++  review: { at: 9, once: async (page) => { await tool(page, 'next'); const yes = page.locator('[data-staar-warning="yes"]'); if (await yes.count()) await yes.click(); await page.locator('.staar-review').waitFor(); }, each: async (page, read) => {
++    await read('the review page', QUESTION, true);
++    await page.locator('[data-staar-submit]').click(); await read('the Submit Test confirmation', ['.staar-modal'], true); await shut(page);
++  } },
++};
++
++/* ----------------------------------------------------------------- the run */
++
++const browser = await chromium.launch(process.env.PLAYWRIGHT_MODULE && !process.env.CHROMIUM_PATH ? {} : { executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' });
++const pairs = [];
++const broken = [];
++
++const run = async (theme, name) => {
++  const job = JOBS[name];
++  const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 }, deviceScaleFactor: name === 'dialogs' ? 2 : 1, colorScheme: theme, reducedMotion: 'reduce' });
++  try {
++    await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
++    await context.route('**/staarLesson.js*', async (route) => {
++      const served = await route.fetch({ maxRetries: 3 }); // (a dropped connection to the dev server)
++      const lesson = await served.text();
++      const start = lesson.search(/id: ['"]staar-practice['"]/);
++      const at = lesson.indexOf('questions: [', start);
++      if (start < 0 || at < 0) throw new Error('the STAAR lesson has no Practice to add to');
++      const headers = served.headers();
++      delete headers['content-length'];
++      await route.fulfill({ status: 200, headers, body: `${lesson.slice(0, at + 12)}${STAND_INS}${lesson.slice(at + 12)}` });
++    });
++    const page = await context.newPage();
++    page.setDefaultTimeout(20_000);
++    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?${AS}&reset=1`, { timeout: 180_000 });
++    await page.locator('nav[aria-label="Student navigation"]').first().waitFor({ timeout: 60_000 });
++    await page.waitForTimeout(300);
++    await page.goto(`${ORIGIN}/assignments/a-today/practice/${job.at}?${AS}`, { timeout: 180_000 });
++    await page.locator(`${SHELL} .staar-question button`).first().waitFor({ timeout: 60_000 });
++    await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' });
++    await page.waitForTimeout(1000);
++    if (job.once) await job.once(page);
++    // Once through first, not counted: what a student does in `each` (types, ticks, tabs) leaves things on the
++    // page (Undo, a hint about the arrow keys) that the first choice would otherwise be read without.
++    for (const [turn, choice] of [CHOICES[0], ...CHOICES].entries()) {
++      const counted = turn > 0;
++      // The settings button is pressed by script: Work View and a calculator may lie over it.
++      await page.locator('[data-staar-tool="settings"]').first().evaluate((button) => button.click());
++      await page.locator(`${SHELL} input[value="${choice}"]`).evaluate((radio) => radio.click());
++      await page.locator('.staar-modal-actions button').last().evaluate((button) => button.click());
++      await page.locator('.staar-modal').waitFor({ state: 'detached' });
++      const read = async (surface, roots, rings = false) => {
++        await page.waitForTimeout(120);
++        if (rings) await page.keyboard.press('Shift');
++        const found = await page.evaluate(measure, { roots, rings });
++        if (!counted) return;
++        if (!found.length) broken.push(`${theme}, ${choice}, ${surface}: nothing was read`);
++        for (const [kind, words, ratio, needed, colours] of found) pairs.push({ theme, choice, surface, kind, words, ratio, needed, colours });
++      };
++      // A round button, picked and not: its outline and its dot, from a picture of it.
++      read.radios = async (surface, selector) => {
++        if (!counted) return;
++        for (const picked of [true, false]) {
++          const radio = page.locator(selector + (picked ? ':checked' : ':not(:checked)')).first();
++          await page.evaluate(() => document.activeElement?.blur?.()); // eslint-disable-line no-undef
++          const box = await radio.boundingBox();
++          const picture = await page.screenshot({ clip: { x: box.x - 3, y: box.y - 3, width: box.width + 6, height: box.height + 6 } });
++          const [outline, dot] = await page.evaluate(readRadio, picture.toString('base64'));
++          pairs.push({ theme, choice, surface, kind: 'edge', words: `a round button, ${picked ? 'picked' : 'not picked'}`, ratio: outline, needed: 3, colours: 'pixels' });
++          pairs.push({ theme, choice, surface, kind: 'tick', words: picked ? 'a picked round button has a dot' : 'one not picked has no dot', ratio: picked ? dot : dot < 1.2 ? 21 : 1, needed: 3, colours: `pixels, ${dot}:1 inside` });
++        }
++      };
++      await job.each(page, read);
++    }
++  } catch (error) {
++    broken.push(`${theme}, ${name}: could not run: ${String(error.message).split('\n').slice(0, 4).join(' ')}`);
++  } finally {
++    await context.close();
++  }
++};
++
++const themes = argument('theme') || ['light', 'dark'];
++const queue = Object.keys(JOBS).filter((name) => !argument('only') || argument('only').includes(name)).flatMap((name) => themes.map((theme) => [theme, name]));
++await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) await run(...queue.shift()); }));
++await browser.close();
++
++/* -------------------------------------------------------------- the report */
++
++// Every reading of a surface has the same words, as many as READ says.
++const whole = !argument('only') && !argument('theme');
++const items = (surface, theme, choice) => pairs.filter((pair) => pair.surface === surface && pair.theme === theme && pair.choice === choice)
++  .map((pair) => `${pair.kind} "${pair.words.replace(/\d+:\d+/, '0:00')}"`).sort();
++const without = (some, others) => { const rest = [...others]; return some.filter((one) => { const at = rest.indexOf(one); if (at >= 0) rest.splice(at, 1); return at < 0; }); };
++for (const surface of new Set([...(whole ? Object.keys(READ) : []), ...pairs.map((pair) => pair.surface)])) {
++  const first = items(surface, themes[0], CHOICES[0]);
++  for (const theme of themes) {
++    for (const choice of CHOICES) {
++      const here = items(surface, theme, choice);
++      if (here.length !== READ[surface]) broken.push(`${theme}, ${choice}, ${surface}: ${here.length} pairs read, not ${READ[surface]}`);
++      const differ = [...without(first, here).map((one) => `without ${one}`), ...without(here, first).map((one) => `with ${one}`)];
++      if (differ.length) broken.push(`${theme}, ${choice}, ${surface}: not the same words as ${themes[0]}, ${CHOICES[0]}: ${differ.slice(0, 6).join(', ')}`);
++    }
++  }
++}
++const low = pairs.filter((pair) => pair.ratio < pair.needed);
++// Each listed pair answers for one failing pair, the worst first, and only down to its floor.
++for (const left of LEFT) {
++  for (const [theme, choice, words, floor] of left.pairs) {
++    const same = low.filter((pair) => !pair.left && pair.kind === left.kind && pair.surface === left.surface && pair.theme === theme && pair.choice === choice && pair.words === words)
++      .sort((one, two) => one.ratio - two.ratio);
++    const taken = same.find((pair) => pair.ratio >= floor);
++    if (taken) taken.left = left;
++    else if (pairs.some((pair) => pair.surface === left.surface && pair.theme === theme)) broken.push(`LEFT lists ${theme}, ${choice}, ${left.surface}, ${words} at ${floor}:1, and ${same.length ? `it is ${same[0].ratio}:1 now, which is worse` : 'it does not fail any more: take it out'}`);
++  }
++}
++const surfacesRead = [...new Set(pairs.map((pair) => pair.surface))];
++for (const theme of themes) {
++  console.log(`\n${theme} theme: lowest ratio, and how many of the pairs are under their floor (* = only pairs named in LEFT)\n`);
++  console.log(`| Surface | ${CHOICES.join(' | ')} |\n|${' --- |'.repeat(CHOICES.length + 1)}`);
++  for (const surface of surfacesRead) {
++    const cells = CHOICES.map((choice) => {
++      const here = pairs.filter((pair) => pair.theme === theme && pair.choice === choice && pair.surface === surface);
++      const under = here.filter((pair) => pair.ratio < pair.needed);
++      if (!here.length) return 'not read';
++      if (!under.length) return `ok (${here.length})`;
++      return `${Math.min(...under.map((pair) => pair.ratio))} (${under.length}/${here.length})${under.every((pair) => pair.left) ? '*' : ''}`;
++    });
++    console.log(`| ${surface} | ${cells.join(' | ')} |`);
++  }
++}
++const grouped = (list) => {
++  const groups = new Map();
++  for (const pair of list) {
++    const key = [pair.theme, pair.surface, pair.kind, pair.words].join(' | ');
++    groups.set(key, [...(groups.get(key) || []), `${pair.choice} ${pair.ratio} (${pair.colours})`]);
++  }
++  return [...groups].map(([key, where]) => `${key}: ${[...new Set(where)].join('; ')}`);
++};
++const failing = low.filter((pair) => !pair.left);
++if (failing.length) console.log(`\nFAILING PAIRS\n${grouped(failing).join('\n')}`);
++for (const left of LEFT) {
++  const still = low.filter((pair) => pair.left === left);
++  console.log(`\nLEFT, ${left.id}: ${left.why} ${still.length} pairs${still.length ? `, lowest ${Math.min(...still.map((pair) => pair.ratio))}:1` : ''}`);
++}
++broken.forEach((line) => console.log(`BROKEN ${line}`));
++console.log(`\n${pairs.length} pairs measured, ${failing.length} failing, ${low.length - failing.length} named in LEFT, ${broken.length} broken`);
++process.exit(failing.length || broken.length || !pairs.length ? 1 : 0);
+diff --git a/tests/platform/staarColourChoicesComplete.test.mjs b/tests/platform/staarColourChoicesComplete.test.mjs
+new file mode 100644
+index 000000000..837642386
+--- /dev/null
++++ b/tests/platform/staarColourChoicesComplete.test.mjs
+@@ -0,0 +1,55 @@
++/*
++ * THE REST OF THE STAAR SCREEN IN A COLOUR CHOICE (accessibility review, F32 to F35).
++ *
++ * With Light Yellow picked in the dark theme, a ticked answer and an empty one
++ * were both near-black squares (1.13:1): the STAAR answer formats keep colours
++ * of their own, and the choice did not reach them.
++ *
++ * What this protects: every colour of the STAAR answer formats comes from the
++ * choice, so one added later cannot be left behind; the focus ring and the
++ * edges of the boxes follow it on every surface; and picking a choice never
++ * makes the graphing calculator's graph again, which lost the student's line.
++ * The drawn pairs, all ten choices in both themes, are read by
++ * tests/browser/staarColourChoicesComplete.mjs.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++const read = (path) => readFileSync(new URL(`../../src/${path}`, import.meta.url), 'utf8');
++const plain = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '');
++const shell = plain(read('components/staar/StaarShell.css'));
++const formats = plain(read('tools/responseFormats/ResponseFormats.css'));
++const bodyOf = (css, selector) => { const at = css.indexOf(`${selector} {`); assert.ok(at >= 0, selector); return css.slice(css.indexOf('{', at) + 1, css.indexOf('}', at)); };
++const tokens = (body) => Object.fromEntries([...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]));
++const CHOICE = ".staar-shell:not([data-staar-scheme='default'])";
++
++test('every colour of the STAAR answer formats follows the choice, a tick in the background\'s colour on a fill of the text\'s', () => {
++  const look = tokens(bodyOf(formats, ".mm-rf--staar,\n[data-presentation='staar'] .mm-rf"));
++  const chosen = tokens(bodyOf(shell, `${CHOICE} .staar-scroll .mm-rf.mm-rf`));
++  assert.ok(Object.keys(look).length > 20);
++  for (const name of Object.keys(look)) assert.match(chosen[name] || 'missing', /^(var\(--staar-(fg|bg)\)|transparent)$/, name);
++  assert.equal(chosen['--rf-check-on'], 'var(--staar-fg)');
++  assert.equal(chosen['--rf-check-mark'], 'var(--staar-bg)');
++});
++
++test('the focus ring and the edges of the boxes follow the choice on every surface', () => {
++  const at = shell.indexOf('.staar-scroll-cue) {\n  --mm-focus:');
++  assert.ok(at > 0);
++  const selector = shell.slice(shell.lastIndexOf('}', at) + 1, shell.indexOf('{', at));
++  for (const part of ['notices', 'items-strip', 'scroll', 'floating', 'modal', 'tools-menu', 'chooser', 'line-reader', 'scroll-cue']) assert.ok(selector.includes(`.staar-${part}`), part);
++  const set = tokens(shell.slice(shell.indexOf('{', at) + 1, shell.indexOf('}', at)));
++  for (const name of ['--mm-focus', '--mm-border', '--mm-control-border', '--mm-input-text', '--mm-primary']) assert.equal(set[name], 'var(--staar-fg)', name);
++  for (const name of ['--mm-on-primary', '--mm-input-bg']) assert.equal(set[name], 'var(--staar-bg)', name);
++  assert.match(bodyOf(shell, '.staar-shell .staar-floating-title'), /--mm-focus: var\(--staar-on-teal\)/, 'a ring on a filled title bar');
++});
++
++test('a choice picked with the graphing calculator open recolours its graph and does not make it again', () => {
++  const panel = read('components/assessment/GraphingCalculatorPanel.jsx');
++  const at = panel.indexOf("attributeFilter: ['data-staar-scheme']");
++  assert.ok(at > 0);
++  const effect = panel.slice(panel.lastIndexOf('useEffect(', at), at);
++  assert.match(effect, /setDark\(isDarkSurface\(/);
++  assert.doesNotMatch(effect, /setRetry|setGraphState/);
++  assert.match(read('components/calculator/graphing/graphingCalculator.css'), /body\.mm-staar-active \[data-graphing-calculator\] svg text \{ fill: var\(--mm-text\) !important; \}/);
++});

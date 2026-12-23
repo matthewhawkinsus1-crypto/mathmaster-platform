@@ -1,0 +1,255 @@
+diff --git a/docs/plans/switch-ledger/notes/staar-colour-choices-labels.md b/docs/plans/switch-ledger/notes/staar-colour-choices-labels.md
+new file mode 100644
+index 000000000..732d988aa
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/staar-colour-choices-labels.md
+@@ -0,0 +1,11 @@
++# The STAAR screen's colour choices reach its dialogs, menus and labels (lane: accessibility review, F22 and F27)
++
++One hunk in `src/components/staar/StaarShell.css`, box **a**: it changes how the screen looks in the nine colour choices, so it waits for the owner's yes. It goes on top of `staar-colour-choices.md` (F21).
++
++With "White on Black" or "White on Red" picked in the light theme, System Settings, the "not answered" warning and Help were white words on a white card (1:1); "Yellow on Blue" was yellow on white (1.07:1). A student could not read the way back to another choice. In the dark theme the six choices with dark text had the same fault the other way round (1.26:1 to 2:1). The question's buttons (Hint, Read aloud, Vocabulary) were the theme's dark blue: 1.28:1 on White on Red.
++
++What changes for a student: only on the STAAR screen, only with a colour choice picked. The dialogs, menus, Items strip, notices, question header, labels and result messages are drawn in the choice's two colours. The pale tints of messages go; their words and coloured edges stay. The top bar and toolbar, the Default choice, and every other screen are as before.
++
++Not changed: the graph's axes, line and points, which keep the test's own magenta and teal in every choice (finding F28).
++
++Tests: `tests/platform/staarColourChoiceLabels.test.mjs` (red without the change) and the hand-run `tests/browser/staarColourChoiceLabels.mjs` (1,674 words read in six places, nine choices and both themes: 68 places below 4.5:1 before, 0 after).
+diff --git a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
+index 17bc12340..27ca30aa5 100644
+--- a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
++++ b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"304ce30a2d1c08f9","at":"+85,10","box":"a","what":"The STAAR screen's colour choices reach the answer box (accessibility review, F21): its text, surface, placeholder, caret and marked tints take the choice's own two colours. Acts only on the STAAR screen with a colour choice picked. Visible to a student there, no switch; waits for the owner's yes; notes/staar-colour-choices.md"},
++{"key":"c078015141e1853c","at":"+107,43","box":"a","what":"The STAAR screen's colour choices reach its dialogs, menus, Items strip, notices, header, labels and messages (accessibility review, F22 and F27). Visible in a colour choice only; waits for the owner's yes; notes/staar-colour-choices-labels.md"},
+ {"key":"d28894e49b8bea3d","at":"+554","box":"d","what":"The STAAR screen's References window ends on screen in a window under 722px tall (accessibility review, F30); at 722px and up, and on the phone sheet, nothing changes; notes/staar-references-window.md"}
+ ]
+diff --git a/src/components/staar/StaarShell.css b/src/components/staar/StaarShell.css
+index 6e3dfaee3..64a4e6c32 100644
+--- a/src/components/staar/StaarShell.css
++++ b/src/components/staar/StaarShell.css
+@@ -104,6 +104,49 @@
+ .staar-shell[data-staar-scheme='whiteOnRed'] { --staar-bg: #8b0000; --staar-fg: #ffffff; --staar-teal: #ffd0d0; --staar-link: #ffe0e0; }
+ .staar-shell[data-staar-scheme='yellowOnBlue'] { --staar-bg: #000080; --staar-fg: #ffff00; --staar-teal: #ffff00; --staar-link: #ffff66; }
+ 
++/* A choice's two colours also reach what is drawn around the question: the
++   dialogs (System Settings itself, the "not answered" warning, Help, the
++   Notepad), the menus, the Items strip, the notices and the question's header.
++   Their surface was the theme's and their text the choice's: white on white.
++   The top bar and the toolbar keep the theme's colours, in both. */
++.staar-shell:not([data-staar-scheme='default']) :is(.staar-notices, .staar-items-strip, .staar-scroll, .staar-floating, .staar-modal, .staar-tools-menu, .staar-help-button) {
++  --staar-panel: var(--staar-bg);
++  --staar-muted: var(--staar-fg);
++  --staar-link: var(--staar-fg);
++  --staar-teal: var(--staar-fg);
++  --staar-on-teal: var(--staar-bg);
++}
++.staar-shell:not([data-staar-scheme='default']) :is(.staar-notices, .staar-items-strip) { background: var(--staar-bg); color: var(--staar-fg); }
++/* ...and the question's own labels, chips and result messages: their text is
++   the choice's, and a tinted surface under it (which would be pale under white
++   text, or dark under black) is the choice's background. The words and the
++   coloured edges still say right, wrong and warning. */
++.staar-shell:not([data-staar-scheme='default']) :is(.staar-scroll, .staar-floating) {
++  --mm-primary-text: var(--staar-fg);
++  --mm-primary-border: var(--staar-fg);
++  --mm-danger: var(--staar-fg);
++  --mm-error-text: var(--staar-fg);
++  --mm-success-text: var(--staar-fg);
++  --mm-warning-text: var(--staar-fg);
++  --mm-info-text: var(--staar-fg);
++  --mm-accent-text: var(--staar-fg);
++  --mm-mod-text: var(--staar-fg);
++  --mm-primary-soft: var(--staar-bg);
++  --mm-primary-subtle: var(--staar-bg);
++  --mm-error-bg: var(--staar-bg);
++  --mm-success-bg: var(--staar-bg);
++  --mm-warning-bg: var(--staar-bg);
++  --mm-warning-soft: var(--staar-bg);
++  --mm-warning-subtle: var(--staar-bg);
++  --mm-info-bg: var(--staar-bg);
++  --mm-accent-soft: var(--staar-bg);
++  --mm-accent-subtle: var(--staar-bg);
++  --mm-mod-bg: var(--staar-bg);
++  --mm-sticky-fade-strong: var(--staar-bg);
++  --mm-sticky-fade: var(--staar-bg);
++  --mm-sticky-fade-clear: transparent;
++}
++
+ body.mm-staar-active { overflow: hidden; }
+ /* A teacher's preview: the Teacher review panel (TeacherQuestionReviewPanel.jsx,
+    portalled at 15000) stays above the test screen, or the teacher could not
+diff --git a/tests/browser/staarColourChoiceLabels.mjs b/tests/browser/staarColourChoiceLabels.mjs
+new file mode 100644
+index 000000000..f74977ddc
+--- /dev/null
++++ b/tests/browser/staarColourChoiceLabels.mjs
+@@ -0,0 +1,109 @@
++/*
++ * THE STAAR SCREEN'S DIALOGS, MENUS AND LABELS IN EACH COLOUR CHOICE, AS DRAWN
++ * (accessibility review, F22 and F27; the token half is
++ * tests/platform/staarColourChoiceLabels.test.mjs).
++ *
++ *   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++ *   node tests/browser/staarColourChoiceLabels.mjs
++ *   (TEACHER_HARNESS_ORIGIN if not http://127.0.0.1:5188; PLAYWRIGHT_MODULE, CHROMIUM_PATH)
++ *
++ * In the light and the dark theme, in each of the nine choices picked in
++ * System Settings: every word of the question's page, System Settings, the
++ * "not answered" warning, Help, the question's menu and the Items strip is
++ * 4.5:1 or better against what it is drawn on. The answer box is the other
++ * driver's (staarColourChoiceAnswerBox.mjs); words of a control that is
++ * switched off are not judged. Hand-run, under a minute. Exit 1 on any miss.
++ */
++import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const AS = 'as=student&studentId=910004&questions=staar&server=1';
++const CHOICES = ['blackOnWhite', 'grayOnGreen', 'lightBlue', 'lightMagenta', 'lightYellow', 'redOnWhite', 'whiteOnBlack', 'whiteOnRed', 'yellowOnBlue'];
++const browser = await chromium.launch(process.env.PLAYWRIGHT_MODULE && !process.env.CHROMIUM_PATH ? {} : { executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' });
++const misses = [];
++let words = 0;
++
++/* eslint-disable no-undef */
++// Every visible word under `root` with its contrast. RUNS IN THE PAGE.
++const readWords = (root) => {
++  const parse = (value) => {
++    const srgb = /color\(srgb ([^)]+)\)/.exec(value);
++    const parts = (srgb ? srgb[1] : /\(([^)]+)\)/.exec(value)[1]).split(/[ ,/]+/).filter(Boolean).map(Number);
++    return [...parts.slice(0, 3).map((part) => (srgb ? part * 255 : part)), parts[3] ?? 1];
++  };
++  const over = (top, under) => [0, 1, 2].map((index) => top[index] * top[3] + under[index] * (1 - top[3]));
++  const luminance = (colour) => colour.map((part) => part / 255).map((part) => (part <= 0.03928 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4))
++    .reduce((sum, part, index) => sum + part * [0.2126, 0.7152, 0.0722][index], 0);
++  const surfaceOf = (element) => {
++    const layers = [];
++    for (let node = element; node; node = node.parentElement) {
++      const fill = parse(getComputedStyle(node).backgroundColor);
++      if (fill[3] > 0) layers.push(fill);
++      if (fill[3] === 1) break;
++    }
++    return layers.reverse().reduce((under, layer) => over(layer, under), [255, 255, 255]);
++  };
++  const found = [];
++  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
++  while (walker.nextNode()) {
++    const text = walker.currentNode.data.trim();
++    const element = walker.currentNode.parentElement;
++    if (!text || !element.checkVisibility() || element.closest(':disabled, [aria-hidden="true"], math-field, option')) continue;
++    if (element.getBoundingClientRect().width < 2) continue;
++    const surface = surfaceOf(element);
++    const [light, dark] = [luminance(over(parse(getComputedStyle(element).color), surface)), luminance(surface)].sort((a, b) => b - a);
++    found.push([text.slice(0, 40), Math.round(((light + 0.05) / (dark + 0.05)) * 100) / 100]);
++  }
++  return found;
++};
++/* eslint-enable no-undef */
++
++const run = async (theme) => {
++  const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 }, colorScheme: theme, reducedMotion: 'reduce' });
++  await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
++  const page = await context.newPage();
++  page.setDefaultTimeout(20_000);
++  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?${AS}&reset=1`, { timeout: 180_000 });
++  await page.locator('nav[aria-label="Student navigation"]').first().waitFor({ timeout: 60_000 });
++  await page.goto(`${ORIGIN}/assignments/a-today/practice/1?${AS}`, { timeout: 180_000 });
++  await page.locator('[data-staar-shell] .staar-question math-field').first().waitFor({ timeout: 60_000 });
++  await page.waitForTimeout(1000);
++  const judge = async (choice, what, selector) => {
++    await page.waitForTimeout(300);
++    const read = await page.locator(selector).first().evaluate(readWords);
++    if (!read.length) misses.push(`${theme}, ${choice}, ${what}: no words read`);
++    words += read.length;
++    const low = read.filter(([, ratio]) => ratio < 4.5).sort((a, b) => a[1] - b[1]);
++    if (low.length) misses.push(`${theme}, ${choice}, ${what}: ${low.length} of ${read.length} words, lowest "${low[0][0]}" ${low[0][1]}:1`);
++  };
++  const dialog = async (choice, what, open, close) => {
++    await page.locator(open).first().click();
++    await judge(choice, what, '.staar-modal');
++    if (close) await page.locator(close).first().click();
++    else await page.keyboard.press('Escape');
++    await page.locator('.staar-modal').waitFor({ state: 'detached' });
++  };
++  for (const choice of CHOICES) {
++    await page.locator('[data-staar-tool="settings"]').first().click();
++    await page.locator(`[data-staar-shell] input[value="${choice}"]`).check();
++    await judge(choice, 'System Settings', '.staar-modal');
++    await page.keyboard.press('Escape');
++    await judge(choice, 'the page', '[data-staar-shell]');
++    await dialog(choice, 'the warning', '[data-staar-tool="next"]', '[data-staar-warning="no"]');
++    await dialog(choice, 'Help', '.staar-help-button');
++    await page.locator('.staar-qmenu-button').click();
++    await judge(choice, 'the question menu', '.staar-qmenu-list');
++    await page.locator('.staar-qmenu-button').click();
++    await page.locator('.staar-items-button').click();
++    await judge(choice, 'the Items strip', '.staar-items-strip');
++    await page.locator('.staar-items-button').click();
++  }
++  await context.close();
++};
++
++await Promise.all(['light', 'dark'].map((theme) => run(theme).catch((error) => misses.push(`${theme}: could not run: ${String(error.message).split('\n')[0]}`))));
++await browser.close();
++misses.forEach((miss) => console.log(`FAIL ${miss}`));
++console.log(`${words} words read, ${misses.length} places below 4.5:1`);
++process.exit(misses.length || !words ? 1 : 0);
+diff --git a/tests/platform/staarColourChoiceLabels.test.mjs b/tests/platform/staarColourChoiceLabels.test.mjs
+new file mode 100644
+index 000000000..7cde1d8ea
+--- /dev/null
++++ b/tests/platform/staarColourChoiceLabels.test.mjs
+@@ -0,0 +1,53 @@
++/*
++ * THE STAAR SCREEN'S COLOUR CHOICES REACH ITS DIALOGS, MENUS AND LABELS
++ * (accessibility review, F22 and F27).
++ *
++ * With "White on Black" picked in the light theme, System Settings, the "not
++ * answered" warning and Help were white words on a white card (1:1), and the
++ * question's buttons (Hint, Read aloud) were the theme's dark blue on black.
++ *
++ * What this protects: where a surface or a text of the STAAR screen follows
++ * the choice, its partner follows it too. The drawn colours are read by
++ * tests/browser/staarColourChoiceLabels.mjs.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++const css = readFileSync(new URL('../../src/components/staar/StaarShell.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
++const CHOICE = ".staar-shell:not([data-staar-scheme='default']) ";
++// Every declaration that applies, in a colour choice, to an element of `className`.
++const declared = (className) => {
++  const found = {};
++  for (const [, selectors, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
++    const selector = selectors.trim();
++    if (!selector.startsWith(CHOICE)) continue;
++    if (!new RegExp(`\\.${className}(?![\\w-])`).test(selector)) continue;
++    for (const line of body.split(';')) {
++      const at = line.indexOf(':');
++      if (at > 0) found[line.slice(0, at).trim()] = line.slice(at + 1).trim();
++    }
++  }
++  return found;
++};
++
++test('the dialogs, menus, Items strip, notices and header draw on the choice\'s background, in its text colour', () => {
++  for (const part of ['staar-modal', 'staar-tools-menu', 'staar-items-strip', 'staar-notices', 'staar-scroll', 'staar-floating', 'staar-help-button']) {
++    const tokens = declared(part);
++    assert.equal(tokens['--staar-panel'], 'var(--staar-bg)', `${part}: its surface`);
++    for (const name of ['--staar-muted', '--staar-link', '--staar-teal']) assert.equal(tokens[name], 'var(--staar-fg)', `${part}: ${name}`);
++    assert.equal(tokens['--staar-on-teal'], 'var(--staar-bg)', `${part}: text on a filled button`);
++  }
++  for (const part of ['staar-notices', 'staar-items-strip']) assert.equal(declared(part).background, 'var(--staar-bg)', part);
++});
++
++test('each of the question\'s tinted surfaces and its text follow the choice together', () => {
++  const tokens = declared('staar-scroll');
++  for (const family of ['primary', 'error', 'success', 'warning', 'info', 'accent', 'mod']) {
++    assert.equal(tokens[`--mm-${family}-text`], 'var(--staar-fg)', `${family} text`);
++    const surfaces = Object.keys(tokens).filter((name) => new RegExp(`^--mm-${family}-(bg|soft|subtle)$`).test(name));
++    assert.ok(surfaces.length, `${family} has a surface`);
++    for (const name of surfaces) assert.equal(tokens[name], 'var(--staar-bg)', name);
++  }
++  assert.equal(tokens['--mm-danger'], 'var(--staar-fg)', 'the "Not quite" message');
++});
