@@ -101,6 +101,25 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-23 20:04 UTC, for the integrator: what else guards the question banks.** One choice box a student can be given was deleted from each bank file in turn (the whole question, where questions have one box). Then the 118 other platform tests that read a bank ran, with four release and seed checks. **Every deletion was caught by something else too.** With nothing deleted: 1,142 tests, 0 fail. Tree `fcc22b00db22`, main `716113f5d`.
+
+  | Bank | Other tests red | Release and seed checks red |
+  | --- | --- | --- |
+  | `algebra1_district_dol2` | 4 | none |
+  | `algebra2_honors_polynomials_radicals_test` | 2 | none |
+  | `act` | 13 | the test-prep release |
+  | `digitalSAT` | 11 | the test-prep release |
+  | `tsia2` | 12 | the test-prep release |
+  | `asvab` | 7 | none |
+  | `algebra1` | 5 | `release:path:verify`, the Algebra seeds |
+  | `algebra2` | 2 | `release:path:verify`, the Algebra seeds |
+  | `grade6` | 7 | `release:path:verify` |
+  | `grade7` | 7 | `release:path:verify` |
+  | `grade8` | 6 | `release:path:verify` |
+
+  - **The weakest is `algebra2`.** Its two tests, and both checks, only compare the bank with its copy, its source or its release. A box dropped from the source and built through would pass all four. There `choiceBoxKeysAreOptions.test.mjs` is the only one of these that counts. This is read from what went red, not tried.
+  - **One deletion for each bank,** so another box in the same bank may be guarded by fewer.
+
 - **2026-12-23 19:45 UTC: main moved to `5083a3cd6` (#901).** Every patch applies unchanged, none shares a file or a ledger record with it, ledger exit 0 on the whole stack. Trees in landing order: `9ee583a36f07`, `82808c1f63ff`, `442260fb9231`, `2c779cf38059`, `298ea215addc`, `e091976b98aa`, `79af66a0c1c3` and `07312deee5f1`, `8753c47f1111`.
   - **CI's 70 browser jobs had still not started, so all of them run once on this main,** tree `8753c47f1111`, with #901's new `colleagueClassJourneys.mjs` in the list.
   - **Emulator suites on main `716113f5d`, tree `43ad4e7bdd20`:** 21 done, 0 fail. The rest go on.
