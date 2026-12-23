@@ -40,6 +40,30 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-23 13:55 UTC: main moved a fifth time, to `0d0883f236ff` (#944); every held patch still applies
+
+49 files differ from `474dd9eef5ed`. One of them is also touched here: `tests/browser/teacherWorkflow/fakeFunctions.js`, the browser harness's stand-in, in the given-week patch. Main's change sits ten lines above ours; the patch file applies as it is, and the change it makes is the same.
+
+| patch | tree on `0d0883f236ff` |
+| --- | --- |
+| given week `05bde298…` | `1f795d3074d9f3a72744fc4f9ebd1f9a43a94e0e` |
+| teacher not greeted `127cb922…`, on top of it | `530981d5fee7f71b8fa26174c126a90f0fc17e23` |
+| planned is not the given week `4521595a…` | `0a6f656480c6d617553eb07084dbf0996fa472e3` |
+| settings stay with their class `55ed974b…` | `d9860d80053b26ee084726abb93a22c8b0ddd1b2` |
+| list patch `838bdd71…` | `fba43b0aa504492597f6746ad76fb9c41df498a8` |
+| Q253 `8d75f615…` | `216471f9af6a4e8714daab248f2ee1580e6159c1` |
+| all six joined, `npm run ledger:switches` against this main exit 0 | `821df75c68c1744810f590a4c87f3ed001500e15` |
+
+**The browser run on `c9734b4b6bbe` goes on.** 27 of 48 jobs finished at 13:53: 26 pass, 1 red. The red is `pass3-secure-screens`: `secureExamNavigation.mjs` exit 1, 562 passed and 2 failed, both `backtrackJourney`, both the `Browser.setWindowBounds` message of KNOWN-LOCAL-RESULTS.md, word for word.
+
+**What runs next, by itself, in this order:**
+
+1. that job on the same tree once more, plain and with the rig's `--still-window` (both will be reported);
+2. on the joined tree above: tests/tools, the 16 plain checks, build, budget, first-load comparison by content, build:firebase, lint, ledger, 107 platform test files, the rules suite and six emulator suites;
+3. on the joined tree above: the 16 browser jobs that open the shared stand-in, the student detail tabs, the secure exam navigation or the new student view.
+
+Nothing from this lane will be reported on `480698680928` or `474dd9eef5ed`.
+
 ## 2026-12-23 13:15 UTC: main moved a fourth time, to `474dd9eef5ed` (#942); every held patch applies unchanged
 
 32 files differ from `480698680928`. None is touched by these patches: not `src/App.jsx`, not `src/app/lazyScreens.js`, not `vite.config.js`.
