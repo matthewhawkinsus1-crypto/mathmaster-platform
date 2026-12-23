@@ -1,5 +1,7 @@
 # Gate Rider: twelve patches
 
+**HOLD: do not take `GATE-RIDER-9C-ROOM.patch` (`2bc0e322…`) or `GATE-RIDER-JOIN-RECORDS.patch` (`2df2c602…`).** Audit one found a fault in 9C, on phones with reduced motion. New cuts of both replace them here once tested.
+
 **Patch 6 must not go in without 9A.** Audit one took patch 6 on what this lane's test page showed; in the real app it was wrong in two cases. 9A corrects them. Audit one has withdrawn its TAKE of 6 on its own until 9A is in.
 
 **First load: the student Home has only 989 compressed bytes left on main before the first-load check fails, and Gate Rider with the switch on adds about 199 of them** (off, it adds none). The 989 is the lanes lead's figure, 23 December, before main `c9734b4b6`, whose student Home is about 6,100 bytes smaller by content. On that main the switch adds +11 to sign-in, +213 to the student's first load and +223 to the teacher's.

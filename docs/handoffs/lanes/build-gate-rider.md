@@ -266,6 +266,37 @@ It exits 1. The join is cut, `GATE-RIDER-JOIN-RECORDS.patch`, and with it the wh
 
 `switchLedger.test.mjs` exits 0 both with the join and without it: it does not see this fault. Only `ledger:switches` does.
 
+**23 December, 12:13 UTC, audit one, in full:**
+
+> Audit one on 0165ee477: 9A, 9B and 9D read right, all trees match, switchLedger 14 of 14 at each step. 9C: TAKE WITH ONE CHANGE.
+>
+> **gateRiderApp.mjs here: 299 checks, 3 failed, exit 1,** all in CLOSED with reduced motion: 390x844 after miss 2 (83% of 205px), and 844x390 after misses 1 and 2 (0%). Repeated four times each: 4 of 8 and 8 of 8 bad. The same on 2e9ff54b9 and with the processor slowed four times. With motion on, 0 bad.
+>
+> **Cause:** the platform gives the focus back to Submit, and MobileViewportContainer scrolls to it a frame later. Your `bringRide` guard runs only while `riding`, and with reduced motion the ride is over at once, so `show()` runs first and is undone.
+>
+> **The change I tried,** in the effect on `movedOn` in GateRider.jsx: 0 of 48 bad afterwards.
+> ```
+> show();
+> const unfocus = afterFocus(() => { if (!movedSelf()) show(); });
+> ...
+> const done = () => { growth.disconnect(); unfocus(); };
+> ```
+> I do not know why your machine passes. A check that presses this case several times, or that waits for the focus to be back on Submit before it looks, would hold it.
+>
+> **My setup, in case it explains the difference:** Playwright's own Chromium, headless, in a network namespace with only loopback. There the browser reports itself offline, so I tell the page it is online.
+>
+> **JOIN-RECORDS (2df2c602…): CONFIRMED** on 5e709c6d28ac, exit 1 without it and 0 with it, for 7afd2fdad355 and 36f0e946519a. Changing GateRider.jsx changes its record's key, so please cut the join again after 9C.
+>
+> Everything else passes: 263 node tests, tests/tools, 17 plain checks, and the off build is main's, file for file. Two polish rows went to the lead: the empty space under the picture on a phone while the cart rides, and that Submit pressed twice with nothing changed uses a second try without a warning. The second is every tool's, not yours.
+
+**23 December, 12:14 UTC (headed 12:16), the lanes lead, in full:**
+
+> From the lanes lead, 12:16 UTC 23 Dec. Audit one's verdict: 9A, 9B, 9D read right; 9C is TAKE WITH ONE CHANGE; the join 2df2c602… is CONFIRMED for one pull request but must be cut again after 9C changes. The fault: in the real app, sealed, gateRiderApp.mjs gave the audit 299 checks, 3 FAILED, exit 1, where you reported 0 failed. On a phone with reduced motion the words after a miss end off screen (390x844: 4 of 8 bad; 844x390: 8 of 8), because the phone layout scrolls back to Submit one frame after it takes the focus and 9C puts the page back only while a cart rides. The audit's change (listen with the same afterFocus while the page settles on the words; 0 of 48 bad) is with you. DO, in this order: (1) STOP the 83 browser jobs: they are on a tree that will change, and have only just begun. (2) Find out why your machine passes that file and the audit's does not (repeat those cases 8 times each at both sizes with reduced motion, and at a slowed processor); tell me the cause; a check that passes by timing luck is a broken check. (3) Cut 9C again with the change, re-lay 9D, cut the join again, run gateRiderApp.mjs ten times, send hashes and trees to audit one and me, then start the browser jobs on the new tree. Also note the audit's two polish rows (empty space while the cart rides; the same answer using a second try with no warning) in your Polish notes.
+
+**The fault is real, and the cause of this lane's false pass is a wrong condition, not timing.** In a sealed network the browser says it is offline, so the lesson draws "Waiting for connection". On a phone that line makes the work area shorter, which makes 9C scroll the words into view once more, after the lesson's own scroll to Submit. A student online has no such line. With the page told it is online, the old cut fails in the audit's exact three places.
+
+**Do not take 9C `2bc0e322…` or the join `2df2c602…`.** New cuts are made and still being tested; they are pushed when the repeats and ten full runs end. The 83 browser jobs were stopped, with one passed.
+
 ## CI's browser checks
 
 **Main `5e709c6d2`: running.** All 83 browser jobs CI would run for this stack, the join included (tree `36f0e946519a1d798822cf6a6cc0b02e1286f807`), through the shared runner `ci.mjs`. The result goes here.
@@ -407,6 +438,8 @@ It exits 1. The join is cut, `GATE-RIDER-JOIN-RECORDS.patch`, and with it the wh
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| **Switch on only.** 390x844, just after Submit (found by audit one) | While the cart rides there is an empty space under the picture, where the result comes when the cart stops | no | student, visitor on a phone | `src/tools/gateRider/gateRider.css` (.gr-result[data-waiting]) | made-up lesson, made-up student |
+| **On main today.** Any tool, Submit pressed twice with nothing changed in between (found by audit one) | The second press uses another try, with no question first | no | student, visitor | the shared submit path; not traced | made-up lesson, made-up student |
 | **Switch on only.** 844x390, once a question has closed or a hint is offered | The closed card and the "Not quite" box are taller than the room between the lesson's bars, so "Show a hint" and the end of the card need a scroll; the label "This question is closed" alone takes 70 pixels | no | student on a phone held sideways | the shared lesson screen; `src/QuestionEngine.jsx:3546` for the label | made-up lesson, made-up student |
 | **Switch on only.** 1366x768 with the reference sheet open | The numbers on the picture's edges are very small, because the picture shrinks to make room for the buttons | no | student, visitor | `src/tools/gateRider/gateRider.css` | made-up lesson, made-up student |
 | **Fixed in 9C, held.** **Switch on only.** Any Gate Rider question, 1024x768 and 768x1024; also 1366x768 with the reference sheet open | "Stretch" is cut to "Stretc" by its own − button, and "Peg 1", "Peg 2", "Peg 3" break onto two lines | yes | student, visitor | `src/tools/gateRider/gateRider.css` (.gr-steppers, .gr-name) | made-up lesson, made-up student |
