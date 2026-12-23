@@ -28,7 +28,7 @@ All three together: tree `8d1eb1a30224fb0d6e5d4e6bdf2eb88f6e892ccf`. **`main` ha
 | Build, and the first-load check | Exit 0 for each |
 | First load, by content, names held still | 0 bytes more for each: sign-in 135,291, student home 697,349, teacher home 807,594. No first-load file changed |
 | Full platform suite, all three together, alone, four shards | 22,137 run, 22,135 pass, **0 fail**, 2 skipped. Exit 0 for each shard (5,446; 5,578; 5,561; 5,552). The two skipped are in `retroactiveAccommodationEmulator.test.mjs`, which needs an emulator this run does not start |
-| On screen | Both opened in the made-up school (preview `adf44521d` with the two patches), at 1366 by 768, behind the block. Three lessons, of 13, 37 and 29 questions, listed and drawn. The Submit fix was not opened on screen; its test presses the bench's own answer handler |
+| On screen | Both opened in the made-up school (preview `adf44521d` with the two patches), at 1366 by 768, behind the block. Three lessons, of 13, 37 and 29 questions, listed and drawn. The Submit fix too, by typing and pressing Submit: 9 was kept as wrong, then 7 as right, and the skill read "100 from 1 item" ([picture](demo-evidence-screens/20-bench-submit-after.jpg)) |
 
 **Not checked:** a phone, dark theme, the new teacher view, and every kind of question on the bench.
 
@@ -75,6 +75,15 @@ The fifth, answers on the bench recorded as skipped, is now the patch `QUESTION-
 | Question 3, today | 4 | 75% | 75% | 0.75 |
 | Question 3, submitted work only | 3 | 100% | 100% | 1 |
 
+- **A real fault on `main`, for any teacher. It has nothing to do with the simulator.** Confirmed on the emulator with the real `ingestStudentSubmissions`: two made-up students, one step-by-step question worth A.5A. One submitted a right answer; the other had only begun:
+
+| The second student | The server stores | Item Analysis: responses, right in the end, average tries | Their Mastery matrix score |
+| --- | --- | --- | --- |
+| One right step in | attempted, 0 tries, credit 33 | 2, 50%, 0.5 | 33% |
+| Two right steps in | attempted, 0 tries, credit 67 | 2, 50%, 0.5 | 67% |
+| Submitted, right | correct, 1 try, credit 100 | 2, 100%, 1 | 100% |
+
+- **What a teacher sees:** TEKS & Mastery says a student who has made no mistake is at 33%, and Item Analysis says half the class missed the question. It corrects itself when the student submits. **If the student never does, it stays.**
 - **It feeds other numbers too: yes.** `collectStudentEvidence` (`:173`) lets the same work in, at its part credit. In the **Mastery matrix**, three students' A.5A scores read lower than their submitted work: 64.5, 64.5 and 76.8, where submitted work alone gives 100. One student's level also changes, from Meets to Insufficient, because one piece of evidence goes.
 - **The size of it in the preview school:** Algebra I Period 1, 3 of 12 students, each by 23 to 36 points, on A.5A and on the course estimate. Algebra II, the Lab class and Period 5: nobody. It appears wherever a student has begun a step-by-step question and not yet submitted, so it is largest while a class is at work and goes away as they submit.
 - **The exports** (TEKS CSV, Items and Full JSON) are built from the same figures. Read in the code; I did not compare the files.
@@ -82,7 +91,7 @@ The fifth, answers on the bench recorded as skipped, is now the patch `QUESTION-
 - **Proposed:** a response is work with at least one submitted try, in both places. **To settle first:** work marked for a student who never submitted, such as a teacher's own mark, may also have 0 tries and should probably still count. Not checked.
 - Held with the other `masteryEngine.js` work.
 
-**4. Weekly Path says "On Track" beside 0 sessions** (`src/platform/profile/studentLearningProfile.js:435`, `src/platform/path/weeklyPathGoal.js:468`)
+**4. A finished note, for whoever takes it. Weekly Path says "On Track" beside 0 sessions** (`src/platform/profile/studentLearningProfile.js:435`, `src/platform/path/weeklyPathGoal.js:468`)
 
 - **The case:** all 30 students, 0 of 4 sessions, 0%, "On Track".
 - **Why:** the profile is never told what was completed, so it always answers On Track. The only other word this column can show is "Needs Follow-Up", once the week is overdue.
@@ -97,7 +106,8 @@ The fifth, answers on the bench recorded as skipped, is now the patch `QUESTION-
 
 - **Where to change it:** `weeklyPathGoal.js:468`, not the profile. The profile's label is also read by the "needs attention" list (`needsAttention.js:240`), which would then start naming students.
 - **Who else is in these files:** `NOT-ENOUGH-WORK-YET-WORDS` (wording D, the teacher data lane) changes both, on other words. I looked at five lanes' pages, not at every open patch.
-- Waits for the owner's yes.
+- **Tests to write:** each row of the table above; a week with no goal keeps what it says today; the "needs attention" list is the same before and after.
+- **Not mine to cut:** the integrator's lanes have started on this. Whoever cuts it needs the owner's yes.
 
 ### For the coordinator reports lane, two lines for choice B
 
@@ -294,6 +304,7 @@ No test suite, lint, build of `main`, emulator or first-load measure: no product
 
 ## Verdicts and rulings received
 
+- **23 December 2026, 02:16 UTC, the lanes lead:** the three patches go to audit two. "On Track": not to be cut here; the note is offered on the lead's board. Open the Submit fix on screen. Say whether the miscounted tries is a fault on `main`.
 - **23 December 2026, 01:29 UTC, the lanes lead:** "YES, cut the Question bench Submit fix" as its own patch on the bench patch. The size of the miscounted tries goes on the page. Deliver when the suite and lint are in.
 - **23 December 2026, 01:14 UTC, the lanes lead:** the shared reader "is NOT to be changed"; the cure is choice B on the teachers' screens. The table of other readers is the deliverable for decision 69 (B).
 - **23 December 2026, 01:05 UTC, the lanes lead:** the rigor check: hold, write the claim. The Question bench and the Honors mix: "YES, cut one patch for" each, "waits for the owner's yes", neither may change how a class list is fetched or filtered. CCMR: hold, write the claim. The three seed additions are passed on; the Honors class is the owner's call.
