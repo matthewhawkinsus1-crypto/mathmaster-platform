@@ -43,7 +43,7 @@ const SCREENS = {
   tie: () => <div style={{ background: '#0a1034', padding: 16 }}><GrandPrixStyles /><StudentRoundResultsCard room={room({ status: 'running', roundState: 'closed' })} view={roundResultsView({ summary: summary(null), selfKey: `p${place - 1}` })} presentation={scorePresentation({})} guidance={{ headline: 'Round 1 results' }} /></div>,
   shares: () => { const entry = shares(); return <div style={{ padding: 24, maxWidth: 700 }}><h2>{entry.title}</h2><GradeSectionBreakdown sections={entry.sections} shares={entry.sectionShares} /></div>; },
   week: () => <StudentLearningProfileView studentName="Parker Adler" profile={{ baseline: { complete: true, events: 12, distinctSkills: 3, distinctSources: 2, requirement: { events: 12, distinctSkills: 3, distinctSources: 2 } } }} plan={{ sessions: [
-    session('current', 'Current learning', 'This supports what you are learning right now.', 'core_expectation_at_stable_band', 'A2.3B'),
+    session('currentLearning', 'Current learning', 'This supports what you are learning right now.', 'core_expectation_at_stable_band', 'A2.3B'),
     session('retention', 'Retention check', 'A quick check that this one has stuck.', 'retention_checks_what_was_held', 'A2.2A'),
     session('extension', 'Challenge', 'You have shown this, so here is a version that goes further.', 'extension_raises_demand_before_complexity', 'A2.4F')] }} />,
 };

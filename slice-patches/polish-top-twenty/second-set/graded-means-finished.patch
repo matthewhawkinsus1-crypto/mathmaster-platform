@@ -1,0 +1,90 @@
+From 15007436a243a5b7b6e5b4601809de9f4e7dd1b2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 02:04:21 +0000
+Subject: [PATCH] Work in progress is not called graded
+
+"2 graded" counted a lesson still in progress.
+From the coordinator's first hour, rank 17. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
+---
+ ...polish-top-twenty-graded-means-finished.md | 13 +++++++++++++
+ .../student/StudentGradeCenter.jsx.json       |  3 +++
+ src/components/student/StudentGradeCenter.jsx |  4 +++-
+ tests/platform/gradedMeansFinished.test.mjs   | 19 +++++++++++++++++++
+ 4 files changed, 38 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-graded-means-finished.md
+ create mode 100644 docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
+ create mode 100644 tests/platform/gradedMeansFinished.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-graded-means-finished.md b/docs/plans/switch-ledger/notes/polish-top-twenty-graded-means-finished.md
+new file mode 100644
+index 000000000..301458615
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/polish-top-twenty-graded-means-finished.md
+@@ -0,0 +1,13 @@
++# Work in progress is not called graded (lane: polish top twenty)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.** From the coordinator's first hour, rank 17.
++
++**Where:** A student's Grades.
++
++**What was wrong:** "2 graded" counted a lesson still in progress.
++
++| Today | Proposed |
++| --- | --- |
++| 2 graded | 1 graded, 1 in progress |
++
++**What does not change:** The percent: unfinished work still counts in it, which is the owner's rule to keep or change.
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
+new file mode 100644
+index 000000000..059a1ed48
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a71fdac2b3db78b4","at":"+135,3","box":"a","what":"NEEDS THE OWNER'S YES: Work in progress is not called graded (the coordinator's first hour, rank 17)"}
++]
+diff --git a/src/components/student/StudentGradeCenter.jsx b/src/components/student/StudentGradeCenter.jsx
+index 994c99256..121f97abd 100644
+--- a/src/components/student/StudentGradeCenter.jsx
++++ b/src/components/student/StudentGradeCenter.jsx
+@@ -132,7 +132,9 @@ function PeriodSummary({ courseLabel, periodLabel, summary, hidden, onToggleHidd
+           flexWrap: 'wrap', gap: 8, fontSize: 'calc(13 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text)',
+         }}
+       >
+-        <li style={{ ...chipStyle, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' }}>{summary.graded} graded</li>
++        <li style={{ ...chipStyle, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' }}>{summary.graded - (summary.inProgress?.length || 0)} graded</li>
++        {/* Work still open and unfinished counts in the number above at its score so far, and is not called graded. */}
++        {summary.inProgress?.length > 0 && <li data-in-progress-count={summary.inProgress.length} style={{ ...chipStyle, background: 'var(--mm-surface-control)', color: 'var(--mm-text)' }}>{summary.inProgress.length} in progress</li>}
+         {/* Red only when something IS missing: "0 missing" is good news and
+             reads as neutral (job H). When something is missing the chip is a
+             button that opens this period and moves to the first missing row
+diff --git a/tests/platform/gradedMeansFinished.test.mjs b/tests/platform/gradedMeansFinished.test.mjs
+new file mode 100644
+index 000000000..21d494398
+--- /dev/null
++++ b/tests/platform/gradedMeansFinished.test.mjs
+@@ -0,0 +1,19 @@
++// Grades does not call a lesson still in progress "graded" (coordinator's first hour, rank 17). The number itself is unchanged.
++import { readFileSync } from 'node:fs';
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++import { summarizeGradeEntries, GRADE_STATUS } from '../../src/platform/student/studentGradeCenterModel.js';
++
++const summary = region(executableSource(readFileSync(new URL('../../src/components/student/StudentGradeCenter.jsx', import.meta.url), 'utf8')), 'function PeriodSummary(', 'function GradeMath(', 'PeriodSummary');
++
++test('work in progress has a count of its own, taken out of "graded"', () => {
++  assert.match(summary, /\{summary\.graded - \(summary\.inProgress\?\.length \|\| 0\)\} graded</);
++  assert.match(summary, /\{summary\.inProgress\?\.length > 0 && <li[^]*?\{summary\.inProgress\.length\} in progress</);
++});
++
++test('the two counts are together what the number is made of, which stays as it was', () => {
++  const entry = (status, earnedWeight, possibleWeight) => ({ status, countsTowardPeriodGrade: true, weights: { earnedWeight, possibleWeight } });
++  const made = summarizeGradeEntries([entry(GRADE_STATUS.GRADED, 6, 6), entry(GRADE_STATUS.IN_PROGRESS, 2, 7)]);
++  assert.deepEqual([made.graded, made.inProgress.length, made.score], [2, 1, 62]);
++});
+-- 
+2.43.0
+

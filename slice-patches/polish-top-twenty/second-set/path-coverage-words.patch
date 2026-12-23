@@ -1,0 +1,263 @@
+From b8d07db00c7f48c26d782c8a606c20064ad8fa89 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 02:07:53 +0000
+Subject: [PATCH] What each kind of question offers, in an administrator's
+ words
+
+Tools stood under their code names, and the page read as a list of accessibility failures.
+From rows 152 and 160. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
+---
+ .../polish-top-twenty-path-coverage-words.md  | 23 +++++++++
+ .../teacher/PathCoverageAudit.jsx.json        | 15 ++++++
+ src/components/teacher/PathCoverageAudit.jsx  | 48 ++++++++++++-------
+ .../platform/pathCoveragePlainWords.test.mjs  | 41 ++++++++++++++++
+ .../pathReleaseV2AdminWiring.test.mjs         |  2 +-
+ .../teacherScreensAccessibility.test.mjs      |  2 +-
+ 6 files changed, 113 insertions(+), 18 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-path-coverage-words.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json
+ create mode 100644 tests/platform/pathCoveragePlainWords.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-path-coverage-words.md b/docs/plans/switch-ledger/notes/polish-top-twenty-path-coverage-words.md
+new file mode 100644
+index 000000000..6846ca08c
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/polish-top-twenty-path-coverage-words.md
+@@ -0,0 +1,23 @@
++# What each kind of question offers, in an administrator's words (lane: polish top twenty)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.** From rows 152 and 160.
++
++**Where:** Administration, Path content coverage.
++
++**What was wrong:** Tools stood under their code names, and the page read as a list of accessibility failures.
++
++| Today | Proposed |
++| --- | --- |
++| Accommodation delivery by tool | Supports each kind of question offers |
++| Issuable tools / Keyboard operable / Support gaps | Kinds of question / Work with a keyboard / Supports not available yet |
++| Interaction, Contrast / large text, Solution review | Kind of question, Contrast and large text, Worked solution |
++| Supported in the tool | Yes, in the question |
++| Supported around the tool | Yes, beside the question |
++| Not applicable | Not needed |
++| Needs work | Not available yet |
++| Unsafe here | Left out on purpose |
++| systemsWorkspace, relationMapping (code names) | Systems Workspace, Mapping Diagram |
++| Tool-generated / From authored content | Made for each answer / Written with the question |
++| Deprecated: one-shot course refresh | Older way: refresh one course at once |
++
++**What does not change:** The states, the counts and the red: every support a student would not get is still shown and still counted. Two existing tests found the table and a folded section by today's words; only those words changed in them.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json
+new file mode 100644
+index 000000000..863d34d31
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json
+@@ -0,0 +1,15 @@
++[
++{"key":"12d0e119620fa2ec","at":"+380","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
++{"key":"134e9da1977928bd","at":"+369","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
++{"key":"1d015b74067ec9d8","at":"+571","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
++{"key":"321246d832ea819c","at":"+412","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
++{"key":"4d1aafdeddccfd7e","at":"+397","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
++{"key":"5101d54aa0da7903","at":"+113,17","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
++{"key":"603627ed43470186","at":"+392","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
++{"key":"750deeac0aea6d6c","at":"+422","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
++{"key":"a97fb23ac86fbb59","at":"+377,2","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
++{"key":"b3c24357d8bc4d17","at":"+416","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
++{"key":"c8dd0ccc9f111ac6","at":"+432,2","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
++{"key":"e864d2eb1b3b3108","at":"+401","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
++{"key":"fe51895252b754e4","at":"+371,2","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"}
++]
+diff --git a/src/components/teacher/PathCoverageAudit.jsx b/src/components/teacher/PathCoverageAudit.jsx
+index f3b5cb048..30d55ee4a 100644
+--- a/src/components/teacher/PathCoverageAudit.jsx
++++ b/src/components/teacher/PathCoverageAudit.jsx
+@@ -110,6 +110,23 @@ const friendlyPathError = (caught, fallback) => {
+   }
+   return `${detail || fallback}${suffix}`;
+ };
++// The table's words for an administrator (toolSupportMatrix.js keeps the states and its own labels).
++const SUPPORT_WORDS = Object.freeze({
++  [COMPAT.TOOL]: 'Yes, in the question',
++  [COMPAT.ENGINE]: 'Yes, beside the question',
++  [COMPAT.NOT_APPLICABLE]: 'Not needed',
++  [COMPAT.NEEDS_WORK]: 'Not available yet',
++  [COMPAT.UNSAFE]: 'Left out on purpose',
++});
++// The interactive tools' names are the catalogue's (tools/toolCatalog.js), written out: importing it here added to
++// every first load's list of files. tests/platform/pathCoveragePlainWords.test.mjs holds them the same.
++const KINDS_OF_QUESTION = Object.freeze({
++  algebra: 'Equation answer', system: 'System of equations answer', multiAnswer: 'Several answer boxes',
++  stepAlgebra: 'Solving step by step on the balance', functionInvestigation: 'Function investigation, first version',
++  systemsWorkspace: 'Systems Workspace', dataModelingLab: 'Data Modeling Lab', regressionCalculator: 'Regression Calculator', graphing2: 'Graphing', relationMapping: 'Mapping Diagram', intervalNumberLine: 'Number Line and Intervals',
++});
++const questionKind = (toolId) => KINDS_OF_QUESTION[toolId] || toolId;
++
+ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS }) {
+   const [indexes, setIndexes] = useState({});
+   const [courseId, setCourseId] = useState(courseIds[0]);
+@@ -354,19 +371,18 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
+       </section>
+ 
+       <section style={card}>
+-        <h3 aria-level={2} style={{ margin: 0 }}>Accommodation delivery by tool</h3>
++        <h3 aria-level={2} style={{ margin: 0 }}>Supports each kind of question offers</h3>
+         <p style={{ margin: '6px 0 12px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55, maxWidth: 760 }}>
+-          Which authorized supports each Path interaction can actually deliver. This is worked out from the tool
+-          contracts and the solution-review builder, not from a per-tool setting — a support a tool cannot honour
+-          should be findable here, before a student meets the question.
++          What a student with each support gets on each kind of My Math Path question. Where it says “Not available
++          yet”, a student who should have that support would not get it from MathMaster on that question.
+         </p>
+ 
+         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
+           {[
+-            ['Issuable tools', supportMatrix.summary.tools, '#174ea6'],
+-            ['Keyboard operable', `${supportMatrix.summary.keyboardOperable} of ${supportMatrix.summary.tools}`,
++            ['Kinds of question', supportMatrix.summary.tools, '#174ea6'],
++            ['Work with a keyboard', `${supportMatrix.summary.keyboardOperable} of ${supportMatrix.summary.tools}`,
+               supportMatrix.blockers.length ? '#a50e0e' : '#137333'],
+-            ['Support gaps', supportMatrix.gaps.length, supportMatrix.gaps.length ? '#7a4f00' : '#137333'],
++            ['Supports not available yet', supportMatrix.gaps.length, supportMatrix.gaps.length ? '#7a4f00' : '#137333'],
+           ].map(([label, value, tone]) => (
+             <div key={label} style={{ flex: '1 1 150px', padding: '11px 13px', border: '1px solid var(--mm-border)', borderRadius: 9, background: 'var(--mm-surface)' }}>
+               <div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text-muted)', textTransform: 'uppercase' }}>{label}</div>
+@@ -378,16 +394,16 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
+         {supportMatrix.blockers.length > 0 && (
+           <p role="alert" style={{ margin: '0 0 12px', padding: '10px 12px', borderRadius: 8, background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
+             <strong>These interactions need a mouse.</strong>{' '}
+-            {supportMatrix.blockers.map((row) => row.toolId).join(', ')} — a student who cannot use a trackpad
++            {supportMatrix.blockers.map((row) => questionKind(row.toolId)).join(', ')} — a student who cannot use a trackpad
+             accurately cannot answer these questions at all.
+           </p>
+         )}
+ 
+-        <div role="region" aria-label="Accommodation delivery by tool" tabIndex={0} style={{ overflowX: 'auto' }}>
++        <div role="region" aria-label="Supports each kind of question offers" tabIndex={0} style={{ overflowX: 'auto' }}>
+           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(12 * var(--mm-px))', minWidth: 640 }}>
+             <thead>
+               <tr>
+-                {['Interaction', 'Keyboard', 'Read aloud', 'Contrast / large text', 'Calculator', 'Solution review'].map((heading) => (
++                {['Kind of question', 'Keyboard', 'Read aloud', 'Contrast and large text', 'Calculator', 'Worked solution'].map((heading) => (
+                   <th key={heading} style={{ textAlign: 'left', padding: '7px 8px', borderBottom: '2px solid var(--mm-border)', color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))', textTransform: 'uppercase' }}>{heading}</th>
+                 ))}
+               </tr>
+@@ -398,17 +414,17 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
+                   const tone = state === COMPAT.NEEDS_WORK ? '#a50e0e'
+                     : state === COMPAT.UNSAFE ? '#7a4f00'
+                       : state === COMPAT.NOT_APPLICABLE ? '#5f6368' : '#137333';
+-                  return <td style={{ padding: '7px 8px', borderBottom: '1px solid var(--mm-border-soft)', color: toneTextColor(tone), fontWeight: state === COMPAT.NEEDS_WORK ? 800 : 600 }}>{COMPAT_LABEL[state]}</td>;
++                  return <td style={{ padding: '7px 8px', borderBottom: '1px solid var(--mm-border-soft)', color: toneTextColor(tone), fontWeight: state === COMPAT.NEEDS_WORK ? 800 : 600 }}>{SUPPORT_WORDS[state] || COMPAT_LABEL[state]}</td>;
+                 };
+                 return (
+                   <tr key={row.toolId}>
+-                    <td style={{ padding: '7px 8px', borderBottom: '1px solid var(--mm-border-soft)', fontWeight: 800 }}>{row.toolId}</td>
++                    <td style={{ padding: '7px 8px', borderBottom: '1px solid var(--mm-border-soft)', fontWeight: 800 }}>{questionKind(row.toolId)}</td>
+                     {cell(row.keyboard)}
+                     {cell(row.supports[SUPPORT.TEXT_TO_SPEECH])}
+                     {cell(row.supports[SUPPORT.HIGH_CONTRAST])}
+                     {cell(row.supports[SUPPORT.CALCULATOR])}
+                     <td style={{ padding: '7px 8px', borderBottom: '1px solid var(--mm-border-soft)', color: row.hasSolutionReview ? 'var(--mm-success-text)' : 'var(--mm-warning-text)', fontWeight: 600 }}>
+-                      {row.hasSolutionReview ? 'Tool-generated' : 'From authored content'}
++                      {row.hasSolutionReview ? 'Made for each answer' : 'Written with the question'}
+                     </td>
+                   </tr>
+                 );
+@@ -418,8 +434,8 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
+         </div>
+ 
+         <p style={{ margin: '10px 0 0', fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.55 }}>
+-          <strong>Unsafe here</strong> is not a defect. A calculator on the balance workspace would perform the
+-          operation the question exists to assess — that is a construct decision, not a missing feature.
++          <strong>Left out on purpose</strong>: on that question a calculator would do the very step the student is
++          being asked to show.
+         </p>
+       </section>
+ 
+@@ -557,7 +573,7 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
+         </p>
+         <details style={{ marginBottom: 14 }}>
+           <summary style={{ cursor: 'pointer', fontWeight: 800, color: 'var(--mm-warning-text)' }}>
+-            Deprecated: one-shot course refresh
++            Older way: refresh one course at once
+           </summary>
+           <p style={{ margin: '8px 0 10px', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5, maxWidth: 760 }}>
+             <strong>Superseded by the certified course Path release above.</strong> This is the old one-shot refresh:
+diff --git a/tests/platform/pathCoveragePlainWords.test.mjs b/tests/platform/pathCoveragePlainWords.test.mjs
+new file mode 100644
+index 000000000..cbb1345c1
+--- /dev/null
++++ b/tests/platform/pathCoveragePlainWords.test.mjs
+@@ -0,0 +1,41 @@
++// An administrator reads what each kind of question offers a student with a support (polish walk rows 152 and 160).
++import test, { after } from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++
++let vite = null;
++after(async () => { await vite?.close(); });
++const load = async (path) => {
++  vite ||= await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  return vite.ssrLoadModule(path);
++};
++
++const draw = async () => {
++  const { default: Audit } = await load('/src/components/teacher/PathCoverageAudit.jsx');
++  const html = renderToStaticMarkup(React.createElement(Audit));
++  const start = html.indexOf('aria-label="Supports each kind of question offers"');
++  assert.ok(start > 0);
++  return html.slice(start, html.indexOf('</table>', start));
++};
++
++test('no kind of question is shown by its code name', async () => {
++  const { PATH_TOOL_IDS } = await load('/functions/shared/pathToolContracts.mjs');
++  const names = [...(await draw()).matchAll(/<tr><td[^>]*>([^<]+)</g)].map(([, name]) => name);
++  assert.equal(names.length, PATH_TOOL_IDS.length);
++  names.forEach((name) => assert.ok(!PATH_TOOL_IDS.includes(name), name));
++  const { TOOL_CATALOG } = await load('/src/tools/toolCatalog.js');
++  const named = PATH_TOOL_IDS.map((id) => TOOL_CATALOG[id]?.label).filter(Boolean);
++  named.forEach((label) => assert.ok(names.includes(label.replace(/&/g, '&amp;')), `${label}: the catalogue's own name`));
++});
++
++test('every support a student would not get is still said, and none is called done', async () => {
++  const { buildToolSupportMatrix, COMPAT } = await load('/src/platform/supports/toolSupportMatrix.js');
++  const { PATH_TOOL_IDS } = await load('/functions/shared/pathToolContracts.mjs');
++  const { SUPPORT } = await load('/functions/shared/supportEntitlements.mjs');
++  const rows = buildToolSupportMatrix(PATH_TOOL_IDS).rows;
++  const missing = rows.flatMap((row) => [row.keyboard, row.supports[SUPPORT.TEXT_TO_SPEECH], row.supports[SUPPORT.HIGH_CONTRAST], row.supports[SUPPORT.CALCULATOR]]).filter((state) => state === COMPAT.NEEDS_WORK).length;
++  assert.ok(missing > 0);
++  assert.equal((await draw()).split('Not available yet').length - 1, missing);
++});
+diff --git a/tests/platform/pathReleaseV2AdminWiring.test.mjs b/tests/platform/pathReleaseV2AdminWiring.test.mjs
+index 3522e1573..b5c377c9e 100644
+--- a/tests/platform/pathReleaseV2AdminWiring.test.mjs
++++ b/tests/platform/pathReleaseV2AdminWiring.test.mjs
+@@ -143,7 +143,7 @@ test('no question or answer content crosses the client boundary', () => {
+ });
+ 
+ test('the legacy one-shot course refresh is deprecated and no longer the normal route', () => {
+-  const deprecated = region(admin, 'Deprecated: one-shot course refresh', '</details>', 'deprecated course refresh');
++  const deprecated = region(admin, 'Older way: refresh one course at once', '</details>', 'deprecated course refresh');
+   assert.match(deprecated, /Superseded by the certified course Path release/);
+   assert.match(deprecated, /Refresh course Path bank/);
+   assert.match(deprecated, /cannot be resumed/);
+diff --git a/tests/platform/teacherScreensAccessibility.test.mjs b/tests/platform/teacherScreensAccessibility.test.mjs
+index cc6c8ebbc..455779c50 100644
+--- a/tests/platform/teacherScreensAccessibility.test.mjs
++++ b/tests/platform/teacherScreensAccessibility.test.mjs
+@@ -146,7 +146,7 @@ test('the district analytics table scrolls in a named, focusable region', async
+ 
+ const SCROLL_REGIONS = [
+   ['src/components/assessment/ProctorLiveMonitor.jsx', 'Live proctor monitor sessions', "marginTop: 18"],
+-  ['src/components/teacher/PathCoverageAudit.jsx', 'Accommodation delivery by tool', "overflowX: 'auto'"],
++  ['src/components/teacher/PathCoverageAudit.jsx', 'Supports each kind of question offers', "overflowX: 'auto'"],
+   ['src/TexasStandardsDashboard.jsx', 'Question item analysis', "overflowX: 'auto'"],
+   ['src/TexasStandardsDashboard.jsx', 'Prerequisite support levels', "overflowX: 'auto'"],
+   // Found when Accounts & sign-in had its audit log to show (fakeAdminScreens.js): on a phone the table overflows.
+-- 
+2.43.0
+

@@ -94,6 +94,51 @@ const CHECKS = {
     const reached = await page.locator('.mm-skip-link').evaluate((e) => { const b = e.getBoundingClientRect(); return b.left >= 0 && b.top >= 0; });
     return [beside && reached, `waits beside the page: ${beside}; in view when a keyboard reaches it: ${reached}`];
   },
+  17: async (page) => {
+    await app(page, '&as=student');
+    await page.getByRole('navigation').getByText('Grades', { exact: true }).first().click();
+    const chip = page.locator('li', { hasText: /^\d+ graded$/ }).first();
+    await chip.waitFor();
+    const said = await chip.innerText();
+    const progress = await page.locator('[data-in-progress-count]').allInnerTexts();
+    const number = await page.getByText(/^\d+%$/).first().innerText();
+    return [said === '2 graded' && progress[0] === '1 in progress' && number === '61%', `${said}; ${progress[0] || 'nothing about work in progress'}; the grade reads ${number}`];
+  },
+  143: async (page) => {
+    await app(page);
+    await menu(page, 'Demo Experience');
+    await page.getByText('Demo students').first().waitFor();
+    const words = (await page.locator('body').innerText()).match(/synthetic|production|JSON|Seeded|rigor contract|\b1 students\b/gi) || [];
+    return [!words.length, words.length ? `builders' words: ${words.join(', ')}` : 'plain words only'];
+  },
+  159: async (page) => {
+    await app(page, '&rootAdmin=1');
+    await page.getByRole('button', { name: 'Administration', exact: true }).first().click();
+    const make = page.getByText(/^(Create a class|Edit class)$/).first();
+    await make.waitFor();
+    const top = Math.round(await make.evaluate((e) => e.getBoundingClientRect().top + window.scrollY));
+    const repairs = [];
+    for (const words of ['Roster migration check', 'Evidence & mastery access', 'Student privacy on assignments', 'Crash reporting: Off']) repairs.push(Math.round(await page.getByText(words, { exact: true }).first().evaluate((e) => e.getBoundingClientRect().top + window.scrollY)));
+    return [top < 768 && repairs.every((at) => at > top), `"Create a class" is ${top}px down; the repairs are at ${repairs.join(', ')}`];
+  },
+  160: async (page) => {
+    await app(page, '&rootAdmin=1');
+    await page.getByRole('button', { name: 'Administration', exact: true }).first().click();
+    await page.getByRole('tab', { name: /coverage/i }).click();
+    const table = page.getByRole('region', { name: /Supports each kind of question offers|Accommodation delivery by tool/ });
+    await table.waitFor();
+    const names = await table.locator('tbody tr td:first-child').allInnerTexts();
+    const code = names.filter((name) => /^[a-z]+[A-Z0-9]|^[a-z]+$/.test(name));
+    const text = await table.innerText();
+    const gaps = (text.match(/Needs work|Not available yet/g) || []).length;
+    return [!code.length && !/Needs work|Unsafe/.test(text) && gaps > 0, `${code.length} code names of ${names.length}; ${gaps} missing supports still said`];
+  },
+  321: async (page) => {
+    await screen(page, 'week');
+    const text = await page.locator('body').innerText();
+    const wrong = text.slice(text.search(/this week/i)).match(/\byou\b|stable band|raises demand/gi) || [];
+    return [!wrong.length, wrong.length ? `on the teacher's panel: ${wrong.join(', ')}` : 'said to the teacher'];
+  },
   320: async (page) => {
     await app(page);
     await menu(page, 'Grades');
