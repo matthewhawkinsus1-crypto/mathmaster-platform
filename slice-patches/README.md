@@ -15,6 +15,7 @@ From `claude/lane-built-in-ai-design`, cut on `main` `d542afea7b2f`. All five al
 | ANSWER-CHECK-2 (slice A5, part 2) | ANSWER-CHECK | none: nothing loads it yet | No |
 | CARDS-PREDICT | CARDS-CORRECTIONS | the same as AUTHORING-CARDS | No |
 | ANSWER-CHECK-3 (slice A5, part 3) | ANSWER-CHECK-2 | none: nothing loads it yet | No |
+| ANSWER-CHECK-4 (slice A5, part 4) | all eleven others | none: nothing loads it yet | No |
 
 **Not about AI, given to this lane by the integrator:** [`test-warning-after-added-time/`](test-warning-after-added-time/README.md), one patch on `main` `5f52032a5c5c` for a fault students meet in a Test. [`secure-test-on-hold/`](secure-test-on-hold/README.md): a secure Test whose questions are published cannot be given until they have new numbers. [`test-server-marked-only/`](test-server-marked-only/README.md): Pre-Flight refuses a Test question MathMaster cannot mark.
 
@@ -153,6 +154,17 @@ Audit ten passed ANSWER-CHECK-2 and showed four ways to fool it. All four are cl
 
 **All eleven together** on `main` `3c11bfcef`: tree `50856a9704bd`. Full run 22,202 tests, 22,200 pass, 0 fail, 2 skipped (the Classroom emulator).
 
+## ANSWER-CHECK-4 (slice A5, part 4)
+
+What audit ten asked for before any screen may say "checked". On the same 1,826 questions nothing changes: **146 checked, 1,680 need a look, none refused.**
+
+1. **Guided steps are read like hints.** "So x = 5." on 2x + 3 = 7 now needs a look. A step called "Worked example" is left alone only if its first equation is a problem of its own.
+2. **A wrong answer is found in other words:** "The answer is 5.", "x is 5", "x equals 5", "x = 10/2 = 5", "x = 5 because", "X = 5", "There is no solution." A line that teaches the cases ("a false statement means no solution") is not an answer.
+3. **"No solution" in the question itself** is plain only in a sentence that says "decide", "tell" or "if no value".
+4. **A value called extraneous must not be a solution.** "x = 2 (x = 2 is extraneous)" is refused.
+
+**Gates.** After ANSWER-CHECK-3 (tree `50856a9704bd`): tree `82cd752b3bb7`. Ledger 0, lint 0, build 0; the check is in no page. 22 of 22 new planted faults fail a test. The 206 tests of the lesson and instruction files pass. Its full run comes after the secure Test patches' run.
+
 ## CARDS-PREDICT (after CARDS-CORRECTIONS)
 
 Audit ten found that the `predictFromModel` example passed only because its data is nearly straight. The example now uses audit ten's own scattered points, and the line's 22.3 is marked wrong on `main`. So the action joins `solveLiteral` and `analyzeData` on the list that must be empty before `AUTHORING_CARDS` goes on. The import fault behind it is the one the tool-sample lane is mending. With the switch off, nothing changes.
@@ -197,6 +209,7 @@ e8d9de5d46ad5fcadb71150142a883ce34a331a61369357c463dbb712ba27bb2  CARDS-CORRECTI
 9134298edc59916e28eeb143386eb6edaa015864d7e9228010732ed344f70d57  ANSWER-CHECK-2.patch
 70076406cdfa064df32768e19789d58322b91b529e4aeec2ba185c69f3db37eb  CARDS-PREDICT.patch
 f255823de046f07acd03f92394775b9c09f37c5dba7215e2571c8c1609cfc2c6  ANSWER-CHECK-3.patch
+389911bbe1949d33523ebd2b2cf37874a457b7d19abaf5c4fc7bdbb0e6fc911c  ANSWER-CHECK-4.patch
 ```
 
 **The build, compared by file size (783 files).**

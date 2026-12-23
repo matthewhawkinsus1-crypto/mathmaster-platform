@@ -1,3 +1,27 @@
+diff --git a/docs/plans/switch-ledger/functions/authoringFunctions.js.json b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+index 1b04abe740700aff21327d8040f8fcb0d5ed2c3b..611ab99fca22f246462ef4505d1eefd8965f8578 100644
+--- a/docs/plans/switch-ledger/functions/authoringFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+@@ -1,11 +1,19 @@
+ [
++{"key":"07a4bbf6fb70598c","at":"+1988,3","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
++{"key":"1b5236c929a183f7","at":"+2028,12","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
+ {"key":"2ac151c56e6604d1","at":"+428","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"2ac151c56e6604d1#2","at":"+1645","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
++{"key":"2df37f74bae899b4","at":"+2008,0","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
++{"key":"4a5ffb59afdc3b95","at":"+86","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
+ {"key":"5c5e06de3af3e3e4","at":"+1391","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"5e4e4cd0fafb08c4","at":"+439,4","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"7bd21c13c366c2f8","at":"+1463,11","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
++{"key":"8b052b64e5e94abf","at":"+92","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
+ {"key":"8d0fef12dac029b8","at":"+264,0","box":"c","what":"three metering helpers moved word for word to lib/assignmentAiMeter.js (assignmentAiMetering.test.mjs unchanged): -let aiPolicyModule = null;"},
+ {"key":"a78237b745d05a80","at":"+10,2","box":"c","what":"three metering helpers moved word for word to lib/assignmentAiMeter.js (assignmentAiMetering.test.mjs unchanged): -const { assertAiAllowed, reserveAiSpend, settleAiSpend } = require(\"./lib/aiSpend\");"},
++{"key":"b07e7cc5ed257ab8","at":"+2010","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
++{"key":"b1e029dd1136bf42","at":"+2054","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
+ {"key":"b973141c947c8f16","at":"+1670,4","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
++{"key":"d5d8e7b8e9c589da","at":"+2014","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
+ {"key":"ed7cd48517eb8867","at":"+24,17","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."}
+ ]
 diff --git a/docs/plans/switch-ledger/functions/functionsCommon.js.json b/docs/plans/switch-ledger/functions/functionsCommon.js.json
 index c515bae2a6c2dcaa31b526e63b7093ab9b7fbbf8..06563de9277562dccdf35e10c428c7b0eaaf335b 100644
 --- a/docs/plans/switch-ledger/functions/functionsCommon.js.json
@@ -25,7 +49,7 @@ index 0000000000000000000000000000000000000000..0e243312872c2ea9298e4db66bc7e891
 +{"key":"0716d3946904d75c","at":"+1,48 (added)","box":"a","what":"The owner's hold of 23 December 2026: which questions count as the published ones, and the one sentence"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
-index d42556b45cf1b7380d69cf79b2c79332decd859e..ee9b73546ebb41adac0c65db177ac450dffdae73 100644
+index d42556b45cf1b7380d69cf79b2c79332decd859e..65a62e52e33e44509d19d2cdb3af3fb25774b41c 100644
 --- a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
 @@ -1,5 +1,14 @@
@@ -40,16 +64,16 @@ index d42556b45cf1b7380d69cf79b2c79332decd859e..ee9b73546ebb41adac0c65db177ac450
 +{"key":"cd503f10c67c96a4","at":"+5119","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
 +{"key":"d0336a706fef6106","at":"+1706","box":"d","what":"A Test's records say whose it is; the class a student was in is named once, as the record is made"},
 +{"key":"d172f873b3a2850b","at":"+3279,2","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
++{"key":"d66fbda316ccd6ad","at":"+5338,5","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
 +{"key":"ed3b5b73146b7ea4","at":"+4940","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
-+{"key":"fa7ab0f8f338787d","at":"+5336,4","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
 +{"key":"fcd6407caeaf9c50","at":"+5112,2","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"}
  ]
 diff --git a/docs/plans/switch-ledger/notes/test-on-hold.md b/docs/plans/switch-ledger/notes/test-on-hold.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..3fa118a641f697b122561a13b02769203d23e165
+index 0000000000000000000000000000000000000000..95fa4d193fcd7fca825ef4f66d3e21bec3f12544
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/test-on-hold.md
-@@ -0,0 +1,12 @@
+@@ -0,0 +1,13 @@
 +# A secure Test on hold
 +
 +The owner's decision of 23 December 2026: a secure Test whose questions are published in this repository is not given again until it
@@ -58,10 +82,83 @@ index 0000000000000000000000000000000000000000..3fa118a641f697b122561a13b0276920
 +- **What is held.** Any Test that would draw a question whose version is still one stored in `functions/seeds/secureAssessments`:
 +  the same numbers under the same id, or the same text under another id. No list of Tests is written down.
 +- **What is refused.** Saving or publishing it, putting it on an assignment, opening it for a class, a student or everyone, a new
-+  Test for one student, and every change that opens its time: a Test day, a new time, no class time, open at any time.
-+- **What goes on.** A Test already given: starting it in the time already set, finishing it, more time while it is open, closing it, results, Corrections and the
++  Test for one student, adding a class or a student, bringing it back once archived or unpublished, and every change that opens its time: a Test day, a new time, no class time, open at any time.
++- **What goes on.** A Test already given: starting it in the time already set, finishing it, more time while it is open (up to a day from its opening), closing it, a pause
++  while a student is part way through, results, Corrections and the
 +  Retest that follows.
 +- **When it ends.** By itself, when every version of every question it draws has new numbers in the question bank.
+diff --git a/functions/authoringFunctions.js b/functions/authoringFunctions.js
+index d0044ea9d65a78a1e765427437b4e19025db24d7..54f3981b1d62be0ad442672402ffe7c1472bed3e 100644
+--- a/functions/authoringFunctions.js
++++ b/functions/authoringFunctions.js
+@@ -84,11 +84,13 @@ const {
+   TEST_CYCLE_PANEL_OPTIONS,
+   TEST_CYCLE_RECORDS,
+   TEST_CYCLE_RETEST_PLANS,
++  assertTestIsNotOnHold,
+   assertTeacherMayManageAssignmentLifecycle,
+   assignmentAudience,
+   assignmentForTeacherCall,
+   callerEmail,
+   loadClasses,
++  loadTestCycleAssignment,
+   requireDistrictFeature,
+   requireRootAdmin,
+   requireTeacher,
+@@ -1993,6 +1995,9 @@ exports.getAssignmentEvidenceSummary = onCall(TEST_CYCLE_PANEL_OPTIONS, withCall
+   return { success: true, assignmentId: snapshot.id, ...publicSummary };
+ }));
+ 
++/** Has the student started this session, and not finished it? */
++const isUnderWay = (session) => session.status === "in_progress" || secureExam.LOCKED_STATES.has(session.status);
++
+ /*
+  * A PAUSED OR ARCHIVED TEST CYCLE STOPS THE CLOCK OF EVERY TEST UNDER WAY.
+  *
+@@ -2011,14 +2016,13 @@ exports.getAssignmentEvidenceSummary = onCall(TEST_CYCLE_PANEL_OPTIONS, withCall
+ async function holdCourseTestClocks(db, assignmentId) {
+   const assignmentRef = db.collection("assignments").doc(String(assignmentId));
+   const snapshot = await db.collection("examSessions").where("courseTest.assignmentId", "==", String(assignmentId)).get();
+-  const live = (session) => session.status === "in_progress" || secureExam.LOCKED_STATES.has(session.status);
+   const districtStamp = await districtStampFor();
+   await Promise.all(snapshot.docs
+-    .filter((doc) => live(doc.data() || {}))
++    .filter((doc) => isUnderWay(doc.data() || {}))
+     .map((doc) => db.runTransaction(async (transaction) => {
+       const [sessionSnapshot, assignmentSnapshot] = await Promise.all([transaction.get(doc.ref), transaction.get(assignmentRef)]);
+       const session = sessionSnapshot.data() || {};
+-      if (!live(session)) return;
++      if (!isUnderWay(session)) return;
+       const assignment = assignmentSnapshot.data() || {};
+       const closed = assignment.archived === true || assignment.unpublished === true;
+       const now = Date.now();
+@@ -2032,6 +2036,18 @@ async function holdCourseTestClocks(db, assignmentId) {
+     })));
+ }
+ 
++/**
++ * Bringing back an archived or unpublished Test gives it again, so a Test on hold stays away (shared/heldSecureQuestions.mjs).
++ * Unpublishing is also how a teacher pauses a Test: with a student part way through one, it may go on.
++ */
++async function assertMayBringBack(db, assignmentId, assignment) {
++  const shared = await testCycleLib.shared();
++  if (!shared.policy.declaresTestCycle(assignment)) return;
++  const sessions = await db.collection("examSessions").where("courseTest.assignmentId", "==", String(assignmentId)).get();
++  if (sessions.docs.some((doc) => isUnderWay(doc.data() || {}))) return;
++  await assertTestIsNotOnHold(db, (await loadTestCycleAssignment(db, assignmentId, { allowInvalid: true })).blueprint);
++}
++
+ exports.manageAssignmentLifecycle = onCall(TEST_CYCLE_PANEL_OPTIONS, withCallerDistrict("manageAssignmentLifecycle", async (request) => {
+   const db = getFirestore();
+   const snapshot = await assignmentForTeacherCall(request, db);
+@@ -2046,6 +2062,7 @@ exports.manageAssignmentLifecycle = onCall(TEST_CYCLE_PANEL_OPTIONS, withCallerD
+   const stamp = new Date(now).toISOString();
+   const audit = (event) => FieldValue.arrayUnion({ at: now, by: actor, event });
+ 
++  if (action === "unarchive" || action === "publish") await assertMayBringBack(db, ref.id, assignment);
+   if (action === "archive" || action === "unarchive") {
+     const archived = action === "archive";
+     await ref.update({
 diff --git a/functions/functionsCommon.js b/functions/functionsCommon.js
 index 226de0616dd6d96d2518b1fef4f63548a063c99f..eddae87f149c5013fcecbb463abc885652109701 100644
 --- a/functions/functionsCommon.js
@@ -187,7 +284,7 @@ index 0000000000000000000000000000000000000000..fa5c433a44412d8df72cd311ea7881a7
 +/** The sentence for a Test that would draw any held question; null for every other Test. */
 +export const testHoldMessage = (families, index) => (list(families).some((family) => isPublishedQuestion(family, index)) ? TEST_ON_HOLD : null);
 diff --git a/functions/testCycleFunctions.js b/functions/testCycleFunctions.js
-index 24ff1802c713dc8bbc588d42cad42175a81fabc6..d1f844eca4b24fa719d6e007b3d4a20ac2ec953d 100644
+index 24ff1802c713dc8bbc588d42cad42175a81fabc6..732963b2aae15e5531df125519b7bec583c73a4d 100644
 --- a/functions/testCycleFunctions.js
 +++ b/functions/testCycleFunctions.js
 @@ -45,6 +45,7 @@ const {
@@ -260,14 +357,15 @@ index 24ff1802c713dc8bbc588d42cad42175a81fabc6..d1f844eca4b24fa719d6e007b3d4a20a
    const todayKey = schoolTodayKey(shared, now);
    const classPeriodOf = async (classId) => {
      const classSnapshot = await db.collection(CLASS_COLLECTION).doc(classId).get();
-@@ -5352,6 +5362,10 @@ exports.updateTestCycleAvailability = onCall(TEST_CYCLE_ACTION_OPTIONS, withCall
+@@ -5352,6 +5362,11 @@ exports.updateTestCycleAvailability = onCall(TEST_CYCLE_ACTION_OPTIONS, withCall
      const windowId = String(request.data?.windowId || "").trim();
      const closesAt = instantOf(request.data?.closesAt, "A new closing time");
      if (closesAt <= now) throw new HttpsError("invalid-argument", "The new closing time has already passed.");
-+    // More time while the Test is open is for students taking it. On a window that is not open, it gives the Test again.
-+    const openNow = sched.resolveClassWindows({ availability: assignment?.testAvailability, classId, classPeriod: await classPeriodOf(classId), schedule: bell, timeZone })
-+      .some((entry) => entry.id === windowId && entry.opensAt <= now && now < entry.closesAt);
-+    if (!openNow) await assertTestIsNotOnHold(db, blueprint);
++    // More time while the Test is open is for students taking it, up to a day from its opening. More than that, or on a window that
++    // is not open, gives the Test again.
++    const moreTimeOnly = sched.resolveClassWindows({ availability: assignment?.testAvailability, classId, classPeriod: await classPeriodOf(classId), schedule: bell, timeZone })
++      .some((entry) => entry.id === windowId && entry.opensAt <= now && now < entry.closesAt && closesAt <= entry.opensAt + 24 * 60 * 60 * 1000);
++    if (!moreTimeOnly) await assertTestIsNotOnHold(db, blueprint);
      notes.push(`Window open until ${sched.formatSchoolDateTime(closesAt, timeZone)}.`);
      audit = { action, classId, windowId, closesAt };
      edit = (current) => sched.withClassWindowExtended(current, { classId, windowId, closesAt, by: actor, at: now });
@@ -319,10 +417,10 @@ index dc889ec8cc48600112495140e3e99a1f5e1615b7..4ea721e34a34c928b30065cf16a717b8
      gradesByAssignment: { [ASSIGNMENT_ID]: { 0: { status: 'correct' }, 1: { status: 'correct' } } },
 diff --git a/tests/integration/secureTestOnHold.test.mjs b/tests/integration/secureTestOnHold.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..a6c307f77e86a648d3f036489575a4f3be0d3e8e
+index 0000000000000000000000000000000000000000..64304ab71e61d00c1c87a30ec158da8119268a04
 --- /dev/null
 +++ b/tests/integration/secureTestOnHold.test.mjs
-@@ -0,0 +1,165 @@
+@@ -0,0 +1,188 @@
 +/*
 + * A SECURE TEST ON HOLD CANNOT BE GIVEN (the owner, 23 December 2026; functions/shared/heldSecureQuestions.mjs).
 + *
@@ -450,6 +548,14 @@ index 0000000000000000000000000000000000000000..a6c307f77e86a648d3f036489575a4f3
 +    await fns.startSecureExamSession.run(studentRequest(STUDENT, { examSessionId }));
 +    assert.ok((await fns.issueSecureExamQuestion.run(studentRequest(STUDENT, { examSessionId, position: 0 }))).questionInstance);
 +
++    // A teacher pauses it with a student part way through, and it goes on.
++    const lifecycle = (action) => fns.manageAssignmentLifecycle.run(teacherRequest({ assignmentId, action }));
++    for (const [away, back] of [['unpublish', 'publish'], ['archive', 'unarchive']]) {
++      // eslint-disable-next-line no-await-in-loop
++      await lifecycle(away);
++      // eslint-disable-next-line no-await-in-loop
++      assert.equal((await lifecycle(back)).success, true, back);
++    }
 +    // What does not open it again still works.
 +    await availability(assignmentId, { action: 'setTestPolicy', policy: TEST_AVAILABILITY_POLICY.CLASS_TIME });
 +    // More time while it is open; not on a window that has closed, or has yet to open.
@@ -457,9 +563,11 @@ index 0000000000000000000000000000000000000000..a6c307f77e86a648d3f036489575a4f3
 +      const { testAvailability } = await readAssignment(assignmentId);
 +      await db.collection('assignments').doc(assignmentId).update({ testAvailability: { ...testAvailability, classWindows: { [CLASS_ID]: [{ id: 'w1', mode: 'custom', opensAt, closesAt }] } } });
 +    };
-+    const more = () => availability(assignmentId, { action: 'extendClassWindow', windowId: 'w1', closesAt: Date.now() + 3 * HOUR });
++    const more = (hours = 3) => availability(assignmentId, { action: 'extendClassWindow', windowId: 'w1', closesAt: Date.now() + hours * HOUR });
 +    await setWindow(Date.now() - HOUR, Date.now() + HOUR);
 +    await more();
++    await more(22);
++    await onHold(more(24), 'open for more than a day');
 +    await setWindow(Date.now() - 2 * HOUR, Date.now() - HOUR);
 +    await onHold(more(), 'more time after it closed');
 +    await setWindow(Date.now() + HOUR, Date.now() + 2 * HOUR);
@@ -469,6 +577,18 @@ index 0000000000000000000000000000000000000000..a6c307f77e86a648d3f036489575a4f3
 +    await onHold(fns.teacherTestCycleAction.run(teacherRequest({ assignmentId, studentId: STUDENT, action: 'resetSecureSession', stage: 'test' })), 'a new Test for the student');
 +    assert.equal((await readRecord(assignmentId, STUDENT)).test.examSessionId, examSessionId);
 +    await fns.finalizeSecureExam.run(studentRequest(STUDENT, { examSessionId }));
++
++    // Nobody is part way through now: once put away, it does not come back.
++    for (const [away, back, field] of [['unpublish', 'publish', 'unpublished'], ['archive', 'unarchive', 'archived']]) {
++      // eslint-disable-next-line no-await-in-loop
++      await lifecycle(away);
++      // eslint-disable-next-line no-await-in-loop
++      await onHold(lifecycle(back), back);
++      // eslint-disable-next-line no-await-in-loop
++      assert.equal((await readAssignment(assignmentId))[field], true);
++      // eslint-disable-next-line no-await-in-loop
++      await db.collection('assignments').doc(assignmentId).update({ [field]: false });
++    }
 +  });
 +
 +  test(`${name}: one version with its old numbers holds the Test; new numbers in all of them free it`, async () => {
@@ -481,6 +601,7 @@ index 0000000000000000000000000000000000000000..a6c307f77e86a648d3f036489575a4f3
 +    try {
 +      assert.deepEqual(await errors(), []);
 +      await availability(assignmentId, openings()[2]);
++      assert.equal((await fns.manageAssignmentLifecycle.run(teacherRequest({ assignmentId, action: 'unarchive' }))).success, true);
 +      await fns.teacherTestCycleAction.run(teacherRequest({ assignmentId, studentId: STUDENT, action: 'resetSecureSession', stage: 'test' }));
 +      assert.equal((await readRecord(assignmentId, STUDENT)).test.attempt, 2);
 +      const { students } = await audience(assignmentId, { addStudentIds: [OTHER_STUDENT], sitsWithClassId: CLASS_ID });
