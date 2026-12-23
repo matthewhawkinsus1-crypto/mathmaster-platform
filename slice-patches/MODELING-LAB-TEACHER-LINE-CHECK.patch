@@ -1,0 +1,47 @@
+From 77467ede153aab37ca9143306a15a898381a6bf8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 00:28:38 +0000
+Subject: [PATCH] Modeling Lab: a check that a teacher's preview still shows
+ the TEKS line
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../assignmentChromeJourneys.mjs              | 22 +++++++++++++++++++
+ 1 file changed, 22 insertions(+)
+
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index da3f20c24..7f569a4f0 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -621,6 +621,28 @@ if (wanted('labTeksLine')) {
+     }
+     await context.close();
+   }
++  // A teacher's preview (executionScope teacherPreview, as LessonPreflightModal mounts it) still says it, on the screen:
++  // the same component, drawn in the harness page for a teacher and for a student.
++  const { context, page } = await openLesson(CHROMEBOOK);
++  const seen = await page.evaluate(async (labDefinition) => {
++    const [{ default: React }, client, { default: Player }] = await Promise.all([import('/@id/react'), import('/@id/react-dom/client'), import('/src/components/labs/InteractiveModelingLabPlayer.jsx')]);
++    const createRoot = client.createRoot || client.default.createRoot;
++    const read = async (executionScope) => {
++      const host = document.body.appendChild(document.createElement('div'));
++      const root = createRoot(host);
++      root.render(React.createElement(Player, { rawLabSpec: labDefinition, executionScope }));
++      await new Promise((resolve) => { setTimeout(resolve, 400); });
++      const row = host.querySelector('.mathmaster-interactive-lab-heading');
++      const words = row && row.getBoundingClientRect().height > 0 ? row.innerText.replace(/\s+/g, ' ').trim() : 'nothing drawn';
++      root.unmount();
++      host.remove();
++      return words;
++    };
++    return { teacher: await read('teacherPreview'), student: await read('student') };
++  }, { ...example.labDefinition, teksAlignments: [] });
++  check(/No TEKS alignment/.test(seen.teacher), "a teacher's preview says the lab has no TEKS alignment", seen.teacher);
++  check(/MODELING LAB/.test(seen.student) && !/TEKS/.test(seen.student), 'the same lab, for a student, does not', seen.student);
++  await context.close();
+ }
+ 
+ /* ------------------------------------------------------------ sections */
+-- 
+2.43.0
+

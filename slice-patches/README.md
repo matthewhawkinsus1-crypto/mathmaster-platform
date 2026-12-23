@@ -57,6 +57,36 @@ Each browser check is a case in `tests/browser/teacherWorkflow/assignmentChromeJ
 | `MODELING-LAB-SUBMIT-IN-WORK-VIEW` | `labSubmitRail` | 5 of 5 fail | 5 pass |
 | `MODELING-LAB-NO-TEKS-LINE` | `labTeksLine` | 2 of 4 fail | 4 pass |
 
+## Two more, ready for audit
+
+| Patch | Base | sha256 | Tree it gives |
+| --- | --- | --- | --- |
+| `ANSWER-BOX-EMPTY-UNDER-EXAMPLE` | main `870b3d781` | `64127eca939571712d1cb2e11b4342b97ea01245cc0df538b70fe4bb393af0c0` | `e31f6202ad16c6ebf68ae310bb437d0924832034` |
+| `MODELING-LAB-TEACHER-LINE-CHECK` (a test only) | `COMBINED-SEVEN`'s tree, `414a60f53a6c` | `c1906d45a819c504185a068a03794bd67a1ce31f0b818ac145cc5dbac0de1b5b` | `b5bb5ed5949062280f975fde56e84d056c34092f` |
+
+### `ANSWER-BOX-EMPTY-UNDER-EXAMPLE` (polish walk row 13)
+
+**Waits for the owner's yes: it reverses an earlier choice.** Where the line above an answer box says "For example -7", the box is empty. Before, it held -7 as well, in the size of an answer. An author's own words in a box stay, and a box with no example above it still says "Type your answer".
+
+It is not part of `COMBINED-SEVEN`; it applies on top of it with `git am -3`.
+
+| Check, on its own tree | Result |
+| --- | --- |
+| Full platform suite | 22,109 run: 22,107 pass, 0 fail, 2 skipped, exit 0 |
+| Browser case `emptyAnswerBox`, at 768 and 633 | 4 pass; on main the two that hold the box empty fail |
+| First load, by content | 0 bytes; no file's content changed |
+| Switch ledger; lint; first-load budget | Exit 0; clean; within the baseline |
+
+**The 8 expectations that moved,** each with its reason beside it in the test and in the ledger note `empty-answer-box.md`: three in `answerPlaceholderFits.test.mjs`, one in `inequalityExample.test.mjs`, and one in `algebra1Module3InequalityLessons.test.mjs` that runs on four lessons. All eight held the example inside the box.
+
+Not covered: the graph questions' own boxes, and "(x, y)" in Ordered Pair and Systems, which are other files.
+
+![Before, -7 sits in the box; after, the box is empty](pictures/answer-box-empty-under-example.jpg)
+
+### `MODELING-LAB-TEACHER-LINE-CHECK`
+
+The check audit three asked for. It draws the Modeling Lab as a teacher's preview and as a student sees it, in the browser: the teacher's says "No TEKS alignment", the student's does not. With the teacher's line taken out of the product, it fails. It mounts the lab itself, not the whole review window a teacher opens. No product file changes. The full suite was not run on it. The five platform test files that read the browser drivers were: 66 pass. Lint is clean and the switch ledger exits 0.
+
 ## Raised by the audit, not fixed in these patches
 
 | Patch | What |
@@ -64,7 +94,7 @@ Each browser check is a case in `tests/browser/teacherWorkflow/assignmentChromeJ
 | `FUNCTION-OPERATIONS-BOXES` | On an 820 px tablet the four cards stack in one column; today they sit two by two there. I had said only the laptop changes, which was wrong. The page gets longer, and the sample words are whole |
 | `FUNCTION-OPERATIONS-BOXES` | The words in the box change, from "Enter an expression in x" to "In terms of x". Part of the owner's question |
 | `COMPLEX-PLANE-NOTATION` | The Powers panel still writes z^2 |
-| `MODELING-LAB-NO-TEKS-LINE` | No check yet that a teacher's preview still shows the line on the screen. A follow-on test patch is being written |
+| `MODELING-LAB-NO-TEKS-LINE` | No check that a teacher's preview still shows the line on the screen. `MODELING-LAB-TEACHER-LINE-CHECK` adds one |
 
 ## For the auditor
 

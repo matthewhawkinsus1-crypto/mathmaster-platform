@@ -1,6 +1,6 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
-- **State (2026-12-22, 23:58 UTC):** the seven patches are with audit three, and the full suite on their final tree is clean. The two graph-match findings are claimed below. Row 13 is built and its full suite is running. Next: the rest of row 33's checks.
+- **State (2026-12-23, 00:32 UTC):** COMBINED-SEVEN passed audit three and waits for the owner. Row 13 and one follow-on test patch are delivered for audit. Row 33's claim is complete and waits for who cuts it. The graph-match findings wait for the integrator. Claims 7 and 9 are held.
 - **Main walked:** `3c11bfcef`.
 
 ## The main result
@@ -38,7 +38,8 @@ All nine change what students see today, so each needs the owner's yes. First-lo
 | When | What | Where | State |
 | --- | --- | --- | --- |
 | 2026-12-22, 23:08 UTC | Seven patches and COMBINED-SEVEN, on main `870b3d781` | `slice-patches/README.md` | **Audit three: TAKE, all seven.** Land COMBINED-SEVEN, once the owner says yes. Full suite on the final tree: 22,107 pass, 0 fail, 2 skipped |
-| 2026-12-22 | Row 13, `ANSWER-BOX-EMPTY-UNDER-EXAMPLE` | Built, not in `slice-patches/` yet | Its own full suite is running. Waits for the owner's yes: reverses an earlier choice |
+| 2026-12-22 | Row 13, `ANSWER-BOX-EMPTY-UNDER-EXAMPLE` | `slice-patches/README.md` | For audit. Full suite: 22,107 pass, 0 fail, 2 skipped. Waits for the owner's yes: reverses an earlier choice |
+| 2026-12-23 | `MODELING-LAB-TEACHER-LINE-CHECK`, a test only, on COMBINED-SEVEN | `slice-patches/README.md` | For audit |
 
 ## The parts walked second
 
@@ -144,7 +145,19 @@ The page heights are the same and nothing scrolls sideways. The secure Test was 
 
 **Recommendation:** one patch for both halves, by whichever lane you choose, because it is smaller and the two halves cannot end up mismatched. If the halves must stay apart, I need your word on the 46 bytes first.
 
-**Not checked yet:** STAAR mode and the lesson pages at 633, windows wider than 1366, dark mode, Live Challenge, and Recovery.
+**Checked since, before and after:**
+
+| Page | Sizes | Result |
+| --- | --- | --- |
+| Home, Grades, My Math Path | 633 high; 1920 by 1080; dark mode | Only the background and header bars widen |
+| A lesson question | The same three | 36 pixels wider, never past its 1,120 limit, even at 1920. [picture](polish-fixes-question-screen/shots/17-side-strips-1920.jpg) |
+| STAAR mode | 633 high; 1920 by 1080 | The question does not move |
+| Live Challenge lobby and a multiple-choice round | Lobby at 768; round at 768 and 633 | The card does not move; the game's background fills the window |
+| Recovery question, on a test page | 768 and 633 | The question does not move |
+
+In dark mode the black strips go. [picture](polish-fixes-question-screen/shots/18-side-strips-dark.jpg) At 1920 My Math Path's header row spreads to the window's edges, far from the cards under it. No page grew taller and none scrolls sideways.
+
+**Not checked:** the student preview a teacher opens, Live Challenge rounds with a graph or an algebra tool, and the teacher and sign-in half.
 
 ## Rows not claimed
 

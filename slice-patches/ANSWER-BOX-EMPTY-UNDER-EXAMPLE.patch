@@ -1,0 +1,284 @@
+From fd9139eb1924851bc112eb2f6949c59defcffabb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 23:57:42 +0000
+Subject: [PATCH 1/2] The answer box is empty where the line above gives the
+ example
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../switch-ledger/notes/empty-answer-box.md   | 19 +++++++
+ src/platform/interaction/answerFormatHints.js | 12 +++--
+ .../assignmentChromeJourneys.mjs              | 53 +++++++++++++++++++
+ .../algebra1Module3InequalityLessons.test.mjs |  7 ++-
+ tests/platform/answerPlaceholderFits.test.mjs | 35 +++++++-----
+ tests/platform/inequalityExample.test.mjs     |  7 +--
+ 6 files changed, 109 insertions(+), 24 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/empty-answer-box.md
+
+diff --git a/docs/plans/switch-ledger/notes/empty-answer-box.md b/docs/plans/switch-ledger/notes/empty-answer-box.md
+new file mode 100644
+index 000000000..b1e0915d4
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/empty-answer-box.md
+@@ -0,0 +1,19 @@
++# The answer box is empty where the line above gives the example (lane: polish fixes, question screen)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**Waits for the owner's yes: it reverses an earlier choice** (FB16: "the box keeps the example alone").
++
++**What was wrong:** the line above a box says "For example -7", and the box held -7 as well, in the size of an answer. It looked as if an answer had been typed.
++
++**What changes:** where the line above gives an example, the box is empty.
++
++**What does not:** the example itself; a box with no example above it ("Type your answer"); an author's own words in a box, which are in about 1,300 lesson and bank fields; marking; what a screen reader calls the box. The graph questions' own boxes and "(x, y)" in Ordered Pair and Systems are other files and are not in this patch.
++
++**The eight expectations that moved, and why.** All held the example inside the box; each has its reason beside it.
++
++- `answerPlaceholderFits.test.mjs`, three: the format's example, the length of every example, and the box whose input kind implies a format. They now read the example from the line above and hold the box empty.
++- `inequalityExample.test.mjs`, one: the inequality box with and without x and y. The example is the same; the box is empty.
++- `algebra1Module3InequalityLessons.test.mjs`, one test that runs on four lessons: it read the box alone. It now reads the author's words in the box, or else the line above, which is what the student is shown.
++
++Held by `emptyAnswerBox` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`, at 1366 by 768 and at an inner height of 633.
+diff --git a/src/platform/interaction/answerFormatHints.js b/src/platform/interaction/answerFormatHints.js
+index 0f141edd6..f52210aed 100644
+--- a/src/platform/interaction/answerFormatHints.js
++++ b/src/platform/interaction/answerFormatHints.js
+@@ -15,7 +15,8 @@
+  *
+  * So every field gets two things drawn from its declared format:
+  *
+- *   placeholder   a concrete example of the SHAPE, inside the empty box
++ *   placeholder   a concrete example of the SHAPE (describeBoxPlaceholder says
++ *                 it above the box and leaves the box empty)
+  *   hint          a short line under the label, stating the format in words
+  *
+  * NEITHER MAY LEAK THE ANSWER. Examples here are deliberately generic constants
+@@ -248,9 +249,10 @@ export const placeholderForField = (field = {}) => {
+  *
+  * "for example (2, -5)" used to be the box's placeholder, so a box 127px wide
+  * (four to a row at 1366) read "for exampl…" and the example, the only
+- * informative part, was cut off. The words now live above the box, where they
+- * wrap, and the box keeps the example alone. An author's own placeholder still
+- * wins, word for word, and then there is no example to state above it.
++ * informative part, was cut off. The words and the example now live above the
++ * box, where they wrap, and the box is empty: the example repeated inside it, in
++ * the size of an answer, read as one already typed. An author's own placeholder
++ * still wins, word for word, and then there is no example to state above it.
+  * `inferredFormat` is the format the field's input kind implies when it
+  * declares none (a set box, an inequality box). `prompt` is the question's,
+  * which with the field's label says whether an inequality is in x and y.
+@@ -263,7 +265,7 @@ export const describeBoxPlaceholder = (field = {}, { inferredFormat = '', prompt
+   const shape = { twoVariables: readsXAndY({ prompt, label: field?.label }) };
+   const format = [answerFormatOf(field), normalizeAnswerFormatId(inferredFormat)].find((id) => exampleFor(id, shape)) || '';
+   const example = format === 'number' ? numberExampleFor(field, { prompt, isAnswer }) : exampleFor(format, shape);
+-  return { placeholder: example || 'Type your answer', example };
++  return { placeholder: example ? '' : 'Type your answer', example };
+ };
+ 
+ /**
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index 1996c4fa9..db1aa5b62 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -116,6 +116,26 @@ const tapReaches = (page, selector) => page.evaluate((target) => {
+   const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+   return Boolean(hit && (hit === element || element.contains(hit)));
+ }, selector);
++// The lesson's Classwork is one question of the journey's own (merged over what a stored question carries), and nothing is answered yet.
++const askOnly = ({ lesson, student, question }) => {
++  const store = window.__mmHarnessStore;
++  const sections = store.get(`assignments/${lesson}`).sections.map((section) => (section.role === 'classwork'
++    ? { ...section, questions: [{ prompt: 'Complete the activity.', ...question, questionId: `${lesson}-only`, activityRole: 'classwork' }] }
++    : section));
++  store.update(`assignments/${lesson}`, { sections });
++  const grades = store.get(`grades/${student}`) || {};
++  store.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
++};
++// One question in Classwork, the Warm-Up over, on a Chromebook.
++const openOnly = (question) => openLesson(CHROMEBOOK, { params: { p3StartMin: '40' }, prepare: askOnly, prepareArgs: { question } });
++// A Chromebook's window, and about what Chrome's and ChromeOS's bars leave of it.
++const CHROMEBOOK_HEIGHTS = [768, 633];
++const setHeight = async (page, height) => {
++  await page.setViewportSize({ width: 1366, height });
++  await page.evaluate(() => window.scrollTo(0, 0));
++  await page.waitForTimeout(400);
++};
++
+ const clearLesson = ({ lesson, student }) => {
+   const grades = window.__mmHarnessStore.get(`grades/${student}`) || {};
+   window.__mmHarnessStore.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
+@@ -516,6 +536,39 @@ if (wanted('dolTimer')) {
+   }
+ }
+ 
++/* ----------------------------------------------------- emptyAnswerBox */
++// emptyAnswerBox: where the line above an answer box gives an example, the box itself is empty, so nothing in it reads
++// as an answer already typed. A box with no example above it keeps "Type your answer", and an author's words stay.
++if (wanted('emptyAnswerBox')) {
++  const { context, page } = await openOnly({
++    type: 'multiAnswer', prompt: 'Solve the system x + y = 5, x − y = 1.', presentation: 'all',
++    answerFields: [
++      { id: 'x', label: 'x =', answer: '3', answerFormat: 'number' },
++      { id: 'w', label: 'Which method did you use?', answer: 'elimination' },
++      { id: 'm', label: 'Time taken', answer: '4', answerFormat: 'number', placeholder: 'minutes' },
++    ],
++  });
++  const read = () => page.evaluate(() => {
++    const box = [...document.querySelectorAll('.mathmaster-question-stage math-field, .mathmaster-question-stage input[type="text"]')].find((element) => element.getBoundingClientRect().height > 0);
++    const words = String(box.placeholder || box.getAttribute('placeholder') || '').replace(/^\\text\{|\}$/g, '');
++    return { words, above: /For example/.test(document.querySelector('.mathmaster-question-stage').innerText), name: box.getAttribute('aria-label') || '' };
++  });
++  for (const height of CHROMEBOOK_HEIGHTS) {
++    await setHeight(page, height);
++    const box = await read();
++    check(box.above && box.words === '', `1366×${height}: the line above gives the example, and the box is empty`, JSON.stringify(box));
++  }
++  for (const words of ['Type your answer', 'minutes']) {
++    await page.locator('.mathmaster-question-stage math-field, .mathmaster-question-stage input[type="text"]').first().click();
++    await page.keyboard.type('3');
++    await page.getByRole('button', { name: /^Next part/ }).click();
++    await page.waitForTimeout(500);
++    const box = await read();
++    check(!box.above && box.words === words, `a box with no example above it says "${words}"`, JSON.stringify(box));
++  }
++  await context.close();
++}
++
+ /* --------------------------------------------------------- lobbyInvite */
+ if (wanted('lobbyInvite')) {
+   // What the teacher's "Open lobby" writes for this student (as the
+diff --git a/tests/platform/algebra1Module3InequalityLessons.test.mjs b/tests/platform/algebra1Module3InequalityLessons.test.mjs
+index c2afb15f1..989aa2b32 100644
+--- a/tests/platform/algebra1Module3InequalityLessons.test.mjs
++++ b/tests/platform/algebra1Module3InequalityLessons.test.mjs
+@@ -291,8 +291,11 @@ for (const entry of ALGEBRA1_M3_INEQUALITY_LESSONS.filter((candidate) => ['Lesso
+       const key = String(field.answer);
+       if (!(/x/.test(key) && /y/.test(key))) return;
+       boxes += 1;
+-      // What the empty box shows, asked as MultiAnswerGrader asks it.
+-      const shown = describeBoxPlaceholder(field, { inferredFormat: 'inequality', prompt: question.prompt }).placeholder || '';
++      // What the student is shown, asked as MultiAnswerGrader asks it: the author's own words in the box, or else the
++      // example in the line above it. It read the box alone, which is empty now that the line says the example (polish
++      // walk, row 13).
++      const box = describeBoxPlaceholder(field, { inferredFormat: 'inequality', prompt: question.prompt });
++      const shown = box.placeholder || box.example;
+       if (!(/x/.test(shown) && /y/.test(shown))) problems.push(`${question.questionId} ${field.id} ("${field.label}") shows "${shown}"`);
+       versionsOf(question).filter((version) => version.type === 'multiAnswer').forEach((version) => {
+         const part = gradeMultiAnswerResponse(version, { [field.id]: shown }).parts.find((candidate) => candidate.id === field.id);
+diff --git a/tests/platform/answerPlaceholderFits.test.mjs b/tests/platform/answerPlaceholderFits.test.mjs
+index c57880ce8..80b896a7e 100644
+--- a/tests/platform/answerPlaceholderFits.test.mjs
++++ b/tests/platform/answerPlaceholderFits.test.mjs
+@@ -8,8 +8,9 @@
+ // the boxes are wider and the placeholder is scaled down by CSS, so the phone
+ // was fine; the laptop was not.
+ //
+-// The words now live above the box, where they wrap, and the box keeps the
+-// example alone: "(2, -5)" needs 71px. An author's own placeholder is untouched.
++// The words and the example now live above the box, where they wrap, and the box
++// is empty: repeated inside it, in the size of an answer, the example read as one
++// already typed (polish walk, row 13). An author's own placeholder is untouched.
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+@@ -17,24 +18,28 @@ import { readFileSync } from 'node:fs';
+ import { ANSWER_FORMAT_IDS, describeAnswerFormat, describeBoxPlaceholder, exampleFor } from '../../src/platform/interaction/answerFormatHints.js';
+ import { executableSource, region } from './helpers/sourceContract.mjs';
+ 
+-test('a declared format gives the box its example alone, and says the words above it', () => {
++test('a declared format states its example above the box, and leaves the box empty', () => {
++  // Moved from the example itself: the line above the box already says it, and inside the box, in the size of an
++  // answer, it read as one already typed (polish walk, row 13).
+   const pair = describeBoxPlaceholder({ answerFormat: 'orderedPair' });
+-  assert.deepEqual(pair, { placeholder: '(2, -5)', example: '(2, -5)' });
+-  assert.equal(describeBoxPlaceholder({ answerFormat: 'number' }).placeholder, '-4');
+-  assert.equal(describeBoxPlaceholder({ answerFormat: 'expression' }).placeholder, '2x + 1');
+-  assert.equal(describeBoxPlaceholder({ inputProfile: 'set' }).placeholder, '{1, 2, 3}');
++  assert.deepEqual(pair, { placeholder: '', example: '(2, -5)' });
++  assert.equal(describeBoxPlaceholder({ answerFormat: 'number' }).example, '-4');
++  assert.equal(describeBoxPlaceholder({ answerFormat: 'expression' }).example, '2x + 1');
++  assert.equal(describeBoxPlaceholder({ inputProfile: 'set' }).example, '{1, 2, 3}');
+   // An inequality's example is letters (no item's answer: inequalityExample.test.mjs).
+   assert.equal(describeBoxPlaceholder({ inputContract: { format: 'inequality' } }).example, 'a ≤ x ≤ b');
+ });
+ 
+-test('no box says "for example": every example is short enough for the narrowest box', () => {
++test('every box with an example above it is empty, and every example is short', () => {
++  // Moved from the example itself: the line above the box already says it, and inside the box, in the size of an
++  // answer, it read as one already typed (polish walk, row 13).
+   for (const id of ANSWER_FORMAT_IDS) {
+     const box = describeBoxPlaceholder({ answerFormat: id });
+-    assert.equal(box.placeholder, exampleFor(id), id);
+-    assert.doesNotMatch(box.placeholder, /for example/i, id);
+-    // 71px for "(2, -5)" (7 characters) against 127px of room in a four-to-a-row box:
+-    // ten characters is the longest example ("y ≥ mx + b"), and it fits.
+-    for (const example of [box.placeholder, exampleFor(id, { twoVariables: true })]) {
++    assert.equal(box.example, exampleFor(id), id);
++    // A format with no example keeps the plain words, so no box is left with nothing said about it.
++    assert.equal(box.placeholder, box.example ? '' : 'Type your answer', id);
++    // Ten characters is the longest example ("y ≥ mx + b"): it stays on one line above a four-to-a-row box.
++    for (const example of [box.example, exampleFor(id, { twoVariables: true })]) {
+       assert.ok(example.length <= 10, `${id}: "${example}" is ${example.length} characters`);
+     }
+   }
+@@ -48,8 +53,10 @@ test('an author\'s own placeholder is kept word for word, with no example stated
+ });
+ 
+ test('a box that declares no format has no example, unless its input kind implies one', () => {
++  // Moved from the example itself: the line above the box already says it, and inside the box, in the size of an
++  // answer, it read as one already typed (polish walk, row 13).
+   assert.deepEqual(describeBoxPlaceholder({ id: 'mystery' }), { placeholder: 'Type your answer', example: '' });
+-  assert.deepEqual(describeBoxPlaceholder({ id: 'zeros' }, { inferredFormat: 'set' }), { placeholder: '{1, 2, 3}', example: '{1, 2, 3}' });
++  assert.deepEqual(describeBoxPlaceholder({ id: 'zeros' }, { inferredFormat: 'set' }), { placeholder: '', example: '{1, 2, 3}' });
+   assert.equal(describeBoxPlaceholder({ id: 'solution' }, { inferredFormat: 'inequality' }).example, 'a ≤ x ≤ b');
+   // What a field declares outranks what its input kind implies.
+   assert.equal(describeBoxPlaceholder({ answerFormat: 'number' }, { inferredFormat: 'set' }).example, '-4');
+diff --git a/tests/platform/inequalityExample.test.mjs b/tests/platform/inequalityExample.test.mjs
+index 10012883e..25c4817c6 100644
+--- a/tests/platform/inequalityExample.test.mjs
++++ b/tests/platform/inequalityExample.test.mjs
+@@ -68,9 +68,10 @@ test('the shape comes from what the student reads, never the key; an author\'s p
+     assert.equal(describeBoxPlaceholder(field, { prompt }).example, TWO, key);
+     assert.equal(describeBoxPlaceholder(field, { prompt: 'Solve the inequality.' }).example, ONE, key);
+   }
+-  // A box whose kind implies an inequality (MultiAnswerGrader's inferred format) reads the same way.
+-  assert.deepEqual(describeBoxPlaceholder({ id: 'answer', label: 'Inequality' }, { inferredFormat: 'inequality', prompt }), { placeholder: TWO, example: TWO });
+-  assert.deepEqual(describeBoxPlaceholder({ id: 'answer', label: 'Inequality' }, { inferredFormat: 'inequality' }), { placeholder: ONE, example: ONE });
++  // A box whose kind implies an inequality (MultiAnswerGrader's inferred format) reads the same way. Its placeholder
++  // moved from the example to nothing: the line above the box says it (polish walk, row 13).
++  assert.deepEqual(describeBoxPlaceholder({ id: 'answer', label: 'Inequality' }, { inferredFormat: 'inequality', prompt }), { placeholder: '', example: TWO });
++  assert.deepEqual(describeBoxPlaceholder({ id: 'answer', label: 'Inequality' }, { inferredFormat: 'inequality' }), { placeholder: '', example: ONE });
+   assert.deepEqual(describeBoxPlaceholder({ id: 'answer', answerFormat: 'inequality', placeholder: 'y ≥ 3x + 5' }, { prompt }), { placeholder: 'y ≥ 3x + 5', example: '' });
+   // Other shapes have one example whatever the student reads.
+   assert.equal(describeBoxPlaceholder({ id: 'answer', answerFormat: 'orderedPair' }, { prompt }).example, '(2, -5)');
+-- 
+2.43.0
+
+
+From 3a739f9f7512bd3ed48de3eaf139cbf2dc20eb86 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 23:57:42 +0000
+Subject: [PATCH 2/2] Ledger: The answer box is empty where the line above
+ gives the example, box a
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../src/platform/interaction/answerFormatHints.js.json       | 5 +++++
+ 1 file changed, 5 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/platform/interaction/answerFormatHints.js.json
+
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/answerFormatHints.js.json b/docs/plans/switch-ledger/src/platform/interaction/answerFormatHints.js.json
+new file mode 100644
+index 000000000..47aaa6e6d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/interaction/answerFormatHints.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"731a1c1fd476b98c","at":"+18,2","box":"a","what":"The example is said once, above the box, and the box is empty (waits for the owner's yes: reverses an earlier choice) (notes/empty-answer-box.md)"},
++{"key":"ae404a4c309af63d","at":"+252,4","box":"a","what":"The example is said once, above the box, and the box is empty (waits for the owner's yes: reverses an earlier choice) (notes/empty-answer-box.md)"},
++{"key":"f1329cc91a19e248","at":"+268","box":"a","what":"The example is said once, above the box, and the box is empty (waits for the owner's yes: reverses an earlier choice) (notes/empty-answer-box.md)"}
++]
+-- 
+2.43.0
+
