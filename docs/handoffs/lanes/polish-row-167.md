@@ -71,6 +71,7 @@ The layout, build and first-load checks ran on main `e9327740c`; since then main
 | `BELL-SCHEDULE-PHONE`, the re-cut `8c5e8caa` | **Take** (`d1f61e389`), nothing left to change | |
 | `VERDICT-READABLE-IN-DARK` `fdacc968` | **Take** (student polish audit, `5fc9337d0`), on the owner's yes and the full suite | |
 | `VERDICT-IN-SIGHT-ON-A-PHONE`, first cut `003ec383` | Take with change (`5fc9337d0`): a touch on a solution opened again threw the page up to the verdict | The audit's line is in, and the browser check now opens a closed question again and touches it, first and second time |
+| C `8f40878b` | Reads right; checks owed (student polish audit) | The three cuts above were made for its point about the shared record. It also saw Work View at 1366 by 768 come to rest at one of two places 112 pixels apart, on main and on C alike |
 | B, the re-cut `185975bf`, and B2 `a6887fdc` | **Take**, one or the other (`6692c9fcf`), on the owner's yes and the full suite. The audit would choose B | With B2 and text at 200% on a phone, the word takes a second line and the work loses 52 pixels |
 
 ## A question that closes on a miss: cut, NOT delivered yet
@@ -85,6 +86,22 @@ The layout, build and first-load checks ran on main `e9327740c`; since then main
 | C | `VERDICT-IN-SIGHT-ON-A-LAPTOP` | `8f40878bf481fda086cda001ce33f994fa3007a6fba86db30fca1d9da0239c38` | `60b7128c0ab2855eb0ad99b3e0840d3f4001e0ee` |
 
 **B or B2, never both.** A and C stand with either, or alone. Withdrawn: the first cut of B, `003ec383`.
+
+### Which cut to use
+
+**A, B2 and C all write the ledger record `docs/plans/switch-ledger/src/QuestionEngine.jsx.json` at the same lines, so the plain cuts above do not go on after each other, in either order.** The product code does not clash. These cuts differ from the plain ones in that record only:
+
+| Patch file | Goes on after | sha256 |
+| --- | --- | --- |
+| `VERDICT-IN-SIGHT-ON-A-LAPTOP-AFTER-A` (C) | A, with or without B | `30ae07fbbfe6c30751e010c5940198ccafb5164185bc0e90527c0567aeab6be3` |
+| `VERDICT-IN-THE-STRIP-AFTER-A` (B2) | A | `da4c9a8a3824103a03bb5393d7438343a8da32453e878763812aac9b2bef7b57` |
+| `VERDICT-IN-SIGHT-ON-A-LAPTOP-AFTER-A-AND-B2` (C) | A, then B2 | `eb01091afe93defb1bb4163e3097a4d7a5f1713df721684bae02b8292a35fb6e` |
+
+| Order, with plain `git am` | Tree on main | Tree on the landing set |
+| --- | --- | --- |
+| A, B, C (or A, C, B) | `18d7faffef700666a7d2650986b27ea7475a3e51` | `129eb9981db4e93880115b5dcd0e2349a6a8c7fc` |
+| A, B2 | `b6091425f9c26bcca07f1d1231b5242d0786742d` | `3eda387a6c415aba2af3b737c2d744a0e998b2fe` |
+| A, B2, C | `f09c2999514b105a6336d362f1d1d2ef566573f5` | `3ce997cba2c48e3eac618febf1d2e6fd79ffc1cc` |
 
 ### What a student sees change
 
@@ -132,6 +149,7 @@ In the real app, on the last miss. "Hidden" means that "Incorrect — review bel
 
 - **What a student sees change:** where the verdict would go off the screen, the page stops at the verdict. Where it is in sight today, it is at the same place, to the pixel.
 - **The cost:** after a graph or a table, "That was your last try" and the solution are below the screen. On main that line is in sight.
+- **The audit's view:** leave the laptop as it is unless the owner chooses C. Main stops at the student's work with "That was your last try. The worked solution is below" in sight, which the audit calls a sensible place. At 1366 by 633 C pushes that line off even after a short question.
 - **Not changed:** a miss with tries left, a right answer, a phone, a tablet held upright, and every word.
 - **How:** a new file, `src/platform/student/closedVerdictReveal.js`, called from `QuestionEngine.jsx` right after today's reveal. `attemptResultsReveal.js` is not touched: the question screen lane holds it.
 - **With that lane's `CORRECT-KEEPS-THE-WORK` (`2b894445`):** clean in both orders, the same tree each way, and all 16 laptop checks pass with both on.

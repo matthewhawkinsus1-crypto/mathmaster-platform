@@ -1,0 +1,423 @@
+From f9f65b103b66b87392fa1efea97f20b35854825b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 09:31:19 +0000
+Subject: [PATCH] On a laptop the verdict stays in sight when a question closes
+
+After a graph or a table the page moved to the last-try line and took the
+verdict off the top.
+
+It waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNbVUnWVwL3FwMPm7U
+---
+ .../notes/verdict-in-sight-on-a-laptop.md     |  17 ++
+ .../switch-ledger/src/QuestionEngine.jsx.json |   2 +
+ .../student/closedVerdictReveal.js.json       |   3 +
+ src/QuestionEngine.jsx                        |   3 +
+ src/platform/student/closedVerdictReveal.js   |  48 +++++
+ .../teacherWorkflow/closedVerdictInSight.mjs  | 190 ++++++++++++++++++
+ tests/platform/closedVerdictReveal.test.mjs   |  72 +++++++
+ 7 files changed, 335 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/verdict-in-sight-on-a-laptop.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/student/closedVerdictReveal.js.json
+ create mode 100644 src/platform/student/closedVerdictReveal.js
+ create mode 100644 tests/browser/teacherWorkflow/closedVerdictInSight.mjs
+ create mode 100644 tests/platform/closedVerdictReveal.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/verdict-in-sight-on-a-laptop.md b/docs/plans/switch-ledger/notes/verdict-in-sight-on-a-laptop.md
+new file mode 100644
+index 000000000..4c2c3fd88
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/verdict-in-sight-on-a-laptop.md
+@@ -0,0 +1,17 @@
++# On a laptop the verdict stays in sight when a question closes (lane: polish row 167)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** when a graph or a table closed on the last miss, the page moved down to "That was your last try" and "Incorrect — review below" went off the top. On a short laptop screen (1366 by 633) it did so after a short question too.
++
++**What changes, where the page itself scrolls (a laptop, a tablet held sideways, a wide tablet):** where the verdict would go off the screen, the page stops at the verdict. Where it stays in sight anyway, nothing changes.
++
++**The cost:** after a graph or a table, "That was your last try" and the solution are below the screen. The verdict says "review below".
++
++**What does not change:** a phone and a tablet held upright, a miss with tries left, a right answer, every word, and what is graded.
++
++**Its own patch.** It goes with `VERDICT-IN-SIGHT-ON-A-PHONE` or `VERDICT-IN-THE-STRIP`, or with neither.
++
++**Seen in Chromium only.** That going to the verdict replaces the smooth scroll the submit began has not been seen in Safari or Firefox.
++
++Held by `tests/platform/closedVerdictReveal.test.mjs`, and by `tests/browser/teacherWorkflow/closedVerdictInSight.mjs` in the real app, which is in no workflow.
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index 4d6c9566f..db1a3e877 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -1,6 +1,8 @@
+ [
+ {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
+ {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
++{"key":"70b77b23984cdd73","at":"+59","box":"a","what":"On a laptop the verdict stays in sight when a question closes, for the owner's yes (notes/verdict-in-sight-on-a-laptop.md)"},
+ {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
++{"key":"9e6fef4bb3a3ace1","at":"+2712,2","box":"a","what":"On a laptop the verdict stays in sight when a question closes, for the owner's yes (notes/verdict-in-sight-on-a-laptop.md)"},
+ {"key":"ef7301df79ec6cd4","at":"+4074","box":"a","what":"The verdict on a closed question takes its ground from the theme, for the owner's yes (notes/verdict-readable-in-dark.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/student/closedVerdictReveal.js.json b/docs/plans/switch-ledger/src/platform/student/closedVerdictReveal.js.json
+new file mode 100644
+index 000000000..a0c995206
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/closedVerdictReveal.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"385cf3ca07d96fbb","at":"+1,48 (added)","box":"a","what":"On a laptop the verdict stays in sight when a question closes, for the owner's yes (notes/verdict-in-sight-on-a-laptop.md)"}
++]
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index d7bab3170..ec5928e3e 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -56,6 +56,7 @@ import { backUpStepFor, backUpStepWritten } from './platform/supports/feedback/b
+ import { partialCreditBreakdown } from './platform/supports/feedback/partialCreditBreakdown.js';
+ import { displayGradingSurface } from './platform/grading/displayGradingSurface.js';
+ import { ATTEMPT_RESULT_FOCUS_ATTRIBUTE, revealAttemptResult } from './platform/student/attemptResultsReveal.js';
++import { revealClosedVerdict } from './platform/student/closedVerdictReveal.js';
+ import { prefersReducedMotion, scrollMotion } from './motionPreference.js';
+ import { isReplacementNotQueued, isSubmissionNotQueued } from './platform/student/submissionNotQueued.js';
+ import { parseFamilyGenerationKey } from './problemGenerator';
+@@ -2708,6 +2709,8 @@ function QuestionEngineBody({
+     if (!resultToReveal || typeof window === 'undefined') return undefined;
+     const frame = window.requestAnimationFrame(() => {
+       revealAttemptResult(attemptResultsRef.current, { reducedMotion: prefersReducedMotion() });
++      // Where that takes a closed question's verdict off the top, the page goes to the verdict (closedVerdictReveal.js).
++      revealClosedVerdict(attemptResultsRef.current, { reducedMotion: prefersReducedMotion() });
+     });
+     return () => window.cancelAnimationFrame(frame);
+   }, [resultToReveal]);
+diff --git a/src/platform/student/closedVerdictReveal.js b/src/platform/student/closedVerdictReveal.js
+new file mode 100644
+index 000000000..d0fd66648
+--- /dev/null
++++ b/src/platform/student/closedVerdictReveal.js
+@@ -0,0 +1,48 @@
++/*
++ * A QUESTION THAT CLOSES ON A MISS KEEPS ITS VERDICT IN SIGHT, WHERE THE PAGE
++ * ITSELF SCROLLS (a laptop, a tablet held sideways).
++ *
++ * The result of a submit is brought in from below (attemptResultsReveal.js).
++ * On a closed question that is the line over the worked solution, and after a
++ * graph or a table it took "Incorrect — review below", the first row of the
++ * work, off the top. Where it would, the page goes to the verdict instead,
++ * and the solution is a scroll below it.
++ *
++ * Only where it would: a verdict that stays under the task card's edge is left
++ * to the reveal as it was, to the pixel. Where the work scrolls in a box of its
++ * own (a phone, a tablet held upright) this does nothing.
++ *
++ * Asked right after that reveal. A smooth scroll has not moved the page yet and
++ * this one replaces it; one without motion has, and is read where it stopped.
++ */
++import { attemptResultTarget } from './attemptResultsReveal.js';
++
++const VERDICT = '.mathmaster-closed-verdict';
++// The page's top scroll padding ends this far under the sticky task card (App.css).
++const ROOM_UNDER_TASK_CARD = 56;
++const number = (value) => Number.parseFloat(value) || 0;
++
++const scrollsInABox = (element, view) => {
++  for (let up = element.parentElement; up && up !== element.ownerDocument.body; up = up.parentElement) {
++    if (/auto|scroll/.test(view.getComputedStyle(up).overflowY) && up.scrollHeight > up.clientHeight + 1) return true;
++  }
++  return false;
++};
++
++/** Goes to the verdict if the result's own reveal hides it. Returns whether it did. */
++export const revealClosedVerdict = (region, { reducedMotion = false } = {}) => {
++  const target = attemptResultTarget(region);
++  const verdict = target?.closest?.('.mathmaster-closed-question-card') ? region.parentElement?.querySelector?.(VERDICT) : null;
++  const view = verdict?.ownerDocument?.defaultView;
++  if (!view || scrollsInABox(verdict, view)) return false;
++  const padding = view.getComputedStyle(verdict.ownerDocument.documentElement);
++  const top = number(padding.scrollPaddingTop);
++  const bottom = view.innerHeight - number(padding.scrollPaddingBottom);
++  const result = target.getBoundingClientRect();
++  // How far `nearest` would move the page: up from below, down from above, or not at all.
++  const move = result.bottom > bottom ? Math.min(result.bottom - bottom, result.top - top) : Math.min(result.top - top, 0);
++  const chip = verdict.getBoundingClientRect();
++  if (chip.top - move >= Math.max(top - ROOM_UNDER_TASK_CARD, 0) && chip.bottom - move <= bottom) return false;
++  verdict.scrollIntoView({ block: 'start', inline: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' });
++  return true;
++};
+diff --git a/tests/browser/teacherWorkflow/closedVerdictInSight.mjs b/tests/browser/teacherWorkflow/closedVerdictInSight.mjs
+new file mode 100644
+index 000000000..35b41dacd
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/closedVerdictInSight.mjs
+@@ -0,0 +1,190 @@
++// A QUESTION THAT CLOSES ON A MISS SHOWS ITS VERDICT, IN THE REAL APP.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/closedVerdictInSight.mjs [--phone=stop|strip] [--only=1366x633,table]
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in the other journeys.)
++//
++// On the page a student has open, at 1024x768, 1366x768, 1366x633 and 820x1180, each in a fresh school:
++//
++//   choice     a choice with one try, missed
++//   graph      a line drawn on the page, missed three times
++//   work view  the same, drawn and submitted in Work View, which closes itself
++//   table      a table, missed three times
++//
++// When the page has stopped, "Incorrect — review below" (or "Almost") is whole, on the screen and under nothing.
++//
++// A phone, 390 and 360 wide, after the graph, for a student with every tool on the screen and for one with the
++// reduced-clutter support, is checked for the patch that is in the tree, named by --phone:
++//
++//   stop    VERDICT-IN-SIGHT-ON-A-PHONE (B): both students have the verdict on the screen
++//   strip   VERDICT-IN-THE-STRIP (B2): the first has it in the strip; the second has no strip and no verdict on
++//           the screen, which is that patch's known limit, held here so that it is not taken for a cure
++//
++// Exit code 1 if not.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const ARTIFACTS = path.join(path.dirname(fileURLToPath(import.meta.url)), '../artifacts/closedVerdictInSight');
++mkdirSync(ARTIFACTS, { recursive: true });
++const option = (name) => process.argv.find((entry) => entry.startsWith(`--${name}=`))?.split('=')[1] || '';
++const PHONE = option('phone');
++if (PHONE && !['stop', 'strip'].includes(PHONE)) throw new Error('--phone is stop or strip');
++const ONLY = option('only').split(',').filter(Boolean);
++const STUDENT = '910001';
++const QUERY = `as=student&studentId=${STUDENT}&questions=room`;
++// The table the staged question would build, as one question: y = 2x + 4, seven rows, the y column to fill.
++const TABLE = {
++  columns: [{ key: 'x', label: 'x' }, { key: 'y', label: 'y' }],
++  rows: [0, 1, 2, 3, 4, 5, 6].map((x) => ({ x, y: null })),
++  answers: Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((x) => [`${x}:y`, String(2 * x + 4)])),
++};
++const browser = await chromium.launch({ args: ['--no-sandbox'], ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail ? ` — ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++
++const seen = (page, selector) => page.evaluate((wanted) => {
++  const element = document.querySelector(wanted);
++  if (!element) return { there: false, sight: false };
++  const rect = element.getBoundingClientRect();
++  let top = 0;
++  let bottom = window.innerHeight;
++  for (let up = element.parentElement; up && up !== document.documentElement; up = up.parentElement) {
++    if (getComputedStyle(up).overflowY === 'visible') continue;
++    const box = up.getBoundingClientRect();
++    top = Math.max(top, box.top);
++    bottom = Math.min(bottom, box.bottom);
++  }
++  const free = [0.1, 0.5, 0.9].every((across) => {
++    const hit = document.elementFromPoint(rect.left + rect.width * across, rect.top + rect.height / 2);
++    return hit && element.contains(hit);
++  });
++  return { there: true, sight: rect.height > 0 && rect.top >= top - 1 && rect.bottom <= bottom + 1 && free, says: element.textContent.trim(), top: Math.round(rect.top), bottom: Math.round(rect.bottom) };
++}, selector);
++const settled = async (page) => {
++  const at = () => page.evaluate(() => JSON.stringify([window.scrollY, ...[...document.querySelectorAll('.math-tool-workspace')].map((box) => box.scrollTop), document.querySelector('.mathmaster-closed-verdict')?.getBoundingClientRect().top]));
++  for (let last = '', same = 0; same < 3;) { const now = await at(); same = now === last ? same + 1 : 0; last = now; await page.waitForTimeout(300); }
++};
++const button = (page, name) => page.getByRole('button', { name }).filter({ visible: true }).first();
++
++// The plane is aimed at by its own axis numbers, once it has stopped moving.
++const tapPlane = async (page, x, y, touch) => {
++  const aim = () => page.evaluate(([wantX, wantY]) => {
++    const area = (node) => { const box = node.getBoundingClientRect(); return box.width * box.height; };
++    const plane = [...document.querySelectorAll('svg')].filter((node) => node.checkVisibility()).sort((a, b) => area(b) - area(a))[0];
++    plane.scrollIntoView({ block: 'center', behavior: 'instant' });
++    const numbers = [...plane.querySelectorAll('text')].filter((node) => /^[−-]?\d+$/.test(node.textContent.trim()))
++      .map((node) => { const box = node.getBoundingClientRect(); return { value: Number(node.textContent.trim().replace('−', '-')), x: box.left + box.width / 2, y: box.top + box.height / 2 }; });
++    const line = (across) => { const rows = {}; for (const entry of numbers) (rows[Math.round(entry[across] / 14)] ??= []).push(entry); return Object.values(rows).sort((a, b) => b.length - a.length)[0].sort((a, b) => a.value - b.value); };
++    const place = (list, along, value) => list[0][along] + (value - list[0].value) * (list.at(-1)[along] - list[0][along]) / (list.at(-1).value - list[0].value);
++    return [place(line('y'), 'x', wantX), place(line('x'), 'y', wantY)];
++  }, [x, y]);
++  let at = await aim();
++  for (let tries = 0; tries < 12; tries += 1) {
++    await page.waitForTimeout(200);
++    const now = await aim();
++    const still = Math.abs(now[0] - at[0]) + Math.abs(now[1] - at[1]) < 1;
++    at = now;
++    if (still) break;
++  }
++  await (touch ? page.touchscreen.tap(...at) : page.mouse.click(...at));
++  await page.waitForTimeout(500);
++};
++
++const closeOnAMiss = async (page, kind, touch) => {
++  if (kind === 'work view') { await button(page, /Open Work View/).click(); await page.waitForTimeout(900); }
++  for (let miss = 0; miss < 3; miss += 1) {
++    if (kind === 'choice') await page.locator('label, [role=radio], button').filter({ hasText: 'They are equally steep', visible: true }).last().click();
++    else if (kind === 'table') {
++      const cells = page.locator('.mathmaster-question-tool-workspace input:visible');
++      for (let cell = 0, count = await cells.count(); cell < count; cell += 1) await cells.nth(cell).fill(String(90 + miss + cell));
++    } else {
++      if (miss) await button(page, /^Start over/).click();
++      await tapPlane(page, 1, 1, touch);
++      await tapPlane(page, 3, 4 - miss, touch);
++    }
++    await button(page, /^Submit/).click();
++    await page.waitForTimeout(1500);
++    if (await page.locator('.mathmaster-closed-verdict').count()) break;
++  }
++  await page.locator('.mathmaster-closed-verdict').waitFor({ state: 'attached' });
++  await settled(page);
++};
++
++const visit = async ({ width, height, kind, touch = false, reduced = false }, look) => {
++  const label = `${width}x${height}${reduced ? ', reduced clutter' : ''}, ${kind}`;
++  if (ONLY.length && !ONLY.every((word) => label.split(', ').includes(word))) return;
++  const context = await newSchoolContext(browser, { viewport: { width, height }, isMobile: touch, hasTouch: touch, timezoneId: 'America/Chicago' });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => check(false, `${label}: no page error`, error.message.slice(0, 300)));
++  page.setDefaultTimeout(40000);
++  try {
++    // The room lesson's staged question, made a table on its own. The page compiles it as it does the lesson.
++    let kept = kind !== 'table';
++    await page.route('**/teacherWorkflow/textRoomLesson.js*', async (route) => {
++      const response = await route.fetch();
++      const source = await response.text();
++      const only = source.replace(/(studentActions:\s*\[\s*['"]completeTable['"])[^\]]*\]/, `$1], table: ${JSON.stringify(TABLE)}`);
++      if (only !== source) kept = true;
++      await route.fulfill({ response, body: kind === 'table' ? only : source });
++    });
++    await page.goto(`${ORIGIN}/?reset=1&${QUERY}`, { timeout: 120000 });
++    await page.getByText('Log Out').first().waitFor({ timeout: 120000 });
++    if (!kept) throw new Error('the table question was not made');
++    if (reduced) {
++      const given = await page.evaluate((id) => {
++        const key = 'mm-teacher-workflow-harness-db-v1';
++        const rows = JSON.parse(localStorage.getItem(key));
++        const mine = rows.find(([name]) => name === `grades/${id}`);
++        if (!mine) return false;
++        mine[1].profile = { inclusionStatus: false, accommodations: ['declutter-ui'], modifications: [], translationLanguage: null };
++        localStorage.setItem(key, JSON.stringify(rows));
++        return true;
++      }, STUDENT);
++      if (!given) throw new Error('the support was not given');
++    }
++    await page.goto(`${ORIGIN}/assignments/a-today/classwork/${{ choice: 2, table: 4 }[kind] || 3}?${QUERY}`);
++    await button(page, /^Submit/).waitFor();
++    await page.waitForTimeout(1500);
++    await closeOnAMiss(page, kind, touch);
++    await page.screenshot({ path: path.join(ARTIFACTS, `${label.replace(/[ ,]+/g, '-')}.png`) });
++    await look(page, label);
++  } catch (error) {
++    check(false, `${label}: the question was answered and closed`, error.message.split('\n')[0]);
++  }
++  await context.close();
++};
++
++const jobs = [];
++for (const [width, height] of [[1024, 768], [1366, 768], [1366, 633], [820, 1180]]) {
++  for (const kind of ['choice', 'graph', 'work view', 'table']) {
++    jobs.push(() => visit({ width, height, kind }, async (page, label) => {
++      const verdict = await seen(page, '.mathmaster-closed-verdict');
++      check(verdict.sight && /^(Incorrect|Almost) — review below$/.test(verdict.says), `${label}: the verdict is on the screen`, JSON.stringify(verdict));
++    }));
++  }
++}
++if (PHONE) {
++  for (const [width, height] of [[390, 844], [360, 740]]) {
++    for (const reduced of [false, true]) {
++      jobs.push(() => visit({ width, height, kind: 'graph', touch: true, reduced }, async (page, label) => {
++        const strip = await seen(page, '.mathmaster-question-attempt-strip');
++        const verdict = await seen(page, PHONE === 'stop' || reduced ? '.mathmaster-closed-verdict' : '[data-strip-verdict]');
++        check(strip.there === !reduced, `${label}: ${reduced ? 'the support takes the strip away' : 'the strip is drawn'}`);
++        if (PHONE === 'strip' && reduced) check(!verdict.sight, `${label}: this patch does not reach this student: no verdict on the screen`, JSON.stringify(verdict));
++        else check(verdict.sight, `${label}: the verdict is on the screen`, JSON.stringify(verdict));
++      }));
++    }
++  }
++} else console.log('     a phone: not checked (--phone=stop or --phone=strip)');
++await Promise.all([0, 1].map(async () => { while (jobs.length) await jobs.shift()(); }));
++await browser.close();
++console.log(failures.length ? `\n${failures.length} FAILED` : '\nall checks passed');
++process.exit(failures.length ? 1 : 0);
+diff --git a/tests/platform/closedVerdictReveal.test.mjs b/tests/platform/closedVerdictReveal.test.mjs
+new file mode 100644
+index 000000000..4c46738e5
+--- /dev/null
++++ b/tests/platform/closedVerdictReveal.test.mjs
+@@ -0,0 +1,72 @@
++// WHERE THE PAGE ITSELF SCROLLS, A QUESTION THAT CLOSES ON A MISS KEEPS ITS VERDICT IN SIGHT.
++//
++// The real screens are checked by tests/browser/teacherWorkflow/closedVerdictInSight.mjs; here, when the page goes to
++// the verdict and when it is left to the result's own reveal (attemptResultsReveal.js).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { revealClosedVerdict } from '../../src/platform/student/closedVerdictReveal.js';
++
++// A 768 screen. The task card ends at 172, the page's padding at 228, and the action bar takes the foot from 678.
++const page = ({ verdictAt, resultAt, resultHeight = 26, closedCard = true, verdict = true, box = null }) => {
++  const moves = [];
++  const view = { innerHeight: 768, getComputedStyle: (node) => node.style };
++  const body = { style: { overflowY: 'visible' } };
++  const documentObject = { defaultView: view, body, documentElement: { style: { scrollPaddingTop: '228px', scrollPaddingBottom: '90px' } } };
++  const pane = { parentElement: body, style: { overflowY: box?.overflowY || 'visible' }, scrollHeight: box?.scrollHeight || 0, clientHeight: 400 };
++  const rect = (top, height) => () => ({ top, bottom: top + height });
++  const chip = { ownerDocument: documentObject, parentElement: pane, getBoundingClientRect: rect(verdictAt, 46), scrollIntoView: (how) => moves.push(how) };
++  const result = { closest: () => (closedCard ? {} : null), getBoundingClientRect: rect(resultAt, resultHeight) };
++  return { moves, region: { querySelector: () => result, parentElement: { querySelector: () => (verdict ? chip : null) } } };
++};
++
++test('after a tall tool the page goes to the verdict, and the result is not brought in', () => {
++  const { moves, region } = page({ verdictAt: 300, resultAt: 1200 });
++  assert.equal(revealClosedVerdict(region), true);
++  assert.deepEqual(moves, [{ block: 'start', inline: 'nearest', behavior: 'smooth' }]);
++});
++
++test('a student who asks for less motion gets none', () => {
++  const { moves, region } = page({ verdictAt: 300, resultAt: 1200 });
++  revealClosedVerdict(region, { reducedMotion: true });
++  assert.equal(moves[0].behavior, 'auto');
++});
++
++test('a verdict that stays under the task card is left as it was, to its edge', () => {
++  // The result comes up 128: the verdict ends at 172, then one pixel higher.
++  assert.equal(revealClosedVerdict(page({ verdictAt: 300, resultAt: 780 }).region), false);
++  assert.equal(revealClosedVerdict(page({ verdictAt: 299, resultAt: 780 }).region), true);
++});
++
++test('a page that would not move, with the verdict already off the top or under the bar, goes to it', () => {
++  assert.equal(revealClosedVerdict(page({ verdictAt: -120, resultAt: 400 }).region), true);
++  assert.equal(revealClosedVerdict(page({ verdictAt: 660, resultAt: 640 }).region), true);
++  assert.equal(revealClosedVerdict(page({ verdictAt: 300, resultAt: 400 }).region), false);
++});
++
++test('a result above the screen brings the page down, and that is counted', () => {
++  // From 100 to the padding at 228: everything comes down 128.
++  assert.equal(revealClosedVerdict(page({ verdictAt: 50, resultAt: 100 }).region), false);
++});
++
++test('a result taller than the room is counted as `nearest` moves it: to its top, no further', () => {
++  // 200 to its top; its foot would be 722 away.
++  assert.equal(revealClosedVerdict(page({ verdictAt: 400, resultAt: 428, resultHeight: 972 }).region), false);
++});
++
++test('where the work scrolls in a box of its own, and for any result but a closed question, nothing is done', () => {
++  assert.equal(revealClosedVerdict(page({ verdictAt: 300, resultAt: 1200, box: { overflowY: 'auto', scrollHeight: 900 } }).region), false);
++  assert.equal(revealClosedVerdict(page({ verdictAt: 300, resultAt: 1200, box: { overflowY: 'auto', scrollHeight: 400 } }).region), true, 'a box with nothing to scroll');
++  for (const other of [{ closedCard: false }, { verdict: false }]) assert.equal(revealClosedVerdict(page({ verdictAt: 300, resultAt: 1200, ...other }).region), false);
++  assert.equal(revealClosedVerdict(null), false);
++});
++
++test('the result was brought in at once, without motion: the verdict it took off the top is gone back to', () => {
++  assert.equal(revealClosedVerdict(page({ verdictAt: -204, resultAt: 652 }).region, { reducedMotion: true }), true);
++  assert.equal(revealClosedVerdict(page({ verdictAt: 241, resultAt: 652 }).region, { reducedMotion: true }), false);
++});
++
++test('the engine asks it once per submit, right after the result is brought in', () => {
++  const engine = readFileSync(new URL('../../src/QuestionEngine.jsx', import.meta.url), 'utf8');
++  assert.match(engine, /\n {6}revealAttemptResult\(attemptResultsRef\.current, [^\n]+\n[^\n]+\n {6}revealClosedVerdict\(attemptResultsRef\.current, \{ reducedMotion: prefersReducedMotion\(\) \}\);\n {4}\}\);/);
++});
+-- 
+2.43.0
+
