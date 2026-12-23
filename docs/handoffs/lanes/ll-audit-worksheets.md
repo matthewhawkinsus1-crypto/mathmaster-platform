@@ -46,6 +46,14 @@ What holds in 7:
 - **No key value is on a student sheet.** All 1,729 were compared with their own key. No axis is fitted to an answer. Tiles stand in number order.
 - **For the owner: seven sorts stand in answer order,** on screen today as well as on the new sheet. Cards 1 to 3 are the first group, 4 to 6 the second, with the groups listed in the same order: `opp-cw-1`, `opp-pr-15`, `l2-pr-8`, `fph-cw-10`, `rxh-cw-11`, `reh-cw-10`, `srh-cw-10`. Paper shows it all at a glance. Mending it means mending the screen's order too.
 
+## Worksheets 8, 9 and 10: an early look, not verdicts
+
+They stand on patch 7, which is being cut again, so their hashes will change. Built as pushed on patch 7: trees `b1d984770248`, `4957a759c2bc` and `057eba053ea3`, as the lane's README names them. Switch ledger exit 0 for each. I ran none of their tests and printed nothing from them.
+
+- **Patch 8 fails the first-load check.** By content it adds 946 bytes to student Home and 988 to teacher Home. `scripts/check-first-load-budget.mjs` exits 1: "studentHome … is 9.0 KB over its baseline (allowance 8.0 KB)". 9 and 10 fail with it. By content, 9 adds nothing to student Home and 10 adds 24 bytes; teacher Home +8 and +47.
+- **As built, 1 to 10 together add 1,929 bytes to student Home.** `main` has 934 to spare.
+- **Patch 8 needs the even choice order too.** It shuffles the choices of steps, relations and the line board without 4B's key, as patch 7 does for its graph choices. The same is true of its `partsOf` line, which drops the second argument.
+
 ## First load
 
 By content, file names held still, each patch against the one before. Two builds repeated came out byte for byte the same.
@@ -71,7 +79,9 @@ The check passes at every step. As built, `main` is 934 bytes under the failing 
 - Browser: the shared rig, proved first; every request that was not local blocked.
 - **Not run:** `npm run test:rules`, `npm run build:firebase`, the browser workflows, a real printer, teachers' own lessons.
 
-- **Still running:** the real PDFs of all 171 exports, and the full suite on 4B and 4C. Verdicts marked PENDING wait for it.
+- **Real PDFs of all 171 exports on the tree after patch 7:** 3,555 pages, made by the product's own renderer. None stopped, none over the foot. I looked at some 45 pages, not every page.
+- Real answer keys on patch 2B's tree: 55 of 57. The other two (`T2_L5` and its honors version) stop at a question taller than a page, which patch 3 mends.
+- **Still running:** the full suite on 4B and 4C. Verdicts marked PENDING wait for it.
 
 ## Polish notes
 
