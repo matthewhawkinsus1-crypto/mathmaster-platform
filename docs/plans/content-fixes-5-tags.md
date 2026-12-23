@@ -47,7 +47,12 @@ The last commit rebuilds the committed Path release identity with `npm run relea
 
 ## Gates
 
-Not yet gated: its full run, together with patches 3 and 4, is going. The switch ledger exits 0.
+One run covers this patch, the other two of patches 3, 4 and 5, and the three Systems patches: it ran on the tree with all of them. The ledger was checked for each patch on its own.
+
+- `npm run -s test:platform`: 22,292 tests, 22,290 pass, 0 fail, 2 skipped. The two skipped run only against an emulator, and are skipped on `main` too.
+- `npm run lint` and `npm run build` exit 0.
+- First load is within the baseline: sign-in 133.7 KB, student home 691.0 KB, teacher home 802.1 KB.
+- `node scripts/switch-ledger.mjs --base 9fb3b3740 --head HEAD` exits 0.
 
 ## Before and after
 

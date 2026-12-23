@@ -19,10 +19,10 @@ Every patch is on this branch. [`slice-patches/README.md`](../../../slice-patche
 | LESSON-FILES-NO-DISTRICT-NAME | a real district's name out of 2 lesson files, 3 lesson pages and 1 builder | passed by audit eight; re-import needs the owner's yes |
 | SYSTEMS-3X3-LESSON-TEST | that lesson's test checks every worked line, as audits ten and eight asked | pushed 22 December; test file only |
 | CONTENT-FIXES-2-COURSE | one right answer and one way to read the question: lessons and course banks | passed by audit ten for its keys |
-| CONTENT-FIXES-3-WORDING | wording and number formats in the course banks | passed by audits seven, eight and ten; its full run is going |
-| CONTENT-FIXES-4-EXPLANATIONS | solutions, hints and feedback: lessons and course banks | passed by audits seven and eight; its full run is going |
-| CONTENT-FIXES-5-TAGS | tags that name the standard asked: lessons and course banks; seven Grade 8 questions rewritten, with new keys | passed by audits eight and ten; cut again with one more test and no question changed; its full run is going |
-| CONTENT-FIXES-2-EXAM and 3-TO-5-EXAM | the same four groups in SAT, ACT, TSIA2 and ASVAB | 3-TO-5-EXAM cut again with the audits' findings fixed; passed by audits seven and ten if the two land together; back with audit eight; not yet gated |
+| CONTENT-FIXES-3-WORDING | wording and number formats in the course banks | passed by audits seven, eight and ten; gated |
+| CONTENT-FIXES-4-EXPLANATIONS | solutions, hints and feedback: lessons and course banks | passed by audits seven and eight; gated |
+| CONTENT-FIXES-5-TAGS | tags that name the standard asked: lessons and course banks; seven Grade 8 questions rewritten, with new keys | passed by audits eight and ten; cut again with one more test and no question changed; gated |
+| CONTENT-FIXES-2-EXAM and 3-TO-5-EXAM | the same four groups in SAT, ACT, TSIA2 and ASVAB | 3-TO-5-EXAM cut again with the audits' findings fixed; passed by audits seven, ten and audit eight, if the two land together; not yet gated |
 | CONTENT-FIXES-6-OWN-POINT, 7-AXIS-STEPS, 8-ROW-ORDER | rows 7, 43 and 26: tool code | not yet gated; tried in a browser; the run is going |
 | CONTENT-FIXES-9-HINTS-ALGEBRA | a hint of its own for 113 Algebra families | not yet gated |
 | CONTENT-FIXES-10 and 11, six patches | a hint of its own for 723 SAT, ACT and TSIA2 families | not yet gated |
