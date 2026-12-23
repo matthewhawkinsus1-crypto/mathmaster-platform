@@ -1,0 +1,21 @@
+diff --git a/tests/browser/teacherWorkflow/demoEveryScreen.mjs b/tests/browser/teacherWorkflow/demoEveryScreen.mjs
+index e7a173e05..a8a7c5f09 100644
+--- a/tests/browser/teacherWorkflow/demoEveryScreen.mjs
++++ b/tests/browser/teacherWorkflow/demoEveryScreen.mjs
+@@ -42,12 +42,15 @@ const notAll = (drawn, pattern, what) => (text) => { const found = count(text, p
+ const rosterRows = atLeast(20, 'students of the class', new RegExp([...ROSTER].map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g'));
+ 
+ const home = says(/(1\d|2\d|[8-9])\s*working|(1\d|2\d|[8-9]) of \d+ present students working/, 'a class at work');
++// The class is listed, with two tardies and no other violation.
++const twoTardies = (text) => rosterRows(text) || says(/\b2 violations\b/, 'the two violations')(text)
++  || (count(text, /\bTardy\s+1\b/g) === 2 && !/\b(Dress Code|ID Violation|Device Collected)\s+[1-9]/.test(text) ? null : 'does not show two tardies and nothing else');
+ const gradebook = says(/2\d\s*COMPLETE/i, 'a finished lesson');
+ const SCREENS = {
+   // The new view: a place's screen (teacherPlaces.js).
+   new: {
+     home, classesWorkspace: says(/STUDENTS ACTIVE NOW\s*[1-9]/i, 'students at work'), attendanceHistory: rosterRows,
+-    discipline: says(/\b2 violations\b[\s\S]*Tardy\s+1\b/, 'the two tardies'), liveChallenge: says(/Create Lobby/, 'the game set-up'),
++    discipline: twoTardies, liveChallenge: says(/Create Lobby/, 'the game set-up'),
+     grades: gradebook, 'grades:grid': atLeast(60, 'grades', /\n(?:\d{1,3})(?=\n)/g),
+     actionCenter: says(/Questions from students \([1-9]|Integrity reviews \([1-9]/, 'anything to review'),
+     exams: says(/Released|In progress/i, 'a test a student has taken'),

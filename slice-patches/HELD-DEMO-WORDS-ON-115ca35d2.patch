@@ -1,0 +1,135 @@
+diff --git a/docs/preview/README.md b/docs/preview/README.md
+index 63da3ae1a63d9b56b6d344bef658e526b2941913..ea2068235357b7ee54fc841dc799ec11e6916916 100644
+--- a/docs/preview/README.md
++++ b/docs/preview/README.md
+@@ -28,9 +28,9 @@ npm ci
+ npm run demo:school -- --new-student-view
+ ```
+ 
+-It first builds the school, which can take a few minutes. When it prints "The demo school is running", click **Web Preview** (the eye icon, top right), then **Preview on port 8080**.
++It first builds the school and all its students' work, which can take a few minutes. When it prints "The demo school is running", click **Web Preview** (the eye icon, top right), then **Preview on port 8080**.
+ 
+-A start page opens. It walks a visitor's first hour in order: the teacher plans the day, a student does the work, the teacher watches and grades, and the class plays a Live Challenge. Press **Start fresh** first (once each day, and after every update), then follow its steps. Each person has a button for the **new view** and one for **today's view**, to compare.
++A start page opens. It walks a visitor's first hour in order: the teacher plans the day, a student does the work, the teacher watches and grades, and the class plays a Live Challenge. The school always opens on the most recent school Wednesday (counted when you start the preview), at 11:00 in the morning, Texas time, wherever you are. Press **Start fresh** first and after every update, then follow its steps. The next day, it starts fresh by itself. Each person has a button for the **new view** and one for **today's view**, to compare.
+ 
+ To stop, press Ctrl+C in Cloud Shell. If it says Node is too old, type `nvm install 22` and start it again.
+ 
+@@ -55,7 +55,7 @@ The start page's steps, each tried by a script as they are written there:
+ 
+ | | |
+ | --- | --- |
+-| The Library: thirteen lessons | ![](laptop-first-hour-1a-library.jpg) |
++| The Library: nineteen lessons | ![](laptop-first-hour-1a-library.jpg) |
+ | Assign a lesson from the Library | ![](laptop-first-hour-1-assign.jpg) |
+ | Look it over before it goes out (Pre-Flight) | ![](laptop-first-hour-2-pre-flight.jpg) |
+ | Devon answers the Warm-Up; the teacher's Live room | ![](laptop-first-hour-3-live-room.jpg) |
+@@ -88,15 +88,15 @@ Start as **Devon Hale**, who has work in every state. Oakley Garza has extra tim
+ 3. **One assignment's own page.** Click the **›** at the end of a row: its dates, its sections, and what each is worth. On closed work, **Practice this skill** opens My Path at that skill. It then says there is not enough practice, because the made-up school has none.
+ 4. **Use a Late Pass.** Can reopen → Variables on Both Sides → **Use a Late Pass**. Devon has two. The work opens again for 24 hours, and **Home** then shows the open pass.
+ 5. **The new question page.** On a laptop, the task is on the left, the work in the middle and the tools on the right. On a phone, the tools are behind the **Tools** button. **Full screen** is at the top right (in Tools on a phone). The question also says when the work is due. On a phone, **Log Out** is under **More** at the top.
+-6. **Everything in One Lesson.** One whole day of class, with every part a lesson can have. Class starts when you press Start fresh:
+-   - **A Warm-Up**, open for the first 15 minutes. **An exit ticket** opens after that, for 30 minutes. If you miss them, press Start fresh again.
++6. **Everything in One Lesson.** One whole day of class, with every part a lesson can have. Period 1 is the next class, and its Warm-Up is open already:
++   - **A Warm-Up**, open for the first 20 minutes. **An exit ticket** opens after that, at 11:20, for 45 minutes. If you miss them, press Start fresh again.
+    - **Fill-in notes** at the start of Classwork. Choose a word for each blank, or press **Go to Classwork**.
+    - **Two examples that move**, one solving an equation and one drawing a graph. Each opens by itself before Question 1 and Question 2. Press **Next** or **Play**.
+    - **Eleven questions**: solve step by step, graph an inequality, typed, pick one, pick two, a drop-down, tiles in boxes, a table, graph a line, the balance board, and a longer one in steps.
+    - **Practice**, where Question 2 is on the STAAR screen, with its notepad and line reader.
+-7. **My goal.** **My Path** → **My Progress** → **Set a goal**. Pick a skill, how far, and a plan. The skills are the same made-up ones for every student, so they do not match Devon's work. "Practice this skill" finds no practice, because the made-up school has none. Start fresh does not clear a goal; a new tab does. The teacher's page of goals (**Grading** → **Mastery** → **Goals**) shows a different made-up class, the same whichever class you choose.
++7. **My goal.** **My Path** → **My Progress** → **Set a goal**. Pick a skill, how far, and a plan. The skills come from Devon's own work. "Practice this skill" finds no practice, because the made-up school has none. Start fresh clears it. The teacher's page of goals (**Grading** → **Mastery** → **Goals**) shows it for Algebra I, Period 1, beside the goals other students set.
+ 8. **Answers and solutions after work closes.** Can reopen → **›** at the end of Distributing to Solve → **My answers** → **See the solutions anyway**. One is right, one wrong and one blank. It warns you first, because seeing the solutions means a Late Pass can no longer reopen that work.
+-9. **The new teacher view.** Press **Teacher: new view**. New here: **Class → Attendance** in one screen, **Setup → Class settings** in one list, one filter for Assignments and Library under **Plan**, and a layout for phones. The review before a lesson goes out names each question's TEKS. For a class with real grades, open **Grading** → **Gradebook** for Algebra II, Period 3, and choose **Remainder & Factor Theorems**; its export is under **TEAMS**. It is working, **not audited**. Attendance follows the real school calendar, so on a holiday it says the class does not meet: press **Class day before**.
++9. **The new teacher view.** Press **Teacher: new view**. New here: **Class → Attendance** in one screen, **Setup → Class settings** in one list, one filter for Assignments and Library under **Plan**, and a layout for phones. The review before a lesson goes out names each question's TEKS. For a class with real grades, open **Grading** → **Gradebook** for Algebra II, Period 3, and choose **Remainder & Factor Theorems**; its export is under **TEAMS**. It is working, **not audited**.
+ 10. **See a student's work as the teacher.** As Devon, solve 4x + 7 = 31 in "Two-Step Equations on the Balance" (Classwork 1) and submit. Then open **Teacher: today's view** → **Students** → search **Hale** → **Two-Step Equations on the Balance** → **Work**: Question 2 says "Correct".
+ 11. **The new Grades page**, with **Hide grade** (it now also hides My Path's "Grade so far" and a Test Cycle's scores), what is missing, and Late Passes in one place. The new look also reaches **My Path**, **Rewards**, **Tests** and Recovery. During a secure Test the side menu is gone until the test is turned in. On a phone, Rewards and Tests are under **More**.
+ 12. **Ten teacher guides, for you to check.** Press **Teacher: new view**, then the **?** at the top. Type what you want to do, or pick a guide. **Take me there** opens the right screen, and the steps stay beside it. Each one is marked "Draft" until you say it is right; no teacher sees a guide before that.
+diff --git a/docs/preview/elements.md b/docs/preview/elements.md
+index 238ca687909d3843e147c875cf910b98e0c04983..b27f0e9909efb6ef70ff0550215191738cf28bea 100644
+--- a/docs/preview/elements.md
++++ b/docs/preview/elements.md
+@@ -2,7 +2,7 @@
+ 
+ Each row was opened in the new student view at laptop size (1366 × 768) and at phone size (390 × 844), and both pictures were looked at. On a phone the tools are behind the **Tools** button. Everything is made up, and none of the new screens are audited.
+ 
+-To see most of it in one place: **Devon Hale → New student view → Assignments → Everything in One Lesson**. It is one whole day: a Warm-Up, the notes, both moving examples, every way to answer, the tools, STAAR mode in Practice, and an exit ticket. Class starts when you press **Start fresh**: the Warm-Up is open for the first 15 minutes, and then the exit ticket for 30.
++To see most of it in one place: **Devon Hale → New student view → Assignments → Everything in One Lesson**. It is one whole day: a Warm-Up, the notes, both moving examples, every way to answer, the tools, STAAR mode in Practice, and an exit ticket. Press **Start fresh** and the Warm-Up is open already: for the first 20 minutes, and then the exit ticket, at 11:20, for 45.
+ 
+ Some rows need a special moment (a class about to end, a full device). They were made for the picture by `node scripts/preview-elements-walk.mjs` (add `--phone` for the phone's), and are marked ◦: you will not meet them by clicking around.
+ 
+@@ -36,7 +36,7 @@ Some rows need a special moment (a class about to end, a full device). They were
+ | Accommodations: large text, high contrast ◦ | **broken**, small | "Assignments" is wider than its button | [laptop](elements/large-text-contrast.jpg) · [phone](elements/phone-large-text-contrast.jpg) | question frame and frame | `src/app/student/next/StudentQuestionFrame.jsx` |
+ | Accommodation: extra time ◦ | yes | Oakley Garza: later dates, and no pack-up line while the exit ticket is open | [laptop](elements/exit-ticket.jpg) · [phone](elements/phone-exit-ticket.jpg) | question frame | `src/app/student/studentShellViews.jsx` |
+ | Warm-Up and its timer | yes | Once finished, "Continue to Classwork" is cut off in the tools column on a laptop | [laptop](elements/warm-up.jpg) · [phone](elements/phone-warm-up.jpg) | question frame | `src/app/student/studentShellViews.jsx` |
+-| Exit ticket and its timer | yes | Opens 15 minutes after Start fresh. The pop-ups cover part of the work, most of all on a phone | [laptop](elements/exit-ticket-whole-day.jpg) · [phone](elements/phone-exit-ticket-whole-day.jpg) | question frame | `src/app/student/studentShellViews.jsx` |
++| Exit ticket and its timer | yes | Opens 20 minutes after Start fresh. The pop-ups cover part of the work, most of all on a phone | [laptop](elements/exit-ticket-whole-day.jpg) · [phone](elements/phone-exit-ticket-whole-day.jpg) | question frame | `src/app/student/studentShellViews.jsx` |
+ | Exit ticket after it closes ◦ | yes |  | [laptop](elements/exit-ticket-closed.jpg) · [phone](elements/phone-exit-ticket-closed.jpg) | question frame | `src/app/student/assignmentWorkspaceView.jsx` |
+ | Late Pass and reopening | yes |  | [laptop](elements/late-pass.jpg) · [phone](elements/phone-late-pass.jpg) | screens | `src/components/student/rewards/UseLatePassDialog.jsx` |
+ | Recovery (second chance) ◦ | yes | The door says "Recovery ready". The second try itself was not started here | [laptop](elements/recovery.jpg) · [phone](elements/phone-recovery.jpg) | question frame | `src/components/student/SectionRecoveryPanel.jsx` |
+@@ -46,8 +46,8 @@ Some rows need a special moment (a class about to end, a full device). They were
+ | A grade the teacher holds | yes |  | [laptop](elements/held-grade.jpg) · [phone](elements/phone-held-grade.jpg) | screens | `src/components/student/next/StudentNextAssignment.jsx` |
+ | Points and rewards | yes | On a phone, under More. Both demo students start with 0 points; a Live Challenge pays some | [laptop](elements/rewards.jpg) · [phone](elements/phone-rewards.jpg) | frame | `src/components/student/rewards/StudentRewardsCenter.jsx` |
+ | My Math Path | yes | Today's sessions in the new look | [laptop](elements/my-math-path.jpg) · [phone](elements/phone-my-math-path.jpg) | frame | `src/components/student/MyMathPathApp.jsx` |
+-| My goal | yes | My Path → My Progress. The skills offered are the same made-up ones for every student. "Practice this skill" finds no practice here, because the made-up school has none | [laptop](elements/my-goal.jpg) · [phone](elements/phone-my-goal.jpg), [once set](elements/my-goal-set.jpg) | goal setting | `src/components/student/goals/MyGoalPanel.jsx` |
+-| My goal: check-ins, and the teacher's page of goals | partly | The teacher's page is in: Grading → Mastery → Goals, on a made-up class of its own. Check-ins are not |  | goal setting | branch `claude/lane-goal-setting-build` |
++| My goal | yes | My Path → My Progress. The skills offered come from the student's own work. "Practice this skill" finds no practice here, because the made-up school has none | [laptop](elements/my-goal.jpg) · [phone](elements/phone-my-goal.jpg), [once set](elements/my-goal-set.jpg) | goal setting | `src/components/student/goals/MyGoalPanel.jsx` |
++| My goal: check-ins, and the teacher's page of goals | partly | The teacher's page is in: Grading → Mastery → Goals, for the class you choose. Check-ins are not |  | goal setting | branch `claude/lane-goal-setting-build` |
+ | Joining a Live Challenge ◦ | yes | A whole game can be played, with the start page's step 4 | [laptop](elements/live-challenge.jpg) · [phone](elements/phone-live-challenge.jpg) | none yet | `src/components/liveChallenge/LiveChallengeStudent.jsx` |
+ | Live Challenge sound ◦ | yes, not heard | The "Sound on" button is there, and rounds run. The script does not listen | [laptop](elements/live-challenge.jpg) · [phone](elements/phone-live-challenge.jpg) | Live Challenge sound | `src/platform/liveChallenge/liveChallengePlayerSound.js` |
+ | Spotlight (presenting) ◦ | yes | The teacher's request is in full view at the top. On a phone the Warm-Up pop-up can cover its words. Presenting itself was not tried | [laptop](elements/spotlight.jpg) · [phone](elements/phone-spotlight.jpg) | question frame or frame | `src/app/student/studentShellViews.jsx` |
+diff --git a/scripts/lib/demoSchoolPreviewPage.mjs b/scripts/lib/demoSchoolPreviewPage.mjs
+index 99f973270618b61d337ab114d609b01226805373..b169236e77f6e1f2cdcc1b3801bd8a4e5ed96013 100644
+--- a/scripts/lib/demoSchoolPreviewPage.mjs
++++ b/scripts/lib/demoSchoolPreviewPage.mjs
+@@ -15,7 +15,7 @@
+  * (src/platform/student/nextView/studentViewPreference.js).
+  */
+ export const PREVIEW_STUDENTS = Object.freeze([
+-  Object.freeze({ id: '910029', name: 'Devon Hale', about: 'Algebra I, Period 1 (class is going on now)' }),
++  Object.freeze({ id: '910029', name: 'Devon Hale', about: 'Algebra I, Period 1 (class starts at 11:15, and its Warm-Up is open)' }),
+   Object.freeze({ id: '910002', name: 'Oakley Garza', about: 'Algebra II, Period 3 (class is going on now)' }),
+ ]);
+ 
+@@ -46,10 +46,10 @@ a.main{background:#2a4fa8;color:#fff}
+ </style></head><body><main>
+ <h1>MathMaster demo school</h1>
+ <p>A made-up school with made-up people. Nothing here reaches the real MathMaster. Each button opens in a new tab.</p>
+-<section><h2>First: start the school fresh</h2><p>Do this once each day, and after every update. Class starts now: the Warm-Up is open for 15 minutes, and then the exit ticket. It undoes everything done so far.</p>
++<section><h2>First: start the school fresh</h2><p>The school always opens on an ordinary school day: the most recent school Wednesday, at 11:00 in the morning, Texas time. Period 3 is in class until 11:10. Period 1 is next: its Warm-Up is open for the first 20 minutes, and then its exit ticket. Press this after every update, or to begin the day again. It undoes everything done so far. The next day, the school starts fresh by itself.</p>
+ ${link(teacherQuery({ fresh: true }), 'Start fresh', '', 'data-teacher-view="on" ')}</section>
+ <section><h2>1. The teacher plans the day</h2><p>Elena Navarro teaches Algebra I and II.</p>
+-<ol><li><b>Home</b>: the classes meeting now, and today's lesson.</li>
++<ol><li><b>Home</b>: Algebra II, Period 3 at work, thirty students, and who is stuck.</li>
+ <li><b>Plan</b> → <b>Assignments</b> → <b>Create and Assign</b>: how a new lesson is built.</li>
+ <li><b>Plan</b> → <b>Library</b> → search <b>Practice</b> → <b>Assign to class</b>. Tick Algebra I, Period 1, press <b>Save Dates</b>, look over the review, then <b>Create &amp; Assign</b>.</li></ol>
+ ${teacherButtons}</section>
+@@ -59,11 +59,12 @@ ${teacherButtons}</section>
+ <li><b>My Path</b> → <b>My Progress</b> → <b>Set a goal</b>.</li></ol>
+ ${studentButtons(PREVIEW_STUDENTS[0])}</section>
+ <section><h2>3. The teacher watches, grades and reports</h2><p>What Devon turned in shows here.</p>
+-<ol><li><b>Home</b> → <b>Live room</b>: the class as it works.</li>
++<ol><li><b>Home</b> → <b>Live room</b>: Period 3 as it works, until 11:10. From 11:15 it is Devon's class.</li>
+ <li><b>Grading</b> → <b>Gradebook</b> → choose Everything in One Lesson.</li>
+ <li>Choose Algebra II, Period 3 at the top, then <b>Remainder &amp; Factor Theorems</b>: a whole class's grades for last week's lesson, with work finished, part done and late, and one Recovery (marked R).</li>
+ <li><b>Grading</b> → <b>Mastery</b>, and <b>Students</b> → Devon Hale.</li>
+-<li><b>Grading</b> → <b>Mastery</b> → <b>Goals</b>: the goals a class set. That class is made up and the same whichever class you choose. It does not include Devon, Yael or Oakley, or a goal you set as one of them.</li>
++<li><b>Grading</b> → <b>Class grid</b>: the same class across the marking period's lessons.</li>
++<li><b>Grading</b> → <b>Mastery</b> → <b>Goals</b>: the goals the class set, and how each one ended. For Algebra I, Period 1, the goal you set as Devon is here too.</li>
+ </ol>
+ ${teacherButtons}</section>
+ <section><h2>4. The class plays a Live Challenge</h2><p>You are the teacher and both players, each in a tab. Put the tabs side by side to watch.</p>
+diff --git a/scripts/preview-new-student-view-drive.mjs b/scripts/preview-new-student-view-drive.mjs
+index 68e3e4fd214b00ea7b766b80bca7a7043f5d432c..81f9bd3ec3f30c0d59127c591408105794837556 100644
+--- a/scripts/preview-new-student-view-drive.mjs
++++ b/scripts/preview-new-student-view-drive.mjs
+@@ -165,8 +165,9 @@ others.push(run('The first hour', async () => {
+   };
+   await teacher.getByText(/^Good (morning|afternoon|evening)/).first().waitFor({ timeout: 120000 });
+   await go('Plan', 'Library');
+-  // Every lesson is the demo's own (demoSchool.js, keepOnlyTheDemoLessons): six of the school's, seven of the preview's.
+-  await teacher.getByText('13 lessons', { exact: true }).waitFor();
++  // Every lesson is the demo's own (demoSchool.js, keepOnlyTheDemoLessons): six of the school's, seven of the preview's,
++  // and the six earlier ones its students have done (demoWork/plan.js LESSONS). It was 13 before those six.
++  await teacher.getByText('19 lessons', { exact: true }).waitFor();
+   await look(teacher, 'laptop-first-hour-1a-library');
+   await teacher.getByPlaceholder(/Search title/).fill('Practice');
+   await teacher.getByRole('button', { name: 'Assign to class' }).click();

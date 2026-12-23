@@ -2,6 +2,51 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 23 December 2026, 11:15 UTC: the final FIFTEEN, on the preview's new head
+
+**Use this table.** The preview moved to `115ca35d26012fdd6fdef930eb950561e98a0aab`, tree `baffcf2b42c71847385b0b94ca86f241e6da54b7`, and now holds `main` `2e9ff54b9927`. Take all fifteen together, in this order.
+
+| Patch (`slice-patches/`) | sha256 | Tree after, on `115ca35d2` |
+| --- | --- | --- |
+| `DEMO-TRUE-SCREENS-2` | `fad337501ef821d219dc48224fbcb8815bd495b17f84e00aaa89ee49beb97d77` | `57eb6b3d9c624e11e2e28f1c7653beeb940fd238` |
+| `DEMO-WORK` | `d3ad1cbdef0c474c03fbd868e1e2d23e81455ae9b51c74049d6cbda7659355f8` | `7edcf4c20e98c2daa956ae51074fcaf1337cec99` |
+| `DEMO-GOALS` | `da5f1bc7cb5797db7df928680f5806f4baa5d037267df5272b717a444e454b8a` | `ea9989cdb5bb255f3e2a1d83194455efc64d6441` |
+| `DEMO-CLASSROOM` | `052b5a1bee4bec22fc07659c72cd38b271c8d21d89ae2cc2d44dff3cbce8859a` | `2253f941e5be8d8941c8f3d1259672757270aa27` |
+| `DEMO-FULL-CLASS` | `d959bfb9f6b037341ffa0a6dcbf985722707b3d9d6e8a468f2f0a40f33dfba10` | `54d9f4876f24fb2bc674876a3d974e8fdfbd94b1` |
+| `HELD-DEMO-WORDS-ON-115ca35d2` | `fed0aebc5e178dc7e77bdfd434bb11794cda515d0ad54c70f509cd7b6ef22c2d` | `143db5bcc09e23bda0b21dcb448dad24a6543cc7` |
+| `HELD-DEMO-CI-LIST` | `c631f302f942f69bcfab2a742de4a5dd7e14f5f272fab7ebb2a3f5b9d72caad3` | `fe007b3a389ee6160a6865b4f2f6106485d8cdbc` |
+| `HELD-DEMO-RESULTS` | `87cb3c6c06996618afc48bfeded30bc4b6b689c4d507095c78fe4f7a7ec51fb4` | `0d301256707c7cc3cd90305b4c494627a80d756c` |
+| `HELD-DEMO-LAST-TWO` | `b1c80469451d13c7cf997277d2fb7603de09f94181da950fecd8b8a9b51699c2` | `dec2ced621d7f702b1db1ce204f0de3ff8ca3e24` |
+| `DEMO-KEEP-ON-RELOAD` | `3d585217b815671e3770ea3ef0477f2855303b5f71b2db8a2711ab59c3110813` | `d3f21e22e803502340f1b72ec86229cdf27a27e6` |
+| `DEMO-TWO-CHECKS` | `284f5044b04076a39b4220ee55278449cb3536088d2ce9abe0e175b1c3ce2d95` | `20bbdd875ec9f3118c16b14fbe3b1a8bb5196cee` |
+| `DEMO-PATH` | `f944660402862dd923f8e0897f1453d5232d4d1047be729bbc34efbe82f73003` | `ceaa0669d53960ea582bac03458230365e73fe97` |
+| `DEMO-COUNT-STUDENTS` | `db9029354be789f731cfcfe10778869cacbfb5aa5c9148a8c66ce9e7b6bf3769` | `da90991a718b9ce190cb46110bd5b7b50d9a77ba` |
+| `DEMO-TWO-TARDIES` | `208c7c8cdbf6ae780a3670581d5bbbe0c94aade0fb5bd2021eb9e94d52bfc155` | `e75438128910ee882b046390e71ad63b96f4c257` |
+| `DEMO-REAL-MIX` | `da4b916796e7884eb7db592a1ccc9a55f293abd48e5f053233b7ed409150e8f4` | `7d23a7ed04611989064997dd34813c4cb8098d55` |
+
+On the older head `e8dc866bb163`, with `HELD-DEMO-WORDS` as it was, the last two end at `a906856a2cb38e431bcd489615478a185149b77f` and `a1381f75117c9d6d95a256d2a9e5d8696b2958a7`.
+
+- **`HELD-DEMO-WORDS-ON-115ca35d2` is `HELD-DEMO-WORDS` cut again,** because the preview's README changed a line beside it. Every added and removed line is the same. The other fourteen have the same bytes as before.
+- **`DEMO-TWO-TARDIES` is the audit's `CHANGE-6-TWO-TARDIES.patch`,** byte for byte.
+
+**The audit, in full:** "Your Discipline check in demoEveryScreen.mjs (DEMO-CLASSROOM) passes with one tardy and one dress code, with nobody listed, and with a third mark. CHANGE-6-TWO-TARDIES.patch (sha256 208c7c8cdbf6) counts the class, both tardies and nothing else. It goes on after CHANGE-5-COUNT-STUDENTS.patch. With both on, the check is green in both views. I also confirmed that all 184 Path sessions were written by the server's own functions."
+
+| Ran on the fifteen, on the new head | Result |
+| --- | --- |
+| `demoEveryScreen.mjs`, 1366 by 768, on the preview's own build | exit 0, 62 screens |
+| The preview's own driver | exit 0 |
+| `tests/tools`, CI's plain checks and the full platform suite | running now. The runs on the older head were stopped for this one, at about 5,200 tests with no failure |
+
+### For the integrator: `main` `c9734b4b6bbe` into the preview, tried in scratch only
+
+**22 files conflict, with these fifteen or without them: the same 22.** On the older head it was also 22. Sixteen are ledger, plan or workflow records and check lists. The code ones are `vite.config.js`, `src/app/student/next/StudentFrameChrome.js`, `src/components/liveChallenge/LiveChallengeStudent.jsx`, `scripts/lib/ciAreas.mjs`, and two tests, `newStudentViewSecureTest.mjs` and `teacherGuides.test.mjs`.
+
+**Of the fifteen, only `HELD-DEMO-CI-LIST` touches a conflicted file,** `scripts/lib/ciAreas.mjs`. The clash there is near line 321; the patch's four lines are near line 50 and merge by themselves. I have resolved nothing.
+
+### The goal lane's trial: `WEEKLY-PATH-TEACHER-SEES-THE-GIVEN-WEEK` cures the "0 of 4" tab
+
+sha256 `05bde29887c0fcd6c7631c3dc354b0275f47b48a0ee264c1cc9a34416a10396d`. I put only its two files under `src/` on this build; its tests and the harness's `fakeFunctions.js` clash with the preview and were left out. `demoEveryScreen.mjs` then says "shows its fact now, so take it out of WAITING", and nothing else changes. The demo's stand-in already sends `goalsByStudentId`. When that patch lands, one line leaves the waiting list.
+
 ## 23 December 2026, 10:40 UTC: the whole set of FOURTEEN, and CI's other checks
 
 **The set, in order:** the ten in the 08:05 table, `DEMO-TWO-CHECKS`, `DEMO-PATH`, `DEMO-COUNT-STUDENTS`, `DEMO-REAL-MIX`.
