@@ -4,7 +4,7 @@ Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. 
 
 ## 2026-12-23, 12:52 UTC: CI is green on `c9734b4b6bbe`, and `main` moved again
 
-CI run `51305968648`: 101 jobs passed, 0 failed, 3 nightly jobs skipped. `5e709c6d28ac` will have no CI result: its run was cancelled when `main` moved to `48069868092b` (two merges). My own run goes on on `c9734b4b6bbe`: 37 of 85 browser jobs finished, 36 pass, one is red by a known row.
+CI run `51305968648`: 101 jobs passed, 0 failed, 3 nightly jobs skipped. `5e709c6d28ac` will have no CI result: its run was cancelled when `main` moved to `480698680928` (two merges). My own run goes on on `c9734b4b6bbe`: 37 of 85 browser jobs finished, 36 pass, one is red by a known row.
 
 ## 2026-12-23, 11:48 UTC: the secure exam's last steps can run here, and `main` moved twice
 
