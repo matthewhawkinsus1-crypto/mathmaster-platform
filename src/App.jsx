@@ -1164,7 +1164,7 @@ function App() {
       recoveryAnnouncedRef.current.add(`${user.id}:${opportunity.noticeKey}`);
       markRecoveryNotified(user.id, opportunity);
     });
-    const notice = recoveryNotice(fresh);
+    const notice = recoveryNotice(fresh, { onHome: studentDashboardMode === 'assignments' });
     if (notice) (notice.tone === 'success' ? toastSuccess : toastInfo)(notice.title, notice.message);
   }, [studentRecoveryDiscovery, activeView, studentDashboardMode, user?.role, user?.id, toastInfo, toastSuccess]);
 
