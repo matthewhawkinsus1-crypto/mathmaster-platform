@@ -52,6 +52,18 @@
 
 **On main `2e9ff54b9` (with #929):** all fifteen apply by plain `git am` as they are, each checked alone (`EXIT-TICKET-BACK-UNTIMED` and `REPAIR-IMPORT-KEEPS-SECTION` on the one they sit on), with the ledger at 0. The two Library patches together meet in one ledger record: the second needs it joined by hand, every entry kept.
 
+## Five held cuts of 23 December, on main `2e9ff54b9927` (being checked, not delivered)
+
+The builds, the screens and the full suite are still running. Nothing here is ready for an audit until this line says so.
+
+| Patch | sha256 | tree |
+| --- | --- | --- |
+| `HELD-EDITOR-SHOWS-THE-QUESTION` | `705ecbb2d282cca474567ddbb0a25c32c8fabf3b5f9d66eec9dbec369250f420` | `95911c528053` |
+| `HELD-CLIPBOARD-REFUSED-IN-WORDS` | `4c3c28081cd2f61da887d139ca38740b2c838ea54fb109cafbc76fdaffa7833a` | `b1f7f124b5cc` |
+| `HELD-REPAIR-SAYS-WHAT-CHANGED` | `7522f761abfebededc47e1db6972d4bcdab3ab8c3647c4224458c91055bf2888` | `c6f293300510` |
+| `HELD-REPAIR-CENTER-PLAIN-WORDS` | `57ac753809f0a9314d1e2d964223552b712125c7610342daf6899291fa450479` | `bfdbb9ef77fe` |
+| `HELD-EDITOR-COUNTS-QUESTIONS` | `50dad4c80f5f75c0d4ef11623a6652d3c817c3b45f774147d40281751d35a4f1` | `b88783ef2e36` |
+
 ## `LIBRARY-FILTERS-SAID` and `HELD-LIBRARY-OPENS-ITS-LESSON`
 
 Both on main `e9327740c`, seen first on that main and then with each patch: the real app on the sealed rig, today's teacher view, 1366 and 1024 by 768. A made-up school with two classes and seven lessons. The new teacher view, where the accessibility review found them, was not opened. The two change different lines of `src/AssignmentLibraryBase.jsx`; the second of them to land meets the first in the ledger record only.

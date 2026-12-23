@@ -1,0 +1,267 @@
+From 1911f1221152e999cb54ef2923bfcfe9f18fba6e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:20:42 +0000
+Subject: [PATCH 1/2] The question editor shows each question as a teacher can
+ read it
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../notes/editor-shows-the-question.md        | 11 +++
+ src/AssignmentQuestionEditorBase.jsx          | 14 ++--
+ .../teacher/EditorQuestionWords.jsx           | 18 +++++
+ .../assignments/questionWordsForTeacher.js    | 26 +++++++
+ .../platform/editorShowsTheQuestion.test.mjs  | 78 +++++++++++++++++++
+ 5 files changed, 142 insertions(+), 5 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/editor-shows-the-question.md
+ create mode 100644 src/components/teacher/EditorQuestionWords.jsx
+ create mode 100644 src/platform/assignments/questionWordsForTeacher.js
+ create mode 100644 tests/platform/editorShowsTheQuestion.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/editor-shows-the-question.md b/docs/plans/switch-ledger/notes/editor-shows-the-question.md
+new file mode 100644
+index 000000000..915277971
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/editor-shows-the-question.md
+@@ -0,0 +1,11 @@
++# The question editor shows each question as a teacher can read it (lane: polish fixes, assignments and Library)
++
++Box **a**: no switch. Words a teacher sees in Assignments, ⋮, Edit Questions.
++
++**What was wrong:** the cards showed the stored wording with its blanks and the program's name for the tool: "Solve {{equation}}." beside "stepAlgebra". 471 of the 1,729 built-in questions have blanks. A teacher could not tell which question they were changing or removing.
++
++**What changes:** a question with blanks is shown filled in, "For example: Solve 4x + 3 = −13.", with its mathematics drawn, always with the same numbers. The label says "Step-by-step algebra workspace", "Multi-part response", "Matrix Lab". The box that asks before a question is removed says the same words. Long wording is cut at four lines, where it was cut at 240 characters.
++
++**What does not:** the stored question, and what a student gets.
++
++Held by `tests/platform/editorShowsTheQuestion.test.mjs`.
+diff --git a/src/AssignmentQuestionEditorBase.jsx b/src/AssignmentQuestionEditorBase.jsx
+index 13d3ac2e5..622329ab7 100644
+--- a/src/AssignmentQuestionEditorBase.jsx
++++ b/src/AssignmentQuestionEditorBase.jsx
+@@ -39,6 +39,9 @@ import { parseSafeLiveRepairPack, prepareSafeLiveRepairPack } from './platform/a
+ import { normalizeQuestionWeight, questionWeightShares } from './platform/grading/questionWeights.js';
+ import { suggestedQuestionWeight } from './platform/grading/questionWeightSuggestion.js';
+ import { V5_SECTION_TITLES } from './platform/contract/assignmentSchemaV5.js';
++import EditorQuestionWords from './components/teacher/EditorQuestionWords.jsx';
++import { questionWordsForTeacher } from './platform/assignments/questionWordsForTeacher.js';
++import { toolWorkLabel } from './platform/assessment/secureToolWorkSummary.js';
+ import {
+   carryQuestionValue,
+   describeQuestionValue,
+@@ -63,9 +66,10 @@ const ensureQuestionIds = (questions = []) => questions.map((question, index) =>
+   questionId: question.questionId || `legacy_${index + 1}_${newQuestionId()}`,
+ }));
+ 
+-const promptSummary = (question) => String(
+-  question.prompt || question.scenario || question.title || question.mathDisplay?.value || 'No prompt supplied',
+-).replace(/\s+/g, ' ').trim();
++const promptSummary = (question) => {
++  const { words, example } = questionWordsForTeacher(question);
++  return example ? `For example: ${words}` : words;
++};
+ 
+ // The colours of a supersession notice, from the theme's semantic tokens so
+ // it reads in dark mode too.
+@@ -740,8 +744,8 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+                 >
+                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: '14px', alignItems: 'flex-start', flexWrap: 'wrap' }}>
+                     <div style={{ flex: '1 1 430px' }}>
+-                      <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}><strong style={{ fontSize: 'calc(16 * var(--mm-px))' }}>Question {index + 1}</strong><span style={{ padding: '3px 7px', borderRadius: '999px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>{question.type}</span>{excluded && <span style={{ padding: '3px 7px', borderRadius: '999px', background: '#5f6368', color: '#fff', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>EXCLUDED</span>}{supersessionSummary?.badge && <span data-supersession-badge style={{ padding: '3px 7px', borderRadius: '999px', background: supersessionTone.background, color: supersessionTone.text, border: `1px solid ${supersessionTone.border}`, fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>{supersessionSummary.badge}</span>}</div>
+-                      <p style={{ margin: '8px 0 0', color: 'var(--mm-text)', lineHeight: 1.45 }}>{promptSummary(question).slice(0, 240)}</p>
++                      <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}><strong style={{ fontSize: 'calc(16 * var(--mm-px))' }}>Question {index + 1}</strong><span style={{ padding: '3px 7px', borderRadius: '999px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>{toolWorkLabel(question.type)}</span>{excluded && <span style={{ padding: '3px 7px', borderRadius: '999px', background: '#5f6368', color: '#fff', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>EXCLUDED</span>}{supersessionSummary?.badge && <span data-supersession-badge style={{ padding: '3px 7px', borderRadius: '999px', background: supersessionTone.background, color: supersessionTone.text, border: `1px solid ${supersessionTone.border}`, fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>{supersessionSummary.badge}</span>}</div>
++                      <EditorQuestionWords question={question} />
+                       <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '9px' }}>
+                         {metadataSummary.primary.map((code) => <span key={code} style={{ padding: '3px 7px', borderRadius: '999px', background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>TEKS {code}</span>)}
+                         {metadataSummary.dok && <span style={{ padding: '3px 7px', borderRadius: '999px', background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>DOK {metadataSummary.dok}</span>}
+diff --git a/src/components/teacher/EditorQuestionWords.jsx b/src/components/teacher/EditorQuestionWords.jsx
+new file mode 100644
+index 000000000..bc2652670
+--- /dev/null
++++ b/src/components/teacher/EditorQuestionWords.jsx
+@@ -0,0 +1,18 @@
++import { memo } from 'react';
++import MathText from '../common/MathText.jsx';
++import { questionWordsForTeacher } from '../../platform/assignments/questionWordsForTeacher.js';
++
++/**
++ * A question's words on its card in the question editor, with its mathematics
++ * drawn, cut at four lines. It draws again only when its question changes, not
++ * at every key pressed in the editor.
++ */
++export default memo(function EditorQuestionWords({ question }) {
++  const { words, example } = questionWordsForTeacher(question);
++  return (
++    <p style={{ margin: '8px 0 0', color: 'var(--mm-text)', lineHeight: 1.45, display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 4, overflow: 'hidden' }}>
++      {example && 'For example: '}
++      <MathText>{words}</MathText>
++    </p>
++  );
++});
+diff --git a/src/platform/assignments/questionWordsForTeacher.js b/src/platform/assignments/questionWordsForTeacher.js
+new file mode 100644
+index 000000000..8080c12d4
+--- /dev/null
++++ b/src/platform/assignments/questionWordsForTeacher.js
+@@ -0,0 +1,26 @@
++import { generateQuestion } from '../../problemGenerator.js';
++
++const BLANK = /\{\{[^{}]*\}\}/;
++const wordsOf = (question) => String(
++  question?.prompt || question?.scenario || question?.title || question?.mathDisplay?.value || 'No prompt supplied',
++).replace(/\s+/g, ' ').trim();
++
++/**
++ * A question's words as a teacher can read them. One written with blanks
++ * ("Solve {{equation}}.") is filled by the generator that fills it for a
++ * student, always from the same draw, and is marked an example. One that
++ * cannot be filled shows ____ for each blank.
++ */
++export const questionWordsForTeacher = (question) => {
++  const words = wordsOf(question);
++  if (!BLANK.test(words)) return { words, example: false };
++  let filled = '';
++  try {
++    filled = wordsOf(generateQuestion(question, `preview|preview|${question.questionId}`));
++  } catch {
++    // The blanks are shown instead.
++  }
++  return filled && !/\{\{/.test(filled)
++    ? { words: filled, example: true }
++    : { words: words.replace(new RegExp(BLANK, 'g'), '____'), example: false };
++};
+diff --git a/tests/platform/editorShowsTheQuestion.test.mjs b/tests/platform/editorShowsTheQuestion.test.mjs
+new file mode 100644
+index 000000000..eed33554c
+--- /dev/null
++++ b/tests/platform/editorShowsTheQuestion.test.mjs
+@@ -0,0 +1,78 @@
++/*
++ * THE QUESTION EDITOR SHOWS EACH QUESTION AS A TEACHER CAN READ IT.
++ *
++ * Its cards read "Solve {{equation}}." beside "stepAlgebra": the stored
++ * wording, with its blanks, and the program's name for the tool.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++
++import { questionWordsForTeacher } from '../../src/platform/assignments/questionWordsForTeacher.js';
++import { flattenV5Sections } from '../../src/platform/contract/assignmentSchemaV5.js';
++import { compileTeacherImport } from '../../scripts/check-teacher-import.mjs';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let Screen;
++let EditorQuestionWords;
++before(async () => {
++  loader = await startRerenderingLoader();
++  Screen = (await loader.ssrLoadModule('/src/AssignmentQuestionEditorBase.jsx')).default;
++  EditorQuestionWords = (await loader.ssrLoadModule('/src/components/teacher/EditorQuestionWords.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(() => loader?.close());
++
++const textOf = (node) => {
++  if (node == null || typeof node === 'boolean') return '';
++  if (Array.isArray(node)) return node.map(textOf).join('');
++  return typeof node === 'object' ? textOf(node.props?.children) : String(node);
++};
++
++const text = fs.readFileSync(new URL('../../teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json', import.meta.url), 'utf8');
++const lesson = compileTeacherImport(text).model.assignmentV5;
++const questions = flattenV5Sections(lesson);
++const blanks = questions.filter((question) => /\{\{/.test(question.prompt));
++
++test('a question with blanks is shown filled, as an example, and always the same one', () => {
++  assert.ok(blanks.length > 10, 'the premise: the built-in lesson is written with blanks');
++  for (const question of blanks) {
++    const shown = questionWordsForTeacher(question);
++    assert.equal(shown.example, true, question.prompt);
++    assert.doesNotMatch(shown.words, /\{\{|undefined|NaN/, question.prompt);
++    assert.deepEqual(questionWordsForTeacher(question), shown, 'the same numbers every time');
++  }
++});
++
++test('a question with no blanks is shown as it is, and one that cannot be filled shows a gap', () => {
++  assert.deepEqual(questionWordsForTeacher({ questionId: 'a', type: 'multiAnswer', prompt: 'Solve  2x = 6.' }), { words: 'Solve 2x = 6.', example: false });
++  assert.deepEqual(questionWordsForTeacher({ questionId: 'a', type: 'multiAnswer', scenario: 'Ana has {{n}} pens.' }), { words: 'Ana has ____ pens.', example: false });
++});
++
++test('the editor\'s cards carry the readable words and the tool\'s own name', () => {
++  const view = mount(Screen, { assignment: { ...lesson, id: 'lesson', title: 'Lesson' }, hasLiveProtection: false, onSave() {}, onClose() {} });
++  const card = (number) => findElement(view.output, (node) => node.type === 'article' && node.props['data-question-card'] === number);
++  questions.forEach((question, index) => {
++    const words = findElement(card(index + 1), (node) => node.type === EditorQuestionWords && node.props.question.questionId === question.questionId);
++    assert.ok(words, `Question ${index + 1} is drawn by EditorQuestionWords`);
++    assert.ok(!textOf(card(index + 1)).includes(question.type), `Question ${index + 1} does not say "${question.type}"`);
++  });
++  assert.match(textOf(card(questions.findIndex((question) => question.type === 'stepAlgebra') + 1)), /Step-by-step algebra workspace/);
++});
++
++test('the box that asks before a question is removed shows the same words', async () => {
++  const asked = [];
++  globalThis.window = { alert() {}, confirm: (message) => { asked.push(message); return false; } };
++  try {
++    const view = mount(Screen, { assignment: { ...lesson, id: 'lesson', title: 'Lesson' }, hasLiveProtection: false, onSave() {}, onClose() {} });
++    const card = findElement(view.output, (node) => node.type === 'article' && node.props['data-question-card'] === questions.indexOf(blanks[0]) + 1);
++    await findElement(card, (node) => node.type === 'button' && textOf(node) === 'Remove').props.onClick();
++  } finally {
++    delete globalThis.window;
++  }
++  assert.equal(asked.length, 1);
++  assert.match(asked[0], /For example: /);
++  assert.doesNotMatch(asked[0], /\{\{/);
++});
+-- 
+2.43.0
+
+
+From ad0445ed275ee01fa9c9283dacbadf2a8cd5d912 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:20:43 +0000
+Subject: [PATCH 2/2] Switch ledger: The question editor shows each question as
+ a teacher can read it
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../switch-ledger/src/AssignmentQuestionEditorBase.jsx.json  | 5 +++++
+ .../src/components/teacher/EditorQuestionWords.jsx.json      | 3 +++
+ .../src/platform/assignments/questionWordsForTeacher.js.json | 3 +++
+ 3 files changed, 11 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/EditorQuestionWords.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/assignments/questionWordsForTeacher.js.json
+
+diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+new file mode 100644
+index 000000000..f3b508676
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"0b3e1b246cb1ab43","at":"+747,2","box":"a","what":"Questions with blanks are shown filled in, and the tool by its name, for the owner's yes (notes/editor-shows-the-question.md)"},
++{"key":"27f499657432f8f4","at":"+42,3","box":"a","what":"Questions with blanks are shown filled in, and the tool by its name, for the owner's yes (notes/editor-shows-the-question.md)"},
++{"key":"3ec297f500c40651","at":"+69,4","box":"a","what":"Questions with blanks are shown filled in, and the tool by its name, for the owner's yes (notes/editor-shows-the-question.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/EditorQuestionWords.jsx.json b/docs/plans/switch-ledger/src/components/teacher/EditorQuestionWords.jsx.json
+new file mode 100644
+index 000000000..0f3e16228
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/EditorQuestionWords.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"3f858109354d4fea","at":"+1,18 (added)","box":"a","what":"Questions with blanks are shown filled in, and the tool by its name, for the owner's yes (notes/editor-shows-the-question.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/assignments/questionWordsForTeacher.js.json b/docs/plans/switch-ledger/src/platform/assignments/questionWordsForTeacher.js.json
+new file mode 100644
+index 000000000..04074a2fa
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/assignments/questionWordsForTeacher.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"176f110aaa6cc859","at":"+1,26 (added)","box":"a","what":"Questions with blanks are shown filled in, and the tool by its name, for the owner's yes (notes/editor-shows-the-question.md)"}
++]
+-- 
+2.43.0
+
