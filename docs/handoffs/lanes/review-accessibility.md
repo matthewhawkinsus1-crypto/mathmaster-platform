@@ -1343,6 +1343,15 @@ F65's earlier table came from a stand-in page; this one is the real app.
 - Of the 27 browser jobs for the eleven on `c9734b4b6bbe`: accessibility ratchet, contrast and targets, contrast dark, keyboard and names, teacher large text 1 to 3, teacher screens sweep 1 to 3, math tools lab contrast, new teacher view, readability, both forced-colours jobs, Live Challenge, and any step of the journeys that measures a box.
 - Every earlier layout check on this page by large text, text spacing, target size or clipping, F19 and P51 among them. **Not measured again yet.**
 
+**Corrected by the lanes lead, 14:36 UTC:** Inter is not always the easier font. Text in "Segoe UI" is narrower on CI than in Inter, so a layout red seen in Inter may be false too. **Two held patches here were shaped by a layout red seen in Inter; each is looked at again in CI's fonts before it stands:**
+
+| Patch | What was seen in Inter | Checked again |
+|---|---|---|
+| `DISCIPLINE-PRESS-SAID` | Undo is laid beside the buttons, above them on a phone, because with Undo in the row a mouse press was lost at 390 | its scene in the teacher screens sweep, among the 38 jobs now running |
+| `STAAR-REFERENCES-WINDOW-FITS-ALONE` (F30) | the References window ended below a short screen. Its place and height are set in pixels, not by text | its own check, on main and with the patch, after the 38 jobs |
+
+No patch of this lane was refused or withdrawn because of a layout red.
+
 **What keeps its result, drawn in Inter:** private-controls (presses, requests and records; its P7 and P8 find the button's place each time, in whatever font); the STAAR graph rerun; every held-key, focus and saved-record check. `tests/platform`, `tests/tools`, the plain checks and the emulator suites draw nothing.
 
 **Pictures** on this page are in Inter, except these, taken again in CI's fonts: the three of F63 and the two of F65 (now from the real teacher app, with a made-up student).
