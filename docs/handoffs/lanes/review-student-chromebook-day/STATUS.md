@@ -1,6 +1,6 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-23 07:36 UTC. Findings: `../review-student-chromebook-day.md` (27). Patches are files under `slice-patches/`,
+As of 2026-12-23 07:34 UTC. Findings: `../review-student-chromebook-day.md` (27). Patches are files under `slice-patches/`,
 applied nowhere.
 
 | Patch | Finding | State | sha256 | Cut on, tree |
