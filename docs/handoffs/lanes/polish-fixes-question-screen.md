@@ -260,6 +260,7 @@ Raised only, newest first. A row that one of this lane's waiting patches fixes n
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Grades, See results, Continue Exit ticket Recovery, laptop | The "2 Recovery opportunities" notice sits over the end of the page and covers Submit until it is closed | yes | student | not traced | the repo's made-up Recovery student, 1366 by 768, main `2e9ff54b9` |
 | Secure Test, 11 of 12 tool questions, laptop | Next, Previous and "Review and submit" are below the window when the question opens | yes | student | `src/components/assessment/SecureExamContainer.jsx` (claim 9, held) | Test practice sandbox, tool sample questions |
 | Secure Test, windows 1400 px and wider, both tools open, after a question with a wide tool | The question is squeezed. Not at 1366, as this row first said: that came from my script | yes | student | held by `claude/lane-secure-test-squeeze` | that lane's page, picture 06 |
 | My Math Path and lessons, Complex Plane | "Multiply by i^1", "3 + 1i", axes x and y | yes | student | `src/tools/complexPlane/ComplexPlaneLab.jsx` | the tool's sample question. Patch: COMPLEX-PLANE-NOTATION |
