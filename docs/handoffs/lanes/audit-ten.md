@@ -32,7 +32,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | GEOMETRY-A6-SHAPES-SWITCH `5fc176f828f8…`, on GEOMETRY-B2 | **TAKE** for the marking, both switches off |
 | GEOMETRY-A7-PRINT `99d77211a4a6…`, on GEOMETRY-A6 | **TAKE WITH CHANGES**: no student copy shows an answer, but some "put in order" keys leave lines without a number. The lane says the fix is in PRECALCULUS-E2-AUDIT-FIXES, which I have not seen yet. A7 is switched off, so it may land first; its switch must stay off until E2 is in |
 | GEOMETRY-B3-AUDIT-FIXES `09db71c6c847…`, on GEOMETRY-A7 | **TAKE** (the grading half), final: the lane's full run is clean, 22,250 tests, 0 fail. Its switch stays off |
-| PLANE-SPACE-2 to 7, cut again (`48956ac12a21…`, `2b40f5313213…`, `f2e2618de3be…`, `6b5bef1e2bc8…`, `f2c966955c89…`, `0412110b0709…`) | **TAKE** for the marking, switch off, each once its full run is clean. **Patches 2, 3 and 4 are final**: the lane reports 22,117 tests, 0 fail, 2 skipped on each (their runs, not mine). 4 to 7 were cut again for the screens; every line they change in server code and emulator tests is the same as in the cut I read. The owed change is made: the off build is main's, file for file. The screens are audit eight's |
+| PLANE-SPACE-2 to 7, cut again (`48956ac12a21…`, `2b40f5313213…`, `f2e2618de3be…`, `6d081171ab62…`, `1cb4d9daacbb…`, `6555d45b1f9d…`) | **TAKE** for the marking, switch off, each once its full run is clean. **Patches 2, 3 and 4 are final**: the lane reports 22,117 tests, 0 fail, 2 skipped on each (their runs, not mine). 4 to 7 were cut again for the screens; every line they change in server code and emulator tests is the same as in the cut I read. The owed change is made: the off build is main's, file for file. The screens are audit eight's |
 | ADDITIVE-INVERSE-QUESTION `fbce7ccd2416…`, on main `870b3d781` | **TAKE**, final: the lane reports a clean full run (22,112 tests, 0 fail) |
 | ANSWER-CHECK `97d5c7d44137…` and ANSWER-CHECK-2 `9134298edc59…` | **TAKE** both: nothing loads them. What was owed is in ANSWER-CHECK-3 |
 | ANSWER-CHECK-3 `f255823de046…`, after ANSWER-CHECK-2 | **TAKE**: nothing loads it. Two things are owed before any screen shows "checked": guided notes, and hints that name a wrong answer in words |
@@ -1096,3 +1096,10 @@ The rule is the right one, and the server and both boards use the same code. Its
 - **What is left is narrow:** an example that solves its own problem rightly, then gives the same value as this question's answer ("Solve 3x = 15. x = 5. Yours is the same: x = 5"). A teacher who reads the example sees it.
 - "x must be 5" and "x = 2 or 5" are now found. "You get 5", "5 = x" and "No value of x works" are not, so the screen has to say that the hints still need reading. The lane has agreed to that.
 - 7 of 7 faults of mine are red, 166 of 166 related tests pass, ledger 0 against main, lint 0. **Not run:** the full suite, the build, and the lane's count of 126 in 1,826.
+
+## PLANE-SPACE-5, 6 and 7, cut once more (`6d081171ab62…`, `1cb4d9daacbb…`, `6555d45b1f9d…`): the verdict stands
+
+- The lane's full run of patch 5 failed one test: a constant that ships off had no row in the list of switches. I got the same failure on the old tree (`ba7b2c2135`), and it is gone on the new one (`e43b3cb7b3`).
+- The new patch 5 differs from the old by one line in one document. Patches 6 and 7 carry the same changes as before; only their place in the chain moved. All seven patches applied from the lane's branch give the trees it states.
+- I missed this one: I had not run that test on patch 5.
+- 113 of 113 Plane Space and switch-list tests pass on the last tree, and the ledger is 0 for 5, 6 and 7, each against the patch before it. **Still owed, by the lane:** a clean full run of 5, 6 and 7. Until then, do not use the older files.
