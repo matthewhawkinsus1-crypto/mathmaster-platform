@@ -212,7 +212,15 @@ Checked against main `e9327740ce0d`, the rows' HELD BY words, and 1,083 patch fi
 
 **Looked at and not taken:** 231, 232, 233, 318, 322, 324, 325 and the open halves of 166 and 256 are drawn from `src/app/student` or `src/App.jsx` (the integrator's). 236 is in `SecureExamContainer.jsx`, where three lanes already are. 237 and 238 are Recovery. 387 is held: `LC-SHARED-DEVICE.patch`, `claude/lane-live-challenge-game-design`. The white letters A to D on My Math Path are held: `A11Y-K`. 343 is question content.
 
-## On the newest main, `dc8f618d28a3` (15:25 UTC, 23 December)
+## Main moved to `c31cb695c453` (16:37 UTC, 23 December)
+
+Two merges: #941 (lesson content and its marking) and #948 (a reopened Warm-Up). 157 files, none of them mine; under `src/` only `pathReleaseManifest.generated.js`.
+
+- **All 26 apply unchanged, same sha256.** Stacked with `ALL-26-STACKED.patch`: tree `b404ade08991`, ledger exit 0. Nothing else has run on this base.
+- **The browser jobs stay on `dc8f618d28a3`** unless the lanes lead says otherwise: main now moves about once an hour and the 82 take many hours, so a list that follows it never ends. At the end, the jobs that open what these merges changed run again on the newest main; `tests/browser/teacherWorkflow/fakeServer.js`, which the student and teacher journeys use, is the one browser file that moved.
+- **First group on `dc8f618d28a3`: 8 of 8 pass** (Live Challenge, the pass-3 emulator jobs, keyboard and names, which has ROW-109's and ROW-180's own check).
+
+## On `dc8f618d28a3` (15:25 UTC, 23 December)
 
 - **24 of the 26 apply unchanged, same sha256. Two are re-cut**, because main (#936, Live Challenge on a shared device) changed lines beside theirs. git merged the code with no clash; the added and removed code and test lines are the same as before, but for one line of ROW-109's own scene. **My first re-cut of ROW-109, `ab6d088c9d0a`, is withdrawn: the audit found its browser scene red.** Main now keeps a round's saved result under a key with the student in it, and my scene still used the old key. The product code was right. One line of the check changed.
 
