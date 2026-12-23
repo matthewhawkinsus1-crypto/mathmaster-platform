@@ -2,6 +2,51 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Accessibility review: the conduct press cut again, and three that follow (23 December 2026)
+
+**Every verdict here waits for one thing more: CI's browser checks.** The lane rules now ask for them before a patch is taken. The lane is running them on all nine of its patches together, and its full suite on the re-cut set is owed too. The same holds for my verdicts lower down this page of the same morning: the five of teacher data batch six, `ATTENDANCE-FIRST-MARK-WORDS` and `ADD-A-REWARD-NOT-IN-ERROR`. I am running the jobs that reach those screens myself, and will write the results here.
+
+**Covers:** branch `claude/lane-review-accessibility` at `47c12e98a`, on main `2e9ff54b9927`. I rebuilt every tree from scratch, and all four are the lane's.
+
+| Patch | sha256 | Tree | Verdict |
+| --- | --- | --- | --- |
+| `DISCIPLINE-PRESS-SAID` (was `14b3dc5bad07`) | `69048cd17055` | `c5a0e7e55b31` | **CONFIRMED**, once the owner says yes |
+| `DISCIPLINE-HELD-KEY-ONCE-AFTER-PRESS-SAID` | `119397925e58` | `17ae434cf148` | **TAKE once the owner says yes** |
+| `DISCIPLINE-UNDO-KEEPS-PLACE-AFTER-PRESS-SAID` | `8695885e8083` | `e1677f217fe0` | **TAKE WITH ONE CHANGE** |
+| `REWARD-SUGGESTION-KEEPS-PLACE-AFTER-ADD-A-REWARD` | `9101dacf0098` | `1587f59f0f74` | **TAKE WITH ONE CHANGE** |
+
+**Question for the owner, on the held key:** "Today, holding Enter down on a violation button records one violation for every repeat of the key. Should one held press count once?" The first question, on what is said after a press, stands as written below.
+
+### `DISCIPLINE-PRESS-SAID`
+
+- **The lane was right to differ from me.** The line I gave cures the lost mouse press at 1366 and 1024, the two widths I tried; the lane shows it does not at 390. Undo now lies beside the buttons, or above them on a phone, and moves nothing. I pressed all four buttons with the mouse while Undo had the keyboard, at 1366, 800 and 390 wide: each press was recorded. Undo covers no name, button or link at any of the three.
+- The other two changes are in. The new test goes red with another student's violations counted, and with another class's. The count is held by a new scene in `teacherScreensA11ySweep.mjs`, which CI runs. I did not run that scene.
+
+### `DISCIPLINE-HELD-KEY-ONCE`
+
+- Enter held for six key events recorded one tardy. Two presses after it recorded two more. Space held recorded one, and a mouse press one. My two breaks went red.
+
+### `DISCIPLINE-UNDO-KEEPS-PLACE`: the change
+
+- **The page jumps for a teacher using the mouse.** With a student's buttons scrolled off the top, pressing Undo in the list with the mouse moved the page from 924 to 211. On main it hardly moves (924 to 885, as the line goes).
+- `src/components/teacher/DisciplineTracker.jsx`: `keepPlaceInRow` takes a second argument, `byMouse`, and ends `place.focus({ preventScroll: byMouse });`; the button calls `keepPlaceInRow(event.currentTarget, event.detail > 0)`. A press by key has `detail` 0.
+- Tried: by mouse the page then does as main's. By key, focus still goes to the student's group. The tracker's 85 tests pass. It needs a line in its test for each of the two.
+- My two breaks of the patch went red.
+
+### `REWARD-SUGGESTION-KEEPS-PLACE`: the change
+
+- **The same with the mouse:** adding a suggestion moved the page from 2573 to 3163. Main stays at 2573.
+- `src/components/rewards/ClassRewardCatalogEditor.jsx`: a ref `byMouse`, set in the button's `onClick` to `event.detail > 0`, and `nextPlace.current?.focus({ preventScroll: byMouse.current });`.
+- Tried: by mouse the page stays where it was; by key the next suggestion is focused and in view. Its four tests pass. It needs a line in its test too.
+- If the lane thinks the move helps a teacher with a mouse, that is a visible change and a question for the owner, not a fix.
+- Enter held on a suggestion adds one. After the last suggestion, focus is on the heading. My three breaks went red.
+
+### What I ran
+
+- Tests, with the related ones: 83, 87, 85 and 214 pass; 0 fail. Switch ledger: exit 0 on each. First load by content: 0 bytes on every page, for each.
+- In a browser, outside network blocked and logged, made-up school, side menu, Discipline Tracker; and Classes, a class, its reward list. At 1366 by 768, and the first patch at 800 and 390 as well.
+
+**Not run by me:** the full platform suite, the emulator suites, CI's browser checks on these four, the four joined, and a real screen reader.
 ## Coordinator reports, the two re-cuts: both CONFIRMED (23 December 2026)
 
 **Covers:** branch `claude/lane-coordinator-reports-design` at `fa9ad5c29`, on main `e9327740c`. I rebuilt both trees from scratch, and both are the lane's. All five patches on the newer main `2e9ff54b9927` give `f5b3cc2a25b0`, also the lane's.
