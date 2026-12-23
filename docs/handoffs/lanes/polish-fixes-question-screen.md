@@ -231,6 +231,24 @@ The scripts and the measurements are beside the pictures, in `polish-fixes-quest
 
 ## Verdicts and rulings
 
+- **11:36 UTC, the lanes lead, to every lane:** main moved to `5e709c6d28ac` (#940). Four files differ from `c9734b4b6bbe`. "RULING: do not restart a run that is in progress on c9734b4b6bbe. Finish it and label every result with that base." Then re-apply on the new main, record the tree, and run there the tools tests, CI's plain checks, `switchLedger.test.mjs`, and anything that `functionOperationsMath.mjs` touches. Neither main's CI run is to be cited as green yet.
+  - **Applied on `5e709c6d28ac`, with no re-cut needed; the short list there is still to run.** Trees:
+
+    - `ANSWER-BOX-EMPTY-UNDER-EXAMPLE`: `207d772cc05346122041d4d370d76917f77197c2`
+    - `BUILDER-OPENS-EMPTY`: `65d9013ad8834ff19838172710a2b57f4f9cbd12`
+    - `CALCULATOR-POINT-HINT`: `15a0e7c61c75baef2af4ee292dabbaf5598213b5`
+    - `COMBINED-NINETEEN`: `19483697d5606e76b083bd270a5b5f9d2cb19402`
+    - `CORRECT-KEEPS-THE-WORK`: `26f0fea2faae76c132474d24c7bd391259f82bd8`
+    - `LOADING-THE-TOOL`: `8fa86b3e961d98dd198fbce01a5ebd6df1935fe6`
+    - `MAPPING-CIRCLES-IN-THE-OVAL`: `0f52ca0f368ab25dfae39ca4d910eef0974999fe`
+    - `MATH-SAMPLE-PALE-IN-DARK`: `187ce70c814db8779916e7d92f6a73756e061a43`
+    - `ONE-SUBMIT-IN-WORK-VIEW`: `911ff2845c52562bf1bd7ed6da80eb6384ef599d`
+    - `POINT-CARD-SAYS-X-ONCE`: `a96af797a74032a99e33f249120d2c24ee9b50bc`
+    - `REGRESSION-TABLE-DRAWN`: `cacc3b5ff507c82cae4fd83f19706414629d373c`
+    - `STAAR-TASK-CARD-PINNED`: `7fadc69f938354e9cf1060b8a6e727fd61961103`
+    - `STAAR-ANSWER-BOX-COLOURS`: `7107a3b6424fa6087baf082ba885dc38196d5625`
+    - `STAAR-EVERY-WORD-COLOURS`: `59cdd32dd75b647038198956dbe00b3b73da77e0`
+    - `STAAR-EVERY-WORD-COLOURS` is on top of the answer box one.
 - **10:59 UTC, the lanes lead, to every lane cutting on the new main:** keep a switch-ledger record's rows in key order, and run `tests/platform/switchLedger.test.mjs` on each patch alone and combined. **Done:** exit 0 on all twelve.
 - **10:19 UTC, the lanes lead, to every lane:** main moved to `c9734b4b6bbe`; cut there, and run `tests/platform`, `tests/tools`, CI's plain checks and CI's browser jobs there. **Done** for COMBINED-NINETEEN and the eleven, except the browser jobs, which run next. The two STAAR colour patches, the step solver patch and the task band patch are cut there too, in scratch, their suites still to run. Row 33 waits: the teacher half, `POLISH-33-PAGE-WIDTH`, no longer applies there, because of a ledger record.
 - **10:18 UTC, audit two** (full text on `claude/lane-audit-two` at `ab269d95f`): two of this lane's edited checks were weaker than what they replaced, `studentAccessibleNames` and `comparisonInView`, with the exact change for each. **Done,** as written.
