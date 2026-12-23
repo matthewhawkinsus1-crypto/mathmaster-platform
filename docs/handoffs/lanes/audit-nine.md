@@ -52,6 +52,14 @@ Each changes the usual view, so each also needs the owner's yes.
 - **If #928 is in first,** use the lane's `row-20-with-928` diff `54e2b48539a9` for patch 20.
 - **Passed earlier:** ledger, lint, build, first load unchanged, browser journeys and screen pictures, on main and on top of #926 with #928. My earlier related tests did not include this check, because the base I used was older.
 
+## The STAAR walk waits for its question: TAKE
+
+`claude/lane-accessibility-fixes` at `1fd142d4c`, `slice-patches/staar-walk/STAAR-WALK-WAITS-FOR-ITS-QUESTION.patch`, sha256 `0fae14defaa9`, tree `ffd3ca4583bf` on main `c9734b4b6`. One browser check, two lines, no product code, so no owner's yes.
+
+- **The fault is real.** Five walks side by side on main: "question 4 draws a plane" failed four times, in three of the five walks. The walk took question 3's graph for question 4's. It can turn CI red on any pull request.
+- **The fix is right.** Five walks with it: 279 checks pass in each, 0 fail. Nothing it checks is dropped: with question 4's graph taken away, it still fails.
+- **Also:** ledger and lint exit 0. It applies on main `5e709c6d2` and after the four pull requests.
+
 ## The landing order on main `c9734b4b6bbe`: #901, #925, #926 and #928 TAKE, in that order, once CI's full run passes on each
 
 **Main has moved once more, to `5e709c6d28ac`: #940, four files that none of the four pull requests touch.** #901's pushed join (`8de344754a92`) has the tree below, and need not be joined again. The trees to expect are the confirmed ones plus exactly those four files, ledger exit 0 at each step: after #901 `8ebaa942188a`, then #925 `617d7ba55ae9`, then #926 `d13e79ebac1d`, then #928 `13d12254167b`. 301 tests around #901 and #940 pass on the last one, 0 fail.
@@ -189,7 +197,7 @@ Main now also holds #922, #923, #930 to #933, #937 and #939. The teacher view la
 | the same, third cut | `cb65c1e72ae1` | `07c2dc97c269` | void: it fails the platform suite |
 
 - **The fourth PDF cut, and what I missed.** The third cut, which I had passed, fails `outboundServices.test.mjs`: the PDF's title record names `purl.org`, and every outside address in the code must be on a list. The lane's full suite found it; my related tests did not include that file. I reproduced it: 8 pass and 1 fail on the third cut, 9 pass on the fourth. The one change adds `purl.org` to the names that are never contacted, which is right: it is a fixed label in the file. All three together on `2e9ff54b9`: `375a38cb4f9f`; lint exit 0, and ledger exit 0 on the PDF patch.
-- **My full suite has passed** on all three together, `375a38cb4f9f`: 22,171 pass, 0 fail, 2 skipped. The lane's own, on `73d1e44c145d`, is still running.
+- **My full suite has passed** on all three together, `375a38cb4f9f`: 22,171 pass, 0 fail, 2 skipped. The lane's own passes too, on `73d1e44c145d`: 22,165 pass, 0 fail, 2 skipped. On main `c9734b4b6` the three give `3ec101158824`, with no full suite on that tree.
 - **The cuts before that** added three tests that audit eight asked for, and changed nothing a person meets: only test files differ from `8a124668ba27` and `5e705836ee25`. All three together: `65f6ee1f9c93` on `2e9ff54b9`, `21b8ab38f6ea` on `e9327740c`; ledger and lint exit 0, 34 changed tests pass, both browser checks pass, and two faults of mine were caught by the new tests.
 - **The second cuts of sign-in and the PDF** replace `da0a73f7a9cc` and `fafba95c3dce`, and fix both faults below. I read every line that changed. All three together on `2e9ff54b9`: `1ba53f0976e3`; ledger exit 0 on each, lint exit 0; 267 tests around the two new cuts pass, 0 fail, with no page server running. The PDF's browser check passes, `pdffonts` now shows the font as in the file, and accents and an emoji read back whole.
 - **Sign-in, what was wrong in the first cut:** `accessibilityCertificationContract.test.mjs` now imports `studentShellLargeText.mjs`. That file is a script: importing it starts a browser and its whole walk. With no page server running the test file dies: 0 pass, 1 fail; on plain main, 26 pass. CI's platform job would go red. It can look fine on a machine where the server on port 5188 is up. Read that file as text, as the other tests that name it do, or let it run only when started directly.
@@ -427,7 +435,7 @@ These are verdicts on how the merges are made, not full audits of those pull req
 
 | Patch | sha256 | Tree | Verdict |
 | --- | --- | --- | --- |
-| W | `d06748929048` | `dc606cab3940`, on the join `4d9b05fb27a0` | **TAKE, with the owner's yes:** it changes the usual view |
+| W | `d06748929048` | `dc606cab3940`, on the join `4d9b05fb27a0` | **void on main `c9734b4b6`: #922 changed the same screen, and the lane will cut it again.** It was TAKE, with the owner's yes: it changes the usual view |
 
 Opening a lesson's dates and classes from the Library now takes the keyboard there, and Cancel brings it back beside the lesson. When it is opened from a lesson's own menu, the keyboard stays with that menu's button.
 
