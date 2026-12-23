@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-23, 11:43 UTC: main moved again, to `5e709c6d28ac`
+
+The lead, 11:36 UTC, in full: "to every lane. MAIN MOVED AGAIN: it is 5e709c6d28ac (#940, merged 11:21 UTC). Only four files differ from c9734b4b6bbe: functionOperationsMath.mjs, its switch-ledger file, one note and one new tools test. RULING: do not restart a run that is in progress on c9734b4b6bbe. Finish it and label every result with that base. When it ends (or now, if you are idle): re-apply your patches on 5e709c6d28ac, record the new final tree, and run there the tools tests, CI's plain checks, tests/platform/switchLedger.test.mjs, and anything of yours that functionOperationsMath.mjs touches. If a patch no longer applies, re-cut it and send the new sha256 to your audit. Main's own CI run on 5e709c6d28ac is 51319766208, pending at 11:34; the run on c9734b4b6bbe had not finished: cite neither as green. Write this base change in your status file. No reply needed unless something does not apply."
+
+- **All twenty-one apply unchanged; no hash changes.** Trees are in the README. `switchLedger.test.mjs` exit 0 on each and on all joined (`6a2e7d6d1285`), where `npm run ledger:switches` is exit 0 too, with the two joins in.
+- Nothing of mine reads `functionOperationsMath.mjs`. The one platform test that names it, `algebra2RichReviewTools.test.mjs`, passes on the joined tree.
+- The run on `c9734b4b6bbe` goes on, and its results carry that base. tests/tools and the plain checks are queued on `5e709c6d28ac` behind it.
+
 ## 2026-12-23, 11:36 UTC: audit two's line in REVIEW-ASKS-FIRST; a ledger fault in two pairs
 
 The lead, 11:34 UTC, in full: "Audit two (claude/lane-audit-two @ ca5bafd2a) has changed REVIEW-ASKS-FIRST (old-main 1aeaba4d5d9b) to TAKE WITH CHANGES: with the patch, accessibilityNamedControls.test.mjs no longer sees a panel that ignores its heading level (the patch's own new test does). The line to add is in the audit's file, tried. Put that line into your new-main cut (82de1151c609 becomes a new hash), break it by itself to prove it bites, run switchLedger.test.mjs if the ledger is touched, push, and send the new sha256 and tree to audit two (session_01L3q7PNVcmD93AuaAVGWHfb) and to me, and write it in your status file. Audit two also reports these do not apply alone on c9734b4b6bbe: LOADING-THE-TOOL, ASSIGNMENT-MENU-FITS, REVIEW-TITLE-ONCE, GRAB-THE-GRAPH 02, QUESTION-BENCH-SUBMIT-COUNTS; for each that is yours, say in your status file which patch it rests on or send a re-cut. Carry on with your queued jobs meanwhile."

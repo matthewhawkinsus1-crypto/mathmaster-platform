@@ -52,6 +52,38 @@
 
 **On main `2e9ff54b9` (with #929):** all fifteen apply by plain `git am` as they are, each checked alone (`EXIT-TICKET-BACK-UNTIMED` and `REPAIR-IMPORT-KEEPS-SECTION` on the one they sit on), with the ledger at 0. The two Library patches together meet in one ledger record: the second needs it joined by hand, every entry kept.
 
+## On main `5e709c6d28ac` (23 December, 11:21 UTC), the base now
+
+#940 changed four files, none of them ours. **Every patch applies as it is; no hash changes.** Each second patch of a pair on its first. "Ledger" is `switch-ledger.mjs` against the commit it sits on; "test" is `switchLedger.test.mjs`.
+
+| Patch | Tree | Ledger | Test |
+| --- | --- | --- | --- |
+| ASSIGNMENT-MENU-FITS | `efa78a45a3f1` | 0 | 0 |
+| ASSIGNMENT-MENU-EDIT-QUESTIONS | `3d03e1b80b25` | 0 | 0 |
+| REVIEW-FIRST-BOX-QUIET | `6c5385381243` | 0 | 0 |
+| REVIEW-FIRST-BOX-WORDS | `9f716801b66f` | 0 | 0 |
+| PACING-PLAIN-WORDS | `e828f66484d9` | 0 | 0 |
+| REVIEW-ASKS-FIRST | `be359ffe4703` | 0 | 0 |
+| OLDER-LESSON-WORDS | `a0d68f70e6a7` | 0 | 0 |
+| REVIEW-TITLE-ONCE | `32266d6124e5` | 0 | 0 |
+| EXIT-TICKET-TIMING-ENDS | `9005190481ca` | 0 | 0 |
+| HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE | `69883ac1b746` | 0 | 0 |
+| PASTED-QUESTION-KEEPS-ITS-SECTION | `ca67663fe326` | 0 | 0 |
+| LIBRARY-FILTERS-SAID | `b8a3359d9901` | 0 | 0 |
+| HELD-LIBRARY-OPENS-ITS-LESSON | `560ea05c48d1` | 0 | 0 |
+| HELD-EDITOR-SHOWS-THE-QUESTION | `39a90ea92377` | 0 | 0 |
+| HELD-CLIPBOARD-REFUSED-IN-WORDS | `281770381e02` | 0 | 0 |
+| HELD-REPAIR-SAYS-WHAT-CHANGED | `8d00c4e083b9` | 0 | 0 |
+| HELD-REPAIR-CENTER-PLAIN-WORDS | `42adf7c312cf` | 0 | 0 |
+| HELD-EDITOR-COUNTS-QUESTIONS | `4ca104ac3cc5` | 0 | 0 |
+| HELD-EDITOR-NAMES-GRADE-EXPORT | `1d083194b50f` | 0 | 0 |
+| EXIT-TICKET-BACK-UNTIMED | `1d1033f8dee1` | 0 | 0 |
+| REPAIR-IMPORT-KEEPS-SECTION | `7605a85301f9` | 0 | 0 |
+
+The two pairs with their ledger join, against main itself: exit 0 both; trees `d514fca3a623` (repair pair) and `b5dd962f2d3b` (exit ticket pair). All twenty-one with the two joins and the stale rows pruned: tree `6a2e7d6d1285`, `npm run ledger:switches` exit 0, the test exit 0.
+
+What runs or ran on `c9734b4b6bbe` is labelled so. tests/tools and the plain checks run again here once that run ends.
+
 ## On main `c9734b4b6bbe` (23 December, 10:08 UTC)
 
 Main moved with eight merges. **What ran on `2e9ff54b9927`, below, is evidence for that commit only.** The checks on the new main are running; nothing is READY until they are in.
