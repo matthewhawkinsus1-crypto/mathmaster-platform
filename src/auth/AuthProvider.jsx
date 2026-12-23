@@ -19,7 +19,7 @@ import {
 } from './authService';
 import { shouldPromoteClassroomStudentSession } from './classroomSession.js';
 import { clearAccountTabStorage } from './accountTabStorage.js';
-import { clearTeamsProgressRecords } from './deviceProgressStorage.js';
+import { clearLiveChallengeWork, clearTeamsProgressRecords } from './deviceProgressStorage.js';
 import { markStartupStage } from '../platform/runtime/startupStages.js';
 // From the shared resolver itself, which src/platform/studentName.js
 // re-exports to every screen: the same function, without the name formatting,
@@ -84,6 +84,7 @@ export function AuthProvider({ children }) {
       // student's TEAMS card remembered on this device.
       clearAccountTabStorage();
       clearTeamsProgressRecords();
+      clearLiveChallengeWork();
       setState({ status: 'signedOut', session: null, linkRequest: null });
       return;
     }
@@ -98,6 +99,7 @@ export function AuthProvider({ children }) {
       resolvingRef.current = null;
       clearAccountTabStorage();
       clearTeamsProgressRecords();
+      clearLiveChallengeWork();
       setState({ status: 'loading', session: null, linkRequest: null });
     }
 
