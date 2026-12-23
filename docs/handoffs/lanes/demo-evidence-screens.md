@@ -6,18 +6,20 @@ Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest f
 
 All twelve together, tree `8c38a1de3e330c0312ba2f98a2da05fe10252063`, on `main` `2e9ff54b9927`, with the shared runner (`ci.mjs`), which runs each job as CI's workflow writes it. CI's planner picks **69 browser jobs**. For `main` alone the leg is CI's green run `51261092933` on that commit, cited, not run here.
 
-**At 09:53 UTC: 19 jobs done, 18 pass, 1 red that is this container's and not the patches'.** No fault from a patch so far.
+**At 10:14 UTC: every teacher-side job is done. 26 jobs, 21 pass, 5 red that are this container's and not the patches'.** No fault from a patch so far.
 
 | Job | Exit with the twelve |
 | --- | --- |
 | Accessibility: ratchet; contrast and targets; contrast dark; keyboard and names; new teacher view | 0 each |
 | Accessibility: teacher large text, 3 parts; teacher screen sweep, 3 parts | 0 each |
-| Journeys: `accommodation-review`, `teacher`, `teacher-case-review`, `teacher-drafts`, `question-editor`, `district-id`, `honors-ccmr` | 0 each |
+| Journeys: `accommodation-review`, `teacher`, `teacher-case-review`, `teacher-drafts`, `question-editor`, `district-id`, `honors-ccmr`, `private-controls`, `app-urls` | 0 each |
+| Theme: `browser-readability` (dark mode, colour alone) | 0 |
+| Theme: `forced-colours` and `forced-colours-lab`, desktop and phone (4 jobs) | 1 each. `forcedColorsSelfTest.mjs` exits 1 on the one known case, `math-fixed-colour` light, word for word the runner's row. `forcedColorsCertification.mjs`, the check of our screens, exits 0 in all four |
 | Journeys: `teams-family-emails` | 1. `teamsEmailPage.mjs` and `teamsReportCardPage.mjs` exit 9 with every check `ok`: exactly the row in the runner's `KNOWN-LOCAL-RESULTS.md`. `teamsFailureNotices.mjs`, in the same job, exit 0 |
 
-**Not done:** the other 50 jobs. They are running, teacher screens first, then the student screens.
+**Not done:** the other 43 jobs, the student screens and the student-side accessibility checks. They are running.
 
-My own earlier round (13 teacher checks, exit 0 on both) ran on Chicago time, by a fault of the older rig since cured. It is not counted. The runner has always been on CI's clock; 12 of the 13 have passed again there, and `privateControlsJourneys` is running.
+My own earlier round (13 teacher checks, exit 0 on both) ran on Chicago time, by a fault of the older rig since cured. It is not counted. The runner has always been on CI's clock; all 13 have passed again there.
 
 ### Existing tests these patches edit
 
