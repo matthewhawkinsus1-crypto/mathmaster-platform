@@ -1,0 +1,1200 @@
+diff --git a/docs/architecture/SERVER_GRADING_COVERAGE.md b/docs/architecture/SERVER_GRADING_COVERAGE.md
+index e4c1ad861bb30a570223ae486477d4da21710ea1..4e59dd54452ec3bf9a97c4a81e1a81faf05bbc16 100644
+--- a/docs/architecture/SERVER_GRADING_COVERAGE.md
++++ b/docs/architecture/SERVER_GRADING_COVERAGE.md
+@@ -369,7 +369,9 @@ state it reached (`unchecked-step`), so the work keeps its place, and the steps
+ after it earn nothing too until it is back on a state the server checked or on
+ the question's own. The final answer is marked as always. The setting
+ `settings/serverGrading.requireStepWork`, which used to choose this for the
+-first kind, is no longer read. Ingestion also stops starting new envelopes 40
++first kind, is no longer read. A verified step earns only if it makes progress
++toward a solution (`serverGrading/stepProgress.mjs`, which the workspaces call
++too); one that does not is accepted and earns nothing. Ingestion also stops starting new envelopes 40
+ seconds into a call and returns the rest as retryable, so a batch of crafted
+ steps cannot time out honest work queued beside it.
+ 
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/stepAlgebraStepVerification.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/stepAlgebraStepVerification.mjs.json
+index 34d462a956c039908620ee48989f94905c8860ab..391e2ca5642f899df326eca0dcdf8c6156a95772 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/stepAlgebraStepVerification.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/stepAlgebraStepVerification.mjs.json
+@@ -1,15 +1,26 @@
+ [
+ {"key":"07c7fb2ca8c68d12","at":"+908","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"08ec4f4e21caf513","at":"+993,4","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
++{"key":"12b6127023820f68","at":"+256,45","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
++{"key":"1d44920b2bfce6f5","at":"+882,11","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+ {"key":"24a691d8a851e49c","at":"+743,26","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"3031484cf257cbd7","at":"+96","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+ {"key":"3429d4c8505e5637","at":"+890","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"42b21b3a94c887ae","at":"+714","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"4edc7491ce2f66fa","at":"+758","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"64e5b72c13e048b8","at":"+853,0","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+ {"key":"7f16fc622a53f572","at":"+914,3","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"7fdf7aadb7e86553","at":"+955","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
++{"key":"8271bd12eaf81762","at":"+991,0","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
++{"key":"8c435401b88da837","at":"+852","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+ {"key":"9a8b11118412c3b4","at":"+537","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"9b19c26b4ea9ceb1","at":"+781","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"ada6a251a8528df7","at":"+623,14","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"aefb9304c7444cde","at":"+808","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+ {"key":"b8982e1a814775fc","at":"+469,34","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"bdee02b273926ef3","at":"+880,0","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+ {"key":"c0dfacec60870e42","at":"+455,8","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"ca7d0d48d6318b32","at":"+857,5","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+ {"key":"cceb49fbcc433ebd","at":"+987,3","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"e8151f680930dbd1","at":"+749,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"eb17fe293b9d237c","at":"+741,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/stepProgress.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/stepProgress.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..1f0b540d7075d6616fefc54d57e815ebab847b7a
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/stepProgress.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"34da04921207b043","at":"+1,246 (added)","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"}
++]
+diff --git a/docs/plans/switch-ledger/notes/step-credit-for-progress.md b/docs/plans/switch-ledger/notes/step-credit-for-progress.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..efa1c24930577c70b25b23ec0adcfcfb54c296a4
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/step-credit-for-progress.md
+@@ -0,0 +1,9 @@
++# Switch ledger notes: STEP-CREDIT-FOR-PROGRESS
++
++Box (a), and it waits for the owner's yes. A correct step that gets no closer to a solution is accepted, spends
++no try and earns no step credit. The balance board, the relation board and the server read this from one module,
++`functions/shared/serverGrading/stepProgress.mjs`, so the credit on screen is the credit recorded.
++
++Usual ways through a question earn what they earned before. A student can notice a difference on a roundabout
++way: credit comes later, once the work is closer to a solution than where it turned away. A finished answer is
++marked as before. Going forward only: no stored credit is worked out again.
+diff --git a/docs/plans/switch-ledger/src/LinearInterceptsOrchestrator.jsx.json b/docs/plans/switch-ledger/src/LinearInterceptsOrchestrator.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..75e318311fb394e7528f150ff427c62ec4d80609
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/LinearInterceptsOrchestrator.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"183aa1ae6ad8095c","at":"+176","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
++{"key":"2c745b7285788e73","at":"+25","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
++{"key":"dee90cc52e32c3eb","at":"+174","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"}
++]
+diff --git a/docs/plans/switch-ledger/src/MultiRelationAlgebraCore.jsx.json b/docs/plans/switch-ledger/src/MultiRelationAlgebraCore.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..94fcd6099fd9aa18ace2f46bd1cb9bbf7d78c463
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/MultiRelationAlgebraCore.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"2591380630a0bc9c","at":"+81","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
++{"key":"8938351684facd70","at":"+1115,4","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
++{"key":"c5f4a1841346fbfc","at":"+1119,0","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"}
++]
+diff --git a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..27cfc0b9b822641f9c298f7f085ddc54b1bbdf04
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
+@@ -0,0 +1,8 @@
++[
++{"key":"2172b456099a01e7","at":"+1152,0","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
++{"key":"701356b92c3269ce","at":"+1349,8","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
++{"key":"a3d72d2a2df36b06","at":"+1156,5","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
++{"key":"c8d57e177c81ff1e","at":"+67","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
++{"key":"ceb6ff7a83e2cdae","at":"+1357,0","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
++{"key":"f2f08526aa8f605c","at":"+1151","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"}
++]
+diff --git a/functions/shared/serverGrading/stepAlgebraStepVerification.mjs b/functions/shared/serverGrading/stepAlgebraStepVerification.mjs
+index 11b892e6ebee543cbcd26d3abc24df24fc24c5e9..42f15e29360c7bf055f647b5fcacff223e4a39bd 100644
+--- a/functions/shared/serverGrading/stepAlgebraStepVerification.mjs
++++ b/functions/shared/serverGrading/stepAlgebraStepVerification.mjs
+@@ -93,6 +93,7 @@ import {
+   substitutionEquationText,
+ } from '../toolMath/stepAlgebra2/linearInterceptsMath.mjs';
+ import { serverResponseGradingSupport } from './gradingSupport.mjs';
++import { keptProgress, relationMoveIsProductive, stepProgress } from './stepProgress.mjs';
+ import { radicalGradingContext } from './stepAlgebraRadicalGrading.mjs';
+ import {
+   IDENTITY,
+@@ -252,6 +253,51 @@ export const equationRewriteStepGrade = ({ kind, label, supportLevel, before, af
+   expectedTotalPoints: equationExpectedStepPoints(question),
+ });
+ 
++/** A step that is correct but gets no closer to a solution: accepted, and earns nothing. */
++const withProgress = (stepGrade, earns) => (earns ? stepGrade : { ...stepGrade, productive: false, earned: 0 });
++/** The mark a step leaves on the state it saves (stepProgress.mjs). */
++const markState = (statePatch, mark) => ({ ...statePatch, algebraState: { ...statePatch.algebraState, ...mark } });
++
++/**
++ * A committed equation step's grade and saved state, with the progress it
++ * made: `payload` is { stepGrade, statePatch } from the builders here and
++ * `start` the equation the question opens on. The workspace and the server
++ * both finish a step with this.
++ */
++export const equationStepWithProgress = ({ stepGrade, statePatch }, { record, move = null, before, after, start }) => {
++  if (stepGrade.accepted === false) return { stepGrade, statePatch };
++  const expressions = (state) => [state.left, state.right];
++  const { earns, progress } = stepProgress({
++    record,
++    kind: move ? 'move' : 'rewrite',
++    before: expressions(before),
++    after: expressions(after),
++    beforeKey: equationKey(before),
++    startKey: equationKey(start),
++    productive: move?.productive === true,
++  });
++  // A move the engine calls unproductive already pays nothing
++  // (calculateStepPartialCredit); its record keeps saying it was valid.
++  const unproductive = move !== null && stepGrade.productive === false;
++  return { stepGrade: withProgress(stepGrade, earns || unproductive), statePatch: markState(statePatch, { progress }) };
++};
++
++/** The same for a committed relation step, from its validation context. */
++export const relationStepWithProgress = ({ stepGrade, statePatch }, { record, transition = { kind: 'equivalentRewrite' }, before, after, start }) => {
++  const expressions = (state) => (state?.branches || []).flatMap((branch) => branch.expressions || []);
++  const kind = { balancedOperation: 'move', equivalentRewrite: 'rewrite', factor: 'factor' }[transition.kind] || 'structure';
++  const { earns, progress } = stepProgress({
++    record,
++    kind,
++    before: expressions(before),
++    after: expressions(after),
++    beforeKey: relationKey(before),
++    startKey: relationKey(start),
++    productive: kind === 'move' && relationMoveIsProductive({ before, transition }),
++  });
++  return { stepGrade: withProgress(stepGrade, earns), statePatch: markState(statePatch, { progress }) };
++};
++
+ /** What an accepted equation step saves: the equation the student now sees. */
+ export const equationStatePatch = ({ equation, supportLevel, stepNumber }) => ({
+   algebraState: { equation, supportLevel, stepNumber },
+@@ -757,7 +803,7 @@ const verifyEquationStep = ({ work, pristine, question, record, stepNumberBase }
+     return declinedStep(action, reason, {
+       beforeKey: startKey,
+       afterKey: equationKey(end),
+-      statePatch: equationStatePatch({ equation: end, supportLevel, stepNumber: stepNumberBase + 1 }),
++      statePatch: markState(equationStatePatch({ equation: end, supportLevel, stepNumber: stepNumberBase + 1 }), keptProgress(record)),
+     });
+   };
+   if (expressions.some((expression) => beyondBudget(expression, budget))) return decline();
+@@ -801,13 +847,16 @@ const verifyEquationStep = ({ work, pristine, question, record, stepNumberBase }
+       if (produced === BEYOND) return decline();
+       if (!produced) return unverified(action, 'step-not-from-operation');
+     }
+-    return outcome({
+-      action,
++    const payload = {
+       stepGrade: equationMoveStepGrade({ action, move, supportLevel, before, after, question }),
+-      countsAttempt: stepActionCountsAttempt(action),
+       statePatch: action === STEP_ACTIONS.REJECTED_MOVE
+         ? rejectedMoveStatePatch(move)
+         : equationStatePatch({ equation: after, supportLevel, stepNumber: stepNumberBase + 1 }),
++    };
++    return outcome({
++      action,
++      countsAttempt: stepActionCountsAttempt(action),
++      ...(action === STEP_ACTIONS.BALANCED_MOVE ? equationStepWithProgress(payload, { record, move, before, after, start: pristine }) : payload),
+     });
+   }
+ 
+@@ -827,16 +876,18 @@ const verifyEquationStep = ({ work, pristine, question, record, stepNumberBase }
+     }
+     return outcome({
+       action,
+-      stepGrade: equationRewriteStepGrade({
+-        kind,
+-        label: equationRewriteLabel(kind, changed, text(work.label)),
+-        supportLevel,
+-        before,
+-        after,
+-        question,
+-      }),
+       countsAttempt: false,
+-      statePatch: equationStatePatch({ equation: after, supportLevel, stepNumber: stepNumberBase + 1 }),
++      ...equationStepWithProgress({
++        stepGrade: equationRewriteStepGrade({
++          kind,
++          label: equationRewriteLabel(kind, changed, text(work.label)),
++          supportLevel,
++          before,
++          after,
++          question,
++        }),
++        statePatch: equationStatePatch({ equation: after, supportLevel, stepNumber: stepNumberBase + 1 }),
++      }, { record, before, after, start: pristine }),
+     });
+   }
+ 
+@@ -899,7 +950,7 @@ const verifyRelationStep = ({ work, question, record }) => {
+     const end = relationStateFromWork(pristine, work.after, UNBOUNDED_BUDGET);
+     const startKey = start ? relationKey(start) : '';
+     if (!end || !startOf(startKey)) return declinedStep(action, reason);
+-    return declinedStep(action, reason, { beforeKey: startKey, afterKey: relationKey(end), statePatch: relationStatePatch(end) });
++    return declinedStep(action, reason, { beforeKey: startKey, afterKey: relationKey(end), statePatch: markState(relationStatePatch(end), keptProgress(record)) });
+   };
+   if (stateExpressions.some((expression) => beyondBudget(expression, stateBudget))
+     || (work.transition?.kind === 'balancedOperation' && beyondBudget(operandExpression(work.transition.operandExpression), stepBudget(...pristineExpressions)))) {
+@@ -936,9 +987,11 @@ const verifyRelationStep = ({ work, question, record }) => {
+     action,
+     // The workspace's own display label, as the browser recorded it (an empty
+     // one falls back to recordQuestionStep's default on both sides alike).
+-    stepGrade: relationStepGrade({ kind, label: text(work.label), before, after, question }),
+     countsAttempt: false,
+-    statePatch: relationStatePatch(after),
++    ...relationStepWithProgress({
++      stepGrade: relationStepGrade({ kind, label: text(work.label), before, after, question }),
++      statePatch: relationStatePatch(after),
++    }, { record, transition, before, after, start: pristine }),
+   });
+ };
+ 
+diff --git a/functions/shared/serverGrading/stepProgress.mjs b/functions/shared/serverGrading/stepProgress.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e9556c1ac77ec54f6c1f20c51db04061cc84f5c4
+--- /dev/null
++++ b/functions/shared/serverGrading/stepProgress.mjs
+@@ -0,0 +1,246 @@
++/*
++ * DOES THIS ALGEBRA STEP BRING THE WORK CLOSER TO A SOLUTION?
++ *
++ * Step credit is for progress. A step can be correct and make none: it earns
++ * nothing then, is never called wrong, spends no try, and the work goes on
++ * from it. The workspaces and the server both ask here
++ * (stepAlgebraStepVerification.mjs), so both record the same credit.
++ *
++ * A REWRITE makes progress when it leaves less to do: fewer numbers and
++ * letters, or one fewer sum to multiply out or divide through, or a smaller
++ * denominator, or fewer brackets. Some useful rewrites do not (terms put in
++ * another order, a common factor taken out, a middle term split or a square
++ * completed): those earn from a small allowance for the whole question
++ * (SHAPE_ALLOWANCE).
++ *
++ * A BALANCED MOVE makes progress when the engine calls it productive, or when
++ * the simplified work is smaller after it. One that adds what completes a
++ * square, or clears a denominator, spends the same allowance.
++ *
++ * Progress is measured from the furthest the work has been. A productive move
++ * that gets no further than that point spends TURN_ALLOWANCE; with one letter
++ * and nothing structured, one that ends further back makes none. Multiplying
++ * out leaves small steps to tidy, and TIDY_STEPS of them earn.
++ *
++ * A step that makes none takes the work OFF ROUTE. Nothing earns there until
++ * the simplified work is smaller than where it left the route. Going back to
++ * a state on the route (Undo, Reset) returns at once.
++ *
++ * `algebraState.progress` keeps all of this between steps:
++ *   shapes, turns    what each allowance has used
++ *   tidy             the small steps multiplying out has left
++ *   low              the least of each measure written since the last move
++ *   best             the least simplified size reached
++ *   offRoute         the simplified size to beat, while off the route
++ */
++import { applyBalancedOperation, simplifyExpression } from '../algebra/algebraAstEngine.mjs';
++import { parse } from '../algebra/safeMath.mjs';
++import { compactStepStateKey } from '../attemptPolicy.mjs';
++
++/** What reshaping may use on one question: 1 each, or 2 where the work has no fraction, power or root. */
++export const SHAPE_ALLOWANCE = 2;
++/** How many productive moves that get no further may earn on one question. */
++export const TURN_ALLOWANCE = 3;
++/** How many small tidying steps each sum multiplied out leaves. */
++export const TIDY_STEPS = 2;
++
++const read = (expression) => {
++  try {
++    return parse(String(expression));
++  } catch {
++    return null;
++  }
++};
++const unwrap = (node) => {
++  let current = node;
++  while (current?.isParenthesisNode) current = current.content;
++  return current;
++};
++const isSum = (node) => {
++  const inner = unwrap(node);
++  return Boolean(inner?.isOperatorNode) && ['add', 'subtract'].includes(inner.fn) && inner.args.length === 2;
++};
++
++/**
++ * What is left to do in these expressions: `leaves`, the numbers and letters
++ * written; `groups`, the sums that sit inside a product, a fraction, a power
++ * or after a minus sign; `denominator`, the numeric denominators multiplied;
++ * `brackets`, the brackets written;
++ * `letters`, the letters used; `structured`, whether there is a fraction, decimal, power, root or absolute
++ * value.
++ */
++export const measureWork = (expressions) => {
++  const size = { leaves: 0, groups: 0, denominator: 1, brackets: 0, letters: new Set(), structured: false };
++  expressions.forEach((expression) => {
++    const root = read(expression);
++    if (!root) { size.leaves += String(expression).length; return; }
++    root.traverse((node, path, parent) => {
++      if (node.isParenthesisNode) size.brackets += 1;
++      if (node.isConstantNode) {
++        size.leaves += 1;
++        if (!Number.isInteger(Number(node.value))) size.structured = true;
++      }
++      if (node.isSymbolNode && !(parent?.isFunctionNode && path === 'fn')) {
++        size.leaves += 1;
++        size.letters.add(node.name);
++      }
++      if (node.isFunctionNode) size.structured = true;
++      if (!node.isOperatorNode) return;
++      if (node.fn === 'pow') size.structured = true;
++      if (node.fn === 'divide') {
++        size.structured = true;
++        let below = unwrap(node.args[1]);
++        if (below?.isOperatorNode && below.fn === 'unaryMinus') below = unwrap(below.args[0]);
++        if (below?.isConstantNode) size.denominator *= Math.max(1, Math.abs(Number(below.value)) || 1);
++      }
++      if (['multiply', 'divide', 'pow', 'unaryMinus'].includes(node.fn)) size.groups += node.args.filter(isSum).length;
++      if (node.fn === 'subtract' && isSum(node.args[1])) size.groups += 1;
++    });
++  });
++  return size;
++};
++
++const hasLetter = (expression) => {
++  let found = false;
++  read(expression)?.traverse((node, path, parent) => {
++    if (node.isSymbolNode && !(parent?.isFunctionNode && path === 'fn')) found = true;
++  });
++  return found;
++};
++
++/** The size of the work once each side is simplified. */
++export const simplifiedSize = (expressions) => measureWork(expressions.map((expression) => {
++  try {
++    return simplifyExpression(expression);
++  } catch {
++    return expression;
++  }
++})).leaves;
++
++/** What this module keeps on a saved state, for a caller that replaces the rest of it. */
++export const keptProgress = (record) => {
++  const progress = record?.algebraState?.progress;
++  return progress ? { progress } : {};
++};
++
++const PROGRESS = 'progress';
++const SHAPE = 'shape';
++const NONE = 'none';
++
++/** What a rewrite of `before` into `after` (matching lists of expressions) does. */
++export const rewriteEffect = (before, after) => {
++  const from = measureWork(before);
++  const to = measureWork(after);
++  if (to.groups < from.groups && to.leaves <= 2 * from.leaves + 2) return PROGRESS;
++  if (to.groups === from.groups) {
++    if (to.leaves < from.leaves) return PROGRESS;
++    // Halved at least: a fraction brought down one factor at a time is one simplification.
++    if (to.leaves === from.leaves && to.denominator * 1.9 < from.denominator) return PROGRESS;
++    if (to.leaves === from.leaves && to.denominator === from.denominator && to.brackets < from.brackets) return PROGRESS;
++  }
++  if (to.leaves <= from.leaves) return SHAPE;
++  // Longer: useful only where there is a fraction, power or root to work on,
++  // and never on a side that is only numbers.
++  const longer = after.filter((expression, index) => expression !== before[index]);
++  return from.structured && to.leaves <= 2 * from.leaves + 2 && longer.every(hasLetter) ? SHAPE : NONE;
++};
++
++/** Is this balanced operation the engine's idea of a helpful one, on any pair of neighbouring expressions? */
++export const relationMoveIsProductive = ({ before, transition }) => {
++  const chosen = Array.isArray(transition.branchIndices) ? transition.branchIndices : null;
++  return (before?.branches || []).some((branch, index) => (!chosen || chosen.includes(index))
++    && branch.expressions.slice(1).some((right, position) => {
++      try {
++        return applyBalancedOperation({
++          equationState: { left: branch.expressions[position], right, variable: before.variable },
++          operation: transition.operation,
++          operand: transition.operandExpression,
++        }).productive;
++      } catch {
++        return false;
++      }
++    }));
++};
++
++const MEASURES = ['groups', 'leaves', 'denominator', 'brackets'];
++const lowOf = (size) => MEASURES.map((name) => size[name]);
++const lower = (one, other) => one.map((value, index) => Math.min(value, other[index]));
++/** Does this rewrite go below everything written since the last move, in the first measure it lowers? */
++const passes = (from, to, low) => {
++  const first = MEASURES.findIndex((name) => to[name] < from[name]);
++  return first >= 0 && to[MEASURES[first]] < low[first];
++};
++
++const storedNumber = (value) => (Number.isFinite(value) && value > 0 ? value : 0);
++/** What the record keeps, or a fresh start from the line in front of the student where it keeps nothing. */
++const readProgress = (record, before) => {
++  const saved = record?.algebraState?.progress || {};
++  const low = Array.isArray(saved.low) && saved.low.length === MEASURES.length && saved.low.every(Number.isFinite) ? saved.low : null;
++  return {
++    shapes: storedNumber(saved.shapes),
++    turns: storedNumber(saved.turns),
++    tidy: storedNumber(saved.tidy),
++    low: low || lowOf(measureWork(before)),
++    best: storedNumber(saved.best) || simplifiedSize(before),
++    offRoute: storedNumber(saved.offRoute),
++  };
++};
++
++/** The simplified size to beat when `beforeKey` is off the route, or 0 on it. */
++const offRouteSize = ({ record, saved, beforeKey, startKey }) => {
++  if (!beforeKey || beforeKey === startKey) return 0;
++  const accepted = (record?.stepGrades || []).filter((step) => Number(step?.variantIndex) === Number(record.variantIndex)
++    && step?.accepted !== false && step?.equationAfter);
++  const reaches = (step) => compactStepStateKey(step?.equationAfter) === beforeKey;
++  if (accepted.some((step) => reaches(step) && step.productive !== false)) return 0;
++  if (reaches(accepted.at(-1))) return saved.offRoute;
++  return accepted.some(reaches) ? saved.best : 0;
++};
++
++/**
++ * One verified step.
++ *
++ *   kind        'rewrite', 'move' (a balanced operation), 'factor' (the
++ *               Factor tool: at least a reshaping) or 'structure' (a split, a
++ *               root, a power, a claim: always progress)
++ *   before, after  the expressions of each state, in order
++ *   beforeKey, startKey   those states as the record names them
++ *   productive  the engine's word on a balanced move
++ *
++ * Returns { earns, progress }: `progress` is what the saved algebraState carries.
++ */
++export const stepProgress = ({ record, kind, before, after, beforeKey, startKey, productive = false }) => {
++  const { offRoute: savedOffRoute, ...saved } = readProgress(record, before);
++  const leftAt = offRouteSize({ record, saved: { ...saved, offRoute: savedOffRoute }, beforeKey, startKey });
++  const written = measureWork(after);
++  const off = (size) => ({ earns: false, progress: { ...saved, offRoute: size } });
++  // A move is a new thing to tidy, so the measures of the writing start again.
++  const moved = (spent = {}, best = Math.min(saved.best, simplifiedSize(after))) => ({
++    earns: true,
++    progress: { ...saved, ...spent, low: lowOf(written), best },
++  });
++  const rewritten = (spent = {}) => ({ earns: true, progress: { ...saved, ...spent, low: lower(saved.low, lowOf(written)) } });
++
++  // Branches, or a power multiplied out, are longer: a new stretch of work.
++  if (kind === 'structure') return moved({}, simplifiedSize(after));
++  if (kind === 'move') {
++    const size = simplifiedSize(after);
++    if (leftAt) return size < leftAt ? moved() : off(leftAt);
++    const from = simplifiedSize(before);
++    const work = measureWork(before);
++    const open = work.structured || work.letters.size > 1;
++    if (size < saved.best) return moved();
++    if ((productive || size < from) && (size === saved.best || open) && saved.turns < TURN_ALLOWANCE) return moved({ turns: saved.turns + 1 });
++    return work.structured && saved.shapes < SHAPE_ALLOWANCE ? moved({ shapes: saved.shapes + 1 }) : off(from);
++  }
++  if (leftAt) return off(leftAt);
++  const from = measureWork(before);
++  const effect = rewriteEffect(before, after);
++  if (effect === PROGRESS && passes(from, written, saved.low)) {
++    return rewritten(written.groups < from.groups ? { tidy: saved.tidy + TIDY_STEPS } : {});
++  }
++  if (effect === PROGRESS && saved.tidy) return rewritten({ tidy: saved.tidy - 1 });
++  const cost = from.structured ? 1 : SHAPE_ALLOWANCE;
++  if ((effect === SHAPE || kind === 'factor') && saved.shapes + cost <= SHAPE_ALLOWANCE) return rewritten({ shapes: saved.shapes + cost });
++  return off(simplifiedSize(before));
++};
+diff --git a/src/LinearInterceptsOrchestrator.jsx b/src/LinearInterceptsOrchestrator.jsx
+index 318a63a2092409afc35b836ab36e77e3b5ebca10..26b641a26d57b98b497a3be935d26ae4cd607f80 100644
+--- a/src/LinearInterceptsOrchestrator.jsx
++++ b/src/LinearInterceptsOrchestrator.jsx
+@@ -22,6 +22,7 @@ import {
+   interceptStepWork,
+   interceptSubEquationQuestion,
+ } from '../functions/shared/serverGrading/stepAlgebraStepVerification.mjs';
++import { keptProgress } from '../functions/shared/serverGrading/stepProgress.mjs';
+ import { InteractiveStandardEquation, ZERO_TOKEN_DIRECTIONS, ZeroVariableChoice } from './tools/stepAlgebra2/linearInterceptsConceptualUi.jsx';
+ import {
+   INTERCEPT_FEEDBACK_TIMINGS,
+@@ -170,8 +171,9 @@ export default function LinearInterceptsOrchestrator({
+   // Keep attempt/partial-credit history from the parent question, but never
+   // seed a new x/y sub-solve from the parent record's last algebra equation.
+   // Each intercept has its own draftKey and authored substitution equation.
++  // What the question's steps have used of their allowance goes with it.
+   const solverQuestionRecord = useMemo(
+-    () => (questionRecord ? { ...questionRecord, algebraState: null } : null),
++    () => (questionRecord ? { ...questionRecord, algebraState: keptProgress(questionRecord) } : null),
+     [questionRecord],
+   );
+   // What the host is told once both intercepts are checked. Built in one place
+diff --git a/src/MultiRelationAlgebraCore.jsx b/src/MultiRelationAlgebraCore.jsx
+index ea30f01c1c4ae0e7f0f15569d14d4d93a180958f..addc38628587c2d0d25f199143cbc057dfffc0ad 100644
+--- a/src/MultiRelationAlgebraCore.jsx
++++ b/src/MultiRelationAlgebraCore.jsx
+@@ -78,6 +78,7 @@ import {
+   STEP_ACTIONS,
+   relationStatePatch,
+   relationStepGrade,
++  relationStepWithProgress,
+   relationStepWork,
+   stepActionCountsAttempt,
+ } from '../functions/shared/serverGrading/stepAlgebraStepVerification.mjs';
+@@ -1111,9 +1112,11 @@ export default function MultiRelationAlgebra({
+   const persistStep = async (before, after, label, kind = 'relation-step', transition = { kind: 'equivalentRewrite' }) => {
+     if (!onStepGrade) return null;
+     return onStepGrade({
+-      stepGrade: relationStepGrade({ kind, label, before, after, question }),
++      ...relationStepWithProgress({
++        stepGrade: relationStepGrade({ kind, label, before, after, question }),
++        statePatch: relationStatePatch(after),
++      }, { record: normalizedQuestionRecord, transition, before, after, start: pristine }),
+       countsAttempt: stepActionCountsAttempt(STEP_ACTIONS.RELATION_STEP),
+-      statePatch: relationStatePatch(after),
+       stepWork: relationStepWork({ kind, label, before, after, transition }),
+     });
+   };
+diff --git a/src/StepByStepAlgebraCore.jsx b/src/StepByStepAlgebraCore.jsx
+index 0284d59d71375305fb04b293408578cf081200d5..127205622d30a6ab412ca3eecd1771bde95d28f1 100644
+--- a/src/StepByStepAlgebraCore.jsx
++++ b/src/StepByStepAlgebraCore.jsx
+@@ -64,6 +64,7 @@ import {
+   equationRewriteLabel,
+   equationRewriteStepGrade,
+   equationStatePatch,
++  equationStepWithProgress,
+   equationStepWork,
+   prefilledFirstStep,
+   rejectedMoveStatePatch,
+@@ -1147,12 +1148,16 @@ export default function StepByStepAlgebra({
+     setSavingStep(true);
+     try {
+       const stepGrade = equationMoveStepGrade({ action, move, supportLevel, before: equation, after: equationAfter, question });
+-      return await onStepGrade({
++      const progressed = equationStepWithProgress({
+         stepGrade,
+-        countsAttempt: stepActionCountsAttempt(action, { attemptsDoNotExpire }),
+         statePatch: stepGrade.accepted
+           ? equationStatePatch({ equation: equationAfter, supportLevel, stepNumber: Number(normalizedRecord.algebraState?.stepNumber || 0) + 1 })
+           : rejectedMoveStatePatch(move),
++      }, { record: normalizedRecord, move, before: equation, after: equationAfter, start: pristineEquation });
++      return await onStepGrade({
++        stepGrade: progressed.stepGrade,
++        statePatch: progressed.statePatch,
++        countsAttempt: stepActionCountsAttempt(action, { attemptsDoNotExpire }),
+         stepWork: equationStepWork({
+           action,
+           before: equation,
+@@ -1341,13 +1346,15 @@ export default function StepByStepAlgebra({
+   // earns the shared rewrite credit, and carries the two equations as its raw
+   // work so the server can check the rewrite and derive the same credit.
+   const rewriteStepPayload = (beforeEquation, nextEquation, { kind, label }) => ({
+-    stepGrade: equationRewriteStepGrade({ kind, label, supportLevel, before: beforeEquation, after: nextEquation, question }),
++    ...equationStepWithProgress({
++      stepGrade: equationRewriteStepGrade({ kind, label, supportLevel, before: beforeEquation, after: nextEquation, question }),
++      statePatch: equationStatePatch({
++        equation: nextEquation,
++        supportLevel,
++        stepNumber: Number(normalizedRecord.algebraState?.stepNumber || 0) + 1,
++      }),
++    }, { record: normalizedRecord, before: beforeEquation, after: nextEquation, start: pristineEquation }),
+     countsAttempt: stepActionCountsAttempt(STEP_ACTIONS.REWRITE),
+-    statePatch: equationStatePatch({
+-      equation: nextEquation,
+-      supportLevel,
+-      stepNumber: Number(normalizedRecord.algebraState?.stepNumber || 0) + 1,
+-    }),
+     stepWork: equationStepWork({
+       action: STEP_ACTIONS.REWRITE,
+       kind,
+diff --git a/tests/platform/linearInterceptsOrchestrator.test.mjs b/tests/platform/linearInterceptsOrchestrator.test.mjs
+index a5e44b0ba791c27beaf8fde11a9bc133969fa31c..384647f078f09b45a4fd5f58a80402e386f23fdc 100644
+--- a/tests/platform/linearInterceptsOrchestrator.test.mjs
++++ b/tests/platform/linearInterceptsOrchestrator.test.mjs
+@@ -1,3 +1,4 @@
++import { keptProgress } from '../../functions/shared/serverGrading/stepProgress.mjs';
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import fs from 'node:fs';
+@@ -121,7 +122,11 @@ test('conceptual undo history is scoped to the active intercept so x history can
+ });
+ 
+ test('the embedded solver keeps parent attempt history but never seeds from the parent algebraState equation', () => {
+-  assert.match(orchestratorSource, /questionRecord \? \{ \.\.\.questionRecord, algebraState: null \} : null/);
++  assert.match(orchestratorSource, /questionRecord \? \{ \.\.\.questionRecord, algebraState: keptProgress\(questionRecord\) \} : null/);
++  // What is kept is the step allowance alone, never an equation or a board.
++  const progress = { shapes: 1 };
++  assert.deepEqual(keptProgress({ algebraState: { left: '3x', right: '12', currentEquation: '3x = 12', relationState: { branches: [] }, progress } }), { progress });
++  assert.deepEqual(keptProgress({ algebraState: { left: '3x', right: '12' } }), {});
+   assert.match(orchestratorSource, /questionRecord=\{solverQuestionRecord\}/);
+ });
+ 
+diff --git a/tests/platform/radicalEquationGrading.test.mjs b/tests/platform/radicalEquationGrading.test.mjs
+index aa6b0d630648b8ba872b298ab13b39a8af588192..92a5008b8bef1ca6fc40bef600801089218d6175 100644
+--- a/tests/platform/radicalEquationGrading.test.mjs
++++ b/tests/platform/radicalEquationGrading.test.mjs
+@@ -11,6 +11,7 @@ import {
+   STEP_ACTIONS,
+   relationStatePatch,
+   relationStepGrade,
++  relationStepWithProgress,
+   relationStepWork,
+   stepActionCountsAttempt,
+   verifyStepAlgebraStep,
+@@ -392,20 +393,22 @@ test('replay: the whole lesson path is verified step by step and earns step cred
+     [fromState(run.state, ['0', 'x*(x-5)']), { kind: 'factor', label: 'Factor', transition: { kind: 'factor', branchIndex: 0 } }],
+     [orState(run.state, [['x', '0'], ['x-5', '0']]), { kind: 'zero-product', label: 'Zero-product property', transition: { kind: 'zeroProduct', branchIndex: 0 } }],
+   ];
++  const start = run.state;
+   for (const [after, options] of steps) {
+     const before = run.state;
++    const recordBefore = run.record;
+     const outcome = replay(run, after, options);
+     assert.equal(outcome.eligible, true, `${options.label}: ${outcome.reason}`);
+     assert.equal(outcome.verified, true, `${options.label}: ${outcome.reason}`);
+     assert.equal(outcome.stepGrade.accepted, true);
+     assert.equal(outcome.stepGrade.earned, 1);
+     // The server derives the very stepGrade the workspace's own builder reports for this step.
+-    assert.deepEqual(
+-      outcome.stepGrade,
+-      relationStepGrade({ kind: options.kind || 'relation-step', label: options.label, before, after, question: SQRT_PLUS }),
+-      `${options.label}: stepGrade`,
+-    );
+-    assert.deepEqual(outcome.statePatch, relationStatePatch(after), `${options.label}: saved state`);
++    const reported = relationStepWithProgress({
++      stepGrade: relationStepGrade({ kind: options.kind || 'relation-step', label: options.label, before, after, question: SQRT_PLUS }),
++      statePatch: relationStatePatch(after),
++    }, { record: recordBefore, transition: options.transition, before, after, start });
++    assert.deepEqual(outcome.stepGrade, reported.stepGrade, `${options.label}: stepGrade`);
++    assert.deepEqual(outcome.statePatch, reported.statePatch, `${options.label}: saved state`);
+     assert.equal(outcome.countsAttempt, stepActionCountsAttempt(STEP_ACTIONS.RELATION_STEP));
+   }
+   assert.equal(run.record.stepGrades.length, 5);
+diff --git a/tests/platform/serverDecidesEveryMark.test.mjs b/tests/platform/serverDecidesEveryMark.test.mjs
+index 3f15a3bf0638fb575738c001af214fc44ffcb8c5..87fdafbbf2ad1a0f3f8c2c70d03f8f5ff67bd1d6 100644
+--- a/tests/platform/serverDecidesEveryMark.test.mjs
++++ b/tests/platform/serverDecidesEveryMark.test.mjs
+@@ -164,6 +164,9 @@ test('nothing that follows from a state the server did not check earns credit',
+       const again = sendSteps(question, [move(start, good, ...goodArgs)], on);
+       assert.equal(again.stepGrades.at(-1).earned > 0, true, `${name} ${route}: from the question's own state`);
+       assert.equal(again.algebraState.unchecked, undefined);
++      // What the question has used of its allowances is not renewed by it.
++      const used = sendSteps(question, [move(start, good, ...goodArgs)]);
++      assert.deepEqual(sendSteps(question, opening, used).algebraState.progress, used.algebraState.progress, `${name} ${route}: the allowances`);
+     }
+     // One the record does not hold is not recorded as a state at all.
+     const astray = sendSteps(question, [rewrite(elsewhere, make(LONG, '9'))]);
+diff --git a/tests/platform/stepProgress.test.mjs b/tests/platform/stepProgress.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..76c0622be470b2223304831e15d74a46b9a1e761
+--- /dev/null
++++ b/tests/platform/stepProgress.test.mjs
+@@ -0,0 +1,275 @@
++/*
++ * STEP CREDIT IS FOR PROGRESS.
++ *
++ * functions/shared/serverGrading/stepProgress.mjs decides whether a verified
++ * step brings the work closer to a solution. Each path below is played through
++ * the server's own step check and the attempt policy, one step at a time.
++ *
++ *   USUAL WORK    the whole solve, with the credit it earned before the
++ *                 progress rule existed, to the point;
++ *   OTHER WORK    correct steps that get no closer: accepted, no try spent,
++ *                 no credit, and the solve can still be finished from there.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++import { emptyQuestionRecord, recordQuestionStep } from '../../functions/shared/attemptPolicy.mjs';
++import { applyBalancedOperation, parseEquationInput, splitAdditiveTerms } from '../../functions/shared/algebra/algebraAstEngine.mjs';
++import { resolveEquationAfterMove } from '../../functions/shared/algebra/algebraSupportLevels.mjs';
++import {
++  applyBalancedOperationToBranches,
++  buildStudentAuthoredAbsoluteValueSplit,
++  cloneRelationState,
++  parseRelationSource,
++  takeSquareRootOfRelation,
++  validateRelationTransition,
++} from '../../functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs';
++import {
++  STEP_ACTIONS,
++  equationStepWork,
++  interceptSubEquationQuestion,
++  relationStepWork,
++  verifyStepAlgebraStep,
++} from '../../functions/shared/serverGrading/stepAlgebraStepVerification.mjs';
++import { SHAPE_ALLOWANCE, measureWork, rewriteEffect } from '../../functions/shared/serverGrading/stepProgress.mjs';
++import { resolveStandardCoefficients } from '../../functions/shared/toolMath/stepAlgebra2/linearInterceptsMath.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++import { honestPath } from './helpers/radicalHonestPath.mjs';
++
++const question = (equation, extra = {}) => ({ questionId: 'q', type: 'stepAlgebra', prompt: 'Solve.', equation, ...extra });
++const QUADRATIC = { relationWorkspace: true, algebraTools: ['factor', 'zeroProduct'] };
++
++const newWork = (item, kept = true) => ({ item, kept, record: emptyQuestionRecord(), credits: [], earned: [] });
++const send = (work, stepWork, label) => {
++  const verdict = verifyStepAlgebraStep({ question: work.item, record: work.kept ? work.record : { ...emptyQuestionRecord(), algebraState: { relationState: stepWork.before } }, stepWork: JSON.parse(JSON.stringify(stepWork)) });
++  assert.equal(verdict.verified, true, `${label}: ${verdict.reason}`);
++  assert.equal(verdict.stepGrade.accepted, true, `${label}: a correct step is accepted`);
++  work.record = recordQuestionStep({ record: work.record, ...verdict, maximumAttempts: 3 }).record;
++  work.earned.push(verdict.stepGrade.earned);
++  assert.equal(work.record.attemptCount, 0, `${label}: no try is spent`);
++  work.credits.push(work.record.partialCredit);
++};
++
++// --- The equation board: ['left' | 'right', text] rewrites, ['add', '6'] moves,
++// ['reset'], and ['undo', n]: back to the line the n-th step reached.
++const onBoard = (work, zeroVariable = null) => {
++  const { item } = work;
++  const opened = zeroVariable ? interceptSubEquationQuestion(item, resolveStandardCoefficients(item), zeroVariable) : item;
++  const start = parseEquationInput(opened);
++  let equation = start;
++  const lines = [];
++  const play = (steps) => {
++    steps.forEach(([what, value]) => {
++      if (what === 'reset') { equation = start; return; }
++      if (what === 'undo') { equation = lines[value - 1]; return; }
++      const before = equation;
++      if (what === 'left' || what === 'right') {
++        equation = { ...before, [what]: value };
++        send(work, equationStepWork({ action: STEP_ACTIONS.REWRITE, kind: 'student-rewrite', label: 'x', before, after: equation, supportLevel: 3, zeroVariable }), `${what} = ${value}`);
++        lines.push(equation);
++        return;
++      }
++      const move = { ...applyBalancedOperation({ equationState: before, operation: what, operand: value }), placementBySide: {} };
++      equation = resolveEquationAfterMove(move, 3, move.requiredCancellationSides);
++      send(work, equationStepWork({ action: STEP_ACTIONS.BALANCED_MOVE, before, after: equation, move, supportLevel: 3, zeroVariable }), `${what} ${value}`);
++      lines.push(equation);
++    });
++    return work.record.partialCredit;
++  };
++  return play;
++};
++const board = (item, steps) => {
++  const work = newWork(item);
++  onBoard(work)(steps);
++  return work;
++};
++
++// --- The relation board: 'reset', [branch, side, text] rewrites, ['add', '6', branches] moves, or a function of the state.
++const relation = (item, steps, kept = true) => {
++  const work = newWork(item, kept);
++  let state = parseRelationSource(item.equation, 'x');
++  const start = state;
++  const commit = (after, transition, label, kind = 'relation-step') => {
++    const checked = validateRelationTransition(state, after, transition);
++    assert.equal(checked.valid, true, `${label}: ${checked.reason}`);
++    send(work, relationStepWork({ kind, label, before: state, after, transition }), label);
++    state = after;
++  };
++  steps.forEach((entry) => {
++    if (entry === 'reset') { state = start; return; }
++    if (typeof entry === 'function') { const [after, transition, kind] = entry(state); commit(after, transition, kind, kind); return; }
++    const [first, second, third = [0]] = entry;
++    if (typeof first === 'number') {
++      const after = cloneRelationState(state);
++      after.branches[first].expressions[second] = third;
++      commit(after, { kind: 'equivalentRewrite' }, third, 'student-rewrite');
++      return;
++    }
++    const placementByBranch = Object.fromEntries(third.map((branch) => [branch, Object.fromEntries(state.branches[branch].expressions.map((expression, side) => [side,
++      ['add', 'subtract'].includes(first) ? { kind: 'end', termIndex: splitAdditiveTerms(expression).length - 1 } : { kind: 'whole-operation' }]))]));
++    const applied = applyBalancedOperationToBranches(state, first, second, { branchIndices: third, placementByBranch, requireExplicitPlacement: true });
++    const after = cloneRelationState(applied.state);
++    applied.branchResults.forEach((result, position) => { if (result.requiresInequalityFlip) after.branches[third[position]].relations = result.expectedRelations; });
++    commit(after, { kind: 'balancedOperation', operation: first, operandExpression: second, branchIndices: third }, `${first} ${second}`);
++  });
++  return work;
++};
++const factored = (text) => (state) => {
++  const after = cloneRelationState(state);
++  after.branches[0].expressions[0] = text;
++  return [after, { kind: 'factor', branchIndex: 0 }, 'factor'];
++};
++const zeroProduct = (...factors) => (state) => [
++  { ...state, branches: factors.map((factor) => ({ expressions: [factor, '0'], relations: ['='] })), connective: 'OR' },
++  { kind: 'zeroProduct', branchIndex: 0 },
++  'zero-product',
++];
++const squareRoot = (state) => [takeSquareRootOfRelation(state, 0).state, { kind: 'squareRoot', branchIndex: 0 }, 'square-root'];
++const split = (value) => (state) => [
++  buildStudentAuthoredAbsoluteValueSplit(state, 0, 'or', { branches: [{ value, relation: '=' }, { value: `-${value}`, relation: '=' }] }).state,
++  { kind: 'absoluteSplit', branchIndex: 0, structure: 'or' },
++  'absolute-value-split',
++];
++
++// The credit on the right of each row is what the same steps earned before.
++const USUAL_ON_THE_BOARD = [
++  ['two steps', question('3x + 6 = 21'), [['subtract', '6'], ['right', '15'], ['divide', '3']], 83],
++  ['two steps, all simplified', question('3x + 6 = 21'), [['subtract', '6'], ['right', '15'], ['divide', '3'], ['right', '5']], 90],
++  ['a common factor first', question('3x + 6 = 21'), [['left', '3*(x + 2)'], ['divide', '3'], ['right', '7'], ['subtract', '2']], 90],
++  ['the number taken off in two goes, solved', question('3x + 6 = 21'), [['subtract', '3'], ['left', '3x + 3'], ['right', '18'], ['subtract', '3'], ['right', '15'], ['divide', '3'], ['right', '5']], 90],
++  ['a slip, then the way back', question('3x + 6 = 21'), [['add', '6'], ['right', '27'], ['subtract', '12'], ['left', '3x'], ['right', '15'], ['divide', '3'], ['right', '5']], 90],
++  ['distributing in small steps', question('3(2x - 4) + 5x = 24'), [['left', '3*2x - 3*4 + 5x'], ['left', '6x - 12 + 5x'], ['left', '11x - 12']], 50],
++  ['terms put in order', question('4 + 3x + 2 = 18'), [['left', '3x + 4 + 2'], ['left', '3x + 6'], ['subtract', '6']], 67],
++  ['a common denominator', question('x/2 + x/3 = 5'), [['left', '3x/6 + 2x/6'], ['left', '5x/6'], ['multiply', '6']], 67],
++  ['clearing decimals', question('0.5x + 1.5 = 4'), [['multiply', '10'], ['left', '5x + 15'], ['right', '40'], ['subtract', '15']], 67],
++  ['multiplying out two sums', question('2(x + 3) + 4(x - 1) = 26'), [['left', '2*x + 2*3 + 4*x - 4*1'], ['left', '2x + 6 + 4x - 4'], ['left', '2x + 4x + 6 - 4'], ['left', '6x + 2']], 67],
++  ['clearing denominators', question('x/2 + x/3 = 5'), [['multiply', '6'], ['left', '6*(x/2) + 6*(x/3)'], ['left', '3x + 2x'], ['left', '5x']], 50],
++  ['a formula', question('P = 2l + 2w', { solveFor: 'w', variable: 'w' }), [['subtract', '2l'], ['divide', '2']], 67],
++  ['slope-intercept form', question('5x + 2y = 6', { targetForm: 'slopeIntercept' }), [['subtract', '5x'], ['divide', '2'], ['right', '6/2 - 5x/2'], ['right', '3 - 5x/2']], 90],
++];
++const USUAL_ON_THE_RELATION_BOARD = [
++  ['an inequality', question('-2x + 3 > 7'), [['subtract', '3'], [0, 0, '-2x'], [0, 1, '4'], ['divide', '-2'], [0, 0, 'x'], [0, 1, '-2']], 75],
++  ['an absolute value', question('|2x - 3| = 7'), [split('7'), ['add', '3', [0, 1]], [0, 0, '2x'], [0, 1, '10'], [1, 0, '2x'], [1, 1, '-4']], 75],
++  ['completing the square', question('x^2 + 6x = 7', QUADRATIC), [['add', '9'], [0, 0, 'x^2 + 6x + 9'], [0, 0, '(x + 3)^2'], [0, 1, '16'], squareRoot], 50],
++  ['factoring by grouping', question('x^2 - 5x + 6 = 0', QUADRATIC), [[0, 0, 'x^2 - 2x - 3x + 6'], [0, 0, 'x*(x - 2) - 3*(x - 2)'], factored('(x - 2)*(x - 3)'), zeroProduct('x - 2', 'x - 3')], 50],
++  ['standard form, then factoring', question('x^2 = 5x - 6', QUADRATIC), [['subtract', '5x'], [0, 1, '-6'], ['add', '6'], [0, 1, '0'], factored('(x - 2)*(x - 3)'), zeroProduct('x - 2', 'x - 3')], 75],
++];
++
++test('usual work on the equation board earns what it earned before', () => {
++  USUAL_ON_THE_BOARD.forEach(([name, item, steps, credit]) => assert.equal(board(item, steps).record.partialCredit, credit, name));
++});
++
++test('usual work on the relation board earns what it earned before', () => {
++  USUAL_ON_THE_RELATION_BOARD.forEach(([name, item, steps, credit]) => assert.equal(relation(item, steps).record.partialCredit, credit, name));
++});
++
++test('a record that keeps nothing of the steps before starts from the line in front of the student', () => {
++  // Work saved before this rule, and a host that keeps no step record.
++  USUAL_ON_THE_RELATION_BOARD.forEach(([name, item, steps]) => {
++    assert.deepEqual(relation(item, steps, false).earned, relation(item, steps).earned, name);
++  });
++});
++
++test('every step of a radical equation\'s path earns its credit', () => {
++  ['2 sqrt(x - 3) + 1 = 9', 'sqrt(x + 7) = x + 1', 'nthRoot(x + 1, 3) = 2'].forEach((source) => {
++    const { steps } = honestPath(source);
++    const work = relation(question(source, { relationWorkspace: true, solveFor: 'x' }), steps.map((entry) => () => [entry.after, entry.transition, entry.kind]));
++    assert.ok(work.record.stepGrades.every((entry) => entry.productive && entry.earned === 1), source);
++  });
++});
++
++test('equation steps that get no closer are accepted and earn nothing', () => {
++  const numbers = (sides) => sides.map((side) => ['right', side]);
++  [
++    ['a number written another way', numbers(['20 + 1', '19 + 2', '18 + 3', '17 + 4'])],
++    ['a number written longer, then shorter', numbers(['5 + 5 + 5 + 5 + 1', '10 + 5 + 5 + 1', '15 + 5 + 1', '17 + 4'])],
++    ['a number written as a fraction', numbers(['42/2', '336/16', '168/8', '84/4'])],
++    ['each time from the start', numbers(['20 + 1', '19 + 2', '18 + 3']).flatMap((entry) => [['reset'], entry])],
++    ['moves away, each one tidied', [['add', '1'], ['left', '3x + 7'], ['right', '22'], ['add', '2'], ['left', '3x + 9'], ['right', '24']]],
++  ].forEach(([name, steps]) => {
++    const work = board(question('3x + 6 = 21'), steps);
++    assert.equal(work.record.partialCredit, 0, name);
++  });
++});
++
++test('relation steps that get no closer are accepted and earn nothing', () => {
++  [
++    ['a number written another way', [[0, 1, '6 + 1'], [0, 1, '5 + 2'], [0, 1, '4 + 3']]],
++    ['moves away', [['add', '1'], ['add', '2'], ['add', '3']]],
++    ['moves away, each one tidied', [['add', '1'], [0, 0, '-2x + 4'], [0, 1, '8'], ['add', '2'], [0, 0, '-2x + 6'], [0, 1, '10']]],
++    ['both sides made larger', [['multiply', '2'], ['multiply', '3']]],
++  ].forEach(([name, steps]) => assert.equal(relation(question('-2x + 3 > 7'), steps).record.partialCredit, 0, name));
++});
++
++test('reshaping earns from one allowance for the whole question', () => {
++  const order = ['3x + 4 + 2', '2 + 3x + 4', '4 + 2 + 3x', '2 + 4 + 3x'];
++  assert.equal(board(question('4 + 3x + 2 = 18'), order.map((side) => ['left', side])).record.partialCredit, 17);
++  assert.equal(board(question('4 + 3x + 2 = 18'), order.flatMap((side) => [['reset'], ['left', side]])).record.partialCredit, 17, 'Reset does not renew it');
++  const denominators = ['3x/6 + 2x/6', '6x/12 + 4x/12', '9x/18 + 6x/18', '12x/24 + 8x/24'];
++  assert.equal(board(question('x/2 + x/3 = 5'), denominators.map((side) => ['left', side])).record.algebraState.progress.shapes, SHAPE_ALLOWANCE);
++  const work = relation(question('x^2 - 5x + 6 = 0', QUADRATIC), [
++    factored('(x - 2)*(x - 3)'), [0, 0, '6 - 5x + x^2'], factored('(x - 3)*(x - 2)'), [0, 0, 'x^2 + 6 - 5x'], factored('(2 - x)*(3 - x)'), [0, 0, '6 + x^2 - 5x'],
++  ]);
++  assert.equal(work.record.partialCredit, 13, 'factoring and multiplying out again stops earning');
++  const orders = ['(x - 2)*(x - 3)', '(x - 3)*(x - 2)', '(2 - x)*(3 - x)', '(3 - x)*(2 - x)'];
++  assert.equal(relation(question('x^2 - 5x + 6 = 0', QUADRATIC), orders.flatMap((order) => ['reset', factored(order)])).record.partialCredit, 25, 'the Factor tool uses it too');
++});
++
++test('coming back towards the furthest point is not progress', () => {
++  const sides = (list) => list.map((side) => ['left', side]);
++  [
++    ['written longer, then tidied', sides(['x/2 + 1 + 1 + 1 + 1 + 1', 'x/2 + 2 + 1 + 1 + 1', 'x/2 + 3 + 1 + 1', 'x/2 + 4 + 1']), 17],
++    ['a large denominator, then a smaller one', sides(['64x/128 + 5', '32x/64 + 5', '16x/32 + 5', '8x/16 + 5', '4x/8 + 5']), 17],
++  ].forEach(([name, steps, most]) => assert.equal(board(question('x/2 + 5 = 9'), steps).record.partialCredit, most, name));
++  const around = [['subtract', '3x'], ['subtract', '21'], ['add', '15'], ['add', '3x'], ['subtract', '15'], ['subtract', '3x']];
++  assert.equal(board(question('3x + 6 = 21'), around).record.partialCredit, 67, 'the terms carried from side to side');
++  assert.equal(board(question('x + 1 = 6'), [['subtract', '1'], ['subtract', 'x'], ['subtract', '5'], ['multiply', '-1']]).record.partialCredit, 33, 'past the solution');
++});
++
++test('work that left the route earns again once it is closer than where it left', () => {
++  const work = board(question('3x + 6 = 21'), [['right', '20 + 1'], ['right', '18 + 3'], ['subtract', '6'], ['right', '15'], ['divide', '3'], ['right', '5']]);
++  assert.deepEqual(work.credits.slice(0, 2), [0, 0]);
++  assert.equal(work.record.partialCredit, 90);
++  assert.equal(work.record.algebraState.progress.offRoute, undefined, 'the mark is gone');
++  // Undo back to a state on the route returns at once.
++  const undone = board(question('3x + 6 = 21'), [['right', '20 + 1'], ['reset'], ['subtract', '6'], ['right', '15']]);
++  assert.equal(undone.record.partialCredit, 50);
++  const midway = board(question('3x + 6 = 21'), [['subtract', '6'], ['right', '20 - 5'], ['right', '19 - 4'], ['undo', 1], ['right', '15']]);
++  assert.equal(midway.record.stepGrades.at(-1).earned, 1, 'a line in the middle of the route');
++  // Undo to a line off the route is off the route.
++  const away = board(question('3x + 6 = 21'), [['add', '1'], ['reset'], ['left', '3*(x + 2)'], ['undo', 1], ['subtract', '3x']]);
++  assert.deepEqual(away.credits, [0, 17, 17]);
++});
++
++test('both intercept sub-solves use the question\'s one allowance', () => {
++  const item = question('3x + 4y = 24', { mode: 'linearIntercepts' });
++  const work = newWork(item);
++  onBoard(work, 'y')([['left', 'x * 3']]);
++  const after = work.record.stepGrades.filter((entry) => entry.earned > 0).length;
++  onBoard(work, 'x')([['left', 'y * 4']]);
++  assert.equal(work.record.stepGrades.filter((entry) => entry.earned > 0).length, after);
++  const solved = newWork(item);
++  onBoard(solved, 'y')([['divide', '3'], ['right', '8']]);
++  onBoard(solved, 'x')([['divide', '4'], ['right', '6']]);
++  assert.ok(solved.record.stepGrades.every((entry) => entry.earned > 0));
++});
++
++test('what a rewrite does is read from the numbers and letters written', () => {
++  const effect = (before, after) => rewriteEffect([before], [after]);
++  assert.equal(effect('3*(x + 2)', '3x + 6'), 'progress');
++  assert.equal(effect('(5x + 3) - (2x)', '5x + 3 - 2x'), 'progress', 'brackets tidied');
++  assert.equal(effect('10/4', '5/2'), 'progress');
++  assert.equal(effect('(5) / (-3)', '-5/3'), 'progress', 'the sign moved off the denominator');
++  assert.equal(effect('3x + 6', '6 + 3x'), 'shape');
++  assert.equal(effect('21', '20 + 1'), 'none');
++  assert.equal(effect('x/2 + 5', 'x/2 + 4 + 1'), 'shape');
++  assert.equal(measureWork(['(x + 3)^2']).groups, 1);
++});
++
++test('both workspaces finish a committed step with the shared progress', () => {
++  const source = (file) => executableSource(readFileSync(new URL(`../../src/${file}`, import.meta.url), 'utf8'));
++  assert.equal(source('StepByStepAlgebraCore.jsx').match(/equationStepWithProgress\(\{/g)?.length, 2);
++  assert.equal(source('MultiRelationAlgebraCore.jsx').match(/relationStepWithProgress\(\{/g)?.length, 1);
++  assert.match(source('LinearInterceptsOrchestrator.jsx'), /algebraState: keptProgress\(questionRecord\)/);
++});
+diff --git a/tests/platform/stepSubmissionServerVerification.test.mjs b/tests/platform/stepSubmissionServerVerification.test.mjs
+index dfdda664619d587f9167410d7a2e8f8463996b49..34292744c0df9995674e5d994cf429d6b8c2e97c 100644
+--- a/tests/platform/stepSubmissionServerVerification.test.mjs
++++ b/tests/platform/stepSubmissionServerVerification.test.mjs
+@@ -47,12 +47,14 @@ import {
+   equationMoveStepGrade,
+   equationRewriteStepGrade,
+   equationStatePatch,
++  equationStepWithProgress,
+   equationStepWork,
+   interceptStepGrade,
+   interceptStepWork,
+   rejectedMoveStatePatch,
+   relationStatePatch,
+   relationStepGrade,
++  relationStepWithProgress,
+   relationStepWork,
+   stepActionCountsAttempt,
+ } from '../../functions/shared/serverGrading/stepAlgebraStepVerification.mjs';
+@@ -169,6 +171,12 @@ const honestStep = (s, payload, label) => {
+ 
+ // --- What the workspaces report (the shared builders they call) ------------
+ 
++/** What the workspace does last with a committed equation step: the progress it made. */
++const committed = (s, payload, before, after, move = null) => ({
++  ...payload,
++  ...equationStepWithProgress(payload, { record: normalizeQuestionRecord(s.browser), move, before, after, start: parseEquationInput(s.workspaceQuestion) }),
++});
++
+ const balancedPayload = (s, operation, operand) => {
+   const move = { ...applyBalancedOperation({ equationState: s.equation, operation, operand, placementBySide: {} }), placementBySide: {} };
+   const after = resolveEquationAfterMove(move, 3, move.requiredCancellationSides);
+@@ -179,7 +187,7 @@ const balancedPayload = (s, operation, operand) => {
+     statePatch: equationStatePatch({ equation: after, supportLevel: 3, stepNumber: Number(s.browser.algebraState?.stepNumber || 0) + 1 }),
+     stepWork: equationStepWork({ action, before: s.equation, after, move, supportLevel: 3 }),
+   };
+-  return { payload, after, move };
++  return { payload: committed(s, payload, s.equation, after, move), after, move };
+ };
+ 
+ const rejectedPayload = (s, move) => ({
+@@ -189,12 +197,12 @@ const rejectedPayload = (s, move) => ({
+   stepWork: equationStepWork({ action: STEP_ACTIONS.REJECTED_MOVE, before: s.equation, move, supportLevel: 3 }),
+ });
+ 
+-const rewritePayload = (s, after, kind = 'student-rewrite', label = 'Simplified the right side') => ({
++const rewritePayload = (s, after, kind = 'student-rewrite', label = 'Simplified the right side') => committed(s, {
+   stepGrade: equationRewriteStepGrade({ kind, label, supportLevel: 3, before: s.equation, after, question: s.workspaceQuestion }),
+   countsAttempt: false,
+   statePatch: equationStatePatch({ equation: after, supportLevel: 3, stepNumber: Number(s.browser.algebraState?.stepNumber || 0) + 1 }),
+   stepWork: equationStepWork({ action: STEP_ACTIONS.REWRITE, kind, label, before: s.equation, after, supportLevel: 3 }),
+-});
++}, s.equation, after);
+ 
+ const balanced = (s, operation, operand, label) => {
+   const { payload, after } = balancedPayload(s, operation, operand);
+@@ -237,9 +245,11 @@ test('an inequality solve and an intercept check are credited the same way', ()
+   relation.relation = parseRelationSource(INEQUALITY.equation, 'x');
+   const relationStep = (after, { kind = 'relation-step', label, transition }) => {
+     honestStep(relation, {
+-      stepGrade: relationStepGrade({ kind, label, before: relation.relation, after, question: INEQUALITY }),
++      ...relationStepWithProgress({
++        stepGrade: relationStepGrade({ kind, label, before: relation.relation, after, question: INEQUALITY }),
++        statePatch: relationStatePatch(after),
++      }, { record: normalizeQuestionRecord(relation.browser), transition, before: relation.relation, after, start: parseRelationSource(INEQUALITY.equation, 'x') }),
+       countsAttempt: false,
+-      statePatch: relationStatePatch(after),
+       stepWork: relationStepWork({ kind, label, before: relation.relation, after, transition }),
+     }, label);
+     relation.relation = after;
+@@ -288,12 +298,12 @@ test('a placed move is credited by the server as the browser credits it — and
+       placementBySide: wire.operation.placementBySide || {},
+     });
+     assert.deepEqual(rebuilt.unsimplified, placed.unsimplified, `${label}: the server rebuilds the move the student placed`);
+-    honestStep(s, {
++    honestStep(s, committed(s, {
+       stepGrade: equationMoveStepGrade({ action, move, supportLevel: 3, before: s.equation, after, question: s.workspaceQuestion }),
+       countsAttempt: stepActionCountsAttempt(action),
+       statePatch: equationStatePatch({ equation: after, supportLevel: 3, stepNumber: 1 }),
+       stepWork,
+-    }, label);
++    }, s.equation, after, move), label);
+   }
+ });
+ 
+@@ -419,16 +429,17 @@ test('an honest solve that outgrows the server\'s budget keeps its place: credit
+     const action = STEP_ACTIONS.BALANCED_MOVE;
+     return {
+       after,
+-      payload: {
++      payload: committed(s, {
+         stepGrade: equationMoveStepGrade({ action, move, supportLevel: LEVEL, before: s.equation, after, question: s.workspaceQuestion }),
+         countsAttempt: stepActionCountsAttempt(action),
+         statePatch: equationStatePatch({ equation: after, supportLevel: LEVEL, stepNumber: Number(s.browser.algebraState?.stepNumber || 0) + 1 }),
+         stepWork: equationStepWork({ action, before: s.equation, after, move, supportLevel: LEVEL }),
+-      },
++      }, s.equation, after, move),
+     };
+   };
+   const uncheckedStep = (payload, label, reason = STEP_BEYOND_SERVER_BUDGET) => {
+     const earned = Number(s.server.partialCredit);
++    const { progress } = s.server.algebraState;
+     // The device claims the most a step record can: none of it is read.
+     const { built } = submitStep(s, payload, { recordOverride: { ...s.browser, partialCredit: 90, bestPartialCredit: 90 } });
+     assert.equal(built.gradedBy, 'server', label);
+@@ -437,6 +448,7 @@ test('an honest solve that outgrows the server\'s budget keeps its place: credit
+     assert.deepEqual([step.kind, step.earned, step.possible], [UNCHECKED_STEP_KIND, 0, 0], label);
+     assert.deepEqual([built.record.partialCredit, built.record.attemptCount], [earned, 0], `${label}: no credit, no try`);
+     assert.deepEqual(built.record.algebraState.equation, s.browser.algebraState.equation, `${label}: the state it reached`);
++    assert.deepEqual(built.record.algebraState.progress, progress, `${label}: what the question has used is kept`);
+     // The device takes the server's record, as it does once the step is sent.
+     s.browser = normalizeQuestionRecord(built.record);
+   };
+@@ -463,20 +475,26 @@ test('an honest solve that outgrows the server\'s budget keeps its place: credit
+   // Undo to the last state it checked: it derives this step's credit itself.
+   s.equation = checked;
+   const back = { ...checked, left: '3 x + 6', right: '21 + 0' };
+-  honestStep(s, {
++  honestStep(s, committed(s, {
+     ...rewrite,
+     stepGrade: equationRewriteStepGrade({ kind: 'student-rewrite', label: 'Simplified the left and right sides', supportLevel: LEVEL, before: checked, after: back, question: LINEAR }),
+     statePatch: equationStatePatch({ equation: back, supportLevel: LEVEL, stepNumber: Number(s.browser.algebraState?.stepNumber || 0) + 1 }),
+     stepWork: equationStepWork({ action: STEP_ACTIONS.REWRITE, kind: 'student-rewrite', label: 'Simplified the left and right sides', before: checked, after: back, supportLevel: LEVEL }),
+-  }, 'a step from the last checked state');
++  }, checked, back), 'a step from the last checked state');
+   assert.equal(s.server.gradedBy, 'server');
+-  assert.equal(s.server.stepGrades.at(-1).earned, 1);
+   assert.equal(s.server.stepGrades.length, 12);
++  // The kept moves went nowhere, so clearing them away earns nothing
++  // (stepProgress.mjs); the next move toward x earns in full.
++  assert.equal(s.server.partialCredit, 0);
++  s.equation = back;
++  balanced(s, 'subtract', '6', 'the next move');
++  assert.equal(s.server.stepGrades.at(-1).earned, 2);
++  assert.equal(s.server.partialCredit, 33);
+ });
+ 
+ test('a question the server does not hold as delivered keeps the sanitized path, step work or not', () => {
+-  const s = session(GENERATED);
+-  s.equation = parseEquationInput({ equation: '2x + 5 = 11' });
++  const s = session(GENERATED, { workspaceQuestion: { ...GENERATED, equation: '2x + 5 = 11' } });
++  s.equation = parseEquationInput(s.workspaceQuestion);
+   const { built } = submitStep(s, balancedPayload(s, 'subtract', '5').payload);
+   assert.equal(built.gradedBy, 'client');
+   assert.equal(built.record.serverGradingReason, 'generated-question');
+diff --git a/tests/tools/stepAlgebraStepCredit.test.mjs b/tests/tools/stepAlgebraStepCredit.test.mjs
+index 21a3e8d27b542ea6cbfe03894497bf8fc26bdb7f..b7b0cd7bf31a74109847c9fb7b1dd55ae99a236b 100644
+--- a/tests/tools/stepAlgebraStepCredit.test.mjs
++++ b/tests/tools/stepAlgebraStepCredit.test.mjs
+@@ -72,6 +72,7 @@ import {
+   equationMoveStepGrade,
+   equationRewriteStepGrade,
+   equationStatePatch,
++  equationStepWithProgress,
+   equationStepWork,
+   interceptStepGrade,
+   interceptStepWork,
+@@ -80,6 +81,7 @@ import {
+   rejectedMoveStatePatch,
+   relationStatePatch,
+   relationStepGrade,
++  relationStepWithProgress,
+   relationStepWork,
+   stepActionCountsAttempt,
+   stepCreditContext,
+@@ -169,10 +171,16 @@ const equationSession = (question, { supportLevel = 3, workspaceQuestion = quest
+ // counter always restarts (LinearInterceptsOrchestrator solverQuestionRecord).
+ const stepNumberFor = (session) => (session.zeroVariable ? 1 : Number(session.records.browser.algebraState?.stepNumber || 0) + 1);
+ 
++/** What the workspace does last with a committed step: the progress it made. */
++const committed = (session, payload, after, move = null) => ({
++  ...payload,
++  ...equationStepWithProgress(payload, { record: session.records.browser, move, before: session.equation, after, start: parseEquationInput(session.workspaceQuestion) }),
++});
++
+ /** saveStep: a balanced, inefficient or rejected move. */
+ const movePayload = (session, { move, action, after = session.equation }) => {
+   const stepGrade = equationMoveStepGrade({ action, move, supportLevel: session.supportLevel, before: session.equation, after, question: session.workspaceQuestion });
+-  return {
++  return committed(session, {
+     stepGrade,
+     countsAttempt: stepActionCountsAttempt(action),
+     statePatch: stepGrade.accepted
+@@ -186,11 +194,11 @@ const movePayload = (session, { move, action, after = session.equation }) => {
+       supportLevel: session.supportLevel,
+       zeroVariable: session.zeroVariable,
+     }),
+-  };
++  }, after, move);
+ };
+ 
+ /** rewriteStepPayload: Rewrite / Simplify, like terms, structure tools, distribution, cancellation. */
+-const rewritePayload = (session, after, { kind, label }) => ({
++const rewritePayload = (session, after, { kind, label }) => committed(session, {
+   stepGrade: equationRewriteStepGrade({ kind, label, supportLevel: session.supportLevel, before: session.equation, after, question: session.workspaceQuestion }),
+   countsAttempt: stepActionCountsAttempt(STEP_ACTIONS.REWRITE),
+   statePatch: equationStatePatch({ equation: after, supportLevel: session.supportLevel, stepNumber: stepNumberFor(session) }),
+@@ -203,7 +211,7 @@ const rewritePayload = (session, after, { kind, label }) => ({
+     supportLevel: session.supportLevel,
+     zeroVariable: session.zeroVariable,
+   }),
+-});
++}, after);
+ 
+ /**
+  * attemptMove + commitMove: the operand as typed, where the student wrote it,
+@@ -305,7 +313,7 @@ test('a rewrite the workspace accepts is credited even where the fast sampler se
+   // defined sample (a negative x) where the two sides differ. The server must
+   // follow the workspace: refusing the step would leave the state it reached
+   // unrecorded, and every later step from it would fail continuity.
+-  const session = equationSession(LINEAR);
++  const session = equationSession({ ...LINEAR, equation: 'x + x + x + 1 + 1 + 2 + 2 = 42/2' });
+   const typed = '3 (x^2)^(1/2) + 6';
+   assert.equal(
+     compareIdentically(parse(latexToExpression(typed)), parse(session.equation.left)),
+@@ -314,7 +322,7 @@ test('a rewrite the workspace accepts is credited even where the fast sampler se
+   );
+   rewriteSide(session, 'left', typed);
+   // The next step starts from the state that rewrite reached.
+-  rewriteSide(session, 'right', '\\frac{42}{2}');
++  rewriteSide(session, 'right', '21');
+   assert.equal(records(session).server.stepGrades.length, 2);
+   assert.ok(records(session).server.stepGrades.every((entry) => entry.accepted && entry.earned === 1), 'both rewrites earn their credit on the server');
+   assert.equal(records(session).server.partialCredit, records(session).browser.partialCredit);
+@@ -526,9 +534,11 @@ const relationSession = (question) => ({
+ const relationStep = (session, after, { kind = 'relation-step', label, transition }) => {
+   assert.equal(validateRelationTransition(session.state, after, transition).valid, true, `the workspace accepts ${label}`);
+   step(session, {
+-    stepGrade: relationStepGrade({ kind, label, before: session.state, after, question: session.question }),
++    ...relationStepWithProgress({
++      stepGrade: relationStepGrade({ kind, label, before: session.state, after, question: session.question }),
++      statePatch: relationStatePatch(after),
++    }, { record: session.records.browser, transition, before: session.state, after, start: parseRelationSource(session.question.equation, 'x') }),
+     countsAttempt: stepActionCountsAttempt(STEP_ACTIONS.RELATION_STEP),
+-    statePatch: relationStatePatch(after),
+     stepWork: relationStepWork({ kind, label, before: session.state, after, transition }),
+   }, label);
+   session.state = after;

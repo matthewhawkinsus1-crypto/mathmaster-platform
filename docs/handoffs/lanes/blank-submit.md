@@ -300,3 +300,12 @@ Raised only.
   for screen readers; not checked).
 - On a phone, the regression calculator's number pad stays open after Submit and covers the result until
   the student presses Done.
+
+## Step credit for real progress
+
+`slice-patches/STEP-CREDIT-FOR-PROGRESS.md` (box a; needs a Functions deploy).
+
+**For the owner to decide:** in Step Algebra, a student who solves the usual way sees the same step credit as today.
+A student who takes a roundabout way sees less credit partway, and the same credit once it is solved. Example:
+3x + 6 = 21, taking the 6 off in two goes, shows 33% where it showed 67% after the second go, and 90% when solved, as
+before. Final answers are marked as before, and no stored credit changes. The table is in the patch's note.
