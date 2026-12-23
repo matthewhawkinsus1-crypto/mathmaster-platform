@@ -2,6 +2,27 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Coordinator reports, the two re-cuts: both CONFIRMED (23 December 2026)
+
+**Covers:** branch `claude/lane-coordinator-reports-design` at `fa9ad5c29`, on main `e9327740c`. I rebuilt both trees from scratch, and both are the lane's. All five patches on the newer main `2e9ff54b9927` give `f5b3cc2a25b0`, also the lane's.
+
+| Patch | sha256 | Tree | Verdict |
+| --- | --- | --- | --- |
+| `EV-1` (was `751998dcba84`) | `a090a58c1e0d` | `9447dd7d160d` | **CONFIRMED**, off |
+| `CR-1` (was `3d722455ade5`) | `3456ece18e76` | `368844ae6fe8` | **CONFIRMED**, off |
+
+`EV-1-VITE` `ee78871d5525`, `CR-1-VITE` `b7112933531d` and `EV-1C` `1d096b288aa3` have the hashes I read before.
+
+- **`EV-1`:** the one line I asked for is back to main's, so the words about My Math Path no longer count lessons. Besides that line: its comment, the ledger note and records, and one test. With the old line put back, that test is red.
+- **`CR-1`:** with one campus chosen, the "All campuses" row and column are gone. Besides that: the ledger note and record, and one test. With either panel not told that a campus is chosen, the test is red.
+- **A small gap in that test, for the lane's next cut; it does not hold this one.** If only the heading "All campuses" went and its figures stayed, every figure would stand under the wrong campus and the test would stay green. Checking that a row has as many cells as the heading row would catch it.
+- **Off:** with all five on the newer main and both switches off, the build is main's byte for byte: 784 files. First load 0.
+- **On, in a browser** at 1366 by 768, outside network blocked, made-up school, side menu, Demo Experience, District: every campus, then North. North shows only North, and each row has as many cells as its heading.
+- Tests: 15 and 21 pass, 0 fail. Switch ledger: exit 0 on each.
+
+**Not run by me:** the full suite, the rules and emulator suites, and CI's browser checks. **The lane says its own are not finished on the re-cut, and those totals are still owed.** I did not drive `EV-1` again on screen; its three places are held by the new test.
+
+**For the owner, from the lane:** a student can read "Below Level" above a week planned at the middle difficulty, because My Math Path does not count lessons. What should the page say there? `EV-1` should not be switched on before that is answered.
 ## Accessibility review: the conduct press, the first attendance mark, "Add a reward" (23 December 2026)
 
 **Covers:** branch `claude/lane-review-accessibility` at `e17483141`, each patch alone on main `2e9ff54b9927`. I rebuilt every tree from scratch, and all three are the lane's.
