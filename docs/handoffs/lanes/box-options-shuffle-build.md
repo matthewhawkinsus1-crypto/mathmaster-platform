@@ -5,6 +5,16 @@
 
 ## Latest, newest first
 
+### 2026-12-23 13:55 UTC: on main `0d0883f236ff`, and under the worksheet lane's 4B and 4C
+
+- **The lanes lead's ruling:** until the integrator chooses, 2C-MIN is the form that could land, and the worksheet lane lays 4B and 4C on 1 + 2C-MIN.
+- **Main moved to `0d0883f236ff` (#944).** Both forms apply unchanged; ledger exit 0 for each. Trees: 1 + 2C-MIN `3740848f251326eb461d06ea8f16c76a78f9a6bc`; 1 + 2C `879fbab98533da744ef2367a6132ec84e7b1b6ff`.
+- **The two built sites differ in one file of 784,** the first-load file `App` (built on `474dd9eef5ed`, file names held still). So the browser jobs stay on 1 + 2C.
+- **4B and 4C apply unchanged on both forms,** on the worksheet lane's stack to 16 (tree `151f58adc6f0`, its files at `7c7ed11b8c77`) on this main. Ledger against 16: exit 0 on both. Trees after 4C: on 2C-MIN `730be6f8425d96207b3a05b0cb409003db008b57`, on 2C `42bed6c60b41ed21115a35e363c2dac8f62ea0ae`. With 2A the trees are the ones that lane published.
+- **One of 4B's own checks needs two lines changed,** the same on both forms: lines 135 and 138 of `tests/platform/worksheetPrintsWhole.test.mjs` name the old prop. Until then 386 of the 387 nearest tests pass. With the two lines changed, that file is 14 of 14 on both, and red when the prop is taken out or misread. The file is the worksheet lane's; it was only tried here.
+- **Running, on 1 + 2C-MIN on this main:** the full platform suite, `tests/tools`, the plain checks and `test:path-release`. Lint and ledger are exit 0. **Browser jobs on 1 + 2C, `474dd9eef5ed`:** 3 of 81 passed, none red.
+- **Stopped, not finished:** the nearest tests, `tests/tools` and plain checks queued on `474dd9eef5ed`. The run above takes their place for 2C-MIN; for 1 + 2C they have not run on either main.
+
 ### 2026-12-23 13:45 UTC: the choice shuffle is made even: two forms on main `474dd9eef5ed`, HELD
 
 **Base change.** Main moved to `480698680928` and then to `474dd9eef5ed` (#942). Patches 1, 2A and 2C apply to both unchanged. The patches touch none of `src/App.jsx`, `src/app/lazyScreens.js` and `vite.config.js`. **Everything in this entry is on `474dd9eef5ed`.**
