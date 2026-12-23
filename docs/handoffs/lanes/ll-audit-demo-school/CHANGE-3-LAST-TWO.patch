@@ -1,0 +1,30 @@
+diff --git a/scripts/lib/demoSchoolPreviewPage.mjs b/scripts/lib/demoSchoolPreviewPage.mjs
+index b169236e7..e6544c007 100644
+--- a/scripts/lib/demoSchoolPreviewPage.mjs
++++ b/scripts/lib/demoSchoolPreviewPage.mjs
+@@ -49,7 +49,7 @@ a.main{background:#2a4fa8;color:#fff}
+ <section><h2>First: start the school fresh</h2><p>The school always opens on an ordinary school day: the most recent school Wednesday, at 11:00 in the morning, Texas time. Period 3 is in class until 11:10. Period 1 is next: its Warm-Up is open for the first 20 minutes, and then its exit ticket. Press this after every update, or to begin the day again. It undoes everything done so far. The next day, the school starts fresh by itself.</p>
+ ${link(teacherQuery({ fresh: true }), 'Start fresh', '', 'data-teacher-view="on" ')}</section>
+ <section><h2>1. The teacher plans the day</h2><p>Elena Navarro teaches Algebra I and II.</p>
+-<ol><li><b>Home</b>: Algebra II, Period 3 at work, thirty students, and who is stuck.</li>
++<ol><li><b>Home</b>: Algebra II, Period 3 at work, thirty students, and who has not started.</li>
+ <li><b>Plan</b> → <b>Assignments</b> → <b>Create and Assign</b>: how a new lesson is built.</li>
+ <li><b>Plan</b> → <b>Library</b> → search <b>Practice</b> → <b>Assign to class</b>. Tick Algebra I, Period 1, press <b>Save Dates</b>, look over the review, then <b>Create &amp; Assign</b>.</li></ol>
+ ${teacherButtons}</section>
+diff --git a/tests/browser/teacherWorkflow/previewFunctions.js b/tests/browser/teacherWorkflow/previewFunctions.js
+index dad16ee52..1c57c1295 100644
+--- a/tests/browser/teacherWorkflow/previewFunctions.js
++++ b/tests/browser/teacherWorkflow/previewFunctions.js
+@@ -95,7 +95,11 @@ export const httpsCallable = (functions, name) => {
+   }
+   // Only the preview's own school holds the work the goals are read from.
+   if (window.__demoSchool && GOAL_CALLABLES.has(name)) {
+-    return async (data) => { const { callGoals } = await import('mathmaster-preview:goals'); return { data: await callGoals(name, { auth: me(), data: data || {}, school }) }; };
++    return async (data) => {
++      const { callGoals } = await import('mathmaster-preview:goals');
++      await harnessStore.settleTabs(); // a goal just set in the student's tab is on the teacher's page
++      try { return { data: await callGoals(name, { auth: me(), data: data || {}, school }) }; } finally { await harnessStore.settleTabs(); }
++    };
+   }
+   return (GUIDE_CALLABLES.has(name) ? guideCallable : goalCallable)(functions, name);
+ };

@@ -4,7 +4,33 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 ## Verdicts
 
-### 23 December 2026, 07:15 UTC: all eight patches
+### 23 December 2026, 07:20 UTC: THE FINAL EIGHT. Read this one
+
+Branch `claude/lane-demo-sample-work` at `415b31c50`. The lane has put in most of what I asked. Every hash and tree was rebuilt here, on `19a69d6ac` and on the newer preview `e8dc866bb`, and is as the lane stated.
+
+| Patch, in order | sha256 read | Tree on `19a69d6ac` | Verdict |
+| --- | --- | --- | --- |
+| `DEMO-TRUE-SCREENS-2` | `fad337501ef821d219dc48224fbcb8815bd495b17f84e00aaa89ee49beb97d77` | `8be2b67d0342…` | **TAKE** |
+| `DEMO-WORK` | `d3ad1cbdef0c474c03fbd868e1e2d23e81455ae9b51c74049d6cbda7659355f8` | `9ac7420e5a14…` | **TAKE** |
+| `DEMO-GOALS` | `da5f1bc7cb5797db7df928680f5806f4baa5d037267df5272b717a444e454b8a` | `7def53f690d7…` | **TAKE** |
+| `DEMO-CLASSROOM` | `052b5a1bee4bec22fc07659c72cd38b271c8d21d89ae2cc2d44dff3cbce8859a` | `cc43451faf39…` | **TAKE**, only with the next one |
+| `DEMO-FULL-CLASS` | `d959bfb9f6b037341ffa0a6dcbf985722707b3d9d6e8a468f2f0a40f33dfba10` | `9741992a6533…` | **TAKE** |
+| `HELD-DEMO-WORDS` | `644e10e206ffdeec3ea7c41af0b4709aae42ec5faa8feafebfc1b30a67e75b74` | `9d85bf15baac…` | **TAKE WITH CHANGE**: one phrase |
+| `HELD-DEMO-CI-LIST` | `c631f302f942f69bcfab2a742de4a5dd7e14f5f272fab7ebb2a3f5b9d72caad3` | `5ba6bec3ed91…` | **TAKE** |
+| `HELD-DEMO-RESULTS` | `87cb3c6c06996618afc48bfeded30bc4b6b689c4d507095c78fe4f7a7ec51fb4` | `af3ed8181957…` | **TAKE** |
+
+**Take them together, or not yet.** On `e8dc866bb` they end at `d749cf4fd17546ac3d0b02a231598797c7693ad6`.
+
+**What is left is one small patch, put on last:** [`CHANGE-3-LAST-TWO.patch`](ll-audit-demo-school/CHANGE-3-LAST-TWO.patch), sha256 `3acfd243f59f93435643cd75eccae31a976cdc0b3ed38b1457428833ffaf5cd0`. It gives `376f066c1a20…` on `19a69d6ac`, and `fe5bad927363…` on `e8dc866bb`.
+
+1. **The change to `HELD-DEMO-WORDS`.** The start page says Home shows "who is stuck". It shows four students who have "Not started", and nobody stuck. New words: "and who has not started".
+2. **Recommended, not a condition.** A goal just set as Devon is missing from the teacher's page for a moment: 5 times out of 5 when I went straight there, never after 5 seconds. Four lines make it wait for the other tabs.
+
+**Every one of the owner's sentences is now true on screen, 4.6 included.** The made-up school these eight make is byte for byte the one I walked on Setup → Schedule and Goals. The other screens were walked on the cut before, whose school differs by one record only, the one Setup reads.
+
+Ran on these eight: the eight test files for this work, 58 of 58; the video school's 702 records, unchanged. My full suite is still running, on the same code with the small patch on and three lines of documents worded differently.
+
+### 23 December 2026, 07:15 UTC: the eight as first cut (replaced by the section above; the walks and checks still stand)
 
 Branch `claude/lane-demo-sample-work` at `a270d4149`, on the preview at `19a69d6ac`. Every hash and tree was rebuilt here and is as the lane stated. Walked on the preview's own build. **This replaces the section below it, whose two change files are now the two named here.**
 
@@ -21,7 +47,7 @@ Branch `claude/lane-demo-sample-work` at `a270d4149`, on the preview at `19a69d6
 
 **Take them together, or not yet.** The order with both changes: the first five, change 1, `HELD-DEMO-WORDS`, change 2, `HELD-DEMO-CI-LIST`, `HELD-DEMO-RESULTS`. It ends at tree `6ff369cbf6997fc6185260781311f01d2c1d08ca`.
 
-**Change 1:** [`CHANGE-1-SCHOOL.patch`](ll-audit-demo-school/CHANGE-1-SCHOOL.patch), sha256 `bf6420dd578a0875037a2ef8987fd8fb3238605718f32f47d5e977cc946f3897`, on `90cec631c48b…`, giving `6c1eb85fde28…`.
+**Change 1:** `CHANGE-1-SCHOOL.patch` (at commit `4991a1044`; the lane has taken it in, but for the small patch above), sha256 `bf6420dd578a0875037a2ef8987fd8fb3238605718f32f47d5e977cc946f3897`, on `90cec631c48b…`, giving `6c1eb85fde28…`.
 
 | What a visitor sees | The change |
 | --- | --- |
@@ -29,7 +55,7 @@ Branch `claude/lane-demo-sample-work` at `a270d4149`, on the preview at `19a69d6
 | Set a goal as Devon and go straight to the teacher's Goals page: it is missing. Seen 5 times out of 5 on the final set; there when I waited 5 seconds | Goals wait for the other tabs, as Live Challenge already does. There at once, 3 times out of 3 |
 | Nothing yet. But a plan's note naming a condition passed every test | One test line holds both notes empty |
 
-**Change 2:** [`CHANGE-2-WORDS.patch`](ll-audit-demo-school/CHANGE-2-WORDS.patch), sha256 `2dc1c9130a80243a2659ff015b8571c2b76421270c247354a7b336f43e62d415`, after `HELD-DEMO-WORDS`. Words only.
+**Change 2:** `CHANGE-2-WORDS.patch` (at commit `4991a1044`; the lane has taken it in, but for the small patch above), sha256 `2dc1c9130a80243a2659ff015b8571c2b76421270c247354a7b336f43e62d415`, after `HELD-DEMO-WORDS`. Words only.
 
 | File | Says | Should say |
 | --- | --- | --- |
