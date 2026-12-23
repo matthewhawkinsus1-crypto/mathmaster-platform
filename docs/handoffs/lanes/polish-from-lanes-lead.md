@@ -12,6 +12,25 @@ Made-up demo school and local builds only; no real name of a district, school or
 
 All 25 lanes with a pushed page now have the heading `## Polish notes` spelled exactly, and every row below is in the one shape: 232 rows from 24 lanes (together-tester two has the heading and no row yet), plus six sent by my first audit by message, whose verdict file is not pushed. **Most lanes rewrote their earlier notes into the shape, so this gather REPLACES the first gather's copy of the same lane** rather than adding to it: where a lane appears here, read it here and not below. Rows new since the first gather are not marked apart; each section carries the lane's commit. I have struck nothing and added no judgement.
 
+## Sixteenth gather, 12:14 UTC on 2026-12-23: 7 rows new since the fifteenth gather
+
+### lane-whole-bank-checker @ `146cdabdf` (5 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Teacher, Weekly Path, "Sessions per week" set to 5 or 6. Then a student of the class opens My Math Path and starts a weekly session | "This skill could not start. This weekly commitment has not been assigned yet." | yes | student | `src/App.jsx:2282` | made-up class, settings saved on the teacher's own screen, 1366 |
+| Teacher, Curriculum Pacing, "What a student in [the class] would be offered" | "This is the same answer a student in [the class] gets". It is not: the student never gets the saved position or overrides | yes | teacher | `src/components/teacher/PacingControls.jsx:355` | the same class, 1366 |
+| My Math Path, CCMR, search a skill, on a phone | The skill cards stick out past the right edge of their panel | yes | student | not traced; there on `main` too | made-up students, 390 |
+| My Math Path, CCMR, any skill that is closed | "Not started · Start assessment practice" is printed just above "Not available" | yes | student | `src/components/student/CCMRHub.jsx` | made-up students, 1366 and 390 |
+| Teacher, Curriculum Pacing: save the class at window 5. Then sign in as a student of that class and open My Math Path | The student's page still shows window 1 work as current | yes | teacher, student | `src/App.jsx:2282` | made-up class and student, position saved on the teacher's own screen, 1366 |
+
+### lane-ll-audit-worksheets @ `91b242e46` (2 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Teacher > Assignments > Library copies > ⋯ > Print / Answer Key, student sheet, T1 L3 classwork 12 and DOL3 Review 2, with the stack | "Build the graph of the relationship" on a page with no plane; the plane is on the page before and nothing says so | no | student, teacher | `src/platform/resources/assignmentWorksheetPdf.js`, `continuedCard` | built-in lesson, "Sample Student" |
+| The same, Algebra 2 Honors T2 L3, classwork 1 and 3, live on `main` | Paper says "click or tap it, or Tab to it and press Enter" | yes | student, teacher | lesson wording | built-in lesson, "Sample Student" |
+
 ## Fifteenth gather, 11:12 UTC on 2026-12-23: 27 rows new since the fourteenth gather
 
 ### lane-goal-setting-build @ `c756ef6bb` (3 new)
