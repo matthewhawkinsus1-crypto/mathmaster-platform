@@ -4,7 +4,18 @@ Branch `claude/lane-ll-audit-worksheets`. The patches are on `claude/lane-worksh
 
 All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Every sha256 matched, and each tree from patch 4 on is the one the lane's README names.
 
-## Verdicts now: the whole order is TAKE, 23 December (read this first)
+## The new order at `efcfb7cea`, on `main` `716113f5d045`, 23 December (read this first)
+
+**Everything in it is TAKE:** 1 to 16, 18, 19; then 17 and 13; then 4D; then the shuffle pair 1 + 2C, 4B and 4C; and the joins to 4E, 15, 16, 19 and 13. The conditions of the next section still hold; the second patch of the shuffle pair is now 2C (`3a71548a`), not 2C-MIN.
+
+- **19-PUT-BACK-TEST (`69c38ac4`), a test only: TAKE.** Planted the fault it is for, the line height left at 0 after a formula is measured: red. A wrong line height put back: red.
+- **17.ON-19.R5, 13.ON-17.R12, 4D.ON-13.R10, 4B.ON-4D.R10 and 4C.ON-4B.R7 are the code and the tests I read:** the lines each adds and takes away, outside `docs/`, are the same as in the cuts I passed. So are 1 to 16 and 18.
+- **Trees** on `716113f5d045`, all as the README says: after 13 `a0050a732cc6`, after 4D `c3f9601fc751`, after 4B `53a1f27279a9`, after 4C `0cfb0cdaab25`.
+- Ledger against the patch before and `audit:theme-colors`: exit 0 on 18, 19, 17, 13, 4D, 4B and 4C. Whole stack with each of the five joins, and `switchLedger.test.mjs` there: exit 0. The new test of that `main`, `stepAlgebraOddRootPowers.test.mjs`, passes after 4C.
+- **CI's whole browser list on the tree after 13, running here:** 79 jobs, 243 commands, nothing filtered out, two at a time, on the shared rig at `5b83179a9`, in CI's fonts. Base `716113f5d045`, tree `a0050a732cc6`. Results are written here as they come.
+- **Not in that list:** 4D, 4B and 4C, which stand above the tree it runs on. The full platform suite has not been run on this `main`.
+
+## Verdicts at `f3bd3841b`, earlier the same day
 
 **9-KEY-WORDS.R12: TAKE. With it every patch in the lane's README at `f3bd3841b` is TAKE:** 1, 2.R2, 2B, 3, 4.R2, 6, 4T, 4E.R3; P.R5 and PT; 5.R6, 5B.R7, 7.R6, 7G.R3, 8.R7, 9.R12, 10.R12, 11.R12, 12.R11, 14.R9, 15.R8, 16.R7; 13.ON-16.R11, 17.R4, 18.R4, 4D.ON-16.R9, 4B.ON-16.R9 and 4C.ON-4B-16.R6; and the joins to 4E, 15 and 16.
 
