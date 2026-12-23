@@ -1,6 +1,19 @@
 # Bringing main into pull request 926
 
-## Newest: main `dc8f618d28a3` (after #936 and #946). These trees count now
+## Newest: main `c31cb695c453` (after #948 and #941). These trees count now
+
+The same chain and **the same two diffs, unchanged**, from `on-main-dc8f618d2/`. #948 and #941 touch none of the files in this chain, and the last tree is the one below plus exactly what main changed.
+
+| Step | Tree |
+|---|---|
+| #901 (`9e624b78bb60`), no stop | `19bbfef0b7b0da96aa892f5fb741e0e284b69bcc` |
+| the wording pull request (four patches), no stop | `37fdb1c9ebe5114057690bd9c7dbd70d311a515f` |
+| #925, with `925-after-901-and-wording.diff` (`02ab7d522360`) | `cc953a3ec665da3cb61ae348caf5889f15144ef7` |
+| #926, with `926-after-925-with-roster-fix.diff` (`39c601287589`) | `1e853bb3abd59c7c7f6d665309f9dfc90a714f2e` |
+
+Ledger exit 0 at each step; lint, build and the related tests pass on the last one. The full suite was not run again.
+
+## Main `dc8f618d28a3` (after #936 and #946): how each step is joined
 
 The owner said yes to the goals lane's three patches (Q302), so they and `TEACHER-READS-THE-WEEK` land as one pull request straight after #901. That changes the trees of #925 and #926, and #926 then meets them in two test helpers.
 
