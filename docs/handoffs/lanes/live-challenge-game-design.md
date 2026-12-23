@@ -49,7 +49,7 @@ The owner accepted LC-1 to LC-20 as recommended (LC-7 option b; LC-15 later; LC-
 | A fix students see, no switch: the Pace Race banner | `slice-patches/LC-PACE-RACE-BANNER.patch` and its note, to go on after #936 | recut; audit eleven: TAKE; full suite clean |
 | A fix a screen reader hears, no switch: the Pace Race clock's name | `slice-patches/LC-PACE-RACE-CLOCK-NAME.patch` and its note, on the banner patch | full suite clean; audit eleven: TAKE |
 | Ten small fixes before a demo, no switches | `slice-patches/LC-DEMO-01` to `10` and `LC-DEMO.md`; page `docs/plans/2026-12-23-live-challenge-demo.md` | written; full suite running; not yet with audit eleven |
-| Everything audited, in landing order after #936 | `slice-patches/LC-LANDING-AFTER-936.patch` and its note | recut on main `0d0883f23`; full suite not run yet |
+| Everything audited, in landing order | `slice-patches/LC-LANDING-1-PACE-RACE.patch`, then `LC-LANDING-2-CLOCKS.patch`; note `LC-LANDING.md` | recut on main `dc8f618d28a3`; full suite queued |
 
 - **The owner, 23 December, through the integrator:** yes to the Pace Race banner (Q285, after #936); yes to turning on the clock and the pace words together once merged and released, not the guessing repair (Q299); yes to the three No clock sentences (Q300).
 - Patches live in `slice-patches/` on this branch, with a README. The product code is only in the patches, never on this branch's own tree.

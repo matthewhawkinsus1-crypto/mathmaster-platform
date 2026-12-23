@@ -1,5 +1,7 @@
 # Landing everything audited, after #936: delivery note
 
+**Replaced by `LC-LANDING.md` (main has moved). Do not use this file.**
+
 One file with nine audited patches in order, recut on main `0d0883f236ff` with #936 (`d75313dfef4f`) merged. **Every switch in it is off.** The two Pace Race patches have no switch and students see them.
 
 - **Patch:** `slice-patches/LC-LANDING-AFTER-936.patch` (17 commits, `git am` in one go).
