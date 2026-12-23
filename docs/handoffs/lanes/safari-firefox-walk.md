@@ -2,6 +2,10 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-23, 09:35 UTC: one more check that is red here and green on CI
+
+`forcedColorsSelfTest.mjs`, case `math-fixed-colour`, light: red on `main` `2e9ff54b9927` alone, three times of three, as The Balance lane reported. The row, with the likely cause and what it does not cover, is in `rig/KNOWN-LOCAL-RESULTS.md`. Of the 29 accessibility and theme jobs, 16 have finished on `main` and all passed; the forced-colours jobs have not run yet.
+
 ## 2026-12-23, 08:18 UTC: a shared runner for CI's browser checks
 
 `rig/ci.mjs`, for any lane: it runs, behind the seal, the browser jobs CI would run for a checkout's changes, as the workflows write them. How to use it is in `rig/README.md`; the checks that are red in this container only are in `rig/KNOWN-LOCAL-RESULTS.md`. The 17 commands I had left out are running on `main` `2e9ff54b9927`.
