@@ -211,6 +211,32 @@ index f4f2f3bdb7c21d3a647b639511c0a966d1f9dbfd..84b28396cf2e4cdc66e411f2af7a5071
      }
      if (audit.keyFailures.length) {
        errors.push(`${where}: the generated answer key does not grade as correct for ${audit.keyFailures.length} of ${audit.sampled} sampled versions (for example ${audit.keyFailures[0]}). Fix the answer in the template or family before students see it.`);
+diff --git a/tests/platform/assignmentRepairWorkspaceE2E.test.mjs b/tests/platform/assignmentRepairWorkspaceE2E.test.mjs
+index 300286f99157e174c7941e9a2edf6948cf7e1f65..8376171ec2ef3fef931f879ca7c9c536dadd50fe 100644
+--- a/tests/platform/assignmentRepairWorkspaceE2E.test.mjs
++++ b/tests/platform/assignmentRepairWorkspaceE2E.test.mjs
+@@ -62,7 +62,7 @@ const healthyAssignment = () => ({
+       id: 'dol',
+       role: 'dol',
+       title: 'DOL',
+-      questions: [question('q-dol-1', 'Solve x + 1 = 4.', 'dol')],
++      questions: [{ ...question('q-dol-1', 'Solve x + 1 = 4.', 'dol'), equation: 'x + 1 = 4' }],
+     },
+   ],
+ });
+diff --git a/tests/platform/assignmentV5Preflight.test.mjs b/tests/platform/assignmentV5Preflight.test.mjs
+index e53cd29cfe934ad722450cbe8668b09641690690..262c2a354f9c845d2556c81d5938fe1a24098861 100644
+--- a/tests/platform/assignmentV5Preflight.test.mjs
++++ b/tests/platform/assignmentV5Preflight.test.mjs
+@@ -29,7 +29,7 @@ const assignmentV5 = {
+   sections: [
+     { id: 'cw', role: 'classwork', title: 'Classwork', questions: [question('Solve x + 2 = 5.', 'classwork')] },
+     { id: 'practice', role: 'practice', title: 'Practice', questions: [question('Solve x + 4 = 7.', 'practice')] },
+-    { id: 'dol', role: 'dol', title: 'DOL', questions: [question('Solve x + 1 = 4.', 'dol')] },
++    { id: 'dol', role: 'dol', title: 'DOL', questions: [{ ...question('Solve x + 1 = 4.', 'dol'), equation: 'x + 1 = 4' }] },
+   ],
+ };
+ 
 diff --git a/tests/platform/questionGenerationPreflight.test.mjs b/tests/platform/questionGenerationPreflight.test.mjs
 index 45fa700988d0025ffd4c6b4bf849c82a4bf81a29..1b53a797a1778507217301e45b5f5611b2a4c925 100644
 --- a/tests/platform/questionGenerationPreflight.test.mjs
@@ -299,3 +325,16 @@ index 45fa700988d0025ffd4c6b4bf849c82a4bf81a29..1b53a797a1778507217301e45b5f5611
 +  for (const [kind, question] of Object.entries(kinds)) assert.deepEqual(['dol', 'quiz', 'classwork'].map((role) => refusals(role, question)), [1, 1, 0], kind);
 +  for (const [kind, question] of Object.entries(quiet)) assert.deepEqual(['dol', 'quiz'].map((role) => refusals(role, question)), [0, 0], kind);
 +});
+diff --git a/tests/platform/questionRepairImport.test.mjs b/tests/platform/questionRepairImport.test.mjs
+index f9b0f85e5a3d520079c5cbfd9254a76c90238058..fd6cd31210e258564d622ec9ca75dad2ad6cb9bd 100644
+--- a/tests/platform/questionRepairImport.test.mjs
++++ b/tests/platform/questionRepairImport.test.mjs
+@@ -54,7 +54,7 @@ const assignmentV5 = {
+       id: 'dol',
+       role: 'dol',
+       title: 'DOL',
+-      questions: [question('q-dol-1', 'Solve x + 1 = 4.', 'dol')],
++      questions: [{ ...question('q-dol-1', 'Solve x + 1 = 4.', 'dol'), equation: 'x + 1 = 4' }],
+     },
+   ],
+ };

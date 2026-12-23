@@ -6,18 +6,20 @@ itself, by Pre-Flight's own rule and in its words, before anything is written.
 
 | | |
 | --- | --- |
-| Base | main `32a5b9bb4` + DOL-QUIZ-SERVER-MARKED-ONLY (`a23c2cc54`) |
-| Head | `d21651e6e7c16fd12fbd8dd8aa387b8a98fe935b` |
-| Tree after it | `09de1b487abf9c10b18df4dd876cff99dc0653d4` |
+| Base | main `32a5b9bb4` + DOL-QUIZ-SERVER-MARKED-ONLY (`68a91869c`) |
+| Head | `648d62ea7db4f9908dabb069824773b9d2f439ef` |
+| Tree after it | `c2d7f0e2094926d0098246d8d9fcd658ffdbf278` |
 | Patch | `AUDIT-SERVER-MARKED-ONLY.patch` |
 | sha256 | `6220acbbe6dab657c9602cb597a49440c383d546e8d4f84dd162f87839807bc3` |
-| Switch ledger | box (a), Q235; measure from `a23c2cc54` |
+| Switch ledger | box (a), Q235; measure from `68a91869c` |
 
 - Server files touched: `functions/authoringFunctions.js` and
   `functions/shared/serverGrading/serverMarkedSections.mjs`. No new file under `functions/lib`.
 - Only the questions a repair changes are judged. An assignment that already holds such a question can still
   be repaired elsewhere.
 - The message starts "Nothing was changed.", then Pre-Flight's sentence for each question.
+
+**Landing:** after DOL-QUIZ-SERVER-MARKED-ONLY, not beside it. Its ledger records count from there.
 
 ## Checks
 

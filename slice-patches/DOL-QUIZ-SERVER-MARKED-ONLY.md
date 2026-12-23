@@ -6,10 +6,10 @@ In every other section it stays the note it was.
 | | |
 | --- | --- |
 | Base | main `32a5b9bb4` |
-| Head | `a23c2cc54573ba547ffc53883dbb74144226a249` |
-| Tree after it | `a1e58540ddfbf28a75d795fcfdf1dc9b4132e88b` |
+| Head | `68a91869c5ac5b0e3bcb19475a8528ed1e703f63` |
+| Tree after it | `64725bd9eb1d65c8c49dcc3cadf271c8691a2053` |
 | Patch | `DOL-QUIZ-SERVER-MARKED-ONLY.patch` |
-| sha256 | `dd587c6469b705c30db1bcd7af8129ff64d21d168de24646ac91de88de59569a` |
+| sha256 | `89825882fde40cddef8083ea150f99f597db3aa28399a3679cbb5b809abe1582` |
 | Switch ledger | box (a), Q235 |
 
 **What a teacher reads:**
@@ -24,6 +24,9 @@ For a question written in the student's browser, the last sentence is:
 **Recut after audit ten.** It refuses everything MathMaster cannot mark, whatever the reason: a question whose
 answer it cannot find (a formula with only `answer`), one with no equation it can read, and a type it does not
 know. Let by: a question the teacher left out, and a secure one, which a Test marks itself.
+
+Three older test files had a DOL question with no equation, which this refuses. The question now carries the
+equation its prompt states; no check in those files changed.
 
 A picture of both is on `docs/handoffs/lanes/blank-submit.md`.
 
