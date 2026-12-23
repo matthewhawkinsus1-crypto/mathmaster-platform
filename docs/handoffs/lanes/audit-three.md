@@ -2,6 +2,58 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## The secure Test's time warning (Q215): TAKE WITH ONE CHANGE, for the one byte
+
+**Covers:** `claude/lane-review-student-chromebook-day` @ `736730606`, `slice-patches/TEST-TIME-WARNING-WORDS.patch`, sha256 `9e09b7f05197`. Base main `870b3d78159b`. My tree is `ec8d14fb88cc`, the lane's. I did not rebuild it on `32a5b9bb41f4`.
+
+The sentence is true, and the owner has said yes to it. The one fault is the first load: the patch adds one byte to both Homes.
+
+**The change:** in `src/platform/student/timeLeftAlerts.js`, line 69, write `UNFINISHED_WORK_LINE = {` in place of `UNFINISHED_WORK_LINE = Object.freeze({`, and end line 72 with `};` in place of `});`. Nothing in the app changes this object. I tried it: both Homes come out one byte **smaller** than main, and the 288 related tests pass. The ledger record needs cutting again. If the owner accepts one more byte instead, the patch is a TAKE as it stands.
+
+### (a) Is the sentence true?
+"When time ends, your test is turned in with the answers it has saved."
+
+| Case | What happens | True? |
+|---|---|---|
+| Secure Test, Retest, practice test | the last saved answer to each question is graded | yes |
+| An answer typed but not saved at the bell | the page tries to save it, the server refuses any save after the end, and the last saved answer is graded | yes; the old words were not |
+| Extra time | the warning counts to the student's own, longer end | yes |
+| The teacher pauses the Test | the clock stops, and the warning's time moves with it | yes |
+| The teacher turns the Test in early | saved answers are graded at once | yes; the sentence speaks only of time ending |
+| The student is offline or has left at the end | the server turns it in some minutes later, with what was saved | yes |
+| One module's time ends in a practice test | this sentence is not shown | does not apply |
+
+The server's part is covered by two emulator suites, which I ran: 26 of 26 and 11 of 11 pass. One of them sends an answer after the end, sees it refused, and sees the earlier saved answer graded. The Retest and the early turn-in I read in the code, which is the same code as for a Test.
+
+### (b) The pinned test
+It moved for the owner's reason, which is written beside it. It is stricter: it now checks the whole sentence, where it checked part of it.
+
+### (c) The browser check
+It fails on main (2 of 3 checks) and passes with the patch (3 of 3), at 1366 by 768. **No workflow runs it.** `secureExamNavigation.mjs`, which uses the same page, runs in `student-runtime-browser-gates.yml`; this one belongs beside it.
+
+| What I broke | Platform tests | Browser check |
+|---|---|---|
+| A Test shows the Warm-Up's sentence | red | red |
+| The first warning comes at 3 minutes | red | red |
+| Nothing is given to a screen reader | red | **stays green** |
+
+### (d) Where else the file's sentences show
+Two screens read them. The Test's top bar uses this sentence. The time pill on Exit tickets and Warm-Ups uses the other one, which is unchanged. The teacher's Test preview draws the same top bar with no clock, so it never shows a warning.
+
+### (e) First load by content
+| Page | The patch | With my change |
+|---|---:|---:|
+| Sign-in | 0 | 0 |
+| Student Home | **+1** | -1 |
+| Teacher Home | **+1** | -1 |
+
+These are compressed bytes against main. The lane's 767 to 768 for the file is right.
+
+### Raise only
+**The warning can stay up after it stops being true, on main too.** Nothing clears it when a teacher adds time. A student who has seen "30 seconds left on this test" and is then given five minutes keeps reading "30 seconds left" beside a clock that says more. I read this in `ExamPrepHeader.jsx`; I did not drive it.
+
+**Also run:** the ledger passes. **Not run by me:** the full suite, which the lane reports green on `32a5b9bb41f4`.
+
 ## Sign-in never shows "Firebase:" text: TAKE once the owner says yes to the words and the 25 bytes
 
 **Covers:** `claude/lane-review-teacher-first-hour` @ `210da5d42`, `slice-patches/sign-in-no-firebase-text.patch`, sha256 `593f41583bf4`. Base main `870b3d78159b`. My tree is `987a41d6c564`, the lane's. One product file changes: `src/auth/authErrorText.js`.
