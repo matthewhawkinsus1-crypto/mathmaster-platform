@@ -23,7 +23,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 | SV-6-2 mount | `231e4621809747ece606dd48b685fe2186b88553957d6146927d69ba028474d1` | SV-6-1 | `1f27785897d8` (matches) | **TAKE WITH CHANGES**, the same three |
 | SV-6-3 first-load check | `3cc25c2114f156486e7ac6fc1ab3efd6840de93fd8c19aa6f5ff2335f341373d` | the lane's SV-4-3 copy (`4a7f6e4a752c`) | `14c8008c84b4` (matches) | **TAKE** |
 | SV-4-3 (the places lane's copy, `f763f53149f7`) | | SV-6-2 | `4a7f6e4a752c` (matches) | No verdict: read (third round), but the screens lane's own final cut `598bb429` replaces it |
-| SV-4-3 Home on demand, the screens lane's final cut | `8410e667a4227c902f1478195d6cf4221e763de90a6bd0aadcb08eb2e3c36f95` | `d0618dda9b8e` (main `3c11bfcef`, rows 1 to 24 of the places copy, the new join-hide `96080992`) | `1e4b6a3f937b` (matches) | **TAKE WITH CHANGES** (two tests, fifth round). Full suite queued here |
+| SV-4-3 Home on demand, the screens lane's final cut, with the two tests asked | `ccafdc25c2e360d3da405814bb7124aae40480efbaaca7a54596dd519015a7b6` (before the tests: `8410e667a422`) | `d0618dda9b8e` (main `3c11bfcef`, rows 1 to 24 of the places copy, the new join-hide `96080992`) | `037595f7d00d` (matches; before the tests `1e4b6a3f937b`) | **TAKE** when the full suite queued here on `037595f7d00d` ends; both changes are made |
 | SV-6-4 Live Challenge, the place | `d757c382f3e2118c79340a68c0838029b9b7cfba219b774ee162b08cc77d2d86` | the lane's copy on main `3c11bfcef`, row 26 (`2a07f29db0a8`) | `9fa6eb78a737` (matches) | **TAKE**, with SV-6-5 |
 | SV-6-5 Live Challenge, the mount | `da1a1a37e0e708f20b831f0a37a6e8b11425a13c203da6886b2efc6c549d7efa` | SV-6-4 | `c884d542765d` (matches) | **TAKE**, with SV-6-4; the lane will cut one ledger record again, so the checksum will change |
 | Grab the Graph 01 handles, 02 CI, 03 follow-ups, 04 the test asked for | `b5f1e00a8a3e`, `35f2d278e973`, `2350efb2d4fc`, `c47b180284d1` | main `32a5b9bb4` | `87393e2d3273`, `67c0fa12d035`, `be671976e976`, `f928e799aaca` (all match) | Screen half of 01, 03 and 04: **TAKE**; the change asked is made |
@@ -542,6 +542,15 @@ a phone by its timing. I did not time it.
 
 Not checked: the full suite (queued here; the lane reports 22,253 pass, 0 fail); the Grades, question and bar-text browser
 checks on this cut; a real Chromebook; a second sign-in on the same page.
+
+### The cut with the two tests, `ccafdc25c2e3`
+
+Lane branch at `aa2d6c8a8`. Same base; tree `037595f7d00d` matches. It differs from the cut above in one file,
+`tests/platform/studentHomeOnDemand.test.mjs` (+49, -2), so the build, the browser check and my drive above stand. Ledger 0,
+lint 0, the four test files 38 of 38. Both faults that stayed green are red now: the `.catch` off the frame's fetch, and Home
+given a "Back to Home" again; a third, the new Home not marked as Home, is red too. The first new test covers what sign-in
+waits for, not App.jsx's own sign-in step; my drive with the frame's file blocked covers that. Both changes are closed. The
+full suite queued here runs on this tree.
 
 ## Polish notes
 
