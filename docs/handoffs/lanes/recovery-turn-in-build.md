@@ -2,6 +2,22 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 17:19 UTC: main is now `6cfea1a5890e`: nothing re-cut; my list of server suites was short, my browser list was not
+
+`6cfea1a5890eb515ea1d28558202664943730452` (#952). No patch of mine touches `functions/authoringFunctions.js`, its ledger record or any other file it changes. Every apply exit 0, same sha256s (cut 1 and the joined file in their `-ON-c31cb695c` form):
+
+- **The stack, trees in order:** joined `b111fec26bfd`; 2 `87d495427a10`; 3 `bb737d7029c7`; 4 `de3dc9eea603`; 5 `1043f3e33fe6`; 6 `784daad8ce2c`; 7 `33f951574dce`; 8 `e1becbe67785`; 8B `8cc9efb4ce4c`; 9 `cac0118007b9`; 10 `29b13136a525`; 11 `c6050d231701`; the test-only patch **`ea40e93129fba64a08b57c8c5d2f74dbf16385f8`**.
+- **One at a time:** `29e65beac41f`, `9708ebddaa6b`, `276309ff7379`, `2f8ab03de9d0`.
+- **Ledger:** each patch on its parent, exit 0; the whole stack as one change, exit 1, as before. `singleClassGuard`, `studentWorkAnywhere`, `testCycleSecureWorkflowWiring` and `switchLedger` on the stack: exit 0, 43 of 43.
+
+**Browser list, compared with no filter:** 80 jobs, the same 80 I run. Not short.
+
+**Server suites: SHORT.** `full-platform-suite.yml` runs 38 test commands besides the platform suite, the tools tests, the audits and the builds. I had run four of them on these trees (`test:rules`, district jobs, callable isolation, callable boundaries). **All 38 are now queued,** read from the workflow file itself, one at a time.
+
+**The queue is pointed at this main,** not at `c31cb695c453`, which will never have a finished CI run; nothing had started there. First everything without a browser, then the browser jobs that need the newest main and have not finished, then the rest on `634e01a55a76` (`dc8f618d28a3`, CI green in run 51364901775, as the lead reports).
+
+**CI never runs Recovery's own emulator tests.** No workflow and no script in `package.json` names `tests/integration/sectionRecoveryTurnIn`, `sectionRecoveryPlatformFailure`, `recoveryAnswerDraftsCrossDevice` or `misconceptionEvidenceRecovery`. The last three are on main already. So a green CI run says nothing about the turn-in on real Firestore; only a run by hand does, as I have done on every base. The platform tests of the turn-in do run in CI. Raised to the lanes lead: a script and a step in the workflow would cure it, and both files are outside my brief.
+
 ## 2026-12-23, 16:55 UTC: the browser list rests on two trees, each job run once; the cured rig is used next
 
 By the lanes lead's ruling of 16:55. **Two trees:** `634e01a55a76` on `dc8f618d28a3` and `34157d2725b4` on `c31cb695c453`.
