@@ -45,6 +45,8 @@ Do not take the earlier cuts: `d13c723b…`, `1aa5d169…` and `edd40bc4…`. No
 
 After Submit the page scrolls to the words of the verdict, and at 1366 by 768 that took the top of the picture under the app's bars. Now the picture and the tool's own verdict stay in view while the cart rides. When it stops, the page goes as far as it must to show what comes next (the lanes lead's ruling, 23 December, 04:43 UTC). Measured on the test page with a copy of the lesson's bars (`gateRider.html?shell=app`), the same from the top of the page and with the tool scrolled up to work on it:
 
+**Two limits, found later in the real app** (the walk of 23 December, `docs/handoffs/lanes/build-gate-rider.md`). The test page lacks the second row the lesson's bottom bar grows when a question closes: in the real app, at 1366 by 768, the platform's "Correct!" is hidden behind it, not 92% in view as below. And with reduced motion on, a question missed three times stops at the first line of its closed card. Neither is fixed yet.
+
 | Outcome | Picture during the ride, before this patch | Picture during the ride, now | The tool's verdict during the ride | The platform's words during the ride, then after it | What comes next, and is it in view after the ride |
 | --- | --- | --- | --- | --- | --- |
 | Right | 95% | 100% | 100% | 92%, 92% | Next, on the lesson's bar: yes. Nothing moves; the picture stays at 100% |
