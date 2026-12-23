@@ -84,7 +84,9 @@ written anywhere else never runs — check your new file is inside one of them.
 - **One entry point, one required check.** `.github/workflows/ci.yml` runs on
   every pull request and every push to main. It calls the other workflows and
   ends in **CI gate**, the only check branch protection requires: red anywhere
-  is red there. Nothing else triggers on `pull_request` or `push`.
+  is red there. Nothing else triggers on `pull_request` or `push`, except
+  `ci-queue.yml` on a push to main: it runs no test, and only cancels the
+  runs closed pull requests left behind (`docs/ci.md`, "Clear the queue").
 - **Areas.** `full-platform-suite.yml` runs on every pull request. Each other
   workflow runs only when the pull request changes a file in its area,
   `scripts/lib/ciAreas.mjs` (GitHub's `paths` rules: in order, the last match

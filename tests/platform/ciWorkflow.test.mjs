@@ -46,9 +46,15 @@ test('ci.yml runs on pull requests to main and on pushes to main, and is the onl
     assert.doesNotMatch(triggersOf(readWorkflow(name)), /^ {2}(pull_request|pull_request_target|push):/m,
       `${name} triggers itself: it would run outside the CI gate`);
   }
+  // It never runs on a pull request's own event: `pull_request` would report
+  // a check outside the gate, and GitHub blocks `pull_request_target` in a
+  // public repository (every run of it failed to start, 2026-12-07 to
+  // 2026-12-22). It runs on a push to main, where it runs no test: it cancels
+  // the runs closed pull requests left behind.
   const queue = triggersOf(readWorkflow('ci-queue.yml'));
-  assert.doesNotMatch(queue, /^ {2}(pull_request|push):/m);
-  assert.match(queue, /^ {2}pull_request_target:\n(?: {4}#.*\n)* {4}branches: \[main\]\n {4}types: \[closed\]$/m, 'ci-queue.yml runs only when a pull request into main closes (or by hand)');
+  assert.doesNotMatch(queue, /^ {2}(pull_request|pull_request_target):/m);
+  assert.match(queue, /^ {2}push:\n {4}branches: \[main\]$/m, 'ci-queue.yml runs on a push to main only, never another branch');
+  assert.doesNotMatch(readWorkflow('ci-queue.yml'), /workflow_call|npm (ci|install|run|test)|\.github\/actions\/setup/, 'ci-queue.yml runs no check and installs nothing');
 });
 
 test('a new push to a pull request replaces its run; a push to main is checked to the end', () => {
