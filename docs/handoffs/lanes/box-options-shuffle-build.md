@@ -21,6 +21,7 @@ Build and budget exit 0 for all three.
 - **Where the byte comes from:** one line in `src/app/student/assignmentWorkspaceView.jsx`, `assignment={assignment}`, which hands the lesson to the question screen so that its date can be read. That file is in `App`.
 - **Can it be taken out?** 2C does so, by removing two guards in the same file that cannot fire. No way was found without touching another line there: moving the date to a file loaded later made the first load larger, twice. Patch 1 alone adds nothing, but without that line the new order never comes on.
 - **2C still needs the integrator's word,** because the file is the integrator's.
+- **The worksheet lane's patches fit 2C, by its own report** (not checked here): its 4B.R10 (`4f1b0abe…`) and 4C.R7 (`202630e1…`) apply unchanged after 1 + 2C on this main, ledger 0 at each step, 192 nearest tests pass, first load still −5 on each Home. One cut of 4B serves either form.
 
 **Browser jobs on this main:** 4 of 81 passed, no red.
 
