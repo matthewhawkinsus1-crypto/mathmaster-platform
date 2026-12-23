@@ -72,7 +72,8 @@ empty in exactly the case it is for.
 | `npm run lint` | passed |
 | Tests that read these drivers or their helpers (426) | all pass |
 | `node scripts/switch-ledger.mjs` | exit 0, nothing to box |
-| `npm run test:platform`, tool tests | running when this page was written; the result is reported to the auditor |
+| `npm run test:platform` | 22,120 tests: 22,116 pass, 3 skipped, 1 fail. The failure is `testsAffected` "over past pull requests…", which fails the same on an untouched base in this shallow clone; not this patch. |
+| Tool tests (`tests/tools/*.test.mjs`) | 2,029 tests, none failed (1 skipped) |
 
 Not run: the other rush scenarios and the full every-question sample with the patch; the browser
 workflows in CI. Neither failure has been reproduced, so the patch has not yet named a real one.
