@@ -10,7 +10,7 @@
 3. **One thing changes for students.** Today an Exit Ticket says "Correct!" or "Incorrect" at once, even offline. After the change, that word comes from the server, so it needs a connection. The Quiz looks the same as today once it is open.
 4. **It is eight small slices, about 9 working days for a lane** (my range is 8 to 12, not verified), then two school weeks of watching before it is on for everyone.
 5. **No answer leaves the device until slice 7.** The slices before it are groundwork.
-6. **It helps less while the lesson files are public.** Our own lesson files, answers included, are in the public repository. See the partner page, `docs/plans/2026-12-22-question-banks-in-a-public-repository-options.md`.
+6. **It helps less until the question bank work is done.** See the partner page, `docs/plans/2026-12-22-question-banks-in-a-public-repository-options.md`.
 
 **To say yes to everything recommended here: "Yes to questions 1 to 5" (at the end).**
 
@@ -54,14 +54,14 @@ No design can hide what the student has to see.
 
 ## 2. Why the October plan needs to change
 
-In October every Exit Ticket in the files was the same for all students. **Now 90 of 136 have different numbers for each student, and the browser works those numbers out, answer included.** Delete the answer fields and the browser can no longer build the question.
+In October every Exit Ticket in the files was the same for all students. **Now 90 of 136 have different numbers for each student,** and the October method does not fit those.
 
 I tested both ways in the real question screen, at 1366 by 768:
 
 | Way | Fixed questions (46) | Different numbers per student (90) |
 | --- | --- | --- |
-| **October:** delete the answer fields from the lesson | 43 open the same, **3 break** | **54 break** |
-| **This design:** the server builds the student's version, then removes the answer | 43 open the same, **3 break** until repaired | 83 open the same, 7 differ, 0 break |
+| **The October method** | 43 open the same, **3 break** | **54 break** |
+| **This design** | 43 open the same, **3 break** until repaired | 83 open the same, 7 differ, 0 break |
 
 So of 136 questions, **126 open exactly as they do today, 7 can be used but look different, and 3 are broken until repaired.** All ten must be repaired before any real lesson is sealed.
 
