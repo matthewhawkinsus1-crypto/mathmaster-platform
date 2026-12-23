@@ -78,11 +78,22 @@ From `claude/lane-content-fixes` (`c0db0c5ee`), on its patches 1 and 2. Every sh
 - sha256 and tree match (`51f801c67`). Ledger 0, lint 0. Both copies of the four banks are equal, no question id is added or lost, and every changed family has a higher version.
 - I read a drawn example of every changed line, then drew each family 40 times, old and new, 23,400 in all. No draw failed, no option is shown twice, no blank is left unfilled, and every choice question has its right option on the page. 20,733 sums written out in the text all work out.
 - The right option changed its meaning in the three SAT questions the note lists, and nowhere else. The others are the same answer in better words.
-- Not run by me: the full suite. The lane's: 22,358 pass, 0 fail, 2 skipped, shared with 2-EXAM. The build and first load are the lane's too. I have not read 2-EXAM or 5-TAGS, which went to audit ten for their keys; nobody has asked me for their wording.
+- Not run by me: the full suite. The lane's: 22,358 pass, 0 fail, 2 skipped, shared with 2-EXAM. The build and first load are the lane's too.
+
+### Test prep and tags, wording (`CONTENT-FIXES-2-EXAM`, `CONTENT-FIXES-5-TAGS`, no switch)
+
+Read at the integrator's request. The answer keys are audit ten's. Both need the owner's yes.
+
+- **`CONTENT-FIXES-2-EXAM` (`55da3012f078`, tree `4f769cc8e`; 86 families): TAKE WITH CHANGES.**
+  - **Owed: a question with two right answers.** `mm_asvab_mk_8_5F_is_this_situation_proportional`: a printer charges $5 for setup and $3 a copy. "No: the cost per copy changes as more are printed" is marked wrong, but it is true: 2 copies cost $5.50 each and 4 cost $4.25 each. The option was there before. This patch rewrote the right answer beside it to give each question one right answer, and it is still there after 3-TO-5-EXAM.
+  - Raised, not owed: `8_8A_inequality_from_a_balance` can show "1x" in an option (1 draw in 40; so could the old one). `8_8D_why_the_angles_total_180` offers "The triangle is similar to itself, so its angles are fixed", which is true but does not answer the question.
+  - I read all 86 questions, and the options of every one that has them.
+- **`CONTENT-FIXES-5-TAGS` (`8adae35af667`, tree `ba618da98`): TAKE for its wording and tags.** I read the ten course questions that change, seven of them new Grade 8 questions, and 32 lesson questions with a new tag. Each new tag fits what its question asks. Nothing owed.
+- **Both:** each family drawn 40 times, old and new. No draw failed, no option is shown twice, no blank is left unfilled, brackets match, and 1,968 written sums work out. Ledger 0 and lint 0 each. Not run by me: the full suite.
 
 ### Accessibility patch W: "Assign to class" (no switch)
 
-- `A11Y-W-ASSIGN-FROM-LIBRARY` (`f35ad108cdfb`): **TAKE, once the lane's full suite is clean, with the owner's yes.** It does not need the join: it also goes on #926 alone, where its two checks pass.
+- `A11Y-W-ASSIGN-FROM-LIBRARY` (`f35ad108cdfb`): **TAKE, once the lane's full suite is clean, with the owner's yes.** It does not need the join: it also goes on #926 alone, where its two checks pass. The lane is cutting it again on the corrected group 1. This verdict is for this cut only, and the new one gets its own checks.
 - `JOIN-GROUP-1-ON-926` (`01db67b06477`): **my TAKE is withdrawn.** On 23 December the lane's own teacher journeys found a fault in the two together: the class chooser stays live while a screen opens, so the new screen can open on the old class. I wait for the new join and its test.
 - **Why I passed the join:** I read its three lines and saw that each kept both changes. I ran the ledger, lint, the build and W's own two checks. I did not run #926's journeys (`newTeacherViewParityJourneys.mjs`) on it, and I did not say so. Reading showed that both changes were there, not that they work together. From now on, a join gets both sides' browser checks before a verdict.
 
