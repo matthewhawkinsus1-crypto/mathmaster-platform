@@ -1,0 +1,112 @@
+From 196fffc169a2e35f9af16cb347ccc35bc6a61c04 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:23:56 +0000
+Subject: [PATCH 1/2] The case review does not call a lesson not open yet and
+ still open
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../teacher/caseReview/CaseAttentionTab.jsx   |  2 +-
+ tests/platform/caseReviewNotOpenYet.test.mjs  | 35 +++++++++++++++++++
+ 2 files changed, 36 insertions(+), 1 deletion(-)
+ create mode 100644 tests/platform/caseReviewNotOpenYet.test.mjs
+
+diff --git a/src/components/teacher/caseReview/CaseAttentionTab.jsx b/src/components/teacher/caseReview/CaseAttentionTab.jsx
+index 0d0be0c98..5a49238ab 100644
+--- a/src/components/teacher/caseReview/CaseAttentionTab.jsx
++++ b/src/components/teacher/caseReview/CaseAttentionTab.jsx
+@@ -47,7 +47,7 @@ export default function CaseAttentionTab({ model, onOpenAssignment, onOpenQuesti
+                 {attention.incomplete.map((entry) => (
+                   <tr key={entry.assignmentId}>
+                     <td><button type="button" className="cr-linkish" onClick={() => onOpenAssignment(entry.assignmentId)}>{entry.title}</button></td>
+-                    <td>{entry.statusLabel}{entry.stillOpen ? ' · still open' : ''}</td>
++                    <td>{entry.statusLabel}{entry.stillOpen && entry.status !== 'scheduled' ? ' · still open' : ''}</td>
+                     <td className="cr-num">{entry.answered} of {entry.total}</td>
+                     <td>{day(entry.finalAtMs)}</td>
+                   </tr>
+diff --git a/tests/platform/caseReviewNotOpenYet.test.mjs b/tests/platform/caseReviewNotOpenYet.test.mjs
+new file mode 100644
+index 000000000..041a25bb2
+--- /dev/null
++++ b/tests/platform/caseReviewNotOpenYet.test.mjs
+@@ -0,0 +1,35 @@
++// THE CASE REVIEW DOES NOT CALL A LESSON "NOT OPEN YET" AND "STILL OPEN" ON ONE LINE.
++//
++// Any lesson whose last day has not passed was called still open, one that has not opened included.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { buildAttentionSummary } from '../../src/platform/caseReview/attentionSummary.js';
++import { buildStudentCaseReview } from '../../src/platform/caseReview/studentCaseReview.js';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++import { caseInputs } from './helpers/caseReviewFixture.mjs';
++
++let loader;
++let mount;
++let Tab;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  Tab = (await loader.ssrLoadModule('/src/components/teacher/caseReview/CaseAttentionTab.jsx')).default;
++});
++after(async () => { await loader?.close(); });
++
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++
++test('each kind of unfinished work says once whether it is open', () => {
++  const NOW = 1000;
++  const row = (status, statusLabel, finalAtMs) => ({ assignmentId: status, title: status, status, statusLabel, finalAtMs });
++  const { incomplete } = buildAttentionSummary({ assignments: [
++    row('missing', 'Missing', NOW - 1), row('in-progress', 'In progress', NOW + 1),
++    row('not-started', 'Assigned · not started', NOW + 1), row('scheduled', 'Assigned · not open yet', NOW + 1),
++  ] }, { nowValue: NOW });
++  const model = buildStudentCaseReview(caseInputs());
++  const { output } = mount(Tab, { model: { ...model, attention: { ...model.attention, incomplete } } });
++  const table = findElement(output, (node) => node.type === 'tbody');
++  const said = [table.props.children].flat(2).map((line) => words(line.props.children[1]));
++  assert.deepEqual(said, ['Missing', 'In progress · still open', 'Assigned · not started · still open', 'Assigned · not open yet']);
++});
+-- 
+2.43.0
+
+
+From 430f7bb49a49f1c18ff079cc1bbbf34b435f0384 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:24:50 +0000
+Subject: [PATCH 2/2] Ledger: The case review does not call a lesson not open
+ yet and still open
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../switch-ledger/notes/case-review-not-open-yet.md      | 9 +++++++++
+ .../teacher/caseReview/CaseAttentionTab.jsx.json         | 3 +++
+ 2 files changed, 12 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/case-review-not-open-yet.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/caseReview/CaseAttentionTab.jsx.json
+
+diff --git a/docs/plans/switch-ledger/notes/case-review-not-open-yet.md b/docs/plans/switch-ledger/notes/case-review-not-open-yet.md
+new file mode 100644
+index 000000000..5b3db789b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/case-review-not-open-yet.md
+@@ -0,0 +1,9 @@
++# The case review does not call a lesson not open yet and still open (lane: demo evidence screens)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**For the owner, in one sentence:** a lesson that has not opened read "Assigned · not open yet · still open"; it now reads "Assigned · not open yet".
++
++**Where:** Case review, What needs attention?. **Not changed:** every other line, and which work is listed.
++
++Held by `tests/platform/caseReviewNotOpenYet.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseAttentionTab.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseAttentionTab.jsx.json
+new file mode 100644
+index 000000000..47dc33f62
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseAttentionTab.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"543e0060badadad7","at":"+50","box":"a","what":"The case review does not call a lesson not open yet and still open, for the owner's yes (notes/case-review-not-open-yet.md)"}
++]
+-- 
+2.43.0
+

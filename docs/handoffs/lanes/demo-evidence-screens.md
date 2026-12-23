@@ -2,6 +2,51 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 23 December 2026: five more held patches, on the new `main`
+
+**`main` is now `2e9ff54b9927`. The seven standing patches apply there with the code unchanged, ledger 0 each.** Their files and hashes stay as they are; none is cut again.
+
+Five new ones, one for each fault the second walk found that is in a file I may touch. **Each waits for the audit and the owner's yes by number.** No server functions.
+
+| Patch | Today | With it | Tests |
+| --- | --- | --- | --- |
+| `CLASS-PAGE-COUNTS-ALL-SUPPORTS` | Class page: "Inclusion supports 1". Analytics: 2 | "Students with supports 2" ([picture](demo-evidence-screens/37-class-supports.jpg)) | 3 tests, 5 faults red |
+| `GRADE-EXPORT-ALREADY-EXPORTED` | Grade Export: "To export 0" above "Select all 1 exportable" | The class line adds "1 already exported, can be exported again" ([picture](demo-evidence-screens/38-export-line.jpg)) | 3 tests, 3 faults red |
+| `MASTERY-MATRIX-SAYS-WEIGHTED` | 92% on a standard in Mastery, 93% and 89% in the case review | One sentence above the matrix says its percentages are weighted, and how ([picture](demo-evidence-screens/39-matrix-weighted.jpg)) | 2 tests, 4 faults red |
+| `CASE-REVIEW-NOT-OPEN-YET` | "Assigned · not open yet · still open" | "Assigned · not open yet" | 1 test, 1 fault red |
+| `ACTION-CENTER-GRADE-EXPORT-NAME` | "Open Grade Transfer", a name on no screen | "Open Grade Export", as the menu says ([picture](demo-evidence-screens/40-action-center-name.jpg)) | 1 test, 2 faults red |
+
+| Patch | sha256 | Tree after, alone on `2e9ff54b9927` |
+| --- | --- | --- |
+| `CLASS-PAGE-COUNTS-ALL-SUPPORTS` | `f260c7b2afe45988f15bfc921931b24c26783f4f28bdee371660fdc9ae35437b` | `2cf60cced9f4f84eda56b587c50fb18624bfc23f` |
+| `GRADE-EXPORT-ALREADY-EXPORTED` | `8b58c89108358105edb27db19b122230c373c76d7ab738b975dac39410bd3635` | `ed58085514dd54f2c2048d5f93afbe2821775a9d` |
+| `MASTERY-MATRIX-SAYS-WEIGHTED` | `c1788663ed688318f0c137a88d8ca9d6a8cb39487fea38bc1da46620c3572372` | `996cfe389a8cbfb269e9a347f03ce478c089f1d5` |
+| `CASE-REVIEW-NOT-OPEN-YET` | `e0e46bc785b574aaf19e74106fc0bc7072dd6ec8a5a71caf0c4da28c01bc220f` | `03573112de244692568605ab2ccd772118df05f5` |
+| `ACTION-CENTER-GRADE-EXPORT-NAME` | `a90a614c83af67129133527b0d21bff9a178d210b58a667d17acc1919d7a28d4` | `1770717e1ce12e94049460776ea4efdf81c9ee50` |
+
+| Check | Result |
+| --- | --- |
+| Ledger, lint, build, first-load check | Exit 0 for each |
+| First load, by content, names held still | 0 bytes for each, and for all twelve together: 135,293, 698,445 and 809,011 |
+| On screen, behind the block | All five, on `main` with the made-up school's files. The class count and the export line rest on the school's data: the faults were seen on the preview's own build, the cures were not |
+| Full platform suite | One run on all twelve patches together, tree `50ee4194e6edfeeff98405918920e7b24891fe78`: **still running** |
+
+**For the integrator:** `CLASS-PAGE-COUNTS-ALL-SUPPORTS` is in `src/ClassesWorkspace.jsx`, by the lanes lead's word. It changes one count and its label. No class list and no student is fetched, filtered or marked another way. Only the count changes, and not the names: the page can be on a projector.
+
+**Where they meet other patches**
+- `MASTERY-MATRIX-SAYS-WEIGHTED`, `TEKS-COUNTS-SUBMITTED-WORK` and `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` all add `docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json`. So do other lanes'. The later ones join the lists.
+- `CASE-REVIEW-NOT-OPEN-YET` and `CASE-REVIEW-UNFINISHED-COUNT` both add the ledger file of `CaseAttentionTab.jsx`. The later one joins the lists.
+- `ACTION-CENTER-GRADE-EXPORT-NAME` is beside the teacher data lane's five Action Center patches. None of them changes these words. I did not try them together.
+
+**Not cut, and why**
+
+| Row | Why |
+| --- | --- |
+| The schedule page's Algebra I | The top twenty lane's `course-table-says-what-it-does` cures it in words |
+| Home, "Nothing waiting" | The new teacher view lane's `P19-owed` cures it in words |
+| "Review, after how your recent work on this went", with no recent work | My Math Path's planner, `src/platform/path/recommendationV2.js:173`. **For the integrator** |
+| "Your class is working on this now", for something the class is not on | The made-up school has no pacing of its own. Its files are not mine |
+
 ## 23 December 2026: the second walk, as a visiting coordinator
 
 `main` `e9327740ce0d`, 86 screens, the teacher in both views and the root administrator, behind the block: no outside request got out. The made-up school's own files come from the preview branch, with one shared file its goals need (`functions/shared/goalEvidence.mjs`); everything else is `main`'s.
@@ -505,6 +550,7 @@ No test suite, lint, build of `main`, emulator or first-load measure: no product
 
 ## Verdicts and rulings received
 
+- **23 December 2026, 06:22 UTC, the lanes lead:** check the seven on `main` `2e9ff54b9927`; then one held patch for each fault of the second walk in a file I may touch, the class page's count first. The rig's mode for the preview's own build waits for its audit.
 - **23 December 2026, 06:03 UTC, the lanes lead, build rule:** a row that rests on the made-up school's data stands only if it was seen on the preview's own build. Mark which build each was seen on.
 - **23 December 2026, 05:45 UTC, the lanes lead, with audit two's verdict:** CCMR `8f80f5ac…` TAKE WITH CHANGES (one), on the owner's yes. Cut it again with the change and a test for each exam choice.
 - **23 December 2026, 05:38 UTC, the coordinator reports lane:** `EV-1` does not fill CCMR Readiness's course column; `EV-1C` does. When `TEKS-COUNTS-SUBMITTED-WORK` lands with `EV-1`, `studentAsTeksDashboardReads` in `src/platform/mastery/lessonEvidenceProfiles.js` must hand the student through `teksDashboardStudents`.
