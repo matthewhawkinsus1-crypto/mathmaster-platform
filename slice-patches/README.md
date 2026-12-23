@@ -222,7 +222,7 @@ At the last sizes the answer box is out of sight until the student scrolls or cl
 
 # `ASSIGNMENT-SHEET-FORMULAS-FIT`
 
-**Waits for the owner's yes. The three sheet patches land only together with this one** (the audit's condition on `ASSIGNMENT-SHEET-ON-A-PHONE`, 15:09 UTC).
+**Audit: TAKE** once the owner says yes, with CI's browser jobs owed (17:18 UTC). **The three sheet patches land only together with this one** (the audit's condition on `ASSIGNMENT-SHEET-ON-A-PHONE`, 15:09 UTC).
 
 | | |
 | --- | --- |
@@ -264,7 +264,7 @@ The audit found it in the strip; this lane then found it in the sheet itself.
 | server functions touched | none |
 | first load, by content | 0 bytes on all three pages; no file changed |
 
-Four earlier cuts are dead. `1192af6a`: a fraction touched the name above it. `a4c127df`: its new browser check did not use the school clock, and the platform test for that went red. The audit found both, and took the third cut, `23a65101`. This lane then found a fault in that one: **closed and opened again, the strip went back to formula 1.** The fourth, `6a685f7f`, kept the place, and the audit found formulas cut at the edge with large text, from 125% at 360 wide. This cut has the fitting patch under it. The audit has not seen it yet.
+Four earlier cuts are dead. `1192af6a`: a fraction touched the name above it. `a4c127df`: its new browser check did not use the school clock, and the platform test for that went red. The audit found both, and took the third cut, `23a65101`. This lane then found a fault in that one: **closed and opened again, the strip went back to formula 1.** The fourth, `6a685f7f`, kept the place, and the audit found formulas cut at the edge with large text, from 125% at 360 wide. This cut has the fitting patch under it. **Audit: TAKE** for this cut once the owner says yes, with CI's browser jobs owed (17:18 UTC).
 
 **Who gets it: most iPhones, not only small phones.** With Safari's own bars showing, the iPhones from 12 to 17 are 629 to 746 high, except the 16 and 17 Pro Max (763). Most larger Android phones are taller and keep the sheet. The audit pointed this out; the sizes are from Playwright's device list.
 
@@ -409,7 +409,7 @@ Ledger: the four exit 0 against `20d09d1732c8` and against main. The strip exits
 
 On main alone the secure Test patches give `79b8f3a187d2`, `d52596e804d5` (on the one before) and `e2137d9b2891`.
 
-**The full suite on `5327278cb4ca`,** nothing else heavy beside it: `tests/platform` 22,490 run, 22,488 pass, 0 fail, 2 skipped, four shards, each exit 0. `tests/tools` 2,031 of 2,031. CI's plain checks: all 21 steps exit 0. **CI's browser jobs are running on the same tree.**
+**The full suite on `5327278cb4ca`,** nothing else heavy beside it: `tests/platform` 22,490 run, 22,488 pass, 0 fail, 2 skipped, four shards, each exit 0. `tests/tools` 2,031 of 2,031. CI's plain checks: all 21 steps exit 0. **CI's browser jobs are running on the same tree.** With no filter the list is **82 jobs** (24 nearest first, then the other 58); this lane had counted 71, from main alone. CI's node-only jobs that need emulators (rules certifications, Live Challenge launch and finish) have not been run here.
 
 If the owner refuses the strip, the four alone (`a1cb9750debb`) need a full suite of their own before they are ready: the lead's rule.
 
