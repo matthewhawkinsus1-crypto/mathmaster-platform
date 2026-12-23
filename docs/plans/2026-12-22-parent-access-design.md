@@ -243,7 +243,7 @@ Designed in full in **section 8**. In short: the district hands out one login fo
 
 **Answered already:** the legal research (**Q231**, which was PA7), the words beside the student's goal box (**Q232**), and designing the parent login now (**Q236**).
 
-Still open. PA13 to PA17 are new and belong to the login design in section 8.
+Still open. PA13 to PA19 are new and belong to the login design in section 8.
 
 | # | Question | My recommendation |
 | --- | --- | --- |
@@ -263,6 +263,8 @@ Still open. PA13 to PA17 are new and belong to the login design in section 8.
 | **PA15** | For My Math Path, should a parent **start** with each skill and one example? *(changed)* | **Yes, but only as a help, and never described as meeting the law.** Before, I said a plain yes. **Why it changed:** the login must open what the child is *given*, and an example is not that. The child's own questions are, but they also show how the child is doing. So: start with examples, say so on the page, let the school show the child's own questions on request, and ask an attorney. If the answer is "not enough", the next step shows the questions the child was given, without answers or results. |
 | **PA16** | Should the parent screens' own words be in English and Spanish from the first day, with a person checking the Spanish? *(new)* | **Yes.** The lessons stay in the language the class uses. |
 | **PA17** | Do you approve the login design in section 8, so it can be **built** in slices behind a switch that is off? *(new)* | **Yes, with one condition.** Words and tables alone may not reach 95%, so the graphs must be completed too. The count is done (section 8): today's printed worksheet shows about 44% of questions whole, so the parent page must **not** simply reuse it. L4 adds the missing parts, completes the graphs, and repeats the count **with the graphs checked too**. It stops for you if fewer than 95% can be shown whole. Turning it on is a separate yes. |
+| **PA18** | Should teachers get a preview of what families see, but **not** a list of which parents have a login? *(new)* | **Yes to both.** The preview catches mistakes, such as a student's name typed into a lesson. The list could show a family's private trouble, and a teacher does not need it to teach. |
+| **PA19** | Should the district see which students have **no** parent login, and why? *(new)* | **Yes, the district only.** The law says "each student's parent", so this is the gap the district must close. |
 
 **For an attorney, still worth asking:** is MathMaster a "learning management system or any online learning portal" under §26.006(e), and is a view-only login that opens lessons and practice enough? If so, must it also open the My Math Path questions the child was given? The research notes that a district can also put this to its own attorney or to the state agency.
 
@@ -327,6 +329,31 @@ A web page of its own, made for a phone first. Example, with made-up names:
 - The tool shows a plan first: how many logins start, change and end. It refuses a child it cannot match, and stops for a second confirmation if a list would end many logins at once, because that usually means the wrong file.
 - **Teachers cannot add a parent.**
 
+### After a backup is restored: parent logins go off first
+
+**This is a safety rule, not a choice.** An old backup holds old answers. A parent the district has since shut off, perhaps by a court order, would be let back in.
+
+- After any restore, **every parent login stays off** until the district's list is loaded again. The operator's restore steps say so first, before anyone uses the restored data.
+- The mark that says "off" must be kept where a restored backup cannot switch it back on. L2 decides where.
+- When the list is loaded, the plan shows who would be let in again, so a person reads it first.
+
+### What a teacher sees
+
+- **"What families see":** a preview of any lesson in their own classes, exactly as a parent would see it, with every question that cannot be shown marked. It uses the same server code as the parent's page, so the two cannot differ.
+- **Nothing about parents:** not who has a login, who was refused, or who has none. If a parent asks for help, the teacher sends them to the school office.
+
+### Which students have no parent login
+
+The district's administrator gets a list for its own district, with one plain reason for each: no parent on the list, no email, child not matched, or the district said no. It is worked out when opened and not stored. It never says **why** the district said no. Teachers and other districts never see it.
+
+### Shared family computers
+
+Children and parents often use the same computer. MathMaster keeps one sign-in for the whole website in a browser, so a parent signing in could end a child's session in the middle of work. This was read in the code, not tried.
+
+- The families page keeps its sign-in **separate** from the student's and teacher's.
+- It ends when the browser closes. There is no "keep me signed in."
+- **To prove first:** a trial on one computer that neither sign-in ends or changes the other.
+
 ### When things change
 
 | Change | What happens |
@@ -373,7 +400,7 @@ This is built on that work, not beside it.
 | A sign-in without a district is refused | Built, off (`claimRequired`) |
 | The two-district rules are enforced | Planned, `docs/plans/2026-12-14-january-switch-order.md`, step 6 |
 
-**The parent switch refuses to turn on until all four are on.** The district comes from the sign-in and must match the child's record, or the request is refused. A parent with children in two districts has one login in each, with the same email. The families page asks which district **only after the link is opened**, never before, so it does not reveal that the address is known.
+**The parent switch refuses to turn on until all four are on and L1's rules are released.** Also, **two places in the server's district code must learn the parent role; names with the lanes lead.** The district comes from the sign-in and must match the child's record, or the request is refused. A parent with children in two districts has one login in each, with the same email. The families page asks which district **only after the link is opened**, never before, so it does not reveal that the address is known.
 
 ### What it would touch: the list for the integrator
 
@@ -383,10 +410,11 @@ Nothing below has been touched. New names are suggestions.
 | --- | --- |
 | **Rules** (`firestore.rules` **and** `firestore.rules.district-draft`) | Narrow the reads to known roles; list with the lanes lead. Every change goes in both files, because the January step releases the draft and would undo a change made only in the first. Deny-all blocks for the three new collections. Cases in `tests/rules/`. |
 | **Shared server code** | `functions/lib/districtRequest.js` (the check in the wrapper; **not agreed yet: it waits for the owner's yes to PA17**); the three web addresses and `functions-path-admin/`, which sit outside it; `functions/shared/districtServerFeatures.mjs` and `districtFeatureGate.mjs` (the switch, `parentLogin`; that file's own rule moves a switch to the shared list once it has a screen, so the integrator decides where it lives) |
-| **New callables** | Eight, listed with what each may return in the next table |
+| **New callables** | Ten, listed with what each may return in the next table |
 | **Changed callables** | `resolveSignedInRole` and every account function: refuse a parent account. `permanentlyDeleteStudent`, `combineStudentAccounts` and `resetPreproductionTestData`: handle the new records. |
+| **Operator steps** | The restore steps: parent logins off first |
 | **Existing tools** | District export and purge, the accounts purge, the tenancy inventory, the data-map notes |
-| **Screens** | A families page **with its own web entry**, meant to add nothing to what students and teachers download. That is to be measured: a second entry can move shared code between files. A "Parents" screen in Administration. |
+| **Screens** | A families page **with its own web entry**, meant to add nothing to what students and teachers download. That is to be measured: a second entry can move shared code between files. A "Parents" screen in Administration, with the list of students who have no login. A "What families see" button for teachers. |
 | **Build and hosting** | `vite.config.js` and `firebase.json`: the second entry, left out of the build while the switch is off so the site matches `main` |
 
 ### The new functions, and what each may return
@@ -397,6 +425,8 @@ Nothing below has been touched. New names are suggestions.
 | `issueParentOfficeCode` | Administrator only, **never a parent** | One code, once, for one parent |
 | `startParentSignIn` | Anyone | The same words, in the same time, whoever asks |
 | `finishParentSignIn` | Anyone with a link, a Google sign-in or an office code | A parent session, or "that did not work" |
+| `listStudentsWithoutParentLogin` | District administrator only, **never a parent or a teacher** | Students in that district with no login, and the plain reason |
+| `previewParentLesson` | The class's own teacher | Exactly what `getParentLesson` would return, and which questions cannot be shown |
 | `listParentClasses` | Parent | Course, teacher and period, with lesson titles and due dates. **Not** the class's own name. |
 | `getParentLesson` | Parent | One lesson and its notes, in one fixed version, from the named fields |
 | `getParentPathSkills` | Parent | The course's skills, and one fixed example when a skill is opened. The example is written for this page and is never given to a student. |
@@ -415,7 +445,7 @@ All three belong to the district. **This is new personal data about adults,** so
 
 ### The build, in slices
 
-Each is a patch behind the switch, off, with its own review. **Two estimates, both judgment and neither measured.** The audit thinks mine is too low. **Plan on the audit's.**
+Each is a patch behind the switch, off, with its own review. **Two estimates, both judgment and neither measured.** The audit thinks mine is too low. **Plan on the audit's, and expect more:** neither counts the teacher preview, the list of students with no login, the restore rule or the shared-computer trial, which were added on 2026-12-23 (L2, L3, L4 and L5).
 
 | Slice | What | Mine, days | The audit's, days |
 | --- | --- | --- | --- |
@@ -511,6 +541,10 @@ Each is a patch behind the switch, off, with its own review. **Two estimates, bo
 - Every lesson file in the repository is sent through the view. No answer key, hint or solution comes out in this version, in the picture descriptions either, and the share of questions that cannot be shown is **counted and reported to you**.
 - District A's parent cannot reach District B, even with the same email in both.
 - An address on the list and one that is not get the same answer in the same time, even when the email fails.
+- **After a restore from a backup in which a parent was still allowed, that parent is refused,** and so is every other parent, until the list is loaded.
+- The teacher's preview and the parent's page return the same thing, for every built-in lesson. A teacher cannot preview another teacher's class.
+- A teacher and a parent are each refused the list of students with no login, and one district never sees another's.
+- On one computer, a parent signing in or out leaves a student's session as it was.
 - One person who is both a teacher and a parent signs in both ways. Neither account changes the other.
 - A lesson the teacher archived still opens for a parent whose child was given it. One taken back as a mistake does not.
 - An exit ticket that one classmate never closed still opens at the end of the marking period.

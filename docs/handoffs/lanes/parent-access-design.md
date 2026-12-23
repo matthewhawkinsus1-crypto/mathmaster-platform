@@ -2,6 +2,14 @@
 
 Branch `claude/lane-parent-access-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 2026-12-23 UTC, about 01:20: five gaps taken into section 8, so there is one plan
+
+- **Asked by the lanes lead.** The gaps were found by the legal research lane.
+- **Added:** parent logins go off first after a backup is restored; a teacher's preview of what families see; a list, for the district only, of students with no parent login; shared family computers; and two places in the server's district code that must learn the parent role (names with the lanes lead).
+- **New questions:** PA18 (the preview, and no list of parents for teachers) and PA19 (the district's list).
+- **Estimates:** neither figure counts these additions. Not re-estimated.
+- **Not run:** nothing. That a parent's sign-in can end a child's on one computer was read in the code, not tried. Not yet read by the audit.
+
 ## 2026-12-23 UTC, about 01:15: seven points from the legal research lane
 
 Relayed by the lanes lead, from that lane's reading of section 8. All seven are in. Not yet read by the audit.
@@ -135,7 +143,7 @@ Texas Education Code §26.006(e) says a district using "any online learning port
 
 ## Questions for the owner
 
-In section 7 of the design, each with a recommendation. Open: PA1 to PA6, PA8 to PA12, and new PA13 to PA17 for the login. PA7 became Q231. The wording half of PA5 is settled by Q232. PA17 is the approval of the login design; the count it waited for is done.
+In section 7 of the design, each with a recommendation. Open: PA1 to PA6, PA8 to PA12, and PA13 to PA19 for the login. PA7 became Q231. The wording half of PA5 is settled by Q232. PA17 is the approval of the login design; the count it waited for is done.
 
 ## Needed from the integrator, only if PA9 is a yes
 
