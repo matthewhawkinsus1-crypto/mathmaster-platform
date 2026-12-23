@@ -123,6 +123,16 @@ Only the screen changes. The saved reason stays as it is, because the server com
 
 No grade changes. A question answered wrong still says "0% credit".
 
+## O. Action Center, when it has no rows (coordinator's first hour, rank 23)
+
+| | Today | Proposed |
+| --- | --- | --- |
+| No filter chosen | No open actions match these filters. | Nothing is waiting here right now. |
+| A class or an action type chosen | No open actions match these filters. | The same |
+| Completed chosen | No completed actions match these filters. | The same |
+
+While grade exports are still being checked it says neither, as before.
+
 ## The patches
 
 | | Patch | sha256 | Tree on main `5f52032a5` | Meets, of the seven looks and behaviour patches |
@@ -140,6 +150,7 @@ No grade changes. A question answered wrong still says "0% credit".
 | L | `PROCTOR-MONITOR-WORDS` | `a700ccf2740f8fe27c3d586894a7c4132e350adb71602fcefd671c5fa0bfe5d9` | `41f8e7b170df96d53d30ea45163b084bf7e13df8` | `SECURE-EXAMS-BUTTONS` (product lines) |
 | M | `PARENT-CONTACTS-WORDS` | `3ae5370f92a24cd663280d2799fa21208f0029092e3cacb0b2f432c9eecea6bf` | `d9c07b93356a2296373d85014013cfd0fa9741b1` | none of the seven; `PARENT-CONTACTS-FORM` of batch three (product lines) |
 | N | `GRADES-DETAILS-WORDS` | `d998129e3db5902f674062402ce7d0abd68d8aee4711fee4005387cdf80d59cc` | `53273eaa55f8ba386f5e9c5cd85ba2731f4cf3e7` | none of the seven; `GRADES-DETAILS-QUESTION-TEXT` (product lines); B (one ledger record) |
+| O | `ACTION-CENTER-EMPTY-WORDS` | `120a72b2f5b13a7b34c8f22eb3e09e9b318844eb245fb229087bd4f677c2aaa3` | `01be2bedf393c3cd3b986a9786937bce579e4bcf`, on `44403d0d1` after `ACTION-CENTER-TABLE` | It goes on top of `ACTION-CENTER-TABLE` (product line) |
 
 Where a patch meets product lines, the second of the two to land is re-cut by this lane.
 
@@ -213,6 +224,18 @@ D's label is in files a student's page also loads. Its text is shorter; it compr
 
 **The second form, if the answer is no:** `GRADES-DETAILS-WORDS-NO-BUILD-SETTING`, sha256 `d437d9fa24b126c334010933e55350f27ced410c8375e15eb7f4084951e5e36b`, tree `aa030eb3018d1a89cbb6d28ebea6557fe7f59670`. It is N as first cut: the same words on screen, without the setting. Alone it adds 0 bytes, its 2 tests pass, and the ledger exits 0. **It must not land with B**, which would then wait: together they add the 8 and 21 bytes. Land one form of N, never both.
 
+### O, checked by itself
+
+| Check | Result |
+| --- | --- |
+| Its own test, `tests/platform/actionCenterEmptyWords.test.mjs` | 4 pass. Six planted faults, each red |
+| The test files that read this screen or this journey | 331 run, 331 pass. `actionCenterSpeed.test.mjs` holds the line word for word; its expectation has the new sentence, with the reason beside it, and is still red when the wait for grade exports is taken out |
+| The browser journey `actionCenterReopenJourneys.mjs`, which now looks for both sentences | Passes at 1366 by 768 and 390 by 844, on the plain test school's development server. With the wait taken out, it is red, and **the journey as it was on main passes**, so it had to change. Its count of grade listeners is checked only on a production build, which was not run |
+| First load, by content | 0 on all three pages |
+| Ledger and build | Exit 0, each |
+| Full platform suite | Running on this patch's own tree |
+| Network | Every outside address blocked and logged; six real hosts were refused first, on both ways the scripts open pages; nothing else tried to leave |
+
 ## Pictures
 
 The plain test school of `tests/browser/teacherWorkflow`, today's teacher view, 1366 by 768, through the side menu. The patches were applied together, so a picture can show more than one.
@@ -254,3 +277,9 @@ The plain test school of `tests/browser/teacherWorkflow`, today's teacher view, 
 Reached by Grades, Algebra I Period 1, Slope Foundations, Details. "Not answered" is not in view: this student answered every question.
 
 ![Before and after](pictures/words-grades-details.jpg)
+
+**O, Action Center with no rows**
+
+The test school always has rows here, so for this picture alone the list was emptied in a scratch copy. The rest is the real screen, reached by the side menu.
+
+![Before and after](pictures/words-action-center-empty.jpg)

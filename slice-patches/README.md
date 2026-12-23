@@ -135,7 +135,7 @@ Audit three (`claude/lane-audit-three` at `9d9fd582c`): take `PARENT-CONTACTS-FO
 | `ANALYTICS-FITS-THE-CLASS` | An Algebra II class that has done Algebra I work lost real figures | The table stays when any strand has evidence. A new test holds it, with its number |
 | `GRADES-DETAILS-QUESTION-TEXT` | If a question is repaired after a student answered, the page shows the repaired words | Said in the patch's note. No code or test changed; the hash did |
 
-Ran on the re-cuts: their own tests 3, 4 and 3, all pass, and each of six planted faults in the first two turns one red; the test files that read the changed screens 156, 19 and 94, all pass; ledger exit 0; first load 0 bytes for each and for the three together. They also apply on main `44403d0d1`, ledger exit 0. The two changed screens were not opened again in a browser by this lane; the audit saw the same fold rule on screen.
+Ran on the re-cuts: their own tests 3, 4 and 3, all pass, and each of six planted faults in the first two turns one red; the test files that read the changed screens 156, 19 and 94, all pass; ledger exit 0; first load 0 bytes for each and for the three together. They also apply on main `44403d0d1`, ledger exit 0. **Full platform suite of all six with `TEKS-OPENS-ON-CLASS-COURSE`, on main `44403d0d1`** (tree `5c5d1fabe23fa23f695924356d56a59234148008`), 23 December, 02:57 to 03:33 UTC: 22,179 run, 22,177 pass, 0 fail, 2 skipped, in 24 parts, counts added up. Lint exit 0. The two changed screens were not opened again in a browser by this lane; the audit saw the same fold rule on screen.
 
 ## Batch three: ready for audit
 

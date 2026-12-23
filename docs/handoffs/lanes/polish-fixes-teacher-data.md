@@ -5,13 +5,13 @@ Newest first.
 ## 2026-12-23, 03:08 UTC: wording patch O, an empty Action Center
 
 - **Task, lanes lead, 03:03 UTC:** "One small row passed to you from the top-twenty lane, since you hold that file and line: coordinator's page rank 23, Action Center says "No open actions match these filters." when no filter was set. With no filter chosen say "Nothing is waiting here right now."; with a filter keep today's sentence. tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs looks for today's words and must look for the new ones too (words only; keep what it protects). Cut it on main 44403d0d1fe9, on top of your patch on that line, with a mutation-checked test; words for the owner's yes; hash to me."
-- **Cut:** `slice-patches/ACTION-CENTER-EMPTY-WORDS.patch`, on main `44403d0d1` with `ACTION-CENTER-TABLE` under it. **Owed before it is ready:** the changed browser journey, which waits for the full suite to end.
+- **Cut:** `slice-patches/ACTION-CENTER-EMPTY-WORDS.patch`, on main `44403d0d1` with `ACTION-CENTER-TABLE` under it. **Ready for the owner's yes** as wording patch O: its journey passes on screen. A full suite on its own tree is running. What ran is in `slice-patches/WORDS-before-after.md`.
 
 ## 2026-12-23, 03:05 UTC: audit three on batches three and four
 
 - **Verdict, brought by the lanes lead, 02:53 UTC:** "Audit three on your six (claude/lane-audit-three @ 9d9fd582c): PARENT-CONTACTS-FORM, GRADES-DETAILS-QUESTION-TEXT, ACTION-CENTER-NAMES-THE-LESSON: TAKE. TEKS-PATHWAY-TEST: TAKE, after TEKS-OPENS-ON-CLASS-COURSE. Two need one change each: (1) TEST-CHECKS-FOLD can hide a failed check: with Review optional and no Review section, main shows "✗ Review: configured" under "Secure preflight passed" and your patch folds the ✗ away with nothing said. Keep the list open when any check has failed (one line plus its test). (2) ANALYTICS-FITS-THE-CLASS can remove real figures: an Algebra II class that has done Algebra I work has numbers in that table and they vanish (71% and 62% in the audit's run). Keep the table when any strand has evidence (one condition plus a test); the empty table still goes. Rewrite the ledger record for each changed line. Re-cut both on main 06dfdc16382a, new hashes to me for the audit's difference check. In GRADES-DETAILS-QUESTION-TEXT's note add what the audit saw: if a question is repaired after a student answered, the page shows the repaired words."
 - **Done.** Both re-cut, the note added. Hashes, trees and what ran are in `slice-patches/README.md`.
-- **Running:** a full suite of the six with their course patch on main `44403d0d1` (tree `5c5d1fabe23fa23f695924356d56a59234148008`).
+- **Full suite** of the six with their course patch on main `44403d0d1` (tree `5c5d1fabe23fa23f695924356d56a59234148008`): 22,179 run, 22,177 pass, 0 fail, 2 skipped, in 24 parts, counts added up.
 
 ## 2026-12-23, 02:35 UTC: both full suites are green
 
