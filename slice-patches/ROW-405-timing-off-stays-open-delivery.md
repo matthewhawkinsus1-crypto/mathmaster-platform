@@ -30,6 +30,8 @@ The real scheduled job (`finalizeStudentResponseCheckpoints`) on the Firestore e
 
 ## To know
 
+- **"Off" is not always a teacher's choice.** Assignment Review has saved it on lessons where nobody had set it. `EXIT-TICKET-TIMING-NEVER-SET.patch` stops that and lands with this patch or before it. Lessons already saved that way stay off, so with this patch they stay open until the lesson's deadline.
+- To be cut again on `REOPENED-WARM-UP` (#948) once it merges: both add the same new ledger record.
 - **The lesson's own final deadline still counts.** An answer chosen and never sent is handed in then, as in Classwork. The lead's words were "nothing is handed in or finalized by the clock"; asked whether that includes the lesson's deadline.
 - Recovery for an untimed exit ticket now waits for the end of the lesson's day.
 - Grades already made final this way are not repaired.

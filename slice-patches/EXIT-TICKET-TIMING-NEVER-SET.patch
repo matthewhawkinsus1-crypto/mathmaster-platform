@@ -1,0 +1,353 @@
+From b131567c51df2d55f28acf1319c5fcac4974a81f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 12:33:15 +0000
+Subject: [PATCH] Exit ticket timing nobody set stays unset in Assignment
+ Review
+
+Review showed a never-set timing as off and saved it as off. It now shows it as on, as the server runs it, and leaves it unset. Lands with ROW-405 or before it; waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
+---
+ .../notes/exit-ticket-timing-never-set.md     |  11 ++
+ .../src/app/teacher/TeacherWorkspace.jsx.json |   3 +
+ .../workspaceAssignmentActions.js.json        |   4 +-
+ .../exitTicketTimingSetting.js.json           |   3 +
+ src/app/teacher/TeacherWorkspace.jsx          |   4 +-
+ src/app/teacher/workspaceAssignmentActions.js |   3 +-
+ .../assessment/exitTicketTimingSetting.js     |  32 ++++++
+ .../exitTicketTimingNeverSet.mjs              | 107 ++++++++++++++++++
+ .../exitTicketTimingNeverSet.test.mjs         |  70 ++++++++++++
+ 9 files changed, 233 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/exit-ticket-timing-never-set.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/assessment/exitTicketTimingSetting.js.json
+ create mode 100644 src/platform/assessment/exitTicketTimingSetting.js
+ create mode 100644 tests/browser/teacherWorkflow/exitTicketTimingNeverSet.mjs
+ create mode 100644 tests/platform/exitTicketTimingNeverSet.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/exit-ticket-timing-never-set.md b/docs/plans/switch-ledger/notes/exit-ticket-timing-never-set.md
+new file mode 100644
+index 000000000..e9902b1b0
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/exit-ticket-timing-never-set.md
+@@ -0,0 +1,11 @@
++# Exit ticket timing nobody set (audit four on ROW-405)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge, with ROW-405 or before it.
++
++**What was wrong:** an older lesson can have no exit ticket timing setting at all. The server and the student's timer treat that as **on**. Assignment Review showed the box unticked, and saving anything there stored **off**, which no teacher had chosen. The server ignores "off" today, so little happened. With ROW-405, such an exit ticket would stay open until the lesson's last deadline.
++
++**What changes, for a teacher:** on such a lesson the "DOL timing" box is ticked, and it shows the day the timer already uses. Saving without touching the box leaves the setting unset. Unticking it stores "off", as a choice.
++
++**What does not:** a lesson with a stored on or off opens and saves as before. No stored lesson is changed by this patch. A lesson already saved as "off" without a choice stays off: nothing in it says which it was. `scripts/report-exit-ticket-timing-off.mjs` (its own patch) counts them.
++
++Held by `tests/platform/exitTicketTimingNeverSet.test.mjs` and `tests/browser/teacherWorkflow/exitTicketTimingNeverSet.mjs`.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index 048a92efc..7d076ac60 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -1,3 +1,6 @@
+ [
++{"key":"0728aa446e0537da","at":"+465","box":"a","what":"NEEDS THE OWNER'S YES: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md)"},
++{"key":"7b2cd94dd415eb82","at":"+33","box":"a","what":"NEEDS THE OWNER'S YES: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md)"},
++{"key":"a24946a3a57f3e0d","at":"+467,0","box":"a","what":"NEEDS THE OWNER'S YES: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md)"},
+ {"key":"f06ccff05a104b51","at":"+455","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && assignment.classworkNotes ? { classworkNotes: assignment.classworkNotes } : {}),"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+index 9caabf74e..bcc68da77 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+@@ -1,5 +1,7 @@
+ [
+ {"key":"11048a257b409336","at":"+858","box":"b","what":"CLASSWORK_NOTES (off as shipped): +      ...(globalThis.__CLASSWORK_NOTES__ && draft.classworkNotes ? { classworkNotes: classworkNotesSetting(draft.classworkNotes) } : {}),"},
++{"key":"30af9ebe03a8b5ed","at":"+24","box":"a","what":"NEEDS THE OWNER'S YES: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md)"},
+ {"key":"370270f7eb9faeab","at":"+37","box":"b","what":"CLASSWORK_NOTES (off as shipped): +import { classworkNotesSetting } from '../../platform/notes/classworkNotes.js';"},
+-{"key":"523a6a8190df00ca","at":"+403","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && teacherReview.classworkNotes ? { classworkNotes: classworkNotesSetting(teacherReview.classwor"}
++{"key":"523a6a8190df00ca","at":"+403","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && teacherReview.classworkNotes ? { classworkNotes: classworkNotesSetting(teacherReview.classwor"},
++{"key":"ff1820c834ddd797","at":"+870","box":"a","what":"NEEDS THE OWNER'S YES: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/assessment/exitTicketTimingSetting.js.json b/docs/plans/switch-ledger/src/platform/assessment/exitTicketTimingSetting.js.json
+new file mode 100644
+index 000000000..b166e1342
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/assessment/exitTicketTimingSetting.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"17ec109bc26f72d7","at":"+1,32 (added)","box":"a","what":"NEEDS THE OWNER'S YES: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md)"}
++]
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index dd775b26e..0027ea5f1 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -30,6 +30,7 @@ import { matchesSmartView } from '../../assignmentSmartViews';
+ import { assignmentFolderMatches, titleOrFolderMatches } from '../../assignmentFolders';
+ import { isLibraryAssignment } from '../../assignmentDestinations';
+ import { getStoredSectionVariantModes, storedAssignmentToV5 } from '../../platform/contract/storedAssignmentV5.js';
++import { exitTicketTimingShown } from '../../platform/assessment/exitTicketTimingSetting.js';
+ import { rigorComparability } from '../../platform/teacher/gradeEvidence.js';
+ import { toDateTimeLocalInputValue } from '../student/assignmentRuntimeHelpers.js';
+ import { CLASS_SCOPED_TABS } from '../screenScopes.js';
+@@ -461,10 +462,9 @@ export default function TeacherWorkspace({
+         warmupMinutesBeforeStart: assignment.warmup?.minutesBeforeStart ?? 7,
+         warmupInstructionDate: assignment.warmup?.instructionDate || '',
+         warmupInstructionDatesByClassPeriod: assignment.warmup?.instructionDatesByClassPeriod || {},
+-        dolEnabled: assignment.dol?.enabled === true,
++        ...exitTicketTimingShown(assignment, canonicalV5.sections.some((section) => section.role === 'dol')),
+         dolMinutesBeforeEnd: assignment.dol?.minutesBeforeEnd ?? 10,
+         dolCloseMinutesBeforeEnd: assignment.dol?.closeMinutesBeforeEnd ?? 5,
+-        dolInstructionDate: assignment.dol?.instructionDate || '',
+         dolInstructionDatesByClassPeriod: assignment.dol?.instructionDatesByClassPeriod || {},
+         dolQuestionIndex: Number.isInteger(assignment.dol?.questionIndex) ? assignment.dol.questionIndex : null,
+         publicationStrategy: assignment.publicationSettings?.strategy || 'hybrid',
+diff --git a/src/app/teacher/workspaceAssignmentActions.js b/src/app/teacher/workspaceAssignmentActions.js
+index dfee65802..da403925e 100644
+--- a/src/app/teacher/workspaceAssignmentActions.js
++++ b/src/app/teacher/workspaceAssignmentActions.js
+@@ -21,6 +21,7 @@ import { addDoc, collection, deleteField, doc, runTransaction, updateDoc, writeB
+ import { joinTrackerOutsideTransaction, writeTrackerWhole } from '../../platform/grades/responseDetailStore.js';
+ import { db } from '../../firebase';
+ import { classDolFieldPatch } from '../../platform/assessment/dolAttemptGrantClient.js';
++import { exitTicketTimingSaved } from '../../platform/assessment/exitTicketTimingSetting.js';
+ import { updateAssignmentClassroomPublications } from '../../classroomApi';
+ import { districtScreenOn } from '../../platform/district/districtProfile.js';
+ import { emptyQuestionRecord } from '../../attemptPolicy';
+@@ -866,7 +867,7 @@ export function createAssignmentActions(scope) {
+       },
+       dol: {
+         ...(existing.dol || {}),
+-        enabled: hasDOL && draft.dolEnabled === true,
++        ...exitTicketTimingSaved(existing.dol, { hasExitTicket: hasDOL, ticked: draft.dolEnabled }),
+         minutesBeforeEnd: Math.max(1, Number(draft.dolMinutesBeforeEnd) || 10),
+         closeMinutesBeforeEnd: Math.max(0, Number(draft.dolCloseMinutesBeforeEnd ?? existing.dol?.closeMinutesBeforeEnd ?? 5)),
+         instructionDate: draft.dolInstructionDate || existing.dol?.instructionDate || null,
+diff --git a/src/platform/assessment/exitTicketTimingSetting.js b/src/platform/assessment/exitTicketTimingSetting.js
+new file mode 100644
+index 000000000..90632c2f6
+--- /dev/null
++++ b/src/platform/assessment/exitTicketTimingSetting.js
+@@ -0,0 +1,32 @@
++/*
++ * THE EXIT TICKET'S TIMING, AS ASSIGNMENT REVIEW READS AND SAVES IT.
++ *
++ * `dol.enabled` has three stored states: true, false, and never set (an older
++ * lesson). Never set means ON when the lesson has an exit ticket: that is how
++ * the student's timer (getDOLState) and the server's close
++ * (resolveAuthoritativeClose) both read it. Review used to show it as off and
++ * save `false`, a choice no teacher had made. Now it shows what is true, and
++ * a save that leaves the box alone leaves the setting unset.
++ */
++import { resolveDolInstructionDateKey } from '../../../functions/shared/sectionDeadline.mjs';
++
++const neverSet = (dol) => (dol?.enabled ?? null) === null;
++
++/**
++ * What Review opens with. A never-set lesson with no exit ticket day of its
++ * own shows the day its timer already uses (its release or due day), so that
++ * a save does not move the timer to today.
++ */
++export const exitTicketTimingShown = (assignment, hasExitTicket) => {
++  const dol = assignment?.dol;
++  if (!neverSet(dol)) return { dolEnabled: dol.enabled === true, dolInstructionDate: dol.instructionDate || '' };
++  return {
++    dolEnabled: hasExitTicket === true,
++    dolInstructionDate: dol?.instructionDate || (hasExitTicket && resolveDolInstructionDateKey({ assignment })) || '',
++  };
++};
++
++/** The `enabled` part of the saved `dol`: `{}` when it stays never set. */
++export const exitTicketTimingSaved = (dol, { hasExitTicket, ticked }) => (
++  neverSet(dol) && (!hasExitTicket || ticked === true) ? {} : { enabled: Boolean(hasExitTicket && ticked === true) }
++);
+diff --git a/tests/browser/teacherWorkflow/exitTicketTimingNeverSet.mjs b/tests/browser/teacherWorkflow/exitTicketTimingNeverSet.mjs
+new file mode 100644
+index 000000000..34d987b5f
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/exitTicketTimingNeverSet.mjs
+@@ -0,0 +1,107 @@
++// EXIT TICKET TIMING THAT NOBODY SET, IN THE REAL ASSIGNMENT REVIEW (audit four on ROW-405).
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs --host 127.0.0.1 --port 5391 --strictPort &
++//   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5391 node tests/browser/teacherWorkflow/exitTicketTimingNeverSet.mjs
++//
++// A made-up older lesson has an exit ticket and no stored `dol.enabled`. "Review / Edit Setup" shows the timing
++// ticked, as the server runs it. Saving without touching it writes no `dol.enabled` and keeps the day the timer
++// already used. Unticking it writes `false`; ticking it again writes `true`. The app runs with `firebase/*` replaced
++// by in-memory fakes, so nothing can reach a Firebase project. Exit 1 on any finding.
++import { mkdirSync, readFileSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const ARTIFACTS = process.env.SCREENSHOT_DIR || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../artifacts/exitTicketTimingNeverSet');
++mkdirSync(ARTIFACTS, { recursive: true });
++const SLOW = 300_000; // each change to the review runs the whole Pre-Flight again
++const LESSON_NAME = 'L1_Day1_Interval_Domain_Range.json';
++const LESSON_TEXT = readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../teacher-import-jsons/algebra2-honors-module1', LESSON_NAME), 'utf8');
++const TITLE = JSON.parse(LESSON_TEXT).assignment.title;
++const DUE_DAY = '2027-01-08';
++
++const findings = [];
++let checks = 0;
++const browser = await chromium.launch({ args: ['--no-sandbox'], ...(process.env.PLAYWRIGHT_MODULE ? {} : { executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' }) });
++for (const device of [
++  { name: 'laptop', viewport: { width: 1366, height: 768 }, deviceScaleFactor: 2 },
++  { name: 'phone', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
++]) {
++  const { name, ...options } = device;
++  const check = (what, ok, seen) => { checks += 1; if (!ok) findings.push(`${name}: ${what} (${JSON.stringify(seen)})`); };
++  const context = await newSchoolContext(browser, options);
++  const page = await context.newPage();
++  page.on('pageerror', (error) => findings.push(`${name}: page error: ${error.message}`));
++  try {
++    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1`, { waitUntil: 'domcontentloaded' });
++    await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++    const review = page.locator('[aria-label="Lesson pre-flight review"]');
++    const box = review.getByRole('checkbox', { name: /Use the class-period DOL window/ });
++    const saveAs = async (words) => {
++      if (name === 'phone') await review.getByRole('navigation', { name: 'Review steps' }).getByRole('button', { name: /Check/ }).click();
++      await review.locator('footer').getByRole('button', { name: words }).click({ timeout: SLOW });
++      await review.waitFor({ state: 'detached', timeout: SLOW });
++    };
++    // A real lesson, imported and saved to the Library, then made an older one: no timing choice, no exit ticket day.
++    await page.locator('nav, aside').getByRole('button', { name: /Assignments$/ }).first().click();
++    const paths = () => page.evaluate(() => window.__mmHarnessStore.paths('assignments/'));
++    const before = await paths();
++    await page.locator('summary', { hasText: 'Create and Assign' }).first().click();
++    await page.locator('input[type="file"][accept="application/json,.json"]').setInputFiles({ name: LESSON_NAME, mimeType: 'application/json', buffer: Buffer.from(LESSON_TEXT) });
++    await review.waitFor({ timeout: SLOW });
++    await saveAs(/^(Save to Library|Save)$/);
++    await page.waitForFunction((count) => window.__mmHarnessStore.paths('assignments/').length > count, before.length, { timeout: SLOW });
++    const PATH_NAME = (await paths()).find((entry) => !before.includes(entry));
++    await page.evaluate(([target, day]) => {
++      const store = window.__mmHarnessStore;
++      const { dol, releaseAt, ...lesson } = store.get(target);
++      const { enabled, instructionDate, instructionDatesByClassPeriod, ...older } = dol;
++      store.set(target, { ...lesson, dueAt: day, dol: older });
++    }, [PATH_NAME, DUE_DAY]);
++    const stored = () => page.evaluate((target) => window.__mmHarnessStore.get(target).dol, PATH_NAME);
++    const open = async () => {
++      const menu = page.getByRole('button', { name: `More actions for ${TITLE}` }).first();
++      const group = page.locator('details', { has: page.locator('summary', { hasText: 'Library copies' }) }).last();
++      if (!(await menu.isVisible())) await group.locator('summary').first().click();
++      await menu.scrollIntoViewIfNeeded();
++      await menu.click();
++      await page.getByRole('menuitem', { name: 'Review / Edit Setup' }).first().click();
++      await review.waitFor({ timeout: SLOW });
++      await review.getByRole('navigation', { name: 'Review steps' }).getByRole('button', { name: /Delivery/ }).click();
++      await box.scrollIntoViewIfNeeded({ timeout: SLOW });
++    };
++    const save = async () => { await saveAs(/^Save Setup$/); return stored(); };
++
++    await open();
++    check('never set opens ticked', await box.isChecked());
++    const day = await review.getByLabel('DOL instructional date').inputValue({ timeout: 2000 }).catch(() => null);
++    check('it shows the day the timer uses', day === DUE_DAY, { day });
++    await page.screenshot({ path: path.join(ARTIFACTS, `${name}-1-never-set.png`) });
++    const untouched = await save();
++    check('saving stores no choice', !('enabled' in untouched), untouched);
++    check('saving keeps the day', untouched.instructionDate === DUE_DAY, untouched);
++
++    await open();
++    check('it opens ticked again', await box.isChecked());
++    await box.setChecked(false, { timeout: SLOW });
++    check('unticking stores off', (await save()).enabled === false, await stored());
++    await open();
++    check('a stored off opens unticked', !(await box.isChecked()));
++    await box.setChecked(true, { timeout: SLOW });
++    check('ticking stores on', (await save()).enabled === true, await stored());
++  } catch (error) {
++    findings.push(`${name}: stopped: ${error.message.split('\n')[0]}`);
++    await page.screenshot({ path: path.join(ARTIFACTS, `${name}-stopped.png`) }).catch(() => {});
++  }
++  await context.close();
++}
++await browser.close();
++console.log(`${checks} checks`);
++if (findings.length) {
++  console.log(`${findings.length} finding(s):\n  ${findings.join('\n  ')}`);
++  process.exit(1);
++}
++console.log('A timing nobody set stays unset through Assignment Review, and a choice is stored.');
+diff --git a/tests/platform/exitTicketTimingNeverSet.test.mjs b/tests/platform/exitTicketTimingNeverSet.test.mjs
+new file mode 100644
+index 000000000..036fe5636
+--- /dev/null
++++ b/tests/platform/exitTicketTimingNeverSet.test.mjs
+@@ -0,0 +1,70 @@
++// EXIT TICKET TIMING THAT NOBODY SET (audit four on ROW-405).
++//
++// An older lesson can carry no `dol.enabled` at all. The server and the
++// student's timer read that as ON. Assignment Review showed it as off, and
++// saving anything there stored `false`: "timing off", which no teacher chose.
++// The real screen is driven in tests/browser/teacherWorkflow/exitTicketTimingNeverSet.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { exitTicketTimingSaved, exitTicketTimingShown } from '../../src/platform/assessment/exitTicketTimingSetting.js';
++import { classDolFieldPatch } from '../../src/platform/assessment/dolAttemptGrantClient.js';
++import { getDOLState } from '../../src/assignmentLifecycle.js';
++import { resolveAuthoritativeClose } from '../../functions/shared/sectionDeadline.mjs';
++
++const DAY = '2026-09-14';
++const NOW = new Date(`${DAY}T10:20:00`).getTime();
++const WHO = { classId: 'class-a', classPeriod: 'Period 3' };
++const lesson = (dol, more = {}) => ({
++  id: 'made-up', schemaVersion: 5, title: 'Made-up lesson', releaseAt: `${DAY}T12:00:00.000Z`, dueAt: '2026-09-18T04:59:00.000Z', lateDueAt: '2026-09-20T04:59:00.000Z',
++  sections: [{ id: 'exit', role: 'dol', title: 'DOL', questions: [{ questionId: 'q1', activityRole: 'dol', type: 'literal', prompt: 'Solve 2y = 6 for y.', solveFor: 'y', acceptedAnswers: ['3'] }] }],
++  dol, ...more,
++});
++// Review's own save, as updateExistingAssignmentFromReview joins it.
++const saveUntouched = (assignment, hasExitTicket = true, ticked = exitTicketTimingShown(assignment, hasExitTicket).dolEnabled) => {
++  const shown = exitTicketTimingShown(assignment, hasExitTicket);
++  return classDolFieldPatch(assignment.dol, {
++    ...(assignment.dol || {}),
++    ...exitTicketTimingSaved(assignment.dol, { hasExitTicket, ticked }),
++    ...(shown.dolInstructionDate ? { instructionDate: shown.dolInstructionDate } : {}),
++  }, { deleteValue: 'DELETE' });
++};
++const schedule = {
++  version: 2,
++  daySchedules: { A: { periods: { 'Period 3': { enabled: true, start: '10:00', end: '10:50' } } } },
++  weeklyDayTypes: { 1: 'A' }, dayTypeOverrides: { [DAY]: 'A' }, modifiedSchedules: {},
++};
++const closeOf = (assignment) => resolveAuthoritativeClose({ assignment, activityRole: 'dol', schedule, ...WHO, nowValue: NOW });
++
++test('a setting nobody chose is shown as on, and saving the review leaves it unset', () => {
++  for (const dol of [undefined, {}, { enabled: null }, { enabled: undefined, minutesBeforeEnd: 10 }]) {
++    assert.equal(exitTicketTimingShown(lesson(dol), true).dolEnabled, true, JSON.stringify(dol));
++    assert.ok(!('dol.enabled' in saveUntouched(lesson(dol))), `nothing is written for ${JSON.stringify(dol)}`);
++    // No exit ticket: nothing to time, and still no choice to store.
++    assert.equal(exitTicketTimingShown(lesson(dol), false).dolEnabled, false);
++    assert.ok(!('dol.enabled' in saveUntouched(lesson(dol), false)));
++  }
++});
++
++test('a teacher\'s choice is stored, and a stored choice is kept', () => {
++  assert.equal(saveUntouched(lesson({}), true, false)['dol.enabled'], false, 'unticking is a choice');
++  assert.equal(saveUntouched(lesson({ enabled: false }), true, true)['dol.enabled'], true, 'ticking is a choice');
++  assert.equal(saveUntouched(lesson({ enabled: true }), true, false)['dol.enabled'], false);
++  for (const enabled of [true, false]) {
++    assert.equal(exitTicketTimingShown(lesson({ enabled }), true).dolEnabled, enabled);
++    assert.ok(!('dol.enabled' in saveUntouched(lesson({ enabled }))), 'a save that changes nothing writes nothing');
++  }
++});
++
++test('"never set" is on for the server and the student, so the save changes no close', () => {
++  const unset = lesson({ minutesBeforeEnd: 10 });
++  assert.equal(closeOf(unset).reason, 'dol-close');
++  assert.deepEqual(closeOf(unset), closeOf(lesson({ minutesBeforeEnd: 10, enabled: true })), 'the server reads never set as on');
++  assert.equal(getDOLState({ assignment: unset, schedule, ...WHO, nowValue: NOW }).enabled, true);
++});
++
++test('a never-set lesson with no exit ticket day keeps the day its timer uses, not today', () => {
++  assert.equal(exitTicketTimingShown(lesson({}), true).dolInstructionDate, DAY);
++  assert.equal(exitTicketTimingShown(lesson({ instructionDate: '2026-09-15' }), true).dolInstructionDate, '2026-09-15');
++  assert.equal(exitTicketTimingShown(lesson({ enabled: false }), true).dolInstructionDate, '', 'a lesson with a stored choice opens as before');
++});
+
+base-commit: 5e709c6d28acea39ecb569e95f1e38ff8e7d5273
+-- 
+2.43.0
+

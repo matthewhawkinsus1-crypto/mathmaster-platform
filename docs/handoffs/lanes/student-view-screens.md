@@ -15,12 +15,14 @@ Branch `claude/lane-student-view-screens`, from `main` `c874fbe1d87f`. Everythin
 
 | Row | Finding | State |
 | --- | --- | --- |
-| 405 | Reproduced: with timing off, the server still hands in and grades the exit ticket five minutes before the bell | Cut: `ROW-405-timing-off-stays-open.patch` (`c26a28e8`). Full suite: 22,221 tests, 0 fail, 2 skipped. With audits four and eleven, the owner's yes, a functions deploy |
+| 405 | Reproduced: with timing off, the server still hands in and grades the exit ticket five minutes before the bell | Cut: `ROW-405-timing-off-stays-open.patch` (`c26a28e8`). Full suite: 22,221 tests, 0 fail, 2 skipped. Audit eleven: take (the screen side). Audit four's verdict is awaited. To be cut again on `REOPENED-WARM-UP` (#948) once that merges. Then the owner's yes and a functions deploy |
+| 405, before it | Assignment Review saved "timing off" on lessons where nobody had set it | Cut: `EXIT-TICKET-TIMING-NEVER-SET.patch` (`617aea7a`), and a read-only count for the owner, `REPORT-EXIT-TICKET-TIMING-OFF.patch` (`cf26149b`), not run. Full suites queued. With audit four |
 | 459 | Reproduced in both teacher views | Cut: `ROW-459-morning-after-a-lesson.patch` (`2ab1ca74`). Full suite queued. Then audit eleven and the owner's yes |
 | 163 | Does not reproduce as written: with the switches off, both menus hide what they should. Read in the code: the browser has one fixed copy of the switches, so a second district gets the first one's menu | Nothing cut. It is row 334's missing piece, which the integrator holds |
-| 500, 480 | 480 reproduced, and worse: four of the five search examples find nothing. Of 500, the untrue "not part of ASVAB" sentence reproduced; the refused practice is the whole-bank checker lane's | Browser part cut: `ROW-500-college-and-career-words.patch` (`58bdf663`). Full suite queued. Then audit eleven and the owner's yes |
+| 480 | Reproduced, and worse: four of the five search examples find nothing | Cut again without row 500's sentence, which stays with the whole-bank checker lane: `ROW-480-college-and-career-search.patch` (`b7160608`). Applies on main and after that lane's patch. Full suite queued. Then audit eleven and the owner's yes |
 | 232 | Reproduced, and worse: an exit ticket nobody answered reads "All submitted" | Cut: `ROW-232-closed-unanswered.patch` (`fc844bfe`). Full suite queued. Then audit eleven and the owner's yes |
 | 494 | Reproduced in all three; Recovery also loses the drawing on moving to another question and back | Cut: `ROW-494-scratchpad-kept.patch` (`39656e05`). Full suite queued. Then audit eleven and the owner's yes |
+| 236, 233 | Code words shown when the connection drops | Not started |
 
 The integrator, 11:28 UTC: 405 stands as cut (the lesson's own deadline still closes it, as for Classwork). 459 lands after `LEFT-THE-LESSON` and `POLISH-48`; a joined cut on those two follows once the polish fixes lane publishes them on main `5e709c6d28ac`. 163 is accepted as not reproduced.
 

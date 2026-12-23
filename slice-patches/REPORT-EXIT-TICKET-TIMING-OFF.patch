@@ -1,0 +1,289 @@
+From 2e04c131c8440fa7da977ad5fe97f9eaac59e6ac Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 12:33:18 +0000
+Subject: [PATCH] A read-only count of lessons whose exit ticket timing is off
+
+For the owner's terminal, before ROW-405. Nobody has run it on a real project.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
+---
+ scripts/lib/exitTicketTimingOff.mjs           | 83 +++++++++++++++++++
+ scripts/report-exit-ticket-timing-off.mjs     | 54 ++++++++++++
+ .../exitTicketTimingOffReport.test.mjs        | 46 ++++++++++
+ .../exitTicketTimingOffReport.test.mjs        | 45 ++++++++++
+ tests/platform/operatorToolDefaults.test.mjs  |  1 +
+ 5 files changed, 229 insertions(+)
+ create mode 100644 scripts/lib/exitTicketTimingOff.mjs
+ create mode 100644 scripts/report-exit-ticket-timing-off.mjs
+ create mode 100644 tests/integration/exitTicketTimingOffReport.test.mjs
+ create mode 100644 tests/platform/exitTicketTimingOffReport.test.mjs
+
+diff --git a/scripts/lib/exitTicketTimingOff.mjs b/scripts/lib/exitTicketTimingOff.mjs
+new file mode 100644
+index 000000000..1dd350b3c
+--- /dev/null
++++ b/scripts/lib/exitTicketTimingOff.mjs
+@@ -0,0 +1,83 @@
++/*
++ * WHICH STORED LESSONS HAVE THEIR EXIT TICKET TIMING OFF. READS ONLY.
++ * (scripts/report-exit-ticket-timing-off.mjs, its command)
++ *
++ * `dol.enabled` is true, false ("timing off") or never set. Never set means on,
++ * for a lesson with an exit ticket. "Off" may be a teacher's choice, or may have
++ * been saved by Assignment Review for a lesson where nobody had set it: the
++ * stored lesson does not say which, so this counts both together.
++ */
++import { SCHOOL_TIME_ZONE, assignmentFinalCloseAt, resolveDolInstructionDateKey } from '../../functions/shared/sectionDeadline.mjs';
++
++/** The only fields read (a field mask): none of them holds anything about a student. */
++export const FIELDS_READ = Object.freeze([
++  'title', 'archived', 'assignedClassIds', 'sections', 'questions', 'assignmentDate',
++  'releaseAt', 'releaseDate', 'dueAt', 'dueDate', 'lateDueAt', 'lateDueDate',
++  'dol.enabled', 'dol.instructionDate', 'dol.date', 'dol.questionIndex',
++]);
++const PAGE = 200;
++const list = (value) => (Array.isArray(value) ? value : []);
++const role = (value) => String(value?.activityRole || value?.role || '').trim().toLowerCase();
++
++const hasExitTicket = (lesson) => {
++  const sections = list(lesson.sections);
++  const questions = [...sections.flatMap((section) => list(section?.questions)), ...list(lesson.questions)];
++  return sections.some((section) => role(section) === 'dol') || questions.some((question) => role(question) === 'dol' || question?.isDOL === true);
++};
++
++/** Every lesson as { id, data }, page by page, in id order. */
++export const readLessons = async (db) => {
++  const ordered = db.collection('assignments').orderBy('__name__').select(...FIELDS_READ).limit(PAGE);
++  const lessons = [];
++  let page = await ordered.get();
++  while (page.docs.length) {
++    page.docs.forEach((entry) => lessons.push({ id: entry.id, data: entry.data() }));
++    if (page.docs.length < PAGE) break;
++    // eslint-disable-next-line no-await-in-loop
++    page = await ordered.startAfter(page.docs.at(-1)).get();
++  }
++  return lessons;
++};
++
++export const summarizeExitTicketTiming = (lessons, now = Date.now()) => {
++  const counts = { read: lessons.length, archived: 0, noExitTicket: 0, on: 0, neverSet: 0, off: 0, offInLibrary: 0, offFinished: 0, offStillOpen: 0 };
++  const stillOpen = [];
++  lessons.forEach(({ id, data }) => {
++    if (data.archived === true) { counts.archived += 1; return; }
++    if (!hasExitTicket(data)) { counts.noExitTicket += 1; return; }
++    const enabled = data.dol?.enabled ?? null;
++    if (enabled === null) { counts.neverSet += 1; return; }
++    if (enabled !== false) { counts.on += 1; return; }
++    counts.off += 1;
++    if (!list(data.assignedClassIds).length) { counts.offInLibrary += 1; return; }
++    const closesAt = assignmentFinalCloseAt(data, SCHOOL_TIME_ZONE);
++    if (closesAt !== null && closesAt <= now) { counts.offFinished += 1; return; }
++    counts.offStillOpen += 1;
++    stillOpen.push({
++      id,
++      title: String(data.title || 'Untitled'),
++      classes: data.assignedClassIds.length,
++      day: resolveDolInstructionDateKey({ assignment: data, timeZone: SCHOOL_TIME_ZONE }),
++      closesAt,
++    });
++  });
++  return { counts, stillOpen };
++};
++
++export const readingLines = (project) => [
++  `This will read, in ${project}: every lesson's title, dates, class ids, sections and exit ticket timing.`,
++  'One Firestore read for each lesson. No student record is read, and nothing is written.',
++];
++
++const when = (ms) => (ms === null ? 'no deadline' : `closes ${new Date(ms).toLocaleString('en-US', { timeZone: SCHOOL_TIME_ZONE, dateStyle: 'medium', timeStyle: 'short' })}`);
++
++export const reportLines = ({ counts, stillOpen }, { titles = false } = {}) => [
++  `Lessons read: ${counts.read}. Archived, left out: ${counts.archived}. With no exit ticket: ${counts.noExitTicket}.`,
++  `Exit ticket timing on: ${counts.on}. Never set, which means on: ${counts.neverSet}.`,
++  `Exit ticket timing OFF: ${counts.off}.`,
++  `  in the Library, given to no class: ${counts.offInLibrary}`,
++  `  given to a class, past its last deadline: ${counts.offFinished}`,
++  `  given to a class, and students can still work: ${counts.offStillOpen}`,
++  'A lesson does not record whether a teacher chose "off" or it was saved without a choice.',
++  ...(titles ? stillOpen.map((entry) => `  ${entry.id} "${entry.title}": ${entry.classes} class${entry.classes === 1 ? '' : 'es'}, exit ticket day ${entry.day || 'not set'}, ${when(entry.closesAt)}`) : []),
++];
+diff --git a/scripts/report-exit-ticket-timing-off.mjs b/scripts/report-exit-ticket-timing-off.mjs
+new file mode 100644
+index 000000000..06d1524cd
+--- /dev/null
++++ b/scripts/report-exit-ticket-timing-off.mjs
+@@ -0,0 +1,54 @@
++#!/usr/bin/env node
++/*
++ * COUNT THE STORED LESSONS WHOSE EXIT TICKET TIMING IS OFF. READ ONLY.
++ * (scripts/lib/exitTicketTimingOff.mjs says what counts)
++ *
++ * Today the server closes such an exit ticket near the bell anyway. With
++ * ROW-405 it stays open until the lesson's last deadline, so run this first to
++ * see how many lessons that changes.
++ *
++ *   node scripts/report-exit-ticket-timing-off.mjs --project <project-id> --confirm-project <project-id>
++ *       # Says what it will read, reads it, and prints counts only.
++ *
++ *   ... the same with --titles
++ *       # Also lists the lessons students can still work on: id, title, dates.
++ *
++ * It changes nothing: there is no --execute, and it writes no file. It prints
++ * to the screen only, and reads no student record.
++ *
++ * Run only by the owner, or the one person the owner names.
++ */
++import './lib/operatorLoadGuard.mjs';
++
++import { openDatabase, readArguments } from './lib/districtDataCli.mjs';
++import { readLessons, readingLines, reportLines, summarizeExitTicketTiming } from './lib/exitTicketTimingOff.mjs';
++
++const HELP = 'See the top of scripts/report-exit-ticket-timing-off.mjs for the two forms of this command. It only reads.';
++if (process.argv.includes('--help')) {
++  console.log(HELP);
++  process.exit(0);
++}
++const args = readArguments(process.argv.slice(2), { flags: ['--titles'], values: ['--project', '--confirm-project'] });
++const project = args.values['--project'] ?? '';
++const problems = [...args.problems];
++if (!project) problems.push('--project <project-id> is needed, typed out.');
++if (project && args.values['--confirm-project'] !== project) problems.push('--confirm-project <project-id> is needed: the same project typed a second time.');
++if (problems.length) {
++  problems.forEach((problem) => console.error(problem));
++  console.error(`\nNothing was read. ${HELP}`);
++  process.exit(2);
++}
++
++try {
++  const { db } = openDatabase(project);
++  readingLines(project).forEach((line) => console.log(line));
++  const report = summarizeExitTicketTiming(await readLessons(db));
++  console.log('');
++  reportLines(report, { titles: args.flags.has('--titles') }).forEach((line) => console.log(line));
++  console.log('\nNothing was changed.');
++  process.exit(0);
++} catch (error) {
++  console.error(`Stopped: ${error.message}`);
++  console.error('Nothing was changed. The counts above, if any, are not complete.');
++  process.exit(1);
++}
+diff --git a/tests/integration/exitTicketTimingOffReport.test.mjs b/tests/integration/exitTicketTimingOffReport.test.mjs
+new file mode 100644
+index 000000000..cf4e4c97d
+--- /dev/null
++++ b/tests/integration/exitTicketTimingOffReport.test.mjs
+@@ -0,0 +1,46 @@
++/*
++ * THE COUNT OF LESSONS WHOSE EXIT TICKET TIMING IS OFF, AGAINST THE EMULATOR: the real command
++ * (scripts/report-exit-ticket-timing-off.mjs), as the owner types it, on made-up lessons, over more than one page.
++ *
++ *   npx firebase emulators:exec --only firestore --project demo-exit-ticket-timing \
++ *     --config tests/browser/emulator/firebase.json "node --test tests/integration/exitTicketTimingOffReport.test.mjs"
++ */
++import test, { after } from 'node:test';
++import assert from 'node:assert/strict';
++import { spawnSync } from 'node:child_process';
++import { createRequire } from 'node:module';
++
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'run this through firebase emulators:exec, never against a real project.');
++const admin = createRequire(import.meta.url)('../../functions/node_modules/firebase-admin');
++// A project of its own: other suites share the emulator.
++const PROJECT = 'demo-exit-ticket-timing-report';
++const app = admin.initializeApp({ projectId: PROJECT }, 'exit-ticket-timing-report-test');
++const db = app.firestore();
++const lessons = () => db.collection('assignments');
++after(async () => {
++  await db.recursiveDelete(lessons());
++  await app.delete();
++});
++
++test('it counts every page, shows titles only when asked, and changes nothing', async () => {
++  await db.recursiveDelete(lessons());
++  const batch = db.batch();
++  for (let index = 0; index < 205; index += 1) {
++    batch.set(lessons().doc(`made-up-${String(index).padStart(3, '0')}`), {
++      title: `Made-up ${index}`, assignedClassIds: ['c1'], sections: [{ role: 'dol', questions: [] }],
++      dol: { enabled: index < 202, attemptGrantsByStudentId: { 'NOBODY-SHOULD-SEE': { extraAttempts: 1 } } },
++    });
++  }
++  await batch.commit();
++  const everything = async () => (await lessons().get()).docs.map((entry) => [entry.id, entry.updateTime.toMillis(), entry.data()]);
++  const before = await everything();
++  const run = (...more) => spawnSync(process.execPath, ['scripts/report-exit-ticket-timing-off.mjs', '--project', PROJECT, '--confirm-project', PROJECT, ...more], { encoding: 'utf8' });
++  const plain = run();
++  assert.equal(plain.status, 0, plain.stderr);
++  assert.match(plain.stdout, /This will read[\s\S]*Lessons read: 205\.[\s\S]*timing on: 202\.[\s\S]*timing OFF: 3\.[\s\S]*can still work: 3\n/);
++  assert.doesNotMatch(plain.stdout, /Made-up|NOBODY/);
++  const titled = run('--titles');
++  assert.match(titled.stdout, /made-up-204 "Made-up 204": 1 class/);
++  assert.doesNotMatch(titled.stdout, /NOBODY/);
++  assert.deepEqual(await everything(), before, 'a lesson changed');
++});
+diff --git a/tests/platform/exitTicketTimingOffReport.test.mjs b/tests/platform/exitTicketTimingOffReport.test.mjs
+new file mode 100644
+index 000000000..cad88893e
+--- /dev/null
++++ b/tests/platform/exitTicketTimingOffReport.test.mjs
+@@ -0,0 +1,45 @@
++// THE COUNT OF LESSONS WHOSE EXIT TICKET TIMING IS OFF
++// (scripts/report-exit-ticket-timing-off.mjs, scripts/lib/exitTicketTimingOff.mjs).
++// The real command against the emulator is in tests/integration/exitTicketTimingOffReport.test.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { spawnSync } from 'node:child_process';
++import { readFileSync } from 'node:fs';
++
++import { FIELDS_READ, reportLines, summarizeExitTicketTiming } from '../../scripts/lib/exitTicketTimingOff.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const NOW = Date.parse('2026-10-14T17:00:00Z');
++const EXIT = [{ role: 'classwork', questions: [{ activityRole: 'classwork' }] }, { role: 'dol', questions: [{ activityRole: 'dol' }] }];
++const lesson = (id, dol, more = {}) => ({ id, data: { title: `Lesson ${id}`, assignedClassIds: ['c1'], sections: EXIT, dueAt: '2026-10-16', lateDueAt: '2026-10-20', dol, ...more } });
++
++test('each lesson is counted once, where it belongs', () => {
++  const report = summarizeExitTicketTiming([
++    lesson('open', { enabled: false, instructionDate: '2026-10-15' }),
++    lesson('no-deadline', { enabled: false }, { dueAt: null, lateDueAt: null }),
++    lesson('late-window', { enabled: false }, { dueAt: '2026-10-10' }),
++    lesson('finished', { enabled: false }, { dueAt: '2026-10-01', lateDueAt: '2026-10-05' }),
++    lesson('library', { enabled: false }, { assignedClassIds: [] }),
++    lesson('archived', { enabled: false }, { archived: true }),
++    lesson('no-exit-ticket', { enabled: false }, { sections: [EXIT[0]] }),
++    lesson('older-shape', { enabled: false }, { sections: undefined, questions: [{ isDOL: true }], dueAt: '2026-10-01', lateDueAt: null }),
++    lesson('on', { enabled: true }), lesson('never', {}), lesson('never-null', { enabled: null }), lesson('no-dol', undefined),
++  ], NOW);
++  assert.deepEqual(report.counts, { read: 12, archived: 1, noExitTicket: 1, on: 1, neverSet: 3, off: 6, offInLibrary: 1, offFinished: 2, offStillOpen: 3 });
++  assert.deepEqual(report.stillOpen.map((entry) => entry.id), ['open', 'no-deadline', 'late-window']);
++  assert.doesNotMatch(reportLines(report).join('\n'), /Lesson /, 'counts only, unless titles are asked for');
++  assert.match(reportLines(report, { titles: true }).join('\n'), /open "Lesson open": 1 class, exit ticket day 2026-10-15, closes Oct 20, 2026/);
++});
++
++test('it needs the project twice, and has no way to write', () => {
++  const run = (...args) => spawnSync(process.execPath, ['scripts/report-exit-ticket-timing-off.mjs', ...args], { encoding: 'utf8' });
++  for (const args of [[], ['--project', 'demo-a'], ['--project', 'demo-a', '--confirm-project', 'demo-b'], ['--project', 'demo-a', '--confirm-project', 'demo-a', '--execute']]) {
++    const result = run(...args);
++    assert.equal(result.status, 2, args.join(' '));
++    assert.match(result.stderr, /Nothing was read/);
++  }
++  for (const file of ['scripts/report-exit-ticket-timing-off.mjs', 'scripts/lib/exitTicketTimingOff.mjs']) {
++    assert.doesNotMatch(executableSource(readFileSync(file, 'utf8')), /\.(set|update|delete|create|add|batch|runTransaction|bulkWriter|recursiveDelete)\(|writeFile|node:fs/, file);
++  }
++  assert.ok(!FIELDS_READ.includes('dol') && !FIELDS_READ.some((field) => /student|grant|audit|history/i.test(field)), 'no per-student field');
++});
+diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
+index 201729e7e..8b95ee7ee 100644
+--- a/tests/platform/operatorToolDefaults.test.mjs
++++ b/tests/platform/operatorToolDefaults.test.mjs
+@@ -60,6 +60,7 @@ export const OPERATOR_TOOLS = Object.freeze({
+   'scripts/report-assignment-calculator-settings.mjs': 'refuses',
+   'scripts/report-assignment-key-exposure.mjs': 'refuses',
+   'scripts/report-classroom-regrade-candidates.mjs': 'refuses',
++  'scripts/report-exit-ticket-timing-off.mjs': 'refuses',
+   'scripts/report-grader-gaps-2-regrade.mjs': 'refuses',
+   'scripts/report-legacy-step-queue.mjs': 'refuses',
+   'scripts/report-live-path-bank-drift.mjs': 'refuses',
+
+base-commit: 5e709c6d28acea39ecb569e95f1e38ff8e7d5273
+-- 
+2.43.0
+
