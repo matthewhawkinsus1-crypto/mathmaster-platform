@@ -78,6 +78,7 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 
 - **2026-12-23, 15:23 UTC, the lanes lead.** The plan is right. For a hand-resolved merge: start from main's file and lay the diff on top. The audit runs both sides' checks: #946's own tests must pass unedited on the stack. The README says, per patch, which of #946's wrapped functions the hunk sits inside or beside, with one test per such function that a capital-letter or function-notation answer still gets #946's verdict. The whole platform suite on the top of the stack before any hash is called ready.
 - **2026-12-23, 16:40 UTC, the lanes lead, to every lane and audit.** Main moved at 16:32 UTC to `c31cb695c453` (#948 a reopened Warm-Up, #941 content fixes 1). A browser list already running finishes on its base and is not restarted. Check now, and say only what changed: (1) does every patch still apply, same sha256, what tree, ledger on its parent and on the whole stack; (2) does a patch touch the server files, the Path bank or its release identity, a lesson file or `fakeServer.js`; (3) after the running list ends, run again on the newest main only the jobs that load a built file that differs. Mains with finished green CI: `c9734b4b6bbe`, `480698680928`, `0d0883f236ff`. The run on `dc8f618d28a3` was not finished at 16:15. Two chance reds to know: `newStudentViewSecureTest.mjs`, "a course Test at 1366: trying every way out is as many integrity events as today", is red on main alone two times in three, so run it again on main alone and report both; and the first-page timeout in `afterLastMiss.mjs` and `unansweredChoiceGates.mjs` under load is not a verdict, so run it alone on a warmed rig.
+- **2026-12-23, 16:43 UTC, the lanes lead, to every lane and audit.** Which browser jobs need the newest main after a running list ends. Between `dc8f618d28a3` and `c31cb695c453` one built file differs, `assets/PathCoverageAudit.js` (Administration, "Path coverage"), and it is not in the first load; found by the goal lane and the row 167 lane, all 740 files compared. Run again only: (a) jobs that open Path coverage; (b) jobs that drive the demo school or the teacher-workflow harness through a submit or a mark, since `fakeServer.js` runs the changed marking code; (c) jobs that read a lesson file, a draft or the Path bank that changed. Name the jobs and why. Everything else stands on `dc8f618d28a3`.
 
 ## Audit verdicts
 
@@ -103,6 +104,19 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
   - I had only the lead's summary: the branch it named for the full text, `claude/lane-audit-one`, is not on GitHub.
 
 ## Latest, newest first
+
+### 23 December, 16:45 UTC: which browser jobs the new main needs
+
+By the 16:43 ruling, **at most 64 of the 70 jobs** need `c31cb695c453`. Found by following what each script imports and names, not by running them, so it is an upper count.
+
+| Why | Jobs |
+|---|---|
+| Reads the Path bank's seed files, all of which changed | most of `accessibility-certification`, `theme-certification`, `live-challenge-option-b`, the test-cycle and Live Challenge jobs of `student-pass3-emulator-journeys`, `student-runtime` |
+| Submits or marks an answer | the keyboard sweeps, most of `student-runtime-browser-gates` and `student-teacher-journeys`, with the six the row 167 lane named |
+| Reads a changed lesson file | `certify/capabilities`, `student-runtime` |
+| None of these: stands on `dc8f618d28a3` | `pass3-systems-rush-screens`, `accommodation-review`, `question-editor`, `teams-family-emails`, `private-controls`, `student-replays` |
+
+The list on `dc8f618d28a3` began at 16:38 and had finished no job, so the lead is asked whether to run it on `c31cb695c453` instead. Until it answers, the list keeps running.
 
 ### 23 December, 16:41 UTC: main moved to `c31cb695c453`
 
