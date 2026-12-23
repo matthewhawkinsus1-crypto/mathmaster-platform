@@ -2,7 +2,7 @@ NOT TO BE USED BEFORE THE OWNER'S YES to the student's words: the same version 6
 
 diff --git a/docs/plans/switch-ledger/notes/retry-a-failed-save.md b/docs/plans/switch-ledger/notes/retry-a-failed-save.md
 new file mode 100644
-index 000000000..3140e9157
+index 000000000..5b735dcd3
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/retry-a-failed-save.md
 @@ -0,0 +1,13 @@
@@ -14,7 +14,7 @@ index 000000000..3140e9157
 +
 +Once the Test is turned in, or its screen is gone (the student signed out), nothing waiting is sent: no save, no refresh, no turning in.
 +
-+**Two devices: this makes the fault rarer, it does not close it.** A student's older answer, waiting on one device, could replace a newer one saved at another. An answer that failed once is now sent again only after the server has said whose draft it holds: this page's own, or the one this page opened the question with. Otherwise the other device's answer stays, the first press of Next stops, and the student is told. **Which of the two was typed last cannot be known**, so the student decides: the answer typed here stays on the screen and on the device, not saved, until it is changed (then it is sent) or the Test ends. Asking has one side effect: the Test opens again at that question, on the other device too. **Still open:** the moment between that question and the save, and a request that hung and arrives late. The only full cure is on the server, inside the save's transaction (`saveSecureExamDraft` in `functions/testCycleFunctions.js`, `staleDraftWrite` in `functions/lib/secureExamItems.js`). The save already carries what that needs (`lastSeenDraft`); the server does not read it yet. The copy on the device carries it too, so a page loaded again does not send an older answer over a newer one.
++**One Test open on two devices.** When the student's other device has saved an answer to the same question, that answer stays and this page says: "Not saved from this device: your other device has saved an answer to this question. To use the one here, change it." The first press of Next stops once to say so. The answer typed here stays on the screen and on the device, marked not saved, and is sent when the student changes it. The page cannot know which was typed last, so the student decides; `main` keeps the one typed here by itself, and there a newer answer typed here is better served. Asking the server moves where the Test opens again to that question, on the other device too. This makes the fault rarer and does not close it: the server keeps a device's verdict, and that is the integrator's part.
 +
 +No switch: it changes nothing until a save has failed or hung. A save cannot count twice: the server keeps one draft a question and refuses a revision that is not newer (`staleDraftWrite`), and a late reply counts only for the answer it was sent with. The sandbox hook in `secureExamService.js` is reached only in the mock school. Nothing joins the first load.
 +
