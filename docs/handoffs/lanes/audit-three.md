@@ -2,6 +2,17 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Which patches the 230, 235 and 251 bytes are for: the five alone (23 December 2026, 14:50 UTC)
+
+The lanes lead asked, because the accessibility lane gives almost the same figures for all fifteen of its patches. Both are right: the other ten add nothing to a first load. Built and measured on main `0d0883f236ff`, compressed, names held still:
+
+| Set | Sign-in | Student Home | Teacher Home |
+| --- | --- | --- | --- |
+| The five alone, tree `c054fe843d82` | 135,257 to 135,487: **+230** | 692,316 to 692,551: **+235** | 803,000 to 803,251: **+251** |
+| The other ten alone | 0 | 0 | 0 |
+
+**Why:** the ten change TEKS & Mastery, Discipline Tracker, rewards, Live Attendance and Attendance History, which load only when a teacher opens them. The five change `src/ui/Toast.jsx` and its two helpers, which every page loads first.
+
 ## Attendance marks share one message, corrected: TAKE once the owner says yes (23 December 2026, 14:50 UTC)
 
 **Covers:** `claude/lane-review-accessibility` at `93a42ad88`, sha256 `6fa67f91f007` (from `599561a5ff39`), on main `0d0883f236ff` over `6b7eff81b5ac`, `024987bce24c`, `980fc0664d75` and `bf6d36f7ae73`. Tree `c054fe843d82`, the lane's.
