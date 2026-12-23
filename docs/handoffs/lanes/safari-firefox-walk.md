@@ -2,6 +2,20 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-23, 08:10 UTC: the Chromium control over the repository's drivers is complete
+
+**191 of 193 pass here. The other two fail in this container and pass on CI. None of it points at the app.** CI has 210 browser commands; I left out 17 (accessibility, contrast, theme, large text, speed). This is the control for Firefox and WebKit, not a Safari result. Most ran on `main` `5f52032`; those that start their own server ran on this branch, which has the same source.
+
+| Driver | What happened here |
+|---|---|
+| `graphFeatureRushGame`, scenario `inequality-phones` | Fails every time: it needs one prompt of one line and one of two at 360 px, and here every prompt fits on one line, probably a font difference. The nightly passed on `main` `c874fbe1d` on 22 December |
+| `secureExamNavigation`, `backtrackJourney`, two sizes | Fails every time: the browser here refuses to resize a window it takes for minimized. The other 562 checks pass. CI passed at `e9327740c` on 23 December |
+
+- Both fail the same with plain Playwright instead of the rig's engine file, so the rig is not the cause.
+- `secureAccessParity` and `accommodationReviewQa` first failed because my runner did not start the server CI starts for them. Run as CI runs them, both pass.
+- `teamsEmailPage` and `teamsReportCardPage` pass all their checks but the runner marks them red: the page block printed `REACHED`. **Nothing got out.** Those drivers answer the outside address themselves, inside the browser, with a made-up page. The README now says how to tell.
+- `warmupReopenJourneys --slow` passed my 50-minute limit as one piece. Its ten journeys all passed, five in that run and five in shards, as CI splits it.
+
 ## 2026-12-23, 06:14 UTC: the rig can now serve the preview's own build
 
 - **`SCHOOL=1` is not what a visitor to the preview sees.** It is the demo school built with the rig's settings, without the server stand-ins the preview's command adds. The rig's README says so at the top.
@@ -79,7 +93,7 @@ I made the refusal by script. Ordinary private windows usually allow storage, so
 
 CI runs 196 drivers that open a browser. **47 use CDP, Chromium's debugging session, themselves** and cannot run whole on another engine: `driver-cdp.txt` lists every driver and the commands it uses. A few more may use it through `tests/browser/support/touchEmulation.mjs`; the runner notes that as it happens.
 
-The Chromium control over the drivers is **still running**, so there are no totals yet. Left out on purpose: the accessibility, contrast, theme, large-text and speed drivers. An earlier run was thrown away in part, because my dev server refused to serve fonts and one driver counted that as page errors. Two others were red in that run (`captureToolResponses`, and `questionFamilyCases`, which passed my ten-minute limit); both run again before I say anything about them.
+The Chromium control is finished: see the entry at the top.
 
 ### Not walked, or only in part
 
@@ -130,7 +144,7 @@ Log: `safari-firefox-walk/rig/proof-requests.jsonl`. Picture: `safari-firefox-wa
 
 - At this entry the rig held one made-up teacher, no class, no student.
 - Google sign-in has not been tried here. Firebase's pop-up normally loads a script from a Google address, which the block refuses, so it may not be walkable in this rig.
-- No repository browser driver has been run on any engine.
+- No repository browser driver has been run on Firefox or WebKit.
 - The Storage emulator is not running.
 
 ## Differences

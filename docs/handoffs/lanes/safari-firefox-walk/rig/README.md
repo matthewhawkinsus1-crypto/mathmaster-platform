@@ -66,3 +66,5 @@ The gaps were found by this rig's audit (`claude/lane-ll-audit-browser-walk`). T
 - `PRETEND=clickfocus,noidle,oldregex,nofullscreen` makes Chromium copy a documented Safari habit (see `engine.mjs`).
 - **On a 16 GB machine run one thing at a time.** `ONE=1` queues the drivers. With three lanes of drivers and a walk together, memory ran out and sound drivers went red.
 - `ORIGIN=http://127.0.0.1:5430` walks the preview's own build. `NO STAND-IN:` after a step names a server function the page asked for that the build cannot answer: that step shows a screen, not a save. `preview.mjs` shows one screen in both builds and fails if they do not differ.
+- **`!!! REACHED` stops the work until it is explained.** It has one known harmless cause: a driver that answers an outside address itself with `route.fulfill` (`teamsEmailPage`, `teamsReportCardPage`). The block cannot tell that from a real answer. Look for the `fulfill` in the driver, and check that the sealed network still has no way out.
+- The runner does not start the servers CI starts for `secureAccessParity` (5203) and `accommodationReviewQa` (its own Firestore emulator); start those by hand.
