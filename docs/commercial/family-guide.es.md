@@ -12,7 +12,7 @@
 - **My Math Path.** Práctica adicional, unas pocas sesiones cortas por semana.
 - **Exámenes.** Algunos maestros dan exámenes en MathMaster.
 
-**¿Qué significa la calificación?** En la página **Grades** (calificaciones) su hijo o hija ve una **Current MathMaster grade** (calificación actual de MathMaster). Incluye el trabajo de matemáticas hecho en MathMaster. **No es la boleta de calificaciones.** Si las dos no coinciden, pregunte al maestro.
+**¿Qué significa la calificación?** En la página **Grades** (calificaciones) su hijo o hija ve una **Current MathMaster grade** (calificación actual de MathMaster). Incluye el trabajo de matemáticas hecho en MathMaster. **No es la boleta de calificaciones.** El maestro puede enviar puntajes de MathMaster al registro de calificaciones de la escuela. Si las dos no coinciden, pregunte al maestro.
 
 **¿Puede mi hijo o hija intentarlo otra vez?** En la mayoría de las preguntas se permiten hasta 3 intentos. En una pregunta del exit ticket se permite 1. Algunas lecciones ofrecen una segunda oportunidad llamada **Recovery** (recuperación). Puede subir una calificación. No puede bajarla.
 
@@ -48,5 +48,5 @@ Puede pedirle a su hijo o hija: "Muéstrame una pregunta que contestaste bien de
 
 - **Proof.** The facts are the English page's, rows F1 to F13 of its proof table. `tests/platform/commercialGuidesClaims.test.mjs` checks that this page has the same questions, the same numbers and the same "who do I ask" rows as the English one. It cannot check the Spanish itself.
 - **Words kept in English.** Warm-Up, Classwork, Practice, exit ticket, My Math Path, Grades, Current MathMaster grade, Recovery and PIN are the words on the student's screen, so they stay, each with a Spanish gloss the first time. Whether the student's screen can be shown in Spanish was not checked.
-- **Choices a fluent reader should weigh:** "su hijo o hija" (formal "usted", both genders, said in full each time); "el maestro" used alone after the first mention; "boleta de calificaciones" for report card; "número de identificación escolar" for school ID number; "lectura en voz alta" for read aloud; "inteligencia artificial" written out.
+- **Choices a fluent reader should weigh:** "su hijo o hija" (formal "usted", both genders, said in full each time); "el maestro" used alone after the first mention; "boleta de calificaciones" for report card; "registro de calificaciones de la escuela" for the school's gradebook; "número de identificación escolar" for school ID number; "lectura en voz alta" for read aloud; "inteligencia artificial" written out.
 - **Not done:** no fluent reader has seen it; no family has read it; no reading-level check.

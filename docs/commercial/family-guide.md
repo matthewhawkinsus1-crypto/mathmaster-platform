@@ -11,7 +11,7 @@
 - **My Math Path.** Extra practice, a few short sessions a week.
 - **Tests.** Some teachers give tests in MathMaster.
 
-**What does the grade mean?** On the **Grades** page your child sees a **Current MathMaster grade**. It covers math work done in MathMaster. **It is not the report card.** If the two do not match, ask the teacher.
+**What does the grade mean?** On the **Grades** page your child sees a **Current MathMaster grade**. It covers math work done in MathMaster. **It is not the report card.** The teacher may send scores from MathMaster to the school's gradebook. If the two do not match, ask the teacher.
 
 **Can my child try again?** Most questions allow up to 3 tries. A question on an exit ticket allows 1. Some lessons offer a second chance called **Recovery**. It can raise a grade. It cannot lower one.
 
@@ -59,6 +59,7 @@ You could ask your child: "Show me one you got right after a mistake."
 | F10 | Name, school ID number, class and teacher. | On main | `docs/commercial/privacy-at-a-glance-draft.md:16` | **A document only. No screen or test was found.** |
 | F11 | Your child, your child's math teacher or teachers, and the person who runs MathMaster for the school district. | On main | `docs/commercial/privacy-at-a-glance-draft.md:34`; `docs/commercial/privacy-at-a-glance-draft.md:35` | `tests/platform/rolePolicy.test.mjs` |
 | F12 | MathMaster shows no advertising. | On main | `docs/commercial/2026-12-11-site-claims-ledger.md:93` | `tests/platform/siteClaimsNoTracking.test.mjs` |
+| F14 | The teacher may send scores from MathMaster to the school's gradebook. | On main | `functions/shared/districtFeatures.mjs:25` | `tests/platform/gradeTransfer.test.mjs` |
 | F13 | Students do not chat with AI in MathMaster, and AI does not grade their work. | On main | `docs/commercial/2026-12-11-site-claims-ledger.md:100`; `docs/commercial/2026-12-11-site-claims-ledger.md:99` | **A document only. No screen or test was found.** |
 
 ## Left out on purpose

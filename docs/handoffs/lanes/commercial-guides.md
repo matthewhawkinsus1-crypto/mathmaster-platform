@@ -10,6 +10,7 @@ Branch `claude/lane-public-pages`, 23 December 2026. Asked for by the integrator
 - The leader guide says plainly what the administrator account can open.
 - The district hands out the family guide.
 - A Spanish family guide follows.
+- Words changed after the legal research lane's check (`claude/lane-legal-research` at `d4deb1ba4`, page 18): the goal-setting sentence, "MathMaster does not rate teachers", the gradebook sentence in the family guide, and one administrator account for the whole platform, not one per district. The first three are drafts pending the owner's answers to question groups 11 and 12.
 - This set goes forward. The earlier set under `docs/guides/` on `claude/lane-rubric-guides` does not; `docs/handoffs/lanes/rubric-guides-check.md` on this branch is the check of it.
 
 ## What was written
@@ -21,7 +22,7 @@ Branch `claude/lane-public-pages`, 23 December 2026. Asked for by the integrator
 | `docs/commercial/family-guide.md` | One page the district hands to families |
 | `docs/commercial/family-guide.es.md` | The same page in Spanish. **Draft for a fluent reader's check** |
 | `docs/commercial/guides-sentences-for-the-owner.md` | One phone-sized page: the blank, the fourteen sentences and the weakest proofs |
-| `docs/commercial/guides-claims.json` | The 51 facts the guides state: sentence, mark, the product's words, and the screen or test |
+| `docs/commercial/guides-claims.json` | The 52 facts the guides state: sentence, mark, the product's words, and the screen or test |
 | `tests/platform/commercialGuidesClaims.test.mjs` | The check, 14 tests |
 | `docs/commercial/pictures/leader-guide/` | The five pictures |
 
@@ -39,7 +40,7 @@ Branch `claude/lane-public-pages`, 23 December 2026. Asked for by the integrator
 
 **Each was tried.** Ten changes were made one at a time, to a guide or to the product, and the check failed each time: a number changed in a family sentence; goals switched on for a district; the administrator role switched on; a campus screen added to the menu; the screen's STAAR line reworded; an email in the leader guide; a question dropped from the Spanish page; a proof row with no listed claim; a goal promised to families; the draft notice removed. Every change was undone, and the check passes again.
 
-**What it cannot do.** It matches words. It does not open a screen, and it cannot tell whether a sentence is wise, lawful or good Spanish. Five claims rest on a document only (M1, M14, L15, F10, F13). The check makes the owner's page name each.
+**What it cannot do.** It matches words. It does not open a screen, and it cannot tell whether a sentence is wise, lawful or good Spanish. Four claims rest on a document only (M1, M14, F10, F13). The check makes the owner's page name each.
 
 **When the wording lane's patch lands,** the screen's line "Estimates are not official STAAR scores." changes, and this check will fail on rows M17 and L9. That is intended: the two guide sentences must be read again then.
 

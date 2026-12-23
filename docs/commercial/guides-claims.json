@@ -517,15 +517,15 @@
    },
    {
     "id": "L15",
-    "says": "Your district has one MathMaster administrator account.",
+    "says": "Today MathMaster has one administrator account, for the whole platform.",
     "mark": "on main",
     "text": [
      {
-      "file": "docs/commercial/privacy-at-a-glance-draft.md",
-      "has": "today this is one administrator account, which belongs to the district"
+      "file": "functions/shared/rolePolicy.mjs",
+      "has": "verified email must be the configured root administrator"
      }
     ],
-    "documentOnly": true
+    "test": "tests/platform/rolePolicy.test.mjs"
    }
   ],
   "family-guide.md": [
@@ -681,6 +681,18 @@
      }
     ],
     "test": "tests/platform/siteClaimsNoTracking.test.mjs"
+   },
+   {
+    "id": "F14",
+    "says": "The teacher may send scores from MathMaster to the school's gradebook.",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "functions/shared/districtFeatures.mjs",
+      "has": "label: 'Send grades to the district gradebook'"
+     }
+    ],
+    "test": "tests/platform/gradeTransfer.test.mjs"
    },
    {
     "id": "F13",

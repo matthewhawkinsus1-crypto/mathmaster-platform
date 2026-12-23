@@ -1,27 +1,27 @@
-From d98ba5d1b8267b2cbef4211d8277e854fad2901f Mon Sep 17 00:00:00 2001
+From 8ba1074607b8584b36944b7241cac52711349e70 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 04:30:00 +0000
+Date: Wed, 23 Dec 2026 04:45:00 +0000
 Subject: [PATCH] Commercial guides, drafts for the owner, with the check that
  each claim matches the product
 
-A state rubric map, a leader's first week, a family page and its Spanish draft; the 51 facts they state, each with its mark, the product's words and its screen or test; and a test that fails when a guide and the product part ways.
+A state rubric map, a leader's first week, a family page and its Spanish draft; the 52 facts they state, each with its mark, the product's words and its screen or test; and a test that fails when a guide and the product part ways.
 
 https://claude.ai/code/session_01CM3eFnvutz4BZUNfM3cj6E
 ---
  docs/commercial/family-guide.es.md            |  52 ++
- docs/commercial/family-guide.md               |  79 ++
- docs/commercial/guides-claims.json            | 703 ++++++++++++++++++
- .../guides-sentences-for-the-owner.md         |  61 ++
+ docs/commercial/family-guide.md               |  80 ++
+ docs/commercial/guides-claims.json            | 715 ++++++++++++++++++
+ .../guides-sentences-for-the-owner.md         |  60 ++
  docs/commercial/leader-guide.md               | 145 ++++
  .../pictures/leader-guide/1-teacher-home.png  | Bin 0 -> 455298 bytes
  .../leader-guide/2-student-matrix.png         | Bin 0 -> 411222 bytes
  .../pictures/leader-guide/3-item-analysis.png | Bin 0 -> 357896 bytes
  .../pictures/leader-guide/4-class-grades.png  | Bin 0 -> 397694 bytes
  .../leader-guide/5-student-grades.png         | Bin 0 -> 144061 bytes
- docs/commercial/state-rubric-map.md           | 166 +++++
- docs/handoffs/lanes/commercial-guides.md      |  86 +++
+ docs/commercial/state-rubric-map.md           | 166 ++++
+ docs/handoffs/lanes/commercial-guides.md      |  87 +++
  .../platform/commercialGuidesClaims.test.mjs  | 247 ++++++
- 13 files changed, 1539 insertions(+)
+ 13 files changed, 1552 insertions(+)
  create mode 100644 docs/commercial/family-guide.es.md
  create mode 100644 docs/commercial/family-guide.md
  create mode 100644 docs/commercial/guides-claims.json
@@ -38,7 +38,7 @@ https://claude.ai/code/session_01CM3eFnvutz4BZUNfM3cj6E
 
 diff --git a/docs/commercial/family-guide.es.md b/docs/commercial/family-guide.es.md
 new file mode 100644
-index 000000000..e8f8b4b04
+index 000000000..1d40dcd4a
 --- /dev/null
 +++ b/docs/commercial/family-guide.es.md
 @@ -0,0 +1,52 @@
@@ -56,7 +56,7 @@ index 000000000..e8f8b4b04
 +- **My Math Path.** Práctica adicional, unas pocas sesiones cortas por semana.
 +- **Exámenes.** Algunos maestros dan exámenes en MathMaster.
 +
-+**¿Qué significa la calificación?** En la página **Grades** (calificaciones) su hijo o hija ve una **Current MathMaster grade** (calificación actual de MathMaster). Incluye el trabajo de matemáticas hecho en MathMaster. **No es la boleta de calificaciones.** Si las dos no coinciden, pregunte al maestro.
++**¿Qué significa la calificación?** En la página **Grades** (calificaciones) su hijo o hija ve una **Current MathMaster grade** (calificación actual de MathMaster). Incluye el trabajo de matemáticas hecho en MathMaster. **No es la boleta de calificaciones.** El maestro puede enviar puntajes de MathMaster al registro de calificaciones de la escuela. Si las dos no coinciden, pregunte al maestro.
 +
 +**¿Puede mi hijo o hija intentarlo otra vez?** En la mayoría de las preguntas se permiten hasta 3 intentos. En una pregunta del exit ticket se permite 1. Algunas lecciones ofrecen una segunda oportunidad llamada **Recovery** (recuperación). Puede subir una calificación. No puede bajarla.
 +
@@ -92,14 +92,14 @@ index 000000000..e8f8b4b04
 +
 +- **Proof.** The facts are the English page's, rows F1 to F13 of its proof table. `tests/platform/commercialGuidesClaims.test.mjs` checks that this page has the same questions, the same numbers and the same "who do I ask" rows as the English one. It cannot check the Spanish itself.
 +- **Words kept in English.** Warm-Up, Classwork, Practice, exit ticket, My Math Path, Grades, Current MathMaster grade, Recovery and PIN are the words on the student's screen, so they stay, each with a Spanish gloss the first time. Whether the student's screen can be shown in Spanish was not checked.
-+- **Choices a fluent reader should weigh:** "su hijo o hija" (formal "usted", both genders, said in full each time); "el maestro" used alone after the first mention; "boleta de calificaciones" for report card; "número de identificación escolar" for school ID number; "lectura en voz alta" for read aloud; "inteligencia artificial" written out.
++- **Choices a fluent reader should weigh:** "su hijo o hija" (formal "usted", both genders, said in full each time); "el maestro" used alone after the first mention; "boleta de calificaciones" for report card; "registro de calificaciones de la escuela" for the school's gradebook; "número de identificación escolar" for school ID number; "lectura en voz alta" for read aloud; "inteligencia artificial" written out.
 +- **Not done:** no fluent reader has seen it; no family has read it; no reading-level check.
 diff --git a/docs/commercial/family-guide.md b/docs/commercial/family-guide.md
 new file mode 100644
-index 000000000..f9d455611
+index 000000000..465eba6af
 --- /dev/null
 +++ b/docs/commercial/family-guide.md
-@@ -0,0 +1,79 @@
+@@ -0,0 +1,80 @@
 +# MathMaster: a page for families
 +
 +> **DRAFT, 23 December 2026. Not published. Every sentence here is the owner's to approve.**
@@ -113,7 +113,7 @@ index 000000000..f9d455611
 +- **My Math Path.** Extra practice, a few short sessions a week.
 +- **Tests.** Some teachers give tests in MathMaster.
 +
-+**What does the grade mean?** On the **Grades** page your child sees a **Current MathMaster grade**. It covers math work done in MathMaster. **It is not the report card.** If the two do not match, ask the teacher.
++**What does the grade mean?** On the **Grades** page your child sees a **Current MathMaster grade**. It covers math work done in MathMaster. **It is not the report card.** The teacher may send scores from MathMaster to the school's gradebook. If the two do not match, ask the teacher.
 +
 +**Can my child try again?** Most questions allow up to 3 tries. A question on an exit ticket allows 1. Some lessons offer a second chance called **Recovery**. It can raise a grade. It cannot lower one.
 +
@@ -161,6 +161,7 @@ index 000000000..f9d455611
 +| F10 | Name, school ID number, class and teacher. | On main | `docs/commercial/privacy-at-a-glance-draft.md:16` | **A document only. No screen or test was found.** |
 +| F11 | Your child, your child's math teacher or teachers, and the person who runs MathMaster for the school district. | On main | `docs/commercial/privacy-at-a-glance-draft.md:34`; `docs/commercial/privacy-at-a-glance-draft.md:35` | `tests/platform/rolePolicy.test.mjs` |
 +| F12 | MathMaster shows no advertising. | On main | `docs/commercial/2026-12-11-site-claims-ledger.md:93` | `tests/platform/siteClaimsNoTracking.test.mjs` |
++| F14 | The teacher may send scores from MathMaster to the school's gradebook. | On main | `functions/shared/districtFeatures.mjs:25` | `tests/platform/gradeTransfer.test.mjs` |
 +| F13 | Students do not chat with AI in MathMaster, and AI does not grade their work. | On main | `docs/commercial/2026-12-11-site-claims-ledger.md:100`; `docs/commercial/2026-12-11-site-claims-ledger.md:99` | **A document only. No screen or test was found.** |
 +
 +## Left out on purpose
@@ -181,10 +182,10 @@ index 000000000..f9d455611
 +- The Spanish page is a draft by a writer who is not a checked fluent reader. See its own note.
 diff --git a/docs/commercial/guides-claims.json b/docs/commercial/guides-claims.json
 new file mode 100644
-index 000000000..15b1abe41
+index 000000000..3c6172043
 --- /dev/null
 +++ b/docs/commercial/guides-claims.json
-@@ -0,0 +1,703 @@
+@@ -0,0 +1,715 @@
 +{
 + "_": "The facts the three commercial guides state about the product. tests/platform/commercialGuidesClaims.test.mjs reads this file: a guide sentence listed here must still be in its guide, and the product must still show it. documentOnly: an earlier document says it and no screen or test was found.",
 + "guides": {
@@ -704,15 +705,15 @@ index 000000000..15b1abe41
 +   },
 +   {
 +    "id": "L15",
-+    "says": "Your district has one MathMaster administrator account.",
++    "says": "Today MathMaster has one administrator account, for the whole platform.",
 +    "mark": "on main",
 +    "text": [
 +     {
-+      "file": "docs/commercial/privacy-at-a-glance-draft.md",
-+      "has": "today this is one administrator account, which belongs to the district"
++      "file": "functions/shared/rolePolicy.mjs",
++      "has": "verified email must be the configured root administrator"
 +     }
 +    ],
-+    "documentOnly": true
++    "test": "tests/platform/rolePolicy.test.mjs"
 +   }
 +  ],
 +  "family-guide.md": [
@@ -870,6 +871,18 @@ index 000000000..15b1abe41
 +    "test": "tests/platform/siteClaimsNoTracking.test.mjs"
 +   },
 +   {
++    "id": "F14",
++    "says": "The teacher may send scores from MathMaster to the school's gradebook.",
++    "mark": "on main",
++    "text": [
++     {
++      "file": "functions/shared/districtFeatures.mjs",
++      "has": "label: 'Send grades to the district gradebook'"
++     }
++    ],
++    "test": "tests/platform/gradeTransfer.test.mjs"
++   },
++   {
 +    "id": "F13",
 +    "says": "Students do not chat with AI in MathMaster, and AI does not grade their work.",
 +    "mark": "on main",
@@ -890,10 +903,10 @@ index 000000000..15b1abe41
 +}
 diff --git a/docs/commercial/guides-sentences-for-the-owner.md b/docs/commercial/guides-sentences-for-the-owner.md
 new file mode 100644
-index 000000000..ba0db6ab4
+index 000000000..b5bb16161
 --- /dev/null
 +++ b/docs/commercial/guides-sentences-for-the-owner.md
-@@ -0,0 +1,61 @@
+@@ -0,0 +1,60 @@
 +# The guides: every sentence that still needs the owner
 +
 +**All four pages are DRAFTS. Nothing is published.** 23 December 2026, after your yes to question group 10.
@@ -916,33 +929,32 @@ index 000000000..ba0db6ab4
 +1. "It can open every student's records in every class: work, grades and supports."
 +2. "Changes it makes are logged. The application does not log who opens a record."
 +3. "Please do not use it to look into a teacher's class."
-+4. "Your district has one MathMaster administrator account." Is that how you want a district told?
++4. "Today MathMaster has one administrator account, for the whole platform." Changed after the legal research lane's check: the first draft said the district had one.
 +
 +**Leader guide, the rest**
 +
 +5. "You do not have a MathMaster sign-in."
 +6. "There is no campus report, and no page that compares teachers."
-+7. "MathMaster rates no one."
++7. "MathMaster does not rate teachers." *New words, pending your answer to group 11.*
 +8. "The state test is STAAR through 2027, then the Student Success Tool (SST)."
 +
 +**Family guide (and the same sentence in Spanish)**
 +
 +9. "Other students cannot open your child's grades." In a class game a classmate can see a score.
 +10. "Families do not have a MathMaster account today."
-+11. "It is not the report card."
++11. "It is not the report card. The teacher may send scores from MathMaster to the school's gradebook." *Second sentence new, pending group 12.*
 +12. "MathMaster shows no advertising."
 +
 +**Rubric map**
 +
 +13. "MathMaster has not been through the state's review."
-+14. "Administration does not set it, require it or collect it through MathMaster."
++14. "Student goals in MathMaster are the teacher's to use as evidence. Administration does not set, require or collect them through MathMaster. They are separate from the T-TESS goal plan a teacher sends to an appraiser." *New words, pending group 11. In the map and the leader guide.*
 +
 +## Sentences with the weakest proof
 +
 +A document says each of these. No screen or test was found for them.
 +
 +- **M1, M14** (rubric map): the counts of standards with practice, from the summary of 10 December.
-+- **L15** (leader guide): "Your district has one MathMaster administrator account", from an owner's note in the privacy draft.
 +- **F10** (family guide): what is kept about a child, from the privacy draft.
 +- **F13** (family guide): "Students do not chat with AI in MathMaster, and AI does not grade their work", from the claims ledger.
 +
@@ -957,7 +969,7 @@ index 000000000..ba0db6ab4
 +It fails when a listed sentence leaves a guide, when the product's words change, or when a switch the guides call off is turned on. It cannot tell whether a sentence is wise, lawful or well put. That is still you.
 diff --git a/docs/commercial/leader-guide.md b/docs/commercial/leader-guide.md
 new file mode 100644
-index 000000000..35fc1bd7d
+index 000000000..195e69061
 --- /dev/null
 +++ b/docs/commercial/leader-guide.md
 @@ -0,0 +1,145 @@
@@ -973,18 +985,18 @@ index 000000000..35fc1bd7d
 +
 +1. **You do not have a MathMaster sign-in.** There are two kinds of account: student and teacher. [L1]
 +2. **There is no campus report, and no page that compares teachers.** [L2] What you see, you see with a teacher: on their screen, or on a copy they chose to give you.
-+3. **A teacher's goals and evidence belong to the teacher.** MathMaster rates no one. If a teacher brings something from it to an appraisal, that is the teacher's choice. Administration does not set it, require it or collect it.
++3. **MathMaster does not rate teachers.** Student goals in MathMaster are the teacher's to use as evidence. Administration does not set, require or collect them through MathMaster. They are separate from the T-TESS goal plan a teacher sends to an appraiser. If a teacher brings something from MathMaster to an appraisal, that is the teacher's choice.
 +
 +## The administrator account, plainly
 +
-+Your district has one MathMaster administrator account. It is not a leader's account, and it is not yours unless your district gave it to you.
++Today MathMaster has one administrator account, for the whole platform. It is not a district's account, and it is not a leader's.
 +
 +- It can open every student's records in every class: work, grades and supports. [L3]
 +- It is the only account that can create a student account, move a student to another class, or delete a student's records. [L4]
 +- Changes it makes are logged. The application does not log who opens a record. [L5]
 +- A separate administrator role for district staff is written and switched off. [L6] Until it is on, there is the one account.
 +
-+Ask your district who holds it. **Please do not use it to look into a teacher's class.** It exists to run the platform. If you need to see a class, ask its teacher.
++**Please do not ask for it to be used to look into a teacher's class.** It exists to run the platform. If you need to see a class, ask its teacher.
 +
 +## Day 1: sit with one teacher for fifteen minutes
 +
@@ -1043,7 +1055,7 @@ index 000000000..35fc1bd7d
 +| A class's results by standard | Yes, with the teacher | The teacher opens it or gives you a copy |
 +| How a class did on each question | Yes, with the teacher | Ask for Item Analysis |
 +| One student's record, for a meeting | Yes, if your role gives you a right to it | The student's teacher prints it for the meeting |
-+| All classes on your campus at once | Not as a leader | No such screen exists. The administrator account can open any class, one at a time |
++| All classes on your campus at once | No | No such screen exists |
 +| One teacher compared with another | No | No such screen exists |
 +| Goals students set for themselves | No | The feature is switched off for everyone [L14] |
 +| Evidence a teacher is gathering for an appraisal | No | It is the teacher's to share |
@@ -1094,11 +1106,11 @@ index 000000000..35fc1bd7d
 +| L12 | The number is called the Current MathMaster grade | On main | `src/components/student/StudentGradeCenter.jsx:100` | Screen: A student's Grades page; picture 5 |
 +| L13 | Families do not have a sign-in | On main | `functions/shared/rolePolicy.mjs:15` | `tests/platform/rolePolicy.test.mjs` |
 +| L14 | The feature is switched off for everyone | Built, switch off | `functions/shared/districtFeatures.mjs:50` | `tests/platform/districtFeatureGate.test.mjs` |
-+| L15 | Your district has one MathMaster administrator account. | On main | `docs/commercial/privacy-at-a-glance-draft.md:36` | **A document only. No screen or test was found.** |
++| L15 | Today MathMaster has one administrator account, for the whole platform. | On main | `functions/shared/rolePolicy.mjs:48` | `tests/platform/rolePolicy.test.mjs` |
 +
 +## Not verified
 +
-+- Who holds the administrator account in a given district.
++- Who holds the administrator account. An owner's note in the privacy draft says it belongs to the district; the code has one for the whole platform. This guide says only the second.
 +- What the administrator account can open was read in the server's rule and its test (rows L3 to L5). It was not tried by signing in as an administrator.
 +- "Changes it makes are logged" rests on the security questionnaire draft and a test of the log. Which changes are logged was not listed here.
 +- What a district's own rules say about a leader's access to student records.
@@ -31989,7 +32001,7 @@ HcmV?d00001
 
 diff --git a/docs/commercial/state-rubric-map.md b/docs/commercial/state-rubric-map.md
 new file mode 100644
-index 000000000..08bec84cf
+index 000000000..f6b1a47b6
 --- /dev/null
 +++ b/docs/commercial/state-rubric-map.md
 @@ -0,0 +1,166 @@
@@ -32003,7 +32015,7 @@ index 000000000..08bec84cf
 +
 +1. **MathMaster has not been through the state's review.** Nothing here says it is approved, and nothing here is a score. Only trained state reviewers score materials [R1].
 +2. **Nothing here is a rating of a teacher.** Only an appraiser rates. No screen named below meets a dimension, and no number below converts to a level.
-+3. **Goal setting is the teacher's own evidence.** A teacher decides whether to bring anything from MathMaster to an appraisal. Administration does not set it, require it or collect it through MathMaster. This is the owner's ruling.
++3. **Student goals in MathMaster are the teacher's to use as evidence.** Administration does not set, require or collect them through MathMaster. They are separate from the T-TESS goal plan a teacher sends to an appraiser. This is the owner's ruling. *Words pending his answer to question group 11.*
 +4. **The state test is changing.** STAAR is given through 2027, then the Student Success Tool (SST) [R2]. T-TESS 2 is recommended for 2027–28 and statewide in 2028–29, and its pilot rubric may still change [R3].
 +
 +## How each row is marked
@@ -32161,10 +32173,10 @@ index 000000000..08bec84cf
 +- The legal research says not to print a T-TESS dimension number in the product or in sales material (R4's lane page). This page names dimensions, which is why it is not sales material.
 diff --git a/docs/handoffs/lanes/commercial-guides.md b/docs/handoffs/lanes/commercial-guides.md
 new file mode 100644
-index 000000000..06089d616
+index 000000000..02af241c5
 --- /dev/null
 +++ b/docs/handoffs/lanes/commercial-guides.md
-@@ -0,0 +1,86 @@
+@@ -0,0 +1,87 @@
 +# Lane page: rubric map, leader guide and family guide
 +
 +**These are DRAFTS for the owner. Nothing is published, merged or deployed.** Documents, pictures and one test. No product code, no switch.
@@ -32177,6 +32189,7 @@ index 000000000..06089d616
 +- The leader guide says plainly what the administrator account can open.
 +- The district hands out the family guide.
 +- A Spanish family guide follows.
++- Words changed after the legal research lane's check (`claude/lane-legal-research` at `d4deb1ba4`, page 18): the goal-setting sentence, "MathMaster does not rate teachers", the gradebook sentence in the family guide, and one administrator account for the whole platform, not one per district. The first three are drafts pending the owner's answers to question groups 11 and 12.
 +- This set goes forward. The earlier set under `docs/guides/` on `claude/lane-rubric-guides` does not; `docs/handoffs/lanes/rubric-guides-check.md` on this branch is the check of it.
 +
 +## What was written
@@ -32188,7 +32201,7 @@ index 000000000..06089d616
 +| `docs/commercial/family-guide.md` | One page the district hands to families |
 +| `docs/commercial/family-guide.es.md` | The same page in Spanish. **Draft for a fluent reader's check** |
 +| `docs/commercial/guides-sentences-for-the-owner.md` | One phone-sized page: the blank, the fourteen sentences and the weakest proofs |
-+| `docs/commercial/guides-claims.json` | The 51 facts the guides state: sentence, mark, the product's words, and the screen or test |
++| `docs/commercial/guides-claims.json` | The 52 facts the guides state: sentence, mark, the product's words, and the screen or test |
 +| `tests/platform/commercialGuidesClaims.test.mjs` | The check, 14 tests |
 +| `docs/commercial/pictures/leader-guide/` | The five pictures |
 +
@@ -32206,7 +32219,7 @@ index 000000000..06089d616
 +
 +**Each was tried.** Ten changes were made one at a time, to a guide or to the product, and the check failed each time: a number changed in a family sentence; goals switched on for a district; the administrator role switched on; a campus screen added to the menu; the screen's STAAR line reworded; an email in the leader guide; a question dropped from the Spanish page; a proof row with no listed claim; a goal promised to families; the draft notice removed. Every change was undone, and the check passes again.
 +
-+**What it cannot do.** It matches words. It does not open a screen, and it cannot tell whether a sentence is wise, lawful or good Spanish. Five claims rest on a document only (M1, M14, L15, F10, F13). The check makes the owner's page name each.
++**What it cannot do.** It matches words. It does not open a screen, and it cannot tell whether a sentence is wise, lawful or good Spanish. Four claims rest on a document only (M1, M14, F10, F13). The check makes the owner's page name each.
 +
 +**When the wording lane's patch lands,** the screen's line "Estimates are not official STAAR scores." changes, and this check will fail on rows M17 and L9. That is intended: the two guide sentences must be read again then.
 +
@@ -32253,7 +32266,7 @@ index 000000000..06089d616
 +- A leader has nowhere to start. There is no page in the product that says what a principal can and cannot see.
 diff --git a/tests/platform/commercialGuidesClaims.test.mjs b/tests/platform/commercialGuidesClaims.test.mjs
 new file mode 100644
-index 000000000..48203178a
+index 000000000..e4f4a39d2
 --- /dev/null
 +++ b/tests/platform/commercialGuidesClaims.test.mjs
 @@ -0,0 +1,247 @@
@@ -32371,7 +32384,7 @@ index 000000000..48203178a
 +});
 +
 +test('every listed sentence is in its guide, and names its mark and its proof', () => {
-+  assert.ok(allClaims.length >= 51, 'the list has lost claims');
++  assert.ok(allClaims.length >= 52, 'the list has lost claims');
 +  const ids = new Set();
 +  for (const claim of allClaims) {
 +    assert.ok(!ids.has(claim.id), `${claim.id} is listed twice`);

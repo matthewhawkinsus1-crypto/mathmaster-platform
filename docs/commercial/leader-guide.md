@@ -10,18 +10,18 @@ For principals, assistant principals and instructional coordinators.
 
 1. **You do not have a MathMaster sign-in.** There are two kinds of account: student and teacher. [L1]
 2. **There is no campus report, and no page that compares teachers.** [L2] What you see, you see with a teacher: on their screen, or on a copy they chose to give you.
-3. **A teacher's goals and evidence belong to the teacher.** MathMaster rates no one. If a teacher brings something from it to an appraisal, that is the teacher's choice. Administration does not set it, require it or collect it.
+3. **MathMaster does not rate teachers.** Student goals in MathMaster are the teacher's to use as evidence. Administration does not set, require or collect them through MathMaster. They are separate from the T-TESS goal plan a teacher sends to an appraiser. If a teacher brings something from MathMaster to an appraisal, that is the teacher's choice.
 
 ## The administrator account, plainly
 
-Your district has one MathMaster administrator account. It is not a leader's account, and it is not yours unless your district gave it to you.
+Today MathMaster has one administrator account, for the whole platform. It is not a district's account, and it is not a leader's.
 
 - It can open every student's records in every class: work, grades and supports. [L3]
 - It is the only account that can create a student account, move a student to another class, or delete a student's records. [L4]
 - Changes it makes are logged. The application does not log who opens a record. [L5]
 - A separate administrator role for district staff is written and switched off. [L6] Until it is on, there is the one account.
 
-Ask your district who holds it. **Please do not use it to look into a teacher's class.** It exists to run the platform. If you need to see a class, ask its teacher.
+**Please do not ask for it to be used to look into a teacher's class.** It exists to run the platform. If you need to see a class, ask its teacher.
 
 ## Day 1: sit with one teacher for fifteen minutes
 
@@ -80,7 +80,7 @@ Ask the teacher to show a student's **Grades** page, or ask a student to show yo
 | A class's results by standard | Yes, with the teacher | The teacher opens it or gives you a copy |
 | How a class did on each question | Yes, with the teacher | Ask for Item Analysis |
 | One student's record, for a meeting | Yes, if your role gives you a right to it | The student's teacher prints it for the meeting |
-| All classes on your campus at once | Not as a leader | No such screen exists. The administrator account can open any class, one at a time |
+| All classes on your campus at once | No | No such screen exists |
 | One teacher compared with another | No | No such screen exists |
 | Goals students set for themselves | No | The feature is switched off for everyone [L14] |
 | Evidence a teacher is gathering for an appraisal | No | It is the teacher's to share |
@@ -131,11 +131,11 @@ To reach MathMaster: **[TO BE DECIDED BY THE OWNER]**
 | L12 | The number is called the Current MathMaster grade | On main | `src/components/student/StudentGradeCenter.jsx:100` | Screen: A student's Grades page; picture 5 |
 | L13 | Families do not have a sign-in | On main | `functions/shared/rolePolicy.mjs:15` | `tests/platform/rolePolicy.test.mjs` |
 | L14 | The feature is switched off for everyone | Built, switch off | `functions/shared/districtFeatures.mjs:50` | `tests/platform/districtFeatureGate.test.mjs` |
-| L15 | Your district has one MathMaster administrator account. | On main | `docs/commercial/privacy-at-a-glance-draft.md:36` | **A document only. No screen or test was found.** |
+| L15 | Today MathMaster has one administrator account, for the whole platform. | On main | `functions/shared/rolePolicy.mjs:48` | `tests/platform/rolePolicy.test.mjs` |
 
 ## Not verified
 
-- Who holds the administrator account in a given district.
+- Who holds the administrator account. An owner's note in the privacy draft says it belongs to the district; the code has one for the whole platform. This guide says only the second.
 - What the administrator account can open was read in the server's rule and its test (rows L3 to L5). It was not tried by signing in as an administrator.
 - "Changes it makes are logged" rests on the security questionnaire draft and a test of the log. Which changes are logged was not listed here.
 - What a district's own rules say about a leader's access to student records.

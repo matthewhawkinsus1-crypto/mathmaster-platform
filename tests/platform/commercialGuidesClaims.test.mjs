@@ -112,7 +112,7 @@ test('the owner\'s rulings on who gets each guide are at the top of it', () => {
 });
 
 test('every listed sentence is in its guide, and names its mark and its proof', () => {
-  assert.ok(allClaims.length >= 51, 'the list has lost claims');
+  assert.ok(allClaims.length >= 52, 'the list has lost claims');
   const ids = new Set();
   for (const claim of allClaims) {
     assert.ok(!ids.has(claim.id), `${claim.id} is listed twice`);

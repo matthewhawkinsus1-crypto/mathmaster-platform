@@ -20,33 +20,32 @@
 1. "It can open every student's records in every class: work, grades and supports."
 2. "Changes it makes are logged. The application does not log who opens a record."
 3. "Please do not use it to look into a teacher's class."
-4. "Your district has one MathMaster administrator account." Is that how you want a district told?
+4. "Today MathMaster has one administrator account, for the whole platform." Changed after the legal research lane's check: the first draft said the district had one.
 
 **Leader guide, the rest**
 
 5. "You do not have a MathMaster sign-in."
 6. "There is no campus report, and no page that compares teachers."
-7. "MathMaster rates no one."
+7. "MathMaster does not rate teachers." *New words, pending your answer to group 11.*
 8. "The state test is STAAR through 2027, then the Student Success Tool (SST)."
 
 **Family guide (and the same sentence in Spanish)**
 
 9. "Other students cannot open your child's grades." In a class game a classmate can see a score.
 10. "Families do not have a MathMaster account today."
-11. "It is not the report card."
+11. "It is not the report card. The teacher may send scores from MathMaster to the school's gradebook." *Second sentence new, pending group 12.*
 12. "MathMaster shows no advertising."
 
 **Rubric map**
 
 13. "MathMaster has not been through the state's review."
-14. "Administration does not set it, require it or collect it through MathMaster."
+14. "Student goals in MathMaster are the teacher's to use as evidence. Administration does not set, require or collect them through MathMaster. They are separate from the T-TESS goal plan a teacher sends to an appraiser." *New words, pending group 11. In the map and the leader guide.*
 
 ## Sentences with the weakest proof
 
 A document says each of these. No screen or test was found for them.
 
 - **M1, M14** (rubric map): the counts of standards with practice, from the summary of 10 December.
-- **L15** (leader guide): "Your district has one MathMaster administrator account", from an owner's note in the privacy draft.
 - **F10** (family guide): what is kept about a child, from the privacy draft.
 - **F13** (family guide): "Students do not chat with AI in MathMaster, and AI does not grade their work", from the claims ledger.
 
