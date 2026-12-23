@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7F:v2-sum-rational-degree-variants",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -25,7 +25,7 @@
         {
           "coverageKey": "sum-degree1",
           "difficultyBand": 2,
-          "prompt": "Add $\\frac{{{A}}}{x-({{r}})}+\\frac{{{B}}}{x-({{s}})}$. Use the least common denominator, combine the numerators, simplify completely, and preserve every original restriction.",
+          "prompt": "Add $\\frac{{{A}}}{x{{neg_r|term}}}+\\frac{{{B}}}{x{{neg_s|term}}}$. Use the least common denominator, combine the numerators, simplify completely, and preserve every original restriction.",
           "responseFields": [
             {
               "id": "combined-numerator",
@@ -57,15 +57,15 @@
             }
           ],
           "solutionReview": {
-            "headline": "Rewrite both fractions over the LCD $(x-{{r}})(x-{{s}})$, add the numerators, and keep both original restrictions.",
+            "headline": "Rewrite both fractions over the LCD ${{r|xshift}}{{s|xshift}}$, add the numerators, and keep both original restrictions.",
             "reasoning": [
-              "The denominators $x-{{r}}$ and $x-{{s}}$ share no factor, so the LCD is their product $(x-{{r}})(x-{{s}})$.",
-              "Give each numerator the factor its denominator is missing: $\\frac{{{A}}}{x-{{r}}}+\\frac{{{B}}}{x-{{s}}}=\\frac{{{A}}(x-{{s}})+{{B}}(x-{{r}})}{(x-{{r}})(x-{{s}})}$.",
-              "Expand and combine like terms: ${{A}}(x-{{s}})+{{B}}(x-{{r}})={{A|coef}}x{{mAs|term}}{{B|xterm}}{{mBr|term}}={{N1|coef}}x{{N0|term}}$.",
-              "At $x={{r}}$ only ${{A}}(x-{{s}})$ survives, giving {{atR}}; at $x={{s}}$ only ${{B}}(x-{{r}})$ survives, giving {{atS}}. Neither is 0, so nothing cancels; the original denominators still give $x\\ne{{r}}$ and $x\\ne{{s}}$."
+              "The denominators $x{{neg_r|term}}$ and $x{{neg_s|term}}$ share no factor, so the LCD is their product ${{r|xshift}}{{s|xshift}}$.",
+              "Give each numerator the factor its denominator is missing: $\\frac{{{A}}}{x{{neg_r|term}}}+\\frac{{{B}}}{x{{neg_s|term}}}=\\frac{{{A}}{{s|xshift}}{{B|signed}}{{r|xshift}}}{{{r|xshift}}{{s|xshift}}}$.",
+              "Expand and combine like terms: ${{A}}{{s|xshift}}{{B|signed}}{{r|xshift}}={{A|coef}}x{{mAs|term}}{{B|xterm}}{{mBr|term}}={{N1|coef}}x{{N0|term}}$.",
+              "At $x={{r}}$ only ${{A}}{{s|xshift}}$ survives, giving {{atR}}; at $x={{s}}$ only ${{B}}{{r|xshift}}$ survives, giving {{atS}}. Neither is 0, so nothing cancels; the original denominators still give $x\\ne{{r}}$ and $x\\ne{{s}}$."
             ],
-            "commonError": "Adding numerators and denominators straight across, or forgetting to multiply ${{B}}$ by $x-{{r}}$ before combining like terms.",
-            "answerSummary": "Numerator ${{N1|coef}}x{{N0|term}}$; answer $\\frac{{{N1|coef}}x{{N0|term}}}{(x-{{r}})(x-{{s}})}$ with $x\\ne{{r}}$ and $x\\ne{{s}}$."
+            "commonError": "Adding numerators and denominators straight across, or forgetting to multiply ${{B}}$ by $x{{neg_r|term}}$ before combining like terms.",
+            "answerSummary": "Numerator ${{N1|coef}}x{{N0|term}}$; answer $\\frac{{{N1|coef}}x{{N0|term}}}{{{r|xshift}}{{s|xshift}}}$ with $x\\ne{{r}}$ and $x\\ne{{s}}$."
           },
           "attemptFeedback": [
             "Do not add denominators; rewrite both fractions over the LCD first."
@@ -114,7 +114,9 @@
               "mAs": "-A*s",
               "mBr": "-B*r",
               "atR": "A*(r-s)",
-              "atS": "B*(s-r)"
+              "atS": "B*(s-r)",
+              "neg_r": "-r",
+              "neg_s": "-s"
             },
             "constraints": [
               "r!=s",
@@ -125,7 +127,7 @@
         {
           "coverageKey": "sum-degree2",
           "difficultyBand": 4,
-          "prompt": "Add $\\frac{{{A}}}{(x-({{r}}))(x-({{s}}))}+\\frac{{{B}}}{(x-({{r}}))(x-({{t}}))}$. Build the quadratic-denominator LCD, combine and simplify the numerator, and preserve all original restrictions.",
+          "prompt": "Add $\\frac{{{A}}}{{{r|xshift}}{{s|xshift}}}+\\frac{{{B}}}{{{r|xshift}}{{t|xshift}}}$. Build the quadratic-denominator LCD, combine and simplify the numerator, and preserve all original restrictions.",
           "responseFields": [
             {
               "id": "combined-numerator",
@@ -157,21 +159,21 @@
             }
           ],
           "solutionReview": {
-            "headline": "The two denominators share $x-{{r}}$, so the LCD uses each distinct factor once: $(x-{{r}})(x-{{s}})(x-{{t}})$.",
+            "headline": "The two denominators share $x{{neg_r|term}}$, so the LCD uses each distinct factor once: ${{r|xshift}}{{s|xshift}}{{t|xshift}}$.",
             "reasoning": [
-              "Both denominators contain $x-{{r}}$; the first also has $x-{{s}}$ and the second $x-{{t}}$. The LCD is $(x-{{r}})(x-{{s}})(x-{{t}})$.",
-              "The first fraction is missing $x-{{t}}$ and the second is missing $x-{{s}}$, so the numerator over the LCD is ${{A}}(x-{{t}})+{{B}}(x-{{s}})$.",
-              "Expand and combine: ${{A}}(x-{{t}})+{{B}}(x-{{s}})={{A|coef}}x{{mAt|term}}{{B|xterm}}{{mBs|term}}={{N1|coef}}x{{N0|term}}$.",
-              "At $x={{r}}$ the numerator equals {{atR}}; at $x={{s}}$ only ${{A}}(x-{{t}})$ survives, giving {{atS}}; at $x={{t}}$ only ${{B}}(x-{{s}})$ survives, giving {{atT}}. None is 0, so no factor cancels. The original denominators exclude $x={{r}}$, $x={{s}}$ and $x={{t}}$."
+              "Both denominators contain $x{{neg_r|term}}$; the first also has $x{{neg_s|term}}$ and the second $x{{neg_t|term}}$. The LCD is ${{r|xshift}}{{s|xshift}}{{t|xshift}}$.",
+              "The first fraction is missing $x{{neg_t|term}}$ and the second is missing $x{{neg_s|term}}$, so the numerator over the LCD is ${{A}}{{t|xshift}}{{B|signed}}{{s|xshift}}$.",
+              "Expand and combine: ${{A}}{{t|xshift}}{{B|signed}}{{s|xshift}}={{A|coef}}x{{mAt|term}}{{B|xterm}}{{mBs|term}}={{N1|coef}}x{{N0|term}}$.",
+              "At $x={{r}}$ the numerator equals {{atR}}; at $x={{s}}$ only ${{A}}{{t|xshift}}$ survives, giving {{atS}}; at $x={{t}}$ only ${{B}}{{s|xshift}}$ survives, giving {{atT}}. None is 0, so no factor cancels. The original denominators exclude $x={{r}}$, $x={{s}}$ and $x={{t}}$."
             ],
-            "commonError": "Using $(x-{{r}})^2(x-{{s}})(x-{{t}})$ as the denominator: the shared factor $x-{{r}}$ belongs in the LCD only once.",
-            "answerSummary": "Numerator ${{N1|coef}}x{{N0|term}}$; answer $\\frac{{{N1|coef}}x{{N0|term}}}{(x-{{r}})(x-{{s}})(x-{{t}})}$ with $x\\ne{{r}}$, $x\\ne{{s}}$ and $x\\ne{{t}}$."
+            "commonError": "Using ${{r|xshift}}^2{{s|xshift}}{{t|xshift}}$ as the denominator: the shared factor $x{{neg_r|term}}$ belongs in the LCD only once.",
+            "answerSummary": "Numerator ${{N1|coef}}x{{N0|term}}$; answer $\\frac{{{N1|coef}}x{{N0|term}}}{{{r|xshift}}{{s|xshift}}{{t|xshift}}}$ with $x\\ne{{r}}$, $x\\ne{{s}}$ and $x\\ne{{t}}$."
           },
           "attemptFeedback": [
-            "The shared factor x-{{r}} appears only once in the LCD."
+            "The shared factor x{{neg_r|term}} appears only once in the LCD."
           ],
           "supportHints": [
-            "Multiply the first numerator by x-{{t}} and the second by x-{{s}}."
+            "Multiply the first numerator by x{{neg_t|term}} and the second by x{{neg_s|term}}."
           ],
           "generator": {
             "parameters": {
@@ -223,7 +225,10 @@
               "mAt": "-A*t",
               "mBs": "-B*s",
               "atS": "A*(s-t)",
-              "atT": "B*(t-s)"
+              "atT": "B*(t-s)",
+              "neg_r": "-r",
+              "neg_s": "-s",
+              "neg_t": "-t"
             },
             "constraints": [
               "r!=s",
@@ -237,7 +242,7 @@
         {
           "coverageKey": "sum-mixed-degree1-degree2",
           "difficultyBand": 3,
-          "prompt": "Add $\\frac{{{A}}}{x-({{r}})}+\\frac{{{B}}}{(x-({{r}}))(x-({{s}}))}$. Use the mixed degree-1/degree-2 LCD, combine the numerator, simplify, and keep all original restrictions.",
+          "prompt": "Add $\\frac{{{A}}}{x{{neg_r|term}}}+\\frac{{{B}}}{{{r|xshift}}{{s|xshift}}}$. Use the mixed degree-1/degree-2 LCD, combine the numerator, simplify, and keep all original restrictions.",
           "responseFields": [
             {
               "id": "combined-numerator",
@@ -269,18 +274,18 @@
             }
           ],
           "solutionReview": {
-            "headline": "The quadratic denominator $(x-{{r}})(x-{{s}})$ already contains $x-{{r}}$, so it is the LCD.",
+            "headline": "The quadratic denominator ${{r|xshift}}{{s|xshift}}$ already contains $x{{neg_r|term}}$, so it is the LCD.",
             "reasoning": [
-              "The LCD is $(x-{{r}})(x-{{s}})$: it contains the first denominator $x-{{r}}$ and is the second denominator.",
-              "Only the first fraction needs rewriting: $\\frac{{{A}}}{x-{{r}}}=\\frac{{{A}}(x-{{s}})}{(x-{{r}})(x-{{s}})}$. The second numerator ${{B}}$ stays as it is.",
-              "Add the numerators: ${{A}}(x-{{s}})+{{B}}={{A|coef}}x{{mAs|term}}{{B|term}}={{A|coef}}x{{N0|term}}$.",
+              "The LCD is ${{r|xshift}}{{s|xshift}}$: it contains the first denominator $x{{neg_r|term}}$ and is the second denominator.",
+              "Only the first fraction needs rewriting: $\\frac{{{A}}}{x{{neg_r|term}}}=\\frac{{{A}}{{s|xshift}}}{{{r|xshift}}{{s|xshift}}}$. The second numerator ${{B}}$ stays as it is.",
+              "Add the numerators: ${{A}}{{s|xshift}}+{{B}}={{A|coef}}x{{mAs|term}}{{B|term}}={{A|coef}}x{{N0|term}}$.",
               "At $x={{r}}$ the numerator equals {{atR}} and at $x={{s}}$ only the constant ${{B}}$ survives; neither is 0, so nothing cancels. Keep $x\\ne{{r}}$ and $x\\ne{{s}}$ from the original denominators."
             ],
-            "commonError": "Multiplying the second fraction by another $x-{{r}}$, which builds the denominator $(x-{{r}})^2(x-{{s}})$; that fraction is already over the LCD.",
-            "answerSummary": "Numerator ${{A|coef}}x{{N0|term}}$; answer $\\frac{{{A|coef}}x{{N0|term}}}{(x-{{r}})(x-{{s}})}$ with $x\\ne{{r}}$ and $x\\ne{{s}}$."
+            "commonError": "Multiplying the second fraction by another $x{{neg_r|term}}$, which builds the denominator ${{r|xshift}}^2{{s|xshift}}$; that fraction is already over the LCD.",
+            "answerSummary": "Numerator ${{A|coef}}x{{N0|term}}$; answer $\\frac{{{A|coef}}x{{N0|term}}}{{{r|xshift}}{{s|xshift}}}$ with $x\\ne{{r}}$ and $x\\ne{{s}}$."
           },
           "attemptFeedback": [
-            "Do not multiply the second fraction by an extra x-{{r}}; its denominator is already the LCD."
+            "Do not multiply the second fraction by an extra x{{neg_r|term}}; its denominator is already the LCD."
           ],
           "supportHints": [
             "Rewrite only the degree-1 denominator fraction."
@@ -323,7 +328,9 @@
             "derived": {
               "N0": "-A*s+B",
               "atR": "A*(r-s)+B",
-              "mAs": "-A*s"
+              "mAs": "-A*s",
+              "neg_r": "-r",
+              "neg_s": "-s"
             },
             "constraints": [
               "r!=s",
@@ -341,7 +348,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7F:v2-difference-rational-degree-variants",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -354,7 +361,7 @@
         {
           "coverageKey": "difference-degree1",
           "difficultyBand": 2,
-          "prompt": "Subtract $\\frac{{{B}}}{x-({{s}})}$ from $\\frac{{{A}}}{x-({{r}})}$. Build the LCD, distribute the subtraction through the second numerator contribution, simplify, and preserve the original restrictions.",
+          "prompt": "Subtract $\\frac{{{B}}}{x{{neg_s|term}}}$ from $\\frac{{{A}}}{x{{neg_r|term}}}$. Build the LCD, distribute the subtraction through the second numerator contribution, simplify, and preserve the original restrictions.",
           "responseFields": [
             {
               "id": "combined-numerator",
@@ -386,15 +393,15 @@
             }
           ],
           "solutionReview": {
-            "headline": "Rewrite both fractions over $(x-{{r}})(x-{{s}})$, then subtract the WHOLE second numerator.",
+            "headline": "Rewrite both fractions over ${{r|xshift}}{{s|xshift}}$, then subtract the WHOLE second numerator.",
             "reasoning": [
-              "The expression is $\\frac{{{A}}}{x-{{r}}}-\\frac{{{B}}}{x-{{s}}}$. The denominators share no factor, so the LCD is $(x-{{r}})(x-{{s}})$.",
-              "Over the LCD the numerator is ${{A}}(x-{{s}})-{{B|paren}}(x-{{r}})$: each numerator gets the factor its denominator is missing.",
-              "Distribute the subtraction to both terms: $-{{B|paren}}(x-{{r}})={{mB|paren}}(x-{{r}})={{mB|coef}}x{{Br|term}}$, so ${{A}}(x-{{s}})-{{B|paren}}(x-{{r}})={{A|coef}}x{{mAs|term}}{{mB|xterm}}{{Br|term}}={{N1|coef}}x{{N0|term}}$.",
-              "At $x={{r}}$ only ${{A}}(x-{{s}})$ survives, giving {{atR}}; at $x={{s}}$ only $-{{B|paren}}(x-{{r}})$ survives, giving {{atS}}. Neither is 0, so nothing cancels; the original denominators still give $x\\ne{{r}}$ and $x\\ne{{s}}$."
+              "The expression is $\\frac{{{A}}}{x{{neg_r|term}}}-\\frac{{{B}}}{x{{neg_s|term}}}$. The denominators share no factor, so the LCD is ${{r|xshift}}{{s|xshift}}$.",
+              "Over the LCD the numerator is ${{A}}{{s|xshift}}-{{B|paren}}{{r|xshift}}$: each numerator gets the factor its denominator is missing.",
+              "Distribute the subtraction to both terms: $-{{B|paren}}{{r|xshift}}={{mB|paren}}{{r|xshift}}={{mB|coef}}x{{Br|term}}$, so ${{A}}{{s|xshift}}-{{B|paren}}{{r|xshift}}={{A|coef}}x{{mAs|term}}{{mB|xterm}}{{Br|term}}={{N1|coef}}x{{N0|term}}$.",
+              "At $x={{r}}$ only ${{A}}{{s|xshift}}$ survives, giving {{atR}}; at $x={{s}}$ only $-{{B|paren}}{{r|xshift}}$ survives, giving {{atS}}. Neither is 0, so nothing cancels; the original denominators still give $x\\ne{{r}}$ and $x\\ne{{s}}$."
             ],
-            "commonError": "Changing the sign of only the $x$-term: $-{{B|paren}}(x-{{r}})$ is ${{mB|coef}}x{{Br|term}}$, not ${{mB|coef}}x{{mBr|term}}$. The subtraction changes the sign of both terms of ${{B|paren}}(x-{{r}})$.",
-            "answerSummary": "Numerator ${{N1|coef}}x{{N0|term}}$; answer $\\frac{{{N1|coef}}x{{N0|term}}}{(x-{{r}})(x-{{s}})}$ with $x\\ne{{r}}$ and $x\\ne{{s}}$."
+            "commonError": "Changing the sign of only the $x$-term: $-{{B|paren}}{{r|xshift}}$ is ${{mB|coef}}x{{Br|term}}$, not ${{mB|coef}}x{{mBr|term}}$. The subtraction changes the sign of both terms of ${{B|paren}}{{r|xshift}}$.",
+            "answerSummary": "Numerator ${{N1|coef}}x{{N0|term}}$; answer $\\frac{{{N1|coef}}x{{N0|term}}}{{{r|xshift}}{{s|xshift}}}$ with $x\\ne{{r}}$ and $x\\ne{{s}}$."
           },
           "attemptFeedback": [
             "Keep parentheses around the second numerator contribution until the subtraction has been distributed."
@@ -445,7 +452,9 @@
               "Br": "B*r",
               "atR": "A*(r-s)",
               "atS": "-B*(s-r)",
-              "mBr": "-B*r"
+              "mBr": "-B*r",
+              "neg_r": "-r",
+              "neg_s": "-s"
             },
             "constraints": [
               "r!=s",
@@ -456,7 +465,7 @@
         {
           "coverageKey": "difference-degree2",
           "difficultyBand": 4,
-          "prompt": "Subtract $\\frac{{{B}}}{(x-({{r}}))(x-({{t}}))}$ from $\\frac{{{A}}}{(x-({{r}}))(x-({{s}}))}$. Use the factored LCD, distribute the subtraction correctly, simplify, and preserve every original restriction.",
+          "prompt": "Subtract $\\frac{{{B}}}{{{r|xshift}}{{t|xshift}}}$ from $\\frac{{{A}}}{{{r|xshift}}{{s|xshift}}}$. Use the factored LCD, distribute the subtraction correctly, simplify, and preserve every original restriction.",
           "responseFields": [
             {
               "id": "combined-numerator",
@@ -488,15 +497,15 @@
             }
           ],
           "solutionReview": {
-            "headline": "The denominators share $x-{{r}}$, so the LCD is $(x-{{r}})(x-{{s}})(x-{{t}})$; then subtract the whole second numerator.",
+            "headline": "The denominators share $x{{neg_r|term}}$, so the LCD is ${{r|xshift}}{{s|xshift}}{{t|xshift}}$; then subtract the whole second numerator.",
             "reasoning": [
-              "Each distinct factor appears once in the LCD: $(x-{{r}})(x-{{s}})(x-{{t}})$. The first fraction is missing $x-{{t}}$, the second is missing $x-{{s}}$.",
-              "Over the LCD the numerator is ${{A}}(x-{{t}})-{{B|paren}}(x-{{s}})$.",
-              "Distribute the subtraction: $-{{B|paren}}(x-{{s}})={{mB|paren}}(x-{{s}})={{mB|coef}}x{{Bs|term}}$, so the numerator is ${{A|coef}}x{{mAt|term}}{{mB|xterm}}{{Bs|term}}={{N1|coef}}x{{N0|term}}$.",
-              "At $x={{r}}$ the numerator equals {{atR}}; at $x={{s}}$ only ${{A}}(x-{{t}})$ survives, giving {{atS}}; at $x={{t}}$ only $-{{B|paren}}(x-{{s}})$ survives, giving {{atT}}. None is 0, so nothing cancels. The original denominators exclude $x={{r}}$, $x={{s}}$ and $x={{t}}$."
+              "Each distinct factor appears once in the LCD: ${{r|xshift}}{{s|xshift}}{{t|xshift}}$. The first fraction is missing $x{{neg_t|term}}$, the second is missing $x{{neg_s|term}}$.",
+              "Over the LCD the numerator is ${{A}}{{t|xshift}}-{{B|paren}}{{s|xshift}}$.",
+              "Distribute the subtraction: $-{{B|paren}}{{s|xshift}}={{mB|paren}}{{s|xshift}}={{mB|coef}}x{{Bs|term}}$, so the numerator is ${{A|coef}}x{{mAt|term}}{{mB|xterm}}{{Bs|term}}={{N1|coef}}x{{N0|term}}$.",
+              "At $x={{r}}$ the numerator equals {{atR}}; at $x={{s}}$ only ${{A}}{{t|xshift}}$ survives, giving {{atS}}; at $x={{t}}$ only $-{{B|paren}}{{s|xshift}}$ survives, giving {{atT}}. None is 0, so nothing cancels. The original denominators exclude $x={{r}}$, $x={{s}}$ and $x={{t}}$."
             ],
-            "commonError": "Changing the sign of only the $x$-term: $-{{B|paren}}(x-{{s}})$ is ${{mB|coef}}x{{Bs|term}}$, not ${{mB|coef}}x{{mBs|term}}$. The subtraction changes the sign of BOTH terms of ${{B|paren}}(x-{{s}})$.",
-            "answerSummary": "Numerator ${{N1|coef}}x{{N0|term}}$; answer $\\frac{{{N1|coef}}x{{N0|term}}}{(x-{{r}})(x-{{s}})(x-{{t}})}$ with $x\\ne{{r}}$, $x\\ne{{s}}$ and $x\\ne{{t}}$."
+            "commonError": "Changing the sign of only the $x$-term: $-{{B|paren}}{{s|xshift}}$ is ${{mB|coef}}x{{Bs|term}}$, not ${{mB|coef}}x{{mBs|term}}$. The subtraction changes the sign of BOTH terms of ${{B|paren}}{{s|xshift}}$.",
+            "answerSummary": "Numerator ${{N1|coef}}x{{N0|term}}$; answer $\\frac{{{N1|coef}}x{{N0|term}}}{{{r|xshift}}{{s|xshift}}{{t|xshift}}}$ with $x\\ne{{r}}$, $x\\ne{{s}}$ and $x\\ne{{t}}$."
           },
           "attemptFeedback": [
             "The negative sign applies to both terms produced by B(x-s)."
@@ -556,7 +565,10 @@
               "Bs": "B*s",
               "atS": "A*(s-t)",
               "atT": "-B*(t-s)",
-              "mBs": "-B*s"
+              "mBs": "-B*s",
+              "neg_r": "-r",
+              "neg_s": "-s",
+              "neg_t": "-t"
             },
             "constraints": [
               "r!=s",
@@ -570,7 +582,7 @@
         {
           "coverageKey": "difference-mixed-degree1-degree2",
           "difficultyBand": 3,
-          "prompt": "Simplify $\\frac{{{A}}}{x-({{r}})}-\\frac{{{B}}}{(x-({{r}}))(x-({{s}}))}$. Use the mixed-degree LCD, distribute the subtraction, and preserve both restrictions.",
+          "prompt": "Simplify $\\frac{{{A}}}{x{{neg_r|term}}}-\\frac{{{B}}}{{{r|xshift}}{{s|xshift}}}$. Use the mixed-degree LCD, distribute the subtraction, and preserve both restrictions.",
           "responseFields": [
             {
               "id": "combined-numerator",
@@ -602,15 +614,15 @@
             }
           ],
           "solutionReview": {
-            "headline": "Only the degree-1 fraction needs rewriting over the LCD $(x-{{r}})(x-{{s}})$; then subtract ${{B}}$.",
+            "headline": "Only the degree-1 fraction needs rewriting over the LCD ${{r|xshift}}{{s|xshift}}$; then subtract ${{B}}$.",
             "reasoning": [
-              "The second denominator $(x-{{r}})(x-{{s}})$ already contains $x-{{r}}$, so it is the LCD.",
-              "Rewrite the first fraction: $\\frac{{{A}}}{x-{{r}}}=\\frac{{{A}}(x-{{s}})}{(x-{{r}})(x-{{s}})}$, so the numerator is ${{A}}(x-{{s}})-{{B|paren}}$.",
-              "Simplify: ${{A}}(x-{{s}})-{{B|paren}}={{A|coef}}x{{mAs|term}}{{mB|term}}={{A|coef}}x{{N0|term}}$.",
+              "The second denominator ${{r|xshift}}{{s|xshift}}$ already contains $x{{neg_r|term}}$, so it is the LCD.",
+              "Rewrite the first fraction: $\\frac{{{A}}}{x{{neg_r|term}}}=\\frac{{{A}}{{s|xshift}}}{{{r|xshift}}{{s|xshift}}}$, so the numerator is ${{A}}{{s|xshift}}-{{B|paren}}$.",
+              "Simplify: ${{A}}{{s|xshift}}-{{B|paren}}={{A|coef}}x{{mAs|term}}{{mB|term}}={{A|coef}}x{{N0|term}}$.",
               "At $x={{r}}$ the numerator equals {{atR}} and at $x={{s}}$ only the constant ${{mB}}$ survives; neither is 0, so nothing cancels. Keep $x\\ne{{r}}$ and $x\\ne{{s}}$."
             ],
-            "commonError": "Adding ${{B}}$ instead of subtracting it, or multiplying the second fraction by an extra $x-{{r}}$ although it is already over the LCD.",
-            "answerSummary": "Numerator ${{A|coef}}x{{N0|term}}$; answer $\\frac{{{A|coef}}x{{N0|term}}}{(x-{{r}})(x-{{s}})}$ with $x\\ne{{r}}$ and $x\\ne{{s}}$."
+            "commonError": "Adding ${{B}}$ instead of subtracting it, or multiplying the second fraction by an extra $x{{neg_r|term}}$ although it is already over the LCD.",
+            "answerSummary": "Numerator ${{A|coef}}x{{N0|term}}$; answer $\\frac{{{A|coef}}x{{N0|term}}}{{{r|xshift}}{{s|xshift}}}$ with $x\\ne{{r}}$ and $x\\ne{{s}}$."
           },
           "attemptFeedback": [
             "Subtract B after expanding A(x-s); do not change the denominator factors."
@@ -657,7 +669,9 @@
               "N0": "-A*s-B",
               "atR": "A*(r-s)-B",
               "mAs": "-A*s",
-              "mB": "-B"
+              "mB": "-B",
+              "neg_r": "-r",
+              "neg_s": "-s"
             },
             "constraints": [
               "r!=s",
@@ -675,7 +689,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7F:v2-product-rational-degree-variants",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -688,7 +702,7 @@
         {
           "coverageKey": "product-degree1",
           "difficultyBand": 2,
-          "prompt": "Multiply $\\frac{x-({{a}})}{x-({{b}})}\\cdot\\frac{x-({{b}})}{x-({{c}})}$. Factor/cancel only complete common factors, give the simplified product, and keep all restrictions from the original denominators.",
+          "prompt": "Multiply $\\frac{x{{neg_a|term}}}{x{{neg_b|term}}}\\cdot\\frac{x{{neg_b|term}}}{x{{neg_c|term}}}$. Factor/cancel only complete common factors, give the simplified product, and keep all restrictions from the original denominators.",
           "responseFields": [
             {
               "id": "cancelled-factor",
@@ -720,20 +734,20 @@
             }
           ],
           "solutionReview": {
-            "headline": "The complete factor $x-{{b}}$ cancels from the product, but $x={{b}}$ stays excluded.",
+            "headline": "The complete factor $x{{neg_b|term}}$ cancels from the product, but $x={{b}}$ stays excluded.",
             "reasoning": [
-              "Multiply into one fraction: $\\frac{x-{{a}}}{x-{{b}}}\\cdot\\frac{x-{{b}}}{x-{{c}}}=\\frac{(x-{{a}})(x-{{b}})}{(x-{{b}})(x-{{c}})}$.",
-              "The factor $x-{{b}}$ is in the numerator and the denominator, so it cancels: the product is $\\frac{x-{{a}}}{x-{{c}}}$.",
-              "Restrictions come from the ORIGINAL denominators: $x-{{b}}$ is zero at $x={{b}}$ and $x-{{c}}$ is zero at $x={{c}}$. The original product is undefined at $x={{b}}$ even though the simplified form is not, so keep $x\\ne{{b}}$."
+              "Multiply into one fraction: $\\frac{x{{neg_a|term}}}{x{{neg_b|term}}}\\cdot\\frac{x{{neg_b|term}}}{x{{neg_c|term}}}=\\frac{{{a|xshift}}{{b|xshift}}}{{{b|xshift}}{{c|xshift}}}$.",
+              "The factor $x{{neg_b|term}}$ is in the numerator and the denominator, so it cancels: the product is $\\frac{x{{neg_a|term}}}{x{{neg_c|term}}}$.",
+              "Restrictions come from the ORIGINAL denominators: $x{{neg_b|term}}$ is zero at $x={{b}}$ and $x{{neg_c|term}}$ is zero at $x={{c}}$. The original product is undefined at $x={{b}}$ even though the simplified form is not, so keep $x\\ne{{b}}$."
             ],
-            "commonError": "Dropping $x\\ne{{b}}$ after cancelling: $\\frac{x-{{a}}}{x-{{c}}}$ is defined at $x={{b}}$, but the original product is not.",
-            "answerSummary": "Cancel $x-{{b}}$; answer $\\frac{x-{{a}}}{x-{{c}}}$ with $x\\ne{{b}}$ and $x\\ne{{c}}$."
+            "commonError": "Dropping $x\\ne{{b}}$ after cancelling: $\\frac{x{{neg_a|term}}}{x{{neg_c|term}}}$ is defined at $x={{b}}$, but the original product is not.",
+            "answerSummary": "Cancel $x{{neg_b|term}}$; answer $\\frac{x{{neg_a|term}}}{x{{neg_c|term}}}$ with $x\\ne{{b}}$ and $x\\ne{{c}}$."
           },
           "attemptFeedback": [
             "Cancel factors, never individual terms inside a sum or difference."
           ],
           "supportHints": [
-            "The same complete binomial factor x-{{b}} appears once above and once below."
+            "The same complete binomial factor x{{neg_b|term}} appears once above and once below."
           ],
           "generator": {
             "parameters": {
@@ -766,13 +780,18 @@
               "a!=b",
               "a!=c",
               "b!=c"
-            ]
+            ],
+            "derived": {
+              "neg_a": "-a",
+              "neg_b": "-b",
+              "neg_c": "-c"
+            }
           }
         },
         {
           "coverageKey": "product-degree2",
           "difficultyBand": 4,
-          "prompt": "Multiply $\\frac{(x-({{a}}))(x-({{b}}))}{(x-({{c}}))(x-({{d}}))}\\cdot\\frac{(x-({{c}}))(x-({{e}}))}{(x-({{a}}))(x-({{f}}))}$. Cancel only complete common factors, simplify completely, and preserve all restrictions from the original quadratic denominators.",
+          "prompt": "Multiply $\\frac{{{a|xshift}}{{b|xshift}}}{{{c|xshift}}{{d|xshift}}}\\cdot\\frac{{{c|xshift}}{{e|xshift}}}{{{a|xshift}}{{f|xshift}}}$. Cancel only complete common factors, simplify completely, and preserve all restrictions from the original quadratic denominators.",
           "stimulus": {
             "kind": "table",
             "title": "Factor inventory",
@@ -783,8 +802,8 @@
               ],
               "rows": [
                 [
-                  "x-{{a}}, x-{{b}}, x-{{c}}, x-{{e}}",
-                  "x-{{c}}, x-{{d}}, x-{{a}}, x-{{f}}"
+                  "x{{neg_a|term}}, x{{neg_b|term}}, x{{neg_c|term}}, x{{neg_e|term}}",
+                  "x{{neg_c|term}}, x{{neg_d|term}}, x{{neg_a|term}}, x{{neg_f|term}}"
                 ]
               ]
             }
@@ -826,14 +845,14 @@
             }
           ],
           "solutionReview": {
-            "headline": "Two complete factors, $x-{{a}}$ and $x-{{c}}$, cancel; all four original denominator zeros stay excluded.",
+            "headline": "Two complete factors, $x{{neg_a|term}}$ and $x{{neg_c|term}}$, cancel; all four original denominator zeros stay excluded.",
             "reasoning": [
-              "Multiply into one fraction: $\\frac{(x-{{a}})(x-{{b}})}{(x-{{c}})(x-{{d}})}\\cdot\\frac{(x-{{c}})(x-{{e}})}{(x-{{a}})(x-{{f}})}=\\frac{(x-{{a}})(x-{{b}})(x-{{c}})(x-{{e}})}{(x-{{c}})(x-{{d}})(x-{{a}})(x-{{f}})}$.",
-              "$x-{{a}}$ and $x-{{c}}$ each appear on top and bottom, so both cancel: $\\frac{(x-{{b}})(x-{{e}})}{(x-{{d}})(x-{{f}})}$.",
+              "Multiply into one fraction: $\\frac{{{a|xshift}}{{b|xshift}}}{{{c|xshift}}{{d|xshift}}}\\cdot\\frac{{{c|xshift}}{{e|xshift}}}{{{a|xshift}}{{f|xshift}}}=\\frac{{{a|xshift}}{{b|xshift}}{{c|xshift}}{{e|xshift}}}{{{c|xshift}}{{d|xshift}}{{a|xshift}}{{f|xshift}}}$.",
+              "$x{{neg_a|term}}$ and $x{{neg_c|term}}$ each appear on top and bottom, so both cancel: $\\frac{{{b|xshift}}{{e|xshift}}}{{{d|xshift}}{{f|xshift}}}$.",
               "The first denominator is zero at $x={{c}}$ and $x={{d}}$; the second at $x={{a}}$ and $x={{f}}$. All four stay excluded, including the cancelled $x={{a}}$ and $x={{c}}$."
             ],
             "commonError": "Listing only $x\\ne{{d}}$ and $x\\ne{{f}}$ from the simplified denominator: $x={{a}}$ and $x={{c}}$ made an original denominator zero, so they remain excluded.",
-            "answerSummary": "Cancel $x-{{a}}$ and $x-{{c}}$; answer $\\frac{(x-{{b}})(x-{{e}})}{(x-{{d}})(x-{{f}})}$ with $x\\ne{{a}}$, $x\\ne{{c}}$, $x\\ne{{d}}$ and $x\\ne{{f}}$."
+            "answerSummary": "Cancel $x{{neg_a|term}}$ and $x{{neg_c|term}}$; answer $\\frac{{{b|xshift}}{{e|xshift}}}{{{d|xshift}}{{f|xshift}}}$ with $x\\ne{{a}}$, $x\\ne{{c}}$, $x\\ne{{d}}$ and $x\\ne{{f}}$."
           },
           "attemptFeedback": [
             "A canceled denominator factor still marks an input that was illegal in the original expression."
@@ -908,13 +927,21 @@
               "d!=e",
               "d!=f",
               "e!=f"
-            ]
+            ],
+            "derived": {
+              "neg_a": "-a",
+              "neg_b": "-b",
+              "neg_c": "-c",
+              "neg_d": "-d",
+              "neg_e": "-e",
+              "neg_f": "-f"
+            }
           }
         },
         {
           "coverageKey": "product-mixed-degree1-degree2",
           "difficultyBand": 3,
-          "prompt": "Multiply $\\frac{x-({{a}})}{x-({{b}})}\\cdot\\frac{(x-({{b}}))(x-({{c}}))}{(x-({{d}}))(x-({{e}}))}$. Simplify by factor cancellation and preserve every restriction from the original degree-1 and degree-2 denominators.",
+          "prompt": "Multiply $\\frac{x{{neg_a|term}}}{x{{neg_b|term}}}\\cdot\\frac{{{b|xshift}}{{c|xshift}}}{{{d|xshift}}{{e|xshift}}}$. Simplify by factor cancellation and preserve every restriction from the original degree-1 and degree-2 denominators.",
           "responseFields": [
             {
               "id": "cancelled-factor",
@@ -946,17 +973,17 @@
             }
           ],
           "solutionReview": {
-            "headline": "The factor $x-{{b}}$ cancels across the two fractions; the restrictions $x\\ne{{b}}$, $x\\ne{{d}}$, $x\\ne{{e}}$ all remain.",
+            "headline": "The factor $x{{neg_b|term}}$ cancels across the two fractions; the restrictions $x\\ne{{b}}$, $x\\ne{{d}}$, $x\\ne{{e}}$ all remain.",
             "reasoning": [
-              "Multiply into one fraction: $\\frac{x-{{a}}}{x-{{b}}}\\cdot\\frac{(x-{{b}})(x-{{c}})}{(x-{{d}})(x-{{e}})}=\\frac{(x-{{a}})(x-{{b}})(x-{{c}})}{(x-{{b}})(x-{{d}})(x-{{e}})}$.",
-              "Cancel the complete common factor $x-{{b}}$: the product is $\\frac{(x-{{a}})(x-{{c}})}{(x-{{d}})(x-{{e}})}$.",
+              "Multiply into one fraction: $\\frac{x{{neg_a|term}}}{x{{neg_b|term}}}\\cdot\\frac{{{b|xshift}}{{c|xshift}}}{{{d|xshift}}{{e|xshift}}}=\\frac{{{a|xshift}}{{b|xshift}}{{c|xshift}}}{{{b|xshift}}{{d|xshift}}{{e|xshift}}}$.",
+              "Cancel the complete common factor $x{{neg_b|term}}$: the product is $\\frac{{{a|xshift}}{{c|xshift}}}{{{d|xshift}}{{e|xshift}}}$.",
               "The original denominators are zero at $x={{b}}$ (first fraction) and at $x={{d}}$ and $x={{e}}$ (second fraction), so all three values are excluded."
             ],
-            "commonError": "Losing $x\\ne{{b}}$ when $x-{{b}}$ cancels: the first original fraction is undefined at $x={{b}}$.",
-            "answerSummary": "Cancel $x-{{b}}$; answer $\\frac{(x-{{a}})(x-{{c}})}{(x-{{d}})(x-{{e}})}$ with $x\\ne{{b}}$, $x\\ne{{d}}$ and $x\\ne{{e}}$."
+            "commonError": "Losing $x\\ne{{b}}$ when $x{{neg_b|term}}$ cancels: the first original fraction is undefined at $x={{b}}$.",
+            "answerSummary": "Cancel $x{{neg_b|term}}$; answer $\\frac{{{a|xshift}}{{c|xshift}}}{{{d|xshift}}{{e|xshift}}}$ with $x\\ne{{b}}$, $x\\ne{{d}}$ and $x\\ne{{e}}$."
           },
           "attemptFeedback": [
-            "Cancel only the shared whole factor x-{{b}}."
+            "Cancel only the shared whole factor x{{neg_b|term}}."
           ],
           "supportHints": [
             "The first denominator factor reappears in the second numerator."
@@ -1015,7 +1042,14 @@
               "c!=d",
               "c!=e",
               "d!=e"
-            ]
+            ],
+            "derived": {
+              "neg_a": "-a",
+              "neg_b": "-b",
+              "neg_c": "-c",
+              "neg_d": "-d",
+              "neg_e": "-e"
+            }
           }
         }
       ]
@@ -1028,7 +1062,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7F:v2-quotient-rational-degree-variants",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -1041,7 +1075,7 @@
         {
           "coverageKey": "quotient-degree1",
           "difficultyBand": 2,
-          "prompt": "Divide $\\frac{x-({{a}})}{x-({{b}})}\\div\\frac{x-({{c}})}{x-({{d}})}$. Rewrite using the reciprocal, simplify fully, and list every value excluded by the original expressions or by making the divisor equal to zero.",
+          "prompt": "Divide $\\frac{x{{neg_a|term}}}{x{{neg_b|term}}}\\div\\frac{x{{neg_c|term}}}{x{{neg_d|term}}}$. Rewrite using the reciprocal, simplify fully, and list every value excluded by the original expressions or by making the divisor equal to zero.",
           "responseFields": [
             {
               "id": "reciprocal-product",
@@ -1074,14 +1108,14 @@
             }
           ],
           "solutionReview": {
-            "headline": "Multiply by the reciprocal of $\\frac{x-{{c}}}{x-{{d}}}$, and exclude $x={{c}}$ because it makes the divisor zero.",
+            "headline": "Multiply by the reciprocal of $\\frac{x{{neg_c|term}}}{x{{neg_d|term}}}$, and exclude $x={{c}}$ because it makes the divisor zero.",
             "reasoning": [
-              "Dividing means multiplying by the reciprocal: $\\frac{x-{{a}}}{x-{{b}}}\\cdot\\frac{x-{{d}}}{x-{{c}}}=\\frac{(x-{{a}})(x-{{d}})}{(x-{{b}})(x-{{c}})}$.",
+              "Dividing means multiplying by the reciprocal: $\\frac{x{{neg_a|term}}}{x{{neg_b|term}}}\\cdot\\frac{x{{neg_d|term}}}{x{{neg_c|term}}}=\\frac{{{a|xshift}}{{d|xshift}}}{{{b|xshift}}{{c|xshift}}}$.",
               "All four factors are different, so nothing cancels.",
-              "Excluded values: $x={{b}}$ and $x={{d}}$ make an original denominator zero, and $x={{c}}$ makes the divisor $\\frac{x-{{c}}}{x-{{d}}}$ equal to zero."
+              "Excluded values: $x={{b}}$ and $x={{d}}$ make an original denominator zero, and $x={{c}}$ makes the divisor $\\frac{x{{neg_c|term}}}{x{{neg_d|term}}}$ equal to zero."
             ],
-            "commonError": "Missing $x\\ne{{d}}$: after flipping, $x-{{d}}$ moves to the numerator, but $x={{d}}$ was already illegal in the original divisor.",
-            "answerSummary": "Answer $\\frac{(x-{{a}})(x-{{d}})}{(x-{{b}})(x-{{c}})}$ with $x\\ne{{b}}$, $x\\ne{{c}}$ and $x\\ne{{d}}$."
+            "commonError": "Missing $x\\ne{{d}}$: after flipping, $x{{neg_d|term}}$ moves to the numerator, but $x={{d}}$ was already illegal in the original divisor.",
+            "answerSummary": "Answer $\\frac{{{a|xshift}}{{d|xshift}}}{{{b|xshift}}{{c|xshift}}}$ with $x\\ne{{b}}$, $x\\ne{{c}}$ and $x\\ne{{d}}$."
           },
           "attemptFeedback": [
             "A rational divisor may be undefined at one value and equal to zero at another; both matter."
@@ -1131,13 +1165,19 @@
               "b!=c",
               "b!=d",
               "c!=d"
-            ]
+            ],
+            "derived": {
+              "neg_a": "-a",
+              "neg_b": "-b",
+              "neg_c": "-c",
+              "neg_d": "-d"
+            }
           }
         },
         {
           "coverageKey": "quotient-degree2",
           "difficultyBand": 4,
-          "prompt": "Divide $\\frac{(x-({{a}}))(x-({{b}}))}{(x-({{c}}))(x-({{d}}))}\\div\\frac{(x-({{a}}))(x-({{e}}))}{(x-({{c}}))(x-({{f}}))}$. Multiply by the reciprocal, cancel complete factors, simplify, and preserve all original and divisor-zero restrictions.",
+          "prompt": "Divide $\\frac{{{a|xshift}}{{b|xshift}}}{{{c|xshift}}{{d|xshift}}}\\div\\frac{{{a|xshift}}{{e|xshift}}}{{{c|xshift}}{{f|xshift}}}$. Multiply by the reciprocal, cancel complete factors, simplify, and preserve all original and divisor-zero restrictions.",
           "responseFields": [
             {
               "id": "restrictions",
@@ -1163,14 +1203,14 @@
             }
           ],
           "solutionReview": {
-            "headline": "After flipping the divisor, $x-{{a}}$ and $x-{{c}}$ cancel; five values stay excluded.",
+            "headline": "After flipping the divisor, $x{{neg_a|term}}$ and $x{{neg_c|term}}$ cancel; five values stay excluded.",
             "reasoning": [
-              "Multiply by the reciprocal of the divisor: $\\frac{(x-{{a}})(x-{{b}})}{(x-{{c}})(x-{{d}})}\\cdot\\frac{(x-{{c}})(x-{{f}})}{(x-{{a}})(x-{{e}})}=\\frac{(x-{{a}})(x-{{b}})(x-{{c}})(x-{{f}})}{(x-{{c}})(x-{{d}})(x-{{a}})(x-{{e}})}$.",
-              "Cancel the complete factors $x-{{a}}$ and $x-{{c}}$: the quotient is $\\frac{(x-{{b}})(x-{{f}})}{(x-{{d}})(x-{{e}})}$.",
+              "Multiply by the reciprocal of the divisor: $\\frac{{{a|xshift}}{{b|xshift}}}{{{c|xshift}}{{d|xshift}}}\\cdot\\frac{{{c|xshift}}{{f|xshift}}}{{{a|xshift}}{{e|xshift}}}=\\frac{{{a|xshift}}{{b|xshift}}{{c|xshift}}{{f|xshift}}}{{{c|xshift}}{{d|xshift}}{{a|xshift}}{{e|xshift}}}$.",
+              "Cancel the complete factors $x{{neg_a|term}}$ and $x{{neg_c|term}}$: the quotient is $\\frac{{{b|xshift}}{{f|xshift}}}{{{d|xshift}}{{e|xshift}}}$.",
               "The original denominators are zero at $x={{c}}$, $x={{d}}$ and $x={{f}}$; the divisor is zero at $x={{a}}$ and $x={{e}}$. All five are excluded."
             ],
             "commonError": "Reading the restrictions only from the simplified denominator ($x\\ne{{d}}$, $x\\ne{{e}}$) and missing $x={{a}}$, $x={{c}}$ and $x={{f}}$.",
-            "answerSummary": "Answer $\\frac{(x-{{b}})(x-{{f}})}{(x-{{d}})(x-{{e}})}$ with $x\\ne{{a}}$, $x\\ne{{c}}$, $x\\ne{{d}}$, $x\\ne{{e}}$ and $x\\ne{{f}}$."
+            "answerSummary": "Answer $\\frac{{{b|xshift}}{{f|xshift}}}{{{d|xshift}}{{e|xshift}}}$ with $x\\ne{{a}}$, $x\\ne{{c}}$, $x\\ne{{d}}$, $x\\ne{{e}}$ and $x\\ne{{f}}$."
           },
           "attemptFeedback": [
             "Write restrictions before cancellation; then add the zeros of the divisor numerator."
@@ -1245,13 +1285,19 @@
               "d!=e",
               "d!=f",
               "e!=f"
-            ]
+            ],
+            "derived": {
+              "neg_a": "-a",
+              "neg_b": "-b",
+              "neg_c": "-c",
+              "neg_d": "-d"
+            }
           }
         },
         {
           "coverageKey": "quotient-mixed-degree1-degree2",
           "difficultyBand": 3,
-          "prompt": "Divide $\\frac{x-({{a}})}{x-({{b}})}\\div\\frac{(x-({{c}}))(x-({{d}}))}{(x-({{e}}))(x-({{f}}))}$. Multiply by the reciprocal, simplify completely, and preserve restrictions from both original expressions plus the divisor's zeros.",
+          "prompt": "Divide $\\frac{x{{neg_a|term}}}{x{{neg_b|term}}}\\div\\frac{{{c|xshift}}{{d|xshift}}}{{{e|xshift}}{{f|xshift}}}$. Multiply by the reciprocal, simplify completely, and preserve restrictions from both original expressions plus the divisor's zeros.",
           "responseFields": [
             {
               "id": "restrictions",
@@ -1279,12 +1325,12 @@
           "solutionReview": {
             "headline": "Flip the degree-2 divisor and multiply; the quotient is cubic over cubic, with five excluded values.",
             "reasoning": [
-              "Multiply by the reciprocal: $\\frac{x-{{a}}}{x-{{b}}}\\cdot\\frac{(x-{{e}})(x-{{f}})}{(x-{{c}})(x-{{d}})}=\\frac{(x-{{a}})(x-{{e}})(x-{{f}})}{(x-{{b}})(x-{{c}})(x-{{d}})}$.",
+              "Multiply by the reciprocal: $\\frac{x{{neg_a|term}}}{x{{neg_b|term}}}\\cdot\\frac{{{e|xshift}}{{f|xshift}}}{{{c|xshift}}{{d|xshift}}}=\\frac{{{a|xshift}}{{e|xshift}}{{f|xshift}}}{{{b|xshift}}{{c|xshift}}{{d|xshift}}}$.",
               "All six factors are different, so nothing cancels.",
               "The first denominator excludes $x={{b}}$, the divisor's denominator excludes $x={{e}}$ and $x={{f}}$, and the divisor is zero at $x={{c}}$ and $x={{d}}$, so those are excluded too."
             ],
             "commonError": "Forgetting $x\\ne{{e}}$ and $x\\ne{{f}}$: after flipping, those factors sit in the numerator, but they were denominators in the original divisor.",
-            "answerSummary": "Answer $\\frac{(x-{{a}})(x-{{e}})(x-{{f}})}{(x-{{b}})(x-{{c}})(x-{{d}})}$ with $x\\ne{{b}}$, $x\\ne{{c}}$, $x\\ne{{d}}$, $x\\ne{{e}}$ and $x\\ne{{f}}$."
+            "answerSummary": "Answer $\\frac{{{a|xshift}}{{e|xshift}}{{f|xshift}}}{{{b|xshift}}{{c|xshift}}{{d|xshift}}}$ with $x\\ne{{b}}$, $x\\ne{{c}}$, $x\\ne{{d}}$, $x\\ne{{e}}$ and $x\\ne{{f}}$."
           },
           "attemptFeedback": [
             "Do not stop after writing the reciprocal; finish the multiplication and simplification."
@@ -1359,7 +1405,13 @@
               "d!=e",
               "d!=f",
               "e!=f"
-            ]
+            ],
+            "derived": {
+              "neg_a": "-a",
+              "neg_b": "-b",
+              "neg_c": "-c",
+              "neg_d": "-d"
+            }
           }
         }
       ]
@@ -1372,7 +1424,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7F:v2-quotient-restriction-error-full-repair",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -1381,7 +1433,7 @@
       "representation": "verbal",
       "dok": 3,
       "difficultyBand": 4,
-      "prompt": "A student divides $\\frac{(x-({{a}}))(x-({{b}}))}{(x-({{c}}))(x-({{d}}))}\\div\\frac{(x-({{a}}))(x-({{e}}))}{(x-({{c}}))(x-({{f}}))}$. The student simplifies correctly to $\\frac{(x-({{b}}))(x-({{f}}))}{(x-({{d}}))(x-({{e}}))}$ but reports only x≠{{d}},{{e}} because those are the final denominator zeros. Diagnose the restriction error and give the complete correct result.",
+      "prompt": "A student divides $\\frac{{{a|xshift}}{{b|xshift}}}{{{c|xshift}}{{d|xshift}}}\\div\\frac{{{a|xshift}}{{e|xshift}}}{{{c|xshift}}{{f|xshift}}}$. The student simplifies correctly to $\\frac{{{b|xshift}}{{f|xshift}}}{{{d|xshift}}{{e|xshift}}}$ but reports only x≠{{d}},{{e}} because those are the final denominator zeros. Diagnose the restriction error and give the complete correct result.",
       "stimulus": {
         "kind": "steps",
         "title": "Student conclusion",
@@ -1389,7 +1441,7 @@
           {
             "id": "simplified",
             "label": "Simplified quotient",
-            "work": "$\\frac{(x-({{b}}))(x-({{f}}))}{(x-({{d}}))(x-({{e}}))}$"
+            "work": "$\\frac{{{b|xshift}}{{f|xshift}}}{{{d|xshift}}{{e|xshift}}}$"
           },
           {
             "id": "restrictions",
@@ -1447,7 +1499,7 @@
         "reasoning": [
           "The original denominators exclude x={{c}},{{d}},{{f}}.",
           "The divisor equals zero at x={{a}} and x={{e}}, so those are also excluded.",
-          "Even though x-{{a}} and x-{{c}} cancel algebraically, those original restrictions remain."
+          "Even though x{{neg_a|term}} and x{{neg_c|term}} cancel algebraically, those original restrictions remain."
         ],
         "answerSummary": "Keep x≠{{a}},{{c}},{{d}},{{e}},{{f}} with the correctly simplified quotient."
       },
@@ -1524,7 +1576,11 @@
           "d!=e",
           "d!=f",
           "e!=f"
-        ]
+        ],
+        "derived": {
+          "neg_a": "-a",
+          "neg_c": "-c"
+        }
       },
       "variants": [
         {
@@ -1538,7 +1594,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student divides $\\frac{(x-({{a}}))(x-({{b}}))}{(x-({{c}}))(x-({{d}}))}\\div\\frac{(x-({{a}}))(x-({{e}}))}{(x-({{c}}))(x-({{f}}))}$. The student simplifies correctly but lists only the zeros of the final denominator as restrictions. Diagnose why canceled factors and zeros of the divisor still matter, then give the complete restriction set and simplified quotient.",
+          "prompt": "A student divides $\\frac{{{a|xshift}}{{b|xshift}}}{{{c|xshift}}{{d|xshift}}}\\div\\frac{{{a|xshift}}{{e|xshift}}}{{{c|xshift}}{{f|xshift}}}$. The student simplifies correctly but lists only the zeros of the final denominator as restrictions. Diagnose why canceled factors and zeros of the divisor still matter, then give the complete restriction set and simplified quotient.",
           "generator": {
             "parameters": {
               "a": {
@@ -1614,7 +1670,11 @@
               "d!=e",
               "d!=f",
               "e!=f"
-            ]
+            ],
+            "derived": {
+              "neg_a": "-a",
+              "neg_c": "-c"
+            }
           }
         }
       ]

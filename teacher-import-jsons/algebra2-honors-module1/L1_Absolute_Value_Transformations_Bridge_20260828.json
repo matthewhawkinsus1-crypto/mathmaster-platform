@@ -989,9 +989,9 @@
           "solutionReview": {
             "headline": "Analyze the nonlinear function.",
             "reasoning": [
-              "For p(x)=|x| on a closed interval, compare the absolute values of the two endpoints."
+              "Compare the endpoints: |−{{a}}| = {{a}} and |{{b}}| = {{b}}."
             ],
-            "answerSummary": "The maximum is the larger of the two endpoint absolute values."
+            "answerSummary": "The maximum is {{ans}}."
           },
           "purpose": "independentPractice",
           "evidenceWeight": 0.75,

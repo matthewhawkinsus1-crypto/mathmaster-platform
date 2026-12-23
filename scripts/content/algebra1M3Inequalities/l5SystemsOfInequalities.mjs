@@ -447,7 +447,7 @@ const classwork = (P) => [
     scaffold: backUp('A point on a solid boundary line makes that inequality…', ['true', 'false'], 'true'),
     solutionReview: review(
       'On both solid lines: a solution, but not a sensible one.',
-      ['200(10) + 100(−12) = 800 ≤ 800 and 75(10) + 50(−12) = 150 ≥ 150, so (10, −12) solves the system — but −12 children is impossible.', 'Two inequalities either share no points or share a whole region, so a system has no solution or infinitely many.', '3 adults and 3 children weigh 900 pounds, more than 800.'],
+      ['200(10) + 100(−12) = 800 ≤ 800 and 75(10) + 50(−12) = 150 ≥ 150, so (10, −12) solves the system — but −12 children is impossible.', 'Shared points can be none, a region, or a line: no solution or infinitely many.', '3 adults and 3 children weigh 900 pounds, more than 800.'],
       'yes, but not for Noah; none or infinitely many; 3 adults and 3 children',
       'Assuming an intersection point is never a solution: it is when both boundaries are solid.',
     ),
@@ -755,7 +755,7 @@ const intersectingSystem = ({ questionId, first, second, dok = 2, difficultyBand
     'Two half-planes, one overlap.',
     [
       `Boundary 1: y = {{m1|coef}}x {{b1|signed}}, ${first.includes('=') ? 'solid' : 'dashed'}, shaded ${first.startsWith('>') ? 'above' : 'below'}. Boundary 2: y = {{m2|coef}}x {{b2|signed}}, ${second.includes('=') ? 'solid' : 'dashed'}, shaded ${second.startsWith('>') ? 'above' : 'below'}.`,
-      'The lines meet at ({{h}}, {{k}}); the solution set is the region shaded by both.',
+      'The corner ({{h}}, {{k}}) is on the dashed line, so it is not a solution.',
     ],
     null,
     'Shading only one inequality: the solutions are where both shadings overlap.',
@@ -823,7 +823,7 @@ const practiceRegular = (P) => [
     scaffold: backUp('Two lines with the same slope and different y-intercepts…', ['never meet', 'meet once'], 'never meet'),
     solutionReview: review(
       'Parallel boundaries: compare the y-intercepts.',
-      ['Both boundaries have slope {{m}}. The system shades above y = {{m|coef}}x {{b1|signed}} and below y = {{m|coef}}x {{b2|signed}}.', 'The shadings overlap only when the line shaded above is the lower one; otherwise there is no solution.'],
+      ['Both boundaries have slope {{m}}. The system shades above y = {{m|coef}}x {{b1|signed}} and below y = {{m|coef}}x {{b2|signed}}.', 'The shadings overlap only if {{b1}} is less than {{b2}}. If not: no solution.'],
       null,
       'Assuming parallel boundaries always mean no solution: they can also bound a strip.',
     ),
@@ -1322,7 +1322,7 @@ const dolHonors = (P) => [
     directionSteps: ['Rewrite each inequality with y alone.', 'Build both boundary lines.', 'Choose solid or dashed for each.', 'Shade each half-plane.', 'Classify the solution region.'],
     solutionReview: review(
       'Rewrite, then compare the parallel boundaries.',
-      ['{{m|coef}}x − y > {{c1}} becomes y < {{m|coef}}x {{nc1|signed}} (dividing by −1 reverses the symbol).', 'The system shades below y = {{m|coef}}x {{nc1|signed}} and above y = {{m|coef}}x {{b2|signed}}: a strip if the second line is lower, no solution if it is higher.'],
+      ['{{m|coef}}x − y > {{c1}} becomes y < {{m|coef}}x {{nc1|signed}} (dividing by −1 reverses the symbol).', 'Shade below the first, above the second: a strip only if {{b2}} < {{nc1}}.'],
       null,
       'Keeping > after dividing by −1, which shades both inequalities above.',
     ),

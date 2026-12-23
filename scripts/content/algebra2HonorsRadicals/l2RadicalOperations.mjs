@@ -912,7 +912,7 @@ const practice = [
     documentId: 'mm_sat_A2_7G_challenge_2_radical-quotient-variable_v21',
     questionId: 'a2r2-p-14',
     scaffold: backUp('√(x⁵)/√x equals, for x > 0…', ['x²', 'x⁴'], 'x²'),
-    commonError: 'Dividing the exponents (x⁵ ÷ x = x⁵ˑ¹) or forgetting to take the square root of the coefficient after combining under one radical.',
+    commonError: 'Dividing the exponents (x⁵ ÷ x is x⁴, not x⁵) or forgetting to take the square root of the coefficient after combining under one radical.',
     // One try: a reason for each option, in the bank's option order.
     optionRationales: {
       answer: [

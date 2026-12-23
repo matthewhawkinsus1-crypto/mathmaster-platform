@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6L:v2-symbolic-formulate-solve",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -53,7 +53,7 @@
         "answerSummary": "k={{k}}, y={{k}}/x, and y={{y2}} when x={{x2}}."
       },
       "attemptFeedback": [
-        "Do not stop after finding k; the TEKS requires you to formulate the equation and then solve a new case."
+        "Do not stop after finding k; write the equation, then use it for the new case."
       ],
       "supportHints": [
         "For inverse variation, xy=k, so multiply the known x- and y-values first."
@@ -249,7 +249,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6L:v2-fixed-distance-time-context",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -287,9 +287,9 @@
         "reasoning": [
           "The constant is vt=({{v1}})({{t1}})={{d}} miles.",
           "So t={{d}}/v.",
-          "At v={{v2}}, t={{d}}/{{v2}}={{t2}} hours."
+          "At v={{v2}}, t={{d}}/{{v2}}={{t2}} hour{{t2|plural}}."
         ],
-        "answerSummary": "t={{d}}/v; the predicted time is {{t2}} hours."
+        "answerSummary": "t={{d}}/v; the predicted time is {{t2}} hour{{t2|plural}}."
       },
       "attemptFeedback": [
         "The fixed quantity is distance, so use speed × time to determine the inverse-variation constant."
@@ -336,7 +336,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6L:v2-fixed-area-rectangle-context",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -431,7 +431,8 @@
         },
         "constraints": [
           "l2!=l1",
-          "area%l2==0"
+          "area%l2==0",
+          "l2!=w1"
         ],
         "attempts": 300
       }
@@ -444,7 +445,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6L:v2-direct-variation-error-full-repair",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -453,7 +454,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "errorAnalysis",
-      "prompt": "A student is told that y varies inversely with x and that y={{y1}} when x={{x1}}. The student writes k=y/x={{wrongK}} and then y={{wrongK}}x. Diagnose the variation error, determine the correct constant, formulate the corrected inverse-variation equation, and use it to find y when x={{x2}}.",
+      "prompt": "A student is told that y varies inversely with x and that y={{y1}} when x={{x1}}. The student writes k=y/x={{wrongK}} and then y={{wrongK|coef}}x. Diagnose the variation error, determine the correct constant, formulate the corrected inverse-variation equation, and use it to find y when x={{x2}}.",
       "stimulus": {
         "kind": "steps",
         "title": "Student work",
@@ -466,7 +467,7 @@
           {
             "id": "wrong-model",
             "label": "Student model",
-            "work": "$y={{wrongK}}x$"
+            "work": "$y={{wrongK|coef}}x$"
           }
         ]
       },
@@ -572,7 +573,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student is told that y varies inversely with x and that y={{y1}} when x={{x1}}. The student computes the direct-variation ratio y/x={{wrongK}} and writes y={{wrongK}}x. Diagnose the model error, determine the correct inverse-variation constant, write the corrected equation, and use it to find y when x={{x2}}.",
+          "prompt": "A student is told that y varies inversely with x and that y={{y1}} when x={{x1}}. The student computes the direct-variation ratio y/x={{wrongK}} and writes y={{wrongK|coef}}x. Diagnose the model error, determine the correct inverse-variation constant, write the corrected equation, and use it to find y when x={{x2}}.",
           "stimulus": {
             "kind": "table",
             "title": "Student comparison",
@@ -588,7 +589,7 @@
                 ],
                 [
                   "Model",
-                  "$y={{wrongK}}x$"
+                  "$y={{wrongK|coef}}x$"
                 ]
               ]
             }

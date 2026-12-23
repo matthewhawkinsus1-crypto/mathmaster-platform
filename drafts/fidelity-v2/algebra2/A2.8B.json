@@ -10,7 +10,7 @@
         "texas:A2.8B"
       ],
       "courseId": "algebra2",
-      "familyVersion": 4,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "graphing",
@@ -55,10 +55,10 @@
       "solutionReview": {
         "headline": "Regression uses all observations, including the residual variation.",
         "reasoning": [
-          "The residual pattern is balanced around the generating line, so the full least-squares regression recovers m={{m}} and b={{b}}.",
+          "Run linear regression on all the points. It gives $m={{m}}$ and $b={{b}}$.",
           "A line through only two selected points can give a different result; the standard requires regression technology on the data set."
         ],
-        "answerSummary": "Technology fit: $y={{m}}x+({{b}})$."
+        "answerSummary": "Technology fit: $y={{m|coef}}x{{b|term}}$."
       },
       "attemptFeedback": [
         "Run linear regression on all five rows; do not calculate slope from only two points."
@@ -107,7 +107,7 @@
           "difficultyBand": 2,
           "taskType": "procedural",
           "representation": "table",
-          "prompt": "Use linear regression technology on all five observations, $(-2,{{ym2}})$, $(-1,{{ym1}})$, $(0,{{y0}})$, $(1,{{y1}})$, and $(2,{{y2}})$, to write the line of best fit $y=mx+b$. The coefficients and noise are intentionally small; enter the fitted slope and intercept reported by the technology.",
+          "prompt": "Use linear regression technology on all five observations, $(-2,{{ym2}})$, $(-1,{{ym1}})$, $(0,{{y0}})$, $(1,{{y1}})$, and $(2,{{y2}})$, to write the line of best fit $y=mx+b$. Enter the fitted slope and intercept reported by the technology.",
           "generator": {
             "parameters": {
               "m": {
@@ -150,7 +150,7 @@
         "texas:A2.8B"
       ],
       "courseId": "algebra2",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "graphing",
@@ -199,7 +199,7 @@
           "The balanced residual pattern is orthogonal to the constant, x, and x² columns used by least squares.",
           "Therefore the full regression recovers a={{a}}, b={{b}}, and c={{c}} even though no five-row perfect parabola is shown."
         ],
-        "answerSummary": "Technology fit: $y={{a}}x^2+({{b}})x+({{c}})$."
+        "answerSummary": "Technology fit: $y={{a|coef}}x^2{{b|xterm}}{{c|term}}$."
       },
       "attemptFeedback": [
         "Use quadratic regression on the complete list and record a, b, and c."
@@ -248,7 +248,7 @@
         "texas:A2.8B"
       ],
       "courseId": "algebra2",
-      "familyVersion": 4,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "graphing",
@@ -291,15 +291,15 @@
         "note": "The points vary slightly above and below a perfect exponential curve. Use exponential regression rather than consecutive-ratio recognition."
       },
       "solutionReview": {
-        "headline": "Exponential regression linearizes the positive outputs on a logarithmic scale.",
+        "headline": "The regression gives both numbers in $y=a(b)^x$.",
         "reasoning": [
-          "The multiplicative noise is balanced on the log scale, so technology recovers the underlying fitted initial factor and growth base.",
-          "The fitted base is greater than 1, which is consistent with exponential growth."
+          "Run exponential regression on all five points. It gives $a={{a}}$ and $b={{base}}$.",
+          "The base is greater than 1, so the model shows growth."
         ],
-        "answerSummary": "Record the technology's fitted a and growth base b."
+        "answerSummary": "$y={{a}}({{base}})^x$"
       },
       "attemptFeedback": [
-        "Use exponential regression on the full list; the raw consecutive ratios are intentionally not constant."
+        "Use exponential regression on the full list. The ratios from row to row are not all the same."
       ],
       "supportHints": [
         "Both a and b must come from the regression output."
@@ -364,7 +364,7 @@
         "texas:A2.8B"
       ],
       "courseId": "algebra2",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "graphing",
@@ -409,10 +409,10 @@
       "solutionReview": {
         "headline": "Regression distinguishes an overall exponential decay pattern from small measurement variation.",
         "reasoning": [
-          "The fitted base is between 0 and 1, so the fitted model represents decay.",
-          "All five positive observations contribute to the technology estimate."
+          "Run exponential regression on all five points. It gives $a={{a}}$ and $b={{base}}$.",
+          "The base is between 0 and 1, so the model shows decay."
         ],
-        "answerSummary": "Record the technology's fitted a and decay base b."
+        "answerSummary": "$y={{a}}({{base}})^x$"
       },
       "attemptFeedback": [
         "Do not average two ratios by hand; use the exponential regression command on all five observations."
@@ -481,7 +481,7 @@
         "texas:A2.8B"
       ],
       "courseId": "algebra2",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "graphing",
@@ -494,7 +494,7 @@
       "dok": 3,
       "taskType": "errorAnalysis",
       "mode": "quadraticFit",
-      "prompt": "A student runs quadratic regression on the five observations but records the x-term coefficient with the opposite sign, writing $y={{a}}x^2+({{wrongB}})x+({{c}})$. Re-run quadratic regression on the full data set and repair the complete fitted function by entering the actual a, b, and c.",
+      "prompt": "A student runs quadratic regression on the five observations but records the x-term coefficient with the opposite sign, writing $y={{a|coef}}x^2{{wrongB|xterm}}{{c|term}}$. Re-run quadratic regression on the full data set and repair the complete fitted function by entering the actual a, b, and c.",
       "points": [
         [
           -2,
@@ -531,7 +531,7 @@
           "Re-running the five-row quadratic regression gives a={{a}}, b={{b}}, c={{c}}.",
           "The corrected fitted function uses b={{b}}, not {{wrongB}}."
         ],
-        "answerSummary": "Corrected technology fit: $y={{a}}x^2+({{b}})x+({{c}})$."
+        "answerSummary": "Corrected technology fit: $y={{a|coef}}x^2{{b|xterm}}{{c|term}}$."
       },
       "attemptFeedback": [
         "Re-run the regression rather than changing only the displayed sign by assumption."
@@ -589,7 +589,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student runs quadratic regression on five observations and writes $y={{a}}x^2+({{wrongB}})x+({{c}})$. The sign of the x-term coefficient was copied wrong. Re-run the regression and enter the correct a, b, and c.",
+          "prompt": "A student runs quadratic regression on five observations and writes $y={{a|coef}}x^2{{wrongB|xterm}}{{c|term}}$. The sign of the x-term coefficient was copied wrong. Re-run the regression and enter the correct a, b, and c.",
           "generator": {
             "parameters": {
               "a": {

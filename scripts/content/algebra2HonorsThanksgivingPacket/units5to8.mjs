@@ -755,7 +755,7 @@ const unit8 = unit(8, 'Factoring', U8, [
     hints: [
       'A negative product means one number is positive and the other is negative.',
       'Try each factor pair of 15 with one of its two numbers negative.',
-      'The sum is negative, so the larger of the two numbers is the negative one.',
+      'The sum is negative, so the number farther from 0 is the negative one.',
     ],
     back: ['Two numbers multiply to −15. Their signs are…', ['opposite', 'the same'], 'opposite'],
     solution: ['Opposite signs, sum −2.', [

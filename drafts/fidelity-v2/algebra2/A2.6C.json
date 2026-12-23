@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6C:v2-combined-effects",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21,7 +21,7 @@
       "difficultyBand": 3,
       "dok": 2,
       "taskType": "interpretation",
-      "prompt": "Analyze $g(x)={{a}}|{{b}}(x-({{h}}))|{{k|signed}}$ relative to $y=|x|$.",
+      "prompt": "Analyze $g(x)={{a}}|{{b}}{{h|xshift}}|{{k|term}}$ relative to $y=|x|$.",
       "responseFields": [
         {
           "id": "vertical-scale",
@@ -128,7 +128,7 @@
           "difficultyBand": 2,
           "taskType": "interpretation",
           "representation": "symbolic",
-          "prompt": "Analyze $g(x)=-1.5|2(x-({{h}}))|{{k|signed}}$ relative to $y=|x|$. Identify the scale factors, opening, vertex, and range.",
+          "prompt": "Analyze $g(x)=-1.5|2{{h|xshift}}|{{k|term}}$ relative to $y=|x|$. Identify the scale factors, opening, vertex, and range.",
           "responseFields": [
             {
               "id": "vertical-scale",
@@ -226,7 +226,7 @@
           "difficultyBand": 4,
           "taskType": "interpretation",
           "representation": "multipleRepresentation",
-          "prompt": "Analyze $g(x)=-3|4(x-({{h}}))|{{k|signed}}$ relative to $y=|x|$. Determine the scale factors, opening, vertex, range, and effective arm-slope magnitude.",
+          "prompt": "Analyze $g(x)=-3|4{{h|xshift}}|{{k|term}}$ relative to $y=|x|$. Determine the scale factors, opening, vertex, range, and effective arm-slope magnitude.",
           "responseFields": [
             {
               "id": "vertical-scale",
@@ -343,7 +343,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6C:v2-negative-b-point-map",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -352,7 +352,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "representationTranslation",
-      "prompt": "Map parent points through $g(x)=2|-4(x-({{h}}))|{{k|signed}}$ and analyze b=-4.",
+      "prompt": "Map parent points through $g(x)=2|-4{{h|xshift}}|{{k|term}}$ and analyze b=-4.",
       "stimulus": {
         "kind": "table",
         "table": {
@@ -449,7 +449,7 @@
           "difficultyBand": 3,
           "taskType": "representationTranslation",
           "representation": "table",
-          "prompt": "Map parent points through $g(x)=|-4(x-({{h}}))|{{k|signed}}$ and explain why b=-4 does not create a distinct visible reflection for the even absolute-value parent.",
+          "prompt": "Map parent points through $g(x)=|-4{{h|xshift}}|{{k|term}}$ and explain why b=-4 does not create a distinct visible reflection for the even absolute-value parent.",
           "stimulus": {
             "kind": "table",
             "title": "Parent points to map",
@@ -570,7 +570,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6C:v2-graph-horizontal-stretch",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -579,7 +579,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "representationTranslation",
-      "prompt": "For $g(x)=0.5|0.5(x-({{h}}))|{{k|signed}}$, analyze the horizontal stretch and vertical compression.",
+      "prompt": "For $g(x)=0.5|0.5{{h|xshift}}|{{k|term}}$, analyze the horizontal stretch and vertical compression.",
       "stimulus": {
         "kind": "graph",
         "graph": {
@@ -750,7 +750,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6C:v2-negative-b-error",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -759,7 +759,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "errorAnalysis",
-      "prompt": "A student says $g(x)=-2|-3(x-({{h}}))|{{k|signed}}$ has two visible reflections that cancel and a horizontal stretch by 3. Repair the analysis.",
+      "prompt": "A student says $g(x)=-2|-3{{h|xshift}}|{{k|term}}$ has two visible reflections that cancel and a horizontal stretch by 3. Repair the analysis.",
       "responseFields": [
         {
           "id": "reflection",

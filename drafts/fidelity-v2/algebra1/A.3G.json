@@ -99,7 +99,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3G:v2-savings-estimate",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -206,7 +206,7 @@
             "yMax": 36
           },
           "solutionReview": {
-            "headline": "Harder graphical estimation can stay DOK 2 when the reasoning process is unchanged.",
+            "headline": "The balances are equal where the two lines cross.",
             "reasoning": [
               "The two fractional-rate models cross at approximately ({{xstar}},{{ystar}}).",
               "Read both coordinates from the crossing point to about the nearest tenth."

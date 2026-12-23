@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5A:v2-exponential-reflected-graph-attributes",
-      "familyVersion": 4,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -22,7 +22,7 @@
       "dok": 2,
       "taskType": "representationTranslation",
       "type": "functionInvestigation",
-      "prompt": "Construct the transformed exponential graph $f(x)={{a}}\\cdot {{base}}^{x-({{h}})}{{k|signed}}$. Plot the required points, then determine the horizontal asymptote, domain, range, and increasing/decreasing effect of the vertical reflection.",
+      "prompt": "Construct the transformed exponential graph $f(x)={{a}}\\cdot {{base}}^{x{{neg_h|term}}}{{k|term}}$. Plot the required points, then determine the horizontal asymptote, domain, range, and increasing/decreasing effect of the vertical reflection.",
       "functionSpec": {
         "type": "exponential",
         "a": "{{a}}",
@@ -158,7 +158,8 @@
           "hp1": "h+1",
           "yleft": "k+a/base",
           "yanchor": "k+a",
-          "yright": "k+a*base"
+          "yright": "k+a*base",
+          "neg_h": "-h"
         },
         "constraints": [
           "yright>=-14"
@@ -176,7 +177,7 @@
           "difficultyBand": 2,
           "taskType": "representationTranslation",
           "representation": "graph",
-          "prompt": "Construct $f(x)=-2^{x-({{h}})}{{k|signed}}$. Plot the three required reference points, then identify the horizontal asymptote, domain, range, and overall behavior.",
+          "prompt": "Construct $f(x)=-2^{x{{neg_h|term}}}{{k|term}}$. Plot the three required reference points, then identify the horizontal asymptote, domain, range, and overall behavior.",
           "generator": {
             "parameters": {
               "scale": {
@@ -208,11 +209,12 @@
               "hp1": "h+1",
               "yleft": "k+a/base",
               "yanchor": "k+a",
-              "yright": "k+a*base"
+              "yright": "k+a*base",
+              "neg_h": "-h"
             }
           },
           "solutionReview": {
-            "headline": "A unit vertical reflection keeps the arithmetic accessible while preserving all transformed attributes.",
+            "headline": "A minus sign in front flips the graph over the asymptote.",
             "reasoning": [
               "The negative outside factor reflects the base-2 exponential across the x-axis.",
               "The horizontal asymptote is y={{k}}, the domain is all real numbers, and the range is below the asymptote.",
@@ -230,7 +232,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5A:v2-logarithmic-scaled-graph-attributes",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -240,7 +242,7 @@
       "dok": 2,
       "taskType": "representationTranslation",
       "type": "functionInvestigation",
-      "prompt": "Construct $g(x)={{a}}\\log_{{base}}(x-({{h}})){{k|signed}}$. Plot the exact transformed reference points, then determine the vertical asymptote, domain, range, and increasing/decreasing behavior.",
+      "prompt": "Construct $g(x)={{a}}\\log_{{base}}{{h|xshift}}{{k|term}}$. Plot the exact transformed reference points, then determine the vertical asymptote, domain, range, and increasing/decreasing behavior.",
       "functionSpec": {
         "type": "logarithmic",
         "a": "{{a}}",
@@ -390,7 +392,7 @@
           "difficultyBand": 4,
           "taskType": "representationTranslation",
           "representation": "graph",
-          "prompt": "Construct $g(x)={{a}}\\log_5(x-({{h}})){{k|signed}}$. Plot the exact transformed points corresponding to log inputs 1/5, 1, and 5, then determine asymptote, domain, range, and behavior.",
+          "prompt": "Construct $g(x)={{a}}\\log_5{{h|xshift}}{{k|term}}$. Plot the exact transformed points corresponding to log inputs 1/5, 1, and 5, then determine asymptote, domain, range, and behavior.",
           "generator": {
             "parameters": {
               "a": {
@@ -449,7 +451,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5A:v2-exponential-compression-translation-analysis",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -458,7 +460,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "interpretation",
-      "prompt": "Compared with $y={{base}}^x$, determine the key effects of $f(x)=0.5\\cdot {{base}}^{x-({{h}})}{{k|signed}}$. Give the vertical scale, translations, horizontal asymptote, range, and transformed anchor point.",
+      "prompt": "Compared with $y={{base}}^x$, determine the key effects of $f(x)=0.5\\cdot {{base}}^{x{{neg_h|term}}}{{k|term}}$. Give the vertical scale, translations, horizontal asymptote, range, and transformed anchor point.",
       "responseFields": [
         {
           "id": "vertical-scale",
@@ -551,7 +553,8 @@
           }
         },
         "derived": {
-          "anchorY": "k+0.5"
+          "anchorY": "k+0.5",
+          "neg_h": "-h"
         }
       }
     },
@@ -563,7 +566,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5A:v2-logarithmic-reflection-combined-effects",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -572,7 +575,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "interpretation",
-      "prompt": "For $g(x)=-{{scale}}\\log_{{base}}(x-({{h}})){{k|signed}}$, determine how the vertical reflection/scale and translations affect its key attributes.",
+      "prompt": "For $g(x)=-{{scale}}\\log_{{base}}{{h|xshift}}{{k|term}}$, determine how the vertical reflection/scale and translations affect its key attributes.",
       "stimulus": {
         "kind": "table",
         "title": "Parent logarithm attributes",
@@ -724,7 +727,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5A:v2-log-attribute-error-repair",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -733,7 +736,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "errorAnalysis",
-      "prompt": "A student analyzes $g(x)=-2\\log_3(x-({{h}})){{k|signed}}$ and claims: “The -2 moves the vertical asymptote to x=-2, the domain becomes x<-2, and the vertical shift makes the graph increasing.” Repair the reasoning and give the corrected key attributes.",
+      "prompt": "A student analyzes $g(x)=-2\\log_3{{h|xshift}}{{k|term}}$ and claims: “The -2 moves the vertical asymptote to x=-2, the domain becomes x<-2, and the vertical shift makes the graph increasing.” Repair the reasoning and give the corrected key attributes.",
       "stimulus": {
         "kind": "steps",
         "title": "Student's transformation claims",

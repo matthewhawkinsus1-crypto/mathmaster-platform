@@ -79,7 +79,7 @@ const PINNED = {
   },
   'mm_A_3G_v2_savings-estimate': {
     familyId: 'mathmaster:A.3G:v2-savings-estimate', taskType: 'application', representation: 'context',
-    difficultyBand: 3, dok: 2, familyVersion: 5, numericTolerance: 0.2001,
+    difficultyBand: 3, dok: 2, familyVersion: 6, numericTolerance: 0.2001,
     variants: [['core-d2b3', 2, 3], ['adaptive-d2b4-fractional-graphical-intersection', 2, 4]], context: true,
   },
   'mm_A_3G_v2_transport-estimate': {

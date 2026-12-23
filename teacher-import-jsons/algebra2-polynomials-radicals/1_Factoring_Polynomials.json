@@ -761,7 +761,7 @@
             "steps": [
               {
                 "title": "Two terms",
-                "instruction": "Difference of squares: a² − b² = (a + b)(a − b). Sum or difference of cubes: a³ ± b³. A sum of two squares is prime."
+                "instruction": "Difference of squares: a² − b² = (a + b)(a − b). Sum or difference of cubes: a³ ± b³. But x² + 9 is prime."
               },
               {
                 "title": "Three terms",
@@ -790,7 +790,7 @@
               "Four terms: 2xy + 7x − 2y − 7 = (2y + 7)(x − 1) and x³ + 5x² − 2x − 10 = (x + 5)(x² − 2) factor by grouping."
             ],
             "answerSummary": "Squares: m² − 64, 16y² − 81z². Perfect square trinomials: 25x² − 30x + 9, 49x² + 28x + 4. Cubes: 8c³ − g³, x³ + 27. Grouping: 2xy + 7x − 2y − 7, x³ + 5x² − 2x − 10. Prime: x³ − 400, 49y² + 42y + 36.",
-            "commonError": "A sum of two squares, or a cube with a number that is not a perfect cube, fits no pattern: it is prime."
+            "commonError": "Factoring x² + 9 as a square. A sum of two squares with no common factor is prime."
           }
         },
         {
@@ -1424,7 +1424,7 @@
           "solutionReview": {
             "headline": "Group in pairs; reorder when the first grouping does not match.",
             "reasoning": [
-              "d³ + 2d² + 4d + 8 = d²(d + 2) + 4(d + 2) = (d + 2)(d² + 4). d² + 4 is a sum of squares, which is prime.",
+              "d³ + 2d² + 4d + 8 = d²(d + 2) + 4(d + 2) = (d + 2)(d² + 4). d² + 4 is never 0, so it is prime.",
               "r² + 4rs² + 2sr + 8s³: reorder as (r² + 2sr) + (4rs² + 8s³) = r(r + 2s) + 4s²(r + 2s) = (r + 2s)(r + 4s²)."
             ],
             "answerSummary": "(d + 2)(d² + 4); (r + 2s)(r + 4s²)",
@@ -2001,7 +2001,7 @@
           ],
           "hints": [
             "y⁴ − 625 = (y²)² − 25². One of the two factors is again a difference of squares.",
-            "y² + 25 is a sum of squares, which is prime."
+            "y² + 25 is never 0, so it is prime."
           ],
           "questionWeight": 1.25,
           "scaffold": {
@@ -2015,7 +2015,7 @@
           "solutionReview": {
             "headline": "A difference of squares can hide inside another one.",
             "reasoning": [
-              "y⁴ − 625 = (y²)² − 25² = (y² + 25)(y² − 25), and y² − 25 = (y + 5)(y − 5). y² + 25 is a sum of squares, which is prime.",
+              "y⁴ − 625 = (y²)² − 25² = (y² + 25)(y² − 25), and y² − 25 = (y + 5)(y − 5). y² + 25 is never 0, so it is prime.",
               "256 − n⁴ = 16² − (n²)² = (16 + n²)(16 − n²), and 16 − n² = (4 − n)(4 + n)."
             ],
             "answerSummary": "(y² + 25)(y + 5)(y − 5); (16 + n²)(4 − n)(4 + n)",

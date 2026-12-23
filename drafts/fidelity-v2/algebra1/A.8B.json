@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.8B:v2-quadratic-regression-upward",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -47,11 +47,13 @@
       ],
       "predictionX": 3,
       "solutionReview": {
-        "headline": "Quadratic regression must produce a complete three-coefficient model.",
+        "headline": "The data curve, so fit a quadratic with all three coefficients.",
         "reasoning": [
-          "Use quadratic regression on every data point and write $y=ax^2+bx+c$ with all three fitted coefficients.",
-          "Use that fitted model at the requested input and classify the prediction from the observed x-range."
-        ]
+          "Run quadratic regression on all five points: $a={{qa}}$, $b={{qb}}$ and $c={{qc}}$.",
+          "Write the model with all three numbers: $y={{qa|coef}}x^2{{qb|xterm}}{{qc|term}}$.",
+          "Put in $x=3$: $y= {{pr}}$. This x-value is past the last data point (extrapolation)."
+        ],
+        "answerSummary": "$y={{qa|coef}}x^2{{qb|xterm}}{{qc|term}}$; when $x=3$, $y= {{pr}}$."
       },
       "attemptFeedback": [
         "Record $a$, $b$, and $c$ from the regression before making the prediction."
@@ -82,7 +84,11 @@
           "y1": "a-b+c",
           "y2": "c",
           "y3": "a+b+c",
-          "y4": "4*a+2*b+c"
+          "y4": "4*a+2*b+c",
+          "qa": "round(1000*(a))/1000",
+          "qb": "round(1000*(b))/1000",
+          "qc": "round(1000*(c))/1000",
+          "pr": "round(100*((a)*9+(b)*3+(c)))/100"
         }
       },
       "variants": [
@@ -129,13 +135,13 @@
             "note": "The prediction target 1.5 lies inside the observed range."
           },
           "solutionReview": {
-            "headline": "Clean quadratic data make the technology workflow accessible.",
+            "headline": "The points lie exactly on a parabola, so the regression fits them exactly.",
             "reasoning": [
               "Quadratic regression returns the exact model y=x²+{{c}}.",
               "At x=1.5 the fitted model predicts {{pred}}.",
               "Because 1.5 is inside -2 through 2, the prediction is interpolation."
             ],
-            "answerSummary": "Fit y=x²+{{c}}; predict {{pred}}."
+            "answerSummary": "$y=x^2{{c|term}}$; when $x=1.5$, $y={{pred}}$."
           },
           "attemptFeedback": [
             "Enter all five points, record a,b,c, then evaluate the fitted model at x=1.5."
@@ -173,7 +179,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.8B:v2-quadratic-regression-downward",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -209,11 +215,13 @@
       ],
       "predictionX": 3,
       "solutionReview": {
-        "headline": "Quadratic regression must produce a complete three-coefficient model.",
+        "headline": "The data curve, so fit a quadratic with all three coefficients.",
         "reasoning": [
-          "Use quadratic regression on every data point and write $y=ax^2+bx+c$ with all three fitted coefficients.",
-          "Use that fitted model at the requested input and classify the prediction from the observed x-range."
-        ]
+          "Run quadratic regression on all five points: $a={{qa}}$, $b={{qb}}$ and $c={{qc}}$.",
+          "Write the model with all three numbers: $y={{qa|coef}}x^2{{qb|xterm}}{{qc|term}}$.",
+          "Put in $x=3$: $y= {{pr}}$. This x-value is past the last data point (extrapolation)."
+        ],
+        "answerSummary": "$y={{qa|coef}}x^2{{qb|xterm}}{{qc|term}}$; when $x=3$, $y= {{pr}}$."
       },
       "attemptFeedback": [
         "Record $a$, $b$, and $c$ from the regression before making the prediction."
@@ -245,7 +253,11 @@
           "y1": "a-b+c",
           "y2": "c",
           "y3": "a+b+c",
-          "y4": "4*a+2*b+c"
+          "y4": "4*a+2*b+c",
+          "qa": "round(1000*(a))/1000",
+          "qb": "round(1000*(b))/1000",
+          "qc": "round(1000*(c))/1000",
+          "pr": "round(100*((a)*9+(b)*3+(c)))/100"
         }
       },
       "variants": [
@@ -300,13 +312,13 @@
             "note": "Use every observation; x=5 is outside the observed range -3 through 3."
           },
           "solutionReview": {
-            "headline": "More noisy observations and extrapolation increase difficulty while the regression reasoning remains routine.",
+            "headline": "The data curve, so fit a quadratic with all three coefficients.",
             "reasoning": [
-              "Run quadratic regression on all seven points and record a,b,c.",
-              "Use the fitted equation at x=5 rather than selecting three points to force an exact parabola.",
-              "The target lies outside the data range, so the result is extrapolation."
+              "Run quadratic regression on all seven points: $a\\approx {{qa}}$, $b\\approx {{qb}}$ and $c\\approx {{qc}}$.",
+              "Write the model with all three numbers: $y\\approx {{qa|coef}}x^2{{qb|xterm}}{{qc|term}}$.",
+              "Put in $x=5$: $y\\approx {{pr}}$. This x-value is past the last data point (extrapolation)."
             ],
-            "answerSummary": "Use the seven-point regression model for the x=5 prediction."
+            "answerSummary": "$y\\approx {{qa|coef}}x^2{{qb|xterm}}{{qc|term}}$; when $x=5$, $y\\approx {{pr}}$."
           },
           "attemptFeedback": [
             "Do not drop noisy observations; the regression model must use the full data set."
@@ -347,7 +359,11 @@
               "y0": "c-2*e",
               "y1": "a+b+c+e",
               "y2": "4*a+2*b+c-e",
-              "y3": "9*a+3*b+c+e"
+              "y3": "9*a+3*b+c+e",
+              "qa": "round(1000*(a+9*e/84))/1000",
+              "qb": "round(1000*(b-e/28))/1000",
+              "qc": "round(1000*(c-2*e/7))/1000",
+              "pr": "round(100*((a+9*e/84)*25+(b-e/28)*5+(c-2*e/7)))/100"
             }
           }
         }
@@ -361,7 +377,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.8B:v2-quadratic-regression-interpolation",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -370,7 +386,7 @@
       "assessedConstruct": "A.8B",
       "taskType": "application",
       "representation": "context",
-      "prompt": "A curved-response experiment has generated middle value {{y2}}. Use quadratic regression to WRITE the model, then estimate the response at $x=1.5$.",
+      "prompt": "An experiment gives curved data. The value at $x=0$ is {{y2}}. Use quadratic regression to WRITE the model, then estimate the response at $x=1.5$.",
       "type": "dataModelingLab",
       "mode": "quadraticFitPrediction",
       "points": [
@@ -400,11 +416,13 @@
         "title": "Curved-response experiment"
       },
       "solutionReview": {
-        "headline": "Quadratic regression must produce a complete three-coefficient model.",
+        "headline": "The data curve, so fit a quadratic with all three coefficients.",
         "reasoning": [
-          "Use quadratic regression on every data point and write $y=ax^2+bx+c$ with all three fitted coefficients.",
-          "Use that fitted model at the requested input and classify the prediction from the observed x-range."
-        ]
+          "Run quadratic regression on all five points: $a={{qa}}$, $b={{qb}}$ and $c={{qc}}$.",
+          "Write the model with all three numbers: $y={{qa|coef}}x^2{{qb|xterm}}{{qc|term}}$.",
+          "Put in $x=1.5$: $y= {{pr}}$. This x-value is between data points (interpolation)."
+        ],
+        "answerSummary": "$y={{qa|coef}}x^2{{qb|xterm}}{{qc|term}}$; when $x=1.5$, $y= {{pr}}$."
       },
       "attemptFeedback": [
         "Record $a$, $b$, and $c$ from the regression before making the prediction."
@@ -435,7 +453,11 @@
           "y1": "a-b+c",
           "y2": "c",
           "y3": "a+b+c",
-          "y4": "4*a+2*b+c"
+          "y4": "4*a+2*b+c",
+          "qa": "round(1000*(a))/1000",
+          "qb": "round(1000*(b))/1000",
+          "qc": "round(1000*(c))/1000",
+          "pr": "round(100*((a)*2.25+(b)*1.5+(c)))/100"
         }
       }
     },
@@ -447,7 +469,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.8B:v2-quadratic-regression-context-projectile",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -486,11 +508,13 @@
         "title": "Measured trajectory"
       },
       "solutionReview": {
-        "headline": "Quadratic regression must produce a complete three-coefficient model.",
+        "headline": "The data curve, so fit a quadratic with all three coefficients.",
         "reasoning": [
-          "Use quadratic regression on every data point and write $y=ax^2+bx+c$ with all three fitted coefficients.",
-          "Use that fitted model at the requested input and classify the prediction from the observed x-range."
-        ]
+          "Run quadratic regression on all five points: $a={{qa}}$, $b={{qb}}$ and $c={{qc}}$.",
+          "Write the model with all three numbers: $y={{qa|coef}}x^2{{qb|xterm}}{{qc|term}}$.",
+          "Put in $x=3$: $y= {{pr}}$. This x-value is past the last data point (extrapolation)."
+        ],
+        "answerSummary": "$y={{qa|coef}}x^2{{qb|xterm}}{{qc|term}}$; when $x=3$, $y= {{pr}}$."
       },
       "attemptFeedback": [
         "Record $a$, $b$, and $c$ from the regression before making the prediction."
@@ -522,7 +546,11 @@
           "y1": "a-b+c",
           "y2": "c",
           "y3": "a+b+c",
-          "y4": "4*a+2*b+c"
+          "y4": "4*a+2*b+c",
+          "qa": "round(1000*(a))/1000",
+          "qb": "round(1000*(b))/1000",
+          "qc": "round(1000*(c))/1000",
+          "pr": "round(100*((a)*9+(b)*3+(c)))/100"
         }
       }
     },
@@ -534,7 +562,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.8B:v2-quadratic-regression-error-linear-fit",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -570,11 +598,13 @@
       ],
       "predictionX": 3,
       "solutionReview": {
-        "headline": "Quadratic regression must produce a complete three-coefficient model.",
+        "headline": "The data curve, so fit a quadratic with all three coefficients.",
         "reasoning": [
-          "Use quadratic regression on every data point and write $y=ax^2+bx+c$ with all three fitted coefficients.",
-          "Use that fitted model at the requested input and classify the prediction from the observed x-range."
-        ]
+          "Run quadratic regression on all five points: $a={{qa}}$, $b={{qb}}$ and $c={{qc}}$.",
+          "Write the model with all three numbers: $y={{qa|coef}}x^2{{qb|xterm}}{{qc|term}}$.",
+          "Put in $x=3$: $y= {{pr}}$. This x-value is past the last data point (extrapolation)."
+        ],
+        "answerSummary": "$y={{qa|coef}}x^2{{qb|xterm}}{{qc|term}}$; when $x=3$, $y= {{pr}}$."
       },
       "attemptFeedback": [
         "Record $a$, $b$, and $c$ from the regression before making the prediction."
@@ -605,7 +635,11 @@
           "y1": "a-b+c",
           "y2": "c",
           "y3": "a+b+c",
-          "y4": "4*a+2*b+c"
+          "y4": "4*a+2*b+c",
+          "qa": "round(1000*(a))/1000",
+          "qb": "round(1000*(b))/1000",
+          "qc": "round(1000*(c))/1000",
+          "pr": "round(100*((a)*9+(b)*3+(c)))/100"
         }
       }
     }

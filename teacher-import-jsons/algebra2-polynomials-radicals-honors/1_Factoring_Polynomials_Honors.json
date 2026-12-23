@@ -171,7 +171,7 @@
             "reasoning": [
               "Take out the GCF {{g}}: {{g}}(x⁴ − {{k4}}).",
               "x⁴ − {{k4}} = (x²)² − ({{k2}})² = (x² + {{k2}})(x² − {{k2}}).",
-              "x² − {{k2}} = (x + {{k}})(x − {{k}}), and x² + {{k2}} is a sum of squares, which is prime."
+              "x² − {{k2}} = (x + {{k}})(x − {{k}}), and x² + {{k2}} is never 0, so it is prime."
             ],
             "answerSummary": "{{g}}(x² + {{k2}})(x + {{k}})(x − {{k}})",
             "commonError": "Stopping at {{g}}(x² + {{k2}})(x² − {{k2}}): x² − {{k2}} is still a difference of squares."
@@ -1337,10 +1337,10 @@
             "reasoning": [
               "With u = x²: u² {{s|signed}}u − {{P}} = (u − {{m2}})(u + {{n}}).",
               "Substitute back: (x² − {{m2}})(x² + {{n}}).",
-              "x² − {{m2}} = (x − {{m}})(x + {{m}}), and x² + {{n}} is a sum of squares, which is prime."
+              "x² − {{m2}} = (x − {{m}})(x + {{m}}), and x² + {{n}} is never 0, so it is prime."
             ],
             "answerSummary": "(x − {{m}})(x + {{m}})(x² + {{n}})",
-            "commonError": "Factoring x² + {{n}}: a sum of squares does not factor over the real numbers."
+            "commonError": "Factoring x² + {{n}}. It is never 0, so it does not factor over the real numbers."
           },
           "generator": {
             "parameters": {

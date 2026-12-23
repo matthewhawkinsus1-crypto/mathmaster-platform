@@ -77,7 +77,7 @@
               "18x⁵ ÷ 3x²: 18 ÷ 3 = 6 and x⁵ ÷ x² = x⁵⁻² = x³, so the quotient is 6x³.",
               "−20m⁴n³ ÷ 5m²n: −20 ÷ 5 = −4, m⁴ ÷ m² = m⁴⁻² = m² and n³ ÷ n = n³⁻¹ = n², so the quotient is −4m²n²."
             ],
-            "commonError": "Dividing the exponents instead of subtracting them — the textbook’s choice A on Exercise 49."
+            "commonError": "Dividing the exponents instead of subtracting them: x⁶ ÷ x² is x⁴, not x³."
           }
         },
         {
@@ -343,7 +343,7 @@
               "−9x⁷y³ ÷ 3x²y = −3x⁷⁻²y³⁻¹ = −3x⁵y².",
               "So the quotient is 1 + 2x³y − 3x⁵y²."
             ],
-            "commonError": "Dropping the 1: 2x³y − 3x⁵y² (the slide’s choice A) forgets that 3x²y ÷ 3x²y = 1."
+            "commonError": "Dropping the 1: 2x³y − 3x⁵y² forgets that 3x²y ÷ 3x²y = 1."
           }
         },
         {
@@ -1013,7 +1013,7 @@
               "−7(−x + 4) = 7x − 28, and (7x − 9) − (7x − 28) = 19, the remainder.",
               "So (x² + 3x − 9)(4 − x)⁻¹ = −x − 7 + 19/(4 − x)."
             ],
-            "commonError": "Dropping the remainder (choice B), or giving it the wrong sign (choice D)."
+            "commonError": "Dropping the remainder (−x − 7), or giving it the wrong sign (−x − 7 − 19/(4 − x))."
           }
         },
         {
@@ -1109,7 +1109,7 @@
               "50: synthetic division with r = −3 on 1, 0, 3, 1, 6 gives the bottom row 1, −3, 12, −35, 111, so the remainder is 111.",
               "51: synthetic division with r = 5 on 1, −3, 7 gives 1, 2, 17, so (m² − 3m + 7)(m − 5)⁻¹ = m + 2 + 17/(m − 5)."
             ],
-            "commonError": "49 A divides the exponents; 49 D subtracts the coefficients; 51 F makes a sign error subtracting −5m from −3m."
+            "commonError": "In 49, dividing the exponents or subtracting the coefficients. In 51, −3m − (−5m) is 2m, not −8m."
           }
         },
         {
@@ -1573,7 +1573,7 @@
             "With r = √2, use (√2)² = 2 and keep the radicals exact."
           ],
           "scaffold": {
-            "prompt": "Let’s back up. For x⁴ − y⁴ ÷ (x − y), synthetic division uses…",
+            "prompt": "Let’s back up. For (x⁴ − y⁴) ÷ (x − y), synthetic division uses…",
             "options": [
               "r = y",
               "r = −y"

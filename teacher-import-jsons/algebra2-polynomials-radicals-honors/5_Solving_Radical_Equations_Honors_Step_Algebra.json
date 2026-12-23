@@ -1190,7 +1190,8 @@
               }
             },
             "derived": {
-              "d": "a * s + c"
+              "d": "a * s + c",
+              "sol": "(s^n - b)/m"
             },
             "constraints": [
               "10 * (n - 4) + s > 0",
@@ -1203,11 +1204,11 @@
           "solutionReview": {
             "headline": "Isolate the root, raise to the index, solve, check.",
             "reasoning": [
-              "Isolate the root: undo the {{c|signed}} and the factor {{a}} in front of it, so the root equals {{s}}.",
+              "Isolate the root: undo the {{c|signed}} and any number multiplied in front, so the root equals {{s}}.",
               "Raise both sides to the power {{n}} (the index of the root): {{m|coef}}x {{b|signed}} = ({{s}})^{{n}}.",
-              "Solve that linear equation for x, then check your value in the ORIGINAL equation."
+              "Solve for x: x = {{sol}}. Then check it in the ORIGINAL equation."
             ],
-            "answerSummary": "{{m|coef}}x {{b|signed}} = ({{s}})^{{n}}, then solve for x",
+            "answerSummary": "{{m|coef}}x {{b|signed}} = ({{s}})^{{n}}, so x = {{sol}}",
             "commonError": "Raising both sides to the wrong power: isolate the root, then undo an nth root with the nth power."
           }
         },
@@ -2274,7 +2275,8 @@
               }
             },
             "derived": {
-              "d": "a * s + c"
+              "d": "a * s + c",
+              "sol": "(s^n - b)/m"
             },
             "constraints": [
               "10 * (n - 4) * (n - 4) + s > 0",
@@ -2287,11 +2289,11 @@
           "solutionReview": {
             "headline": "Isolate the root, raise to the index, solve, check.",
             "reasoning": [
-              "Isolate the root: undo the {{c|signed}} and the factor {{a}} in front of it, so the root equals {{s}}.",
+              "Isolate the root: undo the {{c|signed}} and any number multiplied in front, so the root equals {{s}}.",
               "Raise both sides to the power {{n}} (the index of the root): {{m|coef}}x {{b|signed}} = ({{s}})^{{n}}.",
-              "Solve that linear equation for x, then check your value in the ORIGINAL equation."
+              "Solve for x: x = {{sol}}. Then check it in the ORIGINAL equation."
             ],
-            "answerSummary": "{{m|coef}}x {{b|signed}} = ({{s}})^{{n}}, then solve for x",
+            "answerSummary": "{{m|coef}}x {{b|signed}} = ({{s}})^{{n}}, so x = {{sol}}",
             "commonError": "Raising to the index before isolating the root: subtract and divide first, then raise both sides to the index."
           }
         }

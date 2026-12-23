@@ -716,7 +716,7 @@
               "(2 + √3)² = 4 + 4√3 + 3 = 7 + 4√3.",
               "−4(2 + √3) = −8 − 4√3.",
               "f(2 + √3) = 7 + 4√3 − 8 − 4√3 + 1 = 0.",
-              "Irrational zeros of a polynomial with integer coefficients come in conjugate pairs, so 2 − √3 is the other zero: the zeros add to 4 and multiply to 4 − 3 = 1.",
+              "The coefficients are integers and 2 + √3 is a zero, so its conjugate 2 − √3 is the other zero: the zeros add to 4 and multiply to 4 − 3 = 1.",
               "Since √3 ≈ 1.73, 2 + √3 ≈ 3.73 and 2 − √3 ≈ 0.27: the two x-intercepts on the graph."
             ],
             "answerSummary": "7 + 4√3; −8 − 4√3; 0; 2 − √3; the intercept near 3.7",

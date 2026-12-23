@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.8C:v2-prediction-model-variants",
-      "familyVersion": 4,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "graphing",
@@ -22,7 +22,7 @@
       "dok": 2,
       "difficultyBand": 3,
       "type": "dataModelingLab",
-      "prompt": "Use the assigned regression model on the complete data set, then make the requested prediction. The fitted coefficients are supporting work; the assessed A2.8C action is the prediction.",
+      "prompt": "Use the assigned regression model on the complete data set, then make the requested prediction.",
       "variants": [
         {
           "coverageKey": "predict-linear",
@@ -61,8 +61,8 @@
           "solutionReview": {
             "headline": "Fit the line to all five points, evaluate it at x=4, and note that x=4 is outside the data.",
             "reasoning": [
-              "The x-values $-2,-1,0,1,2$ are centered at 0, so the intercept is the mean of the outputs: $b=\\frac{({{ym2}})+({{ym1}})+({{y0}})+({{y1}})+({{y2}})}{5}={{b}}$.",
-              "The slope is $m=\\frac{\\sum xy}{\\sum x^2}=\\frac{-2({{ym2}})-({{ym1}})+({{y1}})+2({{y2}})}{10}={{m}}$, so linear regression gives $y={{m|coef}}x{{b|term}}$.",
+              "The x-values $-2,-1,0,1,2$ are centered at 0, so the intercept is the mean of the outputs: $b=\\frac{({{ym2}}){{ym1|term}}{{y0|term}}{{y1|term}}{{y2|term}}}{5}={{b}}$.",
+              "The slope is $m=\\frac{\\sum xy}{\\sum x^2}=\\frac{-2({{ym2}})-({{ym1}}){{y1|term}}+2({{y2}})}{10}={{m}}$, so linear regression gives $y={{m|coef}}x{{b|term}}$.",
               "Evaluate at x=4: $y={{m}}(4){{b|term}}={{pred}}$.",
               "The observed inputs run from $x=-2$ to $x=2$. Since 4 is beyond the largest observed x, the prediction is an extrapolation."
             ],
@@ -140,7 +140,7 @@
             "headline": "Fit the quadratic to all five points, evaluate it at x=0.5, and note that x=0.5 lies inside the data.",
             "reasoning": [
               "Quadratic regression on all five observations gives $a={{a}}$, $b={{b}}$ and $c={{c}}$, so the model is $y={{a|coef}}x^2{{b|xterm}}{{c|term}}$.",
-              "Check $b$ by hand: with x-values centered at 0, $b=\\frac{\\sum xy}{\\sum x^2}=\\frac{-2({{ym2}})-({{ym1}})+({{y1}})+2({{y2}})}{10}={{b}}$.",
+              "Check $b$ by hand: with x-values centered at 0, $b=\\frac{\\sum xy}{\\sum x^2}=\\frac{-2({{ym2}})-({{ym1}}){{y1|term}}+2({{y2}})}{10}={{b}}$.",
               "Evaluate at x=0.5: $y={{a}}(0.5)^2+({{b}})(0.5){{c|term}}={{pred}}$.",
               "The observed inputs run from $x=-2$ to $x=2$, and 0.5 lies between them, so the prediction is an interpolation."
             ],
@@ -294,7 +294,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.8C:v2-decision-model-variants",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -307,7 +307,7 @@
       "variants": [
         {
           "coverageKey": "decide-linear",
-          "prompt": "A staffing model fitted to the observed data is $y={{m}}x+({{b}})$. The table covers x=0 through 3. Management can staff at most {{threshold}} units at x=4. Predict y(4), then decide whether the model says capacity will be exceeded.",
+          "prompt": "A staffing model fitted to the observed data is $y={{m|coef}}x{{b|term}}$. The table covers x=0 through 3. Management can staff at most {{threshold}} units at x=4. Predict y(4), then decide whether the model says capacity will be exceeded.",
           "stimulus": {
             "kind": "table",
             "title": "Observed staffing data",
@@ -363,8 +363,8 @@
           "solutionReview": {
             "headline": "Predict with the model first: $y(4)={{pred}}$ is above the capacity of {{threshold}}.",
             "reasoning": [
-              "The model matches the table: the observed values {{y0}}, {{y1}}, {{y2}}, {{y3}} rise by {{m}} each step, the slope of $y={{m}}x{{b|signed}}$.",
-              "Substitute x=4: $y(4)={{m}}(4)+{{b}}={{m4}}+{{b}}={{pred}}$.",
+              "The model matches the table: the observed values {{y0}}, {{y1}}, {{y2}}, {{y3}} rise by {{m}} each step, the slope of $y={{m|coef}}x{{b|term}}$.",
+              "Substitute x=4: $y(4)={{m}}(4){{b|term}}={{m4}}+{{b}}={{pred}}$.",
               "Management can staff at most {{threshold}} units, and ${{pred}}>{{threshold}}$, so the prediction is {{margin}} units over capacity."
             ],
             "commonError": "Comparing the last observed value {{y3}} (at x=3) with the capacity instead of the model's prediction at x=4.",
@@ -401,7 +401,7 @@
         },
         {
           "coverageKey": "decide-quadratic",
-          "prompt": "A quadratic demand model fitted to the data is $y={{a}}x^2+({{b}})x+{{c}}$. A plan is approved only if predicted demand at x=4 is at least {{threshold}}. Predict y(4), then decide whether the model supports approval.",
+          "prompt": "A quadratic demand model fitted to the data is $y={{a|coef}}x^2{{b|xterm}}{{c|term}}$. A plan is approved only if predicted demand at x=4 is at least {{threshold}}. Predict y(4), then decide whether the model supports approval.",
           "stimulus": {
             "kind": "table",
             "title": "Observed demand data",
@@ -457,8 +457,8 @@
           "solutionReview": {
             "headline": "Predict with the model first: $y(4)={{pred}}$ falls short of the approval threshold {{threshold}}.",
             "reasoning": [
-              "The model matches the table, for example $y(3)={{a}}(9)+({{b}})(3)+{{c}}={{y3}}$.",
-              "Substitute x=4: $y(4)={{a}}(16)+({{b}})(4)+{{c}}={{a16}}{{b4|term}}{{c|term}}={{pred}}$.",
+              "The model matches the table, for example $y(3)={{a}}(9)+({{b}})(3){{c|term}}={{y3}}$.",
+              "Substitute x=4: $y(4)={{a}}(16)+({{b}})(4){{c|term}}={{a16}}{{b4|term}}{{c|term}}={{pred}}$.",
               "Approval needs at least {{threshold}}, but ${{pred}}<{{threshold}}$: the prediction is {{margin}} short, so the model does not support approval."
             ],
             "commonError": "Deciding from the observed table instead of the prediction: the rule is about predicted demand at x=4, and $y(4)={{pred}}$ is below the threshold {{threshold}}.",
@@ -604,7 +604,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.8C:v2-critical-judgment-model-variants",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -617,7 +617,7 @@
       "variants": [
         {
           "coverageKey": "judge-linear",
-          "prompt": "A linear model from data observed only for 0≤x≤10 is $y={{m}}x+({{b}})$. Someone uses it at x=80. Compute the model prediction, then judge the claim that the prediction is automatically reliable because the fitted line was strong on the observed interval.",
+          "prompt": "A linear model from data observed only for 0≤x≤10 is $y={{m|coef}}x{{b|term}}$. Someone uses it at x=80. Compute the model prediction, then judge the claim that the prediction is automatically reliable because the fitted line was strong on the observed interval.",
           "stimulus": {
             "kind": "table",
             "title": "Observed range",
@@ -629,7 +629,7 @@
               "rows": [
                 [
                   "0 to 10",
-                  "y={{m}}x+({{b}})"
+                  "y={{m|coef}}x{{b|term}}"
                 ]
               ]
             }
@@ -690,7 +690,7 @@
         },
         {
           "coverageKey": "judge-quadratic",
-          "prompt": "A quadratic model for a nonnegative physical measurement was fitted only for 0≤x≤4: $y=-{{a}}x^2+{{c}}$. Compute the model prediction at x=10, then judge whether a negative predicted measurement should be treated as physically credible.",
+          "prompt": "A quadratic model for a nonnegative physical measurement was fitted only for 0≤x≤4: $y=-{{a|coef}}x^2{{c|term}}$. Compute the model prediction at x=10, then judge whether a negative predicted measurement should be treated as physically credible.",
           "stimulus": {
             "kind": "table",
             "title": "Observed data range",
@@ -742,7 +742,7 @@
           "solutionReview": {
             "headline": "The model gives $y(10)={{pred}}$, a negative value for a measurement that cannot be negative.",
             "reasoning": [
-              "Compute: $y(10)=-{{a}}(10)^2+{{c}}=-{{a100}}+{{c}}={{pred}}$.",
+              "Compute: $y(10)=-{{a}}(10)^2{{c|term}}=-{{a100}}+{{c}}={{pred}}$.",
               "The model values in the table go {{c}}, {{y2}}, {{y4}} at x=0, 2, 4: the $-{{a|coef}}x^2$ term makes them fall faster and faster as x grows, so by x=10 that term alone is $-{{a100}}$.",
               "The measurement is nonnegative, so every negative model value, {{pred}} at x=10 and any negative value in the table, is impossible in context: the quadratic describes the situation only while its output stays at or above 0."
             ],
@@ -862,7 +862,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.8C:v2-interpolation-extrapolation-model-variants",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -875,7 +875,7 @@
       "variants": [
         {
           "coverageKey": "classify-linear-interpolation",
-          "prompt": "Data were observed for 0≤x≤5 and modeled by $y={{m}}x+({{b}})$. Predict at x=2.5 and classify the prediction.",
+          "prompt": "Data were observed for 0≤x≤5 and modeled by $y={{m|coef}}x{{b|term}}$. Predict at x=2.5 and classify the prediction.",
           "stimulus": {
             "kind": "table",
             "title": "Observed range",
@@ -949,7 +949,7 @@
         },
         {
           "coverageKey": "classify-quadratic-extrapolation",
-          "prompt": "Data were observed for -2≤x≤2 and modeled by $y={{a}}x^2+({{b}})x+{{c}}$. Predict at x=5 and classify the prediction.",
+          "prompt": "Data were observed for -2≤x≤2 and modeled by $y={{a|coef}}x^2{{b|xterm}}{{c|term}}$. Predict at x=5 and classify the prediction.",
           "stimulus": {
             "kind": "table",
             "title": "Observed range",
@@ -1112,7 +1112,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.8C:v2-critical-judgment-error-repair",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -1121,7 +1121,7 @@
       "representation": "verbal",
       "dok": 3,
       "difficultyBand": 4,
-      "prompt": "A student uses the linear model $y={{m}}x+({{b}})$, fitted to data only for 0≤x≤8, and predicts at x=60. The student says, “The model fit the original data well, so y(60)={{pred}} must be accurate.” Compute the prediction and repair the student's critical judgment.",
+      "prompt": "A student uses the linear model $y={{m|coef}}x{{b|term}}$, fitted to data only for 0≤x≤8, and predicts at x=60. The student says, “The model fit the original data well, so y(60)={{pred}} must be accurate.” Compute the prediction and repair the student's critical judgment.",
       "stimulus": {
         "kind": "steps",
         "title": "Student claim",

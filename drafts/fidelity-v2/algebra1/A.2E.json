@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2E:v2-parallel-through-point",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -20,7 +20,7 @@
       "assessedConstruct": "A.2E",
       "taskType": "procedural",
       "representation": "symbolic",
-      "prompt": "Write the equation of the line parallel to $y={{m}}x{{b|signed}}$ that passes through $({{x}},{{y}})$.",
+      "prompt": "Write the equation of the line parallel to $y={{m|coef}}x{{b|term}}$ that passes through $({{x}},{{y}})$.",
       "responseFields": [
         {
           "id": "equation",
@@ -35,7 +35,7 @@
           "The new line must have slope {{m}}.",
           "Substitute the given point to find the new intercept {{newb}}."
         ],
-        "answerSummary": "$y={{m}}x{{newb|signed}}$"
+        "answerSummary": "$y={{m|coef}}x{{newb|term}}$"
       },
       "attemptFeedback": [
         "Keep the slope and use the point to determine a new intercept."
@@ -85,7 +85,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2E:v2-table-reference-parallel",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -132,7 +132,7 @@
           "The table outputs change by {{m}} when x increases by 1, so the reference slope is {{m}}.",
           "A parallel line uses that slope; the supplied point gives intercept {{newb}}."
         ],
-        "answerSummary": "$y={{m}}x{{newb|signed}}$"
+        "answerSummary": "$y={{m|coef}}x{{newb|term}}$"
       },
       "attemptFeedback": [
         "Find the table's rate of change before using the new point."
@@ -279,7 +279,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2E:v2-standard-form-reference",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -288,7 +288,7 @@
       "assessedConstruct": "A.2E",
       "taskType": "representationTranslation",
       "representation": "symbolic",
-      "prompt": "The line ${{A}}x+{{B}}y={{C}}$ has slope ${{m}}$. Write the equation of the parallel line through $({{x}},{{y}})$ in slope-intercept form.",
+      "prompt": "The line ${{A|coef}}x+{{B|coef}}y={{C}}$ has slope ${{m}}$. Write the equation of the parallel line through $({{x}},{{y}})$ in slope-intercept form.",
       "responseFields": [
         {
           "id": "equation",
@@ -303,7 +303,7 @@
           "A parallel line must use the reference slope {{m}}.",
           "Substituting the point gives the new intercept {{newb}}."
         ],
-        "answerSummary": "$y={{m}}x{{newb|signed}}$"
+        "answerSummary": "$y={{m|coef}}x{{newb|term}}$"
       },
       "attemptFeedback": [
         "Use the stated slope from the standard-form line, then solve for the new intercept."
@@ -360,7 +360,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2E:v2-error-copies-intercept",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -369,7 +369,7 @@
       "assessedConstruct": "A.2E",
       "taskType": "errorAnalysis",
       "representation": "verbal",
-      "prompt": "A student is asked for a line parallel to $y={{m}}x{{b|signed}}$ through $({{x}},{{y}})$ and copies the entire equation $y={{m}}x{{b|signed}}$. Correct the student's work by writing the required line.",
+      "prompt": "A student is asked for a line parallel to $y={{m|coef}}x{{b|term}}$ through $({{x}},{{y}})$ and copies the entire equation $y={{m|coef}}x{{b|term}}$. Correct the student's work by writing the required line.",
       "responseFields": [
         {
           "id": "equation",
@@ -384,7 +384,7 @@
           "The slope {{m}} should be copied because the lines are parallel.",
           "The given point requires intercept {{newb}}, not the reference intercept {{b}}."
         ],
-        "answerSummary": "$y={{m}}x{{newb|signed}}$"
+        "answerSummary": "$y={{m|coef}}x{{newb|term}}$"
       },
       "attemptFeedback": [
         "Check whether the copied equation actually passes through the required point."
@@ -435,7 +435,7 @@
           "coverageKey": "adaptive-d3b3-compare-parallel-candidates",
           "dok": 3,
           "difficultyBand": 3,
-          "prompt": "A reference line is $y={{m}}x{{refb|signed}}$. The required line must be parallel to it and pass through $({{px}},{{py}})$. Candidate A uses the correct slope but the wrong intercept {{wrongb}}. Candidate B passes through the point but uses slope {{altm}}. Evaluate both conditions and write the correct line.",
+          "prompt": "A reference line is $y={{m|coef}}x{{refb|term}}$. The required line must be parallel to it and pass through $({{px}},{{py}})$. Candidate A uses the correct slope but the wrong intercept {{wrongb}}. Candidate B passes through the point but uses slope {{altm}}. Evaluate both conditions and write the correct line.",
           "responseFields": [
             {
               "id": "candidate-a",
@@ -526,9 +526,9 @@
             "reasoning": [
               "Candidate A has slope {{m}} but its intercept makes it miss $({{px}},{{py}})$.",
               "Candidate B goes through the point but uses slope {{altm}}, so it is not parallel.",
-              "The correct line uses slope {{m}} and intercept {{newb}}: y={{m}}x{{newb|signed}}."
+              "The correct line uses slope {{m}} and intercept {{newb}}: y={{m|coef}}x{{newb|term}}."
             ],
-            "answerSummary": "Neither candidate works; the correct line is y={{m}}x{{newb|signed}}."
+            "answerSummary": "Neither candidate works; the correct line is y={{m|coef}}x{{newb|term}}."
           },
           "attemptFeedback": [
             "Check slope and point membership separately; satisfying only one condition is not enough."
@@ -547,7 +547,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2E:v2-two-point-reference",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -571,7 +571,7 @@
           "The slope through the two reference points is {{m}}.",
           "Use that same slope with the required point to obtain intercept {{newb}}."
         ],
-        "answerSummary": "$y={{m}}x{{newb|signed}}$"
+        "answerSummary": "$y={{m|coef}}x{{newb|term}}$"
       },
       "attemptFeedback": [
         "Find the reference slope from the two points before using the target point."
@@ -693,9 +693,9 @@
             "reasoning": [
               "The reference slope is {{m}}, so a parallel line must also have slope {{m}}.",
               "Copying the original intercept fails the new point, while slope {{altm}} fails parallelism.",
-              "Using slope {{m}} through $({{px}},{{py}})$ gives $y={{m}}x{{newb|signed}}$."
+              "Using slope {{m}} through $({{px}},{{py}})$ gives $y={{m|coef}}x{{newb|term}}$."
             ],
-            "answerSummary": "$y={{m}}x{{newb|signed}}$"
+            "answerSummary": "$y={{m|coef}}x{{newb|term}}$"
           },
           "attemptFeedback": [
             "Check slope and point membership separately; satisfying only one condition is not enough."

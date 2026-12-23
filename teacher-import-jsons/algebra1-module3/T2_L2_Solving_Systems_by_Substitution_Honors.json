@@ -2280,7 +2280,7 @@
             "reasoning": [
               "System E: y = 3x − 7, so 2x + 5(3x − 7) = 16 → 17x = 51 → x = 3, y = 2.",
               "System F: x = 3y + 5 needs no division.",
-              "System G: every coefficient is 2, 3, 5 or −2, so isolating any variable creates fractions (elimination, next lesson, avoids them)."
+              "System G: every coefficient is 2, 3, 5 or −2, so isolating any variable makes fractions."
             ],
             "commonError": "Isolating the first variable you see instead of the one with a coefficient of 1 or −1."
           }

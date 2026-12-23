@@ -2832,7 +2832,7 @@
               "At x={{xval}} that is {{answer}}."
             ],
             "answerSummary": "{{answer}}",
-            "commonError": "Dividing the exponents (x⁵ ÷ x = x⁵ˑ¹) or forgetting to take the square root of the coefficient after combining under one radical."
+            "commonError": "Dividing the exponents (x⁵ ÷ x is x⁴, not x⁵) or forgetting to take the square root of the coefficient after combining under one radical."
           },
           "attemptFeedback": [
             "Use the algebraic structure of the expression and preserve equivalence."

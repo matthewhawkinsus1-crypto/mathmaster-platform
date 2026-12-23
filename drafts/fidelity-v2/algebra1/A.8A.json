@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.8A:v2-solve-by-factoring",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -20,7 +20,7 @@
       "assessedConstruct": "A.8A",
       "taskType": "procedural",
       "representation": "symbolic",
-      "prompt": "Solve $x^2{{B|signed}}x{{C|signed}}=0$ by FACTORING. Write the complete solution set.",
+      "prompt": "Solve $x^2{{B|xterm}}{{C|term}}=0$ by FACTORING. Write the complete solution set.",
       "responseFields": [
         {
           "id": "answer",
@@ -32,7 +32,7 @@
       "solutionReview": {
         "headline": "Factoring turns one quadratic equation into two linear equations.",
         "reasoning": [
-          "The quadratic factors as $(x-({{r1}}))(x-({{r2}}))=0$.",
+          "The quadratic factors as ${{r1|xshift}}{{r2|xshift}}=0$.",
           "Set each factor equal to zero to get $x={{r1}}$ and $x={{r2}}$."
         ],
         "answerSummary": "$\\{ {{r1}}, {{r2}} \\}$"
@@ -72,7 +72,7 @@
           "difficultyBand": 4,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student solves $x^2-{{r}}x=0$ by dividing both sides by x and reports only x={{r}}. Diagnose why that division can lose a valid solution, solve the original quadratic by factoring, and verify both roots in the original equation.",
+          "prompt": "A student solves $x^2{{neg_r|xterm}}=0$ by dividing both sides by x and reports only x={{r}}. Diagnose why that division can lose a valid solution, solve the original quadratic by factoring, and verify both roots in the original equation.",
           "responseFields": [
             {
               "id": "diagnosis",
@@ -118,7 +118,7 @@
           "solutionReview": {
             "headline": "An algebraic step is not equivalent if it silently assumes a possible solution is nonzero.",
             "reasoning": [
-              "$x^2-{{r}}x=x(x-{{r}})$.",
+              "$x^2{{neg_r|xterm}}=x{{r|xshift}}$.",
               "The zero-product property gives x=0 or x={{r}}.",
               "Dividing by x before separating the zero case removes x=0, even though substitution verifies that it is a root."
             ],
@@ -140,6 +140,9 @@
                   0
                 ]
               }
+            },
+            "derived": {
+              "neg_r": "-r"
             }
           }
         }
@@ -153,7 +156,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.8A:v2-solve-square-root-property",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -162,7 +165,7 @@
       "assessedConstruct": "A.8A",
       "taskType": "procedural",
       "representation": "symbolic",
-      "prompt": "Solve $(x-({{h}}))^2={{sq}}$ using the SQUARE-ROOT PROPERTY. Write the complete solution set.",
+      "prompt": "Solve ${{h|xshift}}^2={{sq}}$ using the SQUARE-ROOT PROPERTY. Write the complete solution set.",
       "responseFields": [
         {
           "id": "answer",
@@ -174,7 +177,7 @@
       "solutionReview": {
         "headline": "Taking a square root creates two branches.",
         "reasoning": [
-          "From $(x-({{h}}))^2={{sq}}$, write $x-({{h}})=\\pm {{s}}$.",
+          "From ${{h|xshift}}^2={{sq}}$, write ${{h|xshift}}=\\pm {{s}}$.",
           "Adding {{h}} gives the two solutions {{r1}} and {{r2}}."
         ],
         "answerSummary": "$\\{ {{r1}}, {{r2}} \\}$"
@@ -359,7 +362,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.8A:v2-solve-quadratic-formula",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -368,7 +371,7 @@
       "assessedConstruct": "A.8A",
       "taskType": "procedural",
       "representation": "symbolic",
-      "prompt": "Solve ${{A}}x^2{{B|signed}}x{{C|signed}}=0$ using the QUADRATIC FORMULA. Write the complete solution set.",
+      "prompt": "Solve ${{A|coef}}x^2{{B|xterm}}{{C|term}}=0$ using the QUADRATIC FORMULA. Write the complete solution set.",
       "responseFields": [
         {
           "id": "answer",
@@ -425,7 +428,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.8A:v2-error-missing-plus-minus",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -434,7 +437,7 @@
       "assessedConstruct": "A.8A",
       "taskType": "errorAnalysis",
       "representation": "verbal",
-      "prompt": "A student solves $(x-({{h}}))^2={{sq}}$ and writes only $x={{r2}}$. Correct the student's work by writing the COMPLETE solution set.",
+      "prompt": "A student solves ${{h|xshift}}^2={{sq}}$ and writes only $x={{r2}}$. Correct the student's work by writing the COMPLETE solution set.",
       "responseFields": [
         {
           "id": "answer",
@@ -446,7 +449,7 @@
       "solutionReview": {
         "headline": "The student kept only the positive square-root branch.",
         "reasoning": [
-          "Taking square roots gives $x-({{h}})=\\pm{{s}}$, not only $+{{s}}$.",
+          "Taking square roots gives ${{h|xshift}}=\\pm{{s}}$, not only $+{{s}}$.",
           "The negative branch gives {{r1}} and the positive branch gives {{r2}}."
         ],
         "answerSummary": "$\\{ {{r1}}, {{r2}} \\}$"
@@ -486,7 +489,7 @@
           "coverageKey": "adaptive-d3b3-two-root-verification-audit",
           "dok": 3,
           "difficultyBand": 3,
-          "prompt": "A student solves $(x-({{h}}))^2={{sq}}$ and reports only x={{r2}}. Explain why one square-root branch is missing, recover both solutions, and VERIFY each solution by evaluating the squared expression in the original equation.",
+          "prompt": "A student solves ${{h|xshift}}^2={{sq}}$ and reports only x={{r2}}. Explain why one square-root branch is missing, recover both solutions, and VERIFY each solution by evaluating the squared expression in the original equation.",
           "responseFields": [
             {
               "id": "diagnosis",

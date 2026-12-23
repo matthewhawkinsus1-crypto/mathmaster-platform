@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3H:v2-system-solid-overlap",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -20,7 +20,7 @@
       "assessedConstruct": "A.3H",
       "taskType": "representationTranslation",
       "representation": "graph",
-      "prompt": "Graph the SYSTEM $y\\ge {{m1}}x{{b1|signed}}$ and $y\\le {{m2}}x{{b2|signed}}$. Construct both boundaries and the overlapping solution region.",
+      "prompt": "Graph the SYSTEM $y\\ge {{m1|coef}}x{{b1|term}}$ and $y\\le {{m2|coef}}x{{b2|term}}$. Construct both boundaries and the overlapping solution region.",
       "type": "systemsWorkspace",
       "mode": "inequalities",
       "interaction": "construct",
@@ -48,13 +48,13 @@
       "solutionReview": {
         "headline": "Graph each boundary with its own style and side, then keep only the region that satisfies both.",
         "reasoning": [
-          "First inequality $y\\ge {{m1}}x{{b1|signed}}$: the boundary passes through $(0,{{b1}})$ and $(1,{{p1}})$. $\\ge$ includes equality, so the line is solid; shade above it.",
-          "Second inequality $y\\le {{m2}}x{{b2|signed}}$: the boundary passes through $(0,{{b2}})$ and $(1,{{p2}})$. $\\le$ includes equality, so the line is solid; shade below it.",
+          "First inequality $y\\ge {{m1|coef}}x{{b1|term}}$: the boundary passes through $(0,{{b1}})$ and $(1,{{p1}})$. $\\ge$ includes equality, so the line is solid; shade above it.",
+          "Second inequality $y\\le {{m2|coef}}x{{b2|term}}$: the boundary passes through $(0,{{b2}})$ and $(1,{{p2}})$. $\\le$ includes equality, so the line is solid; shade below it.",
           "The solution is the overlap: above the first line AND below the second. The first line rises (slope ${{m1}}$) and the second falls (slope ${{m2}}$), so the overlap is the wedge to the left of where they cross.",
           "Check $(0,{{t}})$: ${{t}}\\ge {{b1}}$ and ${{t}}\\le {{b2}}$ are both true, so this point is in the overlap."
         ],
         "commonError": "Shading everything that satisfies either inequality. The point $(0,{{u}})$ is above the first line, but ${{u}}\\le {{b2}}$ is false, so it is not a solution.",
-        "answerSummary": "Solid $y={{m1}}x{{b1|signed}}$ shaded above, solid $y={{m2}}x{{b2|signed}}$ shaded below; only the overlapping wedge, which contains $(0,{{t}})$, is the solution."
+        "answerSummary": "Solid $y={{m1|coef}}x{{b1|term}}$ shaded above, solid $y={{m2|coef}}x{{b2|term}}$ shaded below; only the overlapping wedge, which contains $(0,{{t}})$, is the solution."
       },
       "attemptFeedback": [
         "Do not stop after one inequality; the final region must satisfy both at once."
@@ -174,7 +174,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3H:v2-system-dashed-overlap",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -183,7 +183,7 @@
       "assessedConstruct": "A.3H",
       "taskType": "representationTranslation",
       "representation": "graph",
-      "prompt": "Construct the solution graph of $y>{{m1}}x{{b1|signed}}$ and $y<{{m2}}x{{b2|signed}}$. Show both strict boundaries and the overlap.",
+      "prompt": "Construct the solution graph of $y>{{m1|coef}}x{{b1|term}}$ and $y<{{m2|coef}}x{{b2|term}}$. Show both strict boundaries and the overlap.",
       "type": "systemsWorkspace",
       "mode": "inequalities",
       "interaction": "construct",
@@ -211,13 +211,13 @@
       "solutionReview": {
         "headline": "Graph each boundary with its own style and side, then keep only the region that satisfies both.",
         "reasoning": [
-          "First inequality $y>{{m1}}x{{b1|signed}}$: the boundary passes through $(0,{{b1}})$ and $(1,{{p1}})$. $>$ is strict, so the line is dashed; shade above it.",
-          "Second inequality $y<{{m2}}x{{b2|signed}}$: the boundary passes through $(0,{{b2}})$ and $(1,{{p2}})$. $<$ is strict, so the line is dashed; shade below it.",
+          "First inequality $y>{{m1|coef}}x{{b1|term}}$: the boundary passes through $(0,{{b1}})$ and $(1,{{p1}})$. $>$ is strict, so the line is dashed; shade above it.",
+          "Second inequality $y<{{m2|coef}}x{{b2|term}}$: the boundary passes through $(0,{{b2}})$ and $(1,{{p2}})$. $<$ is strict, so the line is dashed; shade below it.",
           "The solution is the overlap: above the first line AND below the second. The first line rises (slope ${{m1}}$) and the second falls (slope ${{m2}}$), so the overlap is the wedge to the left of where they cross.",
           "Check $(0,{{t}})$: ${{t}}>{{b1}}$ and ${{t}}<{{b2}}$ are both true, so this point is in the overlap."
         ],
         "commonError": "Shading everything that satisfies either inequality. The point $(0,{{u}})$ is above the first line, but ${{u}}<{{b2}}$ is false, so it is not a solution.",
-        "answerSummary": "Dashed $y={{m1}}x{{b1|signed}}$ shaded above, dashed $y={{m2}}x{{b2|signed}}$ shaded below; only the overlapping wedge, which contains $(0,{{t}})$, is the solution."
+        "answerSummary": "Dashed $y={{m1|coef}}x{{b1|term}}$ shaded above, dashed $y={{m2|coef}}x{{b2|term}}$ shaded below; only the overlapping wedge, which contains $(0,{{t}})$, is the solution."
       },
       "attemptFeedback": [
         "Do not stop after one inequality; the final region must satisfy both at once."
@@ -265,7 +265,7 @@
           "coverageKey": "adaptive-d2b4-fractional-mixed-boundary-system",
           "dok": 2,
           "difficultyBand": 4,
-          "prompt": "Construct the solution graph of $y\\ge {{m1}}x{{b1|signed}}$ and $y<{{m2}}x{{b2|signed}}$. Both slopes are fractional. Use exact rise/run, distinguish the solid and dashed boundaries, and shade only the common region.",
+          "prompt": "Construct the solution graph of $y\\ge \\frac{{{rise1}}}{{{run1}}}x{{b1|term}}$ and $y<-\\frac{{{up2}}}{{{run2}}}x{{b2|term}}$. Both slopes are fractional. Use exact rise/run, distinguish the solid and dashed boundaries, and shade only the common region.",
           "type": "systemsWorkspace",
           "mode": "inequalities",
           "interaction": "construct",
@@ -293,8 +293,8 @@
           "solutionReview": {
             "headline": "Build each fractional-slope boundary from its rise and run, give each its own style and side, then keep the overlap.",
             "reasoning": [
-              "First inequality $y\\ge \\frac{{{rise1}}}{{{run1}}}x{{b1|signed}}$: from $(0,{{b1}})$, a rise of {{rise1}} over a run of {{run1}} reaches $({{run1}},{{q1}})$. $\\ge$ includes equality, so the line is solid; shade above it.",
-              "Second inequality $y<\\frac{{{rise2}}}{{{run2}}}x{{b2|signed}}$: from $(0,{{b2}})$, a rise of {{rise2}} over a run of {{run2}} reaches $({{run2}},{{q2}})$. $<$ is strict, so the line is dashed; shade below it.",
+              "First inequality $y\\ge \\frac{{{rise1}}}{{{run1}}}x{{b1|term}}$: from $(0,{{b1}})$, a rise of {{rise1}} over a run of {{run1}} reaches $({{run1}},{{q1}})$. $\\ge$ includes equality, so the line is solid; shade above it.",
+              "Second inequality $y<\\frac{{{rise2}}}{{{run2}}}x{{b2|term}}$: from $(0,{{b2}})$, a rise of {{rise2}} over a run of {{run2}} reaches $({{run2}},{{q2}})$. $<$ is strict, so the line is dashed; shade below it.",
               "The solution is the overlap: above the first line AND below the second. The first line rises and the second falls, so the overlap is the wedge to the left of where they cross.",
               "Check $(0,{{t}})$: ${{t}}\\ge {{b1}}$ and ${{t}}<{{b2}}$ are both true, so this point is in the overlap."
             ],
@@ -358,11 +358,14 @@
               "q1": "b1+rise1",
               "q2": "b2+rise2",
               "t": "b1+1",
-              "u": "b2+1"
+              "u": "b2+1",
+              "up2": "-rise2"
             },
             "constraints": [
               "abs(rise1)!=run1",
-              "abs(rise2)!=run2"
+              "abs(rise2)!=run2",
+              "gcd(rise1,run1)==1",
+              "gcd(-rise2,run2)==1"
             ]
           }
         }
@@ -376,7 +379,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3H:v2-system-mixed-boundaries",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -385,7 +388,7 @@
       "assessedConstruct": "A.3H",
       "taskType": "representationTranslation",
       "representation": "graph",
-      "prompt": "Graph the system $y\\ge {{m1}}x{{b1|signed}}$ and $y<{{m2}}x{{b2|signed}}$. Your graph must distinguish the two boundary styles and shade only the common region.",
+      "prompt": "Graph the system $y\\ge {{m1|coef}}x{{b1|term}}$ and $y<{{m2|coef}}x{{b2|term}}$. Your graph must distinguish the two boundary styles and shade only the common region.",
       "type": "systemsWorkspace",
       "mode": "inequalities",
       "interaction": "construct",
@@ -413,13 +416,13 @@
       "solutionReview": {
         "headline": "Graph each boundary with its own style and side, then keep only the region that satisfies both.",
         "reasoning": [
-          "First inequality $y\\ge {{m1}}x{{b1|signed}}$: the boundary passes through $(0,{{b1}})$ and $(1,{{p1}})$. $\\ge$ includes equality, so the line is solid; shade above it.",
-          "Second inequality $y<{{m2}}x{{b2|signed}}$: the boundary passes through $(0,{{b2}})$ and $(1,{{p2}})$. $<$ is strict, so the line is dashed; shade below it.",
+          "First inequality $y\\ge {{m1|coef}}x{{b1|term}}$: the boundary passes through $(0,{{b1}})$ and $(1,{{p1}})$. $\\ge$ includes equality, so the line is solid; shade above it.",
+          "Second inequality $y<{{m2|coef}}x{{b2|term}}$: the boundary passes through $(0,{{b2}})$ and $(1,{{p2}})$. $<$ is strict, so the line is dashed; shade below it.",
           "The solution is the overlap: above the first line AND below the second. The first line rises (slope ${{m1}}$) and the second falls (slope ${{m2}}$), so the overlap is the wedge to the left of where they cross.",
           "Check $(0,{{t}})$: ${{t}}\\ge {{b1}}$ and ${{t}}<{{b2}}$ are both true, so this point is in the overlap."
         ],
         "commonError": "Shading everything that satisfies either inequality. The point $(0,{{u}})$ is above the first line, but ${{u}}<{{b2}}$ is false, so it is not a solution.",
-        "answerSummary": "Solid $y={{m1}}x{{b1|signed}}$ shaded above, dashed $y={{m2}}x{{b2|signed}}$ shaded below; only the overlapping wedge, which contains $(0,{{t}})$, is the solution."
+        "answerSummary": "Solid $y={{m1|coef}}x{{b1|term}}$ shaded above, dashed $y={{m2|coef}}x{{b2|term}}$ shaded below; only the overlapping wedge, which contains $(0,{{t}})$, is the solution."
       },
       "attemptFeedback": [
         "Do not stop after one inequality; the final region must satisfy both at once."
@@ -466,7 +469,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3H:v2-system-context-feasible-region",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -475,7 +478,7 @@
       "assessedConstruct": "A.3H",
       "taskType": "modeling",
       "representation": "context",
-      "prompt": "Two constraints on a feasible plan are $y\\ge {{m1}}x{{b1|signed}}$ and $y\\le {{m2}}x{{b2|signed}}$. Construct the graph of all ordered pairs satisfying BOTH constraints.",
+      "prompt": "Two constraints on a feasible plan are $y\\ge {{m1|coef}}x{{b1|term}}$ and $y\\le {{m2|coef}}x{{b2|term}}$. Construct the graph of all ordered pairs satisfying BOTH constraints.",
       "type": "systemsWorkspace",
       "mode": "inequalities",
       "interaction": "construct",
@@ -503,13 +506,13 @@
       "solutionReview": {
         "headline": "Graph each boundary with its own style and side, then keep only the region that satisfies both constraints.",
         "reasoning": [
-          "First inequality $y\\ge {{m1}}x{{b1|signed}}$: the boundary passes through $(0,{{b1}})$ and $(1,{{p1}})$. $\\ge$ includes equality, so the line is solid; shade above it.",
-          "Second inequality $y\\le {{m2}}x{{b2|signed}}$: the boundary passes through $(0,{{b2}})$ and $(1,{{p2}})$. $\\le$ includes equality, so the line is solid; shade below it.",
+          "First inequality $y\\ge {{m1|coef}}x{{b1|term}}$: the boundary passes through $(0,{{b1}})$ and $(1,{{p1}})$. $\\ge$ includes equality, so the line is solid; shade above it.",
+          "Second inequality $y\\le {{m2|coef}}x{{b2|term}}$: the boundary passes through $(0,{{b2}})$ and $(1,{{p2}})$. $\\le$ includes equality, so the line is solid; shade below it.",
           "A feasible plan must meet both constraints, so the solution is the overlap: above the first line AND below the second. The first line rises (slope ${{m1}}$) and the second falls (slope ${{m2}}$), so the overlap is the wedge to the left of where they cross.",
           "Check $(0,{{t}})$: ${{t}}\\ge {{b1}}$ and ${{t}}\\le {{b2}}$ are both true, so this point is in the overlap."
         ],
         "commonError": "Shading everything that satisfies either inequality. The point $(0,{{u}})$ is above the first line, but ${{u}}\\le {{b2}}$ is false, so it is not a solution.",
-        "answerSummary": "Solid $y={{m1}}x{{b1|signed}}$ shaded above, solid $y={{m2}}x{{b2|signed}}$ shaded below; only the overlapping wedge, which contains $(0,{{t}})$, is the solution."
+        "answerSummary": "Solid $y={{m1|coef}}x{{b1|term}}$ shaded above, solid $y={{m2|coef}}x{{b2|term}}$ shaded below; only the overlapping wedge, which contains $(0,{{t}})$, is the solution."
       },
       "attemptFeedback": [
         "Do not stop after one inequality; the final region must satisfy both at once."
@@ -556,7 +559,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3H:v2-system-error-no-overlap",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -565,7 +568,7 @@
       "assessedConstruct": "A.3H",
       "taskType": "errorAnalysis",
       "representation": "verbal",
-      "prompt": "A student graphs $y>{{m1}}x{{b1|signed}}$ and $y\\le {{m2}}x{{b2|signed}}$ but shades the UNION of the two half-planes. Correct the error by constructing both graphs and showing only the system's overlap.",
+      "prompt": "A student graphs $y>{{m1|coef}}x{{b1|term}}$ and $y\\le {{m2|coef}}x{{b2|term}}$ but shades the UNION of the two half-planes. Correct the error by constructing both graphs and showing only the system's overlap.",
       "type": "systemsWorkspace",
       "mode": "inequalities",
       "interaction": "construct",
@@ -593,14 +596,14 @@
       "solutionReview": {
         "headline": "A system is solved by the intersection of the two half-planes, not their union.",
         "reasoning": [
-          "First inequality $y>{{m1}}x{{b1|signed}}$: the boundary passes through $(0,{{b1}})$ and $(1,{{p1}})$. $>$ is strict, so the line is dashed; shade above it.",
-          "Second inequality $y\\le {{m2}}x{{b2|signed}}$: the boundary passes through $(0,{{b2}})$ and $(1,{{p2}})$. $\\le$ includes equality, so the line is solid; shade below it.",
+          "First inequality $y>{{m1|coef}}x{{b1|term}}$: the boundary passes through $(0,{{b1}})$ and $(1,{{p1}})$. $>$ is strict, so the line is dashed; shade above it.",
+          "Second inequality $y\\le {{m2|coef}}x{{b2|term}}$: the boundary passes through $(0,{{b2}})$ and $(1,{{p2}})$. $\\le$ includes equality, so the line is solid; shade below it.",
           "The student's union also shades points such as $(0,{{u}})$: it is above the first line, but ${{u}}\\le {{b2}}$ is false, so it fails the second inequality. A system keeps only points that satisfy both, so erase everything outside the overlap.",
           "The solution is the overlap: above the first line AND below the second. The first line rises (slope ${{m1}}$) and the second falls (slope ${{m2}}$), so the overlap is the wedge to the left of where they cross.",
           "Check $(0,{{t}})$: ${{t}}>{{b1}}$ and ${{t}}\\le {{b2}}$ are both true, so this point is in the overlap."
         ],
         "commonError": "Shading the union, which also includes points that satisfy only one inequality. Test a point in each shaded piece: it must make both inequalities true.",
-        "answerSummary": "Dashed $y={{m1}}x{{b1|signed}}$ shaded above, solid $y={{m2}}x{{b2|signed}}$ shaded below; only the overlapping wedge, which contains $(0,{{t}})$, is the solution."
+        "answerSummary": "Dashed $y={{m1|coef}}x{{b1|term}}$ shaded above, solid $y={{m2|coef}}x{{b2|term}}$ shaded below; only the overlapping wedge, which contains $(0,{{t}})$, is the solution."
       },
       "attemptFeedback": [
         "Do not stop after one inequality; the final region must satisfy both at once."

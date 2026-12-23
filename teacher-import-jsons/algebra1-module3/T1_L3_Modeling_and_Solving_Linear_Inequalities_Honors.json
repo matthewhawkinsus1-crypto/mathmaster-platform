@@ -1922,7 +1922,7 @@
             "Only whole numbers make sense in the situation: check the whole number you choose in the original inequality."
           ],
           "scaffold": {
-            "prompt": "Let’s back up. A goal of “at least” an amount uses which symbol?",
+            "prompt": "Let’s back up. Which symbol means “at least”?",
             "options": [
               "≤",
               "≥"

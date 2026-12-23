@@ -1207,7 +1207,8 @@
               }
             },
             "derived": {
-              "d": "a * s + c"
+              "d": "a * s + c",
+              "sol": "(s^n - b)/m"
             },
             "constraints": [
               "10 * (n - 4) + s > 0",
@@ -2299,7 +2300,8 @@
               }
             },
             "derived": {
-              "d": "a * s + c"
+              "d": "a * s + c",
+              "sol": "(s^n - b)/m"
             },
             "constraints": [
               "10 * (n - 4) * (n - 4) + s > 0",

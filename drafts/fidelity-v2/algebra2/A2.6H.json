@@ -80,7 +80,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6H:v2-average-speed-equation",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -252,7 +252,7 @@
               "Add those three times to get the actual total travel time.",
               "Set that sum equal to total distance divided by the unknown average speed v."
             ],
-            "answerSummary": "Form one three-term rational time equation in v; do not solve it."
+            "answerSummary": "$\\frac{{{d1}}}{{{v1}}}+\\frac{{{d2}}}{{{v2}}}+\\frac{{{d3}}}{{{v3}}}=\\frac{{{dist}}}{v}$"
           },
           "attemptFeedback": [
             "Model each segment time separately before writing the one total-time equation."

@@ -1467,7 +1467,7 @@
               "Check: √(8 + 7) = √15 and √(2 · 8 − 1) = √15, so x = 8 is a solution."
             ],
             "answerSummary": "x = 8",
-            "commonError": "With a square root on each side, squaring removes both radicals at once."
+            "commonError": "Squaring what is inside too: (√(x + 7))² is x + 7, not (x + 7)²."
           }
         },
         {

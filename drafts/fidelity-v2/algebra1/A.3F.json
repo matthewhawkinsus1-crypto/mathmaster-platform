@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3F:v2-workspace-solve",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -20,12 +20,12 @@
       "assessedConstruct": "A.3F",
       "taskType": "representationTranslation",
       "representation": "graph",
-      "prompt": "Graph the system $y={{m1}}x {{b1|signed}}$ and $y={{m2}}x {{b2|signed}}$ and identify the intersection.",
+      "prompt": "Graph the system $y={{m1|coef}}x {{b1|term}}$ and $y={{m2|coef}}x {{b2|term}}$ and identify the intersection.",
       "solutionReview": {
         "headline": "Connect the representation to the mathematics.",
         "reasoning": [
           "The solution is the point that satisfies both equations.",
-          "The generated lines share the point $({{x}},{{y}})$ and have different slopes, so the solution is unique."
+          "Set the right sides equal: ${{m1|coef}}x{{b1|term}}={{m2|coef}}x{{b2|term}}$. Solving gives $x={{x}}$, and then $y={{y}}$."
         ],
         "answerSummary": "The solution is $({{x}},{{y}})$."
       },
@@ -80,7 +80,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3F:v2-substitution",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -89,7 +89,7 @@
       "assessedConstruct": "A.3F",
       "taskType": "procedural",
       "representation": "symbolic",
-      "prompt": "Solve the system $y={{m1}}x {{b1|signed}}$ and $y={{m2}}x {{b2|signed}}$. Give the solution as an ordered pair.",
+      "prompt": "Solve the system $y={{m1|coef}}x {{b1|term}}$ and $y={{m2|coef}}x {{b2|term}}$. Give the solution as an ordered pair.",
       "solutionReview": {
         "headline": "Connect the representation to the mathematics.",
         "reasoning": [
@@ -149,7 +149,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3F:v2-context-system",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -158,12 +158,12 @@
       "assessedConstruct": "A.3F",
       "taskType": "application",
       "representation": "context",
-      "prompt": "Two services charge ${{m1}}x {{b1|signed}}$ and ${{m2}}x {{b2|signed}}$ dollars for $x$ units. At how many units are their costs equal?",
+      "prompt": "Two services charge ${{m1|coef}}x {{b1|term}}$ and ${{m2|coef}}x {{b2|term}}$ dollars for $x$ units. At how many units are their costs equal?",
       "solutionReview": {
-        "headline": "Connect the representation to the mathematics.",
+        "headline": "Equal costs mean the two expressions are equal.",
         "reasoning": [
-          "Equal costs occur at the intersection of the two linear models.",
-          "Set the expressions equal and solve; the constructed crossing occurs at the generated input."
+          "The costs are equal when ${{m1|coef}}x{{b1|term}}={{m2|coef}}x{{b2|term}}$.",
+          "Subtract ${{m1|coef}}x$ and {{b2}} from both sides: ${{dl}}={{dm|coef}}x$. So $x={{x}}$."
         ],
         "answerSummary": "The costs are equal at $x={{x}}$."
       },
@@ -198,7 +198,9 @@
         },
         "derived": {
           "y": "m1*x+b1",
-          "b2": "y-m2*x"
+          "b2": "y-m2*x",
+          "dm": "m2-m1",
+          "dl": "b1-b2"
         },
         "constraints": [
           "b2>=0"
@@ -221,7 +223,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3F:v2-classify-parallel",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -230,7 +232,7 @@
       "assessedConstruct": "A.3F",
       "taskType": "errorAnalysis",
       "representation": "verbal",
-      "prompt": "A student says two lines with the same slope must be the same line and therefore have infinitely many solutions. For $y={{m}}x{{b1|signed}}$ and $y={{m}}x{{b2|signed}}$, correct the claim by entering the number of solutions.",
+      "prompt": "A student says two lines with the same slope must be the same line and therefore have infinitely many solutions. For $y={{m|coef}}x{{b1|term}}$ and $y={{m|coef}}x{{b2|term}}$, correct the claim by entering the number of solutions.",
       "solutionReview": {
         "headline": "Connect the representation to the mathematics.",
         "reasoning": [
@@ -288,7 +290,7 @@
           "coverageKey": "adaptive-d3b3-compare-parallel-and-equivalent-systems",
           "dok": 3,
           "difficultyBand": 3,
-          "prompt": "Compare two systems. System I is $y={{m}}x{{b1|signed}}$ and $y={{m}}x{{b2|signed}}$. System II is $y={{m}}x{{b1|signed}}$ and $2y={{twoM}}x{{twoB1|signed}}$. Determine the number of solutions for EACH system and explain what the intercept comparison reveals.",
+          "prompt": "Compare two systems. System I is $y={{m|coef}}x{{b1|term}}$ and $y={{m|coef}}x{{b2|term}}$. System II is $y={{m|coef}}x{{b1|term}}$ and $2y={{twoM|coef}}x{{twoB1|term}}$. Determine the number of solutions for EACH system and explain what the intercept comparison reveals.",
           "responseFields": [
             {
               "id": "system1",
@@ -385,7 +387,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3F:v2-recover-intercept",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -394,12 +396,12 @@
       "assessedConstruct": "A.3F",
       "taskType": "reverseReasoning",
       "representation": "symbolic",
-      "prompt": "The lines $y={{m1}}x {{b1|signed}}$ and $y={{m2}}x+b$ intersect at $({{x}},{{y}})$. Find $b$.",
+      "prompt": "The lines $y={{m1|coef}}x {{b1|term}}$ and $y={{m2|coef}}x+b$ intersect at $({{x}},{{y}})$. Find $b$.",
       "solutionReview": {
         "headline": "Connect the representation to the mathematics.",
         "reasoning": [
           "At the intersection, the point lies on both lines.",
-          "Substitute $({{x}},{{y}})$ into the second equation and solve for its intercept."
+          "Put the point into the second equation: ${{y}}={{m2}}({{x}})+b$. So $b={{b2}}$."
         ],
         "answerSummary": "$b={{b2}}$"
       },
@@ -455,7 +457,7 @@
           "difficultyBand": 4,
           "taskType": "errorAnalysis",
           "representation": "multipleRepresentation",
-          "prompt": "The system is $y={{m1}}x{{b1|signed}}$ and $y={{m2}}x{{b2|signed}}$. A student proposes $({{wrongX}},{{wrongY}})$ because it satisfies the FIRST equation. Test the point in BOTH equations, explain why satisfying one equation is not enough, and give the actual intersection.",
+          "prompt": "The system is $y={{m1|coef}}x{{b1|term}}$ and $y={{m2|coef}}x{{b2|term}}$. A student proposes $({{wrongX}},{{wrongY}})$ because it satisfies the FIRST equation. Test the point in BOTH equations, explain why satisfying one equation is not enough, and give the actual intersection.",
           "responseFields": [
             {
               "id": "first-at-proposed",
@@ -502,7 +504,7 @@
             "headline": "A system solution belongs to both lines simultaneously.",
             "reasoning": [
               "At x={{wrongX}}, the first line gives {{wrongY}} but the second gives {{secondWrongY}}, so the proposed ordered pair fails the second equation.",
-              "The generated lines were constructed to meet at $({{x}},{{y}})$.",
+              "Set the right sides equal: ${{m1|coef}}x{{b1|term}}={{m2|coef}}x{{b2|term}}$. Solving gives $x={{x}}$.",
               "Substituting x={{x}} into both equations returns y={{y}}."
             ],
             "answerSummary": "The proposal is invalid; the actual solution is $({{x}},{{y}})$."

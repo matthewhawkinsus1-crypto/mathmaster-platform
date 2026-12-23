@@ -63,7 +63,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6D:v2-pair-midpoint-reverse",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -128,7 +128,8 @@
         },
         "derived": {
           "left": "center-d",
-          "right": "center+d"
+          "right": "center+d",
+          "neg_center": "-center"
         }
       },
       "variants": [
@@ -188,10 +189,10 @@
             "headline": "A half-unit center can be represented cleanly by scaling the whole distance equation.",
             "reasoning": [
               "The midpoint of {{left}} and {{right}} is {{center}}, and each point is {{d}} units from that center.",
-              "The center-distance model is $|x-({{center}})|={{d}}$.",
-              "Multiplying both sides by 2 gives the equivalent scaled relation $|2x-({{center2}})|={{d2}}$."
+              "The center-distance model is $|x{{neg_center|term}}|={{d}}$.",
+              "Multiplying both sides by 2 gives the equivalent scaled relation $|2x-{{center2}}|={{d2}}$."
             ],
-            "answerSummary": "Center {{center}}, distance {{d}}, scaled equation $|2x-({{center2}})|={{d2}}$."
+            "answerSummary": "Center {{center}}, distance {{d}}, scaled equation $|2x-{{center2}}|={{d2}}$."
           },
           "attemptFeedback": [
             "Use the midpoint and half-distance first, then scale the entire relation consistently."
@@ -231,7 +232,8 @@
               "center": "center2/2",
               "d": "d2/2",
               "left": "(center2-d2)/2",
-              "right": "(center2+d2)/2"
+              "right": "(center2+d2)/2",
+              "neg_center": "-center"
             }
           }
         }
@@ -241,9 +243,9 @@
         "reasoning": [
           "The midpoint of {{left}} and {{right}} is {{center}}, so {{center}} is the center of the absolute-value equation.",
           "Each marked value is {{d}} units from the center.",
-          "A number whose distance from {{center}} is {{d}} satisfies $|x-{{center}}|={{d}}$."
+          "A number whose distance from {{center}} is {{d}} satisfies $|x{{neg_center|term}}|={{d}}$."
         ],
-        "answerSummary": "Center {{center}}, distance {{d}}, equation $|x-{{center}}|={{d}}$."
+        "answerSummary": "Center {{center}}, distance {{d}}, equation $|x{{neg_center|term}}|={{d}}$."
       }
     },
     {
@@ -341,7 +343,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6D:v2-scaled-equation-from-two-solutions",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -407,17 +409,18 @@
           "left": "center-d",
           "right": "center+d",
           "b": "-m*center",
-          "rhs": "m*d"
+          "rhs": "m*d",
+          "neg_center": "-center"
         }
       },
       "solutionReview": {
         "headline": "A scaled absolute-value equation can represent the same two symmetric solutions.",
         "reasoning": [
           "The two allowed values are centered at {{center}} and are {{d}} units from that center.",
-          "The center-distance form is $|x-{{center}}|={{d}}$.",
-          "Multiplying the inside and the right side by {{m}} gives the equivalent relation $|{{m}}x{{b|signed}}|={{rhs}}$."
+          "The center-distance form is $|x{{neg_center|term}}|={{d}}$.",
+          "Multiplying the inside and the right side by {{m}} gives the equivalent relation $|{{m|coef}}x{{b|term}}|={{rhs}}$."
         ],
-        "answerSummary": "Center {{center}}; one equivalent equation is $|{{m}}x{{b|signed}}|={{rhs}}$."
+        "answerSummary": "Center {{center}}; one equivalent equation is $|{{m|coef}}x{{b|term}}|={{rhs}}$."
       }
     },
     {
@@ -428,7 +431,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6D:v2-missing-absolute-error-repair",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -437,7 +440,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "errorAnalysis",
-      "prompt": "A quantity ${{m}}x{{b|signed}}$ must be exactly {{d}} units from zero. A student writes ${{m}}x{{b|signed}}={{d}}$, which captures only one direction. Diagnose the error and formulate the corrected equation. Do not solve it.",
+      "prompt": "A quantity ${{m|coef}}x{{b|term}}$ must be exactly {{d}} units from zero. A student writes ${{m|coef}}x{{b|term}}={{d}}$, which captures only one direction. Diagnose the error and formulate the corrected equation. Do not solve it.",
       "responseFields": [
         {
           "id": "diagnosis",
@@ -498,7 +501,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A measurement x must be exactly {{d}} units from {{h}}. A student writes $x-({{h}})={{d}}$, which captures only the value on one side of {{h}}. Diagnose the modeling error and formulate the corrected absolute-value equation. Do not solve it.",
+          "prompt": "A measurement x must be exactly {{d}} units from {{h}}. A student writes ${{h|xshift}}={{d}}$, which captures only the value on one side of {{h}}. Diagnose the modeling error and formulate the corrected absolute-value equation. Do not solve it.",
           "responseFields": [
             {
               "id": "diagnosis",
@@ -531,11 +534,11 @@
           "solutionReview": {
             "headline": "Distance from a center is represented by absolute value.",
             "reasoning": [
-              "The equation $x-({{h}})={{d}}$ captures only the point to one side of {{h}}.",
+              "The equation ${{h|xshift}}={{d}}$ captures only the point to one side of {{h}}.",
               "Absolute value represents either direction with the same distance.",
-              "The corrected model is $|x-({{h}})|={{d}}$."
+              "The corrected model is $|x{{neg_h|term}}|={{d}}$."
             ],
-            "answerSummary": "$|x-({{h}})|={{d}}$"
+            "answerSummary": "$|x{{neg_h|term}}|={{d}}$"
           },
           "attemptFeedback": [
             "Repair the model only; do not solve for the two x-values."
@@ -555,6 +558,9 @@
                 "min": 2,
                 "max": 10
               }
+            },
+            "derived": {
+              "neg_h": "-h"
             }
           }
         }
@@ -562,10 +568,10 @@
       "solutionReview": {
         "headline": "A one-sided linear equation does not represent distance in both directions.",
         "reasoning": [
-          "The equation ${{m}}x{{b|signed}}={{d}}$ captures only the positive signed difference.",
+          "The equation ${{m|coef}}x{{b|term}}={{d}}$ captures only the positive signed difference.",
           "Distance from zero must allow the expression to be either {{d}} or -{{d}}, which absolute value encodes in one equation."
         ],
-        "answerSummary": "$|{{m}}x{{b|signed}}|={{d}}$."
+        "answerSummary": "$|{{m|coef}}x{{b|term}}|={{d}}$."
       }
     }
   ]

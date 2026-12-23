@@ -5057,7 +5057,7 @@
           "hints": [
             "A negative product means one number is positive and the other is negative.",
             "Try each factor pair of 15 with one of its two numbers negative.",
-            "The sum is negative, so the larger of the two numbers is the negative one."
+            "The sum is negative, so the number farther from 0 is the negative one."
           ],
           "scaffold": {
             "prompt": "Let’s back up. Two numbers multiply to −15. Their signs are…",
@@ -5862,7 +5862,7 @@
               "2√3 + 3√3 = (2 + 3)√3 = 5√3."
             ],
             "answerSummary": "5√3",
-            "commonError": "Adding the radicands to get √39: radicals add like terms, not by adding what is under the roots."
+            "commonError": "Adding the radicands to get √39: only like radicals combine, and you add the numbers in front."
           }
         },
         {

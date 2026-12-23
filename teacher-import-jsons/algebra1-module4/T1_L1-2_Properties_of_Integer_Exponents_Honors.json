@@ -298,7 +298,7 @@
               "match": [
                 "{{bxn}}"
               ],
-              "message": "An exponent counts factors: {{b}}^{{n}} is {{b}} times itself {{n}} times, not {{b}} · {{n}}."
+              "message": "An exponent counts factors. {{b}}^{{n}} is {{n}} factors of {{b}} multiplied together, not {{b}} · {{n}}."
             },
             {
               "field": "negativePower",
@@ -2562,9 +2562,9 @@
               "answer": "{{k}}",
               "optionRationales": {
                 "{{k}}": "Right: (x^{{p}})^{{q}} = x^({{p}}·{{q}}), and dividing by x^k subtracts k.",
-                "{{dAdded}}": "This adds k. Dividing by x^k subtracts k from the exponent.",
+                "{{dAdded}}": "This subtracts in the wrong order: {{p}}·{{q}} − k must equal {{r}}.",
                 "{{dNoSubtraction}}": "This leaves out the division by x^k.",
-                "{{dReversed}}": "This subtracts in the wrong order: {{p}}·{{q}} − k must equal {{r}}."
+                "{{dReversed}}": "This adds k. Dividing by x^k subtracts k from the exponent."
               }
             }
           ],

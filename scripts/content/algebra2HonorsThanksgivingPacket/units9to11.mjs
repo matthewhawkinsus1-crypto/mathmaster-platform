@@ -187,7 +187,7 @@ const unit9 = unit(9, 'nth roots and operations with radical expressions', U9, [
       '√12 = √4 · √3 = 2√3.',
       '√27 = √9 · √3 = 3√3.',
       '2√3 + 3√3 = (2 + 3)√3 = 5√3.',
-    ], '5√3', 'Adding the radicands to get √39: radicals add like terms, not by adding what is under the roots.'],
+    ], '5√3', 'Adding the radicands to get √39: only like radicals combine, and you add the numbers in front.'],
   }),
   item('tgp-u9-5', {
     standards: ['A2.7G'], dok: 2, band: 3, actions: ['multipleResponses'],

@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9B:v2-growth-rate",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -33,7 +33,7 @@
         "Separate the initial value from the multiplicative factor, then convert between growth/decay factor and percent change."
       ],
       "supportHints": [
-        "In a(b)^x, a is the initial value and b is the multiplicative factor; growth percent is b-1 and decay percent is 1-b."
+        "In a(b)^x, a is the initial value and b is the multiplicative factor; growth percent is 100(b-1) and decay percent is 100(1-b)."
       ],
       "generator": {
         "parameters": {
@@ -66,7 +66,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9B:v2-initial-value",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -88,7 +88,7 @@
         "Separate the initial value from the multiplicative factor, then convert between growth/decay factor and percent change."
       ],
       "supportHints": [
-        "In a(b)^x, a is the initial value and b is the multiplicative factor; growth percent is b-1 and decay percent is 1-b."
+        "In a(b)^x, a is the initial value and b is the multiplicative factor; growth percent is 100(b-1) and decay percent is 100(1-b)."
       ],
       "generator": {
         "parameters": {
@@ -121,7 +121,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9B:v2-decay-percent",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -143,7 +143,7 @@
         "Separate the initial value from the multiplicative factor, then convert between growth/decay factor and percent change."
       ],
       "supportHints": [
-        "In a(b)^x, a is the initial value and b is the multiplicative factor; growth percent is b-1 and decay percent is 1-b."
+        "In a(b)^x, a is the initial value and b is the multiplicative factor; growth percent is 100(b-1) and decay percent is 100(1-b)."
       ],
       "generator": {
         "parameters": {
@@ -176,7 +176,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9B:v2-growth-factor",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -198,7 +198,7 @@
         "Separate the initial value from the multiplicative factor, then convert between growth/decay factor and percent change."
       ],
       "supportHints": [
-        "In a(b)^x, a is the initial value and b is the multiplicative factor; growth percent is b-1 and decay percent is 1-b."
+        "In a(b)^x, a is the initial value and b is the multiplicative factor; growth percent is 100(b-1) and decay percent is 100(1-b)."
       ],
       "generator": {
         "parameters": {
@@ -249,7 +249,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9B:v2-recover-start",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -271,7 +271,7 @@
         "Separate the initial value from the multiplicative factor, then convert between growth/decay factor and percent change."
       ],
       "supportHints": [
-        "In a(b)^x, a is the initial value and b is the multiplicative factor; growth percent is b-1 and decay percent is 1-b."
+        "In a(b)^x, a is the initial value and b is the multiplicative factor; growth percent is 100(b-1) and decay percent is 100(1-b)."
       ],
       "generator": {
         "parameters": {
@@ -530,7 +530,7 @@
             },
             "derived": {
               "pct": "round((base-1)*100)",
-              "q1": "a*base"
+              "q1": "round(100*a*base)/100"
             }
           }
         }

@@ -528,7 +528,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2I:v2-reverse-build-system-from-solution",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -555,10 +555,10 @@
       "solutionReview": {
         "headline": "Each graphed line contributes one equation to the system.",
         "reasoning": [
-          "Model A has slope {{m1}} and $y$-intercept {{b1}}, so $y={{m1}}x{{b1|signed}}$.",
-          "Model B has slope {{m2}} and $y$-intercept {{b2}}, so $y={{m2}}x{{b2|signed}}$."
+          "Model A has slope {{m1}} and $y$-intercept {{b1}}, so $y={{m1|coef}}x{{b1|term}}$.",
+          "Model B has slope {{m2}} and $y$-intercept {{b2}}, so $y={{m2|coef}}x{{b2|term}}$."
         ],
-        "answerSummary": "The system is $y={{m1}}x{{b1|signed}}$ and $y={{m2}}x{{b2|signed}}$."
+        "answerSummary": "The system is $y={{m1|coef}}x{{b1|term}}$ and $y={{m2|coef}}x{{b2|term}}$."
       },
       "attemptFeedback": [
         "Treat the two lines separately: read each slope and each $y$-intercept, then write two equations."

@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7I:v2-square-root-lower-bounded-all-notations",
-      "familyVersion": 4,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21,7 +21,7 @@
       "difficultyBand": 2,
       "dok": 2,
       "taskType": "representationTranslation",
-      "prompt": "For $f(x)={{a}}\\sqrt{x-({{h}})}+({{k}})$ with {{a}}>0, write the **domain and range** in interval notation, inequality notation, and set-builder notation.",
+      "prompt": "For $f(x)={{a|coef}}\\sqrt{x{{neg_h|term}}}{{k|term}}$, write the **domain and range** in interval notation, inequality notation, and set-builder notation.",
       "responseFields": [
         {
           "id": "domain-interval",
@@ -68,8 +68,8 @@
       "solutionReview": {
         "headline": "The radicand controls the domain; the vertical shift and orientation control the range.",
         "reasoning": [
-          "$x-({{h}})\\ge0$, so x≥{{h}}.",
-          "Because {{a}}>0, the square-root graph starts at y={{k}} and rises.",
+          "$x{{neg_h|term}}\\ge0$, so x≥{{h}}.",
+          "Because the number in front is positive, the square-root graph starts at y={{k}} and rises.",
           "The same sets can be written with intervals, inequalities, or set-builder notation."
         ],
         "answerSummary": "Domain x≥{{h}}; range y≥{{k}}, represented three ways each."
@@ -97,6 +97,9 @@
             "min": -8,
             "max": 8
           }
+        },
+        "derived": {
+          "neg_h": "-h"
         }
       }
     },
@@ -108,7 +111,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7I:v2-reflected-square-root-upper-bounded-all-notations",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -117,7 +120,7 @@
       "difficultyBand": 3,
       "dok": 2,
       "taskType": "application",
-      "prompt": "For $g(x)=-{{a}}\\sqrt{x-({{h}})}+({{k}})$, write its domain and range in all three required forms: interval, inequality, and set-builder notation.",
+      "prompt": "For $g(x)=-{{a}}\\sqrt{x{{neg_h|term}}}{{k|term}}$, write its domain and range in all three required forms: interval, inequality, and set-builder notation.",
       "stimulus": {
         "kind": "steps",
         "title": "Feature check",
@@ -206,6 +209,9 @@
             "min": -8,
             "max": 8
           }
+        },
+        "derived": {
+          "neg_h": "-h"
         }
       }
     },
@@ -217,7 +223,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7I:v2-quadratic-range-three-notations",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -226,7 +232,7 @@
       "difficultyBand": 3,
       "dok": 2,
       "taskType": "interpretation",
-      "prompt": "The quadratic $q(x)={{a}}(x-({{h}}))^2+({{k}})$ opens upward. Write its range in interval notation, inequality notation, and set-builder notation.",
+      "prompt": "The quadratic $q(x)={{a|coef}}{{h|xshift}}^2{{k|term}}$ opens upward. Write its range in interval notation, inequality notation, and set-builder notation.",
       "stimulus": {
         "kind": "table",
         "title": "Vertex information",
@@ -311,7 +317,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7I:v2-reciprocal-domain-range-exclusions-all-notations",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -320,7 +326,7 @@
       "difficultyBand": 4,
       "dok": 2,
       "taskType": "representationTranslation",
-      "prompt": "For $r(x)=\\frac{{{a}}}{x-({{h}})}+({{k}})$, write the domain and range in interval notation, inequality/restriction notation, and set-builder notation.",
+      "prompt": "For $r(x)=\\frac{{{a}}}{x{{neg_h|term}}}{{k|term}}$, write the domain and range in interval notation, inequality/restriction notation, and set-builder notation.",
       "stimulus": {
         "kind": "table",
         "title": "Asymptotes",
@@ -425,6 +431,9 @@
             "min": -8,
             "max": 8
           }
+        },
+        "derived": {
+          "neg_h": "-h"
         }
       }
     },
@@ -436,7 +445,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7I:v2-notation-error-full-repair",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -445,7 +454,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "errorAnalysis",
-      "prompt": "A student analyzes $f(x)=-{{a}}\\sqrt{x-({{h}})}+({{k}})$ and writes the range as $({{k}},\\infty)$, $y>{{k}}$, and $\\{y\\mid y>{{k}}\\}$. Diagnose the errors and repair the range in interval, inequality, and set-builder notation.",
+      "prompt": "A student analyzes $f(x)=-{{a}}\\sqrt{x{{neg_h|term}}}{{k|term}}$ and writes the range as $({{k}},\\infty)$, $y>{{k}}$, and $\\{y\\mid y>{{k}}\\}$. Diagnose the errors and repair the range in interval, inequality, and set-builder notation.",
       "stimulus": {
         "kind": "steps",
         "title": "Student range",
@@ -540,6 +549,9 @@
             "min": -8,
             "max": 8
           }
+        },
+        "derived": {
+          "neg_h": "-h"
         }
       },
       "variants": [
@@ -554,7 +566,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student writes the range of $f(x)=-{{a}}\\sqrt{x-({{h}})}+({{k}})$ as $y>{{k}}$. Diagnose the errors, then repair the range in interval, inequality, and set-builder notation.",
+          "prompt": "A student writes the range of $f(x)=-{{a}}\\sqrt{x{{neg_h|term}}}{{k|term}}$ as $y>{{k}}$. Diagnose the errors, then repair the range in interval, inequality, and set-builder notation.",
           "generator": {
             "parameters": {
               "a": {
@@ -572,6 +584,9 @@
                 "min": -4,
                 "max": 4
               }
+            },
+            "derived": {
+              "neg_h": "-h"
             }
           }
         }

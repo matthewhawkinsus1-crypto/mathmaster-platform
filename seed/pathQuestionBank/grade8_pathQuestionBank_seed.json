@@ -12,7 +12,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.2A:gen-irrational-region",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -25,7 +25,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A nested real-number diagram separates Rational and Irrational numbers. Where does $\\sqrt{ {{n}} }$ belong when {{n}} is not a perfect square?",
+      "prompt": "Real numbers are either rational or irrational. Where does $\\sqrt{ {{n}} }$ belong?",
       "choices": [
         {
           "id": "irrational",
@@ -54,7 +54,7 @@
           "${{n}}$ lies between consecutive perfect squares.",
           "Therefore $\\sqrt{ {{n}} }$ cannot be written as a ratio of integers."
         ],
-        "answerSummary": "irrational"
+        "answerSummary": "Irrational numbers"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -91,7 +91,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.2A:gen-integer-subset",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -104,7 +104,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "The integer $-{{n}}$ is placed in a nested set diagram. Which smallest named set contains it?",
+      "prompt": "Which is the smallest set that contains $-{{n}}$?",
       "choices": [
         {
           "id": "integers",
@@ -133,7 +133,7 @@
           "$-{{n}}$ has no fractional part, so it is an integer.",
           "Whole numbers are nonnegative, so this value is outside that subset."
         ],
-        "answerSummary": "integers"
+        "answerSummary": "Integers"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -159,7 +159,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.2A:gen-rational-decimal",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -172,7 +172,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A terminating decimal ${{w}}.{{t}}$ is shown in a real-number Venn diagram. Which statement is true?",
+      "prompt": "Which statement about ${{w}}.{{t}}$ is true?",
       "choices": [
         {
           "id": "rational",
@@ -201,7 +201,7 @@
           "A terminating decimal can be written over a power of 10.",
           "Its nonzero decimal part means it is not an integer."
         ],
-        "answerSummary": "rational"
+        "answerSummary": "It is rational because it can be written as a fraction."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -232,7 +232,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.2A:gen-subset-counterexample",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -245,7 +245,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A student says every real number is rational. Compare $\\sqrt{ {{n}} }$ with ${{r}}/2$. Which generated value is a counterexample?",
+      "prompt": "A student says every real number is rational. Which of these numbers is a counterexample?",
       "choices": [
         {
           "id": "root",
@@ -270,7 +270,7 @@
           "$\\sqrt{ {{n}} }$ is real but irrational because {{n}} is not a perfect square.",
           "${{r}}/2$ is rational because it is a ratio of integers."
         ],
-        "answerSummary": "root"
+        "answerSummary": "$\\sqrt{ {{n}} }$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -312,7 +312,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.2A:gen-classify-pi-scale",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -354,7 +354,7 @@
           "${{m}}$ is a nonzero rational number.",
           "Multiplying it by irrational $\\pi$ does not turn the result into a rational number."
         ],
-        "answerSummary": "irrational"
+        "answerSummary": "Irrational numbers"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -380,7 +380,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.2B:gen-lower-bound",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -405,8 +405,8 @@
       "solutionReview": {
         "headline": "Compare the radicand with nearby perfect squares.",
         "reasoning": [
-          "${{k}}^2<{{n}}<({{k}}+1)^2$.",
-          "So ${{k}}<\\sqrt{ {{n}} }<{{k}}+1$."
+          "${{k}}^2<{{n}}<{{k1}}^2$.",
+          "So ${{k}}<\\sqrt{ {{n}} }<{{k1}}$."
         ],
         "answerSummary": "{{k}}"
       },
@@ -430,7 +430,8 @@
           }
         },
         "derived": {
-          "n": "k*k+d"
+          "n": "k*k+d",
+          "k1": "k+1"
         },
         "constraints": [
           "d<2*k+1"
@@ -445,7 +446,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.2B:gen-nearest-tenth",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -470,7 +471,7 @@
       "solutionReview": {
         "headline": "Use nearby perfect squares, then round the square root to the nearest tenth.",
         "reasoning": [
-          "${{k}}^2<{{n}}<({{k}}+1)^2$.",
+          "${{k}}^2<{{n}}<{{k1}}^2$.",
           "Rounding $\\sqrt{ {{n}} }$ to the nearest tenth gives {{approx}} units."
         ],
         "answerSummary": "{{approx}}"
@@ -496,7 +497,8 @@
         },
         "derived": {
           "n": "k*k+d",
-          "approx": "round(sqrt(n)*10)/10"
+          "approx": "round(sqrt(n)*10)/10",
+          "k1": "k+1"
         },
         "constraints": [
           "d<2*k+1"
@@ -511,7 +513,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.2B:gen-number-line-order",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -524,19 +526,19 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "On a number line, which order from least to greatest is correct for ${{k}}$, $\\sqrt{ {{n}} }$, and ${{k}}+1$?",
+      "prompt": "On a number line, which order from least to greatest is correct for ${{k}}$, $\\sqrt{ {{n}} }$, and ${{k1}}$?",
       "choices": [
         {
           "id": "correctOrder",
-          "label": "${{k}}<\\sqrt{ {{n}} }<{{k}}+1$"
+          "label": "${{k}}<\\sqrt{ {{n}} }<{{k1}}$"
         },
         {
           "id": "rootFirst",
-          "label": "$\\sqrt{ {{n}} }<{{k}}<{{k}}+1$"
+          "label": "$\\sqrt{ {{n}} }<{{k}}<{{k1}}$"
         },
         {
           "id": "rootLast",
-          "label": "${{k}}<{{k}}+1<\\sqrt{ {{n}} }$"
+          "label": "${{k}}<{{k1}}<\\sqrt{ {{n}} }$"
         }
       ],
       "responseFields": [
@@ -550,10 +552,10 @@
       "solutionReview": {
         "headline": "A non-perfect square root lies between the roots of neighboring perfect squares.",
         "reasoning": [
-          "${{k}}^2<{{n}}<({{k}}+1)^2$.",
+          "${{k}}^2<{{n}}<{{k1}}^2$.",
           "Taking positive square roots preserves that order."
         ],
-        "answerSummary": "correctOrder"
+        "answerSummary": "${{k}}<\\sqrt{ {{n}} }<{{k1}}$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -575,7 +577,8 @@
           }
         },
         "derived": {
-          "n": "k*k+d"
+          "n": "k*k+d",
+          "k1": "k+1"
         },
         "constraints": [
           "d<2*k+1"
@@ -677,7 +680,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.2B:gen-pi-comparison",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -690,7 +693,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Using $\\pi\\approx3.14$, compare $\\pi$ with ${{n}}/100$. Which generated statement is true?",
+      "prompt": "Use $\\pi\\approx3.14$ to compare $\\pi$ with ${{n}}/100$. Which statement is true?",
       "choices": [
         {
           "id": "piSmaller",
@@ -715,7 +718,7 @@
           "Use $\\pi\\approx3.14$.",
           "Because {{n}}/100 is greater than 3.14, $\\pi$ is smaller."
         ],
-        "answerSummary": "piSmaller"
+        "answerSummary": "$\\pi<{{n}}/100$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -879,7 +882,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.2C:gen-valid-form",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -892,7 +895,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Which expression using generated coefficient {{c}} and exponent {{e}} is written in valid scientific notation?",
+      "prompt": "Which expression is written in scientific notation?",
       "choices": [
         {
           "id": "validSci",
@@ -921,7 +924,7 @@
           "The coefficient {{c}} lies in the required interval.",
           "The other coefficients are outside the standard form."
         ],
-        "answerSummary": "validSci"
+        "answerSummary": "${{c}}\\times10^{{e}}$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -1014,7 +1017,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.2C:gen-compare-magnitudes",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -1027,7 +1030,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Quantity A uses coefficient {{c1}} and an exponent one greater than {{e}}; Quantity B uses coefficient {{c2}} and exponent {{e}}. Which generated quantity is larger?",
+      "prompt": "Two quantities are written in scientific notation. Which quantity is larger?",
       "choices": [
         {
           "id": "higherExponent",
@@ -1068,9 +1071,9 @@
         "headline": "A one-step larger power of ten outweighs any single-digit coefficient difference here.",
         "reasoning": [
           "Quantity A uses power $10^{{e2}}$.",
-          "Quantity B uses $10^{{e}}$, so A is larger for the generated coefficients."
+          "Quantity B uses $10^{{e}}$. One more power of ten is 10 times as large, so A is larger."
         ],
-        "answerSummary": "higherExponent"
+        "answerSummary": "${{c1}}\\times10^{{e2}}$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -1109,7 +1112,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.2D:gen-root-decimal-order",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -1149,9 +1152,9 @@
         "headline": "Approximate the irrational value before comparing all four numbers.",
         "reasoning": [
           "$\\sqrt{ {{n}} }$ is just greater than {{k}}.",
-          "The decimal ${{k}}.{{t}}$ is closer to {{k}}+1, so the displayed order follows."
+          "The decimal ${{k}}.{{t}}$ is closer to {{k1}}, so the displayed order follows."
         ],
-        "answerSummary": "ordered"
+        "answerSummary": "${{k}}<\\sqrt{ {{n}} }<{{k}}.{{t}}<{{k2}}$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -1179,7 +1182,8 @@
         },
         "derived": {
           "n": "k*k+1",
-          "k2": "k+1"
+          "k2": "k+1",
+          "k1": "k+1"
         }
       }
     },
@@ -1191,7 +1195,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.2D:gen-context-temperatures",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -1204,7 +1208,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Four measurements are $-{{a}}$, $-{{b}}/2$, ${{c}}/2$, and {{d}}. Which generated statement identifies the least value?",
+      "prompt": "Four measurements are $-{{a}}$, $-{{b}}/2$, ${{c}}/2$, and {{d}}. Which statement names the least value?",
       "choices": [
         {
           "id": "negativeA",
@@ -1226,10 +1230,10 @@
       "solutionReview": {
         "headline": "On a number line, the more negative value lies farther left.",
         "reasoning": [
-          "$-{{a}}$ is compared with $-{{b}}/2$.",
-          "The constraint makes {{a}} larger in magnitude, so $-{{a}}$ is smaller."
+          "The negative numbers are least, so compare $-{{a}}$ and $-{{b}}/2$.",
+          "$-{{a}}$ is farther left on the number line than $-{{b}}/2$, so $-{{a}}$ is least."
         ],
-        "answerSummary": "negativeA"
+        "answerSummary": "$-{{a}}$ is least."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -1273,7 +1277,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.2D:gen-table-rank",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -1316,7 +1320,7 @@
       "solutionReview": {
         "headline": "Place the square root between its neighboring integers.",
         "reasoning": [
-          "${{k}}^2<{{n}}<({{k}}+1)^2$.",
+          "${{k}}^2<{{n}}<{{k1}}^2$.",
           "So the root is second in the ordered list."
         ],
         "answerSummary": "2"
@@ -1344,7 +1348,8 @@
           "n": "k*k+1",
           "low": "k",
           "high": "k+1",
-          "top": "k+2"
+          "top": "k+2",
+          "k1": "k+1"
         }
       }
     },
@@ -1356,7 +1361,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.2D:gen-reverse-select",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -1369,7 +1374,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Which generated value belongs between {{k}} and {{k}}+1?",
+      "prompt": "Which value is between {{k}} and {{k1}}?",
       "choices": [
         {
           "id": "betweenRoot",
@@ -1377,11 +1382,11 @@
         },
         {
           "id": "below",
-          "label": "${{k}}-1/2$"
+          "label": "${{below}}$"
         },
         {
           "id": "above",
-          "label": "${{k}}+3/2$"
+          "label": "${{above}}$"
         }
       ],
       "responseFields": [
@@ -1395,10 +1400,10 @@
       "solutionReview": {
         "headline": "Use neighboring perfect squares to find a value in the requested interval.",
         "reasoning": [
-          "${{k}}^2<{{n}}<({{k}}+1)^2$.",
-          "Therefore its positive square root lies between {{k}} and {{k}}+1."
+          "${{k}}^2<{{n}}<{{k1}}^2$.",
+          "Therefore its positive square root lies between {{k}} and {{k1}}."
         ],
-        "answerSummary": "betweenRoot"
+        "answerSummary": "$\\sqrt{ {{n}} }$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -1420,7 +1425,10 @@
           }
         },
         "derived": {
-          "n": "k*k+d"
+          "n": "k*k+d",
+          "k1": "k+1",
+          "below": "k-0.5",
+          "above": "k+1.5"
         },
         "constraints": [
           "d<2*k+1"
@@ -1435,7 +1443,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.2D:gen-error-order",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -1471,9 +1479,9 @@
         "headline": "Estimate the irrational number before deciding its position.",
         "reasoning": [
           "$\\sqrt{ {{n}} }$ is only slightly greater than {{k}}.",
-          "${{k}}.8$ is much closer to {{k}}+1, so the root belongs first."
+          "${{k}}.8$ is much closer to {{k1}}, so the root belongs first."
         ],
-        "answerSummary": "rootFirst"
+        "answerSummary": "$\\sqrt{ {{n}} }$ should come first because it is just above {{k}}."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -1490,7 +1498,8 @@
           }
         },
         "derived": {
-          "n": "k*k+1"
+          "n": "k*k+1",
+          "k1": "k+1"
         }
       }
     },
@@ -1777,7 +1786,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.3A:gen-proportion-check",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -1815,7 +1824,7 @@
           "Each image side is {{k}} times its corresponding original side.",
           "Both correct ratios therefore equal {{k}}."
         ],
-        "answerSummary": "sameFactor"
+        "answerSummary": "${{ak}}/{{a}}={{ck}}/{{c}}$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -1858,7 +1867,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.3B:gen-coordinate-image",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -1896,7 +1905,7 @@
           "Multiply the $x$-coordinate by {{k}}.",
           "Multiply the $y$-coordinate by {{k}} as well."
         ],
-        "answerSummary": "scaledPoint"
+        "answerSummary": "$({{xk}},{{yk}})$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -2177,7 +2186,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.3B:gen-compare-attributes",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -2219,7 +2228,7 @@
           "Angle measures stay the same.",
           "Lengths are multiplied by {{k}}, so the figures are similar but not congruent."
         ],
-        "answerSummary": "similarNotCongruent"
+        "answerSummary": "They are similar; side lengths are multiplied by {{k}}."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -2535,7 +2544,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.3C:gen-error-translation",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -2573,7 +2582,7 @@
           "Translations add fixed amounts to coordinates.",
           "This rule multiplies both coordinates by {{k}}, changing size."
         ],
-        "answerSummary": "dilationRule"
+        "answerSummary": "It is a dilation because coordinates are multiplied by {{k}}."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -2676,7 +2685,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.4A:gen-ramp-context",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -2721,7 +2730,7 @@
           },
           "num": {
             "type": "int",
-            "min": 1,
+            "min": 2,
             "max": 12
           }
         },
@@ -2897,7 +2906,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.4A:gen-similar-triangles",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -2935,7 +2944,7 @@
           "Both rise and run are multiplied by {{k}}.",
           "The common factor cancels in the ratio, so slope is unchanged."
         ],
-        "answerSummary": "sameSlope"
+        "answerSummary": "The triangles give the same slope because corresponding legs are proportional."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -3037,7 +3046,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.4B:gen-plot-proportional",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -3100,7 +3109,7 @@
           "At $x=0$, $y=0$.",
           "At $x={{x}}$, $y={{k}}({{x}})={{y}}$; the slope is {{k}}."
         ],
-        "answerSummary": "Review the completed representation."
+        "answerSummary": "The line passes through $(0,0)$ and $({{x}},{{y}})$. The unit rate is {{k}}."
       },
       "attemptFeedback": [
         "Check your representation against the original condition."
@@ -3134,7 +3143,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.4B:gen-table-rate",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -3181,7 +3190,7 @@
       "solutionReview": {
         "headline": "The constant quotient $y/x$ is the slope of a proportional graph.",
         "reasoning": [
-          "For the generated nonzero row, ${{y}}/{{x}}={{k}}$.",
+          "In the second row, ${{y}}/{{x}}={{k}}$.",
           "That unit rate is the graph’s slope."
         ],
         "answerSummary": "{{k}}"
@@ -3282,7 +3291,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.4B:gen-proportional-check",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -3295,7 +3304,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Which generated relationship with rate {{k}} would graph as a proportional line?",
+      "prompt": "Which relationship graphs as a proportional line?",
       "choices": [
         {
           "id": "throughOrigin",
@@ -3320,7 +3329,7 @@
           "$y={{k}}x$ gives $y=0$ when $x=0$.",
           "Adding {{b}} moves the graph off the origin."
         ],
-        "answerSummary": "throughOrigin"
+        "answerSummary": "$y={{k}}x$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -3351,7 +3360,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.4C:gen-table-slope-intercept",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -3364,7 +3373,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A table represents $y=mx+b$ and includes the generated intercept {{b}}. Find the slope $m$.",
+      "prompt": "The table shows a linear relationship. Find the slope $m$.",
       "stimulus": {
         "table": {
           "headers": [
@@ -3519,7 +3528,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.4C:gen-graph-slope",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -3533,7 +3542,7 @@
         "kit": 3
       },
       "type": "functionInvestigation",
-      "prompt": "Graph $y={{m}}x{{b|signed}}$ using the points at $x=0$ and $x={{x}}$, then give the slope.",
+      "prompt": "Graph $y={{m|coef}}x{{b|term}}$ using the points at $x=0$ and $x={{x}}$, then give the slope.",
       "functionSpec": {
         "type": "linear",
         "m": "{{m}}",
@@ -3577,12 +3586,12 @@
         }
       ],
       "solutionReview": {
-        "headline": "The coefficient of $x$ matches the rise-over-run slope between generated points.",
+        "headline": "The coefficient of $x$ matches the rise-over-run slope between two points.",
         "reasoning": [
           "The first point is $(0,{{b}})$.",
           "The second is $({{x}},{{y}})$, producing slope {{m}}."
         ],
-        "answerSummary": "Review the completed representation."
+        "answerSummary": "The slope is {{m}}."
       },
       "attemptFeedback": [
         "Check your representation against the original condition."
@@ -3686,7 +3695,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.4C:gen-error-rate",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -3724,7 +3733,7 @@
           "The rise is {{rise}}, but the run is {{dx}}.",
           "${{rise}}/{{dx}}={{m}}$."
         ],
-        "answerSummary": "divideByRun"
+        "answerSummary": "Divide the rise {{rise}} by the run {{dx}}, giving slope {{m}}."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -3904,7 +3913,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5A:gen-graph-model",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -3956,7 +3965,7 @@
           "Proportional graphs include $(0,0)$.",
           "When $x={{x}}$, $y={{y}}$."
         ],
-        "answerSummary": "Review the completed representation."
+        "answerSummary": "The line passes through $(0,0)$ and $({{x}},{{y}})$."
       },
       "attemptFeedback": [
         "Check your representation against the original condition."
@@ -4052,7 +4061,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5A:gen-compare-representations",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -4065,7 +4074,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Which generated representation with rate {{k}} is proportional?",
+      "prompt": "Which equation is proportional?",
       "choices": [
         {
           "id": "proportionalEq",
@@ -4090,7 +4099,7 @@
           "The first equation gives $y=0$ at $x=0$.",
           "The second begins at {{b}}, so it is not proportional."
         ],
-        "answerSummary": "proportionalEq"
+        "answerSummary": "$y={{k}}x$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -4282,7 +4291,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5B:gen-graph-line",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -4296,7 +4305,7 @@
         "kit": 3
       },
       "type": "functionInvestigation",
-      "prompt": "Graph $y={{m}}x+{{b}}$ using the intercept and one generated point.",
+      "prompt": "Graph $y={{m|coef}}x+{{b}}$. Plot the $y$-intercept and one more point.",
       "functionSpec": {
         "type": "linear",
         "m": "{{m}}",
@@ -4334,7 +4343,7 @@
           "Plot $(0,{{b}})$.",
           "At $x={{x}}$, plot $({{x}},{{y}})$."
         ],
-        "answerSummary": "Review the completed representation."
+        "answerSummary": "The line passes through $(0,{{b}})$ and $({{x}},{{y}})$."
       },
       "attemptFeedback": [
         "Check your representation against the original condition."
@@ -4441,7 +4450,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5B:gen-contrast-proportional",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -4454,7 +4463,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Which generated equation with rate {{m}} and possible intercept {{b}} is non-proportional?",
+      "prompt": "Which equation is not proportional?",
       "choices": [
         {
           "id": "nonProportional",
@@ -4479,7 +4488,7 @@
           "The first equation has starting value {{b}}.",
           "The second passes through the origin."
         ],
-        "answerSummary": "nonProportional"
+        "answerSummary": "$y={{m}}x+{{b}}$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -4510,7 +4519,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5C:gen-difference-pattern",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -4523,15 +4532,15 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Starting from generated output {{a}}, which data pattern suggests a linear relationship?",
+      "prompt": "Each list shows outputs for equally spaced inputs. Which list shows a linear pattern?",
       "choices": [
         {
           "id": "constantDifference",
-          "label": "Outputs {{a}}, {{a2}}, {{a3}}, {{a4}} for equally spaced inputs"
+          "label": "{{a}}, {{a2}}, {{a3}}, {{a4}}"
         },
         {
           "id": "changingDifference",
-          "label": "Outputs {{a}}, {{b2}}, {{b3}}, {{b4}} for equally spaced inputs"
+          "label": "{{a}}, {{b2}}, {{b3}}, {{b4}}"
         }
       ],
       "responseFields": [
@@ -4548,7 +4557,7 @@
           "The first list changes by {{d}} each step.",
           "The second list has changing differences."
         ],
-        "answerSummary": "constantDifference"
+        "answerSummary": "{{a}}, {{a2}}, {{a3}}, {{a4}}"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -4655,7 +4664,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5C:gen-scatter-description",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -4668,7 +4677,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A scatterplot of {{n}} points lies close to a straight path that rises as $x$ increases. Which description fits?",
+      "prompt": "A scatterplot has {{n}} points. They lie close to a straight line that rises from left to right. Which description fits?",
       "choices": [
         {
           "id": "positiveLinear",
@@ -4697,7 +4706,7 @@
           "The direction is upward as $x$ increases.",
           "The points cluster around a straight path rather than a curve."
         ],
-        "answerSummary": "positiveLinear"
+        "answerSummary": "Positive linear association"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -4723,7 +4732,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5C:gen-reverse-situation",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -4761,7 +4770,7 @@
           "Area follows $A=s^2$, which curves as $s$ changes.",
           "Constant-speed distance follows a linear model."
         ],
-        "answerSummary": "curvedGrowth"
+        "answerSummary": "Area of a square versus its side length"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -4865,7 +4874,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5D:gen-predict-line",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -4878,7 +4887,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A trend line is $y={{m}}x+{{b}}$. Predict $y$ when $x={{x}}$.",
+      "prompt": "A trend line is $y={{m|coef}}x+{{b}}$. Predict $y$ when $x={{x}}$.",
       "responseFields": [
         {
           "id": "answer",
@@ -5146,7 +5155,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5D:gen-extrapolation-error",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -5184,7 +5193,7 @@
           "The model was supported only between {{lo}} and {{hi}}.",
           "Using it at {{far}} assumes the same pattern continues well beyond the evidence."
         ],
-        "answerSummary": "extrapolationRisk"
+        "answerSummary": "The prediction is far outside the observed range and may be unreliable."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -5502,7 +5511,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5E:gen-error-intercept",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -5540,7 +5549,7 @@
           "A direct variation has form $y=kx$.",
           "The nonzero constant {{b}} makes this linear but not direct variation."
         ],
-        "answerSummary": "needsZeroIntercept"
+        "answerSummary": "Direct variation must have zero intercept, so the +{{b}} prevents it."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -5571,7 +5580,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5F:gen-equation-sort",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -5584,7 +5593,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Which generated equation with rate {{m}} is proportional?",
+      "prompt": "Which equation is proportional?",
       "choices": [
         {
           "id": "proportional",
@@ -5609,7 +5618,7 @@
           "$y={{m}}x$ passes through $(0,0)$.",
           "Adding {{b}} creates a nonzero intercept."
         ],
-        "answerSummary": "proportional"
+        "answerSummary": "$y={{m}}x$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -5882,7 +5891,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5F:gen-compare-models",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -5920,7 +5929,7 @@
           "Both models have slope {{m}}.",
           "Only Model A has zero intercept."
         ],
-        "answerSummary": "sameRateDifferentStart"
+        "answerSummary": "They have the same rate, but only Model A is proportional."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -5951,7 +5960,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5G:gen-mapping-function",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -5965,7 +5974,7 @@
         "kit": 3
       },
       "type": "relationMapping",
-      "prompt": "Build the mapping for the generated relation beginning with inputs {{a}} and {{b}}, then determine whether it is a function.",
+      "prompt": "Build the mapping for $({{a}},{{u}})$, $({{b}},{{v}})$ and $({{c}},{{u}})$. Then decide whether it is a function.",
       "pairs": [
         {
           "x": "{{a}}",
@@ -5991,10 +6000,10 @@
       "solutionReview": {
         "headline": "A function gives each input exactly one output.",
         "reasoning": [
-          "The generated inputs {{a}}, {{b}}, and {{c}} are distinct.",
+          "The inputs {{a}}, {{b}}, and {{c}} are all different.",
           "Repeated outputs are allowed; repeated inputs with different outputs are not."
         ],
-        "answerSummary": "Review the completed representation."
+        "answerSummary": "Yes, it is a function: each input has exactly one output."
       },
       "attemptFeedback": [
         "Check your representation against the original condition."
@@ -6040,7 +6049,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5G:gen-ordered-pair-check",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -6053,7 +6062,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Using generated input {{x}}, which relation is NOT a function?",
+      "prompt": "Which relation is NOT a function?",
       "choices": [
         {
           "id": "notFunction",
@@ -6078,7 +6087,7 @@
           "The first relation sends input {{x}} to two outputs.",
           "The second relation may repeat an output, which is allowed."
         ],
-        "answerSummary": "notFunction"
+        "answerSummary": "$\\{({{x}},{{y1}}),({{x}},{{y2}})\\}$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -6119,7 +6128,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5G:gen-table-function",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -6132,7 +6141,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A table contains generated inputs {{a}} and {{b}} with the rows shown. Is it a function?",
+      "prompt": "The table shows a relation. Is it a function?",
       "choices": [
         {
           "id": "yesFunction",
@@ -6175,7 +6184,7 @@
           "Inputs {{a}} and {{b}} are distinct.",
           "Each input appears with only one output."
         ],
-        "answerSummary": "yesFunction"
+        "answerSummary": "Yes, each input has exactly one output."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -6216,7 +6225,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5G:gen-reverse-add-pair",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -6254,7 +6263,7 @@
           "Input {{x}} already maps to {{y1}}.",
           "Mapping it also to {{y2}} gives one input two outputs."
         ],
-        "answerSummary": "breaksFunction"
+        "answerSummary": "$({{x}},{{y2}})$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -6295,7 +6304,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5G:gen-vertical-line",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -6308,7 +6317,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A graph has a vertical line that intersects it at {{n}} points. What conclusion follows?",
+      "prompt": "A vertical line crosses a graph at {{n}} points. What does that tell you?",
       "choices": [
         {
           "id": "failsFunction",
@@ -6333,7 +6342,7 @@
           "One vertical line represents one $x$-value.",
           "{{n}} intersections mean that input has multiple $y$-values."
         ],
-        "answerSummary": "failsFunction"
+        "answerSummary": "The graph is not a function."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -6346,7 +6355,7 @@
           "n": {
             "type": "int",
             "min": 2,
-            "max": 15
+            "max": 6
           }
         }
       }
@@ -6359,7 +6368,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5H:gen-context-proportional",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -6372,7 +6381,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "For generated rate {{r}} and possible fee {{fee}}, which situation represents a proportional function?",
+      "prompt": "Which situation represents a proportional function?",
       "choices": [
         {
           "id": "perUnitOnly",
@@ -6397,7 +6406,7 @@
           "With zero items, the first cost is zero.",
           "The second situation still costs {{fee}} at zero items."
         ],
-        "answerSummary": "perUnitOnly"
+        "answerSummary": "Cost is {{r}} dollars per item with no fee."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -6428,7 +6437,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5H:gen-equation-compare",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -6466,7 +6475,7 @@
           "$f(0)=0$.",
           "$g(0)={{b}}$, so $g$ does not pass through the origin."
         ],
-        "answerSummary": "onlyFProportional"
+        "answerSummary": "Only $f$ is proportional."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -6650,7 +6659,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5H:gen-error-fee",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -6663,7 +6672,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A student says a {{r}}-dollar-per-unit rule with a {{fee}}-dollar starting fee is proportional because the rate is constant. What is missing?",
+      "prompt": "A cost has a starting fee of {{fee}} dollars plus {{r}} dollars per unit. A student says the cost is proportional to the number of units because the rate is constant. What is missing?",
       "choices": [
         {
           "id": "startingValueMatters",
@@ -6786,7 +6795,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5I:gen-from-table",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -6799,7 +6808,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Write the equation modeled by the table, which has generated y-intercept {{b}}.",
+      "prompt": "Write the equation of the line modeled by the table.",
       "stimulus": {
         "table": {
           "headers": [
@@ -6880,7 +6889,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5I:gen-from-graph",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -6894,7 +6903,7 @@
         "kit": 3
       },
       "type": "functionInvestigation",
-      "prompt": "For $y={{m}}x+{{b}}$, plot the intercept and the point at $x={{x}}$, then identify the starting value.",
+      "prompt": "For $y={{m|coef}}x+{{b}}$, plot the intercept and the point at $x={{x}}$, then identify the starting value.",
       "functionSpec": {
         "type": "linear",
         "m": "{{m}}",
@@ -6941,9 +6950,9 @@
         "headline": "The graph’s intercept and slope encode the linear equation.",
         "reasoning": [
           "The starting point is $(0,{{b}})$.",
-          "The generated second point is $({{x}},{{y}})$."
+          "At $x={{x}}$, $y={{m}}({{x}})+{{b}}={{y}}$, so the second point is $({{x}},{{y}})$."
         ],
-        "answerSummary": "Review the completed representation."
+        "answerSummary": "The starting value is {{b}}."
       },
       "attemptFeedback": [
         "Check your representation against the original condition."
@@ -7053,7 +7062,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5I:gen-error-model",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -7070,15 +7079,15 @@
       "choices": [
         {
           "id": "correctModel",
-          "label": "$y=-{{r}}x+{{b}}$"
+          "label": "$y={{nr|coef}}x+{{b}}$"
         },
         {
           "id": "wrongSign",
-          "label": "$y={{r}}x+{{b}}$"
+          "label": "$y={{r|coef}}x+{{b}}$"
         },
         {
           "id": "wrongIntercept",
-          "label": "$y=-{{r}}x$"
+          "label": "$y={{nr|coef}}x$"
         }
       ],
       "responseFields": [
@@ -7095,7 +7104,7 @@
           "Decrease by {{r}} means slope $-{{r}}$.",
           "Starting at {{b}} means $b={{b}}$."
         ],
-        "answerSummary": "correctModel"
+        "answerSummary": "$y={{nr|coef}}x+{{b}}$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -7115,6 +7124,9 @@
             "min": 1,
             "max": 12
           }
+        },
+        "derived": {
+          "nr": "-r"
         }
       }
     },
@@ -7250,7 +7262,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.6A:gen-table-missing-height",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -7263,7 +7275,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Use $V=Bh$ with generated base area {{B}} to find the missing height in the table.",
+      "prompt": "Use $V=Bh$ to find the missing height in the table.",
       "stimulus": {
         "table": {
           "headers": [
@@ -7390,7 +7402,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.6A:gen-formula-meaning",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -7428,7 +7440,7 @@
           "Every slice parallel to the base has the same area {{B}}.",
           "Stacking through height {{h}} multiplies area by length."
         ],
-        "answerSummary": "layersOfBase"
+        "answerSummary": "The solid can be viewed as {{h}} layers, each with base area {{B}}."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -7459,7 +7471,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.6B:gen-volume-ratio",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -7501,7 +7513,7 @@
           "Cylinder volume is $Bh$.",
           "Cone volume is $Bh/3$."
         ],
-        "answerSummary": "oneThird"
+        "answerSummary": "The cone volume is one-third of the cylinder volume."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -7593,7 +7605,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.6B:gen-table-relationship",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -7606,7 +7618,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Complete the volume table for congruent-base, equal-height solids with generated base area {{B}}.",
+      "prompt": "A cylinder and a cone have the same base area and the same height. Find the missing volume in the table.",
       "stimulus": {
         "table": {
           "headers": [
@@ -7749,7 +7761,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.6B:gen-formula-error",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -7787,7 +7799,7 @@
           "A cone with the same base and height occupies one-third of a cylinder.",
           "Therefore the formula is $V=Bh/3$."
         ],
-        "answerSummary": "divideByThree"
+        "answerSummary": "Use $V=Bh/3$."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -7818,7 +7830,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.6C:gen-square-area-model",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -7831,7 +7843,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A right triangle has legs {{a}} and {{b}} and hypotenuse {{c}}. Which area relationship matches a square-on-sides diagram?",
+      "prompt": "A right triangle has legs {{a}} and {{b}} and hypotenuse {{c}}. A square is drawn on each side. Which equation compares the areas of the squares?",
       "choices": [
         {
           "id": "pythagoreanArea",
@@ -7856,7 +7868,7 @@
           "The square on each leg has area $a^2$ or $b^2$.",
           "Together they equal the square on the hypotenuse, $c^2$."
         ],
-        "answerSummary": "pythagoreanArea"
+        "answerSummary": "${{a2}}+{{b2}}={{c2}}$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -7899,7 +7911,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.6C:gen-missing-square-area",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -7912,7 +7924,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "In a right-triangle square diagram, the leg-square areas are {{a2}} and {{b2}}. What is the hypotenuse-square area?",
+      "prompt": "A square is drawn on each side of a right triangle. The squares on the two legs have areas {{a2}} and {{b2}}. What is the area of the square on the hypotenuse?",
       "responseFields": [
         {
           "id": "answer",
@@ -8041,7 +8053,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.6C:gen-reverse-leg",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -8054,7 +8066,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A square-on-sides diagram has hypotenuse-square area {{c2}} and one leg-square area {{a2}}. Find the missing leg length.",
+      "prompt": "A square is drawn on each side of a right triangle. The square on the hypotenuse has area {{c2}}. The square on one leg has area {{a2}}. How long is the other leg?",
       "responseFields": [
         {
           "id": "answer",
@@ -8442,7 +8454,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.7A:gen-compare-solids",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -8480,7 +8492,7 @@
           "Cylinder volume is $Bh$.",
           "Cone volume is $Bh/3$."
         ],
-        "answerSummary": "cylinderGreater"
+        "answerSummary": "The cylinder; its volume is three times the cone volume."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -8932,7 +8944,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.7C:gen-ladder-context",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -8945,7 +8957,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A ladder of length {{c}} has its foot {{a}} feet from a wall. How high does it reach?",
+      "prompt": "A ladder {{c}} feet long has its foot {{a}} feet from a wall. How many feet up the wall does it reach?",
       "responseFields": [
         {
           "id": "answer",
@@ -8972,23 +8984,30 @@
         "parameters": {
           "m": {
             "type": "int",
-            "min": 3,
-            "max": 9
+            "min": 2,
+            "max": 5
           },
           "n": {
             "type": "int",
             "min": 1,
-            "max": 6
+            "max": 4
+          },
+          "s": {
+            "type": "int",
+            "min": 1,
+            "max": 4
           }
         },
         "derived": {
-          "a": "m*m-n*n",
-          "b": "2*m*n",
-          "c": "m*m+n*n"
+          "a": "s*(m*m-n*n)",
+          "b": "2*s*m*n",
+          "c": "s*(m*m+n*n)"
         },
         "constraints": [
           "m>n",
-          "a>0"
+          "a>0",
+          "b>a",
+          "c<=41"
         ]
       }
     },
@@ -9000,7 +9019,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.7C:gen-converse-table",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -9013,7 +9032,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Using generated parameters {{m}} and {{n}}, which side set forms a right triangle?",
+      "prompt": "Which side lengths form a right triangle?",
       "choices": [
         {
           "id": "rightTriple",
@@ -9038,7 +9057,7 @@
           "For {{a}}, {{b}}, {{c}}, the equality $a^2+b^2=c^2$ holds.",
           "Changing the largest side breaks that equality."
         ],
-        "answerSummary": "rightTriple"
+        "answerSummary": "{{a}}, {{b}}, {{c}}"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -9152,7 +9171,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.7C:gen-error-sum",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -9190,7 +9209,7 @@
           "Direct side-length addition is not the criterion.",
           "The required relationship is $a^2+b^2=c^2$."
         ],
-        "answerSummary": "squaresCheck"
+        "answerSummary": "Check whether ${{a}}^2+{{b}}^2={{c}}^2$."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -9483,7 +9502,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.7D:gen-reverse-coordinate",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -9508,8 +9527,8 @@
       "solutionReview": {
         "headline": "Use the distance as the hypotenuse and solve for the missing leg.",
         "reasoning": [
-          "$a^2+b^2=d^2$.",
-          "The generated positive vertical change is {{b}}."
+          "${{a}}^2+b^2={{d}}^2$, so $b^2={{d2}}-{{a2}}={{b2}}$.",
+          "The positive square root is {{b}}."
         ],
         "answerSummary": "{{b}}"
       },
@@ -9547,7 +9566,10 @@
           "b": "2*u*v",
           "d": "u*u+v*v",
           "x2": "x1+a",
-          "y2": "y+b"
+          "y2": "y+b",
+          "a2": "a*a",
+          "b2": "b*b",
+          "d2": "d*d"
         },
         "constraints": [
           "u>v",
@@ -9564,7 +9586,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.7D:gen-error-manhattan",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -9602,7 +9624,7 @@
           "The coordinate changes form a right angle.",
           "Use the Pythagorean theorem to get direct distance {{d}}."
         ],
-        "answerSummary": "usePythagorean"
+        "answerSummary": "Use $\\sqrt{ {{a}}^2+{{b}}^2 }$, not {{a}}+{{b}}."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -9713,7 +9735,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.8A:gen-verbal-match",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -9751,7 +9773,7 @@
           "“{{a}} more than {{m}} times” gives ${{m}}x+{{a}}$.",
           "The other side is ${{n}}x+{{b}}$."
         ],
-        "answerSummary": "correctEquation"
+        "answerSummary": "${{m}}x+{{a}}={{n}}x+{{b}}$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -9962,7 +9984,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.8A:gen-error-sign",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -10000,7 +10022,7 @@
           "The first quantity decreases by {{d}} each minute.",
           "The second increases by {{f}} each minute."
         ],
-        "answerSummary": "correctSigns"
+        "answerSummary": "${{start}}-{{d}}t={{other}}+{{f}}t$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -10041,7 +10063,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.8B:gen-match-story",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -10079,7 +10101,7 @@
           "The left side begins at {{a}} and changes by {{r1}} per unit.",
           "The right side begins at {{b}} and changes by {{r2}} per unit."
         ],
-        "answerSummary": "matchingPlans"
+        "answerSummary": "Plan A starts at {{a}} and adds {{r1}} per use; Plan B starts at {{b}} and adds {{r2}} per use."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -10120,7 +10142,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.8B:gen-context-inequality",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -10133,7 +10155,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Which story matches ${{a}}+{{r1}}x<={{b}}+{{r2}}x$?",
+      "prompt": "Plan A costs ${{a}}+{{r1}}x$ dollars and Plan B costs ${{b}}+{{r2}}x$ dollars. Which question does ${{a}}+{{r1}}x\\le{{b}}+{{r2}}x$ answer?",
       "choices": [
         {
           "id": "noMoreThanStory",
@@ -10158,7 +10180,7 @@
           "The left expression models Plan A and the right models Plan B.",
           "$\\le$ means Plan A is less than or equal to Plan B."
         ],
-        "answerSummary": "noMoreThanStory"
+        "answerSummary": "Find when Plan A costs no more than Plan B."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -10307,7 +10329,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.8B:gen-reverse-wording",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -10345,7 +10367,7 @@
           "The left expression is compared directly with the right.",
           "The symbol $>$ means the left quantity exceeds the right."
         ],
-        "answerSummary": "leftGreater"
+        "answerSummary": "Values of $x$ for which the first modeled quantity is greater than the second."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -10386,7 +10408,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.8B:gen-error-story",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -10424,7 +10446,7 @@
           "At $x=0$, the expressions equal {{b1}} and {{b2}}.",
           "That makes the constants starting values, not per-unit changes."
         ],
-        "answerSummary": "constantsAreStarts"
+        "answerSummary": "The constants {{b1}} and {{b2}} are starting amounts; {{m1}} and {{m2}} are rates."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -10465,7 +10487,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.8C:gen-balance-workspace",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -10487,10 +10509,10 @@
       "solutionReview": {
         "headline": "Collect variable terms on one side, then isolate the variable.",
         "reasoning": [
-          "Subtract the smaller variable term from both sides.",
-          "The generated equation has solution $x={{v}}$."
+          "Subtract ${{m2}}x$ from both sides: ${{dm|coef}}x{{b1|term}}={{b2}}$.",
+          "Undo the constant: ${{dm|coef}}x={{db}}$, so $x={{v}}$."
         ],
-        "answerSummary": "Review the completed representation."
+        "answerSummary": "$x={{v}}$"
       },
       "attemptFeedback": [
         "Check your representation against the original condition."
@@ -10522,7 +10544,9 @@
           }
         },
         "derived": {
-          "b2": "m1*v+b1-m2*v"
+          "b2": "m1*v+b1-m2*v",
+          "dm": "m1-m2",
+          "db": "b2-b1"
         }
       }
     },
@@ -10792,7 +10816,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.8C:gen-special-case",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -10805,7 +10829,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "For the generated equation ${{m}}(x+{{a}})={{m}}x+{{ma}}$, how many solutions are there?",
+      "prompt": "How many solutions does ${{m}}(x{{a|signed}})={{m}}x{{ma|signed}}$ have?",
       "choices": [
         {
           "id": "infinitelyMany",
@@ -10834,7 +10858,7 @@
           "Distribute the left side to get ${{m}}x+{{ma}}$.",
           "Both sides are identical, so every $x$ works."
         ],
-        "answerSummary": "infinitelyMany"
+        "answerSummary": "Infinitely many solutions"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -11147,7 +11171,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.8D:gen-error-vertical",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -11185,7 +11209,7 @@
           "Equal-angle facts apply only to specific relationships such as vertical or corresponding angles.",
           "A supplement of {{a}}° has measure $180-{{a}}$ degrees."
         ],
-        "answerSummary": "supplementTo180"
+        "answerSummary": "Supplementary angles sum to $180^\\circ$, so the other angle is $180-{{a}}$."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -11211,7 +11235,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.9:gen-workspace-intersection",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -11225,7 +11249,7 @@
         "kit": 3
       },
       "type": "systemsWorkspace",
-      "prompt": "Graph $y={{m1}}x+{{b1}}$ and $y={{m2}}x+{{b2}}$ and identify their intersection.",
+      "prompt": "Graph $y={{m1|coef}}x{{b1|term}}$ and $y={{m2|coef}}x{{b2|term}}$ and identify their intersection.",
       "mode": "linear",
       "system": {
         "m1": "{{m1}}",
@@ -11236,10 +11260,10 @@
       "solutionReview": {
         "headline": "The intersection satisfies both linear equations at once.",
         "reasoning": [
-          "The generated lines were built to pass through $({{x}},{{y}})$.",
-          "Their different slopes mean they intersect exactly once."
+          "At $x={{x}}$ both equations give $y={{y}}$, so both lines pass through $({{x}},{{y}})$.",
+          "Their slopes are different, so they cross exactly once."
         ],
-        "answerSummary": "Review the completed representation."
+        "answerSummary": "The lines meet at $({{x}},{{y}})$."
       },
       "attemptFeedback": [
         "Check your representation against the original condition."
@@ -11284,7 +11308,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.9:gen-context-catchup",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -11310,7 +11334,7 @@
         "headline": "Catch-up occurs when the two position equations are equal.",
         "reasoning": [
           "Runner A is ${{lead}}+{{a}}t$ and Runner B is ${{b}}t$.",
-          "The generated equality occurs at {{t}} seconds."
+          "Set them equal: ${{lead}}={{gap|coef}}t$, so $t={{t}}$ seconds."
         ],
         "answerSummary": "{{t}}"
       },
@@ -11339,7 +11363,8 @@
           }
         },
         "derived": {
-          "lead": "(b-a)*t"
+          "lead": "(b-a)*t",
+          "gap": "b-a"
         }
       }
     },
@@ -11464,7 +11489,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.9:gen-verify-point",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -11477,7 +11502,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "For $y={{m1}}x+{{b1}}$ and $y={{m2}}x+{{b2}}$, what is the generated intersection $x$-coordinate?",
+      "prompt": "The lines $y={{m1|coef}}x{{b1|term}}$ and $y={{m2|coef}}x{{b2|term}}$ intersect. What is the $x$-coordinate of the intersection?",
       "responseFields": [
         {
           "id": "answer",
@@ -11489,8 +11514,8 @@
       "solutionReview": {
         "headline": "An intersection makes the two expressions for $y$ equal.",
         "reasoning": [
-          "Set ${{m1}}x+{{b1}}={{m2}}x+{{b2}}$.",
-          "Solving gives the generated input {{x}}."
+          "At the intersection the two outputs are equal: ${{m1|coef}}x{{b1|term}}={{m2|coef}}x{{b2|term}}$.",
+          "Collect like terms: ${{dm}}x={{db}}$, so $x={{x}}$."
         ],
         "answerSummary": "{{x}}"
       },
@@ -11525,7 +11550,9 @@
         },
         "derived": {
           "b1": "y-m1*x",
-          "b2": "y-m2*x"
+          "b2": "y-m2*x",
+          "dm": "m1-m2",
+          "db": "b2-b1"
         }
       }
     },
@@ -11620,7 +11647,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.10A:gen-translate-point",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -11633,7 +11660,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Point $({{x}},{{y}})$ is translated {{dx}} units right and {{dy}} units up. What is the image $x$-coordinate?",
+      "prompt": "Point $({{x}},{{y}})$ is translated {{dx}} unit{{dx|plural}} right and {{dy}} unit{{dy|plural}} up. What is the $x$-coordinate of its image?",
       "responseFields": [
         {
           "id": "answer",
@@ -11693,7 +11720,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.10A:gen-reflection-orientation",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -11706,7 +11733,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A triangle with a {{n}}-unit side is reflected across an axis. Which statement is true?",
+      "prompt": "A triangle with a side {{n}} units long is reflected across an axis. Which statement is true?",
       "choices": [
         {
           "id": "congruentReverseOrientation",
@@ -11921,7 +11948,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.10A:gen-dilation-contrast",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -11963,7 +11990,7 @@
           "Translation and rotation preserve all distances.",
           "A dilation by {{k}} multiplies lengths, so congruence is lost."
         ],
-        "answerSummary": "dilation"
+        "answerSummary": "Dilation by factor {{k}}"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -11989,7 +12016,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.10B:gen-identify-rigid",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -12002,11 +12029,11 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Which generated transformation involving a translation of {{dx}} units preserves congruence?",
+      "prompt": "A figure is moved {{dx}} unit{{dx|plural}} right, or it is dilated by a factor of {{k}}. Which transformation preserves congruence?",
       "choices": [
         {
           "id": "translationRigid",
-          "label": "Translate {{dx}} units right."
+          "label": "Translate {{dx}} unit{{dx|plural}} right."
         },
         {
           "id": "dilationNonRigid",
@@ -12029,7 +12056,7 @@
           "Congruence needs equal lengths as well as equal angles, so only the translation right by {{dx}} preserves congruence."
         ],
         "commonError": "Calling the dilation rigid because its angles are unchanged. Factor {{k}} changes every length, so its image is only similar.",
-        "answerSummary": "Translate {{dx}} units right."
+        "answerSummary": "Translate {{dx}} unit{{dx|plural}} right."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -12059,7 +12086,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.10B:gen-dilation-factor",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -12097,7 +12124,7 @@
           "A scale factor {{k}} changes every length.",
           "Only a factor of 1 would preserve size exactly."
         ],
-        "answerSummary": "notCongruent"
+        "answerSummary": "No; lengths are multiplied by {{k}}."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -12123,7 +12150,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.10B:gen-table-sort",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -12136,11 +12163,11 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Use the transformation table comparing a translation of {{dx}} units with a dilation. Which row describes a congruence-preserving move?",
+      "prompt": "Use the transformation table comparing a translation of {{dx}} unit{{dx|plural}} with a dilation. Which row describes a congruence-preserving move?",
       "choices": [
         {
           "id": "translationRow",
-          "label": "Translation by {{dx}} units"
+          "label": "Translation by {{dx}} unit{{dx|plural}}"
         },
         {
           "id": "dilationRow",
@@ -12176,12 +12203,12 @@
       "solutionReview": {
         "headline": "The translation row keeps lengths unchanged, so it preserves congruence; the dilation row multiplies lengths by {{k}}.",
         "reasoning": [
-          "Translation by {{dx}} units: the table says lengths are unchanged. The figure only moves {{dx}} units, so every side and angle matches the original.",
+          "Translation by {{dx}} unit{{dx|plural}}: the table says lengths are unchanged. The figure only moves {{dx}} unit{{dx|plural}}, so every side and angle matches the original.",
           "Dilation by {{k}}: lengths are multiplied by {{k}}, so a 5-unit side becomes $5 \\times {{k}} = {{k5}}$ units. The image is larger, so it is not congruent.",
-          "A congruence-preserving move must keep every length the same, so the row to choose is the translation by {{dx}} units."
+          "A congruence-preserving move must keep every length the same, so the row to choose is the translation by {{dx}} unit{{dx|plural}}."
         ],
         "commonError": "Choosing the dilation because it keeps the shape. A dilation by {{k}} keeps angles but changes every length, so the image is similar, not congruent.",
-        "answerSummary": "Translation by {{dx}} units"
+        "answerSummary": "Translation by {{dx}} unit{{dx|plural}}"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -12215,7 +12242,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.10B:gen-reverse-classify",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -12228,7 +12255,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A {{n}}-unit segment is transformed to another {{n}}-unit segment while all angles are preserved. Which classification fits?",
+      "prompt": "A segment {{n}} units long is transformed into another segment {{n}} units long, and all angles are preserved. Which classification fits?",
       "choices": [
         {
           "id": "rigidMotion",
@@ -12284,7 +12311,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.10B:gen-error-all-transformations",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -12322,7 +12349,7 @@
           "Congruence requires equal size.",
           "Multiplying lengths by {{k}} changes size."
         ],
-        "answerSummary": "counterexampleDilation"
+        "answerSummary": "The claim is false because this dilation changes side lengths."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -12348,7 +12375,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.10C:gen-translation-rule",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -12361,7 +12388,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A translation moves points {{dx}} units right and {{dy}} units up. What is the image $x$-coordinate of $({{x}},{{y}})$?",
+      "prompt": "A translation moves every point {{dx}} unit{{dx|plural}} right and {{dy}} unit{{dy|plural}} up. What is the $x$-coordinate of the image of $({{x}},{{y}})$?",
       "responseFields": [
         {
           "id": "answer",
@@ -12421,7 +12448,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.10C:gen-reflection-name",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -12434,7 +12461,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Which transformation is represented by $(x,y)\\to(-x,y)$ for the generated point $({{x}},{{y}})$?",
+      "prompt": "The rule $(x,y)\\to(-x,y)$ moves $({{x}},{{y}})$ to $({{nx}},{{y}})$. Which transformation is it?",
       "choices": [
         {
           "id": "reflectYAxis",
@@ -12459,7 +12486,7 @@
           "The $y$-coordinate remains unchanged.",
           "Horizontal position changes sign, which mirrors across the $y$-axis."
         ],
-        "answerSummary": "reflectYAxis"
+        "answerSummary": "Reflection across the $y$-axis"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -12482,6 +12509,9 @@
             "min": -9,
             "max": 9
           }
+        },
+        "derived": {
+          "nx": "-x"
         }
       }
     },
@@ -12644,7 +12674,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.10C:gen-error-dilation",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -12682,7 +12712,7 @@
           "Translations add constants such as $(x+a,y+b)$.",
           "Multiplying both coordinates by {{k}} scales distance from the origin."
         ],
-        "answerSummary": "isDilation"
+        "answerSummary": "It is a dilation from the origin because coordinates are multiplied by {{k}}."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -12980,7 +13010,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.10D:gen-error-area-factor",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -13018,7 +13048,7 @@
           "Both length and width are multiplied by {{k}}.",
           "Their product is multiplied by ${{k}}^2$."
         ],
-        "answerSummary": "squareFactor"
+        "answerSummary": "Area is multiplied by ${{k}}^2$."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -13044,7 +13074,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.11A:gen-association-description",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -13057,7 +13087,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A scatterplot of {{n}} points rises from left to right and clusters near a straight path. What association is shown?",
+      "prompt": "The {{n}} points of a scatterplot rise from left to right and lie near a straight line. What association do they have?",
       "choices": [
         {
           "id": "positiveLinear",
@@ -13086,7 +13116,7 @@
           "The points generally rise as $x$ increases.",
           "Their straight pattern indicates linear association."
         ],
-        "answerSummary": "positiveLinear"
+        "answerSummary": "Positive linear association"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -13112,7 +13142,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.11A:gen-trend-predict",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -13125,7 +13155,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A scatterplot trend is modeled by $y={{m}}x+{{b}}$. What value does it predict at $x={{x}}$?",
+      "prompt": "A scatterplot trend is modeled by $y={{m|coef}}x+{{b}}$. What value does it predict at $x={{x}}$?",
       "responseFields": [
         {
           "id": "answer",
@@ -13179,7 +13209,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.11A:gen-table-pattern",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -13192,7 +13222,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Which description fits the generated bivariate table whose first output is {{a}}?",
+      "prompt": "Which description fits the data in the table?",
       "choices": [
         {
           "id": "linearAssociation",
@@ -13239,7 +13269,7 @@
           "Each unit increase in $x$ changes $y$ by {{d}}.",
           "That pattern would lie on a straight line."
         ],
-        "answerSummary": "linearAssociation"
+        "answerSummary": "The outputs change by a constant amount for equal input changes."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -13274,7 +13304,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.11A:gen-reverse-no-association",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -13287,7 +13317,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "For a sample of {{n}} students, which generated situation would most reasonably show little or no association?",
+      "prompt": "For a sample of {{n}} students, which situation would most likely show little or no association?",
       "choices": [
         {
           "id": "unrelatedVariables",
@@ -13677,7 +13707,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.11B:gen-compare-spread",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -13690,7 +13720,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Data Set A has MAD {{a}} and Data Set B has MAD {{b}}, with {{b}} greater. Which set is more spread out around its mean?",
+      "prompt": "Data Set A has a mean absolute deviation (MAD) of {{a}}. Data Set B has a MAD of {{b}}. Which set is more spread out around its mean?",
       "choices": [
         {
           "id": "setBMoreSpread",
@@ -13715,7 +13745,7 @@
           "Set A’s average distance is {{a}}.",
           "Set B’s is {{b}}, so its data are more spread out."
         ],
-        "answerSummary": "setBMoreSpread"
+        "answerSummary": "Set B"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -13978,7 +14008,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.11C:gen-reverse-sample-size",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -14004,7 +14034,7 @@
         "headline": "Reverse the proportion relationship to recover total sample size.",
         "reasoning": [
           "The category count is {{p}}% of the sample.",
-          "The generated matching total is {{n}}."
+          "${{count}}\\div\\frac{ {{p}} }{100}={{n}}$, so the sample size is {{n}}."
         ],
         "answerSummary": "{{n}}"
       },
@@ -14115,7 +14145,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.12A:gen-simple-loan-interest",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -14128,7 +14158,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Using simple interest for comparison, a {{principal}} dollar loan at {{r}}% for {{t}} years has how much interest?",
+      "prompt": "A loan of {{principal}} dollars charges {{r}}% simple interest for {{t}} year{{t|plural}}. How much interest is that?",
       "responseFields": [
         {
           "id": "answer",
@@ -14183,7 +14213,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.12A:gen-rate-compare",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -14196,7 +14226,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Two loans have the same principal {{P}}00 dollars and length {{t}} years. Loan A is {{r1}}% and Loan B is {{r2}}%, with B higher. Which costs more interest?",
+      "prompt": "Two loans are each for {{prin}} dollars and last {{t}} year{{t|plural}}. Loan A charges {{r1}}% and Loan B charges {{r2}}%. Which costs more interest?",
       "choices": [
         {
           "id": "higherRateCostsMore",
@@ -14272,7 +14302,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.12A:gen-table-length-cost",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -14285,7 +14315,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A comparison table shows a {{P}}00 dollar loan at {{r}}% simple interest. What interest is paid over {{t}} years?",
+      "prompt": "The table shows a loan of {{principal}} dollars at {{r}}% simple interest. What interest is paid over {{t}} years?",
       "stimulus": {
         "table": {
           "headers": [
@@ -14314,7 +14344,7 @@
         "headline": "Longer borrowing time increases total interest when rate and principal stay fixed.",
         "reasoning": [
           "Use $I=Prt$.",
-          "The generated simple-interest comparison gives {{Iamt}} dollars."
+          "${{principal}}\\times\\frac{ {{r}} }{100}\\times{{t}}={{Iamt}}$ dollars."
         ],
         "answerSummary": "{{Iamt}}"
       },
@@ -14356,7 +14386,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.12A:gen-reverse-years",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -14369,7 +14399,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A {{principal}} dollar loan at {{r}}% simple interest costs {{Iamt}} dollars in interest. How many years was it held?",
+      "prompt": "A loan of {{principal}} dollars at {{r}}% simple interest costs {{Iamt}} dollars in interest. For how many years was it held?",
       "responseFields": [
         {
           "id": "answer",
@@ -14381,8 +14411,8 @@
       "solutionReview": {
         "headline": "Solve the simple-interest relationship for time.",
         "reasoning": [
-          "$I=Prt$ with the generated values.",
-          "The matching time is {{t}} years."
+          "One year of interest is ${{principal}}\\times\\frac{ {{r}} }{100}={{yr}}$ dollars.",
+          "${{Iamt}}\\div{{yr}}={{t}}$ years."
         ],
         "answerSummary": "{{t}}"
       },
@@ -14412,7 +14442,8 @@
         },
         "derived": {
           "principal": "P*100",
-          "Iamt": "P*r*t"
+          "Iamt": "P*r*t",
+          "yr": "P*r"
         }
       }
     },
@@ -14424,7 +14455,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.12A:gen-error-payment-only",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -14437,7 +14468,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A borrower chooses a {{years}}-year loan only because its monthly payment is lower. What cost should also be compared?",
+      "prompt": "A borrower chooses a loan for {{years}} years only because its monthly payment is lower. What cost should also be compared?",
       "choices": [
         {
           "id": "totalInterest",
@@ -14772,7 +14803,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.12B:gen-compare-total-cost",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -14785,7 +14816,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Loan A requires {{n1}} payments of {{p1}} dollars. Loan B requires {{n2}} payments of {{p2}} dollars. Which generated statement identifies the cheaper total?",
+      "prompt": "Loan A requires {{n1}} payments of {{p1}} dollars. Loan B requires {{n2}} payments of {{p2}} dollars. Which loan has the lower total?",
       "choices": [
         {
           "id": "loanACheaper",
@@ -14810,7 +14841,7 @@
           "Loan A total is ${{n1}}({{p1}})={{t1}}$.",
           "Loan B uses both more payments and a larger payment, so its total is greater."
         ],
-        "answerSummary": "loanACheaper"
+        "answerSummary": "Loan A has the lower total repayment."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -15123,7 +15154,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.12C:gen-early-saving",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -15161,7 +15192,7 @@
           "Starting {{gap}} years earlier creates more deposits.",
           "Those earlier dollars also have longer to earn growth."
         ],
-        "answerSummary": "moreTimeToGrow"
+        "answerSummary": "More contributions and more time for growth to compound."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -15192,7 +15223,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.12D:gen-simple-interest",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -15205,7 +15236,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Find simple interest on {{principal}} dollars at {{r}}% per year for {{t}} years.",
+      "prompt": "Find simple interest on {{principal}} dollars at {{r}}% per year for {{t}} year{{t|plural}}.",
       "responseFields": [
         {
           "id": "answer",
@@ -15260,7 +15291,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.12D:gen-compound-two-years",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -15273,7 +15304,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A {{principal}} dollar account grows {{r}}% per year, compounded annually for 2 years. Find the balance.",
+      "prompt": "An account of {{principal}} dollars grows {{r}}% per year, compounded annually for 2 years. Find the balance.",
       "responseFields": [
         {
           "id": "answer",
@@ -15407,7 +15438,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.12D:gen-reverse-rate",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -15420,7 +15451,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A {{principal}} dollar principal earns {{Iamt}} dollars simple interest over {{t}} years. What annual rate percent was used?",
+      "prompt": "An account of {{principal}} dollars earns {{Iamt}} dollars of simple interest over {{t}} year{{t|plural}}. What is the annual rate, as a percent?",
       "responseFields": [
         {
           "id": "answer",
@@ -15432,8 +15463,8 @@
       "solutionReview": {
         "headline": "Solve $I=Prt$ for the rate.",
         "reasoning": [
-          "Use the generated principal and time.",
-          "The matching annual percent rate is {{r}}."
+          "One year of interest is ${{Iamt}}\\div{{t}}={{yr}}$ dollars.",
+          "$\\frac{ {{yr}} }{ {{principal}} }=\\frac{ {{r}} }{100}$, so the rate is {{r}}%."
         ],
         "answerSummary": "{{r}}"
       },
@@ -15463,7 +15494,8 @@
         },
         "derived": {
           "principal": "P*100",
-          "Iamt": "P*r*t"
+          "Iamt": "P*r*t",
+          "yr": "P*r"
         }
       }
     },
@@ -15549,7 +15581,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.12G:gen-college-total",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -15575,7 +15607,7 @@
         "headline": "Total attendance cost combines all major cost categories.",
         "reasoning": [
           "Add tuition, housing, and other costs.",
-          "The generated annual total is {{total}} dollars."
+          "${{tuition}}+{{housing}}+{{other}}={{total}}$ dollars."
         ],
         "answerSummary": "{{total}}"
       },
@@ -15812,7 +15844,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.12G:gen-compare-programs",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -15825,7 +15857,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Program A lasts 2 years at {{a}} dollars per year. Program B lasts 4 years at {{b}} dollars per year. Which generated statement correctly compares listed tuition totals?",
+      "prompt": "Program A lasts 2 years at {{a}} dollars per year. Program B lasts 4 years at {{b}} dollars per year. Which statement compares the total tuition correctly?",
       "choices": [
         {
           "id": "programALower",
@@ -15848,9 +15880,9 @@
         "headline": "Compare total cost across the full program length.",
         "reasoning": [
           "Program A total is $2({{a}})={{ta}}$.",
-          "Program B total is $4({{b}})={{tb}}$, which is greater for the generated ranges."
+          "Program B total is $4({{b}})={{tb}}$, which is greater."
         ],
-        "answerSummary": "programALower"
+        "answerSummary": "Program A has the lower listed total cost."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -16330,7 +16362,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.8C:gen-find-the-flawed-step",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "activityRole": "practice",
       "difficultyBand": 3,
       "dok": 3,
@@ -16349,7 +16381,7 @@
       "questionType": "multipleChoice",
       "taskType": "errorAnalysis",
       "representation": "symbolic",
-      "prompt": "Solving $ {{m1}}x + {{b1}} = {{m2}}x + {{b2}} $, a student writes: Step 1: $ {{diffM}}x + {{b1}} = {{b2}} $. Step 2: $ {{diffM}}x = {{wrongRight}} $. Step 3: $x = {{wrongX}} $. Which step is wrong, and why?",
+      "prompt": "Solving $ {{m1}}x + {{b1}} = {{m2|coef}}x {{b2|signed}} $, a student writes: Step 1: $ {{diffM|coef}}x + {{b1}} = {{b2}} $. Step 2: $ {{diffM|coef}}x = {{wrongRight}} $. Step 3: $x = {{wrongX}} $. Which step is wrong, and why?",
       "choices": [
         {
           "id": "step2",
@@ -16357,7 +16389,7 @@
         },
         {
           "id": "step1",
-          "label": "Step 1 — subtracting $ {{m2}}x $ from both sides was not allowed"
+          "label": "Step 1 — subtracting $ {{m2|coef}}x $ from both sides was not allowed"
         },
         {
           "id": "step3",
@@ -16379,7 +16411,7 @@
       "solutionReview": {
         "headline": "Whatever you do to one side, you must do to the other.",
         "reasoning": [
-          "Step 1 is fine: subtracting $ {{m2}}x $ from both sides gives $ {{diffM}}x + {{b1}} = {{b2}} $.",
+          "Step 1 is fine: subtracting $ {{m2|coef}}x $ from both sides gives $ {{diffM|coef}}x + {{b1}} = {{b2}} $.",
           "Step 2 subtracted $ {{b1}} $ from the left only. The right side must become $ {{b2}} - {{b1}} = {{rightSide}} $.",
           "The correct solution is $x = {{x}} $."
         ],
@@ -16420,7 +16452,8 @@
         },
         "constraints": [
           "diffM > 0",
-          "b1 % diffM == 0"
+          "b1 % diffM == 0",
+          "b2!=0"
         ]
       }
     },
@@ -16432,7 +16465,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.9:gen-satisfies-only-one",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "activityRole": "practice",
       "difficultyBand": 3,
       "dok": 3,
@@ -16451,7 +16484,7 @@
       "questionType": "multipleChoice",
       "taskType": "justification",
       "representation": "symbolic",
-      "prompt": "A student says $({{px}}, {{py}})$ solves the system $y = {{m1}}x + {{c1}}$ and $y = {{m2}}x + {{c2}}$. Check it in both equations.",
+      "prompt": "A student says $({{px}}, {{py}})$ solves the system $y = {{m1}}x {{c1|term}}$ and $y = {{m2|coef}}x {{c2|term}}$. Check it in both equations.",
       "choices": [
         {
           "id": "firstOnly",

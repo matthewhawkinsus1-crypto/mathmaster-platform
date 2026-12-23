@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6G:v2-combined-symbolic-effects",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21,7 +21,7 @@
       "difficultyBand": 3,
       "dok": 2,
       "taskType": "interpretation",
-      "prompt": "Analyze $g(x)={{a}}\\left(\\frac{1}{{{b}}(x-({{h}}))}\\right){{k|signed}}$ relative to $y=1/x$.",
+      "prompt": "Analyze $g(x)={{a}}\\left(\\frac{1}{{{b}}{{h|xshift}}}\\right){{k|term}}$ relative to $y=1/x$.",
       "responseFields": [
         {
           "id": "vertical-scale",
@@ -131,7 +131,7 @@
           "difficultyBand": 4,
           "taskType": "interpretation",
           "representation": "symbolic",
-          "prompt": "Analyze $g(x)={{a}}\\left(\\frac{1}{{{b}}(x-({{h}}))}\\right){{k|signed}}$ relative to $y=1/x$. The shifts are half-unit values; determine all scale/reflection effects, both asymptotes, and the equivalent coefficient a/b.",
+          "prompt": "Analyze $g(x)={{a}}\\left(\\frac{1}{{{b}}{{h|xshift}}}\\right){{k|term}}$ relative to $y=1/x$. The shifts are half-unit values; determine all scale/reflection effects, both asymptotes, and the equivalent coefficient a/b.",
           "responseFields": [
             {
               "id": "vertical-scale",
@@ -286,7 +286,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6G:v2-negative-b-point-map",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -295,7 +295,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "representationTranslation",
-      "prompt": "Map parent points through $g(x)=3\\left(\\frac1{-2(x-({{h}}))}\\right){{k|signed}}$. Use the mapping to analyze b=-2.",
+      "prompt": "Map parent points through $g(x)=3\\left(\\frac1{-2{{h|xshift}}}\\right){{k|term}}$. Use the mapping to analyze b=-2.",
       "stimulus": {
         "kind": "table",
         "table": {
@@ -407,7 +407,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6G:v2-graph-horizontal-stretch",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -416,7 +416,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "representationTranslation",
-      "prompt": "For $g(x)=2\\left(\\frac1{0.5(x-({{h}}))}\\right){{k|signed}}$, use the exact mapped points to analyze the horizontal stretch, vertical scale, asymptotes, and equivalent coefficient.",
+      "prompt": "For $g(x)=2\\left(\\frac1{0.5{{h|xshift}}}\\right){{k|term}}$, use the exact mapped points to analyze the horizontal stretch, vertical scale, asymptotes, and equivalent coefficient.",
       "stimulus": {
         "kind": "graph",
         "graph": {
@@ -743,7 +743,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6G:v2-inside-factor-error",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -752,7 +752,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "errorAnalysis",
-      "prompt": "A student analyzes $g(x)=2\\left(\\frac1{-4(x-({{h}}))}\\right){{k|signed}}$ and says b=-4 gives a horizontal stretch by 4 and moves the vertical asymptote to x={{nh}}. Repair the analysis.",
+      "prompt": "A student analyzes $g(x)=2\\left(\\frac1{-4{{h|xshift}}}\\right){{k|term}}$ and says b=-4 gives a horizontal stretch by 4 and moves the vertical asymptote to x={{nh}}. Repair the analysis.",
       "responseFields": [
         {
           "id": "horizontal-scale",
@@ -835,7 +835,7 @@
         "headline": "The inside factor uses reciprocal horizontal scale and does not negate the translation.",
         "reasoning": [
           "With $b=-4$, the horizontal scale is $1/4$, not 4, and the negative sign produces a horizontal reflection.",
-          "The expression uses $(x-{{h}})$, so the vertical asymptote is $x={{h}}$; the vertical translation gives horizontal asymptote $y={{k}}$.",
+          "The expression uses ${{h|xshift}}$, so the vertical asymptote is $x={{h}}$; the vertical translation gives horizontal asymptote $y={{k}}$.",
           "The equivalent reciprocal coefficient is $a/b=2/(-4)=-0.5$, so the branch orientation is opposite the parent."
         ],
         "answerSummary": "Horizontal scale 0.25; asymptotes $x={{h}}$, $y={{k}}$; coefficient -0.5; opposite orientation."
