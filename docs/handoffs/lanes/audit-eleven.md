@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| 05-I, the way on is whole (question frame lane; polish walk row N72) | `6fe081a065a1d10c1210544136be8de63497b5b1709c57299499b759734b1aef` | places set on main `6cfea1a5890e`, tree `cd1c5df68695` (a withdrawn base); also applies on the current places end `e07de29714c8`, giving `97e3548bc606` | `bc3a42675ff5` (matches) | **TAKE**, to be cut on the base that lands. One CSS rule behind the switch; switched-off build identical, 0 bytes on the first load; fault red in a browser (fifty-fourth round). Full suite is the lane's, on `bc3a42675ff5` |
 | ROW-405, cut on the three joins (screens lane) | `927103a743360516b0967160e371cd441d9db4abc7035279aad45322112d6b67` | `6ef1fced69ab` (main after #954, with #934, #960, #962 joined) | `f787b9ade55b` (matches) | **TAKE when the lane's full suite on this tree is clean.** Code and tests line for line the cut I passed (`aeb621c6f082`); only the record and its note changed, to carry the owner's yes (Q327, as the integrator reports it; I have not seen it myself). First load as built: sign-in +7, student Home +7, teacher Home +8 gzip bytes (fifty-third round) |
 | STANDARDS-TEXT-AFTER-FIRST-PAINT, third cut: the suite (screens lane) | `2a5a1e97e9d6bb27a0f1176bbb8982a45a5a3fa9cd5d6acb6497438fd346f1b1` | main `5083a3cd6aac` | `466d6e333acb` | **TAKE, with the owner's yes by number** (student Home -7,281 gzip bytes, teacher Home -7,176, sign-in -7). The lane's full run on this tree: 22,494 tests, 22,491 pass, **1 fail**, 2 skipped. The one fail is a leftover log file in the lane's copy, not the patch: I reproduced it and its absence (forty-fourth round, "The suite on the third cut"). The lane did not rerun the whole suite; I say so plainly |
 | ROW-236-233, second cut (screens lane) | `767c84e11f3ffd1d52d9e32d351ba5bd83804b0c976a42b8c7dcbba559aa2c10` | main `5083a3cd6aac` | `a16410ad7d73` (matches) | **TAKE when the lane's full suite on this tree is clean, with the owner's yes by number and for the new words.** The change I asked for is done and tested. First load on this main, exact gzip bytes as built: student Home **+19**, teacher Home **-2**, sign-in **-3**; with hash names normalised **+30, +30, 0**. Replaces the row for the first cut |
@@ -3369,6 +3370,44 @@ reports it; I have not seen it. It still needs a deploy of the functions, as its
 **Not checked on this cut:** a browser check (the screen side was driven on the earlier cut, twenty-third and
 forty-first rounds); the server side on an emulator; a full suite.
 
+## Fifty-fourth round, 23 December: 05-I, the way on is whole (row N72)
+
+Question frame lane, `slice-patches/05-I-way-on-is-whole.patch` on `claude/lane-student-view-question-frame` at
+`5ede9c4e8`, sha256 `6fe081a065a1d10c1210544136be8de63497b5b1709c57299499b759734b1aef`. Three files: one rule in
+`studentQuestion.css`, one ledger record (box b), and a browser check added to `newStudentViewQuestion.mjs`.
+
+**What it does.** On a closed question the button in Submit's place, "Continue to your results", carries
+`white-space: nowrap` in its own inline style in `QuestionEngine.jsx`, and in the new view's 168px column it ran
+57px past its edge ("Continue to your re"). The rule lets it take a second line in the columns and stacked layouts.
+
+| Check | Result |
+| --- | --- |
+| On the stated base `cd1c5df68695` | tree `bc3a42675ff5`, as stated |
+| Ledger; lint | exit 0; exit 0 |
+| Behind the switch | the rule's selector needs `html[data-question-layout]`, which only `StudentQuestionFrame.jsx` sets, and that is the new view |
+| Switched-off build against the base's, by content, hash names normalised | 784 files, none differs |
+| First load | sign-in 136,989, student Home 705,686, teacher Home 819,937 on both: **0 bytes added** |
+| The patch's browser check, CI's fonts (`--part=frame --only="way on"`) | 12 of 12, exit 0 |
+| The rule taken out | exit 1, 4 red: laptop, laptop with larger text, the narrowest columns (cut 57px each), a short window (cut 71px). The lane saw this red only on its own stack; I see it on this base too |
+| Seen by me at 1366 by 768 | with the rule the button reads "Continue to your / results" whole, on two lines, focus ring whole; without it, "Continue to your re" |
+| Seen by me at 390 wide | the dock's button says "Continue" and the card's says the whole sentence; nothing cut. The rule does not reach the phone layout |
+| On the current base, the places set's end on the recut join, `e07de29714c8` | applies unchanged: tree `97e3548bc606`, ledger exit 0 |
+
+**On `!important`,** which the lane asked me to look at. It is the only thing in a stylesheet that beats an inline
+style, the inline style is in a part of `QuestionEngine.jsx` this lane may not edit, and the rule is as narrow as
+it can be: one class, one property, two layouts, new view only. I accept it. The better end is for whoever owns
+that file to drop `nowrap` from the inline style under the new view, when the old bar is gone; not a change I
+require.
+
+**TAKE.** It must be cut on the base that lands; the stated base is one the places lane has since withdrawn three
+times over.
+
+**Whose runs.** Full suite on `bc3a42675ff5`: 22,580 pass, 0 fail, 2 skipped, the lane's, not mine. The lane's
+whole browser check (284 of 284) is also its own; I ran only this patch's 12.
+
+**Not checked:** Enter and Tab on the wrapped button (a style-only change; the lane's keyboard checks are in the
+284 I did not run); dark theme; 200% zoom; the full suite; anything on the current base beyond apply and ledger.
+
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
 From the integrator, after a step name with a colon and a space reached a landing file unseen (invalid YAML: the
@@ -3394,6 +3433,9 @@ recent ones that touch a workflow:
 every rule of the workflow format); whether a new step runs and passes in CI.
 
 ## Polish notes
+
+- New view, a closed last question at 1366 by 768: "Continue to your results" is on the screen twice at once, in the side column and in the gold milestone card. (Seen in the fifty-fourth round.)
+- Same screen: the "Question complete" chip sits half under the lesson strip at the top of the work.
 
 Raised only; none holds a patch.
 
