@@ -1,12 +1,12 @@
 # This lane's whole set, by number, for the owner
 
-23 December 2026. Made for the integrator. Each patch has a name of its own here, "fix 1" to "fix 75". The second column gives the row of the polish walk and the group on the owner's own page; those are other numbers. Words in quotes are what the screen says.
+23 December 2026. Made for the integrator. Each patch has a name of its own here, "fix 1" to "fix 76". The second column gives the row of the polish walk and the group on the owner's own page; those are other numbers. Words in quotes are what the screen says.
 
 **What each needs deployed:** the website only, for every fix here. None changes a server function, a rule, an index or stored data.
 
 **First load:** bytes as written, on the pages named. 0 means none on any page. Each is measured alone, on the main it was cut on; for fixes 63 to 73 only the sign-in page and the student's Home were looked at. Fixes 1 to 41 together: student −321, teacher +594, sign-in 0, on main `0d0883f236ff`.
 
-**Checked:** every browser check and shared walk passes in the fonts GitHub's checks use, on main `6cfea1a5890e`. The landing files were then cut again for #901, and those runs are being repeated.
+**Checked:** every browser check and shared walk passes in the fonts GitHub's checks use, on main `6cfea1a5890e`. The landing files were then cut again for #901. There, the platform tests and every browser check pass; three of the five walks are still running.
 
 **Withdrawn:** fix 61, `COUNTDOWN-IN-ITS-BOX` (row 83); its number is not used again. **Not in this set:** `PROJECTOR-EQUATION` (row 3). The Live Challenge lane's LC-DEMO-02 stands, by the integrator's ruling. It was never in a landing file.
 
@@ -142,3 +142,4 @@
 | fix 73 | 141, 6 | A new teacher whose email is not added yet is asked for a student ID and a class code. | "Your account is not added yet". "You are signed in as (their email), but that email does not have teacher access yet. Ask your school's MathMaster administrator to add it, then sign in again." A button: "Back to sign in". Who may sign in does not change. | sign-in +325, student +325 | `TEACHER-NOT-ADDED-YET` `faa10d35b51c` | Applies as it is. |
 | fix 74 | 525, none | Review / Edit Setup reads "title · Existing · title" under its heading. | "title · Existing". On a phone a long title is cut short before this point, so the change shows there only for short titles. | teacher −14 | `SETUP-TITLE-ONCE` `5681f7a34826` | Cut on main with pull request #901. Audit eight found nothing wrong; the full run it waited for is clean. |
 | fix 75 | 550, none | Home tells a teacher who teaches none of the school's classes to "Choose a class above", with none to choose. | That sentence is left out for them. No new words. | teacher +3 | `NO-CLASS-TO-CHOOSE` `42db73ba0675` | Cut on main with pull request #901. Its full run is still to come, and then an audit. |
+| fix 76 | 553, none | The class bar's yellow notice about a student on no roster runs two sentences together: "belong to.Ask your administrator". | A space between them. | teacher +4 | `NO-ROSTER-NOTICE-SPACE` `2bbef1563b2c` | Cut on main with pull request #901. Its full run is still to come, and then an audit. |
