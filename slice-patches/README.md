@@ -29,7 +29,12 @@ Two existing screens' files are touched for it: `StudentPerformanceBadge.jsx` (a
 - **Switched off, the build is `main`'s byte for byte**, 784 files, on `c9734b4b6bbe`. Pictures of the page switched off and of `main` alone (taken on `2e9ff54b9927`) are the same file, on a phone and at 1366 by 768, light and dark.
 - **First load, switched on:** sign-in 0, Student Home +15 bytes, Teacher Home 22 fewer, on `c9734b4b6bbe` (+6 and 31 fewer on `2e9ff54b9927`: the same content, in a longer list of file names). A first try added 241 bytes to Teacher Home and is not in this cut.
 - **On screen, switched on,** Chromium, the test school, Students, Open, Learning Profile, at 390 by 844 and 1366 by 768: the new line reads 5.74 to 1 in light and 9.37 in dark, and stays inside its card. Pictures: [phone, before and after](pictures/ev-1-no-level-phone.jpg), [at 1366 by 768](pictures/ev-1-no-level-chromebook.jpg).
-- **Not run yet on this cut:** the full suite, `tests/tools`, CI's plain checks, the rules and emulator suites, and CI's browser checks. They are running on `c9734b4b6bbe`.
+- **All five on `main` `c9734b4b6bbe`, switches off** (tree `eaaedb573184`), each exit 0:
+  - full suite: 22,260 tests, 22,258 passed, 0 failed, 2 skipped (grade tests on `main` that need the emulator);
+  - `tests/tools`: 2,029 passed, 0 failed; CI's 20 other plain checks;
+  - rules tests: 453 passed, 0 failed; the 41 other emulator suites: 1,317 passed, 0 failed.
+- **On the newest `main`, `5e709c6d28ac`,** all five apply unchanged: tree `abd20f6ad20c961da14b5cb0786f4436626c3bca`. Not run there yet: `tests/tools`, the plain checks and the ledger order test. They are queued.
+- **Not finished on this cut:** CI's browser checks, running on `c9734b4b6bbe`.
 
 **Second cut, 23 December, after audit three (page at `claude/lane-audit-three`).** `EV-1` and `CR-1` changed; `EV-1C` and both `-VITE` files are the same bytes as before.
 
@@ -99,7 +104,7 @@ Switch `SAMPLE_DISTRICT_VIEW`, off. Slice 1 only. A fifth tab, District, in Demo
 | The 41 other emulator suites (every `test:` command that starts the emulators) | Each exit 0: 1,307 passed, 0 failed, 0 skipped |
 | CI's browser checks | Stopped after 4 of 40 jobs to start again on a newer cut: 3 passed, 1 red, explained above |
 
-The two skipped are the same two grade tests as below. On the fourth cut every suite runs on `c9734b4b6bbe`.
+The two skipped are the same two grade tests as below. The fourth cut's totals are above.
 
 **Edited checks: none.** No existing test's expected value changes. `EV-1` adds React's `use()` to the stand-in at `tests/platform/helpers/rerenderingHookShim.mjs:90`, and `CR-1-VITE` adds an off-by-default setting at `tests/browser/teacherWorkflow/vite.config.mjs:59`. With `main`'s own copy of both on the patched code, the 14 test files that load the stand-in gave exit 1: 142 of 147 passed, and the 5 red are new tests of `EV-1`'s own that need `use()`.
 

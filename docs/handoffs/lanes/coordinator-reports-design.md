@@ -26,7 +26,7 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 
 **All five apply unchanged on `5e709c6d28ac`; no hash changes.** Trees there: `EV-1` `bc247702fcee`; with `EV-1-VITE` `27f5f2d5126e`; `EV-1` with `EV-1C` `e29e8ee13102`; `CR-1` `b84f825de991`; with `CR-1-VITE` `47263a43b107`; all five `abd20f6ad20c961da14b5cb0786f4436626c3bca`. No file of mine reads `functionOperationsMath.mjs`. The checks named above are queued there, behind the run on `c9734b4b6bbe`.
 
-**Finished on `c9734b4b6bbe`, all five, switches off:** full suite, 22,260 tests, 22,258 passed, 0 failed, 2 skipped (the two grade tests that need the emulator); rules, 453 passed, 0 failed. The other emulator suites are running, then the browser checks.
+**Finished on `c9734b4b6bbe`, all five, switches off:** full suite, 22,260 tests, 22,258 passed, 0 failed, 2 skipped (the two grade tests that need the emulator); rules, 453 passed, 0 failed. The 41 other emulator suites, each exit 0: 1,317 passed, 0 failed. CI's browser checks started at 12:21 UTC.
 
 ### Audit three on the cuts for `c9734b4b6bbe`, 11:07 UTC
 
