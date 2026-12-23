@@ -32,7 +32,7 @@ From `claude/lane-build-grab-the-graph` (`f3dfb7950`), on main `5f52032a5`. Both
 | Patch | Verdict | What is owed |
 | --- | --- | --- |
 | INSPECT-A-RIGHT-ANSWER (`5eb2a379b7df`) | TAKE, with the owner's yes | Nothing. |
-| ONLY-THE-CHOSEN-OPTION (`2fb149127bda`) | TAKE, with the owner's yes | Nothing. |
+| ONLY-THE-CHOSEN-OPTION (`2fb149127bda`) | **WITHDRAWN by its lane; do not merge** | The question-screen lane holds this row (336). I had found nothing wrong with it; the checks below are kept for that lane. |
 
 - sha256s and all three trees match. Ledger 0 for each patch alone, all boxed (a). Lint 0. Every hunk read. Each also applies on top of the seven polish patches cut again.
 - **Built files that differ from main:** the response inspector, the question screen and the list of files. Nothing else, and nothing in the first load by name.
