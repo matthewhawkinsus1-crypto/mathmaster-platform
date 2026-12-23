@@ -2,6 +2,26 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## The Library's filters, said to a screen reader: TAKE
+
+**Covers:** `claude/lane-polish-fixes-assignments-library` @ `259bfc79b`, `LIBRARY-FILTERS-SAID` `627bef8f9b88`, on main `e9327740c`. My tree is the lane's: `79f6d7232a61`.
+
+I opened the Library in the made-up school (side menu, Library), 1366 by 768, behind my network block, on main and with the patch:
+
+| | Main | The patch |
+|---|---|---|
+| The filters, in the browser's accessibility tree | nothing said | "Upcoming" reads as pressed once chosen, the others as not pressed |
+| After choosing Upcoming with the keyboard | nothing said | the status goes from "7 lessons" to "2 lessons"; focus stays on the filter |
+| Folders with none inside | 2 buttons named "·" | none; the mark is hidden from a screen reader |
+
+**Nothing looks different at the usual text size.** The pictures of the whole page are the same to the pixel, before and after choosing a filter. At 200% text the "·" mark grows with the text, where on main it stayed small; nothing else on the page moves.
+
+65 related tests and the ledger pass. Three breaks of mine each turn a test red: the filters silent, the count of every lesson in place of the ones shown, and the mark heard. First load by content: 0, no file changed.
+
+**Raise only:** the chosen folder is still told by its look alone. The same one attribute would say it.
+
+**Not run:** the whole suite, which the lane ran (22,220 run, 0 failed), a real screen reader, and the new teacher view.
+
 ## Five demo evidence patches: four TAKE, one TAKE WITH ONE CHANGE
 
 **Covers:** `claude/lane-demo-evidence-screens` @ `ddf1a317b`, each alone on main `2e9ff54b9927`. Every sha256 is the one I was sent. The trees below are mine; I had none of the lane's to compare.
