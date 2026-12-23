@@ -18,7 +18,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | STEP-CREDIT-FOR-PROGRESS, second cut `87446024a70f…`, on SERVER-DECIDES-EVERY-MARK | **TAKE**, final. The lane reports the owner's yes (Q283): the lane's full runs are clean, the newest on main `c9734b4b6bbe`, 22,272 tests, 0 fail. It changes step credit from the deploy on. Replaces `e6dede758ba4…` |
 | REOPENED-WARM-UP, second cut `f7b5cfe59056…`, on main `c9734b4b6bbe` | **TAKE**, final. Audit four takes it too, and its full run on this cut is clean: 22,224 tests, 0 fail, 2 skipped. Needs a Functions deploy. Replaces `2af53d5195f3…` |
 | ANSWERS-AFTER-SOLUTIONS, third cut `f771ad60fb15…`, on REOPENED-WARM-UP | **TAKE**, final. Audit four takes it too, and the lane's full run with all seven of its patches is clean: 22,274 tests, 0 fail. Needs a Functions deploy before the site. Replaces `ddb1e6634c90…`, which must not land |
-| LATE-ARRIVALS, fourth cut `8a0af53dc972…`, on ANSWERS-AFTER-SOLUTIONS, for main `0d0883f23` | **TAKE**, once its full run is clean and audit four's verdict on this cut is up. Nothing owed. One rule for the owner to know: an answer the teacher does not count uses up none of the student's tries. Replaces `5236e0ec78de…` and `33d623850666…` |
+| LATE-ARRIVALS, fourth cut `8a0af53dc972…`, on ANSWERS-AFTER-SOLUTIONS, for main `0d0883f23` | **TAKE**, final: audit four says TAKE and its whole suite is clean, 22,312 tests, 0 fail. Nothing owed. One rule for the owner to know: an answer the teacher does not count uses up none of the student's tries. Replaces `5236e0ec78de…` and `33d623850666…` |
+| COUNT-LATE-ARRIVALS `ca0889ce5fe6…`, on main `dc8f618d2` | **TAKE**. It only reads, and prints counts |
 | BLANK-SUBMIT-NEW-COURSES `adaa36ace8ab…`, on PRECALCULUS-E2, TOOL-FEEDBACK and BLANK-SUBMIT | **TAKE**, final: the lane's full run is clean, 22,280 tests, 0 fail. Off with the new courses |
 | GREYED-SUBMIT-IS-REACHABLE `6547ac985199…`, on BLANK-SUBMIT | **TAKE**; the lane's full run is clean |
 | TEST-REGRADE-BLANK-FIXTURE `9a6d1d3f32b6…` | **TAKE**, and land it with BLANK-SUBMIT: without it five emulator tests fail |
@@ -51,18 +52,21 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | ANSWER-CHECK-3 `f255823de046…`, after ANSWER-CHECK-2 | **TAKE**: nothing loads it. Two things are owed before any screen shows "checked": guided notes, and hints that name a wrong answer in words |
 | ANSWER-CHECK-6, second cut `450a9270dea6…`, after ANSWER-CHECK-5 | **TAKE**, final: the lane's full run is clean, 22,213 tests, 0 fail. Nothing loads it. A screen that shows "checked" must say that the hints still need reading. Replaces `217e691fd7de…` |
 | ODD-ROOT-POWERS `e774ac45d8c0…`, on main `c9734b4b6bbe` | **TAKE**, final: the lane's full run is clean, 22,225 tests, 0 fail, 2 skipped. It mends the step solver fault on main. Live on deploy: Functions and the site |
-| WRITE-IT-AS-A-ROOT `4417748bb759…`, on main `c9734b4b6bbe` | **TAKE**, the lane's full run on tree `ae21f48092f3`, which I built myself from the files I audited, is clean: 22,350 tests, 0 fail. Final when its emulator suites on that tree are clean too. A warning for teachers before publishing; no mark changes. The look of it is for the screen audit |
+| WRITE-IT-AS-A-ROOT `4417748bb759…`, on main `c9734b4b6bbe` | **TAKE**, the lane's full run on tree `ae21f48092f3`, which I built myself from the files I audited, is clean: 22,350 tests, 0 fail. Its emulator suites are clean too: **final**. A warning for teachers before publishing; no mark changes. The look of it is for the screen audit |
 | PR-1-FIX-RECORD `24b1162daedc…`, for pull request 941 (`4242f0328`) | **TAKE**. The test's new recording is right |
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
-| PR-8-NUMBERS-AND-BOXES, cut again `542569f43db1…`, on PR-1 to PR-7 and tool-sample 14 | **TAKE**, once the full run on tree `e33dc0bee` is clean. I built it. One line of one test differs from `478eb597102b…`: it reads the example where patch 14 puts it |
+| PR-8-NUMBERS-AND-BOXES, cut again `542569f43db1…`, on PR-1 to PR-7 and tool-sample 14 | **TAKE**, final: the lane's full run on tree `e33dc0bee` is clean, 22,698 tests, 0 fail. I built it. One line of one test differs from `478eb597102b…`: it reads the example where patch 14 puts it |
 | ANSWER-CHECK-7, second cut `b09e8cd31b83…`, after ANSWER-CHECK-6 | **TAKE**, final: the lane's full run is clean, 22,219 tests, 0 fail. Nothing loads it. Replaces `18d1d22a5c78…` |
 | HELD-OWN-NUMBERS-KEEP-THE-ANSWER `8e74bf19423f…` (Chromebook day), on main `0d0883f23` | **TAKE THIS ONE** for rows 499 and 526, with the test files and workflow line of `95d7958ae83c…` on top, once its own browser test runs in CI and a full run is clean. The site only |
+| step-keeps-the-cursor `f049628af943…` (row 522; audit three's TAKE, the integrator's choice) | It mends Step Algebra after a first move too. Add one file from the withdrawn `e0d85554ddbf…`: `tests/platform/secureStepKeepsTheCursor.test.mjs` |
 | SUBMIT-STAYS-READY, second cut `95d7958ae83c…` (polish fixes) | **DO NOT LAND its engine code.** I take back my TAKE: it leaves the fault in place where a class has more students than the question has versions. Keep its tests |
-| CORRECTIONS-ON-HOLD, second cut `e83572956a59…`, on SECURE-TEST-ON-HOLD | **TAKE**, and the lane's full run on tree `ae21f48092f3`, which I built myself from the files I audited, is clean: 22,350 tests, 0 fail. Final when its emulator suites on that tree are clean too. Live on deploy: Functions. Do not land `abad7c4cc585…` |
-| TEST-QUESTIONS-APART `e7dbce99d0fd…`, on main `c9734b4b6bbe` | **TAKE**, once audit four's verdict is up and its emulator suites on `ae21f48092f3` are clean; the full run there is. Functions and Hosting |
+| CORRECTIONS-ON-HOLD, second cut `e83572956a59…`, on SECURE-TEST-ON-HOLD | **TAKE**, and the lane's full run on tree `ae21f48092f3`, which I built myself from the files I audited, is clean: 22,350 tests, 0 fail. Its emulator suites are clean too: **final**. Live on deploy: Functions. Do not land `abad7c4cc585…` |
+| TEST-QUESTIONS-APART `e7dbce99d0fd…`, on main `c9734b4b6bbe` | **TAKE**, final: audit four says TAKE, and the full run and emulator suites on `ae21f48092f3` are clean. Functions and Hosting |
 | WHOLE-SKILL-IS-READ `45d95535e1ae…`, on TEST-QUESTIONS-APART | **TAKE**, once a full run is clean and TEST-QUESTIONS-APART, which it stands on, has its verdicts. Live on deploy: Functions |
-| The built-in AI patches, cut again on main `c9734b4b6bbe`: PROVIDER-MOVE `4157d68aed2c…`, LESSON-LINKS `fdef4cad3873…`, INSTRUCTION-ALARMS `c225d5b8baaf…`, TEST-NETWORK-GUARD `41b00d6fba4f…`, AUTHORING-CARDS `cb3e79a5939a…`, CARDS-CORRECTIONS `7269a04fb00b…`, ANSWER-CHECK `36e6f060bb98…`, -2 `9b779db8a8f8…`, CARDS-PREDICT `6640ff3b04c8…`, ANSWER-CHECK-3 `fb0ec6167b54…`; -4 to -7 are the same files | My earlier verdict on each **carries over**: the full run of all fourteen, on tree `ae21f48092f3`, is clean (22,350 tests, 0 fail). Final when its emulator suites are clean too. Off, or loaded by nothing |
+| TEST-QUESTIONS-APART-2 `87cb15b3df38…`, -3 `81a4cf9cc1ee…`, -4 `2669dd00450c…`, on WHOLE-SKILL-IS-READ, tree `f8509151a2cf` | **TAKE WITH CHANGES**: one thing owed on -2, sent to the lane by message. Then a clean full run. Rules, Functions and Hosting |
+| The built-in AI patches, cut again on main `c9734b4b6bbe`: PROVIDER-MOVE `4157d68aed2c…`, LESSON-LINKS `fdef4cad3873…`, INSTRUCTION-ALARMS `c225d5b8baaf…`, TEST-NETWORK-GUARD `41b00d6fba4f…`, AUTHORING-CARDS `cb3e79a5939a…`, CARDS-CORRECTIONS `7269a04fb00b…`, ANSWER-CHECK `36e6f060bb98…`, -2 `9b779db8a8f8…`, CARDS-PREDICT `6640ff3b04c8…`, ANSWER-CHECK-3 `fb0ec6167b54…`; -4 to -7 are the same files | My earlier verdict on each **carries over**: the full run of all fourteen, on tree `ae21f48092f3`, is clean (22,350 tests, 0 fail), and so are its emulator suites: **final**. Off, or loaded by nothing |
 | PRECALCULUS-E3-ENDINGS `b4b601e85956…`, on GEOMETRY-A8 | **TAKE** for the marking. Behind NEW_COURSES, off |
+| PRECALCULUS-F-UNIT-CIRCLE `4a36f4319b94…`, on COURSES-FIRST-LOAD | **TAKE** for the marking. One test owed. Behind NEW_COURSES, off |
 | ANSWER-CHECK-4 `389911bbe194…` and ANSWER-CHECK-5 `5f292d839bd7…`, after ANSWER-CHECK-3 | **TAKE** both, final: the lane's full run is clean, 22,206 tests, 0 fail, with all thirteen AI patches. Nothing loads them. The worked example is closed in 5. A screen that shows "checked" must say that the hints still need reading |
 | CARDS-PREDICT `70076406cdfa…` | **TAKE**, switch off |
 | CARDS-CORRECTIONS `e8d9de5d46ad…` | **TAKE**, switch off. One action to add to its list of faults before the switch goes on |
@@ -104,6 +108,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Content fixes that change marking (`5631867f97b1`, `6be120570aec`) | Audit six has them |
 
 ## Polish notes
+
+- The Unit Circle writes the four quarter turns around the circle by default. Asked to turn to π/2, π or 3π/2, a student can read the answer there. Pre-Flight refuses that for the full set of labels; it could for these too.
 
 Raised only; none of these holds a patch unless its row says so.
 
@@ -1231,6 +1237,30 @@ A test compares what four server calls answer, read and write with a recording m
 - **The second cut** (`95d7958ae83c…`, tree `671dfbf906f6`): `src` is the same; only the test page and its driver changed. Both faults that stayed green are now red, on a laptop and a phone.
 - **Collision:** PLANE-SPACE-6 and 7 and this one both change the ledger record `src/QuestionEngine.jsx.json`; whoever lands second writes it again. The tool-sample, built-in AI and blank-submit sets take it as it is.
 - **Not shown:** my try at a change from another device did not reach the open page.
+
+## TEST-QUESTIONS-APART-2, -3 and -4: TAKE WITH CHANGES
+
+- Each applies and gives its stated tree. I read every line of the program code and the rules.
+- **Suites on the last tree:** My Path 50 of 50, callable isolation 5 of 5, all rules files 453 of 453, 1,589 nearby unit tests, 0 fail. Ledger from main 0, lint 0. 7 of 7 faults of mine red.
+- **Owed:** one thing, found with a test of my own on the real functions. It is with the lane.
+
+## PRECALCULUS-F-UNIT-CIRCLE (`4a36f4319b94…`): TAKE, for the marking
+
+- **Against a table of my own,** worked out from the special triangles: all 52 sets of angles a question can ask for agree, and each single mistake in a set is wrong. All 83,520 pairs of an angle asked and a turn made agree, in degrees and radians, with whole turns counted and not.
+- Empty, oversized and badly formed work is refused or wrong, never right. A blank uses no try. The issued question holds no angle and no condition. With the switch off there is no grader.
+- Its tests: 27 of 27.
+- **Owed:** 7 of 8 faults of mine red. The green one put the missed angle's place into the label of a part sent back. The patch does not do that; a test should hold it.
+- **How I ran it:** code and tests on its whole chain, built without the ledger pages, so not the stated tree. The full suite, off build and browser checks are the lane's.
+
+## Row 522: `f049628af943…`
+
+- Its own browser journey: 102 pass, 0 fail. With only the Step Algebra half of the fault put back, it goes red on the laptop and the phone.
+- The withdrawn patch's unit test passes on it, 4 of 4, and 2 of the 4 are red on main. Its browser checks repeat ones already here. Together on main `dc8f618d2`: tree `4da9ccc50be4`.
+
+## COUNT-LATE-ARRIVALS (`ca0889ce5fe6…`): TAKE
+
+- I ran the real script against an emulator database, in pages of 300 and of 3. The counts were the ones I had worked out, it printed no name, id or title, and the database was identical afterwards.
+- It refuses a missing or mismatched project, `--execute` and a bad page size. 9 of 9 tests, ledger 0, lint 0.
 
 ## TEST-QUESTIONS-APART (`e7dbce99d0fd…`, tree `3edf62d08a7a`): TAKE
 
