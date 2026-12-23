@@ -11,7 +11,15 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
-## NEWEST MAIN: `c31cb695c453` (#948, #941; 16:32 UTC, 23 Dec). The chain to use: `slice-patches/restack-c31cb695/`
+## NEWEST MAIN: `6cfea1a5890e` (#952, 17:09 UTC, 23 Dec). Nothing moves
+
+Everything in `slice-patches/restack-c31cb695/` and the letter pair apply as the same files, ledger exit 0 at each step and for the alternative form. No patch of ours touches `functions/authoringFunctions.js` or its record. Trees: thirteen `68c7ffd9f467`, alternative `e39ded85fd25`, letter pair on the thirteen `2e3678f99709`, on main `2cc0f67e29f8`. Main's three changed tests and `switchLedger.test.mjs`: 43 of 43 on each stack. By the lead's 17:20 word the runs stay on `c31cb695c453`.
+
+- **Our browser lists are not short:** they are what `ci.mjs <checkout> --base <main>` gives with no `--only`: 82 jobs for the thirteen, 74 for the letter pair. All 38 emulator suites of CI's workflow are queued for each.
+- **Mains with green CI to cite:** `c9734b4b6bbe`, `480698680928`, `0d0883f236ff`, `dc8f618d28a3`. `c31cb695c453` will never have one, so a red there is run on main alone here.
+- Our own check in the new student view on `c31cb695c453`, CI's fonts: exit 0 (17:05).
+
+## THE CHAIN AND THE RUNS: main `c31cb695c453` (#948, #941; 16:32 UTC, 23 Dec). The chain to use: `slice-patches/restack-c31cb695/`
 
 - **3A, 3B and 5E did not apply and are cut again** (`a6f885a95177`, `6d943029fc16`, `5337062bc454`); CONFIRMED by audit three at 17:02. No patch waits for an audit. **At 3A's next cut fold in `slice-patches/wip/3A-at-its-next-cut-two-more-kinds-of-held-work.diff`** (test only, asked for by audit three, not a condition). No product line of ours changed; 3A gains the held-work test that was owed. All else applies as the same files. Trees: thirteen `31abebdf3ada`, alternative `ab85c4ec4ed2`, letter pair on main `c5cdd030f375`.
 - **The queue is `$S/ci/chain8.sh`, log `$S/ci/chain8.progress`; everything in it runs on this main and stays there, whatever main does next** (lead's yes, 16:49). In order: light checks for both stacks (`$S/light9/progress`; all exit 0 at 17:01); our own check (`out/m15`); for the thirteen (`$S/n7a`) the browser list (`rig-n7a.log`), 38 emulator suites (`emu15A`), the platform suite; the same for the letter pair (`$S/n7b`, `rig-n7b.log`, `emu15B`). Resumable: run the script again.
