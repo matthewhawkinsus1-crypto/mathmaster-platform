@@ -22,6 +22,28 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 **Platform tests near FORMULAS-FIT and the strip,** 317 files, on `dc8f618d28a3`: 3,229 of 3,229. Their verdict words still wait for the lane's full suite on `5327278cb4ca`.
 
+### Every tree on main `6cfea1a5890e`, 2026-12-23, 17:20 UTC
+
+Main moved by six files: Delete now counts the work of students who moved. One server file, its ledger record and note, and three tests. No patch touches any of them, and no page file changed, so the browser results below still hold. **Every standing patch applies with the same file, and every verdict carries over,** except FILL-THE-WINDOW and POLISH-33, which still need new cuts.
+
+**The student screens lane's tree is confirmed:** ALL-26-STACKED `65a9933c70c3` gives `2e756e409ab7`. The 26 one by one, records joined by meaning, give the same product files and the same records.
+
+| Step | Tree | Ledger against the step before | Ledger against main |
+| --- | --- | --- | --- |
+| the 26, `65a9933c…` | `2e756e409ab7` | 0 | 0 |
+| 167 A, `bdccc315…` | `18657a99ec5e` | 0 | 0 |
+| 167 B, `185975bf…` | `c7d284c25394` | 0 | 0 |
+| the bar patch, `039301c2…` | `b22e849d9d10` | 0 | 0 |
+| 167 L, `b51a6fc9…` | `715d8ecfe52f` | 0 | 0 |
+| ASSIGNMENT-SHEET-FOUR-JOINED, `3294c590…` | `dd941e705a38` | 0 | 0 |
+| the strip after it, `c4eeaecd…`, if the owner chooses it | `ac53e1a10fe1` | 0 | **1** |
+| TEST-TOOLS-ROOM-REMEASURED, `b5e6b8a6…` | `4ad3936fc460` | 0 | 1 |
+| form 2 after the sheets, `520a9775…` | `96fffb9c168e` | 0 | 1 |
+
+**The strip must land as a step of its own.** Its records are written against the four sheets, so in one pull request with them the ledger fails: 8 hunks with no box, 22 records gone. The last two rows say 1 only because the strip is under them.
+
+The three tests main changed: 29 of 29 with everything above applied. **Not run on this main:** the rest of the platform suite, a browser, the emulator and rules suites, CI. FORMULAS-FIT and the strip still wait for the lane's full suite before a verdict word.
+
 ### Every tree on main `c31cb695c453`, 2026-12-23, 16:40 UTC
 
 Main moved again: 157 files, lesson content, answer checking and their tests. **Every patch applies with the same file, and every verdict carries over,** except FILL-THE-WINDOW and POLISH-33, which still need new cuts. The whole order, one step at a time, the ledger 0 at each:
@@ -39,7 +61,11 @@ Main moved again: 157 files, lesson content, answer checking and their tests. **
 | ASSIGNMENT-SHEET-FORMULAS-FIT | `9863644d6303` |
 | the strip, if the owner chooses it | `4fbf57652c68` |
 
-`tests/tools`, the plain checks and the platform tests near these patches are running on the last of these; the counts follow.
+**Run on the last of these, `4fbf57652c68`, finished 17:14 UTC; no failure:**
+
+- `tests/tools`: 2,031 of 2,031. The sixteen plain checks: each exit 0.
+- The 573 platform test files near these patches: 5,667 of 5,667, 0 skipped. This is not the full suite.
+- Browser, in CI's text fonts and with the math fonts: the bar 12 of 12; the last-try line 35 of 35 at 1024x768, 1366x768, 1366x633 and 820x1180, 4 of 4 at 390x844 and 360x740 (four is all it checks on a phone); submit and finish 61; restored draft 171; live challenge by keyboard 46; the reference strip 53. These ran on the rig from before `5b720c821`; none was red, so none needs a rerun for that fault.
 
 **The squeeze lane's tree for all eight of its patches, `458b8924ecb7`, is confirmed.** It has now pushed the join, `9381f5a9…`, for checking only. On `dc8f618d28a3` it gives that tree, ledger 0. Against my own rebuild it differs in two ledger records and one named edit to form 2's hand-run check, `secureExamToolRoom.mjs`. The edit keeps the size, 700 by 700, and what is expected; it reads whichever element scrolls. It is as strict as before.
 
