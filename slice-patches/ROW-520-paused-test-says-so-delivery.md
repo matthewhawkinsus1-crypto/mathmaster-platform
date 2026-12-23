@@ -29,7 +29,7 @@ Pictures: `ROW-520-shots/`.
 - `tests/browser/secureExamNavigation.mjs`, dashboard journey, on the real server code: 44 pass at laptop and phone width; on main's code 6 fail.
 - Ledger exit 0, ledger tests 14 pass, lint 0.
 - First load, compressed / written: student Home -27 / 0 bytes, teacher Home -30 / 0, sign-in -7 / 0.
-- Full platform suite: queued, not run yet.
+- Full platform suite, on the five rows joined (517, 194, 518, 519, 520; tree `d1aab40969c6` on main `0d0883f23`): 22,293 tests, 22,291 pass, 0 fail, 2 skipped (the two always skipped).
 
 The button still opens the test, because the open test waits on the pause and goes on by itself when the teacher continues it. The list does not refresh by itself. The clock does keep running through a pause for leaving the window, so those words stay.
 

@@ -29,7 +29,7 @@ Pictures: `ROW-519-shots/`.
 - 517 related platform tests pass.
 - Ledger exit 0, ledger tests 14 pass, lint 0.
 - First load, compressed / written: student Home -34 / 0 bytes, teacher Home -48 / 0, sign-in -5 / 0.
-- Full platform suite: queued, not run yet.
+- Full platform suite, on the five rows joined (517, 194, 518, 519, 520; tree `d1aab40969c6` on main `0d0883f23`): 22,293 tests, 22,291 pass, 0 fail, 2 skipped (the two always skipped).
 
 ## A question for the owner
 
