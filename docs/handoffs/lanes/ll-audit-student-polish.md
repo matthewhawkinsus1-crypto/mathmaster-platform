@@ -4,6 +4,36 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### LOOK-BACK: every patch I passed that edits an existing check, 2026-12-23
+
+Asked for by the lead after GRADES-CAUGHT-UP. I took the 29 patches that hold a TAKE on this page, listed every line each one removes or changes in a test that was already there, and broke each changed check by itself.
+
+**Result: no edited check is weaker than main's.** The only weaker one was GRADES-CAUGHT-UP's second cut, already replaced by the third. No patch touches `.github/` or a baseline.
+
+- **14 patches change a line in an existing check.** They are in the table. Line numbers are main's.
+- **15 only add to existing checks, or pass a new setting to a helper:** ROW-168, ROW-246, INTERVAL-KEEPS-BOTH-ENDS, ROW-368, ROW-180, TIED-MEDAL, FOCUS-ON-ONE-BOX, ROW-210, ROW-266, ASSIGNMENT-SHEET-BESIDE-QUESTION, PHONE-TASK-FRACTION, WORDS-START-AT-THE-LEFT, F57-TAB-WHILE-LOADING, BLANK-POWER-RAISED, VERDICT-READABLE-IN-DARK. Nothing main expected is gone from them.
+
+| Patch | Check and line on main | Main expects | The patch expects | Broken by itself | As strict as main's? |
+| --- | --- | --- | --- | --- | --- |
+| ROW-24 | `literalWithoutSolveFor.test.mjs:52` | the box's hint names the variable, or "type your answer" | the hint is "Type your answer", and the heading too | 4 faults, 4 red | yes, stricter |
+| ROW-23 | `sectionCompletionAchievement.test.mjs:54` | "Continue to …" is in the engine | that wording on the bar's one button, its action, and "Next: …" on the card | 3, 3 red | yes, stricter |
+| ROW-23 | `submitAndFinish.test.mjs:557` | Enter leaves four kinds of button to their own press | three: the fourth button is gone | 2, 2 red, one of them the second button put back | yes: a new line fails if the card has any button |
+| ROW-55 | `studentWorkAttention.test.mjs:408` | the exact line that draws the list | the same line with `nextAction` in it | 2, 2 red | yes |
+| ROW-109 | `liveChallengeGameRender.test.mjs:72` | five numbers read safely, the score among them | four, and the score's words checked for six bad values | 2 on the score, 2 red | yes, stricter on the score |
+| ROW-235 | `pathSessionEnd.mjs:173` | any error in the console fails | the same, but one named error is let through in the one scene that causes it | 3, 3 red: another error in that scene, that error in any other scene, the old words | yes |
+| ROW-212 | 14 lines in 8 platform tests, 8 in 4 browser checks, 1 in `testCycleLifecycleQa.mjs:547` | the British spelling | the American, word for word | old spelling put back: all 12 files I ran went red. Lines a red file could hide, I broke alone: red | yes |
+| SHARES-ADD-TO-100 | `studentGradeCenterActions.test.mjs:282` | the share printed as worked out | the share printed by the new rule, and the rule tried on every split of 0 to 12 | 2, 2 red | yes, stricter |
+| ASSIGNMENT-SHEET-ON-A-PHONE | `referenceSheetShell.test.mjs:230` | the room taken at the right, exactly | the same sum at either side | 3, 3 red | yes |
+| ASSIGNMENT-SHEET-BESIDE-WORK-VIEW | `referenceSheetShell.test.mjs`, one line of the patch before it | half the width, sideways | half, or the new width in Work View | 1, red | yes |
+| STUDENT-PAGES-FILL-THE-WINDOW, `b259d26e…a365` | `toolShellWideProfile.test.mjs:28`, `:30`, `:33` | a 1560px page for a wide tool | no page limit; the tool's own 1480px as before | 4, 4 red | yes, for the new design |
+| GRADES-BOXES-APART | `studentGradeCenterActions.test.mjs:265` and the sample page `studentGradesRaiseMain.jsx:39` | the panel's place, with a stand-in panel | its place and its gap, with the real panel | 5, 5 red | yes, stricter |
+| Row 167 B, and B2 with the same line | `closedVerdictChip.mjs:123` | no Work View button on any phone it tries | none under 768 wide, and there must be one on the wider screens it adds | 2 on B, 2 red | yes: main never tried the wider screens |
+| GRADES-CAUGHT-UP, third cut | `studentGradesRaise.mjs:229`, `studentGradeCenterActions.test.mjs:247` | see its entry | see its entry | 5, 5 red | yes, stricter |
+
+**Not run, only read:** `testCycleLifecycleQa.mjs`, because it needs the emulator. Its one change is the name of a button to press, "Start practicing", so it stops if the word is wrong. B2's copy of the opener line was broken on B only.
+
+**One gap on main, not from any patch:** in `liveChallengeGameRender.test.mjs` the points are read safely in two places and the test is content with one, so taking the safety off one of them does not turn it red.
+
 ### GRADES-CAUGHT-UP, third cut (teacher first hour lane), read 2026-12-23: TAKE, once the owner says yes and the lane's full gates on this cut are in
 
 - sha256 read: `6882617213aeed06465514bf8fdcdff1f8ca3bb7ee09593e27ea2be07e46a31f`. Tree on main `2e9ff54b9`: `6fa8cc1ab264b2c1f23e9ccab594a6830ff96f7d`, as stated. It replaces `370ca615…74b4`, next entry down. Ledger 0, lint 0.
