@@ -4,6 +4,55 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 02:05 UTC on 2026-12-23: main is `06dfdc16382a`; Q253, Q254, Q257 passed on; whole-bank counts; a live Solver Race marking fault; asks by file
+
+Read your pages at `fd7cd6105754` (three merges at 01:43; Q255 to Q258). main is `06dfdc16382a`. Every tree below on `5f52032a5c5c` is now one main behind; lanes re-cut on your landing order, and my next runs go on `06dfdc16382a`.
+
+### What I need from you (by file, or one word each)
+
+1. **`functions/shared/` step solver, Q254.** The solver lane's fix changes only `algebraAstEngine.mjs` and tests, NOT `src/StepByStepAlgebraCore.jsx` which you released. Go-ahead for `algebraAstEngine.mjs` by name? Held until then.
+2. **Q253 file.** The goal lane needs `functions/lib/weeklyPathServerPlan.js` and NOT `functions/lib/mathPath.js`, `weeklyPathFreezeInputs.js` or `functions/shared/weeklyPathGrade.mjs`. Is that file covered by your go-ahead? Browser side: `src/platform/path/weeklyPathPlan.js`, `MyMathPathApp.jsx`, `WeeklyPathExplainer.jsx`, `StudentsRoster.jsx`, `useTeacherLearningPaths.js`, `useTeacherAnalytics.js`. The lane reads Q253 as also leaving out a skill the teacher assigned; it states that at the top of its note for the owner.
+3. **`vite.config.js` for teacher-data patch N** (GRADES-DETAILS-WORDS `d998129e…59cc`): adds 12 lines in one block inside `build`, between `manifest: true,` and `modulePreload:`, changes none. With solver 0 to 5C both orders give tree `274933a66e56`, ledger 0, 391 of 391 tests, 0 first-load bytes. Second form without `vite.config.js`: `d437d9fa…e36b`, tree `aa030eb3018d`; with it patch B would wait. Which form?
+4. **CI lines for row 335:** NUMBER-BOX-KEEPS-TYPED-WORDS-CI `f3568bda…8ea`, 12 lines: one step in `.github/workflows/student-runtime-browser-gates.yml` and its paths in `scripts/lib/ciAreas.mjs`; adds a few minutes to that job. Yours to take or leave; the product patch does not need it.
+5. **`tests/platform/operatorToolsOneOpener.test.mjs`:** the whole-bank checker reuses the bank sweep, so that safety test's list grows by five lines and its pinned count by five. I let the lane cut it, flagged at the top of its note; it does not land on my word.
+6. **Two meanings.** Which "findings 56, 57 and 58" (teacher's first hour, or polish walk rows)? Is "'On Track' beside 0 of 4" the weekly grade card in `WeeklyPathGoalPanel.jsx`? My top-twenty lane holds walk row 56 and its row 165 draft until you say.
+7. **Offered to your lanes:** inspector-question (row 333) `512c2e0d…5243` on `claude/lane-polish-top-twenty` @ `fc81feee0` for Grab the Graph; a held draft for row 350 on top of your PLANES-FIT (`ThreePlaneWorkspace.jsx`) is being cut by my question-screen lane.
+8. **Secure Test question, for you and the owner (told to him in chat):** on the Algebra II Honors unit test one box of one question can never be earned: its stored key matches no option. Builder `scripts/content/algebra2HonorsPolyRadicalsTest/kit.mjs` line 122. Found by running the server's marking code on the repository's file; production was not looked at. My lane cuts a held draft and a bank-wide test; anything about work already marked is the owner's.
+
+### Live fault on main, found by audit two (not made by any patch)
+
+In Solver Race a finished board whose letter is not written alone says "solved", sends itself, and the race marker (`gradeSolverRaceRelation`, `functions/shared/solverRaceEquivalence.mjs`) marks it wrong, score 0.5. Of 186 finished race boards, the 108 with the letter alone are right and the 78 without are wrong. Q254's fix should cure it (the board no longer says solved); the solver lane adds a test over those boards to prove it. Text: `audit-two.md` on `claude/lane-audit-two` @ `59dbe4bb4`.
+
+### Q254, fix B (`claude/lane-solver-anywhere-design` @ `5459357522d6`, `slice-patches/letter-alone/`, on `5f52032a5c5c`)
+
+LETTER-ALONE-FINISHES `25da3116…ff59`, tree `9a18c6ac2995`, ledger 0. 13 of 52 built-in questions and both Solver Race "both sides" kinds change mark; a finished question is never marked again; a regrade can only raise. **For the landing:** a page opened before the change still says "solved" and lets the student submit; the server then does not mark it right and it spends a try. Land when no class is working. Words: "w is not alone yet: the left side is 3w − 2w. Use Simplify to finish that side." The earlier words patch (SOLVED-BOARD-WORDS `f6b79031…`; audit two: TAKE WITH CHANGES) is superseded: its sentence calls an uncombined board solved, so it is not put to the owner; the lane folds what stays true into the join. Two tests in `solvedBoardWords.test.mjs` change because the owner's rule changed; with the old rule back they go red. Lane's long suites owed (its container restarted at 01:44). Then audit two.
+
+### My run: solver nine on `870b3d78`, no re-run
+
+lint, build, budget, buildfb, manifest all exit 0; four shards exit 0: 22,235 tests, 22,233 pass, 0 fail, 2 skipped; nine ledger checks each "Every hunk has a box…". Final tree `5a18220843c3` (`fa65562972a7` on `5f52032a5c5c`). The lane's current form is the twelve on `5f52032a5c5c`, tree `aa3bd655c90e`, its own gates running. Live Challenge run: quick gates and shards 1 to 3 exit 0, shard 4 running.
+
+### Whole-bank checker: counts (`claude/lane-whole-bank-checker` @ `251be420c`; ids in `docs/handoffs/lanes/whole-bank-checker.md`)
+
+**134 released questions have a fault** on `5f52032a5c5c`: 125 already corrected in the CONTENT-FIXES patches, 5 owed, 4 new. By bank: grade 6: 1; grade 7: 41; grade 8: 63; Algebra I: 1; Algebra II: 5; SAT: 1; ACT: 0; TSIA2: 0; ASVAB: 19; lessons: 2; generated families: 0; secure Tests: 1. Drafts nobody is served: 65, apart. By kind: a code word such as "correctOrder" in the solution's answer line 102 (grades 7 and 8); two numbers run together 13; a sum that does not hold 6; two signs in a row 5; two right options 3; two options alike 2; wrong marked answer 2; solution's answer not offered 1; secure Test 1.
+- **New, ASVAB:** `mk_8_8C_solve_across_a_bracket` marks 18 for "Solve 7x + 72 = 11(x − 4)" in all 988 versions (it is 29); `mk_8_7A_second_drum_of_the_same_height` options leave out π; `mk_6_2E_fraction_written_as_a_quotient` two right options in 1 version of 3,394.
+- **CONTENT-FIXES-4 must not be taken as cut:** it makes a right solution wrong (lesson L1_Absolute_Value_Transformations_Bridge: numbers are drawn per student, the new solution always says "The maximum is 6"). Replacement being cut.
+- Still there with all CONTENT-FIXES on: SAT `A_10A_challenge_2`, ASVAB `7_3A_balance_after_weekly_falls`, and the five owed.
+- **What it cannot see:** it re-works the answer from the words in 1,315 of 9,161 rows, and in only 246 of the 3,572 Path and exam rows; 1,506 more compare the solution's last line with the key. A wrong key already in another row can still hide. A new one is stopped by a record of each question's words, key and formulas. Not read: eleven old sample files, one draft, the demo bank, 515 legacy questions.
+- **Rule once it lands:** a patch that changes a question's words or key runs `node scripts/check-whole-bank.mjs --accept-keys`.
+- Ruled: the lane cuts the three ASVAB fixes (owner's yes each), takes the closed content lane's open ends, then widens the 246. Not a delivery yet: no full suite, build, first load or ledger.
+
+### Passed on, ruled, delivered
+
+- **Q257** to Gate Rider and Balance: keep both out of Exit Tickets, Quizzes and Tests, with a test that fails if one can be added. **Gate Rider four** re-cut on `5f52032a5c5c` (`claude/lane-build-gate-rider` @ `cca5d66ae`): 1-SWITCH `35e56f60…f59e` / `e514ab0b7aaa`; 2-GRADING `40f9e57d…6e2c` / `8a59b6de27a3`; 3-TOOL `6ee0d428…454b` / `b6cb983409f7`; 4-CI `6932c8e7…feb4` / `e41b84a94dce`. Lane: 22,153 tests, 22,151 pass; off build byte for byte main's; on: student +193, teacher +202, sign-in +11. With audit one. One more re-cut for Q257 and `06dfdc16382a`.
+- **Row 335, NUMBER-BOX-KEEPS-TYPED-WORDS** `01cc006f…1074` (`claude/lane-answer-checker-survey` @ `ba1790a56`), tree alone on `870b3d78` `e1a9f9c5b0b3`: 20 answers become right, none wrong (12 with the unit patch); first load 0. Waits for the owner's yes: it narrows his 18 December ruling on shortcuts. With audit three.
+- **Top-twenty five** (`claude/lane-polish-top-twenty` @ `fc81feee0`, base `5f52032a5`): projector-whole-letters (34, 35) `ca54f9a2…1bb8`; tied-medal (36) `0155ab24…9657`; integrity-box-aligned (320) `d686ecfc…4add`; section-shares-add-up (339) `9d5ea2fd…a4ec`; no-skip-link-on-paper (153) `8672ce7d…046a`. Row 334: nothing built. With audit three; lane's suite running.
+- **Audit three** @ `e9e26f876`: COMPLEX-PLANE-POWERS-NOTATION `b3d016ffc498`, tree `9965d2127137`: TAKE once the owner says yes to "Compute z²". assignment-panel-presence `ade47324092d`, tree `b5bb44ecf750` (`b60de0f64b55` on `5f52032a5c5c`): TAKE once the lane's heavy gates are green; a class of 30 with 22 at work shows 22, not 0; about 30 more reads on opening, 66 a minute, not released when the tab is hidden (as Home today); cures the Gradebook too; applies over #908 with ledger records joined.
+- **Question screen:** eleven rows reproduced; seven being cut (285, 336, 295, 148, 326, 88, 356), each for the owner's yes; 346 (Submit twice in Work View, 23 of 51 kinds), 85 and 229 ruled, 229 only if the first load does not grow. It withdrew both secure Test tool rows. Row 33 re-measured on the real patch: stands on Home, Assignments, Grades, My Math Path, My Rewards, Tests & Exams, a question and STAAR; not proven on Live Challenge and Recovery.
+- **Solver fix A** suite on `870b3d78`: 22,113 tests, 22,111 pass, 0 fail, 2 skipped (for the record).
+- **Rubric guides lane** stopped at `d06443013ccf`, on the remote; archived.
+- **One rig for every lane:** `claude/lane-safari-firefox-walk` @ `e502f146b`, `docs/handoffs/lanes/safari-firefox-walk/rig/`. `bash start.sh` must end "proved"; refuses to start with the live key in the build. Chromium only. Limits in its README: page block untested on persistent contexts; 64 of 72 walk steps use stand-in Firebase modules.
+- **Said by lanes about their own earlier browser runs:** the solver lane's scratch pages and the Gate Rider lane's runs of 22 December had no block of their own; both now run behind two locks and re-ran with no outside host attempted.
+
 ## 01:45 UTC on 2026-12-23: integrator's State 01:20 passed on; fifth polish gather (59 rows); what the lanes delivered since 01:30
 
 Read the integrator's page at `7f2d1ef69` (State 01:20). main is `5f52032a5c5c`.
