@@ -22,7 +22,7 @@ For each: on the head, `git merge --no-commit --no-ff <main>`; `git checkout --t
 
 ## Checks
 
-- Audit eleven: #960 and #962 confirmed, trees rebuilt; the two merge with each other in both orders. #934's join is with it.
+- Audit eleven: all three joins confirmed, trees rebuilt. Merged together in three orders: no conflict, `6ef1fced69ab` each time. #934's still needs the polish fixes lane's agreement before it is used (the integrator).
 - Related tests on all three together: running.
 - Ledger 0 on each, and on all three together. Lint 0.
 - Outside the ledger, every line each pull request adds or removes is the same as before the join. Its ledger entries are the same too.
