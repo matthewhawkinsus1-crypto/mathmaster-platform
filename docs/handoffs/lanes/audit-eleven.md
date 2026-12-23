@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| ROW-405, an exit ticket with its timing off stays open: the screen side (screens lane) | `c26a28e85a7391bc7a9d966d788bb83dee31fdfcd59bc6db77a8101795fe4b0f` | main `c9734b4b6bbe` | `7c23ac12197a` (matches) | Screen side: **TAKE**. No switch: it changes what every school gets once the functions are deployed, so it waits for the owner's yes. First load, exact gzip bytes: student Home +16 (702,519 to 702,535; +11 with hash names normalised), teacher Home +19, sign-in -2. Full suite is the lane's own run as the lane reports it: 22,221 tests, 22,219 pass, 0 fail, 2 skipped; I ran none. The server side is audit four's (twenty-third round) |
 | Plane Space 5, the teacher's side: the screen half (Plane Space lane) | `6d081171ab6221ca1c985ca284138c37f6a2ea19432492dc2d3a9fa84051c302` (it replaces `6b5bef1e2bc8`, not read) | Plane Space 4 (`b67f8c7e1896`) | `e43b3cb7b34e` (matches) | Screen half: **TAKE WITH CHANGES**, switch off: one test owed (twenty-second round), which may follow. Full suite on this exact tree, the lane's own run as the lane reports it: 22,137 tests, 22,135 pass, 0 fail, 2 skipped; I ran none. Switch off: 0 bytes, the build is main's. The note's words are new for the owner. The other half is audit ten's |
 | SV-4-5, the test owed on SV-4-4: an open assignment is never mounted again (screens lane) | `23a800ab2fca3dca0b32dac41e3e588053edd205197723be11c315d4edd548c2` | the landing set's end, `86cdc22228d8` | `b65914de8d58` (matches) | **TAKE**. One test file, no product line. No full suite run with it by anyone |
 | LC-SHARED-DEVICE-CI-FIX, the keyboard driver reads the new storage name (Live Challenge lane) | `a159f87339745aa3df7c702b651ca7cc54d18a3cca3425e5a5aaa3b115278b4a` | pull request 936's head `a2a7c7f78f94` | `4873b50e687f` (matches) | **TAKE**. One test file, no app line. No full suite run on it by anyone |
@@ -34,7 +35,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 | SV-M make room (places lane) | `516ae8eff65e` | main `5f52032a5` | `3b2d46875e46` (matches) | **TAKE**, final |
 | Plane Space 2, Build it (screen half) | `48956ac12a216f3c5b964f997b8c95c104c1ead996e611ec5cb71bf2e99e69ee` | Plane Space 1 (`e8efa1fd451f`), main `32a5b9bb4` | `11d8a5fbacbd` (matches) | **TAKE WITH CHANGES**, switch off: lands as it is; three changes and one ruling before the switch may go on (eighth round). Full suite queued here |
 | Plane Space 3, Turn the planes: the screen half (Plane Space lane) | `2b40f53132135d3d0b4e3373d3ba072a8808883b58928ea277f8f5e94eb18048` | Plane Space 2 on main `32a5b9bb4` | `28279800e92f` (matches) | **TAKE WITH CHANGES**, switch off (three, twelfth round). Switch off: 0 bytes, the build is main's. No full suite of mine; the lane's: 22,115 pass, 0 fail |
-| Plane Space 4, Fit, final cut: focus, withheld words, sound, fit (Plane Space lane) | `f2e2618de3be84afdf05375f06a0306e9014172452071f2cc51abb354b9a90f8` (earlier cuts `e6d92a531952`, `1a335c55f882`) | Plane Space 3 | `b67f8c7e1896` (matches) | **TAKE**. Full suite on this exact tree, the lane's own run as the lane reports it: 22,117 tests, 22,115 pass, 0 fail, 2 skipped; by the integrator's rule CI is the second run. Mine on this tree is still queued and its count will be added; both changes are made (fifteenth round). Switch off. Patches 2, 3 and 4 land together: 4 mends the focus losses of 2 and 3. Switch off: 0 bytes, the build is main's |
+| Plane Space 4, Fit, final cut: focus, withheld words, sound, fit (Plane Space lane) | `f2e2618de3be84afdf05375f06a0306e9014172452071f2cc51abb354b9a90f8` (earlier cuts `e6d92a531952`, `1a335c55f882`) | Plane Space 3 | `b67f8c7e1896` (matches) | **TAKE**. Full suite on this exact tree, the lane's own run as the lane reports it: 22,117 tests, 22,115 pass, 0 fail, 2 skipped; by the integrator's rule CI is the second run. Mine on this tree, `npm run -s test:platform`, ended 23 December: 22,117 tests, 22,114 pass, 1 fail, 2 skipped; the one failure is `testsAffected` (past pull requests), which fails in this shallow clone on plain main too and is not the patch's; both changes are made (fifteenth round). Switch off. Patches 2, 3 and 4 land together: 4 mends the focus losses of 2 and 3. Switch off: 0 bytes, the build is main's |
 | TEST-WARNING-AFTER-ADDED-TIME (built-in AI lane) | `cecb1888ade371176dc15bcd1606d3d80490d22870c379d00fa0e5ffa7f8281b` | main `5f52032a5` | `977751518f45` (matches) | **TAKE**. Full suite: the lane's own run on this exact tree, as the lane reports it: 22,125 tests, 22,123 pass, 0 fail, 2 skipped; the integrator counts CI on its pull request as the second run. My own run is last in my queue and not yet made. No switch: a fix. +3 gzip bytes on a student's first load |
 | QUESTION-OPENS-IN-PLACE, second cut (polish fixes lane) | `72cb22cef75ca938dce36aa29e21dcdff8d030626c2d96dfb78a6ab20f8922f2` (first cut `b9f67071af79`) | main `5f52032a5` | `39760e9cbefc` (matches) | **TAKE**, final. Full suite here on this tree (`npm run -s test:platform`): 22,126 tests, 22,123 pass, 1 fail, 2 skipped; the one is `testsAffected`, which fails in this shallow clone on plain main too. The check owed is made (thirteenth round). No switch: a student sees a question open in place on a slow computer. +67 gzip bytes on a student's first load, for the owner |
 | LC-SHARED-DEVICE, second cut (Live Challenge lane) | `139ed7d82d56f8ddda6cb46b9a1b596f188108830b2b831074893b68615dbd7c` (first read `324706421b5d`) | main `06dfdc163` | `ac97d83bd372` (matches the lane's; only the browser driver differs from `ae2f4d02481d`) | **TAKE**. Full suite on this exact tree, the lane's own run as the lane reports it: 22,157 tests, 22,155 pass, 0 fail, 2 skipped; CI is the second run by the integrator's rule. My own run on this tree (`npm run -s test:platform`): 22,157 tests, 22,153 pass, 2 fail, 2 skipped. The two: `testsAffected` (the shallow clone's, as on plain main) and `deploymentVouches`, which found the emulator log my own driver runs had left in that worktree; with the log removed that file passes 13 of 13. Neither is the patch's. No switch: a fix. **The fault is reproduced on main here** (fourteenth round). First load, gzip bytes: sign-in +147, student +121, teacher +85, for the owner |
@@ -1380,6 +1381,53 @@ two sentences are new words for the owner.
 **Not checked:** the teacher's preview inside the signed-in app (the lane did not render it either; the page here is the
 harness with the teacher's scope); the note in the dark theme and high contrast; View Student Work on a screen;
 everything on audit ten's side. I ran no full suite on this tree.
+
+## Twenty-third round, 23 December: ROW-405, an exit ticket with its timing off (the screen side)
+
+`c26a28e85a73` on main `c9734b4b6bbe` gives tree `7c23ac12197a`, as the lane says. One condition in
+`functions/shared/sectionDeadline.mjs`, a file the browser also loads, and one new test file. There is no switch.
+
+**As read.** The browser uses the changed function in one place: when a student has typed an answer and not sent it,
+`App.jsx` stores a checkpoint with the time the server should hand it in. With timing off, that time is now the lesson's
+final deadline, not the exit ticket's close. No screen file changes.
+
+| Check | Result |
+| --- | --- |
+| Ledger against main | exit 0 |
+| Lint | exit 0 |
+| Its tests | 4 of 4 |
+| First-load budget | within baseline |
+| Build against main | differs, as it must (no switch) |
+
+**Exact first-load bytes (gzip, level 9), main to patched:** sign-in 136,838 to 136,836; student Home 702,519 to
+702,535 (+16); teacher Home 816,686 to 816,705 (+19). With hash names normalised the content is +0, +11 and +11.
+**The owner's yes is needed for +16 on a student's first load.**
+
+**Driven in Chromium on the browser harness, new view and today's view, 1366x768 by keyboard and 390 wide.** The harness
+runs the real deadline code. I added an option to my own copy of the fixture to turn one exit ticket's timing off; it
+is not in the patch and not on my branch. A student types a wrong answer in the exit ticket and does not send it; the
+deadline job then runs 15 minutes later, after the bell.
+
+| | main | with the patch |
+| --- | --- | --- |
+| Timing on | Handed in at the exit ticket's close; the question is used up, marked expired | The same |
+| Timing off | **The same as on: handed in, used up, expired** | Untouched: no record, the answer waits for the lesson's final deadline |
+
+- The fault is real on main and gone with the patch; timing on is unchanged.
+- **The lane's own "not walked" point, walked:** five minutes after the bell, with timing off, the exit ticket is open
+  on the page on main and with the patch, in both views; Submit by keyboard works and focus goes to the next button.
+  With timing on the page says "Time is up for this exit ticket" and has no Submit.
+- Same results at 390 wide. No page errors.
+
+**Faults planted: 3, all red.** The fix taken out: 3 of 4 fail. Timing not set read as off: 1 fails. No exit ticket ever
+closing on its own window: 2 fail.
+
+**Verdict, screen side: TAKE.** It needs the owner's yes (a change for every school, and +16 bytes) and a functions
+deploy.
+
+**Not checked:** the server side (audit four's): that every teacher close, early opening and reopening turns timing
+on, which the patch relies on; the rules; the emulator; a real server. Whether a Submit after the bell is accepted by
+the real server. Grades already made final this way. I ran no full suite on this tree.
 
 ## Polish notes
 
