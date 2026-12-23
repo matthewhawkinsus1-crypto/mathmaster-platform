@@ -863,7 +863,10 @@ Base: main `e9327740ce0d4e8ab2805dd6f0a304740c2a7eb0`. Each stands alone on it. 
 | --- | --- | --- | --- | --- |
 | `TEKS-COURSE-CHOSEN-SAID.patch` | d | F55, the courses: `aria-pressed` on the five course buttons and the course cards of TEKS Pathway | `d3225ff5109e838e5f1bde4f8df271bff07ee846e1e3c144f88b8725ecbfa9eb` | `dbda51517163f73128f88aedc64d2ff5c4f8b892` |
 | `TEKS-PATHWAY-KEEPS-PLACE.patch` | d | F56, TEKS Pathway: focus goes to the card just chosen | `25802e7d832a06ab1097c999d78bdaf488123c48c87d20afc082f53ed6240ed3` | `b44d554e1d4123ca4e248c9c5ec3c0301dedd494` |
-| `TEKS-PATHWAY-WORDS.patch` | a, for the owner | P53: TEKS Pathway in a teacher's words; the table for the owner is in its note | `2a1f102abc414fe6a24211d9469dc9420dbd1784b0563ecc17e5beb3fd7a5060` | `7084fdeb2c3d5869f43416c060e009ac708e6670` |
+| `TEKS-PATHWAY-WORDS.patch` | a, for the owner | P53: TEKS Pathway in a teacher's words; the table for the owner is in its note | `6fbb15718fa95b09f080c2522dd8cc583a713e1e1eda407b0aedf586232566c0` | `98d68e82f467987ed186c7f6a88447b826c7902c` |
+
+**The audit (23 December 2026):** `TEKS-COURSE-CHOSEN-SAID` TAKE; `TEKS-PATHWAY-KEEPS-PLACE` TAKE; `TEKS-PATHWAY-WORDS` TAKE with one change, once the owner says yes. The change is made in the file above: "Each card names the courses that come before it" was untrue
+of Algebra II, and now reads "“After” on a card names the courses a student needs first." Only that sentence, its row in the note and its ledger key differ from `2a1f102a…`.
 
 **Not cut, because the teacher-data lane already has them:** P47 and "Full JSON" (its `TEKS-WORDS`), P48 and the six views' half of F55 (its `TEKS-SCREEN-BUTTONS`). P52, the line under the courses, is in the STAAR wording lane's patch.
 The Library's half of F55 and F56 went to that lane, and F57 to the student-screens lane.

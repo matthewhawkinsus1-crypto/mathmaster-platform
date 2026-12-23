@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/teks-pathway-words.md b/docs/plans/switch-ledger/notes/teks-pathway-words.md
 new file mode 100644
-index 000000000..0354fb678
+index 000000000..1afc1511a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/teks-pathway-words.md
 @@ -0,0 +1,28 @@
@@ -14,7 +14,7 @@ index 000000000..0354fb678
 +| --- | --- |
 +| No linked TEKS loaded. | No linked TEKS. |
 +| Texas mathematics course / grade navigator | Choose a course or grade |
-+| Navigation order is not a prerequisite chain. Course prerequisites are shown on each card. | The arrows follow the grades. Each card names the courses that come before it. |
++| Navigation order is not a prerequisite chain. Course prerequisites are shown on each card. | The arrows follow the grades. “After” on a card names the courses a student needs first. |
 +| TEKS loaded / planned registry | Standards ready / Not available yet |
 +| Prereq: Alg I | After: Alg I |
 +| Trace a TEKS vertically | Follow one TEKS from course to course |
@@ -34,7 +34,7 @@ index 000000000..0354fb678
 +Nothing but the words changes. Held by `tests/platform/teksPathwayWords.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 new file mode 100644
-index 000000000..847927e2f
+index 000000000..7662817d8
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 @@ -0,0 +1,14 @@
@@ -45,15 +45,15 @@ index 000000000..847927e2f
 +{"key":"1f948fad40490798","at":"+603","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). Waits for the owner's yes; notes/teks-pathway-words.md"},
 +{"key":"3c85ed8fe6d450e1","at":"+573,2","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). Waits for the owner's yes; notes/teks-pathway-words.md"},
 +{"key":"46d784b59d6fa360","at":"+621","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). Waits for the owner's yes; notes/teks-pathway-words.md"},
++{"key":"4732640bb2f15967","at":"+550","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). Waits for the owner's yes; notes/teks-pathway-words.md"},
 +{"key":"5efc8dff39074377","at":"+635","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). Waits for the owner's yes; notes/teks-pathway-words.md"},
 +{"key":"ae84465dc6ddcbef","at":"+614","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). Waits for the owner's yes; notes/teks-pathway-words.md"},
-+{"key":"b53f64d22fedbda3","at":"+550","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). Waits for the owner's yes; notes/teks-pathway-words.md"},
 +{"key":"b7a7fb3c7bb1ad7e","at":"+598","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). Waits for the owner's yes; notes/teks-pathway-words.md"},
 +{"key":"c264bf76906d6c15","at":"+612","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). Waits for the owner's yes; notes/teks-pathway-words.md"},
 +{"key":"ee5e8570cccd3def","at":"+588","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). Waits for the owner's yes; notes/teks-pathway-words.md"}
 +]
 diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
-index 8605e87bb..0f8250c23 100644
+index 8605e87bb..d6ca5fb21 100644
 --- a/src/TexasStandardsDashboard.jsx
 +++ b/src/TexasStandardsDashboard.jsx
 @@ -113,7 +113,7 @@ const PathwayCard = ({ standard, label, emphasis = false, onSelect }) => {
@@ -70,7 +70,7 @@ index 8605e87bb..0f8250c23 100644
          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '14px' }}>
            <section style={{ padding: '13px', border: '1px solid var(--mm-border-soft)', borderRadius: '10px', background: 'var(--mm-surface-sunken)' }}>
 -            <div style={{ fontWeight: 900, marginBottom: '3px' }}>Texas mathematics course / grade navigator</div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))', marginBottom: '9px' }}>Navigation order is not a prerequisite chain. Course prerequisites are shown on each card.</div>
-+            <div style={{ fontWeight: 900, marginBottom: '3px' }}>Choose a course or grade</div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))', marginBottom: '9px' }}>The arrows follow the grades. Each card names the courses that come before it.</div>
++            <div style={{ fontWeight: 900, marginBottom: '3px' }}>Choose a course or grade</div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))', marginBottom: '9px' }}>The arrows follow the grades. “After” on a card names the courses a student needs first.</div>
              <div style={{ display: 'flex', gap: '7px', alignItems: 'stretch', overflowX: 'auto', paddingBottom: '4px' }}>
                {[...TEXAS_MATH_COURSES].sort((a, b) => a.order - b.order).map((course, index, ordered) => (
                  <div key={course.id} style={{ display: 'flex', alignItems: 'center', flex: '0 0 auto' }}>
