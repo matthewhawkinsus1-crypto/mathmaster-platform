@@ -1,0 +1,588 @@
+From 53f833abb82c28de885b03b25ec52bdb129b3ec2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 05:54:32 +0000
+Subject: [PATCH] The Action Center's rows are whole on a phone
+
+On a screen narrower than 768 each row is a card: its words wrap and its
+buttons are in reach, at least 44px high. The reason was cut off and the
+button was off the right edge. Nothing changes from 768 up, or in print.
+
+It waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNbVUnWVwL3FwMPm7U
+---
+ .../notes/action-center-phone-rows.md         |  13 ++
+ .../teacher/TeacherActionCenter.jsx.json      |   5 +
+ .../teacher/TeacherActionCenter.jsx           |  30 +++-
+ .../teacherWorkflow/actionCenterPhoneRows.mjs | 148 ++++++++++++++++
+ .../actionCenterReopenJourneys.mjs            |  15 ++
+ .../actionCenterRowsFixture.mjs               | 164 ++++++++++++++++++
+ .../teacherWorkflow/fakeTestCycleService.js   |  10 +-
+ tests/platform/actionCenterPhoneRows.test.mjs |  70 ++++++++
+ 8 files changed, 447 insertions(+), 8 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/action-center-phone-rows.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
+ create mode 100644 tests/browser/teacherWorkflow/actionCenterPhoneRows.mjs
+ create mode 100644 tests/browser/teacherWorkflow/actionCenterRowsFixture.mjs
+ create mode 100644 tests/platform/actionCenterPhoneRows.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/action-center-phone-rows.md b/docs/plans/switch-ledger/notes/action-center-phone-rows.md
+new file mode 100644
+index 000000000..bb86ad80d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/action-center-phone-rows.md
+@@ -0,0 +1,13 @@
++# The Action Center's rows are whole on a phone (lane: polish row 167)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** on a phone the reason was cut off, the button was off the right edge, and nothing said the list scrolls. `src/App.css` gives every teacher table 640px at any width.
++
++**What changes, on a screen narrower than 768 only:** each row is a card. Its words wrap, and its buttons are as wide as the card and at least 44px high. The class, date and status carry their headings' own words, because the headings are out of sight there.
++
++**What does not:** 768 and wider, print, every word, which rows are listed, their order, what each button does, the order Tab goes in, and what a screen reader calls each part. The new teacher view has its own screen.
++
++**Question for the owner:** none on words. "Class / period", "Date / due" and "Status" are today's headings, now also shown on each card.
++
++Held by `tests/platform/actionCenterPhoneRows.test.mjs`, `tests/browser/teacherWorkflow/actionCenterPhoneRows.mjs`, and R4 of `actionCenterReopenJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
+new file mode 100644
+index 000000000..38192ce0f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"0f9e7fc973c229d9","at":"+93,7","box":"a","what":"Each Action Center row is a card on a phone, whole and with its buttons in reach, for the owner's yes (notes/action-center-phone-rows.md)"},
++{"key":"89fdc297c6f9fe29","at":"+26,15","box":"a","what":"Each Action Center row is a card on a phone, whole and with its buttons in reach, for the owner's yes (notes/action-center-phone-rows.md)"},
++{"key":"8ed918bf11debb10","at":"+80","box":"a","what":"Each Action Center row is a card on a phone, whole and with its buttons in reach, for the owner's yes (notes/action-center-phone-rows.md)"}
++]
+diff --git a/src/components/teacher/TeacherActionCenter.jsx b/src/components/teacher/TeacherActionCenter.jsx
+index c165d29e5..1692639d5 100644
+--- a/src/components/teacher/TeacherActionCenter.jsx
++++ b/src/components/teacher/TeacherActionCenter.jsx
+@@ -23,6 +23,21 @@ const workflowLabel = (item) => {
+   return 'Open Parent Contacts';
+ };
+ const button = { padding: '7px 10px', border: '1px solid var(--mm-border)', borderRadius: 7, background: 'var(--mm-surface)', fontWeight: 800, cursor: 'pointer' };
++// On a phone each row is a card, so nothing is cut or off the side: the words wrap, the date, status and class say
++// what they are (their headings are out of sight there), and the buttons are as wide as the card. On screen only: a
++// printed page is as narrow as a small tablet. Here, not in a stylesheet, so nothing is added to the first load. The
++// table keeps its roles by name, because a browser may drop them once a table is not drawn as one.
++const PHONE_ROWS_CSS = `@media screen and (max-width: 767.98px) {
++.ac-rows { position: relative; text-align: left; }
++.ac-rows table { min-width: 0; }
++.ac-rows :is(table, tbody, tr, td) { display: block; }
++.ac-rows thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
++.ac-rows tbody tr { padding: 10px 12px 12px; }
++.ac-rows tbody tr:first-child { border-top: 0 !important; }
++.ac-rows td { padding: 0 0 4px !important; overflow-wrap: anywhere; }
++.ac-rows td[data-label]::before { content: attr(data-label) ': '; content: attr(data-label) ': ' / ''; color: var(--mm-text-muted); }
++.ac-rows td button { display: block; width: 100%; min-height: 44px; margin: 6px 0 0 !important; }
++}`;
+ const displayActionDate = (value) => {
+   if (!value) return '—';
+   const raw = String(value);
+@@ -62,6 +77,7 @@ export default function TeacherActionCenter({ students = [], classes = [], assig
+   };
+ 
+   return <section aria-labelledby="teacher-action-heading" style={{ padding: 22 }}>
++    <style>{PHONE_ROWS_CSS}</style>
+     <h2 id="teacher-action-heading" style={{ margin: 0 }}>Action Center</h2>
+     <p style={{ color: 'var(--mm-text-muted)' }}>What needs attention across your classes. Each row links back to its authoritative workflow.</p>
+     {/* The other rows are here at once; grade exports follow when every
+@@ -74,13 +90,13 @@ export default function TeacherActionCenter({ students = [], classes = [], assig
+       <label style={{ maxWidth: '100%' }}>Status <select style={{ maxWidth: '100%' }} value={status} onChange={(event) => setStatus(event.target.value)}><option value="open">Open</option><option value="completed">Completed</option></select></label>
+     </div>
+     {/* Not "none" while grade exports may still add rows to these filters. */}
+-    {!visible.length ? (gradeExportsLoading && status === 'open' && (!kind || kind === TEACHER_ACTION_KIND.GRADE_UPLOAD) ? null : <p>No {status} actions match these filters.</p>) : <div role="region" aria-label="Teacher actions" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', borderCollapse: 'collapse' }}>
+-      <thead><tr><th>Student</th><th>Class / period</th><th>Reason</th><th>Date / due</th><th>Status</th><th>Authoritative workflow</th></tr></thead>
+-      <tbody>{visible.map((item) => <tr key={item.id} style={{ borderTop: '1px solid var(--mm-border)' }}>
+-        <td style={{ padding: 10 }}>{studentCell(item)}</td><td>{item.classLabel || '—'}</td>
+-        <td><strong>{item.title}</strong><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{item.summary}</div>{item.context?.map((entry) => <div key={entry} style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-warning-text)' }}>{entry}</div>)}</td>
+-        <td>{displayActionDate(item.dueAt || item.createdAt)}</td><td>{item.status}</td>
+-        <td style={{ padding: 8 }}><button type="button" style={button} onClick={() => onOpenWorkflow?.(item)}>{workflowLabel(item)}</button>{item.availableActions.includes('resolveReturnCheckIn') && <button type="button" style={{ ...button, marginLeft: 6, background: 'var(--mm-success-bg)' }} onClick={() => onResolveReturnCheckIn?.(returnCheckIns.find((candidate) => candidate.key === item.sourceId))}>Resolve check-in</button>}</td>
++    {!visible.length ? (gradeExportsLoading && status === 'open' && (!kind || kind === TEACHER_ACTION_KIND.GRADE_UPLOAD) ? null : <p>No {status} actions match these filters.</p>) : <div role="region" aria-label="Teacher actions" tabIndex={0} className="ac-rows" style={{ overflowX: 'auto' }}><table role="table" style={{ width: '100%', borderCollapse: 'collapse' }}>
++      <thead role="rowgroup"><tr role="row"><th role="columnheader">Student</th><th role="columnheader">Class / period</th><th role="columnheader">Reason</th><th role="columnheader">Date / due</th><th role="columnheader">Status</th><th role="columnheader">Authoritative workflow</th></tr></thead>
++      <tbody role="rowgroup">{visible.map((item) => <tr key={item.id} role="row" style={{ borderTop: '1px solid var(--mm-border)' }}>
++        <td role="cell" style={{ padding: 10 }}>{studentCell(item)}</td><td role="cell" data-label="Class / period">{item.classLabel || '—'}</td>
++        <td role="cell"><strong>{item.title}</strong><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{item.summary}</div>{item.context?.map((entry) => <div key={entry} style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-warning-text)' }}>{entry}</div>)}</td>
++        <td role="cell" data-label="Date / due">{displayActionDate(item.dueAt || item.createdAt)}</td><td role="cell" data-label="Status">{item.status}</td>
++        <td role="cell" style={{ padding: 8 }}><button type="button" style={button} onClick={() => onOpenWorkflow?.(item)}>{workflowLabel(item)}</button>{item.availableActions.includes('resolveReturnCheckIn') && <button type="button" style={{ ...button, marginLeft: 6, background: 'var(--mm-success-bg)' }} onClick={() => onResolveReturnCheckIn?.(returnCheckIns.find((candidate) => candidate.key === item.sourceId))}>Resolve check-in</button>}</td>
+       </tr>)}</tbody>
+     </table></div>}
+   </section>;
+diff --git a/tests/browser/teacherWorkflow/actionCenterPhoneRows.mjs b/tests/browser/teacherWorkflow/actionCenterPhoneRows.mjs
+new file mode 100644
+index 000000000..4d3b05139
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/actionCenterPhoneRows.mjs
+@@ -0,0 +1,148 @@
++// THE ACTION CENTER ON A PHONE (polish row 167): every kind of row it can show is read whole and used without
++// scrolling sideways.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/actionCenterPhoneRows.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE and CHROMIUM_PATH as in actionCenterReopenJourneys.mjs.)
++//
++// The real app on the made-up school, with every kind of row (actionCenterRowsFixture.mjs), open and completed, at
++// 390x844 and 360x740, light, dark and with the browser's text at 200%:
++//
++//   P1  Every kind of row is there.
++//   P2  Every word of every row is inside the screen, and none is cut by the box round it.
++//   P3  Every button is inside the screen, at least 44 by 44, and is what a finger at its middle touches.
++//   P4  Neither the page nor the list scrolls sideways.
++//   P5  A screen reader still meets a table: six headings, and six cells to a row, the date and status said as they were.
++//   P6  Tab goes from the list to its buttons, in the order they are drawn; Enter opens the row's page.
++//   W1  At 768 and 1366 it is the table: headings in view, cells side by side, no phone labels.
++//
++// Exit code 1 on any finding. Screenshots in tests/browser/artifacts/actionCenterPhoneRows/ (git-ignored).
++import { mkdirSync, rmSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { COMPLETED_ROWS, OPEN_ROWS, addActionCenterRows, measureActionRows, phoneRowFaults } from './actionCenterRowsFixture.mjs';
++import { watchUnimplementedCallables } from './journeyChecks.mjs';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++
++const ARTIFACTS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../artifacts/actionCenterPhoneRows');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const BASE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html`;
++const PHONE = { isMobile: true, hasTouch: true };
++const SETTINGS = [
++  { id: 'phone-390', viewport: { width: 390, height: 844 }, ...PHONE },
++  { id: 'phone-360', viewport: { width: 360, height: 740 }, ...PHONE },
++  { id: 'phone-390-dark', viewport: { width: 390, height: 844 }, ...PHONE, colorScheme: 'dark' },
++  { id: 'phone-390-text-200', viewport: { width: 390, height: 844 }, ...PHONE, textScale: 2 },
++  { id: 'phone-360-text-200', viewport: { width: 360, height: 740 }, ...PHONE, textScale: 2 },
++  { id: 'wide-768', viewport: { width: 768, height: 1024 }, wide: true },
++  { id: 'wide-1366', viewport: { width: 1366, height: 768 }, wide: true },
++];
++
++rmSync(ARTIFACTS, { recursive: true, force: true });
++mkdirSync(ARTIFACTS, { recursive: true });
++const launchOptions = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launchOptions);
++const findings = [];
++const passed = [];
++
++const check = async (page, setting, status) => {
++  const expect = (rule, condition, detail) => { if (!condition) findings.push({ at: `${setting.id} ${status}`, rule, detail }); };
++  const seen = await measureActionRows(page);
++  const titles = new Set(seen.rows.map((row) => row.title));
++  const wanted = status === 'completed' ? COMPLETED_ROWS : Object.values(OPEN_ROWS).flat();
++  wanted.forEach((title) => expect('P1', titles.has(title), `no row "${title}"`));
++  const region = page.getByRole('region', { name: 'Teacher actions' });
++  if (setting.wide) {
++    expect('W1', seen.headingsDrawn, 'the headings are not drawn over the columns');
++    expect('W1', seen.rows.every((row) => row.sideBySide), 'a row\'s cells are not side by side');
++    expect('W1', seen.rows.every((row) => !row.labels.length), 'a phone label is drawn');
++    return;
++  }
++  phoneRowFaults(seen).forEach(([rule, detail]) => expect(rule, false, detail));
++  const table = region.getByRole('table');
++  expect('P5', await table.count() === 1, 'no table for a screen reader');
++  const heads = (await table.getByRole('columnheader').allTextContents()).length;
++  const rows = await table.getByRole('row').count();
++  const cells = await table.getByRole('cell').count();
++  expect('P5', heads === 6 && rows === seen.rows.length + 1 && cells === seen.rows.length * 6, `a screen reader meets ${heads} headings, ${rows} rows and ${cells} cells for ${seen.rows.length} rows`);
++};
++
++const runSetting = async (setting) => {
++  const { id, viewport, textScale = 1, wide, ...context } = setting;
++  const school = await newSchoolContext(browser, { viewport, colorScheme: 'light', ...context });
++  const page = await school.newPage();
++  const expect = (rule, condition, detail) => { if (!condition) findings.push({ at: id, rule, detail }); };
++  page.on('pageerror', (error) => findings.push({ at: id, rule: 'page error', detail: error.message }));
++  const unimplemented = watchUnimplementedCallables(page);
++  const before = findings.length;
++  try {
++    // The browser's own text size, as a teacher sets it: applied again after each load, which can drop it.
++    const cdp = await school.newCDPSession(page);
++    const scaleText = () => (textScale === 1 ? null : cdp.send('Page.setFontSizes', { fontSizes: { standard: 16 * textScale, fixed: 13 * textScale } }));
++    const open = async (options) => {
++      await page.goto(`${BASE}?reset=1&fullClass=1`, { waitUntil: 'domcontentloaded' });
++      await page.getByText('IN SESSION NOW').waitFor({ timeout: 90000 });
++      await scaleText();
++      await addActionCenterRows(page, options);
++      await page.locator('nav, aside').getByRole('button', { name: /Action Center(\s*\(\d+\))?$/ }).first().click();
++      await page.locator('#teacher-action-heading').waitFor({ timeout: 30000 });
++      await page.waitForFunction(() => !document.querySelector('[data-action-grade-exports-loading]'), null, { timeout: 60000 });
++      await page.getByText('Retest / recovery follow-up').first().waitFor({ timeout: 30000 });
++      await page.waitForTimeout(300);
++    };
++    await open();
++    if (textScale !== 1) expect('text size', await page.evaluate((scale) => parseFloat(getComputedStyle(document.documentElement).fontSize) >= 16 * scale, textScale), 'the browser\'s text did not grow');
++    if (context.colorScheme === 'dark') expect('dark', await page.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'the page is not dark');
++    await check(page, setting, 'open');
++    await page.locator('#teacher-action-heading').evaluate((heading) => heading.scrollIntoView({ block: 'start' }));
++    await page.screenshot({ path: path.join(ARTIFACTS, `${id}.png`) });
++
++    // P6: the list, then its buttons in the order drawn.
++    const names = await page.locator('[aria-label="Teacher actions"] button').allTextContents();
++    await page.locator('[aria-label="Teacher actions"]').focus();
++    const reached = [];
++    for (let index = 0; index < 6; index += 1) { await page.keyboard.press('Tab'); reached.push(await page.evaluate(() => document.activeElement.textContent)); }
++    expect('P6', reached.join('|') === names.slice(0, 6).join('|'), `Tab went to ${reached.join(', ')}; drawn: ${names.slice(0, 6).join(', ')}`);
++
++    // Resolving a check-in takes its row away, by a tap on a phone.
++    const resolve = page.getByRole('button', { name: 'Resolve check-in' });
++    const waiting = await resolve.count();
++    if (wide) await resolve.first().click(); else await resolve.first().tap();
++    await page.waitForFunction((count) => [...document.querySelectorAll('[aria-label="Teacher actions"] button')].filter((button) => button.textContent === 'Resolve check-in').length === count - 1, waiting, { timeout: 10000 });
++    const first = page.locator('[aria-label="Teacher actions"] button', { hasText: 'Open Grade Transfer' }).first();
++    await first.focus();
++    await page.keyboard.press('Enter');
++    await page.locator('#teacher-action-heading').waitFor({ state: 'detached', timeout: 30000 });
++
++    await open({ reportSent: true });
++    await page.getByLabel('Status').selectOption('completed');
++    await page.getByText('Principal report sent').waitFor({ timeout: 10000 });
++    await check(page, setting, 'completed');
++    expect('calls', !unimplemented().length, `reached a callable the harness does not implement: ${unimplemented().join(', ')}`);
++  } catch (error) {
++    findings.push({ at: id, rule: 'stopped', detail: error.message.split('\n')[0] });
++    await page.screenshot({ path: path.join(ARTIFACTS, `${id}-stopped.png`) }).catch(() => {});
++  }
++  if (findings.length === before) passed.push(id);
++  await school.close();
++};
++
++const only = (process.env.SETTINGS || '').split(',').filter(Boolean);
++const waiting = SETTINGS.filter(({ id }) => !only.length || only.includes(id));
++// Three at a time: each has a browser context of its own.
++await Promise.all([0, 1, 2].map(async () => { while (waiting.length) await runSetting(waiting.shift()); }));
++await browser.close();
++
++console.log(`passed: ${passed.join(', ') || 'none'}`);
++if (findings.length) {
++  console.log(`\n${findings.length} finding(s):`);
++  findings.forEach(({ at, rule, detail }) => console.log(`  [${at}] ${rule}: ${detail}`));
++  process.exit(1);
++}
++console.log('Every Action Center row is whole and usable on a phone, and the table is unchanged on a wide screen.');
+diff --git a/tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs b/tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs
+index 46c47c2a0..7953ab5e2 100644
+--- a/tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs
++++ b/tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs
+@@ -30,6 +30,9 @@
+ //       screen that suspended shows again (sign-in's roster fetch among
+ //       them), so there the count is reported, not checked
+ //       (sessionReadsProbe.mjs does the same).
++//   R4  On a phone, with every kind of row the Action Center can show: each
++//       row's words are whole and its buttons are on the screen, 44 by 44 or
++//       more (actionCenterPhoneRows.mjs, which checks more sizes).
+ //
+ // At each size: nothing scrolls the page sideways, and no page error.
+ // Exit code 1 on any finding. Screenshots in
+@@ -39,6 +42,7 @@ import { mkdirSync, rmSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ 
++import { OPEN_ROWS, addActionCenterRows, measureActionRows, phoneRowFaults } from './actionCenterRowsFixture.mjs';
+ import { watchUnimplementedCallables } from './journeyChecks.mjs';
+ import { newSchoolContext } from './schoolClock.mjs';
+ 
+@@ -168,6 +172,17 @@ const run = async (page) => {
+ 
+   const overflow = await page.evaluate(() => document.scrollingElement.scrollWidth - document.scrollingElement.clientWidth);
+   expect('R3', overflow <= 1, `no sideways scrolling at ${page.viewportSize().width}px (${overflow}px)`);
++
++  // R4: every kind of row, on a phone.
++  if (page.viewportSize().width >= 768) return;
++  await addActionCenterRows(page);
++  await openActionCenter(page);
++  await page.getByText('Retest / recovery follow-up').first().waitFor({ timeout: 30000 });
++  const phone = await measureActionRows(page);
++  const kinds = Object.values(OPEN_ROWS).flat();
++  expect('R4', kinds.every((title) => phone.rows.some((row) => row.title === title)), `every kind of row is there (missing: ${kinds.filter((title) => !phone.rows.some((row) => row.title === title)).join(', ')})`);
++  phoneRowFaults(phone).forEach(([, detail]) => expect('R4', false, detail));
++  await shot(page, 'r4-phone-rows');
+ };
+ 
+ for (const viewport of VIEWPORTS) {
+diff --git a/tests/browser/teacherWorkflow/actionCenterRowsFixture.mjs b/tests/browser/teacherWorkflow/actionCenterRowsFixture.mjs
+new file mode 100644
+index 000000000..a3d98e9f2
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/actionCenterRowsFixture.mjs
+@@ -0,0 +1,164 @@
++// EVERY KIND OF ROW THE ACTION CENTER CAN SHOW, in the made-up school (actionCenterPhoneRows.mjs). All invented.
++//
++// The page is open and signed in; the records go into the school's in-memory store, and the app's own code turns
++// them into rows. Grade exports are the school's own (`&fullClass=1`: one exported and not uploaded, others ready).
++import { buildAttendanceHistoryEvent } from '../../../src/platform/attendance/attendanceHistory.js';
++import { buildReturnCheckInEvent } from '../../../src/platform/attendance/returnCheckIn.js';
++import { SCHOOL_TIME_ZONE, schoolNow } from './schoolClock.mjs';
++
++const TEACHER = 'teacher@harness.example';
++const DAY = 86_400_000;
++const TEST = 'a-row167-test';
++const dayKey = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: SCHOOL_TIME_ZONE }).format(ms);
++
++/** The title each kind of open row carries, by its kind (teacherActionCenter.js, disciplineActionItems.js). */
++export const OPEN_ROWS = Object.freeze({
++  parentFollowUp: ['Parent follow-up'],
++  returnFromAbsence: ['Returned after absence'],
++  extensionReconciliation: ['Return and extension check-in'],
++  gradeUpload: ['Upload grade package', 'Prepare grade export'],
++  retestRecovery: ['Retest / recovery follow-up'],
++  disciplineForm: ['Check the district violation form', 'Violation not sent to the district form', 'The district violation form changed'],
++  familyMessage: ['Check whether the family message went out', 'Family message not sent'],
++  principalReport: ['Send the principal report'],
++});
++/** A finished retest is not listed at all (buildTeacherActionItems keeps only those that need the teacher). */
++export const COMPLETED_ROWS = Object.freeze(['Parent follow-up', 'Returned after absence', 'Principal report sent']);
++
++/** Puts the records in. `reportSent`: the week's principal report has gone, so its row is a completed one. */
++export const addActionCenterRows = async (page, { reportSent = false } = {}) => {
++  const now = schoolNow();
++  const today = dayKey(now);
++  const yesterday = dayKey(now - DAY);
++  const { teacher, students } = await page.evaluate(() => {
++    const store = window.__mmHarnessStore;
++    const all = store.paths('grades/').filter((path) => path.split('/').length === 2).map((path) => ({ id: path.split('/')[1], ...store.get(path) }));
++    return { teacher: store.get('classes/c-alg1-p1').teacherOfRecord, students: all.map(({ id, displayName, classId, classPeriod }) => ({ id, displayName, classId, classPeriod })) };
++  });
++  const p3 = students.filter((student) => student.classId === 'c-alg2-p3');
++  const lab = students.filter((student) => student.classId === 'c-lab-p3');
++  const noName = students.find((student) => student.id === '910091');
++  const owned = { teacherEmail: teacher || TEACHER, authorizedTeacherEmails: [teacher || TEACHER] };
++  const at = (ms) => new Date(ms).toISOString();
++  const event = (student, fields) => ({ stage: 'teacherConfirmed', studentId: student.id, studentName: null, classId: student.classId, classPeriod: student.classPeriod, source: 'supportDashboard', createdAt: at(now - DAY), ...owned, ...fields });
++  const mark = (student, dateKey, kind) => ({ ...buildAttendanceHistoryEvent({ student, mark: kind, classId: student.classId, classPeriod: student.classPeriod, dateKey, nowValue: now - 3_600_000 }), createdAt: at(now - 3_600_000), ...owned });
++  const contact = (student, fields) => ({ schemaVersion: 1, recordType: 'contact', parentContactId: null, studentId: student.id, studentName: '', classId: student.classId, classPeriod: student.classPeriod, occurredAt: at(now - 4 * DAY), createdAt: at(now - 4 * DAY), method: 'phone', category: 'academic', notes: '', outcome: '', authorizedTeacherEmails: owned.authorizedTeacherEmails, ...fields });
++  const incident = (student, type, daysAgo, form) => ({ classId: student.classId, classPeriod: student.classPeriod, classLabel: 'Algebra II', studentId: student.id, type, detail: '', occurredAtMs: now - daysAgo * DAY, dateKey: dayKey(now - daysAgo * DAY), teacherOfRecord: teacher || TEACHER, source: 'teacher', form });
++  const message = (student, state, reason) => ({ messageKey: `${student.classId}|${yesterday}|${student.id}`, sequence: 1, classId: student.classId, studentId: student.id, dateKey: yesterday, state, reason, queuedAtMs: now - DAY });
++
++  const checkIn = (student) => ({ studentId: student.id, studentName: student.displayName, classId: student.classId, classPeriod: student.classPeriod, key: [student.id, student.classId, yesterday].join('|'), meetingsMissed: 1, missedMeetingDates: [yesterday], lastMissedDateKey: yesterday, returnDateKey: today, missedWork: [] });
++  const records = {
++    // Parent follow-ups: from an incident (with its line in amber), from a contact, for a student with no name on file, and one done.
++    'studentSupportEvents/row167-incident': event(p3[5], { kind: 'academicIntegrityIncident', summary: 'Made-up incident.', dueAt: at(now + DAY) }),
++    'studentSupportEvents/row167-no-name': event(noName, { kind: 'parentFollowUp', summary: 'Parent follow-up is due.', dueAt: at(now - 2 * DAY) }),
++    'parentContactLogs/row167-owed': contact(p3[6], { followUpDate: today }),
++    'parentContactLogs/row167-done': contact(p3[7], { followUpDate: yesterday }),
++    'parentContactLogs/row167-done-note': contact(p3[7], { recordType: 'followUpResolution', parentContactId: 'row167-done', followUpDate: null }),
++    // Absent yesterday, here today: in the Lab with no extension, in Period 3 with one, and one already checked in with.
++    'studentSupportEvents/row167-away-1': mark(lab[0], yesterday, 'unexcused'),
++    'studentSupportEvents/row167-back-1': mark(lab[0], today, 'present'),
++    'studentSupportEvents/row167-away-2': mark(p3[3], yesterday, 'excused'),
++    'studentSupportEvents/row167-back-2': mark(p3[3], today, 'present'),
++    'studentSupportEvents/row167-away-3': mark(lab[1], yesterday, 'unexcused'),
++    'studentSupportEvents/row167-back-3': mark(lab[1], today, 'present'),
++    'studentSupportEvents/row167-checked-3': { ...buildReturnCheckInEvent({ candidate: checkIn(lab[1]), nowValue: now }), createdAt: at(now), ...owned },
++    // A Test with one retest to release (fakeTestCycleService.js answers with these).
++    [`assignments/${TEST}`]: { title: 'Unit 2 Test — Systems of Equations and Inequalities', schemaVersion: 5, assignmentType: 'notesClasswork', folder: 'Algebra II', contentVersion: 1, assignedClassIds: ['c-alg2-p3'], assignedClassPeriods: ['Period 3'], releaseAt: at(now - 6 * DAY), dueAt: at(now + DAY), lateDueAt: at(now + 5 * DAY), assessmentPolicy: { mode: 'testCycle', passingScore: 70, review: { required: true } }, sections: [], createdAt: at(now - 7 * DAY) },
++    'harness/testCycleRecords': { [TEST]: [
++      { studentId: p3[0].id, classId: 'c-alg2-p3', stage: 'awaitingRelease', statusLabel: 'Test submitted. Waiting for you to release the results.' },
++    ] },
++    // The Discipline Tracker: a send with no reply, one refused with a long reason, the form changed, two family messages.
++    'disciplineIncidents/row167-unknown': incident(p3[2], 'tardy', 1, { state: 'unknown', attempts: 1 }),
++    'disciplineIncidents/row167-failed': incident(p3[4], 'dressCode', 0, { state: 'failed', attempts: 1, reason: 'The form refused the response (400) https://forms.example/district/violations/2026/response-0000000000000000000000000' }),
++    'disciplineStatus/form': { ok: false, checkedAtMs: now - 3_600_000, problems: ['The question "Type of violation" has a new choice.'] },
++    'familyMessages/row167-unknown': message(p3[2], 'unknown', null),
++    'familyMessages/row167-failed': message(p3[4], 'failed', 'No contact is on file for this student'),
++    // The week's report: two students who meet the repeat rule, unless it has gone.
++    ...(reportSent
++      ? { [`disciplineSettings/${teacher || TEACHER}`]: { principalReports: [{ sentAtMs: now - 3_600_000, studentIds: [p3[2].id, p3[4].id], students: [p3[2], p3[4]].map((student) => ({ studentId: student.id, coveredThroughMs: now })) }] } }
++      : {}),
++    ...Object.fromEntries([p3[2], p3[4]].flatMap((student) => [2, 3].map((daysAgo) => [`disciplineIncidents/row167-${student.id}-${daysAgo}`, incident(student, 'tardy', daysAgo, { state: 'submitted' })]))),
++  };
++  await page.evaluate(({ entries, extended, until }) => {
++    const store = window.__mmHarnessStore;
++    entries.forEach(([path, value]) => store.set(path, value));
++    store.update('assignments/a-yesterday', { studentOverrides: { [extended]: { lateDueAt: until, extension: { dateKey: until.slice(0, 10), grantedAt: Date.now() } } } });
++  }, { entries: Object.entries(records), extended: p3[3].id, until: at(now + 5 * DAY) });
++};
++
++/** What each row on the screen says, and where its words and buttons are drawn. */
++export const measureActionRows = (page) => page.evaluate(() => {
++  const region = document.querySelector('[aria-label="Teacher actions"]');
++  const width = document.documentElement.clientWidth;
++  region.scrollLeft = 0;
++  const box = region.getBoundingClientRect();
++  const left = Math.max(0, box.left);
++  const right = Math.min(width, box.right);
++  const round = (rect) => ({ left: Math.round(rect.left), right: Math.round(rect.right), width: Math.round(rect.width * 10) / 10, height: Math.round(rect.height * 10) / 10 });
++  const rows = [...region.querySelectorAll('tbody tr')].map((row) => {
++    const cut = [];
++    const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
++    while (walker.nextNode()) {
++      const range = document.createRange();
++      range.selectNodeContents(walker.currentNode);
++      // Its lines as drawn, against the list's own box and every box between that hides what does not fit.
++      for (const line of range.getClientRects()) {
++        if (line.left < left - 0.5 || line.right > right + 0.5) { cut.push(`${walker.currentNode.textContent.slice(0, 40)} [${Math.round(line.left)}-${Math.round(line.right)}]`); break; }
++        let hidden = false;
++        for (let up = walker.currentNode.parentElement; up !== region; up = up.parentElement) {
++          const style = getComputedStyle(up);
++          const own = up.getBoundingClientRect();
++          if (style.visibility !== 'visible' || Number(style.opacity) === 0) hidden = true;
++          if (style.overflow !== 'visible' && (line.right > own.right + 0.5 || line.bottom > own.bottom + 0.5)) hidden = true;
++        }
++        // A date in two pieces is not read as one, even with room for both.
++        if (/^\d+\/\d+\/\d+$/.test(walker.currentNode.textContent) && range.getClientRects().length > 1) hidden = true;
++        if (hidden) { cut.push(`${walker.currentNode.textContent.slice(0, 40)} (cut or split)`); break; }
++      }
++    }
++    const buttons = [...row.querySelectorAll('button')].map((button) => {
++      // Up and down only: the list itself is not scrolled sideways to reach it.
++      button.scrollIntoView({ block: 'center' });
++      region.scrollLeft = 0;
++      const rect = button.getBoundingClientRect();
++      const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
++      return { name: button.textContent.trim(), ...round(rect), inside: rect.left >= left - 0.5 && rect.right <= right + 0.5, hit: Boolean(hit) && button.contains(hit) };
++    });
++    const cells = [...row.children];
++    return {
++      title: cells[2]?.querySelector('strong')?.textContent.trim(),
++      labels: cells.map((cell) => getComputedStyle(cell, '::before').content).filter((content) => content && content !== 'none' && content !== 'normal'),
++      sideBySide: cells.every((cell, index) => !index || (cell.getBoundingClientRect().left >= cells[index - 1].getBoundingClientRect().right - 1 && Math.abs(cell.getBoundingClientRect().top - cells[0].getBoundingClientRect().top) < 1)),
++      cut,
++      buttons,
++    };
++  });
++  const headings = [...region.querySelectorAll('thead th')].map((heading) => heading.getBoundingClientRect());
++  return {
++    rows,
++    listScrolls: region.scrollWidth - region.clientWidth,
++    pageScrolls: document.scrollingElement.scrollWidth - document.scrollingElement.clientWidth,
++    headingsDrawn: headings.length === 6 && headings.every((rect, index) => rect.height > 10 && (!index || rect.left >= headings[index - 1].right - 1)),
++  };
++});
++
++/** What is wrong with those rows on a phone (P2 to P4 of actionCenterPhoneRows.mjs): [rule, detail] each. */
++export const phoneRowFaults = (seen) => {
++  const faults = [];
++  const expect = (rule, condition, detail) => { if (!condition) faults.push([rule, detail]); };
++  expect('P1', seen.rows.length > 0, 'no row at all');
++  seen.rows.forEach((row, index) => {
++    const name = `row ${index + 1} "${row.title}"`;
++    expect('P2', !row.cut.length, `${name}: outside the screen or cut: ${row.cut.join('; ')}`);
++    expect('P2', row.labels.length === 3, `${name}: ${row.labels.length} of 3 labels (class, date, status)`);
++    expect('P3', row.buttons.length >= 1, `${name}: no button`);
++    row.buttons.forEach((button) => {
++      expect('P3', button.inside, `${name}: "${button.name}" is off the screen (${button.left}-${button.right})`);
++      expect('P3', button.width >= 44 && button.height >= 44, `${name}: "${button.name}" is ${button.width} by ${button.height}`);
++      expect('P3', button.hit, `${name}: a finger on "${button.name}" touches something else`);
++    });
++  });
++  expect('P4', seen.listScrolls <= 0, `the list scrolls sideways by ${seen.listScrolls}px`);
++  expect('P4', seen.pageScrolls <= 0, `the page scrolls sideways by ${seen.pageScrolls}px`);
++  return faults;
++};
+diff --git a/tests/browser/teacherWorkflow/fakeTestCycleService.js b/tests/browser/teacherWorkflow/fakeTestCycleService.js
+index 3f02dba16..e838800c7 100644
+--- a/tests/browser/teacherWorkflow/fakeTestCycleService.js
++++ b/tests/browser/teacherWorkflow/fakeTestCycleService.js
+@@ -5,11 +5,14 @@
+  * sandbox could not show in Corrections. Every other assignment, and every
+  * other harness page, gets the real service's own answer. A page that writes
+  * `harness/openTest` ({ examSessionId }, a sandbox session) has that Test open
+- * on the card instead (newStudentViewSecureTest.mjs).
++ * on the card instead (newStudentViewSecureTest.mjs). A page that writes
++ * `harness/testCycleRecords` ({ [assignmentId]: rows }) has those as the
++ * class's records of that Test (actionCenterRowsFixture.mjs).
+  */
+ import {
+   getStudentTestCycle as realGetStudentTestCycle,
+   issueTestCycleCorrectionQuestion as realIssueTestCycleCorrectionQuestion,
++  listTeacherTestCycleRecords as realListTeacherTestCycleRecords,
+   previewTestCycleSecureItems as realPreviewTestCycleSecureItems,
+   submitTestCycleCorrectionResponse as realSubmitTestCycleCorrectionResponse,
+ } from '../../../src/services/testCycleService.js';
+@@ -42,6 +45,11 @@ export const submitTestCycleCorrectionResponse = (args = {}) => (scenarioCycle(a
+   ? answer({ success: true, isCorrect: false, attemptsUsed: 1, progress: { total: 2, complete: 0 }, correctionsComplete: false })
+   : realSubmitTestCycleCorrectionResponse(args));
+ 
++export const listTeacherTestCycleRecords = (args = {}) => {
++  const rows = harnessStore.get('harness/testCycleRecords')?.[args.assignmentId];
++  return rows ? answer({ success: true, assignmentId: args.assignmentId, rows }) : realListTeacherTestCycleRecords(args);
++};
++
+ // The teacher's preview of that Test Cycle (TestCyclePreview): two items, a field item and a tool
+ // item, where the real callable needs the school's approved question families (testCyclePreviewFixture.js).
+ export const previewTestCycleSecureItems = (args = {}) => (scenarioCycle(args.assignmentId)
+diff --git a/tests/platform/actionCenterPhoneRows.test.mjs b/tests/platform/actionCenterPhoneRows.test.mjs
+new file mode 100644
+index 000000000..b87117bd8
+--- /dev/null
++++ b/tests/platform/actionCenterPhoneRows.test.mjs
+@@ -0,0 +1,70 @@
++// THE ACTION CENTER ON A PHONE: EACH ROW IS A CARD, STILL A TABLE TO A SCREEN READER, AND NOTHING CHANGES FROM 768 UP.
++//
++// What it looks like is checked in a browser (tests/browser/teacherWorkflow/actionCenterPhoneRows.mjs, and R4 of
++// actionCenterReopenJourneys.mjs). Here: what the page is given.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let output;
++before(async () => {
++  loader = await startRerenderingLoader();
++  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
++  const ActionCenter = (await loader.ssrLoadModule('/src/components/teacher/TeacherActionCenter.jsx')).default;
++  const row = { status: 'open', summary: 'Ready.', classLabel: 'Class A', createdAt: '2026-12-18' };
++  ({ output } = mount(ActionCenter, {
++    nowValue: Date.parse('2026-12-22T15:00:00Z'),
++    projectedItems: [
++      { ...row, id: 'i1', kind: 'gradeUpload', title: 'Prepare grade export', availableActions: [] },
++      { ...row, id: 'i2', kind: 'returnFromAbsence', title: 'Returned after absence', availableActions: ['resolveReturnCheckIn'] },
++    ],
++  }));
++});
++after(async () => { await loader?.close(); });
++
++const all = (node, match, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, match, found));
++  else if (node && typeof node === 'object' && 'props' in node) {
++    if (match(node)) found.push(node);
++    all(node.props?.children, match, found);
++  }
++  return found;
++};
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++const tags = (type) => all(output, (element) => element.type === type);
++const PARTS = { table: 'table', thead: 'rowgroup', tbody: 'rowgroup', tr: 'row', th: 'columnheader', td: 'cell' };
++
++test('every part of the table says what it is, so a phone\'s cards are still read as a table', () => {
++  assert.equal(tags('td').length, 12);
++  for (const [type, role] of Object.entries(PARTS)) {
++    assert.ok(tags(type).length, type);
++    for (const element of tags(type)) assert.equal(element.props.role, role, `${type} ${words(element)}`);
++  }
++});
++
++test('the class, date and status say on a card what their headings say over the table, in the same words', () => {
++  const headings = tags('th').map(words);
++  for (const row of tags('tr').slice(1)) {
++    const labels = all(row, (element) => element.type === 'td').map((cell) => cell.props['data-label']);
++    assert.deepEqual(labels, [undefined, headings[1], undefined, headings[3], headings[4], undefined]);
++  }
++  assert.deepEqual([headings[1], headings[3], headings[4]], ['Class / period', 'Date / due', 'Status']);
++});
++
++test('the phone\'s rules are for this list, on a screen narrower than 768, and for nothing else', () => {
++  const region = all(output, (element) => element.props['aria-label'] === 'Teacher actions')[0];
++  const [style, ...others] = tags('style');
++  assert.equal(others.length, 0);
++  const css = words(style).trim();
++  const [, inside] = css.match(/^@media screen and \(max-width: 767\.98px\) \{\n([\s\S]*)\n\}$/) || [];
++  assert.ok(inside, 'one block, for a screen narrower than 768');
++  const rules = inside.split('\n').map((line) => line.match(/^([^{}]+) \{ ([^{}]+) \}$/));
++  assert.ok(rules.length > 5 && rules.every(Boolean), 'one rule to a line, none that closes the block early');
++  for (const [, selector] of rules) assert.ok(selector.startsWith(`.${region.props.className}`), selector);
++  const of = (selector) => rules.find((rule) => rule[1] === selector)?.[2] || '';
++  assert.match(of('.ac-rows table'), /min-width: 0;/, 'App.css gives every dashboard table 640px');
++  assert.match(of('.ac-rows td'), /overflow-wrap: anywhere;/);
++  assert.match(of('.ac-rows td button'), /min-height: 44px;/);
++  assert.match(of('.ac-rows td button'), /width: 100%;/);
++});
+-- 
+2.43.0
+
