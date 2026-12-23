@@ -4,7 +4,31 @@ Branch `claude/lane-ll-audit-worksheets`. The patches are on `claude/lane-worksh
 
 All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Every sha256 matched, and each tree from patch 4 on is the one the lane's README names.
 
-## Newest: the cuts at `89b08830b`, on `main` `5e709c6d28ac`, 23 December (read this first)
+## Newest: the final order at `bfc731f9e`, on `main` `5e709c6d28ac`, 23 December (read this first)
+
+**TAKE:** 1, 2.R2, 2B, 3, 4.R2, 6, 4T, **4E.R3**, P.R4 (with the integrator's yes), PT, 5.R6, 5B.R7, 7.R6, 7G.R3, 8.R7, 9.R7, 10.R7, 11.R7, 12.R7, 14.R4, 15.R4, 13.R6, 4D.ON-15.R4 (with the interval patch), 4B.ON-15.R5 and 4C.ON-4B-15.R5 (only with the shuffle pair; 4C with the integrator's yes too), and the three joins. **TAKE WITH CHANGES, a test only:** 16.
+
+**Not READY.** Still running here: the full platform suite, half of it through with 0 fail, and then the same on the tree after 4C. Not run by me: CI's browser checks, the emulator suites, `build:firebase`.
+
+- **Trees:** every tree and sha256 is the README's. Code and tests of 4E to 13, 4B and 4C are those I passed before, but for 4E's test. 15 with the interval patch and 4D was, before that test changed, the tree of the round below outside `docs/`, byte for byte.
+- **4E.R3** (`14635698`): the change asked is made. Nine faults planted, all red, the near-white page ink among them.
+- **16-FEWER-PAGES** (`edff21c8`, on 15):
+
+| All 171 sheets | Student | Teacher | Key | Box at or over the foot's line | Student questions that go on without their graph |
+| --- | --- | --- | --- | --- | --- |
+| after 15 | 1153 | 1449 | 954 | 0 | 22 |
+| after 16 | 1085 | 1297 | 752 | 0 | 21 |
+
+  - The long Honors packet is 41 student pages, from 50. I looked at pages of it and of the DOL1 review, student and key: nothing crowded. Where a question splits, 15 exports: no word and no picture lost.
+  - The only content it takes away is 31 empty planes on answer keys; each of those questions still has its written answer.
+  - Seven faults planted. Five red, one of them only in `worksheetGivesRoomToDraw`. **Two caught by no worksheet test:** the teacher's copy losing its planes as the key does, and headings that say something ("Solved graph") lost with those that do not. **Change asked:** one test that a teacher's copy keeps its planes, and one that such a heading stays.
+- **The joins:** records only. Whole stack against `main`: exit 1 without, exit 0 with, at 4E, 15 and 16; `switchLedger.test.mjs` exit 0 on each. With JOIN-1-TO-15 in, a changed line of code or a dropped row gives exit 1 again. All their new rows carry one general sentence, which tells a reviewer little.
+- **On every cut from 4E on, and on 4D, 4B and 4C:** `audit:theme-colors`, the ledger against the patch before, and `switchLedger.test.mjs` exit 0. For all but 16 this ran on the same cuts before 4E's test changed.
+- **`tests/tools` and CI's plain checks** on both older joins' trees and on 4C: exit 0, but `ledger:switches` on 4C, which has no join. Not run on 16.
+- **Worksheet tests:** 288 of 288 after 15, 290 of 290 after 16, 297 of 297 after 4C.
+- **First load by content:** 0 bytes after 16. With 4B, 12 bytes on student Home and teacher Home; all 12 are the shuffle pair's, not the worksheets'.
+
+## The cuts at `89b08830b`, earlier the same day
 
 **4E.R2 is TAKE WITH CHANGES, in its test only. Every other patch in the table is TAKE.** None is READY: the full platform suite on this stack is still running here, and CI's browser checks and the emulator suites were not run by me. All of it waits for the owner's yes, and P for the integrator's.
 
