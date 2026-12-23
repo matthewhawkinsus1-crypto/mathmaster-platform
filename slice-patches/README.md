@@ -12,6 +12,8 @@ From `claude/lane-built-in-ai-design`, cut on `main` `d542afea7b2f`. All five al
 | AUTHORING-CARDS (slice A3) | all five above, on `main` `3c11bfcef` | `AUTHORING_CARDS`, off | No |
 | CARDS-CORRECTIONS (slice A3) | AUTHORING-CARDS | the same, off | No |
 | ANSWER-CHECK (slice A5, part 1) | `main` `3c11bfcef`, alone or after the others | none: nothing loads it yet | No |
+| ANSWER-CHECK-2 (slice A5, part 2) | ANSWER-CHECK | none: nothing loads it yet | No |
+| CARDS-PREDICT | CARDS-CORRECTIONS | the same as AUTHORING-CARDS | No |
 
 Each has a note saying what it does and what its test covers: `docs/plans/switch-ledger/notes/` `honors-builder-off.md`, `provider-move.md`, `lesson-links.md`, `authoring-cards.md`. The owner's steps for the key: `docs/handoffs/lanes/anthropic-key-steps.md`, inside PROVIDER-MOVE.
 
@@ -84,7 +86,7 @@ It reads a lesson's questions and asks: if a student gave the keyed answer, woul
 
 **Of the 543 with versions,** Pre-Flight today tries the key on six versions of 393. For the other 150, nothing tries the key.
 
-**What the numbers say to do next, in this order:**
+**What the numbers said to do next, in this order** (the first three are in ANSWER-CHECK-2):
 
 1. **The versions (543).** Build a few versions of each and check them as if they were ordinary questions. It is the least work, because the writers are there. It begins to reach the 150 that nothing tries; the rest wait for their kind.
 2. **Inequalities:** the step solver's 48, systems of inequalities 52, and the number line 20.
@@ -99,6 +101,45 @@ It reads a lesson's questions and asks: if a student gave the keyed answer, woul
 **Gates.** Tree alone on `main` `3c11bfcef` `3e1b518befcf`. Ledger 0, lint 0, build 0; no code added to any page. 19 of 20 planted faults fail a test. The one that does not is the guard "the marking takes a wrong answer": no question found so far reaches it, and the code says so.
 
 **All eight together** on `main` `3c11bfcef`: tree `e49fe62d75c8`. Full run 22,186 tests, 22,184 pass, 0 fail, 2 skipped (the Classroom emulator). That run was before one sentence in ANSWER-CHECK was corrected; since then its own tests, the ledger and lint were run again, all clean.
+
+## ANSWER-CHECK-2 (slice A5, part 2)
+
+Two things: it can solve more, and "Checked" is harder to earn. On the same 1,826 questions: **146 checked (74 before), 1,680 need a look, none refused.**
+
+**It solves more:**
+
+- **Questions that differ for each student.** Six versions are built and each is checked. The worst one speaks for all. "Checked" then says that six were tried and the others were not.
+- **Inequalities and absolute values** in the step solver, and **an inequality to graph** on a number line. For the graph, the inequality is read from the words of the question, never from the key.
+- **Three equations at once,** and two equations with no solution or many.
+
+**It closes the four false "checked" that audit ten found in ANSWER-CHECK:**
+
+1. Lines on the graph screen: an answer written on the question is now compared.
+2. A system: the equations in the words must be the system's own.
+3. A wrong answer is now seen wherever it is written: the answer, the solution, the accepted answers, the review.
+4. What is asked is now read. A question is checked only when its sentence is a plain "solve" or "graph", made of words on a short list, and its mathematics is the question's own. "What is x + 10?" and "Is x = 5 a solution?" need a look. So does every story.
+
+It also mends a false alarm. ANSWER-CHECK refused some right questions: one with a fraction written in LaTeX, or one that says "Dana says x = 7".
+
+**Why 1,680 still need a look:**
+
+| Questions | Reason | Which kinds |
+| --- | --- | --- |
+| 1,012 | The marking takes the key, and MathMaster did not solve the question itself | answer boxes 1,011, of which 373 differ for each student; a table 1 |
+| 577 | It does not read this kind yet | systems of inequalities 73; function features 38; radical equations 32; one line in several forms 32; graph analysis 30; plotted transformations 29; then smaller |
+| 72 | It solved the mathematics, and the sentence is not a plain "solve" | systems 49; step solver 18; number line 5 |
+| 10 | The step solver holds something with no straight line in it | square roots |
+| 9 | The words hold no single inequality to graph, or the review's answer is a sentence | number line 8; step solver 1 |
+
+**Next by number:** systems of inequalities (73), then radical equations (42 with the step solver's), then the polynomial and matrix tools.
+
+**Gates.** After ANSWER-CHECK on `main` `3c11bfcef`: tree `0a0b2efad778`. Ledger 0, lint 0, build 0; no code added to any page. 48 of 49 planted faults fail a test. The one that does not is the same guard as before.
+
+## CARDS-PREDICT (after CARDS-CORRECTIONS)
+
+Audit ten found that the `predictFromModel` example passed only because its data is nearly straight. The example now uses audit ten's own scattered points, and the line's 22.3 is marked wrong on `main`. So the action joins `solveLiteral` and `analyzeData` on the list that must be empty before `AUTHORING_CARDS` goes on. The import fault behind it is the one the tool-sample lane is mending. With the switch off, nothing changes.
+
+**All ten together** on `main` `3c11bfcef`: tree `10adc15f670c`. The full run is going now; its numbers will stand here.
 
 ## For other lanes
 
@@ -135,6 +176,8 @@ a6dcc6c6edbc1637e575867a6260551ef0610b851fd6035bd31aa7d34841fa10  PROVIDER-MOVE.
 4fa4932d6b612fba9cfe1403a6b4549e05c35e1c2a40200e9070fb316715667d  AUTHORING-CARDS.patch
 e8d9de5d46ad5fcadb71150142a883ce34a331a61369357c463dbb712ba27bb2  CARDS-CORRECTIONS.patch
 97d5c7d44137645b7571e97c642c70208563e024bf29a601dcfaba6b2a29407b  ANSWER-CHECK.patch
+9134298edc59916e28eeb143386eb6edaa015864d7e9228010732ed344f70d57  ANSWER-CHECK-2.patch
+70076406cdfa064df32768e19789d58322b91b529e4aeec2ba185c69f3db37eb  CARDS-PREDICT.patch
 ```
 
 **The build, compared by file size (783 files).**
