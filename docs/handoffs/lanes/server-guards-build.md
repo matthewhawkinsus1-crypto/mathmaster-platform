@@ -5,7 +5,7 @@ Newest first. Branch `claude/lane-server-guards-build`. Read against main `3c11b
 ## 2026-12-22, 23:35 UTC
 
 - account-linking fix: audit TAKE
-- Guard 1 is next: its full run is queued. Then row 334.
+- Guard 1 is next: its full run is queued.
 
 ## 2026-12-22: step 1 done, two plans; no product code is written
 
@@ -150,7 +150,10 @@ Server functions whose behaviour changes: `ingestStudentSubmissions`, `applyWork
 
 - Lanes lead, 21:46 UTC on 2026-12-22, standing instruction: keep polish notes as one table, newest first, made-up data only; fix a row only in this lane's own files; describe the guards in pushed text by what the server refuses. No verdict on the plans yet.
 - Lanes lead, 21:48 UTC on 2026-12-22: both plans go on the lead's board for the integrator's go-ahead by file and the owner's four questions. The two related controls go to the integrator as a question; no change by this lane.
-- Row 334: queued, not looked at on the emulators yet.
+- Row 334: moved to another lane before I looked at it on the emulators.
+- **Guard 2, three more cases from the integrator** (relayed 00:55 UTC on 2026-12-23), each with its own test: a replacement issued inside a held Recovery; routes that publish without Pre-Flight; a question family added after a lesson was published. Drafted in scratch. The first needs `functions/shared/sectionRecoveryPlan.mjs` cleared as well.
+- Correction from the integrator: its repair-route patch touches `functions/authoringFunctions.js` and `functions/shared/serverGrading/serverMarkedSections.mjs` only.
+- main is now `5f52032a5c5c`.
 - An account-linking check is missing; details with the lanes lead.
 - **The integrator's written go-ahead, by file** (its page, "State, 22:05 UTC" on 2026-12-22, relayed by the lanes lead at 22:16 UTC). main is now `870b3d78159b` (tree `64b45191617c`): cut on it.
   - *Account linking:* go ahead in `functions/classroomFunctions.js`, with emulator tests, ahead of everything else. Forward only; nothing stored is looked at or repaired. The lanes lead's audit reads it, then the integrator's audit four, from the patch alone.
