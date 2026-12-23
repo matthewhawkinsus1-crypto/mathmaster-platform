@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/assignment-reference-sheet-phone.md b/docs/plans/switch-ledger/notes/assignment-reference-sheet-phone.md
 new file mode 100644
-index 000000000..07a71faec
+index 000000000..ab32d38d5
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/assignment-reference-sheet-phone.md
 @@ -0,0 +1,13 @@
@@ -10,26 +10,26 @@ index 000000000..07a71faec
 +
 +On an ordinary assignment on a phone (under 720 wide) the sheet took 88% of the screen, all of it below the page's header, so a student never saw a formula and their numbers together. It now takes the lower 42% of an upright phone, or the right half of one held sideways. The question gets the rest and scrolls there, with Submit in reach. One press on ✕ closes the sheet.
 +
-+- **Typing:** the number keypad and the math keyboard have lower layers than the sheet had. On a phone the sheet now sits under both, so the keys cover the sheet while the student types and Done brings it back. In Work View it sits over Work View and under its keypad.
++- **Typing:** the app's number keypad has a lower layer than the sheet had. On a phone the sheet now sits under it, so the keys cover the sheet while the student types and Done brings it back. In Work View it sits over Work View and under its keypad.
 +- **Its heading** is one line on a phone, with no subtitle and a ✕ without the word, to leave room for formulas. The button's spoken name does not change.
-+- **At 720 and wider** nothing moves. The one difference is while the number keypad is open (a larger phone held sideways, a tablet by touch): the sheet then goes under it, where it used to hide the keys.
++- **At 720 and wider one thing changes, and only while the number keypad is open:** the sheet goes under it. It used to cover the keys: all 15 at 844 by 390, 780 by 439 and 1024 by 500, and 10 of 15 at 768 by 1024, with Done among them. The keypad exists where the window is 768 wide or less, or 500 tall or less and up to 1024 wide, with a mouse as well as by touch. On any larger window (1024 by 768, 1366 by 768) there is no such keypad, and nothing changes: the math tools' keys are drawn in the question, beside the sheet.
 +
 +No secure Test uses this file.
 +
-+Tests: `tests/platform/referenceSheetShell.test.mjs` and the hand-run `tests/browser/assignmentReferenceSheetRoom.mjs` (3 phone sizes red before).
++Tests: `tests/platform/referenceSheetShell.test.mjs` and the hand-run `tests/browser/assignmentReferenceSheetRoom.mjs` (before: 3 phone sizes red, and all 6 keypad sizes red).
 diff --git a/docs/plans/switch-ledger/src/components/assessment/AssignmentReferenceSheet.jsx.json b/docs/plans/switch-ledger/src/components/assessment/AssignmentReferenceSheet.jsx.json
-index fd86fe5f7..b5ad91d72 100644
+index fd86fe5f7..7722bb183 100644
 --- a/docs/plans/switch-ledger/src/components/assessment/AssignmentReferenceSheet.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/assessment/AssignmentReferenceSheet.jsx.json
 @@ -1,5 +1,17 @@
  [
 +{"key":"004afe7ca66b4966","at":"+195,7","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"},
-+{"key":"171e8da69c59bbc9","at":"+40,40","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"},
  {"key":"3cc8c730d5d01dea","at":"+93,4","box":"d","what":"a fix: on a small screen an assignment's reference sheet sits beside the question, not over half of it (assignment-reference-sheet-room)"},
  {"key":"428d728b2a3f29b2","at":"+102,4","box":"d","what":"a fix: on a small screen an assignment's reference sheet sits beside the question, not over half of it (assignment-reference-sheet-room)"},
 -{"key":"4b4ab0cf5ddbaa6e","at":"+100,0","box":"d","what":"a fix: on a small screen an assignment's reference sheet sits beside the question, not over half of it (assignment-reference-sheet-room)"}
 +{"key":"4655daf92e062a61","at":"+233","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"},
 +{"key":"4b4ab0cf5ddbaa6e","at":"+100,0","box":"d","what":"a fix: on a small screen an assignment's reference sheet sits beside the question, not over half of it (assignment-reference-sheet-room)"},
++{"key":"4faefe55d0b83250","at":"+40,41","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight, and it never covers the number keypad (assignment-reference-sheet-phone)"},
 +{"key":"50a1dd493380d7f3","at":"+28,6","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"},
 +{"key":"5a26a72cb0728a5f","at":"+145","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"},
 +{"key":"a12a0676c8cdb678","at":"+141,3","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"},
@@ -41,7 +41,7 @@ index fd86fe5f7..b5ad91d72 100644
 +{"key":"f2bbed91fe5c72cf","at":"+139","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"}
  ]
 diff --git a/src/components/assessment/AssignmentReferenceSheet.jsx b/src/components/assessment/AssignmentReferenceSheet.jsx
-index 9b4b8de2a..9439b294b 100644
+index 9b4b8de2a..9d1630b3b 100644
 --- a/src/components/assessment/AssignmentReferenceSheet.jsx
 +++ b/src/components/assessment/AssignmentReferenceSheet.jsx
 @@ -1,4 +1,4 @@
@@ -50,7 +50,7 @@ index 9b4b8de2a..9439b294b 100644
  import { createPortal } from 'react-dom';
  import MathDisplay from '../../MathDisplay.jsx';
  import {
-@@ -25,12 +25,58 @@ import { useExamToolRoom, useNarrowScreen } from './examToolDrawerHooks.js';
+@@ -25,12 +25,59 @@ import { useExamToolRoom, useNarrowScreen } from './examToolDrawerHooks.js';
   * ROOM. The element holding the question (`roomRef`) is padded on the right by
   * exactly how far the open drawer reaches into it, so no part of the question
   * or the work bar sits under the sheet.
@@ -72,8 +72,9 @@ index 9b4b8de2a..9439b294b 100644
 +// have layers of their own (2147483000 up), and the sheet goes back between them.
 +const PHONE_LAYER = 100;
 +const PHONE_LAYER_IN_WORK_VIEW = 2147483040;
-+// Beside the question (a larger phone held sideways, a tablet), only while the
-+// number keypad is up: everything else stays where it was.
++// Beside the question, only while the number keypad is up. It exists where the
++// window is 768 wide or less, or 500 tall or less (MobileViewportContainer): a
++// tablet, a larger phone held sideways, a Chromebook zoomed far in.
 +const UNDER_THE_KEYPAD = 12990;
 +const typingOnKeypad = () => Boolean(document.activeElement?.matches?.('[data-mathmaster-mobile-keypad]'));
 +const inWorkView = () => document.documentElement.getAttribute('data-work-view-open') === 'true';
@@ -109,7 +110,7 @@ index 9b4b8de2a..9439b294b 100644
  const CLOSE = {
    minWidth: 44,
    minHeight: 44,
-@@ -90,20 +136,24 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
+@@ -90,20 +137,24 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
    const onOpenChangeRef = useRef(onOpenChange);
    onOpenChangeRef.current = onOpenChange;
  
@@ -141,7 +142,7 @@ index 9b4b8de2a..9439b294b 100644
  
    // Opening: take focus into the panel, say so to the other tool, and remember
    // what opened it. Closing: hand focus back there, unless another tool just
-@@ -142,8 +192,13 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
+@@ -142,8 +193,13 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
    if (!sheet || !open || typeof document === 'undefined') return null;
  
    const placement = narrow
@@ -157,7 +158,7 @@ index 9b4b8de2a..9439b294b 100644
  
    // Portalled to the body: inside the question it would sit in that column's
    // stacking context, under Work View whatever its own layer says.
-@@ -175,13 +230,14 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
+@@ -175,13 +231,14 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
          ...placement,
        }}
      >
@@ -176,20 +177,38 @@ index 9b4b8de2a..9439b294b 100644
          </button>
        </header>
        <div style={{ padding: '12px 16px 20px' }}>
+diff --git a/tests/browser/assignmentGraphingCalculatorMain.jsx b/tests/browser/assignmentGraphingCalculatorMain.jsx
+index ddaffce2b..31a8c051a 100644
+--- a/tests/browser/assignmentGraphingCalculatorMain.jsx
++++ b/tests/browser/assignmentGraphingCalculatorMain.jsx
+@@ -38,7 +38,7 @@ const questionMode = params.get('mode');
+ const toolId = params.get('tool');
+ 
+ const question = toolId
+-  ? { id: `gc-${toolId}`, questionId: `gc-${toolId}`, type: toolId, prompt: `Complete the ${toolId} activity.`, ...SAMPLE_SPECS[toolId] }
++  ? { id: `gc-${toolId}`, questionId: `gc-${toolId}`, type: toolId, prompt: `Complete the ${toolId} activity.`, ...SAMPLE_SPECS[toolId], ...(params.get('sheet') === '1' ? { referenceSheet: 'staarAlgebra1' } : {}) }
+   : {
+     questionId: 'assignment-graphing-calculator',
+     type: 'multiAnswer',
 diff --git a/tests/browser/assignmentReferenceSheetRoom.mjs b/tests/browser/assignmentReferenceSheetRoom.mjs
-index b66b6d899..ddb8ed1d5 100644
+index b66b6d899..1f103fbfb 100644
 --- a/tests/browser/assignmentReferenceSheetRoom.mjs
 +++ b/tests/browser/assignmentReferenceSheetRoom.mjs
-@@ -15,6 +15,8 @@
+@@ -15,7 +15,12 @@
   * (assignmentGraphingCalculatorMain.jsx, `sheet=1`). At each size, with the
   * sheet docked: nothing the student reads or presses in the question reaches
   * under it, and with it closed the question is as wide as it was before.
+- * Hand-run, about 15 seconds. Exit 1 on any miss. Nothing leaves localhost.
 + * On a phone the sheet used to take the whole screen under the header: it must
 + * take no more than half, and the question must be given exactly the rest.
-  * Hand-run, about 15 seconds. Exit 1 on any miss. Nothing leaves localhost.
++ * And the sheet never covers a key the student opened: with it open, every key
++ * of the number keypad can be pressed (it exists at 768 wide or less, or 500
++ * tall or less), and wider, every key of the math tools under the answer box.
++ * Hand-run, about 40 seconds. Exit 1 on any miss. Nothing leaves localhost.
   */
  const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
-@@ -31,9 +33,11 @@ const read = (page) => page.evaluate(() => {
+ const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
+@@ -31,9 +36,11 @@ const read = (page) => page.evaluate(() => {
      .map((node) => [node, node.getBoundingClientRect()]).filter(([, box]) => box.width > 2 && box.height > 2);
    const under = parts.filter(([, box]) => box.right > edge + 1).map(([node, box]) => `${(node.getAttribute('aria-label') || node.textContent || node.tagName).trim().slice(0, 24)} (${Math.round(box.right - edge)}px)`);
    const css = getComputedStyle(question);
@@ -203,7 +222,7 @@ index b66b6d899..ddb8ed1d5 100644
    const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
    await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
    const page = await context.newPage();
-@@ -56,6 +60,7 @@ await Promise.all([[768, 1024], [820, 1180], [780, 439], [844, 390], [1024, 768]
+@@ -56,6 +63,7 @@ await Promise.all([[768, 1024], [820, 1180], [780, 439], [844, 390], [1024, 768]
      const wrong = [
        open.parts < 5 && `only ${open.parts} parts of the question were found`,
        open.kind === 'drawer' && open.under.length && `under the sheet: ${open.under.slice(0, 4).join(', ')}`,
@@ -211,6 +230,63 @@ index b66b6d899..ddb8ed1d5 100644
        after.room !== before.room && `closed, the question has ${after.room}px, not ${before.room}`,
      ].filter(Boolean);
      if (wrong.length) misses += 1;
+@@ -63,5 +71,56 @@ await Promise.all([[768, 1024], [820, 1180], [780, 439], [844, 390], [1024, 768]
+   } catch (error) { misses += 1; console.log(`MISS ${width}x${height}: did not run: ${error.message.split('\n')[0]}`); }
+   await context.close();
+ }));
++// Every key in sight at its middle, and a key really types.
++const keysFree = (page, selector) => page.evaluate((within) => {
++  const keys = [...document.querySelectorAll(`${within} button`)].filter((key) => key.checkVisibility());
++  const covered = keys.filter((key) => { key.scrollIntoView({ block: 'nearest' }); const box = key.getBoundingClientRect(); return !key.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)); });
++  return { keys: keys.length, covered: covered.map((key) => key.getAttribute('aria-label') || key.textContent) };
++}, selector);
++const KEYPAD = '.mathmaster-mobile-numeric-keypad';
++const typing = [[390, 844, KEYPAD], [667, 375, KEYPAD], [844, 390, KEYPAD], [780, 439, KEYPAD], [768, 1024, KEYPAD], [1024, 500, KEYPAD], [1024, 768, 'tools'], [1366, 768, 'tools']];
++const typeAt = async ([width, height, where]) => {
++  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
++  await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
++  const page = await context.newPage();
++  page.setDefaultTimeout(15_000);
++  try {
++    await page.goto(`${ORIGIN}/tests/browser/assignmentGraphingCalculator.html?calc=graphing&sheet=1${where === KEYPAD ? '&tool=dataModelingLab' : ''}`, { timeout: 120_000 });
++    const button = page.getByRole('button', { name: /References/ }).first();
++    await button.waitFor({ state: 'attached', timeout: 60_000 });
++    await page.waitForTimeout(600);
++    await button.evaluate((node) => node.click());
++    await page.locator('[data-reference-sheet]').waitFor();
++    await page.waitForTimeout(400);
++    const wrong = [];
++    let seen;
++    if (where === KEYPAD) {
++      const box = page.locator('.mathmaster-question-engine input[data-mathmaster-mobile-keypad]').first();
++// An upright phone draws the tool a step at a time: on to the first step that has a number box.
++      for (let step = 2; step <= 5 && !(await box.count()); step += 1) { await page.locator('.mathmaster-question-engine button', { hasText: new RegExp(`^${step}(:|$)`) }).first().evaluate((node) => node.click()).catch(() => {}); await page.waitForTimeout(400); }
++      await box.waitFor({ state: 'attached' });
++      await box.focus();
++      await page.locator(KEYPAD).waitFor();
++      await page.waitForTimeout(300);
++      seen = await keysFree(page, KEYPAD);
++      if (!seen.covered.length) { await page.locator(`${KEYPAD} button`, { hasText: /^4$/ }).click(); if (!(await box.inputValue()).includes('4')) wrong.push('the 4 did not type'); }
++      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/keys-${width}x${height}.png` });
++      await page.locator('.mathmaster-keypad-done').click({ timeout: 4000 }).catch(() => wrong.push('Done could not be pressed'));
++      if (!await page.locator('[data-reference-sheet]').count()) wrong.push('the sheet went away');
++    } else {
++      await page.getByRole('button', { name: 'Show math tools' }).first().click();
++      await page.waitForTimeout(400);
++      seen = await keysFree(page, `[id="${await page.getByRole('button', { name: 'Hide math tools' }).first().getAttribute('aria-controls')}"]`);
++      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/keys-${width}x${height}.png` });
++    }
++    if (seen.keys < 4) wrong.push(`only ${seen.keys} keys were found`);
++    if (seen.covered.length) wrong.push(`${seen.covered.length} of ${seen.keys} keys covered: ${seen.covered.slice(0, 5).join(' ')}`);
++    if (wrong.length) misses += 1;
++    console.log(`${wrong.length ? 'MISS' : 'PASS'} ${width}x${height}, ${where === KEYPAD ? 'number keypad' : 'math tools'}: ${seen.keys} keys${wrong.length ? ` (${wrong.join('; ')})` : ', all free'}`);
++  } catch (error) { misses += 1; console.log(`MISS ${width}x${height}, keys: did not run: ${error.message.split('\n')[0]}`); }
++  await context.close();
++};
++const lanes = async () => { while (typing.length) await typeAt(typing.shift()); };
++await Promise.all([lanes(), lanes(), lanes()]);
+ await browser.close();
+ process.exit(misses ? 1 : 0);
 diff --git a/tests/platform/referenceSheetShell.test.mjs b/tests/platform/referenceSheetShell.test.mjs
 index f359a6b5e..d16271e34 100644
 --- a/tests/platform/referenceSheetShell.test.mjs

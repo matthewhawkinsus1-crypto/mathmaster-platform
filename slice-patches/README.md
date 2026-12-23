@@ -124,8 +124,8 @@ On an ordinary assignment on a phone, the reference sheet covers the whole quest
 | | |
 | --- | --- |
 | Base | main `e9327740ce0d` with `ASSIGNMENT-SHEET-BESIDE-QUESTION` |
-| sha256 | `edd7e306dc94b355c5cec418f3c5a65c5153ec52e41ed9426c59c2f112f69ad4` |
-| Tree after | `0e6fba3c885ad93c46d86c12eb18fe2417ccf90f` |
+| sha256 | `09ade6d7a6e5203228050600f06e06d2af00ccae4b7f5adf1a72777779a804cb` (replaces `edd7e306dc94`: one more check and corrected words, same product code) |
+| Tree after | `a3ae422c5bb2523ff65de14251436c0074723cce` |
 | File under `src/` | `components/assessment/AssignmentReferenceSheet.jsx` only |
 | Server functions | none |
 | First load, by content | 0 bytes on all three pages, both patches on |
@@ -141,17 +141,26 @@ On an ordinary assignment on a phone, the reference sheet covers the whole quest
 | 412 by 915 | 3 | 2 |
 | 667 by 375 | 3 | **none whole** |
 
-**Typing.** The sheet used to sit above the app's number keypad. Now the keypad comes up over the sheet: all 15 keys can be pressed, and Done brings the sheet back. Seen at 390, 667, 844 and 768 wide. On main the number box could not be tapped at all at the first three; 768 was not tried on main.
+**The sheet never covers a key the student opened** (the lead's ruling, at every width). [Pictures: 1024 by 500 and 768 by 1024, before and after, then 1366 by 768](../docs/handoffs/lanes/secure-test-squeeze/shots/13-keys-with-the-sheet-open.jpg)
 
-**At 768 and wider nothing moves.** Pictures at 1366, 1024 and 780 match the patch before it exactly. At 768, 820 and 844 they differ by one step of colour in 255 in a two-pixel strip, and at 820 and 844 the earlier patch differs from itself the same way.
+| Window, sheet open | Keys the student opens | Sheet patch alone | With this patch |
+| --- | --- | --- | --- |
+| 390 by 844; 667 by 375 | number keypad | all 15 covered | all free |
+| 844 by 390; 780 by 439; 1024 by 500 | number keypad | all 15 covered | all free |
+| 768 by 1024 | number keypad | 10 of 15 covered, Done too | all free |
+| 1024 by 768; 1366 by 768 | math tools, drawn in the question | all 7 free | all 7 free |
 
-**One change there, for the lead to know:** while the number keypad is open on a touch screen, the sheet goes under it at any width. Without that, `ASSIGNMENT-SHEET-BESIDE-QUESTION` alone lets a student tap the box on a large phone held sideways, but its keypad opens under the sheet. **So the two are best landed together.**
+**What changes at 768 and wider, exactly:** only while the number keypad is open, the sheet goes under it. Nothing else: pictures with no keypad match the patch before it. They are exact at 1366, 1024 and 780. At 768, 820 and 844 they differ by one step of colour in 255 in a two-pixel strip, and at 820 and 844 the earlier patch differs from itself the same way.
+
+**The number keypad depends on the window, not on touch.** It exists at 768 wide or less, and at 500 tall or less up to 1024 wide, so a Chromebook zoomed to 175% gets it with a mouse. At 1024 by 768 and 1366 by 768 it never opens.
+
+**Landing rule, from the lead:** this patch and `ASSIGNMENT-SHEET-BESIDE-QUESTION` land together, never the first alone.
 
 - **Mutations, each caught by an automatic test:** covering the phone again; over the keypad; over Work View's keypad; the sheet and its room set to different sizes; wide screens changed; the docked sheet over the keypad.
-- **`assignmentReferenceSheetRoom.mjs`** now has three phone sizes: red with the patch before it, green with this one.
+- **`assignmentReferenceSheetRoom.mjs`** (by hand, about 40 seconds) now checks three phone sizes and presses the keys at eight sizes. With this patch, 17 of 17. With the patch before it, 9 misses: the three phones and all six keypad sizes.
 - **Full suite:** still running.
 - **With other patches:** with form 2, the same product code both ways, and a clash in one ledger record, `AssignmentReferenceSheet.jsx.json`. With the scratchpad patch, the same tree both ways. Applies with row 33 on top.
-- **Not checked:** a real phone and its own keyboard, the math keyboard over the sheet, Work View on a phone with the sheet open, Safari, Firefox.
+- **Not checked:** a real phone and its own keyboard, Work View on a phone with the sheet open, Safari, Firefox.
 
 # `TEST-SCRATCHPAD-KEEPS-DRAWING`
 
