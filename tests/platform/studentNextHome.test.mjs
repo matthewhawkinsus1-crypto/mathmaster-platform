@@ -185,7 +185,7 @@ test('Home reads the student\'s own Late Pass uses once, after it has painted, n
   window.cancelIdleCallback = (id) => { idles[id - 1] = null; };
   try {
     await drawn({ next }, async ({ container, calls: pressed, press }) => {
-      assert.match(container.textContent, /76Projected · TEAMS/);
+      assert.match(container.textContent, /76Projected TEAMS · estimate/);
       assert.ok(find(container, 'data-next-row').length > 0, 'Home is drawn');
       assert.deepEqual([asked, idles], [[], []], 'and has neither read nor asked for an idle moment before its first frame');
       const step = (list) => React.act(async () => { list.splice(0).forEach((run) => run?.()); await Promise.resolve(); });
