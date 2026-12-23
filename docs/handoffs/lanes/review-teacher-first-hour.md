@@ -662,7 +662,14 @@ No file the nine change was touched by any merge since `c9734b4b6bbe`, and none 
 
 **Main moved again, to `dc8f618d28a3` (#936, #946).** The nine and `step-keeps-the-cursor` apply unchanged together, tree `bdeaa83c73d3`; `ledger:switches` 0; the unit files they change 219 pass; no file in common. `teacher-form-after-failed-sign-in` clashed on its ledger record only and is re-cut, `314d15b9a377`. CI's browser list moves to this main, on all ten together.
 
-**And to `c31cb695c453` (#948, #941), 16:32 UTC.** The ten apply unchanged, tree `7bb79cee1c6d`; `ledger:switches` 0 on that main and on the stack; the unit files they change 219 pass; no file in common. The two other waiting sign-in patches apply too. The browser list now running stays on `dc8f618d28a3`. After it, only jobs that load a changed file run again: those on the made-up school (`fakeServer.js`, and the three deadline and submission files it uses). The Path manifest is read by the administrator's Path release panel only, and no patch here touches that.
+**And to `c31cb695c453` (#948, #941), 16:32 UTC.** The ten apply unchanged, tree `7bb79cee1c6d`; `ledger:switches` 0 on that main and on the stack; the unit files they change 219 pass; no file in common. The two other waiting sign-in patches apply too. The browser list runs on `dc8f618d28a3`.
+
+**Jobs that need `c31cb695c453`** (one built file differs, Administration's Path coverage; the made-up school's server and lesson files differ too). Picked by reading what each driver loads:
+
+- **They submit or mark through `fakeServer.js`:** `teacher`, `teacher-drafts`, `pass3-student-journeys`, `radical-server-grading`; and, from the row 167 lane's list, `submit-and-finish`, `restored-draft-focus`, `step-algebra-operand`, `student-grade-journeys`.
+- **They load a lesson, a draft or the Path bank:** `honors-ccmr`, `student-teaching`, `student-replays`, `every-question-renders`, `student-runtime`, `student-runtime-2`, `student-runtime-4`, `pass3-student-screens-2`, `radical-step-algebra`.
+- **They walk the shared list of teacher screens, which loads a lesson file and has Administration in it:** `browser-accessibility-ratchet`, `-contrast-and-targets`, `-contrast-dark`, `-keyboard-and-names`, `-new-teacher-view`, the `-math-tools-lab` jobs, both large-text jobs, `browser-teacher-a11y-sweep`, `browser-focus-not-obscured`, `browser-readability`, the forced-colours jobs.
+- That is most of the list. So the list goes on to `c31cb695c453` for every job not yet run when this container's time limit next stops it, and the ones above that have already passed on `dc8f618d28a3` run again there at the end. The rest stand.
 
 **The list on `dc8f618d28a3`, all ten together, CI's fonts, so far (16:41 UTC):** PASS `browser-accessibility-keyboard-and-names` (the calculator check with it), both Test Cycle jobs, `pass3-student-screens-2`. `tests/tools` and the plain checks 0; unit shard 1 of 4: 0.
 
