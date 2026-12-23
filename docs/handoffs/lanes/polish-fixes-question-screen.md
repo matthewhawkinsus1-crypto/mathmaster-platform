@@ -3,6 +3,7 @@
 - **State (2026-12-23, 06:35 UTC):** `COMBINED-NINETEEN` is delivered for audit: the seven, the Powers panel's z², and eleven more (row 13, the jump after Submit, rows 285, 295, 148, 326, 88, 356, 85, 346 and 229). Every visible change waits for the owner's yes. Row 33's student half is delivered for audit. Next: the twelve checked on main `2e9ff54b9`, a design note on text at 200% with claim 7, the step solver's lost keyboard place, and row 350, a held draft on PLANES-FIT. Row 336 is dropped. Claims 7 and 9 are held.
 - **Row 346, found by its own check at 04:25 UTC and mended:** on six kinds of tool the side list's button read "Check graph" or "Check this model" on a press that uses a try, and the first cut hid the tool's own button, the only one that said "Submit" and the cost. Both now say the same. Its earlier hash is void.
 - **Main has moved to `e9327740c`.** The cuts on `761c10b81` apply to it as they are.
+- **Waiting for the lead's answer:** [the design note on large text](polish-fixes-question-screen/large-text-design.md). Nothing is cut.
 - **Main walked:** `3c11bfcef`.
 - Browser runs before 01:02 UTC on 23 December had a module swap but no block and no log; from then on every page is opened inside the block-and-log box.
 
