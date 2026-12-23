@@ -41,6 +41,14 @@ Patches 1, 2, 4 and 5 apply with the same bytes. Patch 3 needed its ledger recor
 
 **Which jobs count where** (the lead, 16:52 and 16:55 UTC). One built file differs between the last two mains, Administration's Path coverage screen. The three Lab jobs do not open it, so they stand on `dc8f618d28a3`; every other job runs once, on `c31cb695c453`. The shared rig's build-cache fault is not this lane's: each checkout has its own packages and caches, and one job runs in it at a time. Each job now also starts with an empty build cache, as on CI.
 
+**More on `c31cb695c453`,** switch off: the tools tests, 2,054 pass; the near platform tests, 1,722 pass; the 16 plain checks, lint and the ledger, exit 0; the tool's emulator tests, 6 pass; its own browser check, 10 of 10 with the switch forced on.
+
+### An eighth time: `6cfea1a5890e` (#952)
+
+The lead's ruling (17:20 UTC): nothing moves, a running list stays. All five patches apply with the same bytes. Trees after 1 to 4: `83f2906e8fa044708c5fac70d634d6ab8e8245ba`, `76ff9c35bc246d75191ba38a97f3da051c388fba`, `baf6da826b4b2bac8890ec22663fec0cb37c3138`, `d3a212e7551de6f1c65681a69c8a809e37a16735`; after EXIT-TICKET-TIMING-ENDS `10b8d3d75d8a7f5182e90914938738e68bd3acc6`; after patch 5 `3f38dcdc93fdfcaa6b154cdab98e1c5401f90034`. Ledger 0 on each parent and on the whole stack. The three platform tests that moved are green on the stack. No patch touches `functions/authoringFunctions.js` or its record.
+
+**Is the list complete?** (asked at 17:20 UTC) Browser side, yes: the rig's list with no filter names 83 jobs for this stack, and this lane runs the same 83 with every driver in them, and the three release-tier capability shards besides. **Node side, it was short:** this lane had run eight of the emulator suites. All of them in `full-platform-suite.yml` run after the browser list (`build-balance-checks/allemu.sh`).
+
 ## CI's browser checks (23 December 2026, being run)
 
 **The lead's rule (07:46 UTC):** run, on main alone and with the patches (switch off, and switch on in the rig), every browser check CI runs that touches a file they change, and send each check's name with its exit code. A check that turns red is never edited to pass.
