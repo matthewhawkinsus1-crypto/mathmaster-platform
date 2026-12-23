@@ -367,5 +367,23 @@ finished 12:24:58Z
 
 ### PLANE-SPACE-7-LESSON
 
-The gates for this patch have not finished yet. This page is updated when they do.
+```
+PATCH PLANE-SPACE-7-LESSON  head deb20f3c4ba466bf675e081f9839c208ec87ac99  tree 952a52b0dfd0893bfc565dddea878ce961735240
+started 12:29:01Z
+lint: exit 0 ; lines naming planeSpace: 0
+tests/tools: exit 0 ; # tests 2085 # pass 2085 # fail 0 # skipped 0 
+off build: exit 0 ; files 783
+off build against main's, every file: diff exit 0 ; lines of difference 0
+first load, off: exit 0 ; signIn: 133.7 KB gzip in 19 files studentHome: 691.0 KB gzip in 193 files teacherHome: 802.0 KB gzip in 232 files First-load budget: within baseline. 
+on build: exit 0 ; files 789
+first load, on: exit 0 ; signIn: 133.7 KB gzip in 19 files studentHome: 691.5 KB gzip in 194 files teacherHome: 802.5 KB gzip in 233 files First-load budget: within baseline. 
+on build, files naming the tool: 5 ; PlaneSpace-C76a_Jme.css 5420B PlaneSpace-CdwbAtZR.js 26024B planeSpace-AExpJzdK.js 1938B planeSpace-GPyY846m.js 694B planeSpaceMath-BB2tU0wm.js 10137B 
+build:firebase: exit 0
+functions manifest against main: exit 0 ; functions: 280 function(s) at origin/main, 280 in this checkout. Every function's definition is identical. 
+check:writing: exit 0 ; Every text over a limit is on the list (7899 lines).
+audit:theme-colors: exit 0 ; Theme color audit passed (133 black/white, 82 light-palette and 41 indirect legacy groups; reductions are allowed).
+test:platform: exit 0 ; # tests 22151 # pass 22149 # fail 0 # cancelled 0 # skipped 2 # todo 0  ; real	45m10.202s
+grading function on the Firestore emulator (Plane Space on, Plane Space off, and the existing grade-authority suite): exit 0 ; # tests 26 # pass 26 # fail 0 
+finished 13:18:33Z
+```
 
