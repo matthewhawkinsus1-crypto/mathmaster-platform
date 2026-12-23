@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| CCMR-COUNTS-LESSON-EXAM-QUESTIONS `8f80f5aca99a…` | **TAKE WITH CHANGES** (one, tried), once the owner says yes; best after EV-1C |
 | WEEKLY-PATH-PRACTICE-EXISTS (Q253), re-cut `235f060adbdc…` | **TAKE WITH CHANGES** (one, tried; without it a CI browser check goes red), once the owner says yes |
 | WHOLE-BANK-CHECKER, re-cut `26d70388881e…` | **TAKE WITH CHANGES** (two lines, tried); my two earlier changes are made |
 | WHOLE-BANK-CHECKER `1ec5a6f52ad0…` | **TAKE WITH CHANGES** (two, small) |
@@ -59,6 +60,95 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## CCMR-COUNTS-LESSON-EXAM-QUESTIONS: TAKE WITH CHANGES (one), once the owner says yes
+
+**Covers:** `claude/lane-demo-evidence-screens`, `slice-patches/CCMR-COUNTS-LESSON-EXAM-QUESTIONS.patch`, sha256 `8f80f5aca99a6c58649b1ad3bd736f6a3004721ce553446b686b265061bdf951`, on main `e9327740ce0d`. My tree is `3da8abaf5b80`, the lane's. Ledger 0. No server file.
+
+**It works.** I opened TEKS & Mastery, then CCMR Readiness, with a real built-in lesson (Algebra 1 DOL 5 review, Honors: five SAT-style questions) and three made-up students. On main all three read as having met none. With the patch: 5 answered at 100%, 5 answered at 60%, and only the third student is named as having answered none. The exam of a question is what its author declared; 49 of the 1,729 built-in questions have one.
+
+**The guard test the last cut failed** (`texasLogicGuard.test.mjs`) is unchanged and passes.
+
+### The change: with one exam chosen, the sentence is false
+
+The screen has an "Exam context" menu. Choose ACT, and the two students who answered five SAT-style questions are counted in "3 students have answered no exam-style question in a lesson". This patch exists to make that sentence true, so it should be true with the menu used. With the change it reads "3 students have answered no ACT-style question in a lesson". With no exam chosen the words stay as the lane wrote them. 226 tests pass with it, the guard among them, and I saw it on screen.
+
+```diff
+diff --git a/src/platform/teacher/ccmrReadiness.js b/src/platform/teacher/ccmrReadiness.js
+index 641dc75a9..7e924f5ec 100644
+--- a/src/platform/teacher/ccmrReadiness.js
++++ b/src/platform/teacher/ccmrReadiness.js
+@@ -27,6 +27,10 @@ import { formatStudentName } from '../studentName.js';
+  * report it beside the evidence, and one test exists solely to keep it that way.
+  */
+ 
++// With one exam chosen, the sentences speak of that exam only: a student may have answered another's.
++const EXAM_NAME = Object.freeze({ digitalSAT: 'Digital SAT', act: 'ACT', tsia2: 'TSIA2', asvab: 'ASVAB' });
++const examKind = (framework) => (EXAM_NAME[framework] ? `${EXAM_NAME[framework]}-style` : 'exam-style');
++
+ const list = (value) => (Array.isArray(value) ? value : []);
+ 
+ export const CCMR_STATE = Object.freeze({
+@@ -103,7 +107,7 @@ export const ccmrForStudent = ({
+     return {
+       ...base,
+       state: CCMR_STATE.NO_EVIDENCE,
+-      detail: 'This student has not answered an exam-style question in a lesson yet, so nothing here can say whether their course knowledge transfers. Assign CCMR practice before drawing a conclusion.',
++      detail: `This student has not answered ${framework ? 'any' : 'an'} ${examKind(framework)} question in a lesson yet, so nothing here can say whether their course knowledge transfers. Assign CCMR practice before drawing a conclusion.`,
+     };
+   }
+ 
+@@ -203,7 +207,7 @@ export const buildCcmrView = ({
+   if (noEvidence.length) {
+     findings.push({
+       state: CCMR_STATE.NO_EVIDENCE,
+-      headline: `${noEvidence.length} student${noEvidence.length === 1 ? ' has' : 's have'} answered no exam-style question in a lesson`,
++      headline: `${noEvidence.length} student${noEvidence.length === 1 ? ' has' : 's have'} answered no ${examKind(framework)} question in a lesson`,
+       detail: 'Practice tests and My Math Path are not counted here. Nothing on this screen says anything about their college readiness, and no conclusion should be drawn from their absence from the lists above.',
+       students: noEvidence,
+     });
+diff --git a/tests/platform/ccmrCountsLessonExamQuestions.test.mjs b/tests/platform/ccmrCountsLessonExamQuestions.test.mjs
+index a83ef9670..b73fa7917 100644
+--- a/tests/platform/ccmrCountsLessonExamQuestions.test.mjs
++++ b/tests/platform/ccmrCountsLessonExamQuestions.test.mjs
+@@ -11,6 +11,7 @@ import { buildTransferProfile } from '../../src/platform/profile/studentLearning
+ import { getExamDomains } from '../../src/platform/assessment/examDomainRegistry.js';
+ import { resolveItemAssessmentContext } from '../../src/platform/ccmr/assessmentEvidence.js';
+ import { examOfQuestion, profilesWithExamStyleTransfer } from '../../src/platform/mastery/examStyleTransfer.js';
++import { buildCcmrView } from '../../src/platform/teacher/ccmrReadiness.js';
+ import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
+ 
+ let loader;
+@@ -59,6 +60,13 @@ test('a student with course questions only is still said to have answered none,
+   assert.match(text, /Practice tests and My Math Path are not counted here/);
+ });
+ 
++test('with one exam chosen, a student who answered another exam\'s questions is not said to have answered none at all', () => {
++  const { given } = open([student('s1', [right, right])], [lesson(sat)]);
++  const headline = (framework) => buildCcmrView({ students: given.students, profilesByStudentId: profilesWithExamStyleTransfer(given), framework }).findings.map((finding) => finding.headline);
++  assert.deepEqual(headline(null), []);
++  assert.deepEqual(headline('act'), ['1 student has answered no ACT-style question in a lesson']);
++});
++
+ test('each exam is counted apart, a question on two standards once, and one not answered not at all', () => {
+   const questions = [exam('a', 'act'), exam('b', 'digitalSAT', { alignments: [teks('A.5A'), teks('A.3C')] }), exam('c')];
+   const { given } = open([student('s1', [right, wrong])], [lesson(questions)]);
+```
+
+### To know when it lands
+
+- **Best after EV-1C**, as the lane says. Before that the course column is a dash, and a student with five or more answers, even at 100%, still reads "Too little exam-style evidence". That is not quite true either: what is missing is the course figure.
+- **TEKS-COUNTS-SUBMITTED-WORK does not reach this view.** That patch leaves started-only questions out of the matrix and Item Analysis, but this view is still given every student record. In a made-up record, a question with work saved and no try counted as one wrong. When both are on, hand this view `students={masteryStudents}`.
+- Both patches add the same ledger file; the second one in joins the two lists.
+- With one exam chosen, the label in the last column still says "No exam-style evidence".
+
+### What I ran
+
+225 related tests: 0 fail, 0 skipped. Eight planted faults: seven red. The one that stayed green (the class changes and the figures do not) needs a test that switches class; it need not hold the patch. First load by content: 0 bytes, no file changed. The browser look was behind my sealed rig, at 1366 by 768, on a small page around the real screen; no outside host was tried.
+
+**Not run by me:** the full suite. The lane's (22,187 run, 22,185 pass, 0 fail, 2 skipped) was on its five patches together, not on this one alone.
+
+**For the owner, in plain words:** CCMR Readiness says no student has met an exam-style question, even when they answered some in class. With this it counts the ones in lessons, and says "Practice tests and My Math Path are not counted here." Until the course column is filled by another patch, students with enough answers still read "Too little exam-style evidence". There is no switch. Is that all right to go live, and should it wait for that other patch?
 
 ## WEEKLY-PATH-PRACTICE-EXISTS (Q253): TAKE WITH CHANGES (one), once the owner says yes
 
