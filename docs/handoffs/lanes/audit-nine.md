@@ -52,7 +52,28 @@ Each changes the usual view, so each also needs the owner's yes.
 - **If #928 is in first,** use the lane's `row-20-with-928` diff `54e2b48539a9` for patch 20.
 - **Passed earlier:** ledger, lint, build, first load unchanged, browser journeys and screen pictures, on main and on top of #926 with #928. My earlier related tests did not include this check, because the base I used was older.
 
-## The landing order on main `2e9ff54b9`: #901, #925, #926 TAKE, once CI's full run passes on each. #928 waits for three records
+## Three patches from our own accessibility report: TAKE one, TAKE WITH CHANGES two
+
+`claude/lane-accessibility-fixes` at `0783c8675`, `slice-patches/report-gaps/`.
+
+| Patch | sha256 | On main `e9327740c` | Verdict |
+| --- | --- | --- | --- |
+| `A11Y-REPORT-GAPS` | `8a124668ba27` | `5704683024b4` | **TAKE**, with the owner's yes, once a full suite has passed on it |
+| `A11Y-CERTIFY-SIGN-IN` | `da0a73f7a9cc` | `fe49677f3233` | **TAKE WITH CHANGES**: it breaks a platform test |
+| `A11Y-LESSON-NOTES-PDF-TEXT` | `fafba95c3dce` | `e4bfa99ba707` | **TAKE WITH CHANGES**: its font is not in the file |
+
+- **Sign-in, what is wrong:** `accessibilityCertificationContract.test.mjs` now imports `studentShellLargeText.mjs`. That file is a script: importing it starts a browser and its whole walk. With no page server running the test file dies: 0 pass, 1 fail; on plain main, 26 pass. CI's platform job would go red. It can look fine on a machine where the server on port 5188 is up. Read that file as text, as the other tests that name it do, or let it run only when started directly.
+- **Sign-in, what is right:** the six states pass axe and the Tab walk on laptop and phone, and the large-text run.
+- **PDF, what is wrong:** the hidden text uses a font, `MathMasterText`, that is named but not included; `pdffonts` shows it as not embedded. As I know the PDF standard, this encoding (`Identity-H`) must not be used with a font left out, and Acrobat may warn about a missing font when a teacher or student opens the notes. I have no Acrobat here and did not see the warning. Include a small empty font, as scanning programs do, or have a person open the file in Acrobat first.
+- **PDF, what is right:** its browser check passes. Notes with accents, an emoji, an empty formula and broken formulas are all made without an error, and pypdf reads them in strict mode.
+- **PDF, raised only:** the file always says its language is English, so Spanish notes would be read with an English voice.
+- **Report gaps:** every hunk read. Nothing saved, sent or graded changes. The area model names in words only the cells already edged in red. The three browser cases pass.
+- **Ran:** trees, all three together `33ce40e2d62c` on `2e9ff54b9`, ledger on each, lint; 1,195 related tests pass, and the 1 failure is the one above.
+- **Faults of mine:** five, all caught.
+- **After the four pull requests:** the first two go in clean. Report gaps stops at the accessibility workflow and two ledger records; keep both sides.
+- **Not run by me:** the full suite, first load, a screen reader.
+
+## The landing order on main `2e9ff54b9`: #901, #925, #926 TAKE, once CI's full run passes on each. #928 waits for my last runs
 
 I built the whole stack myself, main into each pull request and then landed, in the integrator's order. #929, now on main, brings five files and merges cleanly everywhere.
 
@@ -63,9 +84,9 @@ I built the whole stack myself, main into each pull request and then landed, in 
 | then #926, with the lane's roster fix | `c1f607676c97` | five records, the workflow, `fixture.js` | exit 0 |
 | then #928, with its fix, the join, the held-Recovery fix and the plain-district walk | `76d9eea9c6ac` | five records | **exit 1 as merged**, 0 once three records are written again |
 
-- **No product file stops git** in any of the four, and the resolver finds no line lost from either side.
+- **No product file stops git** for #901, #925 and #926. **#928 depends on how it is merged.** I started from the join made for #926, and nothing stopped. Merging main into #928 the plain way, the lane met three stops in `TeacherWorkspace.jsx`: take main's lines, and change only `selectTeacherTab` to `openTeacherTab`.
 - **The roster fix must go in with #926**, because #901 is in first.
-- **Owed for #928:** three records of `TeacherWorkspace.jsx` (`9cf7da314c8b5eaa`, `9e1e845011957f5b`, `ea2561535899f8f1`) describe lines as they were before #926 landed. They need new keys and the same box, (a). I wrote them locally to go on testing; the lane should write its own.
+- **#928's records, now written by the lane:** `TeacherWorkspace.jsx.json`, sha256 `6f66d9f7bcd6`. The tree is then **`7b0b29e1d829`**: ledger exit 0, none gone, none without a box. It differs from mine only in that one ledger file; without it both trees are `262b702ef716`. So my runs on mine count for it.
 - **Ran on the third and fourth trees:** lint, build exit 0; the changed platform tests, 290 and 301 pass, 0 fail.
 - **Ran on #925 after #901, on the main before:** 5,973 related tests pass, 0 fail, and ten browser journeys pass.
 - **The lane made the first three on its own:** the same trees, `b41ea6b087eb`, `3966c590e1eb` and `c1f607676c97`.
