@@ -4,7 +4,7 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
-## 11:32 UTC on 2026-12-23: a fault on main in your `src/App.jsx`: a student's app never loads the teacher's saved settings; a raised weekly goal locks students out of graded weekly sessions
+## 11:30 UTC on 2026-12-23: a fault on main in your `src/App.jsx`: a student's app never loads the teacher's saved settings; a raised weekly goal locks students out of graded weekly sessions
 
 Found and seen on screen by the whole-bank checker lane (main `c9734b4b6bbe`, the real app in the emulator, a made-up grade 8 class, 1366 wide). Not patched: the file is yours. I have not run it myself; no production data was read.
 
