@@ -9,7 +9,7 @@ Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest firs
 - **No colour is added,** so no baseline patch is cut.
 - **4E is cut a third time, its test only:** it holds the ink's contrast on white. Every other file is unchanged.
 - **Open:** student pages that go on without their picture, 18, or 17 with patch 16. Listed in `slice-patches/README.md`.
-- **Fewer pages, patch 16,** held, on 15. The keys go from 955 pages to 752, student sheets from 1,151 to 1,083, teacher copies from 1,449 to 1,298. The long Honors packet goes from 50 student pages to 41; `main`'s 33 leave out the parts and anywhere to draw. What was waste, and whose: `slice-patches/README.md`.
+- **Fewer pages.** 9 no longer adds the 117 key pages it did: its answer lines are as tall as their type. 16, held, on 15, takes the rest. After 16: student 1,083 pages, teacher 1,298, key 752; the long Honors packet 41, accepted as the target. 13, 4D, 4B and 4C stand on 16.
 
 ## 2026-12-23 (UTC): 4E turned a check of CI's red, and is mended
 
