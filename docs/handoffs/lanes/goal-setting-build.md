@@ -18,6 +18,7 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Teacher: a class, Weekly Path, "Who selects the standards", choose "You select every session" | Nothing on any screen lets the teacher pick the skills, and nothing says so. Each student whose week is not frozen yet then gets no sessions: "MathMaster could not build any weekly Path sessions for this week" is the server's answer | yes | teacher; student | `src/components/teacher/WeeklyPathControls.jsx:173`, `src/platform/path/weeklyPathGoal.js:301` (main `e9327740ce0d`). Raised: not this lane's file | made-up students run through the real planner and freeze; not clicked through in a browser |
 | Student, My Math Path, "Start session 1 of 4" (both student views; polish walk row 26) | The skill marked "Recommended for you" is refused when pressed: "does not have enough published course practice". Every skill in the made-up school; with the seeded bank, 12 personal finance skills in grades 6 to 8, where it can also cost weekly grade points | yes | student, visitor | `src/platform/path/weeklyPathPlan.js` (`buildWeeklyPathPlan`), `src/components/student/MyMathPathApp.jsx:668` | harness school |
 | New teacher view (or today's), Grading, Mastery (phone and laptop) | Seven small grey browser buttons, four more for exports, centred paragraphs and two class choosers: an older-looking product inside the new frame | yes | teacher, visitor | `src/TexasStandardsDashboard.jsx:324`, `:346` | harness school |
 | The same Mastery screen | "Active Texas course registry" and "0% TEKS + DOK metadata coverage": the builders' words, not a teacher's | yes | teacher, visitor | `src/TexasStandardsDashboard.jsx:354`, `:375` | harness school |
@@ -34,7 +35,69 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-23 05:05 UTC: Q253 re-cut to the lanes lead's two rulings; it replaces the cut below
+
+**For the owner to accept: 61 bytes more in a student's first load and 101 in a teacher's** (gzip, on main `e9327740ce0d`: 708,750 and 822,902, from 708,689 and 822,801). The cut below added 683 and 691. About 15 bytes are code; the rest is the names of two later files in the lists of what each
+screen fetches, and content hashes (same hashes: 45 and 79). Sign-in is unchanged. **How:** the rule is now a step after the planner, in a file fetched later. The generated list of skills was not needed: the index was never in the first load, only the code that reads it.
+
+**For the owner's yes: a skill the teacher assigned, recommended or pinned is left out of the week too, until it has practice.** The teacher reads, on Weekly Path: "Left out of the week: Personal budgets (7.13B). You assigned or recommended this skill, but it has no practice yet. It comes back when practice is added."
+In a student's learning profile and the Path Simulator it leads the "held back" list. Picture (made-up class): `slice-patches/q253/teacher-weekly-path.png`; it was taken on the working copy just before the final cut, and the browser look was not repeated on the final tree.
+
+| `slice-patches/q253/WEEKLY-PATH-PRACTICE-EXISTS.patch`, sha256 `235f060adbdc3979495fd6da07e95754d062eee9ad8a3daa2fe06dfc2fcb535b` | Tree |
+| --- | --- |
+| On main `e9327740ce0d4e8ab2805dd6f0a304740c2a7eb0`, head `f3968a3e3bd05af5e4dabb953c888e6dc981e31b` | `370b496365375268e913247e380dd3137d839951` |
+| On main `44403d0d1fe9`, which the ruling named (main moved while it was cut; no suite was run there) | `cf980cd814194019cd0c31fdebf5dc5fe1c8184d` |
+
+**App's hooks: `app-hook-ledger.mjs` exits 0,** "the same code in the same order". The two effects are gone from App: the screens that need the index read it themselves.
+
+| Weeks of 64 with a session that cannot start | Before | After |
+| --- | --- | --- |
+| Grade 6; Grade 7; Grade 8 | 16; 9; 12 | 0; 0; 0 |
+| Algebra I; Algebra II | 0; 0 | 0; 0 |
+
+**CORRECTION to the cut below:** it said none of 1,080 more weeks came up short "with recent practice". Those made-up students had no mastery status, so the pause after recent practice never applied. Done again with it: with up to 24 skills practised in three days, none of 1,080 is short. With EVERY skill of the
+course practised in three days (216 weeks), 18 were short before and 34 are now.
+
+| Run on the final tree | Exit | Result |
+| --- | --- | --- |
+| whole platform suite | 0 | 22,174 tests: 22,171 passed, 0 failed, 3 skipped (the same 3 as before; none added) |
+| its new test file; mutants | 0 | 15 of 15; 26 mutants, all red |
+| My Path journey; callable isolation, on the emulator | 0; 0 | 12 of 12; 5 of 5 |
+| lint; build; build:firebase; first-load budget | 0 | within baseline, baseline untouched |
+| ledger; app hooks | 0; 0 | 39 hunks, all (a) |
+
+**The one server file is still `functions/lib/weeklyPathServerPlan.js`;** the integrator's confirmation by name is still needed.
+
+**The two limits, and what the teacher is told:**
+1. A week already frozen keeps its blocked session until it closes. The teacher is told nothing new about it: the sentence does not name a skill a student still has in a week already set.
+2. A teacher who selects every session, none with practice, gets no week. They read after the sentence above: "You select every session and none of your choices has practice, so this class has no Weekly Path until you choose another skill or let MathMaster select."
+   **Nobody can reach that today,** because of the fault next.
+
+### FAULT FOUND, already on main, not from this patch: "You select every session" gives a class no Weekly Path
+
+On Weekly Path, "Who selects the standards" offers "You select every session". **No screen lets a teacher choose the skills** (`pinnedSkills` is read by the planner and set by nothing in `src/` or `functions/`). Choosing it empties the week of every student whose week is not frozen yet: 0 sessions, and the server refuses it ("MathMaster could not
+build any weekly Path sessions for this week"). The teacher is not told. Checked with the real planner and freeze, not in a real class. Files: `src/components/teacher/WeeklyPathControls.jsx`, `src/platform/path/weeklyPathGoal.js:301`.
+Smallest fix: take the choice off the list until there is a way to choose. Not this lane's to cut without a ruling. A polish row is added.
+
+**With the other lanes' patches,** both orders give the same tree each time; no code clashes. Where both box the same source file, the ledger rows are joined.
+
+| Their patch | Code file both change | Joined tree, either order |
+| --- | --- | --- |
+| `weekly-path-no-class-words.patch` (`01d5bf4b`) | WeeklyPathControls.jsx | `f33c1c53683d` |
+| `this-week-for-a-teacher.patch` (`07ae2d16`) | StudentLearningProfileView.jsx | `5c47b1e2e96c` |
+| `STUDENT-PROFILE-WORDS.patch` (`17dd8e1b`) | StudentLearningProfileView.jsx | `905f65262dd8` |
+| `open-administration-for-a-teacher.patch` (`29ddb4d6`) | none | `db785d615be5` |
+| `STUDENTS-INTRO-WORDS.patch` (`53561c8f`) | none | `06feed29cf81` |
+| `OPEN-FULL-STUDENT-RECORD.patch` (`649f8433`) | none | `fcf74b5c22bd` |
+| `open-administration-form-f.patch` (`68965c9a`) | none | `85e895c631da` |
+| `STUDENTS-LIST-READS-CLEAR.patch` (`88a3fce2`) | none | `0d7a51d4c7f0` |
+| `PATH-KEEPS-TYPED-ANSWER.patch` (`a916fb11`) | none | `98fa0d965cc9` |
+
+`COMBINED-FOURTEEN`, `COMBINED-FIFTEEN` and `TEACHER-SEES-OWN-CLASSES` no longer apply to this main by themselves, so they were not tried. This patch no longer touches `StudentsRoster.jsx` or `useTeacherAnalytics.js`.
+
 ## 2026-12-23 03:37 UTC: Q253 cut, the weekly plan leaves out a skill that has no practice
+
+**REPLACED by the section above: do not use this patch or its numbers.** The lanes lead refused it for its bytes and for the red app-hook check, and its "1,080 weeks" line was tested wrongly.
 
 **One point for the owner's yes: a skill the teacher assigned, recommended or pinned is left out of the week too, until it has practice.** His words did not name the teacher's own choices.
 **What the teacher sees then:** on Weekly Path, above the class table, "Left out of the week: Personal budgets (7.13B). You assigned or recommended this skill, but it has no practice yet. It comes back when practice is added." The same reason leads the "held back" list in the
