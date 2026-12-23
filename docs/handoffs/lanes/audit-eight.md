@@ -133,13 +133,14 @@ sha256 `ef18be474a7c`, on `5d537ebc6b1b` (the head of `PRECALCULUS-F2-UNIT-CIRCL
 
 ### Edit Setup says the title once (`SETUP-TITLE-ONCE`, no switch)
 
-sha256 `5681f7a34826`, tree `d4ee682500d7`, on main `716113f5d045` with the open pull request #901 merged (tree `e5071da8307f`, rebuilt by me). **No verdict yet: the lane's full platform suite and tool tests on it are still running, and it asked me to wait for them. I have found nothing wrong.** It will need the owner's yes.
+sha256 `5681f7a34826`, tree `d4ee682500d7`, on main `716113f5d045` with the open pull request #901 merged (tree `e5071da8307f`, rebuilt by me). **TAKE, after #901 and with the owner's yes.** Nothing is owed.
 
 - In Assignments, a lesson's menu, "Review / Edit Setup", the line under the heading reads "title · Existing" instead of "title · Existing · title". On a phone a long title fills that line and is cut short either way, so there the change shows only with short titles.
 - One line of the program. The text goes to two places: that line, and the key that tells one open review from another. The key still holds the title. Nothing saved holds it.
 - One built file differs, `TeacherWorkspace`, and Vite's own list. Ledger 0, lint 0.
 - In GitHub's font: its browser check and `setupGuardJourneys` pass on a laptop and a phone. With the old line back, its browser check finds the fault at both sizes and its platform test is red; with the word "Existing" left out the platform test is red too.
 - The 141 platform test files that read what it touches: 1,602 tests, 1,602 pass.
+- The lane's runs on this tree: platform suite 22,469 tests, 22,467 pass, 0 fail, 2 skipped; tool tests 2,031 of 2,031; the 16 plain checks of `full-platform-suite.yml` exit 0. I did not run these, and the lane did not run the emulator suites.
 - **Order:** it needs #901 first. Against the eight landing files on main it clashes at one ledger record only, `TeacherWorkspace.jsx.json`, and at no program line, so whichever comes second needs that record joined.
 
 ### New courses: the Unit Circle's fixes (`PRECALCULUS-F2-UNIT-CIRCLE-FIXES`, switch off)
@@ -220,7 +221,7 @@ sha256 `4a36f4319b94`, on `bbd1feda0876` (the head of `COURSES-FIRST-LOAD`), tre
 - The lane's full run on main `0d0883f236ff`, with batches thirteen to seventeen and `HOME-LEVEL-ONLY-WHEN-KNOWN` on top (tree `fe1fadceb08c`): 22,367 tests, 22,365 pass, 0 fail, 2 skipped.
 - **On main `6cfea1a5890e`** (after #952): the same eight files, no clash, and all eight trees are the ones the lane states, the last `a54c599f8698`. Ledger 0 after each file and on the whole, lint 0. That main changes none of their files; the 17 platform test files that read what it changed: 148 tests, 148 pass. **TAKE stands on this main for all eight, in order, with the owner's yes.**
 - **A correction on fonts.** The polish lane found that its browser checks were drawn in Inter, not in the wider DejaVu Sans that GitHub's checks draw. Mine had the same fault, so my earlier browser runs do not count for layout, here or in the older sections of this page. Again on `a54c599f8698` with `tests/browser/support/ciFonts.conf`, and Chromium seen drawing DejaVu Sans: **41 of the set's 41 browser checks exit 0 on the first run**, and so does `setupGuardJourneys`. My own look at 390x844 and 683x384 gives the same result as before: a notice is clear of the buttons and of the "Nothing was saved" message. From now on I run browser checks with that file.
-- **The five shared walks:** the lane has withdrawn the exit codes it sent earlier, for the same reason, and is running all five again on this main with batches five to seventeen. **None has a result that counts yet.** I ran none of them.
+- **The five shared walks:** the lane has withdrawn the exit codes it sent earlier, for the same reason, and is running all five again on this main with batches five to seventeen. **The accessibility sweep, certification and teacher large text now exit 0; student large text and forced colours have no result yet.** I ran none of them.
 
 ### The landing files for polish batches five to twelve, second cut: void (no switch)
 
