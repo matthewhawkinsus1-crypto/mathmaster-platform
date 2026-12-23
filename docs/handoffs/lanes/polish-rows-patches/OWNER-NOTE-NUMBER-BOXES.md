@@ -4,15 +4,19 @@
 
 ## What happens today
 
-Some tools use the browser's own number box, which takes digits, a point and a minus, and no slash. In Chromium, the engine Chromebooks use, a slash is dropped without a word. I typed three answers into such a box:
+Some tools use the browser's own number box, which takes digits, a point and a minus, and no slash. In Chromium, the engine Chromebooks use, a slash is dropped without a word.
 
-| The student types | The box holds |
-|---|---|
-| 2/3 | 23 |
-| -1/3 | -13 |
-| 1 1/2 | 112 |
+**Seen in the app,** in the local made-up school at a Chromebook's size, on 23 December 2026 (row 556). Every line is a first try, with the other box right:
 
-A student who does not look back sends 23 and is marked wrong. On a phone, MathMaster's own keypad opens for these boxes with no fraction key. Other browsers were not tried.
+| Tool | Right answer | The student types | The box shows | The student is told | Saved and marked |
+|---|---|---|---|---|---|
+| Graphing Lines, slope | 2/3 | 2/3 | **23** | "Check this", "Not quite. You have 2 tries left." | 23, wrong, half credit, one try used |
+| Graphing Lines, slope | 2/3 | 0.6667 | 0.6667 | The same | 0.6667, wrong, half credit, one try used |
+| Graphing Lines, slope | 1 1/2 | 1 1/2 | **112** | The same | 112, wrong, half credit, one try used |
+| Function investigation, vertex | 2/3 | 2/3 | **23** | "Not yet", "Not quite. You have 2 tries left." | 23, wrong, half credit, one try used |
+| Function investigation, vertex | 2/3 | 0.67 | 0.67 | "Correct" | 0.67, right, full credit |
+
+Nothing on the screen says that the slash was dropped ([picture](number-box-23-chromebook.png)). A teacher who opens the work later sees 23, not what the student typed. On a phone, MathMaster's own keypad opens for these boxes with no fraction key ([picture](number-box-phone-keypad.png)). The other tools below use the same kind of box, but were not driven in the app. Other browsers were not tried.
 
 ## Where no entry is right
 
