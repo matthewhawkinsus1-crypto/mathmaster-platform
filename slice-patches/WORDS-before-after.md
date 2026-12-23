@@ -153,7 +153,7 @@ What the button selects does not change. In the new teacher view it is under TEA
 | | Patch | sha256 | Tree on main `5f52032a5` | Meets, of the seven looks and behaviour patches |
 | --- | --- | --- | --- | --- |
 | B | `TEKS-WORDS` | `eed474506017580a2d0ad6e030bc3b4178b28c78bba52bd0dd1867ab2949e241` | `7e5f7687711c31f21a39697043241a865c76929f` on main `0d0883f236ff` (cut again 23 December, 14:05 UTC: see "Cut again" at the end) | `TEKS-ROW-4-BOTH` (product lines), `TEKS-ITEM-ANALYSIS-NO-FALSE-ZERO` (ledger or tests only) |
-| C | `STUDENT-PROFILE-WORDS` | `17dd8e1bb26ed0957d15b9388e0d5b9f7144e551daa0c09a619b5814f2fb5d3b` | `c9cd7c9f0a07adf5e9d0726fa85b89ebb310aa95` | none |
+| C | `STUDENT-PROFILE-WORDS` | `572a842f9fc48cf48d64d76f4f4861f8fd73e6245216feb0e56bb0cf2db27601` | `963ec7e72a2c58f8ed3d7073716d23446233599a` on main `5083a3cd6aac` (cut again, ledger record only) | none |
 | D | `NOT-ENOUGH-WORK-YET-WORDS` | `0cfa2335fc7053785596b88e5a1841bc831467529aff0db74aea645375bb35f8` | `49ba499783eac93a1413aab8a2407559336d873a` | none |
 | E | `STUDENTS-INTRO-WORDS` | `53561c8f5c36639f66e43b04a2c0093c60e384db06ee473bc891b80754f9f3d9` | `2d6cd1f7eacc54ccd68783b3b70980f407a3a447` | `STUDENTS-LIST-READS-CLEAR` (ledger or tests only) |
 | F | `ANALYTICS-WORDS` | `2153a90419a6f1e43265204ce33b0170a2c403cf6bb78fb8bd5784ae2bb91a60` | `03d511273256a89d0c8c1ab456b6211641341967` | none |
@@ -164,7 +164,7 @@ What the button selects does not change. In the new teacher view it is under TEA
 | K | `GRADE-EXPORT-REASON-WORDS` | `a0e649c3ebc6f47ac6a9686e2d94c39975603380c2395dee97057634d62eaca7` | `f1349b002cdb5164c1e9840751d501d6550bc344` | none |
 | L | `PROCTOR-MONITOR-WORDS` | `5e68de11cd2f4b828407d7c9e0b8b4c22b0b34ad8113ec279d407ab5d40185c1` | `f9852691d9d88c4b00e2ea9f9ed014caef1e279d` on main `0d0883f236ff` (cut again for main's new question before Submit; the words are the same) | `SECURE-EXAMS-BUTTONS` (product lines) |
 | M | `PARENT-CONTACTS-WORDS` | `3ae5370f92a24cd663280d2799fa21208f0029092e3cacb0b2f432c9eecea6bf` | `d9c07b93356a2296373d85014013cfd0fa9741b1` | none of the seven; `PARENT-CONTACTS-FORM` of batch three (product lines) |
-| N | `GRADES-DETAILS-WORDS` | `f301cd50608396a04939793a50eb4bddadfd4337105d46caa907d254cae06900` | `46372ecda6a123952672d31e873edae2062972ff` on main `0d0883f236ff` (cut again 23 December, 14:05 UTC: see "Cut again" at the end) | none of the seven; `GRADES-DETAILS-QUESTION-TEXT` (product lines); B (one ledger record) |
+| N | `GRADES-DETAILS-WORDS` | `83d96966317b74e1aac81afb9fe4050fe36be22a17dea3f397e2a9dc50737c16` | `f00a5070b5a76a071cbbccca3f6f6676affb0f14` on main `5083a3cd6aac` (cut again 23 December, ledger record only; the words are those of the 14:05 cut, see "Cut again" at the end) | none of the seven; `GRADES-DETAILS-QUESTION-TEXT` (product lines); B (one ledger record) |
 | O | `ACTION-CENTER-EMPTY-WORDS` | `2e02a29506c3dd829340e8d8a22796ec547364e42e160fab5e40dea96a093c18` | `be20cbc8c2e8b00d054c84db9d339366a7ce43d3`, on `44403d0d1` after `ACTION-CENTER-TABLE` | It goes on top of `ACTION-CENTER-TABLE` (product line) |
 | ~~P~~ | `GRADE-EXPORT-SELECT-WORDS`, **withdrawn** | `d5bbdeb39b524d1eea6bb91d629de3f37a267860db1be63deebc2a6ab047f530` | `18a5240aa393cee75c4655229f0dd2bc2e94a1a9`, on `e9327740c` | none; K (one ledger record) |
 
@@ -238,7 +238,7 @@ D's label is in files a student's page also loads. Its text is shorter; it compr
 
 **The build tool's caution.** With `includeDependenciesRecursively: false` it warns of circular files. The small file imports nothing, so it cannot close a circle; N's test holds that.
 
-**The second form, if the answer is no:** `GRADES-DETAILS-WORDS-NO-BUILD-SETTING`, sha256 `42a6d28f8e6195682c59c7c5a9908d3afeb9c4ad0e533ceafc503d7fd703f04e`, tree `7583cb03281ba1cf724b51d0ddcaf9133583b815` on main `0d0883f236ff` (cut again, as N was). It is N without the setting: the same words on screen. Its 7 tests pass and the ledger exits 0. Alone it added 0 bytes as first cut; this cut is not measured yet. **It must not land with B**, which would then wait: together they add the 8 and 21 bytes. Land one form of N, never both.
+**The second form, if the answer is no:** `GRADES-DETAILS-WORDS-NO-BUILD-SETTING`, sha256 `0d3945d75cd4f12041e51329119298443f0c69ec1e2ec15aa5cc74521dbfe74f`, tree `bd9b8aa7ff75c9b59351d467464588591162b4d9` on main `5083a3cd6aac` (cut again, as N was). It is N without the setting: the same words on screen. Its 7 tests pass and the ledger exits 0. Alone it added 0 bytes as first cut; this cut is not measured yet. **It must not land with B**, which would then wait: together they add the 8 and 21 bytes. Land one form of N, never both.
 
 ### O, checked by itself
 

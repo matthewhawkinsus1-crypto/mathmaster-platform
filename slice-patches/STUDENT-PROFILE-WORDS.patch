@@ -1,4 +1,4 @@
-From df49c0b890ca2d6883ef4ee640ae296399e27886 Mon Sep 17 00:00:00 2001
+From 7efc42f1ea58a4141c6e7afe34cabe265a45a227 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:01:42 +0000
 Subject: [PATCH 1/2] A student's profile reads as a page for a teacher and a
@@ -73,10 +73,10 @@ index 0d8bf594f..4a2346a39 100644
          <Stat
            label="Retention"
 diff --git a/src/components/teacher/StudentProfileDrawer.jsx b/src/components/teacher/StudentProfileDrawer.jsx
-index 7f2cae981..4fd390278 100644
+index a21ea1273..13425dd98 100644
 --- a/src/components/teacher/StudentProfileDrawer.jsx
 +++ b/src/components/teacher/StudentProfileDrawer.jsx
-@@ -195,9 +195,9 @@ export default function StudentProfileDrawer({
+@@ -196,9 +196,9 @@ export default function StudentProfileDrawer({
          <div style={{ flex: 1, overflowY: 'auto', padding: '18px 22px 26px' }}>
            {page?.sections}
            <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: 14, marginBottom: 20 }}>
@@ -89,7 +89,7 @@ index 7f2cae981..4fd390278 100644
            </section>
  
            {studentRecord && assignments.length > 0 && (
-@@ -280,7 +280,7 @@ export default function StudentProfileDrawer({
+@@ -281,7 +281,7 @@ export default function StudentProfileDrawer({
            <section style={{ marginTop: 22, paddingTop: 18, borderTop: '1px solid var(--mm-border-soft)' }}>
              <h3 style={{ margin: '0 0 5px', fontSize: 'calc(16 * var(--mm-px))' }}>Support & intervention history</h3>
              <p style={{ margin: '0 0 10px', color: 'var(--mm-text-muted)', fontSize: 'calc(12.5 * var(--mm-px))' }}>
@@ -162,19 +162,18 @@ index 000000000..a9c584846
 2.43.0
 
 
-From ecc74fb5c4ed970a5884e99059da1f8bc2cd22f0 Mon Sep 17 00:00:00 2001
+From ffc6f7f2f26d74acc1af919337839f0e37d340da Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 23:01:43 +0000
+Date: Wed, 23 Dec 2026 19:45:43 +0000
 Subject: [PATCH 2/2] Ledger: A student's profile reads as a page for a teacher
  and a parent
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 ---
  .../components/teacher/StudentLearningProfileView.jsx.json   | 5 +++++
- .../src/components/teacher/StudentProfileDrawer.jsx.json     | 4 ++++
- 2 files changed, 9 insertions(+)
+ .../src/components/teacher/StudentProfileDrawer.jsx.json     | 4 +++-
+ 2 files changed, 8 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
- create mode 100644 docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
 
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
 new file mode 100644
@@ -188,15 +187,17 @@ index 000000000..ee82c80a6
 +{"key":"eadb228f191c0daf","at":"+144","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
-new file mode 100644
-index 000000000..2ac4cc3b2
---- /dev/null
+index 1dc6f8584..29ac34236 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
-@@ -0,0 +1,4 @@
-+[
-+{"key":"11f7d127297fed35","at":"+283","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"},
-+{"key":"d0703c1aa734b2fd","at":"+198,3","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"}
-+]
+@@ -1,4 +1,6 @@
+ [
++{"key":"11f7d127297fed35","at":"+284","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"},
+ {"key":"38e1debd8c22947b","at":"+191","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+-{"key":"a22e5263fced0f94","at":"+75","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"}
++{"key":"a22e5263fced0f94","at":"+75","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
++{"key":"d0703c1aa734b2fd","at":"+199,3","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"}
+ ]
 -- 
 2.43.0
 

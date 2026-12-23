@@ -1,4 +1,4 @@
-From 3bc5aab5fde60fc9455c565f2fc3a9d014bf94fe Mon Sep 17 00:00:00 2001
+From 30139f41e6a0c3f1fa71a19fa94c543e1512b398 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 02:54:24 +0000
 Subject: [PATCH 1/2] Grades shows each question's text on a student's page
@@ -40,7 +40,7 @@ index 000000000..3d5b72460
 +
 +Held by `tests/platform/gradesDetailsQuestionText.test.mjs`.
 diff --git a/src/app/teacher/gradebookTabView.jsx b/src/app/teacher/gradebookTabView.jsx
-index bf0fda6a9..83537eddb 100644
+index 9507085ab..5b838267f 100644
 --- a/src/app/teacher/gradebookTabView.jsx
 +++ b/src/app/teacher/gradebookTabView.jsx
 @@ -31,6 +31,7 @@ import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
@@ -51,7 +51,7 @@ index bf0fda6a9..83537eddb 100644
  import StudentPerformanceBadge from '../../components/common/StudentPerformanceBadge.jsx';
  // "Give extra time" (teacherExtraTimeModel.js): this view loads on demand, so the control comes with it.
  import StudentExtraTimeControl from '../../components/teacher/StudentExtraTimeControl.jsx';
-@@ -243,7 +244,7 @@ export function renderGradebookTab(scope) {
+@@ -244,7 +245,7 @@ export function renderGradebookTab(scope) {
                {/* Calculator techniques, each stage for the class (ClassTechniqueStages.jsx), under the worked examples: only in a build with the switch on, for an assignment with a technique question, and only where this expression draws nothing (no student chosen). While off it folds to the student's view alone. */}
                {globalThis.__CALCULATOR_TECHNIQUES__ && ClassTechniqueStagesPanel && selectedGradebookPeriod && selectedAssignment && !gradebookFilter.student && activeClass?.classId && getStoredAssignmentQuestions(selectedAssignment).some((question) => question?.type === 'calculatorTechnique' || question?.toolId === 'calculatorTechnique' || Boolean(question?.calculatorTechnique))
                  ? <ClassTechniqueStagesPanel assignment={selectedAssignment} classId={activeClass.classId} />
@@ -179,32 +179,33 @@ index 000000000..a0699f5e9
 2.43.0
 
 
-From 2166b0373ccdb8da63ea8c3af9b9a5a428688a2f Mon Sep 17 00:00:00 2001
+From 1ab336415025017924b3b0a19c1b657b6547a724 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 02:54:25 +0000
+Date: Wed, 23 Dec 2026 19:45:26 +0000
 Subject: [PATCH 2/2] Ledger: Grades shows each question's text on a student's
  page
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 ---
- .../switch-ledger/src/app/teacher/gradebookTabView.jsx.json   | 4 ++++
+ .../switch-ledger/src/app/teacher/gradebookTabView.jsx.json   | 4 +++-
  .../src/components/teacher/GradesQuestionText.jsx.json        | 3 +++
  .../src/platform/teacher/sharedQuestionText.js.json           | 3 +++
- 3 files changed, 10 insertions(+)
- create mode 100644 docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
+ 3 files changed, 9 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/GradesQuestionText.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/teacher/sharedQuestionText.js.json
 
 diff --git a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
-new file mode 100644
-index 000000000..e1209cc5e
---- /dev/null
+index 95b370e76..e9a5516cc 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
-@@ -0,0 +1,4 @@
-+[
-+{"key":"5f8cd87b94bfd096","at":"+247","box":"a","what":"Grades shows each question's text on a student's page, for the owner's yes (notes/grades-details-question-text.md)"},
+@@ -1,4 +1,6 @@
+ [
+ {"key":"360d1994fefda36f","at":"+66","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+-{"key":"404e1efb0afae294","at":"+155","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
++{"key":"404e1efb0afae294","at":"+155","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"5f8cd87b94bfd096","at":"+248","box":"a","what":"Grades shows each question's text on a student's page, for the owner's yes (notes/grades-details-question-text.md)"},
 +{"key":"a90a57bdc5845ad0","at":"+34","box":"a","what":"Grades shows each question's text on a student's page, for the owner's yes (notes/grades-details-question-text.md)"}
-+]
+ ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/GradesQuestionText.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradesQuestionText.jsx.json
 new file mode 100644
 index 000000000..dd03b07d5
