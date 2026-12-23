@@ -132,15 +132,18 @@ Each changes the usual view, so each also needs the owner's yes.
 
 ## Three patches from our own accessibility report: TAKE all three, with new cuts of two, once a full suite has passed
 
-`claude/lane-accessibility-fixes` at `64bbd598f`, `slice-patches/report-gaps/`.
+`claude/lane-accessibility-fixes` at `0601b641a`, `slice-patches/report-gaps/`.
 
 | Patch | sha256 | On main `e9327740c` | Verdict |
 | --- | --- | --- | --- |
 | `A11Y-REPORT-GAPS`, second cut | `465365946652` | `e2e560ab5854` | **TAKE**, with the owner's yes |
 | `A11Y-CERTIFY-SIGN-IN`, second cut | `c549086bb10b` | `f32a0cac358b` | **TAKE** |
-| `A11Y-LESSON-NOTES-PDF-TEXT`, third cut | `cb65c1e72ae1` | `07c2dc97c269` | **TAKE**, with the owner's yes |
+| `A11Y-LESSON-NOTES-PDF-TEXT`, fourth cut | `bd630bf6358f` | `0109c881c310` | **TAKE**, with the owner's yes |
+| the same, third cut | `cb65c1e72ae1` | `07c2dc97c269` | void: it fails the platform suite |
 
-- **The newest cuts** add three tests that audit eight asked for, and change nothing a person meets: only test files differ from `8a124668ba27` and `5e705836ee25`. All three together: `65f6ee1f9c93` on `2e9ff54b9`, `21b8ab38f6ea` on `e9327740c`; ledger and lint exit 0, 34 changed tests pass, both browser checks pass, and two faults of mine were caught by the new tests.
+- **The fourth PDF cut, and what I missed.** The third cut, which I had passed, fails `outboundServices.test.mjs`: the PDF's title record names `purl.org`, and every outside address in the code must be on a list. The lane's full suite found it; my related tests did not include that file. I reproduced it: 8 pass and 1 fail on the third cut, 9 pass on the fourth. The one change adds `purl.org` to the names that are never contacted, which is right: it is a fixed label in the file. All three together on `2e9ff54b9`: `375a38cb4f9f`; lint exit 0, and ledger exit 0 on the PDF patch.
+- **Still running:** my full suite on `375a38cb4f9f`, and the lane's on `73d1e44c145d`. No landing before one of them passes.
+- **The cuts before that** added three tests that audit eight asked for, and changed nothing a person meets: only test files differ from `8a124668ba27` and `5e705836ee25`. All three together: `65f6ee1f9c93` on `2e9ff54b9`, `21b8ab38f6ea` on `e9327740c`; ledger and lint exit 0, 34 changed tests pass, both browser checks pass, and two faults of mine were caught by the new tests.
 - **The second cuts of sign-in and the PDF** replace `da0a73f7a9cc` and `fafba95c3dce`, and fix both faults below. I read every line that changed. All three together on `2e9ff54b9`: `1ba53f0976e3`; ledger exit 0 on each, lint exit 0; 267 tests around the two new cuts pass, 0 fail, with no page server running. The PDF's browser check passes, `pdffonts` now shows the font as in the file, and accents and an emoji read back whole.
 - **Sign-in, what was wrong in the first cut:** `accessibilityCertificationContract.test.mjs` now imports `studentShellLargeText.mjs`. That file is a script: importing it starts a browser and its whole walk. With no page server running the test file dies: 0 pass, 1 fail; on plain main, 26 pass. CI's platform job would go red. It can look fine on a machine where the server on port 5188 is up. Read that file as text, as the other tests that name it do, or let it run only when started directly.
 - **Sign-in, what is right:** the six states pass axe and the Tab walk on laptop and phone, and the large-text run.
