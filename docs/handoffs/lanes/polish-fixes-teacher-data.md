@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 2026-12-23, 04:30 UTC: rig rule
+
+- **Rule, lanes lead, 04:23 UTC:** "after ANY container restart, run 'bash start.sh' in the shared rig again and see "proved" before using in.sh. The rig's audit found in.sh trusts a saved process number and after a restart can run your command on the real network; a fix is being made on claude/lane-safari-firefox-walk. A clean browser log alone is not proof. Rule is on docs/handoffs/lanes/lane-rules.md, claude/lanes-lead at 02fae3b98. If you used in.sh after a restart without start.sh, tell me by message what ran. No reply needed otherwise."
+- **This lane has not used `in.sh`.** Its own rig makes a new network with no way out for each run, saves no process number, and opens no page of the app until six real hosts have been refused in that same run.
+
 ## 2026-12-23, 04:35 UTC: batch five, two patches ready for audit
 
 - **Task, lanes lead, 04:14 UTC:** "one more row for you, found by the demo school audit on the real product. On a teacher's page for one student, under Assignments, a scheduled lesson reads "Opens" followed by its DUE date (src/components/teacher/StudentAssignmentsList.jsx line 68). Reproduce on made-up data behind the block, add it to your Polish notes, and cut a one-row patch with a test that goes red on the old line. Check first that no other lane's patch touches that file; send it to audit three with the usual details and put it in your status file."
