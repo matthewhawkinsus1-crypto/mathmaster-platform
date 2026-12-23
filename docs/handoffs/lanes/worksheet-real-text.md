@@ -32,9 +32,9 @@ They found two faults in my own work: the wider heading font moved questions onc
 
 The frame and the page reader are saved as text in `worksheet-real-text/NOT-A-PATCH-design-not-cleared/`. They are not offered until both leads have cleared the design. How the print check could be split for CI, with times: `worksheet-real-text/tests-ahead/README.md`.
 
-**`main` moved again, to `5e709c6d28ac`:** PAPER-1 R2 applies unchanged (tree `308b7cc4714c`); tools tests, plain checks, the ledger test and its own tests exit 0; the built site is `main`'s, byte for byte. Open: `main`'s CI run 51319766208.
+**Bases.** `main` moved five times today, now `0d0883f236ff`. PAPER-1 R2 applies unchanged to every one, and the built site stays `main`'s, byte for byte. Full evidence, with `main`'s green CI run 51305968648, is on `c9734b4b6bbe`. The four platform shards also pass on `480698680928`. On `0d0883f236ff` (tree `9ec74ca70fa8`) the tools tests, plain checks, ledger test and own tests pass. The table is in `slice-patches/README.md`.
 
-**On `c9734b4b6bbe`:** PAPER-1 R2 applies unchanged (tree `1613f50d6601`); all tests and plain checks exit 0; the built site is `main`'s, byte for byte. Open: `main`'s CI run 51305968648 has to finish green. Details in `slice-patches/README.md`.
+**What that does not cover:** the emulator suites were not run (the patch touches only `src/`, tests, a font script and ledger records; no emulator-backed browser job was run again either, since the site is the same). **Nothing uses the writer until the worksheet stack lands,** so no printed sheet changes yet.
 
 ## Verdicts received
 

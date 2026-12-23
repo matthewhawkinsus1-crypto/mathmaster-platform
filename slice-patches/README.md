@@ -22,7 +22,17 @@
 
 Server functions touched: none.
 
-**On `main` `5e709c6d28ac` (23 December, 11:45 UTC).** The same file applies with no change. Tree after: `308b7cc4714c8ef195e363955efc1b2e0f9f1342`. Four files moved since `c9734b4b6bbe`, none of them the patch's. Run on this tree: `tests/tools` 2,031 pass, 0 fail; `tests/platform/switchLedger.test.mjs` 14 pass; the patch's own tests 35 pass; every plain check in the table below, each exit 0. The built site is `main`'s again: 784 files, byte for byte, compared the same way. **Not run on this tree:** the four platform shards (run on `c9734b4b6bbe`, below), the 63 browser jobs and the emulator suites. For the browser jobs, `main`'s CI run on this commit, 51319766208, was **cancelled** when `main` moved on, so it is no evidence. The green run is the one on `c9734b4b6bbe`, below.
+**By base (23 December, 14:00 UTC).** The one file, sha256 above, applies to each with no change (`git apply --index`), and on each the built site is `main`'s: 784 files, byte for byte, so the first load is 0 bytes by content. Server functions: none.
+
+| `main` at | Tree after | `tests/platform` | `tests/tools` | Plain checks, lint, ledger, builds | `main`'s own CI run |
+| --- | --- | --- | --- | --- | --- |
+| `c9734b4b6bbe` | `1613f50d6601f4731640fc9805464096abe59c81` | 22,250 pass, 0 fail, 2 skipped | 2,029 pass | each exit 0 | 51305968648, **green** |
+| `5e709c6d28ac` | `308b7cc4714c8ef195e363955efc1b2e0f9f1342` | only the ledger test (14) and the patch's own (35): pass | 2,031 pass | each exit 0 | cancelled |
+| `480698680928` | `a19c9ff02a215b46a3e83b21f713b5337f04a56a` | 22,257 pass, 0 fail, 2 skipped (shards 5,493, 5,727, 5,620, 5,417) | 2,031 pass | each exit 0 | 51336252151, not finished at 13:53 |
+| `474dd9eef5ed` | `6eb1d84a285d65a5487a947e74690f0f5d9b2d62` | only the ledger test (14) and the patch's own (35): pass | 2,031 pass | each exit 0 | cancelled |
+| `0d0883f236ff` | `9ec74ca70fa8964fca7562fd710faf07709b380f` | only the ledger test (14) and the patch's own (35): pass | 2,031 pass | each exit 0 | 51342505601, not finished at 13:53 |
+
+**Not covered:** the emulator suites were not run on any of these. The 63 browser jobs were not run with the patch on any of them; they rest on `main`'s green run on `c9734b4b6bbe` and on the identical site. Nothing uses the writer until the worksheet stack and the next patches land, so no printed sheet changes yet.
 
 **On `main` `c9734b4b6bbe` (23 December, 11:20 UTC).** The same file applies with no change (`git apply --index`). Tree after: `1613f50d6601f4731640fc9805464096abe59c81`. The merges moved 137 files; none is among the patch's 35.
 
