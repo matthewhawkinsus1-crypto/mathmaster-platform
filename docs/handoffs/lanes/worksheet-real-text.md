@@ -14,7 +14,8 @@ No patch yet.
 
 ## Verdicts received
 
-None yet.
+- **05:29 UTC, lanes lead:** way B accepted in principle, subject to the audit and then the integrator. It asked for font licences, what a screen reader gets, characters no font has, graphs, answers, the six failing exports, and the largest file. All are in version 2 of the design.
+- **Audit:** not yet.
 
 ## Polish notes
 

@@ -39,6 +39,8 @@ A throw-away trial, never applied to the product, made all 171 sheets of the sta
 - **Page counts:** the student sheets match today's way on 57 of 57 at the same density. The other two exports were not compared at the same density.
 - **Looks:** 383 student pages, one in three, were compared with today's image. Nothing went missing except characters the trial's fonts lack (below). Where the trial had more ink, the four worst pages I looked at were thin lines printing darker.
 - **Characters the trial could not draw:** ∛ ∜ ⁻ ⁰ ⁺ ₙ ∪ ∈ ∘ ☐ and an invisible space, 751 times in all. The design has an answer for them.
+- **After a second change to the trial,** a character no font has is drawn as a small picture. The same 383 pages then lost nothing, and lost nothing either when every font was withheld (middle student sheet 0.62 MB, largest 1.22 MB).
+- **The largest file,** the 48-page teacher copy of Systems of Linear Inequalities, Honors, with the processor slowed four times to stand for a Chromebook: today's way 336 seconds and 14.16 MB; the trial 4.6 seconds to lay out, 1.4 to write, 0.37 MB. One run each. A real Chromebook was not tried.
 - **Time to write the file:** 0.1 to 0.4 seconds, after a layout of about 1.5 to 2 seconds.
 
 ![The same page on screen, by the trial, and by the browser's print](2026-12-23-three-ways-one-page.png)
