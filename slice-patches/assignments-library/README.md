@@ -52,7 +52,37 @@
 
 **On main `2e9ff54b9` (with #929):** all fifteen apply by plain `git am` as they are, each checked alone (`EXIT-TICKET-BACK-UNTIMED` and `REPAIR-IMPORT-KEEPS-SECTION` on the one they sit on), with the ledger at 0. The two Library patches together meet in one ledger record: the second needs it joined by hand, every entry kept.
 
-## On main `5e709c6d28ac` (23 December, 11:21 UTC), the base now
+## On main `480698680928` (23 December, 12:49 UTC), the base now
+
+#943 and #902 changed 21 files, none of them ours. **Every patch applies as it is; no hash changes.** Columns as in the next section.
+
+| Patch | Tree | Ledger | Test |
+| --- | --- | --- | --- |
+| ASSIGNMENT-MENU-FITS | `82f68746560a` | 0 | 0 |
+| ASSIGNMENT-MENU-EDIT-QUESTIONS | `690b9dbdf805` | 0 | 0 |
+| REVIEW-FIRST-BOX-QUIET | `ac524f726ef1` | 0 | 0 |
+| REVIEW-FIRST-BOX-WORDS | `de3c2bfef101` | 0 | 0 |
+| PACING-PLAIN-WORDS | `3a359f754a0c` | 0 | 0 |
+| REVIEW-ASKS-FIRST | `b2b67ddc606c` | 0 | 0 |
+| OLDER-LESSON-WORDS | `b545abe25632` | 0 | 0 |
+| REVIEW-TITLE-ONCE | `874b403cc60c` | 0 | 0 |
+| EXIT-TICKET-TIMING-ENDS | `3f3e8857ee9f` | 0 | 0 |
+| HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE | `20569b166ade` | 0 | 0 |
+| PASTED-QUESTION-KEEPS-ITS-SECTION | `467b860b533f` | 0 | 0 |
+| LIBRARY-FILTERS-SAID | `1b21dbdfb27b` | 0 | 0 |
+| HELD-LIBRARY-OPENS-ITS-LESSON | `64f406329457` | 0 | 0 |
+| HELD-EDITOR-SHOWS-THE-QUESTION | `c339ee92f7fd` | 0 | 0 |
+| HELD-CLIPBOARD-REFUSED-IN-WORDS | `9675755560bd` | 0 | 0 |
+| HELD-REPAIR-SAYS-WHAT-CHANGED | `8d26808a35ec` | 0 | 0 |
+| HELD-REPAIR-CENTER-PLAIN-WORDS | `13ce5b4b84da` | 0 | 0 |
+| HELD-EDITOR-COUNTS-QUESTIONS | `bbeaddf24fb4` | 0 | 0 |
+| HELD-EDITOR-NAMES-GRADE-EXPORT | `95eb95bea701` | 0 | 0 |
+| EXIT-TICKET-BACK-UNTIMED | `8b15035d8079` | 0 | 0 |
+| REPAIR-IMPORT-KEEPS-SECTION | `de670233bd21` | 0 | 0 |
+
+The two pairs with their ledger join, against main itself: exit 0 both; trees `90eac2996770` (repair pair) and `684414e6ceb1` (exit ticket pair). All twenty-one with the two joins: tree `4c8aa97774e3`, `npm run ledger:switches` exit 0, the test exit 0.
+
+## On main `5e709c6d28ac` (23 December, 11:21 UTC)
 
 #940 changed four files, none of them ours. **Every patch applies as it is; no hash changes.** Each second patch of a pair on its first. "Ledger" is `switch-ledger.mjs` against the commit it sits on; "test" is `switchLedger.test.mjs`.
 
@@ -138,7 +168,7 @@ Named by the lead's rule of 09:21 UTC ("EDITING A CHECK"). Every edit, against m
 
 | Patch | File, line on main | Old | New | Main's copy |
 | --- | --- | --- | --- | --- |
-| ASSIGNMENT-MENU-FITS | `tests/browser/teacherWorkflow/journeys.mjs` 27, 363 (**a CI browser check**) | nothing about the menu | a new journey L added: every action of the ⋮ menu is on the screen. No old step is changed | running; the result goes here |
+| ASSIGNMENT-MENU-FITS | `tests/browser/teacherWorkflow/journeys.mjs` 27, 363 (**a CI browser check**) | nothing about the menu | a new journey L added: every action of the ⋮ menu is on the screen. No old step is changed | **0**: main's own `journeys.mjs` passes on the patched app, and the seven other commands of its job (on `c9734b4b6bbe`, all twenty-one joined) |
 | ASSIGNMENT-MENU-EDIT-QUESTIONS | `assignmentCardMenu.test.mjs` 12 | nothing | a new test added | 0 |
 | the same | `repairCenterLegacyAssignment.test.mjs` 2, 9 | a comment | a comment | (next row) |
 | OLDER-LESSON-WORDS | `repairCenterLegacyAssignment.test.mjs` 42 | /does not contain enough course\/TEKS information/ | the whole new sentence, letter for letter | 1, red there only |
