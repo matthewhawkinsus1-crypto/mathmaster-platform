@@ -27,9 +27,9 @@ Everything else on the way to a first signature can be drafted for you. These ca
 
 ### 3. Save the providers' terms
 
-**Do:** for Google, OpenAI and Gemini, save a dated copy of the terms your account is under. Note the plan and who accepted it.
+**Do:** for Google and OpenAI, save a dated copy of the terms your account is under. Note the plan and who accepted it.
 **Time:** 1 to 2 hours.
-**Then decide:** should Google's Gemini stay on? Google's published cloud terms bar using its AI in a site likely to be used by under-18s. *Recommended: turn it off.*
+**Then check:** you said yes to turning Google's Gemini off. The code on `main` has it off. Has that version been released? Until it has, Gemini may still be on.
 
 ### 4. Adopt two papers
 

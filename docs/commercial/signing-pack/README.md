@@ -5,6 +5,7 @@
 | Page | What it is | Who finishes it |
 | --- | --- | --- |
 | [Eight things only you can settle](owner-eight-things.md) | Short page for a phone. **Start here.** | Owner |
+| [What we can truthfully say](what-we-can-truthfully-say.md) | One page for talking to a district today | Owner approves |
 | [Exhibits A, B and H](exhibits-a-b-h-draft.md) | What to write in the blank parts of the Texas data agreement | Owner fills the blanks |
 | [Security self-assessment](security-self-assessment.md) | How we stand against 58 basic security steps | Owner confirms the "No record" rows |
 | [Incident plan](incident-plan.md) | What we do if student data may have been exposed | Owner reads and adopts |

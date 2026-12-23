@@ -2,6 +2,8 @@
 
 *Research record, 22 December 2026. Written by an AI assistant that is not a lawyer. This is not legal advice.*
 
+**Update, 23 December:** [page 21](21-public-statements-check.md) checks every public statement again and wins where the two differ. In particular, do not use "teachers are told not to type them in": no screen says so.
+
 **None of these changes has been made.** Each row gives the file, the line on this branch (`4e8e9bd`), the present words and the proposed words. "Q" is the question file with the reasons. Items in [square brackets] are facts someone must fill in. Paths are under `docs/` unless shown in full.
 
 ## `commercial/2026-12-11-site-claims-ledger.md`

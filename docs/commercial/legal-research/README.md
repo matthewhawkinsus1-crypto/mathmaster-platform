@@ -37,6 +37,7 @@
 | [18](18-claims-behind-the-owner-questions.md) | Do the claims in the owner's open questions hold? (added 23 December) | Most do. Four guide sentences need new words, and former teachers' access should stop. | High on the texts; medium-high on the rest |
 | [19](19-district-agreement-clause-map.md) | Clause by clause, do we meet the district data agreement? (added 23 December) | The software mostly fits. What stops a signature is mostly missing paper: contact, framework, incident plan, provider terms, insurance. | High on the texts; medium-high on the code |
 | [20](20-accessibility-rule-map.md) | Do we meet the federal web accessibility rule, and what are the ranked gaps? (added 23 December) | Not in full: 17 points are partial, no screen-reader test, PDFs are images. The page ends with one ranked list of 18 gaps. | High on the rule; medium on the ranking |
+| [21](21-public-statements-check.md) | Are our own public statements true? (added 23 December) | Mostly. The page lists the ones to fix, with new words, and the lesson import text for the services page. | High on the code; the live site was not checked |
 
 **Drafts made from these pages** (exhibits, security self-assessment, incident plan, and the owner's eight things) are in the [signing pack](../signing-pack/README.md).
 

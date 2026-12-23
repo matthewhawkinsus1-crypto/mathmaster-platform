@@ -99,7 +99,7 @@ The full list, collection by collection, is `docs/commercial/data-map.md`. A tes
 | Google (Firebase and Google Cloud) | Stores the data, runs the service, sign-in | All data in the service |
 | OWNER: the AI company really switched on that day, **only if AI help is on** | Helps teachers write and repair lessons | The lesson, the question and what the teacher types. The program adds no student records. |
 
-Today the code calls OpenAI and Google Gemini [CODE]. Anthropic is planned and must not be listed until it is live [RECORD].
+Today teacher help uses OpenAI. The one tool that used Google's Gemini has two locks, both off on `main` [CODE]. Whether that version is live is [NOT VERIFIED]. Anthropic is planned and must not be listed until it is live [RECORD].
 
 ---
 
