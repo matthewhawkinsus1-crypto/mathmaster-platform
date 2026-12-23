@@ -106,6 +106,8 @@ My sealed browser now always uses the repository's own `tests/browser/support/ci
 
 **No verdict of mine held, changed or blocked a patch because of a layout red seen in Inter.** The polish notes about layout were seen in Inter and have not been looked at again.
 
+**The math fonts were right all along.** The second font fault, formulas drawn in a stand-in serif, comes from sharing `node_modules` through a symlink. None of my trees does: each has its own hard-linked copy. In the teacher-workflow harness the STAAR question loaded KaTeX's own fonts and nothing was refused. No result waits for this.
+
 **Run again in CI's font. All pass, and every figure I had given for the menu and the STAAR card is the same:**
 
 | Verdict | What was measured | Now |
