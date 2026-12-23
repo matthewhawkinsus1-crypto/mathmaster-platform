@@ -11,6 +11,7 @@ Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its 
 - **First load there, stack against main, by content with file names held still, compressed:** sign-in 6 bytes smaller, student Home 311, teacher Home 309. Nothing is added.
 
 **Browser jobs:** all 80, one tree, `7f4404b707bf` on `716113f5d045`, rig `5b720c821`, CI's fonts, two at a time. Several rounds, because of my two-hour limit.
+  From 18:56:29 to about 18:57:05 two jobs of my older queue, on the other tree, still ran beside the first two (`ratchet`, `contrast-and-targets`); I had not stopped that queue fully. A pass of those two stands; a red is run again before it is believed.
 
 **Owed before READY:** the browser jobs; the platform and server suites once on the newest main; the nightly jobs; the owner's yes on 1D and 5 to 11.
 
