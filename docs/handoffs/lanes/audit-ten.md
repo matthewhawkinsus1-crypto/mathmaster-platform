@@ -42,6 +42,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | ROW-549 `c9da5983f479…`, marking of an absolute value over a number; read on main `5083a3cd6` and on #954's head | **TAKE WITH CHANGES**: one test. The code is right as it stands. Needs a Functions deploy, with or before Hosting |
 | PR-959-THEN-FIX-TOOL-TEST `14c36660ad0b…`, on #959's head `81455e25d781`, tree `443052eec764` | **TAKE.** A test only. The tool-test job passes with it: 2,031 of 2,031 |
 | ANSWER-CHECK-8, third cut `a87985795e44…`, last of fifteen on main `5083a3cd6`, tree `b0a9565f9bcd` | **TAKE**, once the lane's full run on that tree is clean. Two narrow gaps to close before anything loads it; nothing does today. Replaces `73895623595f…` |
+| ANSWER-CHECK-9 `946e4a7e7612…`, the polynomial workshop, on top of the fifteen, tree `e71adc169177` | **TAKE**, once the lane's full run on that tree is clean. Three small things before anything loads it; nothing does today |
 | PRECALCULUS-F2-UNIT-CIRCLE-FIXES `d5f767485681…`, tree `5627e75442f4` | **TAKE** for the marking, switch off. Final: the lane's full run is clean (22,317 tests, 0 fail). Screens are audit eight's |
 | Tool-sample 15, INVERSE-SAME-ALGEBRA `4be44ebf47ec…`, on 14 | **TAKE**, final. The lane reports the owner's yes (Q284), and the same full run is clean. It adds no wrong one |
 | Tool-sample 9, `81ffd12b78d2…`, on main `c9734b4b6bbe` and 7 | **TAKE**, final: the lane's full run is clean, 22,284 tests, 0 fail, and 704 of 704 on the emulator. The seventh cut, `6af33460aad5…`, with its ledger records written for the new main |
@@ -124,6 +125,8 @@ For every patch that changes `.github/workflows`: read each changed file with a 
 Done for every patch I hold: ten changed files, all read, no job lost. The same over my 110 trees against `main`.
 
 ## Polish notes
+
+- **On main, marking:** in the polynomial workshop's `division` view, `3/2, -1/4` for the quotient is marked wrong and `1.5, -0.25` right, for (3x² + x + 1) ÷ (2x + 1); the remainder box is the same. Its lists are read with `Number()`. Found by the built-in AI lane; I ran it on `5083a3cd6`. I found no question in the lesson files that uses this view. No lane has it.
 
 - **On main, marking:** a key with bars over a number, such as `|x-3|/2` or `y=|x|/2`, does not take the fraction the answer box makes, so a right answer is marked wrong. `(x-3)/2` is fine, and so is the key `(|x-3|)/2`. `|x|*|y|` does not take |x||y|. No key in the question files has either shape; a teacher's own can.
 
@@ -1293,6 +1296,18 @@ Records only: of its 45 files, two ledger records differ from the patch I passed
 
 - **Cause, reproduced:** #959 rewords one question, and `composedStageReasonAllowlist.test.mjs` found it by the old words. 16 of 17 pass before, 17 of 17 after. The whole tool-test job: 2,031 tests, 0 fail. Ledger 0.
 - **It still guards:** with the reason shown on a graph-feature step, and then on a point step, four tests go red each time, this one among them.
+
+## ANSWER-CHECK-9 (`946e4a7e7612…`, the polynomial workshop): TAKE
+
+- **Both gaps from part 8 are closed**: five letters, and ^(0.5). None of my earlier wrong keys is checked.
+- **I could not get a question checked whose words and tool are two problems.** Of 23 sentences of mine that should go to the teacher, 20 do. The other three have the right answer: "Factor (x + 3)(x + 4)" and a dividend already in factors, which give the answer away, and a stray "Add." after a subtraction.
+- **Before anything loads it:**
+  1. A wrong hint in plain words does not stop it: "The answer is x + 4", "The remainder equals 3", "The two numbers you need are 2 and 6". Only some wordings are read. Parts 1 to 8 are the same ("The answer is 7" beside √36), and I should have said so there. Read more of them, or have the teacher told that the hints were not checked.
+  2. A sentence that shows the problem already factored should go to the teacher.
+  3. `MODES[question.mode]` finds `constructor` and `toString`. Neither is checked, but it should look at its own names only.
+- Lesson files: 350 of 1,729 checked (306 before); 44 new, none lost, none refused.
+- 10 of 13 planted faults red. Green: the minus in `last.kind === 'minus'`, `isWrittenOut` in `held`, and a dividend shorter than its divisor. A test for each is owed with the next part.
+- Ledger 0, lint 0, 209 of 209 nearby tests. The lane's full run is queued.
 
 ## ANSWER-CHECK-8, third cut (`a87985795e44…`): TAKE
 
