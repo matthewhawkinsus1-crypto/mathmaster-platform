@@ -34,6 +34,7 @@
 | [15](15-data-across-districts.md) | Data across districts | Counts about questions: yes, with a clause. Nothing to AI companies. | High |
 | [16](16-claims-test-names-and-address.md) | Claims, test names, address | Fix untrue claims, use plain "-style" names with a disclaimer, finish leaving the "aleks" address. | High on claims; medium-high on the rest |
 | [17](17-parent-login-26-006.md) | Must parents get a login? (Texas Education Code §26.006(e), added later) | The duty is the district's, and it probably reaches MathMaster. Plan a separate, view-only login that opens the lessons and practice. Grades alone, or a printed report, will probably not do. | High on the text; medium on coverage |
+| [18](18-claims-behind-the-owner-questions.md) | Do the claims in the owner's open questions hold? (added 23 December) | Most do. Four guide sentences need new words, and former teachers' access should stop. | High on the texts; medium-high on the rest |
 
 The proposed new wording for existing documents is in [wording-changes.md](wording-changes.md). **None of it has been applied.**
 

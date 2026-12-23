@@ -7,20 +7,22 @@
 - **A yes accepts the recommendation.** It does **not** merge, release or switch anything on. Those are still asked by number.
 - **Group 13 needs your own words.** A plain yes will not do.
 - **Groups 1, 2 and 4 are answered.** You wrote "Accept 261-271 and group 1,2,4" at about 03:45 UTC on 23 December 2026.
-- **Short of time?** Do groups 5, 3 and 10 next. Do 6 and 7 before 8.
+- **Groups 5, 3 and 10 are answered.** You wrote "I approve 5, 3 and 10 of the groups." at about 04:00 UTC the same day.
+- **Short of time?** Do groups 11, 12 and 13 next: they finish the guides. Then 6, 7 and 8, in that order. Then 9.
+- **Some words below changed on 23 December,** after I checked their claims against the law and the code. The reasons are in `docs/commercial/legal-research/18-claims-behind-the-owner-questions.md`.
 
 | Group | About | Questions |
 | --- | --- | --- |
 | 1 | Keeping Test questions private. **Answered: yes** | 4 |
 | 2 | Recovery and the gradebook's words. **Answered: yes** | 6 |
-| 3 | Answers off the student's device | 5 |
+| 3 | Answers off the student's device. **Answered: yes** | 5 |
 | 4 | Teacher screens that look empty. **Answered: yes** | 6 |
-| 5 | The demo school | 6 |
+| 5 | The demo school. **Answered: yes** | 6 |
 | 6 | Parent logins: who gets in | 6 |
 | 7 | Parent logins: what they see | 6 |
 | 8 | The printed family report, and building | 6 |
 | 9 | Three new click games | 6 |
-| 10 | The guides: who gets them | 5 |
+| 10 | The guides: who gets them. **Answered: yes** | 5 |
 | 11 | The guides: sentences, part 1 | 6 |
 | 12 | The guides: sentences, part 2 | 4 |
 | 13 | **Needs your own words** | 3 |
@@ -95,7 +97,7 @@
 
 ## Group 3. Answers off the student's device
 
-**Send:** "Yes to group 3"
+**ANSWERED, 23 December 2026, about 04:00 UTC.** Your words: "I approve 5, 3 and 10 of the groups." Every recommendation in this group is accepted as written. No merge, release or switch is included.
 
 *Today the answers to Exit Tickets and Quizzes reach the student's Chromebook. Recommended by the answer keys lane. Its facts were checked by audit three.*
 
@@ -166,7 +168,7 @@
 
 ## Group 5. The demo school
 
-**Send:** "Yes to group 5"
+**ANSWERED, 23 December 2026, about 04:00 UTC.** Your words: "I approve 5, 3 and 10 of the groups." Every recommendation in this group is accepted as written. No merge, release or switch is included.
 
 *Only the made-up preview school changes. No real teacher or student sees any of it. Recommended by the demo sample lane.*
 
@@ -209,7 +211,7 @@
 *Recommended by the parent access lane, and I agree with each. Parts marked PL come from my own page and are folded in here, so they are asked once. This is research, not legal advice.*
 
 **6.1 Only the district decides who is a parent?** *(PA2, PL-8, PL-9)*
-- **What changes:** teachers cannot add a parent. Real families wait until the district has its own administrator to run its list. If two records disagree, "no" wins until the district decides.
+- **What changes:** teachers cannot add a parent. Real families wait until the district has its own administrator to run its list. If two records disagree, "no" wins, and the district is told the same day.
 - **Recommended:** Yes.
 - **If no:** one mistyped email, or a court order nobody mentioned, could let the wrong person in.
 
@@ -247,7 +249,7 @@
 *Recommended by the parent access lane, with my corrections in. This is research, not legal advice.*
 
 **7.1 A parent never sees more, or sooner, than their child can?** *(PA3)*
-- **What changes:** a grade the teacher is holding stays held.
+- **What changes:** a grade the teacher is holding stays held on screen. A parent can still ask the school for it, and we never say otherwise.
 - **Recommended:** Yes.
 - **If no:** a parent could see a grade before the student does.
 
@@ -257,7 +259,7 @@
 - **If no:** starting with grades holds more private data and probably does not meet the parent-login law.
 
 **7.3 Exit tickets and quizzes open to parents once everyone is done, and by the end of the marking period at the latest?** *(PA14, PL-4)*
-- **What changes:** the school can show one sooner in person. Secure Tests are reviewed only at school.
+- **What changes:** the district gives us the marking period's end date. If it gives none, the latest date is the last day of the school year. The school can show one sooner in person. Secure Tests are reviewed only at school.
 - **Recommended:** Yes to both.
 - **If no:** questions get out early, or some never open at all.
 
@@ -313,7 +315,7 @@
 - **If no:** two different averages would cause arguments.
 
 **8.6 Approve the parent login design, to be built in pieces, switched off?** *(PA17, PL-1, PL-2)*
-- **What changes:** the first piece narrows what any signed-in account can read, and is worth doing by itself. The audit's estimate is 41 to 62 days in all, before the latest additions.
+- **What changes:** nothing on screen at first. The first piece updates the database rules for the new role, and may go ahead by itself. The audit's estimate is now 55 to 87 days in all. It was 41 to 62 when this page was first written.
 - **Recommended:** Yes, on one condition: it comes back to you if fewer than 95% of questions can be shown whole.
 - **If no:** a district that needs a parent login has none to hand out.
 
@@ -346,7 +348,7 @@
 - **If no:** a half-solved equation earns full points.
 
 **9.5 Open Move It to Geometry classes before grades 6 to 8 are open?** *(CC-5)*
-- **What changes:** Geometry teachers can pick this one game.
+- **What changes:** Geometry teachers can pick this one game. Today Live Challenge knows only Algebra I and Algebra II, so the server changes too.
 - **Recommended:** Yes, for Move It only.
 - **If no:** a finished game waits for the grades 6 to 8 work.
 
@@ -359,7 +361,7 @@
 
 ## Group 10. The guides: who gets them
 
-**Send:** "Yes to group 10"
+**ANSWERED, 23 December 2026, about 04:00 UTC.** Your words: "I approve 5, 3 and 10 of the groups." Every recommendation in this group is accepted as written. No merge, release or switch is included.
 
 *Three draft guides: a rubric map for teachers, a leader guide and a family guide. None is published. Recommended by the rubric guides lane.*
 
@@ -394,24 +396,27 @@
 
 **Send:** "Yes to group 11"
 
-*These are the public pages lane's drafts. It put them forward for your eye and did not argue for each one. "Yes" means the sentence may stay. Nothing on screen changes, only what readers are told.*
+*The sentences are the public pages lane's drafts. I checked each one, and the recommendations are mine. "Yes" means the words shown here may be used. Nothing on screen changes, only what readers are told.*
 
 **11.1** *(sentence 1, rubric map)*
 
 > "MathMaster has not been through the state's review."
 
 - **What it tells a teacher:** we claim no state approval.
+- **Recommended:** Yes, as written. MathMaster is on none of the state's three lists today.
 - **If no:** a reader may assume we have it.
 
-**11.2** *(sentence 2, rubric map)*
+**11.2 New words** *(sentence 2, rubric map)*
 
-> "Goal setting is the teacher's own evidence. … Administration does not set it, require it or collect it through MathMaster."
+> "Student goals in MathMaster are the teacher's to use as evidence. Administration does not set, require or collect them through MathMaster. They are separate from the T-TESS goal plan a teacher sends to an appraiser."
 
-- **What it tells a teacher:** the goals are theirs to use. This is your own ruling.
-- **If no:** teachers may fear that it is used to rate them.
+- **What it tells a teacher:** your own ruling, and whose goals we mean.
+- **Recommended:** Yes to the new words. The first draft could be read as saying that teachers need no goal plan. The state's T-TESS rules require one.
+- **If no:** a principal may think we have the rule wrong.
 
 **11.3 "A student sets a goal and tracks it", marked "built, switch off"** *(sentence 3, rubric map)*
 - **What it tells a teacher:** students cannot set a goal yet.
+- **Recommended:** Yes. It is still true in the code.
 - **If no:** the map leaves goals out until they are on.
 
 **11.4** *(sentence 5, leader guide)*
@@ -419,6 +424,7 @@
 > "You do not have a MathMaster sign-in."
 
 - **What it tells a leader:** look with a teacher, on the teacher's screen.
+- **Recommended:** Yes, as written.
 - **If no:** a leader may ask for a login that does not exist.
 
 **11.5** *(sentence 6, leader guide)*
@@ -426,14 +432,16 @@
 > "There is no campus report, and no page that compares teachers."
 
 - **What it tells a teacher:** nobody is ranked.
+- **Recommended:** Yes. Read it again if the sample District view is ever turned on.
 - **If no:** a leader may expect a report we do not have.
 
-**11.6** *(sentence 7, leader guide)*
+**11.6 New words** *(sentence 7, leader guide)*
 
-> "MathMaster rates no one."
+> "MathMaster does not rate teachers."
 
 - **What it tells a teacher:** it is not an appraisal tool.
-- **If no:** that promise is missing from the leader guide.
+- **Recommended:** Yes to the new words. The draft said "rates no one", but students do get levels.
+- **If no:** a careful reader could call the sentence untrue.
 
 ---
 
@@ -447,7 +455,8 @@
 
 > "The state test is STAAR through 2027, then the Student Success Tool."
 
-- **What it tells a leader:** we know the test is changing. The date comes from an earlier research page, and I did not check it.
+- **What it tells a leader:** we know the test is changing.
+- **Recommended:** Yes, as written. The state's letter of 19 March 2026 says the same.
 - **If no:** the guide says nothing about the change.
 
 **12.2** *(sentence 9, family guide)*
@@ -455,46 +464,51 @@
 > "Families do not have a MathMaster account today."
 
 - **What it tells a family:** ask your child or the teacher.
+- **Recommended:** Yes, as written.
 - **If no:** parents may look for a login that does not exist.
 
-**12.3** *(sentence 10, family guide)*
+**12.3 One sentence added** *(sentence 10, family guide)*
 
-> "It is not the report card."
+> "It is not the report card. The teacher may send scores from MathMaster to the school's gradebook."
 
-- **What it tells a family:** the school's gradebook is the official grade.
-- **If no:** families may argue over two different numbers.
+- **What it tells a family:** the school's gradebook is the official grade, and these scores can count there.
+- **Recommended:** Yes, with the added sentence.
+- **If no:** a family may think the scores never count.
 
 **12.4** *(sentence 12, family guide)*
 
 > "MathMaster shows no advertising."
 
 - **What it tells a family:** their child will not see ads.
+- **Recommended:** Yes, as written. I found no advertising or tracking code.
 - **If no:** the most common privacy question goes unanswered.
 
 ---
 
 ## Group 13. These need your own words
 
-*A plain yes is not enough here.*
+*A plain yes is not enough here. The recommendations are mine, after checking the law. This is research, not legal advice.*
 
 **13.1 Should a former teacher still be able to open some of a student's records?** *(rubric guides 3)*
 - **Today:** the rules allow some, but the privacy draft says teachers cannot see other teachers' students. One of the two must change.
-- **Recommended:** the lane asks you to choose and does not pick a side.
-- **Reply "Stop it":** the access rules change, and former teachers lose those records.
-- **Reply "Keep it":** the privacy draft is corrected to say so.
+- **Recommended: "Stop it".** Federal rules limit school staff to records they have a real need for. The district could open them again for a named reason. The lane itself did not pick a side.
+- **Reply "Stop it":** former teachers lose those records, after a design and an audit.
+- **Reply "Keep it":** the privacy draft is corrected to say so, and a district may object.
 
-**13.2 Is it true that you do not sell student information, now or later?** *(rubric guides 5)*
-- **What changes:** the family guide may then say "We do not sell student information."
-- **Recommended:** Yes, once you confirm it. This is your promise. Code cannot prove it.
-- **Reply:** "We do not and will not sell it", or tell us what is different.
-- **If no:** the sentence stays out.
+**13.2 Is it true that you do not sell or rent student information, now or later?** *(rubric guides 5)*
+- **What changes:** the family guide may then say "We do not sell or rent student information."
+- **Recommended: Yes,** once you confirm it. Texas law already forbids it for a company like ours. Code cannot prove it.
+- **Reply:** "We do not and will not sell or rent it", or tell us what is different.
+- **If no:** the sentence stays out, and we need to talk about why.
 
-**13.3 Is this family guide sentence right as it stands?** *(sentence 11)*
+**13.3 Which family guide sentence do you want?** *(sentence 11)*
 
-> "Other students cannot open your child's grades."
+> Short: "Other students cannot open your child's grades."
 
-- **The problem:** it is true of the Grades page, but in a class game a classmate can see a score.
-- **Recommended:** the lane asks and does not pick. My suggestion: "Other students cannot open your child's Grades page. In a class game, classmates may see a game score."
+> Longer: "Other students cannot open your child's Grades page. In a class game, classmates may see a game score, beside a made-up name unless the teacher shows real names."
+
+- **The problem:** a class game can be the Warm-Up grade, and classmates can see game scores.
+- **Recommended: the longer one.** The privacy draft gets the same change.
 - **Reply "Use the longer one"** or **"Keep the short one".**
 - **If you keep the short one:** a parent who hears about a game score may feel misled.
 
@@ -514,7 +528,7 @@
 | 2 | `docs/handoffs/lanes/recovery-turn-in-build.md` | `claude/lane-recovery-turn-in-build` | `ceea1cff6` |
 | 4 | `docs/plans/2026-12-22-evidence-read-from-sections-design.md` and `docs/plans/2026-12-22-coordinator-reports-design.md` | `claude/lane-coordinator-reports-design` | `9751eaa15` |
 | 4.6, 5 | `docs/plans/2026-12-22-demo-sample-work-design.md` | `claude/lane-demo-sample-work` | `f72d49c8b` |
-| 6, 7, 8 | `docs/plans/2026-12-22-parent-access-design.md` | `claude/lane-parent-access-design` | `23a9d437b` |
+| 6, 7, 8 | `docs/plans/2026-12-22-parent-access-design.md` | `claude/lane-parent-access-design` | `8ad2fd688` |
 | 6, 7, 8 (PL parts) | `docs/plans/2026-12-23-parent-view-only-login-design.md` | `claude/lane-legal-research` | `aefbc0665` |
 | 9 | `docs/plans/2026-12-22-live-challenge-click-and-compute-design.md` | `claude/lane-live-challenge-modes-design` | `08d1b1364` |
 | 10, 13.1, 13.2 | `docs/handoffs/lanes/rubric-guides.md` | `claude/lane-rubric-guides` | `7a11be785` |

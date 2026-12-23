@@ -24,7 +24,7 @@ I read all of it. It is sound, and it follows the legal research. **Two competin
 2. **Grades and the child's own work stay out of the first version.** They come later, if a district turns them on. Until then the page tells parents to ask the school.
 3. **The district says who a parent is.** Each parent has their own login. Never the child's ID and PIN, never a class code, and never a tie made by a teacher.
 4. **No parent signs in until the districts are kept apart** by the sign-in, the server and the database rules.
-5. **Cost:** 41 to 62 build days for the whole login, by the audit's estimate. The first useful step is 5 to 8 days: closing the database doors that any signed-in account can open today. It is worth doing whatever you decide about parents.
+5. **Cost:** 55 to 87 build days for the whole login, by the audit's newer estimate on section 8 (`8ad2fd688`). It was 41 to 62 when this page was first written. The first step is 5 to 8 days: updating the database rules for the new role.
 6. **I would add or change eight things in section 8.** They are listed next.
 
 ## What I would add or change
@@ -162,23 +162,12 @@ It protects information "provided to an operator by a student or the student's p
 | --- | --- | --- |
 | **Sign-in label** | The parent's sign-in carries a parent role and one district, taken from the parent's own record by the server | `signInClaims` does this for others, but the switch is off (`functions/shared/districtTenancy.mjs:323`, `:62`) |
 | **Server** | Compare the sign-in's district with the tie, the child and the class. Any mismatch is refused | To be built |
-| **Database rules** | A parent's browser reads **nothing** directly | **Not true today;** see below |
+| **Database rules** | A parent's browser reads **nothing** directly | Slice L1 makes this true; see below |
 | **Two districts** | A parent with children in two districts has two logins. No page ever joins them | `signInClaims` already refuses to move an account between districts |
 
-### The doors that are open today
+### The database rules come first
 
-The rules let **any signed-in account** read these, whoever it is:
-
-| Records | Where in `firestore.rules` |
-| --- | --- |
-| Settings | `:2495` |
-| Platform flags | `:2523` |
-| Classes | `:2552` |
-| Question-bank coverage | `:2592` |
-| My Math Path release state | `:2605` |
-| Assignments, unless two narrowing flags are on | `:2123`, `:2131` |
-
-**Assignments matter most,** because an ordinary assignment carries its answer keys and worked solutions inside it (`docs/handoffs/ANSWER_KEY_SERVER_SIDE_DESIGN.md`). Without this fix, a parent who knows how to use browser tools could read them. Section 8's slice L1 closes these doors, in both rules files. Whether the two flags are on in the live system was not checked.
+The rules were written before parents. Section 8's slice L1 updates them for the new role, in both rules files. The list of what changes is with the lanes lead, not on this public page.
 
 ### Two places that know only teachers and students
 
@@ -195,7 +184,7 @@ The parent switch must refuse to turn on until all of these are true. They come 
 2. Sign-ins carry it (`issueDistrictClaim`).
 3. The two-district database rules are released and enforced (step 6).
 4. A sign-in with no district is refused (`claimRequired`, step 7).
-5. **The open doors above are closed, in both rules files.**
+5. **Slice L1's rules are released, in both rules files.**
 
 Section 8 makes the first four a condition of the switch. **I would add the fifth to that same check,** instead of trusting that L1 was released.
 
@@ -257,14 +246,14 @@ Section 8 makes the first four a condition of the switch. **I would add the fift
 
 ## 7. The smallest first slice, and what it costs
 
-**Nothing small satisfies the law by itself.** A real parent login needs the doors closed, the ties, a sign-in, the lesson view, and a rehearsal. So there are two answers.
+**Nothing small satisfies the law by itself.** A real parent login needs the updated rules, the ties, a sign-in, the lesson view, and a rehearsal. So there are two answers.
 
 | | What it is | Build days | Does it answer the parent-login law? |
 | --- | --- | --- | --- |
-| **The smallest useful step** | **L1:** close the open doors, and name who may call each function | **5 to 8** | No, but it protects students now and everything else depends on it |
-| **The smallest real login** | L1 to L6 with the cuts below, for one school | **Up to 41 to 62.** Nobody has estimated the savings | Probably, for the lessons it can show |
+| **The smallest useful step** | **L1:** update the rules for the new role, and name who may call each function | **5 to 8** | No, but everything else depends on it |
+| **The smallest real login** | L1 to L6 with the cuts below, for one school | **Up to 55 to 87.** Nobody has estimated the savings | Probably, for the lessons it can show |
 
-**Where the numbers come from.** They are the audit's estimates in section 8: L1 5–8, L2 8–12, L3 8–11, L4 10–16, L5 6–9, L6 4–6. They are judgment, not measured. That lane's own total was lower, 30 to 42. I did not make a third estimate, because I have no measurement to base one on.
+**Where the numbers come from.** The first estimate, 41 to 62, is the audit's in section 8. It added 14 to 25 days on 23 December for things this page asked for. The first estimate: L1 5–8, L2 8–12, L3 8–11, L4 10–16, L5 6–9, L6 4–6. They are judgment, not measured. That lane's own total was lower, 30 to 42. I did not make a third estimate, because I have no measurement to base one on.
 
 **What I would cut from the first real login**
 
@@ -275,7 +264,7 @@ Section 8 makes the first four a condition of the switch. **I would add the fift
 | Exit tickets and quizzes | Closing rules are the fiddly part | Parents ask the school |
 | Worked solutions and hints | Need careful separation from keys | Parents ask the school |
 
-**What must never be cut:** closed doors, the district's yes or no, the refusal on the next page, deletion, and the two-district rehearsal.
+**What must never be cut:** the updated rules, the district's yes or no, the refusal on the next page, deletion, and the two-district rehearsal.
 
 **Running costs were not measured.** Expect database reads for each page, possibly an email service, and **people's time helping parents who can't get in.** I expect that last one to be the largest, but it is a guess. The method for measuring a district's cost is in `docs/commercial/cost-per-district-measurement.md`.
 
@@ -301,7 +290,7 @@ Section 8 makes the first four a condition of the switch. **I would add the fift
 | # | Question | Recommendation | Why | What would change it |
 | --- | --- | --- | --- | --- |
 | **PL-1** | Should section 8 stay the one build plan, with this page as the record of reasons? | **Yes** | It is more detailed and has been audited. Two plans would drift apart. | If you reject section 8 (PA17) |
-| **PL-2** | May the 5 to 8 day safety step (L1) go ahead by itself? | **Yes** | Any signed-in account can read more than it needs today. It helps even if parents never sign in. It should change nothing teachers or students see. | If the January switches need the same files at the same time. Then it waits its turn. |
+| **PL-2** | May the 5 to 8 day safety step (L1) go ahead by itself? | **Yes** | The rules should fit the new role before anything is built on them. It should change nothing teachers or students see. | If the January switches need the same files at the same time. Then it waits its turn. |
 | **PL-3** | Should worked solutions and hints stay hidden at first? | **Yes, and look again after the first school** | They are stored with the keys. But hiding something the child was shown is a soft spot in the law. | A district's attorney saying they must be shown |
 | **PL-4** | Should exit tickets and quizzes have a latest date to open for parents? *(adds to PA14)* | **Yes: the end of the marking period.** The teacher may hold one back if it will be used again | Waiting for every last student could mean never. Until then the school can show it in person. | If teachers reuse them year to year. Then treat them like tests. |
 | **PL-5** | For My Math Path, is one sample for each skill enough? *(same as PA15)* | **Yes to start, but ask an attorney.** Medium-low confidence on the law | The child's own questions reveal how the child is doing. But those questions *are* the practice we give that child. | An attorney's answer, or a district asking for more |
@@ -325,7 +314,7 @@ Section 8 makes the first four a condition of the switch. **I would add the fift
 | Each parent has their own login, never the child's PIN or a class code? | **Yes.** Part 2 | PA11 |
 | Sign in with the email the district has, with nothing to remember? | **Yes,** with an office code for parents who have none | PA13 |
 | Secure tests reviewed only at school? | **Yes.** Part 1 | PA14 |
-| District separation enforced before any parent signs in? | **Yes,** and the open doors closed too. Part 3 | PA8 |
+| District separation enforced before any parent signs in? | **Yes,** and slice L1 released too. Part 3 | PA8 |
 | Never more, or sooner, than the child can see? | **Yes** | PA3 |
 | English and Spanish from the first day? | **Yes.** I found nothing that turns on it; I did not research language-access law | PA16 |
 | Approve section 8 to be built? | **Yes, with the changes on this page** | PA17 |
