@@ -25,7 +25,13 @@ All were applied with `git am` to a fresh checkout and gave these trees. Withdra
 
 **Every patch still applies, same sha256, the Action Center and bell schedule ones too; none shares a file or a ledger record with what main changed; ledger exits 0 on each and on the whole stack.** On the whole order `switchLedger` and the two platform tests main brought (`feedbackReleaseHold`, `teacherScreenClasses`) pass, 29 of 29. Trees: A `4e4f0d1fda6d`, B `4b5118ce436c`, B2 `4b8e99710f33`, C `11c918cf3666`, the bar patch `759cd86180ef`, L `3c222fc42efb`; A, B, bar, L `6eab46b1dc8d`; **the whole ruled order `494627bb618f`**; bell schedule `616d48c24ed1`, Action Center `2535d0b6333f`.
 
-**The browser list below is the last full pass** (the lead, 19:45). After it, on the main that is newest then: only the jobs this move truly reaches, for us the demo-school ones, whose `fixture.js` and `fakeFirestore.js` changed; then one platform suite and one set of emulator suites on the top of the order.
+**The 50 browser jobs, split for this main** (the lead's rulings of 19:45 and 19:48). I followed each driver's imports, and the imports of the pages it opens, to the files main changed.
+
+- **36 stand on the main below,** tree `191d9e97daca`: 16 have passed and 20 are still to finish there. Their pages load none of the changed screens or the demo school. The one shared file some of them load, `classModel.mjs`, changed only inside `studentsInClass`, and only for a class marked `sharesPeriod`, which the teacher screens set.
+- **14 run once, last, on the main that is newest then:** `radical-server-grading`, `submit-and-finish`, `restored-draft-focus`, `step-algebra-operand`, `student-grade-journeys`, `pass3-student-journeys`, `contrast-and-targets`, `keyboard-and-names`, `pass3-student-screens-2`, `work-view-opener-cover`, the student large-text jobs (3) and focus not obscured. They open the demo school or a teacher screen, or their drivers load its files. Five of them have already passed on the main below: the first two, `contrast-and-targets`, `keyboard-and-names` and `pass3-student-screens-2`.
+- CI's new command, `colleagueClassJourneys`, is in a teacher job, so it is not among these.
+
+Then one platform suite and one set of emulator suites on the top of the order.
 
 ## The main the browser list runs on, `7ce89961f5ce50c0ca5306495a7dc7b5bd30cfa0` (19:13 on 23 December)
 
@@ -36,6 +42,8 @@ All were applied with `git am` to a fresh checkout and gave these trees. Withdra
 - **40 had not finished on `716113f5d045`,** and every one is named by the search. They run once, here. `question-family-cases` had just begun there and was stopped.
 - **10 that passed there run again here, last:** the student large-text jobs (3), focus not obscured and the keyboard sweeps (6). They open or answer a step-algebra question.
 - **1 stands on `716113f5d045`:** `secured-tool-browser-contract`. The search finds step algebra in its drivers only as questions for tools CI does not ask it to open; CI runs it for the data modeling lab, the regression calculator and four registry tools.
+
+**Passed here so far, 21, no red** (19:24 to 21:24, in CI's fonts): `contrast-and-targets`, `keyboard-and-names`, `capabilities`, `live-challenge-option-b`, `question-family-cases`, `pass3-test-cycle-lifecycle`, `pass3-live-challenge-shell`, `student-runtime` 1 to 4, `pass3-student-screens` 1 and 2, `pass3-secure-screens`, `radical-step-algebra` (3), `radical-workshop`, `response-formats`, `radical-server-grading`, `submit-and-finish`. My own two-hour limit then stopped the list with `restored-draft-focus` and `step-algebra-operand` unfinished; neither counts. The rest went on at 21:29, split as the section above says.
 
 **Owed after them:** one platform suite and one set of emulator suites on the top of the order.
 
