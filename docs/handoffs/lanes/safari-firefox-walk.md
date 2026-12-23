@@ -2,6 +2,15 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-23, 15:32 UTC: `main` is `dc8f618d28a3`; the older-iPad patch is re-cut for one test entry
+
+- **`open-on-older-safari.patch` has a new sha256:** `a0bbac88b485162f23e5ecd927083f42cdf8fea6740104f5d8b552b592f6c913`. The old one still applied, but its own test went red, as it is meant to: `main` added a look-behind pattern built from a named piece (`functions/shared/functionNotation.mjs`), and the test wants every such pattern tried. It is tried now, exactly as the app builds it, and the stand-in finds what the browser finds. **Only the test file changed; what the app gets is the same.** A break planted in the stand-in turns the test red on that pattern.
+- **`device-too-old-notice.patch`** is unchanged and applies over it.
+- **On this base:** CI's 21 plain checks and the switch ledger passed on the tree with the first cut of the patch, and both patches' tests pass after the re-cut. The built app opens, signs in and shows Students and Grades in Chromium made to refuse look-behinds; `main` alone does not open there. That is not Safari.
+- **Not run on this base:** the full platform suite, and CI's browser jobs with the patches.
+- **CI is green on `0d0883f236ff`:** run `51342505601`, 101 passed, 0 failed, 3 nightly jobs skipped.
+- **My run of `main` alone moved to this base:** 11 of 85 jobs had passed on `c9734b4b6bbe`, under a quarter.
+
 ## 2026-12-23, 15:08 UTC: the rig will not start a driver without the math fonts
 
 - **The fault** (student polish audit): with a linked `node_modules`, the dev server refuses the math fonts and formulas are drawn in another size. The audit saw it in the demo-school server; I see it in the plain one too.

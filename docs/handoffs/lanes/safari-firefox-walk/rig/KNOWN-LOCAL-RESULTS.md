@@ -4,7 +4,9 @@ You may cite a row instead of proving it again, **if your failure is exactly the
 
 ## Main alone, by commit
 
-**`0d0883f236ff` (the base now, 23 December, 13:21 UTC): no result yet.** CI's run is `51342505601`. Do not cite it until this line says it finished. Here only `pass3-secure-screens` has run, plain: it passes, 960 steps, none red.
+**`dc8f618d28a3` (the base now, 23 December, 15:09 UTC): no result yet.** CI's run is `51364901775`. Do not cite it until this line says it finished. All 85 browser jobs are being run on it here, in CI's fonts, two at a time.
+
+**`0d0883f236ff` (13:21 UTC): green.** CI run `51342505601`, finished 15:29 UTC: 101 jobs passed, 0 failed, the same 3 nightly jobs skipped. Here only `pass3-secure-screens` has run, plain: it passes, 960 steps, none red.
 
 **`474dd9eef5ed` (13:05 UTC): no result, and there will be none.** Its CI run `51339391574` was cancelled when `main` moved on.
 
@@ -12,7 +14,7 @@ You may cite a row instead of proving it again, **if your failure is exactly the
 
 **`5e709c6d28ac` (11:21 UTC): no result, and there will be none.** Its CI run `51319766208` was cancelled before it started, when `main` moved on.
 
-**`c9734b4b6bbe` (10:08 UTC): green.** CI run `51305968648`, finished 12:51 UTC: 101 jobs passed, 0 failed, 3 skipped, the same three nightly jobs as below. That is the main-alone leg for a patch cut on that commit. All 85 browser jobs are being run here again in CI's fonts; the results that follow were drawn in Inter. With `ci.mjs` on UTC, all 21 journeys jobs have run: 20 pass, and `teams-family-emails` is red only by its row below. `pass3-secure-screens` is red only by its row. Accessibility and theme are running, then the rest. What the rows below say was seen on `2e9ff54b9927` or older, as each row says, and not yet on this commit.
+**`c9734b4b6bbe` (10:08 UTC): green.** CI run `51305968648`, finished 12:51 UTC: 101 jobs passed, 0 failed, 3 skipped, the same three nightly jobs as below. That is the main-alone leg for a patch cut on that commit. In CI's fonts, 11 of its 85 browser jobs were run here before `main` moved, and passed. The results that follow were drawn in Inter. With `ci.mjs` on UTC, all 21 journeys jobs have run: 20 pass, and `teams-family-emails` is red only by its row below. `pass3-secure-screens` is red only by its row. Accessibility and theme are running, then the rest. What the rows below say was seen on `2e9ff54b9927` or older, as each row says, and not yet on this commit.
 
 `main` at `2e9ff54b9927`: CI run `51261092933`, 101 jobs passed, 0 failed, 3 skipped. The three are nightly jobs of `student-teacher-journeys.yml` (`teacher-nightly-warmup`, `teacher-nightly-held-recovery`, `teacher-nightly-endurance`), which no pull request or push runs. That is the main-alone leg for a patch cut on that commit.
 
