@@ -40,8 +40,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | GEOMETRY-A7-PRINT `99d77211a4a6…`, on GEOMETRY-A6 | **TAKE**: what it owed is in PRECALCULUS-E2-AUDIT-FIXES. A7 may land first; its switch stays off until E2 is in |
 | GEOMETRY-B3-AUDIT-FIXES `09db71c6c847…`, on GEOMETRY-A7 | **TAKE** (the grading half), final: the lane's full run is clean, 22,250 tests, 0 fail. Its switch stays off |
 | PRECALCULUS-E2-AUDIT-FIXES `6095c64cbea3…`, on GEOMETRY-B3 | **TAKE** (the marking half), final: the lane's full run is clean, 22,261 tests, 0 fail. Switch off |
-| PLANE-SPACE-2 to 7, cut again (`48956ac12a21…`, `2b40f5313213…`, `f2e2618de3be…`, `6d081171ab62…`, `66a7e73b4ef2…`, `9e6c64590247…`) | **TAKE** for the marking, switch off, each once its full run is clean. **Patches 2, 3, 4 and 5 are final** (5: 22,137 tests, 0 fail, by the lane): the lane reports 22,117 tests, 0 fail, 2 skipped on each (their runs, not mine). 4 to 7 were cut again for the screens; every line they change in server code and emulator tests is the same as in the cut I read. The owed change is made: the off build is main's, file for file. The screens are audit eight's |
-| PLANE-SPACE-6-SERVER, the earlier cut `1cb4d9daacbb…` | **DO NOT LAND.** It carried eight files that are not part of the tool. Use `66a7e73b4ef2…` |
+| PLANE-SPACE-2 to 7, cut again (`48956ac12a21…`, `2b40f5313213…`, `f2e2618de3be…`, `6d081171ab62…`, `1cba3a22311e…`, `47aaae9acdef…`) | **TAKE** for the marking, switch off, each once its full run is clean. **Patches 2, 3, 4 and 5 are final** (5: 22,137 tests, 0 fail, by the lane): the lane reports 22,117 tests, 0 fail, 2 skipped on each (their runs, not mine). 4 to 7 were cut again for the screens; every line they change in server code and emulator tests is the same as in the cut I read. The owed change is made: the off build is main's, file for file. The screens are audit eight's |
+| PLANE-SPACE-6-SERVER, the earlier cut `1cb4d9daacbb…` | **DO NOT LAND.** It carried eight files that are not part of the tool. Use `1cba3a22311e…`, which also replaces `66a7e73b4ef2…` |
 | ADDITIVE-INVERSE-QUESTION `fbce7ccd2416…`, on main `870b3d781` | **TAKE**, final: the lane reports a clean full run (22,112 tests, 0 fail) |
 | ANSWER-CHECK `97d5c7d44137…` and ANSWER-CHECK-2 `9134298edc59…` | **TAKE** both: nothing loads them. What was owed is in ANSWER-CHECK-3 |
 | ANSWER-CHECK-3 `f255823de046…`, after ANSWER-CHECK-2 | **TAKE**: nothing loads it. Two things are owed before any screen shows "checked": guided notes, and hints that name a wrong answer in words |
@@ -1198,6 +1198,7 @@ All 14 trees are the ones the lane names, the last one `208d7f2d8461`. For each 
 - **What I missed:** the earlier cuts of 6 carried old copies of the lane's own patches and its page. I passed them without saying so. The lane found it.
 - Now 6 (`66a7e73b4ef2…`, tree `08a95d83a6`) is the five files of the tool and two ledger files, each the same as before. 7 (`9e6c64590247…`) has the same lines as before; its tree is `97b522f080`, on 6 and the content lane's lesson patch.
 - The verdict on the marking stands for both, once the full run is clean.
+- **Cut once more:** 6 is `1cba3a22311e…` (tree `c57f11428e`) and 7 is `47aaae9acdef…` (tree `952a52b0df`). The only difference in the result is one new test file: the teacher's note is never on a student's screen. 102 of 102 Plane Space tests pass. The verdict stands.
 
 ## ODD-ROOT-POWERS (`e774ac45d8c0…`, on main `c9734b4b6bbe`, tree `3ecf2e515adf`): TAKE, once its full run is clean
 
