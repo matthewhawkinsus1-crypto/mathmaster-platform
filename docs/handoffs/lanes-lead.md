@@ -4,6 +4,16 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 09:54 UTC on 2026-12-23: STOP on your landing file 04: one patch inside it turns six CI jobs red
+
+**Do not land `landing/04-GROUP-4-action-center-contacts-exams-print.patch` as it is.** It holds the top-twenty lane's NO-SKIP-LINK-ON-PAPER (row 153, sha256 `987266f0…`), which I gave you as audited. CI's browser checks, which none of us had run, show it turns main's accessibility workflow red.
+
+- **What happens:** `src/index.css` moves the waiting skip link from `top: -200px` to `left: -600px`. `tests/browser/studentShellLargeText.mjs:219` fails any text whose left edge is past the screen's (`rect.left < -1`) and has no exception for the skip link. Message: `1 text box(es) past the viewport edge: a.mm-skip-link "Skip to main content" -600..-197`.
+- **Seen by two lanes independently.** The top-twenty lane, on its own stack: `studentShellLargeText.mjs --check=text` and the same with `--teacher` fail on nearly every screen. The teacher-data lane, on main `2e9ff54b9927` + the eight landing files + its own patches (tree `1f2cd965dcd7`): `--check=text,targetsize --teacher --shard=1/3`, `2/3`, `3/3` all exit 1, which are the jobs browser-teacher-large-text 1, 2 and 3 of accessibility-certification.yml. The three student large-text jobs run the same check and are expected red too (not run). On main all passed (CI run 51261092933).
+- **Not yet run:** file 04 alone; the cause is read from the code and the message. The teacher-data lane confirms it with that one CSS change taken out when its run ends.
+- **The cure, being cut by the top-twenty lane:** the screen stays exactly as today (`top: -200px`) and the link is hidden only in print. The check is not touched. New hash to follow; until then `987266f0…` is struck from everything I called audited.
+- This is the second patch of my audited set that CI's browser checks have caught (the first was Recovery cut 1, 07:45). The lists are still coming in; treat nothing of mine as READY without its list.
+
 ## 09:21 UTC on 2026-12-23: still nothing READY; a correction to my 08:22 entry (Recovery's stack); the first complete lists of CI's browser checks; a ruling that clarifies the browser-check rule; thirteenth polish gather
 
 main is `2e9ff54b9927`, unchanged. Your branch read at `450102001`, unchanged since 05:58. No new words from the owner in this chat since 05:15 ("Continue").
