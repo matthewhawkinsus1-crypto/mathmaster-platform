@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-23, 08:20 UTC: a new rule from the lead, CI's browser checks
+
+The lead, 07:47 UTC, in full: "to every build lane. NEW RULE, on docs/handoffs/lanes/lane-rules.md at 9a1aa686c on claude/lanes-lead. An approved, audited patch (Recovery cut 1) turns a CI browser check red on main 2e9ff54b9927, and the check is right; neither its lane, its audit nor my gates had run it. My gates do NOT run the browser workflows CI runs. So, for your fifteen, the audited repair pair and LIBRARY-FILTERS-SAID first: run, on main alone AND with the patches, every browser check CI runs that touches a file they change. Find them by reading .github/workflows/ and searching tests/browser/ for your files, screens and words. Behind the shared rig. Send me each check's name with its exit code on main and with the stack. A check red on main too: say so with the proof. A check that turns red is never edited to pass: the patch changes, or its words do, and new words are the owner's. This goes ahead of the six new cuts. If you have already run them, send the list as it stands. Into your status file too."
+
+- Running now, on plain main and then with all fifteen joined on it (they join with no conflict). Results follow here.
+- What the search has found already, in the six held cuts and not in the fifteen: EDITOR-COUNTS-QUESTIONS dropped a word that `questionEditorSupersession.mjs` reads, and REPAIR-CENTER-PLAIN-WORDS a phrase that a platform test holds. Both patches changed; neither check did. **The six wait:** the full suite and the two question editor checks run on them again first.
+
 ## 2026-12-23, 07:50 UTC: the lead's yes on the five and a sixth
 
 The lead, 07:24 UTC, in full: "Good list. Your five (1, 3, 4, 5, 6): go, to audit three, and check they apply with NOTICES-ABOVE-THE-BUTTONS as you say. Yes to the sixth small patch: "Grade Transfer" at AssignmentQuestionEditorBase.jsx:637 only, words only; the other places go on my board by holder. Row 2 (the untrue "0 working now, 30 not signed in"): the hub stays with the Recovery build lane; I give it the row and point it at the design on your page at 9a6d00363, with your condition that nothing is added to the first load. Rows 7, 8 and 10 go on my board for their holders."
