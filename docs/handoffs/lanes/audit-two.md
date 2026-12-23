@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| TEST-SCRATCHPAD-KEEPS-DRAWING `3b2dc93ef8b0…` | **TAKE**, once the owner says yes and the lane's full suite is in |
 | CCMR-COUNTS-LESSON-EXAM-QUESTIONS, re-cut `73f6db796908…` | **CONFIRMED: TAKE**, once the owner says yes; best after EV-1C |
 | The same patch, first cut `8f80f5aca99a…` | TAKE WITH CHANGES (one); replaced by the re-cut |
 | WEEKLY-PATH-PRACTICE-EXISTS (Q253), re-cut `235f060adbdc…` | **TAKE WITH CHANGES** (one, tried; without it a CI browser check goes red), once the owner says yes |
@@ -61,6 +62,41 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## TEST-SCRATCHPAD-KEEPS-DRAWING: TAKE, once the owner says yes and the lane's suite is in
+
+**Covers:** `claude/lane-secure-test-squeeze` at `4295d8e22`, `slice-patches/TEST-SCRATCHPAD-KEEPS-DRAWING.patch`, sha256 `3b2dc93ef8b0353e5c4de77d70da46a9b82bb20854454ec5a16abd8afb6c4f9f`, on main `e9327740ce0d`. My tree is `32c8e67a1d85`, the lane's. Ledger 0. No server file.
+
+**It works.** In a secure Test a drawing now comes back after "Save & Close", after another question and back, and through a teacher's pause.
+
+**One student never sees another's drawing.** In the sealed browser, on one page that never reloaded, student A drew and saved. The Test then ended in one of these ways, and student B opened their own Test and their scratchpad. B's page was blank every time:
+
+| How A's Test ended | Kept before B's Test opened | Ink B sees |
+| --- | --- | --- |
+| Signed out | 0 | 0 |
+| Signed out with the scratchpad open and new lines not saved | 0 | 0 |
+| "Save & Close" and sign-out in the same instant | 0 | 0 |
+| "Save & Close" pressed again as the page is taken away | 0 | 0 |
+| The Test screen crashes | 0 | 0 |
+| A second Test opens straight over the first | 1, emptied as it opens | 0 |
+
+"Signed out" here means the Test screen being taken off the page, as sign-out does; the lane ran the real sign-out on emulators. The lane's own check passes here too: submitted, time up, closed by the teacher, and left.
+
+**Why it holds.** There are two guards, and either is enough. The store is emptied whenever the Test stops being in progress, changes, or leaves the page for any reason. And each drawing is filed under the Test session and the question, so another Test never asks for it. I looked for a late save, which would slip past the first guard, and found none: saving happens inside the click, and nothing saves on a timer or as the screen closes. Only the Test screen is given the store. A teacher's preview and the corrections screen are not.
+
+**Nothing is stored or sent.** After each case I read local and session storage, cookies, every device database and the caches: no drawing. No request carried one.
+
+**What the Test records does not change.** The runtime passes the question engine no handler for work signals, in a Test or out of one, and a Test hands nothing in through the engine. So the new load and save reach no record.
+
+**Memory.** I did not measure a Chromebook. By the code, a page is held at 700,000 characters and a question at four pages, so 40 questions cannot pass about 112 MB. The repository's own measure of a full page of handwriting is about 51 KB, so 40 such pages are about 2 MB. The lane is measuring a small Chromebook. The ceiling needs four dense pages on every question, and I would not hold the patch for it.
+
+**With other patches.** With the four late-answer patches, save-retry V5 and the storage patch, the product code is the same whether this one goes first or last. A plain apply clashes in the import lines of `SecureExamContainer.jsx`; a three-way merge settles it, and the ledger records are joined. On that whole stack 254 tests pass, and the lane's check and all six cases above pass again.
+
+**Tests.** 510 related tests pass, 0 skipped. Nine planted faults: all red. First load by content: 0 bytes, no file changed.
+
+**Not run by me:** the full suite (the lane's was still running), emulators, a real Chromebook, and a touch screen.
+
+**For the owner, in plain words:** in a Test, a student who draws on the scratchpad and closes it finds it blank when they open it again. With this the drawing stays until the Test closes. It is kept only in that page's memory. A reload, or leaving the Test and coming back, still loses it, as today. There is no switch. Is that all right to go live?
 
 ## CCMR-COUNTS-LESSON-EXAM-QUESTIONS, the re-cut: CONFIRMED
 
