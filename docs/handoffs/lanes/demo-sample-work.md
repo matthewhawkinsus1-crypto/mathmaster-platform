@@ -28,6 +28,7 @@ Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 **CI's font** (the lanes lead's ruling, 14:12 UTC). Until now every browser run and picture here was drawn in Inter.
 - **Not counted, and run again:** the preview's driver, because it also fails a page that scrolls sideways. Again in CI's font, on all eighteen: exit 0.
 - **Kept, "drawn in Inter":** `demoEveryScreen.mjs` reads only words. It was run again all the same: exit 0.
+- **The ruling settled, 14:36 UTC:** the repository's font file draws what CI draws; mine is that file, in my own sealed runner and not the shared rig's newest copy, so the browser was not asked which fonts it drew. I changed, held or blocked nothing because of a layout red in Inter.
 - **Nothing went red.** Every earlier picture on this page is in Inter. The two linked above are in CI's font.
 
 ## 23 December 2026, 13:40 UTC: base change. `main` is at `0d0883f236ff`
