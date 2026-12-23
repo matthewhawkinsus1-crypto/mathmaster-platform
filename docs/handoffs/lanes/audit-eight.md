@@ -48,6 +48,24 @@ Found while auditing GEOMETRY-B2. It is on main today (`5f52032a5`; the three fi
 - Planted faults, 4 of 5 red: the order rule dropped, the issued question without the setting, the tick leaving its value behind, the setting put on other question types. The fifth is the test I ask for.
 - Not run by me: the full suite. The lane's: 22,220 pass, 0 fail, 2 skipped.
 
+### The Transformations Lab's graph with equal units
+
+From `claude/lane-build-grab-the-graph` at `1af62c3ce`, on main `06dfdc163`.
+
+**A. `LAB-EQUAL-UNITS` (`e709a99d7d26`), gives tree `69b4c19d3250`. No switch. TAKE**, marked as needing the owner's yes. The graph is narrower on a Chromebook, and on an upright phone it is taller, so Submit is further down.
+
+- Measured by me in the real student view, all six modes and two authored windows, at 1366 by 768 and 390 wide: one unit up is one unit across, to the pixel. Two of the modes also at 1366 by 633, 1920 by 1080 and a phone on its side. Before, up was 54% of across.
+- Today's view and the new one, light and dark: no sideways scroll, no page errors. In Work View, which the lane's page does not measure, the graph is drawn larger than on the page and the whole grid is on a 768 px screen.
+- A click at 1366 and a tap at 390, each a third of a square off, land on the right grid points, and the answer is marked "Correct".
+- In the build only the lab's own file differs. Lint 0, ledger 0, tools suite 2,032 of 2,032.
+- Planted faults, 4 of 5 red. **Asked, not owed:** a misspelt bar name in the height limit stays green, because the test reads only the fallback numbers. One line that holds the three names equal to the ones the app publishes would catch it.
+
+**B. `05-grab-the-graph-equal-units` (`0efda4d7e61a`), switch off. TAKE**, after the four Grab the Graph patches and A. All six in the lane's order give tree `ae215adec271`. With the switch off the build is the same as A's, file for file. Grab the Graph's own browser check with the switch on: 83 of 83. Lint 0, ledger 0. A's code is the same in both of its files.
+
+- Order: if A merges first, Grab the Graph's first patch must be cut again, as the lane says.
+- I did not audit the four Grab the Graph patches here; I only applied them.
+- Not run by me: the full platform suite. The lane's, with all six applied: 22,166 pass, 0 fail, 2 skipped. I did not look into the 18 keyboard-sweep scenes the lane could not open; both of this lab's passed there.
+
 ### Shapes on the Plane has its own switch (`SHAPES_TOOL`, off)
 
 `GEOMETRY-A6-SHAPES-SWITCH` (`5fc176f828f8`), on GEOMETRY-B2 (tree `fc8101acbe5c`), gives tree `328b87835be3`. **TAKE** for the screens and the switch. The marking (the typed-rule guard, what the server holds) is audit ten's. It sits on GEOMETRY-B2, so it waits for that.
