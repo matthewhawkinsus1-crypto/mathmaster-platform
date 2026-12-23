@@ -51,7 +51,13 @@ const grade = (question, response) => {
   }
   if (!built.question) return answerBox(question, response);
   const typedAnswer = !text(response?.value).split('|')[0].includes('=');
-  if (typedAnswer) return answerBox(question, response);
+  // The workspace was built, so no answer box was shown: a typed answer is
+  // marked against the key when there is one, and is otherwise unreadable.
+  if (typedAnswer) {
+    return ordinaryServerGradingSupport(question).supported
+      ? answerBox(question, response)
+      : ungradedResult('typed-answer-without-key');
+  }
   return gradeLegacyStepAlgebraValue(built.question, response?.value, literalWorkspaceWorkGrader, { literal: true });
 };
 
