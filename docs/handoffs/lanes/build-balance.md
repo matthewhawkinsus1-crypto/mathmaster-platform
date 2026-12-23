@@ -29,6 +29,12 @@ Patches 1, 2, 4 and 5 apply with the same bytes. Patch 3 needed its ledger recor
 
 **On `0d0883f236ff`:** the tools tests, 2,053 pass; the near platform tests, 1,722 pass; the 16 plain checks, lint and the ledger, exit 0. In CI's fonts there, switch off and on: the Lab's WCAG ratchet 0 and 0.
 
+**The balloon fix is green** (on `dc8f618d28a3`, CI's fonts, run first by the lead's order of 15:23 UTC): the Lab's contrast over gradients, 0 off and 0 on; on a dark device, 0 and 0. A balloon's writing now reads at 14.36 to 1 in the light theme and 13.27 in the dark. The Lab's WCAG ratchet, 0 and 0. The full platform suite runs next on the whole stack; the new hash goes to audit one only when it has passed.
+
+### A seventh time: `c31cb695c453` (#948, #941)
+
+`functions/shared/submissionIngestion.mjs` moved, which patch 2 touches. It does not clash: main changed `decideSubmissionIngestion`, this patch adds one import and the hold in `buildIngestedAttempt`. Patch 2's code lines are the same; only its ledger record is joined with main's. Patches 1, 3, 4 and 5 are the same bytes. Ledger on the whole stack 0; the tool's tests with the ingestion and deadline tests, 121 pass. No other server file, Path bank, lesson file or `fakeServer.js` is touched. The browser list had only the three Lab jobs done, so the rest runs on this main.
+
 ## CI's browser checks (23 December 2026, being run)
 
 **The lead's rule (07:46 UTC):** run, on main alone and with the patches (switch off, and switch on in the rig), every browser check CI runs that touches a file they change, and send each check's name with its exit code. A check that turns red is never edited to pass.

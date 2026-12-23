@@ -4,19 +4,19 @@
 
 **The switch must not go on before EXIT-TICKET-TIMING-ENDS is on main** (sha256 `bd7687ecd7ad…`, `claude/lane-polish-fixes-assignments-library`). Without it, taking out a lesson's exit ticket leaves its timing on, and the app times another question as the exit ticket. That could be a Balance question.
 
-**State: not ready. Cut on the new main; checks still running.** Base: main `dc8f618d28a3abd9c4eacbcfd8cffc52409ca311` (23 December 2026). Switch: `BALANCE_THAT_BREAKS`, off. Apply patches 1 to 4 in order with `git apply --index`; `git write-tree` after each gives the tree shown (replayed and checked). `vite.config.js` still waits for the integrator's go-ahead by file.
+**State: not ready. Cut on the new main; checks still running.** Base: main `c31cb695c453567423cecdfc0fd260ceb12fc8c8` (23 December 2026). Switch: `BALANCE_THAT_BREAKS`, off. Apply patches 1 to 4 in order with `git apply --index`; `git write-tree` after each gives the tree shown (replayed and checked). `vite.config.js` still waits for the integrator's go-ahead by file.
 
-Run on this base: `switchLedger.test.mjs`, exit 0 after each patch; `npm run ledger:switches` on the whole stack as one commit, exit 0; the near tests, 634 pass; the tool's own browser check in CI's fonts, 10 of 10. The full platform suite passed on main `5e709c6d28ac`; the off build was the same as main's on `474dd9eef5ed`. Both are run again before this is ready. Everything that ran, with its base: `docs/handoffs/lanes/build-balance.md`.
+Run on this base: `switchLedger.test.mjs`, exit 0 after each patch; `npm run ledger:switches` on the whole stack as one commit, exit 0; the tool's tests with the ingestion and deadline tests, 121 pass. The full platform suite is running on the cut just before (main `dc8f618d28a3`). Everything that ran, with its base: `docs/handoffs/lanes/build-balance.md`.
 
 **Why patch 3 changed.** CI's own browser checks, with the switch on, went red for the tool's colours (light, dark, and forced colours on a dark device), for having no Work View, and, once drawn in CI's fonts, for the writing on a balloon touching its edge. No CI check was edited: the tool was changed.
 
 | # | File | sha256 | Tree after | Against the cut on `2e9ff54b9927` |
 | --- | --- | --- | --- | --- |
-| 1 | `BALANCE-1-SWITCH-AND-ARITHMETIC.patch` | `67aea7fe478d28504075da0e7644235ae0f2aa33813235de602c953d7370ed2c` | `d6f77e86accd24ac5da655ff2b6de34cb8ad3375` | re-placed: the same added lines beside main's in `vite.config.js` and the switch table |
-| 2 | `BALANCE-2-GRADING.patch` | `96956895b54e784b0fb8f5a581af941d64a8bf70c38f029ce8679666db7e4478` | `f1e12137bcf956a948ac4d0f0359cb064e2cd084` | the same added code; the ledger record of `submissionIngestion.mjs` joined with main's |
-| 3 | `BALANCE-3-TOOL.patch` | `ae0d6b03a2a2c763455390eed69ede5b8b8a8533b032d9cf16f2d578b438f9ac` | `3ab456b5c4f5146dd946be7a54bbdc83f3f5b26f` | **changed**: the tool's colours, its balloons' size, its Work View, the Sound button, the tool's browser check and two more tests |
-| 4 | `BALANCE-4-CI.patch` | `74d15ff464a92d36bd604af0ef0eba83dbb1b9a6ea394e777a4e13f7eff4fe9e` | `28161e3ee5f5c76edb905f9f64815b53e8522f2f` | re-placed: the same seven added lines |
-| 5 | `BALANCE-5-TIMING-TEST.patch` | `e1f45f589b2acf40b077064499d6feaa7dbc207481500c457353f48b2c7decd4` | `abd84307a969a3f448193cd134105b52f470ec27` | same bytes |
+| 1 | `BALANCE-1-SWITCH-AND-ARITHMETIC.patch` | `67aea7fe478d28504075da0e7644235ae0f2aa33813235de602c953d7370ed2c` | `38c67cba218c3dacf42cedc93f55ef4f3e6f7794` | re-placed: the same added lines beside main's in `vite.config.js` and the switch table |
+| 2 | `BALANCE-2-GRADING.patch` | `d5e144a2021ef2bd04f7555a28ffa1c5e27d85ec7fdd9263c01af4fcb02cd8b5` | `f2276a6f1bf2e9759580133bece54e34505bb986` | the same added code; the ledger record of `submissionIngestion.mjs` joined with main's |
+| 3 | `BALANCE-3-TOOL.patch` | `ae0d6b03a2a2c763455390eed69ede5b8b8a8533b032d9cf16f2d578b438f9ac` | `e6e191152497dbf48e90298d7df86dcd29756dc2` | **changed**: the tool's colours, its balloons' size, its Work View, the Sound button, the tool's browser check and two more tests |
+| 4 | `BALANCE-4-CI.patch` | `74d15ff464a92d36bd604af0ef0eba83dbb1b9a6ea394e777a4e13f7eff4fe9e` | `96dbc8dac71e13f1beb5db2fe3eee693a9c7d372` | re-placed: the same seven added lines |
+| 5 | `BALANCE-5-TIMING-TEST.patch` | `e1f45f589b2acf40b077064499d6feaa7dbc207481500c457353f48b2c7decd4` | `6804a160fe29d178c73ef462c116c5fe810ffb0b` | same bytes |
 
 In patch 2 the only file that differs is `docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json`: main now has it, so this tool's two records are added beside main's, made by the ledger script.
 
@@ -24,7 +24,7 @@ In patch 2 the only file that differs is `docs/plans/switch-ledger/functions/sha
 - **2** is the grading: two new files, one switched line each in `gradingManifest.mjs` and `toolGraders.mjs`, and the hold in `submissionIngestion.mjs`. No new server function; `ingestStudentSubmissions` marks it.
 - **3** is the screen, the registrations, the authoring block, Pre-Flight, View Student Work, and one switched line in `FullAssignmentAudit.jsx`.
 - **4** is one step in `student-runtime-browser-gates.yml` and one path in `ciAreas.mjs`.
-- **5 is one test, and goes on last, after EXIT-TICKET-TIMING-ENDS.** Applied on patches 1 to 4 and then that patch (as cut by its own lane, `bd7687ecd7ad…`; tree after it `f0477095e0bc7d379bd1e732ec1763b76a32b3b0`), it passes. Without that patch it fails, as it should.
+- **5 is one test, and goes on last, after EXIT-TICKET-TIMING-ENDS.** Applied on patches 1 to 4 and then that patch (as cut by its own lane, `bd7687ecd7ad…`; tree after it `021477774e640b1b2e8ca1c949fa62b046e76311`), it passes. Without that patch it fails, as it should.
 
 **The tool ships with no timer.**
 
