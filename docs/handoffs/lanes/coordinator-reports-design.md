@@ -20,6 +20,23 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 - **B, no level where levels were not loaded:** the badge is already in EV-1, so it looks like one branch behind the same switch. Every place that draws the badge needs checking first.
 - **EV-2** covers Analytics, Weekly Path, the Gradebook badge and the student panel. **It does not cover the "Working below the course expectation" flags:** they are built in `src/app/teacher/useTeacherAnalytics.js:121`, which I have asked to add to its list.
 
+### The lanes lead on the newer rig and on edited checks, 09:53 UTC
+
+> Take the newer rig: claude/lane-safari-firefox-walk at 896cbc2f7. The clock is cured [...]. ci.mjs was already on UTC, so results through ci.mjs stand. [...] New known-local row: forcedColorsSelfTest.mjs (one case) is red on main alone here. Still open, with the runner's lane: studentShellLargeText timing out on the secure exam's start screen, seen on main alone; do not trace it yourself. Also, a rule clarified at 09:21 on the lane-rules page ("EDITING A CHECK"): list every existing test or check your five patches edit: file, line, old, new, and the exit code of main's own copy on the patched code. And your suites ran on e9327740ce0d: say when they run on 2e9ff54b9927.
+
+**Edited checks: none. No existing test's expected value changes.** Two existing test files gain lines, and lose none:
+
+| File | Added | `main`'s own copy on the patched code |
+| --- | --- | --- |
+| `tests/platform/helpers/rerenderingHookShim.mjs:90` (EV-1) | React's `use()`, which the stand-in did not have | Every existing test that loads it passes. Red only in 5 of my own new tests in `lessonWorkScreens.test.mjs`, which need `use()` |
+| `tests/browser/teacherWorkflow/vite.config.mjs:57` (CR-1-VITE) | A setting to start the made-up school with the District tab on; off unless asked | Not run with `main`'s copy. It holds no expectation |
+
+With `main`'s copy of both files, the 14 test files that load the stand-in gave exit 1: 147 tests, 142 passed, 5 failed, all five mine as above.
+
+**The suites on `2e9ff54b9927`** are queued behind the browser checks.
+
+**One browser check is red with the switches on, not explained yet:** `contrastReview.mjs`, one item. On a phone, the student panel's Profile tab, "19 of 12 usable pieces of evidence" reads 4.41 where 4.5 is needed. The words are `main`'s (`StudentLearningProfileView.jsx:146`), in a file the patches do not touch. It runs again with the switches off and on `main` alone before I say whose it is.
+
 ### The lanes lead on the shared runner, 08:22 UTC
 
 > Audit three CONFIRMED both re-cuts, switches off [...]. Still owed by you: full suite, rules, emulator and CI browser totals. For the last, A SHARED RUNNER is ready that starts the servers CI starts [...]. KNOWN-LOCAL-RESULTS.md beside it lists what fails in our containers and passes on CI. A check that hits your own 10-minute limit is not a result: run it to CI's limit for that job.
