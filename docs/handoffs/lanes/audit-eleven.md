@@ -10,6 +10,9 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| LC-LANDING-3-TABLE-UPKEEP, the question-time table is made by the build a bank change already runs (Live Challenge lane) | `7630ed2a8db4f25bb770db377147cb9e5a1f27fdeb043a1466443eb60dc7822f` | landing file 2 (`9d0bbd091a28`, tree `fa9712d07063`) on main `c31cb695c453` | `b337f9f0cd08` (matches) | **TAKE when the lane's full suite is clean** (queued; forty-first round). Build scripts, one test and a doc; no app code, no switch, nothing in the first load. The lane says file 2 will be cut again on a later main; this file then needs its tree confirmed |
+| ROW-494, cut again to record the owner's yes in its ledger (screens lane) | `0bb49da8a669b5d317b750280b4d205a404a9ffc934d87b744e19dd7901a1fd1` | main `c31cb695c453` | `99b657502079` (matches); with ROW-494-CI (`8fd79a0cd266`, unchanged) `141cdf60e973` (matches) | **TAKE** stands (forty-first round): every line outside `docs/` is the cut I took. The owner's yes (Q319) is as the lane records it; I did not see it. No full suite on this main by anyone I know of |
+| ROW-405, cut again on #948: the screen side (screens lane) | `aeb621c6f0823df9b265569fe65dcf51a1b505c068a44f37828934f03166b34f` | main `c31cb695c453` | `cfb869173406` (matches) | Screen side: **TAKE** stands (forty-first round). The rule is the line I read; one test now also covers a reopening. No full suite on this main by anyone I know of |
 | ROW-494-CI, the scratchpad check as a CI step (screens lane) | `8fd79a0cd266625f2456876ada35b615e3cd67ef4b7a5242d5be45cb80e083a5` | main `dc8f618d28a3` with ROW-494 (`39656e05b867`, tree `5b4e8ef708dd` there) | `4f851d113f22` (matches) | **TAKE** (fortieth round). Workflow, CI plan and a test only; nothing under `src` or `functions`. The step has not run on GitHub |
 | LC-LANDING-2-CLOCKS, third cut: two commits added for main `c31cb695c453` (Live Challenge lane) | `9d0bbd091a282617818105a7f05ac069f4cc74cea09ce0a8bfb6cda4eb0297c5` | main `c31cb695c453` with file 1 (`ea3980440015`, unchanged, tree `a482d4964fd6` there) | `fa9712d07063` (matches) | **TAKE when the lane's full suite on this tree is clean** (queued). The count on the row below was for the earlier cut on the earlier main (fortieth round) |
 | TEKS-AND-TEST-BUTTONS-ON-ROW-509, row 254 for after ROW-509 (polish fixes lane) | `73c3b2d810774d702a39d1d4b362fcd61c6d75349f19622979a4daf87f53b6a6` | main `c31cb695c453` with ROW-509 (`74f4a8f3afd0`) alone. **Not `dc8f618d28a3` as the lane wrote**: there it gives `b8da01cb48b8` | `68297b5590fa` (matches on `c31cb695c453`) | **TAKE when a full suite is clean, and only after ROW-509 is on main** (thirty-ninth round). The lane says it will cut it again once the tool-sample series is on main; that cut needs its tree confirmed. No switch. Bytes not measured: class names in place of inline styles, as in the first file (0) |
@@ -2376,6 +2379,49 @@ Lint exit 0.
 **Verdict: my TAKE stands for this cut, once the lane's full suite on `fa9712d07063` is clean.** The earlier count
 (22,386 of 22,388) was on the earlier cut and main. **Not checked:** a full suite; the emulator checks; a browser on
 this tree; bytes (the table is not in the first load, as measured on the earlier cut: 0).
+
+## Forty-first round, 23 December: three re-cuts on main `c31cb695c453` and the table's upkeep
+
+### ROW-494 and its CI step
+
+`0bb49da8a669` on main `c31cb695c453` gives tree `99b657502079`; with the unchanged CI patch on top,
+`141cdf60e973`. Both as the lane says. Ledger exit 0 for each against main, lint exit 0, the node test and the CI row
+36 of 36. Against the cut I took (`39656e05b867`): **every added and removed line outside `docs/` is the same.** In
+`docs/` the six ledger records and the note now say "owner's yes to Q319, 23 December" where they said "needs the
+owner's yes". I did not see that yes. I did not run the browser check again (same product files; the lane reports 26
+checks).
+
+### ROW-405
+
+`aeb621c6f082` on main `c31cb695c453` gives tree `cfb869173406`, as the lane says. Ledger exit 0, lint exit 0. The
+product change is the one line I read in the twenty-third round (`functions/shared/sectionDeadline.mjs`: a timed
+window counts only while timing is on). The test differs: "turned off again" is now tried after a close and after a
+reopening, where it was tried after a close only. Nothing is loosened. Its test: 4 of 4; with main's rule, 3 fail.
+
+### LC-LANDING-3-TABLE-UPKEEP
+
+`7630ed2a8db4` on landing file 2 gives tree `b337f9f0cd08`, as the lane says. Ledger against file 2 exit 0, lint
+exit 0. Four files: the two build scripts, `liveChallengeLength.test.mjs`, one line of `docs/PATH_RELEASE_V2.md`.
+
+What it does: `npm run release:path:build`, which a question-bank change already has to run, now also makes the
+Live Challenge question-time table, writes it only when it differs, and lists it with the files to commit.
+
+| Check on the patched tree | Result |
+| --- | --- |
+| `npm run release:path:build` on a clean checkout | exit 0; the table listed as "kept, unchanged"; **0 tracked files changed** |
+| `npm run release:path:verify` | exit 0; writes nothing (it returns before the write, as read) |
+| A stale table, then the build | the table is listed as written and the tree is clean again |
+| The table, release-build and release-artifact tests | 31 of 31 |
+| Fault: the build no longer makes the table | 1 fail |
+| Fault: the table is written every time | 1 fail |
+
+**For the integrator, one thing to know.** That build is also the first step of `deploy:path-admin`. With nothing
+stale it writes no tracked file, so a deploy does not dirty the tree. But the table is now made inside that build, so
+if making it ever threw, the deploy would stop there. The lane says the same. I think that is the right way round: a
+stopped deploy is better than a table that is quietly wrong.
+
+**Verdict: TAKE when the lane's full suite is clean.** **Not checked:** a full suite; a real deploy; the patch on
+the later main the lane says file 2 will be cut on again.
 
 ## Polish notes
 
