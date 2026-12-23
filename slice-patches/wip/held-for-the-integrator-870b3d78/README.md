@@ -1,3 +1,5 @@
+**Superseded** by `../../restack-5f52032a/`: the integrator said yes, and 5C is joined with the teacher-help switch now on main.
+
 # HELD: not cuts until the integrator answers
 
 The lanes lead's ruling of 22 December 2026, 20:56 UTC: the `vite.config.js` part of 5c, and 5d, wait for the integrator's word. 5e needs both. Built and checked; applied nowhere. They go on `restack-870b3d78/`, in the order 5C, 5D, 5E.

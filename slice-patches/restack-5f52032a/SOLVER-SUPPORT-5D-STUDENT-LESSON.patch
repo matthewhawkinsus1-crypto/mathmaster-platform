@@ -1,0 +1,139 @@
+From 95a846c836ed5f4174ef76ccdd8735f22c404229 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:10:28 +0000
+Subject: [PATCH] Solver as a support, slice 5d: the student's lesson hands the
+ question the assignment's settings and queues its mark, in a build with the
+ button only
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ .../switch-ledger/notes/solver-support-slice5.md      |  7 +++++++
+ .../src/app/student/assignmentWorkspaceView.jsx.json  |  3 +++
+ .../src/app/student/gradingControls.js.json           |  4 ++++
+ src/app/student/assignmentWorkspaceView.jsx           |  2 +-
+ src/app/student/gradingControls.js                    |  2 ++
+ tests/platform/assignmentCalculatorSetting.test.mjs   |  2 +-
+ .../graphingCalculatorPromptPreflight.test.mjs        |  2 +-
+ tests/platform/solverSupportButtonGate.test.mjs       | 11 +++++++++++
+ 8 files changed, 30 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/app/student/gradingControls.js.json
+
+diff --git a/docs/plans/switch-ledger/notes/solver-support-slice5.md b/docs/plans/switch-ledger/notes/solver-support-slice5.md
+index 87764094c8ace85a0dacdf7afbcab4a826f50df6..f144341b581e7d2518ed977c6c06622d29ad9074 100644
+--- a/docs/plans/switch-ledger/notes/solver-support-slice5.md
++++ b/docs/plans/switch-ledger/notes/solver-support-slice5.md
+@@ -33,3 +33,10 @@ Every hunk is **(b)**: `SOLVER_SUPPORT_BUTTON` is off, and the build with it off
+ **"For his preview only" is three locks, held by `solverSupportButtonGate.test.mjs`:** the built site holds nothing of the button; the district switch is off for every district; the server drops the mark. The teacher's checkbox (slice 4) has lock 2 alone: its code is in the site, drawn for no district.
+ 
+ The student's assignment screen hands the settings through the prop it already has (`assignmentCalculatorMode`), in a build with the button only (slice 5d); `calculatorModeOf` reads the calculator out of them. A prop of its own left its name in the built file.
++
++## 5d: two lines in the student's assignment screen
++
++Both **(b)**, and both only in a build with the button. Off, the build is byte for byte the one without them.
++
++- `assignmentWorkspaceView.jsx` hands the question the assignment's settings, not the calculator setting alone. Without it the button never appears.
++- `gradingControls.js` queues the attempt with the mark the question screen gave it. Without it the button works and every attempt is recorded as the student's own: found by pressing it in a browser (5e), where the device's attempt policy had dropped the mark.
+diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..27d81137fe04bd882ad02411b5c276d8912e3863
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"1e5ec6a1de428eef","at":"+1545","box":"b","what":"slice 5d: in a build with SOLVER_SUPPORT_BUTTON on (off as shipped) the screen hands the assignment's whole toolPolicy where it handed its calculator setting; off, the build is byte for byte the same; assignmentCalculatorSetting.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/student/gradingControls.js.json b/docs/plans/switch-ledger/src/app/student/gradingControls.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a347909bf8ddfe251267e441ae83a1a5418e90c5
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/gradingControls.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"b36ae62393d095a6","at":"+280","box":"b","what":"slice 5d: in a build with SOLVER_SUPPORT_BUTTON on (off as shipped) the queued attempt carries the solver's mark the device's attempt policy drops; off, the build is byte for byte the same; solverSupportButtonGate.test.mjs"},
++{"key":"bfa5f12da2e8344d","at":"+27","box":"b","what":"slice 5d: in a build with SOLVER_SUPPORT_BUTTON on (off as shipped) the queued attempt carries the solver's mark the device's attempt policy drops; off, the build is byte for byte the same; solverSupportButtonGate.test.mjs"}
++]
+diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
+index a8365ef1bfffcf035997e06eacf1ab6249c36205..06c58d6f8b878c40425d490c8dc77130dabbda7a 100644
+--- a/src/app/student/assignmentWorkspaceView.jsx
++++ b/src/app/student/assignmentWorkspaceView.jsx
+@@ -1542,7 +1542,7 @@ export function createAssignmentWorkspaceView(
+               activityPolicy={runtimeQuestionActivityPolicy}
+               // The assignment's calculator setting (e.g. "graphing"), above the
+               // question's own: calculatorPolicy.js resolveCalculatorPolicy.
+-              assignmentCalculatorMode={assignment?.toolPolicy?.calculator || null}
++              assignmentCalculatorMode={globalThis.__SOLVER_SUPPORT_BUTTON__ ? assignment?.toolPolicy : assignment?.toolPolicy?.calculator || null}
+               feedbackReleased={currentFeedbackReleased}
+               assessmentReviewReleased={assignmentFeedbackWasReleased(assignment)}
+               replacementWarning={replacementWarning}
+diff --git a/src/app/student/gradingControls.js b/src/app/student/gradingControls.js
+index a13deb90b2ff1d089c711202475df35c638568a5..8e8954020a0a9d2e7c26fbf3ad0fdfaae770c980 100644
+--- a/src/app/student/gradingControls.js
++++ b/src/app/student/gradingControls.js
+@@ -24,6 +24,7 @@ import { projectTeacherOverridesForDisplay } from '../../platform/grading/canoni
+ import { withUnstoredWork, withoutUnstoredWork } from '../../platform/student/saveStatusModel.js';
+ import { calculateDOLSectionScore, captureTimedSectionAccess, createPracticeAssignmentTracker, warmupCaptureWasActive } from './assignmentRuntimeHelpers.js';
+ import { resolveDeliveredQuestionMetadata } from '../../platform/assignments/assignmentAdaptation.js';
++import { solverMarkedRecord } from '../../platform/algebra/solverSupport/solverSupportMark.js';
+ 
+ export function createGradingControls(
+   user, studentRequiredFor, assignments, activeAssignmentId, setTracker, tracker, setStudentOutboxDepth,
+@@ -276,6 +277,7 @@ export function createGradingControls(
+       { parts, responseKey, isComplete: true, toolResponse: attemptMetadata?.toolResponse || null },
+     );
+ 
++    if (globalThis.__SOLVER_SUPPORT_BUTTON__) outcome.record = solverMarkedRecord(outcome.record, supportUsage);
+     let queuedAction;
+     try {
+       setStudentPersistenceStatus('capturing');
+diff --git a/tests/platform/assignmentCalculatorSetting.test.mjs b/tests/platform/assignmentCalculatorSetting.test.mjs
+index 639900dde283351416dde3fc6fbe56209f16e412..61829049e2ec01fde40c5132ee137bca598252a1 100644
+--- a/tests/platform/assignmentCalculatorSetting.test.mjs
++++ b/tests/platform/assignmentCalculatorSetting.test.mjs
+@@ -248,7 +248,7 @@ test('the student assignment screen forwards the assignment\'s calculator settin
+   // The element is the branch App renders once the family engine is loaded
+   // (familyEngineLoading), hence the `}` after it.
+   const engineElement = region(app, '<QuestionEngine\n              key={`${activeAssignmentId}-', '/>}\n            {/* SAVE HEALTH', 'App student QuestionEngine element');
+-  assert.match(engineElement, /assignmentCalculatorMode=\{assignment\?\.toolPolicy\?\.calculator \|\| null\}/);
++  assert.match(engineElement, /assignmentCalculatorMode=\{globalThis\.__SOLVER_SUPPORT_BUTTON__ \? assignment\?\.toolPolicy : assignment\?\.toolPolicy\?\.calculator \|\| null\}/);
+ 
+   const engine = source('src/QuestionEngine.jsx');
+   assert.match(engine, /^\s*assignmentCalculatorMode = null,$/m, 'QuestionEngine takes the prop');
+diff --git a/tests/platform/graphingCalculatorPromptPreflight.test.mjs b/tests/platform/graphingCalculatorPromptPreflight.test.mjs
+index 6f486a7847f7462a4f6df27af8b6a1c30762deac..2586bc32c58e5a9b3d48bc8745b14841ca16100e 100644
+--- a/tests/platform/graphingCalculatorPromptPreflight.test.mjs
++++ b/tests/platform/graphingCalculatorPromptPreflight.test.mjs
+@@ -227,7 +227,7 @@ test('the mirror holds: App sends the student QuestionEngine only the lesson\'s
+   // (src/app/student/assignmentWorkspaceView.jsx), a plain function App calls where the element was.
+   const app = executableSource(appFactorySource('createAssignmentWorkspaceView'));
+   const engine = region(app, 'familyEngineLoading || familyPinPending ?', 'askTeacherContext={askTeacherContext}', 'the student assignment QuestionEngine');
+-  assert.match(engine, /assignmentCalculatorMode=\{assignment\?\.toolPolicy\?\.calculator \|\| null\}/);
++  assert.match(engine, /assignmentCalculatorMode=\{globalThis\.__SOLVER_SUPPORT_BUTTON__ \? assignment\?\.toolPolicy : assignment\?\.toolPolicy\?\.calculator \|\| null\}/);
+   assert.doesNotMatch(engine, /assessmentContext=|teacherCalculatorChoice=|graphingCalculatorAllowed=/, 'a new calculator input here must be read by assignmentStudentCalculator too');
+   const questionEngine = executableSource(read('src/QuestionEngine.jsx'));
+   const offered = region(questionEngine, 'const graphingCalculatorOffered =', ';', 'the graphing calculator gate');
+diff --git a/tests/platform/solverSupportButtonGate.test.mjs b/tests/platform/solverSupportButtonGate.test.mjs
+index fb10b09fc0638133ad841cc77a7ad390447818c6..1cbd997d213cbe31af2ff3d45a7a5659267638ec 100644
+--- a/tests/platform/solverSupportButtonGate.test.mjs
++++ b/tests/platform/solverSupportButtonGate.test.mjs
+@@ -79,6 +79,17 @@ test('with the button off the question screen never reads the hook\'s answer, wh
+   assert.match(source, /\{globalThis\.__SOLVER_SUPPORT_BUTTON__ \? \([^?:]*\{solverSupport\.slot\}/);
+ });
+ 
++test('the student\'s lesson, in a build with the button only: the settings go to the question, and its mark goes with the queued attempt', () => {
++  const only = (file, line) => {
++    const source = read(file);
++    assert.equal(source.split(line).length, 2, `${file}: ${line}`);
++    assert.equal(source.split(CONSTANT).length, 2, `${file} asks once`);
++  };
++  only('src/app/student/assignmentWorkspaceView.jsx', 'assignmentCalculatorMode={globalThis.__SOLVER_SUPPORT_BUTTON__ ? assignment?.toolPolicy : assignment?.toolPolicy?.calculator || null}');
++  only('src/app/student/gradingControls.js', 'if (globalThis.__SOLVER_SUPPORT_BUTTON__) outcome.record = solverMarkedRecord(outcome.record, supportUsage);\n    let queuedAction;');
++  assert.match(read('src/app/student/studentOutbox.js'), /supportUsage: payload\.record\?\.supportUsage \|\| null,/, 'the envelope takes the support from that record');
++});
++
+ test('lock 2: the district switch is off for every district the program has, so the open build draws nothing either', () => {
+   const ids = programDistrictIds();
+   assert.ok(ids.length >= 1);
+-- 
+2.43.0
+

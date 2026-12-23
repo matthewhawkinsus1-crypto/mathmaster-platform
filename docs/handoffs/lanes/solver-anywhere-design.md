@@ -11,7 +11,30 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
-## THE CHAIN ON MAIN `870b3d78159b` (22 Dec 2026): the chain to use
+## THE CHAIN ON MAIN `5f52032a5c5c` (23 Dec 2026): the chain to use, all twelve
+
+The integrator said yes to 5C, 5D and 5E (23 Dec 01:10 UTC), so nothing is held any more. Cuts and the preview branch's steps: `slice-patches/restack-5f52032a/`.
+
+| Patch `SOLVER-SUPPORT-…` | Audit | Tree after it | Ledger vs parent | sha256 |
+| --- | --- | --- | --- | --- |
+| `0-DISTRICT-SWITCH` | same bytes as audited | `f02b88db65f23d6130c2acc708e0edd9e1052b61` | exit 0 | `2144a6d183550663d9f21522367a12212c0cece469faa3b940c5d4ef77006beb` |
+| `1-RESOLVER` | same bytes as audited | `640160e0d144b95eb16968791b88e6d9e8509fa7` | exit 0 | `7f24314db795a1f2861785b06ea831ad04cf2ad2bb91ad65b8c97f7805932254` |
+| `2-SETUP-CHECK` | same bytes as audited | `f84760bcafeb4f76dfdad5f3941bd9c55f8c89f7` | exit 0 | `848bc19c26d9c81dc1465fffac5c31da691cbf5968f041e0a3025258f83fb4db` |
+| `3A-RECORD` | same bytes as audited | `f3a80f8bd47d20b49ba7fce7f7cc0895025b2710` | exit 0 | `9bf609a7324009aa6e88acb3311c091f83fb0e13099a614a943ed42824f1b843` |
+| `3B-CALLER` | same bytes as audited | `5b965fd756ae95dd95d61b2d7fb0d5faf5654a80` | exit 0 | `529557d61f5c0f1e4f377e79a504230c4a1b4c81e839d8504256f67f8fe5a0d7` |
+| `4-PREFLIGHT-SETTING` | same bytes as audited | `77257cff6941f98d2502482bc9c0edc5f7f3566e` | exit 0 | `7592316d0772b441eb1755a4bf28c678afc5db48d99425e7214197e053498c94` |
+| `1B-V5-QUESTIONS` | same bytes as audited | `8ad6f2540f5570fe3a87c9bf554af4721371fd82` | exit 0 | `4aaea46212584a8ae9e35c7243964120323a7d82f18c4504a3cbf40f622c39c6` |
+| `5A-THE-16-QUESTIONS` | same bytes as audited | `984a60d901bf2aa2206403fb70a162f5ec553f7d` | exit 0 | `c9730ea632623b2cc211c5fe65bde3be4ff20f28e49b96926e2b1ce0a21bf167` |
+| `5B-PANEL` | same bytes as audited | `fa65562972a760ffb048a69ce64b6f2d3af18a2f` | exit 0 | `8a678eb6305f725108b316eaf1ab7e344e0ed762a8fe69640bfe92b42cf71c00` |
+| `5C-BUTTON` | **new, to audit two** | `72f8f32b838dab920d7947f4f79ceca0325a2915` | exit 0 | `53b2e6b323a29739316cd98b92b298b2091964486218774a42e29ed8bab2131e` |
+| `5D-STUDENT-LESSON` | **new, to audit two** | `f0f3fdd6a7c45b7e320df84e93431e19284a1118` | exit 0 | `65fa8a2611ab6bc241113e84eb40e9d13a7ad6c333ff7cdc05098cf1aeddb522` |
+| `5E-PREVIEW` | **new, to audit two** | `aa3bd655c90e8e37c5a31f0f131588da6ee615bd` | exit 0 | `7d828217c2c10e92a6cbfc62aae1f2ca0ecef412ebd88ffc6b20c696e411cb5b` |
+
+Only 5C needed a change of place: its two lines in `vite.config.js` sit beside the new teacher-help switch. Solver tests and those next to them 225 of 225; browser check exit 0, 12 cases; the site as shipped is byte for byte 5A's; first load by content against `5f52032a` 0 / 0 / 0.
+
+**Full gates on the twelve:** queued behind the platform run on the words patch; not started when this was written.
+
+## THE CHAIN ON MAIN `870b3d78159b` (22 Dec 2026): superseded by the chain on `5f52032a`
 
 Cuts: `slice-patches/restack-870b3d78/`. 5C, 5D and 5E are **held** in `slice-patches/wip/held-for-the-integrator-870b3d78/` until the integrator answers. 0 to 5A are byte for byte the files the audit read.
 
@@ -1251,6 +1274,6 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## How to resume
 
-Fetch this branch and read the section on `870b3d78159b` first. The working tree is rebuilt by applying the nine patches of `slice-patches/restack-870b3d78/`, then the three held ones, in the table's order, to `870b3d78`.
+Fetch this branch and read the section on `5f52032a5c5c` first. The working tree is rebuilt by applying the twelve patches of `slice-patches/restack-5f52032a/`, in the table's order, to `5f52032a`.
 
-**Next:** the integrator's answer on the held three and on the shared files; then the preview lane's steps (README beside the held patches). Before the district switch could ever go on: the error-analysis marker (Q92), the teacher's "Solved with the solver" label, the +70 bytes on the home screens, and the owner's answer on second tries.
+**Next:** the full gates on the twelve; audit two on 5C, 5D and 5E; fix B (below), held for the owner; then the preview lane's steps (README beside the patches). Before the district switch could ever go on: the error-analysis marker (Q92), the teacher's "Solved with the solver" label, the +70 bytes on the home screens, and the owner's answer on second tries.
