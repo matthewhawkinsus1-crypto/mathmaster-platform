@@ -12,8 +12,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | REPLACEMENT-ASKS-THE-SECTION `a42f90dc88c7…`, on CLIENT-VERDICT | **TAKE**. The server's rule and the screen's agree on every question in the repository |
 | DOL-QUIZ-SERVER-MARKED-ONLY, third cut `89825882fde4…` | **TAKE, FINAL.** My full run is clean. Do not land `dd587c6469b7…`: it fails three Pre-Flight test files. Owner's yes, teachers see it |
 | AUDIT-SERVER-MARKED-ONLY, recut `6220acbbe6da…`, on top of it | **TAKE, FINAL**, with that cut of DOL-QUIZ |
-| TEST-SERVER-MARKED-ONLY `22054d05dbfb…`, on DOL-QUIZ and AUDIT | **TAKE**, once a full run is clean |
-| SECURE-TEST-ON-HOLD, fifth cut `cb92e691ea4c…`, on main `e9327740c` | **TAKE**, once a full run is clean. Replaces every earlier cut, `d61a97231f16…` and `2ab1ae2fd3dd…` included |
+| TEST-SERVER-MARKED-ONLY `22054d05dbfb…`, on DOL-QUIZ and AUDIT | **TAKE**, final: the lane's full run is clean, 22,178 tests, 0 fail, with SECURE-TEST-ON-HOLD |
+| SECURE-TEST-ON-HOLD, fifth cut `cb92e691ea4c…`, on main `e9327740c` | **TAKE**, final: the lane's full run is clean, 22,178 tests, 0 fail, with TEST-SERVER-MARKED-ONLY, and 162 of 162 on the emulator. It also applies on main `2e9ff54b9`. Replaces every earlier cut, `d61a97231f16…` and `2ab1ae2fd3dd…` included |
 | SERVER-DECIDES-EVERY-MARK, second cut `c46d2edcebda…`, on CLIENT-VERDICT | **TAKE, FINAL.** The lane's full run on this tree is clean: 22,166 tests, 0 fail. Nothing owed |
 | STEP-CREDIT-FOR-PROGRESS, second cut `87446024a70f…`, on SERVER-DECIDES-EVERY-MARK | **TAKE**, once the owner says yes to the rule: the lane's full run is clean, 22,207 tests, 0 fail. It changes step credit from the deploy on. Replaces `e6dede758ba4…` |
 | BLANK-SUBMIT-NEW-COURSES `adaa36ace8ab…`, on PRECALCULUS-E2, TOOL-FEEDBACK and BLANK-SUBMIT | **TAKE**, final: the lane's full run is clean, 22,280 tests, 0 fail. Off with the new courses |
@@ -38,7 +38,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | ADDITIVE-INVERSE-QUESTION `fbce7ccd2416…`, on main `870b3d781` | **TAKE**, final: the lane reports a clean full run (22,112 tests, 0 fail) |
 | ANSWER-CHECK `97d5c7d44137…` and ANSWER-CHECK-2 `9134298edc59…` | **TAKE** both: nothing loads them. What was owed is in ANSWER-CHECK-3 |
 | ANSWER-CHECK-3 `f255823de046…`, after ANSWER-CHECK-2 | **TAKE**: nothing loads it. Two things are owed before any screen shows "checked": guided notes, and hints that name a wrong answer in words |
-| ANSWER-CHECK-4 `389911bbe194…` and ANSWER-CHECK-5 `5f292d839bd7…`, after ANSWER-CHECK-3 | **TAKE** both, once a full run is clean: nothing loads them. The worked example is closed in 5. A screen that shows "checked" must say that the hints still need reading |
+| ANSWER-CHECK-4 `389911bbe194…` and ANSWER-CHECK-5 `5f292d839bd7…`, after ANSWER-CHECK-3 | **TAKE** both, final: the lane's full run is clean, 22,206 tests, 0 fail, with all thirteen AI patches. Nothing loads them. The worked example is closed in 5. A screen that shows "checked" must say that the hints still need reading |
 | CARDS-PREDICT `70076406cdfa…` | **TAKE**, switch off |
 | CARDS-CORRECTIONS `e8d9de5d46ad…` | **TAKE**, switch off. One action to add to its list of faults before the switch goes on |
 | CONTENT-FIXES-3-WORDING, recut `e6867112f622…`, and 5-TAGS, recut `9f0936baad55…` | **TAKE** for the keys, final: the lane reports a clean full run (22,290 pass, 0 fail, 2 skipped). **My TAKE on the earlier cut of 3-WORDING was wrong:** it broke a key. Do not use `fcf3825ec402…` |
@@ -945,7 +945,7 @@ Asked: does a student copy show an answer, and is every answer on a key right? I
 - **Switches off:** 0 of 783 built files differ from GEOMETRY-A6. Ledger 0 from main and from A6, lint 0, its 9 tests pass.
 - **Not run by me:** the full suite, the PDF in a browser.
 
-## SECURE-TEST-ON-HOLD, fifth cut (`cb92e691ea4c…`, on main `e9327740c`, tree `b972ee5b6234`): TAKE, once a full run is clean
+## SECURE-TEST-ON-HOLD, fifth cut (`cb92e691ea4c…`, on main `e9327740c`, tree `b972ee5b6234`): TAKE, final
 
 Everything found on the fourth cut, below, still holds. Only what I asked for changed:
 
@@ -993,7 +993,7 @@ It refuses, and never opens anything. Every opening its note lists is refused on
 - **Freed too easily, to know:** with one number changed in the words and the same answers, 38 of 45 are free. So is a copy under a new id with a word changed. Whoever writes the new versions must change them properly; this will not catch it.
 - **The three changed tests are fair.** Two now give the Test as it was given before the hold, and test what they did; one expects the hold as the only error.
 
-## TEST-SERVER-MARKED-ONLY (`22054d05dbfb…`, on DOL-QUIZ and AUDIT): TAKE, once a full run is clean
+## TEST-SERVER-MARKED-ONLY (`22054d05dbfb…`, on DOL-QUIZ and AUDIT): TAKE, final
 
 - One more section under the same rule. A question called secure is refused in a Test section only.
 - On main `e9327740c`, AUDIT needs `git apply --3way`: one ledger record moved. The trees are then the lane's, `cbcbc0ce5b32`, and `4a35f2382eea` with the hold.
@@ -1132,7 +1132,7 @@ What follows is the audit as first written.
 - 1,500 random written proofs, many with empty lines, and 3,000 of the other kinds of proof question: no verdict, score or part changes from GEOMETRY-A7. Every numbered line has the right number.
 - 5 of 5 faults red, 40 of 40 tests, ledger 0 against main, lint 0. The screen, the keyboard and the words are audit eight's.
 
-## ANSWER-CHECK-5 (`5f292d839bd7…`, after ANSWER-CHECK-4, tree `b75825f696d8`): TAKE, once a full run is clean
+## ANSWER-CHECK-5 (`5f292d839bd7…`, after ANSWER-CHECK-4, tree `b75825f696d8`): TAKE, final
 
 - **The worked example is closed.** All eight that hid a wrong answer from ANSWER-CHECK-4 now go to a person. An example must open with a whole problem, and that problem is solved too.
 - **What is left is narrow:** an example that solves its own problem rightly, then gives the same value as this question's answer ("Solve 3x = 15. x = 5. Yours is the same: x = 5"). A teacher who reads the example sees it.
