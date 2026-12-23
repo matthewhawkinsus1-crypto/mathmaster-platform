@@ -1,12 +1,23 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-23 16:41 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
+As of 2026-12-23 17:19 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
 applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
 
 **`main` is `0d0883f236ff`** (from `git ls-remote`), after `480698680928` (#902, #943) and `474dd9eef5ed` (#942). The held retry draft, the join, the
 Q215 words and the own-numbers fix apply to all three unchanged. The late-answer slices did not: their rows in one ledger file met #943's. They are cut
 again in `on-0d0883f2/`: ledger rows, and a paragraph in the note on a Test on hold; no line of code or test. Everything together
 on `0d0883f236ff`: tree `27e6e5c4f89a`, ledger 0.
+
+**`main` moved to `6cfea1a5890e` at 17:09 UTC** (#952). Every patch applies unchanged; ledger 0 for each alone and all together: `401248348d29`, with the Warm-Up and bell words
+`efc303654cba`. Slices 1 to 4 in order `a10211c99daf`, `454273f27862`, `a3bd5efe52c0`, `a485fa8d2451`; own numbers `989813de0b2a`, retry filled in `2c10af10e161`, Q215 `696954afe8be`, Warm-Up
+`b1cff834081e`, bell `2b420a92276f`. The three platform tests #952 changed: 29 of 29 on the whole stack.
+
+**This lane's list of CI's browser jobs was short, and is now whole.** Compared with the shared rig's unfiltered list (82 jobs): 35 commands were missing, among them three whole jobs
+(pass3-systems-rush-screens, question-editor, teams-family-emails). They reach none of the changed files by import, which is why they had been left out; CI runs them all the same. All are added. The emulator
+suites were short too: all of `full-platform-suite.yml`'s now run, on `6cfea1a5890e`. The browser list goes before the full suites of single patches.
+
+**Full suite, all patches together, on `dc8f618d28a3` (tree `4b453f63da95`): exit 0, 22,363 tests, 22,361 pass, 0 failed, 2 skipped.** Emulators there so far, all exit 0: late answers 5, a late answer to a
+Test that went on hold 2, the hold's own 6, rules 481, Test Cycle 41, secure navigation 26.
 
 **`main` moved to `c31cb695c453` at 16:32 UTC** (#948, #941). Every patch applies unchanged, same files; no file overlaps; ledger 0 for each and for all together: `bd86823c495f`, with the
 Warm-Up and bell words `8d1f936c4d1f`. Slices 1 to 4 in order `2fce1cc9cf4b`, `d9ec989c7cc9`, `e4fad3a772be`, `65356bae0f28`; alone: own numbers `8d7556fa488c`, retry filled in
@@ -205,7 +216,7 @@ Raised only, newest at the top. "Demo school" is the made-up fixture school on l
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
 | A question with the student's own numbers, the first time it is opened, today's view and the new one: open the scratchpad, calculator, hint or reference sheet at once | About a second later it closes by itself. Strokes drawn on the scratchpad are gone, and "Save your work first?" is not asked | yes | student, visitor | `src/QuestionEngine.jsx:943` (HELD patch, findings 28 and 29) | demo school, `Algebra1_DOL5_Review` Practice Q26, main `0d0883f236ff` |
-| A Warm-Up question after the Warm-Up closed, for a student with large text: open the assignment's Warm-Up | The sentence saying it is closed sits underneath the toolbar, which is two rows tall. The student sees only an answer box and "Next question" | yes | student | `src/app/student/assignmentWorkspaceView.jsx:1505` (the words); the toolbar covers them | demo school, main `32a5b9bb` |
+| ~~A Warm-Up question after the Warm-Up closed, for a student with large text~~ | **No longer so on main `0d0883f236ff`** (measured in CI's fonts): the sentence now sits above the answer box, in full view and clear of the toolbar (`shots/warmup-closed-large-text-ci-fonts.png`) | no | student |  | demo school, first seen on main `32a5b9bb` |
 | The same closed Warm-Up, any student | The answer box still looks open: bright blue border, cursor-ready, "type expression for y", though nothing can be sent | no | student |  | demo school, main `32a5b9bb` |
 | A question left alone for 2 minutes | A dark page and "Are you still working?" in red, over work already marked "Question complete" | no | student | `src/app/student/studentShellViews.jsx:265` | demo school, main `32a5b9bb` |
 | New student view: Home, and every place | Two sets of navigation at once: the new rail, and six coloured buttons for the same six places (`shots/new-view-home.png`) | yes | student, visitor |  | demo school, new student view (switch on in a local build), main `53cb8403` |
