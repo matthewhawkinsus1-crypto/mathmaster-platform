@@ -34,7 +34,7 @@ Batch 2 is +28 bytes by content on each Home and 0 on sign-in: Test not taken +1
 | FOCUS-ON-ONE-BOX | A question with one box no longer says "Focus on: Expression for y." | `submitAndFinishJourneys.mjs` | laptop: [before](polish-student-screens/batch-2/focus-laptop-before.jpg), [after](polish-student-screens/batch-2/focus-laptop-after.jpg) phone: [before](polish-student-screens/batch-2/focus-phone-before.jpg), [after](polish-student-screens/batch-2/focus-phone-after.jpg) |
 | ROW-212-PRACTICE-SPELLING | "practice", not "practise"; "colors", not "colours" | `myMathPathProgress`, `pathTopicBrowser`, `pathSessionEnd`, `afterLastMiss`; red on main seen for the first | words in its note |
 
-**All sixteen together** (batch 1, the interval, batch 2, in the order they are listed) make tree `3b8f57b296b8` on this main. They clash in ledger records only: `PathSessionPlayer`, `studentGradeCenterModel`, `LiveChallengeFieldQuestion` and `QuestionEngine`, each under `docs/plans/switch-ledger/src/`. Joining both sides' entries, in key order, is enough.
+**All sixteen together** (batch 1, the interval, batch 2, in the order they are listed) make tree `7d195560aa14` on this main (`3b8f57b296b8` with the interval's second cut, which is what the full run below holds). They clash in ledger records only: `PathSessionPlayer`, `studentGradeCenterModel`, `LiveChallengeFieldQuestion` and `QuestionEngine`, each under `docs/plans/switch-ledger/src/`. Joining both sides' entries, in key order, is enough.
 
 **Full platform suite.** On all sixteen, on the older main `e9327740ce0d`, alone: 22,173 run, 22,169 passed, 2 failed, 2 skipped. The test rebound in batch 1 passed. The two failures were this lane's, and neither was product code: row 109's driver took a screenshot without the touch helper (mended in the patch), and the script that stacks the patches wrote ledger entries out of order (not in any patch). **A second full run, on the newest main with both mended, is running as this is written. Batches 1 and 2 are not READY until its result is here.**
 
@@ -44,7 +44,7 @@ Batch 2 is +28 bytes by content on each Home and 0 on sign-in: Test not taken +1
 
 ## Ready for audit, 23 December: INTERVAL-KEEPS-BOTH-ENDS, HELD for the owner's yes
 
-A student is shown wrong mathematics on main today. `slice-patches/student-screens/interval/INTERVAL-KEEPS-BOTH-ENDS.patch`, base main `e9327740ce0d`, sha256 `42d5776bb0750c4d1e775e1ccb8b0d794fae217f0e78ee3b7bc3184da89a3228`, tree after `01ea5eedf103f21079608359af04fec643775d72`. (`679fe284…7f67`, pushed at `0685f30e8`, was the first cut: withdrawn). Found by the worksheet audit.
+A student is shown wrong mathematics on main today. `slice-patches/student-screens/interval/INTERVAL-KEEPS-BOTH-ENDS.patch`, **third cut**, base main `2e9ff54b9927`, sha256 `d7e5a7de81ba7170b4646bba420eac9979ab1d8eb082f46d911faac1cbc267aa`, tree after `6b99333df4d759f88df6c51e9cc8390565456b2a`. Withdrawn: `42d5776b…3228` (its mended brackets were a little heavier than the others, so the half-open choice, often the right answer, stood out; the worksheet lane saw it) and `679fe284…7f67`. Found by the worksheet audit.
 
 | Written in the lesson | Drawn on main | With the patch |
 | --- | --- | --- |
@@ -53,15 +53,15 @@ A student is shown wrong mathematics on main today. `slice-patches/student-scree
 | [2, ∞) ∪ (−∞, 1] | mangled | as written |
 | [a, b] | an unknown command, in part | [a, b] |
 
-Pictures, the real third Warm-Up question of Inverse Linear Functions: laptop [before](polish-student-screens/interval/interval-laptop-before.jpg), [after](polish-student-screens/interval/interval-laptop-after.jpg); phone [before](polish-student-screens/interval/interval-phone-before.jpg), [after](polish-student-screens/interval/interval-phone-after.jpg). The mended brackets are slightly heavier than the ones beside them.
+Pictures, the real third Warm-Up question of Inverse Linear Functions: laptop [before](polish-student-screens/interval/interval-laptop-before.jpg), [after](polish-student-screens/interval/interval-laptop-after.jpg); phone [before](polish-student-screens/interval/interval-phone-before.jpg), [after](polish-student-screens/interval/interval-phone-after.jpg). Every form [side by side](polish-student-screens/interval/all-forms-after.png): the brackets are one face and one weight, so no choice stands out.
 
-**The cause and the cure.** MathLive's plain-text reader wants brackets in matching pairs. One new function in `src/mathDisplayFormat.js` writes the broken ends as quoted text; one line in `src/MathDisplay.jsx` calls it last. Every choice, label, card and equation that MathDisplay draws goes through that line. A formula drawn as LaTeX never had the fault. Read aloud and the screen reader's words were already right, and are now tested. No stored answer and no marking changes. The paper side can call the same function; the worksheet lane has been asked.
+**The cause and the cure.** MathLive's plain-text reader wants brackets in matching pairs. One new function in `src/mathDisplayFormat.js` writes the broken ends as MathLive's own bracket commands; one line in `src/MathDisplay.jsx` calls it last. Every choice, label, card and equation that MathDisplay draws goes through that line. A formula drawn as LaTeX never had the fault. Read aloud and the screen reader's words were already right, and are now tested. No stored answer and no marking changes. The paper side can call the same function; the worksheet lane has been asked.
 
-**What ran.** The unit test reads what MathLive itself makes of 32 intervals in 5 settings each, and of every interval in the built-in lesson files; two mutations turn it red. `mathSpeech.mjs` behind the proved rig, at 1366 and 390: red on main, green with the patch. Six neighbouring test files: 71 of 71. A wider run of 1,050 nearby tests was made on the first cut, where three tests that hold the text of one line failed; the final cut puts the call outside that line's other steps, so those tests pass unchanged. Lint 0, ledger 0. First load by content: 0, 0 and 0. No server function.
+**What ran on this cut.** The unit test reads what MathLive itself makes of 32 intervals in 5 settings each, and of every interval in the built-in lesson files; three mutations turn it red, one of them the old heavier brackets. `mathSpeech.mjs` behind the proved rig, at 1366 and 390: red on main, green with the patch. All 50 platform test files that name the maths display, on the sixteen together: 523 of 523. Lint 0, ledger 0. No server function.
 
-**Not run:** the full platform suite on this patch (it goes into batch 2's run), the rules suite, build:firebase.
+**Not run on this cut:** the first load (the second cut was 0, 0 and 0; to be measured again), the full platform suite (the run under way holds the second cut; this one goes into batch 3's run), the rules suite, build:firebase.
 
-**On the newest main `2e9ff54b9927`:** batch 1's five patches and the interval patch apply as they are. Trees there: ROW-24-YOUR-ANSWER `521fee2c9912`, ROW-23-ONE-CONTINUE `00e1582bf4e9`, ROW-168-ASSIGNMENTS-OPENS-ON-WORK `3731af7c3e84`, ROW-55-DUE-TODAY-ONCE `bb97ba3cee8b`, ROW-246-RADICAL-FACTORS `c3d5801f7092`, INTERVAL-KEEPS-BOTH-ENDS `9e42b717bc78`.
+**On the newest main `2e9ff54b9927`:** batch 1's five patches and the interval patch apply as they are. Trees there: ROW-24-YOUR-ANSWER `521fee2c9912`, ROW-23-ONE-CONTINUE `00e1582bf4e9`, ROW-168-ASSIGNMENTS-OPENS-ON-WORK `3731af7c3e84`, ROW-55-DUE-TODAY-ONCE `bb97ba3cee8b`, ROW-246-RADICAL-FACTORS `c3d5801f7092`, INTERVAL-KEEPS-BOTH-ENDS `6b99333df4d7` (third cut).
 
 ## Batch 1, 04:58 UTC on 2026-12-23: five patches, ready for audit, each HELD for the owner's yes
 
