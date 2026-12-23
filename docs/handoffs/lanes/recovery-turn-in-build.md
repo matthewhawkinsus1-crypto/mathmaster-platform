@@ -2,6 +2,19 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 11:40 UTC: main is now `5e709c6d28ac`: every patch applies unchanged
+
+#940 changes four files, none of them mine (`functionOperationsMath.mjs`, its ledger file, a note, a tools test). Every `git apply --index` exit 0, no file re-cut:
+
+- **The stack, trees in order:** joined `c7b6fb301812`; 2 `600eb04b7185`; 3 `d1905137b7fd`; 4 `0b1311e6644c`; 5 `5cbf5d3da202`; 6 `aaf892eef518`; 7 `41a918d8e31d`; 8 `ead8badf78c2`; 8B `edb06c0cc519`; 9 `9b95444cd369`; 10 `122756fd07fe`; 11 `adccd25009c5`; the test-only patch **`fa89f4c5ba236bad832fb99b1419afdd2e09aee4`**.
+- **One at a time:** cut 1 `0e585562985e`, 1C `09a2ee2122dc`, 1D `9fe47075977f`, the test `21dba0cf4c48`.
+- `tests/platform/switchLedger.test.mjs` on the stack there: exit 0.
+- **To do there when the browser jobs end:** tests/tools, CI's plain checks, and the one platform file that opens the changed code (`algebra2RichReviewTools`).
+
+**Finished on base `c9734b4b6bbe`, tree `6b48a610d996`:** platform shard 1 again, exit 0, 5,708 of 5,708; so the full platform suite has no red left on that code. The whole turn-in emulator file, exit 0, 27 of 27. Audit one confirms the three IN-ORDER files and takes the test-only patch.
+
+**Running on that same base, not restarted (the lead's ruling):** the 80 browser jobs; 2 finished, both pass.
+
 ## 2026-12-23, 11:08 UTC: everything CI runs without a browser, on the new main: one red, its cause mended
 
 On tree `31594f6cf892` (main `c9734b4b6bbe` with all the cuts; the final tree `6b48a610d996` has the same code, the ledger rows in order and more tests). Each exit code was read at once.
