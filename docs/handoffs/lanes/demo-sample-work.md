@@ -2,6 +2,22 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 23 December 2026, 22:20 UTC: all 31 browser jobs of this lane are in: 30 pass, 1 red on the preview without these patches
+
+On tree `93711aa2e37cc9257fae8a64bf50deb5986fbc6f`, the twenty with `main` `7ce89961f5ce`; the shared rig, CI's fonts, two jobs at a time.
+
+| Jobs | Result |
+| --- | --- |
+| student-runtime-browser-gates, 12 | 11 pass; `pass3-student-screens-2` red (`newStudentViewGrades.mjs` only, 2 checks of 89), the same on the bare preview; ruled below |
+| student-pass3-emulator-journeys, 6 | 6 pass |
+| live-challenge-option-b | pass |
+| work-view-stage-4-certification, 8 | 8 pass |
+| systems-substitution-browser, question-family-cases-browser, path-tool-browser-contract, interactive-capability-certification | 4 pass |
+
+Not in this list: `main` `5083a3cd6aac` (#901), `DEMO-PEOPLE` and `DEMO-SCRATCHPADS`. The two patches change only the demo school's own files and tests.
+
+**Now running:** the full suite, tests/tools and CI's plain checks on the preview's head `1e4c476c2673` with all twenty-two, tree `de03ce9fd08e`. After it, the bare preview's `pass3-student-screens-2` inside the shared rig.
+
 ## 23 December 2026, 21:35 UTC: one browser job is red, and it is the preview's own
 
 On tree `93711aa2e37c` (the twenty with `main` `7ce89961f5ce`): **13 of 31 pass, 1 is red, the rest are running or to come.** All of student-runtime-browser-gates is in, 11 of 12; pass3-test-cycle-rich-tools and live-challenge-option-b pass.
