@@ -2,6 +2,9 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## `live-room-counts-answers`, one line of its note: CONFIRMED, once the owner says yes (23 December 2026)
+
+**Covers:** branch `claude/lane-review-teacher-first-hour` at `4359eac60`: sha256 `2c532d826727` (was `1b46c1f8bf5a`), tree of the four live-room patches on main `c9734b4b6bbe` `5ceb978131d1`, the lane's, rebuilt from scratch. One line of the note differs: the four land at once, in order. No code, test or record changed. The switch ledger exits 0 for the four together. It still waits for the lane's full suite and CI's browser jobs; the lane reports `tests/tools` and the plain checks at 0.
 ## Assignments and Library, six; the live room's count again; EV-1's third cut (23 December 2026, main `c9734b4b6bbe`)
 
 ### Assignments and Library
