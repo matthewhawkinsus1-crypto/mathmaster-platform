@@ -39,12 +39,12 @@ Once a lesson opens, "Not started" is what it was. A raised hand still counts. A
 - `LEFT-THE-LESSON` (row 406): conflicts in `TeacherHome.jsx`, `NewTeacherHome.jsx`, `homeModel.js` and three ledger records.
 - `POLISH-48-SETTLING-IN`: conflicts in `LiveClassMonitor.jsx` and its ledger record.
 
-Whichever lands later needs a joined cut.
+Joined cuts: `JOIN-ROW-459-delivery.md`.
 
 ## Not checked, or not covered
 
 - Dark mode pictures; a real server; a screen reader.
-- The browser driver is not in the CI workflow.
+- In this file the browser driver is not in the CI workflow; in the joined cut it is.
 - With no class in session, Home still counts every student of every period (close to row 276).
 - A Warm-Up timer still runs on a closed lesson in the made-up school, on main too. Not looked into.
 - A student device whose date is a day behind would read "Not started" where it read "Disconnected".
