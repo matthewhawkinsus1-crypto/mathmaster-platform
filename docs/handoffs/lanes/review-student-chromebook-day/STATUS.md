@@ -1,12 +1,17 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-23 13:46 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
+As of 2026-12-23 15:21 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
 applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
 
 **`main` is `0d0883f236ff`** (from `git ls-remote`), after `480698680928` (#902, #943) and `474dd9eef5ed` (#942). The held retry draft, the join, the
 Q215 words and the own-numbers fix apply to all three unchanged. The late-answer slices did not: their rows in one ledger file met #943's. They are cut
 again in `on-0d0883f2/`: ledger rows, and a paragraph in the note on a Test on hold; no line of code or test. Everything together
 on `0d0883f236ff`: tree `27e6e5c4f89a`, ledger 0.
+
+**`main` moved to `dc8f618d28a3` at 15:09 UTC** (#936, #946). Every patch applies to it unchanged, same files. Together: `804e9ab91192`; with the Warm-Up and bell words
+`8d99efd16071`; ledger 0 for both. Alone: own numbers `0c33076e19d8`, retry filled in `69f3c7552cca`, Q215 `e7f47bd7d7d0`, Warm-Up `3beb11aec8e2`, bell
+`d226de042a71`; the four late-answer slices in order `f8df59f66757`, `d6bb0a53ecee`, `a47479e0ea23`, `a1dba75a5ff7`. No file of `main`'s move is in a patch here, and what sign-out now
+clears for Live Challenge does not touch the copies these patches keep. The run on `0d0883f236ff` finishes first; then the short list on the new `main`.
 
 **The run started again at 13:46 UTC on `0d0883f236ff`**, all patches together with the Warm-Up and bell words, tree `e322e224dafc`, ledger 0. The runs on
 `5e709c6d28ac` and `480698680928` were stopped in their first step, the second by the lead's order; neither has results.
