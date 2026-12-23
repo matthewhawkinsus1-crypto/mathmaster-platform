@@ -14,6 +14,8 @@
 
 **The walks and browser checks are being run again.** This lane drew them in Inter, which is narrower than the font GitHub's checks draw. So every result below about what fits, wraps or is cut is not proved yet. They run now in GitHub's fonts, on main `6cfea1a5890e` with batches five to seventeen (tree `f7b45131beae2ff36befa0ce3b7fd701992bfd1a`, ledger exit 0). The platform tests are not affected.
 
+**On that same tree:** the tool tests (`tests/tools`), 2,031 run, 2,031 pass; the 16 plain checks of `full-platform-suite.yml`, all exit 0; both builds, the first-load check and lint, exit 0. The emulator suites were not run. The platform tests are running there too.
+
 In Inter, for the record. Shared walks on batches five to sixteen: accessibility sweep, accessibility certification and large text for teachers exit 0. With batch seventeen, on the newer tree: large text for students and forced colours exit 0.
 
 **On main `dc8f618d28a3`** (after #936 and #946), 23 December: every patch and landing file applies cleanly, except two that clash in one ledger record file each: `COUNTDOWN-IN-ITS-BOX` (`LiveChallengeStudent.jsx.json`) and `GRADES-OPENS-ON-WORK` (`TeacherWorkspace.jsx.json`). For the first, keep main's records and add only the patch's own two; keeping both sides whole brings back ten records that #936 removed. For the second, keep both sides. Records stay sorted by key. Merged so, the ledger check exits 0 for each: trees `368aade6d987` and `96d4bfa4c03b`. The program files do not clash. Batches five to twelve were tried in order, each other patch alone. The full run on the next main is below.
