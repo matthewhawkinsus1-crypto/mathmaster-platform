@@ -33,7 +33,7 @@ import { readResponseFormatsQuestion, responseFormatsKeyWork } from '../../../fu
 import { composedWorkflowWork, resolveComposedWorkflow } from '../../../functions/shared/toolMath/workflow/composedWorkflowContract.mjs';
 import { buildFigureMatchResponse } from '../../../functions/shared/toolMath/workflow/figureMatch.mjs';
 import { lessonFiles } from '../gradingParityAudit/realItems.mjs';
-import { arithmeticFaults, bracketFaults, signFaults } from './texts.mjs';
+import { arithmeticFaults, bracketFaults, exponentFaults, signFaults } from './texts.mjs';
 import { hintFaults, judge, keyWritingFaults, solutionFaults, twinFaults } from './truth.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -163,6 +163,7 @@ const checkTexts = (question, counts, fault) => {
   for (const entry of lessonTexts(question)) {
     counts.texts += 1;
     signFaults(entry.text).slice(0, 1).forEach((seen) => fault({ kind: 'doubled sign', place: entry.place, detail: entry.path, seen }));
+    exponentFaults(entry.text).slice(0, 1).forEach((seen) => fault({ kind: 'exponent printed wrong', place: entry.place, detail: entry.path, seen }));
     bracketFaults(entry.text).forEach((seen) => fault({ kind: 'unbalanced bracket', place: entry.place, detail: entry.path, seen }));
     if (/\{\{\s*[A-Za-z_]\w*\s*(?:\|\s*\w+\s*)?\}\}|\bNaN\b|\[object/.test(entry.text)) fault({ kind: 'blank left in the text', place: entry.place, detail: entry.path, seen: entry.text });
     if (!entry.arithmetic) continue;

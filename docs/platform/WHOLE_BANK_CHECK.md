@@ -36,7 +36,7 @@ node scripts/check-whole-bank.mjs --accept-keys    after a question's words or k
 1. Walks every version its number ranges allow, or a spread of them when there are too many. Options that differ only in their numbers are compared across the whole range, up to a million combinations.
 2. Has the server's own grader mark every option and every stored typed key. Exactly one option may be right.
 3. Works the answer again from the question's words, with a reader that shares no code with any grader.
-4. Works every sum in the solution, hints and feedback, and looks for doubled signs, unbalanced brackets, numbers run together, blanks left unfilled and internal names.
+4. Works every sum in the solution, hints and feedback, and looks for doubled signs, unbalanced brackets, exponents printed wrong, numbers run together, blanks left unfilled and internal names.
 
 ## When it goes red
 

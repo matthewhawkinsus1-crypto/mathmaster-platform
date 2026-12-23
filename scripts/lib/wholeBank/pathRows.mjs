@@ -12,7 +12,7 @@
 import { createRequire } from 'node:module';
 import { effectivePathVariants, substitutePlaceholders } from '../../../functions/shared/pathQuestionGeneration.mjs';
 import { evaluateFunctionSpec, issueAsServed, sweepQuestion } from '../pathBankAnswerSweep.mjs';
-import { arithmeticFaults, bracketFaults, runTogetherFaults, signFaults } from './texts.mjs';
+import { arithmeticFaults, bracketFaults, exponentFaults, runTogetherFaults, signFaults } from './texts.mjs';
 import { FAMILY_TRUTHS, unsignedReading } from './familyTruths.mjs';
 import { amountOf, answersOf, hintFaults, inverseFaults, judge, keyWritingFaults, solutionFaults, twinFaults } from './truth.mjs';
 import { slotsOf, versionsOf } from './versions.mjs';
@@ -175,6 +175,7 @@ export const checkPathDocument = async (document, { bank, reach = 0, cap = 4000,
         counts.texts += 1;
         const entries = [
           ...signFaults(filled).slice(0, 1).map((detail) => ({ kind: 'doubled sign', place: text.place, detail: text.path, seen: detail })),
+          ...exponentFaults(filled).slice(0, 1).map((detail) => ({ kind: 'exponent printed wrong', place: text.place, detail: text.path, seen: detail })),
           ...bracketFaults(filled).map((detail) => ({ kind: 'unbalanced bracket', place: text.place, detail: text.path, seen: detail })),
         ];
         if (/\{\{\s*[A-Za-z_]\w*\s*(?:\|\s*\w+\s*)?\}\}|\bNaN\b|\[object/.test(filled)) entries.push({ kind: 'blank left in the text', place: text.place, detail: text.path, seen: filled });

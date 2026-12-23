@@ -16,7 +16,7 @@ import { effectivePathVariants, evaluateExpression, generatePathInstance } from 
 import { compareRecord, digestOf, recordFor, workedRows } from '../../scripts/lib/wholeBank/keyRecord.mjs';
 import { alikeByNumbers, checkPathDocument } from '../../scripts/lib/wholeBank/pathRows.mjs';
 import { compareExpressions, numbersIn } from '../../scripts/lib/wholeBank/reader.mjs';
-import { arithmeticFaults, bracketFaults, runTogetherFaults, signFaults } from '../../scripts/lib/wholeBank/texts.mjs';
+import { arithmeticFaults, bracketFaults, exponentFaults, runTogetherFaults, signFaults } from '../../scripts/lib/wholeBank/texts.mjs';
 import { judge, solutionFaults, twinFaults } from '../../scripts/lib/wholeBank/truth.mjs';
 import { compileRule, versionsOf } from '../../scripts/lib/wholeBank/versions.mjs';
 import { missingLetter, workedAnswer } from '../../scripts/lib/wholeBank/wordRules.mjs';
@@ -101,6 +101,8 @@ test('signs, brackets and run-together numbers are found, and ordinary writing i
   for (const fine of ['$3-(-5)$', '$10^{-3}$', 'Look again -- the sign matters', '$x=-3$', '$\\pm 4$', 'a 3-4-5 triangle']) assert.deepEqual(signFaults(fine), [], fine);
   for (const bad of ['$(-3x+8)-8x+8)=kx$', '$(-3$', '$\\frac{1}{2$', '$[2, 3$']) assert.equal(bracketFaults(bad).length, 1, bad);
   for (const fine of ['$[2,5)$ or $(3, 4]$', 'a) one, b) two', '$\\{1, 2\\}$', '$f(g(x))$']) assert.deepEqual(bracketFaults(fine), [], fine);
+  for (const bad of ['$\\sqrt{16x^10}$', '$10^-3$']) assert.equal(exponentFaults(bad).length, 1, bad);
+  for (const fine of ['$x^{10}$', '$x^2$', '$x^(1/3)$', '$10^{-3}$', 'x^10 in plain words']) assert.deepEqual(exponentFaults(fine), [], fine);
   assert.deepEqual(runTogetherFaults('${{a}} \\times {{v}} = {{a}}{{v}}$', { a: 9, v: 5 }), ['95']);
   assert.deepEqual(runTogetherFaults('${{a}}x{{b|signed}}$ and ${{tens}}{{ones}}$', { a: 9, b: 5, tens: 3, ones: 4 }), []);
 });

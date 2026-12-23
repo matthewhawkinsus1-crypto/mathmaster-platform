@@ -3,6 +3,7 @@
  *
  *   signFaults(text)       two signs in a row: "x^2--x", "5x^2+-x^2"
  *   bracketFaults(text)    a bracket opened and never closed, or the reverse
+ *   exponentFaults(text)   "$x^10$" is typeset as x to the 1, then 0
  *   arithmeticFaults(text) "3-5=-1", "$\frac{2}{3}\approx0.76$", "12 divided by 4 is 5"
  *
  * Every text is the filled one, after the generator has tidied its signs, so a
@@ -19,6 +20,11 @@ export const segmentsOf = (text) => splitMathSegments(String(text ?? '')).filter
 const SIGN = '[-+−]';
 const DOUBLE_SIGN = new RegExp(`${SIGN}\\s*${SIGN}\\s*(?=[\\d(A-Za-z\\\\√π.{])`);
 const PROSE_SIGN = new RegExp(`(?<=[\\w)\\]}=(,^]\\s?)${SIGN}\\s*${SIGN}(?=[\\d(A-Za-z\\\\√π.])`);
+/** An exponent of two characters or more with no braces: only the first is raised. "^(1/3)" is braced by MathDisplay. */
+export const exponentFaults = (text) => (String(text ?? '').includes('^')
+  ? segmentsOf(text).filter((piece) => piece.math).flatMap((piece) => piece.text.match(/\S{0,12}\^\s*(?:\d{2,}|-\s*\d+)/g) || [])
+  : []);
+
 /** The doubled sign and what is round it, once per run. */
 export const signFaults = (text) => {
   if (!/[-+−]\s*[-+−]/.test(String(text ?? ''))) return [];
