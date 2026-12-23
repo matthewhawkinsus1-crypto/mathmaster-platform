@@ -7,7 +7,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 | SECURE-TEST-FACTOR-BOX-KEY, re-cut `98497a891cb6…` | **TAKE**; the owner has said yes to the fix (Q204, by the lane's note) |
 | LETTER-ALONE-FINISHES and its words, on the newest main `7ce89961f5ce` | The verdict stands, but the pair **needs a re-cut**: one record file clashes, no code |
 | WHOLE-BANK-CHECKER, new cut `430bdf8fcfe4…` on `6cfea1a5890e` | **CONFIRMED: TAKE** |
-| PATH-BANK-REGRESSION-TOLERANCE on SIMILAR-PROBLEM `4992ef0dcf00…` | **Read right. No verdict yet:** it waits for the lane's full suite and CI's browser jobs, and needs the owner's yes (it marks more strictly) |
+| PATH-BANK-REGRESSION-TOLERANCE on SIMILAR-PROBLEM `4992ef0dcf00…` | **TAKE**, once the owner says yes (it marks more strictly) and CI's browser jobs are in |
 | WHOLE-BANK-CHECKER `d3d76b7b7b8c…` on the newest main `c31cb695c453` | Red there: 132 answers were not in its record. Replaced by the new cut |
 | COMBINED-NINETEEN, third re-cut `d2a546340d01…`, and ONE-SUBMIT-IN-WORK-VIEW, re-cut `f74d7552c546…` | **Read right. No verdict yet:** it waits for CI's browser jobs on the new main |
 | LETTER-ALONE-FINISHES re-cut and its words, WHOLE-BANK-CHECKER, on `dc8f618d28a3` | Both hold on the new main, whose marking changed |
@@ -176,9 +176,9 @@ Built only, nothing run: ONE-SUBMIT alone `150b1526d1d2`, the regression patch o
 - On main as it moved while I read, `716113f5d045`, it holds too (above).
 - **It will go stale again** each time main changes a question no rule can work out. That is its purpose, but whoever lands bank content after it must expect to read those answers.
 
-## PATH-BANK-REGRESSION-TOLERANCE: read right, the verdict held
+## PATH-BANK-REGRESSION-TOLERANCE: TAKE, once the owner says yes and CI's browser jobs are in
 
-I first wrote TAKE here. The lanes lead asked for no verdict word until the lane's full suite is clean on this cut: ten tests of one file failed there under load and are being run again alone.
+I held this word until the lane's full suite was clean, as the lanes lead asked. It is now, by the lane's report: on main `716113f5d045`, 22,492 tests, 22,490 pass, 0 fail, 2 skipped, with all of the lane's stacked patches on (tree `43ad4e7bdd20`). For this patch alone its clean suite is on the cut before, `456f3e8d400a…`, which marks the same way. I accept those two together and ask for no third run. On main `7ce89961f5ce` I ran its own tests and the release check: tree `9bd151661072`, all pass.
 
 **Covers:** `claude/lane-answer-checker-survey` at `c4af914a8`, `slice-patches/PATH-BANK-REGRESSION-TOLERANCE.on-similar-problem.patch`, sha256 `4992ef0dcf002f7128c82ea68fd54689b448d75d8754b18d39e7691330c8e4c5`, on main `c31cb695c453` with SIMILAR-PROBLEM (`11dff8c75780…`) under it. My trees are `b70155c8cbf2` before and `2a6b321e23dd` after, both the lane's. I did not audit SIMILAR-PROBLEM here. An earlier cut had another audit's TAKE; I have no record of that one, so I read this one whole. The cut before it, `456f3e8d400a…` on `dc8f618d28a3`, differs only in the release identity (two files) and the bank's ledger rows, and in nothing that marks an answer; part of what follows ran on that one, as marked.
 
