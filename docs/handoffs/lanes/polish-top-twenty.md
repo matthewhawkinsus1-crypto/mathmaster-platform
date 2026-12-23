@@ -2,6 +2,35 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-23: main is now `5083a3cd6aac`: nothing recut. The browser list is split in two
+
+**The patch files and their sha256 are unchanged,** and no patch shares a file or a ledger record with this move. Each alone: ledger exit 0, its own changed platform tests exit 0. The stack with P18's `MathToolsLab.jsx` is tree `2c15d3882920c2e090db3dc8cd9fd3b9dbc0a11f`, ledger exit 0 above the P18 commit. The two platform test files main changed or added pass on it, 15 of 15. Not run on this main: the full platform suite, the browser jobs.
+
+| Patch, alone on `5083a3cd6aac` | Tree |
+| --- | --- |
+| `administration/ai-check-plain-words` | `3f18f7aa82483f078088ce0732f23be67080d473` |
+| `administration/course-table-says-what-it-does` | `7e4a192623b4aae05fcea143323b438d3b4f400e` |
+| `administration/reset-pin-looks-off` | `e7756f4f5989c220e0fb29fb60d4e122e82f36a9` |
+| `integrity-box-aligned` | `59df598a54d69aa982ccf8ed9792db08450fc0ce` |
+| `no-skip-link-on-paper` | `e65e18af14abdbd1242603ba4f25672d6656ac2c` |
+| `projector-whole-letters` | `18c0edcaa30ffa3ef5751a8b5e72672e97e3eee2` |
+| `second-set/classes-before-repairs` | `59699e4cdd9d19732c9c9d1a0a7269e7df05e4be` |
+| `second-set/demo-plain-words` | `19d4134a2f74568a8e6de7fba88fcd194d918b34` |
+| `second-set/graded-means-finished` | `18e73011c51958fbda68ca2ceb470f526797d358` |
+| `second-set/path-coverage-words` | `f5c67c2cd171aded1867ce8034688e5c12058b09` |
+| `second-set/this-week-for-a-teacher` | `4a8a3565f9238a09646ff636094bf1b09235bcbc` |
+| `section-shares-add-up` | `30b995dd8b71f25e1e44a58e6845469dde2956fc` |
+| `sign-in/google-sign-in-blocked` | `7f1f2a8c142fe52c00dceb2a65750c6162506a9f` |
+| `tied-medal` | `76c69cce52a22429150b8b06108295157fcd8cf7` |
+
+**The browser list, all 80 jobs, each once** (rig `5b720c821`), split by reading what each driver starts and opens:
+
+- **41 on `7ce89961f5ce`** (stack tree `8dc0fc27bab5`), RUNNING: they do not use the teacher test school. `browser-keyboard-sweep/chromebook-1`, `browser-keyboard-sweep/chromebook-2`, `browser-keyboard-sweep/chromebook-3`, `browser-keyboard-sweep/phone-1`, `browser-keyboard-sweep/phone-2`, `browser-keyboard-sweep/phone-3`, `certify/capabilities`, `browser`, `pass3-test-cycle-rich-tools`, `pass3-test-cycle-lifecycle`, `pass3-live-challenge-shell`, `pass3-graph-feature-rush`, `pass3-systems-rush-screens`, `pass3-graph-the-line`, `student-runtime`, `student-runtime-2`, `student-runtime-3`, `student-runtime-4`, `pass3-student-screens`, `pass3-secure-screens`, `radical-step-algebra/solves`, `radical-step-algebra/versions`, `radical-step-algebra/misses`, `radical-workshop`, `response-formats`, `accommodation-review`, `teams-family-emails`, `student`, `student-teaching`, `student-replays`, `every-question-renders`, `student-representations`, `work-view-matrix`, `certify/chromebook`, `certify/laptop`, `certify/tablet-portrait`, `certify/tablet-landscape`, `certify/iphone-portrait`, `certify/iphone-landscape`, `certify/android-narrow`, `certify/android-landscape`.
+- **39 at the end, on the newest main then:** they run the app on the teacher test school, whose test data changed, or open a teacher screen that changed. `browser-accessibility-ratchet`, `browser-accessibility-contrast-and-targets`, `browser-accessibility-keyboard-and-names`, `browser-large-text/1`, `browser-large-text/2`, `browser-large-text/3`, `browser-teacher-large-text/1`, `browser-teacher-large-text/2`, `browser-teacher-large-text/3`, `browser-teacher-a11y-sweep/1`, `browser-teacher-a11y-sweep/2`, `browser-teacher-a11y-sweep/3`, `browser-focus-not-obscured`, `browser-accessibility-math-tools-lab`, `browser-accessibility-new-teacher-view`, `pass3-student-screens-2`, `teacher`, `teacher-case-review`, `teacher-drafts`, `district-id`, `honors-ccmr`, `radical-server-grading`, `submit-and-finish`, `private-controls`, `restored-draft-focus`, `step-algebra-operand`, `app-urls`, `student-grade-journeys`, `pass3-student-journeys`, `browser-readability`, `browser-accessibility-contrast-dark`, `browser-accessibility-math-tools-lab-contrast`, `browser-accessibility-math-tools-lab-contrast-dark`, `question-editor`, `forced-colours/desktop`, `forced-colours/phone`, `forced-colours-lab/desktop`, `forced-colours-lab/phone`, `work-view-opener-cover`.
+- The jobs that run the real server functions are in the first group although `classModel.mjs` changed: its one new condition reads a mark (`sharesPeriod`) that only the teacher's screens set.
+- `browser-accessibility-ratchet` and `-contrast-and-targets` were already running on `7ce89961f5ce`; they finish there and run again at the end.
+- On `716113f5d045`, tree `0efc2e76b793`, eight jobs finished before the list moved, exit 0 each: those two, `-contrast-dark`, `-keyboard-and-names`, `browser-large-text/1` to `/3`, `browser-teacher-large-text/1`.
+
 ## 2026-12-23: main is now `7ce89961f5ce`: nothing recut, and the browser list moves here
 
 **The patch files and their sha256 are unchanged,** and no patch touches a file main changed or its ledger record. Each alone: ledger exit 0, its own changed platform tests exit 0. The stack with P18's `MathToolsLab.jsx` is tree `8dc0fc27bab526c6add283630a133e66746e95ff`, ledger exit 0 above the P18 commit. The five platform test files main changed or added pass on it, 83 of 83. Not run on this main: the full platform suite, `tests/tools`, the browser jobs.
@@ -23,7 +52,7 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 | `sign-in/google-sign-in-blocked` | `46aac8ffe4b118f085446e3a1cfcb48873b5ea2d` |
 | `tied-medal` | `febd93bbe4e5b95a78570e3e5d76161be39fe718` |
 
-**The browser list moves to `7ce89961f5ce`** (stack tree `8dc0fc27bab5`, rig `5b720c821`), all 80 jobs, as soon as the two running on `716113f5d045` end. The lead's leave of 19:28: a job not yet started that opens the step solver, multi-relation algebra or linear intercepts, or marks a step through a server, runs once, here. A search of every job's drivers, helpers and pages, ignoring case, for step algebra, radical, multi-relation, linear intercept, `equationWorkspacePlanner` and the marking servers finds none of them in only two jobs, `pass3-systems-rush-screens` and `teams-family-emails`; those two had not started and run here with the rest. The search is wide (some jobs only share a helper that names a tool). Six jobs had finished on `716113f5d045`, exit 0 each: `browser-accessibility-ratchet`, `-contrast-and-targets`, `-contrast-dark`, `-keyboard-and-names`, `browser-large-text/1` and `/2`; the search finds step algebra in all six, so they run again. **The list stays on this main from here.**
+**The browser list moves to `7ce89961f5ce`** (stack tree `8dc0fc27bab5`, rig `5b720c821`), all 80 jobs, as soon as the two running on `716113f5d045` end. The lead's leave of 19:28: a job not yet started that opens the step solver, multi-relation algebra or linear intercepts, or marks a step through a server, runs once, here. A search of every job's drivers, helpers and pages, ignoring case, for step algebra, radical, multi-relation, linear intercept, `equationWorkspacePlanner` and the marking servers finds none of them in only two jobs, `pass3-systems-rush-screens` and `teams-family-emails`; those two had not started and run here with the rest. The search is wide (some jobs only share a helper that names a tool). Six jobs had finished on `716113f5d045`, exit 0 each: `browser-accessibility-ratchet`, `-contrast-and-targets`, `-contrast-dark`, `-keyboard-and-names`, `browser-large-text/1` and `/2`; the search finds step algebra in all six, so they run again. (Split again since: see the section above.)
 
 **Owed when it ends:** the platform suite once on the whole stack, on the newest main. Main's side, by the lead's reading: CI green on `6cfea1a5890e`, run 51390600156, 101 success, 0 failed, 3 skipped.
 
