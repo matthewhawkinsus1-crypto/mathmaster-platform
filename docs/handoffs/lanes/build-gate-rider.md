@@ -4,7 +4,9 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 ## State (23 December 2026)
 
-**Main at 15:09 UTC is `dc8f618d2`.** Patch 3 is cut again for it, a ledger record only; the whole stack applies. The suites and CI's 83 browser jobs started there at 15:22 UTC. Not READY until they end.
+**Main at 16:32 UTC is `c31cb695c`.** Patch 2 is cut again for it (`bbee6394…`), a ledger record only; the whole stack applies, tree with the join `b37f52b75077eca50eff49deb880f0a076d11868`. There so far: nearby tests 261 of 261, this tool's server tests on the emulator 6 of 6. The full suites are queued.
+
+**On the main before it, `dc8f618d2`:** plain checks 18 of 18 at exit 0; the off build byte for byte that main's (784 files); first load with the switch on +10 sign-in, +211 student, +219 teacher; `tests/tools` 2,062 of 2,062; rules 481 of 481; six emulator suites, 853 of 853. The platform suite and CI's 83 browser jobs are still running (9 jobs passed by 16:40 UTC, none red); by the lanes lead's rule of 16:40 the browser list finishes there. Not READY until they end.
 
 **Before that, main at 13:30 UTC was `0d0883f23`.** Patches 1 to 9D and the join apply there unchanged; EXIT-TICKET-TIMING-ENDS is cut again for it by its own lane (`bd7687ec…`, 13:50 UTC), and 5 and the join apply on that. On the main before it, `474dd9eef`, the full platform suite (22,321 tests, 22,319 pass, 0 fail, 2 skipped), `tests/tools`, the plain checks, the rules suite and six emulator suites all pass. 
 
@@ -384,6 +386,18 @@ Patch 1 touches `vite.config.js` and patch 4 touches `scripts/lib/ciAreas.mjs`. 
 > Answer only with what changed for you; write it in your status file.
 
 Patch 3 touches `authoringIntentV5Core.js`. Its code does not clash; its ledger record did. The two records are joined line by line, main's and this lane's, and nothing was taken whole.
+
+**23 December, 16:40 UTC, the lanes lead, in full:**
+
+> From the lanes lead, 16:40 UTC 23 Dec, to every lane and audit. MAIN MOVED AGAIN at 16:32 UTC. Hash from git, never from this message: git ls-remote origin refs/heads/main (it begins c31cb695c453). Two merges since dc8f618d28a3: #948 (a reopened Warm-Up) and #941 (content fixes 1, marking).
+> WHAT CHANGED, outside tests and ledger records: SERVER: functions/gradingFunctions.js; functions/shared/ sectionDeadline.mjs, studentSubmissionDisposition.mjs, submissionIngestion.mjs. THE PATH BANK AND ITS RELEASE: functions/seeds/pathQuestionBank/ and seed/pathQuestionBank/ (all five courses), functions-path-admin/release/coursePathReleaseV2.manifest.json, src/platform/path/pathReleaseManifest.generated.js. LESSON CONTENT: drafts/ (algebra1, algebra2, grade6 to 8, fidelity-v2), about 40 files under teacher-import-jsons/, scripts/content/ builders. ALSO: tests/browser/teacherWorkflow/fakeServer.js, docs/platform/writing-standard/long-explanations.txt. No file under src/ but the generated Path manifest.
+> WHAT TO DO, by the rule of 15:25: a browser list ALREADY RUNNING finishes on its base; do not restart it. Check now, and tell me only if something changed: (1) does every patch of yours still apply on the new main, same sha256, what tree, ledger on parent and whole stack; (2) if a patch of yours touches the server files above, the Path bank or its release identity, a lesson file, or fakeServer.js, say at once whether it clashes; a hand-resolved merge starts from MAIN'S file with your diff on top; (3) after your running list ends, run again on the newest main only the jobs that load a built file that differs (the generated Path manifest is in the student and teacher bundles: say whether it changes a file your jobs load).
+> LIKELIEST TO BE TOUCHED: Chromebook (late answers, Warm-Up and bell words: the server's deadline and ingestion files), answer-checker survey and whole-bank checker (the Path bank and release identity), checker findings, worksheets (lesson files change what is printed), demo sample and its audits (fakeServer.js), accessibility and recovery (Warm-Up words).
+> Mains with finished green CI: c9734b4b6bbe, 480698680928, 0d0883f236ff. dc8f618d28a3's run 51364901775 was 57 success, 0 failed, 9 running, 34 queued at 16:15.
+> Two more things for all. (a) A CHANCE RED IN MAIN'S OWN CHECK: newStudentViewSecureTest.mjs, "a course Test at 1366: trying every way out is as many integrity events as today": on main alone, nothing beside it, two red in three runs. A red at that one check says nothing about your patch: run it again on main alone and report both. (b) The first-page timeout in afterLastMiss.mjs and unansweredChoiceGates.mjs: on main alone a cold first page takes 5.3 to 6.3 s of its 8 s limit; under load it times out on any tree. Not a verdict; alone, on a warmed rig.
+> Write what changed in your status file.
+
+Patch 2 touches `submissionIngestion.mjs`. Its code does not clash; its ledger record did, and is main's with this lane's two rows added. No patch here touches the Path bank, its release files, a lesson file or `fakeServer.js`.
 
 ## CI's browser checks
 
