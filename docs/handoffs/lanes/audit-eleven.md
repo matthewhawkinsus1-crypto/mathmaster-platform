@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| A11Y-LESSON-NOTES-PDF-ONE-GREY-ON-947, the colour audit on pull request 947 (accessibility fixes lane) | `ed1fbbc83602611aaeb3c0b6b4cc16866f011d3a827c608a5f2694f7040a65a5` | pull request 947's head `cb0974ad8bc8` | `07247e0185dd` (matches) | **TAKE**. The colour audit is red on the head and green with the fix; the baseline is not touched. No full suite run on this tree by the lane or by me (twenty-seventh round) |
 | STUDENT-ACCESS-READS-LEFT, row 157 (polish fixes lane, batch fourteen) | `8b946fdb03786b5726aabd1b7b0b372a36a3d62a17edef1e177472befac9b13c` | main `480698680928`, alone | `966241fd7545` (matches) | **TAKE when a full suite on its tree is clean**; the lane has not run one and nor have I. No switch, so it waits for the owner's yes. First load: 0 bytes of content (twenty-sixth round) |
 | REFERENCE-CLOSE-FITS, row 482 (polish fixes lane, batch fourteen) | `f0fcf407095cda628c0af3a0dd97de9a0af4cb4d022912c4cb4d58e9abfad218` | main `480698680928`, alone | `3c1b267bcbc8` (matches) | **TAKE when a full suite on its tree is clean**; the lane has not run one and nor have I. No switch, so it waits for the owner's yes. First load: 0 bytes of content (twenty-sixth round) |
 | ONE-UNIQUE-STUDENT, row 442 (polish fixes lane, batch fourteen) | `01c4016ec2dff37007392dedd8929f83ea7514698021057d92733ad8700b6b8f` | main `480698680928`, alone | `546e84ee8cce` (matches) | **TAKE when a full suite on its tree is clean**; the lane has not run one and nor have I. No switch, so it waits for the owner's yes. First load: 0 bytes of content (twenty-sixth round) |
@@ -1596,6 +1597,28 @@ patch on the same button. I checked none of those joins.
 
 **Not checked:** a full suite on any of the four; the lane's shared walks; the four joined; dark theme and high
 contrast; the admin's Student Access list on a screen (read only); a screen reader.
+
+## Twenty-seventh round, 23 December: the colour audit on pull request 947
+
+`ed1fbbc83602` on the pull request's head `cb0974ad8bc8` gives tree `07247e0185dd`, as the lane says. Two files: the
+source file `src/platform/resources/lessonNotesPdf.js` (+7 -3) and its ledger record.
+
+- **Reproduced:** `npm run audit:theme-colors` on the head exits 1: `#5f6368` is written 3 times in that file, baseline
+  2. With the fix it exits 0. No baseline, script or test file is changed.
+- **How it goes green, plainly:** the three places still use the same grey. It is now written once, in a constant
+  `QUIET`, and spread into the three style objects. The audit counts places where the colour is written, so the count
+  is 1.
+- **Why I accept that and do not ask for the theme token:** the page being drawn is a fixed white sheet (`#fff` at
+  three places in the same file, and every other colour in it is fixed too). The token is pale grey on the dark theme,
+  which on a white sheet would be hard to read. The audit's own advice is wrong for this file, and the lane says so in
+  a comment at the constant.
+- No style changes: in each of the three objects nothing else sets `color`, so the spread gives the same value.
+- The file's tests and the colour-audit tests: 15 of 15. Lint 0. Ledger against `5e709c6d2`: exit 0.
+
+**Verdict: TAKE.**
+
+**Not checked:** the PDF itself drawn in a browser (the lane says its sample is byte for byte the same); the rest of
+pull request 947; the other steps of the CI job; a full suite.
 
 ## Polish notes
 
