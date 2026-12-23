@@ -1,0 +1,114 @@
+diff --git a/docs/plans/switch-ledger/notes/weekly-path-no-empty-choice.md b/docs/plans/switch-ledger/notes/weekly-path-no-empty-choice.md
+new file mode 100644
+index 000000000..9d7ff31eb
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/weekly-path-no-empty-choice.md
+@@ -0,0 +1,13 @@
++# Weekly Path offers no choice a teacher cannot use
++
++Lane `claude/lane-goal-setting-build`. One file, `src/components/teacher/WeeklyPathControls.jsx`.
++
++Every hunk is (a), a change a teacher sees, for the owner's yes. "You select every session" leaves the list, because no screen
++lets a teacher pick a skill. A class already saved with it still sees it, with the sentence "You cannot pick the sessions
++here yet. For now, MathMaster picks them for this class." Nothing stored is changed.
++
++**Order.** The sentence is true because a student's app does not read the class's settings today. Once it does, the
++stored choice would leave a student with no sessions, unless `src/platform/path/weeklyPathGoal.js:297` is guarded in
++the same landing. So this must not land after that read without the guard.
++
++Held by `tests/platform/weeklyPathNoEmptyChoice.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
+new file mode 100644
+index 000000000..2d1929067
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"5c0d3c7d69051a09","at":"+180,3","box":"a","what":"for the owner's yes: \"You select every session\" is not offered on Weekly Path until skills can be picked; a class saved with it still sees it, and is told MathMaster picks for now (tests/platform/weeklyPathNoEmptyChoice.test.mjs)"},
++{"key":"8a466d6694970dd4","at":"+171,3","box":"a","what":"for the owner's yes: \"You select every session\" is not offered on Weekly Path until skills can be picked; a class saved with it still sees it, and is told MathMaster picks for now (tests/platform/weeklyPathNoEmptyChoice.test.mjs)"}
++]
+diff --git a/src/components/teacher/WeeklyPathControls.jsx b/src/components/teacher/WeeklyPathControls.jsx
+index 3ace89d85..c4071f873 100644
+--- a/src/components/teacher/WeeklyPathControls.jsx
++++ b/src/components/teacher/WeeklyPathControls.jsx
+@@ -168,14 +168,18 @@ export default function WeeklyPathControls({
+ 
+           <Field
+             label="Who selects the standards"
+-            hint={SELECTION_MODE_LABEL[config.selectionMode]}
++            hint={config.selectionMode === SELECTION_MODE.TEACHER_SELECTED
++              ? 'You cannot pick the sessions here yet. For now, MathMaster picks them for this class.'
++              : SELECTION_MODE_LABEL[config.selectionMode]}
+           >
+             <select
+               value={config.selectionMode}
+               onChange={(event) => update({ selectionMode: event.target.value })}
+               style={control}
+             >
+-              {Object.values(SELECTION_MODE).map((mode) => (
++              {/* No screen lets a teacher pick skills yet, so "You select every session" is not offered. A class
++                  already saved with it still sees it: the list must show what is stored, and nothing is rewritten. */}
++              {Object.values(SELECTION_MODE).filter((mode) => mode !== SELECTION_MODE.TEACHER_SELECTED || mode === config.selectionMode).map((mode) => (
+                 <option key={mode} value={mode}>{SELECTION_MODE_LABEL[mode]}</option>
+               ))}
+             </select>
+diff --git a/tests/platform/weeklyPathNoEmptyChoice.test.mjs b/tests/platform/weeklyPathNoEmptyChoice.test.mjs
+new file mode 100644
+index 000000000..2a698ebbf
+--- /dev/null
++++ b/tests/platform/weeklyPathNoEmptyChoice.test.mjs
+@@ -0,0 +1,54 @@
++// WEEKLY PATH OFFERS NO CHOICE A TEACHER CANNOT USE.
++//
++// "Who selects the standards" offered "You select every session", and no screen lets a teacher pick a skill, so the
++// choice did nothing it said. It is off the list until skills can be picked. A class already saved with it still sees
++// it, with a plain sentence, and opening the screen writes nothing. The real screen is drawn, not its source read.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { SELECTION_MODE, SELECTION_MODE_LABEL } from '../../src/platform/path/weeklyPathGoal.js';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++const PICK_ALL = SELECTION_MODE_LABEL[SELECTION_MODE.TEACHER_SELECTED];
++const CLASS = { classId: 'class-1', name: 'Algebra I, Period 1', courseLevel: 'standard' };
++let loader; let Controls; let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  Controls = (await loader.ssrLoadModule('/src/components/teacher/WeeklyPathControls.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(() => loader?.close());
++
++const open = (stored) => {
++  const saves = [];
++  const view = mount(Controls, { classes: [CLASS], selectedClassId: CLASS.classId, goalsByClass: stored ? { [CLASS.classId]: stored } : {}, onChange: (...args) => saves.push(args), now: Date.parse('2027-01-20T16:00:00Z') });
++  const field = () => findElement(view.output, (node) => node.props?.label === 'Who selects the standards');
++  const select = () => findElement(field(), (node) => node.type === 'select');
++  const choices = () => [select().props.children].flat(3).filter((node) => node?.type === 'option').map((node) => ({ value: node.props.value, label: node.props.children }));
++  return { saves, field, select, choices };
++};
++
++test('a class that has not chosen it is not offered it, and keeps the other two', () => {
++  for (const stored of [null, { selectionMode: SELECTION_MODE.AUTOMATIC }, { selectionMode: SELECTION_MODE.HYBRID }]) {
++    const screen = open(stored);
++    assert.deepEqual(screen.choices().map(({ value }) => value), [SELECTION_MODE.AUTOMATIC, SELECTION_MODE.HYBRID]);
++    assert.doesNotMatch(screen.field().props.hint, /cannot pick/);
++  }
++});
++
++test('a class already saved with it sees it selected, is told who picks, and nothing is written', () => {
++  const screen = open({ selectionMode: SELECTION_MODE.TEACHER_SELECTED, sessions: 4 });
++  assert.equal(screen.select().props.value, SELECTION_MODE.TEACHER_SELECTED);
++  assert.ok(screen.choices().some(({ value, label }) => value === SELECTION_MODE.TEACHER_SELECTED && label === PICK_ALL), 'the list shows what is stored');
++  assert.equal(screen.field().props.hint, 'You cannot pick the sessions here yet. For now, MathMaster picks them for this class.');
++  assert.deepEqual(screen.saves, []);
++});
++
++test('once such a class changes to another choice, that is what is saved, and the old one is gone from the list', () => {
++  const screen = open({ selectionMode: SELECTION_MODE.TEACHER_SELECTED, sessions: 4 });
++  screen.select().props.onChange({ target: { value: SELECTION_MODE.AUTOMATIC } });
++  assert.equal(screen.saves.length, 1);
++  assert.equal(screen.saves[0][1].selectionMode, SELECTION_MODE.AUTOMATIC);
++  assert.equal(screen.saves[0][1].sessions, 4);
++  assert.deepEqual(screen.choices().map(({ value }) => value), [SELECTION_MODE.AUTOMATIC, SELECTION_MODE.HYBRID]);
++  assert.equal(screen.field().props.hint, SELECTION_MODE_LABEL[SELECTION_MODE.AUTOMATIC]);
++});

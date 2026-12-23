@@ -1,0 +1,327 @@
+diff --git a/docs/plans/switch-ledger/notes/weekly-path-teacher-sees-the-given-week.md b/docs/plans/switch-ledger/notes/weekly-path-teacher-sees-the-given-week.md
+new file mode 100644
+index 000000000..af6afc84a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/weekly-path-teacher-sees-the-given-week.md
+@@ -0,0 +1,15 @@
++# A teacher sees the week the student was given (Students, a student, My Math Path)
++
++HELD for the owner's yes: it changes what a teacher sees. No switch: it corrects a wrong number.
++
++**What was wrong.** The tab said "0 of 4 sessions complete" and "Grade so far 0 / 100" for a student who had finished sessions this week. It planned the week again from today's evidence and looked for the finished sessions in that new plan. The Weekly Path screen was right.
++
++**What changes, in `src/components/student/MyMathPathApp.jsx` (and one line of `MyMathPathDashboard.jsx`, which leaves the box out).** The tab already asks the server for the class's sessions, and the answer already carries the week each student was given. The tab now uses it. Until the answer arrives, or when the server refuses, the weekly box is left out: before, it said "0 of 4".
++
++**What does not change.** No server function, no extra read, no new words. The student's own screen and the Path Simulator are as they were (a test holds the student's). A student with no week yet still shows the planned one.
++
++**Still open, not in this patch.** For a student with no week yet, the tab shows the default count of 4 even where the class is set to 3 (`weeklyPathGoal.js` already says so). The Learning Profile tab beside it, and the student drawer, also list a newly planned "This week"; they show no count.
++
++**A check gained lines, none was changed or loosened:** `tests/browser/accessibilityTeacherStudentDetailTabs.mjs` (D7, two assertions at each size). Two test helpers can now be given a made-up answer: `fakeFunctions.js`, `inertFirebase.mjs`; without one they answer as before.
++
++**One existing expectation was changed, because it is the line this patch changes.** `tests/platform/weeklyPathSwapWiring.test.mjs`, "the Path screen offers only frozen swaps and launches what was chosen". Old: `const weeklyGoal = assignedWeeklyGoal || unfrozenWeeklyGoal;`. New: `const weeklyGoal = assignedWeeklyGoal || givenWeeklyGoal || unfrozenWeeklyGoal;`, with a second assertion that only a teacher's read-only view has a `givenWeeklyGoal`. Main's own copy is red against this patch at that one line and nowhere else.
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+new file mode 100644
+index 000000000..b34500a2f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+@@ -0,0 +1,7 @@
++[
++{"key":"26eab9ead194d53f","at":"+384,2","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
++{"key":"640dea30b7c8984b","at":"+417,10","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
++{"key":"6fbe81081b54cd05","at":"+488,3","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
++{"key":"7660f2e9ef93d5c0","at":"+912","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
++{"key":"a3a9a7e5a419bf6d","at":"+477,4","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathDashboard.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathDashboard.jsx.json
+new file mode 100644
+index 000000000..005049f42
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathDashboard.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"56c8eb79c7da8360","at":"+35,2","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
++{"key":"78d88c50dccd2992","at":"+84","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."}
++]
+diff --git a/src/components/student/MyMathPathApp.jsx b/src/components/student/MyMathPathApp.jsx
+index 4ab777c4d..79c1e6c47 100644
+--- a/src/components/student/MyMathPathApp.jsx
++++ b/src/components/student/MyMathPathApp.jsx
+@@ -381,8 +381,8 @@ export const MyMathPathExperience = ({
+     }
+     // A teacher looking at a student's Path (Students → My Math Path) freezes
+     // nothing: the callable freezes the CALLER's week and refuses a teacher
+-    // (403), so each visit made a refused save. The view shows the week
+-    // unfrozen, as it did after that refusal.
++    // (403), so each visit made a refused save. The week the student was given
++    // comes with the teacher's completions below (`givenGoal`).
+     if (readOnly) { setAssignedWeeklyGoal(null); return undefined; }
+     // The server freezes a week exactly once, so its snapshot is reused for
+     // the rest of that week. The proposal is rebuilt whenever the live mastery
+@@ -414,7 +414,16 @@ export const MyMathPathExperience = ({
+ 
+   // Until the week is frozen it offers no swaps: the server has agreed to none.
+   const unfrozenWeeklyGoal = useMemo(() => mergeWeeklyGoalSnapshot({ proposed: proposedWeeklyGoal }), [proposedWeeklyGoal]);
+-  const weeklyGoal = assignedWeeklyGoal || unfrozenWeeklyGoal;
++  // The week this student was given, as the teacher's callable answers it. A
++  // teacher's view that planned the week again matched the student's finished
++  // sessions against slots they were never given, and read "0 of 4 sessions
++  // complete" while the Weekly Path table, which reads the same answer, counted
++  // them. None given yet: the planned week, as before.
++  const [givenGoal, setGivenGoal] = useState(null);
++  const givenWeeklyGoal = useMemo(() => (readOnly && givenGoal && givenGoal.weekKey === proposedWeeklyGoal?.weekKey
++    ? mergeWeeklyGoalSnapshot({ proposed: proposedWeeklyGoal, snapshot: givenGoal })
++    : null), [readOnly, givenGoal, proposedWeeklyGoal]);
++  const weeklyGoal = assignedWeeklyGoal || givenWeeklyGoal || unfrozenWeeklyGoal;
+ 
+   // ONE COMPLETION TRUTH. A slot is done when its Path session is COMPLETED on
+   // the server — the rule the teacher's table and the Classroom publisher use
+@@ -465,7 +474,10 @@ export const MyMathPathExperience = ({
+         // A teacher inspecting a student reads the teacher callable, which uses
+         // the same completion rule.
+         ? fetchTeacherWeeklyPathCompletions({ classId: studentRecord?.classId || studentProfile?.classId || null, weekKey: weeklyGoalWeekKey })
+-          .then((result) => ({ completions: result.byStudentId?.[studentId] || [], inProgress: [] }))
++          .then((result) => {
++            if (!cancelled) setGivenGoal(result.goalsByStudentId?.[studentId] || null);
++            return { completions: result.byStudentId?.[studentId] || [], inProgress: [] };
++          })
+         : fetchMyWeeklyPathCompletions({ weekKey: weeklyGoalWeekKey });
+     load.then(ready).catch(failed);
+     return () => { cancelled = true; };
+@@ -473,6 +485,9 @@ export const MyMathPathExperience = ({
+   const weeklyCompletions = weeklySessionFacts.weekKey === weeklyGoalWeekKey ? weeklySessionFacts.completions : null;
+   const weeklyInProgress = weeklySessionFacts.weekKey === weeklyGoalWeekKey ? weeklySessionFacts.inProgress : [];
+   const weeklyFactsStatus = weeklySessionFacts.weekKey === weeklyGoalWeekKey ? weeklySessionFacts.status : 'loading';
++  // A teacher's overview states a count about a student: until the server has
++  // answered, or when it cannot, no count is shown rather than "0 of 4".
++  const countUnknown = readOnly && !weeklyCompletions;
+   const retryWeeklyFacts = useCallback(() => setWeeklyRefreshKey((value) => value + 1), []);
+   const weeklyProgress = useMemo(
+     () => (weeklyGoal && weeklyCompletions ? evaluateWeeklyGoalProgress({ goal: weeklyGoal, completions: weeklyCompletions }) : null),
+@@ -894,7 +909,7 @@ export const MyMathPathExperience = ({
+           />
+         </div>
+       )}
+-      {activeTab === 'dashboard' && <MyMathPathDashboard studentName={studentName || 'Student'} masteryProfilesByTEKS={masteryData.masteryProfilesByTEKS} retentionSchedulesByTEKS={masteryData.retentionSchedulesByTEKS} retentionReport={retentionReport} skillProgressByTEKS={skillProgressByTEKS} recommendedTeks={recommendedTeks} courseId={courseId} pathOptions={pathOptions} assessmentContext={assessmentContextWithCoverage} weeklyGoal={weeklyGoalWithChoices} weeklyProgress={weeklyProgress} weeklyCompletions={weeklyCompletions} completedSlots={completedSlots} weeklyInProgress={weeklyInProgress} onPracticeAs={({ skillId, framework }) => { const code = teksCodeFromSkillId(skillId); if (code) startSession(code, { framework }); }} onStartSession={startSession} onStartWeeklySession={startWeeklySession} onOpenPath={() => setActiveTab('path')} />}
++      {activeTab === 'dashboard' && <MyMathPathDashboard studentName={studentName || 'Student'} masteryProfilesByTEKS={masteryData.masteryProfilesByTEKS} retentionSchedulesByTEKS={masteryData.retentionSchedulesByTEKS} retentionReport={retentionReport} skillProgressByTEKS={skillProgressByTEKS} recommendedTeks={recommendedTeks} courseId={courseId} pathOptions={pathOptions} assessmentContext={assessmentContextWithCoverage} weeklyGoal={weeklyGoalWithChoices} weeklyCountUnknown={countUnknown} weeklyProgress={weeklyProgress} weeklyCompletions={weeklyCompletions} completedSlots={completedSlots} weeklyInProgress={weeklyInProgress} onPracticeAs={({ skillId, framework }) => { const code = teksCodeFromSkillId(skillId); if (code) startSession(code, { framework }); }} onStartSession={startSession} onStartWeeklySession={startWeeklySession} onOpenPath={() => setActiveTab('path')} />}
+       {activeTab === 'progress' && (
+         <MyMathPathProgress
+           loadMasteryHistory={loadMasteryHistory}
+diff --git a/src/components/student/MyMathPathDashboard.jsx b/src/components/student/MyMathPathDashboard.jsx
+index e4138f57c..2ce6eb92b 100644
+--- a/src/components/student/MyMathPathDashboard.jsx
++++ b/src/components/student/MyMathPathDashboard.jsx
+@@ -32,6 +32,8 @@ export const MyMathPathDashboard = ({
+   // dashboard still render — the week is an addition, never a gate.
+   weeklyGoal = null,
+   weeklyProgress = null,
++  // A teacher's view before the server has answered, or when it cannot: no weekly box, rather than "0 of 4".
++  weeklyCountUnknown = false,
+   weeklyCompletions = null,
+   completedSlots = [],
+   weeklyInProgress = [],
+@@ -79,7 +81,7 @@ export const MyMathPathDashboard = ({
+           what should I do now — and the skills map, useful as it is, answers a
+           different one. It sits directly under the retention banner, above the
+           map, because that is the order the student's own attention runs in. */}
+-      {weeklyGoal && (
++      {weeklyGoal && !weeklyCountUnknown && (
+         <div style={{ margin: '0 0 22px' }}>
+           <WeeklyPathGoalPanel
+             goal={weeklyGoal}
+diff --git a/tests/browser/accessibilityTeacherStudentDetailTabs.mjs b/tests/browser/accessibilityTeacherStudentDetailTabs.mjs
+index 6506a0b06..98c3e9655 100644
+--- a/tests/browser/accessibilityTeacherStudentDetailTabs.mjs
++++ b/tests/browser/accessibilityTeacherStudentDetailTabs.mjs
+@@ -11,6 +11,8 @@
+  *   D4  Right / Left wrap, Home / End jump, Up / Down do not move focus;
+  *   D5  moving selects nothing;
+  *   D6  Enter and Space select, and the Tab stop, the panel's name and the view under it follow.
++ *   D7  My Math Path counts the sessions of the week the student was GIVEN (it read "0 of 4 sessions complete" for a
++ *       student who had done some, by planning the week again), and states no count when the server refuses to answer.
+  *
+  *   TEACHER_HARNESS_PORT=5188 npx vite --config tests/browser/accessibilityAppHarness.vite.config.mjs &
+  *   node tests/browser/accessibilityTeacherStudentDetailTabs.mjs
+@@ -101,6 +103,32 @@ try {
+       check(tag, (await selected(page)) === 'Assignments', 'D6 Enter selects Assignments');
+       await press(page, 'Tab');
+       check(tag, await page.evaluate(() => Boolean(document.activeElement?.closest('[role="tabpanel"]')) && document.activeElement?.getAttribute('role') !== 'tab'), 'D3 Tab goes from the selected tab into its panel');
++
++      // The server's answer for this student: a week of three, two of them done. Slot keys no fresh plan would make.
++      const COUNT = /\d+ of \d+ sessions complete/;
++      const pathPanel = page.getByRole('tabpanel', { name: 'My Math Path', exact: true });
++      const openPath = async () => { await page.locator(`${LIST} [role="tab"]`, { hasText: 'My Math Path' }).evaluate((tab) => tab.click()); await pathPanel.getByText('TEACHER · READ ONLY').waitFor({ timeout: 60_000 }); };
++      await page.evaluate(() => {
++        const harness = window.__mmHarness;
++        harness.weeklyPathFails = false;
++        harness.weeklyPathAnswer = ({ weekKey }) => {
++          const codes = ['A.2A', 'A.3B', 'A.5A'];
++          const sessions = codes.map((teksCode, index) => ({ slot: index + 1, weeklySlotKey: `given:${index + 1}`, skillId: `teks:${teksCode}`, teksCode, studentLabel: `Given skill ${index + 1}`, purpose: 'on_level' }));
++          const done = sessions.slice(0, 2).map((slot) => ({ status: 'completed', sessionId: `given-${slot.slot}`, completedAt: Date.now(), teksCode: slot.teksCode, accuracy: 0.8, sessionKind: 'practice', weekKey, weeklySlotKey: slot.weeklySlotKey, weeklySlot: slot.slot }));
++          return { byStudentId: { 910001: done }, goalsByStudentId: { 910001: { studentId: '910001', weekKey, goalSessions: 3, assignmentState: 'assigned', sessions } }, truncated: false };
++        };
++      });
++      await openPath();
++      await pathPanel.getByText(COUNT).waitFor({ timeout: 20_000 }).catch(() => {});
++      await page.waitForTimeout(1500);
++      const counted = (await pathPanel.innerText()).match(COUNT)?.[0] ?? 'no count';
++      check(tag, counted === '2 of 3 sessions complete', `D7 My Math Path counts the week the student was given (${counted})`);
++      await page.locator(`${LIST} [role="tab"]`, { hasText: 'Overview' }).evaluate((tab) => tab.click());
++      await page.evaluate(() => { window.__mmHarness.weeklyPathFails = true; });
++      await openPath();
++      await page.waitForTimeout(3000);
++      const refused = (await pathPanel.innerText()).match(COUNT)?.[0] ?? 'no count';
++      check(tag, refused === 'no count', `D7 and states no count when the server refuses (${refused})`);
+       check(tag, pageErrors.length === 0, `no page errors${pageErrors.length ? `: ${pageErrors.join(' | ')}` : ''}`);
+     } catch (error) {
+       check(tag, false, `could not drive the tabs: ${error.message.split('\n')[0]}`);
+diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
+index 0e03b0fd3..84b64dcc1 100644
+--- a/tests/browser/teacherWorkflow/fakeFunctions.js
++++ b/tests/browser/teacherWorkflow/fakeFunctions.js
+@@ -1320,8 +1320,10 @@ const handlers = {
+       auditHistory,
+     });
+   },
+-  getTeacherWeeklyPathCompletions: () => {
++  // `harness.weeklyPathAnswer = ({ classId, weekKey }) => answer`: a class whose students have a week.
++  getTeacherWeeklyPathCompletions: (request) => {
+     if (harness.weeklyPathFails) throw Object.assign(new Error('internal'), { code: 'functions/internal' });
++    if (typeof harness.weeklyPathAnswer === 'function') return harness.weeklyPathAnswer(request);
+     return { byStudentId: {}, goalsByStudentId: {}, truncated: false };
+   },
+   // A class's weekly Path auto-publish setting (functions/index.js
+diff --git a/tests/platform/helpers/inertFirebase.mjs b/tests/platform/helpers/inertFirebase.mjs
+index 323da36d6..08de92b20 100644
+--- a/tests/platform/helpers/inertFirebase.mjs
++++ b/tests/platform/helpers/inertFirebase.mjs
+@@ -6,7 +6,11 @@
+ const refuses = (name) => async () => { throw new Error(`${name} was called under appModuleLoader: nothing is connected.`); };
+ const handle = () => ({});
+ 
+-export const httpsCallable = (_functions, name) => refuses(`The callable ${name}`);
++// A test that is about what a screen does with a callable's answer makes that answer up here, by name.
++export const callableAnswers = new Map();
++export const httpsCallable = (_functions, name) => async (data) => (callableAnswers.has(name)
++  ? { data: await callableAnswers.get(name)(data) }
++  : refuses(`The callable ${name}`)());
+ export const getFunctions = handle;
+ export const getFirestore = handle;
+ export const initializeFirestore = handle;
+diff --git a/tests/platform/teacherSeesTheGivenWeek.test.mjs b/tests/platform/teacherSeesTheGivenWeek.test.mjs
+new file mode 100644
+index 000000000..7c5ce7741
+--- /dev/null
++++ b/tests/platform/teacherSeesTheGivenWeek.test.mjs
+@@ -0,0 +1,97 @@
++// A TEACHER SEES THE WEEK THE STUDENT WAS GIVEN (Students → a student → My Math Path).
++//
++// The tab planned the week again from today's evidence and matched the student's finished sessions against slots they
++// were never given: "0 of 4 sessions complete" for a student who had done two, while the Weekly Path table counted two.
++// The teacher's callable answers with both the sessions and the week each student was given. The real My Math Path is
++// drawn here as the roster draws it, with that callable's answer made up.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { weekKeyFor } from '../../src/platform/path/weeklyPathGoal.js';
++import { buildStudentPathOptions } from '../../src/platform/path/studentPathOptions.js';
++import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
++import { RERENDERING_SHIM, findElement } from './helpers/rerenderingComponent.mjs';
++
++const STUDENT = { id: 'student-1', classId: 'class-1', profile: { course: 'algebra1', courseLevel: 'standard' } };
++const WEEK = weekKeyFor(Date.now());
++// Slots no fresh plan would name: whatever the planner proposes today, these keys are this student's alone.
++const slot = (number, teksCode) => ({ slot: number, weeklySlotKey: `given:${number}`, skillId: `teks:${teksCode}`, teksCode, studentLabel: `Given ${number}`, purpose: 'on_level' });
++const GIVEN = { studentId: 'student-1', classId: 'class-1', weekKey: WEEK, goalSessions: 3, assignmentState: 'assigned', sessions: [slot(1, 'A.2A'), slot(2, 'A.3B'), slot(3, 'A.5A')] };
++const done = (number, teksCode) => ({ status: 'completed', sessionId: `s${number}`, completedAt: Date.now(), teksCode, accuracy: 0.8, weekKey: WEEK, weeklySlotKey: `given:${number}`, weeklySlot: number });
++const FINISHED = [done(1, 'A.2A'), done(2, 'A.3B')];
++
++let loader; let Experience; let Dashboard; let Panel; let mount; let asked; let answer;
++before(async () => {
++  loader = await startAppModuleLoader({ components: true });
++  const { callableAnswers } = await loader.ssrLoadModule('/tests/platform/helpers/inertFirebase.mjs');
++  callableAnswers.set('getTeacherWeeklyPathCompletions', (request) => { asked.push(request); return answer(); });
++  Experience = (await loader.ssrLoadModule('/src/components/student/MyMathPathApp.jsx')).MyMathPathExperience;
++  Dashboard = (await loader.ssrLoadModule('/src/components/student/MyMathPathDashboard.jsx')).default;
++  Panel = (await loader.ssrLoadModule('/src/components/student/WeeklyPathGoalPanel.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(() => loader?.close());
++
++const settle = async () => { for (let turn = 0; turn < 20; turn += 1) await Promise.resolve(); };
++/** The roster's own view of the student. Everything not made up here is the app's. */
++const open = async (reply, { studentId = 'student-1', ...over } = {}) => {
++  asked = [];
++  answer = reply;
++  const props = {
++    readOnly: true, initialTab: 'dashboard', studentId, studentName: 'Sample Student', studentProfile: STUDENT.profile, studentRecord: { ...STUDENT, id: studentId },
++    pathOptions: buildStudentPathOptions({ student: STUDENT, courseId: 'algebra1' }), courseId: 'algebra1', masteryData: { masteryProfilesByTEKS: {}, retentionSchedulesByTEKS: {} }, evidenceEvents: [], coverageOverride: { skills: {} }, ...over,
++  };
++  const view = mount(Experience, props);
++  const overview = () => findElement(view.output, (node) => node.type === Dashboard)?.props;
++  const before = overview();
++  await settle();
++  return { before, now: overview, view, props };
++};
++/** Whether the overview, drawn with what it was handed, has the weekly box. */
++const hasBox = (props) => Boolean(findElement(mount(Dashboard, props).output, (node) => node.type === Panel));
++const answered = (over = {}) => async () => ({ byStudentId: { 'student-1': FINISHED }, goalsByStudentId: { 'student-1': GIVEN, 'student-2': { ...GIVEN, goalSessions: 6 } }, truncated: false, ...over });
++
++test('the count is of the week the student was given', async () => {
++  const { now } = await open(answered());
++  assert.deepEqual(asked.map(({ classId, weekKey }) => [classId, weekKey]), [['class-1', WEEK]], 'one question to the server, the same one as before');
++  assert.deepEqual(now().weeklyGoal.sessions.map((session) => session.weeklySlotKey), ['given:1', 'given:2', 'given:3']);
++  assert.deepEqual([now().weeklyProgress.completed, now().weeklyProgress.required], [2, 3]);
++  assert.deepEqual(now().completedSlots, [1, 2]);
++  assert.equal(hasBox(now()), true);
++});
++
++test('a student with no week yet sees the planned one, and never a classmate\'s', async () => {
++  const { now } = await open(answered({ byStudentId: { 'student-3': [] } }), { studentId: 'student-3' });
++  assert.equal(now().weeklyGoal.assignmentState, 'proposed');
++  assert.equal(now().weeklyProgress.completed, 0);
++  assert.ok(now().weeklyGoal.sessions.length > 0 && now().weeklyGoal.sessions.every((session) => !String(session.weeklySlotKey).startsWith('given:')));
++});
++
++test('a week that is not the one on screen is not shown as it', async () => {
++  const { now } = await open(answered({ goalsByStudentId: { 'student-1': { ...GIVEN, weekKey: '2020-01-06' } } }));
++  assert.equal(now().weeklyGoal.weekKey, WEEK);
++  assert.equal(now().weeklyGoal.assignmentState, 'proposed');
++});
++
++test('no count is shown until the server has answered, or when it cannot', async () => {
++  const quiet = console.error;
++  console.error = () => {};
++  try {
++    const { before: first, now } = await open(async () => { throw new Error('made up: refused'); });
++    assert.equal(hasBox(first), false, 'before the answer');
++    assert.equal(hasBox(now()), false, 'after a refusal');
++  } finally { console.error = quiet; }
++});
++
++test('nothing changes for the student: their own week shows while its sessions load', async () => {
++  const here = globalThis.window;
++  const history = { state: null, replaceState() {}, pushState() {} };
++  globalThis.window = { history, location: { href: 'http://localhost/', pathname: '/', search: '', hash: '' }, addEventListener() {}, removeEventListener() {} };
++  try {
++    const weeklyPathFacts = { frozenGoal: () => GIVEN, resolve: async () => GIVEN, follow: () => () => {} };
++    const { before: first, now } = await open(answered(), { readOnly: false, weeklyPathFacts });
++    for (const shown of [first, now()]) assert.equal(hasBox(shown), true);
++    for (const shown of [first, now()]) assert.deepEqual(shown.weeklyGoal.sessions.map((session) => session.weeklySlotKey), ['given:1', 'given:2', 'given:3']);
++    assert.equal(now().weeklyProgress, null, 'the sessions have not answered');
++    assert.equal(asked.length, 0, 'and the teacher\'s question is not asked');
++  } finally { globalThis.window = here; }
++});
+diff --git a/tests/platform/weeklyPathSwapWiring.test.mjs b/tests/platform/weeklyPathSwapWiring.test.mjs
+index d110a0246..0e677b335 100644
+--- a/tests/platform/weeklyPathSwapWiring.test.mjs
++++ b/tests/platform/weeklyPathSwapWiring.test.mjs
+@@ -96,7 +96,9 @@ test('the Path screen offers only frozen swaps and launches what was chosen', ()
+   assert.match(freeze, /mergeWeeklyGoalSnapshot\(\{ proposed: proposedWeeklyGoal, snapshot: simulatedSnapshot, assignmentState: 'simulation' \}\)/);
+   assert.doesNotMatch(freeze, /\.\.\.snapshot,/, 'the raw spread kept the proposal\'s swaps on a frozen week');
+   assert.match(app, /const unfrozenWeeklyGoal = useMemo\(\(\) => mergeWeeklyGoalSnapshot\(\{ proposed: proposedWeeklyGoal \}\)/);
+-  assert.match(app, /const weeklyGoal = assignedWeeklyGoal \|\| unfrozenWeeklyGoal;/);
++  // Between the two: a teacher's read-only view shows the week the student was given, and only that view does.
++  assert.match(app, /const givenWeeklyGoal = useMemo\(\(\) => \(readOnly && givenGoal && givenGoal\.weekKey === proposedWeeklyGoal\?\.weekKey\s*\? mergeWeeklyGoalSnapshot\(\{ proposed: proposedWeeklyGoal, snapshot: givenGoal \}\)\s*: null\)/);
++  assert.match(app, /const weeklyGoal = assignedWeeklyGoal \|\| givenWeeklyGoal \|\| unfrozenWeeklyGoal;/);
+ 
+   const choices = region(app, 'const weeklyGoalWithChoices = useMemo(', '}, [weeklyGoal,', 'weekly choices');
+   // Raw completions: each carries the slot key its session was launched with.

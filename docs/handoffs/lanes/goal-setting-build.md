@@ -18,6 +18,9 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Teacher: Students, a student, My Math Path | "0 of 4 sessions complete" and "Grade so far 0 / 100" for a student who has done sessions this week. Weekly Path shows the right count | yes | teacher, visitor | `src/components/student/MyMathPathApp.jsx:467` (main `2e9ff54b9927`). This lane's held patch `WEEKLY-PATH-TEACHER-SEES-THE-GIVEN-WEEK` | made-up school in the real app, in the browser |
+| Teacher: Students, a student, Learning Profile (and the student drawer), "This week" | It lists a newly planned week, not the one the student was given. No count is shown, so nothing contradicts it on the same screen. Read in the code, not seen | no | teacher | `src/components/teacher/StudentsRoster.jsx:296`, `src/app/teacher/useTeacherAnalytics.js:273`. Raised | none |
+| Teacher: Students, a student, My Math Path, the greeting | "Welcome back, Dunn, Harper!" and "Your weekly target": the student's own words, name turned round, on a teacher's screen | yes | teacher, visitor | `src/components/student/MyMathPathDashboard.jsx`. Raised | made-up school in the real app, in the browser |
 | Teacher: Weekly Path, "Sessions per week", choose 5 or 6 for a regular class; then a student opens My Math Path and presses Start session 1 | The student reads "This skill could not start. This weekly commitment has not been assigned yet." and can start none of the week. The teacher sees 0% for everyone, and no reason | yes | teacher; student | `src/App.jsx:2282` (main `e9327740ce0d`). Raised to the integrator | made-up school on the emulators, in the browser |
 | Teacher: Weekly Path, change something for one class, then move to another class | The second class shows the FIRST class's settings, and the next click saves them all onto it: due day, readiness, intervention mode | yes | teacher | `src/components/teacher/WeeklyPathControls.jsx:79`. This lane's held patch `WEEKLY-PATH-SETTINGS-STAY-WITH-THEIR-CLASS` | made-up school on the emulators, in the browser |
 | Teacher: Weekly Path, "Who selects the standards", choose "You select every session" | No screen lets the teacher pick the skills, and nothing says so. MathMaster goes on choosing. (This row first said the class gets no sessions; that was wrong) | yes | teacher | `src/components/teacher/WeeklyPathControls.jsx:173`. This lane's held patch `WEEKLY-PATH-NO-EMPTY-CHOICE` | made-up school on the emulators, in the browser |
@@ -36,6 +39,30 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page, with "All classes" in the top bar. Needs goals on | The bar says all classes; the page shows the first one | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx`) | harness school |
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
+
+## 2026-12-23 10:21 UTC: a teacher's My Math Path said "0 of 4 sessions complete" for students who had done some
+
+**HELD for the owner's yes. Its CI browser jobs are still to run, so this is not a delivery yet.**
+**`slice-patches/given-week/WEEKLY-PATH-TEACHER-SEES-THE-GIVEN-WEEK.patch`, sha256 `d6a284b79be9e81cb34faec10a9e565796c05858cf1509e6ad9439d82cd0e229`,** tree `ce7a8d23066bb9dcd76cdf4a7efed2b7136a59bf` on main `2e9ff54b9927`.
+
+**Reproduced on main, in the real app behind the seal,** with a made-up student whose week is 3 sessions, 2 of them done. Laptop and phone both read "0 of 4 sessions complete" and "Grade so far 0 / 100". With the patch: "2 of 3 sessions complete" and "69.33 / 100". Pictures: `slice-patches/given-week/pictures/`. I did not run it on the demo school itself; the 27 of 32 figure is the demo sample lane's.
+
+**Cause.** `src/components/student/MyMathPathApp.jsx:467-468`. The tab asks `getTeacherWeeklyPathCompletions`, whose answer holds the finished sessions AND the week each student was given. The tab kept the first and dropped the second, then looked for the sessions in a week planned again from today's evidence.
+
+**Cure.** Use the given week from that same answer. Until it arrives, or if the server refuses, the weekly box is left out: main says "0 of 4" then too. Files: `MyMathPathApp.jsx` and one line of `MyMathPathDashboard.jsx`. Nothing of the integrator's, no server function, no extra read, no new words. The student's own screen is unchanged, and a test holds that.
+
+**Tests.** `tests/platform/teacherSeesTheGivenWeek.test.mjs`, 5 tests; the count and the "no count yet" tests are red on main. Nine mutants, all red. Ledger exit 0 (all (d), a fix). Lint, build, budget and app-hook ledger exit 0. First load: no file's content changed. Full platform suite: not run yet on this patch.
+
+**Edits to existing checks, named as the 09:21 rule asks:**
+1. `tests/platform/weeklyPathSwapWiring.test.mjs`, "the Path screen offers only frozen swaps and launches what was chosen". Old: `const weeklyGoal = assignedWeeklyGoal || unfrozenWeeklyGoal;`. New: `const weeklyGoal = assignedWeeklyGoal || givenWeeklyGoal || unfrozenWeeklyGoal;`, plus an assertion that only a teacher's read-only view has a `givenWeeklyGoal`. Reason: it is the line the patch changes. Main's own copy against the patch: exit 1, red at that one line; with that line taken out, 7 of 7 pass.
+2. `tests/browser/accessibilityTeacherStudentDetailTabs.mjs`: lines added only (D7). The new copy is exit 1 on main, red at D7 only, and exit 0 with the patch. Main's own copy is exit 0 with the patch.
+3. `fakeFunctions.js` and `helpers/inertFirebase.mjs` can be handed a made-up answer; without one they answer as before.
+
+**Left alone.** With no week given yet, the tab shows the default 4 even where the class is set to 3. That needs a prop through `TeacherWorkspace.jsx`.
+
+**It overlaps the Q253 patch only in a ledger list.** All four held patches join on `2e9ff54b9927`: tree `31645c0c040b45e5494172cd0306d7f99b4226e8`, ledger exit 0, budget exit 0. First load, names held still: +45 student, +80 teacher, all Q253's. The two ledger lists that overlap must be joined, not picked.
+
+**How the rest will be checked.** The settings patch finishes its 22 jobs alone. The other three are then run as one joined tree, as the lane rules allow for a stack; a red one is split down to its patch.
 
 ## 2026-12-23 07:47 UTC: the browser-check rule, and what is running
 
