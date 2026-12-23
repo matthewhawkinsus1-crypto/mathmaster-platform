@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| STANDARDS-TEXT-AFTER-FIRST-PAINT, third cut (screens lane) | `2a5a1e97e9d6bb27a0f1176bbb8982a45a5a3fa9cd5d6acb6497438fd346f1b1` | main `5083a3cd6aac` | `466d6e333acb` (matches) | **TAKE when the lane's full suite on this tree is clean, with the owner's yes by number.** The second cut's suite had 1 fail; I agree the test was at fault, not the module (forty-fourth round, "The third cut"). First load on this main, exact gzip bytes as built: student Home **-7,281**, teacher Home **-7,176**, sign-in -7. Replaces the two rows for the earlier cuts |
 | LC-DEMO-06, recut with the browser check, row 83 (Live Challenge lane) | `e9ed8dd079bb18d6cb34b5527817ae65155c31709dfc94b5fea1c95e466854ba` | main `0d0883f236ff` | `f55fc671bdae` (matches) | **TAKE when a full suite is clean** (forty-eighth round, "The joined cut"). The product change is byte for byte the one I took; one commit adds the polish lane's browser check (its three files unchanged), a CI step and its row in the CI list test. 25 of 25 in both fonts; planted fault red in the browser check (5 fail) and the fast test. If the integrator takes this, COUNTDOWN-IN-ITS-BOX is not also needed |
 | LC-DEMO-02, recut: a long equation is drawn smaller, not cut off (Live Challenge lane) | `b4c7fc626d5b9e6aa983992aabd35e2c2354751dedb90ef9a1356daaa7b36c29` | main `0d0883f236ff` | `0c974ca610df` (matches) | **TAKE when a full suite is clean** (forty-eighth round). Replaces my TAKE on the first cut `29108cb4897a`, which had a real fault I missed: under the new check 7 of 99 equations ran past the box at 1024 wide and 35 of 50 at 390. The recut: 299 of 299 whole in both fonts; two planted faults red. First load, exact gzip bytes with hash names normalised: student Home +17, teacher Home +17, sign-in 0 (as built: -22, -40, -4) |
 | LC-DEMO-10 and LC-DEMO-11 (Live Challenge lane) | | | | **Withdrawn by the lane**: another lane's patches mend the same faults. My TAKE on them no longer applies to anything |
@@ -2695,6 +2696,40 @@ find a standard by a word from its sentence). The change asked for is done.
 
 The lane also reports, on a harness built as for production: the wording held back four seconds, the panel drew
 once and whole; refused, the panel showed the short names. Its word, not mine.
+
+### The third cut `2a5a1e97e9d6`
+
+The lane's full suite on the second cut was not clean: 22,460 tests, 1 fail, 2 skipped. The fail was
+`studentPanel.test.mjs`, "every card carries a plain-language reason and no reason codes": a card had no
+description. The third cut is on main `5083a3cd6aac`, tree `466d6e333acb`, as the lane says; ledger exit 0.
+Against the second cut the only changed lines are one import of the wording in that test, with its comment. The
+test's assertions are the same.
+
+**Was the test at fault, or the module?** The test, as I read it.
+
+- `studentPanel.js` copies a skill's description onto a card when the card is made. So a card made before the
+  wording arrives has none. That is a real property of the patch, and the question is whether any screen makes
+  cards that early.
+- Three files use the module. `RecommendedSkills.jsx` is in the first load and waits for the wording before it
+  makes cards (my planted fault for that was red, first cut). `MyMathPathApp.jsx` and `MyMathPathDashboard.jsx`
+  are loaded on demand, and by my own trace of their imports each brings the full registry.
+- I planted a fault to test that trace: I removed the import the lane's reader test leans on (`pathMap.js`) from
+  both files. The reader test stayed green, and rightly: the wording still reaches both through
+  `MyMathPathWheel.jsx` and `strandConfig.js`. So the two screens have it by two roads.
+- The module cannot bring the wording itself: it is in the first load, and that would put the 7 KB back.
+
+The test loaded the module alone, which no screen does. Giving it the wording restores what it tested on main.
+
+| Check on the third cut | Result |
+| --- | --- |
+| `studentPanel.test.mjs` and `standardsTextAfterFirstPaint.test.mjs` | 21 of 21 |
+| First-load budget, my build | within baseline |
+| Bytes as built, main `5083a3cd6aac` to patched | sign-in 137,017 to 137,010; student Home 706,398 to 699,117; teacher Home 821,011 to 813,835 |
+| Hash names normalised | -4, -7,282, -7,227 |
+
+**One thing for the lane, not a change I require:** a card keeps whatever description it had when it was made. A
+future screen that makes cards without waiting would show the short name with no test failing, unless it imports
+`curateStudentPanel` by name, which the reader test does look for.
 
 **Not checked:** the production build in a browser (mine was the dev server, where a page's files load one by one);
 the panel drawing once, not twice, while the sentences are on their way, and the sentences refused (the harness
