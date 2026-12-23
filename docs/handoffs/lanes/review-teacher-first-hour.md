@@ -287,6 +287,46 @@ Claimed at the lead's request, 23 December. Main `870b3d78159b`, the teacher har
 | 59 | SERIOUS (their rank 7) | SHOWN, both views, 1440 and 1024. S53 | The lesson's panel opened from Assignments: "0 working now", "8 not signed in". Opened from Home at the same time: 3 working, 4 not signed in. App reads presence only on Home and Classes (`useTeacherPresence.js:28`); the panel was handed nothing. By reading, it is the same from the Gradebook. | Untrue, about children in the room. | **Cut: `slice-patches/assignment-panel-presence.patch`** (S54, S55) |
 | 60 | SERIOUS (their rank 6) | SHOWN by their picture; seen here on "Open Linear Functions — Review in Assignments" | In the Library, pressing a lesson's title opens the Assignments list. The lesson does not open. | They wanted to read the mathematics and lost the lesson. | **Not cut; held.** In `AssignmentLibraryBase.jsx:400`, the title calls a new `onOpenAssignment(assignment.id)` and its label becomes "Open …"; in `TeacherWorkspace.jsx:1220`, pass `onOpenAssignment={(id) => startTeacherPreview(id)}`, what "View as Student" calls. The rest of the row can go on opening the list. To check when cutting: that leaving the preview comes back to the Library, and a lesson that was never assigned. |
 
+## A browser that refuses to store anything: nobody can sign in (finding 61)
+
+Added 2026-12-23 01:59 UTC. First found by the Safari and Firefox lane (its finding 1). Main `870b3d78159b`, the emulators behind the block-and-log rig. **SERIOUS for whoever has it.** Claimed; **not cut: the cure needs `src/firebase.js`, which waits for the integrator.**
+
+Refused two ways: by script, one store at a time, and **for real, with Chromium's own "block all cookies" setting**, which refuses all three.
+
+| What is refused | Student, ID and PIN | Teacher, email and password |
+|---|---|---|
+| Nothing | In | In |
+| Session storage | The form stays and says nothing | The same |
+| Local storage | "Something went wrong on this screen" (S57) | "Loading your MathMaster workspace…", still there after 9 seconds |
+| Only the database | In | In |
+| **The browser's own setting: all of it** | **The form stays and says nothing (S56)** | **The same** |
+
+- **A session from before** the refusal: the sign-in form, as if signed out. Correct, but it cannot be got past.
+- **Google:** not tested. The rig refuses the Google script it needs. (With that script refused, the screen says "Firebase: Error (auth/internal-error)."; P36 cures that wording.)
+
+**Why.** (1) `authService.js:134` asks Firebase to keep the session where it cannot be kept, and the sign-in fails after the server has said yes. (2) The form is silent because the browser's error has a number for a code (18), and `describeAuthError` stops on it (`code.startsWith is not a function`). **P36 has the same hole.** (3) The saved copy that `src/firebase.js` asks for reads local storage, and Firestore stops when it is refused.
+
+**Who really has this, by documentation**
+
+| Case | Refused? | Source |
+|---|---|---|
+| A managed Chromebook or Chrome with `DefaultCookiesSetting` = 2 | Yes. The policy's own words for it: "Do not allow any site to set local data". It covers Chrome OS from version 11. The same setting, set as a person sets it, was tried here | [Chromium's policy file](https://raw.githubusercontent.com/chromium/chromium/main/components/policy/resources/templates/policy_definitions/ContentSettings/DefaultCookiesSetting.yaml) |
+| A person who blocks all cookies | Yes in Chromium (seen). In other browsers "probably", in MDN's word | [MDN, sessionStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/sessionStorage) |
+| Safari with cookies blocked | Reported by users in WebKit's own tracker, in an old thread; not tried here | [WebKit bug 154448](https://bugs.webkit.org/show_bug.cgi?id=154448) |
+| Private and incognito windows, Safari's too | **No.** Storage works and goes when the window closes | [MDN, Web Storage](https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API), [WebKit](https://webkit.org/tracking-prevention/) |
+| An app's own browser on Android (WebView) | Off unless the app turns it on: "The default value is false" | [Android, WebSettings](https://developer.android.com/reference/android/webkit/WebSettings) |
+
+**The smallest cure, tried in a scratch copy.** With all of it, a student and a teacher get in under the browser's own setting. The student's six pages and the teacher's screens of the usual view open, with no error on a page. A reload signs them out.
+
+1. `src/auth/authService.js`: where the store cannot be written, keep the session in memory (Firebase's `inMemoryPersistence`), and leave the Classroom two-hour session alone.
+2. `src/auth/authErrorText.js:30`: `String(error.code || '')`, so no refusal is ever silent again.
+3. `src/LoginScreen.jsx`: in place of "Keep me signed in on this device": "This browser is not keeping you signed in. You will need to sign in again if you close or reload this tab." (S58). "Or reload" is added because it is so.
+4. **`src/firebase.js:16-18`, for the integrator:** ask for the saved copy (`localCache: persistentLocalCache(…)`) only when `window.localStorage` can be read; otherwise `initializeFirestore(app, {})`. Without this, parts 1 to 3 turn the silent form into the crash screen.
+
+**First load, by content, as tried:** 146 compressed bytes on sign-in, 185 on the student's Home, 187 on the teacher's Home.
+
+**What the cure does not give:** such a browser cannot keep unsent work on the device either ("The user denied permission to access the database"), so work not yet saved is lost on a reload.
+
 ## For the Recovery build lane
 
 Added 2026-12-22 18:10 UTC, at the lead's request: findings 27, 28, 29 and 30. Seen on main `d542afea7`; every line below was checked again on `origin/main` on 22 December. The owner's yes to turning in saved Recovery answers is Q196, as told by the lead. I have not seen its exact words, so take the rule from the lead and not from here.

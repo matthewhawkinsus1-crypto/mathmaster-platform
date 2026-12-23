@@ -17,7 +17,9 @@ pkill -TERM -f rig/start.sh             # stops everything and removes the two f
 | `firebase.js`, `firebaseApp.js`, `vite.config.mjs` | The two modules with the live project's settings are swapped for ones on the emulators, project `demo-first-hour`. |
 | `start.sh`, `firebase.emulators.json`, `school.mjs`, `drive.mjs` | Start and stop, the ports, the school, the walk. |
 
-**What it logged on 2026-12-23** (sign-in and its errors, "Continue with Google", every screen of both teacher views but Math Tools in the new one, a student's first sign-in and pages):
+`openLocalOnly({ blockAllSiteData: true })` opens the full Chromium with its own "block all cookies" setting, so the browser itself refuses all storage.
+
+**What it logged on 2026-12-23** (sign-in and its errors, "Continue with Google", the teacher's screens in both views, a student's six pages). `drive.mjs` counts every press, and names what it could not press: five Setup screens in the usual view, which the new view opened, and Math Tools in the new view, left out on purpose. **The first two runs that day did not open the student's pages after Home**, and did not say so; the count was added for that.
 
 - The browser tried one address: `https://apis.google.com/js/api.js`, a script, no body, only when "Continue with Google" is pressed.
 - The emulators' processes tried three hosts at start: `metadata.google.internal`, `169.254.169.254` (is this a Google machine?) and `registry.npmjs.org` (`npm show`, a version check).

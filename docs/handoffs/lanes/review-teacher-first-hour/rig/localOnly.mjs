@@ -23,16 +23,29 @@ export const isLocal = (address) => {
   return ['data:', 'blob:', 'about:'].includes(url.protocol) || LOCAL.has(url.hostname);
 };
 
-export async function openLocalOnly({ log = null, context: contextOptions = {} } = {}) {
-  const browser = await chromium.launch({
-    env: Object.fromEntries(Object.entries(process.env).filter(([name]) => !/proxy/i.test(name))),
-    args: ['--no-sandbox', '--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1 , EXCLUDE localhost'],
-  });
+const launchOptions = () => ({
+  env: Object.fromEntries(Object.entries(process.env).filter(([name]) => !/proxy/i.test(name))),
+  args: ['--no-sandbox', '--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1 , EXCLUDE localhost'],
+});
+
+export async function openLocalOnly({ log = null, context: contextOptions = {}, blockAllSiteData = false } = {}) {
+  // Chromium's own "block all cookies" setting, as a person or a school's policy sets it: the browser itself then
+  // refuses localStorage, sessionStorage and IndexedDB (the full browser only: the headless shell ignores it). One profile, so one context, opened with that preference.
+  let profile = null;
+  if (blockAllSiteData) {
+    profile = fs.mkdtempSync('/tmp/local-rig-profile-');
+    fs.mkdirSync(`${profile}/Default`);
+    fs.writeFileSync(`${profile}/Default/Preferences`, JSON.stringify({ profile: { default_content_setting_values: { cookies: 2 } } }));
+  }
+  const settings = { serviceWorkers: 'block', timezoneId: 'America/Chicago', viewport: { width: 1440, height: 900 }, ...contextOptions };
+  const only = profile ? await chromium.launchPersistentContext(profile, { channel: 'chromium', ...launchOptions(), ...settings }) : null;
+  const browser = only || await chromium.launch(launchOptions());
   const refused = [];
   let local = 0;
   const refuse = (entry) => { refused.push(entry); if (log) fs.appendFileSync(log, `${JSON.stringify(entry)}\n`); };
   const newPage = async (options = {}) => {
-    const context = await browser.newContext({ serviceWorkers: 'block', timezoneId: 'America/Chicago', viewport: { width: 1440, height: 900 }, ...contextOptions, ...options });
+    const context = only || await browser.newContext({ ...settings, ...options });
+    if (only) await only.unrouteAll();
     await context.route('**/*', (route) => {
       const request = route.request();
       if (isLocal(request.url())) { local += 1; return route.fallback(); }
@@ -53,6 +66,7 @@ export async function openLocalOnly({ log = null, context: contextOptions = {} }
     const handler = await page.evaluate(() => fetch('https://blocked.invalid/handler').then(() => 'ANSWERED', () => 'refused'));
     if (handler !== 'refused' || refused.length !== before + 1) throw new Error('the request handler did not refuse a non-local host');
     refused.length = before;
+    if (only) { await page.close(); return; }
     await page.context().close();
     const bare = await browser.newContext(); // no handler: the host rules alone
     const barePage = await bare.newPage();
@@ -65,6 +79,7 @@ export async function openLocalOnly({ log = null, context: contextOptions = {} }
     newPage, refused,
     close: async () => {
       await browser.close();
+      if (profile) fs.rmSync(profile, { recursive: true, force: true });
       const hosts = {};
       refused.forEach(({ url }) => { const { host } = new URL(url); hosts[host] = (hosts[host] || 0) + 1; });
       console.log(`local requests: ${local}; refused, not local: ${refused.length} ${JSON.stringify(hosts)}`);
