@@ -9476,7 +9476,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.7D:gen-identity-inverse",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -9489,7 +9489,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "For the nonzero number {{a}}, which statement shows the multiplicative inverse property?",
+      "prompt": "Which statement shows the additive inverse property for the number {{a}}?",
       "choices": [
         {
           "id": "inverse",
@@ -9516,7 +9516,7 @@
         "headline": "Additive inverses combine to zero.",
         "reasoning": [
           "${{a}}$ and $-{{a}}$ are opposites, so their sum is zero.",
-          "Put both quantities in the same form or use the same measure before deciding which is greater."
+          "${{a}}+0={{a}}$ shows the identity property, and ${{a}}+x=x+{{a}}$ shows the commutative property."
         ],
         "answerSummary": "${{a}}+(-{{a}})=0$"
       },
@@ -9524,7 +9524,7 @@
         "Check the relationship in the question before trying again."
       ],
       "supportHints": [
-        "Identify the quantities that are connected, then use that connection."
+        "Which number do you add to a number to get back to 0?"
       ],
       "generator": {
         "parameters": {

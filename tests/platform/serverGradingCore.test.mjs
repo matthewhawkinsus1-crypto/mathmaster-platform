@@ -294,15 +294,12 @@ test('a browser Submit, a queued ingestion and a deadline finalization record th
   );
 });
 
-test('a submission an OLD client queued with an opaque tool string is kept on the legacy sanitized path, not lost', () => {
+test('a submission an OLD client queued with an opaque tool string is held for a teacher, not lost and not marked', () => {
   const envelope = envelopeFor({ question: OPERATIONS, response: { kind: 'opaque', type: 'complexPlaneLab', value: '{"real":"-8","imaginary":"1"}', fields: [] } });
   assert.deepEqual(serverCanRegradeEnvelope({ envelope, question: OPERATIONS }), { regrade: false, reason: 'legacy-unstructured-response' });
   const built = buildIngestedAttempt({ envelope, assignment: ASSIGNMENT, question: OPERATIONS, canonicalRecord: null, ingestedAt: CAPTURED_AT + 1000 });
-  assert.equal(built.blocked, false);
-  assert.equal(built.gradedBy, 'client');
-  assert.equal(built.record.serverGradingReason, 'legacy-unstructured-response');
-  // Bounded exactly as before: one attempt, never more.
-  assert.equal(built.record.totalAttempts, 1);
+  // Held: the device keeps the work, and no mark or try is written for it.
+  assert.deepEqual([built.blocked, built.reason, built.record], [true, 'legacy-unstructured-response', undefined]);
 });
 
 test('the server grades the question QuestionEngine renders: runtime repair and the word-problem layer are applied', () => {

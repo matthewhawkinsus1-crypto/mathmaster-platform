@@ -99,6 +99,12 @@ export function renderAssignmentsTab(scope) {
     visibleAssignmentIds,
     visibleAssignments,
   } = scope;
+  // The Library lesson being assigned belongs to no class yet, so the list of a
+  // selected class leaves it out; but its class and date boxes are drawn in its
+  // card. It stays on screen until its editor closes.
+  const lessonBeingAssigned = assignments.find((assignment) => assignment.id === editingAssignmentId
+    && isLibraryAssignment(assignment) && !visibleAssignmentIds.includes(assignment.id));
+  const shownAssignments = lessonBeingAssigned ? [...visibleAssignments, lessonBeingAssigned] : visibleAssignments;
   return (
             <div>
               {/*
@@ -123,7 +129,7 @@ export function renderAssignmentsTab(scope) {
                 <h2 style={{ margin: 0 }}>
                   Assignments
                   <span style={{ marginLeft: '10px', fontSize: 'calc(14 * var(--mm-px))', fontWeight: 600, color: 'var(--mm-ink-muted)' }}>
-                    {visibleAssignments.length} {assignmentListIsFiltered ? 'shown' : 'total'}
+                    {shownAssignments.length} {assignmentListIsFiltered ? 'shown' : 'total'}
                   </span>
                 </h2>
                 <SearchField
@@ -183,7 +189,7 @@ export function renderAssignmentsTab(scope) {
                   <button type="button" onClick={() => setLibraryNavigation(null)} style={{ padding: '6px 10px', border: '1px solid #1a73e8', borderRadius: '6px', background: 'var(--mm-surface)', color: 'var(--mm-primary)', fontWeight: 'bold', cursor: 'pointer' }}>Clear filter</button>
                 </div>
               )}
-              {visibleAssignments.length === 0 && (
+              {shownAssignments.length === 0 && (
                 <EmptyState
                   icon={assignmentSearch ? '🔍' : '📄'}
                   title={assignmentSearch ? `No assignments match “${assignmentSearch}”` : 'No assignments here yet'}
@@ -365,6 +371,7 @@ export function renderAssignmentsTab(scope) {
                 nowValue: now,
                 gradingPeriodSettings,
                 flat: assignmentListIsFiltered,
+                ...(lessonBeingAssigned && { assignments: shownAssignments }),
               });
               return listGroups.map((group) => {
                 const holdsOpenEditor = group.assignments.some((assignment) => assignment.id === editingAssignmentId || assignment.id === movingFolderAssignmentId);

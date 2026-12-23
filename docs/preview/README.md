@@ -159,13 +159,13 @@ Devon's Home in today's view, to compare: ![](laptop-devon-6-home-in-todays-view
 
 | Part | From | Audited |
 | --- | --- | --- |
-| Home, Assignments, one assignment, the question page, Grades, Late Passes, the top bar and More, My Path, Rewards, Tests, Recovery | the places lane's nine groups ready to merge (`6be0680b0`), exactly as they would merge | groups 1 to 8: yes, and asked again after a re-cut; group 9 (Home's loading, "Practice this skill"): not yet |
-| Moving examples, fill-in notes, and "Tips" | moving explanations lane, with MOVING-BACK and the newest NOTES-CLOZE | no, except "Tips" |
+| Home, Assignments, one assignment, the question page, Grades, Late Passes, the top bar and More, My Path, Rewards, Tests, Recovery | the places lane's nine groups ready to merge (`235de3542`), exactly as they would merge | groups 1 to 8: yes, and asked again after a re-cut; group 9 (Home's loading, "Practice this skill"): not yet |
+| Moving examples, fill-in notes, and "Tips" | now in MathMaster's own code (`main`, #923), still switched off there | yes |
 | My goal, and the teacher's page of goals | goal setting lane, S1 corrections, E1, E2, E3, small numbers and its wording | the lane says E1 and E2 were; not checked here |
 | The new teacher view | teacher view lane, the iPad fix (T1) and P1 to P25 | no |
 | The ten teacher guides and the "?" | teacher guides lane; the "?" cut again by the teacher view lane to fit the new view | yes |
 | Live Challenge sound (not listened to by the script) | Live Challenge sound lane | see that lane |
 
-All of it sits on `main` at `2e9ff54b9`. The one thing left out is the teacher lane's switch that would make the new view the default.
+All of it sits on `main` at `c9734b4b6`. The one thing left out is the teacher lane's switch that would make the new view the default.
 
 (For whoever updates this: `node scripts/preview-new-student-view-drive.mjs`, with the school running, tries all of the above and retakes the pictures; `node scripts/preview-elements-walk.mjs` does the same for elements.md (run it again with `--phone`).)
