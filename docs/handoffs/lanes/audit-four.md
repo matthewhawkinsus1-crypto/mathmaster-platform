@@ -1,4 +1,4 @@
-STATE: under way (2026-12-23, 19:25). Adding cases to the deletion acceptance test. Waiting for: the preview lane's third cut of PURGE-DELETION-LEFTOVERS; the frame lane's patches (after audit seven); then R5 (by what changed), then R7.
+STATE: under way (2026-12-23, 19:37). Nothing running. Waiting for: the preview lane's third cut of PURGE-DELETION-LEFTOVERS; the frame lane's patches (after audit seven); then R5 (by what changed), then R7.
 
 Open verdicts (patch, the head I read, what is owed, by which lane):
 - REAL-RULES-BROWSER-HARNESS (last-three-switches lane), sha256 `a500bff9…`, tree `25cc71e99`, on `main` `dc8f618d2`: TAKE, nothing owed. Tests only. No workflow runs it, so someone must run it by hand before the read-scope switches go on.
