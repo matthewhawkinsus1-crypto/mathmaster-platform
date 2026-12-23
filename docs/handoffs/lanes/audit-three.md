@@ -2,6 +2,27 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## "Reset PIN" looks off when it is: TAKE; the AI check: nothing moved
+
+**Covers:** `claude/lane-polish-top-twenty` @ `2d9e9f1f1`, on main `e9327740c`.
+
+| Patch | sha256 | Tree | Verdict |
+|---|---|---|---|
+| `reset-pin-looks-off` (AD-8) | `f060207cb96b` | `4fd4263daed2` | **TAKE** once the owner says yes |
+| `ai-check-plain-words` (AD-1) | `3cf5c144dbdb` | `7778018ba22a` | **CONFIRMED** still: the same file, byte for byte, that I confirmed on `44403d0d1fe9` |
+
+My trees for AD-8 alone and for the two together (`fb70f5a21916`) are the lane's.
+
+**AD-8 changes looks only.** One value in one line: how faded the button is drawn. When it is off, what pressing it does, who may use it and what is recorded are main's lines, untouched, and no server file changes. On Student Access in the made-up school, 1366 by 768, behind my network block: 28 students have no PIN, and all 28 buttons are off on main and with the patch. On main they are drawn at full strength; with the patch, faded like a button at work.
+
+The tests and the ledger pass on each, and AD-8's test goes red with the old line. First load by content, both together: 0, no file changed.
+
+**Raise only:** over the button that is off, the pointer is still the hand that says "press me", as on main.
+
+**Not run:** the whole suite, which the lane ran on the two together (22,163, 0 failed, 2 skipped), and the same button under Administration, which is the same code. The made-up school has no student with a PIN, so I did not see a live button beside a faded one.
+
+**For the owner:** "May the *Reset PIN* button be drawn faded for a student who has no PIN to reset? It is already off."
+
 ## Two demo evidence re-cuts: both CONFIRMED
 
 **Covers:** `claude/lane-demo-evidence-screens` @ `da137b210`, each alone on main `2e9ff54b9927`. Both trees I rebuilt are the lane's.
