@@ -28,7 +28,11 @@ Branch `claude/lane-demo-sample-work` at `415b31c50`. The lane has put in most o
 
 **Every one of the owner's sentences is now true on screen, 4.6 included.** The made-up school these eight make is byte for byte the one I walked on Setup → Schedule and Goals. The other screens were walked on the cut before, whose school differs by one record only, the one Setup reads.
 
-Ran on these eight: the eight test files for this work, 58 of 58; the video school's 702 records, unchanged. My full suite is still running, on the same code with the small patch on and three lines of documents worded differently.
+Ran on these eight: the eight test files for this work, 58 of 58; the video school's 702 records, unchanged. 
+
+**My full suite finished:** 22,503 tests, 22,500 passed, 1 failed, 2 skipped. It ran on the same code with the small patch on, and three lines of documents worded differently.
+
+The one failure is this machine's, not the patches'. `testsAffected.test.mjs`, "over past pull requests, the affected set includes every test changed alongside the code", needs a long git history, and this clone was short ("a real sample was checked (38)"). It failed the same way on the untouched base. With more history fetched, it passes on the base and on the patches. The lane's own run on the final eight had no failure.
 
 ### 23 December 2026, 07:15 UTC: the eight as first cut (replaced by the section above; the walks and checks still stand)
 
@@ -85,7 +89,7 @@ Branch `claude/lane-demo-sample-work` at `a270d4149`, on the preview at `19a69d6
 - About 130 screens at 1366 by 768, both teacher views and two students.
 - 9 more faults of my own: 8 red. The ninth is the wait for other tabs, which needs two browser tabs, so no test here holds it.
 - Lint and the switch ledger, with my changes: exit 0.
-- `npm run test:platform`, all eight and both changes: running as this was written. The lane ran it on its eight: 22,502 tests, 0 failed
+- `npm run test:platform`, all eight and both changes: finished; the result is in the section above
 
 **Not run:** Firefox, Safari, phone sizes, the emulator suites, first load, the video-school journeys, `demoEveryScreen.mjs` and the preview's driver (the lane ran those two). The video school's 99 screens were compared before the fifth patch, not after; its records were compared after.
 
