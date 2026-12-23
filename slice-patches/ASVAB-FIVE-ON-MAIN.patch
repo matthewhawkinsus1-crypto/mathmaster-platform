@@ -1,0 +1,1028 @@
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
+new file mode 100644
+index 000000000..c554a247f
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
+@@ -0,0 +1,19 @@
++[
++{"key":"08ed97b9b445bfa4","at":"+26771","box":"d","what":"mm_asvab_mk_6_2D_least_of_four_negatives: a fix: one option is right, and it is the one marked. No grader changes."},
++{"key":"08ed97b9b445bfa4#2","at":"+27368","box":"d","what":"mm_asvab_mk_6_2E_fraction_written_as_a_quotient: a fix: one option is right, and it is the one marked. No grader changes."},
++{"key":"08ed97b9b445bfa4#3","at":"+147588","box":"d","what":"mm_asvab_mk_8_7A_second_drum_of_the_same_height: a fix: one option is right, and it is the one marked. No grader changes."},
++{"key":"08ed97b9b445bfa4#4","at":"+149638","box":"d","what":"mm_asvab_mk_8_8C_solve_across_a_bracket: a fix: one option is right, and it is the one marked. No grader changes."},
++{"key":"08ed97b9b445bfa4#5","at":"+150202","box":"d","what":"mm_asvab_mk_8_8D_third_angle_from_an_exterior_one: a fix: one option is right, and it is the one marked. No grader changes."},
++{"key":"40986f8e636e3786","at":"+150226","box":"d","what":"mm_asvab_mk_8_8D_third_angle_from_an_exterior_one: a fix: one option is right, and it is the one marked. No grader changes."},
++{"key":"54d1ea0c049aca7f","at":"+150218","box":"d","what":"mm_asvab_mk_8_8D_third_angle_from_an_exterior_one: a fix: one option is right, and it is the one marked. No grader changes."},
++{"key":"6fd29ff65d3282fd","at":"+147659","box":"d","what":"mm_asvab_mk_8_7A_second_drum_of_the_same_height: a fix: one option is right, and it is the one marked. No grader changes."},
++{"key":"89b0c925520be122","at":"+147669","box":"d","what":"mm_asvab_mk_8_7A_second_drum_of_the_same_height: a fix: one option is right, and it is the one marked. No grader changes."},
++{"key":"8bd52385fc39ea11","at":"+149693,3","box":"d","what":"mm_asvab_mk_8_8C_solve_across_a_bracket: a fix: one option is right, and it is the one marked. No grader changes."},
++{"key":"9e8833940a5d26c0","at":"+26828","box":"d","what":"mm_asvab_mk_6_2D_least_of_four_negatives: a fix: one option is right, and it is the one marked. No grader changes."},
++{"key":"b9f1ecf97d798af2","at":"+147664","box":"d","what":"mm_asvab_mk_8_7A_second_drum_of_the_same_height: a fix: one option is right, and it is the one marked. No grader changes."},
++{"key":"bfb449a24662cf5d","at":"+150310","box":"d","what":"mm_asvab_mk_8_8D_third_angle_from_an_exterior_one: a fix: one option is right, and it is the one marked. No grader changes."},
++{"key":"eaa2c2210b97d9e9","at":"+27412,2","box":"d","what":"mm_asvab_mk_6_2E_fraction_written_as_a_quotient: a fix: one option is right, and it is the one marked. No grader changes."},
++{"key":"ec30e42706dd37c3","at":"+150216","box":"d","what":"mm_asvab_mk_8_8D_third_angle_from_an_exterior_one: a fix: one option is right, and it is the one marked. No grader changes."},
++{"key":"f0405078bb991605","at":"+147674","box":"d","what":"mm_asvab_mk_8_7A_second_drum_of_the_same_height: a fix: one option is right, and it is the one marked. No grader changes."},
++{"key":"fdec51f6996b262e","at":"+149703","box":"d","what":"mm_asvab_mk_8_8C_solve_across_a_bracket: a fix: one option is right, and it is the one marked. No grader changes."}
++]
+diff --git a/docs/plans/switch-ledger/notes/asvab-angle-beside.md b/docs/plans/switch-ledger/notes/asvab-angle-beside.md
+new file mode 100644
+index 000000000..baf35ff3d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/asvab-angle-beside.md
+@@ -0,0 +1,5 @@
++# the angle beside the exterior one
++
++- **Box (d), a fix.** One ASVAB practice question asked for "the third interior angle" when two were unknown and both were offered. It now says which one. Its key does not change. No grader changes.
++- **familyVersion** rises by one; evidence is kept by standard and family id, neither of which moves.
++- **When a student sees it.** With the next functions deploy, so it waits for the owner.
+diff --git a/docs/plans/switch-ledger/notes/asvab-fraction-as-a-quotient.md b/docs/plans/switch-ledger/notes/asvab-fraction-as-a-quotient.md
+new file mode 100644
+index 000000000..78a3118b4
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/asvab-fraction-as-a-quotient.md
+@@ -0,0 +1,5 @@
++# a fraction as a quotient
++
++- **Box (d), a fix.** One ASVAB practice question could draw 4 over 2, where 4 - 2 is right as well as 4 divided by 2. That one draw is left out. No grader changes.
++- **familyVersion** rises by one; evidence is kept by standard and family id, neither of which moves.
++- **When a student sees it.** With the next functions deploy, so it waits for the owner.
+diff --git a/docs/plans/switch-ledger/notes/asvab-least-of-four-negatives.md b/docs/plans/switch-ledger/notes/asvab-least-of-four-negatives.md
+new file mode 100644
+index 000000000..896b103e4
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/asvab-least-of-four-negatives.md
+@@ -0,0 +1,5 @@
++# the least of four negatives
++
++- **Box (d), a fix.** One ASVAB practice question marked the second least value in every version. The fraction now sits just below the whole number beside it, as its solution always said. No grader changes.
++- **familyVersion** rises by one; evidence is kept by standard and family id, neither of which moves.
++- **When a student sees it.** With the next functions deploy, so it waits for the owner.
+diff --git a/docs/plans/switch-ledger/notes/asvab-second-drum.md b/docs/plans/switch-ledger/notes/asvab-second-drum.md
+new file mode 100644
+index 000000000..6731eb33d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/asvab-second-drum.md
+@@ -0,0 +1,5 @@
++# the second drum
++
++- **Box (d), a fix.** One ASVAB practice question asks for a volume in cubic cm and its options left pi out. The four options now carry it. The option marked right is the same one. No grader changes.
++- **familyVersion** rises by one; evidence is kept by standard and family id, neither of which moves.
++- **When a student sees it.** With the next functions deploy, so it waits for the owner.
+diff --git a/docs/plans/switch-ledger/notes/asvab-solve-across-a-bracket.md b/docs/plans/switch-ledger/notes/asvab-solve-across-a-bracket.md
+new file mode 100644
+index 000000000..2952ad2e1
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/asvab-solve-across-a-bracket.md
+@@ -0,0 +1,5 @@
++# the equation solved across a bracket
++
++- **Box (d), a fix.** One ASVAB practice question marked a wrong solution right in every version. Its key, solution and wrong options now follow the printed equation. No grader changes, and nothing stored is marked again.
++- **familyVersion** rises by one; evidence is kept by standard and family id, neither of which moves.
++- **When a student sees it.** ASVAB practice takes the new question with the next functions deploy, so it waits for the owner.
+diff --git a/drafts/asvab-mk-challenge.json b/drafts/asvab-mk-challenge.json
+index 11a6d4462..a24e550ec 100644
+--- a/drafts/asvab-mk-challenge.json
++++ b/drafts/asvab-mk-challenge.json
+@@ -28109,7 +28109,7 @@
+    },
+    "courseId": "grade8",
+    "familyId": "mathmaster:asvab:mk:8.7A:second-drum-of-the-same-height",
+-   "familyVersion": 2,
++   "familyVersion": 3,
+    "questionType": "multipleChoice",
+    "activityRole": "practice",
+    "difficultyBand": 4,
+@@ -28180,22 +28180,22 @@
+    "choices": [
+     {
+      "id": "choice-a",
+-     "label": "${{d_diameterForRadius}}$",
++     "label": "${{d_diameterForRadius}}\\pi$",
+      "error": "diameterForRadius"
+     },
+     {
+      "id": "choice-b",
+-     "label": "${{d_forgotFinalStep}}$",
++     "label": "${{d_forgotFinalStep}}\\pi$",
+      "error": "forgotFinalStep"
+     },
+     {
+      "id": "choice-c",
+-     "label": "${{d_usedGivenValue}}$",
++     "label": "${{d_usedGivenValue}}\\pi$",
+      "error": "usedGivenValue"
+     },
+     {
+      "id": "choice-d",
+-     "label": "${{answer}}$"
++     "label": "${{answer}}\\pi$"
+     }
+    ],
+    "responseFields": [
+@@ -30159,7 +30159,7 @@
+    },
+    "courseId": "grade8",
+    "familyId": "mathmaster:asvab:mk:8.8C:solve-across-a-bracket",
+-   "familyVersion": 2,
++   "familyVersion": 3,
+    "questionType": "multipleChoice",
+    "activityRole": "practice",
+    "difficultyBand": 4,
+@@ -30214,9 +30214,9 @@
+     "derived": {
+      "m2": "m1+gap",
+      "c": "gap*w/(m1+gap)",
+-     "b1": "gap*u-gap*w-m1*0",
+-     "answer": "u-w",
+-     "d_forgotFinalStep": "gap*(u-w)",
++     "b1": "gap*u-gap*w",
++     "answer": "u",
++     "d_forgotFinalStep": "gap*u",
+      "d_usedGivenValue": "gap*w",
+      "d_operationInverted": "u-2*w"
+     },
+@@ -30224,7 +30224,7 @@
+      "gap*w%(m1+gap)==0",
+      "u-2*w>2",
+      "gap*u-gap*w>0",
+-     "abs(gap*w-(u-w))>4",
++     "abs(gap*w-u)>4",
+      "u-w>7",
+      "answer!=d_forgotFinalStep",
+      "answer!=d_usedGivenValue",
+@@ -30723,7 +30723,7 @@
+    },
+    "courseId": "grade8",
+    "familyId": "mathmaster:asvab:mk:8.8D:third-angle-from-an-exterior-one",
+-   "familyVersion": 2,
++   "familyVersion": 3,
+    "questionType": "multipleChoice",
+    "activityRole": "practice",
+    "difficultyBand": 4,
+@@ -30737,9 +30737,9 @@
+     "source": "MathMaster ASVAB fidelity rebuild",
+     "kit": "ccmr-asvab-v2.1"
+    },
+-   "prompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?",
++   "prompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?",
+    "solutionReview": {
+-    "headline": "The third angle is the one beside the exterior angle.",
++    "headline": "The two angles at one vertex make a straight line.",
+     "reasoning": [
+      "The exterior angle sits on a straight line with the interior angle at the same vertex.",
+      "So that interior angle is $180 - {{e}} = {{answer}}^\\circ$."
+@@ -30747,7 +30747,7 @@
+     "answerSummary": "It is ${{answer}}^\\circ$."
+    },
+    "attemptFeedback": [
+-    "Subtracting the remote angle gives the other remote angle, not the third one."
++    "Subtracting gives the other remote angle, not the one beside the exterior angle."
+    ],
+    "supportHints": [
+     "Ask which vertex the exterior angle belongs to."
+@@ -30831,7 +30831,7 @@
+     ],
+     "directAssessmentEvidence": true,
+     "sourceFamilyId": "mathmaster:asvab:mk:8.8D:third-angle-from-an-exterior-one",
+-    "sourcePrompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?"
++    "sourcePrompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?"
+    }
+   },
+   {
+diff --git a/drafts/asvab-mk.json b/drafts/asvab-mk.json
+index e41bfc3dd..30b35e1f2 100644
+--- a/drafts/asvab-mk.json
++++ b/drafts/asvab-mk.json
+@@ -1913,7 +1913,7 @@
+    },
+    "courseId": "grade6",
+    "familyId": "mathmaster:asvab:mk:6.2D:least-of-four-negatives",
+-   "familyVersion": 2,
++   "familyVersion": 3,
+    "questionType": "multipleChoice",
+    "activityRole": "practice",
+    "difficultyBand": 2,
+@@ -1970,7 +1970,7 @@
+      }
+     },
+     "derived": {
+-     "frac": "a*d-1"
++     "frac": "a*d+1"
+     },
+     "constraints": [
+      "0-a!=0-b",
+@@ -2434,7 +2434,7 @@
+    },
+    "courseId": "grade6",
+    "familyId": "mathmaster:asvab:mk:6.2E:fraction-written-as-a-quotient",
+-   "familyVersion": 2,
++   "familyVersion": 3,
+    "questionType": "multipleChoice",
+    "activityRole": "practice",
+    "difficultyBand": 1,
+@@ -2478,7 +2478,8 @@
+     },
+     "derived": {},
+     "constraints": [
+-     "a!=b"
++     "a!=b",
++     "a!=b*(a-b)"
+     ]
+    },
+    "assessmentItemFormat": "multipleChoice",
+diff --git a/drafts/asvab.json b/drafts/asvab.json
+index 4033a70c6..a512af01a 100644
+--- a/drafts/asvab.json
++++ b/drafts/asvab.json
+@@ -26768,7 +26768,7 @@
+       },
+       "courseId": "grade6",
+       "familyId": "mathmaster:asvab:mk:6.2D:least-of-four-negatives",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -26825,7 +26825,7 @@
+           }
+         },
+         "derived": {
+-          "frac": "a*d-1"
++          "frac": "a*d+1"
+         },
+         "constraints": [
+           "0-a!=0-b",
+@@ -27365,7 +27365,7 @@
+       },
+       "courseId": "grade6",
+       "familyId": "mathmaster:asvab:mk:6.2E:fraction-written-as-a-quotient",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 1,
+@@ -27409,7 +27409,8 @@
+         },
+         "derived": {},
+         "constraints": [
+-          "a!=b"
++          "a!=b",
++          "a!=b*(a-b)"
+         ]
+       },
+       "assessmentItemFormat": "multipleChoice",
+@@ -147584,7 +147585,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.7A:second-drum-of-the-same-height",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -147655,22 +147656,22 @@
+       "choices": [
+         {
+           "id": "choice-a",
+-          "label": "${{d_diameterForRadius}}$",
++          "label": "${{d_diameterForRadius}}\\pi$",
+           "error": "diameterForRadius"
+         },
+         {
+           "id": "choice-b",
+-          "label": "${{d_forgotFinalStep}}$",
++          "label": "${{d_forgotFinalStep}}\\pi$",
+           "error": "forgotFinalStep"
+         },
+         {
+           "id": "choice-c",
+-          "label": "${{d_usedGivenValue}}$",
++          "label": "${{d_usedGivenValue}}\\pi$",
+           "error": "usedGivenValue"
+         },
+         {
+           "id": "choice-d",
+-          "label": "${{answer}}$"
++          "label": "${{answer}}\\pi$"
+         }
+       ],
+       "responseFields": [
+@@ -149634,7 +149635,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.8C:solve-across-a-bracket",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -149689,9 +149690,9 @@
+         "derived": {
+           "m2": "m1+gap",
+           "c": "gap*w/(m1+gap)",
+-          "b1": "gap*u-gap*w-m1*0",
+-          "answer": "u-w",
+-          "d_forgotFinalStep": "gap*(u-w)",
++          "b1": "gap*u-gap*w",
++          "answer": "u",
++          "d_forgotFinalStep": "gap*u",
+           "d_usedGivenValue": "gap*w",
+           "d_operationInverted": "u-2*w"
+         },
+@@ -149699,7 +149700,7 @@
+           "gap*w%(m1+gap)==0",
+           "u-2*w>2",
+           "gap*u-gap*w>0",
+-          "abs(gap*w-(u-w))>4",
++          "abs(gap*w-u)>4",
+           "u-w>7",
+           "answer!=d_forgotFinalStep",
+           "answer!=d_usedGivenValue",
+@@ -150198,7 +150199,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.8D:third-angle-from-an-exterior-one",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -150212,9 +150213,9 @@
+         "source": "MathMaster ASVAB fidelity rebuild",
+         "kit": "ccmr-asvab-v2.1"
+       },
+-      "prompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?",
++      "prompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?",
+       "solutionReview": {
+-        "headline": "The third angle is the one beside the exterior angle.",
++        "headline": "The two angles at one vertex make a straight line.",
+         "reasoning": [
+           "The exterior angle sits on a straight line with the interior angle at the same vertex.",
+           "So that interior angle is $180 - {{e}} = {{answer}}^\\circ$."
+@@ -150222,7 +150223,7 @@
+         "answerSummary": "It is ${{answer}}^\\circ$."
+       },
+       "attemptFeedback": [
+-        "Subtracting the remote angle gives the other remote angle, not the third one."
++        "Subtracting gives the other remote angle, not the one beside the exterior angle."
+       ],
+       "supportHints": [
+         "Ask which vertex the exterior angle belongs to."
+@@ -150306,7 +150307,7 @@
+         ],
+         "directAssessmentEvidence": true,
+         "sourceFamilyId": "mathmaster:asvab:mk:8.8D:third-angle-from-an-exterior-one",
+-        "sourcePrompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?"
++        "sourcePrompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?"
+       }
+     },
+     {
+diff --git a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
+index 4033a70c6..a512af01a 100644
+--- a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
+@@ -26768,7 +26768,7 @@
+       },
+       "courseId": "grade6",
+       "familyId": "mathmaster:asvab:mk:6.2D:least-of-four-negatives",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -26825,7 +26825,7 @@
+           }
+         },
+         "derived": {
+-          "frac": "a*d-1"
++          "frac": "a*d+1"
+         },
+         "constraints": [
+           "0-a!=0-b",
+@@ -27365,7 +27365,7 @@
+       },
+       "courseId": "grade6",
+       "familyId": "mathmaster:asvab:mk:6.2E:fraction-written-as-a-quotient",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 1,
+@@ -27409,7 +27409,8 @@
+         },
+         "derived": {},
+         "constraints": [
+-          "a!=b"
++          "a!=b",
++          "a!=b*(a-b)"
+         ]
+       },
+       "assessmentItemFormat": "multipleChoice",
+@@ -147584,7 +147585,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.7A:second-drum-of-the-same-height",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -147655,22 +147656,22 @@
+       "choices": [
+         {
+           "id": "choice-a",
+-          "label": "${{d_diameterForRadius}}$",
++          "label": "${{d_diameterForRadius}}\\pi$",
+           "error": "diameterForRadius"
+         },
+         {
+           "id": "choice-b",
+-          "label": "${{d_forgotFinalStep}}$",
++          "label": "${{d_forgotFinalStep}}\\pi$",
+           "error": "forgotFinalStep"
+         },
+         {
+           "id": "choice-c",
+-          "label": "${{d_usedGivenValue}}$",
++          "label": "${{d_usedGivenValue}}\\pi$",
+           "error": "usedGivenValue"
+         },
+         {
+           "id": "choice-d",
+-          "label": "${{answer}}$"
++          "label": "${{answer}}\\pi$"
+         }
+       ],
+       "responseFields": [
+@@ -149634,7 +149635,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.8C:solve-across-a-bracket",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -149689,9 +149690,9 @@
+         "derived": {
+           "m2": "m1+gap",
+           "c": "gap*w/(m1+gap)",
+-          "b1": "gap*u-gap*w-m1*0",
+-          "answer": "u-w",
+-          "d_forgotFinalStep": "gap*(u-w)",
++          "b1": "gap*u-gap*w",
++          "answer": "u",
++          "d_forgotFinalStep": "gap*u",
+           "d_usedGivenValue": "gap*w",
+           "d_operationInverted": "u-2*w"
+         },
+@@ -149699,7 +149700,7 @@
+           "gap*w%(m1+gap)==0",
+           "u-2*w>2",
+           "gap*u-gap*w>0",
+-          "abs(gap*w-(u-w))>4",
++          "abs(gap*w-u)>4",
+           "u-w>7",
+           "answer!=d_forgotFinalStep",
+           "answer!=d_usedGivenValue",
+@@ -150198,7 +150199,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.8D:third-angle-from-an-exterior-one",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -150212,9 +150213,9 @@
+         "source": "MathMaster ASVAB fidelity rebuild",
+         "kit": "ccmr-asvab-v2.1"
+       },
+-      "prompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?",
++      "prompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?",
+       "solutionReview": {
+-        "headline": "The third angle is the one beside the exterior angle.",
++        "headline": "The two angles at one vertex make a straight line.",
+         "reasoning": [
+           "The exterior angle sits on a straight line with the interior angle at the same vertex.",
+           "So that interior angle is $180 - {{e}} = {{answer}}^\\circ$."
+@@ -150222,7 +150223,7 @@
+         "answerSummary": "It is ${{answer}}^\\circ$."
+       },
+       "attemptFeedback": [
+-        "Subtracting the remote angle gives the other remote angle, not the third one."
++        "Subtracting gives the other remote angle, not the one beside the exterior angle."
+       ],
+       "supportHints": [
+         "Ask which vertex the exterior angle belongs to."
+@@ -150306,7 +150307,7 @@
+         ],
+         "directAssessmentEvidence": true,
+         "sourceFamilyId": "mathmaster:asvab:mk:8.8D:third-angle-from-an-exterior-one",
+-        "sourcePrompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?"
++        "sourcePrompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?"
+       }
+     },
+     {
+diff --git a/scripts/author-asvab-mk-challenge.mjs b/scripts/author-asvab-mk-challenge.mjs
+index e2326af52..56f6078f2 100644
+--- a/scripts/author-asvab-mk-challenge.mjs
++++ b/scripts/author-asvab-mk-challenge.mjs
+@@ -6175,6 +6175,7 @@ mkc('8.7A', 'space-left-round-a-sphere-in-a-drum', {
+ });
+ 
+ mkc('8.7A', 'second-drum-of-the-same-height', {
++  familyVersion: 3,
+   difficultyBand: 4, dok: 3, taskType: 'reverseReasoning', representation: 'symbolic', courseId: 'grade8',
+   prompt: 'A drum of radius ${{r}}$ cm holds ${{V}}\\pi$ cubic cm, and a second of the same height has radius ${{r2}}$ cm. What does the second hold?',
+   generator: {
+@@ -6196,10 +6197,10 @@ mkc('8.7A', 'second-drum-of-the-same-height', {
+     constraints: ['r!=r2', 'r2*r2*h>9', 'abs(r-r2)>1', 'abs(r2*r2*h-h)>4'],
+   },
+   choices: [
+-    { label: plain('{{answer}}'), correct: true },
+-    { label: plain('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
+-    { label: plain('{{d_diameterForRadius}}'), error: 'diameterForRadius' },
+-    { label: plain('{{d_forgotFinalStep}}'), error: 'forgotFinalStep' },
++    { label: plain('{{answer}}\\pi'), correct: true },
++    { label: plain('{{d_usedGivenValue}}\\pi'), error: 'usedGivenValue' },
++    { label: plain('{{d_diameterForRadius}}\\pi'), error: 'diameterForRadius' },
++    { label: plain('{{d_forgotFinalStep}}\\pi'), error: 'forgotFinalStep' },
+   ],
+   reasoning: ['The first drum gives the shared height as ${{V}} \\div {{r}}^{2} = {{h}}$ cm.', 'The second then holds ${{r2}}^{2} \\times {{h}} = {{answer}}$ lots of $\\pi$.'],
+   answerSummary: { headline: 'Recover the shared height, then rebuild with the new radius.', text: 'It holds ${{answer}}\\pi$ cubic cm.' },
+@@ -6635,6 +6636,7 @@ mkc('8.8A', 'claim-about-life-either-side-of-the-crossing', {
+ // Solving with the unknown on both sides.
+ 
+ mkc('8.8C', 'solve-across-a-bracket', {
++  familyVersion: 3,
+   difficultyBand: 4, dok: 2, taskType: 'procedural', representation: 'symbolic', courseId: 'grade8',
+   prompt: 'Solve ${{m1}}x + {{b1}} = {{m2}}(x - {{c}})$.',
+   generator: {
+@@ -6647,16 +6649,17 @@ mkc('8.8C', 'solve-across-a-bracket', {
+     derived: {
+       m2: 'm1+gap',
+       c: 'gap*w/(m1+gap)',
+-      b1: 'gap*u-gap*w-m1*0',
+-      answer: 'u-w',
++      // m1*x + b1 = m2*(x - c) comes to gap*x = b1 + m2*c, and m2*c is gap*w.
++      b1: 'gap*u-gap*w',
++      answer: 'u',
+       // Stopped at the numerator.
+-      d_forgotFinalStep: 'gap*(u-w)',
++      d_forgotFinalStep: 'gap*u',
+       // Answered the amount inside the bracket.
+       d_usedGivenValue: 'gap*w',
+-      // Took the bracket's contribution off twice.
++      // Took the bracket's contribution off instead of adding it.
+       d_operationInverted: 'u-2*w',
+     },
+-    constraints: ['gap*w%(m1+gap)==0', 'u-2*w>2', 'gap*u-gap*w>0', 'abs(gap*w-(u-w))>4', 'u-w>7'],
++    constraints: ['gap*w%(m1+gap)==0', 'u-2*w>2', 'gap*u-gap*w>0', 'abs(gap*w-u)>4', 'u-w>7'],
+   },
+   choices: [
+     { label: plain('{{answer}}'), correct: true },
+@@ -6761,8 +6764,9 @@ mkc('8.8D', 'gap-between-two-exterior-angles', {
+ });
+ 
+ mkc('8.8D', 'third-angle-from-an-exterior-one', {
++  familyVersion: 3,
+   difficultyBand: 4, dok: 3, taskType: 'reverseReasoning', representation: 'symbolic', courseId: 'grade8',
+-  prompt: 'An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?',
++  prompt: 'An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?',
+   generator: {
+     parameters: {
+       e: { type: 'int', min: 95, max: 170 },
+@@ -6786,9 +6790,9 @@ mkc('8.8D', 'third-angle-from-an-exterior-one', {
+     { label: plain('{{d_partialTotal}}'), error: 'partialTotal' },
+   ],
+   reasoning: ['The exterior angle sits on a straight line with the interior angle at the same vertex.', 'So that interior angle is $180 - {{e}} = {{answer}}^\\circ$.'],
+-  answerSummary: { headline: 'The third angle is the one beside the exterior angle.', text: 'It is ${{answer}}^\\circ$.' },
++  answerSummary: { headline: 'The two angles at one vertex make a straight line.', text: 'It is ${{answer}}^\\circ$.' },
+   hint: 'Ask which vertex the exterior angle belongs to.',
+-  feedback: 'Subtracting the remote angle gives the other remote angle, not the third one.',
++  feedback: 'Subtracting gives the other remote angle, not the one beside the exterior angle.',
+ });
+ 
+ mkc('8.8D', 'gap-between-two-partners-of-one-angle', {
+diff --git a/scripts/author-asvab-mk.mjs b/scripts/author-asvab-mk.mjs
+index b02a860f1..a4431fc6b 100644
+--- a/scripts/author-asvab-mk.mjs
++++ b/scripts/author-asvab-mk.mjs
+@@ -476,6 +476,7 @@ mk('6.2D', 'greatest-of-mixed-forms', {
+ });
+ 
+ mk('6.2D', 'least-of-four-negatives', {
++  familyVersion: 3,
+   difficultyBand: 2, dok: 2, taskType: 'interpretation', representation: 'symbolic',
+   rankAnalysisNotApplicable: true,
+   prompt: 'Which of these negative values is the least?',
+@@ -486,7 +487,7 @@ mk('6.2D', 'least-of-four-negatives', {
+       c: { type: 'int', min: 2, max: 18 },
+       d: { type: 'choice', values: [4, 5, 10] },
+     },
+-    derived: { frac: 'a*d-1' },
++    derived: { frac: 'a*d+1' },
+     constraints: [],
+   },
+   choices: [
+@@ -598,6 +599,7 @@ mk('6.2D', 'order-mixed-signs', {
+ // A fraction is a division.
+ 
+ mk('6.2E', 'fraction-written-as-a-quotient', {
++  familyVersion: 3,
+   difficultyBand: 1, dok: 1, taskType: 'conceptual', representation: 'symbolic',
+   prompt: 'Which division has the same value as $\\frac{{{a}}}{{{b}}}$?',
+   generator: {
+@@ -606,7 +608,8 @@ mk('6.2E', 'fraction-written-as-a-quotient', {
+       b: { type: 'int', min: 2, max: 40 },
+     },
+     derived: {},
+-    constraints: ['a!=b'],
++    // 4 over 2 is 2, and so is 4 - 2.
++    constraints: ['a!=b', 'a!=b*(a-b)'],
+   },
+   choices: [
+     { label: plain('{{a}} \\div {{b}}'), correct: true },
+diff --git a/scripts/lib/asvabAuthoring.mjs b/scripts/lib/asvabAuthoring.mjs
+index 81812f492..e762fc8f1 100644
+--- a/scripts/lib/asvabAuthoring.mjs
++++ b/scripts/lib/asvabAuthoring.mjs
+@@ -229,6 +229,7 @@ export const asvabItem = ({
+   code, domain, slug, courseId, prompt, choices, reasoning, answerSummary,
+   hint, feedback, generator, stimulus = null, difficultyBand = 2, dok = 2,
+   taskType = 'application', representation = 'context', rankAnalysisNotApplicable = false,
++  familyVersion = 2,
+ }) => {
+   if (!code || !slug) throw new Error('An ASVAB item needs a TEKS code and a slug.');
+   if (domain !== AR && domain !== MK) throw new Error(`${code}/${slug}: domain must be an ASVAB subtest id.`);
+@@ -292,7 +293,7 @@ export const asvabItem = ({
+     // two different questions sharing one would make answering the Arithmetic
+     // Reasoning family count as having seen the Mathematics Knowledge one.
+     familyId: `mathmaster:asvab:${domain === ASVAB_DOMAINS.ARITHMETIC_REASONING ? 'ar' : 'mk'}:${code}:${slug}`,
+-    familyVersion: 2,
++    familyVersion,
+     questionType: 'multipleChoice',
+     activityRole: 'practice',
+     difficultyBand,
+diff --git a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
+index 4033a70c6..a512af01a 100644
+--- a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
+@@ -26768,7 +26768,7 @@
+       },
+       "courseId": "grade6",
+       "familyId": "mathmaster:asvab:mk:6.2D:least-of-four-negatives",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -26825,7 +26825,7 @@
+           }
+         },
+         "derived": {
+-          "frac": "a*d-1"
++          "frac": "a*d+1"
+         },
+         "constraints": [
+           "0-a!=0-b",
+@@ -27365,7 +27365,7 @@
+       },
+       "courseId": "grade6",
+       "familyId": "mathmaster:asvab:mk:6.2E:fraction-written-as-a-quotient",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 1,
+@@ -27409,7 +27409,8 @@
+         },
+         "derived": {},
+         "constraints": [
+-          "a!=b"
++          "a!=b",
++          "a!=b*(a-b)"
+         ]
+       },
+       "assessmentItemFormat": "multipleChoice",
+@@ -147584,7 +147585,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.7A:second-drum-of-the-same-height",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -147655,22 +147656,22 @@
+       "choices": [
+         {
+           "id": "choice-a",
+-          "label": "${{d_diameterForRadius}}$",
++          "label": "${{d_diameterForRadius}}\\pi$",
+           "error": "diameterForRadius"
+         },
+         {
+           "id": "choice-b",
+-          "label": "${{d_forgotFinalStep}}$",
++          "label": "${{d_forgotFinalStep}}\\pi$",
+           "error": "forgotFinalStep"
+         },
+         {
+           "id": "choice-c",
+-          "label": "${{d_usedGivenValue}}$",
++          "label": "${{d_usedGivenValue}}\\pi$",
+           "error": "usedGivenValue"
+         },
+         {
+           "id": "choice-d",
+-          "label": "${{answer}}$"
++          "label": "${{answer}}\\pi$"
+         }
+       ],
+       "responseFields": [
+@@ -149634,7 +149635,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.8C:solve-across-a-bracket",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -149689,9 +149690,9 @@
+         "derived": {
+           "m2": "m1+gap",
+           "c": "gap*w/(m1+gap)",
+-          "b1": "gap*u-gap*w-m1*0",
+-          "answer": "u-w",
+-          "d_forgotFinalStep": "gap*(u-w)",
++          "b1": "gap*u-gap*w",
++          "answer": "u",
++          "d_forgotFinalStep": "gap*u",
+           "d_usedGivenValue": "gap*w",
+           "d_operationInverted": "u-2*w"
+         },
+@@ -149699,7 +149700,7 @@
+           "gap*w%(m1+gap)==0",
+           "u-2*w>2",
+           "gap*u-gap*w>0",
+-          "abs(gap*w-(u-w))>4",
++          "abs(gap*w-u)>4",
+           "u-w>7",
+           "answer!=d_forgotFinalStep",
+           "answer!=d_usedGivenValue",
+@@ -150198,7 +150199,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.8D:third-angle-from-an-exterior-one",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -150212,9 +150213,9 @@
+         "source": "MathMaster ASVAB fidelity rebuild",
+         "kit": "ccmr-asvab-v2.1"
+       },
+-      "prompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?",
++      "prompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?",
+       "solutionReview": {
+-        "headline": "The third angle is the one beside the exterior angle.",
++        "headline": "The two angles at one vertex make a straight line.",
+         "reasoning": [
+           "The exterior angle sits on a straight line with the interior angle at the same vertex.",
+           "So that interior angle is $180 - {{e}} = {{answer}}^\\circ$."
+@@ -150222,7 +150223,7 @@
+         "answerSummary": "It is ${{answer}}^\\circ$."
+       },
+       "attemptFeedback": [
+-        "Subtracting the remote angle gives the other remote angle, not the third one."
++        "Subtracting gives the other remote angle, not the one beside the exterior angle."
+       ],
+       "supportHints": [
+         "Ask which vertex the exterior angle belongs to."
+@@ -150306,7 +150307,7 @@
+         ],
+         "directAssessmentEvidence": true,
+         "sourceFamilyId": "mathmaster:asvab:mk:8.8D:third-angle-from-an-exterior-one",
+-        "sourcePrompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?"
++        "sourcePrompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?"
+       }
+     },
+     {
+diff --git a/tests/platform/asvabAngleBeside.test.mjs b/tests/platform/asvabAngleBeside.test.mjs
+new file mode 100644
+index 000000000..7b9682a75
+--- /dev/null
++++ b/tests/platform/asvabAngleBeside.test.mjs
+@@ -0,0 +1,27 @@
++/*
++ * "What is the third interior angle?" was asked with two angles unknown, and both
++ * were offered. The question now names the one it means, and the server marks it.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import { effectivePathVariants, generatePathInstanceWithRetries } from '../../functions/shared/pathQuestionGeneration.mjs';
++import { issueAsServed } from '../../scripts/lib/pathBankAnswerSweep.mjs';
++
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const bank = JSON.parse(fs.readFileSync(new URL('../../functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json', import.meta.url), 'utf8')).documents;
++const [{ template }] = effectivePathVariants(bank.find((entry) => entry.id === 'mm_asvab_mk_8_8D_third_angle_from_an_exterior_one'));
++
++test('the angle asked for is the one beside the exterior angle, and only it is marked right', async () => {
++  for (let index = 0; index < 100; index += 1) {
++    const { question } = generatePathInstanceWithRetries(template, `beside-${index}`, 4);
++    assert.match(question.prompt, /What is the interior angle beside the exterior one\?$/);
++    const beside = 180 - Number(/measures \$(\d+)/.exec(question.prompt)[1]);
++    const { stored, served } = await issueAsServed(question);
++    for (const choice of served.choices) {
++      const marked = await mathPath.gradePathToolResponse(stored.privateGrading, { responses: { answer: choice.id } });
++      assert.equal(marked.isCorrect, Number(choice.label.replaceAll('$', '')) === beside, `${choice.label}: ${question.prompt}`);
++    }
++  }
++});
+diff --git a/tests/platform/asvabFractionAsAQuotient.test.mjs b/tests/platform/asvabFractionAsAQuotient.test.mjs
+new file mode 100644
+index 000000000..8fc2fbf7e
+--- /dev/null
++++ b/tests/platform/asvabFractionAsAQuotient.test.mjs
+@@ -0,0 +1,47 @@
++/*
++ * "Which division has the same value as 4/2?" offered 4 - 2 as well as 4 ÷ 2. Both
++ * are 2. One version in 3,394 showed it, so every version is walked here.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import { effectivePathVariants, evaluateExpression, generatePathInstanceWithRetries } from '../../functions/shared/pathQuestionGeneration.mjs';
++import { issueAsServed } from '../../scripts/lib/pathBankAnswerSweep.mjs';
++
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const bank = JSON.parse(fs.readFileSync(new URL('../../functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json', import.meta.url), 'utf8')).documents;
++const [{ template }] = effectivePathVariants(bank.find((entry) => entry.id === 'mm_asvab_mk_6_2E_fraction_written_as_a_quotient'));
++const versions = Array.from({ length: 60 }, (unused, index) => generatePathInstanceWithRetries(template, `worked-${index}`, 4).question);
++const numbersIn = (text) => [...String(text).matchAll(/-?\d+(?:\.\d+)?/g)].map((match) => Number(match[0]));
++/** The words of every option the server marks right. */
++const markedRight = async (question) => {
++  const { stored, served } = await issueAsServed(question);
++  const right = [];
++  for (const choice of served.choices) {
++    const marked = await mathPath.gradePathToolResponse(stored.privateGrading, { responses: { answer: choice.id } });
++    if (marked.isCorrect) right.push(choice.label);
++  }
++  return right;
++};
++
++test('in every version one option has the value of the fraction', () => {
++  const { a, b } = template.generator.parameters;
++  let walked = 0;
++  for (let top = a.min; top <= a.max; top += 1) {
++    for (let bottom = b.min; bottom <= b.max; bottom += 1) {
++      if (!template.generator.constraints.every((rule) => evaluateExpression(rule, { a: top, b: bottom }) === 1)) continue;
++      walked += 1;
++      const right = [top / bottom, bottom / top, top * bottom, top - bottom].filter((value) => Math.abs(value - top / bottom) < 1e-12);
++      assert.equal(right.length, 1, `${top} over ${bottom}`);
++    }
++  }
++  assert.ok(walked > 3300, `${walked} versions`);
++});
++test('the four options are the four ways of joining the two numbers, and the division is marked right', async () => {
++  for (const question of versions) {
++    const [top, bottom] = numbersIn(question.prompt);
++    assert.deepEqual(question.choices.map((choice) => choice.label).sort(), [`$${top} \\div ${bottom}$`, `$${bottom} \\div ${top}$`, `$${top} \\times ${bottom}$`, `$${top} - ${bottom}$`].sort());
++    assert.deepEqual(await markedRight(question), [`$${top} \\div ${bottom}$`]);
++  }
++});
+diff --git a/tests/platform/asvabLeastNegative.test.mjs b/tests/platform/asvabLeastNegative.test.mjs
+new file mode 100644
+index 000000000..6c91e8b03
+--- /dev/null
++++ b/tests/platform/asvabLeastNegative.test.mjs
+@@ -0,0 +1,32 @@
++/*
++ * "Which of these negative values is the least?" marked -(a - 1/d), which sits just
++ * ABOVE -a, so every student who chose the least value was told it was wrong.
++ * The four options are read back as numbers here and the server marks each one.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import { effectivePathVariants, generatePathInstanceWithRetries } from '../../functions/shared/pathQuestionGeneration.mjs';
++import { issueAsServed } from '../../scripts/lib/pathBankAnswerSweep.mjs';
++
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const bank = JSON.parse(fs.readFileSync(new URL('../../functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json', import.meta.url), 'utf8')).documents;
++const [{ template }] = effectivePathVariants(bank.find((entry) => entry.id === 'mm_asvab_mk_6_2D_least_of_four_negatives'));
++const valueOf = (label) => {
++  const [, top, bottom] = /^\$-\\frac\{(\d+)\}\{(\d+)\}\$$/.exec(label) || [];
++  return top ? -top / bottom : Number(label.replaceAll('$', ''));
++};
++
++test('the option marked right is the least of the four, and the only one', async () => {
++  for (let index = 0; index < 200; index += 1) {
++    const { question } = generatePathInstanceWithRetries(template, `least-${index}`, 4);
++    const { stored, served } = await issueAsServed(question);
++    const least = Math.min(...served.choices.map((choice) => valueOf(choice.label)));
++    assert.ok(Number.isFinite(least));
++    for (const choice of served.choices) {
++      const marked = await mathPath.gradePathToolResponse(stored.privateGrading, { responses: { answer: choice.id } });
++      assert.equal(marked.isCorrect, valueOf(choice.label) === least, `${choice.label} of ${served.choices.map((entry) => entry.label).join(', ')}`);
++    }
++  }
++});
+diff --git a/tests/platform/asvabSecondDrum.test.mjs b/tests/platform/asvabSecondDrum.test.mjs
+new file mode 100644
+index 000000000..069b2827e
+--- /dev/null
++++ b/tests/platform/asvabSecondDrum.test.mjs
+@@ -0,0 +1,40 @@
++/*
++ * A drum "holds 128π cubic cm", and the options for the second drum left π out: 392
++ * where 392π is meant, so no option was right as printed. The volume is worked
++ * here from the words a student reads.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import { effectivePathVariants, generatePathInstanceWithRetries } from '../../functions/shared/pathQuestionGeneration.mjs';
++import { issueAsServed } from '../../scripts/lib/pathBankAnswerSweep.mjs';
++
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const bank = JSON.parse(fs.readFileSync(new URL('../../functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json', import.meta.url), 'utf8')).documents;
++const [{ template }] = effectivePathVariants(bank.find((entry) => entry.id === 'mm_asvab_mk_8_7A_second_drum_of_the_same_height'));
++const versions = Array.from({ length: 400 }, (unused, index) => generatePathInstanceWithRetries(template, `worked-${index}`, 4).question);
++const numbersIn = (text) => [...String(text).matchAll(/-?\d+(?:\.\d+)?/g)].map((match) => Number(match[0]));
++/** The words of every option the server marks right. */
++const markedRight = async (question) => {
++  const { stored, served } = await issueAsServed(question);
++  const right = [];
++  for (const choice of served.choices) {
++    const marked = await mathPath.gradePathToolResponse(stored.privateGrading, { responses: { answer: choice.id } });
++    if (marked.isCorrect) right.push(choice.label);
++  }
++  return right;
++};
++
++const volume = (label) => { const times = /^\$(\d+)\\pi\$$/.exec(label)?.[1]; return times === undefined ? null : Number(times) * Math.PI; };
++test('the option marked right is the volume of the second drum, π and all, and no other option is', async () => {
++  for (const question of versions) {
++    const [r, firstVolume, r2] = numbersIn(question.prompt);
++    const second = ((firstVolume * Math.PI) / (r * r)) * r2 * r2;
++    const right = question.choices.map((choice) => choice.label).filter((label) => volume(label) !== null && Math.abs(volume(label) - second) < 1e-6);
++    assert.equal(right.length, 1, question.prompt);
++    assert.ok(question.choices.every((choice) => volume(choice.label) !== null), 'every option is written the same way');
++    assert.deepEqual(await markedRight(question), right, question.prompt);
++    assert.ok(question.solutionReview.answerSummary.includes(right[0].slice(1, -1)), 'the solution ends on the marked option');
++  }
++});
+diff --git a/tests/platform/asvabSolveAcrossABracket.test.mjs b/tests/platform/asvabSolveAcrossABracket.test.mjs
+new file mode 100644
+index 000000000..c28719c58
+--- /dev/null
++++ b/tests/platform/asvabSolveAcrossABracket.test.mjs
+@@ -0,0 +1,39 @@
++/*
++ * "Solve 7x + 72 = 11(x - 4)" marked 18 right. The answer is 29: the key took the
++ * bracket off twice, in every version, and the solution agreed with it. The
++ * equation is solved here from the words a student reads.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import { effectivePathVariants, generatePathInstanceWithRetries } from '../../functions/shared/pathQuestionGeneration.mjs';
++import { issueAsServed } from '../../scripts/lib/pathBankAnswerSweep.mjs';
++
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const bank = JSON.parse(fs.readFileSync(new URL('../../functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json', import.meta.url), 'utf8')).documents;
++const [{ template }] = effectivePathVariants(bank.find((entry) => entry.id === 'mm_asvab_mk_8_8C_solve_across_a_bracket'));
++const versions = Array.from({ length: 400 }, (unused, index) => generatePathInstanceWithRetries(template, `worked-${index}`, 4).question);
++const numbersIn = (text) => [...String(text).matchAll(/-?\d+(?:\.\d+)?/g)].map((match) => Number(match[0]));
++/** The words of every option the server marks right. */
++const markedRight = async (question) => {
++  const { stored, served } = await issueAsServed(question);
++  const right = [];
++  for (const choice of served.choices) {
++    const marked = await mathPath.gradePathToolResponse(stored.privateGrading, { responses: { answer: choice.id } });
++    if (marked.isCorrect) right.push(choice.label);
++  }
++  return right;
++};
++
++test('the option marked right is the solution of the printed equation, and no other option is', async () => {
++  for (const question of versions) {
++    const [, m1, b1, m2, c] = /^Solve \$(\d+)x \+ (\d+) = (\d+)\(x - (\d+)\)\$\.$/.exec(question.prompt).map(Number);
++    const solves = (x) => m1 * x + b1 === m2 * (x - c);
++    const right = question.choices.map((choice) => choice.label).filter((label) => solves(numbersIn(label)[0]));
++    assert.equal(right.length, 1, question.prompt);
++    assert.deepEqual(await markedRight(question), right, question.prompt);
++    assert.ok(solves(numbersIn(question.solutionReview.answerSummary)[0]), `the solution: ${question.prompt}`);
++    assert.ok(question.solutionReview.reasoning[1].endsWith(`so $x = ${numbersIn(right[0])[0]}$.`));
++  }
++});
