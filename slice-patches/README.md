@@ -1,4 +1,6 @@
-# Secure Test squeeze lane: one safeguard, and two forms of one change
+# Secure Test squeeze lane: patches
+
+A safeguard with two forms of one change (below), and a separate one for assignments, `ASSIGNMENT-SHEET-BESIDE-QUESTION` (at the end).
 
 Cut and tested on main `44403d0d1fe9`. They also apply on `e9327740ce0d`, the newest main at 04:06 UTC on 23 December, which changed none of these files. Open patch 1, then **one** of the two forms, never both. All wait for the owner's yes.
 
@@ -49,8 +51,9 @@ A tool with a wide layout widens the page from 1400 pixels up, and the open calc
 
 | Check | Form 1 | Form 2 |
 | --- | --- | --- |
-| Full platform suite, four shards, alone, on the exact tree | 22,161 run, 22,159 passed, 0 failed, 2 skipped; all four exit 0 | **still running**; the first of four shards passed |
+| Full platform suite, four shards, alone, on the exact tree | 22,161 run, 22,159 passed, 0 failed, 2 skipped; all four exit 0 | 22,160 run, 22,158 passed, 0 failed, 2 skipped; all four exit 0 |
 | Nearest tests and the ledger, on `e9327740ce0d` | 62 passed, exit 0 on patch 1 | 61 passed, exit 0 on patch 1 |
+| A teacher's own Test, emulators | 768 to 1920, and 150% text from 1024 to 1366, on main `5f52032a5c5c` | 14 window and text sizes, 720 to 1366 wide, text to 200%: nothing covered, before or after moving to Data Modeling |
 | `secureExamToolRoom.mjs`, each form with its own expectations | 354 passed, 0 missed | 380 passed, 0 missed; the same over row 33 |
 | `secureExamToolFocus.mjs`: Tab order, Escape, timer in sight | 86 passed, on main `5f52032a5c5c` | 86 passed |
 | `secureExamWideTool.mjs`: patch 1's twelve moves | 12 right, on main `5f52032a5c5c` with patch 1 alone | not run |
@@ -77,4 +80,37 @@ A tool with a wide layout widens the page from 1400 pixels up, and the open calc
 
 A real Chromebook or tablet, Safari, Firefox, dark mode and forced colours with a form on. Zoom was tried as the window size it gives, not with the browser's own zoom.
 
-**A hole in `secureExamToolRoom.mjs`,** found by the audit: on an ordinary assignment it measures the question only up to the sheet, so it did not see the sheet lying over the question on an upright tablet and at 175% zoom. That fault is on main today, with or without these patches. A separate patch for it is being cut, with its own check.
+**A hole in `secureExamToolRoom.mjs`,** found by the audit: on an ordinary assignment it measures the question only up to the sheet, so it cannot see the sheet lying over the question. The patch below has its own check for that.
+
+# `ASSIGNMENT-SHEET-BESIDE-QUESTION`
+
+**A fault on main, not from the patches above.** On an ordinary assignment, the reference sheet lies over half the question on an upright tablet, a Chromebook zoomed to 175% and a phone held sideways. With the patch it sits beside it. [Before and after](../docs/handoffs/lanes/secure-test-squeeze/shots/10-assignment-sheet.jpg)
+
+| | |
+| --- | --- |
+| Base | main `e9327740ce0d` |
+| sha256 | `d64ab76431fa485f3b589b3add9757138d87f19c4d0a5c0b0566152ee4b8fd76` |
+| Tree after | `e094a0e7ad4181c2980f047550edf77a35d0d5bf` |
+| File under `src/` | `components/assessment/AssignmentReferenceSheet.jsx`, one effect. No stylesheet |
+| Server functions | none |
+| First load, by content | 0 bytes on all three pages |
+| Ledger, lint | exit 0, exit 0 |
+| Waits for the owner | yes: it changes what students see |
+
+**The cause:** the page clears the room made for the sheet (`src/components/student/MathToolMobileLayout.css:53`), and upright it also gives the question a fixed full width. The sheet now sets its room so that those rules cannot undo it, and gives it back when it closes.
+
+**On the real assignment screen, emulators, with a made-up table question.** Can each part be seen whole with the sheet open, once scrolled to?
+
+| Window | Main | With the patch |
+| --- | --- | --- |
+| 768 by 1024 | task, answer box and Submit cut off; 4 of 8 numbers | all |
+| 780 by 439 | answer box cut off; 0 of 8 numbers | all |
+| 844 by 390 | answer box cut off; 0 of 8 numbers | all |
+| 820 by 1180, 1366 by 768 | all | all |
+| 390 by 844 | the sheet covers the question | the same |
+
+- **Tests:** a new one in `tests/platform/referenceSheetShell.test.mjs`, red when either half of the cure is taken out. The new hand-run `tests/browser/assignmentReferenceSheetRoom.mjs` gives 3 of 6 sizes right on main and 6 of 6 with the patch.
+- **Full suite:** still running.
+- **With the two forms above:** either order gives the same product code. They conflict in one ledger record only (`AssignmentReferenceSheet.jsx.json`). Keep both entries.
+- **With row 33:** applies.
+- **Not checked:** larger text, a real device, Safari, Firefox.

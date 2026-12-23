@@ -11,7 +11,9 @@
 | 2, form 1 | `TEST-QUESTION-KEEPS-READABLE-WIDTH` | Faults A and B. On a tablet, or zoomed far in, the calculator covers the question | **Audit three: TAKE WITH ONE CHANGE**, tests only. The change is in |
 | 2, form 2 | `TEST-ONE-TOOL-FOR-LARGE-TEXT` | Fault B only. Tablets and zoomed Chromebooks stay as today | For audit. **Recommended** |
 
-Take one form, never both. All on main `44403d0d1fe9`. Shas, trees, tests, bytes and the table of the two forms are in the patches' README.
+Take one form, never both. A separate patch, `ASSIGNMENT-SHEET-BESIDE-QUESTION`, puts the reference sheet beside an ordinary assignment's question on small screens. Its full suite is running.
+
+Form 2 was walked in a teacher's own Test at 14 window and text sizes: nothing is covered. All on main `44403d0d1fe9`. Shas, trees, tests, bytes and the table of the two forms are in the patches' README.
 
 **Who form 1 affects: more than this lane first said.** Its calculator also covers the question on an ordinary Chromebook with large text, most often in a teacher's own Test. The list is in the patches' README, from the audit on `claude/lane-ll-audit-test-squeeze`.
 
@@ -132,7 +134,8 @@ In `secure-test-squeeze/rig/`, built from the first-hour and Safari lanes' rigs.
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
 | Digital SAT practice test with a wide tool in it, 1400 wide and up, tools left open while moving (row 353) | The question is one word a line, or a tool covers its start | yes | student, once a practice test has such a question | `src/components/assessment/examToolDrawerHooks.js` (patch 1) | made-up student and question |
-| Ordinary assignment, upright tablet, 175% zoom or a phone held sideways, press References | The sheet lies over half the task, the table and the answer box | yes | student | `src/components/student/MathToolMobileLayout.css:53` clears the room; the cure is in `AssignmentReferenceSheet.jsx` (being cut) | found by this lane's audit, made-up lesson |
+| Ordinary assignment, upright tablet, 175% zoom or a phone held sideways, press References | The sheet lies over half the task, the table and the answer box | yes | student | `src/components/student/MathToolMobileLayout.css:53` clears the room; the cure is in `AssignmentReferenceSheet.jsx` (patch `ASSIGNMENT-SHEET-BESIDE-QUESTION`) | found by this lane's audit, made-up lesson |
+| Phone, ordinary assignment, press References | The sheet covers the whole question, so formulas and numbers are never seen together | no | student | `src/components/assessment/AssignmentReferenceSheet.jsx` | made-up lesson |
 | Digital SAT practice test, one tool open, upright tablet | The question is a thin column, two to four words a line | yes | student | `src/platform/assessment/examToolLayout.js` (form 1; form 2 leaves it) | made-up student, long question |
 | Digital SAT practice test, both tools open, text at 200% | Two words a line between the tools | no | student | the same file (either form) | the same |
 | Digital SAT practice test, reference sheet open, text at 200% | "Close" touches the right edge of its button | no | student | `src/components/assessment/SatReferenceSheet.jsx` | the same |

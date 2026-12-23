@@ -1,0 +1,188 @@
+diff --git a/docs/plans/switch-ledger/notes/assignment-reference-sheet-room.md b/docs/plans/switch-ledger/notes/assignment-reference-sheet-room.md
+new file mode 100644
+index 000000000..dfc3e10cb
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/assignment-reference-sheet-room.md
+@@ -0,0 +1,18 @@
++# The reference sheet sits beside an assignment's question on a small screen (lane: secure Test squeeze)
++
++One effect in `src/components/assessment/AssignmentReferenceSheet.jsx`, box **d (a fix)**.
++
++The sheet pads the question by the room it takes, as an ordinary inline style. On an upright tablet (768 and under), and on any sideways screen under 500px tall (a Chromebook zoomed to 175%, a phone held sideways), the page clears that padding with an important rule (`src/components/student/MathToolMobileLayout.css`), and upright it also gives the question a fixed full width (`src/App.css`). So the sheet lay over half the task, the table and the answer box.
++
++The room is now set as important, with `box-sizing: border-box` so it comes out of the question's width, and both are given back when the sheet closes. Neither stylesheet changes.
++
++| Window | Question before | After |
++| --- | --- | --- |
++| 768 by 1024 | 766 wide, half of it under the sheet | 327, none under it |
++| 780 by 439 | 778, half under the sheet | 339, none under it |
++| 844 by 390 | 842, half under the sheet | 403, none under it |
++| 820 by 1180, 1024, 1366 | beside the sheet | the same |
++
++It changes what students see. There is no switch: it acts at once. No secure Test uses this file.
++
++Tests: `tests/platform/referenceSheetShell.test.mjs` and the hand-run `tests/browser/assignmentReferenceSheetRoom.mjs` (3 of 6 before, 6 of 6 after).
+diff --git a/docs/plans/switch-ledger/src/components/assessment/AssignmentReferenceSheet.jsx.json b/docs/plans/switch-ledger/src/components/assessment/AssignmentReferenceSheet.jsx.json
+new file mode 100644
+index 000000000..fd86fe5f7
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/assessment/AssignmentReferenceSheet.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"3cc8c730d5d01dea","at":"+93,4","box":"d","what":"a fix: on a small screen an assignment's reference sheet sits beside the question, not over half of it (assignment-reference-sheet-room)"},
++{"key":"428d728b2a3f29b2","at":"+102,4","box":"d","what":"a fix: on a small screen an assignment's reference sheet sits beside the question, not over half of it (assignment-reference-sheet-room)"},
++{"key":"4b4ab0cf5ddbaa6e","at":"+100,0","box":"d","what":"a fix: on a small screen an assignment's reference sheet sits beside the question, not over half of it (assignment-reference-sheet-room)"}
++]
+diff --git a/src/components/assessment/AssignmentReferenceSheet.jsx b/src/components/assessment/AssignmentReferenceSheet.jsx
+index f65bab7e3..9b4b8de2a 100644
+--- a/src/components/assessment/AssignmentReferenceSheet.jsx
++++ b/src/components/assessment/AssignmentReferenceSheet.jsx
+@@ -90,15 +90,19 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
+   const onOpenChangeRef = useRef(onOpenChange);
+   onOpenChangeRef.current = onOpenChange;
+ 
+-  // The room the open drawer takes from the question column.
++  // The room the open drawer takes from the question column. Set as important:
++  // on a small screen the page's own rules clear the column's padding and give
++  // it a fixed width (MathToolMobileLayout.css, App.css), and the sheet lay
++  // over half the question. The padding comes out of that width, not on top.
+   const room = useExamToolRoom(roomRef || NO_ROOM, { referenceSheetOpen: open });
+   useEffect(() => {
+     const element = roomRef?.current;
+     if (!element || !room.paddingRight) return undefined;
+-    const before = element.style.paddingRight;
+     const base = Number.parseFloat(window.getComputedStyle(element).paddingRight) || 0;
+-    element.style.paddingRight = `${base + room.paddingRight}px`;
+-    return () => { element.style.paddingRight = before; };
++    const set = { 'padding-right': `${base + room.paddingRight}px`, 'box-sizing': 'border-box' };
++    const before = Object.keys(set).map((name) => [name, element.style.getPropertyValue(name), element.style.getPropertyPriority(name)]);
++    Object.entries(set).forEach(([name, value]) => element.style.setProperty(name, value, 'important'));
++    return () => before.forEach((entry) => element.style.setProperty(...entry));
+   }, [roomRef, room.paddingRight]);
+ 
+   // Opening: take focus into the panel, say so to the other tool, and remember
+diff --git a/tests/browser/assignmentGraphingCalculatorMain.jsx b/tests/browser/assignmentGraphingCalculatorMain.jsx
+index dc87d7a73..ddaffce2b 100644
+--- a/tests/browser/assignmentGraphingCalculatorMain.jsx
++++ b/tests/browser/assignmentGraphingCalculatorMain.jsx
+@@ -5,6 +5,7 @@
+ //
+ //   ?calc=<mode>        the assignment's toolPolicy.calculator (default graphing;
+ //                       'off' passes nothing, as an assignment with no setting)
++//   ?sheet=1            the question names a reference sheet (secureExamToolRoom.mjs)
+ //   ?role=<role>        the activity role (default classwork)
+ //   ?mode=<mode>        the question's own authored calculatorMode (rawSpec)
+ //   ?ctx=sat            an assessment context (a secure SAT item's)
+@@ -22,9 +23,11 @@ import { MathfieldElement } from 'mathlive';
+ import { createRoot } from 'react-dom/client';
+ import QuestionEngine from '../../src/QuestionEngine.jsx';
+ import { SAMPLE_SPECS } from '../../src/dev/MathToolsLab.jsx';
++import { installTextScale } from '../../src/platform/layout/textScale.js';
+ import '../../src/index.css';
+ import '../../src/App.css';
+ 
++installTextScale(); // as src/main.jsx does
+ MathfieldElement.fontsDirectory = '/node_modules/mathlive/fonts';
+ MathfieldElement.soundsDirectory = null;
+ 
+@@ -41,6 +44,7 @@ const question = toolId
+     type: 'multiAnswer',
+     prompt: 'Enter f(x) = x^2 - 4 into the built-in graphing calculator. What is the positive zero of f?',
+     answerFields: [{ id: 'zero', label: 'Positive zero', answer: '2', inputProfile: 'text' }],
++    ...(params.get('sheet') === '1' ? { referenceSheet: 'staarAlgebra1' } : {}),
+     ...(questionMode ? { rawSpec: { calculatorMode: questionMode } } : {}),
+   };
+ 
+diff --git a/tests/browser/assignmentReferenceSheetRoom.mjs b/tests/browser/assignmentReferenceSheetRoom.mjs
+new file mode 100644
+index 000000000..b66b6d899
+--- /dev/null
++++ b/tests/browser/assignmentReferenceSheetRoom.mjs
+@@ -0,0 +1,67 @@
++/*
++ * THE REFERENCE SHEET SITS BESIDE AN ASSIGNMENT'S QUESTION, NOT ON IT
++ * (src/components/assessment/AssignmentReferenceSheet.jsx).
++ *
++ *   npx vite --config tests/browser/accessibilityAppHarness.vite.config.mjs &
++ *   node tests/browser/assignmentReferenceSheetRoom.mjs
++ *   (TEACHER_HARNESS_ORIGIN if not http://127.0.0.1:5188; PLAYWRIGHT_MODULE, CHROMIUM_PATH)
++ *
++ * The sheet pads the question by the room it takes. On an upright tablet, a
++ * Chromebook zoomed to 175% and a phone held sideways, the page's own rule
++ * cleared that padding (MathToolMobileLayout.css) and the sheet lay over half
++ * the task, the table and the answer box.
++ *
++ * One question through the real QuestionEngine
++ * (assignmentGraphingCalculatorMain.jsx, `sheet=1`). At each size, with the
++ * sheet docked: nothing the student reads or presses in the question reaches
++ * under it, and with it closed the question is as wide as it was before.
++ * Hand-run, about 15 seconds. Exit 1 on any miss. Nothing leaves localhost.
++ */
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const browser = await chromium.launch(process.env.PLAYWRIGHT_MODULE && !process.env.CHROMIUM_PATH ? {} : { executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' });
++let misses = 0;
++const read = (page) => page.evaluate(() => {
++  const question = document.querySelector('.mathmaster-question-engine');
++  const sheet = document.querySelector('[data-reference-sheet]');
++  const edge = sheet?.getBoundingClientRect().left ?? Infinity;
++  // Words and controls, not the boxes around them; those only a screen reader has are 1px.
++  const parts = [...question.querySelectorAll('button, input, textarea, math-field, h1, h2, h3, p, label, td')]
++    .filter((node) => node.checkVisibility() && !node.closest('[data-reference-sheet]') && getComputedStyle(node).position !== 'fixed' && !node.closest('.mathmaster-desktop-action-bar, .mathmaster-mobile-action-bar'))
++    .map((node) => [node, node.getBoundingClientRect()]).filter(([, box]) => box.width > 2 && box.height > 2);
++  const under = parts.filter(([, box]) => box.right > edge + 1).map(([node, box]) => `${(node.getAttribute('aria-label') || node.textContent || node.tagName).trim().slice(0, 24)} (${Math.round(box.right - edge)}px)`);
++  const css = getComputedStyle(question);
++  return { kind: sheet?.dataset.referenceSheet || 'closed', parts: parts.length, under, room: Math.round(question.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight)) };
++});
++await Promise.all([[768, 1024], [820, 1180], [780, 439], [844, 390], [1024, 768], [1366, 768]].map(async ([width, height]) => {
++  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
++  await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
++  const page = await context.newPage();
++  page.setDefaultTimeout(30_000);
++  try {
++    await page.goto(`${ORIGIN}/tests/browser/assignmentGraphingCalculator.html?calc=graphing&sheet=1`, { timeout: 120_000 });
++    const button = page.getByRole('button', { name: /References/ }).first();
++    await button.waitFor({ state: 'attached', timeout: 60_000 });
++    await page.waitForTimeout(500);
++    const before = await read(page);
++    await button.evaluate((node) => node.click());
++    await page.locator('[data-reference-sheet]').waitFor();
++    await page.waitForTimeout(600);
++    const open = await read(page);
++    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/sheet-${width}.png` });
++    await page.keyboard.press('Escape');
++    await page.locator('[data-reference-sheet]').waitFor({ state: 'detached' });
++    await page.waitForTimeout(300);
++    const after = await read(page);
++    const wrong = [
++      open.parts < 5 && `only ${open.parts} parts of the question were found`,
++      open.kind === 'drawer' && open.under.length && `under the sheet: ${open.under.slice(0, 4).join(', ')}`,
++      after.room !== before.room && `closed, the question has ${after.room}px, not ${before.room}`,
++    ].filter(Boolean);
++    if (wrong.length) misses += 1;
++    console.log(`${wrong.length ? 'MISS' : 'PASS'} ${width}x${height}: ${open.kind}, question ${open.room}px${wrong.length ? ` (${wrong.join('; ')})` : ''}`);
++  } catch (error) { misses += 1; console.log(`MISS ${width}x${height}: did not run: ${error.message.split('\n')[0]}`); }
++  await context.close();
++}));
++await browser.close();
++process.exit(misses ? 1 : 0);
+diff --git a/tests/platform/referenceSheetShell.test.mjs b/tests/platform/referenceSheetShell.test.mjs
+index 3bca1db92..f359a6b5e 100644
+--- a/tests/platform/referenceSheetShell.test.mjs
++++ b/tests/platform/referenceSheetShell.test.mjs
+@@ -219,3 +219,15 @@ test('the work bar offers the button only for a sheet the question has, and load
+   // It closes with the question and when the question starts over, as the calculator does.
+   assert.equal((engine.match(/setCalculatorOpen\(false\);\s*setReferenceSheetOpen\(false\);/g) || []).length, 2);
+ });
++
++test('the room the open sheet takes holds on a small screen too, and is given back', () => {
++  // The page clears the question's padding with an important rule at 768px and under and on short sideways
++  // screens, so an ordinary inline padding lost and the sheet lay on the question
++  // (tests/browser/assignmentReferenceSheetRoom.mjs draws it).
++  const css = readFileSync(new URL('../../src/components/student/MathToolMobileLayout.css', import.meta.url), 'utf8');
++  assert.match(css, /\.mathmaster-question-engine \{[^}]*padding: 0 !important;/, 'the rule this answers');
++  const sheet = executableSource(readFileSync(new URL('../../src/components/assessment/AssignmentReferenceSheet.jsx', import.meta.url), 'utf8'));
++  assert.match(sheet, /const set = \{ 'padding-right': `\$\{base \+ room\.paddingRight\}px`, 'box-sizing': 'border-box' \};/);
++  assert.match(sheet, /element\.style\.setProperty\(name, value, 'important'\)/);
++  assert.match(sheet, /return \(\) => before\.forEach\(\(entry\) => element\.style\.setProperty\(\.\.\.entry\)\);/, 'and given back');
++});
