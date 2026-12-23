@@ -1,0 +1,222 @@
+diff --git a/tests/integration/liveChallengeLifecycle.test.mjs b/tests/integration/liveChallengeLifecycle.test.mjs
+index 050e19216..66554eaf5 100644
+--- a/tests/integration/liveChallengeLifecycle.test.mjs
++++ b/tests/integration/liveChallengeLifecycle.test.mjs
+@@ -2,9 +2,9 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+-import { readdirSync, readFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { pickChallengeCandidates, seedBankItems } from './support/challengeBankCandidates.mjs';
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+@@ -22,21 +22,14 @@ const teacherRequest = (teacherEmail, data) => ({
+   rawRequest: { headers: {} },
+ });
+ 
+-const candidates = [];
+-for (const file of readdirSync(path.join(repo, 'functions/seeds/pathQuestionBank')).filter((name) => name.endsWith('.json'))) {
+-  const parsed = JSON.parse(readFileSync(path.join(repo, 'functions/seeds/pathQuestionBank', file), 'utf8'));
+-  for (const item of (Array.isArray(parsed) ? parsed : (parsed.documents || []))) {
+-    if (String(item.courseId || 'algebra1') !== 'algebra1') continue;
+-    const instantiated = await mathPath.instantiateQuestion(item, `lifecycle-probe|${item.id}`);
+-    if (!instantiated?.question || !challenge.liveChallengeEligible(instantiated.question)) continue;
+-    const plan = await mathPath.buildIssuePlan(instantiated.question);
+-    if (plan.issuable) candidates.push(item);
+-    if (candidates.length >= 3) break;
+-  }
+-  if (candidates.length >= 3) break;
+-}
++// Questions the server's own lookup can find (support/challengeBankCandidates.mjs): a seed
++// question with no course is not one, whatever else shares this emulator's bank.
++const candidates = await pickChallengeCandidates({ items: seedBankItems(repo), mathPath, challenge, courseId: 'algebra1', count: 3 });
+ assert.equal(candidates.length, 3, 'three challenge candidates are required');
+ await Promise.all(candidates.map((item) => db.collection('pathQuestionBank').doc(item.id).set(item)));
++// Asked as the server asks: the three are in what a mixed Algebra I game is offered.
++const offered = new Set((await db.collection('pathQuestionBank').where('courseId', '==', 'algebra1').get()).docs.map((doc) => doc.id));
++assert.deepEqual(candidates.map((item) => item.id).filter((id) => !offered.has(id)), [], "every seeded candidate is found by the server's course lookup");
+ 
+ const seedTeacher = async (suffix) => {
+   const teacherEmail = `lifecycle-${suffix}@example.com`;
+diff --git a/tests/integration/support/challengeBankCandidates.mjs b/tests/integration/support/challengeBankCandidates.mjs
+new file mode 100644
+index 000000000..df4fd808f
+--- /dev/null
++++ b/tests/integration/support/challengeBankCandidates.mjs
+@@ -0,0 +1,67 @@
++/*
++ * THE BANK QUESTIONS A LIVE CHALLENGE TEST SEEDS ARE ONES THE SERVER CAN FIND
++ * (liveChallengeLifecycle.test.mjs).
++ *
++ * The lifecycle test took the first three seed questions that were "Algebra I"
++ * and reading a question with no course as Algebra I. The seed files are read
++ * in name order, the first is the ACT bank, and its questions carry no
++ * `courseId`. The server looks a mixed Algebra I game's questions up by
++ * `where('courseId', '==', 'algebra1')` (functions/liveChallengeFunctions.js,
++ * loadChallengeCandidates), and a document without the field never matches.
++ * So the test seeded three questions the server could not see, and run alone
++ * six of its ten tests failed: "The secure Algebra I bank needs at least 3
++ * usable questions before a Live Challenge can start."
++ *
++ * CI was green because `npm run test:challenge-finish` runs every file in
++ * tests/integration against one emulator, and other files seed Algebra I
++ * questions into the same bank.
++ *
++ * So a candidate must carry the course itself, as the server's query needs.
++ */
++import { readdirSync, readFileSync } from 'node:fs';
++import path from 'node:path';
++
++/** Whether the server's lookup for `courseId` would return this stored question. */
++export const serverFindsForCourse = (item, courseId) => Boolean(item) && item.courseId === courseId && item.active !== false;
++
++/**
++ * Whether Firestore stores the value as it is: it refuses an array directly
++ * inside an array, which some seed questions hold (a table's rows) and the
++ * bank's real import rewrites. A test that stores a seed question unchanged
++ * must pick one that needs no rewriting.
++ */
++export const storesUnchanged = (value, insideArray = false) => {
++  if (Array.isArray(value)) return !insideArray && value.every((entry) => storesUnchanged(entry, true));
++  if (value && typeof value === 'object') return Object.values(value).every((entry) => storesUnchanged(entry, false));
++  return value !== undefined;
++};
++
++/** Every question of every seed file, in file-name order. */
++export const seedBankItems = (repo) => readdirSync(path.join(repo, 'functions/seeds/pathQuestionBank'))
++  .filter((name) => name.endsWith('.json'))
++  .sort()
++  .flatMap((file) => {
++    const parsed = JSON.parse(readFileSync(path.join(repo, 'functions/seeds/pathQuestionBank', file), 'utf8'));
++    return Array.isArray(parsed) ? parsed : (parsed.documents || []);
++  });
++
++/**
++ * The first `count` seed questions a mixed game of `courseId` can use: found
++ * by the server's lookup, stored as they are, eligible for a live round, and
++ * issuable.
++ */
++export const pickChallengeCandidates = async ({ items, mathPath, challenge, courseId = 'algebra1', count = 3 }) => {
++  const picked = [];
++  for (const item of items) {
++    if (picked.length >= count) break;
++    if (!serverFindsForCourse(item, courseId)) continue;
++    if (!storesUnchanged(item)) continue;
++    // eslint-disable-next-line no-await-in-loop
++    const instantiated = await mathPath.instantiateQuestion(item, `lifecycle-probe|${item.id}`);
++    if (!instantiated?.question || !challenge.liveChallengeEligible(instantiated.question)) continue;
++    // eslint-disable-next-line no-await-in-loop
++    const plan = await mathPath.buildIssuePlan(instantiated.question);
++    if (plan.issuable) picked.push(item);
++  }
++  return picked;
++};
+diff --git a/tests/platform/liveChallengeLifecycleSeedsFindableQuestions.test.mjs b/tests/platform/liveChallengeLifecycleSeedsFindableQuestions.test.mjs
+new file mode 100644
+index 000000000..928dbb602
+--- /dev/null
++++ b/tests/platform/liveChallengeLifecycleSeedsFindableQuestions.test.mjs
+@@ -0,0 +1,100 @@
++// THE LIFECYCLE TEST SEEDS BANK QUESTIONS THE SERVER CAN FIND.
++//
++// tests/integration/liveChallengeLifecycle.test.mjs, run alone, failed six of
++// ten: "The secure Algebra I bank needs at least 3 usable questions". It had
++// seeded three ACT questions, which carry no courseId, and the server looks a
++// mixed Algebra I game's questions up by courseId. CI was green only because
++// every file in tests/integration shares one emulator, and other files seed
++// Algebra I questions (tests/integration/support/challengeBankCandidates.mjs).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { readFileSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import {
++  pickChallengeCandidates, seedBankItems, serverFindsForCourse, storesUnchanged,
++} from '../integration/support/challengeBankCandidates.mjs';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++
++test("the server's course lookup returns only a question that carries the course and is not retired", () => {
++  assert.equal(serverFindsForCourse({ id: 'a', courseId: 'algebra1' }, 'algebra1'), true);
++  assert.equal(serverFindsForCourse({ id: 'a', courseId: 'algebra1', active: true }, 'algebra1'), true);
++  assert.equal(serverFindsForCourse({ id: 'a' }, 'algebra1'), false, 'no course on the question: where(courseId ==) never returns it');
++  assert.equal(serverFindsForCourse({ id: 'a', courseId: null }, 'algebra1'), false);
++  assert.equal(serverFindsForCourse({ id: 'a', courseId: 'algebra2' }, 'algebra1'), false);
++  assert.equal(serverFindsForCourse({ id: 'a', courseId: 'algebra1', active: false }, 'algebra1'), false);
++  assert.equal(serverFindsForCourse(null, 'algebra1'), false);
++});
++
++test('a question is stored unchanged only with no array directly inside an array', () => {
++  assert.equal(storesUnchanged({ id: 'a', options: ['1', '2'], spec: { rows: [{ cells: [1, 2] }] } }), true);
++  assert.equal(storesUnchanged({ id: 'a', rows: [[1, 2], [3, 4]] }), false);
++  assert.equal(storesUnchanged({ id: 'a', spec: { table: { rows: [['x', 'y']] } } }), false);
++  assert.equal(storesUnchanged({ id: 'a', list: [{ inner: [[1]] }] }), false);
++  assert.equal(storesUnchanged({ id: 'a', gone: undefined }), false, 'Firestore refuses undefined too');
++  assert.equal(storesUnchanged({ id: 'a', nothing: null, zero: 0, empty: [] }), true);
++});
++
++test('the trap is still there: the first seed questions, in file order, carry no course', () => {
++  const items = seedBankItems(repo);
++  assert.ok(items.length > 1000, `${items.length} seed questions`);
++  assert.equal(items[0].courseId, undefined, 'the ACT bank is read first and its questions name no course');
++  assert.match(String(items[0].id), /^mm_act_/, 'files are read in name order, the ACT bank first');
++  assert.ok(items.some((item) => item.courseId === 'algebra1'));
++});
++
++const fakes = {
++  mathPath: {
++    instantiateQuestion: async (item) => (item.broken ? null : { question: item }),
++    buildIssuePlan: async (question) => ({ issuable: question.issuable !== false }),
++  },
++  challenge: { liveChallengeEligible: (question) => question.eligible !== false },
++};
++
++test('the picker takes the first questions that pass every gate, in order, and stops at the count', async () => {
++  const items = [
++    { id: 'no-course' },
++    { id: 'other-course', courseId: 'algebra2' },
++    { id: 'retired', courseId: 'algebra1', active: false },
++    { id: 'nested', courseId: 'algebra1', rows: [[1]] },
++    { id: 'broken', courseId: 'algebra1', broken: true },
++    { id: 'not-eligible', courseId: 'algebra1', eligible: false },
++    { id: 'not-issuable', courseId: 'algebra1', issuable: false },
++    { id: 'first', courseId: 'algebra1' },
++    { id: 'second', courseId: 'algebra1' },
++    { id: 'third', courseId: 'algebra1' },
++    { id: 'fourth', courseId: 'algebra1' },
++  ];
++  assert.deepEqual((await pickChallengeCandidates({ items, ...fakes, courseId: 'algebra1', count: 3 })).map((item) => item.id), ['first', 'second', 'third']);
++  assert.deepEqual((await pickChallengeCandidates({ items, ...fakes, courseId: 'algebra2', count: 3 })).map((item) => item.id), ['other-course']);
++  assert.deepEqual(await pickChallengeCandidates({ items: items.slice(0, 7), ...fakes }), [], 'too few is reported as too few, not padded');
++});
++
++test('from the real seeds it picks three Algebra I questions the server finds and Firestore stores', async () => {
++  const require = createRequire(import.meta.url);
++  const mathPath = require(path.join(repo, 'functions/lib/mathPath.js'));
++  const challenge = await import(path.join(repo, 'functions/shared/liveChallenge.mjs'));
++  const picked = await pickChallengeCandidates({ items: seedBankItems(repo), mathPath, challenge, courseId: 'algebra1', count: 3 });
++  assert.equal(picked.length, 3);
++  for (const item of picked) {
++    assert.equal(item.courseId, 'algebra1', item.id);
++    assert.notEqual(item.active, false, item.id);
++    assert.equal(storesUnchanged(item), true, item.id);
++    assert.equal(challenge.liveChallengeEligible(item), true, `${item.id}: eligible as stored, which is what the server judges`);
++  }
++  assert.equal(new Set(picked.map((item) => item.id)).size, 3);
++});
++
++test('the lifecycle test seeds through the picker and checks its seeds as the server asks', () => {
++  const source = readFileSync(path.join(repo, 'tests/integration/liveChallengeLifecycle.test.mjs'), 'utf8');
++  assert.match(source, /^import \{ pickChallengeCandidates, seedBankItems \} from '\.\/support\/challengeBankCandidates\.mjs';$/m);
++  assert.match(source, /const candidates = await pickChallengeCandidates\(\{ items: seedBankItems\(repo\), mathPath, challenge, courseId: 'algebra1', count: 3 \}\);\nassert\.equal\(candidates\.length, 3, 'three challenge candidates are required'\);/);
++  assert.match(source, /db\.collection\('pathQuestionBank'\)\.where\('courseId', '==', 'algebra1'\)\.get\(\)/);
++  assert.match(source, /assert\.deepEqual\(candidates\.map\(\(item\) => item\.id\)\.filter\(\(id\) => !offered\.has\(id\)\), \[\], /);
++  // A question with no course is no longer read as Algebra I.
++  assert.doesNotMatch(source, /item\.courseId \|\| 'algebra1'/);
++  // The game it creates is the mixed Algebra I one the lookup serves.
++  assert.match(source, /courseId: 'algebra1', standardCode: 'mixed', roundCount: 3/);
++});

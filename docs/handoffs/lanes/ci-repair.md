@@ -439,6 +439,21 @@ the round close (it would attach as the finish commits), reading the server's ro
 `finishSentAt` is taken after the wait. With the exact rule shipped, the emulator race lost 0 of
 60 trials (24 of 60 with no wait). Now on main `c9734b4b6`, sha256 `d7502b7a…`.
 
+## 12. Two reads for the integrator (23 December 2026)
+
+**#941's red 4/4 emulator shard is #941's own.** The failing test is
+`tests/integration/callableBoundaries/answerFormKeyServerUnchanged.test.mjs` ("each callable
+answers, writes and reads exactly as on the tree before the check"). #941 edits the lesson that
+test stores (`answerFormKeyLesson.json`, 35 lines) and not the recorded expectation beside it, so
+the stored documents' hashes differ. Passes on main twice here, fails on #941's head here as in
+CI. Not a race; a re-run will fail again.
+
+**`liveChallengeLifecycle.test.mjs` failing alone is the test's own.** It seeded three ACT
+questions with no `courseId`; the server looks Algebra I questions up by `courseId`. CI is green
+because 86 files share one emulator and others seed Algebra I questions. Fix:
+`slice-patches/lifecycle-test-seeds-findable-questions.patch`, test only; alone 10 of 10, the
+suite 702 of 702.
+
 ## Where each patch stands (23 December 2026, 01:27 UTC): six taken, one held
 
 | Patch (`slice-patches/`) | sha256 | Audit |
@@ -454,6 +469,7 @@ the round close (it would attach as the finish commits), reading the server's ro
 | `keyboard-sweep-waits-for-panel-focus.patch` | `dffcaed6…` | audit four: take, nothing owed |
 | `every-question-holds-dev-server-socket.patch` | `bade7060…` | at audit four |
 | `every-question-server-log-on-failure.patch` | `5d58dcd9…` | at audit four; a workflow change, owner's yes needed |
+| `lifecycle-test-seeds-findable-questions.patch` | `0814c362…` | at audit four |
 
 Nothing is on main. Each reaches main only as a pull request the integrator opens on the owner's
 yes; the queue patch changes a workflow, and the counts patch needs a Functions deploy to count.
