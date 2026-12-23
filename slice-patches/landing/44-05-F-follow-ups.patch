@@ -1,14 +1,16 @@
 diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-index 66bbee491..4cf82eb7f 100644
+index 815af928b..49554fdb8 100644
 --- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-@@ -1,5 +1,6 @@
- [
- {"key":"1840b4ad85507a9e","at":"+55,2","box":"b","what":"Slice 5, the question frame: the two imports and the one folded branch of placeQuestionStage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentQuestionSlot …>{stage}</StudentQuestionSlot> : stage`. NEW_STUDENT_VIEW is false: the build folds it to `stage` and drops the imports (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+@@ -3,6 +3,7 @@
  {"key":"37b23e06f32a82f5","at":"+1434,17","box":"b","what":"Slice 5, the question frame: the two imports and one folded branch in the ordinary question's stage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && !staarSectionShown && studentViewOptedIn(user?.id)`, drawn before the teacher's answers and the question. NEW_STUDENT_VIEW is false: the branch folds to the answers alone and both imports drop (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs; staarShell.test.mjs and askMyTeacherAnswersBack.test.mjs pass unchanged"},
--{"key":"cc40305fcb511e00","at":"+1441","box":"b","what":"Changed by 05-E-short-window, inside what is boxed as: Slice 5, the question frame: the two imports and one folded branch in the ordinary question's stage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && !staarSectionShown && studentViewOptedIn(user?.id)`, drawn before the teacher's answers and the question. NEW_STUDENT_VIEW is false: the branch folds to the answers alone and both imports drop (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs; staarShell.test.mjs and askMyTeacherAnswersBack.test.mjs pass unchanged"}
-+{"key":"cc40305fcb511e00","at":"+1441","box":"b","what":"Changed by 05-F-follow-ups, inside what is boxed as: Slice 5, the question frame: the two imports and one folded branch in the ordinary question's stage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && !staarSectionShown && studentViewOptedIn(user?.id)`, drawn before the teacher's answers and the question. NEW_STUDENT_VIEW is false: the branch folds to the answers alone and both imports drop (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs; staarShell.test.mjs and askMyTeacherAnswersBack.test.mjs pass unchanged"},
-+{"key":"dcf087eeae7436cd","at":"+1443","box":"b","what":"Changed by 05-F-follow-ups, inside what is boxed as: Slice 5, the question frame: the two imports and one folded branch in the ordinary question's stage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && !staarSectionShown && studentViewOptedIn(user?.id)`, drawn before the teacher's answers and the question. NEW_STUDENT_VIEW is false: the branch folds to the answers alone and both imports drop (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs; staarShell.test.mjs and askMyTeacherAnswersBack.test.mjs pass unchanged"}
+ {"key":"af863de14e6cd7be","at":"+13,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): -import { buildQuestionDraftKey } from '../../questionDraftStorage';"},
+ {"key":"b8ac53a411643298","at":"+833,18","box":"b","what":"CLASSWORK_NOTES (off as shipped): +    const classworkNotes = globalThis.__CLASSWORK_NOTES__ ? renderMemo('classworkNotes', ["},
+-{"key":"cc40305fcb511e00","at":"+1460","box":"b","what":"Changed by 05-E-short-window, inside what is boxed as: Slice 5, the question frame: the two imports and one folded branch in the ordinary question's stage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && !staarSectionShown && studentViewOptedIn(user?.id)`, drawn before the teacher's answers and the question. NEW_STUDENT_VIEW is false: the branch folds to the answers alone and both imports drop (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs; staarShell.test.mjs and askMyTeacherAnswersBack.test.mjs pass unchanged"},
+-{"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"}
++{"key":"cc40305fcb511e00","at":"+1460","box":"b","what":"Changed by 05-F-follow-ups, inside what is boxed as: Slice 5, the question frame: the two imports and one folded branch in the ordinary question's stage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && !staarSectionShown && studentViewOptedIn(user?.id)`, drawn before the teacher's answers and the question. NEW_STUDENT_VIEW is false: the branch folds to the answers alone and both imports drop (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs; staarShell.test.mjs and askMyTeacherAnswersBack.test.mjs pass unchanged"},
++{"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"},
++{"key":"dcf087eeae7436cd","at":"+1462","box":"b","what":"Changed by 05-F-follow-ups, inside what is boxed as: Slice 5, the question frame: the two imports and one folded branch in the ordinary question's stage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && !staarSectionShown && studentViewOptedIn(user?.id)`, drawn before the teacher's answers and the question. NEW_STUDENT_VIEW is false: the branch folds to the answers alone and both imports drop (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs; staarShell.test.mjs and askMyTeacherAnswersBack.test.mjs pass unchanged"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
 index 01e9d60ad..93d1d38ec 100644
@@ -89,10 +91,10 @@ index fc33bb694..65fb8a32f 100644
 +{"key":"d97f2264b836fe68","at":"+37,3","box":"b","what":"Changed by 05-F-follow-ups, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
  ]
 diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
-index a2f483ba8..517cbaeed 100644
+index f04dfa657..3e046c896 100644
 --- a/src/app/student/assignmentWorkspaceView.jsx
 +++ b/src/app/student/assignmentWorkspaceView.jsx
-@@ -1440,7 +1440,7 @@ export function createAssignmentWorkspaceView(
+@@ -1459,7 +1459,7 @@ export function createAssignmentWorkspaceView(
                  previous: () => changeQuestion(previousQuestionEntry.index), next: () => changeQuestion(nextQuestionEntry.index),
                  collapsed: assignmentNavigationCollapsed, toggleNavigator: toggleAssignmentNavigation, saveText: studentSaveLine || '', studentId: user?.id,
                  // What only the lesson's header says, which this layout does not draw.

@@ -4,7 +4,7 @@
  *   node slice-patches/make-room.mjs && git diff --binary > /tmp/SV-M-make-room.patch
  *
  * The student view's patches need the lines round ours, in two lists, as they were when the patches were cut and read. `main` keeps
- * adding lines of its own between them. This moves each such line up, above the run, and changes nothing else. It stops if a line
+ * adding lines of its own between them, and in `vite.config.js` right below them. This moves each such line up, above the run, and changes nothing else. It stops if a line
  * of the run is gone or out of order: then the patches need a person.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -21,7 +21,9 @@ for (const [file, run] of Object.entries(LISTS)) {
     return found[0];
   });
   if (at.some((index, place) => place > 0 && index < at[place - 1])) throw new Error(`${file}: the run is out of order`);
-  const between = lines.slice(at[0], at.at(-1) + 1);
+  let end = at.at(-1) + 1;
+  while (file === 'vite.config.js' && lines[end].startsWith('import ')) end += 1;
+  const between = lines.slice(at[0], end);
   const ours = at.map((index) => lines[index]);
   const others = between.filter((line) => !ours.includes(line));
   if (others.some((line) => !(file.endsWith('.md') ? line.startsWith('| `') : line.startsWith('import ')))) throw new Error(`${file}: something other than a list line stands in the run`);

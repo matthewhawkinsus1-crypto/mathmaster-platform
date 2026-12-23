@@ -1,5 +1,5 @@
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 8272c2069..1207b7c29 100644
+index f6b41bed8..9bfc24c95 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -159,7 +159,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t

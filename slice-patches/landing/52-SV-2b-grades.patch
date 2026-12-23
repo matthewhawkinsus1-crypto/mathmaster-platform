@@ -15,7 +15,7 @@ index 731f4c139..108f70cc0 100644
    # The secure screens (results, navigation, access parity, the tools' Tab
    # round) against stubbed services. secureResults and secureExamNavigation
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 72c5ee44d..8272c2069 100644
+index b3d850cff..f6b41bed8 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -159,7 +159,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t

@@ -1014,10 +1014,10 @@ index 000000000..cbbd38607
 +  assert.equal(studentViewMayOpen({ search: '', storage: { length: 1, key: () => { throw new Error('blocked'); } } }), false);
 +});
 diff --git a/vite.config.js b/vite.config.js
-index cb828badf..0589c0e64 100644
+index 16c5e9072..6ee37958c 100644
 --- a/vite.config.js
 +++ b/vite.config.js
-@@ -7,6 +7,7 @@ import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitc
+@@ -9,6 +9,7 @@ import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
  import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
  import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
  import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
@@ -1025,7 +1025,7 @@ index cb828badf..0589c0e64 100644
  import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
  
  /*
-@@ -81,6 +82,8 @@ export default defineConfig(() => {
+@@ -87,6 +88,8 @@ export default defineConfig(() => {
        // tests/platform/firstLoadRe2jsAlias.test.mjs).
        alias: [
          { find: /^re2js$/, replacement: fileURLToPath(new URL('./src/platform/runtime/re2jsNotBundled.js', import.meta.url)) },
