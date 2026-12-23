@@ -29,7 +29,8 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 | Plane Space 2, Build it (screen half) | `48956ac12a216f3c5b964f997b8c95c104c1ead996e611ec5cb71bf2e99e69ee` | Plane Space 1 (`e8efa1fd451f`), main `32a5b9bb4` | `11d8a5fbacbd` (matches) | **TAKE WITH CHANGES**, switch off: lands as it is; three changes and one ruling before the switch may go on (eighth round). Full suite queued here |
 | Plane Space 3, Turn the planes: the screen half (Plane Space lane) | `2b40f53132135d3d0b4e3373d3ba072a8808883b58928ea277f8f5e94eb18048` | Plane Space 2 on main `32a5b9bb4` | `28279800e92f` (matches) | **TAKE WITH CHANGES**, switch off (three, twelfth round). Switch off: 0 bytes, the build is main's. No full suite of mine; the lane's: 22,115 pass, 0 fail |
 | TEST-WARNING-AFTER-ADDED-TIME (built-in AI lane) | `cecb1888ade371176dc15bcd1606d3d80490d22870c379d00fa0e5ffa7f8281b` | main `5f52032a5` | `977751518f45` (matches) | **TAKE** when a full suite ends (queued here; the lane's is queued too). No switch: a fix. +3 gzip bytes on a student's first load |
-| QUESTION-OPENS-IN-PLACE (polish fixes lane) | `b9f67071af7989392d080893f847484fb1330a45b990500fdfe838a300c4c3c7` | main `5f52032a5` | `d96c540e45e5` (matches) | **TAKE WITH CHANGES** (one small: a check for the "one more moment" line, thirteenth round). No switch: a student sees a question open in place on a slow computer. +67 gzip bytes on a student's first load, for the owner. Full suite queued here |
+| QUESTION-OPENS-IN-PLACE, second cut (polish fixes lane) | `72cb22cef75ca938dce36aa29e21dcdff8d030626c2d96dfb78a6ab20f8922f2` (first cut `b9f67071af79`) | main `5f52032a5` | `39760e9cbefc` (matches) | **TAKE** when the full suite queued here ends; the check owed is made (thirteenth round). No switch: a student sees a question open in place on a slow computer. +67 gzip bytes on a student's first load, for the owner |
+| LC-SHARED-DEVICE (Live Challenge lane) | `324706421b5dc9ee6f7b794a048996a6d8deef224e9dc6837ff6fecd4155b35a` | main `06dfdc163` | `ae2f4d02481d` (matches) | **TAKE** when a full suite ends (queued here; the lane's is running). No switch: a fix. **The fault is reproduced on main here** (fourteenth round). First load, gzip bytes: sign-in +147, student +121, teacher +85, for the owner |
 | question-clock-counts-in-full, second cut (CI repair lane) | `a8a33341327b7e3be62d9b3f0af49587aec111c442fb2e8eab217f36ca9c83d9` (first cut `82ea56b114c2`) | main `5f52032a5` | `efa1b4a0981b` (matches) | **NOT YET** (one: nobody has shown the fault on a production build, and the lane has withdrawn its browser result; tenth round). The code itself I found no fault in. It would add 167 gzip bytes to a student's first load and change what a stored field means |
 | LC-19 step 3, the pace (Live Challenge lane) | `e9d4e33dfaa45a735522d6e9784e58f5d18b0690451e0a377f9f042f5ef70492` | step 2 on main `3c11bfcef` | `23a385d473e9` (matches) | **TAKE WITH CHANGES**, switch off (two, eleventh round). Switch off: 0 bytes, the build is main's |
 | LC-23, the game's length (Live Challenge lane) | `a1e5141418914e7ad383f88fb30d28997416d332b0205485ba3ca1a108fbd73d` | step 3 | `0ce3159028a3` (matches) | **TAKE** when the full suite queued here on `a2fb415cde72` ends. Switch off: 0 bytes |
@@ -905,6 +906,57 @@ extra moment once the tool has arrived.
 
 Not checked: my own drive beyond running the lane's check clean, with each fault and on main; a real slow Chromebook; a
 screen reader; the journeys workflow the patch adds the check to; the full suite (queued here; the lane's is running).
+
+### The second cut, `72cb22cef75c`: the check owed is made
+
+Lane branch at `1c3b96be0`. Tree `39760e9cbefc` matches; against the first cut only `questionOpensInPlace.mjs` differs (+23,
+-3), so the product code and the first-load count are as above. Ledger 0. The check: exit 0 clean; with the extra moment
+planted out, exit 1 ("the question's head at 103 px, -57 px after it grew"). **5 planted faults, 5 red.** My queued suite now
+runs on this tree.
+
+## Fourteenth round, 23 December: one student's answer sent as the next student's (Live Challenge lane)
+
+`slice-patches/LC-SHARED-DEVICE.patch` on `claude/lane-live-challenge-game-design` at `a68584dba`. Checksum matches; on main
+`06dfdc163` the tree is `ae2f4d02481d`, the lane's. **No switch: a fix, on main, outside the LC-19 patches.**
+
+**The fault, reproduced here on main's own `src`** with only the lane's driver added (`liveChallengeSharedDeviceQa.mjs`: the
+real server code on the Firestore emulator, the real student screen on a harness page, one browser profile):
+
+| On main's code | What happened |
+| --- | --- |
+| Ana locks in a choice with her connection down, leaves; Ben opens the same round and presses nothing | an answer is sent as Ben and **accepted**; the server holds an answer of Ben's; Ben's round shows as answered; Ana's own answer is never sent as hers |
+| Ana's result on screen | Ben sees it |
+| The rush queue | 1 sent as Ben, accepted ("hit") |
+| The Graph the Line queue | 1 sent as Ben, accepted ("correct") |
+| Ana's unfinished algebra step | Ben's round opens with it, and at the buzzer it is sent as Ben's |
+
+15 of 20 checks fail on main; **20 of 20 pass with the patch.** The browser asked only this machine (12,458 requests, 0
+elsewhere). I read the driver's first scene: it does what it says. It closes Ana's page and opens Ben's; **it does not sign
+out.** By reading main: the kept keys name the room and round only, and sign-out clears nothing of Live Challenge, so a real
+sign-out between the two would not prevent it. The driver's first wait (20 s) timed out twice on my loaded machine; I ran it
+through from a scratch copy with that one wait at 120 s.
+
+| Check, on the patch | Result |
+| --- | --- |
+| Switch ledger against main `06dfdc163` | exit 0 |
+| Lint | exit 0 |
+| The four node test files it adds or changes | 47 of 47 |
+| First load, exact gzip bytes, main `06dfdc163` then the patch | **sign-in 136,889 then 137,036 (+147); student 708,657 then 708,778 (+121); teacher 822,788 then 822,873 (+85).** Within baseline. Each needs the owner's yes by number |
+
+**Read, every product hunk.** Every key a live round keeps on the device now names the student as well as the room; a key
+that names another student is neither sent nor dropped by this one; signing out, or another account taking over, clears all
+of it. The recap's own answers and the sound settings are under other names and stay. Nothing in grading or the server.
+
+**Planted faults: 14, 14 red** (each key back to the room alone; marks that could run into each other; another student's
+waiting answer dropped; each of the three clearing places; each round not told who the student is).
+
+**What changes for a student, for the owner:** an answer still unsent when its student signs out is now dropped, where
+before it stayed on the device (and could go out under another name); and a page reloaded onto this build in the middle of
+a round forgets an unsent answer kept under the old key.
+
+Not checked: a real sign-out and sign-in between two students in a browser; the production build (the driver runs a
+development server; the fault is in how keys are named, which a build does not change); the repository's whole-game
+drivers; the full suite (queued here).
 
 ## Polish notes
 
