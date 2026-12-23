@@ -52,6 +52,44 @@ Each changes the usual view, so each also needs the owner's yes.
 - **If #928 is in first,** use the lane's `row-20-with-928` diff `54e2b48539a9` for patch 20.
 - **Passed earlier:** ledger, lint, build, first load unchanged, browser journeys and screen pictures, on main and on top of #926 with #928. My earlier related tests did not include this check, because the base I used was older.
 
+## The landing order on main `2e9ff54b9`: #901, #925, #926, #928. Trees made; no verdict until the runs below finish
+
+I built the whole stack myself, main into each pull request and then landed, in the integrator's order. #929, now on main, brings five files and merges cleanly everywhere.
+
+| Landed so far | Tree | Git stops at | Ledger |
+| --- | --- | --- | --- |
+| #901 | `b41ea6b087eb` | the record of `App.jsx` | exit 0 |
+| then #925 | `3966c590e1eb` | three records, `student-teacher-journeys.yml` | exit 0 |
+| then #926, with the lane's roster fix | `c1f607676c97` | five records, the workflow, `fixture.js` | exit 0 |
+| then #928, with its fix, the join, the held-Recovery fix and the plain-district walk | `76d9eea9c6ac` | five records | **exit 1 as merged**, 0 once three records are written again |
+
+- **No product file stops git** in any of the four, and the resolver finds no line lost from either side.
+- **The roster fix must go in with #926**, because #901 is in first.
+- **Owed for #928:** three records of `TeacherWorkspace.jsx` (`9cf7da314c8b5eaa`, `9e1e845011957f5b`, `ea2561535899f8f1`) describe lines as they were before #926 landed. They need new keys and the same box, (a). I wrote them locally to go on testing; the lane should write its own.
+- **Ran on the third and fourth trees:** lint, build exit 0; the changed platform tests, 290 and 301 pass, 0 fail.
+- **Ran on #925 after #901, on the main before:** 5,973 related tests pass, 0 fail, and ten browser journeys pass.
+- **Still running:** browser journeys on the fourth tree, full suites on the third and fourth.
+
+## Five polish patches read as unaudited: TAKE all five
+
+The integrator has no page by audit one either, so I read these from the start. The owner has said yes to groups 1, 2 and 4, which hold them.
+
+| Patch | sha256 | On main `5f52032a5` | On main `2e9ff54b9` | Verdict |
+| --- | --- | --- | --- | --- |
+| `TEKS-ROW-4-BOTH` | `3b7352689032` | `d62a3ed851c5` | `3bbd234374e6` | **TAKE** |
+| `TEKS-ITEM-ANALYSIS-NO-FALSE-ZERO` | `2224b5674932` | `862fd33d73df` | `45609a4d0cb4` | **TAKE** |
+| `STUDENTS-LIST-READS-CLEAR` | `88a3fce2bf8c` | `d708fe3a0d3f` | `e92b122ebe9a` | **TAKE** |
+| `SECURE-EXAMS-BUTTONS` | `7dee2ee6295e` | `743e00d6980f` | `6ccf820df227` | **TAKE**, but it must be cut again after finding 57 |
+| `RESPONSE-HISTORY-TIMES` | `991bfbd534cf` | `60377409757b` | `11dc6483ab86` | **TAKE** |
+
+- **Every hunk read.** No call to the server, no write, no export, no score and no student screen changes. Each button does what it did.
+- **Ran:** each patch's ledger on today's main, exit 0. All five together: ledger, lint, build exit 0; their tests and every test that names these screens, 337 pass, 0 fail.
+- **Looked at** Students, TEKS & Mastery and Secure Exams at laptop size, light and dark, and at phone size: no sideways scroll, no errors, no bare browser button left. In the monitor, Submit stands apart in red.
+- **Faults of mine:** seven, five caught. Not caught: Pause wired to Submit (older code, which no patch here changes), and TEKS Pathway starting on another course's standard (the rule is tested, its use on the screen is not). Neither is owed.
+- **Not run by me:** the full suite on the five (the lane reports 22,125 pass, 0 fail, on an older main, with `ACTION-CENTER-TABLE` and `TEKS-ROW-4-BOTH` among its seven), first load, and the response history on screen.
+- **Raised only:** a class working on another course's standards now opens on "0 question records" until the teacher presses that course. In the test school the Algebra II class does exactly this.
+- **After the four pull requests:** the first three stop at one ledger record each, the fifth at nothing. `SECURE-EXAMS-BUTTONS` stops in `ProctorLiveMonitor.jsx` once 57 is in.
+
 ## Landing set of the polish fixes lane (eight files): CONFIRMED, once a full suite has passed on the last tree
 
 `claude/lane-polish-fixes` at `1c4b0fd3c`, `slice-patches/landing/`, on main `e9327740c` with #937 (tree `a22517f78a15`). My question here was only whether each file is what the other audits took. I did not audit the 36 patches again.
@@ -76,7 +114,7 @@ Each changes the usual view, so each also needs the owner's yes.
 | #901, the six polish patches | nothing |
 | Findings 56 and 58, the commercial guides | nothing, and no ledger record either |
 
-The rehearsed merges of #901, #925 and #926 below are for main `e9327740c` as it is. If this set lands first, they must be made again.
+**Settled since:** #901, #925, #926 and #928 land before this set, and finding 57 before file 04, which the lane then cuts again. The five patches without a page now have my verdict, above.
 
 ## Three teacher faults from the first-hour review (grades 6 to 8 tools lane): TAKE all three
 
