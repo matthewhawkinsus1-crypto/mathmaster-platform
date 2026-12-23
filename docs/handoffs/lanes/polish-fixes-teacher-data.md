@@ -2,6 +2,20 @@
 
 Newest first.
 
+## 2026-12-23, 18:38 UTC: the first 33 browser jobs are finished: 30 pass, 3 known local reds
+
+All in CI's fonts, with the 18 fixes and the wording patches together. They run once more on `716113f5d045`.
+
+| Tree and main | Jobs | With the stack | Main alone |
+| --- | --- | --- | --- |
+| `c6f5fa9022df` on `dc8f618d28a3` | 15 accessibility jobs (named in the 16:58 entry) | all exit 0 | exit 0, CI run 51364901775 |
+| `0127f6970f65` on `c31cb695c453` | 15 of 18 (the 13 of the 18:21 entry, `pass3-student-journeys`, `work-view-opener-cover`) | all exit 0 | CI has no finished run on this main |
+| the same | `teams-family-emails` | exit 1: two drivers exit 9, `REACHED`, no failed check | the same known row on main here; passes on CI |
+| the same | `forced-colours/desktop` and `/phone` | exit 1: the self-test only, at `math-fixed-colour`, light; the certification itself exits 0 | the same known row on main here; passes on CI |
+
+- **N's two other named check edits pass in CI's fonts:** `accessibilityTeacherScreens.mjs:844` in the ratchet, both contrast jobs, teacher large text 1 to 3 and the forced-colours certification, desktop and phone; `teacherScreensA11ySweep.mjs:252` in the three sweeps. With `teacher-case-review`, all three edits have now passed.
+- Not yet run: main's own copy of the browser checks for O and I on the patched app; the nightly endurance job. The size comparison, emulator suites, plain checks and platform suite on `716113f5d045` started at 18:37.
+
 ## 2026-12-23, 18:32 UTC: all 33 run again; the whole list of 80 will rest on one tree
 
 - **Ruling, lanes lead, 18:31 UTC, in full:** "Last addition to point 2, from the student-polish audit: pass3-live-challenge-shell (liveChallengeShellQa.mjs) solves a Solver Race in Step Algebra's real workspace, each step graded. A word search misses it because it comes in through the helper equationWorkspacePlanner.mjs. Browser files that name that helper on 716113f5d045: liveChallengeShellQa, questionFamilyCases, secureExamNavigation (pass3-secure-screens), showTheStep, systemsBackSubstitution, systemsWorkspaceDriver. SO THE RULE IS NOW TURNED ROUND: every finished browser job runs again once on 716113f5d045, last in your queue, UNLESS your page shows a search of its driver, its helpers and the pages it opens, ignoring case, that finds none of: step algebra, radical, systems workspace, Representation Bridge, worked example, Pre-Flight, equationWorkspacePlanner, stepAlgebraDriver. A job that stands is listed on your page with that search. If in doubt, run it. No reply needed."
