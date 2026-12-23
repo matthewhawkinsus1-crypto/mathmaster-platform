@@ -4,7 +4,7 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 ## State (23 December 2026)
 
-**Main at 13:30 UTC is `0d0883f23`.** Patches 1 to 9D and the join apply there unchanged; EXIT-TICKET-TIMING-ENDS does not and needs its own lane's new cut, which patch 5 waits for. The full checks are running on the main before it, `474dd9eef`. Not READY yet.
+**Main at 13:30 UTC is `0d0883f23`.** Patches 1 to 9D and the join apply there unchanged; EXIT-TICKET-TIMING-ENDS is cut again for it by its own lane (`bd7687ec…`, 13:50 UTC), and 5 and the join apply on that. The full checks are running on the main before it, `474dd9eef`. Not READY yet.
 
 **The nine faults of the walk that are this lane's to fix are fixed in 9A, 9B and 9C, held, switch off.** 9A corrects patch 6, which had been audited: patch 6 must not go in without it. 9D corrects the note and test of patch 8, as ruled. Row 1, the worked solution, waits for the integrator. The lanes lead's record stands: with patches 1 to 8 alone Gate Rider is not fit to switch on for a visit. Whether it is with 9A to 9C is the leads' and the owner's to say.
 
@@ -333,7 +333,7 @@ Patch 1 touches `vite.config.js` and patch 4 touches `scripts/lib/ciAreas.mjs`. 
 
 ## CI's browser checks
 
-**Main `0d0883f23`: to run, and to stay there if main moves (the lead's ruling).** All the browser jobs CI would run for patches 1 to 9D and the join (tree `d2596d51e07221c578b0ef0a8a149310d5911d64`), through the shared runner `ci.mjs`. The result goes here.
+**Main `0d0883f23`: to run, and to stay there if main moves (the lead's ruling).** All the browser jobs CI would run for the whole stack, the join included (tree `c302f3b4b6472447a4e02ae76fbeff5bfb219ca6`), through the shared runner `ci.mjs`. The result goes here.
 
 **Main `2e9ff54b9`: 50 of 65 jobs done, then stopped, because main moved.** The list is every CI check whose own page or driver imports or names a file the patches change. The first 23 jobs ran on plain main and on that main with patches 1 to 8, EXIT-TICKET-TIMING-ENDS and 5. The others ran with 9A to 9D as well; for their main side this page cites CI's own run on that commit, 51261092933, which passed. No check but `gateRider.mjs` opens a file 9A to 9D change.
 
