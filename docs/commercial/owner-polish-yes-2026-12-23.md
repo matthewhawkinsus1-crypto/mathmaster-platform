@@ -1,6 +1,6 @@
 # Small polish fixes waiting for your yes
 
-23 December 2026, 20:53 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 41, 177 rows.** Groups 17 to 41 are new; 40 and 41 were added at 20:53, 39 at 19:52, 38 at 18:51, and 34 to 37 at 17:47. **Ten rows were answered since by your numbered questions:** the eight wording rows in group 20 (Q291) and rows 493 and 507 in group 28 (Q302). They are not counted here. **One row is on hold, 346: a yes to its group does not cover it yet.** Rows 159, 411, 495 and 496 are off hold. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
+23 December 2026, 21:53 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 42, 179 rows.** Groups 17 to 42 are new; 42 was added at 21:53, 40 and 41 were added at 20:53, 39 at 19:52, 38 at 18:51, and 34 to 37 at 17:47. **Eleven rows were answered since by your numbered questions:** row 405, all of group 38 (Q327), the eight wording rows in group 20 (Q291) and rows 493 and 507 in group 28 (Q302). They are not counted here. **One row is on hold, 346: a yes to its group does not cover it yet.** Rows 159, 411, 495 and 496 are off hold. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
 
 **To answer:** "Yes to polish group 1", or "Yes to polish group 1, but not row 38". Words in quotes are new words on the screen. Where no words are quoted, only the look changes. **Please say "polish group" or "row" with the number.** The polish fixes lane has made a list of its own patches numbered 1 to 73, and those are not the same numbers.
 
@@ -43,10 +43,11 @@
 | 35 | New: Live Challenge at large text | 2 | nothing |
 | 36 | New: teachers and administrators | 12 | 27 bytes for teachers (row 439), 17 (rows 127 and 390); the rest nothing, or up to 15 |
 | 37 | New: Live Challenge before a demo | 7 | row 536: 17 bytes; the rest: not looked up |
-| 38 | New: an exit ticket whose timing is off | 1 | about 10 to 20 bytes; you accepted them in Q304 |
+| 38 | **Yes (Q327).** an exit ticket whose timing is off | 1 | about 10 to 20 bytes; you accepted them in Q304 |
 | 39 | New: words in the question editor and the Repair Centers | 5 | nothing |
 | 40 | New: plainer words on eleven teacher screens | 16 | 5 bytes for students, 8 for teachers, all from row 47 |
 | 41 | New: a typed answer in the STAAR colors, and a lesson title said once | 2 | nothing counted against it |
+| 42 | New: every word in the STAAR colors, and two small things on a question | 3 | 1 byte less |
 
 For size: a teacher's first page is about 800,000 bytes, a student's about 690,000. The student's page has only about 1,000 bytes left before our own size check fails, so the four sign-in fixes use a sixth of that.
 
@@ -481,7 +482,7 @@ A lane played every game with three made-up students, as a visitor would. Audit 
 | 542 | Setup says the class sees the top 5. With 3 students the standings show no names. | It adds: "With 3 players or fewer the standings show no names; choose Full standings to show them." | `33525fd3dcdd` |
 | 543 | The report after a game says "texas:A.3E". | "A.3E". | `d1b0a058143a` |
 
-## Group 38 (new): an exit ticket whose timing is off
+## Group 38 (yes, Q327): an exit ticket whose timing is off
 
 Audits four and eleven wrote "take", and the lane's whole test suite is clean (22,459 tests, none failed). **It needs a server update, not only the website.** It goes in after row 516, or with it.
 
@@ -528,12 +529,22 @@ Only words change. No grade and no level changes. Audit three wrote "take" for a
 | 491 | In three dark STAAR color choices, what a student types is almost invisible. | It takes the color the student chose, like the other words. | `3c7a8f2ddc20`, audit three |
 | 525 | Review / Edit Setup says a lesson's title twice: "title · Existing · title". | "title · Existing". | `5681f7a34826`, audit eight |
 
+## Group 42 (new): every word in the STAAR colors, and two small things on a question
+
+Audit three wrote "take" for all three. The full test runs on the last versions of rows 492 and 557, and GitHub's browser checks, are still to come. Your yes can come first. Row 492 goes in after row 491 (group 41).
+
+| Row | Today | After | Check |
+|---|---|---|---|
+| 492, a part | In nine STAAR color choices, some words and buttons are faint or invisible. | Every word takes the color the student chose. **To decide:** in a color choice, right and wrong are then told by a tick or a cross and by words, no longer by green and red. The standard colors do not change, so their faint words stay. | `119ec289ae50` |
+| 557 | In the step solver, by keyboard: after some moves the keyboard's place falls to the top of the page. | It goes to the equation, and the next Tab is on a term. Only the focus ring is new to see. | `eb84fdc7f1a2` |
+| 558 | On a laptop, scrolled: words show faintly through the gray band beside the fixed task. | The band is solid. | `d33bcc32881d` |
+
 ## Left out
 
 - **Row 341** (Submit ends a student's test without asking): you said yes with Q280. It is in pull request #944.
-- **You have said yes already, by number:** rows 494 (Q319), 516 (Q315), 522 (Q313), 232 (Q306), 194, 517, 518, 519 and 520 (Q322), and twenty rows from the tool-sample lane (Q316). They are not on this page.
+- **You have said yes already, by number:** rows 494 (Q319), 516 (Q315), 522 (Q313), 232 (Q306), 194, 517, 518, 519 and 520 (Q322), 405 (Q327), and twenty rows from the tool-sample lane (Q316). They are not on this page.
 - **Two fixes for one fault:** settled. For row 83 (the 3-2-1 box in Live Challenge) and row 3 (no equation on the projector) the integrator chose the Live Challenge lane's fix. Both passed the audit and wait for a full test run. Rows 34, 35 and 36: the fixes you said yes to stand.
-- **Next, when their checks are clean:** rows 3, 83, 233 with 236, 254, 533, 534, 537 and 546, and 499 with 526.
+- **Next, when their checks are clean:** rows 3, 83, 233 with 236, 254, 533, 534, 537, 546, 549 and 554, and 499 with 526.
 
 ## Notes
 
