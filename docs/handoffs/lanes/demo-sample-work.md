@@ -11,14 +11,19 @@ Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 | Jobs | Who | Result |
 | --- | --- | --- |
 | student-pass3-emulator-journeys, 6 | this lane | **6 of 6 pass** |
-| work-view-stage-4-certification, 8 | this lane | **8 of 8 pass** |
-| interactive-capability-certification, live-challenge-option-b, path-tool-browser-contract, question-family-cases-browser, systems-substitution-browser | this lane | live-challenge-option-b and path-tool-browser-contract pass; the other three running |
-| student-runtime-browser-gates, 12 | this lane | waiting |
+| work-view-stage-4-certification, 8 | this lane | **8 of 8 pass**; to run again on the newer tree below |
+| interactive-capability-certification, live-challenge-option-b, path-tool-browser-contract, question-family-cases-browser, systems-substitution-browser | this lane | **live-challenge-option-b and path-tool-browser-contract pass**, the second to run again; the other three run once, on the newer tree |
+| student-runtime-browser-gates, 12 | this lane | running, on the newer tree |
 | accessibility-certification 24, student-teacher-journeys 22 | the audit | on its page |
 | work-view-browser-matrix 2, browser-readability | the audit | pass, by its message of 17:19 UTC |
 | forced colours, 4 | the audit | red on `math-fixed-colour` only, the same as on `main` `dc8f618d28a3` alone, by the same message |
 
-**`main` moved to `716113f5d045`** (18:02 UTC; step algebra marking). No patch here touches its files. Its changes since `c31cb695c453` apply on `f1fab3376ebe` with nothing to mend: tree `66fc479d43021e904ba737338c47260489afb435`. There, `main`'s new test and three demo test files that mark answers (`demoSchoolWork`, `demoSchoolSeed`, `demoSchoolPath`) pass. The browser list stays where it is.
+**`main` moved to `716113f5d045`** (18:02 UTC; step algebra marking). No patch here touches its files. Its changes since `c31cb695c453` apply on `f1fab3376ebe` with nothing to mend: tree `66fc479d43021e904ba737338c47260489afb435`. There, `main`'s new test and three demo test files that mark answers (`demoSchoolWork`, `demoSchoolSeed`, `demoSchoolPath`) pass. 
+
+**The lanes lead's ruling, 18:25 UTC, and what it moves here.** A job not started runs once on `716113f5d045`; a finished one that marks or opens step algebra, the systems workspace or the Representation Bridge runs again there. So, on the newer tree `66fc479d43021e904ba737338c47260489afb435` (the twenty with `main` `716113f5d045`):
+- **Once:** systems-substitution-browser, question-family-cases-browser, interactive-capability-certification, student-runtime-browser-gates (12). Two of these had just begun on the older tree and were stopped.
+- **Again:** pass3-test-cycle-rich-tools (a step algebra answer), path-tool-browser-contract (the Representation Bridge), work-view-stage-4-certification (8; `workViewCertification.mjs` opens the step solver).
+- **Stand on `f1fab3376ebe`:** the other five of student-pass3-emulator-journeys, and live-challenge-option-b.
 
 ## 23 December 2026, 17:55 UTC: `DEMO-PEOPLE`, the twenty-first. NOT YET DELIVERED: its full suite is running
 
