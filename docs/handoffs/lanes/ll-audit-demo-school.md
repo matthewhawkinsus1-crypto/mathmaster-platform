@@ -4,7 +4,29 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 ## Verdicts
 
-### 23 December 2026, 08:50 UTC: THE FINAL TEN. Read this one
+### 23 December 2026, 10:10 UTC: the twelfth, `DEMO-PATH`
+
+Read at `abd678b42`. sha256 `f944660402862dd923f8e0897f1453d5232d4d1047be729bbc34efbe82f73003`. After the eleven it gives `d3593f35f608d1b651d30b80165676ed03ca216b` on `e8dc866bb` and `96a048edba2ce8309bedf1a2cafd676f639aa9cd` on `19a69d6ac`, as stated.
+
+**TAKE WITH CHANGE.** The change is one pattern in the demo's own screen check: [`CHANGE-5-COUNT-STUDENTS.patch`](ll-audit-demo-school/CHANGE-5-COUNT-STUDENTS.patch), sha256 `db9029354be789f731cfcfe10778869cacbfb5aa5c9148a8c66ce9e7b6bf3769`, put on last, giving `9ef0162130065145bcf0763d0be4f42d81387cfe` and `7aafc730a7ec9233b4b8bc690793d29b15798c70`. Nothing a visitor sees changes.
+
+**The edited check.** It counts students with a session done, and wants 15.
+
+| Pattern | School with no sessions | This school |
+| --- | --- | --- |
+| Old, `/\n4 [1-9]\b/` | 0 | **0: it could never pass**, so an edit was needed |
+| The lane's, `/\s4\s+[1-9]\s/` | **1**: it reads the buttons "4" and "5" of "Sessions per week" as a student | 22 |
+| Mine: a student's name first | 0 | 21 |
+
+So with the lane's pattern 14 students would pass as 15. With mine on, the check passes in both views.
+
+**On screen, on the preview's own build:** Weekly Path fills for all three classes: goal 4 in Periods 1 and 3, and 5 in Period 5, which is Honors. The students' own pages agree with the teacher's: Quinn Adler 1 of 4 and 40, Parker Adler 3 of 5 and 68. Devon, Yael and Oakley have the week to begin. No page error. Of 67 teacher screens, only Weekly Path (both views) and one count on a student's page changed.
+
+**A fault in the real product, met here.** Students → a student → My Math Path tells the teacher **"0 of 4 sessions complete" and "Grade so far 0 / 100"** for Quinn Adler, whose own page says 1 of 4 and 40. The tab drops the week the student was given (`src/components/student/MyMathPathApp.jsx` line 386, `readOnly`). The lane found it; I confirm it on screen. **A real teacher would read the same.**
+
+**Checked.** Every line read: nine files, all under `tests/`. The video school's 702 records are unchanged. Eleven test files, 81 of 81. Five faults of mine: four red. The fifth, every student planned to do the whole week, passes: the "real mix" test is weak, and I do not make it a condition. The server's own answer and the page's are held equal by a test, and I broke that twice: red both times. The rebuild for every school Wednesday is running: 7 so far, 0 failed. **Not run:** the full suite with it, Firefox, Safari, phone sizes, and starting a session as a student.
+
+### 23 December 2026, 08:50 UTC: THE FINAL TEN, and the eleventh. Read this one
 
 Branch `claude/lane-demo-sample-work` at `5ac5f6ef7`. The eight below keep the hashes I read; two follow them. All ten were rebuilt here on both previews, and every tree is as the lane stated.
 
@@ -285,6 +307,8 @@ Rows marked "after slice 4" are newest. The others were seen on `19a69d6ac`, bef
 
 | Where (screen and how to reach it) | What a visitor sees | Embarrassing in a demo | Who sees it | File and line if known | Made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| **With `DEMO-PATH`.** Students → a student → My Math Path | "0 of 4 sessions complete", "Grade so far 0 / 100", for a student with a session done. **The real product's fault** | yes | teacher, visitor | `src/components/student/MyMathPathApp.jsx` line 386 | Quinn Adler |
+| **With `DEMO-PATH`.** Weekly Path | Every student "On Track", at 0% and at 100% alike, on a Wednesday | no | teacher, visitor | product wording | Algebra II, Period 3 |
 | **Fixed by `DEMO-KEEP-ON-RELOAD`.** The tab opened by Start fresh, reloaded | The whole day begins again, and everything done so far is gone, because its address keeps `reset=1` | yes | visitor | `teacherQuery({ fresh: true })`, `scripts/lib/demoSchoolPreviewPage.mjs` | whole school |
 | **All eight patches.** Today's view, Home → Live Class | "class average 100%", while Class grid shows 15 to 29 for the same lesson, which nobody has finished | yes | teacher, visitor | not found | Algebra II, Period 3 |
 | **All eight patches.** Class → Attendance, Period 3 | "0 late, 30 not marked", while Conduct has two tardies and Home says "30 all here" | yes | teacher, visitor | no attendance records in the school | Yael Tran, Wren Quade |
