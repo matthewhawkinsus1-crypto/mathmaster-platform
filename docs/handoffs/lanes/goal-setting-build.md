@@ -40,6 +40,22 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-23 13:15 UTC: main moved a fourth time, to `474dd9eef5ed` (#942); every held patch applies unchanged
+
+32 files differ from `480698680928`. None is touched by these patches: not `src/App.jsx`, not `src/app/lazyScreens.js`, not `vite.config.js`.
+
+| patch | tree on `474dd9eef5ed` |
+| --- | --- |
+| given week `05bde298…` | `86f4bc083946a8eb360731e7c673c9539a61387c` |
+| teacher not greeted `127cb922…`, on top of it | `b7e9295d9e16d3b2577c5d201b73414a35ccdb25` |
+| planned is not the given week `4521595a…` | `3446e28b377c83e5a81e140f3cb7b7c54cc252db` |
+| settings stay with their class `55ed974b…` | `e9ab41ff0efb7f17b58c80df3d98dff7ff6aba6c` |
+| list patch `838bdd71…` | `714750cc2c6603d39cfd181df933a7710c82ce98` |
+| Q253 `8d75f615…` | `b30fe988e11354e7b116a39c912f28b6c0558230` |
+| all six joined, `npm run ledger:switches` against this main exit 0 | `e641db8a0982adfbe94f545b0d3fe9d289f7e64c` |
+
+The browser run goes on, on `c9734b4b6bbe` (22 of 48 jobs passed, none failed, at 13:15). The checks listed in the 12:56 section now run on this tree instead, once, when it ends: with 96 platform test files, and with the first-load comparison by content against this main built the same way. Nothing from this lane will be reported on `480698680928`. CI has no result yet on this main.
+
 ## 2026-12-23 12:56 UTC: main moved a third time, to `480698680928` (#943, #902); every held patch applies unchanged
 
 21 files differ from `5e709c6d28ac`. None of them is touched by these patches: not `functions/functionsCommon.js`, not `functions/testCycleFunctions.js`, not `firestore.rules`.
