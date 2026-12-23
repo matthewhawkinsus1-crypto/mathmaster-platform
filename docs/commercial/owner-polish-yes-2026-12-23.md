@@ -1,6 +1,6 @@
 # Small polish fixes waiting for your yes
 
-23 December 2026, 11:36 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 28, 117 rows.** Groups 17 to 28 are new; 28 was added at 11:36. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
+23 December 2026, 12:39 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 30, 130 rows.** Groups 17 to 30 are new; 29 and 30 were added at 12:39. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
 
 **To answer:** "Yes to polish group 1", or "Yes to polish group 1, but not row 38". Words in quotes are new words on the screen. Where no words are quoted, only the look changes.
 
@@ -34,6 +34,8 @@
 | 26 | New: a question that closes on a miss, the reference sheet beside Work View, bell times | 4 | nothing; the bell times: 80 bytes on the teacher's side |
 | 27 | New: five faults that two lanes had each mended | 5 | row 406: 14 bytes for students, 876 for teachers; the rest: nothing, or not looked up |
 | 28 | New: Weekly Path and one student's My Math Path, on the teacher's side | 3 | not looked up |
+| 29 | New: question tools and the STAAR view | 9 | nothing |
+| 30 | New: My Math Path on a phone, failure notices, a screen reader | 4 | nothing for rows 416 and 479; the other two not looked up |
 
 For size: a teacher's first page is about 800,000 bytes, a student's about 690,000. The student's page has only about 1,000 bytes left before our own size check fails, so the four sign-in fixes use a sixth of that.
 
@@ -361,10 +363,37 @@ Audit two wrote "take" for all four fixes, and the goal setting lane's whole tes
 | 493 | Students, a student, My Math Path: "0 of 4 sessions complete" and "Grade so far 0 / 100" for a student who has done sessions this week. On the Learning Profile, "This week" lists skills the student was not given. | The tab shows the week the student was given, and the same count and grade the student sees. The profile's list is headed "Planned from today's evidence", with "What MathMaster would choose now. The sessions this student was given this week can be different." | `05bde29887c0`, and `4521595a27e2` for the profile |
 | 507 | The same tab greets the teacher: "Welcome back, Dunn, Harper!" and "Your Algebra II skills, and what to work on next." (made-up name) | "Dunn, Harper" and "Algebra II skills, and what to work on next." The student's own page stays as it is. Goes in only with row 493. | `127cb922` |
 
+## Group 29 (new): question tools and the STAAR view
+
+Audit two wrote "take" for all nine, and the lane's whole test suite ran clean on them together. The lane offers them as one file with ten other question-screen fixes: COMBINED-NINETEEN, `3a0e226db4b7`.
+
+| Row | Today | After | Check |
+|---|---|---|---|
+| 148 | A Test question on a line of best fit shows a table of bare browser boxes, each missing a side, and a grey button. | The table has the page's own boxes and button. | `7752cb25272b` |
+| 229 | In the dark theme, "Type your answer" and "(x, y)" are in full white, the colour of a typed answer. | The sample is paler than an answer. | `597c6c91ad44` |
+| 85 | The function builder opens on a "quadratic" that is a flat line. | It opens on an empty plane. | `718bcb41569e` |
+| 88 | A point card says "Plot the point where x = 2: x = 2". | It says its x once. | `e593269c9b8c` |
+| 285 | In the STAAR view on a laptop, the task card is pinned 45 pixels too low. | It sits right under the question's header. | `5e50ea38d115` |
+| 295 | In a mapping diagram, the top circles spill over the rim of the oval. | They sit inside it. | `f138404e8bfb` |
+| 326 | The calculator says "Tap a gray point" when the points are yellow. | "Tap a point". | `2040cb1e2ba9` |
+| 346 | On 14 kinds of question, Work View shows Submit twice. | One Submit, in the side list. It always says what it costs. | `1437731fcc47` |
+| 356 | A tool that is loading says "Opening Work View…", though no Work View is opening. | "Loading the tool…" | `c0638cee0daf` |
+
+## Group 30 (new): My Math Path on a phone, failure notices, a screen reader
+
+The student polish audit wrote "take" for rows 416 and 479, and audit three for rows 468 and 487. Both lanes' whole test suites ran clean.
+
+| Row | Today | After | Check |
+|---|---|---|---|
+| 416 (part) | My Math Path on a phone: the title sits hard against the blue bar, and the menu starts in the middle. | The menu starts at the left, as on every other screen, and the title has room above it. The top of the page is 16 pixels taller, on tablets too. | `8574f87aa588` |
+| 479 | Practice History, before any answer: "0%" and "No answers match this view yet." | A dash for the percent, and "No answers yet. Each answer you check appears here." With a skill chosen that has none: "No answers for this skill in this list." If the history did not load, only the red message. | `72c1f0e9cbb2` |
+| 468 | Failure notices, for a class TEAMS was not read for: "No student is below 70 in TEAMS." | That line, "No students found in TEAMS." and "0 students" are left out. No new words. | `092fae713174` |
+| 487 (part) | On Grade Export, a screen reader hears "Open grades" for each of 17 lessons. | "Open grades: Slope Foundations for Period 1". Nothing looks different. | `5b5abcc081f2` |
+
 ## Left out
 
 - **Row 341** (Submit ends a student's test without asking): you said yes with Q280. It is in pull request #944.
-- **Next, when their checks are clean:** rows 202, 249, 400, 431, 453 and N67, and nine small ones on the question screen (85, 88, 148, 229, 285, 295, 326, 346, 356), which were cut again after two checks failed.
+- **Next, when their checks are clean:** rows 202, 249, 400, 431, 453 and N67.
 
 ## Notes
 
