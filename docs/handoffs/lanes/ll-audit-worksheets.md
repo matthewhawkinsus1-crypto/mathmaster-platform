@@ -1,0 +1,83 @@
+# Audit: the worksheet lane's patches
+
+Branch `claude/lane-ll-audit-worksheets`. The patches are on `claude/lane-worksheet-whole`, `slice-patches/`. Worksheet 1, 2 and 3 were audited elsewhere.
+
+All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Every sha256 matched, and each tree from patch 4 on is the one the lane's README names.
+
+## Verdicts
+
+| Patch | Verdict | sha256 | On | Tree after |
+| --- | --- | --- | --- | --- |
+| WORKSHEET-2B-WHOLE-ANSWERS | **TAKE** | `c347263321c688aea1080e75c47f0cb54247dac1903b96b3450058e92f53f17f` | patches 1, 2 | `5d637b42e351cfe7ccb75c0688748e71d169ad00` |
+| WORKSHEET-4-PARTS-AND-CHOICES | **TAKE** | `ccd65b1557e6a5f6716929d54a66f212e4c7c83809f8d43111faba04e90d9f72` | patches 1, 2, 2B, 3 | `e5b92365d535c83f03139e3f0af56f0682db29d9` |
+| WORKSHEET-4B-SCREEN-ORDER | PENDING | `a919f2b45033972b317f2210eb0a3493f109b6fc2afe9cc61990b925b54e741f` | patch 4 with EVEN-CHOICE-SHUFFLE-1 (`740599b1…2f66`) and 2A (`f2f1994a…157c`) | `2c63f39d26595130ef94f4b9ce753606305aded8` |
+| WORKSHEET-4C-ONE-VALUE | PENDING | `53523d2019039640ad09985ea91f323bcf7c9d89f4033a0c2327b8845d0a69d9` | 4B | `e2370cc9a78c639794b571dd58b7a269e7e3a9b9` |
+| WORKSHEET-5-ROOM-TO-DRAW | **NOT YET** | `ccc2ae5bd778a92b846f02ffcf4f14d2aa66d0bab28cba80adb75ea36059e4d9` | patch 4 | `f5ace87353d6809c44fd6cc1d65e3cb898f71240` |
+| WORKSHEET-5B-GRAPHS-SAY-ALL | **TAKE WITH CHANGES** | `9725b95f91e4ed8a22ac0573e6fe9ba9ab3acddfa2c79b42c7f8c4f33d0fae4b` | patch 5 | `a49855898fcf605b368937f67c7904c7029178a4` |
+| WORKSHEET-6-FIRST-PDF | **TAKE** | `df0e08aa38c8dca929baf9e55ca276109c60507c0ccc9e6a7b670f3bfa9ac99e` | patch 5B | `14a048aac02128482d46f123f0ec12a3b0f5e572` |
+| WORKSHEET-7-CARDS | **NOT YET** | `f917c143835f377ff5af66799b0213ab95a8e483855aa0c74e86606a3736d414` | patch 6 | `07f2de645a1bc2863e74040d9b4d080c34d58409` |
+
+## Why, patch by patch
+
+**2B: TAKE.** Thirteen questions change on the answer key and teacher copy, none on a student sheet. I read all thirteen against their questions: right. On patch 2, 16 things asked for in 10 questions were missing from the key; now none is, apart from graphs, which the key does not draw. Six faults planted, all red. Cosmetic only: `(10, 125/2)` where a teacher would write $62.50.
+
+**4: TAKE.** Seen on paper, on screen and in the model. One gap in its tests: take the line that draws the parts out of `assignmentWorksheetPdf.js` and every worksheet test stays green. My prints would show it; the suite would not. Worth a test, not worth holding the patch.
+
+**5: NOT YET.** Two changes needed.
+1. **It adds to the first load:** 184 bytes on student Home, by content. `assignmentWorksheetWorkspaces.js` imports `systemsWorkspaceMode.mjs`, which a first-load file also uses, so the bundler splits it into a file of its own.
+2. **It prints the answer in place of the graph the question gives.** "Below is the graph of y=−x³. Translate it to make the graph of y=−(x+3)³+2." prints only the dashed target, which is the finished graph, and not y=−x³. The screen draws both. The same with y=|x|. (`L1_Absolute_Value_Transformations_Bridge_20260828`, stored questions 5 and 13.) All 7 "match" questions lose the starting graph. Its own test pins the target alone, so it holds the fault in place.
+
+**5B: TAKE WITH CHANGES.** The ends, names and axis titles are right. **What it leaves out is the arrowheads.** The screen puts them on a graph that goes on past its window; the paper stops the curve at the edge with nothing. That is so in 41 of the 68 graph-reading questions, and 39 of those ask for domain, range or where the graph rises or falls. It is so on `main` too, but now that true ends have dots, a bare end is easier to misread. It sits on patch 5, so it waits for 5.
+
+**6: TAKE.** In a fresh browser, two of three questions tried printed a first PDF that differed from the second on patch 4; with patch 6, the first, second and third are the same file, byte for byte. **It need not wait for 5:** its code and tests go on patch 4 unchanged and pass. Only its ledger records and notes must be cut again.
+
+**7: NOT YET.** What was pressed hardest holds; two things do not.
+1. **It adds to the first load:** 517 bytes on student Home, by content. `assignmentWorksheetCards.js` imports `choicePreview.mjs`, which is part of a first-load file today, so it is split out.
+2. **It undoes 4B.** Its `partsOf` takes the question alone, so the date and key 4B hands on are dropped, and questions in parts go back to the earlier order. Its 7 graph questions never take the even order at all, though their screen will. On a careful merge with 4B, 5 tests go red, so it is not silent. Handing the second argument on leaves one red, the graph choices.
+
+What holds in 7:
+- **Paper, screen and key mean the same figure.** Every card question (91) was opened on the real student question screen and compared with the paper: each curve point by point, each card's words, each option in its place. No disagreement. All 145 figures to match were then checked against the key by what the figure shows, not by its place: none wrong.
+- **The sort board draws the same.** All 32 boards, before and after: the page is the same apart from ids the browser makes up and labels MathLive adds late. The same page opened twice differs in the same way. The moved lines are the old lines word for word.
+- **No key value is on a student sheet.** All 1,729 were compared with their own key. No axis is fitted to an answer. Tiles stand in number order.
+- **For the owner: seven sorts stand in answer order,** on screen today as well as on the new sheet. Cards 1 to 3 are the first group, 4 to 6 the second, with the groups listed in the same order: `opp-cw-1`, `opp-pr-15`, `l2-pr-8`, `fph-cw-10`, `rxh-cw-11`, `reh-cw-10`, `srh-cw-10`. Paper shows it all at a glance. Mending it means mending the screen's order too.
+
+## First load
+
+By content, file names held still, each patch against the one before. Two builds repeated came out byte for byte the same.
+
+| Patch | Sign-in | Student Home | Teacher Home |
+| --- | --- | --- | --- |
+| 2, 2B, 3, 4 | 0 | 0 | 0 |
+| 5 | +8 | **+184** | +231 |
+| 5B | 0 | +1 | −2 |
+| 6 | 0 | 0 | 0 |
+| 7 | +14 | **+517** | +561 |
+| 4B, 4C | 0 | 0 | 0 |
+
+The check passes at every step. As built, `main` is 934 bytes under the failing line on student Home; the whole stack leaves 78.
+
+## What ran
+
+- **Full platform and tools suites on the tree after patch 7** (`07f2de645a1b`): 24,228 tests, 24,223 pass, 0 fail, 5 skipped; four shards at exit 0. No separate full suite on the trees between.
+- Lint on that tree: exit 0. Switch ledger against each patch's parent: exit 0 for all.
+- **All 171 exports laid out by the product's own code with the site's stylesheet loaded:** 3,555 pages. None stopped, none over the foot, no heading alone at a foot, no notice, no unreadable mathematics.
+- **The lane's page counts are low, because the site's stylesheet makes pages longer.** Student sheets in all 57 lessons: 1,032 after patch 4 (the lane says 1,002), 1,124 after 6 (1,070), 1,163 after 7 (1,103).
+- 30 faults planted, 24 red. Of the six that stayed green, one is the gap named under patch 4, and five touch something no built-in question has.
+- Browser: the shared rig, proved first; every request that was not local blocked.
+- **Not run:** `npm run test:rules`, `npm run build:firebase`, the browser workflows, a real printer, teachers' own lessons.
+
+- **Still running:** the real PDFs of all 171 exports, and the full suite on 4B and 4C. Verdicts marked PENDING wait for it.
+
+## Polish notes
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Printed worksheet, "Analyze the exponential parent function f(x)=2ˣ" (graph analysis) | The y-axis runs to 2000, so the curve lies flat on the x-axis and the y-intercept cannot be read. The screen's own window is −2 to 6 | yes | student, teacher | `src/platform/resources/assignmentWorksheetPdfModel.js`, `graphBounds` | built-in lesson, "Sample Student" |
+| Printed worksheet, District DOL1 review, warm-up question 4 (with patch 7) | A page with one sentence on it and nothing else. The six graphs are on the next page and the two answer lines on the page after | yes | student, teacher | `src/platform/resources/assignmentWorksheetPdf.js`, `cardsNode`: the cards are one block that cannot part | built-in lesson, "Sample Student" |
+| Printed worksheet, District DOL1 review, warm-up question 1 | "Build the mapping for this relation" and no relation | yes | student, teacher | mappings, listed by the lane as not whole yet | built-in lesson |
+| Print, a long lesson | A 34-page sheet took 85 seconds here, on a busy machine, with "Building PDF…" and no progress | yes | teacher, student | `src/platform/resources/assignmentWorksheetPdf.js`, one drawing per page | built-in lesson |
+| Printed worksheet, some questions in parts | A later part gives an earlier one away: part c asks for the sum of "−2y³ − 16y² + 3y − 9", which is the answer to part a. The screen shows the same words | no | student | lesson content: `L1_Operations_on_Polynomials`, stored question 18 | built-in lesson |
+| Printed worksheet, controlled sorts | The cards stand in answer order (the seven named under patch 7). The screen does the same | yes | student, teacher | lesson content, and `src/platform/workflow/sortCardOrder.js` | built-in lessons |
+| Printed worksheet, domain and range of a graph | "Domain and range … use the All Real Numbers button where it applies": there is no button on paper | no | student | lesson wording | built-in lesson |
+| Answer key, geometric sequences, classwork 1 | Stacked fractions touch the lines above and below | no | teacher | `src/platform/resources/assignmentWorksheetPdf.js`, `appendRichText` | built-in lesson |
+| Answer key, District DOL2 review | "Domain: (-∞, ∞)" has a short hyphen and the lines around it a true minus sign | no | teacher | `src/platform/resources/assignmentAnswerKeyLines.js`, `setText` | built-in lesson |
