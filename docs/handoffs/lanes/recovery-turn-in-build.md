@@ -2,6 +2,13 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 21:50 UTC: 21 of the 32 student browser jobs have passed; one red, by its known row
+
+Main has not moved: `5083a3cd6aac`. The run was stopped by its two-hour limit at 21:46, with `student-representations` and `work-view-matrix` in hand; nothing was left running, and the same line was started again at once (passed jobs are kept).
+
+- **Passed on `7ce89961f5ce`, tree `e4a6e0aae7cf`, in CI's fonts: 21 of 32.** To run: 11, counting the two cut off and the red one. The 48 teacher and server jobs on `5083a3cd6aac` have not started.
+- **Red: `student-teacher-journeys/teams-family-emails`, exit 1.** It is the row in `KNOWN-LOCAL-RESULTS.md` for `teamsEmailPage.mjs` and `teamsReportCardPage.mjs`: both exit 9 on `!!! REACHED` lines, with every check `ok`; `teamsFailureNotices.mjs` exits 0. I read both drivers: they answer that address themselves inside the browser (`page.route` with `fulfill`), so nothing got out. **Not counted as green here; CI's own run decides it.** The runner tries every job that has not passed when it is started again, so this one runs once more; that is its one re-run, and the same red is expected.
+
 ## 2026-12-23, 19:58 UTC: audit one CONFIRMS the re-cut cuts 2, 4 and 5 for main `5083a3cd6aac`
 
 `a4469fa4…`, `61ec0d9d…`, `4f8307d6…`: no changes asked. All my trees match the audit's (`021d1c3c210f`, `53865906b7b2`, `a3890aadd398`, `fa1a47c0e43a`); ledger 0 for each patch on the one before it. The audit ran 5,604 gradebook, Recovery and #901 tests on the whole stack: 0 fail. It ran no browser job.
