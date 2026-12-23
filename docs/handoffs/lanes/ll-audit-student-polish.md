@@ -4,6 +4,23 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### DEMO-WRITTEN-WEEK `fdb9aaf068fba1be39e81403fad85ac5e0c032e9ebde2ead634608a2514dcbaa`, read 2026-12-23 as a second pair of eyes: TAKE, as the last of the sixteen
+
+It is only for the preview's made-up school. No file under `src/`, `functions/`, the rules or the workflows changes: four files, all under `tests/`. No student or teacher in the district sees it, so it needs no yes from the owner beyond the preview's own.
+
+- **Tree:** I rebuilt all sixteen on `58fc4d254`. Every tree matches the lane's table, the last `b9cef88c9c5c`. I read only this patch, not the fifteen before it, which the demo school audit read.
+- **The skip is one student and one week.** I made the whole school with and without the patch and compared every record. Quinn Tran's two server-made sessions of this week are gone, with the ten answers behind them. Quinn's four sessions of last week stay. For everyone else all 178 sessions are the same, slot by slot, and so are the skill estimates and the goals; only ids, and the times goals were made, move. That is because ids are dealt in order.
+- **On the screen:** "2 of 3" and a grade so far of 67.33, the same on the teacher's page and on Quinn's own. Without the patch it is 73.33.
+- **The moved checks bite.** The server doing that week too: red. The sessions' old skill name: red. One written session lost: red. The two session files the checks now leave out are named one by one, so no others slip past.
+- **`demoEveryScreen.mjs`, the edited list:** exit 0 with the patch, new teacher view. On the tree before it, exit 1, on "A student, My Math Path: shows its fact now, so take it out of WAITING" and nothing else. So the edit was due, and it is stricter: that tab may no longer be empty. The lane reports that it goes red on a build where the tab has the old fault; I did not run that one.
+- **Demo tests:** 91 of 91 in the demo files and the weekly grade file. Before the patch 3 of the 12 in the two nearest files are red.
+
+**A gap, not a reason to hold it:** no test notices the skip growing wider. I made it skip a second student, a whole class, and Quinn's last week too: all three stayed green. A line that every other student in the class still has the sessions dealt to them would hold it.
+
+**One thing a visitor could find:** Quinn's two written sessions have no answers behind them, so they count in the week but bring nothing to Quinn's practice history. That is the price of the ruling to keep them, and it is the same for the preview without the set.
+
+**Not run:** the full suite on this tree (the lane is running it), the classic teacher view, a phone, CI.
+
 ### Two new patches, the stack of 26 confirmed, and every tree on the newest main `5e709c6d28ac`, 2026-12-23
 
 Main moved again at 11:21 UTC. Four files changed, all about dividing functions; none of the patches here touches them.
