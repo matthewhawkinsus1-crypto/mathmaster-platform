@@ -2,6 +2,52 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Main `7ce89961f5ce` (#951): everything taken applies (23 December 2026, 19:29 UTC)
+
+**Covers:** every stack I have taken, the six word cuts of the question editor included, from scratch on main `7ce89961f5ce` (hash from git), whole-stack ledger against main: all exit 0. Same patch files as before. None touches a file #951 changed, or its ledger record. No verdict changes.
+
+#951 changes how step credit is given, so I ran its six changed or new test files on the two sets nearest to it: the solver set with the ALTERNATIVE, 378 tests with its own; step-keeps-the-cursor, 614 tests with those that name its files. All pass, none skipped.
+
+| Stack | Tree on `7ce89961f5ce` |
+| --- | --- |
+| solver13+alt | `e0c4f4cbeeec` |
+| EV+CR | `fb7becc477ae` |
+| five | `75ae28d5f93c` |
+| land01+02 | `4ae3a9d5d194` |
+| land01+02+five | `b892e0cf9468` |
+| skiplink | `0bad161aae3c` |
+| slices1-4 | `63685fc0cdf1` |
+| slices+v9+join | `8f04cd81345c` |
+| v9alone | `0d7b221ef960` |
+| exitpair+join | `a60e0d0feb8a` |
+| 092fae713174-FAILURE-NOTICES-NOT-READ | `8ffe3c8dd566` |
+| 04d7f9cd05b4-GRADE-EXPORT-NEEDS-REVIEW-WORDS | `1896962f6bc2` |
+| 5b5abcc081f2-GRADE-EXPORT-OPEN-GRADES-NAMES | `c138ab5b2c2d` |
+| db2e908eb597-LIVE-ATTENDANCE-KEEPS-PLACE | `ac31a252b1d2` |
+| 49d48fb20a98-ATTENDANCE-HISTORY-KEEPS-PLACE | `b59504b9f6b6` |
+| bf6d36f7ae73-ATTENDANCE-FIRST-MARK-WORDS | `f8cf7440e869` |
+| grades-caught-up | `549952b5edae` |
+| bell-schedule-save-words | `14827087770f` |
+| live4 | `41c9e2a32b5f` |
+| reward2 | `5f49f0a7df0e` |
+| discipline-PU | `8b49bedb1cc8` |
+| answerbox | `ff086e13d544` |
+| cursorcure | `8e5644ac17ad` |
+| own | `7254dfbc9e40` |
+| classes | `ade4f5f19ebe` |
+| N | `c51c842326da` |
+| B | `18ed01ac7f63` |
+| onhold | `bb5509fd953a` |
+| heldupgrade | `d1d4c5750cad` |
+| EDITOR-SHOWS-THE-QUESTION | `26cd40af4d8d` |
+| REPAIR-SAYS-WHAT-CHANGED | `85504ff90c80` |
+| CLIPBOARD-REFUSED-IN-WORDS | `bf1d0703cdbf` |
+| REPAIR-CENTER-PLAIN-WORDS | `c53a396814e0` |
+| EDITOR-COUNTS-QUESTIONS | `5184c403f401` |
+| EDITOR-NAMES-GRADE-EXPORT | `79c168a28ba3` |
+
+**Not run on this main:** full suites, emulators, browser jobs, builds.
+
 ## The question editor's words, two re-cuts: all six now TAKE once the owner says yes (23 December 2026, 19:12 UTC)
 
 **Covers:** `claude/lane-polish-fixes-assignments-library` at `5cedc24ac`, on main `716113f5d045`, each tree from scratch and the lane's, ledger 0:
