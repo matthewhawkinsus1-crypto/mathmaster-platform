@@ -11,13 +11,12 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
-## NEWEST MAIN: `716113f5d045` (#949, odd root powers in step algebra; 18:02 UTC, 23 Dec). Nothing moves
+## WHERE IT STANDS (18:25 UTC, 23 Dec): everything runs on main `716113f5d045` (#949, odd root powers in step algebra)
 
-Everything in `slice-patches/restack-c31cb695/` and the letter pair apply as the same files, ledger exit 0 at each step and for the alternative form. No patch of ours touches the two marking files or their records. Trees: thirteen `86630d145106`, alternative `f94dcdb8a700`, letter pair on the thirteen `5b8260056c7b`, on main `85c85c0c4335`. Main's new `stepAlgebraOddRootPowers.test.mjs`, `switchLedger.test.mjs` and our own tests: 157 of 157 on the thirteen, 86 of 86 on the letter pair.
-
-- **Browser list of the thirteen on `c31cb695c453`, 18:17:** 10 of 82 done, all exit 0.
-- **Owed on the newest main after that list:** the thirteen's jobs that mark a step-algebra or radical answer: the three `radical-step-algebra`, `radical-workshop`, `radical-server-grading`, `step-algebra-operand`, `student-replays`, and any other a build comparison names.
-- **The letter pair's list has not started and is about step algebra: move `$S/n7b`, and the base in the chain script, to the newest main before it starts,** so nothing runs twice.
+- **Chain to use: `slice-patches/restack-c31cb695/`.** It and the letter pair apply on this main as the same files, ledger exit 0 at each step and for the alternative form. No patch of ours touches the two marking files main changed. Trees: thirteen `86630d145106`, alternative `f94dcdb8a700`, letter pair on the thirteen `5b8260056c7b`, on main `85c85c0c4335`. Main's new `stepAlgebraOddRootPowers.test.mjs`, `switchLedger.test.mjs` and our own tests: 157 of 157 on the thirteen, 86 of 86 on the letter pair. No patch waits for an audit.
+- **Moved here by the lead's rulings of 18:25 and 18:27:** a job not started runs once on this main; a finished one that opens the step solver, the systems workspace, the Representation Bridge or Pre-Flight runs again.
+- **The queue is `$S/ci/chain9.sh`, log `$S/ci/chain9.progress`** (resumable). Light checks for both stacks (`$S/light10/progress`); our own check (`out/m16`); the thirteen (`$S/n7a`): browser list of 82 (`rig-n7a.log`), the 72 that have not passed anywhere first and the ten below last, then 38 emulator suites (`emu16A`) and the platform suite; the letter pair (`$S/n7b`) the same way, list of 74 (`rig-n7b.log`, `emu16B`).
+- **Finished on `c31cb695c453`** (thirteen, tree `31abebdf3ada`, CI's fonts, rig `5b720c821`), all exit 0, kept as evidence for that main: accessibility ratchet, contrast-and-targets, contrast-dark, keyboard-and-names, large-text 1 to 3, teacher-large-text 1 to 3, teacher-a11y-sweep 1. All eleven run again here: the lead's note names the first nine; the other two use the same drivers. Log: `rig-n7a-c31cb695.log`.
 
 ## MAIN `6cfea1a5890e` (#952)
 
@@ -27,7 +26,7 @@ Everything in `slice-patches/restack-c31cb695/` and the letter pair apply as the
 - **Mains with green CI to cite:** `c9734b4b6bbe`, `480698680928`, `0d0883f236ff`, `dc8f618d28a3`. `c31cb695c453` will never have one, so a red there is run on main alone here.
 - Our own check in the new student view on `c31cb695c453`, CI's fonts: exit 0 (17:05).
 
-## THE CHAIN AND THE RUNS: main `c31cb695c453` (#948, #941; 16:32 UTC, 23 Dec). The chain to use: `slice-patches/restack-c31cb695/`
+## MAIN `c31cb695c453` (its queue is replaced by the one above) (#948, #941; 16:32 UTC, 23 Dec). The chain to use: `slice-patches/restack-c31cb695/`
 
 - **3A, 3B and 5E did not apply and are cut again** (`a6f885a95177`, `6d943029fc16`, `5337062bc454`); CONFIRMED by audit three at 17:02. No patch waits for an audit. **At 3A's next cut fold in `slice-patches/wip/3A-at-its-next-cut-two-more-kinds-of-held-work.diff`** (test only, asked for by audit three, not a condition). No product line of ours changed; 3A gains the held-work test that was owed. All else applies as the same files. Trees: thirteen `31abebdf3ada`, alternative `ab85c4ec4ed2`, letter pair on main `c5cdd030f375`.
 - **The queue is `$S/ci/chain8.sh`, log `$S/ci/chain8.progress`; everything in it runs on this main and stays there, whatever main does next** (lead's yes, 16:49). In order: light checks for both stacks (`$S/light9/progress`; all exit 0 at 17:01); our own check (`out/m15`); for the thirteen (`$S/n7a`) the browser list (`rig-n7a.log`), 38 emulator suites (`emu15A`), the platform suite; the same for the letter pair (`$S/n7b`, `rig-n7b.log`, `emu15B`). Resumable: run the script again.
