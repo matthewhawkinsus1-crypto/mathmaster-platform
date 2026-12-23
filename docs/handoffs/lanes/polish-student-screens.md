@@ -51,6 +51,7 @@ Base main `2e9ff54b9927`. `slice-patches/student-screens/batch-3/`. Each stands 
 | --- | --- | --- |
 | PHONE-TASK-FRACTION | `da50cbf9746b895ba650793d5199868a3e164e6c557e67eed1b290e898b28c7b` | `ce5d2269ec97` |
 | GRADES-BOXES-APART | `74da28d671f46539bfd01cef34a3fa27b624be936126502bf3e8e6e574583134` | `8d75dd459d5f` |
+| GRADES-BOXES-APART-AFTER-CAUGHT-UP (second form, only where the new-teacher lane's grades-caught-up `6882617213ae` lands first; use one form, never both) | `eae5fe26e54a3a2ee7a300c7df303f2a10d2deb2b7bc41c6f875e1e02e933215` | `67f5e70230b6` (on their tree `6fa8cc1ab264`) |
 | WORDS-START-AT-THE-LEFT | `283dccb7ef4f3b9dd150cd6b8f34ffb9d2796791bdca4a2b8e355af668e28181` | `3381a001027a` |
 | F57-TAB-WHILE-LOADING | `48d8d8abd227bf430bdd74655a9df2f97301ac818f4859db41aa063fb6da19bf` | `c29154341f65` |
 | BLANK-POWER-RAISED | `1b405074d6461c59aae9deaba35924dfc965d153f8f8f82ce345d9bad99e1228` | `3a9c62d86ee8` |
