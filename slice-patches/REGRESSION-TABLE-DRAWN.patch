@@ -1,6 +1,6 @@
-From b90401591b81e833de41d9fcac8381e0721ae216 Mon Sep 17 00:00:00 2001
+From 6093c73a03bf9415d9e16389298a2d8f1e2e3874 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:57:11 +0000
+Date: Wed, 23 Dec 2026 10:30:39 +0000
 Subject: [PATCH 1/2] The regression table has the page's own boxes and button
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
@@ -124,9 +124,9 @@ index 1996c4fa9..7f6604994 100644
 2.43.0
 
 
-From 8a51f53ce6dfe5ce2083339f163b7ae25f785984 Mon Sep 17 00:00:00 2001
+From 3d9501a62b2889d266346c5eefa648fd3aa52ecf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:57:12 +0000
+Date: Wed, 23 Dec 2026 10:30:40 +0000
 Subject: [PATCH 2/2] Ledger: The regression table has the page's own boxes and
  button, box a
 

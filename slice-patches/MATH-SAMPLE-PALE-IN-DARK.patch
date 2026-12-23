@@ -1,6 +1,6 @@
-From 7d2c669872527a12c1cd41494e09ac2173f25d75 Mon Sep 17 00:00:00 2001
+From 8e03659253a2c4074bdcb2db6f48c743681a563a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:57:26 +0000
+Date: Wed, 23 Dec 2026 10:30:57 +0000
 Subject: [PATCH 1/2] In dark mode the sample in a math box is paler than an
  answer
 
@@ -104,9 +104,9 @@ index 1996c4fa9..d65c048d9 100644
 2.43.0
 
 
-From ed895d1cd83af3a91ed94edafa1d1c77e3785a87 Mon Sep 17 00:00:00 2001
+From 6fdea0c282cc6e0164db06cf93660fae7cf62e26 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:57:28 +0000
+Date: Wed, 23 Dec 2026 10:30:59 +0000
 Subject: [PATCH 2/2] Ledger: In dark mode the sample in a math box is paler
  than an answer, box a
 

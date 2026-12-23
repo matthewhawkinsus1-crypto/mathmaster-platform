@@ -1,6 +1,6 @@
-From fe400a6f800863803165e210c86afaef2a4733a9 Mon Sep 17 00:00:00 2001
+From 0c4c9bb627a0211473a0c2a0fd39a784c8d29485 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 08:34:23 +0000
+Date: Wed, 23 Dec 2026 10:30:32 +0000
 Subject: [PATCH 1/2] A STAAR question's task card is pinned right under the
  question's header
 
@@ -117,9 +117,9 @@ index 1996c4fa9..8ff5a0f1c 100644
 2.43.0
 
 
-From 391ece89e58e51da8e5c00cb58c3d5faf8a025aa Mon Sep 17 00:00:00 2001
+From 50f74dbed0737d0ccfc3097b3b0a89c3a067075d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 08:34:24 +0000
+Date: Wed, 23 Dec 2026 10:30:33 +0000
 Subject: [PATCH 2/2] Ledger: A STAAR question's task card is pinned right
  under the question's header, box a
 

@@ -1,6 +1,6 @@
-From 41a5639f493c6a18b61aacb691ae3e2c18fe3f30 Mon Sep 17 00:00:00 2001
+From b7a0d4c4cb41aec1b569939a4a164719bbd8a9b2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:57:18 +0000
+Date: Wed, 23 Dec 2026 10:30:48 +0000
 Subject: [PATCH 1/2] =?UTF-8?q?A=20tool=20that=20is=20loading=20says=20"Lo?=
  =?UTF-8?q?ading=20the=20tool=E2=80=A6"?=
 MIME-Version: 1.0
@@ -9,7 +9,7 @@ Content-Transfer-Encoding: 8bit
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- .../switch-ledger/notes/loading-the-tool.md   | 11 +++++++
+ .../switch-ledger/notes/loading-the-tool.md   | 17 ++++++++++
  src/QuestionEngine.jsx                        |  2 +-
  tests/browser/draftEditTime.mjs               |  2 +-
  tests/browser/draftPersistence.mjs            |  2 +-
@@ -22,15 +22,15 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  tests/browser/workViewOpenerCover.mjs         |  2 +-
  tests/platform/phoneOpenerLane.test.mjs       |  2 +-
  .../platform/workViewMatrixFindings.test.mjs  |  6 ++--
- 13 files changed, 61 insertions(+), 18 deletions(-)
+ 13 files changed, 67 insertions(+), 18 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/loading-the-tool.md
 
 diff --git a/docs/plans/switch-ledger/notes/loading-the-tool.md b/docs/plans/switch-ledger/notes/loading-the-tool.md
 new file mode 100644
-index 000000000..505ff7a9b
+index 000000000..277443c6f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/loading-the-tool.md
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,17 @@
 +# A tool that is loading says "Loading the tool…" (lane: polish fixes, question screen; polish walk row 356)
 +
 +Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
@@ -41,12 +41,18 @@ index 000000000..505ff7a9b
 +
 +**Tests and drivers that named the old words** now name the new ones: two platform tests and eight browser drivers. Most of the drivers wait for that line to go; with the old words they would have stopped waiting, silently.
 +
++**Expectations edited, old and new. "Main's copy" is main's own check run against this patch, by audit two.**
++
++| Check | Old | New | Main's copy |
++| --- | --- | --- | --- |
++| `workViewMatrixFindings.test.mjs`, eight browser drivers | "Opening Work View…" | "Loading the tool…" | exit 1, that one red; most drivers would have stopped waiting and passed |
++
 +Held by `toolLoadingWords` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 361b41612..01d6e679a 100644
+index 743d586d3..1bec3fec8 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
-@@ -2813,7 +2813,7 @@ function QuestionEngineBody({
+@@ -2819,7 +2819,7 @@ function QuestionEngineBody({
                {/* Named, so the phone's room under the Work View button does not
                    open for this line and close again when the tool loads
                    (WorkViewShell.css). */}
@@ -295,9 +301,9 @@ index 525718d75..af1af265b 100644
 2.43.0
 
 
-From 4aa15db6e6ad7692ce410d4f8806ed7137026fea Mon Sep 17 00:00:00 2001
+From e81183931620972b66377f3a71e7956c699d8dbc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:57:20 +0000
+Date: Wed, 23 Dec 2026 10:30:49 +0000
 Subject: [PATCH 2/2] =?UTF-8?q?Ledger:=20A=20tool=20that=20is=20loading=20?=
  =?UTF-8?q?says=20"Loading=20the=20tool=E2=80=A6",=20box=20a?=
 MIME-Version: 1.0
@@ -310,16 +316,16 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  1 file changed, 2 insertions(+), 1 deletion(-)
 
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index abb21f7f4..18cd7e31e 100644
+index eea6d80e9..d8bf2e605 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -1,5 +1,6 @@
- [
- {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
- {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
--{"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"}
-+{"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
-+{"key":"f1b86232884ce8e8","at":"+2816","box":"a","what":"A tool that is loading says \"Loading the tool…\" (waits for the owner's yes) (notes/loading-the-tool.md)"}
+@@ -5,5 +5,6 @@
+ {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
+ {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
+ {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
+-{"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
++{"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"},
++{"key":"f1b86232884ce8e8","at":"+2822","box":"a","what":"A tool that is loading says \"Loading the tool…\" (waits for the owner's yes) (notes/loading-the-tool.md)"}
  ]
 -- 
 2.43.0

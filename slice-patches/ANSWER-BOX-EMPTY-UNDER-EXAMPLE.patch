@@ -1,37 +1,38 @@
-From e1407ec5fc1800fb1a990258050897cadc794c9b Mon Sep 17 00:00:00 2001
+From 6c670d5f336e350fca2f5c573285f7766250f83c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:56:48 +0000
+Date: Wed, 23 Dec 2026 10:30:25 +0000
 Subject: [PATCH 1/2] The answer box is empty where the line above gives the
  example
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- .../switch-ledger/notes/empty-answer-box.md   | 26 ++++++
+ .../switch-ledger/notes/empty-answer-box.md   | 46 ++++++++++
  src/InteractiveGraphWorkspace.jsx             | 13 ++-
  src/MathInput.jsx                             |  5 +-
  src/MultiAnswerGrader.jsx                     | 17 +++-
  src/platform/interaction/answerFormatHints.js | 12 +--
  src/platform/math/mathFieldDescription.js     |  3 +-
  tests/browser/accessibilityCertification.mjs  | 10 ++-
+ tests/browser/figureDescriptions.mjs          | 39 +++++++--
  tests/browser/studentAccessibleNames.mjs      | 16 ++--
  .../assignmentChromeJourneys.mjs              | 83 +++++++++++++++++++
  ...ccessibilityCertificationContract.test.mjs |  4 +-
- .../algebra1Module3InequalityLessons.test.mjs |  7 +-
+ .../algebra1Module3InequalityLessons.test.mjs |  9 +-
  tests/platform/answerExampleHeard.test.mjs    | 61 ++++++++++++++
  tests/platform/answerPlaceholderFits.test.mjs | 35 ++++----
  .../graphWorkspacePresentation.test.mjs       |  4 +-
  tests/platform/inequalityExample.test.mjs     |  7 +-
  tests/platform/mathFieldDescription.test.mjs  |  4 +-
- 16 files changed, 261 insertions(+), 46 deletions(-)
+ 17 files changed, 315 insertions(+), 53 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/empty-answer-box.md
  create mode 100644 tests/platform/answerExampleHeard.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/empty-answer-box.md b/docs/plans/switch-ledger/notes/empty-answer-box.md
 new file mode 100644
-index 000000000..4d05de2b0
+index 000000000..84db7ecd6
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/empty-answer-box.md
-@@ -0,0 +1,26 @@
+@@ -0,0 +1,46 @@
 +# The answer box is empty where the line above gives the example (lane: polish fixes, question screen)
 +
 +Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
@@ -50,10 +51,30 @@ index 000000000..4d05de2b0
 +
 +- `answerPlaceholderFits.test.mjs`, three: the format's example, the length of every example, and the box whose input kind implies a format. They now read the example from the line above and hold the box empty.
 +- `inequalityExample.test.mjs`, one: the inequality box with and without x and y. The example is the same; the box is empty.
-+- `algebra1Module3InequalityLessons.test.mjs`, one test that runs on four lessons: it read the box alone. It now reads the author's words in the box, or else the line above, which is what the student is shown.
++- `algebra1Module3InequalityLessons.test.mjs`, one test that runs on four lessons: it read the box alone. Now the example must be in the line above and the box empty. Only where the author wrote words of their own are those in the box, and then no example may be above.
 +- `graphWorkspacePresentation.test.mjs`, one: the box under a graph question held the example. It is now empty and described by the line.
 +- `mathFieldDescription.test.mjs`, one: how a math box's description is put together. An empty box now says the line above it. A filled box still says only what it holds, and a closed question's box nothing.
 +- `tests/browser/studentAccessibleNames.mjs`: an empty math box describes nothing but that line. What a filled box says did not move.
++
++**Every edited check, and what main's own copy says of this patch** (run by audit two):
++
++| Check | Old | New | Main's copy |
++| --- | --- | --- | --- |
++| `answerPlaceholderFits.test.mjs`, 3 | the box holds the example | the line above holds it, the box nothing | exit 1, those 3 red |
++| `inequalityExample.test.mjs`, 1 | the same | the same | exit 1, that one red |
++| `algebra1Module3InequalityLessons.test.mjs`, 4 lessons | the box shows an example in x and y | the line above does, and the box is empty | exit 1, those 4 red |
++| `graphWorkspacePresentation.test.mjs`, 1 | the box under a graph holds the example | it is empty, and described by the line | exit 1, that one red |
++| `mathFieldDescription.test.mjs`, 1 | an empty box describes nothing | it says the line above it | exit 1, that one red |
++| `studentAccessibleNames.mjs`, 3 | an empty box describes nothing | it says the line above it, and that line gives an example | exit 1, 24 red, all at those 3; 94 pass |
++| `accessibilityCertification.mjs`, one scene, and its contract test | a slope box | an ordered pair, whose box still shows a sample | exit 1, at that scene only |
++| `figureDescriptions.mjs`, one step | the example fits in the box | the line above is whole, and the box is empty | exit 1, that one red; 25 pass (run by this lane) |
++
++**One of CI's browser checks moved, by the lead's ruling of 23 December.** `tests/browser/figureDescriptions.mjs`, the step "Path stimulus on a phone", at 390 by 844.
++
++- **Old:** the example drawn inside the first empty box is no wider than the box.
++- **New:** for both boxes, the line above gives an example, is whole, stays on the screen and has nothing drawn over it, and the box is empty.
++- **Main's own copy** against this patch fails at that one step and passes the rest: there is no example in the box to measure.
++- **The new one was broken four ways,** and failed each time: the example put back in the box, no line, the line cut, the line covered.
 +
 +**The accessibility scene `math-box-placeholder` opens another question, and the integrator should see it, because it owns that certification.** The scene checks that the sample in an empty math box can be read. It opened a slope box, which this patch empties. **Math boxes a student can meet still show a sample when empty, because no line above says it:** "(x, y)" on an ordered pair, a system and a pair of intercepts, "(x, y) or DNE" for a point typed under a graph, "type expression for y" on an equation to solve, "Type your answer" where there is no example above, and an author's own words. The scene now opens the ordered pair, with its real "(x, y)". What it waits for and checks is the same. The test that names the question, in `accessibilityCertificationContract.test.mjs`, moved with it.
 +
@@ -266,8 +287,58 @@ index d8a60831a..cd3fece26 100644
      null,
      { timeout: 30_000 },
    );
+diff --git a/tests/browser/figureDescriptions.mjs b/tests/browser/figureDescriptions.mjs
+index 718735cdf..ffe66b686 100644
+--- a/tests/browser/figureDescriptions.mjs
++++ b/tests/browser/figureDescriptions.mjs
+@@ -169,13 +169,38 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
+         return box ? { top: box.top, bottom: box.bottom } : null;
+       });
+       assert.ok(title, 'the stimulus title is on the page');
+-      // The example, whole: MathLive draws it in a part of the box that clips.
+-      const example = await page.locator('math-field').first().evaluate((field) => {
+-        const content = field.shadowRoot.querySelector('.ML__content');
+-        const placeholder = field.shadowRoot.querySelector('.ML__content-placeholder');
+-        return { text: placeholder.textContent.trim(), needs: placeholder.getBoundingClientRect().width, has: content.getBoundingClientRect().width };
+-      });
+-      assert.ok(example.needs <= example.has + 0.5, `"${example.text}" needs ${Math.round(example.needs)}px and the box has ${Math.round(example.has)}px`);
++      // The example, whole. It was drawn inside the empty box, where this read its width; the line above the box says it
++      // now and the box is empty (polish walk, row 13). So for each box: the line is there with an example, no part of it
++      // is cut off or lies outside the screen, nothing is drawn over any line of it, and the box holds no example.
++      const examples = await page.evaluate(() => [...document.querySelectorAll('math-field')].map((field) => {
++        const ids = [field.getAttribute('aria-describedby') || '', field.closest('[aria-describedby]')?.getAttribute('aria-describedby') || ''].join(' ').split(/\s+/).filter(Boolean);
++        const block = field.closest('[data-answer-box-index]');
++        const line = ids.map((id) => document.getElementById(id)).find((element) => element?.tagName === 'P') || block?.querySelector('p[id$="-example"]');
++        const inside = (field.shadowRoot.querySelector('.ML__content-placeholder')?.textContent || field.getAttribute('placeholder') || '').trim();
++        if (!line) return { text: '', inside };
++        line.scrollIntoView({ block: 'center' });
++        const box = line.getBoundingClientRect();
++        const words = document.createRange();
++        words.selectNodeContents(line);
++        const rows = [...words.getClientRects()].filter((row) => row.width > 1 && row.height > 1);
++        const covered = rows.flatMap((row) => [0.02, 0.5, 0.98].map((at) => document.elementFromPoint(row.left + row.width * at, row.top + row.height / 2))).filter((hit) => !hit || !(hit === line || line.contains(hit))).length;
++        return {
++          text: line.textContent.trim(),
++          inside,
++          above: box.bottom <= field.getBoundingClientRect().top + 1,
++          cut: line.scrollWidth > line.clientWidth + 1 || line.scrollHeight > line.clientHeight + 1 || rows.some((row) => row.left < -0.5 || row.right > innerWidth + 0.5 || row.right > box.right + 1 || row.bottom > box.bottom + 1),
++          covered,
++          rows: rows.length,
++        };
++      }));
++      assert.equal(examples.length, 2, 'both answer boxes are on the page');
++      for (const example of examples) {
++        assert.match(example.text, /For example \S/, `the line above the box gives an example, and it says "${example.text}"`);
++        assert.equal(example.inside, '', `the box is empty, and it holds "${example.inside}"`);
++        assert.ok(example.above && example.rows > 0, `"${example.text}" is above its box`);
++        assert.equal(example.cut, false, `"${example.text}" is cut off`);
++        assert.equal(example.covered, 0, `something is drawn over "${example.text}"`);
++      }
+       // Every number on the plane is whole: no two labels' boxes cross.
+       const crossing = await page.evaluate((selector) => {
+         const boxes = [...document.querySelector(selector).querySelectorAll('text')].map((text) => ({ text: text.textContent, box: text.getBoundingClientRect() }));
 diff --git a/tests/browser/studentAccessibleNames.mjs b/tests/browser/studentAccessibleNames.mjs
-index c8730a3b0..bccee113f 100644
+index c8730a3b0..af85c2cbd 100644
 --- a/tests/browser/studentAccessibleNames.mjs
 +++ b/tests/browser/studentAccessibleNames.mjs
 @@ -30,8 +30,8 @@
@@ -299,7 +370,7 @@ index c8730a3b0..bccee113f 100644
 -  check(first.description === '', `${where}: an empty box describes nothing (got "${first.description}")`);
 +  // Moved from nothing at all: the box is empty now where the line above gives its example, so the box says that line
 +  // (polish walk, row 13). With no such line it still describes nothing.
-+  check(first.description === first.line, `${where}: an empty box says the line that gives its example, or nothing (line "${first.line}", got "${first.description}")`);
++  check(first.description === first.line && /^$|For example /.test(first.line), `${where}: an empty box says the line that gives its example, or nothing (line "${first.line}", got "${first.description}")`);
    await page.keyboard.type('1');
    await page.keyboard.press('Tab');
    await field.click();
@@ -308,7 +379,7 @@ index c8730a3b0..bccee113f 100644
    await page.waitForTimeout(250);
    const emptied = await focusedName(page);
 -  check(emptied.description === '', `${where}: emptied, it describes nothing again (got "${emptied.description}")`);
-+  check(emptied.description === emptied.line, `${where}: emptied, it says only that line again (line "${emptied.line}", got "${emptied.description}")`);
++  check(emptied.description === emptied.line && /^$|For example /.test(emptied.line), `${where}: emptied, it says only that line again (line "${emptied.line}", got "${emptied.description}")`);
  };
  
  // A fraction is said in words, and what a box holds follows what is typed into
@@ -317,7 +388,7 @@ index c8730a3b0..bccee113f 100644
    await page.waitForTimeout(250);
    const cleared = await focusedName(page);
 -  check(cleared.description === '', `${where}: cleared, it describes nothing again (got "${cleared.description}")`);
-+  check(cleared.description === cleared.line, `${where}: cleared, it says only the line above it again (line "${cleared.line}", got "${cleared.description}")`);
++  check(cleared.description === cleared.line && /^$|For example /.test(cleared.line), `${where}: cleared, it says only the line above it again (line "${cleared.line}", got "${cleared.description}")`);
  };
  
  const runMathBoxes = async (page, viewport) => {
@@ -438,20 +509,22 @@ index d2b410346..7f7960895 100644
  });
  
 diff --git a/tests/platform/algebra1Module3InequalityLessons.test.mjs b/tests/platform/algebra1Module3InequalityLessons.test.mjs
-index c2afb15f1..989aa2b32 100644
+index c2afb15f1..f9d019c58 100644
 --- a/tests/platform/algebra1Module3InequalityLessons.test.mjs
 +++ b/tests/platform/algebra1Module3InequalityLessons.test.mjs
-@@ -291,8 +291,11 @@ for (const entry of ALGEBRA1_M3_INEQUALITY_LESSONS.filter((candidate) => ['Lesso
+@@ -291,8 +291,13 @@ for (const entry of ALGEBRA1_M3_INEQUALITY_LESSONS.filter((candidate) => ['Lesso
        const key = String(field.answer);
        if (!(/x/.test(key) && /y/.test(key))) return;
        boxes += 1;
 -      // What the empty box shows, asked as MultiAnswerGrader asks it.
 -      const shown = describeBoxPlaceholder(field, { inferredFormat: 'inequality', prompt: question.prompt }).placeholder || '';
-+      // What the student is shown, asked as MultiAnswerGrader asks it: the author's own words in the box, or else the
-+      // example in the line above it. It read the box alone, which is empty now that the line says the example (polish
-+      // walk, row 13).
++      // What the student is shown, asked as MultiAnswerGrader asks it. It read the box, which is empty now that the
++      // line above it says the example (polish walk, row 13). So the example is above, and the box holds nothing; only
++      // where the author wrote words of their own for the box are those in it, and then no example is above.
 +      const box = describeBoxPlaceholder(field, { inferredFormat: 'inequality', prompt: question.prompt });
-+      const shown = box.placeholder || box.example;
++      const own = Boolean(String(field.placeholder || '').trim());
++      const shown = own ? box.placeholder : box.example;
++      if ((own ? box.example : box.placeholder) !== '') problems.push(`${question.questionId} ${field.id}: ${own ? 'an example above as well as the author\'s words' : 'an example in the box'}`);
        if (!(/x/.test(shown) && /y/.test(shown))) problems.push(`${question.questionId} ${field.id} ("${field.label}") shows "${shown}"`);
        versionsOf(question).filter((version) => version.type === 'multiAnswer').forEach((version) => {
          const part = gradeMultiAnswerResponse(version, { [field.id]: shown }).parts.find((candidate) => candidate.id === field.id);
@@ -642,9 +715,9 @@ index 24b0a6b5d..5e73a48d0 100644
 2.43.0
 
 
-From 6dbf94d5dcb942a65f0178557e1a2ecf6b51869d Mon Sep 17 00:00:00 2001
+From 6dfbe38379d3f50a48a6e569cfd094b5e2bf9fdc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:56:49 +0000
+Date: Wed, 23 Dec 2026 10:30:27 +0000
 Subject: [PATCH 2/2] Ledger: The answer box is empty where the line above
  gives the example, box a
 

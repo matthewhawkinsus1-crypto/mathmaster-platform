@@ -1,24 +1,24 @@
-From 8cc75ec097774122f2b03b32a4865b0638d82b6a Mon Sep 17 00:00:00 2001
+From 12f60fb5b379a94edfc156059d8b78a03928b9d5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:57:14 +0000
+Date: Wed, 23 Dec 2026 10:30:42 +0000
 Subject: [PATCH 1/2] The calculator says "Tap a point", not "a gray point"
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- .../notes/calculator-point-hint.md            | 11 +++++++++
+ .../notes/calculator-point-hint.md            | 18 ++++++++++++++
  .../assessment/graphingCalculatorPoints.js    |  2 +-
  .../assignmentChromeJourneys.mjs              | 24 +++++++++++++++++++
  .../graphingCalculatorPoints.test.mjs         |  3 ++-
  .../graphingCalculatorSolutionHints.test.mjs  |  3 ++-
- 5 files changed, 40 insertions(+), 3 deletions(-)
+ 5 files changed, 47 insertions(+), 3 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/calculator-point-hint.md
 
 diff --git a/docs/plans/switch-ledger/notes/calculator-point-hint.md b/docs/plans/switch-ledger/notes/calculator-point-hint.md
 new file mode 100644
-index 000000000..f90488e30
+index 000000000..dd783dbce
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/calculator-point-hint.md
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,18 @@
 +# The calculator says "Tap a point", not "a gray point" (lane: polish fixes, question screen; polish walk row 326)
 +
 +Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
@@ -28,6 +28,13 @@ index 000000000..f90488e30
 +**What changes:** "Tap a point on line 1 to see its coordinates."
 +
 +**The two expectations that moved,** each with its reason beside it: `graphingCalculatorPoints.test.mjs` and `graphingCalculatorSolutionHints.test.mjs` held the old words.
++
++**Expectations edited, old and new. "Main's copy" is main's own check run against this patch, by audit two.**
++
++| Check | Old | New | Main's copy |
++| --- | --- | --- | --- |
++| `graphingCalculatorPoints.test.mjs` | "Tap a gray point on line 1…" | "Tap a point on line 1…" | exit 1, that one red |
++| `graphingCalculatorSolutionHints.test.mjs` | the same words | the same words | exit 1, that one red |
 +
 +Held by `calculatorPointHint` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
 diff --git a/src/platform/assessment/graphingCalculatorPoints.js b/src/platform/assessment/graphingCalculatorPoints.js
@@ -110,9 +117,9 @@ index beb5b23d0..d805f6332 100644
 2.43.0
 
 
-From 640f72af3c655907ffd5ee80427755689ea487bb Mon Sep 17 00:00:00 2001
+From 6518d717a569b811a02ad48dd8bf212386310562 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:57:15 +0000
+Date: Wed, 23 Dec 2026 10:30:43 +0000
 Subject: [PATCH 2/2] Ledger: The calculator says "Tap a point", not "a gray
  point", box a
 

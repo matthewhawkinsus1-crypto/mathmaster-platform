@@ -1,11 +1,11 @@
-From d8bdfa058a8176bcfd057f90dc087b56c7bd10f7 Mon Sep 17 00:00:00 2001
+From 6a99f1d0e9a872165efd7305a5726c2e525c9619 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 10:01:58 +0000
+Date: Wed, 23 Dec 2026 10:30:54 +0000
 Subject: [PATCH 1/2] Work View has one Submit
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- .../notes/one-submit-in-work-view.md          | 21 ++++++
+ .../notes/one-submit-in-work-view.md          | 29 ++++++++
  src/components/common/EnlargeableFigure.jsx   | 17 ++---
  src/components/common/WorkViewShell.css       | 13 ++++
  src/platform/interaction/answerEntryUx.js     | 11 ++-
@@ -24,15 +24,15 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  .../questionEngineUniversalWorkView.test.mjs  |  3 +-
  tests/platform/submitAndFinish.test.mjs       |  3 +
  .../platform/systemsWorkspace3x3Mode.test.mjs |  3 +-
- 19 files changed, 160 insertions(+), 23 deletions(-)
+ 19 files changed, 168 insertions(+), 23 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/one-submit-in-work-view.md
 
 diff --git a/docs/plans/switch-ledger/notes/one-submit-in-work-view.md b/docs/plans/switch-ledger/notes/one-submit-in-work-view.md
 new file mode 100644
-index 000000000..20c8d5a6b
+index 000000000..28e33035f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/one-submit-in-work-view.md
-@@ -0,0 +1,21 @@
+@@ -0,0 +1,29 @@
 +# Work View has one Submit (lane: polish fixes, question screen; polish walk row 346)
 +
 +Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
@@ -52,6 +52,14 @@ index 000000000..20c8d5a6b
 +**Two expectations moved,** each with its reason beside it: `systemsWorkspace3x3Mode.test.mjs` names that button's attributes, and `questionEngineUniversalWorkView.test.mjs` names what a nested figure hands on.
 +
 +Also held by `enterContract.test.mjs` and `submitAndFinish.test.mjs`.
++
++**Expectations edited, old and new. "Main's copy" is main's own check run against this patch, by audit two.**
++
++| Check | Old | New | Main's copy |
++| --- | --- | --- | --- |
++| `questionEngineUniversalWorkView.test.mjs` | a nested figure hands on `capabilities` | it hands on the same, with Submit in its button's words | exit 1, that one red |
++| `systemsWorkspace3x3Mode.test.mjs` | the button's attributes | the same and `data-submit-in-side-list` | exit 1, that one red |
++| `comparisonInView`, in the combined patch only, because the check comes with `SEQUENCE-COMPARISON-IN-VIEW` | the comparison's Submit can be pressed in Work View | the comparison is within 4 px of the top of its column and can be pressed | not main's: that check is not on main |
 +
 +Held by `oneSubmitInWorkView` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
 diff --git a/src/components/common/EnlargeableFigure.jsx b/src/components/common/EnlargeableFigure.jsx
@@ -473,9 +481,9 @@ index a6317c2bc..f4b77a4d0 100644
 2.43.0
 
 
-From fea32fd767bdc67a0c174a5951c6427e369a7c7b Mon Sep 17 00:00:00 2001
+From 1aff0383b302f3dd15976305d8c5f272c479838d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 10:01:59 +0000
+Date: Wed, 23 Dec 2026 10:30:56 +0000
 Subject: [PATCH 2/2] Ledger: Work View has one Submit, box a
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG

@@ -1,23 +1,23 @@
-From 06237a90ff478c034c5b3717de872fb4b928b73d Mon Sep 17 00:00:00 2001
+From dfe0126e4ffcbb897493a163ae2ccb97cd36c845 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 08:34:26 +0000
+Date: Wed, 23 Dec 2026 10:30:45 +0000
 Subject: [PATCH 1/2] A point card says its x once
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- .../notes/point-card-says-x-once.md           | 13 ++++++++
+ .../notes/point-card-says-x-once.md           | 19 ++++++++++++
  src/InteractiveGraphWorkspace.jsx             |  7 +++--
  .../assignmentChromeJourneys.mjs              | 31 +++++++++++++++++++
  tests/platform/statedTaskX.test.mjs           | 18 ++++++++++-
- 4 files changed, 66 insertions(+), 3 deletions(-)
+ 4 files changed, 72 insertions(+), 3 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/point-card-says-x-once.md
 
 diff --git a/docs/plans/switch-ledger/notes/point-card-says-x-once.md b/docs/plans/switch-ledger/notes/point-card-says-x-once.md
 new file mode 100644
-index 000000000..0c4a40bcb
+index 000000000..3e0f31a39
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/point-card-says-x-once.md
-@@ -0,0 +1,13 @@
+@@ -0,0 +1,19 @@
 +# A point card says its x once (lane: polish fixes, question screen; polish walk row 88)
 +
 +Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
@@ -29,6 +29,12 @@ index 000000000..0c4a40bcb
 +**What does not:** where a point goes, marking, what a screen reader hears.
 +
 +**One expectation moved,** with its reason beside it: `statedTaskX.test.mjs` names the line that prints x. A card still states its x exactly when the plane holds the point to it.
++
++**Expectations edited, old and new. "Main's copy" is main's own check run against this patch, by audit two.**
++
++| Check | Old | New | Main's copy |
++| --- | --- | --- | --- |
++| `statedTaskX.test.mjs` | ": x = 2" follows every card whose x the plane holds | the same, but not where the card's own words say that x | exit 1, that one red |
 +
 +Held by `pointCardSaysXOnce` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
 diff --git a/src/InteractiveGraphWorkspace.jsx b/src/InteractiveGraphWorkspace.jsx
@@ -152,9 +158,9 @@ index 4b3172d62..95ed1b94b 100644
 2.43.0
 
 
-From e3b1bc7a283aac2cb3a766893158a2b2c1c38d29 Mon Sep 17 00:00:00 2001
+From 124dd2acd0a78ef18a5fd2f33eca51ccc609845c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 08:34:27 +0000
+Date: Wed, 23 Dec 2026 10:30:46 +0000
 Subject: [PATCH 2/2] Ledger: A point card says its x once, box a
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG

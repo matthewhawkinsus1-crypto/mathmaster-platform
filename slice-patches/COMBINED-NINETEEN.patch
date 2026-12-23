@@ -1,4 +1,4 @@
-From ea31d7ba9f5a2020e7709dc21669d5e81b6c4387 Mon Sep 17 00:00:00 2001
+From 9be963b451adfd2474c1df713f9d7094b98b5c57 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:29 +0000
 Subject: [PATCH 01/18] A question's graph can be seen whole on a Chromebook
@@ -150,7 +150,7 @@ index 1996c4fa9..f94b5eee9 100644
 2.43.0
 
 
-From d5df8b9806e64536bca79b488597dbcfdc48dcc6 Mon Sep 17 00:00:00 2001
+From 09edbb0daddd428a66067745fd9979e9e327b51e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:30 +0000
 Subject: [PATCH 02/18] Ledger: A question's graph can be seen whole on a
@@ -187,7 +187,7 @@ index 000000000..1d13a2103
 2.43.0
 
 
-From e40a924a3a589d4a44387da2135fb46f37aaa393 Mon Sep 17 00:00:00 2001
+From 18afddb24cc5a1d9eca69b81044fa2188eb785d1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:31 +0000
 Subject: [PATCH 03/18] No empty box when a question to solve has no formula
@@ -274,7 +274,7 @@ index f94b5eee9..cb0a8618b 100644
 2.43.0
 
 
-From abeff34bcd7802d9b035f01fbc1f0f23290d2990 Mon Sep 17 00:00:00 2001
+From 89ddba4340ccf669cce932660d4c69b3250073af Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:31 +0000
 Subject: [PATCH 04/18] Ledger: No empty box when a question to solve has no
@@ -299,7 +299,7 @@ index 000000000..50f22a7df
 2.43.0
 
 
-From 6edf56d2e3cd4164124abab9a2bc5ec8a6cb4c7a Mon Sep 17 00:00:00 2001
+From 50da51fbf9b5dc54ab64cbd4157a168f4191d50c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:33 +0000
 Subject: [PATCH 05/18] Complex Plane writes i and 3 + i, with axes Re and Im
@@ -461,7 +461,7 @@ index cb0a8618b..36b1de292 100644
 2.43.0
 
 
-From 62088f93485d74096c1a6f134d0539d4e031b326 Mon Sep 17 00:00:00 2001
+From 3928b2d9105995137dd1949ceb96bcd26d6aee39 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:34 +0000
 Subject: [PATCH 06/18] Ledger: Complex Plane writes i and 3 + i, with axes Re
@@ -496,7 +496,7 @@ index 000000000..8e671d617
 2.43.0
 
 
-From 9cdf93d814391b5a51761b1a23d94c9f0e233dbb Mon Sep 17 00:00:00 2001
+From a524eab03a44e09488e287419b2e98fc3f00370b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:35 +0000
 Subject: [PATCH 07/18] Function Operations: whole sample words, four cards two
@@ -593,7 +593,7 @@ index 36b1de292..6d0f84312 100644
 2.43.0
 
 
-From cd395cd5e709cf66b914649a454721e76847448c Mon Sep 17 00:00:00 2001
+From 3104e647d1abc3661d3e517c8237b803643b4e1c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:36 +0000
 Subject: [PATCH 08/18] Ledger: Function Operations: whole sample words, four
@@ -619,7 +619,7 @@ index 000000000..85162a0b2
 2.43.0
 
 
-From d85e7f1d3c474a1979648ef1c9754946fabe43d4 Mon Sep 17 00:00:00 2001
+From 50d782c7073468c2732feb274e206a81fb16cb9e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:38 +0000
 Subject: [PATCH 09/18] Compare the Sequences: Submit stays beside the plotting
@@ -745,7 +745,7 @@ index 6d0f84312..56a0fa83a 100644
 2.43.0
 
 
-From ba10d9b1d4eadbd95bf2370f667bb5152d5fe9d0 Mon Sep 17 00:00:00 2001
+From 00cc25ce4059cb17fab7ebc3f6f3a5e0ac8968bf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:38 +0000
 Subject: [PATCH 10/18] Ledger: Compare the Sequences: Submit stays beside the
@@ -783,7 +783,7 @@ index 000000000..3fb667357
 2.43.0
 
 
-From 0c11e8aaca55d51568ecb60e7380d0feacd5c202 Mon Sep 17 00:00:00 2001
+From 3eddc902ac4832f5e51b8bc29514b44e12bded70 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:40 +0000
 Subject: [PATCH 11/18] Modeling Lab: Submit is in Work View's side list
@@ -888,7 +888,7 @@ index 56a0fa83a..1fb60075d 100644
 2.43.0
 
 
-From 39757371a64deb35582a2b1c13576f426f314a53 Mon Sep 17 00:00:00 2001
+From d6e786ad59ca8cd30f522bcc8034ddc39b33d543 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:40 +0000
 Subject: [PATCH 12/18] Ledger: Modeling Lab: Submit is in Work View's side
@@ -915,7 +915,7 @@ index 000000000..563d5ee84
 2.43.0
 
 
-From 2fe7b9ffb108eb66d22186cc91eb0f921c119c9d Mon Sep 17 00:00:00 2001
+From 28661507ee5933eeaabadc3689c4779fa8bc52b8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:08:27 +0000
 Subject: [PATCH 13/18] Modeling Lab: a student is not told "No TEKS alignment"
@@ -987,7 +987,7 @@ index 1fb60075d..da3f20c24 100644
 2.43.0
 
 
-From db59eb7b074a88bd45985b6d1977f2146a37693f Mon Sep 17 00:00:00 2001
+From db223e37ba44a511cd8e063d25d18760aba84ca8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:08:28 +0000
 Subject: [PATCH 14/18] Ledger: Modeling Lab: a student is not told "No TEKS
@@ -1012,7 +1012,7 @@ index 563d5ee84..b73428075 100644
 2.43.0
 
 
-From ed01d01d447cf3c3e4f462033423fc4ac3c8be7c Mon Sep 17 00:00:00 2001
+From 95f75131f707f89e5bdad9e652307146c5731de2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 00:34:03 +0000
 Subject: [PATCH 15/18] =?UTF-8?q?Complex=20Plane's=20Powers=20panel=20writ?=
@@ -1125,7 +1125,7 @@ index da3f20c24..cd147f6ed 100644
 2.43.0
 
 
-From 8857e5d300f161cd4eb0dad86865e25cae7191c8 Mon Sep 17 00:00:00 2001
+From 9662ea2aaa6db67afdf72549f11a6da0b4d93b8f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 00:34:04 +0000
 Subject: [PATCH 16/18] =?UTF-8?q?Ledger:=20Complex=20Plane's=20Powers=20pa?=
@@ -1160,23 +1160,23 @@ index 8e671d617..0942da645 100644
 2.43.0
 
 
-From 76d1ab2b0a40784b9c5a5d497fc3072e30757c8c Mon Sep 17 00:00:00 2001
+From f7f991486c2977eddb7f4ed93960789e91171c87 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 10:02:07 +0000
+Date: Wed, 23 Dec 2026 10:31:10 +0000
 Subject: [PATCH 17/18] Question screen polish: the powers notation, the empty
  answer box, the work kept after a correct answer, and nine rows of the walk
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
  .../notes/builder-opens-empty.md              |  15 +
- .../notes/calculator-point-hint.md            |  11 +
+ .../notes/calculator-point-hint.md            |  18 +
  .../notes/correct-keeps-the-work.md           |  11 +
- .../switch-ledger/notes/empty-answer-box.md   |  26 ++
- .../switch-ledger/notes/loading-the-tool.md   |  11 +
+ .../switch-ledger/notes/empty-answer-box.md   |  46 +++
+ .../switch-ledger/notes/loading-the-tool.md   |  17 +
  .../notes/mapping-circles-in-the-oval.md      |  11 +
  .../notes/math-sample-pale-in-dark.md         |  13 +
- .../notes/one-submit-in-work-view.md          |  21 +
- .../notes/point-card-says-x-once.md           |  13 +
+ .../notes/one-submit-in-work-view.md          |  29 ++
+ .../notes/point-card-says-x-once.md           |  19 +
  .../notes/regression-table-drawn.md           |  11 +
  .../notes/staar-task-card-pinned.md           |  15 +
  src/InteractiveGraphWorkspace.jsx             |  20 +-
@@ -1209,14 +1209,15 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  tests/browser/draftPersistence.mjs            |   2 +-
  tests/browser/everyQuestionRenders.mjs        |   4 +-
  tests/browser/familyPinContainment.mjs        |   2 +-
+ tests/browser/figureDescriptions.mjs          |  39 +-
  tests/browser/studentAccessibleNames.mjs      |  16 +-
- .../assignmentChromeJourneys.mjs              | 381 +++++++++++++++++-
+ .../assignmentChromeJourneys.mjs              | 382 +++++++++++++++++-
  .../teacherWorkflow/warmupReopenJourneys.mjs  |   6 +-
  tests/browser/warmupReopenDraft.mjs           |   2 +-
  tests/browser/workViewMatrix.mjs              |   6 +-
  tests/browser/workViewOpenerCover.mjs         |   2 +-
  ...ccessibilityCertificationContract.test.mjs |   4 +-
- .../algebra1Module3InequalityLessons.test.mjs |   7 +-
+ .../algebra1Module3InequalityLessons.test.mjs |   9 +-
  tests/platform/answerExampleHeard.test.mjs    |  61 +++
  tests/platform/answerPlaceholderFits.test.mjs |  35 +-
  .../attemptResultsInWorkArea.test.mjs         |  32 +-
@@ -1232,7 +1233,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  tests/platform/submitAndFinish.test.mjs       |   3 +
  .../platform/systemsWorkspace3x3Mode.test.mjs |   3 +-
  .../platform/workViewMatrixFindings.test.mjs  |   6 +-
- 64 files changed, 900 insertions(+), 107 deletions(-)
+ 65 files changed, 982 insertions(+), 114 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/builder-opens-empty.md
  create mode 100644 docs/plans/switch-ledger/notes/calculator-point-hint.md
  create mode 100644 docs/plans/switch-ledger/notes/correct-keeps-the-work.md
@@ -1269,10 +1270,10 @@ index 000000000..fb9e76582
 +Held by `builderOpensEmpty` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/calculator-point-hint.md b/docs/plans/switch-ledger/notes/calculator-point-hint.md
 new file mode 100644
-index 000000000..f90488e30
+index 000000000..dd783dbce
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/calculator-point-hint.md
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,18 @@
 +# The calculator says "Tap a point", not "a gray point" (lane: polish fixes, question screen; polish walk row 326)
 +
 +Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
@@ -1282,6 +1283,13 @@ index 000000000..f90488e30
 +**What changes:** "Tap a point on line 1 to see its coordinates."
 +
 +**The two expectations that moved,** each with its reason beside it: `graphingCalculatorPoints.test.mjs` and `graphingCalculatorSolutionHints.test.mjs` held the old words.
++
++**Expectations edited, old and new. "Main's copy" is main's own check run against this patch, by audit two.**
++
++| Check | Old | New | Main's copy |
++| --- | --- | --- | --- |
++| `graphingCalculatorPoints.test.mjs` | "Tap a gray point on line 1…" | "Tap a point on line 1…" | exit 1, that one red |
++| `graphingCalculatorSolutionHints.test.mjs` | the same words | the same words | exit 1, that one red |
 +
 +Held by `calculatorPointHint` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/correct-keeps-the-work.md b/docs/plans/switch-ledger/notes/correct-keeps-the-work.md
@@ -1303,10 +1311,10 @@ index 000000000..7461e2ba9
 +Held by `attemptResultsInWorkArea.test.mjs`, and by `correctKeepsWork` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`, at 1366 by 768, at an inner height of 633, and on a phone.
 diff --git a/docs/plans/switch-ledger/notes/empty-answer-box.md b/docs/plans/switch-ledger/notes/empty-answer-box.md
 new file mode 100644
-index 000000000..4d05de2b0
+index 000000000..84db7ecd6
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/empty-answer-box.md
-@@ -0,0 +1,26 @@
+@@ -0,0 +1,46 @@
 +# The answer box is empty where the line above gives the example (lane: polish fixes, question screen)
 +
 +Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
@@ -1325,20 +1333,40 @@ index 000000000..4d05de2b0
 +
 +- `answerPlaceholderFits.test.mjs`, three: the format's example, the length of every example, and the box whose input kind implies a format. They now read the example from the line above and hold the box empty.
 +- `inequalityExample.test.mjs`, one: the inequality box with and without x and y. The example is the same; the box is empty.
-+- `algebra1Module3InequalityLessons.test.mjs`, one test that runs on four lessons: it read the box alone. It now reads the author's words in the box, or else the line above, which is what the student is shown.
++- `algebra1Module3InequalityLessons.test.mjs`, one test that runs on four lessons: it read the box alone. Now the example must be in the line above and the box empty. Only where the author wrote words of their own are those in the box, and then no example may be above.
 +- `graphWorkspacePresentation.test.mjs`, one: the box under a graph question held the example. It is now empty and described by the line.
 +- `mathFieldDescription.test.mjs`, one: how a math box's description is put together. An empty box now says the line above it. A filled box still says only what it holds, and a closed question's box nothing.
 +- `tests/browser/studentAccessibleNames.mjs`: an empty math box describes nothing but that line. What a filled box says did not move.
++
++**Every edited check, and what main's own copy says of this patch** (run by audit two):
++
++| Check | Old | New | Main's copy |
++| --- | --- | --- | --- |
++| `answerPlaceholderFits.test.mjs`, 3 | the box holds the example | the line above holds it, the box nothing | exit 1, those 3 red |
++| `inequalityExample.test.mjs`, 1 | the same | the same | exit 1, that one red |
++| `algebra1Module3InequalityLessons.test.mjs`, 4 lessons | the box shows an example in x and y | the line above does, and the box is empty | exit 1, those 4 red |
++| `graphWorkspacePresentation.test.mjs`, 1 | the box under a graph holds the example | it is empty, and described by the line | exit 1, that one red |
++| `mathFieldDescription.test.mjs`, 1 | an empty box describes nothing | it says the line above it | exit 1, that one red |
++| `studentAccessibleNames.mjs`, 3 | an empty box describes nothing | it says the line above it, and that line gives an example | exit 1, 24 red, all at those 3; 94 pass |
++| `accessibilityCertification.mjs`, one scene, and its contract test | a slope box | an ordered pair, whose box still shows a sample | exit 1, at that scene only |
++| `figureDescriptions.mjs`, one step | the example fits in the box | the line above is whole, and the box is empty | exit 1, that one red; 25 pass (run by this lane) |
++
++**One of CI's browser checks moved, by the lead's ruling of 23 December.** `tests/browser/figureDescriptions.mjs`, the step "Path stimulus on a phone", at 390 by 844.
++
++- **Old:** the example drawn inside the first empty box is no wider than the box.
++- **New:** for both boxes, the line above gives an example, is whole, stays on the screen and has nothing drawn over it, and the box is empty.
++- **Main's own copy** against this patch fails at that one step and passes the rest: there is no example in the box to measure.
++- **The new one was broken four ways,** and failed each time: the example put back in the box, no line, the line cut, the line covered.
 +
 +**The accessibility scene `math-box-placeholder` opens another question, and the integrator should see it, because it owns that certification.** The scene checks that the sample in an empty math box can be read. It opened a slope box, which this patch empties. **Math boxes a student can meet still show a sample when empty, because no line above says it:** "(x, y)" on an ordered pair, a system and a pair of intercepts, "(x, y) or DNE" for a point typed under a graph, "type expression for y" on an equation to solve, "Type your answer" where there is no example above, and an author's own words. The scene now opens the ordered pair, with its real "(x, y)". What it waits for and checks is the same. The test that names the question, in `accessibilityCertificationContract.test.mjs`, moved with it.
 +
 +Held by `answerExampleHeard.test.mjs` and `emptyAnswerBox` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`, at 1366 by 768 and at an inner height of 633.
 diff --git a/docs/plans/switch-ledger/notes/loading-the-tool.md b/docs/plans/switch-ledger/notes/loading-the-tool.md
 new file mode 100644
-index 000000000..505ff7a9b
+index 000000000..277443c6f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/loading-the-tool.md
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,17 @@
 +# A tool that is loading says "Loading the tool…" (lane: polish fixes, question screen; polish walk row 356)
 +
 +Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
@@ -1348,6 +1376,12 @@ index 000000000..505ff7a9b
 +**What changes:** the words.
 +
 +**Tests and drivers that named the old words** now name the new ones: two platform tests and eight browser drivers. Most of the drivers wait for that line to go; with the old words they would have stopped waiting, silently.
++
++**Expectations edited, old and new. "Main's copy" is main's own check run against this patch, by audit two.**
++
++| Check | Old | New | Main's copy |
++| --- | --- | --- | --- |
++| `workViewMatrixFindings.test.mjs`, eight browser drivers | "Opening Work View…" | "Loading the tool…" | exit 1, that one red; most drivers would have stopped waiting and passed |
 +
 +Held by `toolLoadingWords` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/mapping-circles-in-the-oval.md b/docs/plans/switch-ledger/notes/mapping-circles-in-the-oval.md
@@ -1388,10 +1422,10 @@ index 000000000..706d22986
 +Held by `sampleIsPaleInDark` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/one-submit-in-work-view.md b/docs/plans/switch-ledger/notes/one-submit-in-work-view.md
 new file mode 100644
-index 000000000..20c8d5a6b
+index 000000000..28e33035f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/one-submit-in-work-view.md
-@@ -0,0 +1,21 @@
+@@ -0,0 +1,29 @@
 +# Work View has one Submit (lane: polish fixes, question screen; polish walk row 346)
 +
 +Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
@@ -1412,13 +1446,21 @@ index 000000000..20c8d5a6b
 +
 +Also held by `enterContract.test.mjs` and `submitAndFinish.test.mjs`.
 +
++**Expectations edited, old and new. "Main's copy" is main's own check run against this patch, by audit two.**
++
++| Check | Old | New | Main's copy |
++| --- | --- | --- | --- |
++| `questionEngineUniversalWorkView.test.mjs` | a nested figure hands on `capabilities` | it hands on the same, with Submit in its button's words | exit 1, that one red |
++| `systemsWorkspace3x3Mode.test.mjs` | the button's attributes | the same and `data-submit-in-side-list` | exit 1, that one red |
++| `comparisonInView`, in the combined patch only, because the check comes with `SEQUENCE-COMPARISON-IN-VIEW` | the comparison's Submit can be pressed in Work View | the comparison is within 4 px of the top of its column and can be pressed | not main's: that check is not on main |
++
 +Held by `oneSubmitInWorkView` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/point-card-says-x-once.md b/docs/plans/switch-ledger/notes/point-card-says-x-once.md
 new file mode 100644
-index 000000000..0c4a40bcb
+index 000000000..3e0f31a39
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/point-card-says-x-once.md
-@@ -0,0 +1,13 @@
+@@ -0,0 +1,19 @@
 +# A point card says its x once (lane: polish fixes, question screen; polish walk row 88)
 +
 +Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
@@ -1430,6 +1472,12 @@ index 000000000..0c4a40bcb
 +**What does not:** where a point goes, marking, what a screen reader hears.
 +
 +**One expectation moved,** with its reason beside it: `statedTaskX.test.mjs` names the line that prints x. A card still states its x exactly when the plane holds the point to it.
++
++**Expectations edited, old and new. "Main's copy" is main's own check run against this patch, by audit two.**
++
++| Check | Old | New | Main's copy |
++| --- | --- | --- | --- |
++| `statedTaskX.test.mjs` | ": x = 2" follows every card whose x the plane holds | the same, but not where the card's own words say that x | exit 1, that one red |
 +
 +Held by `pointCardSaysXOnce` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/regression-table-drawn.md b/docs/plans/switch-ledger/notes/regression-table-drawn.md
@@ -1634,10 +1682,10 @@ index 235987549..8106806fa 100644
          )}
          <GradedEntryMark grade={grade} id={markId} />
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 361b41612..01d6e679a 100644
+index 743d586d3..1bec3fec8 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
-@@ -2813,7 +2813,7 @@ function QuestionEngineBody({
+@@ -2819,7 +2819,7 @@ function QuestionEngineBody({
                {/* Named, so the phone's room under the Work View button does not
                    open for this line and close again when the tool loads
                    (WorkViewShell.css). */}
@@ -2230,8 +2278,58 @@ index e162678e7..511ddec9d 100644
    await page.waitForTimeout(SLOW ? 900 : 300);
  };
  const uncaught = async (page) => (await api(page, (pins) => pins.errors())).filter((entry) => entry.source === 'react.uncaught' || entry.source === 'window.error');
+diff --git a/tests/browser/figureDescriptions.mjs b/tests/browser/figureDescriptions.mjs
+index 718735cdf..ffe66b686 100644
+--- a/tests/browser/figureDescriptions.mjs
++++ b/tests/browser/figureDescriptions.mjs
+@@ -169,13 +169,38 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
+         return box ? { top: box.top, bottom: box.bottom } : null;
+       });
+       assert.ok(title, 'the stimulus title is on the page');
+-      // The example, whole: MathLive draws it in a part of the box that clips.
+-      const example = await page.locator('math-field').first().evaluate((field) => {
+-        const content = field.shadowRoot.querySelector('.ML__content');
+-        const placeholder = field.shadowRoot.querySelector('.ML__content-placeholder');
+-        return { text: placeholder.textContent.trim(), needs: placeholder.getBoundingClientRect().width, has: content.getBoundingClientRect().width };
+-      });
+-      assert.ok(example.needs <= example.has + 0.5, `"${example.text}" needs ${Math.round(example.needs)}px and the box has ${Math.round(example.has)}px`);
++      // The example, whole. It was drawn inside the empty box, where this read its width; the line above the box says it
++      // now and the box is empty (polish walk, row 13). So for each box: the line is there with an example, no part of it
++      // is cut off or lies outside the screen, nothing is drawn over any line of it, and the box holds no example.
++      const examples = await page.evaluate(() => [...document.querySelectorAll('math-field')].map((field) => {
++        const ids = [field.getAttribute('aria-describedby') || '', field.closest('[aria-describedby]')?.getAttribute('aria-describedby') || ''].join(' ').split(/\s+/).filter(Boolean);
++        const block = field.closest('[data-answer-box-index]');
++        const line = ids.map((id) => document.getElementById(id)).find((element) => element?.tagName === 'P') || block?.querySelector('p[id$="-example"]');
++        const inside = (field.shadowRoot.querySelector('.ML__content-placeholder')?.textContent || field.getAttribute('placeholder') || '').trim();
++        if (!line) return { text: '', inside };
++        line.scrollIntoView({ block: 'center' });
++        const box = line.getBoundingClientRect();
++        const words = document.createRange();
++        words.selectNodeContents(line);
++        const rows = [...words.getClientRects()].filter((row) => row.width > 1 && row.height > 1);
++        const covered = rows.flatMap((row) => [0.02, 0.5, 0.98].map((at) => document.elementFromPoint(row.left + row.width * at, row.top + row.height / 2))).filter((hit) => !hit || !(hit === line || line.contains(hit))).length;
++        return {
++          text: line.textContent.trim(),
++          inside,
++          above: box.bottom <= field.getBoundingClientRect().top + 1,
++          cut: line.scrollWidth > line.clientWidth + 1 || line.scrollHeight > line.clientHeight + 1 || rows.some((row) => row.left < -0.5 || row.right > innerWidth + 0.5 || row.right > box.right + 1 || row.bottom > box.bottom + 1),
++          covered,
++          rows: rows.length,
++        };
++      }));
++      assert.equal(examples.length, 2, 'both answer boxes are on the page');
++      for (const example of examples) {
++        assert.match(example.text, /For example \S/, `the line above the box gives an example, and it says "${example.text}"`);
++        assert.equal(example.inside, '', `the box is empty, and it holds "${example.inside}"`);
++        assert.ok(example.above && example.rows > 0, `"${example.text}" is above its box`);
++        assert.equal(example.cut, false, `"${example.text}" is cut off`);
++        assert.equal(example.covered, 0, `something is drawn over "${example.text}"`);
++      }
+       // Every number on the plane is whole: no two labels' boxes cross.
+       const crossing = await page.evaluate((selector) => {
+         const boxes = [...document.querySelector(selector).querySelectorAll('text')].map((text) => ({ text: text.textContent, box: text.getBoundingClientRect() }));
 diff --git a/tests/browser/studentAccessibleNames.mjs b/tests/browser/studentAccessibleNames.mjs
-index c8730a3b0..bccee113f 100644
+index c8730a3b0..af85c2cbd 100644
 --- a/tests/browser/studentAccessibleNames.mjs
 +++ b/tests/browser/studentAccessibleNames.mjs
 @@ -30,8 +30,8 @@
@@ -2263,7 +2361,7 @@ index c8730a3b0..bccee113f 100644
 -  check(first.description === '', `${where}: an empty box describes nothing (got "${first.description}")`);
 +  // Moved from nothing at all: the box is empty now where the line above gives its example, so the box says that line
 +  // (polish walk, row 13). With no such line it still describes nothing.
-+  check(first.description === first.line, `${where}: an empty box says the line that gives its example, or nothing (line "${first.line}", got "${first.description}")`);
++  check(first.description === first.line && /^$|For example /.test(first.line), `${where}: an empty box says the line that gives its example, or nothing (line "${first.line}", got "${first.description}")`);
    await page.keyboard.type('1');
    await page.keyboard.press('Tab');
    await field.click();
@@ -2272,7 +2370,7 @@ index c8730a3b0..bccee113f 100644
    await page.waitForTimeout(250);
    const emptied = await focusedName(page);
 -  check(emptied.description === '', `${where}: emptied, it describes nothing again (got "${emptied.description}")`);
-+  check(emptied.description === emptied.line, `${where}: emptied, it says only that line again (line "${emptied.line}", got "${emptied.description}")`);
++  check(emptied.description === emptied.line && /^$|For example /.test(emptied.line), `${where}: emptied, it says only that line again (line "${emptied.line}", got "${emptied.description}")`);
  };
  
  // A fraction is said in words, and what a box holds follows what is typed into
@@ -2281,12 +2379,12 @@ index c8730a3b0..bccee113f 100644
    await page.waitForTimeout(250);
    const cleared = await focusedName(page);
 -  check(cleared.description === '', `${where}: cleared, it describes nothing again (got "${cleared.description}")`);
-+  check(cleared.description === cleared.line, `${where}: cleared, it says only the line above it again (line "${cleared.line}", got "${cleared.description}")`);
++  check(cleared.description === cleared.line && /^$|For example /.test(cleared.line), `${where}: cleared, it says only the line above it again (line "${cleared.line}", got "${cleared.description}")`);
  };
  
  const runMathBoxes = async (page, viewport) => {
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index cd147f6ed..a7fe0e7d4 100644
+index cd147f6ed..68155019b 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 @@ -49,6 +49,7 @@
@@ -2297,7 +2395,7 @@ index cd147f6ed..a7fe0e7d4 100644
  import { newSchoolContext } from './schoolClock.mjs';
  
  const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
-@@ -527,7 +528,13 @@ if (wanted('comparisonInView')) {
+@@ -527,7 +528,14 @@ if (wanted('comparisonInView')) {
    await setHeight(page, 768);
    await page.getByRole('button', { name: /Open Work View/ }).first().click();
    await page.waitForTimeout(700);
@@ -2307,12 +2405,13 @@ index cd147f6ed..a7fe0e7d4 100644
 +  check(await page.evaluate(() => {
 +    const box = document.querySelector('.mm-sequence-compare').getBoundingClientRect();
 +    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + 20);
-+    return Boolean(hit?.closest('.mm-sequence-compare'));
++    const column = document.querySelector('.mm-sequence-compare').parentElement.getBoundingClientRect();
++    return Boolean(hit?.closest('.mm-sequence-compare')) && Math.abs(box.top - column.top) <= 4;
 +  }), '1366×768: in Work View the comparison starts at the top of its column');
    await context.close();
  }
  
-@@ -740,6 +747,378 @@ if (wanted('dolTimer')) {
+@@ -740,6 +748,378 @@ if (wanted('dolTimer')) {
    }
  }
  
@@ -2795,20 +2894,22 @@ index d2b410346..7f7960895 100644
  });
  
 diff --git a/tests/platform/algebra1Module3InequalityLessons.test.mjs b/tests/platform/algebra1Module3InequalityLessons.test.mjs
-index c2afb15f1..989aa2b32 100644
+index c2afb15f1..f9d019c58 100644
 --- a/tests/platform/algebra1Module3InequalityLessons.test.mjs
 +++ b/tests/platform/algebra1Module3InequalityLessons.test.mjs
-@@ -291,8 +291,11 @@ for (const entry of ALGEBRA1_M3_INEQUALITY_LESSONS.filter((candidate) => ['Lesso
+@@ -291,8 +291,13 @@ for (const entry of ALGEBRA1_M3_INEQUALITY_LESSONS.filter((candidate) => ['Lesso
        const key = String(field.answer);
        if (!(/x/.test(key) && /y/.test(key))) return;
        boxes += 1;
 -      // What the empty box shows, asked as MultiAnswerGrader asks it.
 -      const shown = describeBoxPlaceholder(field, { inferredFormat: 'inequality', prompt: question.prompt }).placeholder || '';
-+      // What the student is shown, asked as MultiAnswerGrader asks it: the author's own words in the box, or else the
-+      // example in the line above it. It read the box alone, which is empty now that the line says the example (polish
-+      // walk, row 13).
++      // What the student is shown, asked as MultiAnswerGrader asks it. It read the box, which is empty now that the
++      // line above it says the example (polish walk, row 13). So the example is above, and the box holds nothing; only
++      // where the author wrote words of their own for the box are those in it, and then no example is above.
 +      const box = describeBoxPlaceholder(field, { inferredFormat: 'inequality', prompt: question.prompt });
-+      const shown = box.placeholder || box.example;
++      const own = Boolean(String(field.placeholder || '').trim());
++      const shown = own ? box.placeholder : box.example;
++      if ((own ? box.example : box.placeholder) !== '') problems.push(`${question.questionId} ${field.id}: ${own ? 'an example above as well as the author\'s words' : 'an example in the box'}`);
        if (!(/x/.test(shown) && /y/.test(shown))) problems.push(`${question.questionId} ${field.id} ("${field.label}") shows "${shown}"`);
        versionsOf(question).filter((version) => version.type === 'multiAnswer').forEach((version) => {
          const part = gradeMultiAnswerResponse(version, { [field.id]: shown }).parts.find((candidate) => candidate.id === field.id);
@@ -3222,9 +3323,9 @@ index 525718d75..af1af265b 100644
 2.43.0
 
 
-From 8105577b8fc1d78d12c1790d9c1358a18148cddc Mon Sep 17 00:00:00 2001
+From 17564b2d378c52ad5bd141e1c1bd5028d2bd62df Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 10:02:09 +0000
+Date: Wed, 23 Dec 2026 10:31:12 +0000
 Subject: [PATCH 18/18] Ledger: question screen polish, box a
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
@@ -3322,16 +3423,16 @@ index 000000000..64dae4021
 +{"key":"fa4a23509c6e000d","at":"+465,5","box":"a","what":"The example is said once, above the box, and heard when focus lands in the box; the box is empty (waits for the owner's yes: reverses an earlier choice) (notes/empty-answer-box.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index abb21f7f4..18cd7e31e 100644
+index eea6d80e9..d8bf2e605 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -1,5 +1,6 @@
- [
- {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
- {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
--{"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"}
-+{"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
-+{"key":"f1b86232884ce8e8","at":"+2816","box":"a","what":"A tool that is loading says \"Loading the tool…\" (waits for the owner's yes) (notes/loading-the-tool.md)"}
+@@ -5,5 +5,6 @@
+ {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
+ {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
+ {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
+-{"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
++{"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"},
++{"key":"f1b86232884ce8e8","at":"+2822","box":"a","what":"A tool that is loading says \"Loading the tool…\" (waits for the owner's yes) (notes/loading-the-tool.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/assessment/LinearRegressionPanel.jsx.json b/docs/plans/switch-ledger/src/components/assessment/LinearRegressionPanel.jsx.json
 new file mode 100644
