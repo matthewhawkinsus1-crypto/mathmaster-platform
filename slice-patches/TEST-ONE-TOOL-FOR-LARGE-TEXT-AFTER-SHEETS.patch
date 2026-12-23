@@ -1,0 +1,565 @@
+diff --git a/docs/plans/switch-ledger/notes/secure-test-one-tool-large-text.md b/docs/plans/switch-ledger/notes/secure-test-one-tool-large-text.md
+new file mode 100644
+index 000000000..721ea775e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/secure-test-one-tool-large-text.md
+@@ -0,0 +1,13 @@
++# With large text, one tool at a time (lane: secure Test squeeze)
++
++Box **d (a fix)**, and it changes what students see, so it **waits for the owner's yes**. There is no switch: it acts at once. It goes on top of `secure-test-tool-room.md`. It is the second form of `secure-test-readable-width.md`: only one of the two is ever taken.
++
++**Two tools stay open only where the question between them keeps 360px times the student's text size** (540 at 150%, 720 at 200%). 360 was already the app's own least width there; it did not grow with the text, so at 1366 with text at 200% a line held two words. Both now fit from 1,280px as before, from 1,460 at 150% and 1,640 at 200%. Narrower, opening one closes the other. If the window or the text changes so that two no longer fit, the one in use stays.
++
++**One tool alone does not change.** It sits beside the question from 720px, on an upright tablet and on a Chromebook zoomed far in too: the question is a thin column there, but it stays in sight, and a student copies numbers from it into the calculator.
++
++**What is kept when one closes:** the calculator's lines, window and undo, as before; and the reference sheet's scroll place, which was lost before, on tests and on ordinary assignments.
++
++The text size is read from the page (`--mm-text-scale`, `src/platform/layout/textScale.js`); nothing that sets it changes. Nothing about the Test's security changes: full screen, leaving and returning, what is stored, and which calculator is offered are in other files.
++
++Tests: `tests/platform/examToolLayout.test.mjs` and the hand-run `tests/browser/secureExamToolRoom.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/assessment/AssignmentReferenceSheet.jsx.json b/docs/plans/switch-ledger/src/components/assessment/AssignmentReferenceSheet.jsx.json
+index 1269a7831..446e906ea 100644
+--- a/docs/plans/switch-ledger/src/components/assessment/AssignmentReferenceSheet.jsx.json
++++ b/docs/plans/switch-ledger/src/components/assessment/AssignmentReferenceSheet.jsx.json
+@@ -16,6 +16,8 @@
+ {"key":"719c9e5b8d676c2f","at":"+282,3","box":"d","what":"what a student sees, waits for the owner's yes: an assignment's reference sheet sits beside the question and beside Work View, takes less than half a phone, and never cuts a formula (assignment-reference-sheet-room, -phone, -work-view, -formulas-fit)"},
+ {"key":"78f8a8fdce138799","at":"+362","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
+ {"key":"7e204f6f6c7c7f1c","at":"+406","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
++{"key":"a95bc9d453dc726e","at":"+277","box":"d","what":"what a student sees, waits for the owner's yes: with large text two open tools become one where the question between them would be under 360px times the text size; a reference sheet reopens where it was left (secure-test-one-tool-large-text)"},
++{"key":"b4f9a0798049c5be","at":"+7","box":"d","what":"what a student sees, waits for the owner's yes: with large text two open tools become one where the question between them would be under 360px times the text size; a reference sheet reopens where it was left (secure-test-one-tool-large-text)"},
+ {"key":"bae1632354e2d971","at":"+1","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"},
+ {"key":"bb9f252e8eb5a1d2","at":"+348","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
+ {"key":"ca134569267ddbe5","at":"+44,84","box":"d","what":"what a student sees, waits for the owner's yes: an assignment's reference sheet sits beside the question and beside Work View, takes less than half a phone, and never cuts a formula (assignment-reference-sheet-room, -phone, -work-view, -formulas-fit)"},
+@@ -23,6 +25,7 @@
+ {"key":"cdb4b67bd24f6913","at":"+235,3","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"},
+ {"key":"d16b48e43051099a","at":"+213","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
+ {"key":"d25fe3527ef63436","at":"+203","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
++{"key":"db9f0c157c9ccd3f","at":"+333","box":"d","what":"what a student sees, waits for the owner's yes: with large text two open tools become one where the question between them would be under 360px times the text size; a reference sheet reopens where it was left (secure-test-one-tool-large-text)"},
+ {"key":"dbd3d41275ffbcd6","at":"+387","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
+ {"key":"e18e26569916f449","at":"+389,6","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
+ {"key":"e3477b4582c2840d","at":"+38,6","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
+diff --git a/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json b/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
+index 80dc78178..feb24850e 100644
+--- a/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
++++ b/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
+@@ -1,3 +1,5 @@
+ [
++{"key":"d32e02b1f1c2567f","at":"+436","box":"d","what":"what a student sees, waits for the owner's yes: with large text two open tools become one where the question between them would be under 360px times the text size; a reference sheet reopens where it was left (secure-test-one-tool-large-text)"},
++{"key":"f4e87acc66bf122e","at":"+25","box":"d","what":"what a student sees, waits for the owner's yes: with large text two open tools become one where the question between them would be under 360px times the text size; a reference sheet reopens where it was left (secure-test-one-tool-large-text)"},
+ {"key":"ff649347b8a89f32","at":"+649,4","box":"d","what":"A closed graphing calculator is not ready, so a reopened one draws its lines (graph-calculator-redraws-on-reopen)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/assessment/SatReferenceSheet.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SatReferenceSheet.jsx.json
+new file mode 100644
+index 000000000..d87e0941f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/assessment/SatReferenceSheet.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"1126d685e67f4681","at":"+261","box":"d","what":"what a student sees, waits for the owner's yes: with large text two open tools become one where the question between them would be under 360px times the text size; a reference sheet reopens where it was left (secure-test-one-tool-large-text)"},
++{"key":"1b271bcc9a4a17f0","at":"+8","box":"d","what":"what a student sees, waits for the owner's yes: with large text two open tools become one where the question between them would be under 360px times the text size; a reference sheet reopens where it was left (secure-test-one-tool-large-text)"},
++{"key":"b3bd3090f387359b","at":"+372","box":"d","what":"what a student sees, waits for the owner's yes: with large text two open tools become one where the question between them would be under 360px times the text size; a reference sheet reopens where it was left (secure-test-one-tool-large-text)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/assessment/examToolDrawerHooks.js.json b/docs/plans/switch-ledger/src/components/assessment/examToolDrawerHooks.js.json
+index 3ec078c65..856bf0fbd 100644
+--- a/docs/plans/switch-ledger/src/components/assessment/examToolDrawerHooks.js.json
++++ b/docs/plans/switch-ledger/src/components/assessment/examToolDrawerHooks.js.json
+@@ -1,5 +1,9 @@
+ [
+-{"key":"2414f28fa83da185","at":"+97,4","box":"d","what":"a fix: the room for a secure Test's open tools is measured again when the question's column changes width (row 353, secure-test-tool-room)"},
++{"key":"2c715c6cb5bb42b0","at":"+165,11","box":"d","what":"what a student sees, waits for the owner's yes: with large text two open tools become one where the question between them would be under 360px times the text size; a reference sheet reopens where it was left (secure-test-one-tool-large-text)"},
++{"key":"4ed9031d7dd97add","at":"+154,4","box":"d","what":"what a student sees, waits for the owner's yes: with large text two open tools become one where the question between them would be under 360px times the text size; a reference sheet reopens where it was left (secure-test-one-tool-large-text)"},
+ {"key":"66f133963e227a97","at":"+115,3","box":"d","what":"a fix: the room for a secure Test's open tools is measured again when the question's column changes width (row 353, secure-test-tool-room)"},
++{"key":"70908dc04e337261","at":"+116,31","box":"d","what":"what a student sees, waits for the owner's yes: with large text two open tools become one where the question between them would be under 360px times the text size; a reference sheet reopens where it was left (secure-test-one-tool-large-text)"},
++{"key":"95c4739511cd7d83","at":"+1,4","box":"d","what":"what a student sees, waits for the owner's yes: with large text two open tools become one where the question between them would be under 360px times the text size; a reference sheet reopens where it was left (secure-test-one-tool-large-text)"},
++{"key":"bbb85285719f9116","at":"+81,21","box":"d","what":"what a student sees, waits for the owner's yes: with large text two open tools become one where the question between them would be under 360px times the text size; a reference sheet reopens where it was left (secure-test-one-tool-large-text)"},
+ {"key":"e84ee64412837e61","at":"+121,6","box":"d","what":"a fix: the room for a secure Test's open tools is measured again when the question's column changes width (row 353, secure-test-tool-room)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/assessment/examToolLayout.js.json b/docs/plans/switch-ledger/src/platform/assessment/examToolLayout.js.json
+new file mode 100644
+index 000000000..6bdeb1c84
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/assessment/examToolLayout.js.json
+@@ -0,0 +1,7 @@
++[
++{"key":"0fe2715c8cbdfcc2","at":"+157,2","box":"d","what":"what a student sees, waits for the owner's yes: with large text two open tools become one where the question between them would be under 360px times the text size; a reference sheet reopens where it was left (secure-test-one-tool-large-text)"},
++{"key":"35274548111740a9","at":"+22,2","box":"d","what":"what a student sees, waits for the owner's yes: with large text two open tools become one where the question between them would be under 360px times the text size; a reference sheet reopens where it was left (secure-test-one-tool-large-text)"},
++{"key":"618de53f1ff27705","at":"+146,2","box":"d","what":"what a student sees, waits for the owner's yes: with large text two open tools become one where the question between them would be under 360px times the text size; a reference sheet reopens where it was left (secure-test-one-tool-large-text)"},
++{"key":"e060450d93886d16","at":"+150","box":"d","what":"what a student sees, waits for the owner's yes: with large text two open tools become one where the question between them would be under 360px times the text size; a reference sheet reopens where it was left (secure-test-one-tool-large-text)"},
++{"key":"ed3050b943c1f4bd","at":"+52","box":"d","what":"what a student sees, waits for the owner's yes: with large text two open tools become one where the question between them would be under 360px times the text size; a reference sheet reopens where it was left (secure-test-one-tool-large-text)"}
++]
+diff --git a/src/components/assessment/AssignmentReferenceSheet.jsx b/src/components/assessment/AssignmentReferenceSheet.jsx
+index 893941fb8..97d651c39 100644
+--- a/src/components/assessment/AssignmentReferenceSheet.jsx
++++ b/src/components/assessment/AssignmentReferenceSheet.jsx
+@@ -4,7 +4,7 @@ import MathDisplay from '../../MathDisplay.jsx';
+ import {
+   EXAM_TOOL_DRAWERS, EXAM_TOOL_IDS, EXAM_TOOL_LAYERS, EXAM_TOOL_OPEN_EVENT, examToolYieldsTo,
+ } from '../../platform/assessment/examToolLayout.js';
+-import { useExamToolRoom, useNarrowScreen } from './examToolDrawerHooks.js';
++import { readTextScale, useExamToolRoom, useKeptScroll, useNarrowScreen } from './examToolDrawerHooks.js';
+ 
+ /*
+  * A REFERENCE SHEET ON AN ORDINARY ASSIGNMENT (TL07).
+@@ -274,6 +274,7 @@ export function ReferenceSheetContent({ sheet }) {
+ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenChange = null, roomRef = null }) {
+   const narrow = useNarrowScreen();
+   const panelRef = useRef(null);
++  useKeptScroll(panelRef, open);
+   const openerRef = useRef(null);
+   const yieldedRef = useRef(false);
+   const titleId = `reference-sheet-title-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
+@@ -329,7 +330,7 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
+   useEffect(() => {
+     if (!open || typeof window === 'undefined') return undefined;
+     const yieldTo = (event) => {
+-      if (examToolYieldsTo(TOOL, event?.detail?.tool, window.innerWidth)) {
++      if (examToolYieldsTo(TOOL, event?.detail?.tool, window.innerWidth, readTextScale())) {
+         yieldedRef.current = true;
+         onOpenChangeRef.current?.(false);
+       }
+diff --git a/src/components/assessment/GraphingCalculatorPanel.jsx b/src/components/assessment/GraphingCalculatorPanel.jsx
+index 908ee3672..f586a76cc 100644
+--- a/src/components/assessment/GraphingCalculatorPanel.jsx
++++ b/src/components/assessment/GraphingCalculatorPanel.jsx
+@@ -22,7 +22,7 @@ import {
+ import {
+   EXAM_TOOL_CLOSE_EVENT, EXAM_TOOL_DRAWERS, EXAM_TOOL_IDS, EXAM_TOOL_LAYERS, EXAM_TOOL_OPEN_EVENT, examToolYieldsTo,
+ } from '../../platform/assessment/examToolLayout.js';
+-import { examToolTabEdge, useExamToolbarOffset, useNarrowScreen } from './examToolDrawerHooks.js';
++import { examToolTabEdge, readTextScale, useExamToolbarOffset, useNarrowScreen } from './examToolDrawerHooks.js';
+ import { readGraphingRows, writeGraphingRows } from '../calculator/graphingLineMemory.js';
+ // Calculator technique items (functions/shared/learningDesignSwitches.mjs): every use is inside
+ // `if (globalThis.__CALCULATOR_TECHNIQUES__)`, so with the switch off this import and those
+@@ -433,7 +433,7 @@ export default function GraphingCalculatorPanel({
+   useEffect(() => {
+     if (typeof window === 'undefined') return undefined;
+     const yieldTo = (event) => {
+-      if (openRef.current && examToolYieldsTo(TOOL, event?.detail?.tool, window.innerWidth)) setOpen(false);
++      if (openRef.current && examToolYieldsTo(TOOL, event?.detail?.tool, window.innerWidth, readTextScale())) setOpen(false);
+     };
+     window.addEventListener(EXAM_TOOL_OPEN_EVENT, yieldTo);
+     return () => window.removeEventListener(EXAM_TOOL_OPEN_EVENT, yieldTo);
+diff --git a/src/components/assessment/SatReferenceSheet.jsx b/src/components/assessment/SatReferenceSheet.jsx
+index e5bfeb421..e341f852e 100644
+--- a/src/components/assessment/SatReferenceSheet.jsx
++++ b/src/components/assessment/SatReferenceSheet.jsx
+@@ -5,7 +5,7 @@ import { SAT_REFERENCE_SHEET } from '../../platform/assessment/satReferenceSheet
+ import {
+   EXAM_TOOL_CLOSE_EVENT, EXAM_TOOL_DRAWERS, EXAM_TOOL_IDS, EXAM_TOOL_LAYERS, EXAM_TOOL_OPEN_EVENT, examToolYieldsTo,
+ } from '../../platform/assessment/examToolLayout.js';
+-import { examToolTabEdge, useExamToolbarOffset, useNarrowScreen } from './examToolDrawerHooks.js';
++import { examToolTabEdge, readTextScale, useExamToolbarOffset, useKeptScroll, useNarrowScreen } from './examToolDrawerHooks.js';
+ 
+ /*
+  * THE DIGITAL SAT REFERENCE SHEET, ON THE SCREEN WHERE THE HEADER PROMISED IT.
+@@ -258,6 +258,7 @@ export function SatReferenceSheetContent() {
+ export function SatReferenceSheetDialog({ open, onClose, id = undefined, toolbarOffset = undefined, onTabOut = null }) {
+   const narrow = useNarrowScreen();
+   const panelRef = useRef(null);
++  useKeptScroll(panelRef, open);
+   const titleId = `sat-reference-title-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
+ 
+   useEffect(() => {
+@@ -368,7 +369,7 @@ export default function SatReferenceSheet({ label = 'Reference sheet', onOpened
+   useEffect(() => {
+     if (typeof window === 'undefined') return undefined;
+     const yieldTo = (event) => {
+-      if (openRef.current && examToolYieldsTo(TOOL, event?.detail?.tool, window.innerWidth)) setOpen(false);
++      if (openRef.current && examToolYieldsTo(TOOL, event?.detail?.tool, window.innerWidth, readTextScale())) setOpen(false);
+     };
+     window.addEventListener(EXAM_TOOL_OPEN_EVENT, yieldTo);
+     return () => window.removeEventListener(EXAM_TOOL_OPEN_EVENT, yieldTo);
+diff --git a/src/components/assessment/examToolDrawerHooks.js b/src/components/assessment/examToolDrawerHooks.js
+index a543bc191..607bebebb 100644
+--- a/src/components/assessment/examToolDrawerHooks.js
++++ b/src/components/assessment/examToolDrawerHooks.js
+@@ -1,5 +1,7 @@
+-import { useEffect, useState } from 'react';
+-import { EXAM_TOOLBAR_MOVED_EVENT, EXAM_TOOL_NARROW_QUERY, examToolRoom } from '../../platform/assessment/examToolLayout.js';
++import { useEffect, useLayoutEffect, useRef, useState } from 'react';
++import {
++  EXAM_TOOLBAR_MOVED_EVENT, EXAM_TOOL_IDS, EXAM_TOOL_NARROW_QUERY, EXAM_TOOL_OPEN_EVENT, EXAM_TOOL_PANEL_SELECTOR, examToolRoom, examToolsFitSideBySide,
++} from '../../platform/assessment/examToolLayout.js';
+ 
+ /*
+  * TWO THINGS EVERY EXAM TOOL DRAWER NEEDS TO KNOW ABOUT THE SCREEN.
+@@ -76,6 +78,27 @@ export const examToolTabEdge = (edge, panelRef, onTabOut) => ({
+   style: TAB_EDGE_STYLE,
+ });
+ 
++/**
++ * The student's text size as a number: 1 is ordinary, 1.5 is 150%. textScale.js
++ * sets it on the page; its name is written here, not imported, because an import
++ * from that file adds to every page's first load (examToolLayout.test.mjs holds
++ * the two equal).
++ */
++export const readTextScale = () => {
++  try { return Number(document.documentElement.style.getPropertyValue('--mm-text-scale')) || 1; } catch { return 1; }
++};
++
++/** Runs `update` when the window changes size or the student changes their text size. Returns the way to stop. */
++const onScreenChange = (update) => {
++  window.addEventListener('resize', update);
++  const textSize = typeof MutationObserver === 'undefined' ? null : new MutationObserver(update);
++  textSize?.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
++  return () => {
++    window.removeEventListener('resize', update);
++    textSize?.disconnect();
++  };
++};
++
+ /** A phone-width screen, where a drawer becomes a bottom sheet. */
+ export const useNarrowScreen = () => {
+   const [narrow, setNarrow] = useState(() => (typeof window !== 'undefined' && window.matchMedia ? window.matchMedia(EXAM_TOOL_NARROW_QUERY).matches : false));
+@@ -90,6 +113,37 @@ export const useNarrowScreen = () => {
+   return narrow;
+ };
+ 
++/**
++ * A reference sheet opens where the student left it: its scroll place is kept
++ * while it is closed, by its own Close or because the calculator took the room.
++ * Formulas are drawn a moment after the sheet, which makes it longer, so the
++ * place is set again until it holds, or the student moves it.
++ */
++export const useKeptScroll = (panelRef, open) => {
++  const placeRef = useRef(0);
++  useLayoutEffect(() => {
++    const panel = panelRef.current;
++    if (!open || !panel) return undefined;
++    const wanted = placeRef.current;
++    let settling = wanted > 0;
++    const place = () => { if (settling) panel.scrollTop = wanted; };
++    const keep = () => { if (!settling) placeRef.current = panel.scrollTop; };
++    const settled = () => { settling = false; };
++    place();
++    const observer = settling && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(place) : null;
++    [...panel.children].forEach((child) => observer?.observe(child));
++    const timer = window.setTimeout(settled, 1500);
++    panel.addEventListener('scroll', keep, { passive: true });
++    ['wheel', 'pointerdown', 'keydown'].forEach((name) => panel.addEventListener(name, settled, { passive: true }));
++    return () => {
++      window.clearTimeout(timer);
++      observer?.disconnect();
++      panel.removeEventListener('scroll', keep);
++      ['wheel', 'pointerdown', 'keydown'].forEach((name) => panel.removeEventListener(name, settled));
++    };
++  }, [panelRef, open]);
++};
++
+ /**
+  * FOR THE EXAM CONTAINER: the padding that keeps the question clear of the
+  * open tools. Put the ref on the element that holds the question column and
+@@ -97,7 +151,10 @@ export const useNarrowScreen = () => {
+  * onOpenChange. Re-measured when the window changes size, and when the element
+  * itself does: a wide tool widens the page with no window resize (App.css), and
+  * room measured before it left the calculator over the question, or, going back
+- * to an ordinary one, a 170px question between the two drawers.
++ * to an ordinary one, a 170px question between the two drawers. If two open
++ * tools no longer fit after the window or the student's text changes size, the
++ * one in use stays (the one with keyboard focus, or else the one opened last)
++ * and the other closes.
+  *
+  *   const room = useExamToolRoom(columnRef, { referenceSheetOpen, graphingCalculatorOpen });
+  *   <div ref={columnRef} style={{ paddingLeft: room.paddingLeft, paddingRight: room.paddingRight }}>…</div>
+@@ -105,6 +162,17 @@ export const useNarrowScreen = () => {
+ export const useExamToolRoom = (columnRef, { referenceSheetOpen = false, graphingCalculatorOpen = false } = {}) => {
+   const [edges, setEdges] = useState(null);
+   const anyOpen = referenceSheetOpen || graphingCalculatorOpen;
++  const bothOpen = referenceSheetOpen && graphingCalculatorOpen;
++  const lastOpenedRef = useRef(null);
++  if (!bothOpen && anyOpen) lastOpenedRef.current = referenceSheetOpen ? EXAM_TOOL_IDS.GRAPHING_CALCULATOR : EXAM_TOOL_IDS.REFERENCE_SHEET;
++  useEffect(() => {
++    if (!bothOpen || typeof window === 'undefined') return undefined;
++    return onScreenChange(() => {
++      if (examToolsFitSideBySide(window.innerWidth, readTextScale())) return;
++      const tool = document.activeElement?.closest?.(EXAM_TOOL_PANEL_SELECTOR)?.getAttribute('data-exam-tool-panel') || lastOpenedRef.current;
++      window.dispatchEvent(new CustomEvent(EXAM_TOOL_OPEN_EVENT, { detail: { tool } }));
++    });
++  }, [bothOpen]);
+   useEffect(() => {
+     if (!anyOpen || typeof window === 'undefined') return undefined;
+     // The element's border box does not move with its own padding, so
+diff --git a/src/platform/assessment/examToolLayout.js b/src/platform/assessment/examToolLayout.js
+index 29176844e..666c4bf31 100644
+--- a/src/platform/assessment/examToolLayout.js
++++ b/src/platform/assessment/examToolLayout.js
+@@ -19,7 +19,8 @@
+  * left a 170px question between the two drawers instead of 446px.
+  *
+  * ONE AT A TIME WHERE TWO DO NOT FIT. Both drawers and a usable question need
+- * 480 + 440 + 360 = 1280px. Below that — and always on a phone, where both
++ * 480 + 440 + 360 = 1280px, and the 360 grows with the student's text size (540
++ * at 150%), so a line holds as many words at any size. Below that — and always on a phone, where both
+  * sheets rise into the same place and the later one would open hidden behind
+  * the other — opening one tool closes the other (EXAM_TOOL_OPEN_EVENT).
+  *
+@@ -48,7 +49,7 @@ export const EXAM_TOOL_DRAWERS = Object.freeze({
+   dockFrom: 720,
+   [EXAM_TOOL_IDS.GRAPHING_CALCULATOR]: 480,
+   [EXAM_TOOL_IDS.REFERENCE_SHEET]: 440,
+-  /** The question column never gets narrower than a phone's. */
++  /** Between two open tools the question is never narrower than a phone, times the student's text size. */
+   minQuestionWidth: 360,
+ });
+ 
+@@ -142,19 +143,19 @@ export const examTabEdgeMove = ({ edge = 'start', fromInsideRound = false } = {}
+ 
+ const width = (value) => (Number.isFinite(Number(value)) ? Number(value) : 0);
+ 
+-/** Can both drawers sit beside a usable question at this width? */
+-export const examToolsFitSideBySide = (viewportWidth) => {
++/** Can both drawers sit beside a usable question at this width and text size (1 is ordinary, 1.5 is 150%)? */
++export const examToolsFitSideBySide = (viewportWidth, textScale = 1) => {
+   const available = width(viewportWidth);
+   return available >= EXAM_TOOL_DRAWERS.dockFrom
+-    && available - EXAM_TOOL_DRAWERS[EXAM_TOOL_IDS.GRAPHING_CALCULATOR] - EXAM_TOOL_DRAWERS[EXAM_TOOL_IDS.REFERENCE_SHEET] >= EXAM_TOOL_DRAWERS.minQuestionWidth;
++    && available - EXAM_TOOL_DRAWERS[EXAM_TOOL_IDS.GRAPHING_CALCULATOR] - EXAM_TOOL_DRAWERS[EXAM_TOOL_IDS.REFERENCE_SHEET] >= EXAM_TOOL_DRAWERS.minQuestionWidth * Math.max(1, Number(textScale) || 1);
+ };
+ 
+ /**
+  * Should a tool that is open close because `openedTool` just opened?
+  * Only another tool, and only where the two cannot sit side by side.
+  */
+-export const examToolYieldsTo = (tool, openedTool, viewportWidth) => (
+-  Boolean(openedTool) && openedTool !== tool && !examToolsFitSideBySide(viewportWidth)
++export const examToolYieldsTo = (tool, openedTool, viewportWidth, textScale = 1) => (
++  Boolean(openedTool) && openedTool !== tool && !examToolsFitSideBySide(viewportWidth, textScale)
+ );
+ 
+ /**
+diff --git a/tests/browser/secureExamToolRoom.mjs b/tests/browser/secureExamToolRoom.mjs
+new file mode 100644
+index 000000000..a5a56db2b
+--- /dev/null
++++ b/tests/browser/secureExamToolRoom.mjs
+@@ -0,0 +1,177 @@
++/*
++ * THE QUESTION KEEPS A READABLE WIDTH BESIDE THE SECURE TEST'S OPEN TOOLS
++ * (the rule itself: src/platform/assessment/examToolLayout.js; its pure half is
++ * tests/platform/examToolLayout.test.mjs).
++ *
++ *   TEACHER_HARNESS_PORT=5188 npx vite --config tests/browser/accessibilityAppHarness.vite.config.mjs &
++ *   node tests/browser/secureExamToolRoom.mjs
++ *   (ONLY=test or ONLY=assignment runs one half; TEACHER_HARNESS_ORIGIN if not http://127.0.0.1:5188; PLAYWRIGHT_MODULE, CHROMIUM_PATH)
++ *
++ * The real app in memory, as secureExamToolFocus.mjs opens it: a made-up
++ * student's Digital SAT practice test. At each window and browser text size:
++ *   - two tools never leave the question's column narrower than 360px times the
++ *     text size: where they would, only one stays open;
++ *   - from 720px one tool sits beside the question, which stays in reach: no
++ *     tool covers any of it, so numbers can be copied from it (an upright
++ *     tablet, a Chromebook zoomed far in);
++ *   - no tool covers the toolbar (timer, tool buttons), and Escape closes it;
++ *   - opening a second tool that does not fit closes the first, and what the
++ *     student had is there again: the calculator's line, the sheet's place;
++ *   - with both open, making the window narrower leaves one, the one in use;
++ *   - keyboard focus is in the tool just opened, then back on its button.
++ * And the reference sheet on an ordinary assignment, which sits by the same
++ * rule, and its calculator, which floats from 720px as before.
++ * Hand-run, about a minute. Exit 1 on any miss. Nothing leaves localhost.
++ */
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const APP = `${ORIGIN}/tests?reset=1&recovery=p0&innerScreens=1&as=student&studentId=910975`;
++const launch = process.env.PLAYWRIGHT_MODULE && !process.env.CHROMIUM_PATH ? {} : { executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' };
++const READABLE = 360;
++const BUTTON = { calculator: '[data-graphing-calculator-launcher]', sheet: '[data-sat-reference-launcher]' };
++const PANEL = { calculator: '[data-exam-tool-panel="graphingCalculator"]', sheet: '[data-exam-tool-panel="referenceSheet"]' };
++// width, height, text size, and how many tools can stay open
++const SCREENS = {
++  1: [[720, 900, 1], [768, 1024, 1], [820, 1180, 1], [839, 900, 1], [844, 900, 1], [1024, 768, 1], [1366, 768, 2], [1366, 633, 2], [780, 439, 1], [390, 844, 1]],
++  1.5: [[1024, 768, 1], [1366, 768, 1], [1366, 633, 1]],
++  2: [[1024, 768, 1], [1366, 768, 1], [1366, 633, 1]],
++};
++let passes = 0;
++const misses = [];
++const check = (ok, label) => { if (ok) passes += 1; else { misses.push(label); console.log(`MISS ${label}`); } };
++
++const read = (page) => page.evaluate((panels) => {
++  const column = document.querySelector('[data-secure-question-column]');
++  const css = getComputedStyle(column);
++  const shown = Object.entries(panels).filter(([, selector]) => document.querySelector(selector));
++  const covered = [...document.querySelectorAll('[data-secure-exam-header] button')].filter((button) => {
++    const box = button.getBoundingClientRect();
++    return shown.some(([, selector]) => document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)?.closest(selector));
++  }).length;
++  const room = [column.getBoundingClientRect().left + parseFloat(css.paddingLeft), column.getBoundingClientRect().right - parseFloat(css.paddingRight)];
++  const inTheWay = shown.map(([, selector]) => document.querySelector(selector).getBoundingClientRect()).some((box) => Math.min(box.right, room[1]) - Math.max(box.left, room[0]) > 1);
++  return { open: shown.map(([name]) => name), wide: Math.round(room[1] - room[0]), out: column.inert, inTheWay, covered, scale: Number(document.documentElement.style.getPropertyValue('--mm-text-scale')) || 1, focus: shown.find(([, selector]) => document.activeElement?.closest(selector))?.[0] || null };
++}, PANEL);
++const press = async (page, tool) => { await page.locator(BUTTON[tool]).focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(450); };
++
++const run = async (browser, scale, [width, height, fit]) => {
++  const label = `${width}x${height}${scale > 1 ? `, text ${scale * 100}%` : ''}`;
++  // The test asks for full screen, where Chromium will not resize a window.
++  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
++  await context.addInitScript(() => Object.defineProperty(Document.prototype, 'fullscreenEnabled', { get: () => false }));
++  await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
++  const page = await context.newPage();
++  page.setDefaultTimeout(10_000);
++  await page.goto(APP, { timeout: 120_000 });
++  await page.locator('article', { hasText: 'Digital SAT Math — practice test' }).first().getByRole('button', { name: 'Resume', exact: true }).click({ timeout: 120_000 });
++  await page.getByRole('button', { name: 'Resume test' }).click();
++  await page.locator(BUTTON.sheet).waitFor();
++  await page.waitForTimeout(800);
++
++  const looks = async (what, tools) => {
++    const now = await read(page);
++    check(now.scale === scale, `${label}, ${what}: the text size is the one asked for (${now.scale})`);
++    check(now.open.join() === tools.join(), `${label}, ${what}: open are ${now.open.join(' and ') || 'none'}, not ${tools.join(' and ')}`);
++    const least = now.open.length === 2 ? READABLE * scale : 238; // one tool: what is left at 720
++    check(width < 720 ? now.out || !now.open.length : !now.out && !now.inTheWay && now.wide >= least, `${label}, ${what}: the question has ${now.wide}px of ${least}${now.inTheWay || now.out ? ', with a tool over it' : ''}`);
++    check(now.covered === 0, `${label}, ${what}: ${now.covered} toolbar buttons are under a tool`);
++    return now;
++  };
++  // The calculator, with a line of the student's own in it.
++  await press(page, 'calculator');
++  const calculator = await looks('calculator', ['calculator']);
++  check(calculator.focus === 'calculator', `${label}: focus is not in the calculator just opened`);
++  await page.locator(`${PANEL.calculator} [data-graphing-line] input`).first().focus();
++  await page.keyboard.type('y=3x-2');
++  await page.waitForTimeout(300);
++  const line = () => page.locator(`${PANEL.calculator} [data-graphing-line] input`).first().evaluate((field) => field.value);
++  const typed = await line();
++  // The sheet, over it or beside it, scrolled part-way.
++  await press(page, 'sheet');
++  const both = await looks('then the sheet', fit === 2 ? ['calculator', 'sheet'] : ['sheet']);
++  check(both.focus === 'sheet', `${label}: focus is not in the sheet just opened`);
++  await page.locator(PANEL.sheet).evaluate((panel) => { panel.dispatchEvent(new Event('wheel')); panel.scrollTop = 260; });
++  await page.waitForTimeout(200);
++  const place = await page.locator(PANEL.sheet).evaluate((panel) => panel.scrollTop);
++  if (fit === 2) {
++    // Both open, focus in the sheet: a narrower window keeps the one in use.
++    await page.setViewportSize({ width: 1100, height });
++    await page.waitForTimeout(500);
++    await looks('both open, then 1100 wide', ['sheet']);
++    await page.setViewportSize({ width, height });
++    await page.waitForTimeout(400);
++  }
++  if (!(await page.locator(PANEL.calculator).count())) await press(page, 'calculator');
++  if (fit === 1) await looks('back to the calculator', ['calculator']);
++  check(typed.length > 3 && await line() === typed, `${label}: the calculator's line is gone (${typed})`);
++  if (fit === 2) await press(page, 'sheet'); // closes it
++  await press(page, 'sheet');
++  await page.waitForTimeout(700);
++  const again = await page.locator(PANEL.sheet).evaluate((panel) => panel.scrollTop);
++  check((place > 100 || height > 800) && Math.abs(again - place) < 8, `${label}: the sheet opens at ${again}, not where it was left (${place})`);
++  // Escape closes it, focus is back on its button, and the question is in reach.
++  await page.keyboard.press('Escape');
++  await page.waitForTimeout(400);
++  check(await page.evaluate((button) => document.activeElement?.matches(button), BUTTON.sheet), `${label}: after Escape focus is not on the sheet's button`);
++  if (fit === 2) { await page.locator(PANEL.calculator).locator('button').first().focus(); await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
++  await looks('all closed', []);
++  const next = page.getByRole('button', { name: /^Next/ }).first();
++  await next.scrollIntoViewIfNeeded();
++  check(await next.click({ trial: true, timeout: 3000 }).then(() => true, () => false), `${label}: Next is not in reach with the tools closed`);
++  console.log(`${label}: walked`);
++  await context.close();
++};
++
++// An ordinary assignment's question with a reference sheet (assignmentGraphingCalculatorMain.jsx, `sheet=1`).
++const runAssignment = async (browser, scale, [width, height, docks]) => {
++  const label = `assignment, ${width}x${height}${scale > 1 ? `, text ${scale * 100}%` : ''}`;
++  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
++  await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
++  const page = await context.newPage();
++  page.setDefaultTimeout(10_000);
++  await page.goto(`${ORIGIN}/tests/browser/assignmentGraphingCalculator.html?calc=graphing&sheet=1`, { timeout: 120_000 });
++  const button = page.getByRole('button', { name: /References/ }).first();
++  await button.click({ timeout: 30_000 });
++  const sheet = page.locator('[data-reference-sheet]');
++  await sheet.waitFor();
++  await page.waitForTimeout(700);
++  const now = await page.evaluate(() => {
++    const panel = document.querySelector('[data-reference-sheet]');
++    const column = [...document.querySelectorAll('.mathmaster-question-stage *')].find((node) => node.style?.paddingRight && parseFloat(node.style.paddingRight) > 50);
++    const stage = (column || document.querySelector('.mathmaster-question-stage')).getBoundingClientRect();
++    return { kind: panel.dataset.referenceSheet, wide: Math.round(Math.min(stage.right, panel.getBoundingClientRect().left || Infinity) - stage.left) };
++  });
++  check(now.kind === (docks ? 'drawer' : 'sheet'), `${label}: the reference sheet is a ${now.kind}`);
++  check(!docks || now.wide >= 280, `${label}: the question has ${now.wide}px`);
++  // On a short phone the sheet is a strip, and its list scrolls, not the panel.
++  const scroller = page.locator('[data-reference-strip-list], [data-reference-sheet]:not([data-reference-strip])');
++  await scroller.evaluate((panel) => { panel.dispatchEvent(new Event('wheel')); panel.scrollTop = 200; });
++  await page.waitForTimeout(150);
++  const place = await scroller.evaluate((panel) => panel.scrollTop);
++  await page.keyboard.press('Escape');
++  await sheet.waitFor({ state: 'detached' });
++  await page.waitForTimeout(150);
++  await button.click();
++  await page.waitForTimeout(700);
++  const again = await scroller.evaluate((panel) => panel.scrollTop);
++  check(place > 100 && Math.abs(again - place) < 8, `${label}: the sheet opens at ${again}, not where it was left (${place})`);
++  await page.keyboard.press('Escape');
++  await page.getByRole('button', { name: /graphing calculator/i }).first().click();
++  const kind = await page.locator('[data-graphing-calculator]').getAttribute('data-graphing-calculator');
++  check(kind === (width < 720 ? 'fullscreen' : 'floating'), `${label}: the calculator is ${kind}, not floating as before`);
++  console.log(`${label}: walked`);
++  await context.close();
++};
++// width, height, and whether the sheet docks beside the question
++const ASSIGNMENT = { 1: [[700, 700, false], [768, 700, true], [820, 700, true], [1024, 768, true], [1366, 768, true]], 1.5: [[1366, 768, true]], 2: [[1024, 768, true]] };
++
++await Promise.all(Object.entries(SCREENS).map(async ([scale, screens]) => {
++  const browser = await chromium.launch({ ...launch, args: [`--blink-settings=defaultFontSize=${16 * scale}`] });
++  const queue = process.env.ONLY === 'assignment' ? [] : [...screens];
++  const worker = async () => { while (queue.length) { const screen = queue.shift(); await run(browser, Number(scale), screen).catch((error) => { misses.push(`${screen.join(' ')} at ${scale}: did not run: ${error.message.split('\n')[0]}`); console.log(misses.at(-1)); }); } };
++  await Promise.all(scale === '1' ? [worker(), worker()] : [worker()]);
++  for (const screen of process.env.ONLY === 'test' ? [] : ASSIGNMENT[scale]) await runAssignment(browser, Number(scale), screen).catch((error) => { misses.push(`assignment ${screen.join(' ')} at ${scale}: did not run: ${error.message.split('\n')[0]}`); console.log(misses.at(-1)); });
++  await browser.close();
++}));
++console.log(`${passes} passed, ${misses.length} missed`);
++process.exit(misses.length ? 1 : 0);
+diff --git a/tests/platform/examToolLayout.test.mjs b/tests/platform/examToolLayout.test.mjs
+index 8bc0eb696..24b148162 100644
+--- a/tests/platform/examToolLayout.test.mjs
++++ b/tests/platform/examToolLayout.test.mjs
+@@ -18,6 +18,7 @@ import {
+   examTabEdgeMove, examTabRound, examToolRoom, examToolYieldsTo, examToolsFitSideBySide,
+ } from '../../src/platform/assessment/examToolLayout.js';
+ import { examToolTabEdge } from '../../src/components/assessment/examToolDrawerHooks.js';
++import { TEXT_SCALE_VAR } from '../../src/platform/layout/textScale.js';
+ import { executableSource, region } from './helpers/sourceContract.mjs';
+ import { appFactorySource } from './helpers/appScreens.mjs';
+ 
+@@ -54,6 +55,13 @@ test('both tools stay open only where both sit beside a usable question; otherwi
+   assert.equal(examToolsFitSideBySide(1280), true);
+   assert.equal(examToolsFitSideBySide(1279), false);
+   assert.equal(examToolsFitSideBySide(390), false);
++  // Bigger text needs a wider question, so a Chromebook at 150% keeps one tool at a time.
++  assert.equal(examToolsFitSideBySide(1366, 1.5), false);
++  assert.equal(examToolsFitSideBySide(1460, 1.5), true);
++  assert.equal(examToolsFitSideBySide(1366, 0.8), true, 'smaller text never asks for less');
++  assert.equal(examToolYieldsTo(CALCULATOR, REFERENCE_SHEET, 1366, 1.5), true);
++  assert.ok(region(HOOKS, 'export const readTextScale = () => {', '\n};\n', 'readTextScale').includes(`getPropertyValue('${TEXT_SCALE_VAR}')`), 'the text size is read by the name textScale.js sets');
++  assert.match(region(HOOKS, 'const onScreenChange = (update) => {', '\n};\n', 'onScreenChange'), /addEventListener\('resize', update\);[\s\S]*attributeFilter: \['style'\]/);
+   assert.equal(examToolYieldsTo(REFERENCE_SHEET, CALCULATOR, 390), true, 'on a phone the sheet steps aside for the calculator — it would otherwise hide it');
+   assert.equal(examToolYieldsTo(CALCULATOR, REFERENCE_SHEET, 1024), true);
+   assert.equal(examToolYieldsTo(CALCULATOR, REFERENCE_SHEET, 1366), false);
+@@ -93,7 +101,7 @@ test('each drawer is portalled to the body, at its shared layer and width, and r
+     assert.match(setOpen, /onOpenChangeRef\.current\?\.\(next\);/, `${name} reports every open and close, so the container can make room`);
+     assert.match(setOpen, /if \(next && typeof window !== 'undefined'\) window\.dispatchEvent\(new CustomEvent\(EXAM_TOOL_OPEN_EVENT, \{ detail: \{ tool: TOOL \} \}\)\);/, `${name} says it opened`);
+     const yieldTo = region(component, 'const yieldTo = (event) => {', '};', `${name} yields`);
+-    assert.match(yieldTo, /if \(openRef\.current && examToolYieldsTo\(TOOL, event\?\.detail\?\.tool, window\.innerWidth\)\) setOpen\(false\);/, `${name} steps aside where both do not fit`);
++    assert.match(yieldTo, /if \(openRef\.current && examToolYieldsTo\(TOOL, event\?\.detail\?\.tool, window\.innerWidth, readTextScale\(\)\)\) setOpen\(false\);/, `${name} steps aside where both do not fit`);
+     // The offset an exam sets on the toolbar's ancestors does not reach a portal.
+     assert.match(component, /const toolbarOffset = useExamToolbarOffset\(launcherRef, open\);/, `${name} reads the toolbar offset where its launcher sits`);
+   }
+@@ -213,3 +221,17 @@ test('the container hook measures the column it pads and asks the pure rule', ()
+   const offset = region(HOOKS, 'const readOffset = (anchor) => {', '\n};\n', 'readOffset');
+   assert.match(offset, /getComputedStyle\(anchor\)\.getPropertyValue\('--mm-exam-toolbar-offset'\)/);
+ });
++
++test('what a student keeps when a tool gives way: the sheet\'s place, the tool in use, and the question beside one tool', () => {
++  const read = (name) => executableSource(readFileSync(new URL(`../../src/components/assessment/${name}`, import.meta.url), 'utf8'));
++  // Drawn in a browser by tests/browser/secureExamToolRoom.mjs, which is run by hand.
++  const kept = region(HOOKS, 'export const useKeptScroll = (panelRef, open) => {', '\n};\n', 'useKeptScroll');
++  assert.match(kept, /if \(!settling\) placeRef\.current = panel\.scrollTop;/, 'the place is kept as the student scrolls');
++  assert.match(kept, /if \(settling\) panel\.scrollTop = wanted;/, 'and set again on opening');
++  for (const name of ['SatReferenceSheet.jsx', 'AssignmentReferenceSheet.jsx']) assert.match(read(name), /useKeptScroll\(panelRef, open\);/, name);
++  const room = region(HOOKS, 'export const useExamToolRoom = (', '\n};\n', 'useExamToolRoom');
++  assert.match(room, /if \(examToolsFitSideBySide\(window\.innerWidth, readTextScale\(\)\)\) return;[\s\S]*document\.activeElement\?\.closest\?\.\(EXAM_TOOL_PANEL_SELECTOR\)[\s\S]*lastOpenedRef\.current;\s*window\.dispatchEvent\(new CustomEvent\(EXAM_TOOL_OPEN_EVENT, \{ detail: \{ tool \} \}\)\);/, 'two that stop fitting leave the one in use');
++  // One tool alone sits beside the question from 720px, as it always has: a student copies numbers from the question into it.
++  assert.equal(EXAM_TOOL_DRAWERS.dockFrom, 720);
++  assert.match(region(HOOKS, 'export const useNarrowScreen = () => {', '\n};\n', 'useNarrowScreen'), /window\.matchMedia\(EXAM_TOOL_NARROW_QUERY\)/);
++});

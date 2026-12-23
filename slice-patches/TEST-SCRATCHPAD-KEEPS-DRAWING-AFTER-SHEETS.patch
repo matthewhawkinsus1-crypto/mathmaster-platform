@@ -1,0 +1,290 @@
+diff --git a/docs/plans/switch-ledger/notes/secure-test-scratchpad.md b/docs/plans/switch-ledger/notes/secure-test-scratchpad.md
+new file mode 100644
+index 000000000..a68d00648
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/secure-test-scratchpad.md
+@@ -0,0 +1,15 @@
++# A secure Test's scratchpad keeps its drawing (lane: secure Test squeeze)
++
++Box **d (a fix)**. A new module, `src/platform/assessment/testScratchpads.js`, given to the question engine by `RichQuestionRuntime.jsx` and emptied by one line in `SecureExamContainer.jsx`.
++
++In a secure Test a student drew on the scratchpad, pressed "Save & Close", opened it again and found a blank page. The engine asks its host for a question's saved pages each time the scratchpad opens, and a secure Test answered nothing.
++
++The pages are now kept **in the page's memory only**, one entry per question under the Test's own key. Nothing is written to the device's storage or sent to the server. They are emptied the moment the Test is not in progress on that screen: submitted, out of time, closed by the teacher, left, or signed out. A paused Test is still in progress and keeps them.
++
++**The limit, accepted by the lanes lead for now:** a reload, or leaving the Test and coming back, loses the drawing, as before. Typed answers are kept, as before.
++
++Only a student's own secure item is given this. A teacher's preview is not: it has no Test screen to empty it.
++
++It changes what students see. There is no switch: it acts at once. What the Test records, full screen, leaving and returning are not touched.
++
++Tests: `tests/platform/testScratchpads.test.mjs` and the hand-run `tests/browser/secureExamScratchpad.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
+index d3d9adc70..15794c516 100644
+--- a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
+@@ -1,5 +1,7 @@
+ [
+ {"key":"a03b97e85eac966e","at":"+722","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
++{"key":"b32a0aea6b21d440","at":"+18","box":"d","what":"a fix: a secure Test's scratchpad keeps its drawing in the page's memory until the Test is over on that screen (secure-test-scratchpad)"},
+ {"key":"debedc67a8e5ce79","at":"+657,34","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
++{"key":"ee4357c362506663","at":"+394,2","box":"d","what":"a fix: a secure Test's scratchpad keeps its drawing in the page's memory until the Test is over on that screen (secure-test-scratchpad)"},
+ {"key":"f37c097be8b1ae0e","at":"+701","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json b/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
+new file mode 100644
+index 000000000..29ef679c2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"0b64285c72367b32","at":"+718,2","box":"d","what":"a fix: a secure Test's scratchpad keeps its drawing in the page's memory until the Test is over on that screen (secure-test-scratchpad)"},
++{"key":"4852187906420f1d","at":"+669,6","box":"d","what":"a fix: a secure Test's scratchpad keeps its drawing in the page's memory until the Test is over on that screen (secure-test-scratchpad)"},
++{"key":"5e93d001d25fa537","at":"+30","box":"d","what":"a fix: a secure Test's scratchpad keeps its drawing in the page's memory until the Test is over on that screen (secure-test-scratchpad)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/assessment/testScratchpads.js.json b/docs/plans/switch-ledger/src/platform/assessment/testScratchpads.js.json
+new file mode 100644
+index 000000000..057e99e26
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/assessment/testScratchpads.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"72af51fc0b74fb87","at":"+1,33 (added)","box":"d","what":"a fix: a secure Test's scratchpad keeps its drawing in the page's memory until the Test is over on that screen (secure-test-scratchpad)"}
++]
+diff --git a/src/components/assessment/SecureExamContainer.jsx b/src/components/assessment/SecureExamContainer.jsx
+index b29c70938..e251fd855 100644
+--- a/src/components/assessment/SecureExamContainer.jsx
++++ b/src/components/assessment/SecureExamContainer.jsx
+@@ -15,6 +15,7 @@ import { resolveSecureExamTools } from '../../platform/assessment/secureExamTool
+ import { useRuleCourse } from '../../platform/policies/courseRuleContext.js';
+ import { createSerialSaver, newDraftWriterId } from '../../platform/assessment/serialDraftSaves.js';
+ import { useExamToolRoom, useNarrowScreen } from './examToolDrawerHooks.js';
++import { forgetTestScratchpads } from '../../platform/assessment/testScratchpads.js';
+ import { identityStackOffset } from '../../platform/layout/stickyReveal.js';
+ import {
+   EXAM_TOOLBAR_MOVED_EVENT, EXAM_TOOL_CLOSE_EVENT, EXAM_TOOL_PANEL_SELECTOR, examTabEdgeMove, examTabRound,
+@@ -390,6 +391,8 @@ export const SecureExamContainer = ({
+     return undefined;
+   }, [session?.examSessionId, inProgress]);
+   useEffect(() => () => clearSecureExamActive(), []);
++  // Submitted, out of time, left or signed out: this Test's scratchpad pages go (testScratchpads.js).
++  useEffect(() => forgetTestScratchpads, [session?.examSessionId, inProgress]);
+ 
+   // Leaving the page mid-exam is recoverable (answers are saved), but it is
+   // rarely meant. The browser's own confirmation is the least intrusive guard.
+diff --git a/src/components/question/RichQuestionRuntime.jsx b/src/components/question/RichQuestionRuntime.jsx
+index 5c0d21f1c..a43576641 100644
+--- a/src/components/question/RichQuestionRuntime.jsx
++++ b/src/components/question/RichQuestionRuntime.jsx
+@@ -27,6 +27,7 @@ import { resolveCalculatorPolicy } from '../../platform/policies/calculatorPolic
+ import { useRuleCourse } from '../../platform/policies/courseRuleContext.js';
+ import { questionFromToolPayload } from '../../platform/path/pathToolResponses.js';
+ import { engineActivityPolicyForMode, resolveQuestionRuntimePolicy } from '../../platform/assessment/questionRuntimePolicy.js';
++import { testScratchpad } from '../../platform/assessment/testScratchpads.js';
+ import { readQuestionDraftFamily, restoreQuestionDrafts, subscribeToQuestionDrafts } from '../../questionDraftStorage.js';
+ // The Undo history stays on this device (persistedMathUndo.js).
+ import { withoutPersistedUndo } from '../../platform/workView/persistedMathUndo.js';
+@@ -665,6 +666,12 @@ const ToolItem = ({ question, policy, calculatorPolicy, supportProfile, rawStude
+   }), [question.questionInstanceId, question.pathToolId]);
+ 
+   const activityPolicy = useMemo(() => engineActivityPolicyForMode(policy.mode), [policy.mode]);
++  // A student's secure Test keeps this question's scratchpad pages in memory
++  // until the Test screen closes (testScratchpads.js).
++  const scratchpad = useMemo(
++    () => (policy.secure && executionScope === 'student' && draftKey ? testScratchpad(draftKey) : null),
++    [policy.secure, executionScope, draftKey],
++  );
+   // Stable per profile: the engine re-reads its tray when this object changes.
+   const trayEntitlement = useMemo(
+     () => (policy.secure ? secureToolTrayEntitlement(rawStudentSupportProfile) : null),
+@@ -708,6 +715,8 @@ const ToolItem = ({ question, policy, calculatorPolicy, supportProfile, rawStude
+           showTriesCount={!navigationMode}
+           serverGrading={serverGrading}
+           onResponseStateChange={handleRawWork}
++          onLoadScratchpad={scratchpad?.load}
++          onSaveScratchpad={scratchpad?.save}
+           assignmentLocked={Boolean(closed)}
+           assignmentLockedMessage={closedMessage || null}
+           executionScope={executionScope}
+diff --git a/src/platform/assessment/testScratchpads.js b/src/platform/assessment/testScratchpads.js
+new file mode 100644
+index 000000000..a552d9897
+--- /dev/null
++++ b/src/platform/assessment/testScratchpads.js
+@@ -0,0 +1,33 @@
++/*
++ * A SECURE TEST'S SCRATCHPAD PAGES, KEPT FOR THE LIFE OF THE TEST AND NO LONGER.
++ *
++ * The question engine asks its host for a question's saved scratchpad pages
++ * each time the scratchpad opens. An ordinary assignment reads them from the
++ * student's record; a secure Test answered nothing, so a drawing the student
++ * had just saved with "Save & Close" was gone when they opened it again.
++ *
++ * They are kept here, in this page's memory and nowhere else: never written to
++ * the device's storage, never sent to the server, so a reload loses them as it
++ * always did. The key names the Test session and the question
++ * (toolDraftKeys itemDraftKey), so no other Test or student can ask for them,
++ * and SecureExamContainer empties this the moment its Test stops being in
++ * progress: submitted, out of time, left, or signed out. A shared device keeps
++ * nothing for the next student.
++ */
++const kept = new Map();
++
++/** What the engine asks of its host for one question: `{ load, save }`. Stable per key. */
++export const testScratchpad = (key) => ({
++  load: async () => (kept.has(key) ? { pages: [...kept.get(key)] } : null),
++  save: async (pages) => {
++    const list = (Array.isArray(pages) ? pages : []).slice();
++    if (list.some(Boolean)) kept.set(key, list);
++    else kept.delete(key);
++  },
++});
++
++/** The Test is over on this screen: every question's pages go. */
++export const forgetTestScratchpads = () => kept.clear();
++
++/** How many questions have pages kept, for the checks that hold this empty. */
++export const keptTestScratchpads = () => kept.size;
+diff --git a/tests/browser/secureExamScratchpad.mjs b/tests/browser/secureExamScratchpad.mjs
+new file mode 100644
+index 000000000..a44f87b86
+--- /dev/null
++++ b/tests/browser/secureExamScratchpad.mjs
+@@ -0,0 +1,73 @@
++/*
++ * A SECURE TEST'S SCRATCHPAD KEEPS ITS DRAWING, FOR THE LIFE OF THE TEST AND NO LONGER.
++ *
++ *   npx vite --config tests/browser/secureExamNavigation.vite.config.mjs --port 5243 --strictPort &
++ *   node tests/browser/secureExamScratchpad.mjs
++ *   (SECURE_NAV_ORIGIN if not http://127.0.0.1:5243; PLAYWRIGHT_MODULE, CHROMIUM_PATH)
++ *
++ * The real secure container in the sandbox (secureExamNavigationMain.jsx, scenario wideTool: an
++ * ordinary question, then a tool with a scratchpad). A student draws, presses Save & Close and
++ * opens it again, and moves to another question and back: the drawing is there. A pause keeps it.
++ * Then the Test ends, four ways, each on a fresh page: submitted, out of time, closed by the
++ * teacher, and left. Nothing is kept, on the page or in the device's storage.
++ * Hand-run, about a minute and a half: a pause takes up to 30 seconds to reach the page. Exit 1 on any miss. Nothing leaves localhost.
++ */
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.SECURE_NAV_ORIGIN || 'http://127.0.0.1:5243';
++const browser = await chromium.launch(process.env.PLAYWRIGHT_MODULE && !process.env.CHROMIUM_PATH ? {} : { executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' });
++let misses = 0;
++const check = (ok, label) => { if (!ok) misses += 1; console.log(`${ok ? 'PASS' : 'MISS'} ${label}`); };
++const PAD = '[aria-label="Full-screen scratchpad"]';
++
++const walk = async (name, end) => {
++  const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' });
++  await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
++  const page = await context.newPage();
++  page.setDefaultTimeout(15_000);
++  if (name === 'time up') await page.clock.install();
++  // Questions with pages kept, read from the module the page itself is using.
++  const kept = () => page.evaluate(async () => (await import('/src/platform/assessment/testScratchpads.js')).keptTestScratchpads()).catch(() => 'no module');
++  // How many dots of ink are on the page's canvas (the paper itself has none).
++  const ink = () => page.locator(`${PAD} canvas`).first().evaluate((canvas) => { const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height); let dark = 0; for (let at = 0; at < data.length; at += 4) if (data[at + 3] > 40 && data[at] + data[at + 1] + data[at + 2] < 380) dark += 1; return dark; });
++  const open = async () => { await page.getByRole('button', { name: /Scratchpad/ }).locator('visible=true').first().click(); await page.locator(`${PAD} canvas`).first().waitFor(); await page.waitForTimeout(700); };
++  const close = async () => { await page.locator(PAD).getByRole('button', { name: /Save & Close/ }).click(); await page.locator(PAD).waitFor({ state: 'detached' }); await page.waitForTimeout(300); };
++  const move = async (name) => { await page.getByRole('button', { name }).first().click(); await page.waitForTimeout(900); };
++  const start = async () => { await page.getByRole('button', { name: /^(Start|Resume)/ }).first().click({ timeout: 60_000 }); await page.locator('[data-secure-question-column] main').waitFor(); };
++  try {
++    await page.goto(`${ORIGIN}/tests/browser/secureExamNavigation.html?scenario=wideTool`, { timeout: 120_000 });
++    await start();
++    await move(/^Next/);
++    await open();
++    const empty = await ink();
++    const box = await page.locator(`${PAD} canvas`).first().boundingBox();
++    await page.mouse.move(box.x + 120, box.y + 120); await page.mouse.down(); await page.mouse.move(box.x + 420, box.y + 260, { steps: 12 }); await page.mouse.move(box.x + 200, box.y + 300, { steps: 12 }); await page.mouse.up();
++    const drawn = await ink();
++    check(drawn > empty + 100, `${name}: a line is drawn (${drawn - empty} dots of ink)`);
++    await close();
++    const there = async (when) => { await open(); const now = await ink(); check(now > empty + (drawn - empty) / 2, `${name}: ${when}, ${now - empty} dots of ink`); await close(); };
++    if (name === 'submit') {
++      await there('Save & Close, then open again');
++      await move(/Previous/); await move(/^Next/);
++      await there('after another question and back');
++      await page.evaluate(() => window.__secureHarness.proctor('lock')); await page.locator('[data-secure-pause]').waitFor({ timeout: 60_000 });
++      await page.evaluate(() => window.__secureHarness.proctor('unlock')); await page.locator('[data-secure-pause]').waitFor({ state: 'detached', timeout: 60_000 }); await page.waitForTimeout(700);
++      await there('after a pause');
++    }
++    check(await kept() === 1, `${name}: one question's pages are kept while the Test is open (${await kept()})`);
++    await end(page, move);
++    check(await kept() === 0, `${name}: then none are (${await kept()})`);
++    const stored = await page.evaluate(async () => JSON.stringify([{ ...localStorage }, { ...sessionStorage }, (await indexedDB.databases()).map((one) => one.name)]));
++    check(!stored.includes('data:image'), `${name}: no drawing is in the device's storage`);
++    if (name === 'leave') { await start(); await page.waitForTimeout(700); if (!await page.getByRole('button', { name: /Scratchpad/ }).locator('visible=true').count()) await move(/^Next/); await open(); check(await ink() <= empty + 20, 'leave: back in the Test, the page is blank'); }
++  } catch (error) { check(false, `${name}: the walk ran to the end: ${error.message.split('\n')[0]}`); if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/scratchpad-${name.replace(' ', '-')}.png` }); }
++  await context.close();
++};
++const finished = (page) => page.locator('[data-secure-finished]').waitFor({ timeout: 30_000 });
++await Promise.all([
++  walk('submit', async (page, move) => { await move(/Review and submit/); await page.getByRole('button', { name: /^Submit/ }).first().click(); await page.waitForTimeout(500); if (!await page.locator('[data-secure-finished]').count()) await page.getByRole('button', { name: /^(Submit|Yes)/ }).last().click(); await finished(page); }),
++  walk('time up', async (page) => { await page.clock.fastForward('31:00'); await finished(page); }),
++  walk('closed by the teacher', async (page) => { await page.evaluate(() => window.__secureHarness.proctor('forceSubmit')); await finished(page); }),
++  walk('leave', async (page) => { await page.evaluate(() => window.__secureHarness.remount()); await page.waitForTimeout(800); }),
++]);
++await browser.close();
++process.exit(misses ? 1 : 0);
+diff --git a/tests/platform/testScratchpads.test.mjs b/tests/platform/testScratchpads.test.mjs
+new file mode 100644
+index 000000000..c17ea853c
+--- /dev/null
++++ b/tests/platform/testScratchpads.test.mjs
+@@ -0,0 +1,58 @@
++/*
++ * A SECURE TEST'S SCRATCHPAD KEEPS ITS PAGES FOR THE LIFE OF THE TEST, AND NOWHERE ELSE
++ * (src/platform/assessment/testScratchpads.js). Drawn in a browser, submit, time up, leaving and
++ * another student included, by tests/browser/secureExamScratchpad.mjs, which is run by hand.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { forgetTestScratchpads, keptTestScratchpads, testScratchpad } from '../../src/platform/assessment/testScratchpads.js';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const read = (name) => executableSource(readFileSync(new URL(`../../src/${name}`, import.meta.url), 'utf8'));
++const INK = 'data:image/webp;base64,AAAA';
++
++test('a question\'s pages come back as they were saved, and only to that question', async () => {
++  forgetTestScratchpads();
++  const one = testScratchpad('exam-a:question-1');
++  assert.equal(await one.load(), null, 'nothing saved, nothing to show');
++  const pages = [INK, '', `${INK}2`];
++  await one.save(pages, { width: 10 });
++  pages[0] = 'changed after saving';
++  assert.deepEqual(await testScratchpad('exam-a:question-1').load(), { pages: [INK, '', `${INK}2`] }, 'after the question is drawn afresh too');
++  (await one.load()).pages.pop();
++  assert.equal((await one.load()).pages.length, 3, 'a reader cannot change what is kept');
++  assert.equal(await testScratchpad('exam-a:question-2').load(), null, 'not another question');
++  assert.equal(await testScratchpad('exam-b:question-1').load(), null, 'not another student\'s Test');
++  // Two questions drawn on: each gets its own back.
++  await testScratchpad('exam-a:question-2').save([`${INK}other`]);
++  assert.deepEqual(await testScratchpad('exam-a:question-2').load(), { pages: [`${INK}other`] });
++  assert.equal((await one.load()).pages[2], `${INK}2`);
++  forgetTestScratchpads();
++  await one.save([INK]);
++  await one.save(['']);
++  assert.equal(keptTestScratchpads(), 0, 'a scratchpad cleared to blank keeps nothing');
++});
++
++test('when the Test is over every question\'s pages are gone', async () => {
++  const pads = [1, 2, 3].map((number) => testScratchpad(`exam-a:question-${number}`));
++  await Promise.all(pads.map((pad) => pad.save([INK])));
++  assert.equal(keptTestScratchpads(), 3);
++  forgetTestScratchpads();
++  assert.equal(keptTestScratchpads(), 0);
++  assert.equal(await pads[0].load(), null);
++});
++
++test('it is memory only: no storage, no server', () => {
++  assert.doesNotMatch(read('platform/assessment/testScratchpads.js'), /import |localStorage|sessionStorage|indexedDB|fetch\(|caches|BroadcastChannel/);
++});
++
++test('a student\'s secure item is given them, and the Test empties them as soon as it is not in progress', () => {
++  const runtime = read('components/question/RichQuestionRuntime.jsx');
++  assert.match(runtime, /policy\.secure && executionScope === 'student' && draftKey \? testScratchpad\(draftKey\) : null/, 'not a teacher\'s preview, which has no Test to empty it');
++  assert.match(region(runtime, '<QuestionEngine', '/>', 'the engine'), /onLoadScratchpad=\{scratchpad\?\.load\}\s*onSaveScratchpad=\{scratchpad\?\.save\}/);
++  const container = read('components/assessment/SecureExamContainer.jsx');
++  assert.match(container, /useEffect\(\(\) => forgetTestScratchpads, \[session\?\.examSessionId, inProgress\]\);/);
++  // A paused Test is still under way: its drawings wait with it.
++  assert.match(container, /const inProgress = session\?\.status === EXAM_RUNTIME_STATES\.IN_PROGRESS \|\| locked\.has\(session\?\.status\);/);
++});

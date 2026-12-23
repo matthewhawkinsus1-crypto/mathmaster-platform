@@ -411,6 +411,22 @@ On main alone the secure Test patches give `79b8f3a187d2`, `d52596e804d5` (on th
 
 **The full suite, the tools tests and the plain checks run on `5327278cb4ca`.**
 
+## Where the secure Test patches go: after the sheets (proposed)
+
+The sheets are already being tested as they would land, so the secure Test patches go on top of them. On `c31cb695c453`, after the strip (tree `5327278cb4ca`):
+
+| Step | File, sha256 | Tree | Ledger against the step before |
+| --- | --- | --- | --- |
+| 1 | `TEST-TOOLS-ROOM-REMEASURED`, unchanged | `19e18dc07b04` | 0 |
+| 2 | `TEST-ONE-TOOL-FOR-LARGE-TEXT-AFTER-SHEETS`, `520a9775818a812e5603a7e7d8a287e1a286bc8a0584107c3eb3097b1a3519d4` | `ff3e3867ccae` | 0 |
+| 3 | `TEST-SCRATCHPAD-KEEPS-DRAWING-AFTER-SHEETS`, `0f75028bf9d4ece774cdbbc9dc3c2a1dc14702bc7427187fe3e0b7bf8c21176f` | `a9e769c7b3e3` | 0 |
+
+Against main each exits 1, as the strip under them does: they are pull requests one after another.
+
+**What differs from the audited files:** no line under `src/`. File 2 redoes one ledger record, leaves out test-page lines the sheets already add, and carries the edit to `secureExamToolRoom.mjs` described under "Landing them". File 3 leaves out test-page lines that step 1 already adds. The audit has not read these two files.
+
+**If the owner refuses the strip,** step 2 needs one more cut for the four alone, because the record is another one.
+
 # Which font
 
 These containers draw text in Inter; CI draws it in other fonts (`tests/browser/support/ciFonts.conf`). The lead's ruling of 14:12 UTC: a layout result made in Inter is not counted. A second fault, math fonts that do not load through a linked `node_modules`, **does not touch this lane's hand-run checks**: the packages are bound into the folder, and the browser reports KaTeX loaded.
