@@ -4,6 +4,30 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### Every tree on main `480698680928`, 2026-12-23: all verdicts carry over
+
+Main moved a third time, at 12:49 UTC. 21 files changed: two server functions files, one new shared file, the rules, their records, and tests. Nothing under `src/`. No patch I hold a verdict on touches any of them, and every file is the one I read. FILL-THE-WINDOW and POLISH-33 still need new cuts. These are src-only patches, so I ran no emulator or rules suite again; the lanes run their own checks on this base. The lead reports CI green on `c9734b4b6bbe` (run 51305968648); there is no CI result yet for this main.
+
+| Patch | Tree | Patch | Tree | Patch | Tree |
+| --- | --- | --- | --- | --- | --- |
+| ROW-24 | `24f7a802f866` | ROW-168 | `ee697abdc9aa` | ROW-55 | `aa93d4b92718` |
+| ROW-246 | `5c637c5a9932` | INTERVAL-KEEPS-BOTH-ENDS | `4dca9461d048` | ROW-368 | `99e1d224fa52` |
+| ROW-180 | `ba5450a5781c` | ROW-109 | `3bdd07fbced4` | ROW-235 | `0808a49a1042` |
+| TIED-MEDAL | `101077df39f0` | SHARES-ADD-TO-100 | `b89ebbb7ce1d` | ROW-210 | `e50991c18eda` |
+| ROW-266 | `5c68401d9081` | ROW-212 | `7e556487cdcf` | PHONE-TASK-FRACTION | `e8da97e5ed23` |
+| GRADES-BOXES-APART | `6c1d159238d6` | WORDS-START-AT-THE-LEFT | `307b13dfcf26` | F57-TAB-WHILE-LOADING | `60ef32461137` |
+| BLANK-POWER-RAISED | `fb8647f6b77a` | GRADES-CAUGHT-UP | `dbebd1a40bb5` | SHEET-BESIDE-QUESTION | `396dfc91f8ac` |
+| SHEET-ON-A-PHONE | `5e2074bee692` | SHEET-BESIDE-WORK-VIEW | `2e14bdf886a3` | BOXES, after CAUGHT-UP | `a5ae050c29a9` |
+| ROW-23 | `891c70b6c5e7` | FOCUS | `7891b95efa5a` | PATH-MENU-AT-THE-LEFT | `cb7d43efa68b` |
+| HINT-LINES-AT-THE-LEFT | `44b79438b1c6` | REWARDS-WAITING-BUTTON | `6c95ec2b39c9` | LABEL-BY-ITS-BOX | `298df2844c1a` |
+| HISTORY, second cut | `277e11c6fa83` | LABEL, after ROW-24 | `7bc091b0f529` | 167 A | `b0ec94d73f2b` |
+| 167 B | `f4c6621dab72` | 167 A, B | `c67a41e587c6` | 167 B2 | `5ab8f7d7c39c` |
+| 167 A, B2 | `2dda905c2d7b` | 167 C | `1a59b80db9d9` | 167 A, B, C | `9f1e3b509eff` |
+| 167 A, B2, C | `2b0961502899` | 167 L, third cut | `53ebae35049b` | 167 A, B, L | `61e05c8a9c18` |
+| the stack of 26 | `e7522e1be077` |  |  |  |  |
+
+The reference strip and L are still being read; see below.
+
 ### DEMO-WRITTEN-WEEK `fdb9aaf068fba1be39e81403fad85ac5e0c032e9ebde2ead634608a2514dcbaa`, read 2026-12-23 as a second pair of eyes: TAKE, as the last of the sixteen
 
 It is only for the preview's made-up school. No file under `src/`, `functions/`, the rules or the workflows changes: four files, all under `tests/`. No student or teacher in the district sees it, so it needs no yes from the owner beyond the preview's own.
