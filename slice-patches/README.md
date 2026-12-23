@@ -46,7 +46,7 @@ Each patch's ledger is exact on its own base. Put several in one pull request an
 
 ## The same patches, cut for pull requests
 
-Apply these in this order on `main` `06dfdc163` with pull request 931 merged. Each holds the same questions as the patches named, with one set of ledger records and the Path release identity rebuilt. If `main` changes a bank or the release identity first, they need a new cut.
+Apply these in this order on `main` `5e709c6d2`. The trees from PR-2 on are the ones you get from there. On that `main`, PR-1 gives `569ba791c` and its fix `0ebe2423a`; the table shows PR-1 on its first base (`06dfdc163` with pull request 931) and the fix on 941's head. Each holds the same questions as the patches named, with one set of ledger records and the Path release identity rebuilt. If `main` changes a bank or the release identity first, they need a new cut.
 
 | File | Holds | Commit | Tree | sha256 |
 |---|---|---|---|---|
