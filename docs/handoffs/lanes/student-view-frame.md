@@ -62,9 +62,9 @@ page, not a running game. Its full suite is the whole set's, below.
 
 **Everything on the list from this lane is taken by the audit, 22 December: 1c, 2a, 2b, 2c, 2d, 2f, T-2 and T-3, nothing owed.** Its own full suite on the whole set on main
 `3c11bfcef`: 22,232 passed, 0 failed, 2 skipped; browser 716 of 716. It says the set also applies on main `870b3d781`. **Still not checked by anyone: a real
-Graph the Line round with the new view on.** Waiting: SV-2e; 2g is with the audit.
+Graph the Line round with the new view on.** Waiting: SV-2e.
 
-**`SV-2g-full-screen-refused.patch`: GATED, lands after T-3. Audit eleven, 23 December: TAKE once its own full suite ends, nothing owed.** (The owner's yes to Q239.)
+**`SV-2g-full-screen-refused.patch`: GATED, lands after T-3. Audit eleven, 23 December: TAKE, its own full suite included, nothing owed.** (The owner's yes to Q239.)
 sha256 `46c7829e636c14fcc33a84ea9b3884bcaf81c8f21aebe43d6d11bcdf55a5b9f4`, on the whole list below on main `3c11bfcef`, tree `372df11d` to `7b0bf399`. Main `870b3d781` does
 not touch its files.
 
