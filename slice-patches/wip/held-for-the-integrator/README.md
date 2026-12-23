@@ -8,7 +8,7 @@
 
 Run on this base: `switchLedger.test.mjs`, exit 0 after each patch; `npm run ledger:switches` on the whole stack as one commit, exit 0; 83 near tests pass. The full platform suite passed on the whole stack on main `dc8f618d28a3`. Still owed on the newest main: that suite once more, all the emulator suites, first-load bytes, and CI's browser jobs, which are running. Everything that ran, with its base: `docs/handoffs/lanes/build-balance.md`.
 
-**Patch 3 is not for audit yet.** It holds the behaviour check the lanes lead asked for on 23 December (21:44 UTC). That check has passed by itself; the tool's whole browser check has not run in full on these bytes.
+**Patch 3 is ready for audit** (23 December, 23:03 UTC): the tool's whole browser check, with the behaviour check the lanes lead asked for in it, passes 11 of 11 on these bytes, in CI's fonts at 1366 by 768.
 
 **Why patch 3 changed.** CI's own browser checks, with the switch on, went red for the tool's colours (light, dark, and forced colours on a dark device), for having no Work View, and, once drawn in CI's fonts, for the writing on a balloon touching its edge. Then the draft sweep never pressed the pan buttons, which said "Put"; they say "Place" now. Then the keyboard sweep read a pan, which the mouse can press, as a control with no key; it is marked as part of the drawing now, and its button beside it does the same by key. No CI check was edited: the tool was changed.
 

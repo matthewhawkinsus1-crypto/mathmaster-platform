@@ -99,9 +99,9 @@ All five patches apply with the same bytes, and no patch touches a file #951 cha
 
 **Then a real fault, found by running the platform suite with the switch on** (asked for by the lead, 20:44 UTC): `studentToolWords.test.mjs` says a tool's last button reads "Check" where a press spends no try, such as in the teacher's preview, and "Submit" with its cost where it spends one. This tool always said "Submit". It says "Check my work" now, and the test passes with the switch on. **The other 17 tests that go red with the switch on are red by design;** what the switch's own change must do for each is in the held folder's README.
 
-**Patch 3 is now `e6178defa424967b0d7030595e84512197b4001907a474e0b00d12f5daa2b8de`.** Not for audit until the tool's whole browser check has run on it; that check passed 11 of 11 on the bytes just before (all but this one button's words). On `5083a3cd6aac` the whole stack is `ac2309979b0f8c9490aad0d50916309ca5d8c8cc`; ledger 0.
+**Patch 3 is now `e6178defa424967b0d7030595e84512197b4001907a474e0b00d12f5daa2b8de`.** The tool's whole browser check passes on these bytes, 11 of 11, so it goes to audit one (23:03 UTC). On `5083a3cd6aac` the whole stack is `ac2309979b0f8c9490aad0d50916309ca5d8c8cc`; ledger 0.
 
-**Not counted either way:** keyboard sweeps chromebook 2 and 3, switch on, went red only with "page.reload: Timeout 8000ms", on three and five scenes that are not this tool's, in the same overload. In the first of them The Balance itself passed, mouseOnly 0. Both are being run again with nothing beside them.
+**Keyboard sweeps chromebook 2 and 3, switch on, alone on `7ce89961f5ce`:** 0 and 0, "passed - 20 scenes" and "passed - 19 scenes", The Balance among the first. They had gone red in the overload with "page.reload: Timeout 8000ms" on three and five scenes of other tools. Switch off had been 0 and 0. The browser list goes on, two jobs at a time and nothing beside them.
 
 ## CI's browser checks (23 December 2026, being run)
 
