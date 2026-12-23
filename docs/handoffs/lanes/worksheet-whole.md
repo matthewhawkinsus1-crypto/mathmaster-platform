@@ -2,6 +2,11 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-23 (UTC): the work container restarted
+
+- **Patch 1 is still not delivered.** Shard 4 of its full suite had finished with exit 0. Shards 1 to 3 were cut off, so their counts are thrown away and they are running again from the start.
+- **A draft is saved, not delivered:** `worksheet-whole/DRAFT-parts-not-run.patch.txt`, the labels and choices of questions answered in parts, on top of patch 1. **None of it has been run.** Do not apply it.
+
 ## 2026-12-23 (UTC): two corrections to the claim below
 
 **Truly whole is 566, not 583.** The parent access lane mended its count (script and list at `04c9f062fe17`): some questions keep words in places the first rules did not read, such as 8 "fill in from a list" questions. My run of the mended script gives the same list, line for line, and a second made-up viewer gives the same totals.
