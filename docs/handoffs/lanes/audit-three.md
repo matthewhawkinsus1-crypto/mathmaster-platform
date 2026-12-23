@@ -2,6 +2,26 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Six records-only joins for the accessibility lane's stacks: TAKE (23 December 2026, 12:13 UTC)
+
+**Covers:** `claude/lane-review-accessibility` at `dfc712a69`, `slice-patches/records-joins/`, on main `5e709c6d28ac`. I rebuilt each group from nothing, in the lane's order. Every tree is the lane's, and the switch ledger on the whole group is exit 0.
+
+| Join | sha256 | Tree |
+| --- | --- | --- |
+| `PRESS-SAID+UNDO` | `a23f24a083c7` | `afbfd78df39f` |
+| `PRESS-SAID+HELD-KEY+UNDO` | `f49d27329cc5` | `c543767399f0` |
+| `TEKS-COURSE+PLACE` | `e9e177faca47` | `ee8707fbb1f0` |
+| `TEKS-COURSE+WORDS` | `ed0631b047e1` | `bcae5f076ae6` |
+| `TEKS-PLACE+WORDS` | `ce1d4781bc97` | `c0365e5ac602` |
+| `TEKS-ALL-THREE` | `8a288c983ced` | `fd618287caae` |
+
+All thirteen of the lane's patches with the two large joins last: tree `f129c6637145`, exit 0. That tree holds the double-click cure as cut now; it changes when my one change goes in.
+
+- **Each join is one record file and nothing else.** Every other change keeps the words and the box of the patch it came from.
+- **The lane's judgement is right.** Two discipline changes hold both words for the owner and the place-keeping fix. Box a is the stricter of the two.
+- **Raise only:** several records say "Waits for the owner's yes". Where the owner has said yes, the integrator should have the lane say so before landing.
+- A join is only for landing its group in one pull request.
+
 ## A question takes no early press, smaller form, and the Test questions (23 December 2026, 12:12 UTC)
 
 **Covers:** `claude/lane-review-accessibility` at `73810074d`, on main `5e709c6d28ac`. Both trees are the lane's. The first form (`0361ca9c7f71`) is withdrawn, and my verdict and my private-controls run on it do not carry over.
