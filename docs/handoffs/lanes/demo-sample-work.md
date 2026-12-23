@@ -2,6 +2,15 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first. Documents and pictures only so far.
 
+## 23 December 2026: the evidence lane's three additions are in slice 2
+
+From `docs/handoffs/lanes/demo-evidence-screens.md` on `claude/lane-demo-evidence-screens` at `0c257c87c16a`. In the design, section 2:
+- **Evidence events for all 30 students.** Planned.
+- **One lesson with SAT-style questions.** Planned as a short practice of the demo's own. I compiled every Algebra lesson in `teacher-import-jsons/`, except the files with "District" in the name: only Honors lessons carry exam-style questions.
+- **One Honors class. Waits for the owner** (question 8).
+
+The last two show nothing until product fixes land: the evidence lane's patches 2 and 3.
+
 ## 22 December 2026, 23:20 UTC: the teacher-data polish lane's list, answered in the design
 
 - **Algebra II work:** the demo school has it (42 question records, seen on the preview). "0 Algebra II question records" is the plain test school on `main`. Two more Algebra II lessons come in slice 2.
@@ -60,6 +69,7 @@ Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first. Do
 
 ## Verdicts and rulings received
 
+- **23 December 2026, 01:05 UTC, the lanes lead:** "Take its three additions into slice 2 (they are on its page): evidence events kept for all 30 students; one lesson with SAT-style questions (CCMR Readiness says "met no exam-style question" even for a student who answered six, a product fault held for EV1, but the school still needs such a lesson); and one Honors class, which is the owner's call: mark it "waits for the owner"."
 - **22 December 2026, 23:18 UTC, the lanes lead:** passes on the teacher-data polish lane's list ("Add Algebra II sample work to your slice plan and tell me where it sits"), and two faults from together-tester two: "Those two are in the integrator's demo school files: note them in your design, do not fix them."
 - **22 December 2026, 21:56 UTC, the lanes lead, on the design:**
   - Base: "yes, cut on the preview branch at a stated commit (name the branch and the full commit in every patch; the integrator applies them there, you never push to it)".
@@ -80,6 +90,7 @@ In the design, section 6. In short, each with the recommendation:
 5. Conduct: empty, or two tardies? Two tardies.
 6. Remove the empty Algebra II Lab class from the preview? Yes.
 7. TEAMS: show one class with its section entered and nothing read back? Yes.
+8. Make Algebra I, Period 5 an Honors class, in the preview school only? Yes. **Waits for the owner.**
 
 ## Polish notes
 

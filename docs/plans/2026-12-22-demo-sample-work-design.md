@@ -132,6 +132,18 @@ I checked by giving the product's own profile rule the same made-up work with th
 | Finished lessons not yet exported, in several classes | Slice 2: some lessons are left unexported |
 | A Test Cycle with all its checks answered, and students at different stages | Slice 4 |
 
+### Added to slice 2 from the evidence lane
+
+The lane `claude/lane-demo-evidence-screens` (`0c257c87c16a`) walked the evidence screens and agrees with section 1. Its three additions:
+
+| Addition | How | What it fills |
+| --- | --- | --- |
+| **Evidence events kept for all 30 students**, not only the inspector's answers | Ingestion already makes both; the seed keeps both for 10 students only | A student → Assignments → "What this student received", which says "No assignment evidence yet" for the other 20. It also feeds mastery and goals (slice 3), so the whole class has them |
+| **One lesson with SAT-style questions**, answered by most of Algebra II, Period 3 | A short practice written for the demo with our own numbers, compiled like the demo's other lessons, graded by the server. In the import folder searched, only Honors lessons carry exam-style questions, nearly all of them one or two, so none suits a Standard class | CCMR Readiness, **but not yet**: the product drops the exam's name on the way to that screen. The evidence lane holds that fix until EV1 |
+| **One Honors class. Waits for the owner** (question 8) | Algebra I, Period 5 becomes Honors, in the preview school only. No new people. It gets Properties of Integer Exponents, Honors | The Honors mix in Setup, **but not yet**: that screen has the same fault as decision 69 (B), and needs the evidence lane's patch 3 |
+
+**What slice 2 will not cure:** the Gradebook's "Rigor varied" after **Check delivered rigor**. It is a product fault, and the evidence lane has the fix.
+
 ### Two faults in the demo school's own files (raised, not fixed here)
 
 Both are in files the integrator holds. They were found by together-tester two.
@@ -220,7 +232,7 @@ Two test stand-ins were needed: the server's own "as if this switch were on" hel
 | Slice | What | Needs |
 | --- | --- | --- |
 | 1 | The five "fix first" screens, and the every-screen check | Question 2 for Attendance |
-| 2 | The start-time builder; earlier lessons; Period 1 and Period 5 at work; answers kept for all | The integrator's word on `scripts/` |
+| 2 | The start-time builder; earlier lessons; Period 1 and Period 5 at work; answers **and evidence events** kept for all; one SAT-style practice | The integrator's word on `scripts/`; question 8 for the Honors class |
 | 3 | Mastery, goals, My Math Path sessions | Slice 2 |
 | 4 | Practice tests, one Test Cycle | Slice 2 |
 | 5 | Contacts, points, questions, scratchpads | Slice 2; question 5 for Conduct |
@@ -245,6 +257,7 @@ Slice 1 is worth having alone.
 5. **Conduct: empty, or two or three tardies?** **Recommended: two tardies and nothing else.** A list of violations is a poor first impression.
 6. **The Algebra II Lab class** has four students, no lessons, and meets at the same hour as the main class, so Home shows one teacher in three rooms at once. **Recommended: remove it from the preview school only.** Periods 1 and 3 would still meet together there, on purpose: a visitor can then try a student from each.
 7. **TEAMS: may one class show a section number that the teacher has typed, with nothing read back from TEAMS?** **Recommended: yes**, so Sync shows its next step. Differences stays empty, because its numbers would have to be invented.
+8. **May Algebra I, Period 5 become an Honors class, in the preview school only?** Today no class is Honors, so a visitor cannot see how Honors differs. **Recommended: yes.** The same five students, and nothing changes in the owner's video school. **Slice 2 goes ahead without it until he answers.**
 
 ## What was not done
 
