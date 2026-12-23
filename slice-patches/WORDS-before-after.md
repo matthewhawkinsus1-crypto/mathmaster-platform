@@ -150,7 +150,7 @@ What the button selects does not change. In the new teacher view it is under TEA
 
 | | Patch | sha256 | Tree on main `5f52032a5` | Meets, of the seven looks and behaviour patches |
 | --- | --- | --- | --- | --- |
-| B | `TEKS-WORDS` | `eed474506017580a2d0ad6e030bc3b4178b28c78bba52bd0dd1867ab2949e241` | `7e5f7687711c31f21a39697043241a865c76929f` on main `0d0883f236ff` (cut again 23 December, 14:06 UTC: see "Cut again" at the end) | `TEKS-ROW-4-BOTH` (product lines), `TEKS-ITEM-ANALYSIS-NO-FALSE-ZERO` (ledger or tests only) |
+| B | `TEKS-WORDS` | `eed474506017580a2d0ad6e030bc3b4178b28c78bba52bd0dd1867ab2949e241` | `7e5f7687711c31f21a39697043241a865c76929f` on main `0d0883f236ff` (cut again 23 December, 14:05 UTC: see "Cut again" at the end) | `TEKS-ROW-4-BOTH` (product lines), `TEKS-ITEM-ANALYSIS-NO-FALSE-ZERO` (ledger or tests only) |
 | C | `STUDENT-PROFILE-WORDS` | `17dd8e1bb26ed0957d15b9388e0d5b9f7144e551daa0c09a619b5814f2fb5d3b` | `c9cd7c9f0a07adf5e9d0726fa85b89ebb310aa95` | none |
 | D | `NOT-ENOUGH-WORK-YET-WORDS` | `0cfa2335fc7053785596b88e5a1841bc831467529aff0db74aea645375bb35f8` | `49ba499783eac93a1413aab8a2407559336d873a` | none |
 | E | `STUDENTS-INTRO-WORDS` | `53561c8f5c36639f66e43b04a2c0093c60e384db06ee473bc891b80754f9f3d9` | `2d6cd1f7eacc54ccd68783b3b70980f407a3a447` | `STUDENTS-LIST-READS-CLEAR` (ledger or tests only) |
@@ -162,7 +162,7 @@ What the button selects does not change. In the new teacher view it is under TEA
 | K | `GRADE-EXPORT-REASON-WORDS` | `a0e649c3ebc6f47ac6a9686e2d94c39975603380c2395dee97057634d62eaca7` | `f1349b002cdb5164c1e9840751d501d6550bc344` | none |
 | L | `PROCTOR-MONITOR-WORDS` | `5e68de11cd2f4b828407d7c9e0b8b4c22b0b34ad8113ec279d407ab5d40185c1` | `f9852691d9d88c4b00e2ea9f9ed014caef1e279d` on main `0d0883f236ff` (cut again for main's new question before Submit; the words are the same) | `SECURE-EXAMS-BUTTONS` (product lines) |
 | M | `PARENT-CONTACTS-WORDS` | `3ae5370f92a24cd663280d2799fa21208f0029092e3cacb0b2f432c9eecea6bf` | `d9c07b93356a2296373d85014013cfd0fa9741b1` | none of the seven; `PARENT-CONTACTS-FORM` of batch three (product lines) |
-| N | `GRADES-DETAILS-WORDS` | `f301cd50608396a04939793a50eb4bddadfd4337105d46caa907d254cae06900` | `46372ecda6a123952672d31e873edae2062972ff` on main `0d0883f236ff` (cut again 23 December, 14:06 UTC: see "Cut again" at the end) | none of the seven; `GRADES-DETAILS-QUESTION-TEXT` (product lines); B (one ledger record) |
+| N | `GRADES-DETAILS-WORDS` | `f301cd50608396a04939793a50eb4bddadfd4337105d46caa907d254cae06900` | `46372ecda6a123952672d31e873edae2062972ff` on main `0d0883f236ff` (cut again 23 December, 14:05 UTC: see "Cut again" at the end) | none of the seven; `GRADES-DETAILS-QUESTION-TEXT` (product lines); B (one ledger record) |
 | O | `ACTION-CENTER-EMPTY-WORDS` | `2e02a29506c3dd829340e8d8a22796ec547364e42e160fab5e40dea96a093c18` | `be20cbc8c2e8b00d054c84db9d339366a7ce43d3`, on `44403d0d1` after `ACTION-CENTER-TABLE` | It goes on top of `ACTION-CENTER-TABLE` (product line) |
 | ~~P~~ | `GRADE-EXPORT-SELECT-WORDS`, **withdrawn** | `d5bbdeb39b524d1eea6bb91d629de3f37a267860db1be63deebc2a6ab047f530` | `18a5240aa393cee75c4655229f0dd2bc2e94a1a9`, on `e9327740c` | none; K (one ledger record) |
 

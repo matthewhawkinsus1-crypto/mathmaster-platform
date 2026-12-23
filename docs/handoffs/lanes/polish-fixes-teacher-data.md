@@ -2,7 +2,7 @@
 
 Newest first.
 
-## 2026-12-23, 14:08 UTC: every kind of question has words; six patches cut again on `0d0883f236ff`
+## 2026-12-23, 14:05 UTC: every kind of question has words; six patches cut again on `0d0883f236ff`
 
 - **Ruling, lanes lead, 14:01 UTC, in full:** "Audit three on your N 88bd34d6c2b8 and B b5572f5204e4: TAKE once the owner says yes to the words; the named edit is as strict as main's. One raise to mend BEFORE the owner is asked: "Literal" and "System" would be shown as they are; a teacher's words are "Literal equation" and "System of equations". Go through every kind name the patch can show, not only the five in the check, and list them all with what a teacher reads; cut again; a test that fails on any kind shown as its code name. N also edits accessibilityTeacherScreens and teacherScreensA11ySweep, one line each: the audit read them and has not run them; send it your runs. Main is 0d0883f236ff."
 - **Done.** All 55 kinds are listed, with what a teacher reads, at the end of `slice-patches/WORDS-before-after.md`. The new test reads the app's own lists and is red for any kind with no words or shown as its code.
@@ -20,7 +20,7 @@ Newest first.
 Each: ledger exit 0, lint exit 0, own tests pass. `TEKS-WORDS-AFTER-ROW-4-BOTH` goes on `TEKS-ROW-4-BOTH`. The old sha256 of these six are dead.
 
 - **Joined trees on `0d0883f236ff`, ledger exit 0 for both:** the 18 fixes `95aab02a3ed8491fbad06a77c648a13970d986fc`; the fixes and the wording patches `e8fffdbfa47074b266c7476390124d661336238e`. The tests the patches touch, and main's of the monitor, pass on the second: 392 of 392.
-- **N's edits to the other two browser checks were run** on the earlier cut, tree `ecfa0ee6b670`, base `c9734b4b6bbe`. The jobs that use them pass, exit 0: the ratchet, contrast and targets, contrast in the dark, keyboard and names, teacher large text 1 to 3, teacher sweep 1 to 3. Those two lines are the same in this cut.
+- **N's edits to the other two browser checks were run** on the earlier cut, tree `ecfa0ee6b670`, base `c9734b4b6bbe`. The five jobs that were red on the old heading pass, exit 0: the ratchet, contrast and targets, contrast in the dark, teacher large text 3 of 3, teacher sweep 2 of 3. Those two lines are the same in this cut.
 - **Not run yet:** the edited `responseInspectorJourneys.mjs`; it is first in the queue on the new tree, with the ratchet and the sweep's second part. The size of the longer list of words has not been measured; the first-load comparison is after them.
 - **The first 33 browser jobs, since the entries below:** `honors-ccmr`, `private-controls`, `app-urls`, `student-grade-journeys`, `browser-readability` and `pass3-student-journeys` pass. `forced-colours` at desktop size is red, by its self-test's case `math-fixed-colour` alone: a row of `KNOWN-LOCAL-RESULTS.md`. Its walk over the real screens passes.
 
