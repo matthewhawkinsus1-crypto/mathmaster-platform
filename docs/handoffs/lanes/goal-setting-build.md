@@ -40,6 +40,18 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-23 14:37 UTC: the font question is settled; nothing of this lane was held for a layout red seen in Inter
+
+- **The lead's correction of 14:36:** Inter can be wider or narrower than CI's font, so a layout result in Inter says little either way. The rule stays: not counted.
+- **Nothing was changed, held or blocked here because of a layout red.** The six held patches rest on wrong counts, words and settings.
+- **One finding does rest on measuring in Inter:** "My Path's notice is drawn where the student cannot see it" (22 December), with its polish row and its table of distances. The cause, that the page does not move to the notice, does not depend on a font. **The pixel numbers do, and are not to be quoted** until measured again.
+- **The polish row "Five tabs wrap onto two uneven lines"** was seen in Inter and is not confirmed in CI's fonts.
+- **The evidence slices' layout checks** (E2, E2 in the new view, E3, all of 22 December) were made in Inter. They are to be run again in CI's fonts at the January restack. No verdict here is reversed.
+- None of the six patches changes text in a monospace font.
+- **The two jobs that ended the old run,** on `c9734b4b6bbe`, in Inter: `teacher-case-review` pass, `app-urls` pass. Behaviour, kept.
+- **The new run** started at 14:21 on the rig at `933dde7ac`, which stands. What starts after its 39 jobs uses the rig at `d0076d4e5`.
+- **Green mains in CI:** `c9734b4b6bbe` (51305968648) and `480698680928` (51336252151), reported by the lanes lead. `0d0883f236ff` has no result yet.
+
 ## 2026-12-23 14:14 UTC: every browser result so far was drawn in Inter, not in CI's font; the layout ones are NOT COUNTED
 
 The lanes lead's ruling of 14:12. These containers draw text in Inter; CI draws it in the wider DejaVu Sans. No lane file here ever set `FONTCONFIG_FILE`, so every browser run and every picture of this lane before this section is in Inter. The shared rig is now at `933dde7ac`, which draws in CI's fonts.
@@ -54,7 +66,7 @@ The lanes lead's ruling of 14:12. These containers draw text in Inter; CI draws 
 
 **Audit two's TAKE** on fault 4, the given week, the teacher heading and the planned list did not come from these jobs, but its condition "CI's checks" did: that condition is open until the runs below end.
 
-**Every picture on this branch is in Inter:** `slice-patches/given-week/`, `slice-patches/weekly-path-settings/`, `slice-patches/evidence/`, `slice-patches/q253/` if any, and `docs/plans/2026-12-22-goal-setting-owner-sheet/`. The ones for the owner are to be taken again when next touched.
+**Every picture on this branch is in Inter:** `slice-patches/given-week/`, `slice-patches/weekly-path-settings/`, `slice-patches/evidence/` and `docs/plans/2026-12-22-goal-setting-owner-sheet/`. The ones for the owner are to be taken again when next touched.
 
 **The run on `c9734b4b6bbe` stops** when its two running jobs end; its other jobs would not count. **In its place, every one of its jobs runs in CI's fonts on the newest main:** 57 browser jobs (39 with layout first, 18 journeys after), on the six joined on `0d0883f236ff` (tree `821df75c68c1`), with the secure exam job also run with `--still-window`. I chose the newest main and not the old tree, because the old tree's result would have to be made again on this one. If a job goes red there, that job is run on main alone in the same fonts. The node and emulator checks run between the two groups.
 
