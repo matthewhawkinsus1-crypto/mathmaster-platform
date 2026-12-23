@@ -113,6 +113,21 @@ From `claude/lane-polish-fixes` (`1c4b0fd3c`), eight files on main `e9327740c` w
 - My own full run on the last tree, in 12 parts: 22,254 tests, 22,252 pass, 0 fail, 2 skipped.
 - **The set is still not ready to land.** The lane says "The keyboard link is not printed" in file 04, one of audit nine's, fails the large-text browser walk that CI runs. My run has only the platform tests, so it could not show this. The set will be cut again.
 
+### New courses: the Unit Circle's fixes (`PRECALCULUS-F2-UNIT-CIRCLE-FIXES`, switch off)
+
+sha256 `d5f767485681`, on `eba5131be4ee` (the head of `NEW-COURSES-LIVE-TITLES`), tree `5627e75442f4`. **TAKE.** The four things I asked for on `PRECALCULUS-F-UNIT-CIRCLE` before the switch goes on are done, and nothing else is owed on the screen. All browser work here was drawn in GitHub's font.
+
+- **A swipe scrolls:** my own 200 px swipe up the turning circle now scrolls the page at 390x844, 390x664 and 683x384, and turns nothing.
+- **One finger only:** a second finger resting on the circle and six small movements leave "2 marks counterclockwise" as it was. Before, they made it two whole turns and 14 marks.
+- **Labels are in the names,** and in the turning circle's spoken value.
+- **The checks are there:** the drawing upside down and the missing limit, both green last time, are red.
+- **The new wide grab area is not drawn** in a Windows contrast theme, light or dark. A press on the mark next to the side still turns to it, Undo takes a turn back, and an arrow key pressed during a drag does not make the drag jump.
+- **What was left to decide:** a quarter-turn answer is no longer written on the circle; a press on the start mark goes back to the start; Home and End work on the marking circle. A press keeps the way the student is turning, so mark 6 pressed while turning clockwise gives 18 marks clockwise.
+- Off build the same as the base, file by file (784 files). Ledger 0 against main `32a5b9bb41f4`; lint 0. Courses on, a student's Home stays 695.2 KB.
+- `unitCircle` and `planeFigures` browser checks exit 0. The 23 related platform test files: 297 tests, 297 pass.
+- Eleven faults of mine, 10 red. **The green one is worth a check, and does not hold the patch:** a screen reader can press a mark without saying where on the screen it is. The code handles that, and I saw it work, but no test would notice if it stopped.
+- Not run by me: the full suite on this tree (the lane's: 22,317 tests, 22,315 pass, 0 fail, 2 skipped), a real phone, Safari or a real screen reader. The marking file's one change, which labels a question may have, is for a grading auditor too. The owner has not seen the words.
+
 ### New courses: titles that arrive late (`NEW-COURSES-LIVE-TITLES`, switch off)
 
 sha256 `c40a8a625851`, on `5e97bb539adf` (the head of `PRECALCULUS-F-UNIT-CIRCLE`), tree `ef6f8e5e9521`. **TAKE.** Nothing is owed. It settles both things I asked for on `COURSES-FIRST-LOAD`.
