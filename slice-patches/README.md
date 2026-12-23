@@ -6,9 +6,11 @@
 
 `npm run -s test:platform` on batches five to seventeen joined, on main `0d0883f236ff`, tree `fe1fadceb08c`, 23 December: **22,367 tests, 22,365 pass, 0 fail, 2 skipped.** It holds every patch on this page at its latest cut, but for `PROJECTOR-LOBBY-START` (its first cut) and `SUBMIT-STAYS-READY-TESTS` and `TEKS-AND-TEST-BUTTONS-ON-ROW-509` (not in it).
 
-Shared walks on batches five to sixteen: accessibility sweep, accessibility certification and large text for teachers exit 0. Large text for students and forced colours are running. Batch seventeen's walks follow.
+**Again on the newer main** `c31cb695c453` (after #941 and #948), tree `279287a20171`: **22,529 tests, 22,527 pass, 0 fail, 2 skipped.** This one holds `PROJECTOR-LOBBY-START` at its second cut. The two files named above as not in it are not in this one either.
 
-**On main `dc8f618d28a3`** (after #936 and #946), 23 December: every patch and landing file applies cleanly, except two that clash in one ledger record file each: `COUNTDOWN-IN-ITS-BOX` (`LiveChallengeStudent.jsx.json`) and `GRADES-OPENS-ON-WORK` (`TeacherWorkspace.jsx.json`). For the first, keep main's records and add only the patch's own two; keeping both sides whole brings back ten records that #936 removed. For the second, keep both sides. Records stay sorted by key. Merged so, the ledger check exits 0 for each: trees `368aade6d987` and `96d4bfa4c03b`. The program files do not clash. Batches five to twelve were tried in order, each other patch alone. No tests were run on this main.
+Shared walks on batches five to sixteen: accessibility sweep, accessibility certification and large text for teachers exit 0. All five are running on the newer tree, batch seventeen included.
+
+**On main `dc8f618d28a3`** (after #936 and #946), 23 December: every patch and landing file applies cleanly, except two that clash in one ledger record file each: `COUNTDOWN-IN-ITS-BOX` (`LiveChallengeStudent.jsx.json`) and `GRADES-OPENS-ON-WORK` (`TeacherWorkspace.jsx.json`). For the first, keep main's records and add only the patch's own two; keeping both sides whole brings back ten records that #936 removed. For the second, keep both sides. Records stay sorted by key. Merged so, the ledger check exits 0 for each: trees `368aade6d987` and `96d4bfa4c03b`. The program files do not clash. Batches five to twelve were tried in order, each other patch alone. The full run on the next main is below.
 
 ## Batches five to twelve, as landing files
 
@@ -40,7 +42,7 @@ The full run and the walks are at the top of this page.
 
 **A very long projector title** still ends in "…" on a wide screen, so that the round below keeps its height.
 
-**Audit eleven:** the first three TAKE once a full run is clean. `PROJECTOR-LOBBY-START`, second cut: TAKE once a full run that holds it is clean. In the first cut, Tab skipped "Start Challenge" where the words above it scroll. Now Tab stops once on those words, at every text size, then on the button. The browser check also presses the button by keyboard alone.
+**Audit eleven:** the first three TAKE once a full run is clean. `PROJECTOR-LOBBY-START`, second cut: TAKE once a full run that holds it is clean; that run is clean. In the first cut, Tab skipped "Start Challenge" where the words above it scroll. Now Tab stops once on those words, at every text size, then on the button. The browser check also presses the button by keyboard alone.
 
 **Row 116 waits.** The notice "Choose the class and dates" belongs in the form it covers, in the same words. `A11Y-W-ASSIGN-FROM-LIBRARY` and `assign-to-class-focus` (two other lanes) change that form, and one checks the notice. It is to be built once they land.
 
