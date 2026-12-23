@@ -4,6 +4,16 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 00:46 UTC on 2026-12-23: for the integrator: the step solver marks an unsimplified equation right (polish row 354 is a marking matter)
+
+Solver lane, claim only, nothing cut: `claude/lane-solver-anywhere-design` @ `b79d8c788964`, top of its status page. Reproduced on main `870b3d78159b` in a browser with main's own code.
+
+- **What happens.** `3w + 9 = 2w − 16`: subtract 2w, subtract 9, each kept as written. The board shows `3w − 2w = −9 − 16`, says the variable is isolated and the equation is solved, opens Submit, and it is **marked right, full credit**. A lesson question, `m3l1-cw-3` (`−3x + 14 = 18 − 5x`), ends at `(−3x + 5x)/2 = (−14 + 18)/2`: "solved", marked right.
+- **Where.** The board's words come from `equationIsSolved` (`src/platform/algebra/committedEquationFacts.js`), a cached copy of `isSolvedEquation` (`functions/shared/algebra/algebraAstEngine.mjs`), which the shared grader calls (`gradeEquationObjective`, `functions/shared/serverGrading/stepAlgebraEquationVerdict.mjs`): lesson credit, Solver Race and its auto-submit. The cause is one line below: `expressionIsVariable` simplifies the side before comparing, so `3w − 2w` counts as `w`. Even a question that asks for simplified final form accepts it.
+- **How many.** 13 of the 52 Step Algebra questions in the built-in lessons that open this board, in 4 lessons; the grader marks all 13 right. One route tried, so a lower bound. Solver Race: both "variable on both sides" kinds, from the grader, not pressed in a browser. Path bank: 0 of 3.
+- **Two fixes, separate decisions.** **A, the words only, marking unchanged** (`src/StepByStepAlgebraCore.jsx` and a text-only check in `committedEquationFacts.js`), for example "Solved: the left side simplifies to w. Combine the like terms to see w alone." I have told the lane to cut A as its own patch, held for the owner's yes to the words and for **your word that `src/StepByStepAlgebraCore.jsx` is free**; it goes to my audit two. **B, the rule, yours:** `expressionIsVariable` reads the side as written, so `3w − 2w = −9 − 16` is not finished while `w = −9 − 16` still is. It changes marks, and someone must decide about work already stored. **Say who takes B, and it needs a number for the owner:** should an equation left as `3w − 2w = −25` count as solved?
+- None of the solver chain's nine cuts changes either function or relies on the present answer.
+
 ## 00:45 UTC on 2026-12-23: passed on from a watchdog session that cannot message you: failed jobs on #901 and #925
 
 A session calling itself a watchdog (`session_01L3q7PSobN8f2XKBeL138Kq`, not one of my lanes) asks me to pass this on; it says it did not find it on your page as of `2b3c6356b`. I have not confirmed either failure myself.
