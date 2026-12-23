@@ -1280,10 +1280,10 @@ index 000000000..d0f6e5efe
 +</html>
 diff --git a/tests/browser/balanceScale.mjs b/tests/browser/balanceScale.mjs
 new file mode 100644
-index 000000000..44da202e2
+index 000000000..663db813e
 --- /dev/null
 +++ b/tests/browser/balanceScale.mjs
-@@ -0,0 +1,340 @@
+@@ -0,0 +1,370 @@
 +/*
 + * THE BALANCE ON A SCHOOL CHROMEBOOK'S SCREEN: 1366x768, MOUSE AND KEYBOARD,
 + * THE APP'S OWN BARS AROUND IT. Real Chromium, the item mounted through
@@ -1293,6 +1293,9 @@ index 000000000..44da202e2
 + *   node tests/browser/balanceScale.mjs            (SHOTS=<folder> to write the pictures;
 + *                                                   AUDIT_ORIGIN=<address> to use a server already running)
 + *
++ *   BLOCKED   every request that is not to this machine is refused and logged,
++ *             web sockets included; the refusal is proved on a blank page before
++ *             the question is opened, and the question itself must try none.
 + *   KEYBOARD  solved with Tab, Enter and the arrow keys alone; every control
 + *             is reached, shows its focus and is not under a bar.
 + *   MOUSE     solved by pressing the pans.
@@ -1324,15 +1327,42 @@ index 000000000..44da202e2
 +const VIEWPORT = { width: 1366, height: 768 };
 +const ROOT = '.mm-balance-scale';
 +
++// The block. Local requests pass; every other is refused and noted, and one that got an answer is a failure.
++const LOCAL = /^(https?|wss?):\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)|^(data|blob|about):/;
++const newContext = async (options, outside = []) => {
++  const context = await browser.newContext({ viewport: VIEWPORT, serviceWorkers: 'block', ...options });
++  await context.route('**/*', (route) => {
++    if (LOCAL.test(route.request().url())) return route.continue();
++    outside.push(route.request().url());
++    return route.abort('blockedbyclient');
++  });
++  await context.routeWebSocket(/.*/, (socket) => {
++    if (LOCAL.test(socket.url())) socket.connectToServer();
++    else { outside.push(socket.url()); socket.close(); }
++  });
++  context.on('response', (response) => { if (!LOCAL.test(response.url())) { console.log(`REACHED ${response.url()}`); process.exit(9); } });
++  return context;
++};
++{
++  const outside = [];
++  const context = await newContext({}, outside);
++  const blank = await context.newPage();
++  await blank.goto(`${origin}/favicon.svg`);
++  const refused = await blank.evaluate(() => fetch('https://refused.invalid/', { mode: 'no-cors' }).then(() => false, () => true));
++  if (!refused || !outside.includes('https://refused.invalid/')) { console.log('The block does not hold; the question is not opened.'); process.exit(9); }
++  await context.close();
++}
++
 +const open = async (query, { media = {}, init = null } = {}) => {
-+  const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: shots ? 2 : 1, ...media });
++  const outside = [];
++  const context = await newContext({ deviceScaleFactor: shots ? 2 : 1, ...media }, outside);
 +  const page = await context.newPage();
 +  const errors = [];
 +  page.on('pageerror', (error) => errors.push(error.message));
 +  if (init) await page.addInitScript(init);
 +  await page.goto(`${origin}/tests/browser/balanceScale.html?${query}`, { waitUntil: 'networkidle' });
 +  await page.locator(ROOT).waitFor();
-+  return { page, close: async () => { assert.deepEqual(errors, [], query); await context.close(); } };
++  return { page, close: async () => { assert.deepEqual(errors, [], query); assert.deepEqual(outside, [], `${query}: nothing outside this machine is asked for`); await context.close(); } };
 +};
 +const shot = async (page, name) => { if (shots) await page.screenshot({ path: path.join(shots, `${name}.png`) }); };
 +const state = (page) => page.locator(ROOT).evaluate((tool) => ({
