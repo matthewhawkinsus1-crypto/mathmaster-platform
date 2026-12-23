@@ -17,6 +17,8 @@ Results on the old main `32a5b9bb4`, before this cut (each a full platform suite
 
 **The tool-sample lane's later patches** (2, 6, 10, 11, 12, 13b, 14, 15 on `claude/lane-tool-sample-never-graded`), tried both ways round on that base. Theirs first: all of theirs apply, then patches 1 to 4 apply and patch 5 clashes in one ledger record only, so 5 to 7 would be cut once more. These first: their 11, 14 and 15 apply; their 2, 6, 10, 12 and 13b clash with patch 5. The integrator decides the order.
 
+**The integrator's order: theirs first.** So patches 5 to 7 were cut a third time, on main `0d0883f236ff` + 946 + the tool-sample lane's 2, 6, 10, 11, 12, 13b, 14, 15 (branch `claude/lane-tool-sample-never-graded` at `9a078e256`); base tree `0ef74fe77a54`. Records only: every one of the 56 files still gains and loses the same lines, and none of the base's ledger entries is lost. The table and the gates below are for this base. If their 13b changes, the records of 5 to 7 are cut again. Known from the grading auditor: the polish lane's SUBMIT-STAYS-READY and these patches write the same ledger record, `src/QuestionEngine.jsx.json`; whichever lands second writes it again.
+
 **What would force another cut**, tried by merging each open pull request onto main `0d0883f236ff` and applying these patches on top:
 
 - #944: already merged; all seven still apply.
@@ -49,10 +51,10 @@ The owner's decisions of 22 December that this follows: the meeting point is a d
 
 | Patch | Applies onto | Made from (commits on the branch) | Tree after | sha256 of the file | Commits in the file | Full platform suite on that tree |
 |---|---|---|---|---|---|---|
-| `PLANE-SPACE-1-SWITCH.patch` | main `0d0883f236ff` with pull request 946 (`4b07fd7176`) merged in, tree `cb25ed700f72` | `32a5b9bb4..44bf2ffac` picked onto the new main (two clashes, both sides kept), then the blank rule from patch 6's commit and the ledger records keyed again | `f82a6c65d75e1e9c4e71ce9d638fb5b71ab57eec` | `e184ca11b56d4b2c0ece7f1de79df4ab0990c93e535545a816de414121744f7c` | 5 | not run yet |
-| `PLANE-SPACE-2-BUILD.patch` | `PLANE-SPACE-1-SWITCH` | `44bf2ffac..c23c7e352`, `b3a9f836c`, `5291bf28d` , `ebe544735` and `0acface7f` (the parts for this patch) | `fb9713ee404c2e575138f87ff650cb8c99a6bb9c` | `f6e876cf80ad7fd0da4fd259426d7637f842def56f3e911c5da2809c9a992f9f` | 6 | not run yet |
-| `PLANE-SPACE-3-TURN.patch` | `PLANE-SPACE-2-BUILD` | `c23c7e352..e16b6aee6`, `5291bf28d` , `ebe544735` and `0acface7f` (the parts for this patch) | `8d6231b2537409f871ead3bebfd12a2e25f5c91e` | `14ee94e7a3288699f9a50c885dc47c6b328e6db821ffd0f50d796ff2e3651514` | 3 | not run yet |
-| `PLANE-SPACE-4-FIT.patch` | `PLANE-SPACE-3-TURN` | `e16b6aee6..eee58c04d` | `c736d75567220b9fa6c8b6a3da02db56bf5e17b2` | `72b11d6a89430abcf19c432f29005b77eb37bf6e1e6c5edcc0174e5f9e653f41` | 4 | not run yet |
+| `PLANE-SPACE-1-SWITCH.patch` | main `0d0883f236ff` with pull request 946 (`4b07fd7176`) merged in and then the tool-sample patches 2, 6, 10, 11, 12, 13b, 14, 15; tree `0ef74fe77a54` | `32a5b9bb4..44bf2ffac` picked onto the new main (two clashes, both sides kept), then the blank rule from patch 6's commit and the ledger records keyed again | `090a5dc81d065dae9801ecaecbe44bb38e69de67` | `e184ca11b56d4b2c0ece7f1de79df4ab0990c93e535545a816de414121744f7c` | 5 | not run yet |
+| `PLANE-SPACE-2-BUILD.patch` | `PLANE-SPACE-1-SWITCH` | `44bf2ffac..c23c7e352`, `b3a9f836c`, `5291bf28d` , `ebe544735` and `0acface7f` (the parts for this patch) | `6ac72992d226a18004082a1f475552e787cccce9` | `f6e876cf80ad7fd0da4fd259426d7637f842def56f3e911c5da2809c9a992f9f` | 6 | not run yet |
+| `PLANE-SPACE-3-TURN.patch` | `PLANE-SPACE-2-BUILD` | `c23c7e352..e16b6aee6`, `5291bf28d` , `ebe544735` and `0acface7f` (the parts for this patch) | `b85bc88cd2891bb9cac37cce7330ae4349d2e9a8` | `14ee94e7a3288699f9a50c885dc47c6b328e6db821ffd0f50d796ff2e3651514` | 3 | not run yet |
+| `PLANE-SPACE-4-FIT.patch` | `PLANE-SPACE-3-TURN` | `e16b6aee6..eee58c04d` | `d91bf3b052e45b74fb386600d6bcb992151622fd` | `72b11d6a89430abcf19c432f29005b77eb37bf6e1e6c5edcc0174e5f9e653f41` | 4 | not run yet |
 
 Patches 1 to 6 are the tool and its tests. Patch 7 is the lesson, lands last, and can be left out: the tool lands without it.
 
