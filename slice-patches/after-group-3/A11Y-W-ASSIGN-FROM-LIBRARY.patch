@@ -1,16 +1,18 @@
-From efefdeccd56a8d40766b565497dfe00dae8220ac Mon Sep 17 00:00:00 2001
-From: x <x@x>
-Date: Tue, 22 Dec 2026 23:37:14 +0000
-Subject: [PATCH] W
+From 7c7c5f09e4dbd779d9775e2c21ba9efa873d6559 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 00:43:52 +0000
+Subject: [PATCH] Library: Assign to class takes the keyboard to the lesson's
+ dates and classes
 
+Claude-Session: https://claude.ai/code/session_01CM3eFiPhKYg7f9JfFLSirY
 ---
- .../accessibility-assign-from-library.md      | 10 ++++++++
- .../app/teacher/assignmentsTabView.jsx.json   |  2 ++
- .../src/app/teacher/datesFormFocus.js.json    |  3 +++
- src/app/teacher/assignmentsTabView.jsx        |  3 ++-
- src/app/teacher/datesFormFocus.js             | 21 ++++++++++++++++
- .../cases/assign-from-library.mjs             | 25 +++++++++++++++++++
- 6 files changed, 63 insertions(+), 1 deletion(-)
+ .../accessibility-assign-from-library.md      | 10 ++++
+ .../app/teacher/assignmentsTabView.jsx.json   |  2 +
+ .../src/app/teacher/datesFormFocus.js.json    |  3 +
+ src/app/teacher/assignmentsTabView.jsx        |  3 +-
+ src/app/teacher/datesFormFocus.js             | 21 +++++++
+ .../cases/assign-from-library.mjs             | 57 +++++++++++++++++++
+ 6 files changed, 95 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/notes/accessibility-assign-from-library.md
  create mode 100644 docs/plans/switch-ledger/src/app/teacher/datesFormFocus.js.json
  create mode 100644 src/app/teacher/datesFormFocus.js
@@ -107,13 +109,13 @@ index 0000000000000000000000000000000000000000..e451980ce75b9cee84bb3c2e6b2cdf41
 +};
 diff --git a/tests/browser/accessibilityFixes/cases/assign-from-library.mjs b/tests/browser/accessibilityFixes/cases/assign-from-library.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..8cfb114550cac1f43be67dd5ed9fa21d56cb3cc4
+index 0000000000000000000000000000000000000000..80f6ff3d44ec0608a06d836012499fd936b3c054
 --- /dev/null
 +++ b/tests/browser/accessibilityFixes/cases/assign-from-library.mjs
-@@ -0,0 +1,25 @@
+@@ -0,0 +1,57 @@
 +/* "Assign to class" in the Library opens the lesson's dates and classes on another screen: the keyboard goes with it. */
 +const pressed = async (page, button) => { await button.focus(); await page.keyboard.press('Enter'); };
-+const casesFor = ([mark, library, where]) => [
++const casesFor = ([mark, library, where, assignments]) => [
 +  {
 +    id: `G6${mark}`, wcag: '2.4.3', says: `${where}"Assign to class" takes the keyboard to the lesson's dates and classes, and Cancel leaves it by the lesson`,
 +    run: (kit) => kit.withPage({}, async (page) => {
@@ -133,9 +135,41 @@ index 0000000000000000000000000000000000000000..8cfb114550cac1f43be67dd5ed9fa21d
 +      return [/^div "Dates and classes: ./.test(opened) && inWindow && next && /^(summary|button) "./.test(closed), `after the press: ${opened}${inWindow ? '' : ', out of the window'}; one Tab on: ${next ? 'Regular due' : 'elsewhere'}; after Cancel: ${closed}`];
 +    }),
 +  },
++  {
++    id: `G6-menu${mark}`, wcag: '2.4.3', says: `${where}dates and classes opened from a lesson's own menu leave the keyboard on the menu's button, and Cancel gives it back`,
++    run: (kit) => kit.withPage({}, async (page) => {
++      await kit.openScene(page, ...assignments);
++      const card = page.locator('[data-assignment-card]').filter({ has: page.locator('[aria-haspopup="menu"]') }).first();
++      const menu = card.locator('[aria-haspopup="menu"]').first();
++      const onMenu = () => menu.evaluate((button) => button === document.activeElement); // eslint-disable-line no-undef
++      const due = card.getByLabel('Regular due');
++      const cancel = card.getByRole('button', { name: 'Cancel' });
++      const open = async () => {
++        await pressed(page, menu);
++        await pressed(page, page.getByRole('menuitem', { name: /dates/i }).first());
++        await due.waitFor({ timeout: 30_000 });
++        await page.waitForTimeout(500);
++      };
++      await open();
++      const opened = await onMenu();
++      await pressed(page, cancel);
++      await due.waitFor({ state: 'detached' });
++      await page.waitForTimeout(400);
++      const closed = [await onMenu(), await kit.focused(page)];
++      // Closed while the keyboard is somewhere else: it stays there.
++      await open();
++      const elsewhere = page.locator('nav button').first();
++      await elsewhere.focus();
++      await cancel.evaluate((button) => button.click());
++      await due.waitFor({ state: 'detached' });
++      await page.waitForTimeout(400);
++      const left = await elsewhere.evaluate((button) => button === document.activeElement); // eslint-disable-line no-undef
++      return [opened && closed[0] && left, `once open: ${opened ? 'the menu button' : 'elsewhere'}; after Cancel: ${closed[1]}; from elsewhere: ${left ? 'left there' : 'moved'}`];
++    }),
++  },
 +];
 +
-+export default [['', ['teacher-library'], ''], ['-new', ['teacher-new-plan', 'library'], 'in the new view, ']].flatMap(casesFor);
++export default [['', ['teacher-library'], '', ['teacher-assignments']], ['-new', ['teacher-new-plan', 'library'], 'in the new view, ', ['teacher-new-plan', 'assignments']]].flatMap(casesFor);
 -- 
 2.43.0
 
