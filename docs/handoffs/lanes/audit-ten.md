@@ -13,7 +13,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | DOL-QUIZ-SERVER-MARKED-ONLY, third cut `89825882fde4…` | **TAKE, FINAL.** My full run is clean. Do not land `dd587c6469b7…`: it fails three Pre-Flight test files. Owner's yes, teachers see it |
 | AUDIT-SERVER-MARKED-ONLY, recut `6220acbbe6da…`, on top of it | **TAKE, FINAL**, with that cut of DOL-QUIZ |
 | TEST-SERVER-MARKED-ONLY `22054d05dbfb…`, on DOL-QUIZ and AUDIT | **TAKE**, once a full run is clean |
-| SECURE-TEST-ON-HOLD, fourth cut `d61a97231f16…`, on main `e9327740c` | **TAKE**, once a full run is clean. Replaces every earlier cut: `2ab1ae2fd3dd…`, `a9219b66e6a8…`, `05e5d8b63fcb…` |
+| SECURE-TEST-ON-HOLD, fifth cut `cb92e691ea4c…`, on main `e9327740c` | **TAKE**, once a full run is clean. Replaces every earlier cut, `d61a97231f16…` and `2ab1ae2fd3dd…` included |
 | SERVER-DECIDES-EVERY-MARK, second cut `c46d2edcebda…`, on CLIENT-VERDICT | **TAKE, FINAL.** The lane's full run on this tree is clean: 22,166 tests, 0 fail. Nothing owed |
 | STEP-CREDIT-FOR-PROGRESS `e6dede758ba4…`, on SERVER-DECIDES-EVERY-MARK | **TAKE WITH CHANGES**: some correct work, completing the square among it, now ends with less step credit. The rest is with the lane by message |
 | GREYED-SUBMIT-IS-REACHABLE `6547ac985199…`, on BLANK-SUBMIT | **TAKE**; the lane's full run is clean |
@@ -942,6 +942,15 @@ Asked: does a student copy show an answer, and is every answer on a key right? I
 - **Smaller:** a dilation by 1/3 prints "a factor of 0.333333333", and its rule "(0.333333333x, 0.333333333y)". Both are marked right, but a teacher would write 1/3.
 - **Switches off:** 0 of 783 built files differ from GEOMETRY-A6. Ledger 0 from main and from A6, lint 0, its 9 tests pass.
 - **Not run by me:** the full suite, the PDF in a browser.
+
+## SECURE-TEST-ON-HOLD, fifth cut (`cb92e691ea4c…`, on main `e9327740c`, tree `b972ee5b6234`): TAKE, once a full run is clean
+
+Everything found on the fourth cut, below, still holds. Only what I asked for changed:
+
+- Five cards opened at once now all show the one Retest that was made.
+- The two tests owed are in, and the two faults that stayed green are red. Five of my faults run again on this cut: 5 of 5 red.
+- The lane's page now tells the owner that Corrections can still show a held question, also to a student who never began.
+- All 18 emulator files that touch a Test pass: 201 of 201. Its own test passed four times out of four. Ledger 0, lint 0. **Not run:** the full suite, the build, the callable suite, and the tree with TEST-SERVER-MARKED-ONLY (the lane's runs, going now).
 
 ## SECURE-TEST-ON-HOLD, fourth cut (`d61a97231f16…`, on main `e9327740c`, tree `c9952ab2d91d`): TAKE, once a full run is clean
 
