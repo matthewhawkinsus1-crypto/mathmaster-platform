@@ -30,6 +30,8 @@ Commit it as a merge, not a squash.
 | `classroomStepsJourneys`, the step beside it | Exit 0 |
 | First load against that main, as written and as downloaded | Sign-in 0 / 0, student Home +187 / +54, teacher Home +187 / +46 |
 
-The browser checks and first-load numbers were taken on the first base, which has the same program files. The full platform suite is running on the tree before this one, `022434f4d97e`. Not run here: the emulator suites.
+The browser checks and first-load numbers were taken on the first base, which has the same program files. The full platform suite on the tree before this one, `022434f4d97e`: see the last line here. Not run here: the emulator suites.
 
 Audit eleven: **confirmed** on all three bases, by these steps, same trees. It did not run the related tests, the browser check or a full suite.
+
+**Full platform suite** on `022434f4d97e`: 22,679 run, 22,677 pass, 0 fail, 2 skipped. The tree to land, `8f3e76bedf2d`, differs from it only in two test files of #954; the platform test among them passes there.
