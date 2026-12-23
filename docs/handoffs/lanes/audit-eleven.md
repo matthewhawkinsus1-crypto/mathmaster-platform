@@ -3238,6 +3238,35 @@ failed to apply):
 These are my ids, for the lanes to match when they recut; the right-hand trees differ from the left only in that
 one test file. Nothing was built or tested on them.
 
+### Replaced a third time: #954 gets a tests-only mend (22:30 UTC)
+
+#954 is to get one more commit to mend its red forced-colours jobs: `JOIN-954/954-MEND.patch`,
+sha256 starting `81f841487896`, on `96ae078d0775`, lane branch at `68b29f4ca`. Two files, both tests
+(`tests/browser/accessibilityTeacherScreens.mjs`, `tests/platform/accessibilityCertificationContract.test.mjs`).
+The join patch is unchanged (`cddf6727bb34`).
+
+Rebuilt by me: mended head tree `c20a65d43b1d`, as stated; merged with `272a602a8726`, the same 14 record
+conflicts and no other; join tree `6d49b3ce52b6`, as stated; ledger exit 0; it differs from `5484d6cba793` in those
+two files only; no workflow touched. The contract test and the Administration test pass on it (run by me, those two
+files only). **Tree confirmed.** Whether the mended check is any weaker is audit ten's question, not answered
+here. The mend is not yet on #954's branch.
+
+The same downstream files again, applied by me on `6d49b3ce52b6`, all unchanged and none failing:
+
+| What | Tree on `6d49b3ce52b6` |
+| --- | --- |
+| Plane Space, after patch 8 | `008d7cd78ab2` |
+| Places set, after groups 2 to 4 | `ad45a8136375` |
+| Places set, the end | `b2fc2bf41c6a` |
+| 05-I on the places set's end | `ba4c84370dda` |
+| #934 joined | `8f3e76bedf2d` |
+| #960 joined | `8bdfb4582d11` |
+| #962 joined | `7b4ef527d9bd` |
+| All three joined (no conflict; ledger exit 0) | `0a61547b01f9` |
+| ROW-405 on the three | `312020a39693` |
+
+The ids in the table above this one are withdrawn with their base. Nothing built or tested on the new ones.
+
 ## Fifty-first round, 23 December: Plane Space in a straight line on #954 joined with main
 
 At the integrator's request, records only. The base is the join confirmed just above, tree `29a1c4f6fc05`. Lane
