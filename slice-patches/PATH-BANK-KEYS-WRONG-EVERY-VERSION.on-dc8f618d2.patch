@@ -1,0 +1,678 @@
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
+new file mode 100644
+index 000000000..32aabd3fd
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
+@@ -0,0 +1,7 @@
++[
++{"key":"08ed97b9b445bfa4","at":"+26771","box":"d","what":"A fix (the integrator, 2026-12-22): familyVersion moves up by one with the corrected key, so an old copy of the question can be told from the new one."},
++{"key":"08ed97b9b445bfa4#2","at":"+149637","box":"d","what":"A fix (the integrator, 2026-12-22): familyVersion moves up by one with the corrected key, so an old copy of the question can be told from the new one."},
++{"key":"9e8833940a5d26c0","at":"+26828","box":"d","what":"A fix (the lanes lead, 2026-12-22): content only, the ASVAB seed built from its drafts by scripts/build-asvab-bank.mjs. 8.8C solve-across-a-bracket is keyed by the number that solves its equation (it was keyed u-w; the solution is u), and 6.2D least-of-four-negatives keys a fraction just below -a (it was just above)."},
++{"key":"b4e5673daf789f99","at":"+149693,2","box":"d","what":"A fix (the lanes lead, 2026-12-22): content only, the ASVAB seed built from its drafts by scripts/build-asvab-bank.mjs. 8.8C solve-across-a-bracket is keyed by the number that solves its equation (it was keyed u-w; the solution is u), and 6.2D least-of-four-negatives keys a fraction just below -a (it was just above)."},
++{"key":"fdec51f6996b262e","at":"+149702","box":"d","what":"A fix (the lanes lead, 2026-12-22): content only, the ASVAB seed built from its drafts by scripts/build-asvab-bank.mjs. 8.8C solve-across-a-bracket is keyed by the number that solves its equation (it was keyed u-w; the solution is u), and 6.2D least-of-four-negatives keys a fraction just below -a (it was just above)."}
++]
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
+new file mode 100644
+index 000000000..09be27cc7
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
+@@ -0,0 +1,7 @@
++[
++{"key":"1e2c81b9b9df068c","at":"+9264","box":"d","what":"A fix (the lanes lead, 2026-12-22): content only, the grade 7 seed kept by hand with drafts/grade7.json. The products in the options of 7.9C decomposition-choice have their multiplication sign (3 times 8 was printed 38), and the solution prints the expression instead of the option code."},
++{"key":"321e6b9524e30910","at":"+9256","box":"d","what":"A fix (the lanes lead, 2026-12-22): content only, the grade 7 seed kept by hand with drafts/grade7.json. The products in the options of 7.9C decomposition-choice have their multiplication sign (3 times 8 was printed 38), and the solution prints the expression instead of the option code."},
++{"key":"5e537cca93427d94","at":"+9239","box":"d","what":"A fix (the integrator, 2026-12-22): familyVersion moves up by one with the corrected key, so an old copy of the question can be told from the new one."},
++{"key":"f592821b4fd2bcd2","at":"+9281","box":"d","what":"A fix (the lanes lead, 2026-12-22): content only, the grade 7 seed kept by hand with drafts/grade7.json. The products in the options of 7.9C decomposition-choice have their multiplication sign (3 times 8 was printed 38), and the solution prints the expression instead of the option code."},
++{"key":"f706ca463f2d34b4","at":"+9260","box":"d","what":"A fix (the lanes lead, 2026-12-22): content only, the grade 7 seed kept by hand with drafts/grade7.json. The products in the options of 7.9C decomposition-choice have their multiplication sign (3 times 8 was printed 38), and the solution prints the expression instead of the option code."}
++]
+diff --git a/docs/plans/switch-ledger/notes/path-bank-keys-wrong-every-version.md b/docs/plans/switch-ledger/notes/path-bank-keys-wrong-every-version.md
+new file mode 100644
+index 000000000..d6d0cdde8
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/path-bank-keys-wrong-every-version.md
+@@ -0,0 +1,56 @@
++# Path banks: the boxes of PATH-BANK-KEYS-WRONG-EVERY-VERSION
++
++Content only: no grader, generator or other product code changes. Every hunk under `functions/seeds/` is box **(d), a fix**. The one hunk pair in `src/platform/path/pathReleaseManifest.generated.js` is box **(c)**: the release identity the build writes when the bank changes.
++
++Found by the content-quality review (rows M12, M90, M91) and confirmed by the answer-checker lane's own check: the key was wrong in every version a student could get. The proof for every version is in `tests/platform/pathBankKeysSolveTheirQuestion.test.mjs`, which draws each family through the server's own issue and grading functions and solves it again from the printed text.
++
++## The working, one version of each
++
++- **M91, solve across a bracket (ASVAB 8.8C).** 6x + 54 = 9(x - 4). Expand the bracket: 6x + 54 = 9x - 36. Add 36 and take away 6x: 90 = 3x, so **x = 30**. Check: 6(30) + 54 = 234 and 9(30 - 4) = 234. The old key was 18, which gives 162 on the left and 126 on the right.
++- **M90, least of four negatives (ASVAB 6.2D).** The fraction must be the least of the four. The old one, -689/10, is -68.9, which is above -69. The new one, -691/10, is -69.1, which is **below -69**, as the solution already said.
++- **M12, decomposition choice (Grade 7 7.9C).** A 3 by 8 rectangle with a triangle of base 6 and height 5: 3 · 8 + (6 · 5)/2 = 24 + 15 = **39**. The options had lost their multiplication signs, so the key read 38 + (65)/2 = 70.5. The solution's answer line now prints the expression, not the option's internal name.
++
++## Release note
++
++**Family versions.** All three families move up by one, so an old copy can be told from a corrected one: M90 and M91 from 2 to 3, M12 from 1 to 2.
++
++`scripts/lib/asvabAuthoring.mjs` had the ASVAB version fixed at 2 for every family, so it now takes one from the family that states it. The four ASVAB author scripts, run on main and with this change, write 1,176 families: 1,174 are the same byte for byte, and the other two are M90 and M91.
++
++**Copies that a release does not reach.** When a teacher prepares CCMR practice for an assignment, `hydrateAssignmentCcmr` copies an ASVAB question into it, key and all. A copy made before this release keeps the wrong key after the deploy and after **Refresh ASVAB release**, and preparing CCMR practice again leaves it alone. Only the two ASVAB questions can be there:
++
++| Question id | Old version | Old text |
++| --- | --- | --- |
++| `mm_asvab_mk_8_8C_solve_across_a_bracket` | 2 | `"answer":"u-w"` |
++| `mm_asvab_mk_6_2D_least_of_four_negatives` | 2 | `"frac":"a*d-1"` |
++
++**1. Find them.** For the owner to run. It only reads: it has no write in it, and it reads the title and the questions of each assignment, no student data. Run it in the `functions` folder, signed in to Google Cloud as for a deploy, with the project's id in place of `PROJECT_ID`:
++
++```sh
++node -e '
++const admin = require("firebase-admin");
++admin.initializeApp({ projectId: process.argv[1] });
++const ids = ["mm_asvab_mk_8_8C_solve_across_a_bracket", "mm_asvab_mk_6_2D_least_of_four_negatives"];
++const old = ["\"answer\":\"u-w\"", "\"frac\":\"a*d-1\""];
++const walk = (node, found) => {
++  if (!node || typeof node !== "object") return found;
++  const id = ids.find((entry) => entry === node.questionId || entry === (node.ccmrSource || {}).documentId);
++  if (id) found.push({ id, version: node.familyVersion, oldText: old.some((text) => JSON.stringify(node).includes(text)) });
++  else Object.values(node).forEach((value) => walk(value, found));
++  return found;
++};
++(async () => {
++  const all = await admin.firestore().collection("assignments").select("title", "sections", "questions").get();
++  let copies = 0;
++  all.forEach((doc) => walk(doc.data(), []).forEach((hit) => {
++    if (!hit.oldText && Number(hit.version) >= 3) return;
++    copies += 1;
++    console.log(doc.id, "|", doc.get("title"), "|", hit.id, "| version", hit.version, "| old key:", hit.oldText);
++  }));
++  console.log(all.size + " assignments read, " + copies + " old copies found");
++})();
++' PROJECT_ID
++```
++
++**2. Refresh them.** Nothing does it by itself. For each assignment listed, the teacher repairs that one question: **Apply Corrected Question** in the question review, with the same question and only these changes. `familyVersion` becomes 3 in both. In the first, `generator.derived.answer` becomes `u`, `generator.derived.d_forgotFinalStep` becomes `gap*u`, and the constraint `abs(gap*w-(u-w))>4` becomes `abs(gap*w-u)>4`. In the second, `generator.derived.frac` becomes `a*d+1`.
++
++If no student has worked on it, the question is replaced in place. If one has, the old question is retired and the corrected one is added after it. **Marks already given do not change by themselves;** whether to look at them again is the owner's decision.
+diff --git a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+index ff18e4e3f..b94ca869a 100644
+--- a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
++++ b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+@@ -1,4 +1,6 @@
+ [
+ {"key":"132e196e983ffe3b","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+-{"key":"7ac035b988fc7bfb","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."}
++{"key":"5a43de3b11f8da7a","at":"+20","box":"c","what":"The browser Path release identity, regenerated by npm run release:path:build because the bank content changed (release id, content hash and build time only). No behaviour change beyond naming the new release."},
++{"key":"7ac035b988fc7bfb","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
++{"key":"f0b7bf7d5d961e7a","at":"+13,2","box":"c","what":"The browser Path release identity, regenerated by npm run release:path:build because the bank content changed (release id, content hash and build time only). No behaviour change beyond naming the new release."}
+ ]
+diff --git a/drafts/asvab-mk-challenge.json b/drafts/asvab-mk-challenge.json
+index 11a6d4462..ac0e0437e 100644
+--- a/drafts/asvab-mk-challenge.json
++++ b/drafts/asvab-mk-challenge.json
+@@ -30159,7 +30159,7 @@
+    },
+    "courseId": "grade8",
+    "familyId": "mathmaster:asvab:mk:8.8C:solve-across-a-bracket",
+-   "familyVersion": 2,
++   "familyVersion": 3,
+    "questionType": "multipleChoice",
+    "activityRole": "practice",
+    "difficultyBand": 4,
+@@ -30215,8 +30215,8 @@
+      "m2": "m1+gap",
+      "c": "gap*w/(m1+gap)",
+      "b1": "gap*u-gap*w-m1*0",
+-     "answer": "u-w",
+-     "d_forgotFinalStep": "gap*(u-w)",
++     "answer": "u",
++     "d_forgotFinalStep": "gap*u",
+      "d_usedGivenValue": "gap*w",
+      "d_operationInverted": "u-2*w"
+     },
+@@ -30224,7 +30224,7 @@
+      "gap*w%(m1+gap)==0",
+      "u-2*w>2",
+      "gap*u-gap*w>0",
+-     "abs(gap*w-(u-w))>4",
++     "abs(gap*w-u)>4",
+      "u-w>7",
+      "answer!=d_forgotFinalStep",
+      "answer!=d_usedGivenValue",
+diff --git a/drafts/asvab-mk.json b/drafts/asvab-mk.json
+index e41bfc3dd..01e8ef1f3 100644
+--- a/drafts/asvab-mk.json
++++ b/drafts/asvab-mk.json
+@@ -1913,7 +1913,7 @@
+    },
+    "courseId": "grade6",
+    "familyId": "mathmaster:asvab:mk:6.2D:least-of-four-negatives",
+-   "familyVersion": 2,
++   "familyVersion": 3,
+    "questionType": "multipleChoice",
+    "activityRole": "practice",
+    "difficultyBand": 2,
+@@ -1970,7 +1970,7 @@
+      }
+     },
+     "derived": {
+-     "frac": "a*d-1"
++     "frac": "a*d+1"
+     },
+     "constraints": [
+      "0-a!=0-b",
+diff --git a/drafts/asvab.json b/drafts/asvab.json
+index 4033a70c6..5d73552b9 100644
+--- a/drafts/asvab.json
++++ b/drafts/asvab.json
+@@ -26768,7 +26768,7 @@
+       },
+       "courseId": "grade6",
+       "familyId": "mathmaster:asvab:mk:6.2D:least-of-four-negatives",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -26825,7 +26825,7 @@
+           }
+         },
+         "derived": {
+-          "frac": "a*d-1"
++          "frac": "a*d+1"
+         },
+         "constraints": [
+           "0-a!=0-b",
+@@ -149634,7 +149634,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.8C:solve-across-a-bracket",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -149690,8 +149690,8 @@
+           "m2": "m1+gap",
+           "c": "gap*w/(m1+gap)",
+           "b1": "gap*u-gap*w-m1*0",
+-          "answer": "u-w",
+-          "d_forgotFinalStep": "gap*(u-w)",
++          "answer": "u",
++          "d_forgotFinalStep": "gap*u",
+           "d_usedGivenValue": "gap*w",
+           "d_operationInverted": "u-2*w"
+         },
+@@ -149699,7 +149699,7 @@
+           "gap*w%(m1+gap)==0",
+           "u-2*w>2",
+           "gap*u-gap*w>0",
+-          "abs(gap*w-(u-w))>4",
++          "abs(gap*w-u)>4",
+           "u-w>7",
+           "answer!=d_forgotFinalStep",
+           "answer!=d_usedGivenValue",
+diff --git a/drafts/grade7.json b/drafts/grade7.json
+index a9dac7c42..c839ad2a2 100644
+--- a/drafts/grade7.json
++++ b/drafts/grade7.json
+@@ -9236,7 +9236,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.9C:gen-decomposition-choice",
+-      "familyVersion": 1,
++      "familyVersion": 2,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -9253,15 +9253,15 @@
+       "choices": [
+         {
+           "id": "right",
+-          "label": "${{w}}{{h}}+({{b}}{{t}})/2$"
++          "label": "${{w}}\\cdot{{h}}+({{b}}\\cdot{{t}})/2$"
+         },
+         {
+           "id": "double",
+-          "label": "${{w}}{{h}}+{{b}}{{t}}$"
++          "label": "${{w}}\\cdot{{h}}+{{b}}\\cdot{{t}}$"
+         },
+         {
+           "id": "subtract",
+-          "label": "${{w}}{{h}}-({{b}}{{t}})/2$"
++          "label": "${{w}}\\cdot{{h}}-({{b}}\\cdot{{t}})/2$"
+         }
+       ],
+       "responseFields": [
+@@ -9278,7 +9278,7 @@
+           "The rectangle contributes $wh$.",
+           "The triangle contributes $bt/2$, so the correct model adds those terms."
+         ],
+-        "answerSummary": "right"
++        "answerSummary": "${{w}}\\cdot{{h}}+({{b}}\\cdot{{t}})/2$"
+       },
+       "attemptFeedback": [
+         "Recheck the relationship and your operation before trying again."
+diff --git a/functions-path-admin/release/coursePathReleaseV2.manifest.json b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+index 6ac65b240..307d9701e 100644
+--- a/functions-path-admin/release/coursePathReleaseV2.manifest.json
++++ b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+@@ -2,8 +2,8 @@
+   "schemaVersion": 1,
+   "compilerSchemaVersion": 2,
+   "releaseLine": "course",
+-  "releaseId": "course-path-v2-f790fd270f1f6373",
+-  "contentHash": "f790fd270f1f6373d38a8a3356f96c61da15902a089fba1d2be06b7f8866606e",
++  "releaseId": "course-path-v2-593269c8419f9d11",
++  "contentHash": "593269c8419f9d11d47fcd56e921acc08ea770ffba37b889931f92ad465538e3",
+   "questionCount": 1161,
+   "courses": [
+     "grade6",
+@@ -30,8 +30,8 @@
+     {
+       "courseId": "grade7",
+       "file": "grade7_pathQuestionBank_seed.json",
+-      "sha256": "163edb4c705ad2df99aec73fc1bf012a6eee39a0189512e1775c5c750900522b",
+-      "bytes": 429682
++      "sha256": "b62a63904808fd104aea1111cd28256ea1cd61ac53ba1515d71ca0e90c0e923c",
++      "bytes": 429752
+     },
+     {
+       "courseId": "grade8",
+@@ -6525,7 +6525,7 @@
+       "id": "mm_gen_7_7_9C_decomposition-choice",
+       "familyId": "mathmaster:7.9C:gen-decomposition-choice",
+       "courseId": "grade7",
+-      "contentHash": "93309e6ad0c6326b8415d2aa7dc32149d5a602a9ad2f5f26490ec0adfaf12982",
++      "contentHash": "333011cfec6388bcc4cefc8cb28b2bbc4acf725bf1c28b044c925a2121d983a2",
+       "samples": 12
+     },
+     {
+@@ -8182,10 +8182,10 @@
+     }
+   ],
+   "build": {
+-    "builtAt": "2026-12-23T00:09:06.686Z",
++    "builtAt": "2026-12-23T15:26:37.551Z",
+     "builtBy": "scripts/build-course-path-release-v2.mjs",
+-    "gitCommit": "20dc061e38fcba41230fe0e5f0ab0d8d83e42ac2",
++    "gitCommit": "dc8f618d28a3abd9c4eacbcfd8cffc52409ca311",
+     "nodeVersion": "v22.24.0",
+-    "certificationMs": 968
++    "certificationMs": 1681
+   }
+ }
+diff --git a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
+index 4033a70c6..5d73552b9 100644
+--- a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
+@@ -26768,7 +26768,7 @@
+       },
+       "courseId": "grade6",
+       "familyId": "mathmaster:asvab:mk:6.2D:least-of-four-negatives",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -26825,7 +26825,7 @@
+           }
+         },
+         "derived": {
+-          "frac": "a*d-1"
++          "frac": "a*d+1"
+         },
+         "constraints": [
+           "0-a!=0-b",
+@@ -149634,7 +149634,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.8C:solve-across-a-bracket",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -149690,8 +149690,8 @@
+           "m2": "m1+gap",
+           "c": "gap*w/(m1+gap)",
+           "b1": "gap*u-gap*w-m1*0",
+-          "answer": "u-w",
+-          "d_forgotFinalStep": "gap*(u-w)",
++          "answer": "u",
++          "d_forgotFinalStep": "gap*u",
+           "d_usedGivenValue": "gap*w",
+           "d_operationInverted": "u-2*w"
+         },
+@@ -149699,7 +149699,7 @@
+           "gap*w%(m1+gap)==0",
+           "u-2*w>2",
+           "gap*u-gap*w>0",
+-          "abs(gap*w-(u-w))>4",
++          "abs(gap*w-u)>4",
+           "u-w>7",
+           "answer!=d_forgotFinalStep",
+           "answer!=d_usedGivenValue",
+diff --git a/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
+index a987e2d95..20b8143e3 100644
+--- a/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
+@@ -9236,7 +9236,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.9C:gen-decomposition-choice",
+-      "familyVersion": 1,
++      "familyVersion": 2,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -9253,15 +9253,15 @@
+       "choices": [
+         {
+           "id": "right",
+-          "label": "${{w}}{{h}}+({{b}}{{t}})/2$"
++          "label": "${{w}}\\cdot{{h}}+({{b}}\\cdot{{t}})/2$"
+         },
+         {
+           "id": "double",
+-          "label": "${{w}}{{h}}+{{b}}{{t}}$"
++          "label": "${{w}}\\cdot{{h}}+{{b}}\\cdot{{t}}$"
+         },
+         {
+           "id": "subtract",
+-          "label": "${{w}}{{h}}-({{b}}{{t}})/2$"
++          "label": "${{w}}\\cdot{{h}}-({{b}}\\cdot{{t}})/2$"
+         }
+       ],
+       "responseFields": [
+@@ -9278,7 +9278,7 @@
+           "The rectangle contributes $wh$.",
+           "The triangle contributes $bt/2$, so the correct model adds those terms."
+         ],
+-        "answerSummary": "right"
++        "answerSummary": "${{w}}\\cdot{{h}}+({{b}}\\cdot{{t}})/2$"
+       },
+       "attemptFeedback": [
+         "Recheck the relationship and your operation before trying again."
+diff --git a/scripts/author-asvab-mk-challenge.mjs b/scripts/author-asvab-mk-challenge.mjs
+index e2326af52..0b3bf0858 100644
+--- a/scripts/author-asvab-mk-challenge.mjs
++++ b/scripts/author-asvab-mk-challenge.mjs
+@@ -6635,6 +6635,7 @@ mkc('8.8A', 'claim-about-life-either-side-of-the-crossing', {
+ // Solving with the unknown on both sides.
+ 
+ mkc('8.8C', 'solve-across-a-bracket', {
++  familyVersion: 3, // 3: keyed by u, the solution (2 was keyed by u-w)
+   difficultyBand: 4, dok: 2, taskType: 'procedural', representation: 'symbolic', courseId: 'grade8',
+   prompt: 'Solve ${{m1}}x + {{b1}} = {{m2}}(x - {{c}})$.',
+   generator: {
+@@ -6648,15 +6649,16 @@ mkc('8.8C', 'solve-across-a-bracket', {
+       m2: 'm1+gap',
+       c: 'gap*w/(m1+gap)',
+       b1: 'gap*u-gap*w-m1*0',
+-      answer: 'u-w',
+-      // Stopped at the numerator.
+-      d_forgotFinalStep: 'gap*(u-w)',
++      // m1x + b1 = m2x - m2c, so gap*x = b1 + m2c = (gap*u - gap*w) + gap*w = gap*u.
++      answer: 'u',
++      // Stopped at the numerator, b1 + m2c.
++      d_forgotFinalStep: 'gap*u',
+       // Answered the amount inside the bracket.
+       d_usedGivenValue: 'gap*w',
+-      // Took the bracket's contribution off twice.
++      // Took the bracket's contribution off instead of adding it: (b1 - m2c)/gap.
+       d_operationInverted: 'u-2*w',
+     },
+-    constraints: ['gap*w%(m1+gap)==0', 'u-2*w>2', 'gap*u-gap*w>0', 'abs(gap*w-(u-w))>4', 'u-w>7'],
++    constraints: ['gap*w%(m1+gap)==0', 'u-2*w>2', 'gap*u-gap*w>0', 'abs(gap*w-u)>4', 'u-w>7'],
+   },
+   choices: [
+     { label: plain('{{answer}}'), correct: true },
+diff --git a/scripts/author-asvab-mk.mjs b/scripts/author-asvab-mk.mjs
+index b02a860f1..9c1aee65c 100644
+--- a/scripts/author-asvab-mk.mjs
++++ b/scripts/author-asvab-mk.mjs
+@@ -476,6 +476,7 @@ mk('6.2D', 'greatest-of-mixed-forms', {
+ });
+ 
+ mk('6.2D', 'least-of-four-negatives', {
++  familyVersion: 3, // 3: the keyed fraction is below -a (2 had it just above)
+   difficultyBand: 2, dok: 2, taskType: 'interpretation', representation: 'symbolic',
+   rankAnalysisNotApplicable: true,
+   prompt: 'Which of these negative values is the least?',
+@@ -486,7 +487,7 @@ mk('6.2D', 'least-of-four-negatives', {
+       c: { type: 'int', min: 2, max: 18 },
+       d: { type: 'choice', values: [4, 5, 10] },
+     },
+-    derived: { frac: 'a*d-1' },
++    derived: { frac: 'a*d+1' },
+     constraints: [],
+   },
+   choices: [
+diff --git a/scripts/lib/asvabAuthoring.mjs b/scripts/lib/asvabAuthoring.mjs
+index 81812f492..dc240d218 100644
+--- a/scripts/lib/asvabAuthoring.mjs
++++ b/scripts/lib/asvabAuthoring.mjs
+@@ -228,7 +228,7 @@ const distinctChoiceConstraints = (choices, generator) => {
+ export const asvabItem = ({
+   code, domain, slug, courseId, prompt, choices, reasoning, answerSummary,
+   hint, feedback, generator, stimulus = null, difficultyBand = 2, dok = 2,
+-  taskType = 'application', representation = 'context', rankAnalysisNotApplicable = false,
++  taskType = 'application', representation = 'context', rankAnalysisNotApplicable = false, familyVersion = 2,
+ }) => {
+   if (!code || !slug) throw new Error('An ASVAB item needs a TEKS code and a slug.');
+   if (domain !== AR && domain !== MK) throw new Error(`${code}/${slug}: domain must be an ASVAB subtest id.`);
+@@ -292,7 +292,7 @@ export const asvabItem = ({
+     // two different questions sharing one would make answering the Arithmetic
+     // Reasoning family count as having seen the Mathematics Knowledge one.
+     familyId: `mathmaster:asvab:${domain === ASVAB_DOMAINS.ARITHMETIC_REASONING ? 'ar' : 'mk'}:${code}:${slug}`,
+-    familyVersion: 2,
++    familyVersion,
+     questionType: 'multipleChoice',
+     activityRole: 'practice',
+     difficultyBand,
+diff --git a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
+index 4033a70c6..5d73552b9 100644
+--- a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
+@@ -26768,7 +26768,7 @@
+       },
+       "courseId": "grade6",
+       "familyId": "mathmaster:asvab:mk:6.2D:least-of-four-negatives",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -26825,7 +26825,7 @@
+           }
+         },
+         "derived": {
+-          "frac": "a*d-1"
++          "frac": "a*d+1"
+         },
+         "constraints": [
+           "0-a!=0-b",
+@@ -149634,7 +149634,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.8C:solve-across-a-bracket",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -149690,8 +149690,8 @@
+           "m2": "m1+gap",
+           "c": "gap*w/(m1+gap)",
+           "b1": "gap*u-gap*w-m1*0",
+-          "answer": "u-w",
+-          "d_forgotFinalStep": "gap*(u-w)",
++          "answer": "u",
++          "d_forgotFinalStep": "gap*u",
+           "d_usedGivenValue": "gap*w",
+           "d_operationInverted": "u-2*w"
+         },
+@@ -149699,7 +149699,7 @@
+           "gap*w%(m1+gap)==0",
+           "u-2*w>2",
+           "gap*u-gap*w>0",
+-          "abs(gap*w-(u-w))>4",
++          "abs(gap*w-u)>4",
+           "u-w>7",
+           "answer!=d_forgotFinalStep",
+           "answer!=d_usedGivenValue",
+diff --git a/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json b/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
+index a987e2d95..20b8143e3 100644
+--- a/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
+@@ -9236,7 +9236,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.9C:gen-decomposition-choice",
+-      "familyVersion": 1,
++      "familyVersion": 2,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -9253,15 +9253,15 @@
+       "choices": [
+         {
+           "id": "right",
+-          "label": "${{w}}{{h}}+({{b}}{{t}})/2$"
++          "label": "${{w}}\\cdot{{h}}+({{b}}\\cdot{{t}})/2$"
+         },
+         {
+           "id": "double",
+-          "label": "${{w}}{{h}}+{{b}}{{t}}$"
++          "label": "${{w}}\\cdot{{h}}+{{b}}\\cdot{{t}}$"
+         },
+         {
+           "id": "subtract",
+-          "label": "${{w}}{{h}}-({{b}}{{t}})/2$"
++          "label": "${{w}}\\cdot{{h}}-({{b}}\\cdot{{t}})/2$"
+         }
+       ],
+       "responseFields": [
+@@ -9278,7 +9278,7 @@
+           "The rectangle contributes $wh$.",
+           "The triangle contributes $bt/2$, so the correct model adds those terms."
+         ],
+-        "answerSummary": "right"
++        "answerSummary": "${{w}}\\cdot{{h}}+({{b}}\\cdot{{t}})/2$"
+       },
+       "attemptFeedback": [
+         "Recheck the relationship and your operation before trying again."
+diff --git a/src/platform/path/pathReleaseManifest.generated.js b/src/platform/path/pathReleaseManifest.generated.js
+index 460e7f1c4..2b8fa9d87 100644
+--- a/src/platform/path/pathReleaseManifest.generated.js
++++ b/src/platform/path/pathReleaseManifest.generated.js
+@@ -10,14 +10,14 @@
+ // rather than silently publishing against stale assumptions.
+ 
+ export const DEPLOYED_COURSE_PATH_RELEASE = Object.freeze({
+-  releaseId: "course-path-v2-f790fd270f1f6373",
+-  contentHash: "f790fd270f1f6373d38a8a3356f96c61da15902a089fba1d2be06b7f8866606e",
++  releaseId: "course-path-v2-593269c8419f9d11",
++  contentHash: "593269c8419f9d11d47fcd56e921acc08ea770ffba37b889931f92ad465538e3",
+   schemaVersion: 1,
+   compilerSchemaVersion: 2,
+   questionCount: 1161,
+   courses: Object.freeze(["grade6","grade7","grade8","algebra1","algebra2"]),
+   courseCounts: Object.freeze({"grade6":237,"grade7":212,"grade8":227,"algebra1":245,"algebra2":240}),
+-  builtAt: "2026-12-23T00:09:06.686Z",
++  builtAt: "2026-12-23T15:26:37.551Z",
+ });
+ 
+ export default DEPLOYED_COURSE_PATH_RELEASE;
+diff --git a/tests/platform/pathBankKeysSolveTheirQuestion.test.mjs b/tests/platform/pathBankKeysSolveTheirQuestion.test.mjs
+new file mode 100644
+index 000000000..fae37e126
+--- /dev/null
++++ b/tests/platform/pathBankKeysSolveTheirQuestion.test.mjs
+@@ -0,0 +1,93 @@
++// Three Path families whose key was wrong in every version a student could get
++// (the content-quality check, 2026-12-22: M12, M90 and M91). Each is drawn
++// through the server's own issue and grading functions and solved again here
++// from the words and numbers the student reads, never from the template.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++const require = createRequire(import.meta.url);
++const mathPath = require('../../functions/lib/mathPath.js');
++const documentsOf = (bank) => {
++  const parsed = require(`../../functions/seeds/pathQuestionBank/${bank}_pathQuestionBank_seed.json`);
++  return Array.isArray(parsed) ? parsed : parsed.documents || parsed.items || parsed.questions;
++};
++
++const SEEDS = 120;
++/** Every different item in SEEDS draws: { prompt, options: [{ label, right }], review }. */
++const issued = async (bank, id) => {
++  const template = documentsOf(bank).find((document) => document.id === id);
++  assert.ok(template, `${id} is in the ${bank} bank`);
++  const seen = new Map();
++  for (let seat = 0; seat < SEEDS; seat += 1) {
++    const { question } = await mathPath.instantiateQuestion(template, `seat-${seat}`);
++    assert.ok(question, `${id} draws at seat ${seat}`);
++    const plan = await mathPath.buildIssuePlan(question);
++    assert.ok(plan.issuable, `${id}: ${plan.reason}`);
++    const shown = mathPath.buildSanitizedQuestion(question, { questionInstanceId: `item-${seat}` });
++    const field = shown.responseFields[0];
++    const choices = field.choices?.length ? field.choices : shown.choices;
++    const options = [];
++    for (const choice of choices) {
++      const result = await mathPath.gradeResponse(plan.privateGrading, { responses: { [field.id]: choice.id } });
++      options.push({ label: choice.label, right: result.isCorrect === true });
++    }
++    seen.set(JSON.stringify([shown.prompt, options]), { prompt: shown.prompt, options, review: question.solutionReview });
++  }
++  const items = [...seen.values()];
++  assert.ok(items.length >= 25, `${id}: only ${items.length} different items in ${SEEDS} draws`);
++  return items;
++};
++
++/** The server accepts exactly the options `isTrue` holds for, and there is one. */
++const acceptsOnlyTheTruth = (item, isTrue) => {
++  const truths = item.options.filter((option) => isTrue(option.label)).map((option) => option.label);
++  const accepted = item.options.filter((option) => option.right).map((option) => option.label);
++  assert.equal(truths.length, 1, `exactly one true option: ${item.prompt} ${JSON.stringify(item.options)}`);
++  assert.deepEqual(accepted, truths, `the server accepts the true option: ${item.prompt}`);
++};
++
++const integer = (label) => {
++  const match = /^\$(-?\d+)\$$/.exec(label);
++  assert.ok(match, `an integer option: ${label}`);
++  return Number(match[1]);
++};
++
++test('ASVAB 8.8C, solve across a bracket: the key is the number that solves the printed equation', async () => {
++  for (const item of await issued('asvab', 'mm_asvab_mk_8_8C_solve_across_a_bracket')) {
++    const [, a, b, c, d] = /^Solve \$(\d+)x \+ (\d+) = (\d+)\(x - (\d+)\)\$\.$/.exec(item.prompt).map(Number);
++    acceptsOnlyTheTruth(item, (label) => a * integer(label) + b === c * (integer(label) - d));
++    assert.equal(new Set(item.options.map((option) => option.label)).size, 4, 'four different options');
++    // The answer the solution prints is the same number.
++    const x = (b + c * d) / (c - a);
++    assert.equal(item.review.answerSummary, `$x = ${x}$.`);
++  }
++});
++
++test('ASVAB 6.2D, least of four negatives: the key is the smallest of the four values', async () => {
++  const value = (label) => {
++    const fraction = /^\$-\\frac\{(\d+)\}\{(\d+)\}\$$/.exec(label);
++    return fraction ? -Number(fraction[1]) / Number(fraction[2]) : integer(label);
++  };
++  for (const item of await issued('asvab', 'mm_asvab_mk_6_2D_least_of_four_negatives')) {
++    const least = Math.min(...item.options.map((option) => value(option.label)));
++    acceptsOnlyTheTruth(item, (label) => value(label) === least);
++    // "-F is a little below -a": the solution's own sentence is true.
++    const [, fraction, whole] = /^(\$-\\frac\{\d+\}\{\d+\}\$) is a little below (\$-\d+\$)\.$/.exec(item.review.reasoning[0]);
++    assert.ok(value(fraction) < value(whole), item.review.reasoning[0]);
++  }
++});
++
++test('Grade 7 7.9C, area of a composite figure: the key, read as printed, has the figure\'s area', async () => {
++  // Read exactly as a student does: "38" is thirty-eight; a product needs its sign.
++  const read = (label) => {
++    const text = label.replace(/^\$|\$$/g, '').replace(/\\cdot/g, '*').replace(/\s/g, '');
++    assert.match(text, /^[\d+\-*/()]+$/, `an expression of numbers: ${label}`);
++    return Function(`return (${text});`)();
++  };
++  for (const item of await issued('grade7', 'mm_gen_7_7_9C_decomposition-choice')) {
++    const [, w, h, b, t] = /a (\d+) by (\d+) rectangle and an attached triangle with base (\d+) and height (\d+)\./.exec(item.prompt).map(Number);
++    acceptsOnlyTheTruth(item, (label) => read(label) === w * h + (b * t) / 2);
++    assert.equal(read(item.review.answerSummary), w * h + (b * t) / 2, 'the printed answer is the expression, not an option code');
++  }
++});

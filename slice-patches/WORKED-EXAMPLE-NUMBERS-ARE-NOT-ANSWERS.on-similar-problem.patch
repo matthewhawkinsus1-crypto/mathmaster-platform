@@ -1,0 +1,135 @@
+diff --git a/docs/plans/switch-ledger/notes/worked-example-numbers-are-not-answers.md b/docs/plans/switch-ledger/notes/worked-example-numbers-are-not-answers.md
+new file mode 100644
+index 000000000..dcea107d7
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/worked-example-numbers-are-not-answers.md
+@@ -0,0 +1,9 @@
++# A worked example's answer is never one the question accepts: the box of WORKED-EXAMPLE-NUMBERS-ARE-NOT-ANSWERS
++
++One line in `src/platform/supports/families/dataAndModels.js`, box **(d), a fix**. No question, marking or server code changes.
++
++A data question can offer a worked example with other numbers. A guard refuses an example whose answer states a number the question itself would accept. For a line that sets no range for its intercept, the guard allowed 0.8, while the server's marking (`functions/shared/pathDataModelingGrading.mjs`, line 342, not changed) allows 0.8 or 8% of the intercept, whichever is more. So when the intercept is past 10, an example could show a number that is marked right. The guard now uses the marking's rule.
++
++**Who sees it.** A student who opens a worked example beside a line-of-best-fit question that sets no intercept range, in Classwork or Practice. They get another example instead. My Math Path shows no worked examples.
++
++**The check.** `tests/platform/workedExampleNumbersAreNotAnswers.test.mjs` hands every number in an example's answer to the server's own marking, as each part the question asks for: 5 examples beside each of 60 draws of the five Algebra I line families, with their own ranges taken out. Without the line, 112 numbers are marked right. With it, none is.
+diff --git a/docs/plans/switch-ledger/src/platform/supports/families/dataAndModels.js.json b/docs/plans/switch-ledger/src/platform/supports/families/dataAndModels.js.json
+index 361cea6ef..7c846bae0 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/families/dataAndModels.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/families/dataAndModels.js.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"177c1bf391054c6c","at":"+886","box":"d","what":"A fix (the lanes lead, 2026-12-22): the guard that picks a worked sibling for a data question also knows the simplest fraction of each decimal answer (4.9 is 49/10), so the leak check no longer finds it inside a longer number such as 2349/107. No grading, hint or back-up step changes."},
+-{"key":"44343dc60f0044df","at":"+871,14","box":"d","what":"A fix (the lanes lead, 2026-12-22): the guard that picks a worked sibling for a data question also knows the simplest fraction of each decimal answer (4.9 is 49/10), so the leak check no longer finds it inside a longer number such as 2349/107. No grading, hint or back-up step changes."}
++{"key":"44343dc60f0044df","at":"+871,14","box":"d","what":"A fix (the lanes lead, 2026-12-22): the guard that picks a worked sibling for a data question also knows the simplest fraction of each decimal answer (4.9 is 49/10), so the leak check no longer finds it inside a longer number such as 2349/107. No grading, hint or back-up step changes."},
++{"key":"d07cc1a3f246bccf","at":"+676","box":"d","what":"A fix (the lanes lead, 2026-12-23): the guard that picks a worked example allows the intercept of a line that sets no range as much as the marking does (0.8, or 8% of the intercept when that is more), so no example answers with a number the question accepts. No marking changes."}
+ ]
+diff --git a/src/platform/supports/families/dataAndModels.js b/src/platform/supports/families/dataAndModels.js
+index de7669afa..29f1e115a 100644
+--- a/src/platform/supports/families/dataAndModels.js
++++ b/src/platform/supports/families/dataAndModels.js
+@@ -673,7 +673,7 @@ const fitAnswers = (question, mode, family, model, regression, stepperPlan) => {
+     ];
+   }
+   const slopeTol = Number(question.slopeTolerance ?? (stepperPlan ? stepperPlan.slope.tolerance : Math.max(0.2, Math.abs(regression.m) * 0.12)));
+-  const interceptTol = Number(question.interceptTolerance ?? (stepperPlan ? stepperPlan.intercept.tolerance : 0.8));
++  const interceptTol = Number(question.interceptTolerance ?? (stepperPlan ? stepperPlan.intercept.tolerance : tolerance(regression.b, undefined, 0.8, 0.08)));
+   return [floatAnswer(regression.m, slopeTol), floatAnswer(regression.b, interceptTol)];
+ };
+ 
+diff --git a/tests/platform/workedExampleNumbersAreNotAnswers.test.mjs b/tests/platform/workedExampleNumbersAreNotAnswers.test.mjs
+new file mode 100644
+index 000000000..c36a72f0e
+--- /dev/null
++++ b/tests/platform/workedExampleNumbersAreNotAnswers.test.mjs
+@@ -0,0 +1,90 @@
++/*
++ * A worked example beside a regression question must not end in a number that
++ * question would accept: a student who copies the example's answer gets no mark.
++ * The guard that picks the example reads the question's own settings; for a line
++ * that sets none, it must allow the intercept as much as the server's marking
++ * does: 0.8, or 8% of the intercept when that is more.
++ *
++ * Every number in an example's answer is handed to the server's own marking, as
++ * the slope, as the intercept and as the prediction, with everything else right.
++ * The questions are fixed draws of the five Algebra I line families with their
++ * own settings taken out, as in a teacher's own question that sets none. The
++ * numbers on the way (a mean, a sum) are not read: the guard has never looked at
++ * them.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { buildDataModelingPrivateDefinition, gradeDataModelingResponse } from '../../functions/shared/pathDataModelingGrading.mjs';
++import { generatePathInstanceWithRetries } from '../../functions/shared/pathQuestionGeneration.mjs';
++import { buildSimilarWorkedExample } from '../../src/platform/supports/workedExample/similarProblem.js';
++
++const DRAWS = 60;
++const SEEDS = 5;
++const withoutSettings = ({ slopeTolerance, interceptTolerance, predictionTolerance, ...question }) => question;
++
++const families = JSON.parse(readFileSync(new URL('../../functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json', import.meta.url), 'utf8')).documents
++  .filter((family) => /^mm_A_4C_v2_linear-regression-/.test(family.id));
++
++/** Every number a text prints, a fraction also as the one number it names, with either sign. */
++const numbersIn = (text) => {
++  const plain = String(text).replace(/[−–]/g, '-');
++  const whole = [...plain.matchAll(/\d+(?:\.\d+)?/g)].map((match) => Number(match[0]));
++  const fractions = [...plain.matchAll(/(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/g)]
++    .filter((match) => Number(match[2]) !== 0).map((match) => match[1] / match[2]);
++  return [...new Set([...whole, ...fractions].flatMap((value) => [value, -value]))];
++};
++
++/** Where the server's marking would take `value`, of the parts the question asks for. */
++const acceptedAs = (definition, value) => {
++  const right = {
++    m: definition.regression.m,
++    b: definition.regression.b,
++    predictionX: definition.predictionX,
++    predictionY: definition.regression.m * definition.predictionX + definition.regression.b,
++  };
++  const parts = (change) => {
++    const raw = { ...right, ...change };
++    // The kind of prediction (inside or beyond the data) is not a number: give the right one.
++    const { expectedPredictionType } = gradeDataModelingResponse(definition, raw);
++    return gradeDataModelingResponse(definition, { ...raw, predictionType: expectedPredictionType }).parts;
++  };
++  assert.ok(parts({}).fit && parts({}).prediction, 'the fitted line itself is marked right');
++  const asks = (part) => definition.requiredParts.includes(part);
++  return [
++    ...(asks('fit') && parts({ m: value }).fit ? ['slope'] : []),
++    ...(asks('fit') && parts({ b: value }).fit ? ['intercept'] : []),
++    ...(asks('prediction') && parts({ predictionY: value }).prediction ? ['prediction'] : []),
++  ];
++};
++
++const check = (questions) => {
++  const stated = [];
++  let examples = 0;
++  let largeIntercepts = 0;
++  for (const [name, question] of questions) {
++    const definition = buildDataModelingPrivateDefinition(question);
++    if (Math.abs(definition.regression.b) > 10) largeIntercepts += 1;
++    for (let seed = 1; seed <= SEEDS; seed += 1) {
++      const example = buildSimilarWorkedExample(question, { seed });
++      if (!example) continue;
++      examples += 1;
++      for (const value of numbersIn(example.answer)) {
++        const where = acceptedAs(definition, value);
++        if (where.length) stated.push(`${name} seed ${seed}: ${value} is marked right as the ${where.join(' and the ')}`);
++      }
++    }
++  }
++  return { stated, examples, largeIntercepts };
++};
++
++test('no worked example beside a line question that sets no ranges states a number the marking accepts', () => {
++  assert.equal(families.length, 5, families.map((family) => family.id).join(', '));
++  const questions = families.flatMap((family) => Array.from({ length: DRAWS }, (_, draw) => {
++    const { question } = generatePathInstanceWithRetries(family, `example-numbers|${family.id}|${draw}`);
++    return [`${family.id} draw ${draw}`, withoutSettings(question)];
++  }));
++  const { stated, examples, largeIntercepts } = check(questions);
++  assert.ok(examples >= 1400 && largeIntercepts >= 200, `${examples} examples, ${largeIntercepts} questions with an intercept past 10`);
++  assert.deepEqual(stated.slice(0, 5), [], `${stated.length} numbers`);
++});

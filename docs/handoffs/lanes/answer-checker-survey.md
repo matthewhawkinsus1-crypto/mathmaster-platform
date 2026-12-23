@@ -34,10 +34,10 @@ So when the intercept is above 10, an example can state a number that is up to 8
 | --- | --- | --- |
 | Four Algebra I line families (noisy, interpolation, context-extrapolation, error-two-points) | 1,180 | 82 |
 | The clean line family | 270 | 0 |
-| One sample question, `SAMPLE_BATCH_A_DEEP_DIVE.json` | 5 | 2 |
+| One sample question, `SAMPLE_BATCH_A_DEEP_DIVE.json` | 5 | 0 (2 was reported at first; corrected 23 December: the question asks for no intercept) |
 | Everything else: correlation, quadratic, exponential, square root, Algebra II | 7,715 | 0 |
 
-Other draws gave 95 of 1,180 for the four families; the regression patch closes those by giving them settings of their own. **After it, only the clean family (0 found) and the sample question still use the default.**
+Other draws gave 95 of 1,180 for the four families; the regression patch closes those by giving them settings of their own. **After it, only the clean family (0 found) still uses the default in the banks, and any question a teacher writes without a setting.**
 
 **Lessons: none has such a question.** No file in `teacher-import-jsons` or `extensions` uses the data-modeling lab. A teacher's own lesson can.
 
@@ -121,6 +121,13 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 **A shuffle will not repair this one.** In the district DOL 2 test the answer to these boxes is the same in all 64 versions: `q01` association Yes and causation No; `q07` both comparisons `≤`, and `y`; `q11` `x`; `q12` A and C a function, B not. Two students with different versions have the same answers there. That is content, for a ruling.
 
 ## Latest, newest first (UTC from the clock)
+
+- **2026-12-23 15:47 UTC: the queue is cut again on main `dc8f618d2`. Nothing is offered yet:** the whole suite is running on the regression cut, and the others wait their turn. Files, trees and sha256 are in `slice-patches/README.md`.
+  - **What ran on each cut so far:** the switch ledger on its parent and on main, exit 0; `switchLedger.test.mjs`, 14 of 14; its own tests and the bank's, all passing; for the bank patches, release verify, exit 0.
+  - **The regression patch edits one expectation,** `tests/platform/similarProblemAvoidsAnswerFraction.test.mjs`, last line of the first test: `withheld: 40` becomes `withheld: 20`. The patch lets 20 more worked examples be shown, and that is what the number counts. SIMILAR-PROBLEM's own copy of the test on this cut: 1 of 2 fails, at that line only.
+  - **Bank keys** now hold three families, not four. #931 has repaired the grade 6 inverse question.
+  - **Two ways to land the bank patches,** because regression and keys both rebuild the release identity. *Keys first:* keys, sentence, labels and their join; the regression patch then needs its release identity built again. *Regression first:* SIMILAR-PROBLEM, regression, then keys, sentence and labels as one file. For all of it as one pull request, add the one-pull-request join.
+  - **Worked examples, and a correction.** The patch is one line, with a test that fails without it: 112 numbers would be marked right in 1,455 examples; with it, none. My finding below counted 2 more beside a sample question. **That was wrong:** they matched the intercept, and that question never asks for one.
 
 - **2026-12-23 15:23 UTC: back from the archive. Nothing was unpushed;** this branch was at `4310b0ef1` here and on GitHub. The container is new, so the old working copies are gone; every patch file is here with the sha256 the README gives. The night survey of answer forms was never started: its message reached me only now.
   - **My patches on main `dc8f618d2`** (#946 and before; the unit patch merged with #930):
