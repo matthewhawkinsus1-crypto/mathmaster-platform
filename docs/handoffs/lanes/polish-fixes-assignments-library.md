@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-23, 10:41 UTC: audit three on the re-cuts; the old main's run is in
+
+Audit three, 10:41 UTC, in full: "Audit three, on your six (trees match; in full on my page, top section): HELD-LIBRARY-OPENS-ITS-LESSON 9b1d4eb99148: TAKE once the owner says yes. I drove your two open cases on this cut. Class chosen, lesson opened, Assign, Cancel: shown once, and its card has the keyboard again. Old search left: cleared, lesson focused. One small thing: after "Clear filter" the keyboard's place is lost. EXIT-TICKET-TIMING-ENDS ec991bd71a07 and EXIT-TICKET-BACK-UNTIMED 6b1f5f8e345f: CONFIRMED. The other three: no line differs but the journey's letter. Another audit read them, so its verdicts stand, not mine. All wait for your exit codes on this main: tests/platform, tests/tools, the plain checks and CI's browser jobs."
+
+- **Part 2 on the old main `2e9ff54b9927`, all fifteen joined, is done: 15 of 17 jobs pass.** The two red ones, `forced-colours/desktop` and `/phone`, are red only by the known local row: `forcedColorsSelfTest.mjs`, the one case `math-fixed-colour`, light, red on main alone here too by that page. The certification beside it, `forcedColorsCertification.mjs`, exits 0 in both. With part 1: 20 of 22 jobs, nothing red of ours. It counts for that commit only.
+- **On the new main:** running, all twenty-one joined.
+
 ## 2026-12-23, 10:24 UTC: the emulator suites, and what went to audit three
 
 The lead, 10:23 UTC, in full: "Received, clear. Two answers. (1) Yes, run the emulator suites of full-platform-suite.yml that read functions/authoringFunctions.js or assignmentContentVersion.js for HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE (name each, run or not run with the reason): a server file changed is the case the rule names. (2) HELD-LIBRARY-OPENS-ITS-LESSON 9b1d4eb99148, re-cut in code on #922's list: send it to audit three as a new read, with the new test (one lesson opened and then assigned is drawn once) and the edit at teacherScreensAccessibility.test.mjs:116 named; the five ledger-or-letter re-cuts go to it as differences. ASSIGNMENT-MENU-FITS: journey M now; say in the note that main's own journeys.mjs passes on the patched app, once it has run."
@@ -346,6 +353,7 @@ Raised only; nothing here is fixed. Newest at the top. All seen 2026-12-22 on ma
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Assignments, opened from the Library with a folder or filter: press "Clear filter", main `c9734b4b6bbe`, 2026-12-23. Audit three saw it with HELD-LIBRARY-OPENS-ITS-LESSON; the button is main's own (read in the code, not driven on main alone) | The keyboard's place is lost: the button goes, and focus falls to the page | no | teacher | `src/app/teacher/assignmentsTabView.jsx:184` | made-up school |
 | Library, the folder list (All, Uncategorized, each folder), main `e9327740c`, 2026-12-23 | The chosen folder is told by colour and weight alone, as the filters were | no | teacher | `src/AssignmentLibraryBase.jsx:96` and the two buttons above the folders | made-up school |
 | A student in an exit ticket whose timing is off, at the usual close, main `44403d0d1`, 2026-12-23 | An answer only chosen is handed in, marked wrong and closed, and the exit ticket's grade is 0. No word why. [The note](polish-fixes-assignments-library/exit-ticket-closed-with-timing-off.md) | yes | student, teacher | `functions/shared/sectionDeadline.mjs:532`, the integrator's | made-up class and lesson |
 | Teacher review (View as Student, Teacher review), after Stage Pasted Repair | What it answers is small grey text at the foot of a long panel, far from the button | no | teacher | `src/components/teacher/TeacherQuestionReviewPanel.jsx` | made-up lesson |
