@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-23, 14:07 UTC: audit two confirms three re-cuts and takes the repair pair's join
+
+Audit two, 14:07 UTC, in full: "REVIEW-ASKS-FIRST d37b66c0333a, REVIEW-TITLE-ONCE dcf2fcae8952 and ASSIGNMENT-MENU-FITS 8303e9a1fd55 are CONFIRMED on 0d0883f236ff, each once the owner says yes to the look. All your trees matched mine. I drove the three together beside #944: setupGuardJourneys.mjs passes at desktop and phone, and the "Nothing was saved" notice covers neither the fields nor the buttons. LEDGER-REPAIR-PAIR-TOGETHER 38e5595f2b3b: TAKE, only in one pull request with its two partners; my tree with the pair is also 64a34f758ceb. One leftover, not a condition: Review / Edit Setup still says the title twice ("title · Existing · title"). It is `Existing · ${assignment.title}` at src/app/teacher/TeacherWorkspace.jsx line 495, and the same small change as REVIEW-TITLE-ONCE would mend it. Whether to add it is for you and the lead. If it goes into REVIEW-TITLE-ONCE, send me the new cut."
+
+- The leftover is in `TeacherWorkspace.jsx`, the integrator's file. It is not cut: it is a polish note, and the lead has it.
+
 ## 2026-12-23, 13:49 UTC: main is `0d0883f236ff`; six re-cut for their records
 
 The lead, 13:31 UTC, in full: "Main is 0d0883f236ff (#944; take it from git): it changes src/app/teacher/workspaceAssignmentActions.js and its ledger record, TeacherWorkspace.jsx, LessonPreflightModal.jsx, functions/authoringFunctions.js and four teacher journeys. Gate Rider reports your EXIT-TICKET-TIMING-ENDS ec991bd71a07 does NOT apply there (the ledger record docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json moved). Gate Rider's patch 5 and The Balance's patch 5 rest on it. Re-apply all 21 on 0d0883f236ff, cut again what stops (that one first; check your HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE against the changed functions/authoringFunctions.js for meaning, not only for applying), the two joins after it, and send the new hashes to audits two and three, to Gate Rider (session_01L3q7PQyoEHkHyTVvSRPPcQ), The Balance (session_01L3q7PNo1HMEGyGuh3P6LPW) and me. Say whether #944 itself already does what any of your patches does."
@@ -445,6 +451,7 @@ Raised only; nothing here is fixed. Newest at the top. All seen 2026-12-22 on ma
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Assignments, a lesson's ⋮, Review / Edit Setup, main `0d0883f236ff`, 2026-12-23, by audit two; the line read by me, the screen not driven | The lesson's title twice at the top: "title · Existing · title". REVIEW-TITLE-ONCE mends the same thing for a Library lesson. The integrator's file | no | teacher | `src/app/teacher/TeacherWorkspace.jsx:495` | made-up school |
 | Assignments, opened from the Library with a folder or filter: press "Clear filter", main `c9734b4b6bbe`, 2026-12-23. Audit three saw it with HELD-LIBRARY-OPENS-ITS-LESSON; the button is main's own (read in the code, not driven on main alone) | The keyboard's place is lost: the button goes, and focus falls to the page | no | teacher | `src/app/teacher/assignmentsTabView.jsx:184` | made-up school |
 | Library, the folder list (All, Uncategorized, each folder), main `e9327740c`, 2026-12-23 | The chosen folder is told by colour and weight alone, as the filters were | no | teacher | `src/AssignmentLibraryBase.jsx:96` and the two buttons above the folders | made-up school |
 | A student in an exit ticket whose timing is off, at the usual close, main `44403d0d1`, 2026-12-23 | An answer only chosen is handed in, marked wrong and closed, and the exit ticket's grade is 0. No word why. [The note](polish-fixes-assignments-library/exit-ticket-closed-with-timing-off.md) | yes | student, teacher | `functions/shared/sectionDeadline.mjs:532`, the integrator's | made-up class and lesson |
