@@ -36,6 +36,22 @@ The lane's full suite is in, on the exact tree I confirmed, `5327278cb4ca` (main
 
 **Platform tests near FORMULAS-FIT and the strip,** 317 files, on `dc8f618d28a3`: 3,229 of 3,229. Their verdict words still wait for the lane's full suite on `5327278cb4ca`.
 
+### Every tree on main `716113f5d045`, 2026-12-23, 18:25 UTC
+
+Main moved by two marking files (odd root powers), their ledger records and note, and one new test. No patch touches them. **Every standing patch applies with the same file, and every verdict carries over,** except FILL-THE-WINDOW and POLISH-33, as before.
+
+| Step | Tree | Step | Tree |
+| --- | --- | --- | --- |
+| the 26, `65a9933c…` | `f46272cc1fdf` | the four sheets, `3294c590…` | `eb464987df64` |
+| 167 A, `bdccc315…` | `9464317acfc0` | the strip, `c4eeaecd…` | `3e9343563d63` |
+| 167 B, `185975bf…` | `f43506dc5741` | TEST-TOOLS-ROOM-REMEASURED, `b5e6b8a6…` | `8f74735f4f4c` |
+| the bar patch, `039301c2…` | `808b1e319688` | form 2 after the sheets, `520a9775…` | `229992404229` |
+| 167 L, `b51a6fc9…` | `74b60151db11` | | |
+
+The ledger is 0 against the step before at each. Against main it is 0 up to the four sheets and 1 from the strip on, so the strip still lands as its own step. The new test with all of them applied: 8 of 8.
+
+**Both mains built, commit and time held still:** 784 files each. Two differ in content, `editorPreflightWorker` and `stepAlgebraEquationVerdict`; first load by content 0 / 0 / 0. **Not run on this main:** the rest of the platform suite, a browser, the emulator and rules suites, CI.
+
 ### Every tree on main `6cfea1a5890e`, 2026-12-23, 17:20 UTC
 
 Main moved by six files: Delete now counts the work of students who moved. One server file, its ledger record and note, and three tests. No patch touches any of them, and no page file changed, so the browser results below still hold. **Every standing patch applies with the same file, and every verdict carries over,** except FILL-THE-WINDOW and POLISH-33, which still need new cuts.
