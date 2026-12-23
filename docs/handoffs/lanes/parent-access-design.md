@@ -2,6 +2,11 @@
 
 Branch `claude/lane-parent-access-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 2026-12-23 UTC: CONFIRMED, idle
+
+- **Verdict received** on `05930ac4ff98`: **CONFIRMED** (`docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two` at `f2b445f06`). One wording point, done: PA17 says "may not reach 95%".
+- **The lanes lead:** idle for PA9 and PA17.
+
 ## 2026-12-23 UTC: CONFIRMED again, with the limits put right
 
 - **Verdict received** on `04c9f062fe17`: **CONFIRMED** (the 10 moved, the wording, the safeguard; the audit's own run gives the same totals and the same list byte for byte), "but for the limits, which now touch the 95% line" (`docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two` at `b5534ea3f`).
