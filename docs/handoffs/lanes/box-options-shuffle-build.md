@@ -23,7 +23,8 @@
 - **Picture, before and after, made-up students:** `docs/handoffs/lanes/box-options-shuffle-build/even-choice-shuffle-before-after.png`.
 - **Full platform suite, shards 1 to 4:** exit 0, 0, 0, 0. 22,226 tests, 22,222 passed, 0 failed, 4 skipped. Two of the four needed old git history; run again with it, they pass. The other two are the "real callable" tests.
 - **`tests/tools`:** exit 0.
-- **Running:** the 81 browser jobs CI would run, through the shared rig.
+- **Main moved to `5e709c6d28ac` (#940).** Patches 1, 2A and 2B apply there unchanged, same sha256. New trees: 1 `ea4585683e8b`; 1 + 2A, the final tree now, `bd7f258c5d8de24ee75dee9ddadfad151711537c`; 1 + 2B `ed1c6204cdf6`. On 1 + 2A: ledger exit 0, `switchLedger.test.mjs` exit 0; `tests/tools` and the plain checks are running. **Every other result here is on `c9734b4b6bbe`.**
+- **Running, on `c9734b4b6bbe`:** the 81 browser jobs CI would run, through the shared rig. Passed so far: `secured-tool-browser-contract`, `student-runtime`, `student-runtime-2`.
 - **Audit one** confirmed this cut. Its TAKE waits for the browser jobs and the owner's yes.
 
 ### 2026-12-23 04:20 UTC: the choice shuffle is made even: cut again after audit one, HELD
