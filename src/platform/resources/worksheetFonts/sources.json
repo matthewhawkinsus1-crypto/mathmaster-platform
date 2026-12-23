@@ -1,0 +1,57 @@
+{
+  "WorksheetWords-Regular": {
+    "from": "LiberationSans-Regular.ttf",
+    "fromSha256": "4659bc0c58c5028dd488ec928d41d9265db43d9b669fc14ca8b0832daca7b144",
+    "sha256": "f2c519850d9614496c384cceaf1473fab51b50b001ce76c17ab721d4f8a5b517"
+  },
+  "WorksheetWords-Bold": {
+    "from": "LiberationSans-Bold.ttf",
+    "fromSha256": "3973aa5054fb467dd5627245d3dc82e37bf16fe075756156a570455871351582",
+    "sha256": "82a639aa9f5700365e86169853ee7e95da48c1e92421468f27bce651f63182f8"
+  },
+  "WorksheetMathAMS-Regular": {
+    "from": "KaTeX_AMS-Regular.woff2",
+    "fromSha256": "0cdd387c9590a1a9f9794560022dbb59654a7d86f187aa0c81495ad42d3a7308",
+    "sha256": "96b038e5539d3163e4d33b2653cf3e64ae8c1e0ac165e8c491ee69337683d1c0"
+  },
+  "WorksheetMathMain-Bold": {
+    "from": "KaTeX_Main-Bold.woff2",
+    "fromSha256": "0f60d1b897938ec918c8ce073092411baf9438f6739465693ff18b0f9d20b021",
+    "sha256": "117a5d354ae720675220f432451ac932a07a1745c9cf8ca13b54818352405e7a"
+  },
+  "WorksheetMathMain-Regular": {
+    "from": "KaTeX_Main-Regular.woff2",
+    "fromSha256": "c2342cd8b869e01752a9321dc17213fc40d4d04c79688c1d43f2cf316abd7866",
+    "sha256": "30522c4e4715ffbec1088537516438b25e506640957559aaa8dc1d5f0e23e9a1"
+  },
+  "WorksheetMathMath-BoldItalic": {
+    "from": "KaTeX_Math-BoldItalic.woff2",
+    "fromSha256": "dc47344dbb6cb5b655c8460d561f4df5f501b90c804ad3c6cec65fe322351ab1",
+    "sha256": "bf09ecc7d80ee9c99fc1994c10c89c9404cf12d2ade2bf723a1a2b67ef164d6b"
+  },
+  "WorksheetMathMath-Italic": {
+    "from": "KaTeX_Math-Italic.woff2",
+    "fromSha256": "7af58c5ec8f132a2ddde9027c6d7814decce4d3b822a11192a42a20e2e973264",
+    "sha256": "a16624a97654138c153b57ad5767f1a3f154f2654296bd611d9b66e7aaa58854"
+  },
+  "WorksheetMathSize1-Regular": {
+    "from": "KaTeX_Size1-Regular.woff2",
+    "fromSha256": "6b47c40166b6dbe21a5dfca7718413f2147fd2399be1ba605d8ad39cedf25dfe",
+    "sha256": "6a7cf173f435bb4af5eb2f6adc1489e8d745aaef2fc33f4380486d863083223c"
+  },
+  "WorksheetMathSize2-Regular": {
+    "from": "KaTeX_Size2-Regular.woff2",
+    "fromSha256": "d04c54219f9eaec6d4d4fd42dfb28785975a4794d6b2fc71e566b9cd6db842dd",
+    "sha256": "f700158d46d74006c1c692ec3786294a121e7a201da2515501b0ebaf583ee1a7"
+  },
+  "WorksheetMathSize3-Regular": {
+    "from": "KaTeX_Size3-Regular.woff2",
+    "fromSha256": "73d591271b1604960cb10bb90fee021670af7297017e0e98480b332d11f51995",
+    "sha256": "f1ec252d8df11514cb4542620538b07e067eb2fb2ed612b525f082f68dc62706"
+  },
+  "WorksheetMathSize4-Regular": {
+    "from": "KaTeX_Size4-Regular.woff2",
+    "fromSha256": "a4af7d414440a1c1790825cfb700cf9cf43b0f2c4b04f0ebc523011ad9853ec0",
+    "sha256": "d6c5edc941c933fc71fc0c4be1a6ab7a856824277d4a706f87dba8514059921a"
+  }
+}
