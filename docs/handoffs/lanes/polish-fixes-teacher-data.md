@@ -2,6 +2,25 @@
 
 Newest first.
 
+## 2026-12-23, 10:50 UTC: two second forms cut; all 80 browser jobs will run
+
+- **Ruling, lanes lead, 10:24 UTC:** "On 33 or 80: the 33 first, as you plan; then the other 47 are owed only for a patch that touches a file every page loads (wording patch N touches vite.config.js, and any that touches index.css, App or a shared stylesheet) … For the rest, list on your page why each of the 47 cannot open a changed file (by the planner's own areas, not by judgement alone). The three unit tests red where a wording patch meets a fix on the same line: cut the second form now for each pair (the wording patch on top of the fix), so both orders exist, as the grades pair did. Your note for whoever cuts the landing set (TABLE and O as one change make the ledger exit 1) goes on my board."
+- **All 80 will be run, instead of that list.** The planner cannot give the reasons: for each patch alone it names between 63 and 77 jobs, because any file under `src/` brings nearly every browser workflow. So the rest follow the first ones, on the same tree.
+
+**The second forms, on main `c9734b4b6`**
+
+| Patch | On top of | sha256 | Tree |
+| --- | --- | --- | --- |
+| G, `ACTION-CENTER-WORDS-AFTER-TABLE` | `ACTION-CENTER-TABLE` | `42be09241860aa4763e37ec702157d3277dba23ed2676cadcf16015853cd5f0a` | `16b924cc7429e44c08f671de0b5e5542bf84598f` |
+| B, `TEKS-WORDS-AFTER-ROW-4-BOTH` | `TEKS-ROW-4-BOTH` | `41181e274bb70289df17ce5c2aad2eb8a6078568db29f44fde0dfdc5fc378729` | `453a77598539f0058bf718db400ef697feed4748` |
+
+- **Same words on screen as the first forms.** Ledger exit 0 and lint exit 0. The Action Center tests pass, 27 of 27; the TEKS tests pass, 49 of 49. Each old wording put back is red (three for G, the export button for B).
+- **B's second form edits one check,** which `TEKS-ROW-4-BOTH` brings, so main has no copy: `tests/platform/teksScreenControls.test.mjs:40`, "Full JSON" becomes "Export everything". The rest of that check is the same.
+- **G has three forms now:** on main; on `ACTION-CENTER-TABLE`; and on the landing set with the phone rows.
+- **The joined tree for the browser jobs** is now `ecfa0ee6b670e85e1c0acc008200ddb37070998c`, with these two tests: 394 of 394 of the tests the patches touch pass.
+
+**Correction:** the lanes lead was told at 10:24 that these patches change no server function. One does: J, `TEST-CHECKS-WORDS`, changes words in `functions/shared/testCyclePreflight.mjs` and needs a functions deploy. The integrator said yes to that file on 22 December, and the functions are named in `slice-patches/WORDS-before-after.md`. The emulator suites with no browser have not been run for it.
+
 ## 2026-12-23, 10:30 UTC: main moved to `c9734b4b6`; the patches still apply, and are being proved there
 
 - **Ruling, lanes lead, 10:19 UTC, in full:** "MAIN MOVED to c9734b4b6bbe at 10:08 (eight merges; 137 files, TeacherWorkspace.jsx, vite.config.js and src/QuestionEngine.jsx among them), and the landing set you ran on says "Do not land this cut" in its own README: it is to be cut again on the new main. So let your running jobs finish for what they teach (the skip link and patch N), then build on c9734b4b6bbe alone: apply your patches there, report trees or re-cuts, list touched files that moved. READY needs, on the new main: tests/platform, tests/tools and CI's plain checks (lane-rules page on claude/lanes-lead, "THE FULL SUITE"), and CI's browser jobs. Say which of your patches need the integrator's new landing cut under them and cannot be proved on main alone. Audit one CONFIRMED the two TEKS re-cuts (e715a972…, 58928eea…); the skip link is re-cut by its lane as 4c8cc717…. Rig: 5bb777c01 or later."

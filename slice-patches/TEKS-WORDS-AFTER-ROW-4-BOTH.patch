@@ -1,0 +1,280 @@
+From e8e0d3f624e7a6494a9b46e974f0002d409ad27d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 01:02:44 +0000
+Subject: [PATCH 1/3] TEKS & Mastery speaks a teacher's words
+
+Words only. It waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ docs/plans/switch-ledger/notes/teks-words.md | 17 ++++++
+ src/TexasStandardsDashboard.jsx              | 18 +++---
+ src/platform/question/questionKindWords.js   | 13 ++++
+ tests/platform/teksWords.test.mjs            | 62 ++++++++++++++++++++
+ 4 files changed, 103 insertions(+), 7 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/teks-words.md
+ create mode 100644 src/platform/question/questionKindWords.js
+ create mode 100644 tests/platform/teksWords.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/teks-words.md b/docs/plans/switch-ledger/notes/teks-words.md
+new file mode 100644
+index 000000000..48746823a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teks-words.md
+@@ -0,0 +1,17 @@
++# TEKS & Mastery speaks a teacher's words (lane: polish fixes, teacher data)
++
++Box **a**, a visible change of words with no switch. **It waits for the owner's yes**, by number, to merge.
++
++**Where:** TEKS & Mastery.
++
++| Today | Proposed |
++| --- | --- |
++| Full JSON | Export everything |
++| Active Texas course registry | Course |
++| 42 Algebra I question records | 42 Algebra I questions |
++| 0% TEKS + DOK metadata coverage | 0% have both a TEKS and a DOK level |
++| Q1 · freeResponse | Question 1 · Typed answer |
++| gradeLevel · B3 | Grade Level (band 3) |
++| guidedPractice | Guided practice |
++
++Nothing but the words on the screen changes. Held by `tests/platform/teksWords.test.mjs`.
+diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
+index 3e02554ad..159b618e4 100644
+--- a/src/TexasStandardsDashboard.jsx
++++ b/src/TexasStandardsDashboard.jsx
+@@ -24,9 +24,13 @@ import {
+ import { fetchTeacherServerMastery } from './platform/mastery/teacherServerMasteryReads.js';
+ import { teksDashboardAssignments } from './platform/mastery/teksDashboardAssignments.js';
+ import { teksCourseForClasses, teksPathwayStart } from './platform/mastery/teksScreenCourse.js';
++import { INSTRUCTIONAL_LEVELS, QUESTION_PURPOSES } from '../functions/shared/questionMetadata.mjs';
++import { questionKindWords } from './platform/question/questionKindWords.js';
+ import CognitiveDemandView from './components/teacher/CognitiveDemandView.jsx';
+ import CcmrDashboard from './components/teacher/CcmrDashboard.jsx';
+ 
++// A stored code by its own label (functions/shared/questionMetadata.mjs), never the code itself.
++const labelOf = (list, key) => list.find((entry) => entry.key === key)?.label || questionKindWords(key);
+ const pct = (value) => `${Math.round(Number(value) || 0)}%`;
+ const escapeCsv = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
+ const csv = (rows) => rows.map((row) => row.map(escapeCsv).join(',')).join('\n');
+@@ -351,12 +355,12 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+           <button type="button" className="tw-btn tw-btn--sm" onClick={exportStudentTeks}>Export TEKS CSV</button>
+           <button type="button" className="tw-btn tw-btn--sm" onClick={exportMatrix}>Export Matrix</button>
+           <button type="button" className="tw-btn tw-btn--sm" onClick={exportItems}>Export Items</button>
+-          <button type="button" className="tw-btn tw-btn--sm" onClick={exportFull}>Full JSON</button>
++          <button type="button" className="tw-btn tw-btn--sm" onClick={exportFull}>Export everything</button>
+         </div>
+       </div>
+ 
+       <div style={{ marginTop: '15px', padding: '12px', borderRadius: '10px', background: 'var(--mm-surface-sunken)', border: '1px solid var(--mm-border-soft)' }}>
+-        <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase', marginBottom: '7px' }}>Active Texas course registry</div>
++        <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase', marginBottom: '7px' }}>Course</div>
+         <CourseTabs selectedCourseId={selectedCourseId} onSelect={handleCourseSelect} />
+         <div style={{ marginTop: '7px', color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>
+           {selectedCourse?.label}: {selectedRegistry.length} TEKS expectations loaded
+@@ -380,8 +384,8 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+ 
+       <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '12px', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>
+         <span><strong style={{ color: 'var(--mm-text-strong)' }}>{students.length}</strong> students</span>
+-        <span><strong style={{ color: 'var(--mm-text-strong)' }}>{courseItemAnalytics.length}</strong> {selectedCourse?.label} question records</span>
+-        <span><strong style={{ color: 'var(--mm-text-strong)' }}>{coverage}%</strong> TEKS + DOK metadata coverage</span>
++        <span><strong style={{ color: 'var(--mm-text-strong)' }}>{courseItemAnalytics.length}</strong> {selectedCourse?.label} questions</span>
++        <span><strong style={{ color: 'var(--mm-text-strong)' }}>{coverage}%</strong> have both a TEKS and a DOK level</span>
+         {selectedCourseId === 'algebra1' && (
+           <label style={{ display: 'flex', gap: '5px', alignItems: 'center' }}>
+             <input type="checkbox" checked={readinessOnly} onChange={(event) => setReadinessOnly(event.target.checked)} /> Readiness only
+@@ -519,11 +523,11 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+               {courseItemAnalytics.map((row) => (
+                 <tr key={`${row.assignmentId}-${row.questionIndex}`} style={{ borderTop: '1px solid var(--mm-border-soft)' }}>
+                   <td style={{ padding: '10px' }}>{row.primaryCourse || selectedCourse?.label}</td>
+-                  <td style={{ padding: '10px' }}><strong>{row.assignmentTitle}</strong><br />Q{row.questionNumber} · {row.type}</td>
++                  <td style={{ padding: '10px' }}><strong>{row.assignmentTitle}</strong><br />Question {row.questionNumber} · {questionKindWords(row.type)}</td>
+                   <td style={{ padding: '10px' }}>{row.primaryTeks.join(', ') || 'Unassigned'}</td>
+                   <td style={{ padding: '10px' }}>{row.dok ? `DOK ${row.dok}` : '—'}</td>
+-                  <td style={{ padding: '10px' }}>{row.intendedDifficulty} · B{row.generatorBand}</td>
+-                  <td style={{ padding: '10px' }}>{row.purpose}</td>
++                  <td style={{ padding: '10px' }}>{labelOf(INSTRUCTIONAL_LEVELS, row.intendedDifficulty)} (band {row.generatorBand})</td>
++                  <td style={{ padding: '10px' }}>{labelOf(QUESTION_PURPOSES, row.purpose)}</td>
+                   <td style={{ padding: '10px' }}>{row.responseCount}</td>
+                   <td style={{ padding: '10px' }}>{pct(row.firstAttemptCorrectRate)}</td>
+                   <td style={{ padding: '10px' }}>{pct(row.eventualCorrectRate)}</td>
+diff --git a/src/platform/question/questionKindWords.js b/src/platform/question/questionKindWords.js
+new file mode 100644
+index 000000000..6620a2076
+--- /dev/null
++++ b/src/platform/question/questionKindWords.js
+@@ -0,0 +1,13 @@
++/*
++ * A QUESTION'S KIND, IN WORDS. The stored type ("freeResponse") is a name for
++ * programmers. One with no words here is its own name spelled out: "stepAlgebra"
++ * reads "Step algebra".
++ */
++const WORDS = Object.freeze({ freeResponse: 'Typed answer', multiAnswer: 'Several answers', multipleChoice: 'Multiple choice' });
++
++export const questionKindWords = (type) => {
++  const kind = String(type ?? '').trim();
++  if (Object.hasOwn(WORDS, kind)) return WORDS[kind];
++  const spelled = kind.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').toLowerCase();
++  return spelled ? spelled[0].toUpperCase() + spelled.slice(1) : 'Question';
++};
+diff --git a/tests/platform/teksWords.test.mjs b/tests/platform/teksWords.test.mjs
+new file mode 100644
+index 000000000..3a8454212
+--- /dev/null
++++ b/tests/platform/teksWords.test.mjs
+@@ -0,0 +1,62 @@
++// TEKS & MASTERY SPEAKS A TEACHER'S WORDS.
++//
++// The words on the screen, as the code writes them (comments left out). The old ones are gone from the same places.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource } from './helpers/sourceContract.mjs';
++import { questionKindWords } from '../../src/platform/question/questionKindWords.js';
++
++const WORDS = [
++  [
++    "src/TexasStandardsDashboard.jsx",
++    ">Full JSON</button>",
++    ">Export everything</button>"
++  ],
++  [
++    "src/TexasStandardsDashboard.jsx",
++    ">Active Texas course registry</div>",
++    ">Course</div>"
++  ],
++  [
++    "src/TexasStandardsDashboard.jsx",
++    "{selectedCourse?.label} question records</span>",
++    "{selectedCourse?.label} questions</span>"
++  ],
++  [
++    "src/TexasStandardsDashboard.jsx",
++    "%</strong> TEKS + DOK metadata coverage</span>",
++    "%</strong> have both a TEKS and a DOK level</span>"
++  ],
++  [
++    "src/TexasStandardsDashboard.jsx",
++    "Q{row.questionNumber} · {row.type}</td>",
++    "Question {row.questionNumber} · {questionKindWords(row.type)}</td>"
++  ],
++  [
++    "src/TexasStandardsDashboard.jsx",
++    "{row.intendedDifficulty} · B{row.generatorBand}</td>",
++    "{labelOf(INSTRUCTIONAL_LEVELS, row.intendedDifficulty)} (band {row.generatorBand})</td>"
++  ],
++  [
++    "src/TexasStandardsDashboard.jsx",
++    "<td style={{ padding: '10px' }}>{row.purpose}</td>",
++    "<td style={{ padding: '10px' }}>{labelOf(QUESTION_PURPOSES, row.purpose)}</td>"
++  ]
++];
++const squash = (text) => text.replace(/\s+/g, ' ');
++
++for (const [file, before, now] of WORDS) {
++  test(`${file}: ${squash(now).slice(0, 90)}`, () => {
++    const source = squash(executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8')));
++    assert.ok(source.includes(squash(now)), 'the new words are where the screen draws them');
++    assert.ok(!source.includes(squash(before)), 'and the old ones are not');
++  });
++}
++
++test('a question\'s kind is words, never its code', () => {
++  assert.equal(questionKindWords('freeResponse'), 'Typed answer');
++  assert.equal(questionKindWords('multiAnswer'), 'Several answers');
++  assert.equal(questionKindWords('stepAlgebra'), 'Step algebra');
++  assert.equal(questionKindWords(''), 'Question');
++});
+-- 
+2.43.0
+
+
+From 99267d63f87221a095643aa9f25154d674164acd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 10:25:58 +0000
+Subject: [PATCH 2/3] The buttons' test looks for the export by its new name
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ docs/plans/switch-ledger/notes/teks-words.md | 2 ++
+ tests/platform/teksScreenControls.test.mjs   | 2 +-
+ 2 files changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/notes/teks-words.md b/docs/plans/switch-ledger/notes/teks-words.md
+index 48746823a..3b298fdc4 100644
+--- a/docs/plans/switch-ledger/notes/teks-words.md
++++ b/docs/plans/switch-ledger/notes/teks-words.md
+@@ -15,3 +15,5 @@ Box **a**, a visible change of words with no switch. **It waits for the owner's
+ | guidedPractice | Guided practice |
+ 
+ Nothing but the words on the screen changes. Held by `tests/platform/teksWords.test.mjs`.
++
++**This form goes on top of `TEKS-ROW-4-BOTH`.** It carries one edit to that patch's own test, `tests/platform/teksScreenControls.test.mjs`: the export button it looks for is "Export everything", not "Full JSON". What it checks of the button is the same.
+diff --git a/tests/platform/teksScreenControls.test.mjs b/tests/platform/teksScreenControls.test.mjs
+index baaf04870..786e7e5cd 100644
+--- a/tests/platform/teksScreenControls.test.mjs
++++ b/tests/platform/teksScreenControls.test.mjs
+@@ -37,7 +37,7 @@ const VIEWS = ['Student Matrix', 'Demand & Complexity', 'CCMR Readiness', 'Item
+ 
+ test('every export and every view is a styled button, and the view on the screen is the pressed one', () => {
+   const screen = open(propsFor('a', 'b'));
+-  for (const label of ['Export TEKS CSV', 'Export Matrix', 'Export Items', 'Full JSON']) {
++  for (const label of ['Export TEKS CSV', 'Export Matrix', 'Export Items', 'Export everything']) {
+     assert.match(screen.button(label)?.className || '', /\btw-btn\b/, label);
+   }
+   const pressed = () => VIEWS.filter((label) => screen.button(label)['aria-pressed'] === true);
+-- 
+2.43.0
+
+
+From 95d66a87b25984bd70c61802dcbdefecd3601048 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 10:26:00 +0000
+Subject: [PATCH 3/3] Ledger: TEKS & Mastery speaks a teacher's words
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../switch-ledger/src/TexasStandardsDashboard.jsx.json   | 9 ++++++++-
+ .../src/platform/question/questionKindWords.js.json      | 3 +++
+ 2 files changed, 11 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/src/platform/question/questionKindWords.js.json
+
+diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+index f6abb85ac..e2918a5bb 100644
+--- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+@@ -2,14 +2,21 @@
+ {"key":"0624d14236e9323d","at":"+365","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"098540bf7e84e752","at":"+26","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"24587d3bb1ed317e","at":"+369,7","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
++{"key":"2ec9976399f8d41e","at":"+387,2","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"},
+ {"key":"4cc603818c52a5cc","at":"+227,0","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"4eddd9adf1c1c9d7","at":"+526","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"},
+ {"key":"66845018766a8833","at":"+156,2","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"6a4dedb7e0a38418","at":"+158,0","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"6f59c4a6d28dba36","at":"+348,4","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"90ff439ee8e4d2fd","at":"+229","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"99a0207f7c1f56f6","at":"+234","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"bbd6a2607637696f","at":"+529,2","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"},
+ {"key":"d1f75982194fa5c1","at":"+168,2","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
++{"key":"d937ce5228518bce","at":"+32,2","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"},
++{"key":"d989099e5fe64213","at":"+358","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"},
+ {"key":"e3f62f8b93dee77c","at":"+150","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"e5757e1696c45b1a","at":"+175,11","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+-{"key":"f187fa17a182b3a3","at":"+367","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"}
++{"key":"f187fa17a182b3a3","at":"+367","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
++{"key":"f6a2e681bc5e2082","at":"+27,2","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"},
++{"key":"ff80fa11c4cd35d3","at":"+363","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/question/questionKindWords.js.json b/docs/plans/switch-ledger/src/platform/question/questionKindWords.js.json
+new file mode 100644
+index 000000000..b34c6764a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/question/questionKindWords.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9ae1274aa8189899","at":"+1,13 (added)","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"}
++]
+-- 
+2.43.0
+

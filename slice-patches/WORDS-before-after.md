@@ -309,3 +309,12 @@ The test school always has rows here, so for this picture alone the list was emp
 The demo school. Before has one class chosen, after has all classes; look at the button on the right.
 
 ![Before and after](pictures/words-grade-export-select.jpg)
+
+## Second forms, 23 December, on main `c9734b4b6`
+
+Each says the same words as its first form, cut to go on top of the fix it meets. Take one form of each, never two.
+
+| Letter | Patch | On top of | sha256 | Tree |
+| --- | --- | --- | --- | --- |
+| G | `ACTION-CENTER-WORDS-AFTER-TABLE` | `ACTION-CENTER-TABLE` | `42be09241860aa4763e37ec702157d3277dba23ed2676cadcf16015853cd5f0a` | `16b924cc7429e44c08f671de0b5e5542bf84598f` |
+| B | `TEKS-WORDS-AFTER-ROW-4-BOTH` | `TEKS-ROW-4-BOTH` | `41181e274bb70289df17ce5c2aad2eb8a6078568db29f44fde0dfdc5fc378729` | `453a77598539f0058bf718db400ef697feed4748` |
