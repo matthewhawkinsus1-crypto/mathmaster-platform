@@ -29,7 +29,7 @@ Patch 1 is a run of commits on the branch as it stands. Patches 2 to 7 are in de
 | `PLANE-SPACE-1-SWITCH.patch` | main `32a5b9bb41f4` | `32a5b9bb4..44bf2ffac` | `e8efa1fd451f36cc603946b3c32e532d391bafce` | `ac8ac5406d41c424407f1dfae4db536bc5e41ce54acb78ec139ea52e7922fa6f` | 3 | 22117 tests, 22115 pass, 0 fail, 2 skipped |
 | `PLANE-SPACE-2-BUILD.patch` | `PLANE-SPACE-1-SWITCH` | `44bf2ffac..c23c7e352`, `b3a9f836c`, `5291bf28d` , `ebe544735` and `0acface7f` (the parts for this patch) | `11d8a5fbacbd621b35757bc20cea50a9f2c55e15` | `48956ac12a216f3c5b964f997b8c95c104c1ead996e611ec5cb71bf2e99e69ee` | 6 | 22117 tests, 22115 pass, 0 fail, 2 skipped |
 | `PLANE-SPACE-3-TURN.patch` | `PLANE-SPACE-2-BUILD` | `c23c7e352..e16b6aee6`, `5291bf28d` , `ebe544735` and `0acface7f` (the parts for this patch) | `28279800e92f40af13946b4d70b1f0c797a2dc12` | `2b40f53132135d3d0b4e3373d3ba072a8808883b58928ea277f8f5e94eb18048` | 3 | 22117 tests, 22115 pass, 0 fail, 2 skipped |
-| `PLANE-SPACE-4-FIT.patch` | `PLANE-SPACE-3-TURN` | `e16b6aee6..eee58c04d` | `3b91e707cda498208ac6427a207a8ad27728274b` | `73053cc83b7d5d81fa92d460ede586f9971611b1518296510109eb1e48bd3ecf` | 4 | not run yet |
+| `PLANE-SPACE-4-FIT.patch` | `PLANE-SPACE-3-TURN` | `e16b6aee6..eee58c04d` | `19d5e0ca90e39c22a596834a35eec39e8b5dda33` | `19af0eebbf85bf579995488bc0dd443e548867948727870ecc0bc9d706ddc2a5` | 4 | not run yet |
 
 Patches 1 to 6 are the tool and its tests. Patch 7 is the lesson, lands last, and can be left out: the tool lands without it.
 
@@ -97,7 +97,7 @@ In a browser (Chromium, 1366 by 768, a dev server with the switch on, the item m
 
 - `tests/browser/planeSpace.mjs`: Build it by keyboard alone, then by mouse alone, and the starred point.
 - `tests/browser/planeSpaceTurn.mjs`: Turn the planes by keyboard alone, then by mouse alone.
-- `tests/browser/planeSpaceScreen.mjs` (patch 4 on): by keyboard, focus stays on a button that turns itself off, and goes to the app's Next button when a right Submit closes the question; by mouse, the words and the label follow a drag while it is held; the dot is not drawn in an exit ticket and is drawn in practice; what is sent is the work and nothing else.
+- `tests/browser/planeSpaceScreen.mjs` (patch 4 on): by keyboard, focus stays on a button that turns itself off, and goes to the app's Next button when a right Submit closes the question; by mouse, the words and the label follow a drag while it is held; the dot is not drawn in an exit ticket and is drawn in practice, and on an exit ticket no word tells how the planes meet; what is sent is the work and nothing else.
 - `tests/browser/planeSpaceFit.mjs`: inside the assignment's header, sticky navigator and support bar, the picture and every control including Submit are on screen at once, in the light, dark and high-contrast themes; Tab alone reaches every control and none is under a bar; plane colours against the background and ink (3 to 1 and 4.5 to 1); forced colours; reduced motion; sound silent until turned on; the picture's text alternative and the live description; the teacher's note. The fit and contrast checks were each broken on purpose once and failed.
 - `tests/browser/planeSpaceLesson.mjs`: the real lesson, imported as a teacher's paste is. Classwork 1 built by keyboard alone and marked right; practice 4 solved in eight moves by mouse alone and marked right; both fit between the app's bars.
 
@@ -165,7 +165,9 @@ Audit eleven took patch 2 for the screen with the switch off, and asked for thre
 
 Ten faults planted against the new check, ten red: a plain button in place of each focus-safe one (stepper, Start over, Do this move, the multiple), the drag measured against the screen, the dot shown where withheld, the words reading the old planes, the label reading the old planes, and the chosen plane sent with the work.
 
-**For a ruling, sent to the integrator by audit eleven:** where verdicts are withheld the dot is not drawn, but the words "All three meet in one point." are on screen before Submit. For the one-point task those words are the verdict. This is the same matter as the owner's Q226: Pre-Flight already refuses the tool in every one-try section until the words are reworked, and that rework is the later patch.
+**The integrator's ruling, built into patch 4.** Where verdicts are withheld (a secure Test, an exit ticket) the dot was held back, but the words "All three meet in one point." were on screen, in the live region a screen reader hears, and in the picture's label. For the one-point task those words are the verdict. There the three places now say what the student built (the three equations) and which plane is chosen, and nothing about how the planes meet. The count "2 of 3 equations name one letter alone" in Turn the planes is held back there too. Practice and classwork keep every word. The check plants a fault in each of the three places, and one that drops the live region: four planted, four red. It also reads every word in the tool before and after Submit on an exit ticket; the one line left out of that sweep is the note about a single plane and an axis ("runs parallel to the x-axis"), which says nothing of how the three meet.
+
+Pre-Flight still refuses the tool in every one-try section (the owner's Q226). Lifting that is a separate, later patch that goes to audit eleven first; this ruling is most of what it needs, but it has not been judged as that. Turn the planes was not driven on an exit ticket in a browser.
 
 ## From the grading audit of patch 1
 
