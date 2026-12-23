@@ -140,6 +140,9 @@ question; Notes stays among the tools when a question has notes. Both lanes add 
 - On a laptop there are two Full screen buttons, the top bar's and the strip's, for one thing (audit eleven).
 - At 250% zoom the strip's More panel runs 32px below the window; it scrolls (audit eleven).
 
+- Today's view, in a short window (a laptop at 200% zoom): "Continue to your results" is cut in the 153px column (72px
+  past its button). 05-I mends the new view only; `QuestionEngine.jsx` gives the button `nowrap`.
+
 Raised only, not fixed. Seen in the made-up demo school on `main` `c874fbe1d` with this frame. "Today" is the view
 students have now.
 

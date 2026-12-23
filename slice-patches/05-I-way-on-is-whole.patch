@@ -1,0 +1,63 @@
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+index 20219177c..43d0a6ffe 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"1b24b561a09bbd97","at":"+119,2","box":"b","what":"One rule for the button that takes Submit's place on a closed question (polish walk row N72): it starts at html[data-question-layout], which only the new student view's question frame sets. NEW_STUDENT_VIEW is false, so this stylesheet is not in the build."},
+ {"key":"54d03d7308e69949","at":"+1,234 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
+ ]
+diff --git a/src/components/student/next/studentQuestion.css b/src/components/student/next/studentQuestion.css
+index b53536b64..529eccfec 100644
+--- a/src/components/student/next/studentQuestion.css
++++ b/src/components/student/next/studentQuestion.css
+@@ -116,6 +116,8 @@ html[data-question-layout='columns'] .mathmaster-desktop-action-bar-tools > butt
+ /* The large-text accommodation's 120% applies twice to these buttons, 27px, too wide for a column; here it is once. */
+ html[data-question-layout='columns'] .mathmaster-support-large-text .mathmaster-desktop-action-bar-tools > button { font-size: calc(17 * var(--mm-px)); }
+ html[data-question-layout='columns'] .mathmaster-desktop-action-bar-primary > button { width: 100%; max-width: 100%; white-space: normal; }
++/* "Continue to your results" says nowrap in its own style, for today's wide bar; in a narrow column it takes a second line. */
++html:is([data-question-layout='columns'], [data-question-layout='stack']) .mathmaster-bar-continue { white-space: normal !important; }
+ 
+ /* A calculator opens beside the work, over nothing (questionCalculatorPlace.js): it has the left column, and the task is
+    above the work while it is there. The keypad one is told from a moved one by its unmoved place, Work View's own names
+diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
+index 50fea8001..9d8ed05c5 100644
+--- a/tests/browser/newStudentViewQuestion.mjs
++++ b/tests/browser/newStudentViewQuestion.mjs
+@@ -113,6 +113,8 @@ const openQuestion = async (where, { device = LAPTOP, view = 'studentView=new',
+       lesson.sections.forEach((section) => {
+         section.questions.forEach((question) => Object.assign(question, set.question));
+       });
++      // `only`: a lesson of this one question, so it is the last.
++      if (set.only) lesson.sections = lesson.sections.filter((section) => section.role === set.only[0]).map((section) => ({ ...section, questions: [section.questions[set.only[1] - 1]] }));
+       localStorage.setItem(store, JSON.stringify(records));
+     }, { id: assignment, set: settings });
+   }
+@@ -548,6 +550,27 @@ const frame = () => [
+     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'due-late.png') });
+     await close();
+   }],
++  ['frame: the way on is whole', async () => {
++    // The button that takes Submit's place once a question is closed (the polish walk's row N72, "Continue to your re").
++    const WINDOWS = [['a laptop', LAPTOP], ['a laptop, larger text', LAPTOP, '910005'], ['the narrowest columns', { viewport: { width: 1200, height: 700 } }], ['a small window', { viewport: { width: 1000, height: 700 } }], ['a short window', { viewport: { width: 683, height: 384 } }], ['a phone', PHONE]];
++    const LESSONS = [[/^Continue to your results/, ['classwork', 2]], [/^Next question/, null]];
++    await pool(WINDOWS.flatMap(([name, device, student]) => LESSONS.map(([words, only]) => [`frame: the way on, ${name}`, async () => {
++      const { page, close } = await openQuestion(only ? 'classwork/1' : 'classwork/2', { device, student, ...(only ? { settings: { lesson: {}, question: {}, only } } : {}) });
++      await FORMATS[1][2](page);
++      const button = page.locator('.mathmaster-bar-continue:visible').first();
++      await button.waitFor({ timeout: 10_000 }).catch(() => {});
++      const seen = await button.evaluate((way) => {
++        const text = document.createRange(); text.selectNodeContents(way);
++        const box = way.getBoundingClientRect(); const bar = (way.closest('.mathmaster-desktop-action-bar, .portrait-action-bar') || way.parentElement).getBoundingClientRect();
++        // A word cut inside the button, past its edge, or past the bar that holds it.
++        const out = [...text.getClientRects()].filter((line) => line.width > 1 && (line.right > Math.min(box.right, bar.right, window.innerWidth) + 1 || line.left < box.left - 1)).length;
++        return { name: way.getAttribute('aria-label'), shows: way.innerText, out, cut: way.scrollWidth - way.clientWidth, high: Math.round(box.height), wide: Math.round(box.width) };
++      }).catch((error) => ({ error: error.message.slice(0, 200) }));
++      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `way-on-${name.replace(/\W+/g, '-')}-${only ? 'results' : 'next'}.png`) });
++      check(words.test(seen.name) && seen.out === 0 && seen.cut <= 1, `frame: on ${name}, "${words.source.slice(1)}" is whole`, JSON.stringify(seen));
++      await close();
++    }])), 4);
++  }],
+   ['frame: More keeps its word', async () => {
+     // 620 by 384 is where the row is tightest before it takes a second line.
+     await Promise.all([620, 640, 683].map(async (width) => {
