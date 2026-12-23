@@ -48,9 +48,9 @@ All were applied with `git am` to a fresh checkout and gave these trees. Withdra
 | and the bar patch | `b2b47686ba07` |
 | and L | `6ea03e75df04` |
 
-**The browser jobs run WITHOUT THE 26, by the lead's ruling of 15:27:** on this main with A, B, the bar patch and L (tree `e2182ebb9d15`), rig `0464cf0ad`, two at a time, after the checks below. They are evidence for landing these four without the 26. 50 jobs, not 51: CI does not run `live-challenge-option-b` for these four, only for a file of the 26. Then, on the tree with the 26, only the jobs that load a built file that differs. None has run yet.
+**The 51 browser jobs run once, on the whole ruled order** (the 26, A, B, the bar patch, L; tree `6ea03e75df04`), by the lead's ruling of 15:29, which replaces the one of 15:27 to run them without the 26. Rig `0464cf0ad`, two at a time. If the audit changes the 26, only the jobs that load a built file that differs run again. None has run yet.
 
-**Running on this main** with A, B, the bar patch and L, without the 26: the nearby platform tests, `tests/tools`, the plain checks and the first load.
+**Running first, on the same tree:** the nearby platform tests, `tests/tools`, the plain checks and the first load.
 
 **Finished on the main before it, `0d0883f236ff`: the whole ruled order** (the 26, A, B, the bar patch, L; tree `8d23f7e31d43`). Platform suite 22,323 run, 22,321 pass, 0 fail, 2 skipped. `tests/tools` 2,031 of 2,031. The 22 plain checks exit 0. Bar check 12 of 12. First load of the bar patch 0 bytes, no file changed.
 
