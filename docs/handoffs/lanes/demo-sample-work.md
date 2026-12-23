@@ -2,7 +2,7 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
-## 23 December 2026, 23:45 UTC: DESIGN, slice 7, a Test Cycle in the demo school (nothing built; for the demo audit, the lanes lead and the integrator)
+## 23 December 2026, 23:22 UTC: DESIGN, slice 7, a Test Cycle in the demo school (nothing built; for the demo audit, the lanes lead and the integrator)
 
 **The lanes lead's conditions, 23:19 UTC:** "every question is made up for the demo and resembles none of the stored ones (do not open, copy from or name the two files in functions/seeds/secureAssessments/, and write no numbers or wording taken from them anywhere); only the demo school's own files and tests change; no Test Cycle callable, no ownership check, no rules or server function is touched ...; nothing that looks like a real Test's name. Before you build, put the design in ten lines on your page ... and send it to the demo audit and me."
 
@@ -12,7 +12,7 @@ Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 4. **Questions:** 8 on the Test, on 4 skills of the two lessons this class already has here (`Kb4wM9hZ5tUg2JrC7oYs`, `Vx2qF6eN8dTi3SaP5kGm`). 12 are written, 3 a skill, each with numbers drawn for each student, so a Retest is never the same question.
 5. **Where they live:** one new file, `tests/browser/teacherWorkflow/demoWork/courseTest.js`, in no bank, seed or `functions/` file. They reach the preview's page and its build only.
 6. **What marks them:** every id begins `demo_test_`, and the title begins "Demo Test". They are typed-answer questions, no picture, no Rich Tool.
-7. **How they are kept apart from the stored ones:** written from the two lessons' skills with the stored files unopened. The server's own hold is asked when the school is built, and it refuses a Test that would draw a stored question's text, so a copy stops the build. **What that does not prove:** the hold finds the same text or numbers, not a likeness. Someone who may read both should compare them before it lands; I should not.
+7. **How they are kept apart from the stored ones:** written from the two lessons' skills with the stored files unopened. The server's own hold is asked when the school is built, and it refuses a Test that would draw a stored question's text, so a copy stops the build. **What that does not prove:** for a question with a new id the hold finds the same text, not a likeness or the same numbers in other words. Someone who may read both should compare them before it lands; I should not.
 8. **Who marks it:** `functions/testCycleFunctions.js` as it is. Every answer, release, correction and Retest goes through its own callables, as that student or the teacher.
 9. **Files that change, all the demo's own:** `demoWork/courseTest.js` (new), `demoWork/build.mjs`, `previewServer/tests.js` (hands the page these 12 questions as its bank), `previewFunctions.js` (lets the page call the Test Cycle callables), `demoEveryScreen.mjs` (its screens), and a new test. No rules, no server file, no `scripts/`, nothing under `src/`.
 10. **Not shown:** item analysis (behind a feature no district has on), a Google Classroom return, and TEAMS. Nobody's Test is on hold in this school.
