@@ -4,7 +4,7 @@ Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first. Do
 
 ## 23 December 2026: slice 1 is ready for audit
 
-**What it does.** The demo school stops showing five of its six untrue things. Attendance in the school break is left for the owner (question 2).
+**What it does.** The demo school stops showing four of its five untrue things. The fifth, Attendance in the school break, is left for the owner (question 2).
 
 | Screen | Before | Now |
 | --- | --- | --- |
@@ -45,7 +45,7 @@ Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first. Do
 
 **The three platform failures** all fail on the untouched base too. `DRIVER_LESSONS` is the fault already raised for the integrator. The other two were this machine (a built demo folder, and a short git history) and pass once those are gone.
 
-**The rig.** Final browser runs were behind two blocks, as the integrator requires: the page's own guard, and a network namespace with only loopback. That lane's `block.mjs` was not used; the check carries its own guard of the same kind. One addition: in such a namespace Chromium says it is offline, and the new teacher view then shows "This device is offline", so the scratch runner tells the page it is online. My earlier runs of 22 December, and the first two walks, were not behind the rig.
+**The rig.** Final browser runs were behind two blocks, as the integrator requires: the page's own guard, and a network namespace with only loopback. That lane's `block.mjs` was not used; the check carries its own guard of the same kind. One addition: in such a namespace Chromium says it is offline, and the new teacher view then shows "This device is offline", so the scratch runner tells the page it is online. My runs of 22 December were not behind the rig.
 
 **Not run:** the emulator suites and the other browser journeys. No workflow runs the new browser check until the integrator adds it.
 
