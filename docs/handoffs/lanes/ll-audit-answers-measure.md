@@ -2,13 +2,23 @@
 
 Branch `claude/lane-ll-audit-answers-measure`. This lane builds and fixes nothing. This page holds counts only. Newest on top.
 
+## 2026-12-23, 04:47 UTC: still CONFIRMED, at the newest commit
+
+**Read:** `02ccd2cb0e0e`, 2 pages changed, 0 figures changed. **The verdict is still CONFIRMED.**
+
+- Owner's sentence 4 has the lanes lead's exact ending. What it says about a connection that drops before the questions arrive comes from the design and was not measured. The results page says so, in section 5.
+- **One note on the results page, section 6.** For the first published runs it says no outside request got out. Only the browser's own block was on then, and the shared rig's page now says a clean browser log is not proof. The true words are "19 were refused, and nothing else was watched". The later repeat, behind the closed network, is not affected.
+- My own 40 presses ran wholly inside a closed network, on the Chromebook lane's rig and not the shared rig the rules name.
+
+**Not run:** any test, the emulators, the browser.
+
 ## 2026-12-23, 04:46 UTC: final verdict
 
 **CONFIRMED** at `98c1c89617a9` of `claude/lane-answer-keys-design`. It replaces the verdict below.
 
 - 5 of the 5 corrections are closed.
 - 0 measured figures changed. 0 product files changed.
-- The 4 owner's sentences match what was measured, and sentence 4 says which part was not.
+- The 4 owner's sentences match what was measured, except the part of sentence 4 noted above.
 - These remain emulator times. They are not classroom waits.
 
 **Not run for this read-back:** any test, the emulators, the browser. Only words changed.
