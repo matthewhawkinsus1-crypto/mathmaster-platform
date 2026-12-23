@@ -1,7 +1,7 @@
 # Secure Test: the question beside the calculator and the reference sheet
 
 - **State (2026-12-23):** one safeguard and two forms of one change delivered, in [`slice-patches/`](../../../slice-patches/README.md). All **wait for the owner's yes**.
-- **Newest (13:00 UTC):** main is `480698680928`. All seven patches apply unchanged; runs already going are labelled with their own base. The seventh, `ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE`, is cut on top of the three sheet patches and **held for the owner's choice**: [the sheet and the strip side by side](secure-test-squeeze/shots/17-short-phone-strip.jpg). Its full suite is still to run. Trees and results: the patches' README, "On the newest main".
+- **Newest (13:16 UTC):** main is `474dd9eef5ed`. All seven patches apply unchanged; runs already going are labelled with their own base. The seventh, `ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE`, is cut on top of the three sheet patches and **held for the owner's choice**: [the sheet and the strip side by side](secure-test-squeeze/shots/17-short-phone-strip.jpg). Its full suite is still to run. Trees and results: the patches' README, "On the newest main".
 - **Main measured:** `5f52032a5c5c`. Made-up students only, Firebase emulators, inside a network with no way out.
 
 ## Deliveries

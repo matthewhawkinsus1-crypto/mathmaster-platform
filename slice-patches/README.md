@@ -345,17 +345,17 @@ The ledger's record is written for one step at a time. Each sheet patch exits 0 
 
 # On the newest main
 
-Main moved three times: to `c9734b4b6bbe`, `5e709c6d28ac` and `480698680928`. No file these patches touch changed. The last move is server functions, rules and tests; these patches are `src/` and tests only. **All apply unchanged, with the same sha256.**
+Main moved four times: to `c9734b4b6bbe`, `5e709c6d28ac`, `480698680928` and `474dd9eef5ed`. No file these patches touch changed. These patches are `src/` and tests only, and none touches `src/App.jsx`, the lazy screens or `vite.config.js`. **All apply unchanged, with the same sha256.**
 
-| Patch | tree after on `5e709c6d28ac` | tree after on `480698680928` |
+| Patch | tree after on `5e709c6d28ac` | tree after on `474dd9eef5ed` |
 | --- | --- | --- |
-| `TEST-TOOLS-ROOM-REMEASURED` | `f159f3cc3ee7` | `a65097ba4d9d` |
-| `TEST-ONE-TOOL-FOR-LARGE-TEXT`, on the one above | `40e1b52b3c64` | `7a6cd57bb575` |
-| `TEST-SCRATCHPAD-KEEPS-DRAWING` | `edc740c7e89c` | `8cbdaa8d91c8` |
-| `ASSIGNMENT-SHEET-BESIDE-QUESTION` | `4322717e09a2` | `396dfc91f8ac` |
-| `ASSIGNMENT-SHEET-ON-A-PHONE`, on the one above | `c4dd679d6aa4` | `5e2074bee692` |
-| `ASSIGNMENT-SHEET-BESIDE-WORK-VIEW`, on the two above | `64307424b1cc` | `2e14bdf886a3` |
-| `ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE`, on the three above | `e861c29fb0b7` | `5ec92ce15199` |
+| `TEST-TOOLS-ROOM-REMEASURED` | `f159f3cc3ee7` | `1114de8d4cc2` |
+| `TEST-ONE-TOOL-FOR-LARGE-TEXT`, on the one above | `40e1b52b3c64` | `c318f21d4a95` |
+| `TEST-SCRATCHPAD-KEEPS-DRAWING` | `edc740c7e89c` | `f114cf285336` |
+| `ASSIGNMENT-SHEET-BESIDE-QUESTION` | `4322717e09a2` | `77bc6f35d4c6` |
+| `ASSIGNMENT-SHEET-ON-A-PHONE`, on the one above | `c4dd679d6aa4` | `62ee22fe0368` |
+| `ASSIGNMENT-SHEET-BESIDE-WORK-VIEW`, on the two above | `64307424b1cc` | `a28f272cf644` |
+| `ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE`, on the three above | `e861c29fb0b7` | `daaa61dbfe71` |
 
 **The first six together on `c9734b4b6bbe`** (tree `24a5f67fb8f3`, its ledger redone for the test):
 
@@ -363,7 +363,7 @@ Main moved three times: to `c9734b4b6bbe`, `5e709c6d28ac` and `480698680928`. No
 - `tests/tools`: 2,029 run, 2,029 pass, exit 0.
 - CI's plain checks (`audits-and-builds`): all 21 steps exit 0.
 
-**On `5e709c6d28ac` and `480698680928`** the checks are running; results come here. The ledger for all seven as one, with its record redone, exits 0 on both.
+**On `5e709c6d28ac` and `474dd9eef5ed`** the checks are running; results come here. The ledger for all seven as one, with its record redone, exits 0 on both.
 
 # CI's browser checks
 
