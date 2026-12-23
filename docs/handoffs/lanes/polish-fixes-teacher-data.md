@@ -2,7 +2,7 @@
 
 Newest first.
 
-## 2026-12-23, 13:27 UTC: patch N had broken a third browser check; N and B are cut again
+## 2026-12-23, 13:23 UTC: patch N had broken a third browser check; N and B are cut again
 
 **`teacher-case-review` is red with the patches, and it was this lane's fault.** On tree `ecfa0ee6b670`, base `c9734b4b6bbe`: exit 1 here, exit 0 on main alone (CI run 51305968648). One step of three is red, `responseInspectorJourneys.mjs`: its journey R1 opens a question's card by the heading `Question 2 · multiAnswer`, which N (`GRADES-DETAILS-WORDS`) changes. The case review and Held Recovery steps pass.
 
