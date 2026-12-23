@@ -15,6 +15,7 @@ import {
   lineFormatGivesExtraTime,
   lineGraphFormatOfMode,
 } from '../../../functions/shared/lineGraphRules.mjs';
+import { deviceRoomKey, isAnotherStudentsKey } from '../../platform/liveChallenge/challengeDeviceKeys.js';
 import { rushRefusalIsTimeUp } from '../../platform/liveChallenge/challengeAnswerRefusal.js';
 import { personalRoundClock } from '../../platform/liveChallenge/challengeShellModel.js';
 import { pointsKey } from '../../platform/liveChallenge/lineGraphModel.js';
@@ -107,12 +108,12 @@ const writeQueue = (key, queue) => {
   } catch { /* the server still has everything it acknowledged */ }
 };
 
-/** Forget every other round's queue: the server would refuse it anyway. */
-export const clearStaleLineQueues = (keepKey) => {
+/** Forget this student's other rounds' queues, and any that names nobody: the server would refuse them. */
+export const clearStaleLineQueues = (keepKey, studentId = null) => {
   try {
     for (let index = window.localStorage.length - 1; index >= 0; index -= 1) {
       const key = window.localStorage.key(index);
-      if (key?.startsWith(LINE_QUEUE_KEY_PREFIX) && key !== keepKey) window.localStorage.removeItem(key);
+      if (key?.startsWith(LINE_QUEUE_KEY_PREFIX) && key !== keepKey && !isAnotherStudentsKey(key, studentId)) window.localStorage.removeItem(key);
     }
   } catch { /* storage unavailable: nothing to clear */ }
 };
@@ -572,6 +573,8 @@ const VERDICT_STYLE = Object.freeze({
  */
 export default function LineGraphRound({
   room,
+  // Whose unsent answers this device keeps. A practice keeps none.
+  studentId = null,
   alias = '',
   onExit,
   exitLabel = 'Exit',
@@ -594,7 +597,7 @@ export default function LineGraphRound({
   const config = room.lineGraph?.config || {};
   const rules = useMemo(() => ({ triesPerItem: config.triesPerItem, showMethod: config.showMethod === true }), [config.triesPerItem, config.showMethod]);
   const identity = useMemo(() => ({ roomId, roundIndex, roundVersion, roundToken }), [roomId, roundIndex, roundVersion, roundToken]);
-  const queueKey = persist ? lineQueueKey(roomId, roundIndex, roundVersion) : null;
+  const queueKey = persist ? lineQueueKey(deviceRoomKey(roomId, studentId), roundIndex, roundVersion) : null;
 
   // Anchored once per mount; the parent mounts one of these per round.
   // `buzzerMono` is the class's deadline; `endMono` this student's — later
@@ -729,7 +732,7 @@ export default function LineGraphRound({
   useEffect(() => {
     mountedRef.current = true;
     let cancelled = false;
-    if (persist) clearStaleLineQueues(queueKey);
+    if (persist) clearStaleLineQueues(queueKey, studentId);
     const start = async () => {
       let pending = readQueue(queueKey);
       let delay = RETRY_MIN_MS;

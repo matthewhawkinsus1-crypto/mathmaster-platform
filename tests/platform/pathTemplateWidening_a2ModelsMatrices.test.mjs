@@ -413,7 +413,7 @@ const COMMITTED = {
     fields: {
       id: "mm_A2_5B_v2_logarithmic-ratio-scale-model",
       familyId: "mathmaster:A2.5B:v2-logarithmic-ratio-scale-model",
-      familyVersion: 4,
+      familyVersion: 5,
       courseId: "algebra2",
       alignmentKeys: ["texas:A2.5B"],
       assessedConstruct: "A2.5B",

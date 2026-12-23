@@ -655,6 +655,40 @@ export const SecureExamContainer = ({
   }, [runAutosave, nextDraftStamp]);
 
   /*
+   * THE ANSWER ON SCREEN, BEFORE IT IS SAVED AND LEFT.
+   *
+   * A box reports a key from a timer, and a tool a render, an effect and a
+   * second timer later. On a stalled page Next overtook the report: it saved
+   * the answer before the last keys and took the question away, so the rest
+   * was never reported (chromebook-day review, finding 22). So a move first
+   * waits for the reports on their way: a timer, then a render and its
+   * effects, until two such turns bring no new edit. Twenty turns at most.
+   *
+   * Submit test is pressed on the review, which a move opened, so it has no
+   * box to wait for. Time running out, a pause and a teacher's submit never
+   * wait for this, and end the move: it returns false when the student may no
+   * longer move, or when a wait is already under way.
+   */
+  const settlingRef = useRef(false);
+  const settleTurnRef = useRef(null);
+  const [settleTurn, setSettleTurn] = useState(0);
+  useEffect(() => { settleTurnRef.current?.(); }, [settleTurn]);
+  const answerSettled = useCallback(async () => {
+    if (settlingRef.current) return false;
+    settlingRef.current = true;
+    let seen = draftRevisionRef.current;
+    for (let turn = 0, still = 0; still < 2 && turn < 20; turn += 1) {
+      await new Promise((resolve) => { window.setTimeout(resolve, 0); });
+      await new Promise((resolve) => { settleTurnRef.current = resolve; setSettleTurn((current) => current + 1); });
+      still = seen === draftRevisionRef.current ? still + 1 : 0;
+      seen = draftRevisionRef.current;
+    }
+    settlingRef.current = false;
+    const now = sessionRef.current;
+    return !busyRef.current && !finishingRef.current && now?.status === EXAM_RUNTIME_STATES.IN_PROGRESS && now.clockPaused !== true;
+  }, []);
+
+  /*
    * MOVE: to a question, to the review before Submit, or to a module's end.
    * Always saves what is pending first; an answer that could not be saved
    * keeps the student where it is, with the reason.
@@ -664,6 +698,7 @@ export const SecureExamContainer = ({
     if (!active?.examSessionId || !target || busyRef.current) return;
     setNavigatorOpen(false);
     if (target.kind === 'blocked') { setNotice(target.message); return; }
+    if (!await answerSettled()) return;
     setBusyState(true); setError(''); setNotice('');
     try {
       const saved = await saveDraftNow();
@@ -684,7 +719,7 @@ export const SecureExamContainer = ({
     } finally {
       setBusyState(false);
     }
-  }, [handleProblem, openPosition, saveDraftNow, setBusyState]);
+  }, [answerSettled, handleProblem, openPosition, saveDraftNow, setBusyState]);
 
   const start = async () => {
     let started = null;

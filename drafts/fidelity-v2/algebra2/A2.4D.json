@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4D:v2-positive-complete-square",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -27,7 +27,11 @@
           "id": "factored",
           "label": "After factoring {{a}} from the quadratic and linear terms",
           "inputProfile": "equation",
-          "expected": "f(x)={{a}}(x^2+({{innerB}})x)+({{c}})"
+          "expected": "f(x)={{a}}(x^2+({{innerB}})x)+({{c}})",
+          "accepted": [
+            "y={{a}}(x^2+({{innerB}})x)+({{c}})",
+            "{{a}}(x^2+({{innerB}})x)+({{c}})"
+          ]
         },
         {
           "id": "square-add",
@@ -39,7 +43,11 @@
           "id": "vertex-form",
           "label": "Complete vertex form",
           "inputProfile": "equation",
-          "expected": "f(x)={{a}}(x-({{h}}))^2+({{k}})"
+          "expected": "f(x)={{a}}(x-({{h}}))^2+({{k}})",
+          "accepted": [
+            "y={{a}}(x-({{h}}))^2+({{k}})",
+            "{{a}}(x-({{h}}))^2+({{k}})"
+          ]
         },
         {
           "id": "vertex",
@@ -82,7 +90,10 @@
           "h": {
             "type": "int",
             "min": -5,
-            "max": 5
+            "max": 5,
+            "exclude": [
+              0
+            ]
           },
           "k": {
             "type": "int",
@@ -116,7 +127,11 @@
               "id": "factored",
               "label": "Factored setup",
               "inputProfile": "equation",
-              "expected": "f(x)=4(x^2+({{innerB}})x)+({{c}})"
+              "expected": "f(x)=4(x^2+({{innerB}})x)+({{c}})",
+              "accepted": [
+                "y=4(x^2+({{innerB}})x)+({{c}})",
+                "4(x^2+({{innerB}})x)+({{c}})"
+              ]
             },
             {
               "id": "square-add",
@@ -129,7 +144,20 @@
               "id": "vertex-form",
               "label": "Vertex form",
               "inputProfile": "equation",
-              "expected": "f(x)=4(x-({{h}}))^2+({{k}})"
+              "expected": "f(x)=4(x-({{h}}))^2+({{k}})",
+              "accepted": [
+                "y=4(x-({{h}}))^2+({{k}})",
+                "4(x-({{h}}))^2+({{k}})",
+                "f(x)=4(x-({{n}}/2))^2+({{k}})",
+                "y=4(x-({{n}}/2))^2+({{k}})",
+                "4(x-({{n}}/2))^2+({{k}})",
+                "f(x)=4(x{{negN|sign}}{{n|abs}}/2)^2+({{k}})",
+                "y=4(x{{negN|sign}}{{n|abs}}/2)^2+({{k}})",
+                "4(x{{negN|sign}}{{n|abs}}/2)^2+({{k}})",
+                "f(x)=4(x{{negN|sign}}\\frac{{{n|abs}}}{2})^2+({{k}})",
+                "y=4(x{{negN|sign}}\\frac{{{n|abs}}}{2})^2+({{k}})",
+                "4(x{{negN|sign}}\\frac{{{n|abs}}}{2})^2+({{k}})"
+              ]
             },
             {
               "id": "vertex",
@@ -185,7 +213,8 @@
               "c": "n*n+k",
               "innerB": "-n",
               "squareAdd": "n*n/4",
-              "negH": "-n/2"
+              "negH": "-n/2",
+              "negN": "-n"
             }
           }
         }
@@ -199,7 +228,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4D:v2-negative-maximum-range",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -244,7 +273,11 @@
           "id": "vertex-form",
           "label": "Complete vertex form",
           "inputProfile": "equation",
-          "expected": "f(x)={{a}}(x-({{h}}))^2+({{k}})"
+          "expected": "f(x)={{a}}(x-({{h}}))^2+({{k}})",
+          "accepted": [
+            "y={{a}}(x-({{h}}))^2+({{k}})",
+            "{{a}}(x-({{h}}))^2+({{k}})"
+          ]
         },
         {
           "id": "vertex",
@@ -309,7 +342,10 @@
           "h": {
             "type": "int",
             "min": -5,
-            "max": 5
+            "max": 5,
+            "exclude": [
+              0
+            ]
           },
           "k": {
             "type": "int",
@@ -332,7 +368,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4D:v2-coefficient-table-to-attributes",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -371,13 +407,21 @@
           "id": "standard-form",
           "label": "Standard-form function from the table",
           "inputProfile": "equation",
-          "expected": "f(x)={{a}}x^2+({{b}})x+({{c}})"
+          "expected": "f(x)={{a}}x^2+({{b}})x+({{c}})",
+          "accepted": [
+            "y={{a}}x^2+({{b}})x+({{c}})",
+            "{{a}}x^2+({{b}})x+({{c}})"
+          ]
         },
         {
           "id": "vertex-form",
           "label": "Transformed vertex form",
           "inputProfile": "equation",
-          "expected": "f(x)={{a}}(x-({{h}}))^2+({{k}})"
+          "expected": "f(x)={{a}}(x-({{h}}))^2+({{k}})",
+          "accepted": [
+            "y={{a}}(x-({{h}}))^2+({{k}})",
+            "{{a}}(x-({{h}}))^2+({{k}})"
+          ]
         },
         {
           "id": "vertex",
@@ -437,7 +481,10 @@
           "h": {
             "type": "int",
             "min": -4,
-            "max": 4
+            "max": 4,
+            "exclude": [
+              0
+            ]
           },
           "k": {
             "type": "int",
@@ -459,7 +506,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4D:v2-context-maximum-height",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -474,7 +521,12 @@
           "id": "vertex-form",
           "label": "Vertex form of the height model",
           "inputProfile": "equation",
-          "expected": "H(t)={{a}}(t-({{h}}))^2+({{k}})"
+          "expected": "H(t)={{a}}(t-({{h}}))^2+({{k}})",
+          "accepted": [
+            "y={{a}}(t-({{h}}))^2+({{k}})",
+            "{{a}}(t-({{h}}))^2+({{k}})",
+            "H={{a}}(t-({{h}}))^2+({{k}})"
+          ]
         },
         {
           "id": "time",
@@ -547,7 +599,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4D:v2-factoring-error-repair",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -599,7 +651,11 @@
           "id": "factored",
           "label": "Correct factored setup before completing the square",
           "inputProfile": "equation",
-          "expected": "f(x)={{a}}(x^2+({{innerB}})x)+({{c}})"
+          "expected": "f(x)={{a}}(x^2+({{innerB}})x)+({{c}})",
+          "accepted": [
+            "y={{a}}(x^2+({{innerB}})x)+({{c}})",
+            "{{a}}(x^2+({{innerB}})x)+({{c}})"
+          ]
         },
         {
           "id": "square-add",
@@ -611,7 +667,11 @@
           "id": "vertex-form",
           "label": "Correct complete vertex form",
           "inputProfile": "equation",
-          "expected": "f(x)={{a}}(x-({{h}}))^2+({{k}})"
+          "expected": "f(x)={{a}}(x-({{h}}))^2+({{k}})",
+          "accepted": [
+            "y={{a}}(x-({{h}}))^2+({{k}})",
+            "{{a}}(x-({{h}}))^2+({{k}})"
+          ]
         },
         {
           "id": "vertex",

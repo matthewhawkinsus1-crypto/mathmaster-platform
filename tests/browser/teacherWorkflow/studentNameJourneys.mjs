@@ -35,7 +35,9 @@
 //       refused), then every surface shows the new name after the roster
 //       refresh — and grades/910091 (attempt history included) is otherwise
 //       byte-identical, as is every other student's record (Test E)
-//   N5  an account with no student record: the page that says so, laptop and
+//   N5  the new teacher view: "+ Points", from Home's list and from the student's
+//       page, opens on the name; a nameless student's opens on the labelled id
+//   N6  an account with no student record: the page that says so, laptop and
 //       phone. Its title's lines do not run into each other, nor anything
 //       after it
 //
@@ -637,6 +639,48 @@ const journeys = {
     await sweep(J, page, 'Grades (after)');
     await shot(page, 'N4-grades-after');
   },
+
+  N5: async (page) => {
+    const J = 'N5';
+    await page.evaluate(() => window.localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'));
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.locator('nav[aria-label="Teacher places"]').first().waitFor({ timeout: 60000 });
+    await settle(page, 1500);
+    await page.getByRole('button', { name: /all here/i }).first().click();
+    await settle(page);
+    const award = page.getByRole('dialog', { name: /^Award / });
+    const rows = page.locator('.tn-roster__row').filter({ has: page.locator('.tn-roster__points') });
+    const names = await rows.locator('.tn-roster__name').allInnerTexts();
+    const named = names.map(squash).find((name) => !name.startsWith(UNAVAILABLE));
+    if (!expect(J, named, `Home lists a named student with "+ Points" (${names.length} rows)`)) return;
+    const row = rows.filter({ hasText: named }).first();
+    await row.locator('.tn-roster__points').click();
+    await award.waitFor({ timeout: 10000 });
+    const fromHome = await text(award);
+    expect(J, fromHome.includes(`Award ${named}`) && !fromHome.includes(UNAVAILABLE), `Home's "+ Points" names ${named} (${fromHome.slice(0, 90)})`);
+    await shot(page, 'N5-home');
+    await award.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await award.waitFor({ state: 'detached' });
+
+    await row.locator('.tn-roster__name').click();
+    await page.getByRole('button', { name: '+ Points', exact: true }).click({ timeout: 30000 });
+    await award.waitFor({ timeout: 10000 });
+    const fromPage = await text(award);
+    expect(J, fromPage.includes(`Award ${named}`) && !fromPage.includes(UNAVAILABLE), `the student's page names ${named} (${fromPage.slice(0, 90)})`);
+    await shot(page, 'N5-page');
+
+    // A student with no name on file: the window says so, with the labelled id.
+    await award.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await award.waitFor({ state: 'detached' });
+    await page.getByRole('dialog').getByRole('button', { name: /^Close/ }).first().click();
+    await page.getByRole('button', { name: LAB, exact: true }).first().click();
+    await settle(page);
+    await page.getByRole('button', { name: /all here/i }).first().click();
+    await rows.filter({ hasText: UNAVAILABLE }).first().locator('.tn-roster__points').click();
+    await award.waitFor({ timeout: 10000 });
+    const nameless = await text(award);
+    expect(J, NAMELESS.some((id) => nameless.includes(`${UNAVAILABLE} · ID ${id}`)), `a nameless student's window shows the labelled id (${nameless.slice(0, 90)})`);
+  },
 };
 
 for (const viewport of VIEWPORTS) {
@@ -664,8 +708,8 @@ for (const viewport of VIEWPORTS) {
   }
 }
 
-// N5 — signed in, but on no roster (a set-up mistake on the first day).
-if (!ONLY || ONLY.includes('N5')) {
+// N6 — signed in, but on no roster (a set-up mistake on the first day).
+if (!ONLY || ONLY.includes('N6')) {
   for (const viewport of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
     const context = await newSchoolContext(browser, { viewport });
     const page = await context.newPage();
@@ -686,7 +730,7 @@ if (!ONLY || ONLY.includes('N5')) {
         button: button.height,
       };
     });
-    const label = `N5 ${viewport.width}x${viewport.height}`;
+    const label = `N6 ${viewport.width}x${viewport.height}`;
     const good = [
       expect(label, seen.line >= seen.size * 1.1, `the title's lines have room (${seen.lines} lines of ${seen.size}px type, ${seen.line}px apart)`),
       expect(label, seen.gaps.every((gap) => gap >= 8), `the words and the button stand clear (${seen.gaps.map(Math.round).join('px, ')}px)`),

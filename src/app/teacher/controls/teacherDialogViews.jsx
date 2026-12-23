@@ -471,7 +471,9 @@ export function createTeacherDialogViews(
                   color: 'var(--mm-text-muted)',
                 }}
               >
-                No saved scratchpad is available for this question.
+                {teacherScratchpadDialog.error
+                  ? 'This work could not be opened, so it is not known whether the student saved any. Close this and try again.'
+                  : 'No saved scratchpad is available for this question.'}
               </div>
             )}
           </div>

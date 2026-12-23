@@ -592,7 +592,7 @@ const SUBMISSION_RECEIPT_COLLECTION = "studentSubmissionReceipts";
 async function ingestOneSubmission({ db, studentId, envelope, now, serverGradingSettings = {}, hints = null, historySource = "submission" }) {
   const ingestion = await submissionIngestion();
   const dispositions = await submissionDisposition();
-  const { assignmentFinalCloseAt } = await import("./shared/sectionDeadline.mjs");
+  const { assignmentFinalCloseAt, teacherHadWarmupOpenAt } = await import("./shared/sectionDeadline.mjs");
 
   const gradeRef = db.collection("grades").doc(studentId);
   const assignmentRef = db.collection("assignments").doc(envelope.assignmentId);
@@ -711,6 +711,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       liveSectionAccess: assignment
         ? ingestion.resolveLiveSectionAccess({ assignment, activityRole, classId })
         : null,
+      teacherHadWarmupOpen: teacherHadWarmupOpenAt({ assignment, classId, atMs: envelope.capturedAt || now }),
       question,
       canonicalRecord,
       deliveryAttempts: envelope.deliveryAttempts || 0,
@@ -852,7 +853,6 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       classworkIndices,
       dolIndices,
       modelingLabMarker,
-      requireStepWork: serverGradingSettings.requireStepWork === true,
       privateOverride,
       // `now` is when the SERVER heard about this, which is the receipt's
       // business. The academic time is resolved from the capture, bounded by
@@ -1094,8 +1094,7 @@ exports.ingestStudentSubmissions = onCall(withCallerDistrict("ingestStudentSubmi
   const db = getFirestore();
   const now = Date.now();
   // Platform switches for server grading (settings/serverGrading), read once
-  // per call. `requireStepWork` retires the legacy Step Algebra step path once
-  // queues from clients built before step work existed have drained.
+  // per call.
   const serverGradingSettings = (await getSharedSetting(db, "serverGrading")).data() || {};
   const receipts = [];
   const hints = {};

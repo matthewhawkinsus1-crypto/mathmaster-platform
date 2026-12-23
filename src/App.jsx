@@ -171,7 +171,6 @@ import {
 
 import { teksCodeFromSkillId } from './platform/path/skillGraph.js';
 import { buildStudentPathOptions } from './platform/path/studentPathOptions.js';
-import { resolveAssignmentPathLaunch } from './platform/path/assignmentPathLaunch.js';
 import { LEVEL as NAV_LEVEL, resolveBack } from './platform/student/navigationModel.js';
 import { splitGrade } from './platform/teacher/gradeEvidence.js';
 import { projectTeacherOverridesForDisplay } from './platform/grading/canonicalGradeProjection.js';
@@ -293,6 +292,7 @@ import { forgetSessionPathCoverage } from './platform/path/pathCoverageService.j
 // loads for a teacher, never with a student's Home (app/teacher/teacherKit.js).
 import { loadTeacherKit, loadedTeacherKit, prefetchTeacherWorkspace } from './app/teacher/teacherKitLoader.js';
 import { classIdsForTeacher } from '../functions/shared/classModel.mjs';
+import { classesOnTeacherScreens } from './platform/teacher/teacherScreenClasses.js';
 // Only the event kinds and the live rapid-correct summary: the rest of
 // teacher/studentSupportSignals.js is the teacher's (first-load budget).
 import { summarizeRapidCorrectness } from './platform/teacher/rapidCorrectness.js';
@@ -506,7 +506,12 @@ function App() {
   const [teacherTab, setTeacherTab] = useState('home');
   const [teacherWorkspaceMode, setTeacherWorkspaceMode] = useState('teacher');
   const [adminTab, setAdminTab] = useState('classes');
-  const [classes, setClasses] = useState([]);
+  const [allClasses, setClasses] = useState([]);
+  // What a teacher's screens offer: the classes they teach (platform/teacher/teacherScreenClasses.js).
+  // `allClasses` is for naming a class by its id and for saving an assignment other teachers share.
+  const classes = useMemo(() => (user?.role === 'teacher'
+    ? classesOnTeacherScreens({ classes: allClasses, teacherEmail: user.email, isRootAdmin: user.isRootAdmin === true })
+    : allClasses), [allClasses, user?.role, user?.email, user?.isRootAdmin]);
   // Who is looking, and at which classes. Read by fetchStudents, which runs
   // during sign-in before `user` state exists.
   const viewerRef = useRef({ email: null, isRootAdmin: false });
@@ -1336,8 +1341,8 @@ function App() {
   // two tabs. Derived synchronously from the grades documents already in
   // memory, so no screen pays a Firestore read to show a badge.
   const classesById = useMemo(
-    () => Object.fromEntries((Array.isArray(classes) ? classes : []).map((entry) => [entry.classId, entry])),
-    [classes],
+    () => Object.fromEntries((Array.isArray(allClasses) ? allClasses : []).map((entry) => [entry.classId, entry])),
+    [allClasses],
   );
 
   const [
@@ -3377,7 +3382,7 @@ function App() {
   const [attendanceReviewBusyKey, setAttendanceReviewBusyKey] = useState(null);
 
   const [handleKeepAttendanceExtension, handleApplyShorterAttendanceExtension, handleRecordStudentSupportEvent] = teacherKit ? teacherKit.createAttendanceExtensionControls(
-    toastError, toastSuccess, user, classes, assignments, requireTeacherKit, classSchedule,
+    toastError, toastSuccess, user, allClasses, assignments, requireTeacherKit, classSchedule,
     teacherStudentIdentityIndex, setAttendanceReviewBusyKey,
   ) : NO_TEACHER_CONTROLS;
 
@@ -3740,7 +3745,7 @@ function App() {
   ] = teacherKit ? teacherKit.createDolClassControls(
     confirmAction, toastError, toastInfo, toastSuccess, toastWarning, user, classes, activeClass, allStudents,
     teacherKit, requireTeacherKit, classSchedule, setFeedbackReleaseBusyId, setDolUnlockBusyKey,
-    setDolAttemptGrantBusyKey, setDolControlBusyKey, studentControlsGateRef,
+    setDolAttemptGrantBusyKey, setDolControlBusyKey, studentControlsGateRef, allClasses,
   ) : NO_TEACHER_CONTROLS;
 
   const [
@@ -3779,7 +3784,7 @@ function App() {
     handleCreateGradingPeriod, handleSetCurrentGradingPeriod, handleSetGradingPeriodArchived,
     handleMoveSelectedAssignmentsToGradingPeriod, handleLinkWarmupChallenge, beginEditAssignmentDates,
   ] = teacherKit ? teacherKit.createAssignmentLibraryControls(
-    confirmAction, toastError, toastSuccess, classes, assignments, setEditingAssignmentId, setEditingAssignmentDates,
+    confirmAction, toastError, toastSuccess, allClasses, assignments, setEditingAssignmentId, setEditingAssignmentDates,
     assignmentFolderPaths, setAssignmentFolderPaths, gradingPeriodSettings, setGradingPeriodSettings,
     setGradingPeriodBusy, selectedAssignmentIds, setSelectedAssignmentIds, setBulkBusy, fetchAssignments,
   ) : NO_TEACHER_CONTROLS;
@@ -4045,6 +4050,7 @@ function App() {
         classEvidenceByStudentId={classEvidenceByStudentId}
         classEvidenceLoading={classEvidenceLoading}
         classSchedule={classSchedule}
+        allClasses={allClasses}
         classes={classes}
         classesById={classesById}
         classroomManagerAssignmentId={classroomManagerAssignmentId}
@@ -4435,6 +4441,7 @@ function App() {
             reopenedByAssignment={reopenedWork}
             initialAttention={assignmentsAttention}
             onInitialAttentionShown={() => setAssignmentsAttention(null)}
+            {...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet, weeklyPath: studentWeeklyPathProgress } } : null)}
           />
         </>,
       );
@@ -4560,10 +4567,13 @@ function App() {
         <>
           {renderStudentWarmupBanner()}
           {/* Tests & Exams teaches the same navigation as every other
-              student destination (it had none of its own). */}
-          <div style={{ maxWidth: 920, margin: '0 auto', padding: '16px 14px 0', boxSizing: 'border-box' }}>
-            <StudentGlobalNav current={STUDENT_DESTINATION.SECURE_EXAMS} onNavigate={navigateStudent} />
-          </div>
+              student destination (it had none of its own), but not over a
+              practice test in progress or paused: a press left it, unasked. */}
+          {!secureExamActive && (
+            <div style={{ maxWidth: 920, margin: '0 auto', padding: '16px 14px 0', boxSizing: 'border-box' }}>
+              <StudentGlobalNav current={STUDENT_DESTINATION.SECURE_EXAMS} onNavigate={navigateStudent} />
+            </div>
+          )}
           <StudentSecureExamDashboard
           studentProfile={user.profile}
           // The test this list's entry says was open goes first, focused (NV14).
@@ -4683,14 +4693,13 @@ function App() {
     const resultSectionLabel = assignmentResultRoute.sectionKey && assignmentResultRoute.sectionKey !== 'whole'
       ? assignmentResultRoute.sectionLabel || assignmentResultRoute.sectionKey
       : null;
-    // The skill this assignment teaches, for "Practice this skill" (NAV-8).
-    // A split Classroom post's section, a Test Cycle and an assignment with no
-    // Path skill have none.
-    const resultPathLaunch = resolveAssignmentPathLaunch({
+    // What "Practice this skill" (NAV-8) is worked out from. The result page
+    // works it out (assignmentPathLaunch.js), so its code comes with the page.
+    const resultPracticeSkillFor = {
       assignment: recoveryAssignment,
       questionIndex: assignmentResultRoute.questionIndex,
       sectionKey: resultSectionLabel ? assignmentResultRoute.sectionKey : null,
-    });
+    };
     const openRecoveryEntry = recoverySession?.assignmentId === assignmentResultRoute.assignmentId
       ? studentRecoverySummary.find((entry) => entry.section === recoverySession.section) || null
       : null;
@@ -4749,10 +4758,11 @@ function App() {
             returnToResult: true,
             origin: assignmentResultRoute.origin,
           })}
-          onPracticeSkill={resultPathLaunch ? () => {
-            setPathLaunchTeks(resultPathLaunch.teksCode);
+          practiceSkillFor={resultPracticeSkillFor}
+          onPracticeSkill={(teksCode) => {
+            setPathLaunchTeks(teksCode);
             openStudentDashboardMode('mathPath');
-          } : null}
+          }}
           notice={assignmentResultRoute.notice || null}
           changes={whatChangedItems.filter((item) => item.assignmentId === assignmentResultRoute.assignmentId)}
           extensionWords={extensionWords[assignmentResultRoute.assignmentId] || null}
@@ -4773,6 +4783,7 @@ function App() {
             : startAssignment(next.assignment.id, next.questionIndex ?? 0))}
           origin={assignmentResultRoute.origin || 'assignments'}
           onBackToHome={() => openStudentDashboardMode('assignments')}
+          {...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet } } : null)}
           recoveryPanel={studentRecoverySummary.length ? (
             <SectionRecoveryPanel
               summary={studentRecoverySummary}

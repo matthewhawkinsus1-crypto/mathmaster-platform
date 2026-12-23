@@ -123,6 +123,11 @@ test('RUN-10: a secure test warns at 2:00 and 0:30, never while its clock is sto
   // Once per deadline: the test's own, or a module's own time (TS03), each its
   // own window, and only the test's end says what is turned in.
   assert.match(effect, /takeDueTimeAlert\(\{ key: `\$\{scopeModule \? `module\$\{scopeModule\}` : 'test'\}\|\$\{initialDeadline\}`/);
+  // Added time is a new deadline (tests/browser/secureTimeWarningAddedTime.mjs): the old warning goes, and the time
+  // left is the new deadline's own, not the seconds still held from the old one, which used its warnings up.
+  assert.match(effect, /const remainingMs = initialDeadline - Date\.now\(\);/);
+  assert.match(effect, /if \(due\) setTimeAlert\(\{ \.\.\.due, deadline: initialDeadline \}\);/);
+  assert.match(code, /const timeAlertText = timeAlert\?\.deadline === initialDeadline\n/);
   assert.match(code, /\(scopeModule \? `\$\{timeAlert\.words\} of module \$\{scopeModule\}'s time\.` : `\$\{timeAlert\.words\} on this test\. \$\{UNFINISHED_WORK_LINE\.test\}`\)/);
   assert.match(code, /<span role="alert" style=\{SR_ONLY_STYLE\}>\{timeAlertText\}<\/span>/);
 });

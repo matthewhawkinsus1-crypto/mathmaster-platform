@@ -8,6 +8,13 @@ import { laterScreenOn } from '../platform/district/districtLaterScreens.js';
 export const AI_BUILD_OFFERED = laterScreenOn('teacher.authoring.aiBuild');
 export const AI_REPAIR_OFFERED = laterScreenOn('teacher.authoring.aiRepair');
 
+// "Build Honors Depth with MathMaster AI" is off (the owner's AI-12 of
+// 2026-12-22). Pre-Flight says so where the button was. The server has its own
+// lock, off as well (functions/lib/honorsAiBuilder.js): a page opened before
+// this change is refused there, and turning the builder on takes both.
+export const HONORS_AI_BUILDER_ON = false;
+export const HONORS_AI_BUILD_OFFERED = AI_BUILD_OFFERED && HONORS_AI_BUILDER_ON;
+
 const authorAssignment = httpsCallable(functions, 'authorAssignmentWithAI', {
   timeout: 300000,
 });

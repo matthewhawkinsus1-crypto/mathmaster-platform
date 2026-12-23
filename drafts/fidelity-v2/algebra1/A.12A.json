@@ -449,7 +449,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12A:v2-error-repeated-output",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -855,7 +855,7 @@
             },
             {
               "id": "conflicting-outputs",
-              "label": "Two outputs assigned to that repeated input",
+              "label": "Two outputs assigned to that repeated input, separated by a comma",
               "inputProfile": "expression",
               "expected": "{{x1}},{{x2}}",
               "accepted": [

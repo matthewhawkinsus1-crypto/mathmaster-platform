@@ -266,7 +266,8 @@
               "id": "square",
               "label": "{{t}}² =",
               "answer": "{{t2}}",
-              "inputProfile": "number"
+              "inputProfile": "number",
+              "gradingMode": "simplestRadicalForm"
             }
           ],
           "hints": [
@@ -1730,7 +1731,7 @@
           ],
           "dok": 3,
           "difficultyBand": 4,
-          "prompt": "Honors. Find the smallest whole number $n$ that makes $\\sqrt{ {{c}}n }$ a whole number. Then find that whole number.",
+          "prompt": "Honors. Find the smallest positive whole number $n$ that makes $\\sqrt{ {{c}}n }$ a whole number. Then find that whole number.",
           "directionSteps": [
             "Factor the number under the root.",
             "Decide what n must supply to make a perfect square.",

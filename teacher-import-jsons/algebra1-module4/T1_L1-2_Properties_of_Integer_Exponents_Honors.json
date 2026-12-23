@@ -2202,7 +2202,10 @@
               "label": "Simplified",
               "answer": "x/2",
               "inputProfile": "expression",
-              "gradingMode": "simplestRadicalForm"
+              "gradingMode": "simplestRadicalForm",
+              "acceptedAnswers": [
+                "0.5x"
+              ]
             }
           ],
           "hints": [
@@ -2951,7 +2954,8 @@
               "id": "zero",
               "label": "{{c}}x⁰ =",
               "answer": "{{c}}",
-              "inputProfile": "number"
+              "inputProfile": "number",
+              "gradingMode": "simplestRadicalForm"
             }
           ],
           "misconceptions": [

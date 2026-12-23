@@ -119,12 +119,19 @@ test('a line in another form is refused by the line-form rule only when the ques
 
 test('a literal answer in another form is named, read at the literal grader\'s own tolerance', () => {
   const model = inspect({
-    question: { questionId: 'q-literal', type: 'literal', prompt: 'Solve for h.', solveFor: 'h', acceptedAnswers: ['2x+2'] },
+    question: { questionId: 'q-literal', type: 'literal', prompt: 'Write it.', acceptedAnswers: ['2x+2'] },
     response: scalarResponse('literal', '2(x+1)'),
   });
   assert.deepEqual(reason(model, 'equivalent-answer-rejected')?.parts.map(({ id, label, rules }) => ({ id, label, rules })), [
-    { id: 'literal', label: 'Expression for h', rules: ['written-form'] },
+    { id: 'literal', label: 'Your answer', rules: ['written-form'] },
   ]);
+  // Solved for a named letter, the same formula is right (LITERAL-SAME-ALGEBRA), so there is no refusal to explain.
+  const solved = inspect({
+    question: { questionId: 'q-literal', type: 'literal', prompt: 'Solve for h.', solveFor: 'h', acceptedAnswers: ['2x+2'] },
+    response: scalarResponse('literal', '2(x+1)'),
+  });
+  assert.equal(solved.automaticResult.isCorrect, true);
+  assert.equal(reason(solved, 'equivalent-answer-rejected'), null);
   // 1/3 for 0.3333333 is 3.3e-8 apart: wrong at the literal grader's 1e-9, so it is not "the key's value".
   const near = inspect({
     question: { questionId: 'q-literal', type: 'literal', prompt: 'Write it.', acceptedAnswers: ['0.3333333'] },

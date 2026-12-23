@@ -1033,6 +1033,12 @@ async function loadTestCycleAssignment(db, assignmentId, { allowInvalid = false 
   };
 }
 
+/** The secure questions stored in this repository. */
+const publishedSecureSeeds = () => [
+  ...require("./seeds/secureAssessments/algebra1_district_dol2.json").documents,
+  ...require("./seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json").documents,
+];
+
 /**
  * The approved, validated families a blueprint is allowed to draw on.
  *
@@ -1058,8 +1064,7 @@ async function resolveBlueprintFamilies(db, familyIds) {
   if (missing.length) {
     const bundled = new Map();
     [...loadBuiltInStarterPathSeed(), ...loadBuiltInCoursePathSeed(),
-      ...require("./seeds/secureAssessments/algebra1_district_dol2.json").documents,
-      ...require("./seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json").documents,
+      ...publishedSecureSeeds(),
     ].forEach((item) => {
       const id = String(item?.id || "").trim();
       if (id && !bundled.has(id)) bundled.set(id, item);
@@ -1113,13 +1118,30 @@ async function testCycleFamilyIssuability(families) {
   return verdicts;
 }
 
+/*
+ * A Test whose questions are the ones stored in this repository is on hold until they have new numbers (the owner, 23 December
+ * 2026; shared/heldSecureQuestions.mjs). Asked wherever a teacher gives a Test, and wherever a student would start one.
+ */
+let publishedSecureQuestions = null;
+async function testHoldMessageFor(families) {
+  if (!families.length) return null;
+  const { publishedQuestionIndex, testHoldMessage } = await import("./shared/heldSecureQuestions.mjs");
+  publishedSecureQuestions ||= publishedQuestionIndex(publishedSecureSeeds());
+  return testHoldMessage(families, publishedSecureQuestions);
+}
+
+async function assertTestIsNotOnHold(db, blueprint) {
+  const hold = await testHoldMessageFor(await resolveBlueprintFamilies(db, blueprintFamilyIds(blueprint)));
+  if (hold) throw new HttpsError("failed-precondition", hold, { reason: "testOnHold" });
+}
+
 async function runTestCyclePreflight(db, { assignment, policy, blueprint, shared, secureReferenceResolved = false }) {
   const families = await resolveBlueprintFamilies(db, blueprintFamilyIds(blueprint));
   const familyIssuability = await testCycleFamilyIssuability(families);
-  return {
-    families,
-    result: shared.preflight.preflightTestCycle({ assignment, policy, blueprint, families, familyIssuability, secureReferenceResolved }),
-  };
+  const result = shared.preflight.preflightTestCycle({ assignment, policy, blueprint, families, familyIssuability, secureReferenceResolved });
+  const hold = await testHoldMessageFor(families);
+  // First in the list: the callers that refuse say the first error.
+  return { families, result: hold ? { ...result, errors: [hold, ...result.errors], blocked: true } : result };
 }
 
 // Archive the LAST known state of a live presence session. Presence itself is
@@ -1439,6 +1461,8 @@ module.exports = {
   assignmentGradeProgress,
   authoritativeStudentClassId,
   authorizationContext,
+  assertTestIsNotOnHold,
+  testHoldMessageFor,
   blueprintFamilyIds,
   callerEmail,
   classModel,

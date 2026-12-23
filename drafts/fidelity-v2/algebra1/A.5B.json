@@ -296,7 +296,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5B:v2-context-capacity",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -317,7 +317,11 @@
           "id": "solution",
           "label": "Solved inequality",
           "inputProfile": "inequality",
-          "expected": "h<={{maxh}}"
+          "expected": "h<={{maxh}}",
+          "accepted": [
+            "0<=h<={{maxh}}",
+            "0<=h and h<={{maxh}}"
+          ]
         }
       ],
       "solutionReview": {

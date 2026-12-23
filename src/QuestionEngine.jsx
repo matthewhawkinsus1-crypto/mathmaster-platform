@@ -207,6 +207,10 @@ export const ShowTheStepForField = ShowTheStep;
 // card is a support beside the question, and the question stays.
 const ReferenceCards = lazy(() => import('./platform/supports/referenceCards/ReferenceCards.jsx')
   .catch(() => ({ default: () => null })));
+// Classwork's fill-in-the-word notes, behind the Notes button (before the first question: QuestionEngineGate.jsx).
+// Not in the build with the switch off (CLASSWORK_NOTES).
+const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')
+  .catch(() => ({ default: () => null }))) : null;
 const AssignmentGraphingCalculator = lazy(() => import('./components/calculator/AssignmentGraphingCalculator.jsx')
   .catch(() => ({ default: GraphingCalculatorUnavailable })));
 // A question's reference sheet (TL07) loads only for a question that names one
@@ -337,6 +341,8 @@ function QuestionEngineBody({
   studentProfile = null,
   guidedMode = false,
   guidedNotesMode = 'automatic',
+  // Classwork's note cards: { lines, draftKey, generation }, on Classwork and Practice only (classworkNotesFor), or null.
+  classworkNotes = null,
   assignmentLocked = false,
   assignmentLockedMessage = '',
   replacementWarning = '',
@@ -3092,7 +3098,15 @@ function QuestionEngineBody({
   // What a card says loads with the card, so a lesson whose cards name no
   // built-in card is only known once the Notes have been opened (ReferenceCards
   // onNone): the button then goes, unless there are Guided Notes to show.
-  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;
+  const classworkNotesOffered = globalThis.__CLASSWORK_NOTES__ && !dolMode && Boolean(classworkNotes);
+  const classworkNotesCards = classworkNotesOffered ? (
+    <QuestionSupplementBoundary stage="classwork-notes" context={failureContext} resetKey={supplementResetKey}>
+      <Suspense fallback={null}>
+        <LazyClassworkNotes key={classworkNotes.generation} lines={classworkNotes.lines} draftKey={classworkNotes.draftKey} readAloud={supportedTextReadAloud} translation={supportedTextTranslation} />
+      </Suspense>
+    </QuestionSupplementBoundary>
+  ) : null;
+  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable || classworkNotesOffered;
   // HOW THE TOOL IS WORKED IS IN THE NOTES TOO (owner decision 2026-12-03).
   // Every tool stood a "How to do this (3 steps)" fold between the task and
   // the work. The tool still writes it (ToolShell.jsx TaskCard) and hands it up
@@ -4368,6 +4382,7 @@ function QuestionEngineBody({
           footer={<button type="button" data-notes-done="" onClick={closeNotes} style={{ minHeight: 44, marginLeft: 'auto', padding: '9px 18px', borderRadius: 999, border: '2px solid var(--mm-accent-text)', background: 'var(--mm-accent-text)', color: 'var(--mm-on-primary)', fontWeight: 800, cursor: 'pointer' }}>{lessonNotesAvailable ? NOTES_DONE_LABEL : DIRECTIONS_DONE_LABEL}</button>}
         >
           <p ref={notesLeadRef} tabIndex={-1} data-notes-lead="" style={{ margin: 0, fontWeight: 700, lineHeight: 1.5, color: 'var(--mm-text-strong)' }}>{lessonNotesAvailable ? NOTES_WRITE_DOWN_TEXT : DIRECTIONS_LEAD_TEXT}</p>
+          {classworkNotesCards}
           {lessonNotesAvailable ? referenceCards : null}
           {guidedNotesAvailable ? guidedCoach : null}
           {toolDirections ? (
