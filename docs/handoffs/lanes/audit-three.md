@@ -2,6 +2,54 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## A question takes no early press, smaller form, and the Test questions (23 December 2026, 12:25 UTC)
+
+**Covers:** `claude/lane-review-accessibility` at `73810074d`, on main `5e709c6d28ac`. Both trees are the lane's. The first form (`0361ca9c7f71`) is withdrawn, and my verdict and my private-controls run on it do not carry over.
+
+| Patch | sha256 | Tree | Verdict |
+| --- | --- | --- | --- |
+| `QUESTION-TAKES-NO-EARLY-PRESS` | `54c384f925ba` | `bc85a267132c` | **TAKE WITH CHANGES** (one, below), then once the owner says yes to its bytes |
+| `TEST-QUESTION-TAKES-NO-EARLY-PRESS-AFTER-QUESTION`, on it | `5f10fca1b977` | `eb05ac185840` | **TAKE**, with the one above |
+
+**The change, `src/ui/confirmPress.js`, the two handlers.** For the first half second a tap on a touch screen is not taken. That much is fine: nobody has read the question by then. But the next tap is not always taken either. When a tap is refused and the person taps again quickly, the browser counts the taps as one double tap, and those are refused too, at any time. I tapped Cancel at 390 by 844, beginning about a third of a second after the question was drawn:
+
+| Time between taps | As cut | With the change |
+| --- | --- | --- |
+| 150 ms | 4 taps, 0.6 s | 3 taps, 0.4 s |
+| 200 ms | 4 taps, 0.7 s | 2 taps, 0.3 s |
+| 250 ms | 4 taps, 0.9 s | 2 taps, 0.3 s |
+| 300 ms | 4 taps, 1.0 s | 2 taps, 0.4 s |
+| 400 ms and slower | 2 taps | 2 taps |
+
+Three dead taps in a row look broken. The count of presses should be asked of a mouse only; the half second already covers a double tap:
+
+- add `let mouse = false;` beside `let begun = false;`
+- `onPointerDownCapture: (event) => { mouse = event.pointerType === 'mouse'; begun = mouse || Date.now() - drawnAt > 500; }`
+- in `onClickCapture`: `if ((mouse && event.detail > 1) || (event.detail && !begun)) event.stopPropagation();`
+- and a unit test: after half a second, a touch tap the browser counts as the second is taken.
+
+With it the lane's six unit tests pass, and P7 and P8 pass at both sizes (69 checks). It costs about 19 more bytes.
+
+**Does a tap ever look swallowed to a slow reader?** No. Only taps in the first half second are refused; from then on the first tap is taken (tried at 0.61 and 1.5 seconds).
+
+**Mouse and keyboard answer at once.** At 1366 by 768: a click 9 thousandths of a second after the question was drawn, taken; Enter at once, Cancel; Tab then Enter, yes.
+
+**The lane's other questions**
+
+- A click that counts one press and has no pointer is refused once and taken the second time: true by the unit test, and it goes red with that line out. Some assistive tools may press this way. I have none to try.
+- A redraw does not reset the guard and a new question gets a new one: true by reading; tests go red both ways round.
+- A held arrow key does not scroll these questions. Neither has anything to type in, so holding a key to type is not lost.
+
+**The Test questions.** On main the question is drawn where the button was, so one double-click on "Reset Test session" resets a released Test with nothing moved. With main's screen put back, the new journey P8 is red; with the patch it passes.
+
+**Question for the owner:** the cure for the double-click adds 114 bytes to sign-in, Student Home and Teacher Home; with the Test questions 123 to 128; with my change 142 to 147. May it land? I recommend yes.
+
+**What I ran:** 253 related tests, 0 fail, 0 skipped; ledger exit 0 on each and on the two together; ten breaks of mine, all red; first load by content, names held still; P4, P7 and P8 at 1366 by 768 and 390 by 844 with landing files 01 and 02 under both, tree `2c1a9bc99474`: 113 checks pass, so file 02 is still cured on this check.
+
+**Edited checks:** P7 waits half a second before its honest tap, on touch only; that follows from the rule and is not a loosening for a mouse. P8 and three calls in the made-up school's Test service are added.
+
+**Owed:** the whole private-controls job on the final cut (mine), and the lane's suites, `tests/tools`, plain checks and other browser jobs.
+
 ## Records for stacked patches, and late-answer slice 3 re-cut (23 December 2026)
 
 **The rule from the lanes lead, from now on:** for patches that land in one pull request, the switch ledger is run on the whole stack against main as well as on each patch.
