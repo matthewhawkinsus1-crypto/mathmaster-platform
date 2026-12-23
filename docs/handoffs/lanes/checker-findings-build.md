@@ -64,6 +64,8 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 
 - **2026-12-23, 13:01 UTC, the lanes lead.** Do not wait to be asked. Prepare the records-only join for the two likely shapes: (a) A1 to B6 as one pull request, (b) B1 to B6 as one on top of a landed group A. Ledger records only; exit 1 without, 0 with. Send both to audit one and write the three landing routes here. "The integrator chooses the shape; we give it every route ready."
 
+- **2026-12-23, 13:16 UTC, the lanes lead, to every lane.** Main moved to `474dd9eef5ed` (#942, the new student view's first group). Take the hash from `git ls-remote`, not from a message. Do not restart a run in progress; label it by its base. On the new main: apply, record the tree, run `tests/tools`, CI's plain checks, `ledger:switches` on the whole stack, the first-load check by content and the platform tests near the patches. The only green main to cite is still `c9734b4b6bbe` (run 51305968648).
+
 ## Audit verdicts
 
 - **2026-12-23, 08:46 UTC, audit one on the last recut (`3ff4ee430`).** DIFFERENCE CONFIRMED for B2 `6019d02b`, B3 `2e224146`, B4 `d4268e25`, B5 `41827351` and B6 `ae999711`; B1 unchanged. All six trees match and the ledger exits 0. The 931,993 graded answers and 1,400,000 random inequality comparisons are the same as on the cut before. 1,120 tests pass. First load against group A: -24, -50, -62, -64, -67, -67. "Nothing to change." The TAKE waits only for the browser list and the owner's yes.
@@ -88,6 +90,27 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
   - I had only the lead's summary: the branch it named for the full text, `claude/lane-audit-one`, is not on GitHub.
 
 ## Latest, newest first
+
+### 23 December, 13:20 UTC: main moved to `474dd9eef5ed`
+
+**All ten, and the join for A1 to B6, apply unchanged. No re-cut**, so each sha256 stays. No patch touches `App.jsx`, `lazyScreens.js` or `vite.config.js`.
+
+| Patch | Tree it gives on `474dd9eef5ed`, on top of the ones above it |
+|---|---|
+| A1 | `6fc9c4d463ff9e4cba0ef4a511379f65292ec178` |
+| A2 | `11e6fc6bb96267691cfe36cceb11505476815b78` |
+| A3 | `40b152e46067c75819f78f5fb60a54c1e97bae5e` |
+| A4 | `0fd6cc0a94e562d9576c7f6820e71ad6a3325b01` |
+| B1 | `3cb4e0961d20a6485ec6b358d1487fc8d5182768` |
+| B2 | `b52946d7c4f5d958b8403768a363c486a11cfff8` |
+| B3 | `494a5beb6cb500794dede2250db0a85ac37a7642` |
+| B4 | `e7a1d8042f14c6baf35a625aaa80bbb0eeb605c2` |
+| B5 | `b6263d3addaae1096fd3e40df745f6c93520bd20` |
+| B6 | `f4534f7c5792af184e1315ca8ca48d16c37aa492` |
+| The join for A1 to B6 | `c0b5b523bcd96b22fe9aa4d0300d1cc9389e5303` |
+
+- **Queued with all of them on:** the ledger patch by patch and on the whole stack, the platform tests near the patches, `tests/tools`, CI's plain checks and the first load by content. No result yet.
+- **Not to be run again here:** the rules suite and the emulator suites queued on `480698680928`. #942 changes nothing under `functions/` or in the rules.
 
 ### 23 December, 13:15 UTC: three ways to land, each ready
 
