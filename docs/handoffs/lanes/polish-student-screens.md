@@ -218,6 +218,8 @@ Checked against main `e9327740ce0d`, the rows' HELD BY words, and 1,083 patch fi
 - **None of the 81 files that moved since `480698680928` is a file of mine.** No patch of mine touches `src/App.jsx`, `src/app/lazyScreens.js` or `vite.config.js`.
 - **CI's browser jobs move here.** As the lanes lead ruled, the run on `5e709c6d28ac` stops between jobs, because that commit will never have a CI result. Its results stay below, labelled by their base. Then, one at a time: CI's plain checks with `tests/tools`, the platform tests near the patches, first-load bytes by content, and all 82 browser jobs, the Test jobs for ROW-212 and ROW-266 first.
 
+**Ran on the stack of 26 here (tree `835fc339357f`), all exit 0 (13:33 UTC):** CI's 19 plain checks with `tests/tools`; the platform tests my patches or the merges since `5e709c6d28ac` changed, 493 of 493. **First load by content, all 26 together:** sign-in 0, student Home −74, teacher Home −74 bytes compressed. **Not run on this base:** the full platform suite, the rules and emulator suites. **Running:** CI's 82 browser jobs.
+
 ### Do my rows have a twin in the new student view?
 
 Read, not opened in a browser: `src/components/student/next`, `src/platform/student/nextView`, `src/app/student/next` at `0d0883f236ff`. It has Assignments, one assignment's page, and the frame.
@@ -247,9 +249,9 @@ Main moved again, by four files (`functionOperationsMath.mjs`, its ledger record
 - **`ALL-26-STACKED.patch`: join CONFIRMED by the audit** (12:12 UTC): it differs from the 26 patches in ledger record files only.
 - **Landing them one after another needs six records joined by hand.** ROW-180, ROW-210, FOCUS-ON-ONE-BOX, WORDS-START-AT-THE-LEFT, BLANK-POWER-RAISED and HINT-LINES-AT-THE-LEFT each write to a ledger record an earlier patch also writes. No code clashes. [`ALL-26-STACKED.patch`](../../../slice-patches/student-screens/ALL-26-STACKED.patch) has them joined: sha256 `e388b4fbfbe05c51c6ef8f280ab71fca6d89a8663128a6a185c7f4ab79f5026f`, one patch on `5e709c6d28ac`, giving exactly tree `69a88669b16e`. It is all or nothing: if the owner says no to any of the 26, do not use it.
 - **Ran here on the stack, all exit 0:** CI's 19 plain checks with `tests/tools`; `switchLedger`, `texasLogicGuard` and `algebra2RichReviewTools` (25 of 25); `npm run build`; `check-first-load-budget.mjs` (sign-in 133.7, student Home 686.0, teacher Home 797.5 KB).
-- **Running here:** CI's 82 browser jobs, nearest the patches first. 17 done at 13:20 UTC, 15 pass, two red so far:
+- **CI's browser jobs here**, nearest the patches first: stopped at 13:27 UTC, 19 done, 17 pass, two red:
   - `pass3-graph-feature-rush`: exactly the row in the runner's `KNOWN-LOCAL-RESULTS.md` (scenario `inequality-phones` only).
-  - `student-runtime-3`: `unansweredChoiceGates.mjs`, its first page only, `page.goto: Timeout 8000ms exceeded`; the job's other checks pass. Run again twice on the stack: red once on a cold server, then green in full. That page's first cold load, timed three times each at the same load: main 5.5, 5.6, 4.8 s; the stack 4.9, 4.9, 4.9 s. So the patches do not slow it; the machine was busy with my other checks. Not yet a pass: the job runs again.
+  - `student-runtime-3`: `unansweredChoiceGates.mjs`, its first page only, `page.goto: Timeout 8000ms exceeded`; the job's other checks pass. Run again twice on the stack: red once on a cold server, then green in full. That page's first cold load, timed three times each at the same load: main 5.5, 5.6, 4.8 s; the stack 4.9, 4.9, 4.9 s. So the patches do not slow it; the machine was busy with my other checks. Not a pass here; the job runs again on the newest main.
 - **The full platform suite** ran on `c9734b4b6bbe` (stack `ba1a359a8459`), 0 fail. It has not run on this base.
 - Main's own CI run on neither commit is green yet, so neither is cited.
 
