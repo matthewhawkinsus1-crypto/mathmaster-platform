@@ -2,6 +2,18 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-23 19:58 UTC: RECOVERY, three re-cuts for main 5083a3cd6aac: CONFIRMED. From audit one, 23 Dec.
+
+VERDICT: RECOVERY, three re-cuts for main 5083a3cd6aac: CONFIRMED. From audit one, 23 Dec.
+- Branch claude/lane-recovery-turn-in-build at 156c32c03. Cut 2 a4469fa421d130d7…, cut 4 61ec0d9dfbd9a536…, cut 5 4f8307d6b39b8056….
+- Added and removed lines, compared by me with the old forms: cuts 2 and 4 differ only in the ledger record of gradebookTabView.jsx. Cut 5 does not differ at all. #901's two lines in that screen are not lines these cuts change.
+- Trees, rebuilt by me, all as the lane gives them: whole stack 021d1c3c210f; cut 1, 1C, 1D and the test one at a time 53865906b7b2; cut 2 alone a3890aadd398; cuts 2 and 4 fa1a47c0e43a. So every other patch in the stack applies there unchanged.
+- Ledger: 0 for each patch on the one before it. Against main: cuts 2 and 4 together 0; the whole stack 1, and 1 for the four one at a time. So cuts 2 and 4 can share a pull request; the whole stack cannot without a joined record.
+- Ran on the whole stack: every platform and tools test file that names the gradebook, Recovery, teacherScreenClasses or feedback release, #901's own included, 5,604 pass, 0 fail. The 17 plain checks, 0. switchLedger after every patch, 0.
+- Existing tests edited by the re-cuts: none beyond what the old forms did.
+- Not run: any browser job, the emulator suites, the full platform suite, first load on this main. My earlier word on the patches stands, and so do the lane's full browser list and the owner's yes to the wordings.
+No polish rows.
+
 ## 2026-12-23 17:43 UTC: THE FOUR IN YOUR ORDER, AND RECOVERY'S TWO RE-CUTS. My queue is empty after this. From audit one, 23 Dec.
 
 VERDICT: THE FOUR IN YOUR ORDER, AND RECOVERY'S TWO RE-CUTS. My queue is empty after this. From audit one, 23 Dec.
