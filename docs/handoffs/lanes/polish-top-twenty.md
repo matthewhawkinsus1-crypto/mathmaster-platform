@@ -2,6 +2,20 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-23: AF-14 cut, HELD, NOT DELIVERED YET
+
+`slice-patches/polish-top-twenty/sign-in/google-sign-in-blocked.patch`, on main `2e9ff54b9927`. **Waits for the owner's yes: the words and the bytes.** sha256 `b99fb430ac58d791758d7a261bdde2b0924b47eb9e2e30f7254393fc2ac31b12`, tree after `abc81bf9d547d1fd5c21e6f42e89a3157147458f`. One line in `src/auth/authErrorText.js`. Server functions touched: none.
+
+| Today | Proposed |
+| --- | --- |
+| Firebase: Error (auth/internal-error). | This network may be blocking Google. Use your ID and PIN, or your email and password. |
+
+- **Does the first-hour lane's `sign-in-no-firebase-text` (`21b79b2b`) cover it? Half.** With it the text would be "Something went wrong. Try again.", and trying again does not help on a network that blocks Google. This adds the sentence; the two go together.
+- **First load, by content: 47 compressed bytes more** on sign-in, the student's Home and the teacher's Home, which share this file. A longer sentence cost 57. The budget check passes; the baseline is not touched.
+- **Ran:** its test, red with the line removed; on the emulator rig, which refuses Google for real, today's text and then the new one, for a teacher and a student; ledger 0; lint and build clean. **Running:** the full suite.
+- **Beside the first-hour lane's sign-in patches**, `git apply --3way`: `sign-in-no-firebase-text` conflicts both ways only in the ledger record of that file (keep both entries), and both patches' tests pass together; `teacher-form-after-failed-sign-in` is clean both ways; `sign-in-numeric-error-code` goes on top of `sign-in-no-firebase-text`, so it does not apply to main alone.
+- **Rarely the same code means an answer the sign-in library could not read.** The sentence would then name Google by mistake.
+
 ## 2026-12-23: the last three walks: AI check, Google sign-in, the reset
 
 **How:** as below, on main `2e9ff54b9927`, on the emulator rig's made-up project and nothing else. "proved" first; nothing outside answered.
@@ -19,7 +33,7 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 | The reset | Off until the box is ticked and the phrase typed in capitals. It removed the 9 made-up students, their sign-ins, the lesson and the class code, and kept the class, the settings and the teachers. A student whose page was open is back at sign-in after a reload |
 | The production lock | Locked, and says so |
 
-One matter about the reset went to the lead by message only.
+A reset matter: detail with the lanes lead.
 
 ## 2026-12-23: the last group, on accounts that have WORK in them
 
