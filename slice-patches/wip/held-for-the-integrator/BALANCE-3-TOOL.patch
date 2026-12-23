@@ -70,12 +70,12 @@ index 000000000..54b63059f
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/preflight/balanceScalePreflight.js.json b/docs/plans/switch-ledger/src/platform/preflight/balanceScalePreflight.js.json
 new file mode 100644
-index 000000000..3feb596ba
+index 000000000..9a8addd3b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/preflight/balanceScalePreflight.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"2aa1c753f863edfd","at":"+1,54 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
++{"key":"e13a89228a654d2e","at":"+1,57 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScale.jsx.json b/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScale.jsx.json
 new file mode 100644
@@ -375,10 +375,10 @@ index 66d2342a6..d923fb582 100644
      .filter((group) => group.severity === 'blocking')
 diff --git a/src/platform/preflight/balanceScalePreflight.js b/src/platform/preflight/balanceScalePreflight.js
 new file mode 100644
-index 000000000..ff7293a46
+index 000000000..e6b5ac5ad
 --- /dev/null
 +++ b/src/platform/preflight/balanceScalePreflight.js
-@@ -0,0 +1,54 @@
+@@ -0,0 +1,57 @@
 +/*
 + * BALANCE ITEMS IN PRE-FLIGHT: BLOCKING
 + * (docs/plans/2026-12-22-tools-reimagined.md, concept 3).
@@ -390,11 +390,12 @@ index 000000000..ff7293a46
 + * A Balance item is ready to give only when:
 + *   - its equation can be put on the scale and finished in whole numbers
 + *     (balanceQuestionProblems);
-+ *   - it is not in a section whose role gives one try (an Exit Ticket, a Quiz
-+ *     or a Test), nor on a Test Cycle, nor carries an assessment context. The
-+ *     scale breaks when a step is wrong, which tells the student so, and a
-+ *     graded check with one try must not. The same
-+ *     rule as Plane Space's (Q226). The number of tries is read from the role's own policy.
++ *   - it is not in an Exit Ticket, a Quiz or a Test (the owner's decision,
++ *     Q257: practice and classwork first), nor in any other section whose role
++ *     gives one try, nor on a Test Cycle, nor carries an assessment context.
++ *     The scale breaks when a step is wrong, which tells the student so.
++ *     The three are named here, so giving one of them more tries does not let
++ *     the tool in.
 + *
 + * Nothing here needs an answer key, because the item has none. Pure.
 + */
@@ -404,6 +405,8 @@ index 000000000..ff7293a46
 +import { ACTIVITY_POLICIES, normalizeActivityRole } from '../../../functions/shared/activityPolicies.mjs';
 +
 +const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
++/** The sections the owner keeps The Balance out of (Q257). */
++export const BALANCE_KEPT_OUT = /* @__PURE__ */ Object.freeze(['dol', 'quiz', 'test']);
 +const SECTION_WORDS = /* @__PURE__ */ Object.freeze({ dol: 'an Exit Ticket', quiz: 'a Quiz', test: 'a Test' });
 +
 +/** What stops one Balance item from being given, in words a teacher can act on. */
@@ -415,8 +418,8 @@ index 000000000..ff7293a46
 +  if (isTestCycleAssignment(assignment) || isObject(question.assessmentContext)) {
 +    return [`${label} is a Balance item on a secure test. The Balance is never on a secure test.`];
 +  }
-+  if (ACTIVITY_POLICIES[role]?.attempts === 1) {
-+    return [`${label} is a Balance item in ${SECTION_WORDS[role] || `a ${ACTIVITY_POLICIES[role].name}`} section, where a student has one try. The scale breaks when a step is wrong, so The Balance is given on Warm-Up, Classwork and Practice sections only. Move the question, or ask it another way.`];
++  if (BALANCE_KEPT_OUT.includes(role) || ACTIVITY_POLICIES[role]?.attempts === 1) {
++    return [`${label} is a Balance item in ${SECTION_WORDS[role] || `a ${ACTIVITY_POLICIES[role].name}`} section. The scale breaks when a step is wrong, which tells the student so. The Balance is given on Warm-Up, Classwork and Practice sections only. Move the question, or ask it another way.`];
 +  }
 +  return [];
 +};
@@ -1810,10 +1813,10 @@ index 000000000..bcafe0dd7
 +});
 diff --git a/tests/platform/balanceScaleRegistration.test.mjs b/tests/platform/balanceScaleRegistration.test.mjs
 new file mode 100644
-index 000000000..509c78de4
+index 000000000..d1734b354
 --- /dev/null
 +++ b/tests/platform/balanceScaleRegistration.test.mjs
-@@ -0,0 +1,145 @@
+@@ -0,0 +1,161 @@
 +/*
 + * THE BALANCE, REGISTERED, AND THE TEACHER'S SIDE: WITH THE SWITCH ON.
 + *
@@ -1844,7 +1847,7 @@ index 000000000..509c78de4
 +const { buildAssignmentV5PreflightModel } = await import('../../src/platform/preflight/assignmentV5PreflightModel.js');
 +const { buildPreflightReviewedAssignmentV5 } = await import('../../src/components/teacher/preflightV5Review.js');
 +const { ACTIVITY_POLICIES } = await import('../../functions/shared/activityPolicies.mjs');
-+const { balanceScaleQuestionErrors } = await import('../../src/platform/preflight/balanceScalePreflight.js');
++const { BALANCE_KEPT_OUT, balanceScaleQuestionErrors } = await import('../../src/platform/preflight/balanceScalePreflight.js');
 +const { buildResponseView } = await import('../../functions/shared/responseInspectorView.mjs');
 +const { buildToolResponse } = await import('../../functions/shared/serverGrading/toolResponseContract.mjs');
 +const { gradeServerResponse } = await import('../../functions/shared/serverGrading/serverResponseGrading.mjs');
@@ -1925,11 +1928,27 @@ index 000000000..509c78de4
 +  const review = (lesson) => buildAssignmentV5PreflightModel(buildPreflightReviewedAssignmentV5(parseAssignmentBlueprintText(JSON.stringify(lesson)).assignmentV5, {}));
 +  const good = review(LESSON);
 +  assert.deepEqual(good.errors, []);
-+  const exit = structuredClone(LESSON);
-+  Object.assign(exit.sections[0], { id: 'dol', role: 'dol', title: 'Exit Ticket' });
-+  const blocked = review(exit);
-+  assert.equal(blocked.isValid, false);
-+  assert.ok(blocked.errors.some((error) => /Balance item in an Exit Ticket section, where a student has one try/.test(error)), blocked.errors.join(' | '));
++  const unsolvable = structuredClone(LESSON);
++  unsolvable.sections[0].questions[0].balanceScale.equation = '2x = 5';
++  assert.equal(review(unsolvable).isValid, false);
++});
++
++// The owner's decision, Q257: practice and classwork first. Tried by both routes into
++// Pre-Flight: a pasted lesson that carries the block, and an assignment already stored with the tool's item.
++test('Q257: a Balance question cannot be given in an Exit Ticket, a Quiz or a Test, and can in Classwork and Practice', () => {
++  const pasted = (lesson) => buildAssignmentV5PreflightModel(buildPreflightReviewedAssignmentV5(parseAssignmentBlueprintText(JSON.stringify(lesson)).assignmentV5, {}));
++  const authored = LESSON.sections[0].questions[0];
++  const stored = { questionId: 'eq-1', dok: 2, alignments: TEKS, type: 'balanceScale', toolId: 'balanceScale', equation: '5x - 3 = 2x + 9', prompt: 'Solve it on the scale.' };
++  const inSection = (role, question) => ({ ...LESSON, sections: [{ ...LESSON.sections[0], id: role, role, title: role, questions: [question] }] });
++  assert.deepEqual([...BALANCE_KEPT_OUT], ['dol', 'quiz', 'test']);
++  for (const [route, review, question] of [['pasted', pasted, authored], ['stored', buildAssignmentV5PreflightModel, stored]]) {
++    for (const [role, words] of [['dol', /in an Exit Ticket section/], ['quiz', /in a Quiz section/], ['test', /in a Test section/]]) {
++      const { errors, isValid } = review(inSection(role, question));
++      assert.equal(isValid, false, `${route}, ${role}: the lesson cannot be assigned`);
++      assert.equal(errors.filter((error) => /Balance item in/.test(error) && words.test(error)).length, 1, `${route}, ${role}: ${errors.join(' | ')}`);
++    }
++    for (const role of ['classwork', 'practice']) assert.deepEqual(review(inSection(role, question)).errors, [], `${route}, ${role}: allowed`);
++  }
 +});
 +
 +test('every one-try role is refused and every other is not; a secure test always is', () => {

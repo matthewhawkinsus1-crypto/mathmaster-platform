@@ -30,11 +30,13 @@ index 000000000..f80655e09
 +]
 diff --git a/docs/plans/switch-ledger/notes/balance-scale.md b/docs/plans/switch-ledger/notes/balance-scale.md
 new file mode 100644
-index 000000000..66fa22b8d
+index 000000000..a898b1417
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/balance-scale.md
 @@ -0,0 +1,19 @@
 +# The Balance That Breaks: why each hunk is in its box
++
++**Kept out of Exit Tickets, Quizzes and Tests** (the owner's decision, Q257, 23 December 2026: practice and classwork first). Pre-Flight refuses a Balance question in all three, and `balanceScaleRegistration.test.mjs` fails if one can be given in any of them.
 +
 +Design: `docs/plans/2026-12-22-tools-reimagined.md`, concept 3. The switch is `BALANCE_THAT_BREAKS` in `functions/shared/balanceScaleSwitch.mjs`, **off as shipped**. The build defines `globalThis.__BALANCE_THAT_BREAKS__` from it (`vite.config.js`).
 +
@@ -46,8 +48,6 @@ index 000000000..66fa22b8d
 +- New files, reached only through those lines: `toolMath/balanceScale/`, `serverGrading/declarations/balanceScale.mjs`, `serverGrading/tools/balanceScale.mjs`, `src/tools/balanceScale/`, `balanceScalePreflight.js`.
 +
 +**The tool ships with no timer.** The owner's answer (Q211) has the timer off by default, and off in tests and for a student with extra time. A tool is not told today whether a student has extra time, so the timer is a later patch of its own. Its place is kept: a break can carry the reason `time`, which the grader and View Student Work already read.
-+
-+**It is kept out of Exit Tickets, Quizzes and Tests** by Pre-Flight: a broken scale tells the student that the step was wrong.
 +
 +## How "off changes nothing" was checked
 +

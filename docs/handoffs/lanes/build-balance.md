@@ -2,7 +2,17 @@
 
 Branch `claude/lane-build-balance`, cut from main `3c11bfcefb1f3108f362378d71496c258b475c64`. Newest first. Nothing here is merged or deployed, and nothing is written to production data.
 
-## Where it stands (22 December 2026, end of day)
+**Kept out of Exit Tickets, Quizzes and Tests** (the owner's decision, Q257, 23 December 2026). Pre-Flight refuses a Balance question in all three. `balanceScaleRegistration.test.mjs` tries each one, both as a pasted lesson and as a stored assignment, and fails if a question can be given there.
+
+## Where it stands (23 December 2026)
+
+The integrator's go-ahead by file has come. The four patches are re-cut on main `06dfdc16382a` (tree after all four: `ea8d0e3b1`). The browser check, the emulator test, the builds and both full suites are running on that cut, one after the other. Until their counts are here, the patches are not for audit.
+
+Already run on this cut: the tool's own tests, 40 pass; every mutation turns a test red, including letting the tool into each of the three sections; the switch ledger, exit 0 for each patch.
+
+New since the last cut: the browser check starts its own server, and refuses and logs every request that is not to this machine. It proves the refusal on a page that is not the question, and fails if the question asks for anything outside. It is run in a network namespace with no way out, as the Safari and Firefox lane's rig does.
+
+## The cut before (22 December 2026)
 
 The whole build is on this branch as four patch files, **held until the integrator's go-ahead by file**: `slice-patches/wip/held-for-the-integrator/`. They are cut on main `870b3d78159b` and applied nowhere. The tool ships with no timer.
 
@@ -111,9 +121,13 @@ The three conditions of A, and what holds each:
 
 **Lanes lead, 22 December 2026, 23:28 UTC, in full:** "so your scratch build is not lost if the container is reclaimed: push the WHOLE Balance build now as patch files (not applied to the branch's tree) under slice-patches/wip/held-for-the-integrator/ on your own branch, cut on main 870b3d78159b in landing order, grading files in their own patch, CI files as a separate last patch, README with each sha256, tree, base and "HELD: not for audit or taking until the integrator's go-ahead by file". A patch file on your own branch touches none of the integrator's files. Send me the commit and your current results (suite counts, first load by content off and on, what is not checked)." Done.
 
+**Lanes lead, 23 December 2026, 01:11 UTC, in short:** the integrator's go-ahead by file has come for `gradingManifest.mjs`, `toolGraders.mjs`, `submissionIngestion.mjs`, the two new grading files, and in the last patch `ciAreas.mjs` and `student-runtime-browser-gates.yml` (read on the integrator's page, State 01:10 UTC). Balance lands last in the order for `submissionIngestion.mjs`, after Gate Rider; expect one more re-cut. Run the full suites once, alone, with history fetched, and the browser check only behind the block-and-log rig.
+
+**Lanes lead, 23 December 2026, 01:58 UTC, in full:** "Owner's answer Q257 (decisions page at fd7cd6105754): keep The Balance That Breaks and Gate Rider OUT of Exit Tickets, Quizzes and Tests for now; practice and classwork first. Make your re-cut keep a Balance question out of those three, with a test that fails if one can be added to any of them, and say so at the top of your note. main is now 06dfdc16382a (#908, #919, #927 merged 01:41 UTC): cut and test there. Tell me where your re-cut stands."
+
 ## Questions for the owner
 
-1. **Should The Balance be kept out of Exit Tickets, Quizzes and Tests for now?** When the scale breaks it tells the student that the step was wrong, which a graded check with one try should not do. I recommend keeping it out, as you decided for Plane Space (Q226). Your ruling that the timer is off in tests still holds either way.
+1. **Answered, Q257: yes, keep it out for now.** Should The Balance be kept out of Exit Tickets, Quizzes and Tests for now?** When the scale breaks it tells the student that the step was wrong, which a graded check with one try should not do. I recommend keeping it out, as you decided for Plane Space (Q226). Your ruling that the timer is off in tests still holds either way.
 
 ## Polish notes
 
