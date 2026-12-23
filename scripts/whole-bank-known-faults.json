@@ -148,7 +148,5 @@
 {"fault": "grade8 | mm_gen_8_8_8D_error-vertical | - | internal name in the text | solution", "holder": "content-fixes, in a patch already cut"},
 {"fault": "lessons | 4_Rational_Exponents#re-cw-5 | - | arithmetic does not hold | solution", "holder": "content-fixes, in a patch already cut"},
 {"fault": "lessons | 4_Rational_Exponents#re-p-9 | - | arithmetic does not hold | hint", "holder": "content-fixes, in a patch already cut"},
-{"fault": "lessons | 4_Rational_Exponents#re-p-9 | - | arithmetic does not hold | solution", "holder": "content-fixes, in a patch already cut"},
-{"fault": "secureAlgebra2Test | key names no option", "holder": "answer-checker, patch SECURE-TEST-FACTOR-BOX-KEY"},
-{"fault": "secureAlgebra2Test | no right option", "holder": "answer-checker, patch SECURE-TEST-FACTOR-BOX-KEY"}
+{"fault": "lessons | 4_Rational_Exponents#re-p-9 | - | arithmetic does not hold | solution", "holder": "content-fixes, in a patch already cut"}
 ]}

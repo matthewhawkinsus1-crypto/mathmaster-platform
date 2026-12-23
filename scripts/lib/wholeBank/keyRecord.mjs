@@ -13,13 +13,17 @@
  *
  *   node scripts/check-whole-bank.mjs --accept-keys
  *
- * prints each changed question worked in one version, then writes the record.
+ * prints EVERY changed question worked in one version, then writes the record.
+ * It records nothing it did not print. A secure Test's answer is never printed
+ * (this repository, and so its CI log, is public): its line stays as it was
+ * until --secure-read says somebody opened the file and read it.
  * Hints, solutions, wrong options and number ranges are not in the digest:
- * changing those never needs it. Pure.
+ * changing those never needs it. A lesson's answers are not in the record at all. Pure.
  */
 import { createHash } from 'node:crypto';
-import { effectivePathVariants } from '../../../functions/shared/pathQuestionGeneration.mjs';
+import { effectivePathVariants, substitutePlaceholders } from '../../../functions/shared/pathQuestionGeneration.mjs';
 import { answersOf } from './truth.mjs';
+import { versionsOf } from './versions.mjs';
 
 const NAME = /[A-Za-z_]\w*/g;
 const BLANK = /\{\{\s*([A-Za-z_]\w*)/g;
@@ -74,3 +78,49 @@ export const compareRecord = (record, now, worked = new Set()) => ({
   added: Object.keys(now).filter((key) => !worked.has(key) && record[key] === undefined),
   gone: Object.keys(record).filter((key) => now[key] === undefined),
 });
+
+/**
+ * What a person must read before each of `keys` is recorded: [{ key, text }], or
+ * [{ key, file }] for a secure Test, whose words are never printed. Nothing is
+ * cut short: a wrong answer past the end of a line is still a wrong answer.
+ */
+export const readingsFor = (banks, keys) => {
+  const wanted = new Set(keys);
+  const readings = [];
+  for (const { bank, file, documents, draft, secret } of banks) {
+    if (draft) continue;
+    for (const document of documents) {
+      if (secret) {
+        const key = rowKey(bank, document.id, 'all');
+        if (wanted.has(key)) readings.push({ key, file });
+        continue;
+      }
+      for (const { template, variantIndex } of effectivePathVariants(document)) {
+        const key = rowKey(bank, document.id, variantIndex);
+        if (!wanted.has(key)) continue;
+        const { generator, variants, ...body } = template;
+        const { scopes } = versionsOf(template, { cap: 200 });
+        const question = substitutePlaceholders(body, scopes[Math.floor(scopes.length / 2)] || {});
+        const answers = answersOf(question).map((answer) => `${answer.field.label || answer.id}: ${answer.options ? answer.options.find((option) => option.id === String(answer.key))?.label : answer.key}`);
+        readings.push({ key, text: `${question.prompt}\n    -> ${answers.join(' ; ')}` });
+      }
+    }
+  }
+  return readings;
+};
+
+/**
+ * The record to write: every row as it is now, except a new or changed row that
+ * nobody was shown. That one keeps its old line (or none), so the check stays
+ * red for it. `unread` is what needs reading, `shown` the keys that were read.
+ */
+export const acceptedRecord = ({ record, now, unread, shown }) => {
+  const read = new Set(shown);
+  const held = new Set(unread.filter((key) => !read.has(key)));
+  const next = {};
+  for (const [key, digest] of Object.entries(now)) {
+    if (!held.has(key)) next[key] = digest;
+    else if (record[key] !== undefined) next[key] = record[key];
+  }
+  return { next, held: [...held] };
+};

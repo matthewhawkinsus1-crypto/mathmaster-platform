@@ -13,9 +13,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { effectivePathVariants, evaluateExpression, generatePathInstance } from '../../functions/shared/pathQuestionGeneration.mjs';
-import { compareRecord, digestOf, recordFor, workedRows } from '../../scripts/lib/wholeBank/keyRecord.mjs';
+import { acceptedRecord, compareRecord, digestOf, readingsFor, recordFor, workedRows } from '../../scripts/lib/wholeBank/keyRecord.mjs';
 import { alikeByNumbers, checkPathDocument } from '../../scripts/lib/wholeBank/pathRows.mjs';
 import { compareExpressions, numbersIn } from '../../scripts/lib/wholeBank/reader.mjs';
+import { errorLine, faultKey, faultLine, pathBanks, summarize } from '../../scripts/lib/wholeBank/run.mjs';
 import { arithmeticFaults, bracketFaults, exponentFaults, runTogetherFaults, signFaults } from '../../scripts/lib/wholeBank/texts.mjs';
 import { judge, solutionFaults, twinFaults } from '../../scripts/lib/wholeBank/truth.mjs';
 import { compileRule, versionsOf } from '../../scripts/lib/wholeBank/versions.mjs';
@@ -193,4 +194,39 @@ test('two pairs in proportion the other way round are still in proportion', () =
 test('a question that asks for a letter it never shows is found, however the letter is written', () => {
   assert.equal(missingLetter({ prompt: 'A line passes through $(2,-10)$ and has slope -5. What is the value of $k$?' }), 'k');
   for (const prompt of ['The solution of the system kx + 3y = 6 is (1, 1). What is the value of k?', 'If $3k = 12$, what then? What is the value of $k$?', 'Here k is a constant. What is the value of $k$?']) assert.equal(missingLetter({ prompt }), null, prompt);
+});
+
+test('accepting keys prints every changed answer in full, and records nothing it did not print', () => {
+  const bank = { bank: 'grade6', documents: copy(seed('grade6')) };
+  const record = recordFor([bank]);
+  const changed = bank.documents.slice(0, 60);
+  changed.forEach((document) => { document.prompt = `${document.prompt} ${'Say more. '.repeat(40)}LAST WORD`; });
+  const now = recordFor([bank]);
+  const unread = compareRecord(record, now).changed;
+  assert.ok(unread.length >= 60, `${unread.length} changed`);
+  const readings = readingsFor([bank], unread);
+  assert.deepEqual(readings.map((entry) => entry.key).sort(), [...unread].sort());
+  for (const { key, text } of readings) assert.match(text, /LAST WORD\n {4}-> \S/, key);
+  // Shown forty, recorded forty: the others keep the check red.
+  const { next, held } = acceptedRecord({ record, now, unread, shown: unread.slice(0, 40) });
+  assert.equal(held.length, unread.length - 40);
+  assert.deepEqual(compareRecord(next, now).changed.sort(), [...held].sort());
+  assert.deepEqual(acceptedRecord({ record, now, unread, shown: unread }).held, []);
+  // A new question nobody was shown is not recorded either.
+  assert.deepEqual(acceptedRecord({ record: {}, now: { a: '1', b: '2' }, unread: ['a', 'b'], shown: ['a'] }), { next: { a: '1' }, held: ['b'] });
+});
+
+test('nothing printed says which secure Test has a fault, or which question', () => {
+  const secret = pathBanks().filter((entry) => entry.secret);
+  assert.equal(secret.length, 2);
+  for (const { bank, documents } of secret) {
+    const id = documents[0].id;
+    const fault = { bank, id, variant: 3, kind: 'wrong key', place: 'key', field: 'answer', detail: `the box in ${id}`, seen: '7', shown: 1, of: 2 };
+    const printed = [faultKey(fault), faultLine(fault), errorLine({ bank, id, error: `${id} failed` }), JSON.stringify(summarize({ rows: [{ bank, id, every: true }], faults: [fault] }))].join('\n');
+    assert.ok(!printed.includes(bank) && !printed.includes(id) && !printed.includes('"7"'), printed);
+    const [reading] = readingsFor([{ bank, file: 'the file', documents, secret: true }], Object.keys(recordFor([{ bank, documents, secret: true }])).slice(0, 1));
+    assert.deepEqual(Object.keys(reading).sort(), ['file', 'key']);
+  }
+  const committed = fs.readFileSync(new URL('../../scripts/whole-bank-known-faults.json', import.meta.url), 'utf8');
+  assert.ok(!/secure/i.test(committed), 'a secure Test is never on the list of known faults');
 });

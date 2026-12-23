@@ -7,7 +7,8 @@
  *   node scripts/check-whole-bank.mjs --mode deep         more versions of the largest families
  *   node scripts/check-whole-bank.mjs --bank asvab,act    some banks only
  *   node scripts/check-whole-bank.mjs --out report.json   the findings as data
- *   node scripts/check-whole-bank.mjs --accept-keys       after reading each changed answer (keyRecord.mjs)
+ *   node scripts/check-whole-bank.mjs --accept-keys       print every changed answer in full, then record them (keyRecord.mjs)
+ *   node scripts/check-whole-bank.mjs --accept-keys --secure-read   the same, once the changed secure Test questions were read in their file
  *
  * What it looks for: an option the server marks right beside the key, a key the
  * server refuses, a key that is not the answer to its own question, a hint that
@@ -17,17 +18,15 @@
  * Exit 1 on any fault not in scripts/whole-bank-known-faults.json, on a changed
  * answer nobody has accepted, or when a question could not be checked.
  * Reads the repository's own files. Writes only --out and, with --accept-keys,
- * scripts/whole-bank-key-record.json. It never prints a secure Test's numbers.
+ * scripts/whole-bank-key-record.json. It never prints a
+ * secure Test's words or numbers, nor which one has a fault.
  */
 import './lib/operatorLoadGuard.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { effectivePathVariants, substitutePlaceholders } from '../functions/shared/pathQuestionGeneration.mjs';
-import { compareRecord, recordFor, rowKey, workedRows } from './lib/wholeBank/keyRecord.mjs';
-import { MODES, ROOT, faultKey, isNote, pathBanks, runWholeBank, summarize } from './lib/wholeBank/run.mjs';
-import { answersOf } from './lib/wholeBank/truth.mjs';
-import { versionsOf } from './lib/wholeBank/versions.mjs';
+import { acceptedRecord, compareRecord, readingsFor, recordFor, workedRows } from './lib/wholeBank/keyRecord.mjs';
+import { MODES, ROOT, errorLine, faultKey, faultLine, isNote, pathBanks, runWholeBank, summarize } from './lib/wholeBank/run.mjs';
 
 if (process.argv.includes('--help')) { console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('*/')[0].split('\n').slice(2).map((line) => line.replace(/^ \* ?/, '')).join('\n')); process.exit(0); }
 const argOf = (name) => { const index = process.argv.indexOf(name); return index >= 0 ? process.argv[index + 1] : null; };
@@ -65,31 +64,34 @@ for (const [name, bank] of Object.entries(summary.banks)) {
 }
 console.log(`Faults: ${live.length} (${live.length - fresh.length} known, ${fresh.length} new). In drafts nobody is served: ${run.faults.filter((fault) => fault.bank === 'drafts' && !isNote(fault)).length}. Notes: ${notes.length}.`);
 for (const [kind, byBank] of Object.entries(summary.kinds)) console.log(`  ${kind}: ${Object.entries(byBank).map(([bank, count]) => `${bank} ${count}`).join(', ')}`);
-for (const fault of [...new Map(fresh.map((entry) => [`${faultKey(entry)}${entry.detail}`, entry])).values()].slice(0, 60)) console.log(`NEW  ${faultKey(fault)}  ${fault.detail}  ${fault.seen ? `"${fault.seen}"` : ''}  (${fault.shown} of ${fault.of} versions)`);
+for (const fault of [...new Map(fresh.map((entry) => [`${faultKey(entry)}${entry.detail}`, entry])).values()].slice(0, 60)) console.log(`NEW  ${faultLine(fault)}`);
 if (cleared.length) console.log(`${cleared.length} known faults did not show in this run. If a fix has landed, take them off the list:\n${cleared.slice(0, 40).map((key) => `  ${key}`).join('\n')}`);
-run.errors.slice(0, 10).forEach((entry) => console.log(`COULD NOT CHECK  ${entry.bank} ${entry.id}: ${entry.error}`));
+run.errors.slice(0, 10).forEach((entry) => console.log(`COULD NOT CHECK  ${errorLine(entry)}`));
 
+const readings = readingsFor(banks, unread);
+const listed = accept ? readings : readings.slice(0, 40);
 if (unread.length) {
   console.log(`\n${unread.length} questions whose answer no rule can work out are new or changed since the record. Read each answer:`);
-  const wanted = new Set(unread.slice(0, 40));
-  for (const { bank, documents, draft, secret } of banks) {
-    if (draft) continue;
-    if (secret) { documents.map((document) => rowKey(bank, document.id, 'all')).filter((key) => wanted.has(key)).forEach((key) => console.log(`  ${key}  (secure Test: open the file to read it)`)); continue; }
-    for (const document of documents) for (const { template, variantIndex } of effectivePathVariants(document)) {
-      const key = rowKey(bank, document.id, variantIndex);
-      if (!wanted.has(key)) continue;
-      const { generator, variants, ...body } = template;
-      const { scopes } = versionsOf(template, { cap: 200 });
-      const question = substitutePlaceholders(body, scopes[Math.floor(scopes.length / 2)] || {});
-      const answers = answersOf(question).map((answer) => `${answer.field.label || answer.id}: ${answer.options ? answer.options.find((option) => option.id === String(answer.key))?.label : answer.key}`);
-      console.log(`  ${key}\n    ${String(question.prompt).slice(0, 240)}\n    -> ${answers.join(' ; ').slice(0, 240)}`);
-    }
-  }
+  for (const { key, text, file } of listed) console.log(file ? `  a secure Test question changed: open ${file} and read it` : `  ${key}\n    ${text}`);
+  if (listed.length < unread.length) console.log(`  ... and ${unread.length - listed.length} more. --accept-keys prints them all.`);
 }
+// A changed answer a rule worked out needs no reader to pass, but it is recorded too, so it is printed too.
+if (accept) {
+  const every = compareRecord(record, now);
+  const worked = readingsFor(banks, [...every.changed, ...every.added].filter((key) => !unread.includes(key)));
+  if (worked.length) console.log(`\n${worked.length} more changed, and a rule worked each answer out and found it right:`);
+  for (const { key, text } of worked) if (text) console.log(`  ${key}\n    ${text}`);
+}
+let unaccepted = unread.length;
 if (accept && (fresh.some((fault) => fault.place === 'key') || run.errors.length)) console.log('\nThe record is not written while a key is wrong or a question could not be checked.');
 else if (accept) {
-  writeFileSync(RECORD, `${JSON.stringify(Object.fromEntries(Object.entries(now).sort(([a], [b]) => (a < b ? -1 : 1))), null, 0).replace(/,"/g, ',\n"').replace(/^\{/, '{\n').replace(/\}$/, '\n}')}\n`);
-  console.log(`\nRecord written: ${Object.keys(now).length} rows (${difference.added.length} new, ${difference.changed.length} changed, ${difference.gone.length} gone).`);
+  // Only what was printed above, and a secure Test's questions only when somebody says they read them.
+  const shown = listed.filter((reading) => !reading.file || process.argv.includes('--secure-read')).map((reading) => reading.key);
+  const { next, held } = acceptedRecord({ record, now, unread, shown });
+  unaccepted = held.length;
+  writeFileSync(RECORD, `${JSON.stringify(Object.fromEntries(Object.entries(next).sort(([a], [b]) => (a < b ? -1 : 1))), null, 0).replace(/,"/g, ',\n"').replace(/^\{/, '{\n').replace(/\}$/, '\n}')}\n`);
+  console.log(`\nRecord written: ${Object.keys(next).length} rows. ${shown.length} answers printed above and recorded; ${difference.gone.length} rows gone.`);
+  if (held.length) console.log(`${held.length} secure Test questions changed and are NOT recorded: they are never printed. Open each file named above, read them, then run this again with --secure-read.`);
 }
 if (out) writeFileSync(out, `${JSON.stringify({ mode, summary, faults: run.faults, errors: run.errors }, null, 1)}\n`);
-process.exit(fresh.length || run.errors.length || (unread.length && !accept) ? 1 : 0);
+process.exit(fresh.length || run.errors.length || unaccepted ? 1 : 0);

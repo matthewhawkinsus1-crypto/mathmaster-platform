@@ -16,19 +16,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { compareRecord, recordFor, workedRows } from '../../scripts/lib/wholeBank/keyRecord.mjs';
-import { faultKey, isNote, pathBanks, runWholeBank } from '../../scripts/lib/wholeBank/run.mjs';
+import { errorLine, faultKey, faultLine, isNote, pathBanks, runWholeBank } from '../../scripts/lib/wholeBank/run.mjs';
 
 const read = (name) => JSON.parse(fs.readFileSync(new URL(`../../scripts/${name}`, import.meta.url), 'utf8'));
 const run = await runWholeBank({ mode: 'quick', threads: 2 });
 
 test('every released question was checked, and none has a fault nobody holds', (t) => {
   t.diagnostic(`${run.rows.length} rows in ${Math.round(run.ms / 1000)} s`);
-  assert.deepEqual(run.errors.map((entry) => `${entry.bank} ${entry.id}: ${entry.error}`), []);
+  assert.deepEqual(run.errors.map(errorLine), []);
   assert.ok(run.rows.length > 9000, `${run.rows.length} rows`);
   assert.ok(run.rows.reduce((sum, row) => sum + row.optionsMarked, 0) > 10000, 'the server marked the options');
   const known = new Set(read('whole-bank-known-faults.json').faults.map((entry) => entry.fault));
   const fresh = run.faults.filter((fault) => !isNote(fault) && !known.has(faultKey(fault)));
-  assert.deepEqual([...new Set(fresh.map((fault) => `${faultKey(fault)}: ${fault.detail} ${fault.seen}`))], []);
+  assert.deepEqual([...new Set(fresh.map(faultLine))], []);
 });
 
 test('no answer changed that nobody has read', () => {

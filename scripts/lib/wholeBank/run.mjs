@@ -127,17 +127,27 @@ export const runWholeBank = async ({ scope = ['path', 'lessons', 'families'], mo
 export const NOTES = new Set(['server reads two options as one answer', 'same value, other form', 'rounded, printed with =', 'numbers run together in an option']);
 export const isNote = (fault) => NOTES.has(fault.kind);
 
+/** A bank's name in anything printed. The two secure Tests share one: this repository, and so its CI log, is public. */
+export const publicBank = (bank) => (SECURE[bank] ? 'secure Tests' : bank);
+
 /**
  * A fault's stable name: what it is and where, never the numbers shown. For a
- * secure Test it is the bank and the kind and no more: this repository is public.
+ * secure Test it says neither which Test nor which question.
  */
-export const faultKey = (fault) => (SECURE[fault.bank] ? [fault.bank, fault.kind] : [fault.bank, fault.id, fault.variant ?? '-', fault.kind, fault.place]).join(' | ');
+export const faultKey = (fault) => (SECURE[fault.bank] ? [publicBank(fault.bank), fault.kind] : [fault.bank, fault.id, fault.variant ?? '-', fault.kind, fault.place]).join(' | ');
+
+/** One line for a fault, fit for a public log. */
+export const faultLine = (fault) => (SECURE[fault.bank]
+  ? `${faultKey(fault)}  (which question: run it on your own computer with --out report.json)`
+  : `${faultKey(fault)}  ${fault.detail}  ${fault.seen ? `"${fault.seen}"` : ''}  (${fault.shown} of ${fault.of} versions)`);
+/** The same for a question that could not be checked. */
+export const errorLine = (entry) => (SECURE[entry.bank] ? `${publicBank(entry.bank)}: a question could not be checked (run it on your own computer with --out report.json)` : `${entry.bank} ${entry.id}: ${entry.error}`);
 
 export const summarize = ({ rows, faults }) => {
   const banks = {};
   const names = ['versions', 'texts', 'claims', 'optionsMarked', 'typedKeys', 'toolWorks', 'familyKeys', 'judged', 'solutionRead'];
   for (const row of rows) {
-    const bank = (banks[row.bank] ??= { questions: new Set(), rows: 0, everyVersion: 0, sampled: 0, answerWorked: 0, ...Object.fromEntries(names.map((name) => [name, 0])), faults: 0, faulty: new Set() });
+    const bank = (banks[publicBank(row.bank)] ??= { questions: new Set(), rows: 0, everyVersion: 0, sampled: 0, answerWorked: 0, ...Object.fromEntries(names.map((name) => [name, 0])), faults: 0, faulty: new Set() });
     bank.questions.add(row.id);
     bank.rows += 1;
     if (row.every) bank.everyVersion += 1; else bank.sampled += 1;
@@ -146,8 +156,9 @@ export const summarize = ({ rows, faults }) => {
   }
   const kinds = {};
   for (const fault of faults) {
-    (kinds[fault.kind] ??= {})[fault.bank] = (kinds[fault.kind][fault.bank] || new Set()).add(fault.id);
-    if (banks[fault.bank]) { banks[fault.bank].faults += 1; banks[fault.bank].faulty.add(fault.id); }
+    const name = publicBank(fault.bank);
+    (kinds[fault.kind] ??= {})[name] = (kinds[fault.kind][name] || new Set()).add(fault.id);
+    if (banks[name]) { banks[name].faults += 1; banks[name].faulty.add(fault.id); }
   }
   return {
     banks: Object.fromEntries(Object.entries(banks).map(([name, bank]) => [name, { ...bank, questions: bank.questions.size, faulty: bank.faulty.size }])),
