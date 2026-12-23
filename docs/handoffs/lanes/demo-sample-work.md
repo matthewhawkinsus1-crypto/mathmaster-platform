@@ -2,6 +2,55 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first. Documents and pictures only so far.
 
+## 23 December 2026: slice 1 is ready for audit
+
+**What it does.** The demo school stops showing five of its six untrue things. Attendance in the school break is left for the owner (question 2).
+
+| Screen | Before | Now |
+| --- | --- | --- |
+| Tests, both views [picture](../../plans/2026-12-22-demo-sample-work/after-1-tests.jpg) | Our test tool's error text | "No secure exam sessions yet". **Create session** answers "This is not part of the demo school." until slice 4 |
+| Goals [picture](../../plans/2026-12-22-demo-sample-work/after-2-goals.jpg) | Twelve invented students, whichever class was chosen | The chosen class, by the server's own rule: "30 students in the class. 0 set a goal". **True but empty until slice 3** |
+| Failure notices [picture](../../plans/2026-12-22-demo-sample-work/after-3-failure-notices.jpg) | Three people not in the school, and a TEAMS reading | "This class is not linked to TEAMS yet", by the server's own rule |
+| A support plan, and its report | "IEP amendment (synthetic)" | "Support plan, amended"; no condition named |
+
+| | |
+| --- | --- |
+| Patch | `slice-patches/DEMO-TRUE-SCREENS.patch` (it holds the every-screen check, so the draft patch is removed) |
+| sha256 | `b16400051eec6ffc8304aeaf0fbe7f777259ff65e160af5d74ec824dfccd1a17` |
+| Base | branch `claude/preview-new-student-view`, commit `adf44521d7390b09b664e1530e9fb0ab2689c80a`, tree `036f7f6fc50c4cc5aa0903b902b43fdfd427c149` |
+| Tree after | `52466468d7006f21e100938de62d08b23db9bac5` (rebuilt from the patch and equal) |
+| On the preview's newer head | applies cleanly to `e8a998768344799f0751cbd1fcaae8b3d27a05bb`, giving tree `14173b32e303faea7c8baccb75b36a2e71ec1821`. **Not run there** |
+| Files | `package.json` (one script line); `demoSchool.js`, `fakeAdminScreens.js`, `fakeFunctions.js`, `fixture.js`, `goalFunctions.js` and the new `demoEveryScreen.mjs` under `tests/browser/teacherWorkflow/`; the new `tests/platform/demoSchoolSupportWords.test.mjs` |
+| Cleared but not needed | `previewFunctions.js`, `previewServer/firebase.js` |
+| **Outside the cleared list** | `tests/platform/demoSchoolSupportWords.test.mjs`, a new file of this lane's |
+| Server functions | None changed, none added |
+| First load | Not measured: nothing under `src/` or `functions/` changes |
+| Switch ledger | `node scripts/switch-ledger.mjs --base` the parent: exit 0, nothing to record |
+
+**Why it is not cut on `main` `5f52032a5c5c`, as the last message asked:** the demo school is not on `main`. Its `demoSchool.js` and `goalFunctions.js` do not exist there. The base is the earlier ruling's.
+
+**#901 and `fixture.js`.** Pull request 901 already conflicts with the preview's own demo lines there, in two places, with or without this slice. This slice adds no conflict: the conflicting text is the same. Whoever joins them keeps both blocks.
+
+**What ran** (on the base above)
+
+| Run | Result |
+| --- | --- |
+| `npm run test:demo-school:screens`: 62 screens, both views, 1366 by 768 | Green. Red before the change, on the first four rows above. 19 screens are still empty, each listed with what it waits for |
+| `demoSchoolSupportWords.test.mjs` | 2 of 2. Each goes red with its own fix taken out |
+| The check's guard against outside requests | Red when the page calls out |
+| The plain test school's records, without `&demo=1` | Identical before and after |
+| `npm run test:platform`, whole | 22,399 tests: 22,394 passed, 3 failed, 2 skipped |
+| `npm run lint` | Exit 0 |
+| `demoSchoolJourneys.mjs`, on the built preview | Two steps of Shot 1 fail; the rest pass. Shot 1 fails the same way on the untouched base |
+
+**The three platform failures** all fail on the untouched base too. `DRIVER_LESSONS` is the fault already raised for the integrator. The other two were this machine (a built demo folder, and a short git history) and pass once those are gone.
+
+**The rig.** Final browser runs were behind two blocks, as the integrator requires: the page's own guard, and a network namespace with only loopback. That lane's `block.mjs` was not used; the check carries its own guard of the same kind. One addition: in such a namespace Chromium says it is offline, and the new teacher view then shows "This device is offline", so the scratch runner tells the page it is online. My earlier runs of 22 December, and the first two walks, were not behind the rig.
+
+**Not run:** the emulator suites and the other browser journeys. No workflow runs the new browser check until the integrator adds it.
+
+**Words that are now out of date**, in files not cleared: the start page (`scripts/lib/demoSchoolPreviewPage.mjs`) and `docs/preview/README.md` still tell visitors that Goals shows a made-up class. They should change when this is applied. Applying slice 3 soon after matters, because Goals is empty until then.
+
 ## 23 December 2026: the evidence lane's three additions are in slice 2
 
 From `docs/handoffs/lanes/demo-evidence-screens.md` on `claude/lane-demo-evidence-screens` at `0c257c87c16a`. In the design, section 2:
@@ -20,7 +69,7 @@ The last two show nothing until product fixes land: the evidence lane's patches 
 
 ## 22 December 2026: the check that opens every teacher screen, built in scratch
 
-**A draft, not ready to apply:** it is red on purpose until slice 1's fixes, which wait for the integrator's go-ahead.
+**Superseded:** this draft is now part of `DEMO-TRUE-SCREENS.patch`, above, and its own file is removed.
 
 | | |
 | --- | --- |
@@ -69,6 +118,7 @@ The last two show nothing until product fixes land: the evidence lane's patches 
 
 ## Verdicts and rulings received
 
+- **23 December 2026, 01:11 UTC, the lanes lead, passing on the integrator's page (State, 01:10 UTC):** "YES to the listed files under tests/browser/teacherWorkflow/, package.json and demoEveryScreen.mjs. One condition from it: #901 also changes fixture.js; keep both blocks (never take a whole file from either side: main's file and a diff on top). Build slice 1 on main 5f52032a5c5c; any browser run only behind the block-and-log rig (branch claude/lane-safari-firefox-walk), even with the fake modules. Deliver patch, sha256, trees, what ran; it goes to an audit. Slice 2's three files under scripts/ are not yet answered; I ask again."
 - **23 December 2026, 01:05 UTC, the lanes lead:** "Take its three additions into slice 2 (they are on its page): evidence events kept for all 30 students; one lesson with SAT-style questions (CCMR Readiness says "met no exam-style question" even for a student who answered six, a product fault held for EV1, but the school still needs such a lesson); and one Honors class, which is the owner's call: mark it "waits for the owner"."
 - **22 December 2026, 23:18 UTC, the lanes lead:** passes on the teacher-data polish lane's list ("Add Algebra II sample work to your slice plan and tell me where it sits"), and two faults from together-tester two: "Those two are in the integrator's demo school files: note them in your design, do not fix them."
 - **22 December 2026, 21:56 UTC, the lanes lead, on the design:**
