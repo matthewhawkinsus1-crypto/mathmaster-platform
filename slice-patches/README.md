@@ -1,4 +1,4 @@
-# Two held cuts: EV-1 and CR-1 (lane: coordinator reports)
+# Three held cuts: EV-1, EV-1C and CR-1 (lane: coordinator reports)
 
 **HELD. Nothing here is on `main` or in a pull request.** The owner accepted EV1 to EV4 and CR1 on 23 December 2026. That is a yes to build, not to merge or to turn anything on.
 
@@ -8,10 +8,13 @@ Cut on `main` at `e9327740ce0d` (tree `d66b9a01062ed00867df051856a0d0fbb607e434`
 | --- | --- | --- |
 | `EV-1` | `751998dcba84a9ffdba3cde3bfe4660177fbee891c2b6fe0c34e78cdf2f93f6c` | `635fbb9234beed712eedfb3a171ff7827e82019b` |
 | `EV-1-VITE`, on `EV-1` | `ee78871d5525c642c206fdb4b2b024ea580dea1942ef78f5c2ea7cc59bc0be8f` | `33f66fa33f31caceb909cdb961960b3f1a8f0b3d` |
+| `EV-1C`, on `EV-1` | `1d096b288aa3d69cf01f0f42e3bac1aa08f006e8488d7905b91064ebc7100ba2` | `6387c26e2db5e632ae484875ae70bf40fd48a477` |
 | `CR-1` | `3d722455ade542d146e17118aac0b552088e4086444711466999b78a8f5e2d1f` | `1df814cd54494a1f05a9c0a9b6bfe121f7c3f1cc` |
 | `CR-1-VITE`, on `CR-1` | `b7112933531d0b91b7c63671dcfc19f20b234ce16ff936ad89d180e5b5b7b9a9` | `f1395a20bc0ce9a1696091a04344a7fefe1647a0` |
 
-All four together give tree `6ca2f9631e00e08f89850549acf70bc9cb77ae08`, whichever pair goes first.
+`EV-1C` goes before or after `EV-1-VITE`: the tree is the same. All five together: `957c67e47aa20761f1e98de35f21027131b1b95a`.
+
+The four without `EV-1C` give tree `6ca2f9631e00e08f89850549acf70bc9cb77ae08`, whichever pair goes first.
 
 **Each `-VITE` patch must land with its main patch.** It is apart only so that the rest can be read without `vite.config.js`, which is the integrator's. Without it the switch is still off and the screens behave as today, but the build is not `main`'s byte for byte, because nothing folds the new code away.
 
@@ -25,7 +28,7 @@ Switch `LESSON_WORK_ON_TEACHER_SCREENS`, off. What a teacher sees with it on is 
 
 **Until EV-2, four places stay as today even with the switch on:** the levels and groups on Analytics, Weekly Path, the Gradebook's badges and the student panel. The switch should not be turned on before EV-2. The three exam cards on Analytics do go blank with EV-1.
 
-**CCMR Readiness is not in it.** The owner's EV1 question did not name that view, so its course column stays as it is. The demo evidence lane's `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` expects EV1 to fill it. It is a small addition where the two meet, and it needs the lanes lead's word first.
+**CCMR Readiness is not in it.** That is `EV-1C`, below.
 
 **The join with `TEKS-COUNTS-SUBMITTED-WORK`:** one line, `studentAsTeksDashboardReads` in `src/platform/mastery/lessonEvidenceProfiles.js`. If both land, that line must hand the student through `teksDashboardStudents`. Until it does, Demand & Complexity and Students would count a question a student has only started, and Item Analysis would not.
 
@@ -36,6 +39,18 @@ Switch `LESSON_WORK_ON_TEACHER_SCREENS`, off. What a teacher sees with it on is 
 ### For the owner
 
 **How many exam-style answers should fill an exam card (SAT, ACT, TSIA2)?** Your ruling was "until exam-style questions are answered". This build keeps the three cards blank for every class. If one answer were enough, the ACT card would go back to 100% on track after a single question, because its figure is worked out from lesson work, not from the exam-style answers. **Recommendation:** keep them blank until the figure itself is worked out from exam-style answers, then set the number.
+
+## EV-1C: the course column of CCMR Readiness
+
+Its own small patch, by the lanes lead's ruling, so that the owner can say yes or no to it alone. Same switch, off. **The owner has not been asked yet.**
+
+With the switch on, "Course mastery" shows a figure for a student with finished lessons, where today it shows a dash. In the made-up class, all 30 have one. Nothing else on the screen changes. [Picture](pictures/ev-1c-ccmr.jpg).
+
+**Tell the owner this when asking:** 9 of those 30 read "Establishing Baseline" on Students, which means too little work for a level, and yet have a figure here, one of them 93%. The column has never had a least amount of work; it only shows now because it now has figures. **Recommendation:** say yes to the column, and show a dash there until a student has a level. I have not built that dash.
+
+**With the demo evidence lane's `CCMR-COUNTS-LESSON-EXAM-QUESTIONS`** (sha256 `8f80f5aca99a`): either can land first. Best: `EV-1`, `EV-1C`, then theirs. Whichever is second is joined by hand in one place in `TexasStandardsDashboard.jsx`: keep their `assignments=` line and this patch's `profilesByStudentId=` line. The ledger file for that screen is two lists joined. I joined them that way in scratch, and both patches' tests passed: 34 of 34.
+
+What ran: one new test, shown red with the change taken out; the switch ledger and lint, exit 0; the switched-off build, the same as `main`'s byte for byte, 784 files; switched on, the same first load as EV-1. The full suite with it is still to run.
 
 ## CR-1: a sample district report in the free demonstration
 
@@ -67,9 +82,13 @@ The first full run found two failures, 22,191 of 22,195 passing:
 
 **How the screens were reached:** the shared sealed rig, the made-up school from the demo branch at `f5ce37f7e` with both cuts on it, opened as its teacher in today's teacher view, then the menu. Class: Algebra II, Period 3, 30 made-up students. Demand & Complexity now shows 60, 638 and 133 answers at DOK 1, 2 and 3; before, none. On Students, 16 read On Level, 5 Below Level and 9 Establishing Baseline.
 
+**Both teacher views, light and dark:** Students, a student's panel, Demand & Complexity, CCMR Readiness, Analytics and the District tab, at 1366 by 768, with all three switched on. No page error, nothing wider than the page, and no text under the 4.5 to 1 contrast line on any of them. (Today's view in light was the check above; CCMR Readiness was not in it.) The new view is wider, so the District tab's tables have more room: [light](pictures/cr-1-district-new-view.jpg), [dark](pictures/cr-1-district-new-view-dark.jpg).
+
+**The repository's browser journeys, switches off:** running; no totals yet.
+
 **Pictures:** [Students](pictures/ev-1-students.jpg), [Demand & Complexity](pictures/ev-1-demand.jpg), [Analytics](pictures/ev-1-analytics.jpg), [District tab](pictures/cr-1-district.jpg).
 
-**What did not run:** the rules tests and the emulator suites (no server file changes), Firefox and WebKit, the new teacher view, the dark theme on screen, a screen reader, and the repository's own browser journeys.
+**What did not run:** the rules tests and the emulator suites (no server file changes), Firefox and WebKit, and a screen reader.
 
 ## First load, by content, with file names held still
 

@@ -1,0 +1,75 @@
+diff --git a/docs/plans/switch-ledger/notes/lesson-work-ccmr-course-column.md b/docs/plans/switch-ledger/notes/lesson-work-ccmr-course-column.md
+new file mode 100644
+index 000000000..c305f3f17
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/lesson-work-ccmr-course-column.md
+@@ -0,0 +1,11 @@
++# CCMR Readiness's course column counts finished lessons (lane: coordinator reports)
++
++Box **b**: behind `LESSON_WORK_ON_TEACHER_SCREENS`, **false**, on top of EV-1. **It waits for the owner's own yes:** the EV1 question did not name this view.
++
++**For the owner, in one sentence:** when the switch is on, the "Course mastery" column on CCMR Readiness shows a figure for a student with finished lessons, where today it shows a dash.
++
++**What does not change:** the transfer and exam question columns, what the screen says about each student, My Math Path, every grade and every stored record.
++
++**With `CCMR-COUNTS-LESSON-EXAM-QUESTIONS`** (demo evidence lane): that patch adds `assignments={masteryAssignments}` on the line above this one. Keep both lines. With both in, a student with five or more exam-style answers gets a real comparison between the two columns.
++
++Held by `lessonWorkScreens.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+index 60772c102..d47adc4fd 100644
+--- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"70c7e5228f49f476","at":"+1","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
+ {"key":"b136a8afd38004c2","at":"+495,2","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
++{"key":"e1ab4adfd5e52ad8","at":"+504,2","box":"b","what":"for the owner, off: CCMR Readiness's course column counts lessons (notes/lesson-work-ccmr-course-column.md)"},
+ {"key":"ea43828b8d6159db","at":"+29,4","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"}
+ ]
+diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
+index 53e6ea2a2..e85dcddda 100644
+--- a/src/TexasStandardsDashboard.jsx
++++ b/src/TexasStandardsDashboard.jsx
+@@ -501,7 +501,8 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+       {view === 'ccmr' && (
+         <CcmrDashboard
+           students={students}
+-          profilesByStudentId={learningProfilesByStudentId}
++          // The course column, from the same work (EV1): blank beside finished lessons without it.
++          profilesByStudentId={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? use(lessonWork)?.({ students, assignments }).learning || learningProfilesByStudentId : learningProfilesByStudentId}
+           courseLevelByStudentId={courseLevelByStudentId}
+           onOpenStudent={onOpenStudent}
+         />
+diff --git a/tests/platform/lessonWorkScreens.test.mjs b/tests/platform/lessonWorkScreens.test.mjs
+index e6b3e5f7d..576b76906 100644
+--- a/tests/platform/lessonWorkScreens.test.mjs
++++ b/tests/platform/lessonWorkScreens.test.mjs
+@@ -8,6 +8,7 @@ import React from 'react';
+ import { renderToStaticMarkup } from 'react-dom/server';
+ import { LESSON_WORK_ON_TEACHER_SCREENS } from '../../src/platform/mastery/lessonWorkSwitch.js';
+ import { USER_ROLES, calculateMultiStakeholderAnalytics } from '../../src/platform/analytics/multiStakeholderAnalytics.js';
++import { buildCcmrView } from '../../src/platform/teacher/ccmrReadiness.js';
+ import { lessonEvidenceProfiles } from '../../src/platform/mastery/lessonEvidenceProfiles.js';
+ import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
+ import { CLASS, LESSON, STUDENTS } from './helpers/lessonWorkClass.mjs';
+@@ -106,3 +107,20 @@ test('a level is said in our own words: "On Level", with no "Masters", "Meets" o
+   assert.equal(await badge(true, '9002'), 'Below Level');
+   assert.equal(await badge(true, '9003'), 'Establishing Baseline');
+ });
++
++test('CCMR Readiness: the course column is filled by finished lessons, and what it says of exam questions is as it was', async () => {
++  const props = { allStudents: STUDENTS, assignments, classes: [CLASS], learningProfilesByStudentId: {}, loadServerMastery: async () => [] };
++  const rows = (on) => withSwitch(on, async ({ mount, Teks }) => {
++    const screen = mount(Teks, props);
++    const button = findElement(screen.output, (element) => element.type === 'button' && [].concat(element.props.children).join('').includes('CCMR'));
++    await drawn(() => { button.props.onClick(); return screen; });
++    const view = findElement(screen.output, (element) => typeof element.type === 'function' && element.type.name === 'CcmrDashboard');
++    assert.ok(view, 'CCMR Readiness is drawn');
++    return buildCcmrView({ students: STUDENTS, profilesByStudentId: view.props.profilesByStudentId }).rows;
++  });
++  const off = await rows(false);
++  const on = await rows(true);
++  assert.deepEqual(off.map((row) => row.courseMastery), [null, null, null]);
++  assert.deepEqual(on.map((row) => row.courseMastery != null), [true, true, false], 'the two with finished lessons');
++  for (const key of ['state', 'transfer', 'transferAttempts', 'detail']) assert.deepEqual(on.map((row) => row[key]), off.map((row) => row[key]), key);
++});

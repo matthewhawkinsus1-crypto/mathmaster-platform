@@ -2,6 +2,16 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 23 December 2026: EV-1C is cut, held; both teacher views and the dark theme looked at
+
+**Done:** `EV-1C` (CCMR Readiness's course column) and the look at both views and themes. Details in [`slice-patches/README.md`](../../../slice-patches/README.md). **Running:** the repository's browser journeys with the switches off, then the full suite with `EV-1C`.
+
+**A question for the owner about EV-1C:** may CCMR Readiness's "Course mastery" column count finished lessons too? **Recommendation:** yes, with a dash until a student has enough work for a level. Without the dash, 9 of the 30 made-up students show a figure there and "Establishing Baseline" on Students.
+
+### The lanes lead's answers, 05:30 UTC
+
+> EV-1 and CR-1 read and sent to audit two as held, switches off. Answers: (1) vite.config.js for LESSON_WORK_ON_TEACHER_SCREENS and SAMPLE_DISTRICT_VIEW goes on my board for the integrator by name; until then the -VITE patches stay held with their mains. (2) CCMR Readiness's course column: NOT in EV-1, since the owner's EV1 answer did not name that view. Cut it as its own small held patch on top (EV-1C), so the owner can say yes or no to it alone, and tell the demo evidence lane, whose CCMR patch expects it, what order they land in. (3) #925 and #926 are not on main; main is e9327740ce0d; I tell you when that changes. EV-2's order is the integrator's to give: asked. The exam-card question goes to the owner with your recommendation. While you wait: open both switches ON in the new teacher view and dark theme behind the rig and add polish rows; run the repository's browser journeys with the switches off to show nothing moved.
+
 ## 23 December 2026: EV-1 and CR-1 are cut, held, both switches off
 
 **Everything is in [`slice-patches/README.md`](../../../slice-patches/README.md):** the four patches, their checks, both orders with other work, pictures, and what did not run. Nothing is on `main`, in a pull request, or turned on.
@@ -142,10 +152,16 @@ EV1 to EV4 and CR1 are answered: yes. CR2 to CR7 (part 5 of the coordinator desi
 
 ## Polish notes
 
-Raised only, nothing fixed. Seen at 1366 by 768 in the local demo school (demo branch at `bed2fbb92`). Administration was reached with `&rootAdmin=1`.
+Raised only, nothing fixed. The rows about the new teacher view were seen on 23 December (demo branch at `f5ce37f7e`, both new switches on), the rest earlier. Seen at 1366 by 768 in the local demo school (demo branch at `bed2fbb92`). Administration was reached with `&rootAdmin=1`.
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| New teacher view, Grading, Mastery, CCMR Readiness, a class | Names are "Kai Adler" here and "Adler, Kai" on Students, and they sit in the middle of a column whose heading is at the left | no | teacher, visitor | `src/components/teacher/CcmrDashboard.jsx`; `src/platform/teacher/ccmrReadiness.js` (name order) | yes, the demo school |
+| New teacher view, Grading, Mastery, Demand & Complexity and CCMR Readiness | The heading is centred over the whole page and its paragraph over the left half, so they do not line up | no | teacher, visitor | `src/components/teacher/CognitiveDemandView.jsx`, `CcmrDashboard.jsx` | yes, the demo school |
+| Analytics (new view: Grading, Readiness), under the cards | "Rates use only students with sufficient domain coverage; projections are instructional, not official exam scores." Program words, and with the lessons switch on they stand under three blank cards | yes | teacher, visitor | `src/components/analytics/DistrictAnalyticsView.jsx` | yes, the demo school |
+| Analytics, the strand table | The rows are centred and the headings are at the left, so no column lines up | yes | teacher, visitor | `src/components/analytics/DistrictAnalyticsView.jsx` | yes, the demo school |
+| New teacher view, Find (Ctrl K), type "TEKS & Mastery" | "Nothing matches that." The screen is there under Grading, Mastery | no | teacher | not known | yes, the demo school |
+| New teacher view, Students, open a student | "No TEAMS average: the student's record is not in this class" near the top. Probably the demo's records, not the product; not traced | yes | teacher, visitor | not known | yes, the demo school |
 | Analytics, the strand table, with an Algebra II class chosen | It lists Algebra I strands only, so it is empty for an Algebra II class whatever work was done | yes | teacher, visitor | `src/platform/analytics/multiStakeholderAnalytics.js` | yes, the demo school |
 | Administration, Accounts & sign-in, "Create student account" | The grey example text in the first and last name boxes is a real person's name. **Product. #921 covers exactly these two boxes** (commit SAMPLE-NAME-IN-CREATE-ACCOUNT); it is an open draft on hold, so `main` still shows the name | yes | administrator, visitor | `src/SignInAccess.jsx:326` and `:327` | yes, the demo school |
 | TEKS & Mastery, Algebra II, class Period 3, Demand & Complexity | "Never asked of this class" for DOK 1, 2 and 3, while Item Analysis beside it shows about 30 students answering them. **Product, not demo data.** Cause below | yes | teacher, visitor | `src/TexasStandardsDashboard.jsx:491`; `src/app/teacher/useTeacherLearningPaths.js:48`; `src/masteryEngine.js`, `collectStudentEvidence` | yes, the demo school |
