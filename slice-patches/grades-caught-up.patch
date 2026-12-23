@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/grades-caught-up.md b/docs/plans/switch-ledger/notes/grades-caught-up.md
 new file mode 100644
-index 000000000..d86685a0a
+index 000000000..03fef49f0
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/grades-caught-up.md
 @@ -0,0 +1,17 @@
@@ -16,7 +16,7 @@ index 000000000..d86685a0a
 +
 +**The list is not changed**: its rows and their order are the same, so the count on Home is too.
 +
-+**A browser check changed.** `tests/browser/studentGradesRaise.mjs` expected "all caught up" for a sample student whose lessons are open. It now expects the new sentence.
++**A browser check changed: a wrong expectation put right, not a check loosened.** `tests/browser/studentGradesRaise.mjs` hands the screen an empty list for a sample student whose lessons are open and unfinished, and expected "all caught up": the very fault. It now expects "nothing to make up right now" and fails if "all caught up" is there too, so it asks for more than before. "All caught up" for a student with no open work is held by `gradesCaughtUp.test.mjs`.
 +
 +**First load, by content**, on `e9327740ce0d`: 0 bytes on all three.
 +
