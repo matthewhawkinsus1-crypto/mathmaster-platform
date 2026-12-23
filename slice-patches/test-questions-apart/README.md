@@ -47,6 +47,9 @@ Secure Test questions stay out of practice and live games: the next two parts.
 1. Import new Test numbers, once -2 and -4 are released, and while no Test is open. The numbers never go in this repository.
 2. Press the button that -3 adds in Administration, once -3 is released. It looks first and says a number. A second button does the work.
 
+**Importing a file again brings back any question in it that was withdrawn,** as it does today. To keep one withdrawn, take it out of the
+file, or withdraw it again after the import.
+
 **Checks**
 
 - The rules tests: 97 pass, 0 fail. The isolation tables have the new rows. Callable isolation for -2: 5 of 5.
@@ -60,6 +63,7 @@ Secure Test questions stay out of practice and live games: the next two parts.
   integration file 714 of 714, My Math Path 49 of 49, callable isolation 5 of 5, rules 453 of 453, callable boundaries 108 of 108.
 - Audit ten: one change asked for on -2, made in this cut. The code is the same in the cut for #957; only the
   ledger files moved. A full run on it (tree `65a372ddbb53`) is going now.
+- Audit four on all three, the withdrawal fix included: TAKE, once the full run is clean.
 
 ## TEST-QUESTIONS-APART-4
 
