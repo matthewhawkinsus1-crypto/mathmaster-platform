@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| WORKSHEET-1-NUMBER-LINE `2852ebe6b9d3…` | **TAKE**, once the owner says yes |
 | SOLVED-BOARD-WORDS `f6b79031b312…` | **TAKE WITH CHANGES** (four), words to the owner; a live Solver Race marking fault found beside it |
 | SOLVER-SUPPORT 0, 3A, 3B, 4 (restack on `3c11bfce`) | **CONFIRMED** |
 | SOLVER-SUPPORT 1, 2, 1B, 5A | **TAKE** |
@@ -44,6 +45,25 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## WORKSHEET-1-NUMBER-LINE: TAKE, once the owner says yes
+
+**Covers:** `claude/lane-worksheet-whole` at `062d8f83b793`, `slice-patches/WORKSHEET-1-NUMBER-LINE.patch`, sha256 `2852ebe6b9d3aa278e772b0aca752aeb66c26d1af344f603cf18517fa15dafae`. Applied by me from scratch on main `870b3d78159b`: tree `1ac30618f296`, the lane's. On today's main `5f52032a5c5c`: tree `b473c6fd9c05`. Ledger 0 on both.
+
+- **(a) The five are mended.** I printed both lessons as real PDFs, before and after, as student sheet, answer key and teacher copy, and looked at the pages. On the student sheet the "Given" box with `0 ≤ b ≤ 420`, `b > 420` or `80 < m < 140` is gone; the words and the empty number line stay. The sheets get one page shorter.
+- **Nothing else changed.** I compared the full content of 342 sheets, old against new: all 57 lessons, two made-up viewers, three kinds of sheet. The only difference is that "Given" line.
+- **It leaves 12 questions, not five.** The other seven say the same inequality in their own words, so the box only repeated it. Their sheets lose nothing. The lane's notes should say 12.
+- **(b) The test is real.** An answer, a hint, the answer's intervals, a graph target, an answer added to the prompt, the direction steps, answer lines and a solved number line were each planted in the student sheet: each goes red, in all 1,729 built-in questions for two viewers. The hidden Matrix Lab system printed: red.
+  - **What it does not see:** it reads each question, not the finished sheet. A student sheet made as a teacher copy passes this file, but another worksheet test goes red. No built-in question holds a written solution, so solution lines on a student sheet pass it. A key kept in a field it does not name is caught only in a "Given" line.
+- **(c) Pre-Flight: nothing that was refused is now accepted.** The check used to ask that a number line's inequality be printed, and it always was. Without this change, these lessons could not be published with a PDF. An inequality to solve is still asked for and still printed. **One case to know:** a teacher's number line question that keeps its inequality only in that field, with words such as "Graph the inequality", passed before and passes now, but its sheet no longer says which inequality. The student's screen never showed it either, so the question is already broken there.
+- **(d) First load:** 0 / 0 / 0 by content, no file changed. No server function changes.
+- **(e) Faults:** 12 planted go red in this test and 3 more in the other worksheet tests. Two stay green everywhere I ran them: Pre-Flight no longer asking for *any* inequality, and hidden mapping pairs printed. The first is worth one test line: a question to solve, with its "Given" line taken away, must be refused.
+
+**One loss until the answer key patch lands:** the teacher copy and the answer key lose the inequality in words too. The solved number line is still drawn, and its ends sit on labelled marks in all five. But honors question 14 asks for a compound inequality, and the key no longer writes it. Land the answer key patch soon after this one.
+
+**For the owner:** "Five number line questions print the answer on the student's worksheet. May we stop printing it? Until the next patch, the teacher's key shows those answers only as a drawn line." It changes every teacher's PDF on merge; there is no switch.
+
+**How the pages were opened:** in the sealed, blocked and logged browser. Real Firebase calls were refused first; the pages then tried no outside host. **Run:** 331 of 331 worksheet and Pre-Flight tests. **Not run by me:** the full suite (the lane's: 22,113, 0 failed), rules, paper from a real printer, teachers' own lessons.
 
 ## SOLVED-BOARD-WORDS: TAKE WITH CHANGES, words to the owner. And a live marking fault in Solver Race
 
@@ -94,7 +114,7 @@ Every student sees these words on merge; there is no switch. "When a student fin
 
 ### Not run
 
-My full platform suite on this patch is still running; its result will be added here. I did not run the rules or callable tests (nothing under `functions/` changes), or a phone. The browser pages were test pages with made-up questions, not a signed-in student's lesson.
+My full platform suite on this patch is still running; its result will be added here. I did not run the rules or callable tests (nothing under `functions/` changes), or a phone. The browser pages were test pages with made-up questions, not a signed-in student's lesson. They were first opened without a network block; repeated in a sealed, blocked and logged browser, they gave the same words and tried no outside host.
 
 ## THE PARENT LOGIN DESIGN, tip `05930ac4ff98`: CONFIRMED
 
