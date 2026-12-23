@@ -1077,6 +1077,30 @@ build after each of the 8 groups against my build of the FL-1 tree: identical, 7
 baseline. **Confirmed; verdicts stand.** Group 9 (`91-SV-4-4-first-load.patch`) the lane holds until its counts are in; I
 have not read it. No browser check or suite of mine on this base.
 
+### The landing cut a third time, on main `c9734b4b6bbe` (lane at `235de3542`)
+
+Main moved (FL-1 is in it) and group 1 stopped applying, so all nine groups were cut again: 32 patches.
+
+- **Checksums:** 32 of 32 match the README.
+- **Same content:** outside `docs/plans/switch-ledger/src/`, groups 2 to 8 are line for line the files confirmed at `eecc1ce22`
+  (my script, mail trailers set aside). Group 9 is line for line the screens lane's `1bff40b81537`.
+- **SV-M is a new file,** `9a126d51467e`, and I read it: `vite.config.js` (3 lines moved) and the switches table (2 rows moved).
+  Both files, sorted, equal main's. `slice-patches/make-room.mjs` now also lifts the imports that stand right below the run
+  in `vite.config.js`; run on main `c9734b4b6bbe` it gives this patch exactly.
+- **Trees:** applied in order on main `c9734b4b6bbe`, 32 of 32 match the README; after groups 1 to 9: `61c243e5e953`,
+  `7946a0cf933f`, `d2ac4b361650`, `de73a49c4bf7`, `6d9b3d998c6c`, `ac1aea526f23`, `4c5cde7549c3`, `661dd5dc0d09`, `86cdc22228d8`.
+- **Ledger:** 0 after each patch against the group before.
+- **Switch-off build** after each of the 9 groups against my build of main `c9734b4b6bbe`: identical, 784 files.
+- **Lint** 0 and first-load budget within baseline on the end tree.
+
+**Groups 1 to 8: confirmed; verdicts stand.** Group 9 (SV-4-4) is judged in its own round below.
+
+One thing for whoever lands them: the ledger passes group by group, each against the group before. Run once over all nine
+against main it exits 1 (38 hunks with no box, 189 recorded hunks gone), because each group's records are cut for the tree
+it lands on. So the groups must land one at a time, in order, not as one pull request.
+
+Not done on this base: the browser checks and a full suite (the lane's are running).
+
 ## Seventeenth round, 23 December: FL-1, bytes off today's student Home (screens lane)
 
 `claude/lane-student-view-screens` at `c8eaf516f`. Two files: the cut that was gated (on main `44403d0d1`) and the cut to
