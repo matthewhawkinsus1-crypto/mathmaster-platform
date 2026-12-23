@@ -1,6 +1,6 @@
 # Small polish fixes waiting for your yes
 
-23 December 2026, 09:30 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 24, 94 rows.** Groups 17 to 24 are new; 23 and 24 were added at 09:30. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
+23 December 2026, 10:35 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 26, 110 rows.** Groups 17 to 26 are new; 25 and 26 were added at 10:35. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
 
 **To answer:** "Yes to polish group 1", or "Yes to polish group 1, but not row 38". Words in quotes are new words on the screen. Where no words are quoted, only the look changes.
 
@@ -30,6 +30,8 @@
 | 22 | New: small fixes for teachers and administrators | 12 | not looked up |
 | 23 | New: the class page, the student menu, the weekly count, Administration | 9 | row 436: 17 bytes; row 164: 322 fewer; the rest: nothing, or not looked up |
 | 24 | New: the width of student pages, and the reference sheet on a phone | 2 | 27 bytes less on Home |
+| 25 | New: attendance, class names, small teacher fixes | 12 | not looked up |
+| 26 | New: a question that closes on a miss, the reference sheet beside Work View, bell times | 4 | nothing; the bell times: 80 bytes on the teacher's side |
 
 For size: a teacher's first page is about 800,000 bytes, a student's about 690,000. The student's page has only about 1,000 bytes left before our own size check fails, so the four sign-in fixes use a sixth of that.
 
@@ -187,7 +189,7 @@ Merging these changes nothing a class sees. **Your yes also covers bringing the 
 | Row | Today | After | Check |
 |---|---|---|---|
 | 409 | In a browser that blocks all site data, pressing Sign in does nothing. | The person gets in, and reads: "This browser is not keeping you signed in. You will need to sign in again if you close or reload this tab." Goes in after two other sign-in patches. | `be522d92`, audit one |
-| 411 | On an upright tablet, the reference sheet covers half the question. | The question and the sheet stand side by side. **To know:** it is merged only together with two more sheet fixes: the phone version (group 24), and one for Work View whose test run is not done. | `d64ab76431fa`, the squeeze lane's audit |
+| 411 | On an upright tablet, the reference sheet covers half the question. | The question and the sheet stand side by side. **To know:** it is merged only together with two more sheet fixes: the phone version (group 24), and the Work View one (row 495, group 26). | `d64ab76431fa`, the squeeze lane's audit |
 | 420 (part) | A Recovery shows 100%, then a final 90%, with no reason. | The student reads "A Recovery counts up to 90%." when the limit lowered the score. The teacher's list has the same gap and is not mended here. | `85d523712414`, audit one |
 
 ## Group 16 (new): printed worksheets and answer keys
@@ -251,7 +253,7 @@ The student screens lane tested every row but the last together: no failures.
 | Row | Today | After | Check |
 |---|---|---|---|
 | 24 (rest) | "Literal Equations" stands over the answer box, and the box says "type expression for y". | "Your answer", and "Type your answer". | `991b99dde6f4`, the student screens audit, as for every row down to 435 |
-| 23 (rest) | The gold card at the end of a section has a Continue button, and so does the bar just below. | The card says "Next: Classwork" and the bar keeps the one button. | `9f99aad585e3` |
+| 23 (rest) | The gold card at the end of a section has a Continue button, and so does the bar just below. | The card says "Next: Classwork" and the bar keeps the one button. | `9f99aad585e3`, on the newest main `a28a9fdc6688` |
 | 55 | Home says "Due today" four times for one lesson. | "DO THIS NEXT" on the big card, and "Due today" twice. | `0f4c65723bd7` |
 | 168 | Assignments opens on "Active · 0" and "Nothing in this group" when the only work is new. | It opens on the tab that has the work. | `cec584528d7d` |
 | 246 | On a phone, two factors in Radical Workshop break over two lines. | They stay on one line. | `ba2384362427` |
@@ -262,11 +264,11 @@ The student screens lane tested every row but the last together: no failures.
 | 212 | My Math Path says "practise" and "colours". | American spelling. Recovery's sentences and one skill name are not changed. | `268dedcbdffa`. 1 byte |
 | 235 | When My Math Path fails, it speaks of a "Diagnostic ID" and an administrator. | "Try again in a moment. If it keeps happening, tell your teacher this number:" and the number. | `81375b6e1672` |
 | 266 | A Test not taken yet says it "has no gradeable questions". | "Not counted yet — nothing has been recorded for this assignment." | `74e09b6e5537` |
-| 297 | A question with one box says "Focus on: Expression for y." | That sentence is gone. A question with several parts still names the ones to look at. | `f89449ad5af4` |
+| 297 | A question with one box says "Focus on: Expression for y." | That sentence is gone. A question with several parts still names the ones to look at. | `f89449ad5af4`, on the newest main `361e576e52fb` |
 | 215 | On Tests & Exams and My Math Path, some lines are centred and some start at the left. | Every line starts at the left. | `283dccb7ef4f` |
 | 259 (part) | On a phone, the button under the task cuts the foot of a fraction. | 8 pixels of room. | `da50cbf9746b` |
 | 435 | "[0, ∞)" is drawn as "0, ∞)", with its first bracket gone. | Both ends are drawn. | `b56985893d5c` |
-| 438 | A student at 30% with work due tomorrow reads "You're all caught up". | "Nothing to make up right now. You still have open work in Assignments." | `370ca6153741`, from the teacher first hour lane (note 12) |
+| 438 | A student at 30% with work due tomorrow reads "You're all caught up". | "Nothing to make up right now. You still have open work in Assignments." | `6882617213ae`, audit three (note 12) |
 
 ## Group 22 (new): small fixes for teachers and administrators
 
@@ -307,11 +309,38 @@ The polish fixes lane ran the whole test suite on these: no failures. "Audit" is
 | 33 (rest) | On a laptop, student pages sit in a middle column with blank strips down both sides. | They fill the window. The words stay in the middle at about today's width. **To know:** on a very wide screen, My Math Path's title and buttons move out to the two edges. It goes in only on top of row 33 in group 12. | `b259d26e7eb0`, the student polish audit |
 | 496 | On a phone, the reference sheet covers the whole question. | It takes the lower part of the screen, or the right half when the phone is held sideways, and the question stays in sight. It goes in only with row 411 in group 15. | `0ee4b1bc550c`, the student polish audit |
 
+## Group 25 (new): attendance, class names, small teacher fixes
+
+Audits eight and nine wrote "take" for all twelve, and the lane's whole test suite ran clean on them. There are no new words.
+
+| Row | Today | After | Check |
+|---|---|---|---|
+| 220 | The live room and Attendance History list students by first name. | By last name, the order Students uses. Needs a new cut after pull request #928. | `c4bb0c877291` |
+| 179 | A teacher who marks attendance by keyboard loses their place after every mark. | The button just pressed keeps its outline. What is saved is the same. | `befb89474e92` |
+| 200 | Each class card says "Algebra II — Period 3" and then "Period 3" again. | Once. | `dc7913f753a2` |
+| 92 | Choosing classes for a lesson shows "Algebra II — Period 3 · Period 3". | Once. | `5de0397ab532` |
+| 190 | "Class membership is managed in Administration" is a button that does nothing. | A plain line of text. | `153ea5df0b39` |
+| 96 | "Find…" shows a Mac key (⌘K) on every computer. | "Ctrl K" on a Chromebook or Windows. | `2063f3c0522a` |
+| 457 | On Weekly Path, a press on the words "Sessions per week" sets the class to 3 and saves it. | It does nothing. Only the number buttons choose. | `17cf9bfd0aa0` |
+| 429 | After "Use B Day Today" the bell times below stay on A Day, so B Day times can be typed into A Day. | They move to the day just chosen. | `08e235ba3fb2` |
+| N66 | "Award +1" with no reason chosen turns into "Retry", though nothing was sent. | It still says "Award +1". | `a6dbbea1e9be` |
+| 434 | "Nothing from Ellis, Gray's attempts needs attention." (made-up name) | "Nothing from Gray Ellis's attempts needs attention." | `d2e0e45f45be` |
+| 309 | On Google Classroom, "Not connected" is indented away from its heading. | It starts where the heading starts. | `5fb38ff024f3` |
+| 310 | In the student preview, the "Section" menu has no name for a screen reader. | It is named "Section". Nothing looks different. | `f7a3e1b3a1fa` |
+
+## Group 26 (new): a question that closes on a miss, the reference sheet beside Work View, bell times
+
+| Row | Today | After | Check |
+|---|---|---|---|
+| 475 | In the dark theme, "Incorrect — review below" is pale pink on pale pink after the last try. | It can be read. | `2c66b6dcf519`, the student polish audit (note 15) |
+| 476, **choose one** | On a phone, when a question closes on a miss, the page runs past the words "Incorrect — review below". | **A:** the page stops where the student sees those words and their own answer, and they scroll down to the solution. **B:** the page stops where it does today, and the bar above the work also says "Incorrect", "Almost" or "Correct". The audit would choose A. | A `185975bf8859`, B `fb2c67c47a08`, the student polish audit (note 15) |
+| 495 | In an ordinary assignment, the reference sheet covers Close, Submit and part of the answer box in Work View. | They stand side by side. It goes in only with rows 411 and 496. | `865cb9ee3399`, the student polish audit |
+| 451 (part) | A teacher saves bell times for a period not ticked "Meets", and reads "A/B schedule saved". No Warm-Up opens. If the save fails, nothing is said. | "Saved, but "Meets" is not ticked for Period 3. Those bell times are not used yet. Tick "Meets" on each day the class meets, then save again." On a failure: "Could not save the A/B schedule. Your changes are still here. Save again." | `908cc0bfa406`, audit three |
+
 ## Left out
 
-- **Row 341** (Submit ends a student's test without asking): audited, but it must be cut again, because a patch in group 4 moves the same button.
-- **Next, when their full test run is clean, all audited:** rows 92, 96, 179, 190, 200, 220, 309, 310, 429, 434, 457, 475, 495 and N66, and nine small ones on the question screen (85, 88, 148, 229, 285, 295, 326, 346, 356).
-- **Row 476 will be a choice.** On a phone, a question that closes on a miss scrolls past "Incorrect". Either the page stops where the student sees it, or the bar at the top says it too. The audit would pick the first.
+- **Row 341** (Submit ends a student's test without asking): you said yes with Q280. It is in pull request #944.
+- **Next, when their checks are clean:** rows 202, 249, 400, 431, 453 and N67, and nine small ones on the question screen (85, 88, 148, 229, 285, 295, 326, 346, 356), which were cut again after two checks failed.
 - **Two fixes for one fault, and the lead must pick:** rows 406, 414, 419, 441, and the teacher's list in row 420.
 
 ## Notes
@@ -327,6 +356,8 @@ The polish fixes lane ran the whole test suite on these: no failures. "Audit" is
 9. **Where groups 1 to 5 and 7 to 9 stand:** not merged. The files made for landing them are being cut again, for two reasons. The fix for row 153 (group 4) failed a check for large text, so it will hide the line only when printing. And other changes must go in first. Rows 1, 2 and 25 join the new files.
 10. **Groups 17 to 20, test runs:** clean for every row but 49, where I found no result written down. I did not try any of these patches on `main` myself. Rows 7 and 46 need a new cut after pull requests #901, #925, #926 and #928.
 11. **The wording rows:** an earlier version gave most students a wrong solution in one lesson question. Audit two found it. The version named here has it put right, and both audits checked that. For row 239 I am going by the lane's account of which fix holds it.
-12. **Test runs for groups 21 to 24:** clean for all. For row 438 the clean run was on an earlier version. Its words and its code are settled; a stricter check inside it goes back to its audit, so its number may change. I did not try these patches on `main` myself.
+12. **Test runs for groups 21 to 24:** clean for all. Row 438 has a new number because a check inside it was made stricter; its words and code are the same. I did not try these patches on `main` myself.
 13. **Rows 57 and 115** need a new cut after pull requests #901, #925, #926 and #928.
 14. **A new rule since 07:46 UTC, for every fix on this page.** The lanes must also run the browser checks that GitHub runs, before a fix is merged. Those runs are going on now, and a few fixes may need a change. Your yes can come first.
+15. **Rows 475 and 476** were cut again on the newest `main`; the audit read the cuts just before. The clean full run was on row 475 with choice A; the run with choice B is still to come.
+16. **`main` moved at 10:08 UTC** (eight pull requests). The lanes are running their tests again on it. Nothing is released yet.
