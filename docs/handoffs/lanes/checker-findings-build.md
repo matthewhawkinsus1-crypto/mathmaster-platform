@@ -27,7 +27,14 @@ No audit verdict yet.
 
 ## Latest, newest first
 
-- **2026-12-22, 23:55 UTC: A1's full platform suite is clean.** Run on tree `5f4caac37`, four shards one after another: 5,366, 5,609, 5,461 and 5,676 tests, 22,112 in all.
+- **2026-12-23, 01:25 UTC: A2's full platform suite found one thing to change, and A2 is recut.** New tree `0de016a43`, sha256 `6ff2d683…a7bf`. No product code changed in the recut.
+  - **Counts,** on tree `32835dc3c`: shards of 5,471, 5,506, 5,501 and 5,641 tests, 22,119 in all: 22,116 passed, 2 skipped, 1 failed. A container restart cut shard 4 off part-way, so shard 4 was run again from the start.
+  - **The failure was A2's own:** `gradingParityRealItems.test.mjs`. The repository keeps a list of known checker mistakes, each of which must still happen. Row 29 is on it, and A2 fixes 39 of its 58 answers. The entry now names only the 19 that are left: one term in brackets, and a constant written `+(-63)`.
+  - **Row 29 needs its own yes.** That entry, from an audit on 28 November, left the case for the owner's ruling. The triage page now asks it separately.
+  - **After the recut:** that test file, A2's own tests and the writing standard, 28 of 28 pass; the full real-item audit exit 0, with no disagreement between screen and server; ledger exit 0 against A1 and against main. The grader fuzz, run on `32835dc3c`, gives the same output as on A1. The full suite was not run again: the recut changes one list file and one note.
+  - Both drafts apply on main `5f52032a5`.
+
+- **2026-12-22, 23:46 UTC: A1's full platform suite is clean.** Run on tree `5f4caac37`, four shards one after another: 5,366, 5,609, 5,461 and 5,676 tests, 22,112 in all.
   - 22,108 passed, 3 were skipped and 1 failed: `testsAffected.test.mjs`, which reads 80 past merges. This clone held too few, and it failed the same way on plain main. With 600 more commits fetched, that file passes on both, 5 of 5.
   - The 3 skipped: one needs a commit this clone did not have; two are the "real callable" tests, which print no reason.
   - Both drafts still apply on main `870b3d781`. None of the six files changed there.
@@ -46,8 +53,8 @@ No audit verdict yet.
   |---|---|---|
   | Files | `simplestRadicalFormEquivalence.mjs`, `answerShapeGuard.js` | `answerEquivalence.mjs`, `simplifiedPolynomialForm.mjs`, `algebraicForm.mjs`, `equivalentExpression.mjs` |
   | Base | main `3c11bfcef` | A1 |
-  | Tree | `5f4caac37` | `32835dc3c` |
-  | sha256 | `a60574ec7d798a85aba9fa62d780e77b51b55896d140ab72a8ec723963236d56` | `be63fdfa5f5dbb1c3e5aaaba8c6dd2d7a9b755aec4b3867d40ea9d12e4252a2f` |
+  | Tree | `5f4caac37` | `0de016a43` (was `32835dc3c`) |
+  | sha256 | `a60574ec7d798a85aba9fa62d780e77b51b55896d140ab72a8ec723963236d56` | `6ff2d683690e57c30634c5117197bb2480a86a0a36f4482ba70bd3366b48a7bf` |
   | Newly right | 7 boxes | 57 more |
   | Newly held (wrong before) | 2,009 number boxes | 0 more |
   | Newly wrong, or a key refused | 0 | 0 |

@@ -87,7 +87,9 @@ The change gives lessons the second ruling. These stay refused: `2(1+√3)`, `-4
 
 1. **Row 9.** "A student writes 5(5+√11)/14 where the key is (25+5√11)/14. You said yes to this on the secure test. Should lessons take it too? 2(1+√3), with nothing under it, stays wrong." **Recommended: yes.**
 2. **Row 13.** "The box asks for a y-intercept and the key is 4. A student writes (0,4). Should the box say 'Write only the number, not a point in brackets' and use no try, the way it does for y=4?" **Recommended: yes.**
-3. **Rows 11, 29, 33.** "Three right answers are marked wrong because of how they are written: 7x+5y=2,768 with the comma the page prints, (3x+5) in brackets, and (y⁴/x⁴)√x. May we mark them right?" **Recommended: yes.**
+3. **Rows 11, 33.** "Two right answers are marked wrong because of how they are written: 7x+5y=2,768 with the comma the page prints, and (y⁴/x⁴)√x. May we mark them right?" **Recommended: yes.**
+4. **Row 29, which needs its own yes.** "A box asks for a simplified polynomial and the key is 3x+5. A student writes (3x+5). Is that simplified?" **Recommended: yes.** On 28 November an audit found this same case and left it for the owner on purpose: "whether '(3a^2-2a)' counts as simplest form is the owner's ruling" (`scripts/grading-parity-real-items-review.json`). I found no answer to it.
+   - The same entry names two more cases that group A leaves wrong: one term in brackets, `(-12x^7)`, and a constant written `+(-63)`. He could rule on those at the same time.
 
 ## Group B: a solved inequality (rows 5, 52, M7, M16, M46)
 

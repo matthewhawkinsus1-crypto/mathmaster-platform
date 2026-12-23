@@ -1,4 +1,4 @@
-From 43b3aa6471e0500f12bd1cb92561f62d694a2e80 Mon Sep 17 00:00:00 2001
+From 7763c4e5417a63873f309712147479058f610546 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:54:38 +0000
 Subject: [PATCH] Read a thousands comma inside an equation, and a polynomial
@@ -10,13 +10,14 @@ Claude-Session: https://claude.ai/code/session_01L3q7PRVFmhhBtFvnZG3dra
  .../shared/answerEquivalence.mjs.json         |   9 ++
  .../shared/equivalentExpression.mjs.json      |   4 +
  .../shared/simplifiedPolynomialForm.mjs.json  |   5 +
- .../notes/checker-findings-a2.md              |   9 ++
+ .../notes/checker-findings-a2.md              |  10 ++
  functions/shared/algebraicForm.mjs            |  16 ++-
  functions/shared/answerEquivalence.mjs        |  46 ++----
  functions/shared/equivalentExpression.mjs     |  19 +--
  functions/shared/simplifiedPolynomialForm.mjs |  12 +-
+ scripts/grading-parity-real-items-review.json |   6 +-
  .../groupedNumberAndWholeBracket.test.mjs     | 135 ++++++++++++++++++
- 10 files changed, 208 insertions(+), 51 deletions(-)
+ 11 files changed, 212 insertions(+), 54 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/shared/algebraicForm.mjs.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/equivalentExpression.mjs.json
@@ -26,7 +27,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PRVFmhhBtFvnZG3dra
 
 diff --git a/docs/plans/switch-ledger/functions/shared/algebraicForm.mjs.json b/docs/plans/switch-ledger/functions/shared/algebraicForm.mjs.json
 new file mode 100644
-index 0000000..09c5f38
+index 000000000..09c5f3834
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/algebraicForm.mjs.json
 @@ -0,0 +1,4 @@
@@ -36,7 +37,7 @@ index 0000000..09c5f38
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
 new file mode 100644
-index 0000000..faa30ee
+index 000000000..faa30eeb6
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
 @@ -0,0 +1,9 @@
@@ -51,7 +52,7 @@ index 0000000..faa30ee
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/equivalentExpression.mjs.json b/docs/plans/switch-ledger/functions/shared/equivalentExpression.mjs.json
 new file mode 100644
-index 0000000..a327116
+index 000000000..a327116ab
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/equivalentExpression.mjs.json
 @@ -0,0 +1,4 @@
@@ -61,7 +62,7 @@ index 0000000..a327116
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/simplifiedPolynomialForm.mjs.json b/docs/plans/switch-ledger/functions/shared/simplifiedPolynomialForm.mjs.json
 new file mode 100644
-index 0000000..f4f3caf
+index 000000000..f4f3caf8a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/simplifiedPolynomialForm.mjs.json
 @@ -0,0 +1,5 @@
@@ -72,10 +73,10 @@ index 0000000..f4f3caf
 +]
 diff --git a/docs/plans/switch-ledger/notes/checker-findings-a2.md b/docs/plans/switch-ledger/notes/checker-findings-a2.md
 new file mode 100644
-index 0000000..849be3b
+index 000000000..cebc7ef26
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/checker-findings-a2.md
-@@ -0,0 +1,9 @@
+@@ -0,0 +1,10 @@
 +# CHECKER-FINDINGS-A2: why each box
 +
 +Rows 11 and 29 of `docs/plans/2026-12-22-checker-findings-triage.md`. On top of CHECKER-FINDINGS-A1.
@@ -85,8 +86,9 @@ index 0000000..849be3b
 +- **Row 11, `answerEquivalence.mjs`.** `7x+5y=2,768` is right for `7x+5y=2768`; the page prints $2,768. Only a correctly grouped number, only in an entry with a letter or `=`, and only outside brackets. Lists, points, intervals and sets keep their commas.
 +- **Row 29, `simplifiedPolynomialForm.mjs`.** `(3x+5)` is right for `3x+5`. A second pair, a sign in front and a lone `(x)` are refused as before.
 +- **`algebraicForm.mjs` and `equivalentExpression.mjs`: no verdict changes.** The two fixes alone would add 117 bytes to the student and teacher homes. The same bracket code existed three times. One copy is kept, and a check and a replacement that did nothing are gone: 5 bytes fewer in all.
++- **The audit's review list is narrower, not empty.** `scripts/grading-parity-real-items-review.json` recorded row 29 as the owner's to rule on. Its 58 answers become 19: one term in brackets, `(-12x^7)`, and a constant written `+(-63)`. Both are still refused, and the entry now names only them.
 diff --git a/functions/shared/algebraicForm.mjs b/functions/shared/algebraicForm.mjs
-index 0b3fa01..4f7732f 100644
+index 0b3fa0199..4f7732fcb 100644
 --- a/functions/shared/algebraicForm.mjs
 +++ b/functions/shared/algebraicForm.mjs
 @@ -189,7 +189,6 @@ export const expandLatexShorthand = (value, { keepNegativeExponentGroups = false
@@ -120,7 +122,7 @@ index 0b3fa01..4f7732f 100644
  export const splitEquationSides = (value) => {
    const text = String(value ?? '');
 diff --git a/functions/shared/answerEquivalence.mjs b/functions/shared/answerEquivalence.mjs
-index ea7c993..141a311 100644
+index ea7c9937d..141a3118e 100644
 --- a/functions/shared/answerEquivalence.mjs
 +++ b/functions/shared/answerEquivalence.mjs
 @@ -13,6 +13,7 @@ import {
@@ -210,7 +212,7 @@ index ea7c993..141a311 100644
      text = next;
    }
 diff --git a/functions/shared/equivalentExpression.mjs b/functions/shared/equivalentExpression.mjs
-index 87f6c92..b0d96f4 100644
+index 87f6c9216..b0d96f435 100644
 --- a/functions/shared/equivalentExpression.mjs
 +++ b/functions/shared/equivalentExpression.mjs
 @@ -2,25 +2,12 @@ import {
@@ -243,7 +245,7 @@ index 87f6c92..b0d96f4 100644
  
  const splitTopLevelQuotient = (value) => {
 diff --git a/functions/shared/simplifiedPolynomialForm.mjs b/functions/shared/simplifiedPolynomialForm.mjs
-index 3220587..379aab8 100644
+index 322058766..379aab83b 100644
 --- a/functions/shared/simplifiedPolynomialForm.mjs
 +++ b/functions/shared/simplifiedPolynomialForm.mjs
 @@ -12,7 +12,8 @@
@@ -279,9 +281,26 @@ index 3220587..379aab8 100644
  
  /** The terms of a polynomial written in simplest form, in written order; null otherwise. */
  export const simplifiedPolynomialTerms = (value) => {
+diff --git a/scripts/grading-parity-real-items-review.json b/scripts/grading-parity-real-items-review.json
+index 8771cf8db..de4def0b7 100644
+--- a/scripts/grading-parity-real-items-review.json
++++ b/scripts/grading-parity-real-items-review.json
+@@ -3,9 +3,9 @@
+   "entries": [
+     {
+       "signature": "right answer marked wrong | expression | simplifiedPolynomial | right | redundant brackets | screen=wrong | server=wrong",
+-      "what": "A box that asks for a polynomial in simplest form (answerForm simplifiedPolynomial) refuses the right polynomial with brackets round the whole answer, (3a^2-2a) for 3a^2-2a, or a negative constant written +(-63) for -63. 58 answers on 26 boxes of Operations on Polynomials and Dividing Polynomials, on the screen and on the server alike.",
+-      "why": "functions/shared/simplifiedPolynomialForm.mjs documents the rule (grouping: no brackets around letters) and the platform's Simplify control holds the same one. Brackets round the whole answer leave nothing to do, so the rule may be stricter than intended there, but whether '(3a^2-2a)' counts as simplest form is the owner's ruling, not a grader bug to fix in an audit. Not loosened.",
+-      "repro": { "item": "teacher-import-jsons/algebra2-honors-module2/L1_Operations_on_Polynomials.json#warmup/opp-wu-2", "box": "answerForm simplifiedPolynomial", "key": "3a^2-2a", "input": "(3a^2-2a)" }
++      "what": "A box that asks for a polynomial in simplest form (answerForm simplifiedPolynomial) refuses the right polynomial with brackets round an answer of one term, (-12x^7) for -12x^7, or a negative constant written +(-63) for -63. 19 answers in Operations on Polynomials and Dividing Polynomials, on the screen and on the server alike. Brackets round a whole sum, (3a^2-2a), were 39 more until CHECKER-FINDINGS-A2 (row 29) took them as right.",
++      "why": "functions/shared/simplifiedPolynomialForm.mjs documents the rule (grouping: no brackets around letters) and the platform's Simplify control holds the same one. These leave nothing to do either, so the rule may be stricter than intended there, but whether '(-12x^7)' and '+(-63)' count as simplest form is the owner's ruling, not a grader bug to fix in an audit. Not loosened.",
++      "repro": { "item": "teacher-import-jsons/algebra2-honors-module2/L1_Operations_on_Polynomials.json#warmup/opp-wu-1", "box": "answerForm simplifiedPolynomial", "key": "-12x^7", "input": "(-12x^7)" }
+     }
+   ]
+ }
 diff --git a/tests/platform/groupedNumberAndWholeBracket.test.mjs b/tests/platform/groupedNumberAndWholeBracket.test.mjs
 new file mode 100644
-index 0000000..e4fa180
+index 000000000..e4fa18004
 --- /dev/null
 +++ b/tests/platform/groupedNumberAndWholeBracket.test.mjs
 @@ -0,0 +1,135 @@
