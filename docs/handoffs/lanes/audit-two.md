@@ -12,7 +12,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 | ASSIGNMENT-MENU-EDIT-QUESTIONS `fe26a2397e74…` | **TAKE, words to the owner**; two old mentions must follow it |
 | REVIEW-FIRST-BOX-QUIET `f613ec960deb…` | **TAKE**, once the owner says yes to the look |
 | REVIEW-FIRST-BOX-WORDS `c8b54a4b7a7f…` | **TAKE, words to the owner** |
-| Design page: the parent login, last tip (`05930ac4ff98`) | **CONFIRMED** |
+| Design page: the parent login, last tip (`23a9d437b88e`) | **CONFIRMED but for three things** today's records cannot answer |
+| The same page (`05930ac4ff98`) | **CONFIRMED** |
 | The same page (`04c9f062fe17`) | **CONFIRMED but for the limits**: the count does not see what a graph loses, and that reaches the 95% line |
 | Design page: the parent login, with the count as a file (`672fd2b43945`) | **CONFIRMED but for the count's one blind spot**: 8 questions called whole are not |
 | The same page (`92f7517cf9d8`) | CONFIRMED, with three small corrections; I missed the blind spot above |
@@ -115,6 +116,41 @@ Every student sees these words on merge; there is no switch. "When a student fin
 ### Not run
 
 My full platform suite on this patch is still running; its result will be added here. I did not run the rules or callable tests (nothing under `functions/` changes), or a phone. The browser pages were test pages with made-up questions, not a signed-in student's lesson. They were first opened without a network block; repeated in a sealed, blocked and logged browser, they gave the same words and tried no outside host.
+
+## THE PARENT LOGIN DESIGN, tip `23a9d437b88e`: CONFIRMED but for three things today's records cannot answer
+
+**Covers:** `claude/lane-parent-access-design` at `23a9d437b88e8c0a8b1e18bc8fe41c88dd047c1d`, every change since `6996c94ed721`. The page's sha256: `487dbebae4dc…`. Code read on main `5f52032a5c5c`. No product patch, so no tree. Read, not run.
+
+**Confirmed as written:** the seven legal points; PA10 as "the best fit with the law we found"; PA15 as a help only, never described as meeting the law; the restore rule; the teacher's preview, for the teacher's own classes; the district-only list; PA18 and PA19; L1's release as a condition of the switch. I checked that the page says these things and agrees with itself. **I did not check the law.**
+
+### Three promises the records cannot keep yet
+
+1. **"No later than the end of the marking period" (PA14): no such date is stored.** A marking period is a name, an order and an "archived" mark (`normalizeGradingPeriod`, `src/platform/student/gradingPeriods.js`). A school may have none set up. The school calendar holds the year's first and last day and its breaks, not marking periods (`functions/shared/schoolYearCalendar.mjs`). So a quiz that one classmate never closes could still wait for ever, which is what this date is meant to stop.
+   **Add to PA14 and the slices:** the district gives an end date for each marking period. Until there is one, use the last day of the school year.
+2. **"Still sees the lessons the child was given in the old class": the old class is not on the child's record.** A move replaces it (`setStudentClass`, `functions/accountsFunctions.js:2003`). The old and new class are written only in the administrators' log of actions. Lessons the child worked on can be found from the work; lessons never opened cannot.
+   **Add:** a dated record of which class a child was in, from when to when, written at every move and filled in once from that log. It must also be in the data map. It answers a second question too: whether a parent sees lessons from before the child joined.
+3. **"Archived" and "taken back as a mistake" cannot be told apart. Now checked.** There is one Archive mark. Worse, when a teacher tries to delete a lesson that has student work, the screen refuses and tells them to "Archive it instead" (`src/app/teacher/controls/teacherDialogViews.jsx`). So mistakes do land in Archive. Pause is a separate mark, and a paused lesson is already hidden from parents in this design.
+   **Add:** "Taken back" needs its own choice when a teacher archives. Lessons archived before that exists cannot be sorted; I would show them only where the child has work.
+
+### The sign-in on a shared computer
+
+**The lane's claim is right, and it can happen earlier than the page says.** A student ID sign-in lasts for one tab unless "Keep me signed in" is ticked; Google Classroom makes it shared for up to two hours. When it is shared, a second person ends it **as soon as they press sign in**, before their own sign-in succeeds: the app first moves the stored sign-in out of the shared place (`applyPersistence`, then the sign-in library's own `setPersistence`). A separate named sign-in avoids this, because the library stores each under its own name. Read in both, not tried.
+
+**One gap:** "It ends when the browser closes" is not certain. A browser set to reopen its last tabs can bring a tab's sign-in back. Add a time limit that the server checks.
+
+### Days
+
+| Added | My judgment, days |
+| --- | --- |
+| Teacher's preview | 2 to 4 |
+| List of students with no login | 2 to 3 |
+| Restore rule, with a practice restore | 3 to 5 |
+| Shared-computer trial and time limit | 1 to 2 |
+| **The lane's additions** | **8 to 14** |
+| Marking period dates, class history, "taken back" | 6 to 11 |
+| **All** | **14 to 25** |
+
+**So 41 to 62 becomes 55 to 87.** This is judgment, not measured. The "30 to 62" in the table of choices (line 61) must move with it.
 
 ## THE PARENT LOGIN DESIGN, tip `05930ac4ff98`: CONFIRMED
 
