@@ -1,0 +1,94 @@
+diff --git a/docs/plans/switch-ledger/notes/cancel-words-and-the-beam.md b/docs/plans/switch-ledger/notes/cancel-words-and-the-beam.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..f3151af92c73a460b975a1b128a15200163fba40
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/cancel-words-and-the-beam.md
+@@ -0,0 +1,7 @@
++# The equation tool says how to cross out, and an unused balance line is not drawn (polish walk row 454)
++
++Box **a**: a visible change with no switch. **It waits for the owner's yes** to merge.
++
++“Cancellation is active directly on the equation.” told a student nothing to do. The balance line is drawn only when it tilts.
++
++**Held by:** `algebraCancelWords.test.mjs`; each fails on `main`.
+diff --git a/docs/plans/switch-ledger/src/StepByStepAlgebra.css.json b/docs/plans/switch-ledger/src/StepByStepAlgebra.css.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ceb04029ca4cb921689d83ba10767adb495dfc2c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/StepByStepAlgebra.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"8d894949e59c54ce","at":"+199,10","box":"a","what":"The equation tool says how to cross out, and an unused balance line is not drawn (polish walk row 454); waits for the owner's yes; notes/cancel-words-and-the-beam.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ecb5e864f83d28beda3879774387989aec9b7a39
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"7987ac1369518d2f","at":"+3160,2","box":"a","what":"The equation tool says how to cross out, and an unused balance line is not drawn (polish walk row 454); waits for the owner's yes; notes/cancel-words-and-the-beam.md"}
++]
+diff --git a/src/StepByStepAlgebra.css b/src/StepByStepAlgebra.css
+index bad3d2ab0d385906b39ab2612287ff85683f1fe1..04a60b092652d4fa944f121e6de8622af4eb0116 100644
+--- a/src/StepByStepAlgebra.css
++++ b/src/StepByStepAlgebra.css
+@@ -196,7 +196,16 @@
+   border-radius: 999px;
+   background: #6d7f99;
+   transform-origin: center;
+-  transition: transform 180ms ease, background 180ms ease;
++  /* Level, it says nothing, and looked like a stuck scroll bar: it is drawn
++     while a move is on one side only, and as the balance comes back. */
++  opacity: 0;
++  transition: transform 180ms ease, background 180ms ease, opacity 180ms ease;
++}
++
++.algebra-balance-beam.tilt-left,
++.algebra-balance-beam.tilt-right,
++.algebra-balance-beam.algebra-balance-pulse {
++  opacity: 1;
+ }
+ 
+ .algebra-balance-beam.tilt-left {
+diff --git a/src/StepByStepAlgebraCore.jsx b/src/StepByStepAlgebraCore.jsx
+index 0284d59d71375305fb04b293408578cf081200d5..37850f17f07d4c5c38d23a21529c15fa6962fb40 100644
+--- a/src/StepByStepAlgebraCore.jsx
++++ b/src/StepByStepAlgebraCore.jsx
+@@ -3157,7 +3157,8 @@ export default function StepByStepAlgebra({
+                           : (cancellationModel.pairs.length > 1
+                             ? `Cancel ${cancellationModel.pairs.length} matching factor pairs. Click, tap or slash one factor from each pair, or ${CANCEL_KEYS}; its matching factor is crossed out with it.`
+                             : `Click, tap or slash either matching factor once, or ${CANCEL_KEYS}. MathMaster crosses out its partner with it.`))
+-                        : 'Cancellation is active directly on the equation.'}
++                        // Hints are off: how to cross out, not what cancels.
++                        : `You can cross out parts of the equation that cancel. Click, tap or slash one, or ${CANCEL_KEYS}.`}
+                     </div>
+                   </div>
+                 )}
+diff --git a/tests/platform/algebraCancelWords.test.mjs b/tests/platform/algebraCancelWords.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..40cc481b0a935d1ff89152e8f05b50a56c8f6a11
+--- /dev/null
++++ b/tests/platform/algebraCancelWords.test.mjs
+@@ -0,0 +1,21 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++// With hints off, a student read "Cancellation is active directly on the
++// equation." over a grey line that looked like a stuck scroll bar (polish
++// walk, row 454).
++const core = readFileSync('src/StepByStepAlgebraCore.jsx', 'utf8');
++const css = readFileSync('src/StepByStepAlgebra.css', 'utf8');
++
++test('with hints off the line says what to do, and never what cancels', () => {
++  assert.doesNotMatch(core, /Cancellation is active/);
++  const line = core.match(/: `(You can cross out[^`]+)`\}/)[1];
++  assert.equal(line, 'You can cross out parts of the equation that cancel. Click, tap or slash one, or ${CANCEL_KEYS}.');
++  assert.doesNotMatch(line, /opposite|factor|term|pair|cancellationModel/);
++});
++
++test('the balance beam is drawn only while it has something to show', () => {
++  assert.match(css.match(/\n\.algebra-balance-beam \{[^}]*\}/)[0], /opacity: 0;/);
++  assert.match(css, /\.algebra-balance-beam\.tilt-left,\n\.algebra-balance-beam\.tilt-right,\n\.algebra-balance-beam\.algebra-balance-pulse \{\n {2}opacity: 1;/);
++});

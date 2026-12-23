@@ -1,0 +1,79 @@
+# Polish rows: 21 patches, one per row
+
+All cut for main `0d0883f236ff`; row numbers are the polish walk's. **Every one waits for the owner's yes.** None has a switch. Apply in the order of the table. Each has a test that fails on main, and its own switch-ledger record (exit 0). The older eight were cut on `474dd9eef5ed` and apply unchanged.
+
+| Row | What changes | Words change | Also needs | sha256 |
+| --- | --- | --- | --- | --- |
+| 509 | Proctor monitor offers only the buttons the server accepts | none | – | `74f4a8f3afd0` |
+| 472 | Administration checks name the right next step and give plain times | yes | functions | `70b2f505b945` |
+| 452 | A second class of one name and period is asked about; half-filled bell times are not saved | yes | – | `ab180192a8d8` |
+| 450 | Roster check makes a class only for a period a student is in | none | functions | `ec15be95fdf4` |
+| N57 | Find takes “goals” to Weekly Path (new teacher view) | none | – | `b446c5487093` |
+| 424 | Administration says what it is for | yes | – | `f2936cee87ba` |
+| 426 | Path content coverage in plain words, codes folded | yes | functions | `bec2be675a7a` |
+| 342 | Question editor’s AI-repair buttons say what they do | yes | – | `62f93e66b347` |
+| 418 | Import says when a picture or a story was left out of a lesson | yes | – | `2f8ef94d22a8` |
+| 485 | Phone: the review’s table fits, its foot is smaller, a live tile shows the whole lesson name | none | – | `57bed07c02eb` |
+| N69 | Class grid and TEKS & Mastery say what a blank question does | yes | – | `e991d7efd929` |
+| 454 | Equation tool says how to cross out; unused balance line not drawn | yes | – | `73218b823800` |
+| 324 | A refused change says what to do | yes | – | `db8f2b2f760a` |
+| 231 | A teacher’s Spotlight request stays in view | none | – | `9fa0fa0ee6da` |
+| 238 | A Recovery question has one Submit | yes | – | `28d3514e54a5` |
+| 237 | Home says a Recovery once | yes | – | `7960f405376f` |
+| 234 | My Grades says which grade is on the report card | yes | – | `fb04019557e2` |
+| 322 | A closed section’s answer box looks closed; no “keep working” | yes | – | `b464622fabb0` |
+| 388 | Narrow STAAR screen: References and the calculator take turns | none | – | `78812785f0b0` |
+| 412 | “Show progress” is not cut at 200% text on a phone | none | – | `703d9dea716a` |
+| 343 | The six boxes of one My Math Path question are marked | none | question bank refresh | `29525ca86d42` |
+
+**Joining them.** No code clashes. Five switch-ledger files do (`ClassesAdmin.jsx.json`, `App.jsx.json`, `assignmentWorkspaceView.jsx.json`, `saveStatusModel.js.json` and `App.css.json`): keep both sides' entries.
+
+## The words, old and new
+
+| Row | Read by | Old | New |
+| --- | --- | --- | --- |
+| 472 | administrator | Not ready — finish assigning teachers of record, then run this again. | Not ready yet: 40 records need updating. Press “Backfill record access”. / Not ready yet: 2 active students … in a class with no teacher. Give each class a teacher, then run this again. |
+| 472 | administrator | Waiting for 2026-12-24 to end (…Z) | Waiting for Thursday, December 24 to end: … |
+| 472 | administrator | times as 2026-10-05T15:00:00Z | October 5, 2026 at 10:00 AM |
+| 452 | administrator | (nothing) | There is already a class like this / “X” is already here in Period 1, taught by … Save a second class with the same name and period? / Save a second class |
+| 452 | administrator | (nothing) | Not saved. Period 2 has no end time on A Day. Fix this, then save again. (also: no start time; the end is not after the start) |
+| 424 | administrator | Root administration is server-authorized. Manage teacher access, student accounts, permanent erasure, and the administrative audit trail here. | Give teachers access, look after student accounts, permanently delete a student’s records, and see who changed what. |
+| 426 | administrator | Assessment frameworks keep their own release-safe refreshes. … Every package is validated by the production issuer before Firestore changes. … | These buttons put the newest built-in test practice in front of students. ASVAB has its own button, and Digital SAT, ACT and TSIA2 share one, so neither can overwrite the other. Every question is checked before anything is saved. The questions for your courses are published above. |
+| 426 | administrator | Recommended existing-install order after deployment: course Path release → ASVAB → SAT/ACT/TSIA2. The SAT/ACT/TSIA2 action is atomic and preserves the independently tracked ASVAB release. | After an update, use them in this order: course questions → ASVAB → SAT/ACT/TSIA2. The SAT/ACT/TSIA2 refresh is saved all at once or not at all, and it never changes ASVAB. |
+| 426 | administrator | … built-in content is published as one certified release. It was compiled, Firestore-certified and proved issuable … | The built-in questions for Grade 6, Grade 7, Grade 8, Algebra I and Algebra II are published together. They were tested before this update went out. Publishing compares them with what students have now and changes only what is different. |
+| 426 | administrator, teacher | Import a different seed package instead | Import question files instead |
+| 426 | administrator | (codes in the open) | Release details, for support (folded) |
+| 342 | teacher | Copy Safe Repair Pack Prompt | Copy repair request for AI |
+| 342 | teacher | Import Safe Repair Pack / Checking Repair Pack… | Upload the AI’s repair / Checking the repair… |
+| 342 | teacher | Safe Repair Pack prompt copied | Repair request copied |
+| 342 | teacher | Paste JSON instead of uploading a file | Paste the AI’s answer instead of uploading a file |
+| 418 | teacher | (nothing) | Assignment read, but something is missing |
+| 418 | teacher | (nothing) | Question 2: the picture in "image" was left out of the lesson. MathMaster cannot show pictures from a lesson file. Describe it in the prompt, or give the numbers as a graph or a table. |
+| 418 | teacher | (nothing) | Question 2: the text in "scenario" was left out of the lesson, so students will not see it. Put it in the prompt. |
+| N69 | teacher | (nothing), class grid | A question left blank counts as 0 in these grades. TEKS & Mastery looks only at the questions a student answered. |
+| N69 | teacher | (nothing), TEKS & Mastery | Only questions a student answered count here. A grade also counts a question left blank as 0. |
+| 454 | student | Cancellation is active directly on the equation. | You can cross out parts of the equation that cancel. Click, tap or slash one, or Tab to one and press Enter. |
+| 324 | student | This change was not accepted because the assignment is no longer available. | MathMaster did not accept this change. Its section may have closed. Ask your teacher. |
+| 324 | student | Some work could not be saved because the assignment has closed | MathMaster did not accept some of your work. Ask your teacher. |
+| 238 | student | Submit — your only try | Save answer |
+| 238 | student | … press Submit again. | … press Save answer again. |
+| 238 | student | browser tab: Assignment result | Recovery – MathMaster |
+| 237 | student | You have 2 Recoveries open | You have 2 more Recoveries open (only when one is shown above; no pop-up on Home) |
+| 234 | student | Current MathMaster grade | MathMaster work only. The grade on your report card is your TEAMS grade, above. |
+| 234 | student | 0 missing | 0 missing in MathMaster |
+| 322 | student | Draft saved on this device. You may keep working. | Draft saved on this device. (only once the section has closed) |
+
+Not repeated here: the smaller hover and error texts of 342 and 426; they are in the patches.
+
+## Rows with no patch
+
+- **460**: already fixed by the polish fixes lane's `LIVE-TILE-MATH.patch`.
+- **N72**: not on main. The narrow right-hand column that cuts the button is drawn by the question-frame lane's waiting `05-A` patch.
+- **377**: its words are held by the accessibility review's `TEKS-PATHWAY-WORDS`. Offering only Algebra I and II is a product question.
+- **425**: there is no school or district page to fix. A design question.
+
+## Seen on main today
+
+- 322: the closed message is no longer hidden, and the box already refused typing. Only its look and the line under it were wrong.
+- 412: at 200% text the answer can be read at 1366 by 768, 1280 by 600 and 390 by 844. The bar still covers the lower edge of the answer box at 1366 by 768. Only “Show progress” is changed.
+- Near other lanes' patches: 452 (BELL-TIMES-FOLLOW-THE-DAY), 324 (LATE-ARRIVALS, the same line), 342 (one line of the authoring contract), 485 (LIVE-TILE-MATH, NOTICES-ABOVE-THE-BUTTONS, and accessibility group 1 in `AdaptivePreview.jsx`), N57 and N69 (#926 and the teacher-view lane).

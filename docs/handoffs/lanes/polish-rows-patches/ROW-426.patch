@@ -1,0 +1,192 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/testCyclePreflight.mjs.json b/docs/plans/switch-ledger/functions/shared/testCyclePreflight.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..8c16372b03d78c2bfe79cc7fb0585247c9dce328
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/testCyclePreflight.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4b88166ba5dbacd3","at":"+151","box":"a","what":"Path content coverage speaks an administrator’s words (polish walk row 426); waits for the owner's yes; notes/path-coverage-plain-words.md"}
++]
+diff --git a/docs/plans/switch-ledger/notes/path-coverage-plain-words.md b/docs/plans/switch-ledger/notes/path-coverage-plain-words.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..ad28c60769eeef92e4d9b36aa1d41211b0a27d5b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/path-coverage-plain-words.md
+@@ -0,0 +1,7 @@
++# Path content coverage speaks an administrator’s words (polish walk row 426)
++
++Box **a**: a visible change with no switch. **It waits for the owner's yes** to merge.
++
++Words, and the release names and codes folded under “Release details, for support”. The import’s name is also in the sentence that sends a teacher there from a Test (`testCyclePreflight.mjs`), which changes with it.
++
++**Held by:** `pathReleasePlainWords.test.mjs`; each fails on `main`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..d971ee266d722332bc32981c0ff1406511fdef67
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"147b5a71e36a5662","at":"+582","box":"a","what":"Path content coverage speaks an administrator’s words (polish walk row 426); waits for the owner's yes; notes/path-coverage-plain-words.md"},
++{"key":"cf4a9632d0b83a50","at":"+555,2","box":"a","what":"Path content coverage speaks an administrator’s words (polish walk row 426); waits for the owner's yes; notes/path-coverage-plain-words.md"},
++{"key":"fc314056e898b9c0","at":"+542,3","box":"a","what":"Path content coverage speaks an administrator’s words (polish walk row 426); waits for the owner's yes; notes/path-coverage-plain-words.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/PathReleaseV2Panel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PathReleaseV2Panel.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..09692ef2df1b525cb6d2e8378d26337204163c57
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/PathReleaseV2Panel.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"79d2b7b06ea7a4b7","at":"+139","box":"a","what":"Path content coverage speaks an administrator’s words (polish walk row 426); waits for the owner's yes; notes/path-coverage-plain-words.md"},
++{"key":"a7e7d6472960720c","at":"+117,3","box":"a","what":"Path content coverage speaks an administrator’s words (polish walk row 426); waits for the owner's yes; notes/path-coverage-plain-words.md"},
++{"key":"d69f65b03abec133","at":"+103,3","box":"a","what":"Path content coverage speaks an administrator’s words (polish walk row 426); waits for the owner's yes; notes/path-coverage-plain-words.md"}
++]
+diff --git a/functions/shared/testCyclePreflight.mjs b/functions/shared/testCyclePreflight.mjs
+index bda2daebb87cfa6c6f3c40184f75cf593220c267..d571f1a1dc5bcf3c08881ce5eae7e857a45b289a 100644
+--- a/functions/shared/testCyclePreflight.mjs
++++ b/functions/shared/testCyclePreflight.mjs
+@@ -148,7 +148,7 @@ export const unavailableBlueprintFamilies = (blueprint, families) => {
+ };
+ 
+ /** Where the fix for an unregistered family lives, for every sentence that needs it. */
+-export const SECURE_FAMILY_IMPORT_ROUTE = 'Administration → Path content coverage → Import a different seed package';
++export const SECURE_FAMILY_IMPORT_ROUTE = 'Administration → Path content coverage → Import question files instead';
+ 
+ const unavailableSentence = (rows) => {
+   const unregistered = rows.filter((row) => row.status === 'unregistered').map((row) => row.familyId);
+diff --git a/src/components/teacher/PathCoverageAudit.jsx b/src/components/teacher/PathCoverageAudit.jsx
+index f3b5cb048efbb33853b9a920abb41b3d69a85a37..ea38b4cbd60c6d340b3885402ad3fa28a0a24570 100644
+--- a/src/components/teacher/PathCoverageAudit.jsx
++++ b/src/components/teacher/PathCoverageAudit.jsx
+@@ -539,9 +539,9 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
+       <section style={card}>
+         <h3 aria-level={2} style={{ margin: 0 }}>Activate built-in Path content</h3>
+         <p style={{ margin: '6px 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55, maxWidth: 760 }}>
+-          Assessment frameworks keep their own release-safe refreshes. ASVAB and the coordinated Digital SAT / ACT /
+-          TSIA2 release are intentionally independent so one refresh cannot overwrite another framework. Every package
+-          is validated by the production issuer before Firestore changes. Course Path content is published above.
++          These buttons put the newest built-in test practice in front of students. ASVAB has its own button, and
++          Digital SAT, ACT and TSIA2 share one, so neither can overwrite the other. Every question is checked before
++          anything is saved. The questions for your courses are published above.
+         </p>
+         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
+           <button type="button" style={primary} onClick={refreshAsvabBank} disabled={busy || runtimeStatus?.bankCount === 0}>
+@@ -552,8 +552,8 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
+           </button>
+         </div>
+         <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5, maxWidth: 760 }}>
+-          Recommended existing-install order after deployment: <strong>course Path release → ASVAB → SAT/ACT/TSIA2</strong>.
+-          The SAT/ACT/TSIA2 action is atomic and preserves the independently tracked ASVAB release.
++          After an update, use them in this order: <strong>course questions → ASVAB → SAT/ACT/TSIA2</strong>.
++          The SAT/ACT/TSIA2 refresh is saved all at once or not at all, and it never changes ASVAB.
+         </p>
+         <details style={{ marginBottom: 14 }}>
+           <summary style={{ cursor: 'pointer', fontWeight: 800, color: 'var(--mm-warning-text)' }}>
+@@ -579,7 +579,7 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
+           </button>
+         </details>
+         <details style={{ marginBottom: 10 }}>
+-          <summary style={{ cursor: 'pointer', fontWeight: 800, color: 'var(--mm-text)' }}>Import a different seed package instead</summary>
++          <summary style={{ cursor: 'pointer', fontWeight: 800, color: 'var(--mm-text)' }}>Import question files instead</summary>
+           <p style={{ margin: '8px 0 12px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55, maxWidth: 720 }}>
+             Custom imports are for course/custom content only; release-managed SAT, ACT, TSIA2, and ASVAB are blocked here.
+             Select one or more JSON files. A package split across course files must be selected together. An array, or an object
+diff --git a/src/components/teacher/PathReleaseV2Panel.jsx b/src/components/teacher/PathReleaseV2Panel.jsx
+index 8b3e04fcf0bb072954ce76b453fc0e9e46ed1d99..e4362673dbdb5d339224db569b66f309b481c9b6 100644
+--- a/src/components/teacher/PathReleaseV2Panel.jsx
++++ b/src/components/teacher/PathReleaseV2Panel.jsx
+@@ -100,9 +100,9 @@ export default function PathReleaseV2Panel() {
+         <div>
+           <h3 style={{ margin: 0 }}>Course Path release</h3>
+           <p style={{ margin: '6px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55, maxWidth: 760 }}>
+-            Grade 6, Grade 7, Grade 8, Algebra I and Algebra II built-in content is published as one certified
+-            release. It was compiled, Firestore-certified and proved issuable by the production issuer before it
+-            was deployed, so publishing compares it with production and writes only what actually changed.
++            The built-in questions for Grade 6, Grade 7, Grade 8, Algebra I and Algebra II are published together.
++            They were tested before this update went out. Publishing compares them with what students have now and
++            changes only what is different.
+           </p>
+         </div>
+         <button type="button" style={quiet} onClick={load} disabled={loading || busy}>
+@@ -114,6 +114,9 @@ export default function PathReleaseV2Panel() {
+         {loading ? 'Checking the deployed release…' : (status?.label || 'Unknown release state')}
+       </p>
+ 
++      {/* The release names and codes: what support asks for, folded away from everyone else. */}
++      <details style={{ margin: '10px 0 0' }}>
++      <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: 'calc(13 * var(--mm-px))' }}>Release details, for support</summary>
+       <dl style={{ display: 'grid', gridTemplateColumns: 'max-content 1fr', gap: '4px 14px', margin: '10px 0 0', fontSize: 'calc(13 * var(--mm-px))' }}>
+         <dt style={{ color: 'var(--mm-text-muted)' }}>Deployed (certified)</dt>
+         <dd style={{ margin: 0 }}>
+@@ -133,6 +136,7 @@ export default function PathReleaseV2Panel() {
+           {' · '}built {DEPLOYED_COURSE_PATH_RELEASE.builtAt || 'unknown'}
+         </dd>
+       </dl>
++      </details>
+ 
+       {status?.status === 'deployment-mismatch' && status.mismatch ? (
+         <div role="alert" style={{ marginTop: 14, padding: '12px 14px', borderRadius: 9, background: 'var(--mm-surface)', border: '1px solid var(--mm-error-border-soft)' }}>
+diff --git a/tests/platform/pathReleasePlainWords.test.mjs b/tests/platform/pathReleasePlainWords.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..8a75df07aae9fdf7081f6437f162f53bb497a807
+--- /dev/null
++++ b/tests/platform/pathReleasePlainWords.test.mjs
+@@ -0,0 +1,31 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { SECURE_FAMILY_IMPORT_ROUTE } from '../../functions/shared/testCyclePreflight.mjs';
++
++// Administration, Path content coverage, below the table: an administrator read
++// "The SAT/ACT/TSIA2 action is atomic", "Firestore-certified" and release codes.
++const audit = readFileSync('src/components/teacher/PathCoverageAudit.jsx', 'utf8');
++const panel = readFileSync('src/components/teacher/PathReleaseV2Panel.jsx', 'utf8');
++const prose = (source) => source.replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '');
++
++test('what is read without opening anything is in an administrator\'s words', () => {
++  const activate = audit.slice(audit.indexOf('Activate built-in Path content'), audit.indexOf('Deprecated: one-shot course refresh'));
++  assert.ok(activate.length > 500);
++  for (const word of [/atomic/, /release-safe/, /production issuer/, /Firestore/, /after deployment/i]) assert.doesNotMatch(activate, word);
++  assert.match(activate, /saved all at once or not at all, and it never changes ASVAB/);
++  assert.doesNotMatch(prose(panel), /Firestore-certified|proved issuable/);
++});
++
++test('release names and codes are kept, folded under one line for support', () => {
++  const folded = panel.slice(panel.indexOf('<details'), panel.indexOf('</details>'));
++  assert.match(folded, /Release details, for support/);
++  for (const code of ['status?.deployed?.contentHash', 'status?.activeReleaseId', 'DEPLOYED_COURSE_PATH_RELEASE.builtAt']) assert.ok(folded.includes(code), code);
++  assert.doesNotMatch(panel.slice(0, panel.indexOf('<details')), /<code>/);
++});
++
++test('the place a Test\'s missing questions are sent to is named as the screen names it', () => {
++  const name = SECURE_FAMILY_IMPORT_ROUTE.split(' → ').at(-1);
++  assert.equal(name, 'Import question files instead');
++  assert.ok(audit.includes(`>${name}</summary>`));
++});
+diff --git a/tests/platform/pathReleaseV2AdminWiring.test.mjs b/tests/platform/pathReleaseV2AdminWiring.test.mjs
+index 3522e15731107e2c1331f254fbe88d5006fcb3b7..56dcd62cd8c0f6ef641db7a7feecc6a6ff7621db 100644
+--- a/tests/platform/pathReleaseV2AdminWiring.test.mjs
++++ b/tests/platform/pathReleaseV2AdminWiring.test.mjs
+@@ -157,7 +157,7 @@ test('the specialised ASVAB and SAT/ACT/TSIA2 releases keep their own controls',
+   assert.match(admin, /Refresh SAT \/ ACT \/ TSIA2 release/);
+   assert.match(admin, /refreshReleasedAsvabPathBank/);
+   assert.match(admin, /refreshReleasedCcmrPathBanks/);
+-  assert.match(admin, /atomic and preserves the independently tracked ASVAB release/);
++  assert.match(admin, /The SAT\/ACT\/TSIA2 refresh is saved all at once or not at all, and it never changes ASVAB\./);
+ 
+   // The V2 control is for course content only and must not claim otherwise.
+   assert.match(panel, /Grade 6, Grade 7, Grade 8, Algebra I and Algebra II/);
+diff --git a/tests/platform/testCycleMissingFamilyRecovery.test.mjs b/tests/platform/testCycleMissingFamilyRecovery.test.mjs
+index 9216655f94d7025a9a81cd007928a4105ef445bf..5b35af5f8eddb7eb2e25731ecb79c8686abd2a64 100644
+--- a/tests/platform/testCycleMissingFamilyRecovery.test.mjs
++++ b/tests/platform/testCycleMissingFamilyRecovery.test.mjs
+@@ -86,7 +86,7 @@ test('preflight names the unregistered family and the import that fixes it, inst
+   assert.match(error, /^Target systems-q08 \(texas:A2\.3F\) names no approved, validated generator family\./);
+   // …and now which family, and where it is fixed.
+   assert.match(error, /Not in the secure question bank: fam_v2_q08_rich/);
+-  assert.match(error, /secure-families file \(Administration → Path content coverage → Import a different seed package\)/);
++  assert.match(error, /secure-families file \(Administration → Path content coverage → Import question files instead\)/);
+   assert.deepEqual(result.unavailableFamilies, [{
+     familyId: 'fam_v2_q08_rich', targetId: 'systems-q08', alignmentKey: 'texas:A2.3F', label: 'Question 8', status: 'unregistered',
+   }]);

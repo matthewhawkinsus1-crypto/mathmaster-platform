@@ -1,0 +1,84 @@
+diff --git a/docs/plans/switch-ledger/notes/staar-one-window.md b/docs/plans/switch-ledger/notes/staar-one-window.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..0c4dfe3cbcbb5248185b3e8dd31513964711c59a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/staar-one-window.md
+@@ -0,0 +1,7 @@
++# On a narrow STAAR screen, References and the calculator take turns (polish walk row 388)
++
++Box **a**: a visible change with no switch. **It waits for the owner's yes** to merge.
++
++Under 1200px the two together hid nearly the whole question. What was typed in the calculator is there when it opens again. No words change.
++
++**Held by:** `staarOneWindow.test.mjs`; each fails on `main`.
+diff --git a/docs/plans/switch-ledger/src/components/staar/StaarShell.jsx.json b/docs/plans/switch-ledger/src/components/staar/StaarShell.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c8f20a9eeb00ae4d886fb15cb04ebeedd64e7cd3
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/staar/StaarShell.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"1052b783f54e4b9c","at":"+458","box":"a","what":"On a narrow STAAR screen, References and the calculator take turns (polish walk row 388); waits for the owner's yes; notes/staar-one-window.md"},
++{"key":"762257e854aee3e2","at":"+445,4","box":"a","what":"On a narrow STAAR screen, References and the calculator take turns (polish walk row 388); waits for the owner's yes; notes/staar-one-window.md"},
++{"key":"bca4b31cd4066289","at":"+91,9","box":"a","what":"On a narrow STAAR screen, References and the calculator take turns (polish walk row 388); waits for the owner's yes; notes/staar-one-window.md"}
++]
+diff --git a/src/components/staar/StaarShell.jsx b/src/components/staar/StaarShell.jsx
+index 3edc18decb78fdd182348622d454883d3187397c..8b1dcf4e1a7840aa0a9887329c1fbc36b7a4e969 100644
+--- a/src/components/staar/StaarShell.jsx
++++ b/src/components/staar/StaarShell.jsx
+@@ -88,6 +88,15 @@ const DialogButton = ({ children, onClick, primary = false, ...rest }) => (
+ 
+ /* ---------------------------------------------------------- floating panel */
+ 
++/*
++ * ONE WINDOW AT A TIME WHERE TWO COVER THE QUESTION. References and the
++ * calculator together leave nothing of the question on a screen under 1200px
++ * wide (at 1024 it could not be read at all): opening one closes the other.
++ * What was typed in the calculator is there when it opens again.
++ */
++export const TWO_WINDOWS_MIN_WIDTH = 1200;
++export const roomForOneWindow = (width = window.innerWidth) => width < TWO_WINDOWS_MIN_WIDTH;
++
+ // A movable panel the size of the test's (604×604): drag it by its title bar,
+ // resize it from its corner. On a phone it is a sheet from the bottom.
+ function FloatingPanel({ title, onClose, children, phone, label }) {
+@@ -433,7 +442,10 @@ export default function StaarShell({
+   const lineStep = Math.round(zoomFontPx(zoom) * 1.4);
+   const calculator = hostTools?.calculator || null;
+   const tools = [
+-    { id: 'references', label: 'References', glyph: <ReferencesGlyph />, pressed: panel === 'references', onClick: () => setPanel((value) => (value === 'references' ? null : 'references')) },
++    { id: 'references', label: 'References', glyph: <ReferencesGlyph />, pressed: panel === 'references', onClick: () => {
++      if (panel !== 'references' && calculator?.open && roomForOneWindow()) hostTools?.toggleCalculator();
++      setPanel((value) => (value === 'references' ? null : 'references'));
++    } },
+     {
+       id: 'calculator',
+       label: 'Calculator',
+@@ -443,6 +455,7 @@ export default function StaarShell({
+       title: calculator && !calculator.available ? calculator.reason : undefined,
+       // Open: it closes. Closed, with two calculators to offer: the chooser, as on the test. Otherwise the one it has.
+       onClick: () => {
++        if (panel === 'references' && !calculator?.open && roomForOneWindow()) setPanel(null);
+         if (panel === 'calculatorChooser') setPanel(null);
+         else if (!calculator?.open && calculator?.choice) setPanel('calculatorChooser');
+         else hostTools?.toggleCalculator();
+diff --git a/tests/platform/staarOneWindow.test.mjs b/tests/platform/staarOneWindow.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a0aa477e9299e420aa9f51b3e0ed84b894941c07
+--- /dev/null
++++ b/tests/platform/staarOneWindow.test.mjs
+@@ -0,0 +1,14 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++// References and the calculator, both open on a 1024-wide screen, hid nearly
++// the whole question (polish walk, row 388).
++const shell = readFileSync('src/components/staar/StaarShell.jsx', 'utf8');
++
++test('under 1200px opening one window closes the other, and a wide screen keeps both', () => {
++  assert.match(shell, /TWO_WINDOWS_MIN_WIDTH = 1200;/);
++  assert.match(shell, /roomForOneWindow = \(width = window\.innerWidth\) => width < TWO_WINDOWS_MIN_WIDTH;/);
++  assert.match(shell, /if \(panel !== 'references' && calculator\?\.open && roomForOneWindow\(\)\) hostTools\?\.toggleCalculator\(\);\s*setPanel\(\(value\) => \(value === 'references' \? null : 'references'\)\);/);
++  assert.match(shell, /if \(panel === 'references' && !calculator\?\.open && roomForOneWindow\(\)\) setPanel\(null\);\s*if \(panel === 'calculatorChooser'\) setPanel\(null\);/);
++});

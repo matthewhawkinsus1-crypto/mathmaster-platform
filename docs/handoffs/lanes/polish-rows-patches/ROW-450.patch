@@ -1,0 +1,73 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/classModel.mjs.json b/docs/plans/switch-ledger/functions/shared/classModel.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ead9c675db9046312bf829efaf35e0e2568c0c6e
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/classModel.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9a9dc5456350d7ac","at":"+221,5","box":"a","what":"The roster migration check makes a class only for a period a student is in (polish walk row 450); waits for the owner's yes; notes/roster-check-makes-only-needed-classes.md"}
++]
+diff --git a/docs/plans/switch-ledger/notes/roster-check-makes-only-needed-classes.md b/docs/plans/switch-ledger/notes/roster-check-makes-only-needed-classes.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..dd5e3a04b807ba814a3e19d275db3c885e7081b1
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/roster-check-makes-only-needed-classes.md
+@@ -0,0 +1,7 @@
++# The roster migration check makes a class only for a period a student is in (polish walk row 450)
++
++Box **a**: a visible change with no switch. **It waits for the owner's yes** to merge.
++
++A school with one class was given seven empty “Algebra I” classes with no teacher. Now a class is made only for a period that a student with no class is in. Every student is placed exactly as before. A server change: it needs a Functions deploy. `classModel.test.mjs` expected 8 classes for students in two periods; it now expects those 2.
++
++**Held by:** `classModel.test.mjs`; each fails on `main`.
+diff --git a/functions/shared/classModel.mjs b/functions/shared/classModel.mjs
+index de57b62fe7046c757afbb625c4126b83be6023d5..51a6f28f2615e86899fdb9d389d4170f5a29007e 100644
+--- a/functions/shared/classModel.mjs
++++ b/functions/shared/classModel.mjs
+@@ -218,7 +218,11 @@ export const planPeriodMigration = ({
+   courseProfiles = {},
+   periods = DEFAULT_PERIODS,
+ } = {}) => {
+-  const classesToCreate = buildMigrationClasses({ periods, courseProfiles, existingClasses: classes });
++  // A class only for a period some student is in and has no class for. A school
++  // with one class used to be given one empty class, with no teacher, for every
++  // other period of the day.
++  const inUse = new Set(students.filter((student) => !student.classId).map((student) => student.classPeriod));
++  const classesToCreate = buildMigrationClasses({ periods: periods.filter((period) => inUse.has(period)), courseProfiles, existingClasses: classes });
+   const allClasses = [...classes, ...classesToCreate];
+   const byId = new Map(allClasses.map((entry) => [entry.classId, entry]));
+   const byPeriod = new Map(allClasses.map((entry) => [entry.period, entry]));
+diff --git a/tests/platform/classModel.test.mjs b/tests/platform/classModel.test.mjs
+index a22abebb680a450c46b1388e4a215eaaf171be67..4565608d57e55d017107d802ef29c70e1e5a5c87 100644
+--- a/tests/platform/classModel.test.mjs
++++ b/tests/platform/classModel.test.mjs
+@@ -88,7 +88,7 @@ test('the migration reports what it found, not just what it did', () => {
+   ]));
+   assert.equal(report.studentsScanned, 3);
+   assert.equal(report.activeStudentsScanned, 2);
+-  assert.equal(report.classesCreated, 8);
++  assert.equal(report.classesCreated, 2, 'Period 1 and Period 2: a class for each period a student is in, and no other');
+   assert.equal(report.studentsAssigned, 2, 'the two with a real period get a class; "Unassigned" is not a period');
+   // S2 has no period to place from; S1 and S3 land in migrated classes that
+   // nobody teaches yet. Both are reasons an administrator must resolve.
+@@ -102,6 +102,20 @@ test('the migration reports what it found, not just what it did', () => {
+   assert.deepEqual(report.activeStudentsMissingTeacherAfterMigration.sort(), ['S1', 'S2']);
+ });
+ 
++test('a school with one class is not given empty classes for the rest of the day', () => {
++  const classes = [{ classId: 'c-1', period: 'Period 2', teacherOfRecord: 'a@d.org' }];
++  const placed = { id: 'S1', classId: 'c-1', classPeriod: 'Period 2', assignedTeacherEmail: 'a@d.org', status: 'active' };
++  assert.deepEqual(planPeriodMigration({ students: [placed], classes }).classesToCreate, []);
++  assert.deepEqual(planPeriodMigration({ students: [], classes: [] }).classesToCreate, [], 'nor is a school with nobody in it');
++  // A period only its own class explains is not one to create another class for.
++  const elsewhere = { ...placed, id: 'S2', classPeriod: 'Period 5' };
++  assert.deepEqual(planPeriodMigration({ students: [placed, elsewhere], classes }).classesToCreate, []);
++  // A student with a period and no class still gets one.
++  const plan = planPeriodMigration({ students: [placed, { id: 'S3', classPeriod: 'Period 4', status: 'active' }], classes });
++  assert.deepEqual(plan.classesToCreate.map((entry) => entry.period), ['Period 4']);
++  assert.equal(plan.studentUpdates.find((update) => update.studentId === 'S3').fields.classPeriod, 'Period 4');
++});
++
+ test('a student whose period has no class is reported unresolved, not guessed at', () => {
+   const { report, studentUpdates } = planPeriodMigration({
+     students: [{ id: 'S1', classPeriod: 'Zero Hour', status: 'active' }],

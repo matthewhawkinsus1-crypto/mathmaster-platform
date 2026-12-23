@@ -1,0 +1,227 @@
+diff --git a/docs/plans/switch-ledger/notes/closed-section-looks-closed.md b/docs/plans/switch-ledger/notes/closed-section-looks-closed.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..0e8e91279889702ce8c2da21e9665aa95c0703bb
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/closed-section-looks-closed.md
+@@ -0,0 +1,7 @@
++# A closed section’s answer box looks closed (polish walk row 322)
++
++Box **a**: a visible change with no switch. **It waits for the owner's yes** to merge.
++
++A student on a Warm-Up question when it closed kept a white box ringed as if being typed in, over “You may keep working.” It took no typing before and takes none now.
++
++**Held by:** `closedSectionLooksClosed.test.mjs`; each fails on `main`.
+diff --git a/docs/plans/switch-ledger/src/App.css.json b/docs/plans/switch-ledger/src/App.css.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..9cc7d634bf3759c71ab90d3207127af5c3be30a3
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/App.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"84c6cd19f40ab083","at":"+2735","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index eea6d80e99a50149bc13ea9fe0ffca5fd73f3346..9137f5ef4ac6cef9536c809d063dc98f3e17a0fd 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"0795f0fe0c927f5f","at":"+208,4","box":"b","what":"Classwork notes: +const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')"},
++{"key":"122a0c8a275b6482","at":"+4154","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+ {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
+ {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
+ {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
+diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+index 8ab21295ad8bffee85d4131ebe7bd329c8bae2d3..88c678430cd201b65a8800d4f0ac4659da029522 100644
+--- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+@@ -1,5 +1,9 @@
+ [
++{"key":"56f596ede5940363","at":"+1615","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
++{"key":"86fcc4a779a508c9","at":"+185,2","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
++{"key":"9beba456857f2a3f","at":"+1524","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+ {"key":"af863de14e6cd7be","at":"+13,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): -import { buildQuestionDraftKey } from '../../questionDraftStorage';"},
+ {"key":"b8ac53a411643298","at":"+833,18","box":"b","what":"CLASSWORK_NOTES (off as shipped): +    const classworkNotes = globalThis.__CLASSWORK_NOTES__ ? renderMemo('classworkNotes', ["},
+-{"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"}
++{"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"},
++{"key":"fdf4ba6aef7e1667","at":"+56","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/index.css.json b/docs/plans/switch-ledger/src/index.css.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..e86768122ad8a2f36dd8c325830d9c7c781fd669
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/index.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"cccbacc34e392d91","at":"+267,9","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/student/saveStatusModel.js.json b/docs/plans/switch-ledger/src/platform/student/saveStatusModel.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..3e7db4469e682cf8ab91d64c93a4aab635da08b9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/saveStatusModel.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"44bf8ce7e2027a2a","at":"+314,3","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"}
++]
+diff --git a/src/App.css b/src/App.css
+index 0b21a4a6db55264a6a71b4572acee29f5b676088..7820e5956127c98058bc4b0338a3417300a758a1 100644
+--- a/src/App.css
++++ b/src/App.css
+@@ -2732,7 +2732,7 @@
+   max-width: 860px;
+   margin: 0 auto 12px;
+   padding: 8px 14px;
+-  border-radius: 999px;
++  border-radius: 24px;
+   font-size: calc(13 * var(--mm-px));
+   font-weight: 700;
+ }
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index 743d586d333e4f7091ee3e8f10f7389e1c454040..7976d8700a643c3372de6edfd3afa5557264217e 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -4151,7 +4151,7 @@ function QuestionEngineBody({
+               continue). Finished work is read-only instead (AX01): the guard
+               bound here stops the keys, a screen reader's click and the
+               pastes that pointer-events, which only stops the mouse, cannot. */}
+-          <div aria-disabled={workAreaClosed ? 'true' : undefined} inert={workAreaInert ? true : undefined} data-work-read-only={workAreaReadOnly ? 'true' : undefined} ref={bindReadOnlyWorkArea} onPasteCapture={attemptSignals.onPasteCapture} style={{ pointerEvents: workAreaClosed ? 'none' : 'auto', opacity: moduleFailed ? 1 : locked ? 0.72 : scaffoldRequired || contextScaffoldRequired || pausedByAnotherTab ? 0.5 : 1 }}>
++          <div aria-disabled={workAreaClosed ? 'true' : undefined} inert={workAreaInert ? true : undefined} data-work-read-only={workAreaReadOnly ? 'true' : undefined} data-work-closed={assignmentLocked && !isCorrect ? 'true' : undefined} ref={bindReadOnlyWorkArea} onPasteCapture={attemptSignals.onPasteCapture} style={{ pointerEvents: workAreaClosed ? 'none' : 'auto', opacity: moduleFailed ? 1 : locked ? 0.72 : scaffoldRequired || contextScaffoldRequired || pausedByAnotherTab ? 0.5 : 1 }}>
+             <QuestionModuleBoundary
+               key={moduleBoundaryKey}
+               questionType={processedQuestion?.type}
+diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
+index f2aced2c57b92a80475c46af6c1eecee148946f8..3ade024d7a3da2839727413a3bd521f1278b8fd8 100644
+--- a/src/app/student/assignmentWorkspaceView.jsx
++++ b/src/app/student/assignmentWorkspaceView.jsx
+@@ -18,6 +18,7 @@ import { ASK_MODE, questionFor } from '../../platform/supports/askTeacher.js';
+ import { TeacherAnswersList } from '../../components/student/TeacherAnswersList.jsx';
+ import { getStudentSupportPresentation } from '../../studentSupport';
+ import QuestionAnnouncer from '../../components/common/QuestionAnnouncer.jsx';
++import { saveLineWhenClosed } from '../../platform/student/saveStatusModel.js';
+ import DOLCountdown from '../../components/student/DOLCountdown.jsx';
+ import AssignmentNotice from '../../components/student/AssignmentNotice.jsx';
+ import { normalizeQuestionWeight } from '../../platform/grading/questionWeights.js';
+@@ -181,6 +182,8 @@ export function createAssignmentWorkspaceView(
+       && !lifecycle.isPracticeOnly
+       && currentManualSectionState.enabled
+       && !currentManualSectionState.isOpen;
++    // No answer is taken here now.
++    const currentSectionClosed = !preview && ((currentIsDOL && dolState.status === 'ended') || (currentIsWarmup && warmupState.status !== 'active') || currentSectionManuallyLocked);
+     const assignmentFeedbackHeld = !preview && !lifecycle.isPracticeOnly && renderMemo('heldTeacherFeedback', [assignment], () => assignmentHasHeldTeacherFeedback(assignment));
+     const currentFeedbackReleased = lifecycle.isPracticeOnly || assignmentFeedbackWasReleased(assignment)
+       || (activeActivityPolicy.feedback === 'afterAssignmentSubmit' && ['correct', 'expired'].includes(currentRecord.status));
+@@ -1518,7 +1521,7 @@ export function createAssignmentWorkspaceView(
+               guidedMode={['classwork', 'practice'].includes(runtimeActivityRole) && currentGuidedNotesMode !== 'off'}
+               guidedNotesMode={currentGuidedNotesMode}
+               classworkNotes={classworkNotes}
+-              assignmentLocked={!preview && ((currentIsDOL && dolState.status === 'ended') || (currentIsWarmup && warmupState.status !== 'active') || currentSectionManuallyLocked)}
++              assignmentLocked={currentSectionClosed}
+               assignmentLockedMessage={!preview && currentIsDOL && dolState.status === 'ended'
+                 ? currentDolCopy.lockMessage
+                 : !preview && currentIsWarmup && warmupState.status === 'closed'
+@@ -1609,7 +1612,7 @@ export function createAssignmentWorkspaceView(
+                       is ever "Answer recorded", and only once the server has it
+                       (RUN-11, saveStatusModel.describeRuntimeSaveLine). */}
+                   {studentSaveLine
+-                    ? studentSaveLine
++                    ? (currentSectionClosed ? saveLineWhenClosed(studentSaveLine) : studentSaveLine)
+                             : studentPersistenceStatus === 'rejected'
+                               ? 'This change was not accepted because the assignment is no longer available.'
+                               // The device queue could not be written: the last
+diff --git a/src/index.css b/src/index.css
+index 50fc460a4f877e4cd1cd752b6bccf914ce9d8e95..5493f3ffa5eeb0ec9f2680854ffa0f50caaec099 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -264,6 +264,15 @@ html[data-mm-pinch-zoomed="true"] * {
+   scroll-margin: 0 !important;
+ }
+ 
++/* A CLOSED SECTION'S ANSWER BOX LOOKS CLOSED. It took no typing, and was drawn
++   white with the blue ring of the box being typed in. */
++[data-work-closed='true'] :is(math-field, input, textarea, select) {
++  background: var(--mm-surface-control) !important;
++  border: 1px dashed var(--mm-border-strong) !important;
++  box-shadow: none !important;
++  outline: none !important;
++}
++
+ math-field:focus-within {
+   outline: 3px solid color-mix(in srgb, var(--mm-focus) 35%, transparent);
+   outline-offset: 2px;
+diff --git a/src/platform/student/saveStatusModel.js b/src/platform/student/saveStatusModel.js
+index f9675e41cb3e65a8ff9f60fd737ddef588849218..0f201c761a5c732397cd549b0cf4c74f42596aad 100644
+--- a/src/platform/student/saveStatusModel.js
++++ b/src/platform/student/saveStatusModel.js
+@@ -311,6 +311,9 @@ export const describeRuntimeSaveLine = ({
+   }
+ };
+ 
++/** The same line where the section has closed: it never says to keep working. */
++export const saveLineWhenClosed = (line) => (typeof line === 'string' ? line.replace(/ You may keep working\.$/, '') : line);
++
+ /*
+  * A ROUTINE SAVE LINE (the owner, 2026-10-20; the W7-8 integrator's option).
+  * On a phone every line under the question takes its height from the work
+diff --git a/tests/platform/closedSectionLooksClosed.test.mjs b/tests/platform/closedSectionLooksClosed.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..db48add309257532d3799764c0011f71632bdbb5
+--- /dev/null
++++ b/tests/platform/closedSectionLooksClosed.test.mjs
+@@ -0,0 +1,29 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { describeRuntimeSaveLine, saveLineWhenClosed } from '../../src/platform/student/saveStatusModel.js';
++
++// A student on a Warm-Up question when it closed kept a white answer box with
++// the ring of the box being typed in, over "Draft saved on this device. You
++// may keep working." The box takes no typing (polish walk, row 322).
++const read = (path) => readFileSync(path, 'utf8');
++
++test('the save line never says to keep working in a closed section, and still says what is saved', () => {
++  assert.equal(saveLineWhenClosed(describeRuntimeSaveLine({ persistenceStatus: 'queued' })), 'Draft saved on this device.');
++  assert.equal(saveLineWhenClosed(describeRuntimeSaveLine({ persistenceStatus: 'syncing', pendingGradeCount: 1 })), 'Answer saved on this device · sending it to MathMaster.');
++  assert.doesNotMatch(saveLineWhenClosed(describeRuntimeSaveLine({ persistenceStatus: 'needs-review', outboxDepth: 1 })), /keep working/);
++  assert.equal(saveLineWhenClosed(null), null);
++  const workspace = read('src/app/student/assignmentWorkspaceView.jsx');
++  assert.match(workspace, /assignmentLocked=\{currentSectionClosed\}/);
++  assert.match(workspace, /currentSectionClosed \? saveLineWhenClosed\(studentSaveLine\) : studentSaveLine/);
++});
++
++test('a closed section\'s answer box is drawn closed; a finished correct answer is not', () => {
++  assert.match(read('src/QuestionEngine.jsx'), /data-work-closed=\{assignmentLocked && !isCorrect \? 'true' : undefined\}/);
++  const rule = read('src/index.css').match(/\[data-work-closed='true'\] :is\(math-field, input, textarea, select\) \{[^}]*\}/)[0];
++  for (const line of ['background: var(--mm-surface-control) !important', 'box-shadow: none !important', 'outline: none !important']) assert.ok(rule.includes(line), line);
++});
++
++test('a reason several lines long stays inside its frame', () => {
++  assert.match(read('src/App.css'), /\.mathmaster-question-attempt-strip \{[^}]*border-radius: 24px;/);
++});
+diff --git a/tests/platform/feedbackThatTeaches.test.mjs b/tests/platform/feedbackThatTeaches.test.mjs
+index 1aa25e870127b40e210ba753a08ab17468c73556..dddc07b8a9b6aa6e1793a6e4d51bc8b3c08e9b48 100644
+--- a/tests/platform/feedbackThatTeaches.test.mjs
++++ b/tests/platform/feedbackThatTeaches.test.mjs
+@@ -625,7 +625,8 @@ test('6. a hand comes down when its question locks without closing — DOL timer
+   // The hand belongs to the question it was raised on: another question shows
+   // "Ask my teacher", and only the question it was raised on can lower it.
+   assert.match(app, /helpRequested=\{helpRequest\?\.assignmentId === activeAssignmentId && helpRequest\?\.questionIndex === currentQuestionIndex\}/);
+-  assert.match(app, /assignmentLocked=\{!preview && \(\(currentIsDOL && dolState\.status === 'ended'\) \|\| \(currentIsWarmup && warmupState\.status !== 'active'\) \|\| currentSectionManuallyLocked\)\}/);
++  assert.match(app, /assignmentLocked=\{currentSectionClosed\}/);
++  assert.match(app, /const currentSectionClosed = !preview && \(\(currentIsDOL && dolState\.status === 'ended'\) \|\| \(currentIsWarmup && warmupState\.status !== 'active'\) \|\| currentSectionManuallyLocked\);/);
+ });
+ 
+ test('6. the teacher sees a raised hand: first in the Room view and first in Walkthrough, wherever the student is (PR #462 review M5)', () => {
+diff --git a/tests/platform/submitAndFinish.test.mjs b/tests/platform/submitAndFinish.test.mjs
+index 44bc0b292d2ebe2dfdbbbd17bac66195fc8b6fff..b951658dcee02f4f1bc321e34ac383dd19e95387 100644
+--- a/tests/platform/submitAndFinish.test.mjs
++++ b/tests/platform/submitAndFinish.test.mjs
+@@ -289,7 +289,7 @@ test('App wires the save line: the model it imports, an answer marked as sent on
+   // unsaved-work notice: draftSaveFailureNotice.test.mjs).
+   assert.match(region(app, 'const studentSaveLineShown = ', ';\n', 'when the line shows'), /^const studentSaveLineShown = studentPersistenceStatus !== 'idle'/);
+   const saveLine = region(workspace, '{!preview && studentSaveLineShown && (', '</p>', 'the save line');
+-  assert.match(saveLine, /\{studentSaveLine\s*\? studentSaveLine\s*: studentPersistenceStatus === 'rejected'/);
++  assert.match(saveLine, /\{studentSaveLine\s*\? \(currentSectionClosed \? saveLineWhenClosed\(studentSaveLine\) : studentSaveLine\)\s*: studentPersistenceStatus === 'rejected'/);
+   assert.doesNotMatch(saveLine, /Recorded by MathMaster|Syncing ·/);
+   // A routine save is not a second announcement of the result: the shown line
+   // is not a live region; one always-mounted region says only what needs the

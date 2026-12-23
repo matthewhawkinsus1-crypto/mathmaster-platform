@@ -295,3 +295,7 @@ Raised by audit ten on the solveLiteral patch, not fixed:
 | placeTiles | tiles, lines, boxes | Pre-Flight blocks | Pre-Flight blocks | 1 of 9 | never reached | Pre-Flight blocks | 1 of 9 |
 | matchTableGrid | columns, rows | Pre-Flight blocks | Pre-Flight blocks | 1 of 7 | never reached | Pre-Flight blocks | 1 of 7 |
 | operateOnFunctions | f, g, operations | import refuses | import refuses | 12 of 22 | never reached | import refuses | 12 of 22 |
+
+## Second job: polish rows (23 December 2026)
+
+21 of the 25 rows have a patch; the list, the words and the four without are in [polish-rows-patches/README.md](polish-rows-patches/README.md). The full test run on all 21 joined (tree `1f08bd7b389f`, main `0d0883f236ff`) is still going; lint and the switch ledger exit 0.

@@ -1,0 +1,177 @@
+diff --git a/docs/plans/switch-ledger/notes/recovery-counted-once.md b/docs/plans/switch-ledger/notes/recovery-counted-once.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..82afc0d0fed494c7bcb410ad27b24dec1b11ed1c
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/recovery-counted-once.md
+@@ -0,0 +1,7 @@
++# Home says a Recovery once (polish walk row 237)
++
++Box **a**: a visible change with no switch. **It waits for the owner's yes** to merge.
++
++The card, a count and a pop-up all said it, and the count included the one above. The pop-up still shows on every other screen.
++
++**Held by:** `recoveryHomeCount.test.mjs`, `studentRecoveryDiscovery.test.mjs`; each fails on `main`.
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index 4e73ae64c49cf992088ca2e5ae86455a12f1e098..ae57e987d265108d9c02a9f160a6e5043bc7f530 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"02068fe1da291af7","at":"+4691","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"157730773868c83e","at":"+4777","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
++{"key":"217e9b18a14d6247","at":"+1167","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"},
+ {"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
+ {"key":"6e5bb387d019a081","at":"+4685,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"a964f23d4c64b8e3","at":"+4754","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+diff --git a/docs/plans/switch-ledger/src/components/student/RecoveryOpportunities.jsx.json b/docs/plans/switch-ledger/src/components/student/RecoveryOpportunities.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..e425acd5fd33110bba92277f0832a28b67dce2ca
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/RecoveryOpportunities.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"2e7328b703fa807f","at":"+104,4","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"},
++{"key":"ab9bae175d4c7bf6","at":"+82","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..75467d9a768e7a9dc4130a512aa4e0ba8dcf4b3a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"432059c867eb569a","at":"+581","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryNotices.js.json b/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryNotices.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..eb056b3356a88fd298099c5f9c4aa6f31f5c9379
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryNotices.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"2dd644ed32138a94","at":"+103,4","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"},
++{"key":"e6e9eda3e9b32b6b","at":"+108,2","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"}
++]
+diff --git a/src/App.jsx b/src/App.jsx
+index 2e879f21820bc25b343a296ca6723c79dca61155..7d17668841810c91b293dac38b4dd0ab7687d4e9 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -1164,7 +1164,7 @@ function App() {
+       recoveryAnnouncedRef.current.add(`${user.id}:${opportunity.noticeKey}`);
+       markRecoveryNotified(user.id, opportunity);
+     });
+-    const notice = recoveryNotice(fresh);
++    const notice = recoveryNotice(fresh, { onHome: studentDashboardMode === 'assignments' });
+     if (notice) (notice.tone === 'success' ? toastSuccess : toastInfo)(notice.title, notice.message);
+   }, [studentRecoveryDiscovery, activeView, studentDashboardMode, user?.role, user?.id, toastInfo, toastSuccess]);
+ 
+diff --git a/src/components/student/RecoveryOpportunities.jsx b/src/components/student/RecoveryOpportunities.jsx
+index 00be77b60fc8bd524b4944d7b9408cd7fb1a319e..9d64cb9eaf5b554cb31a17100f7699c6ae3a065a 100644
+--- a/src/components/student/RecoveryOpportunities.jsx
++++ b/src/components/student/RecoveryOpportunities.jsx
+@@ -79,7 +79,7 @@ function RecoveryActionButton({ opportunity, onOpen }) {
+  * Home: every open Recovery, above the assignment lists, each with its next
+  * step. Shown only while there is something to act on.
+  */
+-export function RecoveryHomeSection({ opportunities = [], studentId = null, onOpen = null }) {
++export function RecoveryHomeSection({ opportunities = [], shownAbove = 0, studentId = null, onOpen = null }) {
+   const open = list(opportunities);
+   if (!open.length || !onOpen) return null;
+   return (
+@@ -101,7 +101,10 @@ export function RecoveryHomeSection({ opportunities = [], studentId = null, onOp
+       <div>
+         <div style={{ fontSize: 'calc(13 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase', color: 'var(--mm-success-text)' }}>🔁 Second chance</div>
+         <h2 id="recovery-home-heading" style={{ margin: '4px 0', color: 'var(--mm-text-strong)', overflowWrap: 'anywhere' }}>
+-          {open.length === 1 ? 'You have a Recovery open' : `You have ${open.length} Recoveries open`}
++          {/* One already offered as "Do this next" is not counted out of sight. */}
++          {shownAbove > 0
++            ? `You have ${open.length} more ${open.length === 1 ? 'Recovery' : 'Recoveries'} open`
++            : open.length === 1 ? 'You have a Recovery open' : `You have ${open.length} Recoveries open`}
+         </h2>
+         <p style={{ margin: 0, fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.5 }}>
+           A Warm-Up or exit ticket has closed, and you can earn a second try with new questions. A Recovery can only raise your score.
+diff --git a/src/components/student/StudentDashboardView.jsx b/src/components/student/StudentDashboardView.jsx
+index eaf2e33ca68d705779faa0886ab9df7b2ba85341..0af4d14087d85874f48181079bc16ba19716d856 100644
+--- a/src/components/student/StudentDashboardView.jsx
++++ b/src/components/student/StudentDashboardView.jsx
+@@ -578,6 +578,7 @@ export default function StudentDashboardView({
+           opportunities={(recoveryOpportunities || []).filter((opportunity) => !(
+             nextAction?.opensResult && opportunity.assignmentId === nextAction.assignment?.id
+           ))}
++          shownAbove={(recoveryOpportunities || []).filter((opportunity) => nextAction?.opensResult && opportunity.assignmentId === nextAction.assignment?.id).length}
+           studentId={student?.id || null}
+           onOpen={onOpenRecovery}
+         />
+diff --git a/src/platform/recovery/studentRecoveryNotices.js b/src/platform/recovery/studentRecoveryNotices.js
+index 1a7fe107b0fb05cc16b9e601f1cec5d6cec76c4b..faa992a0c07913af5bb129de9b85b6c1db72942d 100644
+--- a/src/platform/recovery/studentRecoveryNotices.js
++++ b/src/platform/recovery/studentRecoveryNotices.js
+@@ -100,9 +100,13 @@ export const groupRecoveryOpportunitiesByAssignment = (opportunities = []) => li
+  *
+  * One toast for everything new at once, never one per section: two Recoveries
+  * opening at the end of the same class period is one piece of news.
++ *
++ * Not over Home (`onHome`), whose own card for each Recovery is right there,
++ * marked NEW: the pop-up said "They are listed on Home" on Home, and half
++ * covered it on a phone. A question a teacher replaced is still said there.
+  */
+-export const recoveryNotice = (opportunities = []) => {
+-  const fresh = list(opportunities).filter((opportunity) => opportunity?.notify);
++export const recoveryNotice = (opportunities = [], { onHome = false } = {}) => {
++  const fresh = list(opportunities).filter((opportunity) => opportunity?.notify && (!onHome || opportunity.replacementIssued));
+   if (!fresh.length) return null;
+   if (fresh.length === 1) {
+     const [only] = fresh;
+diff --git a/tests/platform/recoveryHomeCount.test.mjs b/tests/platform/recoveryHomeCount.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..3df343653e9becc3400d2d8619ff830ffe68295b
+--- /dev/null
++++ b/tests/platform/recoveryHomeCount.test.mjs
+@@ -0,0 +1,22 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++
++// "3 Second chances", and "You have 2 Recoveries open" under it: the third
++// was the "Do this next" card above (polish walk, row 237).
++test('Home counts the Recoveries on its card as "more" when one is offered above', async () => {
++  const server = await createServer({ configFile: false, server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
++  try {
++    const { RecoveryHomeSection } = await server.ssrLoadModule('/src/components/student/RecoveryOpportunities.jsx');
++    const one = (key) => ({ key, assignmentId: key, section: 'dol', phase: 'available', label: 'Exit ticket Recovery', badge: 'LOCKED', assignmentTitle: key });
++    const heading = (count, shownAbove) => renderToStaticMarkup(React.createElement(RecoveryHomeSection, {
++      opportunities: ['a', 'b'].slice(0, count).map(one), shownAbove, onOpen: () => {},
++    })).match(/<h2[^>]*>([^<]*)<\/h2>/)[1];
++    assert.equal(heading(2, 1), 'You have 2 more Recoveries open');
++    assert.equal(heading(1, 1), 'You have 1 more Recovery open');
++    assert.equal(heading(2, 0), 'You have 2 Recoveries open');
++    assert.equal(heading(1, 0), 'You have a Recovery open');
++  } finally { await server.close(); }
++});
+diff --git a/tests/platform/studentRecoveryDiscovery.test.mjs b/tests/platform/studentRecoveryDiscovery.test.mjs
+index edee7e801e1c335857e39d1cddef31f0312fd62b..e500742839cea37fdfbe20f0daefa53fb519c00e 100644
+--- a/tests/platform/studentRecoveryDiscovery.test.mjs
++++ b/tests/platform/studentRecoveryDiscovery.test.mjs
+@@ -314,6 +314,11 @@ test('the announcement: one toast for everything new, never for work the student
+   const started = discover({ records: { 'asg-recovery': { dol: { section: 'dol', status: 'inProgress', opportunitiesUsed: 1 } } } })
+     .find((opportunity) => opportunity.section === 'dol');
+   assert.equal(recoveryNotice([started]), null);
++  // On Home each has its own card, marked NEW: no pop-up says "They are listed
++  // on Home" over it (polish walk, row 237). A replaced question is still said.
++  assert.equal(recoveryNotice(discover(), { onHome: true }), null);
++  const replaced = { ...first, replacementIssued: true };
++  assert.match(recoveryNotice([replaced, ...discover()], { onHome: true }).title, /: a new question$/);
+   assert.equal(recoveryNotice([]), null);
+ });
+ 
+@@ -622,7 +627,7 @@ test('a newly open Recovery is announced once, where the student chooses what to
+   assert.match(effect, /if \(isSecureExamActive\(\)\) return;/);
+   assert.match(effect, /!recoveryWasNotified\(user\.id, opportunity\)/);
+   assert.match(effect, /markRecoveryNotified\(user\.id, opportunity\)/);
+-  assert.match(effect, /recoveryNotice\(fresh\)/);
++  assert.match(effect, /recoveryNotice\(fresh, \{ onHome: studentDashboardMode === 'assignments' \}\)/);
+   assert.match(effect, /toastSuccess : toastInfo\)\(notice\.title, notice\.message\)/);
+   // Declared in app/screenScopes.js since the App split; App imports it.
+   assert.match(readFileSync(new URL('../../src/app/screenScopes.js', import.meta.url), 'utf8'), /^export const RECOVERY_ANNOUNCEMENT_MODES = new Set\(\['assignments', 'assignmentsCenter', 'grades'\]\);$/m);
