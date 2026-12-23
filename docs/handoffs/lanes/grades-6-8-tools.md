@@ -13,7 +13,7 @@ The owner's words: "Yes open the 6-8 tools lane." Build now, behind switches; de
 | 3 | Place a point on a number line, and 6 questions | Built, off (`PLACE_A_POINT`) | `slice-patches/GRADES-6-8-3-place-a-point-delivery.md` |
 | 4 | Five designs, one page each | Written, no code | `docs/plans/2026-12-22-grades-6-8-designs/README.md` |
 | 5 | Ten 8.10C drafts for Shapes on the Plane | Written, in neither bank; needs the new courses lane's two tool patches first | `slice-patches/GRADES-6-8-4-shapes-8-10C-drafts-delivery.md` |
-| 6 | Circle graphs (7.6G), and 5 questions | Built, off (`PATH_DATA_DISPLAYS`, the same switch as piece 2); lands after patch 3 | `slice-patches/GRADES-6-8-5-circle-graphs-delivery.md` |
+| 6 | Circle graphs (7.6G), and 5 questions | Built, off (`PATH_DATA_DISPLAYS`, the same switch as piece 2); lands after patch 3; both audits take it, final | `slice-patches/GRADES-6-8-5-circle-graphs-delivery.md` |
 
 ## How to turn on data displays or place a point
 

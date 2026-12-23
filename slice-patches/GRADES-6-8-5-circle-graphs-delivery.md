@@ -37,7 +37,7 @@ A circle graph whose percents do not make 100, with a part under a tenth of the 
 
 ## Audit
 
-This is the fourth cut (after `ed29b266ca7d`, `9b67e65d3d2f` and `1907600ffb59`).
+This is the fourth cut (after `ed29b266ca7d`, `9b67e65d3d2f` and `1907600ffb59`). **Both audits take it, final:** eight for the drawing, ten for the keys and the server half, with the switch off.
 
 - **Audit ten** took the five keys and the server half of the first cut, if its own full run is clean. It asked for two things before the switch goes on. Both are in: a percent copied from the graph is never the right answer, and the test holds the explanation, the limits and the percent signs.
 - **Audit eight** took the first cut with changes. All three are in: on a phone the words no longer shrink as text grows, a long title wraps, and a test holds the limit just under a tenth. On the third cut it asked for one more line: a long listed name lost its first letter. That is fixed, and the same name no longer loses its end at 320 wide. Every display now also follows a text size changed while the question is open, which patch 2 did not.
