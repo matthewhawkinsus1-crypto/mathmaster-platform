@@ -42,7 +42,7 @@ All cut for main `0d0883f236ff`; row numbers are the polish walk's. **Every one 
 
 The other thirteen add nothing (426 takes 1 byte off). No baseline is raised.
 
-**Audit eleven** (thirty-fifth round): nineteen TAKE; 452 TAKE WITH CHANGES, for one test. 452 is recut as `e13775cbed63` with that test: half-filled times on B Day, and in today's special times, each on its own. Taking either line out of `bellTimesToFix` now fails it. No source change. **For the owner to know: 450 changes what the roster migration writes (fewer classes).**
+**Audit eleven: all twenty are TAKE.** 452 was first TAKE WITH CHANGES, for one test. It was recut as `e13775cbed63` with that test: half-filled times on B Day, and in today's special times, each on its own. Taking either line out of `bellTimesToFix` now fails it. No source change. **For the owner to know: 450 changes what the roster migration writes (fewer classes).**
 
 **Looked at in a browser with the made-up school:** 231, 234, 237, 238, 322, 388, 412 and 485 (the review; not the live tile). **Not looked at with the fix in:** 454, 324 and N69, which rest on their tests.
 
