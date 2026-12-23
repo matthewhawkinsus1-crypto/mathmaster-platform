@@ -12,7 +12,7 @@
 
 ## Where it stands
 
-**The base moved to `main` `5e709c6d2` (23 December, 11:21).** Every patch here applies on it as it is, except ASVAB-FIVE-OVER-CONTENT-FIXES. The new trees are in [the patch table](../../../slice-patches/README.md). The full runs in progress stay on `c9734b4b6` and are labelled so. A shorter run on `5e709c6d2` is queued behind them.
+**The base moved again, to `main` `480698680` (23 December, 12:49).** Every patch here applies on it as it is, except ASVAB-FIVE-OVER-CONTENT-FIXES, which was already waiting. The new trees are in [the patch table](../../../slice-patches/README.md). Runs in progress stay on `c9734b4b6` and are labelled so. The run queued for `5e709c6d2` was moved to `480698680` before it began.
 
 **Gated.** On `main` `e9327740c` with all of it on: 22,213 tests, 22,211 pass, 0 fail, 2 skipped, all four shards in one run. Lint and build exit 0, and the first load does not change by a byte. What was and was not run is in [the patch table](../../../slice-patches/README.md).
 

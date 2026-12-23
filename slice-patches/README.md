@@ -38,17 +38,20 @@ Bases: `main` is `c9734b4b6` for the checker and `e9327740c` for the ASVAB files
 - One line is added to a safety list, `tests/platform/operatorToolDefaults.test.mjs`: the tool refuses when run with no flags.
 - No server function and no page changes. First load: 0 bytes, since nothing the app loads is touched.
 
-### On `main` `5e709c6d2`
+### On `main` `480698680`
 
-Nothing had to be cut again.
+`main` moved a third time (12:49, 23 December). Nothing had to be cut again.
 
-| Patch | Tree on `5e709c6d2` |
+| Patch | Tree on `480698680` |
 |---|---|
-| ASVAB-1, 2, 3, 5, 6, in that order | `07a0591cea89`, `06643d97e51a`, `188f558a8f74`, `6137d7d60952`, `39edb959b54b` |
-| ASVAB-FIVE-ON-MAIN | `fab2a4c2c23b` |
-| The two SECURE-TEST patches, then WHOLE-BANK-CHECKER | `c97b9d40d977` |
-| PATH-A, then PATH-B, then EXAM-PRACTICE-COMES-LATER | `ec149f0bb965`, `ce4a73ef2e11`, `187a436838e7` |
-| EXAM-PRACTICE-COMES-LATER alone | `7cc8d3c6f2f9` |
+| ASVAB-1, 2, 3, 5, 6, in that order | `af7c24253db0`, `cdc3b1b70657`, `41ff65870a10`, `f344ba7b0e0a`, `565127c2a2b8` |
+| ASVAB-FIVE-ON-MAIN | `1122c4a127e4` |
+| The two SECURE-TEST patches, then WHOLE-BANK-CHECKER | `f3176c6e1b05` |
+| PATH-A, then PATH-B, then EXAM-PRACTICE-COMES-LATER | `a28b64cb2fa8`, `07e843684a66`, `44afba1aed31` |
+| EXAM-PRACTICE-COMES-LATER alone; REPORT-SAVED-PATH-SETTINGS alone | `908eec80d6ac`; `3cbdf5e94b75` |
+| All of them together, with the answer record written again | `49f6bc7f01d5`. The switch ledger is clean |
+
+The run on this last tree is queued: tests/tools, the plain checks, the tests near these patches, the My Math Path and Test Cycle emulator suites, the rules suite, and CI's emulator-backed browser jobs nearest them.
 
 ### HELD: My Math Path practice that will not open
 
@@ -75,7 +78,14 @@ All wait for the integrator's word and the owner's yes. Base `main` `c9734b4b6`.
 | path-release | exit 0, 4 pass | exit 0, 4 pass |
 | path-choice-report | exit 0, 5 pass | exit 0, 5 pass |
 
-**Each new test was seen red without its fix.** The exam-bank case stores 45 made-up questions whose ids sort ahead of algebra's: red on `main`, green with A. The sentence's test is 3 of 4 red without the change. Full gates are running; results will replace this sentence.
+**Each new test was seen red without its fix.** The exam-bank case stores 45 made-up questions whose ids sort ahead of algebra's: red on `main`, green with A. The sentence's test is 3 of 4 red without the change. 
+
+| Full gates on `c9734b4b6` | A, B and the sentence together | A alone |
+|---|---|---|
+| tests/platform | 22,223 tests, 22,221 pass, 0 fail, 2 skipped | running |
+| tests/tools, the plain checks, the ledger, the writing check, lint, build, first-load budget | all exit 0 | exit 0 so far |
+
+`main` alone is green on that commit in CI (run 51305968648).
 
 `PATH-OPEN-SKILLS-START-TEST.patch` is replaced: its course part is in A and its exam part in B.
 
