@@ -79,7 +79,7 @@ The full suite is still running. Nothing here is ready for an audit until this l
 
 **What ran**
 
-- **New tests, 21, each cut on main:** 4, 7, 6, 1, 2 and 1. With the change taken out, in 26 ways, a test turned red each time.
+- **New tests, 21, each cut on main:** 4, 7, 6, 1, 2 and 1. With the change taken out, in 24 ways, a test turned red each time.
 - **First load, by content with file names held still:** 0 bytes and no file changed, on all three pages, for each cut and for all six with the repair pair. The first try added 14 to 43 bytes; the helpers now sit in files both screens already load, and the question's words load when the editor opens.
 - **Together:** the six over the repair pair join with no conflict in a product or test file. Three ledger records meet (`AssignmentQuestionEditorBase.jsx`, `AssignmentQuestionEditor.jsx`, `IncompleteAssignmentRepairCenter.jsx`) and need every entry kept. Ledger 0 on the joined tree, `17c5ad07f679`. The two places NOTICES-ABOVE-THE-BUTTONS changes in the editor still apply.
 - **On screen:** the six with the repair pair, a production build behind the sealed rig, sign-in, then Assignments, ⋮, Edit Questions, and an upload that needs a repair. 1366 by 768; the cards also at 1024 by 768. The built-in Solving Linear Equations (37 questions) shows no blank and no code word. Nothing was asked of an outside host.
