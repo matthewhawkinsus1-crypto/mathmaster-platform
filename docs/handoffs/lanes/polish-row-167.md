@@ -153,8 +153,30 @@ There is no cut of L for after A and B2: it clashes there in that record only, a
 
 - **Built files that differ between the two trees:** 3 of 740, `QuestionEngine`, `ToolShell` and `SupportedText`, and the build's list of files.
 - **Of the 82 jobs,** by following the imports of the pages each names: 62 name a page that directly imports a changed source file, 17 can reach one only through the whole app, on demand, and 3 none. This counts every page a check mentions, so 62 is the most it can be.
-- **Run here, nearest first, 40 jobs:** the keyboard and names job (it holds `closedVerdictChip.mjs`), the 12 student runtime jobs, submit and finish, question families, the student journeys, the 10 Work View jobs, the student large-text jobs, contrast and target size, and focus not obscured. **None has run yet.**
-- **Not decided:** the other 42. The lead is asked.
+- **Run here first, nearest first, 40 jobs:** the keyboard and names job (it holds `closedVerdictChip.mjs`), the 12 student runtime jobs, submit and finish, question families, the student journeys, the 10 Work View jobs, the student large-text jobs, contrast and target size, and focus not obscured. **None has run yet.**
+- **The other 42, by the lead's ruling:** 28 directly import a changed file, 11 reach one only on demand and 3 not at all (I first told the lead "about 29 and 13"). The 14 are cited from the student screens lane. The 28 were read, below: **11 join the run here, which makes 51; 17 are cited, which makes 31.** Nothing is cited as passed until that lane has sent the result.
+
+The three questions, asked of each of the 28: does any step (1) close a question so a verdict is drawn, (2) reach a last try, (3) open a question on a phone or upright tablet and close it, or measure the laptop's bottom bar? Read from the drivers, not from a run. Where I could not rule it out I wrote yes.
+
+| Job | Any yes? | What its checks do |
+| --- | --- | --- |
+| keyboard-sweep, chromebook 1, 2 and 3 | **Yes: run** | Answers every tool with keys inside the assignment screen and presses every Submit, so a question can close; walks past the bottom bar |
+| keyboard-sweep, phone 1, 2 and 3 | **Yes: run** | The same at 390 by 844 with touch |
+| interactive capabilities, `capabilities` | **Yes: run** | The 3 by 3 systems check submits a finished answer and waits for "Correct" |
+| live-challenge-option-b, `browser` | **Yes: run** | A pupil at 390 by 844 answers rounds in the real question screen, and each round closes |
+| secured-tool-browser-contract | **Yes: run** | Submits right answers, one of them at 390 by 844, and measures the page after the question has closed |
+| pass3-test-cycle-lifecycle | **Yes: run** | Corrections are answered wrong, then right, with verdicts shown |
+| pass3-live-challenge-shell | **Yes: run** | A Solver Race on two phones waits for the verdict of a real Submit |
+| accessibility-ratchet | No: cite | Opens questions, a test and a live round, and reads them unanswered; its own keyboard page holds no question |
+| accessibility-contrast-dark | No: cite | The same scenes in the dark theme; no question is answered, so the verdict A recolours is never drawn |
+| teacher-large-text 1, 2 and 3 | No: cite | Teacher screens only; the text and target-size checks, no Submit |
+| math-tools-lab, lab-contrast and lab-contrast-dark | No: cite | Each tool is opened fresh in the teacher's lab, and enlarged; no Submit |
+| new-teacher-view | No: cite | The new teacher view's own screens; no question answered |
+| browser-readability | No: cite | Tools opened fresh and drawn on, then app screens in light and dark; no Submit |
+| forced-colours, desktop and phone | No: cite | The same unanswered scenes, and drawings, under forced colours |
+| forced-colours-lab, desktop and phone | No: cite | The lab's tools opened fresh |
+| pass3-test-cycle-rich-tools | No: cite | A secure test at three sizes. It is handed in from the review page and goes to "Test submitted"; no closed question and no verdict is ever drawn |
+| pass3-graph-feature-rush and pass3-graph-the-line | No: cite | The games' own full-screen rounds, not the question screen A and B change |
 
  Main's own CI run on `c9734b4b6` (51305968648) passed: 101 jobs, 0 failed, 3 nightly ones skipped. It is the only green main to cite: the runs on the later ones had not finished at 13:16.
 
