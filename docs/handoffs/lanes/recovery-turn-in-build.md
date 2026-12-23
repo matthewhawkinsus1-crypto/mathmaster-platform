@@ -2,6 +2,31 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 06:22 UTC: cuts 7 and 8 again, now with the grey heading; all ten apply on main `2e9ff54b9927`
+
+**The hashes of cuts 7 and 8 in the entry below are replaced by these.** Same base: main `e9327740c` with the four approved patches (tree `ba4eda619f96`). Both are held: no owner's yes, not yet audited.
+
+| Cut | Patch, in `slice-patches/held/` | sha256 | Tree after |
+|---|---|---|---|
+| 7 | `cut-7-HELD-recovery-ended-on-a-closed-lesson.patch` | `0ce5f14f13b0b754a5d2d17abc020d2733edf0ddffaa8cea60bdf5237c305d98` | `9d614b890f047189bafd819c7b120dc130e02e3c` |
+| 8, on top of cut 7 | `cut-8-HELD-fresh-versions-words-ON-TOP-OF-CUT-7.patch` | `25ec7799eb4aafd8ca64df66675834b0c77a8f8251d42a86e95c0ea97119bb21` | `303cf52c21d8796669f28fbc3c3b62c525d31135` |
+
+- **What changed in cut 7:** the grey heading reads "Warm-Up Recovery ended · DOL Recovery ended" on a closed lesson. One function, `recoveryEndedOn`, decides it for the heading and for the panel. `AssignmentHub.jsx` changes in two lines (233 and 235), as the lanes lead ruled at 06:20 UTC.
+- **Cut 8 did not apply on the new cut 7** (one ledger file), so it is cut again. Its code, test and words are the same.
+- **Ran, each cut:** its test file exit 0, 14 pass; lint exit 0; ledger exit 0 against the four and against main `e9327740c`; build exit 0; first load 0 bytes against the four. Cut 7 broken on purpose: 12 of 12 red. Cut 8 changes one string, and its test pins it.
+- **Audit one has TAKEN cuts 1C and 9** as they are. Cut 9 still needs the owner's yes to its words.
+
+**On main `2e9ff54b9927`,** each `git apply` exit 0:
+
+| What | Tree | Ledger |
+|---|---|---|
+| The four approved | `bafa8b88e1cfc84590fb11da2b68e7507c174e4f` | exit 0 |
+| All ten: the four, 1C, 5, 6, 7, 8, 9 | `1ab7277a66971226ea9181758ab62d6adb2b9661` | exit 0 against the four |
+
+That main (#929) touches no file of mine. All ten there: build exit 0; first load against that main 39, 77 and 160 bytes smaller (sign-in, student, teacher). **The full platform suite on all ten there is still running.**
+
+**Pictures:** the `-after` pictures of `closed-lesson` and `class-list` are taken again the same way (visitors' own demo build, proved block), with the phone at 200% text added. No sideways scroll, no page errors.
+
 ## 2026-12-23, 06:14 UTC: cut 1C and three small cuts, all HELD; the "opens again" design is CONFIRMED by audit one
 
 **None of these four has the owner's yes or an audit yet.** Base for all: main `e9327740c` with the four approved patches in order (tree `ba4eda619f96f18243453c7b3192537ac33747ea`). The four keep their hashes.
@@ -42,7 +67,7 @@ All ten (the four, 1C, 5, 6, 7, 8, 9) on main `e9327740c`: tree `7ab62a873e87221
 - **Emulator, on cut 1C:** `sectionRecoveryTurnIn` exit 0, 24 pass; `sectionRecoveryPlatformFailure` and `misconceptionEvidenceRecovery` exit 0, 8 pass. Not run: the rules suite and the other emulator files.
 - **For the integrator:** cut 1C rewrites rows of cut 1, so in one pull request with it the ledger against main exits 1. Merged after it, 0. Cuts 7, 8 and 9 exit 0 against main too.
 
-**Not finished in cut 7.** The grey heading right above still says "Warm-Up Recovery ready · DOL Recovery ready" (`closed-lesson-after-laptop.jpg`). It is `AssignmentHub.jsx:233`, two lines above the one place I am cleared for. I have asked the lanes lead.
+**Not finished in cut 7** here: the grey heading. Done in the entry above.
 
 **The design** (`docs/plans/2026-12-23-recovery-opens-again-design.md`): audit one, on the third version: CONFIRMED, "ready to build from". Its four small corrections are in. The test written ahead has 29 tests, 25 red on purpose. Nothing is built; it waits for the integrator's word on the files, the marking fix, cut 1 and cut 1C.
 

@@ -13,22 +13,21 @@ index 000000000..6fb131c73
 +- Test: `tests/platform/recoveryV2Visibility.test.mjs`.
 +- This cut goes on top of the one that ends "Ready" on a closed lesson: both add rows to one ledger file.
 diff --git a/docs/plans/switch-ledger/src/platform/recovery/recoveryReadinessCopy.js.json b/docs/plans/switch-ledger/src/platform/recovery/recoveryReadinessCopy.js.json
-index 6b874f574..1bffa783e 100644
+index 39e44b3e7..79cb106dc 100644
 --- a/docs/plans/switch-ledger/src/platform/recovery/recoveryReadinessCopy.js.json
 +++ b/docs/plans/switch-ledger/src/platform/recovery/recoveryReadinessCopy.js.json
-@@ -1,6 +1,7 @@
+@@ -1,5 +1,6 @@
  [
  {"key":"291c6891e1a1c682","at":"+61,2","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. A closed lesson says Recovery has ended, not \"Ready\" in green; no grade is read or changed (tests/platform/recoveryV2Visibility.test.mjs)"},
- {"key":"2a4a049e5e7534c2","at":"+18,4","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. A closed lesson says Recovery has ended, not \"Ready\" in green; no grade is read or changed (tests/platform/recoveryV2Visibility.test.mjs)"},
-+{"key":"2dc0fa5bbf865406","at":"+35","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. Plain words for a question that has its own Question Family (tests/platform/recoveryV2Visibility.test.mjs)"},
++{"key":"2dc0fa5bbf865406","at":"+44","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. Plain words for a question that has its own Question Family (tests/platform/recoveryV2Visibility.test.mjs)"},
+ {"key":"83cd77939d90178a","at":"+63","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. A closed lesson says Recovery has ended, not \"Ready\" in green; no grade is read or changed (tests/platform/recoveryV2Visibility.test.mjs)"},
  {"key":"a5f3c5cb9192eb03","at":"+64","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. A closed lesson says Recovery has ended, not \"Ready\" in green; no grade is read or changed (tests/platform/recoveryV2Visibility.test.mjs)"},
- {"key":"f1cd3bd81db4a946","at":"+67,3","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. A closed lesson says Recovery has ended, not \"Ready\" in green; no grade is read or changed (tests/platform/recoveryV2Visibility.test.mjs)"}
- ]
+ {"key":"d205df4a17121df5","at":"+19,12","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. A closed lesson says Recovery has ended, not \"Ready\" in green; no grade is read or changed (tests/platform/recoveryV2Visibility.test.mjs)"},
 diff --git a/src/platform/recovery/recoveryReadinessCopy.js b/src/platform/recovery/recoveryReadinessCopy.js
-index 03de2a532..f3b50cddf 100644
+index 970325b34..cc66e6a8a 100644
 --- a/src/platform/recovery/recoveryReadinessCopy.js
 +++ b/src/platform/recovery/recoveryReadinessCopy.js
-@@ -32,7 +32,7 @@ export const recoveryRowLabel = (row = {}, context = 'authoring') => {
+@@ -41,7 +41,7 @@ export const recoveryRowLabel = (row = {}, context = 'authoring') => {
    const live = context === 'live';
    switch (row.status) {
      case 'family':
@@ -38,10 +37,10 @@ index 03de2a532..f3b50cddf 100644
        return 'ready — prepared Recovery versions';
      case 'add':
 diff --git a/tests/platform/recoveryV2Visibility.test.mjs b/tests/platform/recoveryV2Visibility.test.mjs
-index a41a26fc2..052837bc1 100644
+index 638425fc2..1d3e2bd31 100644
 --- a/tests/platform/recoveryV2Visibility.test.mjs
 +++ b/tests/platform/recoveryV2Visibility.test.mjs
-@@ -64,7 +64,8 @@ test('a planned Recovery is "ready" in Pre-Flight (creation stores it) and "not
+@@ -65,7 +65,8 @@ test('a planned Recovery is "ready" in Pre-Flight (creation stores it) and "not
    assert.match(recoveryRowLabel({ status: 'add' }, 'live'), /^not ready yet — MathMaster can add Recovery versions without changing the question \(Prepare Recovery\)/);
    assert.match(recoveryRowLabel({ status: 'replace' }, 'live'), /^not ready — the question changed after its Recovery was prepared/);
    assert.match(recoveryRowLabel({ status: 'kept' }, 'live'), /^ready/);
