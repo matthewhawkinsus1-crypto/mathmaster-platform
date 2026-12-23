@@ -10,32 +10,42 @@ index c99e7167f..61419c849 100644
  {"key":"8fa39f61592f1529","at":"+1061","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
  {"key":"b495fb8bac275c11","at":"+1139,4","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
  {"key":"caffd28d14237819","at":"+1034,6","box":"c","what":"The same two files of secure questions, given one name so the hold reads the same list"},
+diff --git a/docs/plans/switch-ledger/functions/lib/testOnlyQuestions.js.json b/docs/plans/switch-ledger/functions/lib/testOnlyQuestions.js.json
+index 66b14c2ce..71acd82d0 100644
+--- a/docs/plans/switch-ledger/functions/lib/testOnlyQuestions.js.json
++++ b/docs/plans/switch-ledger/functions/lib/testOnlyQuestions.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"bb6ae156e68139df","at":"+1,54 (added)","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"}
++{"key":"a89ab9d22a4d17c8","at":"+1,71 (added)","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"}
+ ]
 diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
-index abb9505d9..fdaa5103e 100644
+index abb9505d9..39a15c05b 100644
 --- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
-@@ -4,11 +4,13 @@
- {"key":"17850878d6ec0603","at":"+42","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+@@ -1,11 +1,13 @@
+ [
+ {"key":"00e071a8377d55ab","at":"+2677","box":"d","what":"Secure Test questions stay out of practice and live games"},
++{"key":"0ac273cf296ac555","at":"+1041,52","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
+ {"key":"0ad932817343172b","at":"+385","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+-{"key":"17850878d6ec0603","at":"+42","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
  {"key":"51f1fd9cea633622","at":"+3722","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
  {"key":"5ef3e92a302c56d6","at":"+1504,81","box":"b","what":"suggestMyGoals, setMyGoal and getMyGoal: behind studentGoals (off), the known-district check (stamping off as shipped refuses too), a deactivated row refused, and setMyGoal also behind GOAL_WRITES_UNLOCKED (false until merges and resets handle goals, S1b)"},
 +{"key":"5f0979be9d5f0c1e","at":"+52","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
  {"key":"65295229dae7d77e","at":"+3646,17","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
  {"key":"690caaf76916af78","at":"+3718,3","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
++{"key":"6b4e5144012543b0","at":"+42","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
  {"key":"6c97959e4100454f","at":"+1150,2","box":"d","what":"Secure Test questions stay out of practice and live games"},
  {"key":"704892679ed1b335","at":"+10","box":"c","what":"Timestamp joins the firebase-admin/firestore import, for the words' time-to-live date; nothing else reads it"},
  {"key":"858c6e81d1a8e49d","at":"+370,3","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
-+{"key":"8d3b6527f2fe2e1a","at":"+1041,55","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
- {"key":"92f340791b34f2d6","at":"+3705,3","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
- {"key":"94cda5cb7c7a60ee","at":"+2593,3","box":"d","what":"Secure Test questions stay out of practice, and My Math Path looks at every question a skill has"},
- {"key":"99e50248a5067cd3","at":"+358","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
 diff --git a/docs/plans/switch-ledger/functions/shared/heldSecureQuestions.mjs.json b/docs/plans/switch-ledger/functions/shared/heldSecureQuestions.mjs.json
-index acb4a4914..8ba4b8a78 100644
+index acb4a4914..c58916e7c 100644
 --- a/docs/plans/switch-ledger/functions/shared/heldSecureQuestions.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/heldSecureQuestions.mjs.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"0eb218c27336be05","at":"+1,61 (added)","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones is not given or started. Also its Corrections, for a student who never began it"}
-+{"key":"5cb5f8086ddd3867","at":"+1,67 (added)","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"}
++{"key":"0eb218c27336be05","at":"+1,61 (added)","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/rolePolicy.mjs.json b/docs/plans/switch-ledger/functions/shared/rolePolicy.mjs.json
 new file mode 100644
@@ -89,10 +99,52 @@ index d81e40615..7931cbe01 100644
    loadClasses,
    loadTestCycleAssignment,
    lookupJoinCode,
+diff --git a/functions/lib/testOnlyQuestions.js b/functions/lib/testOnlyQuestions.js
+index 224f27f53..9e2ab24fb 100644
+--- a/functions/lib/testOnlyQuestions.js
++++ b/functions/lib/testOnlyQuestions.js
+@@ -1,5 +1,8 @@
+ "use strict";
+ 
++const { isDeepStrictEqual } = require("node:util");
++const { compilePathRecordForStorage } = require("./pathFirestoreShape");
++
+ /*
+  * SECURE TEST QUESTIONS STAY OUT OF PRACTICE AND LIVE GAMES.
+  *
+@@ -51,4 +54,18 @@ async function practiceBankWindow(query, size) {
+ /** The collection a question belongs in. */
+ const collectionForQuestion = (question) => (isTestOnlyQuestion(question) ? SECURE_TEST_QUESTIONS : "pathQuestionBank");
+ 
+-module.exports = { PRACTICE_BANK_WINDOW, SECURE_TEST_QUESTIONS, collectionForQuestion, isTestOnlyQuestion, practiceBankWindow };
++/** What an import adds to a question. Everything else in a stored document is the question. */
++const ADDED_BY_IMPORT = Object.freeze(["seededAt", "seededBy"]);
++
++/**
++ * Is this stored document the bundled question, whole? Any difference (its
++ * marking, its hints, a withdrawal) means the bank has the only copy of it.
++ */
++const isBundledCopy = (stored, bundled) => {
++  const { document } = compilePathRecordForStorage(bundled);
++  if (!document) return false;
++  const content = ({ id: _id, ...fields }) => Object.fromEntries(Object.entries(fields).filter(([key]) => !ADDED_BY_IMPORT.includes(key)));
++  return isDeepStrictEqual(content(stored), content({ ...document, active: document.active !== false }));
++};
++
++module.exports = { PRACTICE_BANK_WINDOW, SECURE_TEST_QUESTIONS, collectionForQuestion, isBundledCopy, isTestOnlyQuestion, practiceBankWindow };
 diff --git a/functions/mathPathFunctions.js b/functions/mathPathFunctions.js
-index 045f72de3..a74987852 100644
+index 045f72de3..6ea04a130 100644
 --- a/functions/mathPathFunctions.js
 +++ b/functions/mathPathFunctions.js
+@@ -41,7 +41,7 @@ const pathSessionLock = require("./lib/pathSessionLock");
+ const favourableMastery = require("./lib/favourableMastery");
+ const weeklyPathSync = require("./lib/weeklyPathSync");
+ const ccmrAssignmentBank = require("./lib/ccmrAssignmentBank");
+-const { PRACTICE_BANK_WINDOW, SECURE_TEST_QUESTIONS, collectionForQuestion, isTestOnlyQuestion, practiceBankWindow } = require("./lib/testOnlyQuestions");
++const { PRACTICE_BANK_WINDOW, SECURE_TEST_QUESTIONS, collectionForQuestion, isBundledCopy, isTestOnlyQuestion, practiceBankWindow } = require("./lib/testOnlyQuestions");
+ const {
+   ASVAB_PATH_SEED_FILE,
+   CLASS_COLLECTION,
 @@ -51,6 +51,7 @@ const {
    loadBuiltInCoursePathSeed,
    loadBuiltInStarterPathSeed,
@@ -101,7 +153,7 @@ index 045f72de3..a74987852 100644
    requireClassTeacher,
    requireRootAdmin,
    requireDistrictFeature,
-@@ -1045,6 +1046,61 @@ exports.withdrawQuestionFromPathBank = onCall(withCallerDistrict("withdrawQuesti
+@@ -1045,6 +1046,58 @@ exports.withdrawQuestionFromPathBank = onCall(withCallerDistrict("withdrawQuesti
    return { bankId, active: false, leftShort };
  }));
  
@@ -112,8 +164,8 @@ index 045f72de3..a74987852 100644
 + * It looks first and says how many there are; it deletes only when it is sent
 + * back the number it gave (`removeCount`), so nothing goes that the
 + * administrator has not been shown. It takes a question only when nothing is
-+ * lost: the Tests' own collection has it, or every version of it is one the
-+ * bundled seeds hold. Any other stays, and is named. Tests already given keep
++ * lost: the Tests' own collection has it, or it is, field for field, the one in
++ * the bundled seeds. Any other stays, and is named. Tests already given keep
 + * their own copies of what they issued.
 + */
 +exports.removeTestQuestionsFromPathBank = onCall(withCallerDistrict("removeTestQuestionsFromPathBank", async (request) => {
@@ -124,13 +176,10 @@ index 045f72de3..a74987852 100644
 +  const inBank = marks.length ? (await db.getAll(...marks.map(({ ref }) => ref))).filter((snapshot) => snapshot.exists) : [];
 +  const heldElsewhere = new Set();
 +  if (inBank.length) {
-+    const { holdsOnlyPublishedVersions } = await import("./shared/heldSecureQuestions.mjs");
 +    const published = new Map(publishedSecureSeeds().map((family) => [family.id, family]));
 +    inBank.forEach((snapshot) => {
 +      const family = published.get(snapshot.id);
-+      if (!family) return;
-+      const stored = compilePathRecordForStorage(family).document || family;
-+      if (holdsOnlyPublishedVersions(snapshot.data(), stored)) heldElsewhere.add(snapshot.id);
++      if (family && isBundledCopy(snapshot.data(), family)) heldElsewhere.add(snapshot.id);
 +    });
 +    const moved = await db.getAll(...inBank.map(({ id }) => db.collection(SECURE_TEST_QUESTIONS).doc(id)));
 +    moved.forEach((snapshot) => { if (snapshot.exists) heldElsewhere.add(snapshot.id); });
@@ -163,23 +212,6 @@ index 045f72de3..a74987852 100644
  /**
   * Recompute the coverage index from the secure Path bank.
   *
-diff --git a/functions/shared/heldSecureQuestions.mjs b/functions/shared/heldSecureQuestions.mjs
-index ad0bfbddf..0679091aa 100644
---- a/functions/shared/heldSecureQuestions.mjs
-+++ b/functions/shared/heldSecureQuestions.mjs
-@@ -49,6 +49,12 @@ export const isPublishedQuestion = (family, index) => {
-   return versionsOf(family).some((version) => index.words.has(wordsKey(version)) || numbers?.has(numbersKey(version)) === true);
- };
- 
-+/** Is every version of this question also a version of the published one? Then deleting this copy loses nothing. */
-+export const holdsOnlyPublishedVersions = (family, published) => {
-+  const words = new Set(versionsOf(published).map(wordsKey));
-+  return versionsOf(family).every((version) => words.has(wordsKey(version)));
-+};
-+
- /** The sentence for a Test that would draw any held question; null for every other Test. */
- export const testHoldMessage = (families, index) => (list(families).some((family) => isPublishedQuestion(family, index)) ? TEST_ON_HOLD : null);
- 
 diff --git a/functions/shared/rolePolicy.mjs b/functions/shared/rolePolicy.mjs
 index 79e1bf30a..53c942b33 100644
 --- a/functions/shared/rolePolicy.mjs
@@ -318,7 +350,7 @@ index 9ee257935..cdac3f8e3 100644
    promoteQuestionToPathBank: { module: 'mathPathFunctions.js', ...noRecordId('Retired: refuses every caller (failed-precondition, assignment-path-promotion-retired).') },
  
 diff --git a/tests/integration/myPathJourney/secureTestQuestions.test.mjs b/tests/integration/myPathJourney/secureTestQuestions.test.mjs
-index a7d9fca2f..07a1eedd9 100644
+index a7d9fca2f..49a0a198d 100644
 --- a/tests/integration/myPathJourney/secureTestQuestions.test.mjs
 +++ b/tests/integration/myPathJourney/secureTestQuestions.test.mjs
 @@ -67,6 +67,21 @@ const oldOnesInTheBank = async () => {
@@ -361,7 +393,7 @@ index a7d9fca2f..07a1eedd9 100644
    const { questionInstance } = await fns.issueSecureExamQuestion.run(asStudent({ examSessionId, position: 0 }));
    assert.ok(questionInstance.prompt.startsWith(MARK), 'the imported question, not the one in the bank');
  });
-@@ -145,3 +151,116 @@ test('My Math Path and Live Challenge never see the closed collection', async ()
+@@ -145,3 +151,130 @@ test('My Math Path and Live Challenge never see the closed collection', async ()
      .then(() => null, (error) => error);
    assert.match(String(path?.message), /not published|No active secure question family/);
  });
@@ -445,6 +477,9 @@ index a7d9fca2f..07a1eedd9 100644
 +
 +const inTheBank = (family, data = {}) => db.collection(BANK).doc(family.id).set({ ...compilePathRecordForStorage(family).document, ...data });
 +
++/** As the import stored it before Test questions had a place of their own. */
++const importedBefore = (family) => { const { id: _id, ...fields } = compilePathRecordForStorage(family).document; return db.collection(BANK).doc(family.id).set({ ...fields, seededAt: new Date(), seededBy: 'someone' }); };
++
 +test('new numbers that only the bank holds are never removed, though the question has a published id', async () => {
 +  // One question new in every version, one new in a single version, one as published.
 +  const half = { ...published[1], variants: [...published[1].variants.slice(1), fresh[1].variants[0]] };
@@ -456,9 +491,20 @@ index a7d9fca2f..07a1eedd9 100644
 +  assert.equal((await removing()).removable, 2);
 +});
 +
++test('a change of any kind made only in the bank keeps the question there: its marking, its worked solution, a withdrawal', async () => {
++  const marked = structuredClone(published[0]);
++  marked.variants[0].responseFields[0].acceptedAnswers = ['another right answer'];
++  const reviewed = { ...published[1], solutionReview: { ...(published[1].solutionReview || {}), note: 'corrected' } };
++  await Promise.all([inTheBank(marked), inTheBank(reviewed), inTheBank(published[2], { active: false, withdrawnAt: 1 }), importedBefore(published[3])]);
++  assert.deepEqual(await removing(), { found: 4, removable: 1, onlyHere: [published[0].id, published[1].id, published[2].id].sort(), removed: 0 });
++  await removing({ removeCount: 1 });
++  assert.equal((await idsIn(BANK)).length, 3);
++});
++
 +test('a mark spelled another way is found too', async () => {
 +  await Promise.all([inTheBank(published[0], { activityRole: 'TEST' }), inTheBank(published[1], { activityRole: ' Test ' }), inTheBank(practice)]);
 +  assert.equal((await removing()).found, 2);
++  await importing(published.slice(0, 2));
 +  await removing({ removeCount: 2 });
 +  assert.deepEqual(await idsIn(BANK), [practice.id]);
 +});

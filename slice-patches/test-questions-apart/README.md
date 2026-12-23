@@ -36,8 +36,8 @@ Secure Test questions stay out of practice and live games: the next two parts.
 | | -2 | -3 |
 | --- | --- | --- |
 | Base | main `c9734b4b6bbe`, then SECURE-TEST-ON-HOLD, CORRECTIONS-ON-HOLD, TEST-QUESTIONS-APART, WHOLE-SKILL-IS-READ (tree `249ca8861d76`) | -2 |
-| Tree after it | `293cf1aa7488` | `e6d1d7682fc3` |
-| sha256 | `87cb15b3df38f19e95598b986de4d653d4f582a39e3f054ad97eddd824efb5bf` | `2cf32e16f16c8833968ade927b0a27b47d7e1531574eb98b3ca8f9101e8be11e` |
+| Tree after it | `293cf1aa7488` | `a90794e7d4e3` |
+| sha256 | `87cb15b3df38f19e95598b986de4d653d4f582a39e3f054ad97eddd824efb5bf` | `81a4cf9cc1ee03a7f27ee59335b369942de714153a45581974041db7937a997b` |
 | Switch ledger | box (d), a fix. No switch | the same |
 | Ledger files | Written for the whole set, in this order. If an earlier patch merges by itself, write them again | the same |
 | Deploy | **Database rules**, then **Functions** and **Hosting** | **Functions** and **Hosting** |
@@ -50,13 +50,13 @@ Secure Test questions stay out of practice and live games: the next two parts.
 **Checks**
 
 - The rules tests: 97 pass, 0 fail. The isolation tables have the new rows. Callable isolation for -2: 5 of 5.
-- 12 new tests on the emulator with the real functions, one with a student part way through a Test. The whole My Math Path suite with -2:
+- 13 new tests on the emulator with the real functions, one with a student part way through a Test. The whole My Math Path suite with -2:
   42 of 42.
-- Planted faults: 12 of 12 red for -2, 14 of 14 red for -3.
+- Planted faults: 12 of 12 red for -2, 17 of 17 red for -3.
 - The two buttons were pressed in a browser on a practice copy, at 1100 and 390 wide.
 - Ledger 0, lint 0, build 0. First load: at most 29 bytes more.
-- Audit four on -2: TAKE, once the full run is clean. -3 was cut again after their first reading.
-- Full run with -2, -3 and -4: going now.
+- Audit four on -2: TAKE, once the full run is clean. -3 was cut again after their first two readings. -4: TAKE, once the full run is clean.
+- Full run with -2, -3 and -4: going now, on the cut before the last (tree `a65577dccb19`). Since then only the removal's comparison and its tests changed.
 
 ## TEST-QUESTIONS-APART-4
 
@@ -64,9 +64,9 @@ The import refuses a known secure Test question that is not marked as one (`acti
 
 | | |
 | --- | --- |
-| Base | -3 (tree `e6d1d7682fc3`) |
-| Tree after it | `a65577dccb19` |
-| sha256 | `bc8a3c41769222f0c72b6aef2000cce0c328b66fb332c446da2a3a092ff0fd5c` |
+| Base | -3 (tree `a90794e7d4e3`) |
+| Tree after it | `f8509151a2cf` |
+| sha256 | `2669dd00450c7122deb6815d28f19fcb90b4201f7882b4413685c48e69a55631` |
 | Switch ledger | box (d), a fix. No switch |
 | Deploy | **Functions** and **Hosting** |
 
