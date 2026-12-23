@@ -17,6 +17,7 @@
  * caller has an `isCorrect` in hand, it is an output of this module or it is
  * not authoritative.
  */
+import { sameLiteralFormula } from './literalFormulaEquivalence.mjs';
 import {
   compareMathAnswer,
   compareOrderedPair,
@@ -139,7 +140,9 @@ export const gradeLiteralResponse = (question = {}, rawAnswer) => {
   // matchesFieldAnswer or sameValue: a grouped number and a pair are read
   // by their own parsers.)
   const isCorrect = isComplete && !refusesTypedEntry(answer, accepted) && (matchesAnyAnswer(answer, accepted)
-    || matchesAnyNumberWithThousandsSeparators(answer, accepted));
+    || matchesAnyNumberWithThousandsSeparators(answer, accepted)
+    // The same formula written another way (literalFormulaEquivalence.mjs).
+    || accepted.some((key) => sameLiteralFormula(answer, key, question.solveFor)));
   return {
     isComplete,
     isCorrect,
