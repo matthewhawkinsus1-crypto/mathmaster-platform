@@ -28,7 +28,7 @@ Each is on its own on `e9327740ce0d` and **waits for the audit and the owner's y
 | Planted faults | 3, 4 and 3, all red |
 | Ledger, lint, build, first-load check | Exit 0 for each patch |
 | On screen, behind the block | Before and after, as pictured; the first two also at 390 wide |
-| Full platform suite | One run on the seven standing patches together, tree `9591f9dd504094c9250f4ea654be26a8f4abfa2b`: **still running** |
+| Full platform suite | One run on the seven standing patches together, tree `05e3d886ce61d802c7d094d9d9f4a9a551c18a00`: **still running** |
 
 ### Seven claims, not cut
 
@@ -71,15 +71,15 @@ The student's own screens, the dark theme, and a phone, except for the two patch
 
 ### CCMR Readiness counts the exam-style questions a class answered in its lessons
 
-**Best order: `EV-1`, `EV-1C`, then this.** `EV-1C` (the coordinator reports lane, held) is what fills the course column, not `EV-1`, and only with its switch on. **The owner has not been asked about it yet.** The patch's own note still says "with or after EV1"; it is corrected here and not there, so the audited hash stays. If this lands first, the transfer and exam question columns fill, but the course column stays a dash, and a student with five or more exam-style answers still reads "Too little exam-style evidence".
+**Best order: `EV-1`, `EV-1C`, then this.** `EV-1C` (the coordinator reports lane, held) is what fills the course column, not `EV-1`, and only with its switch on. **The owner has not been asked about it yet.** The patch's note says so since this cut. If this lands first, the transfer and exam question columns fill, but the course column stays a dash, and a student with five or more exam-style answers still reads "Too little exam-style evidence".
 
 **For the owner, in one sentence:** CCMR Readiness said no student had met an exam-style question even when they had answered some in class; it now counts them, and says plainly that practice tests and My Math Path are not counted there.
 
 | | |
 | --- | --- |
 | Patch | `slice-patches/CCMR-COUNTS-LESSON-EXAM-QUESTIONS.patch`. **Held:** waits for the lanes lead, the audit and the owner's yes |
-| sha256 | `8f80f5aca99a6c58649b1ad3bd736f6a3004721ce553446b686b265061bdf951`. Replaces `92c27206…`, which failed the full suite |
-| Base, tree after | `main` `e9327740ce0d`, tree `3da8abaf5b80e4d1ebb4e66e6e30c5db16081e3a` |
+| sha256 | `73f6db7969084c67073a5c21b56af8bc72f761fa36c59a5d2c3f6d2476a80bb9`. Replaces `8f80f5ac…` (audit two: TAKE WITH CHANGES, one, made) and `92c27206…`, which failed the full suite |
+| Base, tree after | `main` `e9327740ce0d`, tree `8e035764f06c3e29433e92e13ff4f73512fecf0b` |
 | Files | `src/TexasStandardsDashboard.jsx` (one line), `src/components/teacher/CcmrDashboard.jsx`, `src/platform/teacher/ccmrReadiness.js` (three sentences); new `src/platform/mastery/examStyleTransfer.js`; its test, one moved expectation in `ccmrReadiness.test.mjs`, notes and ledger records |
 | Server functions | None |
 
@@ -91,6 +91,12 @@ The student's own screens, the dark theme, and a phone, except for the two patch
 
 **Cut another way than my first claim said.** The claim put the exam's name on the shared evidence row. A student's plan and week read that row, so it would have changed them. The figures are now worked out for this one view.
 
+**Changed since audit two, on this cut**
+- **With one exam chosen, the sentence names it:** "30 students have answered no ACT-style question in a lesson" ([picture](demo-evidence-screens/36-ccmr-act.jpg)). It said "no exam-style question", which was false for a student who had answered another exam's. A test goes through every choice in the menu.
+- **When the class changes, the figures change:** the test audit two found missing.
+- **No line is needed for `TEKS-COUNTS-SUBMITTED-WORK`.** Audit two asked for `students={masteryStudents}` here when both are on. Work only started is already left out of this view: `src/platform/profile/legacyEvidenceAdapter.js:42` takes no row without a try. I ran 13 shapes of record, those the product saves among them, as given and through that patch's copy: the same result each time ([the script](demo-evidence-screens/started-check.mjs), run from the root of a tree holding both patches). A bare "attempted" with no count reads as one try, and that patch keeps it too. A test now holds this with the product's own step record, whichever patch lands first.
+- Left as it is: the last column's label says "exam-style" also when one exam is chosen.
+
 **Does it meet the coordinator lane's EV1 build?** Written from its design. **The build is there now, and the course column became its own patch, `EV-1C`** (`1d096b288aa3…`). Either of `EV-1C` and this can land first. The second is joined by hand at `<CcmrDashboard>` in `src/TexasStandardsDashboard.jsx`: keep this patch's `assignments=` line and `EV-1C`'s `profilesByStudentId=` line. That lane joined them so in scratch, and both patches' tests passed, 34 of 34; I have not repeated it.
 
 From the design:
@@ -100,12 +106,12 @@ From the design:
 
 | Check | Result |
 | --- | --- |
-| New tests | 6 of 6. On `main`'s screen, 3 are red |
-| Planted faults | 6 on the final cut, all red. An earlier cut had 8: one stayed green, and it changed nothing on screen |
+| New tests | 9 of 9 on this cut |
+| Planted faults | 5 for this cut's changes, all red. On the cut before, 3 in its wiring, all red; 6 earlier, all red. An earlier cut had 8: one stayed green, and it changed nothing on screen |
 | On screen, behind the block | The made-up school has no exam-style question. In the test browser only, I marked six questions the class had really answered as SAT-style. [Before](demo-evidence-screens/22-ccmr-before.jpg): "30 students have met no exam-style question". [After](demo-evidence-screens/23-ccmr-after.jpg): 25 students with 6 each and their share right, and 5 who had not answered any |
 | Ledger, lint, build, first-load check | Exit 0 each |
 | First load, by content, names held still | 0 bytes more: 135,293, 698,445 and 809,011. My first two cuts added 4 to 29, so they were changed |
-| Full platform suite | One run on the five patches together, on `e9327740ce0d`, tree `4e86e68b285bff7b118add03ad205b68313926f9`: **22,187 run, 22,185 pass, 0 fail, 2 skipped**, exit 0 for each shard. The two skipped need an emulator. Sent to audit two. The run on the cut before, tree `5377d925134f3d5df7910411e6f203da0f9c5dcb`: 22,187 run, 22,184 pass, **1 fail**, 2 skipped. `texasLogicGuard.test.mjs` failed because the patch decided by the word CCMR a second time in the dashboard. The working-out moved into the CCMR view itself; the test's pinned count was not touched |
+| Full platform suite | **This cut: still running**, one run on the seven standing patches together, tree `05e3d886ce61d802c7d094d9d9f4a9a551c18a00`. The cut before: one run on the five patches together, on `e9327740ce0d`, tree `4e86e68b285bff7b118add03ad205b68313926f9`: **22,187 run, 22,185 pass, 0 fail, 2 skipped**, exit 0 for each shard. The two skipped need an emulator. Sent to audit two. The run on the cut before, tree `5377d925134f3d5df7910411e6f203da0f9c5dcb`: 22,187 run, 22,184 pass, **1 fail**, 2 skipped. `texasLogicGuard.test.mjs` failed because the patch decided by the word CCMR a second time in the dashboard. The working-out moved into the CCMR view itself; the test's pinned count was not touched |
 
 It adds the same ledger file as `TEKS-COUNTS-SUBMITTED-WORK`, `docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json`. Whichever lands second: join the two lists, sorted by key. The product files merge.
 
@@ -486,6 +492,7 @@ No test suite, lint, build of `main`, emulator or first-load measure: no product
 
 ## Verdicts and rulings received
 
+- **23 December 2026, 05:45 UTC, the lanes lead, with audit two's verdict:** CCMR `8f80f5ac…` TAKE WITH CHANGES (one), on the owner's yes. Cut it again with the change and a test for each exam choice.
 - **23 December 2026, 05:38 UTC, the coordinator reports lane:** `EV-1` does not fill CCMR Readiness's course column; `EV-1C` does. When `TEKS-COUNTS-SUBMITTED-WORK` lands with `EV-1`, `studentAsTeksDashboardReads` in `src/platform/mastery/lessonEvidenceProfiles.js` must hand the student through `teksDashboardStudents`.
 - **23 December 2026, 05:24 UTC, the lanes lead:** the "Opens" row: one patch for one fault, so mine is withdrawn. The other two go to audit two with the suite. Home's card, the inclusion count and the course default go on the lead's board, Home first. Before any further cut, search the other lanes' patches for the row.
 - **23 December 2026, 04:11 UTC, the lanes lead:** the class page's button stays a finished draft, unchanged unless the integrator asks. Counts to the lead, CCMR to audit two. Then the second walk, with a polish row for anything still empty or contradicting another screen.
