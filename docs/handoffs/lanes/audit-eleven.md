@@ -2312,6 +2312,10 @@ I did not build this tree: the bytes above are from the earlier base.
 `c61cab91dbae`), end on tree **`e621affc57c4`**, as the lane says. Ledger exit 0 against the merged base and against
 main. No full run on this tree by the lane or by me.
 
+**Where they now sit.** The integrator put the twenty files on #954's own branch, one commit each. I fetched it:
+#954's head is `96ae078d0775`, twenty commits over `84647eb8e541`, tree `f2eb32d13037`, the tree I confirmed for
+the series on that base.
+
 ## Thirty-ninth round, 23 December: TEKS-AND-TEST-BUTTONS for after ROW-509, and the polish lane's full run
 
 ### The full run
