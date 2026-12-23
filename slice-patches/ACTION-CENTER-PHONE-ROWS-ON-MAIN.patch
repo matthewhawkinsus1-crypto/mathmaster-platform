@@ -1,6 +1,6 @@
-From d15fc425eddc843b8b9c6f4027e96ea7328550d8 Mon Sep 17 00:00:00 2001
+From 2518261372fb360aa12668e08c948cbd484ffaba Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 06:21:58 +0000
+Date: Wed, 23 Dec 2026 06:36:54 +0000
 Subject: [PATCH] The Action Center's rows are whole on a phone
 
 On a screen narrower than 768 each row is a card: its words wrap and its
@@ -113,7 +113,7 @@ index c165d29e5..1692639d5 100644
    </section>;
 diff --git a/tests/browser/teacherWorkflow/actionCenterPhoneRows.mjs b/tests/browser/teacherWorkflow/actionCenterPhoneRows.mjs
 new file mode 100644
-index 000000000..93c3d4a94
+index 000000000..4d6de40b6
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/actionCenterPhoneRows.mjs
 @@ -0,0 +1,149 @@
@@ -235,7 +235,7 @@ index 000000000..93c3d4a94
 +    const waiting = await resolve.count();
 +    if (context.hasTouch) await resolve.first().tap(); else await resolve.first().click();
 +    await page.waitForFunction((count) => [...document.querySelectorAll('[aria-label="Teacher actions"] button')].filter((button) => button.textContent === 'Resolve check-in').length === count - 1, waiting, { timeout: 10000 });
-+    const first = page.locator('[aria-label="Teacher actions"] button', { hasText: 'Open Grade Transfer' }).first();
++    const first = page.locator('[aria-label="Teacher actions"] button', { hasText: /^Open Grade (Transfer|Export)/ }).first();
 +    await first.focus();
 +    await page.keyboard.press('Enter');
 +    await page.locator('#teacher-action-heading').waitFor({ state: 'detached', timeout: 30000 });

@@ -10,12 +10,12 @@
 
 | Patch file in `slice-patches/` | Goes on | sha256 | Tree after |
 | --- | --- | --- | --- |
-| `ACTION-CENTER-PHONE-ROWS-AFTER-GROUP-4` | main `2e9ff54b9`, then landing file 04, alone or in the whole set of eight | `dd0e1cd44e31c0e29cdc064da14e4ff1b71ca5b21da6c07ea568a51647681247` | after 04 alone `8031f9c7e0edf1cc26776a2664133e4b0f53cf79` |
-| `ACTION-CENTER-PHONE-ROWS` | main `2e9ff54b9`, then the teacher data lane's `ACTION-CENTER-TABLE` (`5cc2b7d3`), `ACTION-CENTER-EMPTY-WORDS` (`2e02a295`), `ACTION-CENTER-STILL-CHECKING` (`4a9b612b`), in that order. All three are needed | `a801cfef4a80caf78fd956c73e7131e3ba500334fd18a5e2a044cb57ad64c027` | `232b03644dd6175d55829b3d960f971058ebba28` |
-| `ACTION-CENTER-PHONE-ROWS-ON-MAIN` | plain main `2e9ff54b9`. Only instead of the two above, never with them: none of the teacher data lane's Action Center patches applies after it | `153c59792a9b918a1714bda3fb07c926ccdb5e3824b6bfbbc31c8670027d4e2f` | `2a05094fbc3ac4830b7de0c215d33820ce3d933b` |
-| `BELL-SCHEDULE-PHONE` | plain main `2e9ff54b9`, or after the whole landing set and the first patch (tree `8e6c72774f5f98074e5431dfb2e98746afc9f775`) | `bb0093323fd4505b6a7e720243d1c81ea1ba4aba32a5769b1f7facf77a209231` | `02f0a6cb96e71c7033f50d83c4cccf460d457b2c` |
+| `ACTION-CENTER-PHONE-ROWS-AFTER-GROUP-4` | main `2e9ff54b9`, then landing file 04, alone or in the whole set of eight | `c74ca7383ddcd43d37ab9d11e847c8fc428d9c46b27b2caabcfdf65dcb124227` | after 04 alone `65a3839197fbdca3545f4f67cd709eac5445e073` |
+| `ACTION-CENTER-PHONE-ROWS` | main `2e9ff54b9`, then the teacher data lane's `ACTION-CENTER-TABLE` (`5cc2b7d3`), `ACTION-CENTER-EMPTY-WORDS` (`2e02a295`), `ACTION-CENTER-STILL-CHECKING` (`4a9b612b`), in that order. All three are needed | `4c3b6ddddfaf397659fcd8e56015b8d80955c2181cac083dc918eb1ae740e6c4` | `a51fbc94efe06869740b38c3d126c2e1b2b3bd41` |
+| `ACTION-CENTER-PHONE-ROWS-ON-MAIN` | plain main `2e9ff54b9`. Only instead of the two above, never with them: none of the teacher data lane's Action Center patches applies after it | `44feab18ece9d1941fe0d582b787184700b24ac6677c31c0e57d467ecbca03ae` | `e6a72a716d6a5f3d31bacfa71590f550f5cb89a4` |
+| `BELL-SCHEDULE-PHONE` | plain main `2e9ff54b9`, or after the whole landing set and the first patch (tree `bf3ac93ed3f8999447a367dfb2974e7539df9f7e`) | `bb0093323fd4505b6a7e720243d1c81ea1ba4aba32a5769b1f7facf77a209231` | `02f0a6cb96e71c7033f50d83c4cccf460d457b2c` |
 
-All were applied with `git am` to a fresh checkout and gave these trees. Withdrawn: `a65e7964` and `ab7a3fc6`. Server functions: none. No rules, nothing under `.github/`.
+All were applied with `git am` to a fresh checkout and gave these trees. Withdrawn: `a65e7964`, `ab7a3fc6`, `a801cfef`, `153c5979` and `dd0e1cd4`. Server functions: none. No rules, nothing under `.github/`.
 
 ## What a teacher sees change, on a screen narrower than 768 only
 
@@ -49,6 +49,8 @@ All were applied with `git am` to a fresh checkout and gave these trees. Withdra
 The layout, build and first-load checks ran on main `e9327740c`; since then main changed no file these patches touch, and the Action Center re-cut changed only browser tests.
 
 **On the whole landing set with both patches on top** (tree `8e6c7277`): all three browser checks pass, and the Action Center check is red on the set without them. 402 boxes at 768 and 1366 are the same, light and dark. 0 bytes on the first load, by content. Ledger, build, first-load check and lint exit 0. The lesson's name is in that set and is whole on a phone.
+
+**The last re-cut changed one line of one browser check,** `actionCenterPhoneRows.mjs`: it finds the button named "Open Grade Transfer" or "Open Grade Export". The demo evidence lane's `ACTION-CENTER-GRADE-EXPORT-NAME` (`a90a614c`) renames it. The check passes at all ten sizes with either name; the older line is red with the rename. That patch's ledger record needs a re-cut to go on after these. The suite and the checks above ran on trees that differ from the delivered ones by that line only.
 
 - **The rows** are every kind the page can show: 12 titles over the 8 action types, open, and 3 completed. All invented.
 - **CI** runs the reopen journey already, so R4 is covered there. The two new drivers, `actionCenterPhoneRows.mjs` and `bellSchedulePhone.mjs`, are in no workflow.
