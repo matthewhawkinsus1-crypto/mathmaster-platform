@@ -1,0 +1,252 @@
+diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
+index 3bceea440c57126987145d9b072230d4e70bf799..99cb742b2518dcc508de8bf171edc0e4f3121818 100644
+--- a/docs/plans/switch-ledger/notes/worksheet-whole.md
++++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
+@@ -29,3 +29,10 @@ No server function is touched. Nothing loads these files until someone asks for
+ - `assignmentWorksheetPdfModel.js`: `buildAssignmentWorksheetModel` is the exports' way in and loads those parts with the sheet, so no file of the first load changes; `assignmentWorksheetModel` is the builder without them.
+ - `teacherAssignmentWorksheetExport.js`: goes through the same way in.
+ - `assignmentWorksheetPdf.js`: draws them, each a block of its own, so a long question parts between them.
++
++**Patch 4B, paper keeps the screen's order** (on top of patch 4 and both even-shuffle patches; **held** with them). Every hunk is box (d) and **waits for the owner's yes**.
++
++- The sheet hands the assignment's date and the question's key to the screen's own function, `evenChoiceKey`, so a student's sheet has the order of that student's screen. An assignment made before the date prints as it does today.
++- **It must land together with the even-shuffle patches.** Patch 4's own test holds the screen's line, so it is red from the moment they land until this does.
++- **One sheet for a whole class** is offered only where every section is set to one shared version. Every student there sees one order, whichever way the owner answers `EVEN_CHOICES_PER`, and the class sheet has it. Where any section is personalized, a sheet is one chosen student's. A student who has moved on to another version of a question has other numbers than the class sheet, as today.
++- Held by `tests/platform/worksheetPrintsWhole.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetParts.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetParts.js.json
+index 06af2cbd70d1c2b454fbffdebaba3823ffef58d3..0cf6809fccbd4ac313cd5ce579b8baba6b4cfb69 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetParts.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetParts.js.json
+@@ -1,3 +1,7 @@
+ [
+-{"key":"9d74c1e3d7046a70","at":"+1,54 (added)","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's own order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."}
++{"key":"27bc2b393ecd65a6","at":"+18","box":"d","what":"Worksheet lane, patch 4B: the sheet hands the assignment's date and the question's key to the screen's own evenChoiceKey, so paper keeps the screen's order. Assignments made before the date print as today. A fix: no switch; held with the even shuffle; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs."},
++{"key":"91053bac69ebc663","at":"+40","box":"d","what":"Worksheet lane, patch 4B: the sheet hands the assignment's date and the question's key to the screen's own evenChoiceKey, so paper keeps the screen's order. Assignments made before the date print as today. A fix: no switch; held with the even shuffle; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs."},
++{"key":"9d74c1e3d7046a70","at":"+1,54 (added)","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's own order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
++{"key":"9f7476145e8e0e8f","at":"+50,4","box":"d","what":"Worksheet lane, patch 4B: the sheet hands the assignment's date and the question's key to the screen's own evenChoiceKey, so paper keeps the screen's order. Assignments made before the date print as today. A fix: no switch; held with the even shuffle; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs."},
++{"key":"badd6c68acc2dcef","at":"+45","box":"d","what":"Worksheet lane, patch 4B: the sheet hands the assignment's date and the question's key to the screen's own evenChoiceKey, so paper keeps the screen's order. Assignments made before the date print as today. A fix: no switch; held with the even shuffle; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
+index ffc7ab3fd822e1f98c6b1e4019e68fa35984ca9f..ceaabb97cdbba037bcf971a1b072514ee21e5f9a 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
+@@ -6,10 +6,13 @@
+ {"key":"4aa11e0e5050472c","at":"+476,2","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+ {"key":"516db52c7b252edf","at":"+470","box":"d","what":"Worksheet lane, patch 2: the teacher's answer key prints an answer for every built-in question (674 of 1,729 printed none in words), from the platform's own closed-question reviews. Teacher copies only; the student's export passes no such builder and prints as before. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
+ {"key":"63de2a04a148cdf6","at":"+506","box":"d","what":"Worksheet lane, patch 2: the teacher's answer key prints an answer for every built-in question (674 of 1,729 printed none in words), from the platform's own closed-question reviews. Teacher copies only; the student's export passes no such builder and prints as before. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
++{"key":"6ea9f2b103114d00","at":"+458,3","box":"d","what":"Worksheet lane, patch 4B: the sheet hands the assignment's date and the question's key to the screen's own evenChoiceKey, so paper keeps the screen's order. Assignments made before the date print as today. A fix: no switch; held with the even shuffle; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs."},
+ {"key":"793ea284517e1d96","at":"+456","box":"d","what":"Worksheet lane, patch 2: the teacher's answer key prints an answer for every built-in question (674 of 1,729 printed none in words), from the platform's own closed-question reviews. Teacher copies only; the student's export passes no such builder and prints as before. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
+ {"key":"794da92302f51bc4","at":"+259,2","box":"d","what":"Worksheet lane: a number line question's inequality is its key in words; the student's screen never shows it and the sheet no longer prints it. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsNoAnswer.test.mjs (red on main)."},
++{"key":"9ad66aa8de216eaa","at":"+515,2","box":"d","what":"Worksheet lane, patch 4B: the sheet hands the assignment's date and the question's key to the screen's own evenChoiceKey, so paper keeps the screen's order. Assignments made before the date print as today. A fix: no switch; held with the even shuffle; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs."},
+ {"key":"a0029cb3a07aeb9b","at":"+457","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+ {"key":"a2454c6fb14f53f1","at":"+511","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+ {"key":"bc8060a727ab5dc5","at":"+470","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
++{"key":"ce938217dd79d72b","at":"+473","box":"d","what":"Worksheet lane, patch 4B: the sheet hands the assignment's date and the question's key to the screen's own evenChoiceKey, so paper keeps the screen's order. Assignments made before the date print as today. A fix: no switch; held with the even shuffle; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs."},
+ {"key":"ddbfab92b056021f","at":"+529,6","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/teacherAssignmentWorksheetExport.js.json b/docs/plans/switch-ledger/src/platform/resources/teacherAssignmentWorksheetExport.js.json
+index e47920ed294259ddd328d8671019614783ad7ab1..b40fc1f1e149ba9ecc2dd6fe1ed5b8030f128e42 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/teacherAssignmentWorksheetExport.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/teacherAssignmentWorksheetExport.js.json
+@@ -10,5 +10,6 @@
+ {"key":"c15157523c8b5284","at":"+41,2","box":"c","what":"Worksheet lane: teacherWorksheetEntries is split out of buildTeacherAssignmentWorksheetModel, statement for statement, so a test can read each question the sheet is made from. Same sheet. Test: teacherAssignmentWorksheetExport.test.mjs, unchanged."},
+ {"key":"c53eee063ea9223c","at":"+125,5","box":"c","what":"Worksheet lane: teacherWorksheetEntries is split out of buildTeacherAssignmentWorksheetModel, statement for statement, so a test can read each question the sheet is made from. Same sheet. Test: teacherAssignmentWorksheetExport.test.mjs, unchanged."},
+ {"key":"d8b1bd40f9aa2d27","at":"+145","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+-{"key":"e1b1a2d3722f6132","at":"+46,0","box":"c","what":"Worksheet lane: teacherWorksheetEntries is split out of buildTeacherAssignmentWorksheetModel, statement for statement, so a test can read each question the sheet is made from. Same sheet. Test: teacherAssignmentWorksheetExport.test.mjs, unchanged."}
++{"key":"e1b1a2d3722f6132","at":"+46,0","box":"c","what":"Worksheet lane: teacherWorksheetEntries is split out of buildTeacherAssignmentWorksheetModel, statement for statement, so a test can read each question the sheet is made from. Same sheet. Test: teacherAssignmentWorksheetExport.test.mjs, unchanged."},
++{"key":"e53eef4773dbebab","at":"+123","box":"d","what":"Worksheet lane, patch 4B: the sheet hands the assignment's date and the question's key to the screen's own evenChoiceKey, so paper keeps the screen's order. Assignments made before the date print as today. A fix: no switch; held with the even shuffle; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs."}
+ ]
+diff --git a/src/platform/resources/assignmentWorksheetParts.js b/src/platform/resources/assignmentWorksheetParts.js
+index f9fe5e3134e0cbe873e16d90e3f44590e5c32e4c..80189a4c52b6403905e26ac7d1b56d415eeae709 100644
+--- a/src/platform/resources/assignmentWorksheetParts.js
++++ b/src/platform/resources/assignmentWorksheetParts.js
+@@ -15,7 +15,7 @@
+  * other is words, with its $…$ typeset (assignmentWorksheetPdf.js).
+  */
+ import { choiceShowsMixedMath, labelHasDelimitedMath, resolveLabelFormat } from '../../labelFormat.js';
+-import { choiceOptionsForField, multiAnswerChoiceSeed } from '../interaction/choiceOptions.js';
++import { choiceOptionsForField, evenChoiceKey, multiAnswerChoiceSeed } from '../interaction/choiceOptions.js';
+ import { withFollowThroughLabels } from '../../../functions/shared/followThroughNames.mjs';
+ 
+ const asArray = (value) => (Array.isArray(value) ? value : []);
+@@ -37,18 +37,19 @@ const MARKED_BY_AUTHOR = /^(?:\(?[a-z0-9]\)|[a-z0-9]\.|(?:part|step)\s+[a-z0-9]+
+ 
+ const lettered = (options) => options.map((option, index) => ({ label: String.fromCharCode(65 + index), ...choiceText(option) }));
+ 
+-const answerFieldParts = (question) => {
++const answerFieldParts = (question, evenKey) => {
+   const fields = asArray(question.answerFields).filter((field) => field?.id);
+   const labelled = withFollowThroughLabels(fields, {}, { latexOf: (field) => field.labelLatex === true || field.labelFormat === 'latex' });
+   const marks = labelled.length > 1 && !labelled.some((field) => MARKED_BY_AUTHOR.test(String(field.label ?? '').trim()));
+   return labelled.map((field, index) => {
+-    const options = choiceOptionsForField(fields[index], multiAnswerChoiceSeed(question, fields[index]));
++    const options = choiceOptionsForField(fields[index], multiAnswerChoiceSeed(question, fields[index]), evenKey);
+     return { ...(marks ? { mark: `${String.fromCharCode(97 + index)}.` } : {}), label: labelText(field), ...(options ? { choices: lettered(options) } : {}) };
+   });
+ };
+ 
+-/** `{ parts }`: each part as the student is asked it, `{ mark?, label: { text, format? }, choices? }`; `{}` for a question with none. */
+-export const printedParts = (question = {}) => {
+-  const parts = String(question?.type || question?.toolId || '') === 'multiAnswer' ? answerFieldParts(question) : [];
++/** `{ parts }`: each part as the student is asked it, `{ mark?, label: { text, format? }, choices? }`; `{}` for a question with none.
++ * `seen` is what the screen draws the order from: the assignment's `createdAt` and the question's `generationKey`. */
++export const printedParts = (question = {}, seen = {}) => {
++  const parts = String(question?.type || question?.toolId || '') === 'multiAnswer' ? answerFieldParts(question, evenChoiceKey(seen)) : [];
+   return parts.length ? { parts } : {};
+ };
+diff --git a/src/platform/resources/assignmentWorksheetPdfModel.js b/src/platform/resources/assignmentWorksheetPdfModel.js
+index a77ec81026280cf598517e265ef0431c11f5381c..f069d9d42c5b8024bc2fdd604ee4786ab469855c 100644
+--- a/src/platform/resources/assignmentWorksheetPdfModel.js
++++ b/src/platform/resources/assignmentWorksheetPdfModel.js
+@@ -455,6 +455,9 @@ export const printableQuestionFromResolved = (question = {}, {
+   includeSolutions = false,
+   answerLinesFor = answerLinesFromResolvedQuestion,
+   partsOf = () => ({}),
++  // What the screen draws the order of the choices from (choiceOrder.js).
++  createdAt = null,
++  generationKey = '',
+ } = {}) => ({
+   sourceIndex,
+   number,
+@@ -467,7 +470,7 @@ export const printableQuestionFromResolved = (question = {}, {
+   givens: structuredGivenLinesFromResolvedQuestion(question),
+   choices: visibleChoices(question),
+   visuals: printableVisualsFromResolvedQuestion(question, { includeAnswers }),
+-  ...partsOf(question),
++  ...partsOf(question, { createdAt, generationKey }),
+   workspace: clean(question.printWorkspace ?? question.workspaceHint ?? ''),
+   ...(includeAnswers ? { answerLines: answerLinesFor(question) } : {}),
+   ...(includeSolutions ? { solutionLines: solutionLinesFromResolvedQuestion(question) } : {}),
+@@ -509,6 +512,8 @@ export const assignmentWorksheetModel = ({
+       includeSolutions,
+       answerLinesFor,
+       partsOf,
++      createdAt: assignment.createdAt,
++      generationKey: entry.generationKey,
+     }));
+   });
+ 
+diff --git a/src/platform/resources/teacherAssignmentWorksheetExport.js b/src/platform/resources/teacherAssignmentWorksheetExport.js
+index 1fc9c8da1be02384f198b96d5674db0c68f756b0..c19c07e9be0d5c848d07be9884cd2896fddbfbe7 100644
+--- a/src/platform/resources/teacherAssignmentWorksheetExport.js
++++ b/src/platform/resources/teacherAssignmentWorksheetExport.js
+@@ -120,6 +120,7 @@ export const teacherWorksheetEntries = ({
+       sectionRole,
+       sectionLabel: activityTitleForRole(sectionRole),
+       question: resolvedQuestion,
++      generationKey,
+     });
+   }
+ 
+diff --git a/tests/platform/worksheetPrintsWhole.test.mjs b/tests/platform/worksheetPrintsWhole.test.mjs
+index 7951af69b5419d801a07a8858c23f4228784bfd7..4b8822859b7018b713b58dc1ef57bb238ce84e6a 100644
+--- a/tests/platform/worksheetPrintsWhole.test.mjs
++++ b/tests/platform/worksheetPrintsWhole.test.mjs
+@@ -10,8 +10,10 @@ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+ import { buildAssignmentWorksheetModel, PRINT_OUTPUT_MODES, printableQuestionFromResolved } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
+ import { printedParts } from '../../src/platform/resources/assignmentWorksheetParts.js';
+-import { buildTeacherAssignmentWorksheetModel } from '../../src/platform/resources/teacherAssignmentWorksheetExport.js';
++import { buildTeacherAssignmentWorksheetModel, teacherWorksheetEntries } from '../../src/platform/resources/teacherAssignmentWorksheetExport.js';
+ import { choiceOptionsForField, choiceSeed } from '../../src/platform/interaction/choiceOptions.js';
++import { EVEN_CHOICES_FROM, EVEN_CHOICES_PER, evenChoiceKey } from '../../src/platform/interaction/choiceOrder.js';
++import { getSectionVariantMode } from '../../src/assignmentLifecycle.js';
+ import { executableSource } from './helpers/sourceContract.mjs';
+ import { fileURLToPath } from 'node:url';
+ import { everyQuestionIn } from './helpers/builtInWorksheetQuestions.mjs';
+@@ -23,12 +25,12 @@ const ofKind = (type) => everyQuestion.filter(({ question }) => question.type ==
+ // loaded outside a browser build, so its own line is written out here, and the
+ // first test holds that it is still that line. When the screen's order changes,
+ // that test goes red until the sheet is shown to follow it.
+-const choicesOnScreen = (question, field) => choiceOptionsForField(field, choiceSeed(question.questionId || question.prompt, field.id));
++const choicesOnScreen = (question, field, evenKey = '') => choiceOptionsForField(field, choiceSeed(question.questionId || question.prompt, field.id), evenKey);
+ 
+ test('the screen still orders a part\'s choices by the line the sheet is compared with', () => {
+   const screen = executableSource(readFileSync(new URL('../../src/MultiAnswerGrader.jsx', import.meta.url), 'utf8'));
+   const orders = screen.match(/choiceOptionsForField\(field, [^\n]*/g);
+-  assert.deepEqual(orders, ['choiceOptionsForField(field, choiceSeed(question.questionId || question.prompt, field.id));']);
++  assert.deepEqual(orders, ['choiceOptionsForField(field, choiceSeed(question.questionId || question.prompt, field.id), evenChoiceKey);']);
+   assert.match(screen, /\{choiceOptions \? \(\s*<ChoiceFieldOptions[\s\S]*?options=\{choiceOptions\}/);
+ });
+ 
+@@ -89,3 +91,80 @@ test('the student\'s export and the teacher\'s both print the parts, and a quest
+     assert.equal('parts' in plain, false);
+   });
+ });
++
++// The question screen's key for one viewer, by the lines of QuestionEngine.jsx
++// and assignmentWorkspaceView.jsx that the next test holds.
++const DAY = 86400000;
++const AFTER = new Date(EVEN_CHOICES_FROM + DAY);
++const BEFORE = new Date(EVEN_CHOICES_FROM - DAY);
++const ROLES = ['classwork', 'practice'];
++const inParts = [...new Map(ofKind('multiAnswer').filter(({ question }) => question.answerFields.some((field) => (choiceOptionsForField(field) || []).length > 2)).map(({ question }) => [question.questionId, question])).values()].slice(0, 60);
++const assignmentOf = (createdAt, mode) => ({
++  id: 'made-up-assignment', schemaVersion: 5, variantPolicy: { mode }, createdAt,
++  sections: ROLES.map((role, place) => ({ id: role, role, questions: inParts.filter((_, index) => index % 2 === place) })),
++});
++const screenKey = ({ assignment, viewer, role, index, variant = 0 }) => evenChoiceKey({
++  createdAt: assignment.createdAt,
++  generationKey: `${assignment.id}|${getSectionVariantMode(assignment, role) === 'shared' ? `shared-version:${assignment.id}:${role}` : viewer}|${index}|variant:${variant}`,
++});
++// Each part's choices, on the teacher's export and on a viewer's screen.
++const paperAndScreen = async ({ assignment, student, viewer = student?.id, variant }) => {
++  const model = await buildTeacherAssignmentWorksheetModel({ assignment, student });
++  const { printableEntries } = teacherWorksheetEntries({ assignment, student });
++  const printed = model.sections.flatMap((section) => section.questions);
++  assert.equal(printed.length, inParts.length);
++  const paper = []; const screen = [];
++  printed.forEach((onPaper) => {
++    const { question, sectionRole: role } = printableEntries.find((entry) => entry.sourceIndex === onPaper.sourceIndex);
++    question.answerFields.forEach((field, place) => {
++      paper.push(onPaper.parts[place].choices?.map((choice) => choice.text));
++      screen.push(choicesOnScreen(question, field, screenKey({ assignment, viewer, role, index: onPaper.sourceIndex, variant }))?.map(String));
++    });
++  });
++  return { paper, screen };
++};
++
++test('the question screen takes the date and the key the sheet is compared with', () => {
++  const sourceOf = (file) => executableSource(readFileSync(new URL(`../../src/${file}`, import.meta.url), 'utf8'));
++  assert.match(sourceOf('QuestionEngine.jsx'), /<EvenChoiceKeyProvider value=\{evenChoiceKeyFor\(\{ createdAt: props\.createdAt, generationKey \}\)\}>/);
++  const view = sourceOf('app/student/assignmentWorkspaceView.jsx');
++  assert.ok(view.includes('generationKey={`${activeAssignmentId}|${generationStudentKey}|${currentQuestionIndex}|variant:${currentRecord.variantIndex}`}'));
++  assert.ok(view.includes('createdAt={assignment.createdAt}'));
++  assert.match(view, /const generationStudentKey = currentSectionVariantMode === 'shared'\s*\? `shared-version:\$\{assignment\.id\}:\$\{activeQuestionRole\}`\s*: preview \? 'teacher-preview' : user\?\.id/);
++});
++
++test('a student\'s sheet and that student\'s screen order the choices alike, for an assignment made before the date and after it', async () => {
++  assert.equal(inParts.length, 60);
++  const orders = {};
++  for (const [when, createdAt] of Object.entries({ before: BEFORE, after: AFTER, stored: { seconds: AFTER.getTime() / 1000, nanoseconds: 0 }, undated: undefined })) {
++    for (const id of ['made-up-1', 'made-up-2']) {
++      const { paper, screen } = await paperAndScreen({ assignment: assignmentOf(createdAt, 'personalized'), student: { id } });
++      assert.deepEqual(paper, screen, `${when}, ${id}`);
++      orders[`${when} ${id}`] = JSON.stringify(paper);
++    }
++  }
++  assert.notEqual(orders['after made-up-1'], orders['before made-up-1'], 'the date is read');
++  assert.equal(orders['stored made-up-1'], orders['after made-up-1'], 'a stored date is read as the same day');
++  assert.equal(orders['after made-up-1'] === orders['after made-up-2'], EVEN_CHOICES_PER === 'class', 'each student\'s own order, unless the class shares one');
++});
++
++test('a student on another version of a question gets that version\'s order on paper too', async () => {
++  const assignment = assignmentOf(AFTER, 'personalized');
++  const gradesByAssignment = { [assignment.id]: Object.fromEntries(inParts.map((_, index) => [index, { variantIndex: 2 }])) };
++  const { paper, screen } = await paperAndScreen({ assignment, student: { id: 'made-up-1', gradesByAssignment }, variant: 2 });
++  assert.deepEqual(paper, screen);
++});
++
++test('one sheet for a whole class is made only where every student sees one version, and it is in the order they all see', async () => {
++  const sheets = new Set();
++  for (const createdAt of [BEFORE, AFTER]) {
++    const assignment = assignmentOf(createdAt, 'shared');
++    for (const viewer of ['made-up-1', 'made-up-2']) {
++      const { paper, screen } = await paperAndScreen({ assignment, student: null, viewer });
++      assert.deepEqual(paper, screen);
++      sheets.add(JSON.stringify(paper));
++    }
++    await assert.rejects(buildTeacherAssignmentWorksheetModel({ assignment: assignmentOf(createdAt, 'personalized') }), { code: 'student-required' });
++  }
++  assert.equal(sheets.size, 2, 'one order for all of them before the date, and one after it');
++});

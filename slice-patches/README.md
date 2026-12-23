@@ -9,6 +9,8 @@ Every patch here **waits for the owner's yes**.
 | `WORKSHEET-2B-WHOLE-ANSWERS.patch` | **Not delivered yet: the full platform suite is running on 1+2+2B+3.** | `main` `44403d0d1fe9` with patches 1 and 2 (tree `04079a05d889317c293a8de0e535558cac7d5bad`) | `1e29373d09a2a1b810fe5d405be24618450aeb5a` | `c347263321c688aea1080e75c47f0cb54247dac1903b96b3450058e92f53f17f` |
 | `WORKSHEET-3-PAGE-FLOW.patch` | **Delivered 2026-12-23 (UTC). Waits for the owner's yes.** | patch 2 (tree `9c378c26e7161774a58e30f38c9cd52bbe83e1ce`) | `3cdc347f5bad266198b8c31b5be15aee5acfa215` | `a9c934d1bdd8a6b1337f0caace7275580e4c65f8c5331454e8e164e0e11df5e2` |
 | `WORKSHEET-4-PARTS-AND-CHOICES.patch` | **Not delivered yet: its full platform suite runs after the one on 1+2+2B+3.** | patch 3 on 2B (tree `d6c8c5283c5703bc36a414463e5b9a537026d8cb`) | `66c7b2e4b1014a34192c2fd166d4903b04d2007f` | `ccd65b1557e6a5f6716929d54a66f212e4c7c83809f8d43111faba04e90d9f72` |
+| `WORKSHEET-4B-SCREEN-ORDER.HELD.patch` | **Held. Lands together with the two EVEN-CHOICE-SHUFFLE patches, never before them.** No full suite yet. | patch 4 with `EVEN-CHOICE-SHUFFLE-1` and `-2-ONE-PROP` (tree `8fe342be32dba79bb04b7f915cea00de2416e1f6`) | `a2252d80a4b3a7488dbb5f128e7a61182f2a14b3` | `a919f2b45033972b317f2210eb0a3493f109b6fc2afe9cc61990b925b54e741f` |
+| `WORKSHEET-4C-ONE-VALUE.HELD.patch` | **Held, last in the stack. Waits for the integrator's word on `src/app/student/studentWorksheetExport.js` too.** No full suite yet. | 4B | `5887918bc82ebe2db95882b9cc00b729698a7c09` | `53523d2019039640ad09985ea91f323bcf7c9d89f4033a0c2327b8845d0a69d9` |
 
 Patch 1 applies unchanged to `main` at `5f52032a5c5c`: the tree there is `b473c6fd9c059978141b9a03f6efbe52475f8aac`. Its full suite ran on the older base above.
 
@@ -124,3 +126,12 @@ On `main` at `44403d0d1fe9`, the newest when this was written, all three apply u
 - Server functions touched: none. First load by content: 0 bytes. Site on disk: 3,998 bytes more than patch 3.
 - Run so far: its own 5 tests; eight mutations, all red (one passed at first, and a test was added for it); 101 related tests; lint, build, budget and ledger exit 0. Pages looked at: three lessons as student sheets (`docs/handoffs/lanes/worksheet-whole/2026-12-23-parts.png`, taken before the letters were left off question 11's kind).
 - Existing tests: four files call the sheet's builder by its new name, `assignmentWorksheetModel`; no assertion changed.
+
+**Worksheet 4B and 4C, held.** Paper prints in the screen's order for assignments made on or after the date in `EVEN-CHOICE-SHUFFLE-1` too. The sheet hands the assignment's date and the question's key to the screen's own function. An assignment made before the date prints as it does today.
+
+- **4B must land together with the two EVEN-CHOICE-SHUFFLE patches** (branch `claude/lane-box-options-shuffle-build`). Patch 4's own test holds the screen's line, so it is red from the moment those land until 4B does.
+- **4C is one line in `src/app/student/studentWorksheetExport.js`.** Without it, a sheet a student prints for themselves keeps the earlier order, and the teacher's sheets are right.
+- **One sheet for a whole class matches every student's screen, whichever way the owner answers `EVEN_CHOICES_PER`.** The app offers one only where every section is set to one shared version, and there all students see one order. Where any section is personalized, the teacher chooses a student and the sheet is that student's. A student who has moved on to another version of a question has other numbers than the class sheet, as today.
+- Server functions touched: none.
+- **Run so far:** the 10 tests of `tests/platform/worksheetPrintsWhole.test.mjs`, with 4B's also run with the owner's other answer; eight mutations for 4B and one for 4C, each red; lint on 4B; switch ledger exit 0 for each.
+- **Not run yet:** the full platform suite, the build, the first-load budget and the first-load measure by content.
