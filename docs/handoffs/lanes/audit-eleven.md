@@ -2684,6 +2684,33 @@ page loads them itself, so I could not hold them back from the panel alone: the 
 the Path simulator and the skill inspector in a browser; the server emulators; a full suite; a real Chromebook or a
 slow network; the join with the 17 pull requests the lane lists.
 
+## Forty-fifth round, 23 December: the places lane's landing set, cut again (records only)
+
+`slice-patches/landing/` on `claude/lane-student-view-places` at `3654cb32b`: 27 files in six groups, cut on main
+`6cfea1a5890e` (the README writes `6cfea1a586f1`, which is no commit; the trees are right on `6cfea1a5890e`).
+Groups 2 to 4 are now one pull request: the lane found that group 2 alone, with the switch on, leaves a phone no
+way to Tests until group 4's More button arrives.
+
+Applied by me in order with `git apply --index`:
+
+| Check | Result |
+| --- | --- |
+| Checksums against the README | 27 of 27 |
+| Tree after each file | 27 of 27 as the README says |
+| Tree after each group | `a889d5e45c70`, `ea1cd19940ba`, `38a68c53eae6`, `c8a9c9158685`, `dea8da8a7477`, `cd1c5df68695` |
+| Ledger for each group against the group before it | exit 0, all six |
+| 3 files marked "as read" (51, 71, 92) | each is byte for byte a file I hold from my own audits |
+| 24 files marked "records cut again" | **every added and removed line outside `docs/plans/switch-ledger/src/` is the same as in the file I hold with the "as read" checksum** (my own comparison, not the lane's script). The older files are in mail format; its separator lines are not counted |
+| Records the set adds under `docs/plans/switch-ledger/src/` | 278, every one box b (behind the switch) |
+
+**So: records only, confirmed.** The product code and tests are what was audited; the verdicts on those patches
+stand.
+
+**Not checked:** a build with the switch off per group, lint, any browser check, a suite (the lane says its own are
+running and the full suite on the end tree `cd1c5df68695` is still to come); the phone's way to Tests with the
+switch on after groups 2 to 4, which is the fault that caused the regrouping; that each "as read" checksum is the
+cut the earlier verdict was given on, beyond my still holding a file with it.
+
 ## Polish notes
 
 Raised only; none holds a patch.
