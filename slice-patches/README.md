@@ -17,6 +17,8 @@ Each row goes on the one before it. The trees were made by applying these files 
 | 7 | `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch`, then `SECURE-TEST-FACTOR-BOX-KEY.patch`: unchanged | `c0b3bc168cb4`, `7186760a251c` | in the table below | |
 | 8 | `NUMBER-BOX-KEEPS-TYPED-WORDS.patch`: unchanged | `0afc3eac3ec9` | in the table below | the owner's yes |
 
+- **On main `6cfea1a58` (#952) every file above applies unchanged.** Trees in the same order: `70ba59c5b779`, `3720c0b7c027`, `54a6fdab16af`, `2a03080d52bf`, `ba65880b584c`, `94412c9668ab`, `9665d3e04d0a` and `b2f6de7ff4ae`, `e4a0bb1c5a95`. The ledger on the whole stack exits 0, and the three test files #952 changed pass.
+- **Row 7, two ways to land.** As one pull request: the two patches as they are, ledger exit 0. One after the other: the second exits 1 by itself, so add `SECURE-TEST-FACTOR-BOX-KEY-LEDGER.landing-second.patch` (ledger records only, exit 0 with it), sha256 `c7cd56a2625757cedeabb255d7307942ce06b526907c4764945221d2b643cc41`.
 - **Ledger on the whole stack against main:** exit 0. Rows 2 and 3 also exit 0 on the row before them.
 - **Row 3 displaces two of main's ledger rows,** both from #941: `ebd0af8d00112422` (Algebra I, 3G pricing estimate) and `5e537cca93427d94` (grade 7, subset statement). Each says that a `familyVersion` went up by one, and row 3 makes the same change to another family, so the ledger gives both the same key and keeps the branch's. Nothing is lost if #941's rows move to `on-main/` first, which is the integrator's step.
 - **The grade 6 inverse question left the keys patch.** #931 repaired it, and `pathPropertyQuestions.test.mjs` covers it.

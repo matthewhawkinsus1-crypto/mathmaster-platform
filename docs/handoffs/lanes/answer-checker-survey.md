@@ -125,6 +125,8 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-23 17:29 UTC: main moved to `6cfea1a58` (#952). Every patch applies unchanged,** same sha256; ledger exit 0 on the whole stack. None touches `functions/authoringFunctions.js` or its record. A records-only file is new, for landing the two secure-test patches one after the other. Trees and routes are at the head of `slice-patches/README.md`.
+
 - **2026-12-23 17:18 UTC: the survey of answer forms is done,** read only, on main `c31cb695c`: `docs/handoffs/lanes/answer-forms-survey/README.md`. 1,871 questions with a box to type in, 56,679 answers, each typed into the app's own box. Most forms are marked right. The ranked list of those that are not is on that page, with the counts, the causes and two pictures. The screen and the server never disagreed. Nothing was changed.
   - **The whole suite is still running on the stacked patches.** Ten tests of one file, `warmupReopenServerLifecycle.test.mjs`, have failed so far: its set-up waited 60 seconds for a module and gave up, while I was starting the browser rig on the same machine. That shard runs again with nothing beside it before any result is reported.
 
