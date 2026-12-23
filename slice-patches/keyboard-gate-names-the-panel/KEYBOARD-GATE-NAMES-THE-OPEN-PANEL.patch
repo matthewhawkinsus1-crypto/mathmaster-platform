@@ -1,0 +1,152 @@
+diff --git a/tests/browser/keyboardSweep.mjs b/tests/browser/keyboardSweep.mjs
+index 6bc11483b..71017a1e2 100644
+--- a/tests/browser/keyboardSweep.mjs
++++ b/tests/browser/keyboardSweep.mjs
+@@ -733,6 +733,9 @@ const popupProbe = async (page, stops) => {
+       return { surfaces: window.__kb.openSurfaces(), expanded: window.__kb.byId(id).getAttribute('aria-expanded') };
+     }, stop.id);
+     await page.evaluate((id) => window.__kb.byId(id).focus(), stop.id);
++    // Every time below is counted from this press, for a panel the gate says stayed open.
++    const pressedAt = Date.now();
++    const sincePress = () => Date.now() - pressedAt;
+     await page.keyboard.press('Enter');
+     await wait(page, 450);
+     const opened = await page.evaluate((id) => {
+@@ -752,9 +755,10 @@ const popupProbe = async (page, stops) => {
+     // A plain disclosure (aria-expanded, nothing floating) is not expected to
+     // close on Escape; a dialog or a floating panel is.
+     const floating = expandedNow && !newSurfaces.length ? await page.evaluate(() => [...document.querySelectorAll('body *')]
+-      .some((el) => !el.hasAttribute('data-kb-fixed') && getComputedStyle(el).position === 'fixed' && window.__kb.visible(el))) : false;
+-    const kind = newSurfaces.some((s) => /dialog/.test(s)) ? 'dialog' : newSurfaces.length ? 'popover' : floating ? 'floating-panel' : 'disclosure';
+-    const entry = { id: stop.id, name: stop.name || stop.text, tag: stop.tag, opened: didOpen, kind, newSurfaces, dialogInfo, expandedNow, focusMovedIntoDialog: opened.activeInDialog };
++      .filter((el) => !el.hasAttribute('data-kb-fixed') && getComputedStyle(el).position === 'fixed' && window.__kb.visible(el))
++      .map((el) => `${el.tagName.toLowerCase()} ${(el.getAttribute('aria-label') || el.innerText || el.getAttribute('class') || '').replace(/\s+/g, ' ').trim().slice(0, 60)}`)) : [];
++    const kind = newSurfaces.some((s) => /dialog/.test(s)) ? 'dialog' : newSurfaces.length ? 'popover' : floating.length ? 'floating-panel' : 'disclosure';
++    const entry = { id: stop.id, name: stop.name || stop.text, tag: stop.tag, opened: didOpen, kind, newSurfaces, dialogInfo, expandedNow, floating, focusMovedIntoDialog: opened.activeInDialog, seenOpenMs: sincePress() };
+     if (!didOpen) { results.push(entry); continue; }
+     let dialogTabbing = null;
+     if (newSurfaces.some((s) => /dialog/.test(s))) {
+@@ -784,6 +788,8 @@ const popupProbe = async (page, stops) => {
+         return { leftField: !act?.closest?.(field), focusDroppedToBody: act === document.body };
+       }, FIELD_OR_KEYS);
+     }
++    const focusAtEscape = await page.evaluate(() => { const d = window.__kb.describe(window.__kb.active()); return d.body ? 'body' : `${d.tag} ${d.ariaLabel || d.text}`.slice(0, 60); });
++    const escapeMs = sincePress();
+     await page.keyboard.press('Escape');
+     await wait(page, 400);
+     const after = await page.evaluate((id) => {
+@@ -792,7 +798,7 @@ const popupProbe = async (page, stops) => {
+       return { surfaces: window.__kb.openSurfaces(), expanded: el ? el.getAttribute('aria-expanded') : 'gone', focusOnTrigger: Boolean(el && (act === el || el.contains(act))), activeBody: act === document.body, activeAfter: (() => { const d = window.__kb.describe(act); return d.body ? "body" : `${d.tag} ${d.ariaLabel || d.text}`.slice(0, 60); })() };
+     }, stop.id);
+     const closedByEscape = newSurfaces.every((s) => !after.surfaces.includes(s)) && !(expandedNow && after.expanded === 'true');
+-    Object.assign(entry, { dialogTabbing, closedByEscape, escapeExpected: kind !== 'disclosure', focusReturnedToTrigger: after.focusOnTrigger, focusDroppedToBody: after.activeBody, focusAfterEscape: after.activeAfter });
++    Object.assign(entry, { dialogTabbing, closedByEscape, escapeExpected: kind !== 'disclosure', focusReturnedToTrigger: after.focusOnTrigger, focusDroppedToBody: after.activeBody, focusAfterEscape: after.activeAfter, focusAtEscape, escapeMs, stillOpenMs: closedByEscape ? null : sincePress() });
+     if (!closedByEscape) {
+       // Can it be closed with the keyboard at all? Look for a Close control in
+       // what opened, press it with Enter; otherwise re-press the trigger.
+diff --git a/tests/browser/support/keyboardSweepGate.mjs b/tests/browser/support/keyboardSweepGate.mjs
+index fafacb525..c190fbf4e 100644
+--- a/tests/browser/support/keyboardSweepGate.mjs
++++ b/tests/browser/support/keyboardSweepGate.mjs
+@@ -102,6 +102,27 @@ export const sceneFailures = (entry) => GATE_CRITERIA
+   .map((criterion) => ({ id: criterion.id, wcag: criterion.wcag, says: criterion.says, count: criterion.failures(entry || {}) }))
+   .filter((failure) => failure.count > 0);
+ 
++const ms = (value) => (Number.isFinite(value) ? `${value} ms` : 'an unknown time');
++
++/**
++ * Each panel behind a scene's `cannotClose`, in words: which it was, what it was taken for, and when. The report has
++ * this too, but a red job's log is what is read first, and the report is not always at hand.
++ */
++export const openPanelLines = (entry) => {
++  const summary = entry?.summary || {};
++  const listed = (name) => (Array.isArray(summary[name]) ? summary[name] : []);
++  const stayed = new Set([...listed('escapeFailures'), ...listed('keyboardUncloseable').filter((popup) => popup.kind !== 'disclosure')]);
++  return [
++    ...[...stayed].map((popup) => {
++      const seen = [...(popup.newSurfaces || []), ...(popup.floating || [])].join('; ');
++      return `"${popup.name || '(no name)'}" (${popup.kind || 'unknown kind'}${seen ? `: ${seen}` : ''}) stayed open: seen open ${ms(popup.seenOpenMs)} after it was pressed, `
++        + `Escape at ${ms(popup.escapeMs)} with focus on ${popup.focusAtEscape || 'an unknown element'}, still open at ${ms(popup.stillOpenMs)}; `
++        + `a control ${popup.closedByKeyboardControl ? 'then closed it' : 'did not close it either'}`;
++    }),
++    ...listed('dialogFocusLeaks').map((popup) => `"${popup.name || '(no name)'}": Tab left the dialog`),
++  ];
++};
++
+ /**
+  * The gate's verdict on a run: ok only if it measured at least one scene and
+  * none broke a criterion. `failing` names each scene that did, and `counts`
+@@ -110,7 +131,7 @@ export const sceneFailures = (entry) => GATE_CRITERIA
+ export const gateVerdict = (entries) => {
+   const scenes = Array.isArray(entries) ? entries : [];
+   const failing = scenes
+-    .map((entry) => ({ scene: entry?.sceneKey || '(unnamed scene)', failures: sceneFailures(entry) }))
++    .map((entry) => ({ scene: entry?.sceneKey || '(unnamed scene)', failures: sceneFailures(entry), openPanels: openPanelLines(entry) }))
+     .filter((scene) => scene.failures.length > 0);
+   const counts = {};
+   failing.forEach((scene) => scene.failures.forEach((failure) => { counts[failure.id] = (counts[failure.id] || 0) + failure.count; }));
+@@ -128,6 +149,7 @@ export const gateLines = (verdict) => {
+   });
+   verdict.failing.forEach((scene) => {
+     lines.push(`  ${scene.scene}: ${scene.failures.map((failure) => `${failure.id} ${failure.count}`).join(', ')}`);
++    scene.openPanels.forEach((line) => lines.push(`    ${line}`));
+   });
+   return lines;
+ };
+diff --git a/tests/platform/keyboardSweepGate.test.mjs b/tests/platform/keyboardSweepGate.test.mjs
+index 8c2ab2cf0..dd9278172 100644
+--- a/tests/platform/keyboardSweepGate.test.mjs
++++ b/tests/platform/keyboardSweepGate.test.mjs
+@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+ import { tmpdir } from 'node:os';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+-import { GATE_CRITERIA, GATE_SUMMARY_FIELDS, gateLines, gateVerdict, sceneFailures } from '../browser/support/keyboardSweepGate.mjs';
++import { GATE_CRITERIA, GATE_SUMMARY_FIELDS, gateLines, gateVerdict, openPanelLines, sceneFailures } from '../browser/support/keyboardSweepGate.mjs';
+ 
+ /*
+  * CI09 (VH-16): the keyboard sweep (tests/browser/keyboardSweep.mjs) can judge
+@@ -142,6 +142,28 @@ test('the verdict: an empty run fails; one broken scene fails the run and is nam
+   assert.match(text, /graphStory:legacy: mouseOnly 1/);
+ });
+ 
++test('a panel that stayed open is named in the log, with its times; one that is only reported is not', () => {
++  const panel = {
++    name: 'Calculator', kind: 'floating-panel', newSurfaces: [], floating: ['div Basic calculator'], closedByKeyboardControl: true,
++    seenOpenMs: 470, focusAtEscape: 'button Calculator', escapeMs: 690, stillOpenMs: 1105,
++  };
++  const other = { name: 'Menu', kind: 'dialog', newSurfaces: ['div[dialog]'], closedByKeyboardControl: false };
++  const text = gateLines(gateVerdict([with_({
++    summary: {
++      escapeFailures: [panel, other],
++      // The same panel in both lists is one panel; a disclosure is only reported.
++      keyboardUncloseable: [other, { name: 'Read aloud', kind: 'disclosure' }],
++      dialogFocusLeaks: [{ name: 'Scratchpad' }],
++    },
++  }, 'literal:typed')])).join('\n');
++  assert.ok(text.includes('"Calculator" (floating-panel: div Basic calculator) stayed open: seen open 470 ms after it was pressed, Escape at 690 ms with focus on button Calculator, still open at 1105 ms; a control then closed it'), text);
++  assert.equal(text.match(/"Menu" \(dialog: div\[dialog\]\) stayed open/g)?.length, 1, text);
++  assert.ok(text.includes('did not close it either'), text);
++  assert.ok(text.includes('"Scratchpad": Tab left the dialog'), text);
++  assert.ok(!text.includes('Read aloud'), text);
++  assert.deepEqual(openPanelLines(clean()), []);
++});
++
+ test('a report without a field the gate reads is an error, never a pass', () => {
+   for (const name of GATE_SUMMARY_FIELDS) {
+     const entry = clean();
+@@ -166,6 +188,14 @@ test('the sweep writes every summary field the gate reads', () => {
+   for (const name of GATE_SUMMARY_FIELDS) assert.ok(written.includes(name), `the sweep's summary has ${name}`);
+ });
+ 
++test('the sweep writes, for each panel it opens, what the gate says of one that stayed open', () => {
++  const probe = sweep.slice(sweep.indexOf('const popupProbe = '), sweep.indexOf('const lateFocusProbe = '));
++  const written = [...probe.matchAll(/(?:const entry = \{|Object\.assign\(entry, \{)([^\n]*)\}/g)].map((match) => match[1]).join(',');
++  for (const name of ['name', 'kind', 'newSurfaces', 'floating', 'seenOpenMs', 'escapeMs', 'focusAtEscape', 'stillOpenMs']) {
++    assert.match(written, new RegExp(`(?:^|[ ,])${name}(?=[:, ])`), `the sweep writes ${name}`);
++  }
++});
++
+ test('the legacy question types QuestionEngine mounts from src/*.jsx are scenes of the sweep', async () => {
+   // The types its switch hands to a grader outside the tool registry (algebra is an alias of stepAlgebra).
+   const engine = readFileSync(path.join(repo, 'src/QuestionEngine.jsx'), 'utf8');
