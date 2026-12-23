@@ -6,7 +6,11 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 
 **For audit:** the five below that are not `inspector-question`. **Held, a finished draft:** `inspector-question.patch` (row 333), because the integrator's Grab the Graph lane has that row now.
 
-**Not in yet:** the full platform suite. It is running on all six together (tree `b7b714efad20bd584f82c48fc95eb7ed56b5e4d7`), and its counts go here when it ends. The first-load measurement of the exact five is also owed. Every patch waits for the owner's yes. Base of each: `5f52032a5`. Server functions touched: none.
+**Full platform suite, on all six together** (tree `b7b714efad20bd584f82c48fc95eb7ed56b5e4d7`), alone, four shards, two at a time, exit 0 each: 22,135 tests, 22,133 passed, 0 failed, 2 skipped (shards 5,393 / 5,753 / 5,481 / 5,508). The two skipped are the two real-callable tests in `tests/platform/retroactiveAccommodationEmulator.test.mjs`, which run only inside the Firestore emulator; run there on the exact five, both pass. No test skipped for want of history. It was not run again on the five.
+
+**The exact five** (tree `924496bbbe1238b795ce773f9e8ef574cabfec39`): lint exit 0; build and first-load budget within baseline; first load by content, names held still: sign-in 0, student home 0, teacher home 0 bytes. The one first-load file they change is `index.css`.
+
+Every patch waits for the owner's yes. Base of each: `5f52032a5`. Server functions touched: none.
 
 | Patch (`slice-patches/polish-top-twenty/`) | Rows | sha256 | Tree after |
 | --- | --- | --- | --- |
@@ -25,7 +29,7 @@ Browser checks: `slice-patches/polish-top-twenty/checks/check.mjs` (red on main,
 
 ## 2026-12-23: the 20 rows, and row 334
 
-- row 334: reproduced. The integrator's lane builds it.
+- row 334: reproduced. The integrator's lane builds it. The script: `polish-top-twenty/row-334/`.
 - Seen on main, on made-up data: 137, 50, 333, 352, 320, 53, 321, 36, 35, 34, 162, 143, 159, 160, 152, 161, 165, 339, 153. Row 163 is read in the code only.
 - Row 161 needs no patch: the live project already leaves that tab out. The walk saw it because a test school is not the live project, and there the tab is still shown. Reserve 153 takes its place.
 - Held for an answer: 50, 352, 137, 162. Row 163 stops with the integrator.
