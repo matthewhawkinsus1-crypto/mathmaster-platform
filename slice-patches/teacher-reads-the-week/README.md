@@ -1,6 +1,6 @@
 # A teacher reading a student's week is not spoken to as the student
 
-**The owner said yes (Q297, 23 December, told by the integrator). Audit nine: TAKE.** It waits for the goals lane's given-week and greeting patches, which need their own yes. Two faults were reported; only the second needs a patch.
+**The owner said yes (Q297, 23 December, told by the integrator). Audit nine: TAKE.** The goals lane's three have the yes too (Q302). All four land as one pull request after #901; on main `dc8f618d28a3` with #901 the tree is `18f5a53a9f0a`. Two faults were reported; only the second needs a patch.
 
 ## Fault 1: "Open full student record" only closes the panel
 

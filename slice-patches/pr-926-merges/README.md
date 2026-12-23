@@ -1,5 +1,25 @@
 # Bringing main into pull request 926
 
+## Newest: main `dc8f618d28a3` (after #936 and #946). These trees count now
+
+The owner said yes to the goals lane's three patches (Q302), so they and `TEACHER-READS-THE-WEEK` land as one pull request straight after #901. That changes the trees of #925 and #926, and #926 then meets them in two test helpers.
+
+| Step | Git stops at | How | Tree |
+|---|---|---|---|
+| #901 (`9e624b78bb60`) | nothing | | `c673ee2c70a74371499cd27bbc0938d8f3a1f666` |
+| the wording pull request (four patches) | nothing | | `18f5a53a9f0a10d555708c3f65a81a25f7dee806` |
+| #925 (`9daec8848c9d`) | the seven files named below | `on-main-dc8f618d2/925-after-901-and-wording.diff` (`02ab7d522360`) | `f1329a8111b05885dca1af36a9eabc7bf0e331c0` |
+| #926 (`f22aa60c6215`), with the roster fix | eleven files, and `inertFirebase.mjs` | `on-main-dc8f618d2/926-after-925-with-roster-fix.diff` (`39c601287589`) | `f0f6cc0cbcee009992675bb4d9d6ecc47425640a` |
+
+For each: merge, take the landed copy of the files in the diff (`homeModel.js.json` is new, so take none), put the diff on top. If the wording pull request lands after them instead, #925 gives `de7d2fbfc8615a683158f0a63752a85c25aa604d` and #926 `6f00798e8c9221a7ffd4787086e9f20925999fbd`.
+
+- **#926's new job in the workflow.** There the landed side goes first. With #926's first, #925's calculator step would fall inside the new job.
+- **#926's other joins:** two imports in `LessonPreflightModal.jsx`, two functions in `fakeFunctions.js`, two blocks in `fixture.js`: both sides kept. The roster fix's ledger records go in by key.
+- **The two helpers** (`fakeFunctions.js`, `inertFirebase.mjs`) are joined as in `GOALS-THREE-on-the-four.patch`, which audit nine has read.
+- #928 is cut by the accessibility lane once the first three are on main.
+
+**Checked:** ledger, lint and build exit 0 at each step. The full suite on the last tree is running. On `0d0883f236ff`, without the wording patches, the same #926 (`e49e371a3427`, which audit nine built on its own) passed the full suite, 24,374 pass, 0 fail, 2 skipped, and seven journeys.
+
 ## #901 on main `0d0883f23` (after #943, #902, #942, #944)
 
 #901's head `8de344754a92` conflicts with this main in five files, none of them app code. Take main's copy of each and put `on-main-0d0883f23/901-conflicts.diff` (`41f32db9723d`) on top:
