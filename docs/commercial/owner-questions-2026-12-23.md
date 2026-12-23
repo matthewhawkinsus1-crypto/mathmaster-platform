@@ -6,14 +6,15 @@
 
 - **A yes accepts the recommendation.** It does **not** merge, release or switch anything on. Those are still asked by number.
 - **Group 13 needs your own words.** A plain yes will not do.
-- **Short of time?** Do groups 1, 2 and 4 first. Group 1 protects your Tests. Groups 2 and 4 have work waiting or change what visitors see.
+- **Groups 1, 2 and 4 are answered.** You wrote "Accept 261-271 and group 1,2,4" at about 03:45 UTC on 23 December 2026.
+- **Short of time?** Do groups 5, 3 and 10 next. Do 6 and 7 before 8.
 
 | Group | About | Questions |
 | --- | --- | --- |
-| 1 | Keeping Test questions private | 4 |
-| 2 | Recovery and the gradebook's words | 6 |
+| 1 | Keeping Test questions private. **Answered: yes** | 4 |
+| 2 | Recovery and the gradebook's words. **Answered: yes** | 6 |
 | 3 | Answers off the student's device | 5 |
-| 4 | Teacher screens that look empty | 6 |
+| 4 | Teacher screens that look empty. **Answered: yes** | 6 |
 | 5 | The demo school | 6 |
 | 6 | Parent logins: who gets in | 6 |
 | 7 | Parent logins: what they see | 6 |
@@ -28,7 +29,7 @@
 
 ## Group 1. Keeping Test questions private
 
-**Send:** "Yes to group 1"
+**ANSWERED, 23 December 2026, about 03:45 UTC.** Your words: "Accept 261-271 and group 1,2,4". Every recommendation in this group is accepted as written. No merge, release or switch is included.
 
 *Recommended by the answer keys lane. Its facts were checked by audit three.*
 
@@ -56,7 +57,7 @@
 
 ## Group 2. Recovery and the gradebook's words
 
-**Send:** "Yes to group 2"
+**ANSWERED, 23 December 2026, about 03:45 UTC.** Your words: "Accept 261-271 and group 1,2,4". Every recommendation in this group is accepted as written. No merge, release or switch is included.
 
 *You already approved the rule that saved answers turn in when time ends (Q196, Q205). These are the words, and one follow-up. Recommended by the Recovery lane. The pictures are on its branch.*
 
@@ -127,7 +128,7 @@
 
 ## Group 4. Teacher screens that look empty
 
-**Send:** "Yes to group 4"
+**ANSWERED, 23 December 2026, about 03:45 UTC.** Your words: "Accept 261-271 and group 1,2,4". Every recommendation in this group is accepted as written. No merge, release or switch is included.
 
 *4.1 to 4.5 are recommended by the coordinator reports lane, and 4.6 by the demo sample lane.*
 
