@@ -52,10 +52,10 @@ index b7ded23556659fcabdc4495033fb7b45b90a8aff..8d7b3c09a337d2f772d4c22c9574689f
        meta.appendChild(el('div', {}, `Student: ${model.studentName || '____________________________'}`));
 diff --git a/tests/platform/worksheetOnWhitePaper.test.mjs b/tests/platform/worksheetOnWhitePaper.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..438182026ab11acbd4400a0b5e6e2315658328d4
+index 0000000000000000000000000000000000000000..28dccfab37c83882eeef401a3b8d47845daa505f
 --- /dev/null
 +++ b/tests/platform/worksheetOnWhitePaper.test.mjs
-@@ -0,0 +1,50 @@
+@@ -0,0 +1,60 @@
 +/*
 + * THE SHEET IS WHITE PAPER IN EVERY THEME. It is laid out inside the page, so
 + * the site's stylesheet reaches it: a heading took the theme's colour, and in
@@ -82,16 +82,26 @@ index 0000000000000000000000000000000000000000..438182026ab11acbd4400a0b5e6e2315
 +  return [...css.matchAll(/(?:^|\})\s*((?:[a-z][a-z0-9]*\s*,\s*)*[a-z][a-z0-9]*)\s*\{([^{}]*)/g)].filter(([, , rules]) => /(?:^|;)\s*color\s*:/.test(rules)).flatMap(([, tags]) => tags.split(',').map((tag) => tag.trim()));
 +}));
 +
++// Black on white is 21; 7 is the strictest rule for reading on a screen. The sheet's ink stands at 16.
++const contrastOnWhite = (hex) => {
++  const [red, green, blue] = (/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex ?? '')?.slice(1) ?? ['ff', 'ff', 'ff']).map((part) => parseInt(part, 16) / 255).map((part) => (part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4));
++  return 1.05 / (0.2126 * red + 0.7152 * green + 0.0722 * blue + 0.05);
++};
++
 +test('every element the theme would colour sets its own colour on the sheet, and the page itself does', async () => {
 +  assert.ok(COLOURED.has('h1') && COLOURED.has('h2'), [...COLOURED].join());
 +  for (const mode of Object.values(PRINT_OUTPUT_MODES)) {
 +    const { nodes } = await printer.print(model(mode));
 +    const themed = nodes.filter(({ localName }) => COLOURED.has(localName) && localName !== 'body');
 +    assert.ok(themed.some(({ localName }) => localName === 'h1') && themed.some(({ localName }) => localName === 'h2'));
-+    // Its own, or by name the page's, which is checked below.
-+    themed.forEach((node) => assert.match(node.style.color ?? '', /^(?:#[0-9a-f]{6}|inherit)$/i, `${mode}: ${node.localName} "${node.textContent}"`));
++    // The title by name the page's; any other its own, dark enough to read.
++    themed.forEach((node) => {
++      const what = `${mode}: ${node.localName} "${node.textContent}" ${node.style.color}`;
++      if (node.localName === 'h1') assert.equal(node.style.color, 'inherit', what);
++      else assert.ok(contrastOnWhite(node.style.color) >= 4.5, what);
++    });
 +    // Everything else takes the page's own ink, and nothing on the sheet names a colour of the theme.
-+    assert.match(nodes[0].style.color, /^#[0-9a-f]{6}$/i);
++    assert.ok(contrastOnWhite(nodes[0].style.color) >= 12, `${mode}: the page's ink is ${nodes[0].style.color}`);
 +    assert.equal(nodes[0].style.background, '#fff');
 +    nodes.forEach(({ style }) => Object.values(style ?? {}).forEach((value) => assert.doesNotMatch(String(value), /var\(--/)));
 +  }
