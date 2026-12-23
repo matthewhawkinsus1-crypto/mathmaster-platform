@@ -819,6 +819,13 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/findWorkJourneys.mjs
+      # My Math Path, Corrections and Recovery: a drawing saved with Save & Close
+      # is there when the scratchpad is opened again, for that question only.
+      - name: A saved scratchpad drawing is kept, for its own question only
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/scratchpadKept.mjs
 
   # The student journeys on the plain dev server, in three jobs (one runner took
   # 17 minutes for them all, then 28): this one, student-teaching and

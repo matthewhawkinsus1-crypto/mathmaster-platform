@@ -86,6 +86,8 @@ const DRIVERS = [
   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+  // A saved scratchpad drawing is there when it is opened again (polish walk row 494).
+  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['scratchpadKept']],
   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
   // CI16: a whole Test Cycle, ran by hand until it was run twice in a row green.
   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-lifecycle', 'self', ['testCycleLifecycleQa']],

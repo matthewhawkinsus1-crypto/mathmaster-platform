@@ -485,6 +485,7 @@ export const CI_AREAS = {
     'tests/browser/showTheStep*',
     'tests/browser/readAloudTranslate*',
     'tests/browser/reviewMyWork*',
+    'tests/browser/scratchpadKept*',
     // The accommodation review's QA journey, run after its emulator test.
     'tests/browser/accommodationReviewQa*',
     // The Question Editor's own checks, and the assignments they build in node.
