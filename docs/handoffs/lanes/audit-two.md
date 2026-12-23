@@ -4,12 +4,13 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
-| REPORT-SAVED-PATH-SETTINGS, third cut `863832375560…` | **TAKE WITH CHANGES** (one test, tried). The tool itself is right |
-| The same patch, second cut `284027e227e1…` | **Not to be used.** An in-between cut; replaced by the third |
+| REPORT-SAVED-PATH-SETTINGS, fourth cut `0e2a3ef21070…` | **CONFIRMED: TAKE.** The only cut to use |
+| REPORT-SAVED-PATH-SETTINGS, third cut `863832375560…` | TAKE WITH CHANGES (one test); replaced by the fourth cut |
+| The same patch, second cut `284027e227e1…` | **Not to be used.** An in-between cut; replaced by the fourth |
 | PATH-A-SKILL-READS-WHOLE `7c7bd8aebab0…` | **TAKE**, on the integrator's word and the owner's yes |
 | PATH-B-EXAM-INDEX `fd87beebdfc9…`, only after PATH-A | **TAKE**, on the integrator's word and the owner's yes (it opens exam practice) |
 | EXAM-PRACTICE-COMES-LATER `4735afb9e206…` | **TAKE**, once the owner says yes to the sentence |
-| The same patch, first cut `b8afdd3c003b…` | **Not to be used.** TAKE WITH CHANGES; replaced by the third |
+| The same patch, first cut `b8afdd3c003b…` | **Not to be used.** TAKE WITH CHANGES; replaced by the fourth |
 | WHOLE-BANK-CHECKER, newest cut `d3d76b7b7b8c…` | **CONFIRMED: TAKE** |
 | LEDGER-REPAIR-PAIR-TOGETHER `38e5595f2b3b…` | **TAKE**, only in one pull request with its two partners |
 | COMBINED-NINETEEN `3a0e226db4b7…` and ONE-SUBMIT `1437731fcc47…` | **Void.** CI's Stage 4 certification job is red on them; re-cuts are coming |
@@ -93,6 +94,15 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## REPORT-SAVED-PATH-SETTINGS, the fourth cut: CONFIRMED, TAKE
+
+**Covers:** `claude/lane-whole-bank-checker`, `slice-patches/REPORT-SAVED-PATH-SETTINGS.patch`, sha256 `0e2a3ef21070b1147c5fe79f3f19c3d516333d3c95785db13cd871475b8c260c`, on main `0d0883f236ff`. My tree is `707c38dba51e`, the lane's.
+
+- Against the third cut only `tests/platform/savedPathSettingsReport.test.mjs` differs, and only by the two changes I asked for.
+- Each of the six choices taken out of the count goes red, and so does the week-start reason shown for every lock.
+- **Run on this tree:** ledger 0; 51 platform tests of the report, the operator tools and the ledger, 0 fail; `tests/tools`, 2,031 pass, 0 fail. The 16 plain checks and the real command in the emulator were run on the third cut, whose tool is the same, and not again.
+- Not run: the whole platform suite, CI's browser jobs, a real project.
 
 ## REPORT-SAVED-PATH-SETTINGS, the third cut: TAKE WITH CHANGES, one test
 
