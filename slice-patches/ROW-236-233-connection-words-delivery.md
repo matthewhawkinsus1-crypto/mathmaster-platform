@@ -33,7 +33,7 @@ The classwork line shows only when the server was not reached. It says nothing a
 - `tests/browser/teacherWorkflow/connectionLostLine.mjs`, laptop and phone: no findings; on main, 4. The line goes when the server answers.
 - 2,172 related tests pass. Ledger exit 0, lint 0.
 - First load, compressed / written: student Home +19 / +45 bytes (3,210 left), teacher Home -2 / +45, sign-in -3 / 0. On the earlier base the compressed figures were +59, +61 and +2.
-- Audit eleven on the earlier cut (`83ec3b86`): take with one change, made here. A bare "offline", "network" or "NetworkError" counts as a lost connection again, as on main; a new test line for it is red without the fix.
+- Audit eleven: take on this cut, once the full suite is clean. With the changing file names left out, it measured +30 bytes on each Home and 0 on sign-in. Its one change to the earlier cut (`83ec3b86`): A bare "offline", "network" or "NetworkError" counts as a lost connection again, as on main; a new test line for it is red without the fix.
 - The full suite on this cut is queued. Full platform suite on the earlier cut, tree `b9547689526a`: 22,219 tests, 22,217 pass, 0 fail, 2 skipped.
 - Firestore reads added: none.
 
