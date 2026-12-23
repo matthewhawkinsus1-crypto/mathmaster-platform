@@ -61,12 +61,12 @@ index 000000000..3f263f563
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/preflight/gateRiderPreflight.js.json b/docs/plans/switch-ledger/src/platform/preflight/gateRiderPreflight.js.json
 new file mode 100644
-index 000000000..399b7b4f4
+index 000000000..ee868baeb
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/preflight/gateRiderPreflight.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"0338346394258255","at":"+1,112 (added)","box":"b","what":"New file: Pre-Flight's Gate Rider check, which keeps it to Warm-Up, Classwork and Practice; called only in the switched branch. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++{"key":"cf6dfc00da2dff71","at":"+1,131 (added)","box":"b","what":"New file: Pre-Flight's Gate Rider check, which keeps it to Warm-Up, Classwork and Practice; called only in the switched branch. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json b/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
 new file mode 100644
@@ -340,10 +340,10 @@ index 66d2342a6..80655f3e4 100644
    if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)) diagnosticGroups.push({ source: 'calculatorTechnique', severity: 'blocking', messages: auditAssignmentCalculatorTechniques(runtimeSource, questions, deliveredOnly).errors });
 diff --git a/src/platform/preflight/gateRiderPreflight.js b/src/platform/preflight/gateRiderPreflight.js
 new file mode 100644
-index 000000000..d89523267
+index 000000000..6adc5bd88
 --- /dev/null
 +++ b/src/platform/preflight/gateRiderPreflight.js
-@@ -0,0 +1,112 @@
+@@ -0,0 +1,131 @@
 +/*
 + * GATE RIDER ITEMS IN PRE-FLIGHT — BLOCKING.
 + *
@@ -360,8 +360,8 @@ index 000000000..d89523267
 + *     that says how the question is given is held to it: the section's role,
 + *     the section's role AS IT WAS HANDED IN (Pre-Flight rewrites a role it has
 + *     never heard of, "exitTicket" or "exam", to classwork before any check
-+ *     sees it), and the question's own role and `isDOL` mark. A section whose
-+ *     title says Exit Ticket, DOL, Quiz or Test is refused too: that title is
++ *     sees it), and the question's own role and `isDOL` mark. A section or an
++ *     assignment whose title reads as an Exit Ticket, a Quiz or a Test is refused too: that title is
 + *     all that is left of such a role once a lesson has been imported;
 + *   - the assignment's instructional and gradebook purposes are ones of
 + *     instruction or practice (the set-up screen also offers Assessment, Quiz
@@ -386,10 +386,17 @@ index 000000000..d89523267
 +const GIVEN_ON = 'Warm-Up, Classwork and Practice sections only';
 +const SECTION_WORDS = /* @__PURE__ */ Object.freeze({ dol: 'an Exit Ticket', quiz: 'a Quiz', test: 'a Test' });
 +const roleOf = (value) => String(value ?? '').trim().toLowerCase();
-+const sectionWords = (role) => SECTION_WORDS[role] || (ACTIVITY_POLICIES[role] ? `a ${ACTIVITY_POLICIES[role].name}` : `a "${role}"`);
-+/** The purposes an assignment may be set up for (AssignmentIntakeBase.jsx offers these and assessment, quiz and test). */
-+const GIVEN_PURPOSES = /* @__PURE__ */ Object.freeze({ instructionalPurpose: ['lesson', 'review', 'intervention'], gradingPurpose: ['classwork', 'practice', 'warmup', 'homework'] });
-+const SAYS_ASSESSMENT = /^(?:dol\b|exit ticket\b|(?:unit )?(?:quiz|test|exam|assessment)$)/i;
++const sectionWords = (role) => SECTION_WORDS[role] || (Object.hasOwn(ACTIVITY_POLICIES, role) ? `a ${ACTIVITY_POLICIES[role].name}` : `a "${role}"`);
++/** The purposes an assignment may be set up for (AssignmentIntakeBase.jsx offers most of these, and assessment, quiz and test). */
++const GIVEN_PURPOSES = /* @__PURE__ */ Object.freeze({
++  instructionalPurpose: ['lesson', 'review', 'intervention', 'warmup', 'classwork', 'practice'],
++  gradingPurpose: ['warmup', 'classwork', 'practice', 'homework'],
++});
++/**
++ * "Exit Ticket", "DOL: Draining tank", "Quiz 3", "Unit 2 Test"; not "Quiz review" or "Vertical line test".
++ * The Balance's rule, letter for letter (balanceScalePreflight.js), and both tools' tests hold the same titles.
++ */
++const readsAsTest = (title) => /\bexit[\s-]*(?:ticket|slip)|\bdols?\b|\bdemonstration of learning\b|^(?:(?:unit|chapter|module|topic|lesson|section|week|weekly|pop|final|midterm|\d+)\s+)*(?:quiz|test|exam|assessment)(?:\s+(?:\d+\w?|[a-z]))?\s*(?:$|[:(\u2013\u2014-])/i.test(String(title ?? '').trim());
 +
 +/** Is there a Gate Rider item anywhere inside this value: the question itself, a version of it, a stage? */
 +const holdsGateRider = (value, depth = 0) => {
@@ -401,14 +408,23 @@ index 000000000..d89523267
 +/** Every section, once for each of its questions: the way the flat list of questions is made. */
 +const sectionOfEach = (sections) => asArray(sections).flatMap((section) => asArray(section?.questions).map(() => section));
 +
++/** The sections that a question's own section id or id names, beside the one its place says. */
++const sectionsNamedBy = (question, assignment) => asArray(assignment?.sections).filter((section) => isObject(section) && (
++  (question.sectionId && section.id === question.sectionId)
++  || (question.questionId && asArray(section.questions).some((inner) => inner?.questionId === question.questionId))
++));
++
 +/** The first word that puts this question somewhere it may not go, or null. */
 +const refusedPlace = (question, sections) => {
-+  const roles = [...sections.map((section) => section?.role), question.activityRole ?? question.role, question.isDOL === true ? 'dol' : null].map(roleOf).filter(Boolean);
++  const roles = [...sections.map((section) => section?.role), question.activityRole, question.role, question.isDOL ? 'dol' : null].map(roleOf).filter(Boolean);
 +  const role = roles.find((entry) => !GATE_RIDER_ROLES.includes(entry));
 +  if (role) return `in ${sectionWords(role)} section`;
-+  const title = [...sections.map((section) => section?.title), question.sectionTitle].map((entry) => String(entry ?? '').trim()).find((entry) => SAYS_ASSESSMENT.test(entry));
++  const title = [...sections.map((section) => section?.title), question.sectionTitle].map((entry) => String(entry ?? '').trim()).find((entry) => readsAsTest(entry));
 +  return title ? `in a section titled "${title}"` : null;
 +};
++
++/** The assignment's own title, when it reads as an Exit Ticket, a Quiz or a Test, or null. */
++const refusedTitle = (assignment) => [assignment?.assignment?.title, assignment?.title].find(readsAsTest) || null;
 +
 +/** The purpose this assignment is set up for, when Gate Rider is not given for it, or null. */
 +const refusedPurpose = (assignment) => Object.entries(GIVEN_PURPOSES).flatMap(([field, given]) => (
@@ -423,10 +439,13 @@ index 000000000..d89523267
 +  const errors = [];
 +  const place = refusedPlace(question, sections);
 +  const purpose = refusedPurpose(assignment);
++  const named = refusedTitle(assignment);
 +  if (isTestCycleAssignment(assignment)) {
 +    errors.push(`${label} is a Gate Rider item on a Test Cycle. Gate Rider is never on a secure test.`);
 +  } else if (place) {
 +    errors.push(`${label} is a Gate Rider item ${place}. Gate Rider says how high the track is at each gate as the student works, so it is given on ${GIVEN_ON}. Move the question, or use the written question in its place.`);
++  } else if (named) {
++    errors.push(`${label} is a Gate Rider item in an assignment titled "${named}". Gate Rider is given on ${GIVEN_ON}, and not in an assessment. Move the question, or rename the assignment if it is not one.`);
 +  } else if (purpose) {
 +    errors.push(`${label} is a Gate Rider item in an assignment whose purpose is ${purpose}. Gate Rider is given on ${GIVEN_ON}, and not in an assessment.`);
 +  }
@@ -448,7 +467,7 @@ index 000000000..d89523267
 +  asArray(questions).forEach((question, index) => {
 +    if (!isObject(question) || !holdsGateRider(question)) return;
 +    if (deliveredOnly && question.teacherExcluded === true) return;
-+    const found = gateRiderQuestionErrors(question, { assignment, sections: places.map((list) => list[index]).filter(isObject), questionNumber: index + 1 });
++    const found = gateRiderQuestionErrors(question, { assignment, sections: [...places.map((list) => list[index]), ...sectionsNamedBy(question, assignment)].filter(isObject), questionNumber: index + 1 });
 +    if (!found.length) return;
 +    findings.push({ questionNumber: index + 1, questionId: question.questionId ?? null, errors: found });
 +    errors.push(...found);
@@ -2088,10 +2107,10 @@ index 4ac9bbb61..b40440326 100644
    ['src/GraphScenarioMatch.jsx', 'svg', 'graph-scenario-connector-layer', 'overlay'],
 diff --git a/tests/platform/gateRiderKeptOutOfTests.test.mjs b/tests/platform/gateRiderKeptOutOfTests.test.mjs
 new file mode 100644
-index 000000000..31258b7a4
+index 000000000..c79cff36e
 --- /dev/null
 +++ b/tests/platform/gateRiderKeptOutOfTests.test.mjs
-@@ -0,0 +1,180 @@
+@@ -0,0 +1,196 @@
 +/*
 + * GATE RIDER CANNOT BE ADDED TO AN EXIT TICKET, A QUIZ OR A TEST — WITH THE
 + * SWITCH ON (the owner, Q257, 23 December 2026: practice and classwork first).
@@ -2157,20 +2176,23 @@ index 000000000..31258b7a4
 +test('the check asked on its own, with no handed-in sections, still reads the section', () => {
 +  const assignment = { sections: [{ id: 'a', role: 'dol', questions: [{}] }] };
 +  assert.equal(auditAssignmentGateRider(assignment, [{ ...ITEM, activityRole: 'classwork' }]).errors.length, 1);
++  // Nor does it need the section to list its questions: the question names it.
++  assert.equal(auditAssignmentGateRider({ sections: [{ id: 'a', role: 'dol' }] }, [{ ...ITEM, activityRole: 'classwork', sectionId: 'a' }]).errors.length, 1);
 +});
 +
 +test('a section role the platform does not know is refused, not read as classwork', () => {
-+  for (const role of ['exitTicket', 'exit-ticket', 'Exit Ticket', 'exam', 'assessment', 'unitTest', 'retest', 'DOL', ' Quiz ']) {
++  for (const role of ['exitTicket', 'exit-ticket', 'Exit Ticket', 'exam', 'assessment', 'unitTest', 'retest', 'DOL', ' Quiz ', 'constructor']) {
 +    const odd = compiled();
 +    odd.sections[0].role = role;
 +    odd.sections[0].questions[0].activityRole = role;
 +    assert.equal(refusals(odd).length, 1, role);
 +  }
++  assert.match(gateRiderQuestionErrors({ ...ITEM, activityRole: 'constructor' })[0], /in a "constructor" section\./, 'and named in the teacher\'s words');
 +});
 +
 +test('a role the platform does not know is refused when the question says classwork, though Pre-Flight rewrites that role', () => {
 +  // Found by the Balance lane: normalizeSection turns "exitTicket" into classwork before any check sees it.
-+  for (const role of ['exitTicket', 'exam', 'assessment']) {
++  for (const role of ['exitTicket', 'exit-ticket', 'Exit Ticket', 'exam', 'assessment', 'unitTest', 'retest', 'DOL', ' Quiz ', 'constructor']) {
 +    for (const own of ['classwork', 'practice', undefined]) {
 +      const odd = compiled();
 +      odd.sections[0].role = role;
@@ -2192,20 +2214,27 @@ index 000000000..31258b7a4
 +  }
 +});
 +
-+test('a classwork question marked as the DOL is refused, and so is a section titled as an assessment', () => {
++test('a classwork question marked as the DOL is refused', () => {
 +  const marked = compiled();
 +  marked.sections[0].questions[0].isDOL = true;
 +  assert.equal(refusals(marked).length, 1, 'isDOL makes a question the Exit Ticket (assignmentLifecycle.js)');
-+  for (const title of ['Exit Ticket', 'DOL — Remainders', 'DOL / Exit Ticket', 'Quiz', 'Unit Test', 'TEST']) {
-+    const titled = compiled();
-+    titled.sections[0].title = title;
-+    assert.equal(refusals(titled).length, 1, title);
++});
++
++test('a section or an assignment titled as an Exit Ticket, a Quiz or a Test is refused, and an ordinary title is not', () => {
++  // The same titles as The Balance's test (balanceScaleKeptOutOfTests.test.mjs): change both together.
++  const refused = ['Exit Ticket', 'exit-ticket', 'exitTicket', 'Exit slip', 'DOL', 'DOL — Draining Tank', 'DOL / Exit Ticket', 'Demonstration of Learning', 'Quiz', 'Quiz 3', 'Unit Test', 'Unit 2 Test', 'TEST', 'Chapter Quiz: Equations', 'Final Exam', 'Assessment'];
++  const allowed = ['Classwork', 'Quiz review', 'Test review', 'Practice for the unit test', 'Practice — Divide, Test, Factor', 'Test point', 'Vertical line test', 'Contest', 'Dollars and cents', 'Exit and entry speeds'];
++  const titled = (section, whole) => {
++    const assignment = compiled();
++    if (section) assignment.sections[0].title = section;
++    if (whole) assignment.assignment.title = whole;
++    return refusals(assignment);
++  };
++  for (const title of refused) {
++    assert.equal(titled(title, null).length, 1, `section: ${title}`);
++    assert.equal(titled(null, title).length, 1, `assignment: ${title}`);
 +  }
-+  for (const title of ['Classwork', 'Quiz review', 'Practice — Divide, Test, Factor', 'Test point']) {
-+    const titled = compiled();
-+    titled.sections[0].title = title;
-+    assert.equal(refusals(titled).length, 0, title);
-+  }
++  for (const title of allowed) assert.deepEqual(titled(title, title), [], title);
 +  // A pasted lesson whose mistyped role becomes classwork on import still carries its title.
 +  const pasted = gateRiderLesson();
 +  Object.assign(pasted.sections[0], { role: 'exitTicket', title: 'Exit Ticket' });
@@ -2234,15 +2263,21 @@ index 000000000..31258b7a4
 +  const seen = new Set();
 +  for (const field of ['instructionalPurpose', 'gradingPurpose']) {
 +    assert.ok(offered(field).length >= 4, field);
-+    for (const purpose of [...offered(field), 'exam', 'Test']) {
++    for (const purpose of [...offered(field), 'exam', ' Test ', 'exitTicket', 'benchmark']) {
 +      const assignment = compiled();
 +      assignment.assignment[field] = purpose;
-+      const refused = REFUSED_PURPOSES.includes(purpose.toLowerCase()) || purpose === 'exam';
++      const refused = REFUSED_PURPOSES.includes(purpose) || !offered(field).includes(purpose);
 +      assert.equal(refusals(assignment).length, refused ? 1 : 0, `${field}: ${purpose}`);
 +      if (refused) seen.add(purpose);
 +    }
 +  }
 +  REFUSED_PURPOSES.forEach((purpose) => assert.ok(seen.has(purpose), `${purpose} is still offered, and refused`));
++});
++
++test('a question the teacher left out is not judged until it is put back', () => {
++  const assignment = { sections: [{ id: 'a', role: 'test', questions: [{}] }] };
++  assert.equal(auditAssignmentGateRider(assignment, [{ ...ITEM, teacherExcluded: true }]).errors.length, 0);
++  assert.equal(auditAssignmentGateRider(assignment, [ITEM]).errors.length, 1);
 +});
 +
 +test('a secure Test does not certify the tool, and the tool does not claim to be for assessment', () => {
