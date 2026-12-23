@@ -2,6 +2,20 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Administration opens on classes, cut again: TAKE once the owner says yes (23 December 2026, 14:49 UTC)
+
+**Covers:** `classes-before-repairs` (row 159), `claude/lane-polish-top-twenty` at `648b757b0`, sha256 `55db92441fe7` (from `83274c2c246b`), on main `0d0883f236ff`, tree `32c38ff6e187`, rebuilt from scratch.
+
+**The owner's question, unchanged:** may Administration open on the classes, with the repair boxes, failures and crash reporting below them, and a crash that needs a look today said first?
+
+**What is new:** in Crash reporting, the fold "Exactly what is sent" is drawn only while the fold round it is open. Shut, it still took a place below the end of the page, and a large-text job counted that as cut-off words.
+
+- **CI's `browser-teacher-large-text/3`, whole, in CI's fonts: passes,** 974 seconds.
+- **In the browser,** CI's fonts, 1366 by 768 and 390 by 844, the made-up school's administrator, Administration: the classes come first. Opening the outer fold shows the inner one, which opens and stays open; shutting the outer one takes it away. Nothing goes sideways.
+- 226 related tests, 0 fail, 0 skipped; two breaks of mine on the fold, both red. Ledger exit 0. First load by content 0 bytes on every page.
+
+**Edited checks:** none; one test is added. **The lane's:** the full suite and the other browser jobs in CI's fonts.
+
 ## The Test questions, with the check corrected: CONFIRMED (23 December 2026, 14:47 UTC)
 
 **Covers:** `TEST-QUESTION-TAKES-NO-EARLY-PRESS-AFTER-QUESTION`, sha256 `024987bce24c` (from `2bece80ad579`), on main `0d0883f236ff` after `6b7eff81b5ac`. Tree `b940d306960b`, the lane's; with `980fc0664d75` on it `8882342da072`, ledger exit 0 on the three.
