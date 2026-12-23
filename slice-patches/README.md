@@ -16,7 +16,7 @@ From `claude/lane-built-in-ai-design`, cut on `main` `d542afea7b2f`. All five al
 | CARDS-PREDICT | CARDS-CORRECTIONS | the same as AUTHORING-CARDS | No |
 | ANSWER-CHECK-3 (slice A5, part 3) | ANSWER-CHECK-2 | none: nothing loads it yet | No |
 
-**Not about AI, given to this lane by the integrator:** [`test-warning-after-added-time/`](test-warning-after-added-time/README.md), one patch on `main` `5f52032a5c5c` for a fault students meet in a Test.
+**Not about AI, given to this lane by the integrator:** [`test-warning-after-added-time/`](test-warning-after-added-time/README.md), one patch on `main` `5f52032a5c5c` for a fault students meet in a Test. [`secure-test-on-hold/`](secure-test-on-hold/README.md): a secure Test whose questions are published cannot be given until they have new numbers. [`test-server-marked-only/`](test-server-marked-only/README.md): Pre-Flight refuses a Test question MathMaster cannot mark.
 
 Each has a note saying what it does and what its test covers: `docs/plans/switch-ledger/notes/` `honors-builder-off.md`, `provider-move.md`, `lesson-links.md`, `authoring-cards.md`. The owner's steps for the key: `docs/handoffs/lanes/anthropic-key-steps.md`, inside PROVIDER-MOVE.
 

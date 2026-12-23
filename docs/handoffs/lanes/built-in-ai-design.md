@@ -46,6 +46,15 @@ The repository's document tests (171 files that name `docs/handoffs` or `docs/pl
 
 **Who edits what,** agreed with `claude/lane-tool-sample-never-graded`. Theirs: `toolSchemas.js`, `authoringIntentV5.js`, `authoringIntentV5Core.js`, `questionToolContract.js`, `functions/shared/toolQuestionData*.mjs`, the grading refusals, `QuestionEngine.jsx`. This lane's: `authoringContract.js`, the cards and their tests, the whole-lesson answer-key check. Holes are sent, not edited.
 
+## New sentences a teacher will read (for the owner to see)
+
+Both come from decisions of 23 December 2026. Neither is on `main` yet.
+
+1. **A secure Test on hold** (`slice-patches/secure-test-on-hold/`): "This Test is on hold until its questions have new numbers, so that no student can have seen them before. Please use another Test for now."
+2. **A question MathMaster cannot mark, in a Test** (Q262, `slice-patches/test-server-marked-only/`): "Question 3 (Test Q3) cannot be in a Test: MathMaster cannot check its answer, so the score would come from the student's device. Use another question type, or move this question to Classwork or Practice." For a question written in the student's browser it ends: "Use a Question Family, write one question with its answer, or move this question to Classwork or Practice." An Exit Ticket and a Quiz say the same, by the blank-submit lane's patch.
+
+**What the hold does not stop:** a Test day already set, and the Retest for a student who has taken or missed the Test. A teacher can take a day away.
+
 ## Waiting on the owner
 
 Each patch says at its top which yes it needs. See `slice-patches/README.md`.

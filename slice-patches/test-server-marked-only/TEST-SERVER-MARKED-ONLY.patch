@@ -1,0 +1,221 @@
+diff --git a/docs/architecture/SERVER_GRADING_COVERAGE.md b/docs/architecture/SERVER_GRADING_COVERAGE.md
+index b2a44829d7fb0c6d7a4ec3724e771079b5b49485..ecb842752b7d90b8b4ec674f364e4505f70e4ba2 100644
+--- a/docs/architecture/SERVER_GRADING_COVERAGE.md
++++ b/docs/architecture/SERVER_GRADING_COVERAGE.md
+@@ -1014,7 +1014,7 @@ surfaces, always with a stated reason, and keep the bounded client record:
+   step's raw work, or a step beyond the server's complexity budget (§7); the
+   first retires with `settings/serverGrading.requireStepWork`.
+ 
+-In a DOL or a Quiz, Pre-Flight refuses a question whose type, generator,
++In a DOL, a Quiz or a Test section, Pre-Flight refuses a question whose type, generator,
+ variants or automatic differentiation is on this list, and tells the teacher
+ what to use instead. In Classwork, Practice and the Warm-Up it stays a note.
+ 
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/serverMarkedSections.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/serverMarkedSections.mjs.json
+index a9e737720310ec9f5c0a11cfce910d30f16160ce..bc68c54beb02fe5f22af297c1a60dbdf2feb750d 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/serverMarkedSections.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/serverMarkedSections.mjs.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"5518edb0848e6c78","at":"+16","box":"a","what":"AUDIT-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Full Assignment Audit refuses a DOL or Quiz question MathMaster cannot mark itself, in Pre-Flight's words"},
+-{"key":"b9a7b251945c91cd","at":"+71,26","box":"a","what":"AUDIT-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Full Assignment Audit refuses a DOL or Quiz question MathMaster cannot mark itself, in Pre-Flight's words"},
+-{"key":"d511ee102a1b56aa","at":"+1,69 (added)","box":"a","what":"DOL-QUIZ-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Pre-Flight refuses a DOL or Quiz question MathMaster cannot mark itself, and says what to use instead"}
++{"key":"2d1dfa9543d5887e","at":"+1,99 (added)","box":"a","what":"The owner's Q235 and Q262: a DOL, a Quiz and a Test section hold only questions MathMaster marks itself, and the teacher reads what to use instead"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/test-server-marked-only.md b/docs/plans/switch-ledger/notes/test-server-marked-only.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..e19fc6cb381194d7692cdcc82ea02710e5f61337
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/test-server-marked-only.md
+@@ -0,0 +1,9 @@
++# Switch ledger notes: TEST-SERVER-MARKED-ONLY
++
++Box (a), the owner's Q262 of 23 December 2026. On top of DOL-QUIZ-SERVER-MARKED-ONLY and AUDIT-SERVER-MARKED-ONLY, with their
++rule and their sentence.
++
++Pre-Flight, and the two repairs that write without it, refuse a question MathMaster cannot mark itself in a Test section too.
++A question called secure inside a Test section is refused as well: the secure Test is given from its blueprint, never from a
++section, so that question would be marked on the student's device. Work already published is not touched. As in a DOL and a
++Quiz, an older Test that holds such a question is stopped the next time a teacher edits and saves it.
+diff --git a/docs/plans/switch-ledger/src/platform/preflight/questionGenerationPreflight.js.json b/docs/plans/switch-ledger/src/platform/preflight/questionGenerationPreflight.js.json
+index 85a19f3ade63602b283b550f11133525bc11973e..6b4e80420a206b7a528bc65dffc64e4e377a275d 100644
+--- a/docs/plans/switch-ledger/src/platform/preflight/questionGenerationPreflight.js.json
++++ b/docs/plans/switch-ledger/src/platform/preflight/questionGenerationPreflight.js.json
+@@ -1,6 +1,6 @@
+ [
++{"key":"2ef943798fcc09db","at":"+413,3","box":"a","what":"The owner's Q235 and Q262: a DOL, a Quiz and a Test section hold only questions MathMaster marks itself, and the teacher reads what to use instead"},
+ {"key":"98ccc08326f92d07","at":"+371,0","box":"a","what":"DOL-QUIZ-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Pre-Flight refuses a DOL or Quiz question MathMaster cannot mark itself, and says what to use instead"},
+-{"key":"b1dd02de72d179ea","at":"+413,3","box":"a","what":"DOL-QUIZ-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Pre-Flight refuses a DOL or Quiz question MathMaster cannot mark itself, and says what to use instead"},
+ {"key":"cd9483d0a7ee3fed","at":"+54","box":"a","what":"DOL-QUIZ-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Pre-Flight refuses a DOL or Quiz question MathMaster cannot mark itself, and says what to use instead"},
+ {"key":"f2ecd039dc984934","at":"+457,2","box":"a","what":"DOL-QUIZ-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Pre-Flight refuses a DOL or Quiz question MathMaster cannot mark itself, and says what to use instead"}
+ ]
+diff --git a/functions/shared/serverGrading/serverMarkedSections.mjs b/functions/shared/serverGrading/serverMarkedSections.mjs
+index 8f451dbc18b9a4304dbb57b932deeda6db0a9b8e..b45723921566c8d11b6a69cc53d4f4358351b6a3 100644
+--- a/functions/shared/serverGrading/serverMarkedSections.mjs
++++ b/functions/shared/serverGrading/serverMarkedSections.mjs
+@@ -4,8 +4,8 @@
+  *
+  * Read from the shared grading registry (gradingManifest.mjs), never from a
+  * list of tool names here, against the question the student will actually be
+- * shown (the runtime repair QuestionEngine applies). A DOL and a Quiz give a
+- * score that stands on its own, on one try, so a question whose result would
++ * shown (the runtime repair QuestionEngine applies). A DOL, a Quiz and a Test
++ * give a score that stands on its own, so a question whose result would
+  * come from the student's device is refused there; everywhere else Pre-Flight
+  * says so in a note. One rule and one sentence for the browser's Pre-Flight
+  * and the callables that write questions without it.
+@@ -16,7 +16,7 @@ import { deliveredQuestionForGrading } from './deliveredQuestion.mjs';
+ import { isFamilyBackedQuestion, resolveFamilyPreviewInstance } from '../questionFamilyInstance.mjs';
+ 
+ const clean = (value) => String(value ?? '').trim();
+-const SECTION_NAME = Object.freeze({ dol: 'DOL', quiz: 'Quiz' });
++const SECTION_NAME = Object.freeze({ dol: 'DOL', quiz: 'Quiz', test: 'Test' });
+ const GENERATED_IN_BROWSER = new Set(['generated-question', 'variant-selection', 'adaptive-band-profile']);
+ const firstSentence = (value) => {
+   const text = clean(value);
+@@ -50,7 +50,7 @@ export const staticQuestionGradingAuthority = (question = {}) => {
+   return { ...base, gradedOn: 'other', authority: support.authority || null };
+ };
+ 
+-/** A DOL or a Quiz: only questions MathMaster marks itself. */
++/** A DOL, a Quiz or a Test: only questions MathMaster marks itself. */
+ export const sectionNeedsServerMarking = (role) => Object.hasOwn(SECTION_NAME, clean(role).toLowerCase());
+ 
+ /*
+@@ -58,9 +58,12 @@ export const sectionNeedsServerMarking = (role) => Object.hasOwn(SECTION_NAME, c
+  * question whose key it cannot find or read, and one declared never graded
+  * would each be recorded from the student's device too. Let by: a question
+  * the teacher left out, and a secure one (a Test's own server marks it).
++ * Not in a Test section (`role`): the secure Test is given from its blueprint,
++ * never from a section, so nothing marks a question called secure there.
+  */
+-const GIVES_NO_DEVICE_SCORE = new Set(['teacher-excluded', 'secure-question']);
+-export const scoreWouldComeFromTheDevice = (grading) => grading.gradedOn !== 'server' && !GIVES_NO_DEVICE_SCORE.has(grading.reason);
++export const scoreWouldComeFromTheDevice = (grading, role = null) => grading.gradedOn !== 'server'
++  && grading.reason !== 'teacher-excluded'
++  && !(grading.reason === 'secure-question' && clean(role).toLowerCase() !== 'test');
+ 
+ /** What the teacher reads. `where` names the question: "Question 8 (DOL Q3)". */
+ export const deviceMarkedRefusal = ({ where, role, reason = null }) => (
+@@ -72,7 +75,7 @@ export const deviceMarkedRefusal = ({ where, role, reason = null }) => (
+ /**
+  * The refusal for the questions a repair would put into `assignment` (as it
+  * would be stored), or null: each `questionIds` question that would sit in a
+- * DOL or a Quiz and that MathMaster cannot mark. Named as Pre-Flight names
++ * DOL, a Quiz or a Test and that MathMaster cannot mark. Named as Pre-Flight names
+  * it. A Question Family question is judged on its preview, as Pre-Flight
+  * judges it; one with no preview is left to the family's own checks.
+  */
+@@ -90,7 +93,7 @@ export const repairMarkingRefusal = ({ assignment, questionIds = [] } = {}) => {
+     const preview = isFamilyBackedQuestion(question) ? resolveFamilyPreviewInstance(question) : { question };
+     if (!preview.question) return;
+     const grading = staticQuestionGradingAuthority(preview.question);
+-    if (scoreWouldComeFromTheDevice(grading)) refusals.push(deviceMarkedRefusal({ where: `Question ${index + 1} (${SECTION_NAME[role]} Q${seen[role]})`, role, reason: grading.reason }));
++    if (scoreWouldComeFromTheDevice(grading, role)) refusals.push(deviceMarkedRefusal({ where: `Question ${index + 1} (${SECTION_NAME[role]} Q${seen[role]})`, role, reason: grading.reason }));
+   });
+   return refusals.length ? refusals.join('\n') : null;
+ };
+diff --git a/src/platform/preflight/questionGenerationPreflight.js b/src/platform/preflight/questionGenerationPreflight.js
+index 84b28396cf2e4cdc66e411f2af7a5071e22df029..c8e46cc162486ce839b74b4337ca3a8068dd236a 100644
+--- a/src/platform/preflight/questionGenerationPreflight.js
++++ b/src/platform/preflight/questionGenerationPreflight.js
+@@ -411,7 +411,7 @@ export const auditAssignmentQuestionGeneration = (assignment = {}, questions = [
+       }
+       const grading = staticQuestionGradingAuthority(question);
+       if (sectionNeedsServerMarking(role)) {
+-        if (scoreWouldComeFromTheDevice(grading)) errors.push(deviceMarkedRefusal({ where, role, reason: grading.reason }));
++        if (scoreWouldComeFromTheDevice(grading, role)) errors.push(deviceMarkedRefusal({ where, role, reason: grading.reason }));
+       } else if (grading.gradedOn === 'device') deviceGraded.push({ flatIndex, why: grading.why });
+       slots.push({
+         questionIndex: flatIndex,
+diff --git a/tests/platform/serverMarkedRepair.test.mjs b/tests/platform/serverMarkedRepair.test.mjs
+index f993e31436e49d66aca574331cfb63ccff49b7c9..57ef9f8dac8df1dc161e9e1b0bc00e274698154d 100644
+--- a/tests/platform/serverMarkedRepair.test.mjs
++++ b/tests/platform/serverMarkedRepair.test.mjs
+@@ -37,13 +37,13 @@ const lesson = (role, question) => ({
+ 
+ test('for every kind of question, in every section, the repair is refused exactly when Pre-Flight refuses it', () => {
+   const refusedKinds = new Set();
+-  for (const role of ['dol', 'quiz', 'classwork', 'practice', 'warmup']) for (const [kind, question] of Object.entries(QUESTIONS)) {
++  for (const role of ['dol', 'quiz', 'test', 'classwork', 'practice', 'warmup']) for (const [kind, question] of Object.entries(QUESTIONS)) {
+     const assignment = lesson(role, question);
+     const preflight = auditAssignmentQuestionGeneration(assignment, getStoredAssignmentQuestions(assignment)).errors.filter((entry) => /MathMaster cannot check its answer/.test(entry));
+     assert.equal(repairMarkingRefusal({ assignment, questionIds: ['s2'] }), preflight[0] || null, `${kind} in ${role}`);
+     if (preflight.length) refusedKinds.add(`${role}:${kind}`);
+   }
+-  assert.deepEqual([...refusedKinds].sort(), ['dol', 'quiz'].flatMap((role) => ['auto', 'drill', 'keyInAnswer', 'noEquation', 'notAnEquation', 'numberLine', 'template', 'unknownType', 'variants'].map((kind) => `${role}:${kind}`)).sort());
++  assert.deepEqual([...refusedKinds].sort(), ['dol', 'quiz', 'test'].flatMap((role) => ['auto', 'drill', 'keyInAnswer', 'noEquation', 'notAnEquation', 'numberLine', 'template', 'unknownType', 'variants'].concat(role === 'test' ? ['secure'] : []).map((kind) => `${role}:${kind}`)).sort());
+ });
+ 
+ test('only the questions a repair changes are judged, and one the teacher left out is not', () => {
+diff --git a/tests/platform/testServerMarkedOnly.test.mjs b/tests/platform/testServerMarkedOnly.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..9bc35b5881c5c43890fb4a62864f13bf86b50cb7
+--- /dev/null
++++ b/tests/platform/testServerMarkedOnly.test.mjs
+@@ -0,0 +1,65 @@
++// A TEST HOLDS ONLY QUESTIONS MATHMASTER MARKS ITSELF (the owner's Q262): the same shared rule as a DOL and a Quiz
++// (functions/shared/serverGrading/serverMarkedSections.mjs), with one difference. The secure Test is given from its blueprint,
++// never from a section, so a question called secure inside a Test section is marked by nobody but the device.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++import { repairMarkingRefusal } from '../../functions/shared/serverGrading/serverMarkedSections.mjs';
++import { serverCanRegradeEnvelope } from '../../functions/shared/submissionIngestion.mjs';
++import { buildAssignmentV5PreflightModel } from '../../src/platform/preflight/assignmentV5PreflightModel.js';
++import { auditAssignmentQuestionGeneration } from '../../src/platform/preflight/questionGenerationPreflight.js';
++
++const OTHER_TYPE = 'Use another question type, or move this question to Classwork or Practice.';
++const GENERATED = 'Use a Question Family, write one question with its answer, or move this question to Classwork or Practice.';
++const marked = { type: 'literal', prompt: 'Solve A = lw for w.', equation: 'A = lw', solveFor: 'w', acceptedAnswers: ['A/l'] };
++const refused = {
++  'a number line': [{ type: 'numberLine', prompt: 'Plot the point.', choices: ['1', '2'] }, OTHER_TYPE],
++  'a fraction': [{ type: 'fraction', prompt: 'Add the fractions.' }, OTHER_TYPE],
++  'no key': [{ type: 'literal', prompt: 'Solve A = lw for w.', solveFor: 'w', answer: 'A/l' }, OTHER_TYPE],
++  'an unknown type': [{ type: 'notAType', prompt: 'Do it.', answer: '2' }, OTHER_TYPE],
++  'generated in the browser': [{ ...marked, generator: { kind: 'literalLinear' } }, GENERATED],
++  'variants': [{ ...marked, variants: [{ prompt: 'one' }, { prompt: 'two' }] }, GENERATED],
++  'called secure, and one the server could mark': [{ ...marked, secure: true }, OTHER_TYPE],
++  'called secure, and one it could not': [{ type: 'fraction', prompt: 'Add.', secure: true }, OTHER_TYPE],
++};
++const about = (entries) => entries.filter((entry) => /student's device/.test(entry));
++const inSection = (role, question) => auditAssignmentQuestionGeneration({ id: 'A1' }, [{ ...marked, questionId: 'q1', activityRole: role }, { ...question, questionId: 'q2', activityRole: role }], { deliveredOnly: true });
++
++test('a Test question MathMaster cannot mark is refused, with why and what to use instead', () => {
++  for (const [kind, [question, fix]] of Object.entries(refused)) {
++    const { errors, notes, warnings } = inSection('test', question);
++    const sentence = `Question 2 (Test Q2) cannot be in a Test: MathMaster cannot check its answer, so the score would come from the student's device. ${fix}`;
++    assert.deepEqual(about(errors), [sentence], kind);
++    assert.deepEqual(about([...notes, ...warnings]), [], `${kind}: said once`);
++    // The repair that writes without Pre-Flight says the same.
++    const assignment = { id: 'A1', schemaVersion: 5, sections: [{ id: 's', role: 'test', questions: [{ ...marked, questionId: 'q1' }, { ...question, questionId: 'q2' }] }] };
++    assert.equal(repairMarkingRefusal({ assignment, questionIds: ['q2'] }), sentence, kind);
++    // And it is true: the server would keep the device's verdict, and says it is the question, not the work sent.
++    const { regrade, reason } = serverCanRegradeEnvelope({ envelope: { kind: 'ordinarySubmission', response: { kind: 'scalar', type: 'literal', value: 'A/l', fields: [] } }, question });
++    assert.equal(regrade, false, kind);
++    assert.doesNotMatch(reason, /^(kind:|no-raw-response)/, kind);
++  }
++});
++
++test('one MathMaster marks, and one the teacher left out, are let by', () => {
++  assert.equal(serverCanRegradeEnvelope({ envelope: { kind: 'ordinarySubmission', response: { kind: 'scalar', type: 'literal', value: 'A/l', fields: [] } }, question: marked }).regrade, true);
++  assert.deepEqual(inSection('test', marked).errors, []);
++  assert.deepEqual(inSection('test', { ...refused['a fraction'][0], teacherExcluded: true }).errors, []);
++});
++
++test('outside a Test, a question called secure is judged as before', () => {
++  for (const role of ['dol', 'quiz', 'classwork', 'practice', 'warmup', 'review', 'corrections']) {
++    assert.deepEqual(about(inSection(role, { ...marked, secure: true }).errors), [], role);
++  }
++  assert.deepEqual(about(inSection('review', refused['a fraction'][0]).errors), [], 'the Review before a secure Test is practice');
++});
++
++test('the refusal reaches the review: the assignment cannot be published until the question is changed', () => {
++  const sample = JSON.parse(readFileSync(new URL('../../SAMPLE_QUESTION_FAMILY_RECOVERY.json', import.meta.url), 'utf8'));
++  const withTest = (question) => buildAssignmentV5PreflightModel({ ...structuredClone(sample), sections: [{ id: 't', role: 'test', title: 'Test', questions: [{ ...question, questionId: 'q1' }] }] }, { classSize: 30 });
++  assert.equal(withTest({ type: 'algebra', prompt: 'Solve x + 1 = 4.', equation: 'x + 1 = 4', answer: '3' }).isValid, true);
++  const model = withTest(refused['a fraction'][0]);
++  assert.equal(model.isValid, false);
++  assert.match(model.errors.join('\n'), /Question 1 \(Test Q1\) cannot be in a Test: MathMaster cannot check its answer/);
++});

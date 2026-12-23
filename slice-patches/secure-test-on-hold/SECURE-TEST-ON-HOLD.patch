@@ -1,0 +1,621 @@
+diff --git a/docs/plans/switch-ledger/functions/functionsCommon.js.json b/docs/plans/switch-ledger/functions/functionsCommon.js.json
+index c515bae2a6c2dcaa31b526e63b7093ab9b7fbbf8..06563de9277562dccdf35e10c428c7b0eaaf335b 100644
+--- a/docs/plans/switch-ledger/functions/functionsCommon.js.json
++++ b/docs/plans/switch-ledger/functions/functionsCommon.js.json
+@@ -1,6 +1,11 @@
+ [
++{"key":"009067577c09d4d7","at":"+1462","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
+ {"key":"13de1a3b8c3d9d02","at":"+185,12","box":"d","what":"Whose Test it is goes by the records that name a class, and by the server's log of class changes"},
+ {"key":"18b940b20b3c352d","at":"+30","box":"d","what":"A Test Cycle callable checks the Test's own student records, which only the server writes, before trusting the class list a browser may write."},
+ {"key":"52159d139ca2da7a","at":"+224","box":"d","what":"Whose Test it is goes by the records that name a class, and by the server's log of class changes"},
+-{"key":"5c327e4b12961d0a","at":"+1394,4","box":"d","what":"Whose Test it is goes by the records that name a class, and by the server's log of class changes"}
++{"key":"5c327e4b12961d0a","at":"+1394,4","box":"d","what":"Whose Test it is goes by the records that name a class, and by the server's log of class changes"},
++{"key":"6c590d406207a06a","at":"+1065","box":"c","what":"The same two files of secure questions, given one name so the hold reads the same list"},
++{"key":"7deb2acfe3d8020b","at":"+1119,17","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
++{"key":"b495fb8bac275c11","at":"+1139,4","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
++{"key":"caffd28d14237819","at":"+1034,6","box":"c","what":"The same two files of secure questions, given one name so the hold reads the same list"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/heldSecureQuestions.mjs.json b/docs/plans/switch-ledger/functions/shared/heldSecureQuestions.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..0e243312872c2ea9298e4db66bc7e89152ff1a0f
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/heldSecureQuestions.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"0716d3946904d75c","at":"+1,48 (added)","box":"a","what":"The owner's hold of 23 December 2026: which questions count as the published ones, and the one sentence"}
++]
+diff --git a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
+index d42556b45cf1b7380d69cf79b2c79332decd859e..0ab908fbb9856adf79f622a2f88d20a8c5b308ab 100644
+--- a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
+@@ -1,5 +1,12 @@
+ [
++{"key":"13ce68ed8bd4484a","at":"+5128,3","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
+ {"key":"2e094056964c0396","at":"+1774,5","box":"d","what":"A Test's records say whose it is; the class a student was in is named once, as the record is made"},
++{"key":"41932874c909cc47","at":"+47","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
+ {"key":"4e6ebd9e12ce0d2a","at":"+1713","box":"d","what":"Whose Test it is goes by the records that name a class, and by the server's log of class changes"},
+-{"key":"d0336a706fef6106","at":"+1706","box":"d","what":"A Test's records say whose it is; the class a student was in is named once, as the record is made"}
++{"key":"6ae0c39779319022","at":"+5195","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
++{"key":"cd503f10c67c96a4","at":"+5119","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
++{"key":"d0336a706fef6106","at":"+1706","box":"d","what":"A Test's records say whose it is; the class a student was in is named once, as the record is made"},
++{"key":"d172f873b3a2850b","at":"+3279,2","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
++{"key":"fa7ab0f8f338787d","at":"+5336,4","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
++{"key":"fcd6407caeaf9c50","at":"+5112,2","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/test-on-hold.md b/docs/plans/switch-ledger/notes/test-on-hold.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..3fa118a641f697b122561a13b02769203d23e165
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/test-on-hold.md
+@@ -0,0 +1,12 @@
++# A secure Test on hold
++
++The owner's decision of 23 December 2026: a secure Test whose questions are published in this repository is not given again until it
++has new numbers. No switch, because it only refuses.
++
++- **What is held.** Any Test that would draw a question whose version is still one stored in `functions/seeds/secureAssessments`:
++  the same numbers under the same id, or the same text under another id. No list of Tests is written down.
++- **What is refused.** Saving or publishing it, putting it on an assignment, opening it for a class, a student or everyone, a new
++  Test for one student, and every change that opens its time: a Test day, a new time, no class time, open at any time.
++- **What goes on.** A Test already given: starting it in the time already set, finishing it, more time while it is open, closing it, results, Corrections and the
++  Retest that follows.
++- **When it ends.** By itself, when every version of every question it draws has new numbers in the question bank.
+diff --git a/functions/functionsCommon.js b/functions/functionsCommon.js
+index 226de0616dd6d96d2518b1fef4f63548a063c99f..eddae87f149c5013fcecbb463abc885652109701 100644
+--- a/functions/functionsCommon.js
++++ b/functions/functionsCommon.js
+@@ -1033,6 +1033,12 @@ async function loadTestCycleAssignment(db, assignmentId, { allowInvalid = false
+   };
+ }
+ 
++/** The secure questions stored in this repository. */
++const publishedSecureSeeds = () => [
++  ...require("./seeds/secureAssessments/algebra1_district_dol2.json").documents,
++  ...require("./seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json").documents,
++];
++
+ /**
+  * The approved, validated families a blueprint is allowed to draw on.
+  *
+@@ -1058,8 +1064,7 @@ async function resolveBlueprintFamilies(db, familyIds) {
+   if (missing.length) {
+     const bundled = new Map();
+     [...loadBuiltInStarterPathSeed(), ...loadBuiltInCoursePathSeed(),
+-      ...require("./seeds/secureAssessments/algebra1_district_dol2.json").documents,
+-      ...require("./seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json").documents,
++      ...publishedSecureSeeds(),
+     ].forEach((item) => {
+       const id = String(item?.id || "").trim();
+       if (id && !bundled.has(id)) bundled.set(id, item);
+@@ -1113,13 +1118,30 @@ async function testCycleFamilyIssuability(families) {
+   return verdicts;
+ }
+ 
++/*
++ * A Test whose questions are the ones stored in this repository is on hold until they have new numbers (the owner, 23 December
++ * 2026; shared/heldSecureQuestions.mjs). Asked wherever a teacher gives a Test. What students already have is not touched.
++ */
++let publishedSecureQuestions = null;
++async function testHoldMessageFor(families) {
++  if (!families.length) return null;
++  const { publishedQuestionIndex, testHoldMessage } = await import("./shared/heldSecureQuestions.mjs");
++  publishedSecureQuestions ||= publishedQuestionIndex(publishedSecureSeeds());
++  return testHoldMessage(families, publishedSecureQuestions);
++}
++
++async function assertTestIsNotOnHold(db, blueprint) {
++  const hold = await testHoldMessageFor(await resolveBlueprintFamilies(db, blueprintFamilyIds(blueprint)));
++  if (hold) throw new HttpsError("failed-precondition", hold, { reason: "testOnHold" });
++}
++
+ async function runTestCyclePreflight(db, { assignment, policy, blueprint, shared, secureReferenceResolved = false }) {
+   const families = await resolveBlueprintFamilies(db, blueprintFamilyIds(blueprint));
+   const familyIssuability = await testCycleFamilyIssuability(families);
+-  return {
+-    families,
+-    result: shared.preflight.preflightTestCycle({ assignment, policy, blueprint, families, familyIssuability, secureReferenceResolved }),
+-  };
++  const result = shared.preflight.preflightTestCycle({ assignment, policy, blueprint, families, familyIssuability, secureReferenceResolved });
++  const hold = await testHoldMessageFor(families);
++  // First in the list: the callers that refuse say the first error.
++  return { families, result: hold ? { ...result, errors: [hold, ...result.errors], blocked: true } : result };
+ }
+ 
+ // Archive the LAST known state of a live presence session. Presence itself is
+@@ -1439,6 +1461,7 @@ module.exports = {
+   assignmentGradeProgress,
+   authoritativeStudentClassId,
+   authorizationContext,
++  assertTestIsNotOnHold,
+   blueprintFamilyIds,
+   callerEmail,
+   classModel,
+diff --git a/functions/shared/heldSecureQuestions.mjs b/functions/shared/heldSecureQuestions.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..fa5c433a44412d8df72cd311ea7881a7fcb4de7e
+--- /dev/null
++++ b/functions/shared/heldSecureQuestions.mjs
+@@ -0,0 +1,48 @@
++/*
++ * A SECURE TEST IS ON HOLD WHILE ITS QUESTIONS ARE THE PUBLISHED ONES.
++ *
++ * The owner's decision of 23 December 2026: a secure Test whose questions are stored in this repository (functions/seeds/
++ * secureAssessments) is not given again until it has new numbers. This compares the questions a Test would draw with the ones
++ * stored there. Nothing is switched back on by hand: when every version of a question has new numbers, it is no longer held.
++ *
++ * It names no Test and writes no question anywhere. Pure; the caller brings both lists.
++ */
++export const TEST_ON_HOLD = 'This Test is on hold until its questions have new numbers, so that no student can have seen them before. Please use another Test for now.';
++
++const list = (value) => (Array.isArray(value) ? value : []);
++/** One spelling for a value, whatever order its fields come back from the database in. */
++const canonical = (value) => {
++  if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
++  if (value && typeof value === 'object') return `{${Object.keys(value).sort().map((key) => `${key}:${canonical(value[key])}`).join(',')}}`;
++  return String(value ?? '');
++};
++const familyIdOf = (family) => String(family?.id || family?.familyId || '').trim();
++/** Every version a student could be given. A question with no versions is its own one version. */
++const versionsOf = (family) => (list(family?.variants).length ? family.variants.map((variant) => ({ ...family, ...variant })) : [family]);
++/** What the student reads and what is right: the question, its picture's data, and each box's answer and choices. */
++const contentOf = (version) => canonical([version?.prompt, version?.stimulus, list(version?.responseFields).map((field) => [field?.expected, field?.choices])]);
++const wordsKey = (version) => contentOf(version).replace(/\s+/g, '');
++const numbersKey = (version) => (contentOf(version).replace(/−/g, '-').match(/-?\d+(?:\.\d+)?/g) || []).join(' ');
++
++/** The published questions, ready to compare with: every version's text, and each question's numbers by its id. */
++export const publishedQuestionIndex = (published) => {
++  const words = new Set();
++  const numbers = new Map();
++  list(published).forEach((family) => {
++    versionsOf(family).forEach((version) => words.add(wordsKey(version)));
++    numbers.set(familyIdOf(family), new Set(versionsOf(family).map(numbersKey)));
++  });
++  return { words, numbers };
++};
++
++/**
++ * Is this question still a published one? Under its own id, a version with the same numbers is the same question, however its
++ * words were changed. Under another id, a version with the same text is a copy. One old version is enough: a student may get it.
++ */
++export const isPublishedQuestion = (family, index) => {
++  const numbers = index.numbers.get(familyIdOf(family));
++  return versionsOf(family).some((version) => index.words.has(wordsKey(version)) || numbers?.has(numbersKey(version)) === true);
++};
++
++/** The sentence for a Test that would draw any held question; null for every other Test. */
++export const testHoldMessage = (families, index) => (list(families).some((family) => isPublishedQuestion(family, index)) ? TEST_ON_HOLD : null);
+diff --git a/functions/testCycleFunctions.js b/functions/testCycleFunctions.js
+index 24ff1802c713dc8bbc588d42cad42175a81fabc6..bf151de35889f146e1cadab6057f17a94b9f4006 100644
+--- a/functions/testCycleFunctions.js
++++ b/functions/testCycleFunctions.js
+@@ -45,6 +45,7 @@ const {
+   assignmentAudience,
+   assignmentForTeacherCall,
+   authoritativeStudentClassId,
++  assertTestIsNotOnHold,
+   blueprintFamilyIds,
+   callerEmail,
+   districtFeatureEnabled,
+@@ -3298,6 +3299,8 @@ exports.teacherTestCycleAction = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDis
+     assignment, assignmentId, studentId: request.data?.studentId,
+   });
+   const resetStage = String(request.data?.stage || "test").trim() === "retest" ? "retest" : "test";
++  // A new Test for a student is the Test given again. The Retest that follows a Test already taken goes on.
++  if (action === "resetSecureSession" && resetStage === "test") await assertTestIsNotOnHold(db, blueprint);
+   const families = action === "resetSecureSession" && resetStage === "test"
+     ? await resolveBlueprintFamilies(db, blueprintFamilyIds(blueprint))
+     : [];
+@@ -5133,12 +5136,14 @@ exports.updateTestCycleAudience = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDi
+  * shared assignment document, and names who made it and when.
+  */
+ const TEST_WINDOW_MAX_SPAN_MS = 21 * 24 * 60 * 60 * 1000;
++/** The changes that open a Test to students who could not start it. Closing it is not here; more time is judged where it is given. */
++const OPENS_THE_TEST = ["setClassTestDay", "setTestDayForClasses", "reopenClassWindow", "clearClassWindows", "reopenStudentTest"];
+ 
+ exports.updateTestCycleAvailability = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("updateTestCycleAvailability", async (request) => {
+   const db = getFirestore();
+   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
+   const { teacherUid, teacherEmail } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
+-  const { assignmentId, assignment, policy, shared } = await loadTestCycleAssignment(db, assignmentSnapshot.id, { allowInvalid: true });
++  const { assignmentId, assignment, policy, blueprint, shared } = await loadTestCycleAssignment(db, assignmentSnapshot.id, { allowInvalid: true });
+   if (policy.externalAssessment) {
+     throw new HttpsError("failed-precondition", "An external-original assessment has no class-time Test window: its one secure session is the retest.");
+   }
+@@ -5147,6 +5152,9 @@ exports.updateTestCycleAvailability = onCall(TEST_CYCLE_ACTION_OPTIONS, withCall
+   const now = Date.now();
+   const timeZone = shared.timeZone;
+   const sched = shared.schedule;
++  if (OPENS_THE_TEST.includes(action) || (action === "setTestPolicy" && String(request.data?.policy || "").trim() === sched.TEST_AVAILABILITY_POLICY.ALWAYS_OPEN)) {
++    await assertTestIsNotOnHold(db, blueprint);
++  }
+   const audienceClassIds = assignmentAudience(assignment).classIds;
+   const instantOf = (value, label) => {
+     const at = Number(value);
+@@ -5211,7 +5219,7 @@ exports.updateTestCycleAvailability = onCall(TEST_CYCLE_ACTION_OPTIONS, withCall
+   }
+ 
+   // --- a class, or the whole Test ------------------------------------------
+-  const bell = ["setClassTestDay", "setTestDayForClasses", "countClassSitting"].includes(action) ? await readBellSchedule(db) : null;
++  const bell = ["setClassTestDay", "setTestDayForClasses", "countClassSitting", "extendClassWindow"].includes(action) ? await readBellSchedule(db) : null;
+   const todayKey = schoolTodayKey(shared, now);
+   const classPeriodOf = async (classId) => {
+     const classSnapshot = await db.collection(CLASS_COLLECTION).doc(classId).get();
+@@ -5352,6 +5360,10 @@ exports.updateTestCycleAvailability = onCall(TEST_CYCLE_ACTION_OPTIONS, withCall
+     const windowId = String(request.data?.windowId || "").trim();
+     const closesAt = instantOf(request.data?.closesAt, "A new closing time");
+     if (closesAt <= now) throw new HttpsError("invalid-argument", "The new closing time has already passed.");
++    // More time while the Test is open is for students taking it. On a window that is not open, it gives the Test again.
++    const openNow = sched.resolveClassWindows({ availability: assignment?.testAvailability, classId, classPeriod: await classPeriodOf(classId), schedule: bell, timeZone })
++      .some((entry) => entry.id === windowId && entry.opensAt <= now && now < entry.closesAt);
++    if (!openNow) await assertTestIsNotOnHold(db, blueprint);
+     notes.push(`Window open until ${sched.formatSchoolDateTime(closesAt, timeZone)}.`);
+     audit = { action, classId, windowId, closesAt };
+     edit = (current) => sched.withClassWindowExtended(current, { classId, windowId, closesAt, by: actor, at: now });
+diff --git a/tests/integration/districtDol2CorrectionsSteps.test.mjs b/tests/integration/districtDol2CorrectionsSteps.test.mjs
+index a046cfdd4aa8054a45ef9c13ccc5a6dd30b2c2d2..75acbf28a6b12ab944e809a2e2b07f23bbbc2d4f 100644
+--- a/tests/integration/districtDol2CorrectionsSteps.test.mjs
++++ b/tests/integration/districtDol2CorrectionsSteps.test.mjs
+@@ -29,6 +29,7 @@ import { createRequire } from 'node:module';
+ 
+ import { certAssessmentPolicy, certAssignment } from '../fixtures/testCycleCertificationFixture.mjs';
+ import { db, fns, readCorrectionPlan, readRecord, studentRequest, teacherRequest, TEACHER_EMAIL } from './testCycleCertificationHarness.mjs';
++import { givenBeforeTheHold } from './support/testGivenBeforeTheHold.mjs';
+ import { districtDol2SecureWorkedSolution } from '../../functions/shared/districtDol2WorkedSolution.mjs';
+ 
+ const require = createRequire(import.meta.url);
+@@ -98,7 +99,9 @@ after(async () => {
+ });
+ 
+ test('a DOL #2 correction: no step while it is open, the steps of the student\'s own item once it closes, and nothing stored', async () => {
+-  await fns.assignTestCycleSessions.run(teacherRequest({ assignmentId: ASSIGNMENT_ID, classId: CLASS_ID }));
++  await givenBeforeTheHold(db, dol2.testBlueprint.targets.flatMap((target) => target.familyIds), () => (
++    fns.assignTestCycleSessions.run(teacherRequest({ assignmentId: ASSIGNMENT_ID, classId: CLASS_ID }))
++  ));
+   // The review the policy requires, done.
+   await db.collection('grades').doc(STUDENT).set({
+     gradesByAssignment: { [ASSIGNMENT_ID]: { 0: { status: 'correct' }, 1: { status: 'correct' } } },
+diff --git a/tests/integration/districtDol2SecureReviewSteps.test.mjs b/tests/integration/districtDol2SecureReviewSteps.test.mjs
+index dc889ec8cc48600112495140e3e99a1f5e1615b7..4ea721e34a34c928b30065cf16a717b83738bd4c 100644
+--- a/tests/integration/districtDol2SecureReviewSteps.test.mjs
++++ b/tests/integration/districtDol2SecureReviewSteps.test.mjs
+@@ -31,6 +31,7 @@ import { createRequire } from 'node:module';
+ 
+ import { certAssessmentPolicy, certAssignment } from '../fixtures/testCycleCertificationFixture.mjs';
+ import { db, fns, readRecord, readSession, refusal, studentRequest, teacherRequest, TEACHER_EMAIL } from './testCycleCertificationHarness.mjs';
++import { givenBeforeTheHold } from './support/testGivenBeforeTheHold.mjs';
+ import { districtDol2SecureWorkedSolution } from '../../functions/shared/districtDol2WorkedSolution.mjs';
+ 
+ const require = createRequire(import.meta.url);
+@@ -98,7 +99,9 @@ after(async () => {
+ });
+ 
+ test('the DOL #2 retest items: no step before release, every step after it, worked from the student\'s own items, and nothing stored', async () => {
+-  await fns.assignTestCycleSessions.run(teacherRequest({ assignmentId: ASSIGNMENT_ID, classId: CLASS_ID }));
++  await givenBeforeTheHold(db, dol2.testBlueprint.targets.flatMap((target) => target.familyIds), () => (
++    fns.assignTestCycleSessions.run(teacherRequest({ assignmentId: ASSIGNMENT_ID, classId: CLASS_ID }))
++  ));
+   // The review the policy requires, done.
+   await db.collection('grades').doc(SITTER).set({
+     gradesByAssignment: { [ASSIGNMENT_ID]: { 0: { status: 'correct' }, 1: { status: 'correct' } } },
+diff --git a/tests/integration/secureTestOnHold.test.mjs b/tests/integration/secureTestOnHold.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6d49eb55067ebcfe64b1ab1b928dbe25da0df3c4
+--- /dev/null
++++ b/tests/integration/secureTestOnHold.test.mjs
+@@ -0,0 +1,151 @@
++/*
++ * A SECURE TEST ON HOLD CANNOT BE GIVEN (the owner, 23 December 2026; functions/shared/heldSecureQuestions.mjs).
++ *
++ * HOW TO RUN:  npm run test:challenge-finish   (Firestore emulator; every tests/integration file)
++ *
++ * The real Cloud Functions against a real Firestore. For each file of secure questions in the repository: every way a teacher can
++ * give a Test drawn from it is refused with the one sentence, and writes nothing. A Test given earlier goes on. When every version
++ * has new numbers, the Test can be given again and nobody has to switch anything.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++
++import { TEST_ON_HOLD } from '../../functions/shared/heldSecureQuestions.mjs';
++import { TEST_AVAILABILITY_POLICY } from '../../functions/shared/testCycleAvailability.mjs';
++import { certAssessmentPolicy, certAssignment } from '../fixtures/testCycleCertificationFixture.mjs';
++import { db, fns, readRecord, refusal, studentRequest, teacherRequest, TEACHER_EMAIL } from './testCycleCertificationHarness.mjs';
++import { bankHolds, givenBeforeTheHold, publishedSecureFiles, withNewNumbers } from './support/testGivenBeforeTheHold.mjs';
++
++// This file's own namespace (CI08): every integration file shares one emulator.
++const CLASS_ID = 'hold-class';
++const STUDENT = 'HOLD_STUDENT';
++const HOUR = 60 * 60 * 1000;
++const files = publishedSecureFiles().map((families, index) => ({ families, assignmentId: `hold-assignment-${index}`, plainId: `hold-plain-${index}` }));
++
++const blueprintOf = (families, id) => ({
++  blueprintId: id, version: 1, title: 'Hold', courseId: families[0].courseId, timeLimitSeconds: 3600,
++  targets: families.map((family, index) => ({
++    targetId: `t${index}`, alignmentKey: family.alignmentKeys[0], label: `Target ${index + 1}`, dok: family.dok, difficultyBand: family.difficultyBand,
++    representation: family.representation, questionCount: 1, anchor: index === 0, familyIds: [family.id],
++  })),
++});
++const assignmentOf = ({ families, assignmentId }) => ({
++  ...certAssignment({ classIds: [CLASS_ID], assignmentId, prefix: 'hold_' }),
++  title: 'Hold',
++  assessmentPolicy: { ...certAssessmentPolicy(), retest: { ...certAssessmentPolicy().retest, questionCount: families.length } },
++  testBlueprint: blueprintOf(families, assignmentId),
++});
++const onHold = async (call, where) => {
++  const error = await refusal(call);
++  assert.equal(error?.code, 'failed-precondition', where);
++  assert.ok(error.message.endsWith(TEST_ON_HOLD), `${where}: ${error.message}`);
++};
++const availability = (assignmentId, data) => fns.updateTestCycleAvailability.run(teacherRequest({ assignmentId, classId: CLASS_ID, ...data }));
++const readAssignment = async (assignmentId) => (await db.collection('assignments').doc(assignmentId).get()).data();
++const sessionsOf = async (assignmentId) => (await db.collection('examSessions').where('courseTest.assignmentId', '==', assignmentId).get()).docs;
++const day = (ahead) => new Date(Date.now() + ahead * 24 * HOUR).toISOString().slice(0, 10);
++
++/** Every teacher's action that opens a Test to students who could not start it. */
++const openings = () => {
++  const window = { opensAt: Date.now() - HOUR, closesAt: Date.now() + HOUR };
++  return [
++    { action: 'setClassTestDay', dateKey: day(2) }, { action: 'setTestDayForClasses', fromDateKey: day(2) }, { action: 'reopenClassWindow', ...window },
++    { action: 'clearClassWindows' }, { action: 'reopenStudentTest', studentId: STUDENT, ...window }, { action: 'setTestPolicy', policy: TEST_AVAILABILITY_POLICY.ALWAYS_OPEN },
++  ];
++};
++
++before(async () => {
++  await db.collection('classes').doc(CLASS_ID).set({ name: 'Hold', course: 'algebra1', courseLevel: 'standard', period: 'Period 3', teacherOfRecord: TEACHER_EMAIL, status: 'active' });
++  await db.collection('grades').doc(STUDENT).set({ displayName: STUDENT, classId: CLASS_ID, classPeriod: 'Period 3', assignedTeacherEmail: TEACHER_EMAIL, status: 'active', gradesByAssignment: {} });
++  await Promise.all(files.map((file) => db.collection('assignments').doc(file.assignmentId).set(assignmentOf(file))));
++});
++
++after(async () => {
++  for (const { assignmentId, plainId } of files) {
++    // eslint-disable-next-line no-await-in-loop
++    await Promise.allSettled([
++      ...(await sessionsOf(assignmentId)).map((session) => db.recursiveDelete(session.ref)),
++      ...['testCycleRecords', 'testCycleCorrectionPlans', 'testCycleRetestPlans'].map((collection) => db.collection(collection).doc(`${assignmentId}__${STUDENT}`).delete()),
++      db.collection('testCycleOperations').doc(`${assignmentId}__hold-operation-1`).delete(),
++      db.collection('assignments').doc(assignmentId).delete(), db.collection('assignments').doc(plainId).delete(),
++    ]);
++  }
++  await Promise.allSettled([db.collection('classes').doc(CLASS_ID).delete(), db.recursiveDelete(db.collection('grades').doc(STUDENT))]);
++});
++
++files.forEach((file, number) => {
++  const { assignmentId, plainId, families } = file;
++  const name = `question file ${number + 1}`;
++
++  test(`${name}: every way to give the Test is refused, and nothing is written`, async () => {
++    const assignment = assignmentOf(file);
++    const { preflight } = await fns.preflightTestCycleCandidate.run(teacherRequest({ assignment }));
++    assert.equal(preflight.blocked, true);
++    assert.deepEqual(preflight.errors, [TEST_ON_HOLD], 'the hold is the only thing against it');
++    // The callers that refuse say the first error, so the hold comes first.
++    const missing = { ...assignment.testBlueprint.targets[0], targetId: 'missing', familyIds: ['hold_no_such_family'] };
++    const broken = { ...assignment, testBlueprint: { ...assignment.testBlueprint, targets: [...assignment.testBlueprint.targets, missing] } };
++    const both = (await fns.preflightTestCycleCandidate.run(teacherRequest({ assignment: broken }))).preflight.errors;
++    assert.ok(both.length > 1);
++    assert.equal(both[0], TEST_ON_HOLD);
++    assert.equal((await fns.preflightTestCycleAssignment.run(teacherRequest({ assignmentId }))).preflight.errors[0], TEST_ON_HOLD);
++
++    await onHold(fns.assignTestCycleSessions.run(teacherRequest({ assignmentId, classId: CLASS_ID })), 'open for a class');
++    await onHold(fns.assignTestCycleSessions.run(teacherRequest({ assignmentId, studentIds: [STUDENT] })), 'open for one student');
++    await onHold(fns.runTestCycleBulkAction.run(teacherRequest({ assignmentId, action: 'openTestSessions', operationId: 'hold-operation-1', scope: { kind: 'class', classId: CLASS_ID } })), 'open for everyone');
++
++    const { assessmentPolicy, testBlueprint, ...plain } = assignment;
++    await db.collection('assignments').doc(plainId).set({ ...plain, id: plainId });
++    await onHold(fns.attachTestCycleContract.run(teacherRequest({ assignmentId: plainId, assessmentPolicy, testBlueprint })), 'put on another assignment');
++    assert.equal((await readAssignment(plainId)).testBlueprint, undefined);
++
++    const before = await readAssignment(assignmentId);
++    for (const opening of openings()) await onHold(availability(assignmentId, opening), opening.action); // eslint-disable-line no-await-in-loop
++    assert.deepEqual(await readAssignment(assignmentId), before);
++    assert.equal((await sessionsOf(assignmentId)).length, 0);
++    assert.equal((await db.collection('testCycleRecords').doc(`${assignmentId}__${STUDENT}`).get()).exists, false);
++  });
++
++  test(`${name}: a Test given earlier goes on, may be closed, and is not given a second time`, async () => {
++    await givenBeforeTheHold(db, families.map(({ id }) => id), () => fns.assignTestCycleSessions.run(teacherRequest({ assignmentId, classId: CLASS_ID })));
++    await db.collection('grades').doc(STUDENT).set({ gradesByAssignment: { [assignmentId]: { 0: { status: 'correct' }, 1: { status: 'correct' } } } }, { merge: true });
++    const { examSessionId } = (await readRecord(assignmentId, STUDENT)).test;
++    await fns.startSecureExamSession.run(studentRequest(STUDENT, { examSessionId }));
++    assert.ok((await fns.issueSecureExamQuestion.run(studentRequest(STUDENT, { examSessionId, position: 0 }))).questionInstance);
++
++    // What does not open it again still works.
++    await availability(assignmentId, { action: 'setTestPolicy', policy: TEST_AVAILABILITY_POLICY.CLASS_TIME });
++    // More time while it is open; not on a window that has closed, or has yet to open.
++    const setWindow = async (opensAt, closesAt) => {
++      const { testAvailability } = await readAssignment(assignmentId);
++      await db.collection('assignments').doc(assignmentId).update({ testAvailability: { ...testAvailability, classWindows: { [CLASS_ID]: [{ id: 'w1', mode: 'custom', opensAt, closesAt }] } } });
++    };
++    const more = () => availability(assignmentId, { action: 'extendClassWindow', windowId: 'w1', closesAt: Date.now() + 3 * HOUR });
++    await setWindow(Date.now() - HOUR, Date.now() + HOUR);
++    await more();
++    await setWindow(Date.now() - 2 * HOUR, Date.now() - HOUR);
++    await onHold(more(), 'more time after it closed');
++    await setWindow(Date.now() + HOUR, Date.now() + 2 * HOUR);
++    await onHold(more(), 'more time before it opens');
++    await setWindow(Date.now() - HOUR, Date.now() + HOUR);
++    await availability(assignmentId, { action: 'setFollowUpClose', mode: 'none' });
++    await onHold(fns.teacherTestCycleAction.run(teacherRequest({ assignmentId, studentId: STUDENT, action: 'resetSecureSession', stage: 'test' })), 'a new Test for the student');
++    assert.equal((await readRecord(assignmentId, STUDENT)).test.examSessionId, examSessionId);
++    await fns.finalizeSecureExam.run(studentRequest(STUDENT, { examSessionId }));
++  });
++
++  test(`${name}: one version with its old numbers holds the Test; new numbers in all of them free it`, async () => {
++    const fresh = families.map(withNewNumbers);
++    const old = { ...fresh[0], variants: [...fresh[0].variants.slice(1), families[0].variants[0]] };
++    const errors = async () => (await fns.preflightTestCycleAssignment.run(teacherRequest({ assignmentId }))).preflight.errors;
++    let undo = bankHolds(db, [old, ...fresh.slice(1)]);
++    try { assert.deepEqual(await errors(), [TEST_ON_HOLD]); } finally { undo(); }
++    undo = bankHolds(db, fresh);
++    try {
++      assert.deepEqual(await errors(), []);
++      await availability(assignmentId, openings()[2]);
++      await fns.teacherTestCycleAction.run(teacherRequest({ assignmentId, studentId: STUDENT, action: 'resetSecureSession', stage: 'test' }));
++      assert.equal((await readRecord(assignmentId, STUDENT)).test.attempt, 2);
++    } finally { undo(); }
++  });
++});
+diff --git a/tests/integration/support/testGivenBeforeTheHold.mjs b/tests/integration/support/testGivenBeforeTheHold.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..41b6141d72a0404d4e4b13cbfe7bb0c02dc30683
+--- /dev/null
++++ b/tests/integration/support/testGivenBeforeTheHold.mjs
+@@ -0,0 +1,38 @@
++/*
++ * A TEST THAT WAS GIVEN BEFORE THE HOLD (functions/shared/heldSecureQuestions.mjs).
++ *
++ * A teacher can no longer give a Test whose questions are the ones stored in this repository. A Test given earlier goes on: its
++ * students finish it, see their results and do their Corrections. A test of that later part needs such a Test.
++ *
++ * So while `give` runs, this process reads stand-ins from the question bank: the same questions, each version with one more number
++ * on it, which makes them new to the hold. After it, every item is issued from the questions as stored. The stand-ins are only in
++ * this process, never in the emulator, which every integration file shares.
++ */
++import { readdirSync } from 'node:fs';
++import { createRequire } from 'node:module';
++
++const require = createRequire(import.meta.url);
++const FILES = readdirSync(new URL('../../../functions/seeds/secureAssessments/', import.meta.url)).filter((name) => name.endsWith('.json'));
++export const publishedSecureFiles = () => FILES.map((name) => require(`../../../functions/seeds/secureAssessments/${name}`).documents);
++
++const STAND_IN = 987654321;
++export const withNewNumbers = (family) => ({
++  ...family,
++  variants: family.variants.map((variant, index) => ({ ...variant, stimulus: { ...variant.stimulus, standIn: STAND_IN + index } })),
++});
++
++/** The question bank answers with these questions, for this process only. Returns what takes them away. */
++export const bankHolds = (db, families) => {
++  const byId = new Map(families.map((family) => [family.id, family]));
++  const { getAll } = db;
++  db.getAll = async (...refs) => (await getAll.apply(db, refs)).map((snapshot) => (
++    snapshot.ref.parent.id === 'pathQuestionBank' && byId.has(snapshot.id)
++      ? { id: snapshot.id, exists: true, ref: snapshot.ref, data: () => structuredClone(byId.get(snapshot.id)) }
++      : snapshot));
++  return () => { db.getAll = getAll; };
++};
++
++export const givenBeforeTheHold = async (db, familyIds, give) => {
++  const undo = bankHolds(db, publishedSecureFiles().flat().filter((family) => familyIds.includes(family.id)).map(withNewNumbers));
++  try { return await give(); } finally { undo(); }
++};
+diff --git a/tests/platform/algebra2HonorsPolynomialsRadicalsTest.test.mjs b/tests/platform/algebra2HonorsPolynomialsRadicalsTest.test.mjs
+index bf23735fcbb65f7841c326a2a0370e2420ef465b..35ce24f2409c9da38ea53e0ab51f62a27f54ff62 100644
+--- a/tests/platform/algebra2HonorsPolynomialsRadicalsTest.test.mjs
++++ b/tests/platform/algebra2HonorsPolynomialsRadicalsTest.test.mjs
+@@ -45,6 +45,7 @@ import { hintRevealsAnswer, buildPrivateSupport, buildAttemptSupportPayload } fr
+ import { buildSecureIssuancePlan, planRequiresLiveGeneration } from '../../functions/shared/testCycleIssuance.mjs';
+ import { buildPerformanceProfile, buildCorrectionPlan } from '../../functions/shared/testCycleCorrections.mjs';
+ import { buildRetestBlueprint } from '../../functions/shared/testCycleRetest.mjs';
++import { TEST_ON_HOLD } from '../../functions/shared/heldSecureQuestions.mjs';
+ import { close, read, SCOPES, segmentsOf } from './helpers/plainMathReader.mjs';
+ 
+ const require = createRequire(import.meta.url);
+@@ -391,7 +392,7 @@ test('supports teach without telling: hints, feedback and misconception messages
+   }
+ });
+ 
+-test('the server preflight passes, resolving the families as a fresh install does (the bundled seed)', async () => {
++test('the server preflight finds one thing against it, the hold on published questions, resolving the families as a fresh install does (the bundled seed)', async () => {
+   const parsed = parseAssignmentBlueprintText(assignmentText);
+   const assignment = parsed.assignmentV5;
+   const shared = await testCycleLib.shared();
+@@ -401,8 +402,9 @@ test('the server preflight passes, resolving the families as a fresh install doe
+   const db = { collection: () => ({ doc: (id) => ({ id }) }), getAll: async (...refs) => refs.map((ref) => ({ id: ref.id, exists: false, data: () => null })) };
+   const { families: resolved, result } = await common.runTestCyclePreflight(db, { assignment, policy, blueprint, shared });
+   assert.equal(resolved.length, 32);
+-  assert.equal(result.blocked, false, JSON.stringify(result.errors));
+-  assert.deepEqual(result.errors, []);
++  // On hold until its questions have new numbers (the owner, 23 December 2026).
++  assert.equal(result.blocked, true);
++  assert.deepEqual(result.errors, [TEST_ON_HOLD]);
+   assert.deepEqual(result.warnings, []);
+   assert.ok(result.checks.every((check) => check.passed), JSON.stringify(result.checks.filter((check) => !check.passed)));
+ });
+diff --git a/tests/platform/heldSecureQuestions.test.mjs b/tests/platform/heldSecureQuestions.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..1e80f04ea93aa450d60abc3d9129536d52e857a3
+--- /dev/null
++++ b/tests/platform/heldSecureQuestions.test.mjs
+@@ -0,0 +1,82 @@
++// A SECURE TEST IS ON HOLD WHILE ITS QUESTIONS ARE THE PUBLISHED ONES (functions/shared/heldSecureQuestions.mjs).
++// The questions here are made up. The real ones are only counted, never shown.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { readdirSync, readFileSync } from 'node:fs';
++
++import { TEST_ON_HOLD, isPublishedQuestion, publishedQuestionIndex, testHoldMessage } from '../../functions/shared/heldSecureQuestions.mjs';
++
++const require = createRequire(import.meta.url);
++const version = (a, b, rest = {}) => ({ prompt: `Add ${a} and ${b}.`, responseFields: [{ id: 'sum', label: 'Sum', expected: String(a + b) }], ...rest });
++const family = (id, ...variants) => ({ id, familyId: `made-up:${id}`, questionType: 'multiAnswer', variants });
++const published = [family('one', version(2, 3), version(4, 5)), { id: 'plain', ...version(7, 8) }];
++const index = publishedQuestionIndex(published);
++const held = (question) => isPublishedQuestion(question, index);
++
++test('a published question is held, however the database gives it back', () => {
++  for (const question of published) assert.equal(held(question), true);
++  // The database does not keep the order of the fields.
++  const turned = (value) => (Array.isArray(value) ? value.map(turned) : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).reverse().map(([key, inner]) => [key, turned(inner)])) : value);
++  const picture = family('graph', { ...version(1, 2), stimulus: { a: 1, b: { c: 2, d: 3 } } });
++  const copy = { ...turned(picture), id: 'copy' };
++  assert.equal(isPublishedQuestion(copy, publishedQuestionIndex([picture])), true);
++});
++
++test('new numbers free it; other words do not, and one old version is enough to hold it', () => {
++  assert.equal(held(family('one', version(12, 3), version(14, 5))), false);
++  assert.equal(held(family('one', { ...version(2, 3), prompt: 'Find the sum of 2 and 3.' })), true);
++  assert.equal(held(family('one', { ...version(2, 3), solutionReview: { headline: 'Changed 99' } })), true);
++  assert.equal(held(family('one', version(12, 3), version(4, 5))), true);
++  assert.equal(held({ id: 'plain', ...version(7, 9) }), false);
++  // A minus is a new number.
++  const signed = (value) => family('sign', { prompt: `Plot ${value}.`, responseFields: [{ expected: 'done' }] });
++  const signs = publishedQuestionIndex([signed('−2')]);
++  assert.equal(isPublishedQuestion(signed('2'), signs), false);
++  assert.equal(isPublishedQuestion(signed('the point -2'), signs), true, 'either way of writing a minus');
++});
++
++test('a copy under another name is held; a question that only shares its numbers is not', () => {
++  assert.equal(held(family('copy', version(2, 3))), true);
++  assert.equal(held(family('copy', { ...version(2, 3), prompt: 'Add  2 and\n3.' })), true);
++  assert.equal(held(family('other', { ...version(2, 3), prompt: 'Ana has 2 pens and buys 3. How many now?' })), false);
++  // The same prompt over another picture, another answer or other choices is another question.
++  const graph = (points, expected = '4', choices) => family('g', { prompt: 'Read the graph.', stimulus: { points }, responseFields: [{ expected, choices }] });
++  const graphs = publishedQuestionIndex([graph([1, 2])]);
++  const asCopy = (question) => isPublishedQuestion({ ...question, id: 'h' }, graphs);
++  assert.equal(asCopy(graph([1, 2])), true);
++  for (const other of [graph([1, 3]), graph([1, 2], '5'), graph([1, 2], '4', ['4', '6'])]) assert.equal(asCopy(other), false);
++});
++
++test('a Test with any held question is held, in one plain sentence; every other Test is not', () => {
++  const fresh = family('new', version(40, 2));
++  assert.equal(testHoldMessage([fresh, published[0]], index), TEST_ON_HOLD);
++  assert.equal(testHoldMessage([fresh], index), null);
++  assert.equal(testHoldMessage([], index), null);
++  assert.match(TEST_ON_HOLD, /^This Test is on hold until its questions have new numbers/);
++  TEST_ON_HOLD.split(/(?<=\.)\s/).forEach((sentence) => assert.ok(sentence.split(' ').length <= 25, sentence));
++});
++
++test('the server compares with every secure question file in the repository', () => {
++  const folder = new URL('../../functions/seeds/secureAssessments/', import.meta.url);
++  const files = readdirSync(folder).filter((name) => name.endsWith('.json'));
++  const source = readFileSync(new URL('../../functions/functionsCommon.js', import.meta.url), 'utf8');
++  const list = /const publishedSecureSeeds = \(\) => \[([\s\S]*?)\];/.exec(source)[1];
++  assert.deepEqual([...list.matchAll(/secureAssessments\/([^"]+)"/g)].map(([, name]) => name).sort(), files.sort());
++  const documents = files.flatMap((name) => require(`../../functions/seeds/secureAssessments/${name}`).documents);
++  const real = publishedQuestionIndex(documents);
++  assert.equal(documents.filter((question) => isPublishedQuestion(question, real)).length, documents.length);
++});
++
++test('no question anyone may practice is held', () => {
++  const folder = new URL('../../functions/seeds/', import.meta.url);
++  const files = (name) => require(`../../functions/seeds/secureAssessments/${name}`).documents;
++  const real = publishedQuestionIndex(readdirSync(new URL('secureAssessments/', folder)).flatMap(files));
++  const banks = readdirSync(new URL('pathQuestionBank/', folder)).filter((name) => name.endsWith('.json'));
++  assert.ok(banks.length);
++  for (const name of banks) {
++    const seed = JSON.parse(readFileSync(new URL(`pathQuestionBank/${name}`, folder), 'utf8'));
++    const questions = seed.documents || seed.questions || (Array.isArray(seed) ? seed : []);
++    assert.deepEqual(questions.filter((question) => isPublishedQuestion(question, real)).map(({ id }) => id), [], name);
++  }
++});
