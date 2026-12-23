@@ -2,6 +2,21 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 23 December 2026, 13:35 UTC: the sixteen pass the full suite; the preview's head is now `2c206ff76`
+
+| Ran | On | Result |
+| --- | --- | --- |
+| Full platform suite | the sixteen on `58fc4d254`, tree `b9cef88c9c5c` | exit 0: 22,572 tests, 22,570 pass, 0 fail, 2 skipped |
+| `tests/tools`; CI's plain checks | the same | 2,029 of 2,029; exit 0 each, but `audit:theme-colors`, which the preview fails by itself |
+
+**The preview moved to `2c206ff76bd38ada42d8978fa4b0657b327dda2d`** (it holds `main` `5e709c6d28ac`; `main` itself is at `474dd9eef5ed`). All seventeen apply there with nothing to mend: the sixteen end at `97b1e18c5e0b27b2ba79a8e874971c3a22833cd6`, and with `DEMO-ONE-SKIP` at `2d545ebe947cba0b347d0e76148a1cf37361ae77`. The preview's own driver there, with the practice tests on as well: exit 0.
+
+**`DEMO-PRACTICE-TESTS`, cut again, NOT YET DELIVERED:** sha256 `9d0e492417f0ce1f45f40dbbcc5066c00020fdada50873473873d29cc13525e9`; after the seventeen, tree `275c33958cb7af22165379daa3ce6870a1066e91` on `2c206ff76` and `2f3321b0fc567a157df030c3c6f53f76d2ffe1f9` on `58fc4d254`. Any other hash for it on this page is out of date.
+
+- **What was wrong with the last cut:** its check of the Tests screen in `demoEveryScreen.mjs` expected the rows in one order. The order changed, and it went red on a right screen. It now asks for each kind of test by itself: six handed in, one under way, one not started, one locked.
+- With the tests: exit 0, 62 screens at 1366 by 768. On a build without them: exit 1, on both Tests screens. Each of the four taken out by itself: red.
+- Its full suite, `tests/tools` and plain checks are running on `275c33958cb7`, so on all eighteen at the preview's newest head.
+
 ## 23 December 2026, 13:10 UTC: `DEMO-ONE-SKIP`, a seventeenth, a test only
 
 **The lanes lead, 12:51 UTC, in full on the point:** "Two audits now say TAKE on your sixteen for preview 58fc4d254 (demo school audit: all sixteen; student-polish audit, as second reader: DEMO-WRITTEN-WEEK fdb9aaf0). One gap the second reader found and does not hold the patch for: no test would notice the skip growing wider; it tried three wider skips and all stayed green. Close it WITHOUT changing any audited hash: one test-only patch on top (a seventeenth), asserting that exactly one student and one week are skipped and every other student still gets server-made sessions; it must go red on each of a wider skip by student, by week, and by class."
