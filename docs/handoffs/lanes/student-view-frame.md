@@ -15,6 +15,8 @@ today's students see, and the owner said yes to it.
 | `TV-1-no-places-over-a-practice-test.patch` | `6a615e9457ff2eff25a45fcac855305ab68723b55added2d5aecb69f5dd04e39` | `cffb636a980224618d22b890b3a5bdaaaf16a5cc` |
 | `T-1-secure-navigation-check.patch` | `8ae4454d87a8cdbb3ec200829966e37e9312ee5c2e49cf907988d9b2633a4bb8` | `1bfecd043809972d7dd50f004882b4ad2c0a8be6` |
 
+**SV-0 and TV-1 are on `main`** (pull request #924, 23 December; `main` e9327740c). The rest of the list has not been tried on that `main` yet.
+
 SV-0 and TV-1 have the audit's TAKE, and apply to `main` 32a5b9bb4 too. T-1 is with the audit.
 
 - **SV-0 blocks a release** (finding 24 of the Chromebook review). With the new view's link, `main` keeps the rail, the bar and "All
