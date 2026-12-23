@@ -2,6 +2,19 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 13:20 UTC: main is now `474dd9eef5ed`: every patch applies unchanged
+
+Base change by the lead's ruling of 13:16 (#942, `474dd9eef5ed02152dbe2b71477019801cc1e3ea`, read from `git ls-remote`). **No patch of mine touches `src/App.jsx`, `src/app/lazyScreens.js` or `vite.config.js`**, nor any other file #942 changes. Every apply exit 0, no file re-cut, no sha256 changed:
+
+- **The stack, trees in order:** joined `6bfeffdfce56`; 2 `d885baa92822`; 3 `25690bb1270c`; 4 `c6a23848f1a5`; 5 `3bba6b631301`; 6 `d9df3b96c987`; 7 `6ffd133e6d42`; 8 `8a512d9ee4b8`; 8B `28c448db520a`; 9 `be9611585e5e`; 10 `6a0b30785840`; 11 `c00af1175d8b`; the test-only patch **`8a9c1d531262d7155764bb53e30418b2f20af1af`**.
+- **One at a time:** cut 1 `6c2a7a72f0f5`, 1C `a0aa38d67d8d`, 1D `1b5180bd3dc2`, the test `92bac1cf007d`.
+- **Ledger:** each patch against the one before it, exit 0, thirteen of thirteen; the whole stack as one change against main, exit 1, the same 4 and 8 hunks as before.
+- **Running there now, not finished:** tests/tools, the platform files near the patches and those #942 changed, the plain checks, first load by content.
+
+**Done on base `480698680928`, tree `51c8126cccf1`, each exit code read at once, all 0:** tests/tools 2,031 of 2,031; 144 platform files near the patches 1,813 of 1,813; the plain checks, build, first-load budget, `build:firebase`, lint; `test:rules`. The emulator suites are running there.
+
+**Browser jobs, base `c9734b4b6bbe`, tree `6b48a610d996`:** stopped at my two-hour limit with 17 of 80 finished, all pass. Two phone keyboard jobs were cut off part way and start again. The run is taken up after the emulator suites.
+
 ## 2026-12-23, 12:58 UTC: main is now `480698680928`: every patch applies unchanged
 
 Base change by the lead's ruling of 12:55 (#943 and #902; it takes the place of `5e709c6d28ac`, where the tools tests and plain checks were not run). The full id is `48069868092857b38a79a375f80ecead12663f8c`, so the 12-character form is `480698680928`. **None of my patches touches `functionsCommon.js`, `testCycleFunctions.js` or `firestore.rules`.** They do touch five other files under `functions/`, so the rules and emulator suites run again. Every apply exit 0, no file re-cut, no sha256 changed:
