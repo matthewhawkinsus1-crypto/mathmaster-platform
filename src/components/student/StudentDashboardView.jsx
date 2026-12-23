@@ -457,6 +457,10 @@ export default function StudentDashboardView({
   const openGrades = onNavigate ? () => onNavigate(STUDENT_DESTINATION.GRADES) : null;
   const raiseCount = Number(waysToRaise?.count) || 0;
 
+  // The new student view's Home in its place, for a student opted in (slice 4; lazyScreens.js). Off, this folds away.
+  // eslint-disable-next-line prefer-rest-params
+  if (globalThis.__NEW_STUDENT_VIEW__ && arguments[0].next) return arguments[0].next.draw(arguments[0], () => <StudentDashboardView {...arguments[0]} next={null} />);
+
   return (
     <div className={`${supportPresentation.highContrast ? 'mathmaster-support-high-contrast' : ''} ${supportPresentation.largeText ? 'mathmaster-support-large-text' : ''}`} style={{ fontFamily: '"Segoe UI", sans-serif', backgroundColor: supportPresentation.highContrast ? 'var(--mm-surface)' : 'var(--mm-surface-control)', minHeight: '100vh', padding: 'clamp(16px, 4vw, 34px) clamp(12px, 3vw, 20px)', fontSize: supportPresentation.largeText ? '120%' : undefined }}>
       <div style={{ maxWidth: '920px', margin: '0 auto' }}>
