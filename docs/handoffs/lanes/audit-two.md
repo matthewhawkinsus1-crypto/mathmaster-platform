@@ -10,7 +10,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 | ASSIGNMENT-MENU-EDIT-QUESTIONS `fe26a2397e74…` | **TAKE, words to the owner**; two old mentions must follow it |
 | REVIEW-FIRST-BOX-QUIET `f613ec960deb…` | **TAKE**, once the owner says yes to the look |
 | REVIEW-FIRST-BOX-WORDS `c8b54a4b7a7f…` | **TAKE, words to the owner** |
-| Design page: the parent login, last tip (`04c9f062fe17`) | **CONFIRMED but for the limits**: the count does not see what a graph loses, and that reaches the 95% line |
+| Design page: the parent login, last tip (`05930ac4ff98`) | **CONFIRMED** |
+| The same page (`04c9f062fe17`) | **CONFIRMED but for the limits**: the count does not see what a graph loses, and that reaches the 95% line |
 | Design page: the parent login, with the count as a file (`672fd2b43945`) | **CONFIRMED but for the count's one blind spot**: 8 questions called whole are not |
 | The same page (`92f7517cf9d8`) | CONFIRMED, with three small corrections; I missed the blind spot above |
 | Design page: the parent login, corrected (`390fbba45cc5`) | **CONFIRMED but for two sentences** |
@@ -41,6 +42,14 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## THE PARENT LOGIN DESIGN, tip `05930ac4ff98`: CONFIRMED
+
+**Covers:** `claude/lane-parent-access-design` at `05930ac4ff984edd700cc09c141753e16f296949`, every change since `04c9f062fe17`. The page's sha256: `51997065dda5…`. No product patch, so no tree. Read, not run: the count file gained three comment lines and nothing else.
+
+**My three changes are in, in the page's own words with my meaning.** The limits say the count does not see what a graph loses. "A floor" is gone. PA17 says about 44%, that the graphs must be completed, and that the repeated count must check them. Slice L4 and its steps say the same, and the page says plainly that L4's days were judged before this was found.
+
+**One small wording point, not a condition:** PA17 (line 265) says "may not reach that line" before any line has been named. "May not reach 95%" is clearer for the owner.
 
 ## THE PARENT LOGIN DESIGN, tip `04c9f062fe17`: CONFIRMED but for the limits, and two sentences that lean on them
 
